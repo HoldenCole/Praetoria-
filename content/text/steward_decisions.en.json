@@ -1,0 +1,152 @@
+{
+  "texts": [
+    {
+      "id": "the_lean_season",
+      "title": "A Figure Underlined Twice",
+      "body": "{fact:steward|Your steward} sets the year's accounts on your desk, open at the last page, with the figure at the foot underlined twice. “That is what we have,” the steward says. “It will not see out the year. I can find more, but every way of finding it costs something we will miss.” Beside the ledger lies a letter, already opened: {lender.who} writes that {lender.he} would be glad to see a house of your standing through a thin season, on terms between friends.",
+      "choices": {
+        "raise_the_tithe": "Raise the dues on the field-towns by a third, and let them grumble.",
+        "sell_a_holding": "Sell off a holding, stores and all, to balance the books.",
+        "take_the_loan": "Write back to {lender.first}, and take the loan on {lender.his} terms.",
+        "austerity": "Cut your own household first: sell the plate, and dismiss the musicians."
+      }
+    },
+    {
+      "id": "the_debt_called",
+      "title": "Your Own Signature",
+      "body": "{creditor.Who} does not send a clerk. {creditor.He} comes in person, takes the chair you offer, and lays your own signature on the table between you: the loan that carried the house through its lean season, with the interest written in beneath it in a neat, patient hand. “I would like it settled this year,” {creditor.he} says. “In coin, if you have it. If you haven't, there are other things a house can pay with. Its vote, for one.” {creditor.He} smiles as though this were a kindness.",
+      "choices": {
+        "pay_in_full": "Pay every credit owed, with the interest, and see {creditor.first} to the door.",
+        "pay_with_favor": "Pay in favour: your house will owe {creditor.house} a vote on its next motion.",
+        "refuse_to_pay": "Have the paper, the witnesses and the records disappear, and owe nothing."
+      }
+    },
+    {
+      "id": "the_failing_reactor",
+      "title": "Patches on the Patches",
+      "body": "The foundry-master has come up from the forge-world in person, which never happens, with the reactor's log in a battered case. The core is past its life. It has been patched so often the patches have patches, and last month it ran hot for an hour before anyone noticed. “It will hold this year, probably,” the foundry-master says. “Or it won't, and you'll be reading a whole shift's names off a list. Rebuilding costs plate and credits. Doing nothing costs nothing, until it does.”",
+      "choices": {
+        "invest_now": "Pay for the rebuild now, in materials and credits, before it fails.",
+        "risk_the_output": "Run the reactor past its margins another year, and bank the output.",
+        "cut_it_loose": "Sell the reactor's lease to a buyer who will not ask to see the log."
+      }
+    },
+    {
+      "id": "the_skimming_steward",
+      "title": "Two Sets of Books",
+      "body": "A junior clerk of the household asks to see you alone, and puts two ledgers on your desk. They cover the same years. They do not agree. The difference is {fact:skimmed@steward|a little every year}, and every page of the second book is in the hand of {steward.who}, who has kept the house's accounts for years. “I checked it three times,” the clerk says. “I didn't want it to be true. Nobody else knows yet.” The clerk waits to learn what that will come to mean.",
+      "choices": {
+        "make_example": "Have {steward.first} charged before the whole household, and the money taken back.",
+        "quiet_dismissal": "Let {steward.first} pay it back and resign quietly, with {steward.his} name intact.",
+        "take_a_cut": "Keep {steward.first} on, and take your own share of the second book."
+      }
+    },
+    {
+      "id": "the_petitioning_world",
+      "title": "Six in Their Best Clothes",
+      "body": "The delegation has waited two days in the anteroom and will not sit down. There are six of them, in their best clothes, which are not good. Their spokesperson holds a list of the dues their world has paid this year and the dues it has been asked for next. “We are not here to threaten anyone,” the spokesperson says. “We are here because the people at home have stopped listening to us. If we go back with nothing, the next people you see from our world will not be a delegation.”",
+      "choices": {
+        "grant_relief": "Remit a year's dues, and send grain from the house stores.",
+        "send_the_garrison": "Send them home, and the garrison after them.",
+        "blame_a_scapegoat": "Give them a name to blame: the local tax-farmer, not your house."
+      }
+    },
+    {
+      "id": "the_bumper_harvest",
+      "title": "Grain Under Tarpaulins",
+      "body": "The harvest reports from the agri-worlds come in heavy, and keep coming. The granaries were full by midsummer, and the overflow is stacked in the landing yards under tarpaulins. Your factor sends the figures with a note in the margin. “More than the projections dared,” the factor writes. “The field-towns have done well by us. Custom says we take our share and no more. They will be watching to see whether we take more, or less.” A surplus shows a house more plainly than a shortfall does.",
+      "choices": {
+        "bank_it": "Take the house's share in full, and bank it against the lean years.",
+        "share_it": "Let the field-towns keep more of it than custom asks."
+      }
+    },
+    {
+      "id": "the_market_crash",
+      "title": "The Morning Board",
+      "body": "The price of {fact:crash_good|the house's goods} has broken on the Exchange, and {fact:crash_ours|every house with holdings that sell into it is poorer this morning; yours holds none of it, and watches the others count their losses}. Your broker's runner arrives out of breath, with the morning board copied onto a slate. “Everyone's selling,” the runner says. “Stock, stores, contracts, for whatever anyone will give. Whoever buys today will be glad of it by spring, if it comes back. If it doesn't, they'll be the ones selling next.”",
+      "choices": {
+        "weather_it": "Sit it out, and take what the fall costs the house.",
+        "buy_the_dip": "Buy stores and contracts cheap while the others sell."
+      }
+    },
+    {
+      "id": "the_auditors_visit",
+      "title": "An Empty Trunk",
+      "body": "{auditor.Who} arrives with two clerks and an empty trunk, and asks for the house's books, all of them, by morning. {auditor.He} is courteous, and in no hurry. Over the wine at supper {auditor.he} turns the glass by its stem. “Every house that has run anything for long keeps a second set of figures somewhere,” {auditor.he} says. “I usually find them on the third day. It goes better for everyone when I am shown them on the first.” The trunk stands open in your hall.",
+      "choices": {
+        "buy_silence": "Make {auditor.first} an offer: the books come back clean, for a price.",
+        "confess_and_reform": "Show {auditor.first} the second set yourself, on the first day.",
+        "blame_the_steward": "Hand {auditor.first} a steward to blame, and keep the family's name out of it."
+      }
+    },
+    {
+      "id": "the_loyal_world",
+      "title": "A Letter in a Governor's Hand",
+      "body": "A letter comes from the governor of your most contented world. It is handwritten, which official letters never are, and it does not ask for anything. “We have had good years under your house,” the governor writes, “and the people here know whose years they were. If the house has need of anything, men and women for the levy or a gift from our stores, you have only to say. They would be glad to give it.” You read it twice, looking for the catch, and find none.",
+      "choices": {
+        "call_the_levy": "Ask the world for volunteers, and take every one who comes.",
+        "request_tribute": "Ask for a gift from their stores, and no more than that.",
+        "let_them_keep_it": "Write back with your thanks, and ask for nothing at all."
+      }
+    },
+    {
+      "id": "the_exotic_find",
+      "title": "Warm to the Touch",
+      "body": "The surveyors were sent to price a worthless rock, and have come back with a crate. Inside, packed in foam, is a fist-sized piece of something that is not on any of the assayers' tables: dull grey, warm to the touch, and heavier than it ought to be. “We can tell you what a collector would pay for it,” the chief assayer says. “We can't tell you what it is. There is more where it came from. Somebody has to decide whether we sell it, keep it, or try to find out.”",
+      "choices": {
+        "sell_to_collector": "Sell it to a collector who pays well and asks nothing.",
+        "keep_it_quiet": "Have the seam dug, crated and stored, and tell nobody.",
+        "study_it": "Put the house's best minds to finding out what it is."
+      }
+    },
+    {
+      "id": "the_overextended_garrison",
+      "title": "A Report of One Page",
+      "body": "The garrison commander's report runs to a single page, which is how you know it is bad. The posts are held, on paper, by soldiers who have not been relieved since the last levy, spread over more ground than they can walk in a week. Two stations go dark at night for want of anyone to stand the watch. “I am not asking for glory,” the commander writes. “I am asking for bodies. Or for leave to stop pretending we can hold everything.”",
+      "choices": {
+        "conscript": "Send the press-gangs out to the field-towns, and fill the ranks.",
+        "hire_mercenaries": "Hire mercenaries, and pay them for as long as you need them.",
+        "thin_the_line": "Give the commander leave to abandon the posts not worth holding."
+      }
+    },
+    {
+      "id": "the_influence_broker",
+      "title": "A Small Consideration",
+      "body": "{broker.Who} comes to supper, as {broker.he} does twice a year, and brings the same proposition in a new coat. Your house is owed a good many favours, and favours keep badly. {broker.He} knows of a shipping contract that could be steered your way and a rival's tender that could quietly fail, and wants only a word from you in the right ears to arrange both. “Standing is money that hasn't made up its mind,” {broker.he} says. “I help it decide. For a small consideration, naturally.”",
+      "choices": {
+        "spend_influence": "Say the word in the right ears, and let {broker.first} turn it into credits.",
+        "hoard_influence": "Decline. Let the favours sit, and keep them for a larger day.",
+        "call_in_everything": "Call in every favour the house is owed, through {broker.first}, all at once."
+      }
+    },
+    {
+      "id": "the_inherited_debt",
+      "title": "The Seal at the Foot",
+      "body": "{claimant.Who} lays a sheet of old paper on your table and smooths it flat. The ink has gone brown. It is a note of debt, signed in your grandparents' day by the head of your house and never paid, and the seal at its foot is the seal you use now. “I don't doubt you could argue it away,” {claimant.he} says. “Old paper, dead witnesses. But that is your house's name on it, and I should like to know what the name is worth.”",
+      "choices": {
+        "honor_it": "Pay it, every credit, and keep the house's name good.",
+        "dispute_it": "Take it to the magistrates: the hand that signed it is dead, and answers for nothing.",
+        "repudiate_it": "Tell {claimant.first} plainly that the house does not pay a dead hand's debts."
+      }
+    },
+    {
+      "id": "the_pirate_tribute",
+      "title": "On an Open Channel",
+      "body": "The message came in on an open channel, so that every convoy master in the lane would hear it: the grain ships for your worlds will pass, for a price, or they will not pass at all. The raiders named the price, and a date. Your convoy master stands in your study, cap in hand. “They'll take it and come back next year for more,” the convoy master says. “Everyone knows that. But the grain has to get through this year, and a hunt will cost more than the tribute.”",
+      "choices": {
+        "pay_tribute": "Pay the price they named, and get the grain through.",
+        "fund_a_hunt": "Pay for ships and crews to hunt them down, whatever it costs.",
+        "hire_them": "Offer them better pay to raid your rivals' lanes instead."
+      }
+    },
+    {
+      "id": "the_grain_dole",
+      "title": "The Line at the Gate",
+      "body": "The clerk of the dole brings the month's returns: so many measures of grain given out at so many doors, a little more than last month, as there always is in a thin month. The line at the east gate starts before light now. “It costs the house something every season, for ever,” the clerk says. “It buys nothing anyone will thank us for. All it does is keep those people in a line, and not somewhere else.” The clerk does not say where else. Nobody ever needs to.",
+      "choices": {
+        "fund_the_dole": "Keep the dole at its full measure through the thin month.",
+        "trim_the_dole": "Trim the measure a little, and save what you can."
+      }
+    }
+  ]
+}

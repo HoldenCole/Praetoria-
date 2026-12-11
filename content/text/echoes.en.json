@@ -1,0 +1,171 @@
+{
+  "texts": [
+    {
+      "id": "the_crowns_due",
+      "title": "{era:The Chair's Due|The Crown's Due}",
+      "body": "What you owe {era:the chair|the crown} has not been forgotten. A clerk of {era:the chair's|the crown's} office brings the account in a sealed case, with a letter signed by {sovereign.name} of {sovereign.house}. It is not a threat; {era:the chair|the crown} does not threaten. “The house will wish to settle before the year is out,” the clerk says, “in whatever coin it has. Money, or a year of service. The letter does not mind which.” The clerk waits by your desk with a pen uncapped, ready to write down whatever answer you give.",
+      "choices": {
+        "pay_in_coin": "Pay it in coin that was meant for other things. It will hurt, and be over.",
+        "pay_in_service": "Pay in service: a year at {era:the chair's|the crown's} disposal, and standing after.",
+        "defy_the_crown": "Send the clerk back with the case unopened: the debt will not be paid."
+      }
+    },
+    {
+      "id": "the_anomaly_stirs",
+      "title": "The Thing From the Rock",
+      "body": "You had nearly forgotten it: the find from the worthless seam, logged and locked and set aside. Your steward brings it back with a technician's report. The readings have changed. The seal on the vault is warmer than the room around it, and one technician will no longer go in alone. “It isn't doing anything,” the technician says, turning a cap round and round. “That's what I don't like. It wasn't doing anything before, either. It's doing it differently now.”",
+      "choices": {
+        "study_it": "Go down to the vault yourself, and find out what it is.",
+        "sell_it": "Sell it to someone who asks no questions, and let it be theirs.",
+        "seal_it": "Three locks and a false label. Forget it, on purpose."
+      }
+    },
+    {
+      "id": "the_oath_remembered",
+      "title": "The Old Words",
+      "body": "Years ago, in the small hours at the academy, you and {comrade.name} of {comrade.house} swore the old words to each other over a stub of candle. Now a letter comes in {comrade.first}'s cramped hand, the hand that used to copy out your drill notes. “I would not write if I had another door,” {comrade.he} writes. “I find I need the oath this year, and I expect you may need it too. We were children when we said it. I am asking if it held.”",
+      "choices": {
+        "call_on_them": "Call on the oath first, and ask {comrade.him} for what you need.",
+        "stand_for_them": "Stand for {comrade.first} in public, whatever it costs you.",
+        "let_it_lapse": "Let the letter lie. You were children when you said it."
+      }
+    },
+    {
+      "id": "the_coalitions_remnant",
+      "title": "The Remnant",
+      "body": "The coalition that formed against you has broken, and {rival.name} of {rival.house}, who organised it, is left holding the pieces: fewer allies than last season, debts called in, a name for failure that {era:the Senate|the court} can smell. You pass {rival.first} on the steps this morning. “Congratulations,” {rival.he} says, without stopping. “Do enjoy it. I would.” A friend at your elbow waits until {rival.he} has gone. “A broken enemy,” your friend says, “is a decision you have not made yet.”",
+      "choices": {
+        "finish_them": "Finish it: peel away the allies that are left, and call every debt.",
+        "bring_them_in": "Offer {rival.first} a place among your clients. Yesterday's enemy, today's client.",
+        "let_them_scatter": "Let the remnants drift apart. You have made your point."
+      }
+    },
+    {
+      "id": "the_old_wound_healed",
+      "title": "What the Quarrel Became",
+      "body": "There was a time when {friend.name} of {friend.house} would have seen you ruined and called it justice. That time passed; you both saw to it. Now {friend.he} dines at your table twice a season and you at {friend.his}, and tonight, over the last of the wine, {friend.first} says it aloud. “We are very civil, you and I. Correct. Cordial. Careful. I keep wondering whether that is all it is.” {friend.He} turns the glass in {friend.his} fingers and does not look at you.",
+      "choices": {
+        "deepen_it": "“It need not be.” Swear the old enemy a friend's oath.",
+        "keep_it_civil": "“It is enough.” Leave it correct, cordial and careful."
+      }
+    },
+    {
+      "id": "what_the_sabotage_taught",
+      "title": "The Spoiled Kit, Remembered",
+      "body": "It comes back at odd moments: the cut straps, the vanished orders, the inspection you failed at the academy for something you did not do. Tonight it comes back because your steward finds you, after midnight, checking the lock on your own dispatch case for the third time. “It was locked the first time,” the steward says gently. “And the second. Whoever spoiled your kit is a long way from here, and old now.” The case sits between you on the desk, locked.",
+      "choices": {
+        "trust_no_one": "Check it a fourth time. From now on, watch every locker, ledger and back.",
+        "let_it_go": "Leave the case where it is. The lesson made you harder; that is enough."
+      }
+    },
+    {
+      "id": "the_household",
+      "title": "An Evening Unclaimed",
+      "body": "The study door is open, and {spouse.name} is leaning in the doorway with two cups and a look you have not seen in a while. Letters are stacked on your desk: a dispatch from the capital unread, a speech half drafted, a steward's query about the roof. “{self.first},” {spouse.first} says. “The house will still be here in the morning. I asked the steward. I am going to sit by the fire. You may come, or not, but I have poured yours.”",
+      "choices": {
+        "tend_it": "Leave the letters where they lie, and go and sit by the fire.",
+        "neglect_it": "Work on through the evening. The house needs the hours."
+      }
+    },
+    {
+      "id": "the_breaking_point",
+      "title": "The Breaking Point",
+      "body": "It has been building for years: every choice made against your nature, every oath kept at a cost, every quarrel carried home. This morning you could not hold the pen. Your physician sits on the edge of a chair beside a cup of something bitter you have not drunk. “It is not a fever,” the physician says. “It is everything at once, and it has to go somewhere. The household has noticed. {era:The Senate|The court} will, soon. What you do this week matters more than what I give you.”",
+      "choices": {
+        "gather_yourself": "Put yourself back together, privately, with nobody let in to watch.",
+        "lash_out": "Let it out on whoever is nearest, and let them pay for it.",
+        "withdraw": "Withdraw for a season, and let the house run itself, badly."
+      }
+    },
+    {
+      "id": "the_unfamiliar_sails",
+      "title": "Unfamiliar Sails",
+      "body": "A fleet in {intruder.house}'s colours has come into your sky and is holding station over your own worlds, close enough that the port towns can read the names on the hulls. It has not fired. It has not hailed. {intruder.name} has sent no word at all. Your admiral watches it on the plot with both hands flat on the table. “That is not a raid,” the admiral says. “A raid would be more honest. That is a question. If we do not answer it, they will take the silence home as our answer.”",
+      "choices": {
+        "muster": "Crew every hull, arm every battery, and burn the port lights all night.",
+        "protest": "Send a formal protest to every court that will receive one.",
+        "let_them_pass": "Do nothing. Let the towns watch them leave in their own time."
+      }
+    },
+    {
+      "id": "the_review_of_the_fleet",
+      "title": "The Fleet in Review",
+      "body": "The house's ships lie at their moorings above the yard, more than one now, enough to be called a fleet without anybody smiling. Your flag captain walks you along the gallery where you can see them all at once. “They look well from here,” the captain says. “Everything looks well from here. Below decks is another matter, but nobody of your rank goes below decks.” The houses at the capital keep count of each other's hulls, and they will be counting yours.",
+      "choices": {
+        "inspect_it": "Go below decks yourself, and ask what a name is not supposed to ask.",
+        "parade_it": "Take them past the capital in review order, and let the houses count."
+      }
+    },
+    {
+      "id": "the_butchers_bill",
+      "title": "The Butcher's Bill",
+      "body": "The reports come in the way they always do: first the outcome, then the hulls, then, late in the evening, the names. The signals officer brings the last sheet up in person and stands at the door while you read it. “The families will have heard by morning,” the officer says. “Some of them already have. They'll want to know whether the house knows the names.” Hulls are rebuilt. Crews are not. The sheet is two pages long, closely written.",
+      "choices": {
+        "honor_the_dead": "Read every name aloud, and pay the families from the house's own purse.",
+        "press_the_advantage": "No pause: refit, resupply and press on before the wreckage cools.",
+        "count_the_cost": "Sit up with the reports until you know what worked and what was luck."
+      }
+    },
+    {
+      "id": "the_conquered_world",
+      "title": "The Conquered World",
+      "body": "The sky is yours, and so, by the only law that holds once the fleets have spoken, is the world beneath it. Its council has come before your officers to hear its terms: six of them in their chains of office, carrying a ledger of the world's stores that nobody asked them to bring. The eldest speaks for them. “We would like to know what kind of house has come,” the councillor says. “We have had several. We remember every one.”",
+      "choices": {
+        "garrison_and_govern": "Garrison it, keep order, and leave the old laws where they do no harm.",
+        "plunder_it": "Let the fleet have the world for a season. The treasury needs it more.",
+        "proclaim_the_conquest": "Proclaim the conquest from their council steps, with the fleet overhead."
+      }
+    },
+    {
+      "id": "the_lost_world",
+      "title": "The Lost World",
+      "body": "A world that flew your colours does not any more. {enemy.name} of {enemy.house} holds its sky, and the courier who brought the news would not meet your eye. Your admiral lays the garrison's last dispatch on the table. “They held as long as there was anything to hold with,” the admiral says. “The rest is yours. We can swear to go back, or we can ask {enemy.first} for terms. What we cannot do is pretend nobody saw.” The household is watching, and so is everyone else.",
+      "choices": {
+        "swear_to_retake_it": "Swear before the household that it will be yours again, and make it a feud.",
+        "sue_for_terms": "Send to {enemy.first} for terms, and end the war on what remains.",
+        "absorb_the_loss": "Say nothing in public. Go on smaller, and let the towns talk."
+      }
+    },
+    {
+      "id": "the_envoy_of_peace",
+      "title": "The Envoy",
+      "body": "{envoy.name} of {envoy.house} comes aboard under a white banner, which costs a house more than any battle, and stands in your cabin without sitting down. “My house would like this war to end,” {envoy.first} says. “I am told to say that we can go on. We can. Not for long, and not well.” Behind the courtesy is arithmetic: hulls lost, worlds taken, a treasury bleeding. Behind the arithmetic is a question only you can answer: what was this war for, and do you have it yet?",
+      "choices": {
+        "accept_peace": "Accept, and ask nothing more. Let both sides light their lamps.",
+        "demand_tribute": "Name a price: the tribute the war's score says {envoy.house} owes.",
+        "demand_world": "Name a world. {envoy.house} gives it up, and the war ends.",
+        "refuse_terms": "Send {envoy.him} back with nothing. The war is not finished."
+      }
+    },
+    {
+      "id": "the_great_work",
+      "title": "The Great Work",
+      "body": "It is finished, a thing on the scale the Reach keeps for its oldest houses, hanging in your sky where everyone can see it. The chief engineer hands you the last fitting, a brass plate with nothing yet engraved on it. “It wants a name and a day,” the engineer says. “Or it doesn't, and we just switch it on.” A note has come already from {envious.name} of {envious.house}, congratulating you in four careful lines. The Reach is deciding what you meant by it.",
+      "choices": {
+        "dedicate_it": "Dedicate it before every house that can be made to attend.",
+        "open_it_to_all": "Open it to the whole Reach, toll-free, and pay the cost yourself.",
+        "keep_it_quiet": "No ceremony. Switch it on, and let them find it on their own."
+      }
+    },
+    {
+      "id": "the_proclamation",
+      "title": "The Proclamation",
+      "body": "It is done. The houses of the Reach have knelt, some gladly, some because the alternative was in orbit, and you hold a throne that did not exist a season ago, or that another house held. Your chancellor brings the first warrant of the reign with the name left blank. “{grandee.name} of {grandee.house} opposed you to the end,” the chancellor says. “Everyone is waiting to see what that costs. The first act of a reign is the one the chronicles remember.”",
+      "choices": {
+        "clemency": "Clemency: let {grandee.first} keep lands, title and head. A throne that can afford mercy lasts.",
+        "purge": "Write {grandee.first}'s name on the warrant, and let the Reach learn what this throne is.",
+        "convene_the_senate": "Call the Senate to sit, and give the houses a chamber to lose their arguments in."
+      }
+    },
+    {
+      "id": "the_wedding_feast",
+      "title": "The Wedding Feast",
+      "body": "A feast in your hall to mark the marriage, with every house of consequence at the long tables and {enemy.name} of {enemy.house} among them, under the oldest law there is: a feast is a truce, and a guest is safe. {kin.Rel}, {kin.first}, sits at your right hand, laughing at something. Your steward bends close as the cups are filled. “The doors are ours, if you want them,” the steward says. “And someone in {enemy.first}'s party has a blade under the cloth. I cannot see whose.”",
+      "choices": {
+        "spring_the_trap": "Close the doors on {enemy.first}'s party, and end the feud before the toast.",
+        "survive_the_ambush": "Let the toast come, and live through it. Not everyone at your table will.",
+        "make_peace_at_the_table": "Raise a cup to the quarrel's end, and wait to see if {enemy.first} raises one back."
+      }
+    }
+  ]
+}

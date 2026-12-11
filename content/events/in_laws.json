@@ -1,0 +1,135 @@
+{
+  "//": "IN-LAW DEATHS (docs/LIFE.md, Deaths in your spouse's family). Reads the in_law_died deed flag set by LifeSystem.Died when a parent, sibling or child of your spouse's family dies, and binds the dead by the in_law_died:{id} world flag (outlived, mark in_law_died). Told in your spouse's terms; the full moment card is in YearMoments.Kin. Not in a year an old enemy of the head died in the spouse's family: the_enemy_is_dead_in_the_family is that report.",
+  "events": [
+    {
+      "id": "a_death_in_their_family",
+      "scene": "funeral",
+      "tier": "situation",
+      "weight": 40,
+      "repeatable": true,
+      "roles": [
+        {
+          "name": "spouse",
+          "when": [
+            {
+              "type": "bond",
+              "from": "self",
+              "to": "spouse",
+              "bond": "marriage",
+              "present": true
+            }
+          ]
+        },
+        {
+          "name": "dead",
+          "once": true,
+          "when": [
+            {
+              "type": "outlived",
+              "role": "dead",
+              "mark": "in_law_died"
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "in_law_died",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "old_enemy_was_family",
+          "value": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "go_with_them",
+          "requires": [
+            {
+              "type": "resource",
+              "role": "self",
+              "resource": "influence",
+              "op": "gte",
+              "value": 1
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "role": "self",
+              "resource": "influence",
+              "delta": -1
+            },
+            {
+              "type": "marriage",
+              "role": "self",
+              "warmth": 8
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "spouse",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} put the year's business aside and went with {spouse.name} to bury {dead.name}, and stood with {spouse.his} family at the grave as one of them."
+            }
+          ]
+        },
+        {
+          "id": "write_in_your_own_hand",
+          "effects": [
+            {
+              "type": "marriage",
+              "role": "self",
+              "warmth": 2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} wrote to the family of {dead.name} in {self.his} own hand, and did not go. {spouse.first} went alone, and took the letter."
+            }
+          ]
+        },
+        {
+          "id": "keep_the_house",
+          "effects": [
+            {
+              "type": "marriage",
+              "role": "self",
+              "warmth": -5
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "spouse",
+              "to": "self",
+              "delta": -4
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} kept to the house's business while {spouse.name} buried {dead.name}. {spouse.first} has not said anything about it, which is its own way of saying it."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1109 @@
+{
+  "//": "TITLE & SUCCESSION, §13/§4b. Uses the real vocabulary: conditions title/claim, effects grantClaim/setTitle/adjustLegitimacy, bond marriage. Reads engine-written READ-ONLY counters (title_rank, house_legitimacy, title_instability) for player-facing gates; NEVER adjustCounter on those. title/claim test EXACT rung (not threshold), 'Count or higher' gates on title_rank counter. Handoffs within the house use `succeed` (the heir becomes the protagonist; the House keeps its title). `revokeClaim` spends a pressed or sold claim. Char flags coined: slighted (a refused petitioner), pressing_claim (a rival moving against you), wed. World flag: line_secured. Counters written (shared, legal): seizures (force-grab, feeds §7), corruption, unrest. Chain: refuse petition -> slighted; grant claim -> press_the_claim eligible; high title_instability -> the_instability_gap / the_succession_dispute. ADDED: the_slighted_kinsman consumes `slighted` (refused petition / withheld handover) -> reconcile, or it hardens into `feud` (which the academy/career feud consumers read).",
+  "events": [
+    {
+      "id": "the_petition",
+      "tier": "situation",
+      "weight": 4,
+      "repeatable": true,
+      "roles": [
+        {
+          "name": "petitioner",
+          "when": [
+            {
+              "type": "bond",
+              "from": "self",
+              "to": "petitioner",
+              "bond": "blood",
+              "present": true
+            },
+            {
+              "type": "rank",
+              "role": "petitioner",
+              "op": "lt",
+              "vsRole": "self"
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "title",
+          "role": "self",
+          "title": "duke"
+        }
+      ],
+      "choices": [
+        {
+          "id": "recognize",
+          "cost": {
+            "influence": 1
+          },
+          "effects": [
+            {
+              "type": "grantClaim",
+              "role": "petitioner",
+              "title": "count"
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "petitioner",
+              "to": "self",
+              "delta": 25
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} recognised the claim of {petitioner.name} of {petitioner.house} to {era:a legateship|a county} of {petitioner.his} own. A title granted buys a loyalty and makes a rival in the same stroke, and {self.first} did it with open eyes."
+            }
+          ]
+        },
+        {
+          "id": "recognize_with_terms",
+          "requires": [
+            {
+              "type": "trait",
+              "role": "self",
+              "trait": "Schemer",
+              "kind": "aptitude",
+              "present": true
+            }
+          ],
+          "cost": {
+            "influence": 1
+          },
+          "effects": [
+            {
+              "type": "grantClaim",
+              "role": "petitioner",
+              "title": "count"
+            },
+            {
+              "type": "setCharFlag",
+              "role": "petitioner",
+              "flag": "indebted",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "petitioner",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "log",
+              "text": "{self.name} granted the claim of {petitioner.name} of {petitioner.house}, bound with quiet conditions {petitioner.he} was too eager to read. The {era:legateship|county} is {petitioner.hers} in name; the strings are {self.first}'s."
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "effects": [
+            {
+              "type": "setCharFlag",
+              "role": "petitioner",
+              "flag": "slighted",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "petitioner",
+              "to": "self",
+              "delta": -25
+            },
+            {
+              "type": "log",
+              "text": "{self.name} denied the petition. {petitioner.name} of {petitioner.house} bowed, accepted it, and did not forget."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_advantageous_match",
+      "tier": "situation",
+      "weight": 3,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "bride",
+          "when": [
+            {
+              "type": "bond",
+              "from": "self",
+              "to": "bride",
+              "bond": "marriage",
+              "present": false
+            },
+            {
+              "type": "bond",
+              "from": "self",
+              "to": "bride",
+              "bond": "blood",
+              "present": false
+            },
+            {
+              "type": "sex",
+              "role": "bride",
+              "op": "neq",
+              "vsRole": "self"
+            },
+            {
+              "type": "rank",
+              "role": "bride",
+              "op": "gte",
+              "vsRole": "self"
+            },
+            {
+              "type": "age",
+              "role": "bride",
+              "op": "gte",
+              "value": 18
+            },
+            {
+              "type": "age",
+              "role": "bride",
+              "op": "lte",
+              "value": 36
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 3
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "wed",
+          "value": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "wed_for_claim",
+          "cost": {
+            "influence": 2
+          },
+          "effects": [
+            {
+              "type": "addBond",
+              "from": "self",
+              "to": "bride",
+              "bond": "marriage",
+              "strength": 55
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 8
+            },
+            {
+              "type": "grantClaim",
+              "role": "self",
+              "title": "count"
+            },
+            {
+              "type": "setCharFlag",
+              "role": "self",
+              "flag": "wed",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{self.name} wed {bride.name} of {bride.house} for the alliance, and by the old laws of blood came away with a claim to lands {self.he} had never wanted until that morning."
+            }
+          ]
+        },
+        {
+          "id": "wed_for_love",
+          "requires": [
+            {
+              "type": "trait",
+              "role": "self",
+              "trait": "Loyal",
+              "kind": "nature",
+              "present": true
+            }
+          ],
+          "cost": {
+            "influence": 1
+          },
+          "effects": [
+            {
+              "type": "addBond",
+              "from": "self",
+              "to": "bride",
+              "bond": "marriage",
+              "strength": 75
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "bride",
+              "to": "self",
+              "delta": 30
+            },
+            {
+              "type": "setCharFlag",
+              "role": "self",
+              "flag": "wed",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{self.name} married {bride.name} of {bride.house} for the oldest reason, and let the claims fall where they would. {era:The capital|The court} called it sentiment. {self.first} did not mind."
+            }
+          ]
+        },
+        {
+          "id": "decline_match",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "bride",
+              "to": "self",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "{self.name} declined the match with {bride.name} of {bride.house}, and the alliance, and the claim. {bride.first}'s house took the refusal as houses do: as information."
+            }
+          ]
+        }
+      ],
+      "ambitions": [
+        "win_a_great_love"
+      ]
+    },
+    {
+      "id": "press_the_claim",
+      "scene": "court",
+      "tier": "setpiece",
+      "weight": 4,
+      "repeatable": true,
+      "roles": [
+        {
+          "name": "holder",
+          "when": [
+            {
+              "type": "rank",
+              "role": "holder",
+              "op": "gte",
+              "vsRole": "self"
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "claim",
+          "role": "self",
+          "title": "count",
+          "present": true
+        },
+        {
+          "type": "title",
+          "role": "self",
+          "title": "count",
+          "present": false
+        },
+        {
+          "type": "counter",
+          "key": "title_rank",
+          "op": "lt",
+          "value": 3
+        }
+      ],
+      "choices": [
+        {
+          "id": "claim_lawfully",
+          "cost": {
+            "influence": 2
+          },
+          "effects": [
+            {
+              "type": "revokeClaim",
+              "role": "self",
+              "title": "count"
+            },
+            {
+              "type": "setTitle",
+              "role": "self",
+              "title": "count"
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "holder",
+              "to": "self",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "{self.name} pressed the claim through every court and form the Reach provides, and {holder.name} of {holder.house} yielded {era:the seat|the county} because the law left no room not to. Nobody can call it stolen."
+            }
+          ]
+        },
+        {
+          "id": "take_by_force",
+          "requires": [
+            {
+              "type": "trait",
+              "role": "self",
+              "trait": "Ruthless",
+              "kind": "nature",
+              "present": true
+            }
+          ],
+          "cost": {
+            "agents": 1
+          },
+          "effects": [
+            {
+              "type": "revokeClaim",
+              "role": "self",
+              "title": "count"
+            },
+            {
+              "type": "setTitle",
+              "role": "self",
+              "title": "count"
+            },
+            {
+              "type": "setCharFlag",
+              "role": "holder",
+              "flag": "feud",
+              "value": true
+            },
+            {
+              "type": "adjustCounter",
+              "key": "seizures",
+              "delta": 1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "unrest",
+              "delta": 2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "holder",
+              "to": "self",
+              "delta": -45
+            },
+            {
+              "type": "log",
+              "text": "{self.name} did not wait for the courts. {era:The seat|The county} changed hands the fast way, and {holder.name} of {holder.house} was left with a grievance and a long memory."
+            }
+          ]
+        },
+        {
+          "id": "trade_the_claim",
+          "requires": [
+            {
+              "type": "trait",
+              "role": "self",
+              "trait": "Schemer",
+              "kind": "aptitude",
+              "present": true
+            }
+          ],
+          "effects": [
+            {
+              "type": "revokeClaim",
+              "role": "self",
+              "title": "count"
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "holder",
+              "to": "self",
+              "delta": 30
+            },
+            {
+              "type": "log",
+              "text": "{self.name} let it be known the claim could be pressed, and then, for a consideration, did not press it. {holder.name} of {holder.house} paid handsomely to keep {era:the seat|the county} quiet."
+            }
+          ]
+        },
+        {
+          "id": "press_it_plainly",
+          "cost": {
+            "influence": 1
+          },
+          "effects": [
+            {
+              "type": "revokeClaim",
+              "role": "self",
+              "title": "count"
+            },
+            {
+              "type": "setTitle",
+              "role": "self",
+              "title": "count"
+            },
+            {
+              "type": "adjustCounter",
+              "key": "unrest",
+              "delta": 1
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "holder",
+              "to": "self",
+              "delta": -25
+            },
+            {
+              "type": "log",
+              "text": "{self.name} pressed the claim the ordinary way: a petition, a reading of the old contracts, a transfer. {holder.name} of {holder.house} lost {era:a seat|a county} and kept a grievance."
+            }
+          ]
+        }
+      ],
+      "ambitions": [
+        "seize_the_throne",
+        "restore_house_fortunes"
+      ]
+    },
+    {
+      "id": "the_instability_gap",
+      "tier": "situation",
+      "weight": 3,
+      "repeatable": true,
+      "when": [
+        {
+          "type": "counter",
+          "key": "title_instability",
+          "op": "gte",
+          "value": 12
+        }
+      ],
+      "choices": [
+        {
+          "id": "buy_legitimacy",
+          "cost": {
+            "influence": 1
+          },
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 8
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} set about deserving the title {self.he} already held: patronage spread, old families courted, the Reach's belief bought a little at a time."
+            }
+          ]
+        },
+        {
+          "id": "rule_through_fear",
+          "requires": [
+            {
+              "type": "trait",
+              "role": "self",
+              "trait": "Cruel",
+              "kind": "nature",
+              "present": true
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "unrest",
+              "delta": -2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "corruption",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} answered the doubt about {self.house}'s right to its seat with force enough that nobody dared voice it. The whispers stopped. The doubt did not."
+            }
+          ]
+        },
+        {
+          "id": "ignore_the_gap",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 8
+            },
+            {
+              "type": "log",
+              "text": "{self.name} let the whispers run, carried the unease alone, and told nobody it weighed anything."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_rival_claimant",
+      "scene": "intrigue",
+      "tier": "setpiece",
+      "weight": 3,
+      "repeatable": true,
+      "roles": [
+        {
+          "name": "claimant",
+          "when": [
+            {
+              "type": "rank",
+              "role": "claimant",
+              "op": "gte",
+              "vsRole": "self"
+            },
+            {
+              "type": "relationship",
+              "from": "claimant",
+              "to": "self",
+              "op": "lte",
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "counter",
+          "key": "title_instability",
+          "op": "gte",
+          "value": 15
+        }
+      ],
+      "choices": [
+        {
+          "id": "defend_in_law",
+          "cost": {
+            "influence": 2
+          },
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "claimant",
+              "to": "self",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "{claimant.name} of {claimant.house} raised a claim to {self.name}'s own seat, and {self.first} met it in law, before the Reach, and won the seat twice over."
+            }
+          ]
+        },
+        {
+          "id": "eliminate_claimant",
+          "requires": [
+            {
+              "type": "trait",
+              "role": "self",
+              "trait": "Ruthless",
+              "kind": "nature",
+              "present": true
+            }
+          ],
+          "cost": {
+            "agents": 2
+          },
+          "effects": [
+            {
+              "type": "setCharFlag",
+              "role": "claimant",
+              "flag": "marked_for_death",
+              "value": true
+            },
+            {
+              "type": "adjustCounter",
+              "key": "corruption",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} settled the rival claim by seeing that {claimant.name} of {claimant.house} was not alive to press it. The seat is secure, and the house knows how."
+            }
+          ]
+        },
+        {
+          "id": "buy_them_off",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -8
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "claimant",
+              "to": "self",
+              "delta": 20
+            },
+            {
+              "type": "log",
+              "text": "{self.name} bought off the claim of {claimant.name} of {claimant.house}. The threat is gone; the news that {self.first} pays to make threats go away is not."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_abdication",
+      "scene": "family",
+      "tier": "setpiece",
+      "weight": 2,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "heir",
+          "when": [
+            {
+              "type": "bond",
+              "from": "self",
+              "to": "heir",
+              "bond": "blood",
+              "present": true
+            },
+            {
+              "type": "rank",
+              "role": "heir",
+              "op": "lt",
+              "vsRole": "self"
+            },
+            {
+              "type": "inLine",
+              "role": "heir",
+              "vsRole": "self"
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "counter",
+          "key": "title_rank",
+          "op": "gte",
+          "value": 3
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 8
+        }
+      ],
+      "choices": [
+        {
+          "id": "abdicate_to_heir",
+          "requires": [
+            {
+              "type": "trait",
+              "role": "self",
+              "trait": "Just",
+              "kind": "nature",
+              "present": true
+            }
+          ],
+          "effects": [
+            {
+              "type": "succeed",
+              "role": "heir"
+            },
+            {
+              "type": "addBond",
+              "from": "self",
+              "to": "heir",
+              "bond": "blood",
+              "strength": 80
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "line_secured",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "heir",
+              "delta": 10
+            },
+            {
+              "type": "log",
+              "text": "{self.name} stepped down while still able to hold on, and in {self.his} own lifetime {era:the province|the duchy} passed to {heir.name} of {heir.house}. {self.first} kept a lesser title and a clear conscience."
+            }
+          ]
+        },
+        {
+          "id": "groom_then_yield",
+          "effects": [
+            {
+              "type": "grantClaim",
+              "role": "heir",
+              "title": "duke"
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "heir",
+              "to": "self",
+              "delta": 20
+            },
+            {
+              "type": "adjustSkill",
+              "role": "heir",
+              "skill": "administration",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} did not yet step aside, but began the long handover: a claim secured for {heir.name} of {heir.house}, and the work taught a piece at a time."
+            }
+          ]
+        },
+        {
+          "id": "hold_until_death",
+          "effects": [
+            {
+              "type": "setCharFlag",
+              "role": "heir",
+              "flag": "slighted",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "heir",
+              "to": "self",
+              "delta": -20
+            },
+            {
+              "type": "adjustStress",
+              "role": "heir",
+              "delta": 10
+            },
+            {
+              "type": "log",
+              "text": "{self.name} would not let go. The title is {self.hers} until {self.his} last breath, and {heir.name} of {heir.house} may wait, and grow older, and learn impatience."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_succession_dispute",
+      "scene": "court",
+      "tier": "setpiece",
+      "weight": 3,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "claimant",
+          "when": [
+            {
+              "type": "bond",
+              "from": "self",
+              "to": "claimant",
+              "bond": "blood",
+              "present": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "counter",
+          "key": "title_instability",
+          "op": "gte",
+          "value": 20
+        },
+        {
+          "type": "worldFlag",
+          "flag": "line_secured",
+          "value": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "name_them_heir",
+          "effects": [
+            {
+              "type": "grantClaim",
+              "role": "claimant",
+              "title": "duke"
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "line_secured",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "claimant",
+              "to": "self",
+              "delta": 35
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "{self.name} ended the dispute by naming {claimant.name} of {claimant.house} heir, formally and finally. The other claimants fell quiet."
+            }
+          ]
+        },
+        {
+          "id": "play_them_against",
+          "requires": [
+            {
+              "type": "any",
+              "of": [
+                {
+                  "type": "trait",
+                  "role": "self",
+                  "trait": "Schemer",
+                  "kind": "aptitude",
+                  "present": true
+                },
+                {
+                  "type": "skill",
+                  "role": "self",
+                  "skill": "intrigue",
+                  "op": "gte",
+                  "value": 2
+                }
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "type": "setCharFlag",
+              "role": "claimant",
+              "flag": "feud",
+              "value": true
+            },
+            {
+              "type": "adjustCounter",
+              "key": "corruption",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "{self.name} named no heir, and let {claimant.name} of {claimant.house} and the other claimants watch one another. It is the oldest trick there is, and it works until it does not."
+            }
+          ]
+        },
+        {
+          "id": "purge_the_claimants",
+          "requires": [
+            {
+              "type": "trait",
+              "role": "self",
+              "trait": "Cruel",
+              "kind": "nature",
+              "present": true
+            }
+          ],
+          "cost": {
+            "agents": 2
+          },
+          "effects": [
+            {
+              "type": "setCharFlag",
+              "role": "claimant",
+              "flag": "marked_for_death",
+              "value": true
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "line_secured",
+              "value": true
+            },
+            {
+              "type": "adjustCounter",
+              "key": "unrest",
+              "delta": 3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} settled the succession by subtraction, {claimant.name} of {claimant.house} first. The dispute is over, and everyone left in the house has learned what {self.first}'s love is worth."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_slighted_kinsman",
+      "tier": "situation",
+      "weight": 3,
+      "repeatable": true,
+      "roles": [
+        {
+          "name": "kin",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "kin",
+              "flag": "slighted",
+              "value": true
+            },
+            {
+              "type": "bond",
+              "from": "self",
+              "to": "kin",
+              "bond": "blood",
+              "present": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "make_amends",
+          "cost": {
+            "influence": 1
+          },
+          "effects": [
+            {
+              "type": "setCharFlag",
+              "role": "kin",
+              "flag": "slighted",
+              "value": false
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "kin",
+              "to": "self",
+              "delta": 20
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} went to {kin.name} before the grievance could set, and said the right thing where the household could hear it."
+            }
+          ]
+        },
+        {
+          "id": "bind_with_coin",
+          "requires": [
+            {
+              "type": "trait",
+              "role": "self",
+              "trait": "Schemer",
+              "kind": "aptitude",
+              "present": true
+            }
+          ],
+          "cost": {
+            "treasury": 1
+          },
+          "effects": [
+            {
+              "type": "setCharFlag",
+              "role": "kin",
+              "flag": "slighted",
+              "value": false
+            },
+            {
+              "type": "setCharFlag",
+              "role": "kin",
+              "flag": "indebted",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "kin",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustCounter",
+              "key": "corruption",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} settled the grievance with {kin.name} the quiet way, with money. {kin.first} is no longer slighted. {kin.He} is indebted, which {self.first} prefers."
+            }
+          ]
+        },
+        {
+          "id": "let_them_stew",
+          "effects": [
+            {
+              "type": "setCharFlag",
+              "role": "kin",
+              "flag": "slighted",
+              "value": false
+            },
+            {
+              "type": "setCharFlag",
+              "role": "kin",
+              "flag": "feud",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "kin",
+              "to": "self",
+              "delta": -20
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} let {kin.name}'s grievance stand, and the house now has a quarrel inside its own walls."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

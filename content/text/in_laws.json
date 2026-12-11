@@ -1,0 +1,34 @@
+{
+  "texts": [
+    {
+      "id": "a_death_in_their_family",
+      "title": "A Letter Edged in Black",
+      "body": "The letter is edged in black and addressed to {spouse.first}, not to you. {spouse.He} reads it at the window and folds it very small. {dead.name} is dead: {fact:mourned_kin@dead|one of the family}, and ill for less time than anyone knew. {spouse.first} does not cry in front of you. {spouse.He} asks when the next ship leaves, and then, more quietly, whether you will come.",
+      "choices": {
+        "go_with_them": "Go with {spouse.first}, and let the house wait a week (1 clout).",
+        "write_in_your_own_hand": "Write to the family in your own hand, and stay.",
+        "keep_the_house": "Tell {spouse.first} the house cannot spare you this month."
+      },
+      "versions": [
+        {
+          "title": "The Dark Coats",
+          "body": "The household is in dark coats before you are told why. {dead.name} is dead, {fact:mourned_kin@dead|one of the family}, and a name you have heard at every dinner since the wedding. {spouse.first} is sorting the morning's letters into two piles and getting them wrong. “They will all be there,” {spouse.he} says, without looking up. “All of them. I would like not to walk in alone.”",
+          "choices": {
+            "go_with_them": "“You will not walk in alone.” Clear the week and go (1 clout).",
+            "write_in_your_own_hand": "Write to the family yourself tonight, and send it with {spouse.first}.",
+            "keep_the_house": "Say the house needs you here, and that the family will understand."
+          }
+        },
+        {
+          "title": "The Empty Chair",
+          "body": "There will be an empty chair at the table of {spouse.house} from now on. {dead.name} has died, {fact:mourned_kin@dead|one of the family}, and the notice came by the morning post. {spouse.first} has read it twice and put it face down on the desk. “I keep thinking of the last thing I said to {dead.him},” {spouse.he} says. “It was about the weather.” Then, after a while: “The funeral is on the ninth.”",
+          "choices": {
+            "go_with_them": "Take {spouse.first}'s hand, and go to the funeral together (1 clout).",
+            "write_in_your_own_hand": "Write to the family in your own hand, and stay with the house.",
+            "keep_the_house": "Send the house's regrets, and keep to your desk."
+          }
+        }
+      ]
+    }
+  ]
+}

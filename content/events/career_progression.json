@@ -1,0 +1,1931 @@
+{
+  "events": [
+    {
+      "id": "first_command",
+      "tier": "setpiece",
+      "weight": 9,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "officer",
+          "when": [
+            {
+              "type": "rank",
+              "role": "officer",
+              "op": "lt",
+              "vsRole": "self"
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "topRank",
+          "role": "self",
+          "present": false
+        },
+        {
+          "type": "rank",
+          "role": "self",
+          "op": "lte",
+          "value": 3
+        },
+        {
+          "type": "rankYears",
+          "role": "self",
+          "op": "lte",
+          "value": 4
+        },
+        {
+          "type": "track",
+          "role": "self",
+          "track": "military"
+        },
+        {
+          "type": "rank",
+          "role": "self",
+          "op": "gte",
+          "value": 1
+        },
+        {
+          "type": "skill",
+          "role": "self",
+          "skill": "tactics",
+          "op": "gte",
+          "value": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "lead_from_front",
+          "effects": [
+            {
+              "type": "advanceCareer",
+              "role": "self"
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "officer",
+              "to": "self",
+              "delta": 30
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 8
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name}'s first command: {self.he} went through the hatch first and came back through it last. {officer.name} and the crew saw it, and will follow {self.him} for it."
+            }
+          ]
+        },
+        {
+          "id": "command_coldly",
+          "requires": [
+            {
+              "type": "trait",
+              "role": "self",
+              "trait": "Ruthless",
+              "kind": "nature",
+              "present": true
+            }
+          ],
+          "effects": [
+            {
+              "type": "advanceCareer",
+              "role": "self"
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "officer",
+              "to": "self",
+              "delta": -10
+            },
+            {
+              "type": "adjustStress",
+              "role": "officer",
+              "delta": 10
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} spent the crew of {self.his} first command as the plan required, and took the barge. {officer.name} counted the cost in faces. The crews will follow {self.him} now, out of respect for the result and fear of being the next line in the ledger."
+            }
+          ]
+        },
+        {
+          "id": "share_the_glory",
+          "effects": [
+            {
+              "type": "advanceCareer",
+              "role": "self"
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "officer",
+              "to": "self",
+              "delta": 25
+            },
+            {
+              "type": "adjustSkill",
+              "role": "officer",
+              "skill": "tactics",
+              "delta": 1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} took the barge on {self.his} first command, then put {officer.name}'s name above {self.his} own in the report. Every name {self.he} lifted that day will lift {self.him} in turn."
+            }
+          ]
+        }
+      ],
+      "ambitions": [
+        "earn_a_command",
+        "command_a_fleet"
+      ]
+    },
+    {
+      "id": "the_contested_promotion",
+      "tier": "setpiece",
+      "weight": 3,
+      "repeatable": true,
+      "roles": [
+        {
+          "name": "competitor",
+          "when": [
+            {
+              "type": "rank",
+              "role": "competitor",
+              "op": "gte",
+              "vsRole": "self"
+            },
+            {
+              "type": "relationship",
+              "from": "competitor",
+              "to": "self",
+              "op": "lte",
+              "value": 10
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "track",
+          "role": "self",
+          "track": "military"
+        },
+        {
+          "type": "rank",
+          "role": "self",
+          "op": "gte",
+          "value": 2
+        },
+        {
+          "type": "rank",
+          "role": "self",
+          "op": "lt",
+          "value": 6
+        }
+      ],
+      "choices": [
+        {
+          "id": "win_on_merit",
+          "cost": {
+            "influence": 1
+          },
+          "effects": [
+            {
+              "type": "advanceCareer",
+              "role": "self"
+            },
+            {
+              "type": "setCharFlag",
+              "role": "competitor",
+              "flag": "passed_over",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "competitor",
+              "to": "self",
+              "delta": -15
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "The post went to {self.name} on the record alone. {competitor.name} of {competitor.house} was passed over fairly, which is the most galling way to lose, and congratulated {self.first} with a face that promised it was not finished."
+            }
+          ]
+        },
+        {
+          "id": "undermine_rival",
+          "requires": [
+            {
+              "type": "trait",
+              "role": "self",
+              "trait": "Schemer",
+              "kind": "aptitude",
+              "present": true
+            }
+          ],
+          "cost": {
+            "agents": 1
+          },
+          "effects": [
+            {
+              "type": "advanceCareer",
+              "role": "self"
+            },
+            {
+              "type": "setCharFlag",
+              "role": "competitor",
+              "flag": "feud",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "competitor",
+              "to": "self",
+              "delta": -35
+            },
+            {
+              "type": "log",
+              "text": "{self.name} did not so much win the post as see that {competitor.name} lost it: the board heard about a bad year at the right hour. {competitor.first} knows what happened, and can prove none of it."
+            }
+          ]
+        },
+        {
+          "id": "defer_gracefully",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "competitor",
+              "to": "self",
+              "delta": 40
+            },
+            {
+              "type": "addBond",
+              "from": "self",
+              "to": "competitor",
+              "bond": "sworn",
+              "strength": 50
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told the board that {competitor.name} was the better choice for the post, and meant it. The rank went to {competitor.first}, who has not forgotten who said so."
+            }
+          ]
+        }
+      ],
+      "ambitions": [
+        "outshine_all_rivals"
+      ]
+    },
+    {
+      "id": "the_loyalty_test",
+      "scene": "bridge",
+      "tier": "setpiece",
+      "weight": 3,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "superior",
+          "when": [
+            {
+              "type": "rank",
+              "role": "superior",
+              "op": "gt",
+              "vsRole": "self"
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "topRank",
+          "role": "self",
+          "present": false
+        },
+        {
+          "//": "round 3, the war gamer's 17: nobody outranks the Admiral of the Reach, who takes no unsigned orders",
+          "type": "charFlag",
+          "role": "self",
+          "flag": "office:admiral",
+          "value": false
+        },
+        {
+          "type": "track",
+          "role": "self",
+          "track": "military"
+        },
+        {
+          "type": "rank",
+          "role": "self",
+          "op": "gte",
+          "value": 3
+        }
+      ],
+      "choices": [
+        {
+          "id": "obey",
+          "effects": [
+            {
+              "type": "advanceCareer",
+              "role": "self"
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "superior",
+              "to": "self",
+              "delta": 30
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 10
+            },
+            {
+              "type": "log",
+              "text": "{superior.name} of {superior.house} gave {self.name} an unsigned order and no reasons, and {self.first} carried it out without asking for either. The step up came. So did a thing {self.he} now knows about {self.himself}."
+            }
+          ]
+        },
+        {
+          "id": "refuse_on_principle",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "superior",
+              "to": "self",
+              "delta": -25
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "{self.name} handed an unsigned order back to {superior.name} of {superior.house}, and would not carry it out until somebody signed it. Nobody did. The promotion went elsewhere, and {superior.first} has the measure of an officer who will not be bent."
+            }
+          ]
+        },
+        {
+          "id": "obey_then_leak",
+          "requires": [
+            {
+              "type": "trait",
+              "role": "self",
+              "trait": "Schemer",
+              "kind": "aptitude",
+              "present": true
+            }
+          ],
+          "cost": {
+            "agents": 1
+          },
+          "effects": [
+            {
+              "type": "advanceCareer",
+              "role": "self"
+            },
+            {
+              "type": "setCharFlag",
+              "role": "superior",
+              "flag": "marked_for_death",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{self.name} carried out {superior.name}'s unsigned order to the letter, and kept a copy of the sheet. The promotion came, and somewhere in {self.first}'s keeping is the proof of what {superior.first} asked."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_field_promotion",
+      "tier": "situation",
+      "weight": 4,
+      "repeatable": true,
+      "when": [
+        {
+          "type": "track",
+          "role": "self",
+          "track": "military"
+        },
+        {
+          "type": "rank",
+          "role": "self",
+          "op": "gte",
+          "value": 2
+        },
+        {
+          "type": "skill",
+          "role": "self",
+          "skill": "leadership",
+          "op": "gte",
+          "value": 2
+        },
+        {
+          "type": "rank",
+          "role": "self",
+          "op": "lt",
+          "value": 5
+        },
+        {
+          "type": "age",
+          "role": "self",
+          "op": "lte",
+          "value": 40
+        },
+        {
+          "type": "worldFlag",
+          "flag": "at_war_any",
+          "value": true
+        },
+        {
+          "type": "office",
+          "role": "self",
+          "office": "office",
+          "present": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "seize_the_moment",
+          "effects": [
+            {
+              "type": "advanceCareer",
+              "role": "self"
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "The senior officer fell, the line wavered, and {self.name} gave the next order without waiting to be given the command. By the time the chain of command caught up, {self.he} had won the action and worn the rank in all but paper. They made it paper."
+            }
+          ]
+        },
+        {
+          "id": "hold_the_line",
+          "effects": [
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "discipline",
+              "delta": 1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} did not take the empty command. {self.He} held {self.his} own station without a fault and left the rest to those whose place it was. No glory in it, and no enemies made."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_admirals_shadow",
+      "tier": "setpiece",
+      "weight": 3,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "admiral",
+          "when": [
+            {
+              "type": "rank",
+              "role": "admiral",
+              "op": "gt",
+              "vsRole": "self"
+            },
+            {
+              "type": "rank",
+              "role": "admiral",
+              "op": "gte",
+              "value": 5
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "track",
+          "role": "self",
+          "track": "military"
+        },
+        {
+          "type": "rank",
+          "role": "self",
+          "op": "gte",
+          "value": 4
+        },
+        {
+          "type": "topRank",
+          "role": "self",
+          "present": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "earn_their_trust",
+          "effects": [
+            {
+              "type": "advanceCareer",
+              "role": "self"
+            },
+            {
+              "type": "setCharFlag",
+              "role": "admiral",
+              "flag": "mentor_proud",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "admiral",
+              "to": "self",
+              "delta": 35
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{admiral.name} of {admiral.house} gave {self.name} a copy of {admiral.his} own orders, annotated, and the work of carrying them on. {self.first} learned them as they were taught, and the old admiral, watching, let {admiral.himself} be proud."
+            }
+          ]
+        },
+        {
+          "id": "eclipse_them",
+          "requires": [
+            {
+              "type": "any",
+              "of": [
+                {
+                  "type": "trait",
+                  "role": "self",
+                  "trait": "Ambitious",
+                  "kind": "nature",
+                  "present": true
+                },
+                {
+                  "type": "skill",
+                  "role": "self",
+                  "skill": "tactics",
+                  "op": "gte",
+                  "value": 3
+                }
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "type": "advanceCareer",
+              "role": "self"
+            },
+            {
+              "type": "setCharFlag",
+              "role": "admiral",
+              "flag": "feud",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "admiral",
+              "to": "self",
+              "delta": -20
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} left {admiral.name}'s book closed and won {self.his} next action {self.his} own way, in public, with a victory the old admiral could not have won. The fleet has a new name to follow. {admiral.first} has not forgiven it."
+            }
+          ]
+        }
+      ],
+      "ambitions": [
+        "command_a_fleet"
+      ]
+    },
+    {
+      "id": "the_governors_seat",
+      "tier": "setpiece",
+      "weight": 3,
+      "repeatable": false,
+      "when": [
+        {
+          "type": "track",
+          "role": "self",
+          "track": "stewardship"
+        },
+        {
+          "type": "rank",
+          "role": "self",
+          "op": "gte",
+          "value": 1
+        },
+        {
+          "type": "rank",
+          "role": "self",
+          "op": "lt",
+          "value": 2
+        },
+        {
+          "type": "skill",
+          "role": "self",
+          "skill": "administration",
+          "op": "gte",
+          "value": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "govern_justly",
+          "effects": [
+            {
+              "type": "advanceCareer",
+              "role": "self"
+            },
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": 3
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} took the governor's seat and cut a grain levy the farms could not pay, making up the difference from {self.house}'s own money. The commons noticed, and so did the Senate."
+            }
+          ]
+        },
+        {
+          "id": "govern_efficiently",
+          "effects": [
+            {
+              "type": "advanceCareer",
+              "role": "self"
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 5
+            },
+            {
+              "type": "adjustCounter",
+              "key": "unrest",
+              "delta": 1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": -4
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} took the governor's seat and ran the province by the ledger: the levy kept, the port duty cut, the numbers immaculate. The merchants were pleased. The farms paid."
+            }
+          ]
+        },
+        {
+          "id": "govern_for_profit",
+          "requires": [
+            {
+              "type": "trait",
+              "role": "self",
+              "trait": "Greedy",
+              "kind": "aptitude",
+              "present": true
+            }
+          ],
+          "effects": [
+            {
+              "type": "advanceCareer",
+              "role": "self"
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 9
+            },
+            {
+              "type": "adjustCounter",
+              "key": "corruption",
+              "delta": 2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "unrest",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} took the governor's seat and went on taking the sum in the margin, as the last governor had. A fortune was made, and the reckoning put off, which is not the same as escaped."
+            }
+          ]
+        }
+      ],
+      "ambitions": [
+        "amass_a_fortune"
+      ]
+    },
+    {
+      "id": "the_ministers_dilemma",
+      "scene": "senate",
+      "tier": "situation",
+      "weight": 3,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "rival_minister",
+          "when": [
+            {
+              "type": "rank",
+              "role": "rival_minister",
+              "op": "gte",
+              "vsRole": "self"
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "track",
+          "role": "self",
+          "track": "stewardship"
+        },
+        {
+          "type": "rank",
+          "role": "self",
+          "op": "gte",
+          "value": 2
+        },
+        {
+          "type": "skill",
+          "role": "self",
+          "skill": "economics",
+          "op": "gte",
+          "value": 2
+        },
+        {
+          "type": "topRank",
+          "role": "self",
+          "present": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "sound_policy",
+          "effects": [
+            {
+              "type": "advanceCareer",
+              "role": "self"
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "rival_minister",
+              "to": "self",
+              "delta": -10
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} carried the debate on the levy against {rival_minister.name} of {rival_minister.house} on forty pages of figures, and took the ministry. {rival_minister.first} has the particular grudge of someone beaten by arithmetic."
+            }
+          ]
+        },
+        {
+          "id": "popular_policy",
+          "requires": [
+            {
+              "type": "any",
+              "of": [
+                {
+                  "type": "trait",
+                  "role": "self",
+                  "trait": "Orator",
+                  "kind": "aptitude",
+                  "present": true
+                },
+                {
+                  "type": "skill",
+                  "role": "self",
+                  "skill": "oratory",
+                  "op": "gte",
+                  "value": 2
+                },
+                {
+                  "type": "skill",
+                  "role": "self",
+                  "skill": "charisma",
+                  "op": "gte",
+                  "value": 2
+                }
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "type": "advanceCareer",
+              "role": "self"
+            },
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": 2
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} promised the gallery a lighter levy, and sold it with a tongue {rival_minister.name} could not match. The ministry came on a wave of cheering, and the treasury found the money for it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_treasury_audit",
+      "scene": "market",
+      "tier": "situation",
+      "weight": 3,
+      "repeatable": false,
+      "when": [
+        {
+          "type": "track",
+          "role": "self",
+          "track": "stewardship"
+        },
+        {
+          "type": "rank",
+          "role": "self",
+          "op": "gte",
+          "value": 3
+        },
+        {
+          "type": "skill",
+          "role": "self",
+          "skill": "economics",
+          "op": "gte",
+          "value": 3
+        },
+        {
+          "type": "topRank",
+          "role": "self",
+          "present": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "reform_the_treasury",
+          "effects": [
+            {
+              "type": "advanceCareer",
+              "role": "self"
+            },
+            {
+              "type": "adjustCounter",
+              "key": "corruption",
+              "delta": -2
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 4
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 8
+            },
+            {
+              "type": "log",
+              "text": "Raised to the high treasury, {self.name} struck out every payment with no living reason behind it: pensions to the dead, contracts on scrapped ships, allowances for friends. Powerful people lost comfortable arrangements, and the Reach's books began to tell the truth."
+            }
+          ]
+        },
+        {
+          "id": "consolidate_power",
+          "requires": [
+            {
+              "type": "any",
+              "of": [
+                {
+                  "type": "trait",
+                  "role": "self",
+                  "trait": "Ambitious",
+                  "kind": "nature",
+                  "present": true
+                },
+                {
+                  "type": "skill",
+                  "role": "self",
+                  "skill": "administration",
+                  "op": "gte",
+                  "value": 3
+                }
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "type": "advanceCareer",
+              "role": "self"
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 5
+            },
+            {
+              "type": "adjustCounter",
+              "key": "corruption",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} took the high treasury and kept every payment in it, and let each friend of each line learn whom to thank. Nothing was stolen. {self.He} became the person without whom nothing in the Reach gets paid."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first_case",
+      "scene": "court",
+      "tier": "situation",
+      "weight": 12,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "defendant",
+          "when": [
+            {
+              "type": "rank",
+              "role": "defendant",
+              "op": "lte",
+              "vsRole": "self"
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "topRank",
+          "role": "self",
+          "present": false
+        },
+        {
+          "type": "rank",
+          "role": "self",
+          "op": "lte",
+          "value": 2
+        },
+        {
+          "type": "rankYears",
+          "role": "self",
+          "op": "lte",
+          "value": 4
+        },
+        {
+          "type": "track",
+          "role": "self",
+          "track": "law"
+        },
+        {
+          "type": "rank",
+          "role": "self",
+          "op": "gte",
+          "value": 1
+        },
+        {
+          "type": "skill",
+          "role": "self",
+          "skill": "law",
+          "op": "gte",
+          "value": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "rule_by_law",
+          "effects": [
+            {
+              "type": "advanceCareer",
+              "role": "self"
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": 2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name}'s first case: {defendant.name} of {defendant.house}, with friends who expected a sensible verdict. {self.first} ruled as the law read, and began a name for judgments that cannot be bought."
+            }
+          ]
+        },
+        {
+          "id": "rule_by_favor",
+          "requires": [
+            {
+              "type": "trait",
+              "role": "self",
+              "trait": "Schemer",
+              "kind": "aptitude",
+              "present": true
+            }
+          ],
+          "effects": [
+            {
+              "type": "advanceCareer",
+              "role": "self"
+            },
+            {
+              "type": "setCharFlag",
+              "role": "defendant",
+              "flag": "owes_you",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "corruption",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} found the reading of the law that let {defendant.name} walk, and {defendant.first} knows whom to thank. It was easier than {self.first} had expected. It will be easier still the next time."
+            }
+          ]
+        },
+        {
+          "id": "rule_harshly",
+          "requires": [
+            {
+              "type": "trait",
+              "role": "self",
+              "trait": "Cruel",
+              "kind": "nature",
+              "present": true
+            }
+          ],
+          "effects": [
+            {
+              "type": "advanceCareer",
+              "role": "self"
+            },
+            {
+              "type": "adjustStress",
+              "role": "defendant",
+              "delta": 15
+            },
+            {
+              "type": "adjustCounter",
+              "key": "unrest",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} gave {defendant.name} the heaviest sentence the law allowed, and saw that it was talked about. The court learned what kind of judge it served. Fear clears a docket fast, and empties the court of anyone with a case to bring."
+            }
+          ]
+        },
+        {
+          "id": "rule_by_precedent",
+          "effects": [
+            {
+              "type": "advanceCareer",
+              "role": "self"
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "law",
+              "delta": 1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name}'s first case, and {self.he} found the precedent, followed it, and let it carry the weight. {defendant.name} of {defendant.house} got exactly what the books said, and nobody will remember the ruling."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_great_trial",
+      "tier": "setpiece",
+      "weight": 3,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "accused",
+          "when": [
+            {
+              "type": "rank",
+              "role": "accused",
+              "op": "gte",
+              "vsRole": "self"
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "topRank",
+          "role": "self",
+          "present": false
+        },
+        {
+          "type": "track",
+          "role": "self",
+          "track": "law"
+        },
+        {
+          "type": "rank",
+          "role": "self",
+          "op": "gte",
+          "value": 2
+        },
+        {
+          "type": "skill",
+          "role": "self",
+          "skill": "oratory",
+          "op": "gte",
+          "value": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "convict_the_mighty",
+          "cost": {
+            "influence": 1
+          },
+          "effects": [
+            {
+              "type": "advanceCareer",
+              "role": "self"
+            },
+            {
+              "type": "setCharFlag",
+              "role": "accused",
+              "flag": "feud",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "accused",
+              "to": "self",
+              "delta": -40
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} prosecuted {accused.name} of {accused.house}, who outranked {self.him} and thought rank was armour, and made the conviction stick before a full gallery. {accused.first} went to {accused.his} sentence already composing a reply."
+            }
+          ]
+        },
+        {
+          "id": "accept_the_bribe",
+          "requires": [
+            {
+              "type": "trait",
+              "role": "self",
+              "trait": "Greedy",
+              "kind": "aptitude",
+              "present": true
+            }
+          ],
+          "effects": [
+            {
+              "type": "advanceCareer",
+              "role": "self"
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 10
+            },
+            {
+              "type": "setCharFlag",
+              "role": "accused",
+              "flag": "owes_you",
+              "value": false
+            },
+            {
+              "type": "setCharFlag",
+              "role": "self",
+              "flag": "indebted",
+              "value": true
+            },
+            {
+              "type": "adjustCounter",
+              "key": "corruption",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{accused.name} of {accused.house} paid, and the case {self.name} was to prosecute fell apart. {self.first} is richer, and is now a person {accused.first} can ruin with a word."
+            }
+          ]
+        },
+        {
+          "id": "prosecute_by_the_book",
+          "effects": [
+            {
+              "type": "advanceCareer",
+              "role": "self"
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "accused",
+              "to": "self",
+              "delta": -15
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "{self.name} prosecuted {accused.name} of {accused.house} by the book, every form kept and every door to an appeal left open. The verdict was narrow and safe. {accused.first} has learned {self.first}'s name."
+            }
+          ]
+        }
+      ],
+      "ambitions": [
+        "master_the_senate"
+      ]
+    },
+    {
+      "id": "the_praetors_robe",
+      "tier": "setpiece",
+      "weight": 2,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "patron",
+          "when": [
+            {
+              "type": "rank",
+              "role": "patron",
+              "op": "gt",
+              "vsRole": "self"
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "topRank",
+          "role": "self",
+          "present": false
+        },
+        {
+          "type": "track",
+          "role": "self",
+          "track": "law"
+        },
+        {
+          "type": "rank",
+          "role": "self",
+          "op": "gte",
+          "value": 3
+        },
+        {
+          "type": "skill",
+          "role": "self",
+          "skill": "law",
+          "op": "gte",
+          "value": 3
+        }
+      ],
+      "choices": [
+        {
+          "id": "take_robe_clean",
+          "effects": [
+            {
+              "type": "advanceCareer",
+              "role": "self"
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "patron",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} went before the highest bench on {self.his} record alone, and was confirmed. {patron.name} of {patron.house}, who had offered to arrange it, was thanked, and is owed nothing."
+            }
+          ]
+        },
+        {
+          "id": "take_robe_owed",
+          "effects": [
+            {
+              "type": "advanceCareer",
+              "role": "self"
+            },
+            {
+              "type": "setCharFlag",
+              "role": "self",
+              "flag": "indebted",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "patron",
+              "to": "self",
+              "delta": 35
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{patron.name} of {patron.house} put the robe of the highest bench on {self.name}'s shoulders, and the debt with it. It will be called in at {patron.first}'s convenience, on a matter of {patron.his} choosing."
+            }
+          ]
+        }
+      ],
+      "ambitions": [
+        "master_the_senate"
+      ]
+    },
+    {
+      "id": "the_passed_over_rival",
+      "scene": "intrigue",
+      "tier": "situation",
+      "weight": 3,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "rival",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "rival",
+              "flag": "passed_over",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 5
+        }
+      ],
+      "choices": [
+        {
+          "id": "offer_a_post",
+          "effects": [
+            {
+              "type": "setCharFlag",
+              "role": "rival",
+              "flag": "passed_over",
+              "value": false
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "rival",
+              "to": "self",
+              "delta": 35
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} offered {rival.name} of {rival.house}, whom {self.he} had beaten to the post, a place worth having under {self.his} own command. {rival.first} had expected a cold triumph, and got an open hand."
+            }
+          ]
+        },
+        {
+          "id": "watch_them",
+          "requires": [
+            {
+              "type": "trait",
+              "role": "self",
+              "trait": "Paranoid",
+              "kind": "aptitude",
+              "present": true
+            }
+          ],
+          "cost": {
+            "agents": 1
+          },
+          "effects": [
+            {
+              "type": "setCharFlag",
+              "role": "rival",
+              "flag": "passed_over",
+              "value": false
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "rival",
+              "to": "self",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "{self.name} had {rival.name} watched, and every letter read. {rival.first} will feel it in time, and resent it, and may become the very threat {self.first} was watching for."
+            }
+          ]
+        },
+        {
+          "id": "ignore_them",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "rival",
+              "to": "self",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} let {rival.name} fade into the background of a busy career, neither befriended nor watched. Most grudges die of neglect. Some do not."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_crossroads",
+      "scene": "dispatch",
+      "tier": "setpiece",
+      "weight": 2,
+      "repeatable": false,
+      "when": [
+        {
+          "type": "rank",
+          "role": "self",
+          "op": "gte",
+          "value": 3
+        },
+        {
+          "type": "topRank",
+          "role": "self",
+          "present": false
+        },
+        {
+          "type": "counter",
+          "key": "standing",
+          "op": "gte",
+          "value": 6
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay_the_course",
+          "effects": [
+            {
+              "type": "advanceCareer",
+              "role": "self"
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} was offered a second trade over supper, declined it, and gave the years to the one {self.he} knew. The rank came of it."
+            }
+          ]
+        },
+        {
+          "id": "change_tracks",
+          "effects": [
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "charisma",
+              "delta": 2
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 4
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 10
+            },
+            {
+              "type": "log",
+              "text": "{self.name} took a seat on a committee in a trade not {self.his} own, and learned it alongside the first, badly at the start. It cost {self.him} sleep, and widened the circle of people who knew {self.his} name."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_old_mentor",
+      "tier": "situation",
+      "weight": 3,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "mentor",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "mentor",
+              "flag": "mentor_proud",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "topRank",
+          "role": "self",
+          "present": false
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 7
+        }
+      ],
+      "choices": [
+        {
+          "id": "honor_them",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "mentor",
+              "to": "self",
+              "delta": 20
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} withdrew {self.his} name for the post {mentor.name} of {mentor.house} had held so long, and spoke for {mentor.first} in front of the board. A pupil who lifts the teacher at the end proves the teaching took."
+            }
+          ]
+        },
+        {
+          "id": "surpass_them",
+          "effects": [
+            {
+              "type": "advanceCareer",
+              "role": "self"
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "mentor",
+              "to": "self",
+              "delta": -10
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 8
+            },
+            {
+              "type": "log",
+              "text": "{self.name} took the post that had been {mentor.name}'s, as {mentor.first} had told {self.him} to. {mentor.first} smiled, and meant most of it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_quiet_competence",
+      "scene": "dispatch",
+      "tier": "ambient",
+      "weight": 5,
+      "repeatable": true,
+      "when": [
+        {
+          "type": "rank",
+          "role": "self",
+          "op": "gte",
+          "value": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "do_the_work",
+          "effects": [
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "discipline",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "No glory in it, and nothing worth the telling: inspections, returns, small correct decisions nobody notices until one is wrong. {self.name} read every paper, and sealed none unread."
+            }
+          ]
+        },
+        {
+          "id": "delegate_it",
+          "requires": [
+            {
+              "type": "any",
+              "of": [
+                {
+                  "type": "trait",
+                  "role": "self",
+                  "trait": "Administrator",
+                  "kind": "aptitude",
+                  "present": true
+                },
+                {
+                  "type": "rank",
+                  "role": "self",
+                  "op": "gte",
+                  "value": 2
+                }
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} pushed the routine down to those who should be learning it, and kept {self.his} own hours for the decisions only {self.he} could make."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_favor_called",
+      "tier": "situation",
+      "weight": 3,
+      "repeatable": true,
+      "roles": [
+        {
+          "name": "debtor",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "debtor",
+              "flag": "owes_you",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 3
+        }
+      ],
+      "choices": [
+        {
+          "id": "call_it_in",
+          "effects": [
+            {
+              "type": "setCharFlag",
+              "role": "debtor",
+              "flag": "owes_you",
+              "value": false
+            },
+            {
+              "type": "setCharFlag",
+              "role": "debtor",
+              "flag": "debt_called_in",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 1
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "debtor",
+              "to": "self",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "{self.name} called in what {debtor.name} of {debtor.house} owed. The debt is paid. {debtor.first} will not forget having been collected from."
+            }
+          ]
+        },
+        {
+          "id": "forgive_it",
+          "requires": [
+            {
+              "type": "any",
+              "of": [
+                {
+                  "type": "trait",
+                  "role": "self",
+                  "trait": "Honorable",
+                  "kind": "nature",
+                  "present": true
+                },
+                {
+                  "type": "trait",
+                  "role": "self",
+                  "trait": "Just",
+                  "kind": "nature",
+                  "present": true
+                }
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "type": "setCharFlag",
+              "role": "debtor",
+              "flag": "owes_you",
+              "value": false
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "debtor",
+              "to": "self",
+              "delta": 25
+            },
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} tore up the debt {debtor.name} owed and asked nothing. {debtor.first} understood exactly what had been given, which is the only kind of gift that binds."
+            }
+          ]
+        },
+        {
+          "id": "let_it_ride",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "debtor",
+              "delta": 5
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "debtor",
+              "to": "self",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} let {debtor.name}'s debt stand uncollected, a small weight that {debtor.he} will carry into every room they share, which is worth more than any single favour."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

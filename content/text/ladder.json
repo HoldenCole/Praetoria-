@@ -1,0 +1,303 @@
+{
+  "texts": [
+    {
+      "id": "the_canvass",
+      "title": "Four Hundred Names",
+      "body": "Your name is posted on the Senate doors among the candidates, and by evening the house's agent has brought you a list: four hundred names, every one of them a vote or the friend of one. Some are owed favours by the house. Some owe it money. “Nobody votes for a candidate who did not ask,” the agent says, turning the pages. “They take it to mean you think you are owed it. Shall I tell them to expect you?”",
+      "choices": {
+        "shake_every_hand": "Take the list and go to every door: two votes for you at the count.",
+        "let_the_record_speak": "“Let them read what I have done.” Ask nobody for anything.",
+        "spend_a_little": "Spend a little where it will be remembered: three votes for you at the count."
+      }
+    },
+    {
+      "id": "the_count_goes_your_way",
+      "title": "The Count Goes Your Way",
+      "body": "The tellers read the count from the Senate steps in the old order, lowest first, and your name comes last. You are elected. For five years you will hold an office of the Reach in your own name, not the house's. A senator you barely know is the first to shake your hand. “One rung,” the senator says. “By tonight the whole square will be asking which one you want next.” Behind you, the house's people are waiting to hear where you mean to go first.",
+      "choices": {
+        "thank_those_who_carried_it": "Go round the houses that carried the vote, and thank each one in person.",
+        "begin_the_work_at_once": "Be at the office's desk tomorrow morning, before the clerks.",
+        "mark_it_with_the_family": "Go home first. The house is owed a magistrate's dinner."
+      }
+    },
+    {
+      "id": "the_count_goes_against_you",
+      "title": "The Count Goes Against You",
+      "body": "The tellers read the count from the Senate steps, and the name at the end of it is not yours. The winner is down among the benches, being shaken by the hand. There will be another election in five years, and you will be five years older at it. Your agent stands at your elbow with the tally sheets. “Go and shake the hand,” the agent says. “In the open, where it is seen. A good loser is remembered at the next count, if you stand at it. A bad one is remembered longer.”",
+      "choices": {
+        "congratulate_the_winner": "Congratulate the winner where all can see: two votes for you at the next count.",
+        "learn_who_did_not_vote": "Take the tally sheets home and go through them, house by house.",
+        "say_you_never_wanted_it": "“I never much wanted it.” Say so to anyone who asks."
+      }
+    },
+    {
+      "id": "one_of_yours_is_elected",
+      "title": "One of Yours Is Elected",
+      "body": "{kin.Rel}, {kin.first}, put {kin.his} own name down and did {kin.his} own asking, and the tellers have just read it out from the Senate steps. For five years one of your blood sits as a magistrate of the Reach. {kin.first} finds you in the crowd before the count is finished, flushed and trying not to look it. “I never asked the house for a thing,” {kin.he} says. “I want you to know that. Tomorrow I walk to the office for the first time. Come if you like. Or don't, and let it be mine.”",
+      "choices": {
+        "be_seen_to_be_proud": "Walk {kin.him} to the office through the open street, and be seen to be proud.",
+        "remind_them_whose_name_they_carry": "Remind {kin.him}, kindly, that a magistrate of this house is still of this house.",
+        "leave_it_theirs": "Send a note and stay away. The day is {kin.hers}."
+      }
+    },
+    {
+      "id": "the_aediles_games",
+      "title": "The Aedile's Games",
+      "body": "The contractors are in your anteroom with their drawings: a sea-fight on a flooded square, a race of light craft round the forum, beasts from a world nobody can pronounce. The city expects games of its aediles, and remembers for a generation which were good. The chief contractor taps the dearest drawing. “Nobody in the city has seen this, Aedile. Nobody will forget who showed it them.” At the back of the room, the city engineer has waited all morning with a report on the drains.",
+      "choices": {
+        "something_the_city_has_not_seen": "Buy the dearest drawing: something from beyond the Reach the city has never seen.",
+        "the_old_shows_done_well": "Give the city the old shows, and see that they are done properly.",
+        "spend_it_on_the_drains": "Send the contractors away, and give the season's money to the engineer."
+      }
+    },
+    {
+      "id": "the_one_you_did_not_speak_for",
+      "title": "Not One Door",
+      "body": "{kin.Rel}, {kin.first}, stood for office and lost, and has come straight from the count with the tally sheet crumpled in {kin.his} fist. {kin.He} smooths it out on your desk. “Every one of them had their house at their shoulder,” {kin.he} says. “Their heads went door to door with them. I had my name on a list, and a canvass paid out of my own purse.” {kin.He} does not sit. “The whole house knows you never went to a single door for me. I want to hear you say why.”",
+      "choices": {
+        "say_you_will_next_time": "“Next time I will be at your shoulder.” Say it, and mean it.",
+        "tell_them_an_office_is_earned": "Tell {kin.him} an office is earned, not carried in by the house.",
+        "make_it_up_to_them": "Pay {kin.him} back what the canvass cost, and a little over."
+      }
+    },
+    {
+      "id": "your_name_in_the_scandal",
+      "title": "Your Name in the Scandal",
+      "body": "A junior clerk reads the Senate's notice aloud on your step, because the rules say it must be read: what you did in office has been followed back to you, the office is forfeit, and your name may not go down for anything for five years. By noon the sheet-sellers in the square below are crying it, with a drawing that is not kind to your nose. Your secretary closes the shutters. “They will tire of it,” the secretary says, “if nobody gives them more.”",
+      "choices": {
+        "say_nothing_and_wait": "Keep the shutters closed, say nothing, and wait for them to tire.",
+        "pay_it_back_in_the_open": "Pay back every credit before witnesses, and more than was owed.",
+        "say_they_all_do_it": "Say aloud what everyone says in private: every magistrate does the same."
+      }
+    },
+    {
+      "id": "one_of_yours_is_removed",
+      "title": "One of Yours Is Removed",
+      "body": "What {kin.rel}, {kin.first}, did in office has come out, and the Senate has voted the office away from {kin.him}. {kin.He} has not left {kin.his} rooms since; the tray outside the door comes back untouched. An old senator who has known the house for years stops you in the colonnade. “It was {kin.his} doing,” the senator says, “and it is your name on the benches' lips all the same. Tomorrow they will watch the doors, to see who walks in at {kin.his} side, and who does not.”",
+      "choices": {
+        "stand_beside_them": "Walk into the Senate tomorrow at {kin.his} side, where everyone can see.",
+        "say_it_was_theirs_alone": "Tell the Senate it was {kin.hers} alone, and that the house condemns it.",
+        "pay_it_back_for_them": "Have the money returned for {kin.him} quietly, without asking {kin.him} first."
+      }
+    },
+    {
+      "id": "the_court_finds_for_you",
+      "title": "The Court Finds for You",
+      "body": "The praetor read the ruling for the house in a flat voice and left the bench before anyone could stand. {fact:damages_paid|Damages have been paid over}. {fact:court_pleader|Your advocate brings the sealed copy across the city in person, still in court robes, and lays it on your table. “The other house will remember who sat on that bench,” the advocate says,} “and who smiled afterwards. If I were you, I should do my smiling at home.”",
+      "choices": {
+        "take_it_gracefully": "Say only that the law was read as it is written, and leave it there.",
+        "let_them_hear_about_it": "Smile in public, and see the ruling talked of at every table that matters."
+      }
+    },
+    {
+      "id": "the_court_finds_against_you",
+      "title": "The Court Finds Against You",
+      "body": "The praetor has ruled against the house. {fact:damages_paid|Damages have been paid out of the treasury}. {fact:court_pleader|Your advocate gathers up the papers slowly and does not look up. “It was not law,” the advocate says, low.} “It was a reading of law that suited somebody. I cannot prove that, and neither can you.” Out on the court steps the other house's people are laughing at something, not quite loudly enough to be answered. The ruling stands either way.",
+      "choices": {
+        "pay_and_say_nothing": "Let the ruling stand, and say nothing of it anywhere.",
+        "say_the_bench_was_bought": "Stand up in the Senate and say the bench was bought.",
+        "remember_it": "Have the praetor's name written down where the house keeps such names."
+      }
+    },
+    {
+      "id": "the_audit_names_a_name",
+      "title": "The Audit Names a Name",
+      "body": "The year's accounts of the Reach run to nine volumes, and you read all of them, which few senators do. In the sixth, a sum for harbour works moved twice and arrived nowhere, and you followed it to the magistrate who moved it. That magistrate is out of office this morning. Now a note comes from a senator you have never dined with, in a fine hand: “Well read. I wonder what else caught your eye.” It is not the only such note on your desk.",
+      "choices": {
+        "say_it_was_only_the_accounts": "Say the figures were there for anyone who cared to add them up.",
+        "make_a_speech_of_it": "Rise in the Senate and speak on what the Reach is owed by those it elects.",
+        "let_it_be_known_what_else_you_read": "Answer the notes privately: theirs were not the only accounts you read."
+      }
+    },
+    {
+      "id": "the_appeal_goes_your_way",
+      "title": "The Appeal Goes Your Way",
+      "body": "Last year a praetor ruled against the house, and against the law as it is written. This morning a justice struck that ruling from the rolls in four lines, and the money has come back, every credit the house paid, carried up your steps in the same strongbox it went out in. Your advocate reads the four lines twice. “Twenty years I have waited to see a court mend what a court broke,” the advocate says. “Somebody on that bench will be listening for what you say about it.”",
+      "choices": {
+        "thank_the_justice_in_public": "Thank the justice before the Senate, by name, for reading the law.",
+        "say_it_should_never_have_been_needed": "Say a house should not need a second court to get what the first owed it.",
+        "take_the_money_and_let_it_lie": "Put the strongbox away, and let the quarrel lie."
+      }
+    },
+    {
+      "id": "not_seen_in_the_senate",
+      "title": "Not Seen in the Senate",
+      "body": "The usher who keeps the chamber has taken to folding your house's cushion away at the end of each session, since nobody sits on it. It has been {years:senate_absent_run} since you did anything with the seat but hold it. A senator of your own bench mentions the cushion to you, as a joke. “A seat is lent to a house to be used,” the senator says. “One that is never used begins to look like one that could be lent to somebody else.”",
+      "choices": {
+        "go_back_and_be_seen": "Go back, sit through a full session, and be seen there.",
+        "say_the_house_has_had_other_work": "Let it be known the house has had its own affairs to run.",
+        "let_them_talk": "Let them joke about the cushion. They will find something else."
+      },
+      "versions": [
+        {
+          "title": "The Clerk's Book",
+          "body": "The clerk of the Senate keeps a book of who sat and who spoke, in a hand so neat it looks printed, and turns it round on the desk so that you can read your house's line. It is blank for {years:senate_absent_run}. “I am not the only one who reads it,” the clerk says, a little afraid of saying so. “When a house does not use its seat, sooner or later somebody asks the chamber why it should keep it.”",
+          "choices": {
+            "go_back_and_be_seen": "Sit at the next session, speak twice, and stay to the end.",
+            "say_the_house_has_had_other_work": "Tell the clerk the house's own business has kept you away.",
+            "let_them_talk": "“Let them read what they like.” Hand the book back."
+          }
+        },
+        {
+          "title": "An Empty Seat",
+          "body": "A senator of your own bench falls into step beside you on the Senate stairs and asks, pleasantly, whether the house means to sit this session. Your seat has stood empty for {years:senate_absent_run}. “Only, there are houses without a seat who would sit in it every day,” the senator says, still smiling. “They have started asking me which seats are spare. I tell them none. So far.”",
+          "choices": {
+            "go_back_and_be_seen": "“I will be there.” Be there, and be seen to be.",
+            "say_the_house_has_had_other_work": "Say there has been other work, and make it believed.",
+            "let_them_talk": "Smile back, say nothing, and go on down the stairs."
+          }
+        }
+      ]
+    },
+    {
+      "id": "the_levy_is_forgiven",
+      "title": "The Levy Is Forgiven",
+      "body": "The Treasurer of the Reach has forgiven your house's region its levy for the year, and nobody asked the house. All the same, a letter has come up from the region's towns with forty seals on it, thanking you. Your secretary holds it as if it might go off. “They think it was us,” the secretary says. “The Treasurer will hear that they think so, and soon. Do we tell them otherwise?”",
+      "choices": {
+        "thank_the_treasurer": "Write to the Treasurer in the region's name, and thank the right person.",
+        "let_it_be_thought_your_doing": "Answer the towns warmly, and say nothing of who arranged it.",
+        "say_it_was_owed": "Say a region that pays its levy every year was owed a year's grace."
+      }
+    },
+    {
+      "id": "no_day_in_the_senate",
+      "title": "No Day in the Senate",
+      "body": "The Speaker's order of business for the year is pinned inside the Senate doors, forty items long, and the house's business is not on it. Your clerk runs a finger down the sheet twice to be sure. “Nothing has been refused,” the clerk says. “It simply will not be reached. The Speaker may do that without giving a reason, and has.” Across the lobby the Speaker is talking to someone else with great warmth, and does not look your way.",
+      "choices": {
+        "say_so_from_the_floor": "Rise on somebody else's motion, and talk about the Speaker instead.",
+        "wait_out_the_year": "Wait. A Speaker's year is only a year, and the house remembers longer.",
+        "send_a_gift_to_the_speaker": "Send the Speaker something handsome, with a note that says nothing at all."
+      }
+    },
+    {
+      "id": "the_returns_are_reopened",
+      "title": "The Returns Are Reopened",
+      "body": "The returns that crossed your desk last year have been gone through again, line by line, by an inspector with no reason to be kind, and a share of them is found to have stopped at your desk instead of going on. You have been broken a grade. The inspector leaves the reckoning on top of your morning's papers. “The grade can be earned back,” the inspector says from the door. “What {self.service} says about you in the meantime is another matter.”",
+      "choices": {
+        "take_the_grade_and_work_it_back": "Take the lower grade, and be at the same desk early tomorrow.",
+        "pay_back_what_was_kept": "Pay back what was kept, and somewhat more besides.",
+        "say_the_figures_were_always_soft": "Say returns were always an estimate, and nobody complained when it ran the other way."
+      }
+    },
+    {
+      "id": "the_squares_turn_on_the_magistrates",
+      "title": "A Price on Every Ruling",
+      "body": "Someone has chalked a price list on the wall of the praetors' court: so much for a ruling on a debt, so much for a lease, so much to make a charge go away. Nobody has rubbed it off. In the markets and on the docks it is said in a plain voice, and nobody much cares which magistrate. A porter calls after your litter as it passes: “What does a senator cost this week?” The magistrates are all spoken of together now, and so are the houses that sent them.",
+      "choices": {
+        "call_for_the_accounts_to_be_opened": "Rise in the Senate and call for every magistrate's accounts to be opened.",
+        "say_your_house_has_nothing_to_hide": "Say only that your own house will answer any question put to it.",
+        "keep_out_of_the_weather": "Draw the litter's curtains, and keep out of the weather until it passes."
+      }
+    },
+    {
+      "id": "the_magistrates_are_believed_again",
+      "title": "A Clean Wall",
+      "body": "The price list chalked on the wall of the praetors' court was painted over in the spring, and nobody has chalked it again. It took years. A ruling is once more a thing people expect to read without asking who paid for it, and a magistrate crossing the square is no longer watched by everyone who ever lost a case. An old senator stops beside you in the colonnade to look at the clean wall. “Somebody will want the credit for that,” the senator says. “Somebody always does.”",
+      "choices": {
+        "say_it_was_the_work_of_many": "Say the credit is owed to the magistrates who sat in office and took nothing.",
+        "remind_them_who_stood_where": "Remind the Senate who stood where in the bad years.",
+        "let_it_pass_unremarked": "Say nothing. Good order is best not looked at too hard."
+      }
+    },
+    {
+      "id": "the_padded_account",
+      "title": "The Padded Account",
+      "body": "The senior clerk has the ledger open on the desk between you, with a slip of paper marking the page. One account does not come out. The difference is three hundred credits, and the hand is yours. The clerk taps the figure with the dry end of a pen. “It is a small sum,” the senior clerk says, “and an old trick, and it is written against your name now, where such things are written. I am waiting to hear what you have to say.”",
+      "choices": {
+        "own_it_and_put_it_right": "Say what you did, and pay it back with something over.",
+        "say_it_was_a_slip_of_the_pen": "“The figure was carried wrong.” Call it a slip of the pen.",
+        "take_the_reprimand_in_silence": "Stand and hear it out, and say nothing at all."
+      }
+    },
+    {
+      "id": "one_of_yours_is_spoken_for",
+      "title": "One of Yours Is Spoken For",
+      "body": "{kin.Rel}, {kin.first}, has gone up a step in {kin.service} sooner than {kin.his} years would have taken {kin.him}. Somebody above {kin.him}, who has watched {kin.his} work for a long while and owes this house nothing, said a word in the right room. {kin.first} comes to dinner with the new braid on {kin.his} sleeve and does not mention it until the second course. “You did not put a word in for me?” {kin.he} says at last. “I need to know it was mine.”",
+      "choices": {
+        "say_they_earned_it": "“I said nothing to anyone. It was yours.” Tell {kin.him} {kin.he} earned it.",
+        "write_to_the_one_who_spoke": "Write a civil line to the one who spoke for {kin.him}.",
+        "let_it_pass": "Let it pass. Going up is {kin.service}'s business, not the house's."
+      }
+    },
+    {
+      "id": "the_charge_is_proved",
+      "title": "The Charge Is Proved",
+      "body": "The praetor read the whole record back to the court, which took most of the afternoon, and found the charge against {fact:charge_proved|the accused} proved. {fact:charge_proved_who|The accused} may not stand for anything for five years, and {fact:charge_proved_house|that house} has paid. Your advocate packs the papers into their case and snaps it shut. “It was your house that brought it,” the advocate says, “and the whole Reach knows it. What you say on the steps now is what they will remember.”",
+      "choices": {
+        "say_it_was_the_law": "Say the house brought a charge, the court found it proved, and that is all.",
+        "press_the_advantage": "Let it be known there are other names on the record.",
+        "offer_the_family_a_way_back": "Send a private word to {fact:charge_proved_house|the family}: the charge was against the deed, not the name."
+      }
+    },
+    {
+      "id": "the_court_lets_them_go",
+      "title": "The Court Lets Them Go",
+      "body": "The praetor heard the house's charge to the end, and let the accused go. The record says what it said before; the court says something else. Tonight the one it was against is dining at the best table in the capital and telling the story of it, and the story improves with every course. Your advocate stands over three boxes of papers. “It will not be heard again,” the advocate says. “Shall I have these burned?”",
+      "choices": {
+        "accept_the_verdict": "Say in public that a court has heard it, and that is the end of it.",
+        "say_what_the_court_was_worth": "Say, where it will be repeated, what a verdict from that bench is worth.",
+        "keep_the_papers": "“Do not burn them.” Have the boxes put away."
+      }
+    },
+    {
+      "id": "the_praetor_is_not_for_sale",
+      "title": "The Praetor Is Not for Sale",
+      "body": "The offer was put with every delicacy, in a garden, with nothing in writing. The praetor heard it through and thanked your go-between, and the next morning repeated it from the bench before a full court, with the sum. “I name the house,” the praetor said, and did, “so that nobody need wonder what this bench costs. It is not for sale.” Nothing changed hands. By evening the whole capital knows what you thought a judgment was worth.",
+      "choices": {
+        "deny_it": "Deny it flatly, to anyone who asks.",
+        "say_it_was_a_test": "Let it be said the house was testing whether the bench could be had.",
+        "own_it_and_be_done": "Say the offer was made and should not have been, and no more."
+      }
+    },
+    {
+      "id": "the_chair_of_the_committee",
+      "title": "The Chair of the Committee",
+      "body": "After enough years of turning up, reading the papers and being right about small things, you have the chair of a committee of the Senate: a chair with arms, at the head of a long table, beside a small brass bell. The committee's clerk lays the first agenda in front of you, blank below the date. “The law gives the chair no power at all,” the clerk says. “The chair only decides what is discussed, and in what order, and when the bell rings.” The pen waits.",
+      "choices": {
+        "run_it_by_the_book": "Run it by its own rules: papers sent round early, every house heard in turn.",
+        "use_it": "Put the house's business first on the paper, and let the rest learn whom to ask.",
+        "share_the_work": "Give the younger members the drafting, and keep only the bell."
+      }
+    },
+    {
+      "id": "my_motion_held_over",
+      "title": "Not Reached",
+      "body": "The house's motion was eleventh on the order paper, and the Senate rose after the ninth. The Speaker has held it over to next year's session, and cannot hold it over a second time. Nothing has been refused. A year has been taken, by somebody who had the right to take it and a reason to. Your clerk folds the order paper away. “Next year it must be reached,” the clerk says. “They cannot stop that. They can only make you wait for it.”",
+      "choices": {
+        "protest_from_the_floor": "Rise and ask the Speaker, by name, on what day it will be reached.",
+        "use_the_year": "Say nothing, and spend the year whipping it, one house at a time.",
+        "let_it_be_known": "Pay criers to tell the squares the Speaker will not let it be heard."
+      }
+    },
+    {
+      "id": "one_of_yours_is_taken_up",
+      "title": "One of Yours Is Taken Up",
+      "body": "{kin.Rel}, {kin.first}, tells you over breakfast, buttering the same piece of bread twice. A senior in {kin.service} has had three years' work of {kin.him}, found nothing to fault, and taken {kin.him} up. “I am theirs now,” {kin.he} says. “Wherever they are posted, I go, and when they rise, they take me along.” {kin.He} puts the knife down. “Nobody asked the house. I did it on my own. I would like that to be all right.”",
+      "choices": {
+        "be_glad_of_it": "“Well done.” Tell {kin.him} so, and mean it.",
+        "warn_them_whose_they_are": "Remind {kin.him} whose name {kin.he} carries, and that a patron's quarrels are not the house's.",
+        "send_the_patron_a_gift": "Send the patron something: not thanks, but notice that the house has noticed."
+      }
+    },
+    {
+      "id": "one_of_yours_falls_out",
+      "title": "One of Yours Falls Out",
+      "body": "{kin.Rel}, {kin.first}, comes home in the middle of the week with a travelling case and does not unpack it. {kin.He} and the senior above {kin.him} in {kin.service} are no longer speaking. The years of work that had been seen and remembered count for nothing now, and that senior will never be over {kin.him} again; if there was a patron, there is not one any more. “I was right,” {kin.he} says. “I know how that sounds. Will you at least hear it?”",
+      "choices": {
+        "hear_their_side": "Sit down with {kin.him} and hear all of it, start to finish.",
+        "tell_them_to_mend_it": "Tell {kin.him} to go back and mend it, whoever was in the wrong.",
+        "speak_to_someone_else_for_them": "Spend a word on {kin.his} behalf with another senior in {kin.service}."
+      }
+    },
+    {
+      "id": "one_of_yours_is_taken_along",
+      "title": "One of Yours Is Taken Along",
+      "body": "{kin.Rel}, {kin.first}, leaves on the morning packet. {kin.His} patron has risen, and has taken {kin.him} along to the new post: nearer to where things are decided, a little better paid, with more to learn there than where {kin.he} was. {kin.His} cases are already at the gate, labelled in {kin.his} own hand. “It is further from home,” {kin.he} says, “and nearer to everything else. I will write. I don't know yet what I will be allowed to say.”",
+      "choices": {
+        "see_them_off": "Go down to the packet before dawn, and see {kin.him} off.",
+        "ask_what_they_hear": "Ask {kin.him} to write home about what is said in the new place.",
+        "let_them_go_their_way": "Let {kin.him} go without a word of advice. {kin.He} is doing well enough."
+      }
+    }
+  ]
+}

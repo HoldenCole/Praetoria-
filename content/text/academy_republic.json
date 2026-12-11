@@ -1,0 +1,173 @@
+{
+  "texts": [
+    {
+      "id": "matriculation",
+      "title": "Matriculation Day",
+      "body": "The gates of the Academy of the Reach, the first morning of the year, and a porter with a list at a table under the arch. “Name and house,” the porter says, without looking up. “Trunks to the left, cadets to the right. Supper at seven. The bell means you're late.” Behind you the shuttle from home is already lifting. Ahead is a year of lectures, examinations and every house's sons and daughters, and nothing outside these walls can reach you until you pass out. You are {self.name} of {self.house}, sixteen, and nobody yet.",
+      "choices": {
+        "find_the_library": "Leave the trunk and go looking for the library before the mess hall.",
+        "introduce_yourself": "Go down the line shaking hands, and know every name by supper.",
+        "walk_the_square": "Walk the drill square alone before the bell, counting the paces."
+      }
+    },
+    {
+      "id": "the_first_lecture",
+      "title": "The First Lecture",
+      "body": "The great lecture hall, benches banked to the roof, and a lecturer who has given this one forty times and could give it asleep: the history of the Republic in fifty minutes. “Four hundred years ago the Crown's engines struck these worlds off its lists,” the lecturer says. “Nobody had decided it, so nobody could undo it. The houses paid the fleets themselves and called the meeting a Senate. Its first law: a machine may think. It may not decide. Write that down.” Every pen in the hall scratches at once.",
+      "choices": {
+        "take_notes": "Take it all down, word for word, and underline the first law twice.",
+        "argue_the_point": "Put up a hand and ask who decides, then, when the Senate cannot.",
+        "sit_at_the_back": "Sit at the back and watch who sits where, and beside whom."
+      }
+    },
+    {
+      "id": "the_study_circle",
+      "title": "The Study Circle",
+      "body": "{friend.name} of {friend.house} catches you on the cloister stair with a list in {friend.his} hand and three names on it already. “A study circle,” {friend.first} says. “Three nights a week, the law papers and the tactical problems, in my rooms, because mine have the good stove. Anyone who'll do the reading. I'm told you do the reading.” {friend.He} holds out a pencil. “There's tea. It's terrible tea, but there's a great deal of it.”",
+      "choices": {
+        "join_it": "Take the pencil and put your name on the list.",
+        "lead_it": "Join, and have the circle running to your own timetable within a fortnight.",
+        "decline_kindly": "Thank {friend.first}, hand back the pencil, and keep to your own timetable."
+      }
+    },
+    {
+      "id": "the_house_question",
+      "title": "What Does Your House Stand For?",
+      "body": "Across the mess table, {other.name} of {other.house} puts down {other.his} spoon and asks it straight out. “What does {self.house} actually stand for? In the Senate, I mean. Not the motto.” At home nobody asks, because everyone knows. Here it is a fair question, from someone whose house may sit across the chamber from yours for the next forty years, and the end of the table has gone quiet to hear what you say.",
+      "choices": {
+        "answer_plainly": "Say it plainly, and be ready to be argued with.",
+        "make_a_joke_of_it": "“Supper, mostly.” Make a joke of it, and pass the bread.",
+        "ask_them_first": "Ask what {other.house} stands for first, and listen for a long time."
+      }
+    },
+    {
+      "id": "the_fencing_salle",
+      "title": "The Fencing Salle",
+      "body": "A friendly bout in the salle, buttons on the points, first to five touches. {rival.name} of {rival.house} is across the piste, settling {rival.his} mask, and half the year has found a reason to be along the wall, stretching. “Do go easy on me,” {rival.first} says, in the voice of someone who has no intention of returning the favour. The fencing master lifts a hand. “Masks down. On guard.” The salle goes very quiet.",
+      "choices": {
+        "win_gracefully": "Fence to win, and offer your hand before your mask is off.",
+        "lose_gracefully": "Fence fair. If {rival.first} is the better, salute and say so.",
+        "demand_a_rematch": "If you lose, ask for another bout at once, and win that one."
+      }
+    },
+    {
+      "id": "the_debating_society",
+      "title": "The Debating Society",
+      "body": "The debating society, in the old library, with a fire at one end and the benches packed. The motion this week is that the franchise of the Reach be widened. {rival.name} of {rival.house} is down to speak against it, and is going over {rival.his} notes with a pencil. The secretary looks along the front bench and finds you. “We're a speaker short from the floor,” the secretary says. “For or against, I don't mind which. Five minutes.” Nothing rides on it but the vote in the room. Everyone cares enormously.",
+      "choices": {
+        "speak_for_the_motion": "Speak for the motion, and for a wider franchise, against {rival.first}.",
+        "speak_against_it": "Speak against the motion as well, from {rival.first}'s own bench, and better than {rival.him}.",
+        "second_your_rival": "Rise to second {rival.first}, to the surprise of both benches."
+      }
+    },
+    {
+      "id": "the_regatta",
+      "title": "The Regatta",
+      "body": "The year's pinnace race: round the outer marker and home, with the whole Academy at the gallery glass. Your boat is drawn beside {rival.name}'s on the line. At the outer marker there is room to cut inside, within the rules and only just, for anyone who wants it badly enough. {rival.first}'s voice comes over the open channel. “See you at the turn,” {rival.he} says. Your crew is looking at you. So is a cadet with no boat this year, who would give anything for your seat.",
+      "choices": {
+        "race_to_win": "Cut inside {rival.first} at the turn. It is within the rules, just.",
+        "race_fair_and_wide": "Give {rival.first}'s boat room at the turn, and race {rival.him} home fair.",
+        "cheer_from_the_bank": "Give your seat away, and watch from the gallery with a small bet on."
+      }
+    },
+    {
+      "id": "the_prank",
+      "title": "The Clock-Tower Roof",
+      "body": "After lights, three cadets in stockinged feet come to your door with a plan and a coil of rope. Every stick of furniture in {target.name}'s study is to go up onto the clock-tower roof by morning, arranged exactly as it was, down to the inkwell. “Nobody gets hurt,” one of them whispers. “{target.first} gets furious, which is the point. We need one more pair of hands for the desk. It's oak.” Down the corridor, {target.first}'s door is shut and dark.",
+      "choices": {
+        "join_in": "Take an end of the desk. It is oak, and the roof is high.",
+        "talk_them_out_of_it": "Talk them out of it, quietly, before anyone touches the desk.",
+        "own_up_for_everyone": "Let it happen, then step forward alone when the proctor asks who did it."
+      }
+    },
+    {
+      "id": "the_tutors_hour",
+      "title": "The Tutor's Hour",
+      "body": "The senior tutor stops you in the cloister with a hand on your sleeve and a sheaf of your papers in the other. “Your work has been noticed,” the tutor says. “Not always favourably, but noticed. I have an hour a week going spare, after supper on Thursdays, for a cadet who would use it. The tactical table, the Senate's Acts, or the exchange. Choose now, please. I'm late.” The margins of the papers are annotated in three colours of ink.",
+      "choices": {
+        "extra_tactics": "The tactical table, and lose to the tutor until you stop losing.",
+        "extra_law": "The Senate's Acts, until you read the docket for pleasure.",
+        "extra_economy": "The exchange, until you stop being surprised by what things cost.",
+        "thank_them_and_decline": "Thank the tutor, and keep Thursday evenings for sleep."
+      }
+    },
+    {
+      "id": "the_visiting_senator",
+      "title": "The Visiting Senator",
+      "body": "{senator.name} of {senator.house} has come to address the year: one of the people who actually run the Reach, in the flesh, in a good coat, with a clerk at {senator.his} elbow. {senator.He} speaks for half an hour without notes, then leans on the lectern. “I'm told I must take questions,” {senator.first} says. “I'm told there are ten minutes. Make them good ones. I remember the good ones, and I remember who asked them.” Hands go up all over the hall.",
+      "choices": {
+        "ask_about_the_fleets": "Ask why the Reach keeps so few hulls, and wait for an honest answer.",
+        "ask_about_the_law": "Ask which of its Acts the Senate most regrets passing.",
+        "listen_and_remember": "Keep your hand down. Remember everything, including what was not said."
+      }
+    },
+    {
+      "id": "the_war_game",
+      "title": "The War Game",
+      "body": "The great table in the tactical hall: two fleets of brass counters on a field of painted lanes, umpires with long rulers and a rule book as thick as a fist, and the whole year in the gallery. Your side against {rival.name}'s. The chief umpire taps the edge of the table. “Nobody is hurt here,” the umpire says. “You may lose your marks, or your pride. Do try to keep one of them.” Across the table, {rival.first}'s counters are already moving.",
+      "choices": {
+        "command_the_van": "Take the van, and press where {rival.first}'s line bends.",
+        "hold_the_reserve": "Ask for the reserve, and hold it until {rival.first} has committed.",
+        "accept_the_umpires_ruling": "Play it straight, and accept every ruling the umpires give, even a wrong one."
+      }
+    },
+    {
+      "id": "the_borrowed_notes",
+      "title": "The Borrowed Notes",
+      "body": "A week before the papers, {friend.name} of {friend.house} is at your door with an empty satchel and the look of someone who has not slept. “I'm a term behind on the law reading,” {friend.first} says. “A whole term. I don't know how it happened. Actually, I do. Could I borrow your notes? I'd copy them tonight and have them back by breakfast.” {friend.He} is already looking past you at the shelf where they are kept.",
+      "choices": {
+        "lend_them": "Hand over the notes, and do not ask for them back until after.",
+        "study_together": "“Come at eight. Bring coffee.” Go through all of it together, twice.",
+        "refuse": "Say no. The notes are yours, and so is the week."
+      }
+    },
+    {
+      "id": "the_examinations",
+      "title": "The Examinations",
+      "body": "Three papers in three days, in the great hall, under the clock. The desks stand in rows a yard apart, each with an inkwell and a number. The invigilator reads out the rules in a voice that has read them for thirty years. “You may begin when the clock strikes. You will stop when it strikes again. Anyone found with a note will be sent home, whatever their house.” Everything the year has taught is on those papers, and the order of merit turns on them.",
+      "choices": {
+        "pour_everything_in": "Do not sleep until the last paper is handed in.",
+        "steady_across_all_three": "Keep the same even pace for all three papers, and walk out early.",
+        "sleep_and_trust_the_year": "Close the books at ten each night. It is in there, or it is not."
+      }
+    },
+    {
+      "id": "the_rivals_hand",
+      "title": "The Rival's Hand",
+      "body": "The last evening of the year, and the hall is loud with leaving. {rival.name} of {rival.house}, who has spent the year trying to beat you at everything, and whom you have spent the year trying to beat, is crossing the floor towards you with a hand already out. “I'm told we shall be in the Senate together for forty years,” {rival.first} says. “I thought we might start now, and save time.” Around the two of you, the talk has stopped.",
+      "choices": {
+        "take_it": "Take the hand, and mean it.",
+        "a_nod_will_do": "Nod, and let {rival.first} nod back. That will do between you.",
+        "not_yet": "“Ask me in ten years.” Say it without malice."
+      }
+    },
+    {
+      "id": "passing_out_eve",
+      "title": "The Night Before",
+      "body": "Tomorrow the year passes out and the world begins: the Senate, the fleets, the ledgers, all of it at once. Tonight there is nothing left to revise. The trunks are packed and stand along the corridor like a queue. {friend.name} of {friend.house} puts {friend.his} head round your door. “Some of us are going up on the clock-tower roof,” {friend.first} says. “No furniture this time. Just the view. Come up. It's the last chance.”",
+      "choices": {
+        "stand_with_friends": "Go up on the clock-tower roof with {friend.first} and the others.",
+        "write_home": "Write home: the order of merit, the names worth knowing, and a coat.",
+        "walk_the_square_once_more": "Walk the drill square alone one last time, counting the paces."
+      }
+    },
+    {
+      "id": "the_library_late",
+      "title": "The Library, Late",
+      "body": "The library, late. Most of the lamps are out, and the one at your elbow is guttering. Somewhere in the stacks the librarian is putting books back with more noise than the books require. “The clock is fast, I'm sure,” the librarian says, appearing at the end of your table. “But not that fast.” A pause. “You may have until the next bell. Not a minute over.” The chapter you are in has eleven pages left, and the next one is the one the papers will ask about.",
+      "choices": {
+        "read_ahead": "One more chapter, by the last lamp, until the librarian puts it out.",
+        "close_the_book": "Close the book at the bell. There will be other nights."
+      }
+    },
+    {
+      "id": "the_mess_table",
+      "title": "The Mess Table",
+      "body": "Supper at the long table, and {friend.name} of {friend.house} across from you with a story about home that has improved since you last heard it. “And my uncle stands up in front of the whole household,” {friend.first} says, “and says: ‘Nobody leaves this room until the goat is found.’ And nobody did. For two days.” The table laughs. {friend.He} looks at you, eyebrows up, waiting for one of yours.",
+      "choices": {
+        "trade_stories": "Tell one of yours, and improve on the truth at the same rate.",
+        "listen": "Let {friend.first} talk, and learn how {friend.house} sees the Reach."
+      }
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "//": "Text for content/events/council.json.",
+  "texts": [
+    {
+      "id": "the_spymasters_report",
+      "title": "Nothing Written Down",
+      "body": "{spymaster.name} does not write things down. The report on {watched.who} is given standing at the window, in a low voice: what {watched.he} has under sail, what {watched.he} has banked, who dines at {watched.his} table. Then one thing more: who in {watched.his} own household is talking, and to whom. “{watched.first} would give a good deal to know that,” {spymaster.first} says. “Other people would give more to know it first. Or it goes in the drawer with the rest. It keeps.”",
+      "choices": {
+        "keep_it": "Put it in the drawer with the others, for the day it is needed.",
+        "sell_it": "Sell it, quietly, to whoever will pay most for it.",
+        "tell_them": "Tell {watched.first} plainly who in {watched.his} household is talking, and to whom."
+      }
+    },
+    {
+      "id": "the_informer_found",
+      "title": "A Clerk Found Out",
+      "body": "The informer was a clerk in the household of {watched.who}, and for some years had also been {spymaster.name}'s. The clerk has been found out and put on the next ship home, with nothing but the clothes they stood in. {watched.first} has said nothing in public and sent no word, which is its own kind of word. {spymaster.first} brings you the news without apology. “It happens,” {spymaster.he} says. “It is the price of the work. The question is what you say to {watched.first}, and what you say to me.”",
+      "choices": {
+        "deny_it": "Let it be known the clerk was never anything to do with the house.",
+        "send_a_gift": "Send {watched.first} a gift, and a short letter that admits nothing.",
+        "stand_by_your_man": "Tell {spymaster.first} the loss is the price of the work, and to send another."
+      }
+    },
+    {
+      "id": "the_envoys_friend",
+      "title": "A Friend at Another Table",
+      "body": "{our_envoy.name} has been calling on {host.who} long enough that the calls are no longer announced. {our_envoy.His} letter this year is short. “{host.first} sent the servants out after dinner and poured the wine {host.himself},” {our_envoy.he} writes. “Then {host.he} asked me, as one asks a friend, what our house wanted from {host.him}. I said I would ask you. In all the years I have done this work nobody has asked me that, and I may not be asked it twice.”",
+      "choices": {
+        "ask_for_a_vote": "Ask {host.first} for {host.his} house's vote, when a motion of yours needs it.",
+        "talk_trade": "Have {our_envoy.first} turn the talk at that table to cargoes.",
+        "leave_it_warm": "Ask for nothing. Let it be a friendship, and no more."
+      }
+    },
+    {
+      "id": "the_envoy_turned_away",
+      "title": "An Afternoon in the Outer Hall",
+      "body": "{our_envoy.name} was kept in the outer hall of {host.house} for the length of an afternoon, on a bench under a portrait of somebody's grandfather, and then told that {host.name} was not at home. The gifts were taken in. The envoy was not. {our_envoy.He} tells it without colour, standing very straight. “I could hear {host.first} laughing in the next room,” {our_envoy.he} says. “I thought you should know that too.” {our_envoy.He} is waiting to learn whether the house minds.",
+      "choices": {
+        "go_yourself": "Go to {host.first}'s door yourself. A head of a house has to be seen.",
+        "send_them_again": "Send {our_envoy.first} back next season with the same gifts, and no remark.",
+        "let_it_lie": "Let it lie, and say nothing more about it."
+      }
+    },
+    {
+      "id": "the_advocates_day",
+      "title": "Found for the House",
+      "body": "The praetor found for the house this morning. {advocate.name} pleaded the case, and by every account pleaded it well; the other side's counsel was seen afterwards on the court steps, reading the judgment a second time. Your secretary has the gossip of the benches already. “They're saying it was a brilliant choice of ground,” the secretary says. “They haven't settled yet whose choice it was. {advocate.first} is downstairs, if you want to thank {advocate.him}.”",
+      "choices": {
+        "reward_them": "Pay {advocate.first} a full fee, as a stranger would have been paid.",
+        "take_the_credit": "Let the benches believe the choice of ground was yours.",
+        "say_nothing": "Give {advocate.first} a nod across the hall, and leave it there."
+      }
+    },
+    {
+      "id": "the_advocate_loses",
+      "title": "Found Against the House",
+      "body": "The praetor found against the house. {advocate.name} pleaded the case, came home without a word, and has been in the library since, with the door shut and the lamp burning into the small hours. A clerk who sat through it says it was lost on a point of procedure the other side had been saving. “Anyone might have missed it,” the clerk says, and then, more honestly: “Not anyone. But plenty would have.” The judgment is on your desk, with the point marked in the margin.",
+      "choices": {
+        "stand_by_them": "Tell {advocate.first} cases are lost on the law as often as by the pleader.",
+        "pay_for_teaching": "Pay for {advocate.first} to read a year under a better lawyer.",
+        "say_what_you_think": "Knock on the library door, and say exactly how it was lost."
+      }
+    },
+    {
+      "id": "the_chancellors_voice",
+      "title": "The Fourth Line",
+      "body": "{chancellor.name} declared the house on the year's business in the Senate, as you left {chancellor.him} to, and has sent up the list: every motion, and beside each the way the house went. You stop at the fourth line. The house went the other way from where anyone expected it, and the benches have noticed. A senator you know stops you in the corridor. “Interesting vote,” the senator says. “Was it yours? Or does your chancellor have views of {chancellor.his} own now?”",
+      "choices": {
+        "let_it_stand": "Let the vote stand, and change nothing on the list.",
+        "make_it_yours": "Rise in the chamber and say the house's votes are yours, whoever spoke them.",
+        "ask_to_be_asked": "Tell {chancellor.first} that the next doubtful vote comes to you first."
+      }
+    }
+  ]
+}

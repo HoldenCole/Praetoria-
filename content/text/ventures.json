@@ -1,0 +1,82 @@
+{
+  "texts": [
+    {
+      "id": "factors_strike",
+      "title": "The Factors Down Tools",
+      "body": "The house's trading company has not shipped a crate in nine days. The warehouses are full to the roof, the customs seals are drying on the bales, and the factors sit along the loading stage with their arms folded. “A larger share, a shorter contract,” says the oldest of them, counting on scarred fingers, “and an apology for what your steward said to us. The old steward. Three years dead, and we are still waiting.” Every rival factor on the lanes is watching to see whether {self.house} pays, breaks or listens.",
+      "choices": {
+        "pay_them": "Pay what they ask, apology and all. A margin is cheaper than a grudge.",
+        "break_them": "Lock them out, and hire new hands off the next ship in.",
+        "hear_them": "Sit down on the loading stage with them until the lamps burn out."
+      }
+    },
+    {
+      "id": "creditor_calls",
+      "title": "The Instalment Is Due",
+      "body": "A clerk in a good coat waits in the hall with a ledger under one arm and the patience of someone refused by better houses than this one. The instalment is due and the treasury is dry. “I am instructed to wait,” the clerk says, when the steward offers a chair, “and I am paid by the day.” Nobody needs to say what happens to a house that will not pay; everyone in the hall knows. The plate on the sideboard catches the lamplight. The clerk has noticed it too.",
+      "choices": {
+        "sell_plate": "Send the plate to the counting-house tonight. Pay, and eat off pewter.",
+        "beg_the_senate": "Ask the chamber for relief, and give every rival the pleasure of granting it.",
+        "stare_them_down": "Leave the clerk in the hall for a day and a night, and pay nothing."
+      }
+    },
+    {
+      "id": "rich_vein",
+      "title": "A Seam in the Belt",
+      "body": "The overseer of the house's claim sends word on the fast packet. “The cutters have broken into a seam that looks like nothing else in this belt,” the overseer writes. “Clean alloy, and plenty of it. There is something else in the rock that the assayer will not name over an open channel. I have told the crews to hold their tongues. They will, for about ten days.” A sealed sample case is on its way to you. What the house does before the crews start talking decides what the seam is worth, and to whom.",
+      "choices": {
+        "work_it": "Work it round the clock, and bring the crates home heavy.",
+        "sell_the_news": "Sell word of the seam to the concerns before the first crate is cut.",
+        "keep_quiet": "Crate the strange part separately, and tell nobody what is in it."
+      }
+    },
+    {
+      "id": "buyout_offer",
+      "title": "An Offer for Shares",
+      "body": "An envoy who names no principals is shown into your study and lays a draft on the desk, drawn on a bank whose name you know. “For a third of the house's ventures,” the envoy says, “the least of them first. A quarter over what the Exchange says they are worth.” The terms run to a thick sheaf, vague in the way only expensive advocates can make them. The envoy's ship leaves orbit tomorrow. “My principals,” the envoy adds, standing, “do not make the same offer twice.”",
+      "choices": {
+        "take_the_shares": "Sell them. Take the coin now, and read the conditions later.",
+        "refuse": "Hand the draft back across the desk. The house is not for sale."
+      }
+    },
+    {
+      "id": "richest_in_the_reach",
+      "title": "The Richest House in the Reach",
+      "body": "The counting-houses agree on it, and the counting-houses agree on nothing: no house in the Reach is worth more than {self.house}. The steward brings the week's callers on a list. Envoys with proposals. Cousins with needs. A painter who would like to paint the family. “What is missing from the list,” the steward says, “is every other great house. Not one has called, and not one has written.” The list goes down on the desk. “When the great houses go quiet, it is because they are talking to each other.”",
+      "choices": {
+        "endow": "Endow a hospital, a library and a bridge, and see the name spelled correctly.",
+        "hoard": "Buy nothing the house does not need, and say nothing it does not have to."
+      }
+    },
+    {
+      "id": "a_venture_fails",
+      "title": "The Doors Are Shut",
+      "body": "One of the house's ventures has gone three years without earning anything, and it has been wound up. The keys come back in a canvas bag with the factor's last accounts. What could be sold was sold: half of it went to the people the venture owed, and the rest has come back to the treasury. “The name is off the door already,” the factor writes. “There are people here who were owed wages, and they want to know who pays them now there is nothing left to pay from.”",
+      "choices": {
+        "pay_its_people_off": "See that everyone who worked for it is paid before the doors shut.",
+        "take_the_loss_and_say_nothing": "Write the loss into the books in one line, and say no more.",
+        "find_out_whose_fault_it_was": "Have the books gone through, page by page, to find out whose fault it was."
+      }
+    },
+    {
+      "id": "a_venture_is_sacked",
+      "title": "Sacked With the World",
+      "body": "The world fell, and one of the house's ventures fell with it. A letter reaches you a month later, written on the back of a bill of lading. “They came through the yard before their officers had them in hand,” it says. “What they could not carry, they burned. The warehouses are gone and the office is gone. Some of us got out on the last ore barge.” Nothing comes back to the treasury: there is nothing left to wind up. Whoever got out is waiting to hear from the house.",
+      "choices": {
+        "see_to_its_people": "Send money to everyone who worked there and got out alive.",
+        "it_goes_on_the_bill": "Have the loss written down to the last crate, to lay before the peace.",
+        "it_was_a_war": "“It was a war, and yards burn in wars.” Close the books on it."
+      }
+    },
+    {
+      "id": "a_venture_is_foreclosed",
+      "title": "The Lender's Clerk",
+      "body": "The lender's clerk comes in the morning with a valuer and a sheaf of papers, and means to be gone by noon. The house owes money, the treasury is empty, and the lender has not waited. One of the house's ventures is taken against the debt: the least of them, valued by the lender's own valuer. Part of what was owed is written off. “It is only business,” the clerk says, holding out the pen. “Everyone who deals with the house will know by the end of the month. But it is only business.”",
+      "choices": {
+        "sign_and_say_nothing": "Sign where the clerk points, and say nothing at all.",
+        "let_it_be_known_it_was_agreed": "Let it be known the venture was sold by arrangement, to settle an account.",
+        "cut_the_house_to_fit": "Go through the house's spending tonight, line by line, and strike what can be struck."
+      }
+    }
+  ]
+}

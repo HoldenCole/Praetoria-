@@ -1,0 +1,1029 @@
+{
+  "//": "COALITION CRISES, sphere-dominance arc (§2.4/§5: power-grabs create coalitions of the fearful). Spheres are M5 (no sphere loader yet), so authored against COUNTERS, same pattern as corruption/unrest. Counters coined: navy_influence, treasury_influence, senate_influence (fed here + by career/steward events; M5 sphere system can read or supersede them). Arc: feeders raise a counter -> buildup plants unease (charFlag rival 'wary') -> crisis setpiece fires on counter>=threshold -> aftermath reads outcome flags (humbled / coalition_broken). New char flags: wary (a rival uneasy at your rise), coalition_leader (the house that organized against you), humbled (you bent the knee), debt_to_crown. Thresholds set at 6, tune vs scenario mono-track spikes (risen-officer hits navy fast). NOTE: when M5 sphere loader lands, swap counter-gates for sphere-gates; prose transfers unchanged.",
+  "events": [
+    {
+      "id": "the_navy_grows",
+      "tier": "situation",
+      "weight": 4,
+      "repeatable": true,
+      "roles": [
+        {
+          "name": "rival_house",
+          "when": [
+            {
+              "type": "office",
+              "role": "rival_house",
+              "office": "head",
+              "present": true
+            },
+            {
+              "type": "rank",
+              "role": "rival_house",
+              "op": "gte",
+              "vsRole": "self"
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "skill",
+          "role": "self",
+          "skill": "tactics",
+          "op": "gte",
+          "value": 3
+        },
+        {
+          "type": "fleetStrength",
+          "role": "self",
+          "op": "gte",
+          "value": 3
+        },
+        {
+          "type": "rank",
+          "role": "self",
+          "op": "gte",
+          "value": 3
+        },
+        {
+          "type": "age",
+          "role": "self",
+          "op": "gte",
+          "value": 21
+        },
+        {
+          "type": "counter",
+          "key": "navy_influence",
+          "op": "lt",
+          "value": 6
+        }
+      ],
+      "choices": [
+        {
+          "id": "press_advantage",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "navy_influence",
+              "delta": 2
+            },
+            {
+              "type": "setCharFlag",
+              "role": "rival_house",
+              "flag": "wary",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "rival_house",
+              "to": "self",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "{self.name} took the new commission: the extra hulls, the wider mandate, and the yards that would otherwise have built for {rival_house.name} of {rival_house.house}. The fleet grew. In the wardrooms of other houses, so did the count of it."
+            }
+          ]
+        },
+        {
+          "id": "share_the_yards",
+          "requires": [
+            {
+              "type": "trait",
+              "role": "self",
+              "trait": "Diplomat",
+              "kind": "aptitude",
+              "present": true
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "navy_influence",
+              "delta": 1
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "rival_house",
+              "to": "self",
+              "delta": 20
+            },
+            {
+              "type": "log",
+              "text": "{self.name} let {rival_house.name} of {rival_house.house} into the contract. It was the slower road, and it bought a rival's calm instead of a rival's fear."
+            }
+          ]
+        },
+        {
+          "id": "refuse_growth",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} declined the expansion and watched the commission go elsewhere. A house that rises too fast frightens the others; {self.he} chose, this once, not to."
+            }
+          ]
+        }
+      ],
+      "ambitions": [
+        "command_a_fleet"
+      ]
+    },
+    {
+      "id": "the_treasury_tightens",
+      "scene": "market",
+      "tier": "situation",
+      "weight": 4,
+      "repeatable": true,
+      "roles": [
+        {
+          "name": "rival_house",
+          "when": [
+            {
+              "type": "office",
+              "role": "rival_house",
+              "office": "head",
+              "present": true
+            },
+            {
+              "type": "rank",
+              "role": "rival_house",
+              "op": "gte",
+              "vsRole": "self"
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "skill",
+          "role": "self",
+          "skill": "economics",
+          "op": "gte",
+          "value": 3
+        },
+        {
+          "type": "rank",
+          "role": "self",
+          "op": "gte",
+          "value": 2
+        },
+        {
+          "type": "age",
+          "role": "self",
+          "op": "gte",
+          "value": 21
+        },
+        {
+          "type": "counter",
+          "key": "treasury_influence",
+          "op": "lt",
+          "value": 6
+        }
+      ],
+      "choices": [
+        {
+          "id": "tighten_grip",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "treasury_influence",
+              "delta": 2
+            },
+            {
+              "type": "setCharFlag",
+              "role": "rival_house",
+              "flag": "wary",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} drew more of the Reach's money through {self.his} own hands: a fund administered, a debt held, a payment that waited on {self.his} seal. {rival_house.name} of {rival_house.house} noticed, as a debtor always notices who holds the note."
+            }
+          ]
+        },
+        {
+          "id": "loosen_purse",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "treasury_influence",
+              "delta": 1
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "rival_house",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} let the money go out more freely than advantage asked, and bought with it the goodwill of houses that might otherwise have grown afraid. {rival_house.name} of {rival_house.house} noticed only the generosity, that season."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_senate_listens",
+      "tier": "situation",
+      "weight": 4,
+      "repeatable": true,
+      "roles": [
+        {
+          "name": "rival_house",
+          "when": [
+            {
+              "type": "office",
+              "role": "rival_house",
+              "office": "head",
+              "present": true
+            },
+            {
+              "type": "rank",
+              "role": "rival_house",
+              "op": "gte",
+              "vsRole": "self"
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "skill",
+          "role": "self",
+          "skill": "oratory",
+          "op": "gte",
+          "value": 3
+        },
+        {
+          "type": "counter",
+          "key": "senate_influence",
+          "op": "lt",
+          "value": 6
+        },
+        {
+          "type": "worldFlag",
+          "flag": "bloc_can_grow",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "build_bloc",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "senate_influence",
+              "delta": 2
+            },
+            {
+              "type": "setCharFlag",
+              "role": "rival_house",
+              "flag": "wary",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "rival_house",
+              "to": "self",
+              "delta": -10
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "bringing_a_senator_over",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "Another senator came over to {self.name}'s side, and that senator's house owes {self.house} a vote: for its next motion, whichever way the house leans, unless the motion strikes at it. {rival_house.name} of {rival_house.house} began counting heads in the chamber, and did not like the sum."
+            }
+          ]
+        },
+        {
+          "id": "spread_credit",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "senate_influence",
+              "delta": 2
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "bringing_a_senator_over",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{self.name} let others take the credit for {self.his} motions, and a friend's house owes {self.house} a vote for it: for its next motion, whichever way that house leans, unless the motion strikes at it. The bloc grew, and nobody feared it, because nobody could quite see its shape."
+            }
+          ]
+        }
+      ],
+      "ambitions": [
+        "master_the_senate"
+      ]
+    },
+    {
+      "id": "the_whisper_of_fear",
+      "tier": "ambient",
+      "weight": 3,
+      "repeatable": true,
+      "roles": [
+        {
+          "name": "informant",
+          "when": [
+            {
+              "type": "relationship",
+              "from": "informant",
+              "to": "self",
+              "op": "gte",
+              "value": 20
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "counter",
+              "key": "navy_influence",
+              "op": "gte",
+              "value": 4
+            },
+            {
+              "type": "counter",
+              "key": "treasury_influence",
+              "op": "gte",
+              "value": 4
+            },
+            {
+              "type": "counter",
+              "key": "senate_influence",
+              "op": "gte",
+              "value": 4
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "heed_it",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "informant",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "log",
+              "text": "{informant.name} warned {self.name} that the house's rise was being talked of in lowered voices. {self.first} listened, and began to choose between easing the fear and earning it."
+            }
+          ]
+        },
+        {
+          "id": "dismiss_it",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} thanked {informant.name} and let the whispers go on. They went on, and began to find each other."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_coalition_moves",
+      "tier": "setpiece",
+      "weight": 4,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "coalition_head",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "coalition_head",
+              "flag": "wary",
+              "value": true
+            },
+            {
+              "type": "office",
+              "role": "coalition_head",
+              "office": "head",
+              "present": true
+            },
+            {
+              "type": "rank",
+              "role": "coalition_head",
+              "op": "gte",
+              "vsRole": "self"
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 5
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "counter",
+              "key": "navy_influence",
+              "op": "gte",
+              "value": 6
+            },
+            {
+              "type": "counter",
+              "key": "treasury_influence",
+              "op": "gte",
+              "value": 6
+            },
+            {
+              "type": "counter",
+              "key": "senate_influence",
+              "op": "gte",
+              "value": 6
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "face_them_down",
+          "cost": {
+            "influence": 2
+          },
+          "effects": [
+            {
+              "type": "setCharFlag",
+              "role": "coalition_head",
+              "flag": "coalition_leader",
+              "value": true
+            },
+            {
+              "type": "setCharFlag",
+              "role": "coalition_head",
+              "flag": "feud",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "coalition_head",
+              "to": "self",
+              "delta": -30
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 12
+            },
+            {
+              "type": "log",
+              "text": "{coalition_head.name} of {coalition_head.house} came at the head of a bloc of frightened houses, and {self.name} did not give an inch. The coalition held, and so did {self.house}, and the Reach understood that the house would have to be broken, not warned. The lines are drawn."
+            }
+          ]
+        },
+        {
+          "id": "divide_them",
+          "requires": [
+            {
+              "type": "trait",
+              "role": "self",
+              "trait": "Schemer",
+              "kind": "aptitude",
+              "present": true
+            }
+          ],
+          "cost": {
+            "agents": 2
+          },
+          "effects": [
+            {
+              "type": "setCharFlag",
+              "role": "coalition_head",
+              "flag": "coalition_broken",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "coalition_head",
+              "to": "self",
+              "delta": -15
+            },
+            {
+              "type": "adjustCounter",
+              "key": "senate_influence",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} did not fight the coalition; {self.he} took it apart: a private assurance here, a suspicion planted there, a richer offer to its weakest member than {coalition_head.name} of {coalition_head.house} could make. When the bloc met to act, it was a room of houses that no longer trusted one another. {coalition_head.first} knew whose work it was."
+            }
+          ]
+        },
+        {
+          "id": "appease_them",
+          "effects": [
+            {
+              "type": "setCharFlag",
+              "role": "self",
+              "flag": "humbled",
+              "value": true
+            },
+            {
+              "type": "adjustCounter",
+              "key": "navy_influence",
+              "delta": -3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "treasury_influence",
+              "delta": -3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "senate_influence",
+              "delta": -3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "coalition_head",
+              "to": "self",
+              "delta": 25
+            },
+            {
+              "type": "log",
+              "text": "{self.name} gave ground: the contracts surrendered, the votes freed, the grip loosened. {coalition_head.name} of {coalition_head.house} carried the victory home, and the coalition went its ways, satisfied. {self.first} is smaller now, and safer, and remembers every house that was in that room."
+            }
+          ]
+        },
+        {
+          "id": "bend_then_strike",
+          "requires": [
+            {
+              "type": "trait",
+              "role": "self",
+              "trait": "Ruthless",
+              "kind": "nature",
+              "present": true
+            }
+          ],
+          "cost": {
+            "agents": 1
+          },
+          "effects": [
+            {
+              "type": "setCharFlag",
+              "role": "self",
+              "flag": "humbled",
+              "value": true
+            },
+            {
+              "type": "setCharFlag",
+              "role": "coalition_head",
+              "flag": "marked_for_death",
+              "value": true
+            },
+            {
+              "type": "adjustCounter",
+              "key": "navy_influence",
+              "delta": -2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "coalition_head",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "log",
+              "text": "{self.name} knelt to the coalition in public and gave it its win. That same night {self.he} began the quiet work of making sure {coalition_head.name} of {coalition_head.house} would not live to lead a second one."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_coalition_holds",
+      "tier": "situation",
+      "weight": 3,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "coalition_head",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "coalition_head",
+              "flag": "coalition_leader",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 7
+        }
+      ],
+      "choices": [
+        {
+          "id": "peel_off_weakest",
+          "requires": [
+            {
+              "type": "any",
+              "of": [
+                {
+                  "type": "trait",
+                  "role": "self",
+                  "trait": "Diplomat",
+                  "kind": "aptitude",
+                  "present": true
+                },
+                {
+                  "type": "skill",
+                  "role": "self",
+                  "skill": "diplomacy",
+                  "op": "gte",
+                  "value": 2
+                }
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "type": "setCharFlag",
+              "role": "coalition_head",
+              "flag": "coalition_leader",
+              "value": false
+            },
+            {
+              "type": "setCharFlag",
+              "role": "coalition_head",
+              "flag": "coalition_broken",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} went to the coalition's weakest member with the oldest question in politics: what is {coalition_head.name} of {coalition_head.house} really offering, against what {self.first} can? One house left the bloc, then another, and each going made the next easier."
+            }
+          ]
+        },
+        {
+          "id": "outlast_them",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 10
+            },
+            {
+              "type": "adjustCounter",
+              "key": "navy_influence",
+              "delta": -1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "treasury_influence",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} gave the coalition nothing to strike at and nothing new to fear, and let its shared purpose go stale. What was a bloc became a grudge, then a memory. {self.He} paid for the waiting in sleepless months, and outlasted them."
+            }
+          ]
+        },
+        {
+          "id": "open_war",
+          "requires": [
+            {
+              "type": "trait",
+              "role": "self",
+              "trait": "Ambitious",
+              "kind": "nature",
+              "present": true
+            }
+          ],
+          "cost": {
+            "influence": 1
+          },
+          "effects": [
+            {
+              "type": "setCharFlag",
+              "role": "coalition_head",
+              "flag": "feud",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "coalition_head",
+              "to": "self",
+              "delta": -25
+            },
+            {
+              "type": "adjustCounter",
+              "key": "navy_influence",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} stopped pretending the coalition could be talked down, and struck first, hard, at {coalition_head.name} of {coalition_head.house}. The Reach understood that the house had chosen to grow mightier rather than be made smaller. There is no road back from it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_humbled_house",
+      "tier": "situation",
+      "weight": 3,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "rival_house",
+          "when": [
+            {
+              "type": "office",
+              "role": "rival_house",
+              "office": "head",
+              "present": true
+            },
+            {
+              "type": "rank",
+              "role": "rival_house",
+              "op": "gte",
+              "vsRole": "self"
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "humbled",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 8
+        }
+      ],
+      "choices": [
+        {
+          "id": "rebuild_quietly",
+          "requires": [
+            {
+              "type": "trait",
+              "role": "self",
+              "trait": "Schemer",
+              "kind": "aptitude",
+              "present": true
+            }
+          ],
+          "effects": [
+            {
+              "type": "setCharFlag",
+              "role": "self",
+              "flag": "humbled",
+              "value": false
+            },
+            {
+              "type": "adjustCounter",
+              "key": "treasury_influence",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} rebuilt the way a humbled house must: beneath notice, one thread at a time, careful to frighten nobody before {self.he} was strong enough not to care. {rival_house.name} of {rival_house.house} believes {self.first} broken, and {self.first} means to keep it that way."
+            }
+          ]
+        },
+        {
+          "id": "swear_vengeance",
+          "requires": [
+            {
+              "type": "trait",
+              "role": "self",
+              "trait": "Vengeful",
+              "kind": "nature",
+              "present": true
+            }
+          ],
+          "effects": [
+            {
+              "type": "setCharFlag",
+              "role": "self",
+              "flag": "humbled",
+              "value": false
+            },
+            {
+              "type": "setCharFlag",
+              "role": "rival_house",
+              "flag": "feud",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "{self.name} did not forget the room, or the faces in it, or {rival_house.name} of {rival_house.house} at the head of them. The kneeling was real; the surrender was not. {self.first} keeps the humbling banked like a coal, for the season it can be repaid."
+            }
+          ]
+        },
+        {
+          "id": "accept_the_lesson",
+          "effects": [
+            {
+              "type": "setCharFlag",
+              "role": "self",
+              "flag": "humbled",
+              "value": false
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "rival_house",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "adjustCounter",
+              "key": "senate_influence",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} took the humbling for what it was: a correction. The house had grown frightening, and the frightened had been right to combine. {rival_house.name} of {rival_house.house} watched {self.first} rebuild the slow and lawful way, and thought the better of {self.him} for it."
+            }
+          ]
+        },
+        {
+          "id": "endure_it",
+          "effects": [
+            {
+              "type": "setCharFlag",
+              "role": "self",
+              "flag": "humbled",
+              "value": false
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} endured the humbling the way most houses endure most things: by going on. No plan, no vengeance, no lesson, only the slow work of being smaller for a while, with {rival_house.name} of {rival_house.house} watching to see if it would last."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_crowns_eye",
+      "scene": "intrigue",
+      "tier": "setpiece",
+      "weight": 2,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "sovereign",
+          "when": [
+            {
+              "type": "office",
+              "role": "sovereign",
+              "office": "sovereign",
+              "present": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "counter",
+          "key": "threat",
+          "op": "gte",
+          "value": 15
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "counter",
+              "key": "navy_influence",
+              "op": "gte",
+              "value": 8
+            },
+            {
+              "type": "counter",
+              "key": "treasury_influence",
+              "op": "gte",
+              "value": 8
+            },
+            {
+              "type": "counter",
+              "key": "senate_influence",
+              "op": "gte",
+              "value": 8
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "pledge_fealty",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "sovereign",
+              "to": "self",
+              "delta": 30
+            },
+            {
+              "type": "setCharFlag",
+              "role": "self",
+              "flag": "debt_to_crown",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{sovereign.name} of {sovereign.house} sent for {self.name} with one question: was the strength of {self.house} {era:the Republic's|the throne's}, or its own? {self.first} {era:swore|knelt}, and meant it. The house is safe now, and bound, and will not easily be unbound."
+            }
+          ]
+        },
+        {
+          "id": "remain_independent",
+          "cost": {
+            "influence": 3
+          },
+          "effects": [
+            {
+              "type": "setCharFlag",
+              "role": "sovereign",
+              "flag": "wary",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "sovereign",
+              "to": "self",
+              "delta": -25
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 10
+            },
+            {
+              "type": "log",
+              "text": "{self.name} gave {sovereign.name} of {sovereign.house} every courtesy and no oath, and both of them understood it: the strength of {self.house} answers to its own head, and {era:a strength that answers to no Senate is one the Senate must one day face|a strength that kneels to no crown is one the crown must one day face}."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

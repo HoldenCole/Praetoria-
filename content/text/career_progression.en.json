@@ -1,0 +1,183 @@
+{
+  "texts": [
+    {
+      "id": "first_command",
+      "title": "Twenty Crew and a Cutter",
+      "body": "The order comes down at the second watch: take the cutter and twenty crew across to the ore barge the raiders have boarded, and bring it back. Your first command. {officer.name} brings you the roll and stands at your shoulder while you read it. “They know your name and not much else,” {officer.he} says. “They'll watch where you stand when the hatch opens. After today they'll either follow you or only obey you, and you'll know which.” The hatch seals in twenty minutes.",
+      "choices": {
+        "lead_from_front": "Go through the hatch first, and come back through it last.",
+        "command_coldly": "Spend the crew as the plan requires. The barge is what counts.",
+        "share_the_glory": "Take the barge, then put {officer.first}'s name above your own in the report."
+      }
+    },
+    {
+      "id": "the_contested_promotion",
+      "title": "Two Names for One Post",
+      "body": "The board sits at the end of the month to fill the post above you, and the list it has been sent carries two names. One is yours. The other is {competitor.who}, with a record nearly as good as yours and a face that has not smiled at you in a year. A clerk of the board catches you on the stair. “They'll read both files,” the clerk says, “and they'll ask around. Whatever anyone hears of either of you this month, the board will hear before the vote.”",
+      "choices": {
+        "win_on_merit": "Let the files speak, and win it on your record alone.",
+        "undermine_rival": "See that the board hears about {competitor.first}'s worst year before the vote.",
+        "defer_gracefully": "Tell the board {competitor.first} is the better choice this time, and mean it."
+      }
+    },
+    {
+      "id": "the_loyalty_test",
+      "title": "An Unsigned Order",
+      "body": "{superior.Who} sends for you to the flag cabin and does not offer you a chair. The order is on a single sheet: take your ship to the relay station at the end of the lane and let no hull leave it, for a reason the sheet does not give. “You'll have questions,” {superior.he} says. “I'd rather you didn't ask them. There is a step up in this for an officer I can rely on.” The sheet is not signed. {superior.He} watches you notice.",
+      "choices": {
+        "obey": "Carry the order out, and ask none of the questions.",
+        "refuse_on_principle": "Hand the sheet back: you will not carry out an unsigned order.",
+        "obey_then_leak": "Carry it out to the letter, and keep a copy of the sheet."
+      }
+    },
+    {
+      "id": "the_field_promotion",
+      "title": "The Empty Command",
+      "body": "The senior officer went down in the first exchange, and nobody has taken the command because nobody has been given it. The line is coming apart around you. On the bridge the signal officer has the book open and is looking at you, not at it. “Orders?” the signal officer asks. “Or do we wait for the flagship to tell us who's in charge?” The flagship has said nothing for four minutes. Whoever gives the next order had better be right, and will answer for it either way.",
+      "choices": {
+        "seize_the_moment": "“Signal the line to form on us.” Take the command, and answer for it after.",
+        "hold_the_line": "“We hold our station.” Keep your post, and wait for the flagship."
+      },
+      "versions": [
+        {
+          "title": "Half a Signal",
+          "body": "The admiral's last signal is still lit on the board, “Line to close on”, and then nothing, because the flagship is drifting with its bridge open to space. Every ship in the line has read the same half sentence and is waiting for the rest of it. The signal officer turns from the board. “The admiral meant close on the enemy's van,” the signal officer says. “Everyone senior to you is dead or not answering. If you finish the signal, the line will follow it.”",
+          "choices": {
+            "seize_the_moment": "Finish the admiral's signal yourself, and answer for it after.",
+            "hold_the_line": "Keep your own station, and leave the line to those whose place it is."
+          }
+        },
+        {
+          "title": "The Ship Is Yours",
+          "body": "Your captain has been carried below with a splinter of deck plating in one leg, and the ship is yours for as long as nobody senior says otherwise. Nobody senior is in a state to say anything. The squadron is sliding out of its place in the line, and the other ships are waiting for someone to lead. “The squadron's lead ship has gone quiet,” the helm says, without turning round. “Somebody has to bring them back in. Is it us?”",
+          "choices": {
+            "seize_the_moment": "Take the ship, and bring the squadron back into the line.",
+            "hold_the_line": "“Hold here.” Keep the ship where it is, and wait for orders."
+          }
+        }
+      ]
+    },
+    {
+      "id": "the_admirals_shadow",
+      "title": "The Admiral's Own Copy",
+      "body": "{admiral.Who} has commanded fleets since before you were born, and wrote half the doctrine you were taught. This year {admiral.he} has had you to dine on the flagship three times and talked of nothing but the next war. Tonight, over the last of the wine, {admiral.he} slides a bound copy of {admiral.his} own standing orders across the table, annotated in a small, cramped hand. “Somebody has to carry this on,” {admiral.he} says. “I'd like it to be someone who understands it. Not someone who thinks they can improve on it.”",
+      "choices": {
+        "earn_their_trust": "Take the book, and learn the doctrine as {admiral.first} would teach it.",
+        "eclipse_them": "Leave the book closed, and win your next action your own way, in public."
+      }
+    },
+    {
+      "id": "the_governors_seat",
+      "title": "The Governor's Ledger",
+      "body": "Your commission from {self.service} arrives with the province's ledger and the last governor's secretary to explain it. The secretary has marked three pages. A grain levy the farms cannot pay, and pay anyway. A port duty the merchants have asked to have cut for ten years. And a sum in the margin every quarter, with no name beside it. “The last governor took that,” the secretary says. “Everyone knew. Nobody would mind if you did the same.” The ledger waits on your desk for your seal.",
+      "choices": {
+        "govern_justly": "Cut the grain levy, and make up the difference from the house's own money.",
+        "govern_efficiently": "Keep the levy, cut the port duty, and run the province by the ledger.",
+        "govern_for_profit": "Go on taking the sum in the margin, as the last governor did."
+      }
+    },
+    {
+      "id": "the_ministers_dilemma",
+      "title": "Forty Pages of Figures",
+      "body": "The ministry goes to whoever carries the debate on the levy, and {rival_minister.who} has spoken first. {rival_minister.He} wants the levy halved this year, and has the gallery with {rival_minister.him}. Your figures say the treasury cannot stand it: forty pages of them, every column footed, in the folder under your hand. The member on the bench beside you leans over as you rise. “Nobody up there can follow forty pages,” your neighbour says. “Give them something to cheer, or give them the arithmetic and lose them.”",
+      "choices": {
+        "sound_policy": "Give them the forty pages, column by column, and win on the figures.",
+        "popular_policy": "Promise the gallery a lighter levy, and find the money for it."
+      }
+    },
+    {
+      "id": "the_treasury_audit",
+      "title": "The Treasury's Friends",
+      "body": "The keys of the high treasury come to you in a lacquered box, with the list of what it pays out every quarter. The deputy treasurer walks you down it. Pensions to men and women dead for years. A salvage contract on a squadron broken up for scrap. An allowance for a senator's ward. Nobody stole any of it; it was arranged. “Every line has a friend,” the deputy treasurer says, “and every friend has a vote. You can strike the lines and be hated, or choose who keeps one and be needed.”",
+      "choices": {
+        "reform_the_treasury": "Strike every line with no living reason behind it, and be hated for it.",
+        "consolidate_power": "Keep the payments, and let each friend learn whom to thank for them."
+      }
+    },
+    {
+      "id": "first_case",
+      "title": "A Note to the Bench",
+      "body": "Your first case is waiting when you take your seat: {defendant.who}, charged {fact:charge_small@defendant|with an offence against the law of the Reach}. {fact:tie@defendant|You have never had to do with the accused before.} The evidence is thin, but it is there. Before the court sits, a note is passed up to the bench from a friend of the accused, unsigned, asking only that you be “sensible”. The clerk of the court sees you read it. “Nobody knows yet what kind of judge you are,” the clerk says. “After today, they will.”",
+      "choices": {
+        "rule_by_law": "Rule as the law reads, whoever sent the note.",
+        "rule_by_favor": "Find the reading that lets {defendant.first} walk, and let {defendant.him} know whom to thank.",
+        "rule_harshly": "Give the heaviest sentence the law allows, and see that it is talked about.",
+        "rule_by_precedent": "Find the precedent, follow it to the letter, and let the books carry it."
+      }
+    },
+    {
+      "id": "the_great_trial",
+      "title": "A Purse in the Robing Room",
+      "body": "The gallery was full before the doors opened. The case you are to prosecute is against {accused.who}, charged {fact:charge_grave@accused|with abusing a great office}. {fact:tie@accused|You have never had to do with the accused before.} {accused.He} outranks you, and walked in this morning as though that settled it. At the recess a go-between in {accused.first}'s pay finds you in the robing room and sets a heavy purse on the bench. “Nobody is asking you to lie,” the go-between says. “Only to find your evidence thinner than you thought.”",
+      "choices": {
+        "convict_the_mighty": "Press the evidence as hard as it will go, and convict {accused.him} before the gallery.",
+        "accept_the_bribe": "Take the purse, and let the case fall apart in your hands.",
+        "prosecute_by_the_book": "Prosecute by the book: every form kept, every door to an appeal left open."
+      }
+    },
+    {
+      "id": "the_praetors_robe",
+      "title": "A Robe Over One Arm",
+      "body": "A seat on the highest bench is empty, and {patron.who} has let it be known that {patron.he} can fill it. {patron.He} calls on you in person, with the robe of the office folded over one arm. “I have spoken to the people who matter,” {patron.he} says. “They will confirm you within the month, and you will remember who asked them to. Or you can stand before them on your record and owe me nothing. I expect you would pass. I would rather you owed me.” {patron.He} does not put the robe down.",
+      "choices": {
+        "take_robe_clean": "Thank {patron.him}, and go before the bench on your record alone.",
+        "take_robe_owed": "Take the robe from {patron.his} arm, and the debt along with it."
+      }
+    },
+    {
+      "id": "the_passed_over_rival",
+      "title": "A Glass Half Raised",
+      "body": "{rival.Who} lost the post to you, and has served on since without a word of complaint, which is a kind of complaint of its own. At the year's end dinner {rival.he} raises a glass in your direction with the rest of the table, and drinks rather less of it than they do. An old hand beside you notices. “That one isn't your enemy yet,” the old hand says. “But {rival.first} is keeping count. You won. What you do now decides what goes in the count.”",
+      "choices": {
+        "offer_a_post": "Offer {rival.first} a post worth having, under your own command.",
+        "watch_them": "Have {rival.first} watched, quietly, and every letter read before it goes.",
+        "ignore_them": "Leave {rival.him} be. Most grudges die of neglect."
+      }
+    },
+    {
+      "id": "the_crossroads",
+      "title": "An Offer Over Supper",
+      "body": "{era:A senator|A minister of the court} you have met twice asks you to supper, and over it makes you an offer: a seat on a committee of {era:the Senate|the court}, in a trade that is not yours, where someone with your record and your name would be noticed at once. “It means two trades at once, and the second done badly for a while,” your host says, cracking a nut. “But the people at the top of each are afraid of anyone who has both.” Your own rank took years. The offer is good until the month's end.",
+      "choices": {
+        "stay_the_course": "Decline, and give the next years to the one trade you know.",
+        "change_tracks": "Accept, and learn the second trade alongside the first."
+      }
+    },
+    {
+      "id": "the_old_mentor",
+      "title": "The Teacher, Outgrown",
+      "body": "{mentor.Who} taught you most of what you know, and is outranked now, by you among others. {mentor.He} keeps the old hours and wears the old coat, and the younger officers have begun calling {mentor.him} “the relic” where {mentor.he} can hear it. This week the post {mentor.he} has held longer than you have served comes up for review, and your name is on the list beside {mentor.his}. “Take it if they offer it,” {mentor.he} says, not looking at you. “I'd think less of you if you didn't.”",
+      "choices": {
+        "honor_them": "Withdraw your name, and speak for {mentor.first} in front of the board.",
+        "surpass_them": "Take the post, as {mentor.he} told you to."
+      }
+    },
+    {
+      "id": "the_quiet_competence",
+      "title": "The Days Between",
+      "body": "Nothing happens this year that anyone will write down. There are inspections, and reports on the inspections, and every morning a stack of returns on your desk a little taller than the one you cleared the night before. Your clerk brings the next one in and squares it on the pile. “Most of these only want your seal,” the clerk says. “Some of them want reading. I can't tell you which, and nor can anyone below you.” The lamp is lit by mid-afternoon, and the pile is still there.",
+      "versions": [
+        {
+          "body": "A year of returns and inspections, and nothing in it worth a line in anyone's memoirs. You signed what was correct and sent back what was not, and three things that would have gone wrong did not. Nobody will ever know which three. On the last evening of the year the most junior clerk in your office brings you the final file and lingers in the door. “Does it get more interesting further up?” the clerk asks. You think about it for longer than you meant to."
+        },
+        {
+          "body": "The days run together: the same corridor, the same ledgers, the same faces at the same hour, the same cup going cold beside the seal. It is dull, and it is the work. Every name the Reach remembers had years like this one and does not mention them. Your deputy has started taking the routine papers off the pile before you reach them. “You have better things to do with your hours,” your deputy says. “Or you would have, if you let me do these.”"
+        }
+      ],
+      "choices": {
+        "do_the_work": "Read every paper yourself, and seal none you have not read.",
+        "delegate_it": "Push the routine down to those who should be learning it."
+      }
+    },
+    {
+      "id": "the_favor_called",
+      "title": "A Name in Pencil",
+      "body": "{debtor.Who} owes you a favour, and has owed it long enough that neither of you mentions it. Your secretary has not forgotten. The motions before the Senate this year are pinned to the board in your study, and beside one of them the secretary has pencilled {debtor.first}'s house, with a question mark. “{debtor.He} would bring {debtor.his} house's vote to us on this if you asked,” the secretary says. “Once. After that the debt is spent, and whatever warmth came with it.”",
+      "choices": {
+        "call_it_in": "Call the debt in: {debtor.his} house's vote, on a motion where you need it.",
+        "forgive_it": "Write to {debtor.first} that the debt is forgiven, and nothing is asked.",
+        "let_it_ride": "Ask for nothing yet. Let {debtor.first} go on owing."
+      }
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "texts": [
+    {
+      "id": "a_child_with_nowhere_to_go",
+      "title": "A Child With Nowhere to Go",
+      "body": "{child.name} of {child.house} is the kind of child houses talk about in lowered voices: a family that cannot keep {child.him}, or will not, and nobody stepping forward. Your steward mentions it in passing, in the tone of someone mentioning the weather. “Sits on the registry steps most afternoons, I'm told,” the steward says. “Reading. Somebody gave {child.him} a book.” Then the steward goes on dusting the same shelf, and waits.",
+      "choices": {
+        "take_the_child_in": "Send for {child.first}, and have a room made up in the house.",
+        "find_them_a_place": "Use your name to find {child.him} a place with a decent family.",
+        "it_is_not_your_affair": "“{child.house} must look after its own.” Leave it there."
+      }
+    },
+    {
+      "id": "the_ward_comes_of_age",
+      "title": "The Ward Comes of Age",
+      "body": "{ward.name} is sixteen, and free to go home to {ward.house}. {ward.He} has come to your study in {ward.his} best coat to say, a little stiffly, that {ward.he} would rather stay, if there is a place for {ward.him} here. {ward.He} has clearly rehearsed it on the stairs. “I can be useful,” {ward.he} adds, when you do not answer at once. “I can do the accounts. Nearly.” {ward.He} is standing very still.",
+      "choices": {
+        "you_are_family": "“You are family. There was never a question.”",
+        "give_them_a_start": "Settle a sum on {ward.first} from the treasury, to begin a life with.",
+        "say_little": "Nod, and say it is sensible of {ward.him} to stay."
+      }
+    },
+    {
+      "id": "the_accounts_do_not_add_up",
+      "title": "The Accounts Do Not Add Up",
+      "body": "It is not much: {fact:skimmed@steward|a few hundred credits a year, for some years}, in a column that {steward.name} keeps and nobody else reads. You have read it now, twice. {steward.first} was given the house's purse on trust, and has been treating a little of it as {steward.his} own. When you call {steward.him} in, {steward.he} sees the ledger open on the desk and sits down without being asked. “Ah,” {steward.he} says. “That column.”",
+      "choices": {
+        "dismiss_them": "Have {steward.first} out of the counting-room within the hour, and recover what you can.",
+        "make_them_repay_it": "Name a sum and a date, and keep {steward.him} at the work.",
+        "look_away": "Close the ledger. {steward.first} is good at the work, and everyone takes something."
+      }
+    },
+    {
+      "id": "a_place_at_the_table",
+      "title": "A Place at the Table",
+      "body": "There is a formal dinner, and a seating plan, and the steward has brought it to you with one name circled in pencil. {member.name} is of the household but not of the blood. Where {member.he} sits tonight will tell the whole house what {member.he} is. “The aunts have views,” the steward says. “The aunts always have views. I only need to know where to put the card.”",
+      "choices": {
+        "at_the_family_table": "Put {member.first} with the family, between a cousin and an aunt.",
+        "below_the_family": "Seat {member.him} with the household, below the family, as is correct.",
+        "let_them_choose": "Leave the card off, and let {member.first} sit where {member.he} likes."
+      }
+    },
+    {
+      "id": "the_protege_is_noticed",
+      "title": "The Protégé Is Noticed",
+      "body": "People have begun to mention {protege.name} to you without being asked: a piece of work well done, a good answer in a hard room. They say it as a compliment to you, who brought {protege.first} on, and watch to see how it is taken. Somebody old and important stops you on the steps. “Your young one. Sharp,” they say. “Sharper than you were at that age, I should think.” They smile, and wait for yours.",
+      "choices": {
+        "say_so_in_public": "Say in company that {protege.first} will go further than you did.",
+        "push_them_harder": "Tell {protege.him} that noticed is not the same as good, and double the work.",
+        "say_nothing": "Smile, and say nothing at all."
+      }
+    },
+    {
+      "id": "the_wing_withdrawn",
+      "title": "The Wing Withdrawn",
+      "body": "For some years there was someone senior who answered your questions, spoke for you in rooms you were not in, and asked nothing in return but to be listened to. That is over now. The last letter is short and kind and leaves no door open. “You do not need me,” it says. “You have not for a while. Go and find out whether I am right.” On your desk is a list of every name you met that way.",
+      "choices": {
+        "stand_alone": "Stand alone from now on, and be judged on your own.",
+        "honour_what_was_taught": "Speak well, in public, of what you were taught and who taught it.",
+        "find_another": "Begin, quietly, to look for someone else worth learning from."
+      }
+    },
+    {
+      "id": "one_of_yours_finds_a_mentor",
+      "title": "One of Yours Finds a Mentor",
+      "body": "{kin.Rel}, {kin.first}, has found somebody senior in {kin.service} who will take {kin.him} in hand, and did it without a word to the head of the house. It is how such things are done. It also means there is now a person outside your gift whose good opinion {kin.he} is working for. {kin.first} mentions it at dinner, very casually, and watches you over {kin.his} cup. “They say I have promise,” {kin.he} says. “I thought you might like to know.”",
+      "choices": {
+        "be_glad_of_it": "Say it is well done, and ask to be introduced.",
+        "ask_who_this_person_is": "Make a few careful enquiries about who this person is.",
+        "leave_it_theirs": "Say nothing at all. {kin.first}'s career is {kin.hers}."
+      }
+    },
+    {
+      "id": "the_household_goes_unpaid",
+      "title": "The Household Goes Unpaid",
+      "body": "There was not enough in the treasury this year to keep the people the house has taken in, or to pay those who do its work. They are all still here. They eat at the same table and do the same work, and each of them has done the sum of what they are owed. The cook has started serving the soup a little thinner, without being told. “It goes further,” is all the cook will say about it.",
+      "choices": {
+        "tell_them_plainly": "Call the household together, and tell them plainly how things stand.",
+        "pay_them_from_your_own": "Find the money somewhere, and pay them late but in full.",
+        "say_nothing": "Say nothing, and let the kitchens talk."
+      }
+    }
+  ]
+}

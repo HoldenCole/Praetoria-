@@ -1,0 +1,178 @@
+{
+  "texts": [
+    {
+      "id": "a_vote_for_a_vote",
+      "title": "A Vote for a Vote",
+      "body": "{senator.name} of {senator.house} catches you in the lobby with the order paper rolled in one hand, counting heads for {senator.his} motion. {senator.He} does not offer money. “A vote for a vote,” {senator.he} says. “Give me your word on mine, and my house owes yours one: we vote for the next motion you move, whichever way we lean, unless it strikes at us. Your vote stays yours to change until the Senate sits. But a word broken is written down, and then my house takes no word of yours for eight years.”",
+      "choices": {
+        "give_your_word": "“You have my word.” Take {senator.hers}, and keep yours when the vote comes.",
+        "name_a_price": "“A vote costs more than a vote.” Sell {senator.him} yours for coin.",
+        "keep_your_vote": "“The house's vote is not for trade.” Send {senator.him} on to the next head."
+      }
+    },
+    {
+      "id": "a_bought_vote_called_in",
+      "title": "A Bought Vote Called In",
+      "body": "{buyer.name} of {buyer.house} calls at your house with another motion before the Senate and nothing in {buyer.his} hands this time. {buyer.He} paid for your vote once. {buyer.He} sits down without being asked. “A house that sells its vote once has told the chamber what it is,” {buyer.he} says pleasantly. “I am sure you would not want the chamber reminded. I am not paying twice. The vote is cast in the chamber, as always, and I will be in my seat, watching how you cast it.”",
+      "choices": {
+        "vote_as_they_ask": "Say you will vote for it, unpaid. Vote otherwise, and {buyer.he} will remember.",
+        "give_back_the_coin": "Send back what {buyer.he} paid, and more, before witnesses, and be done with {buyer.him}.",
+        "show_them_the_door": "“The bargain was for one vote.” Show {buyer.him} the door."
+      }
+    },
+    {
+      "id": "the_vote_still_undecided",
+      "title": "The Vote Still Undecided",
+      "body": "Your motion comes to the vote at the end of the session. Your clerk's tally sheet has a mark for every house but one. Beside {doubter.name} of {doubter.house} there is only a question mark, gone over twice in pencil. “Not a word either way,” the clerk says. “In a count this close, that is the vote that decides it. {doubter.He} thinks fairly well of you already. A little better, and {doubter.he} leans your way.” The clerk holds the pencil over the question mark and waits.",
+      "choices": {
+        "make_your_case": "Go and make your case to {doubter.him} in person (1 influence).",
+        "have_them_to_dinner": "Have {doubter.him} to dinner, and talk of anything but the motion (400 credits).",
+        "speak_from_the_floor": "Speak for it from the floor, and make sure {doubter.he} is in {doubter.his} seat.",
+        "leave_them_be": "Leave {doubter.him} to make up {doubter.his} own mind."
+      }
+    },
+    {
+      "id": "the_empty_seat_on_the_bench",
+      "title": "The Empty Seat on the Bench",
+      "body": "When the vote was called, your whole bench stood to be counted but your house, which sat. {leader.name} of {leader.house}, who leads the bench, voted, and then looked along the row to see who had not. The next morning a note comes in {leader.first}'s own hand, three lines long. “I counted the bench yesterday and came up one short. I should like to hear why from you, before the rest of the bench starts telling me.”",
+      "choices": {
+        "it_was_conscience": "Write back that you could not vote for it, and would not vote against your friends.",
+        "say_it_will_not_happen_again": "“It will not happen again.” Promise the house will stand at the next vote.",
+        "send_a_gift": "Send a gift to {leader.house}, and no letter with it.",
+        "your_vote_is_your_own": "Write back that the house's vote is its own, to cast or keep."
+      }
+    },
+    {
+      "id": "a_feast_for_the_ayes",
+      "title": "A Feast for the Ayes",
+      "body": "Your motion carried, and the houses that carried it expect to be thanked. In the Reach that is done at a table, and late. {ally.name} of {ally.house}, who voted with you from the first reading, catches your sleeve on the Senate steps. “Somebody has to feed them tonight,” {ally.he} says. “Whoever does, the city will say it was their motion. My cook is waiting to hear whether to light the ovens.”",
+      "choices": {
+        "your_table": "Give the dinner yourself, and seat {ally.first} at your right hand.",
+        "their_table": "“Light the ovens.” Go as {ally.his} guest, and let {ally.him} have the evening.",
+        "a_letter": "Thank them all by letter, and keep your evening to yourself."
+      }
+    },
+    {
+      "id": "those_who_voted_against_you",
+      "title": "The House That Voted Against You",
+      "body": "Your motion carried. {loser.name} of {loser.house} voted against it to the last and lost in front of the whole chamber, and when the benches empty {loser.he} is still in {loser.his} seat, squaring a stack of papers that are already square. A friend from the benches stops beside you to watch. “{loser.house} keeps a list,” your friend says. “You have just gone on it, unless you give them a reason to cross you off.”",
+      "choices": {
+        "offer_them_something": "Go across to {loser.him} now, and offer something for {loser.his} trouble.",
+        "let_them_lose": "Let {loser.him} lose. It is what a vote is for.",
+        "remind_the_chamber": "Rise before the benches empty, and remind the chamber who lost."
+      }
+    },
+    {
+      "id": "an_old_grudge_on_the_docket",
+      "title": "An Old Grudge Moves a Motion",
+      "body": "The clerk reads the docket for the session in a voice that never changes, and near the end of it is a motion against your house, moved by {rival.name} of {rival.house}. Nobody on the benches looks surprised. {rival.He} has held a grudge since the chamber last saw {rival.him} come off worse against you, and {rival.he} has been waiting. Across the floor, {rival.first} inclines {rival.his} head to you. “I did say,” {rival.he} says, just loud enough, “that I would see you here.”",
+      "choices": {
+        "answer_them_on_the_floor": "Answer {rival.him} on the floor, and name the old quarrel out loud.",
+        "make_your_peace": "Go to {rival.him} with a handsome gift and make your peace. This motion still stands.",
+        "let_them_have_their_day": "Let {rival.him} have {rival.his} day, and keep the grudge where it is."
+      }
+    },
+    {
+      "id": "an_old_grudge_against_your_motion",
+      "title": "An Old Grudge Against Your Motion",
+      "body": "Your motion comes to the vote this session, and {rival.name} of {rival.house} is speaking against it in every corridor of the Senate, to anyone who will stand still. It is not the motion {rival.he} minds. {rival.He} has held a grudge since the chamber last saw {rival.him} come off worse against you, and this is {rival.his} first chance to make you pay for it. “A head who thinks that ill of you leans against whatever you move,” your clerk says. “And {rival.first} does. The question is what it costs you.”",
+      "choices": {
+        "buy_them_off": "Send {rival.him} something to let the old quarrel go (600 credits).",
+        "answer_them_on_the_floor": "Name the quarrel on the floor. {rival.He} still votes against; the chamber thinks better of you.",
+        "let_it_cost_you": "Let {rival.him} talk, and let the grudge spend itself on this vote."
+      }
+    },
+    {
+      "id": "the_senates_act_falls_on_a_friend",
+      "title": "An Act Falls on a Friend",
+      "body": "An Act of the Senate has carried against the votes of {friend.house}, and it falls hardest there. {friend.name} fought it to the last, and has written to you: two pages, the second crossed out and written again. “Not to complain,” {friend.he} writes, “but because a friend should hear it from me first. You know an Act is only undone the way it was made, by another Act, moved in the Senate. I would like to know what you mean to do.”",
+      "choices": {
+        "promise_the_repeal": "Write back that you will move its repeal when the chamber will hear it.",
+        "help_them_through": "Send {friend.first} enough to carry the Act's cost through the year, and ask nothing.",
+        "the_law_is_the_law": "Write back that the law is the law, for your house as for {friend.hers}."
+      }
+    },
+    {
+      "id": "a_purse_on_the_senate_floor",
+      "title": "A Purse on the Senate Floor",
+      "body": "A purse was held up on the Senate floor this afternoon, your house's purse, with your house's knot still on the string, and the clerk read out what it had paid {bought.house} for. The vote is struck, and the chamber thinks the less of your house. {bought.name} had to walk out past every bench with nobody meeting {bought.his} eye. {bought.He} is in your anteroom now, still in {bought.his} robe. “Well,” {bought.he} says. “What are you going to tell them?”",
+      "choices": {
+        "take_it_on_yourself": "Stand up in the Senate and say it was your doing, not {bought.hers}.",
+        "make_it_good": "Pay {bought.him} for what this has cost {bought.him} on the floor.",
+        "say_they_named_the_price": "Let it be said {bought.he} named the price, and you only paid it."
+      }
+    },
+    {
+      "id": "one_of_yours_stands_for_office",
+      "title": "One of Yours Stands for Office",
+      "body": "{kin.Rel}, {kin.first}, has put {kin.his} name down for office at the coming count, and tells you so at the door, with the Senate clerk's receipt still in {kin.his} hand. {kin.He} has not asked your leave, and does not need it. “I know the house can speak for me at the count, or pay for a canvass, as it would for anyone of ours,” {kin.he} says. “That is not what I came to ask. I came to ask what you will do. You.”",
+      "choices": {
+        "walk_the_wards": "Walk the wards at {kin.his} side, so the city sees the house behind {kin.him}.",
+        "teach_them_the_floor": "Teach {kin.him} how a crowd is won, and how it is lost.",
+        "let_them_win_it": "“An office is won by the one who stands.” Leave {kin.him} to it."
+      }
+    },
+    {
+      "id": "a_smear_after_the_election",
+      "title": "A Smear After the Election",
+      "body": "A sheet was pasted to your gate in the night, and to every gate in the street: the count was bought, it says, and it names your house, and names a price, which is wrong. {accuser.name} of {accuser.house}, who lost at the count to one of yours, has been saying the same in every square since. Your secretary peels the sheet away. “It was not bought,” the secretary says. “Or no more than any count is. But the squares like to hear it.”",
+      "choices": {
+        "open_the_accounts": "Open the house's accounts to the praetors, and let them look.",
+        "answer_in_kind": "Pay a pamphleteer to say what is known of {accuser.his} own canvass.",
+        "let_it_blow_over": "Let the sheets fade on the gates. It will blow over."
+      }
+    },
+    {
+      "id": "the_pamphlet_scandal",
+      "title": "The Pamphlet Scandal",
+      "body": "Your pamphleteer and the one {accuser.name} of {accuser.house} pays have been at it all year, a sheet a week each, and the squares have read every one. Nobody believes either side now, which is to say both houses are believed to have bought whatever votes they could. This morning's sheet has a drawing of you counting coins. With it comes a note in {accuser.first}'s hand: “I will call mine off if you call off yours. Somebody has to go first.”",
+      "choices": {
+        "call_off_your_writer": "Call off your writer first. The squares will say your house blinked.",
+        "before_a_praetor": "Have {accuser.his} pamphlets brought before a praetor instead.",
+        "let_the_writers_write": "Let the writers write. Both houses will suffer, {accuser.house} the more."
+      }
+    },
+    {
+      "id": "the_one_who_won_the_office",
+      "title": "The One Who Won the Office",
+      "body": "The count is nailed to the Senate doors, and the name at the top of it is {victor.name} of {victor.house}, not {kin.rel}, {kin.first}. {kin.first} has read it three times and has come to find you, white about the mouth. “Ask for it to be read again,” {kin.he} says. “Everyone is watching to see whether the house fights for me. {victor.first} is on the steps now, being congratulated. Are you going down there?”",
+      "choices": {
+        "congratulate_them": "Go down and congratulate {victor.first} where the city can see. {kin.first} will see too.",
+        "demand_a_recount": "Demand the count be read again for {kin.first}, and let the squares doubt it.",
+        "say_nothing": "Say nothing about the count, to {kin.first} or to anyone."
+      }
+    },
+    {
+      "id": "a_riot_on_the_day_of_the_count",
+      "title": "Stones at the Booths",
+      "body": "By noon there were stones at the voting booths and a crowd at the Senate doors, chanting a price. The squares have not believed the magistrates for a while, and today they did not believe the count. A lictor comes to your gate out of breath, the rods of office under one arm. “We are asking every house the same,” the lictor says. “What will yours do? We can clear the squares. We would rather not do it alone.”",
+      "choices": {
+        "keep_the_peace": "Send your own people, at your own cost, to keep the peace at the booths.",
+        "speak_from_the_steps": "Go out on the Senate steps and talk to the crowd until it goes home.",
+        "call_the_lictors": "Tell the lictors to clear the squares. The magistrates will thank you; the commons will not.",
+        "bar_the_doors": "Bar your doors until it is over. The commons will see whose were shut."
+      }
+    },
+    {
+      "id": "the_consul_elects_feast",
+      "title": "The Consul-Elect's Feast",
+      "body": "The count is done, and {grandee.name} of {grandee.house} is Senior Consul for ten years. The invitation comes before supper: a card edged in {grandee.his} house's colours, for tonight. An old friend from the benches reads it over your shoulder. “Ten years,” your friend says. “{grandee.He} presides, speaks from the chair, breaks a tied Senate, and once in the term strikes a motion dead with a veto. Everyone who wants anything of the consuls will be at that table tonight. Everyone will see who is not.”",
+      "choices": {
+        "go_and_be_seen": "Go, and be seen to go. A consul remembers who came to {grandee.his} table.",
+        "send_a_gift_ahead": "Send a gift ahead of you that the whole table will talk about.",
+        "ask_for_your_bench": "Go, and ask across the table, too soon, what the consulship will do for your bench.",
+        "stay_away": "Stay away, and let the empty chair be counted."
+      }
+    },
+    {
+      "id": "your_colleague_the_consul",
+      "title": "Your Colleague, the Consul",
+      "body": "You and {grandee.name} of {grandee.house} hold the two chairs of the consulship, and {grandee.he} has asked to see you before the first session, in the small room behind the chairs where the consuls robe. Each of you can strike the other's business with a veto: once in the term, {grandee.first} will strike the first motion of yours that strikes at {grandee.his} house, {grandee.his} bench's leader or {grandee.his} bench's line. {grandee.He} pours two cups and pushes one across. “The chamber is waiting to see which of us tries it first,” {grandee.he} says. “I would rather it waited for ever.”",
+      "choices": {
+        "divide_the_year": "Divide the consulship's business between you: neither strikes the other's.",
+        "the_senior_chair_leads": "Push the cup back. “The senior chair leads, Consul.”",
+        "keep_your_counsel": "Drink, say little, and watch how {grandee.he} works."
+      }
+    }
+  ]
+}

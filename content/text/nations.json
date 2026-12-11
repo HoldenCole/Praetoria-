@@ -1,0 +1,529 @@
+{
+  "texts": [
+    {
+      "id": "the_war_beyond_the_reach",
+      "title": "War Beyond the Reach",
+      "body": "The Senate has voted war on a nation beyond the rim, and the chamber is loud with houses deciding, after the fact, what they thought of it. In the colonnade an old senator of the Sword takes your sleeve. “The fleets may sail now,” the senator says. “Which means that in a year or two somebody will be asked whether they wanted this. I should like to know today what {self.house} will say.” Behind the senator a clerk from the exchanges is writing down who stands where.",
+      "choices": {
+        "raise_the_banner": "Rise in the chamber for the war, and be seen to want it.",
+        "count_the_cost": "Ask the chamber what the war will cost, and who will pay.",
+        "say_nothing": "Let the vote pass without a word. Others can own this war."
+      }
+    },
+    {
+      "id": "the_fleet_sails_beyond",
+      "title": "The Fleet Sails",
+      "body": "The fleet of {self.house} clears the last beacon this morning and turns beyond the Reach. It will be years before it fights, and longer before word of it comes back. From the harbour gallery you can see the crews lining the decks and the families lining the quay. The admiral has sent up a note in a fair hand. “We sail on the hour,” the admiral writes. “The crews would take it kindly to be seen off. So would I.”",
+      "choices": {
+        "pay_the_crews_forward": "Pay the crews a season's wage before they sail (400 credits).",
+        "a_word_to_the_admiral": "Go down to the quay and speak, loudly, of glory and the Reach.",
+        "watch_them_go": "Watch them go from the gallery, and say nothing."
+      }
+    },
+    {
+      "id": "word_of_a_victory_abroad",
+      "title": "Word of a Victory",
+      "body": "The dispatch is two years old by the time it reaches you, creased from a dozen couriers' satchels. The fleet of {self.house} met the enemy in their own space and beat them: hulls lost on both sides, plunder taken, the tally of the war turned a point for the Reach. At the foot of it the admiral has added a line in a different ink: “Tell them at home. The crews want to know someone noticed.” The chamber has not heard yet.",
+      "choices": {
+        "let_it_be_known": "Have the dispatch read aloud in the chamber, under the house's colours.",
+        "share_the_plunder": "Send a share of the plunder's promise to the squares at home (400 credits).",
+        "keep_it_close": "Read it again, alone, and file it. Defeats follow victories."
+      }
+    },
+    {
+      "id": "word_of_a_defeat_abroad",
+      "title": "Word of a Defeat",
+      "body": "This dispatch is short and late. The fleet of {self.house} was beaten in the enemy's space: hulls lost, the tally of the war turned against the Reach. Whether the admiral lived, the officer who wrote it could not say. Your secretary has underlined the one sentence the chamber will care about. “They will ask whose fleet it was,” the secretary says. “Then they will ask whose fault. The second question is the one you can still answer.”",
+      "choices": {
+        "stand_by_the_admiral": "Stand by the admiral in the chamber: the enemy was fighting at home.",
+        "relieve_the_admiral_in_words": "Tell the chamber it was a commander's failing, not the Reach's.",
+        "send_what_can_be_spared": "Send stores after the beaten fleet, to patch what can be patched (4 materials)."
+      }
+    },
+    {
+      "id": "the_broken_expedition",
+      "title": "The Broken Expedition",
+      "body": "The beacons have sighted what is left of the fleet of {self.house}: a hull, maybe two, limping home from beyond the Reach with their running lights half out. The families were at the harbour before the house had heard. The harbourmaster sends up the list of the ships that answered the hail, and it is short. “There is a crowd on the quay,” the harbourmaster writes. “They are asking where the Senate is. I have told them I do not know.”",
+      "choices": {
+        "mourn_them": "Go down to the quay and stand with the families, whatever it costs you.",
+        "blame_the_senate": "Tell the chamber it sent them too few and too far, and would not pay.",
+        "rebuild_quietly": "Lay down new hulls before the wrecks make port, and say nothing (600 credits)."
+      }
+    },
+    {
+      "id": "the_fleet_comes_home",
+      "title": "The Fleet Comes Home",
+      "body": "The fleet of {self.house} is home from beyond the Reach with its plunder and its dead and its stories, and the harbour town has turned out to see it. Bunting has gone up of its own accord. On the quay the paymaster has set up a table with the crews' accounts and a strongbox on it, and the queue runs back to the ships. “They want paying,” the paymaster says. “And the admiral wants to be seen. I can manage one of those this afternoon.”",
+      "choices": {
+        "a_parade": "Give them a parade through the town, bunting, wine and all (500 credits).",
+        "pay_off_the_crews": "Pay the crews off in full on the quay, before anything else (600 credits).",
+        "back_to_stations": "Have the fleet back on station within the week. There is another season."
+      }
+    },
+    {
+      "id": "the_triumph",
+      "title": "The Triumph",
+      "body": "The nation has sued for peace and will pay the Reach tribute for twenty years, and the Senate has named {self.house} as the house whose fleets won it. The Reach gives a triumph about once in a generation. The laurel is already made: the clerk of the chamber brings it in a plain box and sets it on your table. “The procession forms at the harbour,” the clerk says. “The chamber will stand for you. It only wants to be told when.”",
+      "choices": {
+        "the_laurel": "Take the laurel and the procession, with the chamber on its feet.",
+        "the_modest_general": "Decline the procession, and give the laurel to the fleet.",
+        "a_share_of_the_tribute": "Ask the chamber for a share of the tribute, as the price of the triumph."
+      }
+    },
+    {
+      "id": "raiders_from_beyond",
+      "title": "Raiders From Beyond",
+      "body": "They came out of the dark beyond the rim, took cargo and crews from a world of {self.house}, and were gone before any fleet could answer. The governor's letter is in an unsteady hand. “They took the night shift off the docks, and the grain barge with it,” the governor writes. “The town wants to know what the Reach will do. So do I.” The chamber has not heard yet. The frontier houses will be watching to see who tells it.",
+      "choices": {
+        "call_for_war": "Take the governor's letter into the chamber and call for war.",
+        "arm_the_world": "Send the world arms and a garrison's pay (4 materials, 300 credits).",
+        "bear_it": "Count what the raid cost, and bear it."
+      }
+    },
+    {
+      "id": "the_war_abroad_is_lost",
+      "title": "The War Abroad Is Lost",
+      "body": "The tally turned against the Reach and stayed there. The chair has bought peace from a nation beyond the rim at three times the tribute it once hoped to take, and the fleets are coming home. In the lobby a senator of the Factors is reading the sum aloud to anyone who will stop. “Somebody voted for this,” the senator says, “and somebody sent too few hulls too late. The chamber would like a name by the end of the week.”",
+      "choices": {
+        "blame_the_consuls": "Lay it at the consuls' door: too few hulls, sent too late.",
+        "call_for_the_fleet": "Call for a real fleet of the Reach, paid for by the chamber.",
+        "let_it_lie": "“Peace is peace.” Say nothing of the war at all."
+      }
+    },
+    {
+      "id": "the_tribute_comes_in",
+      "title": "The Tribute Comes In",
+      "body": "A nation beyond the Reach has sued for peace, and its first tribute has come in: strongboxes on a barge, counted on the quay and carried to the coffers of the chair, not to yours. The chamber is already arguing about whose war it was and whose credits these are. Your clerk has the figure. “Every year, for twenty years,” the clerk says. “That is a great deal of money to leave in one house's cellar.”",
+      "choices": {
+        "move_to_share_it": "Move that the tribute be shared beyond the chair's coffers.",
+        "move_to_build_with_it": "Move that the tribute lay down hulls and lanes for the Reach.",
+        "say_nothing": "Let the chair keep its tribute, and its gratitude."
+      }
+    },
+    {
+      "id": "met_at_the_march",
+      "title": "Met at the March",
+      "body": "Raiders came through the march this year and found your fleet standing there. They did not try it. The captain on station sends up the log: contacts at dawn, closing; contacts at noon, turning away, without a shot fired. “They came expecting an open door,” the captain writes. “No world of the rim was touched. Most of the houses whose worlds lay in their road do not know why, and will not, unless somebody tells them.”",
+      "choices": {
+        "keep_the_station": "Keep the fleet on station, and send the crews their pay early.",
+        "make_it_known": "See that the Senate hears whose fleet it was, and whose worlds slept.",
+        "say_nothing": "Say nothing. It is what the fleet is there for."
+      }
+    },
+    {
+      "id": "a_new_hand_beyond_the_rim",
+      "title": "A New Hand Beyond the Rim",
+      "body": "One of the nations beyond the Reach has a new ruler, and the dispatches say what kind. Your agent on the rim reads them with a practised eye. “The warlike sour on us, and the wary raid only when the quarrel is real,” the agent says. “The grasping take twice the cargo. The mild are easier. And when the commander of their fleets takes the chair, which happens, mild is not on offer.” A new ruler remembers who came first.",
+      "choices": {
+        "send_an_envoy": "Send an envoy with a gift, and orders to listen.",
+        "watch_the_march": "Have the captains at the march double their watches.",
+        "let_it_pass": "Read the dispatch, and turn to the next one."
+      }
+    },
+    {
+      "id": "their_commander_falls",
+      "title": "Their Commander Falls",
+      "body": "Your fleet has beaten theirs in their own space, and the commander of their fleets was killed in the rout. The body was brought aboard your flagship under a sheet, the sword of office still at its side, and your captain wants to know what is to be done with it. “Whoever follows will be new to the work,” the captain says. “The border will be quiet a while. How quiet may depend on what we send home.”",
+      "choices": {
+        "honour_the_dead": "Send the body home across the border, under a flag of truce, with its arms.",
+        "take_the_name": "Let the whole Reach know whose fleet killed their commander."
+      }
+    },
+    {
+      "id": "the_host_is_through_the_march",
+      "title": "The Host Is Through the March",
+      "body": "A picket from the march has come in with its engines burned half out: their host is through, and bound for a world of the Reach. Your admiral pins its course to the chart with two fingers. “It will sit over that world until the world falls,” the admiral says. “That takes it longer than it would take us. Then it goes home with what it took. Whoever means to stop it has that long.” The houses nearest the march may not have heard.",
+      "versions": [
+        {
+          "body": "The beacons along the march went dark one after another last night, which is how the Reach usually finds out. A host from beyond has crossed and is making for one of the Reach's worlds. At the plotting table the watch officer reads the figures twice. “It does not hurry and it does not leave early,” the officer says. “It sits over a world until the world gives in, then goes home heavier than it came.” Every house near the march will be asking tonight whose business this is."
+        },
+        {
+          "body": "A letter comes from a house whose worlds lie near the march, sealed twice and written in haste. Their host is through, and its course is set on a world of the Reach. “It is slow and it is patient,” the letter says. “It will sit over one world until that world gives in, and then go home with what it took. We have counted their hulls, and ours. We should be glad to know what you count.” The houses with hulls to spare have a season, perhaps two."
+        }
+      ],
+      "choices": {
+        "send_word": "Write tonight to every house near the march with what is known.",
+        "see_to_our_own": "Look to the house's own orbits first. The march houses can look to theirs."
+      }
+    },
+    {
+      "id": "a_world_of_the_reach_is_taken",
+      "title": "A World of the Reach Falls",
+      "body": "Their host has taken a world of the Reach, and by noon its house had a senator going round every door in the colonnade. The senator reaches yours with a list of those who have said yes. It is short. “It is theirs until somebody frees it, or until the peace,” the senator says. “If the Reach wins the war, it comes home. If not, it is ceded, and we are a house with one world fewer. I am asking who will help.”",
+      "choices": {
+        "speak_for_its_house": "Say in the Senate that a world taken from one house is taken from all.",
+        "say_nothing": "Say nothing. It was not your world, nor your garrison."
+      }
+    },
+    {
+      "id": "our_world_is_taken",
+      "title": "Our World Is Taken",
+      "body": "Their host has taken a world of your own house. The last signal from the governor's office came through broken: the orbit was theirs, the port was shut, and the garrison had laid down its arms to spare the town. Your steward reads it out twice. “It is theirs until a fleet of the Reach frees it, ours or another's, or until the peace,” the steward says. “If the war is lost, it is ceded. The household is in the hall, waiting to hear what you say.”",
+      "choices": {
+        "appeal_to_the_senate": "Stand in the Senate and ask the Reach to remember whose war this is.",
+        "swear_to_take_it_back": "Swear before the household that our own fleet will take it back."
+      }
+    },
+    {
+      "id": "a_world_freed_for_us",
+      "title": "A World Freed for Us",
+      "body": "Another house's fleet has driven them off the world they took from you, and it is yours again. The governor's first letter is all relief and lists of damage. The second comes from the commander who freed it, and is three lines long. “The world is yours,” the commander writes. “We ask nothing for it.” Your steward lays the two letters side by side. “They ask nothing,” the steward says, “and they will remember to the word what you send back.”",
+      "choices": {
+        "thank_them_handsomely": "Send the commander a handsome gift, and thank that house where it will be heard.",
+        "take_it_as_owed": "Take it as what one house of the Reach owes another, and say so."
+      }
+    },
+    {
+      "id": "we_freed_a_world",
+      "title": "We Freed a World",
+      "body": "Your fleet has freed a world they had taken from another house, and it has gone home to that house, as a freed world does. Your admiral's report comes with an account pinned to it: fuel burned, hulls holed, the crews' bounty. “I have made it out to them,” the admiral writes, “in case you want to send it. I have also not sent it, in case you do not.” What you ask for the world is yours to decide.",
+      "choices": {
+        "hand_it_back_with_grace": "Tear up the account. Ask that house nothing for its world.",
+        "ask_the_cost_of_the_fleet": "Send that house the bill for the fuel and the hulls."
+      }
+    },
+    {
+      "id": "their_host_is_beaten",
+      "title": "Their Host Is Beaten",
+      "body": "Your fleet has met their host and beaten it. The flagship's report runs to four lines and the list of the dead to four pages. “That counts for more in the war's tally than anything short of taking a world,” your admiral writes. “It will be talked about. The crews would like it talked about with money.” In the Senate they are already congratulating themselves, and have not yet asked whose fleet it was.",
+      "choices": {
+        "give_the_crews_their_due": "Pay the crews a bounty out of the house's own purse.",
+        "let_the_reach_know": "See that the whole Reach knows whose colours were in front."
+      }
+    },
+    {
+      "id": "ceded_at_the_peace",
+      "title": "Ceded at the Peace",
+      "body": "The war is over and it was not won. The terms are read to the Senate in a flat voice, and one line of them is {fact:ceded_world|a world of the Reach,} and it stays in their hands. In the gallery somebody of that world's house gets up and walks out. “It can be taken back,” the senator beside you says quietly, “but only in another war. And nobody in this chamber wants to vote for another war today.”",
+      "choices": {
+        "call_it_a_shame": "Call it a shame in the Senate, and name nobody. Everyone will know.",
+        "say_it_will_be_taken_back": "Say that a world ceded in one war is taken back in the next."
+      }
+    },
+    {
+      "id": "the_camps_are_restless",
+      "title": "The Camps Are Restless",
+      "body": "The world your house holds beyond the march is restless. Your governor there writes from behind a barred door: the camps on the grass have stopped selling to the garrison, and riders come and go at night. “No fleet of ours has stood over us this year,” the governor writes. “Three years without three hulls in orbit and this world rises and is theirs again, unless they are paying the Reach tribute. I would rather not learn which year is the third.”",
+      "choices": {
+        "order_a_fleet_there": "Order hulls sent there, three at the least, whatever else is waiting.",
+        "let_it_go_if_it_goes": "Let it go, if it goes. A squadron is worth more than a camp."
+      }
+    },
+    {
+      "id": "the_camps_rise",
+      "title": "The Camps Rise",
+      "body": "The world your house held beyond the march has risen. No fleet stood over it for three years, and it is theirs again without a battle. The garrison came home in hulls the khans lent them, with their arms and nothing else, and its commander stands in your hall in a coat still grey with the dust of the grass. “They were polite about it,” the commander says. “They told us they had been counting the years as well.”",
+      "choices": {
+        "shrug_it_off": "“It was easy to take, and never going to be easy to keep.”",
+        "take_it_hard": "Ask your officers, one after another, where the garrison's fleet was."
+      }
+    },
+    {
+      "id": "their_capital_falls",
+      "title": "Their Capital Falls",
+      "body": "A fleet of the Reach has taken the world where their ruler sat. If there is a war, that ends it. The dispatch comes with a picture: the ruler's hall with its doors standing open and a marine of the Reach leaning on one of them. Your secretary studies it a long while. “Their ruler sits somewhere else now,” the secretary says. “And that world will need a fleet over it to be kept. Somebody will have to say whose, and for how long.”",
+      "choices": {
+        "mark_the_day": "Have the day marked in the house's own records, whoever's fleet it was.",
+        "ask_what_comes_after": "Ask the Senate who will hold it, with what, and for how long."
+      }
+    },
+    {
+      "id": "the_cities_are_hiring",
+      "title": "The Cities Are Hiring",
+      "body": "The Free Cities do not keep a great fleet. Attacked, they buy one. Your factor on the Shore has sent the notices off the harbour walls: crews wanted, hulls wanted, paid in advance, in good coin. “A hull comes into their harbours every year this war lasts, while they hold Thessar,” the factor writes. “If the Reach does not win quickly, it will be fighting more ships each year. The Cities can afford to wait. Can we?”",
+      "choices": {
+        "say_strike_now": "Say in the Senate that the time to go is now, before the next hull.",
+        "let_them_spend": "Let them spend. Hired crews fight like people who mean to be paid again."
+      }
+    },
+    {
+      "id": "the_cities_offer_a_ransom",
+      "title": "The Cities Offer a Ransom",
+      "body": "The war is over and the Cities are paying tribute. Their envoy has come in person, in grey wool and good rings, to buy back the city your house holds. The price is written on a card, face down on your table. “The offer stands two years,” the envoy says. “Take it, and the city comes home to us. Refuse, and it is yours for as long as you keep a fleet over it. The Cities keep accounts of everything.”",
+      "choices": {
+        "take_the_money": "Turn the card over, and take the money.",
+        "keep_the_city": "Send the envoy home. The city stays yours, and so does the fleet over it."
+      }
+    },
+    {
+      "id": "a_city_is_bought_back",
+      "title": "A City Is Bought Back",
+      "body": "A city of the Shore that a house of the Reach took in the war has been bought back by the Cities. The house has its money and the city has its harbour, and the bankers on both sides went home pleased. In the Senate's lobby the talk is all of the figure. “This is how the Cities end a war they have lost,” an old senator says. “They work out the price before the first shot, and pay it after the last.”",
+      "choices": {
+        "call_it_their_way_of_war": "“It is their way of war.” Leave it there.",
+        "say_it_should_have_been_kept": "Say in the Senate that what the Reach's fleets take should stay taken."
+      }
+    },
+    {
+      "id": "the_cities_stop_paying",
+      "title": "The Cities Stop Paying",
+      "body": "The Free Cities have stopped their tribute. There was no letter and no excuse: the barge simply did not come. Your clerk has found the reason in the harbour books. “They pay while a fleet of the Reach stands at their march or over their worlds,” the clerk says. “For three years, none has. Nothing in the treaty has changed. The ships went home, and the Cities can count.”",
+      "choices": {
+        "move_for_a_fleet_at_the_march": "Tell the Senate what tribute costs: a squadron at their march, every year.",
+        "shrug": "It was always going to happen. Let it go."
+      }
+    },
+    {
+      "id": "the_plunder_of_a_city",
+      "title": "The Plunder of a City",
+      "body": "Your fleet has taken a city of the Shore. Its counting-houses were full, as they always are, and what was in them is in your holds now: strongboxes, ledgers, a bank's plate still wrapped in its cloths. The crews have lined the hangar deck to watch it come aboard. “They are waiting to hear whose it is,” the captain says. “I would not keep them waiting long.”",
+      "choices": {
+        "share_it_with_the_crews": "Pay a share to every crew before the ships leave orbit.",
+        "keep_it_for_the_house": "Enter all of it in the house's books, to the last strongbox."
+      }
+    },
+    {
+      "id": "the_city_is_restless",
+      "title": "The City Is Restless",
+      "body": "The city your house holds on the Thessaran Shore is restless. The council has taken to meeting behind shut doors, and your factor has stopped being asked to dinner. “No fleet of ours has stood over it this year,” the factor writes. “Six years without three hulls in orbit and they will vote to shut the gates on us, unless the Cities are paying the Reach tribute. A city of merchants is loyal to whoever is in its sky.”",
+      "choices": {
+        "order_a_squadron_there": "Order a squadron there. Let the council see it overhead.",
+        "let_it_be": "Let it be for now. The squadron is wanted elsewhere."
+      }
+    },
+    {
+      "id": "the_city_shuts_its_gates",
+      "title": "The City Shuts Its Gates",
+      "body": "The city your house held on the Shore has gone back to the Cities. No fleet stood over it for six years. The council voted at noon, shut the harbour to your factors by evening, and sent the garrison's pay home with them, counted to the last coin and receipted. Your factor lays the receipt on your desk. “They were very correct about it,” the factor says. “It is the most honest thing they ever did for us.”",
+      "choices": {
+        "shrug_it_off": "Call it a fair account of a merchant's loyalty, and move on.",
+        "take_it_hard": "Ask where the squadron was, in every one of the six years."
+      }
+    },
+    {
+      "id": "the_cities_buy_their_peace",
+      "title": "The Cities Buy Their Peace",
+      "body": "The Senate voted a war on the Free Cities and nobody fought it: no fleet met another, and for years nobody pressed them. Now the Cities have paid the house that holds the capital to end it. What each side took goes home, their cities for a ransom, and they owe no tribute. A senator of the Factors is delighted. “Not one hull lost,” the senator says, “and money in the chair. Show me a better war.”",
+      "choices": {
+        "call_it_good_business": "“Good business on both sides.” Say no more.",
+        "call_it_a_war_unfought": "Say in the Senate what a war voted and then sold is worth."
+      }
+    },
+    {
+      "id": "the_concord_crosses_the_gate",
+      "title": "The Concord Crosses the Gate",
+      "body": "The Ardent Concord has made war on the Reach. Nobody voted it: the Council of Admirals saw the Reach divided and gave the order, and every house is at war with it, like it or not. Your admiral has the dispatch flat under one hand. “Two divisions,” the admiral says, “through the Valmont Anvils and Ironhold. They will not go home with one world. They never have.” Nearer home, the houses' own quarrel is still being fought.",
+      "choices": {
+        "call_the_houses_to_the_east": "Stand in the Senate: the houses' quarrels can wait, the Anvils cannot.",
+        "say_it_was_always_coming": "“I have said for years that it was coming.” Take no pleasure in it.",
+        "look_to_our_own_quarrel": "Keep to the quarrel nearer home. The east is for the eastern houses."
+      }
+    },
+    {
+      "id": "the_concord_comes_back",
+      "title": "The Concord Comes Back",
+      "body": "A house of the Reach holds a world that was the Concord's, and the Concord has made war to take it back. Its worlds do not rise of themselves, as the Khanates' camps do. The Concord comes for them, with everything it has. In the Senate the house that took it wants the chamber at its back. “We took it for the Reach,” its senator says, “and the Reach will hold it.” Others are asking who was consulted.",
+      "choices": {
+        "say_hold_what_was_won": "Say it should be held. It is the only argument the Concord answers.",
+        "say_it_was_never_worth_it": "Ask who was consulted before the Reach bought a war for one world."
+      }
+    },
+    {
+      "id": "two_fleets_through_the_marches",
+      "title": "Two Fleets Through the Marches",
+      "body": "The Concord's divisions are through the Ardent Gate and into the Reach. Your admiral sets two markers on the chart, one behind the other. “They fight a campaign,” the admiral says. “Each takes a world, slowly, then the next, for as long as it is supplied and unbeaten. Nothing sends a division home but beating it.” A finger moves to the eastern houses' worlds. “They will want to know what we know. A fleet that goes east alone meets both, one after the other.”",
+      "choices": {
+        "send_what_is_known": "Send the eastern houses everything known of their numbers and roads.",
+        "keep_our_fleet_where_it_is": "Keep the house's fleet where it is, and let the divisions come."
+      }
+    },
+    {
+      "id": "the_isotope_fields",
+      "title": "The Isotope Fields",
+      "body": "Your house holds a world of the Outer Compact, and the isotope fields under it. They pay the house two isotopes every year it is held. The miners' foreman has come up from the pithead to say so, and to say the rest. “We keep quiet while the Compact pays you tribute,” the foreman says. “After that, give us four years without three hulls overhead, and see. We swore our oath to each other. Not to you.”",
+      "choices": {
+        "work_them_hard": "Run the refinery in three shifts. Every arsenal in the Reach is waiting.",
+        "leave_the_miners_their_ways": "Leave the miners their own foremen and their own hours."
+      }
+    },
+    {
+      "id": "the_vaults_of_the_crown",
+      "title": "The Vaults of the Crown",
+      "body": "Your fleet has taken Porphyra, where the Autokrator sat, and the vaults under the Purple Palace stand open. They were filled when forty worlds paid tribute. Your quartermaster went down with a lamp and has come back pale. “Chests to the ceiling,” the quartermaster says. “The diadem has a case to itself. It is all ours, and so is the name of having taken it, and nobody can take it a second time.” The crews are crowding the stairs.",
+      "choices": {
+        "bring_it_home_in_state": "Bring it home on open decks, where every house can count it.",
+        "pay_the_fleet_first": "Pay every crew a year's wages out of the first strongroom.",
+        "say_little_and_bank_it": "Say little, have it weighed, and bank it."
+      }
+    },
+    {
+      "id": "the_crown_is_broken",
+      "title": "The Crown Is Broken",
+      "body": "Another house has taken Porphyra and opened the vaults of the Hollow Crown, and its fleet came home low in the water. Your steward has a figure from the harbour, which may even be right, and says it twice. “The Crown keeps whatever worlds it has left,” the steward says, “and has no strength to take anything back. That house has a name now, and the money to use it. Every head in the Senate is doing this sum tonight.”",
+      "choices": {
+        "note_who_grew_rich": "Note who grew rich, how rich, and what that buys a house.",
+        "salute_it": "Send that house your congratulations, and mean most of them."
+      }
+    },
+    {
+      "id": "another_hull_from_the_lists",
+      "title": "Another Hull from the Lists",
+      "body": "A notice from the Hollow Crown has reached the Senate, on purple paper under three seals: another ship struck from its lists. Not lost, only unpaid for. Your clerk files it with the others. “They do this every ten years or so,” the clerk says. “Nothing replaces what they strike, and what they lose in a war they never get back.” In the margin of the file the clerk keeps a count of their hulls. It gets shorter.",
+      "versions": [
+        {
+          "body": "Word from the Ashen Verge: the Hollow Crown has struck another hull from its lists. A trader back from Porphyra tells it at your table, between courses, as a joke that has stopped being funny. “Their yards were built for an empire of forty worlds,” the trader says, “and four are paying for them. You can walk a dry dock there for an hour and not meet a soul. The cranes are still painted, mind. They paint everything.”"
+        },
+        {
+          "body": "The Hollow Crown's herald has come to the Senate to read a notice, with every ceremony the Crown still keeps: all the titles of the Autokrator first, then the news. “The ship of the line Pride of Chrysarion,” the herald reads, “is struck from the lists of the Tagmata, with honour.” Its crew are going home. The hull stays in orbit over Porphyra, a monument to money that is not there. Nobody in the chamber laughs, quite."
+        }
+      ],
+      "choices": {
+        "mark_it": "Have the house's clerks keep the count.",
+        "pity_them": "Think of that court, still keeping every office of an empire, and pity it."
+      }
+    },
+    {
+      "id": "the_last_of_the_crown",
+      "title": "The Last of the Crown",
+      "body": "The Hollow Crown's last world has been taken. It has no fleet, no Autokrator and no court, and the Senate's clerk has a line to strike from the roll of nations and does not know how to word it. An old senator sits very still on the bench beside you. “Older than the Reach,” the senator says. “And we ended it. Its worlds are held by whoever took them, and no law of the Senate runs there yet. Somebody had better say something.”",
+      "choices": {
+        "say_an_age_is_over": "Say in the Senate that an age is over, and the Reach ended it.",
+        "ask_who_holds_its_worlds": "Ask who holds its worlds now, and by what right."
+      }
+    },
+    {
+      "id": "the_long_dark",
+      "title": "The Long Dark",
+      "body": "The Reach is at war with the Outer Compact, and your navigator has drawn the road to it in red. It runs past Sorrow, which no house holds, and through the Long Dark, an empty system where no fleet can be supplied. “They never leave home,” the navigator says. “Their worlds take two years longer to reduce, and hull for hull their militia fights better than our crews. Under those worlds are the richest isotope fields known. That is the whole case for going.”",
+      "choices": {
+        "say_what_it_will_cost": "Tell the Senate what lies between, before the fleets find out.",
+        "say_the_fields_are_worth_it": "Say the fields under those worlds are worth the distance."
+      }
+    },
+    {
+      "id": "a_great_khan",
+      "title": "A Great Khan",
+      "body": "Word from the Steppe, carried by a trader who would not stay the night: the khanates have raised one of their khans over all the rest, and named that khan Great Khan. Your admiral hears the trader out. “Until now they raided,” the admiral says. “One world, and home with it. Under a Great Khan they muster half as many hulls again, start their own wars and keep what the host takes, world after world. It takes about three years to gather. We have that long.”",
+      "choices": {
+        "warn_the_senate": "Tell the Senate what is coming, while there is time.",
+        "see_to_the_house": "Say nothing in the Senate, and have the house's own fleets counted."
+      }
+    },
+    {
+      "id": "the_great_khan_comes",
+      "title": "The Host Comes to Stay",
+      "body": "The Great Khan has made war on the Reach, and nobody voted it. The host will not go home with one world this time. It stays in the field and takes the next, and the next, until it is beaten. A senator of the Sword is already on the steps, grinning. “The Khan began it,” the senator says, “so any house may take worlds of the Steppe in answer, and keep them. I call that an invitation.” Not every house with a fleet has sent it.",
+      "choices": {
+        "call_every_house": "Call on every house to answer it, and name those that have not.",
+        "hold_what_is_ours": "Order the house's fleets home to its own worlds. Hold what is yours."
+      }
+    },
+    {
+      "id": "the_great_khan_is_dead",
+      "title": "The Great Khan Is Dead",
+      "body": "The Great Khan of the Vashti is dead. The news came in with one trader and then with three more, each telling it differently. Your admiral has the only version that matters. “Whoever follows is a Khan of Khans again,” the admiral says, “first among raiders, unless the khanates raise another. The host goes home with one world, as it used to. What it took, it still holds. But nobody is holding the host.”",
+      "choices": {
+        "mark_it": "Have it noted in the house's records.",
+        "give_thanks": "Let out a long breath, and sleep better tonight than in years."
+      }
+    },
+    {
+      "id": "a_basileus",
+      "title": "A Basileus at Porphyra",
+      "body": "The Hollow Crown has a ruler who has taken the old title, Basileus, and means it. The Crown's envoy came to the Senate this spring in new armour, which nobody there had seen in a generation. Your admiral has had word from the Verge. “Their yards are working,” the admiral says. “They have stopped striking hulls from their lists and started building them. They will come for what they lost. It lasts as long as the Basileus lasts.”",
+      "choices": {
+        "warn_the_senate": "Tell the Senate an old empire with one good ruler is not old.",
+        "wait_him_out": "Wait the Basileus out. Rulers die, and debts do not."
+      }
+    },
+    {
+      "id": "the_senate_votes_peace",
+      "title": "The Senate Votes Peace",
+      "body": "The Senate has voted peace beyond the Reach, and your fleets are still in the field. It can order no fleet home, so its clerk has come to tell you, and wait. “Come home, and the peace is made,” the clerk says. “Fight on, and the war is your house's own. Your standing falls at once, and every year after. How far depends on who commands for you: the Senate forgives a general with battles won a great deal. One it has never heard of, it does not: the crews waver, and the chair moves to recall.” The figures are on the nation's card.",
+      "choices": {
+        "come_home": "Bring the fleets home, and let the peace be made.",
+        "fight_on": "Send back word that the war is not finished. Fight on, against the Senate."
+      }
+    },
+    {
+      "id": "a_general_does_not_listen",
+      "title": "A General Does Not Listen",
+      "body": "The Senate voted peace, and one house has fought on. It is that house's war now and nobody else's, and it costs the house its standing every year it lasts. In the lobby the talk is all of the general who will not come home. “The Senate may vote to recall,” the senator beside you says, “whatever that name is worth. The question is who stands up first and says the word.” Nobody has yet.",
+      "choices": {
+        "speak_for_recall": "Stand up first, and say the general should be recalled.",
+        "let_him_win_it": "Say nothing against the general. Let the war be won, if it can be."
+      }
+    },
+    {
+      "id": "a_house_makes_its_own_war",
+      "title": "A War Nobody Voted",
+      "body": "A house of the Reach has made war on a neighbour beyond the rim on its own account, and the Senate voted nothing. Only that house is at war: it will sack what it can and come home. A senator of the frontier shrugs at the news. “The border has always been raided from both sides,” the senator says. “The Senate can vote that they stop. They may even listen.” If it goes wrong, the whole Reach will answer for it.",
+      "choices": {
+        "call_it_piracy": "Call it what it is: a raid for money, under a house's colours.",
+        "wish_them_luck": "Wish them luck. The Senate never stopped a raid by disapproving of it."
+      }
+    },
+    {
+      "id": "the_sack",
+      "title": "The Sack",
+      "body": "Your fleet has sacked a world beyond the rim. It took a season. The world is still theirs, and will not be worth sacking again for six years; what it held is yours now, and it counts in the war. The quartermaster's tally runs to nine pages, and the crews have read all nine. “They would like a share before the clerks finish counting,” the quartermaster says. “After that, they will assume there isn't one.”",
+      "choices": {
+        "share_it_out": "Give the crews a share before the clerks have finished counting.",
+        "bank_it": "Have it counted, every page of it, and banked."
+      }
+    },
+    {
+      "id": "a_client_of_the_reach",
+      "title": "A Client of the Reach",
+      "body": "A nation beyond the rim was beaten so thoroughly that the peace has made it a client. It keeps its ruler and its worlds. It pays the Reach every year, and half as much again to the house whose fleets won the war, and it raids nobody. The treaty has no end date. “It lasts until a warlike ruler with a rebuilt fleet throws it off,” your secretary says, “and that is likeliest when the Reach is quarrelling with itself. Which is most years.”",
+      "choices": {
+        "praise_the_settlement": "Praise the settlement: a neighbour who pays beats a province to garrison.",
+        "ask_whose_client": "Ask the Senate whose client it really is: the Reach's, or one house's."
+      }
+    },
+    {
+      "id": "the_client_breaks_away",
+      "title": "The Client Breaks Away",
+      "body": "A client of the Reach has thrown the treaty off, and sent the Reach's envoys home with their seals in a box. Its ruler is warlike, its fleets are rebuilt, and it pays nobody now. The house that was its patron has lost what it was paid, and its senator is going from door to door. “A treaty nobody enforces is a letter,” the senator says. “Will you say so, or must I say it alone?”",
+      "choices": {
+        "call_for_the_fleets": "Say it with them: the treaty must be enforced, by the fleets.",
+        "let_it_go": "Let it go. It paid for longer than anyone expected."
+      }
+    },
+    {
+      "id": "the_reach_pays_tribute",
+      "title": "The Reach Pays Tribute",
+      "body": "The war beyond the rim is lost. They hold nothing of the Reach's to keep, so the peace is paid for instead: tribute, every year for ten years, out of the purse of the house that holds the capital. The first barge went this morning. “While it is paid, they neither raid nor strike,” the chair's treasurer tells the Senate, reading from the treaty. “A war voted on them ends the payments.” Nobody in the chamber looks up.",
+      "choices": {
+        "call_it_what_it_is": "Have the sum read out in the Senate at every session until it stops.",
+        "pay_and_rebuild": "Pay, and spend the ten years building a fleet that wins the next."
+      }
+    },
+    {
+      "id": "a_white_peace",
+      "title": "A White Peace",
+      "body": "The war beyond the rim is over, and nobody won it. The tally stood level when the envoys met, so the peace is white: every world goes back to whoever had it before the war, and nobody pays anybody. Your steward brings the house's own figures for the years it lasted, on a single page. “Hulls, fuel, crews, wages,” the steward says. “On the other side of the page, nothing. I left it blank.”",
+      "choices": {
+        "count_the_cost": "Have the clerks add up what the war cost, to the last credit.",
+        "be_glad_of_it": "There are worse ways for a war to end. Be glad of it."
+      }
+    },
+    {
+      "id": "a_navarch_at_thessar",
+      "title": "A Navarch at Thessar",
+      "body": "The Free Cities have done what they never do: put every hired hull under one captain, and called that captain Navarch. Your factor on the Shore writes that the harbours smell of new paint. “Under a Navarch the Cities do not buy their peace,” the factor writes. “They hire half as many hulls again, begin their own wars and take worlds. It lasts while the Navarch rules. The houses that trade here should know before they sail.”",
+      "choices": {
+        "warn_the_factors": "Warn the houses that trade with Thessar: a city that pays for a fleet uses it.",
+        "doubt_it_lasts": "Doubt the Cities will pay a Navarch's wages for long, and say so."
+      }
+    },
+    {
+      "id": "a_high_warden",
+      "title": "A High Warden",
+      "body": "The Outer Compact has chosen a High Warden. A trader out of Sorrow brings the word, and a pamphlet from the Compact's halls with a militia muster printed on the back. Your admiral reads it twice. “Their fleets have never left their own space,” the admiral says. “Under a High Warden, they will. Hull for hull they fight better than any crews we have. And when they come, they come through Sorrow.”",
+      "choices": {
+        "warn_the_senate": "Tell the Senate the Compact has decided to cross the Long Dark.",
+        "watch_sorrow": "Send no speech to the Senate. Send a picket to watch Sorrow."
+      }
+    },
+    {
+      "id": "terms_of_our_own",
+      "title": "Terms of Our Own",
+      "body": "Your war beyond the rim is over, and you ended it yourself. No vote began it and none was needed to end it: their envoy signed the terms the war had earned at your own table, and took the pen away as a keepsake. If they pay tribute, they pay it to your house, not to the Reach. Your secretary blots the last signature. “The Senate will hear of this,” the secretary says. “The only question is from whom.”",
+      "choices": {
+        "tell_the_senate": "Have the terms read to the Senate before anyone thinks to ask.",
+        "tell_nobody": "Tell nobody. The Senate voted no war, and is owed no account."
+      }
+    }
+  ]
+}

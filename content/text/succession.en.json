@@ -1,0 +1,85 @@
+{
+  "texts": [
+    {
+      "id": "the_petition",
+      "title": "The Petition",
+      "body": "{petitioner.Rel}, {petitioner.first}, comes before you in {petitioner.his} good coat, with a folder of papers {petitioner.he} has plainly sorted three times. {petitioner.He} seeks your recognition of {petitioner.his} claim to {era:a legateship|a county}: real lands, a real step up, and only you, as {era:Proconsul|Duke}, can grant it. “I am not asking for a favour,” {petitioner.he} says. “I am asking for what is due.” To raise {petitioner.him} is to bind {petitioner.him} and to arm {petitioner.him}, both at once. Blood remembers what it is given, and longer what it is refused.",
+      "choices": {
+        "recognize": "Recognise the claim. Buy a loyalty; create a rival. Eyes open.",
+        "recognize_with_terms": "Grant it, with a few quiet conditions {petitioner.first} is too eager to read.",
+        "refuse": "Deny the petition, and watch {petitioner.first} bow, and not forget."
+      }
+    },
+    {
+      "id": "the_advantageous_match",
+      "title": "An Advantageous Match",
+      "body": "A marriage is proposed: {bride.name} of {bride.house}, a match the heralds will dress up as romance and both councils have already priced. It would raise your standing and, by the old laws of blood, carry a claim to lands that were never yours to want until the contract was drawn. The go-between has brought a portrait, a summary of holdings, and the claim set out on a single page. “The portrait flatters,” the go-between says. “The page does not.”",
+      "choices": {
+        "wed_for_claim": "Wed {bride.first} for the alliance, and the claim that comes with it.",
+        "wed_for_love": "Wed {bride.first} for the oldest reason, and let the claims fall where they will.",
+        "decline_match": "Decline the match, the alliance and the claim, and stay unbound."
+      }
+    },
+    {
+      "id": "press_the_claim",
+      "title": "Press the Claim",
+      "body": "You hold a claim to {era:a legate's seat|a county} that {holder.name} of {holder.house} sits in now: a right that sleeps until you wake it. Your advocate has the old contracts out on the table, weighted at the corners with whatever came to hand. “It is good,” the advocate says. “Not perfect. Good. The courts would give it you in the end, if you can stand the end being a long way off.” How you take it will matter as much as whether you do.",
+      "choices": {
+        "claim_lawfully": "Press it through every court and form: slow, costly, and beyond argument.",
+        "take_by_force": "Do not wait for the courts. Take {era:the seat|the county}, and leave a grievance behind.",
+        "trade_the_claim": "Let {holder.first} know the claim exists, then sell {holder.him} your silence.",
+        "press_it_plainly": "Press it the ordinary way: a petition, a reading, a transfer."
+      }
+    },
+    {
+      "id": "the_instability_gap",
+      "title": "Above Your Station",
+      "body": "The whispers have one theme: your house wears a title it has not yet earned. The seat outstrips the standing, and the Reach can feel the gap. At a dinner last week somebody asked, quite loudly, which of your grandparents had held the title, and the whole table went quiet for the answer. Your secretary has kept a list of who laughed. “It will not quiet on its own,” the secretary says. “It never does.”",
+      "choices": {
+        "buy_legitimacy": "Spend on it: patronage, old families courted, belief paid for a little at a time.",
+        "rule_through_fear": "Answer the doubt with enough force that nobody dares say it aloud.",
+        "ignore_the_gap": "Let them whisper. Carry it yourself, and tell no one it weighs anything."
+      }
+    },
+    {
+      "id": "the_rival_claimant",
+      "title": "The Rival Claim",
+      "body": "{claimant.name} of {claimant.house} has produced a claim to your own seat, the one you had thought secure. It came by courier, bound in good leather, with a covering note in {claimant.his} own hand. “I am sure we can settle this like people of sense,” {claimant.he} writes. The gap between your title and your standing invited it. A claim raised has to be answered, in law or in coin or otherwise, before it gathers others to it.",
+      "choices": {
+        "defend_in_law": "Meet it in the open, in law, before the Reach, and win the seat twice.",
+        "eliminate_claimant": "See to it that {claimant.first} is not alive to press it.",
+        "buy_them_off": "Find the price of {claimant.first}'s principles, and pay it. Others will hear you paid."
+      }
+    },
+    {
+      "id": "the_abdication",
+      "title": "The Handover",
+      "body": "You have climbed high, and the question that ends every great life has begun to press: what becomes of all this when you are gone? {heir.Rel}, {heir.first}, waits in the natural order of things, patiently, mostly. This morning {heir.he} found you asleep over the accounts and put a blanket round your shoulders without waking you, and you have not yet decided how you feel about that. The houses that fare worst are the ones whose {era:senators|lords} die in their seats.",
+      "choices": {
+        "abdicate_to_heir": "Step down now, and pass {era:the province|the duchy} to {heir.first} in your lifetime.",
+        "groom_then_yield": "Secure {heir.his} claim and begin teaching {heir.him}, but do not let go yet.",
+        "hold_until_death": "The title is yours until your last breath. {heir.first} can wait."
+      }
+    },
+    {
+      "id": "the_succession_dispute",
+      "title": "The Succession Dispute",
+      "body": "The question of who comes after you has soured into open dispute among your own blood, with {claimant.rel}, {claimant.first}, foremost. Nobody says it at table; everybody says it in the corridors. Yesterday two of them reached your door at the same moment. “After you,” said one. “No, after you,” said the other, and they kept it up for some time. An unsettled succession ends in a break, not a handover, unless you settle it before somebody settles it for you.",
+      "choices": {
+        "name_them_heir": "Name {claimant.first} your heir, formally and finally, and end the question.",
+        "play_them_against": "Name nobody. Let them watch each other, and keep the seat safe by their rivalry.",
+        "purge_the_claimants": "Settle it by subtraction, {claimant.first} first, until only one line is left."
+      }
+    },
+    {
+      "id": "the_slighted_kinsman",
+      "title": "A Slight in the Family",
+      "body": "{kin.Rel}, {kin.first}, has not forgotten. Refused something {kin.he} believed was {kin.hers} by blood, {kin.he} has been correct and courteous and absent: missing from the table, present wherever your name is weighed. When you pass on the stair {kin.he} stands aside with great care. “Head of the house,” {kin.he} says, and nothing else, and it is worse than shouting. A grievance in family is a crack in the wall, and it is still, just, small enough to mend.",
+      "choices": {
+        "make_amends": "Go to {kin.first} first, and mend it where the household can see.",
+        "bind_with_coin": "Settle it with money, quietly spent, and turn the grievance into a debt.",
+        "let_them_stew": "Let {kin.him} sulk. You have a house to run."
+      }
+    }
+  ]
+}

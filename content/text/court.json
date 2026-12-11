@@ -1,0 +1,74 @@
+{
+  "//": "Text for content/events/court.json.",
+  "texts": [
+    {
+      "id": "the_physicians_cure",
+      "title": "Through the Bad Nights",
+      "body": "The house's physician has brought {patient.who} through the worst of it, after a month in which nobody in the household would have laid money on the outcome. The physician comes to you afterwards with sleeves still rolled and the instruments packed in a worn leather roll. “I did nothing clever,” the physician says. “I sat up through the bad nights and kept the fever honest. Half the people at your gate could do with the same, and have nobody to sit up with them.” The household is waiting to see what thanks look like here.",
+      "choices": {
+        "thank_the_physician": "Thank the physician before the whole household, and send a purse with it.",
+        "take_it_as_owed": "Nod. It is what a physician is kept for.",
+        "open_the_dispensary": "Have the physician see whoever comes to the gate, at the house's cost."
+      }
+    },
+    {
+      "id": "the_guard_between",
+      "title": "A Cut Along the Forearm",
+      "body": "It was over before anyone in the hall understood it had begun: someone who should not have been in the passage, a knife, and one of the house's guard between the knife and {spared.who}. The guard took the cut along a forearm and is having it stitched in the guardroom, swearing steadily. “I want to know who let them in,” the guard says, to anyone who will listen. “Somebody opened that door. I'd like it to be the last time.” The rest of the guard are listening, and waiting to hear what the house says.",
+      "choices": {
+        "reward_the_guard": "Pay the guard a year's wage over again, in front of the rest.",
+        "double_the_watch": "Double the watch on every door, and sleep a little easier.",
+        "say_nothing": "Say nothing. It was the guard's work, and it was done."
+      }
+    },
+    {
+      "id": "the_nurse_at_the_cradle",
+      "title": "Children Wake",
+      "body": "There is a child in the house again, and the nurse has it. Without asking anybody, the nurse has taken over two rooms, three servants and the kitchen's best hours, and the child is thriving. This morning the steward came to you about the kitchen, and the nurse came straight after the steward. “The house can have its kitchen back when the child is weaned,” the nurse says. “Until then I'd like a room next to the nursery, and not the one at the end of the passage. Children wake.”",
+      "choices": {
+        "keep_her_close": "Give the nurse the room by the nursery, and a place at table.",
+        "the_mother_nurses": "The child is to be nursed by its own mother, as the old families do.",
+        "leave_it_to_the_women": "Leave the nursery to those who understand it."
+      }
+    },
+    {
+      "id": "grown_old_in_service",
+      "title": "A Hand on the Rail",
+      "body": "One of the household came to the house young and is not young now. The work is still done, more slowly, and with help nobody mentions: a younger servant carries the heavy trays, and the stairs are taken one at a time with a hand on the rail. You saw it from the gallery this morning. So did the rest of the household. “They're watching to see what the house does with people once it has had the best of them,” the steward says. “Everyone in this building will be old one day.”",
+      "choices": {
+        "promise_a_pension": "Let it be known nobody who gave the house a working life is turned out.",
+        "keep_them_on": "Keep the old servant on, for as long as the work can be done.",
+        "find_someone_younger": "Begin to ask, quietly, after a younger pair of hands."
+      }
+    },
+    {
+      "id": "the_duel_masters_pupil",
+      "title": "Not a Duellist",
+      "body": "The duel master has had {pupil.who} in the yard at first light every morning for a year, and comes to you with the year's verdict, wiping the practice blade on a sleeve. “Not a duellist,” the duel master says. “I won't pretend so. But somebody who will not die of surprise, now, and that is more than most of the young of good houses can say.” Down in the yard the pupil is still at it alone, working the same parry over and over, and looking up at your window between passes.",
+      "choices": {
+        "praise_them": "Go down to the yard, watch the drill, and say it is well done.",
+        "ask_for_more": "Tell the duel master {pupil.first} is being let off too lightly.",
+        "leave_them_to_it": "Stay away from the yard. A pupil learns better without family at the rail."
+      }
+    },
+    {
+      "id": "the_feast_well_ordered",
+      "title": "Above the Salt",
+      "body": "The master of ceremonies has the whole wedding on a single sheet: who walks before whom, which house sits above the salt, when the old families are to be seen arriving and by whom they are to be seen. Every line is in a different ink, from a different argument. “Nobody notices any of it unless it's done badly,” the master of ceremonies says. “Then they talk of nothing else for a year. The sheet is ready. What the day costs is up to you.”",
+      "choices": {
+        "spare_nothing": "Tell the master of ceremonies to spare nothing, and pay for it.",
+        "as_it_was_ordered": "Let the day run exactly as the sheet has it.",
+        "cut_it_short": "Strike two courses from the table, and send the musicians home early."
+      }
+    },
+    {
+      "id": "the_retainer_who_left",
+      "title": "Keys Left with the Porter",
+      "body": "The wages have gone unpaid long enough, and one of those sworn to the house has packed a box and gone. They said nothing against the house on the way out; they handed the keys to the porter and walked down the drive. The rest of the household watched from the windows. “They waited longer than I would have,” the cook says, to nobody in particular, loud enough to carry. “Some of us are still waiting.” The porter has put the keys on your desk.",
+      "choices": {
+        "pay_what_is_owed": "Make up every servant's arrears to the day, and say it will not happen again.",
+        "let_them_go": "Say that anyone who leaves over a few lean years is no loss."
+      }
+    }
+  ]
+}

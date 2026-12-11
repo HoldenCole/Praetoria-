@@ -1,0 +1,24 @@
+{
+  "texts": [
+    {
+      "id": "the_last_world_lost",
+      "title": "The Last World Lost",
+      "body": "The last deed has gone from the strongbox, and {self.house} holds no world now. It keeps its name, its people, its friends and its debts; it has lost the thing that made it a house of land. The household's clerk has written the roads back on one sheet: a command by service, under Military; a marriage into a house with land, under Dynasty; a grant of a world petitioned for, under Worlds; or the money to buy one, under House, Purses and the will. “Houses have come back from this,” the clerk says. “The household is waiting to hear what you say.”",
+      "choices": {
+        "swear_to_hold_land_again": "Swear before the household that the house will hold land again.",
+        "say_nothing_and_work": "Say nothing of it. Go back to work in the morning.",
+        "a_house_is_its_people": "Tell them a house is its people, not its worlds."
+      }
+    },
+    {
+      "id": "how_the_house_fell",
+      "title": "How the House Fell",
+      "body": "Three years ago a hull left the yard at Anvil's Rest unfinished, on an order nobody had signed. The yard's engine gave every order there, and had for twenty years; your father let it. It broke up on its first lane with two hundred aboard. Under the Signed Hand an order nobody signed is the head's own. House Harrow brought the charge; the praetors found it proved. The fines took the fleet and the treasury, and Harrow took Anvil's Rest for the house's debts. Your father died that winter. “Greywater,” the clerk reads from the inventory. “One tired squadron. Your sister, your wife. A rank the house cannot carry.”",
+      "choices": {
+        "sign_the_last_ledger": "Send for the yard's last ledger, and sign every order your father did not.",
+        "harrow_will_answer": "Swear before the household that Harrow will answer for Anvil's Rest.",
+        "let_the_fall_lie": "Let the fall lie. There is a world to run."
+      }
+    }
+  ]
+}
