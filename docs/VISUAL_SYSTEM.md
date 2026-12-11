@@ -62,7 +62,7 @@ Where the system lives in the client (the foundation, 2026-11-27; the windows an
 - **Sizes**: `python3 tools/rem.py <sheet>` converts px to rem as 2.4 says (media queries, the map's geometry and hairlines stay px).
   The interface's size (Options) sets the root font size, and a breakpoint reads the screen counted in the interface's own pixels:
   `:where(.ui-w1500)`, `:where(.ui-h820)` and the like, classes the page sets on `<html>` (`praetoriaScale` in `index.html`), in
-  place of a media query; `tools/browser/sizes.js` checks the main screens at five common sizes (3.10).
+  place of a media query; `tools/browser/sizes.js` checks the main screens at six common sizes (3.10).
 - **Assets**: `src/Web/wwwroot/img/ui/` (the three frames) and `img/tex/` (the two tiles); credits in `CREDITS.md`.
 - `assets/ui.css`, `assets/shell.js` and `tools/` below name the mockups' own reference implementation, which is not in the
   repository; the client's equivalents are the files above.
@@ -390,9 +390,12 @@ more than the screen holds, which is 1280 by 720 counted in its own pixels. The 
 - 1366 by 768: a third of the width or more stays map. The event window keeps every choice on screen: the painting is
   `clamp(150px, 28vh, 352px)` (215px here), so the window is about 620px tall for three two-line choices.
 - 1280 by 720 and 1280 by 800 (a Steam Deck), at 100 percent: the least the layouts are made for.
+- The title with a saga saved (Continue and Saved sagas join its menu) closes up as a short screen's does on any screen up to
+  1000 of the interface's pixels high (ui-h1000), so 1536 by 864 and 1920 by 1080 keep the starts whole above the foot.
 - `tools/browser/sizes.js` runs the title, the creator, the primer, the map, every window, the event window, the year in brief,
-  the year's moments and the title with a saga saved at 1280 by 720, 1280 by 800, 1366 by 768, 1920 by 1080 and 2560 by 1440,
-  each at the size that fits it, and fails on anything off the screen, cut, under something else or overlapping (section 13).
+  the year's moments and the title with a saga saved at 1280 by 720, 1280 by 800, 1366 by 768, 1536 by 864, 1920 by 1080 and
+  2560 by 1440, each at the size that fits it, and fails on anything off the screen, cut, under something else or overlapping
+  (section 13).
 
 ### 3.11 The aim
 A plate at the top left of the free map, under the top bar, on the map only (a docked window never covers it): 22rem wide,
@@ -995,7 +998,7 @@ quote block, the digit keys, the lock line and the lapse line.
 
 ## 13. Checks before calling it done
 Added to `tools/browser` and run on every window and tab (`windows.js`), at 1600 by 1000, 1366 by 768 and 1280 by 720,
-at 125% and 150% scaling, and at every interface size; the main screens at the five common sizes of 3.10 by `sizes.js`
+at 125% and 150% scaling, and at every interface size; the main screens at the six common sizes of 3.10 by `sizes.js`
 (check 10):
 1. The computed `backgroundImage` of `.topbar`, `.rail` and every window body is not `none`.
 2. No text under 12px; nothing read as text under 14px (`tools/lint.js` is the start of it).

@@ -1,7 +1,7 @@
-// The main screens at five common screen sizes (docs/STEAM_REVIEW.md, item 12; docs/WEB_CLIENT.md, "Settings"; docs/VISUAL_SYSTEM.md
-// 3.10): 1280 by 720, 1280 by 800 (a Steam Deck), 1366 by 768, 1920 by 1080 and 2560 by 1440, each at the interface's size that fits
-// it, or at PRAETORIA_SCALE_SET (a size chosen in Options, kept within what the screen holds). For each size a browser that has never
-// played opens the title and the creator, begins a saga and looks at the primer, the map (the top bar, the outliner, the console with
+// The main screens at six common screen sizes (docs/STEAM_REVIEW.md, item 12; docs/WEB_CLIENT.md, "Settings"; docs/VISUAL_SYSTEM.md
+// 3.10): 1280 by 720, 1280 by 800 (a Steam Deck), 1366 by 768, 1536 by 864 (a laptop at 125 percent), 1920 by 1080 and 2560 by 1440,
+// each at the interface's size that fits it, or at PRAETORIA_SCALE_SET (a size chosen in Options, kept within what the screen holds).
+// For each size a browser that has never played opens the title and the creator, begins a saga and looks at the primer, the map (the top bar, the outliner, the console with
 // its minimap, End Year, the aim), every window from the rail, a report in the event window and the year in brief; then it ends the
 // year and looks at what comes (the seat passing, the year's moments, the year in brief), and last at the title again with the saga
 // saved. On each screen it reports, from the boxes on the screen:
@@ -24,7 +24,7 @@ const title = args.find(a => !['quick', 'tabs'].includes(a)) || 'The Old Lion';
 const quick = args.includes('quick'), allTabs = args.includes('tabs');
 const base = require('./address')(); const shots = process.env.PRAETORIA_SHOTS || './shots';
 require('fs').mkdirSync(shots, { recursive: true });
-const SIZES = (process.env.PRAETORIA_SIZES || '1280x720,1280x800,1366x768,1920x1080,2560x1440').split(',').map(s => s.trim().split('x').map(Number));
+const SIZES = (process.env.PRAETORIA_SIZES || '1280x720,1280x800,1366x768,1536x864,1920x1080,2560x1440').split(',').map(s => s.trim().split('x').map(Number));
 const only = (process.env.PRAETORIA_ONLY || '').toLowerCase().split(',').map(x => x.trim()).filter(Boolean);
 const wants = s => only.length === 0 || only.includes(s);
 const setScale = process.env.PRAETORIA_SCALE_SET ? +process.env.PRAETORIA_SCALE_SET : null;
