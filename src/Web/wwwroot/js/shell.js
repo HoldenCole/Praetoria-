@@ -71,7 +71,14 @@
       for (const b of row ? row.querySelectorAll(':scope > .alert-badge') : []) { const r = box(b); if (r && r.bottom > low && r.right > ob.getBoundingClientRect().left - 8 && r.left < ob.getBoundingClientRect().right + 8) low = r.bottom; }
       const top = ob.offsetParent ? ob.offsetParent.getBoundingClientRect().top : 0;
       root.style.setProperty('--ob-top', Math.round(low + .6 * rem - top) + 'px');
-    }
+      // beside the coach closed up to its strip, the bar takes the outliner's column and keeps above the console and End Year where it
+      // stands over them (css/win/coach.css): what room is left under its top, so its words scroll and its orders stay on the screen
+      if (squeeze) {
+        const b = ob.getBoundingClientRect(); let foot = window.innerHeight - .6 * rem;
+        for (const sel of ['.gs-shell.game .console', '.gs-shell.game .endturn-dock']) { const r = box(q(sel)); if (r && r.left < b.right && r.right > b.left) foot = Math.min(foot, r.top - .6 * rem); }
+        root.style.setProperty('--ob-max', Math.max(8 * rem, Math.round(foot - b.top)) + 'px');
+      } else root.style.removeProperty('--ob-max');
+    } else root.style.removeProperty('--ob-max');
   }
   /** The top bar keeps every store's label and yearly change and the pools on the bar as the figures grow (G-04): when they will not
    *  fit it first tightens (the class tb-tight on <html>: smaller gaps, glyphs and figures), then goes to two rows (tb-two: the house

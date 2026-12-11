@@ -877,12 +877,13 @@ export class Galaxy {
     }
     return inBounds(best.x, best.y);
   }
-  /** A pan, held back where it would open more empty space than is allowed. */
-  panTo(nx, ny) {
+  /** A pan, held back where it would open more empty space than is allowed (slack: a little more, for the tutorial's coach bringing a
+   *  world at the Reach's edge out from under the panels that stand over the top of the map; a drag after it is held as before). */
+  panTo(nx, ny, slack = 0) {
     if (this.sys || !this.terr) { this.target.x = nx; this.target.y = ny; this.updateCamera(true); return; }
     const d = this.distance, b = this.bounds;
     if (d > 1750) { const t = this.clampTarget(nx, ny, d); this.target.x = t.x; this.target.y = t.y; this.updateCamera(true); return; }
-    const limit = Math.max(MAX_EMPTY, this.emptyAt(this.target.x, this.target.y, d)) + 0.003;
+    const limit = Math.max(MAX_EMPTY + slack, this.emptyAt(this.target.x, this.target.y, d)) + 0.003;
     for (const [px, py] of [[nx, ny], [nx, this.target.y], [this.target.x, ny]]) { if (px < b.minX - 400 || px > b.maxX + 400 || py < b.minY - 400 || py > b.maxY + 400) continue; if (this.emptyAt(px, py, d) <= limit) { this.target.x = px; this.target.y = py; break; } }
     this.updateCamera(true);
   }
@@ -1590,7 +1591,8 @@ window.praetoriaSpace = {
    *  on is off the screen or under a panel. Not from inside a system's close map. */
   show(systemId, id) { const g = id ? this.galaxies.get(id) : [...this.galaxies.values()][0]; if (!g || !g.model || g.sys) return false; const s = g.model.systems.find(x => x.id === systemId); if (!s) return false; g.focus(s.x, s.y); return true; },
   /** Pan the map so that what is at the point (x0, y0) of the screen comes to (x1, y1), as a drag would (held back where a drag is):
-   *  the tutorial's coach, to bring the world it rings out from under a panel. Not from inside a system's close map. */
-  nudge(x0, y0, x1, y1, id) { const g = id ? this.galaxies.get(id) : [...this.galaxies.values()][0]; if (!g || !g.model || g.sys) return false; const a = g.planePoint(x0, y0), b = g.planePoint(x1, y1); if (!a || !b) return false; g.panTo(g.target.x + (a.x - b.x), g.target.y + (a.y - b.y)); return true; },
+   *  the tutorial's coach, to bring the world it rings out from under a panel. Not from inside a system's close map. Says where the
+   *  point has come to on the screen (the pan is made at once), so the coach can try another place where the map's edge held it back. */
+  nudge(x0, y0, x1, y1, id) { const g = id ? this.galaxies.get(id) : [...this.galaxies.values()][0]; if (!g || !g.model || g.sys) return false; const a = g.planePoint(x0, y0), b = g.planePoint(x1, y1); if (!a || !b) return false; g.panTo(g.target.x + (a.x - b.x), g.target.y + (a.y - b.y), .12); const p = g.screenOf(a.x, a.y); return { x: p.x, y: p.y }; },
   destroy(id) { const g = this.galaxies.get(id); if (g) { g.dispose(); this.galaxies.delete(id); } }
 };

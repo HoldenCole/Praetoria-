@@ -51,7 +51,7 @@ public class TutorialTests
         Assert.Equal(14, Cat.Parts.Count);
         // the things the brief asks it to teach are each finished by doing them, not by reading about them
         foreach (var end in new[] { "report", "year:2", "seen:brief", "seen:character", "seen:dynasty", "did:heir", "seen:house:ledger", "did:build", "seen:senate", "did:vote", "did:whip",
-                                    "seen:laws", "seen:fleet", "seen:odds", "did:fleet", "did:buy", "seen:houses", "seen:chronicle", "did:battle", "did:save" })
+                                    "seen:laws", "seen:fleet", "seen:odds", "did:fleet", "did:buy", "seen:houses", "seen:chronicle:house", "did:battle", "did:save" })
             Assert.Contains(Cat.Steps, s => s.Done.Split('|').Contains(end));
         Assert.NotEmpty(Cat.Summary.Aims);
         Assert.Equal("the_old_lion", Cat.Start);

@@ -27,6 +27,8 @@ let failed = 0; const t0 = Date.now();
 const check = (ok, what) => { console.log((ok ? 'ok    ' : 'FAIL  ') + String(Math.round((Date.now() - t0) / 1000)).padStart(4) + 's  ' + what); if (!ok) failed++; };
 const FROM = process.env.PRAETORIA_FROM || '';
 const SMALL = { width: 1280, height: 720 }, LARGE = { width: 1920, height: 1080 };
+// PRAETORIA_SIZE=1920 plays the whole run at 1920 by 1080 (1280 by 720 otherwise); the pictures are taken at both sizes either way
+const PLAY = /^1920/.test(process.env.PRAETORIA_SIZE || '') ? LARGE : SMALL, AT = PLAY === LARGE ? '1920' : '1280';
 
 /** The coach as it stands: its step, its number, whether its ask is done, folded; or the closing card. */
 const coach = page => page.evaluate(() => {
@@ -68,11 +70,11 @@ async function fits(page, where) {
 /** A picture at both sizes, and the coach checked at each. */
 async function shoot(page, name, coachToo = true) {
   for (const [vp, tag] of [[SMALL, '1280'], [LARGE, '1920']]) {
-    await page.setViewportSize(vp); await page.waitForTimeout(700);
+    await page.setViewportSize(vp); await page.waitForTimeout(1400);   // the shell lays itself out again on its own tick
     if (coachToo) await fits(page, `${name} at ${tag}`);
     await page.screenshot({ path: `${shots}/tutorial-${name}-${tag}.png` });
   }
-  await page.setViewportSize(SMALL); await page.waitForTimeout(500);
+  await page.setViewportSize(PLAY); await page.waitForTimeout(500);
 }
 async function next(page) { await page.click('[data-coach-next]'); await page.waitForTimeout(400); }
 /** Close what stands in front: what came of an answer, a moment of the year, the stop box. Not the year in brief, not the battle. */
@@ -122,7 +124,7 @@ async function railTo(page, step, rail) {
 }
 
 async function play(browser) {
-  const ctx = await browser.newContext({ viewport: SMALL, deviceScaleFactor: +(process.env.PRAETORIA_SCALE || 1) });
+  const ctx = await browser.newContext({ viewport: PLAY, deviceScaleFactor: +(process.env.PRAETORIA_SCALE || 1) });
   const page = await ctx.newPage(); page.setDefaultTimeout(120000);
   const errors = []; page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 300)); }); page.on('pageerror', e => errors.push('PAGEERROR ' + e.message.slice(0, 300)));
   await page.goto(base, { waitUntil: 'networkidle' }); await page.waitForSelector('.title-screen', { timeout: 90000 }); await page.waitForTimeout(800);
@@ -130,7 +132,7 @@ async function play(browser) {
   // ---- the way in ----
   const first = await page.evaluate(() => { const m = document.querySelector('.fr-menu .fr-mi'); return m ? { tut: m.dataset.titleTutorial === '1', lit: m.classList.contains('lit') } : null; });
   check(!!first && first.tut && first.lit, 'Learn to play stands first on a newcomer\'s title, lit');
-  await page.screenshot({ path: `${shots}/tutorial-title-1280.png` });
+  await page.screenshot({ path: `${shots}/tutorial-title-${AT}.png` });
   await page.click('[data-title-tutorial]'); await page.waitForSelector('.gs-shell', { timeout: 90000 }); await page.waitForTimeout(2500);
   const shell = await page.evaluate(() => ({ list: !!document.querySelector('[data-first-years]'), primer: !!document.querySelector('[data-handbook]'), aim: !!document.querySelector('.aim-plate:not(.coach)'), house: (document.querySelector('.topbar') || {}).innerText || '' }));
   check(!shell.list, 'no first years\' list while the tutorial runs');
@@ -145,7 +147,7 @@ async function play(browser) {
   // fold and open again, then on
   await page.click('[data-coach-fold]'); await page.waitForTimeout(400);
   check((await coach(page)).folded, 'the chevron folds the coach to a strip');
-  await page.screenshot({ path: `${shots}/tutorial-folded-1280.png` });
+  await page.screenshot({ path: `${shots}/tutorial-folded-${AT}.png` });
   await page.click('[data-coach-open]'); await page.waitForTimeout(400);
   check(!(await coach(page)).folded, 'the strip opens the coach again');
   if (FROM) await skipTo(page, FROM);   // PRAETORIA_FROM: on quickly to a later step (a shorter run while a step is being worked on)
@@ -251,7 +253,18 @@ async function play(browser) {
     if (at) await page.mouse.click(at.x, at.y);
   } else await page.click('.outliner [data-ol-fleet]');
   await page.waitForTimeout(1200);
-  await waitStep(page, 'odds'); await ringed(page, 'odds', 'greywater');
+  await waitStep(page, 'odds');
+  // picking the fleet opens its system's panel; where that leaves the world no room on the map (1280 by 720), the ring stands on the
+  // panel's close first, and once it is closed the map brings the world clear of the coach and the fleet's bar
+  for (let i = 0; i < 30; i++) {
+    const r = (await lit(page)).find(x => x.coach);
+    if (r && r.shown && r.over && r.sel.includes('greywater')) break;
+    if (r && r.shown && r.sel.includes('win-close')) { await page.click('.galaxy .sys-win .win-close'); await page.waitForTimeout(900); }
+    else await page.waitForTimeout(300);
+  }
+  await ringed(page, 'odds', 'greywater');
+  check(await page.evaluate(() => { const p = document.querySelector('.sys-pin[data-sys="greywater"]'); if (!p) return false; const r = p.getBoundingClientRect(); const e = document.elementFromPoint(r.left, r.top); return !!e && !e.closest('.screen.window, .ui-win, .aim-plate, .outliner, .console, .topbar, .rail, .order-bar, .endturn-dock, .alerts-row'); }), 'Greywater lies in the open, under no panel, the coach or the fleet\'s bar');
+  await page.screenshot({ path: `${shots}/tutorial-odds-${AT}.png` });
   await clickSystem(page, 'greywater');
   await waitStep(page, 'send'); await ringed(page, 'send', 'data-send');
   await shoot(page, 'send');
@@ -260,20 +273,27 @@ async function play(browser) {
 
   // ---- the Exchange, the houses, the chronicle ----
   await waitStep(page, 'exchange'); await railTo(page, 'exchange', 'exchange');
-  await ringed(page, 'exchange', 'data-tab="goods"');
-  await page.click('.screen.window [data-tab="goods"]'); await page.waitForTimeout(900);
+  // the Exchange opens on its goods: the ring goes from the rail straight to the order (to the Goods tab first if it opened elsewhere)
+  if (await page.evaluate(() => !document.querySelector('.screen.window [data-tab="goods"].on'))) {
+    await ringed(page, 'exchange', 'data-tab="goods"');
+    await page.click('.screen.window [data-tab="goods"]'); await page.waitForTimeout(900);
+  }
   await ringed(page, 'exchange', 'ui-order');
+  await shoot(page, 'exchange');
   const bought = await page.evaluate(() => { const b = [...document.querySelectorAll('.screen.window [data-goods-table] .ui-order .ui-btn')].find(x => /^Buy/.test(x.innerText.trim()) && !x.disabled); if (b) b.click(); return b ? b.innerText.trim().replace(/\s+/g, ' ') : ''; });
   check(bought.length > 0, 'a good can be bought (' + bought + ')');
   await page.waitForTimeout(500); await page.evaluate(() => { const y = document.querySelector('.confirm-box [data-confirm="yes"]'); if (y) y.click(); }); await closeCards(page);
   await waitStep(page, 'houses'); await railTo(page, 'houses', 'houses');
   await waitStep(page, 'chronicle'); await railTo(page, 'chronicle', 'chronicle');
-  check(await page.evaluate(() => /Greywater Raiders/.test((document.querySelector('.screen.window') || {}).innerText || '')), 'the chronicle has the raiders in it');
+  // the Chronicle opens on the book; the step goes on to Your house, where the raiders' coming is written
+  await ringed(page, 'chronicle', 'data-tab="house"');
+  await page.click('.screen.window [data-tab="house"]'); await page.waitForTimeout(900);
+  check(await page.evaluate(() => /Greywater Raiders came into the lanes at Greywater/.test((document.querySelector('.screen.window') || {}).innerText || '')), 'the chronicle has the raiders in it, under Your house');
   await shoot(page, 'chronicle');
 
-  // ---- a save and a reload mid-tutorial: the coach comes back where it was ----
+  // ---- a reload mid-tutorial: the page keeps the saga as it is left, and the coach comes back where it was ----
+  // (not by the menu's Save, which the last step teaches: a save made now would find that step done already)
   await waitStep(page, 'endyear2');
-  await page.click('[data-menu]'); await page.click('[data-save]'); await page.waitForTimeout(1200);
   await page.reload({ waitUntil: 'networkidle' }); await page.waitForSelector('.title-screen', { timeout: 90000 }); await page.waitForTimeout(800);
   const learnAfter = await page.evaluate(() => { const m = [...document.querySelectorAll('.fr-menu .fr-mi')]; const i = m.findIndex(x => x.dataset.titleTutorial === '1'); return { at: i, lit: i >= 0 && m[i].classList.contains('lit') }; });
   check(learnAfter.at > 0 && !learnAfter.lit, 'with a saga running, Learn to play stands after Continue and New saga, unlit');
@@ -290,7 +310,7 @@ async function play(browser) {
   // the row opens the battle's question in the event window: the steward's word is there too, and the ring on Fight it yourself
   check(await page.evaluate(() => !!document.querySelector('.ev-veil [data-coach-hint="battle"]')), 'the steward\'s word stands in the battle\'s question');
   await ringed(page, 'battle', 'data-question-go');
-  await page.screenshot({ path: `${shots}/tutorial-battle-question-1280.png` });
+  await page.screenshot({ path: `${shots}/tutorial-battle-question-${AT}.png` });
   await page.click('.ev-veil [data-question-go^="battle"]'); await page.waitForTimeout(1000);
   check(await page.evaluate(() => !!document.querySelector('.box-veil[data-battle] [data-coach-hint="battle"]')), 'the steward\'s word stands in the battle window');
   await ringed(page, 'battle', 'bt-hand');
@@ -304,7 +324,7 @@ async function play(browser) {
   }
   const result = await page.evaluate(() => { const r = document.querySelector('.box-veil[data-battle] [data-result]'); return r ? r.dataset.result : ''; });
   check(/won|victory|win/.test(result), 'the battle is won (' + result + ')');
-  await page.screenshot({ path: `${shots}/tutorial-battle-won-1280.png` });
+  await page.screenshot({ path: `${shots}/tutorial-battle-won-${AT}.png` });
   await page.click('.box-veil[data-battle] [data-battle-close]'); await page.waitForTimeout(600);
 
   // ---- saving, and the closing card ----
@@ -322,7 +342,7 @@ async function play(browser) {
   check(!after.coach && !after.ring, 'Play on: the coach and its ring are gone');
   check(after.aim, 'the aim stands in its place again');
   check(after.firstyears === 'done' && after.primer === '1', 'the browser counts its first game had (first years done, primer seen)');
-  await page.screenshot({ path: `${shots}/tutorial-after-1280.png` });
+  await page.screenshot({ path: `${shots}/tutorial-after-${AT}.png` });
 
   // every text the steward speaks keeps the house rules: no dashes as punctuation (checked over the whole run's pictures by eye too)
   check(errors.length === 0, 'no console errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
@@ -331,7 +351,7 @@ async function play(browser) {
 
 /** Quitting at the first step: asked first, then the coach goes, the aim is back and the saga goes on. */
 async function quit(browser) {
-  const ctx = await browser.newContext({ viewport: SMALL });
+  const ctx = await browser.newContext({ viewport: PLAY });
   const page = await ctx.newPage(); page.setDefaultTimeout(120000);
   const errors = []; page.on('pageerror', e => errors.push('PAGEERROR ' + e.message.slice(0, 300)));
   await page.goto(base, { waitUntil: 'networkidle' }); await page.waitForSelector('.title-screen', { timeout: 90000 });

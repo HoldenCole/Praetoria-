@@ -158,8 +158,8 @@
     {
       "id": "odds", "part": "military", "title": "Read the odds",
       "say": "With the fleet picked, click {raidersAt}. The bar that opens gives the way there, how long it takes, and the odds: what the staff gives you, in a hundred. A battle is sums, your admiral's skill and the dice. Good odds are not a sure thing, but they are the way to bet.",
-      "do": "Click {raidersAt} with the fleet picked.",
-      "done": "seen:odds", "ring": [".sys-pin[data-sys=\"{raidersAtId}\"]"]
+      "do": "Click {raidersAt} with the fleet picked. If a panel hides it, close the panel first.",
+      "done": "seen:odds", "ring": [".galaxy .sys-win .win-close", ".sys-pin[data-sys=\"{raidersAtId}\"]"]
     },
     {
       "id": "send", "part": "military", "title": "Send the fleet",
@@ -181,9 +181,9 @@
     },
     {
       "id": "chronicle", "part": "chronicle", "title": "The chronicle",
-      "say": "Everything that happens is written down in the chronicle: your house's doings and the Reach's. When something surprises you, look there first. The raiders at {raidersAt} are in it, from the year they came.",
-      "do": "Open the Chronicle.",
-      "done": "seen:chronicle", "ring": ["rail:chronicle"]
+      "say": "Everything that happens is written down in the chronicle. It opens on the book, your house's story a page a year; Your house holds every line written of {house}. When something surprises you, look there first. The raiders at {raidersAt} are in it, from the year they came.",
+      "do": "Open the Chronicle, then its Your house tab.",
+      "done": "seen:chronicle:house", "show": "chronicle:house", "ring": ["rail:chronicle", ".screen.window [data-chronicle] [data-tab=\"house\"]"]
     },
     {
       "id": "endyear2", "part": "year", "title": "Another year",
@@ -193,10 +193,10 @@
     },
     {
       "id": "battle", "part": "military", "title": "Fight the battle",
-      "say": "The fleets are joined at {raidersAt}. A battle is three rounds. In each you choose how to fight, and the sums, your admiral's skill and the dice do the rest. It waits in the list at the right: fight it yourself, or leave it to the admiral.",
+      "say": "The fleets are joined at {raidersAt}. A battle runs to three rounds at most, and ends sooner when one side breaks. In each round you choose how to fight, and the sums, your admiral's skill and the dice do the rest. It waits in the list at the right: fight it yourself, or leave it to the admiral.",
       "do": "Fight the battle at {raidersAt}.",
       "done": "did:battle", "show": "battle", "ring": [".gs-shell .dw-close", ".galaxy .sys-win .win-close", ".outliner [data-question^=\"battle\"]", ".ev-veil [data-question-go^=\"battle\"]", "[data-battle] .bt-hand"], "in": "battle",
-      "hint": "Fight it yourself: in the battle window you choose how to fight each round. Or leave the rest to the admiral. The staff gave their odds before a shot was fired."
+      "hint": "Fight it yourself and each round you play one of the cards; each says what it does. Or leave the rest to the admiral. The staff gave their odds before a shot was fired."
     },
     {
       "id": "save", "part": "save", "title": "Save the game",

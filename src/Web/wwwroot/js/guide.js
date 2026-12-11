@@ -19,6 +19,7 @@
   let rings = [], spot = null, coach = null, raf = 0, until = 0, label = '';
   const PT = 16;   // half the side of the ring round a point on the map
   const SETTLE = 700;   // ms a step waits before it moves the map: the map may still be going to what the step before picked
+  const STILL = 350;   // ms the panels over the map must have stood still before the map is moved to bring a world clear of them
   const shown = el => {
     if (!el || !el.isConnected) return null;
     let r = el.getBoundingClientRect();
@@ -73,13 +74,23 @@
       // the last of the path on the screen: the deepest step the player has reached
       let el = null, sel = '';
       for (let i = coach.sels.length - 1; i >= 0 && !el; i--) { el = find(coach.sels[i]); if (el && i > 0 && hidden(el, shown(el))) el = null; if (el) sel = coach.sels[i]; }
-      if (!el) {
-        // a world the step waits on that is off the screen: the map is brought round to it, once
-        const last = coach.sels[coach.sels.length - 1]; let pin = null; try { pin = document.querySelector(last); } catch (e) { /* not a selector */ }
-        if (pin && pin.classList.contains('sys-pin') && last !== coach.scrolled && now - coach.since > SETTLE) { coach.scrolled = last; bring(pin); }
+      const last = coach.sels[coach.sels.length - 1];
+      // a world ringed at the very edge of a panel (its ring would run under the fleet's bar) is brought into the open too, and stays
+      // ringed where it is meanwhile
+      const crowded = !!el && sel === last && el.classList.contains('sys-pin') && (r0 => !r0 || !room(r0.left + PT, r0.top + PT, PT + 8))(shown(el));
+      if (sel !== last || crowded) {
+        // a world the step waits on that is off the screen or under a panel: the map is brought round to it into the open, once for
+        // each part of the path the ring stands on meanwhile (the world under the map's panel of a system: once with the panel open,
+        // where the ring stands on its close if the world will not come clear, and once more when the player has closed it)
+        // (and once more each time the panels have moved and stood still again: the coach opening out as the panel closes, the
+        // fleet's bar going to its place beside it)
+        let pin = null; try { pin = document.querySelector(last); } catch (e) { /* not a selector */ }
+        const lay = panels(); if (lay !== coach.lay) { coach.lay = lay; coach.layAt = now; }
+        const key = last + '|' + sel + '|' + lay;
+        if (pin && pin.classList.contains('sys-pin') && key !== coach.brought && now - coach.since > SETTLE && now - coach.layAt > STILL) { coach.brought = key; bring(pin); }
       }
       // once for each part of the path, the player may scroll away; a world on the map once the map has settled from the step before
-      else if (sel !== coach.scrolled && (!el.classList.contains('sys-pin') || now - coach.since > SETTLE)) { coach.scrolled = sel; reveal(el); }
+      if (el && sel !== coach.scrolled && (!el.classList.contains('sys-pin') || now - coach.since > SETTLE)) { coach.scrolled = sel; reveal(el); }
       const r = el && shown(el);
       coach.el = el; coach.sel = sel;
       if (!r || under(el) || hidden(el, r)) coach.box.style.display = 'none';
@@ -106,6 +117,30 @@
       }
     }
   }
+  /** Where a world is brought to on the map: the open place nearest where it stands now, with room round it for the ring and for its
+   *  name under it (no panel of the shell within ROOM of the point, by what the panel covers and by the box the map keeps names out of,
+   *  nor off the screen), so it comes clear of the coach, the fleet's order bar, a docked panel, the console and End Year however they
+   *  stand; the middle of the open map if there is no such place. */
+  const ROOM = 44;
+  const rects = () => { const out = []; for (const e of document.querySelectorAll(PANELS)) { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') continue; const r = e.getBoundingClientRect(); if (r.width > 0 && r.height > 0) out.push(r); } return out; };
+  const clearIn = boxes => (x, y) => {
+    if (x < 4 || y < 4 || x > innerWidth - 4 || y > innerHeight - 4) return false;
+    for (const r of boxes) if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return false;
+    const e = document.elementFromPoint(x, y); return !e || !e.closest(PANELS);
+  };
+  const room = (x, y, k = ROOM, clear = clearIn(rects()), named = false) => {
+    for (const [dx, dy] of [[0, 0], [k, 0], [-k, 0], [0, k], [0, -k], [.7 * k, .7 * k], [-.7 * k, .7 * k], [.7 * k, -.7 * k], [-.7 * k, -.7 * k]]) if (!clear(x + dx, y + dy)) return false;
+    if (named) for (const [dx, dy] of [[-56, 30], [56, 30], [-56, 44], [56, 44]]) if (!clear(x + dx, y + dy)) return false;
+    return true;
+  };
+  /** The open places of the map with room round them and for the name, nearest to (x0, y0) first. */
+  function openSpots(x0, y0) {
+    const out = [], clear = clearIn(rects());
+    for (let y = ROOM; y < innerHeight - ROOM; y += 24) for (let x = ROOM; x < innerWidth - ROOM; x += 24) if (room(x, y, ROOM, clear, true)) out.push({ x, y, d: Math.hypot(x - x0, y - y0) });
+    return out.sort((a, b) => a.d - b.d);
+  }
+  /** Where the panels over the map stand now, to know when they have stopped moving. */
+  const panels = () => { let k = ''; for (const sel of ['.gs-shell.game .aim-plate', '.gs-shell.game .galaxy .order-bar', '.gs-shell.game .galaxy .sys-win', '.gs-shell.game .screen.window', '.gs-shell.game .alerts-row']) { const e = document.querySelector(sel); const r = e && e.getBoundingClientRect(); k += r && r.width > 0 ? `${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.right)},${Math.round(r.bottom)};` : '-;'; } return k; };
   /** The middle of the open map: right of the rail or a docked panel, left of the outliner, under the bar, the coach, the alerts and a
    *  fleet's bar that stand over it, and above End Year. */
   function openMap() {
@@ -121,8 +156,18 @@
   const bring = pin => {
     const m = window.praetoriaSpace; if (!m || !pin.dataset.sys) return;
     try {
-      const r = pin.getBoundingClientRect(), to = openMap();
-      if (typeof m.nudge === 'function' && m.nudge(r.left, r.top, to.x, to.y)) return;
+      const r = pin.getBoundingClientRect();
+      if (typeof m.nudge === 'function') {
+        // the open place nearest the world; where the map's edge holds the pan back short of it, the next nearest, and so on
+        let at = { x: r.left, y: r.top }, tries = 0;
+        for (const to of openSpots(r.left, r.top)) {
+          if (++tries > 40) break;
+          const got = m.nudge(at.x, at.y, to.x, to.y); if (!got) break;
+          at = typeof got === 'object' ? got : to;
+          if (Math.hypot(at.x - to.x, at.y - to.y) < 8 && room(at.x, at.y, ROOM, undefined, true)) return;
+        }
+        if (tries > 0) { const to = openMap(); if (m.nudge(at.x, at.y, to.x, to.y)) return; }
+      }
       if (typeof m.show === 'function') m.show(pin.dataset.sys);
     } catch (e) { /* the map's own affair */ }
   };
@@ -162,7 +207,7 @@
       const sels = (selectors || []).filter(x => x);
       if (!sels.length) { if (coach) { coach.box.remove(); coach = null; } return; }
       if (!coach) { const box = document.createElement('div'); box.className = 'guide-ring coach'; box.style.display = 'none'; layer().appendChild(box); coach = { box, el: null, sel: '' }; }
-      if (coach.id !== (id || '')) { coach.scrolled = ''; coach.since = performance.now(); }
+      if (coach.id !== (id || '')) { coach.scrolled = ''; coach.brought = ''; coach.since = performance.now(); }
       coach.sels = sels; coach.id = id || ''; coach.box.dataset.step = coach.id;
       go();
     },

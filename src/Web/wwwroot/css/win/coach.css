@@ -62,6 +62,9 @@
    console (--coach-max), the parts' row closes up and the words run a little smaller, and the alerts keep left of the console */
 :root.coach-tight .gs-shell.game { --coach-w: min(38rem, calc(100vw - var(--free-l) - var(--edge) - 1.6rem)); }
 :root.coach-tight .gs-shell.game .outliner { visibility: hidden; }
+/* and the picked fleet's bar, which would have only the narrow free map under the coach, over End Year and the console, waits until the
+   window is closed (a fleet sent stays picked, so its bar would follow the player into the Exchange, Houses and the Chronicle) */
+:root.coach-tight .gs-shell.game .galaxy .order-bar { display: none; }
 :root.coach-tight .gs-shell.game .alerts-row { right: calc(var(--cs-w) + var(--edge) + .6rem); }
 :root.coach-tight .coach .co-parts { margin-top: .4rem; padding-top: 0; border-top: 0; }
 :root.coach-tight .coach .co-say { font-size: 1rem; line-height: 1.36; }
@@ -72,6 +75,14 @@
 :root.coach-squeeze .gs-shell.game .aim-plate.coach:not(.folded) { width: auto; max-width: var(--coach-w); padding: .3333rem .6667rem .4rem .3333rem; overflow: visible; }
 :root.coach-squeeze .gs-shell.game .aim-plate.coach:not(.folded) > :not(.co-squeeze) { display: none; }
 :root.coach-squeeze .gs-shell.game .aim-plate.coach:not(.folded) > .co-squeeze { display: flex; align-items: center; gap: .6rem; }
+/* there the free map is only a column, too narrow for the fleet's bar: the bar takes the outliner's column as well (the outliner steps
+   aside until the panel is closed) and keeps above the console and End Year (--ob-max, js/shell.js); its words scroll inside it and its
+   orders stay in view, so the Send plate is never under End Year or off the foot of the screen */
+:root.coach-squeeze .gs-shell.game .outliner { visibility: hidden; }
+:root.coach-squeeze .gs-shell.game .galaxy .order-bar { left: calc(var(--free-l) + 1.2rem); transform: none; width: calc(100vw - var(--free-l) - var(--edge) - 2rem);
+  max-height: var(--ob-max, none); grid-template-rows: minmax(0, 1fr) auto; }
+:root.coach-squeeze .gs-shell.game .galaxy .order-bar .ob-text { min-height: 0; max-height: 100%; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #c9a24a #05070a; padding-right: .3rem; }
+:root.coach-squeeze .gs-shell.game .galaxy .order-bar .ob-chev { grid-row: 1; }
 .coach .co-squeeze .co-strip-t { gap: .1667rem; }
 .coach .co-squeeze .co-strip-t b { white-space: normal; }
 .coach .co-sq-do { font: 500 .8667rem/1.25 var(--f-ui); color: var(--ink-dim); }

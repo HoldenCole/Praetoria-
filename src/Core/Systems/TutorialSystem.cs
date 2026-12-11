@@ -143,9 +143,12 @@ public static class TutorialSystem
         if (t.Raiders.Length == 0 && cat.RaidersAt.Length > 0 && w.Galaxy.System(cat.RaidersAt) is { } at && !w.Fleets.ContainsKey(RaidersId))
         {
             PirateSystem.Ensure(w);
-            w.Fleets[RaidersId] = new Fleet { Id = RaidersId, Name = cat.RaidersName.Length > 0 ? cat.RaidersName : at.Name + " Raiders", OwnerId = PirateSystem.HouseId, SystemId = at.Id, Strength = 1, Readiness = 70 };
+            var band = w.Fleets[RaidersId] = new Fleet { Id = RaidersId, Name = cat.RaidersName.Length > 0 ? cat.RaidersName : at.Name + " Raiders", OwnerId = PirateSystem.HouseId, SystemId = at.Id, Strength = 1, Readiness = 70 };
             t.Raiders = RaidersId;
-            w.Log($"Raiders gather at {at.Name}: a single hull, working the lanes by the worlds of the Reach, and someone is making a living off it.");
+            // the chronicle's line names the band and the house it preys on, so it stands under Your house, where the coach's chronicle
+            // step sends the player to find it (docs/TUTORIAL.md)
+            string prey = w.House(w.Protagonist?.HouseId ?? "")?.Name is { Length: > 0 } hn ? "by the worlds of " + hn : "by the worlds of the Reach";
+            w.Log($"{band.Name} came into the lanes at {at.Name}, {prey}: a single hull, and someone is making a living off it.");
         }
         if (t.Motion.Length == 0 && cat.MotionKind.Length > 0 && w.House(cat.MotionBy) != null && w.Protagonist?.HouseId != cat.MotionBy)
             t.Motion = senate.Add(w, cat.MotionBy, cat.MotionKind, cat.MotionTarget).Id;

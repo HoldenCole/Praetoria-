@@ -38,9 +38,14 @@ the aim waits for the tutorial to end.
   screen the last is ringed, so the player is led from the rail to the tab to the button without a word. A part of the path behind a
   panel of the shell (a fleet's token on the map behind a docked window) is not on the screen for this. A control low in a window is
   scrolled into view once. A world on the map is ringed at its star, a small circle round the point its pin stands on (the pin has no
-  size, and the world's name may have given way to another's); one off the screen or under a panel (the coach's own plate) is brought
-  to the middle of the free map once, without being picked (`praetoriaSpace.show`, js/space.js). The ring waits under a box, unless what it rings is in that box (the event window's answers, the year in
-  brief's close, the battle's cards). It is not put out by a press, Escape or time; it changes with the step and goes when it is done.
+  size, and the world's name may have given way to another's). One off the screen, under a panel (the coach's own plate, the fleet's
+  order bar, a docked panel, the console) or at a panel's very edge is brought into the open without being picked, once the panels have
+  stood still: to the open place nearest it with room round it for the ring and its name, measured on the screen as it then stands
+  (`praetoriaSpace.nudge`, js/space.js, which says where the world came to, so where the Reach's edge holds the pan back the next place
+  is tried; the coach's pan may open a little more empty space past the edge than a drag). It is brought again each time the panels
+  move and stand still again (the coach opening out as a panel closes, the fleet's bar going to its place). The ring waits under a box,
+  unless what it rings is in that box (the event window's answers, the year in brief's close, the battle's cards). It is not put out by
+  a press, Escape or time; it changes with the step and goes when it is done.
 - **Inside a box.** While the step is done in the event window, the year in brief or the battle window, the steward's word stands in that
   box (`CoachHint.razor`, `[data-coach-hint]`), a line under his small portrait, since the plate on the map is under the box. The battle's
   own question (the row in the list that opens it) carries the battle step's word too, and the ring stands on its Fight it yourself. On a
@@ -57,8 +62,12 @@ column as well and the outliner steps aside until the coach is folded or the win
 `js/shell.js`'s layout, which measures the window and the outliner). A step whose control is in the outliner (the report, the fleet, the
 battle) begins its ring's path with the window's close and the map panel's close, so while the outliner is aside the ring stands on the
 close, and once the window is shut it goes on to the row in the outliner. Beside the map's own panel of a system with a fleet picked
-(the odds and the send), the map is the work: the coach closes up to a strip of its face, the step, its title and the thing to do, and
-the outliner and the fleet's bar keep their places (`coach-squeeze`); closing the panel opens the coach in full again. The plate's foot is kept above the console there, and above the
+(the odds and the send), the map is the work: the coach closes up to a strip of its face, the step, its title and the thing to do
+(`coach-squeeze`), and where that free map is only a column (1280 by 720) the fleet's bar takes the outliner's column as well, the
+outliner stepping aside, and keeps above the console and End Year (`--ob-max`): its words scroll inside it and its orders stay in view,
+so the Send plate is never under End Year or off the screen. Closing the panel opens the coach in full again and brings the outliner
+back. The odds step's ring path begins with that panel's close: where the world to click will not come clear beside the panel, the ring
+stands on the close, and once the panel is shut the world is brought into the open map. The plate's foot is kept above the console there, and above the
 screen's foot everywhere (`--coach-max`). On the map the picked fleet's order bar stands beside the coach, not under it, so the steward's
 words and the odds are read together. `tools/browser/tutorial.js` checks at 1280 by 720 and 1920 by 1080 that the plate is whole on the
 screen, does not scroll, and lies over nothing of the shell.
@@ -83,7 +92,7 @@ step done in a box, which box (`in`: event, brief, battle) and the steward's wor
 | The fleet | Your fleet · Read the odds · Send the fleet | the house's fleet picked · its odds read on the map · the fleet sent |
 | The Exchange | The Exchange | a good bought |
 | The other houses | The other houses | Houses opened |
-| The chronicle | The chronicle | the Chronicle opened |
+| The chronicle | The chronicle | the Chronicle's Your house opened (it opens on the book) |
 | The turn of the year | Another year | the saga reaches year 3 |
 | The fleet | Fight the battle (the report row, then Fight it yourself in its window, then the cards) | the battle fought to its end |
 | Saving | Save the game | Save pressed in the game menu |
@@ -94,7 +103,7 @@ whipped, an heir named, the game saved), `seen:<window>` or `seen:<window>:<tab>
 picked), `seen:fleet` (a fleet of the house picked), `seen:odds` (a fleet's odds read in its order bar), `seen:brief` (the year in brief
 closed), `year:<n>` (the saga has reached year n). Acts are the player's own commands, written down by the command bus
 (`TutorialSystem.Acted`, beside the first years'); what only the client sees is told by it (`GameClient.Saw`, `GameClient.CoachDid`).
-A battle counts when it is over, not at its first round, so the coach stays with the player through the three.
+A battle counts when it is over, not at its first round, so the coach stays with the player through its rounds (three at most; the tutorial's band of one hull is broken in the first).
 
 **Words.** The steward's words carry the names of this saga: `{house}`, `{rank}` (the head's, as the era styles it: Proconsul in the
 Republic, never a noble title), `{first}`, `{seat}` and `{seatAt}` (the seat as the map opens on it, Castellan Keep at Anvil's Rest),
@@ -111,7 +120,9 @@ The situations it teaches are set up, not left to luck (`TutorialSystem.Setup`, 
 - **A motion to vote on.** House Marrow moves Relief for the Greywater Reach in the first year; it is before the Senate in the second,
   where the steps read its count, vote on it and whip a house on it, and is counted as the second year ends.
 - **A battle the house can win.** A band of raiders, The Greywater Raiders, a single hull at readiness 70, is set at Greywater, a lane
-  from the house's fleet and on a world of the house's own. While the tutorial runs the band is held: it neither roams nor melts away,
+  from the house's fleet and on a world of the house's own. The chronicle's line of their coming names the band and the house ("The
+  Greywater Raiders came into the lanes at Greywater, by the worlds of House Castellan: ..."), so it stands under the Chronicle's Your
+  house, where the chronicle step sends the player to find it. While the tutorial runs the band is held: it neither roams nor melts away,
   no other house hunts it, and it fights the house's fleet when it comes though no war stands (only a battle with the player's own
   house; raiders are otherwise fought only in a war, as before). The staff give the four hulls of the Lion's Fleet 60 in 100 or better,
   and the house wins on every seed the tests try. The band is in the chronicle from the year it came.
@@ -171,11 +182,6 @@ Hooks for scripts: `[data-coach]` (with `data-coach-at`, `data-coach-of`, `data-
 `praetoriaGuide.lit()` lists the coach's ring with `coach: true`.
 
 ## Not yet
-
-- At 1280 by 720 the world the odds step rings (Greywater) can lie under the fleet's bar once the panel of Anvil's Rest opens; the coach
-  asks the map to pan it into the open (`praetoriaSpace.nudge`), but the pan is not yet sure to land it clear, so the player may have to
-  drag the map. The browser run of the steps from the fleet on (odds, send, Exchange, houses, chronicle, the save and reload, the battle
-  through its question, saving, the closing card) at 1280 by 720 had not finished green when this was committed.
 
 - One start only. Another start would need its own steps (the Senate steps assume a seat and a bench; the fleet steps a fleet).
 - The coach speaks English only, as the rest of the game.
