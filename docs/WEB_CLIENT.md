@@ -401,6 +401,16 @@ step is in docs/ACADEMY.md, "The first years"; this is how the client does it.
 the real controls after its Show me has lit them, each must tick, the list survives a save and reload and being put away, and the labels
 answer to Options; `firststeps.js shots academy` plays The Academy's year and its lectures and cards. Pictures: `firststeps-*.png`.
 
+## The tutorial
+
+Built 2026-12-11: **Learn to play** on the title, a guided saga with the steward's coach in the aim's place (docs/TUTORIAL.md, which has
+the whole of it). In the client: `GameClient.StartTutorial` begins it (the start and seed from `content/tutorial/tutorial.json`, battles
+by hand); `GameClient.Coach()` is the coach for `Coach.razor`, and `CoachNext`, `CoachSkip`, `CoachBack`, `CoachFold`, `CoachQuit`,
+`CoachClose` and `CoachDid` move it; `GameClient.Saw` tells it what the client saw (a window, a tab, the map, a fleet, the odds, the year
+in brief closed). `Index.razor` puts the coach where the aim stands, keeps the primer and the first years' list away while it runs, and
+opens the year in brief after End Year when the coach's step is to read it. The held ring is `praetoriaGuide.coach` (js/guide.js), the
+plate's room `coach-tight` and `--coach-max` (js/shell.js). `tools/browser/tutorial.js` plays it from the title to the closing card.
+
 ## The map when the browser takes its graphics away
 
 A browser may take a page's graphics context away: a laptop that sleeps, a driver that restarts, too many tabs. The map

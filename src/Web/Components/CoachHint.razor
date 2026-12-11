@@ -1,0 +1,18 @@
+@inject GameClient G
+@* The coach inside a box (docs/TUTORIAL.md): while the tutorial's step is done in an event window, the year in brief or the battle
+   window, the steward's word for it stands in that box, a line under his small portrait, since the plate on the map is under the box.
+   On a short screen, in the event window, it closes up to one line, his name and his word, so the report's own words keep their room. *@
+@if (G.Coach() is { AtEnd: false } m && m.In == In && m.Hint.Length > 0 && !(m.Done && !m.Reading))
+{
+    var w = G.World; var head = w?.Protagonist; var house = head != null ? w!.House(head.HouseId) : null;
+    string? blood = w != null && head != null && G.Content != null ? Lineage.Of(w, G.Content.Ancestries, head) : null;
+    <aside class="coach-hint" data-coach-hint="@In" aria-label="The tutorial">
+        <Portrait Id="tutorial_mentor" Name="@m.MentorName" Sex="@m.MentorSex" Age="@m.MentorAge" Career="@m.MentorCareer" Ancestry="@blood" Avoid="@head?.Id" Accent="@(house?.AccentColor ?? "#c9a24a")" Size="40" Opens="false" Titled="false" />
+        <div class="ch-text"><span class="ch-kick"><span class="ch-step">Tutorial · step @m.At of @m.Of · </span>@m.MentorName</span><p>@m.Hint</p></div>
+    </aside>
+}
+
+@code {
+    /// <summary>The box this stands in: "event", "brief" or "battle".</summary>
+    [Parameter] public string In { get; set; } = "";
+}

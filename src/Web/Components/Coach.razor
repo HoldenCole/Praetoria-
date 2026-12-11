@@ -1,0 +1,147 @@
+@inject GameClient G
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+@* The tutorial's coach (docs/TUTORIAL.md): the house's steward on a plate at the top left of the free map, in the aim's place, on the
+   map and beside a docked window alike. His portrait and name; the step and its number of all; a row of diamonds, one for each part
+   of the tutorial, the parts behind filled; what he says, in the prose face; the one thing to do, on a band of its own, ticked when it
+   is done; and the plate's buttons: Back, Show me (the window opens and the control is lit by guide.js's pulsing ring), Skip this step
+   and Next, gold once the step is read or done. While a step waits, the control it waits on holds a steady ring (praetoriaGuide.coach),
+   so the player is never left looking. A step done goes on by itself a moment later, with a tick; one found already done waits for
+   Next. The chevron folds the plate to a strip; the close quits the tutorial, asked first. The last step done, a card says what was
+   learnt and what to aim for, and Play on ends the tutorial for good. The coach never stops the game: nothing waits on it. *@
+@if (Model is { AtEnd: false } m)
+{
+    bool ticked = m.Done && !m.Reading;
+    <section class="aim-plate coach @(m.Minimised ? "folded" : "") @(ticked ? "ticked" : "")" data-coach="@m.Id" data-coach-at="@m.At" data-coach-of="@m.Of" data-coach-done="@(m.Done ? 1 : 0)" data-coach-folded="@(m.Minimised ? 1 : 0)" aria-label="The tutorial" role="complementary">
+        @if (m.Minimised)
+        {
+            <button class="co-strip" data-coach-open title="@($"Open the coach again: {m.MentorName}, step {m.At} of {m.Of}")" aria-expanded="false" @onclick="() => G.CoachFold(false)">
+                <span class="co-face sm">@Face(m, 30)</span>
+                <span class="co-strip-t"><span class="co-kick">Tutorial · step @m.At of @m.Of</span><b>@m.Title</b></span>
+                @if (ticked) { <Icon Name="check" Tone="good" Size="14" /> }
+                <Icon Name="chev" Tone="brass" Size="11" Class="co-open-chev" />
+            </button>
+        }
+        else
+        {
+            <header class="co-head">
+                <span class="co-face">@Face(m, 52)</span>
+                <div class="co-who">
+                    <div class="co-kick" data-coach-step-of><span>Tutorial</span><span>· step @m.At of @m.Of</span></div>
+                    <b class="co-name">@m.MentorName</b>
+                    <span class="co-role">@m.MentorTitle</span>
+                </div>
+                <button class="aim-fold" data-coach-fold title="Fold the coach to a strip. It goes on waiting for the step; open it again whenever you like." aria-label="Fold the coach" aria-expanded="true" @onclick="() => G.CoachFold(true)"><Icon Name="chev" Tone="brass" Size="10" /></button>
+                <button class="aim-x" data-coach-quit title="Quit the tutorial: the saga plays on as any other" aria-label="Quit the tutorial" @onclick="Quit"><Icon Name="close" Tone="ivory" Size="11" /></button>
+            </header>
+            <div class="co-parts" title="@($"Part {m.PartAt} of {m.Parts}: {m.PartName}")" data-coach-part="@m.Part">
+                <span class="co-dia" aria-hidden="true">
+                    @for (int i = 1; i <= m.Parts; i++) { <i class="@(i < m.PartAt ? "past" : i == m.PartAt ? "now" : "")"></i> }
+                </span>
+                <span class="co-part-n">@m.PartName</span>
+            </div>
+            <h3 class="co-title">@m.Title</h3>
+            <p class="co-say" data-coach-say>@m.Say</p>
+            <div class="co-do @(m.Reading ? "read" : "") @(ticked ? "done" : "")" data-coach-do="@(ticked ? "done" : m.Reading ? "read" : "open")">
+                @if (ticked) { <Icon Name="check" Tone="good" Size="16" /> } else { <i class="co-mark" aria-hidden="true"></i> }
+                <span>@m.Do</span>
+                @if (ticked) { <b class="co-done-w">@(_doneOnArrival ? "Done already" : "Done")</b> }
+            </div>
+            <footer class="co-foot">
+                @if (m.At > 1) { <button class="ui-btn sm co-back" data-coach-back title="Back to the step before" @onclick="G.CoachBack">Back</button> }
+                @if (!m.Reading && !ticked && (m.Show.Length > 0 || m.Ring.Count > 0)) { <button class="ui-btn sm co-show" data-coach-show title="@ShowTip(m)" @onclick="() => Show(m)"><Icon Name="position-marker" Tone="ivory" Size="14" />Show me</button> }
+                <span class="co-gap"></span>
+                @if (!m.CanGoOn) { <button class="ui-link co-skip" data-coach-skip title="Skip this step: go on without doing it. It is counted as skipped." @onclick="G.CoachSkip">Skip</button> }
+                <button class="ui-btn sm primary co-next" data-coach-next disabled="@(!m.CanGoOn)" title="@(m.CanGoOn ? (m.At == m.Of ? "On to the end of the tutorial" : "On to the next step") : "Do the step first, or skip it")" @onclick="G.CoachNext">@(m.At == m.Of ? "Finish" : "Next")<Icon Name="chev" Tone="@(m.CanGoOn ? "dark" : "ivory")" Size="11" /></button>
+            </footer>
+            <div class="co-prog" aria-hidden="true"><i style="width:@Pct(m.At - 1, m.Of)"></i></div>
+        }
+    </section>
+}
+else if (Model is { AtEnd: true } e)
+{
+    <Box BoxClass="coach-end" Glyph="laurels" Kicker="The tutorial · done" Title="@e.EndTitle" Width="min(40rem, calc(100vw - 2rem))" data-coach-end="1">
+        <ChildContent>
+            <div class="ce-who">
+                <span class="co-face">@Face(e, 72)</span>
+                <div>
+                    <p class="ce-say">@e.EndSay</p>
+                    <p class="ce-count" data-coach-finished="@e.Finished" data-coach-skipped="@e.Skipped">@Counted.Of(e.Finished, "step") done@(e.Skipped > 0 ? ", " + e.Skipped + " skipped" : ""), in @Counted.Of(e.Parts, "part").</p>
+                </div>
+            </div>
+            <ol class="ce-aims">
+                @foreach (var a in e.Aims) { <li><i aria-hidden="true"></i><span>@a</span></li> }
+            </ol>
+            <p class="ce-sign">@e.Sign</p>
+            <p class="ce-after">@(G.Guided ? "The aim of your first ten years stands at the top left of the map from now on, where the steward stood. " : "")The handbook and the words the screens use are under the ? key whenever you want them.</p>
+        </ChildContent>
+        <Foot><button class="btn primary ui-btn" data-coach-play-on title="End the tutorial and play on" @onclick="Finish">Play on<Icon Name="chev" Tone="dark" Size="13" /></button></Foot>
+    </Box>
+}
+
+@code {
+    [Parameter] public CoachModel? Model { get; set; }
+    /// <summary>Show me: where the step is done (a window and tab, the map on a fleet, the battle).</summary>
+    [Parameter] public EventCallback<string> OnGo { get; set; }
+    /// <summary>The closing card is put away: the tutorial is over.</summary>
+    [Parameter] public EventCallback OnFinished { get; set; }
+
+    private string _id = "", _ringKey = "";
+    private bool _doneOnArrival, _ticking;
+
+    /// <summary>A step done while the player is on it goes on by itself, after a moment with its tick; one found done already waits for Next.</summary>
+    protected override void OnParametersSet()
+    {
+        if (Model is not { AtEnd: false } m) { _id = ""; return; }
+        bool ticked = m.Done && !m.Reading;
+        if (m.Id != _id) { _id = m.Id; _doneOnArrival = ticked; _ticking = false; return; }
+        if (ticked && !_doneOnArrival && !_ticking) { _ticking = true; _ = GoOnSoon(m.Id); }
+    }
+    private async Task GoOnSoon(string id)
+    {
+        await Task.Delay(1300);
+        _ticking = false;
+        if (G.Coach() is { AtEnd: false, Done: true } now && now.Id == id) G.CoachNext();
+    }
+
+    /// <summary>The held ring follows the step: the control it waits on, until it is done.</summary>
+    protected override async Task OnAfterRenderAsync(bool first)
+    {
+        var m = Model; string[] sels = m is { AtEnd: false, Done: false } || m is { AtEnd: false, Reading: true } ? m.Ring.Select(Sel).Where(x => x.Length > 0).ToArray() : Array.Empty<string>();
+        string key = (m?.Id ?? "") + "|" + string.Join("|", sels);
+        if (key == _ringKey) return;
+        bool stepChanged = _ringKey.Split('|')[0] != (m?.Id ?? "");
+        _ringKey = key;
+        try
+        {
+            if (stepChanged) await JS.InvokeVoidAsync("praetoriaGuide.clear");   // Show me's rings belong to the step that asked for them
+            await JS.InvokeVoidAsync("praetoriaGuide.coach", sels, m?.Id ?? "");
+        }
+        catch { }
+    }
+    public async ValueTask DisposeAsync() { try { await JS.InvokeVoidAsync("praetoriaGuide.coach", Array.Empty<string>(), ""); } catch { } }
+
+    /// <summary>A ring's name as the first years read it (a rail socket, a tab, a stock of the top bar, the first report...), or a selector of its own.</summary>
+    public static string Sel(string ring) => FirstYears.Selector(ring) is { Length: > 0 } s ? s : ring;
+
+    private async Task Show(CoachModel m)
+    {
+        if (m.Show.Length > 0) await OnGo.InvokeAsync(m.Show);
+        try { await JS.InvokeVoidAsync("praetoriaGuide.ring", m.Ring.Select(Sel).Where(x => x.Length > 0 && !Closers.Contains(x)).ToArray(), m.Id); } catch { }
+    }
+    /// <summary>The closes a step's path begins with when its control is in the outliner, which steps aside beside a window on a small
+    /// screen (docs/TUTORIAL.md): the held ring stands on them while the outliner is away, but Show me lights only the control itself.</summary>
+    private static readonly HashSet<string> Closers = new() { ".gs-shell .dw-close", ".galaxy .sys-win .win-close" };
+    private static string ShowTip(CoachModel m) => "[position-marker] Show me\n" + (m.Show.Length == 0 ? "Light what to click." : m.Show.StartsWith("battle") ? "Open the battle." : m.Show.StartsWith("fleet") ? "Go to the map, pick the fleet and light what to click." : "Open the window and light what to press.");
+
+    private void Quit() => G.Ask("Quit the tutorial?", (Model?.MentorName ?? "The steward") + " goes, and the saga plays on from where it stands, as any other. The tutorial cannot be taken up again in this saga: Learn to play on the title begins it afresh.", "Quit the tutorial", G.CoachQuit, "Go on with it");
+    private async Task Finish() { G.CoachClose(); await OnFinished.InvokeAsync(); }
+
+    private RenderFragment Face(CoachModel m, int size) => __builder =>
+    {
+        var w = G.World; var head = w?.Protagonist; var house = head != null ? w!.House(head.HouseId) : null;
+        string? blood = w != null && head != null && G.Content != null ? Lineage.Of(w, G.Content.Ancestries, head) : null;
+        <Portrait Id="tutorial_mentor" Name="@m.MentorName" Sex="@m.MentorSex" Age="@m.MentorAge" Career="@m.MentorCareer" Ancestry="@blood" Avoid="@head?.Id" Accent="@(house?.AccentColor ?? "#c9a24a")" Size="@size" Opens="false" Titled="false" />
+    };
+    private static string Pct(int a, int of) => (of <= 0 ? 0 : Math.Clamp(100.0 * a / of, 0, 100)).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "%";
+}

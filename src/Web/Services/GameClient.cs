@@ -236,7 +236,7 @@ public sealed class GameClient
     public Scenario Scenario(string id) => ScenarioLoader.LoadFromContent(ContentRoot, id);
 
     /// <summary>Start a run: build the world, apply character creation, open the first turn's briefing.</summary>
-    public void Start(string scenarioId, ulong seed, CreationOptions creation, string mode, double difficulty, string intensity, double autonomy, string beyond = "default", string aggression = "default", string size = "small", string ease = "standard", IEnumerable<string>? boosts = null)
+    public void Start(string scenarioId, ulong seed, CreationOptions creation, string mode, double difficulty, string intensity, double autonomy, string beyond = "default", string aggression = "default", string size = "small", string ease = "standard", IEnumerable<string>? boosts = null, bool tutorial = false)
     {
         var content = Content ?? throw new InvalidOperationException("Content not loaded.");
         Changing();
@@ -247,8 +247,9 @@ public sealed class GameClient
         if (!creation.IsEmpty) CharacterCreation.Apply(world, content, creation);
         ScenarioId = scenarioId; Seed = seed;
         MoneySettings.Begin(world);
-        if ((FirstGame && Guided) || world.InAcademy) FirstStepsSystem.Begin(world, content.Academy.FirstYears, scenarioId);   // the first years (docs/ACADEMY.md); a sandbox begins without them
-        Turn = new TurnController(world, content, briefingBudget: ReportsAYear); Turn.Fleets.HandBattles = HandBattles;
+        if (tutorial) TutorialSystem.Begin(world);   // the tutorial's coach takes the first years' place: never both (docs/TUTORIAL.md)
+        else if ((FirstGame && Guided) || world.InAcademy) FirstStepsSystem.Begin(world, content.Academy.FirstYears, scenarioId);   // the first years (docs/ACADEMY.md); a sandbox begins without them
+        Turn = new TurnController(world, content, briefingBudget: ReportsAYear); Turn.Fleets.HandBattles = HandBattles || tutorial;
         Turn.SyncRng();
         _base = null; _done.Clear(); _answered.Clear();
         Turn.BeginTurn();
@@ -309,13 +310,14 @@ public sealed class GameClient
     {
         if (!CanUndo) return;
         string json = _base!, scenario = ScenarioId, what = _done[^1].what; ulong seed = Seed;
-        var keep = _done.Take(_done.Count - 1).ToList(); var learnt = World?.FirstSteps;
+        var keep = _done.Take(_done.Count - 1).ToList(); var learnt = World?.FirstSteps; var taught = World?.Tutorial;
         LoadJson(json);
         _base = json;
         bool whole = true;
         foreach (var step in keep) { Changing(); bool ok = step.again(); Turn!.SyncRng(); SettleFaces(); if (ok) _done.Add(step); else whole = false; }
         ScenarioId = scenario; Seed = seed; ActedThisYear = _done.Count > 0 || ActedThisYear; Told = null;   // the answers done again have told what came of them afresh (AnswerNow)
         if (World != null) FirstStepsSystem.Carry(learnt, World);   // the act is taken back; having found where it is done is not
+        if (World != null) TutorialSystem.Carry(taught, World);   // nor the tutorial's steps: the coach does not go back with it
         what = Plain(what);
         LastNotice = whole ? "Taken back: " + what + "." : "Taken back: " + what + ". Something done before it could not be done again and is undone too.";
         Settled(); Notify();
@@ -427,7 +429,7 @@ public sealed class GameClient
     private bool _handBattles = true;
     /// <summary>The player's battles are joined and fought by hand (Options, "Your battles"; <see cref="ClientSettings.HandBattles"/>), or
     /// fought at once by the admirals: set on the run's fleets, from the next year's battles.</summary>
-    public bool HandBattles { get => _handBattles; set { _handBattles = value; if (Turn != null) Turn.Fleets.HandBattles = value; } }
+    public bool HandBattles { get => _handBattles; set { _handBattles = value; if (Turn != null) Turn.Fleets.HandBattles = value || InTutorial; } }
     /// <summary>Play a round of a joined battle by hand: the round fought, or null when it was refused. A round is final: Undo goes back no
     /// further than the year as it stands after it, so neither the round nor anything done before it this year can be taken back.</summary>
     public BattleRound? PlayTactic(string battleId, string tactic)
@@ -464,8 +466,8 @@ public sealed class GameClient
     // ask (Senate weights, law tables) are memoised (ReadCache). Every method here that changes the world calls Changing() first
     // and Settled() after; nothing else in the client may change it.
     private CourtModel? _court; private AcademyModel? _academy; private bool _academyBuilt; private Goal? _goal; private bool _goalBuilt;
-    private void Changing() { ReadCache.Close(); _court = null; _academy = null; _academyBuilt = false; _stepsBuilt = false; _goal = null; _goalBuilt = false; _ahead = null; _aheadBuilt = false; }
-    private void Settled() { Version++; _court = null; _academy = null; _academyBuilt = false; _stepsBuilt = false; _goal = null; _goalBuilt = false; _ahead = null; _aheadBuilt = false; SettleFaces(); if (Turn != null) ReadCache.Open(); }
+    private void Changing() { ReadCache.Close(); _coachBuilt = false; _court = null; _academy = null; _academyBuilt = false; _stepsBuilt = false; _goal = null; _goalBuilt = false; _ahead = null; _aheadBuilt = false; }
+    private void Settled() { Version++; _coachBuilt = false; _court = null; _academy = null; _academyBuilt = false; _stepsBuilt = false; _goal = null; _goalBuilt = false; _ahead = null; _aheadBuilt = false; SettleFaces(); if (Turn != null) ReadCache.Open(); }
     /// <summary>Who wears which face (docs/ART_DIRECTION.md, "Who wears which face"), written down after every change: the player's face on
     /// nobody else, and a face of their own for each of those the player sees most, kept from year to year. Only the portraits read it.</summary>
     private void SettleFaces() { if (World != null && Portraits != null && Content != null) FaceCast.Settle(World, Content.Ancestries, Portraits.Book); }
@@ -525,14 +527,16 @@ public sealed class GameClient
     /// of the game: nothing is changed that the rules read, and undo keeps it.</summary>
     public void Saw(string place)
     {
-        if (World == null || !FirstStepsSystem.Saw(World, place)) return;
-        _stepsBuilt = false; Notify();
+        if (World == null) return;
+        bool steps = FirstStepsSystem.Saw(World, place), coach = TutorialSystem.Saw(World, place);
+        if (!steps && !coach) return;
+        _stepsBuilt = false; _coachBuilt = false; Notify();
     }
     /// <summary>The player puts the first years' list away.</summary>
     public void PutAwayFirstSteps() { if (World == null) return; FirstStepsSystem.Dismiss(World); _stepsBuilt = false; Notify(); }
     /// <summary>Whether the first years' list can be pinned now (the primer's last page): the saga's first three years are not over, and it
     /// has no list on the screen (none was begun, or it was put away).</summary>
-    public bool CanPinFirstSteps => World is { InAcademy: false } w && Content != null && w.Turn <= Content.Academy.FirstYears.Years && FirstSteps() == null
+    public bool CanPinFirstSteps => World is { InAcademy: false } w && !TutorialSystem.Running(w) && Content != null && w.Turn <= Content.Academy.FirstYears.Years && FirstSteps() == null
         && !(FirstStepsSystem.Active(w) && FirstStepsSystem.AllDone(w, Content.Academy.FirstYears));
     /// <summary>Pin the first years' list: one put away comes back as it was; a saga with none is given its start's (a saga begun in this
     /// session knows its start; a loaded one takes the list for a character of one's own, kept to what the house can do).</summary>
@@ -544,6 +548,41 @@ public sealed class GameClient
         else { var fs = FirstStepsSystem.Begin(w, Content!.Academy.FirstYears, Content.Academy.FirstYears.Starts.ContainsKey(ScenarioId) ? ScenarioId : "custom"); fs.Academy = false; }
         _stepsBuilt = false; Notify();
     }
+    // ---- the tutorial (docs/TUTORIAL.md) ----
+    /// <summary>A tutorial runs in this saga: its coach stands on the screen in the aim's place, and the first years' list does not.</summary>
+    public bool InTutorial => World != null && TutorialSystem.Running(World);
+    /// <summary>"Learn to play" on the title: the tutorial's own start and seed, the start's own character, the rules at their middle, and
+    /// a line that goes on through a sworn house should it end (Continue): a first game is not lost on one death.</summary>
+    public void StartTutorial()
+    {
+        var cat = (Content ?? throw new InvalidOperationException("Content not loaded.")).Tutorial;
+        if (cat.IsEmpty) throw new InvalidOperationException("There is no tutorial in the content.");
+        Start(cat.Start, cat.Seed, new CreationOptions(), World.ModeContinue, 1.0, "default", 1.0, tutorial: true);
+    }
+    private CoachModel? _coach; private bool _coachBuilt;
+    /// <summary>The coach as it stands, built once for each state of the world; null when no tutorial runs.</summary>
+    public CoachModel? Coach()
+    {
+        if (World == null || Content == null) return null;
+        if (!_coachBuilt) { _coach = TutorialProjection.Build(World, Content); _coachBuilt = true; }
+        return _coach;
+    }
+    private void Coached() { _coachBuilt = false; Version++; Notify(); }
+    /// <summary>Next: on to the coach's next step, when this one is read or done.</summary>
+    public void CoachNext() { if (World != null && Content != null && TutorialSystem.GoOn(World, Content.Tutorial)) Coached(); }
+    /// <summary>Skip this step: the coach goes on without it, and counts it as skipped.</summary>
+    public void CoachSkip() { if (World != null && Content != null && TutorialSystem.Skip(World, Content.Tutorial)) Coached(); }
+    /// <summary>Back to the step before.</summary>
+    public void CoachBack() { if (World != null && Content != null && TutorialSystem.Back(World, Content.Tutorial)) Coached(); }
+    /// <summary>Fold the coach to a strip, or open it again.</summary>
+    public void CoachFold(bool on) { if (World == null) return; TutorialSystem.Minimise(World, on); Coached(); }
+    /// <summary>Quit the tutorial: the coach goes for good and the saga plays on as any other.</summary>
+    public void CoachQuit() { if (World == null) return; TutorialSystem.Quit(World); Coached(); }
+    /// <summary>The closing card is put away: the tutorial is over, and the saga plays on.</summary>
+    public void CoachClose() { if (World == null) return; TutorialSystem.Close(World); Coached(); }
+    /// <summary>Something the coach waits for that is done outside a command (the save).</summary>
+    public void CoachDid(string act) { if (World != null && TutorialSystem.Did(World, act)) Coached(); }
+
     /// <summary>Whether this saga shows the rail's labels by themselves (a first game, for its first years), unless the player has chosen.</summary>
     public bool LabelsByThemselves => World != null && Content != null && FirstStepsSystem.Labels(World, Content.Academy.FirstYears);
 
@@ -563,7 +602,7 @@ public sealed class GameClient
         Changing();
         var world = SaveSystem.Deserialize(json);
         _base = json; _done.Clear(); ActedThisYear = world.MidYear != null; Begun = false;
-        Turn = new TurnController(world, Content!, briefingBudget: ReportsAYear); Turn.Fleets.HandBattles = HandBattles;
+        Turn = new TurnController(world, Content!, briefingBudget: ReportsAYear); Turn.Fleets.HandBattles = HandBattles || TutorialSystem.Running(world);   // the tutorial's battle is fought by hand
         ScenarioId = "(saved game)"; Seed = world.RngState;
         if (!world.IsDynastyDead) Turn.Resume(); else world.MidYear = null;
         Told = null; _answered.Clear();

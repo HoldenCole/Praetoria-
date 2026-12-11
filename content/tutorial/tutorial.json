@@ -1,0 +1,220 @@
+{
+  "//": "The tutorial (docs/TUTORIAL.md): a saga begun from \"Learn to play\" on the title, played from a fixed start and seed, with a coach on the real screen. The mentor speaks each step: \"say\" is what he says, \"do\" the one thing to do. \"done\" is what finishes a step: \"next\" (only read: the coach's Next), \"report\" (a report answered), \"did:<act>\" (vote, fleet, buy, venture, build, law, battle, whip, heir, save), \"seen:<window>\" or \"seen:<window>:<tab>\" (a window or tab opened), \"seen:map\" (a world picked), \"seen:fleet\" (a fleet of the house picked), \"seen:odds\" (a fleet's odds read on the map), \"seen:brief\" (the year in brief read and closed), \"year:<n>\" (the saga has reached year n); alternatives are joined by |. \"show\" is where Show me goes (a window id with its tab after a colon, \"fleet:<id>\", \"battle\" for the battle the house has joined). \"ring\" is what the coach rings, in order: of those on the screen the last is ringed, so a rail button is ringed until its window is open and then the tab in it. \"in\" names the box the step is done in (event, brief, battle), where the coach's \"hint\" follows the player. Tokens: {house}, {rank}, {first}, {seat}, {seatAt}, {seatAtId}, {fleet}, {fleetAt}, {fleetId}, {raiders}, {raidersAt}, {raidersAtId}, {heir}, {heirFirst}, {heir.he}, {heir.him}, {heir.his}, {motion}, {motionBy}, {motionId}, {mentor}, {year}. \"setup\" is what the tutorial makes happen: the raiders set a lane from the house's fleet, the motion moved for the first vote, and the mentor's own report in the first year (content/events/tutorial.json).",
+  "start": "the_old_lion",
+  "seed": 1717,
+  "mentor": {
+    "name": "Oswin Hesketh",
+    "title": "Steward of the household",
+    "sex": "male",
+    "age": 74,
+    "career": "stewardship",
+    "sign": "Oswin Hesketh, steward of {house}"
+  },
+  "setup": {
+    "raidersAt": "greywater",
+    "raidersName": "The Greywater Raiders",
+    "motion": { "kind": "relief", "by": "marrow", "target": "greywater_reach" },
+    "opening": "tutorial_shipwrights_bill"
+  },
+  "parts": [
+    { "id": "map", "name": "The map and the top bar" },
+    { "id": "report", "name": "Reports" },
+    { "id": "year", "name": "The turn of the year" },
+    { "id": "you", "name": "You and your ambition" },
+    { "id": "dynasty", "name": "The family" },
+    { "id": "house", "name": "The house and its ledger" },
+    { "id": "build", "name": "Building" },
+    { "id": "senate", "name": "The Senate" },
+    { "id": "laws", "name": "Laws and estates" },
+    { "id": "military", "name": "The fleet" },
+    { "id": "exchange", "name": "The Exchange" },
+    { "id": "houses", "name": "The other houses" },
+    { "id": "chronicle", "name": "The chronicle" },
+    { "id": "save", "name": "Saving" }
+  ],
+  "steps": [
+    {
+      "id": "welcome", "part": "map", "title": "A word before you begin",
+      "say": "I am Oswin Hesketh, {rank}. I have kept the books of {house} since before your hair went grey, while you kept its fleet. Every house in the Reach is counting the years you have left, so we will go through the house's business together: one thing at a time, and I wait while you do each. Fold me to a strip with the chevron at my top whenever I am in the way.",
+      "do": "Press Next when you are ready.",
+      "done": "next", "ring": []
+    },
+    {
+      "id": "map", "part": "map", "title": "The map of the Reach",
+      "say": "This is the Reach: its systems and the lanes between them. Your worlds are named in gold, {seat} at {seatAt} the first of them. Click a world and its panel opens; roll the wheel to come closer, and drag to move about.",
+      "do": "Click {seatAt} on the map.",
+      "done": "seen:map", "ring": [".sys-pin[data-sys=\"{seatAtId}\"]"]
+    },
+    {
+      "id": "treasury", "part": "map", "title": "The house's money",
+      "say": "Up here is the house's money. Credits first, what is in the strongbox, and the small figure beside it is what the year ahead will add or take: red when it takes. Then your purse, which is yours and not the house's, and the stores the house lives on. I read that first red figure every morning.",
+      "do": "Read the figures, then press Next.",
+      "done": "next", "ring": ["top:treasury"]
+    },
+    {
+      "id": "pools", "part": "map", "title": "What you can do this year",
+      "say": "At the right end of the bar are the year's pools: influence, actions and agents. Most orders cost one of them, and they fill again as each year opens, so a pool still full when the year ends is a year wasted. Reading costs nothing. Only doing does.",
+      "do": "Read the pools, then press Next.",
+      "done": "next", "ring": ["top:pools"]
+    },
+    {
+      "id": "standing", "part": "map", "title": "Rank and Legitimacy",
+      "say": "Beside your portrait: the house, your rank, and Legitimacy, which is how far the Reach accepts your right to what you hold. It buys patience from the Senate and from the other houses. When it falls, both run short, and the houses start to look at your worlds.",
+      "do": "Read it, then press Next.",
+      "done": "next", "ring": [".topbar .tb-house"]
+    },
+    {
+      "id": "report", "part": "report", "title": "Answer a report",
+      "say": "Each year brings reports: something has happened and wants your answer. I have brought you one myself; it waits in the list at the right. Every answer shows what it costs and what it brings, as small marks under it. Read them before you choose. That is most of the job.",
+      "do": "Open the report and choose an answer.",
+      "done": "report", "ring": [".gs-shell .dw-close", ".galaxy .sys-win .win-close", "report"], "in": "event",
+      "hint": "Under each answer: what it takes, and what it brings. Choose one the house can afford."
+    },
+    {
+      "id": "endyear", "part": "year", "title": "End the year",
+      "say": "When you have done what you mean to do this year, press End Year at the bottom right. The houses act, the fleets sail and the year's money is booked, all at once, and then the next year opens.",
+      "do": "Press End Year.",
+      "done": "year:2", "ring": [".gs-shell .endturn"]
+    },
+    {
+      "id": "brief", "part": "year", "title": "The year in brief",
+      "say": "A new year, and with it the year in brief: what the treasury did, what happened, and what is coming. It opens by itself while I am teaching you; after that, the year plate at the top opens it.",
+      "do": "Read the year in brief, then close it.",
+      "done": "seen:brief", "ring": [".topbar .dateplate", "[data-year-brief] [data-brief-close]"], "in": "brief",
+      "hint": "What moved in the treasury, what happened in the year, and what is coming. The gold button at its foot closes it when you have read it."
+    },
+    {
+      "id": "you", "part": "you", "title": "You",
+      "say": "The You window is you: your age and health, your skills and traits, and what you want. Your ambition stands near the top of it. A head who gets what they want is steadier; one thwarted for years grows strained, and a strained head decides badly.",
+      "do": "Open You, on the rail at the left.",
+      "done": "seen:character", "ring": ["rail:character", ".screen.window [data-aim]"]
+    },
+    {
+      "id": "dynasty", "part": "dynasty", "title": "The family",
+      "say": "{house} is a family before it is anything else. Dynasty shows who belongs to it, who has married whom, and who comes after you. At your age that last matters more every year.",
+      "do": "Open Dynasty.",
+      "done": "seen:dynasty", "ring": ["rail:dynasty"]
+    },
+    {
+      "id": "heir", "part": "dynasty", "title": "Confirm your heir",
+      "say": "By law the seat goes to {heir}, but you have never named {heir.him}. Confirm {heir.him} under Ambitions. It costs nothing, and a line that is settled is one the other houses stop plotting over.",
+      "do": "Open Ambitions and confirm {heirFirst}.",
+      "done": "did:heir", "show": "dynasty:ambitions", "ring": ["rail:dynasty", "tab:ambitions", ".screen.window [data-lawful-heir]"]
+    },
+    {
+      "id": "ledger", "part": "house", "title": "The ledger",
+      "say": "House is the house's business: its worlds, its household, its council, and the ledger, which is every credit in and every credit out. I keep it. You should read it, once a year at the least.",
+      "do": "Open House, then its Ledger tab.",
+      "done": "seen:house:ledger", "show": "house:ledger", "ring": ["rail:house", "tab:ledger"]
+    },
+    {
+      "id": "income", "part": "house", "title": "Income against costs",
+      "say": "Read it as I do: what comes in from the worlds and from trade, then what goes out on the fleet, the household and the rest. What is left is the year's balance, the same figure the top bar shows beside your credits. Red there means the strongbox is emptying.",
+      "do": "Read the ledger, then press Next.",
+      "done": "next", "show": "house:ledger", "ring": ["tab:ledger", ".screen.window [data-led-whole]"]
+    },
+    {
+      "id": "build", "part": "build", "title": "Build on a world",
+      "say": "Money left in the strongbox earns nothing. A building on one of your worlds pays for itself in a few years: a mine, a yard, a market. The Estate tab lists your worlds and what each can take, with the price beside it. Choose one the house can afford.",
+      "do": "Begin a building on one of your worlds.",
+      "done": "did:build", "show": "house:estate", "ring": ["rail:house", "tab:estate", "build"]
+    },
+    {
+      "id": "senate", "part": "senate", "title": "The Senate",
+      "say": "The Senate is where the houses settle the Reach's business, by vote, once a year. {motionBy} has moved a motion, {motion}, and it is counted as this year ends. You hold seats there. Let us see what they are worth.",
+      "do": "Open the Senate.",
+      "done": "seen:senate", "ring": ["rail:senate"]
+    },
+    {
+      "id": "count", "part": "senate", "title": "Reading the count",
+      "say": "Each motion carries its count: the weight of seats for it and against it, as the houses lean today. A great house weighs more than a small one. If more weight is for it than against when the year ends, it carries. Leanings move before then, and moving them is the game.",
+      "do": "Read the count, then press Next.",
+      "done": "next", "show": "senate:chamber", "ring": ["rail:senate", "tab:chamber", ".screen.window [data-motion=\"{motionId}\"] .sn-tally"]
+    },
+    {
+      "id": "vote", "part": "senate", "title": "Declare your vote",
+      "say": "Your seats count with the rest. Declare for the motion or against it. Patrols on the lanes would do this house no harm, with raiders where they are, but the vote is yours.",
+      "do": "Vote for the motion, or against it.",
+      "done": "did:vote", "show": "senate:chamber", "ring": ["rail:senate", "tab:chamber", ".screen.window [data-motion=\"{motionId}\"] .sn-vote"]
+    },
+    {
+      "id": "whip", "part": "senate", "title": "Whip a house",
+      "say": "A vote can be moved. Open the benches under the motion and whip a house: it costs one influence, and that house's head leans your way. The figure beside each Whip says how far the count would move. Whip where it moves most.",
+      "do": "Whip one house on the motion.",
+      "done": "did:whip", "show": "senate:chamber", "ring": ["rail:senate", "tab:chamber", ".screen.window [data-whips=\"{motionId}\"] > summary", ".screen.window [data-whips=\"{motionId}\"][open] .sn-roll-acts > .ui-plate-wrap:first-child .ui-btn:not([disabled])"]
+    },
+    {
+      "id": "laws", "part": "laws", "title": "Laws and the estates",
+      "say": "Laws holds the laws of the Reach and of your own worlds, and the estates: the great bodies of people, each with its mood toward you. A law that pleases one estate angers another, and an angry estate is felt in the taxes and in the streets.",
+      "do": "Open Laws.",
+      "done": "seen:laws", "ring": ["rail:laws"]
+    },
+    {
+      "id": "fleet", "part": "military", "title": "Your fleet",
+      "say": "Now the raiders. {raiders} came into the lanes at {raidersAt} last year, and they have been taking the shipping of your world there. {fleet} lies at {fleetAt}, a lane away. Pick it: its row in the list at the right, or its marker on the map.",
+      "do": "Pick {fleet}.",
+      "done": "seen:fleet", "show": "fleet:{fleetId}", "ring": [".gs-shell .dw-close", ".galaxy .sys-win .win-close", ".fl-tok[data-fleet=\"{fleetId}\"]", "fleet"]
+    },
+    {
+      "id": "odds", "part": "military", "title": "Read the odds",
+      "say": "With the fleet picked, click {raidersAt}. The bar that opens gives the way there, how long it takes, and the odds: what the staff gives you, in a hundred. A battle is sums, your admiral's skill and the dice. Good odds are not a sure thing, but they are the way to bet.",
+      "do": "Click {raidersAt} with the fleet picked.",
+      "done": "seen:odds", "ring": [".sys-pin[data-sys=\"{raidersAtId}\"]"]
+    },
+    {
+      "id": "send", "part": "military", "title": "Send the fleet",
+      "say": "Send it. An order costs one action from the year's pools. The fleet comes to {raidersAt} as the next year opens, and the battle waits for you there.",
+      "do": "Press the Send plate in the fleet's bar.",
+      "done": "did:fleet", "ring": [".order-bar [data-send]"]
+    },
+    {
+      "id": "exchange", "part": "exchange", "title": "The Exchange",
+      "say": "The Exchange is the Reach's market: goods, shares and ventures. Prices move with what the houses make and use. A house short of something buys it here, and one with too much sells. Buy a little of a good, any good, and watch what it does to the stores at the top.",
+      "do": "Open the Exchange and buy a good.",
+      "done": "did:buy", "show": "exchange:goods", "ring": ["rail:exchange", "tab:goods", "goods"]
+    },
+    {
+      "id": "houses", "part": "houses", "title": "The other houses",
+      "say": "Houses shows every great family of the Reach: its standing, its friends, and how its head regards you. Regard is what you have done for them and to them, kept count of. A house that thinks well of you votes with you, trades with you and lends to you.",
+      "do": "Open Houses.",
+      "done": "seen:houses", "ring": ["rail:houses"]
+    },
+    {
+      "id": "chronicle", "part": "chronicle", "title": "The chronicle",
+      "say": "Everything that happens is written down in the chronicle: your house's doings and the Reach's. When something surprises you, look there first. The raiders at {raidersAt} are in it, from the year they came.",
+      "do": "Open the Chronicle.",
+      "done": "seen:chronicle", "ring": ["rail:chronicle"]
+    },
+    {
+      "id": "endyear2", "part": "year", "title": "Another year",
+      "say": "That is the second year's work. End it, and {fleet} comes to {raidersAt} as the third year opens.",
+      "do": "Press End Year.",
+      "done": "year:3", "ring": [".gs-shell .endturn"]
+    },
+    {
+      "id": "battle", "part": "military", "title": "Fight the battle",
+      "say": "The fleets are joined at {raidersAt}. A battle is three rounds. In each you choose how to fight, and the sums, your admiral's skill and the dice do the rest. It waits in the list at the right: fight it yourself, or leave it to the admiral.",
+      "do": "Fight the battle at {raidersAt}.",
+      "done": "did:battle", "show": "battle", "ring": [".gs-shell .dw-close", ".galaxy .sys-win .win-close", ".outliner [data-question^=\"battle\"]", ".ev-veil [data-question-go^=\"battle\"]", "[data-battle] .bt-hand"], "in": "battle",
+      "hint": "Fight it yourself: in the battle window you choose how to fight each round. Or leave the rest to the admiral. The staff gave their odds before a shot was fired."
+    },
+    {
+      "id": "save", "part": "save", "title": "Save the game",
+      "say": "One last thing. The game keeps itself as each year opens, but save it now as well: the round button at the top right opens the menu, and Save is the first thing in it. Three saves can be kept in this browser, and Export writes one to a file.",
+      "do": "Open the menu and press Save.",
+      "done": "did:save", "ring": [".topbar [data-menu]", ".tb-pop [data-save]"]
+    }
+  ],
+  "summary": {
+    "title": "You know enough to play",
+    "say": "That is the whole of it, {rank}. The rest comes by doing, and I will keep the books while you do. Here is what I would aim for, in your place.",
+    "aims": [
+      "Settle the line: {heirFirst} confirmed, married well, and given a place of {heir.his} own.",
+      "Keep the year's balance above nought. A house in debt loses its friends before its worlds.",
+      "Spend the year's pools every year, and in the Senate above all.",
+      "Keep the fleet ready and the lanes by your worlds clear.",
+      "Raise Legitimacy, and the other houses give way where you press."
+    ],
+    "sign": "Oswin Hesketh, steward of {house}"
+  }
+}

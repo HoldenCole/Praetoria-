@@ -274,6 +274,7 @@ public sealed class TurnController
         using (Perf.Time("begin:ProjectSystem.Tick")) { ProjectSystem.Tick(World, _content.Holdings, _content.Businesses); }   // a year passes on every building site (docs/ECONOMY_MARKET.md stage B)
         using (Perf.Time("begin:_ventures.Tick")) { _ventures?.Tick(World); }      // last year's offers lapse
         using (Perf.Time("begin:_regions.Tick")) { _regions.Tick(World); }        // the rings: lawlessness, allegiance, risings and secessions (GDD §19) — seeded only for a new leader's name
+        TutorialSystem.Setup(World, _content.Tutorial, _senate);   // the tutorial's raiders and motion, in its first year (docs/TUTORIAL.md), RNG-free
         using (Perf.Time("begin:_pirates.Tick")) { _pirates.Tick(World); }        // raiders gather where the lanes are lawless, roam and plunder (GAP §6) — RNG-free
         MercenarySystem.Tick(World);   // companies out on hire: the year's pay, and whether they come home
         FreeCompanySystem.Tick(World, _content.Companies);   // the free companies: losses, pay, the peace, rebuilding, and who else hires (docs/MILITARY.md, "Free companies")
@@ -313,6 +314,12 @@ public sealed class TurnController
             { _briefing.Add(new BriefingItem(fall)); FallenHouse.Told(World); World.WorldCounters[Director.LullCounter] = 0; }
             // the Fallen House's own fall, told in its first year beside the year's report and not in its place (docs/LORE.md)
             int told = 0;
+            // the tutorial's first report, the mentor's own: it is the first year's report (docs/TUTORIAL.md)
+            if (TutorialSystem.Opening(World))
+            {
+                World.WorldFlags.Add(TutorialSystem.OpeningFlag);
+                if (Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { TutorialSystem.OpeningFlag }, _briefing.Select(b => b.Fired.Def.Id)) is { } first) _briefing.Add(new BriefingItem(first));
+            }
             if (FallenHouse.Opening(World))
             {
                 FallenHouse.Open(World);

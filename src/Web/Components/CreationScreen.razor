@@ -18,6 +18,8 @@
         <h1 class="fr-logo" aria-label="Praetoria"><span class="fr-logo-t">Praetoria</span></h1>
         <p class="fr-tag">You don't play an empire. You play a family trying to survive one.</p>
         <nav class="fr-menu" aria-label="The title menu">
+            @* Learn to play (docs/TUTORIAL.md): first and lit for a newcomer, whose browser holds no saga; after New saga for everyone else *@
+            @if (Newcomer) { @Learn(true) }
             @if (HasAutosave)
             {
                 <button class="fr-mi lit" data-continue="1" title="Go on with the saga saved in this browser, from the year it was saved" @onclick="OnContinue">
@@ -25,6 +27,7 @@
                 </button>
             }
             <button class="fr-mi" data-title-new="1" title="Choose a start, the character and the rules of the world, then begin" @onclick="NewSaga"><span class="fr-mi-t">New saga</span></button>
+            @if (!Newcomer) { @Learn(false) }
             @if (HasAutosave || KeptSaves > 0)
             {
                 <button class="fr-mi" data-title-saves="1" title="The saved sagas in this browser: the running one and the ones you kept" @onclick="OnSaves">
@@ -265,6 +268,22 @@
     /// <summary>The guidance this browser keeps (docs/GOALS.md, "Guided or sandbox"), and the way to change it from here.</summary>
     [Parameter] public bool Guided { get; set; } = true;
     [Parameter] public EventCallback<bool> OnGuided { get; set; }
+    /// <summary>Learn to play: the tutorial's saga begins (docs/TUTORIAL.md).</summary>
+    [Parameter] public EventCallback OnTutorial { get; set; }
+    /// <summary>No saga is kept in this browser: Learn to play stands first on the title, lit.</summary>
+    private bool Newcomer => !HasAutosave && KeptSaves == 0;
+    private RenderFragment Learn(bool lit) => __builder =>
+    {
+        <button class="fr-mi learn @(lit ? "lit" : "")" data-title-tutorial="1" title="A first saga with a guide: the steward of an old house takes you through the game on its real screens, one thing at a time, and waits while you do each. About thirty steps; quit or skip whenever you like." @onclick="TutorialAsked">
+            <span class="fr-mi-t">Learn to play</span><small>@(lit ? "New here? Start with this: a guided first saga" : "A guided first saga")</small>
+        </button>
+    };
+    /// <summary>A saga is running in this browser: the tutorial's takes its place, and the player is told so first, as for any new saga.</summary>
+    private void TutorialAsked()
+    {
+        if (!HasAutosave) { _ = OnTutorial.InvokeAsync(); return; }
+        G.Ask("Begin the tutorial?", "There is a running saga in this browser" + (SaveLabel.Length > 0 ? " (" + SaveLabel + ")" : "") + ", and the tutorial's saga takes its place as soon as it begins. The old one stays among the earlier years in Saves until three more years have opened. To keep it for good, continue it and put it in a kept save (Saves, in the top bar), or use Export.", "Begin the tutorial", () => _ = OnTutorial.InvokeAsync(), "Go back");
+    }
 
     private readonly Dictionary<string, Scenario> _scenarios = new();
     private string _scenario = "";

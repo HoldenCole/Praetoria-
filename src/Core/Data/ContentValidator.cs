@@ -158,7 +158,67 @@ public static class ContentValidator
             if (db.Event(id) == null)
                 issues.Add(new("warning", id, "text entry has no matching event."));
 
+        issues.AddRange(TutorialIssues(db));
         return issues;
+    }
+
+    /// <summary>The acts a tutorial step may wait on ("did:vote"), and the windows and places it may wait to be opened ("seen:house:ledger").</summary>
+    public static readonly IReadOnlySet<string> TutorialActs = new HashSet<string>(StringComparer.Ordinal) { "vote", "fleet", "buy", "venture", "build", "law", "battle", "whip", "heir", "save", "report" };
+    public static readonly IReadOnlySet<string> TutorialPlaces = new HashSet<string>(StringComparer.Ordinal) { "map", "fleet", "odds", "brief", "character", "dynasty", "house", "planets", "military", "exchange", "senate", "laws", "houses", "chronicle", "office" };
+    /// <summary>The names the coach's words may carry (TutorialProjection.Words).</summary>
+    public static readonly IReadOnlySet<string> TutorialTokens = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "house", "rank", "first", "seat", "seatAt", "seatAtId", "fleet", "fleetAt", "fleetId", "raiders", "raidersAt", "raidersAtId",
+        "heir", "heirFirst", "heir.he", "heir.him", "heir.his", "motion", "motionBy", "motionId", "mentor", "year"
+    };
+    private static readonly Regex CoachTokenRx = new(@"\{([a-zA-Z.]+)\}", RegexOptions.Compiled);
+
+    /// <summary>The tutorial (content/tutorial/tutorial.json; docs/TUTORIAL.md): a start to play it from, a mentor to speak it, steps each
+    /// with an id of its own, a part it is in, words to say and a thing to do, and an end the engine can read ("next", "report",
+    /// "did:act", "seen:place", "year:n"); only the names the coach knows in its words; the box a step is done in named with the words
+    /// for it there; the mentor's report there to be drawn; the motion of a kind the Senate knows; and a closing card.</summary>
+    public static IEnumerable<ContentIssue> TutorialIssues(ContentDatabase db)
+    {
+        var cat = db.Tutorial; const string at = "tutorial/tutorial.json";
+        if (cat.IsEmpty) yield break;
+        if (cat.Start.Length == 0) yield return new("error", at, "the tutorial names no start to be played from.");
+        if (cat.Mentor.Name.Length == 0 || cat.Mentor.Title.Length == 0) yield return new("error", at, "the tutorial's mentor needs a name and a title.");
+        if (cat.Mentor.Sex is not ("male" or "female")) yield return new("error", at, "the tutorial's mentor is male or female, so the portrait can be drawn.");
+        var parts = cat.Parts.Select(p => p.Id).ToHashSet(StringComparer.Ordinal); var ids = new HashSet<string>(StringComparer.Ordinal);
+        IEnumerable<ContentIssue> Words(string where, string text)
+        {
+            foreach (Match m in CoachTokenRx.Matches(text))
+                if (!TutorialTokens.Contains(m.Groups[1].Value)) yield return new("error", where, $"the coach does not know the name {{{m.Groups[1].Value}}}.");
+            foreach (var slip in Slips(text)) yield return new("error", where, slip + ".");
+        }
+        foreach (var s in cat.Steps)
+        {
+            string where = at + " step " + (s.Id.Length > 0 ? s.Id : "(no id)");
+            if (s.Id.Length == 0 || !ids.Add(s.Id)) yield return new("error", where, "a step needs an id of its own.");
+            if (!parts.Contains(s.Part)) yield return new("error", where, $"the step's part '{s.Part}' is not among the tutorial's parts.");
+            if (s.Title.Length == 0 || s.Say.Length == 0 || s.Do.Length == 0) yield return new("error", where, "a step needs a title, the mentor's words and a thing to do.");
+            int words = s.Say.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
+            if (words > 75) yield return new("error", where, $"the mentor says {words} words: a step says one thing, in 75 words at most.");
+            foreach (var d in s.Done.Split('|', StringSplitOptions.TrimEntries))
+            {
+                bool ok = d == "next" ? s.Done == "next"
+                    : d == "report" || (d.StartsWith("did:", StringComparison.Ordinal) && TutorialActs.Contains(d[4..]))
+                    || (d.StartsWith("seen:", StringComparison.Ordinal) && TutorialPlaces.Contains(d[5..].Split(':')[0]))
+                    || (d.StartsWith("year:", StringComparison.Ordinal) && int.TryParse(d[5..], out var y) && y >= 2);
+                if (!ok) yield return new("error", where, $"the step's end '{d}' is not one the engine reads (next, report, did:act, seen:place, year:n).");
+            }
+            if (s.In is not ("" or "event" or "brief" or "battle")) yield return new("error", where, $"the step is done in '{s.In}': the coach follows the player into event, brief or battle only.");
+            if (s.In.Length > 0 && s.Hint.Length == 0) yield return new("error", where, "a step done in a box needs the words the coach says there (hint).");
+            foreach (var i in Words(where + " title", s.Title).Concat(Words(where + " say", s.Say)).Concat(Words(where + " do", s.Do)).Concat(Words(where + " hint", s.Hint))
+                .Concat(Words(where + " show", s.Show)).Concat(s.Ring.SelectMany(r => Words(where + " ring", r)))) yield return i;
+        }
+        if (cat.Summary.Title.Length == 0 || cat.Summary.Say.Length == 0 || cat.Summary.Aims.Count == 0) yield return new("error", at, "the tutorial ends on a card with a title, the mentor's words and what to aim for.");
+        foreach (var i in Words(at + " summary", cat.Summary.Say).Concat(cat.Summary.Aims.SelectMany(a => Words(at + " summary aim", a))).Concat(Words(at + " sign", cat.Summary.Sign))) yield return i;
+        if (cat.Opening.Length > 0 && db.Event(cat.Opening) is not { Moment: true } opening)
+            yield return new("error", at, $"the mentor's report '{cat.Opening}' is not a moment among the events.");
+        else if (cat.Opening.Length > 0 && !db.Event(cat.Opening)!.Conditions.OfType<WorldFlagCondition>().Any(c => c.Value && c.Flag == Systems.TutorialSystem.OpeningFlag))
+            yield return new("error", at, $"the mentor's report '{cat.Opening}' must be drawn by the world flag {Systems.TutorialSystem.OpeningFlag}.");
+        if (cat.MotionKind.Length > 0 && db.Motions.Def(cat.MotionKind) == null) yield return new("error", at, $"the tutorial's motion '{cat.MotionKind}' is not a kind the Senate knows.");
     }
 
     /// <summary>The rest of what a player reads in the content, outside the events: the glossary, the traits, the worlds, the laws, the

@@ -309,6 +309,8 @@ public sealed class AmbitionCommand : ICommand
     public const string RefuseTen = "refuse_ten", RefuseNever = "refuse_never", Hear = "hear";
     private readonly string _what, _personId; private readonly AmbitionSystem _system;
     public AmbitionCommand(string actorId, string what, string personId, AmbitionSystem system) { ActorId = actorId; _what = what; _personId = personId; _system = system; }
+    /// <summary>What is done: <see cref="NameHeir"/>, <see cref="Grant"/> and the rest.</summary>
+    public string What => _what;
     public string ActorId { get; }
     public string Describe() => $"{_what} {_personId}".Trim();
     public string? Refusal(CommandContext ctx)

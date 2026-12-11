@@ -7,14 +7,27 @@
 //    an event window stands over the game the rings wait under it.
 //  - spot(selectors): the primer points at a part of the screen: everything else is dimmed and that part is ringed (the hole follows the
 //    part as it moves). unspot() takes it away.
+//  - coach(selectors, id): the tutorial's coach (docs/TUTORIAL.md) holds one steady ring on the control its step waits on, until the
+//    step changes. The selectors are a path, in order: of those on the screen the last is ringed, so the rail button is ringed until
+//    its window is open, then the tab, then the control in it. It is not put out by a press, by Escape or by time. While a box or an
+//    event window stands over the game it waits under it, unless what it rings is in that box (the report's answers, the year in
+//    brief's close, the battle's cards). coach([]) takes it away.
 //
-// lit() says what is ringed now and where, so tools/browser/firststeps.js can check that Show me lights the right control.
+// lit() says what is ringed now and where, so tools/browser/firststeps.js and tutorial.js can check that the right control is lit.
 (() => {
   const RING_MS = 12000;
-  let rings = [], spot = null, raf = 0, until = 0, label = '';
+  let rings = [], spot = null, coach = null, raf = 0, until = 0, label = '';
+  const PT = 16;   // half the side of the ring round a point on the map
+  const SETTLE = 700;   // ms a step waits before it moves the map: the map may still be going to what the step before picked
   const shown = el => {
     if (!el || !el.isConnected) return null;
-    const r = el.getBoundingClientRect(); if (r.width <= 0 || r.height <= 0) return null;
+    let r = el.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) {
+      // a world on the map is a point (its pin has no size, its name may give way to another's): ringed as a small circle round its
+      // star, while the star is in view
+      if (!el.classList.contains('sys-pin') || r.left < 0 || r.top < 0 || r.left > innerWidth || r.top > innerHeight) return null;
+      r = { left: r.left - PT, top: r.top - PT, right: r.left + PT, bottom: r.top + PT, width: 2 * PT, height: 2 * PT };
+    }
     const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return null;
     return r;
   };
@@ -27,24 +40,50 @@
   }
   const put = (box, r, pad) => { box.style.left = (r.left - pad) + 'px'; box.style.top = (r.top - pad) + 'px'; box.style.width = (r.width + 2 * pad) + 'px'; box.style.height = (r.height + 2 * pad) + 'px'; };
   /** A box, an event window or a profile over the game (not the primer while it points). */
-  const covered = () => !!document.querySelector('.box-veil:not(.hb-point), .overlay:not(.box-veil), .confirm-veil, .ev-veil, .profile.pc');
+  const COVERS = '.box-veil:not(.hb-point), .overlay:not(.box-veil), .confirm-veil, .ev-veil, .profile.pc';
+  const covered = () => !!document.querySelector(COVERS);
+  /** Whether an element stands under a box: some box over the game does not hold it. */
+  const under = el => { for (const c of document.querySelectorAll(COVERS)) if (!c.contains(el)) return true; return false; };
+  /** The panels of the shell that stand over the map: a mark of the map behind one of them is not on the screen to be pressed. */
+  const PANELS = '.screen.window, .ui-win, .aim-plate, .outliner, .console, .topbar, .rail, .order-bar, .endturn-dock, .alerts-row';
+  /** Whether what is at the middle of a control is a panel that does not hold it (a fleet's token behind a docked window). */
+  const hidden = (el, r) => {
+    const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (!top) return false;
+    const p = top.closest(PANELS); return !!p && !p.contains(el);
+  };
 
   /** Place every ring and the spotlight where their controls are now. Run each frame while anything is lit, and at once when it is asked
    *  for, so a ring is on the screen the moment Show me is pressed even when the frames come slowly (a busy machine drawing the map). */
   function frame() {
     raf = 0;
     try { place(); }
-    finally { if (rings.length || spot) raf = requestAnimationFrame(frame); }
+    finally { if (rings.length || spot || coach) raf = requestAnimationFrame(frame); }
   }
   function place() {
     const now = performance.now();
     if (rings.length && now > until) clearRings();
-    const under = rings.length && covered();
+    const hid = rings.length && covered();
     for (const g of rings) {
       const el = find(g.sel); const r = el && shown(el);
       g.el = el;
-      if (!r || under) { g.box.style.display = 'none'; continue; }
+      if (!r || hid) { g.box.style.display = 'none'; continue; }
       g.box.style.display = ''; put(g.box, r, 4);
+    }
+    if (coach) {
+      // the last of the path on the screen: the deepest step the player has reached
+      let el = null, sel = '';
+      for (let i = coach.sels.length - 1; i >= 0 && !el; i--) { el = find(coach.sels[i]); if (el && i > 0 && hidden(el, shown(el))) el = null; if (el) sel = coach.sels[i]; }
+      if (!el) {
+        // a world the step waits on that is off the screen: the map is brought round to it, once
+        const last = coach.sels[coach.sels.length - 1]; let pin = null; try { pin = document.querySelector(last); } catch (e) { /* not a selector */ }
+        if (pin && pin.classList.contains('sys-pin') && last !== coach.scrolled && now - coach.since > SETTLE) { coach.scrolled = last; bring(pin); }
+      }
+      // once for each part of the path, the player may scroll away; a world on the map once the map has settled from the step before
+      else if (sel !== coach.scrolled && (!el.classList.contains('sys-pin') || now - coach.since > SETTLE)) { coach.scrolled = sel; reveal(el); }
+      const r = el && shown(el);
+      coach.el = el; coach.sel = sel;
+      if (!r || under(el) || hidden(el, r)) coach.box.style.display = 'none';
+      else { coach.box.style.display = ''; put(coach.box, r, 4); coach.box.classList.toggle('pt', el.classList.contains('sys-pin')); }
     }
     if (spot) {
       // the union of what the primer points at, so a part made of two pieces (the ruler's portrait and the house's name) is one hole
@@ -54,6 +93,21 @@
       else spot.box.classList.add('none');   // nothing to point at on this screen: the whole is dimmed evenly
     }
   }
+  /** Bring a control into the view of the window or box it scrolls in (a motion low in the Senate's chamber), as far as its middle; a
+   *  world on the map that is under a panel (the coach's own plate beside the house's fleet) to the middle of the free map. */
+  function reveal(el) {
+    if (el.classList.contains('sys-pin')) { const r = shown(el); if (!r || hidden(el, r)) bring(el); return; }
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      const oy = getComputedStyle(p).overflowY;
+      if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight + 1) {
+        const pr = p.getBoundingClientRect(), r = el.getBoundingClientRect();
+        if (r.top < pr.top + 8 || r.bottom > pr.bottom - 8) p.scrollTop += (r.top - pr.top) - Math.max(8, (pr.height - r.height) / 2);
+        return;
+      }
+    }
+  }
+  /** The map looks at a world without picking it (space.js show). */
+  const bring = pin => { const m = window.praetoriaSpace; if (m && typeof m.show === 'function' && pin.dataset.sys) { try { m.show(pin.dataset.sys); } catch (e) { /* the map's own affair */ } } };
   const go = () => { try { place(); } catch (e) { /* the next frame tries again */ } if (!raf) raf = requestAnimationFrame(frame); };
 
   function clearRings() { for (const g of rings) g.box.remove(); rings = []; label = ''; }
@@ -85,11 +139,21 @@
       spot.sels = selectors || []; go();
     },
     unspot() { if (spot) { spot.box.remove(); spot = null; } },
+    /** The coach's held ring: the last of these on the screen, until the step changes (coach([]) takes it away). */
+    coach(selectors, id) {
+      const sels = (selectors || []).filter(x => x);
+      if (!sels.length) { if (coach) { coach.box.remove(); coach = null; } return; }
+      if (!coach) { const box = document.createElement('div'); box.className = 'guide-ring coach'; box.style.display = 'none'; layer().appendChild(box); coach = { box, el: null, sel: '' }; }
+      if (coach.id !== (id || '')) { coach.scrolled = ''; coach.since = performance.now(); }
+      coach.sels = sels; coach.id = id || ''; coach.box.dataset.step = coach.id;
+      go();
+    },
     /** What is ringed and lit now: for the browser scripts. */
     lit() {
       const out = [];
       for (const g of rings) { const r = g.box.style.display === 'none' ? null : g.box.getBoundingClientRect(); const el = find(g.sel); const t = el && shown(el); out.push({ sel: g.sel, step: g.box.dataset.step, shown: !!r, over: !!(r && t && r.left <= t.left && r.top <= t.top && r.right >= t.right && r.bottom >= t.bottom) }); }
       // the spotlight glides from one part to the next, so where it points is read from the parts themselves
+      if (coach) { const r = coach.box.style.display === 'none' ? null : coach.box.getBoundingClientRect(); const t = coach.el && shown(coach.el); out.push({ sel: coach.sel, step: coach.id, coach: true, shown: !!r, over: !!(r && t && r.left <= t.left && r.top <= t.top && r.right >= t.right && r.bottom >= t.bottom) }); }
       if (spot) { const hit = spot.sels.map(s => { const el = find(s); return el && shown(el); }).filter(Boolean); if (hit.length) { const r = hit[0]; out.push({ sel: spot.sels.join(', '), step: 'primer', shown: true, spot: true, rect: { x: r.left, y: r.top, w: r.width, h: r.height } }); } }
       return out;
     }

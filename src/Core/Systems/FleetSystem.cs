@@ -1245,17 +1245,23 @@ public sealed partial class FleetSystem
     {
         LastBattles.Clear();
         if (w.Joined.Count > 0) FightJoined(w, leftOver: true);   // (one left over: the year's end fights them, so only a world put together by hand, or a battle of the player's carried over the turn of the year, is here; the carried one waits)
-        if ((w.Wars.Count == 0 && !w.Nations.Any(n => n.AtWar && n.OnMap)) || w.Galaxy == null) return;   // a war with a nation on the map is fought on it (docs/BEYOND.md)
+        // a war with a nation on the map is fought on it (docs/BEYOND.md); with no war at all only the tutorial's raiders are fought, where
+        // they are held (docs/TUTORIAL.md)
+        string? only = null;
+        if (w.Wars.Count == 0 && !w.Nations.Any(n => n.AtWar && n.OnMap)) { if (TutorialSystem.HeldRaiders(w) is { } band) only = band.SystemId; else return; }
+        if (w.Galaxy == null) return;
         var player = w.Protagonist?.HouseId; var met = new HashSet<string>();
 
         foreach (var systemId in w.Fleets.Values.Where(f => !f.Moving && !f.IsAway).Select(f => f.SystemId).Distinct().OrderBy(s => MetMonth(w, s)).ThenBy(s => s, StringComparer.Ordinal).ToList())   // in the order the fleets met (docs/MILITARY.md, "Several jumps a year")
         {
+            if (only != null && systemId != only) continue;
             var houses = w.Fleets.Values.Where(f => !f.Moving && f.SystemId == systemId).Select(f => f.OwnerId).Distinct().OrderBy(h => h, StringComparer.Ordinal).ToList();
             for (int i = 0; i < houses.Count; i++)
                 for (int j = i + 1; j < houses.Count; j++)
                 {
                     string a = houses[i], b = houses[j];
                     if (!w.AtWar(a, b) || StrengthAt(w, a, systemId) == 0 || StrengthAt(w, b, systemId) == 0) continue;
+                    if (only != null && a != player && b != player) continue;   // the tutorial's raiders are the player's battle, and no one else's
                     if (BattleAt(w, systemId) != null) continue;   // one battle joined in a system: the rest wait on it
                     // against a power from outside the houses of the Reach stand together (docs/BEYOND.md): one battle a year in a system, led
                     // by the strongest house there, with the others' guns behind it

@@ -161,6 +161,12 @@ was gone when the box closed, is the list: it points at it and lists its steps a
 
 **Rail labels** are on by themselves in a first game for its first three years (`labelYears`), unless the player has chosen in Options.
 
+**Learn to play** (docs/TUTORIAL.md, 2026-12-11) is the guided course a newcomer is pointed at first: a saga of its own on the real
+screens, a coach that says one thing at a time and waits while it is done. It and the list are never on the screen together: the
+tutorial's saga begins no list, Help does not offer to pin one while the coach runs, and the primer does not open over it. Finishing the
+tutorial counts the browser's first game had (the primer seen, the list `done`); quitting it counts nothing, so the newcomer's first
+ordinary saga still has the primer and the list.
+
 Checked in a browser by `tools/browser/firststeps.js` (docs/WEB_CLIENT.md, "The first years"). Pictures, from its run, in
 `tools/browser/shots/`: `firststeps-list.jpg` (The Old Lion's list, the rail labelled), `firststeps-newman.jpg` (The New Man's coin step
 lit on the Exchange), `firststeps-showme.jpg` (Show me lighting a world's Build, the list folded to what is left),

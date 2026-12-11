@@ -307,6 +307,9 @@ public sealed class World
     /// <summary>The first years' list of a first game (docs/ACADEMY.md, "The first years"): what the player has done and opened, kept
     /// with the saga so a loaded game remembers it. Null in a saga that is no one's first.</summary>
     public FirstSteps? FirstSteps { get; set; }
+    /// <summary>The tutorial of a saga begun from "Learn to play" (docs/TUTORIAL.md): the coach's step and what the player has done and
+    /// opened, kept with the saga so a loaded game goes on where it was. Null in every other saga.</summary>
+    public Tutorial? Tutorial { get; set; }
     /// <summary>The house's aim once the start's own goal is over (docs/GOALS.md, "An aim for each head"): chosen for each head from the
     /// house as it stands, and a new one when it is met. Null until the start's goal ends; it changes nothing the rules read.</summary>
     public HouseAim? Aim { get; set; }

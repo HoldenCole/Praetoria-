@@ -28,7 +28,7 @@ else if (_parts)
 }
 else if (G.Turn == null)
 {
-    <CreationScreen HasAutosave="@_hasAutosave" SaveLabel="@_saveLabel" KeptSaves="@_keptSaves" OnContinue="ContinueAutosave" OnLoadJson="LoadFromJson" OnSaves="() => _saves = true" OnSettings="() => _settings = true" OnHandbook="() => _primer = true" Guided="@_set.Guided" OnGuided="SetGuided" />
+    <CreationScreen HasAutosave="@_hasAutosave" SaveLabel="@_saveLabel" KeptSaves="@_keptSaves" OnContinue="ContinueAutosave" OnLoadJson="LoadFromJson" OnSaves="() => _saves = true" OnSettings="() => _settings = true" OnHandbook="() => _primer = true" Guided="@_set.Guided" OnGuided="SetGuided" OnTutorial="StartTutorial" />
     @if (_saves) { <SavesBox InGame="false" OnClose="() => _saves = false" OnLoad="LoadSave" OnChanged="ReadSaves" /> }
     @if (_settings) { <SettingsBox OnClose="() => _settings = false" OnChanged="ReadSettings" /> }
     @if (_primer) { <Primer OnClose="() => _primer = false" Start="glossary" /> }
@@ -149,8 +149,10 @@ else
             </main>
         }
         <AlertsRow Items="alerts" OnGo="Go" Year="@G.World!.Turn" Hidden="@_set.HiddenAlerts" MaxBadges="@(_screen == "galaxy" ? 10 : WideScreens.Contains(_screen) ? 4 : 6)" />
-        @* the goal under the top bar (docs/GOALS.md): on the map only, so it never sits under a docked window *@
-        @if (_screen == "galaxy") { <GoalPlate Goal="@(_set.Guided ? G.Goal() : Goals.Unguided(G.Goal()))" Year="@G.World!.Turn" OnGo="Go" OnPutAway="PutAimAway" /> }
+        @* the goal under the top bar (docs/GOALS.md): on the map only, so it never sits under a docked window. While the tutorial runs its
+           coach stands in the aim's place, on the map and beside a window alike, and the aim waits for it (docs/TUTORIAL.md) *@
+        @if (G.Coach() is { } coach) { <Coach Model="coach" OnGo="Go" OnFinished="TutorialDone" /> }
+        else if (_screen == "galaxy") { <GoalPlate Goal="@(_set.Guided ? G.Goal() : Goals.Unguided(G.Goal()))" Year="@G.World!.Turn" OnGo="Go" OnPutAway="PutAimAway" /> }
         <Toasts Notes="Notes()" Paused="front" Hidden="@(_brief && G.World is { InAcademy: false, IsDynastyDead: false })" OnGo="Go" />
         <Outliner Model="m" OnOpenReport="OpenReport" OnGo="Go" Folded="@(_screen != "galaxy" || _narrow || _clear)" Waiting="@(_cards.Count > 0 ? _cards[0] : null)" OnMoment="ShowMoment" />
         @* the console (3.8): the map tools, the map modes as joined sockets, the legend; the minimap and its caption (the mode, and the
@@ -265,7 +267,7 @@ else
         }
         @if (_brief && _stops.Count == 0 && !_primer && _succession == null && _openReport == null && G.World is { InAcademy: false, IsDynastyDead: false })
         {
-            <YearBrief OnClose="() => _brief = false" OnGo="BriefGo" Every="_briefEvery" OnEvery="SetBriefEvery" OnMoment="mo => _replay = mo" />
+            <YearBrief OnClose="CloseBrief" OnGo="BriefGo" Every="_briefEvery" OnEvery="SetBriefEvery" OnMoment="mo => _replay = mo" />
             @* the banner's moment opened again over the brief; closing it comes back to the brief (the persona playtest, B-06) *@
             @if (_replay != null && G.Told == null && G.World is { IsDynastyDead: false } rw) { <MomentCard Moment="_replay" Year="@(rw.Turn - 1)" BriefNext="true" OnClose="() => _replay = null" /> }
         }
@@ -359,7 +361,9 @@ else
     private SuccessionRecord? _succession; private bool _primer, _primerChecked, _saves, _settings; private int _keptSaves; private ClientSettings _set = ClientSettings.Default;
     /* the year in brief: shown as each year opens unless the player has said not to (kept in this browser), and from the year in the top bar */
     private bool _brief, _briefEvery, _briefAsked;   // the year in brief opens by itself only for one who asks for it (docs/WEB_CLIENT.md, "Quiet by default")
-    private void BriefGo(string target) { _brief = false; Go(target); }
+    private void BriefGo(string target) { CloseBrief(); Go(target); }
+    /// <summary>The year in brief is closed: read, as far as the tutorial's coach is concerned.</summary>
+    private void CloseBrief() { _brief = false; G.Saw("brief"); }
     private async Task SetBriefEvery(bool on) { _briefEvery = on; try { await JS.InvokeVoidAsync("localStorage.setItem", "praetoria.brief.every", on ? "1" : "0"); } catch { } }
     private string? _lastProtagonist;
     private GalaxyMap? _map;
@@ -514,10 +518,10 @@ else
         else if (_box != null) { if (key == "Escape") _box = null; else return; }   // the empty posts or the finder are in front
         else if (_primer) { if (key is "Escape" or "?") await ClosePrimer(); else return; }   // the handbook is in front: it takes Escape, and no key reaches the desk behind it
         else if (key == "Escape" && _menu) _menu = false;   // the game menu is in front
-        else if (key == "Escape" && _brief) _brief = false;
+        else if (key == "Escape" && _brief) CloseBrief();
         // Escape closes what is in front, a step at a time; with nothing in front it opens the game menu (docs/VISUAL_SYSTEM.md 3.1)
         else if (key == "Escape") { if (G.ProfileId != null) G.CloseProfile(); else if (_openReport != null || _succession != null) { _openReport = null; _succession = null; } else if (_screen == "galaxy" && _map?.Up() == true) { } else if (_screen != "galaxy") _screen = "galaxy"; else _menu = true; }
-        else if (key == "Enter" && _brief) _brief = false;
+        else if (key == "Enter" && _brief) CloseBrief();
         // an answered report stands in its window saying what came of it: Enter goes on as its one button does, to the next unanswered
         // report in the same window, or on the last back to where you were (Escape closes it, as it closes any report)
         else if (key == "Enter" && _openReport != null && G.ProfileId == null && OpenCard() is { Resolved: true }) GoOn();
@@ -625,6 +629,7 @@ else
     private async Task CheckPrimer()
     {
         if (_primerChecked || G.World == null || G.World.InAcademy) return; _primerChecked = true;
+        if (G.InTutorial) return;   // the tutorial's coach teaches on the screen itself (docs/TUTORIAL.md)
         if (G.World.Academy is { Graduated: true }) return;   // the Academy was the tutorial
         if (G.World.Turn > 1) return;
         try { var seen = await JS.InvokeAsync<string?>("localStorage.getItem", "praetoria.primer.seen"); if (string.IsNullOrEmpty(seen)) { _primer = true; StateHasChanged(); } } catch { }
@@ -699,7 +704,11 @@ else
         }
         _epilogueDismissed = false;
         if (!_briefAsked) { _briefAsked = true; try { _briefEvery = await JS.InvokeAsync<string?>("localStorage.getItem", "praetoria.brief.every") == "1"; } catch { } }
-        _brief = _briefEvery && !cadet && G.World is { InAcademy: false, IsDynastyDead: false } bw && YearInBrief.For(bw, G.Content!).Count > 0;
+        // the tutorial's step for the turn of the year is done as it turns: the coach is on its next step at once, and the year in brief
+        // opens by itself when that step is to read it (docs/TUTORIAL.md)
+        if (G.Coach() is { AtEnd: false, Done: true, Reading: false }) G.CoachNext();
+        bool briefStep = G.Coach() is { AtEnd: false, In: "brief" };
+        _brief = (_briefEvery || briefStep) && !cadet && G.World is { InAcademy: false, IsDynastyDead: false } bw && YearInBrief.For(bw, G.Content!).Count > 0;
         QueueCards(cadet);   // the year's moments open first, one at a time: the year in brief and the first visitor wait for them
         // then the alerts of the kinds set to Stop in Options that stand as the year opens (the persona playtest, wish 12), in a box to close
         _stops = cadet || G.World is not { InAcademy: false, IsDynastyDead: false } sw || _set.StoppingAlerts.Count == 0 ? new()
@@ -840,6 +849,7 @@ else
     [JSInvokable] public void SavedOnLeave(bool ok) { Saved(ok, _leaveLabel.Length > 0 ? _leaveLabel : null, _leaveAt); if (ok) StateHasChanged(); }
     private async Task SaveLocal()
     {
+        G.CoachDid("save");   // the tutorial's last step: written before the save, so the save holds it
         if (!await Autosave()) return;
         _flashText = "Saved."; _savedFlash = true; StateHasChanged(); await Task.Delay(1500); _savedFlash = false; StateHasChanged();
     }
@@ -859,6 +869,19 @@ else
         G.Ask("Leave this saga?", "It is saved first, as it stands now in year " + G.World.Turn + ", and \"Continue\" on the title brings it back here.", "Save and leave", () => _ = SaveAndLeave(), "Stay");
     }
     private async Task SaveAndLeave() { await Autosave(); Leave(); await ReadSaves(); }
+    /// <summary>"Learn to play" on the title (docs/TUTORIAL.md): the tutorial's saga, on the map, with no primer over it.</summary>
+    private void StartTutorial()
+    {
+        _screen = "galaxy"; _tab = ""; _primerChecked = true; _openReport = null; _succession = null; _brief = false; _passingOut = false;
+        try { G.StartTutorial(); } catch (Exception ex) { G.Ask("The tutorial could not begin", ex.Message, "Close", () => { }, "Close"); }
+    }
+    /// <summary>The tutorial is over and its card put away: this browser has had its first game. The primer does not open by itself
+    /// again, and a new saga begins without the first years' list (Help in the game menu still pins it).</summary>
+    private async Task TutorialDone()
+    {
+        _firstYears = "done"; G.FirstGame = false;
+        try { await JS.InvokeVoidAsync("localStorage.setItem", "praetoria.primer.seen", "1"); await JS.InvokeVoidAsync("localStorage.setItem", "praetoria.firstyears", "done"); } catch { }
+    }
     private void Leave() { _epilogueDismissed = false; _screen = "office"; _openReport = null; _succession = null; _lastProtagonist = null; _passingOut = false; _primerChecked = false; G.Abandon(); }
     public void Dispose() { G.Changed -= OnChanged; Sfx.Changed -= SoundChanged; _self?.Dispose(); }
 }

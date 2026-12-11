@@ -37,6 +37,7 @@
     if (_seenRounds != b.Rounds.Count + (live == null ? 100 : 0)) { _seenRounds = b.Rounds.Count + (live == null ? 100 : 0); _skip = false; }
     <Box data-battle="@b.Id" data-battle-over="@(live == null ? "1" : "0")" BoxClass="battle-box" Glyph="crossed-sabres" Kicker="@kicker" Title="@("Battle at " + b.Place)" Width="min(58rem, calc(100vw - 2rem))" OnClose="Close">
         <ChildContent>
+            <CoachHint In="battle" />
             <div class="bt-sides">
                 @Side(us, true, rec)
                 <span class="bt-vs" aria-hidden="true">against</span>

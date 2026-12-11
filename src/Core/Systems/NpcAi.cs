@@ -381,7 +381,7 @@ public sealed class NpcAi
 
             // raiders near home are hunted (GAP §6): a fleet of two or more sails on raiders sitting within a lane of a world of the house's
             var nearHome = world.HoldingsOf(house.Id).Where(h => h.SystemId.Length > 0).SelectMany(h => world.Galaxy!.Neighbors(h.SystemId).Append(h.SystemId)).ToHashSet();
-            var raiders = world.Fleets.Values.Where(f => f.OwnerId == PirateSystem.HouseId && !f.Moving && nearHome.Contains(f.SystemId)).OrderBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
+            var raiders = world.Fleets.Values.Where(f => f.OwnerId == PirateSystem.HouseId && !f.Moving && nearHome.Contains(f.SystemId) && !TutorialSystem.Holds(world, f)).OrderBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();   // (the tutorial's band is the player's to fight: docs/TUTORIAL.md)
             if (raiders != null)
             {
                 var hunter = world.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving && f.Strength > raiders.Strength && f.SystemId != raiders.SystemId).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();

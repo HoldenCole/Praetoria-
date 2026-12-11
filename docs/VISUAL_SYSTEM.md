@@ -47,7 +47,8 @@ Where the system lives in the client (the foundation, 2026-11-27; the windows an
 - **The shell** (step 3, 2026-11-27): `Pages/Index.razor` (the rail with its groups, pips and standard; the docked-window host;
   the console and End Year), `Components/TopBar.razor`, `Outliner.razor`, `AlertsRow.razor`, `Toasts.razor`, `ProfileCard.razor`,
   the boxes (`YearBrief`, `Primer`, `SavesBox`, `SettingsBox` with "Show rail labels", `ConfirmBox`) in `Components/Ui/Box.razor`,
-  and the shell's block at the end of `app.css`. Each alert's kind and severity come from `src/Core/Presentation/Alerts.cs`
+  and the shell's block at the end of `app.css`. In the game a box keeps below the top bar, which stands over its veil (two rows of it
+  on a small screen, 2026-12-11, found by the tutorial at 1280 by 720), as the event window does; the pointing primer is the exception. Each alert's kind and severity come from `src/Core/Presentation/Alerts.cs`
   (`tests/AlertsTests.cs`). `js/shell.js` tells the map which rectangles the interface covers: the event `praetoria:covered`
   on window, `data-covered="x,y,w,h"` (the docked window) on `.gs-shell.game`, and `praetoriaSpace.cover(rects)` if the map
   offers it; it also works the console's tools and minimap through `praetoriaSpace` without drawing anything.
@@ -404,6 +405,9 @@ fast, where the money goes, and two ways out, each a plate to its window. The al
 close at its top right, as on the first years' list, turns the guidance to a sandbox; in a sandbox the plate stands only for
 the warning, kicked "A warning", with the ember threat in the medal and no close (docs/GOALS.md, "Guided or sandbox").
 (docs/GOALS.md; `GoalPlate.razor`, `css/win/goal.css`.)
+While the tutorial runs (docs/TUTORIAL.md) its coach stands in this plate's place, the same steel and brass, 24rem wide, on the map and
+beside a docked window alike; where the free map beside a window is narrower than the plate it takes the outliner's column too, and the
+outliner steps aside until the coach is folded or the window closed (`Coach.razor`, `css/win/coach.css`).
 
 ## 4. Window parts
 

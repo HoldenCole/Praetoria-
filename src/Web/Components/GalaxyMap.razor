@@ -6,6 +6,7 @@
     var nodes = GalaxyProjection.Nodes(w); var fleets = GalaxyProjection.Fleets(w); var regions = GalaxyProjection.Regions(w);
     var pos = nodes.ToDictionary(n => n.SystemId, n => n);
     var selectedFleet = _fleetId != null && w.Fleets.TryGetValue(_fleetId, out var sf) && sf.OwnerId == playerHouse ? sf : null;
+    _coachFleet = selectedFleet != null; _coachOdds = false;
     var ctx = new CommandContext(w, new Praetoria.Core.Rng.SplitMix64Rng(0));
     var sel = _systemId != null && pos.TryGetValue(_systemId, out var sn) ? sn : null;
     _pendingModel = BuildModel(w, c, nodes, fleets, regions, selectedFleet, ctx);
@@ -45,6 +46,7 @@
             string last = route.Count > 0 ? route[^1] : "", lastName = pos.TryGetValue(last, out var lnode) ? lnode.Name : last;
             string by = route.Count > 1 ? " by " + string.Join(", ", route.Take(route.Count - 1).Select(x => pos.TryGetValue(x, out var xn) ? xn.Name : x)) : "";
             var odds = move != null && no == null ? G.Turn!.Fleets.OddsAt(w, playerHouse, new[] { selectedFleet }, last) : null;
+            _coachOdds = odds != null;
             // under way: the odds and the supply where it is bound stay in the bar, so a fleet sent by a right-click still says what it sails into
             var bound = selectedFleet.Moving && !selectedFleet.IsAway ? selectedFleet.DestinationId : null;
             var boundOdds = bound != null ? G.Turn!.Fleets.OddsAt(w, playerHouse, new[] { selectedFleet }, bound) : null;
@@ -133,7 +135,7 @@
             <span class="lg"><i class="sw ck"></i>Chokepoint</span>
             <span class="lg" title="The mark after a system's name: helium-3, rare earths or isotopes in its ground."><Icon Name="helium3" Tone="steel" Size="13" /><Icon Name="rare_earths" Tone="ivory" Size="13" /><Icon Name="isotopes" Tone="ember" Size="13" /> Deposits</span>
             @* the hint to send a fleet (G-08): in the first three years, until a fleet of yours has been sent once in this browser, or the hint is closed *@
-            @if (selectedFleet == null && !_hintDone && w.Turn <= 3 && w.Fleets.Values.Any(f => f.OwnerId == playerHouse && !f.IsAway)) { <span class="hint" data-send-hint="1"><span>@(chart != null ? "Pick a fleet of yours (F), then right-click anywhere in this system to send it here" : "Pick a fleet of yours (F, or click its chevron), then right-click a world to send it there")</span><button class="hint-x" data-send-hint-x title="Put this hint away for good. The legend (the console's i) still says how to send a fleet." aria-label="Put the hint away" @onclick="HintDone"><Icon Name="close" Tone="ivory" Size="10" /></button></span> }
+            @if (selectedFleet == null && !_hintDone && !G.InTutorial && w.Turn <= 3 && w.Fleets.Values.Any(f => f.OwnerId == playerHouse && !f.IsAway)) { <span class="hint" data-send-hint="1"><span>@(chart != null ? "Pick a fleet of yours (F), then right-click anywhere in this system to send it here" : "Pick a fleet of yours (F, or click its chevron), then right-click a world to send it there")</span><button class="hint-x" data-send-hint-x title="Put this hint away for good. The legend (the console's i) still says how to send a fleet." aria-label="Put the hint away" @onclick="HintDone"><Icon Name="close" Tone="ivory" Size="10" /></button></span> }
             @if (chart != null) { <span class="muted">Click a world to pick it, twice to go to it · click a gate to follow its lane · with a fleet picked, right-click anywhere to send it here · pull back with the wheel to leave</span> }
             else { <span class="muted">Drag or the arrows to pan · wheel to zoom · click a world or a fleet · twice on a system to go into it · F picks your fleets · Home your seat</span> }
         </div>
@@ -456,8 +458,12 @@
     private const string HintKey = "praetoria.hint.send";
     private async Task HintDone() { _hintDone = true; try { await JS.InvokeVoidAsync("localStorage.setItem", HintKey, "1"); } catch { } }
 
+    /// <summary>What the tutorial's coach waits to see on the map (docs/TUTORIAL.md): a fleet of the house picked, and the odds read in its
+    /// order bar. Told after the render that showed them, so nothing is told that was not on the screen.</summary>
+    private bool _coachFleet, _coachOdds;
     protected override async Task OnAfterRenderAsync(bool first)
     {
+        if (G.InTutorial) { if (_coachFleet) G.Saw("fleet"); if (_coachOdds) G.Saw("odds"); }
         if (first)
         {
             try { if (await JS.InvokeAsync<string?>("localStorage.getItem", HintKey) == "1") { _hintDone = true; StateHasChanged(); } } catch { }

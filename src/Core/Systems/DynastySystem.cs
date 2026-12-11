@@ -276,7 +276,7 @@ public sealed class DynastySystem
             // health bears on it (docs/LIFE.md): the hale outlive their years, the frail do not, and the young die only of what ails them
             double chance = c.Age >= MortalityAge ? DeathProbability(c.Age) * LifeSystem.DeathFactor(c) : LifeSystem.EarlyDeath(c);
             if (chance <= 0) continue;   // young and well ⇒ no roll, no RNG
-            if (rng.NextDouble() < chance)
+            if (rng.NextDouble() < chance && !TutorialSystem.Spared(world, c))   // (the tutorial's head is spared: docs/TUTORIAL.md; the dice are thrown all the same)
                 Die(world, id, NaturalCause(c, world.Turn));
         }
     }

@@ -475,11 +475,63 @@ def validate_start_ages(sc):
                 n=_number_word(m.group(1))
                 if n is not None and n!=age: errors.append(f"[{sid}] first step '{st.get('id')}' says you are {m.group(1)} ({n}), but the protagonist is {age}")
 
+# The tutorial (docs/TUTORIAL.md; content/tutorial/tutorial.json): played from a start that exists, its raiders set in a system of the map
+# a lane from the house's fleet, its motion of a kind the Senate knows moved by a house of the start, its mentor's report an event; every
+# step with an id of its own, a part of the tutorial's, the mentor's words, a thing to do and an end the engine reads, and only the names
+# the coach knows in its words; no en dash either (the em dash is read for every file above).
+TUTORIAL_ACTS={"vote","fleet","buy","venture","build","law","battle","whip","heir","save","report"}
+TUTORIAL_PLACES={"map","fleet","odds","brief","character","dynasty","house","planets","military","exchange","senate","laws","houses","chronicle","office"}
+TUTORIAL_TOKENS={"house","rank","first","seat","seatAt","seatAtId","fleet","fleetAt","fleetId","raiders","raidersAt","raidersAtId","heir","heirFirst","heir.he","heir.him","heir.his","motion","motionBy","motionId","mentor","year"}
+def validate_tutorial(ev,sc):
+    if BUNDLE: return
+    p="content/tutorial/tutorial.json"
+    if not os.path.exists(p): return
+    t=_read_jsonc(p); where="tutorial"
+    start=next((d for d in sc if d.get("id")==t.get("start")),None)
+    if not start: errors.append(f"[{where}] start '{t.get('start')}' is not a scenario"); return
+    galaxy=_read_jsonc("content/galaxy/the_reach.json"); systems={x["id"] for x in galaxy.get("systems",[])}
+    lanes=[tuple(l) for l in galaxy.get("lanes",[])]
+    setup=t.get("setup",{}); at=setup.get("raidersAt","")
+    if at not in systems: errors.append(f"[{where}] raiders are set at '{at}', which is not a system of the map")
+    pid=start.get("protagonist"); house=next((c.get("house") for c in start.get("characters",[]) if c.get("id")==pid),None)
+    fleets=[f for f in start.get("fleets",[]) if f.get("owner")==house]
+    if not any((f.get("system"),at) in lanes or (at,f.get("system")) in lanes for f in fleets): errors.append(f"[{where}] the raiders at '{at}' are not a lane from a fleet of the house")
+    mo=setup.get("motion",{}); kinds={m["id"] for m in (_read_jsonc("content/senate/motions.json").get("motions") or [])}
+    if mo and mo.get("kind") not in kinds: errors.append(f"[{where}] the motion '{mo.get('kind')}' is not a kind the Senate knows")
+    if mo and mo.get("by") not in {h.get("id") for h in start.get("houses",[])}: errors.append(f"[{where}] the motion is moved by '{mo.get('by')}', which is not a house of the start")
+    if setup.get("opening") and setup["opening"] not in {e["id"] for e in ev}: errors.append(f"[{where}] the mentor's report '{setup['opening']}' is not an event")
+    parts={x.get("id") for x in t.get("parts",[])}; ids=set()
+    def words(sid,text):
+        if "\u2013" in text: errors.append(f"[{where}/{sid}] has an en dash: use a comma, colon or full stop")
+        for m in re.finditer(r"\{([a-zA-Z.]+)\}",text):
+            if m.group(1) not in TUTORIAL_TOKENS: errors.append(f"[{where}/{sid}] the coach does not know the name {{{m.group(1)}}}")
+    for st in t.get("steps",[]):
+        sid=st.get("id","")
+        if not sid or sid in ids: errors.append(f"[{where}] a step needs an id of its own ('{sid}')")
+        ids.add(sid)
+        if st.get("part") not in parts: errors.append(f"[{where}/{sid}] part '{st.get('part')}' is not among the parts")
+        for k in ("title","say","do"):
+            if not st.get(k): errors.append(f"[{where}/{sid}] has no {k}")
+            words(sid,st.get(k,""))
+        for k in ("hint","show"): words(sid,st.get(k,""))
+        for r in st.get("ring",[]): words(sid,r)
+        for d in st.get("done","").split("|"):
+            ok=(d=="next" and st.get("done")=="next") or d=="report" or (d.startswith("did:") and d[4:] in TUTORIAL_ACTS) \
+               or (d.startswith("seen:") and d[5:].split(":")[0] in TUTORIAL_PLACES) or (d.startswith("year:") and d[5:].isdigit())
+            if not ok: errors.append(f"[{where}/{sid}] its end '{d}' is not one the engine reads")
+        if st.get("in","") not in ("","event","brief","battle"): errors.append(f"[{where}/{sid}] is done in '{st.get('in')}', not event, brief or battle")
+        if st.get("in") and not st.get("hint"): errors.append(f"[{where}/{sid}] is done in a box and has no hint for it")
+    if not 20<=len(ids)<=30: errors.append(f"[{where}] has {len(ids)} steps: a tutorial of twenty to thirty")
+    su=t.get("summary",{})
+    if not su.get("title") or not su.get("say") or not su.get("aims"): errors.append(f"[{where}] the closing card needs a title, words and aims")
+    for a in [su.get("say","")]+su.get("aims",[])+[su.get("sign","")]: words("summary",a)
+
 def main():
     ev,tx,sp,bd,sc=load_corpus()
     validate_no_em_dash()
     validate_start_ages(sc)
     validate_events(ev,tx)
+    validate_tutorial(ev,sc)
     if not BUNDLE: validate_creation()
     specs,builds=validate_holdings(sp,bd)
     nbiz=validate_businesses(set(specs)|EXIST_SPECS) if not BUNDLE else 0

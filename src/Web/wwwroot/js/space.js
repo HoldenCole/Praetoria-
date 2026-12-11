@@ -671,6 +671,7 @@ export class Galaxy {
     for (const s of model.systems) {
       const el = document.createElement('div'); const hc = this.holderCol?.[(s.realm || '').startsWith('nation:') ? s.realm : (s.ownerId || '')];
       el.className = 'sys-pin' + (s.isPlayer ? ' mine' : '') + (s.capital ? ' capital' : '') + ((s.realm || '').startsWith('nation:') ? ' foreign' : '');
+      el.dataset.sys = s.id;   // the tutorial's coach rings a world by its system (docs/TUTORIAL.md)
       const under = !s.ownerId && !(s.realm || '').startsWith('nation:') ? '' : s.isPlayer ? '#e9b949' : hc ? css((s.realm || '').startsWith('nation:') ? hc.line : rgb01(s.accent)) : s.accent;
       const deps = (s.dep || []).map(d => DEPOSIT[d] ? ico(DEPOSIT[d][0], DEPOSIT[d][1], 'dep') : '').join('');
       let marks = '';
@@ -709,6 +710,7 @@ export class Galaxy {
       list.slice(0, spots.length).forEach((f, k) => {
         const pirate = f.ownerId === 'pirates', known = f.isPlayer || (f.confidence || 0) >= 100;
         const t = document.createElement('div'); t.className = 'fl-tok' + (f.isPlayer ? ' mine' : '') + (known ? '' : ' reported') + (pirate ? ' raid' : '') + (f.moving ? ' moving' : '') + (f.id === this.selected.fleetId ? ' sel' : '');
+        t.dataset.fleet = f.id;
         // the left column is anchored by its right edge (its width read when it is placed); until then a token's width is reckoned from its plate
         const left = k % 2 === 1, gap = k < 4 ? crown : 22, wide = 24 + Math.max(16, 6 + 7 * hullsSaid(f).length), dx = left ? -gap - wide : spots[k][0];
         t.style.top = spots[k][1] + 'px'; if (left) { t.style.left = 'auto'; t.style.right = gap + 'px'; } else t.style.left = dx + 'px';
@@ -1584,5 +1586,8 @@ window.praetoriaSpace = {
   cover(c) { lastCover = c; for (const g of this.galaxies.values()) g.setCover(c); },
   // pick a system as a click on it would, and look at it close to: for the keyboard, and for the scripts in tools/browser (the first map when no id is given)
   select(systemId, id) { const g = id ? this.galaxies.get(id) : [...this.galaxies.values()][0]; if (!g || !g.model) return false; const s = g.model.systems.find(x => x.id === systemId || x.name === systemId); if (!s) return false; g.dotnet?.invokeMethodAsync('OnPick', 'system', s.id); g.focus(s.x, s.y); return s.id; },
+  /** Look at a system without picking it, in the middle of the free map: the tutorial's coach (js/guide.js) when the world its step waits
+   *  on is off the screen or under a panel. Not from inside a system's close map. */
+  show(systemId, id) { const g = id ? this.galaxies.get(id) : [...this.galaxies.values()][0]; if (!g || !g.model || g.sys) return false; const s = g.model.systems.find(x => x.id === systemId); if (!s) return false; g.focus(s.x, s.y); return true; },
   destroy(id) { const g = this.galaxies.get(id); if (g) { g.dispose(); this.galaxies.delete(id); } }
 };

@@ -35,7 +35,7 @@ public sealed class PirateSystem
         foreach (var region in regions)
         {
             var state = RegionSystem.StateOf(w, region.Id); var systems = g.SystemsIn(region.Id).Select(s => s.Id).ToList();
-            var raiders = w.Fleets.Values.Where(f => f.OwnerId == HouseId && (systems.Contains(f.SystemId) || systems.Contains(f.DestinationId))).ToList();
+            var raiders = w.Fleets.Values.Where(f => f.OwnerId == HouseId && !TutorialSystem.Holds(w, f) && (systems.Contains(f.SystemId) || systems.Contains(f.DestinationId))).ToList();   // (the tutorial's own band is held where it was set: docs/TUTORIAL.md)
             string huntKey = "raiders_hunted:" + region.Id;   // a scattered band needs years to gather again
             if (raiders.Count == 0 && state.Lawlessness >= SpawnLawlessness && (!w.WorldCounters.ContainsKey(huntKey) || w.Turn - w.Counter(huntKey) >= HuntCooldown))
             {
@@ -63,6 +63,7 @@ public sealed class PirateSystem
                 w.WorldCounters["raids"] = w.Counter("raids") + 1;
                 if (world.OwnerId == w.Protagonist?.HouseId) { w.WorldFlags.Add("raided"); w.Log($"{f.Name} plunder the shipping of {world.Name}."); }
             }
+            if (TutorialSystem.Holds(w, f)) continue;   // the tutorial's band raids where it is and does not roam (docs/TUTORIAL.md)
             // roam: a hash picks a neighbour; a neighbour with a stronger fleet is skipped; a raider that has just raided stays to raid again half the time
             uint hash = 2166136261; foreach (var ch in f.Id + w.Turn) hash = (hash ^ ch) * 16777619;
             if (world != null && hash % 2 == 0) continue;

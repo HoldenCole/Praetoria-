@@ -35,6 +35,16 @@
     const root = document.documentElement, rem = parseFloat(getComputedStyle(root).fontSize) || 16;
     const aim = q('.gs-shell.game .aim-plate'), row = q('.gs-shell.game .alerts-row'), ob = q('.gs-shell.game .galaxy .order-bar');
     const box = el => { if (!el) return null; const cs = getComputedStyle(el); if (cs.display === 'none') return null; const r = el.getBoundingClientRect(); return r.width > 0 || r.height > 0 ? r : null; };
+    // the tutorial's coach (docs/TUTORIAL.md): beside a docked window, where the free map between the window and the outliner is too
+    // narrow for it, it takes the outliner's column as well and the outliner steps aside (coach-tight on <html>, css/win/coach.css);
+    // its foot is kept above the console there and above the screen's foot everywhere (--coach-max)
+    const co = q('.gs-shell.game .aim-plate.coach:not(.folded)'), side = box(q('.gs-shell.game .screen.window')) || box(q('.gs-shell.game .galaxy .ui-win.sys-win')), olEl = q('.gs-shell.game .outliner');
+    const tight = !!(co && side && olEl && olEl.getBoundingClientRect().left - side.right < 25.6 * rem);
+    root.classList.toggle('coach-tight', tight);
+    if (co) {
+      const top = co.getBoundingClientRect().top, con = tight ? box(q('.gs-shell.game .console')) : null;
+      root.style.setProperty('--coach-max', Math.max(12 * rem, Math.round((con ? con.top - .6 * rem : window.innerHeight - .8 * rem) - top)) + 'px');
+    } else root.style.removeProperty('--coach-max');
     const a = box(aim); let under = false;
     if (a && row) {
       const right = window.innerWidth - (parseFloat(getComputedStyle(row).right) || 0);   // the free map's right edge, where the row stops
@@ -52,7 +62,9 @@
       if (low) { root.style.setProperty('--crumbs-top', Math.round(low + .5 * rem - top) + 'px'); crumbsLow = low + .5 * rem + cr.height; } else root.style.removeProperty('--crumbs-top');
     } else root.style.removeProperty('--crumbs-top');
     if (ob) {
-      let low = Math.max(a ? a.bottom : 0, crumbsLow);
+      // the aim counts only where it is over the bar: the tutorial's coach stands beside it (css/win/coach.css), and the bar keeps its place
+      const obr = ob.getBoundingClientRect(), over = a && a.right > obr.left - 8 && a.left < obr.right + 8;
+      let low = Math.max(over ? a.bottom : 0, crumbsLow);
       for (const b of row ? row.querySelectorAll(':scope > .alert-badge') : []) { const r = box(b); if (r && r.bottom > low && r.right > ob.getBoundingClientRect().left - 8 && r.left < ob.getBoundingClientRect().right + 8) low = r.bottom; }
       const top = ob.offsetParent ? ob.offsetParent.getBoundingClientRect().top : 0;
       root.style.setProperty('--ob-top', Math.round(low + .6 * rem - top) + 'px');
