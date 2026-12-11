@@ -56,4 +56,16 @@ public class R3GaugesTests
         }
         Assert.Contains(TheHouses.Of(r), h => OrderSystem.ArmsCountSays(r, h).Length > 0);   // the Reach Squadron, held by office
     }
+
+    /// <summary>The House screen names the fear the other houses have of yours as the Senate's chip does, marks it at the mark (25, not
+    /// 60), and gives its parts (round 3: "How dangerous others think us" turned ember at 60 and said nothing of what it was made of).</summary>
+    [Fact]
+    public void The_house_screen_says_fear_of_you_at_its_mark_with_its_parts()
+    {
+        string src = File.ReadAllText(Path.Combine(ContentLocator.FindContentDir(), "..", "src", "Web", "Components", "HouseScreen.razor"));
+        Assert.Contains("Fear of you<span class=\"ui-mute\">, mark @SphereSystem.CoalitionThreshold", src);
+        Assert.Contains("SphereSystem.ThreatBookSays(w)", src);
+        Assert.DoesNotContain("s.Threat >= 60", src);
+        Assert.DoesNotContain("How dangerous others think us", src);
+    }
 }

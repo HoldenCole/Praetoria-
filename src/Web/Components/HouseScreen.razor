@@ -194,8 +194,10 @@
                         </span>
                     </span>
                 </div>
-                <div class="hs-kv" title="How dangerous the other houses take yours to be. It rises with your share of the spheres (the Navy, the Senate, the courts, the counting-houses) above an even share, by 5 for every holding past the first, with every rank seized by force, and with holding the capital. The higher it stands, the readier the others are to band against you.">
-                    <span class="hs-k"><Icon Name="threat" Tone="@(s.Threat >= 60 ? "ember" : "ivory")" Size="16" />How dangerous others think us</span><b class="hs-v @(s.Threat >= 60 ? "ui-warn-t" : "")">@s.Threat</b>
+                @* named and marked as the Senate's chip is, with what it is made of (round 3: the old label turned ember at 60
+                   while the mark is 25, and gave no parts) *@
+                <div class="hs-kv" data-fear="@s.Threat" title="@FearTip(w, s.Threat)">
+                    <span class="hs-k"><Icon Name="threat" Tone="@(s.Threat >= SphereSystem.CoalitionThreshold ? "ember" : "ivory")" Size="16" />Fear of you<span class="ui-mute">, mark @SphereSystem.CoalitionThreshold</span></span><b class="hs-v @(s.Threat >= SphereSystem.CoalitionThreshold ? "ui-warn-t" : "")">@s.Threat</b>
                 </div>
                 @if (s.Instability > 0) { <div class="hs-kv"><span class="hs-k"><Icon Name="alert" Tone="ember" Size="16" />Title instability</span><b class="hs-v ui-down">@s.Instability</b></div> }
                 @if (s.Honors.Count > 0) { <div class="hs-kv"><span class="hs-k"><Icon Name="medal" Tone="brass" Size="16" />Honours</span><span class="hs-v">@string.Join(", ", s.Honors)</span></div> }
@@ -917,6 +919,13 @@
 </div>
 
 @code {
+    /// <summary>The fear the other houses have of yours, as the Senate's chip says it: what it is, the mark, how far from it, and its parts.</summary>
+    private static string FearTip(World w, int threat) =>
+        $"Fear of you: {threat}. How over-mighty the other houses think your house. It grows with each estate where your weight is more than an even share, with each world beyond your first, with every rank seized by force, and with the capital in your hands. "
+        + $"The mark, {SphereSystem.CoalitionThreshold}, is where they draw together: past it, the houses begin to combine against you. "
+        + (threat >= SphereSystem.CoalitionThreshold ? $"You are {threat - SphereSystem.CoalitionThreshold} past it." : $"You are {SphereSystem.CoalitionThreshold - threat} short of it.")
+        + (SphereSystem.ThreatBookSays(w) is { Length: > 0 } book ? " " + book : "");
+
     /// <summary>Whether one of the household has what their ambition wanted: the head by the aim (OwnAim), the rest by their own pursuit.
     /// A man who commands a fleet does not still "want a command" (docs/PERSONA_PLAYTEST.md, D6).</summary>
     private bool HasWhatTheyWant(Character pc) => pc.Id == G.World?.ProtagonistId ? OwnAim.For(G.World!, pc)?.Had == true : pc.Pursuit is { Fulfilled: true } u && u.Goal == pc.Ambition;
