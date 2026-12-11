@@ -1,0 +1,130 @@
+using Praetoria.Core.State;
+using Praetoria.Core.Systems;
+
+namespace Praetoria.Core.Presentation;
+
+/// <summary>
+/// The closest true tie between two people, in words (the persona loop, round 3, the reader of science fiction: "The game knows my story
+/// and does not tell it. My wife stood for quaestor against me and lost by one vote; my mother-in-law's house came before my bench; my
+/// nemesis's house came before my bench; my wife's uncle heard my suit as praetor; my Academy year married one another"). Blood and
+/// marriage first (<see cref="Kinship"/>, with "your spouse's mother" said as "your wife's mother", and a spouse's uncle or a child's
+/// father-in-law besides), then an oath, then the worst enemy and the old ones, the Academy year, a friend of years, a mentor, and last
+/// one of a spouse's or a parent's family. Each is a phrase that stands after a name between commas ("Lucan Corwin, your old enemy,") and
+/// after "is" ("Lucan is your old enemy"). The generated cards say it where it matters: the hearing, the suit, the suitor, the count, the
+/// death of an in-law. Read only; no dice.
+/// </summary>
+public static class Ties
+{
+    /// <summary>The kinds of tie, nearest first; a tie of a lower kind wins over one of a higher.</summary>
+    public const int Spouse = 0, Close = 1, Sibling = 2, Grand = 3, InLaw = 4, Wider = 5, Sworn = 6, ChiefEnemy = 7, Enemy = 8, YearMate = 9,
+        Friend = 10, Mentor = 11, Household = 12, InLawWide = 13, Family = 14, None = 99;
+
+    /// <summary>A tie and how near it is.</summary>
+    public readonly record struct Tie(int Kind, string Words)
+    {
+        public bool Any => Kind != None && Words.Length > 0;
+        /// <summary>Blood or marriage, the spouse's family included.</summary>
+        public bool Kin => Kind is Spouse or Close or Sibling or Grand or InLaw or Wider or InLawWide or Family;
+        public bool Hostile => Kind is ChiefEnemy or Enemy;
+    }
+
+    /// <summary>The closest tie <paramref name="other"/> has to <paramref name="me"/>, in words said to <paramref name="me"/>: "your wife",
+    /// "your wife's mother", "your old enemy", "of your year at the Academy", "your friend since year 4"; "" for none.</summary>
+    public static string Closest(World w, Character me, Character other) => Of(w, me, other).Words;
+
+    /// <summary>The tie and its kind (<see cref="Spouse"/> to <see cref="Family"/>), or one of kind <see cref="None"/>.</summary>
+    public static Tie Of(World w, Character me, Character other)
+    {
+        if (me.Id == other.Id) return new(None, "");
+        // blood and marriage, as the family tree says them
+        string kin = Kinship.Of(w, me, other);
+        if (kin.Length > 0 && kin != "married into the house")
+        {
+            if (kin == "adopted by you") return new(Close, F(other) ? "your adopted daughter" : "your adopted son");
+            string spouse = DynastySystem.Spouse(w, me) is { } sp ? (F(sp) ? "wife" : sp.Sex == "male" ? "husband" : "spouse") : "spouse";
+            kin = kin.Replace("your spouse's", "your " + spouse + "'s");
+            int kind = kin is "your wife" or "your husband" ? Spouse
+                : kin is "your son" or "your daughter" or "your mother" or "your father" or "your adopted son" or "your adopted daughter" ? Close
+                : kin is "your brother" or "your sister" ? Sibling
+                : kin.StartsWith("your grand", StringComparison.Ordinal) ? Grand
+                : kin.Contains("'s ", StringComparison.Ordinal) || kin.StartsWith("your step", StringComparison.Ordinal) ? InLaw
+                : kin.StartsWith("your ", StringComparison.Ordinal) && !kin.Contains("ward") && !kin.Contains("protégé") ? Wider
+                : Household;
+            return new(kind, kin);
+        }
+        // the wider family by marriage: a spouse's uncle or aunt, nephew or niece; a child's father-in-law
+        if (WiderInLaw(w, me, other) is { Length: > 0 } wider) return new(InLawWide, wider);
+        if (w.GetRelationship(other.Id, me.Id)?.Bond == BondType.Sworn || w.GetRelationship(me.Id, other.Id)?.Bond == BondType.Sworn) return new(Sworn, "sworn to you");
+        // an enemy: the one who thinks worst of you, one held an enemy for years, or one who hates you
+        int theirs = Opinion.Of(w, other.Id, me.Id);
+        bool old = me.Life != null && me.Life.Enemies.TryGetValue(other.Id, out int hated) && w.Turn - hated >= LifeSystem.OldTieYears;
+        if (theirs <= YearMoments.ChiefFoeAt && Worst(w, me, other, theirs)) return new(ChiefEnemy, old ? "your old enemy" : "your chief enemy");
+        if (old) return new(ChiefEnemy, "your old enemy");
+        if (me.Life != null && me.Life.Enemies.ContainsKey(other.Id)) return new(Enemy, "your enemy");
+        if (theirs <= LifeSystem.EnemyAt) return new(Enemy, "no friend of yours");
+        if (YearMates(w, me, other)) return new(YearMate, $"of your year at {(w.Academy!.IsImperium ? "the Institute" : "the Academy")}");
+        if (me.Life != null && me.Life.Friends.TryGetValue(other.Id, out int since)) return new(Friend, w.Turn - since >= LifeSystem.OldTieYears ? "your old friend" : $"your friend since year {since}");
+        if (me.MentorId.Length > 0 && me.MentorId == other.Id) return new(Mentor, "your mentor");
+        if (other.MentorId.Length > 0 && other.MentorId == me.Id) return new(Mentor, F(other) ? "your protégée" : "your protégé");
+        if (FamilyOf(w, me, other.HouseId) is { Length: > 0 } fam) return new(Family, "of " + fam);
+        return new(None, "");
+    }
+
+    /// <summary>The member of a house with the closest tie to <paramref name="me"/>, and the tie: the head first where two are as near.
+    /// Null when none of the house has a tie.</summary>
+    public static (Character Who, Tie Tie)? OfHouse(World w, Character me, House h, bool withFamily = false)
+    {
+        string headId = Economy.HeadOf(w, h)?.Id ?? "";
+        var best = w.LivingCharacters().Where(c => c.HouseId == h.Id && c.Id != me.Id && c.Age >= DynastySystem.AgeOfMajority)
+            .Select(c => (c, t: Of(w, me, c))).Where(x => x.t.Any && (withFamily || x.t.Kind != Family))
+            .OrderBy(x => x.t.Kind).ThenByDescending(x => x.c.Id == headId).ThenByDescending(x => x.c.Age).ThenBy(x => x.c.Id, StringComparer.Ordinal).FirstOrDefault();
+        return best.c == null ? null : (best.c, best.t);
+    }
+
+    /// <summary>What a house is to <paramref name="me"/> by blood or marriage: "your wife's family", "your mother's family"; "" for none.</summary>
+    public static string FamilyOf(World w, Character me, string houseId)
+    {
+        if (houseId.Length == 0 || houseId == me.HouseId) return "";
+        if (DynastySystem.Spouse(w, me) is { } sp && From(sp) == houseId) return $"your {(F(sp) ? "wife" : sp.Sex == "male" ? "husband" : "spouse")}'s family";
+        foreach (var pid in new[] { me.MotherId, me.FatherId })
+            if (w.Char(pid) is { } parent && From(parent) == houseId) return $"your {(F(parent) ? "mother" : "father")}'s family";
+        foreach (var child in w.LivingCharacters().Where(c => (c.MotherId == me.Id || c.FatherId == me.Id) && c.HouseId == houseId).OrderBy(c => c.Id, StringComparer.Ordinal))
+            return $"your {(F(child) ? "daughter" : "son")}'s house by marriage";
+        return "";
+    }
+
+    /// <summary>A tie said after a name between commas, or the name alone: "Lucan Corwin, your old enemy," ("" closes it with no comma).</summary>
+    public static string Named(World w, Character me, Character other, bool more = true) =>
+        Closest(w, me, other) is { Length: > 0 } t ? $"{other.Name}, {t}{(more ? "," : "")}" : other.Name;
+
+    /// <summary>Two cadets of the same Academy year: the player who passed out of it and one of the year.</summary>
+    public static bool YearMates(World w, Character me, Character other) =>
+        w.Academy is { Graduated: true } a && a.Cohort.Contains(other.Id) && me.Life?.Deeds.Any(d => d.Kind is "laurel" or "honours" or "passed" or "primus" or "banner") == true
+        || w.Academy is { Active: true } b && b.Cohort.Contains(other.Id) && me.Id == w.ProtagonistId;
+
+    private static string WiderInLaw(World w, Character me, Character other)
+    {
+        if (DynastySystem.Spouse(w, me) is { } sp)
+        {
+            string s = F(sp) ? "wife" : sp.Sex == "male" ? "husband" : "spouse";
+            var spParents = Parents(sp).Select(w.Char).OfType<Character>().ToList();
+            if (spParents.Any(p => Siblings(p, other))) return $"your {s}'s {(F(other) ? "aunt" : "uncle")}";
+            if (Parents(other).Select(w.Char).OfType<Character>().Any(p => Siblings(p, sp))) return $"your {s}'s {(F(other) ? "niece" : "nephew")}";
+            if (spParents.SelectMany(p => Parents(p)).Contains(other.Id)) return $"your {s}'s {(F(other) ? "grandmother" : "grandfather")}";
+        }
+        // the parent of a child's husband or wife
+        foreach (var child in w.Characters.Values.Where(c => c.MotherId == me.Id || c.FatherId == me.Id).OrderBy(c => c.Id, StringComparer.Ordinal))
+            if (DynastySystem.Spouse(w, child) is { } cs && Parents(cs).Contains(other.Id))
+                return $"your {(F(child) ? "daughter" : "son")}'s {(F(other) ? "mother" : "father")}-in-law";
+        return "";
+    }
+
+    /// <summary>Whether no one living outside the house thinks worse of <paramref name="me"/> than <paramref name="other"/> does.</summary>
+    private static bool Worst(World w, Character me, Character other, int theirs) =>
+        !w.Relationships.Any(r => r.ToId == me.Id && r.FromId != other.Id && r.Disposition < theirs && w.Char(r.FromId) is { Alive: true } x && x.HouseId != me.HouseId);
+
+    private static string From(Character c) => c.BornHouseId.Length > 0 ? c.BornHouseId : c.HouseId;
+    private static IEnumerable<string> Parents(Character c) => new[] { c.MotherId, c.FatherId }.Where(x => x.Length > 0);
+    private static bool Siblings(Character a, Character b) => a.Id != b.Id && Parents(a).Intersect(Parents(b)).Any();
+    private static bool F(Character c) => c.Sex == "female";
+}

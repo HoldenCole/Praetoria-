@@ -55,10 +55,10 @@ public sealed class NeedleRivalCommand : ICommand
     {
         ctx.PoolsOf(ActorId).Spend(CostMap);
         var w = ctx.World; var by = w.Char(ActorId)!; var to = w.Char(_targetId)!;
-        string deed = Systems.RegardDeeds.Slight(w, by, to);
+        var (deed, record) = Systems.RegardDeeds.SlightTold(w, by, to);   // kept with "you"; the chronicle's in the third person
         Systems.RegardBook.Move(w, _targetId, ActorId, -TheyThink, Systems.RegardBook.Slight, ActorId, deed);
         Systems.RegardBook.Move(w, ActorId, _targetId, -YouThink, Systems.RegardBook.Slight, ActorId, deed);
-        if (Systems.RegardDeeds.Ours(w, by, to)) w.Log(deed);
+        if (Systems.RegardDeeds.Ours(w, by, to)) w.Log(record);
     }
 }
 

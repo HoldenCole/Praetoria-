@@ -16,7 +16,10 @@ public static class Reasons
 {
     /// <summary>The clause, without its comma: "whom you convicted in year 8", "who called you a clerk's child in the hearing of the
     /// Senate's ushers, in year 4", "who took up Valerian Severin's quarrel with you". "" when nothing between them is recorded.</summary>
-    public static string Clause(World w, Character who, Character head, ContentDatabase? content = null)
+    /// <param name="grievance">Only what <paramref name="who"/> holds against the head: their own slights of the head are left out, so a reason
+    /// for a deed of theirs is never their own insult (the persona loop, round 3: the war's stated reason "was the rival's own insult at the
+    /// baths").</param>
+    public static string Clause(World w, Character who, Character head, ContentDatabase? content = null, bool grievance = false)
     {
         if (who.Id == head.Id) return "";
         // a verdict the head gave against them, or one they gave against the head: the record of the court outweighs a regard
@@ -28,6 +31,7 @@ public static class Reasons
         var notes = RegardBook.Notes(w, who.Id, head.Id).Where(n => n.Cause != RegardBook.Earlier).Select(n => (n, theirs: true))
             .Concat(RegardBook.Notes(w, head.Id, who.Id).Where(n => n.Cause != RegardBook.Earlier && n.Cause is RegardBook.Slight or RegardBook.Report or RegardBook.Start).Select(n => (n, theirs: false)))
             .Where(x => Math.Abs(x.n.Amount) >= 5 || x.n.Deeds is { Count: > 0 })
+            .Where(x => !grievance || !(x.n.Cause == RegardBook.Slight && x.n.Detail == who.Id))
             .OrderByDescending(x => Math.Abs(x.n.Amount) + (x.n.Deeds is { Count: > 0 } ? 5 : 0)).ThenBy(x => x.theirs ? 0 : 1).ThenByDescending(x => x.n.Turn).ToList();
         foreach (var (n, theirs) in notes)
             if (Of(w, n, who, head, theirs, content) is { Length: > 0 } said) return said;
@@ -68,7 +72,10 @@ public static class Reasons
     /// of you". No figure: the figure is the Relations tab's.</summary>
     public static string IllOfYou(World w, Character who, Character head, ContentDatabase? content = null)
     {
-        string c = Clause(w, who, head, content);
+        string c = Clause(w, who, head, content, grievance: true);
+        // nothing held against the head but the slights they dealt the head: said as theirs, with no reason (round 3)
+        if (c.Length == 0 && OwnSlights(w, who, head) is { Times: > 0 } own)
+            return $"{who.Name} has slighted you {(own.Times == 1 ? "once" : Counted.Times(own.Times))}, and has never once said why";
         if (c.StartsWith("who ", StringComparison.Ordinal) && !c.StartsWith("who has ", StringComparison.Ordinal)) return $"{who.Name} {c[4..]}";
         if (c.StartsWith("whom you ", StringComparison.Ordinal))
         {
@@ -78,6 +85,10 @@ public static class Reasons
         if (c.StartsWith("your enemy since ", StringComparison.Ordinal)) return $"{who.Name} has been {c}";
         return c.Length > 0 ? $"{who.Name}, {c}, thinks ill of you" : $"{who.Name} thinks ill of you";
     }
+
+    /// <summary>The note of the slights <paramref name="who"/> dealt the head, as kept on their side, or null.</summary>
+    public static RegardNote? OwnSlights(World w, Character who, Character head) =>
+        RegardBook.Notes(w, who.Id, head.Id).FirstOrDefault(n => n.Cause == RegardBook.Slight && n.Detail == who.Id);
 
     /// <summary>Who someone is to a person the player cares about, in a few words: "the Emperor's husband", "the Emperor's heir", "a
     /// sitting consul", "head of House Vey"; "" for nobody in particular.</summary>
@@ -104,7 +115,8 @@ public static class Reasons
         if (n.Deeds is { Count: > 0 } deeds)
         {
             var d = deeds[^1];
-            if (d.Text.StartsWith(who.Name + " ", StringComparison.Ordinal)) return $"who {d.Text[(who.Name.Length + 1)..].TrimEnd('.')}, in year {d.Turn}";
+            string deed = RegardDeeds.Deed(d.Text);   // the deed, without the words that went with it
+            if (deed.StartsWith(who.Name + " ", StringComparison.Ordinal)) return $"who {deed[(who.Name.Length + 1)..]}, in year {d.Turn}";
             if (d.Text.StartsWith("You ", StringComparison.Ordinal) && n.Cause == RegardBook.Slight) return $"whom you slighted in year {d.Turn}";
             if (d.Text.StartsWith("You ", StringComparison.Ordinal) && n.Cause == RegardBook.Visit) return $"whom you visited in year {d.Turn}";
         }

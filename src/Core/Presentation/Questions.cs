@@ -367,7 +367,7 @@ public static class Questions
                 list.Add(new Question
                 {
                     Key = Suit + ":" + b.Id, Kind = Suit, Title = "A Suit Against the House", Scene = "court", Due = b.Turn + 1,
-                    Body = SuitOpens(w, b.Id, otherName, e.Over, Money.Credits(stake)) + SuitBefore(w, e.OtherId, house.Id) + $" {e.Judge}, praetor, hears it {e.Heard}{(e.JudgeIs.Length > 0 ? ", and is " + e.JudgeIs : "")}.\n{e.Law} "
+                    Body = SuitOpens(w, b.Id, otherName, e.Over, Money.Credits(stake)) + SuitSigned(w, me, plaintiff) + SuitBefore(w, e.OtherId, house.Id) + $" {e.Judge}, praetor, hears it {e.Heard}{(e.JudgeIs.Length > 0 ? ", and is " + e.JudgeIs : "")}.{JudgeTie(w, me, LadderSystem.JudgeOf(w, b))}\n{e.Law} "
                          + LadderSystem.RuledSays(w, b, house.Id),
                     // what it concerns is the matter and its stake; who pleads goes on a line of its own (the persona playtest, B-19)
                     Facts = $"The matter: {e.Over}, with {Money.Credits(stake)} on it, brought by {otherName}.\nWho pleads: nobody of your house yet. Pleading costs {LadderSystem.PleadInfluence} influence, and goes by law and oratory.",
@@ -414,11 +414,11 @@ public static class Questions
             bool appeal = bench.Kind == LadderSystem.Appeal;
             list.Add(new Question
             {
-                Key = Bench + ":" + bench.Id, Kind = Bench, Title = appeal ? "An Appeal Before Your Bench" : "A Hearing Before Your Bench", Scene = "court", Due = w.Turn,
+                Key = Bench + ":" + bench.Id, Kind = Bench, Title = appeal ? "An Appeal Before Your Bench" : LadderSystem.HearingTitle(w, bench), Scene = "court", Due = w.Turn,
                 Body = LadderSystem.DutySays(w, policy, bench),
                 Lapse = "Left unheard by the end of the year, it is noticed.",
                 Go = "senate:duties", GoSays = "See your duties, in the Senate",
-                Answers = LadderSystem.ChoicesOf(offices, bench).Select(ch => { var cmd = new DutyCommand(me.Id, bench.Kind, ch, offices, policy); return new QuestionAnswer(ch, DutyLabel(ch), cmd, cmd.Refusal(ctx), LadderSystem.StakesOf(w, content, bench, ch), LadderSystem.DutyChoiceSays(w, policy, bench, ch)); }).ToList(),
+                Answers = LadderSystem.ChoicesOf(offices, bench).Select(ch => { var cmd = new DutyCommand(me.Id, bench.Kind, ch, offices, policy); return new QuestionAnswer(ch, appeal ? DutyLabel(ch) : LadderSystem.HearingLabel(w, bench, ch), cmd, cmd.Refusal(ctx), LadderSystem.StakesOf(w, content, bench, ch), LadderSystem.DutyChoiceSays(w, policy, bench, ch)); }).ToList(),
                 Standing = bench.Kind == LadderSystem.Hearing ? LadderSystem.Hearing : "",
             });
         }
@@ -470,18 +470,45 @@ public static class Questions
             list.Add(new Question
             {
                 Key = Suitor + ":" + s.Id, Kind = Suitor, Title = you ? "A Suitor for Your Hand" : "A Suitor for " + First(kin), Scene = "feast", Due = due,
-                Body = $"{suitor.Name} of {sh?.Name ?? "another house"} asks for {(you ? "your hand" : Kinship.Said(w, kin) + "'s hand")}. {Cap(He(suitor))} is {suitor.Age}, of a {(sh == null ? "" : Progression.Title.StyleOf(sh.Title, w.Era) + " ")}house with a legitimacy of {sh?.Legitimacy ?? 0}.{again}{wish}\n"
+                Body = SuitorSays(w, s, me, suitor, kin, you) + $"{again}{wish}\n"
                      + $"On custom's terms: the customary dowry{(dowry > 0 ? " of " + CourtshipSystem.DowryOffer(w, s, CourtshipSystem.Customary) : "")}, and the children's name as custom gives it. Other terms can be set in Dynasty, under Marriages.",
-                Facts = ok ? "On custom's terms, they will agree." : "On custom's terms: " + why + ".",
+                // the house's figures stand under the prose, not in it (the persona loop, round 3: "of a Proconsul house with a legitimacy of 76")
+                Facts = (sh != null ? $"{sh.Name}: {Progression.Title.StyleOf(sh.Title, w.Era)}, legitimacy {sh.Legitimacy}. {First(suitor)} is {suitor.Age}.\n" : "") + (ok ? "On custom's terms, they will agree." : "On custom's terms: " + why + "."),
                 Lapse = $"Left unanswered by the end of {YearSays(due, w.Turn)}, the suit is withdrawn, and {sh?.Name ?? "their house"} thinks the worse of you for it.",
                 Cast = Roles(("suitor", suitor.Id), ("kin", you ? null : kin.Id)), Go = "dynasty:marriages", GoSays = "Set other terms in Dynasty, under Marriages",
                 Answers = new[]
                 {
                     new QuestionAnswer("accept", "Accept the suit, on custom's terms", accept, acceptNo, acceptItems, (you ? "You marry " : kin.Name + " marries ") + suitor.Name + " of " + (sh?.Name ?? "another house") + ".", unwilling),
-                    new QuestionAnswer("refuse", "Refuse", refuse, refuse.Refusal(ctx), refuseItems, $"Their head thinks a little worse of you.{(!you && s.Favour >= CourtshipSystem.LoveAt ? $" {First(kin)} wanted it, and will hold it against you." : "")}"),
+                    new QuestionAnswer("refuse", $"Refuse the suit, and let {sh?.Name ?? "their house"} take it how it will", refuse, refuse.Refusal(ctx), refuseItems, $"Their head thinks a little worse of you.{(!you && s.Favour >= CourtshipSystem.LoveAt ? $" {First(kin)} wanted it, and will hold it against you." : "")}"),
                 },
             });
         }
+    }
+
+    /// <summary>A suit for a hand as a scene (the persona loop, round 3: "The proposal is a contract card", "a Proconsul house with a legitimacy
+    /// of 76"): in one of three tellings, the suitor's head at the door, the suitor's own letter, or the house's envoy with a portrait; a line
+    /// of speech; what the house is in words; and the suitor's tie to you where the record has one ("Sabina Aurelian, of your year at the
+    /// Academy"). The figures are the card's Facts.</summary>
+    public static string SuitorSays(World w, Courtship s, Character me, Character suitor, Character kin, bool you)
+    {
+        var sh = w.House(suitor.HouseId); string house = sh?.Name ?? "another house", first = First(suitor), whose = you ? "your hand" : Kinship.Said(w, kin) + "'s hand";
+        string tie = Ties.Closest(w, me, suitor), named = tie.Length > 0 ? $"{suitor.Name}, {tie}," : suitor.Name;
+        string standing = sh == null ? "" : sh.Legitimacy >= 70 ? $"{house} is {Counted.A(Progression.Title.StyleOf(sh.Title, w.Era))} house whose name nobody questions."
+            : sh.Legitimacy >= 40 ? $"{house} is {Counted.A(Progression.Title.StyleOf(sh.Title, w.Era))} house of fair standing." : $"{house} is {Counted.A(Progression.Title.StyleOf(sh.Title, w.Era))} house whose name has seen better years.";
+        var head = sh != null ? Economy.HeadOf(w, sh) : null; string kinFirst = First(kin);
+        uint h = 2166136261; foreach (char ch in s.Id) h = (h ^ ch) * 16777619;
+        int telling = head != null && head.Id != suitor.Id ? (int)(h % 3) : (int)(h % 2) + 1;
+        return telling switch
+        {
+            0 => $"{head!.Name} of {house} comes to your door in person, which a head of house does not do for small things, and asks for {whose} for {(tie.Length > 0 ? named : suitor.Name + ",")} who is {suitor.Age}. "
+                 + (you ? $"“{first} has asked for nobody else,” {head.Name.Split(' ')[0]} says, “and I would like an answer I can take home.” " : $"“{first} talks of {kinFirst} more than is quite proper,” {head.Name.Split(' ')[0]} says. “We would like to make it proper.” ")
+                 + standing,
+            1 => $"A letter comes under {Counted.Whose(house)} seal, in {Pronoun.His(suitor)} own hand: {named} asks for {whose}. "
+                 + (you ? "“I am told I should not write this myself,” it says. “I am writing it anyway.” " : $"“I know it is you I must ask, and not {kinFirst},” it says. “So I am asking.” ")
+                 + $"{standing} The letter is folded small, as if it had been carried about for some days first.",
+            _ => $"{Counted.Whose(house)} envoy has brought a portrait of {named} in a travelling case, and sets it on the table facing you. "
+                 + $"“The house asks for {whose},” the envoy says, “and would count it an honour.” It sounds like a sentence that has been said at other doors. {standing}",
+        };
     }
 
     /// <summary>Leave to marry given on each of the three dowries, as the courtship offers them (the persona playtest, round 1, I-09: "the
@@ -583,20 +610,42 @@ public static class Questions
             list.Add(new Question
             {
                 Key = Door + ":" + who.Id, Kind = Door, Title = ward ? "A Ward for the House" : "A Place in the Household", Scene = "audience", Due = due,
-                Body = (ward ? $"{wh?.Name ?? "A house"} asks you to take {who.Name} as a ward." : $"{who.Name} of {wh?.Name ?? "no house"} asks for a place in your household, as a {HouseholdSystem.KindName(pe.As)}.")
-                     + $" {Cap(He(who))} is {who.Age}{(Best(who) is { Length: > 0 } best ? ", and best at " + best : "")}.",
+                Body = DoorSays(w, me, who, wh, ward, HouseholdSystem.KindName(pe.As)),
                 Lapse = $"Left unanswered by the end of {YearSays(due, w.Turn)}, {He(who)} goes to look elsewhere.",
                 Cast = Roles(("asks_for_a_place", who.Id)), Go = "house:household", GoSays = "See the household, in House",
                 Answers = new[]
                 {
-                    new QuestionAnswer("take_in", "Take " + Him(who) + " in", take, take.Refusal(ctx), new[] { PoolCost(w, me, Pool.Influence, HouseholdSystem.TakeInInfluence), new StakeItem("joined", "family-tree", 1, "Joins", who.Name + " joins the household", true, PersonId: who.Id) }, $"{who.Name} lives with your house, as a {HouseholdSystem.KindName(pe.As)}."),
-                    new QuestionAnswer("decline", "There is no place", decline, decline.Refusal(ctx), Array.Empty<StakeItem>(), "Turn " + Him(who) + " away."),
+                    new QuestionAnswer("take_in", ward ? $"Take {Him(who)} in as a ward, and find {Him(who)} a room" : $"Take {Him(who)} in, and find {Him(who)} a place in the house", take, take.Refusal(ctx), new[] { PoolCost(w, me, Pool.Influence, HouseholdSystem.TakeInInfluence), new StakeItem("joined", "family-tree", 1, "Joins", who.Name + " joins the household", true, PersonId: who.Id) }, $"{who.Name} lives with your house, as a {HouseholdSystem.KindName(pe.As)}."),
+                    new QuestionAnswer("decline", $"Tell {Him(who)}, as kindly as it can be said, there is no place", decline, decline.Refusal(ctx), Array.Empty<StakeItem>(), "Turn " + Him(who) + " away."),
                     // a standing no at the door (docs/QOL_PLAYTEST.md, item 16)
-                    new QuestionAnswer("decline_ten", "No place for ten years", shut10, shut10.Refusal(ctx), Array.Empty<StakeItem>(), $"Turn {Him(who)} away, and nobody else asks for a place for {HouseholdSystem.DoorShutYears} years. You can open the door again in House, under the household."),
-                    new QuestionAnswer("decline_never", "Never a place", shutAll, shutAll.Refusal(ctx), Array.Empty<StakeItem>(), $"Turn {Him(who)} away, and nobody asks for a place again. You can open the door again in House, under the household."),
+                    new QuestionAnswer("decline_ten", "No place, and let nobody else ask for ten years", shut10, shut10.Refusal(ctx), Array.Empty<StakeItem>(), $"Turn {Him(who)} away, and nobody else asks for a place for {HouseholdSystem.DoorShutYears} years. You can open the door again in House, under the household."),
+                    new QuestionAnswer("decline_never", "No place, and let nobody ask for a place again", shutAll, shutAll.Refusal(ctx), Array.Empty<StakeItem>(), $"Turn {Him(who)} away, and nobody asks for a place again. You can open the door again in House, under the household."),
                 },
             });
         }
+    }
+
+    /// <summary>One at the door as a scene (the persona loop, round 3: wards and places were forms): a ward is asked for in a letter from the
+    /// head of the house that sends them; one who wants a place asks it in person. A line of speech, the person's age and what they are best
+    /// at, and their tie to you, or their house's, where the record has one.</summary>
+    public static string DoorSays(World w, Character me, Character who, House? wh, bool ward, string kind)
+    {
+        string first = First(who), best = Best(who) is { Length: > 0 } b ? $", and best at {b}" : "", tie = Ties.Closest(w, me, who);
+        string named = tie.Length > 0 ? $"{who.Name}, {tie}," : who.Name, fam = wh != null ? Ties.FamilyOf(w, me, wh.Id) : "";
+        string of = fam.Length > 0 && wh != null ? $" {wh.Name} is {fam}." : "";
+        uint h = 2166136261; foreach (char ch in who.Id + ":" + w.Turn) h = (h ^ ch) * 16777619;
+        if (ward)
+        {
+            var head = wh != null ? Economy.HeadOf(w, wh) : null;
+            string writer = head != null && head.Id != who.Id ? head.Name : wh?.Name ?? "A house", wFirst = head != null && head.Id != who.Id ? First(head) : "the letter";
+            string line = h % 2 == 0 ? $"“{first} needs a house that is not ours for a few years,” {(wFirst == "the letter" ? "it says" : wFirst + " writes")}. “Yours was the first I thought of. I hope you will take that as it is meant.”"
+                : $"“I would not ask if I had a better choice,” {(wFirst == "the letter" ? "it says" : wFirst + " writes")}. “I have looked.”";
+            return $"{writer} {(head != null && head.Id != who.Id ? "writes to ask" : "asks")} whether your house will take {named} as a ward. {line} {Cap(He(who))} is {who.Age}{best}.{of} "
+                 + $"{first} is waiting in the hall with one trunk, and has been told nothing yet.";
+        }
+        string says = h % 2 == 0 ? $"“I can make myself useful,” {first} says, “and I would rather do it here than anywhere else.”"
+            : $"“I was told to ask at the greatest door first,” {first} says. “Yours was the second. I thought you would want me to be honest.”";
+        return $"{who.Name} of {wh?.Name ?? "no house"}{(tie.Length > 0 ? $", {tie}," : "")} has come to the door to ask for a place in your household, as {Counted.A(kind)}. {says} {Cap(He(who))} is {who.Age}{best}.{of}";
     }
 
     // ---------------- the Senate's triumph ----------------
@@ -801,6 +850,20 @@ public static class Questions
             _ => $"A clerk of {other} has served the house with a suit over {over}. {stake} turn on it.",
         };
     }
+
+    /// <summary>Who signed the suit, in their own words, and what they are to you where the record says (the persona loop, round 3: "My
+    /// nemesis sues me and never speaks"): " Lucan Corwin, your old enemy, has signed it himself. “It is nothing personal,” ..."</summary>
+    public static string SuitSigned(World w, Character me, Character? plaintiff)
+    {
+        if (plaintiff is not { Alive: true }) return "";
+        string tie = Ties.Closest(w, me, plaintiff);
+        return tie.Length > 0 ? $" {plaintiff.Name}, {tie}, has signed it {Pronoun.Himself(plaintiff)}. {RivalWords.Say(w, plaintiff, RivalWords.Suit, named: false)}"
+            : " " + RivalWords.Say(w, plaintiff, RivalWords.Suit);
+    }
+
+    /// <summary>What the praetor who hears it is to you, where the record says: " Gaius is your wife's uncle."; "" for none.</summary>
+    public static string JudgeTie(World w, Character me, Character? judge) =>
+        judge != null && judge.Id != me.Id && Ties.Closest(w, me, judge) is { Length: > 0 } t ? $" {judge.Name.Split(' ')[0]} is {t}." : "";
 
     /// <summary>The suits between the two houses before this one, said once: how many, and how the last went (B-21).</summary>
     public static string SuitBefore(World w, string otherId, string mineId)

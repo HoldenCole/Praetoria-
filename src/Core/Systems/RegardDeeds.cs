@@ -12,23 +12,49 @@ namespace Praetoria.Core.Systems;
 /// </summary>
 public static class RegardDeeds
 {
-    /// <summary>The small cruelties a slight is made of, in the past tense: {By}/{by} the one who did it, {to} the one it was done to, and
-    /// {by's}/{to's} their possessives.</summary>
+    /// <summary>The small cruelties a slight is made of, in the past tense, each with the words that went with it (the persona loop, round 3:
+    /// "Lucan Corwin hated me for nineteen years ... and in all that time he did not say one line"): {By}/{by} the one who did it, {to} the one
+    /// it was done to, {by's}/{to's} their possessives, and {he}/{him}/{his} the one who did it, in the speech's tag. The deed itself is the
+    /// first sentence, up to the speech (<see cref="Deed"/>), which is what a reason quotes.</summary>
     public static readonly string[] Slights =
     {
-        "{By} had {to's} name left off the list for the consul's dinner.",
-        "{By} laughed aloud at {to's} speech in the chamber.",
-        "{By} kept {to} waiting an hour in an anteroom, and then did not come.",
-        "{By} let it be known that {to's} house had bought its seats.",
-        "{By} seated {to} below the salt at a feast, before half the Senate.",
-        "{By} sent {to's} letter back unopened.",
-        "{By} called {to} a clerk's child in the hearing of the Senate's ushers.",
-        "{By} turned away from {to} on the Senate's steps, before witnesses.",
-        "{By} toasted everyone at the table but {to}.",
-        "{By} spread word of {to's} debts all over the capital.",
-        "{By} repeated a cruel joke about {to's} family at the baths.",
-        "{By} cut {to} dead at the games.",
+        "{By} had {to's} name left off the list for the Landing Day dinner. “The table seats forty,” {he} told the steward, “and I counted.”",
+        "{By} laughed aloud at {to's} speech in the chamber. “Forgive me,” {he} said afterwards. “I thought it was meant to be funny.”",
+        "{By} kept {to} waiting an hour in an anteroom, and then did not come. “Was that today?” {he} asked a secretary the next morning.",
+        "{By} let it be known that {to's} house had bought its seats. “Every one of them,” {he} said at dinner. “I have seen the receipts.”",
+        "{By} seated {to} below the salt at a feast, before half the Senate. “There was nowhere else,” {he} said, beside an empty chair.",
+        "{By} sent {to's} letter back unopened. “I know what it says,” {he} had written on the outside.",
+        "{By} called {to} a clerk's child in the hearing of the Senate's ushers. “One can always tell,” {he} said. “It is the cuffs.”",
+        "{By} turned away from {to} on the Senate's steps, before witnesses. “I thought I saw somebody,” {he} said to {his} secretary. “I was wrong.”",
+        "{By} toasted everyone at the table but {to}. “To the houses that matter,” {he} said, and sat down.",
+        "{By} spread word of {to's} debts all over the capital. “Lend them nothing,” {he} told a banker of the Concourse, “and tell your friends.”",
+        "{By} repeated a cruel joke about {to's} family at the baths. “It is not mine,” {he} said. “I only tell it better.”",
+        "{By} cut {to} dead at the games. “I don't believe we have met,” {he} said to the box at large.",
+        "{By} asked after {to's} health in the Senate's hall, loudly, as one asks after an invalid. “You look tired,” {he} said. “Is the house too much for you?”",
+        "{By} corrected {to's} figures in front of a committee. “Only a slip,” {he} said, “but you do make so many.”",
+        "{By} came to {to's} birthday dinner in mourning grey. “I was told it was a funeral,” {he} said to the steward. “It felt like one.”",
+        "{By} gave {to's} seat in the box at the regatta to a junior clerk. “The clerk asked first,” {he} said.",
+        "{By} told the Senate's ushers to show {to} up to the visitors' gallery. “An honest mistake,” {he} said, and smiled at it.",
+        "{By} had a hired chair sent to carry {to} home from a dinner. “You looked as if you might fall,” {he} said at the door, for the street to hear.",
+        "{By} talked over {to} in the chamber, as one talks over a child. “Do sit down,” {he} said. “We will call you when we need you.”",
+        "{By} sent {to} a book of manners, bound in good leather. “Chapter four,” {he} had written inside. “You will know why.”",
+        "{By} left a dinner the moment {to} arrived at it. “I find I have another engagement,” {he} said, still holding a full glass.",
+        "{By} told the Senate's clerks that {to} could not read a ledger. “Somebody does the sums for that house,” {he} said. “I wonder who.”",
+        "{By} named a racing yacht after {to}, and saw to it that it lost. “It runs true to its name,” {he} said at the finish.",
+        "{By} had {to's} portrait in the Senate's gallery moved to a corridor by the kitchens. “The light is better there,” {he} said.",
     };
+    /// <summary>A slight is not drawn again between the same two people within this many years, nor twice against one person in a year,
+    /// while the pool allows (the persona loop, round 3: "his slights repeat word for word ... 'sent your letter back unopened' in X, XI, XII").</summary>
+    public const int SlightRestYears = 10;
+    private const string SaidKey = "slight_said:", AtKey = "slight_at:";
+
+    /// <summary>The deed of a slight without the words that went with it: its first sentence, up to the speech, without its full stop
+    /// ("Lucan Corwin cut you dead at the games"). A reason that quotes the deed quotes this.</summary>
+    public static string Deed(string text)
+    {
+        int at = text.IndexOf(" \u201c", StringComparison.Ordinal); string d = at > 0 ? text[..at] : text;
+        return d.TrimEnd().TrimEnd('.', ':', ';', ',');
+    }
 
     /// <summary>The worth of a visit, by how many were paid to the same person in the years before: the first is worth
     /// <see cref="VisitWorths"/>[0], the next less, and so on; after <see cref="VisitSpan"/> years with no visit it is worth the whole again.</summary>
@@ -74,6 +100,10 @@ public static class RegardDeeds
     /// <summary>The year's turn: the count of visits long past is let go.</summary>
     public static void Sweep(World w)
     {
+        // and the slights long rested, or of a year gone, are let go
+        foreach (var key in w.WorldCounters.Keys.Where(k => k.StartsWith(SaidKey, StringComparison.Ordinal) && w.Turn - w.WorldCounters[k] >= SlightRestYears
+                     || k.StartsWith(AtKey, StringComparison.Ordinal) && w.WorldCounters[k] < w.Turn).ToList())
+            w.WorldCounters.Remove(key);
         foreach (var key in w.WorldCounters.Keys.Where(k => k.StartsWith(VisitedKey, StringComparison.Ordinal)).ToList())
         {
             if (w.Turn - w.WorldCounters[key] < VisitSpan) continue;
@@ -83,23 +113,40 @@ public static class RegardDeeds
 
     /// <summary>The slight <paramref name="by"/> deals <paramref name="to"/> this year, in a sentence: one of <see cref="Slights"/>, drawn
     /// by a hash and never the same as the last between the two.</summary>
-    public static string Slight(World w, Character by, Character to)
+    public static string Slight(World w, Character by, Character to) => SlightTold(w, by, to).Deed;
+
+    /// <summary>The slight, as it is kept (with "you" for the player) and as the chronicle writes it (in the third person). One the two have
+    /// not had between them in <see cref="SlightRestYears"/> years, nor dealt anyone against the one slighted this year, while the pool has
+    /// one; a slight that touches the player's house is remembered for it.</summary>
+    public static (string Deed, string Record) SlightTold(World w, Character by, Character to)
     {
         int told = w.Counter(ToldKey); w.WorldCounters[ToldKey] = told + 1;
         uint h = 2166136261; foreach (char ch in by.Id + ">" + to.Id + ":" + w.Turn + ":" + told) h = (h ^ ch) * 16777619;
-        return Fill(w, Slights[h % (uint)Slights.Length], by, to);
+        bool ours = Ours(w, by, to);
+        var fresh = Enumerable.Range(0, Slights.Length).ToList();
+        if (ours)
+        {
+            bool Rested(int i) => !w.WorldCounters.TryGetValue(SaidKey + by.Id + ">" + to.Id + ":" + i, out int y) || w.Turn - y >= SlightRestYears;
+            bool NotThisYear(int i) => !(w.WorldCounters.TryGetValue(AtKey + to.Id + ":" + i, out int y) && y == w.Turn);
+            var both = fresh.Where(i => Rested(i) && NotThisYear(i)).ToList(); var rested = fresh.Where(Rested).ToList();
+            fresh = both.Count > 0 ? both : rested.Count > 0 ? rested : fresh;
+        }
+        int pick = fresh[(int)(h % (uint)fresh.Count)];
+        if (ours) { w.WorldCounters[SaidKey + by.Id + ">" + to.Id + ":" + pick] = w.Turn; w.WorldCounters[AtKey + to.Id + ":" + pick] = w.Turn; }
+        return (Fill(w, Slights[pick], by, to), Fill(w, Slights[pick], by, to, third: true));
     }
 
     /// <summary>A visit in a sentence: "Vera Serval paid you a visit.", or amends made where the one visited thought ill of the visitor.</summary>
     public static string Visit(World w, Character by, Character to, bool amends) =>
         Fill(w, amends ? "{By} went to {to} to make amends." : "{By} paid {to} a visit.", by, to);
 
-    /// <summary>A sentence of the pool with the two people in it: "you" for the player.</summary>
-    public static string Fill(World w, string template, Character by, Character to)
+    /// <summary>A sentence of the pool with the two people in it: "you" for the player, or every name in the third person for the chronicle.</summary>
+    public static string Fill(World w, string template, Character by, Character to, bool third = false)
     {
-        bool byYou = by.Id == w.ProtagonistId, toYou = to.Id == w.ProtagonistId;
+        bool byYou = !third && by.Id == w.ProtagonistId, toYou = !third && to.Id == w.ProtagonistId;
         return template.Replace("{By}", byYou ? "You" : by.Name).Replace("{by's}", byYou ? "your" : by.Name + "'s").Replace("{by}", byYou ? "you" : by.Name)
-            .Replace("{to's}", toYou ? "your" : to.Name + "'s").Replace("{to}", toYou ? "you" : to.Name);
+            .Replace("{to's}", toYou ? "your" : to.Name + "'s").Replace("{to}", toYou ? "you" : to.Name)
+            .Replace("{he}", byYou ? "you" : Pronoun.He(by)).Replace("{him}", byYou ? "you" : Pronoun.Him(by)).Replace("{his}", byYou ? "your" : Pronoun.His(by));
     }
 
     /// <summary>Whether a deed between the two touches the player's house, and so goes into the chronicle.</summary>

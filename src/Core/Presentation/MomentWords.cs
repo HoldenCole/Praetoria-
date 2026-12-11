@@ -422,10 +422,13 @@ public static class MomentWords
     /// regard book of you, else the war's cause as the house was told it.</summary>
     public static string WarWhy(World w, House foe, Character? foeHead, Character head)
     {
+        // and the rival's own letter, in the rival's own words (the persona loop, round 3: "the rival never speaks")
+        string letter = foeHead != null ? " " + RivalWords.Say(w, foeHead, RivalWords.War, named: false) : "";
         if (FeudSystem.Between(w, foe.Id, head.HouseId)) return $"There is blood between your house and {foe.Name}, and blood is not settled in the Senate. {foe.Name} declares war.";
-        if (foeHead != null && Grudge(w, foeHead, head) is { Length: > 0 } grudge) return $"{grudge} {foe.Name} declares war.";
+        if (foeHead != null && Grudge(w, foeHead, head) is { Length: > 0 } grudge) return $"{grudge} {foe.Name} declares war.{(grudge.StartsWith(foeHead.Name, StringComparison.Ordinal) ? letter : " " + RivalWords.Say(w, foeHead, RivalWords.War))}";
         int theirs = FleetSystem.StrengthOf(w, foe.Id), ours = FleetSystem.StrengthOf(w, head.HouseId);
-        return theirs > ours * 2 ? $"{foe.Name} has counted your hulls and its own, and likes the sum. It declares war." : $"{foe.Name} wants what your house holds, and has stopped pretending otherwise.";
+        string who = foeHead != null ? $"{foeHead.Name} of {foe.Name}" : foe.Name;
+        return theirs > ours * 2 ? $"{who} has counted your hulls and {(foeHead != null ? "the house's" : "its")} own, and likes the sum. {foe.Name} declares war.{letter}" : $"{who} wants what your house holds, and has stopped pretending otherwise.{letter}";
     }
 
     /// <summary>Why a house broke a peace with yours: the peace named, and the grudge under it.</summary>
@@ -486,8 +489,13 @@ public static class MomentWords
 
     public static string Grudge(World w, Character from, Character head)
     {
-        var notes = RegardBook.Notes(w, from.Id, head.Id).Where(n => n.Amount < 0).OrderBy(n => n.Amount).ThenBy(n => n.Turn).ToList();
-        var worst = notes.FirstOrDefault(); if (worst == null || worst.Amount > -5) return "";
+        // what they hold against the head, never the slights they dealt the head themselves (the persona loop, round 3: "the game then
+        // calls them *my* slights against *him* and gives his own insult as his reason for war")
+        var notes = RegardBook.Notes(w, from.Id, head.Id).Where(n => n.Amount < 0 && !(n.Cause == RegardBook.Slight && n.Detail == from.Id)).OrderBy(n => n.Amount).ThenBy(n => n.Turn).ToList();
+        var worst = notes.FirstOrDefault();
+        if ((worst == null || worst.Amount > -5) && Reasons.OwnSlights(w, from, head) is { Amount: <= -5, Times: > 0 } own)
+            return $"{from.Name} has slighted you {(own.Times == 1 ? "once" : Counted.Times(own.Times))}, the last in year {own.Turn}, and has never once said why.";
+        if (worst == null || worst.Amount > -5) return "";
         if (RefusedSays(w, worst, from, head) is { Length: > 0 } refused) return refused;   // the whip shown the door, said as such (B-09, B-18)
         string he = Pronoun.He(from), his = Pronoun.His(from), him = Pronoun.Him(from), when = worst.Turn > 0 ? $" in year {worst.Turn}" : "";
         string times = worst.Times > 1 ? $"{Counted.Word(worst.Times)} times, the last{when}" : when.Trim();

@@ -230,7 +230,7 @@ public static partial class LadderSystem
         string a = w.House(b.HouseA)?.Name ?? "a house", bn = w.House(b.HouseB)?.Name ?? "a house";
         return b.Kind switch
         {
-            Hearing => $"{EstateName(policy, b.EstateId)} have brought {a} before your bench. The law, read plainly, is with {(b.RightId == Estate ? EstateName(policy, b.EstateId).ToLowerInvariant() : a)}.",
+            Hearing => HearingSays(w, policy, b),   // a case, a telling and the gallery (LadderSystem.Hearing.cs; the persona loop, round 3)
             Appeal => $"{a} appeals against the ruling {w.Char(b.SubjectId)?.Name ?? "a praetor"} gave for {bn} last year. On the plain reading of the law, {a} was in the right.",
             Charge => ChargeSays(w, b),
             Desk => "The year's returns from the house's region cross your desk. How they are assessed, and how hard they are collected, is the administration's to say, and this year the administration is you.",
@@ -435,7 +435,7 @@ public static partial class LadderSystem
                 Approve(choice == Law ? (forHouse ? -3 : 4) : forHouse ? -6 : 6);
                 if (choice == Law) MoveTrust(w, 1); else if (forHouse != lawForHouse && forHouse) MoveTrust(w, -1);   // a lesser court: a ruling bent for a great house is talked of; one bent for the squares is cheered
                 if (who.Life?.Marks.Add("bench:" + (choice == Law ? "law" : "bent")) != false) LifeSystem.Note(w, who, "office", choice == Law ? "Sat as a judge and ruled on the law." : "Sat as a judge and ruled as it suited.");
-                if (ours && who.Id == p!.Id) w.Log($"{who.Name} finds for {(forHouse ? other?.Name : EstateName(policy, b.EstateId).ToLowerInvariant())}{(forHouse == lawForHouse ? "" : ", against the plain reading of the law")}.");
+                if (ours && who.Id == p!.Id) w.Log(HearingLine(w, b, who, forHouse, forHouse != lawForHouse));
                 break;
             }
             case Appeal:

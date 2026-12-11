@@ -94,7 +94,8 @@ public static class Opposition
             case Censure:
                 if (!CanCensure(w, senate, h, mine.Id)) return false;
                 senate.Add(w, h.Id, "censure", mine.Id);
-                w.Tell("warn", $"{lead}{h.Name} moves to censure your house. {why} The Senate votes on it next session.", "senate:chamber", h.Id);
+                // the mover's own words to the chamber (the persona loop, round 3: "the rival never speaks")
+                w.Tell("warn", $"{lead}{h.Name} moves to censure your house. {why} {Presentation.RivalWords.Say(w, head, Presentation.RivalWords.Censure, named: !why.Contains(head.Name, StringComparison.Ordinal))} The Senate votes on it next session.", "senate:chamber", h.Id);
                 return true;
             case Charge:
                 if (!LadderSystem.Active(w, offices)) return false;

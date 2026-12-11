@@ -169,7 +169,7 @@ public class AnswersTests
         var w2 = SaveSystem.Deserialize(json); var tc2 = new TurnController(w2, Content); tc2.Resume();
         Assert.Equal(tc.Questions.Select(q => (q.Question!.Key, q.Resolved, q.ChosenId)), tc2.Questions.Select(q => (q.Question!.Key, q.Resolved, q.ChosenId)));
         var refused = tc2.QuestionOf("suitor:court_t")!; Assert.True(refused.Resolved); Assert.Equal(suit.Question.Title, refused.Question!.Title);
-        Assert.Equal("Refuse", CourtProjection.Build(tc2, Content).Briefing.Single(b => b.Item.Question?.Key == "suitor:court_t").Answer);
+        Assert.StartsWith("Refuse the suit", CourtProjection.Build(tc2, Content).Briefing.Single(b => b.Item.Question?.Key == "suitor:court_t").Answer);   // the refusal said in full (the persona loop, round 3: "Refuse")
         Assert.False(tc2.QuestionOf("seat:demand_t")!.Resolved);   // still waiting, and still to be answered
         Assert.Equal(json, tc2.SaveMidYear());
         // the undo's replay: the year as it opened, the same answer given again by the question's key, is the same year
