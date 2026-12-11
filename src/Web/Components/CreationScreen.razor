@@ -11,7 +11,7 @@
     bool open = _open || _custom;
     var sc = _scenarios.TryGetValue(_scenario, out var s0) ? s0 : null;
 }
-<div class="title-screen fr-title @(open ? "fr-open" : "")">
+<div class="title-screen fr-title @(open ? "fr-open" : "") @(Newcomer ? "" : "fr-saved")">
     <div class="fr-art" aria-hidden="true"><i class="fr-art-img"></i><i class="fr-art-shade"></i></div>
 
     <section class="fr-hero">

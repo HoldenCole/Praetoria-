@@ -216,7 +216,7 @@
       // (width or height at most that): the stylesheets read them where a media query would read the screen in its own pixels.
       window.praetoriaScale = (() => {
         const S = { root: 15, min: 80, max: 150, drawn: [1600, 1000], least: [1280, 720] }, OLD = { small: 90, large: 110, larger: 120 };
-        const W = [1500, 1100, 900, 760, 720, 700, 640, 620], H = [900, 860, 820, 800, 700];
+        const W = [1500, 1100, 900, 760, 720, 700, 640, 620], H = [1000, 900, 860, 820, 800, 700];
         const near5 = x => Math.floor(x / 5 + 0.5) * 5, down5 = x => Math.floor(x / 5 + 1e-9) * 5;
         const hold = (w = innerWidth, h = innerHeight) => Math.min(S.max, down5(100 * Math.min(w / S.least[0], h / S.least[1])));
         const fit = (w = innerWidth, h = innerHeight) => { const most = hold(w, h); return most < S.min ? 100 : Math.min(most, Math.max(100, Math.min(S.max, near5(100 * Math.min(w / S.drawn[0], h / S.drawn[1]))))); };
