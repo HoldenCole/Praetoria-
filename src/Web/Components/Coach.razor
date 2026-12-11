@@ -24,6 +24,12 @@
         }
         else
         {
+            @* beside the map's panel of a system with a fleet picked, the map is the work: the plate closes up to this (css/win/coach.css) *@
+            <div class="co-squeeze" data-coach-squeeze title="The steward stands aside while the fleet's bar and the system's panel are open. Close the panel to read him in full.">
+                <span class="co-face sm">@Face(m, 30)</span>
+                <span class="co-strip-t"><span class="co-kick">Tutorial · step @m.At of @m.Of</span><b>@m.Title</b><span class="co-sq-do">@m.Do</span></span>
+                @if (ticked) { <Icon Name="check" Tone="good" Size="14" /> }
+            </div>
             <header class="co-head">
                 <span class="co-face">@Face(m, 52)</span>
                 <div class="co-who">

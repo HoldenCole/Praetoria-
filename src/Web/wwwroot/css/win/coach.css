@@ -9,8 +9,9 @@
 .gs-shell.game .aim-plate.coach.folded { width: auto; max-width: var(--coach-w); padding: .3333rem .4rem .3333rem .3333rem; overflow: visible; }
 .gs-shell.game:has(.aim-plate.coach) .alerts-row { left: calc(var(--free-l) + var(--coach-w) + 1.4rem); }
 .gs-shell.game:has(.aim-plate.coach.folded) .alerts-row { left: calc(var(--free-l) + 20.4rem); }
-/* on the map, the picked fleet's order bar stands beside the coach, not under it, so the steward's words and the odds are read together */
-.gs-shell.game.on-map:has(.aim-plate.coach:not(.folded)) .galaxy .order-bar { left: calc(var(--free-l) + var(--coach-w) + 1.6rem); transform: none;
+/* on the map, the picked fleet's order bar stands beside the coach, not under it, so the steward's words and the odds are read together
+   (where there is room: beside the map's panel of a system the coach closes up and the bar keeps its own place, under it) */
+:root:not(.coach-tight):not(.coach-squeeze) .gs-shell.game.on-map:has(.aim-plate.coach:not(.folded)) .galaxy .order-bar { left: calc(var(--free-l) + var(--coach-w) + 1.6rem); transform: none;
   width: min(40rem, calc(100vw - var(--free-l) - var(--free-r) - var(--coach-w) - 2.8rem)); }
 
 /* the head: the face, the kicker, the name and the post; the fold and the close at the top right, as on the aim */
@@ -64,6 +65,17 @@
 :root.coach-tight .gs-shell.game .alerts-row { right: calc(var(--cs-w) + var(--edge) + .6rem); }
 :root.coach-tight .coach .co-parts { margin-top: .4rem; padding-top: 0; border-top: 0; }
 :root.coach-tight .coach .co-say { font-size: 1rem; line-height: 1.36; }
+/* beside the map's panel of a system, with a fleet picked, where the free map is narrow (js/shell.js sets coach-squeeze on <html>): the
+   map is the work, so the coach closes up to a strip of its face, the step, its title and the one thing to do, and the outliner and the
+   fleet's bar keep their places; the held ring still stands on the control. Closing the panel opens the coach in full again */
+.coach .co-squeeze { display: none; }
+:root.coach-squeeze .gs-shell.game .aim-plate.coach:not(.folded) { width: auto; max-width: var(--coach-w); padding: .3333rem .6667rem .4rem .3333rem; overflow: visible; }
+:root.coach-squeeze .gs-shell.game .aim-plate.coach:not(.folded) > :not(.co-squeeze) { display: none; }
+:root.coach-squeeze .gs-shell.game .aim-plate.coach:not(.folded) > .co-squeeze { display: flex; align-items: center; gap: .6rem; }
+.coach .co-squeeze .co-strip-t { gap: .1667rem; }
+.coach .co-squeeze .co-strip-t b { white-space: normal; }
+.coach .co-sq-do { font: 500 .8667rem/1.25 var(--f-ui); color: var(--ink-dim); }
+
 /* beside a narrow free map (a window docked at a small screen) the words run a little smaller */
 :where(.ui-w1500) .gs-shell.game.in-window .coach .co-say { font-size: 1rem; line-height: 1.38; }
 :where(.ui-h860) .gs-shell.game .coach .co-say { font-size: 1rem; line-height: 1.36; }

@@ -56,7 +56,9 @@ narrower: at 1920 by 1080 it holds the plate as it is; where it is narrower than
 column as well and the outliner steps aside until the coach is folded or the window closed (`coach-tight` on `<html>`, set by
 `js/shell.js`'s layout, which measures the window and the outliner). A step whose control is in the outliner (the report, the fleet, the
 battle) begins its ring's path with the window's close and the map panel's close, so while the outliner is aside the ring stands on the
-close, and once the window is shut it goes on to the row in the outliner. The plate's foot is kept above the console there, and above the
+close, and once the window is shut it goes on to the row in the outliner. Beside the map's own panel of a system with a fleet picked
+(the odds and the send), the map is the work: the coach closes up to a strip of its face, the step, its title and the thing to do, and
+the outliner and the fleet's bar keep their places (`coach-squeeze`); closing the panel opens the coach in full again. The plate's foot is kept above the console there, and above the
 screen's foot everywhere (`--coach-max`). On the map the picked fleet's order bar stands beside the coach, not under it, so the steward's
 words and the odds are read together. `tools/browser/tutorial.js` checks at 1280 by 720 and 1920 by 1080 that the plate is whole on the
 screen, does not scroll, and lies over nothing of the shell.
@@ -169,6 +171,11 @@ Hooks for scripts: `[data-coach]` (with `data-coach-at`, `data-coach-of`, `data-
 `praetoriaGuide.lit()` lists the coach's ring with `coach: true`.
 
 ## Not yet
+
+- At 1280 by 720 the world the odds step rings (Greywater) can lie under the fleet's bar once the panel of Anvil's Rest opens; the coach
+  asks the map to pan it into the open (`praetoriaSpace.nudge`), but the pan is not yet sure to land it clear, so the player may have to
+  drag the map. The browser run of the steps from the fleet on (odds, send, Exchange, houses, chronicle, the save and reload, the battle
+  through its question, saving, the closing card) at 1280 by 720 had not finished green when this was committed.
 
 - One start only. Another start would need its own steps (the Senate steps assume a seat and a bench; the fleet steps a fleet).
 - The coach speaks English only, as the rest of the game.

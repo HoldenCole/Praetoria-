@@ -1589,5 +1589,8 @@ window.praetoriaSpace = {
   /** Look at a system without picking it, in the middle of the free map: the tutorial's coach (js/guide.js) when the world its step waits
    *  on is off the screen or under a panel. Not from inside a system's close map. */
   show(systemId, id) { const g = id ? this.galaxies.get(id) : [...this.galaxies.values()][0]; if (!g || !g.model || g.sys) return false; const s = g.model.systems.find(x => x.id === systemId); if (!s) return false; g.focus(s.x, s.y); return true; },
+  /** Pan the map so that what is at the point (x0, y0) of the screen comes to (x1, y1), as a drag would (held back where a drag is):
+   *  the tutorial's coach, to bring the world it rings out from under a panel. Not from inside a system's close map. */
+  nudge(x0, y0, x1, y1, id) { const g = id ? this.galaxies.get(id) : [...this.galaxies.values()][0]; if (!g || !g.model || g.sys) return false; const a = g.planePoint(x0, y0), b = g.planePoint(x1, y1); if (!a || !b) return false; g.panTo(g.target.x + (a.x - b.x), g.target.y + (a.y - b.y)); return true; },
   destroy(id) { const g = this.galaxies.get(id); if (g) { g.dispose(); this.galaxies.delete(id); } }
 };

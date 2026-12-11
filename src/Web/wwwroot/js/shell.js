@@ -37,10 +37,13 @@
     const box = el => { if (!el) return null; const cs = getComputedStyle(el); if (cs.display === 'none') return null; const r = el.getBoundingClientRect(); return r.width > 0 || r.height > 0 ? r : null; };
     // the tutorial's coach (docs/TUTORIAL.md): beside a docked window, where the free map between the window and the outliner is too
     // narrow for it, it takes the outliner's column as well and the outliner steps aside (coach-tight on <html>, css/win/coach.css);
-    // its foot is kept above the console there and above the screen's foot everywhere (--coach-max)
-    const co = q('.gs-shell.game .aim-plate.coach:not(.folded)'), side = box(q('.gs-shell.game .screen.window')) || box(q('.gs-shell.game .galaxy .ui-win.sys-win')), olEl = q('.gs-shell.game .outliner');
-    const tight = !!(co && side && olEl && olEl.getBoundingClientRect().left - side.right < 25.6 * rem);
-    root.classList.toggle('coach-tight', tight);
+    // its foot is kept above the console there and above the screen's foot everywhere (--coach-max). Beside the map's own panel of a
+    // system with a fleet picked, the map is the work: the coach closes up to a strip of its step and the outliner stays (coach-squeeze)
+    const co = q('.gs-shell.game .aim-plate.coach:not(.folded)'), win = box(q('.gs-shell.game .screen.window')), sysWin = box(q('.gs-shell.game .galaxy .ui-win.sys-win'));
+    const side = win || sysWin, olEl = q('.gs-shell.game .outliner');
+    const narrow = !!(co && side && olEl && olEl.getBoundingClientRect().left - side.right < 25.6 * rem);
+    const squeeze = narrow && !win && !!sysWin && !!box(ob), tight = narrow && !squeeze;
+    root.classList.toggle('coach-tight', tight); root.classList.toggle('coach-squeeze', squeeze);
     if (co) {
       const top = co.getBoundingClientRect().top, con = tight ? box(q('.gs-shell.game .console')) : null;
       root.style.setProperty('--coach-max', Math.max(12 * rem, Math.round((con ? con.top - .6 * rem : window.innerHeight - .8 * rem) - top)) + 'px');

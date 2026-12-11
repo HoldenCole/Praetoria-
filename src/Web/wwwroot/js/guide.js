@@ -106,8 +106,26 @@
       }
     }
   }
-  /** The map looks at a world without picking it (space.js show). */
-  const bring = pin => { const m = window.praetoriaSpace; if (m && typeof m.show === 'function' && pin.dataset.sys) { try { m.show(pin.dataset.sys); } catch (e) { /* the map's own affair */ } } };
+  /** The middle of the open map: right of the rail or a docked panel, left of the outliner, under the bar, the coach, the alerts and a
+   *  fleet's bar that stand over it, and above End Year. */
+  function openMap() {
+    const R = sel => { const e = document.querySelector(sel); if (!e) return null; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') return null; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? r : null; };
+    const side = R('.gs-shell.game .galaxy .ui-win.sys-win') || R('.gs-shell.game .screen.window') || R('.gs-shell.game > .rail');
+    const ol = R('.gs-shell.game .outliner'), end = R('.gs-shell.game .endturn-dock');
+    const l = side ? side.right : 0, r = ol ? ol.left : innerWidth;
+    let t = 0; for (const sel of ['.gs-shell.game .topbar', '.gs-shell.game .aim-plate', '.gs-shell.game .alerts-row', '.gs-shell.game .galaxy .order-bar']) { const q = R(sel); if (q && q.right > l && q.left < r) t = Math.max(t, q.bottom); }
+    const b = end ? end.top : innerHeight;
+    return { x: (l + r) / 2, y: (t + Math.max(t + 40, b)) / 2 };
+  }
+  /** The map turns to a world without picking it: its point to the middle of the open map (space.js nudge), or the map looks at it. */
+  const bring = pin => {
+    const m = window.praetoriaSpace; if (!m || !pin.dataset.sys) return;
+    try {
+      const r = pin.getBoundingClientRect(), to = openMap();
+      if (typeof m.nudge === 'function' && m.nudge(r.left, r.top, to.x, to.y)) return;
+      if (typeof m.show === 'function') m.show(pin.dataset.sys);
+    } catch (e) { /* the map's own affair */ }
+  };
   const go = () => { try { place(); } catch (e) { /* the next frame tries again */ } if (!raf) raf = requestAnimationFrame(frame); };
 
   function clearRings() { for (const g of rings) g.box.remove(); rings = []; label = ''; }
