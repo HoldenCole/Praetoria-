@@ -26,6 +26,7 @@ using Praetoria.Tools;
 //   events    [--scenario id|all] [--years N] [--seeds N] [--act]  each start played by a stand-in who answers reports: how often each card came, repeats for one head, misfires (docs/TOOLS.md)
 //   senate    [--scenario id|all] [--seeds N] [--years N]       how often the Senate is of one mind: unanimous, near-unanimous and contested votes (docs/SENATE.md, "A Senate less unanimous")
 //   fuel      [--scenario id|all] [--seeds N] [--turns N]        the player's house at war ten years, buying its fuel: what helium-3 costs against its income (docs/MILITARY.md)
+//   battles   [--scenario id|all] [--seeds N] [--turns N] [--act]  every battle of a passive run by the favourite's chance before a shot: how many are real (docs/MILITARY.md)
 //   purses    [--scenario id|all] [--seeds N] [--size s]         the other houses' treasuries and incomes over twenty years against the player's (docs/WEALTH.md)
 // The whole simulation runs here without Godot — the Milestone-1 rule.
 
@@ -73,6 +74,7 @@ try
         "events"   => EventsAudit.Run(opts),
         "senate"   => SenateProbe.Run(opts),
         "fuel"     => FuelProbe.Run(opts),
+        "battles"  => BattlesProbe.Run(opts),
         "purses"   => PursesProbe.Run(opts),
         _ => Unknown(command)
     };
@@ -133,6 +135,7 @@ static int Help()
     Console.WriteLine("  roads    [--scenario id|all] [--seeds N] [--turns N]   three players with an end in view (general, seceder, courtier): how far each gets, and what refuses them");
     Console.WriteLine("  events   [--scenario id|all] [--years N] [--seeds N] [--act]   each start played by a stand-in who answers reports: repeats, waiting times and misfires");
     Console.WriteLine("  fuel     [--scenario id|all] [--seeds N] [--turns N]   the player's house at war ten years, buying its fuel: what helium-3 costs against its income");
+    Console.WriteLine("  battles  [--scenario id|all] [--seeds N] [--turns N] [--act]   every battle of a passive run, by the favourite's chance before a shot: how many are real");
     Console.WriteLine("  scale    [--scenario id|all] [--years N] [--seeds N]   what a hull costs against a building, and the people of the Reach over thirty years");
     Console.WriteLine("  turn [--seed N] [--turns N]   full Briefing→Action→Resolve cycle with pools + NPCs");
     Console.WriteLine("  economy [--seed N] [--turns N] domain economy: holdings accrue, invest in buildings");

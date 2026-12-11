@@ -66,7 +66,8 @@
                                   Tip="@(card.Says + (no != null && !spent ? " Not now: " + no + "." : ""))" Class="@("bt-card" + (spent ? " spent" : ""))" data-tactic="@id" data-spent="@(spent ? "1" : "0")" OnClick="() => Play(id, no)" />
                     }
                 </div>
-                <p class="bt-note">A round played is final: Undo does not take it back, nor what was done before it this year.</p>
+                @foreach (var n in b.Notes.Where(n => n.Contains("'s line before a shot was fired", StringComparison.Ordinal) || n.Contains("'s line after round", StringComparison.Ordinal) || n.Contains(" changed sides ", StringComparison.Ordinal))) { <p class="bt-note" data-muster="1">@(n).</p> }
+                <p class="bt-note">A round played is final: Undo does not take it back, nor what was done before it this year. A fleet of yours that comes to @b.Place while the battle stands joins your line and fights in every round after it; a free company hired away before a shot is fired leaves the other line for yours.</p>
                 @if (last != null)
                 {
                     <div class="bt-round" data-round="@last.N">
@@ -97,7 +98,7 @@
                         @for (int k = 0; k < rec.Rounds.Count; k++)
                         {
                             var r = rec.Rounds[k];
-                            <li data-round-log="@r.N">@Account(b.Id, rec.Rounds, k, att, att ? rec.AttackerNames : rec.DefenderNames, att ? rec.DefenderNames : rec.AttackerNames, words, head: true)</li>
+                            <li data-round-log="@r.N">@Account(b.Id, rec.Rounds, k, att, att ? rec.AttackerNames : rec.DefenderNames, att ? rec.DefenderNames : rec.AttackerNames, words, head: true, after: k == rec.Rounds.Count - 1 ? burning : "")</li>
                         }
                     </ol>
                     <details class="bt-sums" open="@_sums" data-sums="battle">
@@ -191,7 +192,7 @@
 
     /// <summary>A round told: the prose (the cards, the hulls by name), the edge and the losses, and the sums folded under it: the dice, each
     /// side's fire and the damage it did (G-09). With <paramref name="head"/>, a line naming the round and the cards first (the result's log).</summary>
-    private RenderFragment Account(string battleId, IReadOnlyList<BattleRound> rounds, int k, bool att, IReadOnlyList<string> myNames, IReadOnlyList<string> theirNames, BattleWords words, bool head = false) => __builder =>
+    private RenderFragment Account(string battleId, IReadOnlyList<BattleRound> rounds, int k, bool att, IReadOnlyList<string> myNames, IReadOnlyList<string> theirNames, BattleWords words, bool head = false, string after = "") => __builder =>
     {
         var r = rounds[k]; var prev = k > 0 ? rounds[k - 1] : null;
         string ours = att ? r.AttackerTactic : r.DefenderTactic, theirs = att ? r.DefenderTactic : r.AttackerTactic;
@@ -204,6 +205,7 @@
         <p class="bt-said">@EdgeSays(ours, theirs, edge)
             <span class="bt-lost"><span class="@(lostUs > 0 ? "bad" : "")">You lost @(lostUs == 0 ? "no hull" : Counted.Hulls(lostUs)).</span> <span class="@(lostThem > 0 ? "good" : "")">They lost @(lostThem == 0 ? "no hull" : Counted.Hulls(lostThem)).</span>@if (prizesUs > 0) { <span> Your prize crews took @Counted.Hulls(prizesUs) of theirs.</span> }@if (prizesThem > 0) { <span> Their prize crews took @Counted.Hulls(prizesThem) of yours.</span> }</span>
         </p>
+        @if (after.Length > 0) { <p class="bt-burning" data-burning-round="@r.N">@after</p> }
         @if (r.Fell.Length > 0) { <p class="bt-fell">@r.Fell</p> }
         <details class="bt-sums" open="@_sums" data-sums="@r.N">
             <summary>The sums</summary>

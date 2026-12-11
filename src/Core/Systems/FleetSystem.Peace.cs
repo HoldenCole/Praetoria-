@@ -26,18 +26,28 @@ public sealed partial class FleetSystem
         : "";
 
     /// <summary>A war begun against a truce: the breach is written on the war, and the house that declared pays for it.</summary>
-    private void TruceBroken(World w, War war)
+    private void TruceBroken(World w, War war) => BreakTruce(w, war, war.HouseA);
+
+    /// <summary>A war begun against a truce by <paramref name="breakerId"/>, whichever way it began (a declaration, a province taken by force,
+    /// round 3: "a truce binding until year 23 broken in year 20 with no reason and no cost"): the breach is written on the war, the breaker
+    /// pays its legitimacy and every other head's regard, and with <paramref name="tell"/> the player's house is told why and what it cost.</summary>
+    public static void BreakTruce(World w, War war, string breakerId, string why = "", bool tell = false)
     {
         var t = w.PastWars.Where(p => p.Between(war.HouseA, war.HouseB) && p.TruceUntil >= war.Since).OrderByDescending(p => p.TruceUntil).FirstOrDefault();
         if (t == null) return;
-        war.BrokeTruce = t.TruceUntil;
-        var breaker = w.House(war.HouseA); string bn = breaker?.Name ?? war.HouseA, vn = w.House(war.HouseB)?.Name ?? war.HouseB;
+        war.BrokeTruce = t.TruceUntil; war.TruceBrokenBy = breakerId; if (why.Length > 0) war.BrokeTruceWhy = why;
+        string victimId = war.Other(breakerId);
+        var breaker = w.House(breakerId); string bn = breaker?.Name ?? breakerId, vn = w.House(victimId)?.Name ?? victimId;
         LegitimacyBook.Move(w, breaker, -TruceLegitimacy, LegitimacyBook.War, $"Broke the truce with {vn} made by the peace of year {t.EndedYear}");
         var head = breaker != null ? Economy.HeadOf(w, breaker) : null;
         if (head != null)
-            foreach (var other in w.Houses.Values.Where(h => h.Id != war.HouseA && !World.Outsider(h.Id) && !w.Foreign(h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal))
+            foreach (var other in w.Houses.Values.Where(h => h.Id != breakerId && !World.Outsider(h.Id) && !w.Foreign(h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal))
                 if (Economy.HeadOf(w, other) is { } oh) RegardBook.Move(w, oh.Id, head.Id, -TruceRegard, RegardBook.War, $"broke the truce with {vn}");
-        w.Log($"{bn} breaks the truce with {vn} that the peace of year {t.EndedYear} bound it to until year {t.TruceUntil}, and every house of the Reach thinks the less of it.");
+        w.Log($"{bn} breaks the truce with {vn} that the peace of year {t.EndedYear} bound it to until year {t.TruceUntil}{(why.Length > 0 ? ", " + why : "")}, and every house of the Reach thinks the less of it.");
+        if (!tell) return;
+        string? mine = w.Protagonist?.HouseId;
+        if (victimId == mine) w.Tell("warn", $"{bn} has broken the truce the peace of year {t.EndedYear} made, which ran to year {t.TruceUntil}{(why.Length > 0 ? ": " + why : "")}. It pays {TruceLegitimacy} legitimacy for it, and every house's head thinks {TruceRegard} the less of its head.", "military", breakerId);
+        else if (breakerId == mine) w.Tell("bad", $"Your house has broken the truce with {vn} the peace of year {t.EndedYear} made, which ran to year {t.TruceUntil}{(why.Length > 0 ? ": " + why : "")}. It costs {TruceLegitimacy} legitimacy, and every house's head thinks {TruceRegard} the less of you.", "military", victimId);
     }
 
     /// <summary>The two sides' hulls as a war on <paramref name="viewer"/>'s house was declared, and now if they differ, each labelled for what

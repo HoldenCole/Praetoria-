@@ -152,7 +152,8 @@ public class WishFleetBTests
         var (arrive, says) = StaffEstimate.Readiness(w, Content.Fleets, a, legs);
         int wear = FleetSystem.WearOf(w, Content.Fleets, a, legs); Assert.True(wear >= fall * legs.Count);
         Assert.Equal(Math.Max(0, 85 - wear), arrive);
-        Assert.Contains("Readiness 85 now (dry tanks −15", says); Assert.Contains($"falls {fall} a jump", says); Assert.Contains($"{arrive} when it comes there", says);
+        Assert.Contains("Readiness 85 now (from 100 ", says); Assert.Contains(": dry tanks −15", says);   // round 3: the short form starts where the account does, and sums
+        Assert.Contains($"falls {fall} a jump", says); Assert.Contains($"{arrive} when it comes there", says);
         string move = StaffEstimate.Move(w, Content.Fleets, a, far);
         Assert.StartsWith(says, move); Assert.Contains(FuelPlan.VoyageOf(w, Content.Fleets, a, far, years, FleetSystem.JumpsByYear(legs)).Says, move);
         // with a stop on the way the jumps are the legs' sum
@@ -160,7 +161,7 @@ public class WishFleetBTests
         Assert.Equal(w.Galaxy.Hops(seat, stop, MoveFleetCommand.Barred(w, house.Id)) + w.Galaxy.Hops(stop, far), StaffEstimate.Jumps(w, a, stop, new[] { far }, Content.Fleets));
         // before a war: each fleet's readiness with its causes, and what a year of war burns
         string war = StaffEstimate.War(w, Content.Fleets, house.Id, 0);
-        Assert.Contains($"{a.Name}, readiness 85 (dry tanks −15", war); Assert.Contains(FuelPlan.For(w, Content.Fleets, house.Id, 0).WarSays, war);
+        Assert.Contains($"{a.Name}, readiness 85 (from 100 ", war); Assert.Contains(": dry tanks −15", war); Assert.Contains(FuelPlan.For(w, Content.Fleets, house.Id, 0).WarSays, war);
         foreach (var s in new[] { says, move, war }) { Assert.DoesNotContain("—", s); Assert.DoesNotContain("(s)", s); }
     }
 

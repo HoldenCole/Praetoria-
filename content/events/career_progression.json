@@ -332,6 +332,13 @@
           "present": false
         },
         {
+          "//": "round 3, the war gamer's 17: nobody outranks the Admiral of the Reach, who takes no unsigned orders",
+          "type": "charFlag",
+          "role": "self",
+          "flag": "office:admiral",
+          "value": false
+        },
+        {
           "type": "track",
           "role": "self",
           "track": "military"

@@ -17,7 +17,7 @@
       "id": "grey_wake", "name": "The Grey Wake", "temper": "greedy", "price": 9, "harbour": "saltmere",
       "captain": { "name": "Otto Marrin", "sex": "male", "tactics": 4, "gunnery": 4, "leadership": 2 },
       "ships": { "frigate": 5 },
-      "description": "Five frigates out of the Lantern Shoals and a captain who counts the pay twice. A better offer is always heard."
+      "description": "Frigates out of the Lantern Shoals and a captain who counts the pay twice. A better offer is always heard."
     },
     {
       "id": "free_lances", "name": "Callow's Free Lances", "temper": "fickle", "price": 8, "harbour": "drake_crossing",
@@ -29,7 +29,7 @@
       "id": "salt_widows", "name": "The Salt Widows", "temper": "steady", "price": 10, "harbour": "drydock_nine",
       "captain": { "name": "Bryn Ashe", "sex": "female", "tactics": 6, "gunnery": 2, "leadership": 3 },
       "ships": { "cruiser": 2, "frigate": 1 },
-      "description": "Two heavy cruisers bought from the yards of Drydock Nine by the crews' own shares. Dear, and worth it."
+      "description": "Heavy cruisers bought from the yards of Drydock Nine by the crews' own shares. Dear, and worth it."
     }
   ]
 }

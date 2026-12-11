@@ -83,6 +83,21 @@ public sealed class BattleSide
     public List<string> Classes { get; set; } = new();
     /// <summary>The name of each hull, in the order they are lost: a hull hit or lost is named (the reader of science fiction's wish 7).</summary>
     public List<string> Names { get; set; } = new();
+    /// <summary>The fleet each hull is of, in the order they are lost (beside <see cref="Worth"/>): the line is these fleets and no others, its
+    /// losses are theirs, and a fleet that comes to the battle or leaves it is added or struck out (docs/MILITARY.md, "Reinforcements"; round
+    /// 3, the war gamer's 1 and 7). Empty in a save from before.</summary>
+    public List<string> Fleets { get; set; } = new();
+    /// <summary>What the staff reckoned with before a shot was fired: the leader's tactics, whether it was led, and its weight. The sums of
+    /// the battle say these after it, not what a commander's fall or a late arrival made of them (round 3, the war gamer's 6). -1, null and 0
+    /// in a save from before: then what it has now.</summary>
+    public int OpenTactics { get; set; } = -1;
+    public bool? OpenUnled { get; set; }
+    public double OpenWeight { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore] public int TacticsAtOpen => OpenTactics >= 0 ? OpenTactics : Tactics;
+    [System.Text.Json.Serialization.JsonIgnore] public bool UnledAtOpen => OpenUnled ?? Unled;
+    public double WeightAtOpen() => OpenWeight > 0 ? OpenWeight : Weight();
+    /// <summary>The ones who came to the line after the first round, in words ("the Salt Widows, 3 hulls, after round 1"), for the sums.</summary>
+    public List<string> Joined { get; set; } = new();
     /// <summary>Damage carried on the next hull to be lost: a blow that does not cover a hull's weight leaves it damaged, and the next blow
     /// finishes it (the war gamer's W-4: "ten times the blow and an even trade"). It counts against the side's weight.</summary>
     public double Damage { get; set; }

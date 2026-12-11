@@ -336,8 +336,9 @@ carries or closes a failing venture and never sells it; other houses give no fou
 Closed off the register (docs/GAPS.md A8).
 
 - **A bill for what was sacked.** Every venture sacked is written down against whoever took the world: 1,000 credits a
-  level. When the two make peace the bill is paid, as far as the payer's treasury goes. A house beaten badly enough
-  to cede a world presents no bill: its claim is struck out. A bill with no war behind it (the war ended some other
+  level. When the two make peace the bill is paid, as far as the payer's treasury goes. A house behind in the war's
+  score at the peace is the beaten side and presents no bill: its claim is struck out (round 3: before, only a house
+  beaten badly enough to cede a world, so a besieger who won paid the house it had beaten for the blockade). A bill with no war behind it (the war ended some other
   way) lapses at the year's reckoning.
 - **A company sells.** A company that cannot carry a failing venture now sells it rather than close it, if the house
   that directs it minds its books (the same test as for a house): to the holder of the world it works, at the

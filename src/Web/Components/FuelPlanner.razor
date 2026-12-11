@@ -29,7 +29,7 @@
                 </tr>
             }
             <tr class="mine" data-fuel-total="1">
-                <td class="hn">The house</td><td>@burning</td><td class="ui-dim">its shares over @plan.PerUnit, rounded up</td>
+                <td class="hn">The house</td><td>@burning</td><td class="ui-dim">@(burning < 2 ? "under two hulls, it burns nothing" : $"its shares over {plan.PerUnit}, rounded up")</td>
                 <td title="@FuelPlan.Bill(plan.Shares, plan.BillNow, plan.PerUnit, burning)">@plan.Shares → <b>@Units(plan.BillNow)</b></td>
                 <td title="@FuelPlan.Bill(plan.SharesAtRest, plan.BillAtRest, plan.PerUnit, burning)">@plan.SharesAtRest → <b>@Units(plan.BillAtRest)</b></td>
                 <td title="@FuelPlan.Bill(plan.SharesAtWar, plan.BillAtWar, plan.PerUnit, burning)">@plan.SharesAtWar → <b>@Units(plan.BillAtWar)</b></td>

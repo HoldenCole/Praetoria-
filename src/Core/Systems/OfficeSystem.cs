@@ -225,7 +225,11 @@ public static class OfficeSystem
             // "The stipends come 'from House Aurelian'" to an Emperor who had cast it down)
             var payer = w.IsImperium && ThroneSystem.Emperor(w) is { } throne ? throne : chair;
             if (def.Stipend > 0 && payer != null && payer.Id != house.Id) { int paid = Math.Min(def.Stipend, Math.Max(0, payer.Treasury.Credits)); payer.Treasury.Credits -= paid; house.Treasury.Credits += paid; Presentation.TurnStages.Note(w, house, $"The stipend of the {def.Name}, from {payer.Name}", paid); Presentation.TurnStages.Note(w, payer, $"The stipend of the {def.Name}, to {house.Name}", -paid); AnnalsSystem.Earned(w, house.Id, AnnalsSystem.OfficesTally, paid); }
-            if (def.CommandsFleets && w.CivilWar is not { SwordHouseId.Length: > 0 } && ConsulSystem.FleetHouse(w) == null) foreach (var f in w.Fleets.Values.Where(f => f.Office && f.OwnerId != house.Id)) f.OwnerId = house.Id;   // the Admiral's colours on every office hull
+            if (def.CommandsFleets && w.CivilWar is not { SwordHouseId.Length: > 0 } && ConsulSystem.FleetHouse(w) == null)
+            {
+                foreach (var f in w.Fleets.Values.Where(f => f.Office && f.OwnerId != house.Id)) f.OwnerId = house.Id;   // the Admiral's colours on every office hull
+                Rebuild(w, house);   // and an Admiralty with no squadron left is given one again (round 3, the war gamer's 17: "the Admiral of the Reach commands nothing")
+            }
         }
         if (w.CivilWar is { SwordHouseId.Length: > 0 } cw) CaesarSystem.ArmTheSword(w, cw);   // the Senate's sword commands them while the war lasts
         else if (!offices.Defs.Any(d => d.CommandsFleets && Holding(w, d.Id) != null) && FleetsDefaultOwner(w) is { } chairId)
@@ -239,6 +243,32 @@ public static class OfficeSystem
             else if (h.HouseId == mine) w.WorldFlags.Add("holds_office:" + def.Id);
         }
     }
+
+    /// <summary>The counter of the turn the office fleets were found gone, and the years the state's yards take to launch them again.</summary>
+    public const string OfficeFleetGoneKey = "office_fleet_gone";
+    public const int OfficeFleetRebuildYears = 2;
+
+    /// <summary>The office fleets lost to the last hull: two years on, the state's yards launch the squadron again at the capital, three frigates
+    /// and a cruiser under the Admiral's colours (docs/SENATE.md, "The offices of the Reach"). The Admiralty is a command, not a title.</summary>
+    private static void Rebuild(World w, House house)
+    {
+        if (w.Fleets.Values.Any(f => f.Office)) { w.WorldCounters.Remove(OfficeFleetGoneKey); return; }
+        if (w.Galaxy is not { Capital.Length: > 0 } g) return;
+        if (!w.WorldCounters.TryGetValue(OfficeFleetGoneKey, out int gone)) { w.WorldCounters[OfficeFleetGoneKey] = w.Turn; return; }
+        if (w.Turn < gone + OfficeFleetRebuildYears) return;
+        w.WorldCounters.Remove(OfficeFleetGoneKey);
+        string name = w.IsImperium ? "The Imperial Home Fleet" : "The Reach Squadron", place = g.System(g.Capital)?.Name ?? g.Capital;
+        var f = new Fleet { Id = $"fleet_office_{w.Turn}", Name = name, OwnerId = house.Id, SystemId = g.Capital, Office = true, Readiness = 50, Loyalty = 70, Supply = 100, ArrivedTurn = w.Turn,
+            Ships = new Dictionary<string, int> { ["frigate"] = 3, ["cruiser"] = 1 } };
+        f.Recount(); w.Fleets[f.Id] = f;
+        ReadinessBook.Begin(w, f, ReadinessBook.Raised, f.Readiness);
+        string text = $"The state's yards launch {name} again at {place}: three frigates and a cruiser, under the colours of {house.Name} by the Admiralty.";
+        w.Log(text);
+        if (house.Id == w.Protagonist?.HouseId) w.Tell("good", text, "military", f.Id);
+    }
+
+    /// <summary>The office fleets a house commands by the Admiralty, for the Service tab: "The Reach Squadron, 4 hulls at Aurelia Prime".</summary>
+    public static List<Fleet> OfficeFleetsOf(World w, string houseId) => w.Fleets.Values.Where(f => f.Office && f.OwnerId == houseId).OrderBy(f => f.Id, StringComparer.Ordinal).ToList();
 
     /// <summary>Sphere influence an office confers on a house.</summary>
     public static int SphereBonus(World w, OfficeCatalog offices, string houseId, string sphereId) =>

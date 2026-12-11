@@ -50,6 +50,11 @@ public sealed partial class FleetSystem
     /// <summary>What the yards of <paramref name="houseId"/> have on their slips, oldest first.</summary>
     public static IEnumerable<YardOrder> OnSlips(World w, string houseId) => w.YardOrders.Where(o => o.HouseId == houseId);
 
+    /// <summary>The orders the yards will launch for a house as the year turns, read ahead as <see cref="Yards"/> will work them: paid for the
+    /// year, not under an enemy's guns, and done within it. Their keep is billed that turn, so the year ahead counts it.</summary>
+    public static IEnumerable<YardOrder> Launching(World w, string houseId) => w.YardOrders.Where(o => o.HouseId == houseId && o.Count > 0
+        && w.Holding(o.HoldingId) is { } h && h.OwnerId == houseId && UnderGuns(w, h) == null && o.Paid * 12 > o.Done && o.Done + 12 >= o.Months);
+
     /// <summary>The yards' year, as it turns: each order is worked (or waits), paid for its next year, and its hulls join when they are done.</summary>
     public void Yards(World w)
     {

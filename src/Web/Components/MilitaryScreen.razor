@@ -302,7 +302,7 @@
                                     @foreach (var r in b.Rounds)
                                     {
                                         string o = att ? r.AttackerTactic : r.DefenderTactic, t = att ? r.DefenderTactic : r.AttackerTactic;
-                                        <li>Round @r.N: your @FleetSystem.Played(o) against their @FleetSystem.Played(t); you lost @Counted.Hulls(att ? r.AttackerLost : r.DefenderLost), they lost @Counted.Hulls(att ? r.DefenderLost : r.AttackerLost)@(r.Prizes > 0 ? $", and {Counted.Hulls(r.Prizes)} taken as prizes" : "")</li>
+                                        <li>Round @r.N: your @FleetSystem.Played(o) against their @FleetSystem.Played(t); you lost @Lost(att ? r.AttackerLost : r.DefenderLost), they lost @Lost(att ? r.DefenderLost : r.AttackerLost)@(r.Prizes > 0 ? $", and {Counted.Hulls(r.Prizes)} taken as prizes" : "")</li>
                                     }
                                     @if (b.Withdrew.Length > 0) { <li class="mb-drew">@((b.Withdrew == "attacker") == att ? "You withdrew." : "They withdrew.")</li> }
                                 </ol>
@@ -947,6 +947,8 @@ The battle window opens: three rounds, a card each round" OnClick='() => OnGo.In
 </div>
 
 @code {
+    /// <summary>Hulls lost in a round, in words: "no hull", "1 hull", "3 hulls" (the war gamer's "you lost 0 hulls").</summary>
+    private static string Lost(int n) => n == 0 ? "no hull" : Counted.Hulls(n);
     // the tables sort by any column (docs/QOL_PLAYTEST.md 9)
     private readonly TableSort _nearSort = new(), _naviesSort = new();
     /// <summary>The words of the link to where a hull's want is answered: the Exchange's good, the ledger, the worlds.</summary>

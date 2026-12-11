@@ -131,10 +131,16 @@ public static class ReadinessBook
     /// <summary>A figure with its sign, the true minus for a fall.</summary>
     public static string Signed(int n) => n < 0 ? "−" + (-n) : "+" + n;
 
-    /// <summary>The causes in short, for a line on a card: the two largest ("dry tanks −45, battle −20").</summary>
+    /// <summary>The causes in short, for a line on a card: where the account starts, the two largest, and the rest in one figure, so that
+    /// they add up to the readiness it has now ("from 60 in year 6: a refit +79, rest and drill at anchor +34 and 4 other causes −131"; round 3, the war
+    /// gamer: "readiness 42 (a refit +79, rest and drill at anchor +34)" did not sum).</summary>
     public static string Short(World w, Fleet f, int most = 2)
     {
         var a = Read(w, f); if (a == null) return "";
-        return string.Join(", ", a.Causes.Take(most).Select(c => $"{c.Words} {Signed(c.Delta)}"));
+        var top = a.Causes.Take(most).ToList(); int rest = a.Now - a.From - top.Sum(c => c.Delta), others = a.Causes.Count - top.Count;
+        string year = a.Since == w.Turn ? "this year" : $"in year {a.Since}";
+        var parts = top.Select(c => $"{c.Words} {Signed(c.Delta)}").ToList();
+        if (rest != 0) parts.Add($"{(others == 1 ? "one other cause" : $"{others} other causes")} {Signed(rest)}");
+        return $"from {a.From} {year}: " + (parts.Count > 1 ? string.Join(", ", parts.Take(parts.Count - 1)) + " and " + parts[^1] : parts.FirstOrDefault() ?? "");
     }
 }

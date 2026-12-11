@@ -13,6 +13,9 @@ public sealed partial class NationSystem
     public const string RulerChar = "nation_ruler", CommanderChar = "nation_commander", ForeignChar = "foreign", OnMapFlag = "nation_on_the_map", CapitalTakenFlag = "nation_capital_taken", FallenFlag = "nation_fallen";
     public const string WorldsTakenCounter = "nation_worlds_taken", WorldsLostCounter = "reach_worlds_occupied", WorldsReturnedCounter = "reach_worlds_returned", WorldsCededCounter = "reach_worlds_ceded", MapBattlesCounter = "battles_with_nations", MapWinsCounter = "battles_won_against_nations", CapitalsCounter = "nation_capitals_taken", FallenCounter = "nations_fallen", HostsCounter = "nation_hosts_sailed";
     public const int ScorePerWorld = 3, HomeShare = 2, PurseFloor = 60, FuelFloor = 30, StoresFloor = 25, HostReach = 3, HostLeast = 3, HostRested = 60, HostSupplied = 70, HostSpent = 40, SiegeSlow = 2, ScoreSkirmish = 1;
+    /// <summary>A host goes only where its crews come at this readiness or better, and meets a fleet only at this chance in 100 or better by
+    /// its staff's reckoning (round 3, the war gamer's 4).</summary>
+    public const int HostArrive = 50, HostSeek = 60;
     public const string FreedCounter = "reach_worlds_freed", RisenCounter = "steppe_worlds_risen", GivenUpCounter = "nation_worlds_given_up";
     public const int RiseYears = 3;
     public static string UnheldKey(string holdingId) => "unheld_years:" + holdingId;
@@ -280,9 +283,9 @@ public sealed partial class NationSystem
             // beside the militia, and goes back to the capital when there is none
             bool turnsOut = IsGuard(n, f) && d.Sorties == "never" && n.AtWar && !Great(n);
             string? to = f.Id == n.Invasion ? InvasionOrder(w, n, f)   // an invasion's host goes for its world and holds it (docs/BEYOND.md, "Invasions")
-                : turnsOut ? HostOrder(w, n, d, f, null, n.CapitalSystemId) : IsGuard(n, f) ? (f.SystemId == n.CapitalSystemId ? null : n.CapitalSystemId) : HostOrder(w, n, d, f, bound);
+                : turnsOut ? HostOrder(w, n, d, f, null, n.CapitalSystemId, _fleets) : IsGuard(n, f) ? (f.SystemId == n.CapitalSystemId ? null : n.CapitalSystemId) : HostOrder(w, n, d, f, bound, staff: _fleets);
             if (!IsGuard(n, f)) bound.Add(to ?? f.SystemId);
-            if (!IsGuard(n, f) && f.Id != n.Invasion) SayHeldOff(w, n, d, f, to);   // a host that will not come on says why (round 2, H-12)
+            if (!IsGuard(n, f) && f.Id != n.Invasion) SayHeldOff(w, n, d, f, to, _fleets);   // a host that will not come on says why (round 2, H-12)
             if (to == null || to == f.SystemId) continue;
             if (!FleetSystem.SetCourse(w, f, to, _fleets.Rules)) continue;   // at the pace, as every fleet sails (docs/MILITARY.md, "Several jumps a year")
             if (!IsGuard(n, f) && !Own(w, d).Contains(to))
@@ -468,8 +471,11 @@ public sealed partial class NationSystem
     }
 
     /// <summary>Where a nation's host should be this year: against a world of the Reach near its march while the war lasts and it has the
-    /// hulls for it; home otherwise. Null if it is where it should be.</summary>
-    public static string? HostOrder(World w, Nation n, NationDef d, Fleet host, ISet<string>? taken = null, string? homeAt = null)
+    /// hulls for it; home otherwise. Null if it is where it should be. With its staff (<paramref name="staff"/>) it weighs a fight as the
+    /// houses' admirals do (round 3, the war gamer's 4: "the AI marches into my fortress at readiness 10 and loses at 98 in 100"): it rests
+    /// where it lies until its crews are fit (<see cref="HostRested"/>) before it goes for anything new, goes only where its crews come fit
+    /// to fight (<see cref="HostArrive"/>), and meets a fleet only where its staff gives it <see cref="HostSeek"/> in 100 or better.</summary>
+    public static string? HostOrder(World w, Nation n, NationDef d, Fleet host, ISet<string>? taken = null, string? homeAt = null, FleetSystem? staff = null)
     {
         if (w.Galaxy == null || host.Moving) return null;
         string home = homeAt ?? Border(w, n, d);
@@ -484,16 +490,22 @@ public sealed partial class NationSystem
         // sitting over a world of the Reach it has not yet taken: it stays until the world falls or it is driven off
         var own = Own(w, d); bool comesOut = ComesOut(n, d);
         if (w.Holdings.Values.Any(h => h.IsPlanet && h.SystemId == host.SystemId && Foe(w, n, h.OwnerId) && (comesOut || own.Contains(h.SystemId)))) return null;
+        // worn in the field, it goes for nothing new: it rests where it lies, as the year at anchor gives its crews back (round 3)
+        if (staff != null && !atHome && host.Readiness < HostRested) return null;
+        // its staff's chance against what stands in a system, and its crews as the voyage leaves them (null: no staff, the old reckoning)
+        int? Chance(string sys) => staff?.OddsAt(w, n.HouseId, new[] { host }, sys, seeAll: true)?.Chance;
+        bool Fit(string sys) => staff == null || staff.ReadinessOnArrival(w, host, sys) >= HostArrive;
         // an enemy fleet in its own space that it can beat is met first
         // (all of its fleets that are there or could come count: a nation that turns out its guard meets an invader with both)
         int together = d.Sorties == "never" ? w.Fleets.Values.Where(f => f.OwnerId == n.HouseId).Sum(f => f.Strength) : host.Strength;
-        var intruder = w.Fleets.Values.Where(f => !f.Moving && !f.IsAway && Foe(w, n, f.OwnerId) && own.Contains(f.SystemId) && FleetSystem.StrengthAt(w, f.OwnerId, f.SystemId) <= together)
+        var intruder = w.Fleets.Values.Where(f => !f.Moving && !f.IsAway && Foe(w, n, f.OwnerId) && own.Contains(f.SystemId)
+                && (staff == null || d.Sorties == "never" ? FleetSystem.StrengthAt(w, f.OwnerId, f.SystemId) <= together : Fit(f.SystemId) && (Chance(f.SystemId) ?? 100) >= HostSeek))
             .OrderBy(f => w.Galaxy.Hops(host.SystemId, f.SystemId) is var hp && hp >= 0 ? hp : 99).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
         if (intruder != null) return intruder.SystemId == host.SystemId ? null : intruder.SystemId;
         // else the nearest world held by the Reach, within reach of the march, whose defenders it outnumbers; the smallest first among equals.
         // A nation that does not come out goes only for worlds of its own
         var target = w.Holdings.Values.Where(h => h.IsPlanet && h.SystemId.Length > 0 && Foe(w, n, h.OwnerId) && (comesOut || own.Contains(h.SystemId)) && taken?.Contains(h.SystemId) != true && w.Galaxy.Hops(home, h.SystemId) is var reach && reach >= 0 && reach <= HostReach + (Great(n) ? GreatReach : 0)
-                && FleetSystem.StrengthAt(w, h.OwnerId, h.SystemId) < host.Strength)
+                && (staff == null ? FleetSystem.StrengthAt(w, h.OwnerId, h.SystemId) < host.Strength : Fit(h.SystemId) && (Chance(h.SystemId) ?? 100) >= HostSeek))
             .OrderBy(h => w.Galaxy.Hops(host.SystemId, h.SystemId) is var hp && hp >= 0 ? hp : 99).ThenBy(h => h.Population).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
         return target == null ? (host.SystemId == home ? null : home) : target.SystemId == host.SystemId ? null : target.SystemId;
     }

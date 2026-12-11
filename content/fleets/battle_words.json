@@ -16,7 +16,9 @@
   //   says who had the better of the round unless the round went that way: with neither edge, "win", "lose" or "even" follows it. A
   //   side's "line" is said only where it played the line (round 2, G-04). Then the hulls: "yours_lost" and "theirs_lost" ({hulls}:
   //   "the Fervent", "the Fervent and the Vigil"), "yours_hit" and "theirs_hit" ({hull}: the next hull, damaged, keeping her place),
-  //   "yours_hit_again" and "theirs_hit_again" (the same hull hit in a round after one it was hit in), "none_lost". Past tense, so a
+  //   "yours_hit_again" and "theirs_hit_again" (the same hull hit in a round after one it was hit in), "none_lost".
+  //   Round 3: "yours_taken" and "theirs_taken" (the hulls the prize crews took, apart from those sunk); "yours_grazed" (under a quarter of
+  //   her weight), "yours_hit" (to three in five) and "yours_hit_hard" (past it), and the same of theirs. Past tense, so a
   //   line reads the same for one hull or several. Picked by a hash of the battle and the round: a reloaded game tells the same battle.
   //   No hull is named like a house, a squadron, a nation or an office (round 2).
   "hullNames": {
@@ -70,8 +72,14 @@
     "they_withdraw":      ["They broke off, and your guns followed them out.", "Their fleet turned away under your parting fire."],
     "yours_lost":           ["{hulls} went down under their guns.", "Of your hulls, {hulls} broke apart and burned.", "{hulls} took too much, and went dark."],
     "theirs_lost":          ["{hulls} of theirs went down.", "Of their hulls, {hulls} broke apart and burned.", "{hulls} of theirs took too much, and went dark."],
+    "yours_taken":          ["Their prize crews took {hulls}.", "{hulls} fell to their boarders, and their prize crews took over."],
+    "theirs_taken":         ["Your prize crews took {hulls} of theirs.", "{hulls} of theirs fell to your boarders, and your prize crews took over."],
+    "yours_grazed":         ["{hull} was grazed, and kept her place.", "{hull} took a few hits, and fought on."],
+    "theirs_grazed":        ["{hull} of theirs was grazed, and kept her place.", "{hull} of theirs took a few hits, and fought on."],
     "yours_hit":            ["{hull} took hits, and kept her place.", "{hull} was hit, and fought on."],
     "theirs_hit":           ["{hull} of theirs was hit, and burned, and kept her place.", "{hull} of theirs took hits, and fought on."],
+    "yours_hit_hard":       ["{hull} was hit hard, and fought on.", "{hull} was badly hurt, and still kept her place."],
+    "theirs_hit_hard":      ["{hull} of theirs was hit hard, and burned, and fought on.", "{hull} of theirs was badly hurt, and still would not strike."],
     "yours_hit_again":      ["{hull}, already burning, was hit again, and held on.", "{hull} was hit again, and still kept her place."],
     "theirs_hit_again":     ["{hull} of theirs, already burning, was hit again, and held on.", "{hull} of theirs was hit again, and still would not strike."],
     "none_lost":          ["No hull was lost on either side.", "Neither line lost a hull."]

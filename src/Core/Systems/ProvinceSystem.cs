@@ -560,6 +560,8 @@ public static class ProvinceSystem
             if (!w.AtWar(by.Id, against.Id))
             {
                 w.Wars.Add(new War { HouseA = against.Id, HouseB = by.Id, Since = w.Turn }); w.WorldCounters[FleetSystem.WarsDeclaredCounter] = w.Counter(FleetSystem.WarsDeclaredCounter) + 1;
+                // a truce between them is broken by the house that would take the province by force: it pays, and the houses are told (round 3)
+                FleetSystem.BreakTruce(w, w.Wars[^1], by.Id, $"to take {what} by force", tell: true);
                 if (against.Id == w.Protagonist?.HouseId) w.WorldCounters[FleetSystem.WarsBegunCounter] = w.Counter(FleetSystem.WarsBegunCounter) + 1;
                 FleetSystem.RefreshWarFlags(w);
                 // the house that asked is told it has a war, and whether a peace was broken by it (the playtest of 2026-12, C13)

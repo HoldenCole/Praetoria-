@@ -59,18 +59,22 @@ public static class FreeCompanySystem
     /// <summary>Its hulls now: in its fleet while hired, at its harbour while it waits.</summary>
     public static int Hulls(World w, FreeCompany c) => FleetOf(w, c)?.Strength ?? c.Ships.Values.Sum();
 
-    /// <summary>What it asks a year: its price for the hulls it has now (rounded up), and a credit for every hull it has lost.</summary>
-    public static int Price(FreeCompanyDef d, FreeCompany c, int hulls) => (d.Price * hulls + d.Hulls - 1) / Math.Max(1, d.Hulls) + c.Scars * ScarCredits;
+    /// <summary>What it asks a year: its price for the hulls it has now, up to its full strength (rounded up; a prize given to it is its
+    /// own and costs nothing more, round 3, the war gamer's 9), and <see cref="ScarCredits"/> for every hull it has lost in its employers'
+    /// wars. Its pay is set at this when it is hired, and stays so while it serves.</summary>
+    public static int Price(FreeCompanyDef d, FreeCompany c, int hulls) => (d.Price * Math.Min(hulls, Math.Max(1, d.Hulls)) + d.Hulls - 1) / Math.Max(1, d.Hulls) + c.Scars * ScarCredits;
+    /// <summary>What a hull of its full strength is worth of its price, rounded up.</summary>
+    public static int PerHull(FreeCompanyDef d) => (d.Price + Math.Max(1, d.Hulls) - 1) / Math.Max(1, d.Hulls);
     public static int Price(World w, FreeCompanyDef d, FreeCompany c) => Price(d, c, Hulls(w, c));
 
     /// <summary>"900 a year: 900 for its 4 hulls, and 200 more for the 2 hulls it has lost in other houses' wars."</summary>
     public static string PriceSays(World w, FreeCompanyDef d, FreeCompany c)
     {
         int hulls = Hulls(w, c), whole = Price(d, c, hulls) - c.Scars * ScarCredits;
-        // more hulls than its own (prizes handed to it) are not "5 of its 3" (round 3)
+        // more hulls than its own (prizes handed to it) are not "5 of its 3", and cost nothing more (round 3)
         string of = hulls == d.Hulls ? $"{Money.Show(whole)} for its {Counted.Hulls(hulls)}"
-            : hulls > d.Hulls ? $"{Money.Show(whole)} for the {Counted.Hulls(hulls)} it has now, {hulls - d.Hulls} more than its own {d.Hulls} ({Money.Show(d.Price)} for those)"
-            : $"{Money.Show(whole)} for the {Counted.Hulls(hulls)} it has of its {d.Hulls} ({Money.Show(d.Price)} at full strength)";
+            : hulls > d.Hulls ? $"{Money.Show(whole)} for its full strength of {Counted.Hulls(d.Hulls)}, and nothing for the {Counted.Of(hulls - d.Hulls, "prize")} it was given"
+            : $"{Money.Show(whole)} for the {Counted.Hulls(hulls)} left of its {d.Hulls} ({Money.Show(d.Price)} at full strength)";
         return $"{Money.Show(Price(d, c, hulls))} a year: {of}" + (c.Scars > 0 ? $", and {Money.Show(c.Scars * ScarCredits)} more for the {Counted.Hulls(c.Scars)} it has lost in its employers' wars" : "") + ".";
     }
 
@@ -98,7 +102,16 @@ public static class FreeCompanySystem
     /// <summary>The terms, said before it is hired: what it costs and what it does.</summary>
     public static string Terms(World w, FreeCompanyDef d, FreeCompany c) =>
         $"Paid a year at a time: the first year when it is hired, which carries it through the turn of this year, and the next at the turn after that. It sails under your colours and orders and fights your battles; it keeps and fuels itself. "
-        + $"Its losses are its own: each hull lost adds {Money.Show(ScarCredits)} to its price. It leaves at the peace, the moment it is made, and may be hired again for another war. If a year's pay is not found it leaves at once, and will never serve your house again. {TemperSays(d)}";
+        + $"Its pay is set when it is hired and stays so while it serves: {Money.Show(PerHull(d))} a hull, up to its full strength of {Counted.Hulls(d.Hulls)}, and {Money.Show(ScarCredits)} more for each hull it has lost in its employers' wars. "
+        + $"A hull it loses comes off its price the next time it is hired, and {Money.Show(ScarCredits)} goes on it for the loss. It leaves at the peace {AgainstSays(w)}, the moment it is made, and may be hired again for another war. If a year's pay is not found it leaves at once, and will never serve your house again. {TemperSays(d)}";
+
+    /// <summary>The war it would be hired for, in words: "with House Meridian".</summary>
+    private static string AgainstSays(World w)
+    {
+        if (w.Protagonist?.HouseId is not { } mine) return "of the war it is hired for";
+        var foes = HiredAgainst(w, mine).Select(e => w.House(e)?.Name ?? w.Nations.FirstOrDefault(n => n.HouseId == e)?.Id ?? e).ToList();
+        return foes.Count == 0 ? "of the war it is hired for" : "with " + SenateSystem.AndList(foes);
+    }
 
     /// <summary>Will the company's pay be charged as this year turns (round 2, I-03: "I paid them and they left unpaid at once")? The hire
     /// pays the first year, which carries it through the turn of the year it was hired in; then a year's pay at each turn after, while it
@@ -157,6 +170,8 @@ public static class FreeCompanySystem
             var employer = w.House(c.HiredBy)?.Name ?? c.HiredBy;
             if (OutbidPrice(d, c) == null) return $"it serves {employer}, and a steady company does not change sides while it is paid";
             if (FleetOf(w, c) is { IsAway: true }) return "it is beyond the Reach with its employer";
+            if (FleetOf(w, c) is { } inLine && FleetSystem.InBattle(w, inLine) is { Rounds.Count: > 0 } under)
+                return $"it is fighting in the battle at {under.Place} for {employer}: a company changes sides before a shot is fired or after the battle, not between its rounds";
         }
         return house.Treasury.Credits >= cost ? null : $"the first year is {Money.Credits(cost)}, and the house has {Money.Held(house.Treasury)}";
     }
@@ -175,7 +190,7 @@ public static class FreeCompanySystem
             var old = w.House(c.HiredBy); string oldName = old?.Name ?? c.HiredBy;
             f.OwnerId = house.Id; f.LevyOf = d.Id; f.Errand = ""; f.Waypoints.Clear(); f.Orders = ""; w.Intel.Remove(f.Id);
             ReadinessBook.Begin(w, f, ReadinessBook.Raised, f.Readiness);
-            c.HiredBy = house.Id; c.Since = w.Turn; c.Pay = pay; c.Against = w.EnemiesOf(house.Id).ToList(); c.Term = 0; c.Guards = "";
+            c.HiredBy = house.Id; c.Since = w.Turn; c.Pay = pay; c.Against = HiredAgainst(w, house.Id); c.Term = 0; c.Guards = "";
             w.Log($"{d.Name} leave {oldName}'s service for {house.Name}'s, which pays {Money.Credits(pay)} a year against {oldName}'s lesser pay.");
             if (old?.Id == w.Protagonist?.HouseId) w.Tell("bad", $"{d.Name} have gone over to {house.Name}, which bid {Money.Credits(pay)} a year for them. Their {Counted.Hulls(f.Strength)} sail for {house.Name} now.", "military", house.Id);
             if (house.Id == w.Protagonist?.HouseId) w.Tell("good", $"{d.Name} leave {oldName} for your pay: {Money.Credits(pay)} a year. Their {Counted.Hulls(f.Strength)} lie at {w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId}.", "military", house.Id);
@@ -190,10 +205,11 @@ public static class FreeCompanySystem
             fleet.Recount();
             w.Fleets[fleet.Id] = fleet; c.FleetId = fleet.Id; c.Ships.Clear(); c.HullsKnown = fleet.Strength;
             ReadinessBook.Begin(w, fleet, ReadinessBook.Raised, fleet.Readiness);
-            c.HiredBy = house.Id; c.Since = w.Turn; c.Pay = pay; c.Against = w.EnemiesOf(house.Id).ToList(); c.Term = 0; c.Guards = "";
+            c.HiredBy = house.Id; c.Since = w.Turn; c.Pay = pay; c.Against = HiredAgainst(w, house.Id); c.Term = 0; c.Guards = "";
             w.Log($"{house.Name} hires {d.Name}, {Counted.Hulls(fleet.Strength)} under Captain {d.Captain}, for {Money.Credits(pay)} a year. They wait at {Harbour(w, d)} for orders.");
         }
         w.WorldCounters["free_companies_hired"] = w.Counter("free_companies_hired") + 1;
+        WarLedger.Wages(w, house.Id, pay, c.Against);   // the first year's pay is a cost of the war it was hired for (round 3, the war gamer's 11)
         FleetSystem.RefreshAdmiralFlags(w);
     }
 
@@ -216,6 +232,15 @@ public static class FreeCompanySystem
         w.Log($"{house.Name} hires {d.Name}, {Counted.Hulls(fleet.Strength)} under Captain {d.Captain}, for {Counted.Years(years)} at {Money.Credits(pay)} a year, to guard {where}.");
         w.WorldCounters["free_companies_hired"] = w.Counter("free_companies_hired") + 1; w.WorldCounters["free_companies_hired_at_peace"] = w.Counter("free_companies_hired_at_peace") + 1;
         FleetSystem.RefreshAdmiralFlags(w);
+    }
+
+    /// <summary>The war a company is hired for: the house's own wars with other houses (a war beyond the Reach that every house is in is not
+    /// one the company was hired for, round 3: "the Widows left at the peace, but Callow's and the Grey Wake stayed a year", kept by the
+    /// Vashti war); a house in no war of its own hires it for the war beyond.</summary>
+    public static List<string> HiredAgainst(World w, string houseId)
+    {
+        var own = w.Wars.Where(x => x.Involves(houseId)).Select(x => x.Other(houseId)).Distinct().OrderBy(h => h, StringComparer.Ordinal).ToList();
+        return own.Count > 0 ? own : w.EnemiesOf(houseId).ToList();
     }
 
     /// <summary>Is the company's employer still at war with any of the enemies it was hired against? (A company hired before it kept them:
@@ -313,6 +338,7 @@ public static class FreeCompanySystem
                 if (employer.Id != mine && employer.Treasury.Credits < c.Pay * OthersKeepYears) { Leave(w, d, c, $"{employer.Name} would not spend the last of its treasury on its pay"); continue; }
                 if (employer.Treasury.Credits < c.Pay) { Leave(w, d, c, $"its pay of {Money.Credits(c.Pay)} was not found", spurned: true); continue; }
                 using (Praetoria.Core.Diagnostics.Perf.Time("book:freepay")) employer.Treasury.Credits -= c.Pay;   // quiet: the pay is a line of the year's known outgoings (HouseAccounts.Keeps), booked with the fleets' keep
+                if (c.Term == 0) WarLedger.Wages(w, employer.Id, c.Pay, c.Against);   // and a cost of the war it was hired for
             }
             else
             {

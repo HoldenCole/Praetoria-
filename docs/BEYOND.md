@@ -1163,13 +1163,28 @@ are written as events. The refusals say why: the nation is off the map (send an 
 fleet is not at the door (and where the door is), or nothing of theirs is there. The counter `strikes_across_the_march` counts them.
 
 ### A host that will not come on says why
-A host fit to march (strong, supplied and rested enough) that passes over the nearest world of the Reach in its reach because more
-hulls stand guard there than it will face says so, once a year a host (`HeldOff`, `SayHeldOff`): "The Ardent host turns aside from
-Drydock Nine, where 9 hulls of the Reach stand guard against its 7, and makes for Cinderfall instead", or "The Ardent host, 7 hulls,
-waits at Khal Orda: the 9 hulls of the Reach over Drydock Nine are more than it will face". The player is told when the world or the
-guard is theirs, with the way to go at it: from the door, a strike across the march. What makes a host go for a guarded world is
-unchanged (it comes on only where it outnumbers the guard, as `HostOrder` reckons it): the line says why it waits, the strike lets the
-player go to it.
+A host fit to march (strong, supplied and rested enough) that passes over the nearest world of the Reach in its reach because of the
+hulls that stand guard there says so, once a year a host (`HeldOff`, `SayHeldOff`), with its staff's odds: "The Ardent host turns
+aside from Drydock Nine, where 9 hulls of the Reach stand guard: against them its staff gives it 41 in 100, and it goes at no less
+than 60. It makes for Cinderfall instead", or "The Ardent host, 7 hulls, waits at Khal Orda: 9 hulls of the Reach stand guard over
+Drydock Nine: against them its staff gives it 41 in 100, and it goes at no less than 60". The player is told when the world or the
+guard is theirs, with the way to go at it: from the door, a strike across the march.
+
+**What makes a host go** (round 3, the war gamer: hosts and houses "march into fortresses at readiness 0 to 10 and lose at 98 or 99 in
+100"): a host goes for a fleet or a world only where its staff gives it 60 in 100 or more (`NationSystem.HostSeek`, by `OddsAt`
+seeing every fleet there and the allied fleets bound for it) and its crews would come at readiness 50 or more after the jumps of the
+voyage (`HostArrive`, `FleetSystem.ReadinessOnArrival`). A host worn in the field, under 60, goes for nothing new: it rests where it
+lies until it is fit. An invasion's host is held to the same: it rests under 60, waits short of a world its staff gives it under 60
+at (and says so once a year, counter `invasion_held_off`), and otherwise sails for the world, or for the farthest stage of its way it
+can reach fit. docs/MILITARY.md, "The war, round 3", has the houses' side of it and the measure.
+
+### Whose triumph
+The triumph of a war beyond goes to the house whose fleets won it, by the war's own tally (`NationSystem.Victor`): the house with the
+most points to the Reach written against its name in the war's record, from its battles, the worlds it took or freed, its sacks and
+the host it beat. A tie goes to the house with more battles and worlds won, then to the one whose points came last. A host beaten is
+counted to whoever beat it, and an invasion beaten that year is written before the war is reckoned, so the nation sues in the same
+year. Before round 3 it went to the house with the most battles won, whatever the tally said (the war gamer: the triumph to a house
+with one battle, while his fleets had won the war).
 
 ### The chair's peace, the one promised
 One reckoning of what losing a war beyond costs the Reach (`NationSystem.LossTerms`), read by the Beyond tab, the chair's box and the

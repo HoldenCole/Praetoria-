@@ -712,11 +712,17 @@ no house.
   becomes a fleet of the house (`Fleet.Company`) at its harbour, ready 90, and takes the house's orders like any fleet; its
   captain stands as its admiral in battle (`FreeCompanySystem.CaptainFactor`, the admiral's reckoning). It keeps and fuels
   itself, is never the house's to rename, refit, lay up, merge, detach or give an admiral, and does not sail beyond the Reach.
-  Its pay is a line of the year's known outgoings, so the forecast agrees with what is paid.
-- **Its losses are its own:** each hull lost adds 100 a year to its price (`ScarCredits`), and its price is for the hulls it has.
+  Its pay is a line of the year's known outgoings, so the forecast agrees with what is paid, and a cost of the war it was hired
+  for: the war's page, its victory card and the chronicle count it in the war's credits, and say how much of them was wages
+  (`WarLedger.Wages`, round 3).
+- **Its losses are its own:** each hull lost adds 100 a year to its price (`ScarCredits`), and its price is for the hulls it has, up
+  to its full strength: a prize given to it is its own and costs nothing more (round 3). Its pay is set when it is hired and stays so
+  while it serves; the terms say so, with what a hull is worth of it (`FreeCompanySystem.PerHull`).
   Waiting at its harbour it rebuilds a hull a year, and a scar fades every four years.
 - **It leaves** at the peace of the war it was hired for, at the turn, with a line, and its pay stops (round 1, J-11: another war
-  of the house does not keep it); when the house is no more, when a law forbids hired companies, or the year its pay is not
+  of the house does not keep it). The war it is hired for is the house's own wars with other houses; only a house in none is hiring
+  it for a war beyond the Reach (round 3, `HiredAgainst`: a war with the Vashti that every house was in kept two companies a year
+  past the peace they were hired for); when the house is no more, when a law forbids hired companies, or the year its pay is not
   found; unpaid, it never serves that house again. Destroyed, its captain goes home to build again.
 - **Hired at peace to guard** (J-13, `HireFreeCompanyToGuardCommand`): for a term of one to five years, at half as much again as
   in a war, to hold a system of the house or one within two lanes of it; it sails there and holds it (an enemy or a raider that
@@ -724,7 +730,9 @@ no house.
 - **Its captain** (J-10) is named on its card and fights as its admiral; the list says how far each company lies from your
   nearest world, in lanes and the season it would come there (J-14, `FreeCompanySystem.Reach`).
 - **It changes sides if outbid:** a greedy company goes to a house that bids a quarter more than its pay, a fickle one for a
-  tenth more; a steady one never does. The house it leaves is told.
+  tenth more; a steady one never does. The house it leaves is told. Hired away from a battle joined before its first round, it
+  leaves the enemy's line for its new employer's (see "Reinforcements"); once a round is fought it cannot be hired away until the
+  battle is over, and the refusal says why.
 - **Other houses hire by a simple rule** (`HireForOthers`): a house of the Reach at war whose navy is under three quarters of
   its strongest enemy's, with no company yet and five years of the price in its treasury, hires the cheapest free company; with
   none free, it outbids its enemy for one that will change sides. One company a house. It lets its company go (and may hire it
@@ -739,7 +747,7 @@ no house.
 ### What is not built
 
 - A company's captain is not a character of the court: it has no portrait, no life and no house.
-- A company does not change sides in the middle of a battle, and it has no loyalty of its own beyond its pay.
+- A company does not change sides between the rounds of a battle, and it has no loyalty of its own beyond its pay.
 - The staff's estimate before a war does not reckon the enemy's fuel.
 
 ## A battle in three rounds
@@ -1360,6 +1368,128 @@ battle), `siege_broken:<holding>` (the year its siege was broken) and `host_held
 Expeditions against the foreign nations (docs/FOREIGN_NATIONS.md) fight with this same math: `FleetSystem.PowerOf` for
 the fleet, the house's flag factor, the nation's committed strength on the other side. Victories abroad count for
 valour and the Achilles like victories at home; a commander at the front risks the same doubled death.
+
+## The war, round 3
+
+Round 3 of the persona loop (the war gamer's report, and the war items of the strategy player's, the reader's and the politician's).
+The rule in each case, what it fixed, and where it lives. Tests: `tests/R3WarTests.cs`, one or more a rule.
+
+### Reinforcements
+A battle's line is every fleet of its house that stands in the system, and no other (`FleetSystem.Muster`, called before every
+round, after an order that may move a fleet into a battle or out of it, and when a battle waits over the turn of the year).
+
+- **Before the first round** the lines are drawn again with the fleets there now, and the staff's chance with them: a fleet that
+  sails in is in the line, and the opening odds are the odds of the battle as it will be fought.
+- **After a round** a fleet that comes joins the end of its line (its hulls are lost last) and is counted in every round after, each
+  time; the battle's notes and the window say so ("The Third Squadron joined House Aurelian's line after round 1, 4 hulls"). The opening odds stand:
+  they are the odds the battle was joined at, and the window and the record say them as that.
+- **A fleet that goes** takes the hulls of it not yet lost out of the line. A side with no hull left before a shot is fired has no
+  battle: it is struck out.
+- **A free company hired away** before the first round leaves the enemy's line for its new employer's ("changed sides before a shot
+  was fired"); once a round is fought it cannot be hired away until the battle is over.
+- **A battle carried over the year** (left unfought, "A battle left unfought waits a year") takes the fleets that sailed into it.
+- **Losses fall on the fleets of the line** hull by hull, as the rounds named them, so the fleets' cards, the result and the record
+  agree on whose hulls were lost.
+
+The window says the rule in its note: a fleet of yours that comes while the battle stands joins your line and fights in every
+round after it; a company hired away before a shot is fired leaves the other line for yours.
+
+### Who leads a battle
+A line is led by the commander set to command from the flag, where one is in it (the house's choice); else by the best tactician in
+it, admiral, captain or a free company's own captain; on a tie by the one with the more hulls under them (`FleetSystem.Lead`). The
+others command their own ships under the one who leads, and the window names them. A commander who falls is followed by the best
+left. Before, the commander of the largest fleet led, whoever else stood in the line ("Captain Idris Callow, tactics 3, leads 21 hulls
+while Bryn Ashe, 6, and Kessa, 4 and set as the flag, are present"). The window, the sums, the record and the chronicle all read it
+from `Lead`, so they agree; with no commander in the line the side is led by "the flag", its captains' own choice.
+
+### The war's cost, and the year ahead
+- **The war's cost counts the companies' wages.** A company's first year is booked to the war it was hired for when it is hired, and
+  each year after as it is paid (`WarLedger.Wages`, `WarYear.WagesA/B`). The war's page, its victory card and the chronicle count them
+  in the credits, and say how much was wages ("It cost 7,400 credits and 30 helium-3 (6,000 of it the wages of free companies)").
+- **The year ahead counts the slips.** Hulls the yards will launch as the year turns are kept from that turn, so their keep is a line
+  of the year ahead: "2 frigates from the slips at Aurelia Prime" (`FleetSystem.Launching`, `Economy.FleetLines`). Laying down hulls
+  moves the forecast, and the turn no longer books "The fleets cost more than foretold" for them.
+- **Prizes are the house's.** Hulls taken by prize crews go to the house's own largest fleet there, never a company's or a levy's;
+  with none there they crew a squadron of their own at readiness 40 (`TakePrizes`). A company's pay does not rise on a prize.
+
+### A truce broken, whichever way
+A war begun against a truce is a breach whichever way it began: a declaration, or a house that stood to keep a world or province it
+was asked for and was taken at its word (`ProvinceSystem.Resolve`). The house that broke it pays (3 legitimacy, and every head thinks
+10 the less of its head), the war records who broke it and why (`War.TruceBrokenBy`, `BrokeTruceWhy`: "to take Cinderfall by force"),
+and the player's house is told when it is either party (`FleetSystem.BreakTruce`). Before, a truce binding to year 23 could end in a
+war in year 20 with no reason and no cost.
+
+### The offices of war
+- **The Admiral of the Reach commands something.** An Admiralty with no office squadron left is given one again: two years after the
+  last office hull is lost, the state's yards launch the Reach Squadron (the Imperial Home Fleet under a throne) at the capital, three
+  frigates and a cruiser at readiness 50, under the Admiral's colours (`OfficeSystem.Rebuild`, docs/SENATE.md, "The offices of the
+  Reach"). The Service tab lists the squadrons the office commands.
+- **Nobody outranks the Admiral of the Reach:** the officer's loyalty test ("your superior asks ...") is not put to a holder of the
+  Admiralty (`the_loyalty_test`, a `charFlag` condition on `office:admiral`).
+- **A recall** counts the hulls the general commands as the general's card does, and says how many of their crews would follow a
+  march, beside what a march takes (`Questions` recall body).
+- **A crisis that takes nothing each year** says what it is: its cost was paid when it broke out, and while it stands it keeps the
+  realm from mending (`CrisisFacts`), not "Nothing more of itself".
+
+### Houses that fight battles they can win
+The owner's war is "math + skills + rng"; round 3 found the houses throwing fleets away (the war gamer: 99 in 100 against them, again
+and again). Measured with `praetoria battles` (`src/Tools/BattlesProbe.cs`: the battles of passive games, banded by the favourite's
+chance at the staff's reckoning), the three starts, seeds 1 to 3, 20 years each, difficulty 1.5, invasions often:
+
+| | battles | of them against a power from outside | 50 to 59 | 60 to 80 | 81 to 94 | 95 to 100 | attackers at readiness 20 or less | attackers beaten |
+|---|---|---|---|---|---|---|---|---|
+| before | 148 | 121 | 12 | 20 | 26 | 90 | 7 | 37 |
+| after | 62 | 45 | 4 | 7 | 4 | 47 | 1 | 6 |
+
+Fewer battles are fought, and far fewer thrown away: the attackers beaten fall from 37 to 6, and the hopeless raids at 1 in 100 are
+gone. What the houses and nations weigh now (each with the staff's own `OddsAt`, seeing every fleet there, and `ReadinessOnArrival`, the
+readiness a fleet will have when it comes, after the jumps of the voyage):
+
+- **A host** of a nation at war goes for a fleet or a world only where its staff gives it 60 in 100 or more (`NationSystem.HostSeek`)
+  and its crews would come at readiness 50 or more (`HostArrive`). Worn in the field (under 60) it goes for nothing new and rests where
+  it lies. A host that will not come on says why, with the odds: "waits at Khal Orda: 9 hulls of the Reach stand guard over Drydock
+  Nine: against them its staff gives it 41 in 100, and it goes at no less than 60" (`HeldOff`, `SayHeldOff`).
+- **An invasion host** rests under readiness 60, waits short of a world its staff gives it under 60 at and says so once a year
+  (counter `invasion_held_off`), and otherwise sails for the world, or for the farthest stage of the way it can reach fit.
+- **A house's expedition** ("to raid") sails only where its crews would come fit, its way is not through a battle it would lose
+  (`NpcAi.WayClear`), and its head reckons 40 in 100 or more there. A head who misjudges reckons the odds 25 better than they are
+  (`NpcAi.MisjudgeBy`), never more: a misjudgement costs battles at 15 to 40 in 100, not at 1.
+- **A garrison that would be thrown away falls back.** Where an enemy is bound for a system or passing through it, and the house's
+  fleets there would have under 10 in 100 against it (with the enemy's readiness on arrival), they fall back on the house's strongest
+  world not threatened, or a friendly world near (`NpcAi.FallBack`, counter `npc_fell_back_before_a_host`). A fleet holding to fight
+  or pinned stays.
+
+What is left at 95 and over is mostly invasion hosts meeting a province's levy of one or two hulls raised that same year in its way,
+and the passive player's fleets in the probe; a levy raised in a host's path cannot fall back the year it is raised.
+
+### The staff's odds in the Move drawer
+Sailing into an enemy fleet, the Move drawer gives the staff's odds where the course meets it ("At Khal Orda: House Vane have 6
+hulls there. With 9 hulls of yours the staff gives you 71 in 100: the day should be yours."), or where a holding enemy on the way would stop the fleet and fight it there ("It would be stopped at
+Saltmere on its way, and fight there: ...") (`StaffEstimate.Odds`).
+
+### The rest of the war's bookkeeping
+- **The triumph** goes to the house whose fleets won the war by the war's own tally (docs/BEYOND.md, "Whose triumph").
+- **A campaign ends when its object is taken**: "Cinderfall is yours, and the campaign on it is done ... Name another object to open a
+  new one." A campaign ended by a peace names the house the war was fought with, never the house that holds the object.
+- **The beaten present no bill.** A side behind in the war's score has its bill for what was sacked struck out of the peace, by any
+  margin (`VentureSystem.Beaten`; before, only by the margin a cession asks: "You pay House Pallas 300 credits for the blockade
+  lifted", to the house the war gamer had besieged and beaten). docs/ECONOMY_MARKET.md says the same.
+- **A purse at 0 in 100 is not offered**, and a way that cannot be had says so in its tooltip, not "0 in 100 that it falls".
+- **A fleet's merge list** leaves out levies, companies and fleets held by office: they are never folded in.
+- **Every peace says what it does**: a tribute keeps each side in what it holds, as a white peace does, and every term names the free
+  companies the peace sends home ("The Grey Wake (yours) leaves at the peace, its war over.", `HousePeace.CompaniesLeave`).
+- **The report of a conquered world** comes only for a world with people on it, and its council comes before the house's officers,
+  not up to a flagship that may have sailed. The fuel planner says a navy under two hulls burns nothing, where it once read "1 → 0".
+- **The short readiness form adds up**: it starts where the account does, names the two largest causes, and sums the rest in one
+  figure ("from 60 in year 6: a refit +79, rest and drill at anchor +34 and 4 other causes −131"), so the figures add to the readiness
+  now (`ReadinessBook.Short`; the war gamer's "42: a refit +79, rest and drill at anchor +34" did not).
+- **The map's odds are the battle's**: the order bar on the map, the staff's odds of a voyage and the AI's reckoning (`OddsAt`) count
+  the two leaders' tactics as the rounds strike with them (`ChanceWith`), and the guns of the Reach behind a side against a power from
+  outside for the player's staff as for the AI's, so the map, the forecast and the battle window give one figure for the same fight.
+- **A fleet ahead of its time** is "(early)", not "(delayed)"; a yard's row says the classes it can build; tooltips break their lines.
+- **The battle's prose follows the sums**: hulls sunk and taken said apart, as the result counts them; damage said as hard as it was
+  ("grazed", "hit", "hit hard"; "hit again" only where she carried damage into the round); a hull left burning is lost "when the rounds were done", and one hull of a side has no
+  line to give way; a round that struck nothing says no hull was hit. The Butcher's Bill comes only when the house lost hulls (`our_hulls_lost`).
 
 ## Expeditions at peace (2026-12-06)
 

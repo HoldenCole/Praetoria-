@@ -112,6 +112,11 @@ a kinsman of the rank, when the house falls — and the Admiralty is lost for **
 war with the chair (legitimacy −6, the fleets return to the chair). The Emperor holds every office by the throne. Rivals
 move commissions for themselves when an office is vacant or held by a house they hate or fight. The Reach Squadron (three
 frigates and a cruiser at the capital) is the office fleet of the fractured stars; the Imperial Home Fleet of the Imperium.
+An Admiralty with no office hull left is a command of nothing, so the state builds it again: two years after the last office hull
+is lost, the state's yards launch the squadron again at the capital, at readiness 50, under the Admiral's colours, and the holder is
+told (`OfficeSystem.Rebuild`, counter `office_fleet_gone`; round 3, the war gamer: "the Admiral of the Reach commands nothing"). The
+Service tab lists the squadrons the office commands. Nobody outranks the Admiral of the Reach: the officer's loyalty test ("your
+superior asks ...") is not put to the holder.
 
 Flags: `holds_office:<id>`, `office_granted`, `office_lost`, `treason`, `office_vacant:<id>`; counter `offices_granted`.
 Five events in `content/events/offices.json`, among them *The Admiral's Temptation* — the design's classic arc: the fleet

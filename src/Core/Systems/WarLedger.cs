@@ -140,6 +140,22 @@ public static class WarLedger
         }
     }
 
+    /// <summary>The wages of a free company hired for a war, as they are paid (the first year at the hire, then a year at each turn): booked to
+    /// the war the company was hired for, in the year's credits with the keep of the fleets, so the war's page, its victory card and the
+    /// chronicle count them (docs/MILITARY.md, "Free companies"). Hired against more than one enemy, the wages are shared as the keep is.</summary>
+    public static void Wages(World w, string houseId, int credits, IReadOnlyCollection<string> against)
+    {
+        if (credits <= 0) return;
+        var wars = w.Wars.Where(x => x.Involves(houseId) && (against.Count == 0 || against.Contains(x.Other(houseId)))).OrderBy(x => x.Since).ToList();
+        if (wars.Count == 0) return;   // hired for a war beyond the Reach, which keeps no account of credits
+        for (int i = 0; i < wars.Count; i++)
+        {
+            int c = credits / wars.Count + (i == 0 ? credits % wars.Count : 0);
+            var y = Year(w, wars[i]);
+            if (houseId == wars[i].HouseA) { y.CreditsA += c; y.WagesA += c; } else { y.CreditsB += c; y.WagesB += c; }
+        }
+    }
+
     /// <summary>The year turns: every standing war's account for it is closed with the score as it stands, and the next is opened.
     /// Safe to call more than once in a year.</summary>
     public static void Close(World w)
@@ -217,7 +233,7 @@ public static class WarLedger
         foreach (var y in war.Years)
         {
             t.Battles += y.Battles; t.WonA += y.WonA; t.WonB += y.WonB; t.LostA += y.LostA; t.LostB += y.LostB; t.TakenA += y.TakenA; t.TakenB += y.TakenB;
-            t.CreditsA += y.CreditsA; t.CreditsB += y.CreditsB; t.FuelA += y.FuelA; t.FuelB += y.FuelB; t.Changed.AddRange(y.Changed);
+            t.CreditsA += y.CreditsA; t.CreditsB += y.CreditsB; t.WagesA += y.WagesA; t.WagesB += y.WagesB; t.FuelA += y.FuelA; t.FuelB += y.FuelB; t.Changed.AddRange(y.Changed);
             t.StormsA += y.StormsA; t.StormsB += y.StormsB; t.CarriedA += y.CarriedA; t.CarriedB += y.CarriedB; t.StormLostA += y.StormLostA; t.StormLostB += y.StormLostB; t.Events.AddRange(y.Events);
             foreach (var id in y.ServedA) if (!t.ServedA.Contains(id)) t.ServedA.Add(id);
             foreach (var id in y.ServedB) if (!t.ServedB.Contains(id)) t.ServedB.Add(id);
@@ -310,9 +326,10 @@ public static class WarLedger
     private static string CostSay(World w, War war, WarYear y, string a, bool mine)
     {
         bool first = a == war.HouseA; int ca = first ? y.CreditsA : y.CreditsB, fa = first ? y.FuelA : y.FuelB, cb = first ? y.CreditsB : y.CreditsA, fb = first ? y.FuelB : y.FuelA;
-        string One(int c, int f) => $"{(c > 0 ? Money.Credits(c) : "no credits")} and {(f > 0 ? f.ToString() : "no")} helium-3";
-        if (mine) return ca + fa == 0 ? "" : $"It cost {One(ca, fa)}{((first ? y.SharedA : y.SharedB) ? ", the keep of your fleets being shared between your wars" : "")}.";
-        return ca + fa + cb + fb == 0 ? "" : $"It cost {Nm(w, war, a)} {One(ca, fa)}, and {Nm(w, war, war.Other(a))} {One(cb, fb)}.";
+        int wa = first ? y.WagesA : y.WagesB, wb = first ? y.WagesB : y.WagesA;
+        string One(int c, int f, int wages) => $"{(c > 0 ? Money.Credits(c) : "no credits")} and {(f > 0 ? f.ToString() : "no")} helium-3" + (wages > 0 ? $" ({Money.Show(wages)} of it the wages of free companies)" : "");
+        if (mine) return ca + fa == 0 ? "" : $"It cost {One(ca, fa, wa)}{((first ? y.SharedA : y.SharedB) ? ", the keep of your fleets being shared between your wars" : "")}.";
+        return ca + fa + cb + fb == 0 ? "" : $"It cost {Nm(w, war, a)} {One(ca, fa, wa)}, and {Nm(w, war, war.Other(a))} {One(cb, fb, wb)}.";
     }
 
     /// <summary>One year of a war as a paragraph, for the house that reads it (docs/PLAYTHROUGH.md, Hard): "The war with House Oriel,

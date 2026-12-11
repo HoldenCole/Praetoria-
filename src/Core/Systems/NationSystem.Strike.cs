@@ -50,8 +50,9 @@ public sealed partial class NationSystem
     }
 
     /// <summary>The world of the Reach a fit host would have gone for, nearest first, that it passes over because more stand guard there than
-    /// it will face; null when it goes for the nearest, or has none in reach. For the line that says why a host turns aside or waits.</summary>
-    public static (Holding world, int guard)? HeldOff(World w, Nation n, NationDef d, Fleet host)
+    /// it will face: by its staff's chance, below <see cref="HostSeek"/> in 100 (round 3), or without a staff by the hulls. Null when it goes
+    /// for the nearest, or has none in reach. For the line that says why a host turns aside or waits.</summary>
+    public static (Holding world, int guard, int chance)? HeldOff(World w, Nation n, NationDef d, Fleet host, FleetSystem? staff = null)
     {
         var g = w.Galaxy; if (g == null || host.Moving || IsGuard(n, host) || host.Id == n.Invasion || !n.AtWar) return null;
         if (host.Strength < HostLeast || host.Supply < HostSupplied || host.Readiness < HostRested || w.Counter(SortieKey(host)) > 0) return null;
@@ -61,7 +62,13 @@ public sealed partial class NationSystem
             .OrderBy(h => g.Hops(host.SystemId, h.SystemId) is var hp && hp >= 0 ? hp : 99).ThenBy(h => h.Population).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
         if (first == null) return null;
         int guard = FleetSystem.StrengthAt(w, first.OwnerId, first.SystemId);   // the measure the host's order takes (HostOrder)
-        return guard >= host.Strength ? (first, guard) : null;
+        if (staff != null)
+        {
+            if (staff.ReadinessOnArrival(w, host, first.SystemId) < HostArrive) return null;   // out of its crews' reach: not held off by the guard
+            int chance = staff.OddsAt(w, n.HouseId, new[] { host }, first.SystemId, seeAll: true)?.Chance ?? 100;
+            return chance < HostSeek ? (first, w.Fleets.Values.Where(f => !f.Moving && !f.IsAway && f.SystemId == first.SystemId && Foe(w, n, f.OwnerId)).Sum(f => f.Strength), chance) : null;
+        }
+        return guard >= host.Strength ? (first, guard, -1) : null;
     }
 
     private static string HeldOffKey(Fleet f) => "host_held_off:" + f.Id;
@@ -69,14 +76,16 @@ public sealed partial class NationSystem
     /// <summary>Say why a host does not come on (round 2, H-12: "the host sat two jumps from Drydock Nine for a whole year and never came while
     /// my fleet was there"): it turns aside to another world, or waits at its march, because the world it would have gone for is guarded by
     /// more than it will face. Once a year a host; the player is told when the guard is theirs or the world is.</summary>
-    private static void SayHeldOff(World w, Nation n, NationDef d, Fleet host, string? to)
+    private static void SayHeldOff(World w, Nation n, NationDef d, Fleet host, string? to, FleetSystem? staff = null)
     {
-        if (HeldOff(w, n, d, host) is not { } off || w.Counter(HeldOffKey(host)) == w.Turn) return;
+        if (HeldOff(w, n, d, host, staff) is not { } off || w.Counter(HeldOffKey(host)) == w.Turn) return;
         w.WorldCounters[HeldOffKey(host)] = w.Turn;
         string at = w.Galaxy!.System(host.SystemId)?.Name ?? host.SystemId, place = off.world.Name;
         bool turns = to != null && to != host.SystemId && to != off.world.SystemId;
+        string odds = off.chance >= 0 ? $": against them its staff gives it {off.chance} in 100, and it goes at no less than {HostSeek}" : "";
         string text = turns
-            ? $"{host.Name} turns aside from {place}, where {Counted.Hulls(off.guard)} of the Reach stand guard against its {host.Strength}, and makes for {w.Galaxy.System(to!)?.Name ?? to} instead."
+            ? $"{host.Name} turns aside from {place}, where {Counted.Hulls(off.guard)} of the Reach stand guard against its {host.Strength}{odds}, and makes for {w.Galaxy.System(to!)?.Name ?? to} instead."
+            : off.chance >= 0 ? $"{host.Name}, {Counted.Hulls(host.Strength)}, waits at {at}: {Counted.Hulls(off.guard)} of the Reach stand guard over {place}{odds}."
             : $"{host.Name}, {Counted.Hulls(host.Strength)}, waits at {at}: the {Counted.Hulls(off.guard)} of the Reach over {place} are more than it will face.";
         w.Log(text);
         if (w.Protagonist?.HouseId is { } mine && (off.world.OwnerId == mine || FleetSystem.StrengthAt(w, mine, off.world.SystemId) > 0))

@@ -94,13 +94,44 @@ public static class BattleProse
         // for 0.0 damage)
         double struckMine = viewerAttacks ? r.AttackerStruck : r.DefenderStruck, struckTheirs = viewerAttacks ? r.DefenderStruck : r.AttackerStruck;
         string Names(IReadOnlyList<string> all, int from, int n) => Hulls(all.Skip(from).Take(n).ToList());
-        if (lostMine > 0) { var h = Names(myNames, myLostBefore, lostMine); parts.Add(h.Length > 0 ? Cap(Pick(words, "yours_lost", seed).Replace("{hulls}", h)) : $"You lost {Counted.Hulls(lostMine)}."); }
-        if (lostTheirs > 0) { var h = Names(theirNames, theirLostBefore, lostTheirs); parts.Add(h.Length > 0 ? Cap(Pick(words, "theirs_lost", seed).Replace("{hulls}", h)) : $"They lost {Counted.Hulls(lostTheirs)}."); }
+        // the hulls lost in the round, sunk and taken apart: the last of those lost in it are the ones the other side's prize crews took,
+        // as the result and the record count them (round 3, the war gamer: "Their prize crews took 1 hull of yours", then "3 of yours sunk")
+        void Lost(string side, IReadOnlyList<string> names, int before, int lost, int taken, string you)
+        {
+            if (lost <= 0) return;
+            taken = Math.Clamp(taken, 0, lost); int sunk = lost - taken;
+            if (sunk > 0) { var h = Names(names, before, sunk); parts.Add(h.Length > 0 ? Cap(Pick(words, side + "_lost", seed).Replace("{hulls}", h)) : $"{you} lost {Counted.Hulls(sunk)}."); }
+            if (taken > 0)
+            {
+                var h = Names(names, before + sunk, taken); string key = side + "_taken";
+                parts.Add(h.Length > 0 && words.Rounds.ContainsKey(key) ? Cap(Pick(words, key, seed).Replace("{hulls}", h)) : $"{(side == "yours" ? "Their" : "Your")} prize crews took {Counted.Hulls(taken)}.");
+            }
+        }
+        Lost("yours", myNames, myLostBefore, lostMine, viewerAttacks ? r.DefenderPrizes : r.AttackerPrizes, "You");
+        Lost("theirs", theirNames, theirLostBefore, lostTheirs, viewerAttacks ? r.AttackerPrizes : r.DefenderPrizes, "They");
         if (lostMine == 0 && lostTheirs == 0) parts.Add(Pick(words, "none_lost", seed));
-        // the hull carrying damage after the round: hit again where it carried damage into it and none of the side was lost
-        string Hit(string side, double before, int lost) => before > 0.005 && lost == 0 && words.Rounds.ContainsKey(side + "_hit_again") ? side + "_hit_again" : side + "_hit";
-        if (dmgMine > 0 && struckMine > 0.005 && myLostBefore + lostMine < myNames.Count && myNames[myLostBefore + lostMine] is { Length: > 0 } hm) parts.Add(Cap(Pick(words, Hit("yours", myDamageBefore, lostMine), seed).Replace("{hull}", "the " + hm)));
-        if (dmgTheirs > 0 && struckTheirs > 0.005 && theirLostBefore + lostTheirs < theirNames.Count && theirNames[theirLostBefore + lostTheirs] is { Length: > 0 } ht) parts.Add(Cap(Pick(words, Hit("theirs", theirDamageBefore, lostTheirs), seed).Replace("{hull}", "the " + ht)));
+        // the hull carrying damage after the round, said as hard as it was hit (round 3, the war gamer: "was hit hard" for 0.4 of a 5.5 hull,
+        // "hit again" for nothing): grazed under a quarter of what she weighs, hit to three in five, hit hard past it; hit again only where
+        // she carried damage into the round, none of her side was lost and the round added a twentieth of her weight or more
+        double weightMine = viewerAttacks ? r.AttackerHullWeight : r.DefenderHullWeight, weightTheirs = viewerAttacks ? r.DefenderHullWeight : r.AttackerHullWeight;
+        string Hit(string side, double before, int lost, double after, double weight)
+        {
+            string Has(string key, string fallback) => words.Rounds.ContainsKey(key) ? key : fallback;
+            bool again = before > 0.005 && lost == 0;
+            if (weight <= 0) return again ? Has(side + "_hit_again", side + "_hit") : side + "_hit";   // a round of a save from before, without the weight
+            if (again) return (after - before) / weight < 0.05 ? "" : Has(side + "_hit_again", side + "_hit");
+            double share = after / weight;
+            return share < 0.25 ? Has(side + "_grazed", side + "_hit") : share < 0.6 ? side + "_hit" : Has(side + "_hit_hard", side + "_hit");
+        }
+        // and only where the round struck at all (a round that struck nothing says no hull was hit)
+        void Damaged(string side, IReadOnlyList<string> names, int at, double before, int lost, double after, double weight, double struck)
+        {
+            if (after <= 0 || struck <= 0.005 || at >= names.Count || names[at] is not { Length: > 0 } hull) return;
+            string key = Hit(side, before, lost, after, weight); if (key.Length == 0) return;
+            parts.Add(Cap(Pick(words, key, seed).Replace("{hull}", "the " + hull)));
+        }
+        Damaged("yours", myNames, myLostBefore + lostMine, myDamageBefore, lostMine, dmgMine, weightMine, struckMine);
+        Damaged("theirs", theirNames, theirLostBefore + lostTheirs, theirDamageBefore, lostTheirs, dmgTheirs, weightTheirs, struckTheirs);
         return string.Join(" ", parts.Where(p => p.Length > 0));
     }
 

@@ -47,8 +47,10 @@ public sealed partial class NationSystem
         };
     }
 
-    /// <summary>The year's invasions: one that is over is struck out, and on Hard and Often a new one comes when its year has come.</summary>
-    private void Invasions(World w)
+    /// <summary>An invasion that is over is struck out: its host destroyed, or spent without taking the world it came for. The points of
+    /// its beating go to the house that beat it (docs/BEYOND.md, "Whose triumph"). Run before the wars are reckoned, so the nation sues in
+    /// the year it is beaten.</summary>
+    private void Beaten(World w)
     {
         if (w.Galaxy == null) return;
         foreach (var n in w.Nations.Where(n => n.Invasion.Length > 0).OrderBy(n => n.Id, StringComparer.Ordinal))
@@ -61,15 +63,33 @@ public sealed partial class NationSystem
             }
             bool held = target != null && target.OwnerId == n.HouseId;
             if (n.AtWar && !n.Fallen && _catalog.Def(n.Id) is { } nd && (InvasionHost(w, n) == null || (!held && w.Turn - n.WarSince >= InvasionSpent)))
-            {   // its host is destroyed, or has spent itself without taking the world it came for: the invasion is beaten, and the nation sues as the year turns (ResolveWar)
+            {   // its host is destroyed, or has spent itself without taking the world it came for: the invasion is beaten, and the nation sues this year (ResolveWar)
                 string how = InvasionHost(w, n) == null ? "its great host is no more" : $"its great host has spent {Counted.Years(w.Turn - n.WarSince)} in the Reach and taken nothing";
-                TallyTo(w, n, n.ScoreNation + SuesAt(n, nd), "beaten", how);
+                TallyTo(w, n, n.ScoreNation + SuesAt(n, nd), "beaten", how, BeatenBy(w, n, target));
                 w.Log($"The invasion of {nd.Name} is beaten: {how}.");
                 if (w.Protagonist?.HouseId is { } mine && w.OfTheReach(mine)) w.Tell("good", $"The invasion of {nd.Name} is beaten: {how}, and it will sue for peace", "military", n.HouseId);
                 n.Invasion = "";
             }
             if (!n.AtWar || n.Fallen || InvasionHost(w, n) == null) { n.Invasion = ""; n.InvasionTarget = ""; n.InvasionAim = ""; }
         }
+    }
+
+    /// <summary>The house that beat an invasion: the house of the Reach whose battle last beat the nation in this war (the host's destruction),
+    /// else the house that holds the world it came for, else none.</summary>
+    private static string BeatenBy(World w, Nation n, Holding? target)
+    {
+        var r = w.BeyondWars.LastOrDefault(x => x.NationId == n.Id && x.Ended == 0);
+        var won = r?.Events.LastOrDefault(e => e.What == "battle" && e.Reach > 0 && e.By.Length > 0);
+        if (InvasionHost(w, n) == null && won != null) return won.By;
+        if (target != null && w.OfTheReach(target.OwnerId)) return target.OwnerId;
+        return won?.By ?? "";
+    }
+
+    /// <summary>The year's invasions: one whose war is over is struck out, and on Hard and Often a new one comes when its year has come.</summary>
+    private void Invasions(World w)
+    {
+        if (w.Galaxy == null) return;
+        foreach (var n in w.Nations.Where(n => n.Invasion.Length > 0 && (!n.AtWar || n.Fallen || InvasionHost(w, n) == null))) { n.Invasion = ""; n.InvasionTarget = ""; n.InvasionAim = ""; }   // beaten ones were struck out before the wars were reckoned (Beaten); a peace made this year ends the rest
         if (!InvasionsOn(w)) return;
         int next = w.Counter(InvasionNextKey);
         if (next == 0) { w.WorldCounters[InvasionNextKey] = w.Turn + InvasionFirst + (int)(Hash($"invasion_first:{Salts(w)}") % InvasionSpread); return; }
@@ -146,11 +166,32 @@ public sealed partial class NationSystem
     }
 
     /// <summary>Where an invasion's host goes this year: to the world it came for, and there it stays, through the siege and after the world
-    /// is taken, until it is beaten or the war is over. Null where it is.</summary>
-    private static string? InvasionOrder(World w, Nation n, Fleet host)
+    /// is taken, until it is beaten or the war is over. Null where it is. It comes fit to fight (round 3, the war gamer's 4: "they marched
+    /// five jumps into my fortress belt and arrived at readiness 10"): worn below <see cref="HostRested"/> it rests where it lies; where its
+    /// crews would come to the world below <see cref="HostArrive"/> it goes as far on the way as they come fit, and rests there; and where
+    /// the fleets of the Reach over the world give its staff less than <see cref="HostSeek"/> in 100, it waits, for the Reach to scatter or
+    /// its years to run out (<see cref="InvasionSpent"/>).</summary>
+    private string? InvasionOrder(World w, Nation n, Fleet host)
     {
         var target = w.Holding(n.InvasionTarget);
         if (target == null || target.SystemId.Length == 0 || host.SystemId == target.SystemId) return null;
-        return target.SystemId;
+        var g = w.Galaxy; if (g == null) return target.SystemId;
+        if (host.Readiness < HostRested) return null;
+        if (_fleets.OddsAt(w, n.HouseId, new[] { host }, target.SystemId, seeAll: true) is { } odds && odds.Chance < HostSeek)
+        {
+            if (w.Counter(HeldOffKey(host)) != w.Turn)
+            {
+                w.WorldCounters[HeldOffKey(host)] = w.Turn; Bump(w, "invasion_held_off", n);
+                string text = $"{host.Name}, {Counted.Hulls(host.Strength)}, waits at {g.System(host.SystemId)?.Name ?? host.SystemId}: {Counted.Hulls(odds.TheirHulls)} of the Reach stand guard over {target.Name}: against them its staff gives it {odds.Chance} in 100, and it goes at no less than {HostSeek}.";
+                w.Log(text);
+                if (w.Protagonist?.HouseId is { } mine && (target.OwnerId == mine || FleetSystem.StrengthAt(w, mine, target.SystemId) > 0)) w.Tell("info", text, "galaxy:" + target.SystemId, n.HouseId);
+            }
+            return null;
+        }
+        if (_fleets.ReadinessOnArrival(w, host, target.SystemId) >= HostArrive) return target.SystemId;
+        // a stage on the way: the farthest system on the lanes to it that its crews reach fit to fight
+        var path = g.Path(host.SystemId, target.SystemId); string? stage = null;
+        for (int i = 1; i < path.Count - 1; i++) if (_fleets.ReadinessOnArrival(w, host, path[i]) >= HostArrive) stage = path[i];
+        return stage;
     }
 }

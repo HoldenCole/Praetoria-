@@ -57,6 +57,9 @@ public sealed class War
     /// <summary>The truce this war broke, if it broke one: the year it ran to (0 for none), and why it was broken.</summary>
     public int BrokeTruce { get; set; }
     public string BrokeTruceWhy { get; set; } = "";
+    /// <summary>The house that broke the truce: the one that declared, or the one that took by force what a truce forbade ("" in a save from
+    /// before: the declarer, <see cref="HouseA"/>).</summary>
+    public string TruceBrokenBy { get; set; } = "";
     /// <summary>The terms the peace was made on ("white", "tribute", "cede"), and the house that set them; "" when it ended without terms
     /// (round 2, H-16: "the terms were yours to set" only when terms were set).</summary>
     public string Terms { get; set; } = "";
@@ -97,6 +100,10 @@ public sealed class WarYear
     public int CreditsB { get; set; }
     public int FuelA { get; set; }
     public int FuelB { get; set; }
+    /// <summary>Of <see cref="CreditsA"/> and <see cref="CreditsB"/>, the wages of the free companies hired for the war (round 3, the war
+    /// gamer's 11: "It cost 800 credits" for a war that paid about 6,000 in company wages).</summary>
+    public int WagesA { get; set; }
+    public int WagesB { get; set; }
     /// <summary>The house bore the keep of its fleets for more than one war this year, and this is its share of it.</summary>
     public bool SharedA { get; set; }
     public bool SharedB { get; set; }

@@ -156,13 +156,15 @@ public static class Questions
             var g = w.Char(r.CharacterId); if (g is not { Alive: true }) continue;
             bool self = g.Id == me.Id; string who = self ? "you" : g.Name;
             var obey = new CaesarCommand(me.Id, CaesarCommand.Obey, string.Empty, tc.Caesar); var cross = new CaesarCommand(me.Id, CaesarCommand.Cross, string.Empty, tc.Caesar);
-            int hulls = w.Fleets.Values.Where(f => f.AdmiralId == g.Id).Sum(f => f.Strength);
+            // the hulls the general commands, as the general's card counts them, and those whose crews would follow a march: the march's own
+            // count, said beside its threshold (round 3, the war gamer's 23: "Your 2 hulls would be left without an admiral", commanding more)
+            int hulls = w.Fleets.Values.Where(f => f.AdmiralId == g.Id || (f.AdmiralId.Length == 0 && FleetSystem.Commander(w, f)?.Id == g.Id)).Sum(f => f.Strength), devoted = CaesarSystem.DevotedHulls(w, g);
             var obeyItems = new List<StakeItem> { Legitimacy(house, 4), new("barred", "padlock", -CaesarSystem.BarredYears, Counted.Years(CaesarSystem.BarredYears), (self ? "You hold" : g.Name + " holds") + " no command for " + Counted.Years(CaesarSystem.BarredYears), false) };
             if (!self && CourtshipSystem.Wilful(g)) obeyItems.Add(Regard(w, g, me, -15));
             list.Add(new Question
             {
                 Key = Recall + ":" + g.Id, Kind = Recall, Title = self ? "The Senate Orders You Home" : "The Senate Recalls " + g.Name, Scene = "senate", Due = r.Deadline,
-                Body = $"The Senate has ordered {who} to lay down the command and come home.{(hulls > 0 ? $" {(self ? "Your" : Pronoun.HisCap(g))} {Counted.Hulls(hulls)} would be left without an admiral." : "")}\n"
+                Body = $"The Senate has ordered {who} to lay down the command and come home.{(hulls > 0 ? $" The {Counted.Hulls(hulls)} {(self ? "you command" : Pronoun.He(g) + " " + (Pronoun.Is(g) == "is" ? "commands" : "command"))} would be left without an admiral; the crews of {(devoted == 0 ? "none" : devoted == hulls ? "all of them" : Counted.Hulls(devoted))} would follow {(self ? "you" : Pronoun.Him(g))} against the Senate, and a march takes {CaesarSystem.MarchHulls}." : "")}\n"
                      + (self ? "Come home, and the house is seen to keep the law, though you may hold no command for " + Counted.Years(CaesarSystem.BarredYears) + "."
                              : CourtshipSystem.Wilful(g) ? g.Name + " has not come home, and is waiting to hear what you will do. Order " + Pronoun.Him(g) + " home, and the house is seen to keep the law." : g.Name + " keeps the law, and will come home unless the house takes up arms against the Senate first.")
                      + " Or the house takes up arms against the Senate and marches on the capital.",

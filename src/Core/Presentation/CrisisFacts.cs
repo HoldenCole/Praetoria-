@@ -23,7 +23,7 @@ public static class CrisisFacts
     public static string Gate(World w, ICondition c, EvalContext ctx) => c switch
     {
         CounterCondition k => $"{Word(k.Key)} {OpWord(k.Op)} {k.Value} (it is {w.Counter(k.Key)})",
-        WorldFlagCondition f => f.Value ? $"the Reach marked \"{Word(f.Flag)}\" ({(w.HasFlag(f.Flag) ? "it is" : "it is not")})" : $"the Reach not marked \"{Word(f.Flag)}\" ({(w.HasFlag(f.Flag) ? "it is" : "it is not")})",
+        WorldFlagCondition f => f.Value ? $"the Reach marked \"{Word(f.Flag)}\" ({(w.HasFlag(f.Flag) ? "it is" : "it is not now, so this no longer holds")})" : $"the Reach not marked \"{Word(f.Flag)}\" ({(w.HasFlag(f.Flag) ? "it is now, so this no longer holds" : "it is not")})",
         _ => c.Evaluate(ctx) ? "a condition that holds" : "a condition that does not hold",
     };
 
@@ -56,7 +56,9 @@ public static class CrisisFacts
         var feeds = def.OnTrigger.OfType<SetWorldFlagEffect>().Where(f => f.Value)
             .SelectMany(f => engine.Defs.Where(o => o.Id != def.Id && o.Gates.OfType<WorldFlagCondition>().Any(g => g.Value && g.Flag == f.Flag)).Select(o => $"\"{Word(f.Flag)}\" is one of the {Counted.Things(o.Gates.Count)} {o.Name} waits on")).Distinct().ToList();
         string heal = recovery is { Count: > 0 } ? $" While any crisis is active, {string.Join(" and ", recovery.Select(r => Word(r.Counter)))} do not drift back toward rest as they otherwise do ({string.Join(", ", recovery.Select(r => r.PerTurn + " a year"))})." : "";
-        lines.Add(new Line("What it does each year", "Nothing more of itself: it takes nothing each year, and its severity does not grow with time." + heal
+        // what it does while it stands, said as what it is (round 3, the war gamer: "Civil War ... Nothing more of itself"): its cost was paid
+        // when it broke out, and while it lasts the realm does not mend
+        lines.Add(new Line("What it does each year", "What it cost was paid when it broke out, as above. It takes no more each year, and its severity does not grow with time; while it stands it keeps the realm from mending, and it lasts until it is answered or its causes pass." + heal
             + (feeds.Count > 0 ? " What it left behind matters: " + string.Join("; ", feeds) + "." : "")
             + (def.Repeatable ? $" If it breaks out again while it is active, its severity rises by {def.Severity}." : "")));
         lines.Add(new Line("Severity", $"How much relief it takes to end it. It begins at {def.Severity}{(active != null ? $" and stands at {active.Severity}" : "")}."));

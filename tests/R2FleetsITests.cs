@@ -114,7 +114,7 @@ public class R2FleetsITests
         var d = Content.Companies.Def("grey_wake")!; var c = w.FreeCompanies[d.Id];
         string terms = FreeCompanySystem.Terms(w, d, c);
         Assert.Contains("the first year when it is hired, which carries it through the turn of this year, and the next at the turn after that", terms);
-        Assert.Contains("It leaves at the peace, the moment it is made, and may be hired again for another war", terms);
+        Assert.Matches("It leaves at the peace (with [A-Z][^,]+|of the war it is hired for), the moment it is made, and may be hired again for another war", terms);   // round 3: the war it is hired for is named
         Assert.Contains("will never serve your house again", terms);
         Assert.DoesNotContain("—", terms); Assert.DoesNotContain("(s)", terms);
     }

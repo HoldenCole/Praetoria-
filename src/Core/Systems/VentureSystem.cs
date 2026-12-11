@@ -403,7 +403,10 @@ public sealed class VentureSystem
     public static string ClaimKey(string ownerId, string takerId) => $"{ClaimPrefix}{ownerId}>{takerId}";
 
     /// <summary>The peace is made: each side's bill for what was sacked is paid by the other, as far as its treasury goes. A side
-    /// beaten badly enough to cede a world is in no position to present a bill, and its claim is struck out.</summary>
+    /// behind in the war's score is the beaten side, in no position to present a bill, and its claim is struck out (round 3, the war
+    /// gamer: "You pay House Pallas 300 credits for the blockade lifted", to the house he had besieged and beaten; before, only a side
+    /// beaten by the margin a cession asks had its bill struck).</summary>
+    public static bool Beaten(War war, string houseId) => war.Lead(houseId) < 0;
     public static void SettleClaims(World w, War war, int beatenBy)
     {
         foreach (var (x, y) in new[] { (war.HouseA, war.HouseB), (war.HouseB, war.HouseA) })
@@ -411,7 +414,7 @@ public sealed class VentureSystem
             string key = ClaimKey(x, y); int claim = w.Counter(key); int blockade = w.Counter(BlockadeKey(x, y)); w.WorldCounters.Remove(BlockadeKey(x, y)); if (claim <= 0) continue; w.WorldCounters.Remove(key);
             var claimant = w.House(x); var payer = w.House(y); if (claimant == null || payer == null) continue;
             bool ours = x == w.Protagonist?.HouseId || y == w.Protagonist?.HouseId;
-            if (war.Lead(x) <= -beatenBy) { Bump(w, ClaimsForfeitCounter, claim); if (ours) w.Log($"{claimant.Name}'s bill of {Money.Credits(claim)} for what was sacked is struck out of the peace: the beaten do not present bills."); continue; }
+            if (Beaten(war, x)) { Bump(w, ClaimsForfeitCounter, claim); if (ours) w.Log($"{claimant.Name}'s bill of {Money.Credits(claim)} for what was sacked is struck out of the peace: the beaten do not present bills."); continue; }
             int pay = Math.Min(claim, Math.Max(0, payer.Treasury.Credits)); payer.Treasury.Credits -= pay; claimant.Treasury.Credits += pay; Bump(w, ClaimsPaidCounter, pay);
             Presentation.TurnStages.Note(w, claimant, $"By the peace, from {payer.Name}, for {ClaimFor(claim, blockade)}", pay); Presentation.TurnStages.Note(w, payer, $"By the peace, to {claimant.Name}, for {ClaimFor(claim, blockade)}", -pay);
             if (ours) w.Log($"By the peace, {payer.Name} pays {claimant.Name} {Money.Credits(pay)} for {ClaimFor(claim, blockade)}{(pay < claim ? $", of {Money.Show(claim)} claimed" : "")}.");

@@ -195,6 +195,8 @@ public class CombatTests
         w.Turn = 3;
         Assert.DoesNotContain("the_butchers_bill", engine.GatherEligible(w).Select(e => e.def.Id));
         w.WorldFlags.Add(FleetSystem.BattleFoughtFlag);
+        Assert.DoesNotContain("the_butchers_bill", engine.GatherEligible(w).Select(e => e.def.Id));   // a battle with no hull of the house lost has no casualty list (round 3)
+        w.WorldFlags.Add(FleetSystem.OurHullsLostFlag);
         var fired = engine.GatherEligible(w).First(e => e.def.Id == "the_butchers_bill");
         engine.Resolve(new Praetoria.Core.Events.FiredEvent(fired.def, fired.binding), w, "honor_the_dead");
         Assert.False(w.HasFlag(FleetSystem.BattleFoughtFlag));

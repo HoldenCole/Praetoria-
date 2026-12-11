@@ -32,7 +32,7 @@ public static class StaffEstimate
     {
         int fall = FallAJump(rules, w, f), wear = FleetSystem.WearOf(w, rules, f, legs), arrive = Math.Max(0, f.Readiness - wear);
         string why = ReadinessBook.Short(w, f);
-        string now = $"Readiness {f.Readiness} now" + (why.Length > 0 ? $" ({why} in the years kept)" : "");
+        string now = $"Readiness {f.Readiness} now" + (why.Length > 0 ? $" ({why})" : "");
         if (legs.Count == 0) return (f.Readiness, now + ".");
         string held = FleetSystem.CaptainHolds(w, f) > 0 ? $", less {FleetSystem.CaptainHolds(w, f)} its captain keeps back" : "";
         string tender = FleetSystem.Tender(f) ? ", halved by its supply ship" : "";
@@ -47,6 +47,21 @@ public static class StaffEstimate
         var (_, ready) = Readiness(w, rules, f, legs);
         string last = stops is { Count: > 0 } ? stops[^1] : destinationId;
         return ready + " " + FuelPlan.VoyageOf(w, rules, f, last, FleetSystem.YearsOf(legs), FleetSystem.JumpsByYear(legs)).Says;
+    }
+
+    /// <summary>The staff's odds on a course that sails into an enemy fleet (round 3, the war gamer's 7: "Held by an enemy, an enemy fleet lies
+    /// there, a march: still no staff odds when you sail into a fleet"): at the first system on the way where an enemy fleet it knows of
+    /// holds and would stop it, or else where it comes to; "" where it meets none it knows of.</summary>
+    public static string Odds(World w, FleetSystem staff, Fleet f, IReadOnlyList<FleetSystem.Leg> legs)
+    {
+        for (int i = 0; i < legs.Count; i++)
+        {
+            var l = legs[i]; bool last = i == legs.Count - 1;
+            if (!last && !w.Fleets.Values.Any(x => x.SystemId == l.SystemId && x.OwnerId != f.OwnerId && w.AtWar(x.OwnerId, f.OwnerId) && FleetSystem.Holds(w, x))) continue;
+            if (staff.OddsAt(w, f.OwnerId, new[] { f }, l.SystemId) is not { } o) continue;
+            return (last ? $"At {l.Name}: " : $"It would be stopped at {l.Name} on its way, and fight there: ") + FleetSystem.Say(o);
+        }
+        return "";
     }
 
     /// <summary>The estimate before a war: each fleet's readiness and its two largest causes, and what a year of war burns.</summary>

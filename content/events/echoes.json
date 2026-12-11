@@ -1,5 +1,5 @@
 {
-  "//": "ECHOES, consequences for earlier choices whose flags had no reader. Consumes: debt_to_crown (the_crowns_due), anomaly_hoarded/anomaly_studied (the_anomaly_stirs), oath_sworn_academy (the_oath_remembered), coalition_broken (the_coalitions_remnant), reconciled (the_old_wound_healed), sabotaged (what_the_sabotage_taught), wed (the_household), and the engine-written `broken` stress flag (the_breaking_point). Every event here clears the flag it reads so chains end cleanly. FLEETS: the_unfamiliar_sails (an incursion into your space, reads the engine `incursions` counter; the intruder must have hulls, round 1 D-28) and the_review_of_the_fleet (gates on fleetStrength). WAR: the_butchers_bill (reads engine flag battle_fought and clears it), the_conquered_world (reads conquest_made), the_lost_world (reads holding_lost). the_envoy_of_peace: an enemy head flagged suing_for_peace (engine) asks for terms. the_great_work (reads megastructure_raised). ENDGAME: the_proclamation (reads imperium_proclaimed / throne_seized). BLOODY EVENT: the_wedding_feast (a gala that turns to slaughter, uses kill).",
+  "//": "ECHOES, consequences for earlier choices whose flags had no reader. Consumes: debt_to_crown (the_crowns_due), anomaly_hoarded/anomaly_studied (the_anomaly_stirs), oath_sworn_academy (the_oath_remembered), coalition_broken (the_coalitions_remnant), reconciled (the_old_wound_healed), sabotaged (what_the_sabotage_taught), wed (the_household), and the engine-written `broken` stress flag (the_breaking_point). Every event here clears the flag it reads so chains end cleanly. FLEETS: the_unfamiliar_sails (an incursion into your space, reads the engine `incursions` counter; the intruder must have hulls, round 1 D-28) and the_review_of_the_fleet (gates on fleetStrength). WAR: the_butchers_bill (reads engine flags battle_fought and our_hulls_lost, a battle of the year or the last in which the house lost hulls, and clears battle_fought), the_conquered_world (reads conquest_made), the_lost_world (reads holding_lost). the_envoy_of_peace: an enemy head flagged suing_for_peace (engine) asks for terms. the_great_work (reads megastructure_raised). ENDGAME: the_proclamation (reads imperium_proclaimed / throne_seized). BLOODY EVENT: the_wedding_feast (a gala that turns to slaughter, uses kill).",
   "events": [
     {
       "id": "the_crowns_due",
@@ -1003,6 +1003,11 @@
         {
           "type": "worldFlag",
           "flag": "battle_fought",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "our_hulls_lost",
           "value": true
         }
       ],

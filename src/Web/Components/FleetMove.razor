@@ -44,6 +44,7 @@
     var order = route.Count > 0 ? new MoveFleetCommand(pid, fleet.Id, route[0], c.Fleets, route.Skip(1).ToList(), after) : null; string? no = order?.Refusal(G.Ctx);
     var legs = order != null && no == null ? FleetSystem.Plan(w, c.Fleets, fleet, route[0], route.Skip(1).ToList(), pace) : new List<FleetSystem.Leg>();
     string estimate = legs.Count > 0 ? StaffEstimate.Move(w, c.Fleets, fleet, route[0], route.Skip(1).ToList()) : ""; string fid = fleet.Id;
+    string odds = legs.Count > 0 && G.Turn != null ? StaffEstimate.Odds(w, G.Turn.Fleets, fleet, legs) : "";   /* the staff's odds where it meets an enemy fleet (round 3) */
     <div class="mf-drawer list mf-move" data-move="@fleet.Id">
         @if (under) { <div class="mf-standing" data-move-under="@fleet.Id">Under way: it finishes the jump to @(w.Galaxy.System(from)?.Name ?? from) and sails on from there.</div> }
         <div class="mf-dh">@(under && _stops.Count == 0 ? "A new course to" : _stops.Count > 0 ? "Send it on" : "Send it to")</div>
@@ -87,7 +88,11 @@
             </div>
         }
         @if (no != null) { <div class="mf-none ui-warn-t">@Cap(no).</div> }
-        else if (estimate.Length > 0) { <div class="mf-standing" data-move-estimate="1"><b>@Counted.Jumps(legs.Count), there in @legs[^1].When.</b> @estimate@(FleetSystem.ThenSays(w, after, last, fleet) is { Length: > 0 } next ? " Then it " + next["then ".Length..] + "." : "")</div> }
+        else if (estimate.Length > 0)
+        {
+            <div class="mf-standing" data-move-estimate="1"><b>@Counted.Jumps(legs.Count), there in @legs[^1].When.</b> @estimate@(FleetSystem.ThenSays(w, after, last, fleet) is { Length: > 0 } next ? " Then it " + next["then ".Length..] + "." : "")</div>
+            @if (odds.Length > 0) { <div class="mf-standing mf-odds" data-move-odds="1"><Icon Name="war" Size="12" Class="flat" /> @odds</div> }
+        }
         <div class="mf-row">
             <Plate Label="@(under ? "Change course" : route.Count > 1 ? "Send it by this route" : "Send it")" Small="true" Primary="true" Icon="compass" CostIcon="treasury_pool" CostText="1" Locked="@(order == null || no != null)" Disabled="@(order == null || no != null)" ShowNeed="false" Need="@Cap(no ?? (order == null ? "choose where it sails" : ""))" data-move-send="@fleet.Id"
                    Tip="@($"[compass] Send {fleet.Name}\nOne treasury action. " + (route.Count > 1 ? "It sails on from each stop to the next; a stop where it finds the enemy, dry tanks or no way on is where it stops, and the chronicle says why." : "It can be called back on the way, and coming back takes as long as it has sailed."))"

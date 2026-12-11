@@ -102,11 +102,29 @@ public class R2BattleGTests
         int before = w.Counter(NpcAi.HeldBackCounter);
         var (go3, gather3, _) = ai.Muster(w, foe.Id, head, new List<Fleet> { a, c }, seat);
         Assert.Empty(go3); Assert.Empty(gather3); Assert.Equal(before + 1, w.Counter(NpcAi.HeldBackCounter));
-        // a proud head of little tactics misjudges, and goes as he is: the weaker side still comes, now and then
+        // a proud head of little tactics misjudges: he reads the odds NpcAi.MisjudgeBy the better (round 3: before, he went as he was, into
+        // battles of 1 in 100). Into a battle thrown away he still does not go ...
         head.NatureTraits.Add("Proud"); head.Skills["tactics"] = 2;
         Assert.True(NpcAi.Misjudges(w, head, a));
-        var (go4, _, _) = ai.Muster(w, foe.Id, head, new List<Fleet> { a, c }, seat);
-        Assert.Equal(a.Id, Assert.Single(go4).Id);
+        int hopeless = fs.OddsAt(w, foe.Id, new List<Fleet> { a, c }, seat, seeAll: true)!.Chance;
+        _out.WriteLine($"a and c together against twelve: {hopeless}");
+        Assert.True(hopeless + NpcAi.MisjudgeBy < NpcAi.SeekLow);
+        var (go4, gather4, _) = ai.Muster(w, foe.Id, head, new List<Fleet> { a, c }, seat);
+        Assert.Empty(go4); Assert.Empty(gather4);
+        // ... but into one the staff would not send him to, he does: the weaker side still comes, now and then
+        int held = 12;
+        for (; held > 1; held--)
+        {
+            foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == mine.Id && f.SystemId == seat)) f.Strength = held;
+            int truth = fs.OddsAt(w, foe.Id, new[] { a }, seat, seeAll: true)!.Chance;
+            if (truth < NpcAi.SeekLow && truth + NpcAi.MisjudgeBy >= NpcAi.SeekLow) break;
+        }
+        var (go5, _, _) = ai.Muster(w, foe.Id, head, new List<Fleet> { a, c }, seat);
+        _out.WriteLine($"against {held}: a alone at {fs.OddsAt(w, foe.Id, new[] { a }, seat, seeAll: true)!.Chance}");
+        Assert.Equal(a.Id, Assert.Single(go5).Id);
+        head.NatureTraits.Remove("Proud"); head.Skills["tactics"] = 5;
+        var (go6, _, _) = ai.Muster(w, foe.Id, head, new List<Fleet> { a, c }, seat);
+        Assert.Empty(go6);   // the staff's own reading does not send an admiral who does not misjudge (he gathers, or holds)
     }
 
     // ---------------- G-03: "fight them yourself" is not ignored ----------------

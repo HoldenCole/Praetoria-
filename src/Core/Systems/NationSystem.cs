@@ -236,6 +236,7 @@ public sealed partial class NationSystem
         if (_catalog.IsEmpty) return;
         Seed(w, _catalog);
         var mine = w.Protagonist?.HouseId;
+        Beaten(w);   // an invasion beaten this year is written before its war is reckoned, so the nation sues in the same year (round 3, the war gamer's 3)
         foreach (var n in w.Nations.OrderBy(n => n.Id, StringComparer.Ordinal))
         {
             var d = _catalog.Def(n.Id); if (d == null || n.Fallen) continue;
@@ -461,7 +462,7 @@ public sealed partial class NationSystem
         }
         if (n.ScoreReach - n.ScoreNation >= SuesAt(n, d) || n.Strength <= 0)
         {
-            var top = w.Houses.Values.Where(h => !World.Outsider(h.Id)).OrderByDescending(h => w.Counter(WinsKey(h.Id, n.Id))).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault(h => w.Counter(WinsKey(h.Id, n.Id)) > 0);
+            var top = Victor(w, n) is { } vid ? w.House(vid) : null;   // the house whose fleets won it by the war's own tally (round 3: the war gamer's triumphs given to a house with one battle)
             // what kind of peace it is depends on what the war achieved (docs/BEYOND.md, "Kinds of peace"): beaten decisively, it is made a
             // client; otherwise it pays tribute for twenty years, and the houses keep what they took of it
             bool client = Client(w, n, d, top, mine);
@@ -513,6 +514,26 @@ top.Glory = Math.Min(12, top.Glory + 4); LegitimacyBook.Move(w, top, LegitimacyT
             Unforced(w, n, d, negotiated: false);   // nobody won it and nobody negotiated: each side keeps what the score gives it, and nobody pays
             EndWar(w, n, d);
         }
+    }
+
+    /// <summary>The house of the Reach whose fleets won this war, by its own tally (docs/BEYOND.md, "Whose triumph"): the house with the most
+    /// points to the Reach written against its name, from its battles, the worlds it took or freed, its sacks and the host it beat. A tie
+    /// goes to the house with more battles and worlds won, then to the one whose points came last. Null when no house scored.</summary>
+    public static string? Victor(World w, Nation n)
+    {
+        var r = w.BeyondWars.LastOrDefault(x => x.NationId == n.Id && x.Ended == 0);
+        var points = new Dictionary<string, (int pts, int last)>(StringComparer.Ordinal);
+        if (r != null)
+            for (int i = 0; i < r.Events.Count; i++)
+            {
+                var e = r.Events[i];
+                if (e.Reach <= 0 || e.By.Length == 0 || World.Outsider(e.By) || e.By == n.HouseId || w.House(e.By) == null) continue;
+                var was = points.GetValueOrDefault(e.By);
+                points[e.By] = (was.pts + e.Reach, i);
+            }
+        if (points.Count > 0)
+            return points.OrderByDescending(p => p.Value.pts).ThenByDescending(p => w.Counter(WinsKey(p.Key, n.Id))).ThenByDescending(p => p.Value.last).ThenBy(p => p.Key, StringComparer.Ordinal).First().Key;
+        return w.Houses.Values.Where(h => !World.Outsider(h.Id)).OrderByDescending(h => w.Counter(WinsKey(h.Id, n.Id))).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault(h => w.Counter(WinsKey(h.Id, n.Id)) > 0)?.Id;
     }
 
     /// <summary>Whether a nation that buys ends this war for money this year. It does when no battle has been fought in twelve years; or

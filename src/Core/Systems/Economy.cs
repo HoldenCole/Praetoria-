@@ -744,6 +744,14 @@ public sealed class Economy
     {
         var lines = new List<LedgerLine>(); var chairId = RegionSystem.CapitalHolder(world)?.Id;
         foreach (var f in world.Fleets.Values.Where(f => FleetSystem.BilledTo(f, chairId) == houseId).OrderBy(f => f.Id, StringComparer.Ordinal)) { var up = fleets.Upkeep(f); var d = new Resources { Coin = -up.Coin }; foreach (var r in Resource.All) d.Add(r, -up.Get(r)); lines.Add(new LedgerLine(f.Office ? f.Name + " (office)" : f.Name, "fleet", d)); }
+        // the hulls the yards launch as the year turns are kept from that turn: their keep is in the year ahead (round 3, the war gamer's 12:
+        // "laying down hulls doesn't move the forecast; the turn then books 'The fleets cost more than foretold'")
+        foreach (var o in FleetSystem.Launching(world, houseId))
+        {
+            var up = fleets.Upkeep(new Fleet { Id = "slips", OwnerId = houseId, Strength = o.Count, Ships = new Dictionary<string, int> { [o.ClassId] = o.Count } });
+            var d = new Resources { Coin = -up.Coin }; foreach (var r in Resource.All) d.Add(r, -up.Get(r));
+            lines.Add(new LedgerLine($"{Counted.Of(o.Count, o.ClassName.ToLowerInvariant())} from the slips at {world.Galaxy?.System(o.SystemId)?.Name ?? o.SystemId}", "fleet", d));
+        }
         int fuel = fleets.FuelBill(world, houseId); if (fuel > 0) lines.Add(new LedgerLine("fuel for the fleet", "fuel", new Resources { Helium3 = -fuel }));
         return lines;
     }

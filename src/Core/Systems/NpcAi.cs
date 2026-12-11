@@ -116,7 +116,8 @@ public sealed class NpcAi
     /// 98s and 2s). A house sails on an enemy it knows of with the fleet whose chance falls in <see cref="SeekLow"/> to <see cref="SeekHigh"/>,
     /// the best of those; with none so close, the smallest that is surer. Below <see cref="SeekLow"/> it gathers its rested fleets where its
     /// largest lies, and goes when together they are enough; below <see cref="AvoidBelow"/> all told it holds. An admiral who misjudges
-    /// (<see cref="Misjudges"/>) goes with the largest as he is, as before.</summary>
+    /// (<see cref="Misjudges"/>) reads every chance <see cref="MisjudgeBy"/> the better (round 3: before, he went with the largest as he was,
+    /// into battles of 1 in 100).</summary>
     public const int SeekLow = 40, SeekHigh = 75, AvoidBelow = 35;
 
     /// <summary>An admiral who misjudges the odds: tactics 1 or less; or, under a proud or arrogant head of little tactics, whoever leads.</summary>
@@ -126,6 +127,11 @@ public sealed class NpcAi
         if (c != null && c.Skill("tactics") <= 1) return true;
         return (head.NatureTraits.Contains("Arrogant") || head.NatureTraits.Contains("Proud")) && head.Skill("tactics") < 4;
     }
+    /// <summary>How much better than it is an admiral who misjudges reads a battle's odds: he goes into battles the staff would not, but not
+    /// into one thrown away (round 3, the war gamer's 4: "loses at 98 or 99 in 100").</summary>
+    public const int MisjudgeBy = 25;
+    /// <summary>The chance a house's admiral reads for a fleet: the staff's, or <see cref="MisjudgeBy"/> better for one who misjudges.</summary>
+    public static int Reckoned(World w, Character head, Fleet f, int chance) => Misjudges(w, head, f) ? Math.Min(99, chance + MisjudgeBy) : chance;
 
     /// <summary>What a house sends against a system where an enemy fleet is known to lie: the fleets that go (<c>Go</c>), or the fleets that
     /// sail to gather where its largest lies (<c>Gather</c>, to <c>At</c>), or neither (it holds: too weak all told). <paramref name="ready"/>
@@ -135,27 +141,86 @@ public sealed class NpcAi
         var none = (new List<Fleet>(), new List<Fleet>(), "");
         if (ready.Count == 0) return none;
         var lead = ready[0];
-        if (Staff == null || Staff.OddsAt(world, houseId, new[] { lead }, target) is null || Misjudges(world, head, lead)) return (new List<Fleet> { lead }, new List<Fleet>(), "");
-        var singles = ready.Select(f => (f, c: Staff.OddsAt(world, houseId, new[] { f }, target)?.Chance ?? 100)).ToList();
+        if (Staff == null || Staff.OddsAt(world, houseId, new[] { lead }, target, seeAll: true) is null) return (new List<Fleet> { lead }, new List<Fleet>(), "");
+        int R(Fleet f, int c) => Reckoned(world, head, f, c);   // an admiral who misjudges reads the odds the better by MisjudgeBy
+        var singles = ready.Select(f => (f, c: R(f, Staff.OddsAt(world, houseId, new[] { f }, target, seeAll: true)?.Chance ?? 100))).ToList();
         var inBand = singles.Where(x => x.c >= SeekLow && x.c <= SeekHigh).OrderByDescending(x => x.c).ThenBy(x => x.f.Id, StringComparer.Ordinal).FirstOrDefault();
         if (inBand.f != null) return (new List<Fleet> { inBand.f }, new List<Fleet>(), "");
         var surer = singles.Where(x => x.c > SeekHigh).OrderBy(x => x.c).ThenBy(x => x.f.Id, StringComparer.Ordinal).FirstOrDefault();
         if (surer.f != null) return (new List<Fleet> { surer.f }, new List<Fleet>(), "");
         var together = ready.Where(f => f.SystemId == lead.SystemId).ToList();
-        if (together.Count > 1 && Staff.OddsAt(world, houseId, together, target)?.Chance >= SeekLow) return (together, new List<Fleet>(), "");
-        var all = Staff.OddsAt(world, houseId, ready.ToList(), target)?.Chance ?? 0;
+        if (together.Count > 1 && R(lead, Staff.OddsAt(world, houseId, together, target, seeAll: true)?.Chance ?? 0) >= SeekLow) return (together, new List<Fleet>(), "");
+        var all = R(lead, Staff.OddsAt(world, houseId, ready.ToList(), target, seeAll: true)?.Chance ?? 0);
         if (all < SeekLow) { world.WorldCounters[HeldBackCounter] = world.Counter(HeldBackCounter) + 1; return none; }
         return (new List<Fleet>(), ready.Where(f => f.SystemId != lead.SystemId).ToList(), lead.SystemId);
     }
+    /// <summary>Whether a fleet's way to a system is clear of a battle it would lose: a fleet that comes into a system an enemy holds against it is
+    /// stopped there to fight (FleetSystem.Advance), so every stop on the lanes where an enemy fleet holds must give the staff
+    /// <see cref="SeekLow"/> in 100 or better (round 3: houses sailed two hulls through a host of twenty-six on their way to raid).</summary>
+    public bool WayClear(World world, string houseId, Fleet f, string target, Character? head = null)
+    {
+        var g = world.Galaxy; if (g == null || Staff == null || f.SystemId == target) return true;
+        var path = g.Path(f.SystemId, target);
+        for (int i = 1; i < path.Count - 1; i++)
+        {
+            string at = path[i];
+            if (!world.Fleets.Values.Any(x => x.SystemId == at && x.OwnerId != houseId && world.AtWar(x.OwnerId, houseId) && FleetSystem.Holds(world, x))) continue;
+            int c = Staff.OddsAt(world, houseId, new[] { f }, at, seeAll: true)?.Chance ?? 100;
+            if ((head == null ? c : Reckoned(world, head, f, c)) < SeekLow) return false;
+        }
+        return true;
+    }
+
+    /// <summary>A fleet the staff gives less than this chance in 100 against an enemy bound for where it lies falls back (<see cref="FallBack"/>).</summary>
+    public const int FallBackBelow = 10;
+    public const string FellBackCounter = "npc_fell_back_before_a_host";
+
+    /// <summary>A fleet that would be thrown away falls back (round 3, the war gamer's 4: of 85 battles in a soak, 64 were a host of fourteen
+    /// hulls on a levy of one or two at its post). Where an enemy fleet is bound for a system the house's fleets lie in and the staff gives
+    /// them together less than <see cref="FallBackBelow"/> in 100 against it as it will come (bound there, or passing through, where a fleet
+    /// over a world of its house would stop it), they sail for the house's world where the most
+    /// of its fleets lie that no enemy is bound for or lies at, to stand together there; with no other world, for the nearest world within
+    /// three jumps of a house of the Reach it is not at war with. A fleet holding a siege stays at it; with nowhere to go, they stand.</summary>
+    public void FallBack(World world, House house, Character head, FleetRules rules, CommandExecutor executor, CommandContext ctx)
+    {
+        var g = world.Galaxy; if (g == null || Staff == null) return;
+        var bound = world.Fleets.Values.Where(x => x.Moving && !x.IsAway && x.DestinationId.Length > 0 && x.OwnerId != house.Id && world.AtWar(x.OwnerId, house.Id)).ToList();
+        if (bound.Count == 0) return;
+        // bound for it, or passing through it: a fleet over a world of its own house stops an enemy on its way (FleetSystem.Holds)
+        bool Comes(Fleet x, string sys) => x.DestinationId == sys || x.Route.Contains(sys);
+        bool Threatened(string sys) => bound.Any(x => Comes(x, sys)) || world.Fleets.Values.Any(x => !x.Moving && x.SystemId == sys && x.OwnerId != house.Id && world.AtWar(x.OwnerId, house.Id));
+        foreach (var sys in world.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving && !f.IsAway && f.Strength > 0).Select(f => f.SystemId).Distinct().OrderBy(x => x, StringComparer.Ordinal).ToList())
+        {
+            var coming = bound.Where(x => Comes(x, sys)).ToList(); if (coming.Count == 0) continue;
+            var mine = world.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving && !f.IsAway && f.SystemId == sys).OrderBy(f => f.Id, StringComparer.Ordinal).ToList();
+            if (mine.Any(f => Pinned(world, f) || FleetSystem.HoldsToFight(world, f))) continue;
+            bool holds = FleetSystem.TerritoryOwner(world, sys) == house.Id;
+            double pm = Staff.PowerWith(world, house.Id, sys, mine, defending: holds, tactics: false), pt = 0;
+            foreach (var foe in coming.GroupBy(x => x.OwnerId).OrderBy(x => x.Key, StringComparer.Ordinal))
+                pt += Staff.PowerWith(world, foe.Key, sys, foe, defending: false, f => Staff.ReadinessOnArrival(world, f, sys), tactics: false);
+            if (FleetSystem.ChanceOf(pm, pt) >= FallBackBelow) continue;
+            var to = world.HoldingsOf(house.Id).Where(h => h.IsPlanet && h.SystemId.Length > 0 && h.SystemId != sys && !Threatened(h.SystemId) && g.Hops(sys, h.SystemId) > 0)
+                .Select(h => h.SystemId).Distinct().OrderByDescending(x => FleetSystem.StrengthAt(world, house.Id, x)).ThenBy(x => g.Hops(sys, x)).ThenBy(x => x, StringComparer.Ordinal).FirstOrDefault();
+            // a house with no other world of its own falls back on the nearest world of a house of the Reach it is not at war with
+            to ??= world.Holdings.Values.Where(h => h.IsPlanet && h.SystemId.Length > 0 && h.SystemId != sys && h.OwnerId != house.Id && world.OfTheReach(h.OwnerId) && !world.AtWar(h.OwnerId, house.Id)
+                    && !Threatened(h.SystemId) && g.Hops(sys, h.SystemId) is > 0 and <= 3)
+                .Select(h => h.SystemId).Distinct().OrderBy(x => g.Hops(sys, x)).ThenBy(x => x, StringComparer.Ordinal).FirstOrDefault();
+            if (to == null) continue;
+            bool went = false;
+            foreach (var f in mine) went |= Sail(executor, ctx, head, f, to, rules, $"to fall back on {g.System(to)?.Name ?? to} before {world.House(coming[0].OwnerId)?.Name ?? coming[0].OwnerId}");
+            if (went) world.WorldCounters[FellBackCounter] = world.Counter(FellBackCounter) + 1;
+        }
+    }
+
     /// <summary>The years a house held back from a battle it judged lost (G-02), counted for the soak.</summary>
     public const string HeldBackCounter = "npc_held_back_from_battle";
 
-    /// <summary>Order a fleet somewhere and keep the reason with it, so the house whose space it comes into can be told what it is there for.</summary>
     /// <summary>A fleet held where it lies by a greater errand: laying a siege (round 2, H-06: a siege is not given up for a menace or a
     /// strike elsewhere), or holding the capital's orbit for the Senate in a civil war (H-17).</summary>
     public static bool Pinned(World w, Fleet f) =>
         FleetSystem.Besieging(w, f) || (w.CivilWar != null && !f.Moving && f.Errand == CaesarSystem.MusterErrand && f.SystemId == w.Galaxy?.Capital);
 
+    /// <summary>Order a fleet somewhere and keep the reason with it, so the house whose space it comes into can be told what it is there for.</summary>
     private static bool Sail(CommandExecutor executor, CommandContext ctx, Character head, Fleet f, string to, FleetRules rules, string errand)
     {
         if (FleetSystem.HoldsToFight(ctx.World, f)) return false;   // it stands with an enemy's fleet, and holds to fight at the year's end (round 1, D-10)
@@ -256,7 +321,15 @@ public sealed class NpcAi
         bool Would(string hid) => world.House(hid) is { } o && (n.BeganIt || FactionSystem.Of(world, hid)?.PartyId == "sword" || Economy.HeadOf(world, o) is { CareerTrack: "military", CareerRank: >= 2 } || OfficeSystem.HeldBy(world, hid).Any(x => x.OfficeId is "consul_senior" or "consul_junior" or "admiral"));
         int Pledged(string sys) => fleet.Strength + world.Fleets.Values.Where(f => f.Id != fleet.Id && world.OfTheReach(f.OwnerId) && !f.IsAway && (f.Moving ? f.DestinationId == sys
             : f.SystemId == sys || (f.Readiness >= 60 && f.Strength >= 2 && f.OwnerId != world.Protagonist?.HouseId && g.Hops(f.SystemId, sys) is > 0 and <= 6 && Would(f.OwnerId)))).Sum(f => f.Strength);
-        bool CanTake(string sys) { int there = FleetSystem.StrengthAt(world, them, sys); return there == 0 || (g.RingOf(sys) == Galaxy.Ring.Beyond ? Pledged(sys) * 400 >= there * 5 * Math.Max(50, n.Mettle) : Pledged(sys) * 100 >= there * Math.Max(50, n.Mettle)); }   // hull for hull they fight by their temper
+        bool CanTake(string sys)
+        {
+            int there = FleetSystem.StrengthAt(world, them, sys);
+            // with its staff (round 3, the war gamer's 4): its crews come fit to fight, and the fleet, with the guns of the Reach there or bound
+            // there, has a battle it can win; the rested fleets that would go are counted only once they sail
+            if (Staff != null) return Staff.ReadinessOnArrival(world, fleet, sys) >= NationSystem.HostArrive && WayClear(world, house.Id, fleet, sys, head)
+                && (there == 0 || Staff.OddsAt(world, house.Id, new[] { fleet }, sys, seeAll: true) is not { } o || Reckoned(world, head, fleet, o.Chance) >= SeekLow);
+            return there == 0 || (g.RingOf(sys) == Galaxy.Ring.Beyond ? Pledged(sys) * 400 >= there * 5 * Math.Max(50, n.Mettle) : Pledged(sys) * 100 >= there * Math.Max(50, n.Mettle));   // hull for hull they fight by their temper
+        }
         // first what is the house's own, then their fleets and holdings inside the Reach, then their own worlds
         string? target = mineHeld.Where(CanTake).OrderBy(Hops).ThenBy(x => x, StringComparer.Ordinal).FirstOrDefault();
         if (target == null && defends)
@@ -304,6 +377,7 @@ public sealed class NpcAi
 
             // the admiralty's choices (docs/MILITARY.md): a stance by the odds, torpedoes when the magazines allow, a campaign when at war
             Posture(world, house, head, rules, executor, ctx);
+            FallBack(world, house, head, rules, executor, ctx);   // a fleet that would be thrown away falls back before it is caught (round 3)
 
             // a rising at home comes first (GDD §19 the rim): the nearest idle fleet sails to sit in orbit over the world in revolt
             var rising = world.HoldingsOf(house.Id).Where(h => h.InRebellion).OrderByDescending(h => h.Rebellion).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
@@ -354,7 +428,7 @@ public sealed class NpcAi
                         if (world.Wars.LastOrDefault(x => x.Between(house.Id, stolen.OwnerId)) is { BrokeTruce: > 0 } broke) broke.BrokeTruceWhy = $"to take back {stolen.Name}";   // the reason it broke a truce for (D-23)
                     }
                 var enemyAt = world.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving && f.SystemId != stolen.SystemId && f.Strength >= 2).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
-                bool hopeless = enemyAt != null && Staff?.OddsAt(world, house.Id, new[] { enemyAt }, stolen.SystemId) is { Chance: < AvoidBelow } && !Misjudges(world, head, enemyAt);   // not into a battle it judges lost (G-02)
+                bool hopeless = enemyAt != null && Staff?.OddsAt(world, house.Id, new[] { enemyAt }, stolen.SystemId, seeAll: true) is { } so && Reckoned(world, head, enemyAt, so.Chance) < AvoidBelow;   // not into a battle it judges lost (G-02), however its admiral reads it (round 3)
                 if (world.AtWar(house.Id, stolen.OwnerId) && enemyAt != null && !hopeless && Sail(executor, ctx, head, enemyAt, stolen.SystemId, rules, $"to take {stolen.Name} back")) continue;
             }
 

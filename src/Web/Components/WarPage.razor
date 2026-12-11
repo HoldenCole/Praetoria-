@@ -35,12 +35,13 @@
         <span class="wp-fig bad" data-war-lost="@t.Lost" title="@($"Every hull {(mine ? "your house" : Nm(a))} lost in the war: in battle, to the other's prize crews, and under the walls")"><small>@(mine ? "Your hulls lost" : $"{Nm(a)} lost")</small><b>@t.Lost</b><em>@Parts(t)</em></span>
         <span class="wp-fig" data-war-theirs="@them.Lost" title="@($"Every hull {Nm(b)} lost in the war, the prizes taken from it named apart from the sunk")"><small>@(mine ? "Theirs lost" : $"{Nm(b)} lost")</small><b>@them.Lost</b><em>@Parts(them)</em></span>
         <span class="wp-fig" data-war-worlds="@(t.WorldsTaken - t.WorldsLost)" title="Worlds that changed hands in the war, taken or ceded"><small>Worlds</small><b>@Counted.Signed(t.WorldsTaken - t.WorldsLost)</b><em>@t.WorldsTaken gained, @t.WorldsLost lost</em></span>
-        <span class="wp-fig" data-war-credits="@t.Credits" title="What each side's fleets in commission cost it while the war stood, in credits and helium-3"><small>Its cost</small><b>@Money.Show(t.Credits)</b><em>@(mine ? "yours" : Nm(a)): @Cost(t); theirs: @Cost(them)</em></span>
+        <span class="wp-fig" data-war-credits="@t.Credits" title="What each side's fleets in commission, and the free companies it hired for the war, cost it while the war stood, in credits and helium-3"><small>Its cost</small><b>@Money.Show(t.Credits)</b><em>@(mine ? "yours" : Nm(a)): @Cost(t); theirs: @Cost(them)</em></span>
     </div>
     @if (years.Count == 0) { <div class="mw-year ui-mute">Nothing of it is written yet: its first account is kept as this year ends.</div> }
     @foreach (var y in years)
     {
-        int ca = first ? y.CreditsA : y.CreditsB, fa = first ? y.FuelA : y.FuelB, cb = first ? y.CreditsB : y.CreditsA, fb = first ? y.FuelB : y.FuelA;
+        int ca = first ? y.CreditsA : y.CreditsB, fa = first ? y.FuelA : y.FuelB, cb = first ? y.CreditsB : y.CreditsA, fb = first ? y.FuelB : y.FuelA, wa = first ? y.WagesA : y.WagesB, wb = first ? y.WagesB : y.WagesA;
+        string ofWagesA = wa > 0 ? " (" + Money.Show(wa) + " of it wages)" : "", ofWagesB = wb > 0 ? " (" + Money.Show(wb) + " of it wages)" : "", andWages = wa + wb > 0 ? " and the free companies' wages" : "";
         <div class="wp-year" data-war-year="@y.Turn">
             <div class="wp-yh"><b>Year @y.Year</b><span>@WarLedger.Nth(Math.Max(1, war.Years.IndexOf(y) + 1)) year of the war</span><span class="wp-sc" title="The score as the year's account closed">@(first ? y.CloseA : y.CloseB) : @(first ? y.CloseB : y.CloseA)</span></div>
             @if (y.Events.Count == 0)
@@ -60,7 +61,7 @@
             }
             @if (ca + fa + cb + fb > 0)
             {
-                <div class="wp-ev wp-cost" data-war-cost="@y.Turn"><span class="wp-kind">The keep</span><span class="wp-text">@($"The fleets in commission cost {(mine ? "you" : Nm(a))} {(ca > 0 ? Money.Credits(ca) : "no credits")} and {(fa > 0 ? fa.ToString() : "no")} helium-3{((first ? y.SharedA : y.SharedB) ? ", the keep being shared between wars" : "")}; {Nm(b)} {(cb > 0 ? Money.Credits(cb) : "no credits")} and {(fb > 0 ? fb.ToString() : "no")} helium-3.")</span><span class="wp-sc"></span></div>
+                <div class="wp-ev wp-cost" data-war-cost="@y.Turn"><span class="wp-kind">The keep</span><span class="wp-text">@($"The fleets in commission{andWages} cost {(mine ? "you" : Nm(a))} {(ca > 0 ? Money.Credits(ca) : "no credits")}{ofWagesA} and {(fa > 0 ? fa.ToString() : "no")} helium-3{((first ? y.SharedA : y.SharedB) ? ", the keep being shared between wars" : "")}; {Nm(b)} {(cb > 0 ? Money.Credits(cb) : "no credits")}{ofWagesB} and {(fb > 0 ? fb.ToString() : "no")} helium-3.")</span><span class="wp-sc"></span></div>
             }
         </div>
     }

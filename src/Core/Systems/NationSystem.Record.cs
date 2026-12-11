@@ -58,7 +58,7 @@ public sealed partial class NationSystem
             "world" => e.Reach > 0 ? $"{e.Place} taken{(e.By.Length > 0 ? " by " + Who(e.By) : "")}" : $"{e.Place} taken by them",
             "capital" => $"Their capital, {e.Place}, taken{(e.By.Length > 0 ? " by " + Who(e.By) : "")}",
             "sweep" => $"{(e.By.Length > 0 ? Cap1(Who(e.By)) : "A fleet of the Reach")} swept their lanes unopposed",
-            "beaten" => $"The invasion beaten{(e.Place.Length > 0 ? ": " + e.Place : "")}",
+            "beaten" => $"The invasion beaten{(e.By.Length > 0 ? " by " + Who(e.By) : "")}{(e.Place.Length > 0 ? ": " + e.Place : "")}",
             _ => Cap1(e.What),
         };
         return $"{what}: {pts}, {e.ReachAfter} to {e.NationAfter}.";

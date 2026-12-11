@@ -268,6 +268,8 @@ public static class InheritedRegard
         // who the heir is to the throne or the chamber, said where it matters (round 2, B-08: "Lucius Lucent is the Emperor's husband. Nobody
         // remarks on it.")
         string station = Presentation.Reasons.Station(w, now) is { Length: > 0 } st ? $"{now.Name}, {st}," : now.Name;
+        // an heir of the same name as the dead: the dead is "the last head", not the one name twice in a line
+        old = old.Name == now.Name ? new Character { Id = old.Id, Name = "the last head" } : old;
         return (t.Kind switch
         {
             Friend => stands >= Regard.Disposed

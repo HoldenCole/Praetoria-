@@ -416,6 +416,7 @@ public sealed class GameClient
         Told = null;   // the last act's box goes when a new act is done (the persona playtest, round 2, E-07: a duty's answer stood over a charge's)
         string what = command.Said(World);   // in the player's words, said before it is done (docs/PERSONA_PLAYTEST.md, A5)
         bool ok = Turn.Executor.TryExecute(command, new CommandContext(World, WorldBuilder.RngFor(World)));
+        if (ok && World.Joined.Count > 0) Turn.Fleets.MusterAll(World);   // a company hired away, or a fleet that came, is in its battle's line, or out of it, at once (docs/MILITARY.md, "Reinforcements")
         Turn.SyncRng();
         LastNotice = ok ? null : $"Could not: {Plain(what)}.";
         if (ok) { ActedThisYear = true; _done.Add((what, () => Turn != null && World != null && Turn.Executor.TryExecute(command, new CommandContext(World, WorldBuilder.RngFor(World))))); }

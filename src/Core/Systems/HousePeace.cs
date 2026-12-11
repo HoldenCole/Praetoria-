@@ -87,7 +87,7 @@ public static class HousePeace
             if (lead > 0)
             {
                 var p = Payable(w, other, owed); string got = Paid(w, p);
-                terms.Add(new Term(Tribute, "", $"Peace for tribute ({Money.Show(owed)})", $"{them} owes {Money.Show(owed)} ({lead} ahead × {Money.Show(rules.TributePerScore)}). " + (p.unpaid == 0 ? $"It pays {got}." : got.Length > 0 ? $"It can pay {got}; the other {Money.Show(p.unpaid)} it does not have." : "Its treasury is empty: it has nothing to pay with. Ask a world instead, or fight on."),
+                terms.Add(new Term(Tribute, "", $"Peace for tribute ({Money.Show(owed)})", $"Each side keeps what it holds, and {them} owes {Money.Show(owed)} ({lead} ahead × {Money.Show(rules.TributePerScore)}). " + (p.unpaid == 0 ? $"It pays {got}." : got.Length > 0 ? $"It can pay {got}; the other {Money.Show(p.unpaid)} it does not have." : "Its treasury is empty: it has nothing to pay with. Ask a world instead, or fight on."),
                     listens && got.Length > 0, !listens ? deaf : got.Length > 0 ? "" : them + " has nothing to pay with"));
             }
             var worlds = Cedable(w, other);
@@ -103,12 +103,27 @@ public static class HousePeace
         {
             var p = Payable(w, asker, owed); string got = Paid(w, p);
             terms.Add(new Term(White, "", "A white peace", "Each side keeps what it holds and nothing is paid.", suing, suing ? "" : $"{them} is ahead by {-lead}: it wants something for stopping"));
-            terms.Add(new Term(Tribute, "", $"Peace, paying tribute ({Money.Show(owed)})", $"You owe {Money.Show(owed)} ({-lead} behind × {Money.Show(rules.TributePerScore)})" + (p.unpaid == 0 ? $" and pay {got}." : got.Length > 0 ? $": you can pay {got}, and the other {Money.Show(p.unpaid)} is let go." : ": the treasury is empty, and it is let go."),
+            terms.Add(new Term(Tribute, "", $"Peace, paying tribute ({Money.Show(owed)})", $"Each side keeps what it holds, and you owe {Money.Show(owed)} ({-lead} behind × {Money.Show(rules.TributePerScore)})" + (p.unpaid == 0 ? $" and pay {got}." : got.Length > 0 ? $": you can pay {got}, and the other {Money.Show(p.unpaid)} is let go." : ": the treasury is empty, and it is let go."),
                 listens || weary, listens || weary ? "" : deafPrice));
             foreach (var h in Cedable(w, asker).OrderBy(h => h.Population).Take(4))
                 terms.Add(new Term(Cede, h.Id, "Peace, giving up " + h.Name, $"You give {h.Name} ({Presentation.Census.Say(Presentation.Census.Citizens(w, h))} citizens) to {them} and the war ends. A house that smells victory will still take a world to stop.", true, ""));
         }
-        return terms;
+        // and every peace says what it does to the companies hired for the war (round 3, the Paradox player: "the peace dismissed both free
+        // companies, and the confirm did not say it would")
+        string go = CompaniesLeave(w, asker, other);
+        return go.Length == 0 ? terms : terms.Select(t => t.What.Length > 0 ? t with { What = t.What + go } : t).ToList();
+    }
+
+    /// <summary>The free companies a peace between these two houses sends home, in a sentence (" The Grey Wake (yours) leaves at the peace,
+    /// its war over."), or "": those hired by either house whose only war left that they were hired for is this one.</summary>
+    public static string CompaniesLeave(World w, string asker, string other)
+    {
+        string? mine = w.Protagonist?.HouseId;
+        var names = w.FreeCompanies.Values.Where(c => c.Term == 0 && (c.HiredBy == asker || c.HiredBy == other) && w.Fleets.ContainsKey(c.FleetId))
+            .Where(c => { string foe = c.HiredBy == asker ? other : asker; var still = c.Against.Count == 0 ? w.EnemiesOf(c.HiredBy).ToList() : c.Against.Where(e => w.AtWar(c.HiredBy, e)).ToList(); return still.Count > 0 && still.All(e => e == foe); })
+            .OrderBy(c => c.Id, StringComparer.Ordinal)
+            .Select(c => $"{w.Fleets[c.FleetId].Name} ({(c.HiredBy == mine ? "yours" : (w.House(c.HiredBy)?.Name ?? c.HiredBy) + "'s")})").ToList();
+        return names.Count == 0 ? "" : names.Count == 1 ? $" {names[0]} leaves at the peace, its war over." : $" The free companies hired for this war leave at the peace: {SenateSystem.AndList(names)}.";
     }
 
     /// <summary>One payment a peace makes: who pays whom, in credits and goods, and what for ("tribute", "ventures sacked", "a blockade
@@ -149,7 +164,7 @@ public static class HousePeace
         {
             int claim = claims.GetValueOrDefault((x, y)); if (claim <= 0) continue;
             string why = VentureSystem.ClaimFor(claim, siege.GetValueOrDefault((x, y)));
-            if (war.Lead(x) <= -FleetSystem.CessionLead) { list.Add(new Payment(y, x, 0, new(), why, claim, true)); continue; }
+            if (VentureSystem.Beaten(war, x)) { list.Add(new Payment(y, x, 0, new(), why, claim, true)); continue; }
             int pay = Math.Min(claim, Math.Max(0, cash[y])); cash[y] -= pay; cash[x] += pay;
             list.Add(new Payment(y, x, pay, new(), why, claim, false));
         }

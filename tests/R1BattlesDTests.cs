@@ -462,7 +462,7 @@ public class R1BattlesDTests
         Assert.Equal(legit - FleetSystem.TruceLegitimacy, w.House("corwin")!.Legitimacy);
         Assert.Equal(regard - FleetSystem.TruceRegard, w.GetRelationship("aurelian_head", "corwin_head")!.Disposition);
         Assert.Contains(w.History, h => h.Text.StartsWith("House Corwin breaks the truce with House Vega"));
-        Assert.Equal($" It breaks the peace made in year {t.EndedYear}. That peace bound both houses to a truce until year {t.TruceUntil}.", FleetSystem.PeaceBrokenSays(w, war));
+        Assert.Equal($" It breaks the peace made in year {t.EndedYear}. That peace bound both houses to a truce until year {t.TruceUntil}, and House Corwin pays for breaking it: {FleetSystem.TruceLegitimacy} legitimacy, and every house's head thinks {FleetSystem.TruceRegard} the less of its head.", FleetSystem.PeaceBrokenSays(w, war));   // round 3: the cost is said with the breach
         Assert.Equal(war.Why, war.BrokeTruceWhy);   // the reason is stated
         // a truce ends
         w.Turn = t.TruceUntil + 1; Assert.Null(FleetSystem.Truce(w, "vega", "corwin"));
