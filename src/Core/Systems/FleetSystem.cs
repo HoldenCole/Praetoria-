@@ -792,7 +792,7 @@ public sealed partial class FleetSystem
             w.Fleets.Remove(victim.Id); w.Intel.Remove(victim.Id);
             w.Log($"Unpaid for too long, the last crews of {victim.Name} desert; {house.Name} has no fleet left there.");
         }
-        else w.Log($"Unpaid crews desert {victim.Name}: {house.Name} owes {Money.Held(house.Treasury).TrimStart('-')} credits it does not have.");
+        else w.Log($"Unpaid crews desert {victim.Name}: {house.Name} owes {Money.Held(house.Treasury).TrimStart('−', '-')} credits it does not have.");
     }
 
     /// <summary>A fleet on a route of several stops comes to one (docs/MILITARY.md, "Orders and waypoints"): it sails on to the next if it
