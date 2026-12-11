@@ -230,7 +230,7 @@ p.sn-say { margin: .2667rem 0; }
 .sn-roll-row .wt { text-align: right; font: 600 .9333rem/1 var(--f-ui); font-variant-numeric: tabular-nums; color: var(--ink-dim); cursor: help; }
 .sn-roll-row .stance { font: 600 .9333rem/1 var(--f-ui); color: var(--ink-dim); cursor: help; }
 .sn-roll-row .stance.for { color: var(--good); } .sn-roll-row .stance.against { color: #ef8a74; }
-.sn-roll-row .stance i { font-style: normal; color: var(--ink-mute); margin-left: .0667rem; }
+.sn-roll-row .stance i { font-style: normal; color: var(--ink-mute); }
 @container sn (max-width: 46rem) {
   .sn-roll-row { grid-template-columns: 1.2rem minmax(0, 1fr) 1.6rem 4.2rem 2.2rem auto; row-gap: .3333rem; }
   .sn-roll-row > .sn-roll-acts { grid-column: 2 / -1; justify-self: end; }

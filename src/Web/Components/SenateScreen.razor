@@ -400,7 +400,7 @@
                                         @if (motionNow != null && senate.Owes(w, motionNow, st.HouseId)) { <span class="bench-why ui-up" data-owed-vote="@st.HouseId">votes for it: it owes your house a favour@(leanNow > 0 ? ", and is for it of its own accord, so the favour stays owed" : ", and this vote spends it")</span> }
                                     </div>
                                     <span class="wt" title="@Counted.Seats(st.Weight)">@st.Weight</span>
-                                    <span class="stance @(st.Stance > 0 ? "for" : st.Stance < 0 ? "against" : "")" title="@((st.Declared ? "Declared." : "Leaning, not yet declared: a whip may move it.") + (motionNow != null ? "\n" + LeanParts.Tip(w, senate, motionNow, st.HouseId) : ""))">@(st.Stance > 0 ? "for" : st.Stance < 0 ? "against" : "abstains")@if (!st.Declared) { <i>, not yet declared</i> }</span>
+                                    <span class="stance @(st.Stance > 0 ? "for" : st.Stance < 0 ? "against" : "")" title="@((st.Declared ? "Declared." : "Leaning, not yet declared: a whip may move it.") + (motionNow != null ? "\n" + LeanParts.Tip(w, senate, motionNow, st.HouseId) : ""))">@(st.Stance > 0 ? "for" : st.Stance < 0 ? "against" : "abstains")@(st.Declared ? "" : ", ")@if (!st.Declared) { <i>not yet declared</i> }</span>
                                     @{ int sw = swings[st.HouseId]; }
                                     <span class="sn-swing @(sw > 0 ? "up" : st.LobbyRefusal != null ? "off" : "")" data-swing="@sw" title="@SwingTip(st, motionNow, side)">@(st.LobbyRefusal != null ? "·" : sw > 0 ? "+" + sw : "0")</span>
                                     <span class="sn-roll-acts">
