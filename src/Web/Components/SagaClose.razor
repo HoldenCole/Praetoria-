@@ -1,0 +1,35 @@
+@inject GameClient G
+@* The saga's close (docs/WRITING.md, "The chronicle as a book"): the epilogue laid out as the last page of the book, from Core's
+   Epilogue.Close: the title in Cinzel small capitals, the opening with a drop capital, each chapter's title, arc and the closing line of
+   its head's life, the house's record, and the last word under a gilt rule. Text is the epilogue as plain text, shown if the world is
+   not to hand. *@
+@{ var saga = G.World != null && G.Content != null ? Epilogue.Close(G.World, G.Content) : null; }
+@if (saga == null)
+{
+    <p class="epi-text">@Text</p>
+}
+else
+{
+    <div class="cb-saga" data-saga="@saga.Chapters.Count">
+        <div class="cb-saga-title">@saga.Title</div>
+        <p class="cb-prose cap">@string.Join(" ", saga.Opening)</p>
+        @{ int n = 0; }
+        @foreach (var ch in saga.Chapters)
+        {
+            n++;
+            <section class="cb-saga-ch" data-saga-chapter="@n">
+                <div class="cb-kicker">Chapter @ChronicleBook.Roman(n)</div>
+                <h4 class="cb-title">@ch.Title</h4>
+                <p class="cb-prose">@ch.Arc</p>
+                @if (ch.Closing.Length > 0) { <p class="cb-closing">@ch.Closing</p> }
+            </section>
+        }
+        @if (saga.Record.Count > 0) { <p class="cb-prose cb-saga-rec">@string.Join(" ", saga.Record)</p> }
+        <p class="cb-saga-end">@saga.Ending</p>
+    </div>
+}
+
+@code {
+    /// <summary>The epilogue as text (CourtModel.EpilogueText), the fallback.</summary>
+    [Parameter] public string Text { get; set; } = "";
+}

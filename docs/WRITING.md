@@ -143,6 +143,27 @@ has your star charts in it,” Valeria says at the wedding breakfast."
 its last: a death, then a war or a peace, then a conviction, a birth or a wedding, an office or a succession, then a line a report
 wrote, an ordinary line, and a routine verdict or a receipt last ("finds for", "pays").
 
+## The chronicle as a book
+
+The Chronicle opens on **The book** (`ChronicleBook`, `BookPages.razor`); the full log is a click away under All.
+
+- **A year as a paragraph.** Each year is a short paragraph in the past tense and the third person, made from the year's history lines,
+  the house's deeds and the war ledger (`ChronicleBook.Facts.cs`). It leads with the year's weightiest event of the house: a death in
+  the house (merged with the succession: "Aurel Castellan, head of the house, died at 72, and Corvin Castellan, his son, succeeded
+  him"), then births, weddings, offices won, wars declared and ended, convictions, rank gained. Up to two more major things follow,
+  then the year's best report line kept whole, then the minor things joined in one sentence ("Besides, ..."), then at most two pieces
+  of news from the Reach ("Beyond the house, ..."). Routine lines (orders, stances, the year's returns, a judge's day) are left out. A
+  year with nothing of the house in it says so. A person is named in full the first time, by the given name after, and by he or she
+  when already named in the sentence; no name twice in one sentence.
+- **Chapters.** Each head's years are a chapter, "The years of Aurel Castellan, I to IV", with its arc in two sentences: how long the
+  head held the seat and where the house stood among the houses at either end; then what the years held and how they ended.
+- **Lives** (`LifePage`, `LifePages.razor`): when a head dies or yields, a page of who they were, the offices, the wars, whom they
+  married, the children, the enemies, how it ended, and a closing line chosen by the name the Reach gave them, else their nature, else
+  their renown. The living head's page is the life so far. The succession screen gives the old head's closing line and a link to it.
+- **The saga's close** (`Epilogue.Close`): the title, the opening, each chapter's title and arc with its head's closing line, the
+  house's record, and the last word.
+- The year's numeral is a Roman one, in the margin, in Cinzel brass; the paragraph has a drop capital when it runs to three lines.
+
 ## Checking
 
 After a batch: `dotnet run --project src/Tools -c Release --no-build -- validate` and `python3 validate_praetoria.py`, both with

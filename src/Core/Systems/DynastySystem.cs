@@ -475,7 +475,12 @@ public sealed class DynastySystem
         LifeSystem.Died(world, c);   // buried and spoken over, while the house still knows whose it is (docs/LIFE.md)
         Vacancies.Died(world, c);   // the posts of the dead are empty from today: a dead man governs nothing (docs/HOUSEHOLD.md, "Posts a death empties")
 
-        if (id == world.ProtagonistId) Succeed(world, c);
+        if (id == world.ProtagonistId)
+        {
+            Succeed(world, c);
+            // how the head died, kept with the seat's passing for the chronicle's book and the page of the life (docs/WRITING.md)
+            if (how.Length > 0 && world.Successions.LastOrDefault() is { } passed && passed.DeceasedId == c.Id) passed.How = how;
+        }
         else WealthSystem.Lapse(world, c);   // what they had is the head's from the day they die, not a year later (the old soldier's E-01)
         ServiceSystem.Died(world, c);   // a command by service ends that day, and is told to the house that has the seat now (docs/MILITARY.md)
     }

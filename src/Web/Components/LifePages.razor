@@ -1,0 +1,73 @@
+@inject GameClient G
+@* The Chronicle's Lives (docs/WRITING.md, "The chronicle as a book"): a page for each head of the house, the living head's first as the
+   page so far. The heads stand as small plates to choose from; the page chosen opens with the face, the years in the seat and the name the
+   Reach gave, then a paragraph of who they were with a drop capital, then the record as a book's ledger (offices, wars, whom they married,
+   children, enemies, how it ended) with the faces it names, and the closing line under a gilt rule. Core's LifePage writes every word. *@
+@{
+    var w = G.World!; var lives = LifePage.Lives(w, G.Content!);
+    var leaf = lives.FirstOrDefault(p => p.PersonId == Person) ?? lives.FirstOrDefault();
+    var who = leaf != null ? w.Char(leaf.PersonId) : null;
+}
+@if (leaf == null || who == null)
+{
+    <EmptyState Icon="stone-bust" Text="No life is written yet." />
+}
+else
+{
+    <div class="cb-lives" data-lives="@lives.Count">
+        @if (lives.Count > 1)
+        {
+            <div class="cb-heads" role="list">
+                @foreach (var l in lives)
+                {
+                    var c = w.Char(l.PersonId); if (c == null) { continue; }
+                    string id = l.PersonId;
+                    <button class="cb-pick @(id == leaf.PersonId ? "on" : "")" role="listitem" data-life="@id" @onclick="() => OnPick.InvokeAsync(id)" title="@($"The life of {l.Name}")">
+                        <Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Alive="@c.Alive" Accent="@(w.House(c.HouseId)?.AccentColor ?? "#888")" Size="36" Height="44" Opens="false" Titled="false" />
+                        <span class="cb-pick-t"><b>@l.Name</b><small>@(l.From == l.To ? ChronicleBook.Roman(l.From) : ChronicleBook.Roman(l.From) + " to " + ChronicleBook.Roman(l.To))@(l.Alive && l.Kicker.Contains("since") ? ", living" : "")</small></span>
+                    </button>
+                }
+            </div>
+        }
+        <article class="cb-life" data-life-page="@leaf.PersonId">
+            <header class="cb-life-head">
+                <span class="cb-life-face"><Portrait Id="@who.Id" Name="@who.Name" Sex="@who.Sex" Age="@who.Age" Alive="@who.Alive" Accent="@(w.House(who.HouseId)?.AccentColor ?? "#888")" Size="96" Height="116" /></span>
+                <div>
+                    <div class="cb-kicker">@leaf.Kicker</div>
+                    <h3 class="cb-title">@leaf.Name</h3>
+                    @if (leaf.Epithet.Length > 0) { <div class="cb-epithet">called @leaf.Epithet</div> }
+                </div>
+            </header>
+            <p class="cb-prose @(leaf.Opening.Length >= 180 ? "cap" : "")">@leaf.Opening</p>
+            <dl class="cb-rec">
+                @foreach (var r in leaf.Rows)
+                {
+                    <div class="cb-rec-row" data-row="@r.Key">
+                        <dt>@r.Head</dt>
+                        <dd>
+                            <span>@r.Text</span>
+                            @if (r.Faces.Count > 0)
+                            {
+                                <span class="cb-faces">
+                                    @foreach (var id in r.Faces)
+                                    {
+                                        if (w.Char(id) is not { } f) { continue; }
+                                        <Portrait Id="@f.Id" Name="@f.Name" Sex="@f.Sex" Age="@f.Age" Alive="@f.Alive" Accent="@(w.House(f.HouseId)?.AccentColor ?? "#888")" Size="28" Height="34" />
+                                    }
+                                </span>
+                            }
+                        </dd>
+                    </div>
+                }
+            </dl>
+            <p class="cb-closing">@leaf.Closing</p>
+        </article>
+    </div>
+}
+
+@code {
+    /// <summary>The head whose page is open; the latest when empty or not found.</summary>
+    [Parameter] public string Person { get; set; } = "";
+    /// <summary>Another head's page chosen.</summary>
+    [Parameter] public EventCallback<string> OnPick { get; set; }
+}

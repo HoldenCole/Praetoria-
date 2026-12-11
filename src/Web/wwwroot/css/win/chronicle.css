@@ -61,3 +61,72 @@
   .chron-win .ui-plinth { padding: 0 1rem 0 1.2rem; } .chron-win .ui-plinth .ui-fig { gap: .4rem; } .chron-win .ui-plinth .ui-fig > .icon { width: 1.3333rem; height: 1.3333rem; }
   .chron-win .ui-fig-v { font-size: 1.1333rem; } .chron-win .ui-plinth .ui-fig + .ui-fig { padding-left: .7rem; margin-left: .2rem; }
 }
+
+/* ---- The book and the Lives (docs/WRITING.md, "The chronicle as a book"): a book's page in the game's own dark: a recessed well with a
+   warm tint, the chapter's head on a gilt rule, the year's numeral in Cinzel brass in the margin, the paragraph in Alegreya with a
+   two-line drop capital (as the event window's, 6), the faces it names small at its foot. BookPages, LifePages and SagaClose use cb-*. */
+.cb-book, .cb-lives { padding: .4rem 1.4667rem 1.2rem 1.8667rem; }
+.cb-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: .6667rem 1.0667rem; margin: .5333rem 0 .8rem; }
+.cb-ctl .cb-sel .ui-select-btn { min-width: 20rem; }
+.cb-of { font: 500 .8667rem/1 var(--f-ui); color: var(--ink-dim); white-space: nowrap; }
+.cb-kicker { font: 600 .8rem/1 var(--f-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--brass-ink); }
+.cb-title { margin: .3333rem 0 .4rem; font: 600 1.4667rem/1.2 var(--f-display); letter-spacing: .04em; color: var(--ink); text-shadow: 0 1px 2px #000; }
+.cb-prose { margin: 0; font: 400 1.2333rem/1.56 var(--f-prose); color: #e8dfc8; }
+.cb-prose.cap::first-letter { -webkit-initial-letter: 2; initial-letter: 2; font-family: var(--f-display); font-weight: 600; color: var(--brass-ink); margin-right: .06em; text-shadow: 0 2px 4px #000; }
+@supports not (initial-letter: 2) { .cb-prose.cap::first-letter { float: left; font-size: 3.1em; line-height: .82; margin: .06em .1em 0 0; } }
+
+/* the chapter's head: the head's face, the kicker, the title and the arc in italic, on a warm well closed by a gilt rule */
+.cb-chapter { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.0667rem; align-items: start; padding: 1rem 1.2rem 1.0667rem;
+  background: linear-gradient(180deg, rgba(201,162,74,.08), rgba(201,162,74,0) 75%), #0b0a08; box-shadow: var(--sh-inset); }
+.cb-chapter::after { content: ""; position: absolute; left: 1.2rem; right: 1.2rem; bottom: 0; height: 1px; background: var(--gilt-rule); }
+.cb-chapter .cb-head-text { min-width: 0; }
+.cb-chapter .cb-to-life { grid-column: 2; justify-self: start; margin-top: .6rem; }
+.cb-arc { margin: 0; font: italic 400 1.1333rem/1.5 var(--f-prose); color: var(--ink-dim); }
+
+/* the pages: a year to a page, its numeral in the margin, the paragraph, then the faces and the way to the year's full log */
+.cb-pages { background: linear-gradient(90deg, rgba(201,162,74,.035), rgba(201,162,74,0) 5.6rem), #090806; box-shadow: var(--sh-inset); }
+.cb-year { display: grid; grid-template-columns: 5.0667rem minmax(0, 1fr); column-gap: 1.0667rem; padding: 1.0667rem 1.3333rem .8rem .4rem; border-bottom: 1px solid rgba(201,162,74,.1); }
+.cb-year:last-child { border-bottom: 0; }
+.cb-num { padding-top: .2rem; text-align: right; font: 600 1.0667rem/1.4 var(--f-display); letter-spacing: .03em; color: var(--brass-ink); text-shadow: 0 1px 2px #000; overflow-wrap: anywhere; border-right: 1px solid rgba(201,162,74,.28); padding-right: .8rem; align-self: stretch; }
+.cb-year.quiet .cb-prose { font-style: italic; color: var(--ink-mute); }
+.cb-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .3333rem; margin-top: .6rem; min-height: 2.2667rem; }
+.cb-face { display: inline-grid; }
+.cb-log { margin-left: auto; font-size: .8667rem; color: var(--ink-mute); }
+.cb-log:hover { color: var(--brass-hi); }
+
+/* Lives: the heads as small plates to choose from; the page chosen as a book's leaf with its ledger of the life */
+.cb-heads { display: flex; flex-wrap: wrap; gap: .5333rem; margin: .5333rem 0 .9333rem; }
+.cb-pick { display: inline-flex; align-items: center; gap: .6rem; padding: .3rem .8rem .3rem .3rem; border: 0; border-radius: 2px; background: var(--raised); box-shadow: var(--sh-plate); color: var(--ink); cursor: pointer; text-align: left; }
+.cb-pick:hover { background: var(--plate); }
+.cb-pick.on { background: #2a2214; box-shadow: var(--sh-plate), 0 0 0 1px var(--brass); }
+.cb-pick-t { display: flex; flex-direction: column; gap: .2667rem; }
+.cb-pick-t b { font: 600 .9333rem/1.1 var(--f-ui); } .cb-pick-t small { font: 500 .8rem/1 var(--f-ui); color: var(--ink-dim); }
+.cb-life { padding: 1.2rem 1.4667rem 1.3333rem; background: linear-gradient(180deg, rgba(201,162,74,.07), rgba(201,162,74,0) 14rem), #0a0907; box-shadow: var(--sh-inset); }
+.cb-life-head { position: relative; display: flex; align-items: flex-end; gap: 1.0667rem; margin-bottom: 1rem; padding-bottom: .9333rem; }
+.cb-life-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--gilt-rule); }
+.cb-life-head .cb-title { font-size: 1.7333rem; margin-bottom: .2rem; }
+.cb-epithet { font: italic 400 1.1333rem/1.2 var(--f-prose); color: var(--brass-ink); }
+.cb-rec { margin: 1.0667rem 0 0; }
+.cb-rec-row { display: grid; grid-template-columns: 7.6rem minmax(0, 1fr); column-gap: 1rem; padding: .5333rem 0; border-top: 1px solid rgba(255,255,255,.06); }
+.cb-rec dt { padding-top: .2rem; font: 600 .8rem/1.6 var(--f-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--brass-ink); }
+.cb-rec dd { display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin: 0; font: 400 1.1rem/1.5 var(--f-prose); color: var(--ink); }
+.cb-faces { display: inline-flex; flex: none; gap: .2667rem; }
+.cb-closing { position: relative; margin: 1.3333rem 0 0; padding-top: 1.0667rem; text-align: center; font: italic 400 1.2333rem/1.5 var(--f-prose); color: var(--brass-ink); }
+.cb-closing::before, .cb-saga-end::before { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 1px; background: var(--gilt-rule); }
+@container cr (max-width: 36rem) {
+  .cb-year { grid-template-columns: minmax(0, 1fr); row-gap: .3333rem; }
+  .cb-num { text-align: left; border-right: 0; padding-right: 0; }
+  .cb-rec-row { grid-template-columns: minmax(0, 1fr); }
+  .cb-chapter { grid-template-columns: minmax(0, 1fr); } .cb-chapter .cb-head-face { display: none; } .cb-chapter .cb-to-life { grid-column: 1; }
+}
+
+/* the succession screen's line of the old head's life, and the saga's close in the epilogue's box: the same book */
+.succ-row .succ-life { margin-left: .4rem; }
+.cb-saga-title { margin-bottom: .8rem; text-align: center; font: 600 1.0667rem/1.2 var(--f-display); letter-spacing: .16em; color: var(--brass-ink); }
+.cb-saga .cb-prose { font-size: 1.1333rem; }
+.cb-saga-ch { margin-top: 1.0667rem; padding-top: .8rem; border-top: 1px solid rgba(201,162,74,.18); }
+.cb-saga-ch .cb-title { font-size: 1.2rem; }
+.cb-saga-ch .cb-closing { margin-top: .5333rem; padding-top: 0; font-size: 1.0667rem; text-align: left; }
+.cb-saga-ch .cb-closing::before { content: none; }
+.cb-saga-rec { margin-top: 1.0667rem; color: var(--ink-dim); }
+.cb-saga-end { position: relative; margin: 1.3333rem 0 .4rem; padding-top: 1.0667rem; text-align: center; font: italic 400 1.2rem/1.5 var(--f-prose); color: var(--ink); }

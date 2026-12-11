@@ -4,40 +4,78 @@ using Praetoria.Core.Systems;
 
 namespace Praetoria.Core.Presentation;
 
-/// <summary>The saga epilogue (GDD §14): a chronicle of the dynasty's rise and fall, generated from the World's
-/// record. Shown at dynasty death, at a proclaimed throne, or on demand. Prose, not numbers, where it can be.</summary>
+/// <summary>The saga epilogue (GDD §14): the close of the chronicle's book, made of the book's own pieces (docs/WRITING.md, "The chronicle
+/// as a book"). Its title; the opening, of one life or of the generations; each chapter in turn, its title, its arc and the closing line of
+/// the head whose years they were; the house's record in the Senate and at war; and the last word. Shown at dynasty death, at a proclaimed
+/// throne, or on demand. Prose, not numbers, where it can be.</summary>
 public static class Epilogue
 {
-    public static string Generate(World w, ContentDatabase content)
+    /// <summary>The close of the book, in its parts: the title, the opening paragraph, the chapters, the house's record and the last word.</summary>
+    public sealed record Saga(string Title, IReadOnlyList<string> Opening, IReadOnlyList<SagaChapter> Chapters, IReadOnlyList<string> Record, string Ending)
+    {
+        /// <summary>The whole of it as text, a paragraph to a line, with a blank line between the parts.</summary>
+        public string Text
+        {
+            get
+            {
+                var lines = new List<string> { Title, "" };
+                lines.AddRange(Opening);
+                foreach (var ch in Chapters) { lines.Add(""); lines.Add(ch.Text); }
+                if (Record.Count > 0) { lines.Add(""); lines.AddRange(Record); }
+                lines.Add(""); lines.Add(Ending);
+                return string.Join("\n", lines);
+            }
+        }
+    }
+
+    /// <summary>One chapter as the close tells it: its title, its arc, and the closing line of the head's life where it is finished.</summary>
+    public sealed record SagaChapter(string HeadId, string Title, string Arc, string Closing)
+    {
+        public string Text => $"{Title}. {Arc}{(Closing.Length > 0 ? " " + Closing : "")}";
+    }
+
+    public static string Generate(World w, ContentDatabase content) => Close(w, content).Text;
+
+    /// <summary>The close of the book, in its parts.</summary>
+    public static Saga Close(World w, ContentDatabase content)
     {
         var p = w.Protagonist;
         var house = p != null ? w.House(p.HouseId) : null;
         string name = house?.Name ?? "the house";
-        var lines = new List<string>();
+        var opening = new List<string>();
 
-        int generations = w.Counter("generation") + 1;
-        var heads = w.History.Where(h => h.Text.Contains("succeeds as head of")).Select(h => h.Text.Split(" succeeds")[0].Replace("yields the seat; ", "").Split(';').Last().Trim()).ToList();
+        var heads = ChronicleBook.Heads(w);
+        int generations = Math.Max(w.Counter("generation") + 1, 1);
         string title = content.Titles.NameOf(house?.Title ?? "landless", w.Era);
         int peak = Math.Max(w.Counter("peak_title_rank"), content.Titles.RankOf(house?.Title ?? "landless"));
         string peakName = content.Titles.ByRank.FirstOrDefault(t => t.Rank == peak)?.NameIn(w.Era) ?? title;
 
-        lines.Add($"THE CHRONICLE OF {name.ToUpperInvariant()}");
-        lines.Add("");
         // a founder of the player's own making is named as such, and one made without limits is named as that too (docs/CHARACTER.md)
         if (w.HasFlag(Creation.CharacterWorkshop.CustomFlag))
-            lines.Add(w.HasFlag(Creation.CharacterWorkshop.FreeFlag)
+            opening.Add(w.HasFlag(Creation.CharacterWorkshop.FreeFlag)
                 ? $"Its founder was made by the player's own hand, without limits: {Creation.CharacterWorkshop.Rating(w.Counter(Creation.CharacterWorkshop.PowerCounter))} at {w.Counter(Creation.CharacterWorkshop.PowerCounter)} points. Read what follows in that light."
                 : $"Its founder was made by the player's own hand within the standard budget ({w.Counter(Creation.CharacterWorkshop.PowerCounter)} points).");
-        lines.Add(generations == 1
+        var first = heads.Count > 0 ? w.Char(heads[0].Id) : p;
+        opening.Add(generations == 1
             ? $"For {w.Turn} years {name} was one life: {p?.Name ?? "its head"}, who began as {Began(w, content, p)} and ended as {Ended(w, content, p, house)}."
-            : $"Over {w.Turn} years and {generations} generations the seat of {name} passed {generations - 1} time{(generations == 2 ? "" : "s")}{(heads.Count > 0 ? ", to " + string.Join(", then to ", heads.Distinct()) : "")}.");
-        lines.Add($"It rose as high as {peakName}{(peakName != title ? $" and ended as {title}" : "")}, with legitimacy {house?.Legitimacy ?? 0} in the eyes of the Reach.");
+            : $"Over {w.Turn} years and {generations} generations the seat of {name} passed {(generations == 2 ? "once" : generations == 3 ? "twice" : (generations - 1) + " times")}, from {first?.Name ?? "its first head"}, who began as {Began(w, content, first)}, to {p?.Name ?? "its last"}.");
+        opening.Add($"It rose as high as {peakName}{(peakName != title ? $" and ended as {title}" : "")}, with legitimacy {house?.Legitimacy ?? 0} in the eyes of the Reach.");
 
+        // the chapters, as the book names them, each closed by the line of its head's life
+        var chapters = new List<SagaChapter>();
+        foreach (var ch in ChronicleBook.Chapters(w, content))
+        {
+            var life = LifePage.For(w, content, ch.HeadId);
+            string closing = life == null || life.Alive && life.To == ch.To && ch.Current ? "" : life.Closing;
+            chapters.Add(new SagaChapter(ch.HeadId, ch.Title, ch.Arc, closing));
+        }
+
+        var record = new List<string>();
         int carried = house != null ? w.Counter("motions_passed:" + house.Id) : 0;
-        if (carried > 0) lines.Add($"In the Senate it carried {carried} motion{(carried == 1 ? "" : "s")}, and the clerks of the chamber learned to spell its name.");
+        if (carried > 0) record.Add($"In the Senate it carried {carried} motion{(carried == 1 ? "" : "s")}, and the clerks of the chamber learned to spell its name.");
         // the house's own wars, as the Wars tab counts them (round 2, B-22: "21 battles were fought, 6 of them its victories" where the Wars
         // tab said 6 won and 0 lost; "19 wars were declared in its time" where it declared 2)
-        if (house != null && Wars(w, house) is { Length: > 0 } fought) lines.Add(fought);
+        if (house != null && Wars(w, house) is { Length: > 0 } fought) record.Add(fought);
         var sb = new List<string>();
         int births = w.Counter("dynasty_births"), marriages = w.Counter("marriages");
         if (births > 0) sb.Add(births == 1 ? "one child was born to the name" : $"{births} children were born to the name");
@@ -47,19 +85,19 @@ public static class Epilogue
         if (w.Counter(GreatWorksKey) > 0) sb.Add("it raised a great work the whole Reach could see");
         if (w.Counter(KnivesKey) > 0) sb.Add(w.Counter(KnivesFoundKey) > 0 ? "it bought knives, and some found their mark" : "it bought knives, and none found its mark");
         if (w.Counter(BrokenKey) > 0) sb.Add($"{Plural(w.Counter(BrokenKey), "time")} the weight of it broke the one who carried it");
-        if (sb.Count > 0) lines.Add(Cap(string.Join("; ", sb)) + ".");
+        if (sb.Count > 0) record.Add(Cap(string.Join("; ", sb)) + ".");
 
         var crises = w.History.Where(h => h.Text.StartsWith("Crisis: ")).Count();
-        if (crises > 0) lines.Add($"The Reach's weather was never still: {Plural(crises, "crisis")} broke over it.");
+        if (crises > 0) record.Add($"The Reach's weather was never still: {Plural(crises, "crisis")} broke over it.");
 
-        lines.Add("");
-        if (w.HasFlag(ThroneSystem.SeizedFlag)) lines.Add($"In the end {name} took the throne itself, by force, and ruled a powder keg: crowned in law, and in the Reach's memory a usurper until the generations forget.");
-        else if (w.HasFlag(ThroneSystem.ProclaimedFlag)) lines.Add($"In the end {name} proclaimed the Imperium and the houses knelt, some gladly, some not, and an age that had no name was given one.");
-        else if (w.IsDynastyDead) lines.Add($"And then there was no one left to carry the name. {name} ends here, in the {Ordinal(w.Turn)} year. What it built passes to others; what it was, this chronicle keeps.");
-        else if (w.HasFlag(DynastySystem.DynastyAdoptedFlag)) lines.Add($"The blood of the old house failed, and a sworn house took up its banner. The name goes on; the family does not.");
-        else lines.Add($"The story is not over. {name} stands in the {Ordinal(w.Turn)} year, {(w.Era == "imperium" ? "under the Imperium" : "in the Republic")}, and next year's letters are already on the desk.");
+        string ending;
+        if (w.HasFlag(ThroneSystem.SeizedFlag)) ending = $"In the end {name} took the throne itself, by force, and ruled a powder keg: crowned in law, and in the Reach's memory a usurper until the generations forget.";
+        else if (w.HasFlag(ThroneSystem.ProclaimedFlag)) ending = $"In the end {name} proclaimed the Imperium and the houses knelt, some gladly, some not, and an age that had no name was given one.";
+        else if (w.IsDynastyDead) ending = $"And then there was no one left to carry the name. {name} ends here, in the {Ordinal(w.Turn)} year. What it built passes to others; what it was, this chronicle keeps.";
+        else if (w.HasFlag(DynastySystem.DynastyAdoptedFlag)) ending = $"The blood of the old house failed, and a sworn house took up its banner. The name goes on; the family does not.";
+        else ending = $"The story is not over. {name} stands in the {Ordinal(w.Turn)} year, {(w.Era == "imperium" ? "under the Imperium" : "in the Republic")}, and next year's letters are already on the desk.";
 
-        return string.Join("\n", lines);
+        return new Saga($"THE CHRONICLE OF {name.ToUpperInvariant()}", opening, chapters, record, ending);
     }
 
     /// <summary>The house's own counts, kept where the deed is done: knives it bought and those that found their mark, great works it raised,

@@ -32,6 +32,7 @@ require('fs').mkdirSync(shots, { recursive: true });
   }
   if (!sawDanger) console.log(`the Reach was in no danger in ${years} years`); else if (!sawPowers) console.log(`no consul was voted the powers in ${years} years`);
   await rail('Chronicle'); await page.waitForTimeout(500);
+  await page.evaluate(() => document.querySelector('.chron-win [data-tab="all"]')?.click()); await page.waitForTimeout(300);   // the log is under All; the Chronicle opens on its book
   console.log('chronicle: ' + await page.evaluate(() => [...document.querySelectorAll('.chron-line, .timeline li, .chronicle li, .tl-row, .hist')].map(e => e.innerText.replace(/\s+/g, ' ')).filter(t => /EMERGENCY POWERS|emergency powers/.test(t)).slice(0, 4).join(' || ')));
   console.log('errors: ' + errors.length + (errors.length ? ' · ' + errors.slice(0, 3).join(' | ') : '')); await browser.close();
 })();

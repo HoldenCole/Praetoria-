@@ -2,7 +2,7 @@
 @implements IDisposable
 @* The Chronicle (docs/VISUAL_SYSTEM.md 5.3: "the timeline strip, then rows"). The funeral painting while the house mourns (a death in
    it this year or last), the dispatch otherwise; the kicker, the title, the facts (how much is written, which of the line you are) and
-   five figures. Tabs for whose record to read: this year (what the toasts said, kept), all that was written, your house, the Reach.
+   five figures. Tabs: The book (BookPages) and Lives (LifePages), docs/WRITING.md "The chronicle as a book"; then whose record to read: this year (what the toasts said, kept), all that was written, your house, the Reach.
    Each opens with its lede; then the years as a strip of bars, one a year, coloured by what they held (war ember, a notable year
    brass, a quiet one steel), a star where the seat passed, a span of years chosen by clicking the strip or from the list; the kinds as
    joined plates; then each year as a section of rows, your house's lines first and marked in brass. *@
@@ -57,11 +57,14 @@
     figures.AddRange(more.Take(2));
     var tabs = new List<Tabs.Tab>
     {
+        new("book", "The book", "open-book", Tip: "The history of your house as a book: a chapter for each head, a page for each year"),
+        new("lives", "Lives", "stone-bust", w.Successions.Count > 0 ? (w.Successions.Count + 1).ToString() : "", Tip: "The lives of the heads of your house"),
         new("now", "This year", "hourglass", thisYear.Count > 0 ? thisYear.Count.ToString() : "", Tip: $"What was written in year {lastYear}: the news of the year, kept"),
         new("all", "All", "scroll-unfurled", Tip: "All that was written"),
         new("house", "Your house", "castle", ownAll > 0 ? ownAll.ToString() : "", Tip: "What was written of your house"),
         new("reach", "The Reach", "columns", Tip: "What was written of the rest of the Reach")
     };
+    int chapters = w.Successions.Count + 1;
 }
 <div class="chron-win" data-chronicle="@_whose" style="--accent:@house.AccentColor">
     <WindowHeader Scene="@(mourning ? "funeral" : "gallery-moon")" Kicker="@("Chronicle · the record of " + house.Name)" Title="The Chronicle" Glyph="scroll-unfurled" Figures="figures" Class="cr-head">
@@ -72,6 +75,15 @@
     </WindowHeader>
     <Tabs Items="tabs" Active="@_whose" OnPick="k => _whose = k" />
     <div class="ui-wbody fades cr-body">
+        @if (_whose is "book" or "lives")
+        {
+            /* the book and the lives (docs/WRITING.md, "The chronicle as a book"): the history composed, the full log a click away under All */
+            <p class="ui-lede cr-lede">@(_whose == "book" ? (w.History.Count == 0 ? "Nothing is written yet." : $"The history of {house.Name} as a book: {(chapters == 1 ? "one chapter" : Counted.Word(chapters) + " chapters")}, one for each head of the house, and a page for each year. Each page's full log is a click away, under All.") : $"The lives of the heads of {house.Name}: who they were, the offices they held, the wars they fought, whom they married, their children and their enemies, and how it ended.")</p>
+            @if (_whose == "book") { <BookPages OnLog="ReadLog" OnLife="ReadLife" /> }
+            else { <LifePages Person="@_life" OnPick="id => _life = id" /> }
+        }
+        else
+        {
         <p class="ui-lede cr-lede">@(now ? ThisYearLede(lastYear, thisYear.Count, ownThis.Count) : _whose == "house" ? HouseLede : _whose == "reach" ? ReachLede : story)</p>
         @if (now && Quiet.Count > 0)
         {
@@ -160,6 +172,7 @@
                 </ChildContent>
             </Section>
         }
+        }
     </div>
 </div>
 
@@ -168,7 +181,7 @@
     private void Redraw() => InvokeAsync(StateHasChanged);
     protected override void OnInitialized() => G.Changed += Redraw;
     public void Dispose() => G.Changed -= Redraw;
-    private string? _volume; private bool _onlyNotable; private string _kind = "all", _whose = "all";
+    private string? _volume; private bool _onlyNotable; private string _kind = "all", _whose = "book", _life = "";
     /// <summary>A tab asked for from elsewhere ("chronicle:now", the Office's "and 3 more"): opened once per stamp.</summary>
     [Parameter] public string Tab { get; set; } = "";
     [Parameter] public int TabStamp { get; set; }
@@ -177,7 +190,17 @@
     /// <summary>Where a quiet alert's row goes (the shell's Go).</summary>
     [Parameter] public EventCallback<string> OnGo { get; set; }
     private int _seenStamp = -1;
-    protected override void OnParametersSet() { if (TabStamp != _seenStamp) { _seenStamp = TabStamp; if (Tab.Length > 0) _whose = Tab; } }
+    protected override void OnParametersSet()
+    {
+        if (TabStamp == _seenStamp) return;
+        _seenStamp = TabStamp;
+        // "chronicle:lives:<id>" opens the page of one head's life (the succession screen's "Read the life")
+        if (Tab.StartsWith("lives:", StringComparison.Ordinal)) { _whose = "lives"; _life = Tab[6..]; }
+        else if (Tab.Length > 0) _whose = Tab;
+    }
+    /// <summary>The full log of a year from the book: All, on the span of ten years that holds it, every kind and every line.</summary>
+    private void ReadLog(int year) { _whose = "all"; _volume = $"v{(year - 1) / 10 * 10 + 1}"; _kind = "all"; _onlyNotable = false; }
+    private void ReadLife(string id) { _whose = "lives"; _life = id; }
     private static readonly IReadOnlyList<(string key, string text, string tip)> Notables = new[]
     {
         ("all", "All", "Every line"),

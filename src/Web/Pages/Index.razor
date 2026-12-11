@@ -240,7 +240,7 @@ else
         @if (m.EpilogueText != null && !_epilogueDismissed)
         {
             <Box BoxClass="epilogue-box" Glyph="@(m.DynastyDead ? "candle-light" : "laurels")" Kicker="@(m.DynastyDead ? "The end of the line" : "A turning point")" Title="@(m.DynastyDead ? "The line ends" : "A saga's turning")" Width="min(46rem, calc(100vw - 2rem))">
-                <ChildContent><p class="epi-text">@m.EpilogueText</p></ChildContent>
+                <ChildContent><SagaClose Text="@m.EpilogueText" /></ChildContent>
                 <Foot>
                     <button class="btn" @onclick="Abandon">Back to the title</button>
                     @if (!m.DynastyDead) { <button class="btn primary" @onclick="() => _epilogueDismissed = true">Play on</button> }

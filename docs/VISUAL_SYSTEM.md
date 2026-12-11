@@ -614,7 +614,8 @@ its votes (`[data-pledge]`, `[data-pledge-to]`), and standing for consul is the 
 Exchange: the goods table (4.13). Military: fleets as rows with the fleet token
 and the admiral's face. Houses: the standings table with each house's arms, the nations beyond the Reach in a table of their
  own under it; a house's page shows its head's figure toward you large and the rest of the house's smaller beside it, each
- labelled. Chronicle: the timeline strip, then rows.
+ labelled. Chronicle: The book first (a chapter's head on a gilt rule, then a year to a page: the Roman numeral in the margin in
+ Cinzel brass, the paragraph in Alegreya with a drop capital, small faces at its foot), Lives, then the log tabs: the timeline strip, then rows.
 Worlds: rows of globes by region. Laws: the estates as diverging meters.
 
 ## 6. The event window (`event.png`)

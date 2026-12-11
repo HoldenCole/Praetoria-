@@ -66,6 +66,7 @@ require('fs').mkdirSync(shots, { recursive: true });
   const did = await page.evaluate(() => { const b = [...document.querySelectorAll('.panel.feud button')].find(x => /Offer the price|Pay it|Take the field|Ask the price/.test(x.innerText) && !x.disabled); if (!b) return ''; const t = b.innerText.trim(); b.click(); return t; });
   await page.waitForTimeout(500); console.log('clicked: ' + (did || 'nothing could be clicked')); console.log('after: ' + await panel());
   await rail('Chronicle'); await page.waitForTimeout(500);
+  await page.evaluate(() => document.querySelector('.chron-win [data-tab="all"]')?.click()); await page.waitForTimeout(300);   // the log is under All; the Chronicle opens on its book
   console.log('chronicle: ' + await page.evaluate(() => [...document.querySelectorAll('.chron-line, .timeline li, .chronicle li, .tl-row')].map(e => e.innerText.replace(/\s+/g, ' ')).filter(t => /blood|dies suddenly|credits for|will not take money|calls/.test(t)).slice(0, 6).join(' || ')));
   console.log('errors: ' + errors.length + (errors.length ? ' · ' + errors.slice(0, 3).join(' | ') : '')); await browser.close();
 })();

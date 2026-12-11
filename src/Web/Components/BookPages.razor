@@ -1,0 +1,70 @@
+@inject GameClient G
+@* The Chronicle's book (docs/WRITING.md, "The chronicle as a book"; docs/VISUAL_SYSTEM.md 5.3): the house's history as chapters, one a
+   head of the house, each opened by its title, the head's face and its arc in two sentences; then its years as a book's pages, the year's
+   numeral in Cinzel brass in the margin, the paragraph in Alegreya with a drop capital, and the faces of those it names small at its foot,
+   with the year's full log one click away. Core's ChronicleBook writes every word; this only lays it out. *@
+@{
+    var w = G.World!; var book = ChronicleBook.Read(w, G.Content!);
+    var chapter = book.Chapters.FirstOrDefault(c => c.Number == _chapter) ?? book.Chapters.LastOrDefault();
+    var head = chapter != null ? w.Char(chapter.HeadId) : null;
+}
+@if (chapter == null)
+{
+    <EmptyState Icon="open-book" Text="Nothing is written yet. The book fills as the years pass." />
+}
+else
+{
+    <div class="cb-book" data-book="@chapter.Number">
+        @if (book.Chapters.Count > 1)
+        {
+            <div class="cb-ctl">
+                <Select Options="@book.Chapters.Select(c => new Select.Option(c.Number.ToString(), $"{ChronicleBook.Roman(c.Number)}. {c.Title}")).ToList()" Value="@chapter.Number.ToString()" OnChange="k => _chapter = int.TryParse(k, out int n) ? n : null" Tip="The chapter to read: one for each head of the house" Class="cb-sel" />
+                <span class="cb-of">Chapter @Counted.Word(chapter.Number) of @Counted.Word(book.Chapters.Count)</span>
+            </div>
+        }
+        <header class="cb-chapter" data-chapter="@chapter.Number">
+            @if (head != null)
+            {
+                <span class="cb-head-face"><Portrait Id="@head.Id" Name="@head.Name" Sex="@head.Sex" Age="@head.Age" Alive="@head.Alive" Accent="@(w.House(head.HouseId)?.AccentColor ?? "#888")" Size="64" Height="76" /></span>
+            }
+            <div class="cb-head-text">
+                <div class="cb-kicker">Chapter @ChronicleBook.Roman(chapter.Number)@(chapter.Current ? " · being written" : "")</div>
+                <h3 class="cb-title">@chapter.Title</h3>
+                <p class="cb-arc">@chapter.Arc</p>
+            </div>
+            @if (head != null && LifePage.For(w, G.Content!, head.Id) != null)
+            {
+                string id = head.Id;
+                <button class="ui-link cb-to-life" @onclick="() => OnLife.InvokeAsync(id)" title="The page of this head's life, under Lives">The life of @head.Name</button>
+            }
+        </header>
+        <div class="cb-pages">
+            @foreach (var y in book.Of(chapter))
+            {
+                int year = y.Number;
+                <article class="cb-year @(y.Text == ChronicleBook.Quiet ? "quiet" : "")" data-year="@year">
+                    <div class="cb-num" title="@($"Year {year}")">@y.Numeral</div>
+                    <div class="cb-text">
+                        <p class="cb-prose @(y.Text.Length >= 180 ? "cap" : "")">@y.Text</p>
+                        <div class="cb-foot">
+                            @foreach (var id in y.Faces.Take(5))
+                            {
+                                if (w.Char(id) is not { } c) { continue; }
+                                <span class="cb-face"><Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Alive="@c.Alive" Accent="@(w.House(c.HouseId)?.AccentColor ?? "#888")" Size="28" Height="34" /></span>
+                            }
+                            <button class="ui-link cb-log" data-log="@year" @onclick="() => OnLog.InvokeAsync(year)" title="@($"Every line the Reach wrote in year {year}, under All")">The full log of year @year · @y.Written @(y.Written == 1 ? "line" : "lines")</button>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    /// <summary>Opens the full log at a year: the All tab, on the span of years that holds it.</summary>
+    [Parameter] public EventCallback<int> OnLog { get; set; }
+    /// <summary>Opens a head's page under Lives.</summary>
+    [Parameter] public EventCallback<string> OnLife { get; set; }
+    private int? _chapter;
+}
