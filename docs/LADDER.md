@@ -122,7 +122,7 @@ magistrate has business, and what they do with it has consequences.
 
 | Office | The year's business | The choices |
 |---|---|---|
-| **Quaestor** | The accounts of the Reach. One quaestor a year is given the most lawless region, if the capital's purse can bear it. | **Close them as they stand** (trust +1, the house thought a little better of). **Find money for the lawless region** (its lawlessness −2, 400 credits from the capital's purse, its houses think +6 of yours). **Favour your own house** (+800 credits to the house, trust −3, and one time in four it comes out). |
+| **Quaestor** | The accounts of the Reach. One quaestor a year is given the most lawless region, if the capital's purse can bear it. | **Close them as they stand** (trust +1, the house thought a little better of). **Find money for the lawless region** (its lawlessness −2, 400 credits from the capital's purse, its houses think +6 of yours). **Favour your own house** (the year's surplus to the house, out of the capital's purse, trust −3, and one time in four it comes out, one in three for a large sum; where the accounts balance there is nothing over and nothing to take, and the choice is refused: persona round 3, politics 33). |
 | **Aedile** | The works and the lanes, paid from the aedile's own purse. | **Repair the lanes** of the region where the house's worlds are (600 credits, lawlessness −2). **Grain for the squares** (600 credits, legitimacy +2). **Do nothing** (trust −1). |
 | **Praetor** | A case between two houses at odds, neither the praetor's own. The law is with one of them. | **Rule on the law** (the loser pays 500 credits, the winner thinks +6 and the loser −6, trust +1). **Rule for a friend** (the house that thinks better of yours: +12 from them, −12 from the other; if the law was not with them, trust −3 and legitimacy −1). **Take the gift** (1,000 credits to your own purse from the richer house, a ruling for them, trust −4, and one time in three it comes out). |
 
@@ -190,7 +190,8 @@ hearing. The chronicle's line is in the third person, in three tellings, and alw
 **A Justice's appeal.** A praetor's ruling that went against the plain law is appealed the next year before a
 Justice who is of none of the houses in it: one of your house if there is one, otherwise a Justice of another house,
 who decides by nature (the honourable overturn; one obliged to the praetor's house upholds). **Overturn** (the house
-that won wrongly pays back double, the wronged house thinks +10 of the Justice's, the other two −8 each, trust +3),
+that won wrongly pays back what the wronged house paid, no more: a loser whose treasury held only 300 of the 1,500 it was
+ordered to pay has 300 back, and the ruling on the court's record says it was overturned and what was paid back; the wronged house thinks +10 of the Justice's, the other two −8 each, trust +3),
 **send it back** (the wronged house is at least heard), or **uphold** (the praetor's house +8, the winner +4, the
 wronged −10, trust −2). So a bent ruling against your house may be mended by the courts, and a bent ruling of your
 own may be undone.
@@ -437,7 +438,7 @@ it: a case said only who was in the right, the accounts had no figures, the work
 **A praetor's case** now has three facts, and each changes what a ruling does.
 
 - **The matter**: a boundary, a debt, a contract not honoured, a contested inheritance, the salvage of a wreck.
-- **The stake**: 500, 1,000 or 1,500 credits. It is what the loser pays, and twice it is what an overturned ruling pays back.
+- **The stake**: 500, 1,000 or 1,500 credits. It is what the loser pays, or what its treasury holds if that is less, and what was paid is what an overturned ruling pays back.
 - **How plain the law is**: plain (four cases in ten), arguable (four), doubtful (two).
 
 | A ruling against the law | Costs the Reach's trust | On the record, and open to appeal |

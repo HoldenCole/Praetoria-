@@ -119,8 +119,17 @@ public static class EdictSystem
     /// <summary>A good's price on the exchanges, held under the ceiling an edict of maximum prices has set on it.</summary>
     public static double Capped(World w, GoodDef d, double price)
     {
-        foreach (var e in w.Edicts) if (e.Domain.Length == 0 && e.TargetId == d.Id && e.Effects.TryGetValue(PriceCeiling, out int pct)) price = Math.Min(price, d.Base * pct / 100.0);
+        price = UnderCeiling(w, d.Id, d.Base, price);
         if (d.CapPct > 0) price = Math.Min(price, d.Base * d.CapPct / 100.0);   // and a good's own cap, which no edict is needed for (round 2, I-12: helium-3 at twice its base)
+        return price;
+    }
+    /// <summary>A price held under the ceiling an edict of maximum prices has set on the good, read from its id and usual price: the one rule
+    /// <see cref="Capped"/> and <see cref="Economy.WorthOf(World, string)"/> both keep, so the Exchange, the top bar and a venture's figures say
+    /// one price (the Paradox player's round 3, bug 12).</summary>
+    public static double UnderCeiling(World w, string goodId, double basePrice, double price)
+    {
+        if (basePrice <= 0) return price;
+        foreach (var e in w.Edicts) if (e.Domain.Length == 0 && e.TargetId == goodId && e.Effects.TryGetValue(PriceCeiling, out int pct)) price = Math.Min(price, basePrice * pct / 100.0);
         return price;
     }
     /// <summary>The edict of maximum prices on a good, and the ceiling it sets a unit, or null when none stands on it.</summary>

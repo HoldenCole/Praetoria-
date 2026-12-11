@@ -66,7 +66,7 @@ public static class Wealth
         if (good == Resource.Influence)
             return holdings?.Rates.FirstOrDefault(r => r.Give == Resource.Influence && r.Get == Resource.Credits) is { GiveAmount: > 0 } rate
                 ? Commands.ExchangeCommand.Received(w, houseId, rate, holdings, 1) / (double)rate.GiveAmount : Economy.WorthOf(w, good);
-        if (good == Resource.Manpower) return (w.Market?.Good(Resource.Manpower)?.Price ?? Economy.WorthOf(w, good)) * Economy.HirePct / 100.0;
+        if (good == Resource.Manpower) return Economy.WorthOf(w, good) * Economy.HirePct / 100.0;   // the settled price, under any edict's ceiling
         if (trade == null || trade.Market.Good(good) is not { } d || w.Market?.Good(good) == null) return Economy.WorthOf(w, good);
         double p = d.Sell ? MarketSystem.SellPrice(w, trade, houseId, good) : Economy.WorthOf(w, good);
         return SenateSystem.Embargoed(w, houseId) ? p / 2 : p;

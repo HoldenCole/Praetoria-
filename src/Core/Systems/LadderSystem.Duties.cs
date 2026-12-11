@@ -169,7 +169,7 @@ public static partial class LadderSystem
                 ?? justices.OrderBy(c => Hash(c.Id + ":appeal:" + bent.Id)).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
             if (justice == null) continue;
             busy.Add(justice.Id);
-            var a = new OfficeBusiness { Id = $"appeal_{w.Turn}_{justice.Id}", RungId = "bench", HolderId = justice.Id, Kind = Appeal, Turn = w.Turn, HouseA = bent.RightId, HouseB = bent.WinnerId, RightId = bent.RightId, SubjectId = praetor.Id, Stake = bent.Stake, Matter = bent.Matter, Weight = bent.Weight };
+            var a = new OfficeBusiness { Id = $"appeal_{w.Turn}_{justice.Id}", RungId = "bench", HolderId = justice.Id, Kind = Appeal, Turn = w.Turn, HouseA = bent.RightId, HouseB = bent.WinnerId, RightId = bent.RightId, SubjectId = praetor.Id, Stake = bent.Stake, Paid = bent.Paid, Matter = bent.Matter, Weight = bent.Weight };
             w.OfficeWork.Add(a);
             if (p == null || justice.Id != p.Id) DecideDuty(w, offices, policy, justice, Appeal, DutyInclination(w, justice, a));
         }
@@ -288,7 +288,7 @@ public static partial class LadderSystem
             Law => b.RightId == Estate ? $"Rule on the law, for {estate}. They think the better of your house; {a} thinks the less." : $"Rule on the law, for {a}. It thinks the better of your house; {estate} think the less.",
             ForHouse => $"Find for {a}, whatever the law says. It will remember it, and so will {estate}." + (b.RightId == Estate ? " The law is not with them, and it will be seen." : ""),
             ForEstate => $"Find for {estate}, whatever the law says. The squares like a judge who does." + (b.RightId == Estate ? "" : " The law is not with them; nobody in the squares will mind."),
-            Overturn => $"Overturn it. {bn} pays back {Money.Credits(StakeOf(b) * 2)} to {a}; {a} will not forget it, and neither will {bn} or the praetor's house. The magistrates are trusted more.",
+            Overturn => $"Overturn it. {bn} pays back {(PaidBack(b) > 0 ? $"the {Money.Credits(PaidBack(b))} {a} paid" : "nothing, as nothing was paid")}{(PaidBack(b) < StakeOf(b) ? $" of the {Money.Credits(StakeOf(b))} it was ordered to pay" : "")}; {a} will not forget it, and neither will {bn} or the praetor's house. The magistrates are trusted more.",
             SendBack => $"Send it back to be heard again. Nothing is settled; {a} is at least heard.",
             Uphold => $"Uphold the praetor. His house and {bn} are obliged to you; {a} is not, and the magistrates are trusted less.",
             Audit => "Read the year's accounts. If a magistrate took money this year you may follow it to them: they are removed, and their house will hate you for it.",
@@ -411,7 +411,7 @@ public static partial class LadderSystem
         if (duty.Kind == Hearing && !ChoicesOf(offices, duty).Contains(kept)) kept = Law;   // a finding "whatever the law says" for the side the law is with this year is a ruling on the law
         if (duty.Kind == Works && DecideRefusal(w, head, kept) != null)   // the works kept: the lanes where none want repair are grain, and grain the purse cannot pay for is nothing (D-19)
             kept = new[] { kept, Grain, Nothing }.First(c => c == Nothing || DecideRefusal(w, head, c) == null);
-        if (duty.Kind == Accounts && kept == Relief && DecideRefusal(w, head, kept) != null) kept = Straight;   // nowhere to send it: closed as they stand
+        if (duty.Kind == Accounts && kept is Relief or Favour && DecideRefusal(w, head, kept) != null) kept = Straight;   // nowhere to send it, or nothing over to take: closed as they stand
         if (NewIn(w, duty) is { } fresh && duty.Kind is Hearing or Case) return (kept, "there is something new in this one: " + fresh);   // a chore with a kinsman, a rival or a bribe in it still asks
         return (kept, duty.Kind is Accounts or Works or Case ? DecideRefusal(w, head, kept) : DutyRefusal(w, offices, head, duty.Kind, kept));
     }
@@ -457,9 +457,11 @@ public static partial class LadderSystem
                 {
                     if (wronged != null && winner != null)
                     {
-                        int back = Math.Min(StakeOf(b) * 2, Math.Max(0, winner.Treasury.Credits)); winner.Treasury.Credits -= back; wronged.Treasury.Credits += back;
-                        Presentation.TurnStages.Note(w, winner, $"Paid back to {wronged.Name}, the ruling you won overturned on appeal", -back);
-                        Presentation.TurnStages.Note(w, wronged, $"Paid back by {winner.Name}, the ruling against you overturned on appeal", back);
+                        int back = Math.Min(PaidBack(b), Math.Max(0, winner.Treasury.Credits)); winner.Treasury.Credits -= back; wronged.Treasury.Credits += back;
+                        if (back > 0) Presentation.TurnStages.Note(w, winner, $"Paid back to {wronged.Name}, the ruling you won overturned on appeal", -back);
+                        if (back > 0) Presentation.TurnStages.Note(w, wronged, $"Paid back by {winner.Name}, the ruling against you overturned on appeal", back);
+                        // the ruling on the record says so (persona round 3, politics 19)
+                        if (w.Judgments.LastOrDefault(j => j.Kind == "suit" && j.WinnerId == winner.Id && j.LoserId == wronged.Id && j.Turn < b.Turn && j.Overturned == 0) is { } ruled) { ruled.Overturned = w.Turn; ruled.Repaid = back; }
                     }
                     Shift(w, wronged, house, 10, RegardBook.Duty); Shift(w, winner, house, -8, RegardBook.Duty); Shift(w, bench, house, -8, RegardBook.Duty); MoveTrust(w, 3); Legit(1);
                     if (b.HouseA == mine && !ours) Mark(w, OverturnedForUsFlag);

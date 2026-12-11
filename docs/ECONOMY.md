@@ -241,6 +241,16 @@ three starts measured no world of a billion or more grew by more than 0.58 of it
 the floor fills by settlers as before (a world of 19 million can hold 75 million seven years on), a siege still stops growth, a law
 that slows the people slows them as before, and a world of 40 at the usual growth of two still gains 0.8 of a point a year.
 
+**The cap reaches down to ten points (2026-12-11).** The cap above was kept for worlds past the settlers' floor of 25 points, so a
+world of 15 or 20 points, four to eight hundred million people, was still a "colony" to it: with the laws of a free port and a
+growth of four it gained a whole point a year, 14 in the hundred of its citizens, and the persona's Lesser Marrow went from 456
+million to 1.07 billion in fifteen years (round 3, paradox 26). Every world past ten points (`Economy.SettledAt`, two hundred
+million people on a terran world of the middle ring) is now held to three in the hundred of its points a year: about six in the
+hundred of its citizens at the most, whatever is stacked on it. At the usual growth of two nothing changes for a world of 17 points
+or more, and a world of 11 to 16 gains a little less (a world of 15, 0.45 of a point where it was 0.5). A world of ten points or
+fewer still fills by settlers. A point of growth is a share of the scale, not of the citizens: the citizens go by the square of the
+scale, so a world that gains one in the hundred of its points gains about two in the hundred of its people.
+
 **What it did to the economy** (`econ --seeds 2`, the Old Lion's Reach, every house; the middle house at year 30, hulls and
 treasury). The hull prices and the cap moved it by less than the seeds move it: standard money with no wages, 87 hulls and 4,737
 credits with the one ledger alone (docs/MONEY.md), 87 and 4,725 with the dearer hulls, 86 and 4,742 with the cap too (92 and 5,129

@@ -363,7 +363,25 @@ public static partial class WealthSystem
     /// <summary>What a favour bought with <paramref name="lent"/> coin may be called in for: the coin and a quarter again (rounded up),
     /// never more than <see cref="FavourCredits"/>; a favour bought with no coin, FavourCredits.</summary>
     public static int CoinCallOf(int lent) => lent > 0 ? Math.Min(FavourCredits, lent + (lent * CallPremiumPct + 99) / 100) : FavourCredits;
-    public static int CoinCall(World w, string owerHouseId, string toHouseId) => CoinCallOf(LentFor(w, owerHouseId, toHouseId));
+    public static int CoinCall(World w, string owerHouseId, string toHouseId) =>
+        GiftedFor(w, owerHouseId, toHouseId) is > 0 and var gift ? GiftCallOf(gift) : CoinCallOf(LentFor(w, owerHouseId, toHouseId));
+
+    // ---- a favour a gift made is called in for coin at a quarter of the gift (persona round 3, politics 35: "a gift of 1,500 earns a
+    // favour; 'Call it in · For coin 1,500' gives the money back. Net: free +16 regard"). The gift bought the regard and the favour;
+    // calling the favour in for coin takes back a part of it, never the whole.
+    public const string GiftedPrefix = "favour_gift:"; public const int GiftCallPct = 25;
+    public static string GiftedKey(string owerHouseId, string toHouseId) => $"{GiftedPrefix}{owerHouseId}>{toHouseId}";
+    /// <summary>The gift that made the favour now owed, or 0 where no gift made it.</summary>
+    public static int GiftedFor(World w, string owerHouseId, string toHouseId) => w.Counter(GiftedKey(owerHouseId, toHouseId));
+    /// <summary>What a favour a gift of <paramref name="gift"/> made may be called in for: a quarter of it, rounded down, a hundred at the least.</summary>
+    public static int GiftCallOf(int gift) => Math.Max(1, gift * GiftCallPct / 100);
+    /// <summary>The favour just owed was made by a gift: the gift is kept with it, and caps what it may be called in for.</summary>
+    public static void Gifted(World w, string owerHouseId, string toHouseId, int gift) { if (gift > 0 && FavourOwed(w, owerHouseId, toHouseId)) w.WorldCounters[GiftedKey(owerHouseId, toHouseId)] = gift; }
+    /// <summary>Why a favour fetches what it does in coin, after the sum: ", the 600 credits it gave and a quarter again", ", a quarter
+    /// of the 1,500 credits your house gave it", or nothing for a favour asked as a vote, a pledge or a motion.</summary>
+    public static string CoinCallWhy(World w, string owerHouseId, string toHouseId, bool owerIsYou) =>
+        GiftedFor(w, owerHouseId, toHouseId) is > 0 and var gift ? $", a quarter of the {Money.Credits(gift)} {(owerIsYou ? "it" : "your house")} gave as a gift"
+        : LentFor(w, owerHouseId, toHouseId) is > 0 and var lent ? $", the {Money.Credits(lent)} {(owerIsYou ? "it" : "your house")} gave and a quarter again" : "";
     /// <summary>The coin call in words, as the asking states it beforehand.</summary>
     public static string CoinCallSays(int lent) => lent > 0
         ? $"{Money.Credits(CoinCallOf(lent))}, which is what it gave and a quarter again, and no more"
@@ -374,7 +392,7 @@ public static partial class WealthSystem
     private static void Owe(World w, string owerHouseId, string toHouseId)
     {
         if (FavourOwed(w, owerHouseId, toHouseId)) return;
-        w.WorldCounters.Remove(LentKey(owerHouseId, toHouseId));   // a new favour: what an old one was bought with is nothing to it (C-27)
+        w.WorldCounters.Remove(LentKey(owerHouseId, toHouseId)); w.WorldCounters.Remove(GiftedKey(owerHouseId, toHouseId));   // a new favour: what an old one was bought with is nothing to it (C-27)
         w.WorldCounters[FavourKey(owerHouseId, toHouseId)] = Math.Max(1, w.Turn); Count(w, FavoursOwedKey);
         // the player comes to owe a house whose motion is already before the Senate: SenateSystem.Add told them nothing, so they are told now
         if (owerHouseId == w.Protagonist?.HouseId && w.House(toHouseId) is { } to && CalledOn(w, owerHouseId, toHouseId) != null)

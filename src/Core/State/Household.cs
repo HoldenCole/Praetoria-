@@ -191,6 +191,10 @@ public sealed class OfficeBusiness
     public int Weight { get; set; }
     /// <summary>What turns on it, in credits: a case's damages, the accounts' surplus.</summary>
     public int Stake { get; set; }
+    /// <summary>For a case decided, what the loser paid of <see cref="Stake"/> (its treasury may have held less); an appeal from it
+    /// carries it, and an overturned ruling pays back that and no more (persona round 3, politics 18: "+6,000" back for 1,300 paid).
+    /// −1 where nothing was written down: a case decided before this was kept.</summary>
+    public int Paid { get; set; } = -1;
     public string Id { get; set; } = "";
     public string RungId { get; set; } = "";
     public string HolderId { get; set; } = "";

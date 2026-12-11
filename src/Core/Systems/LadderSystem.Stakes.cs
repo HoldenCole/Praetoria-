@@ -71,7 +71,7 @@ public static partial class LadderSystem
                 var wronged = w.House(b.HouseA); var winner = w.House(b.HouseB); var praetor = w.Char(b.SubjectId); var bench = praetor != null ? w.House(praetor.HouseId) : null;
                 if (choice == Overturn)
                 {
-                    if (wronged != null && winner != null) { int back = Math.Min(StakeOf(b) * 2, Math.Max(0, winner.Treasury.Credits)); l.HouseCredits(winner, -back); l.HouseCredits(wronged, back); }
+                    if (wronged != null && winner != null) { int back = Math.Min(PaidBack(b), Math.Max(0, winner.Treasury.Credits)); l.HouseCredits(winner, -back); l.HouseCredits(wronged, back); }
                     l.Shift(wronged, house, 10); l.Shift(winner, house, -8); l.Shift(bench, house, -8); l.Trust(3); l.DutyLegit(1);
                 }
                 else if (choice == Uphold) { l.Shift(bench, house, 8); l.Shift(winner, house, 4); l.Shift(wronged, house, -10); l.Trust(-2); }

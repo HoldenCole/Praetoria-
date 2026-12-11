@@ -479,20 +479,20 @@ public class TradeBetweenHousesTests
         var g = Start(); var burner = g.Burner(He); g.Good(He).Price = 2.0;
         foreach (var h in g.Others) { h.Treasury.Helium3 = 0; h.Treasury.Materials = 20; h.Treasury.Credits = 100; g.SetRegard(h, h.Id == burner.Id ? 50 : -5); }
         g.Mine.Treasury.Helium3 = 100; g.Mine.Treasury.Materials = 50;
-        for (int i = 0; i < 40 && g.W.Counter(HouseTradeSystem.OffersKey) == 0; i++) { g.W.Turn++; g.T.Tick(g.W); foreach (var h in g.Others) h.Treasury.Helium3 = 0; }
+        for (int i = 0; i < 40 && g.W.Counter(HouseTradeSystem.OffersKey) == 0; i++) { g.W.Turn++; g.T.Tick(g.W); g.T.Offer(g.W); foreach (var h in g.Others) h.Treasury.Helium3 = 0; }
         var told = g.W.News.Single(n => n.Text.Contains("under Trade")); int year = g.W.Turn;
         Assert.Equal(("info", "houses", burner.Id), (told.Tone, told.Target, told.SubjectId));
         Assert.StartsWith($"{g.HeadOf(burner).Name} of {burner.Name} is short of helium-3: the house burns {g.T.Flow(g.W, burner, He).burn} a year and holds 0. It would buy up to ", told.Text);
         Assert.EndsWith("It is done on its page, under Trade.", told.Text);
         Assert.Null(g.No(HouseTradeCommand.Sell, burner, He, 2));   // and it can be acted on
         // not again for three years, from any house
-        for (int i = 0; i < 2; i++) { g.W.Turn++; g.T.Tick(g.W); }
+        for (int i = 0; i < 2; i++) { g.W.Turn++; g.T.Tick(g.W); g.T.Offer(g.W); }
         Assert.Equal(1, g.W.Counter(HouseTradeSystem.OffersKey)); Assert.Equal(year, g.W.Counter(HouseTradeSystem.OfferedKey));
         // a house that thinks ill of the player sends no word
         var g2 = Start(); g2.Good(He).Price = 2.0;
         foreach (var h in g2.Others) { h.Treasury.Helium3 = 0; h.Treasury.Credits = 100; g2.SetRegard(h, -1); }
         g2.Mine.Treasury.Helium3 = 100;
-        for (int i = 0; i < 40; i++) { g2.W.Turn++; g2.T.Tick(g2.W); foreach (var h in g2.Others) h.Treasury.Helium3 = 0; }
+        for (int i = 0; i < 40; i++) { g2.W.Turn++; g2.T.Tick(g2.W); g2.T.Offer(g2.W); foreach (var h in g2.Others) h.Treasury.Helium3 = 0; }
         Assert.Equal(0, g2.W.Counter(HouseTradeSystem.OffersKey));
 
         // a house with to spare what the player burns and has not
@@ -501,7 +501,7 @@ public class TradeBetweenHousesTests
         g3.Good(burnt).Price = 2.0; var holder = g3.Others.First(h => g3.T.Flow(g3.W, h, burnt).burn == 0);
         foreach (var h in g3.Others) { foreach (var good in g3.T.Goods) h.Treasury.Set(good.Id, 100); g3.SetRegard(h, h.Id == holder.Id ? 50 : -5); }
         foreach (var good in g3.T.Goods) g3.Mine.Treasury.Set(good.Id, good.Id == burnt ? 0 : 5);
-        for (int i = 0; i < 40 && g3.W.Counter(HouseTradeSystem.OffersKey) == 0; i++) { g3.W.Turn++; g3.T.Tick(g3.W); g3.Mine.Treasury.Set(burnt, 0); }
+        for (int i = 0; i < 40 && g3.W.Counter(HouseTradeSystem.OffersKey) == 0; i++) { g3.W.Turn++; g3.T.Tick(g3.W); g3.T.Offer(g3.W); g3.Mine.Treasury.Set(burnt, 0); }
         var word = g3.W.News.Single(n => n.Text.Contains("under Trade"));
         Assert.Equal(holder.Id, word.SubjectId); Assert.Contains($"has {Resource.Label(burnt)} to spare, and your house burns", word.Text); Assert.Contains("It would sell you up to ", word.Text);
     }

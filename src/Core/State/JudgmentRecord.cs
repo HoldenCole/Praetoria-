@@ -29,4 +29,9 @@ public sealed class JudgmentRecord
     /// <summary>Who of the player's house pleaded the suit, or "" for nobody (persona playtest, round 3: "Your advocate gathers up the
     /// papers" when the head had pleaded it in person).</summary>
     public string Pleader { get; set; } = "";
+    /// <summary>The year a justice overturned the ruling on appeal, or 0 (persona round 3, politics 19: the record "with no note it was
+    /// overturned and repaid").</summary>
+    public int Overturned { get; set; }
+    /// <summary>What was paid back when it was overturned, in the books' hundreds.</summary>
+    public int Repaid { get; set; }
 }

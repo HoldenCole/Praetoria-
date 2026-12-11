@@ -165,7 +165,7 @@
             @foreach (var r in rulings)
             {
                 bool won = r.WinnerId == house.Id; var them = w.House(won ? r.LoserId : r.WinnerId);
-                <div class="sn-hist suit court-ruling @(won ? "good" : "warn")"><b class="sn-chip @(won ? "up" : "down")">year @r.Turn</b><span class="sn-hist-t"><b>@(won ? $"{them?.Name} paid you {LadderSystem.PaidOf(r.Sum, r.Owed)}" : $"you paid {them?.Name} {LadderSystem.PaidOf(r.Sum, r.Owed, "your")}")</b><span class="ui-mute">@(r.Matter.Length > 0 ? " over " + r.Matter : "") · @(r.Judge.Length > 0 ? r.Judge + ", praetor: " : "")@LadderSystem.HowSays(r)</span></span></div>
+                <div class="sn-hist suit court-ruling @(won ? "good" : "warn")"><b class="sn-chip @(won ? "up" : "down")">year @r.Turn</b><span class="sn-hist-t"><b>@(won ? $"{them?.Name} paid you {LadderSystem.PaidOf(r.Sum, r.Owed)}" : $"you paid {them?.Name} {LadderSystem.PaidOf(r.Sum, r.Owed, "your")}")</b><span class="ui-mute">@(r.Matter.Length > 0 ? " over " + r.Matter : "") · @(r.Judge.Length > 0 ? r.Judge + ", praetor: " : "")@LadderSystem.HowSays(r)</span>@if (r.Overturned > 0) { <span class="court-overturned" data-ruling-overturned="@r.Overturned"> · @LadderSystem.OverturnedSays(r, house.Id)</span> }</span></div>
             }
             @if (w.Judgments.Count > 5) { <div class="sn-more"><Link Label="@(_allRulings ? "Show fewer" : "Show all " + w.Judgments.Count)" OnClick="() => _allRulings = !_allRulings" /></div> }
         </Section>

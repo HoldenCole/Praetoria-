@@ -5,8 +5,13 @@ namespace Praetoria.Core.State;
 public sealed class GoodState
 {
     public string Id { get; set; } = "";
-    /// <summary>Credits a unit, before the spread and any tariff.</summary>
+    /// <summary>Credits a unit, before the spread and any tariff. The market's own figure: what every screen reads is the settled price,
+    /// this held under any edict's ceiling (<see cref="Systems.Economy.WorthOf(World, string)"/>, <see cref="Systems.MarketSystem.PriceOf"/>).</summary>
     public double Price { get; set; }
+    /// <summary>The good's usual price, as the catalogue sets it (written when the market opens and each time it is read), so that an edict's
+    /// ceiling, which is set in the hundred of it, can be read from the state alone (the Paradox player's round 3, bug 12: helium at 500 on
+    /// the Exchange, 763 in the top bar and 782 on the Ventures tab in one year). 0 on a good no catalogue has seen yet.</summary>
+    public double Base { get; set; }
     /// <summary>What the merchants hold. Orders draw it down or fill it at once; it drifts back to its target over years.</summary>
     public double Stock { get; set; }
     /// <summary>The stock when this turn's trading opened: the yardstick an order's weight is measured against.</summary>

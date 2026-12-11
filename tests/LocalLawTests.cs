@@ -108,11 +108,14 @@ public class LocalLawTests
         // a year's drift: unrest, the people and prosperity move on the one world
         foreach (var w in new[] { with, without }) { w.Holding("barony")!.Unrest = 30; w.Holding("outer")!.Unrest = 30; }
         int share = Economy.GrowthShare(barony);   // what a point of growth adds to the world a year, in hundredths of a point of its people
+        // a settled world grows no more than 3 in the hundred of its people a year (round 3, the Paradox player's bug 26), so a law that
+        // would grow it faster is held there
+        int most = barony.Population > Economy.SettledAt ? barony.Population * 100 + barony.GrowthCarry + barony.Population * Economy.MostGrowthPctOfPeople : int.MaxValue;
         eco.Accrue(with); eco.Accrue(without);
         var wb = without.Holding("barony")!; var wo = without.Holding("outer")!;
         static int People(Holding h) => h.Population * 100 + h.GrowthCarry;
         Assert.Equal(wb.Unrest + E("unrest_drift"), barony.Unrest); Assert.Equal(wo.Unrest, outer.Unrest);
-        Assert.Equal(People(wb) + E("pop_growth") * share, People(barony)); Assert.Equal(People(wo), People(outer));
+        Assert.Equal(Math.Min(People(wb) + E("pop_growth") * share, most), People(barony)); Assert.Equal(People(wo), People(outer));
         // prosperity moves at most five a year toward where it settles: over ten years, its unrest held where it was, the world
         // settles where its law puts it (a law that calms a restless world also lifts its prosperity by the calm, which is held out here)
         for (int y = 0; y < 9; y++) { barony.Unrest = wb.Unrest = 30; eco.Accrue(with); eco.Accrue(without); }

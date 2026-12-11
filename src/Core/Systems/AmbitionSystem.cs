@@ -208,10 +208,16 @@ public sealed class AmbitionSystem
     {
         string said = GrantCosts(w, c);
         if (c.Pursuit?.Request != Stake || StakeFounds(w, c, ctx) is not { } def) return said;
+        // a venture built over years is paid a share a year, the first at once: said, so the year's books agree with the stake
+        // (persona round 3, politics 28: "your stake of 2,000 credits" when the treasury paid 1,000 that year)
+        if (def.BuildTurns > 1) said += $", {StakeShares(def)}";
         var more = StakeAlsoTakes(w, c, ctx); if (more.IsEmpty()) return said;
         string goods = string.Join(" and ", Resource.All.Where(r => more.Get(r) > 0).Select(r => $"{more.Get(r)} {Resource.Label(r)}"));
-        return $"{said}, and {goods} for the {def.Name} it founds{(def.BuildTurns > 1 ? $", over {Counted.Years(def.BuildTurns)}" : "")}";
+        return $"{said}, and {goods} for the {def.Name} it founds";
     }
+    /// <summary>How a stake for a venture built over years is paid: "a share a year over the 2 years it takes to build, 1,000 credits now".</summary>
+    public static string StakeShares(BusinessDef def) =>
+        $"a share a year over the {Counted.Years(def.BuildTurns)} it takes to build, {Money.Credits(ProjectSystem.Schedule(def.Cost, def.BuildTurns)[0].Credits)} now";
 
     // ---------------- what the head can do ----------------
 
@@ -485,7 +491,7 @@ public sealed class AmbitionSystem
         {
             int asked = who.Pursuit?.RequestSince is int since && since >= 0 ? since : w.Turn, ago = w.Turn - asked;
             string when = ago <= 0 ? "this year" : ago == 1 ? "last year" : $"in year {asked}";
-            Presentation.Said.Keep(w, Presentation.Said.VentureHow, $"has the venture running that {Pronoun.He(who)} asked you for {when}: your stake of {Money.Credits(cost)} is {Counted.A(def.Name.ToLowerInvariant())} now, and {Pronoun.He(who)} found the site and struck the bargain {Pronoun.Himself(who)}", who.Id);
+            Presentation.Said.Keep(w, Presentation.Said.VentureHow, $"has the venture running that {Pronoun.He(who)} asked you for {when}: your stake of {Money.Credits(cost)}{(def.BuildTurns > 1 ? ", paid a share a year as it was built," : "")} is {Counted.A(def.Name.ToLowerInvariant())} now, and {Pronoun.He(who)} found the site and struck the bargain {Pronoun.Himself(who)}", who.Id);
         }
         w.Founders[FoundBusinessCommand.IdFor(house.Id, def.Id, sys)] = who.Id; who.Pursuit!.Note = $"Founded {Counted.A(def.Name.ToLowerInvariant())}."; who.Flags.Add(FounderChar); Mark(w, FoundedFlag); LifeSystem.Note(w, who, "venture", $"Founded {Counted.A(def.Name.ToLowerInvariant())} for the house.");
         if (who.Pursuit.Goal == "restore_house_fortunes") who.Pursuit.Given += cost;   // what they built for the house is what they gave it

@@ -137,7 +137,9 @@ public class WishLedgerDTests
         foreach (var r in Resource.All)
         {
             Assert.Equal(Economy.WorthOf(w, r), ya.PriceOf(r));
-            Assert.Equal((long)Math.Round(house.Treasury.Get(r) * Economy.WorthOf(w, r) * Money.PerUnit), ya.WorthOfStock(r, house.Treasury.Get(r)));
+            // a store is its count times the unit's price as shown, to the credit (round 3, the Paradox player's bug 11: "2 at 763 is 1,527")
+            long unitShown = r == Resource.Credits ? Money.PerUnit : (long)Math.Round(Economy.WorthOf(w, r) * Money.PerUnit, MidpointRounding.AwayFromZero);
+            Assert.Equal(house.Treasury.Get(r) * unitShown, ya.WorthOfStock(r, house.Treasury.Get(r)));
             // the stores in the house's worth: at what they would fetch (round 2, L-06), the figure the bar's tooltip says beside the year's price
             long fetch = Wealth.FetchExact(w, house.Id, r, Content.Trade, Content.Holdings); Assert.Equal(fetch, ya.FetchOf(r));
             if (r != Resource.Credits) goods += house.Treasury.Get(r) * fetch / (double)Money.PerUnit;

@@ -7,7 +7,12 @@ namespace Praetoria.Core.Systems;
 /// <summary>What a purchase or a sale between two houses would come to, and why it cannot be made if it cannot: in single credits, the
 /// whole (<see cref="Exact"/>), the price a unit the trade table shows (<see cref="Unit"/>), and what a large lot adds to that
 /// (<see cref="Weight"/>; nought for a sale). <c>Exact = units × Unit + Weight</c> (the persona loop, round 2, L-02).</summary>
-public sealed record HouseQuote(long Exact, int Unit, long Weight, string? Refusal);
+/// <summary>A lot's price, in single credits. <see cref="Levy"/> is what the Navigation Act takes of a sale the player makes, out
+/// of <see cref="Exact"/>; <see cref="Net"/> is what comes to the house (persona round 3, paradox 15: "the levy on the button").</summary>
+public sealed record HouseQuote(long Exact, int Unit, long Weight, string? Refusal, long Levy = 0)
+{
+    public long Net => Exact - Levy;
+}
 
 /// <summary>What a standing deal delivers in a year, and the house that fell short if one did ("" if neither).</summary>
 public readonly record struct Delivery(int Units, string ShortById);
@@ -266,13 +271,15 @@ public sealed class HouseTradeSystem
         long fetch = LotFetches(w, theirs, mine, good, units); int unit = UnitPays(w, theirs, mine, good);
         if (fetch < 1) return new HouseQuote(0, 0, 0, "too small a lot to be worth a credit to it");
         if (theirs.Treasury.Total - fetch < (long)CoinKept * Money.PerUnit) return new HouseQuote(0, unit, 0, $"{theirs.Name} has not the coin: it holds {Money.Held(theirs.Treasury)}, this is {Money.Exact(fetch)}, and it keeps {Money.Show(CoinKept)} by");
-        return new HouseQuote(fetch, unit, 0, null);
+        return new HouseQuote(fetch, unit, 0, null, Levy(w, mine, fetch));
     }
     public string? SellRefusal(World w, Character? me, House? theirs, string good, int units) => SellQuote(w, me, theirs, good, units).Refusal;
     public string SellSays(World w, House mine, House theirs, string good, int units)
     {
-        long fetch = LotFetches(w, theirs, mine, good, units);
-        return $"{Of(units, good)} out of your store to {theirs.Name} for {Money.Exact(fetch)} credits: {units} at {Money.Exact(UnitPays(w, theirs, mine, good))} a unit, the price it pays. {PriceSays(w, theirs, mine, good, selling: false)}"
+        long fetch = LotFetches(w, theirs, mine, good, units), levy = Levy(w, mine, fetch);
+        return $"{Of(units, good)} out of your store to {theirs.Name} for {Money.Exact(fetch)} credits: {units} at {Money.Exact(UnitPays(w, theirs, mine, good))} a unit, the price it pays."
+            + (levy > 0 ? $" The chair's levy takes {Money.Exact(levy)} of it, so {Money.Exact(fetch - levy)} comes to your house." : "")
+            + $" {PriceSays(w, theirs, mine, good, selling: false)}"
             + $" It would take {Wants(w, theirs, good)}. Its head thinks the better of you for a fair bargain, by {TradeRegard} and once a year.";
     }
     /// <summary>The player's house sells a lot to a house that has a use for it. Returns what was paid.</summary>
@@ -550,7 +557,21 @@ public sealed class HouseTradeSystem
             var houses = w.Houses.Values.Where(h => !World.Outsider(h.Id) && Economy.HeadOf(w, h)?.Alive == true).OrderBy(h => h.Id, StringComparer.Ordinal).ToList();
             OthersEnd(w, mine);
             OthersBuy(w, houses, mine);
-            Offers(w, houses, mine);
+        }
+        finally { _memo = null; }
+    }
+
+    /// <summary>The word a house sends the player of a bargain, once the year's prices are set: run after the market's
+    /// year (<see cref="MarketSystem.Tick"/>), so that the price the word names is the one the house's page shows that year
+    /// (persona round 3, paradox 15: "the brief said 245 a unit, the page 189").</summary>
+    public void Offer(World w)
+    {
+        if (_trade.Market.IsEmpty || w.Market == null) return;
+        _memo = new Dictionary<string, Dictionary<string, (int made, int burn)>>();
+        try
+        {
+            var houses = w.Houses.Values.Where(h => !World.Outsider(h.Id) && Economy.HeadOf(w, h)?.Alive == true).OrderBy(h => h.Id, StringComparer.Ordinal).ToList();
+            Offers(w, houses, w.Protagonist?.HouseId);
         }
         finally { _memo = null; }
     }
@@ -612,7 +633,7 @@ public sealed class HouseTradeSystem
                 int take = Math.Min(Wants(w, h, g.Id), Spare(w, me, g.Id)), give = Math.Min(Spare(w, h, g.Id), Wants(w, me, g.Id));
                 string? word = null;
                 if (theirs.burn > 0 && h.Treasury.Get(g.Id) < theirs.burn && take >= OfferLeast && h.Treasury.Total - LotFetches(w, h, me, g.Id, take) >= (long)CoinKept * Money.PerUnit)
-                    word = $"{head} of {h.Name} is short of {label}: the house burns {theirs.burn} a year and holds {h.Treasury.Get(g.Id)}. It would buy up to {take} out of your store, at {Money.Exact(UnitPays(w, h, me, g.Id))} a unit. It is done on its page, under Trade.";
+                    word = $"{head} of {h.Name} is short of {label}: the house burns {theirs.burn} a year and holds {h.Treasury.Get(g.Id)}. It would buy up to {take} out of your store, at {Money.Exact(UnitPays(w, h, me, g.Id))} a unit{(Levy(w, me, Money.PerUnit) > 0 ? $", less the chair's levy of {SenateActs.TradeLevy(w)} in the hundred" : "")}. It is done on its page, under Trade.";
                 // only where the house burns more than it brings up, and said with both, so the line does not tell of empty tanks the top bar
                 // shows filling (the economic player's E-12: "your house burns 1 a year and holds 0" while the skimmers brought up 6)
                 else if (ours.burn > ours.made && me.Treasury.Get(g.Id) + ours.made < ours.burn && give >= OfferLeast)

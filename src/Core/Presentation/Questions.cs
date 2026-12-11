@@ -591,7 +591,7 @@ public static class Questions
             // a stake shows all it takes: the credits, and what the venture it founds costs besides (docs/PERSONA_PLAYTEST.md B10)
             if (u.Request == AmbitionSystem.Stake && int.TryParse(u.RequestArg, out int staked) && staked > 0)
             {
-                stakes.Add(Credits(house, -staked, "the stake"));
+                stakes.Add(Credits(house, -staked, sys.StakeFounds(w, c, ctx) is { BuildTurns: > 1 } built ? "the stake, " + AmbitionSystem.StakeShares(built) : "the stake"));
                 var more = sys.StakeAlsoTakes(w, c, ctx); foreach (var r in Resource.All) if (more.Get(r) > 0) stakes.Add(Goods(house, r, -more.Get(r)));
             }
             if (u.Request == AmbitionSystem.Word) stakes.Add(PoolCost(w, me, Pool.Influence, AmbitionSystem.WordInfluence));   // the word spoken costs this year's influence, shown as it is booked (H-23)

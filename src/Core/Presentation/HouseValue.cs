@@ -15,6 +15,11 @@ public sealed record SaleWorth(double Worth, double AtMarket, string Flood, stri
     /// <summary>The year to the nearest hundred.</summary>
     public int PerYear => (int)Math.Round(Worth);
     public int MarketPerYear => (int)Math.Round(AtMarket);
+    /// <summary>What the house gets of the market's price, good by good, this year: a unit's worth to the house over the market's settled price
+    /// (its spread, its own weight, what it would otherwise buy). A year gone by is valued for the house at that year's prices times this, so a
+    /// payback over a range is at the price the house would get, as the one-figure payback beside it is (the Paradox player's round 3, bug 13:
+    /// PAYS BACK "2 to 4 years" at the market's price against 7 years at the house's in the same row).</summary>
+    public IReadOnlyDictionary<string, double> Share { get; init; } = new Dictionary<string, double>();
 }
 
 public static class HouseValue
@@ -29,7 +34,8 @@ public static class HouseValue
     /// the exchanges do not take (clout, men) is worth what the ledger says it is.</summary>
     public static SaleWorth Of(World w, TradeRules t, string houseId, Resources houseNet, Resources added, HoldingCatalog? holdings = null)
     {
-        double worth = added.Coin / (double)Money.PerUnit, market = Economy.WorthOf(w, added); var says = new List<string>(); string flood = "";
+        double worth = added.Coin / (double)Money.PerUnit, market = Economy.WorthOf(w, added); var says = new List<string>(); string flood = ""; var share = new Dictionary<string, double>();
+        void Share(string r, double v, int a) { double at = Economy.WorthOf(w, r); if (a != 0 && at > 0) share[r] = v / a / at; }
         bool embargoed = SenateSystem.Embargoed(w, houseId);
         foreach (var r in Resource.All)
         {
@@ -39,7 +45,7 @@ public static class HouseValue
             if (d == null || g == null || t.Market.Goods.Count == 0) { worth += a * Economy.WorthOf(w, r); continue; }
             int net = houseNet.Get(r);
             double v = 0; int shortBy = Math.Max(0, -net), over = Math.Max(0, net);
-            if (a > 0 && r == Resource.Manpower) { var men = Men(w, t, houseId, net, a, holdings); worth += men.worth; says.Add(men.says); continue; }   // K-09
+            if (a > 0 && r == Resource.Manpower) { var men = Men(w, t, houseId, net, a, holdings); worth += men.worth; says.Add(men.says); Share(r, men.worth, a); continue; }   // K-09
             if (a > 0)
             {
                 int saves = Math.Min(a, shortBy), sold = a - saves;
@@ -62,9 +68,9 @@ public static class HouseValue
                 if (bought > 0) v -= bought * (d.Buy ? MarketSystem.BuyPrice(w, t, houseId, r) : Economy.WorthOf(w, r));
                 says.Add($"{less} {Resource.Label(r)} it burns, at {Money.Show(-v / less)} a unit");
             }
-            worth += v;
+            worth += v; Share(r, v, a);
         }
-        return new SaleWorth(worth, market, flood, string.Join("; ", says));
+        return new SaleWorth(worth, market, flood, string.Join("; ", says)) { Share = share };
     }
 
     /// <summary>What <paramref name="a"/> more men a year are worth to the house (the persona loop, round 2, K-09): those its worlds can still
@@ -83,6 +89,21 @@ public static class HouseValue
         return (worth, says);
     }
 
+
+    /// <summary>What a year's line of a year gone by would have been worth to the house, in the books' hundreds: its credits as they are, and each
+    /// good at that year's price times what the house gets of the market's price now (<see cref="SaleWorth.Share"/>). <paramref name="years"/>
+    /// 0 is this year, at the settled price.</summary>
+    public static double WorthAgo(World w, Resources line, int years, IReadOnlyDictionary<string, double> share)
+    {
+        double sum = line.Coin / (double)Money.PerUnit;
+        foreach (var r in Resource.All)
+        {
+            int n = line.Get(r); if (n == 0) continue;
+            var one = new Resources(); one.Set(r, n);
+            sum += MarketSystem.WorthAgo(w, one, years) * (r == Resource.Credits ? 1 : share.GetValueOrDefault(r, 1));
+        }
+        return sum;
+    }
 
     /// <summary>What <paramref name="units"/> of a good fetch sold in one lot at the start of a year, after the house's spread and the
     /// order's weight, in the books' hundreds (<see cref="MarketSystem.QuoteSell"/> with nothing sold before it).</summary>

@@ -359,6 +359,11 @@ public sealed class Economy
     /// growth of five or six made a world of 2.62 billion one of 5.7 billion in seven years, docs/PERSONA_PLAYTEST.md B13 over again
     /// (docs/ECONOMY.md, "The scale of things"). A new colony under the floor still fills by settlers as fast as before.</summary>
     public const int MostGrowthPctOfPeople = 3;
+    /// <summary>The scale past which a world is settled and held to <see cref="MostGrowthPctOfPeople"/>: ten points, two hundred
+    /// million people on a terran world of the middle ring. Below it a colony fills by settlers. The cap was once kept for worlds past
+    /// the settlers' floor of 25 points alone, and a world of 456 million with the laws of a free port grew by 14 in the hundred of
+    /// its citizens in a year, 456 million to 1.07 billion in fifteen (persona round 3, paradox 26).</summary>
+    public const int SettledAt = 10;
     /// <summary>How a law's points of growth are said: a point is a share of a world's people, not a number of them, so the words say
     /// which way and how hard ("faster", "much slower"), never "+1 people a year".</summary>
     public static string GrowthSaid(int points) => (Math.Abs(points) > 1 ? "much " : "") + (points > 0 ? "faster" : "slower");
@@ -378,11 +383,11 @@ public sealed class Economy
     }
 
     /// <summary>What a world's people grow by in a year at <paramref name="growth"/>, in hundredths of a point of its scale: each point of
-    /// growth is <see cref="GrowthShare"/>, a settled world never more than <see cref="MostGrowthPctOfPeople"/> in the hundred. Read only.</summary>
+    /// growth is <see cref="GrowthShare"/>, a settled world (past <see cref="SettledAt"/>) never more than <see cref="MostGrowthPctOfPeople"/> in the hundred. Read only.</summary>
     public static int GrowthHundredths(Holding holding, int growth)
     {
         int share = growth * GrowthShare(holding);
-        if (holding.Population * GrowthPctOfPeople > GrowthFloor) share = Math.Min(share, holding.Population * MostGrowthPctOfPeople);
+        if (holding.Population > SettledAt) share = Math.Min(share, holding.Population * MostGrowthPctOfPeople);
         return share;
     }
 
@@ -430,13 +435,22 @@ public sealed class Economy
         return $"Its people {(g.hundredths > 0 ? "grow" : "shrink")} by about {pct} in the hundred a year: {scale} of a point of its scale of {holding.Population}, from {Praetoria.Core.Counted.Of(Math.Abs(g.growth), "point")} of growth{(g.hundredths < g.growth * GrowthShare(holding) ? ", held to " + MostGrowthPctOfPeople + " in the hundred of the scale" : "")}; the citizens go by the square of the scale.{besides}";
     }
 
-    /// <summary>What a unit of a resource is worth in credits now: the market's price where the market trades it, a fixed weight where it does not.</summary>
+    /// <summary>What a unit of a resource is worth in credits now: the market's settled price where the market trades it (its price held under
+    /// any edict's ceiling, as the Exchange shows it: <see cref="MarketSystem.PriceOf"/>), a fixed weight where it does not. One price a good
+    /// in a year, which every screen reads (the Paradox player's round 3, bug 12: helium at 500 on the Exchange and 763 in the top bar).</summary>
     public static double WorthOf(World world, string resource) => resource switch
     {
         Resource.Credits => 1,
         Resource.Influence => 4,
-        _ => world.Market?.Good(resource)?.Price ?? resource switch { Resource.Materials => 1.5, Resource.Manpower => 2, Resource.Exotics => 7, Resource.Helium3 => 6, Resource.RareEarths => 9, Resource.Isotopes => 12, _ => 0 }
+        _ => world.Market?.Good(resource) is { } g ? EdictSystem.UnderCeiling(world, g.Id, g.Base, g.Price)
+            : resource switch { Resource.Materials => 1.5, Resource.Manpower => 2, Resource.Exotics => 7, Resource.Helium3 => 6, Resource.RareEarths => 9, Resource.Isotopes => 12, _ => 0 }
     };
+    /// <summary>What a unit of a good is worth at this year's settled price, to the single credit, as a screen writes it: the price rounded once,
+    /// so that a stock is so many times the unit a screen shows (the Paradox player's round 3, bug 11: "a unit is worth 148 credits: the 6
+    /// held come to 890").</summary>
+    public static long UnitExact(World world, string resource) => resource == Resource.Credits ? 1 : (long)Math.Round(WorthOf(world, resource) * Praetoria.Core.Money.PerUnit, MidpointRounding.AwayFromZero);
+    /// <summary>What so many of a good come to at this year's settled price, in single credits: the count times <see cref="UnitExact"/>.</summary>
+    public static long StockExact(World world, string resource, long units) => units * UnitExact(world, resource);
     /// <summary>A bundle at this year's prices, in credits.</summary>
     public static double WorthOf(World world, Resources bundle) { double sum = bundle.Coin / (double)Praetoria.Core.Money.PerUnit; foreach (var r in Resource.All) sum += bundle.Get(r) * WorthOf(world, r); return sum; }   // its single credits with it: a tariff's tenth is worth what it is (docs/MONEY.md, "One ledger")
 

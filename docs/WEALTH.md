@@ -149,7 +149,9 @@ The panel says what each does where it is.
 - **One of the house in debt** is helped by another who has 1,000 or more to spare and thinks 30 or better of them: half
   the lender's purse at most. The debtor thinks 6 better of them, pays it back by thirds, and the head is told.
 - **A bride** puts half her own purse toward her portion, up to half of what is due, before the head's purse or the
-  treasury is touched.
+  treasury is touched. Her purse is read on the wedding day, so the offer says her share "as her purse stands now"; a bride
+  whose purse is empty or in debt by then puts nothing in, and the treasury's line in the book says so ("all from the
+  treasury: her own purse is in debt"; the political player, round 3, bug 32, 2026-12-11).
 
 Found while building it, and mapped: an heirloom is one of four kinds and no house ever comes by a new one (W8).
 
@@ -1181,6 +1183,14 @@ quarter again, rounded up (`WealthSystem.CoinCallOf`, the coin kept as `favour_l
 pledge or a motion for 1,500 credits (`FavourCredits`). The asking says so before it is asked, the house's page and the call say
 the same figure, and the same cap holds when the player calls in a favour owed to them. Tested in `tests/R1PoliticsCTests.cs`.
 
+**A favour a gift made** (2026-12-11, persona round 3, politics 35: "a gift of 1,500 earns a favour; 'Call it in · For coin 1,500' gives
+the money back. Net: free +16 regard"). A gift of a tenth of a house's year or more, and not under 1,500, still leaves a favour owed; the
+gift is kept with it (`favour_gift:<ower>><to>`), and called in for coin the favour fetches a quarter of the gift, rounded down
+(`WealthSystem.GiftCallOf`): 375 of a gift of 1,500 is 300. The gift bought the regard and the favour, and is never had back whole. The
+gift's tooltip says so before it is sent, and the "Call it in" menu, the purse panel's plate and a call made on the player say the
+same figure and why. A favour asked as a vote or for a motion is called in at 1,500 as before; a pledge of seats kept to one elected
+is left as it was (a matter for the Senate's rules: whether the seats turned the count).
+
 ## Other houses' money, and the late game (2026-12-06)
 
 Built for the persona playtest, round 2, area L ("The other houses are still paupers ... the house market is dead for the second
@@ -1289,3 +1299,30 @@ the Exchange's Shares tab. A steward whose company is a year old and has none of
 
 Priced so that a rich house at year XV can afford two or three a decade: in the probe the player's house holds about 32,000 at year
 15 and clears about 3,500 a year.
+
+### To spend on, late: what lasts (2026-12-11)
+
+The persona loop's third round still found the late game with little to buy that lasted. Three more, on the same tab, each with its
+price, what it does and a confirm that says both (`LateSinks.Works.cs`; `FoundInstitutionCommand`, `RaiseBeaconsCommand`,
+`BuildHallCommand`):
+
+| What | Price | What it gives |
+|---|---|---|
+| a foundation for an estate | 12,000 each | that estate's mark +15 for good; legitimacy +2 |
+| beacons on a region's lanes | 10,000, the second 15,000 | its lawlessness −5 at once and −2 more every year for good; the houses whose worlds are there +4; legitimacy +1 |
+| a hall of the house at the capital | 25,000, once | legitimacy +3, and it never opens a year below 25 |
+
+- **A foundation** is an institution kept in the house's name that one estate owes it to: a hospital at the capital (the commons), a
+  school of navigation (the merchants), a home for old crews (the officers), a hall of the founding families (the old blood), a chair
+  of law at the capital (the magistrates), a fund for the settlers of the rim (the frontier). The estate's approval moves toward a mark
+  made of what the house's laws say and what events have done (docs/POLITICS.md); a foundation adds 15 to that mark and the 15 never
+  fades. The approval moves toward the mark 3 a year, as it always does, so the whole of it is there in five years. Past 30 an estate
+  is loyal, and its loyalty gives what the Chancery shows: the merchants' 15 in the hundred on the ventures, the old blood's weight in
+  the Senate, the officers' readiness. One of each, and one a year: six in all, 72,000.
+- **Beacons** keep a region's lanes as a hull parked there does (`RegionSystem.Tick`: 2 a year for each chain), whoever holds the
+  worlds and whoever raised them. Two chains to a region, one a year for a house.
+- **The hall** is the house's insurance against ruin: whatever scandal, defeat or lost world takes its legitimacy down, as each year
+  opens it is raised to 25 if it is below (`LateSinks.Year`), entered in the legitimacy book under Works.
+
+The endowments' "Once a year" now says what it means: one gift a year, of whichever size; the three share the year (round 3, paradox
+32). The tab draws again after every act, so a refusal or a price is never left from before the gift.

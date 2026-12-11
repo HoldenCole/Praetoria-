@@ -507,6 +507,13 @@ public static class CourtshipSystem
     }
     /// <summary>What a suit's dowry on these terms would bring or cost, as it would be paid today.</summary>
     public static DowryPay DowryPays(World w, Courtship c, string level) => BrideOf(w, c) is { } p ? DowryPays(w, p.bride, DowryAmount(w, c, level)) : default;
+    /// <summary>The line the bride's house books its dowry under: "The dowry of Mira Voss, to House Thalen". A bride of the player's house
+    /// whose purse is empty or in debt when the wedding comes puts nothing toward her portion, whatever the offer said while her purse held
+    /// something, and the line says so: "..., all from the treasury: her own purse is in debt" (the political player's round 3, bug 32: "the
+    /// report said Mira Voss puts 300 of her own toward it, the treasury 2,200; the treasury paid 2,500", her purse lost at the tables between).</summary>
+    public static string DowryBooked(World w, Character bride, House from, House to, DowryPay pay) =>
+        $"The dowry of {bride.Name}, to {to.Name}" + (from.Id == w.Protagonist?.HouseId && bride.Id != w.ProtagonistId && pay.Hers == 0 && bride.Purse <= 0 && pay.Treasury > 0
+            ? $", all from the treasury: {Pronoun.His(bride)} own purse is {(bride.Purse < 0 ? "in debt" : "empty")}" : "");
     /// <summary>The dowry of an offer in words, as it would be paid: "3,800 credits, yours to pay (Hanne puts 400 of her own toward it, the
     /// treasury 3,400)", or "3,300 credits, theirs to pay, and House Severin can raise 1,400 of it now". Empty for no dowry.</summary>
     public static string DowryOffer(World w, Courtship c, string level)
@@ -515,7 +522,7 @@ public static class CourtshipSystem
         var pay = DowryPays(w, c, level); if (pay.Due <= 0) return "";
         bool wePay = p.bride.HouseId == w.Protagonist?.HouseId; var from = w.House(p.bride.HouseId);
         var parts = new List<string>();
-        if (pay.Hers > 0) parts.Add($"{p.bride.Name} puts {Money.Show(pay.Hers)} of her own toward it");
+        if (pay.Hers > 0) parts.Add($"{p.bride.Name} puts {Money.Show(pay.Hers)} of her own toward it, as her purse stands now");
         if (pay.Purse > 0) parts.Add($"your purse {Money.Show(pay.Purse)}");
         if (wePay && parts.Count > 0) parts.Add($"the treasury {Money.Show(pay.Treasury)}");
         string said = $"{Money.Credits(pay.Due)}, {(wePay ? "yours to pay" : "theirs to pay")}" + (parts.Count > 0 ? " (" + string.Join(", ", parts) + ")" : "");
@@ -789,7 +796,7 @@ public static class CourtshipSystem
             bride.Purse -= hers; if (giver != null) giver.Purse -= own;
             if (hers > 0 && log) w.Log($"{bride.Name} puts {Money.Credits(hers)} of her own toward her portion.");
             from.Treasury.Credits -= pay.Treasury; to.Treasury.Credits += paid;
-            Presentation.TurnStages.Note(w, from, $"The dowry of {bride.Name}, to {to.Name}", -pay.Treasury); Presentation.TurnStages.Note(w, to, $"The dowry of {bride.Name}, from {from.Name}", paid);
+            Presentation.TurnStages.Note(w, from, DowryBooked(w, bride, from, to, pay), -pay.Treasury); Presentation.TurnStages.Note(w, to, $"The dowry of {bride.Name}, from {from.Name}", paid);
             if (paid < sum)
             {
                 /* what was agreed and what could be found are two sums, and both are said (docs/PLAYTHROUGH.md, Easy, F9 and F82) */

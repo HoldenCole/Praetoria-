@@ -188,6 +188,7 @@ public sealed class TurnController
         LocalLawSystem.Use(world, content.Policies);   // and the laws of single worlds (docs/POLITICS.md, "Local law")
         if (world.Turn == 0 && world.Factions.Count == 0) FactionSystem.Seed(world, content.Parties, id => _senate.Weight(world, id));   // the four parties of the Republic (docs/REPUBLIC.md)
         _fleets.Policies = content.Policies; _fleets.Trade = content.Trade; _regions.Policies = content.Policies; if (_economy != null) { _economy.Policies = content.Policies; _economy.Market = content.Trade.Market; _economy.Trade = content.Trade; }   // and the exchanges, for what a house's stores would fetch (Wealth.FetchOf)
+        if (world.Market != null && !content.Trade.Market.IsEmpty) MarketSystem.Of(world, content.Trade.Market);   // each good's usual price kept on its state, for a save from before it was (one settled price, round 3)
         _academy = new AcademySystem(content.Academy, content.Names);
         _ventures = _economy != null ? new VentureSystem(_economy, content.Businesses) : null;   // ventures as assets: value, bids, asks, sales (stage B)
         _market = new MarketSystem(content.Trade, _economy, _fleets, content.Nations); _market.Seed(world);   // the Reach's exchanges open at base prices (docs/ECONOMY_MARKET.md)
@@ -285,6 +286,7 @@ public sealed class TurnController
         using (Perf.Time("begin:_fleets.UpdateIntel")) { _fleets.UpdateIntel(World); }            // ...and the picture after the fighting
         using (Perf.Time("begin:_nations.Tick")) { _nations.Tick(World); }                  // beyond the Reach: raids, expeditions, the wars abroad (docs/FOREIGN_NATIONS.md) — RNG-free
         using (Perf.Time("begin:_market.Tick")) { _market.Tick(World); MarketSystem.Sweep(World); }   // the year's prices, from what the houses produced and consumed (docs/ECONOMY_MARKET.md) — RNG-free
+        using (Perf.Time("begin:_houseTrade.Offer")) { _houseTrade.Offer(World); }   // a house's word of a bargain, at the prices just set: RNG-free
         using (Perf.Time("begin:_companies.Tick")) { _companies?.Tick(World); }   // then the Exchange: earnings at those prices, dividends declared, the year's share prices
         using (Perf.Time("begin:_orders.Tick")) { _orders.Tick(World); }       // where every house stands in the Senate, in Arms and in Commerce, and who is whose client
         using (Perf.Time("begin:_spheres.Recompute")) { _spheres?.Recompute(World); }  // power-balance projection + threat/coalition (GDD §7), also RNG-free

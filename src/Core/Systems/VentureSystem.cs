@@ -719,16 +719,20 @@ public sealed class VentureSystem
         }
         return n == 0 ? (0, 0, 0) : (lo, hi, n);
     }
-    /// <summary>A venture's year over the last five years (<see cref="RangeOf"/>).</summary>
-    public (double low, double high, int years) Range(World w, Business b) => RangeOf(w, (at, k) => MarketSystem.WorthAgo(w, _economy.VentureLine(w, b, at), k));
-    /// <summary>The same for one that would be founded.</summary>
-    public (double low, double high, int years) ProspectRange(World w, string houseId, BusinessDef def, string systemId) => Range(w, Prospect(houseId, def, systemId));
-    /// <summary>What enlarging a venture would add to its year, over the last five years.</summary>
-    public (double low, double high, int years) MoreRange(World w, Business b)
+    /// <summary>A venture's year over the last five years (<see cref="RangeOf"/>): at each year's market prices, or, given
+    /// <paramref name="share"/> (<see cref="Presentation.SaleWorth.Share"/>), at the price the house would have got.</summary>
+    public (double low, double high, int years) Range(World w, Business b, IReadOnlyDictionary<string, double>? share = null) => RangeOf(w, (at, k) => Ago(w, _economy.VentureLine(w, b, at), k, share));
+    /// <summary>The same for one that would be founded: at the price the house would get, where <paramref name="share"/> is given, as its
+    /// EARNS and PAYS BACK are (the Paradox player's round 3, bug 13).</summary>
+    public (double low, double high, int years) ProspectRange(World w, string houseId, BusinessDef def, string systemId, IReadOnlyDictionary<string, double>? share = null) => Range(w, Prospect(houseId, def, systemId), share);
+    /// <summary>What enlarging a venture would add to its year, over the last five years; at the house's price where <paramref name="share"/> is given.</summary>
+    public (double low, double high, int years) MoreRange(World w, Business b, IReadOnlyDictionary<string, double>? share = null)
     {
         var next = new Business { Id = b.Id, OwnerId = b.OwnerId, Kind = b.Kind, SystemId = b.SystemId, Level = b.Level + 1, Founded = b.Founded, CompanyId = b.CompanyId };
-        return RangeOf(w, (at, k) => MarketSystem.WorthAgo(w, _economy.VentureLine(w, next, at), k) - MarketSystem.WorthAgo(w, _economy.VentureLine(w, b, at), k));
+        return RangeOf(w, (at, k) => Ago(w, _economy.VentureLine(w, next, at), k, share) - Ago(w, _economy.VentureLine(w, b, at), k, share));
     }
+    private static double Ago(World w, Resources line, int k, IReadOnlyDictionary<string, double>? share) =>
+        share == null ? MarketSystem.WorthAgo(w, line, k) : Presentation.HouseValue.WorthAgo(w, line, k, share);
     /// <summary>Whether a kind of venture swings with the wars and the spiking goods of the Reach.</summary>
     public static bool Swings(BusinessDef def) => def.WarCredits != 0 || def.PeaceCredits != 0 || def.SpikeCredits != 0;
     /// <summary>Whether a range says more than the one figure: it moved by a tenth or more over the years, or across nought.</summary>
@@ -745,8 +749,8 @@ public sealed class VentureSystem
     }
     /// <summary>The range said in a line, with this year's figure and payback: "over the last 5 years' prices and wars +200 to +1,400 a year,
     /// paying back in 4 years to never; at this year's prices +700, 6 years". "" where there is no range to show.</summary>
-    public static string RangeSays((double low, double high, int years) r, double cost, string nowYear, string nowPays) =>
-        !Ranges(r) ? "" : $"Over the last {Counted.Years(r.years)}' prices, wars and spiking goods it would have earned {RangeSaid(r)} a year"
+    public static string RangeSays((double low, double high, int years) r, double cost, string nowYear, string nowPays, bool atHouse = false) =>
+        !Ranges(r) ? "" : $"Over the last {Counted.Years(r.years)}' prices, wars and spiking goods it would have earned {RangeSaid(r)} a year{(atHouse ? " at the price your house would get" : "")}"
             + (cost > 0 ? $", paying back in {PaybackSpan(cost, r)}" : "") + $"; at this year's prices {nowYear}" + (nowPays.Length > 0 ? $", {nowPays}" : "") + ".";
 
     /// <summary>What may yet change what a venture earns before it is judged as the year turns, for the promise its card makes ("if they

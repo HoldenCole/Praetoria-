@@ -6,7 +6,9 @@
    the praetors' ear), each once a year with its price and what it does, and the store's best use once it passes twenty; then what a rich
    house's coin buys late (round 2, L-07): a world or a station of a house that would sell, an endowment of the Republic (a gift to the
    throne under an Imperium), a loan to the Senate in a crisis, a world renewed for good, a share in another house's company; and an
-   expedition beyond the Reach at peace. Each with its price, what it gives and a confirm. Under the House window's Ledger. *@
+   expedition beyond the Reach at peace; and what lasts (round 3): a foundation an estate keeps the house's name by, beacons on a
+   region's lanes, a hall of the house. Each with its price, what it gives and a confirm. Under the House window's Ledger. It draws
+   again after every act, so a price or a refusal is never last year's (round 3, paradox 32: "the page did not refresh after the gift"). *@
 @{
     var w = G.World!; var c = G.Content!; var pid = w.ProtagonistId; var house = w.House(w.Protagonist!.HouseId)!; var eco = G.Turn?.Economy;
     var others = TheHouses.Of(w).Where(h => h.Id != house.Id).OrderBy(h => h.Name, StringComparer.Ordinal).ToList();
@@ -17,6 +19,9 @@
     if (_world.Length == 0 || worlds.All(h => h.Id != _world)) _world = worlds.FirstOrDefault()?.Id ?? "";
     if (_calm.Length == 0 || restless.All(h => h.Id != _calm)) _calm = restless.FirstOrDefault()?.Id ?? "";
     if (_renew.Length == 0 || mineWorlds.All(h => h.Id != _renew)) _renew = mineWorlds.FirstOrDefault()?.Id ?? "";
+    // the regions of the Reach for beacons: those still taking a chain, the most lawless first
+    var regions = w.Galaxy?.ReachRegions.Where(r => LateSinks.Beacons(w, r.Id) < LateSinks.BeaconsMost).OrderByDescending(r => RegionSystem.StateOf(w, r.Id).Lawlessness).ThenBy(r => r.Name, StringComparer.Ordinal).ToList() ?? new();
+    if (_region.Length == 0 || regions.All(r => r.Id != _region)) _region = regions.FirstOrDefault()?.Id ?? "";
     var best = house.Treasury.Influence > CloutUses.BestAt ? CloutUses.Best(w, c, house) : null; long fetch = CloutUses.Fetches(w, c, house.Id);
 }
 <div class="hs-spends" data-spends>
@@ -95,6 +100,44 @@
         </Section>
     }
 
+    @* what lasts (round 3): a foundation for an estate, beacons on a region's lanes, a hall of the house *@
+    <Section Title="Found an institution" Count="@c.Policies.Estates.Count(e => LateSinks.Founded(w, house.Id, e.Id)).ToString()" Info="@($"An institution kept in your house's name, one for each estate: that estate thinks {LateSinks.FoundationMark} the better of your house for good, and its approval moves toward it {PolicySystem.DriftStep} a year. {Money.Credits(LateSinks.FoundationCost)} each, legitimacy +{LateSinks.FoundationLegitimacy}; one of each, and one a year.")">
+        @foreach (var e in c.Policies.Estates)
+        {
+            string eid = e.Id; var found = new FoundInstitutionCommand(pid, eid, c.Policies); var no = found.Refusal(G.Ctx); string says = LateSinks.FoundSays(w, house, eid, c.Policies); bool done = LateSinks.Founded(w, house.Id, eid);
+            <Row Name="@Cap(LateSinks.FoundationName(eid))" SubText="@($"for {e.Name.ToLowerInvariant()} · approval {Counted.Signed(PolicySystem.Approval(w, house.Id, eid))}{(done ? $" · founded in year {LateSinks.FoundedIn(w, house.Id, eid)}" : "")}")" Class="hs-spend" data-found="@eid" data-founded="@(done ? "1" : null)">
+                <Picture><span class="ui-medal hs-medal"><Icon Name="@(done ? "checked-shield" : FoundationIcon(eid))" Tone="brass" Size="20" /></span></Picture>
+                <Action><Plate Label="@(done ? "Founded" : "Found it")" Small="true" CostIcon="@(done ? "" : "credits")" CostText="@(done ? "" : Money.Show(LateSinks.FoundationCost))" Locked="@(no != null)" KeepIcon="@done" Disabled="@(no != null)" ShowNeed="@(!done)" Need="@(no ?? "")" Tip="@says"
+                               OnClick='() => G.AskDo($"Found {LateSinks.FoundationName(eid)}?", says, $"Found it · {Money.Show(LateSinks.FoundationCost)}", found)' /></Action>
+            </Row>
+        }
+    </Section>
+
+    @if (w.Galaxy != null)
+    {
+        var rg = w.Galaxy.Region(_region); var beacons = new RaiseBeaconsCommand(pid, _region); var noBeacons = beacons.Refusal(G.Ctx); string beaconSays = rg != null ? LateSinks.BeaconSays(w, house, rg.Id) : ""; int bcost = rg != null ? LateSinks.BeaconCostIn(w, rg.Id) : LateSinks.BeaconCost;
+        <Section Title="Beacons on the lanes" Count="@w.Galaxy.ReachRegions.Sum(r => LateSinks.Beacons(w, r.Id)).ToString()" Info="@($"A chain of beacons and watch-stations along a region's lanes: its lawlessness falls by {LateSinks.BeaconAtOnce} at once and by {LateSinks.BeaconRelief} more every year for good, as a hull parked there keeps it down. The houses whose worlds are there think {LateSinks.BeaconRegard} the better of yours. A region takes {LateSinks.BeaconsMost} chains, {Money.Credits(LateSinks.BeaconCost)} and then {Money.Credits(LateSinks.BeaconMoreCost)}; one a year.")"
+                 IsEmpty="@(regions.Count == 0)" EmptyIcon="ringed-planet" EmptyLine="Every region of the Reach has its beacons.">
+            <Row Name="@(rg != null ? $"Beacons on the lanes of {rg.Name}" : "Beacons on the lanes")" SubText="@(rg != null ? $"lawlessness {RegionSystem.StateOf(w, rg.Id).Lawlessness} · {Counted.Of(LateSinks.Beacons(w, rg.Id), "chain")} of {LateSinks.BeaconsMost} raised" : "")" Class="hs-spend" data-beacons="@_region">
+                <Picture><span class="ui-medal hs-medal"><Icon Name="candle-light" Tone="brass" Size="20" /></span></Picture>
+                <Action>
+                    <Select Options="@regions.Select(r => new Select.Option(r.Id, r.Name, $"lawlessness {RegionSystem.StateOf(w, r.Id).Lawlessness}")).ToList()" Value="@_region" Pick="beacon-region" Tip="The region whose lanes are to be lit" OnChange="v => _region = v" />
+                    <Plate Label="Raise them" Small="true" CostIcon="credits" CostText="@Money.Show(bcost)" Locked="@(noBeacons != null)" Disabled="@(noBeacons != null)" ShowNeed="true" Need="@(noBeacons ?? "")" Tip="@beaconSays"
+                           OnClick='() => G.AskDo($"Raise beacons along the lanes of {rg?.Name}?", beaconSays, $"Raise them · {Money.Show(bcost)}", beacons)' />
+                </Action>
+            </Row>
+        </Section>
+    }
+
+    @{ var hall = new BuildHallCommand(pid); var noHall = hall.Refusal(G.Ctx); string hallSays = LateSinks.HallSays(w, house); bool hasHall = LateSinks.HasHall(w, house.Id); }
+    <Section Title="A hall of the house" Info="@($"The house's records, portraits and honours kept at the capital: legitimacy +{LateSinks.HallLegitimacy} at once, and as each year opens the house's legitimacy is raised to {LateSinks.HallFloor} if it has fallen below. {Money.Credits(LateSinks.HallCost)}, once.")">
+        <Row Name="A hall of the house at the capital" SubText="@(hasHall ? $"built in year {w.Counter(LateSinks.HallKey(house.Id))}: legitimacy opens no year below {LateSinks.HallFloor}" : $"legitimacy {house.Legitimacy} · never below {LateSinks.HallFloor} once it is built")" Class="hs-spend" data-hall="@(hasHall ? "built" : "")">
+            <Picture><span class="ui-medal hs-medal"><Icon Name="@(hasHall ? "checked-shield" : "columns")" Tone="brass" Size="20" /></span></Picture>
+            <Action><Plate Label="@(hasHall ? "Built" : "Build it")" Small="true" CostIcon="@(hasHall ? "" : "credits")" CostText="@(hasHall ? "" : Money.Show(LateSinks.HallCost))" Locked="@(noHall != null)" KeepIcon="@hasHall" Disabled="@(noHall != null)" ShowNeed="@(!hasHall)" Need="@(noHall ?? "")" Tip="@hallSays"
+                           OnClick='() => G.AskDo("Build a hall of the house?", hallSays, $"Build it · {Money.Show(LateSinks.HallCost)}", hall)' /></Action>
+        </Row>
+    </Section>
+
     @* a share in another house's company: bought on the Exchange's Shares tab *@
     @{ var floats = w.Companies.Where(co => co.ControllerId != house.Id && co.HeldBy(Company.Public) > 0 && co.Price > 0).OrderByDescending(co => co.Price * co.HeldBy(Company.Public)).ThenBy(co => co.Id, StringComparer.Ordinal).ToList(); }
     <Section Title="A share in another house's company" Count="@floats.Count.ToString()" Info="Shares of the other houses' companies on the float are bought on the Exchange, under Shares: each with its price, what it earned last year and its dividend. A quarter or more gives you a say; half, the company."
@@ -119,9 +162,10 @@
 @code {
     // A panel with no parameters is not redrawn when its parent is, so it listens for the world changing itself (round 3: after a gift
     // the page still said "the house has 11,102" with 3,102 held, and the gift's plate was still lit)
+        private string _house = "", _world = "", _calm = "", _renew = "", _region = "";
     protected override void OnInitialized() => G.Changed += Redraw;
     private void Redraw() => InvokeAsync(StateHasChanged);
     public void Dispose() => G.Changed -= Redraw;
-    private string _house = "", _world = "", _calm = "", _renew = "";
+    private static string FoundationIcon(string estateId) => estateId switch { "commons" => "caduceus", "merchants" => "compass", "officers" => "rally-the-troops", "old_blood" => "stone-bust", "magistrates" => "scales", "frontier" => "sprout", _ => "laurels" };
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 }

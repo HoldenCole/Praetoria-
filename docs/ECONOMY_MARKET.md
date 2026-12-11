@@ -790,3 +790,35 @@ Incorporating costs clout, and says clout. The Skimmer Magnates offer to try the
 work or plant skims yet (flag `unskimmed:helium3`; a world's own helium fields do not count). "Buy the shortfall" asks before it spends more
 than 1,000 credits or a quarter of the treasury, and the order bar keeps a fixed slot for each of its buttons. A company with no dividend yet
 reads "nothing yet".
+
+## 22. One price a good in a moment, and the levy on the button (2026-12-11)
+
+The persona loop's third round (the Paradox player, bugs 11 to 15) found a good priced three ways in one year: helium at 500 on the
+Exchange's Goods tab, 763 on the top bar and "the market's price is 782" on the Ventures tab, while the Goods tab said its price was "the
+one every screen reads". The edict's price ceiling was the cause: the Exchange held the price under it (`MarketSystem.PriceOf`), and
+`Economy.WorthOf`, which the top bar, the ventures and the house's worth read, did not.
+
+- **One settled price.** `Economy.WorthOf(world, good)` is now the market's price held under any edict's ceiling and the good's own cap,
+  the same figure as `MarketSystem.PriceOf` (`EdictSystem.UnderCeiling`; the good's base is kept on `GoodState.Base`, set when the market
+  is opened or loaded, so the ceiling can be laid without the catalogue). The Exchange's header over time, the fuel planner, a man's hire
+  and what stores would fetch read it as well. A test sets a helium ceiling and compares the top bar, the Exchange, the house's worth and
+  the venture list (`R3EconTests`).
+- **A store is its count times the unit shown.** The top bar's tooltip and the ledger's stores multiply the unit they show, rounded to the
+  credit, so "2 at 763" is 1,526, not 1,527 (`YearAhead.UnitOf`, `WorthOfStock`); "6 held come to 890" at 148 was a store reckoned at the
+  unrounded price.
+- **A payback at one price.** The Ventures tab's "pays back" and its tooltip reckon at the same price: the price the house would get for
+  what the venture brings up (its spread and the glut, `HouseValue.SaleWorth.Share`), said so ("at the price your house would get"), where
+  the column reckoned at the market's and the tooltip at the house's (2 to 4 years against 7).
+- **A belt the house has staked shows no price.** The order bar's button reads "Staked" with no figure: the price of a further claim
+  there is one the house cannot buy.
+- **A house's word of a bargain names the year's price.** The word a house sends of a good it is short of was priced as the old year
+  closed and read under the new year's prices (245 a unit in the brief, 189 on the page). It is now sent once the year's prices are set
+  (`HouseTradeSystem.Offer`, after `MarketSystem.Tick`), and it says when the chair's levy will be taken.
+- **The levy on the button.** A sale to another house under the Navigation Act: the Sell plate shows what comes to the house after the
+  levy ("1,701 after the levy"), and its tooltip says the whole of it ("for 1,890 credits ... The chair's levy takes 189 of it, so 1,701
+  comes to your house"); `HouseQuote.Levy` and `Net` carry it.
+- **Fuel at the price it is bought at.** The fuel planner on the Military window said "a unit costs 517 on the Exchange now" while
+  the Ledger's button asked 2,142 for 3, 714 a unit (the war player, round 3): the one was the market's price, the other the house's,
+  with its spread and the lot's own weight. The planner now says what 3 units would cost as the Ledger's button charges them
+  (`FuelPlan.BuyExact`, which is `MarketSystem.QuoteBuy`), with the market's price and the base beside it, and the year's bill at rest
+  and at war as each lot would be bought.

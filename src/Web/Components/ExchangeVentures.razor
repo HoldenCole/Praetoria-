@@ -265,7 +265,11 @@
                 @if (claim.Mine) { <span class="ui-need ex-order-warn">Your house has its claim here: a belt takes one claim from each house</span> }
                 else if (claim.Refusal != null) { <span class="ui-need ex-order-warn">@Cap(claim.Refusal)</span> } else { <span class="ex-quote" data-claim-says="@claim.SystemId" data-claim-payback="@(cpay is { } py ? Math.Round(py, 1).ToString(System.Globalization.CultureInfo.InvariantCulture) : "")" title="What the year's ledger books for a claim staked here now, at par prosperity: prosperity and the raiders on the lanes move it as the years go, and each further claim in the belt shares it.">@Cap(claim.YieldSays) · @(SenateSystem.Embargoed(w, w.Protagonist!.HouseId) ? "pays back nothing while the embargo closes the exchanges to you: what it brings up is kept in store" : cpay is { } yrs ? $"pays back in {Counted.Of((int)Math.Ceiling(yrs), "year")}" : "does not pay back")</span> }
                 <span class="ui-order-sp"></span>
+                @* a belt the house has staked shows no price: the figure for a further claim is one it cannot buy (persona round 3, paradox 14) *@
+                @if (claim.Mine) { <Plate Label="Staked" Icon="checked-shield" KeepIcon="true" Locked="true" Disabled="true" ShowNeed="false" Tip="@($"Your house has its claim in {Counted.The(claim.SystemName)} belt. One claim a belt for each house.")" data-claim-stake="@csys" /> }
+                else {
                 <Plate Label="Stake a claim" Icon="build" CostIcon="credits" CostText="@Money.Show(stake.Credits)" Locked="@(claim.Refusal != null)" Disabled="@(claim.Refusal != null)" ShowNeed="false" Need="@(claim.Refusal ?? "")" Tip="@($"Stake a claim in {Counted.The(claim.SystemName)} belt: {Money.Show(stake.Credits)} credits and {stake.Materials} materials. One claim a belt for each house.\n{claim.StakeSays}")" data-claim-stake="@csys" OnClick="() => { _claim = csys; G.Execute(new StakeClaimCommand(pid, csys, c.Holdings, c.Businesses)); }" />
+                }
             }
             </OrderBar>
         </DataTable>

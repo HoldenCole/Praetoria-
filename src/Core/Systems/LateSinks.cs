@@ -23,7 +23,7 @@ namespace Praetoria.Core.Systems;
 /// A share in another house's company is bought on the Exchange's Shares tab, and the tab lists the companies with shares on the float.
 /// RNG-free.
 /// </summary>
-public static class LateSinks
+public static partial class LateSinks
 {
     // ---------------------------------------------------------------- buying a world
 
@@ -221,9 +221,11 @@ public static class LateSinks
         w.WorldCounters[RenewedKey(h.Id)] = Renewed(w, h.Id) + 1; w.WorldCounters[FloorKey(h.Id)] = Math.Max(Floor(w, h.Id), h.Prosperity);
         w.Log($"{mine.Name} renews {h.Name} for {Money.Credits(cost)}: its prosperity rises to {h.Prosperity}, and stays.");
     }
-    /// <summary>As each year opens: a renewed world's prosperity is held at what the renewal raised it to.</summary>
+    /// <summary>As each year opens: a renewed world's prosperity is held at what the renewal raised it to, and a house with a hall
+    /// at what the hall holds its legitimacy to.</summary>
     public static void Year(World w)
     {
+        HallYear(w);
         foreach (var h in w.Holdings.Values.Where(h => h.IsPlanet).OrderBy(h => h.Id, StringComparer.Ordinal))
             if (Floor(w, h.Id) is > 0 and var floor && h.Prosperity < floor) h.Prosperity = floor;
     }

@@ -103,8 +103,8 @@ public sealed class DealingsSystem
     public int GiftPct(World w, House theirs, int amount) => (int)Math.Min(int.MaxValue, (long)amount * 100 / Income(w, theirs));
     /// <summary>A share of a year's income in words: "25 parts in the hundred of that", "twice that", "20 times that", "1.5 times that".</summary>
     public static string ShareSays(int pct) => pct < 100 ? $"{pct} parts in the hundred of that" : pct == 200 ? "twice that" : pct % 100 == 0 ? $"{pct / 100} times that" : $"{(pct / 100.0).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)} times that";
-    /// <summary>A gift of a tenth of their year's income or more is a favour owed; but never one smaller than what a favour
-    /// can be called in for, or a favour would be bought for less than it fetches.</summary>
+    /// <summary>A gift of a tenth of their year's income or more is a favour owed, and never one of less than <see cref="GiftFavourLeast"/>.
+    /// Called in for coin, the favour fetches a quarter of the gift (<see cref="WealthSystem.GiftCallOf"/>), so the gift is never had back.</summary>
     public bool GiftOwes(World w, House theirs, int amount) => GiftPct(w, theirs, amount) >= GiftFavourPct && amount >= GiftFavourLeast;
 
     public string? GiftRefusal(World w, Character? me, House? theirs, int amount)
@@ -120,14 +120,14 @@ public sealed class DealingsSystem
     {
         int income = Income(w, theirs), r = GiftRegard(w, theirs, amount); bool owes = GiftOwes(w, theirs, amount);
         return $"{theirs.Name} takes in {Money.Credits(income)} a year, and this is {ShareSays(GiftPct(w, theirs, amount))}: its head would think {Signed(r)} of you for it"
-            + (owes ? ", and the house would owe you a favour." : $". A gift of {GiftFavourPct} parts in the hundred or more, and not less than {Money.Credits(GiftFavourLeast)}, leaves a favour owed.");
+            + (owes ? $", and the house would owe you a favour. Called in for coin, that favour fetches {Money.Credits(WealthSystem.GiftCallOf(amount))}, a quarter of the gift, and no more." : $". A gift of {GiftFavourPct} parts in the hundred or more, and not less than {Money.Credits(GiftFavourLeast)}, leaves a favour owed.");
     }
     public void Gift(World w, Character me, House theirs, int amount)
     {
         var mine = w.House(me.HouseId)!; int r = GiftRegard(w, theirs, amount); bool owes = GiftOwes(w, theirs, amount) && !WealthSystem.FavourOwed(w, theirs.Id, mine.Id);
         mine.Treasury.Credits -= amount; theirs.Treasury.Credits += amount; Regard(w, theirs, mine, r, RegardBook.Gift);
         w.WorldCounters[GiftKey(mine.Id, theirs.Id)] = w.Turn + 1; Count(w, GiftsKey); Remember(w, GiftKind, mine.Id, theirs.Id, amount);
-        if (owes) WealthSystem.OweFor(w, theirs.Id, mine.Id);
+        if (owes) { WealthSystem.OweFor(w, theirs.Id, mine.Id); WealthSystem.Gifted(w, theirs.Id, mine.Id, amount); }
         w.Log($"{mine.Name} sends {theirs.Name} a gift of {Money.Credits(amount)}.{(owes ? " It is a favour owed." : "")}");
         if (mine.Id == w.Protagonist?.HouseId)
             w.Tell("good", $"{Head(w, theirs)?.Name} of {theirs.Name} takes your gift of {Money.Credits(amount)}, and thinks {Signed(r)} of you for it.{(owes ? $" {theirs.Name} owes your house a favour." : "")}", "houses", theirs.Id);
@@ -726,8 +726,8 @@ public sealed class DealingsSystem
         if (WealthSystem.FavourOwed(w, mine.Id, theirs.Id))
         {
             int since = w.Counter(WealthSystem.FavourKey(mine.Id, theirs.Id));
-            Say(Called(w, mine.Id, theirs.Id) ? $"You owe it a favour, and it has called it in: it asks {Money.Credits(WealthSystem.CoinCall(w, mine.Id, theirs.Id))}{(WealthSystem.LentFor(w, mine.Id, theirs.Id) > 0 ? $", which is the {Money.Credits(WealthSystem.LentFor(w, mine.Id, theirs.Id))} it gave and a quarter again" : "")}. Unanswered by the year's end, it is taken as refused."
-                : $"You owe it a favour, from year {since}. It calls it in on the next motion it moves that does not strike at your house, where it expects your vote; or, short of coin with no motion of its own before the Senate, it asks coin instead: {WealthSystem.CoinCallSays(WealthSystem.LentFor(w, mine.Id, theirs.Id))}. Uncalled, it is forgotten in year {since + WealthSystem.FavourYears}. While your houses are at war or there is blood between them it is not called, and it is forgotten at the year's end.", "warn");
+            Say(Called(w, mine.Id, theirs.Id) ? $"You owe it a favour, and it has called it in: it asks {Money.Credits(WealthSystem.CoinCall(w, mine.Id, theirs.Id))}{WealthSystem.CoinCallWhy(w, mine.Id, theirs.Id, owerIsYou: true)}. Unanswered by the year's end, it is taken as refused."
+                : $"You owe it a favour, from year {since}. It calls it in on the next motion it moves that does not strike at your house, where it expects your vote; or, short of coin with no motion of its own before the Senate, it asks coin instead: {(WealthSystem.GiftedFor(w, mine.Id, theirs.Id) > 0 ? Money.Credits(WealthSystem.CoinCall(w, mine.Id, theirs.Id)) + WealthSystem.CoinCallWhy(w, mine.Id, theirs.Id, owerIsYou: true) : WealthSystem.CoinCallSays(WealthSystem.LentFor(w, mine.Id, theirs.Id)))}. Uncalled, it is forgotten in year {since + WealthSystem.FavourYears}. While your houses are at war or there is blood between them it is not called, and it is forgotten at the year's end.", "warn");
         }
         if (LoanBetween(w, mine.Id, theirs.Id) is { } lent)
             Say($"You lent it {Money.Credits(lent.Lent)} in year {lent.Since} at {lent.RatePct} in the hundred: {Money.Exact(OwedExact(lent))} is still owed, {Money.Show(Math.Min(lent.Instalment, lent.Owed))} a year."
@@ -803,8 +803,8 @@ public sealed class DealingsSystem
             var head = Head(w, to); if (head?.Alive != true || World.Outsider(to.Id) || Called(w, me.Id, to.Id) || w.AtWar(me.Id, to.Id)) continue;
             if (w.Turn - w.Counter(WealthSystem.FavourKey(me.Id, to.Id)) < 1 || to.Treasury.Credits >= CallsCoinAt || w.Motions.Any(m => m.Open && m.ProposerHouseId == to.Id)) continue;
             w.WorldCounters[CalledKey(me.Id, to.Id)] = w.Turn; Count(w, CoinCallsKey);
-            int lent = WealthSystem.LentFor(w, me.Id, to.Id);
-            w.Tell("warn", $"{head.Name} of {to.Name} calls in the favour you owe: the house is short of coin, and asks {Money.Credits(WealthSystem.CoinCall(w, me.Id, to.Id))}{(lent > 0 ? $", the {Money.Credits(lent)} it gave and a quarter again, as was said when you took it" : ", as was said when you took it")}. Pay it or refuse it on its page; unanswered by the year's end, it is taken as refused.", "houses", to.Id);
+            int lent = WealthSystem.LentFor(w, me.Id, to.Id), gifted = WealthSystem.GiftedFor(w, me.Id, to.Id);
+            w.Tell("warn", $"{head.Name} of {to.Name} calls in the favour you owe: the house is short of coin, and asks {Money.Credits(WealthSystem.CoinCall(w, me.Id, to.Id))}{(gifted > 0 ? $", a quarter of the {Money.Credits(gifted)} it gave as a gift" : lent > 0 ? $", the {Money.Credits(lent)} it gave and a quarter again, as was said when you took it" : ", as was said when you took it")}. Pay it or refuse it on its page; unanswered by the year's end, it is taken as refused.", "houses", to.Id);
         }
     }
 

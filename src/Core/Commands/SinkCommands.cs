@@ -60,3 +60,41 @@ public sealed class RenewWorldCommand : ICommand
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
     public void Execute(CommandContext ctx) { var w = ctx.World; LateSinks.Renew(w, w.House(w.Char(ActorId)!.HouseId)!, w.Holding(_holdingId)!); }
 }
+
+/// <summary>Found an institution in the house's name that one estate owes it to (<see cref="LateSinks.Found"/>).</summary>
+public sealed class FoundInstitutionCommand : ICommand
+{
+    private readonly string _estateId; private readonly PolicyCatalog? _policies;
+    public FoundInstitutionCommand(string actorId, string estateId, PolicyCatalog? policies) { ActorId = actorId; _estateId = estateId; _policies = policies; }
+    public string ActorId { get; }
+    public string Describe() => $"found the institution of {_estateId}";
+    public string Said(World w) => "Found " + LateSinks.FoundationName(_estateId);
+    public string? Refusal(CommandContext ctx) => LateSinks.FoundRefusal(ctx.World, ctx.World.Char(ActorId), _estateId, _policies);
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) { var w = ctx.World; LateSinks.Found(w, w.House(w.Char(ActorId)!.HouseId)!, _estateId, _policies!); }
+}
+
+/// <summary>Raise a chain of beacons along a region's lanes (<see cref="LateSinks.RaiseBeacons"/>).</summary>
+public sealed class RaiseBeaconsCommand : ICommand
+{
+    private readonly string _regionId;
+    public RaiseBeaconsCommand(string actorId, string regionId) { ActorId = actorId; _regionId = regionId; }
+    public string ActorId { get; }
+    public string Describe() => $"raise beacons in {_regionId}";
+    public string Said(World w) => $"Raise beacons along the lanes of {w.Galaxy?.Region(_regionId)?.Name ?? "a region"}";
+    public string? Refusal(CommandContext ctx) => LateSinks.BeaconRefusal(ctx.World, ctx.World.Char(ActorId), _regionId);
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) { var w = ctx.World; LateSinks.RaiseBeacons(w, w.House(w.Char(ActorId)!.HouseId)!, _regionId); }
+}
+
+/// <summary>Build a hall of the house at the capital (<see cref="LateSinks.BuildHall"/>).</summary>
+public sealed class BuildHallCommand : ICommand
+{
+    public BuildHallCommand(string actorId) { ActorId = actorId; }
+    public string ActorId { get; }
+    public string Describe() => "build a hall of the house";
+    public string Said(World w) => "Build a hall of the house";
+    public string? Refusal(CommandContext ctx) => LateSinks.HallRefusal(ctx.World, ctx.World.Char(ActorId));
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) { var w = ctx.World; LateSinks.BuildHall(w, w.House(w.Char(ActorId)!.HouseId)!); }
+}

@@ -228,7 +228,7 @@ public static class PolicySystem
         foreach (var h in w.Houses.Values.Where(h => h.Id != mine && !World.Outsider(h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal))
             foreach (var e in cat.Estates)
             {
-                string key = ApprovalKey(w, h.Id, e.Id); int a = w.Counter(key); int diff = Math.Clamp(LawOpinion(w, cat, h.Id, e.Id), -100, 100) - a;
+                string key = ApprovalKey(w, h.Id, e.Id); int a = w.Counter(key); int diff = Math.Clamp(LawOpinion(w, cat, h.Id, e.Id) + LateSinks.FoundationMarkOf(w, h.Id, e.Id), -100, 100) - a;
                 if (diff != 0) w.WorldCounters[key] = Math.Clamp(a + Math.Sign(diff) * Math.Min(DriftStep, Math.Abs(diff)), -100, 100);
             }
         w.WorldCounters["rivals_with_hostile_commons"] = w.Houses.Values.Count(h => h.Id != mine && !World.Outsider(h.Id) && Approval(w, h.Id, "commons") <= Hostile);
@@ -239,7 +239,7 @@ public static class PolicySystem
         {
             string offKey = "estate_offset:" + e.Id; int off = w.Counter(offKey);
             if (off != 0) w.WorldCounters[offKey] = off - Math.Sign(off) * Math.Min(OffsetDecay, Math.Abs(off));
-            int target = Math.Clamp(LawOpinion(w, cat, mine, e.Id) + off, -100, 100);
+            int target = Math.Clamp(LawOpinion(w, cat, mine, e.Id) + off + LateSinks.FoundationMarkOf(w, mine, e.Id), -100, 100);   // and a foundation it keeps the house's name by, for good
             int a = w.Counter("estate:" + e.Id); int diff = target - a;
             a = Math.Clamp(a + Math.Sign(diff) * Math.Min(DriftStep, Math.Abs(diff)), -100, 100);
             w.WorldCounters["estate:" + e.Id] = a;

@@ -488,8 +488,10 @@ public static class CourtProjection
                         var sale = vs != null ? HouseValue.Of(w, content.Trade, house.Id, lg.Net, pline, content.Holdings) : new SaleWorth(0, 0, "", "");
                         int perYear = vs != null ? sale.PerYear : 0; double payback = perYear > 0 ? Economy.WorthOf(w, def.Cost) / sale.Worth : double.PositiveInfinity;
                         // a kind that swings or floods: a range over the last five years' prices, wars and spiking goods (round 2, K-04)
-                        var vr = vs != null && (VentureSystem.Swings(def) || sale.Flood.Length > 0) ? vs.ProspectRange(w, house.Id, def, sys.Id) : (0, 0, 0);
-                        string span = VentureSystem.RangeSays(vr, Economy.WorthOf(w, def.Cost), Money.SignedExact((long)Math.Round(Economy.WorthOf(w, pline) * Money.PerUnit)), double.IsInfinity(payback) ? "never" : Counted.Years((long)Math.Ceiling(payback)));
+                        // at the price the house would get, as EARNS and the one-figure payback are (the Paradox player's round 3, bug 13: "2 to 4
+                        // years" at the market's price in the column, 7 years at the house's in the same row's tooltip)
+                        var vr = vs != null && (VentureSystem.Swings(def) || sale.Flood.Length > 0) ? vs.ProspectRange(w, house.Id, def, sys.Id, sale.Share) : (0, 0, 0);
+                        string span = VentureSystem.RangeSays(vr, Economy.WorthOf(w, def.Cost), Money.SignedExact((long)Math.Round(sale.Worth * Money.PerUnit)), double.IsInfinity(payback) ? "never" : Counted.Years((long)Math.Ceiling(payback)), atHouse: true);
                         var region = w.Galaxy.Region(sys.RegionId);
                         ventureOptions.Add(new VentureOption(def.Id, def.Name, def.Description, sys.Id, sys.Name, Bundle(def.Cost), refusal, perYear, double.IsInfinity(payback) ? "never, at these prices" : $"{Counted.Years((long)(Math.Ceiling(payback)))}",
                             def.BuildTurns, Bundle(ProjectSystem.Split(def.Cost, def.BuildTurns).First), def.Sector)
@@ -772,8 +774,8 @@ public static class CourtProjection
             + (saleX != nextX - nowX ? $", {Money.SignedExact(saleX)} more at the price your house would get" : "") + ")"
             + (years > 0 ? $", pays back in {Counted.Years(years)}" : ", and it never pays back at these prices");
         // a venture that swings or floods: the more over the last five years' prices, wars and spiking goods, and its payback as a range
-        if (vs != null && (VentureSystem.Swings(def) || sale.Flood.Length > 0) && vs.MoreRange(w, b) is var mr && VentureSystem.Ranges(mr))
-            s += $". Over the last {Counted.Years(mr.years)}' prices, wars and spiking goods the more would have been {VentureSystem.RangeSaid(mr)} a year, paying back in {VentureSystem.PaybackSpan(cost, mr)}";
+        if (vs != null && (VentureSystem.Swings(def) || sale.Flood.Length > 0) && vs.MoreRange(w, b, sale.Share) is var mr && VentureSystem.Ranges(mr))
+            s += $". Over the last {Counted.Years(mr.years)}' prices, wars and spiking goods the more would have been {VentureSystem.RangeSaid(mr)} a year at the price your house would get, paying back in {VentureSystem.PaybackSpan(cost, mr)}";
         return s + (sale.Flood.Length > 0 ? ". " + sale.Flood : "");
     }
 
@@ -1195,7 +1197,7 @@ public static class CourtProjection
         }).OrderByDescending(l => l.Held).ThenBy(l => l.Category, StringComparer.Ordinal).ThenBy(l => l.Name, StringComparer.Ordinal).ToList();
         var estates = cat.Estates.Select(e =>
         {
-            int a = w.Counter("estate:" + e.Id); int target = Math.Clamp(PolicySystem.LawOpinion(w, cat, house.Id, e.Id) + w.Counter("estate_offset:" + e.Id), -100, 100);
+            int a = w.Counter("estate:" + e.Id); int target = Math.Clamp(PolicySystem.LawOpinion(w, cat, house.Id, e.Id) + w.Counter("estate_offset:" + e.Id) + LateSinks.FoundationMarkOf(w, house.Id, e.Id), -100, 100);
             string mood = a >= PolicySystem.Loyal ? "loyal" : a <= PolicySystem.Hostile ? "hostile" : a >= 10 ? "warm" : a <= -10 ? "cool" : "indifferent";
             string fx = a >= PolicySystem.Loyal ? Effects(e.Loyal) : a <= PolicySystem.Hostile ? Effects(e.Hostile) : $"loyal would give {Effects(e.Loyal)}; hostile would cost {Effects(e.Hostile)}";
             var says = cat.Laws.Where(l => !l.Reach && PolicySystem.HoldsScope(w, house.Id, l.Scope)).Select(l => (l, o: PolicySystem.Option(w, cat, house.Id, l.Id))).Where(x => x.o != null && x.o.Opinions.GetValueOrDefault(e.Id) != 0)
@@ -1209,6 +1211,7 @@ public static class CourtProjection
                 if (PolicySystem.ReachOpinion(w, cat, e.Id) is var said && said != 0) { int counts = PolicySystem.ReachCounts(said); says.Add($"the Reach's law in all {Counted.Signed(said)}, counted at half and at most {PolicySystem.ReachCap}: {Counted.Signed(counts)}"); }
             }
             says.AddRange(LocalLawSystem.Says(w, cat, house.Id, e.Id));   // the law of single worlds, by the share of the house's worlds that keep it
+            if (LateSinks.Founded(w, house.Id, e.Id)) says.Add($"{LateSinks.FoundationName(e.Id)} your house founded in year {LateSinks.FoundedIn(w, house.Id, e.Id)} {Counted.Signed(LateSinks.FoundationMark)}, for good");
             var pet = w.Motions.FirstOrDefault(m => m.Open && SenateSystem.PetitionEstate(m) == e.Id);
             string? petition = pet != null ? $"petitioning the Senate: that {Counted.Lower(cat.Law(pet.LawId)?.Name ?? pet.LawId)} be {Counted.Lower(cat.Law(pet.LawId)?.Option(pet.LawOption)?.Name ?? pet.LawOption)}" : null;
             int hostileIn = w.Houses.Values.Count(h => w.OfTheReach(h.Id) && PolicySystem.Approval(w, h.Id, e.Id) <= PolicySystem.Hostile);   // as SenateSystem.Petition counts them: the houses of the Reach

@@ -123,10 +123,15 @@ public sealed class YearAhead
     /// <summary>What a unit of a good is worth at this year's prices, in the books' hundreds (<see cref="Economy.WorthOf(World, string)"/>):
     /// the market's price where the market trades it, a fixed weight where it does not. Credits are 1.</summary>
     public double PriceOf(string resource) => _prices.GetValueOrDefault(resource);
-    /// <summary>What the year ahead of a good comes to at this year's price, in single credits (credits: <see cref="Exact"/>).</summary>
-    public long WorthOf(string resource) => resource == Resource.Credits ? Exact : (long)Math.Round(Net.Get(resource) * PriceOf(resource) * Money.PerUnit);
-    /// <summary>What a stock of a good comes to at this year's price, in single credits.</summary>
-    public long WorthOfStock(string resource, int units) => (long)Math.Round(units * PriceOf(resource) * Money.PerUnit);
+    /// <summary>What a unit of a good is worth at this year's price, to the single credit, as the screens write it (<see cref="Economy.UnitExact"/>):
+    /// a stock and a year are so many of it, so the figures multiply on the face of them (the Paradox player's round 3, bug 11: "a unit is
+    /// worth 148 credits: the 6 held come to 890"; "helium 2 × 763 shown as 1,527").</summary>
+    public long UnitOf(string resource) => resource == Resource.Credits ? Money.PerUnit : (long)Math.Round(PriceOf(resource) * Money.PerUnit, MidpointRounding.AwayFromZero);
+    /// <summary>What the year ahead of a good comes to at this year's price, in single credits (credits: <see cref="Exact"/>): its count times
+    /// the unit's price as shown.</summary>
+    public long WorthOf(string resource) => resource == Resource.Credits ? Exact : Net.Get(resource) * UnitOf(resource);
+    /// <summary>What a stock of a good comes to at this year's price, in single credits: its count times the unit's price as shown.</summary>
+    public long WorthOfStock(string resource, int units) => units * UnitOf(resource);
     /// <summary>The year ahead with every good at this year's price, in single credits: the credits and what the goods come to. Prices
     /// move, and the treasury counts only the credits: this is what the year is worth, not what the treasury will hold.</summary>
     public long Whole => Resource.All.Sum(WorthOf);

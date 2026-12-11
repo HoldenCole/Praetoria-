@@ -407,6 +407,9 @@ public static partial class LadderSystem
     };
     /// <summary>What turns on it: a case's damages, the accounts' surplus. Five where the business was made before there were facts.</summary>
     public static int StakeOf(OfficeBusiness b) => b.Stake > 0 ? b.Stake : Damages;
+    /// <summary>What an overturned ruling pays back: what the loser paid of it, and no more (persona round 3, politics 18 and war 13:
+    /// "+3,000" back for 300 paid); the stake where what was paid was not written down.</summary>
+    public static int PaidBack(OfficeBusiness b) => b.Paid >= 0 ? b.Paid : StakeOf(b);
     /// <summary>How plain the law is in a case. Plain, where it was made before there were facts.</summary>
     public static int WeightOf(OfficeBusiness b) => b.Weight > 0 ? b.Weight : Plain;
     public static string WeightSays(OfficeBusiness b) => WeightOf(b) == Plain ? "The law, read plainly, is with" : WeightOf(b) == Arguable ? "The law is arguable, and leans to" : "The law is doubtful. If anything it leans to";
@@ -614,7 +617,7 @@ public static partial class LadderSystem
         {
             Straight => "Close them as they stand. The magistrates are trusted a little more, and so is your house.",
             Relief => b.RegionId.Length > 0 ? $"Send the {Money.Credits(ReliefSum(b))} to {w.Galaxy?.Region(b.RegionId)?.Name}: its lanes are safer by {ReliefFor(b)}, and its houses remember who did it." : "There is nowhere that needs it this year: close them as they stand.",
-            Favour => $"Let {Money.Credits(FavourSum(b))} find their way to your house. The magistrates are trusted less, and one time in {(FavourSum(b) >= BigSum ? "three" : "four")} it comes out{(FavourSum(b) >= BigSum ? ": it is a large sum to lose" : "")}.",
+            Favour => FavourSum(b) <= 0 ? "The accounts balance to the credit: there is nothing over to take." : $"Let {Money.Credits(FavourSum(b))} find their way to your house. The magistrates are trusted less, and one time in {(FavourSum(b) >= BigSum ? "three" : "four")} it comes out{(FavourSum(b) >= BigSum ? ": it is a large sum to lose" : "")}.",
             Both => b.RegionId.Length > 0 ? $"Lanes and grain both, for {Money.Credits(WorksCredits * 2)} of your own: lawlessness in {w.Galaxy?.Region(b.RegionId)?.Name} falls by {ReliefBy}, your house is thought the better of, and it is remembered as a generous year." : "No lanes are lawless enough to want repair this year.",
             Settle => b.HouseA.Length == 0 ? "Sit, and rise." : WeightOf(b) == Doubtful ? $"Bring them to terms: {w.House(b.RightId)?.Name} takes {HalfSays(b)} it asked. Where the law is doubtful this is what an honest court does, and both houses think the better of yours."
                 : $"Bring them to terms: {w.House(b.RightId)?.Name} takes {HalfSays(b)} the law gives it. The other house thinks the better of yours; {w.House(b.RightId)?.Name} had the law, and knows it.",
@@ -650,6 +653,9 @@ public static partial class LadderSystem
         if (choice == Relief && b.RegionId.Length == 0) return b.Record == PurseEmpty ? $"the capital's purse holds less than {Money.Credits(ReliefCredits)}, so there is nothing to send" : "no region is lawless enough to need it this year";   // the true one of the two (D-17)
         if (choice is Lanes or Both && b.RegionId.Length == 0) return "no lanes of the Reach are lawless enough to want repair this year";   // D-18
         if (choice == Settle && b.HouseA.Length == 0) return "there is nobody before you to bring to terms";
+        // nothing over, nothing to take: the favour is the year's surplus or nothing (persona round 3, politics 33: "they balance to the
+        // credit: there is nothing over", and "Favour your own house: +800 credits" beside it)
+        if (choice == Favour && b.Kind == Accounts && FavourSum(b) <= 0) return "the accounts balance to the credit: there is nothing over to take";
         if (choice == Both && Funds(w, who) < WorksCredits * 2) return $"it takes {Money.Credits(WorksCredits * 2)} of your own";
         return choice is Lanes or Grain && Funds(w, who) < WorksCredits ? $"it takes {Money.Credits(WorksCredits)} of your own" : null;
     }
@@ -657,7 +663,8 @@ public static partial class LadderSystem
     /// <summary>What the quaestor can send to a region: the year's surplus, or the old fixed sum where there are no figures.</summary>
     public static int ReliefSum(OfficeBusiness b) => b.Stake > 0 ? b.Stake : ReliefCredits;
     public static int ReliefFor(OfficeBusiness b) => Math.Max(1, ReliefSum(b) / 2);
-    public static int FavourSum(OfficeBusiness b) => b.Stake > 0 ? b.Stake : FavourCredits;
+    /// <summary>What a quaestor's favour takes: the year's surplus the accounts show, and nothing where they balance.</summary>
+    public static int FavourSum(OfficeBusiness b) => Math.Max(0, b.Stake);
     private static int Funds(World w, Character who) => who.HouseId == w.Protagonist?.HouseId ? who.Purse : w.House(who.HouseId)?.Treasury.Credits ?? 0;
     private static void Pay(World w, Character who, int credits)
     {
@@ -713,7 +720,7 @@ public static partial class LadderSystem
                 if (b.HouseA.Length == 0) break;
                 string winner = choice == Law ? b.RightId : choice == Friend ? TieWinner(w, b, who) ?? FriendOf(w, b, house) : BoughtWinner(w, b, who) ?? RicherOf(w, b), loser = winner == b.HouseA ? b.HouseB : b.HouseA;
                 var win = w.House(winner); var lose = w.House(loser); bool just = winner == b.RightId; b.WinnerId = winner;
-                int paid = Payable(lose, StakeOf(b));   // what is paid is what is reported (persona playtest E1: "paid 0 credits" under "has paid what the court set")
+                int paid = Payable(lose, StakeOf(b)); b.Paid = paid;   // what is paid is what is reported (persona playtest E1: "paid 0 credits" under "has paid what the court set"), and what an appeal pays back
                 if (win != null && lose != null) { lose.Treasury.Credits -= paid; win.Treasury.Credits += paid; Judged(w, who.Name, win.Id, lose.Id, paid, b, just ? "ruled on the law" : WeightOf(b) == Doubtful ? "ruled where the law was doubtful" : "ruled against the plain reading of the law", set: StakeOf(b)); }
                 Shift(w, win, house, choice == Law ? 6 : choice == Friend ? 12 : 4, RegardBook.Duty); Shift(w, lose, house, choice == Law ? -6 : -12, RegardBook.Duty);
                 if (choice == Law) { MoveTrust(w, 1); if (house is { Legitimacy: < 80 }) Legit(1); }
@@ -764,7 +771,7 @@ public static partial class LadderSystem
         if (b.Kind == Works) return Funds(w, c) < WorksCredits ? Nothing
             : Funds(w, c) >= WorksCredits * 6 && (c.NatureTraits.Contains("Proud") || c.Ambition is "master_the_senate" or "outshine_all_rivals") ? Both
             : b.RegionId.Length > 0 && Hash(b.Id + ":works") % 2 == 0 ? Lanes : Grain;
-        return grasping && Hash(b.Id + ":take") % 2 == 0 ? Favour : b.RegionId.Length > 0 && (honest || Hash(b.Id + ":relief") % 3 == 0) ? Relief : Straight;
+        return grasping && FavourSum(b) > 0 && Hash(b.Id + ":take") % 2 == 0 ? Favour : b.RegionId.Length > 0 && (honest || Hash(b.Id + ":relief") % 3 == 0) ? Relief : Straight;
     }
 
     /// <summary>The year's business: last year's that the player left undone is closed by the clerks; every sitting magistrate has new

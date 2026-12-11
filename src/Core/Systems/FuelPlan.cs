@@ -1,4 +1,5 @@
 using Praetoria.Core.State;
+using Praetoria.Core.Data;
 
 namespace Praetoria.Core.Systems;
 
@@ -31,6 +32,26 @@ public static class FuelPlan
         public string WarSays => BillAtWar == 0 ? "A war would burn nothing: a navy under two hulls runs on scraps."
             : $"At war, with every fleet under way or beyond two lanes of home: {SharesAtWar} shares, {BillAtWar} {(BillAtWar == 1 ? "unit" : "units")} a year. "
               + (AtWar.Years < 0 ? (BroughtUp >= BillAtWar ? $"What comes up a year ({BroughtUp}) covers it." : "") : $"The {InTanks} in the tanks" + (Depot > 0 ? $" and {Depot} in the depots" : "") + (BroughtUp > 0 ? $", with {BroughtUp} coming up a year," : "") + $" last {Lasts(AtWar.Years)} of it.");
+    }
+
+    /// <summary>What <paramref name="units"/> of helium-3 would cost the house to buy on the Exchange now, to the hundredth: the quote the
+    /// Ledger's buy button charges, with the house's spread, the law of trade and the lot's own weight (the war player's round 3: "Military
+    /// says helium costs 517 on the Exchange now; the Ledger's buy button wants 2,142 for 3"). Where the merchants cannot fill the lot,
+    /// the count at the price of the next unit.</summary>
+    public static long BuyExact(World w, TradeRules t, string houseId, int units)
+    {
+        if (units <= 0) return 0;
+        var q = MarketSystem.QuoteBuy(w, t, houseId, Resource.Helium3, units);
+        return q.Exact > 0 ? q.Exact : units * (long)Math.Ceiling(Math.Min(1e9, MarketSystem.BuyPrice(w, t, houseId, Resource.Helium3)) * Money.PerUnit - 1e-6);
+    }
+    /// <summary>The planner's price line: three units as the Ledger's button would charge them, the market's price and the base beside,
+    /// and the year's bill at rest and at war as bought, each lot at its own weight.</summary>
+    public static string PriceSays(World w, TradeRules t, string houseId, Plan plan)
+    {
+        var d = t.Market.Good(Resource.Helium3); long three = BuyExact(w, t, houseId, 3);
+        string market = d == null ? "" : $" (the market's price is {Money.Show(MarketSystem.PriceOf(w, t.Market, Resource.Helium3))}, its base {Money.Show(d.Base)})";
+        return $"Bought on the Exchange now, 3 units cost {Money.Exact(three)}, {Money.Exact(three / 3)} a unit with your house's spread{market}: "
+            + $"a year at rest would cost {Money.Exact(BuyExact(w, t, houseId, plan.BillAtRest))}, a year at war {Money.Exact(BuyExact(w, t, houseId, plan.BillAtWar))}, if it were all bought, a larger lot dearer a unit as it moves the price.";
     }
 
     public static string Lasts(int years) => years <= 0 ? "less than a year" : years == 1 ? "a year" : Counted.Years(years);

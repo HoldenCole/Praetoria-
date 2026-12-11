@@ -28,7 +28,7 @@ public static class HireOut
     /// <summary>The market's price of a man, held under an edict of maximum prices where one stands on manpower.</summary>
     public static double MarketPrice(World w, MarketCatalog? m)
     {
-        double price = w.Market?.Good(Resource.Manpower)?.Price ?? Economy.WorthOf(w, Resource.Manpower);
+        double price = Economy.WorthOf(w, Resource.Manpower);   // the settled price, under any edict's ceiling
         return m?.Good(Resource.Manpower) is { } d ? EdictSystem.Capped(w, d, price) : price;
     }
     /// <summary>The share of the brokers' best price they pay with so many men on their hands, in the hundred: all of it with none, half

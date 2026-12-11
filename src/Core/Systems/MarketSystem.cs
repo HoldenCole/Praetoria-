@@ -49,8 +49,9 @@ public sealed class MarketSystem
     {
         w.Market ??= new MarketState();
         foreach (var d in cat.Goods)
-            if (!w.Market.Goods.ContainsKey(d.Id))
-                w.Market.Goods[d.Id] = new GoodState { Id = d.Id, Price = d.Base, Stock = d.MinStock, StockRef = d.MinStock, DemandShort = d.MinDemand, DemandLong = d.MinDemand, SupplyShort = d.MinDemand, SupplyLong = d.MinDemand, LastTotal = Total(w, d.Id), History = new List<double> { d.Base } };
+            if (!w.Market.Goods.TryGetValue(d.Id, out var g))
+                w.Market.Goods[d.Id] = new GoodState { Id = d.Id, Price = d.Base, Base = d.Base, Stock = d.MinStock, StockRef = d.MinStock, DemandShort = d.MinDemand, DemandLong = d.MinDemand, SupplyShort = d.MinDemand, SupplyLong = d.MinDemand, LastTotal = Total(w, d.Id), History = new List<double> { d.Base } };
+            else if (g.Base != d.Base) g.Base = d.Base;   // a save from before the base was kept on the state, or content that changed it
         return w.Market;
     }
 
@@ -245,7 +246,7 @@ public sealed class MarketSystem
     public static double WorthAgo(World w, Resources bundle, int years)
     {
         double sum = bundle.Coin / (double)Money.PerUnit;
-        foreach (var r in Resource.All) { int n = bundle.Get(r); if (n != 0) sum += n * (w.Market?.Good(r) != null ? PriceAgo(w, r, years) ?? Economy.WorthOf(w, r) : Economy.WorthOf(w, r)); }
+        foreach (var r in Resource.All) { int n = bundle.Get(r); if (n != 0) sum += n * (years > 0 && w.Market?.Good(r) != null ? PriceAgo(w, r, years) ?? Economy.WorthOf(w, r) : Economy.WorthOf(w, r)); }   // this year's at the settled price, as every screen says it
         return sum;
     }
     public static string SwingWarsKey(int turn) => "swing_wars:" + turn;

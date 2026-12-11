@@ -21,7 +21,7 @@
     @if (chosen.Count == 1 && c.Market.Good(chosen[0]) is { } def && w.Market?.Good(def.Id) is { } g)
     {
         string id = def.Id; var price = OverTime.Price(w, c, id); var stores = OverTime.Stores(w, c, id);
-        <div class="ui-chart-head"><h4>@def.Name: the market's price</h4><small>@Money.Show(g.Price) a unit now, against a usual @Money.Show(def.Base)</small></div>
+        <div class="ui-chart-head"><h4>@def.Name: the market's price</h4><small>@Money.Show(MarketSystem.PriceOf(w, c.Market, id)) a unit now, against a usual @Money.Show(def.Base)</small></div>
         <Chart Data="price" Height="11" Key="@("price:" + id)" />
         <div class="ui-chart-head"><h4>The merchants' stock and your holding</h4><small>units, as each year ended</small></div>
         <Chart Data="stores" Height="6.5" Key="@("stores:" + id)" />

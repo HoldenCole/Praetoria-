@@ -32,9 +32,13 @@ public class Version05Tests
         w.Holding("barony")!.Specialization = "agri";          // pop 20
 
         new Economy(catalog).Accrue(w);
-        Assert.Equal(21, w.Holding("barony")!.Population);      // 20 + 2.5 (ten points of growth, a quarter of a point each), capped at 21
-        Assert.Equal(3 + 21 / 10, w.House("vega")!.Treasury.Manpower);   // spec 3 + 2 from people
+        // ten points of growth would be 2.5, but a settled world of 20 grows 3 in the hundred at the most: 0.6, carried
+        // (round 3, the Paradox player's bug 26: the cap reaches down to worlds of more than ten points)
+        Assert.Equal(20, w.Holding("barony")!.Population); Assert.Equal(60, w.Holding("barony")!.GrowthCarry);
+        Assert.Equal(3 + 20 / 10, w.House("vega")!.Treasury.Manpower);   // spec 3 + 2 from people
 
+        new Economy(catalog).Accrue(w);
+        Assert.Equal(21, w.Holding("barony")!.Population);      // 0.6 more makes the whole point: 21, the spec's cap
         new Economy(catalog).Accrue(w);
         Assert.Equal(21, w.Holding("barony")!.Population);      // stays capped
     }
