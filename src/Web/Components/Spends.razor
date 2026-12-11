@@ -162,7 +162,7 @@
 @code {
     // A panel with no parameters is not redrawn when its parent is, so it listens for the world changing itself (round 3: after a gift
     // the page still said "the house has 11,102" with 3,102 held, and the gift's plate was still lit)
-        private string _house = "", _world = "", _calm = "", _renew = "", _region = "";
+    private string _house = "", _world = "", _calm = "", _renew = "", _region = "";
     protected override void OnInitialized() => G.Changed += Redraw;
     private void Redraw() => InvokeAsync(StateHasChanged);
     public void Dispose() => G.Changed -= Redraw;

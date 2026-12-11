@@ -3,6 +3,7 @@
 @using Praetoria.Core.Systems
 @using Praetoria.Core.Presentation
 @inject GameClient G
+@implements IDisposable
 @* The Consul tab of the Senate window (persona playtest, round 2, D-01: "The consulship, the prize of twenty years, is a duty card with
    three choices like the quaestor's accounts. No screen of powers, no veto, no fleet."): shown while the house holds a consulship, it
    gathers the office on one page (docs/REPUBLIC.md, "The consul's office"). The term and the colleague; a motion of the consul's own,
@@ -165,6 +166,11 @@
 else { <EmptyState Icon="podium-winner" Text="Your house holds no consulship." /> }
 
 @code {
+    /* redrawn whenever the game changes, wherever the act was done (a confirm box, Undo, a report): a part with no changing parameter is
+       otherwise left as it was drawn (the persona loop, round 3, paradox 32: the Ledger's gifts stood stale after the library) */
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
     [Parameter] public EventCallback<string> OnGo { get; set; }
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     private void AskFleet(string pid, int hulls, string? danger, Praetoria.Core.Data.OfficeCatalog offices) =>

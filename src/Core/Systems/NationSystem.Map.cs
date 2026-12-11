@@ -439,12 +439,14 @@ public sealed partial class NationSystem
     private static void PeaceOnMap(World w, Nation n, NationDef d, bool reachWon, bool allBack = false)
     {
         if (!n.OnMap) return;
+        var ceded = new List<(string world, string from)>();   // the report names the world ceded (persona round 3, paradox 40: "which world?")
         foreach (var h in w.Holdings.Values.Where(h => h.OwnerId == n.HouseId && h.FormerOwnerId.Length > 0 && w.OfTheReach(h.FormerOwnerId) && !Worlds(w, d).Any(x => x.Id == h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal).ToList())
         {
-            if (!reachWon && !allBack) { w.Log($"{h.Name} is ceded to {d.Name} at the peace."); h.FormerOwnerId = ""; if (h.IsPlanet) { Bump(w, WorldsCededCounter, n); Mark(w, "reach_world_ceded", n); } continue; }
+            if (!reachWon && !allBack) { w.Log($"{h.Name} is ceded to {d.Name} at the peace."); if (h.IsPlanet) ceded.Add((h.Name, w.House(h.FormerOwnerId)?.Name ?? "")); h.FormerOwnerId = ""; if (h.IsPlanet) { Bump(w, WorldsCededCounter, n); Mark(w, "reach_world_ceded", n); } continue; }
             string back = h.FormerOwnerId; h.OwnerId = back; h.FormerOwnerId = ""; h.Unrest = Math.Min(100, h.Unrest + 5);
             if (h.IsPlanet) Bump(w, WorldsReturnedCounter, n); w.Log($"{h.Name} is given back to {w.House(back)?.Name} at the peace.");
         }
+        if (ceded.Count > 0) Presentation.Said.Keep(w, Presentation.Said.CededWorld, Presentation.Said.CededSays(ceded));
         // a nation that would rather buy than fight buys its worlds back at a peace it lost: the houses that hold them are paid, and the
         // player is asked (the offer waits two years)
         if (reachWon && !allBack && Buys(d)) foreach (var x in Worlds(w, d))

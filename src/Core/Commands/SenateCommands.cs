@@ -92,7 +92,7 @@ public sealed class ProposeMotionCommand : ICommand
             if (_targetId == house.Id && !def.TargetSelfAllowed) return "not against yourself";
             if (def.Interest == SenateSystem.LiftKind && !SenateSystem.Embargoed(w, _targetId)) return "no embargo lies on that house";
             if (def.TargetMustBeAtWar && !w.Wars.Any(x => x.Involves(_targetId))) return $"{t.Name} is at peace";
-            if (w.Motions.Any(m => m.Open && m.Kind == _kind && m.TargetId == _targetId)) return "already before the Senate";
+            if (w.Motions.Any(m => m.Open && m.Kind == _kind && m.TargetId == _targetId && (!def.Office || m.OfficeId == _officeId))) return def.Office ? $"that commission is before the Senate already: vote on it" : "already before the Senate";   // a commission to another office for the same house is another motion (persona round 3, politics 16)
             if (def.Interest == "triumph" && (_senate.Caesar == null ? "no such motion" : _senate.Caesar.TriumphRefusal(w, t)) is { } noTriumph) return noTriumph;
             if (def.Interest == "reconquest" && (_senate.Polities == null ? "no such motion" : _senate.Polities.ReconquestRefusal(w, t)) is { } noReconquest) return noReconquest;
             if (def.Interest == "recall" && (_senate.Caesar == null ? "no such motion" : _senate.Caesar.RecallRefusal(w, t)) is { } noRecall) return noRecall;

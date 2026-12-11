@@ -194,7 +194,7 @@
     {
       "id": "ceded_at_the_peace",
       "title": "Ceded at the Peace",
-      "body": "The war is over and it was not won. The terms are read to the Senate in a flat voice, and one line of them is a world of the Reach that stays in their hands. In the gallery somebody of that world's house gets up and walks out. “It can be taken back,” the senator beside you says quietly, “but only in another war. And nobody in this chamber wants to vote for another war today.”",
+      "body": "The war is over and it was not won. The terms are read to the Senate in a flat voice, and one line of them is {fact:ceded_world|a world of the Reach,} and it stays in their hands. In the gallery somebody of that world's house gets up and walks out. “It can be taken back,” the senator beside you says quietly, “but only in another war. And nobody in this chamber wants to vote for another war today.”",
       "choices": {
         "call_it_a_shame": "Call it a shame in the Senate, and name nobody. Everyone will know.",
         "say_it_will_be_taken_back": "Say that a world ceded in one war is taken back in the next."

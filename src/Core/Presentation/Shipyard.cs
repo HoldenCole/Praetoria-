@@ -36,6 +36,12 @@ public sealed record Yard(string HoldingId, string Name, string SystemId, string
 {
     /// <summary>Some class can be laid down here now.</summary>
     public bool CanLay => Berths.Any(b => b.Refusal == null);
+    /// <summary>The classes this yard builds: those whose needs of rank and kind of world it meets, whatever the treasury holds now. The
+    /// yard's row counts these, the list under it (the persona loop, round 3, war 20: "0 classes" stood over a corvette and a frigate the
+    /// yard builds, because the count was of what the treasury paid for that day).</summary>
+    public int Builds => Berths.Count(b => b.Unmet.Length == 0);
+    /// <summary>Of <see cref="Builds"/>, those that can be laid down now.</summary>
+    public int LaysNow => Berths.Count(b => b.Refusal == null);
     public YardBerth? Berth(string classId) => Berths.FirstOrDefault(b => b.ClassId == classId);
 }
 

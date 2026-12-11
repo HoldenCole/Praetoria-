@@ -52,6 +52,10 @@ loses a hull to desertion. Raiders live off the lanes.
 A **campaign** (`DeclareCampaignCommand`, 2 influence, one at a time) names an enemy's world as the war's object for
 eight turns: the house's fleets within two lanes of it fight at ×1.10 and count as supplied. Rival houses at war
 declare one on the nearest enemy world. Flags for content: `campaign_declared`, `campaign_open`, `campaign_over`.
+A campaign ends when its object is taken (the persona loop, round 3, war 16): from that moment it is no longer named the war's
+object (`CampaignTarget`), and at the turn its supply and its +10% end and the player is told that another of the enemy's worlds may
+be named. The Merge drawer offers only fleets that could be folded in (`FleetCard.MergeCandidates`): the house's own, no free company,
+no levy, on the same side of an office, lying where the fleet lies or bound there (round 3, war 27).
 
 ## Loyalty: the crews' and the commander's
 Every fleet's **loyalty** (0–100, 70 to start) drifts +2 a turn when paid, fuelled and supplied; −4 when the house is

@@ -213,7 +213,7 @@ public static class Goals
             {
                 title = "Earn a command and a name";
                 why = "No name and no land, only talent. A command, a victory and a rank are how an officer's house is made.";
-                AddService(w, p, steps, Rank, 4);
+                AddService(w, content, p, steps, Rank, 4);
                 int worlds = WorldsHeld(w, house.Id);
                 steps.Add(new GoalStep("Hold a world of the house's own", worlds >= 1, $"The house holds {Counted.Worlds(worlds)}.", "galaxy"));
                 break;
@@ -242,7 +242,7 @@ public static class Goals
             {
                 title = "Make your name in the service";
                 why = "The Academy is behind you. A first posting is where an officer is noticed, or forgotten.";
-                AddService(w, p, steps, Rank, 2);
+                AddService(w, content, p, steps, Rank, 2);
                 break;
             }
             default: return null;
@@ -262,14 +262,28 @@ public static class Goals
     }
 
     /// <summary>The steps of an officer's goal: a command, a victory and a rank.</summary>
-    private static void AddService(World w, Character p, List<GoalStep> steps, Func<int, string> rank, int rankWanted)
+    private static void AddService(World w, ContentDatabase content, Character p, List<GoalStep> steps, Func<int, string> rank, int rankWanted)
     {
         var fleet = w.Fleets.Values.Where(f => f.AdmiralId == p.Id).OrderBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
         bool command = fleet != null || w.Service.Any(s => s.CommanderId == p.Id);
-        steps.Add(new GoalStep("Command a fleet", command, fleet != null ? $"You command {fleet.Name}." : "Name yourself admiral of one of the house's fleets, or take a command by service.", command ? "military" : "military:admiral"));   // the list of who may be given a fleet, the head on it (C18)
+        steps.Add(command ? new GoalStep("Command a fleet", true, fleet != null ? $"You command {fleet.Name}." : "You hold a command by service.", "military") : CommandStep(w, content, p));
         int won = p.Life?.Deeds.Count(d => d.Kind == "victory") ?? 0;
         steps.Add(new GoalStep("Win a battle", won > 0, won > 0 ? $"You have won {Counted.Of(won, "battle")}." : "You have won no battle yet.", "military"));
         steps.Add(new GoalStep($"Rise to {rank(rankWanted)}", p.CareerRank >= rankWanted, $"You are {rank(p.CareerRank)}.", "character"));
+    }
+
+    /// <summary>"Command a fleet", not yet done: it points at a door that stands (the persona loop, round 3, war 20: "the aim says take a
+    /// command by service, and there is no Service tab at peace"). With a fleet of the house's own, the head is named its admiral on its
+    /// card; with none, the house lays one down at the shipyard first. A command by service is offered only while the Military window's
+    /// Service tab shows (<see cref="FleetCard.ServiceShown"/>).</summary>
+    public static GoalStep CommandStep(World w, ContentDatabase content, Character p)
+    {
+        var house = w.House(p.HouseId);
+        bool own = house != null && FleetCard.Commandable(w, house.Id).Any();
+        bool service = house != null && FleetCard.ServiceShown(w, content, house, p);
+        string says = own ? "Name yourself admiral of one of the house's fleets, on its card under Military, Fleets" + (service ? ", or take a command by service under Military, Service." : ".")
+            : "The house has no fleet of its own yet. Lay hulls down at the shipyard and name yourself their admiral" + (service ? ", or take a command by service under Military, Service." : ".");
+        return new GoalStep("Command a fleet", false, says, own ? "military:admiral" : service ? "military:service" : "shipyard");   // the list of who may be given a fleet, the head on it (C18)
     }
 
     /// <summary>The warning before ruin: given when, at what the year will add or take (the ledger's forecast less what is being

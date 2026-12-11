@@ -243,6 +243,38 @@ public sealed partial class SenateSystem
     /// <summary>What a whip is worth to a house's lean: <see cref="LobbyWeight"/>, or half that on a house in a blood feud with the house
     /// that whips it, which takes the whip and gives it half its worth (C-03).</summary>
     public static int WhipWeight(World w, string byHouseId, string houseId) => FeudSystem.Between(w, byHouseId, houseId) ? LobbyWeight / 2 : LobbyWeight;
+    /// <summary>A whip on a house, read the way <see cref="WhipSwing"/> reads it: its lean now, and its lean with the whip laid on (the
+    /// lobbying laid on and taken off again, the leans read fresh), so the words beside the figure are of what the figure counts (the
+    /// persona loop, round 3, politics 5: "A whip would change nothing in the count. House Cask leans −2 and would lean 0: it goes from
+    /// against to abstaining", the words reckoned a whip at its full worth on a house that takes half, or follows its bench).</summary>
+    public (int before, int after) WhipLeans(World w, Motion m, string houseId, int side)
+    {
+        int before = LeanNow(w, m, houseId); bool had = m.Lobby.TryGetValue(houseId, out int was);
+        m.Lobby[houseId] = was + side * (w.Protagonist?.HouseId is { } whipper ? WhipWeight(w, whipper, houseId) : LobbyWeight);
+        try { return (before, LeanNow(w, m, houseId)); }
+        finally { if (had) m.Lobby[houseId] = was; else m.Lobby.Remove(houseId); }
+    }
+
+    /// <summary>What one whip on a house does to the count, in the words beside its figure (the swing) and on its Whip: the figure, then the
+    /// house's own lean before and after, and for a bench's leader that the figure counts its bench. One story: "changes nothing" only when
+    /// the figure is nought, and then why (its vote declared, owed, or its lean still on the same side); "moves the count" only when it is
+    /// not, and a leader whose own vote stays is said to move its bench (politics 5: "moves the count 12 ... This one would change nothing").</summary>
+    public string WhipSays(World w, Motion m, string houseId, int side)
+    {
+        var h = w.House(houseId); if (h == null) return "";
+        int swing = WhipSwing(w, m, houseId, side); string toward = side > 0 ? "toward carrying it" : "toward throwing it out";
+        static string Word(int lean) => lean > 0 ? "for" : lean < 0 ? "against" : "abstaining";
+        if (m.Votes.ContainsKey(houseId)) return $"A whip would change nothing in the count: {h.Name} has declared its vote.";
+        if (Owes(w, m, houseId)) return $"A whip would change nothing in the count: {h.Name} owes your house a favour, and votes for what you move whatever is said to it.";
+        var (lean, after) = WhipLeans(w, m, houseId, side); bool turns = Math.Sign(after) != Math.Sign(lean);
+        string own = $"{h.Name} leans {Counted.Signed(lean)} and would lean {Counted.Signed(after)}: " + (turns ? $"it goes from {Word(lean)} to {Word(after)}, and its {Counted.Seats(Weight(w, houseId))} with it." : $"it is still {Word(after)}.");
+        var bench = FactionSystem.Of(w, houseId); bool leads = bench != null && bench.LeaderHouseId == houseId;
+        // its own vote turns and the count does not: only a leader's bench, which follows its vote, can take back what it gives
+        if (swing <= 0) return "A whip would change nothing in the count. " + own + (turns && leads ? $" It leads {bench!.Name}, whose houses follow its vote, and as many of their seats go the other way." : "");
+        return $"A whip moves the count {swing} {toward}. " + own
+            + (!leads ? "" : turns ? $" It leads {bench!.Name}, whose houses lean half its lobbying with it and follow its vote: the figure counts them." : $" Its own vote stays, but it leads {bench!.Name}, whose houses lean half its lobbying with it and follow its vote: the figure is theirs.");
+    }
+
     /// <summary>What one whip on a house would and would not do, in words, for its button (C-03): nothing to turn; the count moved, with
     /// the motion carrying or falling either way; the house in a blood feud with you, which gives a whip half its worth; or a lean so near
     /// nought after it that little would turn it back. "" for a motion decided.</summary>

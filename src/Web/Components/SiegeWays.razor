@@ -1,4 +1,5 @@
 @inject GameClient G
+@implements IDisposable
 @* The three ways to press a siege your house lays (docs/MILITARY.md, "Storm, starve or bribe"): starve it, storm it, or buy its governor.
    Each is a plate with its chance at the next turn of the year beside it; the sum and the cost are in its tooltip, and written out
    under the plates for the way ordered. The way ordered is lit. On the world's card (the map) and the fleet card (Military).
@@ -16,16 +17,24 @@
             @foreach (var ch in choices)
             {
                 var way = ch.Way;
-                <Plate Label="@ch.Label" Icon="@IconOf(way)" Small="true" KeepIcon="true" Locked="@(ch.Refusal != null)" ShowNeed="false" Need="@(ch.Refusal is { } r ? Cap(r) : "")"
-                       CostText="@(ch.Refusal == null ? $"{ch.Chance} in 100" : "")" Class="@(ch.Ordered ? "lit" : "")"
-                       Tip="@($"[{IconOf(way)}] {ch.Label}: {ch.Chance} in 100 that it falls at the next turn of the year\n{ch.Sums}\nCost: {ch.Cost}")"
-                       OnClick="() => Order(way)" data-siege-way="@way" data-chance="@ch.Chance" aria-pressed="@(ch.Ordered ? "true" : "false")" />
+                @* a way that cannot be ordered is greyed out under the padlock, with its reason beside it and in its tooltip, and no chance or cost
+                   (the persona loop, round 3, paradox 33: "Buy the governor: 0 in 100" was a live plate that would cost 1,100 credits) *@
+                bool shut = ch.Refusal != null;
+                <Plate Label="@ch.Label" Icon="@IconOf(way)" Small="true" KeepIcon="@(!shut)" Locked="@shut" Disabled="@shut" ShowNeed="@(shut && !Compact)" Need="@(ch.Refusal is { } r ? Cap(r) : "")"
+                       CostText="@(shut ? "" : $"{ch.Chance} in 100")" Class="@(ch.Ordered ? "lit" : "")"
+                       Tip="@(shut ? $"[{IconOf(way)}] {ch.Label}: not open now" : $"[{IconOf(way)}] {ch.Label}: {ch.Chance} in 100 that it falls at the next turn of the year\n{ch.Sums}\nCost: {ch.Cost}")"
+                       OnClick="() => Order(way)" data-siege-way="@way" data-chance="@ch.Chance" data-shut="@(shut ? "1" : null)" aria-pressed="@(ch.Ordered ? "true" : "false")" />
             }
         </div>
         @if (!Compact) { <p class="siege-ways-sum" data-siege-sum="@on.Way">@on.Sums <span class="siege-ways-cost">Cost: @on.Cost</span></p> }
     </div>
 }
 @code {
+    /* redrawn whenever the game changes, wherever the act was done (a confirm box, Undo, a report): a part with no changing parameter is
+       otherwise left as it was drawn (the persona loop, round 3, paradox 32: the Ledger's gifts stood stale after the library) */
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
     [Parameter] public string HoldingId { get; set; } = "";
     /// <summary>The fleet card's form: the plates and the line, the sum left to the tooltips.</summary>
     [Parameter] public bool Compact { get; set; }

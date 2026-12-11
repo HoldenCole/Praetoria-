@@ -120,9 +120,14 @@ public class R2WarHTests
     [Fact]
     public void H04_TheLaurels_AreNeverSaidAsMoreOfThanTheTriumphAsks()
     {
+        // the words moved to Core's CaesarSystem.LaurelsSay (the persona loop, round 3, war 22), which the panel draws
         string panel = Razor("CaesarPanel.razor");
-        Assert.Contains("laurels >= CaesarSystem.TriumphLaurels ?", panel); Assert.Contains("needed for a triumph", panel);
+        Assert.Contains("CaesarSystem.LaurelsSay(w, general)", panel);
         Assert.DoesNotContain("<small>of @CaesarSystem.TriumphLaurels victories toward a triumph</small>", panel);
+        var w = Rings(); var c = w.Characters.Values.OrderBy(x => x.Id, StringComparer.Ordinal).First();
+        w.WorldCounters[CaesarSystem.LaurelKey(c.Id)] = CaesarSystem.TriumphLaurels + 1; w.WorldCounters[CaesarSystem.VictoryKey(c.Id)] = CaesarSystem.TriumphLaurels + 1;
+        string says = CaesarSystem.LaurelsSay(w, c);
+        Assert.Contains("needed for a triumph", says); Assert.DoesNotContain($"of {CaesarSystem.TriumphLaurels} victories", says);
     }
 
     // ---------------- H-05: the enemy's count, the same as the war row's ----------------

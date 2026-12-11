@@ -108,7 +108,8 @@ public sealed partial class FleetSystem
     /// <summary>The system a house's campaign names, or null. A house at war with nobody is on no campaign, from the moment its last
     /// peace is made, not only from the next turn of the year (the playtest of 2026-12, C6: the campaign's object still shown after the
     /// peace).</summary>
-    public static string? CampaignTarget(World w, string houseId) => w.Counter(CampaignUntilKey(houseId)) > w.Turn && w.EnemiesOf(houseId).Any() ? w.WorldFlags.FirstOrDefault(f => f.StartsWith(CampaignPrefix(houseId)))?[CampaignPrefix(houseId).Length..] : null;
+    public static string? CampaignTarget(World w, string houseId) => w.Counter(CampaignUntilKey(houseId)) > w.Turn && w.EnemiesOf(houseId).Any()
+        && w.WorldFlags.FirstOrDefault(f => f.StartsWith(CampaignPrefix(houseId)))?[CampaignPrefix(houseId).Length..] is { } target && w.PlanetHolder(target) != houseId ? target : null;   // an object taken is no longer the war's object (round 3, war 16)
     /// <summary>The player's house has declared a campaign: a report for the year it is declared in and the next, not for ever.</summary>
     public const string CampaignDeclaredFlag = "campaign_declared";
     public static readonly string[] Stances = { "line", "press", "skirmish", "boarding" };
@@ -500,11 +501,20 @@ public sealed partial class FleetSystem
             string? target = w.WorldFlags.FirstOrDefault(f => f.StartsWith(CampaignPrefix(houseId)))?[CampaignPrefix(houseId).Length..];
             string? holder = target != null ? w.PlanetHolder(target) : null;
             bool atPeace = enemies.Count == 0, itsWarOver = !atPeace && holder != null && holder != houseId && !enemies.Contains(holder);
-            if (w.WorldCounters[key] > w.Turn && !atPeace && !itsWarOver) continue;
+            // and with its object taken (the persona loop, round 3, war 16 and paradox 31: "The object: Castrum, 6 years more" after Castrum
+            // was the house's): the house names another object, if it will
+            bool taken = target != null && holder == houseId;
+            if (w.WorldCounters[key] > w.Turn && !atPeace && !itsWarOver && !taken) continue;
             foreach (var f in w.WorldFlags.Where(f => f.StartsWith(CampaignPrefix(houseId))).ToList()) w.WorldFlags.Remove(f);
             w.WorldCounters.Remove(key);
             if (houseId == mine) { w.WorldFlags.Add("campaign_over"); w.WorldFlags.Remove(CampaignDeclaredFlag); w.WorldCounters.Remove("mark:" + CampaignDeclaredFlag); }
             string place = target != null ? w.Galaxy?.System(target)?.Name ?? target : "", foe = CampaignFoe(w, houseId, holder);
+            if (taken && !atPeace)
+            {
+                w.Log($"{place} is taken, and the campaign of {w.House(houseId)?.Name ?? houseId} on it is done.");
+                if (houseId == mine) w.Tell("info", $"{place} is yours, and the campaign on it is done: its supply and its +{Math.Round(100 * _rules.CampaignBonus)}% end. Another of the enemy's worlds may be named the war's object on the Military window, Wars.", "military:wars", "");
+                continue;
+            }
             w.Log(atPeace || itsWarOver ? $"The war{(foe.Length > 0 ? " with " + foe : "")} is over, and with it the campaign of {w.House(houseId)?.Name ?? houseId}{(place.Length > 0 ? " on " + place : "")}; its fleets are recalled to their stations." : $"The campaign of {w.House(houseId)?.Name ?? houseId} is over; its fleets are recalled to their stations.");
             if (houseId == mine && (atPeace || itsWarOver))
                 w.Tell("info", $"The war{(foe.Length > 0 ? " with " + foe : "")} is over, and with it your campaign{(place.Length > 0 ? " on " + place : "")}: its supply ends, and its fleets are recalled to their stations.", "military", holder != null && holder != houseId ? holder : "");

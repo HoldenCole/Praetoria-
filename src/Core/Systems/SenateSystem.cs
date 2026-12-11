@@ -305,7 +305,9 @@ public sealed partial class SenateSystem
         int toProposer = Disp(head, proposerHead), toTarget = Disp(head, targetHead);
         var proposerHouseForSway = w.House(m.ProposerHouseId);
         string pn = ProposerName(w, m), tn = targetHouse?.Name ?? "the house it names";
-        int lean = 0; void Add(int by, string because) { if (by == 0) return; lean += by; why?.Add((because, by)); }
+        // a reason said twice is said once, its parts summed (the persona loop, round 3, politics 4: "it depends on House Voss (+2); it
+        // depends on House Voss (+2)" when a house moved a motion naming itself: what it depends on is one house, for both)
+        int lean = 0; void Add(int by, string because) { if (by == 0) return; lean += by; if (why == null) return; int at = why.FindIndex(x => x.Item1 == because); if (at >= 0) why[at] = (because, why[at].Item2 + by); else why.Add((because, by)); }
         Add(toProposer >= 20 ? 1 : toProposer <= -20 ? -1 : 0, "what its head thinks of " + pn);
         Add(RivalBench(w, def, m, houseId, out var rivals), rivals);   // the benches oppose each other's business (docs/SENATE.md, "A Senate less unanimous")
         Add(OldTie(w, def, m, head, houseId), "old ties with your house"); Add(LadderSystem.CommitteeLean(w, def.Interest, m.ProposerHouseId, houseId), "your standing on its committee");
@@ -582,7 +584,9 @@ public sealed partial class SenateSystem
     {
         var law = Policies.Law(m.LawId); var next = law?.Option(m.LawOption); if (law == null || next == null) return 0;
         var cur = PolicySystem.ReachOption(w, Policies, law) ?? law.DefaultOption; if (cur.Id == next.Id) return 0;
-        int lean = 0; void Add(int by, string because) { if (by == 0) return; lean += by; why?.Add((because, by)); }
+        // a reason said twice is said once, its parts summed (the persona loop, round 3, politics 4: "it depends on House Voss (+2); it
+        // depends on House Voss (+2)" when a house moved a motion naming itself: what it depends on is one house, for both)
+        int lean = 0; void Add(int by, string because) { if (by == 0) return; lean += by; if (why == null) return; int at = why.FindIndex(x => x.Item1 == because); if (at >= 0) why[at] = (because, why[at].Item2 + by); else why.Add((because, by)); }
         int score = 0; var pleased = new List<string>(); var galled = new List<string>();
         foreach (var e in Policies.Estates)
         {

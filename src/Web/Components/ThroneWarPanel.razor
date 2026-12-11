@@ -2,6 +2,7 @@
 @using Praetoria.Core.Systems
 @using Praetoria.Core.Commands
 @inject GameClient G
+@implements IDisposable
 @* The throne's war powers (the persona playtest, round 2, F-14: "After the throne I expected to declare war and make peace for the Reach,
    command the levies, and name the admirals of the Reach's squadrons"): on the Military window's Throne tab, shown only while the player
    sits on the throne. War and peace for the Reach with no vote (the chair's box, ChairPeaceBox, where a lost war waits on the house), the
@@ -98,6 +99,11 @@
     </div>
 }
 @code {
+    /* redrawn whenever the game changes, wherever the act was done (a confirm box, Undo, a report): a part with no changing parameter is
+       otherwise left as it was drawn (the persona loop, round 3, paradox 32: the Ledger's gifts stood stale after the library) */
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
     private readonly Dictionary<string, string> _pick = new(StringComparer.Ordinal);
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     /// <summary>Who may be named: the grown of the player's house who command nothing, then the best commanders of other houses.</summary>

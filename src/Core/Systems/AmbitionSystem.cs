@@ -156,6 +156,10 @@ public sealed class AmbitionSystem
     /// <summary>An ambition's name as the age has it: "Master the Senate" is "Rise at Court" under a throne, where the Senate advises and the
     /// court rises (the persona playtest, round 2, F-02).</summary>
     public static string NameIn(World w, string id, string name) => w.IsImperium && id == "master_the_senate" ? "Rise at Court" : name;
+    /// <summary>An ambition's name by its id, as the age has it, for every window that names one, so the You window and the Office never
+    /// name two ambitions for one (persona round 3, paradox 30: "Rise at court" on the one, "Master the Senate" on the other).</summary>
+    public static string NameOf(World w, ContentDatabase content, string id) =>
+        content.Traits.AmbitionOf(id) is { } a ? NameIn(w, a.Id, a.Name) : id.Replace('_', ' ');
     /// <summary>A lasting mark that a person once held an office of the Reach (OfficeSystem.Grant), kept when the office is gone.</summary>
     public const string HeldPrefix = "held:";
     public const int FirstCitizenRank = 5;

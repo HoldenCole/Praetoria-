@@ -139,9 +139,7 @@
     /* a tab with nothing in it is hidden (VISUAL_SYSTEM.md 4.4): Wars while no war has been fought and no battle, Service while no command
        by service is held, asked or open to be sought */
     var warHist = WarLedger.History(w, house.Id); bool warsEmpty = warHist.own.Count == 0 && warHist.others.Count == 0 && w.Battles.Count == 0;
-    bool serviceEmpty = asks == 0 && ServiceSystem.OfHouse(w, house.Id).Count == 0 && !w.Service.Any(s => s.OwnerId == house.Id || s.NamedById == p.Id)
-        && !w.PastService.Any(s => s.CommanderHouseId == house.Id || s.OwnerId == house.Id) && !ServiceSystem.Seekers(w, p).Any(k => ServiceSystem.TakersFor(w, c.Offices, k).Count > 0)
-        && ServiceSystem.EnemyOf(w, house.Id) == null;
+    bool serviceEmpty = !FleetCard.ServiceShown(w, c, house, p);   // the aim's "take a command by service" asks the same (Goals)
     var tabs = new List<Tabs.Tab>
     {
         new("deck", "Fleets", "fleet", m.Fleets.Count.ToString(), Tip: "Your fleets: their condition and their orders"),

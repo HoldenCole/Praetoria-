@@ -1,4 +1,5 @@
 @inject GameClient G
+@implements IDisposable
 @using Praetoria.Core.Presentation
 @* The Exchange's "Over time" (docs/ECONOMY_MARKET.md, "Over time"; docs/VISUAL_SYSTEM.md 4.20): a good's price for the whole game on
    its axis, with the Reach's wars shaded and your big orders marked, and each year's figures and why it moved on hover; under it the
@@ -65,6 +66,11 @@
     }
 </div>
 @code {
+    /* redrawn whenever the game changes, wherever the act was done (a confirm box, Undo, a report): a part with no changing parameter is
+       otherwise left as it was drawn (the persona loop, round 3, paradox 32: the Ledger's gifts stood stale after the library) */
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
     /// <summary>The good opened on (a sparkline clicked).</summary>
     [Parameter] public string Good { get; set; } = "";
     private readonly HashSet<string> _picked = new(); private string _seen = "";

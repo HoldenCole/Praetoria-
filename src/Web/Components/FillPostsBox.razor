@@ -1,5 +1,6 @@
 @using Praetoria.Core.Systems
 @inject GameClient G
+@implements IDisposable
 @* Fill the empty posts (the persona playtest, round 1, I-15; docs/HOUSEHOLD.md, "Posts a death empties"): a box over the game, opened from
    the year in brief ("Fill the posts ... left empty all at once"), from the alerts, and from the council card. Each post a death or a
    succession left empty is one row: what it is and since when, the person proposed for it (the best of the house, no one proposed for two
@@ -52,6 +53,11 @@
     </Foot>
 </Box>
 @code {
+    /* redrawn whenever the game changes, wherever the act was done (a confirm box, Undo, a report): a part with no changing parameter is
+       otherwise left as it was drawn (the persona loop, round 3, paradox 32: the Ledger's gifts stood stale after the library) */
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
     [Parameter] public EventCallback OnClose { get; set; }
     private readonly Dictionary<string, string> _picked = new();
     private string Chosen(EmptyPosts.PostPlan pp) => _picked.TryGetValue(pp.Post.Key, out var v) ? v : pp.Proposed;

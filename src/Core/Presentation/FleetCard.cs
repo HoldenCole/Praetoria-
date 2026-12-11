@@ -76,6 +76,32 @@ public sealed record FleetCard
         return card;
     }
 
+    /// <summary>Whether the Military window shows its Service tab (docs/VISUAL_SYSTEM.md 4.4: a tab with nothing in it is hidden): a command
+    /// by service is asked of the house this year, held by one of it, given by it or named by the head, was held or given before, may be
+    /// sought of someone who gives commands, or the house is at war. The aim points at the tab only when it stands (the persona loop, round
+    /// 3, war 20: "the aim points at a door that doesn't exist").</summary>
+    public static bool ServiceShown(World w, ContentDatabase content, House house, Character p) =>
+        w.ServiceAsks.Any(a => a.Turn >= w.Turn - 1) || ServiceSystem.OfHouse(w, house.Id).Count > 0 || w.Service.Any(s => s.OwnerId == house.Id || s.NamedById == p.Id)
+        || w.PastService.Any(s => s.CommanderHouseId == house.Id || s.OwnerId == house.Id) || ServiceSystem.Seekers(w, p).Any(k => ServiceSystem.TakersFor(w, content.Offices, k).Count > 0)
+        || ServiceSystem.EnemyOf(w, house.Id) != null;
+
+    /// <summary>The fleets of the house the head could be named admiral of: its own, not a free company, a levy or a fleet the Reach gives
+    /// an office.</summary>
+    public static IEnumerable<Fleet> Commandable(World w, string houseId) =>
+        w.Fleets.Values.Where(f => f.OwnerId == houseId && f.Company.Length == 0 && f.LevyOf.Length == 0 && !f.Office);
+
+    /// <summary>The fleets the Merge drawer offers to fold into this one (the persona loop, round 3, war 27: "every levy and company listed,
+    /// and every one disabled"): the house's own, kept by the house as this one is (no free company, which keeps its own hulls, no levy,
+    /// which sails under its own house's officers, and on the same side of an office), lying where this one lies or bound there. One that
+    /// could never be folded in is not offered; one that cannot be yet (laid up, in a battle, still under way) is, with its reason. None
+    /// while this one is a company, a levy or under way.</summary>
+    public static IEnumerable<Fleet> MergeCandidates(World w, Fleet f)
+    {
+        if (f.Company.Length > 0 || f.LevyOf.Length > 0 || f.Moving || f.IsAway) return Enumerable.Empty<Fleet>();
+        return w.Fleets.Values.Where(o => o.Id != f.Id && o.OwnerId == f.OwnerId && o.Company.Length == 0 && o.LevyOf.Length == 0 && o.Office == f.Office && !o.IsAway
+            && (o.Moving ? o.DestinationId == f.SystemId : o.SystemId == f.SystemId));
+    }
+
     /// <summary>The admiral picker (round 2, I-11): every grown person of the house (its household too, who are of it), each with their
     /// tactics and age, whether they leave another command or a captaincy for it, and whether the command would keep them from standing for
     /// office: a fleet away from the capital is a command away (<see cref="TriumphSystem.AwayCommand"/>). Those who may take it first.</summary>

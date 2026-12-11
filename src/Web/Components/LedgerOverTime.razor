@@ -1,4 +1,5 @@
 @inject GameClient G
+@implements IDisposable
 @using Praetoria.Core.Presentation
 @* The House window's Ledger, over time (docs/WEALTH.md, "Over time"; docs/VISUAL_SYSTEM.md 4.20): the treasury and your own purse as
    each year ended; what the house took in each year by source, stacked, with what it cost to keep; the goods it brought up; what it was
@@ -27,3 +28,10 @@
     <div class="ui-chart-head"><h4>War score</h4><small>your lead in your house's wars, added up; nought at peace</small></div>
     <Chart Data="@OverTime.Standing(w, c, AnnalsSystem.WarScore, OverTime.WarScoreNow(w))" Height="6" Key="warscore" />
 </div>
+@code {
+    /* redrawn whenever the game changes, wherever the act was done (a confirm box, Undo, a report): a part with no changing parameter is
+       otherwise left as it was drawn (the persona loop, round 3, paradox 32: the Ledger's gifts stood stale after the library) */
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
+}

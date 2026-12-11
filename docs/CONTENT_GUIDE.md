@@ -240,6 +240,8 @@ that raised the report (`World.Facts`, `Said.Keep`), or read live from the world
 | `crash_ours` | the house among the losers of a crash, only when it holds the good or brings it up; the words are for a house that does not | live |
 | `damages_paid` | what a suit the house won or lost paid: all ("Damages of 1,500 credits have been paid over"), part, or nothing, for an empty treasury | live, from the last ruling |
 | `court_pleader` | who stood for the house at the hearing of the suit it last won or lost, as the scene's opening up to the words its speaker begins with: one of the house by name, the clerk of the court where the head pleaded in person, or nobody; the words are for the house's own advocate | live, from the last ruling |
+| `ceded_world` | the world or worlds of the Reach ceded at the last lost peace with a nation, with its comma ("Castrum, a world of House Voss,") | kept by NationSystem |
+| `our_world` | one of the player's house's worlds by name: the only one, or one the report chooses by its id, so it always names the same world | live |
 | `court_consort`, `court_regard` | the monarch's consort, or the empty dais; the monarch's regard of you | kept by the court (`ImperialCourt`) |
 | `court_place`, `court_next` | the place at court a commission offers; the place after it and the regard it is given at | kept by the court |
 | `court_rival` | what the rival at court is saying of your house | kept by the court |

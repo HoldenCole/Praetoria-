@@ -12,7 +12,7 @@
    chip ("−2 regard each, 4 of House Rourke"; Core's ChipLines). *@
 @{
     var w = G.World; var all = ChipLines.Shown(w, Items);
-    var shown = Max > 0 && all.Count > Max ? all.Take(Max - 1).ToList() : all; var rest = all.Skip(shown.Count).ToList();
+    var shown = Max > 0 && all.Count > Max && !_all ? all.Take(Max - 1).ToList() : all; var rest = all.Skip(shown.Count).ToList();
 }
 <span class="fx ev-fx @Class" @attributes="Extra">
     @foreach (var it in shown)
@@ -27,7 +27,10 @@
             <span class="chip" title="@tip" data-chip="@it.Kind"><Icon Name="@it.Icon" Tone="@ToneOf(it)" Size="18" /><b class="@(it.Good ? "up" : "down")">@it.Figure</b>@Word(it)</span>
         }
     }
-    @if (rest.Count > 0) { <span class="chip more" title="@("[plus] " + ChipLines.More(rest.Count) + "\n" + string.Join("\n", rest.Select(Line)))" data-chip="more" data-more="@rest.Count"><i class="fm">@ChipLines.More(rest.Count)</i></span> }
+    @* the "2 more" chip opens: pressed, every chip is drawn (persona round 3, politics 31: "a chip '2 more' that cannot be opened"); it
+       stops the press there, so inside a choice's button it opens the chips and does not choose *@
+    @if (rest.Count > 0) { <span class="chip more" role="button" tabindex="0" title="@("[plus] " + ChipLines.More(rest.Count) + "\n" + string.Join("\n", rest.Select(Line)) + "\nPress to show them all.")" data-chip="more" data-more="@rest.Count"
+                                 @onclick="() => _all = true" @onclick:stopPropagation="true" @onclick:preventDefault="true" @onkeydown="OpenKey"><i class="fm">@ChipLines.More(rest.Count)</i></span> }
 </span>
 
 @code {
@@ -38,6 +41,9 @@
     [Parameter] public bool Tips { get; set; }
     [Parameter] public string Class { get; set; } = "";
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? Extra { get; set; }
+    /// <summary>Every chip drawn, once the "N more" chip was pressed.</summary>
+    private bool _all;
+    private void OpenKey(KeyboardEventArgs e) { if (e.Key is "Enter" or " ") _all = true; }
 
     /// <summary>A chip's tooltip: its glyph and the effect in words, then what it stood at before and after.</summary>
     private static string Tip(StakeItem it) => "[" + it.Icon + "] " + Head(it) + (Change(it) is { Length: > 0 } c ? "\n" + Cap(c) : "");

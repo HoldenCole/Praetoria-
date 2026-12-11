@@ -63,6 +63,16 @@ public sealed class CaesarSystem
     public static int Triumphs(World w, Character c) => w.Counter(TriumphKey(c.Id));
     /// <summary>Battles won in command, in a whole life.</summary>
     public static int Victories(World w, Character c) => w.Counter(VictoryKey(c.Id));
+    /// <summary>The words under the general's count of victories toward a triumph, with the battles won in command in all where the two
+    /// differ, so the panel that shows both never reads as two counts of one thing (persona round 3, war 22: "4 victories" and "6 battles
+    /// won in command" in one panel).</summary>
+    public static string LaurelsSay(World w, Character c)
+    {
+        int l = Laurels(w, c), v = Victories(w, c);
+        string head = l >= TriumphLaurels ? $"{(l == 1 ? "victory" : "victories")}; {TriumphLaurels} needed for a triumph" : $"of {TriumphLaurels} victories toward a triumph";
+        if (v <= l) return head;
+        return head + $" · {v} won in command in all, {v - l} of them before {(Triumphs(w, c) > 0 ? "the last triumph" : "the house's story began")}";
+    }
     private static void Won(World w, string id, int n = 1) { w.WorldCounters[LaurelKey(id)] = w.Counter(LaurelKey(id)) + n; w.WorldCounters[VictoryKey(id)] = w.Counter(VictoryKey(id)) + n; }
 
     /// <summary>What a commander could move the Reach with, 0 to 100: the battles won, those won from the front, the name that comes of

@@ -1,5 +1,6 @@
 @using Praetoria.Core.Systems
 @inject GameClient G
+@implements IDisposable
 @* Find a person (the persona playtest, round 1, I-17: "a character finder ... to look for a spouse, a governor or an admiral across the
    Reach"; docs/LIFE.md, "Finding a person"). A box over the game, opened from the Dynasty window and from the match list. Filters at the
    head (sex, house, age from and to, unmarried, a skill above a mark, a trait, what they think of you, the post they hold, and a name), three
@@ -106,6 +107,11 @@
     </ChildContent>
 </Box>
 @code {
+    /* redrawn whenever the game changes, wherever the act was done (a confirm box, Undo, a report): a part with no changing parameter is
+       otherwise left as it was drawn (the persona loop, round 3, paradox 32: the Ledger's gifts stood stale after the library) */
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
     [Parameter] public EventCallback OnClose { get; set; }
     [Parameter] public EventCallback<string> OnGo { get; set; }
     private FinderQuery _q = new();

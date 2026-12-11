@@ -113,7 +113,7 @@
                         <b>@(mineIsMe ? "You, " + general.Name : general.Name)</b>
                         <span class="mc-sub">@generalLine</span>
                     </div>
-                    <span class="mc-fig" title="@($"[laurels] Victories toward a triumph\nA triumph asks {CaesarSystem.TriumphLaurels} victories since the last. Battles won before the last triumph, or before the house's story began, count for the general's name but not toward the next triumph.")"><b>@laurels</b><small>@(laurels >= CaesarSystem.TriumphLaurels ? $"{(laurels == 1 ? "victory" : "victories")}; {CaesarSystem.TriumphLaurels} needed for a triumph" : $"of {CaesarSystem.TriumphLaurels} victories toward a triumph")</small></span>
+                    <span class="mc-fig" title="@($"[laurels] Victories toward a triumph\nA triumph asks {CaesarSystem.TriumphLaurels} victories since the last. Battles won before the last triumph, or before the house's story began, count for the general's name but not toward the next triumph.")"><b>@laurels</b><small>@CaesarSystem.LaurelsSay(w, general)</small></span>
                 </div>
                 <div class="mc-meters">
                     <Meter Label="Sway" Value="@sway" Target="@CaesarSystem.RecallSway" Text="@sway.ToString()" Color="@(sway >= CaesarSystem.FearedSway ? "#8cc47e" : "#c9a24a")" Tip="@($"[eagle-emblem] Sway\n{(swayWhy.Length > 0 ? swayWhy : "No victories yet")}. The tick is {CaesarSystem.RecallSway}, where the Senate may order the general home.")" />

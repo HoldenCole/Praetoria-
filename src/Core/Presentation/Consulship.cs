@@ -40,4 +40,26 @@ public static class Consulship
         return "Under the Imperium no consul is elected and no election is held: "
             + (ThroneSystem.Emperor(w) is { } throne ? $"the consuls' terms ended at the throne, which holds every other office of the Reach, and {throne.Name} holds the throne. " : "the throne that would hold every office of the Reach stands empty. ") + now;
     }
+    /// <summary>Where the count for consul stands today, for the Senate's consulship box: who would be elected and how far the player's house
+    /// is from it. While a chair is owed a suffect and the regular count is not this year (<see cref="ElectionSystem.HoldSuffect"/>), the
+    /// count at the year's end is the suffect's: only the empty chairs are filled, and no house that sits in the other stands (the persona
+    /// loop, round 3, politics 14: "2 are chosen, the most votes first" for one empty chair).</summary>
+    public static string Chances(World w, OfficeCatalog offices, ElectionCard el)
+    {
+        string mine = w.Protagonist?.HouseId ?? "";
+        var empty = ElectionSystem.CountIn(w) != 0 && w.Emergency == null ? ElectionSystem.SuffectChairs(w, offices) : new List<OfficeDef>();
+        bool suffect = empty.Count > 0; int seats = suffect ? empty.Count : ElectionSystem.ConsulOffices(offices).Count();
+        var sitting = suffect ? ElectionSystem.ConsulOffices(offices).Select(d => OfficeSystem.HolderHouse(w, d.Id)).Where(x => x != null).ToHashSet() : new HashSet<string?>();
+        var order = el.Nominees.Where(n => !sitting.Contains(n.HouseId)).OrderByDescending(n => n.Tally).ThenBy(n => n.HouseId, StringComparer.Ordinal).ToList();
+        var winners = order.Take(seats).ToList();
+        string chairs = SenateSystem.AndList(empty.Select(d => d.Name).ToList());
+        string said = (winners.Count == 0 ? (suffect ? $"No house of standing has a candidate yet for the empty chair of {chairs}. " : "No house of standing has a candidate yet. ")
+                : suffect ? $"As the houses would vote today, {SenateSystem.AndList(winners.Select(n => $"{n.HouseName} ({n.Tally})").ToList())} would be elected suffect: {(seats == 1 ? "one is chosen" : $"{Counted.Word(seats)} are chosen")}, to the empty chair{(seats == 1 ? "" : "s")} of {chairs} for the rest of the term{(sitting.Count > 0 ? ", and the house that sits in the other chair does not stand" : "")}. "
+                : $"As the houses would vote today, {SenateSystem.AndList(winners.Select(n => $"{n.HouseName} ({n.Tally})").ToList())} would be elected: {(seats == 1 ? "one is chosen" : $"{Counted.Word(seats)} are chosen, the most votes first")}. ")
+            + "A house votes for its own candidate, else the one it has pledged its seats to, else its patron's, else its bench's; a house on no bench for the candidate whose head it likes best.";
+        int at = order.FindIndex(n => n.HouseId == mine);
+        if (at < 0) return said + (el.Standing ? "" : " Your house has no candidate in the count.");
+        if (at < seats) { int next = order.Count > seats ? order[seats].Tally : 0; return said + $" Your house is {(at == 0 ? "first" : "second")} with {order[at].Tally}, {order[at].Tally - next} clear of the first house left out."; }
+        return said + $" Your house is {OverTime.Ordinal(at + 1)} with {order[at].Tally}: {winners[^1].Tally - order[at].Tally + 1} more would put it among the elected. A canvass adds one; a house that comes over to your bench, or takes you for patron, brings its seats.";
+    }
 }

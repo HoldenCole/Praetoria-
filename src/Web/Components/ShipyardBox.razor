@@ -1,4 +1,5 @@
 @inject GameClient G
+@implements IDisposable
 @* The shipyard (the persona playtest, wish 11: "a real shipyard reached from the fleet"; docs/MILITARY.md, "The shipyard"). A box over the
    game, opened from a fleet's card and from "Lay down hulls" on the Military window (and from the House window's worlds), on the yard in
    the fleet's own system when it has one. It says, from Core's Shipyard projection: where the house can lay hulls down (each world or
@@ -25,11 +26,12 @@
             <div class="yd-yards">
                 @foreach (var y in view.Yards)
                 {
-                    string yid = y.HoldingId; int can = y.Berths.Count(b => b.Refusal == null);
+                    string yid = y.HoldingId; int builds = y.Builds, now = y.LaysNow;
                     <Row Name="@y.Name" On="@(y.HoldingId == yard.HoldingId)" OnClick="() => _yardId = yid" data-yard-pick="@y.HoldingId" Tip="@($"Lay hulls down at {y.Name}")">
                         <Picture><span class="ui-thumb yd-thumb"><Icon Name="@(y.Kind == "station" ? "station" : "planet")" Tone="ivory" Size="18" /></span></Picture>
                         <Sub>@y.SystemName · @y.Spec@if (y.Besieged) { <span class="ui-warn-t"> · under siege</span> }</Sub>
-                        <Cells><Cell Icon="ship" Value="@can.ToString()" Word="@(can == 1 ? "class" : "classes")" Tip="@($"[ship] {(can == 1 ? "1 class of hull" : $"{can} classes of hull")}\nThe classes that can be laid down here now")" /></Cells>
+                        <Cells><Cell Icon="ship" Value="@builds.ToString()" Word="@(builds == 1 ? "class" : "classes")"
+                                     Tip="@($"[ship] {(builds == 1 ? "1 class of hull" : $"{builds} classes of hull")} built here\nThe classes this yard builds, for the rank of the house and the kind of world it is. " + (builds == 0 ? "" : now == builds ? (builds == 1 ? "It can be laid down now." : "Each can be laid down now.") : now == 0 ? "None can be laid down now: each says why below." : $"{now} can be laid down now: the others say why below."))" /></Cells>
                     </Row>
                 }
             </div>
@@ -106,6 +108,11 @@
     </Foot>
 </Box>
 @code {
+    /* redrawn whenever the game changes, wherever the act was done (a confirm box, Undo, a report): a part with no changing parameter is
+       otherwise left as it was drawn (the persona loop, round 3, paradox 32: the Ledger's gifts stood stale after the library) */
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
     /// <summary>The system to open on: a fleet's own, when the shipyard is opened from its card ("" for the first yard that can lay a hull down).</summary>
     [Parameter] public string SystemId { get; set; } = "";
     [Parameter] public EventCallback OnClose { get; set; }

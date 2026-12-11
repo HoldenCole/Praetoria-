@@ -46,7 +46,7 @@ else if (G.World!.InAcademy && G.Academy() is { } am)
         @if (_savedFlash) { <div class="endturn-dock"><span class="notice">@_flashText</span></div> }
         @if (_openReport != null && m.Briefing.FirstOrDefault(b => ReferenceEquals(b.Item, _openReport.Item)) is { } card)
         {
-            <EventWindow @ref="_eventWin" Card="card" OnClose="() => _openReport = null" OnChoose="Choose" NextTitle="@(NextReport(card)?.Title ?? "")" BackTo="the Academy" OnNext="GoOn" />
+            <EventWindow @key="card.Item" @ref="_eventWin" Card="card" OnClose="() => _openReport = null" OnChoose="Choose" NextTitle="@(NextReport(card)?.Title ?? "")" BackTo="the Academy" OnNext="GoOn" />
         }
         @if (am.Tutorial.Length == 0)
         {
@@ -232,7 +232,10 @@ else
 
         @if (_openReport != null && m.Briefing.FirstOrDefault(b => ReferenceEquals(b.Item, _openReport.Item)) is { } card)
         {
-            <EventWindow @ref="_eventWin" Card="card" OnClose="() => _openReport = null" OnChoose="Choose" NextTitle="@(NextReport(card)?.Title ?? "")" BackTo="@BackTo" OnNext="GoOn" OnGo="QuestionGo" />
+            @* keyed by its report, so the next report opens as a window of its own (its scroll at the top, its entrance played), never read as
+               the one before when the two share a title (persona round 3, war 26: "NEXT REPORT / Enter did nothing when the next report had
+               the same title") *@
+            <EventWindow @key="card.Item" @ref="_eventWin" Card="card" OnClose="() => _openReport = null" OnChoose="Choose" NextTitle="@(NextReport(card)?.Title ?? "")" BackTo="@BackTo" OnNext="GoOn" OnGo="QuestionGo" />
         }
         @if (m.EpilogueText != null && !_epilogueDismissed)
         {
@@ -253,7 +256,7 @@ else
             @* the year's moments (docs/WEB_CLIENT.md, "After End Year"): one card at a time, after the seat passing and a saga's turning, before the year in brief.
                One layer at a time: what came of an act (the outcome box, GameClient.Told) is read and closed first, and the card stands after it, never
                under it (the persona loop, round 2, N-10: "a duty's result box sat stacked on top of the victory moment") *@
-            <MomentCard Moment="_cards[0]" Year="@(mw.Turn - 1)" At="@(_cardsOf - _cards.Count + 1)" Of="_cardsOf" BriefNext="true" OnClose="NextCard" />
+            <MomentCard Moment="_cards[0]" Year="@(mw.Turn - 1)" At="@(_cardsOf - _cards.Count + 1)" Of="_cardsOf" BriefNext="@(!_endAfterCards)" HoldsYear="_endAfterCards" OnClose="NextCard" />
         }
         @if (_stops.Count > 0 && _cards.Count == 0 && _succession == null && (m.EpilogueText == null || _epilogueDismissed) && G.World is { IsDynastyDead: false } stopW)
         {
@@ -665,7 +668,9 @@ else
         // B-14; the persona loop, round 2, N-11): End Year says so ("See moment") rather than asking in a box that could be missed
         if (MomentWaits != null)
         {
-            G.Dismiss(); ShowMoment(); return;
+            // the card says it holds the year, and once the last is closed the year goes on to its end, as End Year was pressed for (persona
+            // round 3, paradox 34: "the year would not end while the ambition card waited, and nothing said it was holding the turn")
+            _endAfterCards = true; G.Dismiss(); ShowMoment(); return;
         }
         if (G.World is { InAcademy: false } w && G.YearAhead() is { } ahead && w.Protagonist is { } head && w.House(head.HouseId) is { } house)
         {
@@ -715,6 +720,8 @@ else
        the main line first, open one at a time before the year in brief. The seat passing is among them and the succession screen stages
        it. While they stand, the year in brief and the first visitor are held, and given back when the last card closes. */
     private List<Moment> _cards = new(); private int _cardsOf; private bool _briefAfter; private BriefingCard? _visitorAfter;
+    /// <summary>End Year was pressed while a moment waited: the cards say they hold the year, and the year ends once the last is closed.</summary>
+    private bool _endAfterCards;
     /// <summary>The alerts set to Stop that stood as the year opened, in their box until it is closed (AlertStopBox; Core's AlertLevels).</summary>
     private List<Alert> _stops = new();
     private void QueueCards(bool cadet)
@@ -727,6 +734,12 @@ else
     {
         if (_cards.Count > 0) _cards.RemoveAt(0);
         if (_cards.Count > 0) return;
+        if (_endAfterCards)
+        {
+            // End Year was pressed and waited on the cards: it goes on now, the year in brief of the year before not opened again
+            _endAfterCards = false; _cardsOf = 0; _brief = false; _briefAfter = false; _openReport = null; _visitorAfter = null;
+            _ = InvokeAsync(EndTurn); return;
+        }
         // the last card closes onto the year in brief, which tells the rest of the year (the persona playtest, B-06)
         bool had = _cardsOf > 0; _cardsOf = 0; _brief = (_briefAfter || had) && G.World is { InAcademy: false, IsDynastyDead: false }; _briefAfter = false; _openReport = _visitorAfter; _visitorAfter = null;
     }
@@ -781,7 +794,7 @@ else
     /// <summary>A save chosen from the list is loaded: whatever was open belongs to the game that is being left.</summary>
     private void LoadSave(string json)
     {
-        _saves = false; _openReport = null; _enterShown.Clear(); _succession = null; _brief = false; _passingOut = false; _epilogueDismissed = false; _primerChecked = true;
+        _saves = false; _openReport = null; _enterShown.Clear(); _succession = null; _brief = false; _passingOut = false; _epilogueDismissed = false; _primerChecked = true; _endAfterCards = false;
         try { G.LoadJson(json); _savedAt = G.Version; if (G.World is { InAcademy: false }) _screen = "galaxy"; } catch { G.Ask("That save could not be loaded", "It may have been made by a newer version of the game, or the browser may have cut it short.", "Close", () => { }, "Close"); }
         StateHasChanged();
     }

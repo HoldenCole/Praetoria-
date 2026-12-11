@@ -1,4 +1,5 @@
 @inject GameClient G
+@implements IDisposable
 @inject IJSRuntime JS
 @* The Worlds window (docs/VISUAL_SYSTEM.md 5.3: "rows of lit globes by region"). The world painting with the ringed planet in its medallion,
    the Reach in three facts and five figures on the plinth. Four tabs: the worlds, region by region, each a row with its lit globe (opened in
@@ -220,6 +221,11 @@
 </div>
 
 @code {
+    /* redrawn whenever the game changes, wherever the act was done (a confirm box, Undo, a report): a part with no changing parameter is
+       otherwise left as it was drawn (the persona loop, round 3, paradox 32: the Ledger's gifts stood stale after the library) */
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
     /// <summary>What a great city gives, as up to three icon-and-number figures (the sentence is the row's tooltip).</summary>
     /// <summary>The word beside a city's figure (the persona playtest, wish 11): the store it yields, or what the figure moves.</summary>
     private static string CityWord(string icon) => icon switch { "sprout" => "prosperity", "threat" => "unrest", "checked-shield" => "defence", "manpower" => "muster", _ => FigureWords.Of(icon) };

@@ -555,7 +555,7 @@ public static class CourtProjection
                 f.Moving ? w.Galaxy?.System(f.DestinationId)?.Name ?? f.DestinationId : null, f.Eta, f.Office,
                 fleetSys.Describe(f), f.AdmiralId.Length > 0 ? w.Char(f.AdmiralId)?.Name : null, f.Veterancy,
                 FleetCard.Admirals(w, house, f, p, ctx),   // with each one's tactics, and whether the command keeps them from standing (round 2, I-11)
-                w.Fleets.Values.Where(o => o.Id != f.Id && o.OwnerId == house.Id).OrderBy(o => o.Id, StringComparer.Ordinal)
+                FleetCard.MergeCandidates(w, f).OrderBy(o => o.Id, StringComparer.Ordinal)
                     .Select(o => new Option(o.Id, $"Fold {o.Name} into {f.Name} · {((FleetSystem.AdmiralOf(w, f) ?? FleetSystem.AdmiralOf(w, o)) is { } keeps ? keeps.Name + " commands" : "no admiral")}", new MergeFleetsCommand(p.Id, o.Id, f.Id).Refusal(ctx))).ToList(),
                 new Option("refit", RefitFleetCommand.Terms(w, f) is { To: > 0 } rt ? $"Refit {f.Name}  ({rt.Materials} materials → readiness {rt.To}{(rt.To < 100 ? ", in the field" : "")})" : $"Refit {f.Name}  ({RefitFleetCommand.MaterialsPerHull * f.Strength} materials → readiness 100)", new RefitFleetCommand(p.Id, f.Id).Refusal(ctx)),
                 StanceOptions: FleetSystem.Stances.Select(st => new Option(st, st, new SetStanceCommand(p.Id, f.Id, st).Refusal(ctx))).ToList(),

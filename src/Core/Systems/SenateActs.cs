@@ -267,7 +267,9 @@ public static class SenateActs
     /// worlds lie where allegiance runs thin, for a wider citizenship, and a house that has left the capital's order against it.</summary>
     public static int Interest(World w, House h, LawOptionDef cur, LawOptionDef next, OfficeCatalog offices, List<(string why, int by)>? why = null)
     {
-        int lean = 0; void Add(int by, string because) { if (by == 0) return; lean += by; why?.Add((because, by)); }
+        // a reason said twice is said once, its parts summed (the persona loop, round 3, politics 4: "it depends on House Voss (+2); it
+        // depends on House Voss (+2)" when a house moved a motion naming itself: what it depends on is one house, for both)
+        int lean = 0; void Add(int by, string because) { if (by == 0) return; lean += by; if (why == null) return; int at = why.FindIndex(x => x.Item1 == because); if (at >= 0) why[at] = (because, why[at].Item2 + by); else why.Add((because, by)); }
         bool chair = RegionSystem.CapitalHolder(w)?.Id == h.Id;
         int u = UsuryTight(next) - UsuryTight(cur);
         if (u != 0)

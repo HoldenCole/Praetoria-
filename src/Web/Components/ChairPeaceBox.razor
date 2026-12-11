@@ -1,6 +1,7 @@
 @using Praetoria.Core.Systems
 @using Praetoria.Core.Commands
 @inject GameClient G
+@implements IDisposable
 @* "The chair would buy peace" (round 2, H-13): before the chair buys the peace of a war beyond that the player's house moved or fought in,
    the house is asked. The box sets what the Beyond tab promised when it was asked against what is to be paid now (one reckoning,
    NationSystem.LossTerms), and asks the house's word: accept it, and it is made now; or speak against it in the Senate, and the chair waits
@@ -35,6 +36,11 @@
     </WarnStrip>
 }
 @code {
+    /* redrawn whenever the game changes, wherever the act was done (a confirm box, Undo, a report): a part with no changing parameter is
+       otherwise left as it was drawn (the persona loop, round 3, paradox 32: the Ledger's gifts stood stale after the library) */
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
     [Parameter] public string NationId { get; set; } = "";
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     private static string Says(Praetoria.Core.State.World w, string nationId) => !NationSystem.YearMoreAsked(w, nationId)

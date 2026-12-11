@@ -23,7 +23,7 @@
     {
       "id": "under_the_terraces",
       "title": "Under the Terraces",
-      "body": "The foreman of the terrace gang on one of your worlds has walked up from the cut with mud to the knee and a lump of stone wrapped in a coat. A yard under the old soil the diggers have struck a wall: square, smooth, and marked with signs nobody can read. “Older than the Keel, I'd say,” the foreman says. “I've stopped the gang. I know the law.” Under the Clause of the Answer, a find that a mind not human may have made is the Senate's, never one house's: the house tells the Senate and keeps away. It is most likely nothing of the kind.",
+      "body": "The foreman of the terrace gang on {fact:our_world|one of your worlds} has walked up from the cut with mud to the knee and a lump of stone wrapped in a coat. A yard under the old soil the diggers have struck a wall: square, smooth, and marked with signs nobody can read. “Older than the Keel, I'd say,” the foreman says. “I've stopped the gang. I know the law.” Under the Clause of the Answer, a find that a mind not human may have made is the Senate's, never one house's: the house tells the Senate and keeps away. It is most likely nothing of the kind.",
       "choices": {
         "tell_the_senate": "Tell the Senate, and pay a praetor's clerk to watch the site (200 credits).",
         "keep_it_quiet": "Have the trench filled in, and the gang told to say nothing.",
@@ -43,7 +43,7 @@
     {
       "id": "the_engine_in_the_wall",
       "title": "The Engine in the Wall",
-      "body": "Workmen opening an old cellar on one of your worlds broke through a wall into warm air and a low hum. Behind it is an engine of the Ledger, one of the old kings' counting engines, walled up long ago and still running. The foreman has written down what it said when asked: a tax assessment in the Crown's figures, four hundred years overdue. “It wants an answer,” the foreman writes. “I didn't give it one.” A machine may think, says the Signed Hand. It may not decide. It could still do the house's sums.",
+      "body": "Workmen opening an old cellar on {fact:our_world|one of your worlds} broke through a wall into warm air and a low hum. Behind it is an engine of the Ledger, one of the old kings' counting engines, walled up long ago and still running. The foreman has written down what it said when asked: a tax assessment in the Crown's figures, four hundred years overdue. “It wants an answer,” the foreman writes. “I didn't give it one.” A machine may think, says the Signed Hand. It may not decide. It could still do the house's sums.",
       "choices": {
         "seal_it": "Wall it up again, with a praetor's clerk to sign for it (200 credits).",
         "put_it_to_work": "Put it to work on the house's sums, and answer for it.",

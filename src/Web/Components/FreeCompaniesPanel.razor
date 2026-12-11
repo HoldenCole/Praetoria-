@@ -1,4 +1,5 @@
 @inject GameClient G
+@implements IDisposable
 @* The free companies on Military's Fleets tab (docs/MILITARY.md, "Free companies"): each with its captain and skill, its hulls, its
    harbour and how far it lies from your nearest world (round 1, J-14), its temper, what it asks a year and why, who has it, and the
    order: hire it, bid it away from the house that has it, or let it go; at peace, hire it for a term to guard a system (J-13). *@
@@ -75,6 +76,11 @@
 </Section>
 }
 @code {
+    /* redrawn whenever the game changes, wherever the act was done (a confirm box, Undo, a report): a part with no changing parameter is
+       otherwise left as it was drawn (the persona loop, round 3, paradox 32: the Ledger's gifts stood stale after the library) */
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
     [Parameter] public EventCallback<string> OnGo { get; set; }
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     /* the system and term picked for a hire at peace, by company */

@@ -21,7 +21,10 @@ public static class Said
         Tie = "tie", ChargeSmall = "charge_small", ChargeGrave = "charge_grave", Besieged = "besieged", Steward = "steward", FallenHouse = "fallen_house",
         ActFell = "act_fell", EnemyDead = "enemy_dead", VentureHow = "venture_how", CrashOurs = "crash_ours",
         // round 3: who stood for the house at the hearing of the suit it won or lost
-        CourtPleader = "court_pleader";
+        CourtPleader = "court_pleader",
+        // round 3 (persona, paradox 40, reports that do not name their subject): the world ceded at a peace, kept; one of the house's
+        // worlds, by name, read live ("on one of your worlds" when the house had one)
+        CededWorld = "ceded_world", OurWorld = "our_world";
     /// <summary>The Imperial court's reports (ImperialCourt, round 2, F-01 and F-05): the consort at the monarch's shoulder, the monarch's
     /// regard of you, the place at court offered and the one after it, the rival's whisper, the proscription's list and your tie to the name on it.</summary>
     public const string CourtConsort = "court_consort", CourtRegard = "court_regard", CourtPlace = "court_place", CourtNext = "court_next",
@@ -32,7 +35,7 @@ public static class Said
     /// <summary>Every key a report may name: the kept and the live. The content validator reads it.</summary>
     public static readonly HashSet<string> Keys = new(StringComparer.Ordinal)
         { ChargeProved, ChargeProvedWho, ChargeProvedHouse, KinMade, Wants, WhipMotion, Corner, CornerUse, Skimmer, Crash, SeatedFriend, WhoFears, HullsLeft, Skimmed, DamagesPaid,
-          Tie, ChargeSmall, ChargeGrave, Besieged, Steward, FallenHouse, ActFell, EnemyDead, VentureHow, CrashOurs, CourtPleader,
+          Tie, ChargeSmall, ChargeGrave, Besieged, Steward, FallenHouse, ActFell, EnemyDead, VentureHow, CrashOurs, CourtPleader, CededWorld, OurWorld,
           CourtConsort, CourtRegard, CourtPlace, CourtNext, CourtRival, CourtList, CourtTie, CourtRose, CourtOffer };
 
     /// <summary>The charges a magistrate hears, small and grave (B-10: "it never says what he is accused of"), one chosen for the accused by a
@@ -68,6 +71,15 @@ public static class Said
             return m == null ? "" : $"“{YearMoments.MotionTitle(ctx.World, ctx.Content, YearMoments.SenateFor(ctx.Content), m)}”";
         },
         [Corner] = (ctx, _) => CornerOf(ctx.World) is { Length: > 0 } r ? Resource.Label(r) : "",
+        // one of the house's worlds, by name: the only one, or one chosen by the report, so the same report always names the same world
+        [OurWorld] = (ctx, _) =>
+        {
+            var mine = ctx.World.Protagonist?.HouseId; if (mine == null) return "";
+            var worlds = ctx.World.Holdings.Values.Where(h => h.OwnerId == mine && h.IsPlanet).OrderBy(h => h.Id, StringComparer.Ordinal).ToList();
+            if (worlds.Count == 0) return "";
+            uint hash = 2166136261; foreach (char ch in ctx.EventId ?? "") hash = (hash ^ ch) * 16777619;
+            return worlds[(int)(hash % (uint)worlds.Count)].Name;
+        },
         [CornerUse] = (ctx, _) => CornerOf(ctx.World) switch
         {
             Resource.Helium3 => "Every fleet that burns it depends on the house a little",
@@ -177,6 +189,14 @@ public static class Said
         return Live.TryGetValue(key, out var live) ? live(ctx, who) : "";
     }
 
+    /// <summary>The worlds ceded at a peace, as the report says them: "Castrum, a world of House Voss," or "Castrum and Vell, worlds of the
+    /// Reach,". The comma after closes the clause in the report's sentence.</summary>
+    public static string CededSays(IReadOnlyList<(string world, string from)> ceded)
+    {
+        if (ceded.Count == 1) return ceded[0].from.Length > 0 ? $"{ceded[0].world}, a world of {ceded[0].from}," : $"{ceded[0].world}, a world of the Reach,";
+        var names = ceded.Select(x => x.world).ToList();
+        return string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1] + ", worlds of the Reach,";
+    }
     /// <summary>Keeps a fact for the report the system is raising: of the house, or of one person (<paramref name="personId"/>).</summary>
     public static void Keep(World w, string key, string words, string? personId = null) => w.Facts[personId != null ? key + ":" + personId : key] = words;
 

@@ -1,4 +1,5 @@
 @inject GameClient G
+@implements IDisposable
 @using Praetoria.Core.Presentation
 @* Houses that want a loan now, and for what (docs/WEALTH.md, "Who would borrow"): "House Pike would borrow 3,000 to finish its
    shipyard", at the rate it bears, with a plate to lend it that much. On the Houses window as the houses to lend to, and on the
@@ -25,6 +26,11 @@
     </Section>
 }
 @code {
+    /* redrawn whenever the game changes, wherever the act was done (a confirm box, Undo, a report): a part with no changing parameter is
+       otherwise left as it was drawn (the persona loop, round 3, paradox 32: the Ledger's gifts stood stale after the library) */
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
     /// <summary>On the Exchange: said as house bonds.</summary>
     [Parameter] public bool Bonds { get; set; }
     [Parameter] public int Most { get; set; } = 6;

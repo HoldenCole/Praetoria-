@@ -1,5 +1,6 @@
 @using Praetoria.Core.Systems
 @inject GameClient G
+@implements IDisposable
 @* Schemes against a person (the persona playtest, round 1, I-18; docs/LIFE.md, "Schemes"): the Schemes tab of a person's card. What your
    agents are doing to them (its kind, how far it has gone as a meter, the years left, the chance it works, of its being traced and of its
    being found out this year) with a plate to call it off; a hold you have over them with a plate to call it in; then each scheme you
@@ -69,6 +70,11 @@
     </div>
 }
 @code {
+    /* redrawn whenever the game changes, wherever the act was done (a confirm box, Undo, a report): a part with no changing parameter is
+       otherwise left as it was drawn (the persona loop, round 3, paradox 32: the Ledger's gifts stood stale after the library) */
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
     [Parameter] public string PersonId { get; set; } = "";
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     private static string Glyph(string kind) => kind switch { SchemeSystem.Discredit => "scroll-quill", SchemeSystem.Befriend => "shaking-hands", SchemeSystem.Spy => "spyglass", SchemeSystem.Steal => "cargo-crate", _ => "padlock" };

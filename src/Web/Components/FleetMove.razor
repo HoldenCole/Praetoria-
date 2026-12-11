@@ -1,4 +1,5 @@
 @inject GameClient G
+@implements IDisposable
 @* The Move order on a fleet's card in Military (docs/MILITARY.md, "Orders and waypoints" and "Several jumps a year"): a destination from a
    list, or the map; stops on the way, each a leg it sails on from; and the staff's estimate before it is sent: every system on the route
    with who holds it, the danger there and the season it comes there (round 1, J-02), its readiness when it comes there and what has moved
@@ -123,6 +124,11 @@
     </div>
 }
 @code {
+    /* redrawn whenever the game changes, wherever the act was done (a confirm box, Undo, a report): a part with no changing parameter is
+       otherwise left as it was drawn (the persona loop, round 3, paradox 32: the Ledger's gifts stood stale after the library) */
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
     [Parameter, EditorRequired] public string FleetId { get; set; } = "";
     [Parameter] public EventCallback<string> OnGo { get; set; }
     private string _dest = "", _target = "", _then = "";

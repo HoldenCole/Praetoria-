@@ -906,7 +906,9 @@ What the five playtesters found wrong with the layout, and what stands now.
   stands, never stacked over it; a moment raised over the year in brief waits for it too.
 - **A moment waits** (N-11). While a moment of the year is unseen, End Year reads "See moment", with laurels for the hourglass and a
   glowing ring. Its tooltip says "A moment waits: see it", and pressing it brings the moment to the front, closing the profile, the
-  primer, the menu, the saves, the settings, a box, a report and an outcome over it. The year ends once the moment has been seen. The
+  primer, the menu, the saves, the settings, a box, a report and an outcome over it. The card then says it holds the year
+  (`[data-moment-holds]`, round 3, paradox 34), and once the last card is closed the year goes on to its end, as End Year was pressed
+  for, without the year in brief of the year before. The year ends once the moment has been seen. The
   question "A moment of the year waits" is gone.
 - **Captions and chips** (N-16, N-17, N-19, N-20). A moment card's caption breaks only between its parts ("House Brannock · your enemy ·
   died at 62"). A result chip of nought is not drawn, and the overflow chip reads "3 more" in a dashed style of its own

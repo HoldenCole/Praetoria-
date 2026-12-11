@@ -838,6 +838,12 @@
           "value": 1
         },
         {
+          "type": "fleetStrength",
+          "role": "self",
+          "op": "gte",
+          "value": 1
+        },
+        {
           "type": "worldFlag",
           "flag": "sails_answered",
           "value": false

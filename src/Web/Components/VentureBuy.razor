@@ -1,4 +1,5 @@
 @inject GameClient G
+@implements IDisposable
 @* Buying another house's venture: at what it asks, or by an offer below it (docs/PLAYTHROUGH.md, Medium, Money). One line of
    plates (docs/VISUAL_SYSTEM.md 4.11): Buy with the asking price on it, then an offer on the joined stepper, in credits, and its Offer plate; what
    each does and why it is refused is in its tooltip. Used wherever a venture of another house is shown: the Exchange's list, and a
@@ -36,6 +37,11 @@
 }
 
 @code {
+    /* redrawn whenever the game changes, wherever the act was done (a confirm box, Undo, a report): a part with no changing parameter is
+       otherwise left as it was drawn (the persona loop, round 3, paradox 32: the Ledger's gifts stood stale after the library) */
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
     [Parameter, EditorRequired] public string BusinessId { get; set; } = "";
     private int _offer;
 }

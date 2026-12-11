@@ -136,7 +136,8 @@ public static class HouseAims
                 int want = Math.Max(Base("career") + 1, 3);
                 string Rank(int r) => content.Careers.RankName(p.CareerTrack, r, w.Era) ?? $"a rank of {r}";
                 var fleet = w.Fleets.Values.Where(f => f.AdmiralId == p.Id).OrderBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
-                steps.Add(new GoalStep("Command a fleet", fleet != null || w.Service.Any(s => s.CommanderId == p.Id), fleet != null ? $"You command {fleet.Name}." : "Name yourself admiral of one of the house's fleets, or take a command by service.", "military"));
+                bool command = fleet != null || w.Service.Any(s => s.CommanderId == p.Id);
+                steps.Add(command ? new GoalStep("Command a fleet", true, fleet != null ? $"You command {fleet.Name}." : "You hold a command by service.", "military") : Goals.CommandStep(w, content, p));
                 int won = p.Life?.Deeds.Count(d => d.Kind == "victory") ?? 0;
                 steps.Add(new GoalStep("Win a battle", won > 0, won > 0 ? $"You have won {Counted.Of(won, "battle")}." : "You have won no battle yet.", "military"));
                 steps.Add(new GoalStep($"Rise to {Rank(want)}", p.CareerRank >= want, $"You are {Rank(p.CareerRank)}.", "character"));
