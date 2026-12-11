@@ -23,8 +23,12 @@ public static class LifeSystem
     /// <summary>The old enemy who died was of the family of the player's own spouse (the persona playtest, round 1, I-03: "The family of
     /// the dead is my wife's, and she now leads it"): the_enemy_is_dead_in_the_family is told in place of the_enemy_is_dead.</summary>
     public const string EnemyInLawFlag = "old_enemy_was_family";
+    /// <summary>The spouse's parent, sibling or grandparent has died (the persona loop, round 3: "her mother's death is a footnote"): with
+    /// "in_law_died:{id}" for whose death it was, read by a_death_in_their_family (content/events/in_laws.json) through the outlived
+    /// condition's mark, and kept through the next events phase.</summary>
+    public const string InLawDiedFlag = "in_law_died";
     private static readonly string[] TickFlags = { AilingFlag, FrailFlag, IllFlag, OldFriendFlag, OldEnemyFlag, ElderFlag };
-    private static readonly string[] DeedFlags = { WoundedNowFlag, FriendDiedFlag, EnemyDiedFlag, FuneralFlag, RetiredNowFlag, ElderPeaceFlag, EnemyInLawFlag };
+    private static readonly string[] DeedFlags = { WoundedNowFlag, FriendDiedFlag, EnemyDiedFlag, FuneralFlag, RetiredNowFlag, ElderPeaceFlag, EnemyInLawFlag, InLawDiedFlag };
 
     private static void Mark(World w, string flag) { w.WorldFlags.Add(flag); w.WorldCounters["mark:" + flag] = w.Turn; }
     /// <summary>How many times this elder has sat these two down: the second time is told as again (docs/EVENTS.md, fewer repeats).</summary>
@@ -196,10 +200,15 @@ public static class LifeSystem
         }
         Presentation.YearMoments.NoteFoe(w, c);   // the head's chief enemy dead is a moment of the year (the persona playtest, B-04)
         Presentation.YearMoments.NoteFallen(w, c);   // a death that changes the player's world, or of one the head had a tie with, and why (round 2, B-01)
-        // the spouse's parent, sibling or grandparent: told as the spouse takes it (round 3). A head of a house is told with the house's new
-        // head (HeadSystem.Passed), in one line
-        if (c.Id != p.Id && w.House(c.HouseId)?.HeadId != c.Id && Presentation.Ties.Grief(w, p, c) is { Length: > 0 } grief && DynastySystem.Spouse(w, p) is { } mourner)
-            w.Tell("info", grief, "person:" + mourner.Id, mourner.Id);
+        // the spouse's parent, sibling or grandparent: told as the spouse takes it, under the family's news and opening the spouse on the
+        // tree; a moment of the year when the head was close to the dead, and a report with a choice as the next year opens (round 3:
+        // "kin deaths as moments for the spouse"). A head of a house is told the same, and the house's new head after (HeadSystem.Passed)
+        if (c.Id != p.Id && Presentation.Ties.Grief(w, p, c) is { Length: > 0 } grief && DynastySystem.Spouse(w, p) is { } mourner)
+        {
+            w.Tell("info", grief, "dynasty:tree:" + mourner.Id, c.Id);
+            Presentation.YearMoments.NoteMourned(w, p, mourner, c, grief);
+            Mark(w, InLawDiedFlag); w.WorldFlags.Add(InLawDiedFlag + ":" + c.Id);
+        }
         if (c.Id == p.Id || p.Life == null) return;
         // an old friend lost is written into the life with whom it was, for the year's moments (docs/EVENTS.md, "The big moments")
         if (p.Life.Friends.TryGetValue(c.Id, out int since) && w.Turn - since >= OldTieYears)
@@ -241,6 +250,7 @@ public static class LifeSystem
         foreach (var f in TickFlags) w.WorldFlags.Remove(f);
         foreach (var f in DeedFlags) if (w.WorldFlags.Contains(f) && w.Counter("mark:" + f) < w.Turn - 1) { w.WorldFlags.Remove(f); w.WorldCounters.Remove("mark:" + f); }
         if (!w.WorldFlags.Contains(EnemyDiedFlag)) w.WorldFlags.RemoveWhere(f => f.StartsWith(EnemyDiedFlag + ":", StringComparison.Ordinal));   // whose death it was goes with the news of it
+        if (!w.WorldFlags.Contains(InLawDiedFlag)) w.WorldFlags.RemoveWhere(f => f.StartsWith(InLawDiedFlag + ":", StringComparison.Ordinal));
         var p = w.Protagonist; var house = p != null ? w.House(p.HouseId) : null;
         var officers = w.Offices.Select(o => o.CharacterId).ToHashSet();
 

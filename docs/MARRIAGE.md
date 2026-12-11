@@ -270,3 +270,24 @@ did not do.
   born"); "Marked as: wed" reads "married to Elara".
 
 Checked in `tests/R2PeopleMTests.cs`.
+
+## The suit as a scene (round 3, the family)
+
+The persona loop's third round asked for the proposal and its answer to read "as a scene with a speaking person, drawing on what the
+courtship did", and for the wedding to remember the courtship.
+
+- **The suit keeps its acts** (`Courtship.Acts`): each year's act, the year it was done, and which of its tellings the chronicle
+  used ("gift:12:2", the star charts in a cedar case). An undercut of a rival keeps whether it was traced. A save from before has none,
+  and reads as it did.
+- **The asking** (`SuitScenes.Asking`): the confirm before a match opens on the one who answers (the other house's head, or the one
+  courted where they head their own house), where they hear it, and what they say: the years of the suit, the two things it did they
+  remember best ("the evenings in the long gallery", "the plate, and the letter in your own hand", "the afternoon you spent in my
+  study"), and how they come to it ("Valeria made up her mind some time ago. I am only the last to be asked."; a traced undercut is
+  not forgotten). A suit another house brought has its envoy: "Marcus Lucent has come in person for the answer." The terms follow.
+- **The answer** (`SuitScenes.Answered`): said in the chronicle, in the third person, before the wedding line or after the refusal
+  ("“Not on these terms,” Marcus Lucent said, and had the door held."), and shown in the outcome box when the match is put.
+- **The day** (`SuitScenes.OnTheDay`, `MomentWords.OnTheDay`): the wedding card has the one married speaking of the thing the suit
+  did that they kept, or of the Academy year the two shared: "“I have kept every one of your letters,” Valeria says on the day. “You
+  are not to read them again.”" The wedding's fact keeps the acts and the rival (`courted:A:B` is "since|suitor|promised|acts|rival").
+
+Checked in `tests/R3FamilyTests.cs`.

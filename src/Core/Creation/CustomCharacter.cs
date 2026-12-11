@@ -474,7 +474,7 @@ public static class CharacterWorkshop
 
         var (total, _) = Cost(c, content);
         w.WorldFlags.Add(CustomFlag); if (c.Mode == CustomCharacter.Free) w.WorldFlags.Add(FreeFlag); w.WorldCounters[PowerCounter] = total;
-        if (c.Academy) AcademySystem.Enter(w);
+        if (c.Academy) { AcademySystem.Enter(w); CadetKin.Give(w, p, house); }   // who keeps the house while its head is a cadet (round 3)
         string line = $"{p.Name} of {house.Name} takes the stage: a character of the player's own making, {Rating(total)} at {total} points{(c.Mode == CustomCharacter.Free ? ", made without limits" : "")}.";
         w.Log(line);
         return line;

@@ -65,7 +65,7 @@ public static partial class YearMoments
         War = "war", Battle = "battle", Siege = "siege", WorldLost = "world_lost", SeatLost = "seat_lost", RankLost = "rank_lost", Suit = "suit",
         PeaceBroken = "peace_broken";
     /// <summary>Every kind, in the order a tie in weight is broken (the big moments of YearMoments.Big.cs among them).</summary>
-    public static readonly string[] Kinds = { Succession, Death, Reign, Knife, War, PeaceBroken, WarLost, WarWon, WarOver, Battle, SeatLost, Fallen, Consul, RankWon, BenchLed, Act, Marriage, Enemy, Ambition,
+    public static readonly string[] Kinds = { Succession, Death, Mourned, Reign, Knife, War, PeaceBroken, WarLost, WarWon, WarOver, Battle, SeatLost, Fallen, Consul, RankWon, BenchLed, Act, Marriage, Enemy, Ambition,
         Birth, RankLost, WorldLost, Friend, Election, Verdict, Siege, Suit, OfAge };
     /// <summary>At most this many moments of a year are opened as cards; the rest stay lines in the year in brief.</summary>
     public const int MaxCards = 3;
@@ -303,14 +303,14 @@ public static partial class YearMoments
                 int after = Math.Max(0, war.SinceYear - broken.EndedYear);
                 list.Add(new Moment(PeaceBroken, "war:" + foe.Id + ":" + war.Since, WarDeclared, "Peace broken", "The peace did not hold",
                     $"{figures} It breaks the peace made in year {broken.EndedYear}{(after == 0 ? ", the same year" : after == 1 ? ", a year before" : $", {Counted.Years(after)} before")}.{why}{stood}", "To arms", "crossed-sabres",
-                    Lead(foeHead, "head of " + foe.Name), new[] { new MomentFace(head.Id, "you") }, foe.Id,
+                    Lead(foeHead, Callbacks.Face(w, head, foeHead, "head of " + foe.Name)), new[] { new MomentFace(head.Id, "you") }, foe.Id,
                     foe.Id, YearInBrief.War, "warn", $"{foe.Name} broke the peace of year {broken.EndedYear} and declared war on your house again.", "military")
                 { Why = MomentWords.PeaceBrokenWhy(w, foe, foeHead, head, broken), When = war.Since * 10 + 5 });
                 continue;
             }
             list.Add(new Moment(War, "war:" + foe.Id + ":" + war.Since, WarDeclared, "War declared", $"{foe.Name} declares war",
                 figures + why + stood, "To arms", "crossed-sabres",
-                Lead(foeHead, "head of " + foe.Name), new[] { new MomentFace(head.Id, "you") }, foe.Id,
+                Lead(foeHead, Callbacks.Face(w, head, foeHead, "head of " + foe.Name)), new[] { new MomentFace(head.Id, "you") }, foe.Id,
                 foe.Id, YearInBrief.War, "warn", $"{foe.Name} declared war on your house.", "military")
             { Why = WarWhy(w, foe, foeHead, head), When = war.Since * 10 + 5 });
         }
@@ -322,7 +322,8 @@ public static partial class YearMoments
     private static string WarWhy(World w, House foe, Character? foeHead, Character head)
     {
         string why = MomentWords.WarWhy(w, foe, foeHead, head), thread = foeHead != null ? MomentWords.Thread(w, foeHead, head) : "";
-        return thread.Length > 0 && !why.Contains(thread, StringComparison.Ordinal) ? why + " " + thread : why;
+        why = thread.Length > 0 && !why.Contains(thread, StringComparison.Ordinal) ? why + " " + thread : why;
+        return Callbacks.War(w, head, foe, foeHead) is { Length: > 0 } tie ? why + " " + tie : why;   // who they are to you (round 3)
     }
 
     /// <summary>A house whose head has died or stood aside since the house's record last named one: the card says who leads it now, so the
@@ -490,7 +491,7 @@ public static partial class YearMoments
     /// died this year is still named so, though the marriage's record has gone with them.</summary>
     public static string Tie(World w, Character head, Character c) =>
         c.Id == head.Id ? "you" : Wed(w, head, c) ? (F(c) ? "your wife" : "your husband")
-        : Kinship.Of(w, head, c) is { Length: > 0 } kin ? kin
+        : Kinship.Of(w, head, c) is { Length: > 0 } kin ? kin.Replace("your spouse's", "your " + Pronoun.Spouse(head) + "'s")   // "your wife's mother" (round 3)
         : w.GetRelationship(head.Id, c.Id)?.Bond == BondType.Blood ? "of your blood" : "";
 
     private static IReadOnlyList<MomentFace> Lead(Character? c, string says) => c == null ? Array.Empty<MomentFace>() : new[] { new MomentFace(c.Id, says) };

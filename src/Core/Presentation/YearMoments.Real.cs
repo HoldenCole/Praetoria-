@@ -93,13 +93,14 @@ public static partial class YearMoments
             var against = m.Votes.Where(v => v.Value < 0).Select(v => w.House(v.Key)).Where(h => h != null).OrderByDescending(h => senate.Weight(w, h!.Id)).ThenBy(h => h!.Id, StringComparer.Ordinal).FirstOrDefault();
             var lead = ours ? Lead(head, "you · moved it") : (w.House(m.ProposerHouseId) is { } ph && Economy.HeadOf(w, ph) is { } phh ? Lead(phh, $"head of {ph.Name} · moved it for you") : Lead(head, "you"));
             var around = new List<MomentFace>(); if (!ours) around.Add(new MomentFace(head.Id, "you"));
-            if (against != null && Economy.HeadOf(w, against) is { } ah) around.Add(new MomentFace(ah.Id, $"head of {against.Name} · voted against"));
+            if (against != null && Economy.HeadOf(w, against) is { } ah) around.Add(new MomentFace(ah.Id, Callbacks.Face(w, head, ah, $"head of {against.Name} · voted against")));
             list.Add(new Moment(Act, "act:" + m.Id, ActCarried, "The Senate", ours ? "Your motion carries" : "Your motion carries, in another's name",
                 $"{title}: carried {m.ForWeight} to {m.AgainstWeight}{(ours ? "" : $", moved by {mover} in your name")}.{(m.Swing.Length > 0 ? $" {Cap(m.Swing)}." : "")}", "So be it", "columns",
                 lead, around, against?.Id ?? "",
                 house.Id, YearInBrief.Senate, "good", $"{title}, moved by {(ours ? "your house" : mover + " in your name")}: carried {m.ForWeight} to {m.AgainstWeight}.", "senate:chamber")
             {
-                Why = senate.Describe(w, m) + (against != null ? $" {against.Name} spoke against it, and was outvoted." : " Nobody of weight stood against it."),
+                Why = senate.Describe(w, m) + (against != null ? $" {Callbacks.Against(w, head, against)} spoke against it, and was outvoted." : " Nobody of weight stood against it.")
+                    + (w.House(m.TargetId) is { } aimed && aimed.Id != against?.Id && Callbacks.Vote(w, head, aimed, 0) is { Length: > 0 } aimedTie ? " " + aimedTie : ""),
                 CloseFrom = MomentWords.ActPool(m.Kind),   // a censure is not a law (round 2, B-07)
                 Figures = Figs(("for", m.ForWeight.ToString()), ("against", m.AgainstWeight.ToString())),
             });
@@ -127,13 +128,13 @@ public static partial class YearMoments
             string rank = content.Titles.NameOf(m.TitleId, w.Era), targetName = target?.Name ?? "the house";
             string title = m.Passed ? $"{targetName} is {rank}" : !w.IsImperium && Progression.Title.RankOf(m.TitleId) == AmbitionSystem.FirstCitizenRank ? "The Republic holds" : $"{targetName} is not raised";
             string count = $"{MotionTitle(w, content, senate, m)}: {(m.Passed ? "carried" : "thrown out")} {m.ForWeight} to {m.AgainstWeight}.";
-            var lead = Lead(theirHead, target != null ? $"head of {target.Name} · {(m.Passed ? rank + " now" : "refused")}" : "");
+            var lead = Lead(theirHead, Callbacks.Face(w, head, theirHead, target != null ? $"head of {target.Name} · {(m.Passed ? rank + " now" : "refused")}" : ""));
             list.Add(new Moment(Act, "act:" + m.Id, GreatVote, "The Senate", title, count, m.Passed ? "So be it" : "Let it stand", "columns",
                 lead, new[] { new MomentFace(head.Id, vote > 0 ? "you · voted for it" : vote < 0 ? "you · voted against it" : "you") }, m.TargetId,
                 house.Id, YearInBrief.Senate, vote == 0 ? "info" : m.Passed == vote > 0 ? "good" : "warn",
                 count[..^1] + (vote > 0 ? "; your house voted for it." : vote < 0 ? "; your house voted against it." : "."), "senate:chamber")
             {
-                Why = GreatVoteWhy(w, m, house, vote, spoke, side),
+                Why = GreatVoteWhy(w, m, house, vote, spoke, side) + (target != null && Callbacks.Vote(w, head, target, vote) is { Length: > 0 } tie ? " " + tie : ""),
                 CloseFrom = m.Passed ? MomentWords.GreatVoteCarried : MomentWords.GreatVoteHeld,
                 Figures = Figs(("for", m.ForWeight.ToString()), ("against", m.AgainstWeight.ToString())),
             });

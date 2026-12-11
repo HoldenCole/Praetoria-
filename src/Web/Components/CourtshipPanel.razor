@@ -250,9 +250,11 @@
     private void Wed(Courtship s, string dowry, string kids, bool willAgree)
     {
         var cmd = new SettleSuitCommand(G.World!.ProtagonistId, s.Id, SettleSuitCommand.Propose, dowry, kids);
-        if (!willAgree) { G.Execute(cmd); return; }
+        // the answer is said in the outcome box, as the one who gave it said it (round 3, family: "the proposal and its answer read as a scene")
+        const string told = "The answer to the match";
+        if (!willAgree) { G.ExecuteTold(cmd, told, "Put the match to them"); return; }
         var (title, body, yes) = CourtshipSystem.WeddingConfirm(G.World!, s, dowry, kids);
-        if (title.Length == 0) G.Execute(cmd); else G.AskDo(title, body, yes, cmd);
+        if (title.Length == 0) G.ExecuteTold(cmd, told, "Put the match to them"); else G.Ask(title, body, yes, () => G.ExecuteTold(cmd, told, yes), command: cmd);
     }
     /// <summary>How the table of prospects is sorted: "" the likeliest first, or house, skill, dowry, favour, family.</summary>
     private string _sort = "";

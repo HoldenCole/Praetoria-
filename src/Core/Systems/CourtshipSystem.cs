@@ -366,8 +366,9 @@ public static class CourtshipSystem
         "Word was put about against {R}'s suit, and it was traced to {SH}. {T}'s family did not like it.",
         "A story about {R} went round the dinners of the season, and came back with {SH}'s name on it. {T}'s family did not like it.",
     };
+    private static int Telling(Courtship c, string act, int turn, int n) => (int)(Hash(c.Id + ":" + act + ":" + turn) % (uint)n);
     private static string ActSays(World w, Courtship c, string act, string[] pool, Character s, Character t, Character? rival) =>
-        pool[(int)(Hash(c.Id + ":" + act + ":" + w.Turn) % (uint)pool.Length)]
+        pool[Telling(c, act, w.Turn, pool.Length)]
             .Replace("{SH}", w.House(s.HouseId)?.Name ?? s.Name).Replace("{TH}", w.House(t.HouseId)?.Name ?? "their house")
             .Replace("{S}", s.Name).Replace("{T}", t.Name).Replace("{R}", rival?.Name ?? "the other").Replace("{his}", Pronoun.His(s));
 
@@ -380,24 +381,24 @@ public static class CourtshipSystem
             case ActTime:
                 int gain = 6 + s.Skill("charisma") * 2 + (Spark(s.Id, t.Id) > 8 ? 3 : 0);
                 c.Favour = Math.Min(100, c.Favour + gain);
-                line = ActSays(w, c, act, TimeSays, s, t, null); break;
+                line = ActSays(w, c, act, TimeSays, s, t, null); c.Acts.Add($"{act}:{w.Turn}:{Telling(c, act, w.Turn, TimeSays.Length)}"); break;
             case ActGift:
                 w.TreasuryOf(s.Id)!.Credits -= GiftCredits;
                 if (!IsChildMatch(w, c)) c.Favour = Math.Min(100, c.Favour + 5);
                 c.Consent = Math.Min(100, c.Consent + 4);
-                line = ActSays(w, c, act, GiftSays, s, t, null); break;
+                line = ActSays(w, c, act, GiftSays, s, t, null); c.Acts.Add($"{act}:{w.Turn}:{Telling(c, act, w.Turn, GiftSays.Length)}"); break;
             case ActFamily:
                 var head = Head(w, s.HouseId) ?? s;
                 c.Consent = Math.Min(100, c.Consent + 6 + Math.Max(head.Skill("oratory"), head.Skill("diplomacy")) * 2);
                 // whose match it was, named (the persona playtest, B-22: "made the case for the match to House Ashkar" named nobody)
-                bool sat = Hash(c.Id + ":family:" + w.Turn) % 2 == 1;
+                bool sat = Hash(c.Id + ":family:" + w.Turn) % 2 == 1; c.Acts.Add($"{act}:{w.Turn}:{(sat ? 1 : 0)}");
                 line = head.Id == s.Id
                     ? (sat ? $"{head.Name} called on {w.House(t.HouseId)?.Name} in person and made {Pronoun.His(head)} own case for the match with {t.Name}, over a long afternoon." : $"{head.Name} made {Pronoun.His(head)} own case to {w.House(t.HouseId)?.Name} for the match with {t.Name}.")
                     : (sat ? $"{head.Name} dined with the head of {w.House(t.HouseId)?.Name} and spoke for {s.Name}'s match with {t.Name} between the courses." : $"{head.Name} made the case to {w.House(t.HouseId)?.Name} for {s.Name}'s match with {t.Name}."); break;
             default:
                 var actor = Head(w, s.HouseId) ?? s; var rival = w.Char(c.RivalId);
                 c.RivalStanding = Math.Max(0, c.RivalStanding - 10 - actor.Skill("intrigue") * 3);
-                bool exposed = Hash(c.Id + ":undermine:" + w.Turn) % 100 < Math.Max(5, 35 - actor.Skill("intrigue") * 6);
+                bool exposed = Hash(c.Id + ":undermine:" + w.Turn) % 100 < Math.Max(5, 35 - actor.Skill("intrigue") * 6); c.Acts.Add($"{act}:{w.Turn}:{(exposed ? 1 : 0)}");
                 if (exposed)
                 {
                     c.Consent = Math.Max(0, c.Consent - 10); Sour(w, rival, s, -25); Mark(w, ExposedFlag);
@@ -639,7 +640,9 @@ public static class CourtshipSystem
                 : $"Your heir is {heir.Name}, {Presentation.Kinship.Said(w, heir)}, until a child of yours is born.");
         }
         if (child) said.Add("They wed when both are of age.");
-        return (title, string.Join(" ", said), child ? "Make the promise" : you ? "Marry" : "Make the marriage");
+        // the asking as a scene, before the terms: who answers, and what they remember of the suit (round 3, family)
+        string scene = Presentation.SuitScenes.Asking(w, c);
+        return (title, (scene.Length > 0 ? scene + " " : "") + string.Join(" ", said), child ? "Make the promise" : you ? "Marry" : "Make the marriage");
     }
 
     /// <summary>Put the match to the other family. Agreed: a wedding, or a betrothal if either is a child. Refused: it costs a little
@@ -650,9 +653,12 @@ public static class CourtshipSystem
         if (!ok)
         {
             c.Consent = Math.Max(0, c.Consent - 5);
-            w.Log($"{w.House(t.HouseId)?.Name} would not agree to the match between {s.Name} and {t.Name} on the terms offered.");
+            // the answer as a scene, said by the one who gave it (round 3, family)
+            string no = Presentation.SuitScenes.Answered(w, c, false);
+            w.Log($"{w.House(t.HouseId)?.Name} would not agree to the match between {s.Name} and {t.Name} on the terms offered.{(no.Length > 0 ? " " + no : "")}");
             return false;
         }
+        if (Presentation.SuitScenes.Answered(w, c, true) is { Length: > 0 } yes) w.Log(yes);   // the yes, before the wedding line (round 3)
         if (IsChildMatch(w, c))
         {
             c.Betrothed = true; c.Dowry = dowry; c.ChildrenTo = childrenTo; c.RivalId = ""; c.RivalStanding = 0;
@@ -826,7 +832,7 @@ public static class CourtshipSystem
         }
         string courted = log ? CourtedSays(w, a, b) : "";   // the courtship the wedding ends, before its suits go (round 3)
         if (ourWedding && w.Courtships.Where(x => x.SuitorId == a.Id && x.TargetId == b.Id || x.SuitorId == b.Id && x.TargetId == a.Id).OrderBy(x => x.Since).FirstOrDefault() is { } suit)
-            w.Facts[CourtedFact + m.A + ":" + m.B] = $"{suit.Since}|{suit.SuitorId}|{(suit.Betrothed ? 1 : 0)}";   // for the wedding's card
+            w.Facts[CourtedFact + m.A + ":" + m.B] = $"{suit.Since}|{suit.SuitorId}|{(suit.Betrothed ? 1 : 0)}|{Presentation.SuitScenes.Keep(suit.Acts)}|{suit.RivalId}";   // for the wedding's card, with what the suit did (round 3)
         // every other suit for either hand is over
         w.Courtships.RemoveAll(c => c.SuitorId == a.Id || c.SuitorId == b.Id || c.TargetId == a.Id || c.TargetId == b.Id);
         foreach (var c in w.Courtships.Where(c => c.RivalId == a.Id || c.RivalId == b.Id)) { c.RivalId = ""; c.RivalStanding = 0; }

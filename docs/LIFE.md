@@ -74,6 +74,25 @@ When one of the house dies they are buried, and what is said over them is made f
 what they were called, the two or three things of most weight they did, who stood at the grave, and a last line from
 their nature or their renown. The last twelve are kept and shown on the Dynasty screen, with the health of the living.
 
+## Deaths in your spouse's family
+
+When your spouse's parent, brother, sister or grandparent dies (round 3, the family: "kin deaths as moments for the spouse"), it is
+the spouse's loss, told in the spouse's terms and never as a change in a regard figure:
+
+- **The news, at once** (`LifeSystem.Died`, `Ties.Grief`): "Octavia Lucent, your wife's mother, is dead at 71. Valeria has lost her
+  mother. She keeps the last letter from her mother on the desk, unanswered, and nobody moves it." It is about the one who died, and
+  opens your spouse on the family tree; the year in brief has it under the Family heading. A head of a house who dies is told the
+  same way, and the line about the new head names who both of them are to you.
+- **A report, the next year** (`a_death_in_their_family`, `content/events/in_laws.json`): your spouse asks, in one of three
+  versions, whether you will come to the funeral. Go with them (1 clout; the marriage warms, they think better of you), write to
+  the family in your own hand, or keep to the house's business (the marriage cools). It reads the deed flag `in_law_died` and binds
+  the dead by `in_law_died:{id}` (an `outlived` condition with `"mark": "in_law_died"`); the fact `mourned_kin` says "Valeria's
+  mother".
+- **A card, only where you were close** (`YearMoments.Kin.cs`, `Ties.CloseTo`): a friend of record, a mentor or protégé, one sworn
+  to you, or one you thought the world of. Quiet otherwise. "In mourning: Valeria has lost her mother", the dead in grey and your
+  spouse beside you, with why: "She had been your friend for nine years, and not only as your wife's mother: you will miss her more
+  than you have said." A death that has its own card (a consul, the head of the bench) says the spouse's grief on that card instead.
+
 ## Where it is
 
 - **Character sheet:** a Life panel. Your health against what your age allows, your renown and name, old friends and
@@ -83,7 +102,7 @@ their nature or their renown. The last twelve are kept and shown on the Dynasty 
 ## Events
 
 Seven, in `content/events/life.json`: the wound; the physicians' verdict; an old friend; a friend is buried; the enemy is
-dead; a death in the house; the elder at the table.
+dead; a death in the house; the elder at the table. One in `content/events/in_laws.json`: a death in the spouse's family.
 
 ## For content
 

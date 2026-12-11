@@ -241,7 +241,7 @@ public static partial class LadderSystem
         return b.Kind switch
         {
             Hearing => HearingSays(w, policy, b),   // a case, a telling and the gallery (LadderSystem.Hearing.cs; the persona loop, round 3)
-            Appeal => $"{a} appeals against the ruling {w.Char(b.SubjectId)?.Name ?? "a praetor"} gave for {bn} last year. On the plain reading of the law, {a} was in the right.",
+            Appeal => $"{AppealSide(w, b, b.HouseA, a)} appeals against the ruling {w.Char(b.SubjectId)?.Name ?? "a praetor"} gave for {AppealSide(w, b, b.HouseB, bn)} last year. On the plain reading of the law, {a} was in the right.",
             Charge => ChargeSays(w, b),
             Desk => "The year's returns from the house's region cross your desk. How they are assessed, and how hard they are collected, is the administration's to say, and this year the administration is you.",
             Posting => "You have a rank and no fleet under you this year. The service finds work for officers ashore, and lets one of your standing choose it.",

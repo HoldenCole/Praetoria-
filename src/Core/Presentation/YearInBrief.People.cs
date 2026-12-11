@@ -24,7 +24,10 @@ public static partial class YearInBrief
             if (w.Char(key[YearMoments.TieDiedPrefix.Length..]) is not { Alive: false } dead) continue;
             if (w.WorldCounters.ContainsKey(YearMoments.ChiefFoeDiedPrefix + dead.Id)) continue;   // the enemy's own moment says it
             if (p.Life?.Deeds.Any(d => d.Kind == "friend" && d.About == dead.Id && d.Turn == year) == true) continue;   // and the old friend's
+            if (YearMoments.WasMourned(w, dead.Id)) continue;   // and a death in the spouse's family, told as the family's news (round 3)
             string why = YearMoments.DiedWhy(w, dead, p), of = w.House(dead.HouseId) is { } theirs ? " of " + theirs.Name : "";
+            // with no reason between you, who they were to you, as it was kept when they died ("of your year at the Academy")
+            if (why.Length == 0 && w.Facts.TryGetValue(YearMoments.DiedTieFact + dead.Id, out var tie) && tie.Length > 0) why = tie;
             yield return new BriefLine(People, "info", $"{dead.Name}{of}{(why.Length > 0 ? ", " + why + "," : "")} died at {dead.Age}.", "person:" + dead.Id, dead.Id);
         }
         // the slights of the year: each is kept on both sides with the same words, so it is told once, from the side of the one slighted

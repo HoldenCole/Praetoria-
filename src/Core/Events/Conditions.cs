@@ -236,12 +236,16 @@ public sealed class BuriedCondition : ICondition
 /// <summary>The old enemy of the player whose death is this year's news (docs/LIFE.md, "Old friends and old enemies"): with <see cref="BuriedCondition"/>,
 /// the only way a role binds the dead. The Binder draws such a role from the deaths LifeSystem marks, without the dice, so the report of an
 /// enemy's death can name the dead and say him or her of them (the persona loop, round 2, A-01: "arranged against them" of Rowena Thalen).
-/// JSON: { "type": "outlived", "role": "dead" }.</summary>
+/// JSON: { "type": "outlived", "role": "dead" }. With <c>"mark"</c>, the deaths of another kind that a system marks the same way
+/// ("{mark}:{id}" among the world's flags): <c>"in_law_died"</c>, the spouse's parent, sibling or grandparent (LifeSystem.InLawDiedFlag;
+/// the persona loop, round 3: "her mother's death is a footnote").</summary>
 public sealed class OutlivedCondition : ICondition
 {
     public string Role { get; }
-    public OutlivedCondition(string role) { Role = role; }
-    public bool Evaluate(EvalContext ctx) => ctx.Actor(Role) is { Alive: false } c && ctx.World.WorldFlags.Contains(Systems.LifeSystem.EnemyDiedFlag + ":" + c.Id);
+    /// <summary>The flag the deaths are marked under; the old enemy's by default.</summary>
+    public string Mark { get; }
+    public OutlivedCondition(string role, string? mark = null) { Role = role; Mark = string.IsNullOrEmpty(mark) ? Systems.LifeSystem.EnemyDiedFlag : mark; }
+    public bool Evaluate(EvalContext ctx) => ctx.Actor(Role) is { Alive: false } c && ctx.World.WorldFlags.Contains(Mark + ":" + c.Id);
 }
 
 /// <summary>Does the role hold the office named (docs/CONTENT_GUIDE.md, "office")? So that a role named for an office binds to whoever really

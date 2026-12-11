@@ -121,9 +121,10 @@ public static class HeadSystem
         var made = InheritedRegard.Pass(w, old, now);
         if (w.Protagonist is not { } p) return;
         int was = w.GetRelationship(old.Id, p.Id)?.Disposition ?? 0, stands = w.GetRelationship(now.Id, p.Id)?.Disposition ?? 0;
-        // the old head was the spouse's parent, sibling or grandparent: the death is told as the spouse takes it first, then the house (round 3)
+        // the old head was the spouse's parent, sibling or grandparent: the spouse's loss is the family's news (LifeSystem.Died, round 3);
+        // here the house, with who each of them is to you
         string grief = old.Alive ? "" : Presentation.Ties.Grief(w, p, old);
-        if (grief.Length > 0) line = grief + $" {now.Name}{(Presentation.Ties.Closest(w, p, now) is { Length: > 0 } nt ? ", " + nt + "," : "")} now leads {h.Name}.";
+        if (grief.Length > 0) line = $"{Presentation.Ties.Named(w, p, old)} is dead, and {Presentation.Ties.Named(w, p, now)} now leads {h.Name}.";
         if (was == 0 && grief.Length == 0 && !w.Dealings.Any(d => d.FromHouseId == h.Id || d.ToHouseId == h.Id)) return;
         // both named once already in the line before: "the new head" and "the old", never the two names again (round 3)
         string where = $" You stand at {Counted.Figure(stands)} with the new head, where the old stood at {Counted.Figure(was)} toward you.";

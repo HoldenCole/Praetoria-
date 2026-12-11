@@ -53,9 +53,9 @@ public static class Binder
                 continue;
             }
             // the old enemy whose death is the year's news (OutlivedCondition): drawn from the deaths marked, in the order of their ids
-            if (role.Constraints.Any(k => k is OutlivedCondition o && o.Role == role.Name))
+            if (role.Constraints.OfType<OutlivedCondition>().FirstOrDefault(o => o.Role == role.Name) is { } outlived)
             {
-                string mark = Systems.LifeSystem.EnemyDiedFlag + ":";
+                string mark = outlived.Mark + ":";
                 var foe = world.WorldFlags.Where(f => f.StartsWith(mark, StringComparison.Ordinal)).OrderBy(f => f, StringComparer.Ordinal)
                     .Select(f => world.Char(f[mark.Length..])).FirstOrDefault(c => c is { Alive: false } && !used.Contains(c.Id) && AllHold(role.Constraints, new EvalContext(world, binding.With(role.Name, c.Id), rng)));
                 if (foe == null) return null;

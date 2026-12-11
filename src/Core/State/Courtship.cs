@@ -52,6 +52,10 @@ public sealed class Courtship
     public int DowrySum { get; set; }
     /// <summary>The year <see cref="DowrySum"/> was set.</summary>
     public int DowrySetIn { get; set; }
+    /// <summary>The year's acts given to the suit, in the order done: "act:year:telling" ("gift:12:2"), the telling being which of the
+    /// act's lines the chronicle used (1 for a rival undercut that was traced). Read by the proposal and the wedding day, which remember
+    /// them (Presentation.SuitScenes). Empty in a save from before they were kept.</summary>
+    public List<string> Acts { get; set; } = new();
 }
 
 /// <summary>

@@ -19,7 +19,10 @@ How the cadet came to the gates (`World.Came`, the scenario's `came`) is the fir
 other starts show their past on the start plate (round 3: "the best opening paragraph in the start, hidden in a tab I found after
 passing out"); it stays under the You window after. The Academy's cadet is not alone without a word why: the paragraph names the
 parents, Aulus and Livia Vega, both dead, and the old steward who has kept Tessaly and signed for the cadet since, and the cadet's
-parentage says "the only child of the late Aulus and Livia Vega".
+parentage says "the only child of the late Aulus and Livia Vega". A cadet of the player's own making with no living parent of the
+house is given the same (`Creation/CadetKin.cs`): a paragraph after the background's words naming the dead parents where the tree has
+them, else the house's old steward who signed what a child could not, or one of the Academy's places for the heirs of houses with
+nobody left to pay; and, with no parents on the tree, "the last of House Vey, orphaned young", which the tree shows under Born.
 
 ## The year
 - **Four terms.** `TurnController.BeginTurn` and `EndTurn` call `AcademySystem.BeginTerm` and `EndTerm` in place of

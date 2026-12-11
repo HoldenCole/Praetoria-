@@ -23,7 +23,7 @@ public static partial class YearMoments
     /// <summary>The keys a death beyond the house is kept under, each with the year it is written under (<see cref="World.YearOfRecord"/>):
     /// one that changes the player's world (<see cref="FallenPrefix"/>, with its role and the dead's regard of the head), and one the head
     /// had a recorded tie with (<see cref="TieDiedPrefix"/>). The reason between them is kept in <see cref="World.Facts"/>.</summary>
-    public const string FallenPrefix = "fallen:", FallenAsPrefix = "fallen_as:", FallenRegardPrefix = "fallen_regard:", TieDiedPrefix = "tie_died:", DiedWhyFact = "died_why:", DiedGrudgeFact = "died_grudge:";
+    public const string FallenPrefix = "fallen:", FallenAsPrefix = "fallen_as:", FallenRegardPrefix = "fallen_regard:", TieDiedPrefix = "tie_died:", DiedWhyFact = "died_why:", DiedGrudgeFact = "died_grudge:", DiedTieFact = "died_tie:";
 
     /// <summary>Called as anyone dies (LifeSystem.Died), before the house lets their posts go: one who changes the player's world is kept for
     /// the year's moments, and one the head had a recorded tie with for a line under The people; for both, the reason between them in words.</summary>
@@ -35,8 +35,9 @@ public static partial class YearMoments
         int role = heads && ThroneSystem.Emperor(w)?.Id == house!.Id ? AsEmperor
             : w.Offices.FirstOrDefault(o => o.CharacterId == dead.Id && o.OfficeId.StartsWith("consul", StringComparison.Ordinal)) is { } chair ? (chair.SinceTurn >= w.Turn ? AsConsulElect : AsConsul)   // chosen at the count they died at: never sat (round 3)
             : heads && FactionSystem.Of(w, p.HouseId) is { } f && f.LeaderHouseId == house!.Id ? AsBenchLeader : 0;
-        string why = Reasons.Clause(w, dead, p), grudge = MomentWords.Grudge(w, dead, p);
-        bool tied = why.Length > 0 || (p.Life != null && (p.Life.Friends.ContainsKey(dead.Id) || p.Life.Enemies.ContainsKey(dead.Id)));
+        string why = Reasons.Clause(w, dead, p), grudge = MomentWords.Grudge(w, dead, p), tie = Ties.Worth(w, p, dead);
+        bool tied = why.Length > 0 || tie.Length > 0 || (p.Life != null && (p.Life.Friends.ContainsKey(dead.Id) || p.Life.Enemies.ContainsKey(dead.Id)));
+        if (tie.Length > 0) w.Facts[DiedTieFact + dead.Id] = tie;   // who they were to you, kept as they die (round 3: the Academy year, kin by marriage)
         if (role > 0)
         {
             w.WorldCounters[FallenPrefix + dead.Id] = year; w.WorldCounters[FallenAsPrefix + dead.Id] = role;
@@ -61,7 +62,7 @@ public static partial class YearMoments
         {
             string id = key[(key.IndexOf(':') + 1)..];
             w.WorldCounters.Remove(key); w.WorldCounters.Remove(FallenAsPrefix + id); w.WorldCounters.Remove(FallenRegardPrefix + id);
-            w.Facts.Remove(DiedWhyFact + id); w.Facts.Remove(DiedGrudgeFact + id);
+            w.Facts.Remove(DiedWhyFact + id); w.Facts.Remove(DiedGrudgeFact + id); w.Facts.Remove(DiedTieFact + id);
         }
     }
 
@@ -89,9 +90,9 @@ public static partial class YearMoments
             string ofHouse = theirs != null ? " of " + theirs.Name : "";
             list.Add(new Moment(Fallen, "fallen:" + dead.Id, role == AsEmperor ? EmperorDies : GreatDies, "A death in the Reach", title,
                 $"{dead.Name}{ofHouse}, {what}, died at {dead.Age}.{leads}{stood}", "Let it pass", "candle-light",
-                new[] { new MomentFace(dead.Id, Join(role == AsEmperor ? emperor : role == AsConsul ? "consul" : role == AsConsulElect ? "consul-elect" : "leader of " + bench, $"died at {dead.Age}")) }, around, dead.HouseId,
+                new[] { new MomentFace(dead.Id, Callbacks.Face(w, head, dead, Join(role == AsEmperor ? emperor : role == AsConsul ? "consul" : role == AsConsulElect ? "consul-elect" : "leader of " + bench, $"died at {dead.Age}"))) }, around, dead.HouseId,
                 dead.Id, YearInBrief.People, "warn", $"{dead.Name}{ofHouse}, {what}, died at {dead.Age}.{leads}", "person:" + dead.Id)
-            { Why = FallenWhy(w, dead, next, was, now, role), Seq = DiedSeq(w, dead) });
+            { Why = FallenWhy(w, dead, next, was, now, role) + (MournedSays(w, head, dead) is { Length: > 0 } grief ? " " + grief : ""), Seq = DiedSeq(w, dead) });   // and the spouse's loss, where it was the spouse's kin (round 3)
         }
     }
 
@@ -175,6 +176,7 @@ public static partial class YearMoments
     {
         FallenGreat(w, head, house, year, list);
         BenchWonCard(w, content, head, house, year, list);
+        MournedCards(w, head, house, year, list);   // a death in the spouse's family, of one the head was close to (YearMoments.Kin.cs; round 3)
     }
 }
 

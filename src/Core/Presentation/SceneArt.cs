@@ -84,7 +84,7 @@ public static class SceneArt
     /// under its dome of stars for a count, an act and an election, and the court for a verdict.</summary>
     public static string ForMoment(string kind) => kind switch
     {
-        YearMoments.Succession or YearMoments.Death or YearMoments.Friend => "funeral",
+        YearMoments.Succession or YearMoments.Death or YearMoments.Friend or YearMoments.Mourned => "funeral",
         YearMoments.Birth or YearMoments.OfAge => "family",
         YearMoments.Marriage => "feast",
         YearMoments.War or YearMoments.Battle or YearMoments.Siege or YearMoments.WarLost => "battle",
@@ -118,7 +118,7 @@ public static class SceneArt
         YearMoments.WarLost => new[] { "battle", "battle-3", "funeral-2" },
         YearMoments.WarOver => new[] { "treaty-room", "victory-3", "gallery-moon" },
         YearMoments.Birth or YearMoments.OfAge => new[] { "family", "birth-2", "birth-3" },
-        YearMoments.Death or YearMoments.Succession or YearMoments.Friend => new[] { "funeral", "funeral-2", "funeral-3" },
+        YearMoments.Death or YearMoments.Succession or YearMoments.Friend or YearMoments.Mourned => new[] { "funeral", "funeral-2", "funeral-3" },
         YearMoments.Marriage => new[] { "feast", "wedding-2", "wedding-3" },
         YearMoments.Election or YearMoments.RankLost => new[] { "senate-dome", "election-2", "hall-ring" },
         YearMoments.RankWon => new[] { "honours", "hall-ring", "honours-2" },

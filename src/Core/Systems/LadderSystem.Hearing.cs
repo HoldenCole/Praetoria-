@@ -167,13 +167,21 @@ public static partial class LadderSystem
     {
         var k = CaseOf(b); var (claimants, house, _) = Sides(w, b);
         string winner = forHouse ? house : claimants, against = bent ? ", against the plain reading of the law" : "";
+        // what the house is to the judge, where it is anything, in the third person (round 3: "Ruled against House Lucent, my wife's
+        // mother's house, on the bench; the card did not know")
+        string tie = w.House(b.HouseA) is { } h ? Ties.Third(Ties.HouseWords(w, judge, h), judge) : "", named = tie.Length > 0 ? $"{house}, {tie}," : house;
         return (Hash(b.Id + ":line") % 3) switch
         {
-            0 => $"{judge.Name}, on the bench, hears {claimants} against {house} over {k.Short}, and finds for {winner}{against}.",
-            1 => $"{Cap(claimants)} bring {house} before {judge.Name} over {k.Short}; {Pronoun.He(judge)} finds for {winner}{against}.",
-            _ => $"{judge.Name} finds for {winner}{against}, in the matter of {claimants} against {house}: {k.Short}.",
+            0 => $"{judge.Name}, on the bench, hears {claimants} against {named} over {k.Short}, and finds for {winner}{against}.",
+            1 => $"{Cap(claimants)} bring {named} before {judge.Name} over {k.Short}; {Pronoun.He(judge)} finds for {winner}{against}.",
+            _ => $"{judge.Name} finds for {winner}{against}, in the matter of {claimants} against {house}{(tie.Length > 0 ? ", " + tie : "")}: {k.Short}.",
         };
     }
+
+    /// <summary>A house on one side of an appeal, as the judge reads it: its name, and what it is to the judge where it is anything ("House
+    /// Lucent, your wife's family,").</summary>
+    private static string AppealSide(World w, OfficeBusiness b, string houseId, string name) =>
+        w.Char(b.HolderId) is { } judge && w.House(houseId) is { } h && Ties.HouseWords(w, judge, h) is { Length: > 0 } t ? $"{name}, {t}," : name;
 
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 }

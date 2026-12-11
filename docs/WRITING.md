@@ -118,6 +118,27 @@ card said it: the gallery at a hearing, the praetor who hears your suit, the sui
 first left out of a count ("the first left out was Valeria Vega, your wife, with 9"), the names of a count in the year in brief. In
 a list of names (`Ties.Worth`) only a tie of record is said, never a bare "no friend of yours".
 
+**The callbacks** (`Presentation/Callbacks.cs`; the persona loop, round 3, the family): the game remembering who people are. Where a
+generated card names a person or a house the head has a true tie to, it says the tie, and says nothing for a stranger.
+
+- **A house** (`Ties.HouseWords`, `HouseNamed`): "House Lucent, your wife's family,", "your old enemy's house", "your friend Pell's
+  house", "a house of your year at the Academy". Said on the bench (the hearing's chronicle line, in the third person through
+  `Ties.Third`: "his wife's family"; the appeal), the vote on a house and the motion carried against yours.
+- **A person** (`Callbacks.Face`): under every face on the war, the count, the vote and the death cards, the tie first: "your wife's
+  brother · head of House Lucent".
+- **The count** (`Callbacks.InTheCount`): one of yours who stood in the same count: "Your wife stood in the same count and came
+  third, with 14: one vote short of the last seat." A spouse who lost by a little says so on the steps.
+- **The war** (`Callbacks.War`): a war declared by the spouse's family is the spouse's scene ("Valeria reads the declaration twice,
+  and goes up to her rooms without a word"); a year-mate, a friend, an oath or a mentor who declares is named as one.
+- **A death in the spouse's family** is the spouse's moment (`YearMoments.Kin.cs`; docs/LIFE.md, "Deaths in your spouse's family").
+
+**The suit as a scene** (`Presentation/SuitScenes.cs`): a courtship keeps the acts it was given (`Courtship.Acts`), so the one who
+answers remembers them. The confirm before a match opens on the other house's head, or the one courted, hearing the terms and saying
+what the suit did: "“Three years,” Marcus says. “The star charts in the cedar case, which hang in our hall, and the evenings in the long
+gallery. I am only the last to be asked.”" The answer is spoken in the chronicle, and said in the outcome box: "“Not on these terms,”
+Marcus Lucent said, and had the door held." The wedding card has the one married remembering the suit on the day: "“Our hall still
+has your star charts in it,” Valeria says at the wedding breakfast."
+
 **The chronicle's headline** (`ChronicleNotable.Weight`, `Headline`): the lede of the Chronicle says the year's weightiest line, not
 its last: a death, then a war or a peace, then a conviction, a birth or a wedding, an office or a succession, then a line a report
 wrote, an ordinary line, and a routine verdict or a receipt last ("finds for", "pays").

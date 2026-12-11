@@ -180,14 +180,14 @@ public static partial class YearMoments
             {
                 var next = rivals.Where(x => !x.Won).OrderByDescending(x => x.Votes).ThenBy(x => x.CharacterId, StringComparer.Ordinal).FirstOrDefault();
                 var around = new List<MomentFace>();
-                if (next != null && w.Char(next.CharacterId) is { } beaten) around.Add(new MomentFace(beaten.Id, Join(w.House(beaten.HouseId)?.Name ?? "", "not chosen")));
+                if (next != null && w.Char(next.CharacterId) is { } beaten) around.Add(new MomentFace(beaten.Id, Callbacks.Face(w, head, beaten, Join(w.House(beaten.HouseId)?.Name ?? "", "not chosen"))));
                 if (!you) around.Add(new MomentFace(head.Id, "you"));
                 list.Add(new Moment(Election, "election:" + c.CharacterId + ":" + c.RungId + ":" + c.Turn, you ? HeadElected : KinElected, "The count",
                     you ? $"You are elected {office}" : $"{(tie.StartsWith("your ", StringComparison.Ordinal) ? Cap(tie) : who.Name)} is elected {office}",
                     $"The count is in: {(you ? "you were" : who.Name + " was")} chosen {office} with {Counted.Of(c.Votes, "vote")}{ElectedPlace(w, c, rivals, next)}.", "Take the oath", "vote",
                     new[] { new MomentFace(who.Id, Join(you ? "you" : tie, "elected " + office)) }, around, "",
                     who.Id, YearInBrief.Senate, "good", $"{who.Name} was elected {office}, with {Counted.Of(c.Votes, "vote")}.", "senate:ladder")
-                { Why = next != null && w.Char(next.CharacterId) is { } lost ? MomentWords.Thread(w, who, lost) : "",
+                { Why = string.Join(" ", new[] { next != null && w.Char(next.CharacterId) is { } lost ? MomentWords.Thread(w, who, lost) : "", you ? Callbacks.InTheCount(w, head, c, rivals) : "" }.Where(x => x.Length > 0)),
                   Figures = Figs(("votes", c.Votes.ToString()), ("next best", next != null ? next.Votes.ToString() : ""), ("stood", (rivals.Count + 1).ToString())) });
             }
             else
@@ -197,8 +197,9 @@ public static partial class YearMoments
                 list.Add(new Moment(Election, "election:" + c.CharacterId + ":" + c.RungId + ":" + c.Turn, HeadNotElected, "The count", "The count goes against you",
                     $"You stood for {office} and were not chosen, with {Counted.Of(c.Votes, "vote")}.{(chosen.Count > 0 ? $" Chosen: {names}{(chosen.Count > 2 ? $", and {Counted.Of(chosen.Count - 2, "other")}" : "")}." : "")}", "Bear it", "vote",
                     new[] { new MomentFace(head.Id, "you · not chosen") },
-                    chosen.Take(2).Select(x => w.Char(x.CharacterId)).Where(x => x != null).Select(x => new MomentFace(x!.Id, Join(w.House(x.HouseId)?.Name ?? "", "elected " + office))).ToList(), "",
-                    who.Id, YearInBrief.Senate, "info", $"{who.Name} stood for {office} and was not chosen, with {Counted.Of(c.Votes, "vote")}.", "senate:ladder"));
+                    chosen.Take(2).Select(x => w.Char(x.CharacterId)).Where(x => x != null).Select(x => new MomentFace(x!.Id, Callbacks.Face(w, head, x, Join(w.House(x.HouseId)?.Name ?? "", "elected " + office)))).ToList(), "",
+                    who.Id, YearInBrief.Senate, "info", $"{who.Name} stood for {office} and was not chosen, with {Counted.Of(c.Votes, "vote")}.", "senate:ladder")
+                { Why = Callbacks.InTheCount(w, head, c, rivals) });   // who of yours stood in it (round 3)
             }
         }
     }

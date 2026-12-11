@@ -125,6 +125,7 @@
                     </div>
                 </div>
                 @if (mother != null || father != null) { <div class="you-kv dy-kv"><span class="k">Child of</span><span class="v">@string.Join(" and ", new[] { father?.Name, mother?.Name }.Where(x => x != null))</span><span></span></div> }
+                else if (Kinship.ChildOfSays(w, fc) is { Length: > 0 } born) { <div class="you-kv dy-kv" data-parentage="@fc.Id"><span class="k">Born</span><span class="v">@Cap(born)</span><span></span></div> }
                 @if (sp != null) { <div class="you-kv dy-kv"><span class="k">Wed to</span><span class="v">@sp.Name@(sp.HouseId != fc.HouseId ? $" of {w.House(sp.HouseId)?.Name}" : "")</span><span></span></div> }
                 else if (fc.Alive && CourtshipSystem.PromisedSays(w, fc.Id) is { Length: > 0 } promisedSays) { <div class="you-kv dy-kv" data-promised="@fc.Id"><span class="k">Betrothed</span><span class="v">@promisedSays</span><span></span></div> }
                 @if (fc.NatureTraits.Count + fc.AptitudeTraits.Count > 0 || fc.Ambition.Length > 0)

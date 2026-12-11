@@ -132,7 +132,8 @@ File names don't matter to the engine (it loads every `*.json` in each dir); gro
   reported twice. The event window shows such a role's face in grey with the black ribbon, and the
   report's facts are what was said at the graveside. A role with an `outlived` condition on itself binds the
   player's old enemy whose death is the year's news (`the_enemy_is_dead`: `{dead.name} is dead, of nothing you
-  did`), so the report says him or her of the dead and never "them".
+  did`), so the report says him or her of the dead and never "them". With `"mark"` it binds the dead of another
+  deed instead: `"mark": "in_law_died"` binds one of the spouse's family who died this year (`a_death_in_their_family`).
 
 ### Choices
 - `requires` gates *visibility-as-enabled*: a failing requirement shows the choice **disabled** (the
@@ -246,6 +247,7 @@ that raised the report (`World.Facts`, `Said.Keep`), or read live from the world
 | `court_place`, `court_next` | the place at court a commission offers; the place after it and the regard it is given at | kept by the court |
 | `court_rival` | what the rival at court is saying of your house | kept by the court |
 | `court_list`, `court_tie` | the proscription's list, with its names; how you know the name at your gate | kept by the court |
+| `mourned_kin` (with `@role`) | one of the spouse's family who died, as the spouse's kin: "Valeria's mother" | live (`Ties.Mourned`) |
 
 The check refuses a fact with a key not in `Said.Keys`, a role the event did not declare, or no words after the bar.
 
@@ -378,7 +380,7 @@ AND). Comparison `op` ∈ `eq, neq, lt, lte, gt, gte` (symbols `==, !=, <, <=, >
 | `eventFired` | `event`, `value:bool` | has an event already fired this run? |
 | `inLine` | `role`, `vsRole`(default `self`), `value:bool` | does `role` stand in the line of succession to `vsRole`: of the same house, and not struck from the line unless nobody else is left? (docs/HOUSEHOLD.md, "Struck from the line") |
 | `buried` | `role`, `years`(default 1) | is `role` one of the player's house who died and was buried in the last `years` years? With `outlived`, the only conditions that bind the dead (see Roles & binding) |
-| `outlived` | `role` | is `role` the player's old enemy whose death is this year's news (`old_enemy_died`)? Binds the dead, as `buried` does |
+| `outlived` | `role`, `mark`(default `old_enemy_died`) | is `role` the one whose death is this year's news under the deed `mark` (the player's old enemy for `old_enemy_died`; one of the spouse's family for `in_law_died`)? Binds the dead, as `buried` does |
 | `office` | `role`(default `self`), `office`, `present:bool` | does the role hold that office now? `sovereign` (the head of the house on the throne; in the Republic the head of the house that holds the chair, the capital), `head` (the head of their own house), `consul` (either chair), `magistrate` (any rung of the ladder), `office` (any office of the Reach), `commander` (commands a fleet), or an office id (`admiral`, `treasurer`, `speaker`, `consul_senior`, `consul_junior`) or a rung (`quaestor`, `aedile`, `praetor`). A role named for an office binds by it, so it is always whoever really holds it |
 | `ventures` | `role`(default `self`), `op`, `value` | how many ventures the role's house owns: a card that speaks of the house's ventures requires one |
 | `topRank` | `role`(default `self`), `present:bool` | does the role stand on the top rung of the ladder of their own service? A card whose answer is a step up is gated on `present: false`. Read in an event's `when` or a choice's `requires` (a role's own `when` is read without the career ladders) |

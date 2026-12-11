@@ -121,6 +121,16 @@ public static class MomentWords
             "The steward puts off the dinner, and then the one after it.",
             "The household speaks of the dead in the present tense, and corrects itself.",
         },
+        // a death in the spouse's family, of one the head was close to (round 3; YearMoments.Kin.cs)
+        [YearMoments.Mourned] = new[]
+        {
+            "Two houses wear grey this month, and one of them is yours.",
+            "The funeral is in another house's hall, and you stand near the back of it.",
+            "Your children ask what they are to call the empty chair at their grandparents' table.",
+            "A letter in a hand you know comes after the funeral. It was written before.",
+            "The other house buries its own. Yours keeps the quiet.",
+            "There is a portrait to be hung, and nobody wants to say where.",
+        },
         [YearMoments.Succession] = new[]
         {
             "The house is yours. So is everything it owes.",
@@ -480,6 +490,7 @@ public static class MomentWords
             : th != null && th.Id != house.Id ? $"The match binds {house.Name} to {th.Name}{(m.Dowry > 0 ? ", and the dowry says how much each house wanted it" : "")}."
             : $"{Cap(who)} and {whom} are married within the house.";
         if (CourtedWhy(w, m, ours, theirs, you) is { Length: > 0 } courted) said += " " + courted;
+        if (OnTheDay(w, m, ours, theirs, you) is { Length: > 0 } day) said += " " + day;   // and the one married, remembering the suit (round 3)
         string thread = Thread(w, ours, theirs, theirs.Id); if (thread.Length == 0) thread = Thread(w, theirs, ours, ours.Id);
         return thread.Length > 0 ? said + " " + thread : said;
     }
@@ -488,7 +499,7 @@ public static class MomentWords
     /// children. "" where the wedding ended no suit the game kept.</summary>
     public static string CourtedWhy(World w, Marriage m, Character ours, Character theirs, bool you)
     {
-        if (!w.Facts.TryGetValue(CourtshipSystem.CourtedFact + m.A + ":" + m.B, out var kept) || kept.Split('|') is not [var sinceText, var suitorId, var promised] || !int.TryParse(sinceText, out int since)) return "";
+        if (!w.Facts.TryGetValue(CourtshipSystem.CourtedFact + m.A + ":" + m.B, out var kept) || kept.Split('|') is not [var sinceText, var suitorId, var promised, ..] || !int.TryParse(sinceText, out int since)) return "";
         if (promised == "1") return you ? $"You and {theirs.Name} were promised to each other as children." : $"{ours.Name} and {theirs.Name} were promised to each other as children.";
         int years = Math.Max(0, m.Since - since);
         bool weAsked = suitorId == ours.Id; var asker = weAsked ? ours : theirs; var asked = weAsked ? theirs : ours;
@@ -496,6 +507,12 @@ public static class MomentWords
         return years == 0 ? $"{who} first asked for {whom} the same year, and did not have to ask twice."
             : years == 1 ? $"{who} first asked for {whom} the year before."
             : $"{who} first asked for {whom} in year {since}, {Counted.Word(years)} years before, and kept asking.";
+    }
+    /// <summary>The wedding day remembering what the suit did (<see cref="SuitScenes.OnTheDay"/>), from the suit the wedding's fact kept.</summary>
+    public static string OnTheDay(World w, Marriage m, Character ours, Character theirs, bool you)
+    {
+        if (!w.Facts.TryGetValue(CourtshipSystem.CourtedFact + m.A + ":" + m.B, out var kept) || kept.Split('|') is not [var sinceText, _, "0", var acts, var rival] || !int.TryParse(sinceText, out int since)) return "";
+        return SuitScenes.OnTheDay(w, SuitScenes.Unkeep(acts), Math.Max(0, m.Since - since), ours, theirs, you, rival);
     }
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 

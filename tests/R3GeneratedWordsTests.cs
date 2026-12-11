@@ -73,10 +73,11 @@ public class R3GeneratedWordsTests
         Assert.True(Words(grief) > 20); Plain(grief);
         Assert.Equal("", Ties.Grief(w, me, Person(w, other, "t_stranger")));   // no kin of the wife: nothing
 
-        // told to the player as she dies, under the wife's card
+        // told to the player as she dies, about the one who died, and it opens the wife on the tree (round 3, family: the news is the
+        // dead sister's, so the year in brief and the kin-death card are one thing)
         int told = w.News.Count; var sister = Person(w, other, "t_wife_sister", "female", 40); sister.MotherId = mother.Id;
         sister.Alive = false; LifeSystem.Died(w, sister);
-        var line = Assert.Single(w.News.Skip(told), n => n.SubjectId == wife.Id);
+        var line = Assert.Single(w.News.Skip(told), n => n.SubjectId == sister.Id && n.Target == "dynasty:tree:" + wife.Id);
         Assert.Contains("your wife's sister", line.Text); Assert.Contains("has lost her sister", line.Text);
     }
 

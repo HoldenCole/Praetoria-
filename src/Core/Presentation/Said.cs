@@ -25,6 +25,9 @@ public static class Said
         // round 3 (persona, paradox 40, reports that do not name their subject): the world ceded at a peace, kept; one of the house's
         // worlds, by name, read live ("on one of your worlds" when the house had one)
         CededWorld = "ceded_world", OurWorld = "our_world";
+    /// <summary>What one who has died was to the player's spouse, in a word: "mother", "brother", "grandfather" (with @role, the dead; the
+    /// persona loop, round 3: a death in the spouse's family, a_death_in_their_family).</summary>
+    public const string MournedKin = "mourned_kin";
     /// <summary>The Imperial court's reports (ImperialCourt, round 2, F-01 and F-05): the consort at the monarch's shoulder, the monarch's
     /// regard of you, the place at court offered and the one after it, the rival's whisper, the proscription's list and your tie to the name on it.</summary>
     public const string CourtConsort = "court_consort", CourtRegard = "court_regard", CourtPlace = "court_place", CourtNext = "court_next",
@@ -36,7 +39,7 @@ public static class Said
     public static readonly HashSet<string> Keys = new(StringComparer.Ordinal)
         { ChargeProved, ChargeProvedWho, ChargeProvedHouse, KinMade, Wants, WhipMotion, Corner, CornerUse, Skimmer, Crash, SeatedFriend, WhoFears, HullsLeft, Skimmed, DamagesPaid,
           Tie, ChargeSmall, ChargeGrave, Besieged, Steward, FallenHouse, ActFell, EnemyDead, VentureHow, CrashOurs, CourtPleader, CededWorld, OurWorld,
-          CourtConsort, CourtRegard, CourtPlace, CourtNext, CourtRival, CourtList, CourtTie, CourtRose, CourtOffer };
+          CourtConsort, CourtRegard, CourtPlace, CourtNext, CourtRival, CourtList, CourtTie, CourtRose, CourtOffer, MournedKin };
 
     /// <summary>The charges a magistrate hears, small and grave (B-10: "it never says what he is accused of"), one chosen for the accused by a
     /// hash of who they are, so the same person is always charged with the same thing.</summary>
@@ -129,6 +132,7 @@ public static class Said
         [CourtPleader] = (ctx, _) => CourtPleaderSays(ctx.World),
         // who someone is to the head, as a sentence: "Oren is sworn to you.", "Marcus Vey called you a clerk's child, in year 4." (B-10, B-08)
         [Tie] = (ctx, c) => c != null && ctx.World.Protagonist is { } me ? Reasons.Sentence(ctx.World, c, me, ctx.Content) : "",
+        [MournedKin] = (ctx, c) => c != null && ctx.World.Protagonist is { } me && Ties.Mourned(ctx.World, me, c) is { } m ? TextRenderer.First(m.Spouse.Name) + "'s " + m.Rel : "",
         [ChargeSmall] = (_, c) => c != null ? ChargeOf(c, SmallCharges) : "",
         [ChargeGrave] = (_, c) => c != null ? ChargeOf(c, GraveCharges) : "",
         // the house's world under siege, by name: "Sorrow, the only world your house holds," (B-10: "my only world, unnamed")

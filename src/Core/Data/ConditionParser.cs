@@ -104,7 +104,7 @@ public static class ConditionParser
             case "buried":
                 return new BuriedCondition(Str(el, "role"), Int(el, "years", 1));
             case "outlived":
-                return new OutlivedCondition(Str(el, "role"));
+                return new OutlivedCondition(Str(el, "role"), OptStr(el, "mark", Systems.LifeSystem.EnemyDiedFlag));
             case "office":
                 return new OfficeCondition(OptStr(el, "role", "self"), Str(el, "office"), Bool(el, "present", true));
             case "ventures":

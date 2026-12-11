@@ -81,6 +81,47 @@ public static class Ties
         return best.c == null ? null : (best.c, best.t);
     }
 
+    /// <summary>What a whole house is to <paramref name="me"/>, as a phrase that stands after its name between commas ("House Lucent, your
+    /// wife's family, is before your bench"): by blood or marriage first ("your wife's family", "your mother's family", "your daughter's
+    /// house by marriage"), else by the one of it nearest you ("your old enemy's house", "your friend Pell's house", "a house of your year at
+    /// the Academy", "the house of your wife's uncle", "your mentor's house"). "" where nothing true ties it to you, or for your own house:
+    /// quiet otherwise (round 3, the reader of science fiction: "a ruling against the in-laws' house on the bench does not know they are
+    /// in-laws").</summary>
+    public static string HouseWords(World w, Character me, House? h)
+    {
+        if (h == null || h.Id == me.HouseId || World.Outsider(h.Id)) return "";
+        if (FamilyOf(w, me, h.Id) is { Length: > 0 } fam) return fam;
+        if (OfHouse(w, me, h) is not { } t || t.Tie.Words == "no friend of yours") return "";
+        var c = t.Who; var tie = t.Tie;
+        return tie.Kind switch
+        {
+            ChiefEnemy or Enemy => tie.Words + "'s house",
+            YearMate => "a house of your year at " + (w.Academy?.IsImperium == true ? "the Institute" : "the Academy"),
+            Friend => (tie.Words == "your old friend" ? "your old friend " : "your friend ") + c.Name.Split(' ')[0] + "'s house",
+            Mentor => tie.Words + "'s house",
+            Sworn => $"the house of {c.Name}, who is sworn to you",
+            Household => "",
+            _ => "the house of " + tie.Words,
+        };
+    }
+
+    /// <summary>A house's name with what it is to <paramref name="me"/> after it between commas, or the name alone: "House Lucent, your
+    /// wife's family," (<paramref name="more"/> false leaves off the closing comma, before a full stop or a colon).</summary>
+    public static string HouseNamed(World w, Character me, House h, bool more = true) =>
+        HouseWords(w, me, h) is { Length: > 0 } t ? $"{h.Name}, {t}{(more ? "," : "")}" : h.Name;
+
+    /// <summary>A tie said to the player ("your wife's family", "your old enemy", "of your year at the Academy") said of the player in the
+    /// third person, for a chronicle line, which never says "you": "his wife's family", "her old enemy", "of his year at the Academy".</summary>
+    public static string Third(string words, Character me)
+    {
+        if (words.Length == 0) return words;
+        string his = Pronoun.His(me), hers = Pronoun.Hers(me), him = Pronoun.Him(me);
+        return System.Text.RegularExpressions.Regex.Replace(words, @"\b(Your|your|yours|you)\b", m => m.Value switch
+        {
+            "Your" => Pronoun.HisCap(me), "your" => his, "yours" => hers, _ => him,
+        });
+    }
+
     /// <summary>What a house is to <paramref name="me"/> by blood or marriage: "your wife's family", "your mother's family"; "" for none.</summary>
     public static string FamilyOf(World w, Character me, string houseId)
     {
@@ -136,11 +177,21 @@ public static class Ties
     /// sentence of the spouse's, by a hash of the dead; "" where the dead is none of these, or the head has no living spouse.</summary>
     public static string Grief(World w, Character me, Character dead)
     {
-        if (DynastySystem.Spouse(w, me) is not { Alive: true } sp || sp.Id == dead.Id || dead.Id == me.Id) return "";
+        if (Mourned(w, me, dead) is not { } m) return "";
+        string tie = Closest(w, me, dead);
+        return $"{dead.Name}{(tie.Length > 0 ? ", " + tie + "," : "")} is dead at {dead.Age}. {m.Spouse.Name.Split(' ')[0]} has lost {Pronoun.His(m.Spouse)} {m.Rel}. {m.Says}";
+    }
+
+    /// <summary>Who mourns <paramref name="dead"/> in the head's house and as what: the head's living spouse, the dead as the spouse's
+    /// "mother", "brother" or "grandfather", and a sentence of how the spouse takes it, by a hash of the dead. Null where the dead is none
+    /// of the spouse's parents, siblings or grandparents, or the head has no living spouse.</summary>
+    public static (Character Spouse, string Rel, string Says)? Mourned(World w, Character me, Character dead)
+    {
+        if (DynastySystem.Spouse(w, me) is not { Alive: true } sp || sp.Id == dead.Id || dead.Id == me.Id) return null;
         bool parent = Parents(sp).Contains(dead.Id), sibling = Siblings(sp, dead), grand = Parents(sp).Select(w.Char).OfType<Character>().SelectMany(Parents).Contains(dead.Id);
-        if (!parent && !sibling && !grand) return "";
+        if (!parent && !sibling && !grand) return null;
         string rel = parent ? (F(dead) ? "mother" : "father") : sibling ? (F(dead) ? "sister" : "brother") : (F(dead) ? "grandmother" : "grandfather");
-        string his = Pronoun.His(sp), he = Pronoun.He(sp), He = Pronoun.HeCap(sp), first = sp.Name.Split(' ')[0];
+        string his = Pronoun.His(sp), he = Pronoun.He(sp), He = Pronoun.HeCap(sp);
         string[] pool =
         {
             $"{He} had the news before you did, and has hardly spoken since the courier left.",
@@ -149,9 +200,21 @@ public static class Ties
             $"{He} says {he} is quite well, and sits up past midnight with the old letters.",
             $"{He} asks for the dark coats to be brought out, and wears one for the rest of the year.",
         };
-        string says = pool[(int)(FaceCast.Hash(dead.Id + ":grief") % (uint)pool.Length)];
-        string tie = Closest(w, me, dead);
-        return $"{dead.Name}{(tie.Length > 0 ? ", " + tie + "," : "")} is dead at {dead.Age}. {first} has lost {his} {rel}. {says}";
+        return (sp, rel, pool[(int)(FaceCast.Hash(dead.Id + ":grief") % (uint)pool.Length)]);
+    }
+
+    /// <summary>Whether the head was close to one who has died, and in what words (round 3: "not a full card unless the head was close to
+    /// them"): a friend of record, a mentor either way, an oath, or one the head thought well of (<see cref="LifeSystem.FriendAt"/> or
+    /// more). "" where the head was not close: "She was your friend of nine years before she was your wife's mother."</summary>
+    public static string CloseTo(World w, Character me, Character dead)
+    {
+        if (me.Life != null && me.Life.Friends.TryGetValue(dead.Id, out int since))
+            return w.Turn - since >= 1 ? $"{Pronoun.HeCap(dead)} had been your friend for {(w.Turn - since == 1 ? "a year" : Counted.Word(w.Turn - since) + " years")}" : $"{Pronoun.HeCap(dead)} had become your friend";
+        if (me.MentorId == dead.Id) return $"{Pronoun.HeCap(dead)} had been your mentor";
+        if (dead.MentorId == me.Id) return $"{Pronoun.HeCap(dead)} had been your {(F(dead) ? "protégée" : "protégé")}";
+        if (w.GetRelationship(dead.Id, me.Id)?.Bond == BondType.Sworn || w.GetRelationship(me.Id, dead.Id)?.Bond == BondType.Sworn) return $"{Pronoun.HeCap(dead)} was sworn to you";
+        if (Opinion.Of(w, me.Id, dead.Id) >= LifeSystem.FriendAt) return $"You had come to think the world of {Pronoun.Him(dead)}";
+        return "";
     }
 
     /// <summary>Whether no one living outside the house thinks worse of <paramref name="me"/> than <paramref name="other"/> does.</summary>
