@@ -99,7 +99,7 @@
             @foreach (var (ours, sp) in marriedIn)
             {
                 var sh = w.House(sp!.HouseId); var mar = w.MarriageOf(ours.Id); int spRegard = Opinion.Of(w, sp.Id, pid);
-                <Row Name="@sp.Name" SubText="@($"{sp.Age} · of {sh?.Name ?? "another house"} · married to {(ours.Id == pid ? "you" : ours.Name)}{(mar != null ? $" since year {mar.Since} · {(mar.Warmth >= CourtshipSystem.WarmAt ? "a warm marriage" : mar.Warmth <= CourtshipSystem.ColdAt ? "a cold marriage" : "a settled marriage")}" : "")}")">
+                <Row Name="@sp.Name" SubText="@($"{sp.Age} · of {sh?.Name ?? "another house"} · married to {(ours.Id == pid ? "you" : ours.Name)}{(mar != null ? $" {CourtshipSystem.WedSays(w, mar)} · {(mar.Warmth >= CourtshipSystem.WarmAt ? "a warm marriage" : mar.Warmth <= CourtshipSystem.ColdAt ? "a cold marriage" : "a settled marriage")}" : "")}")">
                     <Picture><Portrait Id="@sp.Id" Name="@sp.Name" Sex="@sp.Sex" Age="@sp.Age" Accent="@(sh?.AccentColor ?? "#888")" Size="46" Height="56" /></Picture>
                     <Cells>@if (sp.Id != pid) { <span class="ui-cell @(spRegard > 20 ? "ui-up" : spRegard < -20 ? "ui-down" : "")" title="@RegardWhy.Card(w, sp.Id, pid, c)" data-regard="@spRegard">@Fig(spRegard)</span> }</Cells>
                 </Row>

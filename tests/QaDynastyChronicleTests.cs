@@ -163,4 +163,16 @@ public class QaDynastyChronicleTests
         Assert.Contains("LifePage.FacesShown", src); Assert.Contains("class=\"cb-more\"", src);
         Assert.Contains(".cb-more {", Web("wwwroot", "css", "win", "chronicle.css"));
     }
+
+    [Fact]
+    public void The_household_list_says_a_marriage_the_world_opened_with_in_years_not_a_year_before_the_first()
+    {
+        // a marriage the world opens with is dated before year 1, so "since year {Since}" could read "since year -14"
+        string src = Web("Components", "HouseholdPanel.razor");
+        Assert.Contains("CourtshipSystem.WedSays(w, mar)", src);
+        Assert.DoesNotContain("since year {mar.Since}", src);
+        var w = new World { Turn = 13 };
+        Assert.Equal("for 27 years", CourtshipSystem.WedSays(w, new Marriage { Since = -14 }));
+        Assert.Equal("since year 4", CourtshipSystem.WedSays(w, new Marriage { Since = 4 }));
+    }
 }
