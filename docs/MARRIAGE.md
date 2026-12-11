@@ -143,7 +143,14 @@ married without your leave.
 - `Courtship` and `Marriage` are plain data on the world. The bond itself is still the pair of Marriage edges.
 - `CourtshipSystem` is static and uses no dice: chance is a hash of ids and the year.
 - `CourtshipSystem.Wed` is the one place a marriage is made. A marriage made by an event's `addBond` gets its record at
-  the year's reckoning.
+  the year's reckoning, dated that year.
+- A marriage the world opens with (a scenario's, a custom start's) is dated before the world: the year before the couple's eldest
+  child together was born, else the year the younger of the two came of age (`CourtshipSystem.WedBefore`). Its `Since` is then
+  nought or less, so its years on the Marriages card, its round years and the years told at a death all run from then: the QA pass
+  found "an arranged match, 13 years" with a daughter of 21. `CourtshipSystem.WedSays` says it for a line: "since year 4", or "for
+  23 years" for one made before the first year.
+- A death ends the record of a marriage, not the pair of Marriage edges: the family tree (`Presentation/FamilyTree`) still joins
+  a dead couple with the double line and stands them side by side, so the line to their children falls from between them.
 - Stewards still marry each other by proposal. `Intercept` catches the proposals that touch the player's house.
 
 ## Checked

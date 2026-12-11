@@ -142,7 +142,7 @@ public static partial class YearMoments
                 new[] { new MomentFace(old.Id, Join(Tie(w, head, old), "head of the house", $"died at {s.DeceasedAge}")) }, new[] { new MomentFace(head.Id, "you · head now") }, "",
                 old.Id, YearInBrief.Family, "warn", $"{old.Name}, head of the house, died at {s.DeceasedAge}. You are head now.", "dynasty:tree"));
         }
-        foreach (var d in w.Deaths.Where(d => d.Turn == year))   // dated with the year it is written under: told once, in its year (round 2, B-02)
+        foreach (var d in w.Deaths.Where(d => d.Turn == year && !d.Head))   // dated with the year it is written under: told once, in its year (round 2, B-02); the head's is the seat's passing above
         {
             if (w.Char(d.PersonId) is not { Alive: false } c) continue;
             bool spouse = Wed(w, head, c), child = ChildOf(c, head), parent = ChildOf(head, c), sibling = Siblings(head, c), elder = FormerHead(c);
@@ -158,8 +158,9 @@ public static partial class YearMoments
                 : elder ? "The old head is dead"
                 : $"{c.Name} is dead";
             var next = DynastySystem.FindHeir(w, head);
-            // the years of a marriage made in the saga are known; one that stood when it opened (dated 0) is not counted from there
-            var marriage = w.Marriages.FirstOrDefault(m => m.Has(c.Id) && m.Has(head.Id) && m.Since > 0);
+            // the years of a marriage are known: one the world opened with is dated from before their children (CourtshipSystem.WedBefore);
+            // a save from before that dated it the year the world opened (0), and it is not counted from there
+            var marriage = w.Marriages.FirstOrDefault(m => m.Has(c.Id) && m.Has(head.Id) && m.Since != 0);
             string more = d.Heir ? (next != null ? $" {Cap(He(c))} was your heir, and {next.Name} is now." : $" {Cap(He(c))} was your heir, and nobody stands after {Him(c)}.")
                 : spouse && marriage != null ? (year - marriage.Since > 0 ? $" You were married {Counted.Years(year - marriage.Since)}." : " You were married this year.")
                 : elder ? $" {Cap(He(c))} was head of the house before you."

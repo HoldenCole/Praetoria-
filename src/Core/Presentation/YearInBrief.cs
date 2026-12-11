@@ -254,7 +254,7 @@ public static partial class YearInBrief
         // what the house was told as the year turned: births, deaths, wars declared on it, attempts, tutors, illness, dues, dowries
         // the whole of the year: its own months as well as its turn (a company that left, a peace made by the head's own act); what the
         // Senate told the house in its months is said by the year's votes below (B-01, B-03)
-        var dead = w.Deaths.Where(d => d.Turn == year).ToList();   // dated with the year it is written under: told once, in its year (round 2, B-02)
+        var dead = w.Deaths.Where(d => d.Turn == year && !d.Head).ToList();   // dated with the year it is written under: told once, in its year (round 2, B-02); the head's by the seat's passing below
         foreach (var n in w.NewsOfYear())
         {
             if (dead.Any(d => n.SubjectId == d.PersonId && n.Text.Contains("has died"))) continue;

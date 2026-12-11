@@ -13,8 +13,11 @@ namespace Praetoria.Core.Presentation;
 /// </summary>
 public static class LifePage
 {
-    /// <summary>One row of the page: its head ("Offices"), what it says, and the faces it is about.</summary>
+    /// <summary>One row of the page: its head ("Offices"), what it says, and the faces it is about: one for each it names.</summary>
     public sealed record Row(string Key, string Head, string Text, IReadOnlyList<string> Faces);
+    /// <summary>The most faces a row shows; past them the page shows how many more ("+2"), so a row never names five and shows four (the QA
+    /// pass of the Chronicle: "Five: Tamsin, Pell, Tiberius, Ottilie and Rafe" beside four faces).</summary>
+    public const int FacesShown = 6;
 
     /// <summary>A life's page: whose, the name it is known by, whether the life goes on, the years of the seat, the kicker ("Head of House
     /// Castellan, I to IV"), who they were in a paragraph, the rows, and the closing line.</summary>
@@ -97,12 +100,12 @@ public static class LifePage
         var kids = w.Characters.Values.Where(k => k.MotherId == p.Id || k.FatherId == p.Id || k.AdoptedById == p.Id).OrderByDescending(k => k.Age).ThenBy(k => k.Id, StringComparer.Ordinal).ToList();
         string kidsText = kids.Count == 0 ? "None." : (kids.Count == 1 ? "One: " : Cap(Counted.Word(kids.Count)) + ": ")
             + And(kids.Select(k => TextRenderer.First(k.Name) + (k.AdoptedById == p.Id && k.MotherId != p.Id && k.FatherId != p.Id ? " (adopted)" : "") + (!k.Alive ? " (dead)" : "")).ToList()) + ".";
-        rows.Add(new Row(Children, "Children", kidsText, kids.Take(4).Select(k => k.Id).ToList()));
+        rows.Add(new Row(Children, "Children", kidsText, kids.Select(k => k.Id).ToList()));
 
         // their enemies, the oldest enmity first
         var foes = (p.Life?.Enemies ?? new Dictionary<string, int>()).OrderBy(kv => kv.Value).Select(kv => w.Char(kv.Key)).Where(f => f != null).Select(f => f!).ToList();
         string foesText = foes.Count == 0 ? "None of record." : Stop(And(foes.Take(4).Select(f => f.Name + (f.HouseId != p.HouseId && w.House(f.HouseId) is { } fh ? " of " + fh.Name : "")).ToList()) + (foes.Count > 4 ? $", and {Counted.Word(foes.Count - 4)} more" : ""));
-        rows.Add(new Row(Enemies, "Enemies", foesText, foes.Take(3).Select(f => f.Id).ToList()));
+        rows.Add(new Row(Enemies, "Enemies", foesText, foes.Take(4).Select(f => f.Id).ToList()));   // the four it names
 
         // how it ended
         if (!living)

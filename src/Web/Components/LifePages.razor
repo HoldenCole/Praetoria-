@@ -48,12 +48,13 @@ else
                             <span>@r.Text</span>
                             @if (r.Faces.Count > 0)
                             {
+                                var faces = r.Faces.Select(w.Char).Where(f => f != null).Select(f => f!).ToList(); int more = faces.Count - LifePage.FacesShown;
                                 <span class="cb-faces">
-                                    @foreach (var id in r.Faces)
+                                    @foreach (var f in faces.Take(more > 0 ? LifePage.FacesShown - 1 : faces.Count))
                                     {
-                                        if (w.Char(id) is not { } f) { continue; }
                                         <Portrait Id="@f.Id" Name="@f.Name" Sex="@f.Sex" Age="@f.Age" Alive="@f.Alive" Accent="@(w.House(f.HouseId)?.AccentColor ?? "#888")" Size="28" Height="34" />
                                     }
+                                    @if (more > 0) { <span class="cb-more" data-more="@(more + 1)" title="@string.Join(", ", faces.Skip(LifePage.FacesShown - 1).Select(f => f.Name))">+@(more + 1)</span> }
                                 </span>
                             }
                         </dd>

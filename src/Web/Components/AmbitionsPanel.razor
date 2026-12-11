@@ -83,7 +83,7 @@
                     @if (u.Fulfilled) { <span class="dy-tag good">Has it</span> }
                     @if (c.Flags.Contains(AmbitionSystem.ThwartedChar)) { <span class="dy-tag warn">Thwarted</span> }
                 </div>
-                <div class="dy-blk-sub">@(u.Note.Length > 0 ? u.Note : "Nothing to note this year.")@(u.Helped + u.Refused > 0 ? $" · you have helped {Counted.Times(u.Helped)} and said no {u.Refused}" : "")</div>
+                <div class="dy-blk-sub">@(u.Note.Length > 0 ? u.Note : "Nothing to note this year.")@(AmbitionSystem.AnsweredSays(u) is { Length: > 0 } answered ? " · " + answered : "")</div>
                 @if (!u.Fulfilled) { <Meter Label="How near" Value="@u.Progress" Max="100" Color="@(u.Progress >= 70 ? "#8cc47e" : u.Progress < 25 ? "#e3a64a" : "#c9a24a")" Tip="@($"How near {Pronoun.He(c)} {Pronoun.Is(c)} to what {Pronoun.He(c)} {Pronoun.Verb(c, "want", "wants")}, from 0 to 100 by {Pronoun.His(c)} own reckoning. At 100 {Pronoun.He(c)} {Pronoun.Verb(c, "have", "has")} it.")" Class="dy-meter" /> }
                 @if (AmbitionSystem.HelpSays(w, c) is { Length: > 0 } helps) { <div class="dy-blk-sub" data-help-for="@cid"><b>What would help:</b> @helps</div> }
                 @if (w.Counter(VentureSystem.FailedFounderKey(c.Id)) > 0)

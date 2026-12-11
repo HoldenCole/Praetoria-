@@ -150,7 +150,10 @@ leave it has the prize written on their pursuit (`StoodAside`) and does not quar
 **Not yet** (`AmbitionSystem.Defer`, `AmbitionCommand.Later`): once for each request; the wait begins again; 2 regard.
 **Wait** for one who asks your leave to marry (`CourtshipSystem.TellToWait`, `SettleSuitCommand.Wait`): once; 3 regard.
 
-**What would help** (`AmbitionSystem.HelpSays`): a line for each ambition saying what the head can do toward it and where.
+**What would help** (`AmbitionSystem.HelpSays`): a line for each ambition saying what the head can do toward it and where. One who
+wants a command and holds one is not told to find a fleet: each year in it brings them 34 nearer (`HeldYearly`), so the line says to
+leave them in it and how many more years it takes ("after 2 more years in it"). How the head has answered is said in counted words
+(`AnsweredSays`): "you have never helped, and have said no twice", never "helped 0 times".
 
 ## A stake's yield in the request (2026-12-06)
 

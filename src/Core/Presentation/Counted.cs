@@ -96,6 +96,10 @@ public static class Counted
     public static string Worlds(long n) => Of(n, "world");
     public static string Years(long n) => Of(n, "year");
     // the verb that follows a count agrees with it: "1 seat is counted", "4 seats are counted"
+    /// <summary>How often, as a person says it: "never", "once", "twice", then "3 times" (the QA pass of the Dynasty window: "the seat
+    /// has passed 1 time", "you have helped 0 times").</summary>
+    public static string Often(long n) => n <= 0 ? "never" : n == 1 ? "once" : n == 2 ? "twice" : Times(n);
+
     public static string Are(long n) => n == 1 ? "is" : "are";
     public static string Were(long n) => n == 1 ? "was" : "were";
     public static string Come(long n) => n == 1 ? "comes" : "come";

@@ -6,7 +6,7 @@
     var struckOut = DisownSystem.Of(w, house.Id, DisownSystem.Struck); var castOuts = DisownSystem.Of(w, house.Id, DisownSystem.CastOut);   // docs/HOUSEHOLD.md, "Struck from the line"
     int generation = w.Counter("generation") + 1;
     int living = kin.Count(k => k.Alive), dead = kin.Count - living, children = kin.Count(k => k.Alive && k.Age < 16);
-    var tree = Tree(w, p, house, kin);
+    var tree = FamilyTree.Lay(w, p, house, kin);
     var fc = _focus != null ? w.Char(_focus) : null;
 
     // The picture (docs/DASHBOARDS.md): who has the house next, how deep the line is, and what state the blood is in.
@@ -52,12 +52,12 @@
         ("throne-king", heir != null ? $"Heir: {First(heir.Name)}, {heir.Age}" : "No heir", heir != null ? $"{heir.Name}, {heirBy}" : "The line hangs by a thread", ""),
         ("scales", "Succession by " + law, $"{Cap(DynastySystem.LawSays(house.SuccessionLaw))}. The law is set under House, Household, in Standing: click to go there.", LawAt),
         ("family-tree", $"{living} living" + (dead > 0 ? $", {dead} remembered" : ""), "Those born to the house", ""),
-        ("hourglass", w.Successions.Count == 0 ? "The seat has not passed" : $"The seat has passed {Counted.Times(w.Successions.Count)}", "Each head of the house is a generation", "")
+        ("hourglass", w.Successions.Count == 0 ? "The seat has not passed" : $"The seat has passed {Counted.Often(w.Successions.Count)}", "Each head of the house is a generation", "")
     };
     // the tree's frame: the span of the nodes in the layout's units, the widest row, and the width it needs so no two plates meet
-    double minX = tree.nodes.Count > 0 ? tree.nodes.Min(n => n.x) : 430, maxX = tree.nodes.Count > 0 ? tree.nodes.Max(n => n.x) : 570;
+    double minX = tree.Nodes.Count > 0 ? tree.Nodes.Min(n => n.X) : 430, maxX = tree.Nodes.Count > 0 ? tree.Nodes.Max(n => n.X) : 570;
     double x0 = minX - 75, treeW = Math.Max(300, maxX - minX + 150);
-    int widest = tree.nodes.Count == 0 ? 1 : tree.nodes.GroupBy(n => n.y).Max(g => g.Count());
+    int widest = tree.Nodes.Count == 0 ? 1 : tree.Nodes.GroupBy(n => n.Y).Max(g => g.Count());
     double step = Math.Min(130, 940.0 / Math.Max(1, widest)); double needPx = Math.Max(240, 70 * treeW / step);
 }
 @* The Dynasty window (docs/VISUAL_SYSTEM.md 5.3): the family painting with the house's seal, the generation, the house's name, who is
@@ -87,22 +87,22 @@
             <Right><span class="dy-key"><i class="mk"></i>you and your heir <i class="wed"></i>wed</span></Right>
             <ChildContent>
             <div class="dy-tree-wrap">
-                <div class="tree dy-tree" style="--rows:@tree.rows; min-width:@Rem(needPx); max-width:@Rem(Math.Max(needPx, treeW * 1.15))">
-                    <svg class="dy-lines" viewBox="@F(x0) 0 @F(treeW) @F(tree.rows * RowH)" preserveAspectRatio="none" aria-hidden="true">
-                        @foreach (var l in tree.links)
+                <div class="tree dy-tree" style="--rows:@tree.Rows; min-width:@Rem(needPx); max-width:@Rem(Math.Max(needPx, treeW * 1.15))">
+                    <svg class="dy-lines" viewBox="@F(x0) 0 @F(treeW) @F(tree.Rows * FamilyTree.RowH)" preserveAspectRatio="none" aria-hidden="true">
+                        @foreach (var l in tree.Links)
                         {
-                            double pr = Row(l.y1), cr = Row(l.y2); double top = l.two ? pr * RowH + 41 : pr * RowH + 124, bus = cr * RowH - 9, foot = cr * RowH + 7;
-                            <path d="M @F(l.x1) @F(top) V @F(bus) H @F(l.x2) V @F(foot)" class="ln" />
+                            double pr = FamilyTree.Row(l.Y1), cr = FamilyTree.Row(l.Y2); double top = l.Two ? pr * FamilyTree.RowH + 41 : pr * FamilyTree.RowH + 124, bus = cr * FamilyTree.RowH - 9, foot = cr * FamilyTree.RowH + 7;
+                            <path d="M @F(l.X1) @F(top) V @F(bus) H @F(l.X2) V @F(foot)" class="ln" />
                         }
-                        @foreach (var s in tree.spouses) { double y = Row(s.y) * RowH + 41; <path d="M @F(s.x1) @F(y - 2) H @F(s.x2) M @F(s.x1) @F(y + 2) H @F(s.x2)" class="wd" /> }
+                        @foreach (var s in tree.Spouses) { double y = FamilyTree.Row(s.Y) * FamilyTree.RowH + 41; <path d="M @F(s.X1) @F(y - 2) H @F(s.X2) M @F(s.X1) @F(y + 2) H @F(s.X2)" class="wd" /> }
                     </svg>
-                    @foreach (var n in tree.nodes)
+                    @foreach (var n in tree.Nodes)
                     {
-                        var tc = w.Char(n.id); string nid = n.id; bool isHeir = heirs.Count > 0 && heirs[0].Id == n.id;
-                        <button class="tn @(n.me ? "me" : "") @(n.alive ? "" : "dead") @(n.id == _focus ? "focus" : "") @(isHeir ? "heir" : "") @(n.inHouse ? "" : "wed")" style="left:@Pc((n.x - x0) / treeW * 100);top:calc(@Row(n.y) * 9.3333rem)"
-                                title="@($"{n.name}{(n.alive ? $", {tc?.Age}" : ", remembered")}{(n.inHouse ? "" : " · " + n.house)}{(n.me ? " · you" : isHeir ? " · your heir" : "")}\nClick for who {(n.me ? "you are" : tc != null ? Pronoun.He(tc) + " " + Pronoun.Is(tc) : "they are")}")" @onclick="() => _focus = nid">
-                            @if (tc != null) { <Portrait Id="@tc.Id" Name="@tc.Name" Sex="@tc.Sex" Age="@tc.Age" Alive="@tc.Alive" Accent="@n.accent" Size="58" Height="70" Opens="false" /> }
-                            <b class="nm">@First(n.name)</b><span class="sub">@n.sub</span>
+                        var tc = w.Char(n.Id); string nid = n.Id; bool isHeir = heirs.Count > 0 && heirs[0].Id == n.Id;
+                        <button class="tn @(n.Me ? "me" : "") @(n.Alive ? "" : "dead") @(n.Id == _focus ? "focus" : "") @(isHeir ? "heir" : "") @(n.InHouse ? "" : "wed")" style="left:@Pc((n.X - x0) / treeW * 100);top:calc(@FamilyTree.Row(n.Y) * 9.3333rem)"
+                                title="@($"{n.Name}{(n.Alive ? $", {tc?.Age}" : ", remembered")}{(n.InHouse ? "" : " · " + n.House)}{(n.Me ? " · you" : isHeir ? " · your heir" : "")}\nClick for who {(n.Me ? "you are" : tc != null ? Pronoun.He(tc) + " " + Pronoun.Is(tc) : "they are")}")" @onclick="() => _focus = nid">
+                            @if (tc != null) { <Portrait Id="@tc.Id" Name="@tc.Name" Sex="@tc.Sex" Age="@tc.Age" Alive="@tc.Alive" Accent="@n.Accent" Size="58" Height="70" Opens="false" /> }
+                            <b class="nm">@First(n.Name)</b><span class="sub">@n.Sub</span>
                         </button>
                     }
                 </div>
@@ -245,12 +245,6 @@
     private static string F(double v) => v.ToString("F1", System.Globalization.CultureInfo.InvariantCulture);
     private static string Pc(double v) => v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + "%";
     private static string Rem(double px) => (px / 15.0).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + "rem";
-    /// <summary>The height of a generation's row in the tree's units (1 unit = 1px at the normal text size): the plate, its name, its
-    /// line and the heir's diamond, and below them room for the line to the children, which never crosses a caption.</summary>
-    private const double RowH = 140;
-    /// <summary>The generation a layout y stands for (the layout puts a row every RowH units from 50).</summary>
-    private static double Row(double y) => Math.Round((y - 50) / RowH);
-
     public static List<Character> Heirs(World w, House house)
     {
         var p = w.Protagonist!;
@@ -259,86 +253,6 @@
     }
     private static bool SharesParent(Character a, Character b) => (a.MotherId.Length > 0 && a.MotherId == b.MotherId) || (a.FatherId.Length > 0 && a.FatherId == b.FatherId);
 
-    private sealed record TreeNode(string id, string name, string sub, string accent, bool me, bool alive, bool inHouse, string house, double x, double y);
-    private sealed record TreeLink(double x1, double y1, double x2, double y2, bool two);
-    private sealed record Wed(double x1, double x2, double y);
-    /// <summary>Generations as rows (a root has no parent in the house; a child sits one row below its deepest parent), siblings by age, a spouse from
-    /// another house beside their partner, a line from the parents (from between them when both stand on the tree) to each child, and a double line
-    /// between the wed.</summary>
-    private static (List<TreeNode> nodes, List<TreeLink> links, List<Wed> spouses, int rows) Tree(World w, Character p, House house, List<Character> kin)
-    {
-        var ids = kin.Select(k => k.Id).ToHashSet(); var gen = new Dictionary<string, int>();
-        // the partner as the marriages record them, the dead and the widowed included (Spouse() knows only the living), so a dead couple
-        // stands side by side with its double line and the line to their children falls from between them
-        Character? Mate(Character k)
-        {
-            if (DynastySystem.Spouse(w, k) is { } living) return living;  
-            var m = w.Marriages.Where(x => x.Has(k.Id)).OrderByDescending(x => x.Since).FirstOrDefault();
-            return m != null ? w.Char(m.Other(k.Id)) : null;
-        }
-        int Gen(Character ch, int depth)
-        {
-            if (gen.TryGetValue(ch.Id, out var g)) return g; if (depth > 8) return 0;
-            int best = -1;
-            foreach (var par in new[] { ch.MotherId, ch.FatherId }) if (par.Length > 0 && ids.Contains(par) && w.Char(par) is { } pc) best = Math.Max(best, Gen(pc, depth + 1));
-            return gen[ch.Id] = Math.Min(6, best + 1);
-        }
-        foreach (var k in kin) Gen(k, 0);
-        // one who married in has no parent in the house: they stand in their partner's generation, not with the founders
-        foreach (var k in kin.OrderBy(k => k.Id, StringComparer.Ordinal))
-            if (gen[k.Id] == 0 && !ids.Contains(k.MotherId) && !ids.Contains(k.FatherId) && Mate(k) is { } partner && gen.TryGetValue(partner.Id, out var pg) && pg > 0) gen[k.Id] = pg;
-        var rows = kin.GroupBy(k => gen[k.Id]).OrderBy(g => g.Key).ToList(); int rowCount = Math.Max(1, (rows.LastOrDefault()?.Key ?? 0) + 1);
-        var nodes = new List<TreeNode>(); var pos = new Dictionary<string, (double x, double y)>(); var spouses = new List<Wed>(); var wedPairs = new HashSet<string>();
-        foreach (var row in rows)
-        {
-            // children stand under their parents: a row is ordered by where each one's parents stand in the row above, the eldest of
-            // each family leftmost; one who married in stands beside their partner (docs/PLAYTHROUGH.md, Medium, Family, F72)
-            double Under(Character k)
-            {
-                var ps = new[] { k.MotherId, k.FatherId }.Where(x => x.Length > 0 && pos.ContainsKey(x)).Select(x => pos[x].x).ToList();
-                if (ps.Count > 0) return ps.Average();
-                if (Mate(k) is { } partner && ids.Contains(partner.Id)) { var pp = new[] { partner.MotherId, partner.FatherId }.Where(x => x.Length > 0 && pos.ContainsKey(x)).Select(x => pos[x].x).ToList(); if (pp.Count > 0) return pp.Average() + 0.5; }
-                return double.MaxValue;
-            }
-            var sorted = row.OrderBy(Under).ThenByDescending(k => k.Age).ThenBy(k => k.Id, StringComparer.Ordinal).ToList();
-            // a husband and wife who are both of the house stand side by side, so the line to their children falls between the two of them
-            var members = new List<Character>();
-            foreach (var k in sorted)
-            {
-                if (members.Any(m => m.Id == k.Id)) continue; members.Add(k);
-                if (Mate(k) is { } mate && sorted.FirstOrDefault(m => m.Id == mate.Id) is { } inRow && !members.Any(m => m.Id == inRow.Id)) members.Add(inRow);
-            }
-            // each member may bring a spouse from outside the house; lay the row out as slots
-            var slots = new List<(Character ch, bool inHouse)>();
-            foreach (var k in members) { slots.Add((k, true)); var sp = Mate(k); if (sp != null && !ids.Contains(sp.Id) && !slots.Any(s => s.ch.Id == sp.Id)) slots.Add((sp, false)); }
-            double step = Math.Min(130, 940.0 / Math.Max(1, slots.Count)); double x0 = 500 - step * (slots.Count - 1) / 2; double y = 50 + row.Key * RowH;
-            for (int i = 0; i < slots.Count; i++)
-            {
-                var (ch, inHouse) = slots[i]; double x = x0 + i * step; pos[ch.Id] = (x, y);
-                string hn = w.House(ch.HouseId)?.Name ?? "";
-                string sub = (ch.Alive ? ch.Age.ToString() : "Remembered") + (inHouse ? "" : " · " + hn.Replace("House ", "")) + (ch.Id == p.Id ? " · you" : "") + (ch.Alive && CourtshipSystem.Promised(w, ch.Id) ? " · promised" : "");
-                nodes.Add(new TreeNode(ch.Id, ch.Name, sub, inHouse ? house.AccentColor : (w.House(ch.HouseId)?.AccentColor ?? "#55617a"), ch.Id == p.Id, ch.Alive, inHouse, hn, x, y));
-            }
-            // the wed joined once the whole row stands (the persona loop, G-22: a partner from another house stands after the one of the
-            // house, so a line drawn as the first of them was placed found no partner yet, and no couple wed in from outside was joined)
-            foreach (var (ch, _) in slots)
-            {
-                if (Mate(ch) is not { } mate || !pos.TryGetValue(mate.Id, out var mp) || Math.Abs(mp.y - y) >= 1) continue;
-                string pair = string.CompareOrdinal(ch.Id, mate.Id) < 0 ? ch.Id + "|" + mate.Id : mate.Id + "|" + ch.Id;
-                if (wedPairs.Add(pair)) spouses.Add(new Wed(Math.Min(pos[ch.Id].x, mp.x), Math.Max(pos[ch.Id].x, mp.x), y));
-            }
-        }
-        var links = new List<TreeLink>();
-        foreach (var k in kin)
-        {
-            if (!pos.TryGetValue(k.Id, out var me)) continue;
-            var parents = new[] { k.MotherId, k.FatherId }.Where(x => x.Length > 0 && pos.ContainsKey(x)).Select(x => pos[x]).ToList();
-            if (parents.Count == 0) continue;
-            double px = parents.Average(x => x.x), py = parents.Max(x => x.y);
-            links.Add(new TreeLink(px, py, me.x, me.y, parents.Count > 1 && Math.Abs(parents[0].y - parents[1].y) < 1));
-        }
-        return (nodes, links, spouses, rowCount);
-    }
     private void AskStrike(string id, bool restore)
     {
         var w = G.World!; var who = w.Char(id); if (who == null) return; string me = w.ProtagonistId;

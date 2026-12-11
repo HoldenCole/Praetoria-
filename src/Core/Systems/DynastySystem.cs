@@ -451,10 +451,13 @@ public sealed class DynastySystem
         CourtshipSystem.Bereave(world, c);   // the marriage ends with the death, not at the year's turn (docs/QOL_PLAYTEST.md, B4), and the suits with it
         HouseholdSystem.Died(world, c);   // and what they asked at a house's door (docs/PERSONA_PLAYTEST.md, D1)
         world.Log($"{c.Name} dies at {c.Age}.");
-        if (world.Protagonist is { } mine && c.HouseId == mine.HouseId && c.Id != mine.Id)
+        DeathRecord? rec = null;
+        if (world.Protagonist is { } mine && c.HouseId == mine.HouseId)
         {
-            /* the death as a report: what it left empty, each with the place it is filled, and what they had and whose it is now */
-            var rec = new DeathRecord { Turn = world.YearOfRecord, PersonId = c.Id, Name = c.Name, Age = c.Age, How = how, Heir = heir };   // an unknown cause stays unsaid (a death by an event's hand is not "of old age")
+            /* the death as a report: what it left empty, each with the place it is filled, and what they had and whose it is now; the head's
+               own too, whose purse and goods go by the will once the seat has passed (below) */
+            bool wasHead = c.Id == mine.Id;
+            rec = new DeathRecord { Turn = world.YearOfRecord, PersonId = c.Id, Name = c.Name, Age = c.Age, How = how, Heir = heir, Head = wasHead };   // an unknown cause stays unsaid (a death by an event's hand is not "of old age")
             // only the house's own posts are left empty for you to fill: a world or a fleet of another house that they served names its own (the persona playtest, round 2, M-09)
             foreach (var h in world.Holdings.Values.Where(h => h.GovernorId == c.Id && h.OwnerId == mine.HouseId).OrderBy(h => h.Id, StringComparer.Ordinal)) rec.Posts.Add(new DeathPost { What = "the governing of " + h.Name, Target = "galaxy:" + h.SystemId });
             foreach (var f in world.Fleets.Values.Where(f => f.AdmiralId == c.Id && f.OwnerId == mine.HouseId).OrderBy(f => f.Id, StringComparer.Ordinal)) rec.Posts.Add(new DeathPost { What = "the command of " + f.Name, Target = "military:deck" });
@@ -465,12 +468,16 @@ public sealed class DynastySystem
             string he = c.Sex == "female" ? "she" : c.Sex == "male" ? "he" : "they", him = c.Sex == "female" ? "her" : c.Sex == "male" ? "him" : "them", his = c.Sex == "female" ? "her" : c.Sex == "male" ? "his" : "their";
             string He = char.ToUpperInvariant(he[0]) + he[1..], His = char.ToUpperInvariant(his[0]) + his[1..];
             foreach (var m in world.Magistrates.Where(m => m.CharacterId == c.Id)) rec.Posts.Add(new DeathPost { What = $"an office of the Reach {he} held", Target = "senate:ladder" });
-            if (c.Purse > 0) rec.Passed.Add($"{His} purse of {Money.Credits(c.Purse)} comes to you."); else if (c.Purse < 0) rec.Passed.Add($"{He} owed {Money.Credits(-c.Purse)}, and the house's treasury pays it.");
-            var things = WealthSystem.HeldBy(world, c.Id).Select(i => i.Name).ToList(); if (things.Count > 0) rec.Passed.Add($"{char.ToUpperInvariant(string.Join(", ", things)[0])}{string.Join(", ", things)[1..]} {(things.Count == 1 ? "comes" : "come")} to you.");
-            var own = world.Businesses.Values.Where(b => b.HeldById == c.Id).Select(b => b.Name).ToList(); if (own.Count > 0) rec.Passed.Add($"What was {his} own is the house's again: {string.Join(", ", own)}.");
-            if (c.LentHead > 0) rec.Passed.Add($"You owed {him} {Money.Credits(c.LentHead)}, which is paid out of your purse as far as it goes and then forgotten.");
+            if (!wasHead)
+            {
+                if (c.Purse > 0) rec.Passed.Add($"{His} purse of {Money.Credits(c.Purse)} comes to you."); else if (c.Purse < 0) rec.Passed.Add($"{He} owed {Money.Credits(-c.Purse)}, and the house's treasury pays it.");
+                var things = WealthSystem.HeldBy(world, c.Id).Select(i => i.Name).ToList(); if (things.Count > 0) rec.Passed.Add($"{char.ToUpperInvariant(string.Join(", ", things)[0])}{string.Join(", ", things)[1..]} {(things.Count == 1 ? "comes" : "come")} to you.");
+                var own = world.Businesses.Values.Where(b => b.HeldById == c.Id).Select(b => b.Name).ToList(); if (own.Count > 0) rec.Passed.Add($"What was {his} own is the house's again: {string.Join(", ", own)}.");
+                if (c.LentHead > 0) rec.Passed.Add($"You owed {him} {Money.Credits(c.LentHead)}, which is paid out of your purse as far as it goes and then forgotten.");
+            }
             world.Deaths.Add(rec); while (world.Deaths.Count > 20) world.Deaths.RemoveAt(0);
-            world.Tell("warn", $"{c.Name} of your house has died at {c.Age}{(rec.How.Length > 0 ? ", " + rec.How : "")}" + (rec.Posts.Count > 0 ? ". Left empty: " + string.Join(", ", rec.Posts.Select(x => x.What)) : ""), "dynasty", c.Id);
+            // the head's death is told by the seat's passing (YearInBrief, YearMoments), not as one of the house's
+            if (!wasHead) world.Tell("warn", $"{c.Name} of your house has died at {c.Age}{(rec.How.Length > 0 ? ", " + rec.How : "")}" + (rec.Posts.Count > 0 ? ". Left empty: " + string.Join(", ", rec.Posts.Select(x => x.What)) : ""), "dynasty", c.Id);
         }
         LifeSystem.Died(world, c);   // buried and spoken over, while the house still knows whose it is (docs/LIFE.md)
         Vacancies.Died(world, c);   // the posts of the dead are empty from today: a dead man governs nothing (docs/HOUSEHOLD.md, "Posts a death empties")
@@ -480,6 +487,12 @@ public sealed class DynastySystem
             Succeed(world, c);
             // how the head died, kept with the seat's passing for the chronicle's book and the page of the life (docs/WRITING.md)
             if (how.Length > 0 && world.Successions.LastOrDefault() is { } passed && passed.DeceasedId == c.Id) passed.How = how;
+            // and whose the seat is now, said to the one who reads it: the heir of the blood had the purse and goods by the will
+            if (rec != null && world.Protagonist is { } now && now.Id != c.Id)
+            {
+                string his = c.Sex == "female" ? "her" : c.Sex == "male" ? "his" : "their", he = c.Sex == "female" ? "she" : c.Sex == "male" ? "he" : "they";
+                rec.Passed.Add(now.HouseId == c.HouseId ? $"The seat came to you, and {his} purse and what {he} held went as {his} will said." : $"The blood ended with {(c.Sex == "female" ? "her" : c.Sex == "male" ? "him" : "them")}, and you took up the banner.");
+            }
         }
         else WealthSystem.Lapse(world, c);   // what they had is the head's from the day they die, not a year later (the old soldier's E-01)
         ServiceSystem.Died(world, c);   // a command by service ends that day, and is told to the house that has the seat now (docs/MILITARY.md)

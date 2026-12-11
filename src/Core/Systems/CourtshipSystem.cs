@@ -962,7 +962,8 @@ public static class CourtshipSystem
     // ---------------- the year ----------------
 
     /// <summary>Make a record for every marriage that has none (authored in a scenario, made by an event) and drop the records of
-    /// marriages that have ended. Called when a world is opened, without fanfare, and every year after.</summary>
+    /// marriages that have ended. Called when a world is opened, without fanfare, and every year after. A marriage the world opens with
+    /// was made before it (<see cref="WedBefore"/>); one an event makes later is made that year.</summary>
     public static void Sync(World w, bool announce)
     {
         string? mine = w.Protagonist?.HouseId;
@@ -972,7 +973,7 @@ public static class CourtshipSystem
             if (a?.Alive != true || b?.Alive != true || w.Marriages.Any(m => m.Has(a.Id) && m.Has(b.Id))) continue;
             if (w.Marriages.Any(m => m.Has(a.Id) || m.Has(b.Id))) continue;   // one living spouse each; the first written stands
             bool first = string.CompareOrdinal(a.Id, b.Id) < 0;
-            w.Marriages.Add(new Marriage { A = first ? a.Id : b.Id, B = first ? b.Id : a.Id, Since = w.Turn, Kind = Arranged, Warmth = StartWarmth(w, a, b, Arranged, 0) });
+            w.Marriages.Add(new Marriage { A = first ? a.Id : b.Id, B = first ? b.Id : a.Id, Since = announce ? w.Turn : w.Turn - WedBefore(w, a, b), Kind = Arranged, Warmth = StartWarmth(w, a, b, Arranged, 0) });
             a.Flags.Add("wed"); b.Flags.Add("wed");
             w.Courtships.RemoveAll(c => c.SuitorId == a.Id || c.SuitorId == b.Id || c.TargetId == a.Id || c.TargetId == b.Id);
             if (announce && mine != null && (a.Id == w.ProtagonistId || b.Id == w.ProtagonistId)) Mark(w, JustWedFlag);
@@ -992,6 +993,18 @@ public static class CourtshipSystem
             }
         }
     }
+
+    /// <summary>How many years before the world opened a marriage it opens with was made: the year before their eldest child together
+    /// was born, else when the younger of the two came of age. The QA pass of the Dynasty window: it was dated the year the world opened,
+    /// so a marriage of "13 years" had a daughter of 21.</summary>
+    public static int WedBefore(World w, Character a, Character b)
+    {
+        var eldest = w.Characters.Values.Where(k => (k.MotherId == a.Id && k.FatherId == b.Id) || (k.MotherId == b.Id && k.FatherId == a.Id)).Select(k => k.Age).DefaultIfEmpty(-1).Max();
+        return eldest >= 0 ? eldest + 1 : Math.Max(0, Math.Min(a.Age, b.Age) - DynastySystem.AgeOfMajority);
+    }
+
+    /// <summary>How long a marriage has stood, for a line about it: "since year 4", or, for one made before the first year, "for 23 years".</summary>
+    public static string WedSays(World w, Marriage m) => m.Since > 0 ? $"since year {m.Since}" : w.Turn - m.Since > 0 ? $"for {Counted.Years(w.Turn - m.Since)}" : "since this year";
 
     /// <summary>The year in which someone of the player's house was widowed, while it is still news: the widowing of the head is a report
     /// of the year (<see cref="WidowedFlag"/>), and it is the head's own, not the head before.</summary>

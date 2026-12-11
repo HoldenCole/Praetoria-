@@ -5,6 +5,7 @@
     var w = G.World!; var c = G.Content!; var p = w.Protagonist!; var pid = p.Id; var house = w.House(p.HouseId)!;
     var marriages = w.Marriages.Where(m => w.Char(m.A)?.HouseId == house.Id || w.Char(m.B)?.HouseId == house.Id)
         .OrderByDescending(m => m.Has(pid)).ThenBy(m => m.A, StringComparer.Ordinal).ToList();
+    int wed = marriages.Sum(m => new[] { m.A, m.B }.Count(id => w.Char(id)?.HouseId == house.Id));   // people, not couples: a husband and wife both of the house are two of it married
     var incoming = w.Courtships.Where(x => x.Incoming).OrderBy(x => x.Id, StringComparer.Ordinal).ToList();
     var suits = w.Courtships.Where(x => !x.Incoming).OrderBy(x => x.Id, StringComparer.Ordinal).ToList();
     var free = w.LivingCharacters().Where(k => k.HouseId == house.Id && k.Age >= CourtshipSystem.BetrothalAge && k.Sex != "" && DynastySystem.Spouse(w, k) == null
@@ -19,7 +20,7 @@
    would get; and a match to make, the prospects as a table that sorts. "panel courtship", its .suit blocks, table.prospects and the
    data-* attributes are what tools/browser reads. *@
 <div class="panel courtship dy-court">
-    <p class="ui-lede dy-lede">@LawsScreen.Bold($"{marriages.Count} of the house {(marriages.Count == 1 ? "is" : "are")} married, {suits.Count} {(suits.Count == 1 ? "courtship is" : "courtships are")} in hand{(incoming.Count > 0 ? $", and {incoming.Count} {(incoming.Count == 1 ? "suit waits" : "suits wait")} for your answer" : "")}. Your kin court for themselves and come to you for your leave.")</p>
+    <p class="ui-lede dy-lede">@LawsScreen.Bold($"{wed} of the house {(wed == 1 ? "is" : "are")} married, {suits.Count} {(suits.Count == 1 ? "courtship is" : "courtships are")} in hand{(incoming.Count > 0 ? $", and {incoming.Count} {(incoming.Count == 1 ? "suit waits" : "suits wait")} for your answer" : "")}. Your kin court for themselves and come to you for your leave.")</p>
 
     <Section Title="Marriages" Count="@marriages.Count.ToString()" Info="Warm marriages bear more children and ease their partners. Cold ones do the opposite. At the bottom the couple live apart and no children come. Marriage moves nobody: each partner goes on living with their own house."
              IsEmpty="@(marriages.Count == 0)" EmptyIcon="marriage" EmptyLine="Nobody of the house is married.">

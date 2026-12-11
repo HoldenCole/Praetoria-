@@ -359,14 +359,23 @@ public sealed class AmbitionSystem
         var u = who.Pursuit!; u.Deferred = true; u.RequestSince = w.Turn; Regard(w, who, head, -DeferRegard);
         w.Log($"{head.Name} told {who.Name} not yet. {who.Name} will ask again.");
     }
+    /// <summary>How much nearer each year in command brings one who wants a command: three years of holding it, and it is theirs.</summary>
+    public const int HeldYearly = 34;
+    /// <summary>The command one of the house holds, of a fleet of the house or, by service, of another's (docs/MILITARY.md, "A command by service").</summary>
+    private static Fleet? Held(World w, Character c, House house) =>
+        w.Fleets.Values.Where(f => f.AdmiralId == c.Id && (f.OwnerId == house.Id || ServiceSystem.CommandedBy(w, f, house.Id))).OrderBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
+
     /// <summary>What the head can do toward what one of the house wants, and where it is done: said for each ambition, whether
-    /// or not they have asked for anything.</summary>
+    /// or not they have asked for anything. One who already commands what they asked for is not told to find a fleet (the QA pass of the
+    /// Dynasty window): what is left is to leave them in it, and how many years more it takes.</summary>
     public static string HelpSays(World w, Character c)
     {
         var u = c.Pursuit; if (u == null || u.Fulfilled) return "";
         var house = w.House(c.HouseId); string he = Pronoun.He(c), him = Pronoun.Him(c), his = Pronoun.His(c);
         return u.Goal switch
         {
+            "command_a_fleet" or "earn_a_command" when house != null && Held(w, c, house) is { } held =>
+                $"Only time: leave {him} in command of {held.Name}. {Pronoun.HeCap(c)} {Pronoun.Verb(c, "count", "counts")} it {his} own after {Counted.MoreYears(Math.Max(1, (100 - u.Progress + HeldYearly - 1) / HeldYearly))} in it.",
             "command_a_fleet" or "earn_a_command" => $"A fleet to command: under Military, a fleet's Command. A rank in the navy and skill at tactics bring {him} nearer without one.",
             "amass_a_fortune" => $"It is {his} own purse that counts: {Money.Show(c.Purse)} of the {Money.Show(FortuneAt)} {he} {Pronoun.Verb(c, "call", "calls")} a fortune. An allowance or a gift, under Purses and the will, or a venture settled on {him}.",
             "restore_house_fortunes" => $"It is reckoned by what {he} {Pronoun.Verb(c, "have", "has")} put into the house {Pronoun.Himself(c)}: {Money.Show(u.Given)} of {Money.Show(GivenAt)}. A fuller purse of {his} own lets {him} give more.",
@@ -377,6 +386,14 @@ public sealed class AmbitionSystem
             _ => ""
         };
     }
+
+    /// <summary>How the head has answered what one of the house asked, in counted words: "you have helped once and said no twice", "you have
+    /// never helped, and have said no twice". "" when nothing was ever asked. Never "helped 0 times" (the QA pass of the Dynasty window).</summary>
+    public static string AnsweredSays(Pursuit u) =>
+        u.Helped + u.Refused == 0 ? ""
+        : u.Helped == 0 ? $"you have never helped, and have said no {Counted.Often(u.Refused)}"
+        : u.Refused == 0 ? $"you have helped {Counted.Often(u.Helped)}, and never said no"
+        : $"you have helped {Counted.Often(u.Helped)} and said no {Counted.Often(u.Refused)}";
 
     // ---------------- the head settles a quarrel (docs/PLAYTHROUGH.md, Medium, Family, F74 and F95) ----------------
 
@@ -599,8 +616,8 @@ public sealed class AmbitionSystem
                 case "command_a_fleet": case "earn_a_command":
                 {
                     // a command by service of another house's fleet is a command too (docs/MILITARY.md, "A command by service")
-                    var mine = w.Fleets.Values.Where(f => f.AdmiralId == c.Id && (f.OwnerId == house.Id || ServiceSystem.CommandedBy(w, f, house.Id))).OrderBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
-                    if (mine != null) { if (u.Request == Command && w.Fleets.TryGetValue(u.RequestArg, out var asked) && asked.AdmiralId == c.Id) Given(c, asked); u.Progress = Math.Min(100, u.Progress + 34); u.Note = mine.OwnerId == house.Id ? $"Commands {mine.Name}." : $"Commands {mine.Name}, of {w.House(mine.OwnerId)?.Name ?? mine.OwnerId}, by service."; break; }
+                    var mine = Held(w, c, house);
+                    if (mine != null) { if (u.Request == Command && w.Fleets.TryGetValue(u.RequestArg, out var asked) && asked.AdmiralId == c.Id) Given(c, asked); u.Progress = Math.Min(100, u.Progress + HeldYearly); u.Note = mine.OwnerId == house.Id ? $"Commands {mine.Name}." : $"Commands {mine.Name}, of {w.House(mine.OwnerId)?.Name ?? mine.OwnerId}, by service."; break; }
                     var fleets = w.Fleets.Values.Where(f => f.OwnerId == house.Id && f.LevyOf.Length == 0).OrderBy(f => f.Id, StringComparer.Ordinal).ToList();   // a levy keeps the officers its own house gave it (C9)
                     u.Progress = Math.Min(60, c.CareerRank * 12 + c.Skill("tactics") * 4);
                     if (fleets.Count == 0) { u.Note = $"The house keeps no ships. {Pronoun.HeCap(c)} {Pronoun.Verb(c, "look", "looks")} to {Pronoun.His(c)} own service."; if (mayAsk && canRise) Ask(w, c, Word, ""); break; }
