@@ -106,7 +106,7 @@ public static partial class ChronicleBook
     private static readonly Regex Destroyed = R(@"^(?<fleet>.+?) is destroyed\.$");
     private static readonly Regex Wanted = R(@"^(?<who>.+?) has what (?:he|she|they) wanted: (?<what>.+?)\.");
     private static readonly Regex Ill = R(@"^(?<who>.+?) is ill\.$");
-    private static readonly Regex Toll = R(@"^The years take their toll: (?<who>.+?)'s (?<what>\w+) dulls\.$");
+    private static readonly Regex Toll = R(@"^The years take their toll: (?<who>.+?)'s (?<what>\w+) dulls?\.$");
     private static readonly Regex Hand = R(@"^(?<s>.+?) of (?<h>.+?) asks for the hand of (?<who>.+?)\.");
     private static readonly Regex Courts = R(@"^(?<who>.+?) has begun, of (?:his|her|their) own accord, to pay court to (?<t>.+?) of (?<h>.+?)\.$");
     private static readonly Regex Leave = R(@"^(?<who>.+?) asks (?<head>.+?)'s leave to marry (?<t>.+?) of (?<h>.+?)\.$");

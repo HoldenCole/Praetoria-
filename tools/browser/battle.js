@@ -221,6 +221,8 @@ const ONCE = ['line', 'skirmish', 'boarding', 'torpedoes'];
 
   // ---- the chronicle and the Military window keep the rounds ----
   await clear(); await key('0', 1800);
+  // the Chronicle opens on The book, whose pages are paragraphs; the rounds' line is read under All
+  await page.$eval('main.screen.window [data-tab="all"]', b => b.click()).catch(() => {}); await page.waitForTimeout(800);
   const chron = await page.evaluate(() => document.querySelector('main.screen.window')?.innerText || '');
   check(/The rounds at /.test(chron), `the chronicle has the rounds: "${(chron.match(/The rounds at [^\n]*/) || [''])[0].slice(0, 200)}"`);
   await clear(); await key('5', 1500); await page.click('.mil-tabs [data-tab="wars"]').catch(() => {}); await page.waitForTimeout(1200);

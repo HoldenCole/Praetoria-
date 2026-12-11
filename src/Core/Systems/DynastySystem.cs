@@ -196,7 +196,7 @@ public sealed class DynastySystem
         var top = c.Skills.Where(kv => kv.Value > 1).OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).FirstOrDefault();
         if (top.Key == null) return;
         c.Skills[top.Key] = top.Value - 1;
-        if (c.Id == world.ProtagonistId) world.Log($"The years take their toll: {c.Name}'s {top.Key} dulls.");
+        if (c.Id == world.ProtagonistId) world.Log($"The years take their toll: {c.Name}'s {top.Key} {(top.Key == "tactics" ? "dull" : "dulls")}.");   // "his tactics dull", "his administration dulls"
     }
 
     private static IEnumerable<string> TrackSkills(string track) => track switch

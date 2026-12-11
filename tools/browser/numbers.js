@@ -139,9 +139,10 @@ const num = s => { const m = String(s ?? '').replace(/−/g, '-').replace(/,/g, 
       check(num(line('You pay: ')) === num(ex.pay) && num(line('You get: ')) === num(ex.get), `year ${y}: the tooltip's "you pay ${line('You pay: ')}" and "you get ${line('You get: ')}" are the order bar's`);
       check(num(ex.pay) >= num(ex.get), `year ${y}: you pay (${ex.pay}) no less than you get (${ex.get})`);
       let spent = 0;
-      // a lot the merchants cannot fill has no price: the plate says why beside it (docs/PERSONA_PLAYTEST.md B7), and the tooltip too
+      // a lot the merchants cannot fill has no price: the plate says why beside it (docs/PERSONA_PLAYTEST.md B7), and the tooltip too,
+      // as a sentence ("The merchants hold only 3."), so the two are compared without case
       if (ex.buy && ex.buy.exact === 0) {
-        check(ex.buy.off && ex.buy.need.length > 0 && ex.buy.tip.includes(ex.buy.need), `year ${y}: Buy ${ex.buy.n} cannot be had, and the plate and its tooltip say why ("${ex.buy.need}")`);
+        check(ex.buy.off && ex.buy.need.length > 0 && ex.buy.tip.toLowerCase().includes(ex.buy.need.toLowerCase()), `year ${y}: Buy ${ex.buy.n} cannot be had, and the plate and its tooltip say why ("${ex.buy.need}")`);
         if (ex.sell) check(ex.sell.exact === ex.sell.unit * ex.sell.n, `year ${y}: Sell ${ex.sell.n} is ${ex.sell.exact}: ${ex.sell.n} at ${ex.sell.unit} a unit`);
       } else if (ex.buy) {
         check(ex.buy.exact === ex.buy.unit * ex.buy.n && num(ex.buy.shown.replace(/^Buy \d+/, '')) === ex.buy.exact, `year ${y}: Buy ${ex.buy.n} is ${ex.buy.shown.replace(/\s+/g, ' ').replace(/^Buy \d+\s*/, '')}: ${ex.buy.n} at ${ex.buy.unit} a unit`);

@@ -22,6 +22,20 @@ public class DynastyTests
         return w;
     }
 
+    [Theory]
+    [InlineData("tactics", "tactics dull.")]
+    [InlineData("administration", "administration dulls.")]
+    public void The_years_take_their_toll_in_a_verb_that_agrees_with_the_skill(string skill, string ends)
+    {
+        // the QA soak, 2026-12-11: "Corvin Castellan's tactics dulls"; the book still reads the line (ChronicleBook.Facts, Toll)
+        var w = Mk(("self", "h", 64, "male")); w.ProtagonistId = "self";
+        var me = w.Char("self")!; me.Health = 100; me.Skills.Clear(); me.Skills[skill] = 8; me.Skills["diplomacy"] = 2;
+        new DynastySystem().Tick(w, new SplitMix64Rng(1));
+        Assert.Equal(65, me.Age);
+        Assert.Contains(w.History, h => h.Text == $"The years take their toll: {me.Name}'s {ends}");
+        Assert.Equal(7, me.Skills[skill]);
+    }
+
     [Fact]
     public void Tick_AgesEveryLivingCharacter()
     {
