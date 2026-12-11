@@ -115,7 +115,7 @@
     },
     {
       "id": "build", "part": "build", "title": "Build on a world",
-      "say": "Money left in the strongbox earns nothing. A building on one of your worlds pays for itself in a few years: a mine, a yard, a market. The Estate tab lists your worlds and what each can take, with the price beside it. Choose one the house can afford.",
+      "say": "Money left in the strongbox earns nothing. A building on one of your worlds pays for itself in a few years: a mine, a yard, a market. The Estate tab lists your worlds and what each can take, with the price beside it. Choose one the house can afford, and keep the year ahead beside your credits out of the red.",
       "do": "Begin a building on one of your worlds.",
       "done": "did:build", "show": "house:estate", "ring": ["rail:house", "tab:estate", "build"]
     },

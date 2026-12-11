@@ -174,7 +174,7 @@ moment on the flag `tutorial_opening`; the motion's kind is known; the raiders' 
 | `src/Web/wwwroot/js/guide.js` | `coach(selectors, id)`: the held ring |
 | `src/Web/wwwroot/js/shell.js` | `coach-tight` and `--coach-max` |
 | `tests/TutorialTests.cs` | the content and its check, the progression, the done-conditions, the setup, save and load, undo |
-| `tools/browser/tutorial.js` | plays the whole tutorial through the real controls, following the rings, with pictures at 1280 by 720 and 1920 by 1080 |
+| `tools/browser/tutorial.js` | plays the whole tutorial through the real controls, following the rings, with pictures at 1280 by 720 and 1920 by 1080 (`PRAETORIA_SIZE=1920` plays it at 1920 by 1080); it chooses as a careful newcomer would, the cheapest building and a lot of one |
 
 Hooks for scripts: `[data-coach]` (with `data-coach-at`, `data-coach-of`, `data-coach-done`, `data-coach-folded`), `[data-coach-next]`,
 `[data-coach-back]`, `[data-coach-show]`, `[data-coach-skip]`, `[data-coach-fold]`, `[data-coach-open]`, `[data-coach-quit]`,

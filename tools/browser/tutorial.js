@@ -214,7 +214,12 @@ async function play(browser) {
     await page.click('.screen.window [data-tab="estate"]'); await page.waitForTimeout(900);
     await ringed(page, 'build', 'data-can-begin');
     await page.click('.screen.window .hs-world [data-can-begin]'); await page.waitForTimeout(700);
-    const began = await page.evaluate(() => { const b = [...document.querySelectorAll('.screen.window [data-build-list] [data-build-row]:not(.locked) .hs-bt-act .ui-btn, .screen.window [data-build-list] .hs-pick:not([data-lay-down]) .ui-btn')].find(x => !x.disabled); if (b) b.click(); return b ? b.innerText.trim().replace(/\s+/g, ' ') : ''; });
+    // as the steward says, one the house can afford: the cheapest of the buildings that can be begun
+    const began = await page.evaluate(() => {
+      const rows = [...document.querySelectorAll('.screen.window [data-build-list] [data-build-row]:not(.locked)')].map(r => ({ b: [...r.querySelectorAll('.hs-bt-act .ui-btn')].find(x => !x.disabled), w: +(r.dataset.costWorth || 1e9) })).filter(x => x.b).sort((a, z) => a.w - z.w);
+      const b = rows.length ? rows[0].b : [...document.querySelectorAll('.screen.window [data-build-list] .hs-pick:not([data-lay-down]) .ui-btn')].find(x => !x.disabled);
+      if (b) b.click(); return b ? b.innerText.trim().replace(/\s+/g, ' ') : '';
+    });
     check(began.length > 0, 'a building can be begun (' + began + ')');
     await page.waitForTimeout(500); await page.evaluate(() => { const y = document.querySelector('.confirm-box [data-confirm="yes"]'); if (y) y.click(); });
     await closeCards(page);
@@ -280,6 +285,9 @@ async function play(browser) {
   }
   await ringed(page, 'exchange', 'ui-order');
   await shoot(page, 'exchange');
+  // a little of a good, as the steward says: the lot brought down to one
+  const lot = await page.$('.screen.window [data-goods-table] .ui-order input[aria-label="Units in the lot"]');
+  if (lot) { await lot.fill('1'); await page.waitForTimeout(400); }
   const bought = await page.evaluate(() => { const b = [...document.querySelectorAll('.screen.window [data-goods-table] .ui-order .ui-btn')].find(x => /^Buy/.test(x.innerText.trim()) && !x.disabled); if (b) b.click(); return b ? b.innerText.trim().replace(/\s+/g, ' ') : ''; });
   check(bought.length > 0, 'a good can be bought (' + bought + ')');
   await page.waitForTimeout(500); await page.evaluate(() => { const y = document.querySelector('.confirm-box [data-confirm="yes"]'); if (y) y.click(); }); await closeCards(page);
