@@ -68,4 +68,17 @@ public class R3GaugesTests
         Assert.DoesNotContain("s.Threat >= 60", src);
         Assert.DoesNotContain("How dangerous others think us", src);
     }
+
+    [Fact]
+    public void The_chronicle_shows_the_lines_written_before_the_first_year()
+    {
+        // the header counts every line; the five notes on the nations beyond the Reach are written as the first year opens, dated year 0,
+        // and the years' view now reads them under "Before the first year" rather than leaving them out of its sums
+        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), 7UL);
+        new TurnController(w, Content).BeginTurn();
+        Assert.Contains(w.History, h => h.Turn == 0 && h.Text.StartsWith("Beyond ", StringComparison.Ordinal));
+        string src = File.ReadAllText(Path.Combine(ContentLocator.FindContentDir(), "..", "src", "Web", "Components", "ChronicleScreen.razor"));
+        Assert.Contains("h.Turn >= (vol.from <= 1 ? 0 : vol.from)", src);
+        Assert.Contains("\"Before the first year\"", src);
+    }
 }

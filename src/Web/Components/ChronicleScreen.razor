@@ -30,7 +30,8 @@
         : $"Year {lastYear}: nothing was written of your house. Of the Reach, {Counted.Things(thisYear.Count)}; chief among them: {ChronicleNotable.Headline(thisYear)!.Text}";   // the year's weightiest line, not its last (round 3)
     bool now = _whose == "now";
     var turns = now ? w.History.Where(h => h.Turn == lastYear && lastYear > 0).GroupBy(h => h.Turn).ToList()
-        : w.History.Where(h => vol.key != null && h.Turn >= vol.from && h.Turn <= vol.to).GroupBy(h => h.Turn).OrderByDescending(g => g.Key).ToList();
+        : w.History.Where(h => vol.key != null && h.Turn >= (vol.from <= 1 ? 0 : vol.from) && h.Turn <= vol.to)   // the notes written as the game was built (the nations beyond the Reach) stand before year 1, so every line the header counts can be read
+           .GroupBy(h => h.Turn).OrderByDescending(g => g.Key).ToList();
     var shown = turns.Select(g => (year: g.Key, all: g.Count(), lines: g.Where(h => (now || ((!_onlyNotable || h.EventId != null || Notable(h.Text)) && Kind(h.Text))) && (_whose is "all" or "now" || (_whose == "house") == Own(h))).DistinctBy(h => h.Text).ToList())).Where(x => x.lines.Count > 0).ToList();   // no line twice (round 2, B-15)
     int every = last <= 20 ? 1 : last <= 60 ? 5 : 10;
     // mourning: a death in the house this year or last puts the funeral painting at the head
@@ -154,7 +155,7 @@
         }
         @foreach (var y in shown)
         {
-            <Section Title="@($"Year {y.year}")" Class="year-block">
+            <Section Title="@(y.year < 1 ? "Before the first year" : $"Year {y.year}")" Class="year-block">
                 <Right><span class="cr-n">@y.all written@(y.lines.Count != y.all ? $" · {y.lines.Count} shown" : "")</span></Right>
                 <ChildContent>
                     <div class="cr-rows">
