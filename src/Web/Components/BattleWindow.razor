@@ -1,5 +1,6 @@
 @inject GameClient G
 @inject IJSRuntime JS
+@inject Sound Sfx
 @* The battle window (docs/MILITARY.md, "A battle in three rounds", "The battle as a scene" and "The battle to look at"): a battle the
    player's fleets have joined, fought round by round. Both commanders' faces with their tactics, each side's hulls as a bar, and under
    them the field itself (round 2, G-01): the two lines of battle passing each other, theirs above facing left and yours below facing
@@ -365,8 +366,17 @@
     {
         if (refusal != null) return;
         _show = true;
-        G.PlayTactic(BattleId, tactic);
+        if (G.PlayTactic(BattleId, tactic) != null) Heard();
     }
-    private void Leave() { _show = true; G.LeaveToAdmiral(BattleId); }
+    private void Leave() { _show = true; if (G.LeaveToAdmiral(BattleId)) Heard(); }
+    /// <summary>A round played is heard as the drums; the last one as its result, victory or defeat (a withdrawal keeps the drums).</summary>
+    private void Heard()
+    {
+        if (G.World is not { } w || _b == null) return;
+        string mine = w.Protagonist?.HouseId ?? "";
+        if (FleetSystem.Joined(w, BattleId) != null) { Sfx.Play(Soundscape.Drum); return; }
+        var rec = w.Battles.LastOrDefault(r => r.SystemId == _b.SystemId && r.Involves(mine) && r.Turn >= _b.Turn + 1);
+        Sfx.Play(rec == null ? Soundscape.Drum : Soundscape.ForBattle(rec.ResultFor(mine)));
+    }
     private Task Close() => OnClose.InvokeAsync();
 }

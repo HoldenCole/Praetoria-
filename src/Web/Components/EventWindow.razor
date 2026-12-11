@@ -1,4 +1,5 @@
 @inject GameClient G
+@inject Sound Sfx
 @* The event window (docs/VISUAL_SYSTEM.md 6; the mock is ui-mock/final/event.png). Over a flat dim of the map, 900px wide and as tall as
    its content: the painting by subject (SceneArt), brightened and darkening into the body at its foot; the cast standing in it as
    framed plates, the other party at the left and you at the right; the kicker between laurel sprays, the title in Cinzel on the
@@ -226,6 +227,7 @@
         if (ch.Available) return Keep(ch);
         // a locked answer does not do nothing: the line under it that says what it needs flashes, and is said for a reader
         _flash = ch.Id; _flashes++; _said = Cap(ch.Reason is { Length: > 0 } why ? why : "This answer is not open to you as things stand").TrimEnd('.') + ".";
+        Sfx.Play(Soundscape.Deny);   // and its soft dead knock
         return Task.CompletedTask;
     }
     /// <summary>The digit keys reach a choice here too (Index.Key): a locked one flashes what it needs, as a click on it does.</summary>

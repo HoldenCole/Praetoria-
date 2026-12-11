@@ -1,4 +1,5 @@
 @inject GameClient G
+@inject Sound Sfx
 @implements IDisposable
 @* Toasts (docs/VISUAL_SYSTEM.md 3.6): news that needs no answer, in a lane of their own at the foot of the free map, beside the console
    and above End Year (the persona loop, G-03), so no card, panel or breadcrumb lies under them. A toast
@@ -64,9 +65,19 @@
     }
     protected override void OnAfterRender(bool first)
     {
+        Heard();
         if (Paused) return; bool started = false;
         foreach (var t in _shown.Where(t => t.Started == null).ToList()) { t.Started = DateTime.UtcNow; _ = Expire(t); started = true; }
+        if (started && !Hidden) Sfx.Play(Soundscape.Notify, 0, polite: true);   // the news as it is seen: a chime that gives way to any other sound
         if (started) StateHasChanged();   // the timer line starts with the clock
+    }
+    /// <summary>The client's own notes are heard as they come: the chime, or the dead knock for what could not be done or saved.</summary>
+    private HashSet<string> _noted = new();
+    private void Heard()
+    {
+        var now = Notes.Select(n => n.Kicker + "|" + n.Text).ToHashSet();
+        var fresh = Notes.FirstOrDefault(n => !_noted.Contains(n.Kicker + "|" + n.Text)); _noted = now;
+        if (fresh != null) Sfx.Play(fresh.Text.StartsWith("Could not") || fresh.Kicker == "Not saved" ? Soundscape.Deny : Soundscape.Notify);
     }
     private void Fill() { while (_shown.Count < Most && _waiting.Count > 0) _shown.Add(_waiting.Dequeue()); }
     private async Task Expire(Shown t)

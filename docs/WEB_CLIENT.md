@@ -97,12 +97,15 @@ played in it; the page reads them before the game starts, so the title is alread
 | Guidance | Guided (the default) or Sandbox. Guided, the map shows the player's aim under the top bar; Sandbox leaves the map to the player and shows only the warning before ruin, while there is one. Also chosen on the new-saga screen and by the aim's own close. Kept as `guided` (`ClientSettings.Guided`, `GameClient.Guided`; docs/GOALS.md, "Guided or sandbox"). |
 | Motion | Full or Reduced (docs/VISUAL_SYSTEM.md 2.8). Full: the buttons lift a little under the pointer and go down when held. Reduced: they neither lift nor move, and change at once (a button held down still shows it). Until the player chooses, the game does as the system asks (`prefers-reduced-motion`), and Options says "As your system asks". Kept as `motion` ("full" or "reduced"; `ClientSettings.Motion`); the page sets `<html data-motion>` from it before the game starts (`praetoriaSettings` in `index.html`, which also gives Options the state with `praetoriaSettings.motion`), and `css/motion.css` reads it. |
 | The year in brief | Every year, or only when asked (the same choice the card itself offers). |
+| Sound | On or off; N does the same anywhere in the game. Off silences the music and the sounds at once and lets the browser's sound rest (the page's audio is suspended), and the levels stay as they were. See "Sound and music" below. |
+| Volume, Music, Effects | Three levels from 0 to 100 percent in steps of 5: the whole, the music, and the sounds. Moderate by default (80, 50 and 70), so the music sits under the sounds. A level moved is heard at once, and the whole and the effects play a chime when they are let go, at the level set. Kept by `js/sound.js` under its own key, `praetoria.sound` (`{ master, music, effects, muted }`), every read and write in a `try`, so a browser that keeps nothing still plays at the defaults. |
 | Alerts | Each kind of alert (Core's `Alerts.Kinds`: governors, health, the Senate's votes, fleets and the rest) at one of three levels: **Stop**, a box at the start of the year that must be closed, and the badge under the top bar; **Alert**, the badge under the top bar, as before and the default for every kind; **Quiet**, the chronicle only. Kept as `stopAlerts` and `hideAlerts`, each a list of kinds; `hideAlerts` is the old "never show this kind", read as Quiet, so a browser that hid a kind keeps it hidden. See "Alerts by kind" below. |
 
 The window also lists the keys. They cannot be changed to others; that is not built. Ctrl+S (Cmd+S on a Mac) saves the saga as
 Save in the game menu does, from anywhere in a game; the browser's own save of the page never happens (js/handling.js refuses it).
 
-**Sound.** The game has no music and no sound, so the window says so and offers no switch. A dead slider would be a lie.
+**Sound.** Until 2026-12-11 the game was silent and the window said so, with no switch: a dead slider would have been a lie. The
+sound and the music are now made in the page (see "Sound and music"), and the window has their switch and their three levels.
 
 **The interface's size** (2026-11-28, docs/STEAM_REVIEW.md item 12). It replaced a text size that grew the interface by a fifth at
 most, too little for a 2560 by 1440 screen, while at 1280 by 720 the title's starts were cut in half. Fitting the screen gives the
@@ -135,6 +138,80 @@ the stores ran over the house's name.
 
 The title has three more buttons for the same reason (the newcomer looked there first): **Saved sagas**, **Options**, and
 **Glossary and lectures** (the handbook without the primer, which speaks to the head of a house and needs a saga).
+
+## Sound and music
+
+Built 2026-12-11 (docs/STEAM_REVIEW.md, item 1: the silence was the first thing that made the game feel unfinished). There is no
+sound file in the game and none is fetched: every sound and all the music are made in the page as they are heard, by
+`js/sound.js` with the browser's Web Audio API. Core's `Presentation/Soundscape.cs` chooses which sound a moment calls for and the
+mood of the music; `Services/Sound.cs` carries the choice to the page, so a place in the client that makes a sound does it in one
+line (`Sfx.Play(Soundscape.Answer)`). `tests/SoundTests.cs` holds the script and Core to one list of cues and moods.
+
+**How it is made.** Each sound is a few instruments built of oscillators, noise, envelopes and filters: a bell (inharmonic partials,
+struck with a breath of noise), a celesta, brass (a filter that opens as the note swells, a late vibrato, a little breath), low
+strings (detuned voices through a soft filter), a flute, timpani, a knock and a coin. They share one room, a convolver whose
+impulse is made from noise that falls away over about three seconds, darker as it fades, after a few early reflections, so
+nothing sounds dry. Chords are tuned and voiced; the Senate's carried in major, its lost and the toll in minor. A limiter at the
+end keeps a crowd of sounds from clipping. Each sound frees what it made once it is over.
+
+**The sounds** (the cue names of `Soundscape`):
+
+| what happens | cue | what is heard |
+|---|---|---|
+| a button pressed, a tab turned | `press`, `tab` | a short soft wooden tap, so a hundred an hour do not tire the ear; a page turned with a glint. Heard from the page itself for every button (a capture listener in `js/sound.js`), except those whose act has its own sound below |
+| a button that cannot be pressed: dark, or a locked answer | `deny` | two muted low notes, the second a half step down |
+| a window, a box, a profile or a question opening; closing | `open`, `close` | air drawn in and two soft notes a fifth apart; the air let out and a low note |
+| a report opened, or come in from an act | `report` | a letter unrolled, a herald's two notes, a bell |
+| an answer given | `answer` | a seal pressed into wax, and the chord it resolves to |
+| money spent or earned within a year | `coin-spent`, `coin-earned` | a coin set down; coins falling into a heap. Heard by the change in the treasury or the purse, not by each act |
+| a vote of yours carried or lost; a motion, a law, an edict, a local law, a veto, a peace | `carried`, `lost`, `seal` | the gavel twice and a bright chord on the horns; the gavel once, a low minor chord and a dull bell; the heavier seal and a fifth on the horns |
+| End Year | `year` | a low bell and the low strings swelling under it, at the press, so it rings on while the year is worked out |
+| a death in the line, the seat passing, a friend or an enemy dead | `toll` | a deep bell tolled twice over a dark minor chord |
+| a birth, a wedding, a child come of age | `chime` | a celesta rising through a major chord, a warm pad, a shimmer |
+| war declared | `horn` | a roll on the timpani under a horn call, a fifth rising |
+| a battle or a siege; a round in the battle window | `drum` | the war drums, and a low horn on the last stroke |
+| a battle or a war won, a rank, the consulship, an ambition; a saga's happy end; the passing out of the Academy | `victory` | the horns climb over a major chord, the timpani, a bell above |
+| a battle or a war lost, a seat or a world lost; the line ended | `defeat` | a low line falling to the tonic under a dark chord, one soft stroke on the timpani |
+| a toast in the corner, a note of the client's | `notify` | two soft bell notes a fourth apart (a note of what could not be done or saved has the `deny`) |
+
+Where they are heard: `Index.razor` reads what stands in front after each render (a window, a box, a report, the battle, the seat
+passing, the saga's last page) and plays one cue a render, the gravest of what changed, so every way of opening a thing sounds
+alike; it rings End Year's bell at the press and, once the year has turned, `Sfx.AfterYear()`: the gavel of the house's own vote
+at the year's session a moment after the bell, and the cue of the year's heaviest moment where no card stands for it. Each moment
+card plays its own cue as it opens (`MomentCard`). The battle window plays the drums for a round and victory or defeat for the last
+(`BattleWindow`); a locked answer knocks (`EventWindow`); a toast chimes as it is seen (`Toasts`). An act's own cue (war declared,
+a seal) is heard as it is done (`GameClient.Acted`), and the coin when the treasury or the purse moves. Through the turn of a year
+nothing but the seat passing, a saga's end and the passing out is heard over the bell. A toast's chime and a box closing are
+polite: they give way to any other sound of the last two and a half seconds, so the corner never talks over the year.
+
+**The music** is a slow score made as it plays, and never the same twice: a pad of strings and soft voices on a chord that changes
+every 12 to 30 seconds, chosen by weighted steps between the degrees of a mode and voice-led to the nearest notes, a bass under it,
+and now and then a short phrase over it that ends on a note of the chord. It is scheduled seven seconds ahead by a timer that wakes
+under once a second, so a year that keeps the page busy for seconds does not starve it, and costs a few dozen nodes at a time.
+
+| mood | when | what |
+|---|---|---|
+| title | the title, the creator and the Academy | D Dorian, the brightest; the celesta and the flute |
+| peace | a house at peace | D Dorian and its neighbours, slower, the phrases further apart |
+| war | the house in a war, with a house of the Reach or a nation beyond it | A Phrygian, low, its flattened second over the tonic; a slow heartbeat of timpani; horns and a cello |
+| grief | the year after a death in the main line or the seat passing, and once the line has ended | D minor, the slowest and darkest; a cello alone, and now and then a far bell |
+
+A death outweighs a war for its year: the music mourns first and goes to war after (`Soundscape.Mood`). A change of mood fades
+the new score in over the old for a few seconds, and the old is let go.
+
+**The browser's rules.** A page may make sound only after a click or a key, so nothing is made before the first one (the title
+is silent until it is touched) and the music begins with it. The sound rests while the tab is hidden, and while it is off. With
+no Web Audio at all (an old or a headless browser, a blocked context) the page's sound API is still there and does nothing, so
+no call can throw: every call from C# is fire-and-forget in a `try`, and every call in the script is guarded.
+
+**N** turns the sound off and on anywhere in the game but a field to type in, as the switch in Options does; a note in the
+corner says which, with the key to undo it.
+
+For the scripts: `praetoriaSound.heard` lists the cues asked for (played or not), `praetoriaSound.state()` says what the sound is
+doing, and `praetoriaSound.render(cue)` renders a cue, or `music:<mood>`, away from the speakers and returns its level.
+`tools/browser/sound.js` checks it: the rows of Options and their defaults, a level moved and kept across a reload, the switch and
+N, the cues asked for at a report opened, an answer and End Year (by a spy on the page's API), the mood, every cue and every mood
+rendered with sound and no fault, and a page with no Web Audio playing a year through with no error.
 
 ## Quiet by default (2026-12-05)
 
@@ -398,7 +475,7 @@ What stays: a field to type in (the name, the seed, the handbook's search, a fle
 I-beam, selecting by mouse and keys, Ctrl+A within it, copy, cut, paste and its own right-click menu. The right button on an
 alert still puts its kind away for the year (`AlertsRow`, Blazor's `@oncontextmenu`). On the map the wheel zooms and any button
 drags; a right-click sends the picked fleet, or with none picked picks what a left click would (`js/space.js`; see "The map's
-keys and search"); Page Up and Page Down zoom; the digits, Enter, Esc, ?, Home, H, F, W A S D and the arrows are the game's,
+keys and search"); Page Up and Page Down zoom; the digits, Enter, Esc, ?, Home, H, F, N, W A S D and the arrows are the game's,
 and so are Ctrl+F (the console's search in place of the browser's find) and Ctrl+Z outside a field (`index.html`, `js/shell.js`). The one cost: as the page may refuse a turn of the
 wheel, the browser asks it before it scrolls a window, and the answer is one comparison.
 

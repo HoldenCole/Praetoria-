@@ -551,6 +551,18 @@
 .box.settings .set-sw > i { width: .6rem; height: .6rem; border-radius: 50%; flex: none; background: #2a2f3a; box-shadow: 0 0 0 1px #000, inset 0 1px 1px rgba(255,255,255,.1); }
 .box.settings .set-sw.on > i { background: radial-gradient(circle at 40% 35%, #fff0bc, #d6ae55 60%, #8f6a26); box-shadow: 0 0 0 1px #000, 0 0 6px rgba(246,226,160,.55); }
 .box.settings .set-none { font: italic 400 .9333rem/1 var(--f-ui); color: var(--ink-mute); }
+/* the sound's levels (docs/WEB_CLIENT.md, "Sound and music"): a sunk groove filled in brass to the level, a brass knob, and the level in
+   figures at its right; while the sound is off the levels stay where they are, dimmed */
+.box.settings .set-slide { align-items: center; gap: .8rem; }
+.box.settings .set-slide input[type=range] { -webkit-appearance: none; appearance: none; width: min(15rem, 40vw); height: 1.6rem; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; cursor: pointer; }
+.box.settings .set-slide input[type=range]::-webkit-slider-runnable-track { height: .4rem; border-radius: .2rem; background: linear-gradient(90deg, var(--brass-mid), var(--brass) var(--at, 50%), #0b0e14 var(--at, 50%)); box-shadow: inset 0 1px 2px #000, 0 1px 0 rgba(255,255,255,.06); }
+.box.settings .set-slide input[type=range]::-moz-range-track { height: .4rem; border-radius: .2rem; background: #0b0e14; box-shadow: inset 0 1px 2px #000, 0 1px 0 rgba(255,255,255,.06); }
+.box.settings .set-slide input[type=range]::-moz-range-progress { height: .4rem; border-radius: .2rem; background: linear-gradient(90deg, var(--brass-mid), var(--brass)); }
+.box.settings .set-slide input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 1.0667rem; height: 1.0667rem; margin-top: -.3333rem; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff0bc, #d6ae55 60%, #8f6a26); box-shadow: 0 0 0 1px #000, 0 1px 3px rgba(0,0,0,.6); }
+.box.settings .set-slide input[type=range]::-moz-range-thumb { width: 1.0667rem; height: 1.0667rem; border: 0; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff0bc, #d6ae55 60%, #8f6a26); box-shadow: 0 0 0 1px #000, 0 1px 3px rgba(0,0,0,.6); }
+.box.settings .set-slide input[type=range]:focus-visible { outline: 2px solid var(--brass-hi); outline-offset: 2px; border-radius: .2rem; }
+.box.settings .set-slide output { min-width: 2.8rem; text-align: right; font: 600 .9333rem/1 var(--f-ui); font-variant-numeric: tabular-nums; color: var(--brass-ink); }
+.box.settings .set-vol.muted .set-slide { opacity: .5; } .box.settings .set-vol.muted .set-slide output { color: var(--ink-mute); }
 /* the interface's size: Fit the screen and the six sizes as joined plates, and under them what it is now when that is not the plate
    lit (the size that fits this screen, or as much of a choice as the screen holds); a size the screen cannot hold is dark, and says why */
 .box.settings .set-row > .set-scale-r { justify-self: end; display: flex; flex-direction: column; align-items: flex-end; gap: .3333rem; min-width: 0; }

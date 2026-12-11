@@ -159,6 +159,10 @@ public static class Icons
         ["check"] = "M60 268l56-56 92 92 188-188 56 56-244 244z",
         ["plus"] = "M224 96h64v128h128v64H288v128h-64V288H96v-64h128z",
         ["minus"] = "M96 224h320v64H96z",
+        // ---- drawn for the sound settings (docs/WEB_CLIENT.md, "Sound and music"): a speaker sounding, two notes, a hand bell ----
+        ["speaker"] = "M48 192h96l128-96v320l-128-96H48zM373.5 194.3A96 96 0 0 1 373.5 317.7L352.1 299.7A68 68 0 0 0 352.1 212.3ZM418.8 137.2A168 168 0 0 1 418.8 374.8L399 355A140 140 0 0 0 399 157Z",
+        ["music"] = "M96 400a64 44 -20 1 1 128 0a64 44 -20 1 1 -128 0zM336 352a64 44 -20 1 1 128 0a64 44 -20 1 1 -128 0zM200 400V140L468 80V352H444V154L224 200V400Z",
+        ["bell"] = "M256 48c-13 0-24 11-24 24v10c-70 12-120 72-120 146v86c0 40-24 70-56 90v20h400v-20c-32-20-56-50-56-90v-86c0-74-50-134-120-146V72c0-13-11-24-24-24zM208 444a48 48 0 0 0 96 0z",
     };
     public static string Path(string key) => Paths.TryGetValue(key, out var p) ? p : Paths["sigil"];
     /// <summary>The key a glyph is drawn under in the sprite (index.html), the sigil for a name the set does not hold.</summary>

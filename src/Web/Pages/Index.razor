@@ -5,6 +5,7 @@
 @inject NavigationManager Nav
 @inject GameClient G
 @inject IJSRuntime JS
+@inject Sound Sfx
 @implements IDisposable
 
 @if (!G.Ready)
@@ -400,6 +401,51 @@ else
     private bool _frontWas; private long _frontShut = long.MinValue;
     private bool InFront() => G.World == null ? false : _openReport != null || _battle != null || _succession != null || _primer || _saves || _settings || _yard != null || _box != null || _stops.Count > 0 || _menu || _brief || G.ProfileId != null || _passingOut || _cards.Count > 0 || G.Asking != null || G.Told != null;
     private void NoteFront() { bool f = InFront(); if (_frontWas && !f) _frontShut = Environment.TickCount64; _frontWas = f; }
+    /* The sound of what comes to the front and what goes (docs/WEB_CLIENT.md, "Sound and music"): read after each render from what stands,
+       so that every way a window, a box or a report opens is heard alike, and one cue a render, the gravest of what changed. A press on a
+       button is the page's own (js/sound.js). The turn of a year is its bell's: only the seat passing, a saga's end or turning and the
+       passing out of the Academy are heard over it. A box or a report closing is polite: it gives way to the act that closed it. */
+    private (string Screen, object? Report, string Battle, string Heir, int Boxes, bool Epilogue, bool Passing, int Waiting, int Turn) _heard = ("", null, "", "", 0, false, false, 0, 0);
+    /// <summary>When End Year was pressed and when its handler ended: from the one to a moment after the other, what comes to the front is
+    /// the year's (its cards, its reports, the alerts set to stop), under its bell.</summary>
+    private long _turnStarted, _turnEnded;
+    private void Hear()
+    {
+        try { Heard(); } catch { /* the sound never stands in the game's way */ }
+    }
+    private void Heard()
+    {
+        var w = G.World; bool game = G.Turn != null && w != null, desk = game && !w!.InAcademy;
+        bool epilogue = desk && G.Court().EpilogueText != null && !_epilogueDismissed;
+        int boxes = new[] { _settings, _saves, _primer, _yard != null, _box != null, _brief && desk, G.Asking != null, G.ProfileId != null, _stops.Count > 0 }.Count(b => b);
+        int waiting = desk ? G.Court().Briefing.Count(b => !b.Resolved) : 0;
+        var now = _heard with { Screen = game ? _screen : "", Report = _openReport?.Item, Battle = _battle ?? "", Heir = _succession?.HeirId ?? "", Boxes = boxes, Epilogue = epilogue, Passing = _passingOut, Waiting = waiting, Turn = game ? w!.Turn : 0 };
+        var was = _heard; _heard = now; long tick = Environment.TickCount64;
+        bool turned = (_turnStarted > _turnEnded && tick - _turnStarted < 20000) || tick - _turnEnded < 700;
+        double after = turned ? 1.2 : 0;
+        if (now.Epilogue && !was.Epilogue) { Sfx.Play(w?.IsDynastyDead == true ? Soundscape.Defeat : Soundscape.Victory, after); return; }
+        if (now.Heir.Length > 0 && now.Heir != was.Heir) { Sfx.Play(Soundscape.Toll, after); return; }
+        if (now.Passing && !was.Passing) { Sfx.Play(Soundscape.Victory, after); return; }
+        if (turned || now.Turn != was.Turn) return;
+        if (now.Battle.Length > 0 && now.Battle != was.Battle) { Sfx.Play(Soundscape.Drum); return; }
+        if (!ReferenceEquals(now.Report, was.Report)) { if (now.Report != null) Sfx.Play(Soundscape.Report); else Sfx.Play(Soundscape.Close, 0, polite: true); return; }
+        if (now.Boxes > was.Boxes) { Sfx.Play(Soundscape.Open); return; }
+        if (now.Boxes < was.Boxes || (now.Battle.Length == 0 && was.Battle.Length > 0)) { Sfx.Play(Soundscape.Close, 0, polite: true); return; }
+        if (now.Screen != was.Screen && was.Screen.Length > 0 && now.Screen.Length > 0) { if (now.Screen == "galaxy") Sfx.Play(Soundscape.Close, 0, polite: true); else Sfx.Play(Soundscape.Open); return; }
+        if (now.Waiting > was.Waiting) Sfx.Play(Soundscape.Report, 0, polite: true);   // a report come in from an act
+    }
+    /// <summary>The sound turned off or on by its key: a note says so for a moment, with the key to undo it.</summary>
+    private void SoundChanged(bool keyed)
+    {
+        if (!keyed) return;
+        _ = InvokeAsync(async () =>
+        {
+            string says = _soundNote = Sfx.Now.Muted ? "The sound is off. Press N to turn it on again." : "The sound is on. Press N to turn it off.";
+            StateHasChanged(); await Task.Delay(2600);
+            if (_soundNote == says) { _soundNote = ""; StateHasChanged(); }
+        });
+    }
+    private string _soundNote = "";
     /// <summary>A tool of the console: the map is moved by js/shell.js through the map's own script, never drawn by it.</summary>
     private async Task MapDo(string what) { try { await JS.InvokeVoidAsync("praetoriaShell.map", what); } catch { } }
     /// <summary>The map's mode, as the camera's distance makes it (js/shell.js): "realms" from far off, "houses", "systems" close to, "system" inside one.</summary>
@@ -414,6 +460,7 @@ else
         if (_savedFlash) n.Add(new("save", "Saved", _flashText));
         if (_saveFail.Length > 0) n.Add(new("save", "Not saved", _saveFail));
         if (_aimNote.Length > 0) n.Add(new("laurels", "Guidance", _aimNote));
+        if (_soundNote.Length > 0) n.Add(new("speaker", "Sound", _soundNote));
         if (_exportNote.Length > 0) n.Add(new("export", "Export", _exportNote, true));
         return n;
     }
@@ -424,7 +471,7 @@ else
         if (_perfRender != 0) { Console.WriteLine($"PERF render after the turn: {System.Diagnostics.Stopwatch.GetElapsedTime(_perfRender).TotalMilliseconds:F0} ms"); _perfRender = 0; }
         if (G.Turn != null) await CheckPrimer();
         await FirstYearsCheck();
-        NoteFront();
+        NoteFront(); Hear();
         if (_findFocus) { _findFocus = false; try { await _findBox.FocusAsync(); } catch { } }
         if (first) { _self = DotNetObjectReference.Create(this); try { await JS.InvokeVoidAsync("praetoria.keys", _self); await JS.InvokeVoidAsync("praetoriaSaves.watch", _self); } catch { } }
         try { await JS.InvokeVoidAsync("praetoriaFx.paint"); await JS.InvokeVoidAsync("praetoriaBust.paint"); } catch { }
@@ -509,6 +556,7 @@ else
         if (System.Text.RegularExpressions.Regex.Match(new Uri(Nav.Uri).Query, @"[?&]reports=([1-5])\b") is { Success: true } rq) G.ReportsAYear = int.Parse(rq.Groups[1].Value);   // a script's pace of reports
         await G.LoadAsync();
         await ReadSaves(); await ReadSettings();
+        Sfx.Changed += SoundChanged; await Sfx.Watch(); Sfx.Follow();
         try { _beenBefore = !string.IsNullOrEmpty(await JS.InvokeAsync<string?>("localStorage.getItem", "praetoria.academy.graduated")); } catch { }
     }
 
@@ -582,7 +630,10 @@ else
     private void FocusSystem(string systemId) { _screen = "galaxy"; if (!string.IsNullOrEmpty(systemId)) _ = _map?.Select(systemId); }
     private void OpenReport(BriefingCard card) => _openReport = card;
     /// <summary>An answer is given: the report stays open in its window, which now says what came of it (docs/WEB_CLIENT.md, "What came of an answer").</summary>
-    private void Choose((BriefingCard card, string choiceId) pick) => G.Resolve(pick.card.Item, pick.choiceId, pick.card.Title, pick.card.Choices.FirstOrDefault(c => c.Id == pick.choiceId)?.Label ?? "");
+    private void Choose((BriefingCard card, string choiceId) pick)
+    {
+        if (G.Resolve(pick.card.Item, pick.choiceId, pick.card.Title, pick.card.Choices.FirstOrDefault(c => c.Id == pick.choiceId)?.Label ?? "")) Sfx.Play(Soundscape.Answer);
+    }
     /// <summary>The report open in the event window, as the world now has it.</summary>
     private BriefingCard? OpenCard() => _openReport == null ? null : G.Court().Briefing.FirstOrDefault(b => ReferenceEquals(b.Item, _openReport.Item));
     /// <summary>The next unanswered report that can be answered, after this one in the list's order and then from its start: what an
@@ -633,6 +684,7 @@ else
         long perfStart = System.Diagnostics.Stopwatch.GetTimestamp();
         _openReport = null; _enterShown.Clear();
         bool cadet = G.World?.InAcademy == true; string tutorial = G.World?.Academy?.Tutorial ?? "";
+        Sfx.Play(Soundscape.Year); _turnStarted = Environment.TickCount64;   // the low bell, at the press: it rings on while the year is worked out
         G.EndTurn();
         if (cadet && G.World?.InAcademy == false)
         {
@@ -647,7 +699,9 @@ else
         // then the alerts of the kinds set to Stop in Options that stand as the year opens (the persona playtest, wish 12), in a box to close
         _stops = cadet || G.World is not { InAcademy: false, IsDynastyDead: false } sw || _set.StoppingAlerts.Count == 0 ? new()
             : AlertLevels.Split(Alerts.For(sw, G.Content!, G.Court(), G.Turn!.Progression), _set.StoppingAlerts, _set.HiddenAlerts).stops;
+        Sfx.AfterYear();   // a vote's gavel, and the year's moment where no card stands for it
         using (Praetoria.Core.Diagnostics.Perf.Time("client:autosave to the browser")) await Autosave(roll: true);
+        _turnEnded = Environment.TickCount64;
         if (Praetoria.Core.Diagnostics.Perf.Enabled)
         {
             // ?perf in the address: where the year's seconds went, in the console (rendering is whatever is left after this line)
@@ -793,7 +847,7 @@ else
     }
     private async Task SaveAndLeave() { await Autosave(); Leave(); await ReadSaves(); }
     private void Leave() { _epilogueDismissed = false; _screen = "office"; _openReport = null; _succession = null; _lastProtagonist = null; _passingOut = false; _primerChecked = false; G.Abandon(); }
-    public void Dispose() { G.Changed -= OnChanged; _self?.Dispose(); }
+    public void Dispose() { G.Changed -= OnChanged; Sfx.Changed -= SoundChanged; _self?.Dispose(); }
 }
 
 @code {

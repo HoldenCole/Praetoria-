@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+- **Sound and music** (docs/STEAM_REVIEW.md, item 1; docs/WEB_CLIENT.md, "Sound and music"). The game is no longer silent.
+  Every sound and all the music are made in the page from code, with no file played: 20 interface sounds (a press, a
+  window, a report, an answer, the coin, the gavel and the seal, a bell for End Year, a toll for a death, a chime for a birth
+  or a wedding, the horn of war, the drums of a battle, victory and defeat) and a slow generative score in four moods (the
+  title's, peace, war, grief) that never repeats. Options has the switch and three levels, moderate by default; N turns the
+  sound off and on.
+
 ### Changed
 - **Clout.** The house's store of political capital is called clout, so that it is not taken for the year's influence
   (docs/PLAYTHROUGH.md, "Two things called influence").

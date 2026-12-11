@@ -57,6 +57,9 @@ public sealed class GameClient
     /// <summary>Raised after anything that changes what the views should show.</summary>
     public event Action? Changed;
     private void Notify() => Changed?.Invoke();
+    /// <summary>A command has been carried out (<see cref="Execute"/>), told before the screens are: what it sounds like is the sound's own
+    /// to choose (Services/Sound.cs; Core's Soundscape.ForAct).</summary>
+    public event Action<ICommand>? Acted;
 
     /// <summary>Something that cannot be taken back is about to be done: the player is asked first (docs/PLAYTHROUGH.md 2, 7).</summary>
     public sealed record ConfirmAsk(string Title, string Text, string Yes, Action OnYes, string No)
@@ -414,7 +417,9 @@ public sealed class GameClient
         Turn.SyncRng();
         LastNotice = ok ? null : $"Could not: {Plain(what)}.";
         if (ok) { ActedThisYear = true; _done.Add((what, () => Turn != null && World != null && Turn.Executor.TryExecute(command, new CommandContext(World, WorldBuilder.RngFor(World))))); }
-        Settled(); Notify();
+        Settled();
+        if (ok) Acted?.Invoke(command);
+        Notify();
         return ok;
     }
 

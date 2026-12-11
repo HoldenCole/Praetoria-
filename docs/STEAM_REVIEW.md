@@ -168,7 +168,17 @@ docs/VISUAL_SYSTEM.md 14); sizes.js looks at each window's first tab unless aske
 Where the thirteen stand (2026-11-29): 2 to 8 and 11 to 13 are built; 9 (motion) is built in part, buttons that press and a
 Motion setting, with the turn of the year, the counting figures, the glide and the loading screen kept in docs/wip as a patch until
 they are checked on a quiet machine; 10 is built in its small part (no new picture is painted); 1 (sound) waits on the owner's
-choice of licences. Small things done on the way: Ctrl+S saves the saga.
+choice of licences. Small things done on the way: Ctrl+S saves the saga. Since then (2026-12-11) 1 is built, made from code with no
+licence to choose: see the next section.
+
+## Built after the review: item 1, sound and music (2026-12-11)
+
+| # | What was built | Where |
+|---|---|---|
+| 1 | The game sounds. No file is played and none was downloaded: every sound and all the music are made in the page as they are heard, with the browser's Web Audio API, from oscillators, noise, envelopes and filters in one room (a convolver with an impulse made from noise), with tuned chords. 20 interface sounds: a button and a tab (heard for every button from the page itself), a press that cannot be done, a window or box opening and closing, a report, an answer, the coin spent and earned, the gavel for a vote carried and lost, the seal for a law, a motion, an edict or a peace, a low bell at End Year, a toll for a death, a chime for a birth or a wedding, the horn for war declared, the drums for a battle, victory and defeat, a chime for a toast. The music is a slow generative score in four moods with crossfades (the title's, peace, war lower with a heartbeat of timpani, grief after a death in the line), never the same twice and scheduled ahead so a long year does not starve it. Options has the switch and three levels (Volume, Music, Effects, 80, 50 and 70 by default), kept in the browser; N turns the sound off and on. Nothing is made before the first click or key, as browsers require, and a page with no audio plays on in silence with no error. Each cue was measured rendered offline (its level and its length, no fault in its samples) and looked at as a spectrogram. | docs/WEB_CLIENT.md ("Sound and music", "Settings"); src/Web/wwwroot/js/sound.js; Core's Presentation/Soundscape.cs; tests/SoundTests.cs; tools/browser/sound.js |
+
+Still open for item 1: the sounds of the map itself (a fleet sent, a fleet arriving), a sound for each tactic in the battle window,
+and an ear other than the builder's on the balance over a long session.
 
 ## Built after the review: item 8, the counts and facts (L)
 
@@ -242,7 +252,8 @@ machine too busy to give reliable results, so they are left out of this branch (
 
 ## For the owner to decide
 
-- Music and sound: credited free licences (a line in CREDITS.md), or only those that need no credit.
+- Music and sound: settled for now, as both are made from code and need no licence. Recorded music or sounds could still be added
+  under credited free licences (a line in CREDITS.md) if the owner wants them.
 - The image-model art: disclose it on the store page, or replace the art players see most first.
 - The desktop version: wrap the web build, which has all the interface work, or finish the Godot layer, which is far
   behind it.

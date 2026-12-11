@@ -1,4 +1,5 @@
 @inject GameClient G
+@inject Sound Sfx
 @* A moment of the year (docs/VISUAL_SYSTEM.md, "The year's moments"), built from the succession screen's parts: the moment's painting
    full-bleed (SceneArt.ForMoment), darkened toward the middle where the type stands; the kicker with the year between laurel sprays;
    the title in Cinzel over a gilt rule; the cast: the one it is about in the large plate (the dead in grey with the mourning ribbon,
@@ -70,6 +71,9 @@
     /// <summary>The year in brief opens when the last card closes (it is set to open every year).</summary>
     [Parameter] public bool BriefNext { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }
+    /// <summary>The moment's sound as its card opens (Core's Soundscape.ForMoment): the toll, the chime, the horn, the drums, victory or defeat.</summary>
+    private string _heard = "";
+    protected override void OnParametersSet() { if (Moment.Key != _heard) { _heard = Moment.Key; Sfx.Card(Moment); } }
 
     /// <summary>The moment's figures as a small row, with the line they come from behind an (i); the line alone behind it when the moment has
     /// no figures of its own.</summary>

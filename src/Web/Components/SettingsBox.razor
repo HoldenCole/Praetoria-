@@ -1,7 +1,9 @@
 @inject IJSRuntime JS
 @inject GameClient G
+@inject Sound Sfx
+@implements IDisposable
 @* Settings kept in this browser (docs/WEB_CLIENT.md, "Settings"; docs/PLAYTHROUGH.md, a first game: N47, N3). Opened from the top
-   bar and from the title. What is here works; what the game does not have (sound) is said, not shown as a dead switch. *@
+   bar and from the title. What is here works: a dead switch is never shown. *@
 @* Each option is one row (docs/VISUAL_SYSTEM.md 4.7): its glyph, its name, an "i" whose tooltip says what it does, and its plates at
    the right; the keys are rows of key caps sized to their glyph. *@
 <Box data-settings-box="1" BoxClass="settings" Glyph="cog" Kicker="Options" Title="Settings" Width="min(45.3333rem, calc(100vw - 2rem))" OnClose="() => OnClose.InvokeAsync()">
@@ -63,6 +65,24 @@
                 <button class="opt inline @(_reduced ? "on" : "")" data-motion="reduced" aria-pressed="@(_reduced ? "true" : "false")" title="The buttons neither lift nor move: they change at once, and a button held down still shows it" @onclick='() => SetMotion("reduced")'>Reduced</button>
             </div>
         </div>
+        @* the sound (docs/WEB_CLIENT.md, "Sound and music"): on or off, and three levels, kept in this browser by js/sound.js; a level
+           moved is heard at once, and the effects' and the whole's play a note as they are let go *@
+        <div class="set-row set-sound" data-set-sound="@(_snd.Muted ? "off" : "on")">
+            <Icon Name="speaker" Tone="brass" Size="20" /><b>Sound</b><span class="ui-info" title="@SoundTip" tabindex="0" aria-label="What it does">i</span>
+            <div class="set-pick"><button class="opt inline set-sw @(_snd.Muted ? "" : "on")" data-set-mute aria-pressed="@(_snd.Muted ? "false" : "true")" aria-keyshortcuts="N" title="@(_snd.Muted ? "Off: press to turn it on (or press N)" : "On: press to turn it off (or press N)")" @onclick="() => SetSound(Sound.Muted, !_snd.Muted)"><i></i>@(_snd.Muted ? "Off" : "On")</button></div>
+        </div>
+        @foreach (var (key, name, icon, tip) in Volumes)
+        {
+            string k = key; int level = key == Sound.Master ? _snd.Master : key == Sound.Music ? _snd.Music : _snd.Effects;
+            <div class="set-row set-vol @(_snd.Muted ? "muted" : "")" data-volume-row="@k">
+                <Icon Name="@icon" Tone="@(_snd.Muted || level == 0 ? "steel" : "brass")" Size="20" /><b>@name</b><span class="ui-info" title="@tip" tabindex="0" aria-label="What it does">i</span>
+                <div class="set-pick set-slide">
+                    <input type="range" min="0" max="100" step="5" value="@level" data-volume="@k" aria-label="@name" aria-valuetext="@(level)%" title="@($"{name}: {level}%")"
+                           @oninput="e => Slide(k, e)" @onchange="e => Slid(k, e)" style="--at:@(level)%" />
+                    <output data-volume-now="@k">@(level)%</output>
+                </div>
+            </div>
+        }
         @* each kind of alert at one of three levels (the persona playtest, wish 12; Core's AlertLevels): Stop, a box at the start of the
            year that must be closed; Alert, the alerts row, as before and the default; Quiet, the chronicle only *@
         <div class="set-row set-alerts" data-set-alerts="@_hide.Count" data-set-stops="@_stop.Count">
@@ -78,16 +98,13 @@
                 }
             </div>
         </div>
-        <div class="set-row" data-set-sound>
-            <Icon Name="public-speaker" Tone="steel" Size="20" /><b>Sound</b><span class="ui-info" title="The game has no music or sound yet, so there is nothing here to turn up or down." tabindex="0" aria-label="What it says">i</span>
-            <div class="set-pick"><span class="set-none">None in the game yet</span></div>
-        </div>
         <div class="box-sec set-keys-head"><h3>The keys</h3><span class="ui-info" title="The keys cannot be changed to others yet." tabindex="0" aria-label="The rules">i</span></div>
         <div class="set-keys">
             <span class="set-caps"><kbd>Enter</kbd></span><span>End the year, when no report is open; not heard for half a second after a box closes@(_enterEnds ? "" : " (switched off above)")</span>
             <span class="set-caps"><kbd>Esc</kbd></span><span>Close whatever is in front; from a window, back to the map; on the map, the game menu</span>
             <span class="set-caps"><kbd>1</kbd><i>to</i><kbd>9</kbd><kbd>0</kbd><kbd>-</kbd></span><span>The windows, each by its own key whatever your role (1 for you, 3 House, 5 Military, 7 Senate); the same key again closes it@(_numberKeys ? "" : " (switched off above)")</span>
             <span class="set-caps"><kbd>?</kbd></span><span>The primer, the glossary and the lectures</span>
+            <span class="set-caps"><kbd>N</kbd></span><span>Turn the sound off and on, as the switch above does</span>
             <span class="set-caps"><kbd>Ctrl</kbd><kbd>S</kbd></span><span>Save the saga as it stands, as Save in the game menu does</span>
             <span class="set-caps"><kbd>Ctrl</kbd><kbd>Z</kbd></span><span>Take back the last order, as Undo on the top bar does</span>
             <span class="set-caps"><kbd>Ctrl</kbd><kbd>F</kbd></span><span>Find a system or a world on the map, by any of its names</span>
@@ -115,8 +132,25 @@
     private bool _reduced; private string? _motionChosen;
     private const string MotionTip = "Full: the buttons lift a little under the pointer and go down when held. Reduced: they neither lift nor move, and change at once; a button held down still shows it. Until you choose, the game does as your system asks.";
 
+    /// <summary>The sound as the browser keeps it (Sound.Levels); read again when N turns it off or on while the box is open.</summary>
+    private Sound.Levels _snd = Sound.Levels.Default;
+    private const string SoundTip = "The music and the sounds of the game, made as you play: nothing is played from a file. Off silences both at once, and N does the same anywhere in the game. A browser lets a page make sound only after a first click or key, so the sound begins with yours.";
+    private static readonly (string key, string name, string icon, string tip)[] Volumes =
+    {
+        (Sound.Master, "Volume", "speaker", "How loud the game is as a whole: the music and the sounds together."),
+        (Sound.Music, "Music", "music", "The music: slow and quiet, and never the same twice. It is calm in peace, darker and with a slow beat at war, and grieves after a death in your line. At 0% there is no music, and the sounds play on."),
+        (Sound.Effects, "Effects", "bell", "The sounds: a press, a report coming in, the coin, the gavel, the bell as a year ends, a death's toll, the horn of war. At 0% there are none, and the music plays on."),
+    };
+    private async Task SetSound(string key, object value) { await Sfx.Set(key, value); _snd = Sfx.Now; }
+    private async Task Slide(string key, ChangeEventArgs e) { if (int.TryParse(e.Value?.ToString(), out int v)) await SetSound(key, Math.Clamp(v, 0, 100)); }
+    /// <summary>A level let go: the effects and the whole are heard at it, with the chime.</summary>
+    private async Task Slid(string key, ChangeEventArgs e) { await Slide(key, e); if (key != Sound.Music) Sfx.Play(Soundscape.Chime); }
+    private void SoundChanged(bool keyed) => _ = InvokeAsync(() => { _snd = Sfx.Now; StateHasChanged(); });
+    public void Dispose() => Sfx.Changed -= SoundChanged;
+
     protected override async Task OnInitializedAsync()
     {
+        _snd = Sfx.Now; Sfx.Changed += SoundChanged;
         try { Read(await JS.InvokeAsync<string>("praetoriaSettings.get")); _brief = await JS.InvokeAsync<string?>("localStorage.getItem", "praetoria.brief.every") == "1"; } catch { }   // unset is "only when asked", as the game reads it (Index, docs/WEB_CLIENT.md "Quiet by default")
         await ReadScale(); await ReadMotion();
     }
