@@ -317,4 +317,15 @@ public class R3ImperiumTests
         Assert.DoesNotContain("your slights", grudge);
         Assert.Contains($"{other.Name} has slighted you", grudge);
     }
+
+    /// <summary>The court's aim says what its figure is (round 3, paradox: "You hold no place at court yet, 3 of 100" said nothing of what
+    /// the 3 was): before a place, a third of the throne's regard of you; with one, where that place stands on the ladder.</summary>
+    [Fact]
+    public void The_court_aim_says_what_its_figure_is()
+    {
+        var (_, w, me, _) = R2ImperiumFTests.Court();
+        var aim = OwnAim.For(w, me, "master_the_senate");
+        Assert.NotNull(aim);
+        Assert.True(aim!.Stands.Contains("a third of the throne's regard of you", StringComparison.Ordinal) || aim.Stands.Contains("stands on the court's ladder", StringComparison.Ordinal) || aim.Stands.Contains("no place at court above it", StringComparison.Ordinal) || aim.Stands.Contains("the top of the court's ladder", StringComparison.Ordinal), aim.Stands);
+    }
 }

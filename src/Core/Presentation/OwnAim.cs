@@ -134,7 +134,8 @@ public static partial class OwnAim
                 string who = monarch != null ? ImperialCourt.StyledThen(w, monarch) : "The throne";   // a verb follows it
                 if (next.Length == 0) return new Aim(wants, 100, true, reached == "the throne" ? $"You sit on the throne: there is no place at court above it. {ladder}" : $"You are {reached}: the top of the court's ladder. {ladder}", "", "houses");
                 int at = ImperialCourt.Next(w, p)?.Regard ?? 0;
-                string stands = (reached.Length == 0 ? $"You hold no place at court yet, {near} of 100." : $"You are {reached}: {near} of 100.")
+                // the figure says what it is (round 3, paradox: "You hold no place at court yet, 3 of 100" said nothing of what the 3 was)
+                string stands = (reached.Length == 0 ? $"You hold no place at court yet: {near} of 100 on the way, a third of the throne's regard of you." : $"You are {reached}: {near} of 100, where that place stands on the court's ladder.")
                     + $" The next place is {next}, offered at the throne's regard of {Counted.Signed(at)}; {who} thinks {Counted.Signed(regard)} of you. {ladder}";
                 string how = regard >= at ? $"{who} thinks well enough of you for {next}: it is offered at court, in a report of the year."
                     : $"Win the throne's favour to {Counted.Signed(at)}: vote for the throne's motions in the Senate, ask for an audience when it is offered, and serve it in its wars.";
