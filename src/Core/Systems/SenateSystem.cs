@@ -28,7 +28,9 @@ public sealed partial class SenateSystem
     /// Act; heard, its regard rises <see cref="PetitionSwing"/> in every house; refused, it falls <see cref="PetitionSpurn"/> and its worlds
     /// stir; the estate will not come again for <see cref="PetitionCooldown"/> turns.</summary>
     public const int PetitionMinHouses = 3, PetitionSwing = 10, PetitionSpurn = 6, PetitionUnrest = 3, PetitionCooldown = 12;
-    public const string EstatePrefix = "estate:", EstateAccent = "#c9a24a";
+    public const string EstatePrefix = "estate:", EstateAccent = "#c9a24a", PetitionKind = "petition";
+    /// <summary>What the chair is thought the better of for a levy the Senate carries and the houses pay it.</summary>
+    public const int LevyChairLegitimacy = 2;
     public static readonly string[] TurnFlags = { "censured", "recognised", "levied", "motion_passed_mine", "motion_failed_mine", "act_passed", "act_failed", "petition_carried", "petition_refused", DefiedPatronFlag, ObligedPatronFlag };
     public const string DefiedPatronFlag = "defied_patron", ObligedPatronFlag = "obliged_patron";
     public const int DefyRegard = -15, ObligeRegard = 5;
@@ -759,11 +761,18 @@ public sealed partial class SenateSystem
     /// <summary>" throughout the Reach" after a law's option, or nothing where the option says it already (persona playtest, round 2, C-12:
     /// "citizenship for the whole Reach throughout the Reach").</summary>
     public static string Throughout(string optionName) => optionName.Contains("Reach", StringComparison.OrdinalIgnoreCase) ? "" : " throughout the Reach";
+    /// <summary>An Act by its law and its option, the option named after a colon as the laws screen names it: "the corn law: corn at a fixed
+    /// price, throughout the Reach", never a thing the law is to "be" (QA, the Senate window: "that the corn law be corn at a fixed price
+    /// throughout the Reach"). The law comes as the sentence wants it ("the corn law", "the Corn Law"); an option that names the Reach is not
+    /// said "throughout the Reach" again (<see cref="Throughout"/>).</summary>
+    public static string ActOn(string law, string optionName) => $"{law}: {Counted.Lower(optionName)}{ThroughoutAfter(optionName)}";
+    /// <summary>", throughout the Reach" after an option named in a list, or nothing where the option names the Reach already.</summary>
+    private static string ThroughoutAfter(string optionName) => Throughout(optionName) is { Length: > 0 } t ? "," + t : "";
 
     /// <summary>A motion a house moves about itself names it once: "House Ferro moves that the Senate commission one of its own", never
     /// "commission House Ferro" after "House Ferro moves" (the persona playtest, round 3).</summary>
     public static string Own(string description, bool self) => !self ? description : description
-        .Replace("the wars of {target}", "its own wars").Replace("company {target} directs", "company it directs").Replace("commission {target}", "commission one of its own").Replace("that {target} be", "that it be")
+        .Replace("the wars of {target}", "its own wars").Replace("the embargo on {target}", "the embargo on its own house").Replace("company {target} directs", "company it directs").Replace("commission {target}", "commission one of its own").Replace("that {target} be", "that it be")
         .Replace(" of {target}", " of its own house").Replace(" on {target}", " on itself").Replace("{target}", "itself");
 
     public string Describe(World w, Motion m)
@@ -771,7 +780,7 @@ public sealed partial class SenateSystem
         var def = _motions.Def(m.Kind); if (def == null) return m.Kind;
         string target = def.Target == "region" ? w.Galaxy?.Regions.FirstOrDefault(r => r.Id == m.TargetId)?.Name ?? m.TargetId : def.Target == "house" ? w.House(m.TargetId)?.Name ?? m.TargetId : def.Target == "nation" ? Nations.Def(m.TargetId)?.Name ?? m.TargetId : def.Target == "edict" ? EdictSystem.Title(w, m.TargetId) : "";
         string optName = Policies.Law(m.LawId)?.Option(m.LawOption)?.Name ?? m.LawOption;
-        return Own(def.Description, def.Target == "house" && m.TargetId == m.ProposerHouseId && PetitionEstate(m) == null).Replace("{option} throughout the Reach", "{option}" + Throughout(optName)).Replace("{proposer}", ProposerName(w, m)).Replace("{target}", target).Replace("{office}", _offices.Def(m.OfficeId)?.Name ?? m.OfficeId).Replace("{rank}", _titles.ById(m.TitleId)?.NameIn(w.Era) ?? m.TitleId)
+        return Own(def.Description, def.Target == "house" && m.TargetId == m.ProposerHouseId && PetitionEstate(m) == null).Replace("{option}, throughout the Reach", "{option}" + ThroughoutAfter(optName)).Replace("{option} throughout the Reach", "{option}" + Throughout(optName)).Replace("{proposer}", ProposerName(w, m)).Replace("{target}", target).Replace("{office}", _offices.Def(m.OfficeId)?.Name ?? m.OfficeId).Replace("{rank}", _titles.ById(m.TitleId)?.NameIn(w.Era) ?? m.TitleId)
             .Replace("{law}", (Policies.Law(m.LawId) is { } lw0 ? Counted.Lower(lw0.Name) : null) ?? m.LawId).Replace("{option}", (Policies.Law(m.LawId)?.Option(m.LawOption) is { } op0 ? Counted.Lower(op0.Name) : null) ?? m.LawOption);
     }
 
@@ -1041,7 +1050,7 @@ public sealed partial class SenateSystem
                 if (chair != null) chair.Treasury.Credits += paid;
                 if (h.Id == mine) w.WorldFlags.Add("levied");
             }
-            if (chair != null) LegitimacyBook.Move(w, chair, 2, LegitimacyBook.Senate, "The levy, paid to the chair");
+            if (chair != null) LegitimacyBook.Move(w, chair, LevyChairLegitimacy, LegitimacyBook.Senate, "The levy, paid to the chair");
         }
         if (def.Target == "region" && w.Galaxy != null)
         {
@@ -1083,7 +1092,7 @@ public sealed partial class SenateSystem
             // no common levy" (docs/PERSONA_PLAYTEST.md, round 1, A-09)
             w.Log(opt.Name.StartsWith("No ", StringComparison.Ordinal) && !opt.Name.StartsWith("No more", StringComparison.Ordinal)
                 ? $"An Act of the Senate: the Reach no longer keeps {Counted.A(Counted.Lower(opt.Name[3..]))}."
-                : $"An Act of the Senate: {Counted.Lower(law.Name)} is now {Counted.Lower(opt.Name)}{Throughout(opt.Name)}.");
+                : $"An Act of the Senate on {Counted.Lower(law.Name)} is in force: {Counted.Lower(opt.Name)}{ThroughoutAfter(opt.Name)}.");   // the option a name, not a thing the law "is now" (QA, the Senate window)
         }
         if (def.Interest == LiftKind && target != null)   // the embargo lifted by the Senate's vote (C-27)
         {

@@ -58,10 +58,23 @@ public sealed class OrderSystem
     /// where it differs, what the house would count now and what that is made of (persona playtest, round 1, C-26).</summary>
     public static string StandingSays(int counted, int now, List<(string what, int points)> parts)
     {
-        string made = parts.Count == 0 ? "nothing yet" : string.Join(", ", parts.Select(p => $"{p.what} +{p.points}"));
+        string made = parts.Count == 0 ? "nothing yet" : string.Join(", ", parts.Select(p => $"{p.what} +{p.points}")) + AtMost(parts);
         return now == counted ? $"Standing {counted} of 100, counted at the end of each year: {made}."
             : $"Standing {counted} of 100, as last counted at the end of the year; it is counted again at this year's end, and as things stand it would be {now}: {made}.";
     }
+    /// <summary>What a standing is made of on one line under its meter: the greatest parts by name and the rest summed ("and +11 from 2
+    /// more"), so that the figures shown add up to the standing (QA, the Senate window: a standing of 54 over "+24, +10, +9", with "leads a
+    /// party +5" and "an old name +6" left out unsaid). The tooltip names every part (<see cref="StandingSays"/>), as the Houses window does.</summary>
+    public static string PartsLine(List<(string what, int points)> parts, int named = 3)
+    {
+        if (parts.Count == 0) return "nothing yet";
+        int shown = parts.Count <= named + 1 ? parts.Count : named;   // one left over is named, not summed: "and +5 from 1 more" says no less
+        string line = string.Join(", ", parts.Take(shown).Select(p => $"{p.what} +{p.points}"));
+        if (shown < parts.Count) line += $", and +{parts.Skip(shown).Sum(p => p.points)} from {parts.Count - shown} more";
+        return line + AtMost(parts);
+    }
+    /// <summary>A standing is a score out of 100: parts that add up to more are said to count no further.</summary>
+    private static string AtMost(List<(string what, int points)> parts) => parts.Sum(p => p.points) > 100 ? ", counted at 100 at the most" : "";
 
     /// <summary>Why the hulls a house's standing in arms counts differ from the hulls every screen counts for it (<see cref="FleetSystem.StrengthOf"/>,
     /// the Houses screen's Hulls), or "" when they agree (round 3: the Admiralty's ships were in one and not the other, unsaid). The Reach's

@@ -69,7 +69,9 @@ each, reckoned every year from what it holds and has done. Nothing grants it.
 
 On a house's page (Houses) each standing's tooltip says what it is made of, the parts adding to it, and the one in arms says why it
 differs from the Hulls figure: the Reach's fleets a house holds by office are in the hull count but are not its own, and count only
-as a command of the Reach; laid-up hulls are its own but out of commission (round 3).
+as a command of the Reach; laid-up hulls are its own but out of commission (round 3). On the Senate's Orders tab the line under
+each meter names the three greatest parts and sums the rest ("and +11 from 2 more"; one left over is named), so the figures shown
+add up to the standing; its tooltip names them all (`OrderSystem.PartsLine`, QA pass).
 
 Standing is **notable** at 20, **great** at 44, **dominant** at 64. A house's **calling** is its strongest order and is
 slow to change (another must lead by 8). A house is an **old name** if it held the rank of Prefect or better when the

@@ -38,7 +38,7 @@ public class PetitionTests
         senate.Tick(w);
         var m = Assert.Single(w.Motions, x => x.Kind == "petition");
         Assert.True(SenateSystem.IsPetition(m)); Assert.Equal("merchants", SenateSystem.PetitionEstate(m)); Assert.Equal("open_lanes", m.LawOption);
-        Assert.Equal("The Merchants", senate.ProposerName(w, m)); Assert.StartsWith("The Merchants petition the Senate: that the trade charter be open lanes", senate.Describe(w, m));
+        Assert.Equal("The Merchants", senate.ProposerName(w, m)); Assert.StartsWith("The Merchants petition the Senate for an Act on the trade charter: open lanes, throughout the Reach.", senate.Describe(w, m));
         Assert.True(w.HasFlag("petition_open")); Assert.True(w.HasFlag("petition_open:merchants")); Assert.True(w.HasFlag("act_open"));
         Assert.Contains(w.History, h => h.Text.Contains("come to the Senate's door"));
         // the house at whose gate they stand leans a point further for them than it would for the same Act moved by a house
@@ -83,7 +83,7 @@ public class PetitionTests
         var tc = new TurnController(w, Content); var model = CourtProjection.Build(tc, Content);
         var card = Assert.Single(model.Senate!.Docket, c => c.Petition); Assert.Equal("The Merchants", card.ProposerName); Assert.Equal(SenateSystem.EstateAccent, card.ProposerAccent);
         Assert.DoesNotContain(model.Senate.Proposals, p => p.KindId == "petition");
-        var est = model.Chancery!.Estates.Single(e => e.Id == "merchants"); Assert.Equal("petitioning the Senate: that the trade charter be open lanes", est.Petition); Assert.Equal(3, est.HostileIn);
+        var est = model.Chancery!.Estates.Single(e => e.Id == "merchants"); Assert.Equal("petitioning the Senate for an Act on the trade charter: open lanes, throughout the Reach", est.Petition); Assert.Equal(3, est.HostileIn);
     }
 }
 

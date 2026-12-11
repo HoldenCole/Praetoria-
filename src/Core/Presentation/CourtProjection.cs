@@ -925,7 +925,7 @@ public static class CourtProjection
                 var firstOpen = laws.SelectMany(l => l.Options).FirstOrDefault(o => o.Refusal == null); probe = firstOpen.Refusal ?? laws.SelectMany(l => l.Options).Select(o => o.Refusal).FirstOrDefault(r => r != "already the law of the Reach") ?? probe;
                 if (laws.SelectMany(l => l.Options).Any(o => o.Refusal == null)) probe = null;
             }
-            return new MotionProposal(d.Id, d.Name, d.Description.Replace("{proposer} moves", "You move").Replace("{proposer}", "You").Replace("{target}", d.Target == "house" ? "a house" : d.Target == "region" ? "a region" : d.Target == "nation" ? "a nation beyond the Reach" : d.Target == "edict" ? "an edict in force" : "").Replace("the office of {office}", "an office of the Reach").Replace("{office}", "an office of the Reach").Replace("{law}", "a law of the Reach").Replace("{option}", "so set"), cost, d.Target, targets, probe, d.Office,
+            return new MotionProposal(d.Id, d.Name, d.Description.Replace("{proposer} moves", "You move").Replace("{proposer}", "You").Replace("{target}", d.Target == "house" ? "a house" : d.Target == "region" ? "a region" : d.Target == "nation" ? "a nation beyond the Reach" : d.Target == "edict" ? "an edict in force" : "").Replace("the office of {office}", "an office of the Reach").Replace("{office}", "an office of the Reach").Replace("{law}: {option}, throughout the Reach", "a law of the Reach, set as you choose for the whole Reach").Replace("{law}", "a law of the Reach").Replace("{option}", "so set"), cost, d.Target, targets, probe, d.Office,
                 d.Office ? commissionable.Select(o => (Id: o.Id, Name: o.Name)).ToList() : null, d.Law, laws);
         }).ToList();
         int total = w.Houses.Values.Where(h => !World.Outsider(h.Id)).Sum(h => senate.Weight(w, h.Id));
@@ -1154,28 +1154,54 @@ public static class CourtProjection
         "senate_weight" => "Senate weight", "legitimacy_per_5" => "legitimacy every fifth year", "motion_cost" => "influence per motion (others)", "tolls_bonus" => "credits a toll",
         "court_wage" => "credits on each wage of the court", "court_loyalty" => "the court's loyalty a year", _ => key.Replace('_', ' ')
     };
-    /// <summary>What a motion does if it carries, from its own numbers: so that a form says more than its name (docs/PLAYTHROUGH.md,
-    /// the Senate: "what each motion does, in a line").</summary>
+    /// <summary>What a motion does if it carries: first what the Senate's vote does (the consul recalled, the office given, the law set),
+    /// as SenateSystem.Apply does it, then the figures from its own numbers; so that a form says more than its name (docs/PLAYTHROUGH.md,
+    /// the Senate: "what each motion does, in a line"; QA, the Senate window: "Recall the Consul: If it carries: the house named loses 4
+    /// legitimacy", with the recall itself unsaid).</summary>
     public static string MotionDoes(MotionDef d, World? w = null)
     {
         var parts = new List<string>();
-        if (d.LegitimacyTarget != 0) parts.Add($"the house named {(d.LegitimacyTarget > 0 ? "gains" : "loses")} {Math.Abs(d.LegitimacyTarget)} legitimacy");
-        if (d.Id == "censure") parts.Add(SenateSystem.CensureDoesIn(w));   // each consequence of a censure said (persona playtest, round 2, C-18)
+        if (MotionDoesFirst(d, w) is { Length: > 0 } first) parts.Add(first);
+        if (d.LegitimacyTarget != 0) parts.Add($"the house named {(d.LegitimacyTarget > 0 ? "gains" : "loses")} {Math.Abs(d.LegitimacyTarget)} legitimacy{(d.Office && d.LegitimacyTarget > 0 ? $", and {OfficeSystem.GrantLegitimacy} more with the office" : "")}");
         if (d.LegitimacyProposer != 0) parts.Add($"the mover {(d.LegitimacyProposer > 0 ? "gains" : "loses")} {Math.Abs(d.LegitimacyProposer)} legitimacy");
-        if (d.LevyCredits != 0) parts.Add($"every house pays {Money.Credits(d.LevyCredits)} to the chair");
+        if (d.LevyCredits != 0) parts.Add($"every other house with a world pays {Money.Credits(d.LevyCredits)} to the chair, and the chair gains {SenateSystem.LevyChairLegitimacy} legitimacy");
         if (d.EmbargoTurns > 0) parts.Add(SenateSystem.EmbargoSays(d.EmbargoTurns));   // what an embargo stops, from its rules (C-27)
-        if (d.Interest == SenateSystem.LiftKind) parts.Add("the embargo on the house named ends at once, and the Reach trades with it again");
         if (d.LawlessnessRegion != 0) parts.Add($"the region's lawlessness {(d.LawlessnessRegion < 0 ? "falls" : "rises")} by {Math.Abs(d.LawlessnessRegion)}");
         if (d.AllegianceRegion != 0) parts.Add($"the region's allegiance {(d.AllegianceRegion > 0 ? "rises" : "falls")} by {Math.Abs(d.AllegianceRegion)}");
         if (d.ProsperityRegion != 0) parts.Add($"its worlds' prosperity {(d.ProsperityRegion > 0 ? "rises" : "falls")} by {Math.Abs(d.ProsperityRegion)}");
-        if (d.ReliefCost > 0) parts.Add($"the chair pays {Money.Credits(d.ReliefCost)} for it");
-        if (d.Peace) parts.Add("the war with the house named is ended by the Senate's word");
-        if (d.Breakup) parts.Add("the companies of the house named are broken up and their holders paid out");
-        if (d.Rescue) parts.Add("the chair's purse steadies the Exchange");
-        if (d.Interest == TriumphSystem.TriumphKind) parts.Add("the general named must come home and lay the command down for a year to have it, or may decline it and keep the fleet");
-        if (d.Interest == TriumphSystem.LeaveKind) parts.Add("those of the house named who command away from the capital may stand for office at the next election without coming home");
-        if (d.Interest == EdictSystem.AnnulKind) parts.Add($"the edict named ends at once, and the house that issued it loses {EdictSystem.AnnulledStanding} legitimacy");
+        if (d.ReliefCost > 0) parts.Add($"the mover pays {Money.Credits(d.ReliefCost)} for it, or it does half as much if the mover cannot");   // the mover's purse, as Apply takes it, never the chair's
         return parts.Count == 0 ? "" : "If it carries: " + string.Join("; ", parts) + ".";
+    }
+    /// <summary>What the Senate's vote itself does, for each kind of motion, before any figure: "" for a kind whose figures are the whole of it.</summary>
+    private static string MotionDoesFirst(MotionDef d, World? w)
+    {
+        if (d.Law) return d.Id == SenateSystem.PetitionKind
+            ? $"the law is set as the estate asks, for the whole Reach, and the estate's regard rises by {SenateSystem.PetitionSwing} in every house of the Reach"
+            : "the law named is set to the option named, for the whole Reach";
+        if (d.Office) return "the house named takes the office named, held by its best-qualified member, and whoever holds it now is relieved; if none of the house has the rank, the commission lapses";
+        if (d.Rank) return "the house named takes the rank it asks, if it still has the land and the seats that rank stands on";
+        if (d.Peace) return "every war the house named is fighting ends at once by the Senate's word, and the peace stands: a war on it is an offence";
+        if (d.Breakup) return "the greatest company the house named directs is broken up: its ventures sold off, its holders paid what the sale fetches";
+        if (d.Rescue) return "the chair pays to make every company in the red whole, and steadies the Exchange's confidence";
+        if (d.Target == "region") return "the Senate sends relief to the region named: patrols on the lanes and grain for its worlds";
+        return d.Id switch
+        {
+            "censure" => "the house named is under the Senate's censure: " + SenateSystem.CensureDoesIn(w),   // each consequence of a censure said (persona playtest, round 2, C-18)
+            SenateSystem.RecallConsulKind => "the consul of the house named is recalled, and the chair stands empty until the next election",
+            "recognition" => "the Senate recognises the title and standing of the house named",
+            SenateSystem.LiftKind => "the embargo on the house named ends at once, and the Reach trades with it again",
+            "foreign_war" => "the Reach, every house of it, is at war with the nation named; a war one house was fighting alone becomes the Reach's",
+            "foreign_peace" => "the Senate votes peace with the nation named; it can order no fleet home: those in the field are told, and answer for themselves",
+            TriumphSystem.TriumphKind => "the general of the house named is voted a triumph, and must come home and lay the command down for a year to have it, or may decline it and keep the fleet",
+            TriumphSystem.LeaveKind => "those of the house named who command away from the capital may stand for office at the next election without coming home",
+            "recall" => $"the general of the house named is ordered to lay down the command and come home within {Counted.Years(CaesarSystem.RecallYears)}, unless the line is crossed already",
+            ChargeSystem.HomeKind => $"the exile of the house named longest abroad comes home, free to stand for office and to hold a command again, and the house gains {ChargeSystem.HomeLegitimacy} legitimacy",
+            "reconquest" => "the Reach sends its houses to take back the state the house named rules, and the treaty with it counts for nothing",
+            "emergency" => $"the consul of the house named holds the Senate's emergency powers on the terms it named ({Counted.Years(EmergencySystem.Years)} by custom), and the other consul's veto is set aside",
+            "for_life" => "the consul of the house named holds the emergency powers for life, and the Republic ends: a throne stands in its place",
+            EdictSystem.AnnulKind => $"the edict named ends at once, and the house that issued it loses {EdictSystem.AnnulledStanding} legitimacy",
+            _ => ""
+        };
     }
 
     public static string Effects(IReadOnlyDictionary<string, int> fx) => fx.Count == 0 ? "changes no yield and no cost: what it moves is how the estates think of you" : string.Join(" · ", fx.Select(kv => SenateActs.Words(kv.Key, kv.Value) ?? $"{(InCredits(kv.Key) ? Money.Signed(kv.Value) : Counted.Signed(kv.Value))} {Prose(kv.Key)}"));
@@ -1221,7 +1247,7 @@ public static class CourtProjection
             says.AddRange(LocalLawSystem.Says(w, cat, house.Id, e.Id));   // the law of single worlds, by the share of the house's worlds that keep it
             if (LateSinks.Founded(w, house.Id, e.Id)) says.Add($"{LateSinks.FoundationName(e.Id)} your house founded in year {LateSinks.FoundedIn(w, house.Id, e.Id)} {Counted.Signed(LateSinks.FoundationMark)}, for good");
             var pet = w.Motions.FirstOrDefault(m => m.Open && SenateSystem.PetitionEstate(m) == e.Id);
-            string? petition = pet != null ? $"petitioning the Senate: that {Counted.Lower(cat.Law(pet.LawId)?.Name ?? pet.LawId)} be {Counted.Lower(cat.Law(pet.LawId)?.Option(pet.LawOption)?.Name ?? pet.LawOption)}" : null;
+            string? petition = pet != null ? $"petitioning the Senate for an Act on {SenateSystem.ActOn(Counted.Lower(cat.Law(pet.LawId)?.Name ?? pet.LawId), cat.Law(pet.LawId)?.Option(pet.LawOption)?.Name ?? pet.LawOption)}" : null;   // as the chamber names it (QA, the Senate window)
             int hostileIn = w.Houses.Values.Count(h => w.OfTheReach(h.Id) && PolicySystem.Approval(w, h.Id, e.Id) <= PolicySystem.Hostile);   // as SenateSystem.Petition counts them: the houses of the Reach
             // what would warm them most: the single option, among the laws in the player's gift, that raises their opinion furthest over what is in force
             string? wants = null; int bestGain = 0;

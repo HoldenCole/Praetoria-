@@ -48,7 +48,7 @@ public class ActTests
         Assert.Null(move.Refusal(ctx)); Assert.True(ex.TryExecute(move, ctx));
         Assert.Equal(5, w.Pools["self"].Influence);
         var m = SenateSystem.Docket(w).Single(x => x.ProposerHouseId == "vega"); Assert.Equal("common_law", m.LawId); Assert.Equal("assizes", m.LawOption); Assert.Equal(1, m.Votes["vega"]);
-        Assert.Contains("that the common law be the Reach's assizes.", senate.Describe(w, m));   // the Reach keeps its capital (Counted.Lower), and is said once (round 2, C-12: SenateSystem.Throughout)
+        Assert.Contains("an Act of the Senate on the common law: the Reach's assizes.", senate.Describe(w, m));   // the Reach keeps its capital (Counted.Lower), and is said once (round 2, C-12: SenateSystem.Throughout); the option a name, never "be" it (QA, the Senate window)
         Assert.StartsWith("your house has a motion before the Senate already: ", new ProposeMotionCommand("self", "act", "", senate, lawId: "common_law", optionId: "local_courts").Refusal(ctx));
         senate.Tick(w); Assert.True(w.HasFlag("act_open"));
     }
@@ -84,7 +84,7 @@ public class ActTests
         Assert.Equal(20, PolicySystem.ReachOpinion(w, Content.Policies, "merchants"));
         Assert.Equal(10, PolicySystem.ReachCounts(20));   // the Reach's law counts at half in what an estate thinks of a house
         Assert.True(PolicySystem.LawOpinion(w, Content.Policies, "corwin", "merchants") >= 10);
-        Assert.Contains(w.History, h => h.Text.StartsWith("An Act of the Senate: the trade charter is now open lanes"));
+        Assert.Contains(w.History, h => h.Text == "An Act of the Senate on the trade charter is in force: open lanes, throughout the Reach.");   // the option a name, not a thing the law "is now" (QA, the Senate window)
         Assert.StartsWith("the Senate settled that lately", new ProposeMotionCommand("self", "act", "", senate, lawId: "trade_charter", optionId: "protected").Refusal(ctx));
         // the Senate holder's laws survive a save round-trip
         var back = SaveSystem.Deserialize(SaveSystem.Serialize(w));

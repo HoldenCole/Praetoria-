@@ -582,10 +582,13 @@ p.sn-say { margin: .2667rem 0; }
   background: linear-gradient(#262e40, #161b27) !important; box-shadow: var(--sh-plate) !important; }
 .panel.duties .sn-duty-ch::after { content: none; }
 .panel.duties .sn-duty-ch .n { grid-row: 1 / span 2; align-self: center; width: 1.6rem; height: 1.6rem; font-size: .8667rem; }
-.panel.duties .sn-duty-ch .l { grid-column: 2; grid-row: 1; font: 500 1.1333rem/1.25 var(--f-prose); color: #f1e8cf; text-wrap: pretty; }
+/* the title and what it does stay together (QA, the Senate window, "Work your bench": the title at the top of the card and its line at
+   the foot): a column of chips taller than the words stretches both rows, so the title sits at the foot of its row and the line at the
+   head of its own, the pair centred on the disc between them */
+.panel.duties .sn-duty-ch .l { grid-column: 2; grid-row: 1; align-self: end; font: 500 1.1333rem/1.25 var(--f-prose); color: #f1e8cf; text-wrap: pretty; }
 .panel.duties .sn-duty-ch .fx { grid-column: 3; grid-row: 1 / span 2; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; justify-content: flex-end; max-width: 18rem; }
 .panel.duties .sn-duty-ch .fx:empty { display: none; }
-.panel.duties .sn-duty-ch .say { grid-column: 2; grid-row: 2; font: 400 .9333rem/1.35 var(--f-ui); color: var(--ink-dim); }
+.panel.duties .sn-duty-ch .say { grid-column: 2; grid-row: 2; align-self: start; font: 400 .9333rem/1.35 var(--f-ui); color: var(--ink-dim); }
 .panel.duties .sn-duty-ch .req { grid-column: 2 / -1; grid-row: 3; margin-top: .1333rem; font-weight: 600; color: var(--warn); }
 .panel.duties .sn-duty-ch:hover:not(:disabled), .panel.duties .sn-duty-ch:focus-visible { outline: 0; background: linear-gradient(#2f3850, #1b2131) !important;
   box-shadow: var(--sh-plate), 0 0 0 1px var(--brass), 0 0 18px rgba(232,196,110,.16) !important; }

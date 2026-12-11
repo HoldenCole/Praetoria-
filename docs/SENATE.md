@@ -16,12 +16,18 @@ docket. A motion moved in turn T is voted at the end of turn T+1, so there is al
 | The Levy | — | every landed house pays 300 credits to the chair; the chair gains 2 legitimacy |
 | Relief | a region | lawlessness −15, allegiance +10, prosperity +5 on its worlds; the proposer pays 800 credits (half effect if it cannot) |
 | The Peace of the Reach | a house at war | white peace in all its wars |
-| Commission | a house and an office | the house's best-qualified member takes the office; the previous holder is relieved; target legitimacy +2 |
+| Commission | a house and an office | the house's best-qualified member takes the office; the previous holder is relieved; target legitimacy +2, and the office's own +2 when it is granted |
 | Embargo | a house | the exchanges close to it for eight turns: no open market, venture credits halved |
 | War Beyond the Reach | a nation | the Reach is at war with a nation off the map (docs/FOREIGN_NATIONS.md); houses may send expeditions; one war abroad at a time |
 | Act of the Senate | a law of the Senate and an option | the law is so set for the whole Reach (see *Acts* below) |
 | Petition of an Estate | brought by an estate, never a house | an Act the estate wants; heard, its regard rises everywhere; refused, it falls and its worlds stir (see *Petitions*) |
 | Leave to stand in absence | a house (yourself allowed) | those of the house who command away from the capital may stand at the next election (docs/LADDER.md, "Standing in absence"); a triumph and this may be moved by anyone who has held a magistracy |
+
+The Motions tab says in a line what each kind does if it carries (`CourtProjection.MotionDoes`): first what the vote itself does, as
+`SenateSystem.Apply` does it (the consul recalled and the chair left empty, the office given, the law set, the general ordered home),
+then its figures (legitimacy, credits, a region's lawlessness). An Act is named by its law and its option, the option set off as a
+name: "moves an Act of the Senate on the corn law: corn at a fixed price, throughout the Reach", never "that the corn law be corn at a
+fixed price" (`SenateSystem.ActOn`; QA pass), and an option that names the Reach is not said "throughout the Reach" twice.
 
 ## Acts: the law of the Reach by motion
 
