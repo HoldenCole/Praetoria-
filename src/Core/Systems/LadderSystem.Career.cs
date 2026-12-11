@@ -70,7 +70,9 @@ public static partial class LadderSystem
         var reach = w.Offices.Where(o => o.CharacterId == c.Id).Select(o => offices.Def(o.OfficeId)).OfType<OfficeDef>()
             .OrderByDescending(d => d.Weight).ThenBy(d => d.Id, StringComparer.Ordinal).FirstOrDefault();
         if (reach != null) return reach.Name;
-        return Seat(w, c.Id) is { } m ? offices.Rung(m.OfficeId)?.Name ?? "" : "";
+        if (Seat(w, c.Id) is { } m) return offices.Rung(m.OfficeId)?.Name ?? "";
+        // under a throne a place at court is the office one holds (the persona loop, round 3: "two different Speakers")
+        return w.IsImperium && ImperialCourt.PlaceOf(w, c) is var place && place > 0 ? PurseBook.Cap(ImperialCourt.PlaceName(w, c, place)) : "";
     }
 
     /// <summary>What the Duties page says of the player's seat when no seat duty waits (persona playtest round 1, H-02: "The Senate has not
@@ -82,6 +84,9 @@ public static partial class LadderSystem
         var house = w.House(p.HouseId);
         if (house == null || !PolitySystem.InReach(w, house.Id)) return ("Your house is not of the Reach, so it has no seat in the Senate and owes it no senator's year.", "outside");
         if (!OrderSystem.Seated(w, house)) return ($"Your house has no seat in the Senate, so it owes no senator's year. A seat comes by {SenateSystem.VoiceNeeds(w, titles, careers)} (Senate › Orders).", "unseated");
+        // under a throne no senator's year is asked: the seat votes, and the throne confirms or strikes what the chamber carries (round 3: "The
+        // Senate has not yet sat" in year V)
+        if (w.IsImperium) return ("Under the throne your seat owes no senator's year: it votes on the motions before the chamber, and the throne confirms or strikes what the chamber carries (Senate › Chamber).", "throne");
         string attendance = AttendanceSays(w, p);
         var done = w.OfficeWork.Where(b => b.HolderId == p.Id && b.Kind == SeatKind && b.Choice.Length > 0 && b.Choice != "left").OrderByDescending(b => b.Turn).FirstOrDefault();
         if (done != null && done.Turn == w.OfficeWork.Where(b => b.Kind == SeatKind).Max(b => b.Turn))
@@ -108,7 +113,7 @@ public static partial class LadderSystem
         }
         if (command || junior)
             list.Add(new StepNeed(command ? $"{Counted.Years(ServedYears)} in command at this rank" : $"{Counted.Years(ServedYears)}' work at this rank", $"{Math.Min(served, ServedYears)} of {ServedYears}, and the age of {AgeFor(p.CareerRank + 1)} (you are {p.Age})", served + 1 >= ServedYears && p.CareerRank < allow));
-        if (junior && Above(w, p) is { } above)
+        if (junior && !w.IsImperium && Above(w, p) is { } above)   // a senior's word is the Republic's road; under a throne the years count (ThroneYear)
         {
             int regard = w.GetRelationship(above.Id, p.Id)?.Disposition ?? 0, under = w.Counter(UnderKey(p.Id, above.Id));
             list.Add(new StepNeed($"{above.Name}'s word for you", $"regard {Counted.Figure(regard)} of the {StandingAt} it takes, and {Math.Min(under, SpokenAfter)} of the {SpokenAfter} good years under {Pronoun.Him(above)}", regard >= StandingAt && under >= SpokenAfter && p.CareerRank < allow));

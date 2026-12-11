@@ -173,9 +173,36 @@ at court, the consort's request, a petition heard), four years apart at the leas
 the monarch's thanks (+6) or anger (−10), said in the brief. A rank the throne grants is named on the card as the monarch's gift. When
 the monarch dies, **The New Reign** card names the heir, the heir's regard of you, and the favour lost with the old reign.
 
-"Master the Senate" becomes **Rise at Court** under a throne. It climbs the court's ladder: a seat on the council (30, given at the
-throne's regard 25), a ministry by service (50, at 40), the Speaker in the Senate (75, at 55), and first of the council (100, at 70).
-Each place is a commission, offered again three years after it is declined.
+"Master the Senate" becomes **Rise at Court** under a throne, on every screen that names the ambition (the You window, the Office card,
+a profile, the choice of the next aim). It climbs the court's ladder: a seat on the council (30, given at the throne's regard 25), a
+ministry by service (50, at 40), the Emperor's (or Empress's) Voice in the Senate (75, at 55), and first of the council (100, at 70).
+Each place is a commission, offered again three years after it is declined. The Voice is not the Reach's Speaker of the Senate, an
+office the throne holds with the rest (round 3: "two different Speakers").
+
+### The court, round 3
+
+The persona loop's third round (the Paradox veteran, persona3/paradox.md) played the court start for twenty years. What changed:
+
+- **Nothing of the Republic reaches an Imperium's screens.** The motions the throne bars (`SenateSystem.ThroneBars`: emergency powers,
+  the powers for life, a commission, a recall, a triumph, leave to stand in absence) are not offered; the dormant election laws are not
+  listed; the consulships are not shown; the veto is refused in the throne's words; a censure does not say "may not stand for consul";
+  a slight at table is at the Empress's table, not the consul's dinner, and the slight of debts is only spoken of a house in debt; the
+  great war's guard reads "A great war may test the throne; it never takes it"; the Senate's header names the place at court where the
+  Republic's shows the consulship; the bench's nominee, the backing for consul and the Senate's legates are not spoken of.
+  `R3ImperiumTests.Imperium_twenty_years_speak_no_Republic` plays twenty years of the court and reads every projection, alert, aim,
+  brief, moment, chronicle line and news item for the Republic's words.
+- **A place at court is an office** (`ImperialCourt.HoldsOffice`): the aims' step reads "Hold an office or a place at court" and ticks
+  for one; the Offices tab's lede and the Duties header name the place.
+- **The vote screen says what the throne will think.** On a motion the throne's house moved, the monarch is a stake of their own:
+  "+6 with the throne, +9 in a close count; against, −10, −15 in a close count; standing aside, nothing". The thanks names the monarch
+  with both commas: "Livia Aurelian, Empress, thanks you".
+- **The years count under a throne** (`LadderSystem.ThroneYear`). No duty of the year is raised under a throne, and a junior's "years'
+  work at this rank" never moved: it is counted at the year's turn for one at work in a service, and four of them raise a step as they
+  would anybody. A senior's word is the Republic's road and is not offered. The Duties page says the seat owes no senator's year.
+- **Each place its own scene.** The commission has a version for each rung (`EventEngine.VersionKey` names the version the court
+  draws); the chronicle says what was risen to. Each of the slow clock's tales is told once in a life (`ImperialCourt.ToldKey`).
+- **The throne's hold adds up on its face**: "from 50 · ... · held to 100".
+- **A gift to the throne** names the one on it: "the Empress thinks 15 the better of you".
 
 A proscription puts a line on the house's page ("Proscribed by the throne in year N"), names its people under THE SENATE, and passes
 its offices, and its richest world other than its seat, to the house that proscribed it, each named. When the player has a tie to someone on the list, **A Name on the List**

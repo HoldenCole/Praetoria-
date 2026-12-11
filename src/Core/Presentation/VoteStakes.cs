@@ -9,6 +9,8 @@ namespace Praetoria.Core.Presentation;
 /// "patron", "overlord", "bench", "follows" (it leans the way the player votes, by <see cref="Follows"/>), "mover" or "target".</summary>
 public sealed record VoteStake(string Kind, string HouseId, string HouseName, string Accent, string Why, int Wants, int IfFor, int IfAgainst, int IfAbstain, int Follows = 0)
 {
+    /// <summary>The one whose regard moves, where it is not the house's head by that word: the monarch, styled ("Livia Aurelian, Empress").</summary>
+    public string Head { get; init; } = "";
     /// <summary>Whether anything rides on the vote for this house's head: a regard that moves, or a vote that follows.</summary>
     public bool Counts => IfFor != 0 || IfAgainst != 0 || IfAbstain != 0 || Follows != 0;
     /// <summary>The line in words: "House Lucent, your patron, wants it carried: vote for it and its head thinks +5 of you; against, −15."</summary>
@@ -17,6 +19,10 @@ public sealed record VoteStake(string Kind, string HouseId, string HouseName, st
         get
         {
             if (Kind == "follows") return $"{HouseName}: {Why}, and so it leans {Follows} the way you vote, for or against.";   // Why is said of the house as "it" (SenateSystem.YouSay)
+            // the throne keeps account of a vote on its own house's motion (ImperialCourt.Voted), half again in a close count (round 3)
+            if (Kind == "throne")
+                return $"{HouseName}, {Why}, wants it carried, and {Head}, keeps account of how you vote. If you vote for it: {Regard.Signed(IfFor)} with the throne, {Regard.Signed(ImperialCourt.Close(IfFor))} in a close count. "
+                    + $"If you vote against it: {Regard.Signed(IfAgainst)}, {Regard.Signed(ImperialCourt.Close(IfAgainst))} in a close count. If you stand aside, or leave your house to its lean: nothing.";
             string wants = Wants > 0 ? "wants it carried" : Wants < 0 ? "wants it thrown out" : "minds it";
             if (!Counts) return $"{HouseName}, {Why}, {wants}. Its head keeps no account of how you vote on it.";
             // each way said as a consequence, not an order (persona playtest, round 2, C-20: "vote against it, −5. Your vote its way costs
@@ -42,7 +48,7 @@ public static class VoteStakes
     public static string PriceSays(IEnumerable<VoteStake> stakes, int stance)
     {
         string head = stance > 0 ? "Vote for it" : stance < 0 ? "Vote against it" : "Stand aside";
-        var figs = stakes.Select(s => (s.HouseName, by: stance > 0 ? s.IfFor : stance < 0 ? s.IfAgainst : s.IfAbstain)).Where(x => x.by != 0).Select(x => $"{x.HouseName} {Regard.Signed(x.by)}").ToList();
+        var figs = stakes.Select(s => (name: s.Head.Length > 0 ? s.Head + "," : s.HouseName, by: stance > 0 ? s.IfFor : stance < 0 ? s.IfAgainst : s.IfAbstain)).Where(x => x.by != 0).Select(x => $"{x.name} {Regard.Signed(x.by)}").ToList();
         return figs.Count > 0 ? $"\n{head}: {string.Join(", ", figs)}" : $"\nNobody minds if you {(stance > 0 ? "vote for it" : stance < 0 ? "vote against it" : "stand aside")}";
     }
 
@@ -88,6 +94,10 @@ public static class VoteStakes
         // the house that moved it, and the one it names
         // each keeps account where it has cause (persona playtest, round 2, C-17: "its head keeps no account of how you vote on it"): a
         // house of its petition for a rank voted down; the house a censure names, of a vote for it (SenateSystem.KeepAccount)
+        // the throne keeps account of a vote on its own house's motion: thanks for a vote for it, anger at one against, half again in a close
+        // count (ImperialCourt.Voted; the persona loop, round 3: "Nobody minds if you vote for it", then "her regard of you rises 6")
+        if (ImperialCourt.AtCourt(w, out _, out var monarch) && m.ProposerHouseId == monarch.HouseId && !SenateSystem.IsPetition(m) && w.House(monarch.HouseId) is { } throne && !Listed(throne.Id) && throne.Id != mine.Id)
+            list.Add(new VoteStake("throne", throne.Id, throne.Name, throne.AccentColor, "the throne's house, which moved it", 1, ImperialCourt.ThanksRegard, ImperialCourt.AngerRegard, 0) { Head = ImperialCourt.Styled(w, monarch) });
         bool rankPetition = m.Kind == ProgressionSystem.PetitionKind;
         if (w.House(m.ProposerHouseId) is { } moved && !SenateSystem.IsPetition(m) && !Listed(moved.Id))
             Add("mover", moved, rankPetition ? "which petitions for the rank, and will remember who voted it down" : "which moved it", 1, 0, rankPetition ? -SenateSystem.PetitionKilledRegard : 0, 0);

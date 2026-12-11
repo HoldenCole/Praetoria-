@@ -824,7 +824,7 @@ public static partial class LadderSystem
         if (!w.HasFlag(BlamedFlag)) foreach (var c in w.Characters.Values) c.Flags.Remove(BlamesChar);
         if (!w.HasFlag(SuitWonFlag) && !w.HasFlag(SuitLostFlag)) foreach (var c in w.Characters.Values) c.Flags.Remove(SuedChar);
         if (!w.HasFlag(ChargeAdmittedFlag)) foreach (var c in w.Characters.Values) c.Flags.Remove(AdmittedChar);
-        if (!Active(w, offices)) { LadderEnds(w, offices); w.Magistrates.Clear(); w.Candidacies.Clear(); w.OfficeWork.Clear(); w.OfficeRecord.Clear(); w.Indictments.Clear(); w.Campaigns.RemoveAll(f => !f.Counted); return; }
+        if (!Active(w, offices)) { LadderEnds(w, offices); w.Magistrates.Clear(); w.Candidacies.Clear(); w.OfficeWork.Clear(); w.OfficeRecord.Clear(); w.Indictments.Clear(); w.Campaigns.RemoveAll(f => !f.Counted); ThroneYear(w); return; }
         var p = w.Protagonist; var house = p != null ? w.House(p.HouseId) : null;
 
         // a seat lapses with its holder; a holder is paid

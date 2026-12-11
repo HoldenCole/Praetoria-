@@ -64,7 +64,9 @@ public sealed partial class SenateSystem
     public static bool Censured(World w, string houseId) => w.Counter(CensuredKey(houseId)) > w.Turn;
     public static int CensuredUntil(World w, string houseId) => w.Counter(CensuredKey(houseId));
     /// <summary>A censure's consequences in words, for its "if it carries" line.</summary>
-    public static string CensureDoes => $"for {Counted.Years(CensureYears)} it moves no motion and may not stand for consul, its own bench keeps its distance from what it asks, and its head's oratory counts {CensureOratory} the less in the chamber";
+    public static string CensureDoes => CensureDoesIn(null);
+    /// <summary>What a censure does, as the age has it: under a throne nobody stands for consul, so that is not said (round 3).</summary>
+    public static string CensureDoesIn(World? w) => $"for {Counted.Years(CensureYears)} it moves no motion{(w?.IsImperium == true ? "" : " and may not stand for consul")}, its own bench keeps its distance from what it asks, and its head's oratory counts {CensureOratory} the less in the chamber";
     /// <summary>A head's oratory as the chamber hears it: the less under the Senate's censure.</summary>
     public static int Oratory(World w, Character c) => Math.Max(0, c.Skill("oratory") - (Censured(w, c.HouseId) ? CensureOratory : 0));
 

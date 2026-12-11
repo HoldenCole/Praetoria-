@@ -105,6 +105,16 @@ public static partial class LadderSystem
         LifeSystem.Note(w, who, "office", $"Went up a step after {Counted.Years(years)}{(years == 1 ? "'s" : "'")} work.");
         w.Log($"{who.Name} has done {Counted.Years(years)}{(years == 1 ? "'s" : "'")} work at the bottom of the table, and goes up a step in the service: it is the years that did it, and nobody's word.");
     }
+    /// <summary>Under a throne no duty of the year is raised (the ladder of elections does not run), and the junior's year at their
+    /// service counted for nothing: the persona playtest, round 3, the Imperial Court: "4 years' work at this rank (0 of 4 ...)" in year V
+    /// and still in year XVII. Under a throne the year's work at the rank is counted at the year's turn for one who is at it, and the years
+    /// raise them a step as they would anybody (<see cref="Served"/>). A senior's word is a Republic's road, and is not offered.</summary>
+    public static void ThroneYear(World w)
+    {
+        if (!w.IsImperium || w.Protagonist is not { Alive: true } p || JuniorKind(w, p).Length == 0) return;
+        if (!PolitySystem.InReach(w, p.HouseId)) return;
+        Served(w, p);
+    }
     private static void Speak(World w, Character above, Character who)
     {
         if ((w.GetRelationship(above.Id, who.Id)?.Disposition ?? 0) < StandingAt) return;

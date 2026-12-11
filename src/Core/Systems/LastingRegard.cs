@@ -142,6 +142,7 @@ public static class LastingRegard
             var ids = key[BenchPrefix.Length..].Split('>');
             if (ids.Length != 2 || w.Char(ids[0]) is not { Alive: true } || w.Char(ids[1]) is not { Alive: true }) w.WorldCounters.Remove(key);
         }
+        BoughtRegard.Tick(w);   // what clout bought fades (docs/WEALTH.md, "What clout buys")
         RegardDeeds.Sweep(w);
     }
 }

@@ -49,7 +49,7 @@
 }
 <section class="panel breakaway sn-panel">
     <Section Title="Breaking away" Info="@($"A house that controls a region may take it out of {(w.IsImperium ? "the Imperium" : "the Republic")} and found a state of its own: a republic, a republic under one hand, or a kingdom. It must hold a quarter of the region's worlds itself, and three in five with the houses there that would follow it. Whether the Reach fights for it depends on its temper. You may also declare with what you have and fight for as long as you can.")">
-        <Right>@if (!greatWar && !warOver) { <span title="@($"The clock toward a great war: {gc.ClockSays(w)}")">great war @gClock@(gAt != null ? " / " + gAt : "")</span> } else if (greatWar) { <span class="ui-down">the great war, year @(warYears + 1)</span> }</Right>
+        <Right>@if (!greatWar && !warOver) { <span title="@($"The clock toward a great war: {gc.ClockSays(w)}. {GreatCrisisSystem.ClockBookSays(w)}".TrimEnd())">great war @gClock@(gAt != null ? " / " + gAt : "")</span> } else if (greatWar) { <span class="ui-down">the great war, year @(warYears + 1)</span> }</Right>
     </Section>
     @if (peace.Length > 0)
     {
@@ -57,7 +57,7 @@
         <div class="ac-fact sn-peace">
             <Row Name="The peace of the Reach" SubText="@peace" Wrap="true" Class="sn-pr">
                 <Picture><span class="sn-ic @(near >= 50 ? "bad" : "")"><Icon Name="@(warOver ? "laurels" : near < 15 ? "dove" : "threat")" Tone="@(near >= 50 ? "ember" : near < 15 ? "good" : "brass")" Size="22" /></span></Picture>
-                <Cells>@if (!warOver && !greatWar) { <span class="sn-peacem"><Meter Label="Toward war" Value="@gClock" Max="@(Math.Max(1, gAt ?? gClock))" Text="@(gClock + (gAt != null ? $" / {gAt}" : ""))" Color="@(near < 15 ? "#a5813a" : near < 50 ? "#e3a64a" : "#b8452f")" Tip="@($"The clock toward a great war: {gc.ClockSays(w)}")" /></span> }</Cells>
+                <Cells>@if (!warOver && !greatWar) { <span class="sn-peacem"><Meter Label="Toward war" Value="@gClock" Max="@(Math.Max(1, gAt ?? gClock))" Text="@(gClock + (gAt != null ? $" / {gAt}" : ""))" Color="@(near < 15 ? "#a5813a" : near < 50 ? "#e3a64a" : "#b8452f")" Tip="@($"The clock toward a great war: {gc.ClockSays(w)}. {GreatCrisisSystem.ClockBookSays(w)}".TrimEnd())" /></span> }</Cells>
             </Row>
         </div>
     }

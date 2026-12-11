@@ -19,7 +19,7 @@
     <p class="ui-lede mil-lede">@MilitaryScreen.Bold(held.Count + underOthers.Count == 0 ? (asks.Count > 0 ? $"Nobody of your house serves under another's colours, and {Counted.Of(asks.Count, "request")} for a command waits on you." : "Nobody of your house commands a fleet it does not own, and none of your fleets is under another's commander.")
         : $"{Counted.Of(held.Count, "command")} held by your people for others, and {Counted.Fleets(underOthers.Count)} of yours under another's commander.")</p>
     @if (held.Count == 0) { <div data-service-none="held"><EmptyState Icon="rally-the-troops" Text="Nobody of your house commands a fleet by service." /></div> }
-    <Section Title="Held by your people" Count="@held.Count.ToString()" Info="@ServiceRules" IsEmpty="@(held.Count == 0)">
+    <Section Title="Held by your people" Count="@held.Count.ToString()" Info="@(G.World!.IsImperium ? ThroneServiceRules : ServiceRules)" IsEmpty="@(held.Count == 0)">
         @foreach (var s in held)
         {
             var resign = new ResignServiceCommand(pid, s.CommanderId); string? resignNo = resign.Refusal(G.Ctx); string who = s.CommanderId; var k = w.Char(who);
@@ -120,7 +120,7 @@
     /// "no house is at war" while at war with Oriel). A house's own enemies take none of its officers, and its own wars it commands itself.</summary>
     private static string NoTakers(World w, string houseId)
     {
-        const string none = "Nobody gives commands to others now: no consul, Admiral or holder of emergency powers sits";
+        string none = w.IsImperium ? "Nobody gives commands to others now: neither the throne nor an Admiral of the Reach names a legate" : "Nobody gives commands to others now: no consul, Admiral or holder of emergency powers sits";
         int own = w.Wars.Count(x => x.Involves(houseId));
         bool others = w.Wars.Any(x => !x.Involves(houseId) && !World.Outsider(x.HouseA) && !World.Outsider(x.HouseB));
         if (own > 0) return none + (others ? ", and every house at war is at war with yours: an enemy takes no officer of yours." : $", and the only {(own == 1 ? "war is your house's own: its enemy takes" : "wars are your house's own: its enemies take")} no officer of yours.");
@@ -137,6 +137,8 @@
     private static List<Select.Option> FleetOptions(World w, IEnumerable<Fleet> fs) => fs.Select(f => new Select.Option(f.Id, f.Name, Counted.Hulls(f.Strength) + " · " + (FleetSystem.AdmiralOf(w, f)?.Name ?? "no admiral"))).ToList();
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     private const string ServiceRules = "A consul, the Admiral of the Reach or the holder of emergency powers names a legate from any house to a fleet under them; a house at war takes an officer of a friendly house, with its head's leave. The victories, the valour, the renown and the crews' regard are the commander's; the hulls, their keep and the spoils stay with the house that owns the fleet. The owner or the one who named them may relieve them, the Senate by a recall, and they may resign.";
+    /// <summary>The same under a throne, where no consul is elected, no emergency powers are given and no recall is moved (round 3).</summary>
+    private const string ThroneServiceRules = "The sovereign of the Reach or the Admiral of the Reach names a legate from any house to a fleet under them; a house at war takes an officer of a friendly house, with its head's leave. The victories, the valour, the renown and the crews' regard are the commander's; the hulls, their keep and the spoils stay with the house that owns the fleet. The owner or the one who named them may relieve them, and they may resign.";
     /// <summary>A person's face for a row (docs/VISUAL_SYSTEM.md 4.15), or an empty post when there is nobody.</summary>
     private static RenderFragment Face(Character? k, string accent) => __builder =>
     {

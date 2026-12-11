@@ -33,6 +33,8 @@ public static class ImperialCourt
     public const int OfferAgainYears = 3;
     /// <summary>The monarch's regard after the player's vote on a motion of the throne's house: for it, and against it (half again when close).</summary>
     public const int ThanksRegard = 6, AngerRegard = -10;
+    /// <summary>The throne's thanks or anger in a close count: half again (the vote screen says it before the vote, VoteStakes).</summary>
+    public static int Close(int by) => by * 3 / 2;
     /// <summary>What sheltering a name on the list, and handing one over, does to the monarch's regard; and what the list's friends remember.</summary>
     public const int ShelterRegard = -15, HandOverRegard = 10, FriendsRemember = -10, PassageCredits = 5;
 
@@ -52,7 +54,7 @@ public static class ImperialCourt
         {
             1 => $"a seat on the {m}'s council",
             2 => c.CareerTrack == "law" ? "Lord Chief Justice" : c.CareerTrack == "military" ? "Master of the Fleets" : "Chancellor of the Treasury",
-            3 => $"the {m}'s Speaker in the Senate",
+            3 => $"the {m}'s Voice in the Senate",   // not the Reach's Speaker of the Senate, an office the throne holds (round 3: "two different Speakers")
             4 => "first of the council",
             _ => "no place at court",
         };
@@ -69,6 +71,49 @@ public static class ImperialCourt
         if (place == 0) return (Math.Clamp(Regard(w, c) / 3, 0, AmbitionSystem.SenateUnheard), "", PlaceName(w, c, 1));
         return (Ladder[place - 1].At, PlaceName(w, c, place), place < Ladder.Length ? PlaceName(w, c, place + 1) : "");
     }
+    /// <summary>Whether a person holds an office, as the house's aims count one: an office of the Reach, a magistracy, a seat on the ladder,
+    /// or, under a throne (where the throne holds every office of the Reach), a place at court (the persona loop, round 3: the aim "Hold an
+    /// office" never ticked while the player sat first of the Empress's council). One rule for every aim and screen.</summary>
+    public static bool HoldsOffice(World w, Character p) =>
+        w.Offices.Any(o => o.CharacterId == p.Id) || w.Magistrates.Any(m => m.CharacterId == p.Id) || LadderSystem.Seat(w, p.Id) != null || (w.IsImperium && PlaceOf(w, p) > 0);
+    /// <summary>The aim's step for an office, as the age has it: under a throne a place at court is named beside it.</summary>
+    public static string OfficeStep(World w, bool ofTheReach = false) => w.IsImperium ? "Hold an office or a place at court" : ofTheReach ? "Hold an office of the Reach" : "Hold an office";
+    /// <summary>What the step says of the head: the office or the place held, or where one is had. Under a throne the offices of the Reach
+    /// are the throne's, and a place at court is the office a house of the court may hold.</summary>
+    public static string OfficeSays(World w, Character p, bool onTheLadder = false)
+    {
+        if (w.IsImperium)
+        {
+            int place = PlaceOf(w, p);
+            if (place > 0) return $"You are {PlaceName(w, p, place)}: a place at court, which counts as an office.";
+            if (HoldsOffice(w, p)) return "You hold one.";
+            return Monarch(w) is { } m && m.Id != p.Id
+                ? $"Under the throne every office of the Reach is the throne's. A place at court counts: {StyledThen(w, m)} gives {PlaceName(w, p, 1)} at a regard of {Counted.Signed(Ladder[0].Regard)}, and thinks {Counted.Signed(Regard(w, p))} of you."
+                : "Under the throne every office of the Reach is the throne's, and a place at court counts.";
+        }
+        return HoldsOffice(w, p) ? "You hold one." : onTheLadder ? "Stand when an office is open on the ladder." : "Offices are under Senate.";
+    }
+    /// <summary>The house's place at court in a line for the Senate's offices: "At court you are first of the Empress's council." or null
+    /// outside a court.</summary>
+    public static string? CourtLine(World w, Character p)
+    {
+        if (!AtCourt(w, out var me, out _) || me.Id != p.Id) return null;
+        int place = PlaceOf(w, p);
+        return place > 0 ? $"At court you are {PlaceName(w, p, place)}, a place the throne gives, which the house's aims count as an office."
+            : $"You hold no place at court: the throne gives {PlaceName(w, p, 1)} at its regard of {Counted.Signed(Ladder[0].Regard)}, and a place at court counts as an office for the house's aims.";
+    }
+
+    /// <summary>The Senate's header under a throne, in the place of the consulship (the persona loop, round 3: "the Imperium still speaks
+    /// the Republic"): the player's place at court in a few words, and the line that says what it is. The throne's own house holds every
+    /// office; one with no court to stand at is told that the throne gives every office.</summary>
+    public static (string fact, string tip) Fact(World w, Character p)
+    {
+        if (ThroneSystem.Emperor(w) is { } throne && throne.Id == p.HouseId) return ("The offices are yours", "Under the throne every office of the Reach is the throne's to give, and the throne is your house's.");
+        if (CourtLine(w, p) is not { } line) return ("The throne gives every office", "Under the throne no office of the Reach is elected: the throne gives every one of them.");
+        int place = PlaceOf(w, p);
+        return (place > 0 ? PurseBook.Cap(PlaceName(w, p, place)) : "No place at court", line);
+    }
+
     /// <summary>The next place at court, and the regard it is given at; null at the top.</summary>
     public static Place? Next(World w, Character c) => PlaceOf(w, c) is var p && p < Ladder.Length ? Ladder[p] : null;
 
@@ -109,6 +154,9 @@ public static class ImperialCourt
     private static string OfferedKey(string meId) => "court_offered:" + meId;
     private static string TalesKey(string meId) => "court_tales:" + meId;
     private static string TaleKey(string meId) => "court_tale_at:" + meId;
+    /// <summary>The year a tale of the slow clock was told to this head: each is told once in a life (the persona loop, round 3: "The
+    /// Consort's Request came back word for word", nine years on).</summary>
+    public static string ToldKey(string flag, string meId) => $"court_told:{flag}:{meId}";
     private static string ListedKey(string houseId, string meId) => $"court_listed:{houseId}:{meId}";
     public static string ProscribedKey(string houseId) => "proscribed:" + houseId;
 
@@ -136,7 +184,10 @@ public static class ImperialCourt
         {
             raise = CommissionFlag;
             int place = PlaceOf(w, me) + 1;
+            w.WorldCounters[Events.EventEngine.VersionKey(CommissionId)] = place - 1;   // each place on the ladder its own scene (round 3: one letter four times)
             Said.Keep(w, "court_place", PlaceName(w, me, place));
+            Said.Keep(w, "court_offer", place switch { 2 => "the office of " + PlaceName(w, me, place), 4 => "the first place on the council", _ => PlaceName(w, me, place) });   // what was offered, as a thing one declines (round 3: "offers you Lord Chief Justice")
+            Said.Keep(w, "court_rose", place == 1 ? "rose with " + PlaceName(w, me, place) : "rose " + PlaceName(w, me, place));
             Said.Keep(w, "court_next", place < Ladder.Length ? $"The next place, {PlaceName(w, me, place + 1)}, is given at a regard of {Ladder[place].Regard}" : "There is no place above it but the throne");
         }
         else if (w.Counter(TalesKey(me.Id)) < TalesALife && (!w.WorldCounters.TryGetValue(TaleKey(me.Id), out int last) || w.Turn - last >= TaleEvery) && Tale(w, me, monarch, regard) is { } tale)
@@ -152,7 +203,8 @@ public static class ImperialCourt
     /// <summary>The report has been drawn, or could not be: its flag comes down, so the deck does not draw it a second time.</summary>
     public static void Drawn(World w, string flag, bool told)
     {
-        w.WorldFlags.Remove(flag);
+        w.WorldFlags.Remove(flag); w.WorldCounters.Remove(Events.EventEngine.VersionKey(CommissionId));
+        if (told && flag is RivalFlag or ConsortFlag or PetitionFlag && w.Protagonist is { } teller) w.WorldCounters[ToldKey(flag, teller.Id)] = w.Turn;   // each tale once in a life
         if (!told && flag is RivalFlag or ConsortFlag or PetitionFlag && w.Protagonist is { } me) w.WorldCounters.Remove(TaleKey(me.Id));   // a tale not told is not spent
         if (told && flag is RivalFlag or ConsortFlag or PetitionFlag && w.Protagonist is { } p) w.WorldCounters[TalesKey(p.Id)] = w.Counter(TalesKey(p.Id)) + 1;
     }
@@ -167,6 +219,7 @@ public static class ImperialCourt
         if (regard >= 15) order.Add(RivalFlag);
         if (regard >= 5 && DynastySystem.Spouse(w, monarch) != null) order.Add(ConsortFlag);
         if (rank >= 2 || regard >= 20) order.Add(PetitionFlag);
+        order.RemoveAll(f => w.WorldCounters.ContainsKey(ToldKey(f, me.Id)));   // a tale told is not told again to the same head
         if (order.Count == 0) return null;
         int start = w.Turn % order.Count;
         foreach (var flag in order.Skip(start).Concat(order.Take(start)))
@@ -229,7 +282,7 @@ public static class ImperialCourt
                     w.WorldCounters[PlaceKey(me.Id)] = place;
                     string name = PlaceName(w, me, place);
                     LifeSystem.Note(w, me, "office", $"Was made {name} by {(monarch != null ? Styled(w, monarch) : "the throne")}.");
-                    w.Tell("good", $"{(monarch != null ? StyledThen(w, monarch) : "The throne")} names you {name}.{(Next(w, me) is { } n ? $" The next place at court is given at a regard of {n.Regard}." : " There is no place at court above it.")}", "you", monarch?.Id ?? "");
+                    w.Tell("good", $"{(monarch != null ? StyledThen(w, monarch) : "The throne")} {(place == 1 ? "gives" : "names")} you {name}.{(Next(w, me) is { } n ? $" The next place at court is given at a regard of {n.Regard}." : " There is no place at court above it.")}", "you", monarch?.Id ?? "");
                 }
                 break;
             case ListId:
@@ -261,9 +314,9 @@ public static class ImperialCourt
     public static void Voted(World w, Motion m, string? mine, bool cast, bool close, string name = "")
     {
         if (!cast || mine == null || !AtCourt(w, out var me, out var monarch) || m.ProposerHouseId != monarch.HouseId || !m.Votes.TryGetValue(mine, out int vote) || vote == 0) return;
-        int by = vote > 0 ? ThanksRegard : AngerRegard; if (close) by = by * 3 / 2;
+        int by = vote > 0 ? ThanksRegard : AngerRegard; if (close) by = Close(by);
         RegardBook.Move(w, monarch.Id, me.Id, by, RegardBook.Vote, deed: $"Your vote {(vote > 0 ? "for" : "against")} the throne's {(name.StartsWith("the ", StringComparison.Ordinal) ? name[4..] : name.Length > 0 ? name : "motion")}, year {w.Turn}.");   // the motion's name, never its whole sentence (round 3: "send it., year 2")
-        string what = m.Said.Length > 0 ? m.Said.TrimEnd('.') : "the throne's motion";
+        string what = m.Said.Length > 0 ? m.Said.TrimEnd('.', ' ') : "the throne's motion";
         w.Tell(vote > 0 ? "good" : "warn", vote > 0
             ? $"{StyledThen(w, monarch)} thanks you for your vote{(close ? ", in a count that close," : "")} for {Pronoun.His(monarch)} house's motion ({what}): {Pronoun.His(monarch)} regard of you rises {by}."
             : $"{StyledThen(w, monarch)} has heard how you voted{(close ? ", in a count that close," : "")} on {Pronoun.His(monarch)} house's motion ({what}), and is angered: {Pronoun.His(monarch)} regard of you falls {-by}.", "relations", monarch.Id);

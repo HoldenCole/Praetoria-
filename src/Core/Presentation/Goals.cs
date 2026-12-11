@@ -126,7 +126,7 @@ public static class Goals
     public static GoalStep? Own(World w, Character p, string aim)
     {
         if (OwnAim.For(w, p) is not { } own) return null;
-        if (own.Had) return new GoalStep("For yourself: " + HadOf(p.Ambition), true, own.Stands, own.Target);
+        if (own.Had) return new GoalStep("For yourself: " + (w.IsImperium && p.Ambition == "master_the_senate" ? (ImperialCourt.Rise(w, p).reached is var top && top == "the throne" ? "you hold the throne, above the court" : $"you are {top}, at the top of the court") : HadOf(p.Ambition)), true, own.Stands, own.Target);   // Rise at Court, had (round 3)
         if (HouseAims.PullsAgainst(p.Ambition, aim)) return new GoalStep("Then, for yourself: " + Counted.Lower(AimOf(p.Ambition)), false, "It waits on the house's aim: a purse of your own filled from the treasury would pull against it.", own.Target);
         return new GoalStep("For yourself: " + Counted.Lower(AimOf(p.Ambition)), own.Had, own.Stands, own.Target);
     }
@@ -142,7 +142,7 @@ public static class Goals
     {
         var steps = new List<GoalStep>(); string title, why; string was = "";
         var heir = DynastySystem.FindHeir(w, p);
-        bool office = w.Offices.Any(o => o.CharacterId == p.Id) || w.Magistrates.Any(m => m.CharacterId == p.Id) || LadderSystem.Seat(w, p.Id) != null;
+        bool office = ImperialCourt.HoldsOffice(w, p);   // a place at court counts under a throne (round 3)
         string Rank(int r) => content.Careers.RankName(p.CareerTrack, r, w.Era) ?? $"a rank of {r}";
         switch (w.Start)
         {
@@ -191,7 +191,7 @@ public static class Goals
                 steps.Add(new GoalStep("Keep your kin with you: no grown relative set against you", against.All(x => x.regard > AgainstAt),
                     worst.c == null ? "There is no grown relative." : $"The coldest is {worst.c.Name}, at {Counted.Figure(worst.regard)} toward you.", "dynasty"));
                 steps.Add(NameHeirStep(w, house, heir));
-                steps.Add(new GoalStep("Hold an office of the Reach", office, office ? "You hold one." : "Stand when an office is open on the ladder.", "senate:ladder"));
+                steps.Add(new GoalStep(ImperialCourt.OfficeStep(w, ofTheReach: true), office, ImperialCourt.OfficeSays(w, p, onTheLadder: true), w.IsImperium ? "houses" : "senate:ladder"));
                 break;
             }
             case "the_fallen_house":
@@ -233,7 +233,7 @@ public static class Goals
                 int place = ImperialCourt.PlaceOf(w, p);
                 if (w.IsImperium) steps.Add(new GoalStep("Win a place at court", place > 0 || emperor?.Id == p.Id,
                     place > 0 ? $"You are {ImperialCourt.PlaceName(w, p, place)}." : $"The throne gives {ImperialCourt.PlaceName(w, p, 1)} at its regard of {Counted.Signed(ImperialCourt.Ladder[0].Regard)}.", "houses"));
-                else steps.Add(new GoalStep("Hold an office", office, office ? "You hold one." : "Offices are under Senate.", "senate"));
+                else steps.Add(new GoalStep(ImperialCourt.OfficeStep(w), office, ImperialCourt.OfficeSays(w, p), "senate"));
                 break;
             }
             case "the_academy":

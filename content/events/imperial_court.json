@@ -502,7 +502,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} knelt before {sovereign.name} and rose with a place at court."
+              "text": "{self.name} knelt before {sovereign.name} in the great hall, and {fact:court_rose|rose with a place at court}."
             }
           ]
         },
@@ -517,7 +517,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} declined the place {sovereign.name} offered, with thanks. The throne will offer again, or it will not."
+              "text": "{self.name} declined {fact:court_offer|the place} when {sovereign.name} offered it, with thanks. The throne will offer again, or it will not."
             }
           ]
         }

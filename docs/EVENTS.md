@@ -265,6 +265,11 @@ made in the middle of the year keeps the version each report was drawn in. Writt
 its words to the player as "you" and no "they" for a named relative), *The Leader's Table* (`situations.json`) and *The Empty
 Command* (`career_progression.en.json`). Each has three versions now, with their own titles and answers.
 
+A rule may name the version instead of the dice: a world counter `card_version:<event id>` (`EventEngine.VersionKey`), set before
+the card is drawn, picks that version while it is in range. The court's commission uses it so that each place on the court's ladder is
+its own scene (`content/text/imperial_court.en.json`: the council's letter, *The Seals of Office*, *A Voice in the Chamber*, *The
+Chair at the Right Hand*), where it came as one letter four times with the office swapped (the persona loop, round 3).
+
 ### Moments in the year: the wedding and the naming
 
 The year in brief told a marriage and a birth as done, and only afterwards came the cards asking how the wedding and the naming

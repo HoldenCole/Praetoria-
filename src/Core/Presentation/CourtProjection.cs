@@ -382,7 +382,7 @@ public static class CourtProjection
             p.Age, p.Alive,
             p.NatureTraits.OrderBy(t => t, StringComparer.Ordinal).ToList(),
             p.AptitudeTraits.OrderBy(t => t, StringComparer.Ordinal).ToList(),
-            content.Traits.AmbitionOf(p.Ambition)?.Name ?? p.Ambition,
+            AmbitionSystem.NameIn(w, p.Ambition, content.Traits.AmbitionOf(p.Ambition)?.Name ?? p.Ambition),   // "Rise at Court" under a throne, as the You window has it (round 3: "two ambitions")
             p.Stress, p.Flags.Contains(DynastySystem.BrokenFlag), w.HasFlag(DynastySystem.RegencyFlag),
             p.Flags.FirstOrDefault(f => f.StartsWith("background:")) is { } bg ? content.Backgrounds.ById(bg["background:".Length..])?.Name : null);
 
@@ -813,7 +813,7 @@ public static class CourtProjection
             : "Those who would be gladdest to: " + SenateSystem.AndList(against.Take(5).Select(x => $"{x.h.Name} ({Counted.Hulls(x.hulls)})").ToList()) + (against.Count > 5 ? $", and {Counted.Houses(against.Count - 5)} more" : "")
               + $", {Counted.Hulls(against.Sum(x => x.hulls))} between them.";
         return $"By arms: the house's own ships behind it. It costs 2 treasury actions and 1 agent this year. Legitimacy does not rise with the rank, and every house fears you the more: "
-            + $"the fear of your house stands at {threat}, a seizure adds 10, and at {SphereSystem.CoalitionThreshold} the rivals begin to band together against you. {who} Your own: {Counted.Hulls(mine)}.";
+            + $"the fear of your house stands at {threat}, a seizure adds {SphereSystem.SeizureThreat}, and at {SphereSystem.CoalitionThreshold} the rivals begin to band together against you. {who} Your own: {Counted.Hulls(mine)}.";
     }
     /// <summary>A head who thinks this ill of yours is counted among those who would band against a seizure.</summary>
     public const int SeizeFearAt = -10;
@@ -886,7 +886,7 @@ public static class CourtProjection
         var history = w.Motions.Where(m => m.Resolved).OrderByDescending(m => m.ResolvedTurn).ThenBy(m => m.Id, StringComparer.Ordinal).Take(8).Select(Card).ToList();
         var houses = w.Houses.Values.Where(h => !World.Outsider(h.Id)).OrderBy(h => h.Name, StringComparer.Ordinal).Select(h => (Id: h.Id, Name: h.Name)).ToList();
         var regions = w.Galaxy?.ReachRegions.OrderBy(r => r.Name, StringComparer.Ordinal).Select(r => (Id: r.Id, Name: r.Name)).ToList() ?? new List<(string Id, string Name)>();
-        var proposals = senate.Motions.Defs.Where(d => d.Id != "petition" && !d.Rank).Select(d =>
+        var proposals = senate.Motions.Defs.Where(d => d.Id != "petition" && !d.Rank && SenateSystem.ThroneBars(w, d.Id) == null).Select(d =>   // under a throne the Republic's motions are not offered at all (persona loop, round 3: "Recall the Consul" under an Empress)
         {
             List<(string Id, string Name)> targets = d.Target == "house" ? houses.Where(x => (x.Id != house.Id || d.TargetSelfAllowed) && (!d.TargetMustBeAtWar || w.Wars.Any(x2 => x2.Involves(x.Id)))).ToList() : d.Target == "region" ? regions
                 : d.Target == "nation" ? senate.Nations.Defs.Where(nd => w.Nation(nd.Id) is { } ns && (d.Interest == "foreign_peace" ? NationSystem.PeaceRefusal(w, senate.Nations, nd.Id) == null : (!ns.AtWar || ns.WarOf.Length > 0) && !ns.Fallen && !ns.Subdued(w.Turn))).OrderBy(nd => nd.Name, StringComparer.Ordinal).Select(nd => (Id: nd.Id, Name: nd.Name)).ToList()
@@ -905,7 +905,7 @@ public static class CourtProjection
             List<ActLawChoice>? laws = null;
             if (d.Law)
             {
-                laws = senate.Policies.Laws.Where(l => l.Scope == "senate").OrderBy(l => l.Category, StringComparer.Ordinal).ThenBy(l => l.Name, StringComparer.Ordinal).Select(l =>
+                laws = senate.Policies.Laws.Where(l => l.Scope == "senate" && SenateActs.Dormant(w, l.Id) == null).OrderBy(l => l.Category, StringComparer.Ordinal).ThenBy(l => l.Name, StringComparer.Ordinal).Select(l =>
                 {
                     string inForce = (PolicySystem.ReachOption(w, senate.Policies, l) ?? l.DefaultOption).Id;
                     var now = l.Option(inForce) ?? l.DefaultOption;   // what each option would do to the player's own house, in figures (docs/SENATE.md, "The Senate's law, enlarged")
@@ -919,7 +919,7 @@ public static class CourtProjection
                 d.Office ? commissionable.Select(o => (Id: o.Id, Name: o.Name)).ToList() : null, d.Law, laws);
         }).ToList();
         int total = w.Houses.Values.Where(h => !World.Outsider(h.Id)).Sum(h => senate.Weight(w, h.Id));
-        var offices = senate.Offices.Defs.Select(o =>
+        var offices = senate.Offices.Defs.Where(o => !(w.IsImperium && o.Elected)).Select(o =>   // no consul sits under a throne: the two chairs are not shown (round 3)
         {
             var h = OfficeSystem.Holding(w, o.Id); var hh = h != null ? w.House(h.HouseId) : null; var who = h != null && w.Char(h.CharacterId) is { Alive: true } living ? living : null;   // the living holder, never the dead (persona playtest, round 2, C-16)
             int hulls = o.CommandsFleets ? w.Fleets.Values.Where(f => f.Office).Sum(f => f.Strength) : 0;
@@ -1146,11 +1146,11 @@ public static class CourtProjection
     };
     /// <summary>What a motion does if it carries, from its own numbers: so that a form says more than its name (docs/PLAYTHROUGH.md,
     /// the Senate: "what each motion does, in a line").</summary>
-    public static string MotionDoes(MotionDef d)
+    public static string MotionDoes(MotionDef d, World? w = null)
     {
         var parts = new List<string>();
         if (d.LegitimacyTarget != 0) parts.Add($"the house named {(d.LegitimacyTarget > 0 ? "gains" : "loses")} {Math.Abs(d.LegitimacyTarget)} legitimacy");
-        if (d.Id == "censure") parts.Add(SenateSystem.CensureDoes);   // each consequence of a censure said (persona playtest, round 2, C-18)
+        if (d.Id == "censure") parts.Add(SenateSystem.CensureDoesIn(w));   // each consequence of a censure said (persona playtest, round 2, C-18)
         if (d.LegitimacyProposer != 0) parts.Add($"the mover {(d.LegitimacyProposer > 0 ? "gains" : "loses")} {Math.Abs(d.LegitimacyProposer)} legitimacy");
         if (d.LevyCredits != 0) parts.Add($"every house pays {Money.Credits(d.LevyCredits)} to the chair");
         if (d.EmbargoTurns > 0) parts.Add(SenateSystem.EmbargoSays(d.EmbargoTurns));   // what an embargo stops, from its rules (C-27)
@@ -1185,7 +1185,7 @@ public static class CourtProjection
     {
         using var perf_ = Perf.Time("proj:BuildChancery");
         if (cat.IsEmpty) return null; bool bound = w.OfTheReach(house.Id);   // a house that has broken away is bound only by its own laws
-        var laws = cat.Laws.Select(l =>
+        var laws = cat.Laws.Where(l => SenateActs.Dormant(w, l.Id) == null).Select(l =>   // a law on elections lies dormant under a throne, and is not shown (round 3)
         {
             string inForce = l.Reach ? (PolicySystem.ReachOption(w, cat, l) ?? l.DefaultOption).Id : PolicySystem.OptionId(w, cat, house.Id, l.Id);
             var options = l.Options.Select(o => new LawOptionCard(o.Id, o.Name, o.Id == inForce, Effects(o.Effects),
@@ -1221,7 +1221,7 @@ public static class CourtProjection
             }
             return new EstateCard(e.Id, e.Name, e.Description, a, target, mood, fx, says.Count == 0 ? "no law moves them" : string.Join(" · ", says), petition, hostileIn, wants);
         }).ToList();
-        var reach = cat.Laws.Where(l => l.Reach).OrderBy(l => l.Category, StringComparer.Ordinal).ThenBy(l => l.Name, StringComparer.Ordinal).Select(l =>
+        var reach = cat.Laws.Where(l => l.Reach && SenateActs.Dormant(w, l.Id) == null).OrderBy(l => l.Category, StringComparer.Ordinal).ThenBy(l => l.Name, StringComparer.Ordinal).Select(l =>
         {
             var o = PolicySystem.ReachOption(w, cat, l); bool act = l.Scope == "senate";
             string? holder = l.Scope == "chair" ? RegionSystem.CapitalHolder(w)?.Id : l.Scope == "emperor" ? ThroneSystem.Emperor(w)?.Id : l.Scope.StartsWith("office:") ? OfficeSystem.HolderHouse(w, l.Scope["office:".Length..]) : null;

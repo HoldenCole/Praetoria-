@@ -541,7 +541,9 @@ public static class MomentWords
         var notes = RegardBook.Notes(w, from.Id, head.Id).Where(n => n.Amount < 0 && !(n.Cause == RegardBook.Slight && n.Detail == from.Id)).OrderBy(n => n.Amount).ThenBy(n => n.Turn).ToList();
         var worst = notes.FirstOrDefault();
         if ((worst == null || worst.Amount > -5) && Reasons.OwnSlights(w, from, head) is { Amount: <= -5, Times: > 0 } own)
-            return $"{from.Name} has slighted you {(own.Times == 1 ? "once" : own.Times == 2 ? "twice" : Counted.Word(own.Times) + " times")}, the last in year {own.Turn}, and thinks the less of you for {(own.Times == 1 ? "it" : "each")}.";
+            // said as the Slight arm below says it (R3TruthWordsTests); the reason clause of Reasons.IllOfYou keeps "has never once said why"
+            return own.Times == 1 ? $"{from.Name} slighted you in year {own.Turn}, and thinks the less of you for it."
+                : $"{from.Name} has slighted you {(own.Times == 2 ? "twice" : Counted.Word(own.Times) + " times")}, the last in year {own.Turn}, and thinks the less of you for each.";
         if (worst == null || worst.Amount > -5) return "";
         if (RefusedSays(w, worst, from, head) is { Length: > 0 } refused) return refused;   // the whip shown the door, said as such (B-09, B-18)
         string he = Pronoun.He(from), his = Pronoun.His(from), him = Pronoun.Him(from), when = worst.Turn > 0 ? $" in year {worst.Turn}" : "";

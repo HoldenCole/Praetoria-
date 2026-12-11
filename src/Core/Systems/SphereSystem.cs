@@ -46,8 +46,9 @@ public sealed class SphereSystem
         BridgeToPlayerCounters(w);
 
         var pHouse = w.Protagonist?.HouseId;
-        int threat = pHouse != null ? Threat(w, pHouse) : 0;
-        w.WorldCounters["threat"] = threat;
+        var parts = pHouse != null ? ThreatParts(w, pHouse) : new List<(string key, string what, int points)>();
+        int threat = parts.Sum(x => x.points);
+        w.WorldCounters["threat"] = threat; KeepThreat(w, parts);   // the figure and what it is made of, kept together
 
         // Coalition pressure builds while the house is over-mighty and ebbs when it isn't — capped, so
         // it can't ratchet unboundedly, and a coalition crisis (which discharges it on onset) can wind
@@ -133,22 +134,70 @@ public sealed class SphereSystem
     /// <summary>Threat the capital puts on its holder's back.</summary>
     public const int CapitalThreat = 5;
 
-    public int Threat(World w, string houseId)
+    public int Threat(World w, string houseId) => ThreatParts(w, houseId).Sum(x => x.points);
+
+    /// <summary>What each world beyond a house's first, and each world taken by force in the Reach, adds to its threat.</summary>
+    public const int WorldThreat = 5, SeizureThreat = 10;
+    /// <summary>The threat score source by source, as the ledger itemises credits (the persona playtest, round 3, the Imperial Court:
+    /// "'Fear of you' should be itemised by source"): each estate where the house's weight is more than an even share, the worlds beyond
+    /// its first, the worlds taken by force, and the capital. The estates' shares are reckoned to a fraction and rounded together, then
+    /// shared out so that each is a whole figure and the lines add up to <see cref="Threat"/> exactly. Lines of nothing are left out.</summary>
+    public List<(string key, string what, int points)> ThreatParts(World w, string houseId)
     {
         int houses = Math.Max(1, w.Houses.Count);
         double even = 100.0 / houses;
 
-        double dominance = 0;
+        var spheres = new List<(SphereDef def, double v)>();
         foreach (var sphere in _catalog.Defs)
         {
             // a share only frightens in proportion to its absolute weight: owning "the whole Navy" of one ensign is not a threat
             double magnitude = Math.Min(1.0, Influence(w, houseId, sphere.Id) / 4.0);
-            dominance += Math.Max(0, Share(w, houseId, sphere.Id) - even) * magnitude;
+            spheres.Add((sphere, Math.Max(0, Share(w, houseId, sphere.Id) - even) * magnitude));
         }
+        // the estates rounded together, as the score always was, then shared out whole: each its floor, the rest to the largest fractions
+        int dominance = (int)Math.Round(spheres.Sum(x => x.v));
+        var whole = spheres.Select(x => (int)Math.Floor(x.v)).ToList(); int left = dominance - whole.Sum();
+        foreach (var i in Enumerable.Range(0, spheres.Count).OrderByDescending(i => spheres[i].v - Math.Floor(spheres[i].v)).ThenBy(i => i).Take(Math.Max(0, left))) whole[i]++;
 
-        int holdingsFactor = Math.Max(0, w.HoldingsOf(houseId).Count() - 1) * 5;
-        int seizures = w.Counter("seizures") * 10;   // a hook for the military layer to feed later
-        int capital = RegionSystem.CapitalHolder(w)?.Id == houseId ? CapitalThreat : 0;   // the prize paints a target (GDD §19)
-        return (int)Math.Round(dominance) + holdingsFactor + seizures + capital;
+        var parts = new List<(string, string, int)>();
+        for (int i = 0; i < spheres.Count; i++)
+            if (whole[i] != 0) parts.Add(("sphere:" + spheres[i].def.Id, $"{Cap(spheres[i].def.Name.Length > 0 ? spheres[i].def.Name : spheres[i].def.Id)}: your weight past an even share", whole[i]));
+        int worlds = Math.Max(0, w.HoldingsOf(houseId).Count() - 1);
+        if (worlds > 0) parts.Add(("worlds", $"{Counted.Worlds(worlds)} beyond your first, {WorldThreat} each", worlds * WorldThreat));
+        int seized = w.Counter("seizures");   // a hook for the military layer to feed later: every seizure in the Reach, whoever made it
+        if (seized > 0) parts.Add(("seizures", $"{Counted.Worlds(seized)} taken by force in the Reach, {SeizureThreat} each", seized * SeizureThreat));
+        if (RegionSystem.CapitalHolder(w)?.Id == houseId) parts.Add(("capital", "The capital in your hands", CapitalThreat));   // the prize paints a target (GDD §19)
+        return parts;
     }
+
+    /// <summary>The player house's threat as the year's count left it, source by source (kept with the figure, so the two always agree):
+    /// the lines add up to the "threat" counter, and what none accounts for (a save from before the book) is "Earlier, not recorded".</summary>
+    public const string ThreatByPrefix = "threat_by:";
+    public static List<(string what, int points)> ThreatBook(World w)
+    {
+        var lines = w.WorldCounters.Where(kv => kv.Key.StartsWith(ThreatByPrefix, StringComparison.Ordinal) && kv.Value != 0)
+            .Select(kv => (key: kv.Key[ThreatByPrefix.Length..], points: kv.Value)).ToList();
+        var said = lines.Select(x => (what: w.Facts.GetValueOrDefault(ThreatSaidPrefix + x.key) ?? x.key, x.points)).OrderByDescending(x => x.points).ThenBy(x => x.what, StringComparer.Ordinal).ToList();
+        int other = w.Counter("threat") - said.Sum(x => x.points);
+        if (other != 0) said.Add(("Earlier, not recorded", other));
+        return said;
+    }
+    private const string ThreatSaidPrefix = "threat_said:";
+    /// <summary>Add to the player house's threat between the year's counts, booked under its own line (a rising broken by force).</summary>
+    public static void AddThreat(World w, string key, string what, int points)
+    {
+        w.WorldCounters["threat"] = w.Counter("threat") + points;
+        w.WorldCounters[ThreatByPrefix + key] = w.Counter(ThreatByPrefix + key) + points; w.Facts[ThreatSaidPrefix + key] = what;
+    }
+    private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+    private static void KeepThreat(World w, List<(string key, string what, int points)> parts)
+    {
+        foreach (var k in w.WorldCounters.Keys.Where(k => k.StartsWith(ThreatByPrefix, StringComparison.Ordinal)).ToList()) w.WorldCounters.Remove(k);
+        foreach (var k in w.Facts.Keys.Where(k => k.StartsWith(ThreatSaidPrefix, StringComparison.Ordinal)).ToList()) w.Facts.Remove(k);
+        foreach (var (key, what, points) in parts) { w.WorldCounters[ThreatByPrefix + key] = points; w.Facts[ThreatSaidPrefix + key] = what; }
+    }
+    /// <summary>The threat's book in a sentence: "Navy: your weight past an even share +12; 2 worlds beyond your first, 5 each +10." "" when
+    /// nothing is feared.</summary>
+    public static string ThreatBookSays(World w) =>
+        ThreatBook(w) is { Count: > 0 } b ? "What it is made of: " + string.Join("; ", b.Select(x => $"{x.what} {(x.points < 0 ? "\u2212" + (-x.points) : "+" + x.points)}")) + "." : "";
 }

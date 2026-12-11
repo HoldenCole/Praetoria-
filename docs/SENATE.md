@@ -448,7 +448,18 @@ Built 2026-12-06 for the persona playtest, round 1, area C (the Senate and the r
   **two wings** are its members by the courted estate that thinks the better of each (`FactionSystem.Wings`).
 - **A ruined leader** (no world, no province, no hull) gives the lead of a bench that has a member of substance to the weightiest.
 - **The great war's meter** is on the chamber's header: how near, out of 100, what pushes it this year, and where it will stand at
-  the year's end (`GreatCrisisSystem.NearnessSays`, `NearnessNext`). A great war may test the Republic; it never ends it.
+  the year's end (`GreatCrisisSystem.NearnessSays`, `NearnessNext`). A great war may test the Republic (or the throne); it never ends it.
+  Each of this year's pressures says what it adds at the year's end ("worlds have been taken by force (+2)"), the year's sum shared out
+  by points so the parts add up to it (`GreatCrisisSystem.ThisYear`, `Apportion`). The clock keeps a book by source, as the ledger
+  keeps credits (the persona loop, round 3): what each kind of trouble has added since the clock last stood at nothing, and what the
+  quiet years took off, "Of its 44: what is wrong with the Reach +28; wars between houses +22; quiet years, easing it back −6"
+  (`ClockBook`, `ClockBookSays`; counters `great_clock_by:<source>`, cleared with the clock). The lines add up to the clock; what none
+  accounts for (a save from before the book) is "Earlier, not recorded". The Breakaway panel's meter says the same.
+- **Fear of you** is itemised the same way (`SphereSystem.ThreatParts`, `ThreatBook`, `ThreatBookSays`): each estate where the house's
+  weight is past an even share (the estates reckoned to a fraction and rounded together, then shared out whole so the lines add up),
+  the worlds beyond the first (5 each), the worlds taken by force in the Reach (10 each), the capital (5), and a rising broken by force
+  (3, until the next count). The book is kept with the figure at the year's count (`threat_by:<source>`), so the tooltip's lines always
+  add up to the figure the header shows.
 - **The commerce standing** shown is the one the year's count set, which the census and the aims read; what the house would count
   now is said beside it (`OrderSystem.StandingSays`).
 

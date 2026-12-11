@@ -32,7 +32,9 @@ public static class RegardBook
         // the lasting ties (docs/LIFE.md, "Kin by marriage, and loyalty to the bench"): held while their cause stands
         Kin = "kin", BenchLoyal = "bench_loyal",
         // schemes against a person (docs/LIFE.md, "Schemes"): one found out or traced, and a hold won by befriending them
-        Scheme = "scheme", Hold = "hold";
+        Scheme = "scheme", Hold = "hold",
+        // regard bought with clout (BoughtRegard): noted with the year and the price, and fading
+        Bought = "bought";
 
     /// <summary>The deeds told one by one under a note (a slight, a visit): the latest this many.</summary>
     public const int DeedsKept = 6;
@@ -103,6 +105,7 @@ public static class RegardBook
         Scheme => "Schemes against them, found out",
         Hold => "Befriended, and held",
         BenchLoyal => "Loyal to the bench",
+        Bought => "Bought with clout",
         _ => "Other things",
     };
 
@@ -110,6 +113,7 @@ public static class RegardBook
     public static string Lasts(string cause) => cause switch
     {
         Inherited => $"fades over {InheritedRegard.FadeYears} years",
+        Bought => $"fades over {BoughtRegard.FadeYears} years",
         OldFriend => "a point better each year you stay friends, to 80",
         Risen => $"a point worse each year their house stands far above yours, to {DynastySystem.RisenMost}",
         Kin => "held while the marriage stands",

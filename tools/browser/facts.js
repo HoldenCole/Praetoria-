@@ -187,7 +187,8 @@ const pairs = text => {
     await shot(page, 'court-senate-offices');
     const senateText = consulFact + ' ' + offices;
     const elects = /consuls? (?:are )?elected (?:in \d+|this year|next year|at the (?:year's )?end)|are elected every|The consuls are elected/i.test(senateText);
-    const none = /no consul is elected|no consuls are elected|no consuls and no elections/i.test(senateText);
+    // under a throne the Senate speaks of no consul at all, not even to say there is none (the persona loop, round 3): its header names the place at court
+    const none = !/consul/i.test(senateText) && /place at court|the throne gives every office|the offices are yours/i.test(senateText);
     // the lecture, from the handbook (the ? key)
     await page.keyboard.press('?'); await page.waitForTimeout(900);
     await page.evaluate(() => document.querySelector('[data-hb-tab="lectures"]')?.click()); await page.waitForTimeout(700);
@@ -198,7 +199,7 @@ const pairs = text => {
     console.log('  the Senate: ' + senateText.replace(/\s+/g, ' ').match(/[^.#]*consul[^.#]*/gi)?.slice(0, 3).join(' / '));
     console.log('  the lecture: ' + (lecture.match(/[^.]*consul[^.]*\./i) || [''])[0].trim());
     check(!elects, 'The Imperial Court: the Senate does not say that consuls are elected under the Imperium');
-    check(none, 'The Imperial Court: the Senate says that no consul is elected under the Imperium');
+    check(none, 'The Imperial Court: the Senate speaks of no consul under the Imperium, and names the place at court');
     check(lectureNone, 'The Imperial Court: the lecture says that no consul is elected under the Imperium');
     check(!elects && none && lectureNone, 'The Imperial Court: the Senate and the lecture agree on the consuls');
     await page.keyboard.press('Escape'); await page.waitForTimeout(400);

@@ -8,13 +8,15 @@ namespace Praetoria.Core.Commands;
 /// What clout buys (docs/WEALTH.md, "What clout buys"; the persona playtest: "Clout piles up with nothing to spend it on"). The house's
 /// political capital in store, spent on a person's goodwill or an estate's backing, once of each kind a year:
 /// <list type="bullet">
-/// <item><b>favour</b>: the head of another house thinks <see cref="FavourRegard"/> better of you.</item>
+/// <item><b>favour</b>: the head of another house thinks <see cref="FavourRegard"/> better of you: their goodwill, not a favour owed.</item>
 /// <item><b>estates</b>: every estate backs your laws: its regard is pushed <see cref="EstatesPush"/> up, and wears off a little a year.</item>
 /// <item><b>governor</b>: the governor of one of your worlds thinks <see cref="GovernorRegard"/> better of you (a loyal governor neither skims nor sells the world).</item>
 /// <item><b>court</b>: every praetor on the bench thinks <see cref="CourtRegard"/> better of you, which leans a doubtful suit your way.</item>
 /// <item><b>calm</b>: one of your worlds' unrest falls by <see cref="CalmUnrest"/> (the persona loop, round 2, L-08: "a world's unrest calmed").</item>
 /// <item><b>vote</b>: another house owes you a favour, called in as its vote for your next motion (L-08: "the estates' backing for a motion").</item>
 /// </list>
+/// What the favour, the governor and the praetors buy is regard bought (<see cref="BoughtRegard"/>): noted by name and year, it does not
+/// stack, it is only topped back up to its figure when bought again, and it fades over <see cref="BoughtRegard.FadeYears"/> years.
 /// When the store passes <see cref="Presentation.CloutUses.BestAt"/>, the House window and the top bar say its best use now (<see cref="Presentation.CloutUses.Best"/>).
 /// RNG-free.
 /// </summary>
@@ -27,15 +29,15 @@ public sealed class SpendCloutCommand : ICommand
     public static int Price(string kind) => kind switch { Favour => 6, Estates => 10, Governor => 4, Court => 8, Calm => 5, Vote => 12, _ => 0 };
     public static string Name(string kind) => kind switch
     {
-        Favour => "a favour from a house", Estates => "the estates' backing for your laws", Governor => "a governor's loyalty", Court => "the ear of the praetors",
+        Favour => "the goodwill of a house's head", Estates => "the estates' backing for your laws", Governor => "a governor's loyalty", Court => "the ear of the praetors",
         Calm => "a world's unrest calmed", Vote => "a house's vote for your next motion", _ => kind
     };
     public static string Effect(string kind) => kind switch
     {
-        Favour => $"its head thinks {FavourRegard} better of you",
+        Favour => $"its head thinks {FavourRegard} better of you, fading by {BoughtRegard.Step(Favour)} a year; bought again, it is topped up to {FavourRegard}, never past it",
         Estates => $"every estate's regard for your laws +{EstatesPush}, wearing off a little a year",
-        Governor => $"the governor thinks {GovernorRegard} better of you, and neither skims nor sells the world",
-        Court => $"every praetor thinks {CourtRegard} better of you, which leans a doubtful suit your way",
+        Governor => $"the governor thinks {GovernorRegard} better of you, and neither skims nor sells the world; it fades by {BoughtRegard.Step(Governor)} a year",
+        Court => $"every praetor thinks {CourtRegard} better of you, which leans a doubtful suit your way; it fades by {BoughtRegard.Step(Court)} a year",
         Calm => $"the world's unrest −{CalmUnrest}: largesse, a feast day and a governor seen in the streets",
         Vote => "it owes your house a favour, called in as its vote for the next motion your house moves (You, Promises)",
         _ => ""
@@ -62,6 +64,18 @@ public sealed class SpendCloutCommand : ICommand
         _ => new List<Character>()
     };
 
+    /// <summary>What it buys now, for the one it is spent on, where clout has bought of them before and it would only top that up:
+    /// "Livia Aurelian thinks 4 better of you: 16 of the last stands still". "" where it buys the whole figure, or buys no regard.</summary>
+    public string Gives(World w)
+    {
+        if (_kind is not (Favour or Governor or Court) || w.Char(ActorId) is not { } actor || w.House(actor.HouseId) is not { } house) return "";
+        var whose = Whose(w, _kind, _targetId, house.Id); if (whose.Count == 0) return "";
+        int figure = BoughtRegard.Figure(_kind);
+        if (whose.All(c => BoughtRegard.Adds(w, _kind, c.Id, actor.Id) == figure)) return "";
+        if (whose.Count == 1) { var c = whose[0]; int adds = BoughtRegard.Adds(w, _kind, c.Id, actor.Id); return $"{c.Name} thinks {adds} better of you: {figure - adds} of the last stands still"; }
+        return $"the praetors think {whose.Min(c => BoughtRegard.Adds(w, _kind, c.Id, actor.Id))} to {figure} better of you: some of the last stands still";
+    }
+
     public string? Refusal(CommandContext ctx) => RefusalIn(ctx.World);
     /// <summary>The same, read from the world alone (for the best use: <see cref="Presentation.CloutUses.Best"/>).</summary>
     public string? RefusalIn(World w)
@@ -76,15 +90,18 @@ public sealed class SpendCloutCommand : ICommand
             case Favour:
                 if (_targetId == house.Id || w.House(_targetId) is not { } other || World.Outsider(other.Id)) return "choose a house";
                 if (w.AtWar(house.Id, other.Id)) return $"you are at war with {other.Name}";
-                if (Whose(w, _kind, _targetId, house.Id).Count == 0) return $"{other.Name} has no head to ask";
+                if (Whose(w, _kind, _targetId, house.Id) is not [var hd]) return $"{other.Name} has no head to ask";
+                if (BoughtRegard.Adds(w, _kind, hd.Id, actor.Id) == 0) return $"{hd.Name} has your goodwill still, whole";
                 break;
             case Governor:
                 var hold = w.Holdings.GetValueOrDefault(_targetId);
                 if (hold == null || hold.OwnerId != house.Id) return "choose one of your worlds";
-                if (hold.GovernorId == actor.Id || Whose(w, _kind, _targetId, house.Id).Count == 0) return "you govern it yourself";
+                if (hold.GovernorId == actor.Id || Whose(w, _kind, _targetId, house.Id) is not [var gov]) return "you govern it yourself";
+                if (BoughtRegard.Adds(w, _kind, gov.Id, actor.Id) == 0) return $"{gov.Name}'s loyalty stands whole still";
                 break;
             case Court:
-                if (Whose(w, _kind, _targetId, house.Id).Count == 0) return "no praetor sits who is not of your house";
+                if (Whose(w, _kind, _targetId, house.Id) is not { Count: > 0 } praetors) return "no praetor sits who is not of your house";
+                if (praetors.All(c => BoughtRegard.Adds(w, _kind, c.Id, actor.Id) == 0)) return "the praetors' ear is yours still";
                 break;
             case Calm:
                 var world = w.Holdings.GetValueOrDefault(_targetId);
@@ -115,8 +132,9 @@ public sealed class SpendCloutCommand : ICommand
         else if (_kind == Vote) WealthSystem.OweFor(w, _targetId, house.Id);
         else
         {
-            int by = _kind switch { Favour => FavourRegard, Governor => GovernorRegard, _ => CourtRegard };
-            foreach (var c in Whose(w, _kind, _targetId, house.Id)) { var rel = w.Relationship(c.Id, actor.Id); rel.Disposition = Math.Clamp(rel.Disposition + by, -100, 100); }
+            // regard bought: topped up to its figure, noted by name and year, fading (BoughtRegard)
+            string deed = $"{actor.Name} spent {Price(_kind)} clout on it.";
+            foreach (var c in Whose(w, _kind, _targetId, house.Id)) BoughtRegard.Buy(w, _kind, c.Id, actor.Id, deed);
         }
         w.Log($"{actor.Name} spends {Price(_kind)} clout on {Name(_kind)}{(Target(w) is { Length: > 0 } t ? ": " + t : "")}.");
     }

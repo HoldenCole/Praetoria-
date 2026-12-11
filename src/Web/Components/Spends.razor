@@ -1,4 +1,5 @@
 @inject GameClient G
+@implements IDisposable
 @using Praetoria.Core.Presentation
 @* What a full treasury and a store of clout can buy (docs/WEALTH.md, "What clout buys" and "To spend on, late"; docs/MILITARY.md,
    "Expeditions"): goodwill bought with clout (a house's favour or its vote, the estates' backing, a governor's loyalty, a world calmed,
@@ -27,14 +28,14 @@
         @foreach (var kind in SpendCloutCommand.Kinds)
         {
             string k = kind; string target = SpendCloutCommand.TakesHouse(k) ? _house : k == SpendCloutCommand.Governor ? _world : k == SpendCloutCommand.Calm ? _calm : "";
-            var cmd = new SpendCloutCommand(pid, k, target, c.Policies); var no = cmd.Refusal(G.Ctx);
-            <Row Name="@Cap(SpendCloutCommand.Name(k))" SubText="@SpendCloutCommand.Effect(k)" Class="hs-spend" data-clout-spend="@k">
+            var cmd = new SpendCloutCommand(pid, k, target, c.Policies); var no = cmd.Refusal(G.Ctx); string effect = SpendCloutCommand.Effect(k) + (cmd.Gives(w) is { Length: > 0 } now ? ". Now: " + now : "");
+            <Row Name="@Cap(SpendCloutCommand.Name(k))" SubText="@effect" Class="hs-spend" data-clout-spend="@k">
                 <Picture><span class="ui-medal hs-medal"><Icon Name="laurels" Tone="brass" Size="20" /></span></Picture>
                 <Action>
-                    @if (SpendCloutCommand.TakesHouse(k) && others.Count > 0) { <Select Options="@others.Select(h => new Select.Option(h.Id, h.Name)).ToList()" Value="@_house" Pick="@(k + "-house")" Tip="@(k == SpendCloutCommand.Vote ? "The house that is to owe you its vote" : "The house whose head is to owe you")" OnChange="v => _house = v" /> }
+                    @if (SpendCloutCommand.TakesHouse(k) && others.Count > 0) { <Select Options="@others.Select(h => new Select.Option(h.Id, h.Name)).ToList()" Value="@_house" Pick="@(k + "-house")" Tip="@(k == SpendCloutCommand.Vote ? "The house that is to owe you its vote" : "The house whose head's goodwill you buy")" OnChange="v => _house = v" /> }
                     @if (k == SpendCloutCommand.Governor && worlds.Count > 0) { <Select Options="@worlds.Select(h => new Select.Option(h.Id, h.Name)).ToList()" Value="@_world" Pick="governor-world" Tip="The world whose governor is to be won" OnChange="v => _world = v" /> }
                     @if (k == SpendCloutCommand.Calm && restless.Count > 0) { <Select Options="@restless.Select(h => new Select.Option(h.Id, h.Name, $"unrest {h.Unrest}")).ToList()" Value="@_calm" Pick="calm-world" Tip="The world to be calmed" OnChange="v => _calm = v" /> }
-                    <Plate Label="Spend" Small="true" CostIcon="influence" CostText="@SpendCloutCommand.Price(k).ToString()" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="true" Need="@(no ?? "")" Tip="@($"[laurels] {Cap(SpendCloutCommand.Name(k))}\n{SpendCloutCommand.Price(k)} clout: {SpendCloutCommand.Effect(k)}.")" OnClick="() => G.Execute(cmd)" />
+                    <Plate Label="Spend" Small="true" CostIcon="influence" CostText="@SpendCloutCommand.Price(k).ToString()" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="true" Need="@(no ?? "")" Tip="@($"[laurels] {Cap(SpendCloutCommand.Name(k))}\n{SpendCloutCommand.Price(k)} clout: {effect}.")" OnClick="() => G.Execute(cmd)" />
                 </Action>
             </Row>
         }
@@ -56,7 +57,7 @@
     </Section>
 
     @* an endowment of the Republic at three sizes; under an Imperium, a gift to the throne *@
-    <Section Title="@(w.IsImperium ? "A gift to the throne" : "Endow the Republic")" Info="@(w.IsImperium ? "A gift to the throne at one of three sizes: legitimacy, weight in the Senate for some years, and the emperor's regard. Once a year." : "A gift to the Reach at one of three sizes: legitimacy, weight in the Senate for some years, and the estates' regard for your laws. Once a year.")">
+    <Section Title="@(w.IsImperium ? "A gift to the throne" : "Endow the Republic")" Info="@(w.IsImperium ? "A gift to the throne at one of three sizes: legitimacy, weight in the Senate for some years, and " + LateSinks.Sovereign(w) + "'s regard. One gift a year, of whichever size." : "A gift to the Reach at one of three sizes: legitimacy, weight in the Senate for some years, and the estates' regard for your laws. One gift a year, of whichever size.")">
         @foreach (var size in LateSinks.Sizes)
         {
             string sz = size; var (price, _, _, _) = LateSinks.Endowment(sz); var endow = new EndowReachCommand(pid, sz, c.Policies); var no = endow.Refusal(G.Ctx); string says = LateSinks.EndowSays(w, sz);
@@ -116,6 +117,11 @@
     <p class="hs-note">The great works for a full treasury (a house bank, a listed exchange at the capital, a trade hub, a fortress, a fleet academy, a muster ground) are in each world's build list and its system's panel, with what each pays back.</p>
 </div>
 @code {
+    // A panel with no parameters is not redrawn when its parent is, so it listens for the world changing itself (round 3: after a gift
+    // the page still said "the house has 11,102" with 3,102 held, and the gift's plate was still lit)
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
     private string _house = "", _world = "", _calm = "", _renew = "";
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 }

@@ -161,12 +161,18 @@ public sealed class EventEngine
     {
         int n = _content.Text(def.Id)?.VersionCount ?? 1;
         if (n <= 1) return 0;
+        // the system that raised the card has named the version for what it is about (the court's commission, one scene to each place on its
+        // ladder: the persona loop, round 3, "the same letter word for word, a third time"); no dice are thrown for it
+        if (world.WorldCounters.TryGetValue(VersionKey(def.Id), out int named) && named >= 0 && named < n) return named;
         int last = LastVersion(def.Id, world), shown = ShownVersions(def.Id, world);
         var fresh = Enumerable.Range(0, Math.Min(n, 30)).Where(v => (shown & (1 << v)) == 0).ToList();
         if (fresh.Count > 0 && fresh.Count < n) return fresh[Rng.NextInt(0, fresh.Count)];
         int pick = Rng.NextInt(0, last >= 0 ? n - 1 : n);
         return last >= 0 && pick >= last ? pick + 1 : pick;
     }
+
+    /// <summary>The world counter by which the system that raises a card names the version of its words it is to be drawn in.</summary>
+    public static string VersionKey(string eventId) => "card_version:" + eventId;
 
     /// <summary>The versions of a card this head has read (<see cref="CardSeen.Shown"/>; a card kept before that, by the one it last came in).</summary>
     private static int ShownVersions(string eventId, World world) =>

@@ -25,13 +25,15 @@ public static class Said
     /// <summary>The Imperial court's reports (ImperialCourt, round 2, F-01 and F-05): the consort at the monarch's shoulder, the monarch's
     /// regard of you, the place at court offered and the one after it, the rival's whisper, the proscription's list and your tie to the name on it.</summary>
     public const string CourtConsort = "court_consort", CourtRegard = "court_regard", CourtPlace = "court_place", CourtNext = "court_next",
-        CourtRival = "court_rival", CourtList = "court_list", CourtTie = "court_tie";
+        CourtRival = "court_rival", CourtList = "court_list", CourtTie = "court_tie",
+        // round 3: the place risen to, for the chronicle ("rose to be first of the council"), and the place offered as a thing one declines ("the office of Lord Chief Justice")
+        CourtRose = "court_rose", CourtOffer = "court_offer";
 
     /// <summary>Every key a report may name: the kept and the live. The content validator reads it.</summary>
     public static readonly HashSet<string> Keys = new(StringComparer.Ordinal)
         { ChargeProved, ChargeProvedWho, ChargeProvedHouse, KinMade, Wants, WhipMotion, Corner, CornerUse, Skimmer, Crash, SeatedFriend, WhoFears, HullsLeft, Skimmed, DamagesPaid,
           Tie, ChargeSmall, ChargeGrave, Besieged, Steward, FallenHouse, ActFell, EnemyDead, VentureHow, CrashOurs, CourtPleader,
-          CourtConsort, CourtRegard, CourtPlace, CourtNext, CourtRival, CourtList, CourtTie };
+          CourtConsort, CourtRegard, CourtPlace, CourtNext, CourtRival, CourtList, CourtTie, CourtRose, CourtOffer };
 
     /// <summary>The charges a magistrate hears, small and grave (B-10: "it never says what he is accused of"), one chosen for the accused by a
     /// hash of who they are, so the same person is always charged with the same thing.</summary>

@@ -13,7 +13,7 @@
 }
 <section class="panel orders sn-panel">
     <p class="ui-lede sn-lede">@SenateScreen.Bold($"Your house is {OrderSystem.TierName(OrderSystem.Tier(house, OrderSystem.Senate))} in the Senate, {OrderSystem.TierName(OrderSystem.Tier(house, OrderSystem.Arms))} in Arms and {OrderSystem.TierName(OrderSystem.Tier(house, OrderSystem.Commerce))} in Commerce, " + (door switch { "land" => "and is heard by land.", "the bench" => "and is heard by the bench.", "the purse" => "and is heard by the purse.", "the sword" => "and is heard by the sword.", _ => "and has no voice in the chamber." }) + (patron != null ? $" It is the client of {patron.Name}." : clients.Count > 0 ? $" It keeps {Counted.Clients(clients.Count)}." : ""))</p>
-    <Section Title="The three orders" Info="A house's standing in the three orders of the Republic: the Senate, Arms and Commerce. Each is a score out of 100; at each tier the house counts for more in the chamber and may keep more clients.">
+    <Section Title="The three orders" Info="@("A house's standing in the three orders of the " + (w.IsImperium ? "Reach" : "Republic") + ": the Senate, Arms and Commerce. Each is a score out of 100; at each tier the house counts for more in the chamber and may keep more clients.")">
         <Right><span>@(house.Calling.Length > 0 ? OrderSystem.CallingName(house.Calling) : "a house of no order yet")@(house.Origin == "new" ? " · a new name" : house.Origin == "old" ? " · an old name" : "")@(great >= 3 ? " · great in all three" : great == 2 ? " · great in two" : "")</span></Right>
     </Section>
     @foreach (var o in OrderSystem.All)
@@ -134,7 +134,7 @@
                         <Sub>@Cap(asWhat). Its head thinks <b class="@(abRegard >= AskAbove.AskAt ? "ui-up" : "ui-warn-t")" title="@RegardWhy.HouseCard(w, ab, c)" data-regard="@abRegard">@SenateScreen.Signed(abRegard)</b> of you and hears a request at @SenateScreen.Signed(AskAbove.AskAt). What is given is a favour owed: you settle it by voting for the next motion that house moves of its own (not one it moved at your asking, nor one that strikes at your house).</Sub>
                         <Action><span>
                             <Plate Label="For coin" Small="true" Icon="credits" Locked="@(coinNo != null)" Disabled="@(coinNo != null)" Tip="@(coinNo ?? coin.Says(w))" CostIcon="credits" CostText="@Money.Show(AskAbove.CoinOf(ab))" OnClick='() => G.Ask("Ask " + ab.Name + " for coin?", coin.Says(w), "Ask", () => G.Execute(coin))' data-ask-coin="1" />
-                            <Plate Label="For its backing for consul" Small="true" Icon="podium" Locked="@(backNo != null)" Disabled="@(backNo != null)" Tip="@(backNo ?? backing.Says(w))" OnClick='() => G.Ask("Ask " + ab.Name + " for its backing?", backing.Says(w), "Ask", () => G.Execute(backing))' data-ask-backing="1" />
+                            @if (!w.IsImperium) { <Plate Label="For its backing for consul" Small="true" Icon="podium" Locked="@(backNo != null)" Disabled="@(backNo != null)" Tip="@(backNo ?? backing.Says(w))" OnClick='() => G.Ask("Ask " + ab.Name + " for its backing?", backing.Says(w), "Ask", () => G.Execute(backing))' data-ask-backing="1" /> }
                             <span class="ui-mute">To have it move a motion for you: Senate, Motions.</span>
                         </span></Action>
                     </Row>

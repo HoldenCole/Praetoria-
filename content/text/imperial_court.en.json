@@ -47,7 +47,33 @@
       "choices": {
         "take_the_place": "Take the place, and kneel for it before the court.",
         "decline_with_thanks": "Decline it with thanks: not yet, and not this way."
-      }
+      },
+      "versions": [
+        {
+          "title": "The Seals of Office",
+          "body": "The chamberlain comes in person this time, with two clerks and a lacquered box. In the box are the seals that would make you {fact:court_place|a minister of the throne}, and under them a ledger of the work, three years behind. “The last holder kept them in a drawer,” the chamberlain says. “{sovereign.first} would like them kept somewhere better.” The council has watched you sit at its table, say little and be right. {fact:court_next|There is no place above it but the throne}. The box stays open on your desk.",
+          "choices": {
+            "take_the_place": "Close the box, and sign for the seals before the clerks.",
+            "decline_with_thanks": "Send the box back: the council seat is enough for now."
+          }
+        },
+        {
+          "title": "A Voice in the Chamber",
+          "body": "You are called to the small audience room, where {sovereign.name} is reading petitions and does not look up for some time. “The Speaker of the Senate is mine, as every office is,” {sovereign.he} says at last. “The chamber does not hear me in it. It should hear someone who knows my mind.” The post is {fact:court_place|the throne's voice in the Senate}: a bench below the dais, and the right to say what the throne thinks before a count. {fact:court_next|There is no place above it but the throne}.",
+          "choices": {
+            "take_the_place": "“The chamber will hear it, Majesty.” Take the bench below the dais.",
+            "decline_with_thanks": "Ask to keep your seals and your quieter work."
+          }
+        },
+        {
+          "title": "The Chair at the Right Hand",
+          "body": "The chair at the throne's right hand has stood empty for a season, and the court has spent the season guessing whose it would be. The guessing ends at breakfast: a page with {sovereign.name}'s seal, and behind the page the chamberlain, who has never before come to your door. “It is the last chair before the throne,” the chamberlain says. “Those who sit in it are thanked by the throne and watched by everyone else.” {fact:court_next|There is no place above it but the throne}.",
+          "choices": {
+            "take_the_place": "Take the chair at the right hand, and let them watch.",
+            "decline_with_thanks": "Decline it with thanks: that chair draws knives."
+          }
+        }
+      ]
     },
     {
       "id": "a_rival_at_court",

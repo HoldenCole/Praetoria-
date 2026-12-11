@@ -81,7 +81,7 @@ public static class HouseAims
         int Base(string k, int otherwise = 0) => aim.Base.TryGetValue(k, out int v) ? v : otherwise;
         var steps = new List<GoalStep>(); string title, why;
         var heir = DynastySystem.FindHeir(w, p);
-        bool office = w.Offices.Any(o => o.CharacterId == p.Id) || w.Magistrates.Any(m => m.CharacterId == p.Id) || LadderSystem.Seat(w, p.Id) != null;
+        bool office = ImperialCourt.HoldsOffice(w, p);   // a place at court counts under a throne (round 3)
         int worlds = Goals.WorldsHeld(w, house.Id);
         switch (aim.Id)
         {
@@ -126,7 +126,7 @@ public static class HouseAims
                 bool notable = OrderSystem.All.Any(o => OrderSystem.Tier(house, o) >= 1); bool seated = OrderSystem.Seated(w, house);
                 steps.Add(new GoalStep("Make the house notable in an order", notable || seated, $"Its best standing is {OrderSystem.All.Max(o => house.Order(o))} of the {OrderSystem.NotableAt} that makes a house notable.", "senate:orders"));
                 steps.Add(new GoalStep("Take a seat in the Senate", seated, seated ? "The house sits in the Senate." : "There are four doors: rank, office, the census and a patron's grant. Senate, Orders.", "senate:orders"));
-                steps.Add(new GoalStep("Hold an office of the Reach", office, office ? "You hold one." : "Stand when an office is open on the ladder.", "senate:ladder"));
+                steps.Add(new GoalStep(ImperialCourt.OfficeStep(w, ofTheReach: true), office, ImperialCourt.OfficeSays(w, p, onTheLadder: true), w.IsImperium ? "houses" : "senate:ladder"));
                 break;
             }
             case Arms:
@@ -149,7 +149,7 @@ public static class HouseAims
                 int rank = Title.RankOf(house.Title), from = Base("rank"), legit = Math.Min(100, Base("legitimacy") + 10);
                 string next = content.Titles.NameOf(Title.OfRank(Math.Max(1, from + 1)), w.Era);
                 steps.Add(new GoalStep($"Raise the house's legitimacy to {legit}", house.Legitimacy >= legit || rank > from, $"It stands at {house.Legitimacy}.", "house"));
-                steps.Add(new GoalStep("Hold an office", office || rank > from, office ? "You hold one." : "Offices are under Senate.", "senate"));
+                steps.Add(new GoalStep(ImperialCourt.OfficeStep(w), office || rank > from, ImperialCourt.OfficeSays(w, p), w.IsImperium ? "houses" : "senate"));
                 steps.Add(new GoalStep($"Raise the house to {next}", rank > from, $"The house is {content.Titles.NameOf(house.Title, w.Era)}.", "senate"));
                 break;
             }

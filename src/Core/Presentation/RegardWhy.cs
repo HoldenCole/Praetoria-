@@ -33,8 +33,9 @@ public static class RegardWhy
     /// ("Year 2: Voted down our grain dole, year 2.": the persona playtest, round 3).</summary>
     public static string Undated(RegardDeed d)
     {
+        // a sentence that ended before the year leaves no ". ," behind it (round 3: "Year 2: Your vote for ... send it., year 2.")
         string tail = $", year {d.Turn}.";
-        return d.Text.EndsWith(tail, StringComparison.Ordinal) ? d.Text[..^tail.Length] + "." : d.Text;
+        return d.Text.EndsWith(tail, StringComparison.Ordinal) ? d.Text[..^tail.Length].TrimEnd('.', ' ') + "." : d.Text;
     }
 
     /// <summary>What <paramref name="fromId"/> thinks of <paramref name="toId"/>, cause by cause, the largest first; they add up to the figure.</summary>
@@ -46,6 +47,7 @@ public static class RegardWhy
         {
             if (n.Cause == RegardBook.Earlier) { earlier += n.Amount; earlierSince = n.Since; continue; }
             if (n.Cause == RegardBook.Start) { lines.Add(new RegardLine(RegardBook.Start, n.Detail.Length > 0 ? n.Detail.TrimEnd('.', ' ') : RegardBook.CauseName(RegardBook.Start), n.Amount, "", n.Detail.Length > 0 ? "before your story began" : "", -1)); start = true; continue; }   // the start's own words for it where it wrote them (B-17)
+            if (n.Cause == RegardBook.Bought && n.Amount == 0) continue;   // what clout bought, faded away
             var (lasts, left) = Lasting(w, n);
             lines.Add(new RegardLine(n.Cause, Text(w, n, content), n.Amount, lasts, When(n), left, n.Deeds is { Count: > 0 } d ? d.AsEnumerable().Reverse().Select(x => $"Year {x.Turn}: {Undated(x)}").ToList() : null));
         }
@@ -127,7 +129,9 @@ public static class RegardWhy
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     /// <summary>When a cause came: a regard handed down came once, the year the house passed, however often it has faded since (the persona
     /// playtest, round 2, M-11: "Handed down from Eamon Thalen 5 times, the last in year 8" of a man dead since year 4).</summary>
-    private static string When(RegardNote n) => n.Cause == RegardBook.Inherited ? $"year {n.Since}" : n.Times > 1 ? $"{Counted.Times(n.Times)}, the last in year {n.Turn}" : $"year {n.Turn}";
+    private static string When(RegardNote n) => n.Cause == RegardBook.Inherited ? $"year {n.Since}"
+        : n.Cause == RegardBook.Bought && n.Deeds is { Count: > 0 } bought ? (bought.Count > 1 ? $"{Counted.Times(bought.Count)}, the last in year {bought[^1].Turn}" : $"year {bought[^1].Turn}")   // bought, not the years it faded
+        : n.Times > 1 ? $"{Counted.Times(n.Times)}, the last in year {n.Turn}" : $"year {n.Turn}";
 
     private static string Text(World w, RegardNote n, ContentDatabase? content)
     {
@@ -142,6 +146,8 @@ public static class RegardWhy
             if (n.Detail == to.Id) return visit ? (toYou ? "Your visits and amends" : $"Visits and amends from {to.Name}") : (toYou ? "Your slights" : $"Slights from {to.Name}");
             if (n.Detail == from.Id) return visit ? $"{Pronoun.HisCap(from)} own visits to {(toYou ? "you" : to.Name)}" : $"Slights {Pronoun.He(from)} dealt {(toYou ? "you" : to.Name)}";
         }
+        if (n.Cause == RegardBook.Bought)
+            return n.Detail switch { Commands.SpendCloutCommand.Governor => "A governor's loyalty, bought with clout", Commands.SpendCloutCommand.Court => "The ear of the praetors, bought with clout", _ => "Goodwill bought with clout" };
         if (n.Cause == RegardBook.Kin && w.Char(n.Detail) is { } spouse) return $"Kin by marriage: {spouse.Name}";
         if (n.Cause == RegardBook.Report && content?.Text(n.Detail)?.Title is { Length: > 0 } title && !title.Contains('{')) return $"A report answered: {title}";
         if (n.Detail == RegardBook.Refused && n.Cause is RegardBook.Purse or RegardBook.Courtship) return n.Cause == RegardBook.Purse ? "A gift sent back" : "A suit turned down";
@@ -161,6 +167,8 @@ public static class RegardWhy
             }
             return ("lasting", -1);
         }
+        if (n.Cause == RegardBook.Bought && BoughtRegard.Held(w, n.Detail, n.FromId, n.ToId) > 0)
+            return (BoughtRegard.Lasts(w, n.Detail, n.FromId, n.ToId), Math.Max(0, BoughtRegard.GoneIn(w, n.Detail, n.FromId, n.ToId) - w.Turn));
         return (RegardBook.Lasts(n.Cause), -1);
     }
 }

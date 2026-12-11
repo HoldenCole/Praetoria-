@@ -1132,12 +1132,23 @@ Clout (the treasury's influence) buys goodwill, each kind once a year (`SpendClo
 
 | Spend | Clout | What it does |
 |---|---|---|
-| a favour from a house | 6 | its head thinks 20 better of you |
+| the goodwill of a house's head | 6 | its head thinks 20 better of you, fading by 4 a year; bought again, topped up to 20, never past it |
 | a house's vote for your next motion | 12 | it owes your house a favour, called in as its vote for the next motion your house moves (You, Promises) |
 | the estates' backing for your laws | 10 | every estate's regard +15, wearing off a little a year |
-| a governor's loyalty | 4 | the governor of one of your worlds thinks 25 better of you, and neither skims nor sells it |
+| a governor's loyalty | 4 | the governor of one of your worlds thinks 25 better of you, and neither skims nor sells it; it fades by 5 a year |
 | a world's unrest calmed | 5 | one of your worlds' unrest −15: largesse, a feast day and a governor seen in the streets |
-| the ear of the praetors | 8 | every praetor not of your house thinks 20 better of you |
+| the ear of the praetors | 8 | every praetor not of your house thinks 20 better of you; it fades by 4 a year |
+
+**Regard bought does not stack** (`BoughtRegard`, `src/Core/Systems/BoughtRegard.cs`; the persona loop, round 3: "6 clout for +20
+regard, once a year, stacking, and the breakdown files it as 'Earlier, not recorded +40'. Twelve clout bought three rungs of the court
+ladder"). What clout buys of a person's regard, of one kind, stands at most at the figure bought. It stands whole through the year
+after it is bought, then fades by a fifth of the figure a year, and is gone in the fifth year after. Bought again, it is topped back up
+to the figure and no further, and it cannot be bought while it stands whole ("Livia Aurelian has your goodwill still, whole"); where it
+would only top up, the row says what it buys now ("Now: Livia Aurelian thinks 4 better of you: 16 of the last stands still"). The
+regard breakdown names it ("Goodwill bought with clout", "A governor's loyalty, bought with clout", "The ear of the praetors, bought with
+clout"), with the year it was bought, how it fades, and each purchase under it ("Year 5: Marcus Thorne spent 6 clout on it."). The
+favour bought is goodwill, not a favour owed: the dealings between the houses ("No favour ... stands open") are another thing.
+Counters: `clout_bought:<kind>:<from>><to>` (what still stands) and `clout_bought_year:<kind>:<from>><to>`.
 
 The vote and the calm were added in round 2 (L-08: "Clout piled up to 62 with nothing I needed to spend it on"). With more than 20
 in store (`CloutUses.BestAt`) the "To spend on" tab and the clout tooltip say the store's best use now (`CloutUses.Best`): a world

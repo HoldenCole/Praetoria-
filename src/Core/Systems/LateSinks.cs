@@ -13,7 +13,7 @@ namespace Praetoria.Core.Systems;
 /// whose head thinks well of you, at about <see cref="YieldYears"/> years of what it brings in (never under what it is worth); the payback is
 /// shown, and the seller's head thinks <see cref="SoldRegard"/> the better of you for a fair price.</item>
 /// <item><b>Endow the Republic</b> (<see cref="Endowments"/>): a gift to the Reach at three sizes: legitimacy, weight in the Senate for some
-/// years, and the estates' regard. Under an Imperium it is a gift to the throne, and the emperor's regard takes the estates' place.</item>
+/// years, and the estates' regard. Under an Imperium it is a gift to the throne, and the regard of the one on it takes the estates' place.</item>
 /// <item><b>Lend to the Senate</b> (<see cref="Crisis"/>): in a crisis at home (a crash, the chair at war with a house, the Reach's purse
 /// nearly empty) the chair sells bonds of the Reach at a modest rate, paid from the Reach's treasury and repaid after <see cref="LoanYears"/>
 /// years; they are listed under what is owed to you. In a war abroad the war bonds on the Exchange are the same paper.</item>
@@ -106,8 +106,10 @@ public static class LateSinks
         Great => (200, 8, 2, 15),
         _ => (0, 0, 0, 0)
     };
+    /// <summary>The one on the throne, in a word: "the Empress", "the Emperor", or "the throne" while it stands empty.</summary>
+    public static string Sovereign(World w) => ImperialCourt.Monarch(w) is { } m ? "the " + Pronoun.Monarch(m) : "the throne";
     public static string EndowName(World w, string size) => w.IsImperium
-        ? size switch { Small => "a gift of games to the throne", Middle => "a library for the throne", _ => "a public work in the emperor's name" }
+        ? size switch { Small => "a gift of games to the throne", Middle => "a library for the throne", _ => ImperialCourt.Monarch(w) is { } m ? $"a public work in the {Pronoun.Monarch(m)}'s name" : "a public work in the throne's name" }
         : size switch { Small => "games for the people of the capital", Middle => "a library for the Reach", _ => "a public work at the capital" };
     public static string EndowKey(string houseId) => "endowed:" + houseId;
     public static string EndowWeightKey(string houseId) => "endowed_weight:" + houseId;
@@ -131,7 +133,7 @@ public static class LateSinks
         return $"{char.ToUpperInvariant(name[0]) + name[1..]}, for {Money.Credits(price)}: legitimacy +{legit}"
             + (weight > 0 ? $", weight in the Senate +{weight} for {Counted.Years(EndowYears)}" : "")
             + (w.IsImperium ? $", and {(ImperialCourt.Monarch(w) is { } m ? ImperialCourt.StyledThen(w, m) : "the throne")} thinks {regard} the better of you." : $", and every estate thinks {regard} the better of your laws, wearing off a little a year.")
-            + " Once a year.";
+            + " One gift a year, of whichever size.";   // the three sizes share the year's one gift (round 3: "Each gift says 'Once a year'")
     }
     public static void Endow(World w, House mine, string size, PolicyCatalog? policies)
     {

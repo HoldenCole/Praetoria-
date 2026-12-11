@@ -407,6 +407,7 @@ public sealed class VetoCommand : ICommand
     {
         var w = ctx.World; var actor = w.Char(ActorId); var house = actor != null ? w.House(actor.HouseId) : null;
         if (actor?.Alive != true || house == null) return "no house";
+        if (w.IsImperium) return "under a throne nobody strikes a motion from the docket: the throne confirms or strikes what the Senate carries";   // no consul sits (round 3)
         if (!ElectionSystem.IsConsul(w, _offices, house.Id)) return "only a consul may veto";
         var m = w.Motions.FirstOrDefault(x => x.Id == _motionId); if (m == null || !m.Open) return "no such motion before the Senate";
         if (m.ProposerHouseId == house.Id) return "not your own motion";

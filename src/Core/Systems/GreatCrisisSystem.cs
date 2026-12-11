@@ -52,6 +52,7 @@ public sealed class GreatCrisisSystem
     {
         foreach (var f in w.WorldFlags.Where(f => f.StartsWith("great_crisis:")).ToList()) w.WorldFlags.Remove(f);
         w.WorldCounters.Remove(ClockCounter); w.WorldCounters.Remove(StageCounter); w.WorldCounters.Remove(BeganKey); w.WorldCounters.Remove(StartHullsKey);
+        foreach (var k in w.WorldCounters.Keys.Where(k => k.StartsWith(ByPrefix, StringComparison.Ordinal)).ToList()) w.WorldCounters.Remove(k);   // the clock's book starts again with it
         foreach (var h in w.Houses.Values) h.Bloc = "";
         w.WorldFlags.Add(RearmedFlag); w.WorldCounters["mark:" + RearmedFlag] = w.Turn;
         w.Log("A generation has grown up that did not fight the last great war. What it cost is something they have been told, not something they know.");
@@ -59,20 +60,89 @@ public sealed class GreatCrisisSystem
 
     /// <summary>What is pushing the Reach toward its great war this year, and by how much. Nothing on this list, and the clock runs
     /// back. The war comes out of what is happening, not out of the calendar.</summary>
-    public static List<(string what, int points)> Pressure(World w)
+    public static List<(string what, int points)> Pressure(World w) => Sources(w).Select(x => (x.what, x.points)).ToList();
+
+    // ---------------------------------------------------------------- the clock's book, by source
+
+    /// <summary>What each kind of trouble has added to the clock, kept as the ledger keeps credits (the persona playtest, round 3, the
+    /// Imperial Court: "the great-war clock should be itemised by source"): a world counter a source, from the year the clock last stood
+    /// at nothing. The lines add up to the clock.</summary>
+    public const string ByPrefix = "great_clock_by:";
+    public const string ByTrouble = "trouble", ByWars = "wars", ByArms = "arms", ByCoalition = "coalition", BySeizures = "seizures", ByMarch = "march",
+        ByBreakaway = "breakaway", ByStirring = "stirring", ByWar = "war", ByEased = "eased", ByOther = "other";
+    /// <summary>A source in a few words, as a line of the clock's book reads.</summary>
+    public static string SourceName(string key) => key switch
     {
-        var list = new List<(string, int)>();
-        foreach (var t in CaesarSystem.Wrong(w).Where(t => !t.Contains("at war with each other"))) list.Add((t, TroublePoints));
-        if (w.Wars.Count > 0) list.Add(($"{Counted.Wars(w.Wars.Count)} between houses", Math.Min(WarPointsCap, w.Wars.Count * WarPoints)));
+        ByTrouble => "What is wrong with the Reach",
+        ByWars => "Wars between houses",
+        ByArms => "One house overshadowing the rest in arms",
+        ByCoalition => "The houses drawing together against one of their number",
+        BySeizures => "Worlds taken by force",
+        ByMarch => "A general marching on the capital",
+        ByBreakaway => "A region lately broken away",
+        ByStirring => "Money setting the houses against one another",
+        ByWar => "The war's own pace",
+        ByEased => "Quiet years, easing it back",
+        _ => "Earlier, not recorded",
+    };
+    /// <summary>What is pushing the Reach toward its great war this year, each with the source it is booked under.</summary>
+    public static List<(string key, string what, int points)> Sources(World w)
+    {
+        var list = new List<(string, string, int)>();
+        foreach (var t in CaesarSystem.Wrong(w).Where(t => !t.Contains("at war with each other"))) list.Add((ByTrouble, t, TroublePoints));
+        if (w.Wars.Count > 0) list.Add((ByWars, $"{Counted.Wars(w.Wars.Count)} between houses", Math.Min(WarPointsCap, w.Wars.Count * WarPoints)));
         var hulls = w.Houses.Values.Where(h => !World.Outsider(h.Id) && PolitySystem.InReach(w, h.Id)).Select(h => (h, n: FleetSystem.StrengthOf(w, h.Id))).OrderByDescending(x => x.n).ThenBy(x => x.h.Id, StringComparer.Ordinal).Take(2).ToList();
-        if (hulls.Count == 2 && hulls[0].n >= 6 && hulls[0].n >= 2 * Math.Max(1, hulls[1].n)) list.Add(($"{hulls[0].h.Name} overshadows every other house in arms", OvershadowPoints));
-        if (w.Counter("coalition_pressure") > 0) list.Add(("the houses are drawing together against one of their number", w.Counter("coalition_pressure")));
-        if (w.Counter("seizures") > 0) list.Add(("worlds have been taken by force", Math.Min(5, w.Counter("seizures"))));
-        if (w.CivilWar != null) list.Add(("a general is marching on the capital", MarchPoints));
-        if (w.Polities.Any(p => p.Regions.Count > 0 && w.Turn - p.Since <= BreakawayYears)) list.Add(("a region has lately left the Reach", BreakawayPoints));
-        if (PolitySystem.Stirring(w)) list.Add(("somebody's money is setting the great houses against one another", StirPoints));
+        if (hulls.Count == 2 && hulls[0].n >= 6 && hulls[0].n >= 2 * Math.Max(1, hulls[1].n)) list.Add((ByArms, $"{hulls[0].h.Name} overshadows every other house in arms", OvershadowPoints));
+        if (w.Counter("coalition_pressure") > 0) list.Add((ByCoalition, "the houses are drawing together against one of their number", w.Counter("coalition_pressure")));
+        if (w.Counter("seizures") > 0) list.Add((BySeizures, "worlds have been taken by force", Math.Min(5, w.Counter("seizures"))));
+        if (w.CivilWar != null) list.Add((ByMarch, "a general is marching on the capital", MarchPoints));
+        if (w.Polities.Any(p => p.Regions.Count > 0 && w.Turn - p.Since <= BreakawayYears)) list.Add((ByBreakaway, "a region has lately left the Reach", BreakawayPoints));
+        if (PolitySystem.Stirring(w)) list.Add((ByStirring, "somebody's money is setting the great houses against one another", StirPoints));
         return list;
     }
+    /// <summary>A whole, shared out by weights: each its share rounded down, and what is left over a point each to the largest remainders
+    /// (the first of equals first), so the shares add up to the whole exactly.</summary>
+    public static List<int> Apportion(IReadOnlyList<int> weights, int whole)
+    {
+        int sum = weights.Sum(); var shares = new List<int>(weights.Count);
+        if (sum <= 0 || whole == 0) { shares.AddRange(weights.Select(_ => 0)); return shares; }
+        var rem = new List<(int i, long r)>();
+        for (int i = 0; i < weights.Count; i++) { long num = (long)whole * weights[i]; shares.Add((int)(num / sum)); rem.Add((i, num % sum)); }
+        int left = whole - shares.Sum();
+        foreach (var (i, _) in rem.OrderByDescending(x => x.r).ThenBy(x => x.i).Take(Math.Max(0, left))) shares[i]++;
+        return shares;
+    }
+    /// <summary>What each of this year's pressures adds to the clock at the year's end, as <see cref="Tick"/> will book it: the year's
+    /// sum shared out by points. Empty when nothing pushes, the war has begun or ended, or the clock does not run.</summary>
+    public List<(string key, string what, int adds)> ThisYear(World w)
+    {
+        if (_def == null || AtWar(w) || w.HasFlag(ResolvedFlag) || w.Turn < _def.StartTurn) return new();
+        double intensity = _def.IntensityOf(w.CrisisIntensity); if (intensity <= 0) return new();
+        var src = Sources(w); int pressure = src.Sum(x => x.points); if (pressure <= 0) return new();
+        var shares = Apportion(src.Select(x => x.points).ToList(), (int)Math.Round(pressure * intensity));
+        return src.Select((x, i) => (x.key, x.what, shares[i])).ToList();
+    }
+    private static void Book(World w, string key, int points) { if (points != 0) w.WorldCounters[ByPrefix + key] = w.Counter(ByPrefix + key) + points; }
+    /// <summary>The clock's book: what each source has added to it, or taken off, the largest first, and what no source accounts for
+    /// (a save from before the book was kept) as "Earlier, not recorded". The lines add up to the clock.</summary>
+    public static List<(string key, string name, int points)> ClockBook(World w)
+    {
+        var lines = w.WorldCounters.Where(kv => kv.Key.StartsWith(ByPrefix, StringComparison.Ordinal) && kv.Value != 0)
+            .Select(kv => (key: kv.Key[ByPrefix.Length..], name: SourceName(kv.Key[ByPrefix.Length..]), points: kv.Value))
+            .OrderByDescending(x => Math.Abs(x.points)).ThenBy(x => x.key, StringComparer.Ordinal).ToList();
+        int other = w.Counter(ClockCounter) - lines.Sum(x => x.points);
+        if (other != 0) lines.Add((ByOther, SourceName(ByOther), other));
+        return lines;
+    }
+    /// <summary>The clock's book in a sentence: "Of its 44: what is wrong with the Reach +28; wars between houses +22; quiet years, easing
+    /// it back −6." "" while the clock stands at nothing.</summary>
+    public static string ClockBookSays(World w)
+    {
+        int clock = w.Counter(ClockCounter); var book = ClockBook(w); if (clock == 0 && book.Count == 0) return "";
+        return $"Of its {clock}: " + string.Join("; ", book.Select(x => $"{char.ToLowerInvariant(x.name[0]) + x.name[1..]} {Signed(x.points)}")) + ".";
+    }
+    private static string Signed(int v) => v > 0 ? "+" + v : v < 0 ? "\u2212" + (-v) : "0";
+
     /// <summary>The great war's clock and where its next stage begins, with that stage's name: the one measure every screen shows, on
     /// one scale (persona playtest, round 2, C-05: "Great war 44 / 150" on the Office card, "14/100" in the Senate's header the same
     /// year). NextAt is null past the last stage.</summary>
@@ -102,7 +172,8 @@ public sealed class GreatCrisisSystem
 
     /// <summary>The great war's meter in words (persona playtest, round 1, C-24: "the great war meter was always 0; I never saw the crises
     /// side of politics"): how near it is out of 100, what is pushing it this year and by how much, or that nothing is and the clock runs
-    /// back, and the guard: a great war tests the Republic but never ends it.</summary>
+    /// back, where the clock's figure came from source by source (<see cref="ClockBook"/>), and the guard: a great war tests the Republic
+    /// (or the throne) but never ends it.</summary>
     public string NearnessSays(World w)
     {
         // on the stage clock, as the Office card shows it (round 2, C-05)
@@ -113,8 +184,10 @@ public sealed class GreatCrisisSystem
         string now = AtWar(w) ? $"{name} is being fought: {Counted.Years(WarYears(w))} so far, and it runs faster the more wars there are between houses. The clock stands at {ClockSays(w)}."
             : w.HasFlag(ResolvedFlag) ? $"The last great war is over; {Counted.MoreYears(PeaceLeft(w))} before the Reach could come to another."
             : push.Count == 0 ? $"{at} Nothing pushes the Reach toward it this year: no house fights another over the Reach's own laws, no house overshadows the rest in arms, no coalition is forming, no general marches." + then
-            : $"{at} What pushes it this year: " + string.Join("; ", push.Select(x => x.what)) + "." + then;
-        return now + " The coalition against an over-mighty house feeds it, and so do wars between houses and worlds taken by force. A great war may test the Republic; it never ends it: only a house's own act can do that.";
+            : $"{at} What pushes it this year: " + string.Join("; ", ThisYear(w) is { Count: > 0 } year ? year.Select(x => $"{x.what} ({Signed(x.adds)})") : push.Select(x => x.what)) + "." + then;
+        string book = !AtWar(w) && w.HasFlag(ResolvedFlag) ? "" : ClockBookSays(w);   // where the clock's figure came from, source by source
+        return now + (book.Length > 0 ? " " + book : "") + " The coalition against an over-mighty house feeds it, and so do wars between houses and worlds taken by force. "
+            + (w.IsImperium ? "A great war may test the throne; it never takes it: only a house's own act can do that." : "A great war may test the Republic; it never ends it: only a house's own act can do that.");
     }
     /// <summary>Where <see cref="Nearness"/> will stand after this year's count, before the war has begun, if nothing changes: this
     /// year's pressure added, or the clock run back by <see cref="EasesBy"/> where there is none (the same sums as <see cref="Tick"/>).</summary>
@@ -190,17 +263,23 @@ public sealed class GreatCrisisSystem
         if (AtWar(w))
         {
             // once it has begun the war runs on its own clock: the galaxy's turmoil hurries it
-            int turmoil = w.Wars.Count * 3 + w.Counter("coalition_pressure") + Math.Min(5, w.Counter("seizures"));
-            w.WorldCounters[ClockCounter] = w.Counter(ClockCounter) + (int)Math.Round(_def.BaseRate * intensity) + turmoil;
+            int pace = (int)Math.Round(_def.BaseRate * intensity), wars = w.Wars.Count * 3, coalition = w.Counter("coalition_pressure"), seized = Math.Min(5, w.Counter("seizures"));
+            w.WorldCounters[ClockCounter] = w.Counter(ClockCounter) + pace + wars + coalition + seized;
+            Book(w, ByWar, pace); Book(w, ByWars, wars); Book(w, ByCoalition, coalition); Book(w, BySeizures, seized);
         }
         else
         {
             // before it, nothing moves the clock but what is wrong with the Reach; and when nothing is, the houses stand down
-            int pressure = Pressure(w).Sum(x => x.points);
-            if (pressure > 0) w.WorldCounters[ClockCounter] = w.Counter(ClockCounter) + (int)Math.Round(pressure * intensity);
+            var year = ThisYear(w);
+            if (year.Count > 0)
+            {
+                w.WorldCounters[ClockCounter] = w.Counter(ClockCounter) + year.Sum(x => x.adds);
+                foreach (var x in year) Book(w, x.key, x.adds);
+            }
             else if (w.Counter(ClockCounter) > 0)
             {
-                w.WorldCounters[ClockCounter] = Math.Max(0, w.Counter(ClockCounter) - EasesBy);
+                int was = w.Counter(ClockCounter); w.WorldCounters[ClockCounter] = Math.Max(0, was - EasesBy); Book(w, ByEased, w.Counter(ClockCounter) - was);
+                if (w.Counter(ClockCounter) == 0) foreach (var k in w.WorldCounters.Keys.Where(k => k.StartsWith(ByPrefix, StringComparison.Ordinal)).ToList()) w.WorldCounters.Remove(k);   // back at nothing: the book starts again
                 // the blocs dissolve if the Reach has eased well back from where they formed
                 int blocsAt = _def.Stages.FirstOrDefault(x => x.Behavior == "blocs")?.At ?? 150; int blocsStage = _def.Stages.ToList().FindIndex(x => x.Behavior == "blocs");
                 if (stage >= blocsStage && blocsStage >= 0 && w.Counter(ClockCounter) < blocsAt - 30)

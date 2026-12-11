@@ -226,7 +226,7 @@ public sealed class RegionSystem
         var mine = w.Protagonist?.HouseId; if (mine == null) return;
         var house = w.House(mine); var rebels = w.HoldingsOf(mine).Where(h => h.InRebellion).ToList();
         if (w.WorldFlags.Remove("concede_to_rebels") && house != null) foreach (var h in rebels) { h.Rebellion = 0; h.Unrest = Math.Max(0, h.Unrest - 30); h.Prosperity = Math.Max(0, h.Prosperity - 10); LegitimacyBook.Move(w, house, -3, LegitimacyBook.Land, "Conceded a rising"); w.Log($"{house.Name} concedes the rising on {h.Name}: the dues are forgiven and the ringleaders go home as councillors."); }
-        if (w.WorldFlags.Remove("purge_rebels") && house != null) foreach (var h in rebels) { h.Rebellion = 0; h.Unrest = Math.Max(0, h.Unrest - 20); h.Population = Math.Max(0, h.Population - 3); LegitimacyBook.Move(w, house, -6, LegitimacyBook.Land, "Broke a rising by force"); w.WorldCounters["threat"] = w.Counter("threat") + 3; w.Log($"{house.Name} breaks the rising on {h.Name}. The square is quiet. The Reach takes note."); }
+        if (w.WorldFlags.Remove("purge_rebels") && house != null) foreach (var h in rebels) { h.Rebellion = 0; h.Unrest = Math.Max(0, h.Unrest - 20); h.Population = Math.Max(0, h.Population - 3); LegitimacyBook.Move(w, house, -6, LegitimacyBook.Land, "Broke a rising by force"); SphereSystem.AddThreat(w, "purge", "A rising broken by force, this year", 3); w.Log($"{house.Name} breaks the rising on {h.Name}. The square is quiet. The Reach takes note."); }
     }
 
     /// <summary>Flags content reads: <c>holds_capital</c>, <c>rebellion</c>, <c>region_lawless</c>, <c>secession_tempting</c>, <c>free_march</c>, <c>ring:&lt;ring&gt;</c> (the ring of the seat).</summary>

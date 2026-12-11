@@ -154,7 +154,7 @@ public class R2ImperiumFTests
         engine.Resolve(f, w, "take_the_place");
         Assert.Equal(1, ImperialCourt.PlaceOf(w, me));
         Assert.Contains("council", ImperialCourt.PlaceName(w, me, 1));
-        Assert.Contains(w.News, n => n.Text.Contains("names you a seat on the Emperor's council"));
+        Assert.Contains(w.News, n => n.Text.Contains("Emperor, gives you a seat on the Emperor's council"));   // "gives" the first seat, "names" a later one; and the comma after the style (round 3)
     }
 
     [Fact]

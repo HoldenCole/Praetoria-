@@ -61,7 +61,7 @@
     };
 }
 <section class="panel duties sn-panel">
-    <p class="ui-lede sn-lede">A position is work, not a title. Each of these is yours alone to decide, once a year; the business of an elected office is on the Ladder.</p>
+    <p class="ui-lede sn-lede">@(w.IsImperium ? "A position is work, not a title. Under the throne no office is elected: a place at court is the throne's to give (Houses), and the years at your rank are counted for you." : "A position is work, not a title. Each of these is yours alone to decide, once a year; the business of an elected office is on the Ladder.")</p>
     <Section Title="Your duties this year" Count="@(waitingN > 0 ? waitingN.ToString() : "")" Info="What your positions ask of you: the charge of an office of the Reach, your seat in the Senate, a matter before your bench, and the work of your rank. Each is decided once a year; one left undone is noticed.">
         <Right><span>@HeadWord()</span></Right>
     </Section>
@@ -109,7 +109,7 @@
             </div>
         </div>
     }
-    else if (!holdsCharge) { <div class="sn-done" data-seat-line="@seatLine.State"><Icon Name="@(seatLine.State == "spent" ? "check" : seatLine.State is "outside" or "unseated" ? "columns" : "hourglass")" Tone="@(seatLine.State == "spent" ? "good" : "ivory")" Size="14" /><span>@seatLine.Says @(seatLine.State is "spent" or "waiting" ? LadderSystem.CommitteeSays(w, w.House(p.HouseId)!) : "")</span></div>
+    else if (!holdsCharge) { <div class="sn-done" data-seat-line="@seatLine.State"><Icon Name="@(seatLine.State == "spent" ? "check" : seatLine.State is "outside" or "unseated" or "throne" ? "columns" : "hourglass")" Tone="@(seatLine.State == "spent" ? "good" : "ivory")" Size="14" /><span>@seatLine.Says @(seatLine.State is "spent" or "waiting" ? LadderSystem.CommitteeSays(w, w.House(p.HouseId)!) : "")</span></div>
         if (sat || house.StandingDuties.ContainsKey(LadderSystem.SeatKind)) { <div class="sn-standing-loose">@Standing(LadderSystem.SeatKind, null)</div> } }
     @if (bench != null)
     {

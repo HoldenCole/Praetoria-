@@ -56,7 +56,8 @@
     // the header: the house's place in the chamber as facts, and five figures on the plinth (numbers only)
     string throneLine = s?.Throne.HoldsThrone == true ? "The throne is yours" : s?.Throne.EmperorName != null ? $"The throne is {s.Throne.EmperorName}'s" : w.IsImperium ? "The throne stands empty" : "A republic: no throne stands";
     // the consulship as the engine has it (Core's Consulship): under the Imperium no consul is elected, so there is no count to an election
-    var (consulFact, consulTip) = Consulship.Fact(w, c.Offices, house.Id);
+    // under a throne the header names the player's place at court in its stead: nothing of consuls reaches an Imperium's screens (round 3)
+    var (consulFact, consulTip) = w.IsImperium ? ImperialCourt.Fact(w, w.Protagonist!) : Consulship.Fact(w, c.Offices, house.Id);
     if (elect != null && !elect.AmConsul && w.Emergency == null) consulTip += lead is { HouseName: not null } l3 ? $" {l3.HouseName} leads the count with {l3.Tally}." : " No candidate yet.";
     // the houses that sit, said against all the houses: "30 houses", or "29 of the 30 houses sit" when some have broken away, each named
     string seatedText = sitting == allHouses ? $"{Counted.Houses(allHouses)} · {Counted.Seats(totalSeats)}" : $"{sitting} of the {allHouses} houses sit · {Counted.Seats(totalSeats)}";
@@ -92,7 +93,8 @@
         Tip: $"[threat] Fear of you: {threat}\nHow over-mighty the other houses think your house. It grows with each estate where your weight is more than an even share, with each world beyond your first, and with the capital in your hands.\n"
             + $"The mark, {SphereSystem.CoalitionThreshold}, is where they draw together: past it, the houses begin to combine against you. "
             + (threat >= SphereSystem.CoalitionThreshold ? $"You are {threat - SphereSystem.CoalitionThreshold} past it" : $"You are {SphereSystem.CoalitionThreshold - threat} short of it")
-            + (pressure > 0 ? $", and their will to combine stands at {pressure} of {SphereSystem.MaxCoalitionPressure}" : "") + "."));
+            + (pressure > 0 ? $", and their will to combine stands at {pressure} of {SphereSystem.MaxCoalitionPressure}" : "") + "."
+            + (SphereSystem.ThreatBookSays(w) is { Length: > 0 } fearBook ? "\n" + fearBook : "")));   // source by source, as the ledger itemises credits
     // the great war's meter where the chamber is, with what moves it (persona playtest, round 1, C-24)
     if (G.Turn!.GreatCrisis is { IsEmpty: false } gcs)
     {
@@ -110,7 +112,7 @@
     {
         new("chamber", "Chamber", "columns", motions > 0 ? motions.ToString() : "", againstMe != null || (sen?.Docket.Any(d => w.Motions.FirstOrDefault(x => x.Id == d.Id) is { } mm && !mm.Votes.ContainsKey(house.Id)) ?? false), Tip: "The chamber: its seats and benches, the motions before it, and what it decided lately"),
         new("move", "Motions", "scroll-quill", Tip: "Move a motion: what your house may put before the chamber"),
-        new("offices", "Offices", "podium", elect is { NextIn: 0 } ? "!" : "", elect is { NextIn: 0 }, Tip: "The consulship, the offices of the Reach, the parties, your rank and the crises"),
+        new("offices", "Offices", "podium", elect is { NextIn: 0 } ? "!" : "", elect is { NextIn: 0 }, Tip: w.IsImperium ? "The offices of the Reach, the throne, the parties, your rank and the crises" : "The consulship, the offices of the Reach, the parties, your rank and the crises"),
         new("consul", "Consul", "podium-winner", Hidden: ConsulSystem.Chair(w, c.Offices, house.Id) == null, Tip: "Your consulship: the term, your own motion, the veto, the chair, your edicts, the Reach's fleet and the emergency's terms"),   /* D-01 */
         new("duties", "Duties", "tied-scroll", workWaits ? workWaiting.ToString() : "", workWaits, Tip: "Your duties this year: what your positions ask of you"),
         new("ladder", "Ladder", "stairs-goal", ladderCount > 0 ? ladderCount.ToString() : "", ladderCount > 0, Hidden: !ladderOn, Tip: "The ladder of offices, and the courts"),
@@ -220,7 +222,7 @@
             @if (mayStand.Count > 0 || lineBreakers.Count > 0)
             {
                 <div class="sn-lead" data-bench-lead="@myBench.Id">
-                    <div class="sn-lead-h"><Icon Name="crown" Tone="brass" Size="14" /><b>You lead @myBench.Name.</b> <span class="ui-mute">@(namedNominee != null ? $"Its nominee for consul is {namedNominee.Name}, as you named it, while it may stand." : "Its nominee for consul is its weightiest house that may stand, unless you name one.") You may set its line on any motion below.</span></div>
+                    <div class="sn-lead-h"><Icon Name="crown" Tone="brass" Size="14" /><b>You lead @myBench.Name.</b> <span class="ui-mute">@(elect == null ? "" : namedNominee != null ? $"Its nominee for consul is {namedNominee.Name}, as you named it, while it may stand. " : "Its nominee for consul is its weightiest house that may stand, unless you name one. ")You may set its line on any motion below.</span></div>
                     @if (mayStand.Count > 0)
                     {
                         <div class="sn-acts" data-nominee-pick="@mayStand.Count"><span class="sn-say">Name its nominee:</span>
@@ -510,7 +512,7 @@
                 <div class="sn-mgrp-h" data-motion-group="@mgrp.Key"><i class="sn-dia" aria-hidden="true"></i><span>@mgrp.Key</span><span class="ui-n">@mgrp.Count()</span></div>
                 @foreach (var pr in mgrp)
                 {
-                    var prk = pr.KindId; bool picked = _pickMotion == prk; var mdef = senate.Motions.Def(pr.KindId); string does = mdef != null ? CourtProjection.MotionDoes(mdef) : "";
+                    var prk = pr.KindId; bool picked = _pickMotion == prk; var mdef = senate.Motions.Def(pr.KindId); string does = mdef != null ? CourtProjection.MotionDoes(mdef, w) : "";
                     string fare = ForecastSays(pr) ?? "";
                     <div class="proposal sn-ent sn-mrow @(picked ? "open" : "")" data-proposal="@pr.KindId">
                         <Row Name="@pr.KindName" SubText="@(does.Length > 0 ? does : pr.Description)" Wrap="true" On="@picked" Class="sn-mr" Tip="@((does.Length > 0 && does != pr.Description ? does + "\n" : "") + pr.Description + (fare.Length > 0 ? "\n" + fare : "") + "\nA motion is voted at the end of the year after it is moved.")" OnClick="() => _pickMotion = picked ? null : prk">
@@ -591,7 +593,7 @@
         int heldByUs = sen?.Offices?.Count(o => o.Mine) ?? 0, vacant = others.Count(o => o.HolderHouse == null);
         @* what the engine does, in each age: under the Imperium no consul is elected and the throne holds the offices (Core's Consulship) *@
         bool throneSits = ThroneSystem.Emperor(w) != null; int emptyNow = vacant + consuls.Count(o => o.HolderHouse == null);
-        string officesLede = OfficesLede(w.IsImperium, throneSits, emptyNow > 0, heldByUs, elect, w.Emergency != null, others.Count, vacant);
+        string officesLede = OfficesLede(w.IsImperium, throneSits, emptyNow > 0, heldByUs, elect, w.Emergency != null, others.Count, vacant, ImperialCourt.CourtLine(w, w.Protagonist!));
         <p class="ui-lede sn-lede" data-consulship="@(w.IsImperium ? "throne" : elect != null ? "elected" : "none")">@Bold(officesLede)</p>
         @foreach (var watch in ElectionWatches.Of(w, c.Offices).Where(x => x.Kind == "consul")) { @WatchStrip(watch) }
         @if (w.IsImperium && consuls.Count > 0)
@@ -766,7 +768,7 @@
         }
         @if (others.Count > 0)
         {
-            <Section Title="The offices of the Reach" Count="@others.Count.ToString()" Info="Offices filled by the Senate's commission: each asks a rank on a track, and some bring a fleet. A Commission moved in the chamber puts a candidate of your house in a vacant office.">
+            <Section Title="The offices of the Reach" Count="@others.Count.ToString()" Info="@(w.IsImperium ? "Offices the throne holds and gives: each asks a rank on a track, and some bring a fleet. Under the throne no motion of the chamber fills one." : "Offices filled by the Senate's commission: each asks a rank on a track, and some bring a fleet. A Commission moved in the chamber puts a candidate of your house in a vacant office.")">
                 @foreach (var o in others)
                 {
                     var holder = OfficeSystem.Holding(w, o.Id) is { } hh ? w.Char(hh.CharacterId) : null;
@@ -785,7 +787,7 @@
         @if (sen != null && (sen.Factions is { Count: > 0 } || sen.FoundRefusal == null || sen.Followers > 0))
         {
             var seated = FactionSystem.Of(w, house.Id);
-            <Section Title="The parties" Count="@((sen.Factions?.Count ?? 0).ToString())" Info="Four parties of the Republic, and any you found. A bench votes together: to vote against its leader's line is to break the whip. Crossing the floor costs influence, and the bench you leave remembers it.">
+            <Section Title="The parties" Count="@((sen.Factions?.Count ?? 0).ToString())" Info="@((w.IsImperium ? "Four parties of the Senate" : "Four parties of the Republic") + ", and any you found. A bench votes together: to vote against its leader's line is to break the whip. Crossing the floor costs influence, and the bench you leave remembers it.")">
                 @foreach (var fa in sen.Factions ?? Array.Empty<FactionCard>())
                 {
                     string faId = fa.Id, faName = fa.Name;
@@ -810,7 +812,7 @@
                                 /* ask the bench to choose between you and its leader (docs/PLAYTHROUGH.md, Medium, The Senate, P9 and P99) */
                                 var askLead = new ChallengeLeaderCommand(pid, senate); string? leadNo = askLead.Refusal(G.Ctx); var count = FactionSystem.LeadCount(w, id => senate.Weight(w, id), house.Id);
                                 <div class="sn-acts" data-lead-count="@(count is { } lc ? lc.mine + ":" + lc.leaders : "")">
-                                    @if (count is { } cnt) { <span class="sn-say" title="@($"Two questions, two counts. To lead the bench, each member weighs you against its leader, {fa.LeaderName}. For the bench's nominee for consul (the Offices tab), it weighs you against the strongest of the others who stand.")">To lead the bench, if it were asked: @cnt.mine of its seats would be behind you and @cnt.leaders behind @fa.LeaderName.</span> }
+                                    @if (count is { } cnt) { <span class="sn-say" title="@(w.IsImperium ? $"To lead the bench, each member weighs you against its leader, {fa.LeaderName}." : $"Two questions, two counts. To lead the bench, each member weighs you against its leader, {fa.LeaderName}. For the bench's nominee for consul (the Offices tab), it weighs you against the strongest of the others who stand.")">To lead the bench, if it were asked: @cnt.mine of its seats would be behind you and @cnt.leaders behind @fa.LeaderName.</span> }
                                     <Plate Label="Ask the bench to choose" Small="true" Locked="@(leadNo != null)" Disabled="@(leadNo != null)" Tip="@(leadNo ?? askLead.Says(w))" CostIcon="public-speaker" CostText="@FactionSystem.ChallengeInfluence.ToString()" OnClick='() => G.AskBench(askLead, faName)' data-challenge="1" />
                                 </div>
                             }
@@ -905,7 +907,9 @@
                         int hold = ThroneSystem.Hold(w); var holdParts = ThroneSystem.HoldParts(w); var rising = w.Rising; var riser = rising != null ? w.House(rising.HouseId) : null;
                         string? raiseNo = new ThroneCommand(pid, ThroneCommand.Raise, c.Titles, G.Turn!.Fleets).Refusal(G.Ctx), overNo = new ThroneCommand(pid, ThroneCommand.Pretender, c.Titles, G.Turn!.Fleets).Refusal(G.Ctx), byNo = new ThroneCommand(pid, ThroneCommand.Throne, c.Titles, G.Turn!.Fleets).Refusal(G.Ctx);
                         <div class="sn-need kv @(hold < ThroneSystem.RiseAt ? "warn" : "")" title="@("Out of 100, from 50. " + string.Join(" · ", holdParts.Select(x => $"{x.what} {(x.points >= 0 ? "+" : "−")}{Math.Abs(x.points)}")) + $". Below {ThroneSystem.RiseAt} for two years and a house of the rank of {c.Titles.NameOf(Praetoria.Core.Progression.Title.Duke, w.Era)} or higher, or one with a claim, that has no love for the throne raises a standard.")"><span><Icon Name="throne-king" Tone="ivory" Size="13" />The hold of @onThrone.Name</span><b>@hold · @ThroneSystem.HoldName(hold)</b></div>
-                        <div class="sn-tx ui-dim">@string.Join(" · ", holdParts.Where(x => x.points != 0).OrderBy(x => x.points).Take(4).Select(x => $"{x.what} {(x.points >= 0 ? "+" : "−")}{Math.Abs(x.points)}"))</div>
+                        @* the face of the hold adds up (round 3: "That sums to 50. The base of 50 is only in the hover"): from the base, every part, and where it is held to its bounds *@
+                        int holdSum = ThroneSystem.HoldBase + holdParts.Sum(x => x.points);
+                        <div class="sn-tx ui-dim" data-hold-line>@("from " + ThroneSystem.HoldBase + " · " + string.Join(" · ", holdParts.Where(x => x.points != 0).OrderBy(x => x.points).Select(x => $"{x.what} {(x.points >= 0 ? "+" : "−")}{Math.Abs(x.points)}")) + (holdSum != hold ? $" · held to {hold}" : ""))</div>
                         @if (rising != null && riser != null)
                         {
                             <div class="sn-tx"><b class="ui-warn-t">@riser.Name has raised a standard</b>, since year @rising.Since.@(rising.With.Count > 0 ? $" With it: {string.Join(", ", rising.With.Select(id => w.House(id)?.Name))}." : "")@(rising.Against.Count > 0 ? $" By the throne: {string.Join(", ", rising.Against.Select(id => w.House(id)?.Name))}." : "") It is broken if the war goes against it, its fleet is spent, or @ThroneSystem.PretenderYears years pass.</div>
@@ -1113,14 +1117,18 @@
     private static string Ordinal(int n) => n % 100 is 11 or 12 or 13 ? $"{n}th" : (n % 10) switch { 1 => $"{n}st", 2 => $"{n}nd", 3 => $"{n}rd", _ => $"{n}th" };
     /// <summary>The Offices tab's opening line, as the engine has it in each age: under the Imperium no consul is elected and the throne holds
     /// the offices (OfficeSystem.TakeAll, at each year's end); in the Republic the count to the election, and the offices by commission.</summary>
-    private static string OfficesLede(bool imperium, bool throneSits, bool anyEmpty, int heldByUs, ElectionCard? elect, bool emergency, int others, int vacant)
+    private static string OfficesLede(bool imperium, bool throneSits, bool anyEmpty, int heldByUs, ElectionCard? elect, bool emergency, int others, int vacant, string? court = null)
     {
         string takesUp = anyEmpty ? ", and takes up at the year's end any that stands empty" : "";
+        // "holds 0 of them" said in words (round 3)
+        string ofThem = heldByUs == 0 ? "none of them" : heldByUs == 1 ? "one of them" : $"{heldByUs} of them";
+        // under a throne nothing of consuls, and the place at court beside the offices, which the aims count as one (round 3)
         if (imperium)
-            return throneSits ? $"No consul is elected under the Imperium, and no office is put to the Senate: the throne holds them all{takesUp}. Your house holds {heldByUs}."
-                              : $"No consul is elected under the Imperium, and no office is put to the Senate. The throne stands empty, and the offices are held as they were; your house holds {heldByUs}.";
+            return (throneSits ? $"Under the throne no office of the Reach is put to the Senate or elected: the throne holds them all{takesUp}. Your house holds {ofThem}."
+                               : $"Under the throne no office of the Reach is put to the Senate or elected. The throne stands empty, and the offices are held as they were; your house holds {ofThem}.")
+                + (court != null ? " " + court : "");
         string count = elect == null ? "" : elect.AmConsul ? "You hold the consulship. " : emergency ? "No election is held while the emergency powers run. " : elect.NextIn == 0 ? "The consuls are elected at the end of this year. " : $"The consuls are elected in {Counted.Years(elect.NextIn)}. ";
-        return count + $"{(others == 1 ? "One office" : others + " offices")} of the Reach {(others == 1 ? "is" : "are")} filled by the Senate's commission{(vacant > 0 ? $", {vacant} of them vacant" : "")}; your house holds {heldByUs}.";
+        return count + $"{(others == 1 ? "One office" : others + " offices")} of the Reach {(others == 1 ? "is" : "are")} filled by the Senate's commission{(vacant > 0 ? $", {vacant} of them vacant" : "")}; your house holds {(heldByUs == 0 ? "none" : heldByUs == 1 ? "one" : heldByUs.ToString())}.";
     }
     /// <summary>A name that begins "The" as it is written in the middle of a sentence: "the Outer Compact".</summary>
     private static string TheLower(string name) => name.StartsWith("The ", StringComparison.Ordinal) ? "the " + name[4..] : name;

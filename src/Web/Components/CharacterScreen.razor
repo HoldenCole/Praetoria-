@@ -183,7 +183,7 @@
                                 @foreach (var id in offered)
                                 {
                                     var def = c.Traits.AmbitionOf(id); var na = Praetoria.Core.Presentation.OwnAim.For(w, p, id); string pick = id;
-                                    <button class="ui-btn sm" data-next-aim="@id" title="@($"{def?.Description}\n{na?.Stands}")" @onclick="() => G.Execute(new NextAmbitionCommand(p.Id, pick))"><Icon Name="@AmbitionIcon(id)" Tone="brass" Size="14" />@(def?.Name ?? Goals.AimOf(id))<small class="ui-mute">@(na?.Progress ?? 0)/100</small></button>
+                                    <button class="ui-btn sm" data-next-aim="@id" title="@($"{def?.Description}\n{na?.Stands}")" @onclick="() => G.Execute(new NextAmbitionCommand(p.Id, pick))"><Icon Name="@AmbitionIcon(id)" Tone="brass" Size="14" />@(def != null ? AmbitionSystem.NameIn(w, def.Id, def.Name) : Goals.AimOf(id))<small class="ui-mute">@(na?.Progress ?? 0)/100</small></button>
                                 }
                             </span>
                             <span></span>

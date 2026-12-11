@@ -20,7 +20,11 @@ by a person and not by a house, and nobody is consul who has not climbed.
 - A seat lapses if its holder dies or grows frail. It stays empty until the next election.
 - **What a person has held is theirs for life** (`Character.Cursus`) and is written into their record
   (docs/LIFE.md): "Elected quaestor."
-- There is no ladder under a throne. Offices there are the throne's to give (see the roadmap, politics under a throne).
+- There is no ladder under a throne. Offices there are the throne's to give (see the roadmap, politics under a throne). No duty of the
+  year is raised under a throne, so a junior's years' work at a rank is counted at the year's turn for one at work in a service
+  (`LadderSystem.ThroneYear`): four of them raise a step, as they would anybody. A senior's word is not offered, and the seat owes no
+  senator's year (the persona loop, round 3: "4 years' work at this rank (0 of 4 ...)" from year V to year XVII). A place at court
+  counts as an office for the house's aims (docs/THRONE.md, "The court, round 3").
 
 ## The election
 
