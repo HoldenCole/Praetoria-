@@ -94,7 +94,15 @@ function inspect(o) {
     if (getComputedStyle(e).pointerEvents === 'none') continue;
     // covered: the point at the middle of what can be seen of it belongs to something else (words on a control may lie under another
     // part of the same control, as the name of "Load a save file" lies under the file field that takes the click)
-    const x = (v.box.l + v.box.r) / 2, y = (v.box.t + v.box.b) / 2, hit = document.elementFromPoint(x, y), host = e.closest(CONTROL);
+    // Words that wrap over two lines have a box whose middle can fall on the words beside them on the next line ("a battle won in
+    // command (0 of 1)" in the character window's next step), so for those the middle of their widest line is taken.
+    let x = (v.box.l + v.box.r) / 2, y = (v.box.t + v.box.b) / 2;
+    const lines = [...e.getClientRects()].filter(q => q.width >= 2 && q.height >= 2);
+    if (lines.length > 1) {
+      const q = lines.reduce((a, b) => (b.width > a.width ? b : a)), l = Math.max(q.left, v.box.l), rr = Math.min(q.right, v.box.r), t = Math.max(q.top, v.box.t), bb = Math.min(q.bottom, v.box.b);
+      if (rr > l && bb > t) { x = (l + rr) / 2; y = (t + bb) / 2; }
+    }
+    const hit = document.elementFromPoint(x, y), host = e.closest(CONTROL);
     if (hit && hit !== e && !e.contains(hit) && !hit.contains(e) && !(host && host.contains(hit)) && !hit.closest('.gtip, .ev-tip')) faults.push(`${what} is covered at its middle by ${say(near(hit))}`);
   }
   // the page itself: it never scrolls sideways, and some screens must not scroll at all; nor has anything scrolled the game's screen

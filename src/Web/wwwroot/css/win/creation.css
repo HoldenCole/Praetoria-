@@ -91,6 +91,12 @@
 :where(.ui-h860) .fr-ver { margin-top: .6rem; }
 :where(.ui-h860) .fr-starts { padding-top: .8rem; margin-bottom: .8rem; }
 :where(.ui-h860) .fr-starts-head { margin-bottom: .6rem; }
+/* shorter still (800 or less: 1280 by 720 at 100 percent) with a saga saved, Continue and Saved sagas join Learn to play in the menu and
+   the starts ran past the foot of the screen (QA pass, 2026-12-11): the menu's lines close up a little more */
+:where(.ui-h800) .fr-hero { margin-top: .5333rem; }
+:where(.ui-h800) .fr-mi { min-height: 2rem; padding-top: .3rem; padding-bottom: .3rem; }
+:where(.ui-h800) .fr-mi::before { top: 1.0333rem; }
+:where(.ui-h800) .fr-starts { padding-top: .4rem; }
 
 /* ---- the creator: one framed window over the dimmed title ---- */
 .fr-veil { position: fixed; inset: 0; z-index: 24; background: radial-gradient(ellipse at 60% 40%, rgba(3,4,8,.45), rgba(3,4,8,.72)); animation: fr-fade .18s ease-out; }

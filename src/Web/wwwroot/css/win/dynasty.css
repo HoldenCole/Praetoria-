@@ -159,6 +159,7 @@ table.prospects td.dy-best { white-space: nowrap; } table.prospects td.dy-best .
   .dyn-win { --yg-l: 1.4667rem; --yg-r: 1.2rem; }
   .dyn-head .ui-facts { grid-template-columns: max-content; gap: .2rem; }
   .dyn-head .ui-facts > .dy-fx2 { display: none; }
+  .dyn-head .ui-title { font-size: 1.6rem; }   /* "The Castellan Line" beside Find a person keeps to one line at 1280 by 720: on two it pushed the facts under the figures (QA pass, 2026-12-11) */
   .dyn-head .ui-plinth { padding: 0 1.2rem 0 1.3333rem; }
   .dyn-head .ui-plinth .ui-fig { gap: .4rem; }
   .dyn-head .ui-plinth .ui-fig > .icon { width: 1.3333rem; height: 1.3333rem; }
