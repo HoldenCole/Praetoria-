@@ -83,7 +83,7 @@
     {
       "id": "the_court_finds_for_you",
       "title": "The Court Finds for You",
-      "body": "The praetor read the ruling for the house in a flat voice and left the bench before anyone could stand. {fact:damages_paid|Damages have been paid over}. Your advocate brings the sealed copy across the city in person, still in court robes, and lays it on your table. “The other house will remember who sat on that bench,” the advocate says, “and who smiled afterwards. If I were you, I should do my smiling at home.”",
+      "body": "The praetor read the ruling for the house in a flat voice and left the bench before anyone could stand. {fact:damages_paid|Damages have been paid over}. {fact:court_pleader|Your advocate brings the sealed copy across the city in person, still in court robes, and lays it on your table. “The other house will remember who sat on that bench,” the advocate says,} “and who smiled afterwards. If I were you, I should do my smiling at home.”",
       "choices": {
         "take_it_gracefully": "Say only that the law was read as it is written, and leave it there.",
         "let_them_hear_about_it": "Smile in public, and see the ruling talked of at every table that matters."
@@ -92,7 +92,7 @@
     {
       "id": "the_court_finds_against_you",
       "title": "The Court Finds Against You",
-      "body": "The praetor has ruled against the house. {fact:damages_paid|Damages have been paid out of the treasury}. Your advocate gathers up the papers slowly and does not look up. “It was not law,” the advocate says, low. “It was a reading of law that suited somebody. I cannot prove that, and neither can you.” Out on the court steps the other house's people are laughing at something, not quite loudly enough to be answered. The ruling stands either way.",
+      "body": "The praetor has ruled against the house. {fact:damages_paid|Damages have been paid out of the treasury}. {fact:court_pleader|Your advocate gathers up the papers slowly and does not look up. “It was not law,” the advocate says, low.} “It was a reading of law that suited somebody. I cannot prove that, and neither can you.” Out on the court steps the other house's people are laughing at something, not quite loudly enough to be answered. The ruling stands either way.",
       "choices": {
         "pay_and_say_nothing": "Let the ruling stand, and say nothing of it anywhere.",
         "say_the_bench_was_bought": "Stand up in the Senate and say the bench was bought.",

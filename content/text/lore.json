@@ -46,8 +46,8 @@
       "body": "Workmen opening an old cellar on one of your worlds broke through a wall into warm air and a low hum. Behind it is an engine of the Ledger, one of the old kings' counting engines, walled up long ago and still running. The foreman has written down what it said when asked: a tax assessment in the Crown's figures, four hundred years overdue. “It wants an answer,” the foreman writes. “I didn't give it one.” A machine may think, says the Signed Hand. It may not decide. It could still do the house's sums.",
       "choices": {
         "seal_it": "Wall it up again, with a praetor's clerk to sign for it (200 credits).",
-        "put_it_to_work": "Put it to work on the house's sums, and answer for it (+400 credits).",
-        "sell_what_it_knows": "Have its old surveys copied out by hand and sold (+600 credits)."
+        "put_it_to_work": "Put it to work on the house's sums, and answer for it.",
+        "sell_what_it_knows": "Have its old surveys copied out by hand and sold."
       }
     },
     {
@@ -97,7 +97,7 @@
       "choices": {
         "claim_the_salvage": "Claim it and have it broken up for its armour (25 materials).",
         "give_it_to_the_senate": "Give it to the Senate, to moor where every captain must pass it.",
-        "sell_its_log": "Sell its log to the admirals of the Concord (+400 credits)."
+        "sell_its_log": "Sell its log to the admirals of the Concord."
       }
     }
   ]

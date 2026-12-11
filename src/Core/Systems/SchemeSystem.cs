@@ -174,7 +174,7 @@ public static class SchemeSystem
         var head = Economy.HeadOf(w, th);
         if (head != null && head.Id != owner.Id) RegardBook.Move(w, head.Id, owner.Id, CallInRegard, RegardBook.Hold, owner.Id, Cap($"{t.Name} spoke for {DealName(w, owner)} at home."));
         foreach (var c in w.Courtships.Where(c => !c.Incoming && w.Char(c.SuitorId)?.HouseId == owner.HouseId && w.Char(c.TargetId)?.HouseId == th.Id)) c.Consent = Math.Min(100, c.Consent + CallInConsent);
-        if (owner.Id == w.ProtagonistId) w.Log($"You called in your hold over {t.Name}: {th.Name} speaks for you.");
+        if (owner.Id == w.ProtagonistId) w.Log($"{owner.Name} called in {Pronoun.His(owner)} hold over {t.Name}: {th.Name} speaks for {Pronoun.Him(owner)}.");
     }
 
     public static void Tick(World w)
@@ -195,14 +195,14 @@ public static class SchemeSystem
             if (s.Progress < 100) continue;
             bool works = Draw(s, w.Turn, "works") < Works(w, s.Kind, owner, t);
             bool traced = Draw(s, w.Turn, "traced") < Traced(w, owner, t, failed: !works);
-            if (works) Work(w, s, owner, t);
+            if (works) Work(w, s, owner, t, traced);
             if (traced) FoundOut(w, s, owner, t, atTheEnd: true, worked: works);
             else if (!works && owner.Id == w.ProtagonistId) w.Tell("info", $"Your scheme to {Verb(s.Kind)} {t.Name} came to nothing, and nobody knows it was yours", "person:" + t.Id, t.Id);
             if (!s.Held) w.Schemes.Remove(s);
         }
     }
 
-    private static void Work(World w, Scheme s, Character owner, Character t)
+    private static void Work(World w, Scheme s, Character owner, Character t, bool traced = false)
     {
         var th = w.House(t.HouseId); bool mine = owner.Id == w.ProtagonistId; bool atMe = t.HouseId == w.Protagonist?.HouseId;
         switch (s.Kind)
@@ -211,7 +211,7 @@ public static class SchemeSystem
                 LifeSystem.Note(w, t, LifeSystem.Disgrace, $"A story against {Pronoun.Him(t)} went round the Reach in year {w.Turn}, and stuck.");
                 if (th != null) LegitimacyBook.Move(w, th, -DiscreditLegitimacy, LegitimacyBook.Scandal, $"A story against {t.Name} went round the Reach");
                 if (mine) w.Tell("good", $"Your story against {t.Name} went round the Reach: {th?.Name ?? "the house"} loses {DiscreditLegitimacy} legitimacy", "person:" + t.Id, t.Id);
-                else if (atMe) w.Tell("warn", $"A story against {(t.Id == w.ProtagonistId ? "you" : t.Name)} is going round the Reach, and the house loses {DiscreditLegitimacy} legitimacy. Nobody knows who began it", "person:" + t.Id, t.Id);
+                else if (atMe) w.Tell("warn", $"A story against {(t.Id == w.ProtagonistId ? "you" : t.Name)} is going round the Reach, and the house loses {DiscreditLegitimacy} legitimacy{(traced ? "" : ". Nobody knows who began it")}", "person:" + t.Id, t.Id);   // traced, the next line names who (round 3)
                 break;
             case Befriend:
                 s.Held = true; s.HeldSince = w.Turn; s.Progress = 100;
@@ -306,7 +306,7 @@ public static class SchemeSystem
     /// is the worse for it, and whoever of you it touches is told.</summary>
     private static void FoundOut(World w, Scheme s, Character owner, Character t, bool atTheEnd, bool worked = false)
     {
-        string deed = Cap($"{DealName(w, owner)} set agents to {Verb(s.Kind)} {DealName(w, t)}, and it was found out in year {w.Turn}.");
+        string deed = Cap($"{DealName(w, owner)} set agents to {Doing(s.Kind, DealName(w, t), t.Id == w.ProtagonistId)}, and it was found out in year {w.Turn}.");
         RegardBook.Move(w, t.Id, owner.Id, -TracedRegard, RegardBook.Scheme, owner.Id, deed);
         if (w.House(t.HouseId) is { } th && Economy.HeadOf(w, th) is { } head && head.Id != t.Id) RegardBook.Move(w, head.Id, owner.Id, -TracedRegard, RegardBook.Scheme, owner.Id, deed);
         bool theft = s.Kind == Steal && atTheEnd;
@@ -319,7 +319,7 @@ public static class SchemeSystem
         if (owner.Id == w.ProtagonistId)
             w.Tell("warn", atTheEnd ? $"Your scheme to {Verb(s.Kind)} {t.Name} {(worked ? "worked, but" : "failed, and")} was traced to you. {t.Name} holds it against you" : $"Your scheme to {Verb(s.Kind)} {t.Name} was found out before it was done. {t.Name} holds it against you", "person:" + t.Id, t.Id);
         else if (t.HouseId == w.Protagonist?.HouseId)
-            w.Tell("warn", $"{owner.Name} of {w.House(owner.HouseId)?.Name} was found {(atTheEnd ? "behind a scheme" : "scheming")} to {Verb(s.Kind)} {(t.Id == w.ProtagonistId ? "you" : t.Name)}{(atTheEnd && worked ? ", and it worked" : "")}. The year's reports ask what you will do about it", "person:" + owner.Id, owner.Id);
+            w.Tell("warn", $"{owner.Name} of {w.House(owner.HouseId)?.Name} was found {(atTheEnd ? "behind a scheme" : "scheming")} to {Doing(s.Kind, t.Id == w.ProtagonistId ? "you" : t.Name, t.Id == w.ProtagonistId)}{(atTheEnd && worked ? ", and it worked" : "")}. The year's reports ask what you will do about it", "person:" + owner.Id, owner.Id);
     }
 
     private static void AiSchemes(World w)
@@ -358,7 +358,7 @@ public static class SchemeSystem
         {
             Discredit => $"They meant to put a story about {who} round the Reach",
             Befriend => $"They meant to win over {who}, and hold {(t == null ? "them" : Pronoun.Him(t))} for their own ends",
-            Secret => $"They were digging for a secret of your house, and {who} was where they dug",
+            Secret => t == null ? "They were digging for a secret of your house" : $"They were digging for a secret of your house, and it was {who} they dug into",
             Spy => "They meant to put agents in your house, to know what you mean to do",
             Steal => "They meant to take a store of your treasury",
             _ => "They were at work against your house"
@@ -403,7 +403,7 @@ public static class SchemeSystem
                 if (oh != null) LegitimacyBook.Move(w, oh, -ExposeLegitimacy, LegitimacyBook.Scandal, $"Its agents exposed in the Senate by {w.House(me.HouseId)?.Name}");
                 w.WorldCounters[ExposedKey(f.OwnerHouseId)] = w.Turn + ExposeYears;
                 RegardBook.Move(w, owner.Id, me.Id, -TracedRegard / 2, RegardBook.Scheme, owner.Id, Cap($"You exposed {Pronoun.His(owner)} agents in the Senate, in year {w.Turn}."));
-                w.Log($"You named {owner.Name}'s agents before the Senate.");
+                w.Log($"{me.Name} named {owner.Name}'s agents before the Senate.");
                 w.Tell("good", $"You named {owner.Name}'s agents before the Senate. {oh?.Name ?? "The house"} loses {ExposeLegitimacy} legitimacy, and the chamber leans away from its motions until the end of year {w.Turn + ExposeYears}", "person:" + owner.Id, owner.Id);
                 break;
             case Buy:
@@ -433,6 +433,9 @@ public static class SchemeSystem
         houseId != proposerHouseId && w.Counter(ExposedKey(proposerHouseId)) >= w.Turn ? -ExposeLean : 0;
 
     /// <summary>The verb of a scheme: "discredit", "win over", "dig up a secret about".</summary>
+    /// <summary>The scheme's verb and its object: "spy on your house" where the object is the player, never "the house of you" (the
+    /// persona playtest, round 3).</summary>
+    public static string Doing(string kind, string whom, bool you) => you && kind is Spy or Steal ? (kind == Spy ? "spy on your house" : "steal from your house") : $"{Verb(kind)} {whom}";
     public static string Verb(string kind) => kind switch { Discredit => "discredit", Befriend => "win over", Spy => "spy on the house of", Steal => "steal from the house of", _ => "dig up a secret about" };
     private static string DealName(World w, Character c) => c.Id == w.ProtagonistId ? "you" : c.Name;
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];

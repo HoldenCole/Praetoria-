@@ -31,12 +31,15 @@ public sealed class ProposeMotionCommand : ICommand
     public static string? Barred(World w, House house, SenateSystem? senate = null, OfficeCatalog? offices = null)
     {
         offices ??= senate?.Offices;
+        // the house asked: the player's own is "your house"; another (a motion asked of it, AskAbove: "House Aurelian cannot move it: ...")
+        // is "it", never "your house" (the persona playtest, round 3)
+        string who = w.Protagonist?.HouseId == house.Id ? "your house" : "it";
         if (EdictSystem.Cowed(w, house.Id) is { } cowed) return cowed;   // rule by decree (docs/EDICTS.md)
-        if (SenateSystem.Censured(w, house.Id)) return $"your house is under the Senate's censure until year {SenateSystem.CensuredUntil(w, house.Id)}, and moves no motion until then";   // C-18
+        if (SenateSystem.Censured(w, house.Id)) return $"{who} is under the Senate's censure until year {SenateSystem.CensuredUntil(w, house.Id)}, and moves no motion until then";   // C-18
         if (offices != null && ConsulSystem.FromChair(w, offices, house.Id)) return null;   // the consul's own motion, once a year: no place on the docket (D-01)
         // the motion named, and the year it is voted; a full docket said with when a place opens (persona playtest, round 2, C-08)
         if (w.Motions.FirstOrDefault(m => m.Open && m.ProposerHouseId == house.Id && !m.Consular) is { } own)
-            return $"your house has a motion before the Senate already{(senate?.Motions.Def(own.Kind) is { } od ? ": " + Counted.Lower(Counted.The(od.Name)) + (senate.TargetName(w, own) is { Length: > 0 } on ? " on " + on : "") : "")}, voted at the end of {(own.ProposedTurn < w.Turn ? "this year" : $"year {own.ProposedTurn + 1}")}";
+            return $"{who} has a motion before the Senate already{(senate?.Motions.Def(own.Kind) is { } od ? ": " + Counted.Lower(Counted.The(od.Name)) + (senate.TargetName(w, own) is { Length: > 0 } on ? " on " + on : "") : "")}, voted at the end of {(own.ProposedTurn < w.Turn ? "this year" : $"year {own.ProposedTurn + 1}")}";
         return SenateSystem.Places(w) >= SenateSystem.DocketSize ? $"the docket is full: the Senate hears {Counted.Word(SenateSystem.DocketSize)} matters at a time, and a place opens at the year's end" : null;
     }
 

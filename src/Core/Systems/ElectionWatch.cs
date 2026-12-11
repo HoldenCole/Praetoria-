@@ -72,7 +72,7 @@ public static class ElectionWatches
             var consul = ElectionSystem.ConsulOffices(offices).FirstOrDefault(); var now = consul != null && w.HasFlag(ElectionSystem.StandFlag(me.HouseId)) ? OfficeSystem.Candidate(w, consul, me.HouseId) : null;
             if (now != null) Named(w, me.HouseId, now.Id);
             string why = dead.Alive ? $"{Pronoun.He(dead)} is no longer of the house" : $"{Pronoun.He(dead)} is dead";
-            w.Log($"{dead.Name}'s name is struck from the consular list: {why}." + (now != null ? $" {(now.Id == me.Id ? "You stand" : now.Name + " stands")} for the house in {Pronoun.His(dead)} place." : " Nobody of the house can stand in " + Pronoun.His(dead) + " place."));
+            w.Log($"{dead.Name}'s name is struck from the consular list: {why}." + (now != null ? $" {now.Name} stands for the house in {Pronoun.His(dead)} place." : " Nobody of the house can stand in " + Pronoun.His(dead) + " place."));
         }
     }
 

@@ -61,7 +61,7 @@ public class HouseWordsTests
         HeadSystem.Tick(w);
         var said = w.News.Skip(before).Single(n => n.SubjectId == next.Id && n.Target == "person:" + next.Id).Text;
         Assert.Contains($"{old.Name} is dead, and {next.Name} now leads {throne.Name}", said);
-        Assert.Contains($"You stand at {Counted.Figure(w.GetRelationship(next.Id, p.Id)!.Disposition)} with {next.Name}, where {old.Name} stood at 40 toward you.", said);
+        Assert.Contains($"You stand at {Counted.Figure(w.GetRelationship(next.Id, p.Id)!.Disposition)} with the new head, where the old stood at 40 toward you.", said);   // the names said once (round 3)
         Assert.Contains("“Win the Emperor's favour”, is undone", said);
         Assert.DoesNotContain("—", said);
     }

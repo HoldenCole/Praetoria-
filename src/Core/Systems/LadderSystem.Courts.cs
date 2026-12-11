@@ -120,7 +120,7 @@ public static partial class LadderSystem
         d.Answered = true; if (held == null) { w.WorldCounters[TriedKey(accuser.Id)] = w.Turn + 1; ChargeSystem.Brought(w, accuser.Id, d, null); } w.WorldCounters["prosecutions"] = w.Counter("prosecutions") + 1;
         var mine = w.Protagonist; bool ours = mine != null && accuser.Id == mine.HouseId, theirs = mine != null && d.HouseId == mine.HouseId;
         var pleader = Advocate(w, accuser.Id) ?? head;
-        string charges = held != null ? $"The charge {accuser.Name} brought against {who.Name} of {accused?.Name}, who {DeedSays(w, offices, d)}, is heard{(defender != null ? $", and {(defender.Id == who.Id ? $"{Pronoun.He(who)} {Pronoun.Verb(who, "answer", "answers")} it {Pronoun.Himself(who)}" : defender.Name + " answers it")}" : ", and nobody answers it")}."
+        string charges = held != null ? $"The charge {accuser.Name} brought against {who.Name}{(accused == null || who.Name.EndsWith(" " + accused.Name, StringComparison.Ordinal) ? "" : " of " + accused.Name)}, who {DeedSays(w, offices, d)}, is heard{(defender != null ? $", and {(defender.Id == who.Id ? $"{Pronoun.He(who)} {Pronoun.Verb(who, "answer", "answers")} it {Pronoun.Himself(who)}" : defender.Name + " answers it")}" : ", and nobody answers it")}."
             : $"{accuser.Name} charges {who.Name} of {accused?.Name}, who {DeedSays(w, offices, d)}.";
         int fine = guilty ? Payable(accused, FineCredits) : 0; string pays = PaidOf(fine, FineCredits);   // what is paid is what is reported (persona playtest E1: a fine of 1,000 taken as 200)
         if (held != null)

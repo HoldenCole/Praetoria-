@@ -107,7 +107,9 @@ public class R1BattlesDTests
         var rec = w.Battles.Last(x => x.Involves(mine.Id)); int mineAt = rec.AttackerId == mine.Id ? rec.Chance : 100 - rec.Chance;
         Assert.Contains($"you hold the field in {mineAt} of 100", rec.ChanceWhy);
         var rounds = w.History.Last(h => h.Text.StartsWith("The rounds at " + rec.Place)).Text;
-        Assert.StartsWith($"The rounds at {rec.Place}. 1: your ", rounds); Assert.Contains("hulls lost: yours", rounds);
+        // the chronicle is third person: the rounds name both houses (round 3); the player's side is told on the battle's own report
+        string att = w.House(rec.AttackerId)!.Name, def = w.House(rec.DefenderId)!.Name;
+        Assert.StartsWith($"The rounds at {rec.Place}. 1: {Counted.Whose(att)} ", rounds); Assert.Contains($"hulls lost {att} ", rounds); Assert.Contains($", {def} ", rounds); Assert.DoesNotContain("your", rounds);
         // told by hand: "your skirmish against their line", with who withdrew
         var r1 = new BattleRound { N = 1, AttackerTactic = BattleTactics.Line, DefenderTactic = BattleTactics.Skirmish, AttackerLost = 1, DefenderLost = 0 };
         Assert.Equal("The rounds at Ember Shoal. 1: your skirmish against their line, hulls lost: yours 0, theirs 1. You withdrew.", FleetSystem.RoundsSaidFrom("Ember Shoal", viewerAttacks: false, new[] { r1 }, "defender"));
@@ -127,7 +129,7 @@ public class R1BattlesDTests
         Assert.True(rec.DrewOff(mine.Id)); Assert.Equal("withdrew", rec.ResultFor(mine.Id));
         Assert.True(w.HasFlag(FleetSystem.WithdrawnFlag)); Assert.False(w.HasFlag("battle_lost"));
         Assert.Equal(lostBefore, w.Counter(FleetSystem.BattlesLostCounter));   // not counted a defeat
-        Assert.Contains(w.History, h => h.Text.StartsWith($"Battle of {rec.Place}: {mine.Name} drew off from {foe.Name} in round 1 with nothing lost"));
+        Assert.Contains(w.History, h => h.Text.StartsWith($"Battle of {rec.Place}: {mine.Name} drew off from {foe.Name} in round 1, having ") && h.Text.Contains(", with nothing lost."));   // who attacked said once (round 3)
         w.Turn = rec.Turn;   // the year it is written under opens: the brief says it as it was
         var line = YearInBrief.For(w, Content).Single(l => l.Text.StartsWith($"The battle of {rec.Place}:"));
         Assert.Equal("info", line.Tone); Assert.Contains("you drew off from", line.Text); Assert.Equal(0, line.Grave);

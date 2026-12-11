@@ -198,13 +198,16 @@ public sealed partial class SenateSystem
             + (rest > 0 ? $"; and {Counted.Houses(rest)} more ({Counted.Seats(moved.Skip(4).Sum(x => x.seats))})" : "");
     }
     private static string StanceWord(int s) => s > 0 ? "for" : s < 0 ? "against" : "standing aside";
+    /// <summary>What the player's whip did to a house it moved, as far as it went: to stand aside, or turned, as the year in brief's whip line
+    /// says it (the persona playtest, round 3: "your whip turned it" beside "your whips on it did not hold").</summary>
+    public static string WhipMoved(Motion m, string id) => m.Votes.GetValueOrDefault(id) == 0 ? "your whip moved it to stand aside" : "your whip turned it";
     /// <summary>Why a house's vote at the count is not its stance as the year opened, the plainest cause first.</summary>
     private string MovedWhy(World w, Motion m, string id, string? mine, HashSet<string> fromLean)
     {
         if (id == mine) return m.Declared.ContainsKey(id) ? "you declared it" : fromLean.Contains(id) ? "its own lean moved" : "your chancellor declared it";
         switch (m.Marks.GetValueOrDefault(id))
         {
-            case MarkWhipped: return "your whip turned it";
+            case MarkWhipped: return WhipMoved(m, id);
             case MarkBought: return "your purse bought it";
             case MarkStruck: return "your purse came out on the floor, and its vote was struck";
             case MarkOwed: return "it owed your house a favour";

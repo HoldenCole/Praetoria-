@@ -83,11 +83,11 @@ public static class AdvisorReports
         int inst = w.Counter("title_instability"), pressure = w.Counter("coalition_pressure");
         string chanLine = w.HasFlag("motion_against_me") ? "There is a motion against our house on the Senate's docket, and it is voted at the session's end. Whip the benches, or answer it from the floor."
             : w.HasFlag("embargoed") ? "The Senate's embargo closes the exchanges to us. Our factors sell at half price, and the open market will not deal with us at all."
-            : inst > 0 ? $"Our rank of {content.Titles.NameOf(house.Title, w.Era)} outstrips our standing by {inst}. {(w.IsImperium ? "The vassals grumble" : "Our clients grumble")}, and our rivals are keeping count."
+            : inst > 0 ? $"Our rank of {content.Titles.NameOf(house.Title, w.Era)} outstrips our standing by {inst}. The other houses talk of it, and our rivals are keeping count."   // not "our clients grumble" of a house with none (round 3)
             : pressure >= 3 ? "The other houses are drawing together against us. We have risen faster than they like."
             : w.Crises.Count > 0 ? $"The Reach is in crisis: {string.Join(", ", w.Crises.Keys.Select(k => content.Crises.FirstOrDefault(d => d.Id == k)?.Name ?? k))}. There may be something we can do to damp it."
             : p.Flags.Contains(DynastySystem.ParvenuFlag) ? "The old families look down on us still. Coin will not change that; standing will."
-            : $"Our standing is sound, at legitimacy {house.Legitimacy}, and the chamber is quiet.";
+            : $"Our standing is sound, at legitimacy {house.Legitimacy}.";   // no claim that the chamber is quiet: it may not be (round 3)
         if (w.Motions.Any(m => m.Open && m.ProposerHouseId == house.Id)) chanLine += " Our own motion is on the docket.";
         else if (w.Motions.Any(x => x.Open && x.ProposedTurn < w.Turn && !x.Votes.ContainsKey(house.Id))) chanLine += " A motion is voted this session, and we have not yet declared our vote.";
         else if (w.HasFlag("petition_open")) chanLine += " An estate is petitioning the Senate. Turned away, it will remember every house in the chamber.";

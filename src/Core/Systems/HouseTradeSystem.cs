@@ -127,8 +127,12 @@ public sealed class HouseTradeSystem
     public string KeepsSays(World w, House h, string good)
     {
         int burn = Flow(w, h, good).burn, promised = Promised(w, h.Id, good);
-        return $"it holds {h.Treasury.Get(good)} and keeps {Keeps(w, h, good)} by: {Floor(good)} whatever comes"
-            + (burn > 0 ? $", {Counted.Years(KeepYears)} of the {burn} it burns a year" : "") + (promised > 0 ? $", and the {promised} it has promised this year" : "");
+        var parts = new List<string> { $"{Floor(good)} against whatever comes" };
+        if (burn > 0) parts.Add($"{Counted.Years(KeepYears)} of the {burn} it burns a year");
+        if (promised > 0) parts.Add($"the {promised} it has promised this year");
+        // "keeps 8 in store, against whatever comes", or the parts it keeps named (round 3: "keeps 8 by: 8 whatever comes" was not a sentence)
+        return $"it holds {h.Treasury.Get(good)} and keeps {Keeps(w, h, good)} in store" + (parts.Count == 1 ? ", against whatever comes"
+            : ": " + string.Join(", ", parts.Take(parts.Count - 1)) + " and " + parts[^1]);
     }
 
     // ---------------------------------------------------------------- who trades with whom, and at what price
@@ -256,7 +260,8 @@ public sealed class HouseTradeSystem
         string label = Resource.Label(good);
         if (mine.Treasury.Get(good) < units) return new HouseQuote(0, 0, 0, $"you hold only {mine.Treasury.Get(good)}");
         int wants = Wants(w, theirs!, good), burn = Flow(w, theirs!, good).burn;
-        string use = $"it holds {theirs!.Treasury.Get(good)}, and buys up to {Floor(good)}" + (burn > 0 ? $" and {Counted.Years(KeepYears)} of the {burn} it burns a year" : ": it burns none");
+        string use = $"it holds {theirs!.Treasury.Get(good)}, and buys only to have {Floor(good) + KeepYears * burn} in store"
+            + (burn > 0 ? $": {Floor(good)} against whatever comes and {Counted.Years(KeepYears)} of the {burn} it burns a year" : ", against whatever comes, since it burns none");
         if (wants < units) return new HouseQuote(0, 0, 0, wants == 0 ? $"{theirs.Name} has no use for more {label}: {use}" : $"{theirs.Name} would take only {wants}: {use}");
         long fetch = LotFetches(w, theirs, mine, good, units); int unit = UnitPays(w, theirs, mine, good);
         if (fetch < 1) return new HouseQuote(0, 0, 0, "too small a lot to be worth a credit to it");

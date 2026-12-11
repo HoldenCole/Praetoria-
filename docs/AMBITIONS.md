@@ -13,7 +13,7 @@ Every grown member of the house, born to it or taken in, pursues their ambition 
 | A fortune of their own | Save; found a venture with their own money once they can afford the cheapest; take a share of what it earns | Their purse reaches 5,000 |
 | To see the house rich again | While the house is poor (under 6,000) they keep 300 credits and give the rest; while it is only thin (under 15,000), a third of what they can spare. They found a venture for the house, and its cost counts; so does what it brings in, 200 a level every year it stands | They have given the house 3,400 credits of their own, in money and in what they built |
 | To rise in their service and be heard | Work at their service and their speaking | They hold an office of state, or have risen far |
-| To be the first of the house | Measure themselves against whoever of the house stands highest; the two grow cooler toward each other | They are well ahead of that person |
+| To be the ablest of the house | Measure themselves against whoever of the house stands highest in learning and rank (not the head's seat); the two grow cooler toward each other | They are well ahead of that person |
 | The seat of the house | Build a standing to rival the heir's | They stand to inherit |
 | A great love | Court whom they like (docs/MARRIAGE.md) | They are married for love |
 

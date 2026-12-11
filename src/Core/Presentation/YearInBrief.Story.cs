@@ -62,7 +62,9 @@ public static partial class YearInBrief
             if (m.Swing.Length > 0 && !m.Vetoed) says.Add(char.ToUpperInvariant(m.Swing[0]) + m.Swing[1..] + ".");   // a count far from the year's forecast: who moved, and why (C-02)
             if (!m.Vetoed && m.Withdrawn.Length == 0 && Speeches.AtTheCount(w, m, mine) is { Length: > 0 } speech) says.Add(speech);   // what a speech of yours did (C-15)
             string tone = ours || inOurName ? (m.Passed && !m.Vetoed ? "good" : "warn") : about ? (m.Passed && !m.Vetoed ? (AgainstTheHouse(content, m) ? "warn" : "good") : "info") : "info";
-            string text = $"{title}, moved by {mover}: {count}.{(says.Count > 0 ? " " + string.Join(" ", says) : "")}";
+            // a house's motion about itself: "Commission: House Ferro, its own motion", not "moved by House Ferro" after its name (round 3)
+            string by = !ours && !inOurName && m.TargetId == m.ProposerHouseId && content.Motions.Def(m.Kind) is { Target: "house" } own ? (own.Rank ? "its own petition" : "its own motion") : $"moved by {mover}";
+            string text = $"{title}, {by}: {count}.{(says.Count > 0 ? " " + string.Join(" ", says) : "")}";
             lines.Add((ours || inOurName ? 0 : about ? 1 : 2, new BriefLine(Senate, tone, text, "senate:chamber", Bold: ours || inOurName || about, Part: Votes)));
         }
         return lines.OrderBy(x => x.order).Select(x => x.line);
@@ -73,20 +75,30 @@ public static partial class YearInBrief
 
     /// <summary>What the house's whips and purse did at a vote: "Your whips turned House Quill and House Sato"; "House Vey voted your way of
     /// its own accord"; "Your whips on House Rourke did not hold: it voted the other way" (persona playtest, round 2, C-03: "worked and
-    /// failed in one clause"); "your purse bought House Vey's vote".</summary>
+    /// failed in one clause"); "your purse bought House Vey's vote". A house the whip moved only as far as standing aside is said as that,
+    /// as the count's own "who moved" says it, never as a whip that did not hold (round 3: "did not hold: it voted the other way" and, in the
+    /// same paragraph, "went from against to standing aside: your whip turned it").</summary>
     private static IEnumerable<string> Whips(World w, Motion m, string mine)
     {
-        string prefix = mine + "→"; var turned = new List<string>(); var anyway = new List<string>(); var not = new List<string>();
+        string prefix = mine + "→"; var turned = new List<string>(); var anyway = new List<string>(); var not = new List<string>(); var moved = new List<string>(); var aside = new List<string>();
         foreach (var t in m.Lobbied.Where(x => x.StartsWith(prefix, StringComparison.Ordinal)).Select(x => x[prefix.Length..]).OrderBy(x => x, StringComparer.Ordinal))
         {
             if (m.BoughtBy.GetValueOrDefault(t) == mine && !m.Lobby.ContainsKey(t)) continue;   // a purse, said below
             int pushed = Math.Sign(m.Lobby.GetValueOrDefault(t)), voted = Math.Sign(m.Votes.GetValueOrDefault(t)); string name = w.House(t)?.Name ?? t;
-            if (pushed != 0 && voted == pushed) (m.Marks.GetValueOrDefault(t) == SenateSystem.MarkWhipped || m.Marks.Count == 0 && !m.Seats.ContainsKey(t) ? turned : anyway).Add(name);
+            bool whipped = m.Marks.GetValueOrDefault(t) == SenateSystem.MarkWhipped;
+            if (pushed == 0) continue;   // whipped both ways, to nothing: there is no whip to say
+            if (voted == pushed) (whipped || m.Marks.Count == 0 && !m.Seats.ContainsKey(t) ? turned : anyway).Add(name);
+            else if (voted == 0) (whipped ? moved : aside).Add(name);
             else not.Add(name);
         }
-        if (turned.Count > 0) yield return $"Your whips turned {Join(turned)}.";
+        static string It(List<string> l) => l.Count == 1 ? "it" : "them";
+        static string Its(List<string> l) => l.Count == 1 ? "it" : "they";
+        static string Whip(List<string> l) => l.Count == 1 ? "whip" : "whips";
+        if (turned.Count > 0) yield return $"Your {Whip(turned)} turned {Join(turned)}.";
+        if (moved.Count > 0) yield return $"Your {Whip(moved)} moved {Join(moved)} to stand aside, though not to vote your way.";
         if (anyway.Count > 0) yield return $"{Join(anyway)} voted your way of {(anyway.Count == 1 ? "its" : "their")} own accord: the {(anyway.Count == 1 ? "whip was" : "whips were")} not needed.";
-        if (not.Count > 0) yield return $"Your whips on {Join(not)} did not hold: {(not.Count == 1 ? "it" : "they")} voted the other way.";
+        if (aside.Count > 0) yield return $"Your {Whip(aside)} on {Join(aside)} did not bring {It(aside)} over: {Its(aside)} stood aside.";
+        if (not.Count > 0) yield return $"Your {Whip(not)} on {Join(not)} did not hold: {Its(not)} voted the other way.";
         var bought = m.BoughtBy.Where(kv => kv.Value == mine).Select(kv => w.House(kv.Key)?.Name ?? kv.Key).OrderBy(x => x, StringComparer.Ordinal).ToList();
         if (bought.Count > 0) yield return $"Your purse bought the {(bought.Count == 1 ? "vote" : "votes")} of {Join(bought)}.";
     }

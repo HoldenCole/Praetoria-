@@ -216,13 +216,13 @@ public static class Questions
             list.Add(new Question
             {
                 Key = Scheme + ":" + f.Id, Kind = Scheme, Title = "Agents of " + oh.Name, Scene = "audience", Due = f.Turn + 1,
-                Body = AgentsSay(w, me, house, owner, f) + $" {owner.Name} of {oh.Name} set agents to {SchemeSystem.Verb(f.Kind)} {(f.TargetId == me.Id ? "you" : w.Char(f.TargetId) is { } t ? SchemeSystem.NameOf(w, t) : "your house")}, and they were found in year {f.Turn}.\n{SchemeSystem.AfterSays(w, f)}",
+                Body = AgentsSay(w, me, house, owner, f) + $" {owner.Name} of {oh.Name} set agents to {SchemeSystem.Doing(f.Kind, f.TargetId == me.Id ? "you" : w.Char(f.TargetId) is { } t ? SchemeSystem.NameOf(w, t) : "your house", f.TargetId == me.Id)}, and they were found in year {f.Turn}.\n{SchemeSystem.AfterSays(w, f)}",
                 Facts = $"{owner.Name}{(Ties.Closest(w, me, owner) is { Length: > 0 } ot ? ", " + ot + "," : "")} thinks {Counted.Figure(Opinion.Of(w, owner, me))} of you.",
                 Lapse = $"Left unanswered by the end of {YearSays(f.Turn + 1, w.Turn)}, it is let lie, and nothing more is said of it.",
                 Cast = Roles(("schemer", owner.Id)), Go = "person:" + owner.Id, GoSays = "See " + owner.Name,
                 Answers = new[]
                 {
-                    new QuestionAnswer("expose", $"Lay it before the Senate, witness and all, and let {oh.Name} answer", expose, expose.Refusal(ctx), new[] { PoolCost(w, me, Pool.Influence, SchemeSystem.ExposeInfluence), Legitimacy(oh, -SchemeSystem.ExposeLegitimacy) },
+                    new QuestionAnswer("expose", $"Lay it before the Senate, witness and all, and let {oh.Name} answer", expose, expose.Refusal(ctx), new[] { PoolCost(w, me, Pool.Influence, SchemeSystem.ExposeInfluence), TheirLegitimacy(oh, -SchemeSystem.ExposeLegitimacy) },
                         $"{oh.Name} loses {SchemeSystem.ExposeLegitimacy} legitimacy, and the chamber leans a little away from its motions until the end of year {w.Turn + SchemeSystem.ExposeYears}. {owner.Name} thinks the worse of you for it."),
                     new QuestionAnswer("buy", "Pay the witness, say nothing, and let it end quietly", buy, buy.Refusal(ctx), new[] { Credits(house, -SchemeSystem.BuyCredits) },
                         $"Nothing is said, and it ends{(f.DeedId.Length > 0 ? ": what they dug up is struck from the record" : "")}. {owner.Name} sets no agents on your house until the end of year {w.Turn + SchemeSystem.BoughtYears}."),
@@ -817,6 +817,10 @@ public static class Questions
         house.Treasury.Get(resource).ToString(CultureInfo.InvariantCulture), (house.Treasury.Get(resource) + n).ToString(CultureInfo.InvariantCulture));
     private static StakeItem Clout(House house, int n) => new("resource:" + Resource.Influence, ChoiceStakes.ResourceIcon(Resource.Influence), n, Counted.Figure(n), Counted.Figure(n) + " clout", n > 0,
         house.Treasury.Influence.ToString(CultureInfo.InvariantCulture), Math.Max(0, house.Treasury.Influence + n).ToString(CultureInfo.InvariantCulture));
+    /// <summary>Another house's legitimacy, which the answer moves: named as theirs, and good for you when it falls (the persona playtest,
+    /// round 3: "−3 legitimacy" read as the player's own loss).</summary>
+    private static StakeItem TheirLegitimacy(House them, int d) => new("legitimacy:" + them.Id, "legitimacy", d, (d > 0 ? "+" : "−") + Math.Abs(d), $"{them.Name}'s legitimacy {(d > 0 ? "+" : "−")}{Math.Abs(d)}", d < 0,
+        them.Legitimacy.ToString(CultureInfo.InvariantCulture), Math.Clamp(them.Legitimacy + d, 0, 100).ToString(CultureInfo.InvariantCulture));
     private static StakeItem Legitimacy(House house, int d) => new("legitimacy", "legitimacy", d, (d > 0 ? "+" : "−") + Math.Abs(d), "Legitimacy " + (d > 0 ? "+" : "−") + Math.Abs(d), d > 0,
         house.Legitimacy.ToString(CultureInfo.InvariantCulture), Math.Clamp(house.Legitimacy + d, 0, 100).ToString(CultureInfo.InvariantCulture));
     private static StakeItem PoolCost(World w, Character me, string pool, int n)

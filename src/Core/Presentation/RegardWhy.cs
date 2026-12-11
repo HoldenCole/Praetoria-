@@ -29,6 +29,14 @@ public static class RegardWhy
     /// <summary>The lines shown before the rest are folded into one.</summary>
     public const int Shown = 7;
 
+    /// <summary>A deed under its year: a deed written with its own ", year N." at the end loses it, so the line does not say the year twice
+    /// ("Year 2: Voted down our grain dole, year 2.": the persona playtest, round 3).</summary>
+    public static string Undated(RegardDeed d)
+    {
+        string tail = $", year {d.Turn}.";
+        return d.Text.EndsWith(tail, StringComparison.Ordinal) ? d.Text[..^tail.Length] + "." : d.Text;
+    }
+
     /// <summary>What <paramref name="fromId"/> thinks of <paramref name="toId"/>, cause by cause, the largest first; they add up to the figure.</summary>
     public static List<RegardLine> Of(World w, string fromId, string toId, ContentDatabase? content = null)
     {
@@ -39,7 +47,7 @@ public static class RegardWhy
             if (n.Cause == RegardBook.Earlier) { earlier += n.Amount; earlierSince = n.Since; continue; }
             if (n.Cause == RegardBook.Start) { lines.Add(new RegardLine(RegardBook.Start, n.Detail.Length > 0 ? n.Detail.TrimEnd('.', ' ') : RegardBook.CauseName(RegardBook.Start), n.Amount, "", n.Detail.Length > 0 ? "before your story began" : "", -1)); start = true; continue; }   // the start's own words for it where it wrote them (B-17)
             var (lasts, left) = Lasting(w, n);
-            lines.Add(new RegardLine(n.Cause, Text(w, n, content), n.Amount, lasts, When(n), left, n.Deeds is { Count: > 0 } d ? d.AsEnumerable().Reverse().Select(x => $"Year {x.Turn}: {x.Text}").ToList() : null));
+            lines.Add(new RegardLine(n.Cause, Text(w, n, content), n.Amount, lasts, When(n), left, n.Deeds is { Count: > 0 } d ? d.AsEnumerable().Reverse().Select(x => $"Year {x.Turn}: {Undated(x)}").ToList() : null));
         }
         earlier += RegardBook.Unnoted(w, fromId, toId);
         if (earlier != 0) lines.Add(new RegardLine(RegardBook.Earlier, RegardBook.CauseName(RegardBook.Earlier), earlier, "", earlierSince > 0 && !start ? $"before year {earlierSince}" : "", -1));

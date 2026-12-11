@@ -67,7 +67,10 @@ public static class FreeCompanySystem
     public static string PriceSays(World w, FreeCompanyDef d, FreeCompany c)
     {
         int hulls = Hulls(w, c), whole = Price(d, c, hulls) - c.Scars * ScarCredits;
-        string of = hulls == d.Hulls ? $"{Money.Show(whole)} for its {Counted.Hulls(hulls)}" : $"{Money.Show(whole)} for the {Counted.Hulls(hulls)} it has of its {d.Hulls} ({Money.Show(d.Price)} at full strength)";
+        // more hulls than its own (prizes handed to it) are not "5 of its 3" (round 3)
+        string of = hulls == d.Hulls ? $"{Money.Show(whole)} for its {Counted.Hulls(hulls)}"
+            : hulls > d.Hulls ? $"{Money.Show(whole)} for the {Counted.Hulls(hulls)} it has now, {hulls - d.Hulls} more than its own {d.Hulls} ({Money.Show(d.Price)} for those)"
+            : $"{Money.Show(whole)} for the {Counted.Hulls(hulls)} it has of its {d.Hulls} ({Money.Show(d.Price)} at full strength)";
         return $"{Money.Show(Price(d, c, hulls))} a year: {of}" + (c.Scars > 0 ? $", and {Money.Show(c.Scars * ScarCredits)} more for the {Counted.Hulls(c.Scars)} it has lost in its employers' wars" : "") + ".";
     }
 

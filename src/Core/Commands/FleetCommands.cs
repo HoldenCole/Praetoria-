@@ -104,7 +104,7 @@ public sealed class MoveFleetCommand : ICommand
         f.Errand = ""; f.Then = _after;
         f.Waypoints = _then.Count == 0 ? new() : new List<string> { _targetSystemId }.Concat(_then).ToList();   // the route, the leg now sailed first
         string next = FleetSystem.ThenSays(w, f);
-        w.Log($"{f.Name} {(under ? "changes course" : "sets course")} for {w.Galaxy!.System(_targetSystemId)?.Name ?? _targetSystemId} ({Counted.Jumps(f.Route.Count)}, {FleetSystem.ArrivalSays(w, f, _rules)})"
+        w.Log($"{f.Name} {(under ? "changes course" : "sets course")} for {w.Galaxy!.System(_targetSystemId)?.Name ?? _targetSystemId} ({Counted.Jumps(f.Route.Count)}, {(f.DestinationId == _targetSystemId && FleetSystem.ThereIn(w, f, _rules) is { Length: > 0 } when ? "arriving in " + when : FleetSystem.ArrivalSays(w, f, _rules))})"   // the place named once (round 3)
             + (_then.Count == 0 ? "" : ", then " + string.Join(", then ", _then.Select(s => w.Galaxy.System(s)?.Name ?? s))) + (next.Length > 0 ? ", " + next : "") + ".");
     }
 }

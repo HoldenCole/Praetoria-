@@ -133,7 +133,7 @@ public class R1StoryBTests
         Assert.Equal("Your motion carries", card.Title); Assert.Contains("carried 95 to 79", card.Text); Assert.Contains(foe.Name, card.Why);
         var votes = YearInBrief.For(w, Content).Where(l => l.Part == YearInBrief.Votes).ToList();
         Assert.Equal(2, votes.Count);
-        Assert.True(votes[0].Bold); Assert.Contains("moved by your house: carried 95 to 79.", votes[0].Text); Assert.Contains($"Your whips turned {whipped.Name}.", votes[0].Text);
+        Assert.True(votes[0].Bold); Assert.Contains("moved by your house: carried 95 to 79.", votes[0].Text); Assert.Contains($"Your whip turned {whipped.Name}.", votes[0].Text);   // one whip, said as one (round 3)
         Assert.True(votes[1].Bold); Assert.Contains($"Censure: {house.Name}", votes[1].Text); Assert.Contains("thrown out, 60 to 80. Your house voted against it.", votes[1].Text);
         Assert.All(votes, l => { Assert.Equal("senate:chamber", l.Target); Plain(l.Text); });
     }
@@ -646,7 +646,7 @@ public class R1StoryBTests
         Assert.Equal($"{suitorHead.Name} has not forgotten the suit you turned down in year 5.", MomentWords.Thread(w, suitorHead, me));
         // a verdict between the houses comes first, but a moment about a matter in court does not tell its own verdict back
         w.Judgments.Add(new JudgmentRecord { Turn = 5, Kind = "suit", WinnerId = suitorHouse.Id, LoserId = house.Id });
-        Assert.Equal($"{suitorHouse.Name} and {house.Name} last met in court in year 5, and {suitorHouse.Name} won.", MomentWords.Thread(w, suitorHead, me));   // both houses named (round 2, A-01)
+        Assert.Equal($"{suitorHouse.Name} had the better of {house.Name} when they last met in court, in year 5.", MomentWords.Thread(w, suitorHead, me));   // both houses named (round 2, A-01), each once (round 3)
         Assert.Equal($"{suitorHead.Name} has not forgotten the suit you turned down in year 5.", MomentWords.Thread(w, suitorHead, me, courtBefore: 5));
         // a marriage that binds the two houses; the pair's own marriage is not a thread between them
         var other = Foe(w, house, 3); var otherHead = Economy.HeadOf(w, other)!;
@@ -694,7 +694,7 @@ public class R1StoryBTests
         w.Judgments.Add(new JudgmentRecord { Turn = 2, Kind = "suit", WinnerId = house.Id, LoserId = foe.Id, Judge = "A Praetor", How = "ruled" });
         w.Judgments.Add(new JudgmentRecord { Turn = 5, Kind = "suit", WinnerId = foe.Id, LoserId = house.Id, Judge = "A Praetor", How = "ruled", Matter = "the March" });
         var ruling = Assert.Single(YearMoments.For(w, Content), m => m.Kind == YearMoments.Verdict);
-        Assert.Equal($"{foeHead.Name} is {Pronoun.Himself(foeHead)} a sitting praetor. {foe.Name} and {house.Name} last met in court in year 2, and {house.Name} won.", ruling.Why);
+        Assert.Equal($"{foeHead.Name} is {Pronoun.Himself(foeHead)} a sitting praetor. Before this, {house.Name} had the better of {foe.Name} in court, in year 2.", ruling.Why);   // said as before this year's (round 3)
         Plain(ruling.Why);
     }
 }

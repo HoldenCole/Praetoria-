@@ -207,7 +207,7 @@
                                         else if (pidx == 0 && over?.Id == house.Id && !mine && pending == null)
                                         {
                                             string wfor0 = WorldFor(planet, giveTo);
-                                            <Plate Label="Ask" Small="true" Icon="public-speaker" Locked="@(wno != null)" Disabled="@(wno != null)" Need="@(wno != null ? Cap(wno) : "")" ShowNeed="false" CostIcon="public-speaker" CostText="@cat.Provinces.DemandInfluenceWorld.ToString()" Tip="[public-speaker] Ask its holder to make way\nThe world was theirs for life. They step down and hold a province under the house that rises, or they fight you. The house it is asked for is chosen under the row." OnClick="() => G.AskSeat(planet, 0, wfor0)" />
+                                            <Plate Label="Ask" Small="true" Icon="public-speaker" Locked="@(wno != null)" Disabled="@(wno != null)" Need="@(wno != null ? Cap(wno) : "")" ShowNeed="false" CostIcon="public-speaker" CostText="@cat.Provinces.DemandInfluenceWorld.ToString()" Tip="@("[public-speaker] Ask its holder to make way\nThe world was theirs for life. They step down and hold a province under the house that rises, or they fight you. The house it is asked for is chosen under the row.")" OnClick="() => G.AskSeat(planet, 0, wfor0)" />
                                         }
                                         else if (pmine && mine && pidx > 0)
                                         {

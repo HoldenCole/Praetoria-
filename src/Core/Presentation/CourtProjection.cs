@@ -839,7 +839,10 @@ public static class CourtProjection
         return m.Seats.Where(kv => kv.Value > 0).OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).Select(kv =>
         {
             var h = w.House(kv.Key); string mark = m.Marks.GetValueOrDefault(kv.Key) ?? ""; bool me = kv.Key == mine;
-            return new RollLine(kv.Key, h?.Name ?? kv.Key, h?.AccentColor ?? "#888", kv.Value, m.Votes.GetValueOrDefault(kv.Key), mark, MarkSays(mark, me), FactionSystem.Of(w, kv.Key)?.Name, me);
+            int vote = m.Votes.GetValueOrDefault(kv.Key);
+            // a house fallen since the count is no longer in the world: named from its id, never the bare id (round 3: "kessler")
+            string name = h?.Name ?? (kv.Key.Length > 0 ? "House " + char.ToUpperInvariant(kv.Key[0]) + kv.Key[1..].Replace('_', ' ') : kv.Key);
+            return new RollLine(kv.Key, name, h?.AccentColor ?? "#888", kv.Value, vote, mark, mark == SenateSystem.MarkWhipped && vote == 0 ? "moved by your whip to stand aside" : MarkSays(mark, me), FactionSystem.Of(w, kv.Key)?.Name, me);
         }).ToList();
     }
     /// <summary>A roll call's mark in words, said of the house to the player (or of the player's own house).</summary>
@@ -1137,8 +1140,8 @@ public static class CourtProjection
     {
         "credits_per_world" => "credits a world", "materials_per_world" => "materials a world", "manpower_per_world" => "manpower a world", "unrest_drift" => "unrest a year",
         "prosperity_drift" => "prosperity drift", "pop_growth" => "population growth", "lawlessness_drift" => "lawlessness a year", "allegiance_drift" => "allegiance a year",
-        "venture_yield_pct" => "% venture coin", "charter_pct" => "% charters", "market_price_pct" => "% market prices", "fleet_upkeep_pct" => "% fleet upkeep", "readiness" => "readiness a turn",
-        "senate_weight" => "Senate weight", "legitimacy_per_5" => "legitimacy every fifth turn", "motion_cost" => "influence per motion (others)", "tolls_bonus" => "credits a toll",
+        "venture_yield_pct" => "% venture coin", "charter_pct" => "% charters", "market_price_pct" => "% market prices", "fleet_upkeep_pct" => "% fleet upkeep", "readiness" => "readiness a year",
+        "senate_weight" => "Senate weight", "legitimacy_per_5" => "legitimacy every fifth year", "motion_cost" => "influence per motion (others)", "tolls_bonus" => "credits a toll",
         "court_wage" => "credits on each wage of the court", "court_loyalty" => "the court's loyalty a year", _ => key.Replace('_', ' ')
     };
     /// <summary>What a motion does if it carries, from its own numbers: so that a form says more than its name (docs/PLAYTHROUGH.md,

@@ -41,6 +41,11 @@ public static class AcademyProjection
         var w = tc.World; var a = w.Academy; var p = w.Protagonist; if (a == null || p == null) return null;
         var cat = content.Academy; var reg = cat.Register(a.Register); var house = w.House(p.HouseId)!;
         var focus = a.Active ? tc.Academy.FocusOf(w) : null;
+        // mid-term the order of merit is the one posted when the term opened: the year's marks for the term come in at its close, the
+        // cadet's with them, so a live count would set the cadet's gains against classmates' that are not yet in (the report card's figures)
+        var open = !a.Graduated && a.Opening != null && a.Reports.All(r => r.Term != a.Term) ? a.Opening : null;
+        int myScore = open?.Score ?? AcademySystem.ScoreOf(w);
+        int myPlace = a.Graduated ? a.Place : open != null ? 1 + a.Cohort.Count(id => w.Char(id) is { Alive: true } && a.Scores.GetValueOrDefault(id) > open.Score) : AcademySystem.Place(w);
         var subjects = cat.Subjects.Select(s => new AcademySubjectLine(s.Id, s.Name, s.Skill, s.Track, content.Careers.ById(s.Track)?.NameIn(w.Era) ?? s.Track, s.Description,
             p.Skill(s.Skill), a.Marks.GetValueOrDefault(s.Id), AcademySystem.MarksFor(p, s), focus?.Id == s.Id)).ToList();
 
@@ -51,7 +56,7 @@ public static class AcademyProjection
             string best = string.Join(", ", c.Skills.Where(k => k.Value > 0).OrderByDescending(k => k.Value).ThenBy(k => k.Key, StringComparer.Ordinal).Take(2).Select(k => $"{k.Key} {k.Value}"));
             var marks = c.Flags.Where(f => f is "feud" or "humiliated" or "wounded" or "framed" or "owes_you" or "reconciled" or "marked_for_death" or "sabotaged" or "covered_for").OrderBy(f => f, StringComparer.Ordinal).Select(f => f.Replace('_', ' ')).ToList();
             return new AcademyCadetLine(c.Id, c.Name, c.HouseId, h?.Name ?? c.HouseId, h?.AccentColor ?? "#888", content.Titles.NameOf(h?.Title ?? "landless", w.Era), c.Age, c.Sex,
-                you ? AcademySystem.ScoreOf(w) : a.Scores.GetValueOrDefault(c.Id), best, you ? 0 : Opinion.Of(w, c.Id, p.Id), rel?.Bond is { } b && b != BondType.None ? b.ToString().ToLowerInvariant() : "",
+                you ? myScore : a.Scores.GetValueOrDefault(c.Id), best, you ? 0 : Opinion.Of(w, c.Id, p.Id), rel?.Bond is { } b && b != BondType.None ? b.ToString().ToLowerInvariant() : "",
                 std?.Name, std?.Accent, c.Alive, you, marks);
         }
         var cohort = a.Cohort.Select(id => w.Char(id)).Where(c => c != null).Select(c => Cadet(c!, false)).Append(Cadet(p, true))
@@ -89,7 +94,7 @@ public static class AcademyProjection
             : $"{w.Wars.Count} war{(w.Wars.Count == 1 ? "" : "s")} between houses: " + string.Join("; ", w.Wars.Take(4).Select(x => $"{w.House(x.HouseA)?.Name} against {w.House(x.HouseB)?.Name}")) + "."));
         var sour = w.Nations.Where(n => content.Nations.Def(n.Id) != null).OrderBy(n => n.Disposition).Take(3).ToList();
         if (sour.Count > 0)
-            facts.Add(new AcademyFact("Beyond the Reach", string.Join(" ", sour.Select(n => { var d = content.Nations.Def(n.Id)!; return $"{d.Name} ({d.Temper}, {Counted.Hulls(n.Strength)}) {(n.AtWar ? "is at war with the Reach" : n.Disposition <= -30 ? "is hostile" : n.Disposition <= -10 ? "is cold" : "is at peace with the Reach")}."; }))));
+            facts.Add(new AcademyFact("Beyond the Reach", string.Join(" ", sour.Select(n => { var d = content.Nations.Def(n.Id)!; return $"{d.Name} ({d.Temper}, {Counted.Hulls(n.Strength)}): {(n.AtWar ? "at war with the Reach" : n.Disposition <= -30 ? "hostile" : n.Disposition <= -10 ? "cold" : "at peace with the Reach")}."; }))));   // no verb after the name: "The Vashti Khanates is" (round 3)
 
         int Hulls(string id) => w.Fleets.Values.Where(f => f.OwnerId == id).Sum(f => f.Strength);
         int Worlds(string id) => w.HoldingsOf(id).Count(x => x.IsPlanet);
@@ -120,8 +125,8 @@ public static class AcademyProjection
         var friends = a.Cohort.Select(id => w.Char(id)).Where(c => c is { Alive: true } && (w.GetRelationship(c.Id, p.Id) is { } r) && (r.Bond == BondType.Sworn || r.Disposition >= 25)).Select(c => $"{c!.Name} of {w.House(c.HouseId)?.Name}").ToList();
         var rivals = a.Cohort.Select(id => w.Char(id)).Where(c => c is { Alive: true } && Opinion.Of(w, c.Id, p.Id) <= -15).Select(c => $"{c!.Name} of {w.House(c.HouseId)?.Name}").ToList();
         int term = Math.Clamp(a.Term, 1, Math.Max(1, a.Terms));
-        return new AcademyModel(reg.Name, a.Register, reg.Blurb, a.Term, a.Terms, term - 1 < reg.Terms.Count ? reg.Terms[term - 1] : $"Term {term}", w.Counter(AcademySystem.StandingKey), AcademySystem.ScoreOf(w),
-            a.Graduated ? a.Place : AcademySystem.Place(w), a.Graduated ? a.Of : 1 + a.Cohort.Count(id => w.Char(id) is { Alive: true }), a.Tutorial,
+        return new AcademyModel(reg.Name, a.Register, reg.Blurb, a.Term, a.Terms, term - 1 < reg.Terms.Count ? reg.Terms[term - 1] : $"Term {term}", w.Counter(AcademySystem.StandingKey), myScore,
+            myPlace, a.Graduated ? a.Of : 1 + a.Cohort.Count(id => w.Char(id) is { Alive: true }), a.Tutorial,
             instructor?.Id, instructor?.Name, instructor != null ? $"{content.Careers.RankName(instructor.CareerTrack, instructor.CareerRank, w.Era) ?? "officer"} of {ih?.Name}" : null,
             subjects, cohort, lessons, facts, great, yours, standards, services, a.Active && a.Term >= a.Terms, a.Graduated,
             w.History.Where(h => h.Turn == 0).Select(h => h.Text).Reverse().Take(14).ToList(), friends, rivals,

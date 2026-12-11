@@ -148,9 +148,11 @@
             else if (!b.Resolved)
             {
                 <div class="ev-aside">
-                    <button class="ev-later" title="It waits in the list at the right until you end the year. Left unanswered then, it lapses: nothing is chosen for you, and an offer in it is gone." @onclick="OnClose">Set it aside for now</button>
+                    @* at the Academy the clock is the term, not the year (the persona playtest, round 3) *@
+                    @{ string span = w.Academy is { Active: true } ? "term" : "year"; }
+                    <button class="ev-later" title="@($"It waits in the list at the right until you end the {span}. Left unanswered then, it lapses: nothing is chosen for you, and an offer in it is gone.")" @onclick="OnClose">Set it aside for now</button>
                     <i class="dot"></i>
-                    <span><Icon Name="hourglass" Tone="brass" Size="15" />Unanswered at the year's end, it lapses</span>
+                    <span><Icon Name="hourglass" Tone="brass" Size="15" />Unanswered at the @(span)'s end, it lapses</span>
                 </div>
             }
         </div>

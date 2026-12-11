@@ -263,7 +263,7 @@
                                 string chair = Alerts.GovernorChair + planet.Id;
                                 <WarnStrip Icon="office-chair" Lead="No governor." Note="@(mineSys ? "" : "Not yours to fill")" NoteTip="@(mineSys ? "" : $"The chair is {owner?.Name ?? "its holder"}'s to fill")">
                                     <ChildContent>@(deadGov != null ? $"{deadGov.Name} is dead and the chair is empty." : "The world is governed by no one.")</ChildContent>
-                                    <Action>@if (mineSys) { <Plate Label="Appoint" Icon="office-chair" Small="true" data-appoint-governor="@planet.Id" Tip="[office-chair] Appoint a governor\nThe House window, on Estate: the world's chair, and who of the house may sit in it" OnClick="() => OnGo.InvokeAsync(chair)" /> }</Action>
+                                    <Action>@if (mineSys) { <Plate Label="Appoint" Icon="office-chair" Small="true" data-appoint-governor="@planet.Id" Tip="@("[office-chair] Appoint a governor\nThe House window, on Estate: the world's chair, and who of the house may sit in it")" OnClick="() => OnGo.InvokeAsync(chair)" /> }</Action>
                                 </WarnStrip>
                             }
                             string take = G.Turn!.Fleets.HowToTake(w, planet, playerHouse);

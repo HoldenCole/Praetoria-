@@ -143,7 +143,7 @@ public static class Alerts
         if (w.HasFlag("war_lost_abroad")) Add(Beyond, Danger, "The war abroad is lost: the chair buys peace", "military:abroad");
         if (w.HasFlag("raided_by_nation")) Add(Beyond, Danger, $"Raiders of {NationName("raided_by:")} fell on your world", "military:abroad");
         if (w.HasFlag("nation_freed")) Add(Beyond, Info, "A tributary's treaty is done; its tribute stops", "military:abroad");
-        foreach (var f in w.WorldFlags.Where(f => f.StartsWith("price_spike:")).Take(2)) { var gd = content.Market.Good(f["price_spike:".Length..]); var gs = w.Market?.Good(gd?.Id ?? ""); if (gd != null && gs != null) Add(Exchange, Info, $"{gd.Name} dear on the Exchange: {gs.Cause}", "exchange:goods:" + gd.Id); }
+        foreach (var f in w.WorldFlags.Where(f => f.StartsWith("price_spike:")).Take(2)) { var gd = content.Market.Good(f["price_spike:".Length..]); var gs = w.Market?.Good(gd?.Id ?? ""); if (gd != null && gs != null) Add(Exchange, Info, $"{gd.Name} dear on the Exchange, at {Math.Round(gs.Price / Math.Max(0.01, gd.Base) * 100):0}% of its usual price: {gs.Cause}", "exchange:goods:" + gd.Id); }   // dear against its usual price, which a fall on the year does not gainsay (round 3: "dear ... down 21% on the year")
         if (w.HasFlag("market_crash")) Add(Exchange, Danger, "The Exchange has fallen a tenth in a year", "exchange:shares");
         if (w.HasFlag(VentureSystem.FailingFlag)) Add(Exchange, Danger, "A venture of yours has gone two years without a profit: one more and it is wound up", "exchange:ventures");
         if (w.HasFlag(VentureSystem.FailedFlag))

@@ -195,7 +195,7 @@ public class ChargeAgainstThePowerfulTests
         Assert.Equal(4, ChargeSystem.HomeLean(w, mine, mine, 0)); Assert.True(ChargeSystem.HomeLean(w, o[0], mine, 0) < 0);                // the house that brought it does not want them back
         Assert.True(ChargeSystem.HomeLean(w, o[2], mine, 40) > ChargeSystem.HomeLean(w, o[2], mine, -40));
         Assert.True(Do(tc, ctx, new ProposeMotionCommand(me.Id, ChargeSystem.HomeKind, mine.Id, tc.Senate)));
-        var m = Assert.Single(w.Motions, x => x.Kind == ChargeSystem.HomeKind); Assert.Contains("the exile of " + mine.Name, tc.Senate.Describe(w, m)); Assert.Equal(me.Id, ChargeSystem.ExileNamed(w, mine.Id)?.Id);
+        var m = Assert.Single(w.Motions, x => x.Kind == ChargeSystem.HomeKind); Assert.Contains($"{mine.Name} moves that the Senate call home from beyond the Reach the exile of its own house longest abroad", tc.Senate.Describe(w, m));   // the house named once (round 3) Assert.Equal(me.Id, ChargeSystem.ExileNamed(w, mine.Id)?.Id);
         foreach (var h in w.Houses.Values) m.Votes[h.Id] = 1;
         int legit = mine.Legitimacy; w.Turn++; tc.Senate.Tick(w);
         Assert.True(m.Passed); Assert.False(ChargeSystem.Abroad(w, me)); Assert.Empty(w.Exiles); Assert.Equal(1, w.Counter(ChargeSystem.HomeKey));

@@ -517,7 +517,7 @@
             },
             {
               "type": "log",
-              "text": "The motion before the society was that the franchise be widened. {self.name} spoke against it, against {rival.name} of {rival.house}, and lost by four with the best speech of the night."
+              "text": "The motion before the society was that the franchise be widened. {self.name} spoke against it from the same bench as {rival.name} of {rival.house}, and lost by four with the best speech of the night. It was not the one {rival.first} gave."
             }
           ]
         },

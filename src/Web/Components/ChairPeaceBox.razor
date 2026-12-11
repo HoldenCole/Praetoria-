@@ -27,7 +27,7 @@
             <span class="cb-say">@Says(w, n.Id)</span>
             <span class="mn-orders">
                 <Plate Label="Accept it" Small="true" Icon="dove" Locked="@(acceptNo != null)" Disabled="@(acceptNo != null)" ShowNeed="false" Need="@Cap(acceptNo ?? "")"
-                       Tip="[dove] Accept the chair's peace\nIt is made now, on the terms above, and the chronicle says your house accepted it." OnClick="() => G.Execute(accept)" />
+                       Tip="@("[dove] Accept the chair's peace\nIt is made now, on the terms above, and the chronicle says your house accepted it.")" OnClick="() => G.Execute(accept)" />
                 <Plate Label="Speak against it" Small="true" Icon="public-speaker" CostIcon="public-speaker" CostText="@NationSystem.YearMoreCost.ToString()" Locked="@(againstNo != null)" Disabled="@(againstNo != null)" ShowNeed="false" Need="@Cap(againstNo ?? "")"
                        Tip="@($"[public-speaker] Speak against it in the Senate\n{NationSystem.YearMoreCost} influence. The chair waits a year; if the tally turns by its end, the war goes on, and if not, the peace is bought then.")" OnClick="() => G.Execute(against)" />
             </span>

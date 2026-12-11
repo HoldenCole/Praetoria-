@@ -19,7 +19,7 @@ public static partial class YearMoments
     public const int EmperorDies = 84, GreatDies = 82, BenchWon = 83;
 
     /// <summary>Who the dead were to the player's world: the head of state, a sitting consul, the leader of the player's own bench.</summary>
-    public const int AsEmperor = 1, AsConsul = 2, AsBenchLeader = 3;
+    public const int AsEmperor = 1, AsConsul = 2, AsBenchLeader = 3, AsConsulElect = 4;
     /// <summary>The keys a death beyond the house is kept under, each with the year it is written under (<see cref="World.YearOfRecord"/>):
     /// one that changes the player's world (<see cref="FallenPrefix"/>, with its role and the dead's regard of the head), and one the head
     /// had a recorded tie with (<see cref="TieDiedPrefix"/>). The reason between them is kept in <see cref="World.Facts"/>.</summary>
@@ -33,7 +33,7 @@ public static partial class YearMoments
         int year = w.YearOfRecord; var house = w.House(dead.HouseId);
         bool heads = house != null && (house.HeadId == dead.Id || house.HeadId.Length == 0 && !w.LivingCharacters().Any(c => c.HouseId == house.Id && c.Age > dead.Age));
         int role = heads && ThroneSystem.Emperor(w)?.Id == house!.Id ? AsEmperor
-            : w.Offices.Any(o => o.CharacterId == dead.Id && o.OfficeId.StartsWith("consul", StringComparison.Ordinal)) ? AsConsul
+            : w.Offices.FirstOrDefault(o => o.CharacterId == dead.Id && o.OfficeId.StartsWith("consul", StringComparison.Ordinal)) is { } chair ? (chair.SinceTurn >= w.Turn ? AsConsulElect : AsConsul)   // chosen at the count they died at: never sat (round 3)
             : heads && FactionSystem.Of(w, p.HouseId) is { } f && f.LeaderHouseId == house!.Id ? AsBenchLeader : 0;
         string why = Reasons.Clause(w, dead, p), grudge = MomentWords.Grudge(w, dead, p);
         bool tied = why.Length > 0 || (p.Life != null && (p.Life.Friends.ContainsKey(dead.Id) || p.Life.Enemies.ContainsKey(dead.Id)));
@@ -79,9 +79,9 @@ public static partial class YearMoments
             var theirs = w.House(dead.HouseId); var next = theirs != null ? Economy.HeadOf(w, theirs) : null; if (next?.Id == dead.Id) next = null;
             int now = next != null ? Opinion.Of(w, next.Id, head.Id) : 0;
             string emperor = F(dead) ? "Empress" : "Emperor", bench = FactionSystem.Of(w, house.Id)?.Name ?? "your bench";
-            string what = role switch { AsEmperor => $"the {emperor}", AsConsul => "consul", _ => $"leader of {bench}" };
-            string title = role switch { AsEmperor => $"The {emperor} is dead", AsConsul => "A consul is dead", _ => "Your bench's leader is dead" };
-            string leads = next != null && theirs != null ? $" {next.Name} leads {theirs.Name} now{(role == AsEmperor ? $", and the throne is {Pronoun.His(next)}" : "")}." : "";
+            string what = role switch { AsEmperor => $"the {emperor}", AsConsul => "consul", AsConsulElect => "consul-elect", _ => $"leader of {bench}" };
+            string title = role switch { AsEmperor => $"The {emperor} is dead", AsConsul => "A consul is dead", AsConsulElect => "A consul-elect is dead", _ => "Your bench's leader is dead" };
+            string leads = next != null && theirs != null ? $" {next.Name} leads {theirs.Name} now{(role == AsEmperor ? $", and the throne is {Pronoun.Hers(next)}" : "")}." : "";
             string stood = $" {Cap(He(dead))} stood at {Counted.Figure(was)} toward you{(next != null ? $"; {next.Name} stands at {Counted.Figure(now)}" : "")}.";
             var around = new List<MomentFace>();
             if (next != null && theirs != null) around.Add(new MomentFace(next.Id, Join(role == AsEmperor ? (F(next) ? "Empress now" : "Emperor now") : "head of " + theirs.Name + " now", Kin(w, dead, next))));
@@ -89,19 +89,22 @@ public static partial class YearMoments
             string ofHouse = theirs != null ? " of " + theirs.Name : "";
             list.Add(new Moment(Fallen, "fallen:" + dead.Id, role == AsEmperor ? EmperorDies : GreatDies, "A death in the Reach", title,
                 $"{dead.Name}{ofHouse}, {what}, died at {dead.Age}.{leads}{stood}", "Let it pass", "candle-light",
-                new[] { new MomentFace(dead.Id, Join(role == AsEmperor ? emperor : role == AsConsul ? "consul" : "leader of " + bench, $"died at {dead.Age}")) }, around, dead.HouseId,
+                new[] { new MomentFace(dead.Id, Join(role == AsEmperor ? emperor : role == AsConsul ? "consul" : role == AsConsulElect ? "consul-elect" : "leader of " + bench, $"died at {dead.Age}")) }, around, dead.HouseId,
                 dead.Id, YearInBrief.People, "warn", $"{dead.Name}{ofHouse}, {what}, died at {dead.Age}.{leads}", "person:" + dead.Id)
             { Why = FallenWhy(w, dead, next, was, now, role), Seq = DiedSeq(w, dead) });
         }
     }
 
     /// <summary>The line of a death that changes your world, from the dead's regard of you and the heir's (B-01): what the dead knew of you,
-    /// and what the one after them does not.</summary>
+    /// and what the one after them does not. The heir is "she" after "he" (or "he" after "she"), and named where the two would be the same
+    /// word (persona playtest, round 3: "He heard your name from the ivory chair. He never has."); a consul chosen at the count they died at
+    /// never sat in the ivory chair, and is not said to have.</summary>
     public static string FallenWhy(World w, Character dead, Character? next, int was, int now, int role)
     {
-        string seat = role switch { AsEmperor => "the throne", AsConsul => "the ivory chair", _ => $"{Pronoun.His(dead)} bench" };
-        string He_ = Cap(He(dead)), nextHe = next == null ? "" : Cap(Pronoun.He(next));
+        string seat = role switch { AsEmperor => "the throne", AsConsul => "the ivory chair", AsConsulElect => "the benches", _ => $"{Pronoun.His(dead)} bench" };
+        string He_ = Cap(He(dead)), nextHe = next == null ? "" : Pronoun.He(next) != He(dead) && Pronoun.He(next) != "they" ? Cap(Pronoun.He(next)) : next.Name;
         string said = next == null ? $"{He_} heard your name from {seat}. Nobody stands where {He(dead)} stood."
+            : was >= 10 && now <= -10 ? $"{He_} thought well of you from {seat}. {next.Name} does not."
             : was >= 10 && now < 10 ? $"{He_} heard your name from {seat}. {nextHe} never has."
             : was >= 10 ? $"{He_} thought well of you from {seat}, and so, it seems, does {next.Name}."
             : was <= -10 && now > was + 10 ? $"{He_} never forgave you anything from {seat}. {nextHe} has nothing yet to forgive."

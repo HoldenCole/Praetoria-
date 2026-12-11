@@ -92,6 +92,17 @@ public static class MomentWords
             "The lists of the fallen are posted, and read, and taken down.",
             "Old friends of the house find they are busy this season.",
         },
+        // a war lost with no hull of the house lost: nothing of the dead or the fallen (the persona playtest, round 3: "Nobody blames the
+        // dead" under a war in which nobody died)
+        [WarLostBloodless] = new[]
+        {
+            "The house will be spoken of carefully for a while.",
+            "Not a hull was lost, and the war was lost all the same.",
+            "The Senate offers its regrets, and then its terms.",
+            "It could have been worse, people say, which is not a comfort.",
+            "Old friends of the house find they are busy this season.",
+            "A war can be lost at a table as surely as in the lanes.",
+        },
         [YearMoments.WarOver] = new[]
         {
             "Nobody won it, which is how most wars end.",
@@ -388,6 +399,7 @@ public static class MomentWords
     };
 
     /// <summary>Pools of closing lines that are not a kind's own (<see cref="Moment.CloseFrom"/>).</summary>
+    public const string WarLostBloodless = "war_lost_bloodless";
     public const string WarWonCostly = "war_won_costly", WarWonCheap = "war_won_cheap", CivilCrowned = "civil_crowned", CivilSaved = "civil_saved",
         GreatVoteCarried = "great_vote_carried", GreatVoteHeld = "great_vote_held",
         ActCensure = "act_censure", ActCommission = "act_commission", ActRecognition = "act_recognition", ActPetition = "act_petition", ActPeace = "act_peace", ActWar = "act_war",
@@ -539,6 +551,10 @@ public static class MomentWords
         {
             RegardBook.Whip => $"{n} has not forgotten being whipped against {his} own vote{when}.",
             RegardBook.Vote => $"{n} has not forgotten how you voted in the chamber, {times}.",
+            // whose slights they were: a note of slights is kept under the one who dealt them (NeedleRivalCommand), and the one who slights
+            // thinks the less of the one slighted, so the worst note of slights may be his own (persona playtest, round 3: "counts your
+            // slights against him: nine times", when every one was his against you, one a year)
+            RegardBook.Slight when worst.Detail == from.Id => worst.Times > 1 ? $"{n} has slighted you {times}, and thinks the less of you for each." : $"{n} slighted you{when}, and thinks the less of you for it.",
             RegardBook.Slight => worst.Times > 1 ? $"{n} counts your slights against {him}: {times}." : $"{n} has not forgotten your slight{when}.",
             RegardBook.Suit => $"{n} has not forgotten the suit between your houses{when}.",
             RegardBook.Charge => $"{n} has not forgotten the charge brought against {his} house{when}.",
@@ -550,7 +566,8 @@ public static class MomentWords
             RegardBook.Marriage => $"{n} has not forgotten the marriage{when}, and what it cost {him}.",
             RegardBook.Election => $"{n} has not forgotten the election{when}.",
             RegardBook.Pledge or RegardBook.Word or RegardBook.Favour => $"{n} has not forgotten a word of yours that was not kept{when}.",
-            RegardBook.War => $"{n} has not forgotten the last war between your houses.",
+            // a war still fought is not "the last war" (the persona playtest, round 3)
+            RegardBook.War => w.AtWar(from.HouseId, head.HouseId) ? $"{n} is at war with your house, and holds you to account for it." : $"{n} has not forgotten the last war between your houses.",
             RegardBook.Feud => "There is blood between your houses.",
             RegardBook.Risen => $"{n} resents your house's rise above {his} own, and has for years.",
             RegardBook.Inherited => w.Char(worst.Detail) is { } old ? $"{n} took up {old.Name}'s quarrel with you, and has kept it." : $"{n} took up an old quarrel with you, and has kept it.",
@@ -608,7 +625,13 @@ public static class MomentWords
         // a verdict between their houses
         var j = w.Judgments.LastOrDefault(j => j.Turn < courtBefore && ((j.WinnerId == a.HouseId && j.LoserId == b.HouseId) || (j.WinnerId == b.HouseId && j.LoserId == a.HouseId)));
         // both houses named, never "their houses" with nobody before it (the persona loop, round 2, A-01)
-        if (j != null && a.HouseId != b.HouseId && w.House(a.HouseId) is { } ha && w.House(b.HouseId) is { } hb) return $"{ha.Name} and {hb.Name} last met in court in year {j.Turn}, and {(w.House(j.WinnerId)?.Name ?? "one of them")} won.";
+        // each house named once, the winner first; under a verdict of this year the case before it is said as before it (round 3: "last met
+        // in court in year 2, and House Vega won" was read as this year's verdict, and named House Vega twice)
+        if (j != null && a.HouseId != b.HouseId && w.House(a.HouseId) is { } ha && w.House(b.HouseId) is { } hb)
+        {
+            var (won, lost) = j.WinnerId == hb.Id ? (hb, ha) : (ha, hb);
+            return courtBefore != int.MaxValue ? $"Before this, {won.Name} had the better of {lost.Name} in court, in year {j.Turn}." : $"{won.Name} had the better of {lost.Name} when they last met in court, in year {j.Turn}.";
+        }
         // an offer refused: a whip shown the door, a gift sent back, a suit turned down (the persona playtest, B-18)
         var refused = RegardBook.Notes(w, a.Id, b.Id).Where(n => n.Amount < 0 && (n.Cause == RegardBook.Report && RefusedReports.ContainsKey(n.Detail)
                 || n.Detail == RegardBook.Refused && n.Cause is RegardBook.Purse or RegardBook.Courtship)).OrderBy(n => n.Turn).LastOrDefault();

@@ -39,7 +39,7 @@ public static partial class OwnAim
         "amass_a_fortune" => "to make a fortune of your own",
         "restore_house_fortunes" => "to see the house rich again",
         "master_the_senate" => $"to rise in the {(w.IsImperium ? "Imperium" : "Republic")}'s service and be heard",
-        "outshine_all_rivals" => "to be the first of the house",
+        "outshine_all_rivals" => "to be the ablest of the house",
         "seize_the_throne" => "to take the highest seat there is",
         "win_a_great_love" => "to win a great love",
         HoldConsulship => "to hold the consulship",
@@ -131,7 +131,7 @@ public static partial class OwnAim
                 // under a throne the aim is the court's ladder, the throne's regard shown against each place (round 2, F-02)
                 var (near, reached, next) = ImperialCourt.Rise(w, p); string ladder = ImperialCourt.LadderSays(w, p);
                 var monarch = ImperialCourt.Monarch(w); int regard = ImperialCourt.Regard(w, p);
-                string who = monarch != null ? ImperialCourt.Styled(w, monarch) : "The throne";
+                string who = monarch != null ? ImperialCourt.StyledThen(w, monarch) : "The throne";   // a verb follows it
                 if (next.Length == 0) return new Aim(wants, 100, true, reached == "the throne" ? $"You sit on the throne: there is no place at court above it. {ladder}" : $"You are {reached}: the top of the court's ladder. {ladder}", "", "houses");
                 int at = ImperialCourt.Next(w, p)?.Regard ?? 0;
                 string stands = (reached.Length == 0 ? $"You hold no place at court yet, {near} of 100." : $"You are {reached}: {near} of 100.")

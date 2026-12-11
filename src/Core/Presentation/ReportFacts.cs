@@ -51,7 +51,7 @@ public static class ReportFacts
             var j = w.Judgments.LastOrDefault(x => x.Kind == "suit" && (won ? x.WinnerId == mine : x.LoserId == mine));
             // the plaintiff first, whoever won (D-22)
             string first = j?.PlaintiffId is { Length: > 0 } pl && (pl == j.WinnerId || pl == j.LoserId) ? pl : j?.WinnerId ?? "", second = j == null ? "" : first == j.WinnerId ? j.LoserId : j.WinnerId;
-            return j == null ? "" : $"The case: {Nm(first)} against {Nm(second)}{(j.Matter.Length > 0 ? " over " + j.Matter : "")}, year {j.Turn}. {(j.Judge.Length > 0 ? j.Judge + ", praetor, " + j.How : char.ToUpperInvariant(j.How[0]) + j.How[1..])}. {Nm(j.LoserId)} paid {LadderSystem.PaidOf(j.Sum, j.Owed)}.";
+            return j == null ? "" : $"The case: {Nm(first)} against {Nm(second)}{(j.Matter.Length > 0 ? " over " + j.Matter : "")}, year {j.Turn}. {(j.Judge.Length > 0 ? j.Judge + ", praetor, " + LadderSystem.HowSays(j) : char.ToUpperInvariant(j.How[0]) + j.How[1..])}. {Nm(j.LoserId)} paid {LadderSystem.PaidOf(j.Sum, j.Owed)}.";
         }
         if (flags.Contains("battle_won") || flags.Contains("battle_lost") || flags.Contains(BattleFought))
         {

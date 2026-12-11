@@ -41,7 +41,8 @@ public sealed class RaidPostureCommand : ICommand
     public void Execute(CommandContext ctx)
     {
         if (_raid) ctx.World.WorldFlags.Add(NationSystem.PlayerRaidsFlag); else ctx.World.WorldFlags.Remove(NationSystem.PlayerRaidsFlag);
-        ctx.World.Log(_raid ? "Your fleets beyond the rim are to sack and come home: no world of a nation's is to be held." : "Your fleets beyond the rim are to take what they can and hold it.");
+        string house = ctx.World.House(ctx.World.Char(ActorId)?.HouseId ?? "")?.Name ?? "The house";   // the chronicle is in the third person (round 3)
+        ctx.World.Log(_raid ? $"The fleets of {house} beyond the rim are to sack and come home: no world of a nation's is to be held." : $"The fleets of {house} beyond the rim are to take what they can and hold it.");
     }
 }
 
@@ -79,7 +80,8 @@ public sealed class PeacePostureCommand : ICommand
     public void Execute(CommandContext ctx)
     {
         if (_client) ctx.World.WorldFlags.Add(NationSystem.PlayerClientsFlag); else ctx.World.WorldFlags.Remove(NationSystem.PlayerClientsFlag);
-        ctx.World.Log(_client ? "Your word is given: a nation your fleets beat decisively is to be left its ruler and its worlds, and made a client of the Reach and of your house." : "Your word is given: what your fleets take of a nation, your house keeps.");
+        string house = ctx.World.House(ctx.World.Char(ActorId)?.HouseId ?? "")?.Name ?? "The house";
+        ctx.World.Log(_client ? $"{house} gives its word: a nation its fleets beat decisively is to be left its ruler and its worlds, and made a client of the Reach and of {house}." : $"{house} gives its word: what its fleets take of a nation, it keeps.");
     }
 }
 
@@ -102,7 +104,8 @@ public sealed class AnswerPeaceCommand : ICommand
     public void Execute(CommandContext ctx)
     {
         var w = ctx.World; w.WorldFlags.Remove(_obey ? NationSystem.PeaceDefyFlag : NationSystem.PeaceObeyFlag); w.WorldFlags.Add(_obey ? NationSystem.PeaceObeyFlag : NationSystem.PeaceDefyFlag);
-        w.Log(_obey ? "Your fleets beyond the rim are told to come home: the Senate has voted, and your house will keep its word." : "Your answer is sent to the Senate: the war is not finished, and your fleets are not coming home.");
+        string house = w.House(w.Char(ActorId)?.HouseId ?? "")?.Name ?? "The house";
+        w.Log(_obey ? $"The fleets of {house} beyond the rim are told to come home: the Senate has voted, and {house} will keep its word." : $"{house} answers the Senate: the war is not finished, and its fleets are not coming home.");
     }
 }
 

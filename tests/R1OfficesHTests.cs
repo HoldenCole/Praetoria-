@@ -180,7 +180,7 @@ public class R1OfficesHTests
         Assert.True(LadderSystem.Routine(w, hearing)); Assert.Null(LadderSystem.KeptFor(w, Offices, me, hearing).refusal);
         Tick(w);
         Assert.Equal(LadderSystem.Law, hearing.Choice);
-        Assert.Contains(w.History, h => h.Text.StartsWith("You heard the case before your bench as last year", StringComparison.Ordinal));
+        Assert.Contains(w.History, h => h.Text.StartsWith($"{me.Name} heard the case before {Pronoun.His(me)} bench as the year before", StringComparison.Ordinal));   // the chronicle in the third person (round 3)
         // a case between the house and another is not routine: it opens, with why
         Sit(w, me, LadderSystem.Praetor);
         var own = new OfficeBusiness { Id = "h03_case", RungId = LadderSystem.Praetor, HolderId = me.Id, Kind = LadderSystem.Case, Turn = w.Turn, HouseA = mine.Id, HouseB = other.Id, RightId = other.Id, Matter = "contract", Weight = LadderSystem.Arguable };
@@ -252,13 +252,13 @@ public class R1OfficesHTests
         var (_, w, me, _, _) = Start();
         w.OfficeWork.Add(new OfficeBusiness { Id = "h06_desk_1", RungId = "desk", HolderId = me.Id, Kind = LadderSystem.Desk, Turn = w.Turn - 1 });
         Tick(w);
-        Assert.Contains(w.History, h => h.Text == "The returns on your desk went undone last year: the clerks closed them. It counts for nothing toward your next step.");
+        Assert.Contains(w.History, h => h.Text == $"The returns on {me.Name}'s desk went undone last year: the clerks closed them. It counts for nothing toward {Pronoun.His(me)} next step.");   // the chronicle in the third person (round 3)
         Assert.True(LadderSystem.RankLeftLastYear(w, me));
         // one work of a rank a year: the posting the year drew for this officer is set aside, and the desk is his again
         w.Turn++; w.OfficeWork.RemoveAll(b => b.HolderId == me.Id && b.Kind is LadderSystem.Desk or LadderSystem.Posting or LadderSystem.Brief or LadderSystem.Ledgers or LadderSystem.Watch);
         w.OfficeWork.Add(new OfficeBusiness { Id = "h06_desk_2", RungId = "desk", HolderId = me.Id, Kind = LadderSystem.Desk, Turn = w.Turn - 1 });
         Tick(w);
-        Assert.Contains(w.History, h => h.Text == "The returns on your desk went undone again last year, the second year running: the clerks closed them.");
+        Assert.Contains(w.History, h => h.Text == $"The returns on {me.Name}'s desk went undone again last year, the second year running: the clerks closed them.");
     }
 
     // ---------------- H-07: the office held leads the header ----------------
@@ -352,7 +352,7 @@ public class R1OfficesHTests
         LadderSystem.SendPleader(w, me, suit, able);
         Assert.True(LadderSystem.PleaderTurns(w, suit, mine.Id));
         Assert.EndsWith("With Test able pleading (law and oratory 7 against 2), it turns your way at the hearing.", LadderSystem.LawFor(w, suit, mine.Id));
-        Assert.Equal($"Once Test able has turned the law, if the praetor rules on it, {them.Name} pays you {Money.Credits(10)}.", LadderSystem.RuledSays(w, suit, mine.Id));
+        Assert.Equal($"With the law turned, if the praetor rules on it, {them.Name} pays you {Money.Credits(10)}.", LadderSystem.RuledSays(w, suit, mine.Id));   // the pleader named once, in the sentence before (round 3)
     }
 
     // ---------------- H-17: the richer house, named ----------------

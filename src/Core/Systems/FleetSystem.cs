@@ -475,6 +475,18 @@ public sealed partial class FleetSystem
         else f.Strength -= 1;
     }
 
+    /// <summary>Whom the war a campaign was for was fought with, by name: the house that holds the campaign's object, where that is another
+    /// house; else the other side of the house's war that ended last. Never the house itself (persona playtest, round 3: "The war with House
+    /// Thorne is over", Thorne being the player's house, which had just taken the object), and "" when it cannot be said.</summary>
+    public static string CampaignFoe(World w, string houseId, string? holder)
+    {
+        if (holder != null && holder != houseId && w.House(holder) is { } h) return h.Name;
+        var last = w.PastWars.Where(x => x.Involves(houseId)).OrderByDescending(x => x.Ended).ThenByDescending(x => x.Since).FirstOrDefault();
+        if (last == null) return "";
+        string other = last.Other(houseId);
+        return w.House(other)?.Name is { Length: > 0 } n ? n : (last.HouseA == other ? last.NameA : last.NameB);
+    }
+
     private void Campaigns(World w)
     {
         var mine = w.Protagonist?.HouseId;
@@ -492,10 +504,10 @@ public sealed partial class FleetSystem
             foreach (var f in w.WorldFlags.Where(f => f.StartsWith(CampaignPrefix(houseId))).ToList()) w.WorldFlags.Remove(f);
             w.WorldCounters.Remove(key);
             if (houseId == mine) { w.WorldFlags.Add("campaign_over"); w.WorldFlags.Remove(CampaignDeclaredFlag); w.WorldCounters.Remove("mark:" + CampaignDeclaredFlag); }
-            string place = target != null ? w.Galaxy?.System(target)?.Name ?? target : "", foe = holder != null ? w.House(holder)?.Name ?? holder : "";
-            w.Log(atPeace || itsWarOver ? $"The war{(itsWarOver && foe.Length > 0 ? " with " + foe : "")} is over, and with it the campaign of {w.House(houseId)?.Name ?? houseId}{(place.Length > 0 ? " on " + place : "")}; its fleets are recalled to their stations." : $"The campaign of {w.House(houseId)?.Name ?? houseId} is over; its fleets are recalled to their stations.");
+            string place = target != null ? w.Galaxy?.System(target)?.Name ?? target : "", foe = CampaignFoe(w, houseId, holder);
+            w.Log(atPeace || itsWarOver ? $"The war{(foe.Length > 0 ? " with " + foe : "")} is over, and with it the campaign of {w.House(houseId)?.Name ?? houseId}{(place.Length > 0 ? " on " + place : "")}; its fleets are recalled to their stations." : $"The campaign of {w.House(houseId)?.Name ?? houseId} is over; its fleets are recalled to their stations.");
             if (houseId == mine && (atPeace || itsWarOver))
-                w.Tell("info", $"The war{(foe.Length > 0 ? " with " + foe : "")} is over, and with it your campaign{(place.Length > 0 ? " on " + place : "")}: its supply ends, and its fleets are recalled to their stations.", "military", holder ?? "");
+                w.Tell("info", $"The war{(foe.Length > 0 ? " with " + foe : "")} is over, and with it your campaign{(place.Length > 0 ? " on " + place : "")}: its supply ends, and its fleets are recalled to their stations.", "military", holder != null && holder != houseId ? holder : "");
         }
         foreach (var f in new[] { "campaign_open" }) w.WorldFlags.Remove(f);
         if (mine != null && CampaignTarget(w, mine) != null) w.WorldFlags.Add("campaign_open");
@@ -1680,7 +1692,7 @@ public sealed partial class FleetSystem
                 string why = held ? $"a fleet of {w.House(h.OwnerId)?.Name ?? h.OwnerId}'s holds the sky over it" : $"no fleet of {w.House(lifted.BesiegerId)?.Name ?? lifted.BesiegerId}'s is over it";
                 WarLedger.Siege(w, h, lifted.BesiegerId, "lifted", Cap(why) + $", at {lifted.Turns} of {Counted.Years(lifted.Required)}.");
                 // the house that laid it is told, with what it had ordered that was not tried (round 2, H-09)
-                if (lifted.BesiegerId == player) w.Tell("warn", $"The siege of {h.Name} is lifted: {(held ? why : "no fleet of yours is over it")}. Its {lifted.Turns} of {Counted.Years(lifted.Required)} are lost{(lifted.Way is Storm or Bribe ? $", and the {(lifted.Way == Storm ? "storm" : "purse")} you ordered was not tried" : "")}.", "galaxy:" + h.SystemId, h.Id);
+                if (lifted.BesiegerId == player) w.Tell("warn", $"The siege of {h.Name} is lifted: {(held ? why : "no fleet of yours is over it")}. {(lifted.Turns > 0 ? $"The {Counted.Years(lifted.Turns)} it had stood, of the {lifted.Required} it needed, {Counted.Are(lifted.Turns)} lost" : "It had not stood a year")}{(lifted.Way is Storm or Bribe ? $", and the {(lifted.Way == Storm ? "storm" : "purse")} you ordered was not tried" : "")}.", "galaxy:" + h.SystemId, h.Id);
                 else if (h.OwnerId == player) w.Tell("good", $"The siege of {h.Name} is lifted: {why}.", "galaxy:" + h.SystemId, h.Id);
             }
             return;

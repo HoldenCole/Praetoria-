@@ -115,7 +115,7 @@ public sealed class AmbitionSystem
         "amass_a_fortune" => $"a fortune of {his} own",
         "restore_house_fortunes" => "to see the house rich again",
         "master_the_senate" => $"to rise in {his} service and be heard",
-        "outshine_all_rivals" => "to be the first of the house",
+        "outshine_all_rivals" => "to be the ablest of the house",
         "seize_the_throne" => "the seat of the house",
         "win_a_great_love" => "a great love",
         // the later ambitions, a head's once the first is won (round 2, B-21; Presentation.OwnAim.Offered)
@@ -161,15 +161,18 @@ public sealed class AmbitionSystem
     public const int FirstCitizenRank = 5;
     public static List<Character> Members(World w, House house) =>
         w.LivingCharacters().Where(c => c.HouseId == house.Id && c.Id != w.ProtagonistId && c.Age >= Adult && !c.Flags.Contains(DynastySystem.HiddenFlag)).OrderBy(c => c.Id, StringComparer.Ordinal).ToList();
-    public static string RequestSays(World w, Character c)
+    /// <summary>What one of the house asks of its head, as a clause after their name: "asks you to speak for her promotion"; for the
+    /// chronicle (<paramref name="chronicle"/>), with the head by name, as the record is written in the third person (round 3).</summary>
+    public static string RequestSays(World w, Character c, bool chronicle = false)
     {
         var u = c.Pursuit; if (u == null || u.Request.Length == 0) return "";
+        string head = chronicle && w.Protagonist is { } p ? p.Name : "you", heads = chronicle && w.Protagonist is { } q ? q.Name + "'s" : "your";
         return u.Request switch
         {
             Command => $"asks for the command of {(w.Fleets.TryGetValue(u.RequestArg, out var f) ? f.Name : "a fleet")}",
             Stake => $"asks the house to stake {Pronoun.Him(c)} {(int.TryParse(u.RequestArg, out int staked) ? Money.Credits(staked) : u.RequestArg + " credits")} to found a venture",
-            Word => $"asks you to speak for {Pronoun.His(c)} promotion",
-            Heir => "asks to be named your heir",
+            Word => $"asks {head} to speak for {Pronoun.His(c)} promotion",
+            Heir => $"asks to be named {heads} heir",
             _ => ""
         };
     }
@@ -525,7 +528,7 @@ public sealed class AmbitionSystem
         var u = c.Pursuit!; int before = u.Helped + u.Refused;
         u.Request = request; u.RequestArg = arg; u.RequestSince = w.Turn; u.LastAsked = w.Turn; u.Deferred = false; c.Flags.Add(AskingChar);
         // asked before, it is said as asked again, and how many times (docs/PERSONA_PLAYTEST.md, wish 7: the same ask every few years)
-        w.Log(before == 0 ? $"{c.Name} {RequestSays(w, c)}." : $"{c.Name} {RequestSays(w, c)} again: the {Counted.Nth(before + 1)} time of asking.");
+        w.Log(before == 0 ? $"{c.Name} {RequestSays(w, c, chronicle: true)}." : $"{c.Name} {RequestSays(w, c, chronicle: true)} again: the {Counted.Nth(before + 1)} time of asking.");
     }
 
     public void Tick(World w, CommandExecutor executor, CommandContext ctx)

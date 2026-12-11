@@ -255,7 +255,7 @@ public sealed class ChargeSystem
         var who = w.Char(d.CharacterId)!; var mine = w.Protagonist?.HouseId;
         w.Log($"{who.Name} is {PowerfulWhy(w, who)}. The charge {Nm(w, accuserId)} brings is talked of across the Reach, and nobody expects {who.Name} only to wait for it.");
         if (accuserId == mine && d.HouseId != mine)
-            w.Tell("info", $"Your charge against {who.Name} of {Nm(w, d.HouseId)} is heard at the end of next year. {who.Name} is {PowerfulWhy(w, who)}: {Pronoun.He(who)} may stand trial, go into exile, or, if {Pronoun.He(who)} {Pronoun.Verb(who, "have", "has")} the fleet and the name for it, take up arms against the Senate. If {Pronoun.He(who)} {Pronoun.Is(who)} let go, your house loses {1 + AcquittalLegitimacy} legitimacy.", "senate:ladder", who.Id);
+            w.Tell("info", $"Your charge against {who.Name} of {Nm(w, d.HouseId)} is heard at the end of year {held.HearTurn}. {who.Name} is {PowerfulWhy(w, who)}: {Pronoun.He(who)} may stand trial, go into exile, or, if {Pronoun.He(who)} {Pronoun.Verb(who, "have", "has")} the fleet and the name for it, take up arms against the Senate. If {Pronoun.He(who)} {Pronoun.Is(who)} let go, your house loses {1 + AcquittalLegitimacy} legitimacy.", "senate:ladder", who.Id);
         else if (d.HouseId == mine)
             w.Tell("warn", (who.Id == w.ProtagonistId ? "You are " : who.Name + " is ") + $"{PowerfulWhy(w, who)}. Before the charge is heard " + (who.Id == w.ProtagonistId ? "you" : who.Name) + " may stand trial, go into exile beyond the Reach, or take up arms against the Senate if the house has the fleet and the name. It is a cause, as a recall is.", "senate:ladder", who.Id);
     }

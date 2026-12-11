@@ -126,4 +126,9 @@ wrote, an ordinary line, and a routine verdict or a receipt last ("finds for", "
 
 After a batch: `dotnet run --project src/Tools -c Release --no-build -- validate` and `python3 validate_praetoria.py`, both with
 no errors, and no "—" or "–" in what was written. The tests (`tests/ProseTests.cs`, `tests/R2WordsATests.cs`) read the same rules
-across the screens and the choice labels.
+across the screens and the choice labels. `tests/R3TruthWordsTests.cs` plays four starts for sixteen years and reads every line of the
+year in brief, the year's moments and the chronicle for the seams the persona players found: "you" in the chronicle outside a
+quotation, a space before a comma, a doubled stop, a brace, "(s)", a dash, "turn" for a year, and a house or person named twice in a
+few words ("House Ferro moves that the Senate commission House Ferro"). A sentence the engine builds says what happened: a war lost
+without a hull lost does not close on the dead, a whip that moved a house only to stand aside does not "turn" it, and a house that
+moves about itself is named once.

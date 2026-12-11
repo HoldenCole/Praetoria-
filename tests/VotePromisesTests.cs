@@ -380,7 +380,7 @@ public partial class VotePromisesTests
         var (g2, theirs2, theirMotion2, f2) = Orrery(); Answer(g2, f2, "keep_it_and_remember");
         IVote(g2, theirMotion2, -1); int before2 = g2.Regard(theirs2); Session(g2);
         Assert.Equal(before2 - WealthSystem.FavourBroken, g2.Regard(theirs2)); Assert.True(g2.Told("you did not vote for it"));
-        Assert.Contains(g2.W.History, h => h.Text.Contains("called in the favour your house owed it") && !h.Text.Contains("gift"));
+        Assert.Contains(g2.W.History, h => h.Text.Contains($"called in the favour {g2.Mine.Name} owed it, and did not get the vote") && !h.Text.Contains("gift"));   // third person, the debtor named once (round 3)
     }
 
     [Fact]
@@ -953,7 +953,7 @@ public partial class VotePromisesTests
         IVote(g, m, -1); int before = g.Regard(theirs); Session(g);
         Assert.True(m.Resolved); Assert.Equal(before - WealthSystem.FavourBroken, g.Regard(theirs));   // the new head remembers, -15
         Assert.True(g.Told($"{theirs.Name} called in the favour you owed it on its motion, and you did not vote for it. Its head thinks −15 of you."));
-        var line = Assert.Single(g.W.History, h => h.Text.Contains($"{theirs.Name} called in the favour your house owed it"));
+        var line = Assert.Single(g.W.History, h => h.Text.Contains($"{theirs.Name} called in the favour {g.Mine.Name} owed it"));   // third person (round 3)
         Assert.DoesNotContain("gift", line.Text); Assert.Contains($"{heir.Name} will remember it", line.Text);
         Assert.Contains(g.Tc.Dealings.Lasting(g.W, g.Mine, theirs), x => x.text == "Favours it called in: honoured 0 times, refused 1 time.");   // what it remembers
         Assert.False(WealthSystem.FavourOwed(g.W, g.Mine.Id, theirs.Id));
@@ -965,7 +965,7 @@ public partial class VotePromisesTests
         var (g, theirs) = Asked(); var m = g.Senate.Add(g.W, theirs.Id, "levy", ""); Leans(g, m, g.Mine, -6);
         IVote(g, m, 1); int before = g.Regard(theirs); Session(g);
         Assert.Equal(before + WealthSystem.FavourKept, g.Regard(theirs)); Assert.True(g.Told("you voted for it. The account is even, and its head thinks +5 of you."));
-        Assert.Contains(g.W.History, h => h.Text.Contains($"{theirs.Name} called in the favour your house owed it, and you voted for its motion. The account is even."));
+        Assert.Contains(g.W.History, h => h.Text.Contains($"{theirs.Name} called in the favour {g.Mine.Name} owed it, and got the vote it was owed. The account is even."));   // third person (round 3)
         Assert.False(WealthSystem.FavourOwed(g.W, g.Mine.Id, theirs.Id));
     }
 

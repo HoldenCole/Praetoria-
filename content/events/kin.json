@@ -2028,7 +2028,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} said it to {kid.name} in so many words: I was wrong about you."
+              "text": "{self.name} said it to {kid.name} in so many words: “I was wrong about you.”"
             }
           ]
         },

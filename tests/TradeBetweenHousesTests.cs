@@ -82,20 +82,20 @@ public class TradeBetweenHousesTests
         // a house that burns none keeps the floor
         idle.Treasury.Materials = 30;
         Assert.Equal(HouseTradeSystem.Floor(Mat), g.T.Keeps(g.W, idle, Mat)); Assert.Equal(8, HouseTradeSystem.Floor(Mat)); Assert.Equal(22, g.T.Spare(g.W, idle, Mat)); Assert.Equal(0, g.T.Wants(g.W, idle, Mat));
-        Assert.Equal($"{idle.Name} would spare only 22: it holds 30 and keeps 8 by: 8 whatever comes", g.No(HouseTradeCommand.Buy, idle, Mat, 23));
+        Assert.Equal($"{idle.Name} would spare only 22: it holds 30 and keeps 8 in store, against whatever comes", g.No(HouseTradeCommand.Buy, idle, Mat, 23));
         Assert.Null(g.No(HouseTradeCommand.Buy, idle, Mat, 22));
         idle.Treasury.Materials = 8;
-        Assert.Equal($"{idle.Name} has no materials to spare: it holds 8 and keeps 8 by: 8 whatever comes", g.No(HouseTradeCommand.Buy, idle, Mat, 1));
+        Assert.Equal($"{idle.Name} has no materials to spare: it holds 8 and keeps 8 in store, against whatever comes", g.No(HouseTradeCommand.Buy, idle, Mat, 1));
         // one that burns a good keeps two years of what it burns besides
         var burner = g.Burner(He); int burn = g.T.Flow(g.W, burner, He).burn; g.SetRegard(burner, 0); g.Mine.Treasury.Credits = 5000;
         Assert.Equal(4 + HouseTradeSystem.KeepYears * burn, g.T.Keeps(g.W, burner, He));
         burner.Treasury.Helium3 = 4 + 2 * burn + 3;
         Assert.Equal(3, g.T.Spare(g.W, burner, He));
-        Assert.Equal($"{burner.Name} would spare only 3: it holds {burner.Treasury.Helium3} and keeps {4 + 2 * burn} by: 4 whatever comes, 2 years of the {burn} it burns a year", g.No(HouseTradeCommand.Buy, burner, He, 4));
+        Assert.Equal($"{burner.Name} would spare only 3: it holds {burner.Treasury.Helium3} and keeps {4 + 2 * burn} in store: 4 against whatever comes and 2 years of the {burn} it burns a year", g.No(HouseTradeCommand.Buy, burner, He, 4));
         // and what it has promised under a standing deal this year
         HouseTradeSystem.Strike(g.W, burner, g.Others.First(h => h.Id != burner.Id), He, 2, 5, 600);
         Assert.Equal(1, g.T.Spare(g.W, burner, He));
-        Assert.EndsWith($", and the 2 it has promised this year", g.No(HouseTradeCommand.Buy, burner, He, 3));
+        Assert.EndsWith($" a year and the 2 it has promised this year", g.No(HouseTradeCommand.Buy, burner, He, 3));   // one list, joined by "and" (round 3)
         Assert.Null(g.No(HouseTradeCommand.Buy, burner, He, 1));
         // the treasury must cover it
         g.Mine.Treasury.Credits = 0;
@@ -200,7 +200,7 @@ public class TradeBetweenHousesTests
         Assert.Equal(6, g.T.Wants(g.W, theirs, Mat));
         Assert.Equal("you hold only 4", g.No(HouseTradeCommand.Sell, theirs, Mat, 5));
         g.Mine.Treasury.Materials = 30;
-        Assert.Equal($"{theirs.Name} would take only 6: it holds 2, and buys up to 8: it burns none", g.No(HouseTradeCommand.Sell, theirs, Mat, 7));
+        Assert.Equal($"{theirs.Name} would take only 6: it holds 2, and buys only to have 8 in store, against whatever comes, since it burns none", g.No(HouseTradeCommand.Sell, theirs, Mat, 7));
         long fetch = 5L * U(g.T.Mid(g.W, Mat) * 0.9); var q = g.Cmd(HouseTradeCommand.Sell, theirs, Mat, 5).Quote(g.W);   // five at the table's price a unit (round 2, L-02)
         Assert.Null(q.Refusal); Assert.Equal(fetch, q.Exact); Assert.Equal(fetch / 5, q.Unit); Assert.True(fetch >= 1);
         Assert.Contains($"5 materials out of your store to {theirs.Name} for {Money.Exact(fetch)} credits: 5 at {Money.Exact(q.Unit)} a unit, the price it pays", g.T.SellSays(g.W, g.Mine, theirs, Mat, 5)); Assert.Contains("It pays 10 in the hundred under the market", g.T.SellSays(g.W, g.Mine, theirs, Mat, 5));
@@ -213,7 +213,7 @@ public class TradeBetweenHousesTests
         Assert.Contains(g.Tc.Dealings.Lasting(g.W, g.Mine, theirs), l => l.text == $"It bought 5 materials out of your store in year 3, for {Money.Exact(fetch)} credits.");
         // filled, it has no use for more
         g.Do(HouseTradeCommand.Sell, theirs, Mat, 1);
-        Assert.Equal($"{theirs.Name} has no use for more materials: it holds 8, and buys up to 8: it burns none", g.No(HouseTradeCommand.Sell, theirs, Mat, 1));
+        Assert.Equal($"{theirs.Name} has no use for more materials: it holds 8, and buys only to have 8 in store, against whatever comes, since it burns none", g.No(HouseTradeCommand.Sell, theirs, Mat, 1));
         // a house that burns a good wants two years of it besides
         var burner = g.Burner(He); int burn = g.T.Flow(g.W, burner, He).burn; burner.Treasury.Helium3 = 0; Assert.Equal(4 + 2 * burn, g.T.Wants(g.W, burner, He));
     }

@@ -29,14 +29,18 @@ public static partial class LadderSystem
     public static string MatterOf(OfficeBusiness b) => MatterSays(b).Length == 0 ? "a quarrel between the two houses"
         : b.Matter == "debt" && b.Record.Length > 0 ? $"a debt ({b.Record})" : MatterSays(b);
     /// <summary>How the law stands for a house in a suit, in words, with what the pleader it has sent will do to it at the hearing
-    /// (persona playtest round 1, H-16: the forecast stayed "it leans against you" after a pleader was sent who would turn it).</summary>
-    public static string LawFor(World w, OfficeBusiness b, string houseId)
+    /// (persona playtest round 1, H-16: the forecast stayed "it leans against you" after a pleader was sent who would turn it).
+    /// <para>For the chronicle (<paramref name="chronicle"/>), in the third person, the house by name (persona playtest, round 3: "If anything
+    /// it leans against you" in the record); and the head who pleads it is "you" to the player.</para></summary>
+    public static string LawFor(World w, OfficeBusiness b, string houseId, bool chronicle = false)
     {
-        string law = (WeightOf(b) == Plain ? "The law, read plainly, is " : WeightOf(b) == Arguable ? "The law is arguable, and leans " : "The law is doubtful. If anything it leans ") + (b.RightId == houseId ? "with you" : "against you") + ".";
+        string name = w.House(houseId)?.Name ?? "the house";
+        string law = (WeightOf(b) == Plain ? "The law, read plainly, is " : WeightOf(b) == Arguable ? "The law is arguable, and leans " : "The law is doubtful. If anything it leans ") + (b.RightId == houseId ? "with " : "against ") + (chronicle ? name : "you") + ".";
         if (WeightOf(b) != Doubtful || b.RightId == houseId || PleaderSent(w, b, houseId) is not { } adv) return law;
         int ours = PleaderCraft(w, houseId, adv), theirs = Craft(Advocate(w, OtherIn(b, houseId)));
-        return law + (ours >= theirs + AdvocateEdge ? $" With {adv.Name} pleading (law and oratory {ours} against {theirs}), it turns your way at the hearing."
-            : $" {adv.Name} pleads it with law and oratory {ours}; it would take {theirs + AdvocateEdge} to turn it.");
+        bool you = !chronicle && adv.Id == w.ProtagonistId;
+        return law + (ours >= theirs + AdvocateEdge ? $" With {(you ? "you" : adv.Name)} pleading (law and oratory {ours} against {theirs}), it turns {(chronicle ? name + "'s" : "your")} way at the hearing."
+            : $" {(you ? "You plead" : adv.Name + " pleads")} it with law and oratory {ours}; it would take {theirs + AdvocateEdge} to turn it.");
     }
     /// <summary>The pleader a house has sent to a suit, while they live and are of the house.</summary>
     public static Character? PleaderSent(World w, OfficeBusiness b, string houseId) => w.Char(b.AdvocateId) is { Alive: true } a && a.HouseId == houseId ? a : null;
@@ -51,7 +55,7 @@ public static partial class LadderSystem
     {
         b.Held = true; var other = w.House(OtherIn(b, mine));
         if (other != null) { b.PlaintiffId = other.Id; PayFee(w, other, Math.Min(FeeOf(StakeOf(b)), Math.Max(0, other.Treasury.Credits))); }   // the same fee the player's house pays to bring one
-        w.Log($"{other?.Name ?? "A house"} brings a suit against {w.House(mine)?.Name} over {MatterOf(b)}: {Money.Credits(StakeOf(b))} turn on it. {judge.Name}, praetor, hears it at the year's end. {LawFor(w, b, mine)}");
+        w.Log($"{other?.Name ?? "A house"} brings a suit against {w.House(mine)?.Name} over {MatterOf(b)}: {Money.Credits(StakeOf(b))} turn on it. {judge.Name}, praetor, hears it at the year's end. {LawFor(w, b, mine, chronicle: true)}");
     }
 
     /// <summary>The praetor who hears a waiting suit: the one it was given to while they still sit as praetor, of neither house; else
@@ -103,7 +107,7 @@ public static partial class LadderSystem
             Presentation.TurnStages.Note(w, w.House(winner), $"{on}, from {w.House(loser)?.Name ?? "another house"}", sum);
             Presentation.TurnStages.Note(w, w.House(loser), $"{on}, to {w.House(winner)?.Name ?? "another house"}", -sum);
         }
-        w.Judgments.Add(new JudgmentRecord { Turn = w.Turn, Judge = judge, WinnerId = winner, LoserId = loser, Sum = sum, Set = Math.Max(set, sum), Matter = b != null ? MatterOf(b) : "", How = how, Kind = kind, Stake = b != null && kind == "suit" ? StakeOf(b) : 0, PlaintiffId = b != null && kind == "suit" ? PlaintiffOf(w, b) : "" });
+        w.Judgments.Add(new JudgmentRecord { Turn = w.Turn, Judge = judge, WinnerId = winner, LoserId = loser, Sum = sum, Set = Math.Max(set, sum), Matter = b != null ? MatterOf(b) : "", How = how, Kind = kind, Stake = b != null && kind == "suit" ? StakeOf(b) : 0, PlaintiffId = b != null && kind == "suit" ? PlaintiffOf(w, b) : "", Pleader = b != null && kind == "suit" && w.Char(b.AdvocateId)?.HouseId == mine ? b.AdvocateId : "" });
         if (w.Judgments.Count > 40) w.Judgments.RemoveRange(0, w.Judgments.Count - 40);
     }
 
@@ -111,6 +115,11 @@ public static partial class LadderSystem
     /// <summary>Whether a ruling was terms and not a finding: the two houses came to them, or a praetor brought them to them. Terms are
     /// never reported as the court finding against the house (persona playtest E1).</summary>
     public static bool OnTerms(JudgmentRecord j) => j.Kind == "suit" && (j.Judge.Length == 0 || j.How == PraetorTermsHow);
+    /// <summary>How a ruling came, as the list of rulings and the case report say it after "{judge}, praetor": terms a praetor brought are
+    /// half of what turned on the suit, or about half where the hundreds do not halve, and the praetor is not named twice (the sci-fi
+    /// player's round 3: "Marcus Vega, praetor: brought to terms by the praetor: half of what was asked" on 200 of 500).</summary>
+    public static string HowSays(JudgmentRecord j) => j.How != PraetorTermsHow ? j.How
+        : "brought the two houses to terms" + TermsHalf(j);
     /// <summary>A ruling as the house's alert says it: "The court found for you: House Oriel paid 500 credits", "You came to terms with
     /// House Oriel: you paid 200 credits".</summary>
     public static string RulingSays(World w, JudgmentRecord j, string houseId)
@@ -157,7 +166,7 @@ public static partial class LadderSystem
     {
         var other = w.House(OtherIn(b, houseId)); string name = other?.Name ?? "the other house"; int stake = StakeOf(b); bool turns = PleaderTurns(w, b, houseId);
         if (b.RightId != houseId && !turns) return $"If the praetor rules on the law, you pay {name} {Money.Credits(stake)}.";
-        return (turns ? $"Once {PleaderSent(w, b, houseId)!.Name} has turned the law, if the praetor rules on it, " : "If the praetor rules on the law, ")
+        return (turns ? "With the law turned, if the praetor rules on it, " : "If the praetor rules on the law, ")   // the pleader is named in the sentence before it (round 3)
             + $"{name} pays you {Money.Credits(stake)}" + (other != null && other.Treasury.Credits < stake ? $", or what its treasury holds then: it holds {Money.HeldCredits(other.Treasury)} now." : ".");
     }
 

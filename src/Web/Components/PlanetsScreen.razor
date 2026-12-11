@@ -141,7 +141,7 @@
                         </div>
                         <span class="wl-act">
                             @if (st.Refusal == null) { <Plate Label="Send a colony" Small="true" Icon="position-marker" data-send-colony="@sid" Tip="@($"[position-marker] Send a colony to {st.Name}\nShips, settlers and stores: {CourtProjection.Bundle(c.Holdings.Colony.Cost)} in all, a share each year while they are on the way. When it lands the world is yours, small and loyal. You are asked first.")" OnClick="() => AskColony(send, st.Name)" /> }
-                            else if (!st.InReach && move != null) { <Plate Label="@($"Send {st.FleetName}")" Small="true" Icon="fleet" CostIcon="hourglass" CostText="@($"{st.FleetLanes} {(st.FleetLanes == 1 ? "lane" : "lanes")}")" Locked="@(moveNo != null)" Disabled="@(moveNo != null)" ShowNeed="false" Need="@Cap(moveNo ?? "")" data-send-fleet="@sid" Tip="[fleet] Send a fleet there\nOnce it stands there, the colony can be sent from this list or from the system itself." OnClick="() => G.Execute(move)" /> }
+                            else if (!st.InReach && move != null) { <Plate Label="@($"Send {st.FleetName}")" Small="true" Icon="fleet" CostIcon="hourglass" CostText="@($"{st.FleetLanes} {(st.FleetLanes == 1 ? "lane" : "lanes")}")" Locked="@(moveNo != null)" Disabled="@(moveNo != null)" ShowNeed="false" Need="@Cap(moveNo ?? "")" data-send-fleet="@sid" Tip="@("[fleet] Send a fleet there\nOnce it stands there, the colony can be sent from this list or from the system itself.")" OnClick="() => G.Execute(move)" /> }
                         </span>
                     </div>
                 }
@@ -207,7 +207,7 @@
                                     @if (fleets.Count > 0) { <span class="k">In the sky</span><span>@string.Join(", ", fleets.Select(f => $"{f.Name} ({f.OwnerHouseName}, {f.Strength})"))</span> }
                                 </div>
                                 @if (planet != null && planet.IsPlanet) { <LocalLawBlock HoldingId="@planet.Id" /> }
-                                <div class="ww-acts"><Plate Label="Open on the map" Small="true" Icon="position-marker" Tip="[position-marker] Open on the map\nThe map goes to the system, and its panel opens" OnClick="() => OnFocus.InvokeAsync(sid)" /></div>
+                                <div class="ww-acts"><Plate Label="Open on the map" Small="true" Icon="position-marker" Tip="@("[position-marker] Open on the map\nThe map goes to the system, and its panel opens")" OnClick="() => OnFocus.InvokeAsync(sid)" /></div>
                             </div>
                         }
                     </div>

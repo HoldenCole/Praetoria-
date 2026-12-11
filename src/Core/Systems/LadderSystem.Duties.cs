@@ -727,7 +727,7 @@ public static partial class LadderSystem
                     string? standing = house != null ? Standing(house, b.Kind) : null;
                     DecideDuty(w, offices, policy, p, b.Kind, kept); Bump(w, KeptCounter);
                     if (house != null && standing is { Length: > 0 }) house.StandingDuties[b.Kind] = standing;   // the choice kept stays, whatever this year's case made of it (D-15)
-                    if (b.Kind == Hearing) w.Log($"You heard the case before your bench as last year: {DutyLabel(kept).ToLowerInvariant()}{(said.Length > 0 ? " (" + said + ")" : "")}.");   // quiet: one line in the brief
+                    if (b.Kind == Hearing) w.Log($"{p.Name} heard the case before {Pronoun.His(p)} bench as the year before: {DutyLabel(kept).ToLowerInvariant()}{(said.Length > 0 ? " (" + said + ")" : "")}.");   // the chronicle is in the third person (round 3)   // quiet: one line in the brief
                 }
         foreach (var b in w.OfficeWork.Where(b => b.Choice.Length == 0 && b.Kind is Hearing or Appeal or SeatKind or Charge or Desk or Posting or Brief or Ledgers or Watch).ToList())
         {
@@ -791,9 +791,10 @@ public static partial class LadderSystem
     {
         string runKey = RankLeftKey(p.Id), lastKey = "rank_left_last:" + p.Id;
         int run = w.Counter(lastKey) == w.Turn - 1 ? w.Counter(runKey) + 1 : 1; w.WorldCounters[runKey] = run; w.WorldCounters[lastKey] = w.Turn;
-        string what = kind switch { Desk => "The returns on your desk", Posting => "Your year ashore", Brief => "The brief that came to you", Ledgers => "The ledgers of your office", _ => "Your watches" };
+        // the chronicle is in the third person: the head by name (persona playtest, round 3: "Your watches went undone" in the record)
+        string what = kind switch { Desk => $"The returns on {p.Name}'s desk", Posting => $"{p.Name}'s year ashore", Brief => $"The brief that came to {p.Name}", Ledgers => $"The ledgers of {p.Name}'s office", _ => $"{p.Name}'s watches" };
         string how = kind switch { Desk => "the clerks closed them", Posting => "nothing came of it", Brief => "another advocate took it", Ledgers => "the clerks closed them", _ => "others stood them" };
-        w.Log(run == 1 ? $"{what} went undone last year: {how}. It counts for nothing toward your next step."
+        w.Log(run == 1 ? $"{what} went undone last year: {how}. It counts for nothing toward {Pronoun.His(p)} next step."
             : $"{what} went undone again last year, the {Counted.Nth(run)} year running: {how}.");
     }
     /// <summary>Whether the player left the work of the rank undone last year: the alert for this year's is louder for it.</summary>

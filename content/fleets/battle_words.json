@@ -70,7 +70,7 @@
     "they_withdraw":      ["They broke off, and your guns followed them out.", "Their fleet turned away under your parting fire."],
     "yours_lost":           ["{hulls} went down under their guns.", "Of your hulls, {hulls} broke apart and burned.", "{hulls} took too much, and went dark."],
     "theirs_lost":          ["{hulls} of theirs went down.", "Of their hulls, {hulls} broke apart and burned.", "{hulls} of theirs took too much, and went dark."],
-    "yours_hit":            ["{hull} took hits, and kept her place.", "{hull} was hit hard, and fought on."],
+    "yours_hit":            ["{hull} took hits, and kept her place.", "{hull} was hit, and fought on."],
     "theirs_hit":           ["{hull} of theirs was hit, and burned, and kept her place.", "{hull} of theirs took hits, and fought on."],
     "yours_hit_again":      ["{hull}, already burning, was hit again, and held on.", "{hull} was hit again, and still kept her place."],
     "theirs_hit_again":     ["{hull} of theirs, already burning, was hit again, and held on.", "{hull} of theirs was hit again, and still would not strike."],

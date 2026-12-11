@@ -326,7 +326,8 @@ public class R2BattleGTests
             Assert.Equal(1, rec.LostBy(mine.Id)); Assert.Equal(0, rec.LostBy(foe.Id));
             Assert.Equal(b.Side(mine.Id).Names[0], rec.LeftBehind);
             Assert.Contains(rec.Notes, n => n.Contains("burning, could not get away"));
-            Assert.StartsWith($"The {rec.LeftBehind}, burning, could not get away as your line gave way", BattleProse.Burning(rec, mine.Id));
+            // lost when the rounds were done, and one hull has no line to give way (round 3)
+            Assert.Equal($"When the rounds were done, the {rec.LeftBehind}, burning, could not get away, and was lost.", BattleProse.Burning(rec, mine.Id));
             Assert.DoesNotContain(w.Fleets.Values, f => f.Id == ours.Id);   // its one hull lost, the fleet is gone
         }
         Assert.True(seen, "no seed left the beaten hull burning");

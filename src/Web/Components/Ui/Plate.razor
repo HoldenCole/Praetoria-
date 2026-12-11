@@ -43,7 +43,10 @@
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? Attrs { get; set; }
     /// <summary>The cost's glyph alone, with no word beside it: only where a plate truly has no room.</summary>
     [Parameter] public bool NoCostWord { get; set; }
-    private string TipText => Locked && Need.Length > 0 ? (Tip.Length > 0 ? Tip + "\n" : "") + Need : Tip;
+    /// <summary>The need on its own line of the tip begins as a sentence does: a command's refusal is a fragment ("he does not think enough
+    /// of you"), so its first letter is raised and a full stop closes it (the persona playtest, round 3).</summary>
+    private string TipText => Locked && Need.Length > 0 ? (Tip.Length > 0 ? Tip + "\n" : "") + Sentence(Need) : Tip;
+    private static string Sentence(string s) => char.ToUpperInvariant(s[0]) + s[1..] + (s[^1] is '.' or '!' or '?' ? "" : ".");
     /// <summary>The cost split about its word: the number, the word its glyph counts (FigureWords), and whatever words the cost had of
     /// its own after its number ("12" "manpower" " a year").</summary>
     private string CostNumber => Split().number;

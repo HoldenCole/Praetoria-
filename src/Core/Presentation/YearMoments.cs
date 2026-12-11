@@ -202,6 +202,8 @@ public static partial class YearMoments
     /// <summary>A birth in words (the persona loop, round 2, B-04: "a banner with a swaddled stand-in portrait, one sentence"): whose child it
     /// is and how many came before, whose name it carries (an ancestor of the same first name, or a name new to the house), and the line
     /// it stands in.</summary>
+    /// <summary>How many of a house, living and dead, before a child's name can be "new to the house".</summary>
+    public const int NewNameFrom = 12;
     public static string BirthWhy(World w, Character head, House house, Character c, List<Character> parents, bool own, int place)
     {
         string he = Cap(He(c)), his = Pronoun.His(c);
@@ -220,9 +222,11 @@ public static partial class YearMoments
             var same = gen.FirstOrDefault(x => x.Name.Split(' ')[0] == first);
             if (same != null) named = $", named for {his} {(same.Sex == "female" ? words[g].Replace("father", "mother") : words[g])}, {same.Name}{(same.Alive ? "" : ", who is dead")}";
         }
-        if (named.Length == 0 && !w.Characters.Values.Any(x => x.Id != c.Id && x.HouseId == house.Id && x.Name.Split(' ')[0] == first)) named = $", with a name new to {house.Name}";
+        // the child's name is in the sentence, not only under the picture; and "a name new to the house" only where the house has had
+        // names enough for that to mean something (the persona playtest, round 3: "a name new to House Vega" of a house three people old)
+        if (named.Length == 0 && w.Characters.Values.Count(x => x.HouseId == house.Id) >= NewNameFrom && !w.Characters.Values.Any(x => x.Id != c.Id && x.HouseId == house.Id && x.Name.Split(' ')[0] == first)) named = $", a name new to {house.Name}";
         string line = place == 1 ? $" {he} is your heir from the day {He(c)} was born." : place > 1 ? $" {he} stands {WarLedger.Nth(place)} in the line of {house.Name}." : "";
-        return $"{whose}{named}.{line}";
+        return $"{whose}: {first}{named}.{line}";
     }
 
     // ---------------- the weddings ----------------

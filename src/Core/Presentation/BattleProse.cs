@@ -90,14 +90,17 @@ public static class BattleProse
         if (!withdrew && (said.Length == 0 || edge == 0)) parts.Add(result);   // the cards' line says nothing of who had the better of it: the result does
         int lostMine = viewerAttacks ? r.AttackerLost : r.DefenderLost, lostTheirs = viewerAttacks ? r.DefenderLost : r.AttackerLost;
         double dmgMine = viewerAttacks ? r.AttackerDamage : r.DefenderDamage, dmgTheirs = viewerAttacks ? r.DefenderDamage : r.AttackerDamage;
+        // a hull is said to be hit only in a round that struck it: damage carried from before is not a new hit (round 3: "was hit again"
+        // for 0.0 damage)
+        double struckMine = viewerAttacks ? r.AttackerStruck : r.DefenderStruck, struckTheirs = viewerAttacks ? r.DefenderStruck : r.AttackerStruck;
         string Names(IReadOnlyList<string> all, int from, int n) => Hulls(all.Skip(from).Take(n).ToList());
         if (lostMine > 0) { var h = Names(myNames, myLostBefore, lostMine); parts.Add(h.Length > 0 ? Cap(Pick(words, "yours_lost", seed).Replace("{hulls}", h)) : $"You lost {Counted.Hulls(lostMine)}."); }
         if (lostTheirs > 0) { var h = Names(theirNames, theirLostBefore, lostTheirs); parts.Add(h.Length > 0 ? Cap(Pick(words, "theirs_lost", seed).Replace("{hulls}", h)) : $"They lost {Counted.Hulls(lostTheirs)}."); }
         if (lostMine == 0 && lostTheirs == 0) parts.Add(Pick(words, "none_lost", seed));
         // the hull carrying damage after the round: hit again where it carried damage into it and none of the side was lost
         string Hit(string side, double before, int lost) => before > 0.005 && lost == 0 && words.Rounds.ContainsKey(side + "_hit_again") ? side + "_hit_again" : side + "_hit";
-        if (dmgMine > 0 && myLostBefore + lostMine < myNames.Count && myNames[myLostBefore + lostMine] is { Length: > 0 } hm) parts.Add(Cap(Pick(words, Hit("yours", myDamageBefore, lostMine), seed).Replace("{hull}", "the " + hm)));
-        if (dmgTheirs > 0 && theirLostBefore + lostTheirs < theirNames.Count && theirNames[theirLostBefore + lostTheirs] is { Length: > 0 } ht) parts.Add(Cap(Pick(words, Hit("theirs", theirDamageBefore, lostTheirs), seed).Replace("{hull}", "the " + ht)));
+        if (dmgMine > 0 && struckMine > 0.005 && myLostBefore + lostMine < myNames.Count && myNames[myLostBefore + lostMine] is { Length: > 0 } hm) parts.Add(Cap(Pick(words, Hit("yours", myDamageBefore, lostMine), seed).Replace("{hull}", "the " + hm)));
+        if (dmgTheirs > 0 && struckTheirs > 0.005 && theirLostBefore + lostTheirs < theirNames.Count && theirNames[theirLostBefore + lostTheirs] is { Length: > 0 } ht) parts.Add(Cap(Pick(words, Hit("theirs", theirDamageBefore, lostTheirs), seed).Replace("{hull}", "the " + ht)));
         return string.Join(" ", parts.Where(p => p.Length > 0));
     }
 
@@ -227,8 +230,15 @@ public static class BattleProse
     /// "You hold the field: 3 of theirs sunk, 1 taken; none of yours lost".</summary>
     public static string Summary(BattleRecord rec, string viewer) => Head(rec, viewer) + ": " + Tally(rec, viewer);
 
-    /// <summary>The hull of the beaten side left burning after the third round (G-08), in a sentence from the viewer's side, or "".</summary>
-    public static string Burning(BattleRecord rec, string viewer) =>
-        rec.LeftBehind.Length == 0 ? "" : rec.WinnerId == viewer ? $"The {rec.LeftBehind} of theirs, burning, could not get away as their line gave way, and was lost."
-        : $"The {rec.LeftBehind}, burning, could not get away as your line gave way, and was lost.";
+    /// <summary>The hull of the beaten side left burning after the third round (G-08), in a sentence from the viewer's side, or "". It is
+    /// lost when the rounds are over, not in one of them, and it says so (persona playtest, round 3: three rounds of "You lost no hull",
+    /// then a hull lost "as your line gave way"); a side of one hull has no line to give way.</summary>
+    public static string Burning(BattleRecord rec, string viewer)
+    {
+        if (rec.LeftBehind.Length == 0) return "";
+        bool theirs = rec.WinnerId == viewer; string loser = theirs ? (rec.AttackerId == viewer ? rec.DefenderId : rec.AttackerId) : viewer;
+        int hulls = loser == rec.AttackerId ? rec.AttackerHulls : rec.DefenderHulls;
+        string gave = hulls > 1 ? $" as {(theirs ? "their" : "your")} line gave way" : "";
+        return $"When the rounds were done, the {rec.LeftBehind}{(theirs ? " of theirs" : "")}, burning, could not get away{gave}, and was lost.";
+    }
 }

@@ -132,7 +132,7 @@ public static class Opposition
         var g = LadderSystem.Grounds(w, h, target).Where(x => LadderSystem.Fresh(w, h.Id, target.Id, x.Matter)).OrderByDescending(x => x.Stake).ThenBy(x => x.Matter, StringComparer.Ordinal).FirstOrDefault(x => LadderSystem.BringRefusal(w, head, target, x.Matter) == null);
         if (g == null) return null;
         var b = LadderSystem.Bring(w, head, target, g.Matter);
-        w.Tell("warn", client ? why : $"{lead}{h.Name} brings a suit against your house over {LadderSystem.MatterOf(b)}: {Money.Credits(g.Stake)} turn on it, heard at the end of next year. {why}", "senate:ladder", h.Id);
+        w.Tell("warn", client ? why : $"{lead}{h.Name} brings a suit against your house over {LadderSystem.MatterOf(b)}: {Money.Credits(g.Stake)} turn on it, heard at the end of year {b.Turn + 1}. {why}"   /* the year by number: the brief reads it a year on, when "next year" is this one (round 3) */, "senate:ladder", h.Id);
         return b;
     }
 

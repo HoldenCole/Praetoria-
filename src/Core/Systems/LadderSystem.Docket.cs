@@ -247,7 +247,7 @@ public static partial class LadderSystem
         };
         w.OfficeWork.Add(b); PayFee(w, house, FeeOf(g.Stake)); house.Treasury.Influence -= BringClout; Sued(w, house.Id, target.Id, matter);
         Shift(w, target, house, -BringRegard, RegardBook.Suit); w.WorldCounters[SuedKey(house.Id)] = w.Turn + 1; w.WorldCounters["suits_brought"] = w.Counter("suits_brought") + 1;
-        w.Log($"{house.Name} brings a suit against {target.Name} over {MatterOf(b)}: {Money.Credits(g.Stake)} turn on it. {judge.Name}, praetor, hears it at the end of next year. {LawFor(w, b, house.Id)}");
+        w.Log($"{house.Name} brings a suit against {target.Name} over {MatterOf(b)}: {Money.Credits(g.Stake)} turn on it. {judge.Name}, praetor, hears it at the end of next year. {LawFor(w, b, house.Id, chronicle: true)}");
         return b;
     }
 
@@ -342,7 +342,7 @@ public static partial class LadderSystem
         w.Indictments.Add(c);
         if (d.HouseId != w.Protagonist?.HouseId && Advocate(w, d.HouseId) is { } best) c.PleaderId = best.Id;   // another house sends its best, as it does to a charge heard at once
         w.WorldCounters[TriedKey(accuser.Id)] = w.Turn + 1;
-        w.Log(byPlayer && !powerful ? $"{accuser.Name} charges {who.Name} of {accused?.Name}, who {DeedSays(w, offices, d)}. The trial is set for the year's end, before {judge.Name}, praetor."
+        w.Log(byPlayer && !powerful ? $"{accuser.Name} charges {who.Name}{(accused == null || who.Name.EndsWith(" " + accused.Name, StringComparison.Ordinal) ? "" : " of " + accused.Name)}, who {DeedSays(w, offices, d)}. The trial is set for the year's end, before {judge.Name}, praetor."
             : $"{accuser.Name} charges {who.Name} of {accused?.Name}, who {DeedSays(w, offices, d)}. {judge.Name}, praetor, hears it {(byPlayer ? "at the end of next year" : "at the year's end")}.");   // the player brings it in the year, the others at its courts
         // the one charged is named by their part in the house, and the house answers for it (E-09: "the charge should say who")
         if (d.HouseId == w.Protagonist?.HouseId)

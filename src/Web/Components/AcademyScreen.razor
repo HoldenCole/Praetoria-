@@ -21,7 +21,7 @@
     var figures = new List<WindowHeader.Figure>
     {
         new("trophy", AcademySystem.Ordinal(a.Place), "Order of merit", a.Place <= 3 ? "brass" : "ivory", Of: a.Of.ToString(),
-            Tip: $"[trophy] The order of merit\nYou stand {AcademySystem.Ordinal(a.Place)} of the {a.Of} cadets of the year, on {a.Score} marks. The order is read out when the year passes out, and is remembered."),
+            Tip: $"[trophy] The order of merit\nYou stand {AcademySystem.Ordinal(a.Place)} of the {a.Of} cadets of the year, on a score of {a.Score}: your standing twice and every mark of the year.{(a.Graduated ? "" : " The order is posted as each term opens; a term's marks and standing, yours and the year's, are counted when it closes.")} The order is read out when the year passes out, and is remembered."),
         new("laurels", Signed(a.Standing), "Standing", a.Standing < 0 ? "ember" : "ivory", Tip: "[laurels] Standing\nWhat the instructors and the year think of you, from what you have done and said. It weighs in the order of merit."),
         new("open-book", marks.ToString(), "Marks read", "ivory", Tip: $"[open-book] Marks read\nThe marks of every subject you have read so far.{(reading != null ? $" This term: {reading.Name}." : "")}"),
         new("brain", p.Stress.ToString(), "Strain", p.Stress >= 70 ? "ember" : "ivory", Tip: "[brain] Strain\nThe weight of the year on you. At 70 and more it begins to tell."),
@@ -210,12 +210,12 @@
             }
             else if (_tab == "year")
             {
-                <p class="ui-lede">You stand <b>@AcademySystem.Ordinal(a.Place)</b> of <b>@a.Of</b> on <b>@a.Score</b> marks.@if (a.InstructorName != null) { @($" {(imperium ? "Chief proctor" : "Senior instructor")}: {a.InstructorName}, {a.InstructorNote}.") }</p>
-                <Section Title="The order of merit" Count="@a.Cohort.Count.ToString()" Info="The cadets of the year by marks. Click a cadet for who they are and what they think of you; you will sit beside their houses in the Senate for the rest of your life.">
+                <p class="ui-lede">You stand <b>@AcademySystem.Ordinal(a.Place)</b> of <b>@a.Of</b> on a score of <b>@a.Score</b>@(a.Graduated ? "." : ", as the order was posted when the term opened.")@if (a.InstructorName != null) { @($" {(imperium ? "Chief proctor" : "Senior instructor")}: {a.InstructorName}, {a.InstructorNote}.") }</p>
+                <Section Title="The order of merit" Count="@a.Cohort.Count.ToString()" Info="The cadets of the year by score, as posted when the term opened; yours is your standing twice and every mark of the year. Click a cadet for who they are and what they think of you; you will sit beside their houses in the Senate for the rest of your life.">
                     <Right><span>click a cadet</span></Right>
                     <ChildContent>
                     <div class="ac-merit">
-                    <div class="ac-cadet head" aria-hidden="true"><span></span><span></span><span>Cadet</span><span class="r">Marks</span><span>Toward you</span><span></span></div>
+                    <div class="ac-cadet head" aria-hidden="true"><span></span><span></span><span>Cadet</span><span class="r">Score</span><span>Toward you</span><span></span></div>
                     @{ int place = 0; }
                     @foreach (var k in a.Cohort)
                     {

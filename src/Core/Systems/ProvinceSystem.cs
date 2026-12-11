@@ -540,7 +540,7 @@ public static class ProvinceSystem
             w.SeatDemands.Add(d); w.WorldFlags.Add(DemandFlag);
             // an account of it, where the house can read it (docs/PLAYTHROUGH.md, Medium, The Senate, P90)
             w.Tell("warn", $"{by.Name} asks you to give up {What(planet, index)}{(why.Length > 0 ? ": " + why : "")}. The answer is yours.", "galaxy:" + planet.SystemId);
-            w.Log($"{by.Name} asks {w.House(against)?.Name ?? against} to give up {What(planet, index)}{(forId == by.Id ? "" : " to " + (w.House(forId)?.Name ?? forId))}. It was held for life. The answer is yours: step down, or stand.");
+            w.Log($"{by.Name} asks {w.House(against)?.Name ?? against} to give up {What(planet, index)}{(forId == by.Id ? "" : " to " + (w.House(forId)?.Name ?? forId))}. It was held for life. The answer is {w.House(against)?.Name ?? "the house"}'s: step down, or stand.");
             return Pending;
         }
         return Resolve(w, cat, d, WillYield(w, cat, by.Id, against));

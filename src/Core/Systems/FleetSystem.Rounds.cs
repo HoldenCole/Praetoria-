@@ -612,7 +612,7 @@ public sealed partial class FleetSystem
             if (!leftOver && HandBattles && b.HandOf.Length > 0 && b.HandOf == w.Protagonist?.HouseId && !b.Carried && !b.Over)
             {
                 b.Carried = true;
-                w.Log($"The battle at {b.Place} waits through the turn of the year: the fleets hold where they are, and it is yours to fight as the year opens.");
+                w.Log($"The battle at {b.Place} waits through the turn of the year: the fleets hold where they are, and it is to be fought as the year opens.");
                 continue;
             }
             while (!b.Over) AutoRound(w, b);
@@ -712,9 +712,10 @@ public sealed partial class FleetSystem
             ChanceWhy = string.Join("\n", ChanceWorking(w, b, ourBattle ? player! : attacker)) };
         // one count of hulls lost on every screen: sunk in the rounds and scattered after, said the same way (the war gamer's W-3)
         w.Log(rec.DrewOff(loser)
-            ? $"Battle of {sys}: {Nm(loser)} drew off from {Nm(winner)} in round {b.Rounds.Count} with nothing lost ({Nm(attacker)} attacking, {Nm(defender)} holding). Hulls lost: {Nm(winner)} {rec.LostSays(winner)}."
-            : $"Battle of {sys}: {Nm(winner)} defeats {Nm(loser)} ({Nm(attacker)} attacking, {Nm(defender)} holding). Hulls lost: {Nm(attacker)} {rec.LostSays(attacker)}, {Nm(defender)} {rec.LostSays(defender)}.");
-        w.Log(RoundsSaid(w, b, ourBattle ? player : null));
+            // each name once before the count, and no verb after a name that may be plural ("The Vashti Khanates defeats"; round 3)
+            ? $"Battle of {sys}: {Nm(loser)} drew off from {Nm(winner)} in round {b.Rounds.Count}, {(loser == attacker ? "having attacked" : "having been attacked")}, with nothing lost. Hulls lost: {Nm(winner)} {rec.LostSays(winner)}."
+            : $"Battle of {sys}: a victory for {Nm(winner)}, {(winner == attacker ? "attacking" : "holding")}, over {Nm(loser)}, {(loser == attacker ? "attacking" : "holding")}. Hulls lost: {Nm(attacker)} {rec.LostSays(attacker)}, {Nm(defender)} {rec.LostSays(defender)}.");
+        w.Log(RoundsSaid(w, b));   // the chronicle names both houses: it is written in the third person (round 3)
         w.Battles.Add(rec);
         if (w.Battles.Count > 60) w.Battles.RemoveRange(0, w.Battles.Count - 60);
         var report = new BattleReport(systemId, attacker, defender, winner, b.Attacker.Lost, b.Defender.Lost, pa, pd, turn);

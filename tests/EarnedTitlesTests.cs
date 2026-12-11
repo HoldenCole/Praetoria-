@@ -81,7 +81,7 @@ public class EarnedTitlesTests
         Assert.Equal(Title.Baron, vega.Title); Assert.Equal(4, w.Pools["self"].Influence);
         var m = SenateSystem.Docket(w).Single(); Assert.Equal(ProgressionSystem.PetitionKind, m.Kind); Assert.Equal("vega", m.ProposerHouseId); Assert.Equal("vega", m.TargetId); Assert.Equal(Title.Count, m.TitleId); Assert.Equal(1, m.Votes["vega"]);
         Assert.Same(m, ProgressionSystem.PetitionOf(w, "vega"));
-        Assert.Equal("House Vega petitions the Senate that House Vega be raised to the rank of Legate.", senate.Describe(w, m));
+        Assert.Equal("House Vega petitions the Senate that it be raised to the rank of Legate.", senate.Describe(w, m));   // the house named once (round 3)
         Assert.Contains(w.History, h => h.Text.StartsWith("Before the Senate: House Vega petitions"));
         Assert.Contains("before the Senate already", cmd.Refusal(ctx)); Assert.False(cmd.CanExecute(ctx));
         senate.Tick(w); Assert.True(m.Open); Assert.Equal(Title.Baron, vega.Title);   // the same year: too soon

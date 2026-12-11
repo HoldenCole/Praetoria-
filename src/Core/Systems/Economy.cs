@@ -274,7 +274,7 @@ public sealed class Economy
         // year is foretold, so the reckoning and the books agree to the credit whatever the worlds grow by as the year turns.
         // priced when they were hired out, so a price the exchange moves to as the year turns does not move it (round 1: foretold 1520, booked 1850)
         if (house != null && !World.Outsider(houseId) && world.Counter(HiredKey(houseId)) is > 0 and var men && (world.Counter(HiredFetchKey(houseId)) is > 0 and var at ? at : HireFetch(world, men, Market)) is > 0 and var fetch)
-            ledger.Add($"{(men == 1 ? "1 man" : $"{men} men")} raised past the muster cap last year, hired out", HireKind, new Resources { Credits = fetch });
+            ledger.Add($"the hire of {(men == 1 ? "1 man" : $"{men} men")} raised past the muster cap last year", HireKind, new Resources { Credits = fetch });
         // a boost the game was begun with: the player's house takes in its credits twice (docs/MONEY.md, "Settings")
         if (world.Boosts.Contains(MoneySettings.DoubleIncome) && world.Protagonist?.HouseId == houseId)
         { int again = ledger.Lines.Where(l => l.Delta.Credits > 0).Sum(l => l.Delta.Credits); if (again > 0) ledger.Add("a second income (begun with)", "boost", new Resources { Credits = again }); }

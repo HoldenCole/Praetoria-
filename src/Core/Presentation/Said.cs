@@ -19,7 +19,9 @@ public static class Said
         SeatedFriend = "seated_friend", WhoFears = "who_fears", HullsLeft = "hulls_left", Skimmed = "skimmed", DamagesPaid = "damages_paid",
         // the persona loop, round 2, B-10 ("name every subject") and B-08 (the reason on every report about a person)
         Tie = "tie", ChargeSmall = "charge_small", ChargeGrave = "charge_grave", Besieged = "besieged", Steward = "steward", FallenHouse = "fallen_house",
-        ActFell = "act_fell", EnemyDead = "enemy_dead", VentureHow = "venture_how", CrashOurs = "crash_ours";
+        ActFell = "act_fell", EnemyDead = "enemy_dead", VentureHow = "venture_how", CrashOurs = "crash_ours",
+        // round 3: who stood for the house at the hearing of the suit it won or lost
+        CourtPleader = "court_pleader";
     /// <summary>The Imperial court's reports (ImperialCourt, round 2, F-01 and F-05): the consort at the monarch's shoulder, the monarch's
     /// regard of you, the place at court offered and the one after it, the rival's whisper, the proscription's list and your tie to the name on it.</summary>
     public const string CourtConsort = "court_consort", CourtRegard = "court_regard", CourtPlace = "court_place", CourtNext = "court_next",
@@ -28,7 +30,7 @@ public static class Said
     /// <summary>Every key a report may name: the kept and the live. The content validator reads it.</summary>
     public static readonly HashSet<string> Keys = new(StringComparer.Ordinal)
         { ChargeProved, ChargeProvedWho, ChargeProvedHouse, KinMade, Wants, WhipMotion, Corner, CornerUse, Skimmer, Crash, SeatedFriend, WhoFears, HullsLeft, Skimmed, DamagesPaid,
-          Tie, ChargeSmall, ChargeGrave, Besieged, Steward, FallenHouse, ActFell, EnemyDead, VentureHow, CrashOurs,
+          Tie, ChargeSmall, ChargeGrave, Besieged, Steward, FallenHouse, ActFell, EnemyDead, VentureHow, CrashOurs, CourtPleader,
           CourtConsort, CourtRegard, CourtPlace, CourtNext, CourtRival, CourtList, CourtTie };
 
     /// <summary>The charges a magistrate hears, small and grave (B-10: "it never says what he is accused of"), one chosen for the accused by a
@@ -109,6 +111,8 @@ public static class Said
         // what a suit the house won or lost paid, by what was paid: all, part or nothing (persona playtest, round 2, D-24: "Damages have
         // been paid over" while "House Harrow paid nothing of the 1,500 credits owed")
         [DamagesPaid] = (ctx, _) => DamagesPaidSays(ctx.World),
+        // who pleaded the suit the house won or lost, and so who brings the ruling home or gathers up the papers (round 3)
+        [CourtPleader] = (ctx, _) => CourtPleaderSays(ctx.World),
         // who someone is to the head, as a sentence: "Oren is sworn to you.", "Marcus Vey called you a clerk's child, in year 4." (B-10, B-08)
         [Tie] = (ctx, c) => c != null && ctx.World.Protagonist is { } me ? Reasons.Sentence(ctx.World, c, me, ctx.Content) : "",
         [ChargeSmall] = (_, c) => c != null ? ChargeOf(c, SmallCharges) : "",
@@ -196,6 +200,25 @@ public static class Said
         return j.Sum >= j.Owed ? $"Damages of {owed} have been paid out of the treasury"
             : j.Sum > 0 ? $"{Money.Credits(j.Sum)} of the {owed} owed have been paid out of the treasury, which held no more"
             : $"Nothing of the {owed} owed could be paid, for the treasury was empty";
+    }
+
+    /// <summary>Who stood for the house at the hearing of the last suit it won or lost, as the opening of the verdict's scene up to the
+    /// words its speaker begins with: one of the house by name, the head in person (the clerk of the court speaks then), or nobody. The
+    /// persona playtest, round 3: "Your advocate gathers up the papers" when the head had pleaded the suit in person. "" when there is
+    /// no such suit to say.</summary>
+    public static string CourtPleaderSays(World w)
+    {
+        var me = w.Protagonist; if (me == null) return "";
+        bool won = w.HasFlag("case_won") || w.HasFlag(LadderSystem.SuitWonFlag), lost = w.HasFlag("case_lost") || w.HasFlag(LadderSystem.SuitLostFlag); if (won == lost) return "";
+        var j = w.Judgments.LastOrDefault(x => x.Kind == "suit" && (won ? x.WinnerId == me.HouseId : x.LoserId == me.HouseId)); if (j == null) return "";
+        var p = w.Char(j.Pleader);
+        if (won)
+            return p == null || p.Id == me.Id
+                ? $"The clerk of the court brings the sealed copy across the city {(p == null ? "in person" : "after you")}, and lays it on your table. “The other house will remember who sat on that bench,” the clerk says,"
+                : $"{p.Name} brings the sealed copy across the city in person, still in court robes, and lays it on your table. “The other house will remember who sat on that bench,” {Pronoun.He(p)} says,";
+        return p == null ? "Nobody of the house stood up to plead it. The clerk of the court gathers up the papers slowly and does not look up. “It was not law,” the clerk says, low."
+            : p.Id == me.Id ? "You gather up your papers slowly. The clerk of the court waits until the room has emptied. “It was not law,” the clerk says, low."
+            : $"{p.Name} gathers up the papers slowly and does not look up. “It was not law,” {Pronoun.He(p)} says, low.";
     }
 
     /// <summary>The good whose price has fallen furthest from its recent best, or null.</summary>

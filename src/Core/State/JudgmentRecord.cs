@@ -26,4 +26,7 @@ public sealed class JudgmentRecord
     /// <summary>The house that brought the suit, so the case is named plaintiff first (persona playtest, round 2, D-22: "Thalen's suit against
     /// me, called House Corvan against House Thalen"); "" for a charge, or a ruling kept before this was written down.</summary>
     public string PlaintiffId { get; set; } = "";
+    /// <summary>Who of the player's house pleaded the suit, or "" for nobody (persona playtest, round 3: "Your advocate gathers up the
+    /// papers" when the head had pleaded it in person).</summary>
+    public string Pleader { get; set; } = "";
 }

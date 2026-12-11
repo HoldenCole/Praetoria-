@@ -728,7 +728,7 @@ public sealed partial class SenateSystem
         var mh = Economy.HeadOf(w, mover); var th = Economy.HeadOf(w, target); int d = mh != null && th != null ? w.GetRelationship(mh.Id, th.Id)?.Disposition ?? 0 : 0;
         if (FeudSystem.Between(w, mover.Id, target.Id)) return $"The ground: there is blood between {mover.Name} and {target.Name}.";
         if (w.AtWar(mover.Id, target.Id)) return $"The ground: {mover.Name} is at war with {target.Name}.";
-        if (d <= -30) return $"The ground: {mh!.Name} thinks ill of {th!.Name} ({Presentation.Regard.Signed(d)}), and has the votes to say so.";   // the true minus (round 2, A-03)
+        if (d <= -30) return $"The ground: {mh!.Name} thinks ill of {th!.Name} ({Presentation.Regard.Signed(d)}), and means the chamber to hear it.";   // never a claim on the count, which may fail (round 3: "has the votes" on a motion lost 20 to 140)   // the true minus (round 2, A-03)
         return $"The ground: things have been put about against {target.Name}, and {mover.Name} has taken them up.";
     }
 
@@ -736,12 +736,18 @@ public sealed partial class SenateSystem
     /// "citizenship for the whole Reach throughout the Reach").</summary>
     public static string Throughout(string optionName) => optionName.Contains("Reach", StringComparison.OrdinalIgnoreCase) ? "" : " throughout the Reach";
 
+    /// <summary>A motion a house moves about itself names it once: "House Ferro moves that the Senate commission one of its own", never
+    /// "commission House Ferro" after "House Ferro moves" (the persona playtest, round 3).</summary>
+    public static string Own(string description, bool self) => !self ? description : description
+        .Replace("the wars of {target}", "its own wars").Replace("company {target} directs", "company it directs").Replace("commission {target}", "commission one of its own").Replace("that {target} be", "that it be")
+        .Replace(" of {target}", " of its own house").Replace(" on {target}", " on itself").Replace("{target}", "itself");
+
     public string Describe(World w, Motion m)
     {
         var def = _motions.Def(m.Kind); if (def == null) return m.Kind;
         string target = def.Target == "region" ? w.Galaxy?.Regions.FirstOrDefault(r => r.Id == m.TargetId)?.Name ?? m.TargetId : def.Target == "house" ? w.House(m.TargetId)?.Name ?? m.TargetId : def.Target == "nation" ? Nations.Def(m.TargetId)?.Name ?? m.TargetId : def.Target == "edict" ? EdictSystem.Title(w, m.TargetId) : "";
         string optName = Policies.Law(m.LawId)?.Option(m.LawOption)?.Name ?? m.LawOption;
-        return def.Description.Replace("{option} throughout the Reach", "{option}" + Throughout(optName)).Replace("{proposer}", ProposerName(w, m)).Replace("{target}", target).Replace("{office}", _offices.Def(m.OfficeId)?.Name ?? m.OfficeId).Replace("{rank}", _titles.ById(m.TitleId)?.NameIn(w.Era) ?? m.TitleId)
+        return Own(def.Description, def.Target == "house" && m.TargetId == m.ProposerHouseId && PetitionEstate(m) == null).Replace("{option} throughout the Reach", "{option}" + Throughout(optName)).Replace("{proposer}", ProposerName(w, m)).Replace("{target}", target).Replace("{office}", _offices.Def(m.OfficeId)?.Name ?? m.OfficeId).Replace("{rank}", _titles.ById(m.TitleId)?.NameIn(w.Era) ?? m.TitleId)
             .Replace("{law}", (Policies.Law(m.LawId) is { } lw0 ? Counted.Lower(lw0.Name) : null) ?? m.LawId).Replace("{option}", (Policies.Law(m.LawId)?.Option(m.LawOption) is { } op0 ? Counted.Lower(op0.Name) : null) ?? m.LawOption);
     }
 
@@ -870,7 +876,7 @@ public sealed partial class SenateSystem
         if (!IsPetition(m)) { string standingKey = "senate_standing:" + m.ProposerHouseId; w.WorldCounters[standingKey] = Math.Max(0, w.Counter(standingKey) + (m.Passed ? 1 : -1)); }
         if (PetitionEstate(m) is { } estate) Answer(w, m, estate, mine);
         string text = Describe(w, m); m.Said = text;   // in words as it stood at the count: an annulment keeps the edict's name (C-07)
-        ImperialCourt.Voted(w, m, mine, cast: !undeclared, close: Math.Abs(f - a) <= Math.Max(5, (f + a) / 10));   // the throne's thanks or anger at the player's vote on its own motion (round 2, F-01)
+        ImperialCourt.Voted(w, m, mine, cast: !undeclared, close: Math.Abs(f - a) <= Math.Max(5, (f + a) / 10), name: Counted.Lower(def.Name));   // the throne's thanks or anger at the player's vote on its own motion (round 2, F-01)
         // under a throne the Senate advises: the monarch confirms or strikes what it carried, and the player on the throne is asked (F-10)
         if (m.Passed && w.IsImperium) { m.Throne = ThroneWord(w, m, def); if (m.Throne == StruckDown) m.Passed = false; }
         if (m.Passed)
@@ -887,7 +893,7 @@ public sealed partial class SenateSystem
             if (m.ProposerHouseId == mine && !(def.Office && !OfficeSystem.Holds(w, m.TargetId, m.OfficeId))) w.WorldFlags.Add("motion_passed_mine");   // no feast for a commission that lapsed (C-07)
             w.Log(byChair ? $"The Senate is tied, {f} to {a}, and {casting?.Name}, presiding, gives the casting vote for it: {text}"
                 : m.Throne == Awaits ? $"The Senate advises it, {f} to {a}, and it waits on the throne's word: {text}"
-                : m.Throne == Confirmed && ImperialCourt.Monarch(w) is { } confirms ? $"The Senate advises it, {f} to {a}, and {ImperialCourt.Styled(w, confirms)} confirms it: {text}"
+                : m.Throne == Confirmed && ImperialCourt.Monarch(w) is { } confirms ? $"The Senate advises it, {f} to {a}, and {ImperialCourt.StyledThen(w, confirms)} confirms it: {text}"
                 : $"The Senate carries it, {f} to {a}: {text}");
             if (m.Throne == Awaits && mine != null) w.Tell("info", $"The Senate advises {Counted.Lower(Counted.The(def.Name))}, {f} to {a}: it waits on your word, to confirm it or strike it. Left alone, silence confirms it at the next count.", "senate:chamber");
         }
@@ -904,8 +910,8 @@ public sealed partial class SenateSystem
                 if (def.Interest == "emergency") EmergencySystem.GrantVoted(w, spared, w.House(m.ProposerHouseId), _offices, passed: false);
                 if (def.Interest == "for_life") EmergencySystem.ForLifeVoted(w, spared, passed: false);
             }
-            w.Log(m.Throne == StruckDown && ImperialCourt.Monarch(w) is { } strikes ? $"The Senate advises it, {f} to {a}, but {ImperialCourt.Styled(w, strikes)} strikes it: {text}" : $"The Senate throws it out, {a} to {f}: {text}");
-            if (m.Throne == StruckDown && mine != null && m.ProposerHouseId == mine && ImperialCourt.Monarch(w) is { } struck) w.Tell("warn", $"The Senate advised your {Counted.Lower(def.Name)}, {f} to {a}, but {ImperialCourt.Styled(w, struck)} struck it from the throne.", "senate:chamber", struck.Id);
+            w.Log(m.Throne == StruckDown && ImperialCourt.Monarch(w) is { } strikes ? $"The Senate advises it, {f} to {a}, but {ImperialCourt.StyledThen(w, strikes)} strikes it: {text}" : $"The Senate throws it out, {a} to {f}: {text}");
+            if (m.Throne == StruckDown && mine != null && m.ProposerHouseId == mine && ImperialCourt.Monarch(w) is { } struck) w.Tell("warn", $"The Senate advised your {Counted.Lower(def.Name)}, {f} to {a}, but {ImperialCourt.StyledThen(w, struck)} struck it from the throne.", "senate:chamber", struck.Id);
         }
         if (def.Interest == "foreign_peace") SenatePeace.Counted(w, m);   // the mover who spoke against it pays, or is heard
     }

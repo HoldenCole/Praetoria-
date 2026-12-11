@@ -87,7 +87,7 @@
                 var noSettle = new SuitCommand(pid, SuitCommand.Settle, eid).Refusal(G.Ctx); var noCounter = new SuitCommand(pid, SuitCommand.Counter, eid).Refusal(G.Ctx);
                 @* what terms offer is what they pay, and a ruling says a house pays no more than it has (persona playtest E1) *@
                 string ruled = LadderSystem.RuledSays(w, s, house.Id); int terms = forUs ? LadderSystem.TermsOf(w, s) : LadderSystem.TermsAsked(s);
-                string pleads = e.Pleader.Length > 0 ? " " + e.Pleader + " is to plead it." : string.Empty;
+                string pleads = e.Pleader.Length > 0 && !e.Law.Contains("plead", StringComparison.Ordinal) ? " " + e.Pleader + " is to plead it." : string.Empty;   @* named once: the law's line names the pleader where it turns on them (round 3) *@
                 string settleTip = noSettle ?? LadderSystem.TermsSays(w, s, house.Id);
                 string counterTip = noCounter ?? CounterSays(otherName, stake);
                 <div class="sn-ent suit court-suit @(forUs ? string.Empty : "warn")" data-suit="@eid" data-kind="@e.Kind">
@@ -165,7 +165,7 @@
             @foreach (var r in rulings)
             {
                 bool won = r.WinnerId == house.Id; var them = w.House(won ? r.LoserId : r.WinnerId);
-                <div class="sn-hist suit court-ruling @(won ? "good" : "warn")"><b class="sn-chip @(won ? "up" : "down")">year @r.Turn</b><span class="sn-hist-t"><b>@(won ? $"{them?.Name} paid you {LadderSystem.PaidOf(r.Sum, r.Owed)}" : $"you paid {them?.Name} {LadderSystem.PaidOf(r.Sum, r.Owed, "your")}")</b><span class="ui-mute">@(r.Matter.Length > 0 ? " over " + r.Matter : "") · @(r.Judge.Length > 0 ? r.Judge + ", praetor: " : "")@r.How</span></span></div>
+                <div class="sn-hist suit court-ruling @(won ? "good" : "warn")"><b class="sn-chip @(won ? "up" : "down")">year @r.Turn</b><span class="sn-hist-t"><b>@(won ? $"{them?.Name} paid you {LadderSystem.PaidOf(r.Sum, r.Owed)}" : $"you paid {them?.Name} {LadderSystem.PaidOf(r.Sum, r.Owed, "your")}")</b><span class="ui-mute">@(r.Matter.Length > 0 ? " over " + r.Matter : "") · @(r.Judge.Length > 0 ? r.Judge + ", praetor: " : "")@LadderSystem.HowSays(r)</span></span></div>
             }
             @if (w.Judgments.Count > 5) { <div class="sn-more"><Link Label="@(_allRulings ? "Show fewer" : "Show all " + w.Judgments.Count)" OnClick="() => _allRulings = !_allRulings" /></div> }
         </Section>

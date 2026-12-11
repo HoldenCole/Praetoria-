@@ -130,7 +130,7 @@ public static class LateSinks
         var (price, legit, weight, regard) = Endowment(size); string name = EndowName(w, size);
         return $"{char.ToUpperInvariant(name[0]) + name[1..]}, for {Money.Credits(price)}: legitimacy +{legit}"
             + (weight > 0 ? $", weight in the Senate +{weight} for {Counted.Years(EndowYears)}" : "")
-            + (w.IsImperium ? $", and the emperor thinks {regard} the better of you." : $", and every estate thinks {regard} the better of your laws, wearing off a little a year.")
+            + (w.IsImperium ? $", and {(ImperialCourt.Monarch(w) is { } m ? ImperialCourt.StyledThen(w, m) : "the throne")} thinks {regard} the better of you." : $", and every estate thinks {regard} the better of your laws, wearing off a little a year.")
             + " Once a year.";
     }
     public static void Endow(World w, House mine, string size, PolicyCatalog? policies)

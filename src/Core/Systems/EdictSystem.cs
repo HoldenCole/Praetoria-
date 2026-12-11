@@ -133,7 +133,8 @@ public static class EdictSystem
     public static string? Cowed(World w, string houseId)
     {
         var e = w.Edicts.FirstOrDefault(x => x.Domain.Length == 0 && x.Effects.GetValueOrDefault(SenateCowed) > 0 && x.IssuerHouseId != houseId); if (e == null) return null;
-        return $"{w.Char(e.IssuerId)?.Name ?? w.House(e.IssuerHouseId)?.Name ?? "the holder"} rules by decree until year {e.Until}: no house but theirs may move a motion";
+        var by = w.Char(e.IssuerId);   // a named person's house is "his" or "hers", not "theirs" (docs/WRITING.md)
+        return $"{by?.Name ?? w.House(e.IssuerHouseId)?.Name ?? "the holder"} rules by decree until year {e.Until}: no house but {(by != null ? Pronoun.Hers(by) : w.House(e.IssuerHouseId) != null ? "its own" : "theirs")} may move a motion";
     }
     /// <summary>Does an edict touch this house: it falls on the whole Reach, or on the house's worlds, or names it, or the house issued it.</summary>
     public static bool Touches(Edict e, string? houseId) => houseId != null && (e.Domain.Length == 0 || e.Domain == houseId || e.TargetId == houseId || e.IssuerHouseId == houseId);
@@ -289,7 +290,7 @@ public static class EdictSystem
         foreach (var (estate, by) in d.Opinions.OrderBy(kv => kv.Key, StringComparer.Ordinal)) PolicySystem.Sway(w, house.Id, estate, by);
         var target = w.House(targetId);
         string named = target != null ? $" against {target.Name}" : good.Length > 0 ? $" on {good}" : "";
-        w.Log($"{actor.Name}, {position}, proclaims {Lower(d.Name)}{named}{(d.Reach ? " for the whole Reach" : " on the worlds of " + house.Name)}, until year {e.Until}.{(reason.Length > 0 ? " " + Upper(reason) + "." : "")}");
+        w.Log($"{actor.Name}, {position}, proclaims {Lower(d.Name)}{named}{(d.Reach ? " for the whole Reach" : position.Contains(house.Name, StringComparison.Ordinal) ? $" on the worlds of {Pronoun.His(actor)} house" : " on the worlds of " + house.Name)}, until year {e.Until}.{(reason.Length > 0 ? " " + Upper(reason) + "." : "")}");
         if (mine != null && actor.Id != w.ProtagonistId)
         {
             if (target?.Id == mine) w.Tell("warn", $"{actor.Name}, {position}, has named your house in proscriptions: half its treasury is taken, and the lists stay open until year {e.Until}.", "laws", e.Id);

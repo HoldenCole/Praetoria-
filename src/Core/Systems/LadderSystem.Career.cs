@@ -87,7 +87,7 @@ public static partial class LadderSystem
         if (done != null && done.Turn == w.OfficeWork.Where(b => b.Kind == SeatKind).Max(b => b.Turn))
             return ($"Your year in the Senate is spent: {DutyLabel(done.Choice).ToLowerInvariant()}." + (attendance.Length > 0 ? " " + attendance : ""), "spent");
         var (sat, missed) = Attendance(w, p);
-        if (sat + missed == 0) return ("The Senate has not yet sat. Your year in it begins at the turn of the year.", "first");
+        if (sat + missed == 0) return ("You have not yet sat a year in the Senate. Your first begins at the turn of the year.", "first");   // the Senate has sat all along: it is you who have not (round 3: "has not yet sat" in year V)
         return ("Your next year in the Senate begins at the turn of the year." + (attendance.Length > 0 ? " " + attendance : ""), "waiting");
     }
 

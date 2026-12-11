@@ -40,7 +40,8 @@ public class R2StoryBTests
         var (w, _, house, me) = Start();
         var foe = Foe(w, house); var dead = Economy.HeadOf(w, foe)!;
         var chair = ElectionSystem.ConsulOffices(Content.Offices).First();
-        w.Offices.Add(new OfficeHolding { OfficeId = chair.Id, HouseId = foe.Id, CharacterId = dead.Id, SinceTurn = w.Turn });
+        // a consul who has sat a year: one elected this year and not yet sworn is a consul-elect (round 3, R3TruthWordsTests)
+        w.Offices.Add(new OfficeHolding { OfficeId = chair.Id, HouseId = foe.Id, CharacterId = dead.Id, SinceTurn = w.Turn - 1 });
         DynastySystem.Die(w, dead.Id, "of a fever");
         NextYear(w);
         var card = Assert.Single(YearMoments.For(w, Content), m => m.Kind == YearMoments.Fallen);

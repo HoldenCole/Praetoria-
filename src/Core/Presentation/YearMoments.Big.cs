@@ -132,6 +132,8 @@ public static partial class YearMoments
     private static void RankRose(World w, ContentDatabase content, Character head, House house, int year, int was, int now, List<Moment> list)
     {
         // the rank held as the year opened is named in the age it opened in: a Legate's house that took the throne was not a count's (round 2, F-13)
+        // the rung below the ranks has a name too ("Citizen"): a house there is not said to have had "no rank" (round 3)
+        string none = content.Titles.NameOf("landless", YearInBrief.EraOpened(w)).ToLowerInvariant();
         string wasName = was > 0 ? content.Titles.NameOf(Progression.Title.OfRank(was), YearInBrief.EraOpened(w)) : "", nowName = content.Titles.NameOf(Progression.Title.OfRank(now), w.Era);
         // the petition that carried it, with its count (B-04, 2): a rank the Senate voted is said with the vote
         var petition = w.Motions.Where(m => m.Resolved && m.Passed && !m.Vetoed && m.TargetId == house.Id && m.ResolvedTurn >= w.Turn - 1 && content.Motions.Def(m.Kind) is { Rank: true })
@@ -144,14 +146,14 @@ public static partial class YearMoments
         var lead = giver != null ? new[] { new MomentFace(giver.Id, Join(Pronoun.Monarch(giver), "gives the rank")) } : new[] { new MomentFace(head.Id, "you · head of " + house.Name) };
         var around = giver != null ? new[] { new MomentFace(head.Id, "you · head of " + house.Name) } : Array.Empty<MomentFace>();
         list.Add(new Moment(RankWon, "rank_won:" + was + ":" + now, RankRises, "Rank won", $"The house rises to {nowName}",
-            given + (was > 0 ? $"Your house held the rank of {wasName} as the year opened" : "Your house held no rank as the year opened") + $", and holds the rank of {nowName} at its end.{voted} {RankGifts(now, w.IsImperium)}", "Mark the day", "laurels",
+            given + (was > 0 ? $"Your house held the rank of {wasName} as the year opened" : $"Your house was {Counted.A(none)} house as the year opened") + $", and holds the rank of {nowName} at its end.{voted} {RankGifts(now, w.IsImperium)}", "Mark the day", "laurels",
             lead, around, house.Id,
             // the count is the petition's own line under The votes: the rank's line does not say it again (round 2, B-06)
             house.Id, YearInBrief.Senate, "good", (giver != null ? given : "") + (was > 0 ? $"Your house rose from the rank of {wasName} to {nowName}." : $"Your house rose to the rank of {nowName}."), "senate")
         {
             Arms = true,
             Why = was > 0 ? $"{house.Name} was {Article(wasName)} {wasName.ToLowerInvariant()}'s house when the year opened. By its end the rolls had it as {Article(nowName)} {nowName.ToLowerInvariant()}'s, and the Reach will remember who raised it."
-                : $"{house.Name} had no rank when the year opened. Its name is on the roll of the ranked houses now, in fresh ink, and the Reach will remember who put it there.",
+                : $"{house.Name} was {Counted.A(none)} house when the year opened. Its name is on the roll of the ranked houses now, in fresh ink, and the Reach will remember who put it there.",
         });
     }
 
@@ -330,7 +332,8 @@ public static partial class YearMoments
                 Why = (foe != null ? MomentWords.PeaceWhy(w, war, house, foe, foeHead, kind) : "") + (foe != null ? HeadNowSays(w, foe) : ""),
                 // the closing line by what happened: the march on the capital in its own words, a war won by what it cost (round 2, H-16)
                 CloseFrom = war.Civil ? (war.Ending.Contains("took the capital", StringComparison.Ordinal) ? MomentWords.CivilCrowned : MomentWords.CivilSaved)
-                    : kind == WarWon ? WarLedger.Toll(w, war, house.Id) switch { > 0 => MomentWords.WarWonCostly, < 0 => MomentWords.WarWonCheap, _ => "" } : "",
+                    : kind == WarWon ? WarLedger.Toll(w, war, house.Id) switch { > 0 => MomentWords.WarWonCostly, < 0 => MomentWords.WarWonCheap, _ => "" }
+                    : kind == WarLost && (war.HouseA == house.Id ? whole.AllLostA : whole.AllLostB) == 0 ? MomentWords.WarLostBloodless : "",
                 // a war won and a war declared by the same house in one year: the peace first (B-07)
                 When = war.Ended * 10 + (war.Since == war.Ended ? 7 : 0),
             });

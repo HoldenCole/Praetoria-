@@ -31,7 +31,7 @@ public static class ThroneWar
     public static string? NotTheThrone(World w, Character? c) =>
         c is not { Alive: true } ? "no one to give the word"
         : !w.IsImperium ? "only a throne declares war without the Senate, and the Republic has none"
-        : Throne(w, c) == null ? (ImperialCourt.Monarch(w) is { } m ? $"the war powers are {ImperialCourt.Styled(w, m)}'s" : "no one sits on the throne") : null;
+        : Throne(w, c) == null ? (ImperialCourt.Monarch(w) is { } m ? $"the war powers belong to {ImperialCourt.Styled(w, m)}" : "no one sits on the throne") : null;
 
     // ---------------- war and peace for the Reach ----------------
 
@@ -82,7 +82,7 @@ public static class ThroneWar
     public static void MakePeace(World w, NationCatalog nations, Character c, string nationId)
     {
         var d = nations.Def(nationId)!;
-        NationSystem.ThronePeace(w, nations, nationId, $"{ImperialCourt.Styled(w, c)} made the peace from the throne");
+        NationSystem.ThronePeace(w, nations, nationId, $"{ImperialCourt.StyledThen(w, c)} made the peace from the throne");
         w.WorldCounters["throne_peaces"] = w.Counter("throne_peaces") + 1;
         w.Tell("info", $"You make peace with {d.Name} from the throne.", "military:abroad");
     }
@@ -138,7 +138,7 @@ public static class ThroneWar
             if (Economy.HeadOf(w, from) is { } head) RegardBook.Move(w, head.Id, c.Id, LevyRegard, RegardBook.Court, deed: $"Called our squadron out under the throne's flag, year {w.Turn}.");
         }
         w.WorldCounters[CalledKey] = w.Turn; w.WorldCounters["throne_levies"] = w.Counter("throne_levies") + 1;
-        w.Log($"{ImperialCourt.Styled(w, c)} calls the levies of the Reach: {string.Join(", ", levy.Select(x => x.from.Name))} {(levy.Count == 1 ? "sends" : "send")} {Counted.Hulls(hulls)} under the throne's flag until the peace.");
+        w.Log($"{ImperialCourt.StyledThen(w, c)} calls the levies of the Reach: {string.Join(", ", levy.Select(x => x.from.Name))} {(levy.Count == 1 ? "sends" : "send")} {Counted.Hulls(hulls)} under the throne's flag until the peace.");
         w.Tell("info", $"The great houses send their levies: {Counted.Hulls(hulls)} under your flag until the peace, in {Counted.Of(levy.Count, "squadron")} under their own officers.", "military");
     }
 

@@ -490,7 +490,7 @@ public sealed class VentureSystem
         if (w.Char(thing.HolderId)?.Will is { } will) will.Items.Remove(thing.Id);
         if (takes) { lender!.Treasury.Credits -= price - owed; thing.HolderId = keeper!.Id; thing.OfHouseId = lender.Id; thing.FromHouseId = ""; } else w.Heirlooms.Remove(thing);
         if (house.Id == mine) { w.WorldFlags.Add(ForeclosedFlag); w.Log($"The house owes money and has no venture left to give. {(takes ? lender!.Name + " takes" : "Its creditors sell")} {thing.Name}: {Money.Credits(owed + overdrawn)} of what is owed are paid."); }
-        else if (takes && lender!.Id == mine) w.Log($"{house.Name} cannot pay what it owes you, and has no venture left. {thing.Name} is yours.");
+        else if (takes && lender!.Id == mine) w.Log($"{house.Name} cannot pay what it owes {lender!.Name}, and has no venture left. {thing.Name} passes to {lender.Name}.");
         return true;
     }
 
@@ -504,7 +504,7 @@ public sealed class VentureSystem
         Bump(w, CreditorsCounter, house.Debt); Bump(w, WorldsForeclosedCounter); house.Debt = 0; house.LenderId = ""; w.WorldCounters[BadNameKey(house.Id)] = w.Turn + BadNameYears;
         world.FormerOwnerId = house.Id; world.OwnerId = lender.Id; world.Unrest = Math.Min(100, world.Unrest + 10); if (Economy.HeadOf(w, lender) is { } gov) world.GovernorId = gov.Id;
         if (house.Id == mine) { w.WorldFlags.Add(ForeclosedFlag); w.Log($"The house owes {lender.Name} money and has nothing else to give. {world.Name} passes to {lender.Name}, and the loan is written off."); }
-        else if (lender.Id == mine) w.Log($"{house.Name} cannot pay what it owes you and has nothing else to give. {world.Name} is yours, and the loan is written off.");
+        else if (lender.Id == mine) w.Log($"{house.Name} cannot pay what it owes {lender.Name} and has nothing else to give. {world.Name} passes to {lender.Name}, and the loan is written off.");
         else w.Log($"{house.Name} cannot pay {lender.Name}, and {world.Name} passes to its creditor.");
         return true;
     }
@@ -537,7 +537,7 @@ public sealed class VentureSystem
             if (takes) { lender!.Treasury.Credits -= price - owed; b.OwnerId = lender.Id; b.OfferedUntil = 0; b.LosingYears = 0; if (lender.Id == mine) w.WorldFlags.Add(BoughtFlag); }
             else w.Businesses.Remove(b.Id);
             if (house.Id == mine) { w.WorldFlags.Add(ForeclosedFlag); w.Log($"The house owes money and has none. {(takes ? lender!.Name + " takes" : "Its creditors sell")} the {b.Name} against what is owed: {Money.Credits(owed + overdrawn)} of it are paid{(price > owed + overdrawn ? $", and {Money.Show(price - owed - overdrawn)} come back" : "")}."); }
-            else if (takes && lender!.Id == mine) w.Log($"{house.Name} cannot pay what it owes you. The {b.Name} is yours, against {Money.Credits(owed)} of the debt.");
+            else if (takes && lender!.Id == mine) w.Log($"{house.Name} cannot pay what it owes {lender!.Name}. The {b.Name} passes to {lender.Name}, against {Money.Credits(owed)} of the debt.");
         }
     }
 
@@ -644,7 +644,7 @@ public sealed class VentureSystem
             var founder = b.FounderId.Length > 0 ? w.Char(b.FounderId) : null; bool theirs = founder is { Alive: true } && owner != null && founder.HouseId == owner.Id;
             if (theirs) { AmbitionSystem.Setback(w, founder!, $"The {b.Name}, which {Pronoun.He(founder!)} founded, was sacked when its world fell."); w.WorldCounters[FailedFounderKey(founder!.Id)] = w.Turn; }
             if (owner?.Id == mine) { w.WorldFlags.Add(SackedFlag); w.Log($"The {b.Name} is sacked as its world falls to {taker?.Name ?? "the enemy"}. Nothing of it comes back."); }
-            else if (conquerorId == mine) w.Log($"Your people sack the {b.Name} of {owner?.Name}: {Money.Credits(SackPlunder * Math.Max(1, b.Level))} are carried off.");
+            else if (conquerorId == mine) w.Log($"The people of {w.House(mine)?.Name ?? "the conqueror"} sack the {b.Name} of {owner?.Name}: {Money.Credits(SackPlunder * Math.Max(1, b.Level))} are carried off.");
         }
         return sacked;
     }
@@ -672,7 +672,7 @@ public sealed class VentureSystem
             w.WorldFlags.Add(FailedNamePrefix + $"{b.Name}|{came}");
             w.Tell("warn", $"Your {b.Name} has earned nothing for {FailsAfter} years and is wound up. {came}.", "exchange:ventures");
         }
-        else if (b.SystemId.Length > 0 && w.PlanetHolder(b.SystemId) == mine) w.Log($"The {b.Name} of {owner.Name}, on a world of yours, is wound up after {FailsAfter} years without a profit.");
+        else if (b.SystemId.Length > 0 && w.PlanetHolder(b.SystemId) == mine) w.Log($"The {b.Name}{(b.Name.StartsWith(owner.Name.Replace("House ", ""), StringComparison.Ordinal) ? "" : " of " + owner.Name)}, on a world of {w.House(mine)?.Name ?? "another house"}, is wound up after {FailsAfter} years without a profit.");
     }
 
     /// <summary>Offers lapse after their year; an offer whose venture is gone or sold goes with it. Then every venture is reckoned.</summary>

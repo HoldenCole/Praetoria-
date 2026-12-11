@@ -53,10 +53,10 @@
     {
       "id": "the_debating_society",
       "title": "The Debating Society",
-      "body": "The debating society, in the old library, with a fire at one end and the benches packed. The motion this week is that the franchise of the Reach be widened. {rival.name} of {rival.house} is down to speak, and is going over {rival.his} notes with a pencil. The secretary looks along the front bench and finds you. “We're a speaker short from the floor,” the secretary says. “For or against, I don't mind which. Five minutes.” Nothing rides on it but the vote in the room. Everyone cares enormously.",
+      "body": "The debating society, in the old library, with a fire at one end and the benches packed. The motion this week is that the franchise of the Reach be widened. {rival.name} of {rival.house} is down to speak against it, and is going over {rival.his} notes with a pencil. The secretary looks along the front bench and finds you. “We're a speaker short from the floor,” the secretary says. “For or against, I don't mind which. Five minutes.” Nothing rides on it but the vote in the room. Everyone cares enormously.",
       "choices": {
         "speak_for_the_motion": "Speak for the motion, and for a wider franchise, against {rival.first}.",
-        "speak_against_it": "Speak against the motion, and against {rival.first}, as well as you can.",
+        "speak_against_it": "Speak against the motion as well, from {rival.first}'s own bench, and better than {rival.him}.",
         "second_your_rival": "Rise to second {rival.first}, to the surprise of both benches."
       }
     },

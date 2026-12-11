@@ -638,7 +638,7 @@ public class PlaythroughFixTests
         w.WorldCounters[FleetSystem.CampaignUntilKey(house.Id)] = w.Turn + 9; w.WorldFlags.Add(FleetSystem.CampaignPrefix(house.Id) + target);
         tc.Fleets.Tick(w); Assert.Equal(target, FleetSystem.CampaignTarget(w, house.Id));   // at war: the campaign stands
         w.Wars.RemoveAll(x => x.Between(house.Id, foe.Id)); Assert.Empty(w.EnemiesOf(house.Id));
-        tc.Fleets.Tick(w); Assert.Null(FleetSystem.CampaignTarget(w, house.Id)); Assert.Contains(w.History, h => h.Text.Contains("The war is over, and with it the campaign"));
+        tc.Fleets.Tick(w); Assert.Null(FleetSystem.CampaignTarget(w, house.Id)); Assert.Contains(w.History, h => h.Text.Contains($"The war with {foe.Name} is over, and with it the campaign"));   // the war named by the other side (round 3)
     }
 
     [Fact]

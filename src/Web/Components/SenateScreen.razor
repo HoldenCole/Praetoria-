@@ -435,7 +435,7 @@
                             {
                                 var rf = h.Roll.Where(x => x.Vote > 0).ToList(); var ra = h.Roll.Where(x => x.Vote < 0).ToList(); var rx = h.Roll.Where(x => x.Vote == 0).ToList(); int turned = h.Roll.Count(x => x.Mark == SenateSystem.MarkWhipped);
                                 <details class="sn-roll sn-rollcall" data-roll="@h.Id">
-                                    <summary><Icon Name="chev" Size="11" Class="flat" />Roll call<span class="ui-mute">@Counted.Houses(rf.Count) for · @Counted.Houses(ra.Count) against · @rx.Count abstained@(turned > 0 ? $" · your whips turned {turned}" : "")</span></summary>
+                                    <summary><Icon Name="chev" Size="11" Class="flat" />Roll call<span class="ui-mute">@Counted.Houses(rf.Count) for · @Counted.Houses(ra.Count) against · @rx.Count abstained@(turned > 0 ? $" · your whips moved {turned}" : "")</span></summary>
                                     @foreach (var (side, rows, word) in new[] { (1, rf, "For"), (-1, ra, "Against"), (0, rx, "Abstained") })
                                     {
                                         if (rows.Count == 0) continue;

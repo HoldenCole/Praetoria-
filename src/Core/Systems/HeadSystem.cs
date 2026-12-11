@@ -125,7 +125,8 @@ public static class HeadSystem
         string grief = old.Alive ? "" : Presentation.Ties.Grief(w, p, old);
         if (grief.Length > 0) line = grief + $" {now.Name}{(Presentation.Ties.Closest(w, p, now) is { Length: > 0 } nt ? ", " + nt + "," : "")} now leads {h.Name}.";
         if (was == 0 && grief.Length == 0 && !w.Dealings.Any(d => d.FromHouseId == h.Id || d.ToHouseId == h.Id)) return;
-        string where = $" You stand at {Counted.Figure(stands)} with {now.Name}, where {old.Name} stood at {Counted.Figure(was)} toward you.";
+        // both named once already in the line before: "the new head" and "the old", never the two names again (round 3)
+        string where = $" You stand at {Counted.Figure(stands)} with the new head, where the old stood at {Counted.Figure(was)} toward you.";
         bool stepLost = throne && Presentation.Goals.FavourStep(w) != null && was >= Presentation.Goals.FavourAt && stands < Presentation.Goals.FavourAt;
         string lost = stepLost ? $" The step of your aim, {Presentation.Goals.FavourStep(w, old)}, is undone: {now.Name} is to be won over afresh." : "";
         // told under The people in the year in brief, opening the new head's card (round 2, B-01: it was "filed under BESIDES")

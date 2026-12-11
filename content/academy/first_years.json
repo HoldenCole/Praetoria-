@@ -169,7 +169,7 @@
       "summary": "Six estates, from the Commons to the Frontier, judge your house by the laws it sets, each on a scale from −100 to 100. A loyal estate pays you a bonus; a hostile one costs you, and its people make trouble on your worlds. Changing a law costs influence, and an estate hostile in an eighth of the houses of the Reach takes its case to the Senate."
     },
     "coin": {
-      "summary": "A house lives on credits, materials, manpower and influence, from the worlds it holds and the ventures it owns. Helium-3 fuels the fleets, rare earths build the heavy hulls and isotopes arm battleships and torpedoes, and not every world has the deposits. The ledger in the House window shows every line of what comes in and goes out."
+      "summary": "A house lives on credits, materials, manpower and clout, from the worlds it holds and the ventures it owns. Helium-3 fuels the fleets, rare earths build the heavy hulls and isotopes arm battleships and torpedoes, and not every world has the deposits. The ledger in the House window shows every line of what comes in and goes out."
     },
     "fleets": {
       "summary": "A fleet's power is its hulls, weighed by their class, readiness, the admiral and veterancy, and by four things you answer for: its stance, where you command from, its supply and its crews' loyalty. The line beats the press, the press beats the skirmish, and the skirmish beats the line. A lane takes a fleet a month or six weeks, and four months where an enemy fleet lies or the region is lawless; everything else is in the Military window."

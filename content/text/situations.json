@@ -266,7 +266,7 @@
     {
       "id": "the_old_retainer",
       "title": "The Old Retainer",
-      "body": "The steward's steward, who has served {self.house} since before you were born, has asked to be let go. The asking is done standing, with a ring of keys laid on your desk, each labelled in a hand that has begun to shake. “There is a cottage by the river I have had my eye on for years,” the old retainer says. “And a friend at the capital who still owes me a favour. I could carry one last letter on the way, if the house has one.”",
+      "body": "The oldest servant of {self.house}, who has kept the household's keys for years, has asked to be let go. The asking is done standing, with a ring of keys laid on your desk, each labelled in a hand that has begun to shake. “There is a cottage by the river I have had my eye on for years,” the old retainer says. “And a friend at the capital who still owes me a favour. I could carry one last letter on the way, if the house has one.”",
       "choices": {
         "a_pension": "Pension the old retainer off to the cottage (300 credits).",
         "a_last_task": "Give the old retainer one last task: your letter to the capital."

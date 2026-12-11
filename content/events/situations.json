@@ -1787,7 +1787,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} pensioned the old retainer with a cottage and three hundred credits a year. The household saw it done."
+              "text": "{self.name} pensioned the old retainer off to a cottage by the river, with three hundred credits to go with it. The household saw it done."
             }
           ]
         },

@@ -1096,7 +1096,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} said that {asker.name} could have it for what it was worth to {asker.him}. {asker.first} paid, and did not say thank you."
+              "text": "{self.name} said that {asker.name} could have it for what it was worth to {asker.him}. {asker.first} paid, and gave no thanks."
             }
           ]
         },

@@ -127,7 +127,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} sent word to {pretender.name} of {pretender.house}: this house is with you. There is no taking that back, whichever of them sits on the throne at the end."
+              "text": "{self.name} sent word to {pretender.name} of {pretender.house}: “This house is with you.” There is no taking that back, whichever of them sits on the throne at the end."
             }
           ]
         },

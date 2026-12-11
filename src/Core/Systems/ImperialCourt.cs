@@ -80,6 +80,9 @@ public static class ImperialCourt
     public static bool IsMonarch(World w, Character? c) => c != null && Monarch(w)?.Id == c.Id;
     /// <summary>A person as the court names them: the monarch "Livia Aurelian, Empress"; anyone else by name.</summary>
     public static string Styled(World w, Character c) => IsMonarch(w, c) ? $"{c.Name}, {Pronoun.Monarch(c)}" : c.Name;
+    /// <summary>The same with the title closed by a comma, for a name a verb or a clause follows: "Livia Aurelian, Empress, thanks you",
+    /// never "Livia Aurelian, Empress thanks you" (the persona playtest, round 3).</summary>
+    public static string StyledThen(World w, Character c) => IsMonarch(w, c) ? $"{c.Name}, {Pronoun.Monarch(c)}," : c.Name;
     /// <summary>A person's station in a few words: the monarch's crown first and the career after it ("Empress, a judge by training"),
     /// anyone else their rank in their service (F-03).</summary>
     public static string Station(World w, Character c, string? rank)
@@ -226,7 +229,7 @@ public static class ImperialCourt
                     w.WorldCounters[PlaceKey(me.Id)] = place;
                     string name = PlaceName(w, me, place);
                     LifeSystem.Note(w, me, "office", $"Was made {name} by {(monarch != null ? Styled(w, monarch) : "the throne")}.");
-                    w.Tell("good", $"{(monarch != null ? Styled(w, monarch) : "The throne")} names you {name}.{(Next(w, me) is { } n ? $" The next place at court is given at a regard of {n.Regard}." : " There is no place at court above it.")}", "you", monarch?.Id ?? "");
+                    w.Tell("good", $"{(monarch != null ? StyledThen(w, monarch) : "The throne")} names you {name}.{(Next(w, me) is { } n ? $" The next place at court is given at a regard of {n.Regard}." : " There is no place at court above it.")}", "you", monarch?.Id ?? "");
                 }
                 break;
             case ListId:
@@ -255,15 +258,15 @@ public static class ImperialCourt
 
     /// <summary>The player has voted on a motion the throne's own house moved (SenateSystem, at the count): the monarch's regard moves, and
     /// {he} says so. A close vote is felt half again as much.</summary>
-    public static void Voted(World w, Motion m, string? mine, bool cast, bool close)
+    public static void Voted(World w, Motion m, string? mine, bool cast, bool close, string name = "")
     {
         if (!cast || mine == null || !AtCourt(w, out var me, out var monarch) || m.ProposerHouseId != monarch.HouseId || !m.Votes.TryGetValue(mine, out int vote) || vote == 0) return;
         int by = vote > 0 ? ThanksRegard : AngerRegard; if (close) by = by * 3 / 2;
-        RegardBook.Move(w, monarch.Id, me.Id, by, RegardBook.Vote, deed: $"Your vote {(vote > 0 ? "for" : "against")} {Counted.The(m.Said.Length > 0 ? m.Said : m.Kind)}, year {w.Turn}.");
+        RegardBook.Move(w, monarch.Id, me.Id, by, RegardBook.Vote, deed: $"Your vote {(vote > 0 ? "for" : "against")} the throne's {(name.StartsWith("the ", StringComparison.Ordinal) ? name[4..] : name.Length > 0 ? name : "motion")}, year {w.Turn}.");   // the motion's name, never its whole sentence (round 3: "send it., year 2")
         string what = m.Said.Length > 0 ? m.Said.TrimEnd('.') : "the throne's motion";
         w.Tell(vote > 0 ? "good" : "warn", vote > 0
-            ? $"{Styled(w, monarch)} thanks you for your vote{(close ? ", in a count that close," : "")} for {Pronoun.His(monarch)} house's motion ({what}): {Pronoun.His(monarch)} regard of you rises {by}."
-            : $"{Styled(w, monarch)} has heard how you voted{(close ? ", in a count that close," : "")} on {Pronoun.His(monarch)} house's motion ({what}), and is angered: {Pronoun.His(monarch)} regard of you falls {-by}.", "relations", monarch.Id);
+            ? $"{StyledThen(w, monarch)} thanks you for your vote{(close ? ", in a count that close," : "")} for {Pronoun.His(monarch)} house's motion ({what}): {Pronoun.His(monarch)} regard of you rises {by}."
+            : $"{StyledThen(w, monarch)} has heard how you voted{(close ? ", in a count that close," : "")} on {Pronoun.His(monarch)} house's motion ({what}), and is angered: {Pronoun.His(monarch)} regard of you falls {-by}.", "relations", monarch.Id);
     }
 
     // ---------------- the rank the throne grants (F-01) ----------------

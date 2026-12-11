@@ -35,7 +35,10 @@ parentage says "the only child of the late Aulus and Livia Vega".
   equal to three plus what they already know of it (to three more). Subjects lead to the three services.
 - **Events.** Three a term from the register's own set, answered like any report.
 - **The order of merit.** The cadet's score is standing twice plus every mark. Each classmate gains five to nine a
-  term by a hash. Place is one more than the classmates who outscore you.
+  term by a hash. Place is one more than the classmates who outscore you. Mid-term the screen shows the order as it was
+  posted when the term opened (`AcademyState.Opening`), place and score both: the term's marks and the year's gains come in
+  together at its close, so a live count would set the cadet's standing gains against classmates' not yet counted, and the
+  header would say 4th while the report card said "10th of 12, as before". The screen calls it a score, never marks.
 - **Passing out.** After the fourth term the cadet is seventeen, commissioned at the first rung of the service they
   asked for (`ChooseServiceCommand`) or the one they read most. First of the year lifts the house's legitimacy by
   three; the top third pass with honours. Classmates still at rank zero are commissioned too. The next `BeginTurn` is

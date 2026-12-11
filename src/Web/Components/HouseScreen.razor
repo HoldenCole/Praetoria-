@@ -417,7 +417,7 @@
                 ssteps.Add(("Opened year I at", "What the treasury held as year I opened, before anything you did in it", 0, st.Opened, "close"));
                 long slo = Math.Min(0, ssteps.Min(x => Math.Min(x.from, x.to))), shi = Math.Max(1, ssteps.Max(x => Math.Max(x.from, x.to))); double sspan = Math.Max(1, shi - slo);
                 <div data-start="@st.Opened" data-start-turn="@st.Turn" data-start-sum="@(st.Made + st.Given.Sum(x => x.By) + st.Ledger.Sum(x => x.By) + st.Rest)">
-                <Section Title="The start" Info="Where the treasury you opened year I with came from: what the house was made with, what the start gave it besides, and the turn that opened year I, which booked the first year's income from the worlds, ventures and provinces as every turn does. From year II this place shows last year's accounts.">
+                <Section Title="The start" Info="Where the treasury you opened year I with came from: what the house was made with, what the start gave it besides, and the turn that opened year I, which booked the first year's income from the worlds, ventures and provinces as every turn of the year does. From year II this place shows last year's accounts.">
                     <Right><span>@YearInBrief.SaysAt(Resource.Credits, st.Made) to <b>@YearInBrief.SaysAt(Resource.Credits, st.Opened)</b></span></Right>
                     <ChildContent>
                     <div class="hs-fall">

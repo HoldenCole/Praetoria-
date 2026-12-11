@@ -209,7 +209,7 @@ public static partial class YearMoments
             {
                 // the reason in words, the biggest the record keeps (round 2, B-08: "the one thing missing is the reason: neither card says I
                 // convicted him twelve years ago")
-                Why = grudge.Length > 0 ? grudge.Replace(" has not forgotten", " never forgot").Replace(" is the whip", " was the whip").Replace(" counts your slights", " counted your slights").Replace(" has slighted you", " slighted you").Replace("and has never once said why", "and never once said why").Replace(" resents", " resented").Replace(" thinks ill", " thought ill")
+                Why = grudge.Length > 0 ? grudge.Replace(" has not forgotten", " never forgot").Replace(" is the whip", " was the whip").Replace(" counts your slights", " counted your slights").Replace(" has slighted you", " slighted you").Replace("and has never once said why", "and never once said why").Replace(" thinks the less of you", " thought the less of you").Replace(" resents", " resented").Replace(" thinks ill", " thought ill")
                     + (reason.StartsWith("whom you", StringComparison.Ordinal) ? $" {Cap(reason.Replace("whom you", "You"))}." : "")
                     : reason.Length > 0 ? $"{foe.Name}, {reason}, was the worst enemy you had in the Reach." : $"{foe.Name} was the worst enemy you had in the Reach.",
                 Seq = DiedSeq(w, foe),

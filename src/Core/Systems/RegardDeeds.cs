@@ -27,7 +27,7 @@ public static class RegardDeeds
         "{By} called {to} a clerk's child in the hearing of the Senate's ushers. “One can always tell,” {he} said. “It is the cuffs.”",
         "{By} turned away from {to} on the Senate's steps, before witnesses. “I thought I saw somebody,” {he} said to {his} secretary. “I was wrong.”",
         "{By} toasted everyone at the table but {to}. “To the houses that matter,” {he} said, and sat down.",
-        "{By} spread word of {to's} debts all over the capital. “Lend them nothing,” {he} told a banker of the Concourse, “and tell your friends.”",
+        "{By} spread a tale of {to's} debts all over the capital, true or not. “Lend them nothing,” {he} told a banker of the Concourse, “and tell your friends.”",
         "{By} repeated a cruel joke about {to's} family at the baths. “It is not mine,” {he} said. “I only tell it better.”",
         "{By} cut {to} dead at the games. “I don't believe we have met,” {he} said to the box at large.",
         "{By} asked after {to's} health in the Senate's hall, loudly, as one asks after an invalid. “You look tired,” {he} said. “Is the house too much for you?”",
@@ -147,6 +147,20 @@ public static class RegardDeeds
         return template.Replace("{By}", byYou ? "You" : by.Name).Replace("{by's}", byYou ? "your" : by.Name + "'s").Replace("{by}", byYou ? "you" : by.Name)
             .Replace("{to's}", toYou ? "your" : to.Name + "'s").Replace("{to}", toYou ? "you" : to.Name)
             .Replace("{he}", byYou ? "you" : Pronoun.He(by)).Replace("{him}", byYou ? "you" : Pronoun.Him(by)).Replace("{his}", byYou ? "your" : Pronoun.His(by));
+    }
+
+    /// <summary>A deed as the chronicle writes it, in the third person: "you" and "your" are the player, by name ("Lucan Corwin cut Marcus
+    /// Vega dead at the games"; persona playtest, round 3: the record said "cut you dead"). A deed is a sentence in the past tense with the
+    /// player in it at most once as "you", so the name stands in its place with no verb to mend.</summary>
+    public static string Named(World w, string deed)
+    {
+        if (w.Protagonist is not { } p) return deed;
+        return System.Text.RegularExpressions.Regex.Replace(deed, @"\b(You|you|Your|your|Yourself|yourself)\b", m => m.Value switch
+        {
+            "You" or "you" => p.Name,
+            "Yourself" or "yourself" => Pronoun.Himself(p),
+            _ => p.Name + "'s",
+        });
     }
 
     /// <summary>Whether a deed between the two touches the player's house, and so goes into the chronicle.</summary>

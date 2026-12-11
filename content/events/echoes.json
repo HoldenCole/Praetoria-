@@ -437,7 +437,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} offered {rival.name} of {rival.house} what the broken coalition could not: a place. Yesterday's organiser-against-you became today's reluctant client. Mercy, {era:in the Senate|at court}, is just leverage with better manners."
+              "text": "{self.name} offered {rival.name} of {rival.house} what the broken coalition could not: a place. Yesterday's organiser against {self.house} became today's reluctant client. Mercy, {era:in the Senate|at court}, is just leverage with better manners."
             }
           ]
         },

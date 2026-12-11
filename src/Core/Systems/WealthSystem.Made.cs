@@ -257,7 +257,7 @@ public static partial class WealthSystem
             a.Treasury.Credits -= PlateValue;
             w.Heirlooms.Add(new Heirloom { Id = $"gift_{a.Id}_{to.HouseId}_{w.Turn:D4}", Name = $"the {Bare(a)} gift", Kind = Plate, HolderId = to.Id, OfHouseId = to.HouseId, FromHouseId = a.Id, Value = PlateValue });
             Regard(w, to, head, MendRegard); Regard(w, head, to, MendRegard); Count(w, MendKey);
-            if (to.HouseId == mine) { Mark(w, MendFlag); head.Flags.Add(MendChar); w.Log($"{head.Name} of {a.Name} sends you a gift, unasked. There has been ill feeling, and this is meant to end it."); }
+            if (to.HouseId == mine) { Mark(w, MendFlag); head.Flags.Add(MendChar); w.Log($"{head.Name} of {a.Name} sends {to.Name} a gift, unasked. There has been ill feeling, and this is meant to end it."); }
         }
     }
 
@@ -405,7 +405,8 @@ public static partial class WealthSystem
             DealingsSystem.Remember(w, kept ? DealingsSystem.FavourKeptKind : DealingsSystem.FavourBrokenKind, mine!, proposer.Id);
             w.Tell(kept ? "good" : "warn", kept ? $"{proposer.Name} called in the favour you owed it on its motion, and you voted for it. The account is even, and its head thinks {FavourKept:+0;−0;0} of you."
                 : $"{proposer.Name} called in the favour you owed it on its motion, and you did not vote for it. Its head thinks {-FavourBroken:+0;−0;0} of you.", "houses", proposer.Id);
-            w.Log(kept ? $"{proposer.Name} called in the favour your house owed it, and you voted for its motion. The account is even." : $"{proposer.Name} called in the favour your house owed it, and you did not vote for its motion. {theirs?.Name ?? "Its head"} will remember it.");
+            string ours = w.House(mine!)?.Name ?? "the house";
+            w.Log(kept ? $"{proposer.Name} called in the favour {ours} owed it, and got the vote it was owed. The account is even." : $"{proposer.Name} called in the favour {ours} owed it, and did not get the vote it was owed. {theirs?.Name ?? "Its head"} will remember it.");   // the debtor named once (round 3)
         }
     }
 
@@ -481,7 +482,7 @@ public static partial class WealthSystem
             a.Treasury.Credits -= FavourCost;
             w.Heirlooms.Add(new Heirloom { Id = $"gift_{a.Id}_{to.HouseId}_{w.Turn:D4}o", Name = $"the {Bare(a)} orrery", Kind = Orrery, HolderId = to.Id, OfHouseId = to.HouseId, FromHouseId = a.Id, Value = OrreryValue });
             Regard(w, to, head, FavourRegard, cause: RegardBook.Favour); Regard(w, head, to, FavourRegard, cause: RegardBook.Favour); Owe(w, to.HouseId, a.Id); Count(w, FavourGiftsKey);
-            if (to.HouseId == mine) { Mark(w, AsksFavourFlag); head.Flags.Add(AsksFavourChar); w.Log($"{head.Name} of {a.Name} sends you an orrery. {a.Name} has a motion before the Senate."); }
+            if (to.HouseId == mine) { Mark(w, AsksFavourFlag); head.Flags.Add(AsksFavourChar); w.Log($"{head.Name} of {a.Name} sends {to.Name} an orrery. {a.Name} has a motion before the Senate."); }
         }
     }
 
