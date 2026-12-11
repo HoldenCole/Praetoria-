@@ -32,8 +32,10 @@
 .hu-win .ui-table.standings { table-layout: fixed; width: 100%; }
 .hu-win .ui-table.standings th.hu-c-hn { width: auto; }
 .hu-win .ui-table.standings .hu-c-rank { width: 6.6rem; } .hu-win .ui-table.standings .hu-c-worlds, .hu-win .ui-table.standings .hu-c-n, .hu-win .ui-table.standings .hu-c-seats { width: 4rem; }
-.hu-win .ui-table.standings .hu-c-wealth { width: 7.6rem; white-space: nowrap; } .hu-wnum { font-variant-numeric: tabular-nums; margin-right: .4rem; } .hu-win .ui-table.standings .hu-c-ord { width: 4.8rem; } .hu-win .ui-table.standings .hu-c-to { width: 4.4rem; }
+.hu-win .ui-table.standings .hu-c-wealth { width: 9.8rem; white-space: nowrap; } .hu-wnum { font-variant-numeric: tabular-nums; margin-right: .4rem; } .hu-win .ui-table.standings .hu-c-ord { width: 4.8rem; } .hu-win .ui-table.standings .hu-c-to { width: 4.4rem; }
 .hu-win .ui-table.standings th.hu-bench { width: 9rem; }
+/* the wealth cell holds its figure and its four marks ("about 24,000" and the marks are 126px, a figure of six places 134px): at 7.6rem the
+   marks ran under the next column's glyphs (the QA review of the standings) */
 .hu-win .ui-table.standings td.hn { overflow: hidden; } .hu-win .ui-table.standings td.hn .hu-hn { max-width: 100%; } .hu-win .ui-table.standings td.hn b { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .hu-win .ui-table.standings td.hu-c-rank { overflow: hidden; text-overflow: ellipsis; }
 .hu-hw { display: inline; }
@@ -131,14 +133,16 @@ div.hu-good { padding: .5333rem var(--yg-r) .4rem var(--yg-l); border-bottom: 1p
 @container hw (max-width: 60rem) {
   .hu-win .hu-bench { display: none; }
   /* the column's head says "House", so a name is its own word and keeps to one line beside its marks (the persona loop, round 2, N-18:
-     "House Serval" wrapped beside the YOU chip when no other name did); the word stays in the text for the scripts and a reader */
-  .hu-win .ui-table.standings .hu-hw { display: inline-block; width: 0; overflow: hidden; vertical-align: bottom; }
+     "House Serval" wrapped beside the YOU chip when no other name did); the word stays in the text for the scripts and a reader. It is
+     an inline of no size, not an inline-block of no width: the name's two-line box (-webkit-box) set a box of its own on a line of its
+     own, and every name dropped under its row (the QA review of the standings) */
+  .hu-win .ui-table.standings .hu-hw { display: inline; font-size: 0; }
 }
 @container hw (max-width: 46rem) { .hu-win .ui-table.standings .hu-c-seats { display: none; } }
 @container hw (max-width: 42rem) {
   .hu-win .ui-table.standings .hu-c-worlds { display: none; }
   .hu-win .ui-table.standings .hu-c-rank { width: 5.6rem; }
-  .hu-hw { display: inline-block; width: 0; overflow: hidden; vertical-align: bottom; }   /* still in the text, for the scripts and a reader */
+  .hu-hw { display: inline; font-size: 0; }   /* still in the text, for the scripts and a reader */
   .hu-mark.you { padding: 0 .2rem; }
 }
 @container hw (max-width: 52rem) {
@@ -146,6 +150,10 @@ div.hu-good { padding: .5333rem var(--yg-r) .4rem var(--yg-l); border-bottom: 1p
   .hu-bar { display: none; }
   .hu-win .ui-table.standings td, .game .win-body .hu-win .ui-table th { padding: 0 .3333rem; }
   .game .win-body .hu-win .ui-table th { letter-spacing: .04em; }
+  /* with no bars the hulls, the seats and the feeling to you are figures of a few places under a short head: they give the wealth cell
+     the room it took, so a name keeps to one line beside its arms (House Castellan and the YOU chip, 143px, at 1600 wide) */
+  .hu-win .ui-table.standings .hu-c-n, .hu-win .ui-table.standings .hu-c-seats { width: 3.4rem; }
+  .hu-win .ui-table.standings .hu-c-to { width: 3.8rem; }
   .hu-win .hu-tier { letter-spacing: .04em; }
   .hu-head .ui-facts { grid-template-columns: max-content; gap: .2rem; }
   .hu-head .ui-facts > .hu-fx2 { display: none; }

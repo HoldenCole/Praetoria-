@@ -100,7 +100,7 @@
         else
         {
             <Section Title="Goods" Count="@goods.Count.ToString()" Info="@MovesAPrice">
-                <Right><span title="@($"{tt.Says()}\n{tt.Terms}")">@Cap(terms) · <b>@mk.SpreadPct%</b> spread · you pay <b>@(tt.BuyPct == 0 ? "0" : Signed(tt.BuyPct))%</b>, get <b>@Signed(tt.SellPct)%</b></span></Right>
+                <Right><span class="ex-terms" title="@($"{tt.Says()}\n{tt.Terms}")">@Cap(terms) · <b>@mk.SpreadPct%</b> spread · you pay <b>@(tt.BuyPct == 0 ? "0" : Signed(tt.BuyPct))%</b>, get <b>@Signed(tt.SellPct)%</b></span></Right>
                 <ChildContent>
                 <div class="ex-goods">
                     <DataTable Class="ex-table" data-goods-table="1">

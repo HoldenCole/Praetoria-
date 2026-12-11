@@ -209,7 +209,7 @@ public static class OverTime
         var years = YearsOf(w, houses.Select(h => a.Line(AnnalsSystem.House(h.Id, AnnalsSystem.WealthKey))));
         var lines = houses.Select(h => new ChartLine(h.Id, h.Id == mine ? "Your house" : h.Name, h.Id == mine ? Yours : h.AccentColor, Values(years, a.Line(AnnalsSystem.House(h.Id, AnnalsSystem.WealthKey)), h.Id == mine ? exact / (double)Money.PerUnit : h.Wealth, 1, w))).ToList();
         var rank = a.Line(AnnalsSystem.House(mine, AnnalsSystem.Rank));
-        var notes = years.Select(y => y == w.Turn ? $"As the table ranks them: your house is {Ordinal(rankNow)} of {TheHouses.Count(w)}." : rank?.At(y) is int r ? $"Your house was {Ordinal(r)} richest as year {y} ended." : "").ToList();
+        var notes = years.Select(y => y == w.Turn ? $"As the table ranks them: your house is {Ordinal(rankNow)} of {TheHouses.Count(w)}." : rank?.At(y) is int r ? $"Your house was {Counted.Richest(r)} as year {y} ended." : "").ToList();
         return new ChartData(years, lines, Wars(w, years, c.Nations), Array.Empty<ChartMark>(), notes, "credits", true);
     }
 

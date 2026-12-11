@@ -398,7 +398,10 @@ div.hs-buy { display: block; margin: 0; }   /* the WealthPanel's buy row only: t
 .hs-led-neg i.once { background: repeating-linear-gradient(135deg, #c4472f 0 4px, #8e2c1b 4px 7px); opacity: .85; }
 .hs-led-src.end { grid-column: 1; font-weight: 600; color: var(--brass-ink); cursor: help; margin-top: .4rem; padding-top: .5333rem; border-top: 1px solid rgba(201,162,74,.45); }
 .hs-led-src.end.bad { color: #f6c9bd; }
-.hs-led-end-n { grid-column: 2 / 4; margin-top: .4rem; padding-top: .5333rem; border-top: 1px solid rgba(201,162,74,.45); font: 400 .9333rem/1.2 var(--f-ui); color: var(--ink-mute); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: .8rem; }
+/* the year's end: the sum written out reads whole, on a second line where it must (the QA review: "+2,550 in the year a..."); the three
+   cells stretch to the tallest, so the rule over them stays one line */
+.hs-led-end-n { grid-column: 2 / 4; align-self: stretch; display: flex; align-items: center; justify-content: flex-end; margin-top: .4rem; padding-top: .5333rem; border-top: 1px solid rgba(201,162,74,.45); font: 400 .9333rem/1.3 var(--f-ui); color: var(--ink-mute); text-align: right; text-wrap: balance; padding-right: .8rem; }
+.hs-led-src.end { align-self: stretch; }
 .hs-led-amt.end { margin-top: .4rem; padding-top: .5333rem; border-top: 1px solid rgba(201,162,74,.45); font-size: 1.0667rem; color: var(--brass-hi); align-self: stretch; display: flex; align-items: center; justify-content: flex-end; }
 /* last year as a waterfall: a label, a track on which each bar starts where the last ended, the figure */
 .hs-fall { padding: .6667rem var(--hs-gut-r) .2667rem var(--hs-gut-l); display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 2fr) 5.4667rem; row-gap: .4667rem; align-items: center; }

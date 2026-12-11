@@ -58,7 +58,8 @@
     {
         new("estates", "Estates", "three-friends", hostile.Count > 0 ? hostile.Count.ToString() : "", hostile.Count > 0, Tip: "The estates: how each thinks of the house, where the laws are taking it, and what would warm it"),
         new("yours", "Your laws", "scales", held.Count.ToString(), Tip: "The laws in your gift, what lies beyond it, and the law of single worlds"),
-        new("reach", "The Reach", "columns", carried > 0 ? carried.ToString() : "", Hidden: ch?.Reach is not { Count: > 0 }, Tip: "The law of the Reach: who set each law, and where it stands"),
+        // the badge counts the tab's list, as "Your laws" does: the laws of the Reach, the header's "Reach laws" and the section's count (the QA review: "The Reach 4" counted the Acts carried, which nothing on the page said)
+        new("reach", "The Reach", "columns", reachLaws > 0 ? reachLaws.ToString() : "", Hidden: ch?.Reach is not { Count: > 0 }, Tip: "The law of the Reach: who set each law, and where it stands"),
         new("edicts", "Edicts", "scroll-quill", edictsHere > 0 ? edictsHere.ToString() : "", Tip: "Edicts: decrees in force that touch your house, and what you may decree")
     };
 }

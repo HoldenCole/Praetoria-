@@ -25,8 +25,8 @@
             var mh = w.House(mentor.HouseId);
             <Row Name="@mentor.Name" SubText="@($"of {mh?.Name} · {Rank(mentor)} · {Best(mentor)} · {Years(w.Turn - p.JoinedTurn)}")" data-mentor="@mentor.Id">
                 <Picture><Portrait Id="@mentor.Id" Name="@mentor.Name" Sex="@mentor.Sex" Age="@mentor.Age" Accent="@(mh?.AccentColor ?? "#888")" Size="46" Height="56" /></Picture>
-                <NameExtra><span class="hs-tag gold">has you under their wing</span></NameExtra>
-                <Action><Plate Label="Leave them" Small="true" Tip="You leave their wing. They teach you nothing more." OnClick="() => G.Execute(new MentorCommand(pid, string.Empty))" /></Action>
+                <NameExtra><span class="hs-tag gold">@($"has you under {Pronoun.His(mentor)} wing")</span></NameExtra>
+                <Action><Plate Label="@($"Leave {Pronoun.Him(mentor)}")" Small="true" Tip="@($"You leave {Pronoun.His(mentor)} wing. {Pronoun.HeCap(mentor)} {Pronoun.Verb(mentor, "teach", "teaches")} you nothing more.")" OnClick="() => G.Execute(new MentorCommand(pid, string.Empty))" /></Action>
             </Row>
         }
         else
@@ -37,7 +37,7 @@
                 <Row Name="@sx.Name" SubText="@($"{Rank(sx)} · of {sh?.Name} · {Best(sx)}")">
                     <Picture><Portrait Id="@sx.Id" Name="@sx.Name" Sex="@sx.Sex" Age="@sx.Age" Accent="@(sh?.AccentColor ?? "#888")" Size="46" Height="56" /></Picture>
                     <Cells><span class="ui-cell @(reg > 20 ? "ui-up" : reg < -20 ? "ui-down" : "")" title="@RegardWhy.Card(w, sx.Id, pid, c)" data-regard="@reg">@Fig(reg)<small>&nbsp;regard</small></span></Cells>
-                    <Action><Plate Label="Ask them" Small="true" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="false" Need="@(no ?? "")" Tip="@($"[open-book] Ask {sx.Name} to take you under {Pronoun.His(sx)} wing\n{Pronoun.HeCap(sx)} would teach you what {Pronoun.He(sx)} {Pronoun.Is(sx)} best at: {Best(sx)}.")" OnClick="() => G.Execute(new MentorCommand(pid, sid))" /></Action>
+                    <Action><Plate Label="@($"Ask {Pronoun.Him(sx)}")" Small="true" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="false" Need="@(no ?? "")" Tip="@($"[open-book] Ask {sx.Name} to take you under {Pronoun.His(sx)} wing\n{Pronoun.HeCap(sx)} would teach you what {Pronoun.He(sx)} {Pronoun.Is(sx)} best at: {Best(sx)}.")" OnClick="() => G.Execute(new MentorCommand(pid, sid))" /></Action>
                 </Row>
             }
         }
@@ -51,16 +51,16 @@
         @foreach (var f in found)
         {
             string fid = f.Id; int regard = Opinion.Of(w, f.Id, pid); var born = w.House(f.BornHouseId);
-            string bornSays = born == null ? "the house of their birth is gone" : HouseholdSystem.HomeOf(w, f) == null ? "cast out of " + born.Name : "born to " + born.Name;
+            string bornSays = born == null ? $"the house of {Pronoun.His(f)} birth is gone" : HouseholdSystem.HomeOf(w, f) == null ? "cast out of " + born.Name : "born to " + born.Name;
             var adopt = new HouseholdCommand(pid, HouseholdCommand.Adopt, fid).Refusal(G.Ctx); var release = new HouseholdCommand(pid, HouseholdCommand.Release, fid).Refusal(G.Ctx);
-            <Row Name="@f.Name" SubText="@($"{f.Age}, {Rank(f)} · {Best(f)} · {bornSays} · {Years(w.Turn - f.JoinedTurn)} with you{(f.MentorId == pid ? " · you are bringing them on" : "")}")" data-found-person="@f.Id">
+            <Row Name="@f.Name" SubText="@($"{f.Age}, {Rank(f)} · {Best(f)} · {bornSays} · {Years(w.Turn - f.JoinedTurn)} with you{(f.MentorId == pid ? $" · you are bringing {Pronoun.Him(f)} on" : "")}")" data-found-person="@f.Id">
                 <Picture><Portrait Id="@f.Id" Name="@f.Name" Sex="@f.Sex" Age="@f.Age" Accent="@(born?.AccentColor ?? house.AccentColor)" Size="46" Height="56" /></Picture>
                 <NameExtra><span class="hs-tag">@HouseholdSystem.KindName(HouseholdSystem.KindOf(f))</span></NameExtra>
                 <Cells><span class="ui-cell @(regard >= 30 ? "ui-up" : regard < 0 ? "ui-down" : "")" title="@RegardWhy.Card(w, f.Id, pid, c)" data-regard="@regard">@Fig(regard)</span></Cells>
                 <Action><span class="hs-acts">
-                    @if (f.Age >= 16) { <Plate Label="Adopt" Small="true" CostIcon="public-speaker" CostText="@HouseholdSystem.AdoptInfluence.ToString()" Locked="@(adopt != null)" Disabled="@(adopt != null)" ShowNeed="false" Need="@(adopt ?? "")" Tip="@("[family-tree] Adopt as an heir\nThey take your name and stand in the line as your child. Your grown children by blood will not thank you.")" OnClick="() => G.Execute(new HouseholdCommand(pid, HouseholdCommand.Adopt, fid))" /> }
-                    else { <span class="hs-mute-s" title="@($"At {Counted.Word(DynastySystem.AgeOfMajority)} they choose whether to stay")">at @Counted.Word(DynastySystem.AgeOfMajority) they choose</span> }
-                    <Plate Label="Send them home" Small="true" Locked="@(release != null)" Disabled="@(release != null)" ShowNeed="false" Need="@(release ?? "")" Tip="They go back to the house of their birth, and think the worse of you." OnClick="() => G.Execute(new HouseholdCommand(pid, HouseholdCommand.Release, fid))" />
+                    @if (f.Age >= 16) { <Plate Label="Adopt" Small="true" CostIcon="public-speaker" CostText="@HouseholdSystem.AdoptInfluence.ToString()" Locked="@(adopt != null)" Disabled="@(adopt != null)" ShowNeed="false" Need="@(adopt ?? "")" Tip="@($"[family-tree] Adopt as an heir\n{Pronoun.HeCap(f)} {Pronoun.Verb(f, "take", "takes")} your name and {Pronoun.Verb(f, "stand", "stands")} in the line as your child. Your grown children by blood will not thank you.")" OnClick="() => G.Execute(new HouseholdCommand(pid, HouseholdCommand.Adopt, fid))" /> }
+                    else { <span class="hs-mute-s" title="@($"At {Counted.Word(DynastySystem.AgeOfMajority)} {Pronoun.He(f)} {Pronoun.Verb(f, "choose", "chooses")} whether to stay")">@($"at {Counted.Word(DynastySystem.AgeOfMajority)} {Pronoun.He(f)} {Pronoun.Verb(f, "choose", "chooses")}")</span> }
+                    <Plate Label="@($"Send {Pronoun.Him(f)} home")" Small="true" Locked="@(release != null)" Disabled="@(release != null)" ShowNeed="false" Need="@(release ?? "")" Tip="@($"{Pronoun.HeCap(f)} {Pronoun.Verb(f, "go", "goes")} back to the house of {Pronoun.His(f)} birth, and {Pronoun.Verb(f, "think", "thinks")} the worse of you.")" OnClick="() => G.Execute(new HouseholdCommand(pid, HouseholdCommand.Release, fid))" />
                 </span></Action>
             </Row>
         }
@@ -69,12 +69,12 @@
             var who = w.Char(pe.PersonId); if (who == null) continue; var wh = w.House(who.HouseId); string wid = who.Id; string kind = pe.As;
             var take = new HouseholdCommand(pid, HouseholdCommand.TakeIn, wid, kind).Refusal(G.Ctx); int waits = HouseholdSystem.PetitionYears - (w.Turn - pe.Since);
             string asks = kind == HouseholdSystem.Ward ? $"{wh?.Name} asks you to take {who.Name} as a ward" : $"{who.Name} of {wh?.Name} asks for a place in your household";
-            <Row Class="incoming" Name="@who.Name" SubText="@($"{asks} · {who.Age}, {Rank(who)} · {Best(who)} · {(waits <= 1 ? "this is the last year they will wait" : $"they will wait {waits} more years")}")" Tip="@asks" data-petition-person="@who.Id">
+            <Row Class="incoming" Name="@who.Name" SubText="@($"{asks} · {who.Age}, {Rank(who)} · {Best(who)} · {(waits <= 1 ? $"this is the last year {Pronoun.He(who)} will wait" : $"{Pronoun.He(who)} will wait {waits} more years")}")" Tip="@asks" data-petition-person="@who.Id">
                 <Picture><Portrait Id="@who.Id" Name="@who.Name" Sex="@who.Sex" Age="@who.Age" Accent="@(wh?.AccentColor ?? "#888")" Size="46" Height="56" /></Picture>
                 <NameExtra><span class="hs-tag warn">asks</span></NameExtra>
                 <Action><span class="hs-acts">
-                    <Plate Label="Take them in" Small="true" Primary="false" CostIcon="public-speaker" CostText="@HouseholdSystem.TakeInInfluence.ToString()" Locked="@(take != null)" Disabled="@(take != null)" ShowNeed="false" Need="@(take ?? "")" Tip="@asks" OnClick="() => G.Execute(new HouseholdCommand(pid, HouseholdCommand.TakeIn, wid, kind))" />
-                    <Plate Label="There is no place" Small="true" Tip="Turn them away" OnClick="() => G.Execute(new HouseholdCommand(pid, HouseholdCommand.Decline, wid))" />
+                    <Plate Label="@($"Take {Pronoun.Him(who)} in")" Small="true" Primary="false" CostIcon="public-speaker" CostText="@HouseholdSystem.TakeInInfluence.ToString()" Locked="@(take != null)" Disabled="@(take != null)" ShowNeed="false" Need="@(take ?? "")" Tip="@asks" OnClick="() => G.Execute(new HouseholdCommand(pid, HouseholdCommand.TakeIn, wid, kind))" />
+                    <Plate Label="There is no place" Small="true" Tip="@($"Turn {Pronoun.Him(who)} away")" OnClick="() => G.Execute(new HouseholdCommand(pid, HouseholdCommand.Decline, wid))" />
                     @* a standing no at the door (docs/QOL_PLAYTEST.md, item 16) *@
                     <Plate Label="Not for ten years" Small="true" data-decline-ten="@wid" Tip="@($"No place, for ten years\nTurn {Pronoun.Him(who)} away, and nobody else asks for a place in the household for {HouseholdSystem.DoorShutYears} years. You can open the door again here.")" OnClick="() => G.Execute(new HouseholdCommand(pid, HouseholdCommand.DeclineTen, wid))" />
                     <Plate Label="Never a place" Small="true" data-decline-never="@wid" Tip="@($"Never a place\nTurn {Pronoun.Him(who)} away, and nobody asks for a place in the household again. You can open the door again here.")" OnClick="() => G.Execute(new HouseholdCommand(pid, HouseholdCommand.DeclineNever, wid))" />

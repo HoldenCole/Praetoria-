@@ -95,30 +95,33 @@
 .es2-val small.up { color: var(--good); } .es2-val small.down { color: #ef8a74; }
 .es2-val small.down .icon { transform: rotate(90deg); } .es2-val small.up .icon { transform: rotate(-90deg); }
 /* the second line: the mood (cut short with its whole sentence in the tooltip) and the step, which always stays on this line. The step is
-   of one width on every row, the gain right-aligned in its own column before a plate of fixed width, so the figures and the plates line up. */
+   of one width on every row, the gain right-aligned in its own column before a plate of fixed width, so the figures and the plates line up.
+   The plate is as wide as the longest step it can name with its cost and the cost's word ("Customary peace 2 influence", 252px): at
+   12.5rem the plates read "2 influenc" (the QA review), and the mood beside it is the line that gives way, whole in its tooltip. */
 .es2-l2 { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: .8rem; min-height: 1.8667rem; min-width: 0; }
 .es2-note { min-width: 0; font: 400 .9333rem/1.3 var(--f-ui); color: var(--ink-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .es2-mood { color: var(--ink); font-weight: 500; }
 .es2-pet { display: inline-flex; align-items: center; gap: .3rem; margin-left: .4rem; color: var(--warn); }
-.es2-step { display: grid; grid-template-columns: 2.6667rem 12.5333rem; align-items: center; column-gap: .5333rem; justify-self: end; white-space: nowrap; }
+.es2-step { display: grid; grid-template-columns: 2.6667rem 17rem; align-items: center; column-gap: .5333rem; justify-self: end; white-space: nowrap; }
 .es2-gain { justify-self: end; font: 600 1rem/1 var(--f-ui); font-variant-numeric: tabular-nums lining-nums; cursor: help; }
 .es2-step .ui-plate-wrap { display: flex; min-width: 0; }
 .es2-step .ui-btn.sm.es2-pl { width: 100%; height: 1.8667rem; justify-content: flex-start; }
 .es2-step .ui-btn.es2-pl .ui-cost { margin-left: auto; }
 .es2-step .ui-btn.off .ui-cost { color: var(--warn); }
-.es2-none { display: block; width: 15.7333rem; text-align: right; font: italic 400 .9333rem/1 var(--f-ui); color: var(--ink-mute); cursor: help; }
+.es2-none { display: block; width: 20.2rem; text-align: right; font: italic 400 .9333rem/1 var(--f-ui); color: var(--ink-mute); cursor: help; }
 @container lw (max-width: 46rem) {
   .es2-l1 { grid-template-columns: 7.6rem minmax(0, 1fr) 4.5333rem; column-gap: .6667rem; }
   .es2-nm { font-size: .9333rem; }
   .lw-key .lw-long { display: none; } .lw-key .lw-short { display: inline-flex; }
-  .es2-step { grid-template-columns: 2.4rem 11.3333rem; }
-  .es2-none { width: 14.2667rem; }
+  .es2-step { grid-template-columns: 2.4rem 17rem; }
+  .es2-none { width: 19.9333rem; }
 }
 
-/* ---- a law: ONE row of 58px. Its glyph in a socket; its name, who sets it and a quiet status on one line; under them its options as a
-   ladder. The ladder is one recessed track; each option a plate of one line (a word or two, the marks of the estates that would warm or
-   cool to it, and the cost of moving there in a slot of its own), a small step between each, sized to its words so no two rows line up
-   into a table. The plate in force stands raised out of the track, lit in brass with a diamond stud and "In force". ---- */
+/* ---- a law: ONE row. Its glyph in a socket; its name, who sets it and a quiet status on one line; under them its options as a
+   ladder. The ladder is one recessed track; each option a plate (a word or two, the marks of the estates that would warm or cool to it,
+   and the cost of moving there with its word, the name on a line of its own above the marks and the cost: see "says its cost whole"),
+   a small step between each, sized to its words so no two rows line up into a table. The plate in force stands raised out of the track,
+   lit in brass with a diamond stud and "In force". ---- */
 .lw-pool { display: inline-flex; align-items: center; gap: .3333rem; font: 500 .9333rem/1 var(--f-ui); } .lw-pool b { font-size: 1rem; font-weight: 600; }
 .lw-pool.none b { color: var(--warn); }
 .lw-row { display: grid; grid-template-columns: var(--lw-ic) minmax(0, 1fr); grid-template-rows: 1.1333rem 2rem; column-gap: .8rem; row-gap: .2667rem; align-items: center; position: relative;
@@ -430,6 +433,20 @@ select.lw-sel option { background: #12161f; color: var(--ink); }
   .local-laws.lw-local .lw-lad .lw-pl .lw-mks, .local-laws.lw-local .lw-lad .lw-pl .lw-mks:empty { margin-left: 0; }
   .local-laws.lw-local .lw-lad .lw-pl .lw-mks + .lw-pc, .local-laws.lw-local .lw-lad .lw-pl .lw-mks + .lw-in { margin-left: auto; }
 }
+/* ---- a plate that can be pressed says its cost whole, "2 influence" (docs/VISUAL_SYSTEM.md rule 10), and the three columns of a 1600-wide
+   window have no room for a name, two marks and that on one line: the cost's slot was 34px and the marks covered "2 in", so the plates read
+   "fluence" (the QA review). The slot takes its words, and the name has the plate's first line, the marks and the cost the line under, at
+   every width, as the narrower window had it already. A ladder to read only (the Reach, the laws beyond your gift) has no cost, and keeps
+   to one line. ---- */
+.laws-win .lw-lad .lw-pc, .laws-win .lw-lad .lw-in { width: auto; min-width: 2.2667rem; }
+.laws-win .lw-row:has(> .lw-lad:not(.ro)) { grid-template-rows: auto auto; }
+.laws-win .lw-lad:not(.ro) { height: auto; align-items: stretch; padding-top: 2px; padding-bottom: 2px; }
+.laws-win .lw-lad:not(.ro) > .lw-cell, .laws-win .lw-lad:not(.ro) .lw-cell > .lw-tipwrap { height: auto; align-items: stretch; }
+.laws-win .lw-lad:not(.ro) .lw-pl { height: auto; min-height: 2.9333rem; flex-wrap: wrap; align-content: center; row-gap: .2rem; padding-top: .2667rem; padding-bottom: .2667rem; }
+.laws-win .lw-lad:not(.ro) .lw-pl:not(.on) .lw-pn { flex: 1 0 100%; }
+.laws-win .lw-lad:not(.ro) .lw-pl.on .lw-pn { flex: 1 0 auto; }
+.laws-win .lw-lad:not(.ro) .lw-pl .lw-mks, .laws-win .lw-lad:not(.ro) .lw-pl .lw-mks:empty { margin-left: 0; }
+.laws-win .lw-lad:not(.ro) .lw-pl .lw-mks + .lw-pc, .laws-win .lw-lad:not(.ro) .lw-pl .lw-mks + .lw-in { margin-left: auto; }
 /* the standing laws (the persona playtest, B-16): the Signed Hand and the Clause of the Answer, fixed; the rule in ink, what it does after it */
 .lw-row.fixed { grid-template-rows: auto auto; align-items: start; padding-top: .5333rem; padding-bottom: .6667rem; }
 .lw-row.fixed .lw-standing { grid-column: 2; white-space: normal; font: 400 .9333rem/1.45 var(--f-ui); color: var(--ink-dim); text-wrap: pretty; }

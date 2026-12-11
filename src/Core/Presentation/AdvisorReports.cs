@@ -100,7 +100,7 @@ public static class AdvisorReports
         // Spymaster — what the house knows of the others, and how old it is
         var spy = Post(HouseholdSystem.Spymaster);
         int stale = seen.Count(f => f.Confidence < 50), atWarStale = seen.Count(f => f.Confidence < 50 && w.AtWar(house.Id, f.OwnerHouseId));
-        string spyLine = spy == null ? (seen.Count == 0 ? "Nobody keeps watch for the house, and we have no report of any fleet but our own." : $"Nobody keeps watch for the house. Of the {Counted.Fleets(seen.Count)} we have reports of, {stale} {(stale == 1 ? "is" : "are")} old.")
+        string spyLine = spy == null ? (seen.Count == 0 ? "Nobody keeps watch for the house, and we have no report of any fleet but our own." : $"Nobody keeps watch for the house. Of the {Counted.Fleets(seen.Count)} we have reports of, {Counted.NoneOr(stale)} {Counted.Are(stale)} old.")
             : atWarStale > 0 ? $"Our reports on {Counted.Fleets(atWarStale)} of a house we are at war with are old. Set me to watch that house, and you will have them exact."
             : house.Duty(HouseholdSystem.Spymaster)!.LastReport.Length > 0 ? house.Duty(HouseholdSystem.Spymaster)!.LastReport
             : "The watch is set. The first reports come when the year turns.";

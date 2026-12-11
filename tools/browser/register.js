@@ -39,7 +39,7 @@ require('fs').mkdirSync(shots, { recursive: true });
   console.log('borrow buttons: ' + await page.evaluate(() => [...document.querySelectorAll('.panel.wealth .purse-row button')].filter(b => /^Borrow/.test(b.innerText.trim())).map(b => b.innerText.trim() + (b.disabled ? ' (' + (b.title || 'cannot') + ')' : '')).slice(0, 6).join(' | ')));
   console.log('borrow: ' + (await press('.panel.wealth .purse-row', 'Borrow') || 'REFUSED OR NONE')); await page.waitForTimeout(300);
   console.log('pills: ' + await page.evaluate(() => [...document.querySelectorAll('.panel.wealth .pill')].map(e => e.innerText).filter(x => /owe/i.test(x)).join(' | ')));
-  console.log('pay back: ' + (await press('.panel.wealth .purse-row', 'Pay them back') || 'REFUSED OR NONE')); await page.waitForTimeout(300);
+  console.log('pay back: ' + (await press('.panel.wealth .purse-row', 'Pay him back') || await press('.panel.wealth .purse-row', 'Pay her back') || 'REFUSED OR NONE')); await page.waitForTimeout(300);
   const entailed = await page.evaluate(() => [...document.querySelectorAll('.panel.wealth .suit')].some(e => /entailed: it goes with the house/i.test(e.innerText)));
   console.log('an heirloom entailed at the start: ' + entailed);
   if (entailed) {

@@ -129,6 +129,20 @@ public sealed class AmbitionSystem
         "raise_an_heir" => $"an heir of {his} blood grown",
         _ => "nothing in particular"
     };
+    /// <summary>One of the player's house who wanted to see the house rich again, when it is (its treasury at <see cref="RestoredAt"/> or
+    /// more, where they stop giving to it), wants now a fortune of their own, as one raised to the counting-house in a house that is not
+    /// poor does (<see cref="DynastySystem.RaisedToWant"/>): no Household line says "wants to see the house rich again" beside "1st, richest
+    /// of 30" (the QA review of the House window; docs/AMBITIONS.md, "Outgrown"). Called as each year opens, after <see cref="Outgrow"/>.
+    /// The head's own aim is reckoned apart (Presentation.OwnAim). RNG-free.</summary>
+    public static void RichAgain(World w)
+    {
+        var p = w.Protagonist; if (p == null || w.House(p.HouseId) is not { } house || house.Treasury.Credits < RestoredAt) return;
+        foreach (var c in w.LivingCharacters().Where(c => c.HouseId == house.Id && c.Id != p.Id && c.Ambition == "restore_house_fortunes" && c.Pursuit is not { Fulfilled: true }).OrderBy(c => c.Id, StringComparer.Ordinal).ToList())
+        {
+            c.Ambition = "amass_a_fortune";
+            c.Pursuit = new Pursuit { Goal = c.Ambition, Since = w.Turn, Note = $"Has seen the house rich again, and wants now a fortune of {Pronoun.His(c)} own." };
+        }
+    }
     /// <summary>What a person amounts to, for comparing two of the house: what they know and how far they have risen.</summary>
     public static int Standing(Character c) => c.Skills.Values.Sum() + c.CareerRank * 3;
 

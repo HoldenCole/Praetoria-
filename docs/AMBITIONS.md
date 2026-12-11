@@ -121,6 +121,12 @@ year's reports are drawn) an ambition someone has outgrown is changed:
 The events audit (docs/TOOLS.md, "The events audit") reports anyone it finds still wanting to earn a command at Admiral or above,
 or commanding a fleet of another house: none, after this.
 
+**Rich again (2026-12-11).** The QA review of the House window found Ysolde Castellan wanting "to see the house rich again" beside
+"1st, richest of 30". As each year opens, after the above (`AmbitionSystem.RichAgain`), one of the player's house who wants to see
+the house rich again, when its treasury stands at 15,000 or more (where they stop giving to it), has seen it, and now wants a fortune
+of their own, as one raised to the counting-house in a house that is not poor does. The pursuit begins with the note "Has seen the
+house rich again, and wants now a fortune of her own." The head's own aim is reckoned apart, by the house's worth (docs/GOALS.md).
+
 ## The house divides behind a quarrel
 
 Closed straight off the register on 2026-11-15 (the second half of docs/GAPS.md A5). While two of the house quarrel

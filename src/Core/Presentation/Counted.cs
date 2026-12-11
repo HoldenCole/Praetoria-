@@ -66,6 +66,11 @@ public static class Counted
     public static string HullsLost(long n) => n == 0 ? "no hull" : Hulls(n);
     /// <summary>A bare count after a verb, with nought said in words: "none", "1", "3" ("they lost none").</summary>
     public static string NoneOr(long n) => n == 0 ? "none" : Figure(n);
+    /// <summary>A place in a ranking as a figure with its ending: "1st", "3rd", "12th", "22nd".</summary>
+    public static string Place(int n) => Figure(n) + (n % 100 is 11 or 12 or 13 ? "th" : Math.Abs(n % 10) switch { 1 => "st", 2 => "nd", 3 => "rd", _ => "th" });
+    /// <summary>A house's place among the richest, as a sentence says it: "the richest" at the top, never "the 1st richest"; "the 3rd
+    /// richest" below it (the QA review of the House window).</summary>
+    public static string Richest(int rank) => rank <= 1 ? "the richest" : $"the {Place(rank)} richest";
     public static string Jumps(long n) => Of(n, "jump");
     public static string Lanes(long n) => Of(n, "lane");
     public static string Laws(long n) => Of(n, "law");

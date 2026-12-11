@@ -302,6 +302,7 @@ public sealed class TurnController
         _briefing.Clear();
         DynastySystem.MarkRanks(World);   // how long each has held the rank they hold, before the year's reports are chosen
         AmbitionSystem.Outgrow(World, _content.Careers);   // and what each wants, where they have outgrown it: no Admiral still wants to earn a command (docs/AMBITIONS.md)
+        AmbitionSystem.RichAgain(World);   // and no one of the house still wants to see it rich again once it is (docs/AMBITIONS.md, "Outgrown")
         _senate.OpenYear(World);   // the forecast of each motion to be counted this year, as the year opens: the count is set against it (C-02)
         VoteMarks.Leanings(World, _senate, World.Protagonist?.HouseId);   // who leans which way on the player's motion as the year opens, so a report that says so is right (docs/events/votes.md, "Promises")
         VoteMarks.Refresh(World, World.Protagonist?.HouseId);   // and the bargains and favours as they stand after the year's turn: a war or blood since the session closes a bargain with that house

@@ -20,7 +20,7 @@
     // the purse reckoned with the treasury (docs/MONEY.md, "One ledger"): what it takes in as the year turns, line by line, and its year just ended
     var purseLines = PurseBook.Ahead(w, p, G.Content!, G.Turn?.Economy); int income = purseLines.Sum(l => l.By); var purseLast = PurseBook.Accounts(w);
     string incomeTip = "Your purse's year ahead" + PurseBook.AheadSays(purseLines);
-    int bill = WealthSystem.AllowanceBill(w, house);
+    int bill = WealthSystem.AllowanceBill(w, house), each = WealthSystem.AllowanceOf(house.Allowance), grown = WealthSystem.Members(w, house).Count(x => x.Id != w.ProtagonistId);   // the bill is each one's allowance times the grown members, the head apart
     int keep = HouseholdSystem.Keep(w, house); string keepLine = keep > 0 ? ", the household's keep " + Money.Show(keep) + " a year" : "";
 }
 <section class="panel wealth hs-purse" data-purse-now="@PartNow">
@@ -93,9 +93,11 @@
         }
         @* the allowance is a row of the same section: what the house gives its own, and its three settings as joined plates *@
         <div data-purse-sec="allowance">
-        <Row Name="The allowance" SubText="@($"What the house gives its own: {Money.Show(bill)} a year{keepLine}")" Class="hs-allow-row" Tip="@($"Every grown member's allowance, paid from the treasury each year. {WealthSystem.AllowanceSays(house.Allowance)}")">
+        @* each plate says its figure is a head ("100 each"), and the line under the name multiplies it out, so the plate lit and the year's
+           sum agree on sight (the QA review: "Customary 100" beside "300 a year") *@
+        <Row Name="The allowance" SubText="@($"What the house gives its own: {(each == 0 ? "nothing" : $"{Money.Show(each)} each")} to {Counted.Of(grown, "grown member")}, {Money.Show(bill)} a year{keepLine}")" Class="hs-allow-row" Tip="@($"Every grown member's allowance, paid from the treasury each year. {WealthSystem.AllowanceSays(house.Allowance)}")">
             <Picture><span class="ui-medal hs-medal"><Icon Name="three-friends" Tone="ivory" Size="22" /></span></Picture>
-            <Action><Segmented Value="@house.Allowance" Options="@WealthSystem.Allowances.Select(a => (a, Cap(a), $"{WealthSystem.AllowanceSays(a)} {Money.Show(WealthSystem.AllowanceOf(a))} to each grown member a year.")).ToList()" Note="@(a => Money.Show(WealthSystem.AllowanceOf(a)))" OnChange="a => G.Execute(new WealthCommand(pid, WealthCommand.Allowance, string.Empty, a))" /></Action>
+            <Action><Segmented Value="@house.Allowance" Options="@WealthSystem.Allowances.Select(a => (a, Cap(a), $"{WealthSystem.AllowanceSays(a)} {Money.Show(WealthSystem.AllowanceOf(a))} to each grown member a year: {Money.Show(WealthSystem.AllowanceOf(a) * grown)} in all.")).ToList()" Note="@(a => Money.Show(WealthSystem.AllowanceOf(a)) + " each")" OnChange="a => G.Execute(new WealthCommand(pid, WealthCommand.Allowance, string.Empty, a))" /></Action>
         </Row>
         </div>
         @* the steward's leave to draw on the purse (docs/QOL_PLAYTEST.md 18; docs/MONEY.md, "The steward and your purse") *@
@@ -120,7 +122,7 @@
             string cid = c.Id; bool debt = c.Purse < 0; bool open = _money == cid; int sum = Math.Max(1, _sums.GetValueOrDefault(cid, 5)); string sumS = sum.ToString();
             var noGive = new WealthCommand(pid, WealthCommand.Gift, cid, sumS).Refusal(G.Ctx);
             string owes = c.OwesHead > 0 ? "owes you " + Money.Show(c.OwesHead) + (w.Turn - c.OwesSince >= WealthSystem.LoanSoursAfter ? ", and it sits between you" : "") : "";
-            string iOwe = c.LentHead > 0 ? "you owe them " + Money.Show(c.LentHead) + (w.Turn - c.LentSince >= WealthSystem.LoanSoursAfter ? ", and they mind it" : "") : "";
+            string iOwe = c.LentHead > 0 ? $"you owe {Pronoun.Him(c)} " + Money.Show(c.LentHead) + (w.Turn - c.LentSince >= WealthSystem.LoanSoursAfter ? $", and {Pronoun.He(c)} {Pronoun.Verb(c, "mind", "minds")} it" : "") : "";
             @* the line under the name is what they last did with their money; until there is something to note it is what they take in of
                their own, so no sentence repeats down the list (4.13), and "Nothing to note yet" stays in the row's tooltip *@
             string spent = c.LastSpend.Length > 0 ? c.LastSpend : $"{Kin(w, p, c)} · takes in {Money.Show(WealthSystem.YearlyIncome(w, c))} a year of {Pronoun.His(c)} own";
@@ -128,28 +130,28 @@
                 <Row Name="@c.Name" Tip="@((c.LastSpend.Length > 0 ? c.LastSpend : "Nothing to note yet.") + OwnsLine(w, c))">
                     <Picture><Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Alive="@c.Alive" Accent="@house.AccentColor" Size="46" Height="56" /></Picture>
                     <Sub>@spent@if (owes.Length > 0) { <span class="hs-tag warn pill" data-owe>@owes</span> }@if (iOwe.Length > 0) { <span class="hs-tag warn pill" data-owe>@iOwe</span> }@if (c.OwesKin > 0) { <span class="hs-tag pill">@("owes " + (w.Char(c.OwesKinId)?.Name ?? "one of the house") + " " + Money.Show(c.OwesKin))</span> }</Sub>
-                    <Cells><Cell Icon="swap-bag" Tone="@(debt ? "ember" : "brass")" Value="@(debt ? "−" + Money.Show(-c.Purse) : Money.Show(c.Purse))" Class="@(debt ? "ui-down" : c.Purse >= 15 ? "ui-up" : "")" Tip="@(debt ? $"Owes {Money.Show(-c.Purse)}" : $"{Money.Credits(c.Purse)} in their purse")" /></Cells>
-                    <Action><Plate Label="Money" Icon="swap-bag" Small="true" Class="@(open ? "on" : "")" Tip="@($"Give {c.Name.Split(' ')[0]} a sum of your own, lend it, borrow of them or settle what is owed: opens the sum and the ways")" OnClick="() => _money = open ? null : cid" /></Action>
+                    <Cells><Cell Icon="swap-bag" Tone="@(debt ? "ember" : "brass")" Value="@(debt ? "−" + Money.Show(-c.Purse) : Money.Show(c.Purse))" Class="@(debt ? "ui-down" : c.Purse >= 15 ? "ui-up" : "")" Tip="@(debt ? $"Owes {Money.Show(-c.Purse)}" : $"{Money.Credits(c.Purse)} in {Pronoun.His(c)} purse")" /></Cells>
+                    <Action><Plate Label="Money" Icon="swap-bag" Small="true" Class="@(open ? "on" : "")" Tip="@($"Give {c.Name.Split(' ')[0]} a sum of your own, lend it, borrow of {Pronoun.Him(c)} or settle what is owed: opens the sum and the ways")" OnClick="() => _money = open ? null : cid" /></Action>
                 </Row>
                 @* the ways, under the row when its Money plate is pressed: one stepper for the sum, then give, lend, at interest, borrow *@
                 <div class="hs-drawer">
                     <Stepper Value="@sum" Min="1" Max="500" Step="5" Format="@(v => Money.Show(v))" Label="Sum" OnChange="v => _sums[cid] = v" />
-                    <Plate Label="@($"Give {Money.Show(sum)}")" Icon="receive-money" Small="true" Locked="@(noGive != null)" Disabled="@(noGive != null)" ShowNeed="false" Need="@(noGive ?? "")" Tip="@GiftTip" OnClick="() => G.Execute(new WealthCommand(pid, WealthCommand.Gift, cid, sumS))" />
-                    @if (c.OwesHead > 0) { <Plate Label="Forgive it" Small="true" Tip="@ForgiveTip" OnClick="() => G.Execute(new WealthCommand(pid, WealthCommand.Forgive, cid, string.Empty))" /> }
+                    <Plate Label="@($"Give {Money.Show(sum)}")" Icon="receive-money" Small="true" Locked="@(noGive != null)" Disabled="@(noGive != null)" ShowNeed="false" Need="@(noGive ?? "")" Tip="@GiftTip(c)" OnClick="() => G.Execute(new WealthCommand(pid, WealthCommand.Gift, cid, sumS))" />
+                    @if (c.OwesHead > 0) { <Plate Label="Forgive it" Small="true" Tip="@ForgiveTip(c)" OnClick="() => G.Execute(new WealthCommand(pid, WealthCommand.Forgive, cid, string.Empty))" /> }
                     else
                     {
                         var noLend = new WealthCommand(pid, WealthCommand.Lend, cid, sumS).Refusal(G.Ctx);
-                        <Plate Label="@($"Lend {Money.Show(sum)}")" Small="true" Locked="@(noLend != null)" Disabled="@(noLend != null)" ShowNeed="false" Need="@(noLend ?? "")" Tip="@LendTip" OnClick="() => G.Execute(new WealthCommand(pid, WealthCommand.Lend, cid, sumS))" />
-                        <Plate Label="@($"Lend {Money.Show(sum)} at interest")" Small="true" Locked="@(noLend != null)" Disabled="@(noLend != null)" ShowNeed="false" Need="@(noLend ?? "")" Tip="@InterestTip" OnClick="() => G.Execute(new WealthCommand(pid, WealthCommand.LendAtInterest, cid, sumS))" />
+                        <Plate Label="@($"Lend {Money.Show(sum)}")" Small="true" Locked="@(noLend != null)" Disabled="@(noLend != null)" ShowNeed="false" Need="@(noLend ?? "")" Tip="@LendTip(c)" OnClick="() => G.Execute(new WealthCommand(pid, WealthCommand.Lend, cid, sumS))" />
+                        <Plate Label="@($"Lend {Money.Show(sum)} at interest")" Small="true" Locked="@(noLend != null)" Disabled="@(noLend != null)" ShowNeed="false" Need="@(noLend ?? "")" Tip="@InterestTip(c)" OnClick="() => G.Execute(new WealthCommand(pid, WealthCommand.LendAtInterest, cid, sumS))" />
                     }
                     @if (c.LentHead > 0)
                     {
                         var noPay = new WealthCommand(pid, WealthCommand.Repay, cid, string.Empty).Refusal(G.Ctx);
-                        <Plate Label="Pay them back" Small="true" Locked="@(noPay != null)" Disabled="@(noPay != null)" ShowNeed="false" Need="@(noPay ?? "")" Tip="@RepayTip" OnClick="() => G.Execute(new WealthCommand(pid, WealthCommand.Repay, cid, string.Empty))" />
+                        <Plate Label="@($"Pay {Pronoun.Him(c)} back")" Small="true" Locked="@(noPay != null)" Disabled="@(noPay != null)" ShowNeed="false" Need="@(noPay ?? "")" Tip="@RepayTip" OnClick="() => G.Execute(new WealthCommand(pid, WealthCommand.Repay, cid, string.Empty))" />
                     }
                     else if (c.OwesHead == 0)
                     {
-                        var noAsk = new WealthCommand(pid, WealthCommand.Borrow, cid, sumS).Refusal(G.Ctx); string askTip = noAsk == null && WealthSystem.BorrowOwed(c, sum) > sum ? "They would lend it, and want " + Money.Show(WealthSystem.BorrowOwed(c, sum)) + " back." : BorrowTip;
+                        var noAsk = new WealthCommand(pid, WealthCommand.Borrow, cid, sumS).Refusal(G.Ctx); string askTip = noAsk == null && WealthSystem.BorrowOwed(c, sum) > sum ? $"{Pronoun.HeCap(c)} would lend it, and {Pronoun.Verb(c, "want", "wants")} " + Money.Show(WealthSystem.BorrowOwed(c, sum)) + " back." : BorrowTip(c);
                         <Plate Label="@($"Borrow {Money.Show(sum)}")" Small="true" Locked="@(noAsk != null)" Disabled="@(noAsk != null)" ShowNeed="false" Need="@(noAsk ?? "")" Tip="@askTip" OnClick="() => G.Execute(new WealthCommand(pid, WealthCommand.Borrow, cid, sumS))" />
                     }
                 </div>
@@ -159,8 +161,8 @@
                     <WarnStrip Icon="swap-bag" Lead="In debt." Bad="true" Class="hs-under">
                         <ChildContent>Left alone it grows; past @Money.Show(-WealthSystem.ScandalAt) the creditors come to the house.</ChildContent>
                         <Action><span class="hs-acts">
-                            <Plate Label="Pay from the treasury" Small="true" Locked="@(t != null)" Disabled="@(t != null)" ShowNeed="false" Need="@(t ?? "")" Tip="The house pays what they owe" OnClick="@(() => G.Execute(new WealthCommand(pid, WealthCommand.Settle, cid, Treasury)))" />
-                            <Plate Label="Pay it yourself" Small="true" Locked="@(mp != null)" Disabled="@(mp != null)" ShowNeed="false" Need="@(mp ?? "")" Tip="They will remember it was your own money" OnClick="@(() => G.Execute(new WealthCommand(pid, WealthCommand.Settle, cid, Purse)))" />
+                            <Plate Label="Pay from the treasury" Small="true" Locked="@(t != null)" Disabled="@(t != null)" ShowNeed="false" Need="@(t ?? "")" Tip="@($"The house pays what {Pronoun.He(c)} {Pronoun.Verb(c, "owe", "owes")}")" OnClick="@(() => G.Execute(new WealthCommand(pid, WealthCommand.Settle, cid, Treasury)))" />
+                            <Plate Label="Pay it yourself" Small="true" Locked="@(mp != null)" Disabled="@(mp != null)" ShowNeed="false" Need="@(mp ?? "")" Tip="@($"{Pronoun.HeCap(c)} will remember it was your own money")" OnClick="@(() => G.Execute(new WealthCommand(pid, WealthCommand.Settle, cid, Purse)))" />
                         </span></Action>
                     </WarnStrip>
                 }
@@ -294,7 +296,7 @@
                     <div class="suit-acts hs-acts">
                         <span class="hs-lbl">Give it now to</span>
                         @foreach (var c in people.Take(6)) { string cid = c.Id; <Plate Label="@First(c.Name)" Small="true" Tip="@($"To {c.Name}, now. They will not forget it.")" OnClick="() => G.Execute(new WealthCommand(pid, WealthCommand.Give, iid, cid))" /> }
-                        @if (WealthSystem.IsSpoil(item) && w.House(item.FromHouseId) is { } lostBy && Economy.HeadOf(w, lostBy) is { Alive: true } theirHead) { string thid = theirHead.Id; <Plate Label="@($"Send it home to {lostBy.Name.Replace("House ", "")}")" Small="true" Tip="@($"It was {lostBy.Name}'s. Sent home with nothing asked, {theirHead.Name} will think much better of you. While you keep it, they think a little worse of you each year.")" OnClick="() => G.Execute(new WealthCommand(pid, WealthCommand.Give, iid, thid))" /> }
+                        @if (WealthSystem.IsSpoil(item) && w.House(item.FromHouseId) is { } lostBy && Economy.HeadOf(w, lostBy) is { Alive: true } theirHead) { string thid = theirHead.Id; <Plate Label="@($"Send it home to {lostBy.Name.Replace("House ", "")}")" Small="true" Tip="@($"It was {lostBy.Name}'s. Sent home with nothing asked, {theirHead.Name} will think much better of you. While you keep it, {Pronoun.He(theirHead)} {Pronoun.Verb(theirHead, "think", "thinks")} a little worse of you each year.")" OnClick="() => G.Execute(new WealthCommand(pid, WealthCommand.Give, iid, thid))" /> }
                         @foreach (var hd in heads) { string hid = hd.Id; var wont = new WealthCommand(pid, WealthCommand.Give, iid, hid).Refusal(G.Ctx); <Plate Label="@($"{First(hd.Name)} of {w.House(hd.HouseId)?.Name.Replace("House ", "")}")" Small="true" Locked="@(wont != null)" Disabled="@(wont != null)" ShowNeed="false" Need="@(wont ?? "")" Tip="@($"A gift to the head of {w.House(hd.HouseId)?.Name}. They will think much better of you for it, it is theirs for good, and their house owes you a favour: it votes for the motions you move whatever it leans, and the favour is spent on the first it would not have voted for of its own accord.")" OnClick="() => G.Execute(new WealthCommand(pid, WealthCommand.Give, iid, hid))" /> }
                     </div>
                 }
@@ -403,17 +405,18 @@
         if (v.StartsWith("l")) G.Execute(new WealthCommand(pid, WealthCommand.Legacy, cid, v[1..]));
         else if (had > 0) G.Execute(new WealthCommand(pid, WealthCommand.Legacy, cid, Zero));
     }
-    private const string InterestTip = "The same loan with a fifth on top. It is business, and they take it as business.";
-    private const string BorrowTip = "Out of their own purse into yours. They will not ask for it. Left six years unpaid, they mind it.";
+    // the tips of a relative's Money drawer, said of that person: he or she, never "they" of one who is named (the QA review)
+    private static string InterestTip(Character c) => $"The same loan with a fifth on top. It is business, and {Pronoun.He(c)} {Pronoun.Verb(c, "take", "takes")} it as business.";
+    private static string BorrowTip(Character c) => $"Out of {Pronoun.His(c)} own purse into yours. {Pronoun.HeCap(c)} will not ask for it. Left six years unpaid, {Pronoun.He(c)} {Pronoun.Verb(c, "mind", "minds")} it.";
     private const string RepayTip = "As far as your purse goes.";
     /// <summary>What a relative has besides credits: shares in their own name, and a stake in what they founded.</summary>
     private static string OwnsLine(World w, Character c)
     {
         var held = CompanySystem.HeldPersonally(w, c.Id); int stake = AmbitionSystem.StakesOf(w, c).Sum(x => x.Stake);
-        string shares = held.Count > 0 ? $" Holds {held.Sum(h => h.Shares)} share{(held.Sum(h => h.Shares) == 1 ? "" : "s")} of their own, worth {Money.Show(CompanySystem.PersonalWorth(w, c.Id))}." : "";
-        if (held.Count > 0 && !CompanySystem.VotesWithHouse(w, c)) shares += " They do not vote them with the house.";
+        string shares = held.Count > 0 ? $" Holds {held.Sum(h => h.Shares)} share{(held.Sum(h => h.Shares) == 1 ? "" : "s")} of {Pronoun.His(c)} own, worth {Money.Show(CompanySystem.PersonalWorth(w, c.Id))}." : "";
+        if (held.Count > 0 && !CompanySystem.VotesWithHouse(w, c)) shares += $" {Pronoun.HeCap(c)} {Pronoun.Verb(c, "do", "does")} not vote them with the house.";
         var own = w.BusinessesOf(c.HouseId).Where(b => VentureSystem.HolderOf(w, b)?.Id == c.Id).ToList();
-        return shares + (own.Count > 0 ? $" Has {own.Count} venture{(own.Count == 1 ? "" : "s")} of their own." : "") + (stake > 0 ? $" Draws {Money.Show(stake)} a year from what they founded." : "");
+        return shares + (own.Count > 0 ? $" Has {own.Count} venture{(own.Count == 1 ? "" : "s")} of {Pronoun.His(c)} own." : "") + (stake > 0 ? $" Draws {Money.Show(stake)} a year from what {Pronoun.He(c)} founded." : "");
     }
     private static string MadeLine(string kind) => kind == WealthSystem.Library ? "Made to order, out of your purse: whoever studies learns faster" : "Made to order, out of your purse: the commons think better of the house";
     private static string MadeTip(string kind) => kind == WealthSystem.Library
@@ -424,9 +427,9 @@
     private const string BreakTip = "Done in a court. The house loses standing, the old families think the worse of it, and your blood kin do not forget why.";
     private const string Treasury = "treasury", Purse = "purse", Zero = "0", LoanSum = "10";
     private static readonly int[] Gifts = { 5, 10 }; private static readonly int[] Borrows = { 5, 10 };
-    private const string GiftTip = "Out of your own purse, once a year. It is theirs to do as they like with, and they will think the better of you.";
-    private const string LendTip = "Out of your own purse. They pay it back as they can. Left six years unpaid it sits between you.";
-    private const string ForgiveTip = "They owe you nothing more, and will not forget it.";
+    private static string GiftTip(Character c) => $"Out of your own purse, once a year. It is {Pronoun.Hers(c)} to do as {Pronoun.He(c)} {Pronoun.Verb(c, "like", "likes")} with, and {Pronoun.He(c)} will think the better of you.";
+    private static string LendTip(Character c) => $"Out of your own purse. {Pronoun.HeCap(c)} {Pronoun.Verb(c, "pay", "pays")} it back as {Pronoun.He(c)} can. Left six years unpaid it sits between you.";
+    private static string ForgiveTip(Character c) => $"{Pronoun.HeCap(c)} {Pronoun.Verb(c, "owe", "owes")} you nothing more, and will not forget it.";
     private const string DowryTreasuryTip = "The house pays, as is usual.";
     private const string DowryPurseTip = "You pay what your purse holds and the treasury the rest. A bride whose portion came mostly from your own hand thinks the better of you for it.";
     private static readonly IReadOnlyList<(string, string, string)> DowryOptions = new[] { (Treasury, "From the treasury", DowryTreasuryTip), (Purse, "From my own purse first", DowryPurseTip) };

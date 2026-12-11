@@ -150,7 +150,9 @@
     </Section>
 }
 
-<Section Title="Found a venture" Count="@kinds.Count.ToString()" Info="One row a kind of venture: what it would earn at this year's prices where it would do best, and how long until it has paid for itself. What it yields is goods, not coin; prices move. Click a row to put it in the order bar, where you choose where to found it, with what it costs and the Found plate. A company you direct can pay for it from its own cash, and the venture is then the company's.">
+@* one count, the true one (the QA review: "Found a venture 13" beside "14 can be founded now"): the kinds that can be founded now, at the
+   section's right; the table's rows are those kinds as the filters leave them, the ones that never pay back hidden unless asked for *@
+<Section Title="Found a venture" Info="One row a kind of venture: what it would earn at this year's prices where it would do best, and how long until it has paid for itself. What it yields is goods, not coin; prices move. Click a row to put it in the order bar, where you choose where to found it, with what it costs and the Found plate. A company you direct can pay for it from its own cash, and the venture is then the company's.">
     <Right><span data-found-count="@kindsNow" title="@(kindsLack > 0 ? $"{kindsLack} more need a world, a rank, coin or goods the house lacks: untick Possible now to see them, with why not" : null)">@foundSays</span></Right>
     <ChildContent>
     @if (boards.Count > 0)
@@ -167,7 +169,7 @@
         <Check Value="_fNow" Label="Possible now" Tip="Only the kinds that can be founded somewhere now; untick for the rest, with why not" OnChange="v => _fNow = v" />
         <Select Options="sectorOpts" Value="@_fSector" Placeholder="Every trade" Pick="found-trade" Tip="Show one trade" OnChange="v => _fSector = v" />
         <Select Options="regionOpts" Value="@_fRegion" Placeholder="Every region" Pick="found-region" Tip="Show the places in one region" OnChange="v => _fRegion = v" />
-        @if (never > 0 || _fNever) { <Check Value="_fNever" Label="@(_fNever ? "Those that never pay back" : $"{never} that never pay back")" Tip="Kinds that would earn nothing or lose money at this year's prices, wherever they stood: hidden unless asked for" OnChange="v => _fNever = v" /> }
+        @if (never > 0 || _fNever) { <Check Value="_fNever" Label="@(_fNever ? "Those that never pay back" : $"{never} that never {(never == 1 ? "pays" : "pay")} back")" Tip="Kinds that would earn nothing or lose money at this year's prices, wherever they stood: hidden unless asked for" OnChange="v => _fNever = v" /> }
     </div>
     @if (kinds.Count == 0) { <EmptyState Icon="factory" Text="@(_fNow ? "Nothing of the kind can be founded with what the house holds and where it stands." : "Nothing of the kind.")" /> }
     else
