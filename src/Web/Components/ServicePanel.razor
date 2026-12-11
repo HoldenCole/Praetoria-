@@ -27,7 +27,7 @@
             <span class="sv-t">@(holder?.Name ?? "Your house") holds the @admiralty.adm.Name, and commands @(office.Count == 0 ? (ConsulSystem.FleetHouse(w) is { } consul ? $"no hull this year: the office fleets are under the consul's command, {w.House(consul)?.Name ?? consul}" : $"no hull: the office fleets were lost, and the state's yards launch them again within {Counted.Years(OfficeSystem.OfficeFleetRebuildYears)}") : string.Join("; ", office.Select(f => $"{f.Name}, {Counted.Hulls(f.Strength)} at {w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId}"))). The chair pays their keep and the state's bunkers fuel them; they take your orders like any fleet of yours.</span>
         </div>
     }
-    @if (held.Count == 0) { <div data-service-none="held"><EmptyState Icon="rally-the-troops" Text="Nobody of your house commands a fleet by service." /></div> }
+    @* with none held the section folds away: the lede above has said so already (the QA pass of year 12 found it said twice) *@
     <Section Title="Held by your people" Count="@held.Count.ToString()" Info="@(G.World!.IsImperium ? ThroneServiceRules : ServiceRules)" IsEmpty="@(held.Count == 0)">
         @foreach (var s in held)
         {

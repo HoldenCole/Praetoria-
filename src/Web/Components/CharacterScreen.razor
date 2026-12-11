@@ -218,8 +218,8 @@
             <Section Title="Blood and bonds" Count="@((children.Count + (spouse != null ? 1 : 0)).ToString())" Info="Your spouse and every child of yours, the living and the dead. The tree of the whole house is on the Dynasty window.">
                 @if (spouse != null)
                 {
-                    var sh = w.House(spouse.HouseId);
-                    <Row Wrap="true" Name="@spouse.Name" SubText="@($"Your {(spouse.Sex == "female" ? "wife" : "husband")} · {(spouse.Alive ? spouse.Age.ToString() : "remembered")}{(spouse.HouseId != house.Id ? $" · of {sh?.Name}" : "")}")" Class="you-person">
+                    var sh = w.House(spouse.HouseId); string sp = Finder.RankAndPost(w, c, spouse);
+                    <Row Wrap="true" Name="@spouse.Name" SubText="@($"Your {(spouse.Sex == "female" ? "wife" : "husband")} · {(spouse.Alive ? spouse.Age.ToString() : "remembered")}{(sp.Length > 0 ? " · " + sp : "")}{(spouse.HouseId != house.Id ? $" · of {sh?.Name}" : "")}")" Class="you-person">
                         <Picture><Portrait Id="@spouse.Id" Name="@spouse.Name" Sex="@spouse.Sex" Age="@spouse.Age" Alive="@spouse.Alive" Accent="@(sh?.AccentColor ?? "#888")" Size="46" Height="56" /></Picture>
                         <Cells>@if (sh != null && spouse.HouseId != house.Id) { <span class="you-arms" title="@sh.Name"><Sigil HouseId="@sh.Id" Accent="@sh.AccentColor" Size="20" /></span> }</Cells>
                     </Row>
@@ -227,8 +227,8 @@
                 else { <EmptyState Icon="marriage" Text="Unwed. A match is made on the Dynasty window, under Marriages." /> }
                 @foreach (var k in children)
                 {
-                    string? rn = c.Careers.RankName(k.CareerTrack, k.CareerRank, w.Era);
-                    <Row Wrap="true" Name="@k.Name" SubText="@($"Your {(k.Sex == "female" ? "daughter" : "son")} · {(k.Alive ? k.Age.ToString() : "remembered")}{(rn != null ? " · " + rn : "")}{(k.Id == heirNow?.Id ? " · your heir" : "")}")" Class="@("you-person" + (k.Id == heirNow?.Id ? " heir" : ""))">
+                    string rn = Finder.RankAndPost(w, c, k);   /* the rank and the post beside it, "Cadet, admiral of The Lion's Fleet" (the QA pass of year 12) */
+                    <Row Wrap="true" Name="@k.Name" SubText="@($"Your {(k.Sex == "female" ? "daughter" : "son")} · {(k.Alive ? k.Age.ToString() : "remembered")}{(rn.Length > 0 ? " · " + rn : "")}{(k.Id == heirNow?.Id ? " · your heir" : "")}")" Class="@("you-person" + (k.Id == heirNow?.Id ? " heir" : ""))">
                         <Picture><Portrait Id="@k.Id" Name="@k.Name" Sex="@k.Sex" Age="@k.Age" Alive="@k.Alive" Accent="@house.AccentColor" Size="46" Height="56" /></Picture>
                     </Row>
                 }
@@ -248,7 +248,7 @@
                         <div class="you-tie" data-tie="@t.Id">
                             <Portrait Id="@ch.Id" Name="@ch.Name" Sex="@ch.Sex" Age="@ch.Age" Alive="@ch.Alive" Accent="@(th?.AccentColor ?? "#888")" Size="46" Height="56" />
                             <div class="you-tie-who"><b>@t.Name</b><span>@t.Detail of @t.HouseName@(t.Bond.Length > 0 ? $" · {t.Bond}" : "")</span><RegardMade Lines="why" FromId="@t.Id" Sum="false" Class="you-tie-why" /></div>
-                            <Meter Kind="diverging" Value="@t.Disposition" Max="100" Text="@Regard.Signed(t.Disposition)" ValueClass="@(t.Disposition < -20 ? "ui-down" : t.Disposition > 20 ? "ui-up" : "")" Tip="@RegardWhy.Card(w, t.Id, p.Id, c)" />
+                            <Meter Kind="diverging" Value="@t.Disposition" Max="100" Text="@Regard.Signed(t.Disposition)" ValueClass="@(Regard.Tone(t.Disposition) is { Length: > 0 } tone ? "ui-" + tone : "")" Tip="@RegardWhy.Card(w, t.Id, p.Id, c)" />
                         </div>
                     }
                 </Section>

@@ -657,7 +657,7 @@
         if (d.Defense > 0) parts.Add($"defence +{d.Defense * 100:0}% to fleets defending here");
         if (d.Id == Economy.GranaryId) parts.Insert(0, $"unrest eases {Economy.GranaryCalm} more each year");
         if (d.Id == "supply_depot") parts.Insert(0, "your fleets are in supply within 2 lanes of here, not 1");
-        if (d.Id == FleetSystem.DepotId) parts.Insert(0, $"lays in {FleetSystem.DepotLaysIn} helium-3 a year at peace, from your own beyond a year's burning or bought while it is cheap, up to {FleetSystem.DepotHolds}: your fleets burn it first in war");
+        if (d.Id == FleetSystem.DepotId) parts.Insert(0, FleetSystem.DepotDoes);
         return parts.Count == 0 ? "Nothing that is counted." : string.Join(" · ", parts);
     }
     private static string TrackDoes(InfrastructureDef t)

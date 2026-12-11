@@ -78,7 +78,7 @@
 .ww-id { min-width: 12rem; }
 .ww-choke { display: inline-flex; align-items: center; margin-left: .4rem; cursor: help; }
 .ww-sub .sigil, .wc-sub .sigil { flex: none; }
-.ww-cells { display: grid; grid-template-columns: 3.4667rem 3.4667rem 4.2667rem 6.4rem; align-items: center; column-gap: .6667rem; }
+.ww-cells { display: grid; grid-template-columns: 3.4667rem 4.2667rem 4.2667rem 6.4rem; align-items: center; column-gap: .6667rem; }
 .ww-cells .ui-cell { cursor: help; min-width: 0; }
 .ww-riches { display: flex; align-items: center; justify-content: flex-end; gap: .4rem; }
 .ww-dep { display: inline-flex; align-items: center; gap: .1333rem; cursor: help; } .ww-dep small { font: 600 .8rem/1 var(--f-ui); color: var(--ink-dim); font-variant-numeric: tabular-nums; }
@@ -89,7 +89,7 @@
 .ww-acts { margin-top: .6667rem; display: flex; gap: .5333rem; }
 .ww-open .local-laws, .ww-open .local-law { margin-top: .6667rem; }
 @container wl (max-width: 46rem) {
-  .ww-cells { grid-template-columns: 3.2rem 3.2rem; }
+  .ww-cells { grid-template-columns: 3.4667rem 4.2667rem; }
   .ww-cells .ww-pop, .ww-cells > .ui-cell:nth-child(3), .ww-cells > :nth-child(3) { display: none; }   /* the citizens step into the row's tooltip and the open row */
   .ww-riches { display: none; }
   .ww-open { padding-left: var(--g-l); }
@@ -139,15 +139,18 @@
 .wc-figs .ui-cell { cursor: help; white-space: nowrap; }
 .wl-st.good { color: var(--good); border-color: rgba(140,196,126,.45); }
 /* the worlds: every figure in a fixed column, a dash where there is none, deposits in their own column */
-.ww-cells { grid-template-columns: 3.4667rem 3.4667rem 4.2667rem 9.6rem; }
+.ww-cells { grid-template-columns: 3.4667rem 4.2667rem 4.2667rem 9.6rem; }   /* "prosperity" under its figure takes the widest word */
 .ww-riches { display: grid; grid-template-columns: repeat(4, 2.2rem); justify-items: start; gap: 0; }
 /* the narrow window (1366 by 768): repeated after the wide columns so it wins, two fixed columns, the citizens and deposits into the
    row's tooltip and the open row */
 @container wl (max-width: 46rem) {
-  .ww-cells { grid-template-columns: 3.4667rem 3.4667rem; }
+  .ww-cells { grid-template-columns: 3.4667rem 4.2667rem; }
   .ww-cells .ww-pop, .ww-cells > .ui-cell:nth-child(3), .ww-cells > :nth-child(3), .ww-cells > .ww-riches, .ww-riches { display: none; }
 }
-.ww-empty::before { content: "–"; color: var(--ink-mute); }
+.ww-empty::before { content: "·"; color: var(--ink-mute); }   /* no dash in what the player reads (the house rules) */
+/* each figure's word under it, right-aligned (the QA pass of year 12: beside the figure, "100 loyalty" ran under the next column's icon) */
+.ww-cells .ui-cell { flex-wrap: wrap; row-gap: .2rem; align-content: center; }
+.ww-cells .ui-cell .fw { flex: 0 0 100%; margin-left: 0; text-align: right; line-height: 1; }
 
 /* a city: its kind in the subtitle with where it is and who holds it; its special work as a small glyph after the name, hollow while
    not raised; the holder's arms and name never part */

@@ -449,7 +449,10 @@ The older routes to a throne (Seize and Proclaim) are the player's alone; no oth
 - **The parties go to war as parties.** Each house still weighs the general for itself. Then a bench whose leader has
   declared brings its members with it, all but one with a strong reason of its own (a score of 4 or more for the
   general, or −3 or less against). The general's own bench is his. The forecast on the panel uses the same rule, so
-  what it shows is what happens.
+  what it shows is what happens. It says how many would stand aside only when some are left over (`ForecastSays`; the
+  QA pass of year 12 found "the rest would stand aside" under 14 and 15 of the 29 other houses). The general's line says
+  the crews know the general's name only when some hulls would follow, and the Loved gate asks for "no triumph" of one
+  who has had none, "not a second triumph" of one who has had one.
 - **The Senate's sword commands the Reach's own fleets.** When the Senate gives its war to a house, every hull of the
   state that is not the marching general's own devoted command goes under that house's colours for as long as the war
   lasts, and goes home when it ends. If you are the sword, they are yours to fight with.

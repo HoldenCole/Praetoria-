@@ -79,6 +79,24 @@ public static class Finder
         return ("", "");
     }
 
+    /// <summary>The post a person holds, short, to stand beside their rank (the QA pass of year 12: Tamsin was "Cadet" in the family list
+    /// and the house's admiral and general on the Military window): what <see cref="OfficeOf"/> says, or a fleet's captaincy, or a command
+    /// by service; "" for none.</summary>
+    public static string PostOf(World w, ContentDatabase content, Character c)
+    {
+        var (said, _) = OfficeOf(w, content, c); if (said.Length > 0) return said;
+        if (w.Fleets.Values.Where(f => f.CaptainId == c.Id).OrderBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault() is { } ship) return "captain of " + ship.Name;
+        return ServiceSystem.Held(w, c) is { } served ? "in command of " + served.FleetName : "";
+    }
+
+    /// <summary>A rank in a service with the post beside it: "Cadet, admiral of The Lion's Fleet", "Cadet", "steward of House Castellan";
+    /// "" for neither.</summary>
+    public static string RankAndPost(World w, ContentDatabase content, Character c)
+    {
+        string? rank = content.Careers.RankName(c.CareerTrack, c.CareerRank, w.Era); string post = c.Alive ? PostOf(w, content, c) : "";
+        return rank != null && post.Length > 0 ? $"{rank}, {post}" : rank ?? post;
+    }
+
     /// <summary>A trait's name as the content gives it.</summary>
     public static string TraitName(ContentDatabase content, string id) =>
         content.Traits.Nature.Concat(content.Traits.Temperament).Concat(content.Traits.Aptitude).FirstOrDefault(t => t.Id == id)?.Name ?? id;

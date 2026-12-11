@@ -296,7 +296,7 @@ one in 11 of 24 when it was first measured, and in 9 of 24 when this was begun.
   what is missing: tactics of 3 or a Lieutenant's rank in the Navy; renown of 10; the two houses at peace; the taker's head
   not thinking ill (below 0) of the seeker's head; the seeker not thinking worse than −20 of the one who would take them on;
   and a command free under the taker: a fleet of a house at peace with the seeker's, with no admiral, or one whose admiral
-  has 2 less tactics than the seeker and is neither the taker, the owner's head, the player nor a general on the march. A
+  is 2 or more below the seeker in tactics and is neither the taker, the owner's head, the player nor a general on the march. A
   relative who is defiant of the head will not go at the head's word.
 
 ### What it gives, and what stays the owner's
@@ -384,7 +384,7 @@ general's house's from that day (as the legions of the state went with Caesar). 
 | skill in command a taker asks | tactics 3, or a Lieutenant's rank in the Navy |
 | a name a taker asks | renown 10 (a Lieutenant's rank alone gives it) |
 | regard the taker's head must have for the seeker's head | 0 or better |
-| a command is free | no admiral, or an admiral with 2 less tactics than the seeker |
+| a command is free | no admiral, or an admiral 2 or more below the seeker in tactics |
 | leave to lend an officer | the lending head thinks 10 of the borrower, or 0 in the same war; not while at war with another |
 | the most ill an officer may think of the one they serve | −20 |
 | regard moved | named: +10 to the one who named them; the two heads +5 each way; one displaced −10; relieved −10; resigned −5; asked and refused −5; leave given +10 |
@@ -463,7 +463,7 @@ it is no more often walked: a legate's commission is short, and the gates are un
 - An officer lent goes home when the owner is at war with nobody; a head is never lent; a house at war with another does not
   lend.
 - The gates for being taken on are tactics 3 or a Lieutenant, renown 10, a head who thinks 0 or better, and a command free:
-  no admiral, or one with 2 less tactics. The same gates for every house.
+  no admiral, or one 2 or more below in tactics. The same gates for every house.
 - One agent for each act that gives a command; relieving, resigning and answering are free.
 - The regard figures in the table.
 - Other houses: tactics 4 for a legate, fleets of 2 hulls, 20 of regard, one a year and two at a time; seekers 45 or younger,
@@ -1338,7 +1338,9 @@ ended, lasting 8.8 years on average, the longest 25.
 Helium-3's price is held at twice its base (`capPct` in content/market/goods.json, the market's aim and every purchase); the
 price note says "at its cap: the factors will not ask more than twice the base". A helium depot now lays in the house's own
 helium-3 beyond a year's burning first, then buys while it is cheap (counter `helium_laid_in_own`). The Military window's fuel
-line, the fuel planner and a holding's build list (first, for a house with fleets that burn) all name it.
+line, the fuel planner and a holding's build list (first, for a house with fleets that burn) all name it, in one plain
+sentence (`FleetSystem.DepotFills`, `DepotDoes`): "It takes the helium-3 you have beyond a year's fuel, or buys it while the
+price is low, and your fleets burn it first in war."
 
 ### The map and the window
 - **The Military mode at the Reach's scale** (I-13). Away from close to, each region's name carries one badge a side (yours, your

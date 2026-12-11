@@ -336,9 +336,11 @@ public class R2FleetsITests
     {
         var w = Rings(); var fs = new FleetSystem(Content.Fleets, Content.Holdings, Content.ShipClasses) { Trade = Content.Trade };
         var vega = w.House("vega")!;
-        Assert.StartsWith("A helium depot on a world of yours lays in helium-3 at peace", FleetSystem.DepotSays(w, "vega"));
-        Assert.EndsWith("none built.", FleetSystem.DepotSays(w, "vega"));
-        Assert.StartsWith("No helium depot built: one on a world of yours lays in helium-3 at peace", FuelPlan.For(w, Content.Fleets, "vega", 0).DepotSays);
+        // in plain words (the QA pass of year 12: "from your own beyond a year's burning or bought while it is cheap" was hard to read)
+        Assert.StartsWith("A helium depot on a world of yours stores a unit of helium-3 a year at peace, up to 6. It takes the helium-3 you have beyond a year's fuel, or buys it while the price is low, and your fleets burn it first in war.", FleetSystem.DepotSays(w, "vega"));
+        Assert.EndsWith("None is built.", FleetSystem.DepotSays(w, "vega"));
+        Assert.Equal("No helium depot built. One on a world of yours stores a unit of helium-3 a year at peace, up to 6. It takes the helium-3 you have beyond a year's fuel, or buys it while the price is low, and your fleets burn it first in war.", FuelPlan.For(w, Content.Fleets, "vega", 0).DepotSays);
+        Assert.Equal("stores 1 helium-3 a year at peace, up to 6: what you have beyond a year's fuel, or bought while the price is low; your fleets burn it first in war", FleetSystem.DepotDoes);
         w.Holding("barony")!.Buildings.Add(FleetSystem.DepotId);
         // helium-3 dear, so nothing is bought: the depot lays in a unit of the house's own, which it has beyond a year's burning
         var he3 = MarketSystem.Of(w, Content.Market).Goods[Resource.Helium3]; he3.Price = Content.Market.Good(Resource.Helium3)!.Base * 2;

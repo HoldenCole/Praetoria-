@@ -103,7 +103,11 @@ public static partial class OwnAim
                 if (small != null)
                     return new Aim(wants, near, false, $"You command {small.Name}, of {Counted.Hulls(small.Strength)}: not yet a squadron. {rule}",
                         $"Raise {Counted.Hulls(SquadronAt - small.Strength)} more for {small.Name} at a world with a shipyard, or win a battle in command of it.", "military");
-                return new Aim(wants, near, false, $"You command no fleet. Rank and skill at tactics bring it to {near} of 100 without one. {rule}",
+                // a flag captain is said as one: the years count toward the next step in the Navy, but the fleet is its admiral's (the QA pass of
+                // year 12: "You command no fleet" beside a next step of "4 years in command")
+                var ship = w.Fleets.Values.Where(f => f.CaptainId == p.Id).OrderBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
+                string captain = ship == null ? "" : $": you are captain of {ship.Name}, under {(FleetSystem.AdmiralOf(w, ship) is { } adm ? "its admiral, " + adm.Name : "no admiral")}";
+                return new Aim(wants, near, false, $"You command no fleet{captain}. Rank and skill at tactics bring it to {near} of 100 without one. {rule}",
                     barred != null ? $"No command can be yours for now: {barred}." : any ? "Name yourself admiral of one of the house's fleets: under Military, Fleets, a fleet's Admiral, where your own name is on the list." : "The house has no fleet: raise hulls at a world with a shipyard, and take the command.",
                     barred == null && any ? "military:admiral" : "military");
             }

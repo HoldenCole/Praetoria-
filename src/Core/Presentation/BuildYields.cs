@@ -107,7 +107,7 @@ public static class BuildYields
             if (t != null && TradeTermsOf.Opens(t, bd.Id) is { Length: > 0 } opens) parts.Add(opens);   // what it does on the Exchange (round 1, K-06)
             if (bd.Id == Economy.GranaryId) parts.Add($"unrest eases {Economy.GranaryCalm} more each year");
             if (bd.Id == "supply_depot") parts.Add("your fleets are in supply within 2 lanes of here, not 1");
-            if (bd.Id == FleetSystem.DepotId) parts.Add($"lays in {FleetSystem.DepotLaysIn} helium-3 a year at peace, from your own beyond a year's burning or bought while it is cheap, up to {FleetSystem.DepotHolds}: your fleets burn it first in war");
+            if (bd.Id == FleetSystem.DepotId) parts.Add(FleetSystem.DepotDoes);
             if (bd.Defense > 0) parts.Add($"defence +{bd.Defense * 100:0}% to fleets defending here");
         }
         return string.Join(" · ", parts);

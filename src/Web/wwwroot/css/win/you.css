@@ -115,7 +115,9 @@
 .you-line p { margin: 0; font: 400 .9333rem/1.45 var(--f-ui); color: var(--ink); }
 /* "Your story so far": the whole life by the year, the turning points marked, and the toggle (round 2, B-14) */
 .you-line.turning p { color: var(--ink); font-weight: 500; }
-.you-turning { display: inline-flex; align-items: center; gap: .35rem; font: 400 .8667rem/1 var(--f-ui); color: var(--brass-ink); cursor: pointer; }
+/* the box beside its words, in their own case: the global label stacks and capitalises (app.css), so it is undone here (the QA pass of year 12) */
+.you-turning { display: inline-flex; flex-direction: row; align-items: center; gap: .35rem; font: 400 .8667rem/1 var(--f-ui); color: var(--brass-ink); text-transform: none; letter-spacing: 0; cursor: pointer; }
+.you-turning input { margin: 0; }
 .you-turning input { accent-color: var(--brass, #b89a5a); }
 /* what you want next, once the ambition is won (round 2, B-21) */
 .you-aim-picks { display: flex; flex-wrap: wrap; gap: .4rem; }

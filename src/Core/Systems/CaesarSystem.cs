@@ -663,7 +663,8 @@ public sealed class CaesarSystem
         if (Triumphs(w, g) == 0) lacks.Add("no triumph");
         list.Add(("A commander of the first rank", lacks.Count == 0, lacks.Count == 0 ? $"tactics {g.Skill("tactics")}, {Victories(w, g)} battles won, {Counted.Triumphs(Triumphs(w, g))}" : string.Join(", ", lacks)));
         lacks = new List<string>();
-        if (!Charms(w, g)) lacks.Add($"charisma {g.Skill("charisma")} of {GateCharisma}, no name the Reach has given, not a second triumph, and {Victories(w, g)} of {GateHeroVictories} battles won");
+        // "not a second triumph" only to one who has had a first (the QA pass of year 12: it was said of a general with none)
+        if (!Charms(w, g)) lacks.Add($"charisma {g.Skill("charisma")} of {GateCharisma}, no name the Reach has given, {(Triumphs(w, g) == 0 ? "no triumph" : "not a second triumph")}, and {Victories(w, g)} of {GateHeroVictories} battles won");
         if (DevotedHulls(w, g) < MarchHulls) lacks.Add($"{DevotedHulls(w, g)} of {MarchHulls} hulls would follow");
         if (house.Legitimacy < GateLegitimacy) lacks.Add($"the house's legitimacy is {house.Legitimacy} of {GateLegitimacy}");
         list.Add(("Loved", lacks.Count == 0, lacks.Count == 0 ? "by the crews, by the squares, and of a house that is respected" : string.Join(", ", lacks)));
@@ -691,6 +692,20 @@ public sealed class CaesarSystem
         _ = chair;
         foreach (var (id, side) in Sides(w, house, g, forecast: true).OrderBy(kv => kv.Key, StringComparer.Ordinal)) (side == General ? a : b).Add(w.House(id)!);
         return (a, b);
+    }
+
+    /// <summary>The forecast in a sentence, for the general's panel (docs/CAESAR.md): "If the house took up arms against the Senate today,
+    /// 14 houses would declare for Tamsin Castellan and 12 for the Senate (for: ...). 3 houses would stand aside." Those who would stand
+    /// aside are said only when some are left over (the QA pass of year 12: 14 and 15 of the 29 other houses, and "the rest" was nobody).
+    /// <paramref name="who"/> is "you" or the general's name.</summary>
+    public string ForecastSays(World w, House house, string who)
+    {
+        if (GeneralOf(w, house) == null) return "";
+        var (forGeneral, forSenate) = Forecast(w, house);
+        int aside = w.Houses.Values.Count(h => Real(h) && h.Id != house.Id && PolitySystem.InReach(w, h.Id)) - forGeneral.Count - forSenate.Count;
+        return $"If the house took up arms against the Senate today, {Counted.Houses(forGeneral.Count)} would declare for {who} and {forSenate.Count} for the Senate"
+            + (forGeneral.Count > 0 ? " (for: " + string.Join(", ", forGeneral.Take(4).Select(h => h.Name)) + (forGeneral.Count > 4 ? ", and others" : "") + ")" : "") + "."
+            + (aside > 0 ? $" {Counted.Houses(aside)} would stand aside." : "");
     }
 
     public void Tick(World w)

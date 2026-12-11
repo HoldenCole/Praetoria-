@@ -674,9 +674,15 @@ public sealed partial class FleetSystem
     public static string DepotSays(World w, string houseId)
     {
         int n = Depots(w, houseId), stock = DepotStock(w, houseId);
-        string what = $"A helium depot on a world of yours lays in helium-3 at peace, a unit a year up to {DepotHolds}, from your own beyond a year's burning or bought while it is cheap, and the fleets burn it first in war";
-        return n == 0 ? what + ": none built." : $"{what}: {Counted.Of(n, "depot")} built, holding {stock} of {n * DepotHolds}.";
+        string what = $"A helium depot on a world of yours stores a unit of helium-3 a year at peace, up to {DepotHolds}. {DepotFills}";
+        return n == 0 ? what + " None is built." : $"{what} {Counted.Of(n, "depot")} built, holding {stock} of {n * DepotHolds}.";
     }
+    /// <summary>Where a depot's helium-3 comes from and when it is burned, in plain words (the QA pass of year 12: "from your own beyond a
+    /// year's burning or bought while it is cheap" was hard to read).</summary>
+    public const string DepotFills = "It takes the helium-3 you have beyond a year's fuel, or buys it while the price is low, and your fleets burn it first in war.";
+    /// <summary>The same for a building's line: "stores 1 helium-3 a year at peace, up to 6: what you have beyond a year's fuel, or bought
+    /// while the price is low; your fleets burn it first in war".</summary>
+    public static string DepotDoes => $"stores {DepotLaysIn} helium-3 a year at peace, up to {DepotHolds}: what you have beyond a year's fuel, or bought while the price is low; your fleets burn it first in war";
     /// <summary>What a depot holds, what it lays in a year, the dearest it buys at (in the hundred of the good's base price), and the
     /// credits it leaves in the treasury.</summary>
     public const int DepotHolds = 6, DepotLaysIn = 1, DepotCheapPct = 120, DepotFloor = 20;

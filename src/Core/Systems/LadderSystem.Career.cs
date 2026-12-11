@@ -22,6 +22,11 @@ public static partial class LadderSystem
 
     /// <summary>One in command of a fleet: its admiral or its captain, or holding a command by service.</summary>
     public static bool InCommand(World w, Character c) => w.Fleets.Values.Any(f => f.AdmiralId == c.Id || f.CaptainId == c.Id) || ServiceSystem.Held(w, c) != null;
+    /// <summary>A year in command in words, by what one holds now: "in command" for a fleet's admiral or one in a command by service, "as a
+    /// fleet's captain" for a captain under an admiral. A captaincy counts toward the next step as a command does, but it is not called one
+    /// (the QA pass of year 12: a flag captain's years were "in command" on the same tab whose ambition said "You command no fleet").</summary>
+    public static string YearsAs(World w, Character c) =>
+        !w.Fleets.Values.Any(f => f.AdmiralId == c.Id) && ServiceSystem.Held(w, c) == null && w.Fleets.Values.Any(f => f.CaptainId == c.Id) ? "as a fleet's captain" : "in command";
     /// <summary>The rank one's years allow: one rung for every <see cref="DynastySystem.YearsPerRank"/> years of grown life.</summary>
     public static int YearsAllow(Character c) => (c.Age - DynastySystem.AgeOfMajority) / DynastySystem.YearsPerRank;
     /// <summary>The age at which the years allow a rank.</summary>
@@ -58,8 +63,9 @@ public static partial class LadderSystem
         string key = ServedKey(p.Id, p.CareerRank); int years = w.Counter(key) + 1; w.WorldCounters[key] = years;
         if (years < ServedYears || p.CareerRank >= YearsAllow(p)) return;
         w.WorldCounters.Remove(key); p.CareerRank++; Bump(w, ServedCounter);
-        LifeSystem.Note(w, p, "office", $"Went up a step after {Counted.Years(years)} in command.");
-        w.Log($"{p.Name} has had {Counted.Years(years)} in command, and is made {Rank(p.CareerRank)}: it is the years that did it.");
+        string held = YearsAs(w, p);
+        LifeSystem.Note(w, p, "office", $"Went up a step after {Counted.Years(years)} {held}.");
+        w.Log($"{p.Name} has had {Counted.Years(years)} {held}, and is made {Rank(p.CareerRank)}: it is the years that did it.");
     }
 
     /// <summary>The highest office one holds now (persona playtest round 1, H-07: the You and Duties headers said "Governor in the
@@ -109,10 +115,10 @@ public static partial class LadderSystem
         if (military)
         {
             int won = w.Counter(WonInCommandKey(p.Id));
-            list.Add(new StepNeed("a battle won in command", command ? $"{Math.Min(1, won)} of 1" + (p.CareerRank > allow ? $", and the age of {AgeFor(p.CareerRank)} (you are {p.Age})" : "") : "you command no fleet", command && won > 0 && p.CareerRank <= allow));
+            list.Add(new StepNeed("a battle won in command", command ? $"{Math.Min(1, won)} of 1" + (p.CareerRank > allow ? "; " + AgeSays(AgeFor(p.CareerRank), p.Age) : "") : "you command no fleet", command && won > 0 && p.CareerRank <= allow));
         }
         if (command || junior)
-            list.Add(new StepNeed(command ? $"{Counted.Years(ServedYears)} in command at this rank" : $"{Counted.Years(ServedYears)}' work at this rank", $"{Math.Min(served, ServedYears)} of {ServedYears}, and the age of {AgeFor(p.CareerRank + 1)} (you are {p.Age})", served + 1 >= ServedYears && p.CareerRank < allow));
+            list.Add(new StepNeed(command ? $"{Counted.Years(ServedYears)} {YearsAs(w, p)} at this rank" : $"{Counted.Years(ServedYears)}' work at this rank", $"{Math.Min(served, ServedYears)} of {ServedYears}; {AgeSays(AgeFor(p.CareerRank + 1), p.Age)}", served + 1 >= ServedYears && p.CareerRank < allow));
         if (junior && !w.IsImperium && Above(w, p) is { } above)   // a senior's word is the Republic's road; under a throne the years count (ThroneYear)
         {
             int regard = w.GetRelationship(above.Id, p.Id)?.Disposition ?? 0, under = w.Counter(UnderKey(p.Id, above.Id));
@@ -121,7 +127,10 @@ public static partial class LadderSystem
         if (list.Count == 0) list.Add(new StepNeed("the events of your service", "above this rank no years of work raise you by themselves: a step comes by what you do when the service asks it of you", false));
         return list;
     }
-    /// <summary>The next step in words, for a tooltip: "Commander: a battle won in command (0 of 1); or 4 years in command at this rank (1 of 4, and the age of 34)."</summary>
+    /// <summary>The age a step asks, without a bracket inside the bracket the screens put it in (the QA pass of year 12: "(2 of 4, and the
+    /// age of 46 (you are 48))"): "the age of 46 reached", or "the age of 34, and you are 30".</summary>
+    public static string AgeSays(int age, int now) => now >= age ? $"the age of {age} reached" : $"the age of {age}, and you are {now}";
+    /// <summary>The next step in words, for a tooltip: "Commander: a battle won in command (0 of 1); or 4 years in command at this rank (1 of 4; the age of 34, and you are 30)."</summary>
     public static string NextStepSays(World w, CareerCatalog careers, Character p)
     {
         var needs = NextStep(w, careers, p); if (needs.Count == 0) return "";

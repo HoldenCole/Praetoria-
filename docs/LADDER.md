@@ -1101,7 +1101,11 @@ rank (four of them, and the years allowing, raise the officer a step), and a bat
 it at the year's end, one rung ahead of their years at most, or the brief says why not and when it will
 (`LadderSystem.CommandYear`, `WonInCommand`). The next rung on the You window says what earns it and how far along the
 player is (`NextStep`, `NextStepSays`): "Commander: a battle won in command (0 of 1); or 4 years in command at this rank
-(1 of 4, and the age of 34)".
+(1 of 4; the age of 34, and you are 30)", or "the age of 34 reached" (`AgeSays`: no bracket inside the bracket the screen puts
+it in). A fleet's captain under its admiral counts the years as a command does, but they are called what they are: "4 years
+as a fleet's captain at this rank", and the record says "Went up a step after 4 years as a fleet's captain" (`YearsAs`). The
+ambition to command a fleet does not count a captaincy, and says so: "You command no fleet: you are captain of The Lion's
+Fleet, under its admiral, Tamsin Castellan" (the QA pass of year 12).
 
 ### The courts
 

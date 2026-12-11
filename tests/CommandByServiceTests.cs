@@ -120,7 +120,7 @@ public class CommandByServiceTests
         me.Skills["tactics"] = 3; Assert.Equal("a command asks a name (renown 10), and your renown is 0", No());
         me.CareerTrack = "military"; me.CareerRank = 2; Regard(w, "corwin_head", "self", -5);
         Assert.Equal("Mara thinks ill of you (−5), and takes nobody from a house thought ill of", No()); Regard(w, "corwin_head", "self", 0);
-        Assert.Equal("House Corwin has no command free: every fleet of it has a commander, none with 2 less tactics than your 3", No());
+        Assert.Equal("House Corwin has no command free: every fleet of it has a commander, and none of them is 2 or more below your 3 in tactics", No());
         me.Skills["tactics"] = 4;
         Assert.Equal("Officer kin is defiant of you, and will not go at your word", No("kin"));
         Assert.Equal("Officer weak is not of your house", No("weak"));

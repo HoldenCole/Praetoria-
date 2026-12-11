@@ -209,7 +209,7 @@ public static class ServiceSystem
             if (regard < SeekRegard) return $"{head.Name} thinks ill of {Who(w, seekerHead)} ({Fig(regard)}), and takes nobody from a house thought ill of";
             if (WillRefusal(w, c, head) is { } unwilling) return unwilling;
             var fleet = FreeFleet(w, HouseFleets(w, th.Id), c, head);
-            if (fleet == null) return $"{th.Name} has no command free: every fleet of it has a commander, none with {Displaces} less tactics than {(c.Id == w.ProtagonistId ? "your" : c.Name + "'s")} {c.Skill("tactics")}";
+            if (fleet == null) return $"{th.Name} has no command free: every fleet of it has a commander, {NoneBelow(w, c)}";
             plan = new Plan(fleet, head, Lent, ByWar, enemy); return null;
         }
         if (w.Char(takerId) is { Alive: true } holder)
@@ -227,10 +227,15 @@ public static class ServiceSystem
                 var fleet = FreeFleet(w, w.Fleets.Values.Where(f => Under(w, offices, holder, a, f) && Gives(w, holder, f)), c, holder);
                 if (fleet != null) { plan = new Plan(fleet, holder, Legate, a, ""); return null; }
             }
-            return $"no command under {holder.Name} is free: every fleet under the office has a commander, none with {Displaces} less tactics than {(c.Id == w.ProtagonistId ? "your" : c.Name + "'s")} {c.Skill("tactics")}";
+            return $"no command under {holder.Name} is free: every fleet under the office has a commander, {NoneBelow(w, c)}";
         }
         return "nobody to offer service to";
     }
+
+    /// <summary>Why no commander can be put aside for the seeker, in plain words (the QA pass of year 12: "none with 2 less tactics than your
+    /// 5"): "and none of them is 2 or more below your 5 in tactics".</summary>
+    private static string NoneBelow(World w, Character c) =>
+        $"and none of them is {Displaces} or more below {(c.Id == w.ProtagonistId ? "your" : c.Name + "'s")} {c.Skill("tactics")} in tactics";
 
     /// <summary>Nobody serves under one they think worse than <see cref="ServeRegard"/> of.</summary>
     public static string? WillRefusal(World w, Character c, Character taker)

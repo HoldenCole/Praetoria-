@@ -15,7 +15,7 @@
    The class "panel learning" and the .learn-row rows and [data-study] plates are what tools/browser reads. *@
 <div class="panel learning you-learning">
     <p class="ui-lede you-lede">@LawsScreen.Bold(p.Study.Length > 0 ? $"You study {p.Study}{(p.Tutor > 0 ? " with a tutor" : "")}, and {fed} {(fed == 1 ? "skill grows" : "skills grow")} this year." : fed > 0 ? $"You study nothing, but {fed} {(fed == 1 ? "skill grows" : "skills grow")} this year by what you do." : "Nothing is feeding any skill this year. Choose something to study.")</p>
-    <Section Title="Skills" Count="@rows.Count(r => r.level > 0).ToString()" Info="Each bar runs to ten. The brass mark is as far as you can go in that skill: it is set by what you are, and an aptitude moves it. The lighter part is how far you are toward the next step. Every step costs more than the last. Click a skill to study it.">
+    <Section Title="Skills" Count="@rows.Count.ToString()" Info="Each bar runs to ten. The brass mark is as far as you can go in that skill: it is set by what you are, and an aptitude moves it. The lighter part is how far you are toward the next step. Every step costs more than the last. Click a skill to study it.">
         <Right><span><i class="you-key now"></i>have <i class="you-key next"></i>toward the next <i class="you-key top"></i>can reach</span></Right>
         <ChildContent>
         @* each skill a row of the meter that is also the way to study it (docs/VISUAL_SYSTEM.md 4.19): a click puts your study on it, a

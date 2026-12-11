@@ -590,12 +590,14 @@
                 @foreach (var x in _nearSort.Order(near.Take(8), (x, k) => k switch { "whose" => x.f.OwnerHouseName, "hulls" => x.f.Strength, "at" => x.j.d, "to" => x.f.OwnerHouseId == PirateSystem.HouseId ? -1000 : x.hostile ? -999 : RegardOf(x.f.OwnerHouseId), _ => null }))
                 {
                     bool raider = x.f.OwnerHouseId == PirateSystem.HouseId; int regard = raider ? 0 : RegardOf(x.f.OwnerHouseId);
-                    string toYou = raider ? "raiders" : x.hostile ? "at war" : regard <= -30 ? $"ill disposed, {Signed(regard)}" : regard >= 30 ? $"well disposed, {Signed(regard)}" : $"neutral, {Signed(regard)}";
+                    /* the one scale of words for what someone thinks of you (Regard), as the You window's Relations has it (the QA pass of year 12: −16
+                       was "neutral" here and among "those who think ill of you" there) */
+                    string toYou = raider ? "raiders" : x.hostile ? "at war" : $"{Regard.Word(regard)}, {Signed(regard)}"; string toTone = Regard.Tone(regard);
                     <tr class="@(x.hostile ? "hostile" : "")" title="@x.f.Name · confidence @(x.f.Confidence)%">
                         <td><span class="mt-nm">@if (!raider) { <Sigil HouseId="@x.f.OwnerHouseId" Accent="@x.f.AccentColor" Size="18" /> } else { <Icon Name="plain-dagger" Tone="ember" Size="17" /> }@(raider ? "Raiders" : x.f.OwnerHouseName)</span></td>
                         <td class="@(x.hostile && x.f.Strength > ours ? "ui-down" : "")" title="@(x.f.Strength > ours ? "more than yours" : x.f.Strength == ours ? "as many as yours" : "fewer than yours")">@(x.f.Confidence < 100 ? "~" : "")@x.f.Strength</td>
                         <td title="@($"{Cap(JumpWord(x.j.d))} {x.j.from}{(x.f.Moving ? ", under way" : "")}")">@(byId.TryGetValue(x.f.SystemId, out var at) ? at.Name : x.f.SystemId)@(x.f.Moving ? ", under way" : "")<span class="mt-far">@(x.j.d == 0 ? " · yours" : " · " + Counted.Jumps(x.j.d))</span></td>@* the place and its distance are two words to a reader too, not "The Long Grassyours" (G-17) *@
-                        <td class="@(x.hostile || regard <= -30 ? "ui-down" : regard >= 30 ? "ui-up" : "ui-dim")">@if (!raider && w.NationOfHouse(x.f.OwnerHouseId) == null && w.House(x.f.OwnerHouseId) is { } xh) { <RegardFig OfHouse="xh" Text="@toYou" Toned="false" /> } else { @toYou }</td>
+                        <td class="@(x.hostile || toTone == "down" ? "ui-down" : toTone == "up" ? "ui-up" : "ui-dim")">@if (!raider && w.NationOfHouse(x.f.OwnerHouseId) == null && w.House(x.f.OwnerHouseId) is { } xh) { <RegardFig OfHouse="xh" Text="@toYou" Toned="false" /> } else { @toYou }</td>
                     </tr>
                 }
                 </ChildContent>
@@ -617,7 +619,7 @@
                         <td class="hn"><span class="mt-nm"><Sigil HouseId="@r.id" Accent="@r.accent" Size="18" />@r.name</span></td>
                         <td class="bar" title="@($"{r.hulls} of the {strongest} the strongest navy has")"><span class="ui-trk"><i class="ui-fill" style="width:@(100 * r.hulls / Math.Max(1, strongest))%;--mc:color-mix(in srgb, @r.accent 80%, #1c1c1c)"></i></span></td>
                         <td>@r.hulls</td>
-                        <td class="@(war || regard <= -30 ? "ui-down" : regard >= 30 ? "ui-up" : "ui-dim")">@if (!r.mine && w.NationOfHouse(r.id) == null && w.House(r.id) is { } rh) { <RegardFig OfHouse="rh" Text="@(war ? "at war" : null)" Toned="false" /> } else { @(r.mine ? "yours" : war ? "at war" : Signed(regard)) }</td>
+                        <td class="@(war || Regard.Tone(regard) == "down" ? "ui-down" : Regard.Tone(regard) == "up" ? "ui-up" : "ui-dim")">@if (!r.mine && w.NationOfHouse(r.id) == null && w.House(r.id) is { } rh) { <RegardFig OfHouse="rh" Text="@(war ? "at war" : null)" Toned="false" /> } else { @(r.mine ? "yours" : war ? "at war" : Signed(regard)) }</td>
                     </tr>
                 }
                 </ChildContent>
