@@ -114,13 +114,20 @@ public sealed partial class CompanySystem
     }
 
     /// <summary>What a share ought to fetch on this year's facts, before flow.</summary>
-    public double Fundamental(World w, Company co)
+    public double Fundamental(World w, Company co) => Math.Max(0.05, Math.Max(Book(w, co) * Rules.BookFloorPct / 100.0, EarnedWorth(w, co)) / Math.Max(1, co.Shares));
+    /// <summary>What its earnings, its cash and its works under way make it worth, before the floor of its book.</summary>
+    private double EarnedWorth(World w, Company co)
     {
         var r = Rules; double conf = Market(w).Confidence;
         double worth = Math.Max(0, Earnings(w, co)) * r.Multiple * (co.Chartered ? 1 : Outlook(w, co.Sector)) * conf + Math.Max(0, co.Cash);
         foreach (var p in w.Projects.Where(p => p.CompanyId == co.Id)) worth += Economy.WorthOf(w, p.Paid) / 2;
-        return Math.Max(0.05, Math.Max(Book(w, co) * r.BookFloorPct / 100.0, worth) / Math.Max(1, co.Shares));
+        return worth;
     }
+    /// <summary>Whether a share stands on the floor of the company's book: it earns too little for its earnings and cash to be worth more
+    /// than that, so its price holds whatever it earns (round 4, the politician, D5: "11 every year, whatever it earns").</summary>
+    public bool AtBook(World w, Company co) => Book(w, co) * Rules.BookFloorPct / 100.0 >= EarnedWorth(w, co);
+    /// <summary>The cause of a price that holds on the floor of its book.</summary>
+    public const string SteadyAtBook = "steady, held at its book: it earns too little to be priced above what its ventures would fetch";
 
     public static int StakePct(Company co, string holder) => co.Shares <= 0 ? 0 : co.HeldBy(holder) * 100 / co.Shares;
     public static int Value(Company co, string holder) => (int)Math.Round(co.HeldBy(holder) * co.Price);
@@ -605,7 +612,7 @@ public sealed partial class CompanySystem
             co.History.Add(co.Price); while (co.History.Count > r.HistoryKept) co.History.RemoveAt(0);
             capAfter += co.Price * co.Shares;
             double pct = before > 0 ? (co.Price / before - 1) * 100 : 0;
-            co.Cause = CauseOf(w, co, pct, flow, outlook, earnings, earnedWas, m.Confidence - confWas);
+            co.Cause = CauseOf(w, co, pct, flow, outlook, earnings, earnedWas, m.Confidence - confWas, AtBook(w, co));
             // the year's books, for the company's accounts on the Exchange (docs/ECONOMY_MARKET.md, "Over time")
             co.Accounts.Add(new CompanyYear { Year = w.Turn, Earnings = co.LastEarnings, Dividend = pay + co.SpecialSince, Cash = co.Cash, Price = (int)Math.Round(co.Price * Money.PerUnit), Shares = co.Shares,
                 Floated = co.FloatedSince, BoughtBack = co.BoughtBackSince, DirectorPct = co.Shares > 0 ? co.HeldBy(co.ControllerId) * 100 / co.Shares : 0, FloatPct = co.Shares > 0 ? co.HeldBy(Company.Public) * 100 / co.Shares : 0 });
@@ -635,9 +642,9 @@ public sealed partial class CompanySystem
         return up ? "goods are dear" : "goods are cheap";
     }
 
-    private static string CauseOf(World w, Company co, double pct, double flow, double outlook, int earnings, int earnedWas, double confMove)
+    private static string CauseOf(World w, Company co, double pct, double flow, double outlook, int earnings, int earnedWas, double confMove, bool atBook = false)
     {
-        if (Math.Abs(pct) < 2) return "steady";
+        if (Math.Abs(pct) < 2) return atBook ? SteadyAtBook : "steady";
         bool up = pct > 0; var reasons = new List<(double weight, string text)>
         {
             (flow * (up ? 1 : -1), up ? "heavy buying" : "heavy selling"),

@@ -65,7 +65,7 @@ still do any of the work personally whenever you like.
 
 | Duty | Does, once a year | Their skill |
 |---|---|---|
-| **Steward** | Begins the cheapest useful building a world lacks (working a deposit first), or failing that enlarges a venture | Administration or economics |
+| **Steward** | Begins the cheapest useful building a world lacks (working a deposit first), or failing that enlarges a venture; the works of a world's provinces are the head's to order, not the steward's | Administration or economics |
 | **Marshal** | Buys fuel when the tank is under a year's bill; puts damaged fleets into refit | Logistics, leadership or tactics |
 
 - **The reserve.** You say how many credits they must leave in the treasury (0, 2,000, 5,000, 10,000 or 20,000). They spend only

@@ -110,7 +110,7 @@
                         {
                             var sl = stepLaw; var so = stepOpt; string? no = so.Refusal; int gain = step!.Value.gain;
                             <span class="es2-step">
-                                <b class="es2-gain ui-up" title="@($"{e.Name} would warm by +{gain} to {Counted.Lower(so.Name)} ({Counted.Lower(sl.Name)})")">+@gain</b>
+                                <b class="es2-gain ui-up" title="@($"{e.Name} would warm by +{gain} to {Counted.Lower(so.Name)} ({Counted.Lower(sl.Name)}): it pulls them to {Signed(Op(so, e.Id))}, against {Signed(Op(so, e.Id) - gain)} under the option in force. The confirm shows the option's own pull.")">+@gain</b>
                                 <Plate Label="@StepName(so.Name)" Icon="@LawIcon(sl.Id, sl.Category)" Small="true" Class="es2-pl" Locked="@(no != null)" ShowNeed="false" Need="@(no != null ? Say(no) : "")"
                                        CostIcon="@(sl.CooldownLeft > 0 ? "hourglass" : "public-speaker")" CostText="@(sl.CooldownLeft > 0 ? $"{sl.CooldownLeft} yr" : sl.Cost.ToString())"
                                        Tip="@($"[{LawIcon(sl.Id, sl.Category)}] {sl.Name}: {Counted.Lower(so.Name)}{(sl.CooldownLeft > 0 ? $"\nSettled for {Counted.MoreYears(sl.CooldownLeft)}" : "")}\nWould warm {Plain(e.Name)} by +{gain}. {FxSay(so.Effects)}\n{OpinionLines(so)}{(no == null ? $"key: Click to enact it for {sl.Cost} influence; you are asked first" : "")}")"

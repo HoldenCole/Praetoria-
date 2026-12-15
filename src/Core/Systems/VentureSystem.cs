@@ -59,11 +59,16 @@ public sealed class VentureSystem
         says.Add($"It is worth {Money.Show(worth)}.");
         return string.Join(" ", says);
     }
+    /// <summary>The open market's share of a worth, in words, and "to the hundred below" where the books' hundreds do not take it exactly
+    /// (round 4, the politician, I21: "four-fifths of its worth (700 of 900)").</summary>
+    public static string ShareSays(int worth, int pct) =>
+        (pct == MarketPct ? "four-fifths of its worth" : $"{pct} in the hundred of its worth, a tenth less, as the house has a name for bad business")
+        + (worth * pct % 100 != 0 ? ", to the hundred below" : "");
     /// <summary>What the open market pays and why, in words: four-fifths of its worth, or its salvage if that is more.</summary>
     public string SaleSays(World w, Business b)
     {
         int worth = Trading(w, b), salvage = Salvage(b), price = MarketPrice(w, b), pct = MarketPctFor(w, b);
-        string share = pct == MarketPct ? "four-fifths of its worth" : $"{pct} in the hundred of its worth, a tenth less, as the house has a name for bad business";
+        string share = ShareSays(worth, pct);
         return price > worth * pct / 100
             ? $"The open market pays its salvage, half what it cost: {Money.Show(price)}, for {share} ({Money.Show(worth * pct / 100)} of {Money.Show(worth)}) is less. The caravaneers break it up."
             : $"The open market pays {share}: {Money.Show(price)} of {Money.Show(worth)}{(salvage > 0 ? $", and never less than its salvage, {Money.Show(salvage)}" : "")}. The caravaneers break it up.";
@@ -566,6 +571,16 @@ public sealed class VentureSystem
     /// <summary>The year in which a venture this person founded failed, kept so that they can be given a second start.</summary>
     public static string FailedFounderKey(string characterId) => "failed_founder:" + characterId;
     public const string FailedCounter = "ventures_failed", LossYearsCounter = "venture_loss_years", VentureYearsCounter = "venture_years", ProppedCounter = "ventures_propped";
+    /// <summary>What becomes of a venture that does not pay, for its card: a house's is wound up for <see cref="WoundUp"/>; a company's is
+    /// carried by its company out of its cash, or sold on the open market by a board that minds its books, or wound up (round 4, the
+    /// politician, I20: "wound up, it returns 600", and the company's cash rose 1,300 when its board sold it).</summary>
+    public string FailingSays(World w, Business b)
+    {
+        bool last = b.LosingYears >= FailsAfter - 1;
+        if (b.CompanyId.Length > 0 && w.Company(b.CompanyId) is { } co)
+            return $"{(last ? "If it does not pay next year," : "If it goes on so,")} {co.Name} carries it out of its cash if it holds {Money.Show(PropCost(w, b) + CompanyCarryReserve)}; if not, its board sells it on the open market for {Money.Show(MarketPrice(w, b))}, or winds it up for {Money.Show(WoundUp(b))}.";
+        return $"{(last ? "It will be wound up next year if it does not pay." : "It has stopped paying.")} Or sell it; wound up, it returns {Money.Show(WoundUp(b))}.";
+    }
     /// <summary>What is left when a failed venture is wound up: half its salvage. The rest goes to those it owed.</summary>
     public int WoundUp(Business b) => Salvage(b) * WoundUpPct / 100;
     /// <summary>What it costs to carry a losing venture: its losses made good twice over, and something for each level of it.</summary>
@@ -742,6 +757,10 @@ public sealed class VentureSystem
     }
     private static double Ago(World w, Resources line, int k, IReadOnlyDictionary<string, double>? share) =>
         share == null ? MarketSystem.WorthAgo(w, line, k) : Presentation.HouseValue.WorthAgo(w, line, k, share);
+    /// <summary>Whether what a venture earns moves from year to year enough to show its range: it swings with the wars and the spiking goods,
+    /// or makes or takes goods whose prices move (round 4, the politician, I29: a skimmer sold as "+1,351, 4 years" halved within three years,
+    /// and its founding showed no range).</summary>
+    public static bool Moves(BusinessDef def, Resources line) => Swings(def) || Resource.All.Any(r => r != Resource.Credits && line.Get(r) != 0);
     /// <summary>Whether a kind of venture swings with the wars and the spiking goods of the Reach.</summary>
     public static bool Swings(BusinessDef def) => def.WarCredits != 0 || def.PeaceCredits != 0 || def.SpikeCredits != 0;
     /// <summary>Whether a range says more than the one figure: it moved by a tenth or more over the years, or across nought.</summary>
@@ -778,6 +797,24 @@ public sealed class VentureSystem
 
     /* ---- why a venture earns otherwise than it did when it was judged (the persona loop, round 2, K-03) ---- */
 
+    /// <summary>Why the rest of a venture's move came, of what changed on its world since it was judged: only what moves it the way it went (a
+    /// level up, prosperity up, the war over its world ended, the embargo lifted, its charter down and fewer raiders raise it; their opposites
+    /// lower it), so a fall is never put down to fewer raiders (round 4, the politician, W20: "the raiders on its lanes fewer, −100"). Where
+    /// nothing that changed moves it that way, its trade and its neighbours on the world.</summary>
+    public static string RestWhy(IReadOnlyDictionary<string, int> then, IReadOnlyDictionary<string, int> now, int rest)
+    {
+        int F(string k) => then.GetValueOrDefault(k); int N(string k) => now.GetValueOrDefault(k);
+        var whys = new List<(string why, int sign)>();
+        if (F("level") != N("level")) whys.Add((N("level") > F("level") ? $"enlarged to level {N("level")}" : $"down to level {N("level")}", N("level") > F("level") ? 1 : -1));
+        if (F("prosperity") != N("prosperity")) whys.Add(($"its world's prosperity {(N("prosperity") > F("prosperity") ? "up" : "down")} to {N("prosperity")}, from {F("prosperity")}", N("prosperity") > F("prosperity") ? 1 : -1));
+        if (F("troubled") != N("troubled")) whys.Add((N("troubled") == 1 ? "a war or a blockade over its world, which halves it" : "the war over its world ended", N("troubled") == 1 ? -1 : 1));
+        if (F("embargo") != N("embargo")) whys.Add((N("embargo") == 1 ? "the Senate's embargo, which halves its coin" : "the embargo lifted", N("embargo") == 1 ? -1 : 1));
+        if (F("charter") != N("charter")) whys.Add(($"its charter {(N("charter") > F("charter") ? "up" : "down")} to {Money.Show(N("charter"))} a year", N("charter") > F("charter") ? -1 : 1));
+        if (F("lawless") != N("lawless")) whys.Add(($"the raiders on its lanes {(N("lawless") > F("lawless") ? "worse" : "fewer")}", N("lawless") > F("lawless") ? -1 : 1));
+        var fit = whys.Where(x => x.sign == Math.Sign(rest)).Select(x => x.why).ToList();
+        return fit.Count > 0 ? string.Join(" and ", fit) : "its trade and its neighbours on the world";
+    }
+
     /// <summary>A venture that earns a tenth or more otherwise now than when it was judged as the year opened: by how much, and why, from
     /// the parts that make its line ("−700 since it was judged: fewer goods spiking this year (2, from 4), −800; the prices of its goods,
     /// +100"). "" where it moved less, or was never judged.</summary>
@@ -804,14 +841,7 @@ public sealed class VentureSystem
         int rest = d - parts.Sum(p => p.by);
         if (rest != 0)
         {
-            var whys = new List<string>();
-            if (F("level") != N("level")) whys.Add(N("level") > F("level") ? $"enlarged to level {N("level")}" : $"down to level {N("level")}");
-            if (F("prosperity") != N("prosperity")) whys.Add($"its world's prosperity {(N("prosperity") > F("prosperity") ? "up" : "down")} to {N("prosperity")}, from {F("prosperity")}");
-            if (F("troubled") != N("troubled")) whys.Add(N("troubled") == 1 ? "a war or a blockade over its world, which halves it" : "the war over its world ended");
-            if (F("embargo") != N("embargo")) whys.Add(N("embargo") == 1 ? "the Senate's embargo, which halves its coin" : "the embargo lifted");
-            if (F("charter") != N("charter")) whys.Add($"its charter {(N("charter") > F("charter") ? "up" : "down")} to {Money.Show(N("charter"))} a year");
-            if (F("lawless") != N("lawless")) whys.Add($"the raiders on its lanes {(N("lawless") > F("lawless") ? "worse" : "fewer")}");
-            parts.Add((whys.Count > 0 ? string.Join(" and ", whys) : "its trade and its neighbours on the world", rest));
+            parts.Add((RestWhy(f, nowF, rest), rest));
         }
         return $"{Money.Signed(d)} since it was judged as year {b.LastJudged} opened ({Money.Signed(was)} then, {Money.Signed(now)} now): "
             + string.Join("; ", parts.Where(p => p.by != 0).Select(p => $"{p.why}, {Money.Signed(p.by)}")) + ".";

@@ -884,7 +884,7 @@ public static class CourtshipSystem
             {
                 /* what was agreed and what could be found are two sums, and both are said (docs/PLAYTHROUGH.md, Easy, F9 and F82) */
                 if (log) w.Log($"{from.Name} agreed a dowry of {Money.Credits(sum)} with {bride.Name} and could raise {Money.Show(paid)}.");
-                if (log && (from.Id == mine || to.Id == mine)) w.Tell("warn", from.Id == mine ? $"Your house agreed a dowry of {Money.Credits(sum)} with {bride.Name} and could raise {Money.Show(paid)} of it at the wedding: {DowryFound(bride, pay)}." : $"{from.Name} agreed a dowry of {Money.Credits(sum)} with {bride.Name} and could raise only {Money.Show(paid)}: that is all that came.", "dynasty:marriages");
+                if (log && (from.Id == mine || to.Id == mine)) w.Tell("warn", from.Id == mine ? $"Your house agreed a dowry of {Money.Credits(sum)} with {bride.Name} and could raise {Money.Show(paid)} of it at the wedding: {DowryFound(bride, pay)}." : $"{from.Name} agreed a dowry of {Money.Credits(sum)} with {bride.Name} and could raise only {Money.Show(paid)}: that is all that came.", "dynasty:marriages", bride.Id);   // the bride: the year in brief tells it in the wedding's line (round 4, dynast R6)
             }
             if (giver != null && own > 0 && own * 2 >= paid && bride.Id != giver.Id)
             {

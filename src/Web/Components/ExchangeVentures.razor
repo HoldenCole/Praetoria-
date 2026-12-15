@@ -32,6 +32,12 @@
 <p class="ui-lede ex-lede">@HouseScreen.Bold(mine.Count == 0 ? $"The house owns no venture. {(kindsNow > 0 ? $"{(kindsNow == 1 ? "One kind" : $"{kindsNow} kinds")} could be founded with what it holds and where it stands, in {Counted.Of(open.Count, "place")}" : "Nothing can be founded with what it holds now")}, or one bought from a house that needs the coin." : $"The house owns {(mine.Count == 1 ? "one venture" : mine.Count + " ventures")}, earning {Money.SignedExact(earnsX)} a year at this year's prices and worth {Money.Show(worth)}.")</p>
 @if (VentureSystem.BadName(w, w.Protagonist!.HouseId)) { <WarnStrip Icon="alert" Lead="A name for bad business." Class="ex-strip">A venture of the house failed and was wound up: other houses bid a tenth less for what you sell until year @w.Counter(VentureSystem.BadNameKey(w.Protagonist!.HouseId)).</WarnStrip> }
 
+@* a venture being founded is a building site until it is finished: named here, so it does not vanish from the tab while it rises (round 4,
+   the politician, C1) *@
+@if (w.Projects.Where(x => x.OwnerId == w.Protagonist!.HouseId && x.Kind == Project.Venture).ToList() is { Count: > 0 } founding)
+{
+    <p class="hs-note" data-ventures-founding="@founding.Count">Being founded: @string.Join("; ", founding.Select(x => $"{x.Name}, {(x.Paused ? "paused" : Counted.Years(x.TurnsLeft) + " left")}")). @(founding.Count == 1 ? "It is" : "Each is") listed here once it is finished; the Ledger's works show what it has taken so far.</p>
+}
 <Section Title="Your ventures" Count="@mine.Count.ToString()" Info="@($"A venture's full worth is six years of what it earns at this year's prices, and never less than its salvage, half what it cost. A venture founded lately has no record: it is worth what it cost in its first year, coming to its full worth over {Counted.Years(VentureSystem.Seasoning)}. One that has gone a year without a profit loses a third of what it is worth above its salvage for each such year. That one worth is the card's, a buyer's and the house's wealth's. The open market pays four-fifths of it, or the salvage if that is more; a house that bids pays at least that. What it yields is goods, not coin: its earnings are what a year of it is worth at today's prices, after its keep and the charter. A venture that earns nothing or loses money three years running is wound up: half its salvage comes back, and whoever of the house founded it has failed at it.")"
          IsEmpty="@(mine.Count == 0)" EmptyLine="Found one below, or buy one from a house that needs the coin: they are under For sale in the Reach." EmptyIcon="factory">
     <Right><span>Earning <b class="@(earnsX >= 0 ? "ui-up" : "ui-down")">@Money.SignedExact(earnsX)</b> a year · worth <b>@Money.Show(worth)</b></span></Right>
@@ -69,7 +75,7 @@
                 {
                     var noProp = vs.PropRefusal(w, w.House(w.Protagonist!.HouseId), failing);
                     <WarnStrip Icon="alert" Lead="@($"{failing.LosingYears} of {VentureSystem.FailsAfter} years without a profit.")" Bad="true">
-                        <ChildContent>@(failing.LosingYears >= VentureSystem.FailsAfter - 1 ? "It will be wound up next year if it does not pay." : "It has stopped paying.") Or sell it; wound up, it returns @Money.Show(vs.WoundUp(failing)).</ChildContent>
+                        <ChildContent>@vs.FailingSays(w, failing)</ChildContent>
                         <Action><Plate Label="@($"Put {Money.Show(vs.PropCost(w, failing))} in")" Small="true" Locked="@(noProp != null)" Disabled="@(noProp != null)" ShowNeed="false" Need="@(noProp ?? "")" Tip="The losing years are wiped out, and it has three more to come right." OnClick="() => G.Execute(new PropVentureCommand(pid, bid0, vs))" /></Action>
                     </WarnStrip>
                 }
@@ -299,7 +305,7 @@
                 <td><Sigil HouseId="@f.OwnerId" Accent="@f.OwnerAccent" Size="16" />@f.Name</td>
                 <td class="ex-td-l">@f.OwnerName.Replace("House ", "")@if (f.Distressed) { <small class="ui-warn-t"> · short</small> }</td>
                 <td class="@(f.PerYear > 0 ? "ui-up" : "ui-warn-t")">@HouseScreen.Sg(f.PerYear)</td>
-                <td class="@(f.Payback == "not for sale" ? "ui-mute" : "")">@f.Payback</td>
+                <td class="@(f.Payback == "not for sale" ? "ui-mute" : "")">@(f.Span.Length > 0 ? f.Span : f.Payback)</td>
             </tr>
         }
         </ChildContent>
@@ -313,6 +319,7 @@
         </OrderBar>
     </DataTable>
     </div>
+    @if (sale != null && sale.Detail.Length > 0) { <p class="hs-note ex-range" data-sale-detail="@sale.BusinessId">@sale.Name: @sale.Detail</p> }
     @if (assets.Losing > 0) { <p class="hs-note" data-sale-losing="@assets.Losing">@(assets.Losing == 1 ? "One more venture is to be had" : $"{assets.Losing} more ventures are to be had") that would lose your house money at this year's prices: not shown, as no investment.</p> }
     </ChildContent>
 </Section>

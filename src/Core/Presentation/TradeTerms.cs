@@ -55,6 +55,17 @@ public sealed record TradeTerms(int SpreadPct, int Raw, IReadOnlyList<TariffPart
         return pay + get;
     }
 
+    /// <summary>The house's terms for the Exchange's opening line: what it pays and gets against the market's price, with the half of the
+    /// spread and the laws of trade apart where both move a purchase (round 4, the veteran, I14: "a 10% spread: you pay 10% over", of which
+    /// the spread was 5% and the laws of trade the rest).</summary>
+    public string Line(string terms)
+    {
+        if (Embargoed) return "";
+        int half = (int)Math.Round(Half * 100, MidpointRounding.AwayFromZero), law = BuyPct - half;
+        return $"You trade {terms}, at a {SpreadPct}% spread, half of it on each side: you pay {Over(BuyPct)} the market's price"
+            + (law != 0 ? $" (your spread {Sg(half)}%, the laws of trade {Sg(law)}%)" : "") + $" and get {Over(SellPct)} it.";
+    }
+    private static string Over(int pct) => pct == 0 ? "the whole of" : pct > 0 ? $"{pct}% over" : $"{-pct}% under";
     /// <summary>Where the house's narrow spread comes from, or how it could have one, in a line.</summary>
     public string Terms => OwnMarket ? $"Your own market ({Through}): a {SpreadPct}% spread." : $"Through the caravaneers: a {SpreadPct}% spread. {Narrow}";
 
@@ -126,8 +137,10 @@ public static class TradeTermsOf
     }
 
     /// <summary>What a building does on the Exchange, for its card ("" for one that does nothing there).</summary>
-    public static string Opens(TradeRules t, string buildingId) =>
-        t.Holdings.ExchangeBuildings.Contains(buildingId)
-            ? $"opens your own market: you trade at a {t.Market.Rules.SpreadPct}% spread, not the caravaneers' {t.Market.Rules.CaravanSpreadPct}%, and sell favours for coin at the full rate"
-            : "";
+    /// <summary>For one not yet built by a house that trades through its own market already, that another adds nothing there (round 4, the
+    /// veteran, I21: "opens your own market" on a Patronage Office, with the market open for years).</summary>
+    public static string Opens(TradeRules t, string buildingId, World? w = null, string? houseId = null) =>
+        !t.Holdings.ExchangeBuildings.Contains(buildingId) ? ""
+            : w != null && houseId != null && MarketSystem.HasMarket(w, houseId, t.Holdings) ? "your house trades through its own market already: another adds nothing on the Exchange"
+            : $"opens your own market: you trade at a {t.Market.Rules.SpreadPct}% spread, not the caravaneers' {t.Market.Rules.CaravanSpreadPct}%, and sell favours for coin at the full rate";
 }

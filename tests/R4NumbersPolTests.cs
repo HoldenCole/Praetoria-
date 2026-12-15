@@ -1,0 +1,182 @@
+using Praetoria.Core;
+using Praetoria.Core.Data;
+using Praetoria.Core.Presentation;
+using Praetoria.Core.State;
+using Praetoria.Core.Systems;
+using Xunit;
+
+namespace Praetoria.Tests;
+
+/// <summary>The play-throughs, round 4, the veteran's and the politician's figures: a venture for sale listed at one figure and owned at a
+/// range, with its inputs and its resale price unsaid; a skimmer founded with no range; a fall put down to fewer raiders; a company's venture
+/// "wound up for 600" that its board sold for 1,300; a venture being founded gone from the tab; a share held at its book without a word; a
+/// sell order with nothing held; "four-fifths (700 of 900)"; a spread that was half the laws of trade; an order's yearly figure from a
+/// stock it would not hold again; an estate's +40 and the confirm's +20; a house "richest" by no named measure; the hire of men nobody
+/// explained; a stake's payback of the venture's whole cost; a pool of actions for a house with no fleet; the
+/// aedile's works of your own; and a market offered to a house that had one.</summary>
+public class R4NumbersPolTests
+{
+    private static readonly string Root = ContentLocator.FindContentDir();
+    private static readonly ContentDatabase Content = ContentLoader.LoadFromDirectory(Root);
+    private static string Razor(string name) => File.ReadAllText(Path.Combine(Root, "..", "src", "Web", "Components", name + ".razor"));
+
+    private static (World w, TurnController tc, House house, Character me) Start(string start = "the_old_lion", ulong seed = 7)
+    {
+        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(Root, start), seed);
+        var tc = new TurnController(w, Content); tc.BeginTurn();
+        var me = w.Protagonist!; return (w, tc, w.House(me.HouseId)!, me);
+    }
+
+    // ---------------- ventures: for sale, founded, moved, failing ----------------
+
+    [Fact]
+    public void A_venture_for_sale_says_what_it_pays_and_takes_and_what_it_would_sell_for_before_it_is_bought()
+    {
+        var (w, tc, house, _) = Start();
+        foreach (var id in w.Businesses.Keys.Where(k => w.Businesses[k].OwnerId != house.Id).ToList()) w.Businesses.Remove(id);
+        var vs = tc.Ventures!;
+        Business? b = null;
+        foreach (var site in w.Holdings.Values.Where(h => h.IsPlanet && h.OwnerId.Length > 0 && h.OwnerId != house.Id && !World.Outsider(h.OwnerId)).OrderBy(h => h.Id, StringComparer.Ordinal))
+        {
+            foreach (var kind in new[] { "trading_company", "mercenary_company", "shipping_line", "commodity_warehouse", "skimmer_fleet", "mining_concern" })
+            {
+                var t = new Business { Id = "biz_r4_sale", Name = "R4 Venture", OwnerId = site.OwnerId, Kind = kind, SystemId = site.SystemId, Level = 1, Founded = w.Turn - 6 };
+                var mine = new Business { Id = t.Id, OwnerId = house.Id, Kind = kind, SystemId = site.SystemId, Level = 1 };
+                w.Businesses[t.Id] = t;
+                if (vs.Ask(w, t, house.Id).refusal == null && Economy.WorthOf(w, tc.Economy!.VentureLine(w, mine)) > 0) { b = t; break; }
+                w.Businesses.Remove(t.Id);
+            }
+            if (b != null) break;
+        }
+        Assert.NotNull(b);
+        var card = Assert.Single(CourtProjection.Build(tc, Content).Assets!.ForSale, c => c.BusinessId == b!.Id);
+        Assert.StartsWith("Bought, it would pay you ", card.Detail);
+        Assert.Contains("a year at this year's prices", card.Detail);
+        Assert.EndsWith($"It would sell on the open market for {Money.Show(vs.MarketPrice(w, b!))}.", card.Detail);
+        // shown with the listing chosen, and its payback as a range where it moves
+        Assert.Contains("data-sale-detail", Razor("ExchangeVentures")); Assert.Contains("f.Span.Length > 0 ? f.Span : f.Payback", Razor("ExchangeVentures"));
+    }
+
+    [Fact]
+    public void A_venture_whose_goods_prices_move_it_shows_its_range_as_one_that_swings_does()
+    {
+        var skimmer = Content.Businesses.Def("skimmer_fleet")!; var trading = Content.Businesses.Def("trading_company")!; var guard = Content.Businesses.Def("mercenary_company")!;
+        Assert.True(VentureSystem.Moves(skimmer, new Resources { Helium3 = 1 }));
+        Assert.False(VentureSystem.Moves(trading, new Resources { Credits = 3 }));
+        Assert.True(VentureSystem.Moves(guard, new Resources { Credits = 3 }));   // it swings with the wars
+        Assert.True(VentureSystem.Moves(trading, new Resources { Credits = 3, Manpower = -3 }));   // what it takes, priced
+    }
+
+    [Fact]
+    public void A_venture_that_fell_is_never_put_down_to_fewer_raiders()
+    {
+        var then = new Dictionary<string, int> { ["lawless"] = 30 }; var now = new Dictionary<string, int> { ["lawless"] = 10 };
+        Assert.Equal("its trade and its neighbours on the world", VentureSystem.RestWhy(then, now, -1));
+        Assert.Equal("the raiders on its lanes fewer", VentureSystem.RestWhy(then, now, 1));
+        then["prosperity"] = 50; now["prosperity"] = 40;
+        Assert.Equal("its world's prosperity down to 40, from 50", VentureSystem.RestWhy(then, now, -1));
+    }
+
+    [Fact]
+    public void A_failing_venture_of_a_company_says_what_its_company_and_board_do_with_it()
+    {
+        var (w, tc, house, _) = Start(); var vs = tc.Ventures!;
+        var sys = w.HoldingsOf(house.Id).First(h => h.IsPlanet).SystemId;
+        var b = new Business { Id = "biz_r4_fail", Name = "R4 Trading Company", OwnerId = house.Id, Kind = "trading_company", SystemId = sys, Level = 1, Founded = w.Turn - 6, LosingYears = VentureSystem.FailsAfter - 1 };
+        w.Businesses[b.Id] = b;
+        Assert.Equal($"It will be wound up next year if it does not pay. Or sell it; wound up, it returns {Money.Show(vs.WoundUp(b))}.", vs.FailingSays(w, b));
+        var co = new Company { Id = "co_r4", Name = "The R4 Company" }; w.Companies.Add(co); b.CompanyId = co.Id;
+        string says = vs.FailingSays(w, b);
+        Assert.StartsWith("If it does not pay next year, The R4 Company carries it out of its cash", says);
+        Assert.Contains($"its board sells it on the open market for {Money.Show(vs.MarketPrice(w, b))}", says);
+        Assert.Contains("vs.FailingSays(w, failing)", Razor("ExchangeVentures"));
+        // and one being founded stays on the tab while it rises
+        Assert.Contains("data-ventures-founding", Razor("ExchangeVentures"));
+    }
+
+    [Fact]
+    public void The_open_markets_four_fifths_says_the_hundred_below()
+    {
+        Assert.Equal("four-fifths of its worth, to the hundred below", VentureSystem.ShareSays(9, VentureSystem.MarketPct));
+        Assert.Equal("four-fifths of its worth", VentureSystem.ShareSays(10, VentureSystem.MarketPct));
+    }
+
+    [Fact]
+    public void A_share_held_at_its_book_says_so()
+    {
+        Assert.StartsWith("steady", CompanySystem.SteadyAtBook);
+        Assert.Contains("held at its book", CompanySystem.SteadyAtBook);
+        var (w, tc, _, _) = Start(); var cs = tc.Companies!;
+        foreach (var co in w.Companies.Where(c => cs.AtBook(w, c)))
+            Assert.Equal(Math.Max(0.05, cs.Book(w, co) * cs.Rules.BookFloorPct / 100.0 / Math.Max(1, co.Shares)), cs.Fundamental(w, co), 6);   // its price is its book's
+        Assert.Contains("AtBook(w, co))", File.ReadAllText(Path.Combine(Root, "..", "src", "Core", "Systems", "CompanySystem.cs")));
+    }
+
+    // ---------------- the Exchange: orders and terms ----------------
+
+    [Fact]
+    public void A_sell_order_with_nothing_held_says_what_comes_in_is_sold_the_year_after()
+    {
+        var (w, _, house, _) = Start();
+        house.Treasury.Exotics = 0;
+        var o = new StandingOrder { HouseId = house.Id, Good = Resource.Exotics, Sell = true, Units = 3 };
+        string says = StandingOrders.PreviewSays(w, Content.Trade, o);
+        Assert.Contains(StandingOrders.NoneHeld, says); Assert.EndsWith(StandingOrders.ComesLater, says);
+        Assert.Contains("credits this year", Razor("ExchangeScreen"));   // its figure is this year's, of what is held now
+    }
+
+    [Fact]
+    public void The_terms_say_the_spread_and_the_laws_of_trade_apart()
+    {
+        var tt = new TradeTerms(10, 5, new[] { new TariffPart("Protective tariffs", 5, "") }, true, "your market", "", false);
+        Assert.Equal("You trade through your own market, at a 10% spread, half of it on each side: you pay 10% over the market's price (your spread +5%, the laws of trade +5%) and get 5% under it.", tt.Line("through your own market"));
+        var plain = new TradeTerms(10, 0, Array.Empty<TariffPart>(), true, "your market", "", false);
+        Assert.Equal("You trade through your own market, at a 10% spread, half of it on each side: you pay 5% over the market's price and get 5% under it.", plain.Line("through your own market"));
+    }
+
+    [Fact]
+    public void A_market_offered_to_a_house_with_one_says_it_adds_nothing()
+    {
+        var (w, _, house, _) = Start();
+        if (!MarketSystem.HasMarket(w, house.Id, Content.Holdings))
+        {
+            Assert.StartsWith("opens your own market", TradeTermsOf.Opens(Content.Trade, "patronage_office", w, house.Id));
+            w.HoldingsOf(house.Id).First(h => h.IsPlanet).Buildings.Add("market");
+        }
+        Assert.Equal("your house trades through its own market already: another adds nothing on the Exchange", TradeTermsOf.Opens(Content.Trade, "patronage_office", w, house.Id));
+        Assert.StartsWith("opens your own market", TradeTermsOf.Opens(Content.Trade, "patronage_office"));   // a building's own card, built
+        Assert.Contains("The works of its provinces are yours to order", HouseholdSystem.FavourDoes(""));
+    }
+
+    // ---------------- the house: its rank, its hire of men, a stake ----------------
+
+    [Fact]
+    public void The_hire_of_men_is_said_for_what_it_is_and_the_rank_by_its_measure()
+    {
+        var (w, tc, house, _) = Start();
+        w.WorldCounters[Economy.HiredKey(house.Id)] = 3; w.WorldCounters[Economy.HiredFetchKey(house.Id)] = 5;
+        var ledger = tc.Economy!.Compute(w, house.Id, tc.Fleets);
+        Assert.Contains(ledger.Lines, l => l.Source == Economy.HireLine(3) && l.Kind == Economy.HireKind);
+        Assert.Equal("the hire of 3 men raised last year past the muster cap, hired out to the brokers", Economy.HireLine(3));
+        Assert.Contains("houses in wealth, its land, ventures and stores counted with its treasury", Razor("HouseScreen"));
+        Assert.Contains("top.Kind == Economy.HireKind", Razor("HouseScreen"));
+    }
+
+    [Fact]
+    public void A_stakes_payback_is_of_the_ventures_whole_cost()
+    {
+        var p = new VentureProspect("Skimmer Fleet", "The Spire", 330, 330, 13) { CostExact = 4300 };
+        Assert.Equal("a Skimmer Fleet at The Spire, which would earn +330 a year at the price your house would get and pay back its whole cost of 4,300 in 13 years", p.Says);
+    }
+
+    // ---------------- the Senate's sums and the pools ----------------
+
+    [Fact]
+    public void The_aediles_works_say_where_the_coin_is_and_the_actions_what_they_buy()
+    {
+        var (w, _, _, me) = Start(); me.Purse = 2;
+        Assert.Equal("it takes 600 credits of your own, and your purse holds 200: the House window's Wealth tab moves coin from the treasury into it", LadderSystem.OwnFundsSays(w, me, 6));
+        Assert.Contains("only seizing a rank or the throne by force, or an answer that asks for one", Razor("TopBar"));
+        Assert.Contains("under the option in force", Razor("LawsScreen"));   // the estate's +40 beside the confirm's +20
+    }
+}

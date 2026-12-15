@@ -401,7 +401,7 @@ public sealed partial class HouseholdSystem
     public static string FavourName(string f, Character? holder = null) => f switch { "" => holder != null ? $"As {Pronoun.He(holder)} {Pronoun.Verb(holder, "judge", "judges")}" : "As they judge", FavourVentures => "The ventures", FavourHold => "Begin nothing new", Resource.Helium3 => "Helium-3", _ => char.ToUpperInvariant(f[0]) + f[1..] };
     public static string FavourDoes(string f) => f switch
     {
-        "" => "On each world in turn, what it lacks: a deposit worked first, then the cheapest. When no building can be begun, a venture is enlarged.",
+        "" => "On each world in turn, the buildings it lacks: a deposit worked first, then the cheapest. The works of its provinces are yours to order, not the steward's. When no building can be begun, a venture is enlarged.",
         FavourVentures => "A venture is enlarged before anything is built; a building only when no venture can be.",
         FavourHold => "Nothing new is begun. What is already rising is still paid for, and the reserve is not touched.",
         Resource.Credits => "What pays best is begun before any other, on whichever world can take one: a building's goods are reckoned at the price the house would get for them, as the build list reckons them. Then the rest as they judge.",

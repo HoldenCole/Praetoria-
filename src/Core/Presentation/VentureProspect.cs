@@ -18,7 +18,10 @@ public sealed record VentureProspect(string Name, string SystemName, long EarnsE
     public string Says =>
         $"{Counted.A(Name)} at {SystemName}, which would earn {Money.SignedExact(EarnsExact)} a year at the price your house would get"
         + (MarketExact != EarnsExact ? $" ({Money.SignedExact(MarketExact)} at the market's)" : "")
-        + (PaybackYears == int.MaxValue ? " and never pay back at these prices" : $" and pay back in {Counted.Years(PaybackYears)}");
+        + (PaybackYears == int.MaxValue ? " and never pay back at these prices" : $" and pay back {(CostExact > 0 ? $"its whole cost of {Money.Exact(CostExact)} " : "")}in {Counted.Years(PaybackYears)}");
+    /// <summary>What founding it costs in all, at this year's prices, in single credits: what the payback is of, which a stake asked for
+    /// toward it is not (round 4, the veteran, I30: "+330 a year ... and pay back in 13 years" beside a stake of 2,000).</summary>
+    public long CostExact { get; init; }
 
     public static VentureProspect? Of(TurnController tc, ContentDatabase content, House house, BusinessDef def, string systemId)
     {
@@ -29,6 +32,6 @@ public sealed record VentureProspect(string Name, string SystemName, long EarnsE
         var sale = HouseValue.Of(w, content.Trade, house.Id, net, line, content.Holdings);
         double payback = sale.PerYear > 0 ? Economy.WorthOf(w, def.Cost) / sale.Worth : double.PositiveInfinity;
         return new VentureProspect(def.Name, w.Galaxy?.System(systemId)?.Name ?? systemId, (long)Math.Round(sale.Worth * Money.PerUnit), (long)Math.Round(Economy.WorthOf(w, line) * Money.PerUnit),
-            double.IsInfinity(payback) ? int.MaxValue : (int)Math.Min(int.MaxValue - 1, Math.Ceiling(payback)));
+            double.IsInfinity(payback) ? int.MaxValue : (int)Math.Min(int.MaxValue - 1, Math.Ceiling(payback))) { CostExact = (long)Math.Round(Economy.WorthOf(w, def.Cost) * Money.PerUnit) };
     }
 }

@@ -34,6 +34,10 @@ public static class StandingOrders
         return null;
     }
 
+    public const string NoneHeld = "none held to sell";
+    /// <summary>When a sale finds what the house's worlds and ventures bring in: they come into the stores as the next year opens, after the
+    /// orders have run, so they are sold the year after (round 4, the politician, C11: "would sell nothing: none held to sell", given all the same).</summary>
+    public const string ComesLater = "What your worlds and ventures bring in comes into the stores as the next year opens, after the orders have run, so this order sells it as that year ends.";
     /// <summary>Give, change or (units 0) take away a house's standing order for a good.</summary>
     public static void Set(World w, MarketCatalog cat, string houseId, string good, bool sell, int units)
     {
@@ -52,7 +56,7 @@ public static class StandingOrders
         var house = w.House(o.HouseId); if (house == null) return (0, 0, "no house");
         if (o.Sell)
         {
-            int n = Math.Min(o.Units, house.Treasury.Get(o.Good)); if (n <= 0) return (0, 0, $"none held to sell");
+            int n = Math.Min(o.Units, house.Treasury.Get(o.Good)); if (n <= 0) return (0, 0, NoneHeld);
             var q = MarketSystem.QuoteSell(w, t, o.HouseId, o.Good, n);
             return q.Refusal != null ? (0, 0, q.Refusal) : (n, q.Exact, n < o.Units ? $"only {n} held" : null);
         }
@@ -78,7 +82,7 @@ public static class StandingOrders
             return units > 0 ? $"At this year's price all {o.Units} would cost {Money.Exact(full.Exact)}; the house can pay for {units} of them now, {Money.Exact(exact)}."
                              : $"At this year's price it would cost {Money.Exact(full.Exact)}; the house cannot pay it now.";
         return units > 0 ? $"At this year's price {units} of {o.Units} would {verb} {Money.Exact(exact)}: {why}."
-                         : $"At this year's price it would {(o.Sell ? "sell" : "buy")} nothing: {why}.";
+                         : $"At this year's price it would {(o.Sell ? "sell" : "buy")} nothing: {why}." + (o.Sell && why == NoneHeld ? " " + ComesLater : "");
     }
 
     /// <summary>What a house's standing orders will add and take in the year ahead, one line each: the good in, the credits out (a

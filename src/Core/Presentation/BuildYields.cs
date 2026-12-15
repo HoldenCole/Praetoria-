@@ -122,7 +122,7 @@ public static class BuildYields
         }
         else if (b.Building is { } bd)
         {
-            if (t != null && TradeTermsOf.Opens(t, bd.Id) is { Length: > 0 } opens) parts.Add(opens);   // what it does on the Exchange (round 1, K-06)
+            if (t != null && TradeTermsOf.Opens(t, bd.Id, w, w?.Protagonist?.HouseId) is { Length: > 0 } opens) parts.Add(opens);   // what it does on the Exchange (round 1, K-06), or that the house's market is open already (round 4, I21)
             if (bd.Id == Economy.GranaryId) parts.Add($"unrest eases {Economy.GranaryCalm} more each year");
             if (bd.Id == "supply_depot") parts.Add("your fleets are in supply within 2 lanes of here, not 1");
             if (bd.Id == FleetSystem.DepotId) parts.Add(FleetSystem.DepotDoes);

@@ -706,8 +706,9 @@ times), and the nations beyond the Reach buy what their book says they import (`
 
 Men raised past the muster cap are no longer simply lost: they stand down at the year's reckoning as before (and the exchanges are
 told, so they are not read as men used up), and are hired out to the free companies and the houses. What they fetch, at the market's
-price of manpower less 15%, is a ledger line of its own the next year (kind `hire`, "N men raised past the muster cap last year, hired
-out"; counter `hired:<house>`). It is fixed before the year is foretold, so the year ahead and the year's books still agree to the
+price of manpower less 15%, is a ledger line of its own the next year (kind `hire`, "the hire of N men raised last year past the muster cap, hired out to the
+brokers", `Economy.HireLine`; counter `hired:<house>`). Where it is the house's largest income, the House window's summary says what it
+is: the worlds raise more men a year than they can keep under arms, and the brokers pay for the rest. It is fixed before the year is foretold, so the year ahead and the year's books still agree to the
 credit whatever the worlds grow by as the year turns. A muster ground raises the cap by its amount; the top bar's manpower tooltip says
 both.
 
@@ -826,3 +827,30 @@ one every screen reads". The edict's price ceiling was the cause: the Exchange h
   with its spread and the lot's own weight. The planner now says what 3 units would cost as the Ledger's button charges them
   (`FuelPlan.BuyExact`, which is `MarketSystem.QuoteBuy`), with the market's price and the base beside it, and the year's bill at rest
   and at war as each lot would be bought.
+
+## 23. What a buyer and a seller read (round 4, 2026-12-15)
+
+The veteran's and the politician's play-throughs, round 4: figures a buyer acted on that the card only told him after.
+
+- **A venture for sale says what it would be once bought** (`ForSaleCard.Detail`, `Span`). The listing chosen on the Exchange says
+  what it would pay and take a year at this year's prices ("+2,420 credits, −3 manpower"), its range over the last five years' prices,
+  wars and spiking goods where it moves, with its payback at the asking price as a range ("7 years to never"), and what it would then
+  sell for on the open market. The listing's payback column shows the range where there is one. (I34: listed "+1,500 · 7 years"; the card
+  said "+85 to +1,468 a year" and "Sell 6,100" the moment it was his.)
+- **A range for every venture that moves** (`VentureSystem.Moves`). A venture that makes or takes goods whose prices move shows its
+  range on Found a venture and on its card as one that swings with the wars does (I29: a skimmer sold at "+1,351, 4 years" halved).
+- **Why it moved, the right way round** (`VentureSystem.RestWhy`). What changed on its world is named only where it moves the venture
+  the way it went; fewer raiders never explain a fall (W20).
+- **A company's venture that does not pay** (`VentureSystem.FailingSays`): its company carries it out of its cash, or its board sells it
+  on the open market, or it is wound up; the card says which sums, not a house's winding up (I20). A venture being founded is named on
+  the Ventures tab until it is finished (C1).
+- **A share at its book** (`CompanySystem.AtBook`). A company that earns too little to be priced above its book holds there, and its
+  cause says so: "steady, held at its book" (D5).
+- **Four-fifths in whole hundreds** (`VentureSystem.ShareSays`): "four-fifths of its worth, to the hundred below" where the hundreds do
+  not take it exactly (I21).
+- **A sell order with nothing held** says that what the worlds and ventures bring in comes into the stores after the orders run, and is
+  sold as the next year ends (`StandingOrders.ComesLater`, C11). An order's figure on the Exchange is this year's, of what is held now.
+- **The spread and the laws of trade apart** (`TradeTerms.Line`): "a 10% spread, half of it on each side: you pay 10% over the market's
+  price (your spread +5%, the laws of trade +5%)" (I14).
+- **A market for a house that has one** (`TradeTermsOf.Opens`): on the build list, a market, free port or Patronage Office says another
+  adds nothing on the Exchange (I21).

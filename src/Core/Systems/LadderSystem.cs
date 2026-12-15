@@ -694,8 +694,8 @@ public static partial class LadderSystem
         // nothing over, nothing to take: the favour is the year's surplus or nothing (persona round 3, politics 33: "they balance to the
         // credit: there is nothing over", and "Favour your own house: +800 credits" beside it)
         if (choice == Favour && b.Kind == Accounts && FavourSum(b) <= 0) return "the accounts balance to the credit: there is nothing over to take";
-        if (choice == Both && Funds(w, who) < WorksCredits * 2) return $"it takes {Money.Credits(WorksCredits * 2)} of your own";
-        return choice is Lanes or Grain && Funds(w, who) < WorksCredits ? $"it takes {Money.Credits(WorksCredits)} of your own" : null;
+        if (choice == Both && Funds(w, who) < WorksCredits * 2) return OwnFundsSays(w, who!, WorksCredits * 2);
+        return choice is Lanes or Grain && Funds(w, who) < WorksCredits ? OwnFundsSays(w, who!, WorksCredits) : null;
     }
     public const int BigSum = 9;
     /// <summary>What the quaestor can send to a region: the year's surplus, or the old fixed sum where there are no figures.</summary>
@@ -703,6 +703,12 @@ public static partial class LadderSystem
     public static int ReliefFor(OfficeBusiness b) => Math.Max(1, ReliefSum(b) / 2);
     /// <summary>What a quaestor's favour takes: the year's surplus the accounts show, and nothing where they balance.</summary>
     public static int FavourSum(OfficeBusiness b) => Math.Max(0, b.Stake);
+    /// <summary>A sum paid of your own that your purse does not hold, with what it holds and where the treasury can fill it (round 4, the
+    /// politician, C12: "It takes 600 credits of your own", and the Purse tab three clicks away).</summary>
+    public static string OwnFundsSays(World w, Character who, int need) =>
+        who.HouseId == w.Protagonist?.HouseId
+            ? $"it takes {Money.Credits(need)} of your own, and your purse holds {Money.Show(Math.Max(0, who.Purse))}: the House window's Wealth tab moves coin from the treasury into it"
+            : $"it takes {Money.Credits(need)} of your own";
     private static int Funds(World w, Character who) => who.HouseId == w.Protagonist?.HouseId ? who.Purse : w.House(who.HouseId)?.Treasury.Credits ?? 0;
     private static void Pay(World w, Character who, int credits)
     {

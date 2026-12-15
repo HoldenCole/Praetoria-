@@ -276,7 +276,7 @@ public sealed class Economy
         // year is foretold, so the reckoning and the books agree to the credit whatever the worlds grow by as the year turns.
         // priced when they were hired out, so a price the exchange moves to as the year turns does not move it (round 1: foretold 1520, booked 1850)
         if (house != null && !World.Outsider(houseId) && world.Counter(HiredKey(houseId)) is > 0 and var men && (world.Counter(HiredFetchKey(houseId)) is > 0 and var at ? at : HireFetch(world, men, Market)) is > 0 and var fetch)
-            ledger.Add($"the hire of {(men == 1 ? "1 man" : $"{men} men")} raised past the muster cap last year", HireKind, new Resources { Credits = fetch });
+            ledger.Add(HireLine(men), HireKind, new Resources { Credits = fetch });
         // a boost the game was begun with: the player's house takes in its credits twice (docs/MONEY.md, "Settings")
         if (world.Boosts.Contains(MoneySettings.DoubleIncome) && world.Protagonist?.HouseId == houseId)
         { int again = ledger.Lines.Where(l => l.Delta.Credits > 0).Sum(l => l.Delta.Credits); if (again > 0) ledger.Add("a second income (begun with)", "boost", new Resources { Credits = again }); }
@@ -527,6 +527,9 @@ public sealed class Economy
     /// <summary>The most manpower a house can hold: one for each of the people of its worlds, and never less than
     /// <see cref="MusterFloor"/>. One world does not keep a hundred million under arms.</summary>
     public const string HireKind = "hire"; public const int HirePct = 85;
+    /// <summary>The ledger's line for the men raised past the cap and hired out, said for what it is (round 4, the veteran, W34: "the hire
+    /// of 22 men raised past the muster cap last year", the house's largest line, and nothing said what it was).</summary>
+    public static string HireLine(int men) => $"the hire of {(men == 1 ? "1 man" : $"{men} men")} raised last year past the muster cap, hired out to the brokers";
     /// <summary>The men a house's worlds raised past the muster cap in the last year's reckoning, to be hired out this year.</summary>
     public static string HiredKey(string houseId) => "hired:" + houseId;
     /// <summary>What those men fetched, at the price of the day they were hired out: this year's ledger line pays that, whatever the price does since.</summary>

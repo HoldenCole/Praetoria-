@@ -200,7 +200,7 @@
                         <Row Name="@($"{(o.Sell ? "Sell" : "Buy")} {o.Units} {Resource.Label(o.Good).ToLowerInvariant()} every year")" SubText="@(o.LastTurn >= 0 ? o.LastSays : $"Given in year {o.Since}: it runs first as this year ends.")" Class="ex-standing-row" data-standing-order="@o.Good" OnClick="() => _sel = og"
                              Tip="@($"{(o.Sell ? "Sold" : "Bought")} at the turn of every year. {StandingOrders.PreviewSays(w, t, o)}\nkey: Click for the good")">
                             <Picture><span class="ui-medal hs-medal"><Icon Name="@IconOf(o.Good)" Tone="@ToneOf(o.Good)" Size="20" /></span></Picture>
-                            <Cells><Cell Icon="credits" Value="@(pv.units > 0 ? (o.Sell ? "+" : "−") + Money.Exact(pv.exact) : "–")" Class="@(o.Sell ? "ui-up" : "ui-down")" Word="credits a year" Tip="At this year's price, a year" /></Cells>
+                            <Cells><Cell Icon="credits" Value="@(pv.units > 0 ? (o.Sell ? "+" : "−") + Money.Exact(pv.exact) : "–")" Class="@(o.Sell ? "ui-up" : "ui-down")" Word="credits this year" Tip="What it would come to as this year turns, at this year's price, of what is held now; each year after, of what the house then holds" /></Cells>
                             <Action><Plate Label="Stop it" Small="true" Stop="true" Tip="@($"Stop it: nothing more of {Resource.Label(o.Good).ToLowerInvariant()} is {(o.Sell ? "sold" : "bought")} by it.")" OnClick="() => G.Execute(new StandingOrderCommand(pid, og, false, 0, t))" /></Action>
                         </Row>
                     }
@@ -299,9 +299,7 @@
     private static string Settled(GoodLine g) =>
         $"{Money.Show(g.Price)} is this year's settled price, the one every screen reads, ventures and the houses' trade included. It moves as the year turns; an order this year moves only the price of your next lot, as the plates show.";
     /// <summary>The house's terms for the window's opening line: what it pays and gets against the market's price.</summary>
-    private static string TermsLine(TradeTerms tt, string terms) =>
-        tt.Embargoed ? "" : $"You trade {terms}, at a {tt.SpreadPct}% spread: you pay {Over(tt.BuyPct)} the market's price and get {Over(tt.SellPct)} it.";
-    private static string Over(int pct) => pct == 0 ? "the whole of" : pct > 0 ? $"{pct}% over" : $"{-pct}% under";
+    private static string TermsLine(TradeTerms tt, string terms) => tt.Line(terms);
     /// <summary>A purchase's plate, adding up: the price a unit with the order's weight, times the count, is the lot, to the single credit.</summary>
     /// The price before any order's weight and this lot's price are named as two things, so a lot of one dearer than the price is not
     /// called "one unit alone" at the lower figure (docs/PERSONA_PLAYTEST.md B8). A lot that has no price says only what it is: the
