@@ -104,6 +104,8 @@
                            beside it, called "now" (the persona loop, round 2, J-09); it opens into its lines, a charter paid among them (J-04) *@
                         bool open = _open.Contains("ahead");
                         <button type="button" class="ui-link yb-ahead yb-acc-x" data-brief-ahead="@kept.Exact" data-brief-open="ahead" aria-expanded="@(open ? "true" : "false")" title="@(open ? "Close it" : "Open it, line by line")" @onclick="@(() => Toggle("ahead"))"><Icon Name="chev" Tone="brass" Size="12" Class="@("yb-chev" + (open ? " open" : ""))" /><Icon Name="sundial" Tone="brass" Size="15" />The top bar's small figures as year @Roman(w.Turn) opened, the year ahead before anything you did in it: credits <b class="@(kept.Exact > 0 ? "ui-up" : kept.Exact < 0 ? "ui-down" : "")">@Praetoria.Core.Money.SignedExact(kept.Exact)</b>@if (ya != null && ya.Exact != kept.Exact) {<span data-brief-ahead-now="@ya.Exact">; now <b class="@(ya.Exact > 0 ? "ui-up" : ya.Exact < 0 ? "ui-down" : "")">@ya.Says(Resource.Credits)</b>, after what you have done since</span>}.</button>
+                        @* what the steward means to spend of it, said here and not only in the top bar's tooltip (round 4, the newcomer, C13) *@
+                        @if (YearInBrief.StewardMeans(kept.Lines) is { } stewardMeans) { <p class="yb-ahead yb-sub" data-brief-steward><Icon Name="scroll-quill" Tone="brass" Size="15" />@stewardMeans</p> }
                         @if (open && kept.Lines.Count > 0)
                         {
                             <div class="yb-acc yb-sub" role="list" data-brief-ahead-lines="@kept.Lines.Count">
@@ -120,6 +122,7 @@
                     else if (ya != null)
                     {
                         <p class="yb-ahead" data-brief-ahead="@ya.Exact"><Icon Name="sundial" Tone="brass" Size="15" />The top bar's small figures are year @Roman(w.Turn)'s, the year ahead, before anything you do in it, now: credits <b class="@(ya.Exact > 0 ? "ui-up" : ya.Exact < 0 ? "ui-down" : "")">@ya.Says(Resource.Credits)</b>.</p>
+                        @if (YearInBrief.StewardMeans(ya.Lines(Resource.Credits).Select(l => (l.What, l.Exact))) is { } stewardNow) { <p class="yb-ahead yb-sub" data-brief-steward><Icon Name="scroll-quill" Tone="brass" Size="15" />@stewardNow</p> }
                     }
                     @if (PurseBook.Accounts(w) is { } purse)
                     {

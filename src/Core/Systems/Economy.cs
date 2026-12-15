@@ -552,8 +552,11 @@ public sealed class Economy
     {
         long citizens = Presentation.Census.CitizensOf(world, houseId);
         string stands = cap == 0 ? "no manpower at all" : $"manpower at {cap}";
-        if (!world.HoldingsOf(houseId).Any(h => h.IsPlanet) || citizens <= 0)
+        if (!world.HoldingsOf(houseId).Any(h => h.IsPlanet))
             return $"Your house holds no world to muster from: it can keep {stands} under arms, the household and the hands it hires. It grows only as worlds are won.";
+        // a world held with nobody on it musters nobody, and is not "no world" (round 4, the newcomer, I15)
+        if (citizens <= 0)
+            return $"Your worlds have no citizens to muster from: they can keep {stands} under arms, the household and the hands it hires. It grows only as they are peopled.";
         return $"Your worlds can muster no more: they can keep {stands} under arms, what their {Presentation.Census.Say(citizens)} citizens can spare. It grows only as they do.";
     }
     public static int MusterCap(World world, string houseId) => Math.Max(MusterFloor, world.HoldingsOf(houseId).Where(h => h.IsPlanet).Sum(h => h.Population));

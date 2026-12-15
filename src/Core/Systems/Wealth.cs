@@ -100,7 +100,9 @@ public static class Wealth
         }
         Add("worlds, stations and claims", land); Add("what is built on them, at what it cost", built);
         // ventures at what they would fetch (six years' earnings, half their book at least); one inside a company counts through its shares
-        Add("ventures, at what they are worth on the Exchange", w.BusinessesOf(house.Id).Where(b => b.CompanyId.Length == 0).Sum(b => economy != null ? economy.VentureWorth(w, b) : ventures.Def(b.Kind)?.Value(b.Level) ?? 0));   // the one worth the card shows (K-05)
+        // not one that is a person's own (docs/WEALTH.md, "A venture of one's own"): what it earns and fetches is theirs (round 4, the
+        // newcomer, I14: the house's worth counted a venture settled on the head)
+        Add("ventures, at what they are worth on the Exchange", w.BusinessesOf(house.Id).Where(b => b.CompanyId.Length == 0 && VentureSystem.HolderOf(w, b) == null).Sum(b => economy != null ? economy.VentureWorth(w, b) : ventures.Def(b.Kind)?.Value(b.Level) ?? 0));   // the one worth the card shows (K-05)
         Add("works half built, at half what is sunk in them", w.ProjectsOf(house.Id).Where(p => p.CompanyId.Length == 0).Sum(p => (int)(Economy.WorthOf(w, p.Paid) / 2)));
         Add("shares and bonds", PaperOf(w, house.Id));
         // what one house has lent another (docs/WEALTH.md, "Dealings between houses"): the lender's to come, the borrower's to pay

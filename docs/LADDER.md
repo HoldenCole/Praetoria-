@@ -216,7 +216,8 @@ takes the place of the senator's year.
 
 Other houses' officers decide by nature, at once, and what they do reaches you: a Treasurer who forgives your own
 region its levy and a Speaker who keeps your house off the floor each bring an event. A great office held and not used
-is noticed: trust −1 and legitimacy −1. A bench or a desk left empty costs its own house (the commons, or the
+is noticed: trust −1 and legitimacy −1. The charge is decided each year; "Every year as last year" does not carry it, and the
+panel says so. One left undone is told to the house in the brief, with what it cost. A bench or a desk left empty costs its own house (the commons, or the
 merchants, think one the less of it), not the Reach's name.
 
 **The budget.** The Treasurer's charge has figures, drawn from the state of the Reach when the year's business is
@@ -230,7 +231,9 @@ kind whose budget reads the same two years running (round 4, the newcomer: one b
 difference is the year's surplus or its shortfall, and the
 three choices are read against it: "3,400 credits were assessed on the landed houses and 3,000 came in: the lawless lanes
 lost 400. The Reach's own hulls call for 400, its lanes for 800 and its loose regions for 600: 1,800 in all. That leaves 1,200
-over."
+over on the books, which is a reckoning, not coin in the capital's purse." The capital's purse is the treasury of the house
+that holds the capital, and the charge names it: what is banked goes into it, and what is forgiven or spent on the lanes comes
+out of it. A choice it cannot pay is refused with whose purse it is and that the surplus is not coin in it.
 
 **The chair.** The great offices also act on the Senate's real business, on the docket itself.
 

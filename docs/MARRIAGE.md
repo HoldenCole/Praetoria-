@@ -84,7 +84,11 @@ Set when the match is proposed, and shown with the family's answer before you as
 | The children's name | by custom, yours, theirs | Taking it against custom −15; conceding it against custom +15 |
 
 Custom gives the children to the head of a house, otherwise to the greater house, otherwise to the father's. The
-customary dowry is 800 to 6,000 credits by the bride's house's rank and wealth. A house pays what it has.
+customary dowry is 800 to 6,000 credits by the bride's house's rank and wealth. A house pays what it has. A dowry offered is
+weighed against what the house can raise as the wedding would pay it (the bride's own part, the head's purse where dowries are
+paid from it, then the treasury: `CourtshipSystem.DowryPays`), and a refusal says both sums: "the house cannot pay such a dowry:
+4,200 credits, and it can raise 3,700 of it now". A dowry paid short names every part and the treasury with what it held at the
+wedding, and a bride's empty purse is named as hers (round 4, the dynast, I17 and I24).
 
 A refusal costs 5 of the family's consent, and they answer once a year.
 
@@ -288,7 +292,8 @@ did not do.
 - **The wedding remembered** (M-14) in the tenth year of the marriage and every fifth after (`CourtshipSystem.RoundYear`), saying how
   many (`{years:wedding_years}`). The answer only a cold marriage may give says so when it is locked.
 - **Each answer buys something of its own** (M-13): "Go away together" warms the marriage and wins 10 of the spouse's regard. A chip
-  never promises more than can move: "−7 strain, all you have" (`ChoiceStakes.Capped`).
+  never promises more than can move: "−7 strain, all you have" (`ChoiceStakes.Capped`). A good is held the same way: "exotics 0, none
+  to take" of a choice that would take two the house does not hold (`ChoiceStakes.GoodSays`; round 4, the newcomer, I11).
 - **A wedding's chip names both** (M-09): "Hadrian Orme weds Adria Cask", not "Weds".
 - **Glad or hurt has a chip** (M-19). A marriage's warmth has a chip with the spouse's face in a choice and in its result ("Kael
   Rourke +6 warmth"), and what one of the house thinks of another has one too ("−6 regard of Tarquin Serval", kind `regard_of:`).

@@ -18,13 +18,18 @@
     var people = w.LivingCharacters().Where(c => c.HouseId == house.Id && c.Id != pid && c.Age >= 6).OrderByDescending(c => c.Age).ThenBy(c => c.Id, StringComparer.Ordinal).ToList();
     var spouse = DynastySystem.Spouse(w, p); if (spouse != null && !people.Contains(spouse)) people.Insert(0, spouse);
     // the purse reckoned with the treasury (docs/MONEY.md, "One ledger"): what it takes in as the year turns, line by line, and its year just ended
-    var purseLines = PurseBook.Ahead(w, p, G.Content!, G.Turn?.Economy); int income = purseLines.Sum(l => l.By); var purseLast = PurseBook.Accounts(w);
+    var purseLines = PurseBook.Ahead(w, p, G.Content!, G.Turn?.Economy, G.YearAhead()); var purseLast = PurseBook.Accounts(w);
+    int drawn = -purseLines.Where(l => l.What.StartsWith(PurseBook.StewardDrawLead, StringComparison.Ordinal)).Sum(l => l.By), income = purseLines.Sum(l => l.By) + drawn;
     string incomeTip = "Your purse's year ahead" + PurseBook.AheadSays(purseLines);
     int bill = WealthSystem.AllowanceBill(w, house), each = WealthSystem.AllowanceOf(house.Allowance), grown = WealthSystem.Members(w, house).Count(x => x.Id != w.ProtagonistId);   // the bill is each one's allowance times the grown members, the head apart
-    int keep = HouseholdSystem.Keep(w, house); string keepLine = keep > 0 ? ", the household's keep " + Money.Show(keep) + " a year" : "";
+    // the keep named in its parts, as the year ahead names them, and said to be the treasury's (round 4, the dynast, I6 and I27: "the
+    // household's keep 500 a year" on the Purse tab, and no "keep" in the forecast, which says the stipends of the council)
+    int takenIn = HouseholdSystem.TakenInKeep(w, house), stipends = HouseholdSystem.PostsHeld(w, house) * HouseholdSystem.PostPay(house);
+    var keepParts = new List<string>(); if (takenIn > 0) keepParts.Add($"{TurnStages.HouseholdKeepLead} {Money.Show(takenIn)}"); if (stipends > 0) keepParts.Add($"{TurnStages.StipendsLead} {Money.Show(stipends)}");
+    string keepLine = keepParts.Count > 0 ? ", " + string.Join(" and ", keepParts) + " a year" : "";
 }
 <section class="panel wealth hs-purse" data-purse-now="@PartNow">
-    <p class="ui-lede hs-lede" data-purse-head title="@incomeTip">@HouseScreen.Bold($"Your own purse holds {Money.Show(p.Purse)}{(income > 0 ? $", and takes in {Money.Show(income)} as the year turns" : "")}. The allowance costs {Money.Show(bill)} a year{keepLine}.")</p>
+    <p class="ui-lede hs-lede" data-purse-head title="@incomeTip">@HouseScreen.Bold($"Your own purse holds {Money.Show(p.Purse)}{(income > 0 ? $", and takes in {Money.Show(income)} as the year turns" : "")}{(drawn > 0 ? $"{(income > 0 ? "; " : ", and ")}your steward means to draw {Money.Show(drawn)} from it, with your leave" : "")}. The allowance costs {Money.Show(bill)} a year{keepLine}, paid from the treasury, not the purse.")</p>
 
     @* three parts under one switch (docs/VISUAL_SYSTEM.md 4.11, segmented), so the tab is three short pages and not one long form: the
        purses, the will and heirlooms, the seat and land. Every part is drawn and the others hidden, so a control keeps its place and
@@ -104,10 +109,10 @@
         @{ bool leaveOn = house.PurseLeaveOf == pid; var stewardDuty = house.Duty(HouseholdSystem.Steward); var steward = stewardDuty != null ? w.Char(stewardDuty.HolderId) : null; }
         <div data-purse-sec="leave" data-purse-leave-on="@(leaveOn ? "1" : "0")">
         <Row Name="The steward and your purse" Class="hs-allow-row"
-             SubText="@(leaveOn ? $"{(steward != null ? steward.Name : "The steward")} may draw on it when the treasury is short{(stewardDuty != null ? $", to keep the reserve of {Money.Show(stewardDuty.Reserve)}" : "")}" : "Never drawn on: the treasury alone pays for what the steward begins")"
+             SubText="@(leaveOn && house.PurseLeaveFor.Length > 0 ? $"{(steward != null ? steward.Name : "The steward")} may draw on it once, toward {HouseholdSystem.WorkOf(house.PurseLeaveFor)}; the leave is spent when it is drawn" : leaveOn ? $"{(steward != null ? steward.Name : "The steward")} may draw on it whenever the treasury is short{(stewardDuty != null ? $", to keep the reserve of {Money.Show(stewardDuty.Reserve)}" : "")}, every year until you take the leave back here" : "Never drawn on: the treasury alone pays for what the steward begins")"
              Tip="@($"Your purse is your own: no creditor of the house can reach it. With your leave, a steward who would begin something the treasury cannot pay for and still keep the reserve takes what it lacks from your purse, and says so in the year's report. The leave is yours and lapses with you.{(steward == null ? " No steward holds the post now: it waits for one." : "")}")">
             <Picture><span class="ui-medal hs-medal @(leaveOn ? "lit" : "")"><Icon Name="swap-bag" Tone="@(leaveOn ? "brass" : "ivory")" Size="22" /></span></Picture>
-            <Action><Segmented Value="@(leaveOn ? "on" : "off")" Options="@(new List<(string, string, string)> { ("off", "Never", "The steward never draws on your purse."), ("on", "When short", "The steward may draw on your purse when the treasury is short, to keep the reserve.") })" OnChange="v => G.Execute(new WealthCommand(pid, WealthCommand.PurseLeave, string.Empty, v))" /></Action>
+            <Action><Segmented Value="@(leaveOn ? "on" : "off")" Options="@(new List<(string, string, string)> { ("off", "Never", "The steward never draws on your purse."), ("on", "When short", "The steward may draw on your purse whenever the treasury is short, to keep the reserve, every year until you take it back here.") })" OnChange="v => G.Execute(new WealthCommand(pid, WealthCommand.PurseLeave, string.Empty, v))" /></Action>
         </Row>
         </div>
         </ChildContent>

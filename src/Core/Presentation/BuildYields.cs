@@ -86,6 +86,24 @@ public static class BuildYields
         return new BuildYield(y, keep, net, Economy.WorthOf(w, net), Economy.WorthOf(w, d.Cost));
     }
 
+    /// <summary>What a building does where it stands, at its level, for its name's tooltip wherever it is shown, the system's panel and
+    /// the House window's slots alike (round 4, the newcomer, C14: the Patronage Office's tooltip on House, Estate was its name alone):
+    /// "Opens your own market: ... · +2 clout a year · upkeep 200 credits".</summary>
+    public static string Does(BuildingDef d, TradeRules? t, int level = 1)
+    {
+        var parts = new List<string>(); var y = new Resources(); var keep = new Resources(); level = Math.Max(1, level);
+        foreach (var r in Resource.All) { y.Set(r, d.Yield.Get(r) * level); keep.Set(r, d.Upkeep.Get(r) * level); }
+        string perPoint = d.RequiresDeposit != null ? " for each point of the deposit" : "";
+        if (!y.IsEmpty()) parts.Add(CourtProjection.SignedBundle(y) + " a year" + perPoint);
+        if (!keep.IsEmpty()) parts.Add($"upkeep {CourtProjection.Bundle(keep)}");
+        if (d.Defense > 0) parts.Add($"defence +{d.Defense * 100:0}% to fleets defending here");
+        if (d.Id == Economy.GranaryId) parts.Insert(0, $"unrest eases {Economy.GranaryCalm} more each year");
+        if (d.Id == "supply_depot") parts.Insert(0, "your fleets are in supply within 2 lanes of here, not 1");
+        if (d.Id == FleetSystem.DepotId) parts.Insert(0, FleetSystem.DepotDoes);
+        string counted = parts.Count == 0 ? "Nothing that is counted." : string.Join(" · ", parts);
+        return t != null && TradeTermsOf.Opens(t, d.Id) is { Length: > 0 } opens ? char.ToUpperInvariant(opens[0]) + opens[1..] + " · " + counted : counted;   // what it does on the Exchange (K-06)
+    }
+
     /// <summary>What else it does, that the ledger does not count: defence, a depot, room for people, calm, prosperity, legitimacy.</summary>
     public static string Besides(SystemWorks.Buildable b, TradeRules? t = null, World? w = null, string systemId = "")
     {

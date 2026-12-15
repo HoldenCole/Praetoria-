@@ -84,7 +84,7 @@
             $"[ringed-planet] The worlds\n{Counted.Worlds(planets)}{(stations > 0 ? $", {Counted.Stations(stations)}" : "")}{(claims > 0 ? $", {Counted.Claims(claims)}" : "")}, {Census.Say(citizens)} citizens.\nLoyalty: {loyal}{(lands.Count > 1 ? $", the least loyal, {weakest!.Name}" : "")}\nThriving: {thriving}, the average prosperity\n{(besieged != null ? $"{besieged.Name} is besieged." : "Loyalty is that of the least loyal world; thriving is the average prosperity of them all.")}"));
     // what the next rank needs is said in words beside the figure, never as "26/10": it is a need, not a ceiling (docs/STEAM_REVIEW.md, item 8)
     figures.Add(new("legitimacy", house.Legitimacy.ToString(), "Legitimacy", m.Standing is { Instability: > 0 } ? "ember" : "ivory", Sub: m.Standing is { Instability: 0, NextTitle: not null, NextRequirement: > 0 } nl ? $"{nl.NextRequirement} needed" : "",
-        Tip: $"[legitimacy] Legitimacy\nHow rightful the house is held to be. It is what a petition for a higher title is judged on.\n{(m.Standing is { Instability: > 0 } si ? $"The rank of {titleName} outstrips it by {si.Instability}." : m.Standing is { NextTitle: not null, NextRequirement: > 0 } sn ? $"Legitimacy {house.Legitimacy}, and {sn.NextRequirement} is needed for {sn.NextTitle}: {(house.Legitimacy >= sn.NextRequirement ? $"{house.Legitimacy - sn.NextRequirement} more than it needs." : $"{sn.NextRequirement - house.Legitimacy} short.")}" : "")}\nAmong the houses: {Ordinal(legitRank)} of {legitOf}{(m.Standing?.Made is { } md ? $"\nBegan at: {md.Began}" : "")}\nkey: Click for what it is made of, on the Household tab under Standing",
+        Tip: $"[legitimacy] Legitimacy\nHow rightful the house is held to be. It is what a petition for a higher title is judged on.\n{(m.Standing is { Instability: > 0 } si ? $"The rank of {titleName} outstrips it by {si.Instability}." : m.Standing is { NextTitle: not null, NextRequirement: > 0 } sn ? $"Legitimacy {house.Legitimacy}, and {sn.NextRequirement} is needed for {sn.NextTitle}: {(house.Legitimacy >= sn.NextRequirement ? $"{house.Legitimacy - sn.NextRequirement} more than it needs." : $"{sn.NextRequirement - house.Legitimacy} short.")}{(sn.Earned.Length > 0 ? $"\n{sn.Earned} It is asked for on Senate, Offices." : "")}" : "")}\nAmong the houses: {Ordinal(legitRank)} of {legitOf}{(m.Standing?.Made is { } md ? $"\nBegan at: {md.Began}" : "")}\nkey: Click for what it is made of, on the Household tab under Standing",
         OnClick: m.Standing?.Made != null ? EventCallback.Factory.Create(this, () => { _view = "household"; _made = true; }) : default,
         Attrs: new Dictionary<string, object> { ["data-legitimacy-tile"] = house.Legitimacy }));
     if (lg != null)
@@ -128,11 +128,12 @@
        answers it. The purse is the head's own and no creditor touches it (docs/WEALTH.md), so it is never drawn on unasked. *@
     @if (G.Turn!.Household.PurseWouldHelp(w, house, G.Ctx) is { } purseHelp)
     {
-        var leave = new WealthCommand(pid, WealthCommand.PurseLeave, string.Empty, "on");
+        // a leave for this one work, spent once the steward has drawn toward it (round 4, the dynast, C13); a standing one is the Purse tab's
+        string leaveFor = G.Turn!.Household.PurseWouldHelpFor(w, house, G.Ctx) ?? ""; var leave = new WealthCommand(pid, WealthCommand.PurseLeave, leaveFor, "on");
         <WarnStrip Icon="swap-bag" Lead="The steward waits on money your purse holds." Class="hs-purse-help" data-purse-would-help="1">
             <ChildContent>@purseHelp</ChildContent>
             <Action><Plate Label="Give leave" Icon="swap-bag" IconTone="brass" Small="true" data-purse-leave="on"
-                           Tip="@("[swap-bag] Give the steward leave to draw on your purse\nWhen the treasury is short, the steward may take from your own purse what it lacks to begin what they would begin and still keep the reserve. Nothing else is touched. The purse stays yours: no creditor of the house can reach it, and the leave lapses with you.\nIt can be taken back on the Purse tab.")"
+                           Tip="@($"[swap-bag] Give the steward leave to draw on your purse for {(leaveFor.Length > 0 ? HouseholdSystem.WorkOf(leaveFor) : "this work")}\nThe steward may take from your own purse what the treasury lacks to begin it and still keep the reserve. Nothing else is touched. The leave is for this work alone, and is spent once drawn; a standing leave is given on the Purse tab. The purse stays yours: no creditor of the house can reach it.")"
                            OnClick="() => G.Execute(leave)" /></Action>
         </WarnStrip>
     }
@@ -690,7 +691,9 @@
                                     for (int bi = 0; bi < h.Buildings.Count; bi++)
                                     {
                                         string bname = h.Buildings[bi]; string? bid = bi < holding.Buildings.Count ? holding.Buildings[bi] : null;
-                                        slots.Add(new("built", bname, (bid != null ? G.WorkPicture(bid) : null) ?? ""));
+                                        // with what it does, as the system's panel says it (round 4, the newcomer, C14)
+                                        string bdoes = bid != null && c.Holdings.Building(bid) is { } bdef ? $"{bname}: {BuildYields.Does(bdef, c.Trade, holding.LevelOf(bid))}" : bname;
+                                        slots.Add(new("built", bdoes, (bid != null ? G.WorkPicture(bid) : null) ?? ""));
                                     }
                                     foreach (var rp in risingHere)
                                         slots.Add(new("rising", $"Rising: {Cap(rp.Name)}, {Counted.Years(rp.TurnsLeft)} left{(rp.Stalled ? ". Stalled: the treasury could not pay its share last year." : rp.Paused ? ". Paused." : "")}", Note: $"{rp.TurnsLeft} yr", Stalled: rp.Stalled));
@@ -860,9 +863,13 @@
                 @foreach (var (uh, ui) in under)
                 {
                     var up = uh.Provinces[ui]; var uy = ProvinceSystem.Yield(w, c.Holdings, uh, up); var ud = ProvinceSystem.Dues(w, c.Holdings, uh, ui); string usys = uh.SystemId; var focus = c.Holdings.Provinces.Focus(up.Focus);
+                    // what it clears once its dues are paid, as the ledger and "What the land yields" count it (round 4, the newcomer, W12:
+                    // "+100 credits a year" and "−100 credits" on one card, and the province missing from the land's lines)
+                    var unet = uy.Clone(); if (!up.Withheld) foreach (var k in Resource.All) unet.Add(k, -ud.Get(k));
+                    string clears = ud.IsEmpty() || up.Withheld ? "" : unet.IsEmpty() ? " · clears nothing once its dues are paid" : $" · clears {CourtProjection.SignedBundle(unet)} a year once its dues are paid";
                     <Row Class="held-row" Name="@up.Name" OnClick='() => OnGo.InvokeAsync("galaxy:" + usys)' Tip="Open its system: the province, its city and what can be built there">
                         <Picture>@if (G.WorkPicture(ProvinceArt.GetValueOrDefault(up.Focus, up.Focus)) is { } pa) { <span class="ui-thumb"><img src="@pa" alt="" loading="eager" decoding="async" /></span> } else { <span class="ui-thumb hs-thumb-none"><Icon Name="rolled-cloth" Tone="ivory" Size="18" /></span> }</Picture>
-                        <Sub>@uh.Name, under <b>@(w.House(uh.OwnerId)?.Name)</b> · @(focus?.Name ?? up.Focus)@(up.City.Length > 0 ? " · " + up.City : "") · level @up.Level</Sub>
+                        <Sub>@uh.Name, under <b>@(w.House(uh.OwnerId)?.Name)</b> · @(focus?.Name ?? up.Focus)@(up.City.Length > 0 ? " · " + up.City : "") · level @up.Level@clears</Sub>
                         <Cells>
                             @if (uy.IsEmpty()) { <span class="ui-cell ui-mute">pays nothing</span> }
                             @foreach (var k in Resource.All.Where(k => uy.Get(k) != 0)) { <Cell Icon="@k" Tone="@ResTone(k)" Value="@ResSigned(k, uy.Get(k))" Word="@(FigureWords.Of(k) + " a year")" Class="@(uy.Get(k) > 0 ? "ui-up" : "ui-down")" Tip="@($"{Resource.Label(k)} a year")" /> }
@@ -870,7 +877,7 @@
                         <Action>
                             @if (up.Withheld) { <span class="ui-cell ui-warn-t" title="You are withholding the dues">withheld</span> }
                             else if (ud.IsEmpty()) { <span class="ui-cell ui-mute" title="No dues owed">no dues</span> }
-                            else { <span class="hs-dues" title="@($"Owes {CourtProjection.Bundle(ud)} a year to the house over ({ProvinceSystem.DuesName(ProvinceSystem.DuesOf(w, up))})")">@foreach (var k in Resource.All.Where(k => ud.Get(k) != 0)) { <Cell Icon="swap-bag" Tone="brass" Value="@("−" + Money.Of(k, ud.Get(k)))" Word="@FigureWords.Of(k)" Class="ui-down" /> }</span> }
+                            else { <span class="hs-dues" title="@($"Owes {CourtProjection.Bundle(ud)} a year to the house over ({ProvinceSystem.DuesName(ProvinceSystem.DuesOf(w, up))})")">@foreach (var k in Resource.All.Where(k => ud.Get(k) != 0)) { <Cell Icon="swap-bag" Tone="brass" Value="@("−" + Money.Of(k, ud.Get(k)))" Word="@(FigureWords.Of(k) + " a year in dues")" Class="ui-down" /> }</span> }
                         </Action>
                     </Row>
                 }

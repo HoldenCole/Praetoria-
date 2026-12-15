@@ -30,7 +30,7 @@ public static class PurseBook
     /// step pays it), the estates held, the stipend of an office, the stake in a venture founded, a venture of one's own paid over, and the
     /// dividends declared on shares held in one's own name. Each is what the system that pays it will pay, read the same way; a stake or a
     /// venture's earnings the treasury cannot then pay is paid in part, and is said in the accounts as besides.</summary>
-    public static List<Line> Ahead(World w, Character head, ContentDatabase content, Economy? economy = null)
+    public static List<Line> Ahead(World w, Character head, ContentDatabase content, Economy? economy = null, YearAhead? ahead = null)
     {
         var lines = new List<Line>(); void Add(string what, int by, string part) { if (by != 0) lines.Add(new Line(what, by, part)); }
         var house = w.House(head.HouseId); if (!head.Alive || house == null || Economy.HeadOf(w, house)?.Id != head.Id) return lines;
@@ -46,9 +46,13 @@ public static class PurseBook
                 Add($"the earnings of the {b.Name}, your own", VentureSystem.OwnEarnings(economy.VentureEarnings(w, b), head.Purse), "holders");
         foreach (var (co, n) in CompanySystem.HeldPersonally(w, head.Id))
             if (co.LastDividend > 0 && co.Shares > 0) Add($"the dividend on your shares in {co.Name}", co.LastDividend * n / co.Shares, "wealth");
+        // what the steward means to draw on it, with your leave, toward what they begin (round 4, the dynast, I9 and C13)
+        if (ahead != null) foreach (var (what, draw) in ahead.PurseDraws) Add($"{StewardDrawLead}{what}, with your leave", -draw, TurnStages.StewardPart);
         return lines;
     }
 
+    /// <summary>How the steward's draw on the purse is named on its year ahead.</summary>
+    public const string StewardDrawLead = "drawn by your steward toward ";
     /// <summary>How the head's pay and estates are named on the purse's year ahead.</summary>
     public const string PayLine = "the pay of your service", EstatesLine = "your estates";
     /// <summary>For a tooltip: the purse's year ahead, line by line, ending with its sum.</summary>
@@ -73,10 +77,10 @@ public static class PurseBook
     }
 
     /// <summary>Called as the head ends the year, after what they did in it: where the purse stands, and what it is foretold to take in.</summary>
-    public static void MarkActed(World w, ContentDatabase content, Economy? economy)
+    public static void MarkActed(World w, ContentDatabase content, Economy? economy, YearAhead? year = null)
     {
         var p = w.Protagonist; if (p is not { Alive: true } || w.House(p.HouseId) == null) return;
-        var ahead = Ahead(w, p, content, economy);
+        var ahead = Ahead(w, p, content, economy, year);
         w.WorldCounters[ActedKey] = p.Purse; w.WorldCounters[ForetoldKey] = ahead.Sum(l => l.By); w.WorldCounters[ActedAtKey] = w.Turn;
         TurnStages.ForetellPurse(w, ahead);   // and part by part, so the turn besides of the purse opens into lines as the treasury's does
     }

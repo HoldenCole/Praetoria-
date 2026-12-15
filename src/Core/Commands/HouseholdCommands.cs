@@ -233,7 +233,7 @@ public sealed class WealthCommand : ICommand
     public WealthCommand(string actorId, string what, string targetId, string value) { ActorId = actorId; _what = what; _targetId = targetId; _value = value; }
     public string ActorId { get; }
     public string Describe() => _what == ClearDebt ? "clear the house's debt from your purse"
-        : _what == PurseLeave ? (_value == "on" ? "give the steward leave to draw on your purse" : "take back the steward's leave to draw on your purse")
+        : _what == PurseLeave ? (_value == "on" ? (_targetId.Length > 0 ? $"give the steward leave to draw on your purse for {HouseholdSystem.WorkOf(_targetId)}" : "give the steward leave to draw on your purse") : "take back the steward's leave to draw on your purse")
         : _what == Move && int.TryParse(_value, out int moved) ? (moved > 0 ? $"take {Money.Credits(moved)} into your purse" : $"put {Money.Credits(-moved)} into the treasury")
         : $"{_what} {_targetId} {(_what is Gift or Lend or LendAtInterest or Borrow && int.TryParse(_value, out int sum) ? Money.Show(sum) : _value)}".Trim();
     public string? Refusal(CommandContext ctx)
@@ -295,7 +295,7 @@ public sealed class WealthCommand : ICommand
             case Commission: WealthSystem.Commission(w, me, _value); break;
             case Ransom: WealthSystem.Ransom(w, me, item!); break;
             case Favour: WealthSystem.Call(w, me, w.House(_targetId)!, _value); break;
-            case PurseLeave: house.PurseLeaveOf = _value == "on" ? me.Id : ""; break;
+            case PurseLeave: house.PurseLeaveOf = _value == "on" ? me.Id : ""; house.PurseLeaveFor = _value == "on" ? _targetId : ""; break;   // the target: the one work it is for, or "" for a standing leave
         }
     }
 }

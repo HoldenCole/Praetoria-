@@ -352,6 +352,8 @@ only the people of your house hold any, since nobody else has a purse (X1).
 - **It goes as they leave it.** The head's own goes to whoever the will gives half or more of the purse, otherwise
   to the heir. When anyone else dies, or leaves the house, theirs is the house's again. Wound up, what is left is
   theirs.
+- **It is not the house's worth.** While it is someone's own, the house's worth, its rank among the richest and the
+  Ledger's worth leave it out (`Wealth.PartsRest`); it is counted again once it is the house's.
 
 **A founder has a part of the price.** When the head sells a venture one of the house founded and does not own, a
 fifth of the price goes to the founder's purse, and they think 10 worse of the head for it: 4 if it was already

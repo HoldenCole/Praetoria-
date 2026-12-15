@@ -5,6 +5,8 @@ public static class Pool
 {
     public const string Influence = "influence"; // plots, Senate maneuvers, favors
     public const string Treasury = "treasury";   // fleet orders, seizing a rank or the throne, some answers (never building or the market)
+    /// <summary>What a treasury action buys, in a sentence, for the warnings that say the pool is full.</summary>
+    public const string TreasuryBuys = "A treasury action pays for a fleet order (sending a fleet, intercepting, laying one up, an expedition beyond the Reach) or for seizing a rank or the throne by force; building and the market never spend one";
     public const string Agents = "agents";       // advisor attention / concurrent schemes
 }
 
@@ -107,8 +109,11 @@ public sealed class ActionPools
     {
         int lost = LostAtRefill(pool); if (lost <= 0) return null;
         var (name, are) = pool switch { Pool.Treasury => ("Treasury actions", "are"), Pool.Agents => ("Agents", "are"), _ => ("Influence", "is") };
-        return Get(pool) >= Cap ? $"{name} {are} full: next year's refill is lost"
-            : $"{name} {are} nearly full: {lost} of next year's refill of {RegenOf(pool)} is lost unless {(pool == Pool.Influence ? "some is" : "some are")} spent";
+        // and what one buys, said with the warning wherever it is read (round 4, the dynast, D8: "Actions 6" full for 33 years, warned of
+        // every year, and no screen that said what an action buys)
+        return (Get(pool) >= Cap ? $"{name} {are} full: next year's refill is lost"
+            : $"{name} {are} nearly full: {lost} of next year's refill of {RegenOf(pool)} is lost unless {(pool == Pool.Influence ? "some is" : "some are")} spent")
+            + (pool == Pool.Treasury ? ". " + Pool.TreasuryBuys : "");
     }
 
     /// <summary>The <see cref="FullLine"/> of every pool that has one, influence first. Treasury actions are left out when nothing the

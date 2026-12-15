@@ -417,14 +417,24 @@ public sealed partial class HouseholdSystem
     /// <summary>What the steward draws on the purse to begin a thing that costs <paramref name="cost"/> and still leave the reserve in
     /// the treasury: nothing while the treasury can pay it and keep the reserve, never more than <paramref name="purse"/>.</summary>
     public static int DrawFor(House house, Duty d, Resources cost, int purse) => Math.Clamp(d.Reserve + cost.Credits - house.Treasury.Credits, 0, Math.Max(0, purse));
+    /// <summary>What of the purse the leave opens to one work the steward might begin: all of <paramref name="purse"/> under a standing
+    /// leave, and under a leave given for one work (<see cref="House.PurseLeaveFor"/>) that work's alone (round 4, the dynast, C13: a leave
+    /// given for one building in year 17 emptied the purse into another in year 27).</summary>
+    public static int PurseFor(House house, string did, int purse) => house.PurseLeaveFor.Length > 0 && house.PurseLeaveFor != did ? 0 : purse;
+    /// <summary>The thing the steward would begin with leave to draw on the purse, which the treasury alone cannot pay for: what a leave
+    /// given from <see cref="PurseWouldHelp"/> is for. Null when there is none.</summary>
+    public string? PurseWouldHelpFor(World w, House house, CommandContext ctx) => PurseWouldHelp(w, house, ctx) != null ? StewardPlan(w, house, ctx, asIfLeave: true).next : null;
     /// <summary>A test with the treasury as it would stand with <paramref name="draw"/> in it, and put back as it was.</summary>
     private static bool WithDraw(House house, int draw, Func<bool> test)
     {
         if (draw <= 0) return test();
         house.Treasury.Credits += draw; try { return test(); } finally { house.Treasury.Credits -= draw; }
     }
-    /// <summary>The draw itself: credits out of the head's purse into the treasury, or (a negative draw) back again.</summary>
-    private static void Draw(World w, House house, int amount) { if (amount == 0 || Economy.HeadOf(w, house) is not { } head) return; head.Purse -= amount; house.Treasury.Credits += amount; if (house.Id == w.Protagonist?.HouseId) Presentation.PurseBook.Moved(w, amount); WealthSystem.Took(w, head, -amount); }
+    /// <summary>The draw itself: credits out of the head's purse into the treasury, or (a negative draw) back again. Booked (in the purse's
+    /// book and as what the head has put back from the purse, WealthSystem.Took) only when <paramref name="booked"/>: a draw tried and put
+    /// back is not a move.</summary>
+    private static void Draw(World w, House house, int amount, bool booked = true) { if (amount == 0 || Economy.HeadOf(w, house) is not { } head) return; head.Purse -= amount; house.Treasury.Credits += amount; if (booked) Booked(w, house, head, amount); }
+    private static void Booked(World w, House house, Character head, int amount) { if (house.Id == w.Protagonist?.HouseId) Presentation.PurseBook.Moved(w, amount); WealthSystem.Took(w, head, -amount); }
 
     /// <summary>Everything the steward might begin, in the order they would try it. Each is tried only if it leaves the reserve and
     /// the materials the sites already rising will want this year (docs/PLAYTHROUGH.md, Easy, F41). <paramref name="purse"/> is what of
@@ -512,7 +522,7 @@ public sealed partial class HouseholdSystem
         int purse = asIfLeave && Economy.HeadOf(w, house) is { Alive: true } head ? Math.Max(0, head.Purse) : PurseOpen(w, house);
         foreach (var (cmd, did, cost, favoured, _) in StewardChoices(w, house, holder, d, purse))
         {
-            int draw = DrawFor(house, d, cost, purse);
+            int draw = DrawFor(house, d, cost, asIfLeave ? purse : PurseFor(house, did, purse));
             if (!WithDraw(house, draw, () => cmd.CanExecute(ctx))) continue;
             // the best of the kind held back is named with what holds it, whether the next of the kind or something else is begun instead
             string unmet = FavouredHeldBack(w, house, holder, d, ctx, purse) is { } heldBack
@@ -531,13 +541,33 @@ public sealed partial class HouseholdSystem
 
     /// <summary>How the year ahead names what the steward means to begin: "your steward means to begin the Power Plant on Sorrow".</summary>
     public const string StewardLead = "your steward means to ";
+    /// <summary>What the steward means to begin, read from the year ahead's lines, each with what it takes from the treasury then and the
+    /// second share it pays as the year turns (round 4, the dynast, I9: "paid by the year as it rises", and the year took both shares),
+    /// and whether the first is paid in full by them.</summary>
+    public static (List<string> says, bool firstWhole) StewardSays(IReadOnlyList<(string what, Resources cost)> works, Resources? firstCost)
+    {
+        var says = new List<string>(); bool whole = false;
+        for (int i = 0; i < works.Count; i++)
+        {
+            var (what, cost) = works[i]; if (!what.StartsWith(StewardLead, StringComparison.Ordinal)) continue;
+            long net = cost.Credits * (long)Money.PerUnit + cost.Coin;
+            string line = what[StewardLead.Length..]; line = char.ToUpperInvariant(line[0]) + line[1..] + (net >= 0 ? $", {Money.Exact(net)} credits from the treasury then" : $", which leaves the treasury {Money.Exact(-net)} credits the richer then");
+            int second = i + 1 < works.Count && works[i + 1].what.EndsWith(SecondShareTail, StringComparison.Ordinal) ? works[i + 1].cost.Credits : 0;
+            if (second > 0) line += $" and {Money.Show(second)} more as the year turns, its second share";
+            if (says.Count == 0 && firstCost != null) whole = cost.Credits + second >= firstCost.Credits;
+            says.Add(line);
+        }
+        return (says, whole);
+    }
+    /// <summary>How the line of the year ahead for the second share of a work the steward begins ends.</summary>
+    public const string SecondShareTail = ", its second share as the year turns";
     /// <summary>What the steward means to begin when this year turns, as things stand (the economic player's E-13: "an economic player
     /// needs to know what automation will spend before it spends it, in the year ahead line, not after"): each thing, in the order they
     /// would begin it, with what it takes from the treasury then, the first year's share of its cost less what they would draw from your
     /// purse toward it. <paramref name="before"/> is what the turn does to the treasury before the steward acts (the works' shares, the
     /// standing orders), reckoned as done. The same list the year's turn works down (<see cref="StewardActs"/>), so the two agree while
     /// nothing changes in the year. Read only: the treasury is put back as it was.</summary>
-    public IReadOnlyList<(string what, Resources cost)> StewardAhead(World w, House house, Resources? before = null)
+    public IReadOnlyList<(string what, Resources cost)> StewardAhead(World w, House house, Resources? before = null, List<(string what, int draw)>? draws = null)
     {
         var list = new List<(string what, Resources cost)>();
         var d = house.Duty(Steward); var holder = d != null ? w.Char(d.HolderId) : null;
@@ -555,16 +585,22 @@ public sealed partial class HouseholdSystem
                 foreach (var (cmd, did, cost, _, first) in StewardChoices(w, house, holder, d, purse))
                 {
                     if (done.Contains(did)) continue;
-                    int draw = DrawFor(house, d, cost, purse);
+                    int draw = DrawFor(house, d, cost, PurseFor(house, did, purse));
                     if (!WithDraw(house, draw, () => cmd.CanExecute(ctx))) continue;
                     var line = first.Clone(); line.Credits -= draw;
-                    list.Add(($"{StewardLead}{NextVerb(did)}", line)); done.Add(did); purse -= draw;
+                    // the draw is named with the work, so a line the purse more than pays reads as what it is (round 4: "your steward means
+                    // to begin Helium Skimmers +800")
+                    list.Add(($"{StewardLead}{NextVerb(did)}{(draw > 0 ? $", drawing {Money.Show(draw)} from your purse toward it" : "")}", line)); done.Add(did); purse -= draw;
+                    if (draw > 0) draws?.Add((Work(did), draw));   // what it draws on the purse, foretold with the purse (I9: "the turn besides −4,000")
                     foreach (var r in Resource.All) shift.Add(r, -line.Get(r));
                     // a work begun as the year ends pays its next share as the new year opens, with every other site's (ProjectSystem.Tick):
                     // foretold with the sites, after the steward has acted (round 4, the dynast: "begin Helium Skimmers on The Spire −800",
                     // and then "the building sites took more than foretold −800")
                     var second = new Resources(); foreach (var r in Resource.All) second.Set(r, Math.Max(0, Math.Min(first.Get(r), cost.Get(r) - first.Get(r))));
-                    if (!second.IsEmpty()) list.Add(($"{SecondShare(did)}, its second share as the year turns", second));
+                    if (!second.IsEmpty()) list.Add(($"{SecondShare(did)}{SecondShareTail}", second));
+                    // and the goods that share will want are held back from the next thing, as the sites' are in the turn (StewardChoices'
+                    // owed): a second work foretold on materials the first one's site will want was not begun
+                    foreach (var r in Resource.All) if (r != Resource.Credits) shift.Add(r, -second.Get(r));
                     found = true; break;
                 }
             }
@@ -589,10 +625,30 @@ public sealed partial class HouseholdSystem
     /// <summary>How the second share of a work the steward begins is named among the year's outgoings: with the building sites
     /// (TurnStages.ForetoldPartOf).</summary>
     private static string SecondShare(string did) => did.StartsWith("began ", StringComparison.Ordinal) ? "building " + did[6..] : did.StartsWith("enlarged ", StringComparison.Ordinal) ? "building the enlargement of " + did[9..] : "building " + did;
+    /// <summary>What a work the steward began took, for the report: the credits and goods now, the second share it pays as the year
+    /// turns (as <see cref="StewardAhead"/> foretells it), and the whole: " (5,000 credits now and 5,000 more as the year turns, of
+    /// 10,000 in all)", " (600 credits and 4 materials now)".</summary>
+    public static string StewardTook(long took, IReadOnlyList<string> goods, Resources first, Resources cost)
+    {
+        if (took <= 0 && goods.Count == 0) return "";
+        var now = new List<string>(); if (took > 0) now.Add($"{Money.Exact(took)} credits"); now.AddRange(goods);
+        int second = Math.Max(0, Math.Min(first.Credits, cost.Credits - first.Credits));
+        string more = second > 0 ? $" and {Money.Show(second)} more as the year turns" : "";
+        string all = first.Credits < cost.Credits ? $", of {Money.Show(cost.Credits)} in all" : "";
+        return $" ({SenateSystem.AndList(now)} now{more}{all})";
+    }
     private static string NextVerb(string did) => did.StartsWith("began ", StringComparison.Ordinal) ? "begin " + did[6..] : did.StartsWith("enlarged ", StringComparison.Ordinal) ? "enlarge " + did[9..] : did;
 
     /// <summary>The cheapest thing the steward could begin but for the reserve: the treasury could pay for it, and only the reserve the
     /// head set stops it. Null when the reserve is not what stands in the way.</summary>
+    private static string UnpaidHeldKey(string houseId) => "unpaid_held:" + houseId;
+    /// <summary>Why the household went unpaid, for the House window's warning: the keep and stipends are the treasury's, paid as the year
+    /// turns after the steward's works and before the year's income comes in, and what it held then (round 4, the dynast, I27: "The
+    /// treasury could not pay for the household this year" beside a treasury of 3,653; the purse, which was empty, was thought to blame).</summary>
+    public static string UnpaidSays(World w, House house) =>
+        $"The household's keep and the council's stipends are paid from the treasury as the year turns, after the steward's works and before the year's income comes in. It held {Money.Credits(Math.Max(0, w.Counter(UnpaidHeldKey(house.Id))))} then, too little for all of them. Those unpaid stay, and think the worse of it.";
+    /// <summary>A thing the steward did, as the work it is: "Patronage Office on The Spire", "enlarging the Bank".</summary>
+    public static string WorkOf(string did) => Work(did);
     private static string Work(string did) => did.StartsWith("began ", StringComparison.Ordinal) ? did[6..] : did.StartsWith("enlarged ", StringComparison.Ordinal) ? "enlarging " + did[9..] : did;
     private (string did, Resources cost)? StewardHeldBack(World w, House house, Character holder, Duty d, CommandContext ctx)
     {
@@ -604,7 +660,7 @@ public sealed partial class HouseholdSystem
 
     private void StewardActs(World w, House house, Character holder, Duty d, CommandExecutor executor, CommandContext ctx)
     {
-        var done = new List<string>(); int acts = StewardActsThisYear(w, holder), drawn = 0;
+        var done = new List<string>(); int acts = StewardActsThisYear(w, holder), drawn = 0; string? spent = null; bool standing = house.PurseLeaveFor.Length == 0;
         // what the steward begins is foretold in the year ahead (StewardAhead) and booked as their own part of the turn, each thing named
         // with what it took (the economic player's E-13: "the steward finished the Public Granary, which I do not remember choosing")
         using (Praetoria.Core.Diagnostics.Perf.Time("book:steward"))
@@ -614,22 +670,32 @@ public sealed partial class HouseholdSystem
             foreach (var (cmd, said, cost, _, first) in StewardChoices(w, house, holder, d, purse).ToList())
             {
                 // with the head's leave, what the treasury lacks to begin it and keep the reserve comes out of the purse; put back if it is not begun
-                int draw = DrawFor(house, d, cost, purse); Draw(w, house, draw);
-                long was = house.Treasury.Total;
+                // drawn as the work is tried, and counted as moved between the purse and the treasury only once it is begun (round 4, the
+                // dynast, I14: "32,900 put into the treasury, 32,900 taken from it" of draws tried and put back)
+                int draw = DrawFor(house, d, cost, PurseFor(house, said, purse)); Draw(w, house, draw, booked: false);
+                long was = house.Treasury.Total; var had = house.Treasury.Clone();
                 if (executor.TryExecute(cmd, ctx))
                 {
                     long took = was - house.Treasury.Total;
-                    done.Add(said + (took > 0 ? $" ({Money.Exact(took)} credits now{(first.Credits < cost.Credits ? $", of {Money.Show(cost.Credits)} in all" : "")})" : ""));
-                    Presentation.TurnStages.Did(w, house, Presentation.TurnStages.StewardPart, $"{holder.Name} {said}", -took);
-                    drawn += draw; did = true; break;
+                    // the goods it took are said with the credits (round 4, the newcomer: "+4 materials" promised, and eaten by the steward's
+                    // granary unsaid); and the second share the work pays as the year turns, with the sites, is said with the first (I23: "5,000
+                    // credits now, of 10,000 in all", and the year took 10,000)
+                    var goods = Resource.All.Where(r => r != Resource.Credits && had.Get(r) > house.Treasury.Get(r)).Select(r => $"{Money.Of(r, had.Get(r) - house.Treasury.Get(r))} {Resource.Label(r)}").ToList();
+                    done.Add(said + StewardTook(took, goods, first, cost));
+                    Presentation.TurnStages.Did(w, house, Presentation.TurnStages.StewardPart, $"{holder.Name} {said}{(goods.Count > 0 ? $", with {SenateSystem.AndList(goods)} from the stores" : "")}", -took);
+                    drawn += draw; did = true;
+                    if (draw > 0 && Economy.HeadOf(w, house) is { } drawnFrom) Booked(w, house, drawnFrom, draw);
+                    if (draw > 0 && house.PurseLeaveFor == said) { house.PurseLeaveOf = ""; house.PurseLeaveFor = ""; spent = Work(said); }   // a leave given for this work is spent on it
+                    break;
                 }
-                Draw(w, house, -draw);
+                Draw(w, house, -draw, booked: false);
             }
             if (!did) break;
         }
         if (drawn > 0)
         {
-            done.Add($"drew {Money.Show(drawn)} from your purse toward it, with your leave");
+            done.Add(spent != null ? $"drew {Money.Show(drawn)} from your purse toward it, with the leave you gave for {spent}, which is spent"
+                : standing ? $"drew {Money.Show(drawn)} from your purse toward it, with your standing leave, which you may take back on the Purse tab" : $"drew {Money.Show(drawn)} from your purse toward it, with your leave");
             w.Log($"{holder.Name}, steward of {house.Name}, draws {Money.Credits(drawn)} from the head's own purse, with leave, to keep the reserve.");
         }
         // a steward who is greedy and owes the head nothing helps themselves
@@ -831,6 +897,7 @@ public sealed partial class HouseholdSystem
             // a second year running is said as one (docs/PERSONA_PLAYTEST.md, wish 7: the same line year on year)
             int run = w.Counter("unpaid_last:" + house.Id) == w.Turn - 1 ? w.Counter("unpaid_run:" + house.Id) + 1 : 1;
             w.WorldCounters["unpaid_run:" + house.Id] = run; w.WorldCounters["unpaid_last:" + house.Id] = w.Turn;
+            w.WorldCounters[UnpaidHeldKey(house.Id)] = house.Treasury.Credits;   // what the treasury held when it fell short, for the warning (I27)
             w.WorldFlags.Add(UnpaidFlag);
             w.Log(run == 1 ? $"{house.Name} cannot pay for its household this year. {unpaid} of its people go without, and know it."
                 : $"{house.Name} cannot pay for its household again, the {Counted.Nth(run)} year running: {unpaid} of its people go without.");

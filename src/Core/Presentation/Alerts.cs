@@ -153,7 +153,7 @@ public static class Alerts
         if (w.HasFlag("war_lost_abroad")) Add(Beyond, Danger, "The war abroad is lost: the chair buys peace", "military:abroad");
         if (w.HasFlag("raided_by_nation")) Add(Beyond, Danger, $"Raiders of {NationName("raided_by:")} fell on your world", "military:abroad");
         if (w.HasFlag("nation_freed")) Add(Beyond, Info, "A tributary's treaty is done; its tribute stops", "military:abroad");
-        foreach (var f in w.WorldFlags.Where(f => f.StartsWith("price_spike:")).Take(2)) { var gd = content.Market.Good(f["price_spike:".Length..]); var gs = w.Market?.Good(gd?.Id ?? ""); if (gd != null && gs != null) Add(Exchange, Info, $"{gd.Name} dear on the Exchange, at {Math.Round(gs.Price / Math.Max(0.01, gd.Base) * 100):0}% of its usual price: {gs.Cause}", "exchange:goods:" + gd.Id); }   // dear against its usual price, which a fall on the year does not gainsay (round 3: "dear ... down 21% on the year")
+        foreach (var f in w.WorldFlags.Where(f => f.StartsWith("price_spike:")).Take(2)) { var gd = content.Market.Good(f["price_spike:".Length..]); var gs = w.Market?.Good(gd?.Id ?? ""); if (gd != null && gs != null) Add(Exchange, Info, PriceSpikeSays(w, content.Market, gd, gs), "exchange:goods:" + gd.Id); }   // dear against its usual price, which a fall on the year does not gainsay (round 3: "dear ... down 21% on the year")
         if (w.HasFlag("market_crash")) Add(Exchange, Danger, "The Exchange has fallen a tenth in a year", "exchange:shares");
         if (w.HasFlag(VentureSystem.FailingFlag)) Add(Exchange, Danger, "A venture of yours has gone two years without a profit: one more and it is wound up", "exchange:ventures");
         if (w.HasFlag(VentureSystem.FailedFlag))
@@ -366,6 +366,16 @@ public static class Alerts
     }
 
     /// <summary>"The rank of Legate is within reach: by petition, the house's standing being enough, or by force, the house having the ships"</summary>
+    /// <summary>A good dear on the Exchange, at the price the Exchange shows (under an edict's ceiling where one stands), and for men, what
+    /// hiring one out fetches (round 4, the newcomer, I19/I17: "Manpower dear ... at 282% of its usual price" beside the Exchange's 250, the
+    /// edict's ceiling, and 67 a man for hiring out).</summary>
+    public static string PriceSpikeSays(World w, MarketCatalog market, GoodDef gd, GoodState gs)
+    {
+        double shown = MarketSystem.PriceOf(w, market, gd.Id); bool held = shown < gs.Price - 0.005;
+        string says = $"{gd.Name} dear on the Exchange, at {Math.Round(shown / Math.Max(0.01, gd.Base) * 100):0}% of its usual price{(held ? ", held there by a ceiling on its price" : "")}: {gs.Cause}";
+        if (gd.Id == Resource.Manpower) says += $". Hired out, a man fetches {Praetoria.Core.Money.Exact((long)Math.Floor(HireOut.UnitPrice(w, market) * Praetoria.Core.Money.PerUnit + 1e-6))}, after the brokers' cut";
+        return says;
+    }
     public static string RankWithinReach(string rank, List<string> roads, bool voted = false)
     {
         var says = roads.Select(r => r == "petition" ? (voted ? "by petition to the Senate, which votes on it: the house has the standing, and the land or the seats" : "by petition, the house's standing being enough") : r == "claim" ? "by the claim the house holds" : "by force, the house having the ships");

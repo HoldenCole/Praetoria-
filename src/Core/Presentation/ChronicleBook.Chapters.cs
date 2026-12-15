@@ -95,8 +95,8 @@ public static partial class ChronicleBook
         var rank = w.Annals.Line(AnnalsSystem.House(x.Id, AnnalsSystem.Rank));
         int? r0 = rank?.At(Math.Max(rank.From, from - 1)) ?? rank?.At(from), r1 = rank?.At(Math.Min(to, rank.Until - 1));
         string stood = r0 is > 0 && r1 is > 0
-            ? r0 == r1 ? (current ? $", and the house stands {Counted.Nth(r1.Value)} of the houses, as it did when {{0.he}} took the seat" : $", and left the house {Counted.Nth(r1.Value)} of the houses, where {{0.he}} found it")
-            : current ? $", and the house has gone from {Counted.Nth(r0.Value)} of the houses to {Counted.Nth(r1.Value)}" : $", and the house went from {Counted.Nth(r0.Value)} of the houses to {Counted.Nth(r1.Value)}"
+            ? r0 == r1 ? (current ? $", and the house stands {Counted.Nth(r1.Value)} of the houses in wealth, as it did when {{0.he}} took the seat" : $", and left the house {Counted.Nth(r1.Value)} of the houses in wealth, where {{0.he}} found it")
+            : current ? $", and the house has gone from {Counted.Nth(r0.Value)} of the houses in wealth to {Counted.Nth(r1.Value)}" : $", and the house went from {Counted.Nth(r0.Value)} of the houses in wealth to {Counted.Nth(r1.Value)}"
             : "";
         pen.Sentence(held + stood, new[] { headId });
 

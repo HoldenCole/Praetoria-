@@ -91,7 +91,7 @@
                         <p class="hs-note steward-plan" data-steward-plan="@(plan.next ?? "")">
                             <b>When the year turns: </b>
                             @* the same lines the year ahead carries (E-13): what each takes from the treasury as the year turns *@
-                            @if (stewardAhead.Count > 0) { <span data-steward-ahead="@stewardAhead.Count">@string.Join("; ", stewardAhead.Select(o => $"{Cap(o.what[HouseholdSystem.StewardLead.Length..])}, {Money.Exact(o.cost.Credits * (long)Money.PerUnit + o.cost.Coin)} credits from the treasury then")), as the top bar's year ahead has it@(plan.cost != null ? " (the first is " + CourtProjection.Bundle(plan.cost) + " in all, paid by the year as it rises)" : ""). </span> }
+                            @if (stewardAhead.Count > 0) { var sa = HouseholdSystem.StewardSays(G.YearAhead()!.Works, plan.cost); <span data-steward-ahead="@stewardAhead.Count">@string.Join("; ", sa.says), as the top bar's year ahead has it@(plan.cost != null ? " (the first is " + CourtProjection.Bundle(plan.cost) + (sa.firstWhole ? " in all)" : " in all, the rest paid by the year as it rises)") : ""). </span> }
                             else if (plan.next != null) { <span>@NextSays(plan.next)@(plan.cost != null ? " (" + CourtProjection.Bundle(plan.cost) + ", paid by the year as it rises)" : ""). </span> }
                             <span>@plan.says</span>
                         </p>

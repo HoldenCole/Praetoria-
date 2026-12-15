@@ -17,6 +17,13 @@ public static class ChoiceStakes
     /// <summary>The kind of a chip for what one person thinks of another, neither of them the player: "regard_of:{whom}".</summary>
     public const string RegardOf = "regard_of:";
 
+    /// <summary>A good the choice gives or takes, as far as the stores let it be taken: "−2 exotics", or "exotics 0, none to take" where
+    /// the house holds none (round 4, the newcomer, I11: "−2 exotics" on a card, and nothing taken, for none were held).</summary>
+    public static string GoodSays(string k, int delta, int held)
+    {
+        if (delta < 0 && held < -delta) return Resource.Label(k) + " " + Capped(delta, Math.Max(0, held), 0, int.MaxValue).figure;
+        return (delta > 0 ? "+" : "−") + Money.Of(k, Math.Abs(delta)) + " " + Resource.Label(k);
+    }
     public static (int by, string figure) Capped(int delta, int now, int lo, int hi)
     {
         int by = Math.Clamp(now + delta, lo, hi) - now;
@@ -87,7 +94,8 @@ public static class ChoiceStakes
             }
         // credits in hundreds and in single credits are said as one sum (docs/MONEY.md): "−614 credits", not "−600 credits · −14 credits"
         long creditsExact = (long)sums.GetValueOrDefault(Resource.Credits) * Money.PerUnit + sums.GetValueOrDefault(Resource.Coin);
-        var money = Resource.All.Where(k => k != Resource.Credits && sums.GetValueOrDefault(k) != 0).Select(k => (sums[k] > 0 ? "+" : "−") + Money.Of(k, Math.Abs(sums[k])) + " " + Resource.Label(k)).ToList();
+        var held = ctx.World.House(player.HouseId)?.Treasury;
+        var money = Resource.All.Where(k => k != Resource.Credits && sums.GetValueOrDefault(k) != 0).Select(k => GoodSays(k, sums[k], held?.Get(k) ?? 0)).ToList();
         if (creditsExact != 0) money.Insert(0, (creditsExact > 0 ? "+" : "−") + Money.Coin(Math.Abs(creditsExact)));
         if (legit != 0) money.Add("legitimacy " + Capped(legit, ctx.World.House(player.HouseId)?.Legitimacy ?? 0, 0, 100).figure);
         if (stress != 0) money.Add("strain " + Capped(stress, player.Stress, 0, 100).figure);
@@ -214,6 +222,8 @@ public static class ChoiceStakes
             }
             int d = sums[k]; long held = house?.Treasury.Get(k) ?? 0;
             string fig = (d > 0 ? "+" : "−") + Money.Of(k, Math.Abs(d));
+            // a good taken as far as the stores hold it, said as the legitimacy below is (I11)
+            if (d < 0 && held < -d) { var (by, capped) = Capped(d, (int)Math.Max(0, held), 0, int.MaxValue); items.Add(new StakeItem("resource:" + k, ResourceIcon(k), by, by == 0 ? "0" : (by > 0 ? "+" : "−") + Money.Of(k, Math.Abs(by)), GoodSays(k, d, (int)held), false, held.ToString("N0", System.Globalization.CultureInfo.InvariantCulture), "0")); continue; }
             items.Add(new StakeItem("resource:" + k, ResourceIcon(k), d, fig, fig + " " + Resource.Label(k), d > 0, held.ToString("N0", System.Globalization.CultureInfo.InvariantCulture), Math.Max(0, held + d).ToString("N0", System.Globalization.CultureInfo.InvariantCulture)));
         }
         // what the choice will really do, held where the figure is held: "−7, all you have" of a strain of 7 that −12 would take below nought

@@ -112,6 +112,9 @@ public sealed class House
     /// <summary>The head who has given the steward leave to draw on their own purse when the treasury is short (docs/MONEY.md, "The steward
     /// and your purse"), or "". The leave is that head's: it lapses when another heads the house.</summary>
     public string PurseLeaveOf { get; set; } = "";
+    /// <summary>The one work the leave was given for (the steward's words for it, "began Patronage Office on The Spire"), spent once the
+    /// steward has drawn toward it; "" for a standing leave, given on the Purse tab (round 4, the dynast, C13).</summary>
+    public string PurseLeaveFor { get; set; } = "";
     /// <summary>The one of the house its head last sent to plead or answer before a court, or "": the docket offers them first, as
     /// one who knows the praetors (docs/QOL_PLAYTEST.md, item 14).</summary>
     public string LastPleaderId { get; set; } = "";

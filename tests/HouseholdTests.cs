@@ -136,7 +136,8 @@ public class HouseholdTests
         // what they say they would do is what they do
         var plan = tc.Household.StewardPlan(w, mine, ctx);
         Assert.NotNull(plan.next); Assert.Equal(1, plan.acts); Assert.StartsWith("began ", plan.next);
-        tc.EndTurn(); Assert.Equal(char.ToUpperInvariant(plan.next![0]) + plan.next[1..] + ".", d.LastReport);
+        // with what it took said after it (round 4: the report says both shares, and the goods from the stores)
+        tc.EndTurn(); Assert.StartsWith(char.ToUpperInvariant(plan.next![0]) + plan.next[1..] + " (", d.LastReport); Assert.EndsWith(").", d.LastReport);
 
         // told to favour a thing, a building that yields it comes before the cheapest
         tc.BeginTurn(); mine.Treasury.Credits = 400; mine.Treasury.Materials = 200;

@@ -16,7 +16,7 @@
     var marriedIn = w.LivingCharacters().Where(x => x.HouseId == house.Id).Select(x => (ours: x, sp: DynastySystem.Spouse(w, x))).Where(t => t.sp is { Alive: true } && t.sp.HouseId != house.Id).OrderBy(t => t.ours.Id, StringComparer.Ordinal).ToList();
 }
 <section class="panel household hs-hh" data-household-panel>
-    @if (w.HasFlag(HouseholdSystem.UnpaidFlag)) { <WarnStrip Icon="credits" Lead="Unpaid." Bad="true">The treasury could not pay for the household this year. They stay, and think the worse of it.</WarnStrip> }
+    @if (w.HasFlag(HouseholdSystem.UnpaidFlag)) { <WarnStrip Icon="credits" Lead="Unpaid." Bad="true">@HouseholdSystem.UnpaidSays(w, house)</WarnStrip> }
 
     <Section Title="Under someone's wing" Count="@(mentor != null ? "1" : "")" Info="A senior of your own service who teaches you what they are best at, every third year, while you are behind them. It ends if your houses go to war, or if they come to think ill of you."
              IsEmpty="@(mentor == null && seniors.Count == 0)" EmptyLine="@(p.CareerTrack.Length == 0 ? "You follow no service, so nobody can take you under their wing." : "Nobody senior to you in your service is old enough to be a mentor.")" EmptyIcon="open-book">

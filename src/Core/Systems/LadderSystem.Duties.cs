@@ -17,6 +17,11 @@ public static partial class LadderSystem
 
     // the charge of an office of the Reach: a consul's year, the Treasurer's budget, the Speaker's order of business
     public const string Charge = "charge", Consul = "consul", Treasurer = "treasurer", Speaker = "speaker";
+    /// <summary>What a great office's charge left undone costs the house that holds it, in legitimacy; and how the charge is said to be
+    /// decided each year, not kept as last year (round 4, the newcomer, B3: "Every year as last year" was on, the Treasurer's charge went
+    /// undone, and the brief never said).</summary>
+    public const int ChargeLeftLegitimacy = 1;
+    public static readonly string ChargeEachYear = $"A great office's charge is decided each year: \u201cEvery year as last year\u201d does not carry it. Left undone, it costs the house {ChargeLeftLegitimacy} legitimacy, and it is noticed.";
     public const string Account = "account", Sweep = "sweep", Party = "party", Balance = "balance", Remit = "remit", Contracts = "contracts", Fair = "fair", Own = "own", Silence = "silence";
     public const string ChargeFlag = "charge_business", RemittedFlag = "levy_remitted_for_us", SilencedFlag = "no_day_in_the_senate";
     public const int SweepBy = 4, SweepCredits = 4, RemitBy = 4, RemitCredits = 5, ContractCredits = 10, BalanceCredits = 5;
@@ -332,8 +337,8 @@ public static partial class LadderSystem
             Sweep => b.RegionId.Length > 0 ? $"Send the Reach's fleet onto the lanes of {w.Galaxy?.Region(b.RegionId)?.Name}: lawlessness there falls by {SweepBy}, for {Money.Credits(SweepCredits)} of the capital's, and its houses remember it." : "No region is lawless enough to need the fleet.",
             Party => "Spend the year on your bench. Its houses are obliged to you and you gain influence; the magistrates are trusted a little less for it.",
             Balance => BudgetOf(b) is { Surplus: <= 0 } ? $"Balance the books: spend only what came in. Nothing is banked, and the Reach's own fleets go short ({FleetShort} readiness each). Your house is thought the better of."
-                : $"Balance the books. {Money.Credits(BalanceSum(b))} are banked for the capital's purse, and your house is thought the better of.",
-            Remit => b.RegionId.Length > 0 ? $"Forgive {w.Galaxy?.Region(b.RegionId)?.Name} its levy for the year: it holds closer to the Reach (allegiance +{RemitBy}) for the {Money.Credits(RemitSum(b))} its houses would have paid, out of the capital's purse, and its houses remember it." : "No region holds loosely enough to need it.",
+                : $"Balance the books. {Money.Credits(BalanceSum(b))} are banked in {CapitalPurse(w)}, and your house is thought the better of.",
+            Remit => b.RegionId.Length > 0 ? $"Forgive {w.Galaxy?.Region(b.RegionId)?.Name} its levy for the year: it holds closer to the Reach (allegiance +{RemitBy}) for the {Money.Credits(RemitSum(b))} its houses would have paid, out of {CapitalPurse(w)}, and its houses remember it." : "No region holds loosely enough to need it.",
             Contracts => $"Let the Reach's contracts to your own house: {Money.Credits(ContractSum(b))}. The magistrates are trusted less, and one time in four it comes out and the office is taken away.",
             Fair => "Keep the order of business fair. Every bench's leader thinks a little better of you, and so does the Reach.",
             Own => "Bring your own bench's business forward. You gain influence and its leader is obliged; the other benches' leaders are not pleased.",
@@ -345,12 +350,20 @@ public static partial class LadderSystem
         };
     }
 
+    /// <summary>The capital's purse, named with whose it is: the treasury of the house that holds the capital, which pays what the Reach's
+    /// officers spend and keeps what they bank (round 4, the newcomer, I13: "That leaves 2,600 over" beside "the capital's purse does not
+    /// hold it", for 600).</summary>
+    public static string CapitalPurse(World w) => RegionSystem.CapitalHolder(w) is { } chair ? $"the capital's purse, which {chair.Name} keeps as holder of the capital" : "the capital's purse";
+    /// <summary>Why the capital's purse cannot pay a sum: whose it is, and that the budget's surplus is a reckoning, not coin in it.</summary>
+    public static string PurseShort(World w, int need) => RegionSystem.CapitalHolder(w) is null ? "nobody holds the capital, so there is no purse to pay it from"
+        : $"{CapitalPurse(w)}, does not hold {Money.Credits(need)}: the year's surplus is a reckoning of the books, not coin in the purse";
+
     public static string? DutyRefusal(World w, OfficeCatalog offices, Character? who, string kind, string choice)
     {
         var b = who != null ? DutyOf(w, who.Id, kind) : null; if (who?.Alive != true || b == null) return "nothing of the kind is waiting";
         if (!ChoicesOf(offices, b).Contains(choice)) return "not a thing to be done with it";
         if (choice is Sweep or Remit && b.RegionId.Length == 0) return choice == Sweep ? "no region is lawless enough to need the fleet" : "no region holds loosely enough to need it";
-        if (choice is Sweep or Remit && (RegionSystem.CapitalHolder(w)?.Treasury.Credits ?? 0) < (choice == Sweep ? SweepCredits : RemitSum(b))) return "the capital's purse does not hold it";
+        if (choice is Sweep or Remit && (RegionSystem.CapitalHolder(w)?.Treasury.Credits ?? 0) < (choice == Sweep ? SweepCredits : RemitSum(b))) return PurseShort(w, choice == Sweep ? SweepCredits : RemitSum(b));
         if (choice == Patrol && b.RegionId.Length == 0) return "the house has no home lanes to patrol";
         if (choice == Inspect && (w.House(who.HouseId)?.Treasury.Credits ?? 0) < InspectCredits) return $"the inspectors' wages are {Money.Credits(InspectCredits)}, and the house has not got them";
         if (choice is Patrol or Drill && FleetSystem.StrengthOf(w, who.HouseId) <= 0) return "the house has no fleet";
@@ -822,7 +835,17 @@ public static partial class LadderSystem
             }
             else if (Junior(b.Kind)) { if (p != null && b.HolderId == p.Id) RankLeft(w, p, b.Kind); }   // a junior who lets the year go by has only failed to learn: said in the brief, once
             else if (b.Kind is Desk or Posting) { if (b.Kind == Desk && house != null) PolicySystem.Sway(w, house.Id, "merchants", -1); if (p != null && b.HolderId == p.Id) RankLeft(w, p, b.Kind); }   // the clerks see to it, and the merchants notice who was not at the desk; an officer ashore who does nothing is merely ashore
-            else if (b.Kind == Charge) { MoveTrust(w, -1); if (house != null && p != null && b.HolderId == p.Id) { LegitimacyBook.Move(w, house, -1, LegitimacyBook.Offices, "A great office held and nothing done with it"); w.Log($"{p.Name} held a great office of the Reach last year and did nothing with it. It was noticed, and said."); } }
+            else if (b.Kind == Charge)
+            {
+                MoveTrust(w, -1);
+                if (house != null && p != null && b.HolderId == p.Id)
+                {
+                    LegitimacyBook.Move(w, house, -ChargeLeftLegitimacy, LegitimacyBook.Offices, "A great office held and nothing done with it"); w.Log($"{p.Name} held a great office of the Reach last year and did nothing with it. It was noticed, and said.");
+                    // told to the house, for the brief, with why it was not done as last year (round 4, the newcomer, B3)
+                    string office = offices.Def(b.RungId)?.Name ?? "an office of the Reach";
+                    w.Tell("warn", $"Your charge as {office} went undone last year, and the house lost {ChargeLeftLegitimacy} legitimacy for it. A charge is decided each year: \u201cEvery year as last year\u201d does not carry it.", "senate:duties", p.Id);
+                }
+            }
             else { if (house != null) PolicySystem.Sway(w, house.Id, "commons", -1); if (p != null && b.HolderId == p.Id) Unheard(w, p); }   // one bench left empty costs its own house, not the Reach's name
         }
     }

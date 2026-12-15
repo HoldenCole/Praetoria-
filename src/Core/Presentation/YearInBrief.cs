@@ -57,6 +57,19 @@ public static partial class YearInBrief
         return (w.Counter(AheadOpenKey), lines);
     }
 
+    /// <summary>What the steward means to begin with the year ahead, for the brief beside its figure (round 4, the newcomer, C13: "the year
+    /// ahead before anything you did in it: −3,700", and the steward's 5,000 only in the top bar's tooltip): "Of it, your steward means to
+    /// begin Patronage Office on Castrum Garrison: −10,000, its second share as the year turns with it." Null when the steward begins nothing.</summary>
+    public static string? StewardMeans(IEnumerable<(string What, long By)> lines)
+    {
+        var all = lines.ToList(); var means = all.Where(l => l.What.StartsWith(HouseholdSystem.StewardLead, StringComparison.Ordinal)).ToList();
+        if (means.Count == 0) return null;
+        var second = all.Where(l => l.What.EndsWith(HouseholdSystem.SecondShareTail, StringComparison.Ordinal)).ToList();
+        long by = means.Sum(l => l.By) + second.Sum(l => l.By);
+        string what = SenateSystem.AndList(means.Select(l => l.What[HouseholdSystem.StewardLead.Length..]).ToList());
+        return $"Of it, your steward means to {what}: {Praetoria.Core.Money.SignedExact(by)}{(second.Count > 0 ? (means.Count == 1 ? ", its second share as the year turns with it" : ", the second shares as the year turns with them") : "")}.";
+    }
+
     /// <summary>Called as the head ends the year: where each counted good stands now their own acts are done (the odd coin beside the
     /// hundreds), and what the top bar says the turn of the year will add or take (<paramref name="ahead"/>: what it foretold).</summary>
     public static void MarkActed(World w, YearAhead? ahead = null)

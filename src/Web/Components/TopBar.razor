@@ -7,7 +7,7 @@
     var ya = G.YearAhead(); var fc = ya?.Net;
     int muster = ya?.Muster ?? Economy.MusterCap(w, house.Id, G.Content!.Holdings); int cityMuster = CitySystem.Muster(w, G.Content!.Holdings, house.Id);
     // the purse with the treasury (docs/MONEY.md, "One ledger"): what it takes in at the year's turn, line by line, and how it moved last year
-    var purseLines = PurseBook.Ahead(w, p, G.Content!, G.Turn?.Economy); int purseAhead = purseLines.Sum(l => l.By); var purseLast = PurseBook.Accounts(w);
+    var purseLines = PurseBook.Ahead(w, p, G.Content!, G.Turn?.Economy, ya); int purseAhead = purseLines.Sum(l => l.By); var purseLast = PurseBook.Accounts(w);
     string purseTip = "[swap-bag] Your own purse\nApart from the house's treasury: " + Money.Credits(p.Purse) + ". Physicians, gifts and bribes \"of your own\" are paid from it. Move coin between the two in House, under Purses and the will."
         + PurseBook.AheadSays(purseLines) + (purseLast != null ? "\n" + PurseBook.Says(purseLast) : "");
     var pools = G.Turn!.PlayerPools;

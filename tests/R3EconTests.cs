@@ -322,7 +322,7 @@ public class R3EconTests
         // lost at the tables before the wedding: nothing of her own, and the line in the book says why the treasury paid it all
         bride.Purse = -3; pay = CourtshipSystem.DowryPays(w, bride, 25);
         Assert.Equal(0, pay.Hers); Assert.Equal(25, pay.Treasury);
-        Assert.Equal($"The dowry of {bride.Name}, to {theirs.Name}, all from the treasury: her own purse is in debt", CourtshipSystem.DowryBooked(w, bride, mine, theirs, pay));
+        Assert.Equal($"The dowry of {bride.Name}, to {theirs.Name}, all from the treasury: {bride.Name}'s own purse is in debt", CourtshipSystem.DowryBooked(w, bride, mine, theirs, pay));
         Assert.Contains("of her own toward it, as her purse stands now", File.ReadAllText(Path.Combine(ContentLocator.FindContentDir(), "..", "src", "Core", "Systems", "CourtshipSystem.cs")));
     }
 }

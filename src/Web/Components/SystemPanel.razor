@@ -642,24 +642,7 @@
         if (d.Glory > 0) parts.Add($"glory +{d.Glory}");
         return string.Join(" · ", parts);
     }
-    private string BuildingDoes(BuildingDef d, int level)
-    {
-        if (TradeTermsOf.Opens(G.Content!.Trade, d.Id) is { Length: > 0 } opens) return Cap(opens) + " · " + BuildingDoesCounted(d, level);   // what it does on the Exchange (K-06)
-        return BuildingDoesCounted(d, level);
-    }
-    private static string BuildingDoesCounted(BuildingDef d, int level)
-    {
-        var parts = new List<string>(); var y = new Resources(); var keep = new Resources(); level = Math.Max(1, level);
-        foreach (var r in Resource.All) { y.Set(r, d.Yield.Get(r) * level); keep.Set(r, d.Upkeep.Get(r) * level); }
-        string perPoint = d.RequiresDeposit != null ? " for each point of the deposit" : "";
-        if (!y.IsEmpty()) parts.Add(CourtProjection.SignedBundle(y) + " a year" + perPoint);
-        if (!keep.IsEmpty()) parts.Add($"upkeep {CourtProjection.Bundle(keep)}");
-        if (d.Defense > 0) parts.Add($"defence +{d.Defense * 100:0}% to fleets defending here");
-        if (d.Id == Economy.GranaryId) parts.Insert(0, $"unrest eases {Economy.GranaryCalm} more each year");
-        if (d.Id == "supply_depot") parts.Insert(0, "your fleets are in supply within 2 lanes of here, not 1");
-        if (d.Id == FleetSystem.DepotId) parts.Insert(0, FleetSystem.DepotDoes);
-        return parts.Count == 0 ? "Nothing that is counted." : string.Join(" · ", parts);
-    }
+    private string BuildingDoes(BuildingDef d, int level) => BuildYields.Does(d, G.Content!.Trade, level);
     private static string TrackDoes(InfrastructureDef t)
     {
         var parts = new List<string>();

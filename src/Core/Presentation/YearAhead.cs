@@ -44,6 +44,9 @@ public sealed class YearAhead
     public IReadOnlyList<(string what, Resources cost)> Works { get; }
     /// <summary>What goes out each year from the household: tutors, allowances, the keep (<see cref="HouseAccounts.Keeps"/>).</summary>
     public IReadOnlyList<(string what, Resources cost)> Keeps { get; }
+    /// <summary>What the steward means to draw on the head's purse toward what they begin, with the head's leave, each with the work it is
+    /// for: foretold with the purse (<see cref="PurseBook.Ahead"/>; round 4, the dynast, I9: "the turn besides −4,000" from the purse).</summary>
+    public IReadOnlyList<(string what, int draw)> PurseDraws { get; private set; } = Array.Empty<(string, int)>();
     /// <summary>What the house's standing orders on the Exchange will buy and sell at the turn of the year, and what they cost or fetch:
     /// each a line with the good and the credits (<see cref="StandingOrders.Ahead"/>).</summary>
     public IReadOnlyList<(string what, Resources delta)> Orders { get; }
@@ -88,15 +91,15 @@ public sealed class YearAhead
     {
         if (economy == null) return null;
         var works = HouseAccounts.Works(w, holdings, house);
-        var orders = trade != null ? StandingOrders.Ahead(w, trade, house.Id) : new List<(string, Resources)>();
+        var orders = trade != null ? StandingOrders.Ahead(w, trade, house.Id) : new List<(string, Resources)>(); var draws = new List<(string what, int draw)>();
         if (household != null && house.Id == w.Protagonist?.HouseId)
         {
             var before = new Resources();
             foreach (var (_, cost) in works) foreach (var r in Resource.All) before.Add(r, -cost.Get(r));
             foreach (var (_, delta) in orders) foreach (var r in Resource.All) before.Add(r, delta.Get(r));
-            works.AddRange(household.StewardAhead(w, house, before));
+            works.AddRange(household.StewardAhead(w, house, before, draws));
         }
-        var ya = new YearAhead(house, holdings, w, economy.Compute(w, house.Id, fleets, ahead: true), works, HouseAccounts.Keeps(w, house, economy), orders);
+        var ya = new YearAhead(house, holdings, w, economy.Compute(w, house.Id, fleets, ahead: true), works, HouseAccounts.Keeps(w, house, economy), orders) { PurseDraws = draws };
         foreach (var r in Resource.All) ya._fetch[r] = Wealth.FetchExact(w, house.Id, r, trade ?? economy.Trade, holdings);   // what the house's worth counts a unit at (L-06)
         return ya;
     }

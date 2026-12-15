@@ -141,8 +141,14 @@ gives leave on the House window's Purse tab ("The steward and your purse": Never
 gave it (`House.PurseLeaveOf`), so it lapses with that head and an heir decides afresh. With leave, a steward who would begin something
 the treasury cannot pay for and still keep the reserve takes what it lacks from the purse (`HouseholdSystem.DrawFor`: the reserve plus
 the cost less the treasury, never more than the purse), and says so in the year's report: "drew 1,200 from your purse toward it, with
-your leave". If the thing then cannot be begun, the draw goes back. Without leave, `HouseholdSystem.PurseWouldHelp` gives the line that
-offers it. Why leave and not a draw by right: a draw by right would make the purse the house's in all but name, and the rule that keeps
+your leave". If the thing then cannot be begun, the draw goes back, and only a draw that stays is counted as passed between the purse
+and the treasury (round 4, the dynast: "32,900 put into the treasury, 32,900 taken from it" of draws tried and put back). Without
+leave, `HouseholdSystem.PurseWouldHelp` gives the line that offers it, and the leave it gives is for that one work
+(`House.PurseLeaveFor`): the steward draws toward nothing else under it, and it is spent once drawn. The Purse tab's "When short" is a
+standing leave, and says it stands every year until taken back there; the report says which leave a draw was made under. What the
+steward means to draw is foretold with the purse (`YearAhead.PurseDraws`, `PurseBook.Ahead`: "drawn by your steward toward ..."), in
+the steward's part of the turn, so it is never the purse's turn besides (round 4, the dynast, I9 and C13: a leave given for one
+building in year 17 emptied 4,800 of the purse into another in year 27, unforetold). Why leave and not a draw by right: a draw by right would make the purse the house's in all but name, and the rule that keeps
 it from creditors would mean nothing; a warning alone would leave the player to move money by hand each year, which is the chore the
 playtest named.
 
@@ -175,7 +181,10 @@ what the year ahead never foretold; and the start gave 4,800 credits where the c
   ahead ("your steward means to begin the Power Plant on Sorrow"), worked out by the same list the turn works down, and booked in its
   own part of the turn ("Your steward's works") with each thing named; the two agree while nothing changes in the year. A work the
   steward begins as the year ends pays its second share as the new year opens, with every other site, so that share is foretold too,
-  among the building sites ("building the Helium Skimmers on The Spire, its second share as the year turns").
+  among the building sites ("building the Helium Skimmers on The Spire, its second share as the year turns"). The steward's report
+  says both shares and the goods taken ("began the Patronage Office on Castrum Garrison (5,000 credits now and 5,000 more as the
+  year turns, of 10,000 in all)", "(600 credits and 4 materials now)"), and the year's brief says beside the year ahead what the
+  steward means to spend of it (`YearInBrief.StewardMeans`).
 - **One fuel outlook** (`AdvisorReports.Helium3Outlook`). The tanks, what comes up, what a standing order sells and what the fleets burn,
   read from the year ahead (`YearAhead.Helium3Flow`): the fuel panel, the marshal, the alert and the top bar say the one sentence. A sale
   that empties the tanks is said as a sale, not as the fleets running dry.

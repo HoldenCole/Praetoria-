@@ -568,7 +568,18 @@ public static class CourtshipSystem
     /// report said Mira Voss puts 300 of her own toward it, the treasury 2,200; the treasury paid 2,500", her purse lost at the tables between).</summary>
     public static string DowryBooked(World w, Character bride, House from, House to, DowryPay pay) =>
         $"The dowry of {bride.Name}, to {to.Name}" + (from.Id == w.Protagonist?.HouseId && bride.Id != w.ProtagonistId && pay.Hers == 0 && bride.Purse <= 0 && pay.Treasury > 0
-            ? $", all from the treasury: {Pronoun.His(bride)} own purse is {(bride.Purse < 0 ? "in debt" : "empty")}" : "");
+            ? $", all from the treasury: {bride.Name}'s own purse is {(bride.Purse < 0 ? "in debt" : "empty")}" : "");   // by name, not "her": the head may be a woman too (round 4, the dynast, I17)
+    /// <summary>Where what was raised of a dowry came from, every part named, the treasury with what it held then: "Dorrit puts 300 of her
+    /// own, your purse 1,000, the treasury 1,100, all it held" (round 4, the dynast, I17: "the treasury could find 2,400", and the treasury
+    /// holding 4,772 when the brief was read).</summary>
+    public static string DowryFound(Character bride, DowryPay pay)
+    {
+        var parts = new List<string>();
+        if (pay.Hers > 0) parts.Add($"{bride.Name} {Money.Show(pay.Hers)} of {Pronoun.His(bride)} own");
+        if (pay.Purse > 0) parts.Add($"your purse {Money.Show(pay.Purse)}");
+        parts.Add(pay.Treasury > 0 ? $"the treasury {Money.Show(pay.Treasury)}, all it held then" : "the treasury nothing, for it held nothing then");
+        return SenateSystem.AndList(parts);
+    }
     /// <summary>The dowry of an offer in words, as it would be paid, and why (newcomer W8: "he proposes and I pay him?"): "3,800 credits, yours to pay as the bride's house (Hanne puts 400 of her own toward it, the
     /// treasury 3,400)", or "3,300 credits, theirs to pay, and House Severin can raise 1,400 of it now". Empty for no dowry.</summary>
     public static string DowryOffer(World w, Courtship c, string level)
@@ -631,7 +642,10 @@ public static class CourtshipSystem
     public static (bool ok, int score, string why) Answer(World w, Courtship c, string dowry, string childrenTo)
     {
         var (ours, theirs) = Sides(w, c); bool child = IsChildMatch(w, c); bool weReceive = theirs.Sex == "female";
-        if (!weReceive && DowryMeans(w, ours) < DowryAmount(w, c, dowry)) return (false, 0, "the house cannot pay such a dowry");
+        // what the house could raise, as the wedding would pay it and the offer says it (round 4, the dynast, I24: "The house cannot pay
+        // such a dowry" of 4,200, with no word of what it could)
+        if (!weReceive && DowryAmount(w, c, dowry) is > 0 and var asked && DowryPays(w, ours, asked) is { Short: true } raise)
+            return (false, 0, $"the house cannot pay such a dowry: {Money.Credits(asked)}, and it can raise {Money.Show(raise.Paid)} of it now");
         // the reckoning, each part named, so the refusal adds up from figures the page shows (dynast I4: "family 57, their yes −16 for no
         // dowry", yet "the match stands at 45": the children's name and the old tie were in it, unsaid)
         var parts = new List<(string what, int by)>();
@@ -870,7 +884,7 @@ public static class CourtshipSystem
             {
                 /* what was agreed and what could be found are two sums, and both are said (docs/PLAYTHROUGH.md, Easy, F9 and F82) */
                 if (log) w.Log($"{from.Name} agreed a dowry of {Money.Credits(sum)} with {bride.Name} and could raise {Money.Show(paid)}.");
-                if (log && (from.Id == mine || to.Id == mine)) w.Tell("warn", from.Id == mine ? $"Your house agreed a dowry of {Money.Credits(sum)} with {bride.Name} and the treasury could find {Money.Show(paid)}." : $"{from.Name} agreed a dowry of {Money.Credits(sum)} with {bride.Name} and could raise only {Money.Show(paid)}: that is all that came.", "dynasty:marriages", bride.Id);   // the bride: the year in brief tells it in the wedding's line (round 4, dynast R6)
+                if (log && (from.Id == mine || to.Id == mine)) w.Tell("warn", from.Id == mine ? $"Your house agreed a dowry of {Money.Credits(sum)} with {bride.Name} and could raise {Money.Show(paid)} of it at the wedding: {DowryFound(bride, pay)}." : $"{from.Name} agreed a dowry of {Money.Credits(sum)} with {bride.Name} and could raise only {Money.Show(paid)}: that is all that came.", "dynasty:marriages");
             }
             if (giver != null && own > 0 && own * 2 >= paid && bride.Id != giver.Id)
             {

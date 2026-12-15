@@ -949,11 +949,6 @@
           "effects": [
             {
               "type": "adjustResource",
-              "resource": "exotics",
-              "delta": -2
-            },
-            {
-              "type": "adjustResource",
               "resource": "credits",
               "delta": 9
             },
