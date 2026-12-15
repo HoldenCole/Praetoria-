@@ -1885,7 +1885,7 @@
             },
             {
               "type": "log",
-              "text": "What {subject.name} of {subject.house} had done is known now, and {subject.house} is the less for it. {subject.first} knows who told."
+              "text": "What {subject.name} of {subject.house} had done is known now, and {subject.his} house is the less for it. {subject.first} knows who told."
             }
           ]
         },
@@ -1996,7 +1996,7 @@
             },
             {
               "type": "log",
-              "text": "What {subject.name} of {subject.house} had done is known now, and {subject.house} is the less for it. {subject.first} knows who told."
+              "text": "What {subject.name} of {subject.house} had done is known now, and {subject.his} house is the less for it. {subject.first} knows who told."
             }
           ]
         },

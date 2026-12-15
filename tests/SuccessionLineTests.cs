@@ -130,7 +130,28 @@ public class SuccessionLineTests
         Assert.Equal(husband.Id, x.HeadId);
         Assert.Equal(kin, LastingRegard.KinHeld(w, husband.Id, p.Id));
         var news = w.News.Last(n => n.SubjectId == husband.Id).Text;
-        Assert.Contains($"You stand at {Praetoria.Core.Counted.Figure(w.GetRelationship(husband.Id, p.Id)!.Disposition)} with the new head", news);
+        // he stands toward you where the old head stood, the kin's regard carried over, and it is said so
+        Assert.Contains($"The new head stands at {Praetoria.Core.Counted.Figure(w.GetRelationship(husband.Id, p.Id)!.Disposition)} toward you, as the old did.", news);
+    }
+
+    /* newcomer W17: "You stand at 0 with the new head", of a sister's husband of eight years, with nothing to say he was. */
+    [Fact]
+    public void A_new_head_who_is_kin_by_marriage_is_said_to_be_so()
+    {
+        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(Root, "the_old_lion"), 7);
+        var p = w.Protagonist!;
+        var kin = w.LivingCharacters().Where(c => c.Id != p.Id && Praetoria.Core.Presentation.Kinship.Of(w, p, c) is "your daughter" or "your son" or "your sister" or "your brother")
+            .OrderBy(c => c.Id, StringComparer.Ordinal).First();
+        kin.Age = Math.Max(kin.Age, 20);
+        var x = w.Houses.Values.Where(h => h.Id != p.HouseId && !World.Outsider(h.Id) && !Nation.IsHouse(h.Id) && Economy.HeadOf(w, h) is { Alive: true })
+            .OrderBy(h => h.Id, StringComparer.Ordinal).First();
+        var old = Economy.HeadOf(w, x)!; x.HeadId = old.Id;
+        var mate = Add(w, x, "zz_in_law", "Lucius Vane", 99, kin.Sex == "female" ? "male" : "female");
+        CourtshipSystem.Wed(w, kin, mate, CourtshipSystem.Arranged, log: false);
+        DynastySystem.Die(w, old.Id); HeadSystem.Succeed(w);
+        Assert.Equal(mate.Id, x.HeadId);
+        string tie = Praetoria.Core.Presentation.Ties.Closest(w, p, mate); Assert.NotEqual("", tie);
+        Assert.Contains($", {tie},", w.News.Last(n => n.SubjectId == mate.Id).Text);
     }
 
     /* veteran W11: "On succession, Maren's hatred fell from −82 to −20 in the middle of the war my heir was fighting against her." */

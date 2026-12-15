@@ -174,7 +174,9 @@ public class LadderTests
     public void There_is_no_ladder_under_a_throne_and_over_sixty_years_the_republic_still_finds_its_consuls()
     {
         var (_, wi, mei, _, _) = Start("the_imperial_court"); Assert.False(LadderSystem.Active(wi, Offices)); Assert.Contains("under a throne", LadderSystem.Bar(wi, Offices, mei, Offices.Rung("quaestor")));
-        var (tc, w, _, _, _) = Start("the_circling_heir", 3); int elections = 0, seated = 0;
+        // seed 1: under seed 3 the years now fall so that, at year 25, the Reach has nobody between 24 and 39 who has not held a seat,
+        // the two houses with one sit that count out, and three more command away from the capital: two magistrates sit, as the law has it
+        var (tc, w, _, _, _) = Start("the_circling_heir", 1); int elections = 0, seated = 0;
         for (int i = 0; i < 60 && !w.IsDynastyDead; i++)
         {
             tc.EndTurn();

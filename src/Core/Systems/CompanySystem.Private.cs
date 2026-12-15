@@ -107,7 +107,7 @@ public sealed partial class CompanySystem
             if (to is { Alive: true }) { string k = Company.PersonKey(to.Id); co.Holders[k] = co.HeldBy(k) + n - remembered; }
             else co.Holders[Company.Public] = co.HeldBy(Company.Public) + n - remembered;
             Count(w, PrivateLeftKey, n);
-            if (dead.HouseId == w.Protagonist?.HouseId) w.Log($"{dead.Name}'s {n} shares of {co.Name} go to {(to is { Alive: true } ? to.Name : "the float")}{(remembered > 0 ? $", {remembered} of them to {legatee!.Name}" : "")}.");
+            if (dead.HouseId == w.Protagonist?.HouseId) w.Log($"{dead.Name}'s {Counted.Of(n, "share")} of {co.Name} {(n == 1 ? "goes" : "go")} to {(to is { Alive: true } ? to.Name : "the float")}{(remembered > 0 ? $", {remembered} of them to {legatee!.Name}" : "")}.");
         }
     }
 
