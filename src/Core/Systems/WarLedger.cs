@@ -15,6 +15,16 @@ public static class WarLedger
 {
     /// <summary>How many ended wars are kept: of the player's house, and between other houses.</summary>
     public const int KeptOwn = 40, KeptOthers = 12;
+
+    // ---------------- the score (docs/MILITARY.md, "The war's score") ----------------
+
+    /// <summary>What a battle and a world score. A battle won is worth what it did: one, and one more for each hull the beaten side lost (sunk,
+    /// taken or scattered), to <see cref="BattleMost"/>; one the beaten side drew off from with nothing lost, <see cref="DrawnOff"/>; a world
+    /// taken, <see cref="WorldTaken"/> (the playtest of 2026-12, I16: one levy frigate sunk scored 2, and a whole navy destroyed 2 as well).</summary>
+    public const int BattleMost = 4, DrawnOff = 1, WorldTaken = 3;
+    public static int BattlePoints(bool drewOff, int loserLost) => drewOff ? DrawnOff : Math.Clamp(1 + loserLost, 1, BattleMost);
+    /// <summary>The rule in words, the same on every screen that says it.</summary>
+    public const string ScoreRule = "a battle won is 1, and 1 more for each hull the beaten side lost, to 4; drawn off from, 1; a world taken, 3";
     public const string Target = "military:wars";
 
     /// <summary>The last year whose account is closed: a war's first account is the year after it was declared.</summary>

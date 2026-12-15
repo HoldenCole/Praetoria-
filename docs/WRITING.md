@@ -159,7 +159,8 @@ The Chronicle opens on **The book** (`ChronicleBook`, `BookPages.razor`); the fu
   head held the seat and where the house stood among the houses at either end; then what the years held and how they ended.
 - **Lives** (`LifePage`, `LifePages.razor`): when a head dies or yields, a page of who they were, the offices, the wars, whom they
   married, the children, the enemies, how it ended, and a closing line chosen by the name the Reach gave them, else their nature, else
-  their renown. The living head's page is the life so far. The succession screen gives the old head's closing line and a link to it.
+  their renown. The living head's page is the life so far. Its wars are the house's own and the Reach's wars beyond it in those years
+  ("the Reach's war with the Vashti Khanates, still being fought (from XVIII)": `LifePage.BeyondSays`, the playtest of 2026-12). The succession screen gives the old head's closing line and a link to it.
 - **The saga's close** (`Epilogue.Close`): the title, the opening, each chapter's title and arc with its head's closing line, the
   house's record, and the last word.
 - The year's numeral is a Roman one, in the margin, in Cinzel brass; the paragraph has a drop capital when it runs to three lines.

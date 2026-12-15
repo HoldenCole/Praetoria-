@@ -29,6 +29,11 @@ public static partial class LadderSystem
         w.OfficeRecord.Add(new OfficeDeed { Id = "deed_" + b.Id, CharacterId = who.Id, HouseId = who.HouseId, RungId = b.RungId, Turn = w.Turn, What = what, AgainstId = against, Answered = answered });
     }
 
+    /// <summary>The year of the count that coin spent in a year was spent toward: that year's, where one is held at its end, else the next
+    /// (the playtest of 2026-12, I22: one count was "year 19" in the charges of the houses that paid the year before it, "year 20" in the
+    /// player's).</summary>
+    public static int CountYearOf(OfficeCatalog offices, int turn) { int every = Math.Max(1, offices.LadderEvery); return (turn + every - 1) / every * every; }
+
     public static string DeedSays(World w, OfficeCatalog offices, OfficeDeed d)
     {
         string office = offices.Rung(d.RungId)?.Name.ToLowerInvariant() ?? d.RungId, against = w.House(d.AgainstId)?.Name ?? "";
@@ -38,7 +43,7 @@ public static partial class LadderSystem
             TookGift => $"took a gift to rule as {office} in year {d.Turn}" + (against.Length > 0 ? $", against {against}" : ""),
             Bribed => $"bought a praetor in year {d.Turn}",
             BoughtElection when d.RungId == ConsulCount && against.Length > 0 => $"bought votes for {against} at the consuls' count of year {d.Turn}",
-            BoughtElection => $"bought votes to be made {office} in year {d.Turn}",
+            BoughtElection => $"bought votes to be made {office} at the count of year {CountYearOf(offices, d.Turn)}",
             ForeignGoldSystem.Deed => ForeignGoldSystem.DeedSays(w, d),
             ReachPeace.Deed => ReachPeace.DeedSays(w, d),
             SchemeSystem.SecretDeed => SchemeSystem.SecretSays(w, d),   // a secret another house's agents dug up (docs/LIFE.md, "Schemes")
@@ -53,9 +58,11 @@ public static partial class LadderSystem
                     && !(d.What == ReachPeace.Deed && d.RungId.Length > 0 && OfficeSystem.Holding(w, d.RungId)?.CharacterId == c.Id))   // a consul who broke the Senate's peace is charged once out of the chair (C-15)
             .OrderByDescending(d => d.Turn).ThenBy(d => d.Id, StringComparer.Ordinal).ToList();
 
-    /// <summary>The praetor who would hear it: the longest sitting who is of neither house.</summary>
+    /// <summary>The praetor who would hear it: the longest sitting who is of neither house, and never the player's own head, whose rulings are
+    /// the player's to make and who is not asked about a charge (the playtest of 2026-12, newcomer W15: "Talia Marren, praetor, lets Octavia
+    /// Marrow go", in the year she was elected, and never asked).</summary>
     public static Character? Court(World w, OfficeDeed d, string accuserHouseId) =>
-        w.Magistrates.Where(m => m.OfficeId == Praetor && m.HouseId != d.HouseId && m.HouseId != accuserHouseId && m.CharacterId != d.CharacterId)
+        w.Magistrates.Where(m => m.OfficeId == Praetor && m.HouseId != d.HouseId && m.HouseId != accuserHouseId && m.CharacterId != d.CharacterId && m.CharacterId != w.ProtagonistId)
             .OrderBy(m => m.SinceTurn).ThenBy(m => m.CharacterId, StringComparer.Ordinal).Select(m => w.Char(m.CharacterId)).FirstOrDefault(c => c is { Alive: true });
 
     /// <summary>Who pleads for a house: whoever of it knows most law and speaks best.</summary>
@@ -138,7 +145,7 @@ public static partial class LadderSystem
         // the trial as it stood when heard, and the praetor who heard it, kept for the verdict's card (the persona loop, round 3: the card named
         // the praetor the charge was given to, and the brief the one who heard it)
         if (held != null) { held.JudgeId = judge.Id; held.HeardAt = ChargeChance(w, d, accuser.Id, judge, DefenceAt(w, held), ProsecutionEdge(held)); held.HeardProsecution = ProsecutionAt(w, held); held.HeardDefence = DefenceAt(w, held); }
-        d.Answered = true; if (held == null) { w.WorldCounters[TriedKey(accuser.Id)] = w.Turn + 1; ChargeSystem.Brought(w, accuser.Id, d, null); } w.WorldCounters["prosecutions"] = w.Counter("prosecutions") + 1;
+        d.Answered = true; AnswerTwins(w, offices, d); if (held == null) { w.WorldCounters[TriedKey(accuser.Id)] = w.Turn + 1; ChargeSystem.Brought(w, accuser.Id, d, null); } w.WorldCounters["prosecutions"] = w.Counter("prosecutions") + 1;
         var mine = w.Protagonist; bool ours = mine != null && accuser.Id == mine.HouseId, theirs = mine != null && d.HouseId == mine.HouseId;
         var pleader = Advocate(w, accuser.Id) ?? head;
         string charges = held != null ? $"The charge {accuser.Name} brought against {who.Name}{(accused == null || who.Name.EndsWith(" " + accused.Name, StringComparison.Ordinal) ? "" : " of " + accused.Name)}, who {DeedSays(w, offices, d)}, is heard{(defender != null ? $", and {(defender.Id == who.Id ? $"{Pronoun.He(who)} {Pronoun.Verb(who, "answer", "answers")} it {Pronoun.Himself(who)}" : defender.Name + " answers it")}" : ", and nobody answers it")}."
@@ -150,21 +157,21 @@ public static partial class LadderSystem
             if (defender != null && HouseholdSystem.IsAdvocateOf(w, d.HouseId, defender.Id)) HouseholdSystem.AdvocateHeard(w, !guilty);
             if (defender != null && !guilty) LifeSystem.Note(w, defender, "office", defender.Id == who.Id ? "Answered a charge in open court, and was let go." : $"Answered the charge against {who.Name}, and {Pronoun.He(who)} {Pronoun.Was(who)} let go.");
             if (!guilty && defender?.Id != who.Id) LifeSystem.Note(w, who, "office", $"Was charged by {accuser.Name} with what {Pronoun.He(who)} did in office, and let go.");
-            if (theirs) w.Tell(guilty ? "warn" : "good", guilty ? $"{judge.Name}, praetor, finds the charge against {who.Name} proved. {who.Name} may not stand for {BarYears} years, and the house pays {pays}. The fine goes to {accuser.Name}." : $"{judge.Name}, praetor, lets {who.Name} go: the charge {accuser.Name} brought is not proved.", "senate:ladder", who.Id);
+            if (theirs) w.Tell(guilty ? "warn" : "good", (guilty ? $"{judge.Name}, praetor, finds the charge against {who.Name} proved. {who.Name} may not stand for {BarYears} years, and the house pays {pays}. The fine goes to {accuser.Name}." : $"{judge.Name}, praetor, lets {who.Name} go: the charge {accuser.Name} brought is not proved.") + Presentation.Questions.JudgeTie(w, mine!, judge), "senate:ladder", who.Id);   // a praetor of the head's own kin is said so (the playtest of 2026-12, B9)
             // the player's own charge, heard at the year's end (E-05): what came of it, and what the other side did
             else if (ours) w.Tell(guilty ? "good" : "warn", (guilty ? $"{judge.Name}, praetor, finds your charge against {who.Name} of {accused?.Name} proved. {accused?.Name} pays you {pays}" : $"{judge.Name}, praetor, lets {who.Name} of {accused?.Name} go: your charge is not proved")
                 + (held.DefenceDid.Length > 0 ? $". {accused?.Name} {held.DefenceDid}" : ""), "senate:ladder", who.Id);
         }
         // a charge heard the year it was brought that touches the house is told as well, so that every verdict the year's brief counts
         // is in its news once (the persona loop, round 3: the court's line and the treasury's said one fine twice)
-        else if (theirs) w.Tell(guilty ? "warn" : "good", guilty ? $"{judge.Name}, praetor, finds the charge {accuser.Name} brought against {who.Name} proved. {who.Name} may not stand for {BarYears} years, and the house pays {pays}. The fine goes to {accuser.Name}." : $"{judge.Name}, praetor, lets {who.Name} go: the charge {accuser.Name} brought is not proved.", "senate:ladder", who.Id);
+        else if (theirs) w.Tell(guilty ? "warn" : "good", (guilty ? $"{judge.Name}, praetor, finds the charge {accuser.Name} brought against {who.Name} proved. {who.Name} may not stand for {BarYears} years, and the house pays {pays}. The fine goes to {accuser.Name}." : $"{judge.Name}, praetor, lets {who.Name} go: the charge {accuser.Name} brought is not proved.") + Presentation.Questions.JudgeTie(w, mine!, judge), "senate:ladder", who.Id);
         else if (ours) w.Tell(guilty ? "good" : "warn", guilty ? $"{judge.Name}, praetor, finds your charge against {who.Name} of {accused?.Name} proved. {accused?.Name} pays you {pays}" : $"{judge.Name}, praetor, lets {who.Name} of {accused?.Name} go: your charge is not proved", "senate:ladder", who.Id);
         if (guilty)
         {
             // a seat won at this year's count is lost again, and said in the same line: the brief tells it in order (persona playtest round 1, H-13)
             var lost = Seat(w, who.Id) is { } sat ? offices.Rung(sat.OfficeId)?.Name.ToLowerInvariant() : null; bool fresh = Seat(w, who.Id)?.SinceTurn == w.Turn;
             if (held != null) held.Lost = string.Join(" and ", new[] { lost != null ? $"the seat of {lost}" : "" }.Concat(w.Offices.Where(o => o.CharacterId == who.Id).Select(o => offices.Def(o.OfficeId)?.Name ?? "").Where(n => n.Length > 0).Select(n => $"the office of {n}")).Where(x => x.Length > 0));
-            Unseat(w, who.Id); PutOut(w, who, offices.Rung(d.RungId)?.Name.ToLowerInvariant() ?? "", d.Turn); OfficeSystem.Barred(w, offices, who); w.WorldCounters[ScandalKey(d.HouseId)] = w.Turn;
+            Unseat(w, who.Id); PutOut(w, who, offices.Rung(d.RungId)?.Name.ToLowerInvariant() is { } putOutOf ? (d.What == BoughtElection ? "a candidate for " : "") + putOutOf : "", d.What == BoughtElection ? CountYearOf(offices, d.Turn) : d.Turn); OfficeSystem.Barred(w, offices, who); w.WorldCounters[ScandalKey(d.HouseId)] = w.Turn;   // votes bought were bought as a candidate, before the seat (the playtest of 2026-12, W26: "what he did as praetor" before he sat)
             if (accused != null)
             {
                 LegitimacyBook.Move(w, accused, -ConvictLegitimacy, LegitimacyBook.Courts, "Convicted of what one of the house did in office");

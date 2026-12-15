@@ -248,11 +248,24 @@ public static class TriumphSystem
     // ---------------- standing in absence ----------------
 
     /// <summary>A fleet this person commands that is not lying at the capital: under way, beyond the Reach, or anywhere else. Null when the
-    /// game has no capital.</summary>
+    /// game has no capital. A fleet bound for the capital that comes there within the year, to stay, is at the capital: the year's end is
+    /// reckoned before the fleets sail the year's months, and "arriving in the spring" is there by the year's end (the playtest of 2026-12, B2:
+    /// "sent to the capital, arrived in spring, and the name was taken down for commanding away").</summary>
     public static Fleet? AwayCommand(World w, Character c)
     {
         var cap = w.Galaxy?.Capital ?? ""; if (cap.Length == 0 || w.Fleets.Count == 0) return null;
-        return w.Fleets.Values.Where(f => f.AdmiralId == c.Id && (f.IsAway || f.Moving || f.SystemId != cap)).OrderBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
+        // a levy's officer is not held to it: the squadron is the dues of a province, sailing in another house's war, and neither theirs to
+        // bring home nor to give up (the playtest of 2026-12, newcomer W30: a steward "commands away" a levy she was never given)
+        return w.Fleets.Values.Where(f => f.AdmiralId == c.Id && f.LevyOf.Length == 0 && (f.IsAway || (f.Moving ? !HomeThisYear(w, f, cap) : f.SystemId != cap))).OrderBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
+    }
+    /// <summary>Whether a fleet under way comes to the capital within this year and stays there: bound for it, with nothing to do after but
+    /// hold, and its last jump made before the year is out at its pace now (the month its card gives).</summary>
+    public static bool HomeThisYear(World w, Fleet f, string cap)
+    {
+        if (!f.Moving || f.IsAway || cap.Length == 0 || f.DestinationId != cap || f.Then is not ("" or "hold")) return false;
+        if (f.Route.Count == 0) return f.Eta <= 1;
+        var legs = FleetSystem.Plan(w, FleetRules.Default, f, f.DestinationId);
+        return legs.Count > 0 && legs[^1].Month < 12;
     }
     public static bool HasLeave(World w, string houseId) => w.WorldCounters.ContainsKey(LeaveKey(houseId));
     /// <summary>Why this person may not stand for office while they command away from the capital, or null: said as the ladder says its

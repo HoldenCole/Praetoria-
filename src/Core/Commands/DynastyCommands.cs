@@ -166,9 +166,16 @@ public sealed class AssassinateCommand : ICommand
         double done = Odds(w, actor, target), ifDone = FeudSystem.HasCause(w, target, actor) ? 1.0 : 1.0 / FeudSystem.TracedOneIn;
         return (int)Math.Round(((1 - done) + done * ifDone) * 100);
     }
-    /// <summary>"35 in 100 that it is done; 77 in 100 that it is traced to you": on the plate and in the confirm alike.</summary>
-    public static string OddsSays(World w, Character actor, Character target) =>
-        $"{SchemeSystem.In100(DoneIn100(w, actor, target))} that it is done; {SchemeSystem.In100(TracedIn100(w, actor, target))} that it is traced to you";
+    /// <summary>"35 in 100 that it is done; 77 in 100 that it is traced to you": on the plate and in the confirm alike. A house with cause
+    /// traces it to you whatever comes of it, and that is said as itself, with the cause, not as "100 in 100" (the playtest of 2026-12, D1).</summary>
+    public static string OddsSays(World w, Character actor, Character target)
+    {
+        string done = $"{SchemeSystem.In100(DoneIn100(w, actor, target))} that it is done";
+        if (TracedIn100(w, actor, target) < 100) return $"{done}; {SchemeSystem.In100(TracedIn100(w, actor, target))} that it is traced to you";
+        string house = w.House(target.HouseId)?.Name ?? "their house";
+        string cause = FeudSystem.Between(w, target.HouseId, actor.HouseId) ? "there is blood between the houses" : w.AtWar(target.HouseId, actor.HouseId) ? "the houses are at war" : "its head thinks ill enough of you to look to you first";
+        return $"{done}, and it is traced to you whether it is done or not: {house} has cause ({cause})";
+    }
 
     public void Execute(CommandContext ctx)
     {

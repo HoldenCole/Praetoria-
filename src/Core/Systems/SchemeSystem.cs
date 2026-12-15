@@ -43,7 +43,7 @@ public static class SchemeSystem
     /// <summary>A chance, as every screen says one: "35 in 100" (the persona playtest, round 2, E-01: never "35 %").</summary>
     public static string In100(int percent) => $"{Math.Clamp(percent, 0, 100)} in 100";
     /// <summary>What agents are for and where they are sent, for the Agents pool's tooltip (E-01).</summary>
-    public const string AgentsDo = "Agents are sent on quiet business. On a house's page, under The people, each person's Agents menu: discredit them, win them over, dig up a secret, spy on their house, steal from it, or arrange an accident, each with its cost, the years it takes, and its odds of working and of being traced. The same menu keeps agents home to guard your house. A person's card has the schemes under way.";
+    public const string AgentsDo = "Agents are sent on quiet business. On a house's page, under The people, each person's Agents menu: discredit them, win them over, dig up a secret, spy on their house, steal from it, or arrange an accident, each with its cost, the years it takes, and its odds of working and of being traced. Who they are matters: their own wits and wariness, and what they are like. The same menu keeps agents home to guard your house. A person's card says when your agents are at work on them, and its Schemes tab has the scheme as it stands.";
 
     /// <summary>The agents the house keeps home this year to guard it (E-01): 0 when none were kept, or they were kept in another year.</summary>
     public static int GuardOf(World w, string houseId) => w.Counter(GuardYearKey(houseId)) == w.Turn ? Math.Clamp(w.Counter(GuardKey(houseId)), 0, GuardMost) : 0;
@@ -85,12 +85,15 @@ public static class SchemeSystem
                 lines.Add($"{owner.Name} has agents set to {Verb(s.Kind)} {NameOf(w, t)}, since year {s.Since}: {s.Progress} of 100.");
         return lines;
     }
-    /// <summary>A scheme of this kind on this person in a few words, for a menu: its cost, its years, and its odds (E-01).</summary>
+    /// <summary>A scheme of this kind on this person in a few words, for a menu: its cost, the years to its end, and its odds (E-01). The years
+    /// are said as the years to its end, so a spy's are not read as the years its news is known (the playtest of 2026-12, D5).</summary>
     public static string NoteOf(World w, string kind, Character owner, Character t)
     {
-        int years = (int)Math.Ceiling(100.0 / Pace(w, owner, t));
-        return $"{Counted.Agents(AgentCost)} · {Counted.Years(years)} · {In100(Works(w, kind, owner, t))} works · {In100(TracedAll(w, kind, owner, t))} traced";
+        int years = YearsTo(w, kind, owner, t);
+        return $"{Counted.Agents(AgentCost)} · {Counted.Years(years)} to its end · {In100(Works(w, kind, owner, t))} works · {In100(TracedAll(w, kind, owner, t))} traced";
     }
+    /// <summary>The years a scheme of this kind would take from its start.</summary>
+    public static int YearsTo(World w, string kind, Character owner, Character t) => (int)Math.Ceiling(100.0 / Pace(w, owner, t, kind));
     /// <summary>A house the player's has let know it knows of a scheme of its: the next is likelier found, until this year (E-04).</summary>
     private static string KnownKey(string ownerHouseId, string targetHouseId) => $"scheme_known:{ownerHouseId}:{targetHouseId}";
     /// <summary>A schemer whose witness the player bought: they scheme no more against the house until this year (E-04).</summary>
@@ -118,21 +121,38 @@ public static class SchemeSystem
     }
     /// <summary>The schemer's own hand: their intrigue.</summary>
     public static int Hand(Character owner) => owner.Skill("intrigue");
+    /// <summary>The target's own wariness (the playtest of 2026-12, D5: the odds were the same to the point for a head with law and oratory 5
+    /// and a schemer with intrigue 3): half their intrigue, a point more for a schemer, who knows the trade, and two for the suspicious.</summary>
+    public static int Wary(Character t) => t.Skill("intrigue") / 2 + (t.AptitudeTraits.Contains("Schemer") ? 1 : 0) + (t.AptitudeTraits.Contains("Paranoid") ? 2 : 0);
+    /// <summary>All the watch kept on one person: their house's and their own.</summary>
+    public static int WatchOn(World w, Character t) => Watch(w, t) + Wary(t);
+    /// <summary>How much quicker or slower a kind of scheme goes than the rest: agents placed in a house's service and a story put about go
+    /// quicker; a friendship made on purpose goes slower.</summary>
+    public static int KindPace(string kind) => kind switch { Spy => 6, Discredit => 3, Befriend => -3, _ => 0 };
+    /// <summary>What the target is like, for the kind of scheme: a story sticks less to one who speaks well; one who is ruthless or cruel has
+    /// more to be found, the honourable and the just less; a friendship goes by what they think of you.</summary>
+    public static int KindWorks(World w, string kind, Character owner, Character t) => kind switch
+    {
+        Discredit => -2 * t.Skill("oratory"),
+        Befriend => Math.Clamp(Opinion.Of(w, t.Id, owner.Id), -40, 40) / 2,
+        Secret => (t.NatureTraits.Contains("Ruthless") || t.NatureTraits.Contains("Cruel") ? 10 : 0) - (t.NatureTraits.Contains("Honorable") || t.NatureTraits.Contains("Just") ? 10 : 0),
+        _ => 0
+    };
 
-    public static int Pace(World w, Character owner, Character t) =>
-        Math.Clamp(PaceBase + PacePerIntrigue * Hand(owner) + (owner.AptitudeTraits.Contains("Schemer") ? PaceSchemer : 0) - PacePerWatch * Watch(w, t), PaceLeast, PaceMost);
+    public static int Pace(World w, Character owner, Character t, string kind = "") =>
+        Math.Clamp(PaceBase + KindPace(kind) + PacePerIntrigue * Hand(owner) + (owner.AptitudeTraits.Contains("Schemer") ? PaceSchemer : 0) - PacePerWatch * WatchOn(w, t), PaceLeast, PaceMost);
     /// <summary>The chance, in hundredths, that it works at its end.</summary>
     public static int Works(World w, string kind, Character owner, Character t)
     {
-        int b = kind switch { Discredit => 55, Befriend => 45 + Math.Clamp(Opinion.Of(w, t.Id, owner.Id), -40, 40) / 2, Spy => 55, Steal => 40, _ => 45 };
-        return Math.Clamp(b + WorkPerIntrigue * Hand(owner) - WorkPerWatch * Watch(w, t) - GuardWorks * GuardOf(w, t.HouseId), WorkLeast, WorkMost);
+        int b = kind switch { Discredit => 55, Befriend => 45, Spy => 55, Steal => 40, _ => 45 } + KindWorks(w, kind, owner, t);
+        return Math.Clamp(b + WorkPerIntrigue * Hand(owner) - WorkPerWatch * WatchOn(w, t) - GuardWorks * GuardOf(w, t.HouseId), WorkLeast, WorkMost);
     }
     /// <summary>The chance, in hundredths, that it is traced to the schemer at its end (more when it fails).</summary>
     public static int Traced(World w, Character owner, Character t, bool failed = false) =>
-        Math.Clamp(TraceBase - TracePerIntrigue * Hand(owner) + TracePerWatch * Watch(w, t) + GuardTraced * GuardOf(w, t.HouseId) + (failed ? TraceFailed : 0), TraceLeast, TraceMost);
+        Math.Clamp(TraceBase - TracePerIntrigue * Hand(owner) + TracePerWatch * WatchOn(w, t) + GuardTraced * GuardOf(w, t.HouseId) + (failed ? TraceFailed : 0), TraceLeast, TraceMost);
     /// <summary>The chance, in hundredths, that it is found out in a year before its end.</summary>
     public static int Found(World w, Character owner, Character t) =>
-        Math.Clamp(FoundBase + FoundPerWatch * Watch(w, t) - Hand(owner) + GuardFound * GuardOf(w, t.HouseId) + (w.Counter(KnownKey(owner.HouseId, t.HouseId)) >= w.Turn ? KnownFound : 0), FoundLeast, FoundMost + KnownFound);
+        Math.Clamp(FoundBase + FoundPerWatch * WatchOn(w, t) - Hand(owner) + GuardFound * GuardOf(w, t.HouseId) + (w.Counter(KnownKey(owner.HouseId, t.HouseId)) >= w.Turn ? KnownFound : 0), FoundLeast, FoundMost + KnownFound);
     /// <summary>The chance, in hundredths, that it is traced to the schemer at its end, all told: traced when it works, and the more when it fails.</summary>
     public static int TracedAll(World w, string kind, Character owner, Character t)
     {
@@ -140,7 +160,7 @@ public static class SchemeSystem
         return (works * Traced(w, owner, t) + (100 - works) * Traced(w, owner, t, failed: true) + 50) / 100;
     }
     /// <summary>How many years it would take from where it stands.</summary>
-    public static int YearsLeft(World w, Scheme s, Character owner, Character t) => (int)Math.Ceiling((100 - s.Progress) / (double)Pace(w, owner, t));
+    public static int YearsLeft(World w, Scheme s, Character owner, Character t) => (int)Math.Ceiling((100 - s.Progress) / (double)Pace(w, owner, t, s.Kind));
 
     public static List<Scheme> By(World w, string ownerId) => w.Schemes.Where(s => s.OwnerId == ownerId && !s.Held).OrderBy(s => s.Since).ThenBy(s => s.Id, StringComparer.Ordinal).ToList();
     public static Scheme? Against(World w, string ownerId, string targetId) => w.Schemes.FirstOrDefault(s => s.OwnerId == ownerId && s.TargetId == targetId && !s.Held);
@@ -191,7 +211,7 @@ public static class SchemeSystem
             if (owner?.Alive != true || t?.Alive != true || owner.HouseId == t.HouseId) { w.Schemes.Remove(s); continue; }   // a hold ends with either of them; one taken into the house is no target
             if (s.Held) continue;
             if (s.Since < w.Turn && Draw(s, w.Turn, "found") < Found(w, owner, t)) { FoundOut(w, s, owner, t, atTheEnd: false); w.Schemes.Remove(s); continue; }
-            s.Progress = Math.Min(100, s.Progress + Pace(w, owner, t));
+            s.Progress = Math.Min(100, s.Progress + Pace(w, owner, t, s.Kind));
             if (s.Progress < 100) continue;
             bool works = Draw(s, w.Turn, "works") < Works(w, s.Kind, owner, t);
             bool traced = Draw(s, w.Turn, "traced") < Traced(w, owner, t, failed: !works);
@@ -307,10 +327,13 @@ public static class SchemeSystem
     private static void FoundOut(World w, Scheme s, Character owner, Character t, bool atTheEnd, bool worked = false)
     {
         string deed = Cap($"{DealName(w, owner)} set agents to {Doing(s.Kind, DealName(w, t), t.Id == w.ProtagonistId)}, and it was found out in year {w.Turn}.");
-        RegardBook.Move(w, t.Id, owner.Id, -TracedRegard, RegardBook.Scheme, owner.Id, deed);
-        if (w.House(t.HouseId) is { } th && Economy.HeadOf(w, th) is { } head && head.Id != t.Id) RegardBook.Move(w, head.Id, owner.Id, -TracedRegard, RegardBook.Scheme, owner.Id, deed);
+        // a friendship sought by craft and found out is resented by the one it was sought of, and no scandal in the Reach: nothing was
+        // taken and nobody harmed (the playtest of 2026-12, newcomer W20: "treated like a crime", −25 and Scandal −2)
+        bool courted = s.Kind == Befriend;
+        RegardBook.Move(w, t.Id, owner.Id, -(courted ? TracedRegard / 2 : TracedRegard), RegardBook.Scheme, owner.Id, deed);
+        if (!courted && w.House(t.HouseId) is { } th && Economy.HeadOf(w, th) is { } head && head.Id != t.Id) RegardBook.Move(w, head.Id, owner.Id, -TracedRegard, RegardBook.Scheme, owner.Id, deed);
         bool theft = s.Kind == Steal && atTheEnd;
-        if (w.House(owner.HouseId) is { } oh) LegitimacyBook.Move(w, oh, -(theft ? StealLegitimacy : TracedLegitimacy), LegitimacyBook.Scandal, theft ? $"A theft from {w.House(t.HouseId)?.Name}, traced to the house" : $"A scheme against {t.Name}, traced to the house");
+        if (!courted && w.House(owner.HouseId) is { } oh) LegitimacyBook.Move(w, oh, -(theft ? StealLegitimacy : TracedLegitimacy), LegitimacyBook.Scandal, theft ? $"A theft from {w.House(t.HouseId)?.Name}, traced to the house" : $"A scheme against {t.Name}, traced to the house");
         if (theft)   // a theft traced is a feud, as a knife that missed is (E-01): every one of the house holds it against the thief
             foreach (var c in w.LivingCharacters().Where(c => c.HouseId == t.HouseId).ToList()) { RegardBook.Move(w, c.Id, owner.Id, -StealRegard, RegardBook.Feud); c.Flags.Add("feud"); }
         // a scheme against the player's house found out waits a year on the player's answer (E-04)

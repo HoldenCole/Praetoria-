@@ -129,6 +129,9 @@ public static class Opposition
     /// <summary>A suit brought against the house on the first open ground between them, and told.</summary>
     private static OfficeBusiness? SuitAgainst(World w, Character head, House h, House target, string why, bool client = false, string lead = "")
     {
+        // a rival's suit waits out the player's house's rest from the courts as the bench's does: the courts panel says "no other house's
+        // suit before year 13" (the playtest of 2026-12, politician I18, a suit that same year; D8: "suits are a yearly tax")
+        if (!LadderSystem.Rested(w, target.Id)) return null;
         var g = LadderSystem.Grounds(w, h, target).Where(x => LadderSystem.Fresh(w, h.Id, target.Id, x.Matter)).OrderByDescending(x => x.Stake).ThenBy(x => x.Matter, StringComparer.Ordinal).FirstOrDefault(x => LadderSystem.BringRefusal(w, head, target, x.Matter) == null);
         if (g == null) return null;
         var b = LadderSystem.Bring(w, head, target, g.Matter);

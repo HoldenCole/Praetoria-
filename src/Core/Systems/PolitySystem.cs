@@ -73,7 +73,9 @@ public sealed class PolitySystem
         w.Galaxy == null ? new() : w.Holdings.Values.Where(h => h.IsPlanet && w.Galaxy.System(h.SystemId)?.RegionId == regionId).OrderBy(h => h.Id, StringComparer.Ordinal).ToList();
 
     /// <summary>Would this house of the region go with the one that leads it out? A client does; so does one whose head thinks well of
-    /// the leader's, or that depends on the leader's house. The house that holds the capital never does.</summary>
+    /// the leader's, or that depends on the leader's house and does not think ill of it: a head who hates you does not follow you out of
+    /// the Reach for a province held under you (the playtest of 2026-12, W2: "House Oriel would follow you (regard −40 of 25)"). The house
+    /// that holds the capital never does.</summary>
     public static bool Joins(World w, House h, House leader)
     {
         if (h.Id == leader.Id || !Real(h) || !InReach(w, h.Id) || RegionSystem.CapitalHolder(w)?.Id == h.Id) return false;
@@ -83,7 +85,19 @@ public sealed class PolitySystem
         int regard = Regard(w, h, leader);
         if (regard >= JoinRegard - (Bound(w, h, leader) ? MarriageEases : 0)) return true;   // a marriage between the houses makes it easier asked
         if (regard >= 0 && w.WorldCounters.TryGetValue(PledgeKey(h.Id, leader.Id), out int pledged) && w.Turn - pledged <= PledgeYears) return true;   // it gave its word
-        return OrderSystem.Sway(w, h, leader).lean >= 2;
+        return regard >= 0 && OrderSystem.Sway(w, h, leader).lean >= 2;
+    }
+    /// <summary>Why a house would follow the leader out, in words, after "would follow you: " (<see cref="Joins"/>), or null when it would not.
+    /// Said of the leader as "you": the region's card is the player's.</summary>
+    public static string? JoinsWhy(World w, House h, House leader)
+    {
+        if (!Joins(w, h, leader)) return null;
+        if (h.PatronId == leader.Id) return "it is your client";
+        if (Cowed(w, h, leader) && h.Id != w.Protagonist?.HouseId) return "it is afraid of you";
+        int regard = Regard(w, h, leader), need = JoinRegard - (Bound(w, h, leader) ? MarriageEases : 0);
+        if (regard >= need) return $"its head thinks {Counted.Figure(regard)} of you, and {need} is enough{(Bound(w, h, leader) ? " with a marriage between the houses" : "")}";
+        if (w.WorldCounters.TryGetValue(PledgeKey(h.Id, leader.Id), out int pledged) && w.Turn - pledged <= PledgeYears) return $"it gave its word in year {pledged}, and its head thinks {Counted.Figure(regard)} of you";
+        return $"it depends on your house ({string.Join(", ", OrderSystem.Sway(w, h, leader).why)}), and its head thinks {Counted.Figure(regard)} of you";
     }
 
     /// <summary>What the head of one house thinks of the head of another (the one reckoning, <see cref="Opinion.OfHouse(World, House?, House?)"/>).</summary>

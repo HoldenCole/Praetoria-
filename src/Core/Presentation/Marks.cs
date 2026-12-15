@@ -131,6 +131,7 @@ public static class Marks
         ["orrery_sent_back"] = "The gift {he} sent your house was sent back.",
         ["plate_sent_back"] = "The plate {he} sent to mend a quarrel was sent back.",
         ["favour_it_asked_declined"] = "{His} gift was kept, and the favour it asked declined.",
+        ["favour_it_asked_kept"] = "{His} gift was kept, and your house owes the favour it asked.",
         ["staked_by_you"] = "You put money into {his} venture.",
         ["war_partner"] = "You put money into {his} raids beyond the rim.",
         // the Senate

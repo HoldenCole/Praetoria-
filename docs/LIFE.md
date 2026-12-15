@@ -406,9 +406,18 @@ A scheme grows each year toward 100, as a courtship does: 20 a year, 4 more for 
 8 and 45. At 100 it comes to its end: it works by a chance set by your intrigue against that watch (10 to 90 in a hundred), and is
 traced to you by another (more when it fails). In any year before its end it may be found out (1 to 20 in a hundred). Traced or
 found out, the target and the head of their house think 25 worse of you ("Schemes against them, found out") and your house loses 2
-legitimacy. Every draw is a hash of the scheme, the year and the thing drawn, never chance. The card shows each chance, the years it
+legitimacy; a friendship sought by craft only costs you the target's regard, 12, and is no scandal (the playtest of 2026-12, newcomer W20). Every draw is a hash of the scheme, the year and the thing drawn, never chance. The card shows each chance, the years it
 would take and the cost before it is begun, and a running scheme as a meter with a plate to call it off. The knife (`AssassinateCommand`)
 stands beside them, as it was.
+
+**Who the target is matters** (the playtest of 2026-12, D5: every scheme read "10 years", and the odds were the same to the point for a
+head with law and oratory 5 and a schemer with intrigue 3). The watch kept on a person is their house's and their own
+(`SchemeSystem.WatchOn`): half their intrigue, a point more for a schemer and two for the paranoid (`Wary`), counted with the house's
+watch wherever it is. Each kind goes at its own pace (`KindPace`): spying 6 a year quicker, a story 3 quicker, a friendship 3 slower.
+And each works by what the target is like (`KindWorks`): a story sticks 2 in 100 less for each point of their oratory; a secret is 10
+likelier on the ruthless or the cruel and 10 less on the honourable or the just; a friendship goes by what they think of you, as it did.
+The menu says the years as the years to its end, so a spy's are not read as the 5 years its news is known. The person's card says when
+your agents are at work on them, above what they think of you, as well as on its Schemes tab.
 
 The houses of the Reach do the same to you: the head of a house who thinks −30 of you or worse, or is your old enemy, sets agents to
 discredit you or unearth a secret, one house in six a year and two schemes against you at most. You are told when one is found out,
@@ -417,7 +426,7 @@ and when one works, though not by whom.
 #### Agents as a menu (round 2 of the persona loop, E-01, E-02, E-04, E-09)
 
 On a house's page, under **The people**, each person of another house has an **Agents** menu beside the knife: every scheme with its
-note in the same words as the card ("1 agent · 4 years · 55 in 100 works · 30 in 100 traced", `SchemeSystem.NoteOf`; never "35 %"),
+note in the same words as the card ("1 agent · 4 years to its end · 55 in 100 works · 30 in 100 traced", `SchemeSystem.NoteOf`; never "35 %"),
 then **Guard your house**. The Agents pool's tooltip says what agents do and where (`SchemeSystem.AgentsDo`). Two schemes are new:
 
 | Scheme | When it works |

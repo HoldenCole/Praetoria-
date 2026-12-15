@@ -968,8 +968,8 @@ year's end is fought at it. The lawless are not held.
 ### A withdrawal, prizes, commanders and the rounds
 **A side that drew off with nothing lost** has its own result (`BattleRecord.DrewOff`, `ResultFor` = "withdrew"): "Withdrawn at
 Greywater: you drew off in round 1, and nothing was lost." It is not counted a defeat: no `battle_lost` (the flag is
-`battle_withdrawn`), no friction, no setback to its commanders, no glory to the other side, one point of the war's score rather than
-two, no moment card (quiet by default), and the year in brief's line is plain news. If what it kept then scatters for want of a port,
+`battle_withdrawn`), no friction, no setback to its commanders, no glory to the other side, one point of the war's score (`WarLedger.DrawnOff`) rather than
+what a battle won scores, no moment card (quiet by default), and the year in brief's line is plain news. If what it kept then scatters for want of a port,
 it is a defeat after all.
 
 **Prizes and plunder** are kept on the record (`AttackerPrizes`, `DefenderPrizes`, `Plunder`) and said with the result, in the year in
@@ -1090,8 +1090,8 @@ manpower), on the war's page too. A fleet laying a siege is not called off it by
 ### The pace of a house war
 - A siege of a world with no works takes three years at most (`SiegeBareCap`), a year less when the besieger has twice the holder's
   hulls in the Reach (`SiegeOutnumber`), and never under two (`SiegeFloor`): `SiegeRequired(w, h, besieger)`.
-- The losing side sues. From a war's second year, a house four or more behind in the score (`LosingLead`: two battles lost, or a
-  world and a battle) with no more hulls than its foe sues for peace on terms at the year's end, with a line ("House Harrow sues
+- The losing side sues. From a war's second year, a house four or more behind in the score (`LosingLead`: two small battles lost, one
+  that cost it three hulls or more, or a world and a battle) with no more hulls than its foe sues for peace on terms at the year's end, with a line ("House Harrow sues
   House Voss for peace in the war's 3rd year, 4 behind in its score: it has had enough"; `FleetSystem.EndLostWars`). An NPC in such a
   war asks for peace sooner too (`NpcAi`, `FleetSystem.Losing`). Never in a civil war or a war for the throne.
 - Measured with `praetoria simulate --scenario all --seeds 2` (40 years a run; new columns `len`, the years a house war that ended
@@ -1507,6 +1507,14 @@ From the round 1 persona reports (brief F): a rich house at peace had nothing mi
   and without.
 - **A fleet academy**: the house's fleets recover 5 more readiness a year (both places readiness recovers in `FleetSystem`), and each of
   its admirals gains a point of tactics a year, up to 8.
+
+## The war's score (the playtest of 2026-12, I16)
+
+A battle won is worth what it did (`WarLedger.BattlePoints`): **1, and 1 more for each hull the beaten side lost** (sunk, taken by
+prize crews, or scattered after), **to 4** (`BattleMost`). A battle the beaten side drew off from with nothing lost is 1
+(`DrawnOff`); a world taken is 3 (`WorldTaken`). Before, every battle won was 2: one levy frigate sunk moved a war 0 to 2, and a whole
+navy destroyed (3 sunk, 1 taken) moved it 2 to 2. The rule is said in one set of words wherever the score is explained
+(`WarLedger.ScoreRule`): the war's page, the Military window, the peace terms, the envoy's report and the glossary.
 
 ## Pacts between houses (round 2 of the persona loop, E-11)
 

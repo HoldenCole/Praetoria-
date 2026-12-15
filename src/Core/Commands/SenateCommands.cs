@@ -377,7 +377,10 @@ public sealed class StandForConsulCommand : ICommand
         if (actor?.Alive != true || house == null) return "no house";
         if (!ElectionSystem.ConsulOffices(_offices).Any()) return "there is no consulship in this age";
         if (w.Era == "imperium") return Systems.ImperialCourt.Monarch(w) is { } monarch ? $"the {Pronoun.Monarch(monarch)} holds every office" : "the throne holds every office";
-        if (w.HasFlag(ElectionSystem.StandFlag(house.Id))) return "you already stand";
+        // a name down that will not be counted says why (the playtest of 2026-12, veteran B1: "You already stand", and the house missing from
+        // the nominees, the reason only in the brief: "you command away from the capital")
+        if (w.HasFlag(ElectionSystem.StandFlag(house.Id)))
+            return !ElectionSystem.Eligible(w, _offices, house.Id) && TriumphSystem.ConsulAway(w, _offices, house.Id) is { } gone ? $"your name is down, but the house is not among the nominees while {gone}" : "you already stand";
         if (ElectionSystem.PledgedTo(w, house.Id) is { } pledged) return $"your seats are pledged to {w.House(pledged)?.Name ?? "another"}: take that back first";   // a pledge says they are counted for that nominee (ElectionSystem.PledgeSays)
         if (ElectionSystem.IsConsul(w, _offices, house.Id)) return "you hold the consulship";
         if (CaesarSystem.Enemy(w, house.Id)) return $"the house is an enemy of the Reach until year {w.Counter(CaesarSystem.EnemyKey(house.Id))}, and may not stand for consul";

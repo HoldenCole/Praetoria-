@@ -14,10 +14,10 @@
 @if (me is { Alive: true } && t is { Alive: true } && t.HouseId != me.HouseId)
 {
     string pid = me.Id, tid = t.Id; var run = SchemeSystem.Against(w, pid, tid); var hold = SchemeSystem.HoldOver(w, pid, tid);
-    int watch = SchemeSystem.Watch(w, t), hand = SchemeSystem.Hand(me), pace = SchemeSystem.Pace(w, me, t);
+    int watch = SchemeSystem.Watch(w, t), wary = SchemeSystem.Wary(t), hand = SchemeSystem.Hand(me);
     var pools = G.Ctx.PoolsOf(pid);
     <div class="sch" data-schemes="@tid">
-        <p class="sch-lede">Your agents against @t.Name: your intrigue <b>@hand</b> against the watch @(w.House(t.HouseId)?.Name ?? "their house") keeps, <b>@watch</b> (the best intrigue of its head and its spymaster, and its guard at court). A scheme goes about @pace a year toward 100, as a courtship grows, and comes to its end there. You have @Counted.Agents(pools.Agents) to set on it.</p>
+        <p class="sch-lede">Your agents against @t.Name: your intrigue <b>@hand</b> against the watch kept on @Pronoun.Him(t), <b>@(watch + wary)</b>: @(w.House(t.HouseId)?.Name ?? "their house") keeps @watch (the best intrigue of its head and its spymaster, and its guard at court), and @t.Name keeps @wary of @Pronoun.His(t) own (half @Pronoun.His(t) intrigue, more for a schemer or the suspicious). A scheme grows year by year toward 100, as a courtship does, and comes to its end there. You have @Counted.Agents(pools.Agents) to set on it.</p>
         @if (run != null)
         {
             string sid = run.Id; int left = SchemeSystem.YearsLeft(w, run, me, t);
@@ -31,7 +31,7 @@
                 </Cells>
                 <Action><Plate Label="Call it off" Small="true" Tip="@("[close] Call the agents off\nNothing comes of it, and nothing is found. The agent spent is not given back.")" OnClick="() => G.Execute(new SchemeCommand(pid, SchemeCommand.Abandon, sid))" data-scheme-off="@sid" /></Action>
             </Row>
-            <Meter Label="How far it has gone" Value="@run.Progress" Max="100" Text="@($"{run.Progress} of 100")" Tip="@($"It goes about {pace} a year. At 100 it comes to its end.")" />
+            <Meter Label="How far it has gone" Value="@run.Progress" Max="100" Text="@($"{run.Progress} of 100")" Tip="@($"It goes about {SchemeSystem.Pace(w, me, t, run.Kind)} a year. At 100 it comes to its end.")" />
         }
         @if (hold != null)
         {
@@ -45,7 +45,7 @@
         @foreach (var kind in SchemeSystem.Kinds)
         {
             string k = kind; var start = new SchemeCommand(pid, SchemeCommand.Start, tid, k); string? no = start.Refusal(G.Ctx);
-            int works = SchemeSystem.Works(w, k, me, t), traced = SchemeSystem.Traced(w, me, t), found = SchemeSystem.Found(w, me, t), years = (int)Math.Ceiling(100.0 / pace);
+            int works = SchemeSystem.Works(w, k, me, t), traced = SchemeSystem.Traced(w, me, t), found = SchemeSystem.Found(w, me, t), years = SchemeSystem.YearsTo(w, k, me, t);
             <Row Name="@SchemeSystem.Name(k)" Class="@("sch-opt" + (no != null ? " no" : ""))" Tip="@SchemeSystem.Does(k, t)" data-scheme-kind="@k">
                 <Picture><span class="ui-thumb sch-ic"><Icon Name="@Glyph(k)" Tone="@(no != null ? "steel" : "ivory")" Size="18" /></span></Picture>
                 <Sub><span>@SchemeSystem.Does(k, t)</span></Sub>

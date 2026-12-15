@@ -187,7 +187,7 @@ public sealed class GameClient
     {
         // the odds in the confirm, as on the plate (the persona playtest, round 2, E-02), and what came of it told at once
         string head = label.Split("  (")[0], odds = command is AssassinateCommand k && World is { } w && w.Char(k.ActorId) is { } a && w.Char(k.TargetId) is { } t ? " Two agents: " + AssassinateCommand.OddsSays(w, a, t) + "." : "";
-        Ask("Arrange an accident?", head + "." + odds + " If it is traced to you it is a blood feud with that house, and the Senate hears of it. It cannot be called back once the order is given.", "Give the order", () => ExecuteTold(command, "Arrange an accident", head));
+        Ask("Arrange an accident?", head + "." + odds + " Traced to you, it is a blood feud with that house, and the Senate hears of it. It cannot be called back once the order is given.", "Give the order", () => ExecuteTold(command, "Arrange an accident", head));
     }
 
     /// <summary>Whether anything has been done since this year began. A save is the start of the year (see <see cref="SaveJson"/>):

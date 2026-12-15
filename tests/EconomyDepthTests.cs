@@ -163,8 +163,8 @@ public class EconomyDepthTests
         new CommandExecutor().TryExecute(new FoundBusinessCommand("self", "trading_company", "ember", v, cat), Ctx(w));
         w.Wars.Add(new War { HouseA = "vega", HouseB = "corwin", Since = 1 });
         var lines = new Economy(cat, v).Compute(w, "vega").Lines;
-        Assert.Equal(2 - 1, lines.Single(l => l.Kind == "venture").Delta.Credits + lines.Single(l => l.Kind == Economy.CharterPaidKind).Delta.Credits);   // 4 halved, less the charter (its own line, J-04)
-        Assert.Equal(-1, lines.Single(l => l.Kind == Economy.CharterPaidKind).Delta.Credits);
+        Assert.Equal(2, lines.Single(l => l.Kind == "venture").Delta.Credits);   // 4 halved
+        Assert.DoesNotContain(lines, l => l.Kind == Economy.CharterPaidKind);   // and no charter paid to a house at war with yours (the playtest of 2026-12, politician W11)
         Assert.Equal("the world's holder is at war with you", new FoundBusinessCommand("self", "mining_concern", "ember", v, cat).Refusal(Ctx(w)));
     }
 

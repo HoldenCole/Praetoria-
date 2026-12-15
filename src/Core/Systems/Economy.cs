@@ -233,7 +233,7 @@ public sealed class Economy
         foreach (var b in world.Businesses.Values.Where(x => x.OwnerId != houseId).OrderBy(x => x.Id, StringComparer.Ordinal))
         {
             var def = _ventures.Def(b.Kind); if (def == null || def.Charter == 0) continue;
-            if (world.PlanetHolder(b.SystemId) != houseId) continue;
+            if (world.PlanetHolder(b.SystemId) != houseId || world.AtWar(houseId, b.OwnerId)) continue;   // none while the two are at war (W11)
             int charter = (def.Charter + (world.Galaxy?.RulesFor(world.Galaxy.RingOf(b.SystemId)).CharterBonus ?? 0)) * b.Level; int cp = Law(world, houseId, "charter_pct"); if (cp != 0) charter = Math.Max(0, charter * (100 + cp) / 100);
             ledger.Add($"charter · {b.Name}", "charter", new Resources { Credits = charter });
         }
@@ -340,12 +340,13 @@ public sealed class Economy
     /// <summary>How a charter paid to another house is kinded on the standing ledger.</summary>
     public const string CharterPaidKind = "charter_paid";
     /// <summary>What a venture pays the house whose world it stands on a year, in the books' hundreds: its charter by the level, and the
-    /// ring's bonus. Nothing on the house's own world.</summary>
+    /// ring's bonus. Nothing on the house's own world, and nothing while the two houses are at war, as a province's dues are not paid
+    /// (the playtest of 2026-12, politician W11: "I paid Aurelian's charter through the war while he paid me nothing").</summary>
     public int CharterPaid(World world, Business b)
     {
         var def = _ventures.Def(b.Kind); if (def == null || def.Charter <= 0) return 0;
         var planet = VenturePlanet(world, b);
-        return planet != null && planet.OwnerId != b.OwnerId ? (def.Charter + (world.Galaxy?.RulesFor(world.Galaxy.RingOf(b.SystemId)).CharterBonus ?? 0)) * b.Level : 0;
+        return planet != null && planet.OwnerId != b.OwnerId && !world.AtWar(b.OwnerId, planet.OwnerId) ? (def.Charter + (world.Galaxy?.RulesFor(world.Galaxy.RingOf(b.SystemId)).CharterBonus ?? 0)) * b.Level : 0;
     }
 
     /// <summary>What a point of a world's growth is worth a year, in hundredths of a point of its people: <see cref="GrowthPctOfPeople"/>

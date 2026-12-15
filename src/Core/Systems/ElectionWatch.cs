@@ -90,7 +90,10 @@ public static class ElectionWatches
             { lines.Add(new StandLine(c.Id, c.Name, standing.Name, "stands", $"{name} {(you ? "stand" : "stands")} for {Lower(standing.Name)}.")); continue; }
             if (LadderSystem.Next(w, offices, c) is { } next)
             {
-                lines.Add(new StandLine(c.Id, c.Name, next.Name, "can", you ? $"You may stand for {Lower(next.Name)}." : $"{c.Name} may stand for {Lower(next.Name)}: it is for {Pronoun.Him(c)} to put {Pronoun.His(c)} name down, and you may speak for {Pronoun.Him(c)} once {Pronoun.He(c)} has.", you ? "stand" : "", next.Id));
+                // the rung that opens it said, so a higher rung is not read as skipping one (the playtest of 2026-12, I11: "Dorn may stand
+                // for praetor", and nothing said he had been quaestor, before the story began)
+                string was = HeldBefore(w, offices, c, next);
+                lines.Add(new StandLine(c.Id, c.Name, next.Name, "can", you ? $"{(was.Length > 0 ? $"You {was}, and may" : "You may")} stand for {Lower(next.Name)}." : $"{c.Name}{(was.Length > 0 ? $", who {was}," : "")} may stand for {Lower(next.Name)}: it is for {Pronoun.Him(c)} to put {Pronoun.His(c)} name down, and you may speak for {Pronoun.Him(c)} once {Pronoun.He(c)} has.", you ? "stand" : "", next.Id));
                 continue;
             }
             int at = c.Cursus.Select(id => IndexOf(offices, id)).DefaultIfEmpty(-1).Max() + 1;
@@ -111,6 +114,15 @@ public static class ElectionWatches
             : climbed.Count > 0 ? $"Nobody of the house has a rung left to stand for at this count: {Names(climbed.Take(3).Select(x => x.Name).ToList())} {(climbed.Count == 1 ? "has" : "have")} climbed the ladder to {Lower(offices.Rungs[^1].Name)}, and the consuls are elected at the end of year {w.Turn + ElectionSystem.CountIn(w)}."
             : "Nobody of the house may stand at this count: none has a place in a service, or the rung each would want is barred to them.";
         return new ElectionWatch("ladder", "The magistrates", year, ahead, said, empty);
+    }
+    /// <summary>The rung a person must have held to stand for <paramref name="next"/>, said of them after "who" ("has been quaestor", "was quaestor
+    /// before your story began" for one who opened the saga having climbed it: LadderSystem.Seed), or "" where the rung asks none.</summary>
+    public static string HeldBefore(World w, OfficeCatalog offices, Character c, RungDef next)
+    {
+        if (next.Requires.Length == 0 || offices.Rung(next.Requires) is not { } req || !c.Cursus.Contains(req.Id)) return "";
+        bool counted = w.Counts.Any(r => r.CharacterId == c.Id && r.RungId == req.Id && r.Won);
+        bool you = c.Id == w.ProtagonistId;
+        return counted ? $"{(you ? "have" : "has")} been {Lower(req.Name)}" : $"{(you ? "were" : "was")} {Lower(req.Name)} before your story began";
     }
     private static string Names(IReadOnlyList<string> names) => names.Count <= 1 ? string.Concat(names) : string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1];
 

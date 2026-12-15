@@ -559,3 +559,18 @@ Built 2026-12-11 for the persona playtest, round 3 (the Senate, votes, the court
   years, by anybody, while another fits. "Counts your slights against him" is said only of slights you dealt him; the slights he dealt you, kept in his own book under
   the same cause, are said as his ("has slighted you ten times, and thinks the less of you for each"). A client does not needle its
   patron.
+
+## The chamber after the playtest of 2026-12
+
+- **A count that moved at the session says why.** The forecast is opened with the year; a presiding consul who speaks
+  from the chair at the session, after the screen's last forecast, can still turn cold members to abstain. Where the
+  count differs from where the session opened, the brief says it ("it had stood at 70 to 85: the presiding consul spoke
+  against it from the chair"), whether or not the year's forecast was opened that year (`SenateSystem.SessionMoved`).
+  The chair's speech is logged when the player's house has declared on the motion, as when it moved it.
+- **Whether the player's vote decides it** is read with every other house counted as the session would count it: the
+  houses that follow a declared vote (its dependents) and the bench that follows its leader are counted with it
+  (`SenateSystem.Decides`). "Your vote may decide it" was said of a motion the house's dependents alone would carry.
+- **A count not held under emergency powers is said in its year**: "No magistrates are elected this year: no election
+  is held while X holds emergency powers, and the count is held at the first session after they are laid down."
+- **A consul strikes only what would carry** (docs/REPUBLIC.md): a motion already failing as the benches lean is let fail.
+- **A crisis that broke out in the year** is in the year's brief, with who set it going, and where to read it.

@@ -66,9 +66,9 @@ public partial class VotePromisesTests
         var (g, colleague, f) = Colleagues(); Answer(g, f, "keep_your_counsel");
         var (_, leader) = ColleaguesBench(g, colleague);
         Assert.Contains("once in the term, {grandee.first} will strike the first motion of yours", Content.Text("your_colleague_the_consul")!.Body);
-        var first = IMove(g, "censure", leader.Id); Only(g, first); Session(g);
+        var first = Carrying(g, IMove(g, "censure", leader.Id)); Only(g, first); Session(g);
         Assert.True(first.Vetoed); Assert.Equal(colleague.HouseId, first.VetoedBy);   // "at their bench's leader"
-        var second = IMove(g, "embargo", leader.Id); Only(g, second); Session(g);
+        var second = Carrying(g, IMove(g, "embargo", leader.Id)); Only(g, second); Session(g);
         Assert.False(second.Vetoed); Assert.True(second.Resolved);   // the veto is once a term: the second goes to the vote
     }
 
@@ -231,9 +231,9 @@ public partial class VotePromisesTests
         var friendBench = FactionSystem.Of(g.W, other.HouseId)!;
         if (friendBench.LeaderHouseId == other.HouseId || friendBench.LeaderHouseId == g.Mine.Id) friendBench.LeaderHouseId = friendBench.Members.First(id => id != other.HouseId && id != g.Mine.Id && g.W.House(id) != null);
         var third = Others(g).First(h => h.Id != other.HouseId && h.Id != Holder(g, "consul_senior")!.HouseId && h.Id != friendBench.LeaderHouseId);
-        var atLeader = Moves(g, third, "censure", friendBench.LeaderHouseId); Session(g);
+        var atLeader = Carrying(g, Moves(g, third, "censure", friendBench.LeaderHouseId)); Session(g);
         Assert.False(atLeader.Vetoed); Assert.Contains(ElectionSystem.FriendChar, other.Flags);   // the veto kept for you, not spent on their bench's leader
-        var atThem = Moves(g, third, "embargo", other.HouseId); g.W.News.Clear(); Session(g);
+        var atThem = Carrying(g, Moves(g, third, "embargo", other.HouseId)); g.W.News.Clear(); Session(g);
         Assert.True(atThem.Vetoed); Assert.Equal(other.HouseId, atThem.VetoedBy); Assert.DoesNotContain(ElectionSystem.FriendChar, other.Flags);
         Assert.True(g.Told($"{other.Name}, as Junior Consul, has struck a motion against {Pronoun.His(other)} own house with {Pronoun.His(other)} veto"));
         Assert.True(g.Told($"The veto {Pronoun.He(other)} would have used for you this term is gone with it."));

@@ -667,7 +667,14 @@ public static class ProvinceSystem
             if (planet.OwnerId == w.Protagonist?.HouseId) { raised.Add($"{p.Name} from {sender.Name}"); raisedHulls += rules.LevySquadron * Math.Max(1, p.Level); }
         }
         if (raised.Count > 0)
-            w.Tell("info", $"The provinces of {planet.Name} send their levies for your war: {Counted.Hulls(raisedHulls)} in all ({string.Join(", ", raised)}), under your flag until the peace.", "military", planet.OwnerId);
+            w.Tell("info", $"The provinces of {planet.Name} send their levies for the war with {WarWith(w, enemies)}: {Counted.Hulls(raisedHulls)} in all ({string.Join(", ", raised)}), under your flag until the peace.", "military", planet.OwnerId);
+    }
+    /// <summary>Whom a house is at war with, by name, for the levy's line: the war named by its enemy, not "your war", which a war the
+    /// Senate voted on another house's motion is not (the playtest of 2026-12, W28).</summary>
+    public static string WarWith(World w, IReadOnlyList<string> enemies)
+    {
+        var names = enemies.Select(e => w.House(e)?.Name ?? e).Distinct().ToList();
+        return names.Count <= 2 ? string.Join(" and ", names) : $"{names[0]}, {names[1]} and {Counted.Of(names.Count - 2, "other")}";
     }
 
     // ---------------- the year ----------------

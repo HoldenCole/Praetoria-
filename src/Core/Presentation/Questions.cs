@@ -375,9 +375,11 @@ public static class Questions
                     answers.Add(new QuestionAnswer("plead:" + a.Id, a.Id == me.Id ? "Plead it yourself" : "Send " + a.Name + " to plead", plead, no, new[] { PoolCost(w, me, Pool.Influence, LadderSystem.PleadInfluence) },
                         (a.Id == me.Id ? "Your " : a.Name + "'s ") + LadderSystem.PleadSays(w, b, a) + "."));
                 }
-                var settle = new SuitCommand(me.Id, SuitCommand.Settle, b.Id);
-                answers.Add(new QuestionAnswer("settle", forUs ? "Take terms" : "Come to terms", settle, settle.Refusal(ctx), new[] { Credits(house, forUs ? LadderSystem.TermsOf(w, b) : -half) },   // what is offered is what is paid (persona playtest E1)
-                    LadderSystem.TermsSays(w, b, house.Id)));
+                var settle = new SuitCommand(me.Id, SuitCommand.Settle, b.Id); string? noTerms = settle.Refusal(ctx);
+                // terms the other side will not pay show no sum beside the reason: "+700 credits" on an answer that cannot be taken read as a
+                // promise (the playtest of 2026-12, B4 and I3: "would rather be heard than pay" beside "+700 credits")
+                answers.Add(new QuestionAnswer("settle", forUs ? "Take terms" : "Come to terms", settle, noTerms, noTerms != null ? Array.Empty<StakeItem>() : new[] { Credits(house, forUs ? LadderSystem.TermsOf(w, b) : -half) },   // what is offered is what is paid (persona playtest E1)
+                    noTerms != null ? "" : LadderSystem.TermsSays(w, b, house.Id)));
                 if (!b.Countered)
                 {
                     var counter = new SuitCommand(me.Id, SuitCommand.Counter, b.Id); string? no = counter.Refusal(ctx);

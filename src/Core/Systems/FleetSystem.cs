@@ -922,7 +922,7 @@ public sealed partial class FleetSystem
         var dead = w.Char(f.AdmiralId); f.AdmiralId = "";
         if (f.OwnerId != w.Protagonist?.HouseId || f.Company.Length > 0) return;
         if (CaptainOf(w, f) is { } cap && cap.Alive && !Captive(cap)) return;   // the captain commands (Commander)
-        w.Tell("warn", $"{f.Name} has lost its admiral, {dead?.Name ?? "who is dead"}, and has no captain to take the command. Name an admiral (Orders, Admiral) or it fights at 85 in a hundred", "military", f.Id);
+        w.Tell("warn", $"{f.Name} has lost its admiral, {dead?.Name ?? "who is dead"}, and has no captain to take the command. Name an admiral (Military, the fleet's row: click where its admiral would be) or it fights at 85 in a hundred", "military", f.Id);
     }
 
     // ---------------- captains (docs/MILITARY.md, "Commanding a navy") ----------------
@@ -1239,14 +1239,20 @@ public sealed partial class FleetSystem
         return past ? $"{Counted.Hulls(theirs)} to your {mine}, {ratio} yours or more{(lead > 0 ? ", and ahead by " + lead : "")}" : $"ahead by {lead}, with {Counted.Hulls(theirs)} to your {mine}";
     }
 
+    /// <summary>The house is in a war of its own: one between it and another house, or one beyond the Reach that is its own (Nation.WarOf),
+    /// not only the Reach's war that the Senate voted, in which every house of the Reach stands (the playtest of 2026-12, W28: the Admiral's
+    /// temptation called the Reach's war, carried on another house's motion, "the house's war").</summary>
+    public const string OwnWarFlag = "at_war_own";
+    public static bool OwnWar(World w, string houseId) => w.Wars.Any(x => x.Involves(houseId)) || w.Nations.Any(n => n.AtWar && n.WarOf == houseId);
     public static void RefreshWarFlags(World w)
     {
         foreach (var f in w.WorldFlags.Where(f => f.StartsWith("at_war:")).ToList()) w.WorldFlags.Remove(f);
-        w.WorldFlags.Remove("at_war_any");
+        w.WorldFlags.Remove("at_war_any"); w.WorldFlags.Remove(OwnWarFlag);
         var house = w.Protagonist?.HouseId;
         if (house == null) return;
         foreach (var e in w.EnemiesOf(house)) w.WorldFlags.Add(AtWarFlag(e));
         if (w.EnemiesOf(house).Any()) w.WorldFlags.Add("at_war_any");   // the generic flag content reads (GAP_ANALYSIS §4 item 4)
+        if (OwnWar(w, house)) w.WorldFlags.Add(OwnWarFlag);
     }
 
     private static void RefreshSiegeFlag(World w)
@@ -1664,15 +1670,24 @@ public sealed partial class FleetSystem
         }
     }
 
+    /// <summary>Where the taking of a world of a house at war with <paramref name="attacker"/> stands now, in a sentence: the siege and its
+    /// years, another's siege, a fleet of the holder's to beat first, the attacker's fleet over it with the siege to begin, or none there.
+    /// The system's card says it under "At war" (the playtest of 2026-12, C3), and the way to take it ends with it.</summary>
+    public static string SiegeNow(World w, Holding h, string attacker)
+    {
+        string them = w.House(h.OwnerId)?.Name ?? h.OwnerId;
+        bool theirs = StrengthAt(w, h.OwnerId, h.SystemId) > 0, mine = StrengthAt(w, attacker, h.SystemId) > 0;
+        return w.Sieges.TryGetValue(h.Id, out var s) ? (s.BesiegerId == attacker ? $"Your siege stands at {s.Turns} of {s.Required} years." : $"{w.House(s.BesiegerId)?.Name ?? s.BesiegerId} is besieging it ({s.Turns} of {s.Required}): while its fleet stays, the siege and the world are its.")
+            : theirs ? $"A fleet of {them}'s is over it now: it must be beaten or drawn off first." : mine ? "Your fleet is over it: the siege begins when the year turns." : "No fleet of yours is there.";
+    }
+
     /// <summary>How a world of a house you are at war with is taken, as these rules have it, or "" when you are not at war with its
     /// holder or it is a nation's (docs/PLAYTHROUGH.md, War and peace: "how to attack a world in a war between houses").</summary>
     public string HowToTake(World w, Holding h, string attacker)
     {
         if (h.OwnerId == attacker || !w.AtWar(attacker, h.OwnerId) || w.Foreign(h.OwnerId) || h.SystemId.Length == 0) return "";
         string them = w.House(h.OwnerId)?.Name ?? h.OwnerId; int years = SiegeRequired(w, h, attacker);
-        bool theirs = StrengthAt(w, h.OwnerId, h.SystemId) > 0, mine = StrengthAt(w, attacker, h.SystemId) > 0;
-        string now = w.Sieges.TryGetValue(h.Id, out var s) ? (s.BesiegerId == attacker ? $"Your siege stands at {s.Turns} of {s.Required} years." : $"{w.House(s.BesiegerId)?.Name ?? s.BesiegerId} is besieging it ({s.Turns} of {s.Required}): while its fleet stays, the siege and the world are its.")
-            : theirs ? $"A fleet of {them}'s is over it now: it must be beaten or drawn off first." : mine ? "Your fleet is over it: the siege begins when the year turns." : "No fleet of yours is there.";
+        string now = SiegeNow(w, h, attacker);
         return $"To take {h.Name}: keep a fleet over it while none of {them}'s is there. That is a siege. It takes {Counted.Years(years)} here ({_rules.SiegeTurns} for any world, and more for its defences), and while it lasts the world sends out half its yield and loses people. "
             + $"When the years are spent the world is yours. If a fleet of {them}'s is over it when a year turns, the siege is lifted and its years are lost. There is no separate raid or blockade between houses: the siege is both. "
             + $"Once it has stood a year you choose how to press it, here and on the fleet's card: starve it (it may yield sooner each year), storm it (manpower and hulls), or buy its governor (credits). {now}";
@@ -1798,7 +1813,7 @@ public sealed partial class FleetSystem
         string oldGovernor = h.GovernorId; Vacancies.Taken(w, h, oldGovernor);   // the house it was taken from governs it no more (round 1, D-27)
         if (h.IsPlanet) { WealthSystem.Plunder(w, old, conqueror, h, Admirals(w, conqueror, h.SystemId)); VentureSystem.Sack(w, h.SystemId, conqueror); }   // some of the enemy's ventures there do not survive the storming (docs/ECONOMY_MARKET.md)
         h.Unrest = Math.Clamp(h.Unrest + _rules.ConquestUnrest, 0, 100);
-        WarLedger.Changed(w, h, old, conqueror, "taken", seat, points: 3, way: way);   // written into the war's account, and the three it scores moved there
+        WarLedger.Changed(w, h, old, conqueror, "taken", seat, points: WarLedger.WorldTaken, way: way);   // written into the war's account, and the three it scores moved there
         NationSystem.WorldTaken(w, h, conqueror, old, null);
         // a world taken or lost is news (docs/playthroughs/soldier.md 27: a world fell with no report)
         bool scores = w.Wars.Any(x => x.Between(old, conqueror));

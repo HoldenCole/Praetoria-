@@ -80,6 +80,9 @@ public partial class VotePromisesTests
         var m = g.Senate.Add(g.W, h.Id, kind, target); g.Senate.Tick(g.W); Only(g, m); return m;
     }
     private static void Only(G g, params Motion[] keep) { g.W.Motions.RemoveAll(m => m.Open && !keep.Contains(m)); VoteMarks.Docket(g.W, g.Senate, g.Mine.Id); if (SenateSystem.Docket(g.W).Any()) g.W.WorldFlags.Add("motion_open"); }
+    /// <summary>Every house but the one it strikes is for it: a consul strikes only what would carry (the playtest of 2026-12, newcomer W24,
+    /// a repeal "failing 40 to 137, then struck by the veto"), so a motion meant to meet the veto is made to carry.</summary>
+    private static Motion Carrying(G g, Motion m) { foreach (var h in g.W.Houses.Values.Where(h => !World.Outsider(h.Id) && h.Id != m.TargetId)) m.Votes[h.Id] = 1; return m; }
     /// <summary>The player's house moves a motion, as the window does.</summary>
     private static Motion IMove(G g, string kind = "levy", string target = "")
     {
@@ -354,8 +357,7 @@ public partial class VotePromisesTests
         var theirMotion = TheyMove(g, theirs); int years = 0;
         while (!g.W.HasFlag(WealthSystem.AsksFavourFlag) && years++ < 200)
         { g.W.Turn++; foreach (var h in g.W.Houses.Values) h.Treasury.Credits = 0; theirs.Treasury.Credits = 200; g.W.Relationship(head.Id, g.Me.Id).Disposition = 0; WealthSystem.Tick(g.W); }
-        Assert.True(WealthSystem.FavourOwed(g.W, g.Mine.Id, theirs.Id));
-        Assert.True(g.Told($"You owe {theirs.Name} a favour, and its motion is before the Senate"));   // the reminder, since the motion was moved before the favour
+        Assert.False(WealthSystem.FavourOwed(g.W, g.Mine.Id, theirs.Id));   // owed only once kept to remember what it is for (the playtest of 2026-12, newcomer W28)
         var (f, giver) = Report(g, "a_gift_that_asks_a_favour", "giver"); Assert.Equal(head.Id, giver.Id);
         return (g, theirs, theirMotion, f);
     }
@@ -375,6 +377,8 @@ public partial class VotePromisesTests
     public void AGiftThatAsks_KeptAndVotedFor_IsEven_KeptAndVotedAgainst_IsRemembered()
     {
         var (g, theirs, theirMotion, f) = Orrery(); Answer(g, f, "keep_it_and_remember");
+        WealthSystem.Answered(g.W); Assert.True(WealthSystem.FavourOwed(g.W, g.Mine.Id, theirs.Id));   // kept to remember what it is for: owed now
+        Assert.True(g.Told($"You owe {theirs.Name} a favour, and its motion is before the Senate"));   // the reminder, since the motion was moved before the favour
         IVote(g, theirMotion, 1); int before = g.Regard(theirs); Session(g);
         Assert.Equal(before + WealthSystem.FavourKept, g.Regard(theirs)); Assert.False(WealthSystem.FavourOwed(g.W, g.Mine.Id, theirs.Id)); Assert.True(g.Told("you voted for it. The account is even"));
         var (g2, theirs2, theirMotion2, f2) = Orrery(); Answer(g2, f2, "keep_it_and_remember");
@@ -1249,8 +1253,8 @@ public partial class VotePromisesTests
         Assert.Equal(0, need);
         Session(g); Assert.Equal(tied.ForWeight, tied.AgainstWeight); Assert.True(tied.Passed); Assert.Equal(1, g.W.Counter(LadderSystem.CastingCounter));
         // "once in their term strike a motion with a veto": the first motion against their house is struck, the second is not
-        var first = IMove(g, "censure", house.Id); Only(g, first); Session(g); Assert.True(first.Vetoed); Assert.Equal(house.Id, first.VetoedBy);
-        var second = IMove(g, "embargo", house.Id); Only(g, second); Session(g); Assert.False(second.Vetoed); Assert.True(second.Resolved);
+        var first = Carrying(g, IMove(g, "censure", house.Id)); Only(g, first); Session(g); Assert.True(first.Vetoed); Assert.Equal(house.Id, first.VetoedBy);
+        var second = Carrying(g, IMove(g, "embargo", house.Id)); Only(g, second); Session(g); Assert.False(second.Vetoed); Assert.True(second.Resolved);
     }
 
     [Fact]
@@ -1261,11 +1265,11 @@ public partial class VotePromisesTests
         var heir = g0.W.LivingCharacters().First(c => c.HouseId == house0.Id && c.Id != consul0.Id && c.Age >= DynastySystem.AgeOfMajority);
         house0.HeadId = heir.Id; Assert.Equal(heir.Id, Economy.HeadOf(g0.W, house0)!.Id);   // a new head, who sat at no table: the consul is not the head of their house
         var g = Reload(g0); var consul = g.W.Char(consul0.Id)!; var house = g.W.House(house0.Id)!;
-        var censure = IMove(g, "censure", house.Id); Only(g, censure); Session(g);
+        var censure = Carrying(g, IMove(g, "censure", house.Id)); Only(g, censure); Session(g);
         Assert.False(censure.Vetoed); Assert.True(censure.Resolved);   // let stand, and voted
         Assert.DoesNotContain(ElectionSystem.DinedChar, consul.Flags);   // once in the term
         Assert.True(g.Told($"{consul.Name}, as Senior Consul, lets your motion stand that {Pronoun.He(consul)} would have struck with the veto"));
-        var embargo = IMove(g, "embargo", house.Id); Only(g, embargo); Session(g); Assert.True(embargo.Vetoed);   // the next one is struck
+        var embargo = Carrying(g, IMove(g, "embargo", house.Id)); Only(g, embargo); Session(g); Assert.True(embargo.Vetoed);   // the next one is struck
     }
 
     [Fact]
@@ -1344,7 +1348,7 @@ public partial class VotePromisesTests
         Assert.Equal(regard - ElectionSystem.DivisionBroken, g.W.GetRelationship(colleague.Id, g.Me.Id)!.Disposition);
         Assert.DoesNotContain(ElectionSystem.DividedChar, colleague.Flags);
         Assert.True(g.Told($"You struck the business of {colleague.Name}, and the division of the consulship you made with {Pronoun.Him(colleague)} is broken: {Pronoun.He(colleague)} {Pronoun.Verb(colleague, "think", "thinks")} −15 of you, and {Pronoun.Is(colleague)} free to strike yours."));
-        var censure = IMove(g, "censure", house.Id); Only(g, censure); Session(g); Assert.True(censure.Vetoed);   // and they do
+        var censure = Carrying(g, IMove(g, "censure", house.Id)); Only(g, censure); Session(g); Assert.True(censure.Vetoed);   // and they do
         // from the chair, the same
         var (h, c2, f2) = Colleagues(); Answer(h, f2, "divide_the_year"); var m2 = Moves(h, h.W.House(c2.HouseId)!); h.W.Turn++;   // due this year
         Assert.True(h.Do(new ChairCommand(h.Me.Id, m2.Id, LadderSystem.SpeakAgainst, h.Senate))); Assert.DoesNotContain(ElectionSystem.DividedChar, c2.Flags);

@@ -127,7 +127,7 @@ public partial class VotePromisesTests
         var theirMotion = TheyMove(g, theirs); int years = 0;
         while (!g.W.HasFlag(WealthSystem.AsksFavourFlag) && years++ < 200)
         { g.W.Turn++; foreach (var h in g.W.Houses.Values) h.Treasury.Credits = 0; theirs.Treasury.Credits = 200; g.W.Relationship(head.Id, g.Me.Id).Disposition = 0; WealthSystem.Tick(g.W); }
-        Assert.True(WealthSystem.FavourOwed(g.W, g.Mine.Id, theirs.Id));
+        Assert.False(WealthSystem.FavourOwed(g.W, g.Mine.Id, theirs.Id));   // owed only once kept to remember what it is for (the playtest of 2026-12, newcomer W28)
         var (f, giver) = Report(g, "a_gift_that_asks_a_favour", "giver"); Assert.Equal(head.Id, giver.Id);
         return (g, theirs, theirMotion, f);
     }

@@ -67,6 +67,23 @@ public static partial class LadderSystem
         int defence = DefenceAt(w, c), prosecution = ProsecutionEdge(c);
         return (ChargeChance(w, d, c.AccuserId, judge, defence, prosecution), Verdict(w, d, c.AccuserId, judge, defence, prosecution).why);
     }
+    /// <summary>The chance in a hundred it would be found proved with an advocate hired or witnesses gathered for the house's side, said
+    /// before it is paid for (the playtest of 2026-12, politician C7: "no odds are shown before paying ... I paid 500 plus an agent to learn it").</summary>
+    public static int TrialOddsWith(World w, Indictment c, string houseId, string what)
+    {
+        bool prosecution = c.AccuserId == houseId; int ph = c.ProsecutionHired, dh = c.DefenceHired, pw = c.Witnesses, dw = c.DefenceWitnesses;
+        try
+        {
+            if (what == Hire) { if (prosecution) c.ProsecutionHired = HireEdge; else c.DefenceHired = HireEdge; }
+            else if (prosecution) c.Witnesses = WitnessEdge; else c.DefenceWitnesses = WitnessEdge;
+            return TrialOdds(w, c).chance;
+        }
+        finally { c.ProsecutionHired = ph; c.DefenceHired = dh; c.Witnesses = pw; c.DefenceWitnesses = dw; }
+    }
+    /// <summary>How an upright praetor weighs the record, in words: the panel said "the record, which weighs" and never how much (politician
+    /// C7: "defence 4 against 2 still read 70 in 100 proved").</summary>
+    public static string UprightRecordSays =>
+        $"An upright praetor starts from the record: {UprightBase} in 100 that it is found proved with the two sides pleading alike, {UprightStep} in 100 less for each point the defence pleads the better, and {UprightStep} more for each point the prosecution does, never under {UprightLeast}.";
     /// <summary>The odds in words, as the panel and the tells say them: "55 in 100 that it is found proved".</summary>
     public static string TrialOddsSays(World w, Indictment c) => $"{SchemeSystem.In100(TrialOdds(w, c).chance)} that it is found proved";
 

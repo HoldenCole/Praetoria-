@@ -47,11 +47,11 @@
             <Picture><span class="sn-ic"><Icon Name="vote" Tone="ivory" Size="22" /></span></Picture>
             <Cells><span class="sn-pfig"><b>@SenateScreen.Signed(OrderSystem.WeightOf(w, house))</b><small>@(OrderSystem.WeightOf(w, house) == 1 ? "seat" : "seats")</small></span></Cells>
         </Row>
-        <Row Name="Sway" SubText="@(swayed.Count == 0 ? "No house leans your way because it depends on you." : $"{Counted.Houses(swayed.Count)} lean your way.")" Wrap="true" Class="sn-pr"
-             Tip="@(swayed.Count == 0 ? "Debtors, clients, holders of your companies' shares and fleets that burn fuel you corner all lean your way." : string.Join("\n", swayed.Select(x => $"{x.house.Name}: +{x.lean} ({string.Join(", ", x.why)})")))">
+        <Row Name="Sway" SubText="@(swayed.Count == 0 ? "No house leans your way because it depends on you." : $"What {(swayed.Count == 1 ? "it owes" : "they owe")} you pulls {Counted.Houses(swayed.Count)} your way in a vote, whatever {(swayed.Count == 1 ? "its head thinks" : "their heads think")} of you.")" Wrap="true" Class="sn-pr"
+             Tip="@(swayed.Count == 0 ? "Debtors, clients, holders of your companies' shares and fleets that burn fuel you corner all lean your way." : string.Join("\n", swayed.Select(x => OrderSystem.SwaySays(w, x.house, house, x.lean, x.why))))">
             <Picture><span class="sn-ic @(swayed.Count > 0 ? "mine" : "")"><Icon Name="shaking-hands" Tone="@(swayed.Count > 0 ? "brass" : "ivory")" Size="22" /></span></Picture>
             <Cells>
-                @foreach (var x in swayed.Take(4)) { <span class="sn-sway" title="@($"{x.house.Name}: +{x.lean} ({string.Join(", ", x.why)})")"><Sigil HouseId="@x.house.Id" Accent="@x.house.AccentColor" Size="20" /><b class="ui-up">+@x.lean</b><span class="sr-only">@x.house.Name</span></span> }
+                @foreach (var x in swayed.Take(4)) { <span class="sn-sway" title="@OrderSystem.SwaySays(w, x.house, house, x.lean, x.why)"><Sigil HouseId="@x.house.Id" Accent="@x.house.AccentColor" Size="20" /><b class="ui-up">+@x.lean</b><span class="sr-only">@x.house.Name</span></span> }
                 @if (swayed.Count > 4) { <span class="sn-sway more">and @(swayed.Count - 4) more</span> }
             </Cells>
         </Row>

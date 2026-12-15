@@ -715,7 +715,7 @@ nature trait when the protagonist's house does an act the engine recognises: `de
 |---|---|
 | Dynasty | char flags `hidden` (fostered away — unbindable), `regent`, `parvenu`, `came_of_age`, `admiral`, `deposed`, `suing_for_peace`, `wed`; counters `marriages`, `assassinations_attempted` |
 | Intrigue | world flags `plot_exposed` (your plot traced), `knife_turned` (an attempt on your blood traced), `assassin:<house>` |
-| War | `battles`, `battles_won`, `battles_lost`, `conquests`, `wars_declared`; `battle_fought`, `conquest_made`, `holding_lost`, `under_siege`, `at_war:<house>` |
+| War | `battles`, `battles_won`, `battles_lost`, `conquests`, `wars_declared`; `battle_fought`, `conquest_made`, `holding_lost`, `under_siege`, `at_war:<house>`; `at_war_own` (the player's house is a party to a war of houses, not only a levy sailing in another's: the playtest of 2026-12, W28) |
 | Throne | `imperium_proclaimed`, `throne_seized`, `thrones_taken`, `peak_title_rank` |
 | Domain | `megastructures`, `megastructure_raised`; `honors` |
 | Director | `lull` (turns since anything above ambient fired) |

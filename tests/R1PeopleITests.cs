@@ -396,7 +396,7 @@ public class R1PeopleITests
         Assert.Equal(2, w.PoolsFor(me.Id).Agents);
         var s = Assert.Single(w.Schemes);
         Assert.Contains("already", new SchemeCommand(me.Id, SchemeCommand.Start, t.Id, SchemeSystem.Secret).Refusal(ctx));
-        int pace = SchemeSystem.Pace(w, me, t);
+        int pace = SchemeSystem.Pace(w, me, t, SchemeSystem.Discredit);   // each kind at its own pace (the playtest of 2026-12, D5)
         Assert.InRange(pace, SchemeSystem.PaceLeast, SchemeSystem.PaceMost);
         // the first year it cannot be found out: it goes its pace
         SchemeSystem.Tick(w);

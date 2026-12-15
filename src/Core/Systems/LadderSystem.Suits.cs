@@ -97,6 +97,10 @@ public static partial class LadderSystem
                 continue;
             }
             string choice = Inclination(w, judge, b); string other = OtherIn(b, mine); var adv = PleaderSent(w, b, mine);
+            // a praetor for sale takes the gift of the richer house that offers one: the player's house offers one only by leaning on the
+            // judge, never unasked (the playtest of 2026-12, veteran B7: "The gift Domitia Valmont, praetor, took of you ... −1,000. I never
+            // chose to bribe her"); with no gift offered, the praetor goes by the law
+            if (choice == Gift && Giver(w, b) == null) choice = WeightOf(b) == Doubtful ? Settle : Law;
             if (Pleads(w, b, mine))
             {
                 int ours = SuitPleading(w, b, mine), theirs = Craft(Advocate(w, other)); string who = PleadsWho(w, b, mine, chronicle: true);   // the house's own advocate, with a bar retained behind them, an advocate hired and witnesses
@@ -104,6 +108,12 @@ public static partial class LadderSystem
                 { b.RightId = mine; w.Log($"{Capital(who)} argues the suit over {MatterOf(b)} better than {w.House(other)?.Name}'s pleader, and where the law was doubtful it now leans to {w.House(mine)?.Name}."); if (adv != null) LifeSystem.Note(w, adv, "office", "Pleaded for the house and turned a doubtful case."); }
                 if (choice is Friend or Gift && b.RightId == mine && ours >= AdvocateHolds && BoughtWinner(w, b, judge) == null)
                 { choice = Law; w.Log($"{judge.Name}, praetor, would have found another way, and with {who} pleading in open court did not dare."); }
+            }
+            // a praetor who goes by the law reads it the way it leans as often as its weight says, and the house's pleading moves it (SuitOdds says it before)
+            if (choice is Law or Settle && ReadOtherWay(w, b, mine))
+            {
+                string was = b.RightId; b.RightId = OtherIn(b, was);
+                w.Log($"{judge.Name}, praetor, reads the law in the suit over {MatterOf(b)} the other way: it was thought to lean to {w.House(was)?.Name}, and {Pronoun.He(judge)} finds it with {w.House(b.RightId)?.Name}.");
             }
             Decide(w, offices, judge, choice, b);
             if (adv != null && HouseholdSystem.IsAdvocateOf(w, mine, adv.Id) && b.WinnerId.Length > 0) HouseholdSystem.AdvocateHeard(w, b.WinnerId == mine);
@@ -190,14 +200,21 @@ public static partial class LadderSystem
     public static string TermsSays(World w, OfficeBusiness b, string houseId)
     {
         string other = w.House(OtherIn(b, houseId))?.Name ?? "the other house"; int asked = TermsAsked(b), now = TermsOf(w, b);
-        if (b.RightId != houseId) return $"You pay {other} {Money.Credits(asked)} now and the suit is withdrawn: half of what a ruling on the law would cost.";
-        return now >= asked ? $"{other} pays you {Money.Credits(now)} now and the suit is withdrawn: half, but certain."
-            : $"{other} pays you {Money.Credits(now)} now and the suit is withdrawn: half would be {Money.Credits(asked)}, and its treasury holds no more.";
+        // "about half" where the books' hundreds do not halve (the playtest of 2026-12, politician I23: "700 ... half" on 1,500)
+        string half = HalfWord(StakeOf(b)), of = $" of the {Money.Credits(StakeOf(b))}";
+        if (b.RightId != houseId) return $"You pay {other} {Money.Credits(asked)} now and the suit is withdrawn: {half}{of} a ruling on the law would cost.";
+        return now >= asked ? $"{other} pays you {Money.Credits(now)} now and the suit is withdrawn: {half}{of}, but certain."
+            : $"{other} pays you {Money.Credits(now)} now and the suit is withdrawn: {half}{of} would be {Money.Credits(asked)}, and its treasury holds no more.";
     }
     /// <summary>What a ruling on the law would move, in words, and that a house pays no more than it has.</summary>
     public static string RuledSays(World w, OfficeBusiness b, string houseId)
     {
         var other = w.House(OtherIn(b, houseId)); string name = other?.Name ?? "the other house"; int stake = StakeOf(b); bool turns = PleaderTurns(w, b, houseId);
+        // where the law is doubtful a praetor who goes by it brings the houses to terms, and half moves, not the whole (the playtest of
+        // 2026-12, politician I6: "100 in 100 that it goes your way ... pays you 500", and then terms, 200)
+        string half = HalfSays(b) + " credits";   // "500 credits, half of the 1,000 credits"
+        if (WeightOf(b) == Doubtful)
+            return $"The law is doubtful, so a praetor who goes by it brings the two houses to terms: " + (b.RightId != houseId && !turns ? $"you pay {name} {half}." : $"{name} pays you {half}{(turns ? ", with the law turned" : "")}.");
         if (b.RightId != houseId && !turns) return $"If the praetor rules on the law, you pay {name} {Money.Credits(stake)}.";
         return (turns ? "With the law turned, if the praetor rules on it, " : "If the praetor rules on the law, ")   // the pleader is named in the sentence before it (round 3)
             + $"{name} pays you {Money.Credits(stake)}" + (other != null && other.Treasury.Credits < stake ? $", or what its treasury holds then: it holds {Money.HeldCredits(other.Treasury)} now." : ".");
@@ -209,7 +226,9 @@ public static partial class LadderSystem
         if (b == null || !b.Held || b.Choice.Length > 0 || (b.HouseA != house.Id && b.HouseB != house.Id)) return "no such suit is waiting";
         var other = w.House(OtherIn(b, house.Id)); int half = TermsAsked(b);
         if (b.RightId != house.Id) return house.Treasury.Credits >= half ? null : $"the house has {Money.Held(house.Treasury)} credits and terms would take {Money.Show(half)}";
-        if (WeightOf(b) == Doubtful) return $"the law is doubtful: {other?.Name} would rather be heard than pay";
+        // the other side pays terms only when it stands to lose more often than not (the playtest of 2026-12, D5: "Take terms +700" had the
+        // house that brought the suit pay to drop it)
+        if (100 - SuitOdds(w, b, house.Id).chance is var theirs && theirs >= 50) return $"{other?.Name} would rather be heard than pay: as it stands, {SchemeSystem.In100(theirs)} that it goes its way";
         return half > 0 && TermsOf(w, b) <= 0 ? $"{other?.Name} has nothing in its treasury to pay terms with" : null;   // terms of nothing are no terms (persona playtest E1: "+500" paid 0)
     }
     /// <summary>Come to terms before the hearing: the side the law is against pays half of what was asked, now, or what it holds if that is
@@ -274,30 +293,86 @@ public static partial class LadderSystem
     /// <summary>The chance in a hundred that a suit goes the house's way at its hearing (found for it, or terms that pay it), and the
     /// praetor's part in it, as the hearing reckons it (<see cref="Inclination"/>, <see cref="HearHeld"/>): the upright rule on the law; a
     /// bought praetor for the buyer; an old friend or enemy for or against the house; one for sale takes the richer house's gift one time in
-    /// two; one neither upright nor for sale finds for a friend one time in three (always, when loyal or vengeful), and otherwise rules on the
-    /// law, or brings a doubtful case to terms, which pay the side the law leans to. A pleader of 8 or more keeps a partial praetor to the law
-    /// when the law is with the house; what the house's side pleads with may turn doubtful law first. Before the player chooses.</summary>
+    /// two; one neither upright nor for sale finds for a friend one time in three (three times in four, when loyal or vengeful), and otherwise
+    /// rules on the law, or brings a doubtful case to terms, which pay the side the law leans to. The law itself is read the way it leans as
+    /// often as its weight says (<see cref="ReadChance"/>): a suit is a gamble even before an upright praetor (the playtest of 2026-12, D1).
+    /// A pleader of 8 or more keeps a partial praetor to the law when the law is with the house; what the house's side pleads with may turn
+    /// doubtful law first. Before the player chooses.</summary>
     public static (int chance, string why) SuitOdds(World w, OfficeBusiness b, string houseId, Character? judge = null)
     {
         judge ??= JudgeOf(w, b); if (judge == null) return (0, "no praetor of a third house sits to hear it");
-        string other = OtherIn(b, houseId), right = PleaderTurns(w, b, houseId) ? houseId : b.RightId;
-        int law = right == houseId ? 100 : 0; bool held = right == houseId && SuitPleading(w, b, houseId) >= AdvocateHolds;
-        string lawWhy = WeightOf(b) == Doubtful ? "where the law is doubtful" : "on the law";
+        string right = PleaderTurns(w, b, houseId) ? houseId : b.RightId;
+        int law = LawChance(w, b, houseId, right); bool held = right == houseId && SuitPleading(w, b, houseId) >= AdvocateHolds;
+        // what a praetor who goes by the law does with it, and how surely it is read the way it leans (the playtest of 2026-12, W2: "the
+        // praetor is rules on the law, or for a friend, and either is the same house"), and what the house's pleading does to the reading
+        string rules = (WeightOf(b) == Doubtful ? "brings the two houses to terms as the law leans" : "rules on the law") + ": " + ReadSays(b) + PleadShiftSays(w, b, houseId);
+        string kept = "kept to the law by your pleader, and " + rules;
         if (BoughtWinner(w, b, judge) is { } buyer) return (buyer == houseId ? 100 : 0, buyer == houseId ? "in your pocket, and finds for your house" : $"bought by {w.House(buyer)?.Name}, and finds for it");
-        if (NatureOf(judge) == "upright") return (law, $"upright, and rules {lawWhy}");
-        if (TieWinner(w, b, judge) is { } tie) return held ? (law, "partial, but kept to the law by your pleader") : (tie == houseId ? 100 : 0, tie == houseId ? "an old friend of yours, and finds for your house" : "an old enemy of yours, and finds against your house");
+        if (NatureOf(judge) == "upright") return (law, "upright, and " + rules);
+        if (TieWinner(w, b, judge) is { } tie) return held ? (law, "partial, but " + kept) : (tie == houseId ? 100 : 0, tie == houseId ? "an old friend of yours, and finds for your house" : "an old enemy of yours, and finds against your house");
         var bench = w.House(judge.HouseId);
         if (NatureOf(judge) == "known to be for sale")
         {
-            string rich = RicherOf(w, b); int gift = held ? law : rich == houseId ? 100 : 0;
-            return ((gift + law) / 2, held ? "for sale, but kept to the law by your pleader" : $"for sale: one time in two finds for the richer house, {(rich == houseId ? "your own" : w.House(rich)?.Name)}, and otherwise {lawWhy}");
+            // the richer house is the one with more in its treasury, which is what a gift is paid from, said with the two sums (the playtest of
+            // 2026-12, politician I5: "finds for the richer house, your own" to a house 29th of 32 in wealth)
+            string rich = RicherOf(w, b), poor = rich == b.HouseA ? b.HouseB : b.HouseA; var giver = Giver(w, b);
+            string sums = $"{Money.HeldCredits(w.House(rich)!.Treasury)} against {Money.Held(w.House(poor)!.Treasury)}";
+            if (held) return (law, "for sale, but " + kept);
+            if (giver == null) return (law, $"for sale, but takes no gift your house has not offered, and yours has more in its treasury ({sums}): {rules}");   // veteran B7
+            int gift = giver == houseId ? 100 : 0;
+            return ((gift + law) / 2, $"for sale: one time in two takes the gift of the house with more in its treasury, {(giver == houseId ? "your own" : w.House(giver)?.Name)} ({sums}), and finds for it, and otherwise {rules}");
         }
-        bool partial = judge.NatureTraits.Contains("Loyal") || judge.NatureTraits.Contains("Vengeful"); int friendOdds = partial ? 100 : 33;
+        bool partial = judge.NatureTraits.Contains("Loyal") || judge.NatureTraits.Contains("Vengeful"); int friendOdds = partial ? FriendOftenIn100 : 33;
         string friend = FriendOf(w, b, bench); int favour = held ? law : friend == houseId ? 100 : 0;
         int chance = (friendOdds * favour + (100 - friendOdds) * law) / 100;
-        return (chance, held ? "kept to the law by your pleader" : favour == law ? $"rules {lawWhy}, or for a friend, and either is the same house"
-            : $"{(partial ? "partial" : "partial one time in three")}: finds for {(friend == houseId ? "your house" : w.House(friend)?.Name)}, which {bench?.Name ?? "the praetor's house"} thinks the better of{(partial ? "" : $", and otherwise {lawWhy}")}");
+        return (chance, held ? kept
+            : $"{(partial ? "partial three times in four" : "partial one time in three")}: finds for {(friend == houseId ? "your house" : w.House(friend)?.Name)}, which {bench?.Name ?? "the praetor's house"} thinks the better of, and otherwise {rules}");
     }
+
+    // ---------------- the reading of the law at a hearing (the playtest of 2026-12, I2 and D1) ----------------
+
+    /// <summary>How often, in a hundred, a loyal or vengeful praetor finds for the house his own thinks the better of: not always, or a suit
+    /// before one is no gamble at all.</summary>
+    public const int FriendOftenIn100 = 75;
+    /// <summary>The chance in a hundred that a praetor who goes by the law reads it the way it leans: plain law nine times in ten, arguable
+    /// three in four, doubtful three in five ("300 credits and 2 clout to win 1,500 at 100 in 100 is free money").</summary>
+    public static int ReadChance(OfficeBusiness b) => WeightOf(b) switch { Plain => 90, Arguable => 75, _ => 60 };
+    /// <summary>The reading in words, after "rules on the law: ".</summary>
+    public static string ReadSays(OfficeBusiness b) => WeightOf(b) switch
+    {
+        Plain => "even plain law is read the other way one time in ten",
+        Arguable => "arguable law is read the other way one time in four",
+        _ => "doubtful law is read the other way two times in five"
+    };
+    /// <summary>Whether this hearing reads the law against the way it leans: a hash of the suit, so no die of the world's own is thrown.</summary>
+    public static bool ReadOtherWay(OfficeBusiness b) => Hash(b.Id + ":reading") % 100 >= (uint)ReadChance(b);
+    /// <summary>The same with the player's pleading counted: the law is read the way it leans as often as <see cref="LeansChance"/> says.</summary>
+    public static bool ReadOtherWay(World w, OfficeBusiness b, string mine) => Hash(b.Id + ":reading") % 100 >= (uint)LeansChance(w, b, mine, b.RightId);
+
+    /// <summary>The house whose gift a praetor for sale takes: the richer of the two, unless that is the player's house, which gives one
+    /// only by leaning on the judge (<see cref="BoughtWinner"/>); null when no gift is offered.</summary>
+    public static string? Giver(World w, OfficeBusiness b) => RicherOf(w, b) is var rich && rich != w.Protagonist?.HouseId ? rich : null;
+
+    // ---------------- pleading moves the reading (the playtest of 2026-12, veteran D6 and D12, politician D8 and C7) ----------------
+
+    /// <summary>Before a praetor who goes by the law, pleading counts too: each point of law and oratory by which the house's side pleads
+    /// better than the other house's best moves the reading its way by <see cref="PleadStep"/> in a hundred, to <see cref="PleadMost"/>,
+    /// and never past <see cref="ReadMost"/>. A side that pleads no better moves nothing ("pleading, advocates and witnesses do nothing
+    /// before an upright praetor"; "every suit against me read 0 in 100").</summary>
+    public const int PleadStep = 5, PleadMost = 25, ReadMost = 95;
+    /// <summary>How far the house's pleading moves the reading its way, in a hundred: nought when nobody pleads for it, or none better.</summary>
+    public static int PleadShift(World w, OfficeBusiness b, string houseId) =>
+        Pleads(w, b, houseId) ? Math.Clamp((SuitPleading(w, b, houseId) - Craft(Advocate(w, OtherIn(b, houseId)))) * PleadStep, 0, PleadMost) : 0;
+    /// <summary>The chance in a hundred that the law is read the way it leans (to <paramref name="right"/>), the player's pleading counted.</summary>
+    public static int LeansChance(World w, OfficeBusiness b, string mine, string right) =>
+        Math.Clamp(ReadChance(b) + (right == mine ? PleadShift(w, b, mine) : -PleadShift(w, b, mine)), 100 - ReadMost, ReadMost);
+    /// <summary>The house's chance in a hundred that a praetor who goes by the law finds for it, the law leaning to <paramref name="right"/>.</summary>
+    public static int LawChance(World w, OfficeBusiness b, string houseId, string right) =>
+        right == houseId ? LeansChance(w, b, houseId, right) : 100 - LeansChance(w, b, houseId, right);
+    /// <summary>What the house's pleading does to the reading, in words after <see cref="ReadSays"/>: "" when it does nothing.</summary>
+    public static string PleadShiftSays(World w, OfficeBusiness b, string houseId) =>
+        PleadShift(w, b, houseId) is > 0 and var by ? $"; your side pleads {SuitPleading(w, b, houseId)} against {Craft(Advocate(w, OtherIn(b, houseId)))}, which moves it {by} in 100 your way" : "";
+
     /// <summary>A suit not yet brought, on a ground, as it would stand before the praetor who would hear it.</summary>
     public static (int chance, string why) SuitOdds(World w, House plaintiff, House defendant, Ground g)
     {
@@ -307,6 +382,17 @@ public static partial class LadderSystem
     }
     /// <summary>The odds in words: "67 in 100 that it goes your way".</summary>
     public static string SuitOddsSays(int chance) => $"{SchemeSystem.In100(chance)} that it goes your way";
+    /// <summary>The house's chance in a hundred with an advocate hired or witnesses gathered for its side, said on the button before it is
+    /// paid for (the playtest of 2026-12, politician C7: "no odds are shown before paying").</summary>
+    public static int SuitOddsWith(World w, OfficeBusiness b, string houseId, string what)
+    {
+        int hired = b.Hired, seen = b.Witnesses;
+        try { if (what == Hire) b.Hired = HireEdge; else b.Witnesses = WitnessEdge; return SuitOdds(w, b, houseId).chance; }
+        finally { b.Hired = hired; b.Witnesses = seen; }
+    }
+    /// <summary>What it would do to the odds, in words: " With it, 60 in 100 that it goes your way, where it is 45 now." or " It would not
+    /// move the odds: 45 in 100 that it goes your way."</summary>
+    public static string WithSays(int now, int with, string way) => with == now ? $" It would not move the odds: {SchemeSystem.In100(now)} {way}." : $" With it, {SchemeSystem.In100(with)} {way}, where it is {now} now.";
     /// <summary>The other side's best pleader, said before the player sends anybody (the persona loop, round 3: "who pleads better is shown
     /// only after I commit a pleader"): "House Brannock's best pleader is Oren Brannock, law and oratory 2".</summary>
     public static string OpposingSays(World w, string houseId) =>

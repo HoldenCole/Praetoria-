@@ -119,6 +119,7 @@
                         <div class="or-kv"><span><Icon Name="crisis" Tone="ember" Size="15" />Stage</span><b>@(gc.Resolved ? "resolved" : gc.Stage ?? "not yet")</b></div>
                         <Meter Label="Great war" Value="@gc.Clock" Max="@(Math.Max(1, gc.NextAt ?? gc.Clock))" Text="@(gc.Clock + (gc.NextAt != null ? $" / {gc.NextAt}" : ""))" Color="#b8452f"
                                Tip="How near the Reach is to the next stage of its great war. Before the war it rises each year by what is wrong with the Reach (the Senate window lists what) and falls back when nothing is; once the war has begun it runs on, faster the more wars there are. The second figure is where the next stage begins." />
+                        @if (G.Turn?.GreatCrisis is { IsEmpty: false } gcNear) { <div class="or-kv" data-great-war-says><span>@gcNear.NearnessSays(G.World!)</span></div> }   @* what feeds it, said (the playtest of 2026-12, D10) *@
                         @if (gc.Bloc.Length > 0) { <div class="or-kv"><span><Icon Name="flying-flag" Tone="ivory" Size="15" />Your bloc</span><b>@gc.Bloc</b></div> }
                         @if (gc.HegemonName != null) { <div class="or-kv"><span><Icon Name="crown" Tone="brass" Size="15" />Hegemon</span><b>@gc.HegemonName</b></div> }
                     </div>

@@ -271,7 +271,8 @@ public class NavyTests
         // and what the boarders took, if anything, is the war's as it is the record's (round 1: the prizes are shown in the result, D-06)
         // (since round 2 the dice run 0.5 to 1.5, G-02: five or six, and what is left falls back to its port; the war's count is the record's)
         Assert.Equal(battle.LostBy("corwin"), y.LostB); Assert.InRange(y.LostB, 5, 6); Assert.Equal(battle.PrizesBy("vega"), y.TakenA); Assert.Equal(battle.Rounds.Sum(r => r.Prizes), y.TakenA); Assert.Equal(0, y.TakenB);
-        Assert.Equal((0, 0, 2, 0), (y.OpenA, y.OpenB, y.CloseA, y.CloseB));
+        // a battle won scores by what the beaten side lost, five or six hulls here, to the most a battle scores (the playtest of 2026-12, I16)
+        Assert.Equal((0, 0, WarLedger.BattleMost, 0), (y.OpenA, y.OpenB, y.CloseA, y.CloseB));
         // the cost is of the fleets in commission: the laid-up hulls are paid for, and are not in it; the fuel is what was burned
         Assert.Equal(keep, y.CreditsA); Assert.Equal(tanks - vega.Treasury.Helium3, y.FuelA); Assert.True(y.FuelA > 0); Assert.False(y.SharedA);
         Assert.Equal(0, y.FuelB);                                                              // Corwin had no helium-3 to burn
@@ -279,11 +280,11 @@ public class NavyTests
         // the sunk and the taken said apart, as the war's ledger keeps them (round 2, H-03), now the wider dice can leave a prize (G-02)
         string ours = $"You lost {(y.LostA == 0 ? "no hull" : Counted.Hulls(y.LostA))}";
         string losses = y.TakenA == 0 ? $"{ours} and sank {y.SunkB}." : $"{ours}.{(y.SunkB > 0 ? $" Of theirs you sank {y.SunkB} and took" : " Of theirs you took")} {Counted.Hulls(y.TakenA)} as {(y.TakenA == 1 ? "a prize" : "prizes")}.";
-        Assert.Equal($"The war with House Corwin, its first year: one battle, and it was won. {losses} The score stands 2 to 0; it was 0 to 0. It cost {Money.Credits(keep)} and {y.FuelA} helium-3.", said);
+        Assert.Equal($"The war with House Corwin, its first year: one battle, and it was won. {losses} The score stands {WarLedger.BattleMost} to 0; it was 0 to 0. It cost {Money.Credits(keep)} and {y.FuelA} helium-3.", said);
         Assert.Equal(("good", said), Assert.Single(WarLedger.Brief(w, "vega")));
         // the other side reads the same year its own way, and a house in neither reads both by name
         Assert.StartsWith($"The war with House Vega, its first year: one battle, and it was lost. You lost {Counted.Hulls(y.LostB)}{(y.TakenA > 0 ? $" ({y.TakenA} taken by their prize crews)" : "")}", WarLedger.Say(w, war, y, "corwin"));
-        Assert.Contains("The score stands 0 to 2; it was 0 to 0.", WarLedger.Say(w, war, y, "corwin"));   // the prizes are said in the losses' parts above (H-03; the prize line itself: tests/R1BattlesDTests.cs)
+        Assert.Contains($"The score stands 0 to {WarLedger.BattleMost}; it was 0 to 0.", WarLedger.Say(w, war, y, "corwin"));   // the prizes are said in the losses' parts above (H-03; the prize line itself: tests/R1BattlesDTests.cs)
         Assert.StartsWith("The war between House Vega and House Corwin, its first year: one battle, which House Vega won.", WarLedger.Say(w, war, y, "aurelian"));
         Assert.StartsWith("Year 3, its first year: one battle, and it was won.", WarLedger.Say(w, war, y, "vega", named: false));   // closed as year 3 turned into 4, and written under year 3, as the chronicle dates it (C17)
         // closing twice in a year changes nothing, and what happens now is written into the next year's account
@@ -296,13 +297,13 @@ public class NavyTests
         Assert.Equal("vega", w.Holding("corwin_world")!.OwnerId);
         var fell = WarLedger.ClosedYears(war).Last(); Assert.Equal(w.Turn, fell.Turn); var change = Assert.Single(fell.Changed);
         Assert.Equal(("corwin_world", "Midway", "corwin", "vega", "taken"), (change.HoldingId, change.Name, change.FromId, change.ToId, change.How)); Assert.True(change.World); Assert.True(change.Seat);
-        Assert.Equal((2, 0, 5, 0), (fell.OpenA, fell.OpenB, fell.CloseA, fell.CloseB));
+        Assert.Equal((WarLedger.BattleMost, 0, WarLedger.BattleMost + WarLedger.WorldTaken, 0), (fell.OpenA, fell.OpenB, fell.CloseA, fell.CloseB));   // 4 for the battle, 3 for the world (I16)
         string fellSays = WarLedger.Say(w, war, fell, "vega");
-        Assert.Contains($"its {WarLedger.Nth(war.Years.IndexOf(fell) + 1)} year: no battle was fought. Midway was taken. It was House Corwin's seat. It was the last world House Corwin held. The score stands 5 to 0; it was 2 to 0. It cost ", fellSays);   // a seat said as one, the last world only when none is left (round 2, H-18)
-        Assert.Contains("Midway was lost. It was your seat. It was the last world you held. The score stands 0 to 5; it was 0 to 2.", WarLedger.Say(w, war, fell, "corwin"));
+        Assert.Contains($"its {WarLedger.Nth(war.Years.IndexOf(fell) + 1)} year: no battle was fought. Midway was taken. It was House Corwin's seat. It was the last world House Corwin held. The score stands 7 to 0; it was 4 to 0. It cost ", fellSays);   // a seat said as one, the last world only when none is left (round 2, H-18)
+        Assert.Contains("Midway was lost. It was your seat. It was the last world you held. The score stands 0 to 7; it was 0 to 4.", WarLedger.Say(w, war, fell, "corwin"));
         Assert.Contains(w.News, n => n.Tone == "good" && n.SubjectId == "corwin_world" && n.Target == "galaxy:mid1" && n.Text.StartsWith("Midway is taken from House Corwin: it is yours."));
         // an earlier year is told in the past
-        Assert.Contains("The score stood 2 to 0; it had been 0 to 0.", WarLedger.Say(w, war, y, "vega"));
+        Assert.Contains("The score stood 4 to 0; it had been 0 to 0.", WarLedger.Say(w, war, y, "vega"));
 
         // it saves and loads: the years, what changed hands, and a fleet's captain
         Officer(w, "cap"); mine.CaptainId = "cap";
@@ -317,7 +318,7 @@ public class NavyTests
         Assert.All(past.Years, x => Assert.True(x.Turn <= past.Ended));                           // the empty account of the year that was running is not kept
         string over = WarLedger.Over(w, past, "vega");
         Assert.StartsWith($"The war with House Corwin is over: peace was made in year {w.Turn}, after {Counted.Years(w.Turn - 3)}. In all: one battle, and it was won.", over);
-        Assert.Contains("Midway was taken.", over); Assert.Contains("The score stood 5 to 0.", over);
+        Assert.Contains("Midway was taken.", over); Assert.Contains("The score stood 7 to 0.", over);
         Assert.Contains(w.News, n => n.Target == "military:wars" && n.Text == over && n.SubjectId == "corwin");
         var (own, others) = WarLedger.History(w, "vega"); Assert.Same(past, Assert.Single(own)); Assert.Empty(others);
         var saved = SaveSystem.Deserialize(SaveSystem.Serialize(w)); Assert.Equal(over, WarLedger.Over(saved, Assert.Single(saved.PastWars), "vega"));

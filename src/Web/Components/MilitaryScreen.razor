@@ -193,7 +193,7 @@
             : $"Your house has fought {(hist.own.Count == 0 ? "no war with another house" : $"{Counted.Wars(hist.own.Count)} with other houses, {standing} of them standing")}{beyondAll}, and {Counted.Of(foughtAll, "battle")}: {won} won, {lostAll} lost{(drew > 0 ? $" and {drew} drawn off from" : "")}.{(totals.Lost + totals.Sank + totals.Took > 0 ? $" In its wars with other houses it has lost {Counted.Hulls(totals.Lost)}, sunk {totals.Sank} and taken {totals.Took} as prizes." : "")}{beyondNow}", standing + abroadNow.Count > 0 ? "bad" : "")
         @if (m.Wars.Count > 0 || m.Sieges.Count > 0 || warsBeyond.Count > 0)
         {
-            <Section Title="At war" Count="@((m.Wars.Count + warsBeyond.Count).ToString())" Info="A war's score: a battle won is 2 and a world taken 3. A peace may be offered at any time; what the other side will take depends on how the war stands. An envoy costs 1 influence. Only your house's wars are counted here: another house's own war beyond the Reach is not yours.">
+            <Section Title="At war" Count="@((m.Wars.Count + warsBeyond.Count).ToString())" Info="@($"A war's score: {WarLedger.ScoreRule}. A peace may be offered at any time; what the other side will take depends on how the war stands. An envoy costs 1 influence. Only your house's wars are counted here: another house's own war beyond the Reach is not yours.")">
                 @foreach (var war in m.Wars)
                 {
                     var wr = w.Wars.First(x => x.Between(house.Id, war.EnemyHouseId)); var eh = w.House(war.EnemyHouseId); int a = wr.Score(house.Id), b = wr.Score(war.EnemyHouseId);
@@ -203,7 +203,7 @@
                             <div class="mw-id"><b>@war.EnemyName</b><span class="mw-sub">since year @war.Since · their navy @Counted.Hulls(war.EnemyHulls) in commission@(war.TheyAreSuing ? " · they sue for peace" : war.TheyOfferTerms ? " · they have sent their terms" : "")@(SidesSays(w, wr, house.Id))</span></div>
                             <span class="mw-score" title="War score: yours, then theirs"><b>@a : @b</b><small>war score</small></span>
                         </div>
-                        <Meter Kind="diverging" Value="@(a - b)" Max="@Math.Max(6, Math.Max(a, b))" Text="@Signed(a - b)" Label="The score" Tip="Your score against theirs: a battle won is 2, a world taken 3" />
+                        <Meter Kind="diverging" Value="@(a - b)" Max="@Math.Max(6, Math.Max(a, b))" Text="@Signed(a - b)" Label="The score" Tip="@($"Your score against theirs: {WarLedger.ScoreRule}")" />
                         <PeaceTerms War="war" />
                     </div>
                 }
@@ -720,7 +720,8 @@ The battle window opens: three rounds, a card each round" OnClick='() => OnGo.In
                             <div class="mf-nm"><b>@f.Name</b><span class="mil-st @StatusTone(f)">@StatusOf(f)</span></div>
                             <div class="mf-sub">@f.Composition · @(f.Away.Length > 0 ? $"beyond the Reach, against {f.AwayName}, {AwayWord(f.AwayPhase)} ({f.AwayTurns})" : f.Moving ? $"bound for {f.Destination}, {There(f)}" + (f.Card.Delay.Length > 0 ? (f.Card.Delay.StartsWith("Early", StringComparison.Ordinal) ? " (early)" : " (delayed)") : "") : "at " + f.Where)@(f.Office ? " · held by office" : "")<span class="mf-rs"> · readiness <b class="@(f.Readiness < 50 ? "ui-down" : "")">@f.Readiness</b> · supply <b class="@(f.Supply < 40 ? "ui-down" : "")">@f.Supply</b></span></div>
                         </div>
-                        <span class="mf-adm" title="@(f.AdmiralName == null ? NoAdmiralSays(f) : $"Admiral {f.AdmiralName}: {admSays}")">
+                        @* with no admiral, the slot itself opens the fleet at the list of who may take it (the playtest of 2026-12, C15: "No admiral" with nothing to click) *@
+                        <span class="mf-adm" data-admiral-slot="@f.Id" title="@(f.AdmiralName == null ? NoAdmiralSays(f) + (fleet.LevyOf.Length == 0 && f.Card.CompanyCaptain.Length == 0 ? " Click to name one." : "") : $"Admiral {f.AdmiralName}: {admSays}")" @onclick="() => AdmiralSlot(f, m.Fleets, adm == null && f.Card.CompanyCaptain.Length == 0)" @onclick:stopPropagation="true">
                             @if (adm != null) { <Portrait Id="@adm.Id" Name="@adm.Name" Sex="@adm.Sex" Age="@adm.Age" Alive="@adm.Alive" Accent="@(w.House(adm.HouseId)?.AccentColor ?? m.HouseAccent)" Size="40" Height="48" Titled="false" /> }
                             else if (f.Card.CompanyCaptain.Length > 0) { <Portrait Id="@("captain:" + f.Card.CompanyCaptain)" Name="@("Captain " + f.Card.CompanyCaptain)" Sex="@f.Card.CompanyCaptainSex" Age="45" Career="military" Accent="@m.HouseAccent" Size="40" Height="48" Titled="false" Opens="false" /> }
                             else { <Portrait Size="40" Height="48" EmptyGlyph="office-chair" Name="No admiral" /> }
@@ -985,6 +986,13 @@ The battle window opens: three rounds, a card each round" OnClick='() => OnGo.In
     private bool FleetOpen(FleetLine f, int count) => _fleetOpen.TryGetValue(f.Id, out var o) ? o : f.Loyalty < 30 || f.Supply < 40;
     /// <summary>A card opened or folded. Opening one folds every other (the persona loop, G-18: "an opened card stays open under the next
     /// one, which makes the list long"), so one card's detail is open at a time.</summary>
+    /// <summary>The admiral's slot on a fleet's row: with nobody in it, open the fleet at the list of who may take it; else as the row does.</summary>
+    private void AdmiralSlot(FleetLine f, IReadOnlyList<FleetLine> all, bool none)
+    {
+        if (!none || G.World?.Fleets.GetValueOrDefault(f.Id) is not { LevyOf.Length: 0 }) { ToggleFleet(f, all); return; }
+        if (!FleetOpen(f, all.Count)) ToggleFleet(f, all);
+        _drawer[f.Id] = "admiral"; _ordersFor = null;
+    }
     private void ToggleFleet(FleetLine f, IReadOnlyList<FleetLine> all)
     {
         bool open = !FleetOpen(f, all.Count);

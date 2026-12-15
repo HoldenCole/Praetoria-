@@ -40,7 +40,7 @@ public static class ReportFacts
             var war = w.Wars.FirstOrDefault(x => x.Between(mine, envoy.HouseId)); if (war == null) return "";
             var rules = content.Fleets; var terms = HousePeace.Terms(w, new FleetSystem(rules), rules, mine, envoy.HouseId);
             int lead = war.Lead(mine);
-            string stands = $"The war with {Nm(envoy.HouseId)}, begun in year {war.Since}: {(lead > 0 ? $"you are {lead} ahead" : lead < 0 ? $"you are {-lead} behind" : "neither side is ahead")} by the score (a battle won is 2, a world taken 3), with {Counted.Hulls(FleetSystem.StrengthOf(w, mine))} to their {FleetSystem.StrengthOf(w, envoy.HouseId)}.";
+            string stands = $"The war with {Nm(envoy.HouseId)}, begun in year {war.Since}: {(lead > 0 ? $"you are {lead} ahead" : lead < 0 ? $"you are {-lead} behind" : "neither side is ahead")} by the score ({WarLedger.ScoreRule}), with {Counted.Hulls(FleetSystem.StrengthOf(w, mine))} to their {FleetSystem.StrengthOf(w, envoy.HouseId)}.";
             var asks = terms.Where(t => t.Kind != HousePeace.White).Select(t => t.Accepted ? $"{t.Label}: {t.What}" : $"{t.Label}: not to be had ({t.Why}).").ToList();
             return stands + (asks.Count > 0 ? (victor ? " What they will take: " : " What may be asked: ") + string.Join(" ", asks) : victor ? " There is nothing of yours they will take." : " Nothing may be asked beyond the peace itself.") + " While the envoy waits, the same terms are under Wars in the Military window.";
         }

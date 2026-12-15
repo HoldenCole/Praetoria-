@@ -462,6 +462,9 @@ public static partial class WealthSystem
             if (declined.Count == 0) declined = IOwe(w, mine).Where(h => Economy.HeadOf(w, h) is { } hd && hd.Flags.Contains(AsksFavourChar)).Select(h => h.Id).ToHashSet();
             foreach (var id in declined.OrderBy(x => x, StringComparer.Ordinal)) w.WorldCounters.Remove(FavourKey(mine, id));
         }
+        // the orrery kept to remember what it is for: the favour it asked is owed now, and only now
+        foreach (var kept in w.Characters.Values.Where(c => c.Flags.Remove(KeptChar)).OrderBy(c => c.Id, StringComparer.Ordinal).ToList())
+            if (mine != null && w.House(kept.HouseId) is { } giver && giver.Id != mine && !FavourOwed(w, mine, giver.Id)) Owe(w, mine, giver.Id);
         var givers = w.Characters.Values.Where(c => c.Flags.Contains(OrreryBackChar) || c.Flags.Contains(PlateBackChar)).OrderBy(c => c.Id, StringComparer.Ordinal).Select(c => (c.HouseId, orrery: c.Flags.Remove(OrreryBackChar), plate: c.Flags.Remove(PlateBackChar))).ToList();
         if (!w.WorldFlags.Remove(SendBackFlag) || mine == null) return;
         bool Mine(Heirloom h) => h.Id.StartsWith("gift_", StringComparison.Ordinal) && w.Char(h.HolderId)?.HouseId == mine;
@@ -482,6 +485,9 @@ public static partial class WealthSystem
     /// <summary>On the giver the report named: their orrery sent back (a_gift_that_asks_a_favour/send_it_back), their plate sent back
     /// (a_gift_to_mend_a_quarrel/send_it_back), the favour their orrery asked declined (a_gift_that_asks_a_favour/keep_it_and_promise_nothing).</summary>
     public const string OrreryBackChar = "orrery_sent_back", PlateBackChar = "plate_sent_back", DeclinedChar = "favour_it_asked_declined";
+    /// <summary>On the giver the report named: their orrery kept to remember what it is for (a_gift_that_asks_a_favour/keep_it_and_remember),
+    /// the one answer that makes the player's house owe the favour it asked.</summary>
+    public const string KeptChar = "favour_it_asked_kept";
 
     private static void GiftsThatAsk(World w)
     {
@@ -499,8 +505,11 @@ public static partial class WealthSystem
             if (Refuses(w, to, head, RefuseFavourAt, mine)) continue;   // they will not be put under an obligation to this house
             a.Treasury.Credits -= FavourCost;
             w.Heirlooms.Add(new Heirloom { Id = $"gift_{a.Id}_{to.HouseId}_{w.Turn:D4}o", Name = $"the {Bare(a)} orrery", Kind = Orrery, HolderId = to.Id, OfHouseId = to.HouseId, FromHouseId = a.Id, Value = OrreryValue });
-            Regard(w, to, head, FavourRegard, cause: RegardBook.Favour); Regard(w, head, to, FavourRegard, cause: RegardBook.Favour); Owe(w, to.HouseId, a.Id); Count(w, FavourGiftsKey);
-            if (to.HouseId == mine) { Mark(w, AsksFavourFlag); head.Flags.Add(AsksFavourChar); w.Log($"{head.Name} of {a.Name} sends {to.Name} an orrery. {a.Name} has a motion before the Senate."); }
+            Regard(w, to, head, FavourRegard, cause: RegardBook.Favour); Regard(w, head, to, FavourRegard, cause: RegardBook.Favour); Count(w, FavourGiftsKey);
+            // another house's head owes it at once; the player's house owes it only when the head keeps it to remember what it is for (the
+            // report's answer, KeptChar, read in Answered): a gift that binds is a choice (the playtest of 2026-12, newcomer W28)
+            if (to.HouseId != mine) Owe(w, to.HouseId, a.Id);
+            else { Mark(w, AsksFavourFlag); head.Flags.Add(AsksFavourChar); w.Log($"{head.Name} of {a.Name} sends {to.Name} an orrery. {a.Name} has a motion before the Senate."); }
         }
     }
 

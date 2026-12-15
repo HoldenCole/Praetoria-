@@ -1029,6 +1029,8 @@ public class RegisterTests
         while (!w.HasFlag(WealthSystem.AsksFavourFlag) && years++ < 200) { w.Turn++; foreach (var h in w.Houses.Values) h.Treasury.Credits = 0; theirs.Treasury.Credits = 200; w.Relationship(head.Id, me.Id).Disposition = 0; WealthSystem.Tick(w); }
         Assert.True(w.HasFlag(WealthSystem.AsksFavourFlag)); Assert.True(years > 1, "not at once");
         var orrery = Assert.Single(w.Heirlooms, h => h.Kind == WealthSystem.Orrery); Assert.Equal(me.Id, orrery.HolderId); Assert.Equal(theirs.Id, orrery.FromHouseId); Assert.False(WealthSystem.IsSpoil(orrery));
+        Assert.False(WealthSystem.FavourOwed(w, mine.Id, theirs.Id));   // nothing owed until the head keeps it to remember what it is for (the playtest of 2026-12, newcomer W28)
+        head.Flags.Add(WealthSystem.KeptChar); WealthSystem.Answered(w);
         Assert.True(WealthSystem.FavourOwed(w, mine.Id, theirs.Id)); Assert.Contains(theirs, WealthSystem.IOwe(w, mine.Id)); Assert.Contains("favour to call in", WealthSystem.Does(w, orrery));
         // it teaches whoever holds it what they have set themselves to study
         me.Study = "law"; me.Skills["law"] = 1; me.Learning["law"] = 0; w.Turn++; theirs.Treasury.Credits = 0; WealthSystem.Tick(w);

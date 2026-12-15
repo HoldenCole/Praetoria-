@@ -185,7 +185,7 @@ const ONCE = ['line', 'skirmish', 'boarding', 'torpedoes'];
     check(s.field && Math.abs(s.field.h - fieldH) <= 1 && s.field.hulls.length >= s.sides.reduce((a, x) => a + x.of, 0), `round ${r}: the field keeps the height of round 0 (${fieldH}px, now ${s.field && s.field.h}px), every hull still drawn`);
     rounds++;
     check(s.round && s.round.n === r && s.round.shown.length === 2 && s.round.shown[0] === card, `round ${r}: both cards turned over (${s.round && s.round.shown.join(' against ')})`);
-    check(s.round && /The edge was (yours|theirs)|Neither had the edge/.test(s.round.text) && /Dice: yours ×\d\.\d\d, theirs ×\d\.\d\d/.test(s.round.text) && /You lost .+ They lost /.test(s.round.text), `round ${r}: the edge, the dice and the losses: "${s.round && s.round.text.slice(0, 220)}"`);
+    check(s.round && /The edge was (yours|theirs)|[Nn]either card beat the other/.test(s.round.text) && /Dice: yours ×\d\.\d\d, theirs ×\d\.\d\d/.test(s.round.text) && /You lost .+ They lost /.test(s.round.text), `round ${r}: the edge, the dice and the losses: "${s.round && s.round.text.slice(0, 220)}"`);
     check(s.sides.every((x, i) => x.hulls <= before[i] && x.hulls >= 0), `round ${r}: the bars fall with the losses (${before.join('/')} to ${s.sides.map(x => x.hulls).join('/')})`);
     if (s.round && s.round.shown[1] === read) readsTrue++;
     if (ONCE.includes(card) && !s.over) check(s.cards.some(c => c.id === card && c.spent && c.locked), `round ${r}: ${card}, played once a battle, is marked played`);

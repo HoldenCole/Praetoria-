@@ -311,15 +311,15 @@ public class R3SenateCourtsTests
         }
         // pleading enough keeps one for sale to the law, and the law is with the house here: the odds say so
         b.Hired = LadderSystem.AdvocateHolds + 10; var (after, afterWhy) = LadderSystem.SuitOdds(w, b, g.Mine.Id);
-        Assert.Equal(100, after); Assert.Contains("kept to the law by your pleader", afterWhy);
+        Assert.Equal(LadderSystem.LawChance(w, b, g.Mine.Id, b.RightId), after); Assert.True(after >= LadderSystem.ReadChance(b)); Assert.Contains("kept to the law by your pleader", afterWhy);   // kept to the law, and the law read as it leans as often as its weight says, more often for the better pleading (the playtest of 2026-12, politician D6)
         // not a suit of another two houses', nor one decided
         b.Choice = LadderSystem.Law; Assert.Equal("no such suit is waiting", new SuitCommand(g.Me.Id, SuitCommand.Hire, b.Id).Refusal(g.Ctx));
         string panel = File.ReadAllText(Path.Combine(ContentLocator.FindContentDir(), "..", "src", "Web", "Components", "CourtsPanel.razor"));
         foreach (var hook in new[] { "data-suit-odds", "data-suit-hire", "data-suit-witnesses", "data-suit-lean", "data-charge-odds", "data-ground-odds" }) Assert.Contains(hook, panel);
         Assert.Contains("noLeanSuit = leanSuit == null ? \"no praetor sits to hear it\" : leanSuit.Refusal(G.Ctx)", panel);   // the plate is refused only for its own reason
-        // the richer house is "your own" when it is yours
+        // the richer house is the player's own: it offers no gift unless it leans on the praetor, so the gift is not counted (veteran B7)
         g.Mine.Treasury.Credits = them.Treasury.Credits + 1000; b.Hired = 0; b.Choice = "";
-        Assert.Contains("the richer house, your own,", LadderSystem.SuitOdds(w, b, g.Mine.Id).why);
+        Assert.Contains("takes no gift your house has not offered, and yours has more in its treasury", LadderSystem.SuitOdds(w, b, g.Mine.Id).why);
     }
 
     [Fact]

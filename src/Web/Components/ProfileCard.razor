@@ -47,6 +47,11 @@
                     @if (schemable) { <Tabs Items="@Views(w, p.Id)" Active="@_view" OnPick="v => _view = v" Class="pc-tabs" /> }
                     @if (schemable && _view == "schemes") { <SchemesPanel PersonId="@p.Id" /> }
                     else {
+                    @* your agents at work on them, said on the card itself and not only in the Schemes tab's count (the playtest of 2026-12, C5) *@
+                    @if (schemable && SchemeSystem.Against(w, w.ProtagonistId, p.Id) is { } running)
+                    {
+                        <div class="pc-kinword" data-scheme-note="@running.Kind">Your agents are at work on @him: @SchemeSystem.Name(running.Kind).ToLowerInvariant(), @running.Progress of 100. The Schemes tab has it as it stands.</div>
+                    }
                     @if (p.TheirsOfYou is { } t && p.YoursOfThem is { } y)
                     {
                         <div class="pc-regards">

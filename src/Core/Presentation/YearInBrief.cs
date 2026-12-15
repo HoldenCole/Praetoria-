@@ -338,6 +338,13 @@ public static partial class YearInBrief
             string paid = j.Owed <= 0 ? "" : won ? $". {other} paid {LadderSystem.PaidOf(j.Sum, j.Owed)}" : $". The house paid {LadderSystem.PaidOf(j.Sum, j.Owed)}";
             lines.Add(new BriefLine(Courts, won ? "good" : "warn", $"{who}{(j.Matter.Length > 0 ? ": " + j.Matter : "")}{paid}.", "senate:ladder", Grave: won ? 0 : GraveRuling));
         }
+        // a crisis that broke out in the year, and who set it going: the chronicle wrote it down and nothing told the house (the playtest of
+        // 2026-12, D13: "Coalition Against the House" ran a year with no word of it)
+        foreach (var (id, cr) in w.Crises.Where(kv => kv.Value.TurnStarted == year).OrderBy(kv => kv.Key, StringComparer.Ordinal))
+        {
+            string name = content.Crises.FirstOrDefault(d => d.Id == id)?.Name ?? id, by = cr.AuthorId.Length > 0 && w.Char(cr.AuthorId) is { } author ? $", set going by {author.Name}" : "";
+            lines.Add(new BriefLine(Senate, "warn", $"{Cap(Praetoria.Core.Counted.The(name), true)} broke out{by}: what it does and what would end it are under Crises, in the Senate's offices.", "senate:offices"));
+        }
         // the parts of the year's story beside the house's news: the votes, the count, the wars beyond, the companies (YearInBrief.Story.cs)
         foreach (var (_, source) in Sources) lines.AddRange(source(w, content, year, mine));
 

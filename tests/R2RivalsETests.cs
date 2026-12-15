@@ -63,7 +63,7 @@ public class R2RivalsETests
         foreach (var kind in SchemeSystem.Kinds)
         {
             string note = SchemeSystem.NoteOf(w, kind, me, t);
-            Assert.Matches(@"^1 agent · \d+ years? · \d+ in 100 works · \d+ in 100 traced$", note);
+            Assert.Matches(@"^1 agent · \d+ years? to its end · \d+ in 100 works · \d+ in 100 traced$", note);   // the years to its end (the playtest of 2026-12, D5)
             Assert.DoesNotContain("%", note);
             Assert.Null(new SchemeCommand(me.Id, SchemeCommand.Start, t.Id, kind).Refusal(ctx));
             Assert.True(SchemeSystem.Does(kind, t).Length > 0);

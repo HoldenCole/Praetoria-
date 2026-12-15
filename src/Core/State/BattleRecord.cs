@@ -14,6 +14,12 @@ public sealed class BattleRecord
     public string Place { get; set; } = "";
     public string AttackerId { get; set; } = "";
     public string DefenderId { get; set; } = "";
+    /// <summary>Who led each line into the battle ("" for none, or a record kept before this was): a levy's own commander, not the head of
+    /// the house it sails for (the playtest of 2026-12, I13: "You commanded your line" of a battle the head was a world away from).</summary>
+    public string AttackerCommanderId { get; set; } = "";
+    public string DefenderCommanderId { get; set; } = "";
+    /// <summary>Who led the house's line into it, or "".</summary>
+    public string CommanderOf(string houseId) => AttackerId == houseId ? AttackerCommanderId : DefenderId == houseId ? DefenderCommanderId : "";
     public string WinnerId { get; set; } = "";
     public int AttackerHulls { get; set; }
     public int DefenderHulls { get; set; }

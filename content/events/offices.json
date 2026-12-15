@@ -26,7 +26,7 @@
     },
     {
       "id": "the_admirals_temptation", "tier": "setpiece", "weight": 10, "repeatable": false,
-      "when": [ { "type": "worldFlag", "flag": "holds_office:admiral" }, { "type": "worldFlag", "flag": "at_war_any" }, { "type": "turn", "op": "gte", "value": 4 } ],
+      "when": [ { "type": "worldFlag", "flag": "holds_office:admiral" }, { "type": "worldFlag", "flag": "at_war_own" }, { "type": "turn", "op": "gte", "value": 4 } ],
       "choices": [
         { "id": "the_fleet_is_the_reachs", "effects": [ { "type": "adjustCounter", "key": "legitimacy", "delta": 3 }, { "type": "adjustCounter", "key": "goodwill", "delta": 1 },
             { "type": "log", "text": "{self.name} kept the Reach Squadron out of the house's war. The admirals muttered; the Senate remembered who did not." } ] },

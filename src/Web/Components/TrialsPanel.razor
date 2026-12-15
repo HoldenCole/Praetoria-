@@ -19,18 +19,20 @@
             var other = w.House(ours ? t.HouseId : t.AccuserId); var (chance, why) = LadderSystem.TrialOdds(w, t);
             var hire = new TrialCommand(pid, LadderSystem.Hire, tid); string? noHire = hire.Refusal(G.Ctx);
             var witnesses = new TrialCommand(pid, LadderSystem.Witnesses, tid); string? noWitnesses = witnesses.Refusal(G.Ctx);
-            var lean = judge != null ? new ProsecutionCommand(pid, ProsecutionCommand.Buy, judge.Id, offices) : null; string? noLean = lean?.Refusal(G.Ctx) ?? "no praetor sits to hear it";
+            var lean = judge != null ? new ProsecutionCommand(pid, ProsecutionCommand.Buy, judge.Id, offices) : null; string? noLean = lean == null ? "no praetor sits to hear it" : lean.Refusal(G.Ctx);   @* a lean that may be had is not locked (the playtest of 2026-12, politician I37: "no praetor sits to hear it" under a praetor named) *@
             bool bought = judge != null && LadderSystem.BoughtBy(w, judge) == house.Id;
             var exile = !ours && who != null ? new AnswerChargeCommand(pid, tid, ChargeSystem.ExileAnswer, G.Turn!.Charges) : null; string? noExile = exile?.Refusal(G.Ctx);
             string did = ours ? t.DefenceDid : t.ProsecutionDid; string side = ours ? "the prosecution" : "the defence", brought = other?.Name ?? "the house that brought it";
             string title = ours ? $"Your charge against {who?.Name}" : $"{other?.Name ?? "A house"} charges {who?.Name}";
-            string hireTip = noHire ?? $"An advocate for {side}: your side is {LadderSystem.HireEdge} the stronger in law and oratory. {Money.Credits(LadderSystem.HireCredits)} from the treasury.";
-            string witnessTip = noWitnesses ?? $"Your agents find witnesses for {side}: your side is {LadderSystem.WitnessEdge} the stronger. One time in {LadderSystem.WitnessTracedOneIn} it is seen whose agents they were, and the other house's head thinks {LadderSystem.WitnessTracedRegard} worse of you.";
+            @* what each would do to the odds, said before it is paid for (the playtest of 2026-12, politician C7) *@
+            string hireTip = noHire ?? $"An advocate for {side}: your side is {LadderSystem.HireEdge} the stronger in law and oratory. {Money.Credits(LadderSystem.HireCredits)} from the treasury." + LadderSystem.WithSays(chance, LadderSystem.TrialOddsWith(w, t, house.Id, LadderSystem.Hire), "that it is found proved");
+            string witnessTip = noWitnesses ?? $"Your agents find witnesses for {side}: your side is {LadderSystem.WitnessEdge} the stronger. One time in {LadderSystem.WitnessTracedOneIn} it is seen whose agents they were, and the other house's head thinks {LadderSystem.WitnessTracedRegard} worse of you." + LadderSystem.WithSays(chance, LadderSystem.TrialOddsWith(w, t, house.Id, LadderSystem.Witnesses), "that it is found proved");
             string exileTip = who == null ? "" : noExile ?? $"{who.Name} leaves the Reach before the verdict: the charge is proved in {Pronoun.His(who)} absence, the house pays the fine and loses legitimacy, and {Pronoun.He(who)} {Pronoun.Verb(who, "live", "lives")} abroad.";
             string exileAsk = who == null ? "" : $"{who.Name} leaves the Reach before the verdict. The charge is proved in {Pronoun.His(who)} absence: the house pays the fine of {Money.Credits(LadderSystem.FineCredits)} to {brought} and loses legitimacy. This cannot be taken back.";
             string exileTitle = $"Send {who?.Name} into exile?";
             string sub = $"heard {LadderSystem.HearsSays(w, t)} by {judge?.Name ?? "no praetor who sits"}" + (judge != null ? ", who is " + why : "") + (bought ? ", in your pocket" : "");
-            string body = $"The prosecution's law and oratory, {LadderSystem.ProsecutionAt(w, t)}, against the defence's, {LadderSystem.DefenceAt(w, t)}: {LadderSystem.TrialOddsSays(w, t)}." + (did.Length > 0 ? $" {other?.Name} has {did}." : "");
+            string body = $"The prosecution's law and oratory, {LadderSystem.ProsecutionAt(w, t)}, against the defence's, {LadderSystem.DefenceAt(w, t)}: {LadderSystem.TrialOddsSays(w, t)}." + (did.Length > 0 ? $" {other?.Name} has {did}." : "")
+                + (why == LadderSystem.UprightWhy ? " " + LadderSystem.UprightRecordSays : "");
             <div class="sn-ent suit court-suit @(ours ? "" : "warn")" data-trial="@tid">
                 <span class="sn-pic">@if (who != null) { @SenateScreen.Face(w, who, "scales") }</span>
                 <div class="sn-ent-main">

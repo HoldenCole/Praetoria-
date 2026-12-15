@@ -260,6 +260,29 @@ public class TriumphAtTheGateTests
     }
 
     [Fact]
+    public void A_fleet_sent_to_the_capital_that_comes_there_within_the_year_keeps_its_commanders_name_down()
+    {
+        // the playtest of 2026-12, B2: Tempest Squadron was sent to the capital and came there in the spring, and the name was taken down at
+        // the year's end for commanding away. The year's end is reckoned before the fleets sail the year's months.
+        var (tc, w, me, mine, ctx) = Start(); w.PoolsFor(me.Id).Influence = 20; string cap = w.Galaxy!.Capital;
+        me.Cursus.Clear(); me.CareerTrack = "military"; me.CareerRank = 2; me.Age = 30; w.Candidacies.RemoveAll(c => c.CharacterId == me.Id);
+        foreach (var x in w.Fleets.Values.Where(x => x.AdmiralId == me.Id)) x.AdmiralId = "";
+        Assert.True(tc.Executor.TryExecute(new LadderCommand(me.Id, LadderCommand.Stand, me.Id, LadderSystem.Quaestor, Offices), ctx));
+        string near = w.Galaxy.Neighbors(cap).OrderBy(k => k, StringComparer.Ordinal).First();
+        var f = Legion(w, mine, me, at: near);
+        Assert.NotNull(TriumphSystem.AwaySays(w, me));
+        Assert.True(FleetSystem.SetCourse(w, f, cap));
+        var legs = FleetSystem.Plan(w, FleetRules.Default, f, cap); Assert.True(legs[^1].Month < 12);   // there within the year, as its card says
+        Assert.True(TriumphSystem.HomeThisYear(w, f, cap)); Assert.Null(TriumphSystem.AwayCommand(w, me)); Assert.Null(TriumphSystem.AwaySays(w, me));
+        TriumphSystem.Tick(w, tc.Senate, tc.Caesar); LadderSystem.Tick(w, Offices, Content.Policies);
+        Assert.DoesNotContain(w.News, n => n.Text.StartsWith("Your name is taken down for quaestor")); Assert.Contains(w.Candidacies, c => c.CharacterId == me.Id);
+        // bound for the capital only to sail on, or not there before the year is out, it is away still
+        f.Then = "home"; Assert.Same(f, TriumphSystem.AwayCommand(w, me)); f.Then = "";
+        f.Route.Clear(); f.Eta = 2; Assert.Same(f, TriumphSystem.AwayCommand(w, me));
+        f.Eta = 1; Assert.Null(TriumphSystem.AwayCommand(w, me));
+    }
+
+    [Fact]
     public void Other_houses_ask_leave_for_one_who_would_stand_and_commands_away_or_have_them_come_home_to_stand()
     {
         var (tc, w, me, mine, ctx) = Start(); var rival = Rival(w, mine); var head = Economy.HeadOf(w, rival)!;

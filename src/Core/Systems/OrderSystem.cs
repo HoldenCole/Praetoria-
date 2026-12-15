@@ -238,6 +238,14 @@ public sealed class OrderSystem
         return 0;
     }
 
+    /// <summary>A house swayed, in a line: what pulls it the target's way in a vote, and what its head thinks of the target's when that pulls
+    /// against it, so the two are never read as one (the playtest of 2026-12, W2: "+2 House Oriel" from a head at −40).</summary>
+    public static string SwaySays(World w, House voter, House target, int lean, IEnumerable<string> why)
+    {
+        int regard = Opinion.OfHouse(w, voter, target);
+        return $"{voter.Name}: +{lean} ({string.Join(", ", why)})" + (regard < 0 ? $", though its head thinks {Counted.Figure(regard)} of you" : "");
+    }
+
     /// <summary>Every house that leans the way this one wants, strongest first.</summary>
     public static List<(House house, int lean, List<string> why)> Swayed(World w, House target) =>
         w.Houses.Values.Where(h => Real(h) && h.Id != target.Id).Select(h => { var s = Sway(w, h, target); return (house: h, s.lean, s.why); }).Where(x => x.lean > 0)

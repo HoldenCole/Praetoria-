@@ -58,7 +58,10 @@ public static partial class YearInBrief
                 : m.Passed ? $"carried {m.ForWeight} to {m.AgainstWeight}" : $"thrown out, {m.ForWeight} to {m.AgainstWeight}";
             var says = new List<string>();
             if (!ours && m.Withdrawn.Length == 0 && m.Votes.TryGetValue(mine, out int vote))
-                says.Add((vote > 0 ? "Your house voted for it" : vote < 0 ? "Your house voted against it" : "Your house stood aside") + (m.Vetoed ? ", as declared before the veto" : m.Declared.ContainsKey(mine) ? ", as you declared" : "") + ".");   // the head's own vote said as such (C-01)
+                // the head's own vote said as such (C-01); a motion struck by a veto had no vote, only what was declared or counted before it
+                // (the playtest of 2026-12, newcomer I25: "as declared before the veto" of a vote never declared)
+                says.Add(m.Vetoed ? (m.Declared.ContainsKey(mine) ? "You had declared your house " : "Your house was counted ") + (vote > 0 ? "for it" : vote < 0 ? "against it" : "standing aside") + " before the veto."
+                    : (vote > 0 ? "Your house voted for it" : vote < 0 ? "Your house voted against it" : "Your house stood aside") + (m.Declared.ContainsKey(mine) ? ", as you declared" : "") + ".");
             says.AddRange(Whips(w, m, mine));
             if (m.Swing.Length > 0 && !m.Vetoed) says.Add(char.ToUpperInvariant(m.Swing[0]) + m.Swing[1..] + ".");   // a count far from the year's forecast: who moved, and why (C-02)
             if (!m.Vetoed && m.Withdrawn.Length == 0 && Speeches.AtTheCount(w, m, mine) is { Length: > 0 } speech) says.Add(speech);   // what a speech of yours did (C-15)

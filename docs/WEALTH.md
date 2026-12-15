@@ -254,7 +254,10 @@ standard is ever taken in a war. Both were closed the same day: see the next sec
 - **An orrery** is a new kind of thing. Its holder learns whatever they have set themselves to study a point faster
   each year.
 - **Sent to ask.** A head with a motion before the Senate and 6,000 credits sends one, in about one such year in ten,
-  to the head of the weightiest house that is neither friend nor enemy (−10 to 19). Kept, it is **a favour owed**.
+  to the head of the weightiest house that is neither friend nor enemy (−10 to 19). Kept, it is **a favour owed**. Sent to
+  your house, it is owed only when you keep it to remember what it is for: left unanswered, or kept with a word that it
+  buys nothing, it binds you to nothing (the playtest of 2026-12, newcomer W28: an orrery nobody asked about made the
+  house a debtor on a motion of war).
 - **A favour owed is a vote leaned.** A house that owes the proposer a favour leans two further for the motion, and
   the favour is spent when it is voted. (Since 2026-11-27 this is so between two other houses; a favour owed to your
   house is a vote, see "A favour owed is a vote" below.)

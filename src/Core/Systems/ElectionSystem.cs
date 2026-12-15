@@ -213,6 +213,7 @@ public static class ElectionSystem
             if (vote != null) tally[vote] = tally.GetValueOrDefault(vote) + weight(h.Id);
         }
         foreach (var n in nominees) tally[n.houseId] = tally.GetValueOrDefault(n.houseId) + w.Counter(OrderSystem.CanvassKey(n.houseId)) - LadderSystem.TaintCost(w, n.houseId, "consul") + LifeSystem.TieVotes(w, n.houseId) + (w.Protagonist is { Alive: true } me && me.HouseId == n.houseId ? LadderSystem.AttendanceVotes(w, me) : 0);   // coin spent on the voters in the nominee's name; and what a scandal in office costs the house (docs/LADDER.md)
+        foreach (var n in nominees) tally[n.houseId] = Math.Max(0, tally[n.houseId]);   // never fewer than none (the playtest of 2026-12, W31)
         return tally;
     }
 
@@ -476,6 +477,9 @@ public static class ElectionSystem
                 bool undoes = def.Law && party != null && party.Laws.TryGetValue(m.LawId, out var line) && line != m.LawOption && senate.Policies.Law(m.LawId) is { } ld && (PolicySystem.ReachOption(w, senate.Policies, ld) ?? ld.DefaultOption).Id == line;
                 if (!against && !undoes) continue;
                 if (friend && !own) continue;   // the friend in the chair keeps the veto for the player's house: not for their bench's leader or its line
+                // a consul strikes only what would carry: a motion failing as the benches lean is let fail (the playtest of 2026-12, newcomer
+                // W24: a repeal "failing 40 to 137 as the benches leaned, then struck by the veto", three years running)
+                if (senate.Tally(w, m) is var (yes, no) && yes <= no) continue;
                 // a house that owes the player's a favour votes for the player's motion (WealthSystem.VotesFor; the whip count says "it owes your house a favour"): its consul does not strike it
                 if (m.ProposerHouseId == mine && senate.Owes(w, m, h.HouseId)) continue;
                 if (m.ProposerHouseId == mine && consul != null && consul.Flags.Contains(DividedChar)) continue;   // the player's business, by the division: left alone, and nothing spent

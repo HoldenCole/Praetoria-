@@ -4,8 +4,8 @@ namespace Praetoria.Core.Systems;
 
 /// <summary>
 /// What a peace between two houses may ask, by how the war stands (docs/PLAYTHROUGH.md 9: "Sue for peace" was instant, showed no
-/// terms, and at five to nought paid a credit or nothing; a world could not be asked for). A war's score is two for a battle won
-/// and three for a world taken. The side ahead may ask nothing, ask tribute by the lead, or, ahead by <see cref="WorldLead"/>,
+/// terms, and at five to nought paid a credit or nothing; a world could not be asked for). A war's score is what each battle did and three for a world
+/// taken (<see cref="WarLedger.ScoreRule"/>). The side ahead may ask nothing, ask tribute by the lead, or, ahead by <see cref="WorldLead"/>,
 /// name a world; the side behind may pay tribute or give a world to be let go. Read only, apart from <see cref="Conclude"/>.
 /// </summary>
 public static class HousePeace
@@ -95,7 +95,7 @@ public static class HousePeace
             foreach (var h in worlds.Take(6))
                 terms.Add(new Term(Cede, h.Id, "Peace for " + h.Name, $"{them} gives up {h.Name} ({Presentation.Census.Say(Presentation.Census.Citizens(w, h))} citizens) and the war ends.",
                     lead >= WorldLead && beaten && (listens || lead >= FleetSystem.CessionLead),
-                    lead < WorldLead ? $"a world is asked for from {WorldLead} ahead; you are {lead} ahead (a battle won is 2, a world taken 3)"
+                    lead < WorldLead ? $"a world is asked for from {WorldLead} ahead; you are {lead} ahead ({WarLedger.ScoreRule})"
                     : !beaten ? $"{them} still has the stronger fleet ({Counted.Hulls(theirs)} to your {mine}) and will not give a world while it can hope to win one back: beat its fleet, or lead by {FleetSystem.CessionLead}" : listens || lead >= FleetSystem.CessionLead ? "" : deaf));
             if (worlds.Count == 0 && lead >= WorldLead) terms.Add(new Term(Cede, "", "Peace for a world", "", false, WhyNoWorld(w, other)));
         }

@@ -81,10 +81,14 @@ public static class LifePage
         rows.Add(new Row(Offices, "Offices", Stop(officesText), Array.Empty<string>()));
 
         // the wars of the house in their time, and how each went
-        var wars = w.Wars.Concat(w.PastWars).Distinct().Where(v => house != null && v.Involves(house.Id) && v.SinceYear <= to && (v.Ended == 0 || v.EndedYear >= from)).OrderBy(v => v.Since).ToList();
+        // and the wars beyond the Reach the house was in, its own or the Reach's (the playtest of 2026-12, I25: "None in her time" while the
+        // Reach fought the Vashti for eleven years under her husband as Admiral)
+        var wars = w.Wars.Concat(w.PastWars).Distinct().Where(v => house != null && v.Involves(house.Id) && v.SinceYear <= to && (v.Ended == 0 || v.EndedYear >= from)).Select(v => (since: v.Since, said: WarSays(w, v, house!.Id)))
+            .Concat(w.BeyondWars.Where(b => house != null && b.Of(house.Id) && b.Since <= to && (b.Ended == 0 || b.EndedYear >= from)).Select(b => (since: b.Since, said: BeyondSays(w, b))))
+            .OrderBy(x => x.since).Select(x => x.said).ToList();
         int victories = p.Life?.Deeds.Count(d => d.Kind == "victory") ?? 0;
         string warsText = wars.Count == 0 ? (living ? "None in " + Pronoun.His(p) + " time, so far." : "None in " + Pronoun.His(p) + " time.")
-            : Cap(And(wars.Take(4).Select(v => WarSays(w, v, house!.Id)).ToList())) + (wars.Count > 4 ? $", and {Counted.Word(wars.Count - 4)} more" : "") + ".";
+            : Cap(And(wars.Take(4).ToList())) + (wars.Count > 4 ? $", and {Counted.Word(wars.Count - 4)} more" : "") + ".";
         if (victories > 0) warsText += $" {Pronoun.HeCap(p)} won {(victories == 1 ? "a battle" : Counted.Word(victories) + " battles")} in command.";
         rows.Add(new Row(Wars, "Wars", warsText, Array.Empty<string>()));
 
@@ -122,6 +126,14 @@ public static class LifePage
     }
 
     /// <summary>A war in a few words, for a life: "with House Calderon, lost (V to VIII)".</summary>
+    /// <summary>A war beyond the Reach in a life: "the Reach's war with the Vashti Khanates, still being fought (from XVIII)".</summary>
+    public static string BeyondSays(World w, BeyondWar b)
+    {
+        string foe = Counted.Mid(b.Name.Length > 0 ? b.Name : b.NationId);
+        string how = b.Ended == 0 ? "still being fought" : b.ScoreReach > b.ScoreNation ? "won" : b.ScoreReach < b.ScoreNation ? "lost" : "neither side won it";
+        string when = b.Ended == 0 ? "from " + ChronicleBook.Roman(b.Since) : b.EndedYear <= b.Since ? ChronicleBook.Roman(b.Since) : ChronicleBook.Roman(b.Since) + " to " + ChronicleBook.Roman(b.EndedYear);
+        return $"{(b.WarOf.Length == 0 ? "the Reach's war" : "a war of the house's own")} with {foe}, {how} ({when})";
+    }
     private static string WarSays(World w, War v, string mine)
     {
         string foe = ChronicleBook.WarFoe(w, v, v.Other(mine));

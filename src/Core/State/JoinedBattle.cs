@@ -76,6 +76,11 @@ public sealed class BattleSide
     public bool CanTorpedo { get; set; }
     /// <summary>The commander struck down in the battle, and whether killed (else wounded). Done to them when the battle ends.</summary>
     public string FallenId { get; set; } = "";
+    /// <summary>The one who took the command when <see cref="FallenId"/> fell, "" for none (the playtest of 2026-12, W6: "Tiberius Calderon has
+    /// the command", and the window still named Juno for round 3). <see cref="CommanderId"/> stays the one who led the line into it.</summary>
+    public string NowId { get; set; } = "";
+    /// <summary>Who commands the side now: the one who took over from the fallen, else the one who led it in ("" for none).</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public string LeadsNowId => FallenId.Length > 0 ? NowId : CommanderId;
     public bool Killed { get; set; }
     /// <summary>Hulls taken by prize crews.</summary>
     public int Prizes { get; set; }

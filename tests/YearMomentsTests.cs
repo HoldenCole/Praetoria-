@@ -220,6 +220,35 @@ public class YearMomentsTests
     }
 
     [Fact]
+    public void A_battle_card_names_who_led_the_house_line_as_the_battle_wrote_it_down_not_the_head()
+    {
+        // the playtest of 2026-12, I13: "You commanded your line" of a battle a levy's commander of another house fought, the head a world away
+        var (w, tc, house, me) = Start(); var foe = Foe(w, house);
+        tc.Fleets.DeclareWar(w, foe.Id, house.Id);
+        var holder = w.Houses.Values.Where(h => h.Id != house.Id && h.Id != foe.Id && !World.Outsider(h.Id) && Economy.HeadOf(w, h) != null).OrderBy(h => h.Id, StringComparer.Ordinal).First();
+        var flavia = new Character { Id = "t_flavia", Name = "Flavia Test", HouseId = holder.Id, Age = 40, Sex = "female" }; w.Characters[flavia.Id] = flavia; holder.Members.Add(flavia.Id);
+        var sys = w.Galaxy!.Systems.Values.OrderBy(x => x.Id, StringComparer.Ordinal).ToList();
+        w.Battles.Add(new BattleRecord { Turn = w.Turn + 1, SystemId = sys[0].Id, Place = sys[0].Name, AttackerId = foe.Id, DefenderId = house.Id, WinnerId = foe.Id,
+            AttackerHulls = 3, DefenderHulls = 1, AttackerLost = 0, DefenderLost = 1, DefenderCommanderId = flavia.Id, AttackerCommanderId = Economy.HeadOf(w, foe)!.Id });
+        NextYear(w);
+        var led = Assert.Single(YearMoments.For(w, Content), x => x.Kind == YearMoments.Battle);
+        Assert.StartsWith($"{flavia.Name} of {holder.Name} commanded your line", led.Why); Assert.DoesNotContain("You commanded your line", led.Why);
+        Assert.Equal(flavia.Id, Assert.Single(led.Lead).Id); Assert.Contains("of " + holder.Name + ", in command of your line", led.Lead[0].Says); Plain(led);
+
+        // a line with nobody in command was fought by its captains
+        w.Battles.Add(new BattleRecord { Turn = w.Turn + 1, SystemId = sys[1].Id, Place = sys[1].Name, AttackerId = house.Id, DefenderId = foe.Id, WinnerId = house.Id,
+            AttackerHulls = 4, DefenderHulls = 2, AttackerLost = 0, DefenderLost = 2, DefenderCommanderId = Economy.HeadOf(w, foe)!.Id });
+        NextYear(w);
+        var unled = Assert.Single(YearMoments.For(w, Content), x => x.Kind == YearMoments.Battle);
+        Assert.StartsWith("Your captains fought your line with no admiral", unled.Why);
+        // and the head who led it in is "you"
+        w.Battles.Add(new BattleRecord { Turn = w.Turn + 1, SystemId = sys[2].Id, Place = sys[2].Name, AttackerId = house.Id, DefenderId = foe.Id, WinnerId = house.Id,
+            AttackerHulls = 4, DefenderHulls = 2, AttackerLost = 0, DefenderLost = 2, AttackerCommanderId = me.Id });
+        NextYear(w);
+        Assert.StartsWith("You commanded your line", Assert.Single(YearMoments.For(w, Content), x => x.Kind == YearMoments.Battle).Why);
+    }
+
+    [Fact]
     public void At_most_three_moments_are_cards_and_a_death_in_the_main_line_comes_first()
     {
         var (w, tc, house, me) = Start();

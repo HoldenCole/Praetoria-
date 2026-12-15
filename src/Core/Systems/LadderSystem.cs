@@ -177,6 +177,8 @@ public static partial class LadderSystem
                 ?? candidates.OrderByDescending(Liking).ThenByDescending(Merit).ThenBy(c => c.Id, StringComparer.Ordinal).First();
             tally[vote.Id] += weight(h.Id);
         }
+        // a candidate a scandal costs more votes than they had is counted none, never fewer (the playtest of 2026-12, W31: "−4")
+        foreach (var id in tally.Keys.ToList()) tally[id] = Math.Max(0, tally[id]);
         return tally;
     }
 
@@ -184,6 +186,10 @@ public static partial class LadderSystem
     public static void Hold(World w, OfficeCatalog offices, Func<string, int> weight)
     {
         if (!Active(w, offices)) return;
+        // the suits and charges due before the bench this year are heard by the praetors who sit this year, before the count replaces
+        // them (the playtest of 2026-12, B9: a suit named for one praetor was heard by the praetor-elect; W26: one convicted at the year's
+        // end could be elected first): the year's business after the count finds them heard
+        HearHeld(w, offices); HearCharges(w, offices);
         var p = w.Protagonist; var mine = p?.HouseId; var taken = new HashSet<string>(); var stood = new HashSet<string>(); var lines = new List<string>(); var empty = new List<string>();
         var sat = w.Magistrates.Where(m => mine != null && m.HouseId == mine).Select(m => (m.CharacterId, m.OfficeId)).ToList();   // whose term ends now, to be told (persona playtest E5)
         w.Magistrates.Clear(); w.Counts.Clear(); w.WorldCounters.Remove(OwedKey);
@@ -520,19 +526,32 @@ public static partial class LadderSystem
             var open = ha != null && hb != null ? OpenMatters(w, ha, hb) : new List<string>();
             // against the player's house, only a matter it has not gone to law over lately with anybody: a debt fits only where there
             // is one now (persona playtest round 1, H-21), so the house that has gone to law over all its matters lately is let be
-            if (mine != null && (b.HouseA == mine || b.HouseB == mine)) open = open.Where(m => !LatelyOver(w, mine, m)).ToList();
+            // nor over a debt the player's house is owed: the house that owes it does not sue over it (the playtest of 2026-12, B8)
+            if (mine != null && (b.HouseA == mine || b.HouseB == mine)) open = open.Where(m => !LatelyOver(w, mine, m) && (m != "debt" || CreditorOf(w, ha!, hb!) != mine)).ToList();
             if (open.Count == 0) { b.HouseA = ""; b.HouseB = ""; }   // nothing they could go to law over: the bench sits, and rises
             if (b.HouseA.Length > 0)
             {
                 // a kind of case this praetor has not heard in the term, where one fits (D-14: "by year XV it is the same contract case every year")
                 var fresh = open.Where(m => w.Counter(HeardKindKey(seat.CharacterId, m)) is var at && (at == 0 || w.Turn - at >= CaseKindYears)).ToList(); if (fresh.Count == 0) fresh = open;
                 b.Matter = fresh[(int)(Hash(b.Id + ":matter") % (uint)fresh.Count)]; b.Record = RecordOf(w, ha!, hb!, b.Matter);   // the debt, the boundary or the blood it is over, named (H-21)
-                w.WorldCounters[HeardKindKey(seat.CharacterId, b.Matter)] = w.Turn;
-                b.RightId = Hash(b.Id + ":right") % 2 == 0 ? b.HouseA : b.HouseB; taken.Add(b.HouseA); taken.Add(b.HouseB);
+                b.RightId = Hash(b.Id + ":right") % 2 == 0 ? b.HouseA : b.HouseB;
                 // who brought it (docs/LADDER.md, "The docket"): the house whose head thinks worse of the other. The player's house
                 // brings a suit only when its head says so, so a case the bench draws up that names it is the other house's.
                 b.PlaintiffId = b.HouseA == mine ? b.HouseB : b.HouseB == mine ? b.HouseA : Regard(w, ha, hb) <= Regard(w, hb, ha) ? b.HouseA : b.HouseB;
-                Sued(w, b.HouseA, b.HouseB, b.Matter);   // the two are not before a court over it again for a while, whoever they are (D-14: never the same parties and kind twice in a term); the player's house rests besides
+                // a debt is the lender's suit, and the law leans its way (the playtest of 2026-12, B8)
+                if (b.Matter == "debt" && CreditorOf(w, ha!, hb!) is { } lender) { b.PlaintiffId = lender; b.RightId = lender; }
+                // and that house brings it only when it stands to win it, before this praetor, more often than not (the playtest of 2026-12,
+                // D5: "the rival AI brings suits it cannot win", and paid the player to drop its own)
+                if (mine != null && (b.HouseA == mine || b.HouseB == mine))
+                {
+                    (b.Weight, b.Stake) = Weigh(b.Id, b.Matter);
+                    if (w.Char(seat.CharacterId) is not { } bench || SuitOdds(w, b, b.PlaintiffId, bench).chance < 50) { b.HouseA = ""; b.HouseB = ""; b.RightId = ""; b.PlaintiffId = ""; b.Matter = ""; b.Record = ""; b.Weight = 0; b.Stake = 0; }
+                }
+                if (b.HouseA.Length > 0)
+                {
+                    taken.Add(b.HouseA); taken.Add(b.HouseB); w.WorldCounters[HeardKindKey(seat.CharacterId, b.Matter)] = w.Turn;
+                    Sued(w, b.HouseA, b.HouseB, b.Matter);   // the two are not before a court over it again for a while, whoever they are (D-14: never the same parties and kind twice in a term); the player's house rests besides
+                }
             }
         }
         Facts(w, b);
@@ -764,7 +783,10 @@ public static partial class LadderSystem
     {
         bool honest = c.NatureTraits.Contains("Honorable") || c.NatureTraits.Contains("Just");
         bool grasping = !honest && (c.NatureTraits.Contains("Ruthless") || c.NatureTraits.Contains("Cruel") || c.Ambition == "amass_a_fortune");
-        bool partial = !honest && (c.NatureTraits.Contains("Loyal") || c.NatureTraits.Contains("Vengeful") || Hash(c.Id + ":partial") % 3 == 0);
+        // the loyal and the vengeful find for a friend three times in four, not always (the playtest of 2026-12, D1: a suit before one was
+        // "100 in 100"); one in three of the rest is partial
+        bool keen = c.NatureTraits.Contains("Loyal") || c.NatureTraits.Contains("Vengeful");
+        bool partial = !honest && (keen ? Hash(b.Id + ":friend") % 100 < FriendOftenIn100 : Hash(c.Id + ":partial") % 3 == 0);
         if (b.Kind == Case && BoughtWinner(w, b, c) != null) return Gift;             // bought, and the buyer is before them
         if (b.Kind == Case && !honest && TieWinner(w, b, c) != null) return Friend;   // an old friend, or an old enemy, of one of the parties
         if (b.Kind == Case) return grasping && Hash(b.Id + ":take") % 2 == 0 ? Gift : partial && !grasping ? Friend : b.HouseA.Length > 0 && WeightOf(b) == Doubtful ? Settle : Law;

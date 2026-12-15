@@ -26,7 +26,7 @@
     <div class="mw-top">
         <span class="mw-arms">@if (oh != null) { <Sigil HouseId="@oh.Id" Accent="@oh.AccentColor" Size="30" /> } else { <Icon Name="crossed-sabres" Tone="ivory" Size="24" /> }</span>
         <b class="mw-say">@(war.Ended > 0 ? WarLedger.Over(w, war, me) : WarLedger.Standing(w, war, me))</b>
-        <span class="mw-score" title="@($"The war's score, {(mine ? "yours" : Nm(a))} first: a battle won is 2, drawn off from 1, a world taken 3")"><b>@sa : @sb</b><small>war score</small></span>
+        <span class="mw-score" title="@($"The war's score, {(mine ? "yours" : Nm(a))} first: {WarLedger.ScoreRule}")"><b>@sa : @sb</b><small>war score</small></span>
     </div>
     @* the war added up, each side: one count of hulls lost, its parts beside it *@
     <div class="wp-totals" data-war-totals="@Key">

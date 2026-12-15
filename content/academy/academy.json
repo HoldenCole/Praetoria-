@@ -489,7 +489,7 @@
           "id": "war_score",
           "group": "War",
           "term": "War score",
-          "means": "The war's tally, yours to theirs: two points for each battle won and three for each world taken. So many ahead wins the war and so many behind loses it; between, the lead decides what terms the other side will take.",
+          "means": "The war's tally, yours to theirs: a battle won is worth what it did, one point and one more for each hull the beaten side lost, up to four (one for a battle they drew off from with nothing lost); a world taken is three. So many ahead wins the war and so many behind loses it; between, the lead decides what terms the other side will take.",
           "where": "military"
       },
       {

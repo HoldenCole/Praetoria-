@@ -76,6 +76,17 @@ public static partial class LadderSystem
         if (b.Debt > 0 && b.LenderId == a.Id) return $"{b.Name} owes the bank of {a.Name} {Money.Credits(b.Debt)}";
         return null;
     }
+    /// <summary>The house a debt between two houses is owed to, or null where neither owes the other: the lender of the loan
+    /// <see cref="DebtBetween"/> names. A suit over a debt is the lender's to bring, and the law leans its way (the playtest of 2026-12,
+    /// B8: the house that borrowed sued the house it owed over its own debt, and won).</summary>
+    public static string? CreditorOf(World w, House a, House b)
+    {
+        var loan = w.HouseLoans.Where(l => l.Owed > 0 && ((l.LenderId == a.Id && l.BorrowerId == b.Id) || (l.LenderId == b.Id && l.BorrowerId == a.Id))).OrderBy(l => l.Since).ThenBy(l => l.LenderId, StringComparer.Ordinal).FirstOrDefault();
+        if (loan != null) return loan.LenderId;
+        if (a.Debt > 0 && a.LenderId == b.Id) return b.Id;
+        if (b.Debt > 0 && b.LenderId == a.Id) return a.Id;
+        return null;
+    }
     /// <summary>The fact on the record a matter between two houses rests on, in words, or "" where none is kept.</summary>
     public static string RecordOf(World w, House a, House b, string matter) => matter switch
     {
@@ -91,8 +102,7 @@ public static partial class LadderSystem
     };
     /// <summary>The fight two houses have had, in words, or null: at war now, or the last battle between them.</summary>
     private static string? Fought(World w, House a, House b) =>
-        w.AtWar(a.Id, b.Id) ? "the two houses are at war, and ships have been taken"
-        : w.Battles.LastOrDefault(x => (x.AttackerId == a.Id && x.DefenderId == b.Id) || (x.AttackerId == b.Id && x.DefenderId == a.Id)) is { } fight ? $"the battle of {fight.Place} in year {fight.Year}" : null;
+        w.Battles.LastOrDefault(x => (x.AttackerId == a.Id && x.DefenderId == b.Id) || (x.AttackerId == b.Id && x.DefenderId == a.Id)) is { } fight ? $"the battle of {fight.Place} in year {fight.Year}" : null;
     /// <summary>A governor of one house whose ruling the other could appeal: one of the two governs a world, and both hold worlds. Null if none.</summary>
     private static string? Governed(World w, House a, House b)
     {
@@ -115,18 +125,21 @@ public static partial class LadderSystem
     public static List<Ground> Grounds(World w, House? plaintiff, House? defendant)
     {
         var list = new List<Ground>(); if (plaintiff == null || defendant == null || plaintiff.Id == defendant.Id || Heat(w, plaintiff, defendant) < QuarrelHeat) return list;
+        // a debt is sued over only by the house it is owed to, and the law leans to the lender (B8)
+        bool lends = CreditorOf(w, plaintiff, defendant) == plaintiff.Id;
         void Add(string matter, string record)
         {
             if (list.Any(g => g.Matter == matter)) return;
             string id = SuitId(w, plaintiff.Id, defendant.Id, matter); var (weight, stake) = Weigh(id);
-            list.Add(new Ground(matter, Matters.First(m => m.id == matter).says, record, weight, stake, Hash(id + ":right") % 2 == 0 ? plaintiff.Id : defendant.Id));
+            list.Add(new Ground(matter, Matters.First(m => m.id == matter).says, record, weight, stake, matter == "debt" ? plaintiff.Id : Hash(id + ":right") % 2 == 0 ? plaintiff.Id : defendant.Id));
         }
         if (SharedRegion(w, plaintiff.Id, defendant.Id) is { } region) Add("boundary", $"both houses hold worlds in {region}");
-        if (DebtBetween(w, plaintiff, defendant) is { } debt) Add("debt", debt);
+        if (lends && DebtBetween(w, plaintiff, defendant) is { } debt) Add("debt", debt);
         if (Tenure(w, plaintiff, defendant) is { } tenure) Add("contract", tenure);
         if (Kinship(w, plaintiff, defendant) is { } kin) Add("inheritance", kin);
-        if (w.AtWar(plaintiff.Id, defendant.Id)) Add("salvage", "the two houses are at war, and ships have been lost");
-        else if (w.Battles.LastOrDefault(x => (x.AttackerId == plaintiff.Id && x.DefenderId == defendant.Id) || (x.AttackerId == defendant.Id && x.DefenderId == plaintiff.Id)) is { } fight)
+        // only where a battle was fought between them: a war with no battle has no wreck and no prize (the playtest of 2026-12, politician W17:
+        // "the salvage of a wreck (the two houses are at war, and ships have been lost)" against a house that never had a ship)
+        if (w.Battles.LastOrDefault(x => (x.AttackerId == plaintiff.Id && x.DefenderId == defendant.Id) || (x.AttackerId == defendant.Id && x.DefenderId == plaintiff.Id)) is { } fight)
             Add("salvage", $"the battle of {fight.Place} in year {fight.Year}");   // the year it was fought, as the chronicle dates it (docs/PERSONA_PLAYTEST.md, round 1, A-10)
         // the kinds of case round 2 added (D-14), on their own grounds
         if (Fought(w, plaintiff, defendant) is { } taken) Add(Prize, taken);
@@ -134,7 +147,7 @@ public static partial class LadderSystem
         if (Heat(w, plaintiff, defendant) >= ViolenceHeat) Add(Violence, RecordOf(w, plaintiff, defendant, Violence));
         if (Governed(w, plaintiff, defendant) is { } governed) Add(AppealMatter, governed);
         // the standing quarrel is over something the two could quarrel over, and not what they went to law over lately (persona playtest E14)
-        var open = Fitting(w, plaintiff, defendant).Where(m => list.All(g => g.Matter != m) && Fresh(w, plaintiff.Id, defendant.Id, m)).ToList();
+        var open = Fitting(w, plaintiff, defendant).Where(m => list.All(g => g.Matter != m) && Fresh(w, plaintiff.Id, defendant.Id, m) && (m != "debt" || lends)).ToList();
         if (open.Count > 0) Add(open[(int)(Hash($"suit_{w.Turn}_{plaintiff.Id}_{defendant.Id}") % (uint)open.Count)], "the standing quarrel between the two heads");
         return list;
     }
@@ -183,7 +196,7 @@ public static partial class LadderSystem
     public static bool LatelyOver(World w, string houseId, string matter) => w.Counter(LawMatterKey(houseId, matter)) > w.Turn;
     /// <summary>What two houses could go to law over at all, in the order of <see cref="Matters"/>: a boundary only between houses that
     /// hold worlds in one region, a debt only where one owes the other (<see cref="DebtBetween"/>), an inheritance only where one of the
-    /// one house is of the other's blood, the salvage of a wreck only where the two have fought or are at war; a contract between any two.</summary>
+    /// one house is of the other's blood, the salvage of a wreck and a prize only where the two have fought a battle; a contract between any two.</summary>
     public static List<string> Fitting(World w, House a, House b)
     {
         var list = new List<string>();
@@ -191,7 +204,7 @@ public static partial class LadderSystem
         if (DebtBetween(w, a, b) != null) list.Add("debt");
         list.Add("contract");
         if (Kinship(w, a, b) != null) list.Add("inheritance");
-        bool fought = w.AtWar(a.Id, b.Id) || w.Battles.Any(x => (x.AttackerId == a.Id && x.DefenderId == b.Id) || (x.AttackerId == b.Id && x.DefenderId == a.Id));
+        bool fought = w.Battles.Any(x => (x.AttackerId == a.Id && x.DefenderId == b.Id) || (x.AttackerId == b.Id && x.DefenderId == a.Id));
         if (fought) list.Add("salvage");
         // the kinds round 2 added (D-14): a prize where they have fought, a charter where they share a region, violence where the quarrel
         // is hot enough for blood, an appeal where both hold worlds and one of them governs one
@@ -230,6 +243,8 @@ public static partial class LadderSystem
         var ground = Grounds(w, house, target).FirstOrDefault(g => g.Matter == matter); if (ground == null) return "there is no such ground between the two houses";
         if (FreshFrom(w, house.Id, target.Id, matter) is > 0 and var from) return $"your house and {target.Name} went to law over {ground.Says} lately: not again before year {from}";   // persona playtest E14
         if (Bench(w, house.Id, target.Id) == null) return "no praetor of a third house sits to hear it";
+        // a suit that cannot go the house's way is not offered as one that might (the playtest of 2026-12, politician C14: "0 in 100" and a live "Bring it")
+        if (SuitOdds(w, house, target, ground) is { chance: 0 } none) return $"as it stands it cannot go your way: the praetor is {none.why}";
         int fee = FeeOf(ground.Stake);
         if (house.Treasury.Credits < fee) return $"the filing fee is {Money.Credits(fee)} and the house has {Money.Held(house.Treasury)}";
         return house.Treasury.Influence >= BringClout ? null : $"needs {BringClout} clout and the house has {house.Treasury.Influence}";
@@ -434,6 +449,24 @@ public static partial class LadderSystem
         return house.Treasury.Credits >= FineCredits ? null : $"the fine is {Money.Credits(FineCredits)} and the house has {Money.Held(house.Treasury)}";
     }
 
+    /// <summary>A wrong the record holds twice, by the same person in the same words ("ruled against the law for a friend as praetor in year
+    /// 16, against House Morrow"), is answered once: when one is admitted or heard, the other is answered with it, and a charge waiting on it
+    /// lapses that day, the house told why (the playtest of 2026-12, veteran B8 and W31: a charge admitted and paid for in year 22 came back
+    /// in year 23 in the same words at 90 in 100, with an advocate hired for it, and was tried and let go).</summary>
+    public static void AnswerTwins(World w, OfficeCatalog offices, OfficeDeed d)
+    {
+        string says = DeedSays(w, offices, d);
+        foreach (var twin in w.OfficeRecord.Where(x => x.Id != d.Id && !x.Answered && x.CharacterId == d.CharacterId && DeedSays(w, offices, x) == says).ToList())
+        {
+            twin.Answered = true;
+            foreach (var open in w.Indictments.Where(x => x.DeedId == twin.Id && x.Outcome.Length == 0).ToList())
+            {
+                open.Outcome = Lapsed; string name = w.Char(open.AccusedId)?.Name ?? "one of the house";
+                w.Log($"The charge against {name} lapses: what was done has been answered for already.");
+                if (open.HouseId == w.Protagonist?.HouseId) w.Tell("info", $"The charge against {name} has lapsed and will not be heard: what was done has been answered for already.", "senate:ladder");
+            }
+        }
+    }
     /// <summary>The charge is admitted before it is heard: the fine is paid in full, the house loses less standing than a conviction
     /// would cost it, and there is no trial, no bar from office and no scandal.</summary>
     public static void Admit(World w, OfficeCatalog offices, Character head, Indictment c)
@@ -450,7 +483,7 @@ public static partial class LadderSystem
                 var finedTo = w.House(d.AgainstId) is { } wronged && wronged.Id != house.Id ? wronged : RegionSystem.CapitalHolder(w) is { } chair && chair.Id != house.Id ? chair : null;
                 if (finedTo != null) { finedTo.Treasury.Credits += FineCredits; Presentation.TurnStages.Note(w, finedTo, $"The fine {house.Name} paid, the charge admitted", FineCredits); }
             }
-            LegitimacyBook.Move(w, house, -AdmitLegitimacy, LegitimacyBook.Courts, "A charge admitted and the fine paid"); d.Answered = true; c.Outcome = Admitted; MoveTrust(w, 1); Shift(w, house, accuser, -AdmitRegard, RegardBook.Suit);
+            LegitimacyBook.Move(w, house, -AdmitLegitimacy, LegitimacyBook.Courts, "A charge admitted and the fine paid"); d.Answered = true; c.Outcome = Admitted; AnswerTwins(w, offices, d); MoveTrust(w, 1); Shift(w, house, accuser, -AdmitRegard, RegardBook.Suit);
             w.WorldCounters["charges_admitted"] = w.Counter("charges_admitted") + 1;
             LifeSystem.Note(w, who, LifeSystem.Disgrace, $"Admitted what {Pronoun.He(who)} did in office before it was heard, and the house paid for it.");
             Judged(w, "", c.AccuserId, house.Id, FineCredits, null, $"{who.Name} {DeedSays(w, offices, d)}: admitted before it was heard, and the fine paid", "charge");

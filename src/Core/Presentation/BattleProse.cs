@@ -70,6 +70,14 @@ public static class BattleProse
         : edge < 0 ? (outcome > 0 ? "edge_beaten" : $"{mine}<{theirs}")
         : $"{mine}={theirs}";
 
+    /// <summary>Whose card beat whose in a round, from the viewer's side. With neither, it says what decided the round instead, so it does not
+    /// read against the round's own line (the playtest of 2026-12, W6: "The round went your way ... Neither had the edge").</summary>
+    public static string EdgeSays(string ours, string theirs, int edge) =>
+        edge > 0 ? $"The edge was yours: {BattleTactics.Card(ours).Favours} beats {BattleTactics.Card(theirs).Favours}."
+        : edge < 0 ? $"The edge was theirs: {BattleTactics.Card(theirs).Favours} beats {BattleTactics.Card(ours).Favours}."
+        : ours == theirs ? $"Both played {BattleTactics.Card(ours).Favours}, and neither card beat the other: the round went by the dice and the weight of fire."
+        : $"Neither card beat the other: {BattleTactics.Card(ours).Favours} against {BattleTactics.Card(theirs).Favours} went by the dice and the weight of fire.";
+
     /// <summary>A round in a line or two of prose, from the viewer's side: what the cards did, as the round went, then the hulls lost and hit,
     /// by name. A side's "line" is said only where it played the line (G-04); a hull hit is said to keep her place, and one hit again to be hit
     /// again. <paramref name="myDamageBefore"/> and <paramref name="theirDamageBefore"/> are the damage each side carried into the round.</summary>

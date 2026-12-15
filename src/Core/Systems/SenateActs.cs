@@ -128,6 +128,15 @@ public static class SenateActs
     /// law, which forbids coin at elections, yes (persona playtest, round 2, D-12: "1,000 credits = one more vote's weight under a law that
     /// forbids coin at elections, with no warning on that button").</summary>
     public static bool CoinCanvassRecorded(World w) => Canvass(w) > 0;
+    /// <summary>What the law in force does with a canvass, said beside the buttons that pay for one: the strict law, the custom or free
+    /// coin, never what an Act moved would do (the playtest of 2026-12, I21: a motion's "a handsome one would not" was read as the law,
+    /// a handsome canvass paid for under the strict law, and charged).</summary>
+    public static string CanvassNowSays(World w)
+    {
+        int law = Canvass(w);
+        return law == 0 ? "The custom stands on canvassing: a lavish canvass is written on the record as votes bought, and a handsome or modest one is not."
+            : Presentation.PurseBook.Cap(LawName(w, CanvassLaw)) + " is in force: " + (law > 0 ? "a lavish canvass is forbidden, and a handsome one is written on the record as votes bought." : "no canvass is written on the record, however lavish.");
+    }
     /// <summary>The warning a canvass the law writes down carries, on every button that pays for one.</summary>
     public static string RecordedWarning => $"It goes on the record as votes bought: any house may charge it before a praetor, and one convicted loses the office and may not stand for {Counted.Years(LadderSystem.BarYears)}.";
 
@@ -406,7 +415,9 @@ public static class SenateActs
         int c = Math.Sign(next.Effects.GetValueOrDefault(CanvassLaw));
         if (bound && c != Math.Sign(cur.Effects.GetValueOrDefault(CanvassLaw)))
             parts.Add(c > 0 ? $"a lavish canvass ({Money.Credits(LadderSystem.CampaignCost(LadderSystem.Lavish))}) would be forbidden to your house, and a handsome one ({Money.Credits(LadderSystem.CampaignCost(LadderSystem.Handsome))}) written down as votes bought"
-                : c < 0 ? "no canvass your house paid for would be written down as votes bought, however lavish" : "a lavish canvass would be written down as votes bought, and a handsome one would not");
+                : c < 0 ? "no canvass your house paid for would be written down as votes bought, however lavish"
+                : Math.Sign(cur.Effects.GetValueOrDefault(CanvassLaw)) > 0 ? "a handsome canvass would no longer be written down as votes bought, as it is under the law in force; a lavish one still would"
+                : "a lavish canvass would be written down as votes bought, where now none is; a handsome one would not");   // what the Act would change from the law in force, said as a change (I21)
         if (bound && CornerTight(next) != CornerTight(cur) && w.Market != null)
             foreach (var g in w.Market.Goods.Values.Where(g => g.CornerHouse == h.Id && g.CornerPremium > 0).OrderBy(g => g.Id, StringComparer.Ordinal))
             {

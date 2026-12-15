@@ -299,15 +299,17 @@
                                 }
                             </div>
                         }
+                        </details>
                         @if (motionNow != null && senate.Motions.Def(motionNow.Kind) is { } wishDef)
                         {
-                            /* the houses you hold a province under, and what each wants of this motion (docs/PLAYTHROUGH.md, Medium, The Senate, P90) */
+                            /* the houses you hold a province under, and what each wants of this motion (docs/PLAYTHROUGH.md, Medium, The Senate, P90),
+                               open on the card and not folded away with the detail: a vote against one costs a step toward losing the province (the
+                               playtest of 2026-12, C12: "the vote panel never warned that the vote touched Harker") */
                             foreach (var ow in ProvinceSystem.Wishes(w, c.Holdings, motionNow, wishDef.Interest, wishDef.Target == "house", house.Id))
                             {
                                 <div class="sn-note warn" data-overlord-wish="@ow.over.Id"><Icon Name="castle" Tone="brass" Size="15" /><span>@ow.over.Name, which you hold @ow.province under, wants this @(ow.want > 0 ? "carried" : "thrown out"). Vote its way and its head thinks @SenateSystem.ObligeRegard the better of you@(ow.defied > 0 ? " and one of your votes against it is forgotten" : ""); vote the other way and it thinks @Math.Abs(SenateSystem.DefyRegard) the worse. @ProvinceSystem.BackRule(ow.defied, ow.bears)</span></div>
                             }
                         }
-                        </details>
                         @if (mo.Waverers.Length > 0) { <div class="sn-note" data-waverers="@mo.Id"><Icon Name="scales" Tone="brass" Size="15" /><span>@mo.Waverers</span></div> }   @* the houses a whip or a word could turn (C-02) *@
                         @if (mo.SoftWhips.Length > 0) { <div class="sn-note bad" data-soft-whips="@mo.Id"><Icon Name="scales" Tone="ember" Size="15" /><span>@mo.SoftWhips</span></div> }   @* a whip that may not hold says so before the count (round 3) *@
                         <div class="sn-tally" title="@($"For {mo.ForWeight}, against {mo.AgainstWeight}, by weight of seats, as the benches lean. It carries with more for it than against, of those who vote: an abstention counts for neither side.")">
@@ -885,7 +887,7 @@
                             <div class="sn-gives-earn ui-mute">@RankGives.Earned(t)</div>
                             @if (nextRung && petPath is { } pp)
                             {
-                                <div class="sn-acts"><Plate Label="Petition the Senate" Small="true" Icon="scroll-quill" Locked="@(!pp.Available)" Disabled="@(!pp.Available)" Tip="@(pp.Available ? pp.Tooltip : PathWhy(pp))" OnClick="() => AskPath(pp, s.NextTitle)" data-gives-petition="1"><Cost>@CostIcons(pp.Cost)</Cost></Plate></div>
+                                <div class="sn-acts"><Plate Label="@pp.Label" Small="true" Icon="scroll-quill" Locked="@(!pp.Available)" Disabled="@(!pp.Available)" Tip="@(pp.Available ? pp.Tooltip : PathWhy(pp))" OnClick="() => AskPath(pp, s.NextTitle)" data-gives-petition="1"><Cost>@CostIcons(pp.Cost)</Cost></Plate></div>
                             }
                         </div>
                     }
@@ -981,7 +983,9 @@
                 }
                 @if (cr.Active.Count == 0) { <EmptyState Icon="crisis" Text="No crisis is active." /> }
                 @if (cr.Causable.Count > 0) { <div class="ui-wstrip sn-strip flag"><Icon Name="crisis" Tone="brass" Size="18" /><span class="ui-wstrip-t"><b>Ripe to be lit,</b> by you or by a rival: @string.Join(", ", cr.Causable)</span></div> }
-                @if (m.GreatCrisis is { } gc) { <div class="sn-legit" title="How near the Reach is to the next stage of its great war. Before the war it rises each year by what is wrong with the Reach (the Orders tab lists what) and falls back when nothing is; once the war has begun it runs on, faster the more wars there are. The second figure is where the next stage begins."><Meter Label="Great war" Value="@gc.Clock" Max="@(Math.Max(1, gc.NextAt ?? Math.Max(gc.Clock, 1)))" Color="#b8452f" Text="@((gc.Resolved ? "resolved" : gc.Stage ?? "not yet") + " · " + gc.Clock + (gc.NextAt != null ? $" / {gc.NextAt}" : ""))" /></div> }
+                @if (m.GreatCrisis is { } gc) { <div class="sn-legit" title="How near the Reach is to the next stage of its great war. Before the war it rises each year by what is wrong with the Reach (the Orders tab lists what) and falls back when nothing is; once the war has begun it runs on, faster the more wars there are. The second figure is where the next stage begins."><Meter Label="Great war" Value="@gc.Clock" Max="@(Math.Max(1, gc.NextAt ?? Math.Max(gc.Clock, 1)))" Color="#b8452f" Text="@((gc.Resolved ? "resolved" : gc.Stage ?? "not yet") + " · " + gc.Clock + (gc.NextAt != null ? $" / {gc.NextAt}" : ""))" /></div>
+                    @* what feeds it this year and what it comes to, said under the meter (the playtest of 2026-12, D10: "Great war 75/150": nothing says what feeds it) *@
+                    @if (G.Turn!.GreatCrisis is { IsEmpty: false } gcNear) { <div class="sn-note" data-great-war-says><Icon Name="crisis" Tone="ember" Size="15" /><span>@gcNear.NearnessSays(w)</span></div> } }
                 </ChildContent>
             </Section>
         }
@@ -1226,8 +1230,9 @@
             : pr.TargetType is "house" or "nation" or "region" or "edict" && t.Length > 0 ? pr.Targets.FirstOrDefault(x => x.Id == t).Name ?? "" : "";
         // a commission names its office: "Move a Commission: House Serval as Speaker of the Senate?" (persona playtest, round 2, C-20)
         if (pr.NeedsOffice && pr.Offices?.FirstOrDefault(x => x.Id == (_office.GetValueOrDefault(kind) ?? "")) is { Id: not null } office && named.Length > 0) named += " as " + office.Name;
-        string f = ForecastSays(pr);
-        G.AskDo($"Move {Counted.A(pr.KindName.StartsWith("The ", StringComparison.Ordinal) ? pr.KindName[4..] : pr.KindName)}{(named.Length > 0 ? ": " + named : "")}?", $"It costs {pr.Influence} influence, spent as it is moved. " + (f.Length > 0 ? f : $"The vote is at the end of next year, year {w.Turn + 1}."), "Move it", cmd);
+        // the forecast is on the motion's row above it: the box says what it costs of what the house has, and when it is voted (the playtest of
+        // 2026-12, C1: the box repeated the forecast word for word)
+        G.AskDo($"Move {Counted.A(pr.KindName.StartsWith("The ", StringComparison.Ordinal) ? pr.KindName[4..] : pr.KindName)}{(named.Length > 0 ? ": " + named : "")}?", SenateSystem.MoveCostSays(pr.Influence, G.Ctx.PoolsOf(w.ProtagonistId).Influence, w.Turn + 1), "Move it", cmd);
     }
     /* the refusal for the house, region or nation chosen in the form, not for whichever the list happened to begin with */
     private string? TargetRefusal(MotionProposal pr)

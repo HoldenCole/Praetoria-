@@ -67,8 +67,8 @@ public sealed partial class FleetSystem
     public const int LosingLead = 4;
 
     /// <summary>The losing side of a house war sues sooner (round 2, H-10: "a war for one world should end in two to four years when one side
-    /// commits"): from the war's second year, a house <see cref="LosingLead"/> or more behind in its score (two battles lost, or a world
-    /// taken and a battle), with no more hulls than the other, has had enough. Against the player's house its envoy sues (NpcAi); between two
+    /// commits"): from the war's second year, a house <see cref="LosingLead"/> or more behind in its score (two small battles lost, one that
+    /// cost it three hulls or more, or a world taken and a battle), with no more hulls than the other, has had enough. Against the player's house its envoy sues (NpcAi); between two
     /// other houses the war ends on the customary terms (<see cref="EndLostWars"/>). The civil war and a war for the throne end their own way.</summary>
     public static bool Losing(World w, War war, string houseId) =>
         w.Turn - war.Since >= 1 && war.Lead(houseId) <= -LosingLead && !war.Civil && StrengthOf(w, houseId) <= StrengthOf(w, war.Other(houseId))

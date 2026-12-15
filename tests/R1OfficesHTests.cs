@@ -343,16 +343,16 @@ public class R1OfficesHTests
         foreach (var c in w.LivingCharacters().Where(c => c.HouseId == them.Id)) { c.Skills["law"] = 1; c.Skills["oratory"] = 1; }
         var suit = Against(w, mine, them, judge, LadderSystem.Doubtful, rightIsMine: false, stake: 10);
         Assert.Equal("The law is doubtful. If anything it leans against you.", LadderSystem.LawFor(w, suit, mine.Id));
-        Assert.StartsWith("If the praetor rules on the law, you pay", LadderSystem.RuledSays(w, suit, mine.Id));
+        Assert.StartsWith("The law is doubtful, so a praetor who goes by it brings the two houses to terms: you pay", LadderSystem.RuledSays(w, suit, mine.Id));   // terms, not the whole (the playtest of 2026-12, politician I6)
         var weak = Person(w, mine, "weak"); weak.Skills["law"] = 1; weak.Skills["oratory"] = 0;
         LadderSystem.SendPleader(w, me, suit, weak);
         Assert.EndsWith("Test weak pleads it with law and oratory 1; it would take 4 to turn it.", LadderSystem.LawFor(w, suit, mine.Id));
-        Assert.StartsWith("If the praetor rules on the law, you pay", LadderSystem.RuledSays(w, suit, mine.Id));
+        Assert.StartsWith("The law is doubtful, so a praetor who goes by it brings the two houses to terms: you pay", LadderSystem.RuledSays(w, suit, mine.Id));   // terms, not the whole (the playtest of 2026-12, politician I6)
         var able = Person(w, mine, "able"); able.Skills["law"] = 5; able.Skills["oratory"] = 2;
         LadderSystem.SendPleader(w, me, suit, able);
         Assert.True(LadderSystem.PleaderTurns(w, suit, mine.Id));
         Assert.EndsWith("With Test able pleading (law and oratory 7 against 2), it turns your way at the hearing.", LadderSystem.LawFor(w, suit, mine.Id));
-        Assert.Equal($"With the law turned, if the praetor rules on it, {them.Name} pays you {Money.Credits(10)}.", LadderSystem.RuledSays(w, suit, mine.Id));   // the pleader named once, in the sentence before (round 3)
+        Assert.Equal($"The law is doubtful, so a praetor who goes by it brings the two houses to terms: {them.Name} pays you {LadderSystem.HalfSays(suit)} credits, with the law turned.", LadderSystem.RuledSays(w, suit, mine.Id));   // the pleader named once, in the sentence before (round 3); terms, not the whole (politician I6)
     }
 
     // ---------------- H-17: the richer house, named ----------------
@@ -414,11 +414,14 @@ public class R1OfficesHTests
         var (tc, w, me, mine, ctx, them, _) = Quarrel();
         mine.Debt = 0; them.Debt = 0; w.HouseLoans.Clear();
         Assert.Null(LadderSystem.DebtBetween(w, mine, them)); Assert.DoesNotContain("debt", LadderSystem.Fitting(w, mine, them));
-        w.HouseLoans.Add(new HouseLoan { LenderId = them.Id, BorrowerId = mine.Id, Lent = 30, Owed = 21, Since = 4 });
-        string debt = $"{mine.Name} borrowed {Money.Credits(30)} of {them.Name} in year 4, and owes {Money.Credits(21)} still";
+        // the house lent to sues over it, never the one that owes (the playtest of 2026-12, dynast B8: "Sue them over the debt" offered
+        // to the borrower, the law with it): here your house lent, and brings it
+        w.HouseLoans.Add(new HouseLoan { LenderId = mine.Id, BorrowerId = them.Id, Lent = 30, Owed = 21, Since = 4 });
+        string debt = $"{them.Name} borrowed {Money.Credits(30)} of {mine.Name} in year 4, and owes {Money.Credits(21)} still";
         Assert.Equal(debt, LadderSystem.DebtBetween(w, mine, them)); Assert.Equal(debt, LadderSystem.DebtBetween(w, them, mine));
         Assert.Contains("debt", LadderSystem.Fitting(w, mine, them));
         Assert.Equal(debt, LadderSystem.Grounds(w, mine, them).Single(g => g.Matter == "debt").Record);
+        Assert.DoesNotContain(LadderSystem.Grounds(w, them, mine), g => g.Matter == "debt");
         Assert.True(tc.Executor.TryExecute(new BringSuitCommand(me.Id, them.Id, "debt", Offices), ctx), new BringSuitCommand(me.Id, them.Id, "debt", Offices).Refusal(ctx));
         var suit = LadderSystem.SuitsNaming(w, mine.Id).Single();
         Assert.Equal(debt, suit.Record); Assert.Equal($"a debt ({debt})", LadderSystem.MatterOf(suit));

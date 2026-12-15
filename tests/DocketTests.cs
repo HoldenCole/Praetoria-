@@ -98,9 +98,13 @@ public class DocketTests
             Assert.NotEqual("", g.Says); Assert.NotEqual("", g.Record); Assert.InRange(g.Weight, LadderSystem.Doubtful, LadderSystem.Plain); Assert.Contains(g.Stake, new[] { 5, 10, 15 });
             Assert.Contains(g.RightId, new[] { mine.Id, them.Id }); Assert.Contains(g.RightId == mine.Id ? "with you" : "against you", LadderSystem.LawOn(g, mine.Id));
         }
-        // what the world records between the two adds grounds: a war (a wreck to salvage), a debt, one of the blood in the other house
+        // what the world records between the two adds grounds: a battle (a wreck to salvage, a prize), a debt, one of the blood in the other house;
+        // a war with no battle in it has no wreck and no prize (the playtest of 2026-12, politician W17)
         w.Wars.Add(new War { HouseA = mine.Id, HouseB = them.Id, Since = w.Turn });
-        Assert.Contains(LadderSystem.Grounds(w, mine, them), g => g.Matter == "salvage" && g.Record.Contains("at war")); w.Wars.RemoveAll(x => x.Between(mine.Id, them.Id));
+        Assert.DoesNotContain(LadderSystem.Grounds(w, mine, them), g => g.Matter is "salvage" or LadderSystem.Prize);
+        w.Battles.Add(new BattleRecord { Place = "Tessaly", AttackerId = them.Id, DefenderId = mine.Id, Turn = w.Turn });
+        Assert.Contains(LadderSystem.Grounds(w, mine, them), g => g.Matter == "salvage" && g.Record == $"the battle of Tessaly in year {Math.Max(1, w.Turn - 1)}");
+        w.Wars.RemoveAll(x => x.Between(mine.Id, them.Id)); w.Battles.Clear();
         them.Debt = 12; them.LenderId = mine.Id; Assert.Contains(LadderSystem.Grounds(w, mine, them), g => g.Matter == "debt" && g.Record.Contains(them.Name + " owes")); them.Debt = 0; them.LenderId = "";
         var cousin = Person(w, them, "cousin"); cousin.BornHouseId = mine.Id; Assert.Contains(LadderSystem.Grounds(w, mine, them), g => g.Matter == "inheritance" && g.Record.Contains(cousin.Name));
         if (w.HoldingsOf(mine.Id).FirstOrDefault(h => h.IsPlanet) is { } world && w.Galaxy?.System(world.SystemId)?.RegionId is { Length: > 0 })
@@ -216,10 +220,12 @@ public class DocketTests
         Assert.Contains("and your counter-suit", Docket.Of(w, Offices, mine.Id).Single().Title);
         // its own suit is not countered
         var own = Against(w, mine, them, judge); own.PlaintiffId = mine.Id; Assert.Contains("your own suit", Cmd(me.Id, own.Id).Refusal(ctx)); w.OfficeWork.Remove(own);
-        // heard: an upright praetor rules on the law, and the house that sued pays twice what it asked
+        // heard: an upright praetor rules on the law as he reads it (the other way one time in four where it is arguable: the playtest of
+        // 2026-12), and whichever house loses pays twice what was asked
         mine.Treasury.Credits = 100; them.Treasury.Credits = 100; LadderSystem.Tick(w, Offices, Content.Policies);
-        Assert.Equal(LadderSystem.Law, suit.Choice); Assert.Equal(mine.Id, suit.WinnerId); Assert.Contains(w.Judgments, j => j.WinnerId == mine.Id && j.LoserId == them.Id && j.Sum == 20);
-        Assert.True(w.HasFlag("case_won")); Assert.False(w.HasFlag(LadderSystem.SuitWonFlag));
+        bool crossed = LadderSystem.ReadOtherWay(suit); string won = crossed ? them.Id : mine.Id, lost = crossed ? mine.Id : them.Id;
+        Assert.Equal(LadderSystem.Law, suit.Choice); Assert.Equal(won, suit.WinnerId); Assert.Contains(w.Judgments, j => j.WinnerId == won && j.LoserId == lost && j.Sum == 20);
+        Assert.Equal(!crossed, w.HasFlag("case_won")); Assert.False(w.HasFlag(LadderSystem.SuitWonFlag));
     }
 
     private static (TurnController tc, World w, Character me, House mine, CommandContext ctx, House accuser, Character judge, Character kin, OfficeDeed deed, Indictment charge) Charged(string nature = "Just", params string[] kinNature)
@@ -435,5 +441,83 @@ public class DocketTests
         }
         Assert.True(brought > 0, "in three sagas of fourteen years the house never had a quarrel it could take to law");
         Assert.True(heard > 0, "no suit the house brought was ever heard, settled or lapsed");
+    }
+
+    // ---------------- the playtest of 2026-12 (I2, D1, D5, W2): a suit is a gamble ----------------
+
+    [Fact]
+    public void A_suit_before_an_upright_praetor_is_a_gamble_by_the_weight_of_the_law_and_the_odds_say_why()
+    {
+        var (_, w, _, mine, _, them, judge) = Quarrel(); Unskilled(w, mine); Unskilled(w, them);
+        foreach (var (weight, chance) in new[] { (LadderSystem.Plain, 90), (LadderSystem.Arguable, 75), (LadderSystem.Doubtful, 60) })
+        {
+            var b = Against(w, mine, them, judge, weight); var (odds, why) = LadderSystem.SuitOdds(w, b, mine.Id);
+            Assert.Equal(chance, LadderSystem.ReadChance(b)); Assert.Equal(chance, odds); Assert.Equal(100 - chance, LadderSystem.SuitOdds(w, b, them.Id).chance);
+            Assert.Equal("upright, and " + (weight == LadderSystem.Doubtful ? "brings the two houses to terms as the law leans" : "rules on the law") + ": " + LadderSystem.ReadSays(b), why);
+        }
+        // a loyal praetor finds for the house his own thinks the better of three times in four, and otherwise rules on the law
+        judge.NatureTraits.Clear(); judge.NatureTraits.Add("Loyal");
+        var c = Against(w, mine, them, judge); var (loyal, loyalWhy) = LadderSystem.SuitOdds(w, c, mine.Id);
+        Assert.StartsWith("partial three times in four: finds for ", loyalWhy); Assert.EndsWith(", and otherwise rules on the law: " + LadderSystem.ReadSays(c), loyalWhy);
+        Assert.Equal(loyalWhy.Contains("finds for your house") ? (75 * 100 + 25 * 75) / 100 : 25 * 75 / 100, loyal);
+        Assert.InRange(loyal, 1, 99);
+        // one partial one time in three is said as such, never as "the praetor is rules on the law, or for a friend"
+        judge.NatureTraits.Clear(); judge.NatureTraits.Add("Proud");
+        foreach (var friendly in new[] { true, false })
+        {
+            Hate(w, them, w.House(judge.HouseId)!, friendly ? -50 : 50);
+            string says = LadderSystem.SuitOdds(w, c, mine.Id).why;
+            Assert.StartsWith("partial one time in three: finds for ", says); Assert.DoesNotContain("either is the same house", says); Assert.DoesNotContain("praetor is rules", says);
+        }
+    }
+
+    [Fact]
+    public void An_upright_praetor_reads_the_law_the_other_way_as_often_as_its_weight_says_and_the_year_says_so()
+    {
+        var (_, w, _, mine, _, them, judge) = Quarrel(); Unskilled(w, mine); Unskilled(w, them); them.Treasury.Credits = 100;
+        OfficeBusiness Suit(bool otherWay)
+        {
+            for (int i = 0; ; i++)
+            {
+                var b = new OfficeBusiness { Id = "case_read_" + i, RungId = LadderSystem.Praetor, HolderId = judge.Id, Kind = LadderSystem.Case, Turn = w.Turn - 1, HouseA = them.Id, HouseB = mine.Id,
+                    RightId = mine.Id, Matter = "debt", Weight = LadderSystem.Plain, Stake = 5, Held = true, PlaintiffId = them.Id };
+                if (LadderSystem.ReadOtherWay(b) == otherWay) { w.OfficeWork.Add(b); return b; }
+            }
+        }
+        var straight = Suit(false); var crossed = Suit(true); int lines = w.History.Count;
+        Year(w);
+        Assert.Equal(mine.Id, straight.WinnerId); Assert.Equal(LadderSystem.Law, straight.Choice);
+        Assert.Equal(them.Id, crossed.WinnerId); Assert.Equal(LadderSystem.Law, crossed.Choice);   // on the law as he reads it: no ruling against it, no appeal
+        Assert.Single(w.History.Skip(lines), h => h.Text.Contains("reads the law in the suit over") && h.Text.Contains("it was thought to lean to " + mine.Name + ", and he finds it with " + them.Name));
+    }
+
+    [Fact]
+    public void The_bench_draws_a_house_into_a_suit_against_yours_only_when_it_stands_to_win_it()
+    {
+        int drawn = 0, spared = 0;
+        for (int i = 0; i < 12; i++)
+        {
+            var (_, w, _, mine, _, them, judge) = Quarrel(); w.Magistrates.Clear();
+            var bench = Person(w, w.House(judge.HouseId)!, "judge_" + i, "Just"); Sit(w, bench);
+            LadderSystem.Tick(w, Offices, Content.Policies);
+            var suit = LadderSystem.SuitsNaming(w, mine.Id).SingleOrDefault();
+            if (suit == null) { spared++; continue; }
+            drawn++; Assert.Equal(them.Id, suit.PlaintiffId);
+            Assert.Equal(them.Id, suit.RightId); Assert.True(LadderSystem.SuitOdds(w, suit, them.Id).chance >= 50);   // before an upright praetor, only with the law on its side
+        }
+        Assert.True(drawn > 0, "the bench drew no suit at all"); Assert.True(spared > 0, "the bench drew every suit, whoever the law was with");
+    }
+
+    [Fact]
+    public void A_house_pays_terms_only_when_it_stands_to_lose_and_the_refusal_says_its_odds()
+    {
+        var (_, w, me, mine, _, them, judge) = Quarrel(); Unskilled(w, mine); Unskilled(w, them); them.Treasury.Credits = 100;
+        // doubtful law with the house before an upright praetor: 60 in 100 yours, so they would come to terms (it was refused as doubtful)
+        var b = Against(w, mine, them, judge, LadderSystem.Doubtful);
+        Assert.Null(LadderSystem.SettleRefusal(w, me, b));
+        // before a praetor for sale, they the richer: theirs more often than not, and they would rather be heard than pay
+        judge.NatureTraits.Clear(); judge.NatureTraits.Add("Ruthless"); them.Treasury.Credits = mine.Treasury.Credits + 500;
+        int theirs = 100 - LadderSystem.SuitOdds(w, b, mine.Id).chance; Assert.True(theirs >= 50);
+        Assert.Equal($"{them.Name} would rather be heard than pay: as it stands, {SchemeSystem.In100(theirs)} that it goes its way", LadderSystem.SettleRefusal(w, me, b));
     }
 }

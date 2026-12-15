@@ -130,6 +130,7 @@
                             <i class="ui-mute" title="@(whyEmpty.Length > 0 ? whyEmpty + ". " : "")Nobody holds it until the next count.">and @Counted.Of(rung.Seats - holders.Count, "seat") empty@(whyEmpty.Length > 0 ? ": " + whyEmpty : "")</i>
                         }
                     </div>
+                    @if (ours.Count > 0) { <div class="sn-note" data-canvass-law><Icon Name="tied-scroll" Tone="brass" Size="15" /><span>@SenateActs.CanvassNowSays(w)</span></div> }   @* the law in force, beside the buttons that pay (the playtest of 2026-12, I21) *@
                     @foreach (var cd in ours)
                     {
                         var x = w.Char(cd.CharacterId); if (x == null) continue; string xid = x.Id; var back = new LadderCommand(pid, LadderCommand.Back, xid, string.Empty, offices).Refusal(G.Ctx);
@@ -239,7 +240,7 @@
     private static string RungIcon(string rung) => rung switch { "quaestor" => "abacus", "aedile" => "build", "praetor" => "scales", _ => "stairs-goal" };
     /// <summary>What a canvass buys, and the law's risk on it as the law now stands (persona playtest, round 2, D-12: under the strict law the
     /// handsome canvass is written down too, and the lavish forbidden).</summary>
-    private static string FundTip(World w, string size) => "Out of the treasury: " + LadderSystem.CampaignVotes(size) + " votes at the count in all, besides what speaking for them does." + (SenateActs.CanvassRecorded(w, size) ? " " + SenateActs.RecordedWarning : "");
+    private static string FundTip(World w, string size) => "Out of the treasury: " + LadderSystem.CampaignVotes(size) + " votes at the count in all, besides what speaking for them does." + (SenateActs.CanvassRecorded(w, size) ? " " + SenateActs.RecordedWarning : "") + " " + SenateActs.CanvassNowSays(w);
     private static string AskDown(Character x) => $"It is {Pronoun.His(x)} name. If {Pronoun.He(x)} {Pronoun.Is(x)} loyal {Pronoun.He(x)} will take it down; if wilful {Pronoun.He(x)} will not, and either way {Pronoun.He(x)} will think less of you.";
     private static string You(string s) => s.Replace("they have laid their work down", "you have laid your work down").Replace("they have", "you have").Replace("they must", "you must").Replace("they command", "you command").Replace("they were", "you were");
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];

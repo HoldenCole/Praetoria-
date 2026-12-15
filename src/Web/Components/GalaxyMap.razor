@@ -338,10 +338,16 @@
                     }
                     @if (owner != null && owner.Id != playerHouse)
                     {
-                        var dw = new DeclareWarCommand(pid, owner.Id, c.Fleets);
+                        var dw = new DeclareWarCommand(pid, owner.Id, c.Fleets); bool atWar = w.AtWar(playerHouse, owner.Id);
                         <Section Title="@("With " + owner.Name)" Class="mw-deal">
+                            @* at war, the card says so and where the taking of each world here stands, and offers no declaration (the playtest of 2026-12, C3) *@
+                            @if (atWar)
+                            {
+                                var standing = w.Wars.FirstOrDefault(x => x.Between(playerHouse, owner.Id)); var worldsHere = w.Holdings.Values.Where(x => x.IsPlanet && x.OwnerId == owner.Id && x.SystemId == sel.SystemId).OrderBy(x => x.Id, StringComparer.Ordinal).ToList();
+                                <WarnStrip Icon="crossed-sabres" Lead="@($"At war with {owner.Name}.")" data-at-war-here="@owner.Id">@(standing != null ? WarLedger.Standing(w, standing, playerHouse).Replace($"At war with {owner.Name} since", "Since") : "")@foreach (var x in worldsHere) { <span> @x.Name: @FleetSystem.SiegeNow(w, x, playerHouse)</span> }</WarnStrip>
+                            }
                             <div class="mw-acts">
-                                <Plate Label="@($"Declare war on {owner.Name}")" Icon="crossed-sabres" Locked="@(!dw.CanExecute(ctx))" Need="Already at war, or no influence" CostIcon="influence_pool" CostText="2" Tip="@($"War with {owner.Name}. It costs 2 influence.")" OnClick="() => G.AskWar(owner.Id, sel.SystemId)" Class="opt" />
+                                @if (!atWar) { <Plate Label="@($"Declare war on {owner.Name}")" Icon="crossed-sabres" Locked="@(!dw.CanExecute(ctx))" Need="@(dw.Refusal(ctx) is { } dwNo ? char.ToUpperInvariant(dwNo[0]) + dwNo[1..] : "")" CostIcon="influence_pool" CostText="2" Tip="@($"War with {owner.Name}. It costs 2 influence.")" OnClick="() => G.AskWar(owner.Id, sel.SystemId)" Class="opt" /> }
                                 @if (G.Court().Reclaims?.FirstOrDefault(r => r.HoldingId == planet?.Id) is { } rc) { <Plate Label="@($"Buy {rc.HoldingName} back")" Icon="coins-pile" Locked="@(rc.Refusal != null)" Need="@(rc.Refusal ?? "")" CostIcon="credits" CostText="@Money.Show(rc.Price)" Tip="@($"Buy {rc.HoldingName} back from {rc.FreeHouseName} for {Money.Show(rc.Price)} credits")" OnClick="() => G.Execute(new ReclaimFreeholdCommand(pid, rc.HoldingId))" Class="opt" /> }
                             </div>
                         </Section>

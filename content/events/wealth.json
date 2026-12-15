@@ -1417,6 +1417,12 @@
           "id": "keep_it_and_remember",
           "effects": [
             {
+              "type": "setCharFlag",
+              "role": "giver",
+              "flag": "favour_it_asked_kept",
+              "value": true
+            },
+            {
               "type": "adjustRelationship",
               "from": "giver",
               "to": "self",

@@ -57,7 +57,8 @@ public static partial class LadderSystem
 
     public static void Chair(World w, Character actor, Motion m, string what, string says)
     {
-        var house = w.House(actor.HouseId); bool ours = actor.HouseId == w.Protagonist?.HouseId || m.ProposerHouseId == w.Protagonist?.HouseId || m.TargetId == w.Protagonist?.HouseId;
+        var house = w.House(actor.HouseId); bool ours = actor.HouseId == w.Protagonist?.HouseId || m.ProposerHouseId == w.Protagonist?.HouseId || m.TargetId == w.Protagonist?.HouseId
+            || (w.Protagonist?.HouseId is { } mine && m.Declared.ContainsKey(mine));   // a motion the player declared on: the chronicle says why the count moved from the forecast (I27)
         if (what == HoldMotion)
         {
             HoldOver(w, m, house); w.WorldCounters[HeldKey] = w.Turn;

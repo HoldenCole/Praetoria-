@@ -159,7 +159,7 @@ public sealed record MotionCard(string Id, string KindId, string KindName, strin
   public bool Decides { get; init; }
   /// <summary>What the card says of how near it is, for one who has not declared: "It is close: your vote may decide it." only when the
   /// count is close and your vote turns it (persona playtest E8: said of a count of 91 to 50).</summary>
-  public string NearSays => !Open ? "" : Narrow && Decides ? "It is close: your vote may decide it." : Narrow ? "It is close, though your vote alone would not turn it."
+  public string NearSays => !Open ? "" : Narrow && Decides ? "It is close: your vote may decide it." : Narrow ? "It is close, though your vote, and the houses that follow it, would not turn it."
       : Decides ? "It is not close, but your house's weight could still turn it." : "";
   /// <summary>The year it was counted or struck, as the top bar named that year (persona playtest, round 1, C-07: "voted at the end of
   /// year 2, shown as year 1"); the year it was moved while it is open.</summary>
@@ -529,7 +529,9 @@ public static class CourtProjection
                 paths.Add(new PathOption("seize", "Seize it by force", SeizeSays(w, house), sz)
                 { Cost = "2 treasury actions and 1 agent", Refusal = sz ? null : Why(prog.SeizeRefusal(w, p.Id), false, "2 treasury actions and 1 agent this year"), Confirm = $"The house takes the rank of {rung} by force. Its legitimacy stays where it is, so the rank stands above what the house is thought to deserve, and every house fears it the more. One rung a year." });
                 bool voted = prog.Voted(next);
-                paths.Add(new PathOption("petition", voted || !w.IsImperium ? "Petition the Senate" : "Petition the throne", voted ? "By merit: the petition goes before the Senate, which votes on it at the end of next year. The house rises only if it is carried. It gives no legitimacy." : "By merit: granted to a house thought to deserve it. It gives no legitimacy.", pt)
+                // a rank the Senate does not vote on is asked for, and granted, without a vote: the button does not promise one (the playtest of
+                // 2026-12, politician W6: "Petition the Senate" granted at once with no vote)
+                paths.Add(new PathOption("petition", voted ? "Petition the Senate" : w.IsImperium ? "Petition the throne" : "Ask for it by merit", voted ? "By merit: the petition goes before the Senate, which votes on it at the end of next year. The house rises only if it is carried. It gives no legitimacy." : "By merit: granted to a house thought to deserve it. It gives no legitimacy.", pt)
                 {
                     Cost = "2 influence", Refusal = pt ? null : Why(prog.PetitionRefusal(w, p.Id), false, "2 influence"),
                     Confirm = voted ? $"The house's petition for the rank of {rung} goes before the Senate. It is voted at the end of next year like any motion: the houses may be lobbied until then, and the house rises only if it is carried. Thrown out, the house may ask again in {Counted.Years(ProgressionSystem.AskAgainYears - 1)} after the vote. Its legitimacy stays as it is either way."

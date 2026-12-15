@@ -675,7 +675,7 @@ public sealed partial class FleetSystem
         if (next != null && (next.Id == c.Id || Captive(next))) next = null;
         double was = CommandFactor(c), now = next != null ? CommandFactor(next) : 0.85;
         s.Command *= Math.Clamp(now / was, CommandFloor, 1.0);
-        s.Tactics = next?.Skill("tactics") ?? 0; if (next == null) s.Unled = true;
+        s.Tactics = next?.Skill("tactics") ?? 0; s.NowId = next?.Id ?? ""; if (next == null) s.Unled = true;
         // with no hull left there is no one to fight on (the reader of science fiction's S-10)
         said.Add(s.Left <= 0 ? $"{c.Name} is {(s.Killed ? "killed" : "wounded")} as the last of the line is lost."
             : $"{c.Name} is {(s.Killed ? "killed" : "wounded")}{(next != null ? $", and {next.Name} has the command" : ", and the captains fight on without a commander")}.");
@@ -861,6 +861,7 @@ public sealed partial class FleetSystem
             AttackerPrizes = prizesTaken.GetValueOrDefault(attacker), DefenderPrizes = prizesTaken.GetValueOrDefault(defender), Plunder = plunder,
             AttackerNames = b.Attacker.Names.ToList(), DefenderNames = b.Defender.Names.ToList(), AttackerClasses = b.Attacker.Classes.ToList(), DefenderClasses = b.Defender.Classes.ToList(),
             FellBackTo = back.To, FellBackPlace = back.Place, FellBackJumps = back.Jumps, FellBackWhen = back.When, Sheltered = back.Shelter, LeftBehind = leftBehind,
+            AttackerCommanderId = b.Attacker.CommanderId, DefenderCommanderId = b.Defender.CommanderId,
             ChanceWhy = string.Join("\n", ChanceWorking(w, b, ourBattle ? player! : attacker)) };
         // one count of hulls lost on every screen: sunk in the rounds and scattered after, said the same way (the war gamer's W-3)
         w.Log(rec.DrewOff(loser)
@@ -876,7 +877,7 @@ public sealed partial class FleetSystem
         w.WorldCounters[BattlesCounter] = w.Counter(BattlesCounter) + 1;
         if (!drewOff && w.House(winner) is { } victor && !World.Outsider(victor.Id)) victor.Glory = Math.Min(12, victor.Glory + 1);   // a victory is talked about (docs/REPUBLIC.md stage 3)
         var scored = w.Wars.FirstOrDefault(x => x.Between(attacker, defender));
-        if (scored != null) { WarLedger.Battle(w, scored, winner, winnerLosses, loserLosses + scattered, rec, drewOff ? 1 : 2); scored.LastBattleTurn = w.Turn; }   // raiders have no war to score; the war's page writes it with its names and the score after it (round 2, H-01)
+        if (scored != null) { WarLedger.Battle(w, scored, winner, winnerLosses, loserLosses + scattered, rec, WarLedger.BattlePoints(drewOff, rec.LostBy(loser))); scored.LastBattleTurn = w.Turn; }   // raiders have no war to score; the war's page writes it with its names and the score after it (round 2, H-01)
         if (ourBattle)
         {
             w.WorldFlags.Add(BattleFoughtFlag); w.WorldCounters["mark:" + BattleFoughtFlag] = w.Turn;   // news for this year and the next, not for ever (round 3: "The Butcher's Bill" four years late)

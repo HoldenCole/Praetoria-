@@ -378,15 +378,20 @@ public static partial class YearMoments
         string text = fought.Count == 1
             ? $"Your {Counted.Hulls(ours(big, true))} met {theirs(big, true)} of {foeName} at {big.Place}, and {(good ? "carried the day" : "were beaten")}. You lost {Counted.NoneOr(ours(big, false))}, they lost {Counted.NoneOr(theirs(big, false))}.{stands}"
             : $"At {string.Join(", ", fought.Select(b => b.Place).Distinct().Take(3))}: {tally}. You lost {Counted.HullsLost(ourLost)} and sank {Counted.NoneOr(theirLost)}.{stands}";
-        var admiral = w.Fleets.Values.Where(f => f.OwnerId == house.Id && f.SystemId == big.SystemId).Select(f => w.Char(f.AdmiralId)).FirstOrDefault(c => c is { Alive: true });
-        var foeLead = w.Fleets.Values.Where(f => f.OwnerId == foeId && f.SystemId == big.SystemId).Select(f => w.Char(f.AdmiralId)).FirstOrDefault(c => c is { Alive: true }) ?? (foe != null ? Economy.HeadOf(w, foe) : null);
-        var lead = admiral != null && admiral.Id != head.Id ? Lead(admiral, Join(Tie(w, head, admiral), "your admiral")) : Lead(head, "you");
+        // who led each line into it, as the battle wrote it down: a levy's own commander, whose fleet may be sunk by now (the playtest of
+        // 2026-12, I13: "You commanded your line" of a battle the head was a world away from); else whoever commands there now
+        bool recorded = big.AttackerCommanderId.Length + big.DefenderCommanderId.Length > 0;   // a record that says who led: with nobody for the house, its captains fought it
+        Character? Led(string houseId) => recorded ? (big.CommanderOf(houseId) is { Length: > 0 } id ? w.Char(id) : null)
+            : w.Fleets.Values.Where(f => f.OwnerId == houseId && f.SystemId == big.SystemId).Select(f => w.Char(f.AdmiralId)).FirstOrDefault(c => c is { Alive: true });
+        var admiral = Led(house.Id);
+        var foeLead = Led(foeId) ?? (foe != null ? Economy.HeadOf(w, foe) : null);
+        var lead = admiral != null && admiral.Id != head.Id ? Lead(admiral, Join(Tie(w, head, admiral), admiral.HouseId == house.Id ? "your admiral" : "of " + (w.House(admiral.HouseId)?.Name ?? "another house") + ", in command of your line")) : Lead(head, "you");
         var around = foeLead != null ? new[] { new MomentFace(foeLead.Id, foe != null && Economy.HeadOf(w, foe)?.Id == foeLead.Id ? "head of " + foeName : "admiral of " + foeName) } : Array.Empty<MomentFace>();
         list.Add(new Moment(Battle, "battle:" + w.Turn, good ? BattleWon : BattleLost, good ? "A victory" : "A defeat", title, text, good ? "Well fought" : "Bear it", "crossed-sabres",
             lead, around, foeId, "", YearInBrief.War, good ? "good" : "warn",
             $"The battle of {big.Place}: {(good ? "won against" : "lost to")} {foeName}.", "military:battles")
         {
-            Why = BattleWhy(w, head, big, house.Id, admiral, foeLead, foe != null && Economy.HeadOf(w, foe)?.Id == foeLead?.Id),
+            Why = BattleWhy(w, head, big, house.Id, admiral, foeLead, foe != null && Economy.HeadOf(w, foe)?.Id == foeLead?.Id, unled: admiral == null && recorded),
             Figures = Figs(("your hulls", ours(big, true).ToString()), ("theirs", theirs(big, true).ToString()), ("you lost", ourLost.ToString()), ("they lost", theirLost.ToString())),
         });
     }
@@ -394,9 +399,10 @@ public static partial class YearMoments
     /// <summary>A battle in words (round 2, B-04: "the battle's prose (the Bold burning) does not reach the banner"; B-08: "their admiral
     /// Vibia Severin (the woman who called me a clerk's child; the game does not say so)"): who led each line, the enemy's with the biggest
     /// reason between you, and the line that told: the hull left burning, a commander struck down, where the beaten went.</summary>
-    public static string BattleWhy(World w, Character head, BattleRecord b, string mine, Character? admiral, Character? foeLead, bool foeIsHead)
+    public static string BattleWhy(World w, Character head, BattleRecord b, string mine, Character? admiral, Character? foeLead, bool foeIsHead, bool unled = false)
     {
-        string ours = admiral != null && admiral.Id != head.Id ? $"{admiral.Name} commanded your line" : "You commanded your line";
+        string ours = admiral != null && admiral.Id != head.Id ? $"{admiral.Name}{(admiral.HouseId != mine ? " of " + (w.House(admiral.HouseId)?.Name ?? "another house") : "")} commanded your line"
+            : unled ? "Your captains fought your line with no admiral" : "You commanded your line";
         string theirs = foeLead == null ? "" : $" against {Reasons.Named(w, foeLead, head, more: false)}{(foeIsHead ? $", head of {w.House(foeLead.HouseId)?.Name}" : "")}";
         string told = BattleProse.Burning(b, mine);
         if (told.Length == 0) told = b.Rounds.Select(r => r.Fell).LastOrDefault(f => f.Length > 0) ?? "";
@@ -467,10 +473,14 @@ public static partial class YearMoments
         if (w.Successions.Any(s => s.Turn >= year && s.Cause == "adoption")) return;   // another house took up the banner: its rank was never this one's
         if (now > was) { RankRose(w, content, head, house, year, was, now, list); return; }   // a rank won (YearMoments.Big.cs)
         string wasName = content.Titles.NameOf(Progression.Title.OfRank(was), w.Era), nowName = now > 0 ? content.Titles.NameOf(Progression.Title.OfRank(now), w.Era) : "";
-        bool last = w.Wars.Concat(w.PastWars).SelectMany(x => x.Years.Where(y => y.Turn == w.Turn)).SelectMany(y => y.Changed).Any(c => c.FromId == house.Id && c.Seat);
+        // why: a house that holds no world holds no rank (FleetSystem, a world taken), and the world is named; the estates it holds on other
+        // houses' worlds are not worlds of its own (the playtest of 2026-12, politician I17: "The house is landless" over two estates "Yours for life")
+        bool last = now == 0 && !w.HoldingsOf(house.Id).Any();
+        string lostWorld = w.Wars.Concat(w.PastWars).SelectMany(x => x.Years.Where(y => y.Turn == w.Turn)).SelectMany(y => y.Changed).LastOrDefault(c => c.FromId == house.Id && c.World)?.Name ?? "";
         string fell = now > 0 ? $"holds the rank of {nowName} at its end" : "holds no rank at its end";
-        list.Add(new Moment(RankLost, "rank_lost:" + was + ":" + now, RankFalls, "Rank lost", now > 0 ? $"The house falls to {nowName}" : "The house is landless",
-            $"Your house held the rank of {wasName} as the year opened, and {fell}.{(last ? " It lost its last world, and the rank with it." : "")}", "Bear it", "crown",
+        string why = !last ? "" : $" It lost {(lostWorld.Length > 0 ? lostWorld + ", " : "")}the last world it held, and the rank with it: a house that holds no world holds no rank{(w.ProvincesOf(house.Id).Any() ? ", and the estates it holds on other houses' worlds do not keep one" : "")}.";
+        list.Add(new Moment(RankLost, "rank_lost:" + was + ":" + now, RankFalls, "Rank lost", now > 0 ? $"The house falls to {nowName}" : last ? "The house holds no world" : "The house holds no rank",
+            $"Your house held the rank of {wasName} as the year opened, and {fell}.{why}", "Bear it", "crown",
             new[] { new MomentFace(head.Id, "you · head of " + house.Name) }, Array.Empty<MomentFace>(), "",
             house.Id, YearInBrief.Senate, "warn", now > 0 ? $"Your house fell from the rank of {wasName} to {nowName}." : $"Your house lost the rank of {wasName}, and holds none now.", "senate"));
     }

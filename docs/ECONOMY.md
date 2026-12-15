@@ -14,7 +14,7 @@ is what will happen.
 |---|---|
 | `world` / `station` / `claim` | a holding: specialization yield, buildings, population → manpower, the tithe, contiguity, the belt; scaled by prosperity; halved under blockade; manpower throttled by unrest; less a hundred credits if the governor hates the head |
 | `venture` | a business: yield × level + flat yield − upkeep × level; scaled by the world's prosperity; halved when the world's holder is at war with you or besieged; less the charter owed |
-| `charter` | credits paid by another house's venture on a world you hold |
+| `charter` | credits paid by another house's venture on a world you hold; none while the two houses are at war |
 | `tolls` | two hundred credits for each chokepoint whose world you hold (`docs/GALAXY.md`) |
 | `escort` | a fortress world (specialization defense ≥ 0.4) earns a hundred credits per neighbouring system another house holds and is at peace with, up to three hundred: ships pass under its guns and pay |
 | `court` | two hundred credits and an influence for holding the capital |
@@ -59,7 +59,8 @@ landless house's first rung back. Eight systems of the Reach have belts.
 A **venture** is property that is not land. It is founded in a system for a cost, pays its owner by its kind and
 level, can be expanded, can be sold for six-tenths of its book value, and pays a **charter** per level each turn to
 whoever holds the planet there when that is another house — so holding a busy world pays, and a landless house's
-company always has a landlord. Where a kind may be founded is data (`requires`): a peopled world, a belt, a hub of
+company always has a landlord. No charter is paid while the two houses are at war, as a province's dues are not (the
+playtest of 2026-12, W11: one side paid the charter through a war while the other paid nothing; `Economy.CharterPaid`). Where a kind may be founded is data (`requires`): a peopled world, a belt, a hub of
 three lanes, a world of your own, a title rank, a planet class, a specialization.
 
 | Kind | Needs | Pays |

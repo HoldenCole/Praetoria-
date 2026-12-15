@@ -491,8 +491,8 @@ public sealed class PeaceTermCondition : ICondition
     public bool Evaluate(EvalContext ctx) => Terms(ctx).Any(t => t.Accepted);
 }
 
-/// <summary>How the protagonist's house stands by the score in its war with the role's house (docs/MILITARY.md: a battle won is 2, a world
-/// taken 3): its lead, negative when behind. False when the two are not at war. JSON: { "type": "warLead", "role": "envoy", "op": "gte", "value": 1 }.</summary>
+/// <summary>How the protagonist's house stands by the score in its war with the role's house (docs/MILITARY.md, "The war's score";
+/// <see cref="Systems.WarLedger.ScoreRule"/>): its lead, negative when behind. False when the two are not at war. JSON: { "type": "warLead", "role": "envoy", "op": "gte", "value": 1 }.</summary>
 public sealed class WarLeadCondition : ICondition
 {
     public string Role { get; }

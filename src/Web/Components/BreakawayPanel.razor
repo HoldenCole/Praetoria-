@@ -150,7 +150,8 @@
                         string? noWord = new WorkHouseCommand(pid, hid, PolitySystem.Word, ps).Refusal(G.Ctx); string? noGift = new WorkHouseCommand(pid, hid, PolitySystem.Gift, ps).Refusal(G.Ctx);
                         bool bound = PolitySystem.Bound(w, h, house), cowed = PolitySystem.Cowed(w, h, house), promised = PolitySystem.IsPromised(w, h, house); int need = PolitySystem.JoinRegard - (bound ? PolitySystem.MarriageEases : 0);
                         string? noPromise = new WorkHouseCommand(pid, hid, PolitySystem.Promise, ps).Refusal(G.Ctx); string? noThreat = new WorkHouseCommand(pid, hid, PolitySystem.Threat, ps).Refusal(G.Ctx);
-                        string hLine = h.Name + (joins ? " would follow you" : " would not follow you") + " (regard " + Regard.Signed(regard) + " of " + need + (bound ? ", bound to you by a marriage" : "") + (cowed ? ", afraid of you" : "") + (promised ? ", promised a place" : "") + ").";
+                        string hLine = joins ? h.Name + " would follow you: " + PolitySystem.JoinsWhy(w, h, house) + (promised ? "; promised a place" : "") + "."
+                            : h.Name + " would not follow you (regard " + Regard.Signed(regard) + " of " + need + (bound ? ", bound to you by a marriage" : "") + (cowed ? ", afraid of you" : "") + (promised ? ", promised a place" : "") + ").";   // the words agree with the figures (the playtest of 2026-12, W2)
                         <div class="sn-hrow suit-acts">
                             <Sigil HouseId="@h.Id" Accent="@h.AccentColor" Size="20" />
                             <span class="sn-say @(joins ? "ui-up" : "")" title="@RegardWhy.HouseCard(w, h, G.Content)" data-regard="@regard">@hLine</span>

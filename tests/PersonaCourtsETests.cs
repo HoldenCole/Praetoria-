@@ -106,7 +106,7 @@ public class PersonaCourtsETests
         // they hold less than half: the offer is what they hold, and says so
         them.Treasury.Credits = 2;
         Assert.Equal(2, LadderSystem.TermsOf(w, suit));
-        string says = LadderSystem.TermsSays(w, suit, mine.Id); Assert.Contains(Money.Credits(2), says); Assert.Contains("half would be " + Money.Credits(5), says);
+        string says = LadderSystem.TermsSays(w, suit, mine.Id); Assert.Contains(Money.Credits(2), says); Assert.Contains($"half of the {Money.Credits(LadderSystem.StakeOf(suit))} would be {Money.Credits(5)}", says);   // half of what, said (the playtest of 2026-12, politician I23)
         var q = Questions.Of(tc, Content).FirstOrDefault(x => x.Key == Questions.Suit + ":" + suit.Id);
         if (q != null) { var take = q.Answers.Single(a => a.Id == "settle"); Assert.Equal(says, take.Says); }
         // they hold nothing: there are no terms to take

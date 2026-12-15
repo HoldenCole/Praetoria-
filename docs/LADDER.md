@@ -53,7 +53,8 @@ Built 2026-11-26 (docs/IDEAS_FROM_IMPERATOR.md, entry 1; the triumph's half of i
 
 - **Away** is any fleet the person commands that is not lying at the capital (`Galaxy.Capital`): at another world,
   under way, or beyond the Reach. A fleet commanded at the capital is not away. One home for a triumph commands nothing,
-  and may stand in person.
+  and may stand in person. Nor does the officer of a levy (docs/PROVINCES.md): the squadron is a province's dues, sailing
+  in another house's war, and neither theirs to bring home nor to give up (the playtest of 2026-12, newcomer W30).
 - **The bar** is the last of the ladder's reasons (`LadderSystem.Bar`), so it is said only when everything else is met,
   and the same rule keeps the house's consul from standing (`OfficeSystem.Candidate`, for the elected offices). Every
   refusal says it, with the ways out there are: "you command The Tenth away from the capital: bring it to the capital,
@@ -128,7 +129,8 @@ magistrate has business, and what they do with it has consequences.
 
 - **You decide your own; nobody decides yours and you decide nobody else's.** A relative who holds an office decides
   their own business, as every other house's magistrate does, by nature: the honourable and the just deal straight,
-  the ruthless and the cruel take money about half the time, the loyal and the vengeful rule for their friends.
+  the ruthless and the cruel take money about half the time, the loyal and the vengeful rule for their friends three
+  times in four.
 - **Left undone**, the clerks close it at the year's end and it is noticed (trust −1). An aedile who does nothing is
   noticed only if they could have paid for the works; one who could not is merely poor.
 - **When it comes out** that a magistrate took money, they are removed, may not stand for five years, and the house
@@ -485,8 +487,9 @@ seat, is marked as answered.
 
 **A magistrate cannot be touched while they sit.** When they no longer hold the office they did it in, the head of
 any house of the Reach may bring a charge: 2 influence, one charge a year from a house, and each act is heard once
-whichever way it goes. It comes before the longest-sitting praetor who is of neither house. If there is none, nobody
-can hear it.
+whichever way it goes. It comes before the longest-sitting praetor who is of neither house, and never before the
+player's own head: a ruling of yours is yours to make, and nobody asks you about a charge (the playtest of 2026-12,
+newcomer W15). If there is none, nobody can hear it.
 
 **The verdict is that praetor's**, and the panel says beforehand what kind of praetor it is:
 
@@ -611,6 +614,7 @@ year whoever brings it (see "A charge against the powerful").
 | A quarrel a court will hear | A war, or the two heads' regard for each other coming to -30 or worse |
 | What turns on a suit | 500, 1,000 or 1,500 credits, as for the bench's cases |
 | The law | Plain 4 times in 10, arguable 4, doubtful 2; with either house evenly |
+| Read the way it leans at the hearing | Plain law 9 times in 10, arguable 3 in 4, doubtful 3 in 5 (2026-12) |
 | Filing fee | A fifth of what turns on it (100, 200 or 300 credits) |
 | Clout to bring a suit | 2 |
 | The other head's regard | -10 |
@@ -640,6 +644,8 @@ counts the charges.
   A house that sues yours now pays the same filing fee (if it has it).
 - A house the player sues **answers with a counter-suit** at the turn of the year it was brought, when the law leans
   its way and is not doubtful and it has the fee and the clout. The player is told, and may still come to terms.
+- The bench draws up a suit against the player's house only when the house that would bring it stands to win it, before
+  the praetor who would hear it, more often than not (see "A suit is a gamble" below).
 - Their best pleader answers in every suit and brings every charge, as before.
 
 ### How often the bench draws the house in (2026-12-05)
@@ -663,6 +669,72 @@ The target was two suits a decade at the most, in no more than a year in five, a
 Measured with the events audit (`events --scenario all --years 20 --seeds 3`, 486 game-years): **3.3 suits a decade, in 33% of
 years, the same matter again within five years 71 times; now 1.3 a decade, in 13% of years, the same matter again 0 times**.
 In the soak (`qa --scenario all --seeds 1`) the same figures are in docs/EVENTS.md, "Fewer repeats". `tests/WishRepeatsETests.cs`.
+
+### A suit is a gamble (the playtest of 2026-12, I2, D1, D5, W2)
+
+The playtest found the courts a sure thing. A suit before an upright praetor with the law plainly with the house said
+"100 in 100", so 300 credits and 2 clout won 1,500 with no risk; a loyal or vengeful praetor was as sure the other way;
+the rival houses brought suits they could not win, and then paid the player to drop them ("Take terms +700"); and the
+odds line said "the praetor is rules on the law, or for a friend, and either is the same house".
+
+- **The law is read the way it leans as often as its weight says**: plain law nine times in ten, arguable three in four,
+  doubtful three in five (`LadderSystem.ReadChance`, `ReadSays`, `ReadOtherWay`). A praetor who goes by the law (rules on
+  it, or brings a doubtful case to terms) reads it the other way otherwise, finds for the other house, and the year's
+  record says so. A ruling read the other way is on the law, not against it: it costs no trust and is not open to appeal.
+  It is a hash of the suit, so it is the same however the turn is replayed.
+- **A loyal or vengeful praetor finds for a friend three times in four**, not always (`FriendOftenIn100`); one in three
+  of the rest is partial, as before.
+- **The odds say all of it**: "upright, and rules on the law: even plain law is read the other way one time in ten";
+  "partial one time in three: finds for your house, which House X thinks the better of, and otherwise rules on the law:
+  ...". The odds and the hearing reckon the same way.
+- **A house brings a suit against yours only when it stands to win it** before the praetor who would hear it, more often
+  than not. The bench draws up no case against the house otherwise, and that praetor sits with one case fewer.
+- **Terms are paid only by a house that stands to lose.** "Come to terms" is refused while the other house's odds are 50
+  in 100 or better, and the refusal says them ("House X would rather be heard than pay: as it stands, 60 in 100 that it
+  goes its way"). It was refused before only where the law was doubtful.
+
+### The docket and the count (the playtest of 2026-12, the dynast and the newcomer)
+
+- **A debt is the lender's suit.** Only the house a debt is owed to sues over it, and the law leans its way; the house that
+  owes is never offered "Sue them over the debt" (`LadderSystem.CreditorOf`, `Grounds`, `Make`).
+- **What is due is heard before the count replaces the praetors**: the suits and charges held from last year are heard at
+  the start of the ladder's count (`LadderSystem.Hold`), so a praetor whose term ends that year hears the case given to
+  them, and the verdict says whose kin the praetor is.
+- **Votes bought are dated by the count they were bought for** ("bought votes to be made praetor at the count of year
+  25", `CountYearOf`), and one put out for it is put out "as a candidate for praetor", never for "what she did as praetor"
+  in a year she did not sit.
+- **No candidate is counted fewer votes than none**: a scandal or a removal takes votes down to nought, not below.
+- **The canvass law in force** is said where the house canvasses ("The custom stands on canvassing: a lavish canvass is
+  written on the record as votes bought"; `SenateActs.CanvassNowSays`).
+
+### Pleading, gifts and the rest (the playtest of 2026-12, later rounds)
+
+Three more players said the same of the courts: pleading, advocates and witnesses did nothing before an upright praetor;
+every suit against a house with enemies read "0 in 100" and ended in terms, a yearly tax; and money left the treasury
+for a gift the player never offered.
+
+- **Pleading moves the reading.** Before a praetor who goes by the law, each point of law and oratory by which the
+  house's side pleads better than the other house's best moves the reading its way by **5 in 100**, to **25**, and never
+  past **95** (`LadderSystem.PleadStep`, `PleadMost`, `ReadMost`, `PleadShift`, `LeansChance`, `LawChance`). A side that
+  pleads no better moves nothing, so pleading never makes a suit worse. The odds line says it ("your side pleads 6 against
+  4, which moves it 10 in 100 your way"), and the hearing reads it the same way (`ReadOtherWay(w, b, mine)`).
+- **What an advocate or witnesses would do is said before they are paid for**, on the button, for a suit and for a trial
+  (`SuitOddsWith`, `TrialOddsWith`, `WithSays`). A trial before an upright praetor says how the record weighs: 80 in 100
+  with the two sides pleading alike, 5 in 100 for each point between them, never under 20 (`UprightRecordSays`).
+- **A praetor for sale takes the gift of the richer house that offers one.** The player's house offers one only by
+  leaning on the judge; where it is the richer and has not, the praetor goes by the law (`Giver`). "The richer house" is
+  the one with more in its treasury, which is what a gift is paid from, and the odds give the two sums.
+- **Doubtful law is terms.** Where the law is doubtful, the suit says that a praetor who goes by it brings the houses to
+  terms, and the half that would move, not the whole stake (`RuledSays`). Terms are "about half" wherever the books'
+  hundreds do not halve (700 of 1,500; 200 of 500), on every line that offers them (`TermsSays`).
+- **A rival's suit waits out the house's rest** from the courts, as the bench's does: "no other house's suit before year
+  13" now holds for a rival striking at the house as well (`Opposition.SuitAgainst`).
+- **A suit that cannot go the house's way is not offered** ("as it stands it cannot go your way: the praetor is ..."),
+  and **a prize or the salvage of a wreck** is a ground only where the two houses have fought a battle, never for a war
+  with no battle in it.
+- **A wrong the record holds twice in the same words** (two rulings of one year against one house) is answered once:
+  admitted or heard, its twin is answered with it, and a charge waiting on the twin lapses that day, the house told why
+  (`AnswerTwins`). A charge admitted and paid for came back the next year "at 90 in 100" before this.
 
 ### Events
 

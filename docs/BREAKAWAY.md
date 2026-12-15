@@ -96,7 +96,10 @@ To declare, a house must:
 - hold **three in five** counting the houses there that would follow it.
 
 **Who follows.** A client of the house; a house whose head thinks well of the house's head (25 or more); a house
-that depends on it (docs/REPUBLIC.md, sway). Never the house that holds the capital.
+that depends on it (docs/REPUBLIC.md, sway) and whose head does not think ill of yours (0 or more: a head at −40 does not
+follow you out of the Reach for a province held under you; the playtest of 2026-12, W2). Never the house that holds the
+capital. The panel says why each would follow ("it depends on your house (holds a province under yours), and its head
+thinks +5 of you"), and the regard it would take where one would not.
 
 On declaring, the house and those who follow leave the Senate, their offices and their parties, and any war they
 were in ends.

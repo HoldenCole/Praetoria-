@@ -149,7 +149,9 @@ public static class Reasons
             case RegardBook.Feud: return "of a house with blood between it and yours";
             case RegardBook.Risen: return "who resents your house's rise";
             case RegardBook.Threat: return $"whom you threatened{when}";
-            case RegardBook.Favour: return ill ? $"who is owed a favour you did not keep{when}" : $"who owes your house a favour{when}";
+            // their regard moves with a favour your house owed them: one asked with a gift, kept with a vote, or paid (the playtest of 2026-12,
+            // newcomer I22: "who owes your house a favour in year 3" of one the house owed, and had paid)
+            case RegardBook.Favour: return ill ? $"who is owed a favour you did not keep{when}" : $"to whom your house owed a favour{when}";
             case RegardBook.Pledge or RegardBook.Word: return ill ? $"who has not forgotten a word of yours that was not kept{when}" : $"to whom you kept your word{when}";
             case RegardBook.Marriage: return "whose house is bound to yours by a marriage";
             case RegardBook.Courtship: return ill ? $"whose suit was turned down{when}" : "";

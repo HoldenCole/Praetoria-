@@ -136,6 +136,11 @@ public sealed partial class SenateSystem
     }
 
     public static string ThroneHears(World w) => $"the Senate hears a house of the rank of {Title.StyleOf(Title.OfRank(ProposerTitleRank), w.Era)} or higher, or one with a Justice or higher at its head";
+    /// <summary>What moving a motion costs, in the box that asks first: the influence of what the head has, what is left, and the year it is
+    /// voted. How it would stand is said on the motion's row, not again here (the playtest of 2026-12, C1).</summary>
+    public static string MoveCostSays(int cost, int have, int votedIn) =>
+        $"It costs {cost} of your {have} influence, spent as it is moved, and leaves you {Math.Max(0, have - cost)}. The vote is at the end of next year, year {votedIn}.";
+
     /// <summary>How a house without a voice comes by one, each door named with the rank it asks: under a throne, by land or the bench;
     /// in the Republic, by any of the four doors.</summary>
     public static string VoiceNeeds(World w, TitleCatalog titles, Careers.CareerCatalog careers) => w.IsImperium
@@ -704,20 +709,37 @@ public sealed partial class SenateSystem
     /// <summary>Whether a count is close on its own figures: within a tenth of the votes cast (persona playtest E8: "It is close" said of
     /// 91 to 50).</summary>
     public static bool Narrow(int forWeight, int againstWeight) => forWeight + againstWeight > 0 && Math.Abs(forWeight - againstWeight) <= (forWeight + againstWeight) / 10;
+    /// <summary>A count far from where the motion stood as the session opened (<see cref="Motion.ForecastFor"/>, before the chair spoke), and
+    /// why, in the year its forecast was opened as in any other: "it had stood at 72 to 101: Flavia Aurelian spoke for it from the chair".
+    /// "" when it landed near it (the playtest of 2026-12, newcomer I27).</summary>
+    public static string SessionMoved(World w, Motion m, int f, int a, bool purseOut)
+    {
+        if (Math.Abs(f - m.ForecastFor) + Math.Abs(a - m.ForecastAgainst) <= Math.Max(10, (f + a) / 8)) return "";
+        var why = new List<string>();
+        if (m.Chair != 0) why.Add($"{LadderSystem.Presiding(w)?.Name ?? "the presiding consul"} spoke {(m.Chair > 0 ? "for" : "against")} it from the chair");
+        if (purseOut) why.Add("a purse came out on the floor");
+        return $"it had stood at {m.ForecastFor} to {m.ForecastAgainst}" + (why.Count > 0 ? ": " + string.Join(", and ", why) : ": the houses' minds moved with the year's events and the favours called in");
+    }
     /// <summary>Whether the house's own vote decides a motion: it carries on one of the house's three votes (for, against, aside) and
     /// fails on another, every other house counted as it stands and a tie going as the presiding consul's house stands. Read only.</summary>
     public bool Decides(World w, Motion m, string houseId)
     {
         int own = Weight(w, houseId); if (own <= 0 || !m.Open) return false;
-        int f = 0, a = 0;
-        foreach (var h in w.Houses.Values.Where(h => !World.Outsider(h.Id) && h.Id != houseId)) { int s = Stance(w, m, h.Id); if (s > 0) f += Weight(w, h.Id); else if (s < 0) a += Weight(w, h.Id); }
+        // every house not declared is read afresh for each way the house might vote: the members of a bench it leads follow its vote near
+        // nought, and the houses that depend on it lean the way it votes (YourWay), so their seats go with it (the playtest of 2026-12,
+        // newcomer W32: "your vote alone would not turn it", and the declaration moved the whole bench; dynast I12: 91 to 87 before a
+        // vote for, 108 to 70 after, with the clients following it)
+        var others = w.Houses.Values.Where(h => !World.Outsider(h.Id) && h.Id != houseId).Select(h => h.Id).OrderBy(x => x, StringComparer.Ordinal).ToList();
         string? chair = LadderSystem.Presiding(w)?.HouseId;
+        bool had = m.Votes.TryGetValue(houseId, out int was);
         bool Carries(int s)
         {
-            int ff = f + (s > 0 ? own : 0), aa = a + (s < 0 ? own : 0);
-            return ff > aa || (ff == aa && ff > 0 && chair != null && (chair == houseId ? s : Stance(w, m, chair)) > 0);
+            m.Votes[houseId] = s; int ff = s > 0 ? own : 0, aa = s < 0 ? own : 0;
+            foreach (var x in others) { int v = m.Votes.TryGetValue(x, out var d) ? d : Owes(w, m, x) ? 1 : Math.Sign(LeanNow(w, m, x)); if (v > 0) ff += Weight(w, x); else if (v < 0) aa += Weight(w, x); }
+            return ff > aa || (ff == aa && ff > 0 && chair != null && (chair == houseId ? s : m.Votes.TryGetValue(chair, out var cv) ? cv : Owes(w, m, chair) ? 1 : Math.Sign(LeanNow(w, m, chair))) > 0);
         }
-        bool yes = Carries(1); return yes != Carries(-1) || yes != Carries(0);
+        try { bool yes = Carries(1); return yes != Carries(-1) || yes != Carries(0); }
+        finally { if (had) m.Votes[houseId] = was; else m.Votes.Remove(houseId); }
     }
 
     /// <summary>What one whip on a house would do to the count, in seats toward <paramref name="side"/> (+1 for the motion): its own vote
@@ -811,8 +833,13 @@ public sealed partial class SenateSystem
         FactionSystem.SessionDone(w, counted.Count > 0, counted.Any(m => m.ProposerHouseId == mine));   // the bench fed or whipped was for this count, if it counted anything; a vote against the bench at it is remembered at the count of the player's next motion
         OfficeSystem.Tick(w, _offices);
         if (LadderSystem.Due(w, _offices)) LadderSystem.Hold(w, _offices, id => Weight(w, id));   // every fifth year the magistrates below the consulship (docs/LADDER.md), before the consuls
+        else if (LadderSystem.Active(w, _offices) && w.Turn > 0 && w.Turn % _offices.LadderEvery == 0) HeldOver(w, "magistrates");
         if (ElectionSystem.Due(w)) ElectionSystem.Hold(w, _offices, id => Weight(w, id));   // every tenth turn the consuls are elected (docs/REPUBLIC.md)
-        else ElectionSystem.HoldSuffect(w, _offices, id => Weight(w, id));   // and in another year, a chair whose consul died is filled by a suffect (docs/REPUBLIC.md)
+        else
+        {
+            if (!w.IsImperium && w.Turn > 0 && w.Turn % ElectionSystem.Every == 0) HeldOver(w, "consuls");
+            ElectionSystem.HoldSuffect(w, _offices, id => Weight(w, id));   // and in another year, a chair whose consul died is filled by a suffect (docs/REPUBLIC.md)
+        }
         w.WorldFlags.Remove("election_near"); if (w.Era != "imperium" && ElectionSystem.NextIn(w) <= 2) w.WorldFlags.Add("election_near");
         FactionSystem.Tick(w, id => Weight(w, id));
         ElectionSystem.NoteBench(w, _offices, id => Weight(w, id));   // the bench's backing in the nomination as the year opens, so a change can be said (C-05)
@@ -824,6 +851,15 @@ public sealed partial class SenateSystem
         var resolved = w.Motions.Where(m => m.Resolved && m.Throne != Awaits).OrderByDescending(m => m.ResolvedTurn).ThenBy(m => m.Id, StringComparer.Ordinal).Skip(HistoryKept).ToList();
         foreach (var m in resolved) w.Motions.Remove(m);
         WriteFlags(w, mine);
+    }
+
+    /// <summary>An election that fell due and was not held, said in the year's reports with why (the playtest of 2026-12, newcomer I28: an
+    /// election year's brief with no count and no reason, the Chronicle alone saying it): only emergency powers put one off.</summary>
+    private static void HeldOver(World w, string who)
+    {
+        if (w.Emergency is not { } e || w.Protagonist == null) return;
+        string holder = EmergencySystem.Holder(w)?.Name ?? w.House(e.HouseId)?.Name ?? "the consul";
+        w.Tell("info", $"No {who} are elected this year: no election is held while {holder} holds emergency powers, and the count is held at the first session after they are laid down.", "senate");
     }
 
     /// <summary>What a house's patron wants of a motion: +1 carried, -1 thrown out, 0 no stake. The patron has a stake when it moved
@@ -885,15 +921,11 @@ public sealed partial class SenateSystem
         var (f, a) = Tally(w, m);
         Character? casting = null; bool byChair = f == a && f > 0 && LadderSystem.CastingVote(w, m, out casting);   // a tied Senate goes as the presiding consul voted
         m.ForWeight = f; m.AgainstWeight = a; m.Passed = f > a || byChair; m.Resolved = true; m.ResolvedTurn = w.Turn;
-        // set against the forecast made as the year opened (C-02): who moved, and why, when it lands far from it
+        // set against the forecast made as the year opened (C-02): who moved, and why, when it lands far from it; else against where it
+        // stood as the session opened, before the chair spoke, which is the last the player saw of it (the playtest of 2026-12, I27: the
+        // forecast read 72 to 101 after the player declared, the presiding consul spoke for it, and it carried 78 to 74 with nothing said)
         if (Moved(w, m, mine, fromLean, f, a) is { Length: > 0 } moved) m.Swing = moved;
-        else if (m.OpenTurn != w.Turn && Math.Abs(f - m.ForecastFor) + Math.Abs(a - m.ForecastAgainst) > Math.Max(10, (f + a) / 8))
-        {
-            var why = new List<string>();
-            if (m.Chair != 0) why.Add($"{LadderSystem.Presiding(w)?.Name ?? "the presiding consul"} spoke {(m.Chair > 0 ? "for" : "against")} it from the chair");
-            if (m.BoughtBy.Keys.Any(id => m.Votes.GetValueOrDefault(id) == 0 && BribeComesOut(w, m, id))) why.Add("a purse came out on the floor");
-            m.Swing = $"it had stood at {m.ForecastFor} to {m.ForecastAgainst}" + (why.Count > 0 ? ": " + string.Join(", and ", why) : ": the houses' minds moved with the year's events and the favours called in");
-        }
+        else if (SessionMoved(w, m, f, a, m.BoughtBy.Keys.Any(id => m.Votes.GetValueOrDefault(id) == 0 && BribeComesOut(w, m, id))) is { Length: > 0 } session) m.Swing = session;
         m.OpenStances.Clear();
         KeepAccount(w, m, mine, playerCast: !undeclared, judged);   // the mover of a motion voted down, and the house a censure names, remember it (C-17)
         MarkLineBreaks(w, m);   // a member that voted against the line its leader set is marked (C-24)

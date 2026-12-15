@@ -74,6 +74,16 @@ public static class Alerts
     }
 
     /// <summary>Every alert of the player's house now, the most pressing first (a stable order within a severity: as gathered).</summary>
+    /// <summary>A world under siege that is the last the house holds says that the house's rank goes with it: a house that holds no world
+    /// holds no rank (FleetSystem, a world taken), and the estates it holds on other houses' worlds do not keep one (the playtest of 2026-12,
+    /// politician I17: "rank lost with no warning").</summary>
+    public static string LastWorldSays(World w, ContentDatabase content, Holding? h)
+    {
+        var house = w.Protagonist is { } me ? w.House(me.HouseId) : null;
+        if (h == null || house == null || h.OwnerId != house.Id || w.HoldingsOf(house.Id).Any(x => x.Id != h.Id) || Progression.Title.RankOf(house.Title) == 0) return "";
+        return $". It is the last world your house holds: if it falls, the rank of {content.Titles.NameOf(house.Title, w.Era)} goes with it";
+    }
+
     public static List<Alert> For(World w, ContentDatabase content, CourtModel m, ProgressionSystem? progression)
     {
         var list = new List<Alert>();
@@ -116,7 +126,7 @@ public static class Alerts
         // a war's alert opens the Wars tab, where its terms of peace are (docs/QOL_PLAYTEST.md, item 21)
         foreach (var war in m.Wars) Add(War, Danger, $"At war with {war.EnemyName}{(war.TheyAreSuing ? ": they sue for peace" : war.TheyOfferTerms ? ": they have sent their terms" : "")}", Wars);
         // the siege's clock as every screen says it: the years spent and the year it falls for certain (round 2, H-06)
-        foreach (var sg in m.Sieges.Where(s => s.Ours)) { var sh = w.Holding(sg.HoldingId) ?? w.Holdings.Values.FirstOrDefault(x => x.Name == sg.HoldingName); var ss = sh != null && w.Sieges.TryGetValue(sh.Id, out var s0) ? s0 : null; Add(War, Danger, $"{(sh != null ? Places.Holding(w, sh) : sg.HoldingName)} besieged by {sg.BesiegerName}: {(ss != null ? FleetSystem.ClockShort(w, ss) : $"{Counted.Years(sg.Turns)} of the {sg.Required} it takes")}", "galaxy:" + (sh?.SystemId ?? "")); }
+        foreach (var sg in m.Sieges.Where(s => s.Ours)) { var sh = w.Holding(sg.HoldingId) ?? w.Holdings.Values.FirstOrDefault(x => x.Name == sg.HoldingName); var ss = sh != null && w.Sieges.TryGetValue(sh.Id, out var s0) ? s0 : null; Add(War, Danger, $"{(sh != null ? Places.Holding(w, sh) : sg.HoldingName)} besieged by {sg.BesiegerName}: {(ss != null ? FleetSystem.ClockShort(w, ss) : $"{Counted.Years(sg.Turns)} of the {sg.Required} it takes")}{LastWorldSays(w, content, sh)}", "galaxy:" + (sh?.SystemId ?? "")); }
         foreach (var h in m.Household.Where(h => h.Actions.Any(a => a.Id == "defiant"))) Add(Household, Danger, $"{h.Name} is defiant", "house:household");
         if (m.Character.Regency) Add(Family, Info, "A regent rules in your name", "dynasty");
         if (OwnAim.Choosing(w)) Add(Family, Decision, "Choose what you want next: your ambition is won", "you:life");   // no pop-up; the You window offers three (round 2, B-21)
@@ -165,7 +175,7 @@ public static class Alerts
         // (docs/QOL_PLAYTEST.md, items 1 and 2). It goes when you declare.
         foreach (var line in VotesToDeclare(w, house, m).Take(3)) Add(Vote, line.severity, line.text, "senate:chamber");
         // said by the year being played (persona playtest, round 2, D-07: "at the turn's end" in year XIX for a count at the end of year XX)
-        if (w.HasFlag("election_near")) Add(Vote, Decision, $"The consuls are elected {(ElectionSystem.CountIn(w) <= 0 ? "at the end of this year" : ElectionSystem.CountIn(w) == 1 ? $"at the end of next year, year {w.Turn + 1}" : $"at the end of year {w.Turn + ElectionSystem.CountIn(w)}")}: stand, or see who the parties put up", "senate:consuls");
+        if (w.HasFlag("election_near")) Add(Vote, Decision, $"The consuls are elected {(ElectionSystem.CountIn(w) <= 0 ? "at the end of this year" : ElectionSystem.CountIn(w) == 1 ? $"at the end of next year, year {w.Turn + 1}" : $"at the end of year {w.Turn + ElectionSystem.CountIn(w)}")}: stand, or see who the parties put up. Standing, or putting one of the house forward, takes {ElectionSystem.StandInfluence} influence, so keep it back; they are elected only every {ElectionSystem.Every} years", "senate:consuls");   // the playtest of 2026-12, C16: the influence spent before the count shut the head out for ten years
         if (w.HasFlag("consul_elected")) Add(Vote, Good, "You are elected consul", "senate:consuls");
         if (w.HasFlag("consul_lost")) Add(Vote, Info, "Your consulship has ended", "senate:consuls");
         if (w.HasFlag("vetoed_mine")) Add(Vote, Danger, "A consul has vetoed your motion", "senate:chamber");
