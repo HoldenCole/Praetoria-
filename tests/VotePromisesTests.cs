@@ -81,7 +81,8 @@ public partial class VotePromisesTests
     }
     private static void Only(G g, params Motion[] keep) { g.W.Motions.RemoveAll(m => m.Open && !keep.Contains(m)); VoteMarks.Docket(g.W, g.Senate, g.Mine.Id); if (SenateSystem.Docket(g.W).Any()) g.W.WorldFlags.Add("motion_open"); }
     /// <summary>Every house but the one it strikes is for it: a consul strikes only what would carry (the playtest of 2026-12, newcomer W24,
-    /// a repeal "failing 40 to 137, then struck by the veto"), so a motion meant to meet the veto is made to carry.</summary>
+    /// a repeal "failing 40 to 137, then struck by the veto"), the chair's word to come counted (round 4, I26: a consul whose own speech
+    /// from the chair will sink it keeps the veto), so a motion meant to meet the veto is made to carry.</summary>
     private static Motion Carrying(G g, Motion m) { foreach (var h in g.W.Houses.Values.Where(h => !World.Outsider(h.Id) && h.Id != m.TargetId)) m.Votes[h.Id] = 1; return m; }
     /// <summary>The player's house moves a motion, as the window does.</summary>
     private static Motion IMove(G g, string kind = "levy", string target = "")
@@ -1278,10 +1279,10 @@ public partial class VotePromisesTests
         var (g, consul, f) = Feast(); int credits = g.Mine.Treasury.Credits; int regard = g.W.GetRelationship(consul.Id, g.Me.Id)?.Disposition ?? 0;
         Choose(g, f, "send_a_gift_ahead"); Assert.Equal(credits - 6, g.Mine.Treasury.Credits); Assert.Equal(regard + 10, g.W.GetRelationship(consul.Id, g.Me.Id)!.Disposition);
         var house = g.W.House(consul.HouseId)!; house.HeadId = g.W.LivingCharacters().First(c => c.HouseId == house.Id && c.Id != consul.Id && c.Age >= DynastySystem.AgeOfMajority).Id;   // and another heads their house
-        var spared = IMove(g, "censure", consul.HouseId); Only(g, spared); Session(g); Assert.False(spared.Vetoed);
+        var spared = Carrying(g, IMove(g, "censure", consul.HouseId)); Only(g, spared); Session(g); Assert.False(spared.Vetoed);
         Assert.True(g.Told($"{consul.Name}, as Senior Consul, lets your motion stand that {Pronoun.He(consul)} would have struck with the veto"));
         var (h, other, f2) = Feast(); Answer(h, f2, "stay_away");
-        var struck = IMove(h, "censure", other.HouseId); Only(h, struck); Session(h); Assert.True(struck.Vetoed);
+        var struck = Carrying(h, IMove(h, "censure", other.HouseId)); Only(h, struck); Session(h); Assert.True(struck.Vetoed);
     }
 
     [Fact]
@@ -1370,7 +1371,7 @@ public partial class VotePromisesTests
     private static (G g, Character other, FiredEvent report) Struck()
     {
         var (g, senior, f) = Feast(); Answer(g, f, "stay_away");
-        var censure = IMove(g, "censure", senior.HouseId); Only(g, censure); Session(g); Assert.True(censure.Vetoed); Assert.True(g.W.HasFlag("vetoed_mine"));
+        var censure = Carrying(g, IMove(g, "censure", senior.HouseId)); Only(g, censure); Session(g); Assert.True(censure.Vetoed); Assert.True(g.W.HasFlag("vetoed_mine"));
         var other = Holder(g, "consul_junior")!; Assert.Contains(ElectionSystem.OtherConsulChar, other.Flags);
         return (g, other, ReportOf(g, "the_veto_falls"));
     }
@@ -1400,7 +1401,7 @@ public partial class VotePromisesTests
         // with the other consul's veto spent, there is nobody to court
         var (h, other2, _) = Feast(); h.W.WorldCounters["veto_used:" + other2.HouseId] = 0;
         var junior = Holder(h, "consul_junior")!; h.W.WorldCounters["veto_used:" + junior.HouseId] = ElectionSystem.TermStart(h.W, h.Senate.Offices, junior.HouseId);
-        var c = IMove(h, "censure", other2.HouseId); Only(h, c); Session(h); Assert.True(c.Vetoed);
+        var c = Carrying(h, IMove(h, "censure", other2.HouseId)); Only(h, c); Session(h); Assert.True(c.Vetoed);
         Assert.False(h.W.HasFlag(ElectionSystem.CourtFlag)); var report = ReportOf(h, "the_veto_falls");
         Assert.False(new EventEngine(Content, WorldBuilder.RngFor(h.W)).IsChoiceAvailable(report, h.W, "court_the_other_consul"));
     }

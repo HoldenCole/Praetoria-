@@ -247,7 +247,8 @@ public class ConsulTests
         Assert.Equal("the veto is spent this term", new VetoCommand("self", senate.Add(w, "sato", "levy", "").Id, Content.Offices, senate).Refusal(ctx));
         // a rival consul strikes a censure aimed at it before the vote
         var (w2, senate2, _) = Chamber(); OfficeSystem.Grant(w2, Content.Offices.Def("consul_junior")!, "corwin", w2.Char("corwin_head")!);
-        var censure = senate2.Add(w2, "vega", "censure", "corwin"); w2.Turn++; senate2.Tick(w2);
+        var censure = senate2.Add(w2, "vega", "censure", "corwin"); foreach (var h in w2.Houses.Values.Where(h => h.Id != "corwin")) censure.Votes[h.Id] = 1;   // carrying, the chair's word against it and all: a consul strikes only what would carry
+        w2.Turn++; senate2.Tick(w2);
         Assert.True(censure.Vetoed); Assert.Equal("corwin", censure.VetoedBy); Assert.True(w2.HasFlag("vetoed_mine")); Assert.Contains(w2.History, h => h.Text.Contains("vetoes:"));
     }
 }

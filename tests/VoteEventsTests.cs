@@ -340,7 +340,7 @@ public class VoteEventsTests
             var (tc, w, me, mine, _, _) = Start(); w.Turn = 10; ElectionSystem.Hold(w, Content.Offices, id => tc.Senate.Weight(w, id));
             var seat = Content.Offices.Defs.Where(d => d.Veto && OfficeSystem.Holding(w, d.Id) is { } hd && hd.HouseId != mine.Id).Select(d => OfficeSystem.Holding(w, d.Id)!).FirstOrDefault();
             Assert.NotNull(seat); var consul = seat!.HouseId; var guest = w.Char(seat.CharacterId)!; if (dined) guest.Flags.Add(ElectionSystem.DinedChar);   // the consul who sat at the table, whoever heads their house
-            var m = tc.Senate.Add(w, mine.Id, "censure", consul!); w.Turn++;
+            var m = tc.Senate.Add(w, mine.Id, "censure", consul!); foreach (var h in w.Houses.Values.Where(h => h.Id != consul)) m.Votes[h.Id] = 1; w.Turn++;   // carrying, the chair's word against it and all: a consul strikes only what would carry
             ElectionSystem.RivalVetoes(w, Content.Offices, tc.Senate);
             if (dined) Assert.DoesNotContain(ElectionSystem.DinedChar, guest.Flags);   // spent
             return m.Vetoed;

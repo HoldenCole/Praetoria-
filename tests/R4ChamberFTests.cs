@@ -76,6 +76,31 @@ public class R4ChamberFTests
         var card = CourtProjection.Build(g.Tc, Content).Senate!.Docket.Single(x => x.Id == held.Id); Assert.Equal(LadderSystem.ChairSays(g.W, g.Senate, held), card.ChairSays);
     }
 
+    /// <summary>politician:I26 with the playtest of 2026-12, newcomer W24: a consul strikes only what would carry, and what would carry is
+    /// counted with the chair's word to come. A presiding consul whose own speech will sink a motion aimed at their house keeps the veto, and
+    /// the motion fails at the count as the Chamber said it would; one that carries in spite of the speech is struck.</summary>
+    [Fact]
+    public void A_consul_whose_word_from_the_chair_will_sink_a_motion_keeps_the_veto()
+    {
+        var g = Start(); var o = Others(g);
+        var consulHouse = o[1]; var consul = Economy.HeadOf(g.W, consulHouse)!; Seat(g.W, consul, "consul_senior");
+        var m = Due(g, o[0].Id, "censure", consulHouse.Id); m.Votes[g.Mine.Id] = -1;   // your house against it
+        g.W.WorldCounters["chair_spoke_in"] = g.W.Turn;   // the chair's word out of it for a moment: as if spoken elsewhere this year
+        foreach (var h in o.Where(h => h.Id != o[0].Id && h.Id != consulHouse.Id)) Own(g, m, h, 1);   // the bystanders lean 1 for it of their own
+        var (yesBare, noBare) = g.Senate.Tally(g.W, m); g.W.WorldCounters.Remove("chair_spoke_in");
+        Assert.Equal(-1, LadderSystem.ChairSide(g.W, g.Senate, m));
+        var (yes, no) = g.Senate.Tally(g.W, m);
+        Assert.True(yesBare > noBare, $"carries without the chair's word: {yesBare} to {noBare}"); Assert.True(yes <= no, $"fails with it: {yes} to {no}");
+        g.Senate.Tick(g.W);
+        Assert.False(m.Vetoed); Assert.True(ElectionSystem.MayVeto(g.W, Content.Offices, consulHouse.Id));   // the veto kept
+        Assert.True(m.Resolved); Assert.False(m.Passed); Assert.Equal(-1, m.Chair);                           // the chair's word sank it, as said
+        // carrying however the chair speaks: struck
+        var g2 = Start(); var o2 = Others(g2); Seat(g2.W, Economy.HeadOf(g2.W, o2[1])!, "consul_senior");
+        var struck = Due(g2, o2[0].Id, "censure", o2[1].Id); foreach (var h in g2.W.Houses.Values.Where(h => !World.Outsider(h.Id) && h.Id != o2[1].Id)) struck.Votes[h.Id] = 1;
+        g2.Senate.Tick(g2.W);
+        Assert.True(struck.Vetoed); Assert.Equal(o2[1].Id, struck.VetoedBy);
+    }
+
     /// <summary>politician:I26, what the forecast cannot know: an act counted before a motion at the year's end changes a law if it carries,
     /// and the leans that turn on that law with it. The later motion says so; the act itself, counted first, does not.</summary>
     [Fact]

@@ -37,7 +37,8 @@ rather than the state, who can be voted a triumph or march on the capital.
    the chairs; the old consuls' term ends. A consul may **veto** one open motion a term before the vote (never their
    own); rival consuls veto a censure or embargo aimed at their house or their party's leader, and an Act that undoes
    their party's line, when it would carry as the benches lean: one failing already is let fail (the playtest of
-   2026-12, W24). The Senate screen carries the consulship panel (the chairs, the nominees as they stand with
+   2026-12, W24). The lean counts the chair's word to come, so a presiding consul whose own speech will sink the
+   motion keeps the veto (round 4, I26). The Senate screen carries the consulship panel (the chairs, the nominees as they stand with
    their tallies, the Stand button) and veto buttons on the docket for a consul; four events (*The Hustings*, *The
    Consulship*, *The Veto Falls*, *The Term Ends*). The chair's laws stay with the capital's holder for now; the
    consuls' command of the state fleet waits for foreign wars (docs/FOREIGN_NATIONS.md).

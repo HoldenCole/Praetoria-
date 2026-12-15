@@ -585,7 +585,8 @@ Built 2026-12-15 for the persona playtest, round 4, area F (the chamber). Each r
   largest thing the forecast left out. The plan is now made before the count, every lean on the motion reckons it ("the chair will
   speak against it at the count"), and the motion says it: who will speak, which way, and what it is worth. A Speaker who will hold a
   motion over is said on it too. A count that moved at the session names the chair only where its word was not foreseen
-  (`SessionMoved`, above). Over 15 years of whipping (New Man, seed 15) 0 of 26 counts are more than ten from the last
+  (`SessionMoved`, above). A consul strikes only what would carry (above), and the chair's word is in that count: a presiding
+  consul whose own speech will sink a motion aimed at their house keeps the veto, and the motion fails at the count as forecast. Over 15 years of whipping (New Man, seed 15) 0 of 26 counts are more than ten from the last
   forecast. What the forecast cannot know is said on the motion (`AheadSays`): an act counted before it at the year's end
   (`CountOrder`) changes a law if it carries, and a lean that turns on that law moves with it.
 - **Your vote before you cast it** (`IfYouVoteSays`, `CountIf`): while your vote is undeclared and your chancellor would declare it,
