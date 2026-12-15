@@ -13,6 +13,8 @@ public sealed class FamilySystem
 {
     public const string DefiantFlag = "defiant";
     public const string DefectedFlag = "defected";
+    /// <summary>The world flag of a kinsman gone from the player's own house this year, and the mark on the one who went.</summary>
+    public const string KinDefectedFlag = "kin_defected", LeftYourHouseChar = "left_your_house";
     public const int DefyBelow = -20;
     public const int DefectBelow = -60;
 
@@ -104,7 +106,15 @@ public sealed class FamilySystem
         kin.Flags.Add("feud");
         if (from.Title != "landless") to.Claims.Add(from.Title);
         w.WorldCounters["defections"] = w.Counter("defections") + 1;
-        w.WorldFlags.Add("kin_defected");
+        kin.Flags.Remove(HouseholdSystem.FoundMentorChar);   // the mentor found this year is another house's news now (round 4, the family player, W13)
+        // the head's own house is the one told, in the year it happens, of the one who left (round 4, the family player, W25: "The Kin Who
+        // Left" came twelve years late, when any house's defection had set the flag and it stood until the card fired)
+        if (ours)
+        {
+            foreach (var c in w.Characters.Values) c.Flags.Remove(LeftYourHouseChar);
+            kin.Flags.Add(LeftYourHouseChar);
+            w.WorldFlags.Add(KinDefectedFlag); w.WorldCounters["mark:" + KinDefectedFlag] = w.Turn;   // let go after the next year's events (HouseholdSystem.DeedFlags)
+        }
         w.Log($"{kin.Name} abandons {from.Name} for {to.Name}, and takes the old house's blood, and a claim to its rank of {Progression.Title.StyleOf(from.Title, w.Era)}, with {Pronoun.Him(kin)}.");   // each house named once (R3TruthWords)
         if (ours) w.Tell("warn", DefectedSays(w, kin, who, patron, from, to), "dynasty", kin.Id);
     }

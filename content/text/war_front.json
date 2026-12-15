@@ -162,7 +162,7 @@
     {
       "id": "the_victors_terms",
       "title": "The Victor's Terms",
-      "body": "{envoy.name} of {envoy.house} comes aboard under a flag of truce and does not trouble to look humble. {envoy.house} is ahead in this war, and has been long enough that its own worlds grumble at the cost. {envoy.first} lays two papers on the table, side by side. “The tribute the score says you owe,” {envoy.he} says, “or a world. Either ends it today. Or you send me home, and we go on with a war you are losing.”",
+      "body": "{envoy.name} of {envoy.house} comes to your house under a flag of truce and does not trouble to look humble. {envoy.house} is ahead in this war, and has been long enough that its own worlds grumble at the cost. {envoy.first} lays two papers on the table, side by side. “The tribute the score says you owe,” {envoy.he} says, “or a world. Either ends it today. Or you send me home, and we go on with a war you are losing.”",
       "choices": {
         "pay_tribute": "Pay the tribute the score asks, and end it.",
         "give_a_world": "Give up a world, and keep the treasury.",

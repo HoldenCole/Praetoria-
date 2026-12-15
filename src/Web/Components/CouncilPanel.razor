@@ -20,7 +20,7 @@
     @if (EmptyPosts.Plan(w, c) is { Count: > 0 } emptied)
     {
         <WarnStrip Icon="round-table" Lead="@(emptied.Count == 1 ? "A post stands empty." : $"{Counted.Of(emptied.Count, "post")} stand empty.")" data-fill-open="@emptied.Count">
-            <ChildContent>Left by a death or a succession: @string.Join(", ", emptied.Select(e => e.Post.What.ToLowerInvariant())).</ChildContent>
+            <ChildContent>Left by a death or a succession: @string.Join(", ", emptied.Select(e => e.Post.What.Length > 0 ? char.ToLowerInvariant(e.Post.What[0]) + e.Post.What[1..] : "")).</ChildContent>
             <Action><Plate Label="Fill the empty posts" Small="true" Icon="round-table" Tip="@("[round-table] Fill the empty posts\nOne box: the best of the house proposed for each post, any of them changed, all named at once")" OnClick="() => OnGo.InvokeAsync(EmptyPosts.All)" data-fill-open-go="1" /></Action>
         </WarnStrip>
     }

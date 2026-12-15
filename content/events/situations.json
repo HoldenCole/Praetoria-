@@ -540,8 +540,8 @@
               "delta": 6
             },
             {
-              "type": "adjustCounter",
-              "key": "legitimacy",
+              "type": "adjustLegitimacy",
+              "role": "self",
               "delta": -1
             },
             {
@@ -554,8 +554,8 @@
           "id": "refuse",
           "effects": [
             {
-              "type": "adjustCounter",
-              "key": "legitimacy",
+              "type": "adjustLegitimacy",
+              "role": "self",
               "delta": 1
             },
             {
@@ -571,9 +571,6 @@
         },
         {
           "id": "accept_and_declare",
-          "cost": {
-            "influence": 1
-          },
           "effects": [
             {
               "type": "adjustResource",
@@ -582,12 +579,12 @@
             },
             {
               "type": "adjustCounter",
-              "key": "treasury_influence",
-              "delta": 1
+              "key": "estate_offset:merchants",
+              "delta": -1
             },
             {
               "type": "log",
-              "text": "{self.name} took the gift and had it entered in the public ledger. Six hundred credits, honestly come by, and the Treasury took note of a house that keeps books."
+              "text": "{self.name} took the gift and had it entered in the public ledger. Six hundred credits, honestly come by, and a row of factors who had not wanted their names read out in the square."
             }
           ]
         }
@@ -1625,7 +1622,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} bought the fallen house's archive from its last clerk. Letters, debts, and who owed whom."
+              "text": "{self.name} took the fallen house's archive off its last clerk's hands. Letters, debts, and who owed whom."
             }
           ]
         },

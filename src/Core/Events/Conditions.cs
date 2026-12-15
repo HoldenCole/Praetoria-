@@ -611,15 +611,18 @@ public sealed class PriceCondition : ICondition
 
 /// <summary>What the role's house holds: how many holdings, of a kind ("planet", or any) and of a specialization where one is named.
 /// A report about "the forge-world" or "the harvest" is gated on it, so it comes to a house that has one (docs/PLAYTHROUGH.md, Medium:
-/// "cards that do not fit the house"). JSON: { "type": "holding", "role": "self", "spec": "forge_world", "kind": "planet", "op": "gte", "value": 1 }.</summary>
+/// "cards that do not fit the house"). Kind "peopled" counts only planets with people on them. JSON: { "type": "holding", "role": "self", "spec": "forge_world", "kind": "planet", "op": "gte", "value": 1 }.</summary>
 public sealed class HoldingCondition : ICondition
 {
+    /// <summary>A world with people on it: a report of a city's council, a dig gang or a feast in the square does not come to a house
+    /// whose only world is a garrison of none (round 4, the newcomer, W11: "Castrum Garrison, 0 citizens", and its "chief city" council).</summary>
+    public const string Peopled = "peopled";
     public string Role { get; } public string Spec { get; } public string Kind { get; } public CompareOp Op { get; } public int Value { get; }
     public HoldingCondition(string role, string spec, string kind, CompareOp op, int value) { Role = role; Spec = spec; Kind = kind; Op = op; Value = value; }
     public bool Evaluate(EvalContext ctx)
     {
         var c = ctx.Actor(Role); if (c == null) return Comparison.Apply(Op, 0, Value);
-        int n = ctx.World.HoldingsOf(c.HouseId).Count(h => (Kind != "planet" || h.IsPlanet) && (Spec.Length == 0 || h.Specialization == Spec));
+        int n = ctx.World.HoldingsOf(c.HouseId).Count(h => (Kind switch { "planet" => h.IsPlanet, Peopled => h.IsPlanet && h.Population > 0, _ => true }) && (Spec.Length == 0 || h.Specialization == Spec));
         return Comparison.Apply(Op, n, Value);
     }
 }

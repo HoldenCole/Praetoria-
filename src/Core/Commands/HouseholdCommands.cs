@@ -553,6 +553,8 @@ public sealed class DutyCommand : ICommand
     public DutyCommand(string actorId, string kind, string choice, Data.OfficeCatalog offices, Data.PolicyCatalog? policy = null) { ActorId = actorId; _kind = kind; _choice = choice; _offices = offices; _policy = policy; }
     public string ActorId { get; }
     public string Describe() => $"{_kind} {_choice}";
+    /// <summary>The answer in its own short words (round 4, the politician, R10: the Undo said "desk press" and "seat whip").</summary>
+    public string Said(World w) => Systems.LadderSystem.DutyLabel(_choice) is { Length: > 0 } said && said != _choice ? said : Describe().Replace('_', ' ');
     public string? Refusal(CommandContext ctx) => LadderSystem.DutyRefusal(ctx.World, _offices, ctx.World.Char(ActorId), _kind, _choice);
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
     public void Execute(CommandContext ctx) => LadderSystem.DecideDuty(ctx.World, _offices, _policy, ctx.World.Char(ActorId)!, _kind, _choice);

@@ -489,6 +489,8 @@ public static partial class WealthSystem
     /// the one answer that makes the player's house owe the favour it asked.</summary>
     public const string KeptChar = "favour_it_asked_kept";
 
+    /// <summary>The year an orrery last came to the player's house, and the years before another may.</summary>
+    public const string AskedYouKey = "orrery_sent_you"; public const int AskedYouYears = 6;
     private static void GiftsThatAsk(World w)
     {
         string? mine = w.Protagonist?.HouseId;
@@ -499,7 +501,9 @@ public static partial class WealthSystem
             if (Hash($"{a.Id}:{w.Turn}:favour") / 7 % FavourOneIn != 0) continue;
             // not to a house its motion strikes at: nobody is asked to vote for their own censure
             // nor to the player's house when its vote on that motion is given already (a word, a sale, gold taken: VoteMarks.Given): the orrery would ask what is not the player's to give
-            var to = w.Houses.Values.Where(b => b.Id != a.Id && !World.Outsider(b.Id) && !w.AtWar(a.Id, b.Id) && !FavourOwed(w, b.Id, a.Id) && CalledOn(w, b.Id, a.Id) is { } asked && !(b.Id == mine && VoteMarks.Given(w, mine, asked) != null)).Select(b => (b, c: Economy.HeadOf(w, b))).Where(x => x.c is { Alive: true })
+            // nor to the player's house within a few years of the last gift that asked: the orrery is not a yearly thing (round 4, the newcomer, R7)
+            bool lately = mine != null && w.WorldCounters.TryGetValue(AskedYouKey, out int askedAt) && w.Turn - askedAt < AskedYouYears;
+            var to = w.Houses.Values.Where(b => b.Id != a.Id && !World.Outsider(b.Id) && !w.AtWar(a.Id, b.Id) && !FavourOwed(w, b.Id, a.Id) && !(b.Id == mine && lately) && CalledOn(w, b.Id, a.Id) is { } asked && !(b.Id == mine && VoteMarks.Given(w, mine, asked) != null)).Select(b => (b, c: Economy.HeadOf(w, b))).Where(x => x.c is { Alive: true })
                 .Where(x => (w.GetRelationship(head.Id, x.c!.Id)?.Disposition ?? 0) is >= FavourFrom and <= FavourTo).OrderByDescending(x => x.b.Legitimacy).ThenBy(x => x.b.Id, StringComparer.Ordinal).Select(x => x.c!).FirstOrDefault();
             if (to == null || w.Heirlooms.Any(h => h.Kind == Orrery && h.FromHouseId == a.Id && h.OfHouseId == to.HouseId)) continue;
             if (Refuses(w, to, head, RefuseFavourAt, mine)) continue;   // they will not be put under an obligation to this house
@@ -509,7 +513,7 @@ public static partial class WealthSystem
             // another house's head owes it at once; the player's house owes it only when the head keeps it to remember what it is for (the
             // report's answer, KeptChar, read in Answered): a gift that binds is a choice (the playtest of 2026-12, newcomer W28)
             if (to.HouseId != mine) Owe(w, to.HouseId, a.Id);
-            else { Mark(w, AsksFavourFlag); head.Flags.Add(AsksFavourChar); w.Log($"{head.Name} of {a.Name} sends {to.Name} an orrery. {a.Name} has a motion before the Senate."); }
+            else { Mark(w, AsksFavourFlag); head.Flags.Add(AsksFavourChar); w.WorldCounters[AskedYouKey] = w.Turn; w.Log($"{head.Name} of {a.Name} sends {to.Name} an orrery. {a.Name} has a motion before the Senate."); }
         }
     }
 

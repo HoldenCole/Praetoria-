@@ -476,6 +476,21 @@ public class TradeBetweenHousesTests
     }
 
     [Fact]
+    public void The_same_word_of_a_bargain_is_not_sent_again_for_eight_years()
+    {
+        // round 4, the newcomer, R1: "has materials to spare, and your house burns 1 a year" about once a year for twenty years
+        var g = Start(); var burner = g.Burner(He); g.Good(He).Price = 2.0;
+        foreach (var h in g.Others) { h.Treasury.Helium3 = 0; h.Treasury.Materials = 20; h.Treasury.Credits = 100; g.SetRegard(h, h.Id == burner.Id ? 50 : -5); }
+        g.Mine.Treasury.Helium3 = 100; g.Mine.Treasury.Materials = 50;
+        for (int i = 0; i < 40 && g.W.Counter(HouseTradeSystem.OffersKey) == 0; i++) { g.W.Turn++; g.T.Tick(g.W); g.T.Offer(g.W); foreach (var h in g.Others) h.Treasury.Helium3 = 0; }
+        int ShortOf() => g.W.News.Count(n => n.Text.Contains("is short of helium-3"));
+        Assert.Equal(1, ShortOf()); Assert.Equal(g.W.Turn, g.W.Counter(HouseTradeSystem.OfferedGoodKey(true, He)));
+        for (int i = 1; i < HouseTradeSystem.OfferSameYears; i++)
+        { g.W.Turn++; g.W.WorldCounters.Remove(HouseTradeSystem.OfferedKey); g.T.Tick(g.W); g.T.Offer(g.W); foreach (var h in g.Others) h.Treasury.Helium3 = 0; }
+        Assert.Equal(1, ShortOf());
+    }
+
+    [Fact]
     public void Now_and_then_a_house_sends_the_player_word_of_a_bargain()
     {
         // a house short of a good the player has to spare

@@ -97,7 +97,7 @@ public static partial class ChronicleBook
     private static readonly Regex LetGo = R(@" lets (?<who>.+?) go\.");
     private static readonly Regex BarYears = R(@"may not stand for (?<n>\d+) years");
     private static readonly Regex Suit = R(@"^(?<judge>[^,]+), praetor, finds for (?<win>.+?) against (?<lose>.+?)(?:, against the plain reading of the law)?\. (?<payer>.+?) pays (?<sum>[\d,]+) credits\.$");
-    private static readonly Regex Granted = R(@"^(?<who>.+?) is GRANTED the (?:rank|title) of (?<rank>.+?)(?: by vote of the Senate, (?<f>\d+) to (?<a>\d+)| by (?<by>.+?))?\.$");
+    private static readonly Regex Granted = R(@"^(?<who>.+?) is (?:GRANTED|granted) the (?:rank|title) of (?<rank>.+?)(?: by vote of the Senate, (?<f>\d+) to (?<a>\d+)| by (?<by>.+?))?\.$");
     private static readonly Regex Refused = R(@"^The Senate throws it out, (?<f>\d+) to (?<a>\d+): (?<house>.+?) petitions the Senate that .+? be raised to the rank of (?<rank>.+?)\.$");
     private static readonly Regex Censure = R(@"^The Senate (?<v>throws it out|carries it), (?<f>\d+) to (?<a>\d+): (?<by>.+?) moves that the Senate censure (?<t>.+?) for ");
     private static readonly Regex ReachWar = R(@"^The Reach is at war with (?<n>.+?), on the motion of (?<h>[^.]+)\.");

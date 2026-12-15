@@ -108,7 +108,7 @@ public static partial class LadderSystem
     private static void OthersCampaign(World w, OfficeCatalog offices)
     {
         if (NextIn(w, offices) != 1) return;
-        string? mine = w.Protagonist?.HouseId; int term = (w.Turn + 1) / Math.Max(1, offices.LadderEvery); var said = new List<string>();
+        string? mine = w.Protagonist?.HouseId; int term = (w.Turn + 1) / Math.Max(1, offices.LadderEvery); var said = new List<string>(); var against = new List<(RungDef rung, string says)>();
         foreach (var h in w.Houses.Values.Where(h => !World.Outsider(h.Id) && h.Id != mine && PolitySystem.InReach(w, h.Id) && h.Debt <= 0 && h.Treasury.Credits >= CampaignCost(Modest) * OthersCampaignAfford).OrderBy(h => h.Id, StringComparer.Ordinal).ToList())
         {
             var head = Economy.HeadOf(w, h); if (head?.Alive != true) continue;
@@ -123,11 +123,19 @@ public static partial class LadderSystem
                 w.Campaigns.Add(new CampaignFund { HouseId = h.Id, CharacterId = best.Id, RungId = rung.Id, Turn = w.Turn, Size = size, Spent = CampaignCost(size), Votes = CampaignVotes(size) });
                 if (SenateActs.CanvassRecorded(w, size)) BoughtVotes(w, best, h.Id, rung.Id);
                 said.Add($"{h.Name} puts {Money.Show(CampaignCost(size))} behind {best.Name} for {rung.Name.ToLowerInvariant()}");
-                if (w.Candidacies.Any(cd => cd.RungId == rung.Id)) w.Tell("info", $"{h.Name} has put {Money.Credits(CampaignCost(size))} behind {best.Name}, who will stand for {rung.Name.ToLowerInvariant()} against your house", "senate:ladder");
+                if (w.Candidacies.Any(cd => cd.RungId == rung.Id)) against.Add((rung, $"{h.Name} has put {Money.Credits(CampaignCost(size))} behind {(Presentation.Kinship.Said(w, best) is var kin && kin != best.Name ? kin + " " + best.Name : best.Name)}"));
                 break;   // one canvass to a house
             }
         }
         if (said.Count > 0) w.Log($"Coin is spent on the coming election: {string.Join("; ", said)}.");
+        // told once a rung, every house that backs somebody against the house's own in one line (round 4, the veteran, R15: ten lines in
+        // a row of "House X has put 500 credits behind Y, who will stand for praetor against your house", a son-in-law among them)
+        foreach (var g in against.GroupBy(x => x.rung.Id))
+        {
+            var rung = g.First().rung; var lines = g.Select(x => x.says).ToList();
+            w.Tell("info", lines.Count == 1 ? $"{lines[0]}, who will stand for {rung.Name.ToLowerInvariant()} against your house"
+                : $"{Cap(Counted.Word(lines.Count))} houses will stand somebody for {rung.Name.ToLowerInvariant()} against your house: {string.Join("; ", lines)}", "senate:ladder");
+        }
     }
 
     /// <summary>How the count for a rung would go if it were held today: who stands, and what each would have. What one of the

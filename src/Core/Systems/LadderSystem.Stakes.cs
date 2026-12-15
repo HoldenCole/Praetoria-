@@ -81,6 +81,7 @@ public static partial class LadderSystem
             case Desk:
                 if (choice == Assess) { l.Sway("merchants", 2); l.Trust(1); l.Allegiance(b.RegionId, 1); }
                 else if (choice == Press) { l.Credits += PressCredits; l.Sway("commons", -4); l.Allegiance(b.RegionId, -1); }
+                else if (choice == Inspect) { l.Credits -= InspectCredits; l.Trust(InspectBy); l.Sway("commons", 1); l.Allegiance(InspectRegion(w, b), InspectBy); }
                 else { l.Purse += SkimCredits; l.Trust(-2); l.Chance(4, $"it comes out: you are broken a grade, and the house loses 3 legitimacy"); }
                 break;
             case Brief:

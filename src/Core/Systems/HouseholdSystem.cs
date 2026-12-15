@@ -43,7 +43,7 @@ public sealed partial class HouseholdSystem
     // world flags raised by a deed, kept through the next events phase
     public const string TookInFlag = "took_someone_in", AdoptedFlag = "adopted_an_heir", WardStayedFlag = "ward_stayed", WardLeftFlag = "ward_went_home", SkimsFlag = "steward_skims", MentorLostFlag = "mentor_lost", MentorTaughtFlag = "mentor_taught";
     private static readonly string[] TickFlags = { FoundFamilyFlag, HasMentorFlag, HasProtegeFlag, HasWardFlag, PetitionFlag, DelegatedFlag, UnpaidFlag };
-    private static readonly string[] DeedFlags = { TookInFlag, AdoptedFlag, WardStayedFlag, WardLeftFlag, SkimsFlag, MentorLostFlag, MentorTaughtFlag, "kin_found_a_mentor", LeftUnpaidFlag,
+    private static readonly string[] DeedFlags = { TookInFlag, AdoptedFlag, WardStayedFlag, WardLeftFlag, SkimsFlag, MentorLostFlag, MentorTaughtFlag, "kin_found_a_mentor", FamilySystem.KinDefectedFlag, LeftUnpaidFlag,
         SpyReportFlag, SpyCaughtFlag, EnvoyWarmFlag, EnvoyColdFlag, AdvocateWonFlag, AdvocateLostFlag, ChancellorVotedFlag };
 
     // ---- a theft found out (the persona playtest, round 2, M-03: "'Mira ... is just' in the same year she was caught keeping two sets of books") ----

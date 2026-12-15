@@ -113,7 +113,7 @@
       "choices": {
         "garrison_and_govern": "Garrison it, keep order, and leave the old laws where they do no harm.",
         "plunder_it": "Let the fleet have the world for a season. The treasury needs it more.",
-        "proclaim_the_conquest": "Proclaim the conquest from their council steps, with the fleet overhead."
+        "proclaim_the_conquest": "Proclaim the conquest from their council steps, with the fleet overhead. The house stands the taller in the Reach and the Navy the louder in it, and every other house fears the next seizure the more."
       }
     },
     {
@@ -129,7 +129,7 @@
     {
       "id": "the_envoy_of_peace",
       "title": "The Envoy",
-      "body": "{envoy.name} of {envoy.house} comes aboard under a white banner, which costs a house more than any battle, and stands in your cabin without sitting down. “My house would like this war to end,” {envoy.first} says. “I am told to say that we can go on. We can. Not for long, and not well.” Behind the courtesy is arithmetic: hulls lost, worlds taken, a treasury bleeding. Behind the arithmetic is a question only you can answer: what was this war for, and do you have it yet?",
+      "body": "{envoy.name} of {envoy.house} comes to your house under a white banner, which costs a house more than any battle, and stands in your hall without sitting down. “My house would like this war to end,” {envoy.first} says. “I am told to say that we can go on. We can. Not for long, and not well.” Behind the courtesy is arithmetic: what the war has cost {envoy.house} so far, and what another year of it would. Behind the arithmetic is a question only you can answer: what was this war for, and do you have it yet?",
       "choices": {
         "accept_peace": "Accept, and ask nothing more. Let both sides light their lamps.",
         "demand_tribute": "Name a price: the tribute the war's score says {envoy.house} owes.",

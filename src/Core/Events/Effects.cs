@@ -123,6 +123,24 @@ public sealed class AdjustStressEffect : IEffect
     }
 }
 
+/// <summary>Load torpedoes in every fleet of the role's house that lies at a world of its own, as the fleet panel's loadout does
+/// (docs/MILITARY.md): they fight harder while the house has isotopes. JSON: { "type": "loadTorpedoes", "role": "self" } (round 4, the
+/// veteran, W32: "Load the tubes" paid an isotope into a counter nothing read).</summary>
+public sealed class LoadTorpedoesEffect : IEffect
+{
+    public string Role { get; }
+    public LoadTorpedoesEffect(string role) { Role = role; }
+    /// <summary>The fleets it would load.</summary>
+    public static List<Fleet> Loads(World w, string houseId) => w.Fleets.Values
+        .Where(f => f.OwnerId == houseId && !f.Moving && f.Loadout != "torpedoes" && w.Holdings.Values.Any(h => h.OwnerId == houseId && h.SystemId == f.SystemId))
+        .OrderBy(f => f.Id, StringComparer.Ordinal).ToList();
+    public void Apply(EvalContext ctx)
+    {
+        if (ctx.Actor(Role) is not { } c) return;
+        foreach (var f in Loads(ctx.World, c.HouseId)) f.Loadout = "torpedoes";
+    }
+}
+
 /// <summary>Adjust a world counter (gate accumulator). JSON: { "type": "adjustCounter", "key": "unrest", "delta": 1 }.</summary>
 public sealed class AdjustCounterEffect : IEffect
 {

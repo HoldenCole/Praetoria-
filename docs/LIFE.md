@@ -109,7 +109,9 @@ dead; a death in the house; the elder at the table. One in `content/events/in_la
 - Flags each year: `head_ailing`, `head_frail`, `head_ill`, `has_old_friend`, `has_old_enemy`, `elder_in_the_house`.
   Deeds: `wounded_now`, `old_friend_died`, `old_enemy_died`, `funeral_held`, `head_retired`.
 - The old enemy who died binds by an `outlived` condition on a role (`the_enemy_is_dead` names `{dead.name}` and says
-  `{dead.him}`), so the report never calls a named person "them" (the persona loop, round 2, A-01).
+  `{dead.him}`), so the report never calls a named person "them" (the persona loop, round 2, A-01). The old friend who died
+  binds the same way, by `old_friend_died:{id}` (an `outlived` condition with `"mark": "old_friend_died"`), so
+  `a_friend_is_buried` names whom you bury.
 - Character flags: `ill`, `frail`, `retired`, `old_friend`, `old_enemy`, `wounded`.
 
 ## How it is built
@@ -132,8 +134,9 @@ Closed straight off the register on 2026-11-15 (docs/GAPS.md F5, F6).
 **The elder.** One who laid the house down in life and is still of it is not idle. Each year, unless they are ill or
 frail, they do one thing nobody asked for, the first of these that applies:
 
-1. Two grown people of the house are at odds (either thinks −20 or worse of the other): the elder sits them down, and
-   each thinks 6 better of the other. The head is asked what they make of it.
+1. Two grown people of the house besides the head are at odds (either thinks −20 or worse of the other): the elder sits
+   them down, and each thinks 6 better of the other. The head is asked what they make of it, on a card that names both
+   and the elder. A quarrel of the head's own is the head's to mend.
 2. The head is carrying too much (stress 50 or more): the elder takes 6 of it.
 3. Somebody who heads another house still thinks 30 or better of the old head: the elder speaks for the new one, and
    that person thinks 3 better of them.
@@ -383,13 +386,18 @@ sentence is kept under the note it moved, with its year, on both sides (the last
 (`RegardDeeds.Deed`). A slight that touches your house is written into the chronicle, quietly, in the third person; the alert says it
 with "you". A slight you send is written the same way. A slight about a speech or being talked over in the chamber is only of one who
 has spoken there lately, about debts only of a house that owes, about bought seats only of a house on the record for it, about a fleet
-only of a house with one, and about its worlds only of a house that holds one (`RegardDeeds.Fits`).
+only of a house with one, and about its worlds only of a house that holds one (`RegardDeeds.Fits`). Kin do not slight kin as
+strangers: between two of one house or one blood (`RegardDeeds.Kin`), no slight that would only be said of a stranger is dealt (a
+"clerk's child", a family name got wrong, another house's crest). A parent, child, sibling or spouse does not slight you at all
+(`RegardDeeds.CloseKin`; round 4, the family player and the veteran: a son told his mother he did not know her family).
 
 A slight is a grievance of the one who suffered it, never of the one who dealt it (round 3: the war's stated reason "was the rival's
 own insult at the baths"). The reason given for a rival's war, censure or other deed (`Reasons.IllOfYou`, `MomentWords.Grudge`) leaves
 out the rival's own slights of you; where they are all there is, it says so: "Lucan Corwin has slighted you nine times, and has never
 once said why." The rival speaks for himself when he acts: a war's letter, a censure's speech and a suit's note in the margin
-(`Presentation/RivalWords.cs`).
+(`Presentation/RivalWords.cs`). Each is drawn from a pool (eight letters of war, seven speeches, nine notes) that goes round a line a
+year, so the same rival does not say the same thing twice within as many years as there are lines (round 4, the politician, R7). What
+is said of the dead is said in the past (`MomentWords.Past`): "wanted Highmarch", not "wants".
 
 A visit or amends is kept the same way, and named for who paid it: on the card of one who visited you it is "Her own visits to you",
 never "Your visits and amends", which is only on the card of one you visited. Visits paid to the same person again soon are worth

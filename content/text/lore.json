@@ -3,7 +3,7 @@
     {
       "id": "the_unsigned_ledger",
       "title": "The Unsigned Ledger",
-      "body": "Your steward sets a stack of orders on your desk a hand thick: wages, stores, the dues of the worlds, each waiting to be signed. “The engine could sign these itself,” the steward says. “It never gets a sum wrong, and it would save us a clerk.” It would also break the Signed Hand, the Senate's first law: nothing binds a person until a living person has signed it and answers for it. An order an engine gives that nobody signed is the order of the head who kept the engine. The old kings lost the Reach that way. The steward holds out the pen.",
+      "body": "Your chamberlain sets a stack of orders on your desk a hand thick: wages, stores, the dues of the worlds, each waiting to be signed. “The engine could sign these itself,” the chamberlain says. “It never gets a sum wrong, and it would save us a clerk.” It would also break the Signed Hand, the Senate's first law: nothing binds a person until a living person has signed it and answers for it. An order an engine gives that nobody signed is the order of the head who kept the engine. The old kings lost the Reach that way. The chamberlain holds out the pen.",
       "choices": {
         "sign_them_yourself": "Take the pen. Sign every one yourself, if it takes an hour a day.",
         "hire_a_clerk": "Hire a clerk to sign them and answer for them. Three hundred credits.",
@@ -63,7 +63,7 @@
     {
       "id": "word_of_the_outrider",
       "title": "Word of the Outrider",
-      "body": "A Vashti envoy on the way to the Senate has stopped at your gate in a long coat grey with road dust, and asks to be let in. The Vashti came into the Reach on the Outrider, the seventh ship, which went on past the Western Marches when the other six stayed; the steppe is theirs, and not the Reach's. Your steward has seen the envoy's papers. “They want nothing, by their own account,” the steward says, “only to talk about the ship. They have brought a map of the Reach as it was eleven hundred years ago, and it is mostly blank.”",
+      "body": "A Vashti envoy on the way to the Senate has stopped at your gate in a long coat grey with road dust, and asks to be let in. The Vashti came into the Reach on the Outrider, the seventh ship, which went on past the Western Marches when the other six stayed; the steppe is theirs, and not the Reach's. Your chamberlain has seen the envoy's papers. “They want nothing, by their own account,” the chamberlain says, “only to talk about the ship. They have brought a map of the Reach as it was eleven hundred years ago, and it is mostly blank.”",
       "choices": {
         "host_the_envoy": "Keep the envoy at your table a month, and listen (200 credits).",
         "ask_for_the_log": "Ask the envoy for a copy of the Outrider's log (1 clout).",
@@ -83,7 +83,7 @@
     {
       "id": "a_hand_that_was_not_there",
       "title": "A Hand That Was Not There",
-      "body": "A merchant who has dealt with your house for ten years has been found out. The clerk who signed the merchant's contracts, in a neat clerk's hand, was no clerk: it was an engine made to pass for a person. Your steward has every contract it signed with the house in a box on the floor. “None of these binds anybody,” the steward says. “Some we'd be glad to be rid of. Some we wouldn't.” Under the Signed Hand such an engine is a forgery, and its maker is tried as a forger.",
+      "body": "A merchant who has dealt with your house for ten years has been found out. The clerk who signed the merchant's contracts, in a neat clerk's hand, was no clerk: it was an engine made to pass for a person. Your chamberlain has every contract it signed with the house in a box on the floor. “None of these binds anybody,” the chamberlain says. “Some we'd be glad to be rid of. Some we wouldn't.” Under the Signed Hand such an engine is a forgery, and its maker is tried as a forger.",
       "choices": {
         "try_the_maker": "Lay the charge: have the engine's maker tried as a forger (1 clout).",
         "void_them_quietly": "Buy your way out of the contracts one by one, and tell nobody (400 credits).",

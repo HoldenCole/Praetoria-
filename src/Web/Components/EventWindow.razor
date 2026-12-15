@@ -80,7 +80,7 @@
             <div class="ev-mid">
                 @for (int i = 0; i < paras.Count; i++)
                 {
-                    <p class="ev-prose @(i == 0 && dropCap ? "cap" : "")">@(i == 0 ? Prose(paras[i]) : paras[i])</p>
+                    <p class="ev-prose @(i == 0 && dropCap ? "cap" : "") @(i == 0 && paras[i].Length > 1 && paras[i][1] == ' ' ? "word" : "")">@(i == 0 ? Prose(paras[i]) : paras[i])</p>
                 }
                 @if (rest.Count > 0)
                 {

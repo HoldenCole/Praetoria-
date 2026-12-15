@@ -57,6 +57,7 @@
 .ev-prose { margin: 0 0 .6rem; font: 400 1.2333rem/1.56 var(--f-prose); color: #e8dfc8; font-variant-numeric: lining-nums; white-space: pre-line; }
 .ev-prose:last-of-type { margin-bottom: 0; }
 .ev-prose.cap::first-letter { -webkit-initial-letter: 2; initial-letter: 2; font-family: var(--f-display); font-weight: 600; color: var(--brass-ink); margin-right: -.08em; text-shadow: 0 2px 4px #000; }
+.ev-prose.cap.word::first-letter { margin-right: .3em; }   /* "A member ...": the space after a one-letter capital stays (round 4, the veteran, B4) */
 @supports not (initial-letter: 2) {
   .ev-prose.cap::first-letter { float: left; font-size: 3.1em; line-height: .82; margin: .06em .1em 0 0; }
 }

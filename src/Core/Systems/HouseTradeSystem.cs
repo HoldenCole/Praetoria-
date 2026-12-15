@@ -73,6 +73,11 @@ public sealed class HouseTradeSystem
     private static string WarmedKey(string a, string b) => string.CompareOrdinal(a, b) < 0 ? $"traded:{a}|{b}" : $"traded:{b}|{a}";
     /// <summary>The year a house last sent the player word of a bargain.</summary>
     public const string OfferedKey = "trade_offered";
+    /// <summary>The year the player was last offered a good one way (bought from the house, or sold to it): the same offer is not made
+    /// again within <see cref="OfferSameYears"/> years, by any house (round 4, the newcomer, R1: "has materials to spare, and your
+    /// house burns 1 a year, brings up 0 and holds 0" about once a year for twenty years).</summary>
+    public static string OfferedGoodKey(bool theyBuy, string good) => "trade_offered:" + (theyBuy ? "buy:" : "sell:") + good;
+    public const int OfferSameYears = 8;
     /// <summary>What the chair has taken, in all, of sales between houses under the Navigation Act's levy, in single credits.</summary>
     public const string LevyKey = "house_trade_levy_paid";
 
@@ -632,13 +637,20 @@ public sealed class HouseTradeSystem
                 string label = Resource.Label(g.Id); var theirs = Flow(w, h, g.Id); var ours = Flow(w, me, g.Id);
                 int take = Math.Min(Wants(w, h, g.Id), Spare(w, me, g.Id)), give = Math.Min(Spare(w, h, g.Id), Wants(w, me, g.Id));
                 string? word = null;
-                if (theirs.burn > 0 && h.Treasury.Get(g.Id) < theirs.burn && take >= OfferLeast && h.Treasury.Total - LotFetches(w, h, me, g.Id, take) >= (long)CoinKept * Money.PerUnit)
-                    word = $"{head} of {h.Name} is short of {label}: the house burns {theirs.burn} a year and holds {h.Treasury.Get(g.Id)}. It would buy up to {take} out of your store, at {Money.Exact(UnitPays(w, h, me, g.Id))} a unit{(Levy(w, me, Money.PerUnit) > 0 ? $", less the chair's levy of {SenateActs.TradeLevy(w)} in the hundred" : "")}. It is done on its page, under Trade.";
+                bool Lately(bool buying) => w.WorldCounters.TryGetValue(OfferedGoodKey(buying, g.Id), out int at) && w.Turn - at < OfferSameYears;
+                bool theyBuy = false;
+                if (!Lately(true) && theirs.burn > 0 && h.Treasury.Get(g.Id) < theirs.burn && take >= OfferLeast && h.Treasury.Total - LotFetches(w, h, me, g.Id, take) >= (long)CoinKept * Money.PerUnit)
+                    (theyBuy, word) = (true, $"{head} of {h.Name} is short of {label}: the house burns {theirs.burn} a year and holds {h.Treasury.Get(g.Id)}. It would buy up to {take} out of your store, at {Money.Exact(UnitPays(w, h, me, g.Id))} a unit{(Levy(w, me, Money.PerUnit) > 0 ? $", less the chair's levy of {SenateActs.TradeLevy(w)} in the hundred" : "")}. It is done on its page, under Trade.");
                 // only where the house burns more than it brings up, and said with both, so the line does not tell of empty tanks the top bar
                 // shows filling (the economic player's E-12: "your house burns 1 a year and holds 0" while the skimmers brought up 6)
-                else if (ours.burn > ours.made && me.Treasury.Get(g.Id) + ours.made < ours.burn && give >= OfferLeast)
-                    word = $"{head} of {h.Name} has {label} to spare, and your house burns {ours.burn} a year, brings up {ours.made} and holds {me.Treasury.Get(g.Id)}. It would sell you up to {give} out of its store, at {Money.Exact(UnitAsks(w, h, me, g.Id))} a unit before the lot's weight. It is done on its page, under Trade.";
+                else if (!Lately(false) && ours.burn > ours.made && me.Treasury.Get(g.Id) + ours.made < ours.burn && give >= OfferLeast)
+                {
+                    word = w.WorldCounters.ContainsKey(OfferedGoodKey(false, g.Id))   // offered before, and still short: said as such
+                        ? $"{head} of {h.Name} hears your house is still short of {label}: it burns {ours.burn} a year, brings up {ours.made} and holds {me.Treasury.Get(g.Id)}. {h.Name} would sell you up to {give}, at {Money.Exact(UnitAsks(w, h, me, g.Id))} a unit before the lot's weight. It is done on its page, under Trade."
+                        : $"{head} of {h.Name} has {label} to spare, and your house burns {ours.burn} a year, brings up {ours.made} and holds {me.Treasury.Get(g.Id)}. It would sell you up to {give} out of its store, at {Money.Exact(UnitAsks(w, h, me, g.Id))} a unit before the lot's weight. It is done on its page, under Trade.";
+                }
                 if (word == null) continue;
+                w.WorldCounters[OfferedGoodKey(theyBuy, g.Id)] = w.Turn;
                 w.WorldCounters[OfferedKey] = w.Turn; Count(w, OffersKey); w.Tell("info", word, "houses", h.Id);
                 return;
             }

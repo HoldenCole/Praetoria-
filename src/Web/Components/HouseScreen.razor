@@ -69,7 +69,7 @@
         new("credits", Money.Held(house.Treasury), "Treasury", m.Treasury.Insolvent ? "ember" : "brass", Delta: SgX(yearX), Sub: "year ahead", SubDelta: true,
             Tip: $"[credits] The treasury and the year ahead\nIn hand: {Money.Held(house.Treasury)}\nTakes in a year: {SgX(gross)}\nSpends a year: {SgX(-spend)}{(drain != null ? $", the most on {drain.Source}" : "")}\nClears a year: {SgX(netX)}"
                 + (instalYear > 0 ? $"\nOf that, the loan's instalment: {Sg(-instalYear)}" : "")
-                + string.Concat((ya?.Keeps ?? Array.Empty<(string what, Resources cost)>()).Where(o => X(o.cost) != 0).Select(o => $"\n[three-friends] {Cap(o.what)}, each year = {SgX(-X(o.cost))}"))
+                + string.Concat((ya?.Keeps ?? Array.Empty<(string what, Resources cost)>()).Where(o => X(o.cost) != 0).Select(o => $"\n[{(o.what.StartsWith("the pay of ", StringComparison.OrdinalIgnoreCase) ? "crossed-sabres" : "three-friends")}] {Cap(o.what)}, each year = {SgX(-X(o.cost))}"))
                 + string.Concat((ya?.Works ?? Array.Empty<(string what, Resources cost)>()).Where(o => X(o.cost) != 0).Select(o => $"\n[hourglass] {Cap(o.what)}, a share each year until it is done = {SgX(-X(o.cost))}"))
                 + string.Concat((ya?.Orders ?? Array.Empty<(string what, Resources delta)>()).Where(o => X(o.delta) != 0).Select(o => $"\n[trade] {Cap(o.what)}, each year = {SgX(X(o.delta))}"))
                 + $"\nThe year ahead: {SgX(yearX)}{(yearNet < 0 ? $", {(lasts <= 0 ? "the treasury gone within the year" : Counted.Years(lasts) + " left at this rate")}" : "")}\nThe year ahead is the top bar's small figure: what the turn at this year's end will add or take, before anything you do in it.\nkey: The Ledger tab has every line",

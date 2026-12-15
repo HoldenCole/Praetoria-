@@ -80,6 +80,7 @@ public static class ChoiceStakes
                     parts.Add((name.StartsWith("The ", StringComparison.Ordinal) ? "the " + name[4..] : name) + " " + Signed(cnt.Delta)); break;
                 }
                 case AdjustCounterEffect trust when trust.Delta != 0 && trust.Key == Systems.LadderSystem.TrustKey: parts.Add("trust in the magistrates " + Signed(trust.Delta)); break;
+                case LoadTorpedoesEffect tubes when Me(tubes.Role) && LoadTorpedoesEffect.Loads(ctx.World, player.HouseId).Count is > 0 and var n: parts.Add($"torpedoes loaded in {Counted.Fleets(n)}"); break;
                 case KillEffect kill when ctx.Actor(kill.Role) is { } dead && dead.Id != player.Id: parts.Add(dead.Name + " is killed"); break;
                 case CaughtEffect ce when ce.LeavePost && ctx.Actor(ce.Role) is { } gone && gone.Id != player.Id: parts.Add(gone.Name + " leaves your service"); break;
                 case SetCharFlagEffect front when front.Value && front.Flag == Systems.FleetSystem.FrontFlag && Me(front.Role): parts.Add(FrontSays(ctx)); break;
@@ -175,6 +176,8 @@ public static class ChoiceStakes
                 }
                 case AdjustCounterEffect trust when trust.Delta != 0 && trust.Key == Systems.LadderSystem.TrustKey:
                     other.Add(new StakeItem("trust", "tied-scroll", trust.Delta, Signed(trust.Delta), "Trust in the magistrates " + Signed(trust.Delta), trust.Delta > 0)); break;
+                case LoadTorpedoesEffect tubes when Me(tubes.Role) && LoadTorpedoesEffect.Loads(ctx.World, player.HouseId).Count is > 0 and var loaded:
+                    other.Add(new StakeItem("torpedoes", "isotopes", loaded, "Torpedoes", $"Torpedoes loaded in {Counted.Fleets(loaded)}: {(loaded == 1 ? "it fights" : "they fight")} harder while the house has isotopes", true)); break;
                 case KillEffect kill when ctx.Actor(kill.Role) is { } dead && dead.Id != player.Id:
                     other.Add(new StakeItem("death", "plain-dagger", 0, "Dies", dead.Name + " is killed", false, PersonId: dead.Id)); break;
                 // the warmth of your own marriage, on your spouse's face (M-13: "Go away together" bought a warmth no chip showed)

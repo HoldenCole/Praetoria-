@@ -994,13 +994,12 @@
               "delta": -1
             },
             {
-              "type": "adjustCounter",
-              "key": "war_score_bonus",
-              "delta": 1
+              "type": "loadTorpedoes",
+              "role": "self"
             },
             {
               "type": "log",
-              "text": "{self.name} had the fleet's tubes loaded with an isotope warhead each. The next broadside was the one the enemy remembered."
+              "text": "{self.name} had the fleet's tubes loaded with an isotope warhead each. The next broadside will be the one the enemy remembers."
             }
           ]
         },

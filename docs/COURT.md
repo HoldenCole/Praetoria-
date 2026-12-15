@@ -40,7 +40,9 @@ Each does one plain thing in a rule the game already had. Skill is 1 to 5.
 **One of the commons.** For each empty position three people offer. They have a name, a sex, an age, a skill of 1 to 4
 and a line on where they came from (a sergeant of marines paid off at one of the worlds of the Reach, a schoolmaster
 whose school closed). The same three offer for two
-years and then others do. One taken on is **sworn to the house**:
+years and then others do. No two who offer for any of the positions in those years share a given name, nor share one with
+anybody living, while the house's culture has names enough (`CourtSystem.OfferedNames`; round 4, the veteran: four candidates
+named Tiberius). One taken on is **sworn to the house**:
 
 - They are paid a wage each year from the treasury, on the scale of the council's stipend of 200: **100 to 300 credits
   a post** by what the post is worth and how good its holder is (round 2 of the persona loop, M-15: "Filled all seven for

@@ -13,6 +13,8 @@ namespace Praetoria.Core.Systems;
 public static class StandingOrders
 {
     public const int Most = 99;
+    /// <summary>How often an order that does nothing year after year is said, once it has been said twice.</summary>
+    public const int IdleSaidEvery = 5;
     public const string Kind = "order";
 
     public static IEnumerable<StandingOrder> Of(World w, string houseId) =>
@@ -106,12 +108,18 @@ public static class StandingOrders
             if (w.House(o.HouseId) == null) { w.Market.Standing.Remove(o); continue; }
             var (n, exact, why) = Preview(w, t, o); string good = Resource.Label(o.Good);
             bool done = n > 0 && (o.Sell ? MarketSystem.Sell(w, t, o.HouseId, o.Good, n) : MarketSystem.Buy(w, t, o.HouseId, o.Good, n));
-            o.LastTurn = w.Turn; o.LastUnits = done ? n : 0; o.LastExact = done ? exact : 0;
+            o.LastTurn = w.Turn; o.LastUnits = done ? n : 0; o.LastExact = done ? exact : 0; o.Idle = done ? 0 : o.Idle + 1;
             o.LastSays = !done ? $"Nothing {(o.Sell ? "sold" : "bought")} in year {w.Turn}: {why ?? "the exchanges would not deal"}."
+                    + (o.Idle >= 2 ? $" It has {(o.Sell ? "sold" : "bought")} nothing for {Counted.Word(o.Idle)} years." : "")
                 : n < o.Units ? $"{(o.Sell ? "Sold" : "Bought")} {n} of {o.Units} in year {w.Turn}, for {Money.Exact(exact)}: {why}."
                 : $"{(o.Sell ? "Sold" : "Bought")} {n} in year {w.Turn}, for {Money.Exact(exact)}.";
-            // said only when it fell short: an order that does what it was told is quiet (docs/WEB_CLIENT.md, "Quiet by default")
-            if (o.HouseId == mine && (!done || n < o.Units)) w.Tell("warn", $"Your standing order to {(o.Sell ? "sell" : "buy")} {o.Units} {good} a year: {char.ToLowerInvariant(o.LastSays[0])}{o.LastSays[1..]}", "exchange:goods:" + o.Good);
+            // said only when it fell short: an order that does what it was told is quiet (docs/WEB_CLIENT.md, "Quiet by default"); one
+            // that has done nothing two years running says it may be stopped, and after that is said only every fifth year (round 4,
+            // the newcomer, R3: "Sell 3 helium-3 every year: nothing sold, none held to sell" every year, with no word that it could be stopped)
+            bool tell = done ? n < o.Units : o.Idle <= 2 || o.Idle % IdleSaidEvery == 0;
+            if (o.HouseId == mine && tell)
+                w.Tell("warn", $"Your standing order to {(o.Sell ? "sell" : "buy")} {o.Units} {good} a year: {char.ToLowerInvariant(o.LastSays[0])}{o.LastSays[1..]}"
+                    + (!done && o.Idle >= 2 ? " “Stop it” on the Exchange ends the order." : ""), "exchange:goods:" + o.Good);
         }
     }
 }

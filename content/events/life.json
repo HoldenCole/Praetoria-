@@ -219,6 +219,18 @@
       "tier": "situation",
       "weight": 40,
       "repeatable": true,
+      "roles": [
+        {
+          "name": "friend",
+          "when": [
+            {
+              "type": "outlived",
+              "role": "friend",
+              "mark": "old_friend_died"
+            }
+          ]
+        }
+      ],
       "when": [
         {
           "type": "worldFlag",
@@ -682,6 +694,28 @@
               "present": true
             }
           ]
+        },
+        {
+          "name": "other",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "other",
+              "flag": "reconciled_by_the_elder",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "elder",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "elder",
+              "flag": "made_the_peace",
+              "value": true
+            }
+          ]
         }
       ],
       "when": [
@@ -708,7 +742,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} thanked the old head for it, and meant it. There are things one person of a house can say to two others that its head cannot."
+              "text": "{self.name} thanked {elder.name} for it, and meant it. There are things one person of a house can say to two others that its head cannot."
             }
           ]
         },
@@ -747,7 +781,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} let it be known that quarrels in the house are the head's to settle. It was understood. The old head will think twice before doing it again, which is what was wanted and may not be what was wise."
+              "text": "{self.name} let it be known that quarrels in the house are the head's to settle. It was understood. {elder.first} will think twice before doing it again, which is what was wanted and may not be what was wise."
             }
           ]
         }

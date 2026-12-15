@@ -1166,7 +1166,9 @@ public sealed class NpcAi
             // not one of the house one's own is client to: a client does not slight its patron (the persona loop, round 3: "my own client
             // Wren insults me yearly")
             string patron = world.House(npc.HouseId)?.PatronId ?? "";
-            var target = others.Where(c => patron.Length == 0 || c.HouseId != patron).OrderBy(c => Disp(c.Id)).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
+            // nor one's own parent, child, brother, sister or spouse, whatever house they are in now (round 4, the veteran, W35: "Pell
+            // Castellan came to Ysolde Castellan's birthday dinner in mourning grey", a son to his mother)
+            var target = others.Where(c => (patron.Length == 0 || c.HouseId != patron) && !RegardDeeds.CloseKin(world, npc, c)).OrderBy(c => Disp(c.Id)).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
             // one slighted enough this year is let be: the rest hold their tongues (NeedleRivalCommand.MostAYear)
             if (target != null && NeedleRivalCommand.SlightedThisYear(world, target.Id) < NeedleRivalCommand.MostAYear) return new NeedleRivalCommand(npc.Id, target.Id);
         }

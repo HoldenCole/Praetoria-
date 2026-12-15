@@ -226,9 +226,11 @@ public static class Questions
                 {
                     new QuestionAnswer("expose", $"Lay it before the Senate, witness and all, and let {oh.Name} answer", expose, expose.Refusal(ctx), new[] { PoolCost(w, me, Pool.Influence, SchemeSystem.ExposeInfluence), TheirLegitimacy(oh, -SchemeSystem.ExposeLegitimacy), Regard(w, owner, me, -SchemeSystem.TracedRegard / 2) },
                         $"{oh.Name} loses {SchemeSystem.ExposeLegitimacy} legitimacy, and the chamber leans a little away from its motions until the end of year {w.Turn + SchemeSystem.ExposeYears}. {owner.Name} thinks the worse of you for it."),
-                    new QuestionAnswer("buy", "Pay the witness, say nothing, and let it end quietly", buy, buy.Refusal(ctx), new[] { Credits(house, -SchemeSystem.BuyCredits) },
+                    new QuestionAnswer("buy", "Pay the witness, say nothing, and let it end quietly", buy, buy.Refusal(ctx), new[] { Credits(house, -SchemeSystem.BuyCredits),
+                        new StakeItem("bought", "padlock", SchemeSystem.BoughtYears, Counted.Years(SchemeSystem.BoughtYears), $"No agents of {oh.Name} on your house for {Counted.Years(SchemeSystem.BoughtYears)}", true) },   // what the money buys, on a chip (round 4, the veteran, D8: "−500 with nothing gained")
                         $"Nothing is said, and it ends{(f.DeedId.Length > 0 ? ": what they dug up is struck from the record" : "")}. {owner.Name} sets no agents on your house until the end of year {w.Turn + SchemeSystem.BoughtYears}."),
-                    new QuestionAnswer("kind", $"Send your own agents after {owner.Name}, and answer in kind", inKind, inKind.Refusal(ctx), new[] { PoolCost(w, me, Pool.Agents, SchemeSystem.AgentCost) },
+                    new QuestionAnswer("kind", $"Send your own agents after {owner.Name}, and answer in kind", inKind, inKind.Refusal(ctx), new[] { PoolCost(w, me, Pool.Agents, SchemeSystem.AgentCost),
+                        new StakeItem("works", "knife", works, SchemeSystem.In100(works), $"That it works on {owner.Name}", true), new StakeItem("traced", "alert", traced, SchemeSystem.In100(traced), "That it is traced to you", false) },   // what the agent is sent for, on chips (round 4, the politician, C10: "only −1 agent")
                         $"Your agents on {owner.Name}: {SchemeSystem.Name(kind).ToLowerInvariant()}. {SchemeSystem.In100(works)} that it works; {SchemeSystem.In100(traced)} that it is traced to you."),
                     new QuestionAnswer("known", $"Let {owner.Name} know you know, and leave it there", known, known.Refusal(ctx), new[] { Regard(w, owner, me, SchemeSystem.KnownRegard) },
                         $"Free. {owner.Name} thinks the worse of you, and until the end of year {w.Turn + SchemeSystem.KnownYears} the next scheme of {oh.Name} against yours is {SchemeSystem.KnownFound} in 100 likelier found each year."),
@@ -343,6 +345,9 @@ public static class Questions
                 var items = how == ProvinceSystem.Coin ? new List<StakeItem> { Credits(house, -ProvinceSystem.BuyOffPrice(planet, d)) }
                     : how == ProvinceSystem.Court ? new List<StakeItem> { PoolCost(w, me, Pool.Influence, ProvinceSystem.CourtInfluence), Credits(house, -ProvinceSystem.CourtFee) }
                     : head != null ? new List<StakeItem> { Regard(w, head, me, -ProvinceSystem.BenchRegard) } : new List<StakeItem>();
+                // what the bench asks back, shown as a chip and not only said (round 4, the newcomer, D15: "shows no odds and no risk, only −5 regard")
+                if (how == ProvinceSystem.Bench && FactionSystem.Of(w, house.Id) is { } benchOf && benchOf.LeaderHouseId != house.Id && w.House(benchOf.LeaderHouseId) is { } leads)
+                    items.Add(new StakeItem("favour", "shaking-hands", -1, "Favour", $"Your house owes {leads.Name} a favour: a vote on its next motion, or its head thinks the worse of you", false));
                 answers.Add(new QuestionAnswer(how, label, other, no, items, no == null ? other.Says(w) : ""));
             }
             list.Add(new Question
@@ -449,7 +454,7 @@ public static class Questions
         {
             list.Add(new Question
             {
-                Key = Office + ":" + work.Id, Kind = Office, Title = work.Kind == LadderSystem.Case ? "A Case for Your Ruling" : work.Kind == LadderSystem.Works ? "The Works of Your Office" : "The Accounts of Your Office",
+                Key = Office + ":" + work.Id, Kind = Office, Title = work.Kind == LadderSystem.Case ? LadderSystem.CaseTitle(work) : work.Kind == LadderSystem.Works ? "The Works of Your Office" : "The Accounts of Your Office",
                 Scene = work.Kind == LadderSystem.Case ? "court" : work.Kind == LadderSystem.Works ? "world" : "dispatch", Due = w.Turn,
                 Body = LadderSystem.Says(w, offices, work),
                 Lapse = "Left undone by the end of the year, the clerks close it, and it is noticed.",
@@ -603,7 +608,23 @@ public static class Questions
             // and what the venture would earn and when it would pay back, as the venture table reckons it (the persona playtest, round 2, M-02)
             var prospect = sys.StakeOpening(w, c, ctx) is { } open ? VentureProspect.Of(tc, content, house, open.def, open.systemId) : null;
             string founds = prospect != null ? $" It founds {prospect.Says}." : "";
-            var answers = new List<QuestionAnswer> { new("grant", "Grant it", grant, grant.Refusal(ctx), stakes, "It costs " + costs + "." + founds) };
+            // the word asked for, said for what it is: the rank it would make them, in their own service, and in their own words, by the
+            // year (round 4, the family player, R10: "asks you to speak for his promotion" a dozen times, never saying to what)
+            string rises = "", asks = "";
+            if (u.Request == AmbitionSystem.Word && content.Careers.RankName(c.CareerTrack, c.CareerRank + 1, w.Era) is { Length: > 0 } nextRank)
+            {
+                string service = content.Careers.ById(c.CareerTrack)?.NameIn(w.Era) ?? "service", now = content.Careers.RankName(c.CareerTrack, c.CareerRank, w.Era) ?? "";
+                rises = $" {First(c)} rises to {nextRank}.";
+                uint said = 2166136261; foreach (char ch in c.Id + ":word:" + w.Turn) said = (said ^ ch) * 16777619;
+                asks = $" {Cap(He(c))} is {(now.Length > 0 ? Counted.A(now) : "of no rank")} in the {service}, and would be {Counted.A(nextRank)}. " + (said % 4) switch
+                {
+                    0 => $"“I have done the work,” {First(c)} says. “I would like it to be seen.”",
+                    1 => $"“Others with less to show have risen on a word,” {First(c)} says. “I only ask for the same.”",
+                    2 => $"“It need only be a line in a letter,” {First(c)} says, “so long as it is from you.”",
+                    _ => $"“I would not ask if the work spoke for itself,” {First(c)} says. “Here it does not.”",
+                };
+            }
+            var answers = new List<QuestionAnswer> { new("grant", "Grant it", grant, grant.Refusal(ctx), stakes, "It costs " + costs + "." + founds + rises) };
             if (later.Refusal(ctx) == null) answers.Add(new QuestionAnswer("later", "Not yet", later, null, new[] { Regard(w, c, me, -AmbitionSystem.DeferRegard) }, $"The request stands, and {First(c)} waits {Counted.Years(AmbitionSystem.RequestYears)} more for an answer. It can be said once."));
             answers.Add(new QuestionAnswer("refuse", "Say no", no, no.Refusal(ctx), new[] { Regard(w, c, me, heir ? -15 : -8) }, First(c) + " will remember it."));
             // a standing no (docs/QOL_PLAYTEST.md, item 16): the game keeps it, and they ask for nothing until it lapses or you lift it in Dynasty
@@ -613,7 +634,7 @@ public static class Questions
             list.Add(new Question
             {
                 Key = Request + ":" + c.Id, Kind = Request, Title = First(c) + " Asks Something of You", Scene = "family", Due = due,
-                Body = $"{Cap(Kinship.Said(w, c))} {AmbitionSystem.RequestSays(w, c)}." + (prospect != null ? $" It would be {prospect.Says}." : "") + (loser != null ? $" Granted, {First(c)} stands before {loser.Name}, {Kinship.Said(w, loser)}, who {(house.NamedHeirId == loser.Id ? "is your named heir now" : "stands first by the law of the house now")}." : heir ? $" Nobody stands before {First(c)} now: granted, it is written down." : ""),
+                Body = $"{Cap(Kinship.Said(w, c))} {AmbitionSystem.RequestSays(w, c)}.{asks}" + (prospect != null ? $" It would be {prospect.Says}." : "") + (loser != null ? $" Granted, {First(c)} stands before {loser.Name}, {Kinship.Said(w, loser)}, who {(house.NamedHeirId == loser.Id ? "is your named heir now" : "stands first by the law of the house now")}." : heir ? $" Nobody stands before {First(c)} now: granted, it is written down." : ""),
                 Facts = $"{First(c)} {Presentation.Regard.Thinks(Opinion.Of(w, c.Id, me.Id))} ({Presentation.Regard.Signed(Opinion.Of(w, c.Id, me.Id))}){Traits(w, content, c)}. Granting it costs " + costs + ".",
                 Lapse = $"Left unanswered by the end of {YearSays(due, w.Turn)}, {First(c)} takes your silence for a no.",
                 Cast = Roles(("kin", c.Id)), Answers = answers, Go = "dynasty:ambitions", GoSays = "See what each of the house is after, in Dynasty",
@@ -661,10 +682,25 @@ public static class Questions
         {
             var head = wh != null ? Economy.HeadOf(w, wh) : null;
             string writer = head != null && head.Id != who.Id ? head.Name : wh?.Name ?? "A house", wFirst = head != null && head.Id != who.Id ? First(head) : "the letter";
-            string line = h % 2 == 0 ? $"“{first} needs a house that is not ours for a few years,” {(wFirst == "the letter" ? "it says" : wFirst + " writes")}. “Yours was the first I thought of. I hope you will take that as it is meant.”"
-                : $"“I would not ask if I had a better choice,” {(wFirst == "the letter" ? "it says" : wFirst + " writes")}. “I have looked.”";
-            return $"{writer} {(head != null && head.Id != who.Id ? "writes to ask" : "asks")} whether your house will take {named} as a ward. {line} {Cap(He(who))} is {who.Age}{best}.{of} "
-                 + $"{first} is waiting in the hall with one trunk, and has been told nothing yet.";
+            // a few letters and a few ways of waiting, drawn apart, so the wards of one life do not arrive in the same words (round 4, the
+            // family player, R12: Orrin Harker's letter was Una Brannock's of ten years before, word for word)
+            string writes = wFirst == "the letter" ? "it says" : wFirst + " writes";
+            string line = (h % 5) switch
+            {
+                0 => $"“{first} needs a house that is not ours for a few years,” {writes}. “Yours was the first I thought of. I hope you will take that as it is meant.”",
+                1 => $"“I would not ask if I had a better choice,” {writes}. “I have looked.”",
+                2 => $"“{first} has learned all this house can teach {Him(who)},” {writes}, “and some things I would rather {He(who)} had not.”",
+                3 => $"“You will find {first} quick, and quicker to argue,” {writes}. “Both will be of use to you, in time.”",
+                _ => $"“A few years under another roof is what {first} needs,” {writes}, “and yours is a roof I trust.”",
+            };
+            string waits = ((h >> 8) % 4) switch
+            {
+                0 => $"{first} is waiting in the hall with one trunk, and has been told nothing yet.",
+                1 => $"{first} came up with the letter, and is sitting very straight on the bench outside.",
+                2 => $"{first} is in the courtyard, looking at the house as if to learn it by heart.",
+                _ => $"{first} has been given tea in the chamberlain's room, and has not touched it.",
+            };
+            return $"{writer} {(head != null && head.Id != who.Id ? "writes to ask" : "asks")} whether your house will take {named} as a ward. {line} {Cap(He(who))} is {who.Age}{best}.{of} {waits}";
         }
         string says = h % 2 == 0 ? $"“I can make myself useful,” {first} says, “and I would rather do it here than anywhere else.”"
             : $"“I was told to ask at the greatest door first,” {first} says. “Yours was the second. I thought you would want me to be honest.”";

@@ -3,7 +3,7 @@
     {
       "id": "a_child_with_nowhere_to_go",
       "title": "A Child With Nowhere to Go",
-      "body": "{child.name} of {child.house} is the kind of child houses talk about in lowered voices: a family that cannot keep {child.him}, or will not, and nobody stepping forward. Your steward mentions it in passing, in the tone of someone mentioning the weather. “Sits on the registry steps most afternoons, I'm told,” the steward says. “Reading. Somebody gave {child.him} a book.” Then the steward goes on dusting the same shelf, and waits.",
+      "body": "{child.name} of {child.house} is the kind of child houses talk about in lowered voices: a family that cannot keep {child.him}, or will not, and nobody stepping forward. Your chamberlain mentions it in passing, in the tone of someone mentioning the weather. “Sits on the registry steps most afternoons, I'm told,” the chamberlain says. “Reading. Somebody gave {child.him} a book.” Then the chamberlain goes on dusting the same shelf, and waits.",
       "choices": {
         "take_the_child_in": "Send for {child.first}, and have a room made up in the house.",
         "find_them_a_place": "Use your name to find {child.him} a place with a decent family.",
@@ -33,7 +33,7 @@
     {
       "id": "a_place_at_the_table",
       "title": "A Place at the Table",
-      "body": "There is a formal dinner, and a seating plan, and the steward has brought it to you with one name circled in pencil. {member.name} is of the household but not of the blood. Where {member.he} sits tonight will tell the whole house what {member.he} is. “The aunts have views,” the steward says. “The aunts always have views. I only need to know where to put the card.”",
+      "body": "There is a formal dinner, and a seating plan, and the chamberlain has brought it to you with one name circled in pencil. {member.name} is of the household but not of the blood. Where {member.he} sits tonight will tell the whole house what {member.he} is. “The aunts have views,” the chamberlain says. “The aunts always have views. I only need to know where to put the card.”",
       "choices": {
         "at_the_family_table": "Put {member.first} with the family, between a cousin and an aunt.",
         "below_the_family": "Seat {member.him} with the household, below the family, as is correct.",

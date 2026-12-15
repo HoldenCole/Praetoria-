@@ -143,7 +143,7 @@ public static class SuitScenes
                     _ => $"“Ask again in a year,” {sp.Name} said, “and ask better.”",
                 };
         if (CourtshipSystem.IsChildMatch(w, c)) return $"{sp.Name} drank to the promise, and to two children who were not in the room.";
-        if (c.Incoming) return $"“Then it is settled,” {sp.Name} said, and stayed to dinner.";
+        if (c.Incoming) return Settled(w, c, sp, t, h);
         if (sp.Id == t.Id) return h % 2 == 0 ? $"“Yes,” {t.Name} said, and then, because it seemed too short, said it again." : $"{t.Name} said yes before the terms were finished, and let them be finished anyway.";
         if (c.Favour >= CourtshipSystem.LoveAt) return $"{t.Name} said yes before {first} could.";
         string to = First(t);
@@ -162,6 +162,28 @@ public static class SuitScenes
             _ => h % 2 == 0 ? $"“Then we are agreed,” {sp.Name} said, and sent for {to}." : $"{sp.Name} called for wine, and for {to}, in that order.",
         };
     }
+
+    /// <summary>The close of a match another house asked for and the player's house granted, by what colours the asker (round 4, the family
+    /// player, R5: "“Then it is settled,” X said, and stayed to dinner" for every match asked of the house).</summary>
+    private static string Settled(World w, Courtship c, Character sp, Character t, uint h) => Why(w, c, sp, w.Protagonist) switch
+    {
+        Cold => $"“Settled, then,” {sp.Name} said, and left before the wine came.",
+        Kin => $"“Another wedding between our houses,” {sp.Name} said, and stayed to dinner as though {Pronoun.He(sp)} had always meant to.",
+        "Greedy" => $"{sp.Name} had the clerk read the sums back once more, and only then stayed to dinner.",
+        "Ambitious" => $"“Then it is settled,” {sp.Name} said, “and the chamber will hear of it by morning.”",
+        "Proud" => $"“Then it is settled,” {sp.Name} said, as though {Pronoun.He(sp)} had granted it rather than asked it.",
+        "Honorable" => $"{sp.Name} gave {Pronoun.His(sp)} hand on it across the table, and stayed to dinner.",
+        "Kind" => $"{sp.Name} asked to meet {First(t)} before {Pronoun.He(sp)} left, and did, and was late home.",
+        "Paranoid" => $"{sp.Name} read the terms once more, signed them, and only then took a glass.",
+        "Cruel" => $"“Done,” {sp.Name} said, and did not stay to dinner.",
+        "Calm" => $"{sp.Name} heard the yes without a word, nodded once, and stayed to dinner.",
+        _ => (h % 3) switch
+        {
+            0 => $"“Then it is settled,” {sp.Name} said, and stayed to dinner.",
+            1 => $"{sp.Name} shook hands on it at the door, and sent word home that night.",
+            _ => $"“Good,” {sp.Name} said. “Then both our houses have done well today.”",
+        },
+    };
 
     // ---------------- who agrees, and how ----------------
 

@@ -12,6 +12,8 @@ public sealed class EnactLawCommand : ICommand
     public EnactLawCommand(string actorId, string lawId, string optionId, PolicyCatalog cat) { ActorId = actorId; _lawId = lawId; _optionId = optionId; _cat = cat; }
     public string ActorId { get; }
     public string Describe() => $"enact {_lawId} = {_optionId}";
+    /// <summary>By the law's own name and the option's (round 4, the veteran, I3: the Undo said the law's id and the option's, not their names).</summary>
+    public string Said(World w) => _cat.Law(_lawId) is { } law ? $"set {law.Name} to {law.Option(_optionId)?.Name ?? _optionId.Replace('_', ' ')}" : Describe();
     public string? Refusal(CommandContext ctx)
     {
         var w = ctx.World; var actor = w.Char(ActorId); var house = actor != null ? w.House(actor.HouseId) : null;

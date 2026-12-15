@@ -367,6 +367,7 @@ public sealed class AssignAdmiralCommand : ICommand
     public AssignAdmiralCommand(string actorId, string fleetId, string characterId) { ActorId = actorId; _fleetId = fleetId; _characterId = characterId; }
     public string ActorId { get; }
     public string Describe() => $"appoint {_characterId} to {_fleetId}";
+    public string Said(World w) => $"give {w.Char(_characterId)?.Name ?? "someone"} the command of {(w.Fleets.TryGetValue(_fleetId, out var f) ? f.Name : "a fleet")}";
 
     public bool CanExecute(CommandContext ctx)
     {
@@ -937,7 +938,9 @@ public sealed class SetCommandStyleCommand : ICommand
         var w = ctx.World; var c = w.Char(_characterId)!;
         c.Flags.Remove(FleetSystem.FrontFlag); c.Flags.Remove(FleetSystem.FlagFlag);
         if (_style == "front") c.Flags.Add(FleetSystem.FrontFlag); else if (_style == "flag") c.Flags.Add(FleetSystem.FlagFlag);
-        w.Log(_style == "front" ? $"{c.Name} will lead from the front." : _style == "flag" ? $"{c.Name} will command from the flag." : $"{c.Name} leaves the line to the captains.");
+        // the player's own house is told; another house's commander changing places is no news for the year's chronicle (round 4, the
+        // family player, R1: thirteen lines of "X will command from the flag" in the first year, one for every soldier head of the Reach)
+        if (LifeSystem.Followed(w, c)) w.Log(_style == "front" ? $"{c.Name} will lead from the front." : _style == "flag" ? $"{c.Name} will command from the flag." : $"{c.Name} leaves the line to the captains.");
     }
 }
 

@@ -1046,6 +1046,21 @@ public class RegisterTests
         Assert.DoesNotContain(w.Heirlooms, h => h.Kind == WealthSystem.Orrery); Assert.False(WealthSystem.FavourOwed(w, mine.Id, theirs.Id));
     }
 
+    [Fact]
+    public void W11_An_orrery_does_not_come_to_your_house_again_for_six_years_whoever_sends_it()
+    {
+        // round 4, the newcomer, R7: "sends Talia Marren an orrery" from two different houses in two years
+        var (_, w, me, mine, _) = Start(); Alone(w, mine, me); w.Heirlooms.Clear(); w.Motions.Clear(); var (theirs, head) = Another(w, mine); var (second, head2) = Another(w, mine, 1);
+        var kind = Content.Motions.Defs.OrderBy(d => d.Id, StringComparer.Ordinal).First(d => d.Target != "house"); int years = 0; mine.Legitimacy = 99;
+        w.Motions.Add(new Motion { Id = "m_theirs", Kind = kind.Id, ProposerHouseId = theirs.Id, ProposedTurn = w.Turn });
+        void Year(House rich, Character asker) { w.Turn++; foreach (var h in w.Houses.Values) h.Treasury.Credits = 0; rich.Treasury.Credits = 200; w.Relationship(asker.Id, me.Id).Disposition = 0; WealthSystem.Tick(w); }
+        while (!w.HasFlag(WealthSystem.AsksFavourFlag) && years++ < 200) Year(theirs, head);
+        Assert.Single(w.Heirlooms, h => h.Kind == WealthSystem.Orrery && h.HolderId == me.Id); Assert.Equal(w.Turn, w.Counter(WealthSystem.AskedYouKey));
+        // another house with a motion: not within six years
+        w.Motions.Add(new Motion { Id = "m_second", Kind = kind.Id, ProposerHouseId = second.Id, ProposedTurn = w.Turn });
+        for (int i = 1; i < WealthSystem.AskedYouYears; i++) { Year(second, head2); Assert.DoesNotContain(w.Heirlooms, h => h.Kind == WealthSystem.Orrery && h.FromHouseId == second.Id && h.HolderId == me.Id); }
+    }
+
     // ---------------- W13: a favour called in or forgotten, and a gift refused ----------------
 
     [Fact]

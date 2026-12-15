@@ -566,7 +566,7 @@ public sealed class DealingsSystem
             if (mine.Id == w.Protagonist?.HouseId) w.Tell("warn", $"{patron.Name} is the patron of {theirs.Name}, and has heard what you said to its client. Its head thinks {Signed(-PatronDispleasure)} of you for it.", "houses", patron.Id);
         }
         if (theirs.Id == w.Protagonist?.HouseId)
-            w.Tell("warn", $"{Head(w, mine)?.Name} of {mine.Name} lets you understand what its fleets could do to yours. Vote against what it moves and it will be remembered.", "houses", mine.Id);
+            w.Tell("warn", $"{Head(w, mine)?.Name} of {mine.Name} lets you understand what its fleets could do to {(w.Fleets.Values.Any(f => f.OwnerId == theirs.Id) ? "yours" : "a house with none")}. Vote against what it moves and it will be remembered.", "houses", mine.Id);
     }
 
     // ---------------------------------------------------------------- a loan at interest

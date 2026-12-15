@@ -6,8 +6,8 @@ namespace Praetoria.Core.Presentation;
 /// What a rival says when they act against the head (the persona loop, round 3, the reader of science fiction: "Lucan Corwin hated me for
 /// nineteen years, censured me, sued me four times and made war on me, and in all that time he did not say one line"). A war declared, a
 /// censure moved, a suit served: each has a pool of the rival's own words, barbed and polite, as docs/WRITING.md has a rival speak. The
-/// slights have theirs in <see cref="Systems.RegardDeeds.Slights"/>. Drawn by a hash of the rival, the occasion and the year: a reloaded
-/// game says the same. Read only; no dice.
+/// slights have theirs in <see cref="Systems.RegardDeeds.Slights"/>. Drawn from a place of the rival's own and moved on a line a year, so the same rival does not repeat
+/// within as many years as there are lines; a reloaded game says the same. Read only; no dice.
 /// </summary>
 public static class RivalWords
 {
@@ -24,6 +24,9 @@ public static class RivalWords
             "“I bear you no ill will,” {name}'s letter begins. It ends with the number of {his} hulls.",
             "“Nobody will say I did not warn you,” {name} writes. “I am warning you now.”",
             "“My house has been patient with yours,” {name} writes. “I see now it was taken for weakness.”",
+            "“We could have been friends,” {name} writes. “You decided otherwise, a long time ago.”",
+            "“I have asked twice,” {name} writes. “I am done asking.”",
+            "“Let the Senate say what it likes afterwards,” {name} writes. “Afterwards is a long way off.”",
         },
         [Censure] = new[]
         {
@@ -31,6 +34,9 @@ public static class RivalWords
             "“The Senate has a long memory,” {name} says, sitting down. “I am only reminding it.”",
             "“I do not say {house} is corrupt,” {name} tells the chamber. “I say the Senate should look, and decide for itself.”",
             "“Somebody has to say it,” {name} says to the benches, “and I find I do not mind.”",
+            "“{house} has friends in this chamber,” {name} says. “I would ask them to look closely all the same.”",
+            "“I move it with regret,” {name} tells the chamber, “and I would move it again.”",
+            "“It is not the first time,” {name} says, and lets the benches count the others for themselves.",
         },
         [Suit] = new[]
         {
@@ -38,6 +44,10 @@ public static class RivalWords
             "“I will see you in court,” {name} has written across the foot of it, as if it were an invitation.",
             "“My advocate tells me it is a strong case,” {name} writes. “My advocate is usually right.”",
             "“I would have settled for an apology,” {name} writes. “I would still. You will not offer one.”",
+            "“You will find the figures are correct,” {name} writes. “I had them checked twice, which is once more than you would have.”",
+            "“I had hoped we could settle this over a table,” {name} writes. “A court is a table too, of a kind.”",
+            "“My grandfather would have sent a fleet,” {name} writes. “I am sending an advocate. You may thank the age.”",
+            "“You may call it a grievance,” {name} writes. “The court will call it a debt.”",
         },
     };
 
@@ -46,9 +56,12 @@ public static class RivalWords
     public static string Say(World w, Character rival, string occasion, bool named = true)
     {
         if (!Lines.TryGetValue(occasion, out var pool) || pool.Length == 0) return "";
-        uint h = 2166136261; foreach (char ch in rival.Id + "|" + occasion + "|" + w.Turn) h = (h ^ ch) * 16777619;
+        // a rival's lines go round in turn from a place of the rival's own, a year at a time: the same rival on the same occasion says
+        // nothing twice within as many years as the pool has lines (round 4, the family player, R8: Rowena's note on the suit of year 12
+        // was the note on her suit of year 10, word for word)
+        uint h = 2166136261; foreach (char ch in rival.Id + "|" + occasion) h = (h ^ ch) * 16777619;
         string house = w.Protagonist is { } p && w.House(p.HouseId) is { } ph ? ph.Name : "your house";
-        return pool[(h >> 8) % (uint)pool.Length].Replace("{name}", named ? rival.Name : rival.Name.Split(' ')[0])
+        return pool[(int)(((h >> 8) + (uint)Math.Max(0, w.Turn)) % (uint)pool.Length)].Replace("{name}", named ? rival.Name : rival.Name.Split(' ')[0])
             .Replace("{he}", Pronoun.He(rival)).Replace("{his}", Pronoun.His(rival)).Replace("{house}", house);
     }
 }

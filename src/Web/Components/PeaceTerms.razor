@@ -21,7 +21,7 @@
         var (pays, net) = Pays(t);
         <div class="peace-term @(can ? "" : "off")">
             <Plate Label="@t.Label" Small="true" Icon="dove" CostIcon="public-speaker" CostText="1" Locked="@(!can)" Disabled="@(!can)" ShowNeed="false" data-term="@t.Kind"
-                   Tip="@("[dove] " + t.Label + "\n" + (t.Accepted ? (War.CanPay ? t.What + " The envoy costs 1 influence." : "No influence left this year: an envoy costs 1") : Cap(t.Why)) + (t.Accepted && pays.Count > 0 ? "\n" + string.Join("\n", pays.Select(p => p + ".")) + "\n" + net + "." : ""))" OnClick="() => Put(term)" />
+                   Tip="@("[dove] " + t.Label + "\n" + (t.Accepted ? (War.CanPay ? t.What + " The envoy costs 1 influence." : "No influence to spend this year: an envoy costs 1") : Cap(t.Why)) + (t.Accepted && pays.Count > 0 ? "\n" + string.Join("\n", pays.Select(p => p + ".")) + "\n" + net + "." : ""))" OnClick="() => Put(term)" />
             <span class="pt-what @(t.Accepted ? "" : "ui-need")">@(t.Accepted ? t.What : Cap(t.Why) + ".")</span>
             @if (t.Accepted && pays.Count > 0)
             {
@@ -33,7 +33,7 @@
             }
         </div>
     }
-    @if (War.Terms.Count > 0 && !War.CanPay) { <div class="pt-warn ui-need">An envoy costs 1 influence, and this year's is spent.</div> }
+    @if (War.Terms.Count > 0 && !War.CanPay) { <div class="pt-warn ui-need">An envoy costs 1 influence, and you have none to spend this year.</div> }
 </div>
 
 @code {

@@ -22,7 +22,7 @@ public static class MomentWords
             "The yards keep the night shift on, and nobody has to ask why.",
             "The crews will hear of it in the morning, and the creditors by noon.",
             "There is no court to appeal to now, only the fleets.",
-            "The steward starts a fresh page in the ledger, headed with the enemy's name.",
+            "The chamberlain starts a fresh page in the ledger, headed with the enemy's name.",
             "The charts come up from the archive, and the lamps stay lit over them.",
         },
         [YearMoments.PeaceBroken] = new[]
@@ -118,7 +118,7 @@ public static class MomentWords
             "An empty chair stays at the table for a while.",
             "The name goes into the family roll, in a careful hand.",
             "Someone has to answer the letters. Someone always does.",
-            "The steward puts off the dinner, and then the one after it.",
+            "The chamberlain puts off the dinner, and then the one after it.",
             "The household speaks of the dead in the present tense, and corrects itself.",
         },
         // a death in the spouse's family, of one the head was close to (round 3; YearMoments.Kin.cs)
@@ -403,7 +403,7 @@ public static class MomentWords
         {
             "The tailor is sent for, and the old coats go to a younger cousin.",
             "There is a place at the long table now, and it is no longer at the far end.",
-            "The steward begins to address the letters to a new name.",
+            "The chamberlain begins to address the letters to a new name.",
             "The tutors are paid off. The lessons from here on are set by the Reach.",
             "Somewhere in the Reach, another house is already thinking about a match.",
             "Nobody is asked whether they are ready. Nobody ever was.",
@@ -590,6 +590,22 @@ public static class MomentWords
         return $"{name} has not forgotten: {Lower(why)}";
     }
 
+    /// <summary>What was said of someone living, said of them dead: "wants" is "wanted", "has not forgotten" is "never forgot" (round 4, the
+    /// family player, W34: "Rowena Thalen wants Highmarch for her house", on the card of her own death).</summary>
+    public static string Past(string said)
+    {
+        foreach (var (now, was) in PastWords) said = System.Text.RegularExpressions.Regex.Replace(said, $@"\b{now}\b", was);
+        return said;
+    }
+    private static readonly (string now, string was)[] PastWords =
+    {
+        ("has not forgotten", "never forgot"), ("has never once said", "never once said"), ("has slighted", "slighted"), ("has kept", "kept"),
+        ("has for years", "had for years"), ("is at war", "was at war"), ("is owed", "was owed"),
+        ("thinks", "thought"), ("wants", "wanted"), ("resents", "resented"), ("counts", "counted"), ("owes", "owed"), ("sits", "sat"), ("holds", "held"),
+        ("knows", "knew"), ("likes", "liked"), ("means", "meant"), ("looks", "looked"), ("respects", "respected"), ("blames", "blamed"), ("hates", "hated"),
+        ("fears", "feared"), ("trusts", "trusted"), ("has", "had"), ("is", "was"),
+    };
+
     public static string Grudge(World w, Character from, Character head)
     {
         // what they hold against the head, never the slights they dealt the head themselves (the persona loop, round 3: "the game then
@@ -631,7 +647,7 @@ public static class MomentWords
             RegardBook.Inherited => w.Char(worst.Detail) is { } old ? $"{n} took up {old.Name}'s quarrel with you, and has kept it." : $"{n} took up an old quarrel with you, and has kept it.",
             RegardBook.Report => $"{n} has not forgotten how you answered a matter between you{when}.",
             RegardBook.Start => worst.Detail.Length > 0 ? Named(Reasons.Brief(worst.Detail) + ".", n) : $"{n} has thought ill of you since before your story began.",   // in brief: the whole is the breakdown's (round 4, veteran R2)
-            _ => Reasons.IllOfYou(w, from, head) + ".",   // the reason in words, not a figure (round 2, B-08)
+            _ => Cap(Reasons.IllOfYou(w, from, head)) + ".",   // the reason in words, not a figure (round 2, B-08); a sentence, so a capital (round 4, the politician, R11: "you crossed Livia Harker on the bench")
         };
     }
 

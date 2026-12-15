@@ -209,6 +209,7 @@ public static class RegardDeeds
     public static bool Fits(World w, int slight, Character by, Character to)
     {
         string t = Pool[slight].Deed; var house = w.House(to.HouseId);
+        if (Kin(w, by, to) && StrangersOnly.Any(x => t.Contains(x, StringComparison.Ordinal))) return false;
         if (t.Contains("speech", StringComparison.Ordinal) || t.Contains("in the chamber", StringComparison.Ordinal))
             return w.Counter(SpokeKey(to.Id)) > 0 && w.Turn + 1 - w.Counter(SpokeKey(to.Id)) <= 2;
         if (t.Contains("debts", StringComparison.Ordinal)) return house != null && (house.Debt > 0 || house.Treasury.Credits < 0 || w.HouseLoans.Any(l => l.BorrowerId == house.Id && l.Owed > 0));
@@ -217,6 +218,25 @@ public static class RegardDeeds
         if (t.Contains("worlds", StringComparison.Ordinal)) return house != null && w.HoldingsOf(house.Id).Any(x => x.IsPlanet);
         return true;
     }
+
+    /// <summary>Two of one blood or one house: kin by Kinship, or born of one house, or of one house now. Kin slight kin, but not by
+    /// pretending not to know them or by sneering at the family they share (round 4, the family player, W14, W16 and W43: "called Vera
+    /// Serval a clerk's child", of his wife's aunt; "a cruel joke about Castor Serval's family", and "I don't believe we have met", of
+    /// her own cousin).</summary>
+    public static bool Kin(World w, Character a, Character b)
+    {
+        static string Born(Character c) => c.BornHouseId.Length > 0 ? c.BornHouseId : c.HouseId;
+        return a.HouseId == b.HouseId || Born(a) == Born(b) || Presentation.Kinship.Of(w, a, b).Length > 0;
+    }
+    /// <summary>A parent, child, brother, sister or spouse: those who do not slight one another before the Reach at all.</summary>
+    public static bool CloseKin(World w, Character a, Character b) => Presentation.Kinship.Of(w, a, b) is "your mother" or "your father" or "your son"
+        or "your daughter" or "your brother" or "your sister" or "your wife" or "your husband";
+    /// <summary>The words of the deeds that only a stranger can do: not knowing someone, or sneering at their family or their newness.</summary>
+    private static readonly string[] StrangersOnly =
+    {
+        "a clerk's child", "{to's} family", "cut {to} dead", "for somebody's secretary", "family name wrong", "seven ships", "another house's crest",
+        "in the voice one keeps for a nursery",
+    };
 
     /// <summary>A visit in a sentence: "Vera Serval paid you a visit.", or amends made where the one visited thought ill of the visitor.</summary>
     public static string Visit(World w, Character by, Character to, bool amends) =>

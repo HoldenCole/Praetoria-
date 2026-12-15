@@ -807,7 +807,7 @@
             {
               "type": "charFlag",
               "role": "traitor",
-              "flag": "defected",
+              "flag": "left_your_house",
               "value": true
             }
           ]

@@ -90,7 +90,7 @@ public class EarnedTitlesTests
         senate.Tick(w);
         Assert.True(m.Resolved); Assert.True(m.Passed, $"for {m.ForWeight} against {m.AgainstWeight}");
         Assert.Equal(Title.Count, vega.Title); Assert.Equal(45, vega.Legitimacy);   // rank follows standing and does not make it
-        Assert.Contains(w.History, h => h.Text.Contains("House Vega is GRANTED the rank of Legate by vote of the Senate"));
+        Assert.Contains(w.History, h => h.Text.Contains("House Vega is granted the rank of Legate by vote of the Senate"));
         Assert.Contains(w.News, n => n.Tone == "good" && n.Text.Contains("carried your petition") && n.Target == "senate:ladder");
         Assert.Equal(1, w.Counter("senate_standing:vega"));
         Assert.Contains("one a year", cmd.Refusal(ctx));
@@ -308,7 +308,7 @@ public class EarnedTitlesTests
             tc.BeginTurn(); foreach (var h in w.Houses.Values) m.Lobby[h.Id] = 12; tc.EndTurn();
         }
         Assert.True(m.Resolved); Assert.InRange(m.ResolvedTurn, asked + 1, asked + 2);   // the Speaker may hold a motion over a year
-        if (!m.Vetoed) { Assert.True(m.Passed); Assert.Equal(Title.Count, house.Title); Assert.Contains(w.History, e => e.Text.Contains($"{house.Name} is GRANTED the rank of Legate by vote of the Senate")); }
+        if (!m.Vetoed) { Assert.True(m.Passed); Assert.Equal(Title.Count, house.Title); Assert.Contains(w.History, e => e.Text.Contains($"{house.Name} is granted the rank of Legate by vote of the Senate")); }
     }
 
     // ---------------------------------------------------------------- what legitimacy is made of

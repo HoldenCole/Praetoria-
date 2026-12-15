@@ -44,9 +44,11 @@ public sealed class NeedleRivalCommand : ICommand
     public string ActorId { get; }
     public string Describe() => $"needle {_targetId}";
 
+    // one fled abroad slights nobody at the capital's dinners, and is slighted at none (round 4, the politician, W28: "Pell Ferro flees
+    // the Reach", and in the next briefs he "came to your birthday dinner in mourning grey")
     public bool CanExecute(CommandContext ctx) =>
-        ctx.World.Char(ActorId)?.Alive == true &&
-        ctx.World.Char(_targetId)?.Alive == true &&
+        ctx.World.Char(ActorId) is { Alive: true } by && !Systems.ChargeSystem.Abroad(ctx.World, by) &&
+        ctx.World.Char(_targetId) is { Alive: true } to && !Systems.ChargeSystem.Abroad(ctx.World, to) &&
         ctx.PoolsOf(ActorId).CanAfford(CostMap);
 
     public const int TheyThink = 10, YouThink = 5;

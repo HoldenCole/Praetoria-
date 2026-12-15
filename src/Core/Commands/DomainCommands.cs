@@ -148,6 +148,8 @@ public sealed class AppointGovernorCommand : ICommand
     public AppointGovernorCommand(string actorId, string holdingId, string governorId) { ActorId = actorId; _holdingId = holdingId; _governorId = governorId; }
     public string ActorId { get; }
     public string Describe() => $"appoint {_governorId} governor of {_holdingId}";
+    /// <summary>In words, by name (round 4, the veteran, B2: the fill box's tooltip read "appoint ysolde_castellan governor of oriel_seat").</summary>
+    public string Said(World w) => $"name {w.Char(_governorId)?.Name ?? "someone"} governor of {w.Holding(_holdingId)?.Name ?? "a world"}";
 
     public string? Refusal(CommandContext ctx)
     {

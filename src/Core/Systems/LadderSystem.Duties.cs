@@ -24,6 +24,13 @@ public static partial class LadderSystem
     // the desk and the posting: what a rank in the administration or the navy asks of one who holds it and has no command
     public const string Desk = "desk", Posting = "posting";
     public const string Assess = "assess", Press = "press", Skim = "skim", Drill = "drill", Patrol = "patrol", Board = "board";
+    /// <summary>A Minister's or a High Treasurer's desk has the governors' returns as well as the house's region's, and a choice of its
+    /// own (round 4, the newcomer, D9: "The Minister's desk is word for word the Governor's desk, so the promotion changed nothing I do"):
+    /// to send inspectors round the governors, at the house's cost.</summary>
+    public const string Inspect = "inspect", HighDesk = "high";
+    public const int HighDeskRank = 3, InspectCredits = 3, InspectBy = 2;
+    /// <summary>Where the inspectors go: the region that holds loosest, or the house's own where none is loose.</summary>
+    public static string InspectRegion(World w, OfficeBusiness b) => Loosest(w) ?? b.RegionId;
     public const string DeskFlag = "desk_business", DeskExposedFlag = "desk_exposed";
     public const int DeskRank = 2, PostingRank = 3, PressCredits = 6, SkimCredits = 6, DrillBy = 4;
     /// <summary>A Governor, a Minister or a High Treasurer: the administration's work is theirs.</summary>
@@ -134,6 +141,7 @@ public static partial class LadderSystem
     /// <summary>The choices of a duty as this one stands. A hearing offers "whatever the law says" only for the side the law is against
     /// (persona playtest, round 2, D-15: "The law, read plainly, is with the merchants", yet "Find for the merchants, whatever the law says").</summary>
     public static string[] ChoicesOf(OfficeCatalog offices, OfficeBusiness b) => b.Kind == Hearing ? (b.RightId == Estate ? new[] { Law, ForHouse } : new[] { Law, ForEstate })
+        : b.Kind == Desk && b.Matter == HighDesk ? new[] { Assess, Press, Inspect, Skim }
         : b.Kind != Charge ? DutyChoices(b.Kind) : ChargeOf(offices.Def(b.RungId)) switch
     {
         Consul => new[] { Account, Sweep, Party }, Treasurer => new[] { Balance, Remit, Contracts }, _ => new[] { Fair, Own, Silence }
@@ -205,6 +213,7 @@ public static partial class LadderSystem
         {
             string kind = AtADesk(c) ? Desk : Ashore(w, c) ? Posting : JuniorKind(w, c);
             var d = new OfficeBusiness { Id = $"{kind}_{w.Turn}_{c.Id}", RungId = kind, HolderId = c.Id, Kind = kind, Turn = w.Turn, RegionId = HomeRegion(w, mine.Id) ?? "" };
+            if (kind == Desk && c.CareerRank >= HighDeskRank) d.Matter = HighDesk;   // the higher desk, with its own choice
             if (kind == Brief && others.Count >= 2) { int i = (int)(Hash(d.Id) % (uint)others.Count); d.HouseA = others[i].Id; d.HouseB = others[(i + 1) % others.Count].Id; }   // the client, and the other side
             if (Junior(kind)) { d.SubjectId = Above(w, c)?.Id ?? ""; if (kind == Watch) d.RightId = ShipOf(w, c)?.Id ?? ""; }
             w.OfficeWork.Add(d);
@@ -244,7 +253,8 @@ public static partial class LadderSystem
             Hearing => HearingSays(w, policy, b),   // a case, a telling and the gallery (LadderSystem.Hearing.cs; the persona loop, round 3)
             Appeal => $"{AppealSide(w, b, b.HouseA, a)} appeals against the ruling {w.Char(b.SubjectId)?.Name ?? "a praetor"} gave for {AppealSide(w, b, b.HouseB, bn)} last year. On the plain reading of the law, {a} was in the right.",
             Charge => ChargeSays(w, b),
-            Desk => "The year's returns from the house's region cross your desk. How they are assessed, and how hard they are collected, is the administration's to say, and this year the administration is you.",
+            Desk => b.Matter == HighDesk ? "The returns of the house's region cross your desk, and behind them the governors' own, bound in grey: what each world was assessed, what came in, and what each governor says became of the rest. A Governor answers for a region. You answer for the Governors."
+                : "The year's returns from the house's region cross your desk. How they are assessed, and how hard they are collected, is the administration's to say, and this year the administration is you.",
             Posting => "You have a rank and no fleet under you this year. The service finds work for officers ashore, and lets one of your standing choose it.",
             Brief => (b.HouseA.Length > 0 ? $"A brief has come to you: {a} against {bn}, before a lesser court. It is small, and it is yours." : "A brief has come to you, before a lesser court. It is small, and it is yours.") + AboveSays(w, b),
             Ledgers => "A year of the administration's ledgers is yours to keep. Nobody above you reads them unless something is wrong." + AboveSays(w, b),
@@ -306,6 +316,7 @@ public static partial class LadderSystem
             Assess => "Assess it fairly. The merchants think the better of your house" + (b.RegionId.Length > 0 ? $", {w.Galaxy?.Region(b.RegionId)?.Name} holds a little closer" : "") + ", and the magistrates are trusted a little more.",
             Press => $"Press the collection: {Money.Credits(PressCredits)} more for the house. The commons think the less of it" + (b.RegionId.Length > 0 ? $", and {w.Galaxy?.Region(b.RegionId)?.Name} holds a little less closely." : "."),
             Skim => $"Keep a share: {Money.Credits(SkimCredits)} to your own purse. One time in four the returns are reopened, and you are broken a grade.",
+            Inspect => $"Send inspectors round the governors, at {Money.Credits(InspectCredits)} of the house's. The magistrates are trusted more, {w.Galaxy?.Region(InspectRegion(w, b))?.Name ?? "the region they visit"} holds closer to the Reach, and the commons think the better of your house.",
             Drill => $"Drill the house's crews. Every fleet of the house is {DrillBy} the more loyal.",
             Patrol => b.RegionId.Length > 0 ? $"Take a squadron of the house's round the lanes of {w.Galaxy?.Region(b.RegionId)?.Name}: lawlessness there falls by {ReliefBy}." : "The house has no home lanes to patrol.",
             Board => "Sit on a board of inquiry. The officers think the better of your house, the magistrates are trusted a little more, and you gain a little influence.",
@@ -333,6 +344,7 @@ public static partial class LadderSystem
         if (choice is Sweep or Remit && b.RegionId.Length == 0) return choice == Sweep ? "no region is lawless enough to need the fleet" : "no region holds loosely enough to need it";
         if (choice is Sweep or Remit && (RegionSystem.CapitalHolder(w)?.Treasury.Credits ?? 0) < (choice == Sweep ? SweepCredits : RemitSum(b))) return "the capital's purse does not hold it";
         if (choice == Patrol && b.RegionId.Length == 0) return "the house has no home lanes to patrol";
+        if (choice == Inspect && (w.House(who.HouseId)?.Treasury.Credits ?? 0) < InspectCredits) return $"the inspectors' wages are {Money.Credits(InspectCredits)}, and the house has not got them";
         if (choice is Patrol or Drill && FleetSystem.StrengthOf(w, who.HouseId) <= 0) return "the house has no fleet";
         if (choice == Party && FactionSystem.Of(w, who.HouseId) == null) return "your house sits on no bench";
         if (choice == Silence && b.HouseA.Length == 0) return "you have no enemy worth the trouble";
@@ -427,7 +439,7 @@ public static partial class LadderSystem
         Plead => "Plead it on the law", RichClient => "Take the side that pays", PoorClient => "Plead for one who cannot pay",
         Diligent => "Keep them exactly", Useful => "Make yourself useful", Pad => "Pad an account",
         Watches => "Stand your watches", Volunteer => "Volunteer for the patrol", Mess => "Make friends in the mess",
-        Assess => "Assess it fairly", Press => "Press the collection", Skim => "Keep a share",
+        Assess => "Assess it fairly", Press => "Press the collection", Skim => "Keep a share", Inspect => "Send inspectors round the governors",
         Drill => "Drill the crews", Patrol => "Patrol the home lanes", Board => "Sit on a board of inquiry",
         Audit => "Read the accounts", SpeakRegion => "Speak for your region", Whip => "Work your bench", CommitteeWork => "Do the committee's work",
         _ => choice.Length == 0 ? choice : char.ToUpperInvariant(choice[0]) + choice[1..].Replace('_', ' '),
@@ -457,7 +469,7 @@ public static partial class LadderSystem
                 Shift(w, other, house, choice == Law ? (forHouse ? 5 : -5) : forHouse ? 8 : -8, RegardBook.Duty);
                 Approve(choice == Law ? (forHouse ? -3 : 4) : forHouse ? -6 : 6);
                 if (choice == Law) MoveTrust(w, 1); else if (forHouse != lawForHouse && forHouse) MoveTrust(w, -1);   // a lesser court: a ruling bent for a great house is talked of; one bent for the squares is cheered
-                if (who.Life?.Marks.Add("bench:" + (choice == Law ? "law" : "bent")) != false) LifeSystem.Note(w, who, "office", choice == Law ? "Sat as a judge and ruled on the law." : "Sat as a judge and ruled as it suited.");
+                if (LifeSystem.FirstTime(w, who, "bench:" + (choice == Law ? "law" : "bent"))) LifeSystem.Note(w, who, "office", choice == Law ? "Sat as a judge and ruled on the law." : "Sat as a judge and ruled as it suited.");
                 if (ours && who.Id == p!.Id) w.Log(HearingLine(w, b, who, forHouse, forHouse != lawForHouse));
                 break;
             }
@@ -484,7 +496,7 @@ public static partial class LadderSystem
                         w.Log($"{who.Name}, {asJustice}, overturns {praetor?.Name ?? "the praetor"}'s ruling for {winner?.Name}. {(owed > 0 && back == 0 ? $"{winner?.Name} has nothing to pay {wronged?.Name} back with" : back > 0 && back < owed ? $"{winner?.Name} pays {wronged?.Name} back what it can" : $"{winner?.Name} pays {wronged?.Name} back")}, and the ruling is struck from the rolls.");   // and not "pays back" when nothing came back (round 4)
                         if (b.HouseA == mine || b.HouseB == mine) w.Tell(b.HouseA == mine ? "good" : "warn", b.HouseA == mine ? $"{who.Name}, {asJustice}, has overturned the ruling against you: {winner?.Name} pays you back {(owed <= 0 ? "nothing, for nothing was paid" : PaidOf(back, owed))}" : $"{who.Name}, {asJustice}, has overturned the ruling you won: you pay {wronged?.Name} back {(owed <= 0 ? "nothing, for nothing was paid" : PaidOf(back, owed, "your"))}", "senate:ladder");
                     }
-                    if (who.Life?.Marks.Add("bench:overturn") != false) LifeSystem.Note(w, who, "office", "Sat as a justice and overturned a bent ruling.");
+                    if (LifeSystem.FirstTime(w, who, "bench:overturn")) LifeSystem.Note(w, who, "office", "Sat as a justice and overturned a bent ruling.");
                 }
                 else if (choice == Uphold) { Shift(w, bench, house, 8, RegardBook.Duty); Shift(w, winner, house, 4, RegardBook.Duty); Shift(w, wronged, house, -10, RegardBook.Duty); MoveTrust(w, -2); }
                 else { Shift(w, wronged, house, 3, RegardBook.Duty); MoveTrust(w, 1); }
@@ -494,6 +506,14 @@ public static partial class LadderSystem
             {
                 void Estate_(string id, int by) => PolicySystem.Sway(w, who.HouseId, id, by);
                 if (choice == Assess) { Estate_("merchants", 2); MoveTrust(w, 1); if (b.RegionId.Length > 0) { var rs = RegionSystem.StateOf(w, b.RegionId); rs.Allegiance = Math.Clamp(rs.Allegiance + 1, 0, 100); } }
+                else if (choice == Inspect)
+                {
+                    string region = InspectRegion(w, b);
+                    if (house != null) { house.Treasury.Credits -= InspectCredits; Presentation.TurnStages.Note(w, house, $"Inspectors sent round the governors by {who.Name}", -InspectCredits); }
+                    MoveTrust(w, InspectBy); Estate_("commons", 1);
+                    if (region.Length > 0) { var rs = RegionSystem.StateOf(w, region); rs.Allegiance = Math.Clamp(rs.Allegiance + InspectBy, 0, 100); }
+                    w.Log($"{who.Name} of {house?.Name} sends inspectors round the governors{(w.Galaxy?.Region(region)?.Name is { } rn ? " of " + rn : "")}. Two of them find their accounts read aloud in their own halls.");
+                }
                 else if (choice == Press)
                 {
                     if (house != null) { house.Treasury.Credits += PressCredits; Presentation.TurnStages.Note(w, house, $"The year's collection, pressed by {who.Name} at the desk", PressCredits); }
@@ -511,7 +531,7 @@ public static partial class LadderSystem
                         if (ours && who.Id == p!.Id) Mark(w, DeskExposedFlag);
                     }
                 }
-                if (choice != Skim && who.Life?.Marks.Add("desk") != false) LifeSystem.Note(w, who, "office", $"Had the year's returns across {Pronoun.His(who)} desk.");
+                if (choice != Skim && LifeSystem.FirstTime(w, who, "desk")) LifeSystem.Note(w, who, "office", $"Had the year's returns across {Pronoun.His(who)} desk.");
                 break;
             }
             case Brief:
@@ -527,7 +547,7 @@ public static partial class LadderSystem
                     bool won = plain + (partial ? KinBenchOdds : 0) > roll;
                     if (won && plain <= roll) { MoveTrust(w, -1); if (ours) w.Log($"{who.Name} wins a case before {judge!.Name}, of the same house. It is remarked on."); }
                     Noticed(w, b, who, won ? 2 : 1);
-                    if (won) { Shift(w, w.House(b.HouseA), house, 4, RegardBook.Duty); if (who.Life?.Marks.Add("brief:won") != false) LifeSystem.Note(w, who, "office", "Won a case as an advocate."); }
+                    if (won) { Shift(w, w.House(b.HouseA), house, 4, RegardBook.Duty); if (LifeSystem.FirstTime(w, who, "brief:won")) LifeSystem.Note(w, who, "office", "Won a case as an advocate."); }
                     else who.Stress = Math.Min(100, who.Stress + 2);
                     if (ours && who.Id == p!.Id) w.Log(won ? $"{who.Name} pleads for {w.House(b.HouseA)?.Name} and wins." : $"{who.Name} pleads for {w.House(b.HouseA)?.Name} and loses. It was well argued.");
                 }
@@ -652,7 +672,7 @@ public static partial class LadderSystem
                         break;
                     }
                 }
-                if (who.Life?.Marks.Add("charge:" + b.RungId) != false) LifeSystem.Note(w, who, "office", $"Carried the year's charge as {title}.");
+                if (LifeSystem.FirstTime(w, who, "charge:" + b.RungId)) LifeSystem.Note(w, who, "office", $"Carried the year's charge as {title}.");
                 break;
             }
             default:
@@ -668,7 +688,7 @@ public static partial class LadderSystem
                         w.Log($"{who.Name}, reading the year's accounts in the Senate, follows the money to {thief.Name} of {theirs?.Name}.");
                         Expose(w, offices, thief, found); MoveTrust(w, 2); Shift(w, theirs, house, -15, RegardBook.Duty); w.PoolsFor(who.Id).Influence += 1; Legit(1);
                         if (ours) { Mark(w, AuditFoundFlag); w.Tell("good", CaughtSays(w, offices, who, thief, found, "reads the year's accounts in the Senate", 15), "person:" + thief.Id, thief.Id); }   // the audit's catch, said the year it is made (round 3, bug 7)
-                        if (who.Life?.Marks.Add("audit:found") != false) LifeSystem.Note(w, who, "office", "Followed stolen money to a magistrate, in the Senate.");
+                        if (LifeSystem.FirstTime(w, who, "audit:found")) LifeSystem.Note(w, who, "office", "Followed stolen money to a magistrate, in the Senate.");
                     }
                     else
                     {
@@ -717,7 +737,10 @@ public static partial class LadderSystem
     {
         var who = w.Char(b.HolderId); var above = w.Char(b.SubjectId); if (who == null || above is not { Alive: true }) return b.Kind != Watch ? "" : w.Fleets.GetValueOrDefault(b.RightId) is { } idle ? $" You serve in {idle.Name}, which has nobody in command this year." : " There is no ship for you to serve in.";
         int regard = w.GetRelationship(above.Id, who.Id)?.Disposition ?? 0; bool kin = above.HouseId == who.HouseId;
-        string thinks = regard >= StandingAt ? "thinks well of you" : regard >= 5 ? "has begun to notice you" : regard <= -10 ? "thinks little of you" : "does not yet know your name";
+        // one with any regard of you, or a year of you under them already, knows your name (round 4, the politician, R2: "who does not yet
+        // know your name" two years running, after +4)
+        string thinks = regard >= StandingAt ? "thinks well of you" : regard >= 5 ? "has begun to notice you" : regard <= -10 ? "thinks little of you"
+            : regard != 0 || w.Counter(UnderKey(who.Id, above.Id)) > 0 ? $"knows your name, and has not yet made up {Pronoun.His(above)} mind about you" : "does not yet know your name";
         string whose = kin ? "of your own house" : "of " + (w.House(above.HouseId)?.Name ?? "another house");
         if (who.PatronId == above.Id) thinks = $"has taken you up: where {Pronoun.He(above)} {Pronoun.Verb(above, "go", "goes")}, you go, and when {Pronoun.He(above)} {Pronoun.Verb(above, "rise", "rises")} you are taken along";
         else if (regard >= StandingAt && above.CareerRank > who.CareerRank) thinks += $" ({Math.Min(SpokenAfter, w.Counter(UnderKey(who.Id, above.Id)))} of the {SpokenAfter} good years it takes to be taken up)";

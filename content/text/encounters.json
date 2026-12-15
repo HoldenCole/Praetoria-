@@ -14,7 +14,7 @@
     {
       "id": "an_old_enemy_across_the_room",
       "title": "An Old Enemy Across the Room",
-      "body": "{enemy.name} of {enemy.house} is here tonight, by the long windows, with a glass {enemy.he} has not touched. {enemy.He} has not had a good word for you in years, and most of the room knows it; you can feel the room knowing it. {enemy.first} lifts the untouched glass an inch in your direction. “Still with us, I see,” {enemy.he} says, to nobody in particular and loudly enough. “The Reach is so forgiving.” The room has gone quiet, waiting to see which of you crosses it first.",
+      "body": "{enemy.Who} is here tonight, by the long windows, with a glass {enemy.he} has not touched. {enemy.He} has not had a good word for you in years, and most of the room knows it; you can feel the room knowing it. {enemy.first} lifts the untouched glass an inch in your direction. “Still with us, I see,” {enemy.he} says, to nobody in particular and loudly enough. “The Reach is so forgiving.” The room has gone quiet, waiting to see which of you crosses it first.",
       "choices": {
         "cross_the_room": "Cross the room and offer {enemy.first} your hand, in front of everyone.",
         "hold_their_eye": "Hold {enemy.his} eye across the room until {enemy.he} looks away.",

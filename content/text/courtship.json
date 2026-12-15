@@ -24,7 +24,7 @@
     {
       "id": "what_are_your_prospects",
       "title": "What Are Your Prospects?",
-      "body": "After dinner you are kept behind. The head of {beloved.house} pours two glasses without asking whether you want one, and pushes one across. “I like you,” the old head says. “Everyone likes you. That is not the question.” The question, when it comes, is put kindly and is not kind: what, exactly, do you have to offer {beloved.name}? A family does not hand over one of its own on the strength of a pleasant manner.",
+      "body": "After dinner you are kept behind. The head of {beloved.house} pours two glasses without asking whether you want one, and pushes one across. “They tell me you are good company,” the old head says. “I have not made up my mind about that, and it is not the question in any case.” The question, when it comes, is put kindly and is not kind: what, exactly, do you have to offer {beloved.name}? A family does not hand over one of its own on the strength of a pleasant manner.",
       "choices": {
         "show_them_the_books": "Send for the house's books, and let the figures speak for you.",
         "speak_of_what_the_house_will_be": "Talk of what the house will be in twenty years' time.",
@@ -35,7 +35,7 @@
     {
       "id": "a_letter_unanswered",
       "title": "A Letter Unanswered",
-      "body": "It is three weeks since you wrote to {beloved.name}, and nothing has come back. You have read your own copy of the letter four times and found two things in it you would not say again. The steward, asked once too often whether the post has come, has begun to answer before you ask. “Letters go astray,” the steward says. “Families read them first. People are away.” It may mean nothing. It may mean something.",
+      "body": "It is three weeks since you wrote to {beloved.name}, and nothing has come back. You have read your own copy of the letter four times and found two things in it you would not say again. The chamberlain, asked once too often whether the post has come, has begun to answer before you ask. “Letters go astray,” the chamberlain says. “Families read them first. People are away.” It may mean nothing. It may mean something.",
       "choices": {
         "write_again": "Write again, and leave out the two things you would not say.",
         "go_in_person": "Go in person, and have the answer to your face.",
@@ -45,7 +45,7 @@
     {
       "id": "the_wedding_day",
       "title": "Three Lists for a Wedding",
-      "body": "The contract is signed, and {spouse.name} of {spouse.house} is to be yours. What is left is how it is done. A wedding is the one day a house shows everyone what it thinks of itself, and of the person it is marrying. The steward has drawn up three lists: one for a feast, one for the two families, one for two witnesses and a clerk. {spouse.first} has read all three. “I will be happy with any of them,” {spouse.he} says, which is very nearly true.",
+      "body": "The contract is signed, and {spouse.name} of {spouse.house} is to be yours. What is left is how it is done. A wedding is the one day a house shows everyone what it thinks of itself, and of the person it is marrying. The chamberlain has drawn up three lists: one for a feast, one for the two families, one for two witnesses and a clerk. {spouse.first} has read all three. “I will be happy with any of them,” {spouse.he} says, which is very nearly true.",
       "choices": {
         "a_feast_the_city_will_remember": "Take the first list: a feast for every house that matters, three days long.",
         "the_two_families_at_one_table": "Take the second: the two families at one table, and nobody else.",
@@ -105,7 +105,7 @@
     {
       "id": "the_in_laws_ask_a_favour",
       "title": "The In-Laws Ask a Favour",
-      "body": "{in_law.name}, head of {spouse.first}'s family, is short this season, and has asked through {spouse.him} whether your house could see its way to a loan of fifteen hundred credits. {spouse.first} puts it to you over breakfast without looking up. “They would never ask if it were not bad,” {spouse.he} says. “Well. My uncle would. The others would not.” They are family now, as {spouse.he} does not quite say.",
+      "body": "{in_law.Who}, head of {spouse.first}'s family, is short this season, and has asked through {spouse.him} whether your house could see its way to a loan of fifteen hundred credits. {spouse.first} puts it to you over breakfast without looking up. “They would never ask if it were not bad,” {spouse.he} says. “Well. Some of them would. Not {in_law.first}.” {spouse.He} does not say that your two houses are family. {spouse.He} does not need to.",
       "choices": {
         "lend_it": "Lend it, and never mention it again: a gift in all but name.",
         "lend_it_on_terms": "Lend it on proper terms: repaid with interest, year by year, in writing.",
@@ -115,7 +115,7 @@
     {
       "id": "widowed",
       "title": "The Other Chair",
-      "body": "The house is quiet in a way it has not been before. The marriage is over because one of the two people in it is dead, and you are the one left. The other chair at breakfast has not been moved; nobody has liked to. The steward comes with the dark cloth for the doors and stands holding it. “When you are ready,” the steward says. “Some houses keep the full year. Some do not.”",
+      "body": "The house is quiet in a way it has not been before. The marriage is over because one of the two people in it is dead, and you are the one left. The other chair at breakfast has not been moved; nobody has liked to. The chamberlain comes with the dark cloth for the doors and stands holding it. “When you are ready,” the chamberlain says. “Some houses keep the full year. Some do not.”",
       "choices": {
         "keep_the_year_of_mourning": "Keep the full year of mourning, and be seen to keep it.",
         "bury_it_in_work": "Go back to work the week after, and do not stop.",

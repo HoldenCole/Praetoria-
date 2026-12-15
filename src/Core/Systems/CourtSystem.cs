@@ -97,9 +97,26 @@ public static class CourtSystem
         [Physician] = new[] { "a surgeon off the lower deck, twenty years of it", "kept a dispensary in the poor quarter of {0}", "apprenticed to a magistrate's physician in {0}", "a bonesetter of {0} with a name in the markets" },
         [Guard] = new[] { "a sergeant of marines, paid off at {0}", "kept the door of a counting-house in {0} for ten years", "served a house that is gone, and will say no more of it", "a watchman of {0} who has seen most things" },
         [DuelMaster] = new[] { "a fencing-master who taught at {0} until the school failed", "fought on the sands at {0} and lived to stop", "a gunnery mate with steadier hands than anyone living", "second to nine men in the field, and principal twice" },
-        [Shipwright] = new[] { "a yard foreman of {0}, passed over for a nephew", "built skimmers at {0} since boyhood", "a draughtsman of the state yards, let go in a lean year", "repaired hulls under fire and has the scars" },
+        [Shipwright] = new[] { "a yard foreman of {0}, passed over for a nephew", "built skimmers at {0} since childhood", "a draughtsman of the state yards, let go in a lean year", "repaired hulls under fire and has the scars" },
         [Ceremonies] = new[] { "a herald's clerk of {0} who knows every precedence", "ran the games at {0} under three aediles", "steward of a great table in {0} until its house fell", "an actor of {0} who tired of the road" },
     };
+
+    private static string OfferSex(string role, string key) => role == Nurse ? "female" : Hash(key + ":sex") % 2 == 0 ? "male" : "female";
+    /// <summary>The given names of all who offer for every position of the house in these two years, drawn together in the order of the
+    /// positions, so that no two who offer share a given name while the culture has names enough, nor share one with anybody living
+    /// (round 4, the veteran, W5: four candidates for the court named Tiberius).</summary>
+    private static Dictionary<string, string> OfferedNames(World w, NameCatalog names, House house)
+    {
+        var taken = NameCatalog.InUse(w); var given = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var role in Positions)
+            for (int i = 0; i < OffersEach; i++)
+            {
+                string key = $"{house.Id}:{role}:{w.Turn / OffersChangeEvery}:{i}", sex = OfferSex(role, key);
+                string name = names.Free(house.Culture, sex, names.Pick(house.Culture, sex, new Rng.SplitMix64Rng(Hash(key))), taken);
+                taken.Add(name); given[key] = name;
+            }
+        return given;
+    }
 
     /// <summary>Those of the commons who would take a position of this house this year. The same three for two years, then others.</summary>
     public static List<Retainer> Offers(World w, NameCatalog names, House house, string role)
@@ -107,12 +124,13 @@ public static class CourtSystem
         var list = new List<Retainer>(); if (!Positions.Contains(role)) return list;
         var places = w.Galaxy?.Systems.Values.Where(s => w.Galaxy.RingOf(s.Id) != Galaxy.Ring.Beyond).OrderBy(s => s.Id, StringComparer.Ordinal).Select(s => s.Name).ToList() ?? new List<string>(); if (places.Count == 0) places.Add("the capital");
         string period = $"{house.Id}:{role}:{w.Turn / OffersChangeEvery}"; var lines = Origins[role]; uint first = Hash(period + ":line"), firstPlace = Hash(period + ":place");
+        var offered = names.IsEmpty ? new Dictionary<string, string>() : OfferedNames(w, names, house);
         for (int i = 0; i < OffersEach; i++)
         {
             // each thing about them is drawn apart, so that three who offer are three people: no two from one place or with one story
             string key = $"{period}:{i}"; uint h = Hash(key);
-            string sex = role == Nurse ? "female" : Hash(key + ":sex") % 2 == 0 ? "male" : "female"; string place = places[(int)((firstPlace + (uint)i) % (uint)places.Count)]; if (place.StartsWith("The ", StringComparison.Ordinal)) place = "the " + place[4..];
-            string given = names.IsEmpty ? "Maro" : names.PickFree(house.Culture, sex, new Rng.SplitMix64Rng(h), w);
+            string sex = OfferSex(role, key); string place = places[(int)((firstPlace + (uint)i) % (uint)places.Count)]; if (place.StartsWith("The ", StringComparison.Ordinal)) place = "the " + place[4..];
+            string given = names.IsEmpty ? "Maro" : offered.TryGetValue(key, out var g) ? g : names.PickFree(house.Culture, sex, new Rng.SplitMix64Rng(h), w);
             int roll = (int)(Hash(key + ":skill") % 100), skill = roll < 35 ? 1 : roll < 68 ? 2 : roll < 88 ? 3 : 4;
             int span = role == Nurse ? 14 : 30, age = (role == Nurse ? 20 : 24) + (int)(Hash(key + ":age") % (uint)span);
             list.Add(new Retainer { Id = "ret_" + Hash(key + ":id").ToString("x8"), Role = role, Name = $"{given} of {place}", Sex = sex, Age = age, Skill = skill,

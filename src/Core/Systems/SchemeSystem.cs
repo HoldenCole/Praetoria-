@@ -228,7 +228,7 @@ public static class SchemeSystem
         switch (s.Kind)
         {
             case Discredit:
-                LifeSystem.Note(w, t, LifeSystem.Disgrace, $"A story against {Pronoun.Him(t)} went round the Reach in year {w.Turn}, and stuck.");
+                LifeSystem.Note(w, t, LifeSystem.Disgrace, $"Had a story told against {Pronoun.Him(t)} all round the Reach in year {w.Turn}, and it stuck.");   // a deed begins with its verb: the chronicle puts the name before it (round 4, the veteran, B9: "Corvin Castellan a story against him went round")
                 if (th != null) LegitimacyBook.Move(w, th, -DiscreditLegitimacy, LegitimacyBook.Scandal, $"A story against {t.Name} went round the Reach");
                 if (mine) w.Tell("good", $"Your story against {t.Name} went round the Reach: {th?.Name ?? "the house"} loses {DiscreditLegitimacy} legitimacy", "person:" + t.Id, t.Id);
                 else if (atMe) w.Tell("warn", $"A story against {(t.Id == w.ProtagonistId ? "you" : t.Name)} is going round the Reach, and the house loses {DiscreditLegitimacy} legitimacy{(traced ? "" : ". Nobody knows who began it")}", "person:" + t.Id, t.Id);   // traced, the next line names who (round 3)

@@ -220,10 +220,14 @@ is noticed: trust −1 and legitimacy −1. A bench or a desk left empty costs i
 merchants, think one the less of it), not the Reach's name.
 
 **The budget.** The Treasurer's charge has figures, drawn from the state of the Reach when the year's business is
-drawn and kept with it, so that what is read is what is decided. *What came in*: 200 credits assessed on each landed
-house of the Reach, less the 200 of every house whose home region is lawless (40 or more): the lanes lose it. *What is
-called for*: a hundred credits for every hull of the Reach's own fleets, 200 for every region with lawlessness of 20 or more,
-and 200 for every region whose allegiance is under 60. The difference is the year's surplus or its shortfall, and the
+drawn and kept with it, so that what is read is what is decided. *What came in*: the levy on each landed house of the
+Reach, 200 credits of a house whose worlds stand at a prosperity of 50 and as much more or less as they are richer or
+poorer, less what the houses whose home region is lawless (40 or more) would have paid: the lanes lose it. *What is
+called for*: a hundred credits for every hull of the Reach's own fleets; 200 for a region at lawlessness 20, and a half more
+for every twenty points beyond (400 at 60); and about 200 for a region just under 60 allegiance, a half more at 30. Each
+head is summed over the Reach before it is rounded, so the figures move as the Reach does, and a steady Reach is the only
+kind whose budget reads the same two years running (round 4, the newcomer: one budget word for word for five years). The
+difference is the year's surplus or its shortfall, and the
 three choices are read against it: "3,400 credits were assessed on the landed houses and 3,000 came in: the lawless lanes
 lost 400. The Reach's own hulls call for 400, its lanes for 800 and its loose regions for 600: 1,800 in all. That leaves 1,200
 over."
@@ -247,7 +251,10 @@ presiding consul their buttons there, and says of a tied count which way the cas
 - **A Governor, a Minister or a High Treasurer** has the year's returns from the house's region across their desk.
   **Assess it fairly** (the merchants +2, the region's allegiance +1, trust +1), **press the collection** (600 credits to
   the house, the commons −4, allegiance −1), or **keep a share** (600 credits to your own purse, trust −2, and one time
-  in four the returns are reopened: you are broken a grade and the house loses 3 legitimacy).
+  in four the returns are reopened: you are broken a grade and the house loses 3 legitimacy). A **Minister or a High
+  Treasurer** has the governors' returns behind the region's, and a fourth choice of the higher desk's own: **send
+  inspectors round the governors** (300 credits of the house's, trust +2, the region that holds loosest, or the house's
+  own, +2 allegiance, the commons +1). The promotion changes the work (round 4, the newcomer, D9).
 - **A Commander or above with no fleet under them** has a year ashore. **Drill the house's crews** (every fleet of the
   house +4 loyalty), **patrol the home lanes** (lawlessness −2), or **sit on a board of inquiry** (the officers +2,
   trust +1, influence +1). With a fleet, the command is the work and there is no posting.
@@ -1253,9 +1260,12 @@ great war's meter whole at the window's smallest size.
 - **Nine kinds of case.** Besides a boundary, a debt, a contract, an inheritance and a salvage: a prize a fleet took, a charter
   to a world's lanes, a charge of violence between two houses' people, and an appeal from a governor's ruling. Each has its own
   grounds (`LadderSystem.Docket.cs`), words and stakes (a prize up to four times the damages; blood money; a charter's dues; the
-  governor's award). A praetor is given a kind not heard in the term where one fits (`CaseKindYears`), and the same two houses
-  are never before a court over the same kind twice in a term (`SuitYears`). The case is said plaintiff first, with the side
-  the law is on.
+  governor's award). A praetor is given a kind not heard in the term where one fits (`CaseKindYears`): the two houses are
+  chosen among those who could go to law over such a kind, the hottest of them, before any pair whose quarrel fits only a
+  kind heard lately (round 4, the newcomer: a contract five years running). The same two houses are never before a court over
+  the same kind twice in a term (`SuitYears`). The case is said plaintiff first, with the side the law is on; a contract says
+  what it was for (hulls, grain, ore, a carrying contract, a refit), and the card is titled by the kind ("A Broken Contract",
+  "A Prize in Dispute", `LadderSystem.CaseTitle`).
 - **Hearing choices built from the case** (`LadderSystem.ChoicesOf`, `DutyChoices`): "whatever the law says" only where the law
   is against that side; where the friend has the law, "Rule for a friend" is "Rule on the law, as a favour", with a small cost
   to the court's trust.

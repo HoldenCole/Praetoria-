@@ -211,8 +211,21 @@ public static partial class LadderSystem
                 : t.Tie.Kind == Ties.Sworn ? "sits in the gallery, to see what an oath weighs on a bench"
                 : t.Tie.Kind == Ties.Friend ? $"sits in the gallery, and has found something in {his} lap to read"
                 : t.Tie.Kind == Ties.Mentor ? $"sits in the gallery, as if this were an examination and {he} had set it"
-                : t.Tie.Kind == Ties.Spouse ? "sits in the gallery, and has been careful all week not to ask you about it"
-                : t.Tie.Kin ? $"sits in the gallery, and has been careful all week not to ask you about it. Nobody has asked {him} either"
+                // a spouse and kin each have a few ways of sitting there, by the case, so two hearings in a life do not read alike
+                // (round 4, the family player, R11: the kin line came back word for word)
+                : t.Tie.Kind == Ties.Spouse ? (Hash(b.Id + ":gallery") % 3) switch
+                {
+                    0 => "sits in the gallery, and has been careful all week not to ask you about it",
+                    1 => $"sits in the gallery, near the back, where {he} can leave without being seen to",
+                    _ => $"sits in the gallery, and gave you a look over breakfast that meant {he} would",
+                }
+                : t.Tie.Kin ? (Hash(b.Id + ":gallery") % 4) switch
+                {
+                    0 => $"sits in the gallery, and has been careful all week not to ask you about it. Nobody has asked {him} either",
+                    1 => $"sits in the gallery in {his} best coat, which the whole court notices and nobody mentions",
+                    2 => $"sits in the gallery, and has brought nobody with {him}, which is its own kind of message",
+                    _ => $"sits in the gallery, and wrote to you on Tuesday about something else entirely",
+                }
                 : "sits in the gallery";
             return $"{named} {sits}. ";
         }

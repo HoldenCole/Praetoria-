@@ -127,7 +127,7 @@ public class ChairTests
         foreach (var r in w.Regions.Values) { r.Lawlessness = 0; r.Allegiance = 80; }
         foreach (var fl in w.Fleets.Values) fl.Office = false;
         var c = Charged(w, me, "treasurer"); var f = LadderSystem.BudgetOf(c)!;
-        Assert.Equal(landed * LadderSystem.LevyEach, f.Assessed); Assert.Equal(0, f.Lost); Assert.Equal(0, f.Wanted); Assert.Equal(f.Assessed, f.Surplus);
+        Assert.Equal(LadderSystem.LevyOn(w, LadderSystem.Landed(w)), f.Assessed); Assert.Equal(landed, LadderSystem.Landed(w).Count); Assert.Equal(0, f.Lost); Assert.Equal(0, f.Wanted); Assert.Equal(f.Assessed, f.Surplus);
         Assert.Contains($"{Money.Credits(f.Collected)} came in", LadderSystem.DutySays(w, Content.Policies, c));
         chair.Treasury.Credits = 40; int banked = LadderSystem.BalanceSum(c); Assert.Equal(Math.Clamp((f.Surplus + 1) / 2, 1, 12), banked);
         Assert.True(Do(tc, ctx, me, LadderSystem.Balance)); Assert.Equal(40 + banked, chair.Treasury.Credits);
@@ -135,7 +135,13 @@ public class ChairTests
         w.Turn++; foreach (var r in w.Regions.Values) { r.Lawlessness = 60; r.Allegiance = 30; }
         var reachFleet = w.Fleets.Values.OrderBy(x => x.Id, StringComparer.Ordinal).First(); reachFleet.Office = true; reachFleet.Readiness = 80;
         c = Charged(w, me, "treasurer"); f = LadderSystem.BudgetOf(c)!;
-        Assert.True(f.Lost > 0); Assert.Equal(w.Regions.Count * LadderSystem.LaneCall, f.Lanes); Assert.Equal(w.Regions.Count * LadderSystem.ReliefCall, f.Relief); Assert.Equal(reachFleet.Strength, f.Fleet);
+        Assert.True(f.Lost > 0); Assert.Equal(reachFleet.Strength, f.Fleet);
+        Assert.Equal(LadderSystem.LanesCall(w), f.Lanes); Assert.Equal(LadderSystem.ReliefCalled(w), f.Relief);
+        Assert.True(f.Lanes > w.Regions.Count * LadderSystem.LaneCall); Assert.True(f.Relief > w.Regions.Count * LadderSystem.ReliefCall);   // more than a quiet count would call for
+        var one = w.Regions.OrderBy(x => x.Key, StringComparer.Ordinal).First().Value; one.Lawlessness = 20; one.Allegiance = 59;
+        int lanes = LadderSystem.LanesCall(w), relief = LadderSystem.ReliefCalled(w);
+        one.Lawlessness = 60; one.Allegiance = 30;
+        Assert.Equal(lanes + LadderSystem.LaneCall, LadderSystem.LanesCall(w)); Assert.True(LadderSystem.ReliefCalled(w) > relief);   // twice the call at 60 for once at 20; a looser region asks more
         Assert.True(f.Surplus < 0); Assert.Contains("short", LadderSystem.DutySays(w, Content.Policies, c)); Assert.Equal(0, LadderSystem.BalanceSum(c));
         chair.Treasury.Credits = 40; Assert.True(Do(tc, ctx, me, LadderSystem.Balance));
         Assert.Equal(40, chair.Treasury.Credits); Assert.Equal(80 - LadderSystem.FleetShort, reachFleet.Readiness);   // the books square, and the fleet goes short

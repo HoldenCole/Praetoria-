@@ -419,7 +419,23 @@ public static partial class LadderSystem
     /// <summary>How plain the law is in a case. Plain, where it was made before there were facts.</summary>
     public static int WeightOf(OfficeBusiness b) => b.Weight > 0 ? b.Weight : Plain;
     public static string WeightSays(OfficeBusiness b) => WeightOf(b) == Plain ? "The law, read plainly, is with" : WeightOf(b) == Arguable ? "The law is arguable, and leans to" : "The law is doubtful. If anything it leans to";
-    private static string MatterSays(OfficeBusiness b) => Matters.Concat(Surpluses).FirstOrDefault(m => m.id == b.Matter).says ?? "";
+    private static string MatterSays(OfficeBusiness b) => b.Matter == "contract" && b.Kind == Case ? ContractWords[(int)(Hash(b.Id + ":contract") % (uint)ContractWords.Length)]
+        : Matters.Concat(Surpluses).FirstOrDefault(m => m.id == b.Matter).says ?? "";
+    /// <summary>What the contract was for: the one kind of case that fits any two houses is not one sentence every year (round 4, the
+    /// newcomer, R6: "A Case for Your Ruling" five years running, "nearly always a contract that was not honoured").</summary>
+    private static readonly string[] ContractWords =
+    {
+        "a contract that was not honoured", "a contract for hulls, delivered late and short", "a carrying contract broken off halfway",
+        "a contract for grain that was paid for and never shipped", "a contract for ore, weighed one way at the mine and another at the yard",
+        "a contract to refit a fleet, whose bill came to twice the estimate",
+    };
+    /// <summary>The title of a praetor's case, by what it is over.</summary>
+    public static string CaseTitle(OfficeBusiness b) => b.Matter switch
+    {
+        "boundary" => "A Boundary Before Your Court", "debt" => "A Debt Before Your Court", "contract" => "A Broken Contract", "inheritance" => "An Inheritance Contested",
+        "salvage" => "A Wreck and Its Salvage", Prize => "A Prize in Dispute", Charter => "A Charter in Dispute", Violence => "Blood Before Your Court",
+        AppealMatter => "An Appeal From a Governor", _ => "A Case for Your Ruling",
+    };
     /// <summary>What a ruling against the law costs the Reach's trust: the plainer the law, the more.</summary>
     public static int BentCost(OfficeBusiness b) => WeightOf(b) == Plain ? 4 : WeightOf(b) == Arguable ? 3 : 1;
     private static void Facts(World w, OfficeBusiness b)
@@ -518,8 +534,11 @@ public static partial class LadderSystem
             // nor is the player's house drawn into one while it rests from the last (docs/LADDER.md, "The docket": wish 7, a suit every year)
             bool rests = mine != null && !Rested(w, mine);
             var houses = docket.Value.houses.Where(h => h.Id != seat.HouseId && h.Id != mine && !taken.Contains(h.Id)).ToList();
-            var pairs = docket.Value.pairs.Where(x => x.a.Id != seat.HouseId && x.b.Id != seat.HouseId && !taken.Contains(x.a.Id) && !taken.Contains(x.b.Id) && !(rests && (x.a.Id == mine || x.b.Id == mine)) && OpenMatters(w, x.a, x.b).Count > 0).Take(6).ToList();
-            var pick = pairs;
+            var eligible = docket.Value.pairs.Where(x => x.a.Id != seat.HouseId && x.b.Id != seat.HouseId && !taken.Contains(x.a.Id) && !taken.Contains(x.b.Id) && !(rests && (x.a.Id == mine || x.b.Id == mine)) && OpenMatters(w, x.a, x.b).Count > 0).ToList();
+            // two who could go to law over a kind of case this praetor has not heard in the term, where any could: the hottest of those
+            // (round 4, the newcomer, R6: the same contract five years running, when the quarrel that came first only ever fitted a contract)
+            bool Unheard(string m) => w.Counter(HeardKindKey(seat.CharacterId, m)) is var at && (at == 0 || w.Turn - at >= CaseKindYears);
+            var pick = eligible.Where(x => OpenMatters(w, x.a, x.b).Any(Unheard)).Take(6).ToList(); if (pick.Count == 0) pick = eligible.Take(6).ToList();
             if (pick.Count > 0) { var x = pick[(int)(Hash(b.Id) % (uint)pick.Count)]; b.HouseA = x.a.Id; b.HouseB = x.b.Id; }
             else if (houses.Count >= 2) { int i = (int)(Hash(b.Id) % (uint)houses.Count); b.HouseA = houses[i].Id; b.HouseB = houses[(i + 1) % houses.Count].Id; }
             var ha = w.House(b.HouseA); var hb = w.House(b.HouseB);
@@ -532,7 +551,7 @@ public static partial class LadderSystem
             if (b.HouseA.Length > 0)
             {
                 // a kind of case this praetor has not heard in the term, where one fits (D-14: "by year XV it is the same contract case every year")
-                var fresh = open.Where(m => w.Counter(HeardKindKey(seat.CharacterId, m)) is var at && (at == 0 || w.Turn - at >= CaseKindYears)).ToList(); if (fresh.Count == 0) fresh = open;
+                var fresh = open.Where(Unheard).ToList(); if (fresh.Count == 0) fresh = open;
                 b.Matter = fresh[(int)(Hash(b.Id + ":matter") % (uint)fresh.Count)]; b.Record = RecordOf(w, ha!, hb!, b.Matter);   // the debt, the boundary or the blood it is over, named (H-21)
                 b.RightId = Hash(b.Id + ":right") % 2 == 0 ? b.HouseA : b.HouseB;
                 // who brought it (docs/LADDER.md, "The docket"): the house whose head thinks worse of the other. The player's house
@@ -762,7 +781,7 @@ public static partial class LadderSystem
         }
         string what = b.Kind == Case ? (choice == Law ? "Sat as praetor and ruled on the law." : choice == Settle ? "Sat as praetor and brought two houses to terms." : choice == Friend ? "Sat as praetor and found for a friend." : "Sat as praetor and took a gift.")
             : b.Kind == Works ? (choice == Nothing ? "" : choice == Both ? "Gave the Reach lanes and grain in one year as aedile." : "Saw to the Reach's works as aedile.") : choice == Favour ? "" : "Kept the Reach's accounts as quaestor.";
-        if (what.Length > 0 && who.Life?.Marks.Add("business:" + b.RungId + ":" + (choice is Friend or Gift ? choice : "done")) != false) LifeSystem.Note(w, who, "office", what);
+        if (what.Length > 0 && LifeSystem.FirstTime(w, who, "business:" + b.RungId + ":" + (choice is Friend or Gift ? choice : "done"))) LifeSystem.Note(w, who, "office", what);
         if (choice == Favour || choice == Gift || (choice == Friend && b.WinnerId.Length > 0 && b.WinnerId != b.RightId && WeightOf(b) != Doubtful)) Record(w, who, b, choice, exposed);
         if (exposed) Expose(w, offices, who, b);
     }

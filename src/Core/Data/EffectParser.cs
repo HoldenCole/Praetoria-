@@ -46,6 +46,8 @@ public static class EffectParser
                 return new AdjustStressEffect(S(el, "role"), I(el, "delta", 0));
             case "adjustCounter":
                 return new AdjustCounterEffect(S(el, "key"), I(el, "delta", 0));
+            case "loadTorpedoes":
+                return new LoadTorpedoesEffect(ConditionParser.OptStr(el, "role", "self"));
             case "addTrait":
                 return new AddTraitEffect(S(el, "role"), S(el, "trait"), ConditionParser.OptStr(el, "kind", "aptitude"));
             case "advanceCareer":

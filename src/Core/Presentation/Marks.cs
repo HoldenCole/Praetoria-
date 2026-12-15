@@ -59,6 +59,8 @@ public static class Marks
         ["quarrel_first"] = "In a quarrel with a kinsman or kinswoman over what each wants.",
         ["quarrel_second"] = "In a quarrel with a kinsman or kinswoman over what each wants.",
         ["reconciled_by_the_elder"] = "An old quarrel in the house made up by its eldest.",
+        ["made_the_peace"] = "As the eldest of the house, made up an old quarrel in it.",
+        ["left_your_house"] = "Left your house for another.",
         ["founded_a_venture"] = "Founded a venture of {his} own.",
         ["founded_what_failed"] = "Founded a venture that has since failed.",
         ["invested_of_their_own"] = "Bought shares of a company out of {his} own purse.",

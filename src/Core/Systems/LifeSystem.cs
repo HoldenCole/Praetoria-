@@ -136,6 +136,10 @@ public static class LifeSystem
     public static List<Deed> Newest(Life? l) => l == null ? new List<Deed>()
         : l.Deeds.Select((d, i) => (d, i)).OrderByDescending(x => x.d.Turn).ThenByDescending(x => x.d.Age).ThenByDescending(x => x.i).Select(x => x.d).ToList();
     private static bool Once(Character c, string mark) { c.Life ??= new Life(); return c.Life.Marks.Add(mark); }
+    /// <summary>Whether a kept life has not been marked with this yet, marking it now: a deed of its kind is written once. A life not yet
+    /// begun is begun here, so the mark holds from the first time (round 4, the family player, R7: "At 51: had the year's returns across
+    /// her desk. At 52: had the year's returns across her desk", the first year's mark lost with no record to keep it in).</summary>
+    public static bool FirstTime(World w, Character? c, string mark) => c != null && Followed(w, c) && Once(c, mark);
 
     /// <summary>What a person is, apart from their house: how far they rose and what they did. 0 to 100.</summary>
     public static int Renown(Character c) => Math.Clamp(c.CareerRank * 5 + (c.Life?.Deeds.Sum(d => Weight(d.Kind)) ?? 0) + AcademySystem.Laurels(c) * AcademySystem.RenownPerLaurel, 0, 100);
@@ -212,7 +216,7 @@ public static class LifeSystem
         if (c.Id == p.Id || p.Life == null) return;
         // an old friend lost is written into the life with whom it was, for the year's moments (docs/EVENTS.md, "The big moments")
         if (p.Life.Friends.TryGetValue(c.Id, out int since) && w.Turn - since >= OldTieYears)
-        { Mark(w, FriendDiedFlag); p.Stress += 8; Note(w, p, "friend", $"Lost {c.Name}, a friend of {Counted.Years(w.Turn - since)}.", c.Id); }
+        { Mark(w, FriendDiedFlag); w.WorldFlags.Add(FriendDiedFlag + ":" + c.Id); p.Stress += 8; Note(w, p, "friend", $"Lost {c.Name}, a friend of {Counted.Years(w.Turn - since)}.", c.Id); }
         if (p.Life.Enemies.TryGetValue(c.Id, out int hated) && w.Turn - hated >= OldTieYears)
         {
             Mark(w, EnemyDiedFlag); w.WorldFlags.Add(EnemyDiedFlag + ":" + c.Id); Note(w, p, "friend", $"Outlived {c.Name}, an enemy of {Counted.Years(w.Turn - hated)}.");
@@ -251,6 +255,7 @@ public static class LifeSystem
         foreach (var f in DeedFlags) if (w.WorldFlags.Contains(f) && w.Counter("mark:" + f) < w.Turn - 1) { w.WorldFlags.Remove(f); w.WorldCounters.Remove("mark:" + f); }
         if (!w.WorldFlags.Contains(EnemyDiedFlag)) w.WorldFlags.RemoveWhere(f => f.StartsWith(EnemyDiedFlag + ":", StringComparison.Ordinal));   // whose death it was goes with the news of it
         if (!w.WorldFlags.Contains(InLawDiedFlag)) w.WorldFlags.RemoveWhere(f => f.StartsWith(InLawDiedFlag + ":", StringComparison.Ordinal));
+        if (!w.WorldFlags.Contains(FriendDiedFlag)) w.WorldFlags.RemoveWhere(f => f.StartsWith(FriendDiedFlag + ":", StringComparison.Ordinal));
         var p = w.Protagonist; var house = p != null ? w.House(p.HouseId) : null;
         var officers = w.Offices.Select(o => o.CharacterId).ToHashSet();
 
@@ -326,7 +331,7 @@ public static class LifeSystem
         {
             var o = w.Char(id)!; o.Flags.Add(OldFriendChar); w.WorldFlags.Add(OldFriendFlag);
             if ((w.GetRelationship(id, p.Id)?.Disposition ?? 0) < 80) RegardBook.Move(w, id, p.Id, 1, RegardBook.OldFriend);   // it deepens
-            if (Once(p, "friend:" + id)) Note(w, p, "friend", $"{o.Name} of {w.House(o.HouseId)?.Name} had been a friend for {OldTieYears} years.");
+            if (Once(p, "friend:" + id)) Note(w, p, "friend", $"Had been friends with {o.Name} of {w.House(o.HouseId)?.Name} for {Counted.Word(OldTieYears)} years.");   // begun with its verb, for the chronicle to put the name before (round 4)
             _ = since;
         }
         foreach (var (id, _) in p.Life.Enemies.Where(kv => w.Turn - kv.Value >= OldTieYears).OrderBy(kv => kv.Key, StringComparer.Ordinal)) { w.Char(id)!.Flags.Add(OldEnemyChar); w.WorldFlags.Add(OldEnemyFlag); }
@@ -339,7 +344,7 @@ public static class LifeSystem
 
     // ---------------- the elder's year, and what old ties are worth at the count ----------------
 
-    public const string ElderPeaceFlag = "elder_made_peace", PeaceMadeChar = "reconciled_by_the_elder";
+    public const string ElderPeaceFlag = "elder_made_peace", PeaceMadeChar = "reconciled_by_the_elder", PeacemakerChar = "made_the_peace";
     public const int ElderPeace = 6, ElderEases = 6, ElderSpeaks = 3, QuarrelAt = -20, TieVoteHead = 2, TieVoteOther = 1, TieVotesMax = 6;
 
     /// <summary>The one who laid the house down in life and is still of it.</summary>
@@ -352,7 +357,7 @@ public static class LifeSystem
     /// thinks well of the old one.</summary>
     private static void Elder(World w, Character p, House house)
     {
-        if (!w.HasFlag(ElderPeaceFlag)) foreach (var c in w.Characters.Values) c.Flags.Remove(PeaceMadeChar);
+        if (!w.HasFlag(ElderPeaceFlag)) foreach (var c in w.Characters.Values) { c.Flags.Remove(PeaceMadeChar); c.Flags.Remove(PeacemakerChar); }
         var e = ElderOf(w, house); if (e == null) return;
         e.Life ??= new Life();
         foreach (var id in e.Life.Friends.Keys.Where(id => w.Char(id) is not { Alive: true }).ToList()) e.Life.Friends.Remove(id);
@@ -367,13 +372,15 @@ public static class LifeSystem
         // what was asked is done first, and done with a will; then whatever else most wants doing
         bool Peace(int more)
         {
-            var grown = w.LivingCharacters().Where(c => c.HouseId == house.Id && c.Age >= Adult && c.Id != e.Id).OrderBy(c => c.Id, StringComparer.Ordinal).ToList();
+            // two of the house besides the head: a quarrel of the head's own is the head's to mend, and the head is asked after what the
+            // elder made of two others (round 4, the family player, W40: the card names both, and the elder by what they are to you)
+            var grown = w.LivingCharacters().Where(c => c.HouseId == house.Id && c.Age >= Adult && c.Id != e.Id && c.Id != p.Id).OrderBy(c => c.Id, StringComparer.Ordinal).ToList();
             foreach (var a in grown)
                 foreach (var b in grown.Where(b => string.CompareOrdinal(a.Id, b.Id) < 0))
                 {
                     if (Math.Min(Reg(a, b), Reg(b, a)) > QuarrelAt) continue;
                     foreach (var (x, y) in new[] { (a, b), (b, a) }) { RegardBook.Move(w, x.Id, y.Id, ElderPeace + more, RegardBook.Life); }
-                    a.Flags.Add(PeaceMadeChar); b.Flags.Add(PeaceMadeChar); Mark(w, ElderPeaceFlag);
+                    a.Flags.Add(PeaceMadeChar); b.Flags.Add(PeaceMadeChar); e.Flags.Add(PeacemakerChar); Mark(w, ElderPeaceFlag);
                     e.Life!.Counsel = $"Sat {a.Name} and {b.Name} down together. It is better between them than it was."; SatDown(w, e, a, b); return true;
                 }
             return false;

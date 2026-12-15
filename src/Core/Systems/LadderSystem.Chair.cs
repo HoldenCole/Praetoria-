@@ -63,14 +63,14 @@ public static partial class LadderSystem
         {
             HoldOver(w, m, house); w.WorldCounters[HeldKey] = w.Turn;
             w.Log($"{actor.Name}, Speaker, does not reach it this year: {says}");
-            if (actor.Life?.Marks.Add("chair:held") != false) LifeSystem.Note(w, actor, "office", "Held a motion over, as Speaker.");
+            if (LifeSystem.FirstTime(w, actor, "chair:held")) LifeSystem.Note(w, actor, "office", "Held a motion over, as Speaker.");
             return;
         }
         m.Chair = what == SpeakFor ? 1 : -1; w.WorldCounters[SpokeKey] = w.Turn; Bump(w, SpokeCounter);
         if (what == SpeakAgainst) ElectionSystem.BreakDivision(w, m, actor.HouseId);   // the player spoke against the business of a colleague who had divided it with them
         if (m.ProposerHouseId != actor.HouseId) Shift(w, w.House(m.ProposerHouseId), house, what == SpeakFor ? SpokenForRegard : SpokenAgainstRegard, RegardBook.Chair);
         if (ours) w.Log($"{actor.Name}, presiding, speaks from the chair {(what == SpeakFor ? "for" : "against")} it: {says}");
-        if (actor.Life?.Marks.Add("chair:spoke") != false) LifeSystem.Note(w, actor, "office", "Spoke from the chair of the Senate.");
+        if (LifeSystem.FirstTime(w, actor, "chair:spoke")) LifeSystem.Note(w, actor, "office", "Spoke from the chair of the Senate.");
     }
 
     /// <summary>What the chair's word is worth to a house that neither moved a motion nor is its target: one who sits on no bench
@@ -83,7 +83,7 @@ public static partial class LadderSystem
     {
         consul = Presiding(w); if (consul == null || m.Votes.GetValueOrDefault(consul.HouseId) <= 0) return false;
         Bump(w, CastingCounter); if (consul.HouseId == w.Protagonist?.HouseId) Mark(w, CastingFlag);
-        if (consul.Life?.Marks.Add("chair:casting") != false) LifeSystem.Note(w, consul, "office", "Carried a tied Senate on the casting vote.");
+        if (LifeSystem.FirstTime(w, consul, "chair:casting")) LifeSystem.Note(w, consul, "office", "Carried a tied Senate on the casting vote.");
         return true;
     }
 
@@ -133,14 +133,32 @@ public static partial class LadderSystem
     /// <summary>Draw up the year's figures from the state of the Reach, and keep them with the charge so that what is read is what is decided.</summary>
     private static void DrawBudget(World w, OfficeBusiness b)
     {
-        var landed = w.Houses.Values.Where(h => !World.Outsider(h.Id) && PolitySystem.InReach(w, h.Id) && w.HoldingsOf(h.Id).Any(x => x.IsPlanet)).OrderBy(h => h.Id, StringComparer.Ordinal).ToList();
-        int assessed = landed.Count * LevyEach;
-        int lost = landed.Count(h => HomeRegion(w, h.Id) is { Length: > 0 } r && RegionSystem.StateOf(w, r).Lawlessness >= LostAt) * LevyEach;
+        var landed = Landed(w);
+        int assessed = LevyOn(w, landed);
+        int lost = LevyOn(w, landed.Where(h => HomeRegion(w, h.Id) is { Length: > 0 } r && RegionSystem.StateOf(w, r).Lawlessness >= LostAt));
         int fleet = w.Fleets.Values.Where(f => f.Office).Sum(f => f.Strength);
-        int lanes = w.Regions.Values.Count(r => r.Lawlessness >= 20) * LaneCall, relief = w.Regions.Values.Count(r => r.Allegiance < 60) * ReliefCall;
-        int region = b.RegionId.Length > 0 ? landed.Count(h => HomeRegion(w, h.Id) == b.RegionId) * LevyEach : 0;
+        int lanes = LanesCall(w), relief = ReliefCalled(w);
+        int region = b.RegionId.Length > 0 ? LevyOn(w, landed.Where(h => HomeRegion(w, h.Id) == b.RegionId)) : 0;
         b.Matter = BudgetPrefix + string.Join("|", assessed, lost, fleet, lanes, relief, region);
     }
+    // The figures follow the Reach as it is (round 4, the newcomer, R4: "5,600 ... 1,800 in all. That leaves 3,800 over" five years
+    // running, when every head was a count times a constant): a landed house pays by how its worlds prosper, a region's lanes call for
+    // more the more lawless they are, and a loose region for more the looser it holds. Each is summed before it is rounded, so a few
+    // points anywhere in the Reach move the figure.
+    /// <summary>The houses of the Reach that hold a world, and so pay the levy.</summary>
+    public static List<House> Landed(World w) => w.Houses.Values.Where(h => !World.Outsider(h.Id) && PolitySystem.InReach(w, h.Id) && w.HoldingsOf(h.Id).Any(x => x.IsPlanet)).OrderBy(h => h.Id, StringComparer.Ordinal).ToList();
+    /// <summary>What the levy asks of these houses: <see cref="LevyEach"/> of a house whose worlds stand at a prosperity of 50, and as
+    /// much more or less as its worlds are richer or poorer.</summary>
+    public static int LevyOn(World w, IEnumerable<House> houses) =>
+        (int)Math.Round(houses.Sum(h => w.HoldingsOf(h.Id).Where(x => x.IsPlanet).Select(x => (double)x.Prosperity).DefaultIfEmpty(50).Average() * LevyEach / 50.0), MidpointRounding.AwayFromZero);
+    /// <summary>What the Reach's lanes call for: <see cref="LaneCall"/> of a region at lawlessness 20, and a half more for every twenty
+    /// points beyond (twice it at 60).</summary>
+    public static int LanesCall(World w) =>
+        (int)Math.Round(w.Regions.Values.Where(r => r.Lawlessness >= 20).Sum(r => LaneCall * (r.Lawlessness + 20) / 40.0), MidpointRounding.AwayFromZero);
+    /// <summary>What the Reach's loose regions call for: about <see cref="ReliefCall"/> of a region just under 60 allegiance, and more
+    /// the looser it holds (a half more at 30).</summary>
+    public static int ReliefCalled(World w) =>
+        (int)Math.Round(w.Regions.Values.Where(r => r.Allegiance < 60).Sum(r => ReliefCall * (120 - r.Allegiance) / 60.0), MidpointRounding.AwayFromZero);
     /// <summary>What balancing the books banks for the capital's purse: half the surplus, or nothing in a year of shortfall.</summary>
     public static int BalanceSum(OfficeBusiness b) => BudgetOf(b) is { } f ? (f.Surplus > 0 ? Math.Clamp((f.Surplus + 1) / 2, 1, 12) : 0) : BalanceCredits;
     /// <summary>What forgiving the region its levy costs the capital's purse: what its landed houses would have paid.</summary>

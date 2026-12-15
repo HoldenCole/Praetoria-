@@ -14,6 +14,7 @@ namespace Praetoria.Core.Commands;
 public sealed class SchemeCommand : ICommand
 {
     public const string Start = "start", Abandon = "abandon", CallIn = "call_in", Guard = "guard", Answer = "answer";
+    private const string GuardSaid = " kept home this year:";
     private static readonly Dictionary<string, int> CostMap = new() { [Pool.Agents] = SchemeSystem.AgentCost };
     private readonly string _what, _id, _kind;
     public SchemeCommand(string actorId, string what, string id, string kind = "") { ActorId = actorId; _what = what; _id = id; _kind = kind; }
@@ -72,7 +73,9 @@ public sealed class SchemeCommand : ICommand
                 break;
             case Guard:
                 ctx.PoolsOf(ActorId).Spend(CostMap); SchemeSystem.KeepGuard(w, actor.HouseId);
-                w.Tell("info", $"{Counted.Agents(SchemeSystem.GuardOf(w, actor.HouseId))} kept home this year: a scheme against your house works {SchemeSystem.GuardWorks * SchemeSystem.GuardOf(w, actor.HouseId)} in 100 less often, and is found out the oftener", "houses", "");
+                // one line for the year's guard, however many are kept home one at a time (round 4, the veteran, R3: two lines of it)
+                w.News.RemoveAll(n => n.Seq > w.NewsFrom && n.Text.Contains(GuardSaid, StringComparison.Ordinal));
+                w.Tell("info", $"{Counted.Agents(SchemeSystem.GuardOf(w, actor.HouseId))}{GuardSaid} a scheme against your house works {SchemeSystem.GuardWorks * SchemeSystem.GuardOf(w, actor.HouseId)} in 100 less often, and is found out the oftener", "houses", "");
                 break;
             case Answer:
                 if (SchemeSystem.Waiting(w, _id) is { } f) SchemeSystem.AnswerFound(w, actor, f, _kind, ctx.PoolsOf(ActorId));

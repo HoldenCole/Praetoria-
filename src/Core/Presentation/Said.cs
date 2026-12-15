@@ -86,6 +86,7 @@ public static class Said
             var mine = ctx.World.Protagonist?.HouseId; if (mine == null) return "";
             var worlds = ctx.World.Holdings.Values.Where(h => h.OwnerId == mine && h.IsPlanet).OrderBy(h => h.Id, StringComparer.Ordinal).ToList();
             if (worlds.Count == 0) return "";
+            if (worlds.Any(h => h.Population > 0)) worlds = worlds.Where(h => h.Population > 0).ToList();   // a world with people on it, where there is one (W11)
             uint hash = 2166136261; foreach (char ch in ctx.EventId ?? "") hash = (hash ^ ch) * 16777619;
             return worlds[(int)(hash % (uint)worlds.Count)].Name;
         },

@@ -171,6 +171,7 @@
         },
         {
           "type": "holding",
+          "kind": "peopled",
           "op": "gte",
           "value": 1
         },
@@ -1164,6 +1165,11 @@
       "repeatable": false,
       "when": [
         {
+          "type": "worldFlag",
+          "flag": "foreign_war:vashti",
+          "value": false
+        },
+        {
           "type": "turn",
           "op": "gte",
           "value": 9
@@ -1395,6 +1401,7 @@
         },
         {
           "type": "holding",
+          "kind": "peopled",
           "op": "gte",
           "value": 1
         },

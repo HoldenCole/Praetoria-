@@ -96,7 +96,7 @@
       "choices": {
         "accept": "Take the purse with the house's thanks, and ask no questions.",
         "refuse": "Send the purse back to the factors with its seal unbroken.",
-        "accept_and_declare": "Take it, and have the clerk enter it in the public ledger (1 influence)."
+        "accept_and_declare": "Take it, and have the clerk enter it in the public ledger, names and all."
       }
     },
     {

@@ -257,7 +257,8 @@ standard is ever taken in a war. Both were closed the same day: see the next sec
   to the head of the weightiest house that is neither friend nor enemy (−10 to 19). Kept, it is **a favour owed**. Sent to
   your house, it is owed only when you keep it to remember what it is for: left unanswered, or kept with a word that it
   buys nothing, it binds you to nothing (the playtest of 2026-12, newcomer W28: an orrery nobody asked about made the
-  house a debtor on a motion of war).
+  house a debtor on a motion of war). Your own house is passed over for six years after
+  one comes to it (`AskedYouYears`; round 4, the newcomer: orreries from two houses in two years).
 - **A favour owed is a vote leaned.** A house that owes the proposer a favour leans two further for the motion, and
   the favour is spent when it is voted. (Since 2026-11-27 this is so between two other houses; a favour owed to your
   house is a vote, see "A favour owed is a vote" below.)
@@ -768,7 +769,9 @@ purchase, sale and deal is entered in the record of dealings and shown in the li
 - **They never help themselves to your store.** When a house is short of a good you have to spare, or has to spare
   a good you are short of, its head sends word: a notice that opens that house's page, with what it would buy or
   sell and at what price. You act on it there, or not. One such word in three years at the most, and only from a
-  head who thinks no ill of you.
+  head who thinks no ill of you; and the same good the same way (bought from you, or sold to you) not again for eight
+  years, from any house. Offered again, a good you are still short of is said to be "still" short (round 4, the
+  newcomer: the same materials offer about once a year for twenty years).
 
 Measured over six games of thirty years with nobody giving orders (the old lion, the new man and the fallen house,
 seeds 5 and 1): 8 to 12 lots bought between other houses in a game, 8 to 13 standing deals struck, of which 4 to 9

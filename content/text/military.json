@@ -125,7 +125,7 @@
       "title": "The Torpedo Run",
       "body": "{self.house} is at war, and there are isotopes in the vault. The gunnery officer has come to dinner with a proposal and a drawing of a warhead, which lies on the tablecloth between the plates. “One in every tube,” the gunnery officer says. “The next broadside would be the one they remember.” Your steward, at the far end of the table, proposes that the vault stay shut. A third guest mentions a house that hates the same enemy, and pays well.",
       "choices": {
-        "load_the_tubes": "Load the tubes with a warhead each (1 isotope).",
+        "load_the_tubes": "Load the tubes of every fleet at home with a warhead each (1 isotope): they fight harder while the vault holds isotopes.",
         "hold_the_stock": "Keep the isotopes in the vault, where the Treasury likes them.",
         "sell_to_the_enemys_enemy": "Sell two isotopes to the enemy's enemy, and let nobody ask aloud."
       }

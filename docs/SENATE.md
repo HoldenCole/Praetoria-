@@ -558,7 +558,8 @@ Built 2026-12-11 for the persona playtest, round 3 (the Senate, votes, the court
   only if the house owes; bought seats only if it bought them), and the same slight is not dealt to the same person twice in three
   years, by anybody, while another fits. "Counts your slights against him" is said only of slights you dealt him; the slights he dealt you, kept in his own book under
   the same cause, are said as his ("has slighted you ten times, and thinks the less of you for each"). A client does not needle its
-  patron.
+  patron. Nobody in exile needles anybody, nor is needled (`NeedleRivalCommand`, `ChargeSystem.Abroad`; round 4, the politician, W28:
+  slights from one who had fled the Reach). Kin slight kin only as kin may, and close kin not at all (docs/LIFE.md).
 
 ## The chamber after the playtest of 2026-12
 

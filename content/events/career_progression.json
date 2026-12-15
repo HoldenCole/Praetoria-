@@ -948,12 +948,33 @@
             },
             {
               "type": "adjustCounter",
-              "key": "standing",
-              "delta": 3
+              "key": "estate_offset:commons",
+              "delta": -2
             },
             {
               "type": "log",
-              "text": "{self.name} carried the debate on the levy against {rival_minister.name} of {rival_minister.house} on forty pages of figures, and took the ministry. {rival_minister.first} has the particular grudge of someone beaten by arithmetic."
+              "text": "{self.name} carried the debate on the levy against {rival_minister.name} of {rival_minister.house} on forty pages of figures, and took the ministry. The gallery, which had come for a lighter levy, went home without one. {rival_minister.first} has the particular grudge of someone beaten by arithmetic."
+            }
+          ],
+          "requires": [
+            {
+              "type": "any",
+              "of": [
+                {
+                  "type": "skill",
+                  "role": "self",
+                  "skill": "economics",
+                  "op": "gte",
+                  "value": 3
+                },
+                {
+                  "type": "skill",
+                  "role": "self",
+                  "skill": "administration",
+                  "op": "gte",
+                  "value": 4
+                }
+              ]
             }
           ]
         },
@@ -994,7 +1015,7 @@
             },
             {
               "type": "adjustCounter",
-              "key": "goodwill",
+              "key": "estate_offset:commons",
               "delta": 2
             },
             {
@@ -1003,8 +1024,33 @@
               "delta": -3
             },
             {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
               "type": "log",
-              "text": "{self.name} promised the gallery a lighter levy, and sold it with a tongue {rival_minister.name} could not match. The ministry came on a wave of cheering, and the treasury found the money for it."
+              "text": "{self.name} promised the gallery a lighter levy, and sold it with a tongue {rival_minister.name} could not match. The ministry came on a wave of cheering, and the treasury found the money for it. The figures in the folder have not changed."
+            }
+          ]
+        },
+        {
+          "id": "lose_on_the_figures",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "rival_minister",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} gave the Senate the forty pages, column by column, and lost the gallery by the tenth. {rival_minister.name} took the ministry on a promise of a lighter levy. The figures were right, and everyone who had read them said so afterwards."
             }
           ]
         }

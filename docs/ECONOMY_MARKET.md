@@ -580,6 +580,9 @@ burns of that good a year), and the plate. The house's orders are listed under t
   hand order would, and the same licences bind it.
 - **When it cannot be done in full.** A purchase the treasury cannot pay for in full buys as many as it can; a sale sells what is held.
   An order that does what it was told is quiet; one that fell short says so once, in the year's report, with a link to the good.
+  One that has done nothing two years running says so, and that "Stop it" on the Exchange ends it; after that it is said only every
+  fifth year it goes on doing nothing (`IdleSaidEvery`), and its line on the Exchange says for how many years (round 4, the newcomer:
+  "none held to sell" every year, with no word that the order could be stopped).
 - **In the year ahead.** What the orders will buy is an outgoing and what they sell an income: a line each in the top bar's tooltip and
   the House window's ledger ("each year"), counted in the year ahead (`YearAhead`), so the figure the player ends the year on includes
   them.

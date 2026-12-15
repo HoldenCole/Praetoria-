@@ -188,7 +188,7 @@ public sealed class ProgressionSystem
         }
         h.Title = next.Id; Rose(w, h.Id);
         if (w.IsImperium) ImperialCourt.Granted(w, h);   // under a throne the rank is the throne's gift (round 2, F-01)
-        w.Log($"{c.Name} is GRANTED the {(w.IsImperium ? "title" : "rank")} of {next.NameIn(w.Era)}{(ImperialCourt.Monarch(w) is { } giver && giver.HouseId != h.Id ? " by " + ImperialCourt.Styled(w, giver) : "")}.");
+        w.Log($"{c.Name} is granted the {(w.IsImperium ? "title" : "rank")} of {next.NameIn(w.Era)}{(ImperialCourt.Monarch(w) is { } giver && giver.HouseId != h.Id ? " by " + ImperialCourt.Styled(w, giver) : "")}.");
         return null;
     }
 
@@ -215,7 +215,7 @@ public sealed class ProgressionSystem
             if (mine) w.Tell("good", $"{ImperialCourt.StyledThen(w, giver)} names {h.Name} {Counted.A(asked.ToLowerInvariant())}'s house, as the Senate advised, {m.ForWeight} to {m.AgainstWeight}", "senate:ladder", giver.Id);
             return true;
         }
-        w.Log($"{h.Name} is GRANTED the {(w.IsImperium ? "title" : "rank")} of {asked} by vote of the Senate, {m.ForWeight} to {m.AgainstWeight}.");
+        w.Log($"{h.Name} is granted the {(w.IsImperium ? "title" : "rank")} of {asked} by vote of the Senate, {m.ForWeight} to {m.AgainstWeight}.");
         if (mine) w.Tell("good", $"The Senate has carried your petition, {m.ForWeight} to {m.AgainstWeight}: your house holds the rank of {asked}", "senate:ladder");
         return true;
     }

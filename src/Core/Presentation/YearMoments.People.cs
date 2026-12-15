@@ -50,10 +50,10 @@ public static partial class YearMoments
 
     /// <summary>The reason between the head and one who has died, as it was kept when they died (or read now, for one still noted).</summary>
     public static string DiedWhy(World w, Character dead, Character head) =>
-        w.Facts.TryGetValue(DiedWhyFact + dead.Id, out var kept) && kept.Length > 0 ? kept : Reasons.Clause(w, dead, head);
+        MomentWords.Past(w.Facts.TryGetValue(DiedWhyFact + dead.Id, out var kept) && kept.Length > 0 ? kept : Reasons.Clause(w, dead, head));
     /// <summary>The biggest grudge the dead held against the head, as it was kept when they died.</summary>
     public static string DiedGrudge(World w, Character dead, Character head) =>
-        w.Facts.TryGetValue(DiedGrudgeFact + dead.Id, out var kept) && kept.Length > 0 ? kept : MomentWords.Grudge(w, dead, head);
+        MomentWords.Past(w.Facts.TryGetValue(DiedGrudgeFact + dead.Id, out var kept) && kept.Length > 0 ? kept : MomentWords.Grudge(w, dead, head));
 
     /// <summary>Lets go what was kept of the deaths beyond the house, once the year they were told in is past.</summary>
     private static void LetGoDeaths(World w)
@@ -94,7 +94,7 @@ public static partial class YearMoments
                 $"{dead.Name}{ofHouse}, {what}, died at {dead.Age}.{leads}{stood}", "Let it pass", "candle-light",
                 new[] { new MomentFace(dead.Id, Callbacks.Face(w, head, dead, Join(role == AsEmperor ? emperor : role == AsConsul ? "consul" : role == AsConsulElect ? "consul-elect" : "leader of " + bench, $"died at {dead.Age}"))) }, around, dead.HouseId,
                 dead.Id, YearInBrief.People, "warn", $"{dead.Name}{ofHouse}, {what}, died at {dead.Age}.{leads}", "person:" + dead.Id)
-            { Why = FallenWhy(w, dead, next, was, now, role) + (MournedSays(w, head, dead) is { Length: > 0 } grief ? " " + grief : ""), Seq = DiedSeq(w, dead) });   // and the spouse's loss, where it was the spouse's kin (round 3)
+            { Why = FallenWhy(w, dead, next, was, now, role) + FriendLost(w, head, dead) + (MournedSays(w, head, dead) is { Length: > 0 } grief ? " " + grief : ""), Seq = DiedSeq(w, dead) });   // and the spouse's loss, where it was the spouse's kin (round 3)
         }
     }
 
@@ -113,11 +113,41 @@ public static partial class YearMoments
             : was >= 10 ? $"{He_} thought well of you from {seat}, and so, it seems, does {name}."
             : was <= -10 && now > was + 10 ? $"{He_} never forgave you anything from {seat}. {Name} has nothing yet to forgive."
             : was <= -10 ? $"{He_} did not like you, and left the dislike to {name} with the rest."
-            : $"{He_} hardly knew your name. Nor does {name}.";
+            : w.Protagonist is { } you && Knew(w, dead, was, you) ? $"{He_} knew you, and thought {(was > 0 ? "a little better of you than of most" : was < 0 ? "a little the worse of you" : "neither well nor ill of you")}. "
+                + (Knew(w, next, now, you) ? $"{Name} knows you as well, and has not yet made up {Pronoun.His(next)} mind." : $"{Name} hardly knows your name.")
+            : w.Protagonist is { } you2 && Knew(w, next, now, you2) ? $"{He_} hardly knew your name. {Name} knows it well enough, and has not yet made up {Pronoun.His(next)} mind about you."
+            : (FaceCast.Hash(dead.Id + ":fallen") % 3) switch
+            {
+                0 => $"{He_} hardly knew your name. Nor does {name}.",
+                1 => $"You were nothing to {Pronoun.Him(dead)} either way, and {name} has no more reason to think of you.",
+                _ => $"{He_} never said a word of you, for or against, and nor has {name}.",
+            };
         // the step of the start's aim that was this head's favour goes with them (Goals.FavourStep)
         if (role == AsEmperor && Goals.FavourStep(w) is { } step && was >= Goals.FavourAt && now < Goals.FavourAt) said += $" The favour you won is to be won again: {step} is undone.";
         return said;
     }
+
+    /// <summary>The great who die are friends too, and the card that tells the death says so (round 4, the family player, W32: a bench
+    /// leader who was "my only Old friend · 10 years", and the moment never said it): " He had been your friend for ten years, the only
+    /// old friend you had." "" for one who was not.</summary>
+    private static string FriendLost(World w, Character head, Character dead)
+    {
+        const string Lost = ", a friend of ";
+        if (head.Life?.Deeds.FirstOrDefault(d => d.Kind == "friend" && d.About == dead.Id && d.Text.StartsWith("Lost ", StringComparison.Ordinal)) is not { } deed) return "";
+        int at = deed.Text.IndexOf(Lost, StringComparison.Ordinal); string span = at >= 0 ? deed.Text[(at + Lost.Length)..].TrimEnd('.') : "";
+        bool only = !head.Life.Friends.Any(kv => kv.Key != dead.Id && w.Turn - kv.Value >= LifeSystem.OldTieYears && w.Char(kv.Key) is { Alive: true });
+        return $" {Cap(He(dead))} had been your friend{(span.Length > 0 ? " for " + span : "")}{(only ? ", the only old friend you had" : "")}.";
+    }
+
+    /// <summary>Whether one knew the player: some regard either way, or acquaintance (round 4, the family player, R9: "He hardly knew your
+    /// name" of a consul at +5 toward the player).</summary>
+    private static bool Knew(World w, Character who, int regard, Character you) => Math.Abs(regard) >= KnewAt || Acquainted(w, who, you);
+    private const int KnewAt = 3;
+    private static bool Acquainted(World w, Character next, Character you) =>
+        RegardBook.Notes(w, next.Id, you.Id).Count > 0 || RegardBook.Notes(w, you.Id, next.Id).Count > 0
+        || (w.GetRelationship(next.Id, you.Id)?.Bond ?? BondType.None) != BondType.None || (w.GetRelationship(you.Id, next.Id)?.Bond ?? BondType.None) != BondType.None
+        || Kinship.Of(w, you, next).Length > 0
+        || (w.Magistrates.Any(m => m.CharacterId == next.Id) && w.Magistrates.Any(m => m.CharacterId == you.Id));
 
     /// <summary>How the one after the dead stands to them, in a few words ("his daughter"), or "".</summary>
     private static string Kin(World w, Character dead, Character next) =>

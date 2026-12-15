@@ -223,8 +223,13 @@
               "delta": 1
             },
             {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
               "type": "log",
-              "text": "{self.name} began to teach what {self.he} had learned to whoever of the house would sit still for it. Knowing a thing and being known to know it are different kinds of wealth."
+              "text": "{self.name} began to teach what {self.he} had learned to whoever of the house would sit still for it, in the evenings, which were not many. Knowing a thing and being known to know it are different kinds of wealth."
             }
           ]
         },
@@ -232,13 +237,18 @@
           "id": "keep_at_it",
           "effects": [
             {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 4
+            },
+            {
               "type": "adjustStress",
               "role": "self",
               "delta": 2
             },
             {
               "type": "log",
-              "text": "{self.name} noted the step and went back to work. There was a great deal further to go."
+              "text": "{self.name} noted the step and went back to work, and the work went faster than it had. There was a great deal further to go, and the house's accounts were the better for the going."
             }
           ]
         },

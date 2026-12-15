@@ -102,4 +102,6 @@ public sealed class StandingOrder
     public long LastExact { get; set; }
     /// <summary>What it did the last time, in words.</summary>
     public string LastSays { get; set; } = "";
+    /// <summary>The years running it has bought or sold nothing.</summary>
+    public int Idle { get; set; }
 }

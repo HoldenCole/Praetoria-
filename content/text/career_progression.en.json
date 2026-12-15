@@ -90,8 +90,9 @@
       "title": "Forty Pages of Figures",
       "body": "The ministry goes to whoever carries the debate on the levy, and {rival_minister.who} has spoken first. {rival_minister.He} wants the levy halved this year, and has the gallery with {rival_minister.him}. Your figures say the treasury cannot stand it: forty pages of them, every column footed, in the folder under your hand. The member on the bench beside you leans over as you rise. “Nobody up there can follow forty pages,” your neighbour says. “Give them something to cheer, or give them the arithmetic and lose them.”",
       "choices": {
-        "sound_policy": "Give them the forty pages, column by column, and win on the figures.",
-        "popular_policy": "Promise the gallery a lighter levy, and find the money for it."
+        "sound_policy": "Give them the forty pages, column by column, and carry them on the figures.",
+        "popular_policy": "Promise the gallery a lighter levy, and find the money for it.",
+        "lose_on_the_figures": "Give them the figures anyway, and let the gallery go where it will."
       }
     },
     {
