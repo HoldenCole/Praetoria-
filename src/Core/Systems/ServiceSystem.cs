@@ -186,6 +186,24 @@ public static class ServiceSystem
         foreach (var h in w.Houses.Values.Where(h => h.Id != seeker.HouseId && !World.Outsider(h.Id) && w.Wars.Any(x => x.Involves(h.Id)) && !w.AtWar(h.Id, seeker.HouseId)).OrderBy(h => h.Id, StringComparer.Ordinal)) list.Add(h.Id);   // not the house's own enemies
         return list;
     }
+    /// <summary>Why nobody would take <paramref name="seeker"/> on, as the Service tab says it when <see cref="TakersFor"/> is empty: said
+    /// truly when the house is itself at war (the playtest of 2026-12, C4), when the seeker holds the office that gives commands (I23: "no
+    /// consul, Admiral or holder of emergency powers sits" to the Admiral of the Reach), and when the Reach is at war with a nation, which no
+    /// house takes officers for (I23: "no house is at war" in the Concord's war).</summary>
+    public static string NoTakersSays(World w, OfficeCatalog offices, NationCatalog nations, Character seeker)
+    {
+        string houseId = seeker.HouseId; bool you = seeker.Id == w.ProtagonistId;
+        var held = ElectionSystem.ConsulOffices(offices).Concat(offices.Defs.Where(d => d.CommandsFleets)).Where(d => OfficeSystem.Holding(w, d.Id)?.CharacterId == seeker.Id).Select(d => "the " + d.Name).ToList();
+        if (EmergencySystem.Holder(w)?.Id == seeker.Id) held.Add("emergency powers");
+        string none = held.Count > 0 ? $"Nobody gives commands to others now but {(you ? "you" : seeker.Name)}: {(you ? "you hold" : Pronoun.He(seeker) + " holds")} {SenateSystem.AndList(held)}, and one who gives commands does not seek one"
+            : w.IsImperium ? "Nobody gives commands to others now: neither the throne nor an Admiral of the Reach names a legate" : "Nobody gives commands to others now: no consul, Admiral or holder of emergency powers sits";
+        int own = w.Wars.Count(x => x.Involves(houseId));
+        bool others = w.Wars.Any(x => !x.Involves(houseId) && !World.Outsider(x.HouseA) && !World.Outsider(x.HouseB));
+        if (own > 0) return none + (others ? ", and every house at war is at war with yours: an enemy takes no officer of yours." : $", and the only {(own == 1 ? "war is your house's own: its enemy takes" : "wars are your house's own: its enemies take")} no officer of yours.");
+        var abroad = w.Nations.Where(n => n.AtWar).OrderBy(n => n.Id, StringComparer.Ordinal).Select(n => nations.Def(n.Id)?.Name ?? n.Id).ToList();
+        return none + ", and no house is at war with another" + (abroad.Count > 0 ? $": the war with {SenateSystem.AndList(abroad)} is the Reach's, and each house commands its own fleets in it." : ".");
+    }
+
     /// <summary>A taker's name, for the screen.</summary>
     public static string TakerName(World w, OfficeCatalog offices, string takerId) =>
         w.House(takerId) is { } h ? $"{h.Name}, at war with {Nm(w, EnemyOf(w, h.Id) ?? "")}" : w.Char(takerId) is { } c ? $"{c.Name} of {Nm(w, c.HouseId)}, {string.Join(" and ", Authorities(w, offices, c).Select(AuthorityName).DefaultIfEmpty("who holds no office now"))}" : takerId;
@@ -392,7 +410,7 @@ public static class ServiceSystem
                 return s.Authority == ByConsul && f.Office && AdmiralHeld(w, offices) ? $"the commission lapsed: an Admiral of the Reach holds the office fleets now, and {f.Name} is no longer the consul's"
                     : $"the commission lapsed: {f.Name} is no longer under {namer.Name} as {AuthorityName(s.Authority)}";
         }
-        else if (!w.Wars.Any(x => x.Involves(s.OwnerId))) return $"{Nm(w, s.OwnerId)}'s war is over, and the officer goes home";
+        else if (EnemyOf(w, s.OwnerId) == null) return $"{Nm(w, s.OwnerId)}'s war is over, and the officer goes home";   // a war with a nation on the map is a war (the playtest of 2026-12, B5: lent "in its war with The Ardent Concord", sent home that turn)
         return null;
     }
     public static bool Holds(World w, OfficeCatalog offices, Character c, string authority) => Authorities(w, offices, c).Contains(authority);

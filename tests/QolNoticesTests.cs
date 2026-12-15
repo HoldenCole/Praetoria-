@@ -114,9 +114,11 @@ public class QolNoticesTests
         var line = Assert.Single(votes, a => a.Text.StartsWith("A motion against your house is before the Senate", StringComparison.Ordinal));
         Assert.Contains("counted at this year's end", line.Text); Assert.Contains("left alone, your house", line.Text);
         Assert.DoesNotContain(votes, a => a.Text.Contains("decided at the end of this turn"));
-        // declared, it asks nothing more
+        // declared, it asks nothing more, but a motion that strikes at the house stays until it is counted, and says how the house is
+        // declared (round 4, area G, C16: a recall carried with the chancellor's vote cast and nothing said; before, it left the alerts)
         Assert.True(tc.Executor.TryExecute(new VoteCommand(me.Id, censure.Id, -1), ctx));
-        Assert.DoesNotContain(Now(tc), a => a.Kind == Alerts.Vote && a.Text.StartsWith("A motion against your house", StringComparison.Ordinal));
+        var still = Assert.Single(Now(tc), a => a.Kind == Alerts.Vote && a.Text.StartsWith("A motion against your house", StringComparison.Ordinal));
+        Assert.Contains("you have declared your house against it", still.Text); Assert.DoesNotContain("left alone", still.Text);
         // a motion of no concern to the house is alerted only when it is close and nobody will declare it for you
         var levy = new Motion { Id = "qol_levy2", Kind = "levy", ProposerHouseId = third.Id, ProposedTurn = w.Turn - 1 }; w.Motions.Add(levy);
         bool close = tc.Senate.IsClose(w, levy, mine.Id);

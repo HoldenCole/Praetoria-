@@ -236,7 +236,9 @@ home.
 **On the screen.** The map shows the Steppe, its worlds in the Khanates' gold, and their two fleets. On the Military
 screen the Khanates' card says "on the map" and shows where the Khan sits, what they hold, where each fleet is and
 where it is bound, which worlds of the Reach they hold and whose, and which of their own are in the Reach's hands
-and how many years those have gone without a garrison. Ten reports (`content/events/nations.json`): the host through
+and how many years those have gone without a garrison. The hulls it is said to hold are its fleets' hulls as they stand
+(`NationSystem.Hulls`), so the Beyond tab, The Navies and the Command Deck give one number after a battle, not the figure
+of the nation's last year (playtest I21: "they hold 44 hulls" beside 22). Ten reports (`content/events/nations.json`): the host through
 the march; a world of the Reach taken; your own world taken; a world freed for you; you freed a world; their host
 beaten; ceded at the peace; the camps restless; the camps rise; their capital falls.
 
@@ -1158,8 +1160,9 @@ across the march** at a host of the nation in the field (not its guard) or at a 
 march (`NationSystem.Strike.cs`: `AtDoor`, `AtTheDoor`, `StrikeTargets`, `StrikeReach`; `StrikeAcrossCommand`). The order is on the
 Beyond tab for a war on the map: a plate for each target, nearest first, with what is there ("the Ardent host, 12 hulls"; "a world of
 theirs, 3 hulls over it"). It costs a move, sails the fleet there by the lanes with the errand "to strike across the march at The
-Veil", and the battle there is fought as any battle on the map: a host beaten counts two in the tally, a world taken three, and both
-are written as events. The refusals say why: the nation is off the map (send an expedition), the house is not at war with it, the
+Veil", and the battle there is fought as any battle on the map: a battle won counts 1 and 1 more for each hull of theirs beaten,
+from 2 to 4, as a battle between houses does (`NationSystem.BeatenPoints`, `TallyRule`); a world taken three; and both are written
+as events. The refusals say why: the nation is off the map (send an expedition), the house is not at war with it, the
 fleet is not at the door (and where the door is), or nothing of theirs is there. The counter `strikes_across_the_march` counts them.
 
 ### A host that will not come on says why
@@ -1178,12 +1181,15 @@ lies until it is fit. An invasion's host is held to the same: it rests under 60,
 at (and says so once a year, counter `invasion_held_off`), and otherwise sails for the world, or for the farthest stage of its way it
 can reach fit. docs/MILITARY.md, "The war, round 3", has the houses' side of it and the measure.
 
-### Whose triumph
-The triumph of a war beyond goes to the house whose fleets won it, by the war's own tally (`NationSystem.Victor`): the house with the
+### Whose laurel
+The laurel of a war beyond (the flag `triumph` and the report "The Laurel of the War") is the house's, and no general's triumph: the
+Senate's triumph is a motion for a general, after three victories (docs/CAESAR.md), and the General tab counts only those. It was
+called "the triumph" in the alerts and the chronicle until the playtest of 2026-12 (W16: "The triumph is yours" beside "no triumph" on
+the General tab). It goes to the house whose fleets won it, by the war's own tally (`NationSystem.Victor`): the house with the
 most points to the Reach written against its name in the war's record, from its battles, the worlds it took or freed, its sacks and
-the host it beat. A tie goes to the house with more battles and worlds won, then to the one whose points came last. A host beaten is
-counted to whoever beat it, and an invasion beaten that year is written before the war is reckoned, so the nation sues in the same
-year. Before round 3 it went to the house with the most battles won, whatever the tally said (the war gamer: the triumph to a house
+the host it beat (in the battle that beat it: an invasion's end adds nothing). A tie goes to the house with more battles and worlds
+won, then to the one whose points came last. An invasion beaten that year is reckoned before the war is, so a nation far enough
+behind sues in the same year. Before round 3 it went to the house with the most battles won, whatever the tally said (the war gamer: the triumph to a house
 with one battle, while his fleets had won the war).
 
 ### The chair's peace, the one promised
@@ -1326,8 +1332,13 @@ years (`NationSystem.Invasion.cs`):
   takes the world and holds it.
 - **The Senate** is asked to answer it: the levy is moved as the next motion (`SenateSystem.Invaded`, counter
   `invasion_levies_moved`).
-- **It ends** when its host is destroyed, or when it has spent six years in the Reach without taking the world (it is beaten and
-  sues), or at a peace: then the worlds it holds may be ceded. An invasion never ends the Republic.
+- **It ends** when its host is destroyed, or when it has spent six years in the Reach without taking the world, or at a peace: then
+  the worlds it holds may be ceded. Its end moves the tally no further: the tally is what the fleets did, battle by battle and world
+  by world (the playtest of 2026-12, D11: "4 to 4" became "14 to 4" with no battle fought). Far enough behind, the nation sues as the
+  war is reckoned; else it makes its peace on the tally as it stands ("It makes its peace on the tally as it stands, 4 to 4: a white
+  peace"), counter `invasion_ended_on_tally`. The words say what it still holds ("without taking Castrum, though it holds Ironhold
+  Mines"), and the worlds that go back at the peace are told to the player by name ("At the peace with the Vashti Khanates the worlds
+  it held of the Reach's go back: Ironhold Mines to your house"). An invasion never ends the Republic.
 - **At most two at once**: a second comes no sooner than three years into the first war beyond.
 - Counters: `invasions`, `invasion_worlds_taken`, `invasion_years_held`. The tools take `--aggression` and `--beyond` to play it.
 

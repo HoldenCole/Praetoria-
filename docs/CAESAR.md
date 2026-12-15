@@ -48,10 +48,14 @@ A motion before the Senate (`triumph`, 2 influence), for the general of a house.
 move it, for itself or another, and so may anyone who has held a magistracy, whatever door their house sits by, unless
 they or the head of their house are in exile.
 
-- It asks **three victories** since the last triumph. A victory beyond the Reach counts; bringing a nation to terms
-  counts two more.
+- It asks **three victories** since the last triumph. A victory beyond the Reach counts. A victory is a battle won in
+  command of the line, as the battle window names its commander: one battle is one victory, to that one only, however many
+  admirals stood in the line (the playtest of 2026-12, B6 and I33: Dorn had four victories of the house's one battle and a
+  nation's peace). Bringing a nation to terms adds no victory to anyone's name; the battles that brought it there counted.
 - **Carried:** the general's count starts again, and the triumph is offered. It is **had at the gate**: the general
-  comes home and lays the command down for a year to have it, or declines it and keeps the fleet (below).
+  comes home and lays the command down for a year to have it, or declines it and keeps the fleet (below). The year is the
+  one after the vote, to its end, whenever in it the triumph is answered (`TriumphSystem.HomeUntilFor`; the playtest of
+  2026-12, I37: answered in the year after the vote, it ran to the end of the year after that).
 - **Had:** the house gains 6 legitimacy and glory, the fleets the general commanded gain devotion (+10) and loyalty
   (+5), it counts toward the first rank and the sway, and it is written into their life.
 - **Refused:** nothing is given, the crews take it personally (devotion +4), and it is a **cause**.
@@ -264,6 +268,16 @@ player's.
 A motion (`recall`, 3 influence) that the general of a house lay down the command and come home. It can only be moved
 against one with sway of **40** or more.
 
+- **Moved against your house** (a recall, as a censure, an embargo or a breaking up), it is news the day it is moved,
+  so the year's brief and its toasts say it: what it asks in the house's words ("House Ferro moves that Dorn, the general
+  of your house, lay down the command and come home"), the year it is counted, and how it stands as the houses lean now
+  (`SenateSystem.StrikesSays`). It stays in the alerts until it is counted, with the count as it stands and how the house
+  is declared, whoever declared it (`Alerts.VotesToDeclare`; the playtest of 2026-12, C16: a recall carried 113 to 24
+  with the chancellor's vote cast against it and nothing said).
+- **The names the Senate watches** on the General tab are the generals of the Reach at sway 30 or more, the three of
+  most sway and the house's own among them, each "feared" at 45 (`CaesarSystem.Watched`; W21: at sway 58 the player's
+  own name was left off the list the year the Senate recalled them).
+
 - Houses lean for it from enmity, from fear of a large name (45 and over), and the capital's holder and the consuls
   most of all; against it for a friend, a party fellow, a patron, and when the general's house has twice their fleet.
 - **Carried:** the general has two years.
@@ -409,7 +423,10 @@ What is decided (to come home, to cross, to declare) is decided on the Military 
   (`src/Core/State/TriumphVote.cs`), `TriumphCommand` (`src/Core/Commands/TriumphCommands.cs`), the motion `absence` in
   `content/senate/motions.json`, `src/Web/Components/TriumphGate.razor`, `tests/TriumphAtTheGateTests.cs`, and
   `praetoria triumph` (`src/Tools/TriumphProbe.cs`).
-- Battles call `CaesarSystem.Victory`; expeditions call `ExpeditionVictory` and `Subdued`.
+- Battles call `CaesarSystem.Victory` with the commander of the winning line (`FleetSystem.InCommand`: the one the window
+  names, or who took the line when they fell); expeditions call `ExpeditionVictory`. The crews of every fleet in the line
+  still take to their own admiral. The alert that a triumph may be asked counts the house's general as the General tab
+  shows them now (`Alerts`, `TriumphSays`).
 - `SenateSystem` leans on, applies and (for other houses) moves the two motions. The generals' business is moved
   whoever else has business that year.
 - `ThroneSystem.Enthrone` no longer assumes the one taking the throne is the player.

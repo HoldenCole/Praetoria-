@@ -63,27 +63,35 @@ public sealed partial class NationSystem
             }
             bool held = target != null && target.OwnerId == n.HouseId;
             if (n.AtWar && !n.Fallen && _catalog.Def(n.Id) is { } nd && (InvasionHost(w, n) == null || (!held && w.Turn - n.WarSince >= InvasionSpent)))
-            {   // its host is destroyed, or has spent itself without taking the world it came for: the invasion is beaten, and the nation sues this year (ResolveWar)
-                string how = InvasionHost(w, n) == null ? "its great host is no more" : $"its great host has spent {Counted.Years(w.Turn - n.WarSince)} in the Reach and taken nothing";
-                TallyTo(w, n, n.ScoreNation + SuesAt(n, nd), "beaten", how, BeatenBy(w, n, target));
-                w.Log($"The invasion of {nd.Name} is beaten: {how}.");
-                if (w.Protagonist?.HouseId is { } mine && w.OfTheReach(mine)) w.Tell("good", $"The invasion of {nd.Name} is beaten: {how}, and it will sue for peace", "military", n.HouseId);
+            {   // its host is destroyed, or has spent itself without taking the world it came for: the invasion is over. The tally is what the
+                // fleets did, battle by battle and world by world, and moves no further for it (the playtest of 2026-12, D11: "4 to 4" became "14
+                // to 4" with no battle fought, and a remnant of three hulls sunk won a war): far enough ahead, the nation sues as the war is
+                // reckoned (ResolveWar); else it makes its peace on the tally as it stands
+                var host = InvasionHost(w, n);
+                string still = HeldSays(w, n);
+                string how = host == null ? "its great host is no more" : $"its great host has spent {Counted.Years(w.Turn - n.WarSince)} in the Reach without taking {target?.Name ?? "the world it came for"}{(still.Length > 0 ? ", though it holds " + still : "")}";
+                int lead = n.ScoreReach - n.ScoreNation; string? mine = w.Protagonist?.HouseId is { } m && w.OfTheReach(m) ? m : null;
                 n.Invasion = "";
+                if (lead >= SuesAt(n, nd))
+                {
+                    w.Log($"The invasion of {nd.Name} is beaten: {how}.");
+                    if (mine != null) w.Tell("good", $"The invasion of {nd.Name} is beaten: {how}. The tally is {n.ScoreReach} to {n.ScoreNation}, and it will sue for peace", "military", n.HouseId);
+                    continue;
+                }
+                string terms = Best(n, nd);
+                w.Log($"The invasion of {nd.Name} is over: {how}. It makes its peace on the tally as it stands, {n.ScoreReach} to {n.ScoreNation}: {TermsName(terms)}.");
+                if (mine != null) w.Tell(lead > 0 ? "good" : lead < 0 ? "warn" : "info", $"The invasion of {nd.Name} is over: {how}. It makes its peace on the tally as it stands, {n.ScoreReach} to {n.ScoreNation}: {TermsName(terms)}", "military", n.HouseId);
+                w.WorldFlags.Add("foreign_peace"); Bump(w, "invasion_ended_on_tally", n);
+                Unforced(w, n, nd); EndWar(w, n, nd);
             }
             if (!n.AtWar || n.Fallen || InvasionHost(w, n) == null) { n.Invasion = ""; n.InvasionTarget = ""; n.InvasionAim = ""; }
         }
     }
 
-    /// <summary>The house that beat an invasion: the house of the Reach whose battle last beat the nation in this war (the host's destruction),
-    /// else the house that holds the world it came for, else none.</summary>
-    private static string BeatenBy(World w, Nation n, Holding? target)
-    {
-        var r = w.BeyondWars.LastOrDefault(x => x.NationId == n.Id && x.Ended == 0);
-        var won = r?.Events.LastOrDefault(e => e.What == "battle" && e.Reach > 0 && e.By.Length > 0);
-        if (InvasionHost(w, n) == null && won != null) return won.By;
-        if (target != null && w.OfTheReach(target.OwnerId)) return target.OwnerId;
-        return won?.By ?? "";
-    }
+    /// <summary>The worlds of the Reach a nation holds now, in words ("Ironhold Mines", "Veil Relay and Ironhold Mines"), or "": an invasion
+    /// that took a world it did not come for has not "taken nothing" (the playtest of 2026-12, I30).</summary>
+    public static string HeldSays(World w, Nation n) =>
+        SenateSystem.AndList(w.Holdings.Values.Where(h => h.IsPlanet && h.OwnerId == n.HouseId && h.FormerOwnerId.Length > 0 && w.OfTheReach(h.FormerOwnerId)).OrderBy(h => h.Name, StringComparer.Ordinal).Select(h => h.Name).ToList());
 
     /// <summary>The year's invasions: one whose war is over is struck out, and on Hard and Often a new one comes when its year has come.</summary>
     private void Invasions(World w)

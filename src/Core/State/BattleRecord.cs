@@ -89,11 +89,36 @@ public sealed class BattleRecord
     public List<string> DefenderNames { get; set; } = new();
     public List<string> AttackerClasses { get; set; } = new();
     public List<string> DefenderClasses { get; set; } = new();
-    /// <summary>The names of the hulls a side lost in the rounds and that were sunk, in the order they went. Of the hulls a side lost in the
-    /// rounds, the last <see cref="TakenFrom"/> are those the other's boarders took (<see cref="TakenNames"/>), named apart.</summary>
-    public List<string> SunkNames(string houseId) => (AttackerId == houseId ? AttackerNames : DefenderId == houseId ? DefenderNames : new()).Take(SunkBy(houseId)).Where(n => n.Length > 0).ToList();
-    /// <summary>The names of a side's hulls the other's prize crews took.</summary>
-    public List<string> TakenNames(string houseId) => (AttackerId == houseId ? AttackerNames : DefenderId == houseId ? DefenderNames : new()).Skip(SunkBy(houseId)).Take(TakenFrom(houseId)).Where(n => n.Length > 0).ToList();
+    /// <summary>The places in a side's line (the order its hulls were lost) of those the other's prize crews took: in each round, the last of
+    /// those it lost in that round, as many as were taken in it, up to the prizes kept (<see cref="TakenFrom"/>). The battle window draws the
+    /// same ones crossing to the taker's row. A hull left burning after the rounds is lost, never taken. A record kept before there were
+    /// rounds: the last of the hulls it lost.</summary>
+    public List<int> TakenAt(string houseId)
+    {
+        bool att = AttackerId == houseId; if (!att && DefenderId != houseId) return new();
+        int cap = TakenFrom(houseId);
+        if (Rounds.Count == 0) return Enumerable.Range(SunkBy(houseId), cap).ToList();
+        var taken = new List<int>(); int before = 0;
+        foreach (var r in Rounds)
+        {
+            int lost = att ? r.AttackerLost : r.DefenderLost, by = Math.Clamp(att ? r.DefenderPrizes : r.AttackerPrizes, 0, lost);
+            for (int i = before + lost - by; i < before + lost && taken.Count < cap; i++) taken.Add(i);
+            before += lost;
+        }
+        return taken;
+    }
+    private List<string> NamesOf(string houseId) => AttackerId == houseId ? AttackerNames : DefenderId == houseId ? DefenderNames : new();
+    /// <summary>The names of the hulls a side lost in the battle and that were sunk (the one left burning among them), in the order they went:
+    /// every hull it lost but those the other's prize crews took (<see cref="TakenNames"/>), so the names and <see cref="SunkBy"/> agree (the
+    /// playtest of 2026-12, I26: "the Keen III, the Sentinel III and 15 more" beside "18 of theirs sunk").</summary>
+    public List<string> SunkNames(string houseId)
+    {
+        var taken = TakenAt(houseId).ToHashSet();
+        return NamesOf(houseId).Take(RoundsLostBy(houseId)).Where((n, i) => n.Length > 0 && !taken.Contains(i)).ToList();
+    }
+    /// <summary>The names of a side's hulls the other's prize crews took, the same in the battle window and the record (I25 and I31: a prize
+    /// named otherwise in each, and the hull left burning named a prize as well as lost).</summary>
+    public List<string> TakenNames(string houseId) { var names = NamesOf(houseId); return TakenAt(houseId).Where(i => i < names.Count && names[i].Length > 0).Select(i => names[i]).ToList(); }
     /// <summary>The staff's chance in words, its working: each side's weight and what it is made of, and how they combine. Said in the battle
     /// window before the first round and repeated in the record (the war gamer's W-5: "the box where I choose never shows it").</summary>
     public string ChanceWhy { get; set; } = "";

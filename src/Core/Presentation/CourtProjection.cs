@@ -1134,7 +1134,7 @@ public static class CourtProjection
             var n = w.Nation(d.Id)!;
             NationSystem.People(w, n, d); var guard = NationSystem.Guard(w, d);
             var marches = NationSystem.Marches(w, d); int nearest = w.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.IsAway && f.SystemId.Length > 0).Select(f => NationSystem.OutTurns(w, d, f.SystemId)).DefaultIfEmpty(NationSystem.OutTurns(w, d, "")).Min();
-            return new NationCard(d.Id, d.Name, d.Temper, d.Description, d.Holds, n.Strength, NationSystem.Cap(n, d), n.Disposition, n.AtWar, n.WarSince, n.ScoreReach, n.ScoreNation, NationSystem.SuesAt(n, d), d.Tribute, d.Wealth, marches.Count > 0 ? d.Depth : d.Distance,
+            return new NationCard(d.Id, d.Name, d.Temper, d.Description, d.Holds, NationSystem.Hulls(w, n), NationSystem.Cap(n, d), n.Disposition, n.AtWar, n.WarSince, n.ScoreReach, n.ScoreNation, NationSystem.SuesAt(n, d), d.Tribute, d.Wealth, marches.Count > 0 ? d.Depth : d.Distance,
                 n.Subdued(w.Turn) ? n.SubduedUntil : 0, n.Wars, NationSystem.Raided(w, d.Id, 8), NationSystem.Expeditions(w, d.Id).Count(),
                 new Option(d.Id, "Move for war", senate.Motions.Def("foreign_war") == null ? "no such motion" : new ProposeMotionCommand(p.Id, "foreign_war", d.Id, senate).Refusal(ctx)),
                 NationSystem.Styled(d, n.Ruler, true), n.Ruler?.Nature ?? "", NationSystem.Styled(d, n.Commander, false), n.Commander?.Skill ?? 0,

@@ -462,7 +462,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} took the triumph as the Reach gives it: the laurel, the procession, the chamber on its feet. The house's name will be said with it for a generation."
+              "text": "{self.name} took the laurel as the Reach gives it: the laurel, the procession, the chamber on its feet. The house's name will be said with it for a generation."
             }
           ]
         },
@@ -505,7 +505,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} asked the chamber for a share of the tribute as the price of the triumph, and got eight hundred credits and a reputation for asking."
+              "text": "{self.name} asked the chamber for a share of the tribute as the price of the laurel, and got eight hundred credits and a reputation for asking."
             }
           ]
         }

@@ -41,22 +41,22 @@ public class R3WarTests
         // the other house sorts before ours, as House Calderon did before House Vane: a tie in battles won went to it by its name
         var other = w.Houses.Values.Where(h => h.Id != mine.Id && w.OfTheReach(h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal).First();
         var n = w.Nation("vashti")!; var d = Content.Nations.Def("vashti")!;
-        n.AtWar = true; n.WarSince = w.Turn; n.ScoreReach = 0; n.ScoreNation = 4; n.WarOf = ""; n.LastBattleTurn = w.Turn;
-        NationSystem.BattleOnMap(w, other.Id, n.HouseId, "The Veil");   // one battle of 4 against 7, won by the other house
-        NationSystem.BattleOnMap(w, mine.Id, n.HouseId, "Drydock Nine"); // and ours, that broke the host
+        n.AtWar = true; n.WarSince = w.Turn; n.ScoreReach = 0; n.ScoreNation = 0; n.WarOf = ""; n.LastBattleTurn = w.Turn;
+        NationSystem.BattleOnMap(w, other.Id, n.HouseId, "The Veil", 1);   // one battle, one hull of theirs beaten, won by the other house: 2
+        NationSystem.BattleOnMap(w, mine.Id, n.HouseId, "Drydock Nine", 13); // and ours, that broke the host: 13 hulls beaten, 4 (the playtest of 2026-12, D11)
         Assert.Equal(1, w.Counter(NationSystem.WinsKey(other.Id, n.Id))); Assert.Equal(1, w.Counter(NationSystem.WinsKey(mine.Id, n.Id)));
-        // the host is gone: the invasion is beaten, the points are ours, and the war is reckoned the same year
+        Assert.Equal(6, n.ScoreReach);
+        // the host is gone: the invasion is beaten, and the war is reckoned the same year on the tally the battles made, with no points for it
         n.Invasion = "a_host_that_is_no_more"; n.InvasionTarget = "";
         w.Turn++;
         ns.Tick(w);
         var rec = w.BeyondWars.Last(r => r.NationId == "vashti");
-        var beaten = rec.Events.Single(e => e.What == "beaten");
-        Assert.Equal(mine.Id, beaten.By);
-        Assert.Contains("beaten by your fleets", NationSystem.TallySays(w, beaten, mine.Id));
+        Assert.DoesNotContain(rec.Events, e => e.What == "beaten");
+        Assert.Equal(6, rec.Events.Sum(e => e.Reach));
         Assert.False(n.AtWar);   // it sues in the year it is beaten, not a year later (the war gamer's 3: "the game forgot to end it")
         Assert.True(w.HasFlag("triumph"));
-        Assert.Contains(w.History, l => l.Text.Contains($"The triumph is {mine.Name}'s") || l.Text.Contains($"{mine.Name}, whose fleets won it"));
-        Assert.DoesNotContain(w.History, l => l.Text.Contains($"The triumph is {other.Name}'s"));
+        Assert.Contains(w.History, l => l.Text.Contains($"The laurel of the war is {mine.Name}'s") || l.Text.Contains($"{mine.Name}, whose fleets won it"));
+        Assert.DoesNotContain(w.History, l => l.Text.Contains($"The laurel of the war is {other.Name}'s"));   // (it read "The triumph is", round 4, area G, W16)
     }
 
     [Fact]

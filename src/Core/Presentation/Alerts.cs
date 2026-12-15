@@ -148,7 +148,9 @@ public static class Alerts
         if (w.HasFlag("expedition_defeat")) Add(Beyond, Danger, "Your fleet was beaten beyond the Reach", "military:abroad");
         if (w.HasFlag("expedition_lost")) Add(Beyond, Danger, "Your expedition is broken and limping home", "military:abroad");
         if (w.HasFlag("expedition_returned")) Add(Beyond, Good, "Your fleet is home from beyond the Reach", "military:abroad");
-        if (w.HasFlag("triumph")) Add(Beyond, Good, $"The triumph is yours: {NationName("nation_subdued:")} pays tribute", "military:abroad");
+        // the war beyond's laurel is the house's, not the Senate's triumph for a general, which asks three victories (the playtest of 2026-12,
+        // W16: "The triumph is yours" beside "no triumph" on the General tab)
+        if (w.HasFlag("triumph")) Add(Beyond, Good, $"The laurel of the war is your house's: {NationName("nation_subdued:")} pays tribute", "military:abroad");
         else if (w.HasFlag("nation_subdued")) Add(Beyond, Good, $"{NationName("nation_subdued:")} sues for peace and pays tribute", "military:abroad");
         if (w.HasFlag("war_lost_abroad")) Add(Beyond, Danger, "The war abroad is lost: the chair buys peace", "military:abroad");
         if (w.HasFlag("raided_by_nation")) Add(Beyond, Danger, $"Raiders of {NationName("raided_by:")} fell on your world", "military:abroad");
@@ -254,7 +256,10 @@ public static class Alerts
         }
         else if (w.HasFlag(CaesarSystem.GreatNameFlag) && w.Characters.Values.FirstOrDefault(c => c.Alive && c.Flags.Contains(CaesarSystem.GreatNameChar)) is { } rising)
             Add(Military, Danger, $"{rising.Name} of {w.House(rising.HouseId)?.Name} is a commander of the first rank, and loved: the Reach has few of these", "military:general");
-        else if (w.HasFlag(CaesarSystem.LaurelsFlag)) Add(Military, Info, TriumphSays(w, house, m), TriumphMovable(m) ? "senate:move" : "senate:chamber");
+        // the general as the General tab shows them now, not as the year opened (the playtest of 2026-12, I40: "the house's general has the
+        // victories for a triumph" beside "1 of 3 victories toward a triumph" on the General tab)
+        else if (CaesarSystem.GeneralOf(w, house) is { } laurelled && CaesarSystem.Laurels(w, laurelled) >= CaesarSystem.TriumphLaurels && !w.IsImperium)
+            Add(Military, Info, TriumphSays(w, house, m, laurelled), TriumphMovable(m) ? "senate:move" : "senate:chamber");
         if (me.Health < LifeSystem.Sound) Add(Health, Danger, me.Health < LifeSystem.Frail ? "Your health is failing" : "You are ailing", Physicians);
         if (me.Flags.Contains(LifeSystem.IllChar)) Add(Health, Danger, "You are ill", Physicians);
         if (w.HasFlag(WealthSystem.DebtFlag)) Add(Money, Danger, "One of the house is in debt", "house:purse");
@@ -298,26 +303,36 @@ public static class Alerts
     public static IEnumerable<(string severity, string text)> VotesToDeclare(World w, House house, CourtModel m)
     {
         var docket = m.Senate?.Docket ?? (IReadOnlyList<MotionCard>)Array.Empty<MotionCard>();
-        foreach (var x in w.Motions.Where(x => x.Open && !x.Votes.ContainsKey(house.Id)).OrderBy(x => x.ProposedTurn).ThenBy(x => x.Id, StringComparer.Ordinal))
+        foreach (var x in w.Motions.Where(x => x.Open).OrderBy(x => x.ProposedTurn).ThenBy(x => x.Id, StringComparer.Ordinal))
         {
             var card = docket.FirstOrDefault(c => c.Id == x.Id);
             bool aimed = x.TargetId == house.Id && x.ProposerHouseId != house.Id, upstairs = w.WorldCounters.ContainsKey(HouseholdSystem.UpstairsKey(x.Id));
+            // a motion that strikes at the house stands in the alerts until it is counted, declared or not, with how it stands (the playtest
+            // of 2026-12, C16: a recall of the house's general carried 113 to 24, the chancellor having declared the house against it, and no
+            // alert or brief ever named it)
+            bool strikes = aimed && (card?.AgainstMe == true || SenateSystem.StrikesKinds.Contains(x.Kind));
+            if (x.Votes.ContainsKey(house.Id) && !strikes) continue;
             bool close = card is { Close: true } && card.DefaultBy != SenateSystem.ByChancellor;
             bool takes = card is { TakesOffice.Length: > 0 };   // a motion that would put the house out of an office (round 3)
             if (!aimed && !upstairs && !close && !takes) continue;
             string name = card?.KindName ?? x.Kind, when = x.ProposedTurn < w.Turn ? "counted at this year's end" : "counted next year";
-            string left = card == null ? "" : $"; left alone, your house {(card.Default > 0 ? "votes for it" : card.Default < 0 ? "votes against it" : "stands aside")}{(card.DefaultBy == SenateSystem.ByChancellor ? ", as your chancellor is told" : ", as it leans")}";
+            string left = card == null ? "" : x.Votes.TryGetValue(house.Id, out int cast) ? $"; {(x.Declared.ContainsKey(house.Id) ? "you have" : "your chancellor has")} declared your house {(cast > 0 ? "for it" : cast < 0 ? "against it" : "standing aside")}"
+                : $"; left alone, your house {(card.Default > 0 ? "votes for it" : card.Default < 0 ? "votes against it" : "stands aside")}{(card.DefaultBy == SenateSystem.ByChancellor ? ", as your chancellor is told" : ", as it leans")}";
             // "against" only for a motion that strikes at the house; a recognition or a commission of it is a motion on it (persona playtest,
             // round 1, C-09: "A motion against your house ... Recognition", moved by an ally)
             bool hostile = card?.AgainstMe == true || SenateSystem.StrikesKinds.Contains(x.Kind);
             string what = card == null ? name : FirstSentence(card.Text);
             string text = takes && !(aimed && hostile) ? $"A motion would put your house out of an office: {name}, moved by {card!.ProposerName}, {when}. {card.TakesOffice.TrimEnd('.')}{left}"
-                : aimed ? (hostile ? $"A motion against your house is before the Senate: {name}, moved by {card?.ProposerName ?? x.ProposerHouseId}, {when}{left}" : $"A motion on your house is before the Senate: {what}, {when}{left}")
+                : aimed ? (hostile ? $"A motion against your house is before the Senate: {name}{RecallOf(w, x, house)}, moved by {card?.ProposerName ?? x.ProposerHouseId}, {when}{(card != null ? $", {card.ForWeight} to {card.AgainstWeight} as the houses lean now" : "")}{left}" : $"A motion on your house is before the Senate: {what}, {when}{left}")
                 : upstairs ? $"Your chancellor brings you the vote on {name}, {when}{left}"
                 : $"{(card!.Narrow ? "A close vote in the Senate" : "A vote your house could turn in the Senate")}: {name}, {card.ForWeight} to {card.AgainstWeight}, {when}{left}";   // a wide count is not called close (persona playtest E8)
             yield return (aimed && hostile || takes ? Danger : Decision, text);
         }
     }
+    /// <summary>Whom a recall of the house's general would bring home, after the motion's name: " of you", " of Dorn, your house's general";
+    /// "" for any other motion.</summary>
+    public static string RecallOf(World w, Motion x, House house) =>
+        x.Kind != "recall" || CaesarSystem.GeneralOf(w, house) is not { } g ? "" : g.Id == w.ProtagonistId ? " of you" : $" of {g.Name}, your house's general";
     /// <summary>A motion's words to their first full stop, without it: "House Aurelian moves that the Senate recognise the title and standing of House Serval".</summary>
     private static string FirstSentence(string text) { int at = text.IndexOf(". ", StringComparison.Ordinal); return (at > 0 ? text[..at] : text).TrimEnd('.'); }
 
@@ -347,11 +362,13 @@ public static class Alerts
     /// <summary>Whether the triumph can be moved now by the player's house: the Motions tab offers it unbarred (persona playtest, round 2, C-09).</summary>
     public static bool TriumphMovable(CourtModel m) => m.Senate is { MayPropose: true, Embargoed: false, MoveBarred: null } sen && sen.Proposals.FirstOrDefault(p => p.KindId == "triumph") is { Refusal: null, Targets.Count: > 0 };
     /// <summary>The general's laurels: move the triumph, or why it cannot be moved now and when it can.</summary>
-    private static string TriumphSays(World w, House house, CourtModel m)
+    private static string TriumphSays(World w, House house, CourtModel m, Character general)
     {
-        if (TriumphMovable(m)) return "The house's general has the victories for a triumph: move it in the Senate";
+        int l = CaesarSystem.Laurels(w, general);
+        string who = (general.Id == w.ProtagonistId ? "You have " : $"{general.Name}, the house's general, has ") + $"{l} {(l == 1 ? "victory" : "victories")} since {(CaesarSystem.Triumphs(w, general) > 0 ? "the last triumph" : "the house's story began")}, and a triumph asks {CaesarSystem.TriumphLaurels}";
+        if (TriumphMovable(m)) return $"{who}: move it in the Senate";
         string why = m.Senate?.MoveBarred ?? m.Senate?.Proposals.FirstOrDefault(p => p.KindId == "triumph")?.Refusal ?? "your house may not move a motion now";
-        return "The house's general has the victories for a triumph. "
+        return $"{who}. "
             + (why.StartsWith("the docket is full", StringComparison.Ordinal) ? "A triumph is yours to ask for when a place opens on the docket, at the year's end" : "It cannot be moved now: " + why.TrimEnd('.'));
     }
 

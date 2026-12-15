@@ -286,6 +286,7 @@ public sealed class TurnController
         using (Perf.Time("begin:_fleets.ResolveConquests")) { _fleets.ResolveConquests(World); }       // an unopposed fleet in enemy space takes its holdings
         using (Perf.Time("begin:_fleets.UpdateIntel")) { _fleets.UpdateIntel(World); }            // ...and the picture after the fighting
         using (Perf.Time("begin:_nations.Tick")) { _nations.Tick(World); }                  // beyond the Reach: raids, expeditions, the wars abroad (docs/FOREIGN_NATIONS.md) — RNG-free
+        if (World.Joined.Count > 0) _fleets.MusterAll(World);   // a battle joined as the year turned is drawn as the year's turn left it: a war that ended stands it down, a company that left is out of its line (the playtest of 2026-12, B7)
         using (Perf.Time("begin:_market.Tick")) { _market.Tick(World); MarketSystem.Sweep(World); }   // the year's prices, from what the houses produced and consumed (docs/ECONOMY_MARKET.md) — RNG-free
         using (Perf.Time("begin:_houseTrade.Offer")) { _houseTrade.Offer(World); }   // a house's word of a bargain, at the prices just set: RNG-free
         using (Perf.Time("begin:_companies.Tick")) { _companies?.Tick(World); }   // then the Exchange: earnings at those prices, dividends declared, the year's share prices

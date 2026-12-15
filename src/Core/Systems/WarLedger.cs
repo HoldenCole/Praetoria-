@@ -216,6 +216,7 @@ public static class WarLedger
     public static void Strike(World w, Func<War, bool> which, string how)
     {
         foreach (var war in w.Wars.Where(which).ToList()) { w.Wars.Remove(war); Finish(w, war, how); }
+        FleetSystem.StandDown(w);   // a battle joined between them is not fought (the playtest of 2026-12, B7)
     }
 
     private static void Trim(World w, string? mine)

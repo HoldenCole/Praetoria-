@@ -1407,6 +1407,13 @@
       "choices": [
         {
           "id": "accept_peace",
+          "requires": [
+            {
+              "type": "atWar",
+              "role": "envoy",
+              "present": true
+            }
+          ],
           "effects": [
             {
               "type": "setCharFlag",
@@ -1439,6 +1446,11 @@
         {
           "id": "demand_tribute",
           "requires": [
+            {
+              "type": "atWar",
+              "role": "envoy",
+              "present": true
+            },
             {
               "type": "warLead",
               "role": "envoy",
@@ -1483,6 +1495,11 @@
         {
           "id": "demand_world",
           "requires": [
+            {
+              "type": "atWar",
+              "role": "envoy",
+              "present": true
+            },
             {
               "type": "warLead",
               "role": "envoy",
@@ -1531,6 +1548,13 @@
         },
         {
           "id": "refuse_terms",
+          "requires": [
+            {
+              "type": "atWar",
+              "role": "envoy",
+              "present": true
+            }
+          ],
           "effects": [
             {
               "type": "setCharFlag",
@@ -1557,6 +1581,21 @@
             {
               "type": "log",
               "text": "{self.name} sent {envoy.name} back to {envoy.house} with nothing. The war went on. Whatever {self.first} wanted from it, it was not yet in hand."
+            }
+          ]
+        },
+        {
+          "id": "send_home",
+          "effects": [
+            {
+              "type": "setCharFlag",
+              "role": "envoy",
+              "flag": "suing_for_peace",
+              "value": false
+            },
+            {
+              "type": "log",
+              "text": "{self.name} thanked {envoy.name} of {envoy.house} for coming, and sent {envoy.him} home with no terms asked."
             }
           ]
         }

@@ -46,7 +46,7 @@ public class R2FleetsITests
         Hire(w, house, me, ctx, "grey_wake");
         // the mark of dry tanks left from fleets since lost: the companies keep and fuel themselves, and nothing is held by it
         house.Treasury.Helium3 = 0; w.WorldCounters[FleetSystem.FuelShortKey(house.Id)] = 2; w.WorldFlags.Add("fuel_short");
-        Assert.True(FleetSystem.Unfuelled(w, house.Id)); Assert.False(FleetSystem.DryTanks(w, house.Id));
+        Assert.False(FleetSystem.Unfuelled(w, house.Id)); Assert.False(FleetSystem.DryTanks(w, house.Id));   // nothing of its own burns, so nothing is unfuelled (the playtest of 2026-12, I9)
         Assert.DoesNotContain(Alerts.For(w, Content, CourtProjection.Build(tc, Content), tc.Progression), a => a.Text.StartsWith("The tanks are dry", StringComparison.Ordinal));
         // and the year's reckoning clears the mark: a house with nothing to burn is short of nothing
         w.Turn++; tc.Fleets.Tick(w);

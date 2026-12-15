@@ -24,7 +24,7 @@
         var office = OfficeSystem.OfficeFleetsOf(w, house.Id); var holder = w.Char(admiralty.ah.CharacterId);
         <div class="sv-row" data-service-admiralty="1">
             @Face(holder, house.AccentColor)
-            <span class="sv-t">@(holder?.Name ?? "Your house") holds the @admiralty.adm.Name, and commands @(office.Count == 0 ? (ConsulSystem.FleetHouse(w) is { } consul ? $"no hull this year: the office fleets are under the consul's command, {w.House(consul)?.Name ?? consul}" : $"no hull: the office fleets were lost, and the state's yards launch them again within {Counted.Years(OfficeSystem.OfficeFleetRebuildYears)}") : string.Join("; ", office.Select(f => $"{f.Name}, {Counted.Hulls(f.Strength)} at {w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId}"))). The chair pays their keep and the state's bunkers fuel them; they take your orders like any fleet of yours.</span>
+            <span class="sv-t">@(holder?.Name ?? "Your house") holds the @admiralty.adm.Name, and @(office.Count == 0 ? (ConsulSystem.FleetHouse(w) is { } consul ? $"commands no hull this year: the office fleets are under the consul's command, {w.House(consul)?.Name ?? consul}" : $"commands no hull: the office fleets were lost, and the state's yards launch them again within {Counted.Years(OfficeSystem.OfficeFleetRebuildYears)}") : "with it " + string.Join("; ", office.Select(f => $"{f.Name}, {Counted.Hulls(f.Strength)} at {w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId}" + (FleetSystem.AdmiralOf(w, f) is { } fa && fa.Id != holder?.Id ? $", under {(fa.Id == pid ? "you" : fa.Name)}" : "")))). The chair pays their keep and the state's bunkers fuel them; they take your orders like any fleet of yours.</span>
         </div>
     }
     @* with none held the section folds away: the lede above has said so already (the QA pass of year 12 found it said twice) *@
@@ -82,7 +82,7 @@
             @* a refusal that every row would repeat is said once, over the list, and kept in each locked plate's tooltip *@
             var allNo = takers.Select(t => new SeekCommandCommand(pid, seeker.Id, t, c.Offices).Refusal(G.Ctx)).ToList(); string? sameNo = allNo.Count > 1 && allNo.All(x => x != null && x == allNo[0]) ? allNo[0] : null;
             @if (sameNo != null) { <WarnStrip Icon="padlock" Lead="Not now." Class="sv-strip">@Cap(sameNo).</WarnStrip> }
-            @if (takers.Count == 0) { <div data-service-none="takers"><EmptyState Icon="columns" Text="@NoTakers(w, house.Id)" /></div> }
+            @if (takers.Count == 0) { <div data-service-none="takers"><EmptyState Icon="columns" Text="@ServiceSystem.NoTakersSays(w, c.Offices, c.Nations, seeker)" /></div> }
             @foreach (var t in takers)
             {
                 string tid = t, sid = seeker.Id; var seek = new SeekCommandCommand(pid, sid, tid, c.Offices); string? seekNo = seek.Refusal(G.Ctx);
@@ -125,17 +125,6 @@
 </div>
 
 @code {
-    /// <summary>Why nobody would take an officer of the house: said truly when the house is itself at war (the playtest of 2026-12, C4:
-    /// "no house is at war" while at war with Oriel). A house's own enemies take none of its officers, and its own wars it commands itself.</summary>
-    private static string NoTakers(World w, string houseId)
-    {
-        string none = w.IsImperium ? "Nobody gives commands to others now: neither the throne nor an Admiral of the Reach names a legate" : "Nobody gives commands to others now: no consul, Admiral or holder of emergency powers sits";
-        int own = w.Wars.Count(x => x.Involves(houseId));
-        bool others = w.Wars.Any(x => !x.Involves(houseId) && !World.Outsider(x.HouseA) && !World.Outsider(x.HouseB));
-        if (own > 0) return none + (others ? ", and every house at war is at war with yours: an enemy takes no officer of yours." : $", and the only {(own == 1 ? "war is your house's own: its enemy takes" : "wars are your house's own: its enemies take")} no officer of yours.");
-        return none + ", and no house is at war.";
-    }
-
     // A panel with no parameters is not redrawn when its parent is, so it listens for the world changing itself.
     protected override void OnInitialized() => G.Changed += Redraw;
     private void Redraw() => InvokeAsync(StateHasChanged);

@@ -237,6 +237,8 @@ public class R2SenateCTests
         g.Me.CareerRank = Math.Max(g.Me.CareerRank, office.MinRank);
         g.W.Offices.RemoveAll(h => h.OfficeId == office.Id);
         g.W.WorldFlags.Add("office_vacant:" + office.Id); g.W.WorldFlags.Add(CaesarSystem.LaurelsFlag);
+        // the alert reads the general's victories as they stand, not the flag of the year's end (round 4, area G, I40)
+        var general = CaesarSystem.GeneralOf(g.W, g.Mine)!; g.W.WorldCounters[CaesarSystem.LaurelKey(general.Id)] = CaesarSystem.TriumphLaurels;
         Assert.NotNull(OfficeSystem.Candidate(g.W, office, g.Mine.Id));
 
         void EveryOneMovable(CourtModel model)

@@ -37,7 +37,10 @@ A commander (`Fleet.AdmiralId`) has a **style** (`SetCommandStyleCommand`, flags
   doubled. At three points of valour the commander becomes an **Achilles** (flag `achilles`): +15% more to any fleet
   they lead, two legitimacy to the house, and a name the Reach speaks — the raw material of a Caesar (docs/REPUBLIC.md).
 - **The flag.** A Commander or better on the military track may command from the rear: every fleet of the house fights
-  at +3% per point of the commander's tactics (to +15%), and the commander never goes down with the line.
+  at +3% per point of the commander's tactics (to +15%), and the commander never goes down with the line. The house's best
+  commander at the flag counts, wherever they are, and the order, the sums and the staff's working all say it by the one rule
+  ("Kessa Vane at the flag, tactics 6 at 3% a point of tactics, at most 15%, +15%"; `FleetSystem.FlagRule`, `StyleSays`; the
+  playtest of 2026-12, I29: "+3% per point" on the order and "+15%" in the sums for a commander of tactics 4).
 - **None.** The captains fight the ships.
 
 **The command cap**: a commander may lead 2 hulls plus 3 per rank on the military track without strain (a Cadet 2, a
@@ -372,7 +375,12 @@ general's house's from that day (as the legions of the state went with Caesar). 
   with a button to resign or call them home (`data-resign`); the house's own fleets under another's commander, and legates
   the player named, with a button to relieve (`data-relieve="<fleetId>"`); what is asked of the head (`data-answer-ask`); offers
   to seek a command for the head or a relative, to every office-holder and every house at war, each greyed with its refusal
-  (`data-seek-command="<holderOrHouseId>"`); and, when the house is at war, officers it could ask for (`data-borrow`).
+  (`data-seek-command="<holderOrHouseId>"`); and, when the house is at war, officers it could ask for (`data-borrow`). With
+  nobody to seek a command of, it says why truly (`ServiceSystem.NoTakersSays`): the seeker holds the office that gives
+  commands ("Nobody gives commands to others now but you: you hold the Admiral of the Reach"), the house's own wars, or a war
+  with a nation, which is the Reach's and in which each house commands its own fleets (the playtest of 2026-12, I23: "no
+  consul, Admiral ... sits, and no house is at war" to the Admiral, in the Concord's war). The Admiralty's line names who
+  commands each office fleet under the holder ("The Reach Squadron, 4 hulls at Aurelia Prime, under Dorn").
 - **Senate window, Offices and parties:** a consul, the Admiral or the holder of emergency powers sees each fleet under the
   office with a choice of who could be its legate (`data-name-legate="<fleetId>"`).
 - The general and the Senate: a fleet commanded by service by one of the house is listed for a donative.
@@ -516,6 +524,9 @@ makes both sides' worlds restless) is weary (`FleetSystem.Weary`), and:
   window, and the war card and the alert say they have been sent.
 - **A house behind or level sues** (the existing envoy, `the_envoy_of_peace`), as a house that has lost half its hulls already did.
   Its answers that name a price are open only to the side ahead (the condition `warLead`): its words say the envoy's house pays.
+  Its answers that make or refuse the peace ask that the war still stands (`atWar`), and a fifth answer, open always, thanks the
+  envoy and sends them home with no terms asked: a peace made before the envoy is heard is not made again, and the chronicle does
+  not say a war ended that had ended already (the playtest of 2026-12, B3; a locked answer says "the war with ... is over").
 
 - **A war with nothing left in it ends** (the playtest of 2026-12, C13: eight houses at war with a house that had no world and
   no hull, none of them fighting). A house with no holding, no province on another's world and no hull (`FleetSystem.Spent`)
@@ -613,7 +624,10 @@ house at war for ten years, sending its fleets at the enemy and buying what its 
   within two lanes of a world of its house, two abroad or lying further off; under way, one and one more for each jump it makes in
   the year. The house burns a unit a year for every twelve shares (`fuelHullsPerUnit` in content/fleets/rules.json), rounded
   up, once it has two burning hulls or more. Office fleets are fuelled by the state, laid-up hulls burn nothing, and a free
-  company fuels itself, even when the house's tanks are dry (`FleetSystem.FuelBillFor`, `Shares`, `FuelWeight`).
+  company fuels itself, even when the house's tanks are dry (`FleetSystem.FuelBillFor`, `Shares`, `FuelWeight`). A navy under
+  two burning hulls is not held by dry tanks either, since it burns nothing: it sails and does not lose readiness for the tanks
+  (`FleetSystem.Unfuelled`, `FuelLeastHulls`; playtest I9, a one-hull navy that "cannot sail" beside "under two hulls a navy
+  burns nothing").
 - **The Senate's ration** (round 1, J-19: "Helium cost more than the hulls. The war was paid for in helium"): a fleet of a house of
   the Reach sent on the Reach's own war beyond (one the Senate voted or the nation began, not a house's own) is fuelled from the
   state's bunkers, on an expedition against that nation or lying in or bound for a system beyond the Reach while the war stands
@@ -955,8 +969,9 @@ of it: 7.2 struck home; 2 hulls sunk, 0.4 carried on the next"), with the rule o
 ### The staff's chance, with its working
 Before the first card the window says "The staff gives you N in 100 of holding the field", from the weights the rounds strike with and
 the admirals' tactics (`FleetSystem.ChanceWith`). On hover it gives the working (`ChanceWorking`): each fleet with its classes and
-their attack or defence by class, and what multiplies it (readiness, the commander, the captain's gunnery, veterancy, the fleet's
-state); what the house lends every fleet there (its ground and works, a commander at the flag, its campaign, a nation's temper); the
+their attack or defence by class, and what multiplies it (readiness, the commander with what makes up their weight, "× 1.49 for
+Kessa Vane commanding (tactics 8 at 5% a point, gunnery 3 at 3%)" by `FleetSystem.CommandSays`, the captain's gunnery, veterancy, the
+fleet's state; the playtest of 2026-12, C12: the commanders' "×1.28" and "×1.66" were never explained); what the house lends every fleet there (its ground and works, a commander at the flag, its campaign, a nation's temper); the
 admirals' tactics and what they add to each blow; the two weights and the figure from the staff's table; and what is not counted (the
 cards and the read). The record keeps the same working and figure (`BattleRecord.ChanceWhy`, `Chance`), and Military, Battles shows it
 on hover.
@@ -1395,7 +1410,14 @@ round, after an order that may move a fleet into a battle or out of it, and when
   battle: it is struck out.
 - **A free company hired away** before the first round leaves the enemy's line for its new employer's ("changed sides before a shot
   was fired"); once a round is fought it cannot be hired away until the battle is over.
-- **A battle carried over the year** (left unfought, "A battle left unfought waits a year") takes the fleets that sailed into it.
+- **A battle carried over the year** (left unfought, "A battle left unfought waits a year") takes the fleets that sailed into it,
+  and the admirals as they stand when it is fought: a fleet given a new admiral at the turn of the year is fought under them, in the
+  sums and in the window ("The lines were drawn again before a shot was fired, with the admirals as they stand now"; the playtest of
+  2026-12, B4: Dorn was in the sums after Kessa Vane had the fleet).
+- **A battle between sides at peace is not fought.** A battle joined with no round fought whose two sides have made peace (a nation
+  that sued at the turn of the year, a peace signed while it waited) is struck out, and the fleets stand down (`FleetSystem.StandDown`,
+  at every peace, every muster and after the nations' year; the playtest of 2026-12, B7: a battle with the Vashti "joined" a year after
+  they sued). One whose rounds have begun is fought out.
 - **Losses fall on the fleets of the line** hull by hull, as the rounds named them, so the fleets' cards, the result and the record
   agree on whose hulls were lost.
 
@@ -1409,6 +1431,13 @@ others command their own ships under the one who leads, and the window names the
 left. Before, the commander of the largest fleet led, whoever else stood in the line ("Captain Idris Callow, tactics 3, leads 21 hulls
 while Bryn Ashe, 6, and Kessa, 4 and set as the flag, are present"). The window, the sums, the record and the chronicle all read it
 from `Lead`, so they agree; with no commander in the line the side is led by "the flag", its captains' own choice.
+
+**Whose victory.** The battle is won by the one the window names as commanding the winning line (or the one who took it when they
+fell, `FleetSystem.InCommand`), once, in every count: the victory toward a triumph and the sway (`CaesarSystem.Victory`), the battles
+won in command toward the next rank, the line in their life ("Won a battle in command of ..."), a point of valour at the front, the
+year's card and the record. The other admirals of the line learn from it, and their crews take to them, but it is not theirs (the
+playtest of 2026-12, B6, I33, I13, I40: "Kessa Vane won a battle in command of a fleet. Dorn won a battle in command of a fleet." of one
+battle under her flag).
 
 ### The war's cost, and the year ahead
 - **The war's cost counts the companies' wages.** A company's first year is booked to the war it was hired for when it is hired, and

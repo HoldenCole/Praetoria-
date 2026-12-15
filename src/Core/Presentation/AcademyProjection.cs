@@ -94,7 +94,7 @@ public static class AcademyProjection
             : $"{w.Wars.Count} war{(w.Wars.Count == 1 ? "" : "s")} between houses: " + string.Join("; ", w.Wars.Take(4).Select(x => $"{w.House(x.HouseA)?.Name} against {w.House(x.HouseB)?.Name}")) + "."));
         var sour = w.Nations.Where(n => content.Nations.Def(n.Id) != null).OrderBy(n => n.Disposition).Take(3).ToList();
         if (sour.Count > 0)
-            facts.Add(new AcademyFact("Beyond the Reach", string.Join(" ", sour.Select(n => { var d = content.Nations.Def(n.Id)!; return $"{d.Name} ({d.Temper}, {Counted.Hulls(n.Strength)}): {(n.AtWar ? "at war with the Reach" : n.Disposition <= -30 ? "hostile" : n.Disposition <= -10 ? "cold" : "at peace with the Reach")}."; }))));   // no verb after the name: "The Vashti Khanates is" (round 3)
+            facts.Add(new AcademyFact("Beyond the Reach", string.Join(" ", sour.Select(n => { var d = content.Nations.Def(n.Id)!; return $"{d.Name} ({d.Temper}, {Counted.Hulls(NationSystem.Hulls(w, n))}): {(n.AtWar ? "at war with the Reach" : n.Disposition <= -30 ? "hostile" : n.Disposition <= -10 ? "cold" : "at peace with the Reach")}."; }))));   // no verb after the name: "The Vashti Khanates is" (round 3)
 
         int Hulls(string id) => w.Fleets.Values.Where(f => f.OwnerId == id).Sum(f => f.Strength);
         int Worlds(string id) => w.HoldingsOf(id).Count(x => x.IsPlanet);

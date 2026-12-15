@@ -27,6 +27,9 @@ public sealed class JoinedBattle
     public int Chance { get; set; }
     /// <summary>The ground, the commanders and the crews, said once: as the battle report always said them.</summary>
     public List<string> Notes { get; set; } = new();
+    /// <summary>How many of the <see cref="Notes"/> the drawing of the lines wrote (the ground, and each side's commanders and crews): drawn
+    /// again, those are written afresh and what was noted after them (a fleet that came or went) is kept. -1 in a save from before.</summary>
+    public int DrawnNotes { get; set; } = -1;
     public List<BattleRound> Rounds { get; set; } = new();
     /// <summary>The side that withdrew ("attacker", "defender"), or "".</summary>
     public string Withdrew { get; set; } = "";

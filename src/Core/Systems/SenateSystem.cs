@@ -1347,6 +1347,10 @@ public sealed partial class SenateSystem
         w.Motions.Add(m);
         w.Log($"Before the Senate: {Describe(w, m)} The vote is next session.");
         if (kind == "foreign_peace") SenatePeace.Moved(w, Nations, m);   // the house that moved the war is asked before the vote (docs/BEYOND.md)
+        // a motion that strikes at the player's house is news the day it is moved, with how it stands, so the year's brief and its toasts say
+        // it (the playtest of 2026-12, C16: a recall of the house's general, moved by its sworn enemy, carried with no word of it the year before)
+        if (w.Protagonist?.HouseId is { } struck && struck != proposerHouseId && WealthSystem.StrikesAt(m, struck, _motions.Def(kind)))
+            w.Tell("warn", StrikesSays(w, m, struck), "senate:chamber", proposerHouseId);
         // a house the player owes a favour to has moved: this is where it is called in, and the player is told so (not on a motion that
         // strikes at the player's house, nor between houses at war: WealthSystem.FavoursCalled does not call it in there)
         if (w.Protagonist?.HouseId is { } owing && owing != proposerHouseId && WealthSystem.FavourOwed(w, owing, proposerHouseId) && !WealthSystem.Apart(w, owing, proposerHouseId)
@@ -1359,6 +1363,21 @@ public sealed partial class SenateSystem
         if (VoteMarks.StandsOn(w, m) is { } leader) w.Tell("warn", $"{ProposerName(w, m)} has moved a motion. " + VoteMarks.StandSays(w, leader), "senate:chamber", leader.HouseId);
         VoteMarks.RepealMoved(w, m);   // the repeal the player promised a friend, moved by the player's house (kept) or by another (spent)
         return m;
+    }
+
+    /// <summary>A motion moved against the player's house, as the house is told of it: what it asks, in the house's own words ("your house",
+    /// "you", the general by name), when it is counted and how it stands as the houses lean now (<see cref="Tally"/>, the docket's figure).</summary>
+    public string StrikesSays(World w, Motion m, string mine)
+    {
+        string what = Describe(w, m); var house = w.House(mine);
+        if (house != null)
+        {
+            if (m.Kind == "recall" && CaesarSystem.GeneralOf(w, house) is { } g)
+                what = what.Replace($"the general of {house.Name} lay", g.Id == w.ProtagonistId ? "you lay" : $"{g.Name}, the general of your house, lay");
+            what = what.Replace(house.Name, "your house");
+        }
+        var (f, a) = Tally(w, m);
+        return $"{what.TrimEnd('.')}. It is counted at the end of year {m.ProposedTurn + 1}; as the houses lean now it stands {f} to {a}, and would {(f > a ? "carry" : "fail")}";
     }
 
     /// <summary>A bench's leader has moved against the player's house: across_the_aisle reads it.</summary>

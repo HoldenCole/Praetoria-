@@ -117,7 +117,10 @@ public class KhanateTests
         fs.ResolveBattles(w, new Fixed(0.5));
         Assert.Single(fs.LastBattles); Assert.Equal(1, w.Counter(NationSystem.MapBattlesCounter));           // one battle, not one for each house
         Assert.Contains(w.History, l => l.Text.Contains("stand together behind " + two[1].Name));             // led by the stronger
-        Assert.True((n.ScoreReach, n.ScoreNation) is (NationSystem.ScorePerBattle, 0) or (0, NationSystem.ScoreSkirmish));   // a host beaten counts two; a squadron swatted, one
+        // a battle won counts by the hulls of theirs beaten, 2 to 4; a squadron swatted, one (the playtest of 2026-12, D11)
+        var rec = w.Battles.Last();
+        if (rec.WinnerId != n.HouseId) { Assert.Equal(NationSystem.BeatenPoints(rec.LostBy(n.HouseId)), n.ScoreReach); Assert.Equal(0, n.ScoreNation); Assert.InRange(n.ScoreReach, NationSystem.ScorePerBattle, WarLedger.BattleMost); }
+        else Assert.Equal((0, NationSystem.ScoreSkirmish), (n.ScoreReach, n.ScoreNation));
         Assert.Equal(w.Turn, n.LastBattleTurn);
         // at peace nobody fights
         var (w2, _, fs2, _, mine2, _, _) = Start(); Host(w2).SystemId = "the_veil"; Post(w2, "a", mine2.Id, "the_veil", 5); fs2.ResolveBattles(w2, new Fixed(0.5)); Assert.Empty(fs2.LastBattles);

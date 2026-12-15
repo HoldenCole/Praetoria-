@@ -357,7 +357,7 @@
             @if (warBeyond != null)
             {
                 int tot = Math.Max(1, warBeyond.ScoreReach + warBeyond.ScoreNation); int lead = warBeyond.ScoreReach - warBeyond.ScoreNation;
-                <Section Title="@("War with " + warBeyond.Name)" Info="@(warBeyond.OnMap ? $"Sail to their worlds by the lanes. A fleet that raids sacks a world in a season and leaves it; one that takes and holds besieges it. Their host beaten counts two; a world of the Reach freed, or one of theirs taken, three; their capital, {warBeyond.Capital}, ends it. A squadron of the Reach beaten counts one for them and a world occupied three. The house that does most takes the triumph." : $"Each victory abroad brings {Money.Show(warBeyond.Wealth)} credits of plunder home and a point of valour to a commander at the front; the house whose fleets win most takes the triumph.")">
+                <Section Title="@("War with " + warBeyond.Name)" Info="@(warBeyond.OnMap ? $"Sail to their worlds by the lanes. A fleet that raids sacks a world in a season and leaves it; one that takes and holds besieges it. A battle won against them counts 1, and 1 more for each hull of theirs beaten, from 2 to 4; a world of the Reach freed, or one of theirs taken, 3; their capital, {warBeyond.Capital}, ends it. A squadron of the Reach beaten counts 1 for them and a world occupied 3. An invasion's host destroyed or spent moves the tally no further: the war is reckoned on it as it stands. The house that does most takes the laurel of the war, which is the house's and no general's triumph." : $"Each victory abroad brings {Money.Show(warBeyond.Wealth)} credits of plunder home and a point of valour to a commander at the front; the house whose fleets win most takes the laurel of the war.")">
                     <Right><span>since year <b>@warBeyond.WarSince</b></span></Right>
                     <ChildContent>
                     <div class="mil-tally war abroad-war">
@@ -419,7 +419,7 @@
                                         {
                                             var cmd = new StrikeAcrossCommand(G.World!.ProtagonistId, door.Id, wbn.Id, st.SystemId, G.Content!.Fleets, G.Content!.Nations); string? no = cmd.Refusal(G.Ctx);
                                             <Plate Label="@($"Strike at {st.Name}")" Small="true" Icon="crossed-sabres" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="false" Need="@(no != null ? Cap(no) : "")"
-                                                   Tip="@($"[crossed-sabres] Strike at {st.Name}\n{Cap(st.What)}, {Counted.Lanes(st.Hops)} past the march. {door.Name} sails there by the lanes and fights what it finds; a host beaten counts two in the tally, a world taken three.")" OnClick="() => G.Execute(cmd)" />
+                                                   Tip="@($"[crossed-sabres] Strike at {st.Name}\n{Cap(st.What)}, {Counted.Lanes(st.Hops)} past the march. {door.Name} sails there by the lanes and fights what it finds; a battle won counts 1 in the tally and 1 more for each hull of theirs beaten, from 2 to 4; a world taken, 3.")" OnClick="() => G.Execute(cmd)" />
                                         }
                                     </div>
                                 }
@@ -1146,7 +1146,7 @@ int n) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.Abs(n);
         var w = G.World!; var c = G.Content!; var me = w.Protagonist!; var house = w.House(me.HouseId)!; var n = w.Nation(nationId); var d = c.Nations.Def(nationId);
         if (n == null || d == null) return;
         int mine = FleetSystem.StrengthOf(w, house.Id);
-        string text = $"{d.Name} has {Counted.Hulls(n.Strength)} to your {mine} in commission. Only your house will be at war with them: no other house's fleets will fight theirs, and theirs will come for yours alone."
+        string text = $"{d.Name} has {Counted.Hulls(NationSystem.Hulls(w, n))} to your {mine} in commission. Only your house will be at war with them: no other house's fleets will fight theirs, and theirs will come for yours alone."
             + $" Their regard for the Reach falls by {NationSystem.PrivateRegard}. The Senate has voted nothing, and may vote that you stop."
             + " " + StaffEstimate.War(w, c.Fleets, house.Id, AdvisorReports.Helium3AYear(w, c, house));
         G.Ask($"Make war on {d.Name} on your own account?", text, "Make war", () => G.Execute(new RaidNationCommand(me.Id, nationId, c.Nations)), "Leave it");
@@ -1156,7 +1156,7 @@ int n) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.Abs(n);
         : f.CaptainName != null ? $"No admiral: its captain, {f.CaptainName}, commands." : "No admiral and no captain: it fights at 85 in a hundred.";
     private static string AwayWord(string phase) => phase switch { "fighting" => "fighting", "home" => "homeward", _ => "outward" };
     private static string StanceHelp(string s) => s switch { "press" => "The charge: the admiral leans to the press in battle; it beats the skirmish and is beaten by the line", "skirmish" => "Harass and evade: the admiral leans to the skirmish; it beats the line and is beaten by the press", "boarding" => "The press with prize crews: the admiral leans to boarding, which counts as the press and takes hulls as prizes", _ => "The line: the admiral leans to the line; it beats the press and is beaten by the skirmish" };
-    private static string StyleHelp(string s) => s switch { "front" => "+10% to this fleet, the crews' love, a point of valour a victory, and twice the risk of dying with the line", "flag" => "Every fleet of the house +3% per point of tactics; never lost with the line; needs the rank of Commander", _ => "The captains fight the ships" };
+    private string StyleHelp(string s) => G.Turn!.Fleets.StyleSays(s);   /* the flag's rule as the sums count it (the playtest of 2026-12, I29) */
     private static string StyleLabel(string s) => s switch { "front" => "The front", "flag" => "The flag", _ => "The staff" };
     /// <summary>Joined plates for one choice (docs/VISUAL_SYSTEM.md 4.11, segmented): the one in force recessed in brass; one refused is dark, with why in its tooltip.</summary>
     private RenderFragment Seg(IReadOnlyList<Option>? opts, string current, Func<string, string> label, Func<string, string> help, Action<string> pick) => __builder =>

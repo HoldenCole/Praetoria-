@@ -79,16 +79,14 @@
             else if (rec != null)
             {
                 string result = rec.ResultFor(mine); bool won = result == "won";
-                var takenUs = BattleProse.TakenFrom(rec.Rounds, att, rec.PrizesBy(them.HouseId)); var takenThem = BattleProse.TakenFrom(rec.Rounds, !att, rec.PrizesBy(mine));
-                var lostUs = (att ? rec.AttackerNames : rec.DefenderNames).Take(rec.SunkBy(mine)).ToList(); var lostThem = (att ? rec.DefenderNames : rec.AttackerNames).Take(rec.SunkBy(them.HouseId)).ToList();
-                List<string> Named(List<string> names, List<int> taken, bool keep) => names.Where((x, i) => x.Length > 0 && taken.Contains(i) == keep).ToList();
                 string back = BattleProse.FallBack(rec, mine), burning = BattleProse.Burning(rec, mine);
                 <div class="bt-result @(won ? "good" : result == "withdrew" ? "even" : "bad")" data-result="@result">
                     <h3 class="bt-head">@BattleProse.Head(rec, mine)<span class="bt-tally" data-tally="1" data-lost-ours="@rec.LostBy(mine)" data-lost-theirs="@rec.LostBy(them.HouseId)">: @BattleProse.Tally(rec, mine).</span></h3>
                     @if (burning.Length > 0) { <p class="bt-burning">@burning</p> }
                     @if (back.Length > 0) { <p class="bt-back" data-fell-back="@(rec.FellBackTo.Length > 0 ? rec.FellBackTo : rec.Sheltered.Length > 0 ? "shelter" : "scattered")">@back</p> }
                     @foreach (var n in rec.Notes.Where(n => n.StartsWith("The weaker side won", StringComparison.Ordinal) || n.StartsWith("The battle waited", StringComparison.Ordinal))) { <p class="bt-note">@(n).</p> }
-                    @{ var sunkUs = Named(lostUs, takenUs, false); var boardedUs = Named(lostUs, takenUs, true); var sunkThem = Named(lostThem, takenThem, false); var boardedThem = Named(lostThem, takenThem, true); }
+                    @{ /* the record's own names, as the Wars tab gives them (the playtest of 2026-12, I25, I26 and I31) */
+                       var sunkUs = rec.SunkNames(mine); var boardedUs = rec.TakenNames(mine); var sunkThem = rec.SunkNames(them.HouseId); var boardedThem = rec.TakenNames(them.HouseId); }
                     @if (sunkUs.Count > 0) { <p class="bt-names">Lost from your line: @BattleProse.Hulls(sunkUs).</p> }
                     @if (boardedUs.Count > 0) { <p class="bt-names">Taken by their prize crews: @BattleProse.Hulls(boardedUs).</p> }
                     @if (sunkThem.Count > 0) { <p class="bt-names">Sunk from theirs: @BattleProse.Hulls(sunkThem).</p> }

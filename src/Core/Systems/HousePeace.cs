@@ -83,7 +83,7 @@ public static class HousePeace
         int owed = Math.Abs(lead) * rules.TributePerScore;
         if (lead >= 0)
         {
-            terms.Add(new Term(White, "", lead > 0 ? "Peace, and ask nothing" : "A white peace", "Each side keeps what it holds and nothing is paid." + (lead > 0 ? " " + them + " will remember that you asked nothing." : ""), listens, listens ? "" : deaf));
+            terms.Add(new Term(White, "", lead > 0 ? "Peace, and ask nothing" : "A white peace", "Each side keeps what it holds, and no tribute is paid." + (lead > 0 ? " " + them + " will remember that you asked nothing." : ""), listens, listens ? "" : deaf));
             if (lead > 0)
             {
                 var p = Payable(w, other, owed); string got = Paid(w, p);
@@ -102,7 +102,7 @@ public static class HousePeace
         else
         {
             var p = Payable(w, asker, owed); string got = Paid(w, p);
-            terms.Add(new Term(White, "", "A white peace", "Each side keeps what it holds and nothing is paid.", suing, suing ? "" : $"{them} is ahead by {-lead}: it wants something for stopping"));
+            terms.Add(new Term(White, "", "A white peace", "Each side keeps what it holds, and no tribute is paid.", suing, suing ? "" : $"{them} is ahead by {-lead}: it wants something for stopping"));
             terms.Add(new Term(Tribute, "", $"Peace, paying tribute ({Money.Show(owed)})", $"Each side keeps what it holds, and you owe {Money.Show(owed)} ({-lead} behind × {Money.Show(rules.TributePerScore)})" + (p.unpaid == 0 ? $" and pay {got}." : got.Length > 0 ? $": you can pay {got}, and the other {Money.Show(p.unpaid)} is let go." : ": the treasury is empty, and it is let go."),
                 listens || weary, listens || weary ? "" : deafPrice));
             foreach (var h in Cedable(w, asker).OrderBy(h => h.Population).Take(4))

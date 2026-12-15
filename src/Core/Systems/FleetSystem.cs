@@ -520,7 +520,10 @@ public sealed partial class FleetSystem
             // record, the holder
             string place = target != null ? w.Galaxy?.System(target)?.Name ?? target : "";
             var lastWar = w.PastWars.Where(x => x.Involves(houseId)).OrderByDescending(x => x.Ended).ThenByDescending(x => x.Since).FirstOrDefault();
-            bool byHolder = itsWarOver || lastWar == null;
+            // an object a nation holds names the war with that nation, which keeps no war of the houses on the record (the playtest of
+            // 2026-12, I38: "The war with House Calderon is over, and with it your campaign on The Long Grass", the Vashti's world, nine
+            // years after the Calderon war)
+            bool byHolder = itsWarOver || lastWar == null || (holder != null && holder != houseId && w.Foreign(holder));
             string foe = CampaignFoe(w, houseId, byHolder ? holder : null);
             string foeId = byHolder ? (holder != null && holder != houseId && w.House(holder) != null ? holder : "") : lastWar!.Other(houseId);
             if (taken && !atPeace)
@@ -643,7 +646,7 @@ public sealed partial class FleetSystem
         var fleets = w.Fleets.Values.Where(f => f.OwnerId == houseId && Burns(f) && !OnTheRation(w, f)).ToList();   // the state's bunkers fuel the office fleets and the Senate's war beyond, a hull laid up burns nothing, and a free company fuels itself
         int hulls = fleets.Sum(f => f.Strength) + (coming?.Sum(c => c.Hulls) ?? 0);
         int shares = fleets.Sum(f => Shares(w, f)) + (coming?.Sum(c => SharesAt(w, houseId, c.SystemId, c.Hulls)) ?? 0);
-        return hulls < 2 ? 0 : (shares + hullsPerUnit - 1) / Math.Max(1, hullsPerUnit);
+        return hulls < FuelLeastHulls ? 0 : (shares + hullsPerUnit - 1) / Math.Max(1, hullsPerUnit);
     }
 
     /// <summary>A fleet's shares of the year's fuel bill (docs/MILITARY.md, "Fuel"): its hulls times <see cref="FuelWeight"/>; but in port,
@@ -739,8 +742,14 @@ public sealed partial class FleetSystem
     /// <summary>A hull's share of the bill at rest near home and under way or far off.</summary>
     public const int FuelAtRest = 1, FuelAtSea = 2;
 
-    /// <summary>A house whose tanks have run dry: its fleets ride at anchor (GDD §17 fuel). Counter <c>fuel_short:&lt;house&gt;</c> counts the turns.</summary>
-    public static bool Unfuelled(World w, string houseId) => w.Counter(FuelShortKey(houseId)) > 0 && (w.House(houseId)?.Treasury.Helium3 ?? 0) == 0;
+    /// <summary>A house whose tanks have run dry: its fleets ride at anchor (GDD §17 fuel). Counter <c>fuel_short:&lt;house&gt;</c> counts the turns.
+    /// A navy of fewer than <see cref="FuelLeastHulls"/> hulls burns nothing, so dry tanks do not hold it either (playtest I9: "under two hulls a
+    /// navy burns nothing" beside a one-hull navy that "cannot sail" for the tanks it does not need).</summary>
+    public static bool Unfuelled(World w, string houseId) => w.Counter(FuelShortKey(houseId)) > 0 && (w.House(houseId)?.Treasury.Helium3 ?? 0) == 0 && BurningHulls(w, houseId) >= FuelLeastHulls;
+    /// <summary>The fewest hulls that burn helium-3: under this a navy runs on scraps.</summary>
+    public const int FuelLeastHulls = 2;
+    /// <summary>The hulls the house fuels: not a free company, an office fleet, one laid up or one on the Senate's ration.</summary>
+    public static int BurningHulls(World w, string houseId) => w.Fleets.Values.Where(f => f.OwnerId == houseId && Burns(f) && !OnTheRation(w, f)).Sum(f => f.Strength);
     /// <summary>The house's tanks are dry and a fleet it fuels is held by it (round 2, I-01: "'Your fleets cannot sail. The tanks are dry' while my
     /// only fleets are two free companies that keep and fuel themselves, and sail"): what the dry-tanks line, its alert and the marshal say.
     /// A free company, an office fleet, a fleet laid up or one on the Senate's ration is fuelled from elsewhere and is not held.</summary>
@@ -1333,7 +1342,7 @@ public sealed partial class FleetSystem
     /// (GDD §5 "losing a Fleet Admiral means the heir starts as a green cadet"; a dead protagonist triggers succession).</summary>
     public void AdmiralOutcomes(World w, IRng rng, List<Character> winners, List<Character> losers, string winnerHouseId = "")
     {
-        foreach (var c in winners) Learn(w, c);
+        foreach (var c in winners) Learn(w, c, credited: c == winners[0]);
         foreach (var c in losers)
         {
             if (c.Flags.Contains(FlagFlag)) { c.Stress = Math.Min(100, c.Stress + 6); AmbitionSystem.Setback(w, c, "Lost a battle in command of a fleet."); continue; }   // the flag is not in the line
@@ -1355,14 +1364,17 @@ public sealed partial class FleetSystem
         }
     }
 
-    /// <summary>A victory teaches the commander who won it; one at the front is spoken of, and after enough, as Achilles.</summary>
-    private void Learn(World w, Character c)
+    /// <summary>A victory teaches every admiral of the line that won it; the one who commanded the line (<paramref name="credited"/>) has it to
+    /// their name, once: a step toward the next rank, the record of their life, and at the front a point of valour, and after enough the name
+    /// of Achilles. An admiral who commanded a squadron under another has learned from it, and no more (the playtest of 2026-12, I33).</summary>
+    private void Learn(World w, Character c, bool credited = true)
     {
         // a victory teaches, but only what the commander has it in them to learn (docs/EDUCATION.md): the weaker of the two crafts
         // first, the other if that one is at its ceiling, and nothing once both are
         string skill = c.Skill("tactics") <= c.Skill("gunnery") ? "tactics" : "gunnery", other = skill == "tactics" ? "gunnery" : "tactics";
         if (c.Skill(skill) >= EducationSystem.Ceiling(c, skill)) skill = other;
         if (c.Skill(skill) < EducationSystem.Ceiling(c, skill)) { c.Skills[skill] = c.Skill(skill) + 1; w.Log($"{c.Name} learns from the victory ({skill} {c.Skill(skill)})."); }
+        if (!credited) return;
         LadderSystem.WonInCommand(w, c);   // a victory counts toward the next step in the Navy (docs/LADDER.md, "The next step in a service")
         LifeSystem.Note(w, c, "victory", w.Fleets.Values.Where(f => f.CaptainId == c.Id).OrderBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault() is { } ship ? $"Won a battle as captain, in command of {ship.Name}."
             : ServiceSystem.Held(w, c) is { } served ? $"Won a battle in command of {served.FleetName}, for {w.House(served.OwnerId)?.Name ?? served.OwnerId}, as {ServiceSystem.KindName(served)}." : "Won a battle in command of a fleet.");
@@ -1499,12 +1511,22 @@ public sealed partial class FleetSystem
     }
 
     /// <summary>A commander who leads from the flag lends every fleet of the house a share of their tactics: the house's best such commander counts.</summary>
-    public double FlagFactor(World w, string houseId)
-    {
+    public double FlagFactor(World w, string houseId) => FlagCommander(w, houseId) is { } c ? Math.Min(_rules.FlagMax, c.Skill("tactics") * _rules.FlagPerTactics) : 0;
+    /// <summary>The commander at the flag whose tactics the house's fleets have: the best of the house's commanders set to the flag.</summary>
+    public static Character? FlagCommander(World w, string houseId) =>
         // a commander by service lends it to the house they fight for, not to their own (docs/MILITARY.md, "A command by service")
-        var best = w.Characters.Values.Where(c => c.Alive && c.Flags.Contains(FlagFlag) && (c.HouseId == houseId || w.Service.Count > 0) && ServiceSystem.Serves(w, c) == houseId).Select(c => c.Skill("tactics")).DefaultIfEmpty(-1).Max();
-        return best < 0 ? 0 : Math.Min(_rules.FlagMax, best * _rules.FlagPerTactics);
-    }
+        w.Characters.Values.Where(c => c.Alive && c.Flags.Contains(FlagFlag) && (c.HouseId == houseId || w.Service.Count > 0) && ServiceSystem.Serves(w, c) == houseId)
+            .OrderByDescending(c => c.Skill("tactics")).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
+    /// <summary>The rule of the flag in words, the same wherever it is said: "3% a point of tactics, at most 15%" (the playtest of 2026-12,
+    /// I29: "+3% per point of tactics" on the order, and "+15%" in the sums at tactics 6, 7 and 8).</summary>
+    public string FlagRule => $"{Math.Round(100 * _rules.FlagPerTactics)}% a point of tactics, at most {Math.Round(100 * _rules.FlagMax)}%";
+    /// <summary>What each way of commanding does, as the order says it (the Military screen's choice of where a commander stands).</summary>
+    public string StyleSays(string style) => style switch
+    {
+        "front" => $"+{Math.Round(100 * _rules.FrontBonus)}% to this fleet, the crews' love, a point of valour a victory, and twice the risk of dying with the line",
+        "flag" => $"Every fleet of the house in a battle stronger by {FlagRule}: the best commander of the house at the flag counts. Never lost with the line; needs the rank of Commander",
+        _ => "The captains fight the ships",
+    };
 
     /// <summary>The admiral's skill (GDD §6): tactics 5%, gunnery 3%, leadership 2% per point; Tactician +10%, Strategist +5%;
     /// a wounded or broken admiral −10%. Unled fleets fight at 0.85.</summary>
@@ -1513,11 +1535,27 @@ public sealed partial class FleetSystem
     /// <summary>What a commander is worth to the fleet they command, by the admiral's reckoning: the same for a captain who commands.</summary>
     public static double CommandFactor(Character c)
     {
-        double k = 1.0 + c.Skill("tactics") * 0.05 + c.Skill("gunnery") * 0.03 + c.Skill("leadership") * 0.02;
-        if (c.AptitudeTraits.Contains("Tactician")) k += 0.10;
-        if (c.AptitudeTraits.Contains("Strategist")) k += 0.05;
-        if (c.Flags.Contains("wounded") || c.Flags.Contains(DynastySystem.BrokenFlag)) k -= 0.10;
-        return Math.Clamp(k, 0.6, 2.0);
+        double k = 1.0 + c.Skill("tactics") * CommandPerTactics + c.Skill("gunnery") * CommandPerGunnery + c.Skill("leadership") * CommandPerLeadership;
+        if (c.AptitudeTraits.Contains("Tactician")) k += CommandTactician;
+        if (c.AptitudeTraits.Contains("Strategist")) k += CommandStrategist;
+        if (c.Flags.Contains("wounded") || c.Flags.Contains(DynastySystem.BrokenFlag)) k -= CommandWounded;
+        return Math.Clamp(k, CommandLeast, CommandMost);
+    }
+    public const double CommandPerTactics = 0.05, CommandPerGunnery = 0.03, CommandPerLeadership = 0.02, CommandTactician = 0.10, CommandStrategist = 0.05, CommandWounded = 0.10, CommandLeast = 0.6, CommandMost = 2.0;
+    /// <summary>What makes up <see cref="CommandFactor"/>, in words, for the sums beside the battle (the playtest of 2026-12, C12: "×1.28,
+    /// ×1.34, ×1.66" for the commanders, never explained): "tactics 4 at 5% a point, gunnery 2 at 3%, leadership 1 at 2%, a Tactician +10%".</summary>
+    public static string CommandSays(Character c)
+    {
+        static string Pct(double k) => Math.Round(100 * k).ToString(System.Globalization.CultureInfo.InvariantCulture) + "%";
+        var parts = new List<string>(); bool first = true;
+        foreach (var (skill, per) in new[] { ("tactics", CommandPerTactics), ("gunnery", CommandPerGunnery), ("leadership", CommandPerLeadership) })
+            if (c.Skill(skill) > 0) { parts.Add($"{skill} {c.Skill(skill)} at {Pct(per)}{(first ? " a point" : "")}"); first = false; }
+        if (c.AptitudeTraits.Contains("Tactician")) parts.Add($"a Tactician +{Pct(CommandTactician)}");
+        if (c.AptitudeTraits.Contains("Strategist")) parts.Add($"a Strategist +{Pct(CommandStrategist)}");
+        if (c.Flags.Contains(DynastySystem.BrokenFlag)) parts.Add($"broken −{Pct(CommandWounded)}"); else if (c.Flags.Contains("wounded")) parts.Add($"wounded −{Pct(CommandWounded)}");
+        double raw = 1.0 + c.Skill("tactics") * CommandPerTactics + c.Skill("gunnery") * CommandPerGunnery + c.Skill("leadership") * CommandPerLeadership;
+        if (raw > CommandMost) parts.Add($"at most ×{CommandMost:0.00}");
+        return string.Join(", ", parts);
     }
 
     /// <summary>What a house's fleets take from their own ground in a battle there: the ground and its works, at most

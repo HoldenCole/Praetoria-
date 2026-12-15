@@ -332,7 +332,13 @@ public static class ChoiceStakes
             case ClaimCondition cl: return want == cl.Present ? "needs a claim to the rank of " + Progression.Title.StyleOf(cl.TitleId, ctx.World.Era) : "not while the house holds that claim";
             case AgeCondition ag: return want ? $"needs an age {Op(ag.Op)} {ag.Value}" : "not at that age";
             case FleetStrengthCondition fl: { var a = ctx.Actor(fl.Role); int have = a != null ? Systems.FleetSystem.StrengthOf(ctx.World, a.HouseId) : 0; return want ? $"needs {Op(fl.Op)} {Counted.Hulls(fl.Value)} (the house has {have})" : "not with a fleet of that size"; }
-            case AtWarCondition aw: return want == aw.Present ? "only in a war" : aw.Role is "self" or "" ? "not while at war" : $"not while your house is at war with {(ctx.Actor(aw.Role) is { } foe && ctx.World.House(foe.HouseId) is { } foeHouse ? foeHouse.Name : "theirs")}";
+            case AtWarCondition aw:
+                {
+                    string foe = ctx.Actor(aw.Role) is { } fa && ctx.World.House(fa.HouseId) is { } foeHouse ? foeHouse.Name : "theirs";
+                    // a war that has ended since the report came is said so (the playtest of 2026-12, B3: "you are not ahead", of a peace made 5 to 2)
+                    return want == aw.Present ? (aw.Role is "self" or "" ? "only in a war" : $"the war with {foe} is over") : aw.Role is "self" or "" ? "not while at war" : $"not while your house is at war with {foe}";
+                }
+            case PeaceTermCondition pc when ctx.Actor(Binding.Self) is { } me && ctx.Actor(pc.Role) is { } them && !ctx.World.AtWar(me.HouseId, them.HouseId): return "";   // said by the war's own condition
             case PeaceTermCondition pc: { var t = pc.Terms(ctx).FirstOrDefault(); return !want ? "" : t == null ? (pc.Kind == Systems.HousePeace.Tribute ? $"tribute is asked by the side ahead in the war, and you are not ahead ({Systems.WarLedger.ScoreRule})" : "there is no such term to ask in this war") : t.Why.Length > 0 ? t.Why : "they will not take that term"; }
             case BondCondition: return want ? "needs a tie between the two that is not there" : "not between two so tied";
             case TrackCondition tr: return want == tr.Present ? "needs a career in " + tr.Track.Replace('_', ' ') : "not for one in " + tr.Track.Replace('_', ' ');

@@ -12,6 +12,10 @@ public sealed partial class NationSystem
 {
     public const string RulerChar = "nation_ruler", CommanderChar = "nation_commander", ForeignChar = "foreign", OnMapFlag = "nation_on_the_map", CapitalTakenFlag = "nation_capital_taken", FallenFlag = "nation_fallen";
     public const string WorldsTakenCounter = "nation_worlds_taken", WorldsLostCounter = "reach_worlds_occupied", WorldsReturnedCounter = "reach_worlds_returned", WorldsCededCounter = "reach_worlds_ceded", MapBattlesCounter = "battles_with_nations", MapWinsCounter = "battles_won_against_nations", CapitalsCounter = "nation_capitals_taken", FallenCounter = "nations_fallen", HostsCounter = "nation_hosts_sailed";
+    /// <summary>What a battle on the map the Reach wins counts in the tally, by the hulls of theirs it beat (<see cref="BattleOnMap"/>).</summary>
+    public static int BeatenPoints(int beaten) => beaten < 0 ? ScorePerBattle : Math.Clamp(1 + beaten, ScorePerBattle, WarLedger.BattleMost);
+    /// <summary>The tally's rule in words, the same on every screen that says it.</summary>
+    public const string TallyRule = "a battle won is 1, and 1 more for each hull of theirs beaten, from 2 to 4; a squadron of the Reach beaten, 1 to them; a world taken or freed, 3";
     public const int ScorePerWorld = 3, HomeShare = 2, PurseFloor = 60, FuelFloor = 30, StoresFloor = 25, HostReach = 3, HostLeast = 3, HostRested = 60, HostSupplied = 70, HostSpent = 40, SiegeSlow = 2, ScoreSkirmish = 1;
     /// <summary>A host goes only where its crews come at this readiness or better, and meets a fleet only at this chance in 100 or better by
     /// its staff's reckoning (round 3, the war gamer's 4).</summary>
@@ -382,13 +386,16 @@ public sealed partial class NationSystem
     /// <summary>A battle on the map between a house of the Reach and a nation's: it counts in the war's tally as a battle in the nation's own
     /// space did, and toward whose triumph it will be. The credits of plunder the winner took from the wreck, for the battle's result (the war
     /// gamer's W-21: "400 credits appeared that year with no line").</summary>
-    public static int BattleOnMap(World w, string winner, string loser, string place = "")
+    /// <para>A battle the Reach wins counts by the hulls it beat (<paramref name="beaten"/>, sunk, taken and scattered): 1 and 1 more a hull, at
+    /// least <see cref="ScorePerBattle"/> and at most <see cref="WarLedger.BattleMost"/>, as a battle between houses counts (the playtest of
+    /// 2026-12, D11: nineteen of a host of 22 sunk at Castrum counted 2, as a skirmish with a remnant of three did). -1: not known, 2.</para>
+    public static int BattleOnMap(World w, string winner, string loser, string place = "", int beaten = -1)
     {
         int taken = 0;
         var lost = w.NationOfHouse(loser); var won = w.NationOfHouse(winner);
         if (lost is { AtWar: true } && w.OfTheReach(winner))
         {
-            Tally(w, lost, ScorePerBattle, 0, "battle", place, winner); lost.LastBattleTurn = w.Turn; w.WorldCounters[WinsKey(winner, lost.Id)] = w.Counter(WinsKey(winner, lost.Id)) + 1;
+            Tally(w, lost, BeatenPoints(beaten), 0, "battle", place, winner); lost.LastBattleTurn = w.Turn; w.WorldCounters[WinsKey(winner, lost.Id)] = w.Counter(WinsKey(winner, lost.Id)) + 1;
             Bump(w, MapBattlesCounter, lost); Bump(w, MapWinsCounter, lost); w.WorldCounters[BattlesCounter] = w.Counter(BattlesCounter) + 1;
             taken = Plunder(w, winner, lost, lost.Wealth, place.Length > 0 ? $"from the wreck of their fleet at {place}" : "from the wreck of their fleet");
             if (lost.Commander != null) lost.Commander.Defeats++;
@@ -445,13 +452,22 @@ public sealed partial class NationSystem
     {
         if (!n.OnMap) return;
         var ceded = new List<(string world, string from)>();   // the report names the world ceded (persona round 3, paradox 40: "which world?")
+        var returned = new List<(string world, string to)>();
         foreach (var h in w.Holdings.Values.Where(h => h.OwnerId == n.HouseId && h.FormerOwnerId.Length > 0 && w.OfTheReach(h.FormerOwnerId) && !Worlds(w, d).Any(x => x.Id == h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal).ToList())
         {
             if (!reachWon && !allBack) { w.Log($"{h.Name} is ceded to {d.Name} at the peace."); if (h.IsPlanet) ceded.Add((h.Name, w.House(h.FormerOwnerId)?.Name ?? "")); h.FormerOwnerId = ""; if (h.IsPlanet) { Bump(w, WorldsCededCounter, n); Mark(w, "reach_world_ceded", n); } continue; }
             string back = h.FormerOwnerId; h.OwnerId = back; h.FormerOwnerId = ""; h.Unrest = Math.Min(100, h.Unrest + 5);
-            if (h.IsPlanet) Bump(w, WorldsReturnedCounter, n); w.Log($"{h.Name} is given back to {w.House(back)?.Name} at the peace.");
+            if (h.IsPlanet) { Bump(w, WorldsReturnedCounter, n); returned.Add((h.Name, back)); } w.Log($"{h.Name} is given back to {w.House(back)?.Name} at the peace.");
         }
         if (ceded.Count > 0) Presentation.Said.Keep(w, Presentation.Said.CededWorld, Presentation.Said.CededSays(ceded));
+        // the worlds that come back are said, to whoever they come back to (the playtest of 2026-12, W20: worlds "taken by them" were the old
+        // houses' again after the peace, and no brief said so)
+        if (returned.Count > 0 && w.Protagonist?.HouseId is { } me && w.OfTheReach(me))
+        {
+            var said = returned.GroupBy(x => x.to).OrderByDescending(g => g.Key == me).ThenBy(g => g.Key, StringComparer.Ordinal)
+                .Select(g => $"{SenateSystem.AndList(g.Select(x => x.world).ToList())} to {(g.Key == me ? "your house" : w.House(g.Key)?.Name ?? g.Key)}").ToList();
+            w.Tell(returned.Any(x => x.to == me) ? "good" : "info", $"At the peace with {d.Name} the worlds it held of the Reach's go back: {SenateSystem.AndList(said)}", "military", n.HouseId);
+        }
         // a nation that would rather buy than fight buys its worlds back at a peace it lost: the houses that hold them are paid, and the
         // player is asked (the offer waits two years)
         if (reachWon && !allBack && Buys(d)) foreach (var x in Worlds(w, d))

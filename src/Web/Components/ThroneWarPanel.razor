@@ -27,7 +27,7 @@
                 bool war = n.AtWar && n.WarOf.Length == 0, own = n.AtWar && n.WarOf.Length > 0;
                 string state = war ? $"At war with the Reach since year {n.WarSince}: the tally stands {n.ScoreReach} to {n.ScoreNation}, {NationSystem.Ahead(n.ScoreReach - n.ScoreNation)}"
                     : own ? $"At war with {w.House(n.WarOf)?.Name ?? "a house"} on its own account"
-                    : n.Subdued(w.Turn) ? "Pays tribute to the Reach" : $"At peace · {Counted.Hulls(n.Strength)} in the field";
+                    : n.Subdued(w.Turn) ? "Pays tribute to the Reach" : $"At peace · {Counted.Hulls(NationSystem.Hulls(w, n))} in the field";
                 <div class="thr-row" data-throne-nation="@nid">
                     <span class="thr-ic"><Icon Name="@(n.AtWar ? "crossed-sabres" : "world")" Tone="@(n.AtWar ? "ember" : "ivory")" Size="20" /></span>
                     <span class="thr-main"><b>@d.Name</b><small>@state</small></span>

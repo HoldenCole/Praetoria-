@@ -62,12 +62,12 @@
     },
     {
       "id": "the_triumph",
-      "title": "The Triumph",
-      "body": "The nation has sued for peace and will pay the Reach tribute for twenty years, and the Senate has named {self.house} as the house whose fleets won it. The Reach gives a triumph about once in a generation. The laurel is already made: the clerk of the chamber brings it in a plain box and sets it on your table. “The procession forms at the harbour,” the clerk says. “The chamber will stand for you. It only wants to be told when.”",
+      "title": "The Laurel of the War",
+      "body": "The nation has sued for peace and will pay the Reach tribute for twenty years, and the Senate has named {self.house} as the house whose fleets won it. The Reach gives the laurel of a war beyond about once in a generation: it is the house's, and no general's triumph. The laurel is already made: the clerk of the chamber brings it in a plain box and sets it on your table. “The procession forms at the harbour,” the clerk says. “The chamber will stand for you. It only wants to be told when.”",
       "choices": {
         "the_laurel": "Take the laurel and the procession, with the chamber on its feet.",
         "the_modest_general": "Decline the procession, and give the laurel to the fleet.",
-        "a_share_of_the_tribute": "Ask the chamber for a share of the tribute, as the price of the triumph."
+        "a_share_of_the_tribute": "Ask the chamber for a share of the tribute, as the price of the laurel."
       }
     },
     {
@@ -411,7 +411,7 @@
     {
       "id": "the_great_khan_is_dead",
       "title": "The Great Khan Is Dead",
-      "body": "The Great Khan of the Vashti is dead. The news came in with one trader and then with three more, each telling it differently. Your admiral has the only version that matters. “Whoever follows is a Khan of Khans again,” the admiral says, “first among raiders, unless the khanates raise another. The host goes home with one world, as it used to. What it took, it still holds. But nobody is holding the host.”",
+      "body": "The Great Khan of the Vashti is dead. The news came in with one trader and then with three more, each telling it differently. Your admiral has the only version that matters. “Whoever follows is a Khan of Khans again,” the admiral says, “first among raiders, unless the khanates raise another. The host goes home with one world, as it used to, and keeps whatever of the Reach it still holds. But nobody is holding the host.”",
       "choices": {
         "mark_it": "Have it noted in the house's records.",
         "give_thanks": "Let out a long breath, and sleep better tonight than in years."

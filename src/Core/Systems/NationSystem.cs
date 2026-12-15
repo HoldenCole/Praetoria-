@@ -75,6 +75,9 @@ public sealed partial class NationSystem
     public static int Bold(Nation n) => n.Boldness > 0 ? n.Boldness : 100;
     /// <summary>A number of years, or the long side of some odds, as this nation's boldness makes it: shorter for the bold, never under one.</summary>
     public static int ByBoldness(Nation n, int years) => Math.Max(1, (years * 100 + Bold(n) / 2) / Bold(n));
+    /// <summary>The hulls it has now. A nation on the map has its fleets, and they are counted as they stand, so the Beyond tab, The Navies and the
+    /// Command Deck give the same number after a battle (playtest I21); one off the map has the strength it keeps.</summary>
+    public static int Hulls(World w, Nation n) => n.OnMap && !n.Fallen ? FleetSystem.StrengthOf(w, n.HouseId) : n.Strength;
     /// <summary>Its full strength in this game, in hulls.</summary>
     public static int Full(Nation n, NationDef d) => Math.Max(2, (d.Strength * (n.Might > 0 ? n.Might : 100) + 50) / 100);
     /// <summary>Whether one of the great rules it: the nation is one host, begins wars itself, and comes to conquer (docs/BEYOND.md).</summary>
@@ -479,9 +482,9 @@ public sealed partial class NationSystem
             {
 top.Glory = Math.Min(12, top.Glory + 4); LegitimacyBook.Move(w, top, LegitimacyTriumph, LegitimacyBook.Beyond, "A war beyond the Reach won"); top.SphereInfluence["senate"] = top.SphereInfluence.GetValueOrDefault("senate") + InfluenceTriumph;
                 if (top.Id == mine) w.WorldFlags.Add("triumph");
-                CaesarSystem.Subdued(w, top);
-                w.Log(client ? $"{d.Name} is beaten, and is made a client of the Reach: its ruler keeps the chair and its worlds, and pays {Money.Credits(d.Tribute)} a year to the Reach and {Money.Show(ClientShare(d))} to {top.Name}, whose fleets won it, for as long as the treaty holds. The triumph is {top.Name}'s."
-                    : $"{d.Name} sues for peace and will pay the Reach {Money.Credits(d.Tribute)} a year for {SubduedTurns} years. The triumph is {top.Name}'s, whose fleets won it.");
+                // no victory to the general's name for it: the victories are the battles, each to the one who commanded the line (CaesarSystem.Victory)
+                w.Log(client ? $"{d.Name} is beaten, and is made a client of the Reach: its ruler keeps the chair and its worlds, and pays {Money.Credits(d.Tribute)} a year to the Reach and {Money.Show(ClientShare(d))} to {top.Name}, whose fleets won it, for as long as the treaty holds. The laurel of the war is {top.Name}'s."
+                    : $"{d.Name} sues for peace and will pay the Reach {Money.Credits(d.Tribute)} a year for {SubduedTurns} years. The laurel of the war is {top.Name}'s, whose fleets won it.");
             }
             else w.Log(client ? $"{d.Name} is beaten, and is made a client of the Reach: it pays {Money.Credits(d.Tribute)} a year for as long as the treaty holds." : $"{d.Name} sues for peace and will pay the Reach {Money.Credits(d.Tribute)} a year for {SubduedTurns} years.");
             if (n.OnMap) Bump(w, WonCounter, n);
@@ -564,6 +567,7 @@ top.Glory = Math.Min(12, top.Glory + 4); LegitimacyBook.Move(w, top, LegitimacyT
         foreach (var h in w.Houses.Keys.ToList()) { w.WorldCounters.Remove(WinsKey(h, n.Id)); w.WorldCounters.Remove(FoughtKey(h, n.Id)); }
         foreach (var f in Expeditions(w, n.Id).ToList()) GoHome(w, f, d, "is recalled: the war is over");
         FleetSystem.RefreshWarFlags(w);   // a war with a nation on the map ends the house's enmity with it (World.EnemiesOf)
+        FleetSystem.StandDown(w);   // and a battle joined with its fleets is not fought (the playtest of 2026-12, B7)
         FreeCompanySystem.Released(w);   // and a free company hired for it leaves at its peace (round 1, J-11)
     }
 

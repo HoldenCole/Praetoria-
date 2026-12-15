@@ -90,6 +90,24 @@ public sealed class CaesarSystem
         if (c.CareerTrack == "military" && c.CareerRank > 0) yield return ("rank in the service", c.CareerRank * 2);
     }
 
+    /// <summary>The sway at which a general's name is one the Senate watches (the General tab's "Names the Senate watches").</summary>
+    public const int WatchedSway = 30;
+    /// <summary>The generals the Senate watches: of the houses of the Reach, the three of most sway at <see cref="WatchedSway"/> or more, and
+    /// the general of <paramref name="mine"/> among them whatever their place, the most sway first. Only a house of the Reach can be recalled:
+    /// a nation's ruler beyond it, or a state that has left it, is not watched. Before, the player's own general was left out (the playtest of
+    /// 2026-12, W21: at sway 58, feared, the list named only Lucius Aurelian at 42, and the Senate recalled the player that year).</summary>
+    public static List<(House House, Character General, int Sway)> Watched(World w, House mine)
+    {
+        var all = w.Houses.Values.Where(h => !World.Outsider(h.Id) && PolitySystem.InReach(w, h.Id)).Select(h => (h, g: GeneralOf(w, h))).Where(x => x.g != null)
+            .Select(x => (House: x.h, General: x.g!, Sway: Sway(w, x.g!))).Where(x => x.Sway >= WatchedSway).ToList();
+        return all.Where(x => x.House.Id != mine.Id).OrderByDescending(x => x.Sway).ThenBy(x => x.House.Id, StringComparer.Ordinal).Take(3).Concat(all.Where(x => x.House.Id == mine.Id))
+            .OrderByDescending(x => x.Sway).ThenBy(x => x.House.Id, StringComparer.Ordinal).ToList();
+    }
+    /// <summary>The watched names in words: "You (sway 58, feared); Lucius Aurelian of House Aurelian (sway 42)".</summary>
+    public static string WatchedSays(World w, House mine) => string.Join("; ", Watched(w, mine).Select(x =>
+        (x.General.Id == w.ProtagonistId ? "You" : x.House.Id == mine.Id ? $"{x.General.Name}, your house's general" : $"{x.General.Name} of {x.House.Name}")
+        + $" (sway {x.Sway}{(x.Sway >= FearedSway ? ", feared" : "")}{(Triumphs(w, x.General) > 0 ? ", a triumph" : "")}{(w.Recalls.Any(r => r.HouseId == x.House.Id) ? ", under recall" : "")})"));
+
     /// <summary>The house's foremost commander: one of its own who commands a fleet, of its own or another's by service (docs/MILITARY.md,
     /// "A command by service"), by sway.</summary>
     public static Character? GeneralOf(World w, House? house)
@@ -100,16 +118,21 @@ public sealed class CaesarSystem
             .OrderByDescending(c => Sway(w, c)).ThenByDescending(c => Laurels(w, c)).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
     }
 
-    /// <summary>A battle won at home: the victor's crews take to the one who led them, and each commander has a victory to his name.</summary>
-    public static void Victory(World w, string winner, string loser, string systemId)
+    /// <summary>A battle won at home: the crews of each fleet in the line take to the admiral who led them, and the victory is the name of
+    /// the one who commanded the line (<paramref name="commanderId"/>, as the battle window, its record and the year's card name them; null:
+    /// the one who would lead the house's fleets there), once. Not every admiral in the line, nor the house's general elsewhere (the
+    /// playtest of 2026-12, B6 and I33: "Kessa Vane won a battle in command of a fleet. Dorn won a battle in command of a fleet." of one
+    /// battle under her flag).</summary>
+    public static void Victory(World w, string winner, string loser, string systemId, string? commanderId = null)
     {
-        var led = new HashSet<string>();
-        foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == winner && !f.Moving && f.SystemId == systemId && f.AdmiralId.Length > 0))
+        var line = w.Fleets.Values.Where(f => f.OwnerId == winner && !f.Moving && f.SystemId == systemId).OrderBy(f => f.Id, StringComparer.Ordinal).ToList();
+        foreach (var f in line.Where(f => f.AdmiralId.Length > 0))
         {
             var c = w.Char(f.AdmiralId); if (c is not { Alive: true }) continue;
-            Attach(w, f, c); f.Devotion = Math.Min(100, f.Devotion + (c.Flags.Contains(FleetSystem.FrontFlag) ? 12 : 6)); led.Add(c.Id);
+            Attach(w, f, c); f.Devotion = Math.Min(100, f.Devotion + (c.Flags.Contains(FleetSystem.FrontFlag) ? 12 : 6));
         }
-        foreach (var id in led) Won(w, id);
+        string id = commanderId ?? FleetSystem.Lead(w, line).C?.Id ?? "";
+        if (id.Length > 0 && w.Char(id) is { Alive: true } led) Won(w, led.Id);
         foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == loser && !f.Moving && f.SystemId == systemId)) f.Devotion = Math.Max(0, f.Devotion - 6);
     }
     /// <summary>A battle won beyond the Reach counts the same.</summary>
@@ -118,11 +141,6 @@ public sealed class CaesarSystem
         if (commander is not { Alive: true }) return;
         Attach(w, f, commander); f.Devotion = Math.Min(100, f.Devotion + (commander.Flags.Contains(FleetSystem.FrontFlag) ? 12 : 6));
         Won(w, commander.Id);
-    }
-    /// <summary>A nation brought to terms: two more to the name of the general of the house whose fleets won it.</summary>
-    public static void Subdued(World w, House house)
-    {
-        if (GeneralOf(w, house) is { } g) Won(w, g.Id, 2);
     }
     /// <summary>How long after a saga opens someone taking a command is credited with the service they had before it.</summary>
     public const int VeteranYears = 3;
@@ -659,12 +677,12 @@ public sealed class CaesarSystem
         var g = GeneralOf(w, house); var list = new List<(string, bool, string)>(); if (g == null) return list;
         var lacks = new List<string>();
         if (g.Skill("tactics") < GateTactics) lacks.Add($"tactics {g.Skill("tactics")} of {GateTactics}");
-        if (Victories(w, g) < GateVictories) lacks.Add($"{Victories(w, g)} of {GateVictories} battles won");
+        if (Victories(w, g) < GateVictories) lacks.Add($"{Counted.Of(Victories(w, g), "battle")} won in command, of the {GateVictories} it asks");   // not "6 of 7 battles won", a record of 7 fought (the playtest of 2026-12, I32)
         if (Triumphs(w, g) == 0) lacks.Add("no triumph");
         list.Add(("A commander of the first rank", lacks.Count == 0, lacks.Count == 0 ? $"tactics {g.Skill("tactics")}, {Victories(w, g)} battles won, {Counted.Triumphs(Triumphs(w, g))}" : string.Join(", ", lacks)));
         lacks = new List<string>();
         // "not a second triumph" only to one who has had a first (the QA pass of year 12: it was said of a general with none)
-        if (!Charms(w, g)) lacks.Add($"charisma {g.Skill("charisma")} of {GateCharisma}, no name the Reach has given, {(Triumphs(w, g) == 0 ? "no triumph" : "not a second triumph")}, and {Victories(w, g)} of {GateHeroVictories} battles won");
+        if (!Charms(w, g)) lacks.Add($"charisma {g.Skill("charisma")} of {GateCharisma}, no name the Reach has given, {(Triumphs(w, g) == 0 ? "no triumph" : "not a second triumph")}, and {Counted.Of(Victories(w, g), "battle")} won in command, of the {GateHeroVictories} it asks");
         if (DevotedHulls(w, g) < MarchHulls) lacks.Add($"{DevotedHulls(w, g)} of {MarchHulls} hulls would follow");
         if (house.Legitimacy < GateLegitimacy) lacks.Add($"the house's legitimacy is {house.Legitimacy} of {GateLegitimacy}");
         list.Add(("Loved", lacks.Count == 0, lacks.Count == 0 ? "by the crews, by the squares, and of a house that is respected" : string.Join(", ", lacks)));

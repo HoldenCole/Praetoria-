@@ -87,16 +87,20 @@ public static class TriumphSystem
         w.TriumphVotes.Add(new TriumphVote { CharacterId = g.Id, Name = g.Name, HouseId = house.Id, ProposerHouseId = proposer?.Id ?? "", Turn = w.Turn });
         w.Log($"The Senate votes {g.Name} of {house.Name} a triumph. It is had at the gate: {g.Name} must come home and lay the command down for a year to have it, or let it go and keep the fleet.");
         if (g.Id == w.ProtagonistId)
-            w.Tell("good", $"The Senate has voted you a triumph. It is had at the gate: come home and lay your command down for {Counted.Years(HomeYears)} to have it, or decline it and keep the fleet. Answer it this year, or it is taken as declined.", "military", g.Id);
+            w.Tell("good", $"The Senate has voted you a triumph. It is had at the gate: come home and lay your command down until the end of year {w.Turn + HomeYears} to have it, or decline it and keep the fleet. Answer it this year, or it is taken as declined.", "military", g.Id);
         Prune(w);
     }
 
+    /// <summary>The year a general home for the triumph takes the command up again at the end of: the year after the vote, however late in
+    /// it the triumph is answered, as a general of another house who answers at the vote has it (the playtest of 2026-12, I37: "lay your
+    /// command down for 1 year" became "until the end of year 17", two years from the year 16 it was answered in).</summary>
+    public static int HomeUntilFor(World w, TriumphVote t) => Math.Max(w.Turn, t.Turn + HomeYears);
     /// <summary>What it would mean to come home, said before it is chosen.</summary>
     public static string HomeSays(World w, Character g)
     {
         var fleets = w.Fleets.Values.Where(f => f.AdmiralId == g.Id).OrderBy(f => f.Id, StringComparer.Ordinal).ToList();
         string laid = fleets.Count == 0 ? "You command nothing now, so nothing is laid down."
-            : $"You lay the command down until the end of year {w.Turn + HomeYears}: " + string.Join("; ", fleets.Select(f => $"{f.Name} waits {(FleetSystem.CaptainOf(w, f) is { } cap ? "under its captain, " + cap.Name : "with nobody in command")}")) + ". The crews' regard for you does not fade meanwhile, and you take the command up again when the year is out if it is still yours.";
+            : $"You lay the command down until the end of year {(Waiting(w, g.Id) is { } wt ? HomeUntilFor(w, wt) : w.Turn + HomeYears)}: " + string.Join("; ", fleets.Select(f => $"{f.Name} waits {(FleetSystem.CaptainOf(w, f) is { } cap ? "under its captain, " + cap.Name : "with nobody in command")}")) + ". The crews' regard for you does not fade meanwhile, and you take the command up again when the year is out if it is still yours.";
         return $"The house gains 6 legitimacy and glory, the crews march behind you and think the more of you for it, and it counts toward the first rank. {laid} Home, you may stand for office in person.";
     }
     public static string KeepSays => "You keep the fleet, and nothing is given: no triumph is counted, and the victories that earned it have had their answer. It is your own choice, and the Senate takes no offence.";
@@ -117,7 +121,7 @@ public static class TriumphSystem
         var g = w.Char(t.CharacterId); var house = w.House(t.HouseId); var mine = w.Protagonist?.HouseId;
         if (g is not { Alive: true } || house == null) { t.Choice = Void; t.Done = true; return; }
         caesar.TriumphVoted(w, house, w.House(t.ProposerHouseId), passed: true, atTheGate: g);
-        t.Choice = Home; t.Why = why; t.HomeSince = w.Turn; t.HomeUntil = w.Turn + HomeYears;
+        t.Choice = Home; t.Why = why; t.HomeSince = w.Turn; t.HomeUntil = HomeUntilFor(w, t);
         var laid = w.Fleets.Values.Where(f => f.AdmiralId == g.Id).OrderBy(f => f.Id, StringComparer.Ordinal).ToList();
         foreach (var f in laid) { t.FleetIds.Add(f.Id); f.AdmiralId = ""; }
         FleetSystem.RefreshAdmiralFlags(w);

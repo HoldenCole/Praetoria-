@@ -9,9 +9,8 @@
     var recall = w.Recalls.FirstOrDefault(r => r.HouseId == house.Id); var cw = w.CivilWar;
     bool atTheGate = TriumphSystem.HomeFor(w, house.Id).Count > 0;   /* one of the house is home for a triumph (docs/CAESAR.md) */
     var fleets = w.Fleets.Values.Where(f => (f.OwnerId == house.Id && !f.Office || ServiceSystem.CommandedBy(w, f, house.Id)) && f.AdmiralId.Length > 0).OrderByDescending(f => f.Devotion).ThenBy(f => f.Id, StringComparer.Ordinal).ToList();   /* and those one of the house commands by service (docs/MILITARY.md) */
-    /* only a house of the Reach can be recalled: a nation's ruler beyond it, or a state that has left it, is not watched here */
-    var watched = w.Houses.Values.Where(h => h.Id != house.Id && !World.Outsider(h.Id) && PolitySystem.InReach(w, h.Id)).Select(h => (h, g: CaesarSystem.GeneralOf(w, h))).Where(x => x.g != null && CaesarSystem.Sway(w, x.g) >= 30)
-        .OrderByDescending(x => CaesarSystem.Sway(w, x.g!)).ThenBy(x => x.h.Id, StringComparer.Ordinal).Take(3).ToList();
+    /* the generals the Senate watches, the house's own among them (CaesarSystem.Watched) */
+    var watched = CaesarSystem.Watched(w, house);
     string? noTriumph = w.IsImperium ? null : new ProposeMotionCommand(pid, "triumph", house.Id, G.Turn.Senate).Refusal(G.Ctx);
     string? noCross = new CaesarCommand(pid, CaesarCommand.Cross, "", cz).Refusal(G.Ctx);
     string Mine(string? t) => t == null || general == null || !mineIsMe ? t ?? "" : t.Replace(general.Name + " has not", "you have not").Replace(general.Name + " has", "you have").Replace(general.Name + " is", "you are").Replace("follow " + general.Name, "follow you");
@@ -20,7 +19,7 @@
     string generalLine = general == null ? "" : (mineIsMe ? "You are the house's general. " : general.Name + " is the house's general. " + (hulls > 0 ? "It is " + general.Name + "'s name the crews know. " : ""))   /* the crews' word only when some follow (the QA pass of year 12) */
         + (swayWhy.Length > 0 ? Cap(swayWhy) + ". " : "No victories yet. ") + "At " + CaesarSystem.RecallSway + " the Senate may order " + (mineIsMe ? "you" : general != null ? Pronoun.Him(general) : "them") + " home.";
     string crewsLine = Counted.Hulls(hulls) + " would follow " + who + " before the house" + (triumphs > 0 ? " · " + Counted.Triumphs(triumphs) + "" : "") + ". A triumph asks " + CaesarSystem.TriumphLaurels + " victories since the last: " + whose + " count is";
-    string watchedLine = string.Join("; ", watched.Select(x => x.g!.Name + " of " + x.h.Name + " (sway " + CaesarSystem.Sway(w, x.g) + (CaesarSystem.Triumphs(w, x.g) > 0 ? ", a triumph" : "") + (w.Recalls.Any(r => r.HouseId == x.h.Id) ? ", under recall" : "") + ")"));
+    string watchedLine = CaesarSystem.WatchedSays(w, house);
     var troubles = CaesarSystem.Troubles(w); var gates = CaesarSystem.Gates(w, house);
     string republic = troubles.Count == 0 ? "sound" : troubles.Count < CaesarSystem.TroubledAt ? "uneasy" : "troubled";
     string republicLine = troubles.Count == 0 ? "Nothing is wrong that the Senate cannot manage. A general who marched now would be marching on a Republic its houses will defend."

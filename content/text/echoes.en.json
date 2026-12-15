@@ -134,7 +134,8 @@
         "accept_peace": "Accept, and ask nothing more. Let both sides light their lamps.",
         "demand_tribute": "Name a price: the tribute the war's score says {envoy.house} owes.",
         "demand_world": "Name a world. {envoy.house} gives it up, and the war ends.",
-        "refuse_terms": "Send {envoy.him} back with nothing. The war is not finished."
+        "refuse_terms": "Send {envoy.him} back with nothing. The war is not finished.",
+        "send_home": "Thank {envoy.first} for coming, and send {envoy.him} home with no terms asked."
       }
     },
     {
