@@ -347,7 +347,7 @@ public class R2HousesLTests
         Assert.InRange(fall, Patronage.FallLeast, Patronage.FallMost);
         string says = Patronage.Says(w, corwin, world, Content.Holdings);
         Assert.Contains($"thinks {fall} the less of you for so great a gift", says);
-        Assert.Contains($"your house owes {corwin.Name} a favour, called in as a vote at its next motion (You, Promises)", says);
+        Assert.Contains($"your house owes {corwin.Name} a favour, which it calls in as your vote on the next motion it moves that does not strike at your house, or, short of coin with no motion of its own before the Senate, as {Money.Credits(WealthSystem.FavourCredits)} (You, Promises)", says);   // round 4: every way it is called in, as the Promises and the asking say it
         Assert.Contains($"you hold the world under {corwin.Name} for {Counted.Years(Patronage.HeldYears)}", says);
         Assert.True(new CommandExecutor().TryExecute(new PetitionFiefCommand("self", "", Content.Holdings), ctx));
         Assert.Equal("vega", world.OwnerId);

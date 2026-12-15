@@ -560,6 +560,11 @@ public sealed partial class HouseholdSystem
                     var line = first.Clone(); line.Credits -= draw;
                     list.Add(($"{StewardLead}{NextVerb(did)}", line)); done.Add(did); purse -= draw;
                     foreach (var r in Resource.All) shift.Add(r, -line.Get(r));
+                    // a work begun as the year ends pays its next share as the new year opens, with every other site's (ProjectSystem.Tick):
+                    // foretold with the sites, after the steward has acted (round 4, the dynast: "begin Helium Skimmers on The Spire −800",
+                    // and then "the building sites took more than foretold −800")
+                    var second = new Resources(); foreach (var r in Resource.All) second.Set(r, Math.Max(0, Math.Min(first.Get(r), cost.Get(r) - first.Get(r))));
+                    if (!second.IsEmpty()) list.Add(($"{SecondShare(did)}, its second share as the year turns", second));
                     found = true; break;
                 }
             }
@@ -581,6 +586,9 @@ public sealed partial class HouseholdSystem
         return $"The treasury holds {Money.Held(house.Treasury)}, too little to begin anything and keep the steward's reserve of {Money.Show(d.Reserve)}, so {holder.Name} begins nothing. "
              + $"Your own purse holds {Money.Show(head.Purse)}. With leave to draw on it, {Pronoun.He(holder)} would {NextVerb(with.next)}, drawing {Money.Show(with.draw)} from it.";
     }
+    /// <summary>How the second share of a work the steward begins is named among the year's outgoings: with the building sites
+    /// (TurnStages.ForetoldPartOf).</summary>
+    private static string SecondShare(string did) => did.StartsWith("began ", StringComparison.Ordinal) ? "building " + did[6..] : did.StartsWith("enlarged ", StringComparison.Ordinal) ? "building the enlargement of " + did[9..] : "building " + did;
     private static string NextVerb(string did) => did.StartsWith("began ", StringComparison.Ordinal) ? "begin " + did[6..] : did.StartsWith("enlarged ", StringComparison.Ordinal) ? "enlarge " + did[9..] : did;
 
     /// <summary>The cheapest thing the steward could begin but for the reserve: the treasury could pay for it, and only the reserve the

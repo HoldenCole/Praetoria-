@@ -1237,7 +1237,7 @@ settled where: 14 in seeds 1 to 8 where there had been 16, seed 4 down from two 
 
 Every house's goods, men and clout in store are counted at what they would fetch it (`Wealth.FetchOf`): a good at the merchants'
 price less its spread, under an edict's ceiling; half that under the Senate's embargo, which is what the factors give; men at what they
-are hired out for (the market's price less the brokers' cut); clout at what the brokers give for it. The Houses table, the house's
+are hired out for (the market's price less the brokers' cut, and less again for the men already on their hands, as "Hire out" pays); clout at what the brokers give for it. The Houses table, the house's
 worth, its rank and the Ledger's worth read this one figure, and the worth's tooltip says the rule (`Wealth.FetchRule`).
 
 ### One price a unit, between houses
@@ -1273,8 +1273,9 @@ or a dowry.
 
 "Ask for a world" still costs three influence and the regard the petition needs. What is given costs more (`Patronage`,
 `src/Core/Systems/Patronage.cs`): the granting head thinks the less of you by the gift's worth (a point for every part in the hundred of
-what the granting house is worth, 5 at the least and 30 at the most); your house owes the granting house a favour, called in as a vote
-at its next motion (You, Promises); and you hold the world under the granting house for ten years, on a province's terms: its customary
+what the granting house is worth, 5 at the least and 30 at the most); your house owes the granting house a favour, which it calls in as your
+vote on the next motion it moves that does not strike at your house, or, short of coin with no motion of its own, as 1,500 credits (You,
+Promises, which say the same; `WealthSystem.CalledInSays`); and you hold the world under the granting house for ten years, on a province's terms: its customary
 dues each year, a line in both houses' books ("dues to House Corwin for Corwin's Lesser"). A war between the two ends that. The confirm
 says all of it before you ask. Kept on the world as `HeldUnderId` and `HeldUnderUntil`.
 

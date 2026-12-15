@@ -814,7 +814,7 @@ public sealed class DealingsSystem
             if (w.Turn - w.Counter(WealthSystem.FavourKey(me.Id, to.Id)) < 1 || to.Treasury.Credits >= CallsCoinAt || w.Motions.Any(m => m.Open && m.ProposerHouseId == to.Id)) continue;
             w.WorldCounters[CalledKey(me.Id, to.Id)] = w.Turn; Count(w, CoinCallsKey);
             int lent = WealthSystem.LentFor(w, me.Id, to.Id), gifted = WealthSystem.GiftedFor(w, me.Id, to.Id);
-            w.Tell("warn", $"{head.Name} of {to.Name} calls in the favour you owe: the house is short of coin, and asks {Money.Credits(WealthSystem.CoinCall(w, me.Id, to.Id))}{(gifted > 0 ? $", a quarter of the {Money.Credits(gifted)} it gave as a gift" : lent > 0 ? $", the {Money.Credits(lent)} it gave and a quarter again, as was said when you took it" : ", as was said when you took it")}. Pay it or refuse it on its page; unanswered by the year's end, it is taken as refused.", "houses", to.Id);
+            w.Tell("warn", $"{head.Name} of {to.Name} calls in the favour you owe: the house is short of coin, and asks {Money.Credits(WealthSystem.CoinCall(w, me.Id, to.Id))}{(gifted > 0 ? $", a quarter of the {Money.Credits(gifted)} it gave as a gift" : lent > 0 ? $", the {Money.Credits(lent)} it gave and a quarter again, as was said when you took it" : ", what a favour owed is called in for by a house short of coin")}. Pay it or refuse it on its page; unanswered by the year's end, it is taken as refused.", "houses", to.Id);
         }
     }
 

@@ -1,5 +1,6 @@
 using Praetoria.Core.Data;
 using Praetoria.Core.Systems;
+using Praetoria.Core.State;
 
 namespace Praetoria.Core.Commands;
 
@@ -40,6 +41,7 @@ public sealed class TownHouseCommand : ICommand
     public TownHouseCommand(string actorId, string personId, bool fromPurse) { ActorId = actorId; _personId = personId; _fromPurse = fromPurse; }
     public string ActorId { get; }
     public string Describe() => $"town house {_personId}{(_fromPurse ? " from the purse" : "")}";
+    public string Said(World w) => $"buy a town house for {w.Char(_personId)?.Name ?? "one of the house"}{(_fromPurse ? " from your purse" : "")}";
     public string? Refusal(CommandContext ctx) => WealthSystem.TownHouseRefusal(ctx.World, ctx.World.Char(ActorId), ctx.World.Char(_personId), _fromPurse);
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
     public void Execute(CommandContext ctx) { var w = ctx.World; WealthSystem.BuyTownHouse(w, w.Char(ActorId)!, w.Char(_personId)!, _fromPurse); }

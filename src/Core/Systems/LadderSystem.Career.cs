@@ -89,7 +89,7 @@ public static partial class LadderSystem
     {
         var house = w.House(p.HouseId);
         if (house == null || !PolitySystem.InReach(w, house.Id)) return ("Your house is not of the Reach, so it has no seat in the Senate and owes it no senator's year.", "outside");
-        if (!OrderSystem.Seated(w, house)) return ($"Your house has no seat in the Senate, so it owes no senator's year. A seat comes by {SenateSystem.VoiceNeeds(w, titles, careers)} (Senate › Orders).", "unseated");
+        if (!OrderSystem.Seated(w, house)) return ($"Your house votes with its seats, but has no voice in the Senate: it may not move a motion, and owes no senator's year. A voice comes by {SenateSystem.VoiceNeeds(w, titles, careers)} (Senate › Orders).", "unseated");   // its seats are counted in every vote; the voice is the door (round 4: "no seat" beside "1/108 Your seats")
         // under a throne no senator's year is asked: the seat votes, and the throne confirms or strikes what the chamber carries (round 3: "The
         // Senate has not yet sat" in year V)
         if (w.IsImperium) return ("Under the throne your seat owes no senator's year: it votes on the motions before the chamber, and the throne confirms or strikes what the chamber carries (Senate › Chamber).", "throne");

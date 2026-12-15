@@ -34,13 +34,13 @@ public static class HouseValue
     /// the exchanges do not take (clout, men) is worth what the ledger says it is.</summary>
     public static SaleWorth Of(World w, TradeRules t, string houseId, Resources houseNet, Resources added, HoldingCatalog? holdings = null)
     {
-        double worth = added.Coin / (double)Money.PerUnit, market = Economy.WorthOf(w, added); var says = new List<string>(); string flood = ""; var share = new Dictionary<string, double>();
+        double worth = added.Coin / (double)Money.PerUnit, market = Economy.WorthOf(w, added); var says = new List<string>(); string flood = ""; int coin = 0; var share = new Dictionary<string, double>();
         void Share(string r, double v, int a) { double at = Economy.WorthOf(w, r); if (a != 0 && at > 0) share[r] = v / a / at; }
         bool embargoed = SenateSystem.Embargoed(w, houseId);
         foreach (var r in Resource.All)
         {
             int a = added.Get(r); if (a == 0) continue;
-            if (r == Resource.Credits) { worth += a; continue; }
+            if (r == Resource.Credits) { worth += a; coin = a; continue; }   // the keep said, so the figures add (round 4, the newcomer: "3 helium-3 at 316", and 100 less than 3 × 316)
             var d = t.Market.Good(r); var g = w.Market?.Good(r);
             if (d == null || g == null || t.Market.Goods.Count == 0) { worth += a * Economy.WorthOf(w, r); continue; }
             int net = houseNet.Get(r);
@@ -70,6 +70,8 @@ public static class HouseValue
             }
             worth += v; Share(r, v, a);
         }
+        // the coin said too, last, so the figures add (round 4, the newcomer: "3 helium-3 at 316 a unit", and the year 100 less than 3 × 316)
+        if (coin < 0) says.Add($"less the {Money.Credits(-coin)} it costs a year"); else if (coin > 0) says.Add($"{(says.Count > 0 ? "and " : "")}{Money.Credits(coin)} in coin");
         return new SaleWorth(worth, market, flood, string.Join("; ", says)) { Share = share };
     }
 

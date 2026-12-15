@@ -1411,6 +1411,9 @@ from `Lead`, so they agree; with no commander in the line the side is led by "th
 - **The year ahead counts the slips.** Hulls the yards will launch as the year turns are kept from that turn, so their keep is a line
   of the year ahead: "2 frigates from the slips at Aurelia Prime" (`FleetSystem.Launching`, `Economy.FleetLines`). Laying down hulls
   moves the forecast, and the turn no longer books "The fleets cost more than foretold" for them.
+- **The year ahead counts the levies.** In a war, the levies the provinces of the house's worlds will send as the year turns are
+  kept from that turn, so each is a line of the year ahead by the name it will bear, and their fuel is in the fuel line
+  (`ProvinceSystem.LeviesComing`, `Economy.FleetLines`). The first year of a war no longer books "The fleets cost more than foretold".
 - **Prizes are the house's.** Hulls taken by prize crews go to the house's own largest fleet there, never a company's or a levy's;
   with none there they crew a squadron of their own at readiness 40 (`TakePrizes`). A company's pay does not rise on a prize.
 

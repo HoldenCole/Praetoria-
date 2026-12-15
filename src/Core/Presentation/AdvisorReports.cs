@@ -29,7 +29,9 @@ public static class AdvisorReports
 {
     /// <param name="ahead">The year ahead of the player's house, the top bar's figures, where the caller has it; without it the
     /// marshal reckons the same helium-3 from the ledger and the fleets' fuel.</param>
-    public static IReadOnlyList<AdvisorReport> Build(World w, ContentDatabase content, YearAhead? ahead = null)
+    /// <param name="economy">The year's economy, where the caller has it: the steward's rank in wealth is then the House header's,
+    /// the house's worth as it stands now against the others' as the year opened (round 4, the newcomer: "27th in wealth" beside "8th Richest").</param>
+    public static IReadOnlyList<AdvisorReport> Build(World w, ContentDatabase content, YearAhead? ahead = null, Economy? economy = null)
     {
         var list = new List<AdvisorReport>();
         var p = w.Protagonist; var house = p != null ? w.House(p.HouseId) : null;
@@ -57,7 +59,7 @@ public static class AdvisorReports
             : w.Sieges.Values.Any(s => w.Holding(s.HoldingId)?.OwnerId == house.Id) ? "A world of ours is under blockade, and only half its yield gets through to us."
             : house.Debt > 0 ? $"We owe {Money.Credits(house.Debt)}{(house.LenderId.Length > 0 ? $" to the bank of {w.House(house.LenderId)?.Name}" : "")}, and {(EdictSystem.Stay(w) is { } stay ? $"nothing falls due while {EdictSystem.Lower(stay.Name)} stands, until year {stay.Until}" : "the instalments fall due each year")}. We have {Money.Held(t)} credits banked."
             : w.HoldingsOf(house.Id).Any(h => h.IsPlanet && h.Prosperity < 35) ? $"{w.HoldingsOf(house.Id).Where(h => h.IsPlanet && h.Prosperity < 35).OrderBy(h => h.Prosperity).First().Name} is in a poor way, and money spent there would lift it. We have {Money.Held(t)} credits banked."
-            : $"The domain yields. We have {Money.Held(t)} credits banked, {t.Materials} materials and {t.Manpower} manpower, and stand {OverTime.Ordinal(Wealth.RankOf(w, house.Id))} in wealth among {TheHouses.Count(w)} houses. {(house.TaxPolicy switch { "harsh" => "We take harsh dues.", "lenient" => "We take lenient dues.", _ => "We take the customary dues." })}";
+            : $"The domain yields. We have {Money.Held(t)} credits banked, {t.Materials} materials and {t.Manpower} manpower, and stand {OverTime.Ordinal(OverTime.WorthNow(w, content, economy).Rank)} in wealth among {TheHouses.Count(w)} houses. {(house.TaxPolicy switch { "harsh" => "We take harsh dues.", "lenient" => "We take lenient dues.", _ => "We take the customary dues." })}";
         list.Add(new AdvisorReport("Steward", steward?.Name, stewardLine, t.Credits < 5) { Role = HouseholdSystem.Steward, Vacant = house.Duty(HouseholdSystem.Steward) == null, AdvisorId = steward?.Id, Urgent = t.Credits < 0 || (upkeepHint > 0 && t.Credits < 5) });
 
         // Admiral — from intel, not truth (GDD §19 mixed visibility)

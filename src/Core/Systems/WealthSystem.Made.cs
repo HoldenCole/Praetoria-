@@ -382,6 +382,11 @@ public static partial class WealthSystem
     public static string CoinCallWhy(World w, string owerHouseId, string toHouseId, bool owerIsYou) =>
         GiftedFor(w, owerHouseId, toHouseId) is > 0 and var gift ? $", a quarter of the {Money.Credits(gift)} {(owerIsYou ? "it" : "your house")} gave as a gift"
         : LentFor(w, owerHouseId, toHouseId) is > 0 and var lent ? $", the {Money.Credits(lent)} {(owerIsYou ? "it" : "your house")} gave and a quarter again" : "";
+    /// <summary>Every way a favour your house owes is called in, after "which it calls in": said the same on the confirm that takes it,
+    /// in the Promises and when it is called (round 4, the newcomer: the petition's confirm said only "a vote at its next motion", and a
+    /// year later the house asked 1,500 credits "as was said when you took it").</summary>
+    public static string CalledInSays(string coin) =>
+        $"as your vote on the next motion it moves that does not strike at your house, or, short of coin with no motion of its own before the Senate, as {coin}";
     /// <summary>The coin call in words, as the asking states it beforehand.</summary>
     public static string CoinCallSays(int lent) => lent > 0
         ? $"{Money.Credits(CoinCallOf(lent))}, which is what it gave and a quarter again, and no more"

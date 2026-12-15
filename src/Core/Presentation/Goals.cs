@@ -152,16 +152,16 @@ public static class Goals
         {
             case "the_new_man":
             {
-                title = "Win a seat in the Senate";
-                why = "A new name sits in the Senate only by one of its four doors. For a house of commerce the door is the census: be notable in commerce, and pay its fee.";
+                title = "Win a voice in the Senate";
+                why = "A new name is heard in the Senate only by one of its four doors. For a house of commerce the door is the census: be notable in commerce, and pay its fee.";
                 bool seated = OrderSystem.Seated(w, house); string? door = OrderSystem.Door(w, house);
                 int standing = house.Order(OrderSystem.Commerce);
                 steps.Add(new GoalStep("Make the house notable in commerce", seated || OrderSystem.Tier(house, OrderSystem.Commerce) >= 1,
                     $"Its standing in commerce is {standing} of the {OrderSystem.NotableAt} the census asks, as counted at the end of each year. Ventures, companies and paper on the Exchange raise it.", "exchange"));
                 steps.Add(new GoalStep($"Put {Money.Credits(OrderSystem.CensusFee)} by for the census", seated || house.Treasury.Credits >= OrderSystem.CensusFee,
                     $"The treasury holds {Money.HeldCredits(house.Treasury)}.", "house:ledger"));
-                steps.Add(new GoalStep("Enrol at the census and take the seat", seated,
-                    seated ? $"The house sits in the Senate by {door}." : "The census is under Senate, Orders.", "senate:orders"));
+                steps.Add(new GoalStep("Enrol at the census and win the voice", seated,
+                    seated ? $"The house has a voice in the Senate by {door}." : "The census is under Senate, Orders.", "senate:orders"));
                 break;
             }
             case "the_old_lion":

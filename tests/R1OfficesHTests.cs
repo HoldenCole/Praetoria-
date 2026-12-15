@@ -147,7 +147,7 @@ public class R1OfficesHTests
         mine.Title = Praetoria.Core.Progression.Title.Knight; mine.Enrolled = false; mine.Orders.Clear(); me.CareerTrack = "military";
         Assert.False(OrderSystem.Seated(w, mine));
         var none = LadderSystem.SeatLine(w, Content.Titles, Content.Careers, me);
-        Assert.Equal("unseated", none.State); Assert.Contains("no seat in the Senate", none.Says); Assert.Contains("Senate › Orders", none.Says);
+        Assert.Equal("unseated", none.State); Assert.Contains("no voice in the Senate", none.Says); Assert.Contains("votes with its seats", none.Says);   // round 4: the voice is the door, the seats are the votes Assert.Contains("Senate › Orders", none.Says);
     }
 
     // ---------------- H-03: a routine chore kept every year as last year ----------------

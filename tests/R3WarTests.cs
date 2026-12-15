@@ -443,7 +443,7 @@ public class R3WarTests
         Assert.Equal(FreeCompanySystem.Price(d, c, d.Hulls), FreeCompanySystem.Price(d, c, d.Hulls + 2));
         Assert.True(FreeCompanySystem.Price(d, c, d.Hulls - 1) < FreeCompanySystem.Price(d, c, d.Hulls));
         string terms = FreeCompanySystem.Terms(w, d, c);
-        Assert.Contains($"{Money.Show(FreeCompanySystem.PerHull(d))} a hull, up to its full strength of {Counted.Hulls(d.Hulls)}", terms);
+        Assert.Contains($"{Money.Show(d.Price)} a year at its full strength of {Counted.Hulls(d.Hulls)}, a hull's share of that less for each hull it lacks", terms);   // round 4: the full price, never a hull's rounded share times the hulls
         Assert.Contains("It leaves at the peace with " + foe.Name, terms);
         mine.Treasury.Credits = 100_000; FreeCompanySystem.Hire(w, d, c, mine);
         var f = w.Fleets[c.FleetId]; f.Ships["frigate"] = f.Ships.GetValueOrDefault("frigate") + 2; f.Recount();

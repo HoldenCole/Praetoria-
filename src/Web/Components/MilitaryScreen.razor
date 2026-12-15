@@ -108,7 +108,7 @@
         storyTone = warAbroad.ScoreReach >= warAbroad.ScoreNation ? "warn" : "bad";
     }
     else if (threat != null && threat.Jumps <= 2) { story = $"{threat.Says} You have {ours}."; storyTone = "warn"; }
-    else { story = $"At peace. Your {Counted.Hulls(ours)} in commission{laidSays} {(ours == 1 && laidHulls == 0 ? "makes" : "make")} the {Ordinal(navyRank)} navy of {navies}" + (anyDanger ? $"; the nearest hostile sail is {danger.j.d} jumps off." : "; nothing hostile sails within three jumps of your worlds."); storyTone = "good"; }
+    else { story = $"At peace. Your {Counted.Hulls(ours)} in commission{laidSays} {(ours == 1 && laidHulls == 0 ? "makes" : "make")} the {Ordinal(navyRank)} navy of {navies}" + (anyDanger ? $"; the nearest foe is {danger.j.d} jumps off." : "; no foe sails within three jumps of your worlds."); storyTone = "good"; }
     if (!dry && m.Fleets.Count > 0 && firstBattle == null && ours > 0 && (avgLoyal < 40 || avgSupply < 50 || avgReady < 50)) { story += avgLoyal < 40 ? " The crews are wavering." : avgSupply < 50 ? " The fleets are short of supply." : " The fleets are not ready to fight."; }
     string condition = m.Fleets.Count == 0 ? "No fleet" : avgLoyal < 30 ? "Will not sail" : avgSupply < 40 ? "Short of supply" : avgReady < 50 ? "Not ready" : avgLoyal < 50 ? "Wavering" : "Ready";
     string conditionTone = condition == "Ready" ? "good" : condition is "Wavering" or "Not ready" ? "warn" : "bad";
@@ -156,7 +156,7 @@
         <Facts>
             <span class="@conditionTone" title="@($"[heart-beats] {condition}\nReadiness {avgReady}, loyalty {avgLoyal}, supply {avgSupply} on average.")"><Icon Name="checked-shield" Tone="ivory" Size="16" />@condition</span>
             <span class="@(m.Wars.Count > 0 || warAbroad != null ? "bad" : "")" title="The wars your house is in and how each stands. At peace, the house whose head thinks worst of yours.@(abroadTip + (coldest != null && m.Wars.Count == 0 ? $"\n{coldest.Name} thinks worst of you ({Signed(RegardOf(coldest.Id))})" : ""))"><Icon Name="@(m.Wars.Count > 0 ? "crossed-sabres" : "dove")" Tone="ivory" Size="16" />@(m.Wars.Count == 0 ? (warAbroad != null ? "War beyond the Reach" : "At peace") : m.Wars.Count == 1 ? "At war with " + m.Wars[0].EnemyName : Counted.Wars(m.Wars.Count))</span>
-            <span class="@(threat == null ? "" : threat.Jumps <= 1 ? "bad" : "warn")" title="@(threat == null ? "Nothing hostile sails within three jumps of your worlds, as your captains report." : threat.Says + "\nThe largest hostile force within three jumps of your worlds: raiders, a house you are at war with, or a host from beyond, its hulls as your captains report them.")"><Icon Name="@(threat != null ? "threat" : "checked-shield")" Tone="@(threat != null ? "ember" : "good")" Size="16" />@(threat?.Short ?? "Nothing hostile near")</span>
+            <span class="@(threat == null ? "" : threat.Jumps <= 1 ? "bad" : "warn")" title="@(threat == null ? "No foe sails within three jumps of your worlds, as your captains report: no raider, and no fleet of a house at war with yours." : threat.Says + "\nThe largest force of your foes within three jumps of your worlds: raiders, a house you are at war with, or a host from beyond, its hulls as your captains report them.")"><Icon Name="@(threat != null ? "threat" : "checked-shield")" Tone="@(threat != null ? "ember" : "good")" Size="16" />@(threat?.Short ?? "No foe near")</span>
         </Facts>
     </WindowHeader>
     <Tabs Items="tabs" Active="@_view" OnPick="Pick" Class="mil-tabs" />
@@ -533,8 +533,8 @@
     else if (_view == "near")
     {
         string nearStory = near.Count == 0 ? "Nothing sails within three jumps of your worlds. Your captains report other houses' fleets here as they come near."
-            : anyDanger ? $"{Who(danger.f!)}: {Counted.Hulls(danger.f!.Strength)} {JumpWord(danger.j.d)} {danger.j.from}, the nearest hostile sail of {Counted.Fleets(near.Count)} within three jumps. You have {ours}."
-            : $"{Counted.Fleets(near.Count)} within three jumps of your worlds, and none of them hostile. Yours is the {Ordinal(navyRank)} navy of {navies}.";
+            : anyDanger ? $"{Who(danger.f!)}: {Counted.Hulls(danger.f!.Strength)} {JumpWord(danger.j.d)} {danger.j.from}, the nearest foe of {Counted.Fleets(near.Count)} within three jumps. You have {ours}."
+            : $"{Counted.Fleets(near.Count)} within three jumps of your worlds, and none of them a foe: no raider, and no house at war with yours. Yours is the {Ordinal(navyRank)} navy of {navies}.";
         @Lede("near", nearStory, anyDanger && danger.j.d <= 1 ? "bad" : anyDanger ? "warn" : "")
         <Section Title="The plot" Info="Where yours are, and what is near them: every system within three jumps of your worlds, its lanes and who holds it, your supply, your fleets with their hulls, and every other fleet as your captains report it. A front is a lane between your world and an enemy's.">
             <Right><span>@(focus.Count) systems</span></Right>
@@ -577,12 +577,12 @@
                 </svg>
                 <div class="plot-legend">
                     <span><i class="lg node mine"></i>your worlds</span><span><i class="lg supply"></i>in supply</span><span><i class="lg fleet mine"></i>your fleets, with hulls</span>
-                    <span><i class="lg fleet enemy"></i>hostile</span><span><i class="lg fleet other"></i>other houses' fleets</span>@if (enemies.Count > 0) { <span><i class="lg front"></i>a front</span> }<span class="ui-mute">drawn to three jumps from your worlds</span>
+                    <span><i class="lg fleet enemy"></i>a foe: raiders, or a house at war with yours</span><span><i class="lg fleet other"></i>other houses' fleets</span>@if (enemies.Count > 0) { <span><i class="lg front"></i>a front</span> }<span class="ui-mute">drawn to three jumps from your worlds</span>
                 </div>
             </div>
             </ChildContent>
         </Section>
-        <Section Title="What is near" Count="@near.Count.ToString()" Info="Every fleet within three jumps of your worlds, hostile first, as your captains report it: a figure with ~ is a guess. To you is what its house's head thinks of you, from −100 to +100."
+        <Section Title="What is near" Count="@near.Count.ToString()" Info="Every fleet within three jumps of your worlds, your foes first (raiders, and the fleets of houses at war with yours), as your captains report it: a figure with ~ is a guess. To you is what its house's head thinks of you, from −100 to +100."
                  IsEmpty="@(near.Count == 0)" EmptyLine="Nothing sails within three jumps of your worlds. Your captains report other houses' fleets here as they come near." EmptyIcon="spyglass">
             <DataTable Class="mil-table near">
                 <Head><th @attributes='_nearSort.Th(this, "whose", "Whose fleet it is.", "", firstDesc: false)'>Whose</th><th @attributes='_nearSort.Th(this, "hulls", "Its hulls, as reported.")'>Hulls</th><th @attributes='_nearSort.Th(this, "at", "Where it lies: a world of yours, or how many jumps it is from the nearest of them (the whole of it in the tooltip).", "", firstDesc: false)'>At</th><th @attributes='_nearSort.Th(this, "to", "What its house\u0027s head thinks of you.", "", firstDesc: false)'>To you</th></Head>

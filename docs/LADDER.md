@@ -257,7 +257,7 @@ presiding consul their buttons there, and says of a tied count which way the cas
   own, +2 allegiance, the commons +1). The promotion changes the work (round 4, the newcomer, D9).
 - **A Commander or above with no fleet under them** has a year ashore. **Drill the house's crews** (every fleet of the
   house +4 loyalty), **patrol the home lanes** (lawlessness −2), or **sit on a board of inquiry** (the officers +2,
-  trust +1, influence +1). With a fleet, the command is the work and there is no posting.
+  trust +1, influence +1). With a fleet, the command is the work and there is no posting; an officer who takes a fleet in the year has the posting not yet chosen struck.
 
 **The lowest ranks.** Below those, a rank still has a year's work, and how it is done is the junior's own.
 

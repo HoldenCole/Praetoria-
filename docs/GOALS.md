@@ -16,7 +16,7 @@ rules waits on it.
 
 | Start | The aim | Steps |
 |---|---|---|
-| The New Man | Win a seat in the Senate | the house notable in commerce (a standing of 20); 6,000 credits put by for the census; enrolled, and the seat taken (any of the four doors counts) |
+| The New Man | Win a voice in the Senate | the house notable in commerce (a standing of 20); 6,000 credits put by for the census; enrolled, and the voice won (any of the four doors counts) |
 | The Old Lion | See the seat pass safely | an heir named; the heir married; the heir given a place (a rank of 3 in a service, or an office); the seat handed on with every world kept. Once the seat has passed the goal is over, and says whether every world was kept |
 | The Circling Heir | Hold the house, and rise in the Senate | no grown relative at −25 or colder toward you; an heir named; an office of the Reach |
 | The Fallen House | Restore the house | the treasury at 2,000 credits with nothing owed; the house worth 15,000 credits; a second world |
@@ -54,7 +54,7 @@ this head has not met:
 | Win land for the house | the house holds no world | a world of its own; a governor named to it; a second world |
 | Mend the house's money | the house is in debt, or the treasury holds under 2,000 credits | the debts cleared; the treasury at twice what it was (4,000 at least); the house's worth up a quarter |
 | Secure the line | no heir, an heir grown and unmarried, or fewer than two in the line | an heir named; the heir married; a second in the line; the heir given a place |
-| Win a seat in the Senate | the house has no seat | notable in an order; a seat by any of the four doors; an office of the Reach |
+| Win a voice in the Senate | the house has no voice (its seats vote, but it may not move a motion) | notable in an order; a voice by any of the four doors; an office of the Reach |
 | Make a name in arms | an officer of the military track with no command | a fleet commanded; a battle won; a rank above the one held |
 | Raise the house a rank | below archduke | legitimacy up 10; an office; the house a rank higher |
 | Leave the house greater than you found it | otherwise | the house's worth up half; a world more than it was left; legitimacy up 10 |

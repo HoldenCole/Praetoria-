@@ -57,7 +57,7 @@ public static class Wealth
     /// would fetch"; the persona loop, round 2, L-06: "Manpower at its hire-out price, goods at the price less the spread, embargoed goods at
     /// the factors' price, clout at what the market pays. Rank the houses on that"). A good the exchanges take: the price the merchants pay
     /// this house, its spread taken off and under an edict's ceiling; under the Senate's embargo, half of that, which is what the factors
-    /// get for a house the exchanges are closed to. Men: what they are hired out for, the market's price less the brokers' cut. Clout: what
+    /// get for a house the exchanges are closed to. Men: what they are hired out for, the market's price less the brokers' cut and the glut (HireOut.UnitPrice). Clout: what
     /// the brokers give for a unit, half the rate where the house has no exchange of its own. Without the exchanges' rules, the market's
     /// price. Every house's worth, its rank and the Ledger's worth read this one figure.</summary>
     public static double FetchOf(World w, string houseId, string good, TradeRules? trade, HoldingCatalog? holdings)
@@ -66,7 +66,7 @@ public static class Wealth
         if (good == Resource.Influence)
             return holdings?.Rates.FirstOrDefault(r => r.Give == Resource.Influence && r.Get == Resource.Credits) is { GiveAmount: > 0 } rate
                 ? Commands.ExchangeCommand.Received(w, houseId, rate, holdings, 1) / (double)rate.GiveAmount : Economy.WorthOf(w, good);
-        if (good == Resource.Manpower) return Economy.WorthOf(w, good) * Economy.HirePct / 100.0;   // the settled price, under any edict's ceiling
+        if (good == Resource.Manpower) return HireOut.UnitPrice(w, trade?.Market, 1);   // what the brokers pay a man now, glut and edict's ceiling and all: the figure "Hire out" gives (round 4, the politician: worth "263 a unit" beside a hire of 128)
         if (trade == null || trade.Market.Good(good) is not { } d || w.Market?.Good(good) == null) return Economy.WorthOf(w, good);
         double p = d.Sell ? MarketSystem.SellPrice(w, trade, houseId, good) : Economy.WorthOf(w, good);
         return SenateSystem.Embargoed(w, houseId) ? p / 2 : p;

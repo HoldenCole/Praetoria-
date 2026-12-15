@@ -216,7 +216,7 @@
                 <span class="ui-order-sp"></span>
                 @if (!canFound && def != null) { <ShortfallBuy Cost="@Shortfall.Now(def.Cost, def.BuildTurns)" Refusal="@pick.Refusal" What="@pick.Name.ToLowerInvariant()" Small="false" /> }
                 <Plate Label="Found" Icon="build" Primary="true" Locked="@(foundNo != null)" Disabled="@(foundNo != null)" ShowNeed="false" Need="@(foundNo ?? "")" Class="@(share != null ? "warn" : "")"
-                       CostIcon="@(share != null && def != null ? "credits" : "")" CostText="@(share != null && def != null ? Money.Show(def.Cost.Credits) + " in all" : "")"
+                       CostIcon="@(share != null && def != null && def.Cost.Credits > 0 ? "credits" : "")" CostText="@(share != null && def != null ? CourtProjection.InAll(def.Cost) : "")"
                        Tip="@($"[factory] Found {pick.Name} at {pick.SystemName}\n{pick.Description}\nCost: {pick.Cost}{(pick.BuildTurns > 1 ? $" in all: {pick.Shares}" : "")}\nYields: {(pick.Yields.Length > 0 ? pick.Yields : "nothing")} a year, after its keep and the charter, as the ledger will book it\nEarns: {Money.SignedExact(pick.EarnsExact)} a year at the price your house would get for it{(pick.SaleSays.Length > 0 ? $" ({pick.SaleSays})" : "")}; at the market's price, as the ledger values it, {Money.SignedExact(pick.MarketExact)}. The worth of the goods moves with their price{(pick.Flood.Length > 0 ? $"\n[alert] {pick.Flood}" : "")}\nPays back: {pick.Payback}{(pick.RangeSays.Length > 0 ? $"\n{pick.RangeSays}" : "")}{(share != null ? $"\n[alert] {share}" : "")}")" OnClick="() => G.Execute(foundCmd)" />
             }
             </OrderBar>

@@ -77,7 +77,7 @@
           "effects": [
             {
               "type": "log",
-              "text": "{self.name} stood at the doors of the chamber while the houses with seats went in. A house may vote from the gallery. It may not rise to speak."
+              "text": "{self.name} stood at the doors of the chamber while the houses with a voice went in. A house without one may vote from the gallery. It may not rise to speak."
             }
           ]
         },
@@ -91,7 +91,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} asked the census clerk what a seat costs a house with no land. The clerk named the fee, and added that the census enrols only houses of some account in trade."
+              "text": "{self.name} asked the census clerk what a voice costs a house with no land. The clerk named the fee, and added that the census enrols only houses of some account in trade."
             }
           ]
         },
@@ -109,7 +109,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} asked {fact:seated_friend|a seated house} to raise the matter in its own name, and spent some of the house's influence to have it done. That is what friends with seats are for."
+              "text": "{self.name} asked {fact:seated_friend|a house with a voice} to raise the matter in its own name, and spent some of the house's influence to have it done. That is what friends with a voice are for."
             }
           ],
           "requires": [

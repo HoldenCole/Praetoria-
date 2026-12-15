@@ -145,7 +145,7 @@
             @foreach (var h in m.Household)
             {
                 var pc = w.Char(h.Id); int pd = Opinion.Of(w, h.Id, pid); string hid = h.Id; bool on = _focus == h.Id;
-                string what = pc == null ? "" : string.Join(" · ", new[] { c.Careers.RankName(pc.CareerTrack, pc.CareerRank, w.Era), pc.Ambition.Length > 0 && pc.Age >= 16 ? (HasWhatTheyWant(pc) ? "has what " + Pronoun.He(pc) + " wanted" : "wants " + AmbitionSystem.Wants(pc.Ambition, pc)) : null }.Where(x => !string.IsNullOrEmpty(x)));
+                string what = pc == null ? "" : string.Join(" · ", new[] { c.Careers.RankName(pc.CareerTrack, pc.CareerRank, w.Era), pc.Ambition.Length > 0 && pc.Age >= 16 ? (HasWhatTheyWant(pc) ? "has what " + Pronoun.He(pc) + " wanted" : AmbitionSystem.WantsNow(w, pc, pc.Ambition)) : null }.Where(x => !string.IsNullOrEmpty(x)));
                 <Row Class="hs-person" Name="@h.Name" On="on" OnClick="() => _focus = on ? null : hid" Tip="@(on ? "Click to close" : pc != null ? $"Click for what {Pronoun.He(pc)} {Pronoun.Verb(pc, "want", "wants")} and what {Pronoun.He(pc)} {Pronoun.Is(pc)} like" : "Click for what they want and what they are like")" data-household-person="@h.Id">
                     <Picture><Portrait Id="@h.Id" Name="@h.Name" Sex="@h.Sex" Age="@h.Age" Accent="@m.HouseAccent" Size="46" Height="56" /></Picture>
                     <Sub>@h.Age@(h.Sex.Length > 0 ? $" · {h.Sex}" : "")@(h.Married ? " · wed" : "")@(h.Hidden ? " · fostered away" : "")@(what.Length > 0 ? " · " + what : "")</Sub>
@@ -523,15 +523,15 @@
             </Section>
         }
 
-        long storesWorth = ya == null ? 0 : Resource.All.Sum(r => r == Resource.Credits ? house.Treasury.Total : ya.WorthOfStock(r, house.Treasury.Get(r)));
-        <Section Title="In the stores" Count="8" Info="What the house holds of each good, what a year adds to it or takes from it, and what the stock comes to at this year's price on the Exchange: the price the ledger, a venture's earnings and the house's wealth count it at. Helium-3, rare earths and isotopes are the strategic goods: what the house needs and does not bring up, it buys.">
+        long storesWorth = ya == null ? 0 : Resource.All.Sum(r => r == Resource.Credits ? house.Treasury.Total : house.Treasury.Get(r) * ya.FetchOf(r));   // at what each would fetch, as the house's worth counts it (round 4, the newcomer: the stores at the price, the worth at the fetch)
+        <Section Title="In the stores" Count="8" Info="What the house holds of each good, what a year adds to it or takes from it, and what the stock would fetch: goods sold on the Exchange less the spread, men hired out, clout sold to the brokers. That is what the house's wealth counts it at; the year ahead and a venture's earnings count goods at this year's price, which a sale does not get. Helium-3, rare earths and isotopes are the strategic goods: what the house needs and does not bring up, it buys.">
             <Right><Link Label="Buy and sell" Tip="Every good, bought and sold: the Exchange" OnClick='() => OnGo.InvokeAsync("exchange")' /></Right>
             <ChildContent>
             @if (w.HasFlag("fuel_short")) { <WarnStrip Icon="helium3" Lead="The tanks are dry." Bad="true">Readiness slides fifteen a year and no fleet of yours may sail until helium-3 is found: a skimmer, or the Exchange.</WarnStrip> }
             @if (m.Treasury.Insolvent) { <WarnStrip Icon="credits" Lead="Insolvent." Bad="true">Unrest climbs on every populated world and unpaid crews will desert.</WarnStrip> }
             <div class="ui-table-wrap hs-stores">
                 <table class="ui-table">
-                    <thead><tr><th>Good</th><th>Held</th><th title="The year ahead, as the top bar has it: what the turn at this year's end will add or take, before anything you do in it. Hover a store in the top bar for every line of it.">The year ahead</th>@if (ya != null) { <th class="hs-worthcol" title="What the stock comes to at this year's price, in credits: what the house's wealth counts it at. Prices move: it is not what a sale would fetch after the spread.">At this year's price</th> }@if (m.Procure is { Count: > 0 }) { <th class="hs-buycol" title="What can be bought on the market for the house now; a dash where nothing can">Buy</th> }</tr></thead>
+                    <thead><tr><th>Good</th><th>Held</th><th title="The year ahead, as the top bar has it: what the turn at this year's end will add or take, before anything you do in it. Hover a store in the top bar for every line of it.">The year ahead</th>@if (ya != null) { <th class="hs-worthcol" title="What the stock would fetch now, in credits: goods sold less the spread, men hired out, clout sold to the brokers. It is what the house's wealth counts it at.">What it would fetch</th> }@if (m.Procure is { Count: > 0 }) { <th class="hs-buycol" title="What can be bought on the market for the house now; a dash where nothing can">Buy</th> }</tr></thead>
                     <tbody>
                     @foreach (var (name, val, d) in new[] { ("credits", m.Treasury.Credits, fc?.Credits), ("materials", m.Treasury.Materials, fc?.Materials), ("manpower", m.Treasury.Manpower, fc?.Manpower), ("influence", m.Treasury.Influence, fc?.Influence), ("exotics", m.Treasury.Exotics, fc?.Exotics), ("helium3", m.Treasury.Helium3, fc?.Helium3), ("rare_earths", m.Treasury.RareEarths, fc?.RareEarths), ("isotopes", m.Treasury.Isotopes, fc?.Isotopes) })
                     {
@@ -542,8 +542,8 @@
                             else { <td class="@(d > 0 ? "ui-up" : d < 0 ? "ui-down" : "ui-mute")">@(d is { } dd && dd != 0 ? (dd > 0 ? Money.SignedOf(name, dd) : "−" + Money.Of(name, -dd)) : "0")</td> }
                             @if (ya != null)
                             {
-                                long worth = name == Resource.Credits ? house.Treasury.Total : ya.WorthOfStock(name, val);
-                                <td class="hs-worthcol ui-mute" data-store-worth="@worth" title="@(name == Resource.Credits ? "Credits are counted at what they are" : $"{Money.Exact(ya.WorthOfStock(name, 1))} credits a unit at this year's price")">@(worth == 0 ? "·" : Money.Exact(worth))</td>
+                                long worth = name == Resource.Credits ? house.Treasury.Total : val * ya.FetchOf(name);
+                                <td class="hs-worthcol ui-mute" data-store-worth="@worth" title="@(name == Resource.Credits ? "Credits are counted at what they are" : $"{Money.Exact(ya.FetchOf(name))} credits a unit, what it would fetch; {Money.Exact(ya.WorthOfStock(name, 1))} at this year's price")">@(worth == 0 ? "·" : Money.Exact(worth))</td>
                             }
                             @if (m.Procure is { Count: > 0 })
                             {
@@ -559,7 +559,7 @@
                     </tbody>
                 </table>
             </div>
-            @if (ya != null) { <p class="hs-note" data-stores-worth="@storesWorth">The stores and the treasury together, at this year's prices: @Money.Exact(storesWorth) credits@(lg != null ? $", out of the house's whole worth of {Money.Exact(lg.WealthNow)} (the Ledger tab's wealth gives the rest, part by part)" : "").</p> }
+            @if (ya != null) { <p class="hs-note" data-stores-worth="@storesWorth">The stores and the treasury together, at what they would fetch: @Money.Exact(storesWorth) credits@(lg == null ? "" : storesWorth <= lg.WealthNow ? $", out of the house's whole worth of {Money.Exact(lg.WealthNow)} (the Ledger tab's wealth gives the rest, part by part)" : $"; the house's whole worth is {Money.Exact(lg.WealthNow)}, less than that for what it owes (the Ledger tab's wealth gives it part by part)").</p> }
             <p class="hs-note deposits">Deposits under your worlds and claims: @(m.Deposits is { Count: > 0 } ? string.Join(" · ", m.Deposits.Select(Resource.Label)) : "none; what you need, you buy")</p>
             </ChildContent>
         </Section>
@@ -787,7 +787,7 @@
                                                     <td class="@(y.Pays ? "" : "ui-mute")">@y.PaysBack</td>
                                                     <td class="hs-bt-act"><span class="hs-bt-acts">
                                                         <Plate Label="@(bo.BuildTurns > 1 ? "Begin" : "Build")" Icon="build" Small="true" Locked="@(!can)" Disabled="@(!can)" ShowNeed="false" Need="@(bo.Refusal ?? "")" Class="@(share != null ? "warn" : "")" data-share-warn="@(share != null ? "1" : null)"
-                                                               CostIcon="@(share != null ? "credits" : "")" CostText="@(share != null ? Money.Show(bo.Cost.Credits) + " in all" : "")"
+                                                               CostIcon="@(share != null && bo.Cost.Credits > 0 ? "credits" : "")" CostText="@(share != null ? CourtProjection.InAll(bo.Cost) : "")"
                                                                Tip="@($"[build] {(bo.BuildTurns > 1 ? "Begin" : "Build")} {bo.Name}\nCost: {CourtProjection.Bundle(bo.Cost)}{(bo.BuildTurns > 1 ? $" in all: {CourtProjection.SharesSaid(bo.Cost, bo.BuildTurns)}" : "")}\nClears {Money.SignedExact(y.PerYearExact)} a year at the price your house would get ({Money.SignedExact(y.MarketPerYearExact)} at the market's); {(y.Pays ? $"pays back in {y.PaysBack}" : "never pays back at these prices")}{(share != null ? $"\n[alert] {share}" : "")}")"
                                                                OnClick="() => G.Execute(act)" />
                                                         @if (!can) { <ShortfallBuy Cost="@Shortfall.Now(bo.Cost, bo.BuildTurns)" Refusal="@bo.Refusal" What="@bo.Name.ToLowerInvariant()" /> }</span>

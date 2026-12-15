@@ -77,7 +77,8 @@ public static class Obligations
             int given = w.Counter(WealthSystem.FavourKey(mine, h.Id)), forgotten = given + WealthSystem.FavourYears;
             var (status, tone) = WealthSystem.Apart(w, mine, h.Id) ? (Apart(w, mine, h.Id) + ": it lapses at the year's end.", "")
                 : WealthSystem.CalledOn(w, mine, h.Id) is { } on ? ($"Called in at the count of its motion, {MotionName(w, on, content)}: vote for it and the account is even; vote otherwise and it is broken.", "warn")
-                : ($"Not called in yet. It is called on the next motion {h.Name} moves; uncalled, it is no longer spoken of in year {forgotten}.", "");
+                : DealingsSystem.Called(w, mine, h.Id) ? ($"Called in for coin: {h.Name} asks {Money.Credits(WealthSystem.CoinCall(w, mine, h.Id))}{WealthSystem.CoinCallWhy(w, mine, h.Id, owerIsYou: true)}. Pay it or refuse it on its page; unanswered by the year's end, it is taken as refused.", "warn")
+                : ($"Not called in yet. {h.Name} calls it in {WealthSystem.CalledInSays(Money.Credits(WealthSystem.CoinCall(w, mine, h.Id)) + WealthSystem.CoinCallWhy(w, mine, h.Id, owerIsYou: true))}; uncalled, it is no longer spoken of in year {forgotten}.", "");
             list.Add(new Obligation(YouOwe, h.Id, $"Your house owes {h.Name} a favour, since year {given}", status, tone, forgotten));
         }
 

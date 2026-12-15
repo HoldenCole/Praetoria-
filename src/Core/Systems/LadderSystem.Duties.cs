@@ -38,6 +38,14 @@ public static partial class LadderSystem
     /// <summary>A Commander or above with no fleet under them this year.</summary>
     public static bool Ashore(World w, Character c) => c.Alive && c.CareerTrack == "military" && c.CareerRank >= PostingRank && !c.Flags.Contains(LifeSystem.RetiredChar) && !c.Flags.Contains(DynastySystem.HiddenFlag)
         && !w.Fleets.Values.Any(f => f.AdmiralId == c.Id);
+    /// <summary>An officer who takes a fleet in the year is no longer ashore: the year's posting, not yet chosen, is struck. Run after
+    /// every command (CommandExecutor), so the Duties never offer "a year ashore" to one who has just taken command (round 4, the general:
+    /// Tempest Squadron taken, and the posting still said "no fleet under you this year").</summary>
+    public static void TookCommand(World w)
+    {
+        if (!w.OfficeWork.Any(b => b.Kind == Posting && b.Turn == w.Turn && b.Choice.Length == 0)) return;
+        w.OfficeWork.RemoveAll(b => b.Kind == Posting && b.Turn == w.Turn && b.Choice.Length == 0 && w.Fleets.Values.Any(f => f.AdmiralId == b.HolderId));
+    }
 
     // the lowest ranks (docs/LADDER.md): a brief for an Aspirant or an Advocate, the ledgers for a Clerk or an Administrator, the
     // watches for a Cadet, an Ensign or a Lieutenant with no command. Small work, and how it is done is the junior's own.

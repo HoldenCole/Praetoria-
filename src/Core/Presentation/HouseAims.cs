@@ -121,11 +121,11 @@ public static class HouseAims
             }
             case Seat:
             {
-                title = "Win a seat in the Senate";
-                why = "The house has no seat. Without one its voice is a patron's favour, and its people stand for nothing.";
+                title = "Win a voice in the Senate";
+                why = "The house votes with its seats, but has no voice: it may not move a motion, and is heard in the chamber only through a patron.";
                 bool notable = OrderSystem.All.Any(o => OrderSystem.Tier(house, o) >= 1); bool seated = OrderSystem.Seated(w, house);
                 steps.Add(new GoalStep("Make the house notable in an order", notable || seated, $"Its best standing is {OrderSystem.All.Max(o => house.Order(o))} of the {OrderSystem.NotableAt} that makes a house notable.", "senate:orders"));
-                steps.Add(new GoalStep("Take a seat in the Senate", seated, seated ? "The house sits in the Senate." : "There are four doors: rank, office, the census and a patron's grant. Senate, Orders.", "senate:orders"));
+                steps.Add(new GoalStep("Win the house a voice in the Senate", seated, seated ? "The house has a voice in the Senate." : $"A voice comes by {SenateSystem.VoiceNeeds(w, content.Titles, content.Careers)}. Senate, Orders.", "senate:orders"));
                 steps.Add(new GoalStep(ImperialCourt.OfficeStep(w, ofTheReach: true), office, ImperialCourt.OfficeSays(w, p, onTheLadder: true), w.IsImperium ? "houses" : "senate:ladder"));
                 break;
             }

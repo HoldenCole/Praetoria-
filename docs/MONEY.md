@@ -173,7 +173,9 @@ what the year ahead never foretold; and the start gave 4,800 credits where the c
   house's money into one's own pocket wins neither, and the aim says how much of the purse was taken.
 - **The steward foretold** (`HouseholdSystem.StewardAhead`). What the steward means to begin is a "this year only" line of the year
   ahead ("your steward means to begin the Power Plant on Sorrow"), worked out by the same list the turn works down, and booked in its
-  own part of the turn ("Your steward's works") with each thing named; the two agree while nothing changes in the year.
+  own part of the turn ("Your steward's works") with each thing named; the two agree while nothing changes in the year. A work the
+  steward begins as the year ends pays its second share as the new year opens, with every other site, so that share is foretold too,
+  among the building sites ("building the Helium Skimmers on The Spire, its second share as the year turns").
 - **One fuel outlook** (`AdvisorReports.Helium3Outlook`). The tanks, what comes up, what a standing order sells and what the fleets burn,
   read from the year ahead (`YearAhead.Helium3Flow`): the fuel panel, the marshal, the alert and the top bar say the one sentence. A sale
   that empties the tanks is said as a sale, not as the fleets running dry.

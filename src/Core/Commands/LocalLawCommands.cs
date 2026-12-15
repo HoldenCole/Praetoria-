@@ -14,6 +14,8 @@ public sealed class SetLocalLawCommand : ICommand
     public SetLocalLawCommand(string actorId, string holdingId, string lawId, string optionId, PolicyCatalog cat) { ActorId = actorId; _holdingId = holdingId; _lawId = lawId; _optionId = optionId; _cat = cat; }
     public string ActorId { get; }
     public string Describe() => $"local law on {_holdingId}: {_lawId} = {_optionId}";
+    public string Said(World w) => _cat.Local.Law(_lawId) is { } law && law.Option(_optionId) is { } o
+        ? $"set {law.Name} on {w.Holding(_holdingId)?.Name ?? "the world"} to {o.Name}" : Describe();
     private Dictionary<string, int> Cost => new() { [Pool.Influence] = _cat.Local.Law(_lawId)?.Cost ?? 1 };
     public string? Refusal(CommandContext ctx) =>
         LocalLawSystem.Refusal(ctx.World, _cat, ctx.World.Char(ActorId), _holdingId, _lawId, _optionId) ?? ctx.PoolsOf(ActorId).Short(Cost);

@@ -22,7 +22,7 @@ public class GoalTests
     }
 
     [Theory]
-    [InlineData("the_new_man", "Win a seat in the Senate")]
+    [InlineData("the_new_man", "Win a voice in the Senate")]
     [InlineData("the_old_lion", "See the seat pass safely")]
     [InlineData("the_circling_heir", "Hold the house, and rise in the Senate")]
     [InlineData("the_fallen_house", "Restore the house")]
@@ -54,7 +54,7 @@ public class GoalTests
         house.Enrolled = true;   // the purse: a seat by the census
         var after = Goals.For(tc, content)!;
         Assert.Equal("ambition", after.Kind);   // every step reads done once the house is seated, and the ambition is the aim now
-        Assert.Equal("The house's aim is met: Win a seat in the Senate.", after.Was);   // named as the house's, under the head's own ambition (round 2, B-19)
+        Assert.Equal("The house's aim is met: Win a voice in the Senate.", after.Was);   // named as the house's, under the head's own ambition (round 2, B-19)
     }
 
     [Fact]

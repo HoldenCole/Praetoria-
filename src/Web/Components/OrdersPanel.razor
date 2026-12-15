@@ -42,8 +42,8 @@
             <Picture><span class="sn-ic @(door != null ? "mine" : "")"><Icon Name="public-speaker" Tone="@(door != null ? "brass" : "ivory")" Size="22" /></span></Picture>
             <Action>@if (door == null && !w.IsImperium) { <Plate Label="Enrol by the census" Small="true" Icon="scroll-quill" Locked="@(enroll != null)" Disabled="@(enroll != null)" Tip="@(enroll ?? "The fee goes to the chair; the house may move motions and stand for office from then on")" CostIcon="credits" CostText="@Money.Show(OrderSystem.CensusFee)" OnClick="() => G.Execute(new EnrollCommand(pid, os, c.Titles))" /> }</Action>
         </Row>
-        <Row Name="In the chamber" SubText="Standing adds to the house's voice: one seat for each step in Arms and in Commerce, and one for every two clients." Wrap="true" Class="sn-pr"
-             Tip="@($"Standing adds {Counted.Seats(OrderSystem.WeightOf(w, house))} to the house's voice: one for each step in Arms and in Commerce, and one for every two clients.")">
+        <Row Name="Seats by standing" SubText="Standing adds to the house's seats in the chamber: one for each step in Arms and in Commerce, and one for every two clients." Wrap="true" Class="sn-pr"
+             Tip="@($"Standing adds {Counted.Seats(OrderSystem.WeightOf(w, house))} to what the house sits by rank, office and the bench: one for each step in Arms and in Commerce, and one for every two clients.")">
             <Picture><span class="sn-ic"><Icon Name="vote" Tone="ivory" Size="22" /></span></Picture>
             <Cells><span class="sn-pfig"><b>@SenateScreen.Signed(OrderSystem.WeightOf(w, house))</b><small>@(OrderSystem.WeightOf(w, house) == 1 ? "seat" : "seats")</small></span></Cells>
         </Row>

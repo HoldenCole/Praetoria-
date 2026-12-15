@@ -96,7 +96,7 @@ public sealed class YearAhead
             foreach (var (_, delta) in orders) foreach (var r in Resource.All) before.Add(r, delta.Get(r));
             works.AddRange(household.StewardAhead(w, house, before));
         }
-        var ya = new YearAhead(house, holdings, w, economy.Compute(w, house.Id, fleets), works, HouseAccounts.Keeps(w, house, economy), orders);
+        var ya = new YearAhead(house, holdings, w, economy.Compute(w, house.Id, fleets, ahead: true), works, HouseAccounts.Keeps(w, house, economy), orders);
         foreach (var r in Resource.All) ya._fetch[r] = Wealth.FetchExact(w, house.Id, r, trade ?? economy.Trade, holdings);   // what the house's worth counts a unit at (L-06)
         return ya;
     }

@@ -587,6 +587,8 @@ public sealed partial class FleetSystem
     /// <summary>Who pays a fleet's upkeep: its owner, except an office fleet, which the chair pays for (GDD §8) — the owner if there is no chair.</summary>
     public static string BilledTo(Fleet f, string? chairId) => f.Office && chairId != null ? chairId : f.OwnerId;
     public int FuelBill(World w, string houseId) => FuelBillFor(w, houseId, _rules.FuelHullsPerUnit);
+    /// <summary>The same with fleets to come as the year turns (the provinces' levies, at rest where they muster): for the year ahead.</summary>
+    public int FuelBill(World w, string houseId, IReadOnlyList<(int Hulls, string SystemId)> coming) => FuelBillFor(w, houseId, _rules.FuelHullsPerUnit, coming);
     /// <summary>How the fuel stands against the years ahead (docs/MILITARY.md, "A forecast of fuel"): what is in the tanks, what the
     /// fleets burn a year, and what the house's accounts leave of helium-3 a year once that is burned (the year's net). <c>Years</c> is
     /// how many whole years the tanks last at that rate; -1 when they do not run down at all.</summary>
@@ -635,12 +637,13 @@ public sealed partial class FleetSystem
         return new FuelOutlook(inTanks, burned, up, years, $"{said}: {end}") { ByOrders = flow.ByOrders, Other = flow.Other };
     }
 
-    public static int FuelBillFor(World w, string houseId, int hullsPerUnit)
+    public static int FuelBillFor(World w, string houseId, int hullsPerUnit, IReadOnlyList<(int Hulls, string SystemId)>? coming = null)
     {
         if (World.Outsider(houseId)) return 0;
         var fleets = w.Fleets.Values.Where(f => f.OwnerId == houseId && Burns(f) && !OnTheRation(w, f)).ToList();   // the state's bunkers fuel the office fleets and the Senate's war beyond, a hull laid up burns nothing, and a free company fuels itself
-        int hulls = fleets.Sum(f => f.Strength);
-        return hulls < 2 ? 0 : (fleets.Sum(f => Shares(w, f)) + hullsPerUnit - 1) / Math.Max(1, hullsPerUnit);
+        int hulls = fleets.Sum(f => f.Strength) + (coming?.Sum(c => c.Hulls) ?? 0);
+        int shares = fleets.Sum(f => Shares(w, f)) + (coming?.Sum(c => SharesAt(w, houseId, c.SystemId, c.Hulls)) ?? 0);
+        return hulls < 2 ? 0 : (shares + hullsPerUnit - 1) / Math.Max(1, hullsPerUnit);
     }
 
     /// <summary>A fleet's shares of the year's fuel bill (docs/MILITARY.md, "Fuel"): its hulls times <see cref="FuelWeight"/>; but in port,

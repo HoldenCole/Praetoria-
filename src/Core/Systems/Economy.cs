@@ -161,7 +161,9 @@ public sealed class Economy
 
     /// <summary>The full ledger for a house this turn (GDD §17): holdings, ventures, charters paid and received, the loan,
     /// interest earned, fleet upkeep. Read-only.</summary>
-    public Ledger Compute(World world, string houseId, FleetSystem? fleets = null)
+    /// <param name="ahead">The year ahead (YearAhead): with the fleets, what the turn will raise and keep from that turn as well, the
+    /// provinces' levies (round 4).</param>
+    public Ledger Compute(World world, string houseId, FleetSystem? fleets = null, bool ahead = false)
     {
         var ledger = new Ledger();
         var house = world.House(houseId); if (house == null) return ledger;
@@ -268,7 +270,7 @@ public sealed class Economy
         foreach (var (source, delta) in Patronage.Lines(world, _catalog, houseId)) ledger.Add(source, "province", delta);   // a world held under the house that gave it, on a province's terms (L-10)
         foreach (var (source, kind, delta) in GreatWorks.Lines(world, _catalog, houseId)) ledger.Add(source, kind, delta);   // a bank's interest, an exchange's fee, a hub's trade (docs/BUILDINGS.md)
 
-        if (fleets != null) foreach (var l in FleetLines(world, houseId, fleets)) ledger.Add(l.Source, l.Kind, l.Delta);
+        if (fleets != null) foreach (var l in FleetLines(world, houseId, fleets, ahead ? _catalog : null)) ledger.Add(l.Source, l.Kind, l.Delta);
         // the men raised last year past what the worlds can muster were hired out to the free companies and the houses: what they fetch,
         // at the market's price less the brokers' cut, is this year's (docs/ECONOMY_MARKET.md, "Manpower past the cap"). Known before the
         // year is foretold, so the reckoning and the books agree to the credit whatever the worlds grow by as the year turns.
@@ -741,7 +743,9 @@ public sealed class Economy
 
     /// <summary>The fleets a house is billed for, one line each, and their fuel: the ledger's lines of kind "fleet" and "fuel", as
     /// FleetSystem.Tick bills them as the year turns.</summary>
-    public static List<LedgerLine> FleetLines(World world, string houseId, FleetSystem fleets)
+    /// <param name="levies">Where given, the year ahead: the levies the house's provinces will send it as the year turns are kept from
+    /// that turn, and are foretold with their fuel (ProvinceSystem.LeviesComing; round 4).</param>
+    public static List<LedgerLine> FleetLines(World world, string houseId, FleetSystem fleets, HoldingCatalog? levies = null)
     {
         var lines = new List<LedgerLine>(); var chairId = RegionSystem.CapitalHolder(world)?.Id;
         foreach (var f in world.Fleets.Values.Where(f => FleetSystem.BilledTo(f, chairId) == houseId).OrderBy(f => f.Id, StringComparer.Ordinal)) { var up = fleets.Upkeep(f); var d = new Resources { Coin = -up.Coin }; foreach (var r in Resource.All) d.Add(r, -up.Get(r)); lines.Add(new LedgerLine(f.Office ? f.Name + " (office)" : f.Name, "fleet", d)); }
@@ -753,7 +757,14 @@ public sealed class Economy
             var d = new Resources { Coin = -up.Coin }; foreach (var r in Resource.All) d.Add(r, -up.Get(r));
             lines.Add(new LedgerLine($"{Counted.Of(o.Count, o.ClassName.ToLowerInvariant())} from the slips at {world.Galaxy?.System(o.SystemId)?.Name ?? o.SystemId}", "fleet", d));
         }
-        int fuel = fleets.FuelBill(world, houseId); if (fuel > 0) lines.Add(new LedgerLine("fuel for the fleet", "fuel", new Resources { Helium3 = -fuel }));
+        var coming = levies != null ? ProvinceSystem.LeviesComing(world, levies, houseId) : new List<(string Name, int Hulls, string SystemId)>();
+        foreach (var (name, hulls, _) in coming)
+        {
+            var up = fleets.Upkeep(new Fleet { Id = "levy", OwnerId = houseId, Strength = hulls });
+            var d = new Resources { Coin = -up.Coin }; foreach (var r in Resource.All) d.Add(r, -up.Get(r));
+            lines.Add(new LedgerLine(name, "fleet", d));
+        }
+        int fuel = fleets.FuelBill(world, houseId, coming.Select(c => (c.Hulls, c.SystemId)).ToList()); if (fuel > 0) lines.Add(new LedgerLine("fuel for the fleet", "fuel", new Resources { Helium3 = -fuel }));
         return lines;
     }
     /// <summary>What each house-to-house loan pays in the year being accrued; null outside it, when a ledger is a forecast.</summary>

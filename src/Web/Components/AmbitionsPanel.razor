@@ -5,12 +5,10 @@
     var w = G.World!; var p = w.Protagonist!; var pid = p.Id; var house = w.House(p.HouseId)!; var sys = G.Turn!.Ambitions;
     var members = AmbitionSystem.Members(w, house).Where(c => c.Pursuit != null)
         .OrderByDescending(c => c.Pursuit!.Request.Length > 0).ThenByDescending(c => c.Pursuit!.Progress).ThenBy(c => c.Id, StringComparer.Ordinal).ToList();
+    var waiting = AmbitionSystem.Waiting(w, house);   // who wants something and sets out after it at the year's end, as the Household lists them (round 4)
     var heir = DynastySystem.FindHeir(w, p); var named = house.NamedHeirId.Length > 0 ? w.Char(house.NamedHeirId) : null;
     var nameable = AmbitionSystem.HeirChoices(w, p);   // each with why naming them would be refused: one struck from the line cannot be (docs/HOUSEHOLD.md)
     int asking = members.Count(c => c.Pursuit!.Request.Length > 0);
-    // what each wants is known from the first day, before the year's turn has set them going after it (veteran I4, dynast I1: "Nobody
-    // grown of the house has set their mind on anything yet" beside the Household's list of wants)
-    var wanting = AmbitionSystem.Members(w, house).Where(c => c.Ambition.Length > 0).ToList();
     var quarrels = AmbitionSystem.Quarrels(w, house).ToList();
     var shown = named ?? heir;
 }
@@ -18,7 +16,7 @@
    who want one prize; then each of the house's people who wants something, as a face, what they want, how near they are, what would
    help, and what they ask of you. "panel ambitions", its .suit blocks and the data-* attributes are what tools/browser reads. *@
 <div class="panel ambitions dy-amb">
-    <p class="ui-lede dy-lede">@LawsScreen.Bold(members.Count == 0 ? (wanting.Count == 0 ? "Nobody grown of the house has set their mind on anything yet." : $"{wanting.Count} of your people {(wanting.Count == 1 ? "wants" : "want")} something: {string.Join("; ", wanting.Take(4).Select(k => $"{k.Name.Split(' ')[0]}, {AmbitionSystem.Wants(k.Ambition, k)}"))}{(wanting.Count > 4 ? "; and others" : "")}. How near each is, and what they ask of you, shows here from the year's turn.") : $"{members.Count} of your people {(members.Count == 1 ? "is" : "are")} after something{(asking > 0 ? $", and {asking} {(asking == 1 ? "asks" : "ask")} you for help" : "")}{(quarrels.Count > 0 ? $"; {quarrels.Count * 2} want the same prize" : "")}. They go after it themselves; you grant what they ask, or you do not.")</p>
+    <p class="ui-lede dy-lede">@LawsScreen.Bold(members.Count == 0 && waiting.Count == 0 ? "Nobody grown of the house has set their mind on anything yet." : members.Count == 0 ? $"{waiting.Count} of your people {(waiting.Count == 1 ? "wants" : "want")} something, {(w.FamilyAutonomy <= 0 ? $"and {(waiting.Count == 1 ? "waits" : "wait")} to be told: yours is a deferential family" : $"and {(waiting.Count == 1 ? "sets" : "set")} out after it at the year's end")}." : $"{members.Count} of your people {(members.Count == 1 ? "is" : "are")} after something{(asking > 0 ? $", and {asking} {(asking == 1 ? "asks" : "ask")} you for help" : "")}{(quarrels.Count > 0 ? $"; {quarrels.Count * 2} want the same prize" : "")}. They go after it themselves; you grant what they ask, or you do not.")</p>
     <Section Title="Your heir" Info="Who has the house when you die or lay it down. You may name another of the blood in the law's place: passing over whoever the law would give costs the house a little standing, and that person's regard. One struck from the line cannot be named.">
         <Right>@if (named != null) { <Plate Label="Leave it to the law" Small="true" Tip="Let the law of succession say who is heir again" OnClick="() => G.Execute(new AmbitionCommand(pid, AmbitionCommand.NameHeir, string.Empty, sys))" /> }</Right>
         <ChildContent>
@@ -74,8 +72,8 @@
         </Section>
     }
 
-    <Section Title="What they are after" Count="@members.Count.ToString()" Info="They go after it themselves. Now and then one of them asks you for something that would help. You grant it or you do not; that is all there is for you to do. How near runs from 0 to 100 by their own reckoning; at 100 they have it."
-             IsEmpty="@(members.Count == 0)" EmptyIcon="stairs-goal" EmptyLine="@(w.FamilyAutonomy <= 0 ? "Yours is a deferential family: they wait to be told." : "An ambition comes with age and temper: the grown of the house take one up in their own time, and the heir most of all.")">
+    <Section Title="What they are after" Count="@((members.Count + waiting.Count).ToString())" Info="They go after it themselves. Now and then one of them asks you for something that would help. You grant it or you do not; that is all there is for you to do. How near runs from 0 to 100 by their own reckoning; at 100 they have it."
+             IsEmpty="@(members.Count + waiting.Count == 0)" EmptyIcon="stairs-goal" EmptyLine="@(w.FamilyAutonomy <= 0 ? "Yours is a deferential family: they wait to be told." : "An ambition comes with age and temper: the grown of the house take one up in their own time, and the heir most of all.")">
     @foreach (var c in members)
     {
         var u = c.Pursuit!; string cid = c.Id; bool asks = u.Request.Length > 0;
@@ -125,6 +123,16 @@
                         <Plate Label="@("Let " + Pronoun.Him(c) + " ask")" Small="true" Tip="@($"Lift the standing no: {Pronoun.He(c)} may ask again when {Pronoun.He(c)} next would.")" OnClick="() => G.Execute(new AmbitionCommand(pid, AmbitionCommand.Hear, cid, sys))" />
                     </div>
                 }
+            </div>
+        </div>
+    }
+    @foreach (var c in waiting)
+    {
+        <div class="suit dy-blk">
+            <Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Accent="@house.AccentColor" Size="46" Height="56" />
+            <div class="dy-blk-body">
+                <div class="suit-who dy-blk-nm">@c.Name wants @AmbitionSystem.Wants(c.Ambition, c)</div>
+                <div class="dy-blk-sub">@AmbitionSystem.WaitingSays(w, c)</div>
             </div>
         </div>
     }

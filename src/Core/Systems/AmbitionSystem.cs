@@ -184,6 +184,25 @@ public sealed class AmbitionSystem
     public const int FirstCitizenRank = 5;
     public static List<Character> Members(World w, House house) =>
         w.LivingCharacters().Where(c => c.HouseId == house.Id && c.Id != w.ProtagonistId && c.Age >= Adult && !c.Flags.Contains(DynastySystem.HiddenFlag)).OrderBy(c => c.Id, StringComparer.Ordinal).ToList();
+    /// <summary>The grown of the house who want something and have not yet set out after it. An ambition is taken up at the year's end
+    /// (<see cref="Tick"/>), so in a house's first year the Household gives each one's want while no pursuit stands yet; the Ambitions
+    /// list them too (round 4, the veteran: "nobody grown of the house has set their mind on anything" beside the Household's wants).</summary>
+    public static List<Character> Waiting(World w, House house) => Members(w, house).Where(c => c.Pursuit == null && c.Ambition.Length > 0).ToList();
+    /// <summary>When one who wants something sets out after it.</summary>
+    public static string WaitingSays(World w, Character c) => w.FamilyAutonomy <= 0 ? $"{Pronoun.HeCap(c)} {Pronoun.Verb(c, "wait", "waits")} to be told: yours is a deferential family."
+        : $"{Pronoun.HeCap(c)} {Pronoun.Verb(c, "set", "sets")} out after it at the year's end.";
+    /// <summary>What one of the house wants, as the Household says it now: one who wants a command and holds one is said to hold it, and
+    /// how long until it counts as their own (round 4, the veteran: Corvin, given the house's fleet, still "wants a command of his own").</summary>
+    public static string WantsNow(World w, Character c, string goal)
+    {
+        if (goal is "command_a_fleet" or "earn_a_command" && w.House(c.HouseId) is { } house && Held(w, c, house) is { } held)
+        {
+            int progress = c.Pursuit is { } u && u.Goal == goal ? u.Progress : 0;
+            if (w.FamilyAutonomy <= 0) return $"{Pronoun.Verb(c, "command", "commands")} {held.Name}";   // a deferential family goes after nothing of its own
+            return $"{Pronoun.Verb(c, "command", "commands")} {held.Name}, and {Pronoun.Verb(c, "count", "counts")} it {Pronoun.His(c)} own after {Counted.MoreYears(Math.Max(1, (100 - progress + HeldYearly - 1) / HeldYearly))} in it";
+        }
+        return "wants " + Wants(goal, c);
+    }
     /// <summary>What one of the house asks of its head, as a clause after their name: "asks you to speak for her promotion"; for the
     /// chronicle (<paramref name="chronicle"/>), with the head by name, as the record is written in the third person (round 3).</summary>
     public static string RequestSays(World w, Character c, bool chronicle = false)

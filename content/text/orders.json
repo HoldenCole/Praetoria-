@@ -12,11 +12,11 @@
     {
       "id": "the_doorkeeper",
       "title": "The Doorkeeper",
-      "body": "The house has no seat in the Senate. When the chamber divides you vote from the gallery, and when it debates you listen. The doorkeeper at the bronze doors knows your face by now and is kind about it, which is worse. “There are four ways through these doors,” the doorkeeper says. “Land of sufficient rank. A head who sits as a judge. A name great in arms. Or the census, for a house of account in commerce that can pay the fee. I have seen houses come in by every one of them.”",
+      "body": "The house has no voice in the Senate. When the chamber divides your seats are counted from the gallery, and when it debates you listen. The doorkeeper at the bronze doors knows your face by now and is kind about it, which is worse. “There are four ways through these doors,” the doorkeeper says. “Land of sufficient rank. A head who sits as a judge. A name great in arms. Or the census, for a house of account in commerce that can pay the fee. I have seen houses come in by every one of them.”",
       "choices": {
         "wait_outside": "Stand at the doors while the seated houses go in, and wait.",
-        "ask_the_price": "Find the census clerk, and ask what a seat costs a house like yours.",
-        "ask_a_seated_friend": "Ask {fact:seated_friend|a seated house} to speak for you."
+        "ask_the_price": "Find the census clerk, and ask what a voice costs a house like yours.",
+        "ask_a_seated_friend": "Ask {fact:seated_friend|a house with a voice} to speak for you."
       }
     },
     {

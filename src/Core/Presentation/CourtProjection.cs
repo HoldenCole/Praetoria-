@@ -208,7 +208,20 @@ public sealed record LawCard(string Id, string Name, string Category, string Des
 public sealed record EstateCard(string Id, string Name, string Description, int Approval, int Target, string Mood, string Effects, string LawsSay, string? Petition = null, int HostileIn = 0, string? Wants = null);
 /// <summary>The chancery: laws by category and the six estates.</summary>
 /// <param name="Bound">The player's house is of the Reach, and its law binds it; false for a house that has broken away (docs/BREAKAWAY.md).</param>
-public sealed record ChanceryCard(IReadOnlyList<LawCard> Laws, IReadOnlyList<EstateCard> Estates, int InfluencePool, IReadOnlyList<ReachLawLine>? Reach = null, bool Bound = true);
+public sealed record ChanceryCard(IReadOnlyList<LawCard> Laws, IReadOnlyList<EstateCard> Estates, int InfluencePool, IReadOnlyList<ReachLawLine>? Reach = null, bool Bound = true)
+{
+    /// <summary>How many of the laws in the house's gift it can change this year, all together: the cheapest first, while the influence
+    /// lasts. Not how many it could change one at a time (round 4, the newcomer: "with 1 influence to spend you can change 8").</summary>
+    public int Changeable
+    {
+        get
+        {
+            int left = InfluencePool, n = 0;
+            foreach (int cost in Laws.Where(l => l.Held && l.CooldownLeft == 0).Select(l => l.Cost).OrderBy(c => c)) { if (cost > left) break; left -= cost; n++; }
+            return n;
+        }
+    }
+}
 /// <summary>One house on the wealth table.</summary>
 public sealed record WealthLine(string HouseId, string Name, string Accent, int Wealth, string Tier, bool Mine);
 /// <summary>The house ledger (GDD §17): every per-turn line, the net, wealth and its rank, the loan.</summary>
@@ -681,7 +694,7 @@ public static class CourtProjection
             .Select(s => new SiegeLine(w.Holding(s.HoldingId)?.Name ?? s.HoldingId, w.House(s.BesiegerId)?.Name ?? s.BesiegerId, s.Turns, s.Required, w.Holding(s.HoldingId)?.OwnerId == house.Id, s.HoldingId, s.BesiegerId == house.Id)).ToList();
         // the story is told when the line ends, or while the player's own house sits a throne it took: not because some other house took one (docs/THRONE.md)
         string? epilogue = w.IsDynastyDead || (w.HasFlag(ThroneSystem.ProclaimedFlag) || w.HasFlag(ThroneSystem.SeizedFlag)) && ThroneSystem.Emperor(w)?.Id == house.Id ? Epilogue.Generate(w, content) : null;
-        var advisors = AdvisorReports.Build(w, content, YearAhead.For(tc, content));
+        var advisors = AdvisorReports.Build(w, content, YearAhead.For(tc, content), tc.Economy);
         GreatCrisisCard? great = null;
         if (content.GreatCrisis is { } gc)
         {
@@ -728,7 +741,7 @@ public static class CourtProjection
             Resource.Strategic.Where(r => r != Resource.Isotopes).Select(r => { var bc = new BuyGoodCommand(p.Id, r, 3, content.Trade); var q = bc.Quote(w); return new Option("procure_" + r, $"Buy 3 {Resource.Label(r)} on the market" + (q.Exact > 0 ? $"  ({Money.Exact(q.Exact)} credits)" : ""), q.Refusal); }).ToList(),
             Economy.Deposits(w, house.Id).OrderBy(x => x, StringComparer.Ordinal).ToList(),
             BuildSenate(w, p, house, tc.Senate, ctx, tc.Fleets),
-            BuildChancery(w, p, house, content.Policies, ctx, content.Offices), Military: BuildMilitary(w, p, house, tc.Fleets, content.Fleets, ctx, content.Nations, tc.Senate), Market: BuildMarket(w, p, house, content, tc, yearAhead), Assets: BuildAssets(w, p, house, content, tc, ctx), Exchange: BuildExchange(w, p, house, content, tc), Ahead: yearAhead);
+            BuildChancery(w, p, house, content.Policies, ctx, content.Offices, content.Holdings), Military: BuildMilitary(w, p, house, tc.Fleets, content.Fleets, ctx, content.Nations, tc.Senate), Market: BuildMarket(w, p, house, content, tc, yearAhead), Assets: BuildAssets(w, p, house, content, tc, ctx), Exchange: BuildExchange(w, p, house, content, tc), Ahead: yearAhead);
     }
 
     private static string BondName(Relationship? rel) => rel?.Bond is { } b && b != BondType.None ? b.ToString().ToLowerInvariant() : "";
@@ -801,6 +814,14 @@ public static class CourtProjection
     {
         var parts = Resource.All.Where(k => r.Get(k) != 0).OrderByDescending(k => r.Get(k) > 0).Select(k => $"{Money.SignedOf(k, r.Get(k))} {Resource.Label(k)}").ToList();
         return parts.Count == 0 ? Nothing : string.Join(", ", parts);
+    }
+
+    /// <summary>A cost in all, every part of it named, for a plate: "2,300 credits and 13 materials in all" (round 4, the newcomer: the
+    /// Found button said "2,300 credits in all", and the 13 materials it took were not on it).</summary>
+    public static string InAll(Resources cost)
+    {
+        var parts = Resource.All.Where(k => cost.Get(k) != 0).Select(k => $"{Money.Of(k, cost.Get(k))} {Resource.Label(k)}").ToList();
+        return (parts.Count == 0 ? Nothing : SenateSystem.AndList(parts)) + " in all";
     }
 
     public static string Bundle(Resources r)
@@ -1150,7 +1171,7 @@ public static class CourtProjection
 
     private static string Prose(string key) => key switch
     {
-        "credits_per_world" => "credits a world", "materials_per_world" => "materials a world", "manpower_per_world" => "manpower a world", "unrest_drift" => "unrest a year",
+        "credits_per_world" => "credits a world", DuesCredits => "credits a world and station", "legitimacy_per_turn" => "legitimacy a year", "materials_per_world" => "materials a world", "manpower_per_world" => "manpower a world", "unrest_drift" => "unrest a year",
         "prosperity_drift" => "prosperity drift", "pop_growth" => "population growth", "lawlessness_drift" => "lawlessness a year", "allegiance_drift" => "allegiance a year",
         "venture_yield_pct" => "% venture coin", "charter_pct" => "% charters", "market_price_pct" => "% market prices", "fleet_upkeep_pct" => "% fleet upkeep", "readiness" => "readiness a year",
         "senate_weight" => "Senate weight", "legitimacy_per_5" => "legitimacy every fifth year", "motion_cost" => "influence per motion (others)", "tolls_bonus" => "credits a toll",
@@ -1214,19 +1235,36 @@ public static class CourtProjection
         var cur = PolicySystem.ReachOption(w, senate.Policies, law) ?? law.DefaultOption; if (cur.Id == next.Id) return "";
         return SenateActs.ToHouse(w, house, cur, next, senate.Offices, fleets) is { Length: > 0 } you ? " " + you : "";
     }
+    /// <summary>What a law's option does, as figures. The Dues carry the house's tax posture (content/holdings/exchange.json), which is not
+    /// in the law's own effects: so many credits on every world and station, unrest a year on each peopled one, and the prosperity it settles
+    /// at (Economy.HoldingYield, UnrestCauses, ProsperityWhy). Said as Protective tariffs says its own, never "changes no yield" (round 4,
+    /// the veteran: Lenient dues took 100 off the year and said it changed nothing).</summary>
+    public static IReadOnlyDictionary<string, int> OptionEffects(LawDef law, LawOptionDef option, HoldingCatalog? holdings)
+    {
+        if (!law.TaxPolicy || holdings?.Tax(option.Id) is not { } tax) return option.Effects;
+        var fx = new Dictionary<string, int>();
+        if (tax.CreditsBonus != 0) fx[DuesCredits] = tax.CreditsBonus;
+        if (tax.UnrestDrift != 0) fx["unrest_drift"] = tax.UnrestDrift;
+        if (tax.CreditsBonus != 0) fx["prosperity_drift"] = -tax.CreditsBonus * 2;   // ProsperityWhy counts the dues at four a credit; the words double a law's drift
+        if (tax.LegitimacyPerTurn != 0) fx["legitimacy_per_turn"] = tax.LegitimacyPerTurn;
+        foreach (var kv in option.Effects) fx[kv.Key] = fx.GetValueOrDefault(kv.Key) + kv.Value;
+        return fx;
+    }
+    /// <summary>The key the Dues' credits are said by: on every world and station, where a law's "credits_per_world" is on worlds alone.</summary>
+    public const string DuesCredits = "dues_credits";
     /// <summary>The effects of a law or an estate's mood that are an amount of credits, and so are written as credits are (docs/MONEY.md).
     /// A court's wage ("court_wage") is not one of them: it is in single credits.</summary>
-    private static bool InCredits(string key) => key is "credits_per_world" or "tolls_bonus" or "informers_cost" or "envoy_cost" or "counsel_cost";
+    private static bool InCredits(string key) => key is "credits_per_world" or DuesCredits or "tolls_bonus" or "informers_cost" or "envoy_cost" or "counsel_cost";
 
     /// <summary>Laws by category with every option's refusal, and the estates with their drift and mood (PolicySystem).</summary>
-    private static ChanceryCard? BuildChancery(World w, Character p, House house, PolicyCatalog cat, CommandContext ctx, OfficeCatalog? offices = null)
+    private static ChanceryCard? BuildChancery(World w, Character p, House house, PolicyCatalog cat, CommandContext ctx, OfficeCatalog? offices = null, HoldingCatalog? holdings = null)
     {
         using var perf_ = Perf.Time("proj:BuildChancery");
         if (cat.IsEmpty) return null; bool bound = w.OfTheReach(house.Id);   // a house that has broken away is bound only by its own laws
         var laws = cat.Laws.Where(l => SenateActs.Dormant(w, l.Id) == null).Select(l =>   // a law on elections lies dormant under a throne, and is not shown (round 3)
         {
             string inForce = l.Reach ? (PolicySystem.ReachOption(w, cat, l) ?? l.DefaultOption).Id : PolicySystem.OptionId(w, cat, house.Id, l.Id);
-            var options = l.Options.Select(o => new LawOptionCard(o.Id, o.Name, o.Id == inForce, Effects(o.Effects),
+            var options = l.Options.Select(o => new LawOptionCard(o.Id, o.Name, o.Id == inForce, Effects(OptionEffects(l, o, holdings)),
                 o.Opinions.OrderByDescending(kv => Math.Abs(kv.Value)).Select(kv => (kv.Key, cat.Estate(kv.Key)?.Name ?? kv.Key, kv.Value)).ToList(),
                 new EnactLawCommand(p.Id, l.Id, o.Id, cat).Refusal(ctx))).ToList();
             return new LawCard(l.Id, l.Name, l.Category, l.Description, l.Scope, PolicySystem.ScopeName(l.Scope), PolicySystem.HoldsScope(w, house.Id, l.Scope), l.Cost, Math.Max(0, w.Counter($"law_cd:{house.Id}:{l.Id}") - w.Turn), options);

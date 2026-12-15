@@ -63,7 +63,7 @@ public static class Patronage
         int worth = Worth(world, cat), fall = RegardFall(grantor, worth); var dues = Dues(world, cat);
         string head = Economy.HeadOf(w, grantor)?.Name ?? "its head";
         return $"{world.Name} is worth about {Money.Credits(worth)}, and patronage is not free: {head} thinks {fall} the less of you for so great a gift; "
-            + $"your house owes {grantor.Name} a favour, called in as a vote at its next motion (You, Promises); and you hold the world under {grantor.Name} "
+            + $"your house owes {grantor.Name} a favour, which it calls in {WealthSystem.CalledInSays(WealthSystem.CoinCallSays(0))} (You, Promises); and you hold the world under {grantor.Name} "
             + $"for {Counted.Years(HeldYears)}, on a province's terms: {Presentation.CourtProjection.Bundle(dues)} a year in dues to it. A war between your houses ends that.";
     }
 

@@ -125,6 +125,7 @@ public sealed class SetTaxPolicyCommand : ICommand
     public SetTaxPolicyCommand(string actorId, string policyId, HoldingCatalog catalog) { ActorId = actorId; _policyId = policyId; _catalog = catalog; }
     public string ActorId { get; }
     public string Describe() => $"tax policy → {_policyId}";
+    public string Said(World w) => _catalog.Tax(_policyId) is { } t ? $"set The Dues to {t.Name}" : Describe();
     public bool CanExecute(CommandContext ctx)
     {
         var w = ctx.World; var actor = w.Char(ActorId); var house = actor != null ? w.House(actor.HouseId) : null;

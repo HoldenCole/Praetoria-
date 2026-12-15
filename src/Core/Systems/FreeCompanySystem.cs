@@ -102,7 +102,7 @@ public static class FreeCompanySystem
     /// <summary>The terms, said before it is hired: what it costs and what it does.</summary>
     public static string Terms(World w, FreeCompanyDef d, FreeCompany c) =>
         $"Paid a year at a time: the first year when it is hired, which carries it through the turn of this year, and the next at the turn after that. It sails under your colours and orders and fights your battles; it keeps and fuels itself. "
-        + $"Its pay is set when it is hired and stays so while it serves: {Money.Show(PerHull(d))} a hull, up to its full strength of {Counted.Hulls(d.Hulls)}, and {Money.Show(ScarCredits)} more for each hull it has lost in its employers' wars. "
+        + $"Its pay is set when it is hired and stays so while it serves: {Money.Show(d.Price)} a year at its full strength of {Counted.Hulls(d.Hulls)}, a hull's share of that less for each hull it lacks, and {Money.Show(ScarCredits)} more for each hull it has lost in its employers' wars. "
         + $"A hull it loses comes off its price the next time it is hired, and {Money.Show(ScarCredits)} goes on it for the loss. It leaves at the peace {AgainstSays(w)}, the moment it is made, and may be hired again for another war. If a year's pay is not found it leaves at once, and will never serve your house again. {TemperSays(d)}";
 
     /// <summary>The war it would be hired for, in words: "with House Meridian".</summary>
