@@ -786,8 +786,100 @@
               "delta": 2
             },
             {
+              "type": "setCharFlag",
+              "role": "self",
+              "flag": "took_the_margin",
+              "value": true
+            },
+            {
               "type": "log",
               "text": "{self.name} took the governor's seat and went on taking the sum in the margin, as the last governor had. A fortune was made, and the reckoning put off, which is not the same as escaped."
+            }
+          ]
+        }
+      ],
+      "ambitions": [
+        "amass_a_fortune"
+      ]
+    },
+    {
+      "id": "the_margin_is_read",
+      "tier": "setpiece",
+      "weight": 6,
+      "repeatable": false,
+      "//": "The reckoning the Governor's Ledger put off (the newcomer's playtest, D1: in 25 years no reckoning came). It may come from the fourth year after, to the one who took the sum, while they live.",
+      "when": [
+        {
+          "type": "eventFired",
+          "event": "the_governors_seat",
+          "value": true,
+          "years": 4
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "took_the_margin",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "pay_it_back",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -9
+            },
+            {
+              "type": "adjustCounter",
+              "key": "corruption",
+              "delta": -2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "setCharFlag",
+              "role": "self",
+              "flag": "took_the_margin",
+              "value": false
+            },
+            {
+              "type": "log",
+              "text": "The auditors read the margins of the province's books, and found the sum {self.name} had taken as governor. {self.He} paid it back from the treasury of {self.house}, every credit, and the report called it a clerk's error. Nobody who read it believed that, and nobody said so."
+            }
+          ]
+        },
+        {
+          "id": "let_it_stand",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "adjustCounter",
+              "key": "corruption",
+              "delta": -2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "setCharFlag",
+              "role": "self",
+              "flag": "took_the_margin",
+              "value": false
+            },
+            {
+              "type": "log",
+              "text": "The auditors read the margins of the province's books, and found the sum {self.name} had taken as governor. {self.He} let the report go up as it was written, and answered for it: it had been the custom, {self.he} said, which was true, and which excused nothing."
             }
           ]
         }
@@ -1756,26 +1848,7 @@
         },
         {
           "id": "delegate_it",
-          "requires": [
-            {
-              "type": "any",
-              "of": [
-                {
-                  "type": "trait",
-                  "role": "self",
-                  "trait": "Administrator",
-                  "kind": "aptitude",
-                  "present": true
-                },
-                {
-                  "type": "rank",
-                  "role": "self",
-                  "op": "gte",
-                  "value": 2
-                }
-              ]
-            }
-          ],
+          "//": "Open to every head the card comes to (rank 1 and up): there is always someone below to learn the routine. Gated at rank 2 it left one answer to most who drew it, and the card was held back (round 4, the events audit).",
           "effects": [
             {
               "type": "adjustStress",

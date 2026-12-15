@@ -42,6 +42,7 @@ public static class Marks
         ["left_unpaid"] = "Went unpaid by the household for years, and left it.",
         ["skimming"] = "Has been taking from the accounts {he} {keep|keeps}.",
         ["skimmed"] = "Kept a quiet margin of the treasury's books for {himself}.",
+        ["took_the_margin"] = "Took the sum in the margin of a province's books as governor, and has not answered for it yet.",
         // marriage
         ["wed"] = "Married.",
         ["widowed"] = "Widowed, and not married again.",

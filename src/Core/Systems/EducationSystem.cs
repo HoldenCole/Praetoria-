@@ -109,11 +109,24 @@ public static class EducationSystem
         c.Skills[skill] = level + 1; Reached(w, c, skill, level + 1); return true;
     }
 
+    /// <summary>The mark in a life that a level of a skill has been had: reached, or held and lost to the years. The chronicle says a level
+    /// the first time it is reached, and not again when it is won back (round 4, the events audit: "Corvin Castellan is skilled in tactics
+    /// now (6)" twice in one life, as the skill fell with age and rose again).</summary>
+    public static string LevelMark(string skill, int level) => $"level:{skill}:{level}";
+    /// <summary>A level had, kept in the life of one of the player's house (whose lives are kept); true the first time, and always true for
+    /// anyone else, whose levels the chronicle does not say.</summary>
+    public static bool FirstHad(World w, Character c, string skill, int level)
+    {
+        if (w.Protagonist is not { } p || c.HouseId != p.HouseId) return true;
+        c.Life ??= new Life(); return c.Life.Marks.Add(LevelMark(skill, level));
+    }
+
     private static void Reached(World w, Character c, string skill, int level)
     {
         var p = w.Protagonist; bool ours = p != null && c.HouseId == p.HouseId;
-        if (ours && level >= 3) w.Log($"{c.Name} is {LevelName(level)} in {skill} now ({level}).");
-        if (p != null && c.Id == p.Id && level is 5 or 7 or 9) Mark(w, MasteryFlag);
+        bool first = FirstHad(w, c, skill, level);
+        if (ours && level >= 3 && first) w.Log($"{c.Name} is {LevelName(level)} in {skill} now ({level}).");
+        if (p != null && c.Id == p.Id && (level is 5 or 7 or 9) && first) Mark(w, MasteryFlag);
         if (ours && c.Age < Adult && level >= ProdigyAt && c.Flags.Add(ProdigyChar)) Mark(w, ProdigyFlag);
         if (level >= EarnAptitudeAt && c.AptitudeTraits.Count < 3)
             foreach (var (trait, s) in Gifts)

@@ -988,7 +988,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} took what was owed and said nothing. The quarrel was over. There was no reason to keep it warm."
+              "text": "{self.name} put the ruling away and said nothing. The quarrel was over. There was no reason to keep it warm."
             }
           ]
         }

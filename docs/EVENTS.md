@@ -110,7 +110,13 @@ The persona playtest, round 2, area B. Tests: `tests/R2StoryBTests.cs`.
   for a squadron of four hulls, a command in the Reach's service, or a battle won in command. A start keeps its own ambition unless
   the player chooses another; a background only leans. An ambition is won once (`OwnAim.WonIn`): it is told that year and stays
   won. From then the You window offers three more, suited to what is held (`OwnAim.Offered`, the "later" list in
-  `content/traits/traits.json`), with the alert "Choose what you want next". The consul's card counts the years sat.
+  `content/traits/traits.json`), with the alert "Choose what you want next". The consul's card counts the years sat. Before the purse
+  and a great love, a head who has had the rest is offered Hold Six Worlds (once three are held) and Win a War (a war with a house of
+  the Reach, ended from the year the head set out after it, that went the house's way by `WarLedger.Outcome`; the veteran's playtest,
+  D10). The two ambitions of the purse count a fortune made, not what was taken from the treasury (docs/MONEY.md). No start
+  opens with its head's ambition already won: a start whose head would have one of the first ambitions won as the game begins
+  gives one of the later ones instead (the Old Lion, head of the house that leads his bench, wants the consulship; the Python
+  validator allows a later ambition for a start's protagonist only).
 - **A Saga's Turning** counts the house's own wars and battles from the war ledger, as the Wars tab does (`Epilogue.Wars`). It
   counts only the house's own deeds (knives only if bought), and runs one life from its first rank to the highest seat held.
 

@@ -31,6 +31,15 @@ public static partial class OwnAim
         return aim;
     }
 
+    /// <summary>What the head can do to make a fortune of their own, as the next step of the two ambitions of the purse.</summary>
+    internal const string MakeIt = "Make it yourself: by your pay in the service, an estate, shares bought in your own name, or a venture of the house settled on you.";
+    /// <summary>", of which 1,100 credits was taken from the treasury", or "" when nothing taken is in the purse.</summary>
+    internal static string FromTheTreasury(World w, Character p)
+    {
+        int taken = p.Purse - WealthSystem.Made(w, p);
+        return taken <= 0 ? "" : taken >= p.Purse ? ", all of it taken from the treasury" : $", of which {Money.Credits(taken)} was taken from the treasury";
+    }
+
     /// <summary>The player's ambition said to the player, as what one sets out to do (round 2, B-18: "You set out to rise in THEIR service
     /// and be heard", "You set out to a command of their own"): "to rise in the Republic's service and be heard".</summary>
     public static string Wants(World w, string ambition) => ambition switch
@@ -50,6 +59,8 @@ public static partial class OwnAim
         HoldWorlds => $"to hold {Counted.Word(WorldsAt)} worlds",
         DoubleFortune => "to make your fortune twice over",
         RaiseHeir => "to see an heir of your blood grown",
+        HoldManyWorlds => $"to hold {Counted.Word(ManyWorldsAt)} worlds",
+        WinWar => "to win a war",
         _ => "to follow a road of your own"
     };
 
@@ -113,9 +124,10 @@ public static partial class OwnAim
             }
             case "amass_a_fortune":
             {
-                int near = Math.Clamp(p.Purse * 100 / AmbitionSystem.FortuneAt, 0, 100);
-                return new Aim(wants, near, near >= 100, $"Your own purse holds {Money.Credits(p.Purse)}; {Money.Show(AmbitionSystem.FortuneAt)} is a fortune. The house's treasury is not counted: it is the house's.",
-                    near >= 100 ? "" : "Pay yourself an allowance from the treasury, or have a venture of the house settled on you.", "house:purse");
+                // a fortune made, not moved: what was taken from the treasury into the purse is the house's still (the newcomer's playtest, D3)
+                int near = Math.Clamp(WealthSystem.Made(w, p) * 100 / AmbitionSystem.FortuneAt, 0, 100);
+                return new Aim(wants, near, near >= 100, $"Your own purse holds {Money.Credits(p.Purse)}{FromTheTreasury(w, p)}; {Money.Show(AmbitionSystem.FortuneAt)} made is a fortune. The house's treasury is not counted, nor what you take from it: it is the house's.",
+                    near >= 100 ? "" : MakeIt, "house:purse");
             }
             case "restore_house_fortunes":
             {

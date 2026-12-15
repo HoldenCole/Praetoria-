@@ -24,7 +24,12 @@ public static class Said
         CourtPleader = "court_pleader",
         // round 3 (persona, paradox 40, reports that do not name their subject): the world ceded at a peace, kept; one of the house's
         // worlds, by name, read live ("on one of your worlds" when the house had one)
-        CededWorld = "ceded_world", OurWorld = "our_world";
+        CededWorld = "ceded_world", OurWorld = "our_world",
+        // round 4 (the events audit: reports raised by a happening that named nothing of it): the hull a nation struck from its lists; the
+        // appeal won, who struck the ruling and what came back; the venture wound up and what was left of it; the match the house lost and to
+        // whom; the Reach's capital, where the count is held; where the house stands as the great war begins
+        HullStruck = "hull_struck", AppealStruck = "appeal_struck", AppealRepaid = "appeal_repaid", VentureWoundUp = "venture_wound_up", VentureRest = "venture_rest",
+        Jilted = "jilted", Capital = "capital", GreatWarSide = "great_war_side";
     /// <summary>What one who has died was to the player's spouse, in a word: "mother", "brother", "grandfather" (with @role, the dead; the
     /// persona loop, round 3: a death in the spouse's family, a_death_in_their_family).</summary>
     public const string MournedKin = "mourned_kin";
@@ -39,7 +44,8 @@ public static class Said
     public static readonly HashSet<string> Keys = new(StringComparer.Ordinal)
         { ChargeProved, ChargeProvedWho, ChargeProvedHouse, KinMade, Wants, WhipMotion, Corner, CornerUse, Skimmer, Crash, SeatedFriend, WhoFears, HullsLeft, Skimmed, DamagesPaid,
           Tie, ChargeSmall, ChargeGrave, Besieged, Steward, FallenHouse, ActFell, EnemyDead, VentureHow, CrashOurs, CourtPleader, CededWorld, OurWorld,
-          CourtConsort, CourtRegard, CourtPlace, CourtNext, CourtRival, CourtList, CourtTie, CourtRose, CourtOffer, MournedKin };
+          CourtConsort, CourtRegard, CourtPlace, CourtNext, CourtRival, CourtList, CourtTie, CourtRose, CourtOffer, MournedKin,
+          HullStruck, AppealStruck, AppealRepaid, VentureWoundUp, VentureRest, Jilted, Capital, GreatWarSide };
 
     /// <summary>The charges a magistrate hears, small and grave (B-10: "it never says what he is accused of"), one chosen for the accused by a
     /// hash of who they are, so the same person is always charged with the same thing.</summary>
@@ -83,6 +89,10 @@ public static class Said
             uint hash = 2166136261; foreach (char ch in ctx.EventId ?? "") hash = (hash ^ ch) * 16777619;
             return worlds[(int)(hash % (uint)worlds.Count)].Name;
         },
+        // the Reach's capital by name: the world the Senate sits on, where the magistrates' count is held
+        [Capital] = (ctx, _) => ctx.World.Galaxy is { Capital.Length: > 0 } g && g.System(g.Capital)?.Name is { Length: > 0 } name ? name : "",
+        // where the player's house stands as the great war of the Reach begins: the two sides, and which it is on and what it brings
+        [GreatWarSide] = (ctx, _) => GreatCrisisSystem.SideSays(ctx.World),
         [CornerUse] = (ctx, _) => CornerOf(ctx.World) switch
         {
             Resource.Helium3 => "Every fleet that burns it depends on the house a little",

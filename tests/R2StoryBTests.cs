@@ -211,7 +211,7 @@ public class R2StoryBTests
         w.WorldFlags.Add("nation_host_sails"); w.WorldFlags.Add("nation_host_sails:" + n.Id);
         w.WorldCounters[NationSystem.HostTimesKey(n.Id)] = 2; w.WorldCounters[NationSystem.HostFirstKey(n.Id)] = 3;
         w.WorldCounters[NationSystem.HostPrevKey(n.Id)] = 3; w.WorldCounters[NationSystem.HostLastKey(n.Id)] = 13;
-        Assert.StartsWith($"Another host of {Content.Nations.Def(n.Id)!.Name} is through the march, the second in 10 years.", ReportFacts.For(w, def, Content));
+        Assert.StartsWith($"Another host of {Counted.Mid(Content.Nations.Def(n.Id)!.Name)} is through the march, the second in 10 years.", ReportFacts.For(w, def, Content));
     }
 
     // ---------------- B-10, B-11, B-12: every subject named, and only what is true of the house ----------------

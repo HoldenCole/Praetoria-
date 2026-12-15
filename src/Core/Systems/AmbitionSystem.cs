@@ -127,6 +127,8 @@ public sealed class AmbitionSystem
         "hold_three_worlds" => "three worlds for the house",
         "double_the_fortune" => $"a fortune of {his} own twice over",
         "raise_an_heir" => $"an heir of {his} blood grown",
+        "hold_six_worlds" => "six worlds for the house",
+        "win_a_war" => "a war won",
         _ => "nothing in particular"
     };
     /// <summary>One of the player's house who wanted to see the house rich again, when it is (its treasury at <see cref="RestoredAt"/> or

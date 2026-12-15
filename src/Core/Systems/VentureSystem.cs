@@ -674,6 +674,12 @@ public sealed class VentureSystem
             // what came back, and the year in brief has the line
             w.WorldFlags.Add(FailedNamePrefix + $"{b.Name}|{came}");
             w.Tell("warn", $"Your {b.Name} has earned nothing for {FailsAfter} years and is wound up. {came}.", "exchange:ventures");
+            // and the report of it says which it was, and where the rest of its salvage went (round 4, the events audit: "a venture fails" named
+            // none, and sent the rest to the treasury when the house's creditors or a purse had it)
+            string dest = keeper == null ? "the treasury" : keeper.Id == w.ProtagonistId ? "your own purse" : $"{keeper.Name}'s purse";
+            Presentation.Said.Keep(w, Presentation.Said.VentureWoundUp, $"The {b.Name}");
+            Presentation.Said.Keep(w, Presentation.Said.VentureRest, owed > 0 ? $"Of the rest, {Money.Credits(owed)} went to those the house owes, and {(left > 0 ? $"{Money.Credits(left)} came back to {dest}" : "nothing came back")}"
+                : left > 0 ? $"The rest, {Money.Credits(left)}, has come back to {dest}" : "Nothing of it was left for the house");
         }
         else if (b.SystemId.Length > 0 && w.PlanetHolder(b.SystemId) == mine) w.Log($"The {b.Name}{(b.Name.StartsWith(owner.Name.Replace("House ", ""), StringComparison.Ordinal) ? "" : " of " + owner.Name)}, on a world of {w.House(mine)?.Name ?? "another house"}, is wound up after {FailsAfter} years without a profit.");
     }

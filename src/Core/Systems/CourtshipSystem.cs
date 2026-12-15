@@ -1117,6 +1117,8 @@ public static class CourtshipSystem
                         Sour(w, s, r, -30); if (s.Id == p?.Id) s.Stress += 10;
                         Wed(w, r, t, Advantage);
                         Mark(w, JiltedFlag);
+                        // the report says whose hand it was and who won it (round 4, the events audit: "Chosen Against" named nobody)
+                        Presentation.Said.Keep(w, Presentation.Said.Jilted, $"{t.Name}{(w.House(t.HouseId) is { } th ? " of " + th.Name : "")} is to marry {r.Name}{(w.House(r.HouseId) is { } rh ? " of " + rh.Name : "")}{(s.Id == p?.Id ? "" : ", and not " + s.Name)}");
                         continue;
                     }
                 }

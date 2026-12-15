@@ -319,13 +319,21 @@ public sealed class VenturesCondition : ICondition
     }
 }
 
-/// <summary>Has an event already fired this run? JSON: { "type": "eventFired", "event": "id", "value": true }.</summary>
+/// <summary>Has an event already fired this run? JSON: { "type": "eventFired", "event": "id", "value": true }. With "years" (and a value of
+/// true), it fired at least that many years ago: a follow-up comes some years after the card it follows (the newcomer's playtest, D1: "the
+/// reckoning put off", and in 25 years no reckoning came).</summary>
 public sealed class EventFiredCondition : ICondition
 {
     public string EventId { get; }
     public bool Value { get; }
-    public EventFiredCondition(string eventId, bool value) { EventId = eventId; Value = value; }
-    public bool Evaluate(EvalContext ctx) => ctx.World.HasFlag(EventFlags.Fired(EventId)) == Value;
+    public int Years { get; }
+    public EventFiredCondition(string eventId, bool value, int years = 0) { EventId = eventId; Value = value; Years = years; }
+    public bool Evaluate(EvalContext ctx)
+    {
+        bool fired = ctx.World.HasFlag(EventFlags.Fired(EventId));
+        if (fired != Value) return false;
+        return !fired || Years <= 0 || (ctx.World.WorldCounters.TryGetValue(Director.LastFiredCounter(EventId), out int at) && ctx.World.Turn - at >= Years);
+    }
 }
 
 /// <summary>House-treasury resource compare (GDD §17). Reads the house of <c>role</c> (default

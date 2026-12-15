@@ -33,6 +33,9 @@ NATURE={"Ambitious","Arrogant","Cruel","Honorable","Just","Loyal","Proud","Ruthl
 APTITUDE={"Administrator","Brilliant","Diplomat","Duelist","Greedy","Orator","Paranoid","Quartermaster","Schemer","Strategist","Tactician"}
 SKILLS={"administration","charisma","diplomacy","discipline","economics","engineering","gunnery","intrigue","law","leadership","logistics","oratory","tactics"}
 AMBITIONS={"amass_a_fortune","command_a_fleet","earn_a_command","master_the_senate","outshine_all_rivals","restore_house_fortunes","seize_the_throne","win_a_great_love"}
+# the later ambitions (content/traits/traits.json, "later"): offered to a head whose first is won, never drawn for a relative; a start's own
+# protagonist may open on one, where the first would be won before the game begins (the Old Lion, round 4)
+LATER_AMBITIONS={"hold_the_consulship","make_the_house_first","an_act_that_stands","win_a_battle_in_command","command_the_reach","hold_three_worlds","double_the_fortune","raise_an_heir","hold_six_worlds","win_a_war"}
 TRACKS={"military","stewardship","law"}
 # pre-existing catalog ids the guide ships (a bundle of NEW content must not redefine them; in
 # split mode they are loaded as part of the corpus, so the guard is bundle-only — see validate_holdings)
@@ -388,7 +391,7 @@ def validate_scenarios(sc,allspecs):
             if c["house"] not in houses: errors.append(f"[{sid}] char {c['id']} unknown house")
             if c.get("careerTrack") not in TRACKS: errors.append(f"[{sid}] char {c['id']} unlocked track '{c.get('careerTrack')}'")
             amb=c.get("ambition")
-            if (amb or c.get("age",18)>=16) and amb not in AMBITIONS: errors.append(f"[{sid}] char {c['id']} unlocked ambition '{amb}'")   # children choose at sixteen
+            if (amb or c.get("age",18)>=16) and amb not in AMBITIONS and not (c["id"]==d.get("protagonist") and amb in LATER_AMBITIONS): errors.append(f"[{sid}] char {c['id']} unlocked ambition '{amb}'")   # children choose at sixteen
             vocab["track"].add(c.get("careerTrack")); vocab["ambition"].add(c.get("ambition"))
             for t in c.get("nature",[]):
                 if t not in NATURE: errors.append(f"[{sid}] char {c['id']} unlocked nature '{t}'")

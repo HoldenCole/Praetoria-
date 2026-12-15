@@ -205,6 +205,23 @@ public sealed class GreatCrisisSystem
         return pressure > 0 ? w.Counter(ClockCounter) + (int)Math.Round(pressure * intensity) : Math.Max(0, w.Counter(ClockCounter) - EasesBy);
     }
     private static int Hulls(World w, string bloc) => w.Houses.Values.Where(h => h.Bloc == bloc).Sum(h => FleetSystem.StrengthOf(w, h.Id));
+    /// <summary>Where the player's house stands as the great war begins, for its report (the events audit, round 4: "The War of the Reach"
+    /// named neither side, and spoke of the house's squadrons to a house with none): the house that leads the one side and what each side
+    /// brings, then which side the house is on and what it brings, or that it is on neither. Two sentences, the last without its stop; ""
+    /// before the sides are drawn.</summary>
+    public static string SideSays(World w)
+    {
+        var mine = w.Protagonist?.HouseId; var house = mine != null ? w.House(mine) : null; if (house == null) return "";
+        var hegemon = w.Houses.Values.Where(h => h.Bloc == HegemonBloc).OrderByDescending(h => FleetSystem.StrengthOf(w, h.Id)).ThenByDescending(h => h.Legitimacy).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
+        int against = w.Houses.Values.Count(h => h.Bloc == AllianceBloc); if (hegemon == null || against == 0) return "";
+        bool ours = hegemon.Id == mine; int hulls = FleetSystem.StrengthOf(w, mine);
+        string sides = $"{(ours ? "Your house" : hegemon.Name)} leads one side, {Counted.Hulls(Hulls(w, HegemonBloc))} strong with its friends; {Counted.Word(against)} {(against == 1 ? "house stands" : "houses stand")} against it, {Counted.Hulls(Hulls(w, AllianceBloc))} strong";
+        string where = house.Bloc == HegemonBloc ? (ours ? "It is your war to lead" : $"Your house is on {hegemon.Name}'s side") : house.Bloc == AllianceBloc ? $"Your house is with those against {hegemon.Name}" : "Your house is on neither side";
+        string brings = house.Bloc.Length == 0 ? ": it has no hulls and no worlds to bring, and neither side has counted it"
+            : hulls > 0 ? $", and its {Counted.Hulls(hulls)} are on the order of battle with the rest"
+            : ", though it has no hulls to put on the order of battle: what it holds will be fought over all the same";
+        return sides + ". " + where + brings;
+    }
     private static bool HoldsCapital(World w, string bloc)
     {
         if (w.Galaxy is not { Capital.Length: > 0 } g) return true;

@@ -577,7 +577,13 @@ public static partial class WealthSystem
                 : war ? (toMe ? $"You are at war with {other!.Name}: the vote it owed your house will not be given, and the favour is gone." : $"You are at war with {other!.Name}: the favour your house owed it is gone.")
                 : blood ? (toMe ? $"There is blood between your house and {other!.Name}: it owes you nothing in the Senate now, and the vote it owed your house is gone." : $"There is blood between your house and {other!.Name}: the favour your house owed it is gone.")
                 : toMe ? $"What {other!.Name} owed your house has gone {Counted.Years(FavourYears)} unspent, and is forgotten." : $"What your house owed {other!.Name} has gone {Counted.Years(FavourYears)} uncalled, and is no longer spoken of.";
-            w.Tell("info", line + voided, "houses", other?.Id ?? ""); w.Log(line);
+            // and the chronicle says it in the third person, by the house's name (round 4: "You are at war with House Ferro" in the record)
+            string us = w.House(mine)?.Name ?? "The house", them = other?.Name ?? "a house";
+            string record = gone ? (toMe ? $"A house that owed {us} a favour is no more, and the favour is gone with it." : $"A house {us} owed a favour is no more, and the favour is gone with it.")
+                : war ? (toMe ? $"{us} is at war with {them}: the vote {them} owed it will not be given, and the favour is gone." : $"{us} is at war with {them}: the favour {us} owed it is gone.")
+                : blood ? (toMe ? $"There is blood between {us} and {them}: the vote {them} owed {us} is gone." : $"There is blood between {us} and {them}: the favour {us} owed it is gone.")
+                : toMe ? $"What {them} owed {us} has gone {Counted.Years(FavourYears)} unspent, and is forgotten." : $"What {us} owed {them} has gone {Counted.Years(FavourYears)} uncalled, and is no longer spoken of.";
+            w.Tell("info", line + voided, "houses", other?.Id ?? ""); w.Log(record);
         }
     }
 }

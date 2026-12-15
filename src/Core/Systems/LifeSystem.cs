@@ -300,7 +300,7 @@ public static class LifeSystem
 
             if (!ours) continue;
             // the record: what can be seen to have changed since last year
-            if (c.CareerTrack.Length > 0 && c.CareerRank > 0 && Once(c, "rank:" + c.CareerRank) && c.Life!.Marks.Count > 1)
+            if (c.CareerTrack.Length > 0 && c.CareerRank > 0 && Once(c, "rank:" + c.CareerRank) && c.Life!.Marks.Count(m => !m.StartsWith("level:", StringComparison.Ordinal)) > 1)   // a level of a skill had is not a look at the life (EducationSystem.LevelMark)
                 Note(w, c, "rank", $"Rose to {content?.Careers.RankName(c.CareerTrack, c.CareerRank, w.Era) ?? $"rank {c.CareerRank}"}.");
             if (officers.Contains(c.Id) && Once(c, "office:" + w.Offices.First(o => o.CharacterId == c.Id).OfficeId)) Note(w, c, "office", "Took an office of state.");
             foreach (int at in new[] { 5, 7, 9 })

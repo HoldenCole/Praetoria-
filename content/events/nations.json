@@ -1912,7 +1912,7 @@
             },
             {
               "type": "log",
-              "text": "The Concord's divisions were through the Gate. {self.name} kept the house's fleet where it was. A fleet that goes east alone meets two divisions, one after the other."
+              "text": "The Concord's divisions were through the Gate. {self.name} kept to the house's own business. A fleet that goes east alone meets two divisions, one after the other."
             }
           ]
         }
@@ -2096,7 +2096,7 @@
           "effects": [
             {
               "type": "log",
-              "text": "Word came that the Hollow Crown had struck another ship from its lists, not lost, only unpaid for. {fact:hulls_left|It has fewer than it had}. {self.name} had the house's clerks keep the count."
+              "text": "Word came that the Hollow Crown had struck {fact:hull_struck|another ship} from its lists, not lost, only unpaid for. {fact:hulls_left|It has fewer than it had}. {self.name} had the house's clerks keep the count."
             }
           ]
         },
@@ -2105,7 +2105,7 @@
           "effects": [
             {
               "type": "log",
-              "text": "Word came that the Hollow Crown had struck another ship from its lists. {fact:hulls_left|It has fewer than it had}. {self.name} thought of its court, still keeping every office of an empire, and found it hard to hate them."
+              "text": "Word came that the Hollow Crown had struck {fact:hull_struck|another ship} from its lists. {fact:hulls_left|It has fewer than it had}. {self.name} thought of its court, still keeping every office of an empire, and found it hard to hate them."
             }
           ]
         }
@@ -2298,7 +2298,7 @@
           "effects": [
             {
               "type": "log",
-              "text": "The Great Khan's host was through the march. {self.name} sent no speeches to the Senate: the house's fleets were ordered to its own worlds, and the Reach could look to the rest."
+              "text": "The Great Khan's host was through the march. {self.name} sent no speeches to the Senate: the house held to what was its own, and the Reach could look to the rest."
             }
           ]
         }

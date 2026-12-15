@@ -157,7 +157,7 @@ public class GoalTests
     public void The_old_lion_wants_an_office_not_to_restore_the_richest_house()
     {
         var (_, tc) = Start("the_old_lion");
-        Assert.Equal("master_the_senate", tc.World.Protagonist!.Ambition);
+        Assert.Equal("hold_the_consulship", tc.World.Protagonist!.Ambition);   // not Master the Senate, which he opened with won (round 4, the events audit)
     }
     [Fact]
     public void A_treasury_that_falls_two_years_running_warns_at_its_own_pace_even_when_the_forecast_is_good()

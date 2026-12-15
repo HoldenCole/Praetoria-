@@ -55,7 +55,7 @@
     {
       "id": "jilted",
       "title": "Chosen Against",
-      "body": "It is settled, and not in your favour. The family chose the other suit; the letter that says so is polite, thorough and two pages long, and somebody has plainly drafted it more than once. There will be a wedding in the spring. “You will be expected to know about it,” your secretary says, setting the letter down, “and not to mind.” The invitation, when it comes, will come to the house, and the house will have to answer it.",
+      "body": "It is settled, and not in your favour: {fact:jilted|the family chose the other suit}. The letter that says so is polite, thorough and two pages long, and somebody has plainly drafted it more than once. There will be a wedding in the spring. “You will be expected to know about it,” your secretary says, setting the letter down, “and not to mind.” The invitation, when it comes, will come to the house, and the house will have to answer it.",
       "choices": {
         "wish_them_well": "Send a good gift to the wedding, and be seen to mean it.",
         "say_nothing_to_anyone": "Fold the letter away, and say nothing of it to anyone.",

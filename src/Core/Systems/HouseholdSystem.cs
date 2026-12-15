@@ -406,7 +406,7 @@ public sealed partial class HouseholdSystem
         house.Treasury.Credits += draw; try { return test(); } finally { house.Treasury.Credits -= draw; }
     }
     /// <summary>The draw itself: credits out of the head's purse into the treasury, or (a negative draw) back again.</summary>
-    private static void Draw(World w, House house, int amount) { if (amount == 0 || Economy.HeadOf(w, house) is not { } head) return; head.Purse -= amount; house.Treasury.Credits += amount; if (house.Id == w.Protagonist?.HouseId) Presentation.PurseBook.Moved(w, amount); }
+    private static void Draw(World w, House house, int amount) { if (amount == 0 || Economy.HeadOf(w, house) is not { } head) return; head.Purse -= amount; house.Treasury.Credits += amount; if (house.Id == w.Protagonist?.HouseId) Presentation.PurseBook.Moved(w, amount); WealthSystem.Took(w, head, -amount); }
 
     /// <summary>Everything the steward might begin, in the order they would try it. Each is tried only if it leaves the reserve and
     /// the materials the sites already rising will want this year (docs/PLAYTHROUGH.md, Easy, F41). <paramref name="purse"/> is what of

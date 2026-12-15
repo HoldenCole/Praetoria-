@@ -51,7 +51,7 @@
     {
       "id": "a_venture_fails",
       "title": "The Doors Are Shut",
-      "body": "One of the house's ventures has gone three years without earning anything, and it has been wound up. The keys come back in a canvas bag with the factor's last accounts. What could be sold was sold: half of it went to the people the venture owed, and the rest has come back to the treasury. “The name is off the door already,” the factor writes. “There are people here who were owed wages, and they want to know who pays them now there is nothing left to pay from.”",
+      "body": "{fact:venture_wound_up|One of the house's ventures} has gone three years without earning anything, and it has been wound up. The keys come back in a canvas bag with the factor's last accounts. What could be sold was sold, and half of it went to the people the venture owed. {fact:venture_rest|The rest has come back to the treasury}. “The name is off the door already,” the factor writes. “There are people here who were owed wages, and they want to know who pays them now there is nothing left to pay from.”",
       "choices": {
         "pay_its_people_off": "See that everyone who worked for it is paid before the doors shut.",
         "take_the_loss_and_say_nothing": "Write the loss into the books in one line, and say no more.",

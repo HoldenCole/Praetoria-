@@ -550,6 +550,16 @@
       "id": "raise_an_heir",
       "name": "Raise an Heir",
       "description": "To see an heir of your own blood grown."
+    },
+    {
+      "id": "hold_six_worlds",
+      "name": "Hold Six Worlds",
+      "description": "To see the house's banner over six worlds at once."
+    },
+    {
+      "id": "win_a_war",
+      "name": "Win a War",
+      "description": "To make war on a house of the Reach, or answer one made on yours, and end it with the better of it."
     }
   ]
 }

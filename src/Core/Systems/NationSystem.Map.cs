@@ -231,8 +231,10 @@ public sealed partial class NationSystem
             var largest = w.Fleets.Values.Where(f => f.OwnerId == house.Id).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
             if (largest != null && w.Fleets.Values.Where(f => f.OwnerId == house.Id).Sum(f => f.Strength) > DecayFloor)
             {
-                FleetSystem.ShedHull(w, largest); Bump(w, DecayedCounter, n); Mark(w, "nation_decays", n);
-                Presentation.Said.Keep(w, Presentation.Said.HullsLeft, $"It has {Counted.Hulls(w.Fleets.Values.Where(f => f.OwnerId == house.Id).Sum(f => f.Strength))} left");   // so the report of it is not word for word the last (B-21)
+                string cls = FleetSystem.ShedHull(w, largest); Bump(w, DecayedCounter, n); Mark(w, "nation_decays", n);
+                Presentation.Said.Keep(w, Presentation.Said.HullsLeft, $"{d.Name} has {Counted.Hulls(w.Fleets.Values.Where(f => f.OwnerId == house.Id).Sum(f => f.Strength))} left");   // so the report of it is not word for word the last (B-21)
+                // and which hull it was, of which fleet (round 4, the events audit: "another hull from the lists" named none)
+                Presentation.Said.Keep(w, Presentation.Said.HullStruck, $"{Counted.A(cls.Length > 0 ? _fleets.Classes.Resolve(cls).Name.ToLowerInvariant() : "hull")} of {Counted.Mid(largest.Name)}");
                 w.Log($"{d.Name} strikes another hull from its lists. It was not lost in battle: there was nobody to pay for it.");
             }
         }

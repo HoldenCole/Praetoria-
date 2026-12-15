@@ -431,6 +431,18 @@ public static partial class LadderSystem
         Audit => "Read the accounts", SpeakRegion => "Speak for your region", Whip => "Work your bench", CommitteeWork => "Do the committee's work",
         _ => choice.Length == 0 ? choice : char.ToUpperInvariant(choice[0]) + choice[1..].Replace('_', ' '),
     };
+    /// <summary>The appeal the player's house won, kept for its report (the events audit, round 4: "The Appeal Goes Your Way" named neither
+    /// the suit nor the house it was against, and said every credit had come back when the other house could pay back only part of it): who
+    /// struck the ruling, whose ruling it was, for whom and over what; and what came back of what the house had paid.</summary>
+    private static void KeepAppeal(World w, OfficeBusiness b, Character justice, string asJustice, Character? praetor, House? winner, int owed, int back)
+    {
+        string by = asJustice == "justice" ? $"the justice {justice.Name}" : $"{justice.Name}, {asJustice},", them = winner?.Name ?? "The other house";
+        Presentation.Said.Keep(w, Presentation.Said.AppealStruck, $"{by} struck from the rolls, in four lines, {(praetor != null ? $"the ruling {praetor.Name} gave" : "the praetor's ruling")} for {winner?.Name ?? "the other house"} over {MatterOf(b)}");
+        Presentation.Said.Keep(w, Presentation.Said.AppealRepaid, owed <= 0 ? "nothing comes back with it, for the house had paid nothing"
+            : back >= owed ? $"the money has come back, every credit of the {Money.Credits(owed)} the house paid, carried up your steps in the same strongbox it went out in"
+            : back > 0 ? $"{them} has sent back {Money.Credits(back)} of the {Money.Credits(owed)} the house paid, for its treasury held no more"
+            : $"{them} has sent back nothing of the {Money.Credits(owed)} the house paid, for its treasury was empty");
+    }
     private static void DecideDutyIt(World w, OfficeCatalog offices, PolicyCatalog? policy, Character who, string kind, string choice)
     {
         var b = DutyOf(w, who.Id, kind)!; b.Choice = choice; var house = w.House(who.HouseId); var p = w.Protagonist; var mine = p?.HouseId; bool ours = who.HouseId == mine;
@@ -465,10 +477,10 @@ public static partial class LadderSystem
                         if (w.Judgments.LastOrDefault(j => j.Kind == "suit" && j.WinnerId == winner.Id && j.LoserId == wronged.Id && j.Turn < b.Turn && j.Overturned == 0) is { } ruled) { ruled.Overturned = w.Turn; ruled.Repaid = back; }
                     }
                     Shift(w, wronged, house, 10, RegardBook.Duty); Shift(w, winner, house, -8, RegardBook.Duty); Shift(w, bench, house, -8, RegardBook.Duty); MoveTrust(w, 3); Legit(1);
-                    if (b.HouseA == mine && !ours) Mark(w, OverturnedForUsFlag);
+                    if (b.HouseA == mine && !ours) { Mark(w, OverturnedForUsFlag); KeepAppeal(w, b, who, asJustice, praetor, winner, owed, back); }
                     if (ours || b.HouseA == mine || b.HouseB == mine || praetor?.HouseId == mine)
                     {
-                        w.Log($"{who.Name}, {asJustice}, overturns {praetor?.Name ?? "the praetor"}'s ruling for {winner?.Name}. {winner?.Name} pays {wronged?.Name} back, and the ruling is struck from the rolls.");
+                        w.Log($"{who.Name}, {asJustice}, overturns {praetor?.Name ?? "the praetor"}'s ruling for {winner?.Name}. {(owed > 0 && back == 0 ? $"{winner?.Name} has nothing to pay {wronged?.Name} back with" : back > 0 && back < owed ? $"{winner?.Name} pays {wronged?.Name} back what it can" : $"{winner?.Name} pays {wronged?.Name} back")}, and the ruling is struck from the rolls.");   // and not "pays back" when nothing came back (round 4)
                         if (b.HouseA == mine || b.HouseB == mine) w.Tell(b.HouseA == mine ? "good" : "warn", b.HouseA == mine ? $"{who.Name}, {asJustice}, has overturned the ruling against you: {winner?.Name} pays you back {(owed <= 0 ? "nothing, for nothing was paid" : PaidOf(back, owed))}" : $"{who.Name}, {asJustice}, has overturned the ruling you won: you pay {wronged?.Name} back {(owed <= 0 ? "nothing, for nothing was paid" : PaidOf(back, owed, "your"))}", "senate:ladder");
                     }
                     if (who.Life?.Marks.Add("bench:overturn") != false) LifeSystem.Note(w, who, "office", "Sat as a justice and overturned a bent ruling.");

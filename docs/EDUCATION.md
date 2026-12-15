@@ -138,7 +138,9 @@ something done for them and not something paid.
 
 - Nobody but you is sent to the Academy; it is still a year only your own character has.
 - No trait is lost, and no nature is formed by an upbringing; only aptitudes can be earned.
-- Old age still dulls a skill every fifth year from sixty, as before. Learning does not slow with age.
+- Old age still dulls a skill every fifth year from sixty, as before. Learning does not slow with age. A level lost to the years
+  and won back is not said again in the chronicle, nor is the mastery deed marked again: the chronicle says a level of a skill
+  the first time one of the house has it (`EducationSystem.FirstHad`, a "level:" mark in the life).
 - The numbers are first guesses. What slower-growing skills do to battles, offices and the Exchange over sixty years
   has been checked only for not breaking anything.
 

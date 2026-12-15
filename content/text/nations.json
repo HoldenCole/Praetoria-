@@ -321,10 +321,10 @@
     {
       "id": "two_fleets_through_the_marches",
       "title": "Two Fleets Through the Marches",
-      "body": "The Concord's divisions are through the Ardent Gate and into the Reach. Your admiral sets two markers on the chart, one behind the other. “They fight a campaign,” the admiral says. “Each takes a world, slowly, then the next, for as long as it is supplied and unbeaten. Nothing sends a division home but beating it.” A finger moves to the eastern houses' worlds. “They will want to know what we know. A fleet that goes east alone meets both, one after the other.”",
+      "body": "The Concord's divisions are through the Ardent Gate and into the Reach. A captain of the Admiralty sets two markers on the chart in your study, one behind the other. “They fight a campaign,” the captain says. “Each takes a world, slowly, then the next, for as long as it is supplied and unbeaten. Nothing sends a division home but beating it.” A finger moves to the eastern houses' worlds. “They will want to know what you know. A fleet that goes east alone meets both, one after the other.”",
       "choices": {
         "send_what_is_known": "Send the eastern houses everything known of their numbers and roads.",
-        "keep_our_fleet_where_it_is": "Keep the house's fleet where it is, and let the divisions come."
+        "keep_our_fleet_where_it_is": "Keep to the house's own business, and let the divisions come."
       }
     },
     {
@@ -358,13 +358,13 @@
     {
       "id": "another_hull_from_the_lists",
       "title": "Another Hull from the Lists",
-      "body": "A notice from the Hollow Crown has reached the Senate, on purple paper under three seals: another ship struck from its lists. Not lost, only unpaid for. Your clerk files it with the others. “They do this every ten years or so,” the clerk says. “Nothing replaces what they strike, and what they lose in a war they never get back.” In the margin of the file the clerk keeps a count of their hulls. It gets shorter.",
+      "body": "A notice from the Hollow Crown has reached the Senate, on purple paper under three seals: {fact:hull_struck|another ship} is struck from its lists. Not lost, only unpaid for. Your clerk files it with the others. “They do this every ten years or so,” the clerk says. “Nothing replaces what they strike, and what they lose in a war they never get back.” {fact:hulls_left|The Crown has fewer hulls than it had}, by the count the clerk keeps in the margin of the file. It gets shorter.",
       "versions": [
         {
-          "body": "Word from the Ashen Verge: the Hollow Crown has struck another hull from its lists. A trader back from Porphyra tells it at your table, between courses, as a joke that has stopped being funny. “Their yards were built for an empire of forty worlds,” the trader says, “and four are paying for them. You can walk a dry dock there for an hour and not meet a soul. The cranes are still painted, mind. They paint everything.”"
+          "body": "Word from the Ashen Verge: the Hollow Crown has struck {fact:hull_struck|another hull} from its lists. A trader back from Porphyra tells it at your table, between courses, as a joke that has stopped being funny. “Their yards were built for an empire of forty worlds,” the trader says, “and four are paying for them. You can walk a dry dock there for an hour and not meet a soul. The cranes are still painted, mind. They paint everything.” {fact:hulls_left|The Crown has fewer hulls than it had}, by the trader's count."
         },
         {
-          "body": "The Hollow Crown's herald has come to the Senate to read a notice, with every ceremony the Crown still keeps: all the titles of the Autokrator first, then the news. “The ship of the line Pride of Chrysarion,” the herald reads, “is struck from the lists of the Tagmata, with honour.” Its crew are going home. The hull stays in orbit over Porphyra, a monument to money that is not there. Nobody in the chamber laughs, quite."
+          "body": "The Hollow Crown's herald has come to the Senate to read a notice, with every ceremony the Crown still keeps: all the titles of the Autokrator first, then the news. “The Pride of Chrysarion,” the herald reads, “is struck from the lists, with honour.” It was {fact:hull_struck|a ship of the line of the Tagmata}. Its crew are going home. The hull stays in orbit over Porphyra, a monument to money that is not there. Nobody in the chamber laughs, quite."
         }
       ],
       "choices": {
@@ -405,7 +405,7 @@
       "body": "The Great Khan has made war on the Reach, and nobody voted it. The host will not go home with one world this time. It stays in the field and takes the next, and the next, until it is beaten. A senator of the Sword is already on the steps, grinning. “The Khan began it,” the senator says, “so any house may take worlds of the Steppe in answer, and keep them. I call that an invitation.” Not every house with a fleet has sent it.",
       "choices": {
         "call_every_house": "Call on every house to answer it, and name those that have not.",
-        "hold_what_is_ours": "Order the house's fleets home to its own worlds. Hold what is yours."
+        "hold_what_is_ours": "Hold what is yours, and let the Reach look to the rest."
       }
     },
     {

@@ -195,7 +195,7 @@ public sealed class DynastySystem
     {
         var top = c.Skills.Where(kv => kv.Value > 1).OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).FirstOrDefault();
         if (top.Key == null) return;
-        c.Skills[top.Key] = top.Value - 1;
+        c.Skills[top.Key] = top.Value - 1; EducationSystem.FirstHad(world, c, top.Key, top.Value);   // the level lost was had: won back, it is not news
         if (c.Id == world.ProtagonistId) world.Log($"The years take their toll: {c.Name}'s {top.Key} {(top.Key == "tactics" ? "dull" : "dulls")}.");   // "his tactics dull", "his administration dulls"
     }
 

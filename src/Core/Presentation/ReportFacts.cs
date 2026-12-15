@@ -144,6 +144,10 @@ public static class ReportFacts
             return dead.Count == 0 ? "" : "Who died: " + string.Join("; ", dead.Select(c => $"{c.Name}{(w.House(c.HouseId) is { } h ? " of " + h.Name : "")}, at {c.Age}")) + ".";
         }
         if (NationReports.FirstOrDefault(flags.Contains) is { } nationFlag) return OfNation(w, content, nationFlag);
+        // a report of one nation's, raised by its own mark ("nation_host_sails:concord"), is of that nation (round 4, the events audit:
+        // "Two Fleets Through the Marches" named neither host nor the world it was bound for)
+        foreach (var f in flags.OrderBy(f => f, StringComparer.Ordinal))
+            if (f.IndexOf(':') is int at and > 0 && NationReports.Contains(f[..at]) && content.Nations.Def(f[(at + 1)..]) != null) return OfNation(w, content, f[..at], f[(at + 1)..]);
         // what remained of A4 by the events audit's count (docs/PERSONA_PLAYTEST.md, wish 7): who gave the house no day, which company
         // floated, what the head has mastered
         string? Said(Func<string, bool> it) => w.History.LastOrDefault(h => h.Turn >= w.Turn - 1 && it(h.Text))?.Text;
@@ -166,12 +170,13 @@ public static class ReportFacts
     /// of A4 by the events audit's count): a new ruler, a host through the march, a world of the Reach taken, a white peace.</summary>
     public static readonly string[] NationReports = { NationSystem.SuccessionFlag, "nation_host_sails", "reach_world_occupied", "white_peace" };
 
-    /// <summary>Which nation, from the mark the nation's system writes beside the flag ("flag:nation"), and what of it: the chronicle's
-    /// line of it this year, or the worlds of the Reach it holds.</summary>
-    private static string OfNation(World w, ContentDatabase content, string flag)
+    /// <summary>Which nation, from the mark the nation's system writes beside the flag ("flag:nation"), or the one named (<paramref name="nationId"/>,
+    /// for a report of that nation's own), and what of it: the chronicle's line of it this year, or the worlds of the Reach it holds.</summary>
+    private static string OfNation(World w, ContentDatabase content, string flag, string nationId = "")
     {
         string of = flag + ":";
-        var d = w.WorldFlags.Where(f => f.StartsWith(of, StringComparison.Ordinal)).OrderBy(f => f, StringComparer.Ordinal).Select(f => content.Nations.Def(f[of.Length..])).FirstOrDefault(x => x != null);
+        var d = nationId.Length > 0 ? content.Nations.Def(nationId)
+            : w.WorldFlags.Where(f => f.StartsWith(of, StringComparison.Ordinal)).OrderBy(f => f, StringComparer.Ordinal).Select(f => content.Nations.Def(f[of.Length..])).FirstOrDefault(x => x != null);
         if (d == null) return "";
         var n = w.Nation(d.Id);
         string? Said(Func<string, bool> it) => w.History.LastOrDefault(h => h.Turn >= w.Turn - 1 && it(h.Text))?.Text;
@@ -187,9 +192,10 @@ public static class ReportFacts
             // a second host is told as a second host, with its own figures (round 2, B-09)
             int times = n == null ? 0 : w.Counter(NationSystem.HostTimesKey(n.Id)), prev = n == null ? 0 : w.Counter(NationSystem.HostPrevKey(n.Id)), first = n == null ? 0 : w.Counter(NationSystem.HostFirstKey(n.Id));
             int now = n == null ? 0 : w.Counter(NationSystem.HostLastKey(n.Id));
-            string again = times == 2 && prev > 0 ? $"Another host of {d.Name} is through the march, the second in {Counted.Years(Math.Max(1, now - prev))}. "
-                : times > 2 && first > 0 ? $"Another host of {d.Name} is through the march, the {WarLedger.Nth(times)} since year {first}. " : "";
-            return again + $"The host of {d.Name}: " + (Said(t => t.Contains(" is through the march and bound for ", StringComparison.Ordinal) && hosts.Any(x => t.StartsWith(x, StringComparison.Ordinal))) ?? "bound for a world of the Reach.");
+            string again = times == 2 && prev > 0 ? $"Another host of {Counted.Mid(d.Name)} is through the march, the second in {Counted.Years(Math.Max(1, now - prev))}. "
+                : times > 2 && first > 0 ? $"Another host of {Counted.Mid(d.Name)} is through the march, the {WarLedger.Nth(times)} since year {first}. " : "";
+            return again + $"The host of {Counted.Mid(d.Name)}: " + (Said(t => t.Contains(" is through the march and bound for ", StringComparison.Ordinal) && hosts.Any(x => t.StartsWith(x, StringComparison.Ordinal)))
+                ?? Said(t => t.StartsWith($"{d.Name} invades the Reach", StringComparison.Ordinal)) ?? "bound for a world of the Reach.");   // a host of invasion is told by the invasion's line
         }
         return (flag == "white_peace" ? Said(t => t.StartsWith($"A white peace with {d.Name}", StringComparison.Ordinal)) : Said(t => t.Contains($" of {d.Name} is dead", StringComparison.Ordinal))) ?? $"The nation: {d.Name}.";
     }

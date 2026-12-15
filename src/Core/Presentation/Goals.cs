@@ -62,6 +62,8 @@ public static class Goals
         OwnAim.HoldWorlds => $"Hold {Counted.Word(OwnAim.WorldsAt)} worlds",
         OwnAim.DoubleFortune => "Make your fortune twice over",
         OwnAim.RaiseHeir => "See an heir of your blood grown",
+        OwnAim.HoldManyWorlds => $"Hold {Counted.Word(OwnAim.ManyWorldsAt)} worlds",
+        OwnAim.WinWar => "Win a war",
         _ => "Your own road"
     };
     /// <summary>The player's ambition once it is had, said as what is so now and not as what is still wanted (docs/PERSONA_PLAYTEST.md, D6:
@@ -83,6 +85,8 @@ public static class Goals
         OwnAim.HoldWorlds => $"the house holds {Counted.Word(OwnAim.WorldsAt)} worlds",
         OwnAim.DoubleFortune => "you have a fortune twice over",
         OwnAim.RaiseHeir => "an heir of your blood is grown",
+        OwnAim.HoldManyWorlds => $"the house holds {Counted.Word(OwnAim.ManyWorldsAt)} worlds",
+        OwnAim.WinWar => "you have won a war",
         _ => "you have what you wanted"
     };
 

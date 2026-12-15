@@ -77,12 +77,12 @@
         "discipline": 3,
         "charisma": 3
       },
-      "ambition": "master_the_senate",
+      "ambition": "hold_the_consulship",
       "flags": [
         "wed",
         "leave_to_stand_in_absence"
       ],
-      "//": "The Old Lion. An Admiral past his prime, two years from the mortality curve's steep part. Every turn is borrowed. He starts in command of his own fleet (round 1, J-09), and the Senate gave him leave long ago to stand for office in absence while he commands it."
+      "//": "The Old Lion. An Admiral past his prime, two years from the mortality curve's steep part. Every turn is borrowed. He starts in command of his own fleet (round 1, J-09), and the Senate gave him leave long ago to stand for office in absence while he commands it. He wants the consulship, not Master the Senate: as head of the house that leads his bench he stood at the top of that ladder already, and the start opened with it won (round 4, the events audit)."
     },
     {
       "id": "helene_castellan",

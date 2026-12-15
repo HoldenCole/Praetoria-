@@ -98,7 +98,7 @@ public static class ConditionParser
             case "claim":
                 return new ClaimCondition(OptStr(el, "role", "self"), Str(el, "title"), Bool(el, "present", true));
             case "eventFired":
-                return new EventFiredCondition(Str(el, "event"), Bool(el, "value", true));
+                return new EventFiredCondition(Str(el, "event"), Bool(el, "value", true), Int(el, "years", 0));
             case "inLine":
                 return new InLineCondition(Str(el, "role"), OptStr(el, "vsRole", "self"), Bool(el, "value", true));
             case "buried":

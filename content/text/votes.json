@@ -145,7 +145,7 @@
     {
       "id": "a_riot_on_the_day_of_the_count",
       "title": "Stones at the Booths",
-      "body": "By noon there were stones at the voting booths and a crowd at the Senate doors, chanting a price. The squares have not believed the magistrates for a while, and today they did not believe the count. A lictor comes to your gate out of breath, the rods of office under one arm. “We are asking every house the same,” the lictor says. “What will yours do? We can clear the squares. We would rather not do it alone.”",
+      "body": "By noon there were stones at the voting booths in {fact:capital|the capital} and a crowd at the Senate doors, chanting a price. The squares have not believed the magistrates for a while, and today they did not believe the count. A lictor comes to your gate out of breath, the rods of office under one arm. “We are asking every house the same,” the lictor says. “What will yours do? We can clear the squares. We would rather not do it alone.”",
       "choices": {
         "keep_the_peace": "Send your own people, at your own cost, to keep the peace at the booths.",
         "speak_from_the_steps": "Go out on the Senate steps and talk to the crowd until it goes home.",

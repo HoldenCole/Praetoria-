@@ -199,11 +199,26 @@ public static partial class WealthSystem
     public static void Move(World w, Character head, int amount)
     {
         var house = w.House(head.HouseId)!; house.Treasury.Credits -= amount; head.Purse += amount; if (house.Id == w.Protagonist?.HouseId) Presentation.PurseBook.Moved(w, -amount);   // the purse is reckoned with the treasury (docs/MONEY.md, "One ledger")
+        Took(w, head, amount);
         // a head who helps themselves while the family goes without is watched doing it
         if (amount > 0 && house.Allowance == Mean)
             foreach (var k in Members(w, house).Where(k => k.Id != head.Id)) Regard(w, k, head, -2, floor: -40);
         w.Log(amount > 0 ? $"{head.Name} takes {Money.Credits(amount)} from the treasury of {house.Name} for {Pronoun.His(head)} own purse." : $"{head.Name} puts {Money.Credits(-amount)} of {Pronoun.His(head)} own into the treasury of {house.Name}.");
     }
+
+    /// <summary>What the head has taken from the treasury into the purse by hand, less what has gone back into the treasury from it: the
+    /// house's money still, and no part of a fortune of the head's own (the newcomer's playtest, D3: "Amass a fortune" was won by taking 1,100
+    /// from the treasury, at no cost and with nobody minding).</summary>
+    public static string TakenKey(string characterId) => "purse_taken:" + characterId;
+    public static int Taken(World w, Character c) => Math.Max(0, w.Counter(TakenKey(c.Id)));
+    /// <summary>Credits moved from the treasury into the head's purse (more than nought) or back (less than nought).</summary>
+    internal static void Took(World w, Character head, int amount)
+    {
+        int now = Math.Max(0, w.Counter(TakenKey(head.Id)) + amount);
+        if (now == 0) w.WorldCounters.Remove(TakenKey(head.Id)); else w.WorldCounters[TakenKey(head.Id)] = now;
+    }
+    /// <summary>The fortune the head has made: the purse, less what was taken into it from the treasury and not put back.</summary>
+    public static int Made(World w, Character c) => Math.Max(0, c.Purse - Taken(w, c));
 
     /// <summary>A sum to move between the head's purse and the house's treasury, chosen in one click (docs/STEAM_REVIEW.md 8: "moving 20,000
     /// between them took 39 clicks"): what it is called, the sum in the books' hundreds (more than nought takes it into the purse, less

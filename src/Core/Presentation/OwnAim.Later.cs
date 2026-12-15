@@ -15,10 +15,13 @@ public static partial class OwnAim
     /// <summary>The later ambitions: offered once one is won, never drawn for a relative or chosen at creation (traits.json, "later").</summary>
     public const string HoldConsulship = "hold_the_consulship", MakeHouseFirst = "make_the_house_first", ActStands = "an_act_that_stands",
         WinInCommand = "win_a_battle_in_command", CommandTheReach = "command_the_reach", HoldWorlds = "hold_three_worlds",
-        DoubleFortune = "double_the_fortune", RaiseHeir = "raise_an_heir";
-    public static readonly string[] LaterIds = { HoldConsulship, MakeHouseFirst, ActStands, WinInCommand, CommandTheReach, HoldWorlds, DoubleFortune, RaiseHeir };
-    /// <summary>The years an Act must stand, and the worlds the house must hold.</summary>
-    public const int ActYears = 10, WorldsAt = 3;
+        DoubleFortune = "double_the_fortune", RaiseHeir = "raise_an_heir", HoldManyWorlds = "hold_six_worlds", WinWar = "win_a_war";
+    public static readonly string[] LaterIds = { HoldConsulship, MakeHouseFirst, ActStands, WinInCommand, CommandTheReach, HoldWorlds, DoubleFortune, RaiseHeir, HoldManyWorlds, WinWar };
+    /// <summary>The years an Act must stand, and the worlds the house must hold (three, then six).</summary>
+    public const int ActYears = 10, WorldsAt = 3, ManyWorldsAt = 6;
+    /// <summary>The year the head set out after a later ambition (NextAmbitionCommand), for one that counts only what comes after it: a war
+    /// won before is not the war the head set out to win.</summary>
+    public static string FromKey(Character p, string ambition) => "aim_from:" + p.Id + ":" + ambition;
     /// <summary>How many ambitions are offered.</summary>
     public const int OfferCount = 3;
 
@@ -57,12 +60,15 @@ public static partial class OwnAim
             "win_a_great_love" => new[] { RaiseHeir, "restore_house_fortunes", "outshine_all_rivals" },
             _ => Array.Empty<string>()
         };
-        var general = military ? new[] { WinInCommand, CommandTheReach, HoldWorlds, MakeHouseFirst, RaiseHeir, DoubleFortune, "amass_a_fortune", "win_a_great_love" }
-            : new[] { HoldConsulship, ActStands, MakeHouseFirst, HoldWorlds, RaiseHeir, DoubleFortune, "amass_a_fortune", "win_a_great_love" };
+        // and two with teeth before the purse and love, for a head who has had the rest (the veteran's playtest, D10: after First Citizen
+        // only wealth and a great love were offered): six worlds, once three are held, and a war won from the year it is chosen
+        var general = military ? new[] { WinInCommand, CommandTheReach, HoldWorlds, HoldManyWorlds, WinWar, MakeHouseFirst, RaiseHeir, DoubleFortune, "amass_a_fortune", "win_a_great_love" }
+            : new[] { HoldConsulship, ActStands, MakeHouseFirst, HoldWorlds, HoldManyWorlds, WinWar, RaiseHeir, DoubleFortune, "amass_a_fortune", "win_a_great_love" };
         foreach (var id in suited.Concat(general))
         {
             if (offer.Count >= OfferCount) break;
             if (id == p.Ambition || offer.Contains(id) || WonIn(w, p, id) != null || (id == HoldConsulship && w.IsImperium)) continue;
+            if (id == HoldManyWorlds && For(w, p, HoldWorlds) is not { Had: true }) continue;   // three first
             if (For(w, p, id) is not { Had: false }) continue;
             offer.Add(id);
         }
@@ -119,10 +125,29 @@ public static partial class OwnAim
                 if (worlds >= WorldsAt) return new Aim(wants, 100, true, $"The house holds {Counted.Worlds(worlds)}.", "", "galaxy");
                 return new Aim(wants, Math.Clamp(worlds * 100 / WorldsAt, 0, 99), false, $"The house holds {Counted.Worlds(worlds)} of the {WorldsAt}.", "Win a world: by a grant petitioned for, by a marriage into a house with land, or by force.", "galaxy");
             }
+            case HoldManyWorlds:
+            {
+                int worlds = Goals.WorldsHeld(w, house.Id);
+                if (worlds >= ManyWorldsAt) return new Aim(wants, 100, true, $"The house holds {Counted.Worlds(worlds)}.", "", "galaxy");
+                return new Aim(wants, Math.Clamp(worlds * 100 / ManyWorldsAt, 0, 99), false, $"The house holds {Counted.Worlds(worlds)} of the {ManyWorldsAt}.", "Win a world: by a grant petitioned for, by a marriage into a house with land, or by force.", "galaxy");
+            }
+            case WinWar:
+            {
+                // a war with another house of the Reach, ended since the head set out after this (or, before then, from this year), that
+                // went the house's way: more worlds taken than lost, or ahead on the score with the worlds even (WarLedger.Outcome)
+                int from = w.WorldCounters.TryGetValue(FromKey(p, WinWar), out int set) ? set : w.Turn;
+                var won = w.PastWars.Where(x => x.Involves(house.Id) && x.EndedYear >= from && WarLedger.Outcome(x, house.Id) > 0).OrderBy(x => x.Ended).FirstOrDefault();
+                if (won != null) return new Aim(wants, 100, true, $"The war with {(won.HouseA == house.Id ? won.NameB : won.NameA)} ended in year {won.EndedYear}, and went your house's way.", "", "military");
+                var now = w.Wars.Where(x => x.Involves(house.Id) && x.Ended == 0).OrderByDescending(x => x.Lead(house.Id)).ThenBy(x => x.Since).FirstOrDefault();
+                if (now == null) return new Aim(wants, 0, false, "The house is at war with no one. A war won counts from the year you set out after it: more worlds taken than lost, or ahead when the worlds are even.", "Make war on a house, under Houses, or answer one made on yours, and end it ahead.", "military");
+                string them = w.House(now.Other(house.Id))?.Name ?? "the other house"; int lead = now.Lead(house.Id);
+                return new Aim(wants, lead > 0 ? 60 : 25, false, $"The house is at war with {them}, the score {now.Score(house.Id)} to {now.Score(now.Other(house.Id))}{(lead > 0 ? ": ahead" : lead == 0 ? ": level" : ": behind")}.",
+                    "End it ahead: take worlds, win battles, then make the peace.", "military");
+            }
             case DoubleFortune:
             {
-                int at = AmbitionSystem.FortuneAt * 2, near = Math.Clamp(p.Purse * 100 / at, 0, 100);
-                return new Aim(wants, near, near >= 100, $"Your own purse holds {Money.Credits(p.Purse)}; {Money.Show(at)} is a fortune twice over.", near >= 100 ? "" : "Pay yourself an allowance, or have a venture of the house settled on you.", "house:purse");
+                int at = AmbitionSystem.FortuneAt * 2, near = Math.Clamp(WealthSystem.Made(w, p) * 100 / at, 0, 100);   // made, not moved (the newcomer's playtest, D3)
+                return new Aim(wants, near, near >= 100, $"Your own purse holds {Money.Credits(p.Purse)}{FromTheTreasury(w, p)}; {Money.Show(at)} made is a fortune twice over. What you take from the treasury is not counted: it is the house's.", near >= 100 ? "" : MakeIt, "house:purse");
             }
             case RaiseHeir:
             {

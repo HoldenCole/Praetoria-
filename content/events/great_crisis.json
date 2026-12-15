@@ -44,7 +44,7 @@
             },
             {
               "type": "log",
-              "text": "{informant.name} of {informant.house} brought word that the great houses were refitting without orders. {self.name} did the same, quietly, and told no one why."
+              "text": "{informant.name} of {informant.house} brought word that the great houses were refitting without orders. {self.name} laid in stores and looked to the house's defences, quietly, and told no one why."
             }
           ]
         },
@@ -288,7 +288,7 @@
             },
             {
               "type": "log",
-              "text": "THE WAR OF THE REACH. {self.name} emptied the yards and the barracks. Whatever the house had, it would spend here."
+              "text": "THE WAR OF THE REACH. {self.name} emptied the treasury and the barracks. Whatever the house had, it would spend here."
             }
           ]
         },
@@ -307,7 +307,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} kept the fleet in the home lanes while the Reach burned around it. A house that guards its own is not loved by its bloc. It is, however, still there afterwards."
+              "text": "{self.name} kept the house to its own while the Reach burned around it. A house that guards its own is not loved by its bloc. It is, however, still there afterwards."
             }
           ]
         },
@@ -340,7 +340,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} sold hulls, grain and lanes to whoever paid. Both blocs did. The war made {self.him} rich and made the house's name a curse in the towns that fed it."
+              "text": "{self.name} sold grain, fuel and passage to whoever paid. Both blocs did. The war made {self.him} rich and made the house's name a curse in the towns that fed it."
             }
           ]
         }

@@ -97,7 +97,8 @@
     },
     {
       "id": "the_petition_refused", "tier": "setpiece", "weight": 12, "repeatable": true,
-      "when": [ { "type": "worldFlag", "flag": "petition_refused" } ],
+      "//": "Of the squares of the house's worlds and its guard there: a house that holds no world has neither (round 4, the events audit).",
+      "when": [ { "type": "worldFlag", "flag": "petition_refused" }, { "type": "holding", "kind": "planet", "op": "gte", "value": 1 } ],
       "choices": [
         { "id": "hold_the_squares", "cost": { "treasury": 1 }, "effects": [ { "type": "adjustResource", "resource": "credits", "delta": -4 }, { "type": "adjustCounter", "key": "unrest", "delta": -4 },
             { "type": "log", "text": "The Senate turned the petition away and {self.name} put the guard in the squares before the news did. Four hundred credits of overtime; no fires." } ] },

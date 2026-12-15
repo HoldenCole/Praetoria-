@@ -352,7 +352,7 @@ public class WishRepeatsETests
         Assert.Equal($"{d.Name} holds a world of the Reach: {world.Name}, of {other.Name}.", Facts(w, "a_world_of_the_reach_is_taken"));
         // a host through the march: whose, and where it is bound
         w.WorldFlags.Add("nation_host_sails:thessar");
-        Assert.StartsWith($"The host of {d.Name}: ", Facts(w, "the_host_is_through_the_march"));
+        Assert.StartsWith($"The host of {Counted.Mid(d.Name)}: ", Facts(w, "the_host_is_through_the_march"));
     }
 
     [Fact]

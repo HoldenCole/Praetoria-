@@ -77,6 +77,15 @@
       }
     },
     {
+      "id": "the_margin_is_read",
+      "title": "The Margin Is Read",
+      "body": "The province's books have gone up to the auditors, as they do every few years, and this year an auditor read the margins. Every quarter you sat in the governor's seat there is a sum with no name beside it, and the receipts that took it out of the strongroom are in your secretary's hand. The auditor's letter is short and civil. It gives the sum, near enough, and asks whether you would care to explain it before the report goes to {era:the Senate|the court}. “It was the custom,” your secretary says. “Now somebody has written it down, and it is a theft again.”",
+      "choices": {
+        "pay_it_back": "Pay it all back from the house's treasury, and let the report call it a clerk's error.",
+        "let_it_stand": "Let the report go up as it is written, and answer for it."
+      }
+    },
+    {
       "id": "the_ministers_dilemma",
       "title": "Forty Pages of Figures",
       "body": "The ministry goes to whoever carries the debate on the levy, and {rival_minister.who} has spoken first. {rival_minister.He} wants the levy halved this year, and has the gallery with {rival_minister.him}. Your figures say the treasury cannot stand it: forty pages of them, every column footed, in the folder under your hand. The member on the bench beside you leans over as you rise. “Nobody up there can follow forty pages,” your neighbour says. “Give them something to cheer, or give them the arithmetic and lose them.”",

@@ -475,10 +475,11 @@ public sealed partial class FleetSystem
     /// out of supply, and it may be refitted in the field.</summary>
     public static bool Tender(Fleet f) => f.Tender;
 
-    internal static void ShedHull(World w, Fleet f)
+    /// <summary>A fleet loses a hull: one of the class it has most of. Returns that class, or "" for a fleet counted only by its strength.</summary>
+    internal static string ShedHull(World w, Fleet f)
     {
-        if (f.Ships.Count > 0) { var cls = f.Ships.Where(k => k.Value > 0).OrderByDescending(k => k.Value).ThenBy(k => k.Key, StringComparer.Ordinal).First().Key; f.Ships[cls] -= 1; if (f.Ships[cls] == 0) f.Ships.Remove(cls); f.Recount(); }
-        else f.Strength -= 1;
+        if (f.Ships.Count > 0) { var cls = f.Ships.Where(k => k.Value > 0).OrderByDescending(k => k.Value).ThenBy(k => k.Key, StringComparer.Ordinal).First().Key; f.Ships[cls] -= 1; if (f.Ships[cls] == 0) f.Ships.Remove(cls); f.Recount(); return cls; }
+        f.Strength -= 1; return "";
     }
 
     /// <summary>Whom the war a campaign was for was fought with, by name: the house that holds the campaign's object, where that is another

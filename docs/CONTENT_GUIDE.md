@@ -228,7 +228,8 @@ that raised the report (`World.Facts`, `Said.Keep`), or read live from the world
 | `crash_good` | the good whose price has fallen furthest from its recent best | live |
 | `seated_friend` | the seated house whose head thinks best of yours | live |
 | `who_fears` | the head who thinks worst of you, and what they have begun to do | live |
-| `hulls_left` | how many hulls a nation has left after the lists | kept by the nation's war |
+| `hulls_left` | how many hulls a nation has left after the lists, as a sentence with the nation's name ("The Hollow Crown has 11 hulls left") | kept by the nation's war |
+| `hull_struck` | the hull a nation struck from its lists, by class and fleet ("a frigate of the Palace Guard of Porphyra") | kept by the nation's war |
 | `skimmed` (with `@role`) | what that person has kept of the house's accounts and over how long ("1,200 credits in four years") | live |
 | `tie` (with `@role`) | who that person is to you, as a sentence of its own: "Oren is sworn to you.", "Oren is your cousin.", or the biggest recorded reason between you ("Marcus Vey called you a clerk's child, in year 4."); write the words for one you have never had to do with | live (Reasons.Sentence) |
 | `charge_small`, `charge_grave` (with `@role`) | what that person is charged with, small or grave ("with forging the seal on a lease of mining rights"), the same charge for the same person | live |
@@ -243,6 +244,11 @@ that raised the report (`World.Facts`, `Said.Keep`), or read live from the world
 | `court_pleader` | who stood for the house at the hearing of the suit it last won or lost, as the scene's opening up to the words its speaker begins with: one of the house by name, the clerk of the court where the head pleaded in person, or nobody; the words are for the house's own advocate | live, from the last ruling |
 | `ceded_world` | the world or worlds of the Reach ceded at the last lost peace with a nation, with its comma ("Castrum, a world of House Voss,") | kept by NationSystem |
 | `our_world` | one of the player's house's worlds by name: the only one, or one the report chooses by its id, so it always names the same world | live |
+| `appeal_struck`, `appeal_repaid` | who struck the ruling against the house on appeal, whose ruling it was, for whom and over what; what came back of what the house paid: all, part, or nothing, for an empty treasury | kept by the bench (`LadderSystem`) |
+| `venture_wound_up`, `venture_rest` | the venture of the house wound up, by name ("The Vane Commodity Warehouse"); where the rest of its salvage went: the treasury, the purse that held it, or those the house owes | kept by VentureSystem |
+| `jilted` | whose hand the house lost to a rival suit, and who won it ("Lia Vane of House Vane is to marry Rook Dreyer of House Dreyer") | kept by CourtshipSystem |
+| `capital` | the capital of the Reach, by name | live |
+| `great_war_side` | the great war's sides as it begins: who leads the one, what each brings, and where the house stands and what it brings, or that it is on neither side (two sentences, the last without its stop) | live (`GreatCrisisSystem.SideSays`) |
 | `court_consort`, `court_regard` | the monarch's consort, or the empty dais; the monarch's regard of you | kept by the court (`ImperialCourt`) |
 | `court_place`, `court_next` | the place at court a commission offers; the place after it and the regard it is given at | kept by the court |
 | `court_rival` | what the rival at court is saying of your house | kept by the court |
@@ -377,7 +383,7 @@ AND). Comparison `op` ∈ `eq, neq, lt, lte, gt, gte` (symbols `==, !=, <, <=, >
 | `sphere` | `role`(default `self`), `sphere`, `op`, `value` | house sphere-influence compare (GDD §7) |
 | `title` | `role`(default `self`), `title`, `present:bool` | is the house's title **exactly** this rung? (GDD §13) |
 | `claim` | `role`(default `self`), `title`, `present:bool` | does the house hold a claim to this title? (GDD §13) |
-| `eventFired` | `event`, `value:bool` | has an event already fired this run? |
+| `eventFired` | `event`, `value:bool`, `years` (optional) | has an event already fired this run? With `years`, it fired at least that many years ago: a follow-up some years after the card it follows |
 | `inLine` | `role`, `vsRole`(default `self`), `value:bool` | does `role` stand in the line of succession to `vsRole`: of the same house, and not struck from the line unless nobody else is left? (docs/HOUSEHOLD.md, "Struck from the line") |
 | `buried` | `role`, `years`(default 1) | is `role` one of the player's house who died and was buried in the last `years` years? With `outlived`, the only conditions that bind the dead (see Roles & binding) |
 | `outlived` | `role`, `mark`(default `old_enemy_died`) | is `role` the one whose death is this year's news under the deed `mark` (the player's old enemy for `old_enemy_died`; one of the spouse's family for `in_law_died`)? Binds the dead, as `buried` does |

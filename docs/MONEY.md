@@ -167,6 +167,10 @@ what the year ahead never foretold; and the start gave 4,800 credits where the c
 - **Items that say what was in them.** Each thing the top bar foretold opens into what was foretold of it by name and what was done in
   it; one booked with nothing foretold says "not foretold" where it said "of 0".
 - **The head's own venture** (`VentureSystem.OwnOfHead`) is paid into the purse and is in the purse's year ahead, not the house's ledger.
+- **A fortune made, not moved** (the newcomer's playtest, D3). What the head takes from the treasury into the purse, less what goes back
+  from the purse into the treasury (by the head's hand or the steward's draw), is kept as taken (`WealthSystem.Taken`). The two
+  ambitions of the purse, a fortune and a fortune twice over, count the purse less what was taken (`WealthSystem.Made`): moving the
+  house's money into one's own pocket wins neither, and the aim says how much of the purse was taken.
 - **The steward foretold** (`HouseholdSystem.StewardAhead`). What the steward means to begin is a "this year only" line of the year
   ahead ("your steward means to begin the Power Plant on Sorrow"), worked out by the same list the turn works down, and booked in its
   own part of the turn ("Your steward's works") with each thing named; the two agree while nothing changes in the year.
