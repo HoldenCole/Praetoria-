@@ -4,7 +4,8 @@
     {
       "id": "the_whip", "scene": "senate", "tier": "situation", "weight": 9, "repeatable": true,
       "when": [ { "type": "worldFlag", "flag": "motion_open" }, { "type": "turn", "op": "gte", "value": 2 } ],
-      "roles": [ { "name": "whip", "when": [ { "type": "rank", "role": "whip", "op": "gte", "value": 2 }, { "type": "charFlag", "role": "whip", "flag": "wants_your_vote", "value": true } ] } ],
+      "roles": [ { "name": "whip", "when": [ { "type": "rank", "role": "whip", "op": "gte", "value": 2 }, { "type": "charFlag", "role": "whip", "flag": "wants_your_vote", "value": true },
+          { "type": "trait", "role": "whip", "trait": "Honorable", "kind": "nature", "present": false }, { "type": "trait", "role": "whip", "trait": "Just", "kind": "nature", "present": false } ] } ],
       "choices": [
         { "id": "take_the_coin", "requires": [ { "type": "charFlag", "role": "whip", "flag": "wants_your_vote", "value": true } ], "effects": [ { "type": "adjustResource", "resource": "credits", "delta": 6 }, { "type": "adjustRelationship", "from": "whip", "to": "self", "delta": 8 }, { "type": "adjustCounter", "key": "legitimacy", "delta": -1 }, { "type": "setCharFlag", "role": "whip", "flag": "sold_your_vote", "value": true },
             { "type": "log", "text": "{self.name} took {whip.name}'s purse and promised the house's vote for the motion of {whip.house}. Six hundred credits, a friend in the chamber, and a story the benches will tell." } ] },

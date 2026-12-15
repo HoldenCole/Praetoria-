@@ -1,6 +1,7 @@
 using Praetoria.Core;
 using Praetoria.Core.Commands;
 using Praetoria.Core.Data;
+using Praetoria.Core.Events;
 using Praetoria.Core.Presentation;
 using Praetoria.Core.State;
 using Praetoria.Core.Systems;
@@ -417,5 +418,77 @@ public class R4ChamberFTests
         w.Motions.Add(m); w.Turn++; YearInBrief.Mark(w);
         var line = Assert.Single(YearInBrief.For(w, Content), l => l.Part == YearInBrief.Votes).Text;
         Assert.Contains($"its bench followed the whip: {w.House(ms[0])!.Name} (5 seats) came your way, and {w.House(ms[1])!.Name} (5 seats) only as far as standing aside", line);
+    }
+
+    // ------------------------------------------------------------------ the war-gamer's report: general:W9, W22, W24
+
+    /// <summary>general:W9: a Commission of the war-gamer's was "held over by the Speaker" with no word of it. A motion of the player's held
+    /// over is told: who held it, why, and the year it is voted. So is a year with no day in the Senate, from another house's Speaker.</summary>
+    [Fact]
+    public void A_motion_of_yours_held_over_is_told_with_who_why_and_when()
+    {
+        var g = Start(); var o = Others(g);
+        var speaker = Economy.HeadOf(g.W, o[1])!; Seat(g.W, speaker, "speaker");
+        var m = Due(g, g.Mine.Id, "censure", o[1].Id);   // aimed at the Speaker's own house: held over
+        LadderSystem.ChairActs(g.W, g.Senate);
+        Assert.True(m.HeldOver);
+        Assert.Contains(g.W.News, n => n.Text.StartsWith($"{speaker.Name}, Speaker, holds your motion over a year, since it aims at {Pronoun.His(speaker)} own house. ")
+            && n.Text.EndsWith($"It is voted at the end of year {g.W.Turn + 1}, and may not be held over again."));
+        // the Speaker's charge: no day in the Senate for the house, and what it moved waits
+        var h = Start(); var foe = Others(h)[0]; var fh = Economy.HeadOf(h.W, foe)!; fh.NatureTraits.Clear(); fh.NatureTraits.Add("Ruthless");
+        foreach (var x in Others(h).Skip(1)) { h.W.Relationship(fh.Id, Economy.HeadOf(h.W, x)!.Id).Disposition = 20; h.W.Relationship(Economy.HeadOf(h.W, x)!.Id, fh.Id).Disposition = 20; }
+        Motion? mine = null; bool silenced = false;
+        for (int y = 0; y < 12 && !silenced; y++)
+        {
+            h.W.Turn++; h.W.News.Clear(); h.W.Motions.Clear(); mine = h.Senate.Add(h.W, h.Mine.Id, "levy", "");
+            h.W.Relationship(h.Me.Id, fh.Id).Disposition = -60; h.W.Relationship(fh.Id, h.Me.Id).Disposition = -60;
+            Seat(h.W, fh, "speaker"); h.W.OfficeWork.RemoveAll(b => b.Kind == LadderSystem.Charge); LadderSystem.Tick(h.W, Content.Offices, Content.Policies);
+            silenced = h.W.HasFlag(LadderSystem.SilencedFlag);
+        }
+        Assert.True(silenced); Assert.True(mine!.HeldOver);
+        Assert.True(h.W.News.Any(n => n.Text.StartsWith($"{fh.Name}, Speaker of the Senate, gives your house no day in the Senate")
+            && n.Text.EndsWith($"Your motion is not reached. It is voted at the end of year {mine.ProposedTurn + 1}, and may not be held over again.")), string.Join(" | ", h.W.News.Select(n => n.Text)));
+    }
+
+    /// <summary>general:W22: a recall of the war-gamer's general carried 113 to 24, "as the year opened it stood at 49 to 111", the chair's
+    /// speech for it the swing; and the Committee of the Fleet, whose "houses lean your way on its business", did nothing. The figure kept
+    /// as the year opens counts the chair's word to come, and the committee says the lean is on what the house moves.</summary>
+    [Fact]
+    public void The_year_opens_on_the_chairs_word_and_a_committee_says_whose_motions_it_leans_on()
+    {
+        var g = Start(); var o = Others(g);
+        // the presiding consul's bench moves against the player's house: the chair speaks for it at the count
+        var consulHouse = o.First(x => FactionSystem.Of(g.W, x.Id) is { } b && o.Any(y => y.Id != x.Id && b.Members.Contains(y.Id)));
+        var mover = o.First(y => y.Id != consulHouse.Id && FactionSystem.Of(g.W, consulHouse.Id)!.Members.Contains(y.Id));
+        Seat(g.W, Economy.HeadOf(g.W, consulHouse)!, "consul_senior");
+        var moved = Due(g, mover.Id, "censure", g.Mine.Id); moved.Votes[g.Mine.Id] = -1;
+        Assert.Equal(1, LadderSystem.ChairSide(g.W, g.Senate, moved));
+        var bystanders = o.Where(x => x.Id != mover.Id && x.Id != consulHouse.Id).ToList();
+        g.Senate.OpenYear(g.W);
+        Assert.All(bystanders, x => Assert.Contains(g.Senate.Why(g.W, moved, x.Id), r => r.why == "the chair will speak for it at the count"));
+        LadderSystem.ChairActs(g.W, g.Senate); Assert.Equal(1, moved.Chair);
+        Assert.All(bystanders, x => Assert.Equal(moved.OpenStances[x.Id], g.Senate.Stance(g.W, moved, x.Id)));   // the chair's speech moved nothing the year's figure had not
+        // the committee's lean is on what the house moves, and said so
+        var says = LadderSystem.CommitteeSays(g.W, g.Mine);
+        Assert.Contains("when your house moves it", says); Assert.Contains("On a motion another house moves, one against yours too, they vote as they would.", says);
+        var fellow = LadderSystem.CommitteeMembers(g.W, LadderSystem.CommitteeOf(g.W, g.Mine)).First(x => x.Id != g.Mine.Id);
+        g.W.WorldCounters[LadderSystem.StandingKey(g.Mine.Id)] = LadderSystem.StandingMax;
+        Assert.Equal(0, LadderSystem.CommitteeLean(g.W, "censure", mover.Id, fellow.Id));
+    }
+
+    /// <summary>general:W24: Lucius Lucent "is upright and would not take it" on the Senate screen, and offered six hundred credits in The
+    /// Whip. One too upright to take a purse (Honorable or Just, as <see cref="SenateSystem.BribeRefused"/> reads) does not carry one.</summary>
+    [Fact]
+    public void One_too_upright_to_take_a_purse_does_not_offer_one()
+    {
+        var g = Start(); var o = Others(g); Due(g, o[0].Id, "levy");
+        VoteMarks.Docket(g.W, g.Senate, g.Mine.Id); g.W.WorldFlags.Add("motion_open");
+        var wanting = g.W.LivingCharacters().Where(c => c.Flags.Contains(VoteMarks.VoteWantedChar)).ToList(); Assert.NotEmpty(wanting);
+        bool Offered() => new EventEngine(Content, WorldBuilder.RngFor(g.W)).GatherEligible(g.W).Any(e => e.def.Id == "the_whip");
+        foreach (var c in wanting) { c.NatureTraits.Remove("Honorable"); c.NatureTraits.Remove("Just"); }
+        Assert.True(Offered());
+        for (int i = 0; i < wanting.Count; i++) wanting[i].NatureTraits.Add(i % 2 == 0 ? "Honorable" : "Just");
+        Assert.False(Offered());
+        var head = Economy.HeadOf(g.W, o[0])!; Assert.Equal($"{head.Name} is upright and would not take it", SenateSystem.BribeRefused(g.W, o[0], g.Me));
     }
 }

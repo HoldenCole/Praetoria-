@@ -95,7 +95,11 @@ public static partial class LadderSystem
     public static string CommitteeSays(World w, House house)
     {
         string committee = CommitteeOf(w, house); int standing = CommitteeStanding(w, house); var chair = ChairOf(w, committee);
-        string heard = chair?.Id == house.Id ? "You have the chair: its houses lean your way by two on its business, and each year in the chair you are heard a little more." : standing >= HeardAt ? "Its houses lean your way on its business." : $"At {HeardAt} its houses begin to lean your way on its business.";
+        // the lean is on what the house moves, never on what is moved against it (the war-gamer's playtest, round 4, W22: "Its houses lean your
+        // way on its business", and a recall of the house's general carried 113 to 24 with the committee doing nothing)
+        string heard = chair?.Id == house.Id ? "You have the chair: its houses lean your way by two on its business when your house moves it, and each year in the chair you are heard a little more."
+            : standing >= HeardAt ? "Its houses lean your way by one on its business when your house moves it." : $"At {HeardAt} its houses begin to lean your way on its business when your house moves it.";
+        heard += " On a motion another house moves, one against yours too, they vote as they would.";
         return $"You sit on {CommitteeName(committee)} ({BusinessSays(committee)}), with {CommitteeMembers(w, committee).Count - 1} other houses. Your standing with it is {standing} of {StandingMax}. {heard} "
             + (chair == null ? "Nobody has standing enough to chair it." : chair.Id == house.Id ? "" : $"{chair.Name} has the chair ({CommitteeStanding(w, chair)}).");
     }

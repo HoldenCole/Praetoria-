@@ -614,3 +614,11 @@ Built 2026-12-15 for the persona playtest, round 4, area F (the chamber). Each r
 - **One war, one cause** (`MomentWords.WarWhy`, `PeaceBrokenWhy`): the moment of a war declared on your house gives the cause the
   declaration gave, as the report did, and a peace broken the cause the breach was made for (W15). A regard note of a threat says whose
   threat it was: one the player defied (`DealingsSystem.DefiedDetail`) or one at a client (`ClientDetail`), not "you threatened" (W8).
+- **A motion of yours held over is told** (the war-gamer's playtest, W9): the Speaker's hold says who held it, that it aims at the
+  Speaker's house or bench leader, and the year it is voted (`LadderSystem.HeldUntil`); a Speaker of another house who gives yours no
+  day in the Senate says so, with what waits and until when.
+- **A committee says whose motions it leans on** (W22): its houses lean the player's way on its business when the player's house moves
+  it (`CommitteeLean`); on a motion another house moves, a recall or censure of the player's among them, they vote as they would, and
+  the Duties panel says so. The figure kept as the year opens (`OpenYear`) counts the chair's word to come, like the forecast.
+- **The upright carry no purse** (W24): *The Whip* is never offered by a member who is Honorable or Just, the heads `BribeRefused`
+  says "would not take it".

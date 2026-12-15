@@ -683,12 +683,20 @@ public static partial class LadderSystem
                     case Silence:
                     {
                         var foe = w.House(b.HouseA); Shift(w, foe, house, -10, RegardBook.Duty); MoveTrust(w, -1);
-                        foreach (var held in w.Motions.Where(x => x.Open && !x.HeldOver && x.ProposerHouseId == b.HouseA).OrderBy(x => x.Id, StringComparer.Ordinal).ToList()) HoldOver(w, held, null);   // what they moved is not reached
+                        var notReached = w.Motions.Where(x => x.Open && !x.HeldOver && x.ProposerHouseId == b.HouseA).OrderBy(x => x.Id, StringComparer.Ordinal).ToList();
+                        foreach (var held in notReached) HoldOver(w, held, null);   // what they moved is not reached
                         foreach (var h in w.Houses.Values.Where(h => h.Id != who.HouseId && h.Id != b.HouseA && Regard(w, h, foe) <= -20).OrderBy(h => h.Id, StringComparer.Ordinal)) Shift(w, h, house, 5, RegardBook.Duty);
                         // a house shut out before is said to be shut out again, and how many times (wish 7: the same line year on year)
                         int times = w.Counter("no_day:" + b.HouseA) + 1; w.WorldCounters["no_day:" + b.HouseA] = times;
                         string year = times > 1 ? $"again this year, the {Counted.Nth(times)} time" : "this year";
-                        if (b.HouseA == mine) { Mark(w, SilencedFlag); w.Log($"{who.Name}, {title.ToLowerInvariant()}, gives {foe?.Name} no day in the Senate {year}."); }
+                        if (b.HouseA == mine)
+                        {
+                            Mark(w, SilencedFlag); w.Log($"{who.Name}, {title.ToLowerInvariant()}, gives {foe?.Name} no day in the Senate {year}.");
+                            // and the house is told, with what waits and until when (the war-gamer's playtest, round 4, W9)
+                            string waits = notReached.Count == 0 ? "Your house has nothing before the Senate for it to wait on."
+                                : $"{(notReached.Count == 1 ? "Your motion is" : $"Your {Counted.Word(notReached.Count)} motions are")} not reached. {HeldUntil(notReached.OrderByDescending(x => x.ProposedTurn).First(), notReached.Count > 1)}";
+                            w.Tell("bad", $"{who.Name}, {title}, gives your house no day in the Senate {year}. {waits}", "senate:chamber", who.HouseId);
+                        }
                         else if (ours) w.Log($"{who.Name} gives {foe?.Name} no day in the Senate {year}.");
                         break;
                     }

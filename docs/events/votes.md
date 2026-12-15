@@ -18,7 +18,7 @@ Read before writing: `senate.json`, `docket.json`, `factions.json`, `republic.js
 
 | nearest existing report | what it does | what is new here |
 |---|---|---|
-| `the_whip` (motion_open) | a whip offers coin for your vote | `a_vote_for_a_vote`: the house moving the motion offers its own vote in kind, and the bargain comes back (`a_bought_vote_called_in`) |
+| `the_whip` (motion_open) | a whip offers coin for your vote; never one who is Honorable or Just, too upright to take a purse or carry one (round 4, the war-gamer's W24) | `a_vote_for_a_vote`: the house moving the motion offers its own vote in kind, and the bargain comes back (`a_bought_vote_called_in`) |
 | `the_motion_carried`, `the_motion_thrown_out` | your motion decided; the choices move counters nothing reads | `a_feast_for_the_ayes` and `those_who_voted_against_you` name a house that voted each way and move that head's regard |
 | `a_censure_on_the_docket` | a motion against the house, nobody named | `an_old_grudge_on_the_docket` names the mover, and only when the grudge was made in this file |
 | `the_whips_displeasure` (broke_the_whip) | you voted against your bench | `the_empty_seat_on_the_bench`: you did not vote at all, and the leader of the bench saw it |

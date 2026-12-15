@@ -75,6 +75,9 @@ public partial class VotePromisesTests
 
     /// <summary>A house of the Reach moves a motion, and the session that hears it writes the docket's marks; anything else moved that
     /// session is taken off, so that the docket holds only what the test is about.</summary>
+    /// <summary>A house with someone of rank to carry its purse to you: one too upright to take a purse does not offer one either (round 4,
+    /// the war-gamer's W24), so the whip's house is one with a member who is neither Honorable nor Just.</summary>
+    private static House Whipping(G g) => Others(g).First(h => g.W.LivingCharacters().Any(c => c.HouseId == h.Id && c.CareerRank >= 2 && !c.NatureTraits.Contains("Honorable") && !c.NatureTraits.Contains("Just")));
     private static Motion TheyMove(G g, House h, string kind = "levy", string target = "")
     {
         var m = g.Senate.Add(g.W, h.Id, kind, target); g.Senate.Tick(g.W); Only(g, m); return m;
@@ -301,7 +304,7 @@ public partial class VotePromisesTests
     [Fact]
     public void TheWhip_AFavourNamedLater_IsOwedByTheWhipsHouse_AndVotesForYou_AlongsideASecondPromise()
     {
-        var g = Start(); var mover = Others(g)[0]; TheyMove(g, mover);
+        var g = Start(); var mover = Whipping(g); TheyMove(g, mover);
         var (f, whip) = Report(g, "the_whip", "whip"); Assert.NotEqual(g.Mine.Id, whip.HouseId);   // a whip comes from another house
         Answer(g, f, "name_your_price");
         var theirs = g.W.House(whip.HouseId)!; Assert.True(WealthSystem.FavourOwed(g.W, theirs.Id, g.Mine.Id));
@@ -320,7 +323,7 @@ public partial class VotePromisesTests
     [Fact]
     public void TheWhip_IsNeverOfYourOwnHouse_AndAHouseAlreadyInAFavourWithYoursCannotBeAskedAgain()
     {
-        var g = Start(); TheyMove(g, Others(g)[0]);
+        var g = Start(); TheyMove(g, Whipping(g));
         var ranks = g.W.LivingCharacters().ToDictionary(c => c.Id, c => c.CareerRank);
         foreach (var c in g.W.LivingCharacters().Where(c => c.HouseId != g.Mine.Id)) c.CareerRank = Math.Min(c.CareerRank, 1);
         var kin = g.W.LivingCharacters().First(c => c.HouseId == g.Mine.Id && c.Id != g.Me.Id && c.Age >= DynastySystem.AgeOfMajority); kin.CareerRank = 3;
@@ -337,7 +340,7 @@ public partial class VotePromisesTests
     [Fact]
     public void TheWhip_TheFavourCanBeNamedForSomethingElse_AndThenNoVoteIsOwed()
     {
-        var g = Start(); var theirMotion = TheyMove(g, Others(g)[0]);
+        var g = Start(); var theirMotion = TheyMove(g, Whipping(g));
         var (f, whip) = Report(g, "the_whip", "whip"); Answer(g, f, "name_your_price"); var theirs = g.W.House(whip.HouseId)!;
         theirs.Treasury.Credits = Math.Max(100, theirs.Treasury.Credits);
         var named = new WealthCommand(g.Me.Id, WealthCommand.Favour, theirs.Id, WealthSystem.ForMoney);

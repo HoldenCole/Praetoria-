@@ -46,6 +46,8 @@ public static partial class LadderSystem
     }
 
     /// <summary>Put a motion off by a year. Whoever moved it thinks the worse of the one who did it; whoever it was aimed at, the better.</summary>
+    /// <summary>What a motion held over waits for, said to the house that moved it: "It is voted at the end of year 9, and may not be held over again."</summary>
+    internal static string HeldUntil(Motion m, bool they = false) => $"{(they ? "They are" : "It is")} voted at the end of year {m.ProposedTurn + 1}, and may not be held over again.";
     internal static void HoldOver(World w, Motion m, House? by)
     {
         m.HeldOver = true; m.ProposedTurn++; Bump(w, HeldCounter);
@@ -63,6 +65,10 @@ public static partial class LadderSystem
         {
             HoldOver(w, m, house); w.WorldCounters[HeldKey] = w.Turn;
             w.Log($"{actor.Name}, Speaker, does not reach it this year: {says}");
+            // the player's own motion held over is told, with the reason and the year it is voted (the war-gamer's playtest, round 4, W9:
+            // "held over by the Speaker" without notice)
+            if (m.ProposerHouseId == w.Protagonist?.HouseId && actor.HouseId != m.ProposerHouseId)
+                w.Tell("bad", $"{actor.Name}, Speaker, holds your motion over a year, since it aims at {(actor.HouseId == m.TargetId ? $"{Pronoun.His(actor)} own house" : $"the leader of {Pronoun.His(actor)} bench")}. {Counted.Stop(says)} {HeldUntil(m)}", "senate:chamber", actor.HouseId);
             if (LifeSystem.FirstTime(w, actor, "chair:held")) LifeSystem.Note(w, actor, "office", "Held a motion over, as Speaker.");
             return;
         }

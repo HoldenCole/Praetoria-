@@ -372,7 +372,7 @@ public partial class VotePromisesTests
     [Fact]
     public void TheWhip_NameYourPrice_YourVoteIsGivenForTheirMotion_Reminded_AndJudgedAtItsCount()
     {
-        var g = Start(); g.Me.Skills["oratory"] = 5; var theirs = Others(g)[0]; g.W.Relationship(g.HeadOf(theirs).Id, g.Me.Id).Disposition = 0;
+        var g = Start(); g.Me.Skills["oratory"] = 5; var theirs = Whipping(g); g.W.Relationship(g.HeadOf(theirs).Id, g.Me.Id).Disposition = 0;
         var m = TheyMove(g, theirs); var (f, whip) = Report(g, "the_whip", "whip"); Assert.Equal(theirs.Id, whip.HouseId);
         Answer(g, f, "name_your_price");
         Assert.Equal(1, m.Votes[g.Mine.Id]); Assert.NotNull(DealingsSystem.PledgeOn(g.W, g.Mine.Id, m.Id)); Assert.True(WealthSystem.FavourOwed(g.W, theirs.Id, g.Mine.Id));
