@@ -406,6 +406,8 @@ public static class ProvinceSystem
             if (w.House(forId) == null || World.Outsider(forId)) return "no such house";
         }
         if (w.AtWar(by.Id, against)) return "you are at war with them: the war will settle it";
+        // a demand refused is a war, and a truce binds another house from it (round 4, W12); the player may ask, and break it
+        if (by.Id != w.Protagonist?.HouseId && FleetSystem.TruceBinds(w, by.Id, against)) return $"a truce binds the two houses until year {FleetSystem.Truce(w, by.Id, against)!.TruceUntil}";
         if (planet.Provinces[index].SettledUntil > w.Turn) return $"the peace holds it theirs until year {planet.Provinces[index].SettledUntil}";
         if (RuledFor(w, planet, index) is { } ruled) return $"the praetor's court found it {w.House(against)?.Name ?? "theirs"}'s for life in year {planet.Provinces[index].RuledTurn}, and {ruled.Name} lives";   // a ruling for life holds for that life (persona playtest round 1, H-20)
         if (w.SeatDemands.Any(d => d.HoldingId == planet.Id && d.Province == index)) return "it has been asked, and not yet answered";

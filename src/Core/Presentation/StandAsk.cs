@@ -20,7 +20,19 @@ public static class StandAsk
         var noms = ElectionSystem.Nominees(w, offices, weight); var tally = ElectionSystem.Tally(w, offices, weight, noms);
         string poll = tally.Count == 0 ? "no house has a nominee yet" : string.Join(", ", tally.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).Take(4).Select(kv => $"{w.House(kv.Key)?.Name ?? kv.Key} {kv.Value}"));
         return $"It costs {ElectionSystem.StandInfluence} influence, and cannot be taken back. {(who != null && who.Id != me.Id ? who.Name + " stands" : "You stand")} for the house: your bench nominates {(who != null && who.Id != me.Id ? Pronoun.Him(who) : "you")}, or the house runs alone. "
-            + $"The count is at the end of year {year}; as it would go today, the nominees stand {poll}.";
+            + $"{WhichCount(w, offices)}; as it would go today, the nominees stand {poll}.";
+    }
+
+    /// <summary>Which count standing for consul now is for (round 4, politician C17: the suffect count of this year shown above the button,
+    /// and its confirm said only "the count is at the end of year 30"): "The count is at the end of year 30", or, while a chair waits for a
+    /// suffect, "It stands the house at two counts: the suffect count at the end of this year, year 21, for the empty chair of junior
+    /// consul, and, not seated there, the consuls' count at the end of year 30".</summary>
+    public static string WhichCount(World w, OfficeCatalog offices)
+    {
+        int year = w.Turn + ElectionSystem.CountIn(w);
+        var chairs = ElectionSystem.SuffectChairs(w, offices);
+        if (chairs.Count == 0 || year == w.Turn || w.Era == "imperium" || w.Emergency != null) return $"The count is at the end of year {year}";
+        return $"It stands the house at two counts: the suffect count at the end of this year, year {w.Turn}, for the empty chair of {Counted.Lower(chairs[0].Name)}, and, not seated there, the consuls' count at the end of year {year}";
     }
 
     /// <summary>Standing for a rung of the ladder: the cost, the year of the count, and how many names are down for how many seats.</summary>

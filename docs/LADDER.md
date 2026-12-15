@@ -245,7 +245,8 @@ out of it. A choice it cannot pay is refused with whose purse it is and that the
 
 Officers of other houses use it by their interest, before the vote. A Speaker holds over a motion aimed at their own
 house or at their bench's leader. A presiding consul speaks against such a motion, or otherwise for one that a house
-of their own bench has moved. A motion of yours held over by another house's Speaker brings an event. The Senate
+of their own bench has moved. What the chair will do is known before the count (`LadderSystem.PlanChair`): the forecast
+counts the speech to come in every lean, and the motion says who will speak and which way (docs/SENATE.md, round 4). A motion of yours held over by another house's Speaker brings an event. The Senate
 screen shows on each motion whether it has been held over and what the chair has said, gives the Speaker and the
 presiding consul their buttons there, and says of a tied count which way the casting vote will take it.
 

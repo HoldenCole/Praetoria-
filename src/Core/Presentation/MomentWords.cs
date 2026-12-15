@@ -512,11 +512,23 @@ public static class MomentWords
         return theirs > ours * 2 ? $"{who} has counted your hulls and {(foeHead != null ? "the house's" : "its")} own, and likes the sum. {foe.Name} declares war.{letter}" : $"{who} wants what your house holds, and has stopped pretending otherwise.{letter}";
     }
 
-    /// <summary>Why a house broke a peace with yours: the peace named, and the grudge under it.</summary>
-    public static string PeaceBrokenWhy(World w, House foe, Character? foeHead, Character head, War broken)
+    /// <summary>Why a house broke a peace with yours: the peace named, and the cause the war gave for it where it gave one (round 4,
+    /// politician W15: "one war with two reasons", the grudge on the moment and another cause on the report), else the grudge under it.</summary>
+    public static string PeaceBrokenWhy(World w, House foe, Character? foeHead, Character head, War broken, War? war = null)
     {
+        if (war != null && (war.BrokeTruceWhy.Length > 0 ? war.BrokeTruceWhy : war.Why) is { Length: > 0 } cause)
+            return cause.StartsWith("for ", StringComparison.Ordinal) ? $"The peace of year {broken.EndedYear} is torn up, {cause}." : $"The peace of year {broken.EndedYear} is torn up. {Cap(cause)}.";
         string grudge = foeHead != null ? Grudge(w, foeHead, head) : "";
         return $"The peace of year {broken.EndedYear} is torn up. " + (grudge.Length > 0 ? grudge : $"{foe.Name} never meant it to last.");
+    }
+
+    /// <summary>Why a house declares war on yours, as the war states it: the cause its declaration gave, which the report of it said
+    /// (round 4, politician W15: "one war, two reasons"), with the rival's own letter; a war that gave none, as <see cref="WarWhy(World, House, Character?, Character)"/>.</summary>
+    public static string WarWhy(World w, House foe, Character? foeHead, Character head, War war)
+    {
+        if (war.Why.Length == 0) return WarWhy(w, foe, foeHead, head);
+        string letter = foeHead != null ? " " + RivalWords.Say(w, foeHead, RivalWords.War, named: !war.Why.StartsWith(foeHead.Name, StringComparison.Ordinal)) : "";
+        return $"{Cap(war.Why)}. {foe.Name} declares war.{letter}";
     }
 
     /// <summary>A wedding of the house in written words (B-09): a love match as one, a match of houses as what it binds; and one thread
@@ -640,7 +652,8 @@ public static class MomentWords
             RegardBook.Censure => $"{n} has not forgotten the motion you moved against {his} house{when}.",
             RegardBook.Purse => $"{n} has not forgotten the purse that went back{when}.",
             RegardBook.Gift => $"{n} has not forgotten the gift that went back{when}.",
-            RegardBook.Threat => $"{n} has not forgotten your threats{when}.",
+            RegardBook.Threat => worst.Detail == DealingsSystem.DefiedDetail ? $"{n} warned you off voting against {his} motion, and has not forgotten that you did{when}."
+                : worst.Detail == DealingsSystem.ClientDetail ? $"{n} has not forgotten how you threatened {his} client{when}." : $"{n} has not forgotten your threats{when}.",
             RegardBook.Courtship => $"{n} has not forgotten the courtship{when}.",
             RegardBook.Marriage => $"{n} has not forgotten the marriage{when}, and what it cost {him}.",
             RegardBook.Election => $"{n} has not forgotten the election{when}.",

@@ -464,6 +464,12 @@ A secret dug up is put on a named one of the house with its year (`SchemeSystem.
 then the steward, a governor or one of the kin, and the head only when nobody else fits. The charge that follows names them ("charges
 your steward Hadrian Orme, who sold a lane chart to a free company in year 12: the house answers for it").
 
+A secret that no deed of the house bears out (the misdeed drawn, not done: `SchemeSystem.Rumour`) is a rumour, and is said as one
+(round 4, politician W9: "you forged a seal on a grant of land in year 3", tried "100 in 100 proved"): "it is said that", "or so it is
+said: a rumour dug up in year 7", "Nothing bears it out". Before a praetor it weighs as a rumour (`LadderSystem.RumourBase`): from 30
+in 100 before the upright, not 80; 30 less before one who goes by the pleading; never more than 60 in 100 either way. The charge says
+so. A praetor bought, a friend or one for sale finds as before.
+
 A scheme of another house found against yours is a report of the year, **Agents of House Thalen** (`Questions`, kind `scheme`), saying
 what they were after and, for a secret, which deed they found. It offers **Expose it in the Senate** (1 influence: its house loses 3
 legitimacy and every other house leans one away from its motions until the end of next year), **Buy the witness** (500 credits: it

@@ -208,10 +208,15 @@ public sealed class LobbyCommand : ICommand
         if (!m.Declared.ContainsKey(_houseId)) m.Votes.Remove(_houseId);   // a lobbied house reconsiders; never a vote its head declared (C-01)
         var head = Economy.HeadOf(w, w.House(_houseId)!); if (head != null && !_bribe) RegardBook.Move(w, head.Id, actor.Id, 2, RegardBook.Whip);
         w.WorldCounters["lobbied"] = w.Counter("lobbied") + 1;
-        // the one who asked is told that it was heard, and by how much (docs/PLAYTHROUGH.md: "a whip or a bribe says whether it worked")
+        // the one who asked is told that it was heard, on which motion, and where the house's lean now stands (docs/PLAYTHROUGH.md: "a whip or
+        // a bribe says whether it worked"; round 4, politician C9 and I30: the motion never named, and a purse said to lean it 3 that moved it 0)
         if (house.Id == w.Protagonist?.HouseId)
-            w.Tell("info", _bribe ? $"{w.House(_houseId)?.Name} has taken the purse: its own vote leans {(_side > 0 ? "for" : "against")} the motion by {SenateSystem.BribeWeight} more. Whether that is enough shows in the count"
-                : $"{w.House(_houseId)?.Name} has heard you: it leans {(_side > 0 ? "for" : "against")} the motion by {SenateSystem.WhipWeight(w, house.Id, _houseId)} more{(FeudSystem.Between(w, house.Id, _houseId) ? ", and no more: there is blood between your houses" : "")}{(FactionSystem.Leads(w, _houseId) ? ", and its bench by half as much" : "")}. Whether that is enough shows in the count", "senate:chamber", _houseId);
+        {
+            var senate = VoteMarks.SenateOf(w); string on = senate != null ? " on " + senate.MotionName(w, m) : ""; int now = senate?.Lean(w, m, _houseId) ?? 0;
+            string where = senate != null ? $" It leans {Counted.Signed(now)} now: {(now > 0 ? "for it" : now < 0 ? "against it" : "standing aside")}." : "";
+            w.Tell("info", _bribe ? $"{w.House(_houseId)?.Name} has taken the purse{on}: its own vote leans {(_side > 0 ? "for" : "against")} it by {SenateSystem.BribeWeight} more.{where} Whether that is enough shows in the count"
+                : $"{w.House(_houseId)?.Name} has heard you{on}: it leans {(_side > 0 ? "for" : "against")} it by {SenateSystem.WhipWeight(w, house.Id, _houseId)} more{(FeudSystem.Between(w, house.Id, _houseId) ? ", and no more: there is blood between your houses" : "")}{(FactionSystem.Leads(w, _houseId) ? ", and its bench by half as much" : "")}.{where} Whether that is enough shows in the count", "senate:chamber", _houseId);
+        }
     }
 }
 

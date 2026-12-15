@@ -575,3 +575,41 @@ Built 2026-12-11 for the persona playtest, round 3 (the Senate, votes, the court
   is held while X holds emergency powers, and the count is held at the first session after they are laid down."
 - **A consul strikes only what would carry** (docs/REPUBLIC.md): a motion already failing as the benches lean is let fail.
 - **A crisis that broke out in the year** is in the year's brief, with who set it going, and where to read it.
+
+## The chamber as the persona playtest asked for it (round 4)
+
+Built 2026-12-15 for the persona playtest, round 4, area F (the chamber). Each rule has its test in `tests/R4ChamberFTests.cs`.
+
+- **The chair's word to come is in the forecast** (`LadderSystem.PlanChair`, `ChairSide`, `ChairSays`): the presiding consul of
+  another house speaks at the count by the rule the chair has always kept (`docs/LADDER.md`, "The chair"), and that speech was the
+  largest thing the forecast left out. The plan is now made before the count, every lean on the motion reckons it ("the chair will
+  speak against it at the count"), and the motion says it: who will speak, which way, and what it is worth. A Speaker who will hold a
+  motion over is said on it too. A count that moved at the session names the chair only where its word was not foreseen
+  (`SessionMoved`, above). Over 15 years of whipping (New Man, seed 15) 0 of 26 counts are more than ten from the last
+  forecast. What the forecast cannot know is said on the motion (`AheadSays`): an act counted before it at the year's end
+  (`CountOrder`) changes a law if it carries, and a lean that turns on that law moves with it.
+- **Your vote before you cast it** (`IfYouVoteSays`, `CountIf`): while your vote is undeclared and your chancellor would declare it,
+  the forecast counts it as the chancellor will, and the motion says who follows your vote (your bench, which you lead; your clients
+  and patron) with their seats, and the count each way: for, against, standing aside. Casting your vote no longer moves the figure
+  without a word.
+- **A purse or a whip says what it buys** (`BribeSays`, `WhipSays`, `Besides`): a purse is worth 3 to a house's own lean and a whip its
+  weight, and where the lean moves less (a house afraid of another, `DealingsSystem.CowedLean`; a member that follows its leader
+  instead) the button says so, with the reason. A purse or whip that would change nothing is refused, greyed, with that reason
+  (`BribeIdle`, `WhipIdle`); one that moves the lean but not the count is asked to be confirmed. The paid list counts a house paid to
+  vote one way only while it does. The notice names the motion ("the levy moved by House Voss").
+- **The whip roll** names its motion, keeps its order while you work in a year, and opens only on the motion in hand.
+- **The whip's story** (`YearInBrief`): a bench that followed the whip only as far as standing aside is said so, not "came your way";
+  a house that moved against the whip is said to have been held back by it; a house that followed a whipped leader says so.
+- **A second censure** (`AgainSays`): a censure of a house under one already says on the motion what it does: nothing the first does
+  not bar; carried, it runs the censure on from its count, and costs the house its legitimacy again. Another house moves no censure of
+  a house of its own bench, nor of one under censure already (`MayCensure`; round 4, politician W22).
+- **The consulship's bars, each by its cause** (`ElectionWatches`): under the Senate's censure until a year; elected at the count of a
+  year, and barred until the count after the next. "Held the consulship at the last count" was said of a house never consul (I32).
+- **Which count standing is for** (`StandAsk.WhichCount`): while a chair waits for a suffect, standing for consul stands the house at
+  the suffect count at this year's end and, not seated there, at the consuls' count; the button and its confirm say both (C17).
+- **The dead sit nowhere** (`LadderSystem.Deaths`, `Holders`): a magistrate who dies gives up the seat the day of it (B1). An office
+  empty by a death says whose and when (`OfficeSystem.FellSays`: "vacant since year 3, when Ulric Ferro of House Ferro, who held it,
+  died"; I7).
+- **One war, one cause** (`MomentWords.WarWhy`, `PeaceBrokenWhy`): the moment of a war declared on your house gives the cause the
+  declaration gave, as the report did, and a peace broken the cause the breach was made for (W15). A regard note of a threat says whose
+  threat it was: one the player defied (`DealingsSystem.DefiedDetail`) or one at a client (`ClientDetail`), not "you threatened" (W8).

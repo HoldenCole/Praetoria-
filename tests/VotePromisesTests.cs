@@ -706,7 +706,7 @@ public partial class VotePromisesTests
         Leans(g, m, near, -2); Leans(g, m, far, -6);   // one a little against, one hard against
         Assert.True(g.Do(new LobbyCommand(g.Me.Id, m.Id, near.Id, 1, bribe: true))); Assert.True(g.Do(new LobbyCommand(g.Me.Id, m.Id, far.Id, 1, bribe: true)));
         Assert.Equal(-2 + SenateSystem.BribeWeight, g.Senate.Lean(g.W, m, near.Id)); Assert.Equal(-6 + SenateSystem.BribeWeight, g.Senate.Lean(g.W, m, far.Id));
-        Assert.True(g.Told($"{near.Name} has taken the purse: its own vote leans for the motion by 3 more. Whether that is enough shows in the count"));
+        Assert.True(g.Told($"{near.Name} has taken the purse on {g.Senate.MotionName(g.W, m)}: its own vote leans for it by 3 more. It leans +1 now: for it. Whether that is enough shows in the count"));   // the motion named, and the lean it now has (round 4, politician C9, I30)
         Assert.Contains(g.Senate.Why(g.W, m, far.Id), x => x.why == "its vote has been paid for" && x.by == SenateSystem.BribeWeight);
         g = Reload(g); m = g.W.Motions.First(x => x.Id == m.Id); Session(g);
         Assert.Equal(1, m.Votes[near.Id]); Assert.Equal(-1, m.Votes[far.Id]);   // enough for the one; not for the other, as the count shows
@@ -726,7 +726,7 @@ public partial class VotePromisesTests
         Assert.True(g.Do(new LobbyCommand(g.Me.Id, levy.Id, leader.Id, 1)));
         Assert.Equal(lead + SenateSystem.LobbyWeight, g.Senate.Lean(g.W, levy, leader.Id));
         Assert.Contains(g.Senate.Why(g.W, levy, member.Id), x => x.why == "its leader has been lobbied" && x.by == SenateSystem.LobbyWeight / 2);   // its bench by half as much
-        Assert.True(g.Told($"{leader.Name} has heard you: it leans for the motion by 2 more, and its bench by half as much"));
+        Assert.True(g.Told($"{leader.Name} has heard you on {g.Senate.MotionName(g.W, levy)}: it leans for it by 2 more, and its bench by half as much."));   // the motion named (round 4, politician C9)
         Session(g);
         // the count goes as the lean, the lobby in it: the leader by its own, the bench with the leader's lobby halved
         Assert.Equal(Math.Sign(g.Senate.Lean(g.W, levy, leader.Id)), levy.Votes[leader.Id]); Assert.Equal(Math.Sign(g.Senate.Lean(g.W, levy, member.Id)), levy.Votes[member.Id]);

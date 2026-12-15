@@ -38,7 +38,7 @@ public static partial class LadderSystem
         string text = $"{ProsecuteInfluence} influence. {theirs?.Name ?? "Their house"} will think {Counted.Figure(-ProvedRegard)} of you if it is proved, {Counted.Figure(-LetGoRegard)} if not. "
             + (judge != null ? $"The trial is before {judge.Name}, praetor, who is {Verdict(w, d, accuserId, judge).why}, {when}. As it stands, {SchemeSystem.In100(ChargeChance(w, d, accuserId, judge))} that it is found proved: "
                 + $"{(Advocate(w, accuserId) is { } ours ? $"your best pleader, {ours.Name}, has law and oratory {Craft(ours)}" : "your house has nobody of age to plead")}, and {OpposingSays(w, d.HouseId)}." : $"The trial is {when}.")
-            + " Until then you may lean on the judge, hire an advocate, or gather witnesses under Trials at the year's end, and the accused's house may do the same.";
+            + RumourSays(d) + " Until then you may lean on the judge, hire an advocate, or gather witnesses under Trials at the year's end, and the accused's house may do the same.";
         return (title, text);
     }
     /// <summary>One the player's house had convicted: within <see cref="ReplyYears"/> years they answer it once (E-10, "the long reply").</summary>

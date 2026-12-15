@@ -44,7 +44,19 @@ public static partial class LadderSystem
     public static int CountIn(World w, OfficeCatalog offices) => (offices.LadderEvery - w.Turn % offices.LadderEvery) % offices.LadderEvery;
     public static int NextIn(World w, OfficeCatalog offices) => w.Turn % offices.LadderEvery == 0 ? offices.LadderEvery : offices.LadderEvery - w.Turn % offices.LadderEvery;
     public static OfficeHolding? Seat(World w, string characterId) => w.Magistrates.FirstOrDefault(m => m.CharacterId == characterId);
-    public static List<OfficeHolding> Holders(World w, string rungId) => w.Magistrates.Where(m => m.OfficeId == rungId).OrderBy(m => m.CharacterId, StringComparer.Ordinal).ToList();
+    public static List<OfficeHolding> Holders(World w, string rungId) => w.Magistrates.Where(m => m.OfficeId == rungId && w.Char(m.CharacterId) is { Alive: true }).OrderBy(m => m.CharacterId, StringComparer.Ordinal).ToList();   // never the dead (round 4, politician B1)
+
+    /// <summary>The year's deaths, at once (round 4, politician B1: "dead magistrates still sit", a praetor dead in the Chronicle still
+    /// sitting on the Ladder until the next year's turn): a magistrate who has died gives up the seat the day of it. Run after the
+    /// year's deaths, as <see cref="OfficeSystem.Deaths"/>; the yearly tick does the same for a death at any other step.</summary>
+    public static void Deaths(World w, OfficeCatalog offices)
+    {
+        foreach (var m in w.Magistrates.Where(m => w.Char(m.CharacterId) is not { Alive: true }).ToList())
+        {
+            Unseat(w, m.CharacterId);
+            if (w.Char(m.CharacterId) is { } dead) w.Log($"The seat of {offices.Rung(m.OfficeId)?.Name.ToLowerInvariant() ?? "a magistrate"} that {dead.Name} held is empty at {Pronoun.His(dead)} death.");
+        }
+    }
 
     /// <summary>Someone who opens a saga already of an age and a rank to have climbed some of the ladder has climbed it. Once.</summary>
     public static void Seed(World w)

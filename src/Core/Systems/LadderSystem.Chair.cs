@@ -75,8 +75,7 @@ public static partial class LadderSystem
 
     /// <summary>What the chair's word is worth to a house that neither moved a motion nor is its target: one who sits on no bench
     /// leans with it further than one who has a leader to follow.</summary>
-    public static int ChairLeanOf(World w, Motion m, string houseId) =>
-        m.Chair == 0 || houseId == m.ProposerHouseId || houseId == m.TargetId || Presiding(w)?.HouseId == houseId ? 0 : m.Chair * (FactionSystem.Of(w, houseId) == null ? ChairLeanUnbenched : ChairLean);
+    public static int ChairLeanOf(World w, Motion m, string houseId) => ChairLeanOf(w, m, houseId, m.Chair);
 
     /// <summary>A tie: the presiding consul's own vote decides it. True when it carries on the casting vote.</summary>
     public static bool CastingVote(World w, Motion m, out Character? consul)
@@ -87,17 +86,22 @@ public static partial class LadderSystem
         return true;
     }
 
-    /// <summary>What the officers of other houses do with the chair, before the vote: a Speaker holds over what is aimed at their
-    /// own house or their bench's leader; a presiding consul speaks against the same, or else for what their own bench has moved.</summary>
-    public static void ChairActs(World w, SenateSystem senate)
+    /// <summary>What the chair will do at the count, as things stand now: the motion another house's Speaker holds over, and the one another
+    /// house's presiding consul speaks to, and which way (+1 for it, −1 against). <see cref="ChairActs"/> does exactly this at the count, and
+    /// the forecast counts it before then (round 4, politician I26: the chair's word turned 30 to 50 seats at four counts, and the Chamber
+    /// never showed it was coming).</summary>
+    public sealed record ChairPlan(Character? Speaker, Motion? Held, Character? Consul, Motion? Spoken, int Side);
+    public static ChairPlan PlanChair(World w, SenateSystem senate) => Diagnostics.ReadCache.Get("chair-plan", () => PlanChairNow(w, senate));
+    private static ChairPlan PlanChairNow(World w, SenateSystem senate)
     {
         var me = w.Protagonist?.Id; var due = SenateSystem.Docket(w).Where(m => m.ProposedTurn < w.Turn).OrderBy(m => m.Id, StringComparer.Ordinal).ToList();
         bool Against(Motion m, string houseId, Faction? bench) => senate.Motions.Def(m.Kind) is { } def && Hostile(def) && m.ProposerHouseId != houseId && (m.TargetId == houseId || (bench != null && m.TargetId == bench.LeaderHouseId));
+        Character? speaker = null; Motion? held = null;
         if (SpeakerOf(w) is { } sp && sp.Id != me)
         {
             var bench = FactionSystem.Of(w, sp.HouseId);
-            var m = due.FirstOrDefault(m => Against(m, sp.HouseId, bench) && ChairRefusal(w, sp, m, HoldMotion) == null);
-            if (m != null) { Chair(w, sp, m, HoldMotion, senate.Describe(w, m)); due.Remove(m); }
+            held = due.FirstOrDefault(m => Against(m, sp.HouseId, bench) && ChairRefusal(w, sp, m, HoldMotion) == null);
+            if (held != null) { speaker = sp; due.Remove(held); }
         }
         if (Presiding(w) is { } pc && pc.Id != me)
         {
@@ -105,10 +109,40 @@ public static partial class LadderSystem
             // a colleague who divided the consulship's business with the player does not speak against the player's motions (ElectionSystem.DividedChar)
             var bad = due.FirstOrDefault(m => Against(m, pc.HouseId, bench) && ChairRefusal(w, pc, m, SpeakAgainst) == null && !(m.ProposerHouseId == w.Protagonist?.HouseId && pc.Flags.Contains(ElectionSystem.DividedChar)));
             var good = bad != null ? null : due.FirstOrDefault(m => m.ProposerHouseId != pc.HouseId && bench != null && bench.Members.Contains(m.ProposerHouseId) && m.TargetId != pc.HouseId && ChairRefusal(w, pc, m, SpeakFor) == null);
-            if (bad != null) Chair(w, pc, bad, SpeakAgainst, senate.Describe(w, bad));
-            else if (good != null) Chair(w, pc, good, SpeakFor, senate.Describe(w, good));
+            if (bad != null) return new ChairPlan(speaker, held, pc, bad, -1);
+            if (good != null) return new ChairPlan(speaker, held, pc, good, 1);
         }
+        return new ChairPlan(speaker, held, null, null, 0);
     }
+    /// <summary>Which way the chair speaks on a motion at this year's count: as it has spoken, else as another house's presiding consul will
+    /// (<see cref="PlanChair"/>), else nought.</summary>
+    public static int ChairSide(World w, SenateSystem senate, Motion m) => m.Chair != 0 ? m.Chair : m.Open && PlanChair(w, senate) is { Spoken: { } s } plan && s.Id == m.Id ? plan.Side : 0;
+    /// <summary>The chair's word on a motion in words for its card, or "": spoken already, to be spoken at the count, or the motion to be held
+    /// over by the Speaker. "Livia Harker, presiding, will speak for it from the chair at the count: every house that neither moved it nor is
+    /// named leans 1 with the chair, 2 if it sits on no bench. The count above reckons it."</summary>
+    public static string ChairSays(World w, SenateSystem senate, Motion m)
+    {
+        if (!m.Open) return "";
+        var plan = PlanChair(w, senate); string by = Presiding(w)?.Name ?? "the presiding consul", lean = $"every house that neither moved it nor is named leans {ChairLean} with the chair, {ChairLeanUnbenched} if it sits on no bench";
+        if (m.Chair != 0) return $"{by}, presiding, has spoken {(m.Chair > 0 ? "for" : "against")} it from the chair: {lean}. The count above reckons it.";
+        if (plan.Held?.Id == m.Id && plan.Speaker != null) return $"{plan.Speaker.Name}, Speaker, will hold it over at the year's end: it aims at {(plan.Speaker.HouseId == m.TargetId ? "the Speaker's own house" : "the leader of the Speaker's bench")}, and it is voted next year instead.";
+        if (plan.Spoken?.Id == m.Id && plan.Consul != null) return $"{plan.Consul.Name}, presiding, will speak {(plan.Side > 0 ? "for" : "against")} it from the chair at the count: {lean}. The count above reckons it.";
+        return "";
+    }
+
+    /// <summary>What the officers of other houses do with the chair, before the vote: a Speaker holds over what is aimed at their
+    /// own house or their bench's leader; a presiding consul speaks against the same, or else for what their own bench has moved
+    /// (<see cref="PlanChair"/>, which the forecast reads).</summary>
+    public static void ChairActs(World w, SenateSystem senate)
+    {
+        var plan = PlanChairNow(w, senate);
+        if (plan is { Speaker: { } sp, Held: { } held }) Chair(w, sp, held, HoldMotion, senate.Describe(w, held));
+        if (plan is { Consul: { } pc, Spoken: { } spoken }) Chair(w, pc, spoken, plan.Side > 0 ? SpeakFor : SpeakAgainst, senate.Describe(w, spoken));
+    }
+
+    /// <summary>What the chair's word is worth to a house on a motion the chair speaks to, one way or the other (<paramref name="side"/>).</summary>
+    public static int ChairLeanOf(World w, Motion m, string houseId, int side) =>
+        side == 0 || houseId == m.ProposerHouseId || houseId == m.TargetId || Presiding(w)?.HouseId == houseId ? 0 : side * (FactionSystem.Of(w, houseId) == null ? ChairLeanUnbenched : ChairLean);
 
     // ---------------- the budget ----------------
 

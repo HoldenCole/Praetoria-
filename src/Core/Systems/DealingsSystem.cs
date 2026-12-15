@@ -37,6 +37,10 @@ public sealed class DealingsSystem
     public const int PledgeCares = 4, PledgeLeadTimes = 3, PledgeKeptRegard = 5, PledgeBrokenRegard = 15, PledgeMemoryYears = 8;
 
     // a threat
+    /// <summary>The detail of a threat's note that was not a threat of the head's own (round 4, politician W8: "Why: you threatened Lucius
+    /// Aurelian in year 6", with no threat in the year): the head voted against the motion of a house that had threatened it, or threatened
+    /// the client of the house whose note it is.</summary>
+    public const string DefiedDetail = "defied", ClientDetail = "client";
     public const int ThreatOdds = PolitySystem.ThreatOdds, ThreatRegard = PolitySystem.ThreatRegard, CowedYears = PolitySystem.PledgeYears, PatronDispleasure = 15, DefiedRegard = 10;
     public const int OthersThreatenAt = -20, OthersThreatenOneIn = 4;
 
@@ -57,13 +61,13 @@ public sealed class DealingsSystem
     private static Character? Head(World w, House? h) => h != null ? Economy.HeadOf(w, h) : null;
     /// <summary>What one house's head thinks of another's moves by this much, and what the rest of its grown people think
     /// by half as much: they hear of it, and whoever has the house next has not forgotten it.</summary>
-    internal static void Regard(World w, House of, House toward, int delta, string cause)
+    internal static void Regard(World w, House of, House toward, int delta, string cause, string detail = "")
     {
         var a = Head(w, of); var b = Head(w, toward); if (a == null || b == null || a.Id == b.Id || delta == 0) return;
-        RegardBook.Move(w, a.Id, b.Id, delta, cause);
+        RegardBook.Move(w, a.Id, b.Id, delta, cause, detail);
         if (delta / KinHearPart == 0) return;
         foreach (var kin in w.LivingCharacters().Where(c => c.HouseId == of.Id && c.Id != a.Id && c.Id != b.Id && c.Age >= DynastySystem.AgeOfMajority).OrderBy(c => c.Id, StringComparer.Ordinal).ToList())
-            RegardBook.Move(w, kin.Id, b.Id, delta / KinHearPart, cause);
+            RegardBook.Move(w, kin.Id, b.Id, delta / KinHearPart, cause, detail);
     }
     public const int KinHearPart = 2;
     /// <summary>What the head of one house thinks of the head of another (the one reckoning, <see cref="Opinion.OfHouse(World, House?, House?)"/>).</summary>
@@ -520,7 +524,7 @@ public sealed class DealingsSystem
         // whatever the fleets are now (the threat said "it will be remembered", and the house page "its head thinks -10 of you")
         if (playerCast && mine != null && m.ProposerHouseId != mine && w.House(mine) is { } me && w.House(m.ProposerHouseId) is { } mover && Threatened(w, me, mover) && m.Votes.GetValueOrDefault(mine) < 0)
         {
-            Regard(w, mover, me, -DefiedRegard, RegardBook.Threat);
+            Regard(w, mover, me, -DefiedRegard, RegardBook.Threat, DefiedDetail);   // its threat defied, not one of yours (round 4, politician W8)
             w.Tell("warn", $"You voted against the motion of {mover.Name}, which had told you what its fleets could do. Its head thinks {Signed(-DefiedRegard)} of you for it.", "houses", mover.Id);
         }
     }
@@ -562,7 +566,7 @@ public sealed class DealingsSystem
         w.Log($"{mine.Name} lets {theirs.Name} understand what its fleets could do. {theirs.Name} will not stand in its way, and will not forget being told.");
         if (Protector(w, theirs, mine) is { } patron)
         {
-            Regard(w, patron, mine, -PatronDispleasure, RegardBook.Threat); w.Log($"{patron.Name}, whose client {theirs.Name} is, takes it as said to itself.");
+            Regard(w, patron, mine, -PatronDispleasure, RegardBook.Threat, ClientDetail); w.Log($"{patron.Name}, whose client {theirs.Name} is, takes it as said to itself.");
             if (mine.Id == w.Protagonist?.HouseId) w.Tell("warn", $"{patron.Name} is the patron of {theirs.Name}, and has heard what you said to its client. Its head thinks {Signed(-PatronDispleasure)} of you for it.", "houses", patron.Id);
         }
         if (theirs.Id == w.Protagonist?.HouseId)

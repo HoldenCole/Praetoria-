@@ -537,6 +537,7 @@ public sealed class PolitySystem
         int ours = FleetSystem.StrengthOf(w, h.Id), theirs = FleetSystem.StrengthOf(w, target.Id);
         if (ours <= 0 || ours < theirs) return "it has not the hulls";
         if (w.Wars.Any(x => x.Involves(h.Id))) return "it has a war already";
+        if (FleetSystem.TruceBinds(w, h.Id, target.Id)) return $"a truce binds the two until year {FleetSystem.Truce(w, h.Id, target.Id)!.TruceUntil}";   // round 4, W12
         if (Bound(w, h, target)) return "the two are bound by a marriage";
         return RegionSystem.CapitalHolder(w)?.Id == target.Id ? "nobody goes to war with the capital over talk" : null;
     }

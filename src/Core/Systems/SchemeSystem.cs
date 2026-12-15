@@ -247,7 +247,13 @@ public static class SchemeSystem
                 w.OfficeRecord.Add(found);
                 string when = done > 0 && done != w.Turn ? $" in year {done}" : "";
                 // the misdeed itself is said, so no two of these read alike (the soak read one sentence back eighteen times)
-                if (mine) w.Tell("good", $"Your agents found that {NameOf(w, doer)} {Misdeed(found)}{when}, and never answered for it. It is on the record, where a court may hear it", "senate:ladder", doer.Id);
+                // a deed of the house found is a fact; a story with nothing behind it is a rumour, and said as one (round 4, politician W9)
+                if (Rumour(found))
+                {
+                    if (mine) w.Tell("good", $"Your agents bring back a story: it is said that {NameOf(w, doer)} {Misdeed(found)}{when}. Nothing bears it out. It goes on the record as a rumour, and a court weighs it as one", "senate:ladder", doer.Id);
+                    else if (atMe) w.Tell("warn", $"Another house's agents are putting it about that {NameOf(w, doer)} {Misdeed(found)}{when}. Nothing bears it out, but it goes on the record as a rumour, and a court may hear a charge on it, weighed as a rumour", "senate:ladder", doer.Id);
+                }
+                else if (mine) w.Tell("good", $"Your agents found that {NameOf(w, doer)} {Misdeed(found)}{when}, and never answered for it. It is on the record, where a court may hear it", "senate:ladder", doer.Id);
                 else if (atMe) w.Tell("warn", $"Another house's agents found that {NameOf(w, doer)} {Misdeed(found)}{when}. It is on the record now, where a court may hear it, and the house answers for it", "senate:ladder", doer.Id);
                 break;
             }
@@ -388,7 +394,9 @@ public static class SchemeSystem
         };
         string near = !f.Worked ? "They were found before it was done." : f.Kind switch
         {
-            Secret when w.OfficeRecord.FirstOrDefault(d => d.Id == f.DeedId) is { } d && w.Char(d.CharacterId) is { } doer => $"It was done: they found that {NameOf(w, doer)} {Misdeed(d)}{(d.Done > 0 && d.Done != d.Turn ? $" in year {d.Done}" : "")}, and it is on the record where a court may hear it.",
+            Secret when w.OfficeRecord.FirstOrDefault(d => d.Id == f.DeedId) is { } d && w.Char(d.CharacterId) is { } doer => Rumour(d)
+                ? $"It was done: they put it about that {NameOf(w, doer)} {Misdeed(d)}{(d.Done > 0 && d.Done != d.Turn ? $" in year {d.Done}" : "")}. Nothing bears it out, and it is on the record as a rumour, which a court weighs as one."
+                : $"It was done: they found that {NameOf(w, doer)} {Misdeed(d)}{(d.Done > 0 && d.Done != d.Turn ? $" in year {d.Done}" : "")}, and it is on the record where a court may hear it.",
             Discredit => "It was done: the story is out, and your house lost legitimacy by it.",
             Steal => "It was done: the store is gone.",
             _ => "It was done before it was found."
@@ -466,8 +474,14 @@ public static class SchemeSystem
     public static int Draw(Scheme s, int turn, string what) => (int)(Hash($"scheme:{s.Id}:{s.OwnerId}:{s.TargetId}:{turn}:{what}") % 100);
     private static uint Hash(string key) { uint h = 2166136261; foreach (var ch in key) h = (h ^ ch) * 16777619; return h; }
 
-    /// <summary>A secret unearthed, as the record says it.</summary>
-    public static string SecretSays(World w, OfficeDeed d) => Misdeed(d) + (d.Done > 0 && d.Done != d.Turn ? $" in year {d.Done}" : "") + $", dug up in year {d.Turn}";
+    /// <summary>A secret unearthed, as the record says it: a rumour as a rumour, "or so it is said" (round 4, politician W9: "you forged a
+    /// seal on a grant of land in year 3", a deed the game invented, tried as fact).</summary>
+    public static string SecretSays(World w, OfficeDeed d) => Misdeed(d) + (d.Done > 0 && d.Done != d.Turn ? $" in year {d.Done}" : "")
+        + (Rumour(d) ? $", or so it is said: a rumour dug up in year {d.Turn}" : $", dug up in year {d.Turn}");
+    /// <summary>A secret dug up that no deed of the house bears out: the misdeed was drawn, not done (<see cref="SecretOf"/> found no
+    /// unproven deed of the house to put a name to). It is a rumour: said as one, and weighed as one before a praetor
+    /// (<see cref="LadderSystem.RumourBase"/>; round 4, politician W9: "a crime I never did, tried as fact, 100 in 100 proved").</summary>
+    public static bool Rumour(OfficeDeed d) => d.What == SecretDeed && d.Says.Length == 0;
     private static readonly string[] Misdeeds =
     {
         "kept a second set of books for the house's ventures", "paid a witness to forget what was seen at a customs post", "sold a lane chart to a free company",

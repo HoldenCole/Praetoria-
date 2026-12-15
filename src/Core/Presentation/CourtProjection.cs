@@ -185,7 +185,12 @@ public sealed record MotionCard(string Id, string KindId, string KindName, strin
   /// is counted if you say nothing; never the motion's own side.</summary>
   public int WhipSide { get; init; } = 1;
   /// <summary>Why it was withdrawn before the count, its subject gone (C-13), or "".</summary>
-  public string Withdrawn { get; init; } = ""; }
+  public string Withdrawn { get; init; } = "";
+  /// <summary>The chair's word on it: spoken, to be spoken at the count by another house's consul, or the Speaker's hold to come; the count
+  /// reckons it (LadderSystem.ChairSays; round 4, politician I26), or "". An open motion only.</summary>
+  public string ChairSays { get; init; } = "";
+  /// <summary>What your vote moves beyond your own seats, and the count each way (SenateSystem.IfYouVoteSays; round 4, veteran W30), or "".</summary>
+  public string VoteSays { get; init; } = ""; }
 /// <summary>One house in a roll call: its seats when counted, its vote (+1 for, −1 against, 0 abstained) and the mark for your house
 /// ("kept", "broke", "whipped", "bought", "struck", "owed", "traded", or "") with the mark said in words.</summary>
 public sealed record RollLine(string HouseId, string HouseName, string Accent, int Seats, int Vote, string Mark, string MarkSays, string? Bench, bool Mine);
@@ -197,7 +202,11 @@ public sealed record ActLawChoice(string Id, string Name, string Description, st
 /// <summary>A law of the whole Reach as it stands: who set it and to what.</summary>
 public sealed record ReachLawLine(string Id, string Name, string Category, string OptionName, string Effects, string SetBy, bool Act, bool Mine, int CooldownLeft);
 /// <summary>An office of the Reach: who holds it, what it confers, and whether the player has a candidate for it.</summary>
-public sealed record OfficeCard(string Id, string Name, string Description, string? HolderHouseId, string? HolderHouse, string? HolderName, string? HolderAccent, int Since, bool Mine, string? MyCandidate, int Hulls, string Track, int MinRank, bool Elected = false);
+public sealed record OfficeCard(string Id, string Name, string Description, string? HolderHouseId, string? HolderHouse, string? HolderName, string? HolderAccent, int Since, bool Mine, string? MyCandidate, int Hulls, string Track, int MinRank, bool Elected = false)
+{
+    /// <summary>Why it stands vacant, where its holder died in it (<see cref="OfficeSystem.FellSays"/>), or "".</summary>
+    public string Fell { get; init; } = "";
+}
 /// <summary>The consulship (docs/REPUBLIC.md): the sitting consuls, the next election, the nominees as they stand and the player's candidacy.</summary>
 public sealed record ElectionCard(int NextIn, int TermTurns, IReadOnlyList<(string Party, string PartyAccent, string HouseId, string HouseName, string Accent, int Tally)> Nominees, bool Standing, string? StandRefusal, bool AmConsul, bool CanVeto);
 /// <summary>The Senate as a place of action (GDD §6.1): the docket, the history, what the player may move, and their weight in the chamber.</summary>
@@ -914,12 +923,13 @@ public static class CourtProjection
             var (f, a) = m.Open ? senate.Tally(w, m) : (m.ForWeight, m.AgainstWeight);
             bool againstMe = m.TargetId == house.Id && def != null && (def.LegitimacyTarget < 0 || def.EmbargoTurns > 0);
             var dv = m.Open ? senate.DefaultVote(w, m, house.Id) : (Stance: m.Votes.GetValueOrDefault(house.Id), By: SenateSystem.ByHead);
-            return new MotionCard(m.Id, m.Kind, def?.Name ?? m.Kind, senate.ProposerName(w, m), SenateSystem.IsPetition(m) ? SenateSystem.EstateAccent : proposer?.AccentColor ?? "#888", targetName, (!m.Open && m.Said.Length > 0 ? m.Said : senate.Describe(w, m) + (senate.Ground(w, m) is { Length: > 0 } ground ? " " + ground : "")) + (m.Open ? ActToYou(w, house, senate, m, fleets) : ""), m.ProposedTurn, m.Open, m.Passed,
+            return new MotionCard(m.Id, m.Kind, def?.Name ?? m.Kind, senate.ProposerName(w, m), SenateSystem.IsPetition(m) ? SenateSystem.EstateAccent : proposer?.AccentColor ?? "#888", targetName, (!m.Open && m.Said.Length > 0 ? m.Said : senate.Describe(w, m) + (senate.Ground(w, m) is { Length: > 0 } ground ? " " + ground : "")) + (m.Open ? ActToYou(w, house, senate, m, fleets) + senate.AgainSays(w, m) : ""), m.ProposedTurn, m.Open, m.Passed,
                 f, a, m.Votes.GetValueOrDefault(house.Id), m.ProposerHouseId == house.Id, againstMe, stances, SenateSystem.IsPetition(m),
                 m.Open ? new VetoCommand(p.Id, m.Id, senate.Offices, senate).Refusal(ctx) : "decided", m.Vetoed, m.Vetoed ? w.House(m.VetoedBy)?.Name ?? m.VetoedBy : null)
                 { Swing = m.Swing, Default = dv.Stance, DefaultBy = dv.By, Close = m.Open && senate.IsClose(w, m, house.Id), Narrow = m.Open && SenateSystem.Narrow(f, a), Decides = m.Open && senate.Decides(w, m, house.Id),
                   Year = m.Open ? m.ProposedTurn : m.ResolvedTurn, Roll = m.Open ? Array.Empty<RollLine>() : RollOf(w, m, house.Id),
-                  DeclaredSays = SenateSystem.DeclaredSays(m, house.Id), Waverers = m.Open ? senate.WaverersSays(w, m) : "", SoftWhips = m.Open ? senate.SoftWhipsSays(w, m, house.Id) : "", TakesOffice = senate.TakesOfficeSays(w, m, house.Id), WhipSide = Side(m), Withdrawn = m.Withdrawn };
+                  DeclaredSays = SenateSystem.DeclaredSays(m, house.Id), Waverers = m.Open ? senate.WaverersSays(w, m) : "", SoftWhips = m.Open ? senate.SoftWhipsSays(w, m, house.Id) : "", TakesOffice = senate.TakesOfficeSays(w, m, house.Id), WhipSide = Side(m), Withdrawn = m.Withdrawn,
+                  ChairSays = m.Open ? string.Join(" ", new[] { LadderSystem.ChairSays(w, senate, m), senate.AheadSays(w, m) }.Where(x => x.Length > 0)) : "", VoteSays = m.Open ? senate.IfYouVoteSays(w, m, house.Id) : "" };
         }
         var docket = SenateSystem.Docket(w).Select(Card).ToList();
         var history = w.Motions.Where(m => m.Resolved).OrderByDescending(m => m.ResolvedTurn).ThenBy(m => m.Id, StringComparer.Ordinal).Take(8).Select(Card).ToList();
@@ -962,7 +972,7 @@ public static class CourtProjection
         {
             var h = OfficeSystem.Holding(w, o.Id); var hh = h != null ? w.House(h.HouseId) : null; var who = h != null && w.Char(h.CharacterId) is { Alive: true } living ? living : null;   // the living holder, never the dead (persona playtest, round 2, C-16)
             int hulls = o.CommandsFleets ? w.Fleets.Values.Where(f => f.Office).Sum(f => f.Strength) : 0;
-            return new OfficeCard(o.Id, o.Name, o.Description, hh?.Id, hh?.Name, who?.Name, hh?.AccentColor, h?.SinceTurn ?? 0, hh?.Id == house.Id, OfficeSystem.Candidate(w, o, house.Id)?.Name, hulls, o.Track, o.MinRank, o.Elected);
+            return new OfficeCard(o.Id, o.Name, o.Description, hh?.Id, hh?.Name, who?.Name, hh?.AccentColor, h?.SinceTurn ?? 0, hh?.Id == house.Id, OfficeSystem.Candidate(w, o, house.Id)?.Name, hulls, o.Track, o.MinRank, o.Elected) { Fell = OfficeSystem.FellSays(w, o.Id) };
         }).ToList();
         var factions = w.Factions.OrderByDescending(f => f.Members.Sum(h => senate.Weight(w, h))).ThenBy(f => f.Id, StringComparer.Ordinal).Select(f =>
         {

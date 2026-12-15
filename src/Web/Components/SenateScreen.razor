@@ -198,8 +198,9 @@
                             @{ var fMotion = w.Motions.FirstOrDefault(x => x.Id == watched.Id); int fSide = watched.WhipSide; int fSwing = fMotion != null && focusStance.LobbyRefusal == null ? senate.WhipSwing(w, fMotion, focusHouse.Id, fSide) : 0;
                             }
                             @if (focusStance.LobbyRefusal == null) { <span class="sn-swing @(fSwing > 0 ? "up" : "")" data-swing="@fSwing" title="@SwingTip(focusStance, fMotion, fSide)">@(fSwing > 0 ? "+" + fSwing : "0")</span> }
-                            <Plate Label="Whip" Small="true" Locked="@(focusStance.LobbyRefusal != null)" Disabled="@(focusStance.LobbyRefusal != null)" Tip="@(focusStance.LobbyRefusal ?? "1 influence. " + SwingTip(focusStance, fMotion, fSide))" CostIcon="public-speaker" CostText="1" OnClick="() => G.Execute(new LobbyCommand(pid, watched.Id, focusHouse.Id, fSide))" />
-                            <Plate Label="Bribe" Small="true" Locked="@(focusStance.BribeRefusal != null)" Disabled="@(focusStance.BribeRefusal != null)" Tip="@(focusStance.BribeRefusal ?? BribeTip(focusStance))" CostIcon="credits" CostText="@Money.Show(focusStance.BribePrice)" OnClick="() => AskBribe(watched.Id, focusStance, fSide)" />
+                            @{ string? fWhipNo = WhipNo(focusStance, fMotion, fSide), fBribeNo = BribeNo(focusStance, fMotion, fSide); }
+                            <Plate Label="Whip" Small="true" Locked="@(fWhipNo != null)" Disabled="@(fWhipNo != null)" Tip="@(fWhipNo ?? WhipTip(focusStance, fMotion, fSide))" CostIcon="public-speaker" CostText="1" OnClick="() => DoWhip(watched.Id, focusStance, fMotion, fSide)" data-whip-idle="@(fWhipNo != null && focusStance.LobbyRefusal == null ? 1 : 0)" />
+                            <Plate Label="Bribe" Small="true" Locked="@(fBribeNo != null)" Disabled="@(fBribeNo != null)" Tip="@(fBribeNo ?? BribeTip(focusStance, fMotion, fSide))" CostIcon="credits" CostText="@Money.Show(focusStance.BribePrice)" OnClick="() => AskBribe(watched.Id, focusStance, fMotion, fSide)" />
                             @* a vote for a vote, both named (persona playtest, round 1, C-20): your vote for its motion, for its vote for this one of yours *@
                             @if (watched.Mine && SenateSystem.Docket(w).FirstOrDefault(x => x.ProposerHouseId == focusHouse.Id && !x.Vetoed) is { } theirMotion)
                             {
@@ -260,7 +261,7 @@
                     <div class="sn-mo-main">
                         <div class="sn-hd click" title="Click to colour the chamber by how the houses lean on it" @onclick="() => _watch = moId">
                             <b class="sn-nm">@mo.KindName</b>
-                            <span class="sn-sub">@(mo.Petition ? "the petition of" : "moved by") <i class="sn-sq" style="background:@mo.ProposerAccent"></i>@mo.ProposerName · vote @(mo.ProposedTurn < w.Turn ? "at the end of this year" : "next year")@(motionHeld ? " · held over by the Speaker" : "")@(motionChair != 0 ? $" · the chair has spoken {(motionChair > 0 ? "for" : "against")} it" : "")</span>
+                            <span class="sn-sub">@(mo.Petition ? "the petition of" : "moved by") <i class="sn-sq" style="background:@mo.ProposerAccent"></i>@mo.ProposerName · vote @(mo.ProposedTurn < w.Turn ? "at the end of this year" : "next year")@(motionHeld ? " · held over by the Speaker" : "")@(motionChair != 0 ? $" · the chair has spoken {(motionChair > 0 ? "for" : "against")} it" : mo.ChairSays.Length > 0 ? " · " + (mo.ChairSays.Contains(", Speaker,") ? "to be held over by the Speaker" : "the chair speaks at the count") : "")</span>
                             <span class="sn-verdict @(carries ? "up" : "down")">@(carries ? "Carries" : "Fails")</span>
                         </div>
                         <div class="sn-tx">@mo.Text</div>
@@ -312,7 +313,9 @@
                         }
                         @if (mo.Waverers.Length > 0) { <div class="sn-note" data-waverers="@mo.Id"><Icon Name="scales" Tone="brass" Size="15" /><span>@mo.Waverers</span></div> }   @* the houses a whip or a word could turn (C-02) *@
                         @if (mo.SoftWhips.Length > 0) { <div class="sn-note bad" data-soft-whips="@mo.Id"><Icon Name="scales" Tone="ember" Size="15" /><span>@mo.SoftWhips</span></div> }   @* a whip that may not hold says so before the count (round 3) *@
-                        <div class="sn-tally" title="@($"For {mo.ForWeight}, against {mo.AgainstWeight}, by weight of seats, as the benches lean. It carries with more for it than against, of those who vote: an abstention counts for neither side.")">
+                        @if (mo.ChairSays.Length > 0) { <div class="sn-note warn" data-chair-says="@mo.Id"><Icon Name="public-speaker" Tone="brass" Size="15" /><span>@mo.ChairSays</span></div> }   @* the chair's word to come, counted in the figures below (round 4, I26) *@
+                        @if (mo.VoteSays.Length > 0) { <div class="sn-note" data-vote-says="@mo.Id"><Icon Name="flying-flag" Tone="brass" Size="15" /><span>@mo.VoteSays</span></div> }   @* who follows your vote, and the count each way, before you cast it (round 4, W30, I12) *@
+                        <div class="sn-tally" title="@($"For {mo.ForWeight}, against {mo.AgainstWeight}, by weight of seats, as the benches lean: the count at the year's end if nothing else moves them, the chair's word counted. It carries with more for it than against, of those who vote: an abstention counts for neither side.")">
                             <b class="f">@mo.ForWeight</b>
                             <span class="sn-tally-trk"><i class="for" style="width:@Pc(100.0 * mo.ForWeight / total)"></i><i class="against" style="width:@Pc(100.0 * mo.AgainstWeight / total)"></i><i class="half"></i></span>
                             <b class="a">@mo.AgainstWeight</b>
@@ -322,7 +325,7 @@
                         {
                             bool declared = motionNow.Votes.TryGetValue(house.Id, out var myVote); int myLean = mo.Default;   // how the house is counted if you say nothing: as it leans, or as your chancellor is told (docs/QOL_PLAYTEST.md, item 1)
                             bool byChancellor = mo.DefaultBy == SenateSystem.ByChancellor; var stakesNow = VoteStakes.Of(w, senate, motionNow, c.Holdings);   // the price of each way, with each house that minds (C-21)
-                            var paid = motionNow.BoughtBy.Where(kv => kv.Value == house.Id).Select(kv => (w.House(kv.Key)?.Name ?? kv.Key) + (motionNow.Bought.GetValueOrDefault(kv.Key) > 0 ? " (for)" : " (against)")).ToList();
+                            var paid = motionNow.BoughtBy.Where(kv => kv.Value == house.Id).Select(kv => (w.House(kv.Key)?.Name ?? kv.Key) + PaidNow(motionNow.Bought.GetValueOrDefault(kv.Key), mo.Stances.FirstOrDefault(x => x.HouseId == kv.Key)?.Stance ?? 0)).ToList();   /* paid one way, and how it stands now (round 4, I30: "House Orlov (against)" beside "abstains") */
                             @if (paid.Count > 0) { <div class="sn-note warn" data-bought="@paid.Count"><Icon Name="credits" Tone="brass" Size="15" /><span>Votes you have paid for on this motion: @string.Join(", ", paid). One time in @SenateSystem.BribeOutOneIn each comes out at the count.</span></div> }
                             <div class="sn-vote">
                                 <span class="ui-seg" role="radiogroup" aria-label="Your vote">
@@ -385,13 +388,13 @@
                                 <Plate Label="Rise to speak against it" Small="true" Icon="public-speaker" Locked="@(spNoA != null)" Disabled="@(spNoA != null)" Tip="@spSaysA" CostIcon="public-speaker" CostText="@Speeches.Influence.ToString()" OnClick='() => G.AskDo("Speak against it?", spSaysA, "Speak", spAgainst)' data-speak-side="against" />
                             </div>
                         }
-                        <details class="sn-roll" open="@(w.PoolsFor(pid).Influence > 0 && (mo.Close || mo.Narrow))" data-whips="@mo.Id">   @* open by default while you have influence and the motion is in doubt (C-29) *@
+                        <details class="sn-roll" open="@(w.PoolsFor(pid).Influence > 0 && (mo.Close || mo.Narrow) && OpenRoll(sen) == mo.Id)" data-whips="@mo.Id">   @* open by default while you have influence and the motion is in doubt (C-29), one motion's at a time: the one you watch, else the first in doubt (round 4, C9) *@
                             @{ int margin = mo.ForWeight - mo.AgainstWeight; int side = mo.WhipSide;   /* your declared or leaned side, never the motion's (C-23) */
                                /* what one whip on each house would do to the count, and the roll in that order (docs/QOL_PLAYTEST.md, item 14) */
                                var swings = mo.Stances.ToDictionary(x => x.HouseId, x => motionNow != null && x.LobbyRefusal == null ? senate.WhipSwing(w, motionNow, x.HouseId, side) : 0);
-                               var rollOrder = mo.Stances.Select((x, i) => (x, i)).OrderByDescending(t => swings[t.x.HouseId]).ThenBy(t => t.i).Select(t => t.x).Take(16).ToList(); int turning = swings.Values.Count(v => v > 0); }
-                            <summary><Icon Name="chev" Size="11" Class="flat" />The benches · whip them<span class="ui-mute">@Counted.Houses(rollOrder.Count)@(turning > 0 ? " · a whip would turn " + SenateSystem.AndList(rollOrder.Where(x => swings[x.HouseId] > 0).Take(3).Select(x => x.HouseName).ToList()) + (turning > 3 ? $" and {turning - 3} more" : "") : " · no one whip would turn a house: each says why")</span></summary>
-                            <div class="sn-roll-say" data-margin="@margin">As the benches lean it @(margin > 0 ? $"carries by {margin}" : margin < 0 ? $"fails by {-margin}" : "is tied, and a tie fails unless the chair is for it"), by weight of seats. A house that goes from one side to the other moves that by twice its seats; one that goes to abstaining, or comes from it, by its seats. A whip is worth @SenateSystem.LobbyWeight to a house's lean and a bought vote @SenateSystem.BribeWeight; a house votes for above nought, against below it, and abstains at nought. The figure beside each Whip is what one whip on that house would move the count @(side > 0 ? "toward carrying it" : "toward throwing it out"), its bench's with it where it leads one; those a whip would move come first.</div>
+                               var rollOrder = StableRoll(mo, swings); int turning = swings.Values.Count(v => v > 0); }   @* the order kept while you work: a whip does not move the button under the pointer (round 4, C13) *@
+                            <summary><Icon Name="chev" Size="11" Class="flat" />The benches on @mo.KindName · whip them<span class="ui-mute">@Counted.Houses(rollOrder.Count)@(turning > 0 ? " · a whip would turn " + SenateSystem.AndList(rollOrder.Where(x => swings[x.HouseId] > 0).Take(3).Select(x => x.HouseName).ToList()) + (turning > 3 ? $" and {turning - 3} more" : "") : " · no one whip would turn a house: each says why")</span></summary>
+                            <div class="sn-roll-say" data-margin="@margin">As the benches lean it @(margin > 0 ? $"carries by {margin}" : margin < 0 ? $"fails by {-margin}" : "is tied, and a tie fails unless the chair is for it"), by weight of seats. A house that goes from one side to the other moves that by twice its seats; one that goes to abstaining, or comes from it, by its seats. A whip is worth @SenateSystem.LobbyWeight to a house's lean and a bought vote @SenateSystem.BribeWeight, though a house brought near nought may then follow its bench's leader, and one afraid of another house goes no further than standing aside: each Whip and Bribe says what it would do. A house votes for above nought, against below it, and abstains at nought. The figure beside each Whip is what one whip on that house would move the count @(side > 0 ? "toward carrying it" : "toward throwing it out"), its bench's with it where it leads one; the houses keep their order while you work this year, those a whip would move first.</div>
                             @foreach (var st in rollOrder)
                             {
                                 var why = motionNow != null ? senate.Why(w, motionNow, st.HouseId) : new List<(string why, int by)>(); int leanNow = why.Sum(x => x.by); var stl = st;
@@ -406,8 +409,9 @@
                                     @{ int sw = swings[st.HouseId]; }
                                     <span class="sn-swing @(sw > 0 ? "up" : st.LobbyRefusal != null ? "off" : "")" data-swing="@sw" title="@SwingTip(st, motionNow, side)">@(st.LobbyRefusal != null ? "·" : sw > 0 ? "+" + sw : "0")</span>
                                     <span class="sn-roll-acts">
-                                    <Plate Label="Whip" Small="true" Locked="@(st.LobbyRefusal != null)" Disabled="@(st.LobbyRefusal != null)" Tip="@(st.LobbyRefusal ?? "1 influence. " + SwingTip(st, motionNow, side) + (motionNow != null && sw > 0 && senate.WhipHolds(w, motionNow, st.HouseId, side) is { Length: > 0 } holds ? "\n" + holds : ""))" OnClick="() => G.Execute(new LobbyCommand(pid, mo.Id, stl.HouseId, side))" />
-                                    <Plate Label="Bribe" Small="true" Locked="@(st.BribeRefusal != null)" Disabled="@(st.BribeRefusal != null)" Tip="@(st.BribeRefusal ?? BribeTip(st))" CostIcon="credits" CostText="@Money.Show(st.BribePrice)" OnClick="() => AskBribe(mo.Id, stl, side)" />
+                                    @{ string? whipNo = WhipNo(st, motionNow, side), bribeNo = BribeNo(st, motionNow, side); }
+                                    <Plate Label="Whip" Small="true" Locked="@(whipNo != null)" Disabled="@(whipNo != null)" Tip="@(whipNo ?? WhipTip(st, motionNow, side))" OnClick="() => DoWhip(mo.Id, stl, motionNow, side)" data-whip-idle="@(whipNo != null && st.LobbyRefusal == null ? 1 : 0)" />
+                                    <Plate Label="Bribe" Small="true" Locked="@(bribeNo != null)" Disabled="@(bribeNo != null)" Tip="@(bribeNo ?? BribeTip(st, motionNow, side))" CostIcon="credits" CostText="@Money.Show(st.BribePrice)" OnClick="() => AskBribe(mo.Id, stl, motionNow, side)" />
                                     @* a vote for a vote, offered beside the whip on your own motion to a house with a motion of its own on the docket (C-25) *@
                                     @if (mo.Mine && SenateSystem.Docket(w).FirstOrDefault(x => x.ProposerHouseId == stl.HouseId && !x.Vetoed) is { } rowMotion && w.House(stl.HouseId) is { } rowHouse)
                                     {
@@ -782,7 +786,7 @@
                     <div class="ui-row sn-row off-row @(o.Mine ? "mine" : "") @(o.HolderHouse == null ? "vacant" : "")" title="@o.Description" data-office="@o.Id">
                         <div>@Face(w, holder, OfficeIcon(o.Id))</div>
                         <div class="sn-rmain"><div class="ui-row-nm">@o.Name <span class="sn-req">@o.Track rank @o.MinRank+@(o.Hulls > 0 ? $" · {Counted.OfficeHulls(o.Hulls)}" : "")</span></div>
-                            <div class="ui-row-sub">@if (o.HolderHouse != null) { <Sigil HouseId="@o.HolderHouseId" Accent="@o.HolderAccent" Size="14" /> <b>@o.HolderName</b>@($" of {o.HolderHouse} · since year {o.Since}") } else { <i>vacant</i> }
+                            <div class="ui-row-sub">@if (o.HolderHouse != null) { <Sigil HouseId="@o.HolderHouseId" Accent="@o.HolderAccent" Size="14" /> <b>@o.HolderName</b>@($" of {o.HolderHouse} · since year {o.Since}") } else { <i data-office-fell="@o.Fell">@(o.Fell.Length > 0 ? o.Fell : "vacant")</i> }
                                 @if (o.MyCandidate != null && !o.Mine) { <span class="sn-candq"> · @o.MyCandidate qualifies@(sen!.MayPropose ? ": move a Commission" : ", but your house may not move a motion yet")</span> }</div></div>
                         <div class="ui-cols">@if (o.Mine) { <span class="sn-tag mine">yours</span> }</div>
                         <div></div>
@@ -1075,6 +1079,7 @@
     private string StandSays(Praetoria.Core.Data.OfficeCatalog offices)
     {
         var who = Stands(offices); string cost = $"{ElectionSystem.StandInfluence} influence: your party nominates {(who == null || who.Id == G.World!.ProtagonistId ? "you, or you run alone" : "your house, or it runs alone")}.";
+        cost += $" {StandAsk.WhichCount(G.World!, offices)}.";   // which count the button is for (round 4, politician C17)
         if (who == null || who.Id == G.World!.ProtagonistId) return cost;
         var d = ElectionSystem.ConsulOffices(offices).First();
         return $"{cost} You may not stand yourself: a consul must be {OfficeSystem.Wants(offices, d, G.World)}. {who.Name} of your house may, and it is {who.Name} who would be consul.";
@@ -1119,8 +1124,37 @@
     };
     private bool _allHistory;
     private void Pick(string k) => _view = k;
-    private static string BribeTip(StanceLine st) => $"{Money.Credits(st.BribePrice)} from the treasury to the head of {st.HouseName}: its own vote leans your way by {SenateSystem.BribeWeight}." + (st.FactionLeader ? " It leads a bench, but the bench was not paid and does not follow a bought vote." : "") + $" One time in {SenateSystem.BribeOutOneIn} it comes out at the count: the vote is struck and your house loses {SenateSystem.BribeOutLegitimacy} legitimacy.";
-    private void AskBribe(string motionId, StanceLine st, int side) => G.Ask("Pay " + st.HouseName + " for its vote?", BribeTip(st), "Pay " + Money.Show(st.BribePrice), () => G.Execute(new LobbyCommand(G.World!.ProtagonistId, motionId, st.HouseId, side, bribe: true)));
+    /* the purse's words: what it is paid, what its lean does and why, what it moves in the count (round 4, politician I30) */
+    private string BribeTip(StanceLine st, Praetoria.Core.State.Motion? m, int side) => m == null ? $"{Money.Credits(st.BribePrice)} from the treasury to the head of {st.HouseName}." : G.Turn!.Senate.BribeSays(G.World!, m, st.HouseId, side, st.BribePrice);
+    private string? BribeNo(StanceLine st, Praetoria.Core.State.Motion? m, int side) => st.BribeRefusal != null ? st.BribeRefusal : m != null && G.Turn!.Senate.BribeIdle(G.World!, m, st.HouseId, side) is { } idle ? Cap(idle) : null;
+    private void AskBribe(string motionId, StanceLine st, Praetoria.Core.State.Motion? m, int side) => G.Ask("Pay " + st.HouseName + " for its vote?", BribeTip(st, m, side), "Pay " + Money.Show(st.BribePrice), () => G.Execute(new LobbyCommand(G.World!.ProtagonistId, motionId, st.HouseId, side, bribe: true)));
+    /* a whip's button, one rule everywhere (round 4, politician C9, C13, C16): it names the motion; a whip that would change nothing is greyed
+       with why; one that moves nothing in the count, only holds a soft vote, asks first */
+    private string? WhipNo(StanceLine st, Praetoria.Core.State.Motion? m, int side) => st.LobbyRefusal != null ? st.LobbyRefusal : m != null && G.Turn!.Senate.WhipIdle(G.World!, m, st.HouseId, side) is { } idle ? Cap(idle) : null;
+    private string WhipTip(StanceLine st, Praetoria.Core.State.Motion? m, int side)
+    {
+        if (m == null) return "1 influence.";
+        var senate = G.Turn!.Senate; var w = G.World!; int sw = senate.WhipSwing(w, m, st.HouseId, side);
+        return $"1 influence, on {senate.MotionName(w, m)}. " + SwingTip(st, m, side) + (sw > 0 && senate.WhipHolds(w, m, st.HouseId, side) is { Length: > 0 } holds ? "\n" + holds : "");
+    }
+    private void DoWhip(string motionId, StanceLine st, Praetoria.Core.State.Motion? m, int side)
+    {
+        var cmd = new LobbyCommand(G.World!.ProtagonistId, motionId, st.HouseId, side);
+        if (m != null && G.Turn!.Senate.WhipSwing(G.World!, m, st.HouseId, side) <= 0) G.AskDo("Whip " + st.HouseName + " to hold it?", WhipTip(st, m, side) + "\nIt moves nothing in the count as the houses lean now: it only makes the house's vote firmer against what may move it before the count.", "Whip it", cmd);
+        else G.Execute(cmd);
+    }
+    /* a paid vote as it stands now: "(paid to vote against; it stands aside as it leans now)" */
+    private static string PaidNow(int bought, int stance) => (bought > 0 ? " (for" : " (against") + (Math.Sign(bought) == stance ? ")" : $"; paid so, it {(stance > 0 ? "votes for it" : stance < 0 ? "votes against it" : "stands aside")} as it leans now)");
+    /* the one motion whose whips stand open: the one watched, else the first in doubt (round 4, politician C9: every motion's whips open on one long page) */
+    private string? OpenRoll(SenateCard sen) => sen.Docket.FirstOrDefault(d => d.Id == _watch && d.Open && (d.Close || d.Narrow))?.Id ?? sen.Docket.FirstOrDefault(d => d.Close || d.Narrow)?.Id;
+    /* the whip roll's order, kept for the year once shown: those a whip would move first as the list was first drawn, then by seats (round 4, C13) */
+    private readonly Dictionary<string, List<string>> _rollOrders = new(); private int _rollOrdersTurn = -1;
+    private List<StanceLine> StableRoll(MotionCard mo, Dictionary<string, int> swings)
+    {
+        if (_rollOrdersTurn != G.World!.Turn) { _rollOrders.Clear(); _rollOrdersTurn = G.World!.Turn; }
+        if (!_rollOrders.TryGetValue(mo.Id, out var order)) _rollOrders[mo.Id] = order = mo.Stances.Select((x, i) => (x, i)).OrderByDescending(t => swings[t.x.HouseId]).ThenBy(t => t.i).Select(t => t.x.HouseId).Take(16).ToList();
+        return order.Select(id => mo.Stances.FirstOrDefault(x => x.HouseId == id)).Where(x => x != null).Select(x => x!).ToList();
+    }
     private bool _showForms;
     /// <summary>The tab an alert asked for, and a stamp that changes each time one asks; a stamp is used once. The consulship is under Offices.</summary>
     [Parameter] public string Tab { get; set; } = "";

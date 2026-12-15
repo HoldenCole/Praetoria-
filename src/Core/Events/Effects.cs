@@ -390,6 +390,7 @@ public sealed class DeclareWarEffect : IEffect
     {
         var self = ctx.Actor(Binding.Self); var other = ctx.Actor(Role);
         if (self == null || other == null) return;
+        if (self.HouseId != ctx.World.Protagonist?.HouseId && Systems.FleetSystem.TruceBinds(ctx.World, self.HouseId, other.HouseId)) return;   // a truce binds it (round 4, W12)
         new Systems.FleetSystem(ctx.Content?.Fleets ?? Systems.FleetRules.Default).DeclareWar(ctx.World, self.HouseId, other.HouseId, self.Id);
     }
 }

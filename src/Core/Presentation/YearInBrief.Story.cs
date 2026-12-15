@@ -85,7 +85,7 @@ public static partial class YearInBrief
     private static IEnumerable<string> Whips(World w, Motion m, string mine)
     {
         string prefix = mine + "→"; var turned = new List<string>(); var anyway = new List<string>(); var not = new List<string>(); var moved = new List<string>(); var aside = new List<string>();
-        var benchOnly = new List<(string leader, List<string> members, int seats)>();
+        var benchOnly = new List<(string leader, List<string> came, int cameSeats, List<string> aside, int asideSeats)>();
         foreach (var t in m.Lobbied.Where(x => x.StartsWith(prefix, StringComparison.Ordinal)).Select(x => x[prefix.Length..]).OrderBy(x => x, StringComparer.Ordinal))
         {
             if (m.BoughtBy.GetValueOrDefault(t) == mine && !m.Lobby.ContainsKey(t)) continue;   // a purse, said below
@@ -97,7 +97,12 @@ public static partial class YearInBrief
             // matched the forecast with Harker's whip counted)
             var bench = held == Held.Not && FactionSystem.Of(w, t) is { } f && f.LeaderHouseId == t
                 ? f.Members.Where(x => x != t && !m.Lobbied.Contains(prefix + x) && m.Marks.GetValueOrDefault(x) == SenateSystem.MarkWhipped).OrderBy(x => x, StringComparer.Ordinal).ToList() : new List<string>();
-            if (bench.Count > 0) { benchOnly.Add((name, bench.Select(x => w.House(x)?.Name ?? x).ToList(), bench.Sum(x => m.Seats.GetValueOrDefault(x)))); continue; }
+            // a member that came only as far as standing aside is said so, not as one that came your way (round 4, politician I27)
+            if (bench.Count > 0)
+            {
+                var came = bench.Where(x => Math.Sign(m.Votes.GetValueOrDefault(x)) == pushed).ToList(); var stood = bench.Except(came).ToList();
+                benchOnly.Add((name, came.Select(x => w.House(x)?.Name ?? x).ToList(), came.Sum(x => m.Seats.GetValueOrDefault(x)), stood.Select(x => w.House(x)?.Name ?? x).ToList(), stood.Sum(x => m.Seats.GetValueOrDefault(x)))); continue;
+            }
             if (held == Held.Turned) turned.Add(name);
             else if (held == Held.Anyway) anyway.Add(name);
             else if (held == Held.Aside) moved.Add(name);
@@ -107,8 +112,10 @@ public static partial class YearInBrief
         static string It(List<string> l) => l.Count == 1 ? "it" : "them";
         static string Its(List<string> l) => l.Count == 1 ? "it" : "they";
         static string Whip(List<string> l) => l.Count == 1 ? "whip" : "whips";
-        foreach (var (leader, members, seats) in benchOnly)
-            yield return $"Your whip on {leader} did not turn it, but its bench followed the whip: {Join(members)} ({Praetoria.Core.Counted.Seats(seats)}) came your way.";
+        foreach (var (leader, came, cameSeats, stood, stoodSeats) in benchOnly)
+            yield return came.Count > 0
+                ? $"Your whip on {leader} did not turn it, but its bench followed the whip: {Join(came)} ({Praetoria.Core.Counted.Seats(cameSeats)}) came your way{(stood.Count > 0 ? $", and {Join(stood)} ({Praetoria.Core.Counted.Seats(stoodSeats)}) only as far as standing aside" : "")}."
+                : $"Your whip on {leader} did not turn it, but its bench followed the whip as far as standing aside: {Join(stood)} ({Praetoria.Core.Counted.Seats(stoodSeats)}).";
         if (turned.Count > 0) yield return $"Your {Whip(turned)} turned {Join(turned)}.";
         if (moved.Count > 0) yield return $"Your {Whip(moved)} moved {Join(moved)} to stand aside, though not to vote your way.";
         if (anyway.Count > 0) yield return $"{Join(anyway)} voted your way of {(anyway.Count == 1 ? "its" : "their")} own accord: the {(anyway.Count == 1 ? "whip was" : "whips were")} not needed.";

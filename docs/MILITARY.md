@@ -997,10 +997,15 @@ the campaign's goal; or "it costs 2 influence, and you have 1 left this year". "
 ### Truces, and wars with nothing left in them
 Every peace between houses binds both to **a truce** of five years (`War.TruceUntil`, `FleetSystem.Truce`), shown on the house's page
 ("Truce until year 21, by the peace of year 16"), with what breaking it would cost before a declaration. A house that breaks it pays
-3 legitimacy and 10 in the regard of every other house's head; the war carries the truce it broke and why (`BrokeTruce`,
+10 legitimacy and 20 in the regard of every other house's head; the war carries the truce it broke and why (`BrokeTruce`,
 `BrokeTruceWhy`), and says it aloud: "It breaks the peace made in year 16. That peace bound both houses to a truce until year 21."
-(the Senate reads it: C-15). Other houses keep a truce unless there is blood between the houses or the head's regard is thirty past
-what would make it declare, and none covets the capital of a house it is under truce with. A peace taken is said in a line: "House
+(the Senate reads it: C-15). A truce binds every other house to its year, however its head thinks of the other (round 4,
+politician W12: seven peaces, every one broken within a year by a house that hated the player past bearing, for 3 legitimacy). The
+one cause that frees a house is blood shed since the peace, a killing of its own by the other house (`FleetSystem.TruceCause`); it
+breaks the truce "for the blood of Iona Corwin, killed in year 14, since the peace", says so, and pays. No other house declares war,
+takes back a world by force, asks for a province, or goes to war over words, while a truce binds it (`FleetSystem.TruceBinds`, read
+by `DeclareWarCommand`, `NpcAi`, `ProvinceSystem.DemandRefusal`, `PolitySystem.WarOverWordsRefusal` and an event's declaration). The
+player may break a truce, and is told the price first. None covets the capital of a house it is under truce with. A peace taken is said in a line: "House
 Lucent takes the white peace. A truce binds both houses until year 12."
 
 A house left with **no world and no hull** is beaten (`FleetSystem.Beaten`). After the year's sieges it sues at once
@@ -1420,8 +1425,8 @@ from `Lead`, so they agree; with no commander in the line the side is led by "th
 
 ### A truce broken, whichever way
 A war begun against a truce is a breach whichever way it began: a declaration, or a house that stood to keep a world or province it
-was asked for and was taken at its word (`ProvinceSystem.Resolve`). The house that broke it pays (3 legitimacy, and every head thinks
-10 the less of its head), the war records who broke it and why (`War.TruceBrokenBy`, `BrokeTruceWhy`: "to take Cinderfall by force"),
+was asked for and was taken at its word (`ProvinceSystem.Resolve`). The house that broke it pays (10 legitimacy, and every head thinks
+20 the less of its head; 3 and 10 before round 4), the war records who broke it and why (`War.TruceBrokenBy`, `BrokeTruceWhy`: "to take Cinderfall by force"),
 and the player's house is told when it is either party (`FleetSystem.BreakTruce`). Before, a truce binding to year 23 could end in a
 war in year 20 with no reason and no cost.
 

@@ -68,6 +68,9 @@ public sealed class DeclareWarCommand : ICommand
         if (w.AtWar(actor.HouseId, _targetHouseId)) return $"you are at war with {w.House(_targetHouseId)?.Name ?? _targetHouseId} already";
         if (Systems.PolitySystem.TreatyBetween(w, actor.HouseId, _targetHouseId) != null) return "a treaty stands between your houses";   // a treaty stands (docs/BREAKAWAY.md)
         if (Systems.HousePacts.Between(w, actor.HouseId, _targetHouseId) is { } pact) return $"a pact stands between your houses, to year {pact.Until}";   // pacts between houses (round 2, E-11)
+        // a truce binds another house to its year, whatever it thinks of the other; only blood shed since the peace frees it (round 4, W12).
+        // The player may break one, and is told the price first (FleetSystem.TruceCostSays).
+        if (actor.HouseId != w.Protagonist?.HouseId && Systems.FleetSystem.TruceBinds(w, actor.HouseId, _targetHouseId)) return $"a truce binds the two houses until year {Systems.FleetSystem.Truce(w, actor.HouseId, _targetHouseId)!.TruceUntil}";
         if (actor.Id != w.ProtagonistId && _targetHouseId == w.Protagonist?.HouseId && Systems.HousePacts.MarriageBar(w, actor.HouseId) is { } bound) return Systems.HousePacts.BarSays(w, bound);   // a marriage that binds (E-11)
         if (_goalSystemId.Length > 0 && GoalRefusal(w, actor.HouseId, _targetHouseId, _goalSystemId) is { } why) return why;
         int cost = Cost(_rules, _goalSystemId.Length > 0);

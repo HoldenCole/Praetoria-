@@ -361,7 +361,7 @@ public static partial class LadderSystem
             : $"{accuser.Name} charges {who.Name} of {accused?.Name}, who {DeedSays(w, offices, d)}. {judge.Name}, praetor, hears it {(byPlayer ? "at the end of next year" : "at the year's end")}.");   // the player brings it in the year, the others at its courts
         // the one charged is named by their part in the house, and the house answers for it (E-09: "the charge should say who")
         if (d.HouseId == w.Protagonist?.HouseId)
-            w.Tell("warn", $"{accuser.Name} charges {SchemeSystem.NameOf(w, who)}, who {DeedSays(w, offices, d)}: the house answers for it. {judge.Name}, praetor, who is {Verdict(w, d, accuser.Id, judge, 0).why}, hears it at the end of the year. {ConvictionSays(w, who)} Until then you may send someone to plead, hire an advocate, gather witnesses, or admit it and pay the fine." + (cause.Length > 0 ? " " + cause : ""), "senate:ladder", who.Id);
+            w.Tell("warn", $"{accuser.Name} charges {SchemeSystem.NameOf(w, who)}, who {DeedSays(w, offices, d)}: the house answers for it. {judge.Name}, praetor, who is {Verdict(w, d, accuser.Id, judge, 0).why}, hears it at the end of the year.{RumourSays(d)} {ConvictionSays(w, who)} Until then you may send someone to plead, hire an advocate, gather witnesses, or admit it and pay the fine." + (cause.Length > 0 ? " " + cause : ""), "senate:ladder", who.Id);
         ChargeSystem.Brought(w, accuser.Id, d, c);
         AiTrial(w, c);   // a house of the Reach on either side does what its means allow, and it is said (E-05)
         return c;
@@ -433,11 +433,11 @@ public static partial class LadderSystem
         var d = DeedOf(w, c); var judge = JudgeOf(w, c); int ours = DefenceOf(w, pleader); if (d == null || judge == null) return $"law and oratory {ours}";
         string why = Verdict(w, d, c.AccuserId, judge, ours).why;
         int theirs = ProsecutionAt(w, c), with = ChargeChance(w, d, c.AccuserId, judge, ours + c.DefenceHired + c.DefenceWitnesses, ProsecutionEdge(c)), none = ChargeChance(w, d, c.AccuserId, judge, c.DefenceHired + c.DefenceWitnesses, ProsecutionEdge(c));
-        return $"law and oratory {ours}: " + (why == UprightWhy ? $"the praetor is upright and goes by the record, which weighs, and by the pleading: against the prosecution's {theirs}, about {with} in a hundred that it is found proved ({none} with nobody to answer)"
+        return $"law and oratory {ours}: " + (why == UprightWhy ? $"the praetor is upright and goes by the record, {(SchemeSystem.Rumour(d) ? "where a rumour weighs little" : "which weighs")}, and by the pleading: against the prosecution's {theirs}, about {with} in a hundred that it is found proved ({none} with nobody to answer)"
             : why.StartsWith("bought", StringComparison.Ordinal) ? "the praetor has been bought, and pleading will not move it"
             : why.StartsWith("a friend", StringComparison.Ordinal) ? "the praetor is a friend of your house and will let them go, whoever pleads"
             : why.StartsWith("known", StringComparison.Ordinal) ? $"the praetor is for sale and will find for {RicherHouse(w.House(c.AccuserId), w.House(c.HouseId))}; it would take {AdvocateHolds} to keep the verdict from being sold"
-            : $"against their {Craft(Advocate(w, c.AccuserId))}, about {ProvedChance(w, c.AccuserId, ours)} in a hundred that it is found proved ({ProvedChance(w, c.AccuserId, 0)} with nobody to answer)");
+            : $"against their {Craft(Advocate(w, c.AccuserId))}, about {PleadedChance(w, d, c.AccuserId, ours)} in a hundred that it is found proved ({PleadedChance(w, d, c.AccuserId, 0)} with nobody to answer)");
     }
 
     public static string? AdmitRefusal(World w, Character? head, Indictment? c)

@@ -166,10 +166,16 @@ public static class ElectionWatches
             lines.Add(new StandLine(who.Id, who.Name, consul.Name, "can", who.Id == me.Id ? "You may stand for consul." : $"{who.Name} may stand for consul for the house, if you put {Pronoun.Him(who)} forward.", "stand_consul"));
         else if (CaesarSystem.Enemy(w, house.Id) is true && w.Counter(CaesarSystem.EnemyKey(house.Id)) is var enemyTill)
             lines.Add(new StandLine("", house.Name, consul.Name, enemyTill <= year ? "in_time" : "barred", $"Your house is an enemy of the Reach until year {enemyTill}{(enemyTill <= year ? ", in time to stand at this count" : ", after this count")}."));
+        // each bar said by its own cause (round 4, politician I32: "Your house held the consulship at the last count" said of a house never
+        // consul, which was under the Senate's censure)
+        else if (SenateSystem.Censured(w, house.Id) && SenateSystem.CensuredUntil(w, house.Id) is var censuredTill)
+            lines.Add(new StandLine("", house.Name, consul.Name, censuredTill <= year ? "in_time" : "barred", $"Your house is under the Senate's censure until year {censuredTill}, and a censured house may not stand for consul{(censuredTill <= year ? ": it ends in time for this count" : ": it runs past this count")}."));
         else if (TriumphSystem.ConsulAwayOne(w, offices, house.Id) is { } away)
             lines.Add(new StandLine(away.Id, away.Name, consul.Name, "in_time", $"{Name(away)} {(away.Id == me.Id ? "command" : "commands")} away from the capital: bring the fleet to the capital, or give up the command, before the count, and the house may stand for consul.", "military"));
+        else if (OfficeSystem.Candidate(w, consul, house.Id, evenAway: true) != null && w.Counter("consul_term:" + house.Id) is var term and > 0)
+            lines.Add(new StandLine("", house.Name, consul.Name, "barred", $"Your house was elected to the consulship at the count of year {term}, and may not stand again until the count of year {term + 2 * ElectionSystem.Every}."));
         else if (OfficeSystem.Candidate(w, consul, house.Id, evenAway: true) != null)
-            lines.Add(new StandLine("", house.Name, consul.Name, "barred", "Your house held the consulship at the last count, and may not stand again at this one."));
+            lines.Add(new StandLine("", house.Name, consul.Name, "barred", "Your house may not stand for consul at this count."));
         else
         {
             // nobody qualified: one who has the rung below and comes of age in time, or one who may win that rung at an earlier count

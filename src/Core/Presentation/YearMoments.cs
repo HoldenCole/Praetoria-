@@ -315,7 +315,8 @@ public static partial class YearMoments
             // a war from the same house within ten years of a peace with it is not a fresh declaration: the peace did not hold (B-08)
             var broken = w.PastWars.Where(x => x != war && x.Between(house.Id, foe.Id) && x.Ended > 0 && x.Ended <= war.Since && war.SinceYear - x.EndedYear <= PeaceHeldYears)
                 .OrderByDescending(x => x.Ended).FirstOrDefault();
-            string why = war.Why.Length > 0 ? " " + Cap(war.Why) + "." : "";
+            // the cause the declaration gave is said once, on the moment's why, as the report said it (round 4, politician W15: "one war, two reasons")
+            string why = "";
             string figures = $"{(foeHead != null ? foeHead.Name + " of " + foe.Name : foe.Name)} has declared war on your house, with {FleetSystem.DeclaredSays(w, war, house.Id)}.";   // each count labelled (round 1, D-11)
             string stood = HeadNowSays(w, foe);
             if (broken != null)
@@ -325,23 +326,23 @@ public static partial class YearMoments
                     $"{figures} It breaks the peace made in year {broken.EndedYear}{(after == 0 ? ", the same year" : after == 1 ? ", a year before" : $", {Counted.Years(after)} before")}.{why}{stood}", "War again", "crossed-sabres",
                     Lead(foeHead, Callbacks.Face(w, head, foeHead, "head of " + foe.Name)), new[] { new MomentFace(head.Id, "you") }, foe.Id,
                     foe.Id, YearInBrief.War, "warn", $"{foe.Name} broke the peace of year {broken.EndedYear} and declared war on your house again.", "military")
-                { Why = MomentWords.PeaceBrokenWhy(w, foe, foeHead, head, broken), When = war.Since * 10 + 5 });
+                { Why = MomentWords.PeaceBrokenWhy(w, foe, foeHead, head, broken, war), When = war.Since * 10 + 5 });
                 continue;
             }
             list.Add(new Moment(War, "war:" + foe.Id + ":" + war.Since, WarDeclared, "War declared", $"{foe.Name} declares war",
                 figures + why + stood, "War, then", "crossed-sabres",
                 Lead(foeHead, Callbacks.Face(w, head, foeHead, "head of " + foe.Name)), new[] { new MomentFace(head.Id, "you") }, foe.Id,
                 foe.Id, YearInBrief.War, "warn", $"{foe.Name} declared war on your house.", "military")
-            { Why = WarWhy(w, foe, foeHead, head), When = war.Since * 10 + 5 });
+            { Why = WarWhy(w, foe, foeHead, head, war), When = war.Since * 10 + 5 });
         }
     }
     /// <summary>A war from a house within this many years of a peace with it is told as the peace broken, not as a fresh war.</summary>
     public const int PeaceHeldYears = 10;
 
     /// <summary>Why a house declared war, and the thread between its head and yours where it is not the reason said already (B-18).</summary>
-    private static string WarWhy(World w, House foe, Character? foeHead, Character head)
+    private static string WarWhy(World w, House foe, Character? foeHead, Character head, Praetoria.Core.State.War war)
     {
-        string why = MomentWords.WarWhy(w, foe, foeHead, head), thread = foeHead != null ? MomentWords.Thread(w, foeHead, head) : "";
+        string why = MomentWords.WarWhy(w, foe, foeHead, head, war), thread = foeHead != null ? MomentWords.Thread(w, foeHead, head) : "";
         why = thread.Length > 0 && !why.Contains(thread, StringComparison.Ordinal) ? why + " " + thread : why;
         return Callbacks.War(w, head, foe, foeHead) is { Length: > 0 } tie ? why + " " + tie : why;   // who they are to you (round 3)
     }

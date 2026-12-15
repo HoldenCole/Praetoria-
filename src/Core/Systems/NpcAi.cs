@@ -396,11 +396,15 @@ public sealed class NpcAi
                 int warAppetite = (int)Math.Round(-60 / Math.Max(0.25, world.Difficulty));   // harsh difficulty: rivals go to war sooner
                 var ourWar = atWar ? world.Wars.FirstOrDefault(x => x.Between(house.Id, playerHouse)) : null;
                 bool weary = ourWar != null && new FleetSystem(rules).Weary(world, ourWar);
-                // a truce made at the last peace holds it, unless there is blood between the houses or it hates you past bearing: then it
-                // breaks the truce, says why, and pays for it (round 1, D-23)
-                bool truceHolds = FleetSystem.Truce(world, house.Id, playerHouse) != null && !FeudSystem.Between(world, house.Id, playerHouse) && disposition >= warAppetite - 30;
+                // a truce made at the last peace binds it to its year, however it thinks of you (round 4, politician W12: "no peace ever
+                // holds"); only blood shed since the peace frees it, and then it says why and pays for it (round 1, D-23)
+                bool truceHolds = FleetSystem.TruceBinds(world, house.Id, playerHouse);
+                string? truceCause = FleetSystem.TruceCause(world, house.Id, playerHouse);
                 if (!atWar && !truceHolds && disposition < warAppetite && FleetSystem.StrengthOf(world, house.Id) > FleetSystem.StrengthOf(world, playerHouse) && !FleetSystem.Spent(world, playerHouse))   // nothing to take and no one to fight: no war (C13)
-                { if (executor.TryExecute(new DeclareWarCommand(head.Id, playerHouse, rules), ctx)) atWar = true; }
+                {
+                    if (executor.TryExecute(new DeclareWarCommand(head.Id, playerHouse, rules), ctx))
+                    { atWar = true; if (truceCause != null && world.Wars.LastOrDefault(x => x.Between(house.Id, playerHouse)) is { BrokeTruce: > 0 } broke) broke.BrokeTruceWhy = truceCause; }
+                }
                 // a rich house with no navy is a magnet for wars (round 2, H-20): on Hard, a house that does not like you and has the hulls
                 // covets the treasury of a house that keeps one and no navy to guard it, once in so many years
                 else if (!atWar && FleetSystem.Truce(world, house.Id, playerHouse) == null && disposition < FleetSystem.CovetFriend && world.Wars.All(x => !x.Involves(house.Id))
@@ -421,11 +425,11 @@ public sealed class NpcAi
             if (stolen != null)
             {
                 if (house.Treasury.Credits >= ReclaimFreeholdCommand.Price(world, stolen, house.Id) + 10 && executor.TryExecute(new ReclaimFreeholdCommand(head.Id, stolen.Id), ctx)) continue;
-                if (!world.AtWar(house.Id, stolen.OwnerId) && FleetSystem.StrengthOf(world, house.Id) >= 2 && FleetSystem.StrengthOf(world, house.Id) > FleetSystem.StrengthOf(world, stolen.OwnerId) && house.Treasury.Credits >= 0)
+                if (!world.AtWar(house.Id, stolen.OwnerId) && !FleetSystem.TruceBinds(world, house.Id, stolen.OwnerId) && FleetSystem.StrengthOf(world, house.Id) >= 2 && FleetSystem.StrengthOf(world, house.Id) > FleetSystem.StrengthOf(world, stolen.OwnerId) && house.Treasury.Credits >= 0)
                     if (executor.TryExecute(new DeclareWarCommand(head.Id, stolen.OwnerId, rules), ctx))
                     {
                         world.Log($"{house.Name} moves to take {stolen.Name} back from {world.House(stolen.OwnerId)?.Name}.");
-                        if (world.Wars.LastOrDefault(x => x.Between(house.Id, stolen.OwnerId)) is { BrokeTruce: > 0 } broke) broke.BrokeTruceWhy = $"to take back {stolen.Name}";   // the reason it broke a truce for (D-23)
+                        if (world.Wars.LastOrDefault(x => x.Between(house.Id, stolen.OwnerId)) is { BrokeTruce: > 0 } broke) broke.BrokeTruceWhy = (FleetSystem.TruceCause(world, house.Id, stolen.OwnerId) is { } cause ? cause + ", and " : "") + $"to take back {stolen.Name}";   // the reason it broke a truce for (D-23): blood since the peace, and the world (round 4, W12)
                     }
                 var enemyAt = world.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving && f.SystemId != stolen.SystemId && f.Strength >= 2).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
                 bool hopeless = enemyAt != null && Staff?.OddsAt(world, house.Id, new[] { enemyAt }, stolen.SystemId, seeAll: true) is { } so && Reckoned(world, head, enemyAt, so.Chance) < AvoidBelow;   // not into a battle it judges lost (G-02), however its admiral reads it (round 3)

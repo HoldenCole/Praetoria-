@@ -469,20 +469,29 @@ public class R1BattlesDTests
     }
 
     [Fact]
-    public void D23_AHostileHouse_KeepsATruce_UnlessItHatesPastBearing()
+    /// <remarks>Round 4, politician W12 ("no peace ever holds"): a house that hated the player past bearing used to break the truce at once,
+    /// for 3 legitimacy. A truce now binds however its head thinks; only blood shed since the peace frees the house that is owed it.</remarks>
+    public void D23_AHostileHouse_KeepsATruce_HoweverItHates_UnlessBloodWasShedSinceThePeace()
     {
         var root = ContentLocator.FindContentDir(); var content = ContentLoader.LoadFromDirectory(root);
-        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(root, "academy_crucible"), 1); var fs = new FleetSystem(content.Fleets, content.Holdings);
+        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(root, "academy_crucible"), 1); var fs = new FleetSystem(content.Fleets, content.Holdings); w.Turn = 3;
         fs.DeclareWar(w, "corwin", "vega"); fs.MakePeace(w, "corwin", "vega"); Assert.NotNull(FleetSystem.Truce(w, "corwin", "vega"));
         int appetite = (int)Math.Round(-60 / Math.Max(0.25, w.Difficulty));
         w.Relationship("corwin_lucan", "vega_marcus").Disposition = appetite - 10;   // would make war, but for the truce
         new NpcAi().Act(new CommandExecutor(), new CommandContext(w, TestContent.Rng()), null, null, content.Fleets);
         Assert.False(w.AtWar("corwin", "vega"));
-        if (appetite - 31 < -100) return;
-        w.Relationship("corwin_lucan", "vega_marcus").Disposition = appetite - 31;    // past bearing: it breaks the truce, and pays
+        w.Relationship("corwin_lucan", "vega_marcus").Disposition = -100;             // past bearing: the truce still binds
         foreach (var pools in w.Pools.Values) pools.Regenerate();
         new NpcAi().Act(new CommandExecutor(), new CommandContext(w, TestContent.Rng()), null, null, content.Fleets);
-        Assert.True(w.AtWar("corwin", "vega")); Assert.True(w.Wars.Single(x => x.Between("corwin", "vega")).BrokeTruce > 0);
+        Assert.False(w.AtWar("corwin", "vega"));
+        // blood shed since the peace, owed to Corwin: it breaks the truce, says why, and pays
+        w.Feuds.Add(new BloodFeud { Id = "feud_t", WrongedId = "corwin", OwingId = "vega", VictimId = "x", VictimName = "Iona Corwin", How = "knife", Since = w.Turn });
+        int legit = w.House("corwin")!.Legitimacy;
+        foreach (var pools in w.Pools.Values) pools.Regenerate();
+        new NpcAi().Act(new CommandExecutor(), new CommandContext(w, TestContent.Rng()), null, null, content.Fleets);
+        Assert.True(w.AtWar("corwin", "vega")); var war = w.Wars.Single(x => x.Between("corwin", "vega"));
+        Assert.True(war.BrokeTruce > 0); Assert.Equal($"for the blood of Iona Corwin, killed in year {w.Turn}, since the peace", war.BrokeTruceWhy);
+        Assert.True(w.House("corwin")!.Legitimacy <= legit - FleetSystem.TruceLegitimacy);
     }
 
     // ---------------- D-24 to D-26: sieges ----------------

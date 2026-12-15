@@ -12,12 +12,25 @@ public sealed partial class FleetSystem
 {
     /// <summary>How long the peace binds both houses: "Truce until year N".</summary>
     public const int TruceYears = 5;
-    /// <summary>What breaking a truce costs the house that breaks it: legitimacy, and the regard of every other house's head for its head.</summary>
-    public const int TruceLegitimacy = 3, TruceRegard = 10;
+    /// <summary>What breaking a truce costs the house that breaks it: legitimacy, and the regard of every other house's head for its head
+    /// (round 4, politician W12: "each break costs Aurelian 3 legitimacy, which plainly does not deter it"; it was 3 and 10).</summary>
+    public const int TruceLegitimacy = 10, TruceRegard = 20;
 
     /// <summary>The war whose peace still binds the two houses to a truce, or null.</summary>
     public static War? Truce(World w, string a, string b) =>
         w.PastWars.Where(p => p.Between(a, b) && p.TruceUntil >= w.Turn).OrderByDescending(p => p.TruceUntil).FirstOrDefault();
+    /// <summary>Why <paramref name="houseId"/> may break the truce that binds it to <paramref name="other"/>, or null when the truce binds it
+    /// (round 4, politician W12: "no peace ever holds: seven peaces, every one broken within a year"). A truce binds every house of the Reach
+    /// to its year, however its head thinks of the other's; the one cause that frees a house is blood shed since the peace: a killing of its
+    /// own by the other house, which it is owed. Even then it pays <see cref="TruceLegitimacy"/> and <see cref="TruceRegard"/>, and says why.</summary>
+    public static string? TruceCause(World w, string houseId, string other)
+    {
+        if (Truce(w, houseId, other) is not { } t) return null;
+        var f = w.Feuds.Where(f => f.Open && f.WrongedId == houseId && f.OwingId == other && f.Since >= t.EndedYear).OrderBy(f => f.Since).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
+        return f == null ? null : $"for the blood of {f.VictimName}, killed in year {f.Since}, since the peace";
+    }
+    /// <summary>A truce stands between the two houses and <paramref name="houseId"/> has no cause to break it (<see cref="TruceCause"/>).</summary>
+    public static bool TruceBinds(World w, string houseId, string other) => Truce(w, houseId, other) != null && TruceCause(w, houseId, other) == null;
     /// <summary>"Truce until year 21, by the peace of year 16", or "".</summary>
     public static string TruceSays(World w, string a, string b) => Truce(w, a, b) is { } t ? $"Truce until year {t.TruceUntil}, by the peace of year {t.EndedYear}" : "";
     /// <summary>What a declaration of war on a house under truce would cost, said before it is done, or "".</summary>

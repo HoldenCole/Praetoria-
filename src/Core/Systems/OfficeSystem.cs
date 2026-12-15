@@ -130,6 +130,9 @@ public static class OfficeSystem
     {
         var mine = w.Protagonist?.HouseId; var house = w.House(h.HouseId);
         w.Offices.Remove(h); who?.Flags.Remove("office:" + def.Id);
+        // the office says why it is vacant, and since when (round 4, politician I7: the commission carried, the Speaker "vacant", and only the Chronicle said he died)
+        foreach (var k in w.WorldCounters.Keys.Where(k => k.StartsWith(FellPrefix + def.Id + ":", StringComparison.Ordinal)).ToList()) w.WorldCounters.Remove(k);
+        if (who != null) w.WorldCounters[FellPrefix + def.Id + ":" + who.Id] = w.Turn;
         if (def.CommandsFleets) { var back = FleetsDefaultOwner(w); foreach (var f in w.Fleets.Values.Where(f => f.Office && f.OwnerId == h.HouseId)) f.OwnerId = back ?? f.OwnerId; }
         string name = who?.Name ?? "the holder";
         if (def.Elected)
@@ -143,6 +146,17 @@ public static class OfficeSystem
             w.Log($"The {def.Name} falls vacant at the death of {name}{(house != null ? " of " + house.Name : "")}: the Senate will commission another{(def.CommandsFleets ? ", and the office fleets return to the chair" : "")}.");
             if (h.HouseId == mine) w.Tell("info", $"{name} died {Article(def.Name)} {def.Name}, and the office falls vacant: it does not pass to the house, and the Senate will commission another.", "senate:offices", who?.Id ?? "");
         }
+    }
+    /// <summary>The counter that keeps the year an office's holder died in it: <c>office_fell:&lt;office&gt;:&lt;character&gt;</c>.</summary>
+    public const string FellPrefix = "office_fell:";
+    /// <summary>Why an office stands vacant, where its holder died in it: "vacant since year 3, when Ulric Ferro of House Ferro, who held it,
+    /// died", or "" (round 4, politician I7).</summary>
+    public static string FellSays(World w, string officeId)
+    {
+        if (Holding(w, officeId) != null) return "";
+        var k = w.WorldCounters.Where(kv => kv.Key.StartsWith(FellPrefix + officeId + ":", StringComparison.Ordinal)).OrderByDescending(kv => kv.Value).Select(kv => kv).FirstOrDefault();
+        if (k.Key == null || w.Char(k.Key[(FellPrefix.Length + officeId.Length + 1)..]) is not { } dead) return "";
+        return $"vacant since year {k.Value}, when {dead.Name}{(w.House(dead.HouseId) is { } dh ? " of " + dh.Name : "")}, who held it, died";
     }
     private static string Article(string office) => office.Length > 0 && "AEIOU".Contains(char.ToUpperInvariant(office[0])) ? "an" : "a";
 
