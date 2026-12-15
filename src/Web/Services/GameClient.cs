@@ -88,7 +88,9 @@ public sealed class GameClient
     public void AskPick(string id) { AskPicked = id; Notify(); }
     public ConfirmAsk? Asking { get; private set; }
     /// <summary>Ask before something is done. With the command a yes carries out, the box checks it can still be done (<see cref="AskStale"/>).</summary>
-    public void Ask(string title, string text, string yes, Action onYes, string no = "Leave it", ICommand? command = null) { Asking = new ConfirmAsk(title, text, yes, onYes, no) { Command = command }; Notify(); }
+    // a new question puts away what came of the last act (round 4, dynast B3 and newcomer W22: an outcome box hidden under a question
+    // came back over another window once the question was answered, minutes after the act it told of).
+    public void Ask(string title, string text, string yes, Action onYes, string no = "Leave it", ICommand? command = null) { Told = null; Asking = new ConfirmAsk(title, text, yes, onYes, no) { Command = command }; Notify(); }
     /// <summary>Ask, and on yes carry out one command: for the things that cannot be taken back (docs/PLAYTHROUGH.md, "Confirm before what cannot be undone").</summary>
     public void AskDo(string title, string text, string yes, ICommand command) => Ask(title, text, yes, () => Execute(command), command: command);
     public void Answer(bool yes)
@@ -125,7 +127,7 @@ public sealed class GameClient
         var table = rows.Count == 0 ? null : new ConfirmTable(new[] { "House", "Seats", "For", "Why" },
             rows.Select(r => new ConfirmRow(new[] { r.House, r.Seats.ToString(System.Globalization.CultureInfo.InvariantCulture), r.ForYou ? "you" : r.Leader, Cap(r.Why) }, r.ForYou ? "up" : "down")).ToList(),
             "House by house");
-        Asking = new ConfirmAsk("Ask " + benchName + " to choose its leader?", text, "Ask the bench", () => Execute(cmd), "Leave it") { Command = cmd, Table = table };
+        Told = null; Asking = new ConfirmAsk("Ask " + benchName + " to choose its leader?", text, "Ask the bench", () => Execute(cmd), "Leave it") { Command = cmd, Table = table };
         Notify();
     }
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
@@ -159,7 +161,7 @@ public sealed class GameClient
                 canBoth ? null : "needs " + both + " influence in all"));
         }
         AskPicked = !canBoth ? "" : goal != null && goals.Take(6).Contains(goal) ? goal : goals[0];   // from the map, the world looked at; else the nearest
-        Asking = new ConfirmAsk("Declare war on " + t.Name + "?", text + " Name its goal and the fleets within " + Praetoria.Core.Counted.Lanes(rules.CampaignRange) + " of it fight a tenth harder and are fed there, for " + rules.CampaignCost + " influence more.", "Declare war", () => { }, "Leave it")
+        Told = null; Asking = new ConfirmAsk("Declare war on " + t.Name + "?", text + " Name its goal and the fleets within " + Praetoria.Core.Counted.Lanes(rules.CampaignRange) + " of it fight a tenth harder and are fed there, for " + rules.CampaignCost + " influence more.", "Declare war", () => { }, "Leave it")
         {
             Choices = rows, ChoiceLabel = "The war's goal",
             OnChoose = goal => Execute(new DeclareWarCommand(me.Id, targetId, rules, goal)),

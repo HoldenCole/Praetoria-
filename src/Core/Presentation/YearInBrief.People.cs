@@ -25,6 +25,7 @@ public static partial class YearInBrief
             if (w.WorldCounters.ContainsKey(YearMoments.ChiefFoeDiedPrefix + dead.Id)) continue;   // the enemy's own moment says it
             if (p.Life?.Deeds.Any(d => d.Kind == "friend" && d.About == dead.Id && d.Turn == year) == true) continue;   // and the old friend's
             if (YearMoments.WasMourned(w, dead.Id)) continue;   // and a death in the spouse's family, told as the family's news (round 3)
+            if (w.Counter(YearMoments.FallenPrefix + dead.Id) == year) continue;   // and a death that changes your world, its moment's line (round 4, dynast R6)
             string why = YearMoments.DiedWhy(w, dead, p), of = w.House(dead.HouseId) is { } theirs ? " of " + theirs.Name : "";
             // with no reason between you, who they were to you, as it was kept when they died ("of your year at the Academy")
             if (why.Length == 0 && w.Facts.TryGetValue(YearMoments.DiedTieFact + dead.Id, out var tie) && tie.Length > 0) why = tie;

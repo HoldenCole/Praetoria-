@@ -90,7 +90,10 @@ columns are fewer than half (`tests/R2InterfaceNTests.cs`).
 The persona playtest, round 2, area B. Tests: `tests/R2StoryBTests.cs`.
 
 - **Deaths that change your world.** The Emperor, a sitting consul or the leader of your bench dying is a card that year
-  (`YearMoments.People.cs`, Fallen): the dead in grey, who leads their house now, and one line from what each thought of you. Every
+  (`YearMoments.People.cs`, Fallen): the dead in grey, who leads their house now, and one line from what each thought of you. An
+  heir of the dead's own name is named by what they were to the dead ("His son, Varro Quill, leads House Quill now", "Nor does
+  his son"; "his kinsman" where the record has no nearer word), so the dead does not seem to follow himself (round 4, newcomer B5;
+  `YearMoments.Heir`). Every
   death beyond the house, and every slight given or taken in the year, is a line under a new section, **The people**
   (`YearInBrief.People.cs`). The reason between you is kept as they die, since the regard book lets the notes of the dead go.
 - **Told once, in its year.** Deaths, successions and the deeds of a life are dated with the year they are written under

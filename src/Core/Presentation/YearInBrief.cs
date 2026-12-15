@@ -267,6 +267,9 @@ public static partial class YearInBrief
             if (Stale(w, n)) continue;
             if (n.Seq <= w.NewsFrom && n.Target is "senate" or "senate:chamber") continue;
             string tone = n.Tone == "bad" ? "warn" : n.Tone, text = n.Text;
+            // an office left by a death told in its own line: the office's news says what became of the office, not the death again, and
+            // not in other words ("consul-elect, died at 59" and "died a Senior Consul"; round 4, dynast W21, I28 and R6)
+            if (n.Target == "senate:offices" && OfficeLeftBy(w, n.SubjectId, text, year, dead) is { } left) text = left;
             lines.Add(new BriefLine(KindOf(n.Target), tone, KindOf(n.Target) == Family ? WithItsCard(w, content, text, n.SubjectId) : text, n.Target, n.SubjectId));
         }
         // a death is a report of its own: who and how, each post it left empty (the line opens the place it is filled), and what passed
@@ -363,9 +366,29 @@ public static partial class YearInBrief
     }
 
     /// <summary>The line of the year in brief that says the banner's moment (B-10): the banner says it, so it is not said again under
-    /// its section or in the red band.</summary>
-    public static BriefLine? LineOf(IEnumerable<BriefLine> lines, Moment? m) =>
-        m == null ? null : lines.FirstOrDefault(l => l.Text == Praetoria.Core.Counted.Stop(m.Line)) ?? lines.FirstOrDefault(l => l.PersonId == m.Subject && l.Tone == m.Tone && l.Kind == m.Section && l.Part.Length == 0 && m.Subject.Length > 0);
+    /// its section or in the red band. A line other lines of its section lean on stays (round 4, dynast I28: with the death taken out,
+    /// the family read only "Left empty by Edric Thalen: the steward's seat", and the death itself only under The Senate).</summary>
+    public static BriefLine? LineOf(IEnumerable<BriefLine> lines, Moment? m)
+    {
+        if (m == null) return null;
+        var all = lines as IReadOnlyList<BriefLine> ?? lines.ToList();
+        var told = all.FirstOrDefault(l => l.Text == Praetoria.Core.Counted.Stop(m.Line)) ?? all.FirstOrDefault(l => l.PersonId == m.Subject && l.Tone == m.Tone && l.Kind == m.Section && l.Part.Length == 0 && m.Subject.Length > 0);
+        return told != null && told.PersonId.Length > 0 && all.Any(l => !ReferenceEquals(l, told) && l.PersonId == told.PersonId && l.Kind == told.Kind) ? null : told;
+    }
+
+    /// <summary>The office news of one whose death the brief tells in its own line (one of the house's dead, a death that changes your
+    /// world, one the head had a tie with), as what became of the office alone: "With Edric Thalen dead, the office of Admiral of the
+    /// Reach falls vacant: ..."; null for any other line.</summary>
+    private static string? OfficeLeftBy(World w, string id, string text, int year, IEnumerable<DeathRecord> dead)
+    {
+        if (id.Length == 0 || w.Char(id) is not { Alive: false } who || !text.StartsWith(who.Name + " died ", StringComparison.Ordinal)) return null;
+        bool told = dead.Any(d => d.PersonId == id) || w.Counter(YearMoments.FallenPrefix + id) == year || w.Counter(YearMoments.TieDiedPrefix + id) == year;
+        int and = text.IndexOf(", and ", StringComparison.Ordinal); if (!told || and < 0) return null;
+        string office = text[(who.Name.Length + " died ".Length)..and], rest = text[(and + ", and ".Length)..];
+        if (office.StartsWith("an ", StringComparison.Ordinal)) office = office[3..]; else if (office.StartsWith("a ", StringComparison.Ordinal)) office = office[2..];
+        const string falls = "the office falls vacant";
+        return rest.StartsWith(falls, StringComparison.Ordinal) ? $"With {who.Name} dead, the office of {office} falls vacant{rest[falls.Length..]}" : $"With {who.Name} dead, {rest}";
+    }
 
     /// <summary>How grave a line of the year is that is not one of its moments: a death in the house beyond its main line, a battle
     /// lost, the treasury below nought at the year's end, a ruling against the house.</summary>

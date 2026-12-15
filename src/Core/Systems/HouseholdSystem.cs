@@ -729,6 +729,9 @@ public sealed partial class HouseholdSystem
             {
                 house.Petitions.Add(new Petition { PersonId = asker.c.Id, As = asker.kind, Since = w.Turn }); w.WorldCounters[AskedKey(asker.c.Id)] = w.Turn;
                 w.Log(asker.kind == Ward ? $"{w.House(asker.c.HouseId)?.Name} asks whether {house.Name} would take {asker.c.Name} as a ward." : $"{asker.c.Name} of {w.House(asker.c.HouseId)?.Name} asks for a place in the household of {house.Name}.");
+                // the head is told, so the year in brief says it with how long the asking stands (round 4, veteran C13)
+                if (house.Id == w.Protagonist?.HouseId)
+                    w.Tell("info", $"{(asker.kind == Ward ? $"{w.House(asker.c.HouseId)?.Name} asks whether your house would take {asker.c.Name} as a ward" : $"{asker.c.Name} of {w.House(asker.c.HouseId)?.Name} asks for a place in your household")}, and will wait for an answer to the end of year {w.Turn + PetitionYears}.", "house:household", asker.c.Id);
             }
         }
 

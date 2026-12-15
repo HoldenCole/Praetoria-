@@ -34,6 +34,7 @@ public static partial class YearMoments
         GreatVotes(w, content, head, house, year, list);
         EnemyDead(w, head, year, list);
         AmbitionDone(w, head, house, year, list);
+        AimMet(w, content, head, house, year, list);
     }
 
     // ---------------- the consulship ----------------
@@ -252,6 +253,23 @@ public static partial class YearMoments
             new[] { new MomentFace(head.Id, "you · " + house.Name) }, Array.Empty<MomentFace>(), "",
             head.Id, YearInBrief.Family, "good", $"Your own ambition is won: {aim.Wants}.", "character")
         { Why = $"You set out {aim.Wants}, and you have. What you want next is yours to choose, in the You window." });
+    }
+
+    /// <summary>The house's aim met in the year, as the head's own ambition won is (round 4, politician W5: "Win a seat in the Senate"
+    /// vanished from the aim's plate on enrolment, with no card): the start's own goal, the year the house is given its next aim
+    /// (<see cref="HouseAims.Tick"/>), or an aim a head took up after it, the year it is met. Not in a year the seat passed.</summary>
+    private static void AimMet(World w, ContentDatabase content, Character head, House house, int year, List<Moment> list)
+    {
+        if (year < 1 || w.Aim is not { } aim || aim.HeadId != head.Id || w.Successions.Any(s => s.Turn == year)) return;
+        string title = aim.MetTurn == year && aim.MetTitle.Length > 0 ? aim.MetTitle
+            : aim.Since == year && aim.Done.Count == 0 && Goals.Start(w, content, head, house) is { Reached: true } start ? start.Title : "";
+        if (title.Length == 0) return;
+        string what = char.ToLowerInvariant(title[0]) + title[1..];
+        list.Add(new Moment(Ambition, "aim:" + house.Id + ":" + year, AmbitionWon, "The house's aim", "What the house set out to do",
+            $"{title}: it is done.", "Mark the day", "laurels",
+            new[] { new MomentFace(head.Id, "you · " + house.Name) }, Array.Empty<MomentFace>(), "",
+            head.Id, YearInBrief.Family, "good", $"The house's aim is met: {what}.", "house")
+        { Why = $"The house set out to {what}, and it has. The aim's plate names what it sets out to do next." });
     }
 
     // ---------------- dressing the year's moments ----------------

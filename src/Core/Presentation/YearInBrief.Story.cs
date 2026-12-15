@@ -26,6 +26,7 @@ public static partial class YearInBrief
         ("wars beyond", WarsBeyond),
         ("companies hired", CompaniesHired),
         ("the people", PeopleLines),   // deaths of those with a tie to you, and the year's slights (round 2, B-01, B-16; YearInBrief.People.cs)
+        ("pointers", Pointers),   // a part of the game a newcomer would not find, pointed at once, the first year it matters (round 4; YearInBrief.Pointers.cs)
     };
 
     // ---------------- the seats ----------------
@@ -154,7 +155,10 @@ public static partial class YearInBrief
             int gap = first != null && chosen.Count > 0 ? chosen.Min(c => c.Votes) - first.Votes : 0;
             string left = first != null ? $"; the first left out was {first.Name}{Of(w, first, mine)}, with {Praetoria.Core.Counted.Figure(first.Votes)}, {(gap > 0 ? Praetoria.Core.Counted.Of(gap, "vote") + " short" : "level with the last chosen")}" : "";
             string ours = stood && !won && consuls.FirstOrDefault(c => c.HouseId == mine) is { } me && me != first ? $" Your house's candidate, {me.Name}, had {Praetoria.Core.Counted.Figure(me.Votes)}, {Place(consuls.IndexOf(me) + 1)} of {Praetoria.Core.Counted.Word(consuls.Count)}." : "";
-            yield return new BriefLine(Senate, won ? "good" : "info", $"{(suffect ? "The suffect consul, for the rest of the term" : "The consuls")}: {said}{left}.{ours}", "senate:offices", consuls.FirstOrDefault(c => c.HouseId == mine)?.CharacterId ?? "", Bold: stood, Part: TheCount);
+            // a chair nobody was chosen for is said, so one name is not read as the whole count (round 4, dynast W42: "The consuls:" named one)
+            var empty = suffect ? new List<string>() : ElectionSystem.ConsulOffices(content.Offices).Where(o => chosen.All(c => c.RungId != o.Id)).Select(o => o.Name).ToList();
+            if (chosen.Count > 0 && empty.Count > 0) left += $"; no other house stood, and the {Join(empty)}'s chair is empty";
+            yield return new BriefLine(Senate, won ? "good" : "info", $"{(suffect ? "The suffect consul, for the rest of the term" : chosen.Count == 1 ? "The consul" : "The consuls")}: {said}{left}.{ours}", "senate:offices", consuls.FirstOrDefault(c => c.HouseId == mine)?.CharacterId ?? "", Bold: stood, Part: TheCount);
         }
         foreach (var rung in w.Counts.Where(c => c.Turn == year).GroupBy(c => c.RungId).OrderByDescending(g => content.Offices.Rungs.ToList().FindIndex(r => r.Id == g.Key)).ThenBy(g => g.Key, StringComparer.Ordinal))
         {

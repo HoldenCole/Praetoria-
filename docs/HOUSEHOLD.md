@@ -30,7 +30,9 @@ family) think of you, your house's standing and wealth against theirs, whether t
 it does not leave it. A child of a house as great as yours is unlikely to. Someone married elsewhere is reluctant.
 
 **People come to the door.** About one year in seven, someone who would come and is worth having asks for a place, or a
-family asks you to take a child. You answer; they wait two years.
+family asks you to take a child. You answer; they wait two years. The asking is news as it comes, so the year in brief says it
+with the year it waits to, and its alert says how long is left ("and will wait to the end of year 14"; in the last year, "and this
+is the last year he will wait"), so nobody goes unanswered unseen (round 4, veteran C13).
 
 **Adoption.** A head may adopt a grown person of the household who thinks well of them (regard 20) and is at least ten
 years younger. They take the name and stand in the line as the head's child. It costs 3 influence, and the head's grown

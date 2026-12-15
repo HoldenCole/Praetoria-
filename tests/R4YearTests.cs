@@ -102,6 +102,181 @@ public class R4YearTests
         Assert.Contains("window.__drv.covered(b)", driver);   // End Year under a card is not pressed either
     }
 
+    // ---------------- newcomer B5: the dead does not seem to follow himself ----------------
+
+    [Fact]
+    public void NewcomerB5_AnHeirOfTheDeadsOwnName_IsNamedByWhatHeWasToTheDead()
+    {
+        var (w, _, house, _) = Start();
+        var foe = Foe(w, house); var dead = Economy.HeadOf(w, foe)!;
+        bool she = dead.Sex == "female";
+        var son = new Character { Id = "r4_same_son", Name = dead.Name, Sex = "male", HouseId = foe.Id, BornHouseId = foe.Id, Age = 40, FatherId = she ? "" : dead.Id, MotherId = she ? dead.Id : "" };
+        w.Characters[son.Id] = son; foe.Members.Add(son.Id);
+        var chair = ElectionSystem.ConsulOffices(Content.Offices).First();
+        w.Offices.Add(new OfficeHolding { OfficeId = chair.Id, HouseId = foe.Id, CharacterId = dead.Id, SinceTurn = w.Turn - 1 });
+        DynastySystem.Die(w, dead.Id, "of a fever"); foe.HeadId = son.Id;
+        NextYear(w);
+        var card = Assert.Single(YearMoments.For(w, Content), x => x.Kind == YearMoments.Fallen);
+        string his = she ? "her" : "his";
+        // was "Varro Quill / head of House Quill now · Varro Quill / consul · died at 73 ... Nor does Varro Quill."
+        Assert.Contains(card.Around, f => f.Id == son.Id && f.Says.EndsWith(" now · " + his + " son", StringComparison.Ordinal));
+        Assert.Contains($"{(she ? "Her" : "His")} son, {son.Name}, leads {foe.Name} now.", card.Text);
+        Assert.Contains($"; {his} son stands at", card.Text);
+        Assert.DoesNotContain($"{son.Name} leads", card.Text); Assert.DoesNotContain("Nor does " + son.Name, card.Why);
+        Assert.EndsWith($"Nor does {his} son.", YearMoments.FallenWhy(w, dead, son, 0, 0, YearMoments.AsConsul));
+        Assert.Contains($"{(she ? "Her" : "His")} son does not.", YearMoments.FallenWhy(w, dead, son, 20, -20, YearMoments.AsConsul));
+        // the record has no parents for him: one of the same house is the dead's kinsman; one of another name is named, as before
+        son.FatherId = ""; son.MotherId = "";
+        Assert.Equal(his + " kinsman", YearMoments.Heir(w, dead, son));
+        Assert.EndsWith($"Nor does {his} kinsman.", YearMoments.FallenWhy(w, dead, son, 0, 0, YearMoments.AsConsul));
+        son.Name = "Other " + dead.Name;
+        Assert.Equal("", YearMoments.Heir(w, dead, son));
+        Assert.EndsWith($"Nor does {son.Name}.", YearMoments.FallenWhy(w, dead, son, 0, 0, YearMoments.AsConsul));
+    }
+
+    // ---------------- newcomer C11, C16, D16: a part never found, pointed at once ----------------
+
+    [Fact]
+    public void NewcomerC11C16D16_APartNeverFound_IsPointedAtOnce_InTheBriefOfTheFirstYearItMatters()
+    {
+        var (w, tc, house, me) = Start();
+        house.Duties.Clear(); house.Court.RemoveAll(r => r.Role == CourtSystem.Tutor);
+        foreach (var c in w.LivingCharacters().Where(c => c.HouseId == house.Id && c.Age < EducationSystem.Adult)) c.Tutor = 1;
+        var pupil = new Character { Id = "r4_pupil", Name = "Lucan Castellan", Sex = "male", HouseId = house.Id, BornHouseId = house.Id, Age = 9, FatherId = me.Id };
+        w.Characters[pupil.Id] = pupil; house.Members.Add(pupil.Id);
+        house.Debt = 0; house.Treasury.Credits = 100_000;   // ten million credits, lying still
+        bool Pointed(List<BriefLine> b, string target) => b.Any(l => l.Target == target && l.Kind != YearInBrief.Senate);
+        // the first year's brief: only the idle money, which matters at once; the council and the tutor wait a year
+        w.Turn = 2; YearInBrief.Mark(w); YearInBrief.Point(w, YearAhead.For(tc, Content));
+        var first = YearInBrief.For(w, Content);
+        var idle = Assert.Single(first, l => l.Target == "exchange:ventures");
+        Assert.Equal(YearInBrief.Money, idle.Kind); Assert.Contains("Money that lies still brings nothing in", idle.Text);
+        Assert.DoesNotContain(first, l => l.Text.StartsWith("The council's", StringComparison.Ordinal)); Assert.False(Pointed(first, "dynasty:upbringing"));
+        // the second: the council left empty a year, and a child of nine with no tutor, each pointed at where it is done
+        w.Turn = 3; YearInBrief.Mark(w); YearInBrief.Point(w, YearAhead.For(tc, Content));
+        var second = YearInBrief.For(w, Content);
+        var council = Assert.Single(second, l => l.Text.StartsWith("The council's six posts are all empty", StringComparison.Ordinal));
+        Assert.Equal("house:council", council.Target);
+        var tutor = Assert.Single(second, l => l.Target == "dynasty:upbringing");
+        Assert.Equal(YearInBrief.Family, tutor.Kind); Assert.StartsWith($"{pupil.Name} is 9 and has no tutor. A tutor adds a point a year to what he is learning", tutor.Text);
+        Assert.DoesNotContain(second, l => l.Target == "exchange:ventures");   // said once
+        foreach (var l in new[] { idle, council, tutor }) { Assert.DoesNotContain("\u2014", l.Text); Assert.DoesNotContain("\u2013", l.Text); Assert.DoesNotContain("(s)", l.Text); }
+        // and never again, though nothing was done about any of it; the brief opened again says the same
+        w.Turn = 4; YearInBrief.Mark(w); YearInBrief.Point(w, YearAhead.For(tc, Content));
+        var third = YearInBrief.For(w, Content);
+        Assert.DoesNotContain(third, l => l.Target is "house:council" or "dynasty:upbringing" or "exchange:ventures" && l.Kind != YearInBrief.Senate && !l.Text.StartsWith("Left empty", StringComparison.Ordinal));
+        // a council with one post held is not pointed at; nor a child with a tutor
+        Assert.Null(YearInBrief.CouncilSays(w, me, new House { Id = house.Id, Duties = { new Duty { Role = HouseholdSystem.Steward, HolderId = "x" } } }));
+        pupil.Tutor = 1; Assert.Null(YearInBrief.TutorSays(w, house));
+    }
+
+    // ---------------- dynast C8, B10, I28, W21, W42, I20, R6: the deaths of the year, told once and the family's first ----------------
+
+    [Fact]
+    public void DynastC8_TheFamilysDeathsAreTheFirstCards_TheSeatPassingFirstOfAll()
+    {
+        Moment M(string kind, string key, int seq) => new(kind, key, 90, "", key, "", "", "", Array.Empty<MomentFace>(), Array.Empty<MomentFace>(), "", "", "", "", "", "") { Seq = seq };
+        var cards = new List<Moment> { M(YearMoments.Fallen, "consul", 1), M(YearMoments.War, "war", 0), M(YearMoments.Death, "vera", 4), M(YearMoments.Succession, "seat", 0) };
+        Assert.Equal(new[] { "seat", "vera", "consul", "war" }, YearMoments.FamilyFirst(cards).Select(m => m.Key));
+    }
+
+    [Fact]
+    public void DynastI28_ADeathOfTheHouse_IsToldAsADeathInTheFamily_AndItsOfficeOnlyAsTheOffice()
+    {
+        var (w, _, house, me) = Start();
+        var wife = DynastySystem.Spouse(w, me)!;
+        HouseholdSystem.Assign(w, me, HouseholdSystem.Steward, wife, 0); wife.Purse = 18;
+        var def = Content.Offices.Defs.First(d => !d.Elected && !d.CommandsFleets);
+        OfficeSystem.Grant(w, def, house.Id, wife);
+        DynastySystem.Die(w, wife.Id, "of a fever"); OfficeSystem.Deaths(w, Content.Offices);
+        NextYear(w);
+        var brief = YearInBrief.For(w, Content);
+        var died = Assert.Single(brief, l => l.Kind == YearInBrief.Family && l.Text.StartsWith(wife.Name + " died at ", StringComparison.Ordinal));
+        Assert.Contains(brief, l => l.Kind == YearInBrief.Family && l.Text.StartsWith("Left empty by " + wife.Name, StringComparison.Ordinal));
+        // the office says what became of the office: not the death again, in other words, under The Senate
+        var office = Assert.Single(brief, l => l.Target == "senate:offices" && l.Text.Contains(wife.Name));
+        Assert.Equal($"With {wife.Name} dead, the office of {def.Name} falls vacant: it does not pass to the house, and the Senate will commission another.", office.Text);
+        // the banner tells her death, and her line stays at the head of the family's, since the posts and the purse lean on it
+        var top = YearInBrief.Greatest(w, Content)!; Assert.Equal(wife.Id, top.Subject);
+        Assert.Null(YearInBrief.LineOf(brief, top));
+        // a death no other line leans on is the banner's alone, as before (B-10)
+        var lone = brief.Where(l => !ReferenceEquals(l, died) && !(l.PersonId == wife.Id && l.Kind == YearInBrief.Family)).ToList(); lone.Add(died);
+        Assert.Same(died, YearInBrief.LineOf(lone, top));
+    }
+
+    [Fact]
+    public void DynastW42_TheConsulsLine_SaysTheChairNobodyWasChosenFor()
+    {
+        var (w, _, house, _) = Start(); var foe = Foe(w, house); var who = Economy.HeadOf(w, foe)!;
+        w.ConsulCounts.Add(new CountRecord { Turn = w.Turn, RungId = "consul_senior", Rung = "Senior Consul", CharacterId = who.Id, Name = who.Name, HouseId = foe.Id, Votes = 195, Won = true });
+        NextYear(w);
+        var line = Assert.Single(YearInBrief.For(w, Content), l => l.Part == YearInBrief.TheCount && l.Kind == YearInBrief.Senate && l.Text.Contains(who.Name));
+        Assert.StartsWith($"The consul: {who.Name}", line.Text);
+        Assert.EndsWith("with 195; no other house stood, and the Junior Consul's chair is empty.", line.Text);
+    }
+
+    [Fact]
+    public void DynastI20_TheBenchsLeadTaken_NamesTheHouseThatLedIt_NotItsNewHeadAsTheLeader()
+    {
+        var (w, _, house, _) = Start();
+        var bench = FactionSystem.Of(w, house.Id)!; var other = w.House(bench.Members.First(id => id != house.Id && w.House(id) != null && Economy.HeadOf(w, w.House(id)!) != null))!;
+        bench.LeaderHouseId = house.Id; YearMoments.NoteBenchWon(w, bench, other.Id, 0, 0);
+        NextYear(w);
+        var card = Assert.Single(YearMoments.For(w, Content), m => m.Kind == YearMoments.BenchLed);
+        Assert.Contains(card.Around, f => f.Says == $"head of {other.Name}, which led it until now");
+    }
+
+    [Fact]
+    public void DynastB10B3_AWaitingMomentIsMadeAgainForANewHead_AndANewQuestionPutsAwayTheLastOutcome()
+    {
+        string index = Read("src/Web/Pages/Index.razor"), changed = Method(index, "private void OnChanged()");
+        Assert.Contains("YearMoments.Cards(G.World, G.Content).Where(c => keys.Contains(c.Key))", changed);   // "you" is the head now
+        string client = Read("src/Web/Services/GameClient.cs");
+        Assert.Equal(3, Regex.Matches(client, @"Told = null; Asking = new ConfirmAsk\(").Count);   // Ask, the bench's question, war
+        Assert.DoesNotMatch(@"(?<!Told = null; )Asking = new ConfirmAsk\(", client);
+    }
+
+    // ---------------- veteran C6, C13: what waits is said where the player looks ----------------
+
+    [Fact]
+    public void VeteranC13_OneAtTheDoor_IsToldWithHowLongTheyWait()
+    {
+        var (w, tc, house, _) = Start();
+        var asker = w.LivingCharacters().First(c => c.HouseId != house.Id && !World.Outsider(c.HouseId) && c.Age >= 20 && c.Sex == "male");
+        house.Petitions.Add(new Petition { PersonId = asker.Id, As = HouseholdSystem.Companion, Since = w.Turn });
+        string Says() => Alerts.For(w, Content, CourtProjection.Build(tc, Content), tc.Progression).Single(a => a.Kind == Alerts.Household && a.Text.StartsWith(asker.Name + " asks for a place", StringComparison.Ordinal)).Text;
+        Assert.Equal($"{asker.Name} asks for a place in your household, and will wait to the end of year {w.Turn + HouseholdSystem.PetitionYears}", Says());
+        house.Petitions[0].Since = w.Turn - HouseholdSystem.PetitionYears;
+        Assert.Equal($"{asker.Name} asks for a place in your household, and this is the last year he will wait", Says());
+        // and the asking itself is news, so the year in brief says it (HouseholdSystem, the door)
+        Assert.Contains("will wait for an answer to the end of year {w.Turn + PetitionYears}", Read("src/Core/Systems/HouseholdSystem.cs"));
+    }
+
+    [Fact]
+    public void VeteranC6_EndYear_SaysTheDutiesStillWaiting_AndDoesNotAsk()
+    {
+        string index = Read("src/Web/Pages/Index.razor");
+        Assert.Contains("var dutiesLeft = alerts.Where(a => a.Kind == Alerts.Duty)", index);
+        Assert.Contains("string.Concat(dutiesLeft.Select(d => \"\\n* \" + d))", index);   // a line of the End Year tooltip each
+        Assert.DoesNotContain("dutiesLeft.Count > 0) { G.Ask", Method(index, "private async Task EndTurn()"));   // a reminder, never a question
+        Assert.Contains("Your year in the Senate is not yet spent", Read("src/Core/Presentation/Alerts.cs"));   // the seat's own line, an alert of that kind
+    }
+
+    // ---------------- politician W5: the house's aim met is a moment ----------------
+
+    [Fact]
+    public void PoliticianW5_TheHousesAimMet_IsACard_AsTheHeadsOwnAmbitionWonIs()
+    {
+        var (w, _, house, me) = Start();
+        w.Aim = new HouseAim { Id = HouseAims.Grow, HeadId = me.Id, Since = w.Turn - 3, MetTurn = w.Turn, MetTitle = "Raise the house a rank" };
+        NextYear(w);
+        var card = Assert.Single(YearMoments.Cards(w, Content), m => m.Key == "aim:" + house.Id + ":" + (w.Turn - 1));
+        Assert.Equal("The house's aim", card.Kicker); Assert.Equal("Raise the house a rank: it is done.", card.Text);
+        Assert.Equal("Mark the day", card.Button); Assert.Equal("The house's aim is met: raise the house a rank.", card.Line);
+        NextYear(w);   // told in its year only
+        Assert.DoesNotContain(YearMoments.For(w, Content), m => m.Key.StartsWith("aim:", StringComparison.Ordinal));
+    }
+
     // ---------------- general C3: the gold plate promises no act ----------------
 
     /// <summary>The words a moment's plate must not use: each reads as an order the game would carry out, and closing the card does nothing.</summary>

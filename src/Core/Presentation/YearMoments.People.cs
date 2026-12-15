@@ -82,10 +82,12 @@ public static partial class YearMoments
             string emperor = F(dead) ? "Empress" : "Emperor", bench = FactionSystem.Of(w, house.Id)?.Name ?? "your bench";
             string what = role switch { AsEmperor => $"the {emperor}", AsConsul => "consul", AsConsulElect => "consul-elect", _ => $"leader of {bench}" };
             string title = role switch { AsEmperor => $"The {emperor} is dead", AsConsul => "A consul is dead", AsConsulElect => "A consul-elect is dead", _ => "Your bench's leader is dead" };
-            string leads = next != null && theirs != null ? $" {next.Name} leads {theirs.Name} now{(role == AsEmperor ? $", and the throne is {Pronoun.Hers(next)}" : "")}." : "";
-            string stood = $" {Cap(He(dead))} stood at {Counted.Figure(was)} toward you{(next != null ? $"; {next.Name} stands at {Counted.Figure(now)}" : "")}.";
+            // an heir of the same name is named by what they were to the dead (newcomer, round 4, B5: "Varro Quill leads House Quill now")
+            string rel = next != null ? Heir(w, dead, next) : "", call = next == null ? "" : rel.Length > 0 ? rel : next.Name;
+            string leads = next != null && theirs != null ? $" {(rel.Length == 0 ? next.Name : rel.EndsWith(next.Name, StringComparison.Ordinal) ? Cap(rel) : $"{Cap(rel)}, {next.Name},")} leads {theirs.Name} now{(role == AsEmperor ? $", and the throne is {Pronoun.Hers(next)}" : "")}." : "";
+            string stood = $" {Cap(He(dead))} stood at {Counted.Figure(was)} toward you{(next != null ? $"; {call} stands at {Counted.Figure(now)}" : "")}.";
             var around = new List<MomentFace>();
-            if (next != null && theirs != null) around.Add(new MomentFace(next.Id, Join(role == AsEmperor ? (F(next) ? "Empress now" : "Emperor now") : "head of " + theirs.Name + " now", Kin(w, dead, next))));
+            if (next != null && theirs != null) around.Add(new MomentFace(next.Id, Join(role == AsEmperor ? (F(next) ? "Empress now" : "Emperor now") : "head of " + theirs.Name + " now", rel.Length > 0 ? rel : Kin(w, dead, next))));
             around.Add(new MomentFace(head.Id, "you"));
             string ofHouse = theirs != null ? " of " + theirs.Name : "";
             list.Add(new Moment(Fallen, "fallen:" + dead.Id, role == AsEmperor ? EmperorDies : GreatDies, "A death in the Reach", title,
@@ -103,22 +105,34 @@ public static partial class YearMoments
     public static string FallenWhy(World w, Character dead, Character? next, int was, int now, int role)
     {
         string seat = role switch { AsEmperor => "the throne", AsConsul => "the ivory chair", AsConsulElect => "the benches", _ => $"{Pronoun.His(dead)} bench" };
-        string He_ = Cap(He(dead)), nextHe = next == null ? "" : Pronoun.He(next) != He(dead) && Pronoun.He(next) != "they" ? Cap(Pronoun.He(next)) : next.Name;
+        string name = next == null ? "" : Heir(w, dead, next) is { Length: > 0 } rel ? rel : next.Name, Name = Cap(name);   // "his son" where the two share a name (B5)
+        string He_ = Cap(He(dead)), nextHe = next == null ? "" : Pronoun.He(next) != He(dead) && Pronoun.He(next) != "they" ? Cap(Pronoun.He(next)) : Name;
         string said = next == null ? $"{He_} heard your name from {seat}. Nobody stands where {He(dead)} stood."
-            : was >= 10 && now <= -10 ? $"{He_} thought well of you from {seat}. {next.Name} does not."
+            : was >= 10 && now <= -10 ? $"{He_} thought well of you from {seat}. {Name} does not."
             : was >= 10 && now < 10 ? $"{He_} heard your name from {seat}. {nextHe} never has."
-            : was >= 10 ? $"{He_} thought well of you from {seat}, and so, it seems, does {next.Name}."
-            : was <= -10 && now > was + 10 ? $"{He_} never forgave you anything from {seat}. {next.Name} has nothing yet to forgive."
-            : was <= -10 ? $"{He_} did not like you, and left the dislike to {next.Name} with the rest."
-            : $"{He_} hardly knew your name. Nor does {next.Name}.";
+            : was >= 10 ? $"{He_} thought well of you from {seat}, and so, it seems, does {name}."
+            : was <= -10 && now > was + 10 ? $"{He_} never forgave you anything from {seat}. {Name} has nothing yet to forgive."
+            : was <= -10 ? $"{He_} did not like you, and left the dislike to {name} with the rest."
+            : $"{He_} hardly knew your name. Nor does {name}.";
         // the step of the start's aim that was this head's favour goes with them (Goals.FavourStep)
         if (role == AsEmperor && Goals.FavourStep(w) is { } step && was >= Goals.FavourAt && now < Goals.FavourAt) said += $" The favour you won is to be won again: {step} is undone.";
         return said;
     }
 
-    /// <summary>How the one after the dead stands to them, in a few words ("daughter"), or "heir".</summary>
+    /// <summary>How the one after the dead stands to them, in a few words ("his daughter"), or "".</summary>
     private static string Kin(World w, Character dead, Character next) =>
         Kinship.Of(w, dead, next) is { Length: > 5 } k && k.StartsWith("your ", StringComparison.Ordinal) ? Pronoun.His(dead) + " " + k[5..] : "";
+
+    /// <summary>What to call an heir who bears the dead's own name, so the dead does not seem to follow himself (newcomer, round 4, B5:
+    /// "Varro Quill / head of House Quill now · Varro Quill / consul · died at 73"): the kinship where the record has it ("his son"), else
+    /// "his kinsman" for one of the same house, else "the younger" or "the elder". "" where the names differ: the name says who.</summary>
+    public static string Heir(World w, Character dead, Character next)
+    {
+        if (next.Id == dead.Id || !string.Equals(next.Name, dead.Name, StringComparison.Ordinal)) return "";
+        if (Kin(w, dead, next) is { Length: > 0 } kin) return kin;
+        if (next.HouseId == dead.HouseId) return Pronoun.His(dead) + (F(next) ? " kinswoman" : " kinsman");
+        return next.Age <= dead.Age ? "the younger " + next.Name : "the elder " + next.Name;
+    }
 
     /// <summary>Where a death stands in the chronicle: the order the deeds of a year happened in (B-03).</summary>
     private static int DiedSeq(World w, Character dead)
@@ -160,7 +174,7 @@ public static partial class YearMoments
         string why = displaced != null
             ? $"{Cap(Counted.Word(houses))} {(houses == 1 ? "house looks" : "houses look")} to you now. One of them used to be looked to."
             : $"{Cap(Counted.Word(houses))} {(houses == 1 ? "house looks" : "houses look")} to you now, and the bench will vote as you lead it.";
-        var around = new List<MomentFace>(); if (was != null && displaced != null) around.Add(new MomentFace(was.Id, $"head of {displaced.Name} · led it until now"));
+        var around = new List<MomentFace>(); if (was != null && displaced != null) around.Add(new MomentFace(was.Id, $"head of {displaced.Name}, which led it until now"));   // the house led it: its head now may not have (round 4, dynast I20)
         list.Add(new Moment(BenchLed, "bench_led:" + bench.Id + ":" + year, BenchWon, "The bench", $"You lead {bench.Name}",
             text, "Take the lead", "columns",
             new[] { new MomentFace(head.Id, $"you · leader of {bench.Name}") }, around, displaced?.Id ?? "",

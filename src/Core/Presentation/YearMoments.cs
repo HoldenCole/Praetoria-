@@ -107,7 +107,13 @@ public static partial class YearMoments
     /// in the close family, war declared on the house, the great seat or the last world lost. Anything lighter (a birth, a wedding, coming of
     /// age, a battle, a charge) is a notice in the corner and a line in the year in brief: the game does not stop the player for it.</summary>
     public const int CardAt = LastWorldLost;   // not WarDeclared, which left the great seat and the last world lost as lines (docs/PERSONA_PLAYTEST.md, D2)
-    public static List<Moment> Cards(World w, ContentDatabase content) => InDeedOrder(For(w, content).Where(m => m.Weight >= CardAt).Take(MaxCards).ToList());
+    public static List<Moment> Cards(World w, ContentDatabase content) => FamilyFirst(InDeedOrder(For(w, content).Where(m => m.Weight >= CardAt).Take(MaxCards).ToList()));
+
+    /// <summary>The family's cards before the rest (round 4, dynast C8: "Vera's death came second, behind the death of a consul who hardly
+    /// knew your name"): the seat passing, then a death in the family or among those the head mourns with, then the others, each part
+    /// in the order <see cref="InDeedOrder"/> gave it.</summary>
+    public static List<Moment> FamilyFirst(List<Moment> cards) =>
+        cards.OrderBy(m => m.Kind == Succession ? 0 : m.Kind is Death or Mourned ? 1 : 2).ToList();
 
     /// <summary>The cards of a year in the order their deeds happened (the persona loop, round 2, B-03: "the vengeance was shown before the
     /// murder it avenged"): those whose deed the chronicle dates (<see cref="Moment.Seq"/>) take the places they hold among the heaviest in the

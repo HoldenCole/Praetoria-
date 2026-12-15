@@ -248,7 +248,10 @@ public static class Alerts
         if (me.Health < LifeSystem.Sound) Add(Health, Danger, me.Health < LifeSystem.Frail ? "Your health is failing" : "You are ailing", Physicians);
         if (me.Flags.Contains(LifeSystem.IllChar)) Add(Health, Danger, "You are ill", Physicians);
         if (w.HasFlag(WealthSystem.DebtFlag)) Add(Money, Danger, "One of the house is in debt", "house:purse");
-        foreach (var pe in house.Petitions.Where(pe => w.Char(pe.PersonId) is { Alive: true })) Add(Household, Decision, $"{w.Char(pe.PersonId)?.Name} asks for a place in your household", Asks(Questions.Door + ":" + pe.PersonId, "house:household"));
+        // with how long they wait: one who goes unanswered goes, and says so only then (round 4, veteran C13: "waited 2 years for an answer
+        // and has gone", of a request never seen)
+        foreach (var pe in house.Petitions) if (w.Char(pe.PersonId) is { Alive: true } asker)
+            Add(Household, Decision, $"{asker.Name} asks for a place in your household, {(pe.Since + HouseholdSystem.PetitionYears <= w.Turn ? $"and this is the last year {Pronoun.He(asker)} will wait" : $"and will wait to the end of year {pe.Since + HouseholdSystem.PetitionYears}")}", Asks(Questions.Door + ":" + pe.PersonId, "house:household"));
         if (house.Duties.Any(du => w.Char(du.HolderId)?.Flags.Contains(HouseholdSystem.SkimmingChar) == true)) Add(Household, Danger, "The steward's accounts do not add up", "house:council");
         if (house.Court.Any(r => r.UnpaidYears > 0)) Add(Household, Danger, "The household's wages are unpaid", "house:court");
         if (w.MarriageOf(w.ProtagonistId) is { Estranged: true }) Add(Family, Danger, "You and your spouse live apart", "dynasty:marriages");

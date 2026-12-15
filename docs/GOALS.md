@@ -43,7 +43,9 @@ Added 2026-12-05 (docs/QOL_PLAYTEST.md, item 19). Two long games found the plate
 over, and a new head with nothing but a private ambition. Now, in the spirit of Imperator's missions, once the start's own goal
 is over (met, or its head dead) each head is given an aim fitting the house as it stands, chosen as a year ends and shown from
 the next ("Your aim · new this year", then "year 2 of it"); when one is met the plate says so for a year ("Mend the house's
-money: done.") and the next is given. A start without a goal of its own (a character of one's own) gives its heads aims from
+money: done.") and the next is given. The year the start's goal or an aim is met is a moment of that year, a card after End Year
+as the head's own ambition won is ("The house's aim", "Win a seat in the Senate: it is done."; `YearMoments.Real.cs`, `AimMet`;
+round 4, politician W5: the start's goal left the plate on enrolment with no word), not in a year the seat passed. A start without a goal of its own (a character of one's own) gives its heads aims from
 the second generation, the first following the ambition as before. Which aim is read in this order, the first that fits and that
 this head has not met:
 

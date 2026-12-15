@@ -232,6 +232,12 @@ is either grave or the answer to something the player has just done. So:
   the browser as `praetoria.brief.every` = "1") brings it back each year.
 - The answers the game waits on (docs/EVENTS.md, "Answers the game waits on") stand in the year's list with their deadline and
   their alert, and open only when the player opens them.
+- **What a newcomer never finds is pointed at once** (the persona loop, round 4, newcomer C11, C16, D16; `YearInBrief.Pointers.cs`):
+  one line in the year in brief of the first year each matters, and never again in that game. The council, when all six posts are
+  still empty after the first year and one of the house could take one ("The council's six posts are all empty ...", to House,
+  Council); a tutor, from the second year, for the house's child of an age to learn with none paid and no court tutor (the heir
+  first; to Dynasty, Upbringing); idle money, the first year the Ledger's own note on it holds (`MoneyTrap.Idle`; to the Exchange's
+  ventures). The year office duties wait on is not pointed at: their alert already stands ("Duties this year").
 
 ## Alerts by kind (2026-12-05)
 
@@ -262,7 +268,9 @@ after End Year comes in this order, each waiting for the one before it to close:
    Enter or Esc closes it.
 2. **The year's moments** (`MomentCard`; Core's `YearMoments.Cards`): the grave moments of the year just ended for the
    player's line (weight `CardAt` or more: a death in the close family, war declared on the house, the seat or the last world
-   lost), a death in the main line first, one card at a time and three at most a year, the seat passing counted among them.
+   lost), one card at a time and three at most a year, the seat passing counted among them. The seat passing comes first, then a
+   death in the family or one the head mourns with, then the rest (`YearMoments.FamilyFirst`; round 4, dynast C8: a sister's death
+   came second, behind a consul who hardly knew the head's name).
    Lighter moments are not cards (see "Quiet by default"). The kinds: a death of the head, the spouse, the heir, a child, a parent or a sibling; a birth to the head,
    a child of the head or the heir; a wedding of the head or a child; a child or the heir come of age; a war declared on
    the house; a siege laid on one of its worlds; a world or the seat lost; a rank lost; a suit or a charge brought against
@@ -297,9 +305,14 @@ The persona playtest, round 1 (B-01 to B-14, B-17; docs/EVENTS.md, "The year's s
 - **A moment that waits is seen.** While a card stands unseen, the outliner's Reports open with "A moment waits" and its title
   (`[data-moment-waits]`), which brings it to the front and closes what was opened over it. End Year reads "See moment" and does
   the same, and nothing more: once the moments are seen End Year is End Year again, and the year ends only when it is pressed.
+  A card still waiting when the seat passes is made again for the new head, so "you" is the one who plays now (round 4, dynast B10).
 - **The brief's parts.** The Senate section holds its votes and "The count" under small headings of their own (`[data-brief-part]`),
   the house's own motions first and bold, each vote opening the chamber's record. A banner's sentence is not said again under its
-  section. In "The treasury over year N" the turn besides, the purse and the stores open with a chevron into their lines, which sum
+  section, unless other lines of the section lean on it: a death of the house stays at the head of the family's lines, above the
+  posts it left empty and the purse that came to the head (round 4, dynast I28). An office left by a death told in its own line
+  says what became of the office alone ("With Edric Thalen dead, the office of Admiral of the Reach falls vacant ..."), not the
+  death again in other words (W21: "consul-elect, died at 59" beside "died a Senior Consul"); one the head had a tie with whose
+  death is a card is not told again under The people (R6); and the count names a consul's chair nobody was chosen for (W42). In "The treasury over year N" the turn besides, the purse and the stores open with a chevron into their lines, which sum
   to the row (`[data-brief-besides]`, `[data-brief-purse-parts]`, `[data-brief-stock]`, `[data-brief-open]`).
 - **The plinth shows the year's close.** The goods strip at the head of the brief shows each good as the year closed and its
   change over that year, not the live top bar.
@@ -332,7 +345,8 @@ it, answer it, close the box) before the next could be opened from the list.
   the list says it again. It goes when the year ends or a save is loaded; Undo, which loads the year as it opened and does the other acts
   again, has each answer done again say what came of it afresh. A report answered before a save was loaded shows its answer and the way on.
 - **An act from another window** (`GameClient.ExecuteTold`: a duty done, a fleet laid up) still says what came of it in the box over the
-  game (`ConfirmBox`), now with the same chips and the chronicle's lines.
+  game (`ConfirmBox`), now with the same chips and the chronicle's lines. A new question asked (`GameClient.Ask`) puts that box away,
+  so it never comes back over another window once the question is answered (round 4, dynast B3, newcomer W22).
 
 Counted in a browser on The Old Lion (seed 1), the year after the first End Year, three reports (`tools/browser/answers.js count`, on the
 build before this work and after it): **10 clicks before, 8 after**, and the same by the keys (Enter, a digit, Enter). Before: close the
@@ -355,7 +369,9 @@ awaiting a plea, and the rest the table in docs/EVENTS.md lists. Each is now a r
   answering in the report or in the window is the same act, and what came of it stands in the window as for any answer. Answered in its
   own window instead, it leaves the list.
 - The alert for it opens its report (an alert's `Go` is `report:` and the question's key; `Index.Go`), and Enter's walk of the year opens
-  it as it opens a report. End Year's tooltip names each one whose time runs out with the year, and what comes of leaving it.
+  it as it opens a report. End Year's tooltip names each one whose time runs out with the year, and what comes of leaving it, and
+  each of the year's duties still waiting (the seat in the Senate, the desk, the office's charge: their alerts' lines), as a reminder
+  that never asks (round 4, veteran C6: the seat went unspent in a busy year and only the next brief said "Absent").
 - Undo takes an answer back as it takes a report's back: the year is loaded as it opened and the acts are done again, an answer to a
   question found again by its key. A save made in the middle of the year keeps the questions in their order, an answered one with what it
   said (`World.MidYear.Questions`).

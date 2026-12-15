@@ -342,7 +342,9 @@ public sealed class TurnController
 
         Presentation.TurnStages.End(World);
         Presentation.YearInBrief.Mark(World, _content); Presentation.PurseBook.Mark(World);   // where the treasury and the purse stand as the year opens, and how they moved over the last (the year in brief)
-        Presentation.YearInBrief.KeepAhead(World, World.Protagonist is { } h && World.House(h.HouseId) is { } m ? Presentation.YearAhead.For(World, _content.Holdings, _economy, _fleets, m, _content.Trade, _household) : null);   // the year ahead the brief prints, kept as it was (J-09)
+        var aheadOpen = World.Protagonist is { } h && World.House(h.HouseId) is { } m ? Presentation.YearAhead.For(World, _content.Holdings, _economy, _fleets, m, _content.Trade, _household) : null;
+        Presentation.YearInBrief.KeepAhead(World, aheadOpen);   // the year ahead the brief prints, kept as it was (J-09)
+        Presentation.YearInBrief.Point(World, aheadOpen);   // and a part of the game never found, pointed at once (round 4, newcomer C11, C16, D16)
         TreasuryTrend.Record(World);   // and the same figure year on year, for the warning before ruin: the treasury the top bar shows as each year opens, its income in (docs/PERSONA_PLAYTEST.md B9) — RNG-free
         Presentation.TheStart.Opened(World);   // and what the turn that opened year I brought, all told (E-10)
         World.NewsYearFrom = World.ActionFrom; World.ActionFrom = World.NewsSeq;   // the news of the year just ended, its months and its turn (the year in brief)
