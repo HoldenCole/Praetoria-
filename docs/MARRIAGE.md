@@ -88,7 +88,8 @@ customary dowry is 800 to 6,000 credits by the bride's house's rank and wealth. 
 weighed against what the house can raise as the wedding would pay it (the bride's own part, the head's purse where dowries are
 paid from it, then the treasury: `CourtshipSystem.DowryPays`), and a refusal says both sums: "the house cannot pay such a dowry:
 4,200 credits, and it can raise 3,700 of it now". A dowry paid short names every part and the treasury with what it held at the
-wedding, and a bride's empty purse is named as hers (round 4, the dynast, I17 and I24).
+wedding, and a bride's empty purse is named as hers (round 4, the dynast, I17 and I24). A suit for a hand of yours that the
+house cannot pay the dowry of shows no dowry chip beside its refusal, as leave to marry never did (round 4, the general, I12).
 
 A refusal costs 5 of the family's consent, and they answer once a year.
 

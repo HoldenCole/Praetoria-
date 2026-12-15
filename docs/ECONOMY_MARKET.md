@@ -851,6 +851,9 @@ The veteran's and the politician's play-throughs, round 4: figures a buyer acted
 - **A sell order with nothing held** says that what the worlds and ventures bring in comes into the stores after the orders run, and is
   sold as the next year ends (`StandingOrders.ComesLater`, C11). An order's figure on the Exchange is this year's, of what is held now.
 - **The spread and the laws of trade apart** (`TradeTerms.Line`): "a 10% spread, half of it on each side: you pay 10% over the market's
-  price (your spread +5%, the laws of trade +5%)" (I14).
+  price (your spread +5%, then the laws of trade +5%)" (I14).
+- **The laws of trade as one share** (`TradeTerms.BuyWorking`, `Says`): where more than one law moves a purchase, they are added into
+  one share and taken off the price with the spread on it, and the working says so: "220, +15% for your spread, then −18% by the laws of
+  trade together (−10% open lanes, −8% the aedile's edict)", which is the 208 paid (general I17: said one by one, they gave 213 or 209).
 - **A market for a house that has one** (`TradeTermsOf.Opens`): on the build list, a market, free port or Patronage Office says another
   adds nothing on the Exchange (I21).

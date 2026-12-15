@@ -484,7 +484,9 @@ public static class Questions
             bool wePay = kin.Sex == "female"; var pay = CourtshipSystem.DowryPays(w, s, CourtshipSystem.Customary); int dowry = pay.Due;
             var accept = new SettleSuitCommand(me.Id, s.Id, SettleSuitCommand.Propose, CourtshipSystem.Customary, "");
             var acceptItems = new List<StakeItem> { new("marriage", "marriage", 1, you ? "weds you" : "weds " + kin.Name, (you ? "You wed " : kin.Name + " weds ") + suitor.Name, true, PersonId: suitor.Id) };
-            if (dowry > 0 && DowryChip(house, pay, wePay) is { } chip) acceptItems.Add(chip);
+            // the dowry's chip only where the suit can be accepted: a house that cannot pay such a dowry is not shown paying part of it
+            // (round 4, the general, I12: "the house cannot pay such a dowry" beside "−1,800 credits"), as leave given shows it (Gives)
+            if (ok && dowry > 0 && DowryChip(house, pay, wePay) is { } chip) acceptItems.Add(chip);
             string? acceptNo = accept.Refusal(ctx) ?? (ok ? null : Cap(why));
             string? unwilling = !you && s.Favour < 25 ? $"{First(kin)} does not want this match, and will hold it against you" : null;
             var refuse = new SettleSuitCommand(me.Id, s.Id, SettleSuitCommand.Refuse);

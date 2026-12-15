@@ -810,7 +810,7 @@ The battle window opens: three rounds, a card each round" OnClick='() => OnGo.In
                             /* lay up: the hulls kept and the crews paid off, for a part of the keep (docs/MILITARY.md, "Laid up") */
                             bool laidUp = fleet.LaidUp; var lay = new LayUpFleetCommand(pid, f.Id, !laidUp, fs); string? layNo = lay.Refusal(G.Ctx); var (keepNow, keepLaid) = lay.Keep(w); string layTitle = fleet.Name + (laidUp ? " is back in commission" : " is laid up"), layChose = laidUp ? "Put it back in commission" : "Lay it up";
                             <Plate Label="@(laidUp ? "Recommission" : "Lay up")" Small="true" Icon="wooden-chair" Class="@(laidUp ? "lit" : "")" Locked="@(layNo != null)" Disabled="@(layNo != null)" ShowNeed="false" Need="@Cap(layNo ?? "")" data-layup="@f.Id"
-                                   Tip="@(laidUp ? $"[wooden-chair] Laid up: recommission\nPut it back in commission: it may sail again and is counted in your strength, costs {SavedSays(keepNow)} a year and burns fuel again. Its crews are new to it: it starts with no readiness and gains {c.Fleets.ReadinessRecovery} a year at anchor. One treasury action." : $"[wooden-chair] Lay it up here\nThe {Counted.Hulls(fleet.Strength)} {Counted.Are(fleet.Strength)} kept and the crews paid off. It costs {SavedSays(keepLaid)} a year in place of {SavedSays(keepNow)}, and burns no fuel. While it lies there it has no readiness, takes no order to sail, drill or detach, and is not counted in your strength; if it is attacked it fights at half weight. It can be put back in commission in any year. One treasury action. Nothing is broken up.")"
+                                   Tip="@(laidUp ? $"[wooden-chair] Laid up: recommission\nPut it back in commission: it may sail again and is counted in your strength, costs {SavedSays(keepNow)} a year and burns fuel again. Its crews are new to it: it starts with no readiness and gains {c.Fleets.ReadinessRecovery} a year at anchor. One treasury action." : $"[wooden-chair] Lay it up here\nThe {Counted.Hulls(fleet.Strength)} {Counted.Are(fleet.Strength)} kept and the crews paid off. {LaidKeepSays(keepNow, keepLaid)} While it lies there it has no readiness, takes no order to sail, drill or detach, and is not counted in your strength; if it is attacked it fights at half weight. It can be put back in commission in any year. One treasury action. Nothing is broken up.")"
                                    OnClick="() => G.ExecuteTold(lay, layTitle, layChose)" />
                         }
                         <span class="mf-more">
@@ -1023,6 +1023,12 @@ The battle window opens: three rounds, a card each round" OnClick='() => OnGo.In
         string pid = G.World!.ProtagonistId;
         G.Ask($"Call {fleetName} back from {employerName}?", $"The contract is broken: {employerName}'s head thinks {MercenarySystem.BreakRegard} the worse of you, and your house is thought the less of (legitimacy −{MercenarySystem.BreakLegitimacy}). The company is yours again at once and sails for home.", "Call it back", () => G.Execute(new RecallHiredFleetCommand(pid, fleetId)));
     }
+    /// <summary>What laying a fleet up does to its keep, said as it falls: a keep so small that its quarter, rounded up, is the whole of it
+    /// is said to stay as it is (round 4, the general, I7: "It costs 100 credits a year in place of 100 credits").</summary>
+    private static string LaidKeepSays(Praetoria.Core.State.Resources now, Praetoria.Core.State.Resources laid) =>
+        Praetoria.Core.State.Resource.All.All(k => now.Get(k) == laid.Get(k)) && now.Coin == laid.Coin
+            ? $"Its keep stays at {SavedSays(now)} a year: the caretakers' part of so small a keep, rounded up to the hundred, is the whole of it. It burns no fuel."
+            : $"It costs {SavedSays(laid)} a year in place of {SavedSays(now)}, and burns no fuel.";
     private static string SavedSays(Praetoria.Core.State.Resources r)
     { var parts = Praetoria.Core.State.Resource.All.Where(k => r.Get(k) != 0).Select(k => Money.Of(k, r.Get(k)) + " " + Praetoria.Core.State.Resource.Label(k)).ToList(); return parts.Count == 0 ? "nothing" : string.Join(" and ", parts); }
     [Parameter] public EventCallback<string> OnGo { get; set; }

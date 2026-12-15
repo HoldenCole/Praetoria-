@@ -13,7 +13,9 @@ namespace Praetoria.Tests;
 /// sell order with nothing held; "four-fifths (700 of 900)"; a spread that was half the laws of trade; an order's yearly figure from a
 /// stock it would not hold again; an estate's +40 and the confirm's +20; a house "richest" by no named measure; the hire of men nobody
 /// explained; a stake's payback of the venture's whole cost; a pool of actions for a house with no fleet; the
-/// aedile's works of your own; and a market offered to a house that had one.</summary>
+/// aedile's works of your own; a market offered to a house that had one; and, from the war-gamer, the laws of trade said one by one so
+/// that their parts never gave the price paid, a dowry chip beside "cannot pay such a dowry", a laid-up keep "100 in place of 100", and a
+/// licence "where now it costs 3".</summary>
 public class R4NumbersPolTests
 {
     private static readonly string Root = ContentLocator.FindContentDir();
@@ -129,7 +131,7 @@ public class R4NumbersPolTests
     public void The_terms_say_the_spread_and_the_laws_of_trade_apart()
     {
         var tt = new TradeTerms(10, 5, new[] { new TariffPart("Protective tariffs", 5, "") }, true, "your market", "", false);
-        Assert.Equal("You trade through your own market, at a 10% spread, half of it on each side: you pay 10% over the market's price (your spread +5%, the laws of trade +5%) and get 5% under it.", tt.Line("through your own market"));
+        Assert.Equal("You trade through your own market, at a 10% spread, half of it on each side: you pay 10% over the market's price (your spread +5%, then the laws of trade +5%) and get 5% under it.", tt.Line("through your own market"));
         var plain = new TradeTerms(10, 0, Array.Empty<TariffPart>(), true, "your market", "", false);
         Assert.Equal("You trade through your own market, at a 10% spread, half of it on each side: you pay 5% over the market's price and get 5% under it.", plain.Line("through your own market"));
     }
@@ -178,5 +180,51 @@ public class R4NumbersPolTests
         Assert.Equal("it takes 600 credits of your own, and your purse holds 200: the House window's Wealth tab moves coin from the treasury into it", LadderSystem.OwnFundsSays(w, me, 6));
         Assert.Contains("only seizing a rank or the throne by force, or an answer that asks for one", Razor("TopBar"));
         Assert.Contains("under the option in force", Razor("LawsScreen"));   // the estate's +40 beside the confirm's +20
+    }
+
+    // ---------------- the war-gamer's nits: the laws of trade, a dowry, a laid-up keep, a licence ----------------
+
+    [Fact]
+    public void The_laws_of_trade_are_said_as_the_one_share_they_are_so_the_working_gives_the_price_paid()
+    {
+        var parts = new[] { new TariffPart("Open lanes", -10, ""), new TariffPart("The aedile's edict", -8, "") };
+        var tt = new TradeTerms(30, -18, parts, false, "", "", false);
+        Assert.Equal("220, +15% for your spread, then −18% by the laws of trade together (−10% open lanes, −8% the aedile's edict)", tt.BuyWorking(2.2));
+        Assert.Equal("208", Money.Show(2.204 * tt.BuyFactor));   // 220 and its spread, less the 18 together: the 208 paid, not 213 or 209
+        Assert.Contains("then 18% less by the laws of trade together", tt.Says());
+        Assert.Contains("(your spread +15%, then the laws of trade −18%)", tt.Line("through the caravaneers"));
+        var one = new TradeTerms(30, -10, new[] { parts[0] }, false, "", "", false);
+        Assert.Equal("220, +15% for your spread, −10% open lanes", one.BuyWorking(2.2));
+    }
+
+    [Fact]
+    public void A_suit_the_house_cannot_pay_the_dowry_of_shows_no_dowry_paid()
+    {
+        var (w, tc, house, me) = Start(); me.Age = Math.Min(me.Age, 45); me.Health = 100;
+        var theirs = w.Houses.Values.Where(h => h.Id != house.Id && !World.Outsider(h.Id) && Economy.HeadOf(w, h) != null).OrderBy(h => h.Id, StringComparer.Ordinal).First();
+        var suitor = new Character { Id = "suitor_g", Name = "Test Suitor", HouseId = theirs.Id, Age = 26, Sex = "male" }; w.Characters[suitor.Id] = suitor; theirs.Members.Add(suitor.Id);
+        var kin = new Character { Id = "kin_g", Name = "Test Kin", HouseId = house.Id, Age = 22, Sex = "female" }; w.Characters[kin.Id] = kin; house.Members.Add(kin.Id);
+        Assert.True(CourtshipSystem.Intercept(w, suitor, kin));
+        var s = w.Courtships.Single(x => x.SuitorId == suitor.Id && x.TargetId == kin.Id); Assert.True(s.DowrySum > 1);
+        me.Purse = 0; house.Treasury.Credits = s.DowrySum - 1;   // it can raise all but a hundred of it
+        var pay = CourtshipSystem.DowryPays(w, s, CourtshipSystem.Customary); Assert.True(pay.Short); Assert.True(pay.Treasury > 0);
+        var accept = tc.QuestionOf(Questions.Suitor + ":" + s.Id)!.Question!.Answers.Single(a => a.Id == "accept");
+        Assert.StartsWith("The house cannot pay such a dowry", accept.Refusal);
+        Assert.DoesNotContain(accept.Items, i => i.Kind == "resource:credits");   // no "−1,800 credits" beside "cannot pay"
+        house.Treasury.Credits = s.DowrySum + 10;
+        Assert.Contains(tc.QuestionOf(Questions.Suitor + ":" + s.Id)!.Question!.Answers.Single(a => a.Id == "accept").Items, i => i.Kind == "resource:credits");
+    }
+
+    [Fact]
+    public void A_keep_that_laying_up_leaves_as_it_was_is_said_to_stay_and_the_licence_names_its_measure()
+    {
+        string mil = Razor("MilitaryScreen");
+        Assert.Contains("{LaidKeepSays(keepNow, keepLaid)}", mil);
+        Assert.Contains("Its keep stays at {SavedSays(now)} a year", mil);
+        Assert.DoesNotContain("It costs {SavedSays(keepLaid)} a year in place of {SavedSays(keepNow)}, and burns no fuel. While", mil);
+        var (w, _, house, _) = Start();
+        var hc = Content.Policies.Law("hired_companies")!;
+        string says = SenateActs.ToHouse(w, house, hc.DefaultOption, hc.Option("licensed")!, Content.Offices);
+        Assert.Contains($"where now it costs {MercenarySystem.Legitimacy} legitimacy", says);
     }
 }

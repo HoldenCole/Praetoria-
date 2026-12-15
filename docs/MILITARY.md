@@ -72,7 +72,8 @@ to cut a fleet's cost was to pay hulls off: they were broken up for a quarter of
 A fleet lying at a world or station of its house may be **laid up** (`LayUpFleetCommand`, one treasury action): the
 hulls are kept and the crews paid off. While it is laid up (`Fleet.LaidUp`):
 
-- it costs 25 in a hundred of its keep (`FleetRules.LaidUpUpkeepPct`), rounded up, so never nothing;
+- it costs 25 in a hundred of its keep (`FleetRules.LaidUpUpkeepPct`), rounded up, so never nothing; where that is the whole
+  keep (a corvette's or a frigate's hundred), the Lay up plate says the keep stays as it is and only the fuel is saved (round 4, I7);
 - it burns no helium-3, and its hulls are not in the house's fuel bill;
 - it has no readiness and gains none;
 - it takes no order that needs crews: to sail, to go beyond the Reach, to be hired out, to drill, to refit, to detach

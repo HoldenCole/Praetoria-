@@ -32,15 +32,20 @@ public sealed record TradeTerms(int SpreadPct, int Raw, IReadOnlyList<TariffPart
     /// <summary>The headline figure: "+4% · −15%".</summary>
     public string Short => $"{Sg(BuyPct)}% · {Sg(SellPct)}%";
 
-    /// <summary>The working of the price to buy, from the market's price: "784, +15% for your spread, −10% free trade (your tariffs law)".</summary>
+    /// <summary>The working of the price to buy, from the market's price: "784, +15% for your spread, −10% free trade (your tariffs law)".
+    /// Where more than one law of trade moves it, they are one share together, taken off the price with the spread on it, and said so:
+    /// "220, +15% for your spread, then −18% by the laws of trade together (−10% open lanes, −8% the aedile's edict)" (round 4, the
+    /// general, I17: the parts said one by one gave 213 added or 209 taken in turn, never the 208 paid).</summary>
     public string BuyWorking(double price)
     {
         var bits = new List<string> { Money.Show(price), $"+{Pct(Half)}% for your spread" };
-        foreach (var p in Parts) bits.Add($"{Sg(p.Pct)}% {Low(p.Name)}{(p.Why.Length > 0 ? $" ({p.Why})" : "")}");
+        if (Parts.Count > 1) bits.Add($"then {Sg(Raw)}% by the laws of trade together ({string.Join(", ", Parts.Select(PartSays))})");
+        else foreach (var p in Parts) bits.Add(PartSays(p));
         if (Raw != 0 && Tariff <= 0.1 + 1e-9) bits.Add("the law never takes more than nine tenths off");
         if (Clamped) bits.Add("held at what you would get, as the merchants do not sell for less than they buy");
         return string.Join(", ", bits);
     }
+    private static string PartSays(TariffPart p) => $"{Sg(p.Pct)}% {Low(p.Name)}{(p.Why.Length > 0 ? $" ({p.Why})" : "")}";
     /// <summary>The working of the price to sell: "784, −15% for your spread".</summary>
     public string SellWorking(double price) => $"{Money.Show(price)}, −{Pct(Half)}% for your spread";
 
@@ -48,7 +53,8 @@ public sealed record TradeTerms(int SpreadPct, int Raw, IReadOnlyList<TariffPart
     public string Says()
     {
         if (Embargoed) return "The Senate's embargo closes the exchanges to your house: nothing is bought or sold until it lifts.";
-        string laws = Parts.Count == 0 ? "" : ", then " + string.Join(", then ", Parts.Select(p => $"{Math.Abs(p.Pct)}% {(p.Pct < 0 ? "less" : "more")} by {Low(p.Name)}{(p.Why.Length > 0 ? $" ({p.Why})" : "")}"));
+        string laws = Parts.Count == 0 ? "" : Parts.Count == 1 ? $", then {LessOrMore(Parts[0].Pct)} by {Low(Parts[0].Name)}{(Parts[0].Why.Length > 0 ? $" ({Parts[0].Why})" : "")}"
+            : $", then {LessOrMore(Raw)} by the laws of trade together ({string.Join(", ", Parts.Select(PartSays))})";
         string pay = $"You pay the market's price, {Pct(Half)}% more for your spread{laws}: {Sg(BuyPct)}% on the market's price in all"
             + (Clamped ? ", which is what you would get for one: the law takes off more than your spread adds, and the merchants do not sell for less than they buy" : "") + ".";
         string get = $" You get the market's price, {Pct(Half)}% less for your spread: {Sg(SellPct)}%. The law of trade falls on buying only.";
@@ -57,14 +63,16 @@ public sealed record TradeTerms(int SpreadPct, int Raw, IReadOnlyList<TariffPart
 
     /// <summary>The house's terms for the Exchange's opening line: what it pays and gets against the market's price, with the half of the
     /// spread and the laws of trade apart where both move a purchase (round 4, the veteran, I14: "a 10% spread: you pay 10% over", of which
-    /// the spread was 5% and the laws of trade the rest).</summary>
+    /// the spread was 5% and the laws of trade the rest). The laws of trade are their own share, taken off the price with the spread on it,
+    /// as the working of a purchase says (round 4, the general, I17), and the merchants' floor is named where it holds the price.</summary>
     public string Line(string terms)
     {
         if (Embargoed) return "";
-        int half = (int)Math.Round(Half * 100, MidpointRounding.AwayFromZero), law = BuyPct - half;
+        int half = (int)Math.Round(Half * 100, MidpointRounding.AwayFromZero), law = TariffPct;
         return $"You trade {terms}, at a {SpreadPct}% spread, half of it on each side: you pay {Over(BuyPct)} the market's price"
-            + (law != 0 ? $" (your spread {Sg(half)}%, the laws of trade {Sg(law)}%)" : "") + $" and get {Over(SellPct)} it.";
+            + (law != 0 ? $" (your spread {Sg(half)}%, then the laws of trade {Sg(law)}%{(Clamped ? ", held at what you would get" : "")})" : "") + $" and get {Over(SellPct)} it.";
     }
+    private static string LessOrMore(int pct) => $"{Math.Abs(pct)}% {(pct < 0 ? "less" : "more")}";
     private static string Over(int pct) => pct == 0 ? "the whole of" : pct > 0 ? $"{pct}% over" : $"{-pct}% under";
     /// <summary>Where the house's narrow spread comes from, or how it could have one, in a line.</summary>
     public string Terms => OwnMarket ? $"Your own market ({Through}): a {SpreadPct}% spread." : $"Through the caravaneers: a {SpreadPct}% spread. {Narrow}";

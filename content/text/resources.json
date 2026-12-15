@@ -3,7 +3,7 @@
     {
       "id": "dry_tanks",
       "title": "Dry Tanks",
-      "body": "The admiral's report is one line long, and the admiral gives it standing. “The tanks are dry,” the admiral says. “Not low. Dry.” The ramscoops that fed the fleet are another house's, and the broker on the Exchange wants a broker's price. Out in the roads every hull of {self.house} rides at anchor, lanterns lit and guns cold, while the lanes go on without it. In the port the merchantmen are fuelled to the brim. “They have plenty,” the admiral adds, “if anyone were to ask them.”",
+      "body": "The admiral's report is one line long, and the admiral gives it standing. “The tanks are dry,” the admiral says. “Not low. Dry.” The ramscoops that fed the fleet are another house's, and a broker on the Exchange has four tanks to sell at once, for cash down. Out in the roads every hull of {self.house} rides at anchor, lanterns lit and guns cold, while the lanes go on without it. In the port the merchantmen are fuelled to the brim. “They have plenty,” the admiral adds, “if anyone were to ask them.”",
       "choices": {
         "buy_dear": "Pay the broker. Eighteen hundred credits for four tanks, and the fleet sails.",
         "strip_the_merchantmen": "Requisition the merchantmen's fuel. Two tanks, and a harbour that remembers who took them.",

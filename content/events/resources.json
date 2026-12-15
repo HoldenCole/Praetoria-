@@ -7,7 +7,7 @@
       "choices": [
         { "id": "buy_dear", "requires": [ { "type": "resource", "resource": "credits", "op": "gte", "value": 18 } ],
           "effects": [ { "type": "adjustResource", "resource": "credits", "delta": -18 }, { "type": "adjustResource", "resource": "helium3", "delta": 4 },
-            { "type": "log", "text": "{self.name} paid a broker's price for four tanks of helium-3. The fleet sailed on the morning tide; the ledger did not." } ] },
+            { "type": "log", "text": "{self.name} paid a broker eighteen hundred credits, cash down, for four tanks of helium-3. The fleet sailed on the morning tide." } ] },
         { "id": "strip_the_merchantmen", "effects": [ { "type": "adjustResource", "resource": "helium3", "delta": 2 }, { "type": "adjustCounter", "key": "unrest", "delta": 2 }, { "type": "adjustResource", "resource": "credits", "delta": -2 },
             { "type": "log", "text": "{self.name} requisitioned the fuel of every merchantman in port. Two tanks for the navy, and a harbour that remembers who took them." } ] },
         { "id": "ride_at_anchor", "effects": [ { "type": "adjustCounter", "key": "legitimacy", "delta": -1 },
