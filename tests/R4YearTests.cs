@@ -123,15 +123,21 @@ public class R4YearTests
         Assert.Contains($"{(she ? "Her" : "His")} son, {son.Name}, leads {foe.Name} now.", card.Text);
         Assert.Contains($"; {his} son stands at", card.Text);
         Assert.DoesNotContain($"{son.Name} leads", card.Text); Assert.DoesNotContain("Nor does " + son.Name, card.Why);
-        Assert.EndsWith($"Nor does {his} son.", YearMoments.FallenWhy(w, dead, son, 0, 0, YearMoments.AsConsul));
+        // one of the three ways of saying that neither knew you (round 4, repeats), each naming the heir as the dead's son
+        void Neither(string heir)
+        {
+            string said = YearMoments.FallenWhy(w, dead, son, 0, 0, YearMoments.AsConsul);
+            Assert.Contains(new[] { $"Nor does {heir}.", $"and {heir} has no more reason to think of you.", $"and nor has {heir}." }, e => said.EndsWith(e, StringComparison.Ordinal));
+        }
+        Neither(his + " son");
         Assert.Contains($"{(she ? "Her" : "His")} son does not.", YearMoments.FallenWhy(w, dead, son, 20, -20, YearMoments.AsConsul));
         // the record has no parents for him: one of the same house is the dead's kinsman; one of another name is named, as before
         son.FatherId = ""; son.MotherId = "";
         Assert.Equal(his + " kinsman", YearMoments.Heir(w, dead, son));
-        Assert.EndsWith($"Nor does {his} kinsman.", YearMoments.FallenWhy(w, dead, son, 0, 0, YearMoments.AsConsul));
+        Neither(his + " kinsman");
         son.Name = "Other " + dead.Name;
         Assert.Equal("", YearMoments.Heir(w, dead, son));
-        Assert.EndsWith($"Nor does {son.Name}.", YearMoments.FallenWhy(w, dead, son, 0, 0, YearMoments.AsConsul));
+        Neither(son.Name);
     }
 
     // ---------------- newcomer C11, C16, D16: a part never found, pointed at once ----------------
