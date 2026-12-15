@@ -57,7 +57,7 @@ public static partial class YearMoments
             string of = w.House(dead.HouseId) is { } theirs && theirs.Id != house.Id ? " of " + theirs.Name : "";
             string why = $"{close}, and not only as your {Pronoun.Spouse(head)}'s {rel}: you will miss {Him(dead)} more than you have said. {grief?.Says ?? ""}".TrimEnd();
             list.Add(new Moment(Mourned, "mourned:" + dead.Id, InLawMourned, "In mourning", $"{first} has lost {Pronoun.His(spouse)} {rel}",
-                $"{dead.Name}{of}{(tie.Length > 0 ? ", " + tie + "," : "")} died at {dead.Age}.", $"Go to {Him(spouse)}", "candle-light",
+                $"{dead.Name}{of}{(tie.Length > 0 ? ", " + tie + "," : "")} died at {dead.Age}.", $"Mourn with {Him(spouse)}", "candle-light",
                 new[] { new MomentFace(dead.Id, Join(tie, $"died at {dead.Age}")) }, new[] { new MomentFace(spouse.Id, Tie(w, head, spouse)), new MomentFace(head.Id, "you") },
                 dead.HouseId != house.Id ? dead.HouseId : "",
                 dead.Id, YearInBrief.Family, "info", told.Length > 0 ? told : $"{dead.Name}{of} died at {dead.Age}.", "dynasty:tree:" + spouse.Id)

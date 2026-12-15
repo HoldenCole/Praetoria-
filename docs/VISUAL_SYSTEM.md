@@ -860,8 +860,10 @@ code-drawn faces are not shown anywhere again. The owner chooses between two (do
   newborn, those at the bier at each side of the dead, each named with their tie to you ("you", "your wife", "your son's
   wife"); where the other side has no face, its arms as a seal; one line of prose in Alegreya 18.5px on a soft band between
   two gilt hairlines, with a red hairline under it for ill news (rule 4: red on rims, never on the words); and one gold plate
-  whose verb fits the moment ("Mourn him", "Welcome her", "Raise a glass", "Mark the day", "To arms", "Bear it", "Make
-  ready"), with "1 of 2" beside it when there are more. At most three a year, by weight, a death in the main line first; the
+  whose words fit the moment ("Mourn him", "Welcome her", "Raise a glass", "Mark the day", "War, then", "Bear it", "Until
+  the hearing"), with "1 of 2" beside it when there are more. The plate only closes the card, so its words acknowledge the moment
+  and never read as an order that nothing carries out (round 4, general C3: "Double the guard" doubled no guard, "To arms" raised
+  no one; `R4YearTests`, `GeneralC3_TheMomentsPlates_AcknowledgeTheMoment_AndOrderNothing`). At most three a year, by weight, a death in the main line first; the
   rest stay lines. The year in brief opens with **the year's banner** (2026-12-05; `YearBrief.razor`, `.yb-banner` in
   `css/win/moment.css`): the greatest moment of the year, card or line, as one band across the window, its painting running
   under it and darkened to the left where the cast stands (the one it is about in a 64px plate, up to two around at 40px, or

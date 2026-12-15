@@ -296,7 +296,7 @@ The persona playtest, round 1 (B-01 to B-14, B-17; docs/EVENTS.md, "The year's s
   moment's card again over the brief, and closing that card comes back to the brief (`Index.razor`, `_replay`).
 - **A moment that waits is seen.** While a card stands unseen, the outliner's Reports open with "A moment waits" and its title
   (`[data-moment-waits]`), which brings it to the front and closes what was opened over it. End Year reads "See moment" and does
-  the same; the year ends once the moment has been seen.
+  the same, and nothing more: once the moments are seen End Year is End Year again, and the year ends only when it is pressed.
 - **The brief's parts.** The Senate section holds its votes and "The count" under small headings of their own (`[data-brief-part]`),
   the house's own motions first and bold, each vote opening the chamber's record. A banner's sentence is not said again under its
   section. In "The treasury over year N" the turn besides, the purse and the stores open with a chevron into their lines, which sum
@@ -916,10 +916,13 @@ What the five playtesters found wrong with the layout, and what stands now.
   stands, never stacked over it; a moment raised over the year in brief waits for it too.
 - **A moment waits** (N-11). While a moment of the year is unseen, End Year reads "See moment", with laurels for the hourglass and a
   glowing ring. Its tooltip says "A moment waits: see it", and pressing it brings the moment to the front, closing the profile, the
-  primer, the menu, the saves, the settings, a box, a report and an outcome over it. The card then says it holds the year
-  (`[data-moment-holds]`, round 3, paradox 34), and once the last card is closed the year goes on to its end, as End Year was pressed
-  for, without the year in brief of the year before. The year ends once the moment has been seen. The
-  question "A moment of the year waits" is gone.
+  primer, the menu, the saves, the settings, a box, the shipyard, a battle (fought on later), a report and an outcome over it; the
+  year in brief waits for the last card. It shows the moments and never ends the year: once the last card is closed it opens onto
+  the year in brief as after End Year, a report it was brought over comes back only while it waits on an answer, and End Year is
+  End Year again (round 4, newcomer B1, general B1, dynast B2: closing the moment used to end a year nothing had been done in, and
+  round 3's "the year waits on this moment" line on the card is gone with it). The question "A moment of the year waits" is gone.
+  The card covers the whole screen and holds the keys, so in play a moment is put away only by its own plate, Enter or Esc; the
+  playtest driver (`tools/browser/driver.js`) names it as the front and will not click through it.
 - **Captions and chips** (N-16, N-17, N-19, N-20). A moment card's caption breaks only between its parts ("House Brannock · your enemy ·
   died at 62"). A result chip of nought is not drawn, and the overflow chip reads "3 more" in a dashed style of its own
   (`ChipLines.Shown`, `More`). An edict's effect has its word beside its glyph and "a year" after its figure where it recurs ("unrest

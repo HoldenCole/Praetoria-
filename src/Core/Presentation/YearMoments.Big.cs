@@ -58,7 +58,7 @@ public static partial class YearMoments
             if (actor != null) around.Add(new MomentFace(actor.Id, Join(foe != null && Economy.HeadOf(w, foe)?.Id == actor.Id ? "head of " + foe.Name : foe != null ? "of " + foe.Name : "", "sent the knife")));
             if (!you) around.Add(new MomentFace(head.Id, "you"));
             list.Add(new Moment(Knife, "knife:" + t.Id + ":" + k.ActorId + ":" + k.Year, weight, "A knife", title,
-                $"Someone tried to kill {(you ? "you" : t.Name)}, and failed. The trail leads to {whose}.{why}", "Double the guard", "knife",
+                $"Someone tried to kill {(you ? "you" : t.Name)}, and failed. The trail leads to {whose}.{why}", "Remember it", "knife",
                 new[] { new MomentFace(t.Id, you ? "you · unhurt" : Join(tie, "unhurt")) }, around, k.ActorHouseId,
                 // said where the house was told of it (an alert about the house that sent it), so the brief says it once
                 k.ActorHouseId, YearInBrief.Other, "warn", $"An attempt on {(you ? "your life" : t.Name)} failed, and the trail leads to {whose}.", "houses"));
@@ -343,7 +343,7 @@ public static partial class YearMoments
             string title = kind == WarWon ? $"The war with {foeName} is won" : kind == WarLost ? $"The war with {foeName} is lost" : $"Peace with {foeName}";
             string line = $"The war with {foeName} is over: {(kind == WarWon ? "won" : kind == WarLost ? "lost" : "neither side won it")}, {war.Score(house.Id)} to {war.Score(foeId)}.";
             list.Add(new Moment(kind, "war_over:" + foeId + ":" + war.Since, fought ? WarEnded : WarUnfought, kind == WarWon ? "Victory" : kind == WarLost ? "Defeat" : "Peace",
-                title, sum, kind == WarWon ? "Raise a glass" : kind == WarLost ? "Bear it" : "Stand down", kind == WarWon ? "trophy" : kind == WarLost ? "crossed-sabres" : "dove",
+                title, sum, kind == WarWon ? "Raise a glass" : kind == WarLost ? "Bear it" : "Peace, then", kind == WarWon ? "trophy" : kind == WarLost ? "crossed-sabres" : "dove",
                 Lead(foeHead, "head of " + foeName), new[] { new MomentFace(head.Id, "you") }, foe?.Id ?? "",
                 foeId, YearInBrief.War, kind == WarWon ? "good" : kind == WarLost ? "warn" : "info", line, WarLedger.Target)
             {

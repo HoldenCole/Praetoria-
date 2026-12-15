@@ -242,7 +242,7 @@ public static partial class YearMoments
             var theirs = ours == a ? b : a; bool you = ours.Id == head.Id;
             var listed = a.HouseId == house.Id ? a : b;   // the one the year in brief's line is about
             string of = theirs.HouseId != house.Id && w.House(theirs.HouseId) is { } th ? " of " + th.Name : "";
-            string terms = (m.Kind == CourtshipSystem.Love ? ", for love" : "") + (m.Dowry > 0 ? $", with a dowry of {Money.Credits(m.Dowry)} {(m.DowryFrom == house.Id ? "paid" : "received")}" : "");
+            string terms = (m.Kind == CourtshipSystem.Love ? ", for love" : "") + DowrySays(w, m, house.Id);
             var parents = you ? new List<Character>() : Parents(ours).Select(w.Char).Where(x => x is { Alive: true }).Select(x => x!).ToList();
             list.Add(new Moment(Marriage, "marriage:" + m.A + ":" + m.B, you ? HeadWeds : ChildWeds, "A wedding",
                 you ? "You are married" : $"Your {(F(ours) ? "daughter" : "son")} is married",
@@ -251,6 +251,19 @@ public static partial class YearMoments
                 listed.Id, YearInBrief.Family, "good", $"{ours.Name} married {theirs.Name}{of}{terms}.", "dynasty:marriages")
             { Why = MomentWords.WeddingWhy(w, m, ours, theirs, you, house), CloseFrom = MomentWords.WeddingPool(m) });   // a line that knows the dowry (round 2, B-07)
         }
+    }
+
+    /// <summary>A wedding's dowry as the wedding's card and the year in brief say it: what was paid or received, and where less came than
+    /// was agreed, the sum agreed and that no more could be found, so the wedding is told in one line with all of it (round 4, dynast R6:
+    /// one wedding told three times, the dowry's shortfall on a line of its own). "" for a match with no dowry.</summary>
+    public static string DowrySays(World w, Marriage m, string mine)
+    {
+        if (m.Dowry <= 0) return m.DowryAgreed > 0 ? $": the dowry of {Money.Credits(m.DowryAgreed)} agreed could not be raised" : "";
+        bool ours = m.DowryFrom == mine;
+        string said = $", with a dowry of {Money.Credits(m.Dowry)} {(ours ? "paid" : "received")}";
+        if (m.DowryAgreed <= m.Dowry) return said;
+        return said + (ours ? $": your house agreed {Money.Show(m.DowryAgreed)} and could find no more"
+            : $": {w.House(m.DowryFrom)?.Name ?? "the other house"} agreed {Money.Show(m.DowryAgreed)} and could raise no more");
     }
 
     // ---------------- of age ----------------
@@ -288,7 +301,7 @@ public static partial class YearMoments
             {
                 list.Add(new Moment(War, "war:" + foe.Id + ":" + war.Since, WarDeclared, "In arms against the throne", $"{foe.Name} will not bend the knee",
                     $"{(foeHead != null ? foeHead.Name + " of " + foe.Name : foe.Name)} will not bend the knee: the house is in arms against the throne, with {FleetSystem.DeclaredSays(w, war, house.Id)}.{HeadNowSays(w, foe)}",
-                    "To arms", "crossed-sabres", Lead(foeHead, "head of " + foe.Name), new[] { new MomentFace(head.Id, "you") }, foe.Id,
+                    "War, then", "crossed-sabres", Lead(foeHead, "head of " + foe.Name), new[] { new MomentFace(head.Id, "you") }, foe.Id,
                     foe.Id, YearInBrief.War, "warn", $"{foe.Name} will not bend the knee: it is in arms against the throne.", "military")
                 { When = war.Since * 10 + 5 });
                 continue;
@@ -303,14 +316,14 @@ public static partial class YearMoments
             {
                 int after = Math.Max(0, war.SinceYear - broken.EndedYear);
                 list.Add(new Moment(PeaceBroken, "war:" + foe.Id + ":" + war.Since, WarDeclared, "Peace broken", "The peace did not hold",
-                    $"{figures} It breaks the peace made in year {broken.EndedYear}{(after == 0 ? ", the same year" : after == 1 ? ", a year before" : $", {Counted.Years(after)} before")}.{why}{stood}", "To arms", "crossed-sabres",
+                    $"{figures} It breaks the peace made in year {broken.EndedYear}{(after == 0 ? ", the same year" : after == 1 ? ", a year before" : $", {Counted.Years(after)} before")}.{why}{stood}", "War again", "crossed-sabres",
                     Lead(foeHead, Callbacks.Face(w, head, foeHead, "head of " + foe.Name)), new[] { new MomentFace(head.Id, "you") }, foe.Id,
                     foe.Id, YearInBrief.War, "warn", $"{foe.Name} broke the peace of year {broken.EndedYear} and declared war on your house again.", "military")
                 { Why = MomentWords.PeaceBrokenWhy(w, foe, foeHead, head, broken), When = war.Since * 10 + 5 });
                 continue;
             }
             list.Add(new Moment(War, "war:" + foe.Id + ":" + war.Since, WarDeclared, "War declared", $"{foe.Name} declares war",
-                figures + why + stood, "To arms", "crossed-sabres",
+                figures + why + stood, "War, then", "crossed-sabres",
                 Lead(foeHead, Callbacks.Face(w, head, foeHead, "head of " + foe.Name)), new[] { new MomentFace(head.Id, "you") }, foe.Id,
                 foe.Id, YearInBrief.War, "warn", $"{foe.Name} declared war on your house.", "military")
             { Why = WarWhy(w, foe, foeHead, head), When = war.Since * 10 + 5 });
@@ -363,7 +376,7 @@ public static partial class YearMoments
         var foeLead = w.Fleets.Values.Where(f => f.OwnerId == foeId && f.SystemId == big.SystemId).Select(f => w.Char(f.AdmiralId)).FirstOrDefault(c => c is { Alive: true }) ?? (foe != null ? Economy.HeadOf(w, foe) : null);
         var lead = admiral != null && admiral.Id != head.Id ? Lead(admiral, Join(Tie(w, head, admiral), "your admiral")) : Lead(head, "you");
         var around = foeLead != null ? new[] { new MomentFace(foeLead.Id, foe != null && Economy.HeadOf(w, foe)?.Id == foeLead.Id ? "head of " + foeName : "admiral of " + foeName) } : Array.Empty<MomentFace>();
-        list.Add(new Moment(Battle, "battle:" + w.Turn, good ? BattleWon : BattleLost, good ? "A victory" : "A defeat", title, text, "To the fleet", "crossed-sabres",
+        list.Add(new Moment(Battle, "battle:" + w.Turn, good ? BattleWon : BattleLost, good ? "A victory" : "A defeat", title, text, good ? "Well fought" : "Bear it", "crossed-sabres",
             lead, around, foeId, "", YearInBrief.War, good ? "good" : "warn",
             $"The battle of {big.Place}: {(good ? "won against" : "lost to")} {foeName}.", "military:battles")
         {
@@ -398,7 +411,7 @@ public static partial class YearMoments
             string clock = FleetSystem.ClockSays(w, h, s, house.Id);   // the one clock, with the storm that could cut it short and help on its way (round 2, H-06)
             var around = new List<MomentFace>(); if (gov != null) around.Add(new MomentFace(gov.Id, Join(Tie(w, head, gov), "governor of " + h.Name))); around.Add(new MomentFace(head.Id, "you"));
             list.Add(new Moment(Siege, "siege:" + h.Id, Besieged, "Under siege", $"{h.Name} is under siege",
-                $"The fleet of {foeName} lies over {h.Name}{(admiral != null ? ", under " + admiral.Name : "")}. {clock}", "To arms", "checked-shield",
+                $"The fleet of {foeName} lies over {h.Name}{(admiral != null ? ", under " + admiral.Name : "")}. {clock}", "Let them try", "checked-shield",
                 Lead(lead, admiral != null ? "admiral of " + foeName : "head of " + foeName), around, s.BesiegerId,
                 h.Id, YearInBrief.War, "warn", $"{Cap(foeName)} laid siege to {h.Name}: {clock}", "galaxy:" + h.SystemId));
         }
@@ -465,7 +478,7 @@ public static partial class YearMoments
             string heard = LadderSystem.HeardSays(w, b.Turn), stake = Money.Credits(LadderSystem.StakeOf(b));
             var around = new List<MomentFace>(); if (judge is { Alive: true }) around.Add(new MomentFace(judge.Id, "praetor · to hear it")); around.Add(new MomentFace(head.Id, "you"));
             list.Add(new Moment(Suit, "suit:" + b.Id, Sued, "The courts", $"{foeName} sues your house",
-                $"{foeName} has brought a suit against your house over {LadderSystem.MatterOf(b)}: {stake} turn on it, and {(judge != null ? judge.Name + ", praetor, hears it" : "it is heard")} {heard}. {LadderSystem.LawFor(w, b, house.Id)}", "Make ready", "scales",
+                $"{foeName} has brought a suit against your house over {LadderSystem.MatterOf(b)}: {stake} turn on it, and {(judge != null ? judge.Name + ", praetor, hears it" : "it is heard")} {heard}. {LadderSystem.LawFor(w, b, house.Id)}", "Until the hearing", "scales",
                 Lead(foeHead, "head of " + foeName), around, foe?.Id ?? "",
                 foe?.Id ?? b.Id, YearInBrief.Courts, "warn", $"{foeName} brought a suit against your house over {LadderSystem.MatterOf(b)}: {stake} turn on it, heard {heard}.", "senate:ladder")
                 { Why = string.Join(" ", new[] { Questions.SuitBefore(w, foe?.Id ?? "", house.Id).Trim(), MomentWords.Praetor(w, foeHead), foeHead != null ? MomentWords.Thread(w, foeHead, head, courtBefore: 0) : "" }.Where(x => x.Length > 0)) });   // the thread the game knows (B-18); the suits before are said already
@@ -479,7 +492,7 @@ public static partial class YearMoments
             var around = new List<MomentFace>(); if (accuserHead != null) around.Add(new MomentFace(accuserHead.Id, "brings the charge")); if (judge is { Alive: true }) around.Add(new MomentFace(judge.Id, "praetor · to hear it"));
             list.Add(new Moment(Suit, "charge:" + ch.Id, you ? HeadCharged : Sued, "The courts",
                 you ? "You are charged" : tie.StartsWith("your ", StringComparison.Ordinal) ? $"{Cap(tie)} is charged" : $"{who.Name} is charged",
-                $"{accuserName} has charged {(you ? "you" : who.Name)}{(judge != null ? " before " + judge.Name + ", praetor" : "")}. It is heard {heard}.", "Make ready", "scales",
+                $"{accuserName} has charged {(you ? "you" : who.Name)}{(judge != null ? " before " + judge.Name + ", praetor" : "")}. It is heard {heard}.", "Until the hearing", "scales",
                 new[] { new MomentFace(who.Id, Join(tie, "charged")) }, around, ch.AccuserId,
                 who.Id, YearInBrief.Senate, "warn", $"{accuserName} charged {(you ? "you" : who.Name)}: it is heard {heard}.", "senate:ladder"));
         }

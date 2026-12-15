@@ -255,9 +255,15 @@ public static partial class YearInBrief
         // the whole of the year: its own months as well as its turn (a company that left, a peace made by the head's own act); what the
         // Senate told the house in its months is said by the year's votes below (B-01, B-03)
         var dead = w.Deaths.Where(d => d.Turn == year && !d.Head).ToList();   // dated with the year it is written under: told once, in its year (round 2, B-02); the head's by the seat's passing below
+        // the house's weddings of the year, each told once by its own line below, which says the dowry and any shortfall in it: the news
+        // of it as it happened (that one of the house has married, and that a dowry fell short) is not said again (round 4, dynast R6)
+        var weddings = w.Marriages.Where(m => m.Since == year).Select(m => (m, a: w.Char(m.A), b: w.Char(m.B)))
+            .Where(x => x.a != null && x.b != null && (x.a.HouseId == mine || x.b.HouseId == mine)).OrderBy(x => x.m.A, StringComparer.Ordinal).ToList();
+        var wed = weddings.SelectMany(x => new[] { x.m.A, x.m.B }).ToHashSet(StringComparer.Ordinal);
         foreach (var n in w.NewsOfYear())
         {
             if (dead.Any(d => n.SubjectId == d.PersonId && n.Text.Contains("has died"))) continue;
+            if (n.Target == "dynasty:marriages" && wed.Contains(n.SubjectId) && (n.Text.Contains(" has married ", StringComparison.Ordinal) || n.Text.Contains(" agreed a dowry of ", StringComparison.Ordinal))) continue;
             if (Stale(w, n)) continue;
             if (n.Seq <= w.NewsFrom && n.Target is "senate" or "senate:chamber") continue;
             string tone = n.Tone == "bad" ? "warn" : n.Tone, text = n.Text;
@@ -276,11 +282,10 @@ public static partial class YearInBrief
         foreach (var s in w.Successions.Where(s => s.Turn == year && s.HeirId == p.Id))
             lines.Insert(0, new BriefLine(Family, "warn", $"{s.DeceasedName}, head of the house, {(s.Cause == "death" ? $"died at {s.DeceasedAge}" : "stepped down")}. You are head now, and what {(w.Char(s.DeceasedId)?.Sex switch { "female" => "she", "male" => "he", _ => "the old head" })} had begun in the year is yours to finish.", "dynasty:tree", s.DeceasedId, s.Cause == "death" ? YearMoments.HeadDies : 0));
 
-        foreach (var m in w.Marriages.Where(m => m.Since == year).OrderBy(m => m.A, StringComparer.Ordinal))
+        foreach (var (m, a, b) in weddings)
         {
-            var a = w.Char(m.A); var b = w.Char(m.B); if (a == null || b == null || (a.HouseId != mine && b.HouseId != mine)) continue;
-            var ours = a.HouseId == mine ? a : b; var theirs = ours == a ? b : a;
-            lines.Add(new BriefLine(Family, "good", WithItsCard(w, content, $"{ours.Name} married {theirs.Name}{(theirs.HouseId != mine ? " of " + Nm(theirs.HouseId) : "")}{(m.Dowry > 0 ? $", with a dowry of {Praetoria.Core.Money.Credits(m.Dowry)} {(m.DowryFrom == mine ? "paid" : "received")}" : "")}.", ours.Id, theirs.Id), "dynasty:marriages", ours.Id));
+            var ours = a!.HouseId == mine ? a : b!; var theirs = ours == a ? b! : a;
+            lines.Add(new BriefLine(Family, "good", WithItsCard(w, content, $"{ours.Name} married {theirs.Name}{(theirs.HouseId != mine ? " of " + Nm(theirs.HouseId) : "")}{YearMoments.DowrySays(w, m, mine)}.", ours.Id, theirs.Id), "dynasty:marriages", ours.Id));
         }
         // a battle is fought as the year turns and is dated with the year that opens: those are the battles this brief is of
         foreach (var b in w.Battles.Where(b => b.Turn == w.Turn && b.Involves(mine)))
