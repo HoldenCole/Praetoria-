@@ -11,12 +11,23 @@
     int asking = members.Count(c => c.Pursuit!.Request.Length > 0);
     var quarrels = AmbitionSystem.Quarrels(w, house).ToList();
     var shown = named ?? heir;
+    // the lede, worked out here: nested interpolated strings inside the markup are more than the Razor parser will read
+    string lede;
+    if (members.Count == 0 && waiting.Count == 0) lede = "Nobody grown of the house has set their mind on anything yet.";
+    else if (members.Count == 0)
+    {
+        string wants = waiting.Count == 1 ? "wants" : "want";
+        string then = w.FamilyAutonomy <= 0 ? (waiting.Count == 1 ? "and waits to be told: yours is a deferential family" : "and wait to be told: yours is a deferential family")
+            : (waiting.Count == 1 ? "and sets out after it at the year's end" : "and set out after it at the year's end");
+        lede = $"{waiting.Count} of your people {wants} something, {then}.";
+    }
+    else lede = $"{members.Count} of your people {(members.Count == 1 ? "is" : "are")} after something{(asking > 0 ? $", and {asking} {(asking == 1 ? "asks" : "ask")} you for help" : "")}{(quarrels.Count > 0 ? $"; {quarrels.Count * 2} want the same prize" : "")}. They go after it themselves; you grant what they ask, or you do not.";
 }
 @* What your people are after (docs/AMBITIONS.md) on the Dynasty window: your heir and who you could name instead; any two of the house
    who want one prize; then each of the house's people who wants something, as a face, what they want, how near they are, what would
    help, and what they ask of you. "panel ambitions", its .suit blocks and the data-* attributes are what tools/browser reads. *@
 <div class="panel ambitions dy-amb">
-    <p class="ui-lede dy-lede">@LawsScreen.Bold(members.Count == 0 && waiting.Count == 0 ? "Nobody grown of the house has set their mind on anything yet." : members.Count == 0 ? $"{waiting.Count} of your people {(waiting.Count == 1 ? "wants" : "want")} something, {(w.FamilyAutonomy <= 0 ? $"and {(waiting.Count == 1 ? "waits" : "wait")} to be told: yours is a deferential family" : $"and {(waiting.Count == 1 ? "sets" : "set")} out after it at the year's end")}." : $"{members.Count} of your people {(members.Count == 1 ? "is" : "are")} after something{(asking > 0 ? $", and {asking} {(asking == 1 ? "asks" : "ask")} you for help" : "")}{(quarrels.Count > 0 ? $"; {quarrels.Count * 2} want the same prize" : "")}. They go after it themselves; you grant what they ask, or you do not.")</p>
+    <p class="ui-lede dy-lede">@LawsScreen.Bold(lede)</p>
     <Section Title="Your heir" Info="Who has the house when you die or lay it down. You may name another of the blood in the law's place: passing over whoever the law would give costs the house a little standing, and that person's regard. One struck from the line cannot be named.">
         <Right>@if (named != null) { <Plate Label="Leave it to the law" Small="true" Tip="Let the law of succession say who is heir again" OnClick="() => G.Execute(new AmbitionCommand(pid, AmbitionCommand.NameHeir, string.Empty, sys))" /> }</Right>
         <ChildContent>
