@@ -499,3 +499,92 @@ Five themes held the scores down:
 - **The writing stops where the authored events end.** The hearing before the bench (eighteen times in one life), suits, wards,
   agents, the suitor, the courtship and the wedding are still forms; the rival never speaks; the generated cards' choices are two or
   three words.
+
+## The play-throughs, round 4 (2026-12-15)
+
+The owner asked for play-throughs looking for bugs, weird things, lack of depth, repeated text, clunky play and inaccurate
+information (phone widths set aside). Five players played the build at main fafa75d in a browser, each with a driver of their own,
+for 25 to 33 years, and kept a running log: each finding numbered by kind (B bugs, W weird, D depth, R repeated, C clunky, I
+inaccurate), with its year, window, exact words and a screenshot. Their logs and reports are in the session's scratchpad
+(play/veteran, dynast, newcomer, general, politician). Beside them the events audit ran over every start, two seeds, forty years.
+
+| Player | Start | Years | Would keep playing? | In a line |
+|---|---|---|---|---|
+| The strategy veteran | The Old Lion | 26 | Yes, one more generation | "The rare strategy game whose sums I can check, and nearly all of them check out ... The game's own words do not yet match its numbers." |
+| The family-saga player | The Circling Heir | 33 | Yes | "I am playing for about a dozen cards and wading through a lot of paste to reach them ... Fix the kinship awareness and the moment trap, and write more insults, and I would gladly play the third head." |
+| The newcomer | a character of their own | 25 | Warily | "Yes, I'd keep playing, mostly to find out what happens next ... The game ate a year." |
+| The war gamer | The Risen Officer, Hard, invasions Often | 26 | Yes | "I would keep a pencil and my own ledger beside me, because the game's ledger of glory does not add up." |
+| The politician | The New Man | 25 | Yes | "I came for politics and money. The money never lied to me; the Senate did, at the count." |
+
+No console error in any game, in 135 years of play.
+
+What every player praised: the treasury book closing to the credit every year; battle, siege and vote sums that show their working
+and check by hand; the Hollow Crown panel; taking a bench from its leader; the road from officer to First Citizen.
+
+What they found, by kind (themes; the numbered findings are in the reports):
+
+- **Bugs.** "See moment" ended the year it was pressed in, with nothing done (four of five players; the politician lost a year in
+  which his heir was murdered). An admitted charge tried again; a debtor suing his creditor and winning; battle credit given to a
+  kinsman four jumps away; a battle joined a year after the peace; dead magistrates still sitting.
+- **Inaccurate.** The year ahead left out half of every building the steward started (three players, up to 10,000 a year); the
+  Chamber's forecast against the count, wrong by 30 to 50 seats on four of the politician's biggest votes; bribes that delivered
+  less than their confirm; "Your house held the consulship" for a house never consul; lenient dues "change no yield" and cost 300 a
+  year; the canvass warning describing a proposed law, not the law in force; a venture sold as "+1,500, 7 years" that paid 631.
+- **Weird.** A steward's son before the head's sisters in the line; peace that never held (every truce broke within a year); crimes
+  and war causes the player never did, put on the record and tried as fact; crises (a civil war, a coalition) and recall motions
+  that no brief, card or notice mentioned; kin who slight kin as strangers.
+- **Repeated.** About a dozen slights rotated through every rival in every game, down to the player's own son and mother; hearings
+  from three paragraphs; weddings told two or three times in one brief; the same promotion ask every few years.
+- **Depth.** Courts as a vending machine ("100 in 100" or "0 in 100", a sure +1,200 a year); after First Citizen only "be rich"
+  (won by one free click from the treasury) and "a great love"; war tallies that jump on scripted swings; actions that nothing
+  spends for a house without a fleet.
+- **Clunky.** Whips on a long page that re-sorts under the pointer and never names the motion; an answered report that comes back
+  to the front; three unlabelled "Hire an advocate" buttons; crisis answers and strikes that commit on one click.
+
+### What was mended
+
+Eight engineers worked the findings by area, each fix with a test; the suite went from 3,045 tests to 3,272.
+
+- **The turn of the year.** "See moment" shows the waiting moments and nothing more; closing a card never ends the year, and End Year
+  is the only thing that does. The family's deaths come first, a death of the house is told as a death in the family section, and a
+  wedding is told once, with its dowry. A card still waiting at a succession is rebuilt for the new head. End Year's tip lists what
+  waits; a request at the door is news when it comes, with how long it waits.
+- **Money.** The year ahead counts both shares of a building the steward begins; a leave to draw on the purse is for the one work it
+  was given for; a dowry names where every part came from; a venture for sale shows its range, its inputs and its resale, as it would
+  once owned; the Dues say what each posture costs; the Exchange's price works out from parts that add up.
+- **The Senate.** The Chamber's forecast counts the chair's speech and the bench following its leader before the player votes (of 26
+  counts in the politician's start and seed, none more than ten off the forecast); a bribe or a whip says what it buys, and one that
+  changes nothing is greyed; whips name their motion and keep their order; dead magistrates leave their seats; the consulship bar is
+  said by its cause; a motion against the house or its general is news when it is moved; a held-over motion is told.
+- **The courts.** Pleading moves an upright praetor's reading (5 in 100 a point, up to 25); a suit with no chance is refused with
+  the praetor's reason; an admitted charge closes; a praetor for sale takes no gift the house did not offer; the lender, not the
+  debtor, brings the debt suit; salvage and prizes need a battle fought. Suits naming the player's house fell from 175 to 80 in the
+  audit's 644 years, and the same matter again from 54 to 2.
+- **Peace and war.** A truce holds to its year unless blood is shed, and breaking one costs 10 legitimacy and 20 regard. Each
+  battle credits one victory, to the commander the battle window names; battles still joined at the peace are stood down; a
+  nation's tally counts hulls beaten; sunk and taken lists match their counts; a crisis that breaks out is in the year in brief.
+- **Things nobody did.** A secret with no deed behind it is a rumour, said and tried as one; a war has one cause; a threat defied
+  is not "you threatened".
+- **The family.** The line of succession is the named heir, then the blood by law, then those married in or sworn; no child is born
+  in the year of a wedding; kin are never matched; the family's yes is itemised; the take-in list shows only those who would come;
+  each course of upbringing says what it teaches.
+- **Repeated words.** Kin do not slight kin as strangers, and close kin not at all; the exiled and the dead do not needle anyone;
+  the rival's letters, speeches and notes go round; the dead are spoken of in the past tense; "hardly knew your name" is not said of
+  someone who knew you; hearings, wards' letters and promotion asks vary; raw ids are words.
+- **Events.** Reports raised by a happening that name nothing of it fell from 79 to 40; no fleet words to a house without a hull;
+  the Old Lion wants the consulship rather than an ambition already won; a fortune ambition counts what was made, not what was moved
+  from the treasury; after the top offices, Hold Six Worlds and Win a War are offered before wealth and love.
+
+### What is left, and what is the owner's to choose
+
+- **Slights.** About three a year still reach the house (29 a decade in the audit); half reuse a deed already seen in that game,
+  though never within 13 years and rarely in the same words. Fewer slights, or more lines: the owner's choice.
+- **The household's "steward".** About 137 lines still call a servant the steward, beside the council's Steward; some now say
+  chamberlain. One word should be chosen for the servant.
+- **Not reached this round:** "Press a claim" rising two ranks in two years (general D8); kin promoted to Admiral by a request
+  (D12); crisis answers that need goodwill with no way shown to raise it (veteran D13); fleets that cannot be merged (general C8);
+  one pool of ship names for every navy (W14); strikes and crisis answers that commit on one click (general C14, veteran C17);
+  outliner rows that open the wrong window (general C10); the Chronicle leaving out the head's big political acts (politician W30).
+- **Design questions.** The consulship for a new house needed about 30 votes beyond reach (newcomer D13); censures of the player's
+  enemies carry easily when the player's bench follows (16 of 29 in the Old Lion); whether a committee should lean against a recall
+  aimed at the player; a house with a fleet at war with one without it never sails (politician D7).
