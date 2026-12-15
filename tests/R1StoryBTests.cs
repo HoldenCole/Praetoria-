@@ -410,6 +410,10 @@ public class R1StoryBTests
                 Plain(n.Detail); Assert.EndsWith(".", n.Detail);
                 var line = RegardWhy.Of(w, n.FromId, n.ToId, Content).Single(l => l.Cause == RegardBook.Start);
                 Assert.Equal(n.Detail.TrimEnd('.'), line.Text); Assert.Equal(n.Amount, line.Amount);   // the stop goes, as "before your story began" follows it (round 2, A-12)
+                // so it ends on a word that can stand before it, never a verb left hanging (general W1: "...an upstart since the day you were
+                // before your story began")
+                foreach (var hanging in new[] { " were", " was", " is", " are", " had", " has", " did", " does", " could", " would" })
+                    Assert.False(line.Text.EndsWith(hanging, StringComparison.Ordinal), $"{id}: \"{line.Text}\" ends on \"{hanging.Trim()}\"");
             }
         }
     }

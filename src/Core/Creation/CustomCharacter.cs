@@ -167,6 +167,20 @@ public static class CharacterWorkshop
     /// gift cost in a standard start, the youngest a relative with a step may be, and how much older than the head a parent is at least.</summary>
     public const int ParentCost = 2, KinRankCost = 2, KinAptitudeCost = 2, KinRankAge = 20, ParentGap = 16, MaxParentAge = 95;
 
+    /// <summary>The person as the game will make them, for the creator's skill ceilings: with what the background brings (its
+    /// aptitudes, its nature and its skills) as StartWorld adds them (newcomer I3: the creator said 3/6 where the game had 5/9).</summary>
+    public static Character Probe(CustomCharacter c, ContentDatabase content)
+    {
+        var bg = content.Backgrounds.ById(c.Background); var nature = c.Nature.Concat(bg?.Nature ?? Array.Empty<string>()).ToHashSet();
+        var skills = c.Skills.Where(kv => kv.Value > 0).ToDictionary(kv => kv.Key, kv => kv.Value);
+        if (bg != null) foreach (var kv in bg.Skills) skills[kv.Key] = Math.Max(0, skills.GetValueOrDefault(kv.Key) + kv.Value);
+        return new Character
+        {
+            Id = SelfId, AptitudeTraits = c.Aptitude.Concat(bg?.Aptitude ?? Array.Empty<string>()).ToHashSet(), Skills = skills,
+            Attributes = AttributeSystem.All.ToDictionary(a => a, a => AttributeSystem.Final(content.Traits, c.Attributes, nature, c.Gifts, a))
+        };
+    }
+
     /// <summary>What a background is worth in points, by the same price list as the dials it moves: a start that takes Old Blood has
     /// bought standing, and one that takes a low birth is paid back for it. Never less than -4.</summary>
     public static int BackgroundCost(BackgroundDef bg)
@@ -335,6 +349,23 @@ public static class CharacterWorkshop
         return no;
     }
 
+    /// <summary>The name to carry when the person's sex is changed in the creator (newcomer W1: "A woman" kept the preset's "Lucan Varro"): a
+    /// given name only the other sex is given makes way for one of the new sex, of the same culture, the family name kept. A name of either
+    /// sex, or none, stays. The creator asks it only of a name it gave (a preset's or the dice's), never of one typed.</summary>
+    public static string NameForSex(ContentDatabase content, CustomCharacter c, string sex)
+    {
+        string name = c.Name.Trim(); if (name.Length == 0 || content.Names.IsEmpty) return c.Name;
+        int sp = name.IndexOf(' '); string given = sp < 0 ? name : name[..sp], rest = sp < 0 ? "" : name[sp..];
+        string of = content.Names.SexOf(given); if (of.Length == 0 || of == sex) return c.Name;
+        return content.Names.Pick(c.Culture, sex, new Rng.SplitMix64Rng(Hash("sex:" + sex + ":" + given))) + rest;
+    }
+
+    /// <summary>The ancestry the made person is painted from in the game: the one chosen, else the one the dice give their house
+    /// (<see cref="Lineage.OfHouse"/>), so that the face the creator shows is the face the game gives (newcomer W3: a face "left to the dice"
+    /// showed one face in the creator and another in the game).</summary>
+    public static string FaceAncestry(CustomCharacter c, World blank, AncestryCatalog cat) =>
+        c.Ancestry.Length > 0 ? c.Ancestry : Lineage.OfHouse(blank, cat, HouseId);
+
     // ---------------------------------------------------------------- building the world
 
     private static uint Hash(string key) { uint h = 2166136261; foreach (var ch in key) h = (h ^ ch) * 16777619; return h; }
@@ -433,6 +464,7 @@ public static class CharacterWorkshop
                 house.Members.Remove(spouse.Id); spouse.HouseId = theirs.Id; if (!theirs.Members.Contains(spouse.Id)) theirs.Members.Add(spouse.Id);
                 spouseHouse = theirs.Id;
             }
+            else spouse.Flags.Add(DynastySystem.MarriedInChar);   // married into the house, not of its blood: after the children in the line
         }
         var father = c.Sex == "male" ? p : spouse; var mother = c.Sex == "male" ? spouse : p;
         for (int i = 0; i < c.Children.Count && !c.Academy; i++)

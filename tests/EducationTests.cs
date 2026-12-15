@@ -1,3 +1,4 @@
+using Praetoria.Core;
 using Praetoria.Core.Commands;
 using Praetoria.Core.Data;
 using Praetoria.Core.State;
@@ -116,6 +117,24 @@ public class EducationTests
         // a child of another house thinks nothing of you for its own upbringing
         var theirs = w.Houses.Values.First(h => h.Id != mine.Id && !World.Outsider(h.Id)); var elsewhere = Person(w, theirs, "elsewhere", 8); int was = w.Relationship(elsewhere.Id, me.Id).Disposition;
         tc.BeginTurn(); tc.EndTurn(); if (w.ProtagonistId != me.Id) return; Assert.Equal(was, w.Relationship(elsewhere.Id, me.Id).Disposition);
+    }
+
+    [Fact]
+    public void Each_course_says_what_it_teaches_and_what_this_child_would_learn_first_before_it_is_chosen()
+    {
+        // dynast D6: the three courses carried no word of what they teach until one was clicked
+        var (_, w, _, mine) = Start();
+        var child = Person(w, mine, "pupil", 8); string bent = EducationSystem.BentGroup(child);
+        foreach (var g in EducationSystem.Groups)
+        {
+            string says = EducationSystem.CourseSays(child, g, bent);
+            foreach (var sk in EducationSystem.GroupSkills(g)) Assert.Contains(sk, says);
+            Assert.Contains($"would learn {EducationSystem.CourseOrder(child, g)[0]}", says);
+            Assert.Contains(g == bent ? $"bent: {EducationSystem.BentPoints} points a year" : $"Against {Pronoun.His(child)} bent: {EducationSystem.AgainstBentPoints} point a year", says);
+            Assert.DoesNotContain("  ", says);
+        }
+        // and what it says is what the year then teaches
+        Assert.Equal(EducationSystem.CourseOrder(child, bent)[child.Age % 3 == 2 ? 1 : 0], EducationSystem.Lesson(w, child).skill);
     }
 
     [Fact]

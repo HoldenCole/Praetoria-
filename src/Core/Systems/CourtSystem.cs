@@ -132,9 +132,13 @@ public static class CourtSystem
             string sex = OfferSex(role, key); string place = places[(int)((firstPlace + (uint)i) % (uint)places.Count)]; if (place.StartsWith("The ", StringComparison.Ordinal)) place = "the " + place[4..];
             string given = names.IsEmpty ? "Maro" : offered.TryGetValue(key, out var g) ? g : names.PickFree(house.Culture, sex, new Rng.SplitMix64Rng(h), w);
             int roll = (int)(Hash(key + ":skill") % 100), skill = roll < 35 ? 1 : roll < 68 ? 2 : roll < 88 ? 3 : 4;
+            string from = string.Format(lines[(int)((first + (uint)i) % (uint)lines.Length)], place);
             int span = role == Nurse ? 14 : 30, age = (role == Nurse ? 20 : 24) + (int)(Hash(key + ":age") % (uint)span);
+            // one who did a thing for twenty years, or ten, is old enough to have done it, from sixteen at the youngest
+            int least = from.Contains("twenty years", StringComparison.Ordinal) ? 36 : from.Contains("ten years", StringComparison.Ordinal) ? 26 : 0;
+            if (age < least) age = least + age % 8;
             list.Add(new Retainer { Id = "ret_" + Hash(key + ":id").ToString("x8"), Role = role, Name = $"{given} of {place}", Sex = sex, Age = age, Skill = skill,
-                Wage = WageOf(role, skill), From = string.Format(lines[(int)((first + (uint)i) % (uint)lines.Length)], place), Loyalty = 40 });
+                Wage = WageOf(role, skill), From = from, Loyalty = 40 });
         }
         return list;
     }

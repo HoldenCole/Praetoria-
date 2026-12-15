@@ -56,6 +56,10 @@ public sealed class Courtship
     /// act's lines the chronicle used (1 for a rival undercut that was traced). Read by the proposal and the wedding day, which remember
     /// them (Presentation.SuitScenes). Empty in a save from before they were kept.</summary>
     public List<string> Acts { get; set; } = new();
+    /// <summary>How the family first weighed the match, as last counted (CourtshipSystem.StartConsent): when what it is made of moves (a
+    /// house risen in rank, the suitor's own rank, what the two heads think of each other), the family's yes moves by as much (the
+    /// politician's D4: "rank and a seat never moved the family's yes"). -1 in a save from before it was kept: set at the next turn.</summary>
+    public int Weighed { get; set; } = -1;
 }
 
 /// <summary>

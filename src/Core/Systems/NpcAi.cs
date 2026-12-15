@@ -636,7 +636,7 @@ public sealed class NpcAi
             }
             var match = world.LivingCharacters()
                 .Where(c => c.HouseId != house.Id && c.Sex != "" && c.Sex != suitor.Sex && c.Age >= DynastySystem.AgeOfMajority && !ProposeMarriageCommand.IsMarried(world, c.Id)
-                            && !c.Flags.Contains(ProposeMarriageCommand.SuitorFlag) && Fit(c))
+                            && !c.Flags.Contains(ProposeMarriageCommand.SuitorFlag) && !DynastySystem.AreKin(world, c, suitor) && Fit(c))
                 .OrderByDescending(Score).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
             if (match != null) executor.TryExecute(new ProposeMarriageCommand(head.Id, suitor.Id, match.Id, Titles), ctx);
         }

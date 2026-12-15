@@ -215,6 +215,7 @@ public static class Marks
     {
         Systems.FleetSystem.AdmiralFlag, "foreign", "nation_ruler", "nation_commander", "came_of_age", "heard_at_the_will", "heard_left_behind", "standing_heard",
         "spouse_ambition_heard", "ships_counted", "mourned", "canvassed_every_door", "canvassed_with_coin", "had_a_grandchild", "named_a_child",
+        Systems.DynastySystem.MarriedInChar, Systems.DynastySystem.SwornInChar,   // where one stands in the line, said by the line and the tree
     };
     private static readonly string[] BookkeepingPrefixes = { "background:", "office:", "command:", "feud_asks_", "valour:", "long_reply_of:", "court:" };   // court: the Imperial court's marks on the people of its reports (ImperialCourt)   // whose long reply an heir took up (round 2, E-10) is said in the reply itself
 

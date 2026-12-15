@@ -557,7 +557,11 @@ This runs **automatically every turn** — you don't author it, but you can read
 - **Death**: rolled only at/after age 50 (rising to certain by ~95). On the protagonist's death the seat
   passes to an **heir** (a living house member — blood children first, eldest first), or the dynasty ends.
 - **Birth**: a married couple (`addBond … bond:"marriage"`) with a fertile mother (16–45) may bear a
-  child each turn — a new character, age 0, joining the **father's** house with blood ties to both parents.
+  child each turn — a new character, age 0, joining the **father's** house with blood ties to both parents. Not in the year
+  of the wedding itself: the first child comes a year after it at the soonest (dynast W6).
+- **The line** puts a house's blood first and those of the house who are not of it after: one married in, one taken in,
+  and one of the start sworn to the house (`sworn_in`: a sworn bond to someone of the house, none of blood). See
+  docs/HOUSEHOLD.md, "The line".
 - **Stress** (§18): every living character sheds 1 stress a year; at 100 they **break** — the engine sets
   the char flag `broken`, resets stress to 50 and bumps the `breakdowns` counter. `the_breaking_point`
   (echoes) is the authored consequence; write others against `broken`. Nature traits don't charge stress

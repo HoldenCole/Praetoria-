@@ -41,6 +41,9 @@ Not in their first year, and no more than once in four years, one of them asks t
 - **Not the same ask twice** (the persona playtest, B-21: "the same request with a new name"): within ten years of one of the
   house asking for a command or a stake, nobody else of the house asks the same (`AmbitionSystem.KinAskGap`). The one who asked
   may ask again in their own time. A word for one's own promotion is one's own, and is not held back.
+- **A word names the step** (dynast R4: the year-8 card said word for word what the year-4 one had): "asks you to speak for his
+  promotion to Captain", and the card says where they stand: "He has been a Commander in the Navy for four years, and would be a Captain." One who wins that step
+  before the answer, by service or otherwise, no longer asks for it, and nothing is said.
 
 That is the whole of the head's part. They get there, or do not, either way.
 
@@ -115,8 +118,9 @@ year's reports are drawn) an ambition someone has outgrown is changed:
   wants a fleet of their own."
 - **One of another house** who wants to earn a command and commands a fleet has the command they wanted, and now wants to outshine
   every rival.
-- One of the player's house below Admiral who commands a fleet is left to the pursuit above: having what they wanted is a story of
-  its own, and they want something else when it is over.
+- One of the player's house who commands a fleet, at any rank, is left to the pursuit above: having what they wanted is a story of
+  its own, and they want something else when it is over, never the same command again (veteran W9: Corvin "had what he had
+  wanted: a command of his own", and the next year wanted "to command a fleet").
 
 The events audit (docs/TOOLS.md, "The events audit") reports anyone it finds still wanting to earn a command at Admiral or above,
 or commanding a fleet of another house: none, after this.

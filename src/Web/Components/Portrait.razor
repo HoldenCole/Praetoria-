@@ -65,12 +65,15 @@ else
     /// <summary>A face this one must not wear, by its name or one of its pictures: the player's own while the creator is open, for the
     /// family it shows beside them (the world, once it holds the player, keeps their face off everyone else by itself).</summary>
     [Parameter] public string? Avoid { get; set; }
+    /// <summary>Someone no world holds yet (the person being made in the creator): painted as a new world will paint them, whatever saga is
+    /// open behind the creator (newcomer W3: the creator showed one face and the game gave another).</summary>
+    [Parameter] public bool Unborn { get; set; }
     /// <summary>The painted picture of this person, if one fits.</summary>
-    private string? Painted => PaintedUrl(G, Id, Sex, Age, Look ?? G.World?.Cosmetics.GetValueOrDefault("look:" + Id), Ancestry, Alive, Avoid);
-    public static string? PaintedUrl(GameClient g, string id, string sex, int age, string? look = null, string? ancestry = null, bool alive = true, string? avoid = null)
+    private string? Painted => PaintedUrl(G, Id, Sex, Age, Look ?? (Unborn ? null : G.World?.Cosmetics.GetValueOrDefault("look:" + Id)), Ancestry, Alive, Avoid, Unborn);
+    public static string? PaintedUrl(GameClient g, string id, string sex, int age, string? look = null, string? ancestry = null, bool alive = true, string? avoid = null, bool unborn = false)
     {
         if (g.Portraits == null || sex.Length == 0) return null;
-        var w = g.World; var c = w?.Char(id); var cat = g.Content?.Ancestries;
+        var w = unborn ? null : g.World; var c = w?.Char(id); var cat = g.Content?.Ancestries;
         // a house's people are painted from its ancestry; someone married in keeps their own; a child takes after a parent (Lineage)
         string blood = ancestry ?? (c != null && cat != null ? Lineage.Of(w!, cat, c) : "");
         return FaceCast.Picture(w, cat, g.Portraits.Book, id, sex, age, blood, FaceCast.Chosen(look), c?.Alive ?? alive, avoid);
@@ -79,7 +82,7 @@ else
     /// <summary>Whose profile the tooltip opens: "your" for the player, "his" or "her" by sex, "their" only when the sex is not known.</summary>
     private string Whose => G.World?.ProtagonistId == Id ? "your" : (G.World?.Char(Id) is { } who ? Pronoun.His(who) : Sex == "female" ? "her" : Sex == "male" ? "his" : "their");
     private void Open() { if (CanOpen) G.ShowProfile(Id); }
-    private string SpecNow => Spec(G.World, Id, Sex, Age, Accent, Alive, Look ?? G.World?.Cosmetics.GetValueOrDefault("look:" + Id), Size <= CloseBelow, Career);
+    private string SpecNow => Spec(Unborn ? null : G.World, Id, Sex, Age, Accent, Alive, Look ?? (Unborn ? null : G.World?.Cosmetics.GetValueOrDefault("look:" + Id)), Size <= CloseBelow, Career);
     /// <summary>At or under this many pixels a portrait is the head alone.</summary>
     public const int CloseBelow = 72;
 

@@ -98,6 +98,8 @@ public static class WorldBuilder
         world.Came = scenario.Came; world.CameOf = scenario.Came.Length > 0 ? scenario.ProtagonistId : "";
         foreach (var kv in scenario.Parentage) if (world.Characters.ContainsKey(kv.Key)) world.Parentage[kv.Key] = kv.Value;
         foreach (var kv in scenario.OpeningWhy) world.OpeningWhy[kv.Key] = kv.Value;
+        Systems.DynastySystem.GatherStartBlood(world);
+        Systems.DynastySystem.MarkMarriedIn(world);   // a wife of the start who married into the house is not of its blood (veteran W1)
         if (world.House(world.Protagonist.HouseId) is { } own)
         {
             world.WorldCounters[Presentation.Goals.StartRankKey] = Progression.Title.RankOf(own.Title);

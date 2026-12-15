@@ -616,7 +616,10 @@ public static class Questions
                 string service = content.Careers.ById(c.CareerTrack)?.NameIn(w.Era) ?? "service", now = content.Careers.RankName(c.CareerTrack, c.CareerRank, w.Era) ?? "";
                 rises = $" {First(c)} rises to {nextRank}.";
                 uint said = 2166136261; foreach (char ch in c.Id + ":word:" + w.Turn) said = (said ^ ch) * 16777619;
-                asks = $" {Cap(He(c))} is {(now.Length > 0 ? Counted.A(now) : "of no rank")} in the {service}, and would be {Counted.A(nextRank)}. " + (said % 4) switch
+                // and how long they have stood where they are (dynast R4: "He has been Commander for four years")
+                int years = DynastySystem.YearsInRank(w, c);
+                string stood = now.Length == 0 ? $"{Pronoun.Verb(c, "are", "is")} of no rank in the {service}" : $"{Pronoun.Verb(c, "have", "has")} been {Counted.A(now)} in the {service} " + (years <= 0 ? "since this year" : $"for {Counted.Years(years)}");
+                asks = $" {Cap(He(c))} {stood}, and would be {Counted.A(nextRank)}. " + (said % 4) switch
                 {
                     0 => $"“I have done the work,” {First(c)} says. “I would like it to be seen.”",
                     1 => $"“Others with less to show have risen on a word,” {First(c)} says. “I only ask for the same.”",
@@ -841,7 +844,7 @@ public static class Questions
     /// comes when she is theirs, and the sum agreed beside it where they differ (the persona playtest, round 2, M-01).</summary>
     private static StakeItem? DowryChip(House house, CourtshipSystem.DowryPay pay, bool wePay)
     {
-        string words = wePay ? $"the dowry of {Money.Show(pay.Due)}, yours to pay" + (pay.Treasury < pay.Due ? ", from the treasury " + Money.Show(pay.Treasury) : "")
+        string words = wePay ? $"the dowry of {Money.Show(pay.Due)}, yours to pay as the bride's house" + (pay.Treasury < pay.Due ? ", from the treasury " + Money.Show(pay.Treasury) : "")
                              : $"the dowry, theirs to pay" + (pay.Short ? $": {Money.Show(pay.Due)} agreed, {Money.Show(pay.Paid)} is all their house can raise now" : "");
         int moves = wePay ? -pay.Treasury : pay.Paid; return moves == 0 ? null : Credits(house, moves, words);
     }

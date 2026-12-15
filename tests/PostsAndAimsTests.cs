@@ -81,6 +81,17 @@ public class PostsAndAimsTests
         var rec = w.Deaths.Last(d => d.PersonId == physician.Id);
         Assert.Contains(rec.Posts, p => p.What.Contains("physician") && p.Target == "house:court");
         Assert.Contains(w.Deaths.Last(d => d.PersonId == steward.Id).Posts, p => p.What == "the steward's seat on the council" && p.Target == "house:council");
+        // dynast B5: "3 posts stand empty", fourteen years after all three were filled. The report knows which post each was, and a
+        // window calls it empty only while it is
+        var seat = w.Deaths.Last(d => d.PersonId == steward.Id).Posts.Single(p => p.Target == "house:council");
+        var world = w.Deaths.Last(d => d.PersonId == steward.Id).Posts.Single(p => p.Target.StartsWith("galaxy:", StringComparison.Ordinal));
+        Assert.True(Vacancies.Empty(w, seat, w.Turn)); Assert.True(Vacancies.Empty(w, world, w.Turn));
+        var named = Grown(w, head).First(k => k.Alive && HouseholdSystem.AssignRefusal(w, head, HouseholdSystem.Steward, k) == null);
+        Assert.True(Run(tc, new DelegateCommand(head.Id, HouseholdSystem.Steward, named.Id, 50)));
+        Assert.False(Vacancies.Empty(w, seat, w.Turn)); Assert.True(Vacancies.Empty(w, world, w.Turn));
+        Assert.True(Run(tc, new AppointGovernorCommand(head.Id, planet.Id, named.Id)));
+        Assert.False(Vacancies.Empty(w, world, w.Turn));
+        Assert.False(Vacancies.Empty(w, new DeathPost { What = "an office of the Reach he held", Target = "senate:ladder" }, w.Turn - 3));   // one that says not which: the year of the death only
     }
 
     [Fact]

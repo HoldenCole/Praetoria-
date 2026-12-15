@@ -28,8 +28,9 @@
                 string key = pp.Post.Key; string chosen = Chosen(pp); var who = chosen.Length > 0 ? w.Char(chosen) : null;
                 var pick = pp.Choices.FirstOrDefault(x => x.who.Id == chosen);
                 var order = who != null ? EmptyPosts.FillWith(w, c, key, who.Id) : null; string? why = order != null ? FillPostsCommand.Why(order, G.Ctx) : null;
-                var options = new List<Select.Option> { new("", "Leave it empty", "choose later, in its own window", EmptyGlyph: "round-table") };
-                options.AddRange(pp.Choices.Select(x => new Select.Option(x.who.Id, $"{x.who.Name} · {pp.SkillName} {x.skill}", x.note, x.who.Id, x.who.Sex, x.who.Age, house.AccentColor)));
+                // the people first, "Leave it empty" last, so a first click names someone and does not empty the post (dynast C7)
+                var options = pp.Choices.Select(x => new Select.Option(x.who.Id, $"{x.who.Name} · {pp.SkillName} {x.skill}", x.note, x.who.Id, x.who.Sex, x.who.Age, house.AccentColor)).ToList();
+                options.Add(new("", "Leave it empty", "choose later, in its own window", EmptyGlyph: "round-table"));
                 <Row Name="@pp.Post.What" Class="fill-post" Tip="@($"{pp.Post.What} is empty {pp.Post.Was}.")" data-fill-post="@key" data-fill-who="@chosen">
                     <Picture>
                         @if (who != null) { <Portrait Id="@who.Id" Name="@who.Name" Sex="@who.Sex" Age="@who.Age" Accent="@house.AccentColor" Size="40" Height="48" /> }

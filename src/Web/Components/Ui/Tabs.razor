@@ -1,4 +1,5 @@
-@* Tabs (docs/VISUAL_SYSTEM.md 4.4): one row under the painting, at most six; a tab with Hidden set (an empty one) is not drawn. Raised
+@* Tabs (docs/VISUAL_SYSTEM.md 4.4): one row under the painting, at most six (Most: the creator's workshop has seven, and its seventh,
+   The world, holds the era: newcomer I1); a tab with Hidden set (an empty one) is not drawn. Raised
    plates with a 16px icon; a count is a small round badge, gold when it needs action, with its own tooltip (CountTip). The chosen tab
    takes the body's colour, loses its bottom edge and gains a brass top line, so it joins the page. Long names are cut to one or two
    words by the caller. Under 1500px wide, a row of five or more drops its icons before it wraps. Sticky holds the row at the top of a
@@ -23,7 +24,9 @@
     [Parameter] public string Class { get; set; } = "";
     [Parameter] public bool Sticky { get; set; }
     [Parameter] public string StickyTop { get; set; } = "0";
-    private List<Tab> Shown => Items.Where(t => !t.Hidden).Take(6).ToList();
+    /// <summary>The most tabs the row draws: six, as the rule has it, unless the window says otherwise.</summary>
+    [Parameter] public int Most { get; set; } = 6;
+    private List<Tab> Shown => Items.Where(t => !t.Hidden).Take(Most).ToList();
     [Inject] private GameClient G { get; set; } = default!;
     /// <summary>The docked window these tabs stand in (the shell cascades its id): the first years are told which window and tab are open
     /// (docs/ACADEMY.md, "The first years"), so a step such as "Read the House ledger" ticks when the ledger is shown.</summary>

@@ -293,5 +293,15 @@ public class EventCardsTests
         Assert.Contains(w.NewsNow(), n => n.Text.Contains("fleet of your own"));
         Assert.Equal("outshine_all_rivals", other.Ambition);
         Assert.Equal("earn_a_command", junior.Ambition);   // a Lieutenant with no command still wants one
+        // veteran W9: one of your own house, an Admiral who commands the house's fleet, had the command he wanted; the year does not
+        // hand him the same want again
+        var kin = w.LivingCharacters().FirstOrDefault(c => c.HouseId == me.HouseId && c.Id != me.Id && c.Age >= 20);
+        if (kin != null)
+        {
+            kin.Ambition = "earn_a_command"; kin.CareerTrack = "military"; kin.CareerRank = 6;
+            var ours = w.Fleets.Values.OrderBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault(f => f.OwnerId == me.HouseId) ?? fleet; ours.AdmiralId = kin.Id;
+            AmbitionSystem.Outgrow(w, content.Careers);
+            Assert.Equal("earn_a_command", kin.Ambition);
+        }
     }
 }

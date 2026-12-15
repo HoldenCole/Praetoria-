@@ -222,11 +222,14 @@ public static class RegardDeeds
     /// <summary>Two of one blood or one house: kin by Kinship, or born of one house, or of one house now. Kin slight kin, but not by
     /// pretending not to know them or by sneering at the family they share (round 4, the family player, W14, W16 and W43: "called Vera
     /// Serval a clerk's child", of his wife's aunt; "a cruel joke about Castor Serval's family", and "I don't believe we have met", of
-    /// her own cousin).</summary>
+    /// her own cousin). One married to the other's house or blood is of it too, and so is one of a house the other was born to (dynast
+    /// W16: Edric of his wife's aunt).</summary>
     public static bool Kin(World w, Character a, Character b)
     {
         static string Born(Character c) => c.BornHouseId.Length > 0 ? c.BornHouseId : c.HouseId;
-        return a.HouseId == b.HouseId || Born(a) == Born(b) || Presentation.Kinship.Of(w, a, b).Length > 0;
+        bool Of(Character x, Character y) => (x.HouseId.Length > 0 && (x.HouseId == y.HouseId || x.HouseId == Born(y))) || (Born(x).Length > 0 && Born(x) == Born(y))
+            || DynastySystem.AreKin(w, x, y) || Presentation.Kinship.Of(w, x, y).Length > 0;
+        return Of(a, b) || Of(b, a) || DynastySystem.Spouse(w, a) is { } sa && Of(sa, b) || DynastySystem.Spouse(w, b) is { } sb && Of(sb, a);
     }
     /// <summary>A parent, child, brother, sister or spouse: those who do not slight one another before the Reach at all.</summary>
     public static bool CloseKin(World w, Character a, Character b) => Presentation.Kinship.Of(w, a, b) is "your mother" or "your father" or "your son"
@@ -235,7 +238,7 @@ public static class RegardDeeds
     private static readonly string[] StrangersOnly =
     {
         "a clerk's child", "{to's} family", "cut {to} dead", "for somebody's secretary", "family name wrong", "seven ships", "another house's crest",
-        "in the voice one keeps for a nursery",
+        "in the voice one keeps for a nursery", "bought its seats",
     };
 
     /// <summary>A visit in a sentence: "Vera Serval paid you a visit.", or amends made where the one visited thought ill of the visitor.</summary>

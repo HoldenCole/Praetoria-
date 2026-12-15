@@ -245,6 +245,7 @@ public static class GalaxyGrowth
         string headSex = rng.NextInt(0, 100) < 50 ? "female" : "male";
         var head = Person("head", rng.NextInt(32, 59), headSex, Like(leaders) ?? Like(adults), 3);
         var spouse = Person("spouse", Math.Max(24, head.Age + rng.NextInt(-6, 5)), headSex == "female" ? "male" : "female", Like(adults), 1);
+        spouse.Flags.Add(Systems.DynastySystem.MarriedInChar);   // married into the house, not of its blood: after its children in the line
         w.Relationships.Add(new Relationship { FromId = head.Id, ToId = spouse.Id, Bond = BondType.Marriage, BondStrength = 50, Disposition = rng.NextInt(10, 51) });
         w.Relationships.Add(new Relationship { FromId = spouse.Id, ToId = head.Id, Bond = BondType.Marriage, BondStrength = 50, Disposition = rng.NextInt(10, 51) });
         int children = rng.NextInt(0, 100) < 75 ? rng.NextInt(1, 3) : 0; int eldest = Math.Min(head.Age, spouse.Age) - 20;

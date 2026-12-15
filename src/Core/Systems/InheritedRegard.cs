@@ -139,7 +139,11 @@ public static class InheritedRegard
             return t;
         }
         if (t.Nature.Length > 0) { t.Kind = LetGo; return t; }
-        t.Kind = Enemy; t.Amount = t.Left = Move(w, holder, of, -Coldness, old.Id); return t;
+        // in the middle of a war between the two houses the quarrel is taken up whole: the old head's figure, not a share of it (veteran W11:
+        // Maren's hatred fell from −82 to −20 while the heir fought her war)
+        int by = -Coldness;
+        if (w.AtWar(holder.HouseId, of.HouseId)) by = Math.Min(-Coldness, was - w.Relationship(holder.Id, of.Id).Disposition);
+        t.Kind = Enemy; t.Amount = t.Left = Move(w, holder, of, by, old.Id); return t;
     }
 
     /// <summary>What <paramref name="holder"/> is to <paramref name="of"/> that no quarrel handed down can come between: "wife", "husband",

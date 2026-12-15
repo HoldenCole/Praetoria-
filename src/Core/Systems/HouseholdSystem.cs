@@ -177,6 +177,23 @@ public sealed partial class HouseholdSystem
         return score >= WillingAt ? null : $"they will not come (willing {score} of {WillingAt})";
     }
 
+    /// <summary>One the household's search may show: who could be taken in if they were willing enough, not one the rules refuse
+    /// whatever they think (the politician's W16: "Someone grown" listed only heads of houses, each refused "the head of a house does
+    /// not leave it").</summary>
+    public static bool MightCome(World w, Character head, Character person, string kind) =>
+        TakeInRefusal(w, head, person, kind) is not { } no || no.StartsWith("they will not come", StringComparison.Ordinal);
+
+    /// <summary>One asked for at a house's door as a ward who comes of age before the answer: a ward is a child, so the asking stands as one
+    /// for a place as a protégé or a companion, as one grown would ask (dynast B7: "A Ward for the House" for a man of 16, its only yes
+    /// locked, "a ward is a child").</summary>
+    public static void WardGrown(World w, Character person)
+    {
+        if (person.Age < Adult) return;
+        foreach (var house in w.Houses.Values)
+            foreach (var pe in house.Petitions.Where(pe => pe.PersonId == person.Id && pe.As == Ward))
+                pe.As = Economy.HeadOf(w, house) is { } head && person.CareerTrack == head.CareerTrack && head.CareerRank > person.CareerRank ? Protege : Companion;
+    }
+
     /// <summary>Whether this person stands at the house's door asking for this place.</summary>
     public static bool Asked(House house, Character person, string kind) => house.Petitions.Any(pe => pe.PersonId == person.Id && pe.As == kind);
 
@@ -192,6 +209,7 @@ public sealed partial class HouseholdSystem
     {
         var ours = w.House(head.HouseId)!; var theirs = w.House(person.HouseId); var theirHead = theirs != null ? Economy.HeadOf(w, theirs) : null;
         if (theirHead != null && theirHead.Id != person.Id) Regard(w, theirHead, head, kind == Ward ? 10 : theirs!.PatronId == ours.Id ? 5 : -5);
+        if (theirs != null) DisownSystem.LayDown(w, theirs, person);   // what they held of their own house stays there: no council seat of yours while commanding its fleet (dynast W22)
         person.BornHouseId = person.HouseId; theirs?.Members.Remove(person.Id);
         person.HouseId = ours.Id; if (!ours.Members.Contains(person.Id)) ours.Members.Add(person.Id);
         person.Flags.Remove(Ward); person.Flags.Remove(Protege); person.Flags.Remove(Companion); person.Flags.Add(kind); person.Flags.Add(FoundChar);

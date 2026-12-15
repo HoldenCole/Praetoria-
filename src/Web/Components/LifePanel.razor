@@ -51,6 +51,17 @@
                            Tip="@($"[wooden-chair] Lay the house down\n{(heir != null ? $"{heir.Name} has the house and you play on as {Pronoun.Him(heir)}. You stay as its elder and teach {Pronoun.Him(heir)}." : "Your heir has the house and you play on as the heir. You stay as its elder and teach the heir.")}")" OnClick="() => _confirm = true" />
                 }
             </div>
+            @if (_confirm && heir != null)
+            {
+                // what passes and what stays, before the yes (dynast C14: the confirm was a bare "Yes, lay it down / No")
+                var lapses = house.Duties.Where(d => d.HolderId == heir.Id).Select(d => $"the {HouseholdSystem.RoleName(d.Role).ToLowerInvariant()}'s seat on the council")
+                    .Concat(house.Court.Where(r => r.KinId == heir.Id).Select(r => $"the place of {CourtSystem.Name(r.Role).ToLowerInvariant()} at court")).ToList();
+                <p class="you-note" data-step-down>
+                    @($"If you lay the house down, {heir.Name} has it from today, and you play on as {Pronoun.Him(heir)}, with {Pronoun.His(heir)} own career, skills and ambition. The house's title, worlds, fleets, treasury and standing pass with the name; your friends and enemies come to {Pronoun.Him(heir)}. ")
+                    @(lapses.Count > 0 ? $"{Cap(string.Join(" and ", lapses))} {(lapses.Count == 1 ? "lapses" : "lapse")}, since a head holds none, for whoever you name. " : "")
+                    @($"{p.Name} keeps {Pronoun.His(p)} own career, offices and ambition, and stays as the house's elder, to counsel and teach {Pronoun.Him(heir)}.")
+                </p>
+            }
             @foreach (var x in unwell)
             {
                 string xid = x.Id; var send = new LifeCommand(pid, LifeCommand.Send, xid).Refusal(G.Ctx); bool xill = x.Flags.Contains(LifeSystem.IllChar);

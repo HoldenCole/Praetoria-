@@ -16,6 +16,9 @@ public static class CourtshipSystem
 {
     public const int MaxCourtships = 3, AcceptAt = 50, LoveAt = 60, ElopeAt = 75, UnwillingBelow = 15, RivalWinsAt = 60, LapseYears = 4, SuitLapseYears = 2,
         GiftCredits = 12, WarmAt = 65, ColdAt = 30, EstrangedAt = 15, ReconciledAt = 30, BetrothalAge = 6, Adult = DynastySystem.AgeOfMajority;
+    /// <summary>The most years there may be between two who wed, and between two of whom one is a child still (a promise): a girl of eleven is
+    /// not promised to a man of thirty-five (veteran W7).</summary>
+    public const int MostYearsApart = 30, MostYearsApartChild = 15;
     public const string None = "none", Customary = "customary", Rich = "rich";
     public const string Love = "love", Advantage = "advantage", Arranged = "arranged";
     public const string ActTime = "time", ActGift = "gift", ActFamily = "family", ActRival = "rival";
@@ -49,10 +52,12 @@ public static class CourtshipSystem
     public const string CourtedFact = "courted:";
     /// <summary>How the chronicle says a love match was glad, in one of several ways, the same for the same couple (the persona playtest,
     /// B-21: "and by every account gladly" came at every love match in the same words).</summary>
-    public static string Gladly(string a, string b)
+    public static string Gladly(string a, string b, bool slow = false)
     {
         uint h = 2166136261; foreach (char ch in a + "|" + b) h = (h ^ ch) * 16777619;
-        return GladWords[(int)((h >> 16) % (uint)GladWords.Length)];
+        // a suit of some years is not one "in a hurry" (the politician's W10: "in a hurry to be about it, seven years after he first asked")
+        var words = slow ? GladWords.Where(x => !x.Contains("hurry", StringComparison.Ordinal)).ToArray() : GladWords;
+        return words[(int)((h >> 16) % (uint)words.Length)];
     }
     private static readonly string[] GladWords =
     {
@@ -124,9 +129,11 @@ public static class CourtshipSystem
         if (FeudSystem.Between(w, s.HouseId, t.HouseId)) return "there is blood between your houses";
         if (s.Flags.Contains(DynastySystem.HiddenFlag) || t.Flags.Contains(DynastySystem.HiddenFlag)) return "they cannot be found";
         if (Promised(w, s.Id) || Promised(w, t.Id)) return "already promised";
-        if (Math.Abs(s.Age - t.Age) > 30) return "too many years between them";
+        if (Math.Abs(s.Age - t.Age) > YearsApartMost(s, t)) return "too many years between them";
         return null;
     }
+    /// <summary>The most years there may be between these two: fewer while either is a child (<see cref="MostYearsApartChild"/>).</summary>
+    public static int YearsApartMost(Character a, Character b) => a.Age < Adult || b.Age < Adult ? MostYearsApartChild : MostYearsApart;
 
     /// <summary>What there is between these two before anything is done about it: fixed for the pair, −10 to +20.</summary>
     public static int Spark(string a, string b) => (int)(Hash(string.CompareOrdinal(a, b) < 0 ? a + "|" + b : b + "|" + a) % 31) - 10;
@@ -145,21 +152,50 @@ public static class CourtshipSystem
     }
 
     /// <summary>What the courted person's family thinks of the suitor's house on the first day.</summary>
-    public static int StartConsent(World w, Character s, Character t)
+    public static int StartConsent(World w, Character s, Character t) => Math.Clamp(ConsentMade(w, s, t).Sum(x => x.by), 0, 80);
+
+    /// <summary>What the family's first weighing of a match is made of, part by part, as the Marriages page says it (the politician's C4:
+    /// "The family 19" with nothing to say what moves it): a base of 30, then their head's regard for yours, the two houses' standing,
+    /// rank and wealth, a patron or a bloc between them, and the suitor's own place and name.</summary>
+    public static List<(string what, int by)> ConsentMade(World w, Character s, Character t)
     {
-        var ours = w.House(s.HouseId); var theirs = w.House(t.HouseId); if (ours == null || theirs == null) return 0;
+        var list = new List<(string, int)>();
+        var ours = w.House(s.HouseId); var theirs = w.House(t.HouseId); if (ours == null || theirs == null) return list;
         var ourHead = Economy.HeadOf(w, ours); var theirHead = Economy.HeadOf(w, theirs);
-        int v = 30;
-        if (ourHead != null && theirHead != null) v += (w.GetRelationship(theirHead.Id, ourHead.Id)?.Disposition ?? 0) / 3;
-        v += Math.Clamp((ours.Legitimacy - theirs.Legitimacy) / 2, -20, 20);
-        v += Math.Clamp((Rank(w, ours.Id) - Rank(w, theirs.Id)) * 6, -18, 18);
-        v += ours.Wealth >= theirs.Wealth ? 8 : ours.Wealth * 2 < theirs.Wealth ? -8 : 0;
-        if (ours.PatronId == theirs.Id || theirs.PatronId == ours.Id) v += 15;
-        if (ours.Bloc.Length > 0 && ours.Bloc == theirs.Bloc) v += 5;
-        if (ourHead?.Id == s.Id) v += 6;
-        v += Math.Min(10, s.CareerRank * 2) + Math.Min(8, LifeSystem.Renown(s) / 10);   // a name of their own counts with a family
-        if (ours.Origin == "new" && theirs.Origin == "old") v -= 8;
-        return Math.Clamp(v, 0, 80);
+        void Add(string what, int by) { if (by != 0 || list.Count == 0) list.Add((what, by)); }
+        Add("to begin", 30);
+        if (ourHead != null && theirHead != null) Add($"what {(theirHead.Id == t.Id ? Events.TextRenderer.First(t.Name) : "their head")} thinks of {(ourHead.Id == w.ProtagonistId ? "you" : "your head")}", (w.GetRelationship(theirHead.Id, ourHead.Id)?.Disposition ?? 0) / 3);
+        Add("your house's legitimacy against theirs", Math.Clamp((ours.Legitimacy - theirs.Legitimacy) / 2, -20, 20));
+        Add("your house's rank against theirs", Math.Clamp((Rank(w, ours.Id) - Rank(w, theirs.Id)) * 6, -18, 18));
+        Add(ours.Wealth >= theirs.Wealth ? "your house is as rich or richer" : "their house is far the richer", ours.Wealth >= theirs.Wealth ? 8 : ours.Wealth * 2 < theirs.Wealth ? -8 : 0);
+        if (ours.PatronId == theirs.Id || theirs.PatronId == ours.Id) Add("a patron and its client", 15);
+        if (ours.Bloc.Length > 0 && ours.Bloc == theirs.Bloc) Add("one bloc", 5);
+        if (ourHead?.Id == s.Id) Add("the suitor heads the house", 6);
+        Add("the suitor's rank in service", Math.Min(10, s.CareerRank * 2));
+        Add("the suitor's own name", Math.Min(8, LifeSystem.Renown(s) / 10));   // a name of their own counts with a family
+        if (ours.Origin == "new" && theirs.Origin == "old") Add("a new house asking of an old one", -8);
+        return list;
+    }
+
+    /// <summary>The family's yes, part by part, for the Marriages page: what it is weighed on now, and what the suit's own years have
+    /// done to it since (acts, gifts, a rival's doing, a match put too soon, a year let go).</summary>
+    public static string ConsentSays(World w, Courtship c)
+    {
+        var s = w.Char(c.SuitorId); var t = w.Char(c.TargetId); if (s == null || t == null) return "";
+        var parts = ConsentMade(w, s, t); int weighed = StartConsent(w, s, t), since = c.Consent - weighed;
+        string sign(int v) => Counted.Signed(v);
+        return $"Weighed on: {string.Join(", ", parts.Select((x, i) => i == 0 ? $"{x.by} {x.what}" : $"{x.what} {sign(x.by)}"))}{(weighed != parts.Sum(x => x.by) ? $", held to {weighed}" : $", {weighed} in all")}. "
+            + (since == 0 ? "The suit's own years have not moved it." : $"The suit's own years have moved it {sign(since)}, to {c.Consent}: acts and gifts raise it, a year let go or a match put too soon lowers it.")
+            + " When the houses' rank or standing, the suitor's own rank or name, or what the heads think of each other moves, it moves with them.";
+    }
+
+    /// <summary>The family's yes moves as what it was first weighed on moves (the politician's D4): the difference since it was last
+    /// counted. Read at each year's turn.</summary>
+    public static void Reweigh(World w, Courtship c, Character s, Character t)
+    {
+        int now = StartConsent(w, s, t);
+        if (c.Weighed >= 0 && now != c.Weighed) c.Consent = Math.Clamp(c.Consent + now - c.Weighed, 0, 100);
+        c.Weighed = now;
     }
 
     /// <summary>How far a suit has got: the person and the family together, or the family alone where a child is promised.</summary>
@@ -181,11 +217,19 @@ public static class CourtshipSystem
             + (c.RivalStanding > standing ? $", and {Pronoun.Hers(r)} is ahead." : ".") + $" At {RivalWinsAt}, and ahead, {Pronoun.Hers(r)} is accepted.";   // "hers is accepted", never "her is" (round 2, A-02)
     }
 
-    /// <summary>Everyone the suitor could court or be promised to, with where the suit would start. Best first.</summary>
+    /// <summary>Everyone the suitor could court or be promised to, with where the suit would start. Best first: those who can bear heirs
+    /// ahead; for a child, or a child prospect, those nearest in years ahead of the rest, five years at a time (veteran W7: a girl of eleven
+    /// was offered a man of thirty-five first, for his family's yes); then favour and family together. One another of the suitor's house
+    /// courts already is not offered (dynast W5: the aunt's list offered the man the head was courting).</summary>
     public static List<(Character person, int favour, int consent)> Prospects(World w, Character suitor) =>
-        w.LivingCharacters().Where(t => t.HouseId != suitor.HouseId && !World.Outsider(t.HouseId) && Bar(w, suitor, t) == null && !w.Courtships.Any(c => c.SuitorId == suitor.Id && c.TargetId == t.Id))
+        w.LivingCharacters().Where(t => t.HouseId != suitor.HouseId && !World.Outsider(t.HouseId) && Bar(w, suitor, t) == null && !w.Courtships.Any(c => c.SuitorId == suitor.Id && c.TargetId == t.Id) && CourtedByKin(w, suitor, t) == null)
             .Select(t => (t, f: t.Age < Adult || suitor.Age < Adult ? 0 : StartFavour(w, suitor, t), k: StartConsent(w, suitor, t)))
-            .OrderByDescending(x => CanBear(suitor, x.t)).ThenByDescending(x => x.f + x.k).ThenBy(x => x.t.Id, StringComparer.Ordinal).Select(x => (x.t, x.f, x.k)).ToList();
+            .OrderByDescending(x => CanBear(suitor, x.t)).ThenBy(x => x.t.Age < Adult || suitor.Age < Adult ? Math.Abs(x.t.Age - suitor.Age) / 5 : 0)
+            .ThenByDescending(x => x.f + x.k).ThenBy(x => x.t.Id, StringComparer.Ordinal).Select(x => (x.t, x.f, x.k)).ToList();
+
+    /// <summary>Another of the suitor's house who courts this person already, or null.</summary>
+    public static Character? CourtedByKin(World w, Character suitor, Character t) =>
+        w.Courtships.Where(c => !c.Incoming && c.TargetId == t.Id && c.SuitorId != suitor.Id).Select(c => w.Char(c.SuitorId)).FirstOrDefault(k => k is { Alive: true } && k.HouseId == suitor.HouseId);
 
     /// <summary>Who of the Reach of the other sex is not among the suitor's prospects now, and why, the most first (the persona playtest, round
     /// 1, I-10: "the match list fell from 11 names in year 1 to 3 in year 4 with no word why"): each reason with how many it shuts out.</summary>
@@ -195,7 +239,7 @@ public static class CourtshipSystem
         foreach (var t in w.LivingCharacters().Where(t => t.HouseId != suitor.HouseId && !World.Outsider(t.HouseId) && t.Sex != "" && suitor.Sex != "" && t.Sex != suitor.Sex))
         {
             string? bar = Bar(w, suitor, t);
-            string? why = bar == null ? (w.Courtships.Any(c => c.SuitorId == suitor.Id && c.TargetId == t.Id) ? "courted already" : null)
+            string? why = bar == null ? (w.Courtships.Any(c => c.SuitorId == suitor.Id && c.TargetId == t.Id) ? "courted already" : CourtedByKin(w, suitor, t) != null ? "courted by another of your house" : null)
                 : bar == "already wed" ? "wed already" : bar == "already promised" ? "promised to another" : bar.Contains("may be promised from") ? $"too young to be promised (from {BetrothalAge})"
                 : bar.Contains("at war") ? "of a house at war with yours" : bar.Contains("blood between") ? "of a house in blood with yours" : bar == "too close in blood" ? "too close in blood"
                 : bar == "too many years between them" ? "too far apart in years" : bar == "they cannot be found" ? "fostered away" : "barred for another reason";
@@ -207,7 +251,7 @@ public static class CourtshipSystem
     /// <summary>How many of the other sex in the Reach reach the age to be promised in the next <paramref name="years"/> years: the field widens
     /// again as they do.</summary>
     public static int Coming(World w, Character suitor, int years = 5) =>
-        w.LivingCharacters().Count(t => t.HouseId != suitor.HouseId && !World.Outsider(t.HouseId) && t.Sex != "" && t.Sex != suitor.Sex && t.Age < BetrothalAge && t.Age + years >= BetrothalAge && Math.Abs(suitor.Age - (t.Age + years)) <= 30);
+        w.LivingCharacters().Count(t => t.HouseId != suitor.HouseId && !World.Outsider(t.HouseId) && t.Sex != "" && t.Sex != suitor.Sex && t.Age < BetrothalAge && t.Age + years >= BetrothalAge && Math.Abs(suitor.Age - t.Age) <= MostYearsApartChild);
 
     /// <summary>The field in a sentence, for the foot of the match list: who is not in it and why, and how many come into it soon.</summary>
     public static string ShutSays(World w, Character suitor)
@@ -229,6 +273,11 @@ public static class CourtshipSystem
     public const string LesserChar = "lesser_branch", AfieldCounter = "matches_found_afield";
     public static string AfieldKey(string suitorId) => "afield:" + suitorId;
     /// <summary>How many grown people one of the house could be matched with now.</summary>
+    /// <summary>Those one of the house could fall for: grown, unwed, of another house of the Reach, near in years (fifteen) and not barred.
+    /// Nobody else is courted by one choosing for themselves (the kin's own suits, below in Tick).</summary>
+    public const int FallForYears = 15;
+    public static IEnumerable<Character> Free(World w, Character k) =>
+        w.LivingCharacters().Where(t => t.HouseId != k.HouseId && !World.Outsider(t.HouseId) && t.Age >= Adult && Math.Abs(t.Age - k.Age) <= FallForYears && Bar(w, k, t) == null);
     public static int GrownProspects(World w, Character s) => Prospects(w, s).Count(x => x.person.Age >= Adult);
     /// <summary>The house that would bring someone forward: at peace with the suitor's, no blood between them, and the one whose
     /// head thinks best of the suitor's head.</summary>
@@ -258,7 +307,7 @@ public static class CourtshipSystem
     {
         var host = AfieldHost(w, s)!; int n = w.Counter(AfieldCounter) + 1; w.WorldCounters[AfieldCounter] = n; w.WorldCounters[AfieldKey(s.Id)] = w.Turn;
         string sex = s.Sex == "female" ? "male" : "female"; int age = Math.Clamp(s.Age + rng.NextInt(-6, 4), Adult, 60);
-        if (sex == "female") age = Math.Min(age, DynastySystem.FertileMax - 8); if (Math.Abs(s.Age - age) > 30) age = s.Age > age ? s.Age - 30 : s.Age + 30;
+        if (sex == "female") age = Math.Min(age, DynastySystem.FertileMax - 8); if (Math.Abs(s.Age - age) > MostYearsApart) age = s.Age > age ? s.Age - MostYearsApart : s.Age + MostYearsApart;
         string given = names.IsEmpty ? $"Cousin {n}" : names.PickFree(host.Culture, sex, rng, w); string[] tracks = { "military", "stewardship", "law" };
         var found = new Character { Id = $"lesser_{host.Id}_{n}", Name = $"{given} {host.Name.Replace("House ", "")}", HouseId = host.Id, Age = age, Sex = sex, CareerTrack = tracks[rng.NextInt(0, tracks.Length)], CareerRank = age >= 26 ? 1 : 0 };
         found.Skills[found.CareerTrack == "military" ? "tactics" : found.CareerTrack == "law" ? "oratory" : "administration"] = 1 + rng.NextInt(0, 3);
@@ -287,7 +336,7 @@ public static class CourtshipSystem
     {
         int n = w.Counter("courtships") + 1; w.WorldCounters["courtships"] = n;
         bool child = s.Age < Adult || t.Age < Adult; own = own || s.Id == w.ProtagonistId;
-        var c = new Courtship { Id = "court_" + n, SuitorId = s.Id, TargetId = t.Id, Since = w.Turn, Favour = child ? 0 : Math.Clamp(StartFavour(w, s, t) + favourBonus, 0, 100), Consent = StartConsent(w, s, t),
+        var c = new Courtship { Id = "court_" + n, SuitorId = s.Id, TargetId = t.Id, Since = w.Turn, Favour = child ? 0 : Math.Clamp(StartFavour(w, s, t) + favourBonus, 0, 100), Consent = StartConsent(w, s, t), Weighed = StartConsent(w, s, t),
             Own = own, Wish = own ? 100 : child ? 50 : StartFavour(w, t, s) };
         SetDowry(w, c); w.Courtships.Add(c);
         w.Log(child ? $"{w.House(s.HouseId)?.Name} sounds out {w.House(t.HouseId)?.Name} about promising {s.Name} to {t.Name}."
@@ -330,12 +379,17 @@ public static class CourtshipSystem
 
     /// <summary>The courtship a wedding ends, as the chronicle remembers it (round 3: "the wedding chronicle line lists the dowry like a
     /// receipt"): how long the suit ran, or that the two were promised as children, and whose suit it beat. "" where there was no suit.</summary>
+    /// <summary>A suit the head made for one of the house: not their own choosing, nor another house's suit for them.</summary>
+    public static bool ArrangedByHead(Courtship c) => !c.Own && !c.Incoming;
     public static string CourtedSays(World w, Character a, Character b)
     {
         var c = w.Courtships.Where(x => x.SuitorId == a.Id && x.TargetId == b.Id || x.SuitorId == b.Id && x.TargetId == a.Id).OrderBy(x => x.Since).FirstOrDefault();
         if (c == null || w.Char(c.SuitorId) is not { } s) return "";
         int years = Math.Max(0, w.Turn - c.Since);
+        // a match the head arranged was sought by the head, not asked for by the one who weds (dynast I10: "two years after Oren first
+        // asked", of a match Oren did not want)
         string span = c.Betrothed ? ", as they were promised as children"
+            : ArrangedByHead(c) ? (years == 0 ? ", the same year the match was sought" : years == 1 ? ", a year after the match was first sought" : $", {Counted.Word(years)} years after the match was first sought")
             : years == 0 ? $", the same year {s.Name} first asked" : years == 1 ? $", a year after {s.Name} first asked" : $", {Counted.Word(years)} years after {s.Name} first asked";
         var rival = w.Char(c.RivalId) ?? w.Courtships.Where(x => x.TargetId == c.TargetId && x.SuitorId != c.SuitorId).OrderBy(x => x.Id, StringComparer.Ordinal).Select(x => w.Char(x.SuitorId)).FirstOrDefault();
         return rival != null && rival.Id != a.Id && rival.Id != b.Id ? $"{span}, over {rival.Name}'s suit" : span;
@@ -515,7 +569,7 @@ public static class CourtshipSystem
     public static string DowryBooked(World w, Character bride, House from, House to, DowryPay pay) =>
         $"The dowry of {bride.Name}, to {to.Name}" + (from.Id == w.Protagonist?.HouseId && bride.Id != w.ProtagonistId && pay.Hers == 0 && bride.Purse <= 0 && pay.Treasury > 0
             ? $", all from the treasury: {Pronoun.His(bride)} own purse is {(bride.Purse < 0 ? "in debt" : "empty")}" : "");
-    /// <summary>The dowry of an offer in words, as it would be paid: "3,800 credits, yours to pay (Hanne puts 400 of her own toward it, the
+    /// <summary>The dowry of an offer in words, as it would be paid, and why (newcomer W8: "he proposes and I pay him?"): "3,800 credits, yours to pay as the bride's house (Hanne puts 400 of her own toward it, the
     /// treasury 3,400)", or "3,300 credits, theirs to pay, and House Severin can raise 1,400 of it now". Empty for no dowry.</summary>
     public static string DowryOffer(World w, Courtship c, string level)
     {
@@ -526,7 +580,7 @@ public static class CourtshipSystem
         if (pay.Hers > 0) parts.Add($"{p.bride.Name} puts {Money.Show(pay.Hers)} of her own toward it, as her purse stands now");
         if (pay.Purse > 0) parts.Add($"your purse {Money.Show(pay.Purse)}");
         if (wePay && parts.Count > 0) parts.Add($"the treasury {Money.Show(pay.Treasury)}");
-        string said = $"{Money.Credits(pay.Due)}, {(wePay ? "yours to pay" : "theirs to pay")}" + (parts.Count > 0 ? " (" + string.Join(", ", parts) + ")" : "");
+        string said = $"{Money.Credits(pay.Due)}, {(wePay ? "yours to pay as the bride's house" : "theirs to pay as the bride's house")}" + (parts.Count > 0 ? " (" + string.Join(", ", parts) + ")" : "");
         if (pay.Short) said += wePay ? $", and your house can raise {Money.Show(pay.Paid)} of it now" : $", and {HouseSaid(from)} can raise {Money.Show(pay.Paid)} of it now";
         return said;
     }
@@ -578,17 +632,25 @@ public static class CourtshipSystem
     {
         var (ours, theirs) = Sides(w, c); bool child = IsChildMatch(w, c); bool weReceive = theirs.Sex == "female";
         if (!weReceive && DowryMeans(w, ours) < DowryAmount(w, c, dowry)) return (false, 0, "the house cannot pay such a dowry");
-        int score;
+        // the reckoning, each part named, so the refusal adds up from figures the page shows (dynast I4: "family 57, their yes −16 for no
+        // dowry", yet "the match stands at 45": the children's name and the old tie were in it, unsaid)
+        var parts = new List<(string what, int by)>();
         if (c.Incoming)
-            score = 62 + Math.Clamp(((w.House(ours.HouseId)?.Legitimacy ?? 0) - (w.House(theirs.HouseId)?.Legitimacy ?? 0)) / 2, -10, 15) + Terms(w, c, dowry, childrenTo);   // they asked: custom's terms are always enough
+            parts.Add(("their asking, and the houses' standing", 62 + Math.Clamp(((w.House(ours.HouseId)?.Legitimacy ?? 0) - (w.House(theirs.HouseId)?.Legitimacy ?? 0)) / 2, -10, 15)));   // they asked: custom's terms are always enough
         else
         {
             if (!child && c.Favour < UnwillingBelow) return (false, 0, $"{theirs.Name} will not have it, whatever the family says");
             if (!child && !c.Own && c.Wish < WillNotBelow && Wilful(ours)) return (false, 0, $"{ours.Name} will not be married to {theirs.Name}, whatever you say");
-            score = c.Consent + (child ? 0 : c.Favour >= LoveAt ? 15 : c.Favour < 25 ? -10 : 0) + Terms(w, c, dowry, childrenTo);
+            parts.Add(("the family's yes", c.Consent));
+            if (!child) parts.Add(($"{theirs.Name.Split(' ')[0]}'s favour", c.Favour >= LoveAt ? 15 : c.Favour < 25 ? -10 : 0));
         }
-        score += OldTie(w, theirs) + WealthSystem.EstateMatchOf(w, ours);   // and land settled on our own counts with their family (docs/WEALTH.md, "Things worth a rich house's money")
-        return score >= AcceptAt ? (true, score, "they will agree") : (false, score, $"they will refuse: the match stands at {Counted.Figure(score)} with them and needs {AcceptAt}");
+        int dowryBy = Terms(w, c, dowry, ""), nameBy = Terms(w, c, dowry, childrenTo) - dowryBy;
+        parts.Add(("the dowry", dowryBy)); parts.Add(("the children's name", nameBy));
+        parts.Add((OldTie(w, theirs) > 0 ? "an old friend at their head" : "an old enemy at their head", OldTie(w, theirs)));
+        parts.Add(("land settled on " + ours.Name.Split(' ')[0], WealthSystem.EstateMatchOf(w, ours)));   // and land settled on our own counts with their family (docs/WEALTH.md, "Things worth a rich house's money")
+        int score = parts.Sum(x => x.by);
+        string made = string.Join(", ", parts.Where((x, i) => i == 0 || x.by != 0).Select((x, i) => i == 0 ? $"{x.what} {Counted.Figure(x.by)}" : $"{x.what} {Counted.Signed(x.by)}"));
+        return score >= AcceptAt ? (true, score, "they will agree") : (false, score, $"they will refuse: the match stands at {Counted.Figure(score)} with them ({made}) and needs {AcceptAt}");
     }
 
     /// <summary>A courtship as it would stand on its first day, not yet begun: what a match by treaty is judged on
@@ -627,7 +689,7 @@ public static class CourtshipSystem
                 var there = LastingRegard.Kin(w).TryGetValue(th.Id, out var list) ? list : new List<Marriage>();
                 int best = there.Select(LastingRegard.Worth).DefaultIfEmpty(0).Max();
                 int tie = Math.Min(LastingRegard.KinMost, Math.Max(worth, best) + LastingRegard.KinMore * there.Count), now = LastingRegard.KinHeld(w, head.Id, p.Id);
-                said.Add($"{head.Name}, who heads {HouseSaid(th)}, will think {Presentation.Regard.Signed(tie)} of you while the marriage stands, as kin by marriage{(now > 0 ? $" ({Presentation.Regard.Signed(tie - now)} on the {Presentation.Regard.Signed(now)} held now)" : "")}.");
+                said.Add($"{head.Name}, who heads {HouseSaid(th)}, will think {Presentation.Regard.Signed(tie)} of you {(child ? "once they are wed, and " : "")}while the marriage stands, as kin by marriage{(now > 0 ? $" ({Presentation.Regard.Signed(tie - now)} on the {Presentation.Regard.Signed(now)} held now)" : "")}.");
             }
         }
         string names = childrenTo.Length > 0 ? childrenTo : DefaultNameHouse(w, ours, theirs);
@@ -637,6 +699,7 @@ public static class CourtshipSystem
             var heir = DynastySystem.FindHeir(w, p);
             said.Add(heir == null ? "You have no heir: a child of this marriage would be the first."
                 : heir.FatherId == p.Id || heir.MotherId == p.Id ? $"Your heir is {heir.Name}, and stays so."
+                : w.House(p.HouseId)?.NamedHeirId == heir.Id ? $"Your heir is {heir.Name}, {Presentation.Kinship.Said(w, heir)}, whom you named, and stays so when a child of yours is born."   // dynast I5: the named heir held
                 : $"Your heir is {heir.Name}, {Presentation.Kinship.Said(w, heir)}, until a child of yours is born.");
         }
         if (child) said.Add("They wed when both are of age.");
@@ -831,14 +894,15 @@ public static class CourtshipSystem
             w.WorldFlags.Remove(RivalFlag); foreach (var ch in w.Characters.Values) ch.Flags.Remove(RivalChar);
         }
         string courted = log ? CourtedSays(w, a, b) : "";   // the courtship the wedding ends, before its suits go (round 3)
+        bool slow = w.Courtships.Where(x => x.SuitorId == a.Id && x.TargetId == b.Id || x.SuitorId == b.Id && x.TargetId == a.Id).Select(x => w.Turn - x.Since).DefaultIfEmpty(0).Max() >= 2;
         if (ourWedding && w.Courtships.Where(x => x.SuitorId == a.Id && x.TargetId == b.Id || x.SuitorId == b.Id && x.TargetId == a.Id).OrderBy(x => x.Since).FirstOrDefault() is { } suit)
-            w.Facts[CourtedFact + m.A + ":" + m.B] = $"{suit.Since}|{suit.SuitorId}|{(suit.Betrothed ? 1 : 0)}|{Presentation.SuitScenes.Keep(suit.Acts)}|{suit.RivalId}";   // for the wedding's card, with what the suit did (round 3)
+            w.Facts[CourtedFact + m.A + ":" + m.B] = $"{suit.Since}|{suit.SuitorId}|{(suit.Betrothed ? 1 : 0)}|{Presentation.SuitScenes.Keep(suit.Acts)}|{suit.RivalId}|{(ArrangedByHead(suit) ? 1 : 0)}";   // for the wedding's card, with what the suit did (round 3) and whether the head arranged it (dynast I10)
         // every other suit for either hand is over
         w.Courtships.RemoveAll(c => c.SuitorId == a.Id || c.SuitorId == b.Id || c.TargetId == a.Id || c.TargetId == b.Id);
         foreach (var c in w.Courtships.Where(c => c.RivalId == a.Id || c.RivalId == b.Id)) { c.RivalId = ""; c.RivalStanding = 0; }
         // who pays the dowry, and to whom: "House Vane pays a dowry of 4,200 credits", not "4,200 credits pass with the bride", which read
         // as though she were paid (docs/PERSONA_PLAYTEST.md, round 1, A-21); a house is named as a house
-        if (log) w.Log($"{a.Name} of {HouseSaid(ha)} weds {b.Name} of {HouseSaid(hb)}{(kind == Love ? Gladly(a.Id, b.Id) : "")}{courted}{(paid > 0 ? $"; {HouseSaid(w.House(bride.HouseId))} pays a dowry of {Money.Credits(paid)} to {HouseSaid(w.House(groom.HouseId))}" : "")}.");
+        if (log) w.Log($"{a.Name} of {HouseSaid(ha)} weds {b.Name} of {HouseSaid(hb)}{(kind == Love ? Gladly(a.Id, b.Id, slow) : "")}{courted}{(paid > 0 ? $"; {HouseSaid(w.House(bride.HouseId))} pays a dowry of {Money.Credits(paid)} to {HouseSaid(w.House(groom.HouseId))}" : "")}.");
         LifeSystem.Note(w, a, kind == Love ? "love" : "wed", $"Married {b.Name} of {hb?.Name}{(kind == Love ? ", for love" : "")}."); LifeSystem.Note(w, b, kind == Love ? "love" : "wed", $"Married {a.Name} of {ha?.Name}{(kind == Love ? ", for love" : "")}.");
         if (ourWedding)
         {
@@ -1076,6 +1140,7 @@ public static class CourtshipSystem
                 continue;
             }
             bool child = IsChildMatch(w, c);
+            Reweigh(w, c, s, t);
             if (!child && c.Favour == 0 && w.Turn > c.Since) c.Favour = StartFavour(w, s, t);   // promised as children, never agreed, now grown
             bool kin = s.Id != p?.Id;
             if (kin && !child)
@@ -1150,7 +1215,7 @@ public static class CourtshipSystem
             {
                 int chance = (int)((k.Ambition == "win_a_great_love" ? 45 : 22) * w.FamilyAutonomy);
                 if (Hash(k.Id + ":heart:" + w.Turn) % 100 >= chance) continue;
-                var pick = w.LivingCharacters().Where(t => t.HouseId != mine && !World.Outsider(t.HouseId) && t.Age >= Adult && Math.Abs(t.Age - k.Age) <= 15 && Bar(w, k, t) == null)
+                var pick = Free(w, k)
                     .Select(t => (t, liking: StartFavour(w, t, k), liked: StartFavour(w, k, t))).Where(x => x.liking >= 40 && x.liked >= 30)
                     .OrderByDescending(x => x.liking + x.liked).ThenBy(x => x.t.Id, StringComparer.Ordinal).Select(x => x.t).FirstOrDefault();
                 if (pick != null) Begin(w, k, pick, own: true);

@@ -78,7 +78,7 @@ public sealed class AmbitionSystem
     public const int CommandEarnedRank = 5;
     /// <summary>What someone wants, where they have outgrown it (docs/AMBITIONS.md, "Outgrown"): one who has risen to Admiral or above has
     /// earned their command, and wants now a fleet of their own to command; one of another house who commands a fleet has the command they
-    /// wanted, and wants now to outshine every rival. The people of the player's house below Admiral who command a fleet are left to
+    /// wanted, and wants now to outshine every rival. The people of the player's house who command a fleet, at any rank, are left to
     /// <see cref="Tick"/>, where having what they wanted is a story of its own. Called as each year opens, so no profile or report shows a
     /// Fleet Admiral who still wants to earn a command. RNG-free.</summary>
     public static void Outgrow(World w, CareerCatalog careers)
@@ -89,6 +89,9 @@ public sealed class AmbitionSystem
             if (c.Ambition != "earn_a_command") continue;
             bool commands = w.Fleets.Values.Any(f => f.AdmiralId == c.Id);
             bool earned = c.CareerTrack == "military" && c.CareerRank >= Math.Min(CommandEarnedRank, careers.MaxRank("military") ?? CommandEarnedRank);
+            // one of the player's house who commands already has what was wanted, whatever the rank: Tick tells it, and the next want
+            // is never the same command again (veteran W9: "Had what he had wanted: a command of his own", then "Wants: To command a fleet")
+            if (commands && c.HouseId == mine && c.Id != w.ProtagonistId) continue;
             if (commands && c.HouseId != mine) c.Ambition = "outshine_all_rivals";
             else if (earned) c.Ambition = "command_a_fleet";
             else continue;
@@ -191,10 +194,16 @@ public sealed class AmbitionSystem
         {
             Command => $"asks for the command of {(w.Fleets.TryGetValue(u.RequestArg, out var f) ? f.Name : "a fleet")}",
             Stake => $"asks the house to stake {Pronoun.Him(c)} {(int.TryParse(u.RequestArg, out int staked) ? Money.Credits(staked) : u.RequestArg + " credits")} to found a venture",
-            Word => $"asks {head} to speak for {Pronoun.His(c)} promotion",
+            Word => $"asks {head} to speak for {Pronoun.His(c)} promotion" + (WordTo(u.RequestArg) is { } to ? " to " + to.name : ""),
             Heir => $"asks to be named {heads} heir",
             _ => ""
         };
+    }
+    /// <summary>The step a request for the head's word asks for, kept with it ("3:Captain"): its rank and its name; null for one asked before it
+    /// was kept (dynast R4: the same words in year 8 as in year 4, though the step of year 4 had been won).</summary>
+    public static (int rank, string name)? WordTo(string arg)
+    {
+        int at = arg.IndexOf(':'); return at > 0 && int.TryParse(arg[..at], out int rank) && arg.Length > at + 1 ? (rank, arg[(at + 1)..]) : null;
     }
     public static string GrantCosts(World w, Character c) => c.Pursuit?.Request switch
     {
@@ -300,8 +309,11 @@ public sealed class AmbitionSystem
         var house = w.House(head.HouseId); if (house == null) return new();
         var named = house.NamedHeirId.Length > 0 ? w.Char(house.NamedHeirId) : null; var heir = named == null ? DynastySystem.FindHeir(w, head) : null;
         var lawful = heir != null ? new[] { (heir, NameHeirRefusal(w, head, heir)) } : Array.Empty<(Character, string?)>();
-        return lawful.Concat(w.LivingCharacters().Where(c => c.HouseId == house.Id && c.Id != head.Id && c.Age >= DynastySystem.AgeOfMajority && c.Id != named?.Id && c.Id != heir?.Id)
-            .OrderByDescending(c => c.Age).ThenBy(c => c.Id, StringComparer.Ordinal).Take(take).Select(c => (c, NameHeirRefusal(w, head, c)))).ToList();
+        // in the order of the line, the head's own children first at any age, then the grown of the rest (dynast C3: "Name instead" offered
+        // the aunt, the husband taken in and the sworn man, and never the head's own daughter, who was a child)
+        var line = DynastySystem.Line(w, head);
+        return lawful.Concat(line.Where(c => c.Id != named?.Id && c.Id != heir?.Id && (c.Age >= DynastySystem.AgeOfMajority || DynastySystem.IsChildOf(c, head)))
+            .OrderByDescending(c => DynastySystem.IsChildOf(c, head)).ThenBy(c => line.IndexOf(c)).Take(take).Select(c => (c, NameHeirRefusal(w, head, c)))).ToList();
     }
     /// <summary>Whether naming this one would confirm the heir the law gives already (and so cost nothing), with nobody named.</summary>
     public static bool IsLawfulHeir(World w, Character head, Character who) =>
@@ -398,6 +410,12 @@ public sealed class AmbitionSystem
             "master_the_senate" => $"An office, or a rise in {his} service: back {him} when {he} {Pronoun.Verb(c, "stand", "stands")} (Senate, the ladder), or speak for {his} promotion when {he} {Pronoun.Verb(c, "ask", "asks")}.",
             "outshine_all_rivals" => $"{Pronoun.HeCap(c)} {Pronoun.Verb(c, "measure", "measures")} {Pronoun.Himself(c)} against the best of the house: a tutor or a course of study (Dynasty, learning) and a higher rank close the gap.",
             "seize_the_throne" => house != null && house.NamedHeirId == c.Id ? $"{Pronoun.HeCap(c)} {Pronoun.Is(c)} your named heir." : $"Only standing to inherit satisfies it: name {him} heir, in this panel, or do not.",
+            // with nobody free near their age, they have nobody to fall for, and the advice says so (dynast I7: seven years of "let him court"
+            // with nobody to court)
+            "win_a_great_love" when DynastySystem.Spouse(w, c) == null && !CourtshipSystem.Free(w, c).Any() && !w.Courtships.Any(s => s.SuitorId == c.Id || s.TargetId == c.Id) =>
+                $"Nobody unwed in the Reach is near {his} age just now, so {he} {Pronoun.Verb(c, "have", "has")} nobody to court. "
+                + (CourtshipSystem.GrownProspects(w, c) < CourtshipSystem.AfieldBelow ? $"A match found afield (Dynasty, Marriages) gives {him} someone to meet" : $"A match arranged for {him} (Dynasty, Marriages) is the way, though not of {his} own choosing")
+                + "; or wait for those coming of age.",
             "win_a_great_love" => $"Let {him} court whom {he} {Pronoun.Verb(c, "choose", "chooses")}, and give your leave when {he} {Pronoun.Verb(c, "ask", "asks")}: Dynasty, courtship.",
             _ => ""
         };
@@ -569,6 +587,7 @@ public sealed class AmbitionSystem
         if (AskedLately(w, c, request)) return;
         if (request is Stake or Command) { w.WorldCounters[AskedKey(c.HouseId, request)] = w.Turn; w.WorldCounters[AskedByKey(c.HouseId, request, c.Id)] = w.Turn; }
         var u = c.Pursuit!; int before = u.Helped + u.Refused;
+        if (request == Word && arg.Length == 0 && _careers.RankName(c.CareerTrack, c.CareerRank + 1, w.Era) is { Length: > 0 } next) arg = $"{c.CareerRank + 1}:{next}";   // the step asked for, by name
         u.Request = request; u.RequestArg = arg; u.RequestSince = w.Turn; u.LastAsked = w.Turn; u.Deferred = false; c.Flags.Add(AskingChar);
         // asked before, it is said as asked again, and how many times (docs/PERSONA_PLAYTEST.md, wish 7: the same ask every few years)
         w.Log(before == 0 ? $"{c.Name} {RequestSays(w, c, chronicle: true)}." : $"{c.Name} {RequestSays(w, c, chronicle: true)} again: the {Counted.Nth(before + 1)} time of asking.");
@@ -623,6 +642,8 @@ public sealed class AmbitionSystem
                 continue;
             }
             // an unanswered request lapses, and is taken as a no
+            // a word asked for a step won since, by service or by another's word, is no longer asked: nothing is said of it
+            if (u.Request == Word && WordTo(u.RequestArg) is { } step && c.CareerRank >= step.rank) { u.Request = ""; u.RequestArg = ""; c.Flags.Remove(AskingChar); }
             if (u.Request.Length > 0 && w.Turn - u.RequestSince >= RequestYears) { u.Request = ""; u.RequestArg = ""; u.Refused++; c.Flags.Remove(AskingChar); Regard(w, c, p, -5); }
             bool mayAsk = u.Request.Length == 0 && w.Turn - u.LastAsked >= AskEvery && w.Turn > u.Since && HushedUntil(w, c) == 0; u.Note = "";   // a standing no keeps them from asking
             var career = _careers.ById(c.CareerTrack); bool canRise = career != null && c.CareerRank < career.MaxRank;

@@ -84,7 +84,7 @@
                         </div>
                     }
                     <div class="pc-gauges">
-                        <Meter Label="Health" Value="@p.Health" Text="@p.HealthName" Color="#8cc47e" Tip="Age lowers what it can be; wounds, illness and strain lower it." />
+                        @if (p.Alive) { <Meter Label="Health" Value="@p.Health" Text="@p.HealthName" Color="#8cc47e" Tip="Age lowers what it can be; wounds, illness and strain lower it." /> }   @* the dead are not "sound" (veteran W10) *@
                         <Meter Label="Renown" Value="@(Math.Min(100, p.Renown))" Text="@p.Renown.ToString()" Tip="@($"What {he} {isW} apart from {his} house: how far {he} rose and what {he} did.")" />
                         @if (p.Sway > 0) { <Meter Label="Sway" Value="@(Math.Min(100, p.Sway))" Text="@p.Sway.ToString()" Tip="@($"How far {his} fleets would follow {him} against the Senate.")" /> }
                     </div>

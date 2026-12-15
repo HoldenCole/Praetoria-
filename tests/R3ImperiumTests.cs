@@ -163,6 +163,9 @@ public class R3ImperiumTests
     {
         var (tc, w, me, mine) = Court();
         var monarch = ImperialCourt.Monarch(w)!; var throne = w.House(monarch.HouseId)!;
+        // the favour is bought of this monarch and read two years on: held below the age of natural death, so the throne does not pass
+        // to an heir the favour was never bought of (it did, in year 2, once the year's births moved the dice)
+        monarch.Age = Math.Min(monarch.Age, DynastySystem.MortalityAge - 5);
         mine.Treasury.Influence = 60; int before = Opinion.Of(w, monarch, me);
         var favour = new SpendCloutCommand(me.Id, SpendCloutCommand.Favour, throne.Id, Content.Policies);
         Assert.Null(favour.Refusal(Ctx(w))); favour.Execute(Ctx(w));

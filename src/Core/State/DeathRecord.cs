@@ -5,6 +5,11 @@ public sealed class DeathPost
 {
     public string What { get; set; } = "";
     public string Target { get; set; } = "";
+    /// <summary>Which post it was, as <see cref="Systems.Vacancies"/> names one ("council" and the role, "governor" and the world, "admiral" or
+    /// "captain" and the fleet), so a window can tell whether it is empty still (dynast B5: "3 posts stand empty", fourteen years after
+    /// all three were filled). "" for an office of the Reach, which others fill, and in a game saved before it was kept.</summary>
+    public string Kind { get; set; } = "";
+    public string Id { get; set; } = "";
 }
 
 /// <summary>The death of someone of the player's house, as a report (docs/PLAYTHROUGH.md, Medium: "who, how, what passes to whom,

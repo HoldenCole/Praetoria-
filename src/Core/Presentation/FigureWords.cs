@@ -67,7 +67,7 @@ public static class FigureWords
             case "regard": case "regard_of": return "regard";
             case "warmth": return "warmth";
             case "venture": return "a year";
-            case "front": return tail == "power" ? "power in battle" : "";
+            case "front": return tail == "power" ? "power in battle" : tail == "risk" ? "risk of dying in battle" : "";
             case "legitimacy" when tail.Length > 0:   // another house's ("legitimacy:house_x"): the chip names whose, as its words do
                 return it.Words.EndsWith(" " + it.Figure, StringComparison.Ordinal) ? it.Words[..^(it.Figure.Length + 1)] : "legitimacy";
             case "purse": case "legitimacy": case "stress": case "health": case "trust": case "world": case "province":

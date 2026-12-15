@@ -72,7 +72,7 @@ public static class DisownSystem
         w.Disownings.Where(d => d.Stands && d.HouseId == houseId && d.Kind == kind && w.Char(d.PersonId) is { Alive: true }).OrderBy(d => d.Turn).ThenBy(d => d.Id, StringComparer.Ordinal).ToList();
 
     /// <summary>Of the blood of their house: not someone taken in or married in, nor a head who has laid the house down.</summary>
-    public static bool OfTheBlood(Character c) => !HouseholdSystem.IsFound(c) && !c.Flags.Contains(LifeSystem.RetiredChar);
+    public static bool OfTheBlood(Character c) => !HouseholdSystem.IsFound(c) && !c.Flags.Contains(LifeSystem.RetiredChar) && !c.Flags.Contains(DynastySystem.MarriedInChar) && !c.Flags.Contains(DynastySystem.SwornInChar);
 
     /// <summary>The cause the record holds against someone, in words that follow their name ("defied the head in year 12"), or null.</summary>
     public static string? Cause(World w, Character c)

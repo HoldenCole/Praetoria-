@@ -453,7 +453,9 @@ ahead" (`SubDelta` leads that line with the yearly change), "Wealth" over "no de
 "25 needed" (the persona loop, round 2, N-04: "Wealth, no / debt", "Worlds, / 33M").
 
 ### 4.4 Tabs
-One row under the painting, at most six; empty tabs are hidden. 34px raised plates (`#1f2635` to `#131823`, chamfered
+One row under the painting, at most six; empty tabs are hidden. The one exception is the creator's workshop, which has seven
+(`Tabs` takes `Most`): its seventh, The world, holds the era and the world's rules, and was cut off by the cap of six, so no
+player could find the Imperium (newcomer I1). 34px raised plates (`#1f2635` to `#131823`, chamfered
 top corners) in Plex 600 14px sentence case with a 16px icon. A count is a small round badge, gold when it needs
 action. The chosen tab takes the body colour, loses its bottom edge, gains a 2px brass top line and brass text, so it
 joins the page. Long names are cut to one or two words.

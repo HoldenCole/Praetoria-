@@ -52,7 +52,7 @@
                     {
                         <Select Value="@(holder?.Id ?? "")" Placeholder="Appoint" Class="hs-appoint" Tip="@(holder == null ? "Give the post to one of the house" : "Give the post to another, or take it back")" Options="@appoint" OnChange="v => Appoint(r, v, d?.Reserve ?? reserve)" />
                     }
-                    else { <span class="hs-mute-s" title="Nobody grown of the house to hand it to. You do it yourself.">Nobody to give it</span> }
+                    else { <span class="hs-mute-s" title="Nobody grown of the house to hand it to, so you do it yourself. One of the blood of sixteen or more may hold a post, or someone grown taken into the household (House, Household, Take someone in).">Nobody to give it</span> }
                 </Action>
             </Row>
             <div class="hs-post-body">

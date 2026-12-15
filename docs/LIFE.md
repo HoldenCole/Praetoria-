@@ -176,7 +176,9 @@ every other house's, by death or when a head stands aside) the old head's ties g
 
 - **Those who thought well of the old head think better of the heir**, if the heir is grown: 20 more, which fades by 2 a
   year and is gone in ten years. A child was never seen at the parent's side, and takes on no friendship.
-- **Those who thought ill of the old head think worse of the heir**, child or grown: 20 less, fading the same way.
+- **Those who thought ill of the old head think worse of the heir**, child or grown: 20 less, fading the same way. While
+  their house and the heir's are at war, they take up the quarrel whole: as ill of the heir as they thought of the old head,
+  and never less than 20 the worse (veteran W11: a hatred of −82 fell to −20 in the middle of the war).
 - **By their nature**, one who is vengeful is the heir's enemy at once: they think of the heir as ill as they thought of
   the old head, and never better than an enemy (−40), and it does not fade with the years. If it is you they hate, they are
   an old enemy of yours from that day, as if of eight years, so it counts in the Senate, at the count, in a court and in a
@@ -361,7 +363,10 @@ a slight was. What follows is what changed.
   of it while the couple live apart, and 5 more for each further marriage between the houses, to 30. The line reads "Kin by marriage:
   {the one married in}" and lasts "held while the marriage stands". It is reckoned again at a wedding, a divorce, a death and every
   year, so a new head of either house is kin at once and a marriage that ends takes it away exactly (a divorce sours the head
-  besides, as it did).
+  besides, as it did). It is reckoned again the day another house's head changes, before the news says where you stand with
+  the new one. A head who is one of the couple (your daughter's husband come to head his house) is kin too; only a marriage
+  between that head and you yourself is left to the marriage's own regard (veteran B3: "You stand at 0 with the new head",
+  of a son-in-law).
 - **Loyal to the bench.** Each vote you cast with the line of your bench's leader makes the leader's head think a point the better of
   you, to 15; each vote against takes 3 of it away. The whip's own cost stands besides. The vote's buttons say where it stands.
 - **A word kept** on a vote is worth +5 now, not +3, and is remembered for the eight years a broken one is.
@@ -387,8 +392,8 @@ sentence is kept under the note it moved, with its year, on both sides (the last
 with "you". A slight you send is written the same way. A slight about a speech or being talked over in the chamber is only of one who
 has spoken there lately, about debts only of a house that owes, about bought seats only of a house on the record for it, about a fleet
 only of a house with one, and about its worlds only of a house that holds one (`RegardDeeds.Fits`). Kin do not slight kin as
-strangers: between two of one house or one blood (`RegardDeeds.Kin`), no slight that would only be said of a stranger is dealt (a
-"clerk's child", a family name got wrong, another house's crest). A parent, child, sibling or spouse does not slight you at all
+strangers: between two of one house or one blood, or one married to the other's house or blood (`RegardDeeds.Kin`; dynast W16), no
+slight that would only be said of a stranger is dealt (a "clerk's child", a family name got wrong, another house's crest, seats bought). A parent, child, sibling or spouse does not slight you at all
 (`RegardDeeds.CloseKin`; round 4, the family player and the veteran: a son told his mother he did not know her family).
 
 A slight is a grievance of the one who suffered it, never of the one who dealt it (round 3: the war's stated reason "was the rival's

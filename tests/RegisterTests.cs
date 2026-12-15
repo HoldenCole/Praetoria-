@@ -594,6 +594,11 @@ public class RegisterTests
         Fires(w, "one_of_yours_is_taken_along");
         // not again until they rise again
         w.Turn++; LadderSystem.Tick(w, Content.Offices, Content.Policies); Assert.Equal(1, w.Counter(LadderSystem.TakenAlongCounter));
+        // one whose patron is the player goes up with the player, and is not told of as taken away from home by a stranger (newcomer W23)
+        var sister = Blood(w, me, Kin(w, mine, me, "sister")); sister.CareerTrack = me.CareerTrack; sister.CareerRank = 0; sister.Age = 30; sister.PatronId = me.Id; me.CareerRank = Math.Max(1, me.CareerRank);
+        w.Turn++; LadderSystem.Tick(w, Content.Offices, Content.Policies); me.CareerRank++; int along = w.Counter(LadderSystem.TakenAlongCounter);
+        w.Turn++; LadderSystem.Tick(w, Content.Offices, Content.Policies);
+        Assert.Equal(along + 1, w.Counter(LadderSystem.TakenAlongCounter)); Assert.DoesNotContain(LadderSystem.TakenAlongChar, sister.Flags); sister.PatronId = "";
         // the senior comes to think ill of them: a falling out, and the patron is lost
         w.Relationship(senior.Id, clerk.Id).Disposition = LadderSystem.FallOutAt - 5; w.OfficeWork.RemoveAll(b => b.HolderId == clerk.Id);
         Year(w, clerk, senior, LadderSystem.Diligent, 9);

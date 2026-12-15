@@ -538,9 +538,14 @@ public static class MomentWords
     /// children. "" where the wedding ended no suit the game kept.</summary>
     public static string CourtedWhy(World w, Marriage m, Character ours, Character theirs, bool you)
     {
-        if (!w.Facts.TryGetValue(CourtshipSystem.CourtedFact + m.A + ":" + m.B, out var kept) || kept.Split('|') is not [var sinceText, var suitorId, var promised, ..] || !int.TryParse(sinceText, out int since)) return "";
+        if (!w.Facts.TryGetValue(CourtshipSystem.CourtedFact + m.A + ":" + m.B, out var kept) || kept.Split('|') is not [var sinceText, var suitorId, var promised, .. var rest] || !int.TryParse(sinceText, out int since)) return "";
         if (promised == "1") return you ? $"You and {theirs.Name} were promised to each other as children." : $"{ours.Name} and {theirs.Name} were promised to each other as children.";
         int years = Math.Max(0, m.Since - since);
+        // a match the head arranged: the head sought it, and the one who weds did not ask (dynast I10)
+        if (rest is [_, _, "1"] && ours.Id != w.ProtagonistId)
+            return years == 0 ? $"You sought the match for {ours.Name} this same year."
+                : years == 1 ? $"You first sought the match for {ours.Name} the year before."
+                : $"You first sought the match for {ours.Name} in year {since}, {Counted.Word(years)} years before.";
         bool weAsked = suitorId == ours.Id; var asker = weAsked ? ours : theirs; var asked = weAsked ? theirs : ours;
         string who = asker.Id == w.ProtagonistId ? "You" : asker.Name, whom = asked.Id == w.ProtagonistId ? "you" : asked.Name;
         return years == 0 ? $"{who} first asked for {whom} the same year, and did not have to ask twice."
@@ -550,7 +555,7 @@ public static class MomentWords
     /// <summary>The wedding day remembering what the suit did (<see cref="SuitScenes.OnTheDay"/>), from the suit the wedding's fact kept.</summary>
     public static string OnTheDay(World w, Marriage m, Character ours, Character theirs, bool you)
     {
-        if (!w.Facts.TryGetValue(CourtshipSystem.CourtedFact + m.A + ":" + m.B, out var kept) || kept.Split('|') is not [var sinceText, _, "0", var acts, var rival] || !int.TryParse(sinceText, out int since)) return "";
+        if (!w.Facts.TryGetValue(CourtshipSystem.CourtedFact + m.A + ":" + m.B, out var kept) || kept.Split('|') is not [var sinceText, _, "0", var acts, var rival, ..] || !int.TryParse(sinceText, out int since)) return "";
         return SuitScenes.OnTheDay(w, SuitScenes.Unkeep(acts), Math.Max(0, m.Since - since), ours, theirs, you, rival);
     }
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];

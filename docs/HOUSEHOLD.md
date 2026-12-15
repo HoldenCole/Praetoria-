@@ -38,10 +38,18 @@ is the last year he will wait"), so nobody goes unanswered unseen (round 4, vete
 years younger. They take the name and stand in the line as the head's child. It costs 3 influence, and the head's grown
 children by blood resent both of you for it.
 
+**Taking someone in** lays down what they held of their own house: its council seats and places at court, the command of its
+fleets, the governing of its worlds (dynast W22: a husband taken in was offered the steward's seat while he commanded his own
+house's fleet).
+
 **Sending someone home.** They go back to the house of their birth, if it still stands, and think the worse of you.
 
 **A ward at sixteen** stays if they have come to think well of you (regard 30) or have no house to return to. Otherwise
 they go home, and their family remembers that you raised them.
+
+**A ward asked for who comes of age** before the answer is asked for as a protégé (of your service and under your rank) or a
+companion instead: a ward is a child, and the letter does not ask for what cannot be granted (dynast B7,
+`HouseholdSystem.WardGrown`).
 
 ## Under someone's wing
 
@@ -301,7 +309,7 @@ and what they do about it is theirs.
 ### Struck from the line
 
 The head may strike a grown relative of the house's blood out of the line of succession. They stay of the house, keep
-their posts and their purse, and their own children stay in the line. They stand **after everyone else**, behind those
+their posts and their purse, and their own children stay in the line, though not in their place: after the rest of the blood (below, "The line"). They stand **after everyone else**, behind those
 taken in and those who married in, and have the house only if nobody else is left. Under another house's rule (the
 eldest leads, "Who leads another house" above) one struck out leads only when nobody else is left, and cannot challenge
 the head.
@@ -570,3 +578,34 @@ with no word, a court that cost 17 credits a year, and a steward who found nothi
   already sells is not weighed (each good is reckoned as sold), where the build list weighs it against the year ahead.
 
 Checked in `tests/R2PeopleMTests.cs`.
+
+## The line (2026-12-15)
+
+From the veteran's playtest (W1): the Old Lion's line ran son, brother (64), wife, son's wife, granddaughter (9), grandson (6),
+"by primogeniture". It now follows its law (`DynastySystem.Line`).
+
+- **By birth.** Under primogeniture the head's eldest child comes first, then that child's own children and theirs, then the
+  next child and that child's line, then the head's brothers and sisters, each followed by their own line, then the parents'
+  brothers and sisters, and so out. Ultimogeniture is the same with the youngest first at every step. A dead child's
+  children stand in that child's place; the children of one struck out or cast out do not, and stand after the rest of the
+  blood, by age (so that striking out the eldest still passes the seat to the next child). Who was born first goes by the year of birth, which a
+  death keeps (`World.DiedIn`). Seniority and merit are as they were.
+- **Kin of the start** whose parents are not on record stand as brothers and sisters of the family the start binds them to
+  (`World.StartBlood`): the Old Lion's brother Bastien follows Corvin's children. One the record cannot tie to the head at
+  all comes after, by age.
+- **Married in.** A wife or husband of the start who lives in the house they married into is marked so when the world is
+  built (`DynastySystem.MarkMarriedIn`, `married_in`), as are a generated house's wife and a made character's spouse in your
+  house. They stand after all of the blood, as one married in play does, and cannot be struck out. The Old Lion's line is
+  now Corvin, Tamsin, Pell, Bastien, then Helene and Ysolde.
+- **Sworn to the house.** One of the start who lives in a house bound to someone of it by a sworn bond, and to nobody of it by
+  blood or a parent on record, is its sworn man or woman (`sworn_in`, dynast W3): Oren of the Circling Heir, "a steward's
+  son, sworn to the house", stood before the head's brothers and sisters. Such a one stands with those married in, after
+  all of the blood, is not counted "of the blood" on the Dynasty window, and is called "sworn to the house" there. Their
+  children are born to the house, and stand after the blood that is tied to the head, by age. The Dynasty window lists the
+  whole line: past six, the rest follow in a line of names.
+- **Passed over.** When the seat passes, the old head's grown children of the house who did not get it think 20 the less of the
+  new head (`DynastySystem.PassedOverRegard`, "Passed over" in their regard), and the new head is told so in the year's news:
+  "Leonie and Lucan were passed over for the seat, and think −20 of you for it" (dynast D14).
+- **What the Dynasty window says**: "by primogeniture: your eldest child"; for a grandchild, "your granddaughter, in the
+  place of your late son Corvin Castellan"; for a brother or a cousin, "you have no child, so the nearest of the blood"; for
+  one of the blood the record does not tie to you, "the eldest of the blood", as before.

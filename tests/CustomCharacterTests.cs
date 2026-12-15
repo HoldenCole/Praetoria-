@@ -228,6 +228,20 @@ public class CustomCharacterTests
     private static CustomCharacter Plain() => new() { Name = "Tam Corvane", HouseName = "Corvane", Age = 30, Track = "stewardship", Rank = 1, Legitimacy = 10, Skills = { ["administration"] = 1 } };
 
     [Fact]
+    public void The_creators_skill_ceilings_count_what_the_background_brings()
+    {
+        // newcomer I3: the creator said Economics 3/6 for a merchant's child, and the game gave 5/9
+        var born = Plain(); born.Background = "merchant_scion"; born.Skills["economics"] = 3;
+        var probe = CharacterWorkshop.Probe(born, Content); var (_, w, _) = Build(born); var p = w.Protagonist!;
+        foreach (var sk in CharacterWorkshop.Skills)
+        {
+            Assert.Equal(p.Skill(sk), probe.Skill(sk));
+            Assert.Equal(EducationSystem.Ceiling(p, sk), EducationSystem.Ceiling(probe, sk));
+        }
+        Assert.True(probe.Skill("economics") > 3, "the background's own skill is counted");
+    }
+
+    [Fact]
     public void A_background_moves_the_person_and_the_house_and_is_priced()
     {
         var bare = Plain(); var born = Plain(); born.Background = "clerks_child"; var bg = Content.Backgrounds.ById("clerks_child")!;
@@ -331,5 +345,34 @@ public class CustomCharacterTests
         }
         Assert.True(p.CareerRank >= 1, $"still at the bottom after {years} years' work");
         Assert.True(years <= LadderSystem.ServedYears);   // the years did it, or somebody's word did it sooner
+    }
+    /* newcomer W1: "A woman" kept the preset's "Lucan Varro"; newcomer W3: the face "left to the dice" in the creator was not the game's. */
+    [Fact]
+    public void A_name_the_creator_gave_follows_the_sex_and_the_face_it_shows_is_the_one_the_game_gives()
+    {
+        var c = Preset("The Heir"); Assert.Equal("male", Content.Names.SexOf(c.Name.Split(' ')[0]));
+        string hers = CharacterWorkshop.NameForSex(Content, c, "female");
+        Assert.EndsWith(" Varro", hers); Assert.Equal("female", Content.Names.SexOf(hers.Split(' ')[0]));
+        Assert.Equal(hers, CharacterWorkshop.NameForSex(Content, c, "female"));   // the same each time it is asked
+        Assert.Equal(c.Name, CharacterWorkshop.NameForSex(Content, c, "male"));   // a name of the sex already stays
+        c.Name = ""; Assert.Equal("", CharacterWorkshop.NameForSex(Content, c, "female"));
+        // the ancestry the creator paints from is the game's, whether chosen or left to the dice
+        foreach (var anc in new[] { "", Content.Ancestries.OfTheReach.Last().Id })
+        {
+            var spec = Preset("The Heir"); spec.Ancestry = anc;
+            string shown = CharacterWorkshop.FaceAncestry(spec, Blank(spec, 1), Content.Ancestries);
+            var (_, w, _) = Build(spec);
+            Assert.Equal(Lineage.Of(w, Content.Ancestries, w.Protagonist!), shown);
+        }
+    }
+
+    [Fact]
+    public void A_spouse_made_in_the_creator_married_into_the_house_and_stands_after_the_children()
+    {
+        var c = Preset("The Heir"); c.Spouse = new KinSpec { Name = "Livia", Age = 24 }; c.Children.Add(new KinSpec { Name = "Pia", Age = 2, Sex = "female" });
+        var (_, w, _) = Build(c); var me = w.Protagonist!;
+        var spouse = w.Char("custom_spouse")!; Assert.Contains(DynastySystem.MarriedInChar, spouse.Flags);
+        var line = DynastySystem.Line(w, me).Select(x => x.Id).ToList();
+        Assert.Equal("custom_child_1", line[0]); Assert.Equal("custom_spouse", line[^1]);   // the child, then the blood (a brother), then the wife
     }
 }

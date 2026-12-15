@@ -118,6 +118,10 @@ public class KinEventsTests
         var w = Base(40); var me = w.Protagonist!; var senna = w.Char(Spouse)!; senna.Age = 30;
         var son = Child(w, "son", 25); son.Sex = "male"; var wife = Add(w, Theirs, "son_wife", 24); CourtshipSystem.Wed(w, son, wife, CourtshipSystem.Love);
         var niece_father = Add(w, Theirs, "mira_husband", 30, "male"); var mira = w.Char(Sister)!; mira.Age = 30; CourtshipSystem.Wed(w, mira, niece_father, CourtshipSystem.Love);
+        // no child is born in the year of the wedding (dynast W6: wed and a child in the same year): the births come the year after
+        new DynastySystem { Content = Content }.Tick(w, new Fixed(0.0001));
+        Assert.DoesNotContain(w.Characters.Values, c => c.Age == 0 && (c.FatherId == son.Id || c.MotherId == mira.Id));
+        w.Turn++;
         new DynastySystem { Content = Content }.Tick(w, new Fixed(0.0001));
         Assert.True(w.HasFlag(DynastySystem.BornFlag));
         var born = w.Characters.Values.Where(c => c.Age == 0).ToList();

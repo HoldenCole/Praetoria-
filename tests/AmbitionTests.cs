@@ -100,6 +100,24 @@ public class AmbitionTests
         Assert.Equal(2, c.CareerRank); Assert.Equal(1, w.PoolsFor(me.Id).Influence);
     }
 
+    /* dynast R4: "Edric Asks Something of You" in year 8, word for word as in year 4, though the step of year 4 had been won. */
+    [Fact]
+    public void A_word_asked_for_names_the_step_and_is_not_asked_once_the_step_is_won()
+    {
+        var (tc, w, me, mine, ctx) = Start(); var c = Kin(w, mine, me, "clerk", "master_the_senate"); c.CareerTrack = "law"; c.CareerRank = 1; OnlyAsker(w, mine, c);
+        Years(tc, w, ctx, 2); Assert.Equal(AmbitionSystem.Word, c.Pursuit!.Request);
+        string next = Content.Careers.RankName("law", 2, w.Era)!;
+        Assert.Equal($"asks you to speak for his promotion to {next}", AmbitionSystem.RequestSays(w, c));
+        Assert.Equal((2, next), AmbitionSystem.WordTo(c.Pursuit.RequestArg));
+        // he wins the step by himself before the answer: the request is gone, and nothing is held against the head
+        int regard = w.Relationship(c.Id, me.Id).Disposition; c.CareerRank = 2; Years(tc, w, ctx, 1);
+        Assert.NotEqual($"asks you to speak for his promotion to {next}", AmbitionSystem.RequestSays(w, c));
+        Assert.Equal(0, c.Pursuit.Refused); Assert.True(w.Relationship(c.Id, me.Id).Disposition >= regard);
+        // asked again in time, it names the step after
+        Years(tc, w, ctx, AmbitionSystem.AskEvery); Assert.Equal(AmbitionSystem.Word, c.Pursuit.Request);
+        Assert.EndsWith("promotion to " + Content.Careers.RankName("law", 3, w.Era), AmbitionSystem.RequestSays(w, c));
+    }
+
     [Fact]
     public void One_who_wants_a_fortune_founds_a_venture_with_their_own_money_or_asks_for_a_stake()
     {

@@ -122,7 +122,9 @@ public class YearMomentsTests
         Assert.Equal("Welcome her", g.Button);
         var s = Assert.Single(births, x => x.Lead[0].Id == own.Id);
         Assert.Equal("A son is born", s.Title); Assert.Equal(YearMoments.ChildBorn, s.Weight); Assert.Equal("family", s.Scene); Assert.NotEqual(s.Scene, g.Scene);
-        Assert.Equal("Marcus Castellan is born to you and Helene Castellan, and stands second in the line.", s.Text);   // after his elder brother, before the grandchildren
+        // after his elder brother and his brother's children, Livia born this same year among them, by primogeniture (veteran W1,
+        // docs/HOUSEHOLD.md "The line"): the line once put a son of the head before the grandchildren
+        Assert.Equal("Marcus Castellan is born to you and Helene Castellan, and stands fifth in the line.", s.Text);
         Assert.Contains(s.Around, f => f.Id == me.Id && f.Says == "you");
         Plain(g); Plain(s);
     }

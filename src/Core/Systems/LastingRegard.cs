@@ -85,7 +85,9 @@ public static class LastingRegard
             foreach (var (houseId, list) in Kin(w).OrderBy(kv => kv.Key, StringComparer.Ordinal))
             {
                 if (w.House(houseId) is not { } h || Economy.HeadOf(w, h) is not { Alive: true } head || head.Id == p.Id) continue;
-                if (list.Any(m => m.Has(head.Id))) continue;   // the head is one of the pair: the marriage's own regard is theirs
+                // the head wed to the player: the marriage's own regard is theirs. One wed to the player's daughter or son is kin like any
+                // other head (veteran B3: the son-in-law who came to head his house stood at 0)
+                if (list.Any(m => m.Has(head.Id) && m.Has(p.Id))) continue;
                 int worth = KinWorth(list); var m0 = list[0]; string spouse = w.Char(m0.A)?.HouseId == houseId || w.Char(m0.A)?.BornHouseId == houseId ? m0.A : m0.B;
                 want[(head.Id, p.Id)] = (worth, spouse); want[(p.Id, head.Id)] = (worth, spouse);
             }

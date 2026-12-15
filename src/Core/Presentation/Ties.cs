@@ -41,6 +41,7 @@ public static class Ties
         if (kin.Length > 0 && kin != "married into the house")
         {
             if (kin == "adopted by you") return new(Close, F(other) ? "your adopted daughter" : "your adopted son");
+            if (kin == "sworn to the house") return new(Household, F(other) ? "your sworn woman" : "your sworn man");
             string spouse = DynastySystem.Spouse(w, me) is { } sp ? (F(sp) ? "wife" : sp.Sex == "male" ? "husband" : "spouse") : "spouse";
             kin = kin.Replace("your spouse's", "your " + spouse + "'s");
             int kind = kin is "your wife" or "your husband" ? Spouse

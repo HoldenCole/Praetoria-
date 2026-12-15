@@ -292,7 +292,9 @@ public class PlaythroughFixTests
         foreach (var law in new[] { "primogeniture", "ultimogeniture", "seniority", "merit" }) { house.SuccessionLaw = law; Assert.Equal(DynastySystem.Line(w, me).First().Id, DynastySystem.FindHeir(w, me)!.Id); }
         house.SuccessionLaw = "seniority"; var eldest = DynastySystem.FindHeir(w, me)!;
         // someone who married in is of the house but not of its blood, and stands behind everyone who is
-        eldest.BornHouseId = "another_house"; Assert.NotEqual(eldest.Id, DynastySystem.FindHeir(w, me)!.Id); Assert.Equal(eldest.Id, DynastySystem.Line(w, me).Last().Id); eldest.BornHouseId = "";
+        // (with the others who married in: the Old Lion's Helene and Ysolde are marked so, veteran W1)
+        eldest.BornHouseId = "another_house"; Assert.NotEqual(eldest.Id, DynastySystem.FindHeir(w, me)!.Id);
+        var outside = DynastySystem.Line(w, me); Assert.All(outside.Skip(outside.FindIndex(x => x.Id == eldest.Id) + 1), x => Assert.False(DynastySystem.OfTheBlood(x, me))); eldest.BornHouseId = "";
         // so does a head who has already laid the house down
         eldest.Flags.Add(LifeSystem.RetiredChar); Assert.NotEqual(eldest.Id, DynastySystem.FindHeir(w, me)!.Id); eldest.Flags.Remove(LifeSystem.RetiredChar);
         // but if nobody of the blood is left, they are better than nobody

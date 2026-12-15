@@ -73,7 +73,9 @@ public static partial class LadderSystem
             LifeSystem.Note(w, c, "office", $"Went with {pat.Name} to a new post.");
             if (c.HouseId != mine) continue;
             w.Log($"{pat.Name} has risen, and takes {c.Name} along to the new post.");
-            if (c.Id != w.ProtagonistId) { c.Flags.Add(TakenAlongChar); Mark(w, TakenAlongFlag); }
+            // the report of one taken along speaks of a patron who leads them away from home; when the patron is the player, it is the
+            // player's own rise, and nobody is taken away (newcomer W23)
+            if (c.Id != w.ProtagonistId && pat.Id != w.ProtagonistId) { c.Flags.Add(TakenAlongChar); Mark(w, TakenAlongFlag); }
         }
         // Other houses' juniors make no choices: four years in six their work is seen and found good, one is nothing, one is bad.
         foreach (var c in w.LivingCharacters().Where(c => c.HouseId != mine && PolitySystem.InReach(w, c.HouseId) && JuniorKind(w, c).Length > 0).OrderBy(c => c.Id, StringComparer.Ordinal).ToList())

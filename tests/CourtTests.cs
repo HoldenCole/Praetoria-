@@ -43,6 +43,17 @@ public class CourtTests
             Assert.Equal(offers.Count, offers.Select(o => o.From).Distinct().Count());   // three people, not one story told three times
         }
         Assert.All(CourtSystem.Offers(w, Content.Names, house, CourtSystem.Nurse), o => { Assert.Equal("female", o.Sex); Assert.InRange(o.Age, 20, 34); });
+        // veteran W4: four Tiberius and two Nadias at once, and a woman "since boyhood"; over many years, no given name twice in a year's
+        // offers or shared with anyone living, and no story longer than the life
+        var living = Praetoria.Core.Creation.NameCatalog.InUse(w); int turn0 = w.Turn;
+        for (int y = 0; y < 30; y++, w.Turn += CourtSystem.OffersChangeEvery)
+        {
+            var all = CourtSystem.Positions.SelectMany(r => CourtSystem.Offers(w, Content.Names, house, r)).ToList();
+            var given = all.Select(o => o.Name.Split(' ')[0]).ToList();
+            Assert.Equal(given.Count, given.Distinct().Count()); Assert.Empty(given.Intersect(living));
+            Assert.All(all, o => { Assert.DoesNotContain("boyhood", o.From); if (o.From.Contains("twenty years")) Assert.True(o.Age >= 36, o.Name); if (o.From.Contains("ten years")) Assert.True(o.Age >= 26, o.Name); });
+        }
+        w.Turn = turn0;
         // a later year, other people
         var before = CourtSystem.Offers(w, Content.Names, house, CourtSystem.Guard).Select(o => o.Id).ToList(); w.Turn += CourtSystem.OffersChangeEvery;
         Assert.Empty(before.Intersect(CourtSystem.Offers(w, Content.Names, house, CourtSystem.Guard).Select(o => o.Id)));

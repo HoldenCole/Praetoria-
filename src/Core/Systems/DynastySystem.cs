@@ -149,6 +149,7 @@ public sealed class DynastySystem
 
     private void ComeOfAge(World world, Character c, IRng rng)
     {
+        HouseholdSystem.WardGrown(world, c);   // one asked for as a ward and grown while the letter waits asks for a place instead (dynast B7)
         // what they were set to as a child, and whether it went against their bent, before the upbringing is closed (docs/AMBITIONS.md)
         string raisedAs = c.Upbringing; bool against = raisedAs.Length > 0 && raisedAs != EducationSystem.BentGroup(c);
         var mother = world.Char(c.MotherId); var father = world.Char(c.FatherId);
@@ -312,6 +313,7 @@ public sealed class DynastySystem
         {
             var father = Spouse(world, mother);
             if (father == null || father.Sex != "male") continue;   // births need a mother and a father
+            if (world.MarriageOf(mother.Id) is { } wed && wed.Since >= world.Turn) continue;   // not in the year of the wedding (dynast W6)
             if (world.Characters.Values.Any(k => k.MotherId == mother.Id && k.Age < 2)) continue;   // a year between children
             if (rng.NextDouble() < BirthChance * CourtshipSystem.Fertility(world, mother, father) * (1 + CourtSystem.NursePerSkill * CourtSystem.Skill(world, mother.HouseId, CourtSystem.Nurse)))   // a warm marriage bears more, a cold one fewer, an estranged one none
                 Bear(world, mother, father, rng);
@@ -322,7 +324,9 @@ public sealed class DynastySystem
     /// marriage authored from one side still counts), or null. Deterministic: edges are scanned in
     /// insertion order and the first living spouse wins.</summary>
     /// <summary>Blood too close to wed (GDD §14): parent and child, siblings and half-siblings, grandparent and grandchild,
-    /// aunt or uncle and niece or nephew, first cousins — anyone who shares an ancestor within two generations.</summary>
+    /// aunt or uncle and niece or nephew, first cousins — anyone who shares an ancestor within two generations. Kin of the start whose
+    /// record holds no parent count as children of one family when the start binds them by blood (<see cref="World.StartBlood"/>), so
+    /// an aunt and her nephew of the start cannot wed though neither has a recorded mother or father (dynast W18).</summary>
     public static bool AreKin(World world, Character a, Character b)
     {
         if (a.Id == b.Id) return true;
@@ -332,17 +336,41 @@ public sealed class DynastySystem
 
     private static HashSet<string> Ancestry(World world, Character c)
     {
-        var set = new HashSet<string> { c.Id };
-        void Add(string id, int depth)
+        var set = new HashSet<string>();
+        void Add(Character p, int depth)
         {
-            if (id.Length == 0 || depth > 2) return;
-            set.Add(id);
-            var p = world.Char(id);
-            if (p == null) return;
-            Add(p.MotherId, depth + 1); Add(p.FatherId, depth + 1);
+            set.Add(p.Id);
+            if (depth >= 2) return;
+            bool recorded = false;
+            foreach (var pid in new[] { p.MotherId, p.FatherId })
+            {
+                if (pid.Length == 0) continue;
+                recorded = true; set.Add(pid);
+                if (world.Char(pid) is { } parent) Add(parent, depth + 1);
+            }
+            // no parent on record: the start's own family stands in for the parents they share
+            if (!recorded && world.StartBlood.TryGetValue(p.Id, out var family)) set.Add("blood:" + family);
         }
-        Add(c.MotherId, 1); Add(c.FatherId, 1);
+        Add(c, 0);
         return set;
+    }
+
+    /// <summary>Gather the start's kin who have no recorded parent into families by the start's blood bonds (<see cref="World.StartBlood"/>):
+    /// two bound by blood, neither with a mother or father on record, are of one family, and so is anyone bound to either. Called once,
+    /// when the world is built, before play adds bonds of its own.</summary>
+    public static void GatherStartBlood(World world)
+    {
+        static bool Unrecorded(Character c) => c.MotherId.Length == 0 && c.FatherId.Length == 0;
+        var root = new Dictionary<string, string>();
+        string Find(string id) { while (root.TryGetValue(id, out var up) && up != id) id = up; return id; }
+        foreach (var r in world.Relationships)
+        {
+            if (r.Bond != BondType.Blood || world.Char(r.FromId) is not { } a || world.Char(r.ToId) is not { } b || !Unrecorded(a) || !Unrecorded(b)) continue;
+            root.TryAdd(a.Id, a.Id); root.TryAdd(b.Id, b.Id);
+            string ra = Find(a.Id), rb = Find(b.Id);
+            if (ra != rb) root[string.CompareOrdinal(ra, rb) < 0 ? rb : ra] = string.CompareOrdinal(ra, rb) < 0 ? ra : rb;
+        }
+        foreach (var id in root.Keys.OrderBy(k => k, StringComparer.Ordinal)) world.StartBlood[id] = Find(id);
     }
 
     public static Character? Spouse(World world, Character c)
@@ -447,7 +475,7 @@ public sealed class DynastySystem
         var c = world.Char(id);
         if (c is not { Alive: true }) return;
         bool heir = world.Protagonist is { } head0 && head0.Id != c.Id && c.HouseId == head0.HouseId && FindHeir(world, head0)?.Id == c.Id;   // read while they still stand in the line
-        c.Alive = false;
+        c.Alive = false; world.DiedIn[c.Id] = world.Turn;   // the age stops here: the year keeps when they were born, for the line (BornIn)
         CourtshipSystem.Bereave(world, c);   // the marriage ends with the death, not at the year's turn (docs/QOL_PLAYTEST.md, B4), and the suits with it
         HouseholdSystem.Died(world, c);   // and what they asked at a house's door (docs/PERSONA_PLAYTEST.md, D1)
         world.Log($"{c.Name} dies at {c.Age}.");
@@ -459,11 +487,11 @@ public sealed class DynastySystem
             bool wasHead = c.Id == mine.Id;
             rec = new DeathRecord { Turn = world.YearOfRecord, PersonId = c.Id, Name = c.Name, Age = c.Age, How = how, Heir = heir, Head = wasHead };   // an unknown cause stays unsaid (a death by an event's hand is not "of old age")
             // only the house's own posts are left empty for you to fill: a world or a fleet of another house that they served names its own (the persona playtest, round 2, M-09)
-            foreach (var h in world.Holdings.Values.Where(h => h.GovernorId == c.Id && h.OwnerId == mine.HouseId).OrderBy(h => h.Id, StringComparer.Ordinal)) rec.Posts.Add(new DeathPost { What = "the governing of " + h.Name, Target = "galaxy:" + h.SystemId });
-            foreach (var f in world.Fleets.Values.Where(f => f.AdmiralId == c.Id && f.OwnerId == mine.HouseId).OrderBy(f => f.Id, StringComparer.Ordinal)) rec.Posts.Add(new DeathPost { What = "the command of " + f.Name, Target = "military:deck" });
-            foreach (var f in world.Fleets.Values.Where(f => f.CaptainId == c.Id && f.OwnerId == mine.HouseId).OrderBy(f => f.Id, StringComparer.Ordinal)) rec.Posts.Add(new DeathPost { What = "the captaincy of " + f.Name, Target = "military:deck" });
-            if (world.House(mine.HouseId) is { } hh) foreach (var d in hh.Duties.Where(d => d.HolderId == c.Id)) rec.Posts.Add(new DeathPost { What = "the " + HouseholdSystem.RoleName(d.Role).ToLowerInvariant() + "'s seat on the council", Target = "house:council" });
-            if (world.House(mine.HouseId) is { } hc) foreach (var r in hc.Court.Where(r => r.KinId == c.Id)) rec.Posts.Add(new DeathPost { What = "the place of " + CourtSystem.Name(r.Role).ToLowerInvariant() + " at court", Target = "house:court" });
+            foreach (var h in world.Holdings.Values.Where(h => h.GovernorId == c.Id && h.OwnerId == mine.HouseId).OrderBy(h => h.Id, StringComparer.Ordinal)) rec.Posts.Add(new DeathPost { What = "the governing of " + h.Name, Target = "galaxy:" + h.SystemId, Kind = Vacancies.Governor, Id = h.Id });
+            foreach (var f in world.Fleets.Values.Where(f => f.AdmiralId == c.Id && f.OwnerId == mine.HouseId).OrderBy(f => f.Id, StringComparer.Ordinal)) rec.Posts.Add(new DeathPost { What = "the command of " + f.Name, Target = "military:deck", Kind = Vacancies.Admiral, Id = f.Id });
+            foreach (var f in world.Fleets.Values.Where(f => f.CaptainId == c.Id && f.OwnerId == mine.HouseId).OrderBy(f => f.Id, StringComparer.Ordinal)) rec.Posts.Add(new DeathPost { What = "the captaincy of " + f.Name, Target = "military:deck", Kind = Vacancies.Captain, Id = f.Id });
+            if (world.House(mine.HouseId) is { } hh) foreach (var d in hh.Duties.Where(d => d.HolderId == c.Id)) rec.Posts.Add(new DeathPost { What = "the " + HouseholdSystem.RoleName(d.Role).ToLowerInvariant() + "'s seat on the council", Target = "house:council", Kind = Vacancies.Council, Id = d.Role });
+            if (world.House(mine.HouseId) is { } hc) foreach (var r in hc.Court.Where(r => r.KinId == c.Id)) rec.Posts.Add(new DeathPost { What = "the place of " + CourtSystem.Name(r.Role).ToLowerInvariant() + " at court", Target = "house:court", Kind = Vacancies.Court, Id = r.Role });
             // said to the head who reads it, of a named person by their sex (docs/VISUAL_SYSTEM.md 1, rule 9): "her purse comes to you"
             string he = c.Sex == "female" ? "she" : c.Sex == "male" ? "he" : "they", him = c.Sex == "female" ? "her" : c.Sex == "male" ? "him" : "them", his = c.Sex == "female" ? "her" : c.Sex == "male" ? "his" : "their";
             string He = char.ToUpperInvariant(he[0]) + he[1..], His = char.ToUpperInvariant(his[0]) + his[1..];
@@ -550,16 +578,29 @@ public sealed class DynastySystem
 
     /// <summary>Make <paramref name="heir"/> the protagonist: by death (succession) or by choice (the
     /// <c>succeed</c> effect — abdication). The House endures; the new head gets a player-scale economy (§9).</summary>
+    /// <summary>What a grown brother or sister of the new head, a child of the old, thinks the less of the new head for the seat.</summary>
+    public const int PassedOverRegard = 20;
     public static void HandOver(World world, Character heir)
     {
         var previous = world.Protagonist;
         // contested succession (GDD §14): adult blood siblings passed over resent the new head
         if (previous != null)
-            foreach (var sibling in world.LivingCharacters().Where(c => c.Id != heir.Id && c.HouseId == heir.HouseId && c.Age >= AgeOfMajority && IsChildOf(c, previous)))
+        {
+            var passed = world.LivingCharacters().Where(c => c.Id != heir.Id && c.HouseId == heir.HouseId && c.Age >= AgeOfMajority && IsChildOf(c, previous)).OrderByDescending(c => c.Age).ThenBy(c => c.Id, StringComparer.Ordinal).ToList();
+            foreach (var sibling in passed)
             {
                 sibling.Flags.Add("passed_over");
-                RegardBook.Move(world, sibling.Id, heir.Id, -20, RegardBook.PassedOver);
+                RegardBook.Move(world, sibling.Id, heir.Id, -PassedOverRegard, RegardBook.PassedOver);
             }
+            // said, with why, where the new head reads the family's news (dynast D14: the siblings soured, −20 and more, with no word why)
+            if (passed.Count > 0 && previous.HouseId == heir.HouseId)
+            {
+                var firsts = passed.Select(c => c.Name.Split(' ')[0]).ToList();
+                string names = firsts.Count == 1 ? firsts[0] : string.Join(", ", firsts.Take(firsts.Count - 1)) + " and " + firsts[^1];
+                world.Log($"{names}, passed over for the seat, {(passed.Count == 1 ? "thinks" : "think")} the worse of {heir.Name} for it.");
+                world.Tell("warn", $"{names} {(passed.Count == 1 ? "was" : "were")} passed over for the seat, and {(passed.Count == 1 ? "thinks" : "think")} {Counted.Signed(-PassedOverRegard)} of you for it", "dynasty", heir.Id);
+            }
+        }
         world.ProtagonistId = heir.Id;
         CourtshipSystem.HeadChanged(world, heir);   // the old head's widowing is not the heir's (docs/QOL_PLAYTEST.md, B5)
         world.Pools[heir.Id] = ActionPools.ForPlayer();
@@ -593,15 +634,16 @@ public sealed class DynastySystem
 
     /// <summary>The line of succession to a head, in order (docs/PLAYTHROUGH.md 5: every screen that names an heir reads this, so
     /// that they agree). Someone the head named stands first, whatever the law says. Then the blood of the house in the order its
-    /// law gives: the head's children before the rest, by age, under primogeniture. Last, and only when no one of the blood is
-    /// left, those who are of the house but not of its blood: someone who married in, someone taken in, and a head who has
-    /// already laid the house down.</summary>
+    /// law gives: under primogeniture the head's eldest child and that child's own line, then the next child and theirs, then
+    /// the head's brothers and sisters and theirs, and so out (veteran W1: a brother of 64 stood before the heir's own daughter).
+    /// Last, and only when no one of the blood is left, those who are of the house but not of its blood: someone who married in
+    /// (a wife of the start too, <see cref="MarriedInChar"/>), someone taken in, and a head who has already laid the house down.</summary>
     /// <param name="lawAs">Reckon the line as it would stand under another law, to say who the heir would be before the law is changed.</param>
     public static List<Character> Line(World world, Character deceased, string? lawAs = null)
     {
         var house = world.House(deceased.HouseId); string law = lawAs ?? house?.SuccessionLaw ?? "primogeniture";
         var all = world.Characters.Values.Where(c => c.Alive && c.Id != deceased.Id && c.HouseId == deceased.HouseId).ToList();
-        IEnumerable<Character> Order(IEnumerable<Character> members) => ByLaw(members, law, deceased);
+        IEnumerable<Character> Order(IEnumerable<Character> members) => ByLaw(world, members, law, deceased);
         bool Outside(Character c) => OutsideTheBlood(c, deceased);
         // one struck from the line (docs/HOUSEHOLD.md, "Struck from the line") stands after everyone else, and has the house only when nobody else is left
         var line = Order(all.Where(c => !Outside(c) && !DisownSystem.IsStruck(c))).Concat(Order(all.Where(c => Outside(c) && !DisownSystem.IsStruck(c)))).Concat(Order(all.Where(DisownSystem.IsStruck))).ToList();
@@ -611,22 +653,132 @@ public sealed class DynastySystem
     /// <summary>Of the house but not of its blood, for the line: someone who married in, someone taken in, and a head who has laid the house
     /// down. One who was adopted is of the blood.</summary>
     private static bool OutsideTheBlood(Character c, Character deceased) =>
-        HouseholdSystem.IsFound(c) || (c.BornHouseId.Length > 0 && c.BornHouseId != deceased.HouseId && c.AdoptedById.Length == 0) || c.Flags.Contains(LifeSystem.RetiredChar);
-    /// <summary>People in the order a law of succession gives them.</summary>
-    private static IEnumerable<Character> ByLaw(IEnumerable<Character> members, string law, Character deceased) => law switch
+        HouseholdSystem.IsFound(c) || (c.BornHouseId.Length > 0 && c.BornHouseId != deceased.HouseId && c.AdoptedById.Length == 0) || c.Flags.Contains(LifeSystem.RetiredChar)
+        || c.Flags.Contains(MarriedInChar) || c.Flags.Contains(SwornInChar);
+    /// <summary>Of the blood of the head's house, for the line and the screens that count the blood: not married in, taken in, sworn to
+    /// the house or laid down from its head.</summary>
+    public static bool OfTheBlood(Character c, Character head) => c.HouseId == head.HouseId && !OutsideTheBlood(c, head);
+    /// <summary>One of the start who lives in a house as its sworn man or woman, not of its blood: bound to someone of the house by an
+    /// oath, and to nobody of it by blood or by a parent on record (dynast W3: Oren, "a steward's son, sworn to the house", stood
+    /// before the head's own brothers and sisters). Set when the world is built.</summary>
+    public const string SwornInChar = "sworn_in";
+    /// <summary>A wife or husband of the start who lives in the house they married into, though the record says no other house was theirs
+    /// (veteran W1: the Old Lion's wife and his son's wife stood in the line as if of the blood). Set when the world is built.</summary>
+    public const string MarriedInChar = "married_in";
+
+    /// <summary>Mark the start's husbands and wives who married into the house they live in (<see cref="MarriedInChar"/>): of a couple of one
+    /// house, the one with no tie to its blood where the other has one. A tie is being the start's own person, a parent of the house on
+    /// record, the start's words for whose child they are, or a bond of blood to someone of the house who is not their own child. And those
+    /// sworn to the house they live in (<see cref="SwornInChar"/>).</summary>
+    public static void MarkMarriedIn(World world)
     {
-        "ultimogeniture" => members.OrderByDescending(c => IsChildOf(c, deceased)).ThenBy(c => c.Age).ThenBy(c => c.Id, StringComparer.Ordinal),
+        bool Tied(Character c) =>
+            c.Id == world.ProtagonistId || world.Parentage.ContainsKey(c.Id)
+            || new[] { c.MotherId, c.FatherId }.Any(id => world.Char(id)?.HouseId == c.HouseId)
+            || world.Relationships.Any(r => r.FromId == c.Id && r.Bond == BondType.Blood && world.Char(r.ToId) is { } k && k.HouseId == c.HouseId && !IsChildOf(k, c));
+        foreach (var r in world.Relationships.Where(r => r.Bond == BondType.Marriage).ToList())
+            if (world.Char(r.FromId) is { } a && world.Char(r.ToId) is { } b && a.HouseId == b.HouseId && a.BornHouseId.Length == 0 && b.BornHouseId.Length == 0 && !Tied(a) && Tied(b))
+                a.Flags.Add(MarriedInChar);
+        // sworn to the house, and not of its blood
+        foreach (var c in world.Characters.Values.Where(c => c.Id != world.ProtagonistId && c.HouseId.Length > 0 && c.BornHouseId.Length == 0).ToList())
+        {
+            bool OfHouse(string id) => world.Char(id) is { } k && k.HouseId == c.HouseId && k.Id != c.Id;
+            if (world.Relationships.Any(r => r.FromId == c.Id && r.Bond == BondType.Sworn && OfHouse(r.ToId))
+                && !world.Relationships.Any(r => (r.FromId == c.Id && OfHouse(r.ToId) || r.ToId == c.Id && OfHouse(r.FromId)) && r.Bond == BondType.Blood)
+                && !new[] { c.MotherId, c.FatherId }.Any(OfHouse))
+                c.Flags.Add(SwornInChar);
+        }
+    }
+
+    /// <summary>People in the order a law of succession gives them.</summary>
+    private static IEnumerable<Character> ByLaw(World world, IEnumerable<Character> members, string law, Character deceased) => law switch
+    {
+        "ultimogeniture" => ByBirth(world, members, deceased, youngest: true),
         "seniority" => members.OrderByDescending(c => c.Age).ThenBy(c => c.Id, StringComparer.Ordinal),
         "merit" => members.OrderByDescending(c => c.Age >= AgeOfMajority).ThenByDescending(c => c.Skills.Values.Sum() + c.CareerRank * 2).ThenByDescending(c => c.Age).ThenBy(c => c.Id, StringComparer.Ordinal),
-        _ => members.OrderByDescending(c => IsChildOf(c, deceased)).ThenByDescending(c => c.Age).ThenBy(c => c.Id, StringComparer.Ordinal)
+        _ => ByBirth(world, members, deceased, youngest: false)
     };
+
+    /// <summary>A law that goes by birth: the head's own line first, each child followed by that child's own line, the eldest child first
+    /// (the youngest, by ultimogeniture); then the lines of the head's brothers and sisters, then of the parents' brothers and sisters, and
+    /// so out. Those of the blood the record cannot tie to the head come after, by age (by youth, by ultimogeniture).</summary>
+    private static IEnumerable<Character> ByBirth(World world, IEnumerable<Character> members, Character head, bool youngest)
+    {
+        var list = members.ToList(); if (list.Count == 0) return list;
+        var up = Forebears(world, head); var keyed = list.Select(c => (c, b: Branch(world, c, up, head.HouseId))).ToList();
+        int Compare((Character c, (int up, List<int> born)? b) x, (Character c, (int up, List<int> born)? b) y)
+        {
+            if (x.b.HasValue != y.b.HasValue) return x.b.HasValue ? -1 : 1;
+            if (x.b is { } bx && y.b is { } by)
+            {
+                if (bx.up != by.up) return bx.up.CompareTo(by.up);
+                for (int i = 0; i < Math.Min(bx.born.Count, by.born.Count); i++)
+                    if (bx.born[i] != by.born[i]) return youngest ? by.born[i].CompareTo(bx.born[i]) : bx.born[i].CompareTo(by.born[i]);
+                if (bx.born.Count != by.born.Count) return bx.born.Count.CompareTo(by.born.Count);   // one before their own children
+            }
+            else if (x.c.Age != y.c.Age) return youngest ? x.c.Age.CompareTo(y.c.Age) : y.c.Age.CompareTo(x.c.Age);
+            return string.CompareOrdinal(x.c.Id, y.c.Id);
+        }
+        keyed.Sort(Compare);
+        return keyed.Select(x => x.c).ToList();
+    }
+
+    /// <summary>The year someone was born, as near as the record has it: their age now, or at their death (<see cref="World.DiedIn"/>).</summary>
+    public static int BornIn(World world, Character c) => (c.Alive || !world.DiedIn.TryGetValue(c.Id, out var died) ? world.Turn : died) - c.Age;
+
+    private static IEnumerable<string> ParentIds(Character c) => new[] { c.FatherId, c.MotherId, c.AdoptedById }.Where(id => id.Length > 0);
+
+    /// <summary>A head and their forebears on record, each with how many generations up they stand (the head 0, a parent 1); and for a forebear
+    /// with no parent on record, the start's family they are of (<see cref="World.StartBlood"/>), as "blood:key", one generation further up.</summary>
+    private static Dictionary<string, int> Forebears(World world, Character head)
+    {
+        var up = new Dictionary<string, int>();
+        void Walk(Character p, int n)
+        {
+            if (n > 8 || (up.TryGetValue(p.Id, out var had) && had <= n)) return;
+            up[p.Id] = n;
+            bool any = false;
+            foreach (var pid in ParentIds(p)) if (world.Char(pid) is { } q) { any = true; Walk(q, n + 1); }
+            if (!any && world.StartBlood.TryGetValue(p.Id, out var family) && (!up.TryGetValue("blood:" + family, out var f) || f > n + 1)) up["blood:" + family] = n + 1;
+        }
+        Walk(head, 0);
+        return up;
+    }
+
+    /// <summary>Where someone's branch leaves the head's line: how many generations up from the head (0 for the head's own children and
+    /// their issue, 1 for brothers and sisters and theirs), and the year of birth of each on the branch from there down to them. Null for
+    /// one the record cannot tie to the head, and for one tied only through someone struck from the line or gone from the house.</summary>
+    private static (int up, List<int> born)? Branch(World world, Character c, Dictionary<string, int> up, string houseId)
+    {
+        (int up, List<int> born)? best = null;
+        void Climb(Character x, List<Character> below, int depth)
+        {
+            if (depth > 8) return;
+            if (up.TryGetValue(x.Id, out var n) && below.Count > 0) { Keep(n, below); return; }
+            bool any = false;
+            foreach (var pid in ParentIds(x)) if (world.Char(pid) is { } p) { any = true; Climb(p, below.Prepend(x).ToList(), depth + 1); }
+            // no parent on record: one of a family of the start stands beside its others, under the family as under a parent
+            if (!any && world.StartBlood.TryGetValue(x.Id, out var family) && up.TryGetValue("blood:" + family, out var f)) Keep(f, below.Prepend(x).ToList());
+        }
+        void Keep(int n, List<Character> chain)
+        {
+            // one struck from the line, or gone from the house (cast out, say), keeps no place for their children: theirs stay in the
+            // line, after the blood that is tied to the head
+            if (chain.Take(chain.Count - 1).Any(k => DisownSystem.IsStruck(k) || k.HouseId != houseId)) return;
+            var born = chain.Select(k => BornIn(world, k)).ToList();
+            if (best is not { } b || n < b.up || (n == b.up && born.Count < b.born.Count)) best = (n, born);
+        }
+        Climb(c, new List<Character>(), 0);
+        return best;
+    }
+
     /// <summary>What a law of succession prefers, in a line.</summary>
     public static string LawSays(string law) => law switch
     {
-        "ultimogeniture" => "your youngest child comes first, then the rest of the house by youth",
+        "ultimogeniture" => "your youngest child comes first and that child's own line after, then your next youngest and theirs, then your brothers and sisters and theirs, the youngest first; the rest of the house by youth",
         "seniority" => "the eldest of the house comes first, child of yours or not",
         "merit" => "the ablest grown member of the house comes first, by skill and rank in a service",
-        _ => "your eldest child comes first, then the rest of the house by age",
+        _ => "your eldest child comes first and that child's own line after, then your next child and theirs, then your brothers and sisters and theirs; the rest of the house by age",
     };
     /// <summary>Why the first of the line stands first, in a few words, for the screens. When someone struck from the line would have stood
     /// before them, it says the heir is the first not struck out; when the heir is struck out themselves, that nobody else is left.</summary>
@@ -638,23 +790,54 @@ public sealed class DynastySystem
         bool struck = DisownSystem.IsStruck(heir), outside = OutsideTheBlood(heir, head);
         // someone struck out who, but for it, would stand before the heir under the law
         bool passed = !struck && world.Characters.Values.Any(c => c.Alive && c.Id != head.Id && c.HouseId == head.HouseId && DisownSystem.IsStruck(c)
-            && (outside && !OutsideTheBlood(c, head) || outside == OutsideTheBlood(c, head) && ByLaw(new[] { heir, c }, house.SuccessionLaw, head).First().Id == c.Id));
+            && (outside && !OutsideTheBlood(c, head) || outside == OutsideTheBlood(c, head) && ByLaw(world, new[] { heir, c }, house.SuccessionLaw, head).First().Id == c.Id));
         string tail = struck ? ", though struck from the line, since nobody else is left" : passed ? " not struck from the line" : "";
         // one not of the blood stands first only when nobody of the blood is left: a wife married in is not "the eldest of the blood"
         // (docs/QOL_PLAYTEST.md, B9)
         if (outside && !struck)
         {
-            string who = Presentation.Kinship.Of(world, head, heir) is { Length: > 0 } k ? (k == "married into the house" ? "one married into the house" : k) : "one of the household";
+            string who = Presentation.Kinship.Of(world, head, heir) is { Length: > 0 } k ? (k is "married into the house" or "sworn to the house" ? "one " + k : k) : "one of the household";
             return passed ? $"by {law}: those of the blood are struck from the line, so {who}" : $"by {law}: nobody of the blood is left, so {who}";
         }
         if (law == "merit") return "by merit: the ablest grown member of the house" + tail;
         if (law == "seniority") return "by seniority: the eldest of the house" + tail;
-        if (law == "ultimogeniture") return "by ultimogeniture: your youngest child" + tail;
-        if (IsChildOf(heir, head)) return "by primogeniture: your eldest child" + tail;
+        string first = law == "ultimogeniture" ? "youngest" : "eldest";
+        if (IsChildOf(heir, head)) return $"by {law}: your {first} child" + tail;
+        var branch = Branch(world, heir, Forebears(world, head), head.HouseId);
+        // of the head's own line: a grandchild in the place of a child of the head's who is dead (veteran W1)
+        if (branch is { up: 0 } && ChildOnTheWay(world, heir, head) is { } top)
+        {
+            string kin = Presentation.Kinship.Of(world, head, heir) is { Length: > 0 } k ? k : "the first of your own line";
+            string child = top.Sex == "female" ? "daughter" : top.Sex == "male" ? "son" : "child";
+            if (!top.Alive) return $"by {law}: {kin}, in the place of your late {child} {top.Name}" + tail;
+            return $"by {law}: {kin}, the first of your own line" + tail;
+        }
         bool children = world.Characters.Values.Any(c => c.Alive && c.HouseId == head.HouseId && IsChildOf(c, head));
-        return children && passed ? "by primogeniture: your children are struck from the line, so the eldest of the blood" : "by primogeniture: you have no child, so the eldest of the blood" + tail;
+        bool hadChild = children || world.Characters.Values.Any(c => IsChildOf(c, head));
+        // a child who carries another house's name is not of this line, but is not "no child" (newcomer W14: "you have no child" beside a
+        // marriage of one child, the child of the father's house)
+        var away = world.Characters.Values.Where(c => c.Alive && c.HouseId != head.HouseId && IsChildOf(c, head)).OrderByDescending(c => c.Age).ThenBy(c => c.Id, StringComparer.Ordinal).ToList();
+        string why = children && passed ? "your children are struck from the line"
+            : !children && away.Count == 1 ? $"your {(away[0].Sex == "female" ? "daughter" : away[0].Sex == "male" ? "son" : "child")} {away[0].Name} is of {CourtshipSystem.HouseSaid(world.House(away[0].HouseId))}"
+            : !children && away.Count > 1 ? "your children are of other houses"
+            : hadChild && !children ? "you have no living child" : "you have no child";
+        string nearest = branch != null ? "the nearest of the blood" : $"the {first} of the blood";
+        return $"by {law}: {why}, so {nearest}" + (children && passed ? "" : tail);
     }
 
-    private static bool IsChildOf(Character c, Character parent) =>
+    /// <summary>The head's own child from whom someone of the head's line descends (or they themselves), or null.</summary>
+    private static Character? ChildOnTheWay(World world, Character c, Character head)
+    {
+        var seen = new HashSet<string>(); var next = new List<Character> { c };
+        for (int depth = 0; depth < 8 && next.Count > 0; depth++)
+        {
+            foreach (var x in next) if (IsChildOf(x, head)) return x;
+            next = next.SelectMany(x => ParentIds(x)).Where(seen.Add).Select(world.Char).OfType<Character>().ToList();
+        }
+        return null;
+    }
+
+    /// <summary>A child of this parent, born or adopted.</summary>
+    public static bool IsChildOf(Character c, Character parent) =>
         c.MotherId == parent.Id || c.FatherId == parent.Id || c.AdoptedById == parent.Id;
 }

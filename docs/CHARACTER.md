@@ -96,7 +96,8 @@ Slight), health (Hale, Sickly), looks (Striking, Plain), the will (Iron-willed, 
 moves the attributes for life and shows on the You window beside the traits.
 
 **Skills** now show how far each can be learnt: five, the person's own bent, three for an aptitude that bears on it, one for
-the brilliant, and the attribute's share. The ceiling is marked on the skill's row.
+the brilliant, and the attribute's share. The ceiling is marked on the skill's row. It counts what the background brings (its
+aptitudes, its nature and its skills) as the game will, and a skill the background raises shows by how much beside its value.
 
 ## The points ceiling
 

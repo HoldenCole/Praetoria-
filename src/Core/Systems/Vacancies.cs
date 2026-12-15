@@ -13,7 +13,7 @@ namespace Praetoria.Core.Systems;
 /// </summary>
 public static class Vacancies
 {
-    public const string Council = "council", Governor = "governor", Court = "court", Admiral = "admiral";
+    public const string Council = "council", Governor = "governor", Court = "court", Admiral = "admiral", Captain = "captain";
     /// <summary>How long an empty post is called to the player's notice.</summary>
     public const int Years = 3;
 
@@ -95,6 +95,15 @@ public static class Vacancies
             _ => false
         };
     }
+
+    /// <summary>Whether a post a death left (<see cref="DeathRecord.Posts"/>) is empty still. One that says not which post it was (an office of
+    /// the Reach, or a game saved before posts were named) counts as empty only in the year of the death and the next, while its report is read (dynast B5).</summary>
+    public static bool Empty(World w, DeathPost post, int diedIn) => post.Kind switch
+    {
+        "" => diedIn >= w.YearOfRecord - 1,
+        Captain => w.Fleets.TryGetValue(post.Id, out var f) && f.OwnerId == w.Protagonist?.HouseId && w.Char(f.CaptainId) is not { Alive: true },
+        _ => Empty(w, new Vacancy { Kind = post.Kind, Id = post.Id })
+    };
 
     /// <summary>The posts emptied in the last <see cref="Years"/> years that are empty still, the oldest first.</summary>
     public static List<Vacancy> Open(World w) => w.Vacancies.Where(v => w.Turn - v.Turn <= Years && Empty(w, v)).ToList();

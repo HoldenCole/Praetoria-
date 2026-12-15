@@ -74,6 +74,8 @@ public static class Binder
                 if (c.Flags.Contains(Systems.DynastySystem.HiddenFlag)) continue;   // fostered away — unreachable (GDD §14 scatter the seed)
                 if (!bindsChildren && c.Age < Systems.DynastySystem.AgeOfMajority) continue;
                 if (OutsideParts.Contains(role.Name) && c.HouseId == protagonistHouse) continue;
+                // a match the year brings for you is of another house and not of your blood: an aunt or a cousin is never one (dynast W18)
+                if (role.Name == "match" && world.Protagonist is { } me && (c.HouseId == protagonistHouse || Systems.DynastySystem.AreKin(world, c, me))) continue;
                 if (role.Name == "steward" && c.Id != stewardId) continue;   // the steward of a report is whoever keeps the house's accounts; with nobody named there is no such report   // nobody of the house buys from it, lends to it or comes to it as a stranger
                 if (role.Once && world.CardsMet.ContainsKey(CardSeen.Met(def.Id, role.Name, c.Id))) continue;   // a life event about this person's milestone has come for them already
                 var trial = binding.With(role.Name, c.Id);

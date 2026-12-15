@@ -8,6 +8,9 @@
     var heir = DynastySystem.FindHeir(w, p); var named = house.NamedHeirId.Length > 0 ? w.Char(house.NamedHeirId) : null;
     var nameable = AmbitionSystem.HeirChoices(w, p);   // each with why naming them would be refused: one struck from the line cannot be (docs/HOUSEHOLD.md)
     int asking = members.Count(c => c.Pursuit!.Request.Length > 0);
+    // what each wants is known from the first day, before the year's turn has set them going after it (veteran I4, dynast I1: "Nobody
+    // grown of the house has set their mind on anything yet" beside the Household's list of wants)
+    var wanting = AmbitionSystem.Members(w, house).Where(c => c.Ambition.Length > 0).ToList();
     var quarrels = AmbitionSystem.Quarrels(w, house).ToList();
     var shown = named ?? heir;
 }
@@ -15,7 +18,7 @@
    who want one prize; then each of the house's people who wants something, as a face, what they want, how near they are, what would
    help, and what they ask of you. "panel ambitions", its .suit blocks and the data-* attributes are what tools/browser reads. *@
 <div class="panel ambitions dy-amb">
-    <p class="ui-lede dy-lede">@LawsScreen.Bold(members.Count == 0 ? "Nobody grown of the house has set their mind on anything yet." : $"{members.Count} of your people {(members.Count == 1 ? "is" : "are")} after something{(asking > 0 ? $", and {asking} {(asking == 1 ? "asks" : "ask")} you for help" : "")}{(quarrels.Count > 0 ? $"; {quarrels.Count * 2} want the same prize" : "")}. They go after it themselves; you grant what they ask, or you do not.")</p>
+    <p class="ui-lede dy-lede">@LawsScreen.Bold(members.Count == 0 ? (wanting.Count == 0 ? "Nobody grown of the house has set their mind on anything yet." : $"{wanting.Count} of your people {(wanting.Count == 1 ? "wants" : "want")} something: {string.Join("; ", wanting.Take(4).Select(k => $"{k.Name.Split(' ')[0]}, {AmbitionSystem.Wants(k.Ambition, k)}"))}{(wanting.Count > 4 ? "; and others" : "")}. How near each is, and what they ask of you, shows here from the year's turn.") : $"{members.Count} of your people {(members.Count == 1 ? "is" : "are")} after something{(asking > 0 ? $", and {asking} {(asking == 1 ? "asks" : "ask")} you for help" : "")}{(quarrels.Count > 0 ? $"; {quarrels.Count * 2} want the same prize" : "")}. They go after it themselves; you grant what they ask, or you do not.")</p>
     <Section Title="Your heir" Info="Who has the house when you die or lay it down. You may name another of the blood in the law's place: passing over whoever the law would give costs the house a little standing, and that person's regard. One struck from the line cannot be named.">
         <Right>@if (named != null) { <Plate Label="Leave it to the law" Small="true" Tip="Let the law of succession say who is heir again" OnClick="() => G.Execute(new AmbitionCommand(pid, AmbitionCommand.NameHeir, string.Empty, sys))" /> }</Right>
         <ChildContent>

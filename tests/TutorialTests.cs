@@ -265,7 +265,8 @@ public class TutorialTests
         while (w.Joined.Contains(battle) && rounds < 5)
         {
             Assert.False(Coach(w).Done);
-            Assert.True(Run(tc, new PlayTacticCommand(p.Id, battle.Id, "line", tc.Fleets)));
+            // the line is played once a battle: a battle that runs past its first round is pressed after it
+            Assert.True(Run(tc, new PlayTacticCommand(p.Id, battle.Id, rounds == 0 ? "line" : "press", tc.Fleets)));
             rounds++;
         }
         Assert.DoesNotContain(battle, w.Joined);

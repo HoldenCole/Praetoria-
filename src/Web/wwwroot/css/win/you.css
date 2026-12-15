@@ -28,7 +28,10 @@
 .you-head .ui-head-who { left: 1.7333rem; top: 1.4667rem; }
 .you-por { position: relative; width: 10rem; height: 12.5333rem; filter: drop-shadow(0 6px 12px rgba(0,0,0,.7)); }
 .you-seal { position: absolute; left: -.6667rem; bottom: -.8rem; z-index: 5; filter: drop-shadow(0 2px 3px rgba(0,0,0,.85)); line-height: 0; }
-.you-head .ui-head-text { left: 12.9333rem; right: 13.6rem; top: 1.4667rem; }
+/* the text flows and the header grows with it (the newcomer's B2: seven traits, a lede of three lines and the six attributes ran
+   onto the plinth): the painting keeps its 288px at the least, and the plinth stays under whatever the text holds */
+.you-head.ui-head.tall { height: auto; min-height: 19.2rem; }
+.you-head.ui-head.portrait-head .ui-head-text { position: relative; left: auto; right: auto; top: auto; margin: 1.4667rem 13.6rem 4.2667rem 12.9333rem; }
 .you-head .ui-title { margin-top: .4667rem; line-height: 1.05; letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .you-head .ui-kick { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
 .you-head .ui-lede-head { margin-top: .4rem; font-size: 1.1rem; line-height: 1.35; }
@@ -177,7 +180,7 @@
   .you-head .ui-head-who { left: 1.4667rem; }
   .you-head .you-por { width: 8rem; height: 10rem; }
   .you-head .you-por .portrait { width: 8rem !important; height: 10rem !important; }
-  .you-head .ui-head-text { left: 10.4rem; right: 10.8rem; }
+  .you-head.ui-head.portrait-head .ui-head-text { margin-left: 10.4rem; margin-right: 10.8rem; }
   .you-head .ui-title { font-size: 1.6rem; }
   .you-head .ui-lede-head { font-size: 1rem; }
   .you-kin { width: 6.7333rem; grid-template-columns: 3.0667rem 3.0667rem; column-gap: .6rem; left: calc(100% + 1rem); }

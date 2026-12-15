@@ -262,6 +262,7 @@ table.prospects th.sortable.here { color: var(--gold, #d8b25a); text-decoration:
   background: linear-gradient(#171c27, #121620); box-shadow: inset 0 1px 0 rgba(201,162,74,.3); }
 .dy-for-l { display: inline-flex; align-items: center; gap: .4rem; font: 600 .8rem/1 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--brass-ink); cursor: help; }
 .dy-for-l .icon { width: 1rem; height: 1rem; }
+.dy-for-who { font: italic .9333rem/1.2 var(--f-prose); color: var(--brass-hi); }
 .dyn-win .dy-for-row + .dy-table, .dyn-win .dy-for-row + .dy-strip + .dy-table { margin-top: 0; }
 .dyn-win .dy-for-row + .dy-strip { margin-top: 0; margin-bottom: 0; }
 .dyn-win .dy-match + .suit-head.dy-note { padding-top: .8rem; }

@@ -28,7 +28,12 @@ You play one person (docs/PROCESS.md, "One person, not a house"). Only your own 
 | A child | Nobody | The families agree a promise |
 
 - **Kin choose for themselves.** Each year an unmarried adult of the house may take a liking to someone, more often if a
-  great love is their ambition. How often scales with the family autonomy setting; at zero they wait to be matched.
+  great love is their ambition. How often scales with the family autonomy setting; at zero they wait to be matched. They
+  fall only for someone grown, unwed and within fifteen years of their age (`CourtshipSystem.Free`); with nobody such in
+  the Reach, a great love's advice says so and names the way: a match found afield, or one arranged (dynast I7).
+- **An arranged match is said as arranged.** The chronicle has the wedding come "two years after the match was first
+  sought", not after the one who weds "first asked", and the wedding's card says "You first sought the match for Oren in
+  year 7" (dynast I10). The wedding's fact keeps it: `courted:A:B` is "since|suitor|promised|acts|rival|arranged".
 - **Asking your leave.** At favour 60 they ask. They wait three years. Giving it pleases them. No answer in three
   years, and most give it up and think less of you.
 - **Forbidding it.** The loyal obey and mind a little. Others mind a lot. One who is wilful (ambitious, proud, or set on
@@ -58,7 +63,9 @@ One act a year for each suit:
 A suit nobody attends to loses a little each year and lapses after four. A house can have three suits in hand.
 
 **Thresholds.** The family agrees at 50, counting the terms. Favour of 60 adds 15 (they argue for it at home); below 25
-takes 10 off; below 15 the person will not have it at all. At favour 75 they would marry without leave.
+takes 10 off; below 15 the person will not have it at all. At favour 75 they would marry without leave. A refusal names each
+part of its figure, those that add nothing left out: "the match stands at 26 with them (the family's yes 57, the dowry −16,
+an old enemy at their head −15) and needs 50" (dynast I4).
 
 ## Rivals
 
@@ -81,12 +88,20 @@ customary dowry is 800 to 6,000 credits by the bride's house's rank and wealth. 
 
 A refusal costs 5 of the family's consent, and they answer once a year.
 
+**What the family's yes is weighed on.** A suit begins at the family's first weighing of it: 30, then a third of what their head
+thinks of yours, the two houses' legitimacy and rank against each other, their wealth, a patron or a bloc between them, whether
+the suitor heads the house, and the suitor's own rank in service and name. The Marriages page lists the parts on the family's
+meter, and what the suit's own years (acts, gifts, a year let go, a match put too soon) have done to it since. Each year's turn
+weighs it again: when the house rises a rank, the suitor is promoted or the heads warm to each other, the family's yes moves by
+the difference (the politician's D4: "rank and a seat never moved the family's yes").
+
 ## Other ways it ends
 
 - **Marrying without leave.** At favour 75: no dowry, the children yours, a love match, their head's lasting anger
   (−40) and 4 legitimacy.
 - **A promise between children.** From the age of six a child can be promised. Only the families matter; nobody courts.
-  They wed when both are sixteen. Breaking a promise costs 3 legitimacy and their head's regard. A steward who comes for
+  They wed when both are sixteen. No more than fifteen years may lie between a child and the one promised (thirty between two
+  grown), and a child's match list puts those nearest in years first, five years at a time, before the families' yes. Breaking a promise costs 3 legitimacy and their head's regard. A steward who comes for
   a promised person is turned away.
 - **A suit brought to you.** Another house asking for one of your kin no longer simply takes them: the suit waits two
   years for the head's answer, with terms. Your kin has a view. Refuse someone they wanted and they hold it against you.
@@ -237,6 +252,11 @@ to the person you had courted for three years, and a suit for the head's own han
   above yours and 4 less for each below, between 6 and 28.
 - **Leave to marry** is given with the customary dowry, with none or with a rich one, as a courtship's own terms are (the answers
   `give`, `give_none`, `give_rich`, then `wait` and `forbid`).
+- **Too close in blood.** Nobody weds a parent or child, a brother or sister, a grandparent or grandchild, an aunt or uncle, a niece or
+  nephew or a first cousin: anyone who shares an ancestor within two generations (`DynastySystem.AreKin`). Kin of a start whose parents
+  are not on record count as children of one family when the start binds them by blood (`World.StartBlood`), so the Circling Heir's
+  aunt is not offered her nephew. The rule holds on the match list, for a proposal, for the other houses' matches and for the match a
+  year's event brings you.
 - **Who is not on the match list** is said under it, the most first: "wed already", "promised to another", "too young to be promised
   (from 6)", "of a house at war with yours", "of a house in blood with yours", "too close in blood", "too far apart in years",
   "fostered away" and "courted already", each with how many it shuts out.

@@ -25,6 +25,15 @@ public sealed class World
     /// "Aurel Castellan's younger brother". The kin word says it in place of "parentage unrecorded".</summary>
     public Dictionary<string, string> Parentage { get; set; } = new();
 
+    /// <summary>Kin of the start whose record holds no parent, gathered by the start's own blood bonds (dynast W18): character id to
+    /// the key of their family, so that two of one family are too close in blood to wed though the record cannot say whose child each
+    /// is (<see cref="Systems.DynastySystem.AreKin"/>). Set once when the world is built; empty in a world saved before it was kept.</summary>
+    public Dictionary<string, string> StartBlood { get; set; } = new();
+
+    /// <summary>The turn each person died in (character id to turn), so that the year they were born is known after their age stops
+    /// (<see cref="Systems.DynastySystem.BornIn"/>: the line of succession goes by birth). Missing for a death before it was kept.</summary>
+    public Dictionary<string, int> DiedIn { get; set; } = new();
+
     /// <summary>The start's words for each opening regard ("from>to" to words), held only until <see cref="Systems.RegardBook.Open"/> notes
     /// them, then let go (B-17).</summary>
     public Dictionary<string, string> OpeningWhy { get; set; } = new();

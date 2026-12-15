@@ -341,19 +341,35 @@ public static class EducationSystem
         return $"Raised in {h.Name} until {Adult}: {(head != null ? head.Name : "that house")} sets {Pronoun.His(c)} course ({course}{(FosterCourse(w, c) == BentGroup(c) ? ", " + Pronoun.His(c) + " own bent" : ", against " + Pronoun.His(c) + " bent")}) and keeps {(tutor >= 2 ? "the best of tutors" : "a good tutor")} for {Pronoun.Him(c)}, at {h.Name}'s charge. Your own choices wait until {Pronoun.He(c)} {Pronoun.Verb(c, "come", "comes")} home.";
     }
 
+    /// <summary>A course's skills in the order this child would learn them: what they are best made for first (dynast D6:
+    /// the upbringing buttons say so before one is chosen).</summary>
+    public static string[] CourseOrder(Character c, string course) => GroupSkills(course).OrderByDescending(s => Ceiling(c, s)).ThenBy(s => s, StringComparer.Ordinal).ToArray();
+
+    /// <summary>What a course teaches this child, said on its button before it is chosen.</summary>
+    public static string CourseSays(Character c, string course, string bent)
+    {
+        var order = CourseOrder(c, course); bool with = course == bent;
+        string name = Events.TextRenderer.First(c.Name);
+        string first = order.Length > 1 ? $"{name} would learn {order[0]} two years in three and {order[1]} the third, what {Pronoun.He(c)} {Pronoun.Is(c)} best made for"
+            : order.Length == 1 ? $"{name} would learn {order[0]}" : "";
+        return $"{Capital(GroupName(course))} teaches {SenateSystem.AndList(GroupSkills(course).ToList())}. {first}. "
+            + $"{(with ? Pronoun.HisCap(c) + " bent" : "Against " + Pronoun.His(c) + " bent")}: {(with ? BentPoints : AgainstBentPoints)} point{((with ? BentPoints : AgainstBentPoints) == 1 ? "" : "s")} a year, and more with a tutor.";
+    }
+    private static string Capital(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+
     /// <summary>What a child of this upbringing learns this year: the skill, and how much.</summary>
     public static (string skill, int points, bool against) Lesson(World w, Character c)
     {
         if (FosteredIn(w, c) != null)
         {
             string fb = BentGroup(c), fc = FosterCourse(w, c); bool fa = fc != fb;
-            var fs = GroupSkills(fc).OrderByDescending(s => Ceiling(c, s)).ThenBy(s => s, StringComparer.Ordinal).ToArray();
+            var fs = CourseOrder(c, fc);
             return (c.Age % 3 == 2 && fs.Length > 1 ? fs[1] : fs[0], (fa ? AgainstBentPoints : BentPoints) + TutorPoints(FosterTutor(w, c)), fa);
         }
         string bent = BentGroup(c); string course = c.Upbringing.Length > 0 ? c.Upbringing : bent; bool against = course != bent;
         // two years in three on what they are best made for in that school, the third on the next: a child of sixteen has one
         // thing they are properly good at, not five they have barely met
-        var skills = GroupSkills(course).OrderByDescending(s => Ceiling(c, s)).ThenBy(s => s, StringComparer.Ordinal).ToArray();
+        var skills = CourseOrder(c, course);
         string skill = c.Age % 3 == 2 && skills.Length > 1 ? skills[1] : skills[0];
         return (skill, (against ? AgainstBentPoints : BentPoints) + Math.Max(TutorPoints(c.Tutor), CourtSystem.TutorPoints(w, c.HouseId)), against);   // a tutor paid for this child, or the house's own
     }

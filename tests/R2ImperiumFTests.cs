@@ -83,7 +83,9 @@ public class R2ImperiumFTests
     [Fact]
     public void Court_TwentyYears_TheCourtIsALife_AndTheRepublicsMachineryStaysAway()
     {
-        var (tc, w, me, mine) = Court();
+        // seed 8: under seed 7 the throne now passes in year 5 to a child of two (the Emperor dead at 65, the Empress in battle at 31),
+        // and a child on the throne keeps no court for a dozen years: a true history, but not the one this test reads
+        var (tc, w, me, mine) = Court(8);
         me.Ambition = "master_the_senate";
         var court = new HashSet<string>(StringComparer.Ordinal) { ImperialCourt.AudienceId, ImperialCourt.CommissionId, ImperialCourt.RivalId, ImperialCourt.ConsortId, ImperialCourt.PetitionId, ImperialCourt.ListId };
         var tales = new HashSet<string>(StringComparer.Ordinal) { ImperialCourt.RivalId, ImperialCourt.ConsortId, ImperialCourt.PetitionId };

@@ -42,7 +42,7 @@ and a line on where they came from (a sergeant of marines paid off at one of the
 whose school closed). The same three offer for two
 years and then others do. No two who offer for any of the positions in those years share a given name, nor share one with
 anybody living, while the house's culture has names enough (`CourtSystem.OfferedNames`; round 4, the veteran: four candidates
-named Tiberius). One taken on is **sworn to the house**:
+named Tiberius). One whose line says twenty years of a trade, or ten, is old enough to have done it. One taken on is **sworn to the house**:
 
 - They are paid a wage each year from the treasury, on the scale of the council's stipend of 200: **100 to 300 credits
   a post** by what the post is worth and how good its holder is (round 2 of the persona loop, M-15: "Filled all seven for

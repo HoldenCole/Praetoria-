@@ -27,7 +27,12 @@
     @foreach (var m in marriages)
     {
         var ours = m.Has(pid) ? w.Char(pid)! : w.Char(m.A)!.HouseId == house.Id ? w.Char(m.A)! : w.Char(m.B)!; /* your own marriage is yours whichever of you the list comes to first, and wherever your spouse now lives */ var spouse = w.Char(m.Other(ours.Id))!; var sh = w.House(spouse.HouseId);
-        string mid = ours.Id; int kids = w.Characters.Values.Count(k => (k.MotherId == ours.Id && k.FatherId == spouse.Id) || (k.MotherId == spouse.Id && k.FatherId == ours.Id));
+        string mid = ours.Id; var born = w.Characters.Values.Where(k => (k.MotherId == ours.Id && k.FatherId == spouse.Id) || (k.MotherId == spouse.Id && k.FatherId == ours.Id)).OrderByDescending(k => k.Age).ThenBy(k => k.Id, StringComparer.Ordinal).ToList(); int kids = born.Count;
+        // the children of another house's name are named here, as the house's own are on the tree (newcomer W14: "1 child", and the child was in the Chronicle only)
+        var awayKids = born.Where(k => k.HouseId != house.Id).ToList();
+        string kidsSaid = (kids == 1 ? "1 child" : $"{kids} children") + (awayKids.Count > 0 ? $" ({string.Join(", ", awayKids.Select(k => $"{k.Name}{(k.Alive ? "" : ", dead")}, of {CourtshipSystem.HouseSaid(w.House(k.HouseId))}"))})" : "");
+        var customHouse = w.House(CourtshipSystem.DefaultNameHouse(w, ours, spouse));
+        string customTip = $"With nothing agreed, the children carry the name custom gives: a head's own children carry the name of the head's house; otherwise the name of the house of higher rank; between houses of one rank, the father's. Here that is {CourtshipSystem.HouseSaid(customHouse)}, as the houses stand now: it changes if one rises above the other.";
         var tend = new MarriageCommand(pid, mid, MarriageCommand.Tend).Refusal(G.Ctx);
         string dowryLine = m.Dowry > 0 ? (m.DowryFrom == G.World!.Protagonist!.HouseId ? $"your house paid a dowry of {Money.Credits(m.Dowry)}" : $"a dowry of {Money.Credits(m.Dowry)} came to your house") + (m.DowryAgreed > m.Dowry ? $" ({Money.Show(m.DowryAgreed)} were agreed; no more could be raised)" : "") : m.DowryAgreed > 0 ? $"a dowry of {Money.Credits(m.DowryAgreed)} was agreed and none could be raised" : "no dowry";
         <div class="suit dy-blk">
@@ -37,7 +42,7 @@
             </div>
             <div class="dy-blk-body">
                 <div class="suit-who dy-blk-nm">@ours.Name and @spouse.Name@(sh != null && sh.Id != house.Id ? $" of {sh.Name}" : "")</div>
-                <div class="dy-blk-sub">@CharacterScreen.Cap(CourtshipSystem.KindName(m.Kind)) · @Years(w.Turn - m.Since) · @(kids == 1 ? "1 child" : $"{kids} children")@(m.ChildrenTo.Length > 0 ? $" · the children carry the name of {w.House(m.ChildrenTo)?.Name}" : " · the children's name by custom") · @dowryLine</div>
+                <div class="dy-blk-sub">@CharacterScreen.Cap(CourtshipSystem.KindName(m.Kind)) · @Years(w.Turn - m.Since) · @kidsSaid@if (m.ChildrenTo.Length > 0) { @($" · the children carry the name of {w.House(m.ChildrenTo)?.Name}") } else { <text> · </text><span title="@customTip">the children's name by custom, @CourtshipSystem.HouseSaid(customHouse)</span> } · @dowryLine</div>
                 <Meter Label="Warmth" Value="@m.Warmth" Max="100" Color="@(m.Warmth >= CourtshipSystem.WarmAt ? "#8cc47e" : m.Warmth <= CourtshipSystem.ColdAt ? "#e0553f" : "#c9a24a")" Tip="Warm marriages bear more children and ease their partners. Cold ones do the opposite. At the bottom the couple live apart and no children come." Class="dy-meter" />
                 <div class="dy-blk-sub">They are <b class="@(m.Estranged || m.Warmth <= CourtshipSystem.ColdAt ? "ui-down" : m.Warmth >= CourtshipSystem.WarmAt ? "ui-up" : "")">@CourtshipSystem.WarmthName(m)</b>.
                     @(m.Estranged ? "No children will come of it until they are reconciled." : m.Warmth >= CourtshipSystem.WarmAt ? "Children come more readily" + (m.Has(pid) ? ", and the marriage eases you." : ".") : m.Warmth <= 20 && m.Has(pid) ? "It wears on you." : "")</div>
@@ -116,7 +121,7 @@
                         <div class="dy-meters">
                             @if (!mine && !child && !s.Own) { <Meter Label="@(First(who.Name) + "'s wish")" Value="@s.Wish" Max="100" Color="@(s.Wish >= CourtshipSystem.LoveAt ? "#8cc47e" : s.Wish < CourtshipSystem.UnwillingWish ? "#e3a64a" : "#c9a24a")" Tip="@($"What {who.Name} thinks of the match you are arranging. Marry {Pronoun.Him(who)} against {Pronoun.His(who)} inclination and {Pronoun.He(who)} will hold it against you.")" /> }
                             @if (!child) { <Meter Label="@(First(t.Name) + "'s favour")" Value="@s.Favour" Max="100" Target="@CourtshipSystem.LoveAt" Color="@(s.Favour >= CourtshipSystem.LoveAt ? "#8cc47e" : s.Favour < 25 ? "#e3a64a" : "#c9a24a")" Tip="@($"What {t.Name} feels. At {CourtshipSystem.LoveAt} (the mark) {Pronoun.He(t)} {Pronoun.Verb(t, "argue", "argues")} for the match at home; at {CourtshipSystem.ElopeAt} {Pronoun.He(t)} would marry without leave; below {CourtshipSystem.UnwillingBelow} {Pronoun.He(t)} will not have it at all.")" /> }
-                            <Meter Label="The family" Value="@s.Consent" Max="100" Target="@CourtshipSystem.AcceptAt" Color="@(s.Consent >= CourtshipSystem.AcceptAt ? "#8cc47e" : s.Consent < 25 ? "#e3a64a" : "#c9a24a")" Tip="@($"What the family thinks of the match. They agree at {CourtshipSystem.AcceptAt} (the mark), counting the terms and whether {t.Name} wants it.")" />
+                            <Meter Label="The family" Value="@s.Consent" Max="100" Target="@CourtshipSystem.AcceptAt" Color="@(s.Consent >= CourtshipSystem.AcceptAt ? "#8cc47e" : s.Consent < 25 ? "#e3a64a" : "#c9a24a")" Tip="@($"What the family thinks of the match. They agree at {CourtshipSystem.AcceptAt} (the mark), counting the terms and whether {t.Name} wants it.\n{CourtshipSystem.ConsentSays(w, s)}")" />
                             @if (rival != null) { <Meter Label="@(First(rival.Name) + "'s suit")" Value="@s.RivalStanding" Max="100" Target="@standing" Color="#e0553f" Tip="@($"Another suit for the same hand. At {CourtshipSystem.RivalWinsAt}, and ahead of {Whose(mine, who)} ({standing}, the mark: {CourtshipSystem.StandingMade(w, s)}), it is accepted.")" /> }
                         </div>
                         @if (rival != null) { <div class="dy-blk-sub @(s.RivalStanding > standing ? "ui-down" : "")" data-rival-says>@CourtshipSystem.RivalSays(w, s)</div> }
@@ -168,6 +173,8 @@
                     @foreach (var k in free.Take(8)) { string kid = k.Id; <button class="@(k.Id == suitor.Id ? "on" : "")" data-suitor="@kid" title="@($"{k.Name}, {k.Age}")" @onclick="() => { _suitor = kid; _more = false; }">@(k.Id == pid ? "Yourself" : First(k.Name)) · @k.Age</button> }
                     @foreach (var k in tooYoung.Take(4)) { <button disabled title="@($"A child can be promised from {CourtshipSystem.BetrothalAge}: {First(k.Name)} is {k.Age}. A promise is kept when both are of age.")">@First(k.Name) · @k.Age</button> }
                     </span>
+                    @* whose match the table is, said in words: the chosen chip alone was missed when the choice moved on its own (dynast C1) *@
+                    <span class="dy-for-who" data-for-who="@suitor.Id">@(suitor.Id == pid ? "The table: matches for yourself" : $"The table: matches for {suitor.Name}, {suitor.Age}")</span>
                 </div>
                 @if (suitor.Age >= CourtshipSystem.Adult && CourtshipSystem.GrownProspects(w, suitor) < CourtshipSystem.AfieldBelow)
                 {
@@ -190,7 +197,7 @@
                     var shownPr = Sorted(w, suitor, prospects).Take(_more ? 24 : 6).ToList(); var picked = shownPr.Select(x => x.person).FirstOrDefault(x => x.Id == _pick) ?? shownPr.FirstOrDefault().person;
                     <div class="ui-table-wrap dy-table">
                     <table class="ui-table prospects">
-                        <thead data-prospect-legend title="@legend"><tr><th class="sortable @(_sort == "" ? "here" : "")" title="Likeliest: the likeliest match first, favour and family together, those who can bear heirs ahead. Click a row to pick it; what can be done is at the table's foot." @onclick='() => _sort = ""'>Who</th><th class="sortable @(_sort == "house" ? "here" : "")" title="Sort by the standing of their house" @onclick='() => _sort = "house"'>House</th>@if (wishCol) { <th title="@wishTip">Wish</th> }
+                        <thead data-prospect-legend title="@legend"><tr><th class="sortable @(_sort == "" ? "here" : "")" title="Likeliest: the likeliest match first, favour and family together, those who can bear heirs ahead and, for a child, those nearest in years. Click a row to pick it; what can be done is at the table's foot." @onclick='() => _sort = ""'>Who</th><th class="sortable @(_sort == "house" ? "here" : "")" title="Sort by the standing of their house" @onclick='() => _sort = "house"'>House</th>@if (wishCol) { <th title="@wishTip">Wish</th> }
                             <th class="dy-like" title="What they are like: their nature, as their profile has it">Nature</th>
                             <th class="sortable dy-best @(_sort == "skill" ? "here" : "")" title="What they are best at, and how good (skills run from 0 to 10). Sort by it." @onclick='() => _sort = "skill"'>Best</th>
                             <th class="sortable @(_sort == "regard" ? "here" : "")" title="What the head of their house thinks of you, from −100 to +100: the head decides for the family. Sort by it." @onclick='() => _sort = "regard"'>Regard</th>

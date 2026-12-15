@@ -47,6 +47,7 @@ public static class Kinship
             if (Siblings(mine, other)) return F(other) ? "your spouse's sister" : "your spouse's brother";
         }
         if (other.AdoptedById == me.Id) return "adopted by you";
+        if (other.HouseId == me.HouseId && other.Flags.Contains(Systems.DynastySystem.SwornInChar)) return "sworn to the house";   // dynast W3
         if (other.HouseId != me.HouseId || other.BornHouseId.Length == 0 || other.BornHouseId == other.HouseId) return "";
         // one taken into the household is of it, not married into it (docs/QOL_PLAYTEST.md, B8)
         if (Systems.HouseholdSystem.IsFound(other) && (other.Flags.Contains(Systems.HouseholdSystem.FoundChar) || Systems.HouseholdSystem.KindOf(other).Length > 0) && !MarriedIn(w, me, other))
@@ -79,7 +80,7 @@ public static class Kinship
     /// ("kinsman (parentage unrecorded)"), so a row of the house never says only "kin" or "of the house". "" for someone of another house
     /// who is no kin.</summary>
     public static string OfOrKin(World w, Character me, Character other) =>
-        Of(w, me, other) is { Length: > 0 } word ? word : other.HouseId == me.HouseId ? LowerFirst(Kin(w, other)) : "";
+        Of(w, me, other) is { Length: > 0 } word && word != "sworn to the house" ? word : other.HouseId == me.HouseId ? LowerFirst(Kin(w, other)) : "";   // the sworn say whose child they are
     private static string LowerFirst(string s) => s.Length == 0 ? s : char.ToLowerInvariant(s[0]) + s[1..];
 
     /// <summary>How <paramref name="other"/> stands to the player, as words a sentence can carry where the name would stand ({role.rel} in
@@ -93,6 +94,7 @@ public static class Kinship
         string word = Of(w, me, other);
         if (word == "adopted by you") word = F(other) ? "your adopted daughter" : "your adopted son";
         else if (word == "married into the house") word = F(other) ? "your kinswoman by marriage" : "your kinsman by marriage";
+        else if (word == "sworn to the house") word = F(other) ? "your sworn woman" : "your sworn man";
         else if (word.Length == 0)
         {
             bool blood = w.GetRelationship(me.Id, other.Id)?.Bond == BondType.Blood || w.GetRelationship(other.Id, me.Id)?.Bond == BondType.Blood;

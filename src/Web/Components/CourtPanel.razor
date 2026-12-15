@@ -22,12 +22,12 @@
         <div class="duty hs-post @(r == null ? "empty" : "")" data-position="@role" data-held="@(r != null ? "1" : "0")">
             <Row Name="@CourtSystem.Name(role)" Tip="@(CourtSystem.Does(role) + (r == null ? "\n" + Without(role) : ""))">
                 <Picture>
-                    @if (r != null) { <Portrait Id="@(r.KinId.Length > 0 ? r.KinId : r.Id)" Name="@r.Name" Sex="@r.Sex" Age="@r.Age" Accent="@house.AccentColor" Size="46" Height="56" Opens="@(r.KinId.Length > 0)" /> }
+                    @if (r != null) { <Portrait Id="@(r.KinId.Length > 0 ? r.KinId : r.Id)" Name="@r.Name" Sex="@r.Sex" Age="@AgeOf(r)" Accent="@house.AccentColor" Size="46" Height="56" Opens="@(r.KinId.Length > 0)" /> }
                     else { <Portrait Size="46" Height="46" EmptyGlyph="@Glyph(role)" Name="@($"{CourtSystem.Name(role)}: empty")" /> }
                 </Picture>
                 @* an empty post says what its absence costs the house (docs/VISUAL_SYSTEM.md 4.13: no word repeated down the list); the hatched
                    plate and the Appoint select say it is empty *@
-                <Sub>@if (r != null) { <span><b>@r.Name</b>, @r.Age · @(r.KinId.Length > 0 ? "of the family" : "of the commons") · @Years(w.Turn - r.Since) in the place</span> } else { <span class="hs-state" data-post-empty="@role">@Lacks(role)</span> }</Sub>
+                <Sub>@if (r != null) { <span><b>@r.Name</b>, @AgeOf(r) · @(r.KinId.Length > 0 ? "of the family" : "of the commons") · @Years(w.Turn - r.Since) in the place</span> } else { <span class="hs-state" data-post-empty="@role">@Lacks(role)</span> }</Sub>
                 <Cells>
                     @if (r != null)
                     {
@@ -68,6 +68,9 @@
 </section>
 
 @code {
+    /// <summary>One of the family in a place at court is as old as the family's own record says (veteran I11: "Ysolde Castellan, 36" here
+    /// and 37 on her card); one of the commons as hired.</summary>
+    private int AgeOf(Retainer r) => r.KinId.Length > 0 && G.World!.Char(r.KinId) is { } k ? k.Age : r.Age;
     // A panel with no parameters is not redrawn when its parent is, so it listens for the world changing itself.
     protected override void OnInitialized() => G.Changed += Redraw;
     private void Redraw() => InvokeAsync(StateHasChanged);
@@ -97,7 +100,7 @@
     /// <summary>What the place is worth this year, in the figure the rule uses.</summary>
     private static string Worth(string role, int s) => role switch
     {
-        CourtSystem.Tutor => s >= 4 ? "Every child of the house learns as from the best tutor money buys." : "Every child of the house learns as from a paid tutor.",
+        CourtSystem.Tutor => (s >= 4 ? "Every child of the house learns as from the best tutor money buys" : "Every child of the house learns as from a paid tutor") + ", unless a tutor of its own is paid for it under Dynasty, Upbringing.",   // how the two tutors meet (dynast C6)
         CourtSystem.Nurse => $"Children come to the house {(int)Math.Round(100 * CourtSystem.NursePerSkill * s)}% more readily.",
         CourtSystem.Physician => $"Somebody ill is well again within the year {Math.Min(100, 10 * (4 + s))} times in a hundred, and is less hurt by it meanwhile.",
         CourtSystem.Guard => $"A knife meant for one of the house is {(int)Math.Round(100 * CourtSystem.GuardPerSkill * s)} points in a hundred less likely to find them.",
@@ -120,7 +123,7 @@
     };
     private static string Without(string role) => role switch
     {
-        CourtSystem.Tutor => "Each child is taught only by a tutor paid for one at a time.",
+        CourtSystem.Tutor => "Each child is taught only by a tutor paid for one at a time, under Dynasty, Upbringing.",
         CourtSystem.Nurse => "The mothers of the house nurse their own.",
         CourtSystem.Physician => "The sick of the house pay a physician from their own purse, if they have one.",
         CourtSystem.Guard => "Nobody stands between the house and a knife.",

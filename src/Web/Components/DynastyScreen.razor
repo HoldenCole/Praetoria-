@@ -5,7 +5,9 @@
     var heirs = DynastySystem.Line(w, p);   // the one line of succession, as the succession itself reckons it (docs/PLAYTHROUGH.md 5)
     var struckOut = DisownSystem.Of(w, house.Id, DisownSystem.Struck); var castOuts = DisownSystem.Of(w, house.Id, DisownSystem.CastOut);   // docs/HOUSEHOLD.md, "Struck from the line"
     int generation = w.Counter("generation") + 1;
-    int living = kin.Count(k => k.Alive), dead = kin.Count - living, children = kin.Count(k => k.Alive && k.Age < 16);
+    // the blood: not one who married in or is sworn to the house (dynast W3), though the tree stands them all
+    var blood = kin.Where(k => k.Id == pid || DynastySystem.OfTheBlood(k, p)).ToList();
+    int living = blood.Count(k => k.Alive), dead = kin.Count(k => !k.Alive), children = blood.Count(k => k.Alive && k.Age < 16);
     var tree = FamilyTree.Lay(w, p, house, kin);
     var fc = _focus != null ? w.Char(_focus) : null;
 
@@ -13,10 +15,14 @@
     var heir = heirs.FirstOrDefault(); int heirRegard = heir != null ? Opinion.Of(w, heir.Id, pid) : 0;
     string? heirRank = heir != null ? c.Careers.RankName(heir.CareerTrack, heir.CareerRank, w.Era) : null;
     var grown = kin.Where(k => k.Alive && k.Age >= 16).ToList(); var unwed = grown.Where(k => DynastySystem.Spouse(w, k) == null).OrderByDescending(k => k.Age).ThenBy(k => k.Id, StringComparer.Ordinal).ToList();
-    var ailing = kin.Where(k => k.Alive && (k.Health < LifeSystem.Sound || k.Flags.Contains(LifeSystem.IllChar))).OrderBy(k => k.Health).ThenBy(k => k.Id, StringComparer.Ordinal).ToList();
+    // every one of the house who is unwell, those taken in too: the health rows below list them all (dynast C4: "0 Ailing" while the husband was ill)
+    var ailing = w.LivingCharacters().Where(k => k.HouseId == house.Id && (k.Health < LifeSystem.Sound || k.Flags.Contains(LifeSystem.IllChar))).OrderBy(k => k.Health).ThenBy(k => k.Id, StringComparer.Ordinal).ToList();
     string law = house.SuccessionLaw.Replace('_', ' '); string heirBy = DynastySystem.HeirBy(w, p);
     string story;
-    if (heir == null) story = "There is no heir. The line hangs by a thread: wed, or the name dies with you.";
+    // the way out of no heir, as things stand: one wed waits on a child, one unwed must marry (the politician's I22: "wed", to a man wed)
+    var mate = DynastySystem.Spouse(w, p);
+    string noHeir = mate != null ? $"a child of yours and {First(mate.Name)}'s would stand first in it" : "wed, or the name dies with you";
+    if (heir == null) story = $"There is no heir. The line hangs by a thread: {noHeir}.";
     else if (heir.Age < 16) story = $"{heir.Name}, {heir.Age}, is your heir, {heirBy}. The seat would pass to a child{(heirs.Count > 1 ? $", with {heirs.Count - 1} more behind in the line" : ", and nobody stands behind")}.";
     else if (heirs.Count == 1) story = $"{heir.Name}, {heir.Age}{(heirRank != null ? $", {heirRank}" : "")}, is your heir, {heirBy}, and the only one: the line is one life deep.";
     else story = $"{heir.Name}, {heir.Age}{(heirRank != null ? $", {heirRank}" : "")}, is your heir, {heirBy}, with {heirs.Count - 1} more behind in the line. {living} of the blood are living, {children} of them children{(ailing.Count > 0 ? $"; {ailing[0].Name} is {LifeSystem.HealthName(ailing[0])}" : "")}.";
@@ -26,14 +32,14 @@
     var figures = new List<WindowHeader.Figure>
     {
         new("family-tree", heirs.Count.ToString(), "In the line", heirs.Count == 0 ? "ember" : heirs.Count == 1 ? "brass" : "ivory",
-            Tip: $"[family-tree] The line of succession\nHow many stand in it, in order, by {law}.{(heirs.Count > 1 ? $" Then {First(heirs[1].Name)}." : "")}" + (heir != null ? $"\nYour heir, {heir.Name}, {heir.Age}{(heirRank != null ? $", {heirRank}" : "")}, thinks {(heirRegard >= 0 ? "+" : "")}{Counted.Figure(heirRegard)} of you." : "\nNo heir: wed, or the name dies with you.")),
+            Tip: $"[family-tree] The line of succession\nHow many stand in it, in order, by {law}.{(heirs.Count > 1 ? $" Then {First(heirs[1].Name)}." : "")}" + (heir != null ? $"\nYour heir, {heir.Name}, {heir.Age}{(heirRank != null ? $", {heirRank}" : "")}, thinks {(heirRegard >= 0 ? "+" : "")}{Counted.Figure(heirRegard)} of you." : $"\nNo heir: {noHeir}.")),
         new("three-friends", living.ToString(), "Of the blood", "ivory",
-            Tip: $"[three-friends] Of the blood\nThose born to the house: {grown.Count} grown, {children} children{(dead > 0 ? $", {dead} remembered" : "")}. Those taken in are on the House window."),
+            Tip: $"[three-friends] Of the blood\nThose born to the house: {living - children} grown, {children} children{(dead > 0 ? $", and {dead} of the house remembered" : "")}. Those who married in or are sworn to the house stand on the tree; those taken in are on the House window."),
         new("family-house", children.ToString(), "Children", "ivory", Tip: $"[family-house] Children of the house\nUnder 16. How they are raised is under Upbringing."),
         new("marriage", unwed.Count.ToString(), "Unwed of age", unwed.Count > 0 ? "brass" : "ivory",
             Tip: $"[marriage] Unwed and of age\n{(unwed.Count == 0 ? "Every grown one of the blood is wed." : string.Join(", ", unwed.Take(3).Select(k => First(k.Name))) + (unwed.Count > 3 ? " and others" : "") + ".")} A match is an alliance, a dowry and the next generation. They court for themselves, and ask your leave."),
         new("heart-beats", ailing.Count.ToString(), "Ailing", ailing.Count > 0 ? "ember" : "good",
-            Tip: $"[heart-beats] The health of the house\n{(ailing.Count == 0 ? "Nobody ill or frail." : string.Join(", ", ailing.Take(3).Select(k => $"{First(k.Name)} {LifeSystem.HealthName(k)}")) + ".")} Send your physicians to one who is ailing, from the You window.")
+            Tip: $"[heart-beats] The health of the house\n{(ailing.Count == 0 ? "Nobody ill or frail." : string.Join(", ", ailing.Take(3).Select(k => $"{First(k.Name)} {LifeSystem.HealthName(k)}")) + ".")} Send your physicians to one who is ailing, under The dead and health.")
     };
     int askingKin = w.Courtships.Count(x => x.Incoming || (x.Own && x.AskingSince >= 0 && !x.Forbidden && x.SuitorId != pid));
     int asking = Praetoria.Core.Systems.AmbitionSystem.Members(w, house).Count(x => x.Pursuit is { Request.Length: > 0 });
@@ -51,7 +57,7 @@
     {
         ("throne-king", heir != null ? $"Heir: {First(heir.Name)}, {heir.Age}" : "No heir", heir != null ? $"{heir.Name}, {heirBy}" : "The line hangs by a thread", ""),
         ("scales", "Succession by " + law, $"{Cap(DynastySystem.LawSays(house.SuccessionLaw))}. The law is set under House, Household, in Standing: click to go there.", LawAt),
-        ("family-tree", $"{living} living" + (dead > 0 ? $", {dead} remembered" : ""), "Those born to the house", ""),
+        ("family-tree", $"{living} of the blood living" + (dead > 0 ? $", {dead} remembered" : ""), "Those born to the house. Who married in stands beside them on the tree, and is not counted here.", ""),
         ("hourglass", w.Successions.Count == 0 ? "The seat has not passed" : $"The seat has passed {Counted.Often(w.Successions.Count)}", "Each head of the house is a generation", "")
     };
     // the tree's frame: the span of the nodes in the layout's units, the widest row, and the width it needs so no two plates meet
@@ -130,7 +136,7 @@
                 else if (fc.Alive && CourtshipSystem.PromisedSays(w, fc.Id) is { Length: > 0 } promisedSays) { <div class="you-kv dy-kv" data-promised="@fc.Id"><span class="k">Betrothed</span><span class="v">@promisedSays</span><span></span></div> }
                 @if (fc.NatureTraits.Count + fc.AptitudeTraits.Count > 0 || fc.Ambition.Length > 0)
                 {
-                    <div class="you-kv dy-kv"><span class="k">@(fc.Id == pid ? "What you are" : $"What {Pronoun.He(fc)} {Pronoun.Is(fc)}")</span><span class="v dy-traits">@foreach (var t in Praetoria.Core.Systems.HouseholdSystem.NatureSaid(w, fc).Concat(fc.AptitudeTraits)) { <span class="dy-trait" title="@ProfileProjection.TraitName(c, t)"><Icon Name="@CharacterScreen.TraitIcon(t)" Tone="ivory" Size="15" />@ProfileProjection.TraitName(c, t)</span> }@if (fc.Ambition.Length > 0) { <span class="dy-trait amb" title="@(fc.Id == pid ? "What you want" : $"What {Pronoun.He(fc)} {Pronoun.Verb(fc, "want", "wants")}")"><Icon Name="@CharacterScreen.AmbitionIcon(fc.Ambition)" Tone="brass" Size="15" />@(fc.Id == pid ? "You want" : "Wants") to @(Praetoria.Core.Systems.AmbitionSystem.NameOf(w, c, fc.Ambition).ToLowerInvariant())</span> }</span><span></span></div>
+                    <div class="you-kv dy-kv"><span class="k">@(fc.Id == pid ? "What you are" : $"What {Pronoun.He(fc)} {Pronoun.Is(fc)}")</span><span class="v dy-traits">@foreach (var t in Praetoria.Core.Systems.HouseholdSystem.NatureSaid(w, fc).Concat(fc.AptitudeTraits)) { <span class="dy-trait" title="@ProfileProjection.TraitName(c, t)"><Icon Name="@CharacterScreen.TraitIcon(t)" Tone="ivory" Size="15" />@ProfileProjection.TraitName(c, t)</span> }@if (fc.Ambition.Length > 0) { <span class="dy-trait amb" title="@(fc.Id == pid ? "What you want" : $"What {Pronoun.He(fc)} {Pronoun.Verb(fc, "want", "wants")}")"><Icon Name="@CharacterScreen.AmbitionIcon(fc.Ambition)" Tone="brass" Size="15" />@(fc.Id == pid ? "You want to " + Praetoria.Core.Systems.AmbitionSystem.NameOf(w, c, fc.Ambition).ToLowerInvariant() : "Wants " + Praetoria.Core.Systems.AmbitionSystem.Wants(fc.Ambition, fc))</span> }</span><span></span></div>
                 }
                 @if (fc.Skills.Any(k => k.Value > 0)) { <div class="you-kv dy-kv"><span class="k">Best at</span><span class="v dy-traits">@foreach (var k in fc.Skills.Where(k => k.Value > 0).OrderByDescending(k => k.Value).ThenBy(k => k.Key, StringComparer.Ordinal).Take(4)) { <span class="dy-trait" title="@SkillWords.For(k.Key)"><Icon Name="@CharacterScreen.SkillIcon(k.Key)" Tone="ivory" Size="15" />@CharacterScreen.Cap(k.Key) <b>@k.Value</b></span> }</span><span></span></div> }
                 @if (Marks.Of(fc.Flags) is { Count: > 0 } fcMarks) { <div class="you-kv dy-kv"><span class="k">Of note</span><span class="v you-marks sc-flags">@for (int i = 0; i < fcMarks.Count; i++) { var f = fcMarks[i]; @if (i > 0) { <span class="mark-sep"> · </span> }<em title="@Marks.Tip(f, fc, you: fc.Id == pid)">@Cap(Marks.Label(f, fc, you: fc.Id == pid, w: w))</em> }</span><span></span></div> }
@@ -174,6 +180,10 @@
                     <Cells>@if (DisownSystem.IsStruck(h)) { <span class="dy-tag warn" title="@Marks.Tip(DisownSystem.StruckChar, h)">Struck out</span> }</Cells>
                 </Row>
             }
+            @if (heirs.Count > 6)
+            {
+                <p class="you-note" data-line-more="1"><b>After them:</b>@(" ")@foreach (var h in heirs.Skip(6)) { rank++; string hid = h.Id; <span class="line dy-pick" @onclick="() => _focus = hid">@rank @h.Name, @h.Age@(DisownSystem.IsStruck(h) ? ", struck out" : ""). </span> }</p>
+            }
             @if (struckOut.Count > 0)
             {
                 <p class="you-note" data-struck-list="1"><b>Struck from the line:</b>@(" ")@foreach (var d in struckOut) { string did = d.PersonId; string by = d.Cause.Length > 0 ? (w.Char(did) is { } sc ? Pronoun.He(sc) : "they") + " " + d.Cause : "no cause given"; <span class="line dy-pick" title="@by" @onclick="() => _focus = did">@d.PersonName, year @d.Turn. </span> }</p>
@@ -210,7 +220,7 @@
         var gone = kin.Where(k => !k.Alive).OrderBy(k => k.Id, StringComparer.Ordinal).Take(10).ToList();
         @if (gone.Count > 0)
         {
-            <Section Title="The remembered" Count="@dead.ToString()" Info="The dead of the blood. Click one to pick them on the tree.">
+            <Section Title="The remembered" Count="@dead.ToString()" Info="The dead of the house. Click one to pick them on the tree.">
                 @foreach (var k in gone)
                 {
                     string kid = k.Id;

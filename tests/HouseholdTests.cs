@@ -44,6 +44,12 @@ public class HouseholdTests
         var crowded = w.Houses.Values.Where(h => h.Id != mine.Id && h.Id != PirateSystem.HouseId && w.LivingCharacters().Count(c => c.HouseId == h.Id) >= 2).OrderBy(h => h.Id, StringComparer.Ordinal).First();
         var head = Economy.HeadOf(w, crowded)!; w.Relationship(head.Id, me.Id).Disposition = 80;
         Assert.Equal("the head of a house does not leave it", HouseholdSystem.TakeInRefusal(w, me, head, HouseholdSystem.Companion));   // said plainly (round 2, M-05)
+        // and the search offers only who could come: no head of a house, not even the last of one (the politician's W16), and one
+        // who would come if they thought better of you is offered, and says why
+        Assert.False(HouseholdSystem.MightCome(w, me, head, HouseholdSystem.Companion));
+        var lone = w.Houses.Values.Where(h => h.Id != mine.Id && !World.Outsider(h.Id) && Economy.HeadOf(w, h) != null).OrderBy(h => h.Id, StringComparer.Ordinal).Select(h => Economy.HeadOf(w, h)!).First();
+        Assert.False(HouseholdSystem.MightCome(w, me, lone, HouseholdSystem.Companion));
+        Assert.True(HouseholdSystem.MightCome(w, me, Person(w, theirs, "outsider2", 25, regardFor: -60, of: me), HouseholdSystem.Companion));
         var cold = Person(w, Other(w, mine, 2), "cold", 30, regardFor: -60, of: me); cold.Name = "Cold Stranger";
         if (HouseholdSystem.Willing(w, me, cold, HouseholdSystem.Companion).score < HouseholdSystem.WillingAt) Assert.False(Do(w, new HouseholdCommand(me.Id, HouseholdCommand.TakeIn, cold.Id, HouseholdSystem.Companion)));
     }
@@ -198,7 +204,16 @@ public class HouseholdTests
         mine.Petitions.Add(new Petition { PersonId = p.Id, As = HouseholdSystem.Companion, Since = w.Turn });
         Assert.True(Do(w, new HouseholdCommand(me.Id, HouseholdCommand.Decline, p.Id))); Assert.Empty(mine.Petitions);
         mine.Petitions.Add(new Petition { PersonId = p.Id, As = HouseholdSystem.Companion, Since = w.Turn });
+        var guard = new Fleet { Id = "zz_their_guard", Name = "The Guard", OwnerId = p.HouseId, AdmiralId = p.Id }; w.Fleets[guard.Id] = guard;
         Assert.True(Do(w, new HouseholdCommand(me.Id, HouseholdCommand.TakeIn, p.Id, HouseholdSystem.Companion))); Assert.Empty(mine.Petitions); Assert.Equal(mine.Id, p.HouseId);
+        Assert.Equal("", guard.AdmiralId);   // dynast W22: taken into your house, he commands his old house's fleet no more
+        // dynast B7: a ward asked for at 15 is 16 before the answer, and "a ward is a child" locked the only yes. The letter stands as
+        // one asking a place for him, and that can be granted
+        var boy = Person(w, Other(w, mine), "ward_boy", 15, of: me, regardFor: 80);
+        mine.Petitions.Add(new Petition { PersonId = boy.Id, As = HouseholdSystem.Ward, Since = w.Turn });
+        boy.Age = HouseholdSystem.Adult; HouseholdSystem.WardGrown(w, boy);   // as the year that makes him 16 does
+        var asks = Assert.Single(mine.Petitions); Assert.NotEqual(HouseholdSystem.Ward, asks.As);
+        Assert.Null(HouseholdSystem.TakeInRefusal(w, me, boy, asks.As));
         // and over the years somebody does come without being sought
         bool came = false;
         for (int seed = 1; seed <= 3 && !came; seed++)

@@ -122,9 +122,10 @@
             </div>
             var cands = w.LivingCharacters().Where(x => x.HouseId != house.Id && x.HouseId != PirateSystem.HouseId && x.Age >= 6 && (_seekKind == "" || (_seekKind == "child") == (x.Age < 16)))
                 .Select(x => (x, kind: x.Age < 16 ? HouseholdSystem.Ward : x.CareerTrack == p.CareerTrack && p.CareerRank > x.CareerRank ? HouseholdSystem.Protege : HouseholdSystem.Companion))
+                .Where(t => HouseholdSystem.MightCome(w, p, t.x, t.kind))
                 .Select(t => (t.x, t.kind, will: HouseholdSystem.Willing(w, p, t.x, t.kind))).Where(t => t.will.score >= HouseholdSystem.WillingAt - 15)
                 .OrderByDescending(t => t.will.score >= HouseholdSystem.WillingAt).ThenByDescending(t => t.x.Skills.Values.Sum()).ThenBy(t => t.x.Id, StringComparer.Ordinal).Take(8).ToList();
-            @if (cands.Count == 0) { <EmptyState Icon="spyglass" Text="Nobody in the Reach would come to you now." /> }
+            @if (cands.Count == 0) { <EmptyState Icon="spyglass" Text="@($"Nobody in the Reach would come to you now{(_seekKind == "child" ? " as a ward" : _seekKind == "grown" ? " grown" : "")}: the head of a house does not leave it, nobody comes from a house at war with yours, and of the rest nobody thinks well enough of you and your house. What they think of you, and your house's standing against theirs, move it.")" /> }
             else
             {
                 <div class="ui-table-wrap hs-prospects">
