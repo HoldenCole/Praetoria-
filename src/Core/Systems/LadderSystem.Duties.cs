@@ -192,8 +192,9 @@ public static partial class LadderSystem
         if (estates.Count > 0 && others.Count > 0 && PolitySystem.InReach(w, mine.Id))
             foreach (var j in w.LivingCharacters().Where(c => c.HouseId == mine.Id && OnTheBench(c) && !busy.Contains(c.Id) && Seat(w, c.Id)?.OfficeId != Praetor).OrderBy(c => c.Id, StringComparer.Ordinal).ToList())
             {
-                string id = $"hearing_{w.Turn}_{j.Id}"; var house = others[(int)(Hash(id) % (uint)others.Count)]; var estate = estates[(int)(Hash(id + ":estate") % (uint)estates.Count)];
-                var h = new OfficeBusiness { Id = id, RungId = "bench", HolderId = j.Id, Kind = Hearing, Turn = w.Turn, HouseA = house.Id, EstateId = estate.Id, RightId = Hash(id + ":right") % 2 == 0 ? house.Id : Estate };
+                // the case and its telling: one the house's bench has not heard, told as it has not lately read (round 4, dynast R2)
+                string id = $"hearing_{w.Turn}_{j.Id}"; var house = others[(int)(Hash(id) % (uint)others.Count)]; var (estate, caseNo, telling) = DrawHearing(w, estates.Select(e => e.Id).ToList(), id);
+                var h = new OfficeBusiness { Id = id, RungId = "bench", HolderId = j.Id, Kind = Hearing, Turn = w.Turn, HouseA = house.Id, EstateId = estate, CaseNo = caseNo, Telling = telling, RightId = Hash(id + ":right") % 2 == 0 ? house.Id : Estate };
                 w.OfficeWork.Add(h);
                 if (j.Id != p.Id) DecideDuty(w, offices, policy, j, Hearing, DutyInclination(w, j, h));
             }

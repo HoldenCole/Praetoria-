@@ -259,6 +259,10 @@ public sealed class ProgressionSystem
         w.Log($"{c.Name} presses a CLAIM to the {(w.IsImperium ? "title" : "rank")} of {next.NameIn(w.Era)}.");
     }
 
+    /// <summary>The year the player's rank first outstripped its standing in the present run of such years (absent while it does not), last
+    /// year's shortfall, the year that was counted, and how many such runs there have been.</summary>
+    public const string InstabilitySinceKey = "title_instability_since", InstabilityWasKey = "title_instability_was", InstabilityAtKey = "title_instability_at", InstabilityTimesKey = "title_instability_runs";
+
     /// <summary>Per-turn soft-lock (GDD §13). For the protagonist house, surface title rank /
     /// legitimacy / instability into counters (so events and crisis gates read them), and while a
     /// title is held above its legitimacy, make vassals grumble (unrest) and slowly legitimise the
@@ -271,6 +275,11 @@ public sealed class ProgressionSystem
         if (h == null || t == null) return;
 
         int instability = Math.Max(0, t.LegitimacyRequirement - h.Legitimacy);
+        // how long the rank has outstripped the standing, and what it did last year, so the chancellor can say "still" (round 4: the
+        // same line fifteen years of forty)
+        if (w.Counter(InstabilityAtKey) != w.Turn) { w.WorldCounters[InstabilityWasKey] = w.Counter("title_instability"); w.WorldCounters[InstabilityAtKey] = w.Turn; }
+        if (instability == 0) w.WorldCounters.Remove(InstabilitySinceKey);
+        else if (!w.WorldCounters.ContainsKey(InstabilitySinceKey)) { w.WorldCounters[InstabilitySinceKey] = w.Turn; w.WorldCounters[InstabilityTimesKey] = w.Counter(InstabilityTimesKey) + 1; }
         w.WorldCounters["title_instability"] = instability;
         w.WorldCounters["title_rank"] = t.Rank;
         if (t.Rank > w.Counter("peak_title_rank")) w.WorldCounters["peak_title_rank"] = t.Rank;

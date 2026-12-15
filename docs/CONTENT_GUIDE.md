@@ -869,8 +869,11 @@ so the `regency` flag gets content.
 - `"came"` on the scenario: a short paragraph, "you", on how the player's character came to where the story opens. The You
   window shows it on the Life tab as "How you came here", while that character is the one played.
 - `"why"` on a relationship: the start's own reason for that opening regard ("He commanded the squadron you were promoted out
-  of, and has thought you an upstart since the day you were."). The regard's tooltip and the moments' why lines say it in place
-  of "where things stood when your story began". Write one for every regard toward the player's house.
+  of, and has thought you an upstart since the day you were."). The regard's breakdown says it whole, in place of "where things
+  stood when your story began"; everywhere else it is said in brief, its first clause up to ", and", ";", ":" or a full stop
+  (`Reasons.Brief`): the reason after a name ("Maren Oriel, head of House Oriel, whose father lost the Lion's March to you in the
+  Senate thirty years ago"), and the grudge a rival's censure, suit or war gives (round 4: the whole sentence was pasted into every
+  screen). So put the part that names the grievance first. Write one for every regard toward the player's house.
 - `"parentage"` on a character whose parents are not in the cast: "a deckhand's son, sworn to the house". The family tree and
   the "who is this to you" line say it.
 

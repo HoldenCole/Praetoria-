@@ -370,14 +370,20 @@ a slight was. What follows is what changed.
 
 ### Why they think it
 
-Every slight is one deed drawn from a pool of twenty-four small cruelties of the capital, each with the words that went with it, in
-the voice of the one who did it ("had your name left off the list for the Landing Day dinner. “The table seats forty,” he told the
-steward, “and I counted.”"), by a hash of the two people, the year and how many have been told: a reloaded game says the same. A
-slight that touches your house is not drawn again between the same two within ten years (`RegardDeeds.SlightRestYears`), nor twice
-against one person in a year, while the pool allows. The sentence is kept under the note it moved, with its year, on both sides (the
-last 6), and shows on hover under the breakdown's row: "Year 5: Lucius Aurelian sent your letter back unopened." A reason that quotes
-the deed quotes it without the speech (`RegardDeeds.Deed`). A slight that touches your house is written into the chronicle, quietly,
-in the third person; the alert says it with "you". A slight you send is written the same way.
+Every slight is one deed drawn from a pool of sixty-four small cruelties of the capital (`RegardDeeds.Pool`), each with two sayings
+that went with it, in the voice of the one who did it ("had your name left off the list for the Landing Day dinner. “The table seats
+forty,” he told the steward, “and I counted.”"), by a hash of the two people, the year and how many have been told: a reloaded game says
+the same. A slight that touches your house is one your house has never read, whoever dealt it and whoever it was dealt to, while the
+pool has one that could be true of the two; else one it has not read in twenty years (`RegardDeeds.SlightRestYears`); else the one it
+read longest ago. The second time a house reads a deed it comes with its other saying ("sent your letter back unopened. “Returned
+with thanks,” he had written across the seal, “unread.”"). Round 4's family player read thirteen slights in seven years from a pool of twenty-four, four of them word for
+word with new names; a house reads two or three a year, so the pool lasts it some twenty years before a deed comes round again. The
+sentence is kept under the note it moved, with its year, on both sides (the last 6), and shows on hover under the breakdown's row:
+"Year 5: Lucius Aurelian sent your letter back unopened." A reason that quotes the deed quotes it without the speech
+(`RegardDeeds.Deed`). A slight that touches your house is written into the chronicle, quietly, in the third person; the alert says it
+with "you". A slight you send is written the same way. A slight about a speech or being talked over in the chamber is only of one who
+has spoken there lately, about debts only of a house that owes, about bought seats only of a house on the record for it, about a fleet
+only of a house with one, and about its worlds only of a house that holds one (`RegardDeeds.Fits`).
 
 A slight is a grievance of the one who suffered it, never of the one who dealt it (round 3: the war's stated reason "was the rival's
 own insult at the baths"). The reason given for a rival's war, censure or other deed (`Reasons.IllOfYou`, `MomentWords.Grudge`) leaves

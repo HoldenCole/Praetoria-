@@ -293,6 +293,13 @@ courtship did", and for the wedding to remember the courtship.
   not forgotten). A suit another house brought has its envoy: "Marcus Lucent has come in person for the answer." The terms follow.
 - **The answer** (`SuitScenes.Answered`): said in the chronicle, in the third person, before the wedding line or after the refusal
   ("“Not on these terms,” Marcus Lucent said, and had the door held."), and shown in the outcome box when the match is put.
+- **A head's own yes** (round 4, the family player: "It is a good match for both houses. I have known worse reasons" from two heads
+  in two years, and "“Then we are agreed,” ... and sent for ..." both times): where the head agrees a match for one of the house, the
+  close of the asking and the yes in the chronicle are coloured by the head. One who thinks −20 of you or worse says so and agrees
+  ("I will not pretend to like your house. I like the match, which is a different thing."); houses already joined by a living
+  marriage say so; else the first of the head's nature that speaks: greedy, ambitious, proud or arrogant, honourable or just or honest,
+  kind or generous or forgiving, paranoid or a schemer or deceitful, cruel or ruthless or vengeful, calm or patient ("“Done,” Maren
+  Oriel said, and did not call for wine."). A head with none of them says one of two plain lines, by a hash of the suit.
 - **The day** (`SuitScenes.OnTheDay`, `MomentWords.OnTheDay`): the wedding card has the one married speaking of the thing the suit
   did that they kept, or of the Academy year the two shared: "“I have kept every one of your letters,” Valeria says on the day. “You
   are not to read them again.”" The wedding's fact keeps the acts and the rival (`courted:A:B` is "since|suitor|promised|acts|rival").

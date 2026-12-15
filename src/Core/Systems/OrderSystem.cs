@@ -303,6 +303,17 @@ public sealed class OrderSystem
     public static int ClientCap(House patron) => 1 + Tier(patron, Commerce) + Tier(patron, Senate);
     public static int ClientCost(House client) => Math.Max(0, client.Debt) + ClientGift;
 
+    /// <summary>A house that could be taken as a client, in a line under its name: what it owes (the gift is the same for every house and
+    /// is said once, above the list), its seats, and what its head thinks of the house that would take it (round 4, veteran R1: six rows of
+    /// "its debts and a gift come to 1,000 credits", every one the same). <paramref name="seats"/> is the house's weight in the Senate.</summary>
+    public static string CouldBeClient(World w, House patron, House client, int seats)
+    {
+        string owes = client.Debt > 0 ? $"Owes {Money.Credits(client.Debt)}: with the gift, {Money.Credits(ClientCost(client))} takes it." : "Owes nothing.";
+        int regard = Regard(w, client, patron);
+        string head = Economy.HeadOf(w, client) is { } h ? $" {h.Name} {Presentation.Regard.Thinks(regard)} ({Presentation.Regard.Signed(regard)})." : "";
+        return $"{owes} {Counted.Of(seats, "seat")} in the Senate.{head}";
+    }
+
     public string? TakeClientRefusal(World w, House patron, House? client)
     {
         if (client == null || !Real(client) || client.Id == patron.Id) return "no such house";

@@ -28,6 +28,10 @@ internal sealed class Repeats
     private readonly List<(int turn, string eventId, string head)> _cards = new();
     private readonly List<(int turn, string text)> _lines = new(), _news = new();
     private readonly HashSet<string> _houses = new(StringComparer.Ordinal);
+    // the slights the house read in its chronicle, by which of the pool and which saying (round 4, dynast R3: the same line with new names
+    // escapes a count of lines word for word), and the hearings before its bench, by case and telling (dynast R2)
+    private readonly List<(int turn, int slight, string words)> _slights = new();
+    private readonly Dictionary<string, (int turn, string judge, string matter, int telling)> _hearings = new(StringComparer.Ordinal);
     private int _history, _newsSeq, _firstYear = -1, _lastYear;
     private string _mine = "";
 
@@ -36,6 +40,19 @@ internal sealed class Repeats
     private static readonly Regex Digits = new(@"\d+", RegexOptions.Compiled);
     /// <summary>A line with its figures taken out, so "year 12" and "year 13" read the same.</summary>
     private static string Plain(string s) => Digits.Replace(s, "#");
+
+    /// <summary>Each line a slight of the pool can be told in, as a pattern with the people left open: (which of the pool, which saying,
+    /// the pattern).</summary>
+    private static readonly List<(int slight, int saying, Regex pattern)> SlightPatterns = RegardDeeds.Pool.SelectMany((p, i) => new[] { (i, 0, Pattern(RegardDeeds.Line(i, 0))), (i, 1, Pattern(RegardDeeds.Line(i, 1))) }).ToList();
+    private static Regex Pattern(string template) =>
+        new(string.Join(".+?", Regex.Split(template, @"\{[A-Za-z']+\}").Select(Regex.Escape)), RegexOptions.Compiled);
+    /// <summary>Which slight of the pool a chronicle line tells, and in which saying; null for a line that is not one.</summary>
+    private static (int slight, int saying)? SlightIn(string line)
+    {
+        if (!line.Contains('\u201c')) return null;
+        foreach (var (slight, saying, pattern) in SlightPatterns) if (pattern.IsMatch(line)) return (slight, saying);
+        return null;
+    }
 
     /// <summary>Read what is new in the world since the last look: suits entered, suitors come, lines written, alerts given.</summary>
     public void Observe(World w)
@@ -59,7 +76,11 @@ internal sealed class Repeats
         {
             var l = w.History[i];
             if (l.Text.Contains(family, StringComparison.Ordinal)) _lines.Add((l.Turn, Plain(l.Text)));
+            if (SlightIn(l.Text) is { } sl) _slights.Add((l.Turn, sl.slight, sl.slight + ":" + sl.saying));
         }
+        foreach (var b in w.OfficeWork)
+            if (b.Kind == LadderSystem.Hearing && w.Char(b.HolderId)?.HouseId == house.Id && !_hearings.ContainsKey(b.Id))
+                _hearings[b.Id] = (b.Turn, b.HolderId, LadderSystem.CaseKey(b), LadderSystem.TellingOf(b));
         _history = w.History.Count;
         foreach (var n in w.News.Where(n => n.Seq > _newsSeq)) _news.Add((n.Turn, Plain(n.Text)));
         _newsSeq = w.NewsSeq;
@@ -122,6 +143,15 @@ internal sealed class Repeats
         var linesAgain = played.SelectMany(g => Again(g._lines)).GroupBy(x => x.what).Select(gr => (what: gr.Key, again: gr.Sum(x => x.again))).OrderByDescending(x => x.again).ThenBy(x => x.what, StringComparer.Ordinal).ToList();
         var newsAgain = played.SelectMany(g => Again(g._news)).GroupBy(x => x.what).Select(gr => (what: gr.Key, again: gr.Sum(x => x.again))).OrderByDescending(x => x.again).ThenBy(x => x.what, StringComparer.Ordinal).ToList();
         int lines = played.Sum(g => g._lines.Count), news = played.Sum(g => g._news.Count), cards = played.Sum(g => g._cards.Count);
+        // the slights and the hearings, the people and the house left aside: the same deed again in a game, the same words again, and the
+        // fewest years between two readings of one deed
+        int slights = played.Sum(g => g._slights.Count);
+        int sameDeed = played.Sum(g => g._slights.GroupBy(x => x.slight).Sum(gr => gr.Count() - 1)), sameWords = played.Sum(g => g._slights.GroupBy(x => x.words).Sum(gr => gr.Count() - 1));
+        int deedGap = Gap(played.SelectMany(g => g._slights.GroupBy(x => x.slight).Select(gr => gr.Select(x => x.turn))));
+        int hearings = played.Sum(g => g._hearings.Count);
+        int sameCase = played.Sum(g => g._hearings.Values.GroupBy(x => x.matter).Sum(gr => gr.Count() - 1));
+        int caseGap = Gap(played.SelectMany(g => g._hearings.Values.GroupBy(x => x.matter).Select(gr => gr.Select(x => x.turn))));
+        int tellingRunning = played.Sum(g => g._hearings.Values.GroupBy(x => x.judge).Sum(gr => gr.OrderBy(x => x.turn).Zip(gr.OrderBy(x => x.turn).Skip(1), (a, b) => a.telling == b.telling ? 1 : 0).Sum()));
 
         Console.WriteLine($"\n-- Repeats, over {Counted.Of(played.Count, "game")} and {Counted.Years(years)} of play (\"again\" is within {Counted.Years(Close)} of the last time):");
         Console.WriteLine($"   Suits naming the player's house: {brought + received} ({F(Decade(brought + received))} a decade: brought {F(Decade(brought))}, received {F(Decade(received))}); years with one: {suitYears} of {years} ({100.0 * suitYears / years:0}%); the same matter again: {matterAgain}");
@@ -131,6 +161,8 @@ internal sealed class Repeats
         Console.WriteLine($"   Reports: {cards}; the same report to the same head again: {cardsAgain.Sum(x => x.again)}");
         Console.WriteLine($"   Chronicle lines naming the house: {lines}; the same line again, word for word: {linesAgain.Sum(x => x.again)} ({(lines == 0 ? "0" : F(100.0 * linesAgain.Sum(x => x.again) / lines))}%)");
         Console.WriteLine($"   Alerts: {news}; the same alert again, word for word: {newsAgain.Sum(x => x.again)} ({(news == 0 ? "0" : F(100.0 * newsAgain.Sum(x => x.again) / news))}%)");
+        Console.WriteLine($"   Slights the house read: {slights} ({F(Decade(slights))} a decade); the same deed again in a game, whoever dealt it: {sameDeed} (the fewest years between two: {(deedGap < 0 ? "none" : deedGap.ToString())}); the same words again: {sameWords}");
+        Console.WriteLine($"   Hearings before the house's bench: {hearings}; the same case again in a game, whichever house: {sameCase} (the fewest years between two: {(caseGap < 0 ? "none" : caseGap.ToString())}); one judge told the same way two years running: {tellingRunning}");
         foreach (var (title, list) in new[] { ("Reports that came again soonest (top 10)", cardsAgain.Take(10).Select(x => $"{x.what} ×{x.again}")),
                      ("Chronicle lines read again (top 12)", linesAgain.Take(12).Select(x => $"×{x.again} {Cut(x.what)}")),
                      ("Alerts read again (top 12)", newsAgain.Take(12).Select(x => $"×{x.again} {Cut(x.what)}")) })
@@ -141,4 +173,16 @@ internal sealed class Repeats
     }
 
     private static string Cut(string s) => s.Length > 150 ? s[..150] + "…" : s;
+
+    /// <summary>The fewest years between two comings of one thing, over every thing's years; −1 where nothing came twice.</summary>
+    private static int Gap(IEnumerable<IEnumerable<int>> years)
+    {
+        int gap = -1;
+        foreach (var ys in years)
+        {
+            var o = ys.OrderBy(y => y).ToList();
+            for (int i = 1; i < o.Count; i++) if (gap < 0 || o[i] - o[i - 1] < gap) gap = o[i] - o[i - 1];
+        }
+        return gap;
+    }
 }

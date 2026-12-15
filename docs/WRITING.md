@@ -96,13 +96,15 @@ round 3: "the writing pass has not reached the generated cards"). Each is a scen
 one of two or three versions by a hash of what it is about, so a reloaded game says the same; the figures stay in the card's Facts and
 chips, exactly as they were.
 
-- **The hearing before the bench** (`Systems/LadderSystem.Hearing.cs`; docs/LADDER.md): a case with its facts, told by the clerk or
-  either advocate; choices are the spoken verdict and the finding, 4 to 16 words.
+- **The hearing before the bench** (`Systems/LadderSystem.Hearing.cs`; docs/LADDER.md): a case with its facts, one of thirty-six,
+  told by the clerk, either advocate, the claimants' own speaker, the usher or the judge's own reading; choices are the spoken verdict
+  and the finding, 4 to 16 words. A house's bench does not hear a case twice in thirty years (round 4).
 - **The suit, the suitor, the ward and the place at the door, the agents** (`Presentation/Questions.cs`: `SuitSigned`, `SuitorSays`,
   `DoorSays`, `AgentsSay`): the plaintiff's note in the margin, the suitor's head at the door, a letter or an envoy with a portrait,
   the ward's letter, the spymaster at a shut door. "A Proconsul house with a legitimacy of 76" is now "a Proconsul house whose name
   nobody questions"; the figure is in the Facts.
-- **The rival speaks** (`Presentation/RivalWords.cs`, `RegardDeeds.Slights`): see docs/LIFE.md, "Why they think it".
+- **The rival speaks** (`Presentation/RivalWords.cs`, `RegardDeeds.Pool`): sixty-four slights, each with two sayings; a house reads
+  none twice in twenty years. See docs/LIFE.md, "Why they think it".
 - **The speech in the chamber and the vote on the first rung** (`Speeches.Words`, `YearMoments.GreatVote`): docs/SENATE.md.
 - **The courtship and the wedding** (`CourtshipSystem.Act`, `CourtedSays`; `MomentWords.CourtedWhy`): each act told as a small scene;
   the wedding's line remembers the suit ("three years after Marcus Vega first asked, over Tavish Thalen's suit"), and still says who

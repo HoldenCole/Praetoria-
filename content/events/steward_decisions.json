@@ -1159,7 +1159,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} traded standing for coin through {broker.name} of {broker.house}: a contract steered, a rival's bid quietly spoiled, the kind of favour that leaves no fingerprints and fills the treasury. Influence is wealth that has not yet decided what to become. {self.first} decided for it."
+              "text": "{self.name} traded standing for coin through {broker.name} of {broker.house}: a contract steered, a rival's bid quietly spoiled, the kind of favour that leaves no fingerprints and fills the treasury. Clout is wealth that has not yet decided what to become. {self.first} decided for it."
             }
           ]
         },
@@ -1173,7 +1173,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} let the favours sit and compound, declining {broker.name}'s easy conversions. The poor spend influence as they earn it; the powerful let it accumulate until a single call can move a fleet or break a house. {self.He} is learning the patience of the latter."
+              "text": "{self.name} let the favours sit and compound, declining {broker.name}'s easy conversions. The poor spend their clout as they earn it; the powerful let it gather until a single call can move a fleet or break a house. {self.He} is learning the patience of the latter."
             }
           ]
         },

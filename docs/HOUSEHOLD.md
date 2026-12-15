@@ -98,6 +98,14 @@ when something **wants doing now and can be done**: the treasury nearly empty, n
 embargo, a suit with nobody to plead it, reports gone stale on a house you are at war with. A standing worry (a
 neighbour with a larger fleet, a rank ahead of your standing) is said on the council's page and nowhere else.
 
+**A standing line says "still"** (round 4: "Our rank of Proconsul outstrips our standing by 2" fifteen years of forty, word for
+word). The chancellor's line on a rank held above the house's standing (`AdvisorReports.Outstrips`) says it plainly the first year,
+then that it is so still and for how many years running, whether the gap grew or closed since last year, and, when it comes back after
+a good year, "again", then "for the third time". The year's turn keeps when the present run began and last year's gap
+(`ProgressionSystem.InstabilitySinceKey`, `InstabilityWasKey`, `InstabilityTimesKey`). With no envoy named, the envoy's seat says
+"We have no envoy to call on her." of the head who thinks worst of you, or "We have no envoy, so nobody calls on the other houses for
+us." where none thinks very ill of you.
+
 **Six posts**, each built as the steward and the marshal already were: given to anyone grown of the house, done once a
 year by the holder's own skill, paid 200 credits a year, spending only what the treasury holds above the reserve, told
 one thing by the head, saying in a line what it did, and learning its skill a step every four years.

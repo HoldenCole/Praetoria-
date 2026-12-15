@@ -107,6 +107,16 @@ public static class Reasons
 
     private static int Year(Indictment c) => c.HeardTurn > 0 ? c.HeardTurn : c.Turn;
 
+    /// <summary>A start's words for an opening regard (B-17) in brief, for a reason said in passing: the first clause of them, without its
+    /// stop ("Her father lost the Lion's March to you in the Senate thirty years ago, and her house has waited ..." is "Her father lost the
+    /// Lion's March to you in the Senate thirty years ago"). The whole is said where the regard is broken down (<see cref="RegardWhy"/>).</summary>
+    public static string Brief(string why)
+    {
+        int cut = why.Length;
+        foreach (var stop in new[] { ", and ", "; ", ". ", ": " }) { int at = why.IndexOf(stop, StringComparison.Ordinal); if (at > 0 && at < cut) cut = at; }
+        return why[..cut].TrimEnd('.', ' ');
+    }
+
     /// <summary>One note as a clause about <paramref name="who"/>; <paramref name="theirs"/> is a note of what they think of the head.</summary>
     private static string Of(World w, RegardNote n, Character who, Character head, bool theirs, ContentDatabase? content)
     {
@@ -126,8 +136,12 @@ public static class Reasons
         {
             case RegardBook.Start:
                 if (n.Detail.Length == 0) return "";
+                // the start's words in brief, the first clause of them: the whole is said once, on the regard's breakdown (round 4,
+                // veteran R2: "whose father lost the Lion's March to you ..., and her house has waited for yours to stumble ever since,
+                // head of House Oriel")
+                string brief = Brief(n.Detail);
                 foreach (var (word, by) in new[] { ("He ", "who "), ("She ", "who "), ("They ", "who "), ("His ", "whose "), ("Her ", "whose "), ("Their ", "whose ") })
-                    if (n.Detail.StartsWith(word, StringComparison.Ordinal)) return by + n.Detail[word.Length..].TrimEnd('.');
+                    if (brief.StartsWith(word, StringComparison.Ordinal)) return by + brief[word.Length..];
                 return ill ? "who has thought ill of you since before your story began" : "who has thought well of you since before your story began";
             case RegardBook.Inherited:
                 return w.Char(n.Detail) is { } old ? (ill ? $"who took up {old.Name}'s quarrel with you" : $"who took up {old.Name}'s good opinion of you") : "";

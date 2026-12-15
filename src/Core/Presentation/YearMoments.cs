@@ -403,7 +403,10 @@ public static partial class YearMoments
     {
         string ours = admiral != null && admiral.Id != head.Id ? $"{admiral.Name}{(admiral.HouseId != mine ? " of " + (w.House(admiral.HouseId)?.Name ?? "another house") : "")} commanded your line"
             : unled ? "Your captains fought your line with no admiral" : "You commanded your line";
-        string theirs = foeLead == null ? "" : $" against {Reasons.Named(w, foeLead, head, more: false)}{(foeIsHead ? $", head of {w.House(foeLead.HouseId)?.Name}" : "")}";
+        // the enemy's office before the reason, so the reason's clause closes the sentence (round 4, veteran R2: "against Maren Oriel, whose
+        // father lost ..., head of House Oriel")
+        string clause = foeLead == null ? "" : Reasons.Clause(w, foeLead, head);
+        string theirs = foeLead == null ? "" : $" against {foeLead.Name}{(foeIsHead ? $", head of {w.House(foeLead.HouseId)?.Name}" : "")}{(clause.Length > 0 ? ", " + clause : "")}";
         string told = BattleProse.Burning(b, mine);
         if (told.Length == 0) told = b.Rounds.Select(r => r.Fell).LastOrDefault(f => f.Length > 0) ?? "";
         if (told.Length == 0) told = BattleProse.FallBack(b, mine);

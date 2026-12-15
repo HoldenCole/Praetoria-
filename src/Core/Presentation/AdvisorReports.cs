@@ -83,7 +83,7 @@ public static class AdvisorReports
         int inst = w.Counter("title_instability"), pressure = w.Counter("coalition_pressure");
         string chanLine = w.HasFlag("motion_against_me") ? "There is a motion against our house on the Senate's docket, and it is voted at the session's end. Whip the benches, or answer it from the floor."
             : w.HasFlag("embargoed") ? "The Senate's embargo closes the exchanges to us. Our factors sell at half price, and the open market will not deal with us at all."
-            : inst > 0 ? $"Our rank of {content.Titles.NameOf(house.Title, w.Era)} outstrips our standing by {inst}. The other houses talk of it, and our rivals are keeping count."   // not "our clients grumble" of a house with none (round 3)
+            : inst > 0 ? Outstrips(w, content.Titles.NameOf(house.Title, w.Era), inst)   // not "our clients grumble" of a house with none (round 3)
             : pressure >= 3 ? "The other houses are drawing together against us. We have risen faster than they like."
             : w.Crises.Count > 0 ? $"The Reach is in crisis: {string.Join(", ", w.Crises.Keys.Select(k => content.Crises.FirstOrDefault(d => d.Id == k)?.Name ?? k))}. There may be something we can do to damp it."
             : p.Flags.Contains(DynastySystem.ParvenuFlag) ? "The old families look down on us still. Coin will not change that; standing will."
@@ -112,7 +112,8 @@ public static class AdvisorReports
         int illWishers = TheHouses.Of(w).Count(h => h.Id != house.Id && Economy.HeadOf(w, h) is { } oh && Opinion.Of(w, oh.Id, p.Id) <= -30);
         string envoyLine = coldest == null ? "There is no house to call on."
             : (cold <= -30 ? $"{coldHead!.Name} of {coldest.Name} thinks worst of you ({Regard.Signed(cold)}){(illWishers > 1 ? $", and {Counted.Houses(illWishers - 1)} more {(illWishers == 2 ? "thinks" : "think")} ill of you" : "")}." : $"No head of a house thinks very ill of you. The coolest is {coldHead!.Name} of {coldest.Name}, who {Regard.Thinks(cold)} ({Regard.Signed(cold)}).")
-              + (envoy == null ? " Nobody calls on anybody for the house." : house.Duty(HouseholdSystem.Envoy)!.LastReport.Length > 0 ? " " + house.Duty(HouseholdSystem.Envoy)!.LastReport : "");
+              + (envoy == null ? (cold <= -30 ? $" We have no envoy to call on {Pronoun.Him(coldHead!)}." : " We have no envoy, so nobody calls on the other houses for us.")   // round 4: "Nobody calls on anybody for the house"
+                 : house.Duty(HouseholdSystem.Envoy)!.LastReport.Length > 0 ? " " + house.Duty(HouseholdSystem.Envoy)!.LastReport : "");
         list.Add(new AdvisorReport("Envoy", envoy?.Name, envoyLine, cold <= -50 && envoy == null) { Role = HouseholdSystem.Envoy, Vacant = envoy == null, AdvisorId = envoy?.Id });
 
         // Advocate — the suits that name the house
@@ -125,6 +126,24 @@ public static class AdvisorReports
               + (unpleaded == 0 ? "Each has somebody to plead it." : advocate == null ? $"{unpleaded} {(unpleaded == 1 ? "has" : "have")} nobody to plead {(unpleaded == 1 ? "it" : "them")}: send someone, or come to terms." : $"{unpleaded} will be taken up when the year turns.") + chargeLine;
         list.Add(new AdvisorReport("Advocate", advocate?.Name, advLine, unpleaded > 0 && advocate == null) { Role = HouseholdSystem.Advocate, Vacant = advocate == null, AdvisorId = advocate?.Id, Urgent = unpleaded > 0 && advocate == null });
         return list;
+    }
+
+    /// <summary>The chancellor on a rank held above the house's standing, by how long it has been so and which way it moved (round 4: "Our
+    /// rank of Proconsul outstrips our standing by 2" fifteen years of forty, word for word): the first year as it is, then "still", the
+    /// year running, and whether the gap grew or closed; the first year of a second run says "again".</summary>
+    public static string Outstrips(World w, string rank, int inst)
+    {
+        int since = w.WorldCounters.TryGetValue(ProgressionSystem.InstabilitySinceKey, out int y) ? y : w.Turn, years = Math.Max(0, w.Turn - since);
+        int was = w.Counter(ProgressionSystem.InstabilityWasKey), runs = w.Counter(ProgressionSystem.InstabilityTimesKey);
+        string running = $"the {Counted.Nth(years + 1)} year running";
+        if (years == 0) return runs <= 1 ? $"Our rank of {rank} outstrips our standing by {inst}. The other houses talk of it, and our rivals are keeping count."
+            : runs == 2 ? $"Our standing has fallen short of our rank of {rank} again, by {inst}. The houses remember the last time."
+            : runs % 2 == 1 ? $"For the {Counted.Nth(runs)} time our standing has slipped below our rank of {rank}, by {inst}. The houses have begun to expect it."
+            : $"Our standing is short of our rank of {rank} once more, by {inst}. It comes and goes, and the houses have noticed that too.";
+        if (was > 0 && inst > was) return $"Our standing has slipped further behind our rank of {rank}: {inst} short now, {running}. The talk is louder this year.";
+        if (was > 0 && inst < was) return $"Our standing is closing on our rank of {rank}: {inst} short now, {running}. Another good year would end the talk.";
+        return years % 2 == 1 ? $"Our standing is still {inst} short of our rank of {rank}, {running}. The houses have stopped talking of it and started counting."
+            : $"Our rank of {rank} still outstrips our standing by {inst}, {running}. Nobody in the chamber has forgotten it.";
     }
 
     /// <summary>What the coming year adds to the house's helium-3 or takes from it, what the skimmers bring up less what the fleets

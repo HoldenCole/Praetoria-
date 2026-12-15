@@ -112,7 +112,7 @@
     {
       "id": "the_influence_broker",
       "title": "A Small Consideration",
-      "body": "{broker.Who} comes to supper, as {broker.he} does twice a year, and brings the same proposition in a new coat. Your house is owed a good many favours, and favours keep badly. {broker.He} knows of a shipping contract that could be steered your way and a rival's tender that could quietly fail, and wants only a word from you in the right ears to arrange both. “Standing is money that hasn't made up its mind,” {broker.he} says. “I help it decide. For a small consideration, naturally.”",
+      "body": "{broker.Who} comes to supper, and over the second glass brings out a proposition {broker.he} has plainly made at other tables. Your house is owed a good many favours, and favours keep badly. {broker.He} knows of a shipping contract that could be steered your way and a rival's tender that could quietly fail, and wants only a word from you in the right ears to arrange both. “Standing is money that hasn't made up its mind,” {broker.he} says. “I help it decide. For a small consideration, naturally.”",
       "choices": {
         "spend_influence": "Say the word in the right ears, and let {broker.first} turn it into credits.",
         "hoard_influence": "Decline. Let the favours sit, and keep them for a larger day.",

@@ -181,13 +181,19 @@ the house** whatever the law says (+8 from the house, −6 with the estate; trus
 **find for the petitioners** (+6 with the estate, −8 from the house; the squares do not mind a ruling bent their way). The
 estate's approval is the same number the Chancery shows (docs/POLITICS.md).
 
-The hearing is told as a case (round 3, `Systems/LadderSystem.Hearing.cs`): each estate brings one of three, with the people who
+The hearing is told as a case (round 3, `Systems/LadderSystem.Hearing.cs`): each estate brings one of six, with the people who
 bring it, what it is about, the thing on the table and the verdict a judge would speak for each side ("“The grain was taken. It will
-be paid for.”"). One of three people tells it, the clerk of the court, the claimants' advocate or the house's advocate, and the card
+be paid for.”"). It is told in one of six tellings: the clerk of the court, the claimants' advocate, the house's advocate, the
+claimants' own speaker in a borrowed coat, the usher late in the session, or the papers the judge read the night before; and the card
 says who in the gallery has a tie to the judge (`Ties`): "Lucan Corwin, your old enemy, sits in the gallery, and does not look away
 when you take your seat." Every telling says where the plain law is. A choice is the verdict and the finding in sixteen words at most
-("“Half the sacks were wet. Nothing is owed.” Find for House Varga, against the law."). Which case and which telling is a hash of the
-hearing. The chronicle's line is in the third person, in three tellings, and always says whom the judge "finds for".
+("“Half the sacks were wet. Nothing is owed.” Find for House Varga, against the law."). The case and the telling are drawn as the
+hearing is (`DrawHearing`) and kept on it (`OfficeBusiness.CaseNo`, `Telling`): the house's bench is given a case of the thirty-six
+it has never heard, else one it has not heard in thirty years (`CaseRestYears`), else the one heard longest ago; nor a telling it read in the
+last four years (`TellingRestYears`). Among those, a hash of the hearing chooses (round 4, the family player: "The Prospectors Against
+House Harker" in year 9 was year 7's case word for word, and "The Townsfolk Against House Holloway" came in years 8 and 10). A hearing
+from a save before this is told by a hash, as it was. The chronicle's line is in the third person, in three tellings, and always says
+whom the judge "finds for".
 
 **A Justice's appeal.** A praetor's ruling that went against the plain law is appealed the next year before a
 Justice who is of none of the houses in it: one of your house if there is one, otherwise a Justice of another house,

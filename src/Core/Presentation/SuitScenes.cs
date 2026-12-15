@@ -79,7 +79,7 @@ public static class SuitScenes
             : CourtshipSystem.TimesRefused(w, c.SuitorId, c.TargetId) > 0 ? "You asked once before, and were told no. You have asked better this time."
             : sp.Id == t.Id ? (c.Favour >= CourtshipSystem.LoveAt ? "Ask me properly, and the answer is yes." : "It is a sensible match. I have decided to like it.")
             : c.Favour >= CourtshipSystem.LoveAt ? $"{First(t)} made up {Pronoun.His(t)} mind some time ago. I am only the last to be asked."
-            : "It is a good match for both houses. I have known worse reasons.";
+            : Agreeing(w, c, sp, t, me);
         // the opening ends inside the speech or after a full sentence of it: the closing finishes the speech either way
         return opening.EndsWith("“", StringComparison.Ordinal) ? $"{setting} {opening}{closing}”" : $"{setting} {opening} {closing}”";
     }
@@ -145,8 +145,60 @@ public static class SuitScenes
         if (CourtshipSystem.IsChildMatch(w, c)) return $"{sp.Name} drank to the promise, and to two children who were not in the room.";
         if (c.Incoming) return $"“Then it is settled,” {sp.Name} said, and stayed to dinner.";
         if (sp.Id == t.Id) return h % 2 == 0 ? $"“Yes,” {t.Name} said, and then, because it seemed too short, said it again." : $"{t.Name} said yes before the terms were finished, and let them be finished anyway.";
-        return c.Favour >= CourtshipSystem.LoveAt ? $"{t.Name} said yes before {first} could." : $"“Then we are agreed,” {sp.Name} said, and sent for {First(t)}.";
+        if (c.Favour >= CourtshipSystem.LoveAt) return $"{t.Name} said yes before {first} could.";
+        string to = First(t);
+        return Why(w, c, sp, w.Protagonist) switch
+        {
+            Cold => $"“Agreed,” {sp.Name} said, and nothing warmer, and sent for {to}.",
+            Kin => $"“Another wedding between our houses, then,” {sp.Name} said, and sent for {to}.",
+            "Greedy" => $"{sp.Name} had the terms read twice and the sums three times, and then sent for {to}.",
+            "Ambitious" => $"“Then we are agreed,” {sp.Name} said, “and the chamber will notice it.” {Cap(Pronoun.He(sp))} sent for {to}.",
+            "Proud" => $"“Then it is done,” {sp.Name} said, as though the match had been {Pronoun.His(sp)} own idea, and sent for {to}.",
+            "Honorable" => $"{sp.Name} gave {Pronoun.His(sp)} hand on it across the table, and sent for {to}.",
+            "Kind" => $"{sp.Name} went to tell {to} {Pronoun.Himself(sp)}, and came back smiling.",
+            "Paranoid" => $"{sp.Name} read the terms once more, signed them, and only then sent for {to}.",
+            "Cruel" => $"“Done,” {sp.Name} said, and did not call for wine.",
+            "Calm" => $"{sp.Name} let the silence run a long minute, said yes, and sent for {to}.",
+            _ => h % 2 == 0 ? $"“Then we are agreed,” {sp.Name} said, and sent for {to}." : $"{sp.Name} called for wine, and for {to}, in that order.",
+        };
     }
+
+    // ---------------- who agrees, and how ----------------
+
+    private const string Cold = "cold", Kin = "kin";
+    /// <summary>What colours a head's yes to a match the head is not in (round 4, dynast R5: "It is a good match for both houses. I have known
+    /// worse reasons" from two heads in two years, word for word): one who thinks ill of the house that asks, houses already joined by a
+    /// marriage, and else the head's nature, the first of these it has; "" for none of them.</summary>
+    private static string Why(World w, Courtship c, Character sp, Character? me)
+    {
+        if (me != null && sp.Id != me.Id && Opinion.Of(w, sp.Id, me.Id) <= -20) return Cold;
+        var ours = w.Char(c.Incoming ? c.TargetId : c.SuitorId)?.HouseId; var theirs = sp.HouseId;
+        if (ours != null && w.Marriages.Any(m => w.Char(m.A) is { Alive: true } a && w.Char(m.B) is { Alive: true } b && (a.HouseId == ours && b.HouseId == theirs || a.HouseId == theirs && b.HouseId == ours))) return Kin;
+        foreach (var (trait, says) in Natures) if (sp.NatureTraits.Contains(trait)) return says;
+        return "";
+    }
+    private static readonly (string trait, string says)[] Natures =
+    {
+        ("Greedy", "Greedy"), ("Ambitious", "Ambitious"), ("Proud", "Proud"), ("Arrogant", "Proud"), ("Honorable", "Honorable"), ("Just", "Honorable"), ("Honest", "Honorable"),
+        ("Kind", "Kind"), ("Generous", "Kind"), ("Forgiving", "Kind"), ("Paranoid", "Paranoid"), ("Schemer", "Paranoid"), ("Deceitful", "Paranoid"),
+        ("Cruel", "Cruel"), ("Ruthless", "Cruel"), ("Vengeful", "Cruel"), ("Calm", "Calm"), ("Patient", "Calm"),
+    };
+
+    /// <summary>The close of the head's words as the match is agreed, by what colours the yes (<see cref="Why"/>).</summary>
+    private static string Agreeing(World w, Courtship c, Character sp, Character t, Character me) => Why(w, c, sp, me) switch
+    {
+        Cold => "I will not pretend to like your house. I like the match, which is a different thing.",
+        Kin => "Our houses have married before, and nobody has regretted it yet. We may as well make a habit of it.",
+        "Greedy" => "I have looked at what your house is worth, and at what mine is. It will do.",
+        "Ambitious" => "Two houses together count for more in the chamber than either alone. I can count.",
+        "Proud" => "My family does not marry beneath it. I have decided that this is not beneath it.",
+        "Honorable" => "The terms were fairly put, which is rarer than you would think. I will keep them as fairly.",
+        "Kind" => $"{First(t)} will be happy, I think, and that is not nothing.",
+        "Paranoid" => "I have read the terms three times for the trap in them, and found none. I shall read them again tonight.",
+        "Cruel" => "Do not mistake this for affection. It is a sum, and it comes out.",
+        "Calm" => "I do not hurry a marriage, and I have not hurried this one. The answer is yes.",
+        _ => Hash(c.Id + ":agree") % 2 == 0 ? "It is a good match for both houses. I have known worse reasons." : "Both houses do well by it. I looked hard for an objection, and found none.",
+    };
 
     // ---------------- the day ----------------
 

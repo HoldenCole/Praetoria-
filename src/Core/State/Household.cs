@@ -226,6 +226,10 @@ public sealed class OfficeBusiness
     public string WinnerId { get; set; } = "";
     /// <summary>For a judge's hearing: the estate on the other side. For an appeal: nothing.</summary>
     public string EstateId { get; set; } = "";
+    /// <summary>For a judge's hearing: which of its estate's cases it is, and which telling tells it (LadderSystem.Hearing.cs), drawn so
+    /// that the house's bench does not hear a case again for many years (round 4, dynast R2). −1 on a hearing drawn before they were kept.</summary>
+    public int CaseNo { get; set; } = -1;
+    public int Telling { get; set; } = -1;
     /// <summary>For an appeal: the praetor whose ruling it is.</summary>
     public string SubjectId { get; set; } = "";
     /// <summary>An audit or an appeal has looked at this already.</summary>
