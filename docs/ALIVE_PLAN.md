@@ -127,7 +127,8 @@ Built first (2026-12-16):
 The political player rated it 3/10, the Paradox veteran 6/10 "to read and almost never to act".
 
 - Enemy fleets and fronts drawn zoomed out; sieges and battles marked where they stand. Built in part: a rival seen under way is
-  drawn under way, its course dashed, red at war (docs/GALAXY.md, "A rival seen under way").
+  drawn under way, its course dashed, red at war (docs/GALAXY.md, "A rival seen under way"), and a house at war with yours keeps
+  its fleets on the chart from far off (docs/GALAXY.md, "The chart at three distances").
 - The house's domain visible: its worlds grown, its works standing. Built in part: the Prosperity overlay, and a rival's world
   says what stands between the houses (docs/GALAXY.md).
 - The ties between the houses on the borders (the map audit, K7). Built: the Diplomacy overlay colours a client, a patron and a
@@ -139,6 +140,12 @@ The political player rated it 3/10, the Paradox veteran 6/10 "to read and almost
 
 The science fiction reader and the political player: the war game, "billed as a turning point, is one click". A war game over
 several terms with its own choices and its own costs, whose outcome the classmates remember.
+
+Built (2026-12-16): the Republic's war game is drawn in the second term, the cadet commanding the Blue side against the year's
+front-runner; a second named and the side drilled or the Red plan read (at the cost of marks, or the risk of being found out); three
+engagements fought on the odds of skill, a catch and the dice, the Red commander ordering by habit and then answering the cadet's last
+order; a laurel for the winning commander, and the second, the side and the Red commander remembering it, each with the deed
+(docs/ACADEMY.md, "The war game").
 
 ## Order of work
 

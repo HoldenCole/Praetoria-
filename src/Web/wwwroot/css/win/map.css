@@ -74,8 +74,9 @@
 .realm-label.reach .rn { color: rgba(240,228,196,.72); font-size: 1.2667rem; }
 .realm-label .rs { font: 600 .8rem/1 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: rgba(214,208,190,.5); }
 .gl-labels:not(.tier-far) .realm-label, .gl-labels.tier-far .region-label { display: none; }
-/* from far off only your own systems are named, and only your fleets are shown; close to, the regions' names step back */
-.gl-labels.tier-far .sys-pin:not(.mine) .sys-label, .gl-labels.tier-far .fl-tok:not(.mine), .gl-labels.tier-far .sys-pin .stn, .gl-labels.tier-far .mk.ck, .gl-labels.tier-far .mk.bloc, .gl-labels.tier-far .sys-label .dep { display: none; }
+/* from far off only your own systems are named, and only your fleets and those of a house at war with yours are shown (docs/ALIVE_PLAN.md,
+   item 5: enemy fleets drawn zoomed out); close to, the regions' names step back */
+.gl-labels.tier-far .sys-pin:not(.mine) .sys-label, .gl-labels.tier-far .fl-tok:not(.mine):not(.foe), .gl-labels.tier-far .sys-pin .stn, .gl-labels.tier-far .mk.ck, .gl-labels.tier-far .mk.bloc, .gl-labels.tier-far .sys-label .dep { display: none; }
 .gl-labels.tier-near .region-label { opacity: .6; }
 .gl-labels.in-system .sys-pin, .gl-labels.in-system .fleet-pin, .gl-labels.in-system .region-pin, .gl-labels.in-system .realm-pin { display: none; }
 /* the note on a system or a fleet (7.4): a small globe, the name in Cinzel, its kind and region, then who holds it and what is in it */

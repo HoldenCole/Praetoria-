@@ -10,19 +10,21 @@ public sealed partial class AcademySystem
 {
     public const string PrimusFlag = "primus", LostBannerFlag = "lost_the_banner", LostToYouFlag = "lost_the_banner_to_you", PassedLowFlag = "passed_out_low";
     public const string LaurelsKey = "academy_laurels", SecondFlag = "second_of_the_year";
-    public const int PrimusLaurels = 3, WonLaurels = 1, FirstLaurels = 2, HonoursLaurels = 1, RenownPerLaurel = 3, PrimusRank = 2;
+    public const int PrimusLaurels = 3, WonLaurels = 1, FirstLaurels = 2, HonoursLaurels = 1, WarGameLaurels = 1, RenownPerLaurel = 3, PrimusRank = 2;
     public const int FollowedYou = 8, WonWithYou = 4, YouTookTheirBanner = -8, YoursTookTheirBanner = -4, BeatenToFirst = -4, RespectForFirst = 2;
 
     /// <summary>How well a person did in their year, 0 to 5: three for winning the Institute as its captain (one for standing in the ranks that
-    /// won), and two for passing out first of the year (one for honours).</summary>
+    /// won), or one for commanding the side that won the Academy's war game; and two for passing out first of the year (one for honours).</summary>
     public static int Laurels(Character? c) => c == null ? 0
-        : (c.Flags.Contains(PrimusFlag) ? PrimusLaurels : c.Flags.Contains(WonInstituteFlag) ? WonLaurels : 0) + (c.Flags.Contains(FirstFlag) ? FirstLaurels : c.Flags.Contains(HonoursFlag) ? HonoursLaurels : 0);
+        : (c.Flags.Contains(PrimusFlag) ? PrimusLaurels : c.Flags.Contains(WonInstituteFlag) ? WonLaurels : c.Flags.Contains(WonWarGameFlag) ? WarGameLaurels : 0)
+          + (c.Flags.Contains(FirstFlag) ? FirstLaurels : c.Flags.Contains(HonoursFlag) ? HonoursLaurels : 0);
 
     /// <summary>The same in words, for a screen: "" for a year that left no mark.</summary>
     public static string LaurelsName(Character? c)
     {
         if (c == null) return "";
-        string war = c.Flags.Contains(PrimusFlag) ? "won the Institute as its captain" : c.Flags.Contains(WonInstituteFlag) ? "stood in the ranks that won the Institute" : "";
+        string war = c.Flags.Contains(PrimusFlag) ? "won the Institute as its captain" : c.Flags.Contains(WonInstituteFlag) ? "stood in the ranks that won the Institute"
+            : c.Flags.Contains(WonWarGameFlag) ? "won the war game as a commander" : "";
         string merit = c.Flags.Contains(FirstFlag) ? "first of the year" : c.Flags.Contains(HonoursFlag) ? "passed out with honours" : c.Flags.Contains(PassedLowFlag) ? "passed out near the bottom of the year" : "";
         return war.Length > 0 && merit.Length > 0 ? war + ", " + merit : war + merit;
     }

@@ -28,14 +28,76 @@ public sealed record AcademyModel(string SchoolName, string Register, string Blu
     string? InstructorId, string? InstructorName, string? InstructorNote, IReadOnlyList<AcademySubjectLine> Subjects, IReadOnlyList<AcademyCadetLine> Cohort,
     IReadOnlyList<AcademyLessonCard> Lessons, IReadOnlyList<AcademyFact> Politics, IReadOnlyList<AcademyHouseLine> Houses, IReadOnlyList<AcademyFact> YourHouse,
     IReadOnlyList<AcademyStandardLine> Standards, IReadOnlyList<AcademyServiceOption> Services, bool FinalTerm, bool Graduated, IReadOnlyList<string> Record,
-    IReadOnlyList<string> Friends, IReadOnlyList<string> Rivals, string ServiceName, string RankName, IReadOnlyList<AcademyTermCard>? Cards = null)
+    IReadOnlyList<string> Friends, IReadOnlyList<string> Rivals, string ServiceName, string RankName, IReadOnlyList<AcademyTermCard>? Cards = null, WarGameView? WarGame = null)
 {
     /// <summary>The report cards, the first term's first.</summary>
     public IReadOnlyList<AcademyTermCard> Reports => Cards ?? Array.Empty<AcademyTermCard>();
 }
 
+/// <summary>A cadet on a side of the war game, with the three skills it is fought with.</summary>
+public sealed record WarGameCadet(string Id, string Name, string HouseName, string Accent, int Tactics, int Leadership, int Intrigue, bool Second, bool Leader);
+/// <summary>An order the cadet may give: its odds as they can be reckoned, and the reckoning in words (the sides' weights, the drill, a catch).</summary>
+public sealed record WarGameOrderLine(string Order, string Name, string Skill, int Odds, string Reckoning);
+/// <summary>An engagement fought, in a sentence.</summary>
+public sealed record WarGameRoundLine(int N, string Text, bool Won);
+/// <summary>A preparation the cadet may choose in the second term, with what it gives and what it costs.</summary>
+public sealed record WarGamePrepLine(string Prep, string Name, string Says, bool Chosen);
+/// <summary>The Republic's war game as the Academy screen shows it (docs/ACADEMY.md, "The war game").</summary>
+public sealed record WarGameView(string Lede, string RedName, string HabitSays, IReadOnlyList<WarGameCadet> Blue, IReadOnlyList<WarGameCadet> Red,
+    bool CanName, bool CanPrepare, IReadOnlyList<WarGamePrepLine> Preps, int Next, IReadOnlyList<WarGameOrderLine> Orders, IReadOnlyList<WarGameRoundLine> Rounds, string Result, int BlueWins, int RedWins);
+
 public static class AcademyProjection
 {
+    /// <summary>The war game as the screen shows it, or null before it is drawn (and under the Imperium).</summary>
+    public static WarGameView? WarGame(World w)
+    {
+        var a = w.Academy; var g = a?.Game; var p = w.Protagonist; if (a == null || g == null || p == null) return null;
+        var red = w.Char(g.RedLeader); string redName = red?.Name ?? "the Red commander", he = red != null ? Pronoun.He(red) : "they";
+        string second = AcademySystem.SecondOf(w, g), secondName = w.Char(second)?.Name ?? "no second";
+        WarGameCadet Cadet(Character c, bool isSecond, bool leader) => new(c.Id, c.Name, w.House(c.HouseId)?.Name ?? c.HouseId, w.House(c.HouseId)?.AccentColor ?? "#888",
+            c.Skill("tactics"), c.Skill("leadership"), c.Skill("intrigue"), isSecond, leader);
+        var blue = g.Blue.Select(id => w.Char(id)).Where(c => c != null).Select(c => Cadet(c!, c!.Id == second, false)).Prepend(Cadet(p, false, true)).ToList();
+        var redSide = g.Red.Select(id => w.Char(id)).Where(c => c != null).Select(c => Cadet(c!, c!.Id == g.RedSecond, false)).ToList();
+        if (red != null) redSide.Insert(0, Cadet(red, false, true));
+        string habit = AcademySystem.Habit(red);
+        int next = a.Active ? AcademySystem.NextEngagement(a) : 0; string known = AcademySystem.RedKnown(w, g, next);
+        string likely = next > 0 ? AcademySystem.RedLikely(w, g, next) : habit, his = red != null ? Pronoun.His(red) : "their";
+        string habitSays = known.Length > 0 ? $"You have the Red plan: in the {AcademySystem.Nth(Math.Max(1, next))} engagement {redName} will {AcademySystem.SayOrder(known)}."
+            : next >= 2 ? $"You {AcademySystem.SaidOrder(g.Rounds[next - 2].Order)} in the {AcademySystem.Nth(next - 1)} engagement. {redName} will most likely answer it with the order that catches it, and {AcademySystem.SayOrder(likely)}; else {he} keeps to {his} habit, to {AcademySystem.SayOrder(habit)}."
+            : $"{redName} is best at {AcademySystem.SkillOf(habit)} of the three, and by habit will {AcademySystem.SayOrder(habit)}, two times in three. After the first engagement {he} answers your last order, two times in three, with the one that catches it.";
+        string Reckon(string order)
+        {
+            string redOrder = known.Length > 0 ? known : likely;
+            int b = AcademySystem.SideIn(w, p, second, g.Blue, order), r = AcademySystem.SideIn(w, red, g.RedSecond, g.Red, redOrder);
+            var bits = new List<string> { $"the Blue side {b} in {AcademySystem.SkillOf(order)} (yours twice, {secondName}'s, and the side's on average)",
+                $"the Red {r} in {AcademySystem.SkillOf(redOrder)}{(known.Length > 0 ? "" : $", if it will {AcademySystem.SayOrder(redOrder)} as is likely")}", $"{AcademySystem.GamePerPoint} in the hundred a point between them" };
+            if (g.Prep == AcademySystem.Drill) bits.Add($"{AcademySystem.DrillEdge} for the drill");
+            if (known.Length > 0 && AcademySystem.Catches(order) == known) bits.Add($"{AcademySystem.GameCatch} more, as it catches the Red order");
+            else if (known.Length > 0 && AcademySystem.Catches(known) == order) bits.Add($"{AcademySystem.GameCatch} less, as the Red order catches it");
+            else if (known.Length == 0 && AcademySystem.Catches(order) == likely) bits.Add($"{AcademySystem.GameCatch} more if it does, as your order catches that one");
+            else if (known.Length == 0 && AcademySystem.Catches(likely) == order) bits.Add($"{AcademySystem.GameCatch} less if it does, as that order catches yours");
+            return char.ToUpperInvariant(bits[0][0]) + string.Join("; ", bits)[1..] + ".";
+        }
+        var orders = next == 0 ? new List<WarGameOrderLine>() : AcademySystem.Orders.Select(o => new WarGameOrderLine(o, char.ToUpperInvariant(AcademySystem.SayOrder(o)[0]) + AcademySystem.SayOrder(o)[1..],
+            AcademySystem.SkillOf(o), AcademySystem.GameOdds(w, o, known.Length > 0 ? known : likely), Reckon(o))).ToList();   // against the Red order known, or the likely one
+        var rounds = g.Rounds.Select(r => new WarGameRoundLine(r.N, $"The {AcademySystem.Nth(r.N)} engagement: {(r.ByUmpires ? "with no order given, the umpires held your reserve" : $"you {AcademySystem.SaidOrder(r.Order)}")}, {redName} {AcademySystem.SaidOrder(r.RedOrder)}"
+            + $"{(AcademySystem.Catches(r.Order) == r.RedOrder ? ", and your order caught the Red" : AcademySystem.Catches(r.RedOrder) == r.Order ? ", and the Red order caught yours" : "")}. At {r.Odds} in the hundred, {(r.Won ? "won" : "lost")}.", r.Won)).ToList();
+        int chance = AcademySystem.PlanCaughtChance(p);
+        var preps = new List<WarGamePrepLine>
+        {
+            new(AcademySystem.Drill, "Drill the side", $"{AcademySystem.DrillEdge} in the hundred more in every engagement, and {AcademySystem.DrillMarks} marks fewer this term for the evenings at the table.", g.Prep == AcademySystem.Drill),
+            new(AcademySystem.ReadPlan, "Have their plan read", $"The Red orders known in every engagement. The umpires hear of it {chance} times in the hundred, less the more you know of intrigue; then it costs {-AcademySystem.CaughtStanding} standing and {redName}'s regard, and the Red side draws a new plan.", g.Prep == AcademySystem.ReadPlan),
+            new("", "Leave it to the table", "Nothing gained, and nothing risked.", g.Prep == ""),
+        };
+        string score = $"{Math.Max(g.BlueWins, g.RedWins)} engagements to {Math.Min(g.BlueWins, g.RedWins)}";
+        string lede = g.Over ? (g.Result == "won" ? $"The Blue side won the war game, {score}. The year will remember that you commanded it." : $"The Red side won the war game, {score}. {redName} will be remembered for it.")
+            : a.Term < AcademySystem.GameFoughtTerm ? $"Fought in the third term, the best of three engagements. You command the Blue side and {redName} of {w.House(red?.HouseId ?? "")?.Name} the Red. Name your second and prepare the side this term."
+            : next == 1 ? $"The great table in the tactical hall: two fleets of brass counters on a field of painted lanes, umpires with long rulers and a rule book as thick as a fist, and the whole year in the gallery. “Nobody is hurt here,” the chief umpire says. “You may lose your marks, or your pride. Do try to keep one of them.” The first engagement waits for your order."
+            : next > 0 ? $"The {AcademySystem.Nth(next)} engagement waits for your order. The Blue side has won {g.BlueWins}, the Red {g.RedWins}."
+            : $"One engagement each: the third is fought next term.";
+        return new WarGameView(lede, redName, habitSays, blue, redSide, a.Active && g.Rounds.Count == 0, a.Active && a.Term == AcademySystem.GameDrawnTerm && !g.Readied, preps, next, orders, rounds, g.Result, g.BlueWins, g.RedWins);
+    }
+
     public static AcademyModel? Build(TurnController tc, ContentDatabase content)
     {
         var w = tc.World; var a = w.Academy; var p = w.Protagonist; if (a == null || p == null) return null;
@@ -131,7 +193,7 @@ public static class AcademyProjection
             subjects, cohort, lessons, facts, great, yours, standards, services, a.Active && a.Term >= a.Terms, a.Graduated,
             w.History.Where(h => h.Turn == 0).Select(h => h.Text).Reverse().Take(14).ToList(), friends, rivals,
             content.Careers.ById(p.CareerTrack)?.NameIn(w.Era) ?? p.CareerTrack, content.Careers.RankName(p.CareerTrack, p.CareerRank, w.Era) ?? "",
-            a.Reports.Select(r => Card(w, cat, reg, p, r)).ToList());
+            a.Reports.Select(r => Card(w, cat, reg, p, r)).ToList(), WarGame(w));
     }
 
     /// <summary>A term's report card in words (docs/ACADEMY.md, "The report card"): what was read and what it gave, how standing moved and what

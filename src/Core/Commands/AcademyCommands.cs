@@ -50,3 +50,64 @@ public sealed class ChooseServiceCommand : IAcademyCommand
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
     public void Execute(CommandContext ctx) { ctx.World.Academy!.Service = _track; }
 }
+
+/// <summary>Name the Blue side's second for the war game (docs/ACADEMY.md, "The war game"): a cadet of the side, whose skill at the table
+/// counts with the commander's, and who remembers standing second. Free, and open until the first engagement is fought.</summary>
+public sealed class WarGameSecondCommand : IAcademyCommand
+{
+    private readonly string _cadet;
+    public WarGameSecondCommand(string actorId, string cadetId) { ActorId = actorId; _cadet = cadetId; }
+    public string ActorId { get; }
+    public string Describe() => $"name {_cadet} second";
+    public string? Refusal(CommandContext ctx)
+    {
+        var w = ctx.World; if (!w.InAcademy || ActorId != w.ProtagonistId) return "not at the Academy";
+        if (w.Academy!.Game is not { } g) return "the war game is not yet drawn";
+        if (g.Rounds.Count > 0) return "the war game has begun: the second stands";
+        if (!g.Blue.Contains(_cadet)) return "not of the Blue side";
+        return g.Second == _cadet ? "already so" : null;
+    }
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) { ctx.World.Academy!.Game!.Second = _cadet; }
+}
+
+/// <summary>How to prepare the Blue side in the second term: drill it in the evenings ("drill": the odds better in every engagement, at the
+/// cost of marks), have the Red side's plan read ("plan": its orders known, if the umpires do not hear of it), or neither ("").</summary>
+public sealed class WarGamePrepareCommand : IAcademyCommand
+{
+    private readonly string _prep;
+    public WarGamePrepareCommand(string actorId, string prep) { ActorId = actorId; _prep = prep; }
+    public string ActorId { get; }
+    public string Describe() => _prep.Length == 0 ? "prepare nothing" : $"prepare: {_prep}";
+    public string? Refusal(CommandContext ctx)
+    {
+        var w = ctx.World; if (!w.InAcademy || ActorId != w.ProtagonistId) return "not at the Academy";
+        if (w.Academy!.Game is not { } g) return "the war game is not yet drawn";
+        if (w.Academy.Term != AcademySystem.GameDrawnTerm || g.Readied) return "the side is prepared in the second term";
+        if (_prep is not (AcademySystem.Drill or AcademySystem.ReadPlan or "")) return "no such preparation";
+        return g.Prep == _prep ? "already so" : null;
+    }
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) { ctx.World.Academy!.Game!.Prep = _prep; }
+}
+
+/// <summary>Order the next engagement of the war game: press the van, hold the reserve, or draw them on. It is fought at once, at the odds
+/// the war game screen shows.</summary>
+public sealed class WarGameOrderCommand : IAcademyCommand
+{
+    private readonly string _order;
+    public WarGameOrderCommand(string actorId, string order) { ActorId = actorId; _order = order; }
+    public string ActorId { get; }
+    public string Describe() => AcademySystem.SayOrder(_order);
+    public string? Refusal(CommandContext ctx)
+    {
+        var w = ctx.World; if (!w.InAcademy || ActorId != w.ProtagonistId) return "not at the Academy";
+        if (w.Academy!.Game is not { } g) return "the war game is not yet drawn";
+        if (g.Over) return $"the war game is over: the {(g.Result == "won" ? "Blue" : "Red")} side won it";
+        if (!AcademySystem.Orders.Contains(_order)) return "no such order";
+        if (AcademySystem.NextEngagement(w.Academy) == 0) return w.Academy.Term < AcademySystem.GameFoughtTerm ? "the war game is fought in the third term" : "this term's engagements are fought";
+        return null;
+    }
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) => AcademySystem.Engage(ctx.World, _order);
+}

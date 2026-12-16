@@ -235,3 +235,23 @@
 .box .ac-card.last { margin: .4rem 0 .8rem; }
 /* how you came here, on the first term's first screen (round 3) */
 .ac .ac-came-p { margin: .4rem 0 .2rem; padding: .1rem 0 .1rem .9333rem; border-left: 2px solid rgba(165,129,58,.55); font: italic 400 1.0667rem/1.55 var(--f-prose); color: var(--ink-dim); max-width: 52rem; text-wrap: pretty; }
+
+/* the war game (docs/ACADEMY.md, "The war game"): the two sides beside each other, the second and the preparation, an order a row with its odds */
+.ac-wg-lede { margin: .6667rem 1.6rem .4rem 1.8667rem; font: 400 1rem/1.45 var(--f-prose); color: var(--ink); }
+.ac-wg-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; padding: .4rem 1.6rem .4rem 1.8667rem; }
+.ac-wg-side { min-width: 0; padding: .4rem .6rem; background: rgba(255,255,255,.02); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+.ac-wg-side.blue { box-shadow: inset 2px 0 0 #5f8fd9, inset 0 0 0 1px rgba(95,143,217,.25); } .ac-wg-side.red { box-shadow: inset 2px 0 0 #d9605a, inset 0 0 0 1px rgba(217,96,90,.25); }
+.ac-wg-h, .ac-wg-cadet { display: grid; grid-template-columns: .6rem minmax(0, 1fr) repeat(3, 1.4rem); align-items: center; column-gap: .45rem; }
+.ac-wg-h { padding: .1rem 0 .35rem; font: 600 .8rem/1.2 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--brass-ink); }
+.ac-wg-h .t { grid-column: 1 / 3; } .ac-wg-h > span:not(.t) { justify-self: center; line-height: 0; }
+.ac-wg-cadet { width: 100%; min-height: 1.8rem; padding: 0; margin: 0; border: 0; background: none; text-align: left; font: 500 .9333rem/1.2 var(--f-ui); color: var(--ink); cursor: default; }
+.ac-wg-cadet.pick { cursor: pointer; } .ac-wg-cadet.pick:hover { background: linear-gradient(90deg, rgba(201,162,74,.12), rgba(255,255,255,.02)); }
+.ac-wg-cadet .sw { width: .5333rem; height: .5333rem; border-radius: 50%; }
+.ac-wg-cadet .nm { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ac-wg-cadet em { font-style: normal; color: var(--brass-hi); }
+.ac-wg-cadet.lead .nm { font-weight: 600; } .ac-wg-cadet .n { justify-self: center; font-variant-numeric: tabular-nums; color: var(--ink-dim); }
+.ac-wg-prep, .ac-wg-order { grid-template-columns: 1.6rem minmax(0, 1fr) auto; }
+.ac-wg-prep .nm .k { white-space: normal; text-transform: none; }
+.ac-wg-order .ac-marks b { font-size: 1.0667rem; } .ac-wg-order .ac-marks .fw { margin-left: .3rem; font-style: normal; color: var(--ink-mute); }
+.ac-wg-round { display: flex; align-items: flex-start; gap: .5rem; margin: .3rem 1.6rem 0 1.8667rem; font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); }
+.ac-wg-round .icon { flex: none; margin-top: .15rem; } .ac-wg-round.won span { color: var(--ink); }
+@media (max-width: 700px) { .ac-wg-sides { grid-template-columns: minmax(0, 1fr); } }

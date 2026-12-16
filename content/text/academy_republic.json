@@ -102,16 +102,6 @@
       }
     },
     {
-      "id": "the_war_game",
-      "title": "The War Game",
-      "body": "The great table in the tactical hall: two fleets of brass counters on a field of painted lanes, umpires with long rulers and a rule book as thick as a fist, and the whole year in the gallery. Your side against {rival.name}'s. The chief umpire taps the edge of the table. “Nobody is hurt here,” the umpire says. “You may lose your marks, or your pride. Do try to keep one of them.” Across the table, {rival.first}'s counters are already moving.",
-      "choices": {
-        "command_the_van": "Take the van, and press where {rival.first}'s line bends.",
-        "hold_the_reserve": "Ask for the reserve, and hold it until {rival.first} has committed.",
-        "accept_the_umpires_ruling": "Play it straight, and accept every ruling the umpires give, even a wrong one."
-      }
-    },
-    {
       "id": "the_borrowed_notes",
       "title": "The Borrowed Notes",
       "body": "A week before the papers, {friend.name} of {friend.house} is at your door with an empty satchel and the look of someone who has not slept. “I'm a term behind on the law reading,” {friend.first} says. “A whole term. I don't know how it happened. Actually, I do. Could I borrow your notes? I'd copy them tonight and have them back by breakfast.” {friend.He} is already looking past you at the shelf where they are kept.",

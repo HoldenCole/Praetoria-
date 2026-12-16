@@ -710,7 +710,7 @@ export class Galaxy {
       const el = document.createElement('div'); el.className = 'fleet-pin';
       list.slice(0, spots.length).forEach((f, k) => {
         const pirate = f.ownerId === 'pirates', known = f.isPlayer || (f.confidence || 0) >= 100;
-        const t = document.createElement('div'); t.className = 'fl-tok' + (f.isPlayer ? ' mine' : '') + (known ? '' : ' reported') + (pirate ? ' raid' : '') + (f.office ? ' office' : '') + (f.moving ? ' moving' : '') + (f.id === this.selected.fleetId ? ' sel' : '');
+        const t = document.createElement('div'); t.className = 'fl-tok' + (f.isPlayer ? ' mine' : '') + (known ? '' : ' reported') + (pirate ? ' raid' : '') + (f.side === 'foe' && !pirate ? ' foe' : '') + (f.office ? ' office' : '') + (f.moving ? ' moving' : '') + (f.id === this.selected.fleetId ? ' sel' : '');
         t.dataset.fleet = f.id;
         // the left column is anchored by its right edge (its width read when it is placed); until then a token's width is reckoned from its plate
         const left = k % 2 === 1, gap = k < 4 ? crown : 22, wide = 24 + Math.max(16, 6 + 7 * hullsSaid(f).length), dx = left ? -gap - wide : spots[k][0];

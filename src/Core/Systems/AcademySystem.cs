@@ -78,6 +78,7 @@ public sealed partial class AcademySystem
         var a = w.Academy!;
         if (a.Term == 0) Muster(w);
         a.Term += 1;
+        if (a.Term == GameDrawnTerm) DrawWarGame(w);   // the Republic's war game (AcademySystem.WarGame.cs)
         w.PoolsFor(w.ProtagonistId).Regenerate();
         a.Opening = new TermOpening { Score = ScoreOf(w), Place = Place(w), Standing = w.Counter(StandingKey), Standard = a.Standard, Scores = new Dictionary<string, int>(a.Scores) };   // the report card's starting line
     }
@@ -99,7 +100,7 @@ public sealed partial class AcademySystem
         var a = w.Academy!; var p = w.Protagonist!; string read = ""; int got = 0;
         if (FocusOf(w) is { } subject)
         {
-            int marks = MarksFor(p, subject);
+            int marks = Math.Max(0, MarksFor(p, subject) - (a.Term == GameDrawnTerm && a.Game is { Prep: Drill } ? DrillMarks : 0));   // the evenings at the table
             a.Marks[subject.Id] = a.Marks.GetValueOrDefault(subject.Id) + marks;
             p.Skills[subject.Skill] = p.Skill(subject.Skill) + 1;
             w.Log($"{p.Name} reads {subject.Name} this term: {marks} marks, and {subject.Skill} {p.Skill(subject.Skill)}.");
@@ -115,7 +116,7 @@ public sealed partial class AcademySystem
             c.Skills[skill] = c.Skill(skill) + 1;
         }
         int fallen = a.Fallen.Count;
-        if (a.IsImperium) WarOfTheStandards(w);
+        if (a.IsImperium) WarOfTheStandards(w); else WarGameTermEnds(w);
         WriteReport(w, read, got, fallen);
         if (a.Term >= a.Terms) Graduate(w);
     }

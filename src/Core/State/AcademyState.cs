@@ -43,6 +43,11 @@ public sealed class AcademyState
     /// <summary>Fixed at muster from the world's own dice, so no two years are the same year.</summary>
     public ulong Salt { get; set; }
 
+    // ---- the war game (the Republic's Academy; docs/ACADEMY.md, "The war game") ----
+    /// <summary>The war game on the tactical table, drawn as the second term opens and played over the third and fourth, or null before it
+    /// is drawn and always under the Imperium, whose Standards are its war.</summary>
+    public WarGame? Game { get; set; }
+
     // ---- the outcome ----
     public bool Graduated { get; set; }
     public int Place { get; set; }
@@ -94,4 +99,48 @@ public sealed class TermReport
     public string BannerLost { get; set; } = "";
     /// <summary>The banner taken was the cadet's own.</summary>
     public bool BannerYours { get; set; }
+}
+
+/// <summary>The Republic's war game (docs/ACADEMY.md, "The war game"; docs/ALIVE_PLAN.md, item 6): two sides of the year on the great
+/// table, the cadet commanding the Blue and the year's front-runner the Red. Drawn as the second term opens; the cadet names a second
+/// and prepares in the second term; three engagements are fought, two in the third term and the last in the fourth if it is needed.</summary>
+public sealed class WarGame
+{
+    /// <summary>The Red side's commander: the cadet of the year with the best score as the second term opened.</summary>
+    public string RedLeader { get; set; } = "";
+    /// <summary>The cadets under the player (Blue) and under the Red commander, the commander not among them.</summary>
+    public List<string> Blue { get; set; } = new();
+    public List<string> Red { get; set; } = new();
+    /// <summary>The cadet's second, from the Blue side, or "" (the umpires name the side's best at the third term).</summary>
+    public string Second { get; set; } = "";
+    /// <summary>The Red side's second: its best at the table after its commander.</summary>
+    public string RedSecond { get; set; } = "";
+    /// <summary>How the cadet prepared in the second term: "drill", "plan" (the Red side's plan read), or "" for nothing.</summary>
+    public string Prep { get; set; } = "";
+    /// <summary>The second term has closed and the preparation is paid for: it can no longer be changed.</summary>
+    public bool Readied { get; set; }
+    /// <summary>The Red side's plan was read and the umpires heard of it: the edge is gone and the Red commander knows.</summary>
+    public bool Caught { get; set; }
+    /// <summary>What the Red commander will order in each engagement, fixed when the sides are drawn ("press", "hold", "draw").</summary>
+    public List<string> RedOrders { get; set; } = new();
+    /// <summary>The engagements fought, in order.</summary>
+    public List<WarGameRound> Rounds { get; set; } = new();
+    /// <summary>"won" or "lost" once two engagements have gone one way; "" while it is still on.</summary>
+    public string Result { get; set; } = "";
+    public int BlueWins => Rounds.Count(r => r.Won);
+    public int RedWins => Rounds.Count(r => !r.Won);
+    public bool Over => Result.Length > 0;
+}
+
+/// <summary>One engagement of the war game: the cadet's order and the Red commander's, the odds as they stood, the roll and who won it.</summary>
+public sealed class WarGameRound
+{
+    public int N { get; set; }
+    public string Order { get; set; } = "";
+    public string RedOrder { get; set; } = "";
+    public int Odds { get; set; }
+    public int Roll { get; set; }
+    public bool Won { get; set; }
+    /// <summary>Ordered by the umpires: the cadet gave no order before the term closed, and the reserve was held.</summary>
+    public bool ByUmpires { get; set; }
 }

@@ -154,7 +154,9 @@ What a system shows depends on how far off it is seen from (`js/space.js`; pictu
 
 - **From far off** a system is its star and no more. The star is drawn larger as the chart draws back (up to 2.3 times),
   and its orbits, worlds, moons and the lights of what is built are put away. Before, every star at the far zoom carried
-  a set of rings too small to read, and the Reach looked like a field of targets.
+  a set of rings too small to read, and the Reach looked like a field of targets. Of the fleets only yours are drawn from
+  far off, and those of a house at war with yours (docs/ALIVE_PLAN.md, item 5: the enemy drawn zoomed out); raiders and
+  the other houses' fleets wait for the middle distance.
 - **From the middle distance in** the orbits and worlds are shown as before.
 - **Lanes** stop short of the star at each end, so no line is drawn through a sun, and a lane between two systems of the
   same holder takes some of that holder's colour: a holding reads as a web, and its edge as where the web changes colour.

@@ -92,6 +92,62 @@
                     </ChildContent>
                 </Section>
 
+                @* the Republic's war game over three terms (docs/ACADEMY.md, "The war game"; docs/ALIVE_PLAN.md, item 6): the sides with the
+                   three skills it is fought with, the second and the preparation in the second term, an order an engagement with its odds *@
+                @if (a.WarGame is { } wg && !imperium)
+                {
+                    <Section Title="The war game" Count="@($"{wg.BlueWins} to {wg.RedWins}")" Class="ac-wg" Info="The best of three engagements on the great table. Each is the skill of the order on each side (the commander's twice, the second's, the side's on average), whether one order catches the other, and the dice. The reserve catches a van that presses, a feint draws out a reserve that waits, and a van that presses breaks a feint. Nobody is hurt; the year remembers who won.">
+                        <Right><span>@(wg.Result.Length > 0 ? "decided" : wg.CanPrepare ? "name a second, prepare the side" : wg.Next > 0 ? "give your order" : "the best of three")</span></Right>
+                        <ChildContent>
+                        <p class="ac-wg-lede" data-war-game="@(wg.Result.Length > 0 ? wg.Result : wg.Next.ToString())">@wg.Lede</p>
+                        @if (wg.CanPrepare)
+                        {
+                            <div class="ac-track"><Icon Name="rally-the-troops" Tone="brass" Size="16" /><span>prepare the side this term</span><i></i></div>
+                            @foreach (var pr in wg.Preps)
+                            {
+                                <button class="ac-service ac-wg-prep @(pr.Chosen ? "here" : "")" title="@pr.Says" @onclick="() => G.Execute(new WarGamePrepareCommand(pid, pr.Prep))">
+                                    <Icon Name="@(pr.Prep == AcademySystem.Drill ? "rally-the-troops" : pr.Prep == AcademySystem.ReadPlan ? "spyglass" : "open-book")" Tone="@(pr.Chosen ? "brass" : "ivory")" Size="22" />
+                                    <span class="nm"><b>@pr.Name</b><span class="k">@pr.Says</span></span>
+                                </button>
+                            }
+                        }
+                        @if (wg.Result.Length == 0) { <p class="ac-note ac-wg-habit" data-red-likely>@wg.HabitSays</p> }
+                        @if (wg.Next > 0)
+                        {
+                            <div class="ac-track"><Icon Name="crossed-sabres" Tone="brass" Size="16" /><span>@($"the {AcademySystem.Nth(wg.Next)} engagement: your order")</span><i></i></div>
+                            @foreach (var o in wg.Orders)
+                            {
+                                <button class="ac-service ac-wg-order" data-order="@o.Order" title="@o.Reckoning" @onclick="() => G.Execute(new WarGameOrderCommand(pid, o.Order))">
+                                    <Icon Name="@Workshop.SkillIcon(o.Skill)" Tone="ivory" Size="22" />
+                                    <span class="nm"><b>@o.Name</b><span class="k">@($"by {o.Skill}")</span></span>
+                                    <span class="ui-cell ac-marks"><b class="@(o.Odds >= 60 ? "ui-up" : o.Odds < 40 ? "ui-down" : "")">@o.Odds</b><i class="fw">in the hundred</i></span>
+                                </button>
+                            }
+                        }
+                        @foreach (var r in wg.Rounds) { <p class="ac-wg-round @(r.Won ? "won" : "lost")"><Icon Name="@(r.Won ? "laurels" : "crossed-sabres")" Tone="@(r.Won ? "good" : "ember")" Size="16" /><span>@r.Text</span></p> }
+                        <div class="ac-track"><Icon Name="three-friends" Tone="brass" Size="16" /><span>@(wg.CanName ? "the sides: click a cadet of yours to name your second" : "the sides")</span><i></i></div>
+                        <div class="ac-wg-sides">
+                            @foreach (var (side, list) in new[] { ("blue", wg.Blue), ("red", wg.Red) })
+                            {
+                                <div class="ac-wg-side @side">
+                                    <div class="ac-wg-h"><span class="t">@(side == "blue" ? "Blue, yours" : "Red")</span><span title="Tactics: to press the van"><Icon Name="target-arrows" Tone="ivory" Size="14" /></span><span title="Leadership: to hold the reserve"><Icon Name="rally-the-troops" Tone="ivory" Size="14" /></span><span title="Intrigue: to draw them on"><Icon Name="cowled" Tone="ivory" Size="14" /></span></div>
+                                    @foreach (var x in list)
+                                    {
+                                        bool pick = side == "blue" && wg.CanName && !x.Leader && !x.Second;
+                                        string tip = $"{x.Name} of {x.HouseName}: tactics {x.Tactics}, leadership {x.Leadership}, intrigue {x.Intrigue}" + (pick ? $"\nClick to name {x.Name} your second: {x.Name}'s skill counts with yours in every engagement, and {x.Name} will remember standing second." : "");
+                                        <button class="ac-wg-cadet @(x.Leader ? "lead" : "") @(x.Second ? "second" : "") @(pick ? "pick" : "")" aria-disabled="@(pick ? "false" : "true")" title="@tip" @onclick="() => { if (pick) G.Execute(new WarGameSecondCommand(pid, x.Id)); }">
+                                            <i class="sw" style="background:@x.Accent"></i>
+                                            <span class="nm">@x.Name<em>@(x.Leader ? " · commands" : x.Second ? " · second" : "")</em></span>
+                                            <span class="n">@x.Tactics</span><span class="n">@x.Leadership</span><span class="n">@x.Intrigue</span>
+                                        </button>
+                                    }
+                                </div>
+                            }
+                        </div>
+                        </ChildContent>
+                    </Section>
+                }
+
                 @if (a.FinalTerm)
                 {
                     <Section Title="The commissioning board" Count="@a.Services.Count.ToString()" Info="Ask for a service, or let the board place you where you read most.">

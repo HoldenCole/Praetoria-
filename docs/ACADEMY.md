@@ -51,7 +51,7 @@ nobody left to pay; and, with no parents on the tree, "the last of House Vey, or
 | | Republic: the Academy of the Reach | Imperium: the Institute |
 |---|---|---|
 | Terms | Matriculation, Winter, the War Game, Examinations | The Sorting, The Standards, The Long Night, The Last Banner |
-| Events | 17: matriculation, lectures, the study circle, the fencing salle, the debating society, the regatta, a prank, the tutor's hour, a visiting senator, the war game on the tactical table, borrowed notes, examinations, the rival's hand | 22: the old crucible (feuds, duels, sabotage, the marked man) and the Standards (the sorting, the banner raid, a captain's justice, the last banner) |
+| Events | 16: matriculation, lectures, the study circle, the fencing salle, the debating society, the regatta, a prank, the tutor's hour, a visiting senator, borrowed notes, examinations, the rival's hand. The war game is played on This term over three terms (below) | 22: the old crucible (feuds, duels, sabotage, the marked man) and the Standards (the sorting, the banner raid, a captain's justice, the last banner) |
 | Harm | None. No Republic event can wound, mark or kill; a test enforces it by content and by play. | Cadets are wounded and humiliated; about one term in three a cadet does not come back, never the last of a house, never more than a fifth of the year. |
 | Factions | None. | Four Standards. Each gains strength a term; yours gains what your choices win it. After the second and third terms the weakest loses its banner to the strongest and its cadets serve the victor. Hold the last banner and you have won the Institute. |
 
@@ -59,6 +59,40 @@ Conditions: `{ "type": "academy", "register": "republic", "termGte": 2, "termLte
 `{ "type": "cohort", "role": "friend" }` (the role must be a cadet of the year; `"present": false` for someone outside it).
 Counters: `standing`, `standard_captain`, `standard_edge`, `institute_dead`, `academy_place`. Flags:
 `academy_graduated`, `standard_fallen`, `won_the_institute`; character flags `first_of_the_year`, `graduated_with_honours`.
+
+## The war game
+
+Built 2026-12-16 (docs/ALIVE_PLAN.md, item 6). The science fiction reader and the political player found the war game, "billed as a
+turning point, is one click": a report in the third term with three answers. It is now played on the Republic's Academy screen, under
+This term, over three terms (`AcademySystem.WarGame.cs`, `AcademyState.Game`).
+
+- **Drawn as the second term opens.** The year's front-runner (the best score as the term opens) commands the Red side and the cadet the
+  Blue; the rest of the year is dealt between them by score, turn and turn about from the top, so neither side has the year's best twice.
+  Each cadet shows the three skills the game is fought with: tactics, leadership and intrigue. The Institute has no war game: its
+  Standards are its war.
+- **The second term: a second and a preparation.** The cadet names a second from the Blue side (else the umpires name its best at the
+  table when the term closes), and prepares the side one of three ways: drill it in the evenings (8 in the hundred more in every
+  engagement, and 2 marks fewer of the term's reading), have the Red side's plan read (its orders known in every engagement; the umpires
+  hear of it 40 times in the hundred, 8 fewer a point of intrigue and never under 10, and then it costs 3 standing and the Red commander's
+  regard, 10, and the Red side draws a new plan), or leave it to the table. The choice is fixed when the term closes.
+- **Three engagements, the best of three.** The first two in the third term, the third in the fourth if neither side has two. Each is an
+  order: press the van (fought with tactics), hold the reserve (leadership) or draw them on (intrigue). The reserve catches a van that
+  presses, a feint draws out a reserve that waits, and a van that presses breaks a feint. The odds are even, three in the hundred a
+  point between the sides' weight in their orders (the commander's skill twice, the second's, and the side's on average), twenty either
+  way where one order catches the other, and eight for a side drilled, held between ten and ninety; the roll is the year's dice. An
+  engagement the cadet leaves unordered at the term's end is fought with the reserve held, as the umpires order it.
+- **The Red commander can be read.** In the first engagement they order by habit, the order of the skill they are best at, two times in
+  three; after it, two times in three they answer the cadet's last order with the one that catches it. The screen says what is likely
+  and shows each order's odds against it, the reckoning in its tooltip; with the plan read, it says what the Red side will order.
+- **What it is worth.** A point of standing for each engagement won. The war game decided: three more for winning it, one for commanding
+  at all. The winning commander wears it for life (`won_the_war_game`, a laurel: renown, elections and promotion read it, docs below),
+  the player or the Red commander. The year remembers, each with the deed in their regard: the second (6 won, 3 lost: "You won the war
+  game with him as your second"), the rest of the Blue side (4 for a win), the Red commander (4 less beaten, 2 more for a fair fight
+  lost to them, and 10 less for a plan read and found out).
+
+Over 30 years of the Academy's start: pressing every engagement wins 22, ordering against what the Red commander will likely do wins 22,
+the same with the side drilled 24; with the plan read, 22, but the umpires heard of it in 15 and the cadet was first of the year in 23
+years, not 29. Tests: `tests/AcademyWarGameTests.cs`.
 
 ## The tutorial
 `content/academy/academy.json` carries nine lessons, two a term and three in the last: the Senate; houses, rank and standing; the estates
@@ -204,6 +238,7 @@ How a cadet did is written on them for life, and the better they did the more it
 | First of the year | Whoever tops the order of merit | 2 |
 | Stood in the ranks that won | Everyone who began under the winning Standard. A cadet whose banner was taken does not wear it, though they finished the year in the winner's ranks | 1 |
 | Passed out with honours | The top third | 1 |
+| Won the war game as a commander (the Republic's Academy) | The player, or the Red commander who beat them | 1 |
 
 Winning and merit add: a captain who is also first of the year has five. Classmates are placed and marked exactly as
 the player is. A cadet in the bottom third is remembered for that too.
