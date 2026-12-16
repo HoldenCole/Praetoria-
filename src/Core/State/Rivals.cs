@@ -24,6 +24,21 @@ public sealed class SchemeFound
 }
 
 /// <summary>
+/// A slight dealt to the head, or to one of the head's close family, by one of another house, waiting a year on the answer (docs/ALIVE_PLAN.md,
+/// item 1, "Answering a rival"): in kind, before the Senate, by a gift that shames, or let go, and each read by the rest of the Reach.
+/// </summary>
+public sealed class SlightDealt
+{
+    [JsonPropertyName("b")] public string ById { get; set; } = "";
+    [JsonPropertyName("t")] public string ToId { get; set; } = "";
+    [JsonPropertyName("y")] public int Turn { get; set; }
+    /// <summary>The deed as the chronicle wrote it, in the third person.</summary>
+    [JsonPropertyName("d")] public string Deed { get; set; } = "";
+    /// <summary>"" while it waits; then the answer given ("kind", "senate", "gift", "let") or "lapsed".</summary>
+    [JsonPropertyName("a")] public string Answer { get; set; } = "";
+}
+
+/// <summary>
 /// A defensive pact between two houses (docs/MILITARY.md, "Pacts between houses"; the persona playtest, round 2, E-11): for ten years, when
 /// either is attacked, or asked to give up a world or a province, the other is asked to join. A refusal breaks it. One pact a house.
 /// </summary>

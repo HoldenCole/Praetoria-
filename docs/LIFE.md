@@ -517,3 +517,28 @@ From the persona playtest's second round (brief M):
   not counted as a post of yours.
 
 Checked in `tests/R2PeopleMTests.cs`.
+
+## Answering a slight (2026-12-16)
+
+A slight was a line in the brief and then nothing (docs/ALIVE_PLAN.md, item 1). Now a slight dealt the head, or the head's spouse,
+child, parent, brother or sister in the house, by one of another house waits through the next year as a question, "A Slight from
+Maren Oriel" or "A Slight to Iris Vega". The card tells the deed as the head reads it, how the head came to hear of it (the capital,
+or the one slighted at supper), and whether it is the second, third or fourth from the same person, or comes with the houses at war.
+
+| Answer | Costs | Does |
+|---|---|---|
+| In kind | 1 influence | A slight of the head's own, from the same pool, kept and told as any slight is: the slighter thinks 10 the worse of the head |
+| Before the Senate | 2 influence | The slighter's house loses 2 legitimacy and the head's gains 1; the slighter thinks 12 the worse of the head |
+| A gift that shames | 400 credits | The slighter thinks 4 the better of the head, and their house loses 1 legitimacy by the comparison |
+| Let it go | nothing | The slighter has the last word |
+
+Each answer is read by the rest of the Reach: the heads of other houses who think 25 or more of the slighter think 3 the worse of
+the head for an answer in kind and 4 for the Senate; those who think −25 or less, 3 and 4 the better; all of them think 2 the better
+of a gift; and those set against the slighter think 2 the worse of a head who lets it go. Where the one slighted was not the head,
+they think 6 the better of a head who answered for them and 4 the worse of one who let it go.
+
+One slight is asked a year, the head's own first, then those of the heads of houses, then the latest. One let go, or left unanswered,
+keeps the next from the same person to the same person from being asked for three years; one answered asks again, so a feud goes on as
+long as both keep it up. The rest go by as they always did, in the brief and the chronicle.
+
+Built in `SlightSystem`, `AnswerSlightCommand` and the year's questions (`Questions.Slight`); checked in `tests/SlightAnswerTests.cs`.

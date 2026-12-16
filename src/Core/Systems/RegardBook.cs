@@ -23,7 +23,7 @@ public static class RegardBook
     public const string Vote = "vote", Whip = "whip", Pledge = "pledge", Censure = "censure", Suit = "suit", Charge = "charge", Election = "election", Bench = "bench",
         Word = "word", Ladder = "ladder", Patron = "patron", Duty = "duty", Emergency = "emergency", Edict = "edict", Orders = "orders", Chair = "chair", Feast = "feast";
     // between houses
-    public const string Visit = "visit", Slight = "slight", Gift = "gift", Favour = "favour", Threat = "threat", Loan = "loan", Trade = "trade", War = "war", Peace = "peace",
+    public const string Visit = "visit", Slight = "slight", Answered = "answered", Gift = "gift", Favour = "favour", Threat = "threat", Loan = "loan", Trade = "trade", War = "war", Peace = "peace",
         Hire = "hire", Purse = "purse", Venture = "venture", Exchange = "exchange", Province = "province", Breakaway = "breakaway", Throne = "throne", General = "general", Ring = "ring";
     // the house and its people
     public const string Inherited = "inherited", PassedOver = "passed_over", Marriage = "marriage", Courtship = "courtship", Household = "household", Mentor = "mentor",
@@ -68,6 +68,7 @@ public static class RegardBook
         Purse => "Gifts, plate and the purse",
         Visit => "Visits and amends",
         Slight => "Slights",
+        Answered => "How a slight was answered",
         Gift => "Gifts",
         Favour => "Favours asked, kept or broken",
         Threat => "Threats",

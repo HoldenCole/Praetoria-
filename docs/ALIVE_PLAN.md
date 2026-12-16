@@ -31,6 +31,10 @@ Built first (2026-12-16): the household at your table (docs/HOUSEHOLD.md, "At yo
 reports by what the year did to the spouse, those taken in and the head's grown children, with promises that are kept or broken and
 a regard that steps out as the person when it goes cold or warm; and the spouse's regard falling with each year of war on their family.
 
+Built second (2026-12-16): answering a rival (docs/LIFE.md, "Answering a slight"). A slight dealt the head, or the head's close family
+in the house, by one of another house is a question of the next year, with four answers, each read by the heads who think well or ill
+of the slighter. Still to do under this item: slights that know what has happened, and the wants that are asked.
+
 ## 2. A Senate that pushes back
 
 Asked for by the Paradox veteran and the political player as their first change.

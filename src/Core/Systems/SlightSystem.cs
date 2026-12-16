@@ -1,0 +1,181 @@
+using Praetoria.Core.State;
+using Praetoria.Core.Commands;
+
+namespace Praetoria.Core.Systems;
+
+/// <summary>
+/// Answering a rival (docs/ALIVE_PLAN.md, item 1; the persona playtest, round 5: "the slights are a line in the brief, and then nothing").
+/// A slight dealt to the head, or to one of the head's close family in the house, by one of another house waits a year on the answer, as a
+/// question of the year: answered in kind, laid before the Senate, answered with a gift that shames, or let go. Each is read by the rest of
+/// the Reach: the heads who think well of the slighter, and those who think ill of them, each think a little better or worse of the head for
+/// it, and the one slighted, where it was not the head, thinks better of the head who stood up for them and worse of one who let it pass.
+/// One slight is asked a year, the head's own first; the rest go by unanswered, as they always did.
+/// </summary>
+public static class SlightSystem
+{
+    public const string InKind = "kind", Senate = "senate", Gift = "gift", Let = "let", Lapsed = "lapsed";
+    /// <summary>What laying it before the Senate costs, in influence; answering in kind costs a slight's own (1).</summary>
+    public const int SenateInfluence = 2;
+    /// <summary>What the gift costs, in credits.</summary>
+    public const int GiftCredits = 4;
+    /// <summary>The slighter's house's legitimacy lost before the Senate, and the head's gained.</summary>
+    public const int SenateTheirs = 2, SenateOurs = 1;
+    /// <summary>What the slighter thinks the worse of the head when it is laid before the Senate.</summary>
+    public const int SenateRegard = -12;
+    /// <summary>What the slighter thinks the better of the head for the gift (it cannot be sent back), and the legitimacy their house loses
+    /// by the comparison.</summary>
+    public const int GiftRegard = 4, GiftTheirs = 1;
+    /// <summary>How well or ill a head must think of the slighter to care how it is answered.</summary>
+    public const int ReadAt = 25;
+    /// <summary>What the one slighted thinks the better of the head who answered for them, or the worse of one who let it go.</summary>
+    public const int StoodRegard = 6, LeftRegard = -4;
+    /// <summary>How long an answered or lapsed slight is kept, in years.</summary>
+    private const int KeptYears = 3;
+
+    /// <summary>Whether a slight between the two waits on the head's answer: one of another house, not an outsider, against the head or one of
+    /// the head's close family in the house, neither of them dead.</summary>
+    public static bool Answerable(World w, Character by, Character to)
+    {
+        if (w.Protagonist is not { Alive: true } head || head.HouseId.Length == 0) return false;
+        if (!by.Alive || !to.Alive || by.HouseId == head.HouseId || by.HouseId.Length == 0 || World.Outsider(by.HouseId)) return false;
+        if (RegardDeeds.CloseKin(w, by, to)) return false;
+        return to.Id == head.Id || (to.HouseId == head.HouseId && RegardDeeds.CloseKin(w, head, to));
+    }
+
+    /// <summary>Keep a slight that waits on the head's answer (NeedleRivalCommand): the latest from one person against another.</summary>
+    public static void Dealt(World w, Character by, Character to, string record)
+    {
+        w.SlightsDealt.RemoveAll(s => s.Turn < w.Turn - KeptYears);
+        foreach (var old in w.SlightsDealt.Where(s => s.Answer.Length == 0 && s.Turn < w.Turn - 1)) old.Answer = Lapsed;
+        if (!Answerable(w, by, to)) return;
+        // a second from the same one in a year stands in for the first
+        if (w.SlightsDealt.FirstOrDefault(s => s.ById == by.Id && s.ToId == to.Id && s.Turn == w.Turn && s.Answer.Length == 0) is { } same) { same.Deed = record; return; }
+        w.SlightsDealt.Add(new SlightDealt { ById = by.Id, ToId = to.Id, Turn = w.Turn, Deed = record });
+    }
+
+    /// <summary>The slights that wait on the head's answer this year (dealt this year or the last), the head's own first, then those of the heads
+    /// of houses, then the latest.</summary>
+    public static List<SlightDealt> Waiting(World w) => w.SlightsDealt
+        .Where(s => s.Answer.Length == 0 && s.Turn >= w.Turn - 1 && w.Char(s.ById) is { } by && w.Char(s.ToId) is { } to && Answerable(w, by, to) && !Resting(w, s))
+        .OrderBy(s => s.ToId == w.ProtagonistId ? 0 : 1).ThenBy(s => w.House(w.Char(s.ById)!.HouseId) is { } bh && Economy.HeadOf(w, bh)?.Id == s.ById ? 0 : 1)
+        .ThenByDescending(s => s.Turn).ThenBy(s => s.ById, StringComparer.Ordinal).ThenBy(s => s.ToId, StringComparer.Ordinal).ToList();
+
+    /// <summary>Whether a slight goes by unasked because the last from the same one to the same one, within <see cref="RestYears"/> years, was
+    /// let go or left unanswered (the persona loop, round 5: the same rival's slight was a question nine years running). One answered asks again:
+    /// a feud goes on as long as both keep it up.</summary>
+    public static bool Resting(World w, SlightDealt s) => w.SlightsDealt.Any(o => o != s && o.ById == s.ById && o.ToId == s.ToId && o.Turn < s.Turn
+        && o.Turn >= s.Turn - RestYears && (o.Answer is Let or Lapsed || (o.Answer.Length == 0 && o.Turn < w.Turn - 1)));
+    /// <summary>How long a slight let go keeps the next from the same one from being asked.</summary>
+    public const int RestYears = 3;
+
+    /// <summary>The slight from one to another that waits on the answer, or null.</summary>
+    public static SlightDealt? Waiting(World w, string byId, string toId) => Waiting(w).FirstOrDefault(s => s.ById == byId && s.ToId == toId);
+
+    /// <summary>The deed as the head reads it: the head's own name as "you".</summary>
+    public static string Yours(World w, string deed)
+    {
+        if (w.Protagonist is not { } p || p.Name.Length == 0) return deed;
+        string s = deed.Replace(p.Name + "'s", "your", StringComparison.Ordinal).Replace(p.Name, "you", StringComparison.Ordinal);
+        return s.Length > 0 && s.StartsWith("you", StringComparison.Ordinal) ? char.ToUpperInvariant(s[0]) + s[1..] : s;
+    }
+
+    /// <summary>The heads of the other houses who care how a slight of <paramref name="by"/> is answered: those who think well of them, and
+    /// those who think ill, each by name.</summary>
+    public static (List<Character> Friends, List<Character> Foes) Watchers(World w, Character by)
+    {
+        var friends = new List<Character>(); var foes = new List<Character>();
+        string mine = w.Protagonist?.HouseId ?? "";
+        foreach (var h in w.Houses.Values.OrderBy(h => h.Id, StringComparer.Ordinal))
+        {
+            if (h.Id == mine || h.Id == by.HouseId || World.Outsider(h.Id) || Economy.HeadOf(w, h) is not { Alive: true } head || head.Id == by.Id) continue;
+            int op = Opinion.Of(w, head.Id, by.Id);
+            if (op >= ReadAt) friends.Add(head); else if (op <= -ReadAt) foes.Add(head);
+        }
+        return (friends, foes);
+    }
+
+    /// <summary>What the friends and the foes of the slighter think the better or worse of the head for each answer.</summary>
+    public static (int Friends, int Foes) Read(string how) => how switch
+    {
+        InKind => (-3, 3),
+        Senate => (-4, 4),
+        Gift => (2, 2),
+        Let => (0, -2),
+        _ => (0, 0),
+    };
+
+    /// <summary>Why it cannot be answered so, or null.</summary>
+    public static string? Refusal(World w, Character me, SlightDealt? s, string how, ActionPools pools)
+    {
+        if (s == null) return "no such slight waits on you";
+        if (w.Char(s.ById) is not { } by) return "no such person";
+        return how switch
+        {
+            InKind => ChargeSystem.Abroad(w, by) ? $"{by.Name} is abroad" : pools.Short(new Dictionary<string, int> { [Pool.Influence] = 1 }),
+            Senate => pools.Short(new Dictionary<string, int> { [Pool.Influence] = SenateInfluence }),
+            Gift => (w.House(me.HouseId)?.Treasury.Credits ?? 0) < GiftCredits ? $"{Money.Credits(GiftCredits)} in the treasury" : null,
+            Let => null,
+            _ => "no such answer",
+        };
+    }
+
+    /// <summary>Answer the slight: the deed, what the slighter and their house lose or gain, what the one slighted thinks of the head, and what
+    /// the rest of the Reach reads in it.</summary>
+    public static void Answer(CommandContext ctx, Character me, SlightDealt s, string how)
+    {
+        var w = ctx.World; var by = w.Char(s.ById)!; var to = w.Char(s.ToId)!;
+        var mine = w.House(me.HouseId); var theirs = w.House(by.HouseId);
+        bool family = to.Id != me.Id;
+        switch (how)
+        {
+            case InKind:
+                // a slight of the head's own, out of the same pool, kept and told as any slight is
+                new NeedleRivalCommand(me.Id, by.Id).Execute(ctx);
+                break;
+            case Senate:
+                ctx.PoolsOf(me.Id).Spend(new Dictionary<string, int> { [Pool.Influence] = SenateInfluence });
+                LegitimacyBook.Move(w, theirs, -SenateTheirs, LegitimacyBook.Scandal, $"{by.Name}'s slight of {to.Name}, laid before the Senate");
+                LegitimacyBook.Move(w, mine, SenateOurs, LegitimacyBook.Senate, $"Laid {by.Name}'s slight before the Senate");
+                RegardBook.Move(w, by.Id, me.Id, SenateRegard, RegardBook.Answered, me.Id, $"You laid {by.Name}'s slight of {(family ? to.Name : "you")} before the Senate, in year {w.Turn}.");
+                w.Log($"{me.Name} laid {by.Name}'s slight of {(family ? to.Name : Pronoun.Himself(me))} before the Senate, and {theirs?.Name ?? "the house"} lost face for it.");
+                break;
+            case Gift:
+                if (mine != null) { mine.Treasury.Credits -= GiftCredits; Presentation.TurnStages.Note(w, mine, $"A gift to {by.Name}, for a slight", -GiftCredits); }
+                LegitimacyBook.Move(w, theirs, -GiftTheirs, LegitimacyBook.Scandal, $"Answered with a gift by {mine?.Name ?? "another house"}");
+                RegardBook.Move(w, by.Id, me.Id, GiftRegard, RegardBook.Answered, me.Id, $"You answered {by.Name}'s slight with a handsome gift, in year {w.Turn}, before witnesses.");
+                w.Log($"{me.Name} answered {by.Name}'s slight with a handsome gift, before witnesses, and the capital talked of nothing else for a week.");
+                break;
+        }
+        // the one slighted, where it was not the head, sees whether the head stood up for them
+        if (family)
+        {
+            int d = how == Let ? LeftRegard : StoodRegard;
+            RegardBook.Move(w, to.Id, me.Id, d, RegardBook.Family, me.Id, how == Let ? $"You let {by.Name}'s slight of {Pronoun.Him(to)} pass, in year {w.Turn}." : $"You answered {by.Name} for {Pronoun.Him(to)}, in year {w.Turn}.");
+        }
+        // the rest of the Reach reads it
+        var (friends, foes) = Watchers(w, by); var (fr, fo) = Read(how);
+        string said = how switch
+        {
+            InKind => $"How you answered {by.Name}'s slight of {(family ? to.Name : "you")} in kind, in year {w.Turn}.",
+            Senate => $"How you laid {by.Name}'s slight before the Senate, in year {w.Turn}.",
+            Gift => $"How you answered {by.Name}'s slight with a gift, in year {w.Turn}.",
+            _ => $"How you let {by.Name}'s slight of {(family ? to.Name : "you")} go, in year {w.Turn}.",
+        };
+        if (fr != 0) foreach (var f in friends) RegardBook.Move(w, f.Id, me.Id, fr, RegardBook.Answered, by.Id, said);
+        if (fo != 0) foreach (var f in foes) RegardBook.Move(w, f.Id, me.Id, fo, RegardBook.Answered, by.Id, said);
+        s.Answer = how;
+    }
+
+    /// <summary>What the rest of the Reach makes of an answer, in a sentence for the question ("Two heads who think well of Lucan Corwin will
+    /// think 3 the worse of you; one who thinks ill of him, 3 the better.").</summary>
+    public static string ReadSays(World w, Character by, string how)
+    {
+        var (friends, foes) = Watchers(w, by); var (fr, fo) = Read(how);
+        string Part(int n, string think, int d) => n == 0 || d == 0 ? "" :
+            $"{Counted.Word(n)} {(n == 1 ? "head who thinks" : "heads who think")} {think} of {by.Name} will think {Math.Abs(d)} the {(d > 0 ? "better" : "worse")} of you";
+        var parts = new[] { Part(friends.Count, "well", fr), Part(foes.Count, "ill", fo) }.Where(p => p.Length > 0).ToList();
+        if (parts.Count == 0) return "";
+        string s = string.Join("; ", parts) + ".";
+        return char.ToUpperInvariant(s[0]) + s[1..];
+    }
+}

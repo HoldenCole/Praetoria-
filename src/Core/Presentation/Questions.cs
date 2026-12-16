@@ -53,9 +53,9 @@ public static class Questions
 {
     public const string Seat = "seat", Suitor = "suitor", Leave = "leave", Suit = "suit", Charge = "charge", Door = "door", Request = "request", Triumph = "triumph", Peace = "peace", Venture = "venture",
         Bench = "bench", Office = "office", Recall = "recall", Powerful = "powerful", CivilWar = "civil_war", PeaceSay = "peace_say", Battle = "battle",
-        Pact = "pact", Scheme = "scheme", Advice = "throne_advice";
+        Pact = "pact", Scheme = "scheme", Slight = "slight", Advice = "throne_advice";
     /// <summary>The kinds, in the order the year's list shows them: what is war first.</summary>
-    public static readonly string[] Kinds = { Battle, CivilWar, Recall, Pact, Powerful, Seat, Suit, Charge, Scheme, Bench, Office, Suitor, Leave, Request, Door, Triumph, Advice, PeaceSay, Peace, Venture };
+    public static readonly string[] Kinds = { Battle, CivilWar, Recall, Pact, Powerful, Seat, Suit, Charge, Scheme, Slight, Bench, Office, Suitor, Leave, Request, Door, Triumph, Advice, PeaceSay, Peace, Venture };
     /// <summary>The answer that lets a thing lie with no command (an offer let pass).</summary>
     public const string LetItLie = "let_it_lie";
     private static readonly IRng NoRng = new SplitMix64Rng(0);
@@ -75,6 +75,7 @@ public static class Questions
         Seats(w, tc, content, ctx, me, house, list);
         Docket(w, content, ctx, me, house, list);
         SchemesFound(w, ctx, me, house, list);   // another house's agents found out against yours (round 2, E-04)
+        Slights(w, ctx, me, house, list);   // a slight from another house, to be answered (docs/ALIVE_PLAN.md, item 1)
         Benches(w, content, ctx, me, list);
         Suitors(w, ctx, me, house, list);
         Leaves(w, ctx, me, house, list);
@@ -237,6 +238,70 @@ public static class Questions
                 },
             });
         }
+    }
+
+    // ---------------- a slight from another house, answered (docs/ALIVE_PLAN.md, item 1, "Answering a rival") ----------------
+    private static void Slights(World w, CommandContext ctx, Character me, House house, List<Question> list)
+    {
+        if (SlightSystem.Waiting(w).FirstOrDefault() is not { } sl || w.Char(sl.ById) is not { } by || w.Char(sl.ToId) is not { } to || w.House(by.HouseId) is not { } bh) return;
+        bool family = to.Id != me.Id; string him = Pronoun.Him(by), first = by.Name.Split(' ')[0];
+        AnswerSlightCommand Do(string how) => new(me.Id, by.Id, to.Id, how);
+        var kind = Do(SlightSystem.InKind); var senate = Do(SlightSystem.Senate); var gift = Do(SlightSystem.Gift); var let = Do(SlightSystem.Let);
+        int cost = RegardDeeds.NeedleCost(w, me.Id, by.Id);
+        var (friends, foes) = SlightSystem.Watchers(w, by);
+        StakeItem[] Stood(params StakeItem[] items) => family ? items.Append(Regard(w, to, me, SlightSystem.StoodRegard)).ToArray() : items;
+        list.Add(new Question
+        {
+            Key = Slight + ":" + by.Id + ":" + to.Id, Kind = Slight, Scene = "intrigue", Due = sl.Turn + 1,
+            Title = family ? $"A Slight to {to.Name}" : $"A Slight from {by.Name}",
+            Body = SlightSystem.Yours(w, sl.Deed) + "\n" + SlightTold(w, me, by, to, sl),
+            Facts = $"{by.Name} of {bh.Name}{(Ties.Closest(w, me, by) is { Length: > 0 } t ? ", " + t + "," : "")} thinks {Counted.Figure(Opinion.Of(w, by, me))} of you. "
+                + (friends.Count + foes.Count == 0 ? $"No other head of a house is much for {him} or against {him}, and few will care how you answer." : $"{Up(Counted.Word(friends.Count))} {(friends.Count == 1 ? "head of a house thinks" : "heads of houses think")} well of {him}, and {Counted.Word(foes.Count)} ill."),
+            Lapse = $"Left unanswered by the end of {YearSays(sl.Turn + 1, w.Turn)}, it is let go, and {first} has the last word.",
+            Cast = Roles(("rival", by.Id), ("slighted", family ? to.Id : null)), Go = "person:" + by.Id, GoSays = "See " + by.Name,
+            Answers = new[]
+            {
+                new QuestionAnswer("kind", $"Answer {him} in kind, before the same people", kind, kind.Refusal(ctx), Stood(PoolCost(w, me, Pool.Influence, 1), Regard(w, by, me, -NeedleRivalCommand.TheyThink)),
+                    $"A slight of your own, and the capital will know whose. {by.Name} thinks {NeedleRivalCommand.TheyThink} the worse of you{(cost > 0 ? $", and you {cost} the worse of {him}" : "")}. {SlightSystem.ReadSays(w, by, SlightSystem.InKind)}".TrimEnd()),
+                new QuestionAnswer("senate", $"Lay it before the Senate, and let {bh.Name} answer for it", senate, senate.Refusal(ctx), Stood(PoolCost(w, me, Pool.Influence, SlightSystem.SenateInfluence), TheirLegitimacy(bh, -SlightSystem.SenateTheirs), Legitimacy(house, SlightSystem.SenateOurs), Regard(w, by, me, SlightSystem.SenateRegard)),
+                    $"{bh.Name} loses {SlightSystem.SenateTheirs} legitimacy and your house gains {SlightSystem.SenateOurs}, and {by.Name} will not forgive it soon. {SlightSystem.ReadSays(w, by, SlightSystem.Senate)}".TrimEnd()),
+                new QuestionAnswer("gift", $"Send {him} a handsome gift, before witnesses, as if nothing had happened", gift, gift.Refusal(ctx), Stood(Credits(house, -SlightSystem.GiftCredits), Regard(w, by, me, SlightSystem.GiftRegard), TheirLegitimacy(bh, -SlightSystem.GiftTheirs)),
+                    $"{by.Name} cannot send it back, and the capital sees who behaved the better. {bh.Name} loses {SlightSystem.GiftTheirs} legitimacy by the comparison. {SlightSystem.ReadSays(w, by, SlightSystem.Gift)}".TrimEnd()),
+                new QuestionAnswer("let", "Let it go, and say nothing", let, let.Refusal(ctx), family ? new[] { Regard(w, to, me, SlightSystem.LeftRegard) } : Array.Empty<StakeItem>(),
+                    (family ? $"{to.Name} will notice that you said nothing. " : "") + $"{first} has the last word. {SlightSystem.ReadSays(w, by, SlightSystem.Let)}".TrimEnd()),
+            },
+        });
+    }
+
+    private static string Up(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+
+    /// <summary>How the head comes to hear of the slight, and what came before it, in a sentence or two: the one slighted, where it is one of
+    /// the family, or the capital; and how many times the slighter has done it, or whether the houses are at war.</summary>
+    private static string SlightTold(World w, Character me, Character by, Character to, SlightDealt sl)
+    {
+        uint h = FaceCast.Hash(by.Id + ">" + to.Id + ":" + sl.Turn + ":slight");
+        string first = to.Name.Split(' ')[0];
+        string[] says = to.Id == me.Id
+            ? new[]
+            {
+                "It was all over the Concourse by the next morning.",
+                "Your secretary had it from three people before noon, each telling it a little worse.",
+                "Half the Senate had heard of it before you had.",
+            }
+            : new[]
+            {
+                $"{first} tells you of it at supper, and does not ask what you mean to do about it.",
+                $"{first} says nothing of it. You have it from a steward, who thought you should know.",
+                $"{first} laughs it off at supper, and does not quite manage it.",
+            };
+        string told = says[(int)(h % (uint)says.Length)];
+        var note = RegardBook.Notes(w, by.Id, to.Id).FirstOrDefault(n => n.Cause == RegardBook.Slight && n.Detail == by.Id);   // kept on the slighter's side, of one of the house
+        string more = "";
+        if (w.Wars.Any(x => x.Ended == 0 && x.Involves(me.HouseId) && x.Other(me.HouseId) == by.HouseId))
+            more = " And this with your houses at war.";
+        else if (note is { Times: > 1 })
+            more = $" It is {(note.Times switch { 2 => "the second slight", 3 => "the third slight", 4 => "the fourth slight", 5 => "the fifth slight", _ => "one slight of many" })} from {by.Name.Split(' ')[0]}{(to.Id == me.Id ? "" : " to " + first)}.";
+        return told + more;
     }
 
     /// <summary>Who brings the news of the agents, and what they say (round 3: "'Agents of House Corwin' is still a form"): the house's

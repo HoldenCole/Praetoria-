@@ -295,6 +295,8 @@ public sealed class World
     public List<Scheme> Schemes { get; set; } = new();
     /// <summary>Schemes of other houses against the player's found out, each waiting a year on the player's answer (docs/LIFE.md, "Schemes").</summary>
     public List<SchemeFound> SchemesFound { get; set; } = new();
+    /// <summary>Slights dealt the head and the head's close family by other houses, each waiting a year on the answer (SlightSystem).</summary>
+    public List<SlightDealt> SlightsDealt { get; set; } = new();
     /// <summary>Defensive pacts between two houses, standing and ended (docs/MILITARY.md, "Pacts between houses").</summary>
     public List<HousePact> Pacts { get; set; } = new();
     /// <summary>Every marriage, with its terms and its warmth (docs/MARRIAGE.md).</summary>
