@@ -1,0 +1,45 @@
+@inject GameClient G
+@* A sword bought (docs/MILITARY.md, "A sword bought"; the economic player, round 5: "let a merchant fight with money"): the houses at war
+   with this enemy for you, and the houses of the Reach that could be paid to make war on it, each with its price and, where it would
+   refuse, why in warn colour beside a locked plate (docs/VISUAL_SYSTEM.md 4.11). Shown under a war on the Military window, after its
+   peace terms. Styles in css/win/military.css. *@
+@if (G.World is { Protagonist: { } me } w && w.House(me.HouseId) is { } mine && w.House(EnemyId) is { } enemy)
+{
+    var allies = Subsidy.AlliesAgainst(w, mine.Id, enemy.Id);
+    var swords = Subsidy.Swords(w, mine.Id, enemy.Id);
+    if (allies.Count > 0 || swords.Count > 0)
+    {
+        <div class="buy-sword" data-swords="@enemy.Id">
+            @if (allies.Count > 0)
+            {
+                <div class="bs-allies" data-allies="@enemy.Id"><Icon Name="checked-shield" Tone="good" Size="16" /><span>At war with @enemy.Name for you: @SenateSystem.AndList(allies).</span></div>
+            }
+            @if (swords.Count > 0)
+            {
+                <button class="ui-link bs-open" data-swords-open="@enemy.Id" @onclick="() => _open = !_open">Pay a house to make war on them<Icon Name="chev" Size="11" Class="flat" /></button>
+                @if (_open)
+                {
+                    <div class="bs-lead">A house takes your gold when its head thinks @Counted.Signed(Subsidy.RegardAt) or better of you and less than +@Subsidy.FriendOfFoe of theirs, and it has a third of their hulls. The price is @Money.Show(Subsidy.PerHull) a hull, never under @Money.Show(Subsidy.Least). One treasury action.</div>
+                    @foreach (var h in swords.Take(Shown))
+                    {
+                        var cmd = new BuySwordCommand(me.Id, h.Id, enemy.Id); string? no = cmd.Refusal(G.Ctx); var ally = h;
+                        string says = Subsidy.Says(w, ally, enemy);
+                        <div class="peace-term @(no == null ? "" : "off")" data-sword="@h.Id">
+                            <Plate Label="@($"Pay {h.Name}")" Small="true" Icon="treasury_pool" CostIcon="treasury_pool" CostText="@Money.Show(Subsidy.Price(w, h.Id))" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="false"
+                                   Tip="@(no == null ? says : "")" OnClick="@(() => G.AskDo($"Pay {ally.Name} to make war on {enemy.Name}?", says, "Pay it", cmd))" />
+                            <span class="pt-what @(no == null ? "" : "ui-need")">@(no == null ? $"{Counted.Hulls(FleetSystem.StrengthOf(w, h.Id))}; its head thinks {Counted.Signed(Opinion.HouseOfYou(w, h))} of you." : Cap(no) + ".")</span>
+                        </div>
+                    }
+                    @if (swords.Count > Shown) { <div class="bs-lead">And @Counted.Of(swords.Count - Shown, "house") more with fewer hulls.</div> }
+                }
+            }
+        </div>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public string EnemyId { get; set; } = "";
+    private const int Shown = 6;
+    private bool _open;
+    private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+}

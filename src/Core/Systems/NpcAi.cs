@@ -541,7 +541,9 @@ public sealed class NpcAi
             }
 
             // against any enemy (GAP §7 "wars are bloodless"): hold the chokepoint between home and the enemy if it is unguarded, else strike the enemy's weakest world
-            var enemy = world.EnemiesOf(house.Id).Where(e => e != playerHouse && !World.Outsider(e)).OrderBy(e => e, StringComparer.Ordinal).FirstOrDefault();
+            // a war it was paid for comes first: the gold was for that war (docs/MILITARY.md, "A sword bought")
+            var enemy = world.EnemiesOf(house.Id).Where(e => e != playerHouse && !World.Outsider(e))
+                             .OrderByDescending(e => world.Wars.Any(x => x.Paid && x.HouseA == house.Id && x.HouseB == e)).ThenBy(e => e, StringComparer.Ordinal).FirstOrDefault();
             var home = world.HoldingsOf(house.Id).Where(h => h.SystemId.Length > 0).OrderByDescending(h => h.Population).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault()?.SystemId;
             if (enemy != null && home != null)
             {

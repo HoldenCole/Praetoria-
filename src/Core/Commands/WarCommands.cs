@@ -251,3 +251,22 @@ public sealed class ReclaimFreeholdCommand : ICommand
         Systems.FleetSystem.RefreshWarFlags(w);
     }
 }
+
+/// <summary>Pay a third house of the Reach to make war on the house's enemy (docs/MILITARY.md, "A sword bought"; Systems.Subsidy): its
+/// price in credits, and one treasury action.</summary>
+public sealed class BuySwordCommand : ICommand
+{
+    private readonly string _allyId, _enemyId;
+    public BuySwordCommand(string actorId, string allyId, string enemyId) { ActorId = actorId; _allyId = allyId; _enemyId = enemyId; }
+    public string ActorId { get; }
+    public string Describe() => $"pay {_allyId} to make war on {_enemyId}";
+    public string Said(World w) => $"pay {w.House(_allyId)?.Name ?? "the house"} to make war on {w.House(_enemyId)?.Name ?? "the enemy"}";
+    public string? Refusal(CommandContext ctx) => Subsidy.Refusal(ctx.World, ctx.World.Char(ActorId), _allyId, _enemyId, ctx.PoolsOf(ActorId));
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx)
+    {
+        var w = ctx.World;
+        ctx.PoolsOf(ActorId).Spend(Subsidy.Cost);
+        Subsidy.Pay(w, w.Char(ActorId)!, w.House(_allyId)!, w.House(_enemyId)!);
+    }
+}

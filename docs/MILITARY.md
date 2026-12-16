@@ -1614,3 +1614,18 @@ truce binds it. Each house at peace with you that keeps that rule now, or would 
 kind, a danger, that opens the house: "House Corwin is near to war with you: Lucan Corwin thinks −52 of you, a house goes to war
 below −60, and it has 12 hulls to your 4". Past the line it reads "ready for war". A truce that binds past this year keeps it
 quiet; one that ends this year does not.
+
+## A sword bought (2026-12-16)
+
+The economic player, round 5: "my only lever was renting a free company and paying tribute ... let a merchant fight with money".
+The head of a house at war pays a third house of the Reach to make war on its enemy (`Subsidy`, `BuySwordCommand`). Under each war
+on the Military window, the houses at war with that enemy for you are named ("At war with House Corwin for you: House Lyle (by its
+pact) and House Voss (for your gold)"), and "Pay a house to make war on them" lists the houses of the Reach at war with neither side
+that have a fleet, most hulls first, each with its price and, where it would refuse, why.
+
+A house takes the gold when its head thinks 0 or better of you and less than +25 of the enemy's head, it has a third of the enemy's
+hulls in commission or more (as a house in pact joins), and no truce or pact binds it to the enemy. The price is its hulls at 250
+credits each, never under 1,000, paid into its treasury, and one treasury action. It is then at war with the enemy for you
+(`War.ForAlly`, `War.Paid`), and its fleets strike the enemy before any other foe; its head thinks 10 the better of you, and the
+enemy's head 15 the worse. The enemy's own pact, if it has one, is called against the house that took the gold. The war is its own:
+it ends by its own peace, not by yours.

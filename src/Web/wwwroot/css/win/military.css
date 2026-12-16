@@ -384,6 +384,12 @@
 .pt-table { display: flex; flex-wrap: wrap; gap: .2667rem 1.2rem; padding: .4rem .6667rem; background: rgba(0,0,0,.2); box-shadow: var(--sh-inset); }
 .pt-table > span { display: flex; flex-direction: column; gap: .1rem; } .pt-table small { font: 400 .8rem/1.2 var(--f-ui); color: var(--ink-mute); } .pt-table b { font: 600 .9333rem/1.2 var(--f-ui); color: var(--ink); }
 .pt-pays { grid-column: 2; margin: 0; padding-left: 1.1rem; font: 400 .8667rem/1.35 var(--f-ui); color: var(--ink-mute); } .pt-pays .pt-net { list-style: none; margin-left: -1.1rem; color: var(--ink-dim); font-weight: 600; }
+/* a sword bought (docs/MILITARY.md, "A sword bought"): the houses at war for you, and the houses that could be paid to be */
+.buy-sword { margin: .5333rem 0 0 3.0667rem; display: flex; flex-direction: column; gap: .3333rem; flex-basis: 100%; }
+.buy-sword .bs-allies { display: flex; align-items: flex-start; gap: .5333rem; font: 400 .9333rem/1.4 var(--f-ui); color: var(--good); } .buy-sword .bs-allies .icon { flex: none; margin-top: 2px; }
+.buy-sword .bs-open { align-self: flex-start; }
+.buy-sword .bs-lead { font: 400 .8667rem/1.4 var(--f-ui); color: var(--ink-mute); }
+@container mil (max-width: 46rem) { .buy-sword { margin-left: 0; } }
 @container mil (max-width: 46rem) { .peace-terms { margin-left: 0; } .peace-term { grid-template-columns: minmax(0, 1fr); gap: .2rem; } .pt-pays { grid-column: 1; } }
 /* the war beyond's terms as a small table on the tally's one scale (round 1, D-16) */
 .pt-terms { width: 100%; margin: .5333rem 0 0; font: 400 .9333rem/1.35 var(--f-ui); } .pt-terms th { text-align: left; } .pt-terms tr.now td { color: var(--good); } .pt-terms td b { color: var(--ink); }
