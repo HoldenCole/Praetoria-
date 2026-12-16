@@ -33,7 +33,10 @@ rather than the state, who can be voted a triumph or march on the capital.
    nominates its weightiest member with a qualified candidate (rank 2 on any track, and since 2026-11-14 forty years
    old and a former praetor: docs/LADDER.md) who was not elected last time;
    the player may **stand** (two influence) and runs as their party's nominee, or alone. Every house's weight goes to
-   its party's nominee; a house with no party votes for the nominee its head likes best. The two highest tallies take
+   its party's nominee; a house with no party votes for the nominee its head likes best. Since 2026-12-15 each nominee's
+   candidate adds their own merit, as at the ladder's count, a house held only by its party or its liking goes to a nominee
+   much the abler, and one of great merit may stand ten years younger and without the praetorship (docs/LADDER.md, "Merit,
+   and the abler candidate"). The two highest tallies take
    the chairs; the old consuls' term ends. A consul may **veto** one open motion a term before the vote (never their
    own); rival consuls veto a censure or embargo aimed at their house or their party's leader, and an Act that undoes
    their party's line, when it would carry as the benches lean: one failing already is let fail (the playtest of

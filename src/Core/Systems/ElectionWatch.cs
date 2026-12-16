@@ -179,14 +179,14 @@ public static class ElectionWatches
         else
         {
             // nobody qualified: one who has the rung below and comes of age in time, or one who may win that rung at an earlier count
-            int asked = SenateActs.AgeFor(w, consul.MinAge); var ladderAt = LadderSystem.Active(w, offices) ? w.Turn + LadderSystem.CountIn(w, offices) : int.MaxValue;
+            var ladderAt = LadderSystem.Active(w, offices) ? w.Turn + LadderSystem.CountIn(w, offices) : int.MaxValue;
             var req = consul.Requires.Length > 0 ? offices.Rung(consul.Requires) : null;
             foreach (var c in People(w, house, me).Where(c => (consul.Track.Length == 0 || c.CareerTrack == consul.Track) && c.CareerRank >= consul.MinRank))
             {
                 if (lines.Count >= 3) break;
-                int then = YearOfAge(w, c, asked, ended);
-                if (req == null || c.Cursus.Contains(req.Id))
-                { if (then <= year) lines.Add(new StandLine(c.Id, c.Name, consul.Name, "in_time", $"{Name(c)} {(c.Id == me.Id ? "are" : "is")} {asked} in year {then}, in time to stand for consul.")); continue; }
+                int asked = OfficeSystem.AgeAsked(w, consul, c), then = YearOfAge(w, c, asked, ended);   // one of great merit sooner, and without the rung below (docs/LADDER.md)
+                if (req == null || OfficeSystem.HasRung(consul, c))
+                { if (then <= year) lines.Add(new StandLine(c.Id, c.Name, consul.Name, "in_time", $"{Name(c)} {(c.Id == me.Id ? "are" : "is")} {asked} in year {then}, in time to stand for consul{(LadderSystem.Great(c) && asked < SenateActs.AgeFor(w, consul.MinAge) ? $", as one of great merit (merit {LadderSystem.Merit(c)})" : "")}.")); continue; }
                 if (ladderAt < year && then <= year && LadderSystem.Bar(w, offices, c, req) == null)
                     lines.Add(new StandLine(c.Id, c.Name, req.Name, "in_time", $"{Name(c)} may stand for {Lower(req.Name)} at the count at the end of year {ladderAt}; elected, {(c.Id == me.Id ? "you" : Pronoun.He(c))} may stand for consul at this one.", c.Id == me.Id ? "stand" : "", req.Id));
             }

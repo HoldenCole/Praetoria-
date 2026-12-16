@@ -1117,8 +1117,12 @@ public partial class VotePromisesTests
         var g = Reload(g0); var w = g.W;
         var noms = ElectionSystem.Nominees(w, offices, Wt(g)); Assert.DoesNotContain(noms, n => n.houseId == patronId);   // it does not stand against the one it backs
         int mineBefore = ElectionSystem.Tally(w, offices, Wt(g), noms)[g.Mine.Id];
-        w.WorldFlags.Remove(ElectionSystem.PledgePrefix + patronId + ">" + g.Mine.Id); int without = ElectionSystem.Tally(w, offices, Wt(g), ElectionSystem.Nominees(w, offices, Wt(g)))[g.Mine.Id]; w.WorldFlags.Add(ElectionSystem.PledgePrefix + patronId + ">" + g.Mine.Id);
-        Assert.Equal(without + g.Senate.Weight(w, patronId), mineBefore);   // its seats are counted for you
+        Assert.Equal(g.Mine.Id, ElectionSystem.VoteOf(w, Wt(g), noms, ElectionSystem.StandsFor(w, offices, noms), w.House(patronId)!).vote);
+        // a house that comes over to the much abler (docs/LADDER.md) may do so with the pledge or without it, as the nominees stand: counted apart
+        int drawnWith = ElectionSystem.DrawnBy(w, offices, Wt(g), g.Mine.Id).Sum(x => x.seats);
+        w.WorldFlags.Remove(ElectionSystem.PledgePrefix + patronId + ">" + g.Mine.Id); int without = ElectionSystem.Tally(w, offices, Wt(g), ElectionSystem.Nominees(w, offices, Wt(g)))[g.Mine.Id];
+        int drawnWithout = ElectionSystem.DrawnBy(w, offices, Wt(g), g.Mine.Id).Sum(x => x.seats); w.WorldFlags.Add(ElectionSystem.PledgePrefix + patronId + ">" + g.Mine.Id);
+        Assert.Equal(without - drawnWithout + g.Senate.Weight(w, patronId), mineBefore - drawnWith);   // its seats are counted for you
         Session(g);
         Assert.Contains(w.History, h => h.Text.StartsWith("The Senate elects its consuls") && h.Text.Contains($"{g.Mine.Name} ({mineBefore})"));
         Assert.True(WealthSystem.FavourOwed(w, g.Mine.Id, patronId));   // and you owe it a favour: vote for its next motion and the account is even

@@ -13,7 +13,7 @@ by a person and not by a house, and nobody is consul who has not climbed.
 | Quaestor | 4 | 25 | nothing, but a place in a service | 100 | economics | 3 |
 | Aedile | 2 | 30 | quaestor | 100 | administration | 5 |
 | Praetor | 2 | 34 | quaestor | 200 | law | 8 |
-| Consul | 2 | 40 | praetor | (the consul offices, docs/REPUBLIC.md) | | |
+| Consul | 2 | 40 (30 for one of great merit) | praetor (not for one of great merit) | (the consul offices, docs/REPUBLIC.md) | | |
 
 - **Aedile is optional**, as it was. It is the rung that gives games.
 - Nobody holds the same rung twice, and nobody who has gone higher stands for a lower one.
@@ -34,7 +34,8 @@ Every fifth year, before the consular election in a year that has both.
   stands for the highest rung open to them. Someone who stood higher and was not chosen may be put up for a lower rung
   the same year if their house has nobody else for it. From the player's house, only those whose names are down.
 - **The count.** Each house gives its whole weight in the Senate to one candidate: its own, else its patron's, else
-  one of its party, else whoever's head its own head likes best. To that each candidate adds their own merit: oratory
+  one of its party, else whoever's head its own head likes best; but a house held only by its party or its liking goes to a
+  candidate much the abler ("Merit, and the abler candidate", below). To that each candidate adds their own merit: oratory
   and charisma twice over, career rank twice over, and a sixth of their renown. Canvassing by the house's order
   (docs/REPUBLIC.md) and the head's backing count too, and what the candidate did for the count in a report: 2 votes for
   going to every door and 3 for a little spent (*The Canvass*), 2 for having congratulated the winner at the count before
@@ -1285,6 +1286,68 @@ great war's meter whole at the window's smallest size.
   ruling says what was paid: all, part or nothing (`{fact:damages_paid}`).
 - **The Governor's Seat** (`career_progression`): governing justly costs the house and buys legitimacy and the commons' regard;
   governing efficiently pays, and the merchants like it while the commons resent it.
+
+## Merit, and the abler candidate (2026-12-15)
+
+The owner, on the round-4 play-throughs: "I think the consulship and high offices aren't necessarily out of reach for a new
+house. If you have a player that is really good and their character is really good then they shouldn't be held back by some
+arbitrary rules." The newcomer had lost three consul counts by about thirty votes; the rise probe (`rise`, below) found that
+a new man made as able as the game allows (oratory and charisma 9) did hardly better than one as written: consul in one game of
+six, at 51, because the consuls' count weighed house seats and nothing of the person. Now talent climbs, and the rest of politics
+still counts.
+
+- **Merit counts at the consuls' count**, as it always did at the ladder's: the candidate's oratory and charisma twice over,
+  career rank twice over, a sixth of their renown and their laurels (`LadderSystem.Merit`, `ElectionSystem.Tally`).
+- **The abler candidate draws the houses held only by their bench or their liking** (`LadderSystem.AblerThan`,
+  `ElectionSystem.VoteOf`), at both counts. A house that would vote for its bench's nominee, or for the one its head likes
+  best, votes instead for another candidate whose merit is 20 or more above that one's. A Just or Honorable head comes over at
+  15, a Loyal one only at 30, and an old family asked to back a new name wants 10 more. Nothing draws a house that has its own
+  candidate, has pledged its seats, is a client of a candidate's house, or leads the bench whose nominee it would have had; nor
+  a house whose head thinks −20 or worse of the abler's house, or that is at war with it, or has blood between them.
+- **The bench's nomination** goes the same way: a member backs the much abler of the player and its other candidate, by the same
+  margins, whatever it thinks of the two otherwise unless it thinks −20 or worse of the abler's house, and says so ("it holds you
+  much the abler, merit 56 to House Drake's 22").
+- **Great merit** (45 or more, `LadderSystem.GreatMerit`) may stand for the consulship ten years before the age it asks, and
+  need not have been praetor (`OfficeSystem.AgeAsked`, `OfficeSystem.HasRung`): the Republic has always found a way for its
+  prodigies. The other rungs ask what they asked.
+- **One count a year.** In a year with both counts the ladder's is held first, and one who stood there does not stand for consul
+  as well (round 2, D-03). Before, nobody young enough for a rung could be consul too; one of great merit can, so the clash is
+  refused when the name goes down, either way about, with the reason (`LadderSystem.ConsulClash`, `LadderSystem.RungClash`).
+- **An office of the Reach.** In a commission's count, a house whose head does not think ill of the candidate's house leans one
+  the more for one of great merit: "Marcus Crane is among the ablest of the age (merit 52)".
+- **Censure is the harder.** The probe found the brilliant new man's house under censure three years in four, and a censured house
+  may not stand for consul. The old houses moved one whenever the last ran out: an aggressive head slights whoever it likes least,
+  had liked them 5 the less for each slight, and so slighted the same man every year down to −100. Two things changed. A house whose
+  head does not think ill of the house named leans one against censuring a house whose head is of great merit ("and the chamber is slow
+  to censure the house"). And one who slights the same person again soon thinks less the worse of them each time: 5, 3, 1, then
+  nothing, until five years pass with none (docs/LIFE.md, "Why they think it"). The one slighted still minds every slight by the whole 10.
+- **Renown is what the Reach knows**, whether the life was written down or not (`LifeSystem.Known`): each rung and office of state
+  held (8), each step of rank above the first (3), and each mastery of a skill at 5, 7 and 9 (5). Only the player's house has a
+  written life, so before this a consul of another house twice over was "unknown", and his merit at every count the less; a
+  written life counts whichever is the more, its good deeds or what is known, and its failures and disgraces always.
+- **Said where it is decided.** The Ladder panel gives the player's merit with its parts and what it does; the consul's row says
+  the younger age for great merit; the bars for consul say it ("or, of merit 45 or more, 30 or older and without having been
+  praetor"); the bench's list says who came over for merit; the warning before a count says when one stands young by merit.
+
+### Measured
+
+`rise --scenario all --seeds 6 --years 40` plays each start three times with the same dice: the protagonist as written, gifted
+(oratory and charisma 6, an Orator) and brilliant (9 and 9, the rest of the craft 7, Orator and Brilliant), down the climber's road:
+stand for consul whenever the house may, for praetor before quaestor, sit a bench, buy no votes, and visit whoever thinks worst of the
+house each year. "Before" is the same road on the rules of the day before (2026-12-15).
+
+| Start | | Before | After |
+|---|---|---|---|
+| The New Man | as written | never consul | consul in 1 of 6, at 51 |
+| | gifted | consul in 1 of 6, at 61 | consul in 3 of 6, at 51, 58 and 61 |
+| | brilliant | consul in 1 of 6, at 51 | consul in 6 of 6, at 34, 34, 40, 42, 54 and 54 |
+| The Risen Officer | as written | never consul | consul in 1 of 6, at 58 |
+| | gifted | consul in 1 of 6, at 64 | consul in 5 of 6, at 52 to 56 |
+| | brilliant | never consul (short by 47 to 69 at five counts) | consul in 6 of 6, at 36 in five, 51 in one |
+
+Talent decides it now: the brilliant are consul in every game, most of them in their thirties, and the plain still mostly are not.
+Before the censure changes the brilliant new man was consul in 5 of 6 but late (35, 48, 51, 59 and 59), his house under censure at
+most counts. The probe's road seeks no office of the Reach, so the commission's lean for great merit is measured only by its test.
 
 ## Where it is
 

@@ -585,6 +585,11 @@ Eight engineers worked the findings by area, each fix with a test; the suite wen
   (D12); crisis answers that need goodwill with no way shown to raise it (veteran D13); fleets that cannot be merged (general C8);
   one pool of ship names for every navy (W14); strikes and crisis answers that commit on one click (general C14, veteran C17);
   outliner rows that open the wrong window (general C10); the Chronicle leaving out the head's big political acts (politician W30).
-- **Design questions.** The consulship for a new house needed about 30 votes beyond reach (newcomer D13); censures of the player's
+- **Answered (2026-12-15).** The consulship for a new house needed about 30 votes beyond reach (newcomer D13). The owner: a really
+  good player with a really good character should not be held back by arbitrary rules. Merit now counts at the consuls' count, the
+  much abler draws houses from their benches, and great merit stands ten years younger without the praetorship. The chamber leans
+  against censuring a house led by great merit, and a slighter no longer sinks to −100 by slighting the same person every year, which
+  had kept the new man's house censured at every count (docs/LADDER.md, "Merit, and the abler candidate").
+- **Design questions.** Censures of the player's
   enemies carry easily when the player's bench follows (16 of 29 in the Old Lion); whether a committee should lean against a recall
   aimed at the player; a house with a fleet at war with one without it never sails (politician D7).

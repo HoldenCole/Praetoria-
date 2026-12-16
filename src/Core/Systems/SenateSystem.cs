@@ -368,6 +368,10 @@ public sealed partial class SenateSystem
                 if (def.Interest == "censure" && houseId != m.TargetId) { var (warBy, warSaid) = ReachPeace.CensureLean(w, houseId, m.TargetId); Add(warBy, warSaid); }   // a war on a fellow senator, answered (C-15)
                 if (m.Kind == "censure" && houseId != m.TargetId && w.WorldCounters.TryGetValue(LadderSystem.ScandalKey(m.TargetId), out var scandal) && w.Turn - scandal < CensureScandalYears)
                     Add(1, $"its member was removed for taking money in year {scandal}");   // a censure is the easier after a scandal (round 2, C-18)
+                // and the harder of a house whose head is of great merit, to a house whose head does not think ill of theirs (docs/LADDER.md,
+                // "Merit, and the abler candidate": the rise probe found a brilliant new man censured three years in four)
+                if (m.Kind == "censure" && houseId != m.TargetId && targetHouse != null && toTarget > LadderSystem.CrossRegard && Economy.HeadOf(w, targetHouse) is { Alive: true } ableHead && LadderSystem.Great(ableHead))
+                    Add(-1, $"{ableHead.Name} is among the ablest of the age (merit {LadderSystem.Merit(ableHead)}), and the chamber is slow to censure the house");
                 if (m.Kind == RecallConsulKind && houseId != m.TargetId) Add(-1, "a consul is not recalled lightly");
                 break;
             case LiftKind:   // the lifting of an embargo (C-27): the house under it for it, the one that moved it against it, friends and foes by regard
@@ -416,6 +420,9 @@ public sealed partial class SenateSystem
                     else if (holderHouse != null && Disp(head, holderHead) >= 30) Add(-2, "it is a friend of the house that holds the office");             // the holder's friends
                     if (_offices.Def(m.OfficeId) is { } od && OfficeSystem.Candidate(w, od, houseId) is { } ownC && targetHouse != null && (OfficeSystem.Candidate(w, od, targetHouse.Id)?.CareerRank ?? 0) < ownC.CareerRank) Add(-2, "it has the better candidate of its own");   // a house with a better candidate is jealous
                     Add(toTarget >= 10 ? 1 : toTarget <= -20 ? -2 : 0, "what its head thinks of " + tn);
+                    // one of great merit is wanted in an office of the Reach, by a house whose head does not think ill of theirs (docs/LADDER.md, "Merit, and the abler candidate")
+                    if (targetHouse != null && toTarget > LadderSystem.CrossRegard && _offices.Def(m.OfficeId) is { } able && OfficeSystem.Candidate(w, able, targetHouse.Id) is { } ablest && LadderSystem.Great(ablest))
+                        Add(1, $"{ablest.Name} is among the ablest of the age (merit {LadderSystem.Merit(ablest)})");
                     if (targetHouse != null && _offices.Def(m.OfficeId) is { } post)   // the chamber prefers a house of the order the post belongs to
                     {
                         string order = post.Track == "military" ? OrderSystem.Arms : post.Track == "stewardship" ? OrderSystem.Commerce : OrderSystem.Senate;

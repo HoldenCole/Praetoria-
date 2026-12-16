@@ -93,7 +93,7 @@ public class OrderTests
         // at an election the client's weight goes to the patron, whatever its party
         var nominees = new List<(string houseId, string? partyId)> { (mine.Id, null), (lender.Id, FactionSystem.Of(w, client.Id)?.Id ?? "x") };
         var tally = ElectionSystem.Tally(w, Content.Offices, id => id == client.Id ? 7 : 0, nominees);
-        Assert.Equal(7, tally[mine.Id]);
+        Assert.Equal(7, tally[mine.Id] - ElectionSystem.Tally(w, Content.Offices, _ => 0, nominees)[mine.Id]);   // (on the candidate's own merit: docs/LADDER.md)
         // a client that outgrows its patron is a client no longer
         client.Wealth = mine.Wealth + 1; os.Tick(w);
         Assert.Equal("", client.PatronId); Assert.Contains(OrderSystem.ClientLeftFlag, w.WorldFlags);

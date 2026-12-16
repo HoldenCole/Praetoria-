@@ -85,7 +85,8 @@ public static class PersonActs
 
         // the harsh acts
         var slight = new NeedleRivalCommand(pid, them.Id);
-        string slightSays = $"{them.Name} thinks {NeedleRivalCommand.TheyThink} the worse of you, and you {NeedleRivalCommand.YouThink} the worse of {him}. What you did is written under the reason on both sides, with its year.";
+        int slightCost = RegardDeeds.NeedleCost(w, pid, them.Id);
+        string slightSays = $"{them.Name} thinks {NeedleRivalCommand.TheyThink} the worse of you, and you {(slightCost > 0 ? $"{slightCost} the worse of {him}" : $"no worse of {him} than you do, having slighted {him} {Counted.Times(RegardDeeds.RecentNeedles(w, pid, them.Id))} lately")}. What you did is written under the reason on both sides, with its year.";
         list.Add(new PersonAct("slight", $"Slight {him}", "harsh", slightSays, slight.CanExecute(ctx) ? null : "needs 1 influence", slight, "1 influence",
             Ask: "plain", AskTitle: $"Slight {them.Name}?", AskBody: slightSays + " It costs 1 influence.", AskYes: $"Slight {him}"));
         if (ours && grown)

@@ -142,7 +142,19 @@ public static class LifeSystem
     public static bool FirstTime(World w, Character? c, string mark) => c != null && Followed(w, c) && Once(c, mark);
 
     /// <summary>What a person is, apart from their house: how far they rose and what they did. 0 to 100.</summary>
-    public static int Renown(Character c) => Math.Clamp(c.CareerRank * 5 + (c.Life?.Deeds.Sum(d => Weight(d.Kind)) ?? 0) + AcademySystem.Laurels(c) * AcademySystem.RenownPerLaurel, 0, 100);
+    public static int Renown(Character c) => Math.Clamp(c.CareerRank * 5 + Math.Max(c.Life?.Deeds.Sum(d => Math.Max(0, Weight(d.Kind))) ?? 0, Known(c)) + (c.Life?.Deeds.Sum(d => Math.Min(0, Weight(d.Kind))) ?? 0)
+        + AcademySystem.Laurels(c) * AcademySystem.RenownPerLaurel, 0, 100);
+    /// <summary>What the Reach knows of a life whether or not it was written down: only the lives of the player's house are (<see cref="Followed"/>),
+    /// so one of another house was "unknown" though consul twice, and their merit at a count the less (docs/LADDER.md, "Merit, and the abler
+    /// candidate"). Each rung of the ladder and office of state held, each step of rank above the first, and each mastery of a skill (5, 7
+    /// and 9), weighed as the record weighs them. A written life counts whichever is the more, its good deeds or this, and its failures
+    /// and disgraces always (round 2, E15: a conviction costs renown).</summary>
+    public static int Known(Character c)
+    {
+        int held = c.Cursus.Count + c.Flags.Count(f => f.StartsWith(AmbitionSystem.HeldPrefix, StringComparison.Ordinal) && !c.Cursus.Contains(f[AmbitionSystem.HeldPrefix.Length..]));
+        int mastered = c.Skills.Values.Sum(v => (v >= 5 ? 1 : 0) + (v >= 7 ? 1 : 0) + (v >= 9 ? 1 : 0));
+        return held * Weight("office") + Math.Max(0, c.CareerRank - 1) * Weight("rank") + mastered * Weight("mastery");
+    }
     /// <summary>Renown in words, said of the person it belongs to: "known in his own circle", "known in her own circle", and "known in
     /// your own circle" of the player (docs/PERSONA_PLAYTEST.md, round 1, A-01: it said "their own" of every named man and woman).</summary>
     public static string RenownName(int renown, Character c, bool you = false) => RenownName(renown, you ? "your" : Pronoun.His(c));

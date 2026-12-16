@@ -392,6 +392,7 @@ public sealed class StandForConsulCommand : ICommand
         if (SenateSystem.Censured(w, house.Id)) return $"the house is under the Senate's censure until year {SenateSystem.CensuredUntil(w, house.Id)}, and may not stand for consul";   // C-18
         if (!ElectionSystem.Eligible(w, _offices, house.Id) && TriumphSystem.ConsulAway(w, _offices, house.Id) is { } away) return away;   // the one who would stand commands away from the capital, and nothing else bars the house
         if (!ElectionSystem.Eligible(w, _offices, house.Id)) return OfficeSystem.Candidate(w, ElectionSystem.ConsulOffices(_offices).First(), house.Id, evenAway: true) == null ? $"no one of the house may stand: a consul must be {OfficeSystem.Wants(_offices, ElectionSystem.ConsulOffices(_offices).First(), w)}, and not barred from office" : "a consul may not stand again at the next election";
+        if (LadderSystem.RungClash(w, _offices, OfficeSystem.Candidate(w, ElectionSystem.ConsulOffices(_offices).First(), house.Id)) is { } clash) return clash;   // one stands at one count a year
         return ctx.PoolsOf(ActorId).CanAfford(new Dictionary<string, int> { [Pool.Influence] = ElectionSystem.StandInfluence }) ? null : $"needs {ElectionSystem.StandInfluence} influence";
     }
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;

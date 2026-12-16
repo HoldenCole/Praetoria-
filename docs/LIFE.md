@@ -36,7 +36,10 @@ child, a rank, an office, a skill mastered, a venture founded, someone taken in 
 lost. Up to forty things are kept for each person; the least is forgotten first.
 
 - **Renown** is what a person is apart from their house: their rank and what they did, from 0 to 100. A family weighs it
-  when one of them comes courting, and it counts with someone asked to join your household.
+  when one of them comes courting, and it counts with someone asked to join your household, and a sixth of it is part of a
+  candidate's merit at every count. Of a life nobody wrote down (anyone outside your house) it is what the Reach knows: each rung
+  and office of state held, each step of rank, each mastery of a skill; a written life counts whichever is the more, its good deeds
+  or that, and its failures and disgraces always (`LifeSystem.Known`, 2026-12-15).
 - **A name.** Some lives earn one: the Victorious (three battles won), the Scarred (twice wounded), the Just, the
   Builder, the Open-Handed, the Great, the Hard, the Old.
 
@@ -339,8 +342,8 @@ for a disposition read in a window's own code), and every window that shows one 
 
 ## Not in this piece
 
-- **Only your house has a record.** Nobody else's deeds are kept, so nobody else has renown or a name, and only your own
-  dead are spoken over.
+- **Only your house has a record.** Nobody else's deeds are kept, so nobody else has a name, and only your own dead are spoken
+  over. Their renown is what can be read from them (above), not from a record.
 - **Reputation is only renown.** There is no ill fame: nothing a person does is held against them as a person.
 - **No duels**, and no wound but in battle.
 - The elders of other houses do nothing (docs/GAPS.md X1).
@@ -395,6 +398,12 @@ only of a house with one, and about its worlds only of a house that holds one (`
 strangers: between two of one house or one blood, or one married to the other's house or blood (`RegardDeeds.Kin`; dynast W16), no
 slight that would only be said of a stranger is dealt (a "clerk's child", a family name got wrong, another house's crest, seats bought). A parent, child, sibling or spouse does not slight you at all
 (`RegardDeeds.CloseKin`; round 4, the family player and the veteran: a son told his mother he did not know her family).
+
+The one slighted thinks 10 the worse of the slighter each time. The slighter thinks the worse of them too, but by less for each slight
+of the same person lately: 5, then 3, then 1, then nothing, until five years pass with none (`RegardDeeds.NeedleCost`, as a visit is
+worth less each time). Before, an aggressive head, who slights whoever it likes least, liked that person 5 the less each time and
+slighted the same one every year: the rise probe found the old houses at −100 to a new man with nothing else between them, and the
+censures that followed kept his house from every consuls' count (docs/LADDER.md, "Merit, and the abler candidate").
 
 A slight is a grievance of the one who suffered it, never of the one who dealt it (round 3: the war's stated reason "was the rival's
 own insult at the baths"). The reason given for a rival's war, censure or other deed (`Reasons.IllOfYou`, `MomentWords.Grudge`) leaves

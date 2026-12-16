@@ -143,6 +143,28 @@ public static class RegardDeeds
         return string.Join("; ", parts);
     }
 
+    /// <summary>What one who slights the same person again soon thinks the worse of them for it: the first slight
+    /// <see cref="NeedleCosts"/>[0], the next less, and nothing past the third, until <see cref="VisitSpan"/> years go by with none, as a visit
+    /// is worth less each time (the rise probe, 2026-12-15: an aggressive head slights whoever it likes least, and liking them the less for
+    /// each, slighted the same new man every year from −20 to −100 with nothing else between them; the censures that hatred moved kept the
+    /// house from every consuls' count for thirty years). The one slighted thinks the worse of the slighter by the whole each time.</summary>
+    public static readonly int[] NeedleCosts = { 5, 3, 1, 0 };
+    private const string NeedlesKey = "needles_n:", NeedledKey = "needles_y:";
+
+    /// <summary>How many times <paramref name="byId"/> has slighted <paramref name="toId"/> lately: nought after <see cref="VisitSpan"/>
+    /// years with none.</summary>
+    public static int RecentNeedles(World w, string byId, string toId) =>
+        w.WorldCounters.TryGetValue(NeedledKey + byId + ">" + toId, out int last) && w.Turn - last < VisitSpan ? w.Counter(NeedlesKey + byId + ">" + toId) : 0;
+
+    /// <summary>What <paramref name="byId"/> would think the worse of <paramref name="toId"/> for slighting them now.</summary>
+    public static int NeedleCost(World w, string byId, string toId) => NeedleCosts[Math.Min(NeedleCosts.Length - 1, RecentNeedles(w, byId, toId))];
+
+    /// <summary>A slight dealt: counted, for the next one's cost.</summary>
+    public static void Needled(World w, string byId, string toId)
+    {
+        int n = RecentNeedles(w, byId, toId); w.WorldCounters[NeedlesKey + byId + ">" + toId] = n + 1; w.WorldCounters[NeedledKey + byId + ">" + toId] = w.Turn;
+    }
+
     /// <summary>A visit paid: counted, for the next one's worth.</summary>
     public static void Visited(World w, string byId, string toId)
     {
@@ -160,6 +182,11 @@ public static class RegardDeeds
         {
             if (w.Turn - w.WorldCounters[key] < VisitSpan) continue;
             w.WorldCounters.Remove(key); w.WorldCounters.Remove(VisitsKey + key[VisitedKey.Length..]);
+        }
+        foreach (var key in w.WorldCounters.Keys.Where(k => k.StartsWith(NeedledKey, StringComparison.Ordinal)).ToList())
+        {
+            if (w.Turn - w.WorldCounters[key] < VisitSpan) continue;
+            w.WorldCounters.Remove(key); w.WorldCounters.Remove(NeedlesKey + key[NeedledKey.Length..]);
         }
     }
 

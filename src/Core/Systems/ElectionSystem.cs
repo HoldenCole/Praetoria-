@@ -70,34 +70,39 @@ public static class ElectionSystem
         if (rival == null) return (true, "", weight(mine), 0, new(), new());
         var forMine = new List<string>(); var forRival = new List<string>(); int a = weight(mine), b = weight(rival);
         if (f.LeaderHouseId == mine) return (true, rival, a, b, forMine, forRival);
-        foreach (var x in BenchBackers(w, f, mine, rival, weight))
+        foreach (var x in BenchBackers(w, f, mine, rival, weight, offices))
             if (x.ForMine) { forMine.Add(x.HouseId); a += x.Seats; } else { forRival.Add(x.HouseId); b += x.Seats; }
         return (a >= b, rival, a, b, forMine, forRival);
     }
 
     /// <summary>One member of the bench in the nomination (persona playtest, round 1, C-05): its seats, whom it backs, what its head
     /// thinks of each of the two, and why, in words.</summary>
-    public sealed record BenchBacker(string HouseId, int Seats, bool ForMine, int ToMine, int ToRival, bool Pledged, string Why);
+    public sealed record BenchBacker(string HouseId, int Seats, bool ForMine, int ToMine, int ToRival, bool Pledged, string Why, bool Abler = false);
 
     /// <summary>Every other member of the bench in the nomination between the player's house and <paramref name="rival"/>, and whom
     /// it backs by the rule <see cref="BenchContest"/> counts: a pledge to the player's house, else whichever of the two its head thinks
     /// the better of, else the weightier.</summary>
-    public static List<BenchBacker> BenchBackers(World w, Faction f, string mine, string rival, Func<string, int> weight)
+    public static List<BenchBacker> BenchBackers(World w, Faction f, string mine, string rival, Func<string, int> weight, OfficeCatalog? offices = null)
     {
         var myHead = w.House(mine) is { } mh ? Economy.HeadOf(w, mh) : null; var rivalHead = w.House(rival) is { } rh ? Economy.HeadOf(w, rh) : null;
         string rn = w.House(rival)?.Name ?? rival; bool mineHeavier = weight(mine) >= weight(rival);
+        // who each would put up, for their merit: a member backs one much the abler of the two, whatever it thinks of them otherwise (docs/LADDER.md, "Merit, and the abler candidate")
+        var consul = offices != null ? ConsulOffices(offices).FirstOrDefault() : null;
+        var myMan = consul != null ? OfficeSystem.Candidate(w, consul, mine, evenAway: true) : null; var rivalMan = consul != null ? OfficeSystem.Candidate(w, consul, rival, evenAway: true) : null;
         var list = new List<BenchBacker>();
         foreach (var m in f.Members.Where(m => m != mine && m != rival).OrderBy(m => m, StringComparer.Ordinal))
         {
-            var head = w.House(m) is { } hm ? Economy.HeadOf(w, hm) : null; if (head == null) continue;
+            var hm = w.House(m); var head = hm != null ? Economy.HeadOf(w, hm) : null; if (head == null) continue;
             int toMine = myHead != null ? w.GetRelationship(head.Id, myHead.Id)?.Disposition ?? 0 : 0, toRival = rivalHead != null ? w.GetRelationship(head.Id, rivalHead.Id)?.Disposition ?? 0 : 0;
             bool pledged = PledgedTo(w, m) == mine;
-            bool mineIt = pledged || toMine > toRival || (toMine == toRival && mineHeavier);
+            var abler = myMan != null && rivalMan != null ? LadderSystem.AblerThan(w, hm!, LadderSystem.Merit(myMan) >= LadderSystem.Merit(rivalMan) ? rivalMan : myMan, new[] { myMan, rivalMan }) : null;
+            bool mineIt = pledged || (abler != null ? abler.HouseId == mine : toMine > toRival || (toMine == toRival && mineHeavier));
             string why = pledged ? "it has pledged its seats to you"
+                : abler != null ? LadderSystem.AblerSays(w, abler, abler.HouseId == mine ? rivalMan! : myMan!)
                 : toMine > toRival ? $"its head thinks better of you ({Presentation.Regard.Signed(toMine)}) than of {rn} ({Presentation.Regard.Signed(toRival)})"
                 : toMine < toRival ? $"its head thinks better of {rn} ({Presentation.Regard.Signed(toRival)}) than of you ({Presentation.Regard.Signed(toMine)})"
                 : $"its head thinks the same of you both ({Presentation.Regard.Signed(toMine)}), and backs the weightier: {(mineHeavier ? "you" : rn)}";
-            list.Add(new BenchBacker(m, weight(m), mineIt, toMine, toRival, pledged, why));
+            list.Add(new BenchBacker(m, weight(m), mineIt, toMine, toRival, pledged, why, !pledged && abler != null));
         }
         return list;
     }
@@ -113,7 +118,7 @@ public static class ElectionSystem
         var mine = w.Protagonist?.HouseId; if (mine == null || FactionSystem.Of(w, mine) is not { } f || f.LeaderHouseId == mine) return;
         if (BenchContest(w, offices, weight, f) is not { rivalId.Length: > 0 } bc) return;
         w.WorldFlags.Add(BenchRivalPrefix + bc.rivalId);
-        foreach (var x in BenchBackers(w, f, mine, bc.rivalId, weight)) { w.WorldCounters[BenchSidePrefix + x.HouseId] = x.ForMine ? 1 : 2; w.WorldCounters[BenchMarginPrefix + x.HouseId] = x.ToMine - x.ToRival; }
+        foreach (var x in BenchBackers(w, f, mine, bc.rivalId, weight, offices)) { w.WorldCounters[BenchSidePrefix + x.HouseId] = x.ForMine ? 1 : 2; w.WorldCounters[BenchMarginPrefix + x.HouseId] = x.ToMine - x.ToRival; }
     }
 
     /// <summary>What has changed in the bench's backing since the year opened, in words, and the seats that moved (positive toward the
@@ -128,7 +133,7 @@ public static class ElectionSystem
         {
             int was = w.Counter(BenchSidePrefix + x.HouseId); if (was == 0 || (was == 1) == x.ForMine) continue;
             int moved = (x.ToMine - x.ToRival) - w.Counter(BenchMarginPrefix + x.HouseId); string name = w.House(x.HouseId)?.Name ?? x.HouseId;
-            string because = x.Pledged ? "it pledged its seats to you" : moved != 0 ? $"its head thinks {Math.Abs(moved)} the {(moved > 0 ? "better" : "worse")} of you against {rn} than it did" : "the weightier of you two changed";
+            string because = x.Pledged ? "it pledged its seats to you" : x.Abler ? x.Why : moved != 0 ? $"its head thinks {Math.Abs(moved)} the {(moved > 0 ? "better" : "worse")} of you against {rn} than it did" : "the weightier of you two changed";
             lines.Add($"{name} {(x.ForMine ? "came over to you" : "went over to " + rn)} with {Counted.Seats(x.Seats)} ({because})");
             seats += x.ForMine ? x.Seats : -x.Seats;
         }
@@ -194,25 +199,54 @@ public static class ElectionSystem
         w.Log($"{by.Name} pledges its seats to {w.House(toId)?.Name} for the consulship.");
     }
 
-    /// <summary>Each house's weight to its party's nominee; an unaffiliated house to the nominee its head likes best (ties by weight).</summary>
+    /// <summary>Who stands for each nominee house at the count: the one <see cref="OfficeSystem.Candidate"/> would seat.</summary>
+    public static Dictionary<string, Character?> StandsFor(World w, OfficeCatalog offices, List<(string houseId, string? partyId)> nominees)
+    {
+        var consul = ConsulOffices(offices).FirstOrDefault();
+        return nominees.DistinctBy(n => n.houseId).ToDictionary(n => n.houseId, n => consul != null ? OfficeSystem.Candidate(w, consul, n.houseId) : null);
+    }
+
+    /// <summary>One house's vote at the consuls' count, and why where it went to one much the abler (docs/LADDER.md, "Merit, and the abler
+    /// candidate"): its own nominee; else the one it pledged its seats to; else its patron; else its party's nominee; else the nominee its
+    /// head likes best (ties by weight). Bound only by its party (not leading it) or by liking, a house goes to a nominee much the abler
+    /// (<see cref="LadderSystem.AblerThan"/>).</summary>
+    public static (string? vote, string? abler) VoteOf(World w, Func<string, int> weight, List<(string houseId, string? partyId)> nominees, Dictionary<string, Character?> who, House h)
+    {
+        if (nominees.Any(n => n.houseId == h.Id)) return (h.Id, null);
+        if (PledgedTo(w, h.Id) is { } pledged && nominees.Any(n => n.houseId == pledged)) return (pledged, null);   // a pledge of its seats, kept
+        if (h.PatronId.Length > 0 && nominees.Any(n => n.houseId == h.PatronId)) return (h.PatronId, null);   // a client votes for the patron, whatever the party says
+        var party = FactionSystem.Of(w, h.Id); string? vote = party != null ? nominees.FirstOrDefault(n => n.partyId == party.Id).houseId : null;
+        bool leads = party != null && party.LeaderHouseId == h.Id && vote != null;
+        if (vote == null && nominees.Count > 0)
+        {
+            var head = Economy.HeadOf(w, h);
+            vote = nominees.OrderByDescending(n => head != null && w.House(n.houseId) is { } nh && Economy.HeadOf(w, nh) is { } nhead ? w.GetRelationship(head.Id, nhead.Id)?.Disposition ?? 0 : 0).ThenByDescending(n => weight(n.houseId)).ThenBy(n => n.houseId, StringComparer.Ordinal).First().houseId;
+        }
+        if (vote == null || leads || who.GetValueOrDefault(vote) is not { } bound) return (vote, null);
+        var abler = LadderSystem.AblerThan(w, h, bound, who.Values.Where(c => c != null).Select(c => c!));
+        return abler != null ? (abler.HouseId, LadderSystem.AblerSays(w, abler, bound)) : (vote, null);
+    }
+
+    /// <summary>The houses that would leave the one they would have had for this nominee house's candidate, much the abler, and why: for the
+    /// Offices tab (and the count's word on it).</summary>
+    public static List<(string houseId, int seats, string why)> DrawnBy(World w, OfficeCatalog offices, Func<string, int> weight, string nomineeHouseId)
+    {
+        var list = new List<(string, int, string)>(); var nominees = Nominees(w, offices, weight); if (!nominees.Any(n => n.houseId == nomineeHouseId)) return list;
+        var who = StandsFor(w, offices, nominees);
+        foreach (var h in w.Houses.Values.Where(h => !World.Outsider(h.Id)).OrderByDescending(h => weight(h.Id)).ThenBy(h => h.Id, StringComparer.Ordinal))
+            if (VoteOf(w, weight, nominees, who, h) is { vote: { } v, abler: { } why } && v == nomineeHouseId) list.Add((h.Id, weight(h.Id), why));
+        return list;
+    }
+
+    /// <summary>Each house's weight to the nominee it votes for (<see cref="VoteOf"/>), and each nominee's candidate's own merit
+    /// (<see cref="LadderSystem.Merit"/>), as at the ladder's count; then the canvass, a scandal, old ties and the Senate's years.</summary>
     public static Dictionary<string, int> Tally(World w, OfficeCatalog offices, Func<string, int> weight, List<(string houseId, string? partyId)> nominees)
     {
-        var tally = nominees.ToDictionary(n => n.houseId, _ => 0);
+        var tally = nominees.ToDictionary(n => n.houseId, _ => 0); var who = StandsFor(w, offices, nominees);
         foreach (var h in w.Houses.Values.Where(h => !World.Outsider(h.Id)))
-        {
-            var party = FactionSystem.Of(w, h.Id); string? vote = null;
-            if (nominees.Any(n => n.houseId == h.Id)) vote = h.Id;
-            else if (PledgedTo(w, h.Id) is { } pledged && nominees.Any(n => n.houseId == pledged)) vote = pledged;   // a pledge of its seats, kept
-            else if (h.PatronId.Length > 0 && nominees.Any(n => n.houseId == h.PatronId)) vote = h.PatronId;   // a client votes for the patron, whatever the party says
-            else if (party != null) vote = nominees.FirstOrDefault(n => n.partyId == party.Id).houseId;
-            if (vote == null && nominees.Count > 0)
-            {
-                var head = Economy.HeadOf(w, h);
-                vote = nominees.OrderByDescending(n => head != null && w.House(n.houseId) is { } nh && Economy.HeadOf(w, nh) is { } nhead ? w.GetRelationship(head.Id, nhead.Id)?.Disposition ?? 0 : 0).ThenByDescending(n => weight(n.houseId)).ThenBy(n => n.houseId, StringComparer.Ordinal).First().houseId;
-            }
-            if (vote != null) tally[vote] = tally.GetValueOrDefault(vote) + weight(h.Id);
-        }
-        foreach (var n in nominees) tally[n.houseId] = tally.GetValueOrDefault(n.houseId) + w.Counter(OrderSystem.CanvassKey(n.houseId)) - LadderSystem.TaintCost(w, n.houseId, "consul") + LifeSystem.TieVotes(w, n.houseId) + (w.Protagonist is { Alive: true } me && me.HouseId == n.houseId ? LadderSystem.AttendanceVotes(w, me) : 0);   // coin spent on the voters in the nominee's name; and what a scandal in office costs the house (docs/LADDER.md)
+            if (VoteOf(w, weight, nominees, who, h).vote is { } vote) tally[vote] = tally.GetValueOrDefault(vote) + weight(h.Id);
+        foreach (var n in nominees) tally[n.houseId] = tally.GetValueOrDefault(n.houseId) + (who.GetValueOrDefault(n.houseId) is { } c ? LadderSystem.Merit(c) : 0)   // the candidate's own merit, as at the ladder's count
+            + w.Counter(OrderSystem.CanvassKey(n.houseId)) - LadderSystem.TaintCost(w, n.houseId, "consul") + LifeSystem.TieVotes(w, n.houseId) + (w.Protagonist is { Alive: true } me && me.HouseId == n.houseId ? LadderSystem.AttendanceVotes(w, me) : 0);   // coin spent on the voters in the nominee's name; and what a scandal in office costs the house (docs/LADDER.md)
         foreach (var n in nominees) tally[n.houseId] = Math.Max(0, tally[n.houseId]);   // never fewer than none (the playtest of 2026-12, W31)
         return tally;
     }

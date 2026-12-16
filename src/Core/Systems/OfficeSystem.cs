@@ -27,18 +27,32 @@ public static class OfficeSystem
     public static string Wants(OfficeCatalog offices, OfficeDef def, World? w = null)
     {
         var parts = new List<string>();
-        if (def.MinAge > 0) parts.Add($"{(w != null && def.Elected ? SenateActs.AgeFor(w, def.MinAge) : def.MinAge)} or older");
+        int age = w != null && def.Elected ? SenateActs.AgeFor(w, def.MinAge) : def.MinAge;
+        if (def.MinAge > 0) parts.Add($"{age} or older");
         if (def.MinRank > 0) parts.Add(def.Track.Length > 0 ? $"of rank {def.MinRank} or higher in {def.Track}" : $"of rank {def.MinRank} or higher in a service");
-        if (def.Requires.Length > 0) parts.Add($"to have been {(offices.Def(def.Requires)?.Name ?? def.Requires).ToLowerInvariant()}");
-        return parts.Count == 0 ? "anyone of the house" : string.Join(", ", parts);
+        string req = def.Requires.Length > 0 ? (offices.Rung(def.Requires)?.Name ?? offices.Def(def.Requires)?.Name ?? def.Requires).ToLowerInvariant() : "";
+        if (req.Length > 0) parts.Add($"to have been {req}");
+        string said = parts.Count == 0 ? "anyone of the house" : string.Join(", ", parts);
+        // one of great merit stands sooner, and without the rung below (docs/LADDER.md, "Merit, and the abler candidate")
+        if (def.Elected && (def.MinAge > 0 || req.Length > 0))
+            said += $"; or, of merit {LadderSystem.GreatMerit} or more, " + string.Join(" and ", new[] { def.MinAge > 0 ? $"{Math.Max(SenateActs.YoungestOffice, age - LadderSystem.GreatYounger)} or older" : "", req.Length > 0 ? $"without having been {req}" : "" }.Where(x => x.Length > 0));
+        return said;
     }
+
+    /// <summary>The age an office asks of this person: for an elected office the law's (<see cref="SenateActs.AgeFor"/>), and
+    /// <see cref="LadderSystem.GreatYounger"/> years less of one of great merit (<see cref="LadderSystem.Great"/>), never under the youngest
+    /// any office is held at.</summary>
+    public static int AgeAsked(World w, OfficeDef def, Character c) =>
+        def.MinAge <= 0 || !def.Elected ? def.MinAge : Math.Max(SenateActs.YoungestOffice, SenateActs.AgeFor(w, def.MinAge) - (LadderSystem.Great(c) ? LadderSystem.GreatYounger : 0));
+    /// <summary>Whether this person has the rung an office asks: held it, or, for an elected office, of great merit, who need not have.</summary>
+    public static bool HasRung(OfficeDef def, Character c) => def.Requires.Length == 0 || c.Cursus.Contains(def.Requires) || def.Elected && LadderSystem.Great(c);
     /// <summary>Who of a house would hold the office. The player is one person: when the head of the player's house is
     /// qualified it is the head who stands, whatever a relative's rank; otherwise the highest in rank who is. For an elected office, nobody
     /// who commands a fleet away from the capital without the Senate's leave to stand in absence (<see cref="TriumphSystem.MayStand"/>),
     /// unless <paramref name="evenAway"/>.</summary>
     public static Character? Candidate(World w, OfficeDef def, string houseId, bool evenAway = false) =>
         w.LivingCharacters().Where(c => c.HouseId == houseId && (def.Track.Length == 0 || c.CareerTrack == def.Track) && c.CareerRank >= def.MinRank
-                && c.Age >= (def.Elected ? SenateActs.AgeFor(w, def.MinAge) : def.MinAge) && (def.Requires.Length == 0 || c.Cursus.Contains(def.Requires))   // the ladder: an age, and a rung already held (docs/LADDER.md)
+                && c.Age >= AgeAsked(w, def, c) && HasRung(def, c)   // the ladder: an age, and a rung already held, but less of one of great merit (docs/LADDER.md)
                 && w.Counter(LadderSystem.BarredKey(c.Id)) <= w.Turn && (!def.Elected || evenAway || TriumphSystem.MayStand(w, c)) && !ChargeSystem.Abroad(w, c)
                 && (!def.Elected || w.Counter(ChargeSystem.CourtBarKey(c.Id)) <= w.Turn)   // one a court convicted is not elected to the chair that commands the office hulls while the bar runs (round 2, F-09)
                 && (!def.Elected || !w.Counts.Any(r => r.Turn == w.Turn && r.CharacterId == c.Id)))   // one who stood at this year's count of the ladder does not stand for consul as well (persona playtest, round 2, D-03: "elected both Junior Consul and praetor")   // nor one in exile (docs/LADDER.md, "A charge against the powerful")   // one removed from office for taking money holds no office of the Reach until the bar is out (docs/PLAYTHROUGH.md: a convicted man was elected consul, a banned man commissioned)

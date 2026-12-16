@@ -173,7 +173,8 @@ public static partial class LadderSystem
     public const int DoorsVotes = 2, CoinVotes = 3, GraceVotes = 2;
     public static int ReportVotes(Character c) => (c.Flags.Contains(DoorsChar) ? DoorsVotes : 0) + (c.Flags.Contains(CoinChar) ? CoinVotes : 0) + (c.Flags.Contains(GraceChar) ? GraceVotes : 0);
 
-    /// <summary>The count: each house's weight to a candidate, and each candidate's own merit, backing and canvass.</summary>
+    /// <summary>The count: each house's weight to a candidate (its own, its patron's, its bench's, the one its head likes best, or, bound only
+    /// by its bench or its liking, one much the abler: <see cref="AblerThan"/>), and each candidate's own merit, backing and canvass.</summary>
     public static Dictionary<string, int> Tally(World w, OfficeCatalog offices, RungDef rung, List<Character> candidates, Func<string, int> weight)
     {
         var tally = candidates.ToDictionary(c => c.Id, c => Merit(c) + TrustVotes(w, c, rung.Id) + LifeSystem.TieVotes(w, c.HouseId) + AttendanceVotes(w, c) + (w.Candidacies.FirstOrDefault(cd => cd.CharacterId == c.Id && cd.RungId == rung.Id)?.Backing ?? 0) + w.Counter(OrderSystem.CanvassKey(c.HouseId))
@@ -184,9 +185,15 @@ public static partial class LadderSystem
             var party = FactionSystem.Of(w, h.Id); var head = Economy.HeadOf(w, h);
             int Liking(Character c) => head != null && w.House(c.HouseId) is { } ch && Economy.HeadOf(w, ch) is { } chead ? w.GetRelationship(head.Id, chead.Id)?.Disposition ?? 0 : 0;
             var vote = candidates.Where(c => c.HouseId == h.Id).OrderByDescending(Merit).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault()
-                ?? (h.PatronId.Length > 0 ? candidates.Where(c => c.HouseId == h.PatronId).OrderByDescending(Merit).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault() : null)
-                ?? (party != null ? candidates.Where(c => party.Members.Contains(c.HouseId)).OrderByDescending(Merit).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault() : null)
-                ?? candidates.OrderByDescending(Liking).ThenByDescending(Merit).ThenBy(c => c.Id, StringComparer.Ordinal).First();
+                ?? (h.PatronId.Length > 0 ? candidates.Where(c => c.HouseId == h.PatronId).OrderByDescending(Merit).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault() : null);
+            if (vote == null)
+            {
+                // bound only by its bench (not leading it) or by liking, a house goes to one much the abler (docs/LADDER.md, "Merit, and the abler candidate")
+                var bound = (party != null ? candidates.Where(c => party.Members.Contains(c.HouseId)).OrderByDescending(Merit).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault() : null)
+                    ?? candidates.OrderByDescending(Liking).ThenByDescending(Merit).ThenBy(c => c.Id, StringComparer.Ordinal).First();
+                bool leads = party != null && party.LeaderHouseId == h.Id && party.Members.Contains(bound.HouseId);
+                vote = (leads ? null : AblerThan(w, h, bound, candidates)) ?? bound;
+            }
             tally[vote.Id] += weight(h.Id);
         }
         // a candidate a scandal costs more votes than they had is counted none, never fewer (the playtest of 2026-12, W31: "−4")
@@ -266,7 +273,7 @@ public static partial class LadderSystem
         if (head?.Alive != true || who?.Alive != true || who.HouseId != head.HouseId) return "not of your house";
         if (who.Id != head.Id) return $"whether {Pronoun.He(who)} {Pronoun.Verb(who, "stand", "stands")} is {Pronoun.His(who)} own affair";
         if (w.Candidacies.Any(c => c.CharacterId == who.Id)) return "you are standing already";
-        return Bar(w, offices, who, offices.Rung(rungId));
+        return Bar(w, offices, who, offices.Rung(rungId)) ?? ConsulClash(w, offices, who);   // one stands at one count a year (LadderSystem.Merit.cs)
     }
     public static void Stand(World w, OfficeCatalog offices, Character who, string rungId)
     {

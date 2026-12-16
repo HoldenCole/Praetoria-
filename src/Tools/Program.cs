@@ -73,6 +73,7 @@ try
         "gold"     => GoldProbe.Run(opts),
         "events"   => EventsAudit.Run(opts),
         "senate"   => SenateProbe.Run(opts),
+        "rise"     => RiseProbe.Run(opts),
         "fuel"     => FuelProbe.Run(opts),
         "battles"  => BattlesProbe.Run(opts),
         "purses"   => PursesProbe.Run(opts),

@@ -247,7 +247,8 @@ public class AcademyTests
         Assert.True(AcademySystem.PrimusLaurels > AcademySystem.Laurels(first) && AcademySystem.Laurels(first) > AcademySystem.Laurels(ranks) && AcademySystem.Laurels(ranks) == AcademySystem.Laurels(honours) && AcademySystem.Laurels(new Character { Id = "n" }) == 0);
         // it is read: a name people have heard, a rung in an election, crews that will follow, and more hulls than the rank allows
         var same = new Character { Id = "same", CareerTrack = p.CareerTrack, CareerRank = p.CareerRank };
-        Assert.Equal(AcademySystem.Laurels(p) * AcademySystem.RenownPerLaurel, LifeSystem.Renown(p) - p.CareerRank * 5 - p.Life.Deeds.Sum(d => d.Kind is "primus" or "banner" or "laurel" or "honours" or "passed" ? 0 : 1));
+        // (the record is what is written or what is known of the life, whichever is the more: docs/LADDER.md, "Merit, and the abler candidate")
+        Assert.Equal(AcademySystem.Laurels(p) * AcademySystem.RenownPerLaurel, LifeSystem.Renown(p) - p.CareerRank * 5 - Math.Max(p.Life.Deeds.Sum(d => d.Kind is "primus" or "banner" or "laurel" or "honours" or "passed" ? 0 : 1), LifeSystem.Known(p)));
         Assert.True(LifeSystem.Renown(p) > LifeSystem.Renown(same));
         Assert.True(LadderSystem.Merit(p) - LadderSystem.Merit(new Character { Id = "m", CareerRank = p.CareerRank, Skills = new(p.Skills), Life = p.Life }) >= AcademySystem.Laurels(p));
         var fleets = new FleetSystem(Content.Fleets, Content.Holdings); p.CareerTrack = "military"; same.CareerTrack = "military";

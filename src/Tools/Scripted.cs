@@ -28,6 +28,7 @@ internal static class Scripted
         public Func<ICommand, string, bool> Never = (_, _) => false;
         public Milestone[] Milestones = Array.Empty<Milestone>();
         public string[] Prefers = Array.Empty<string>();   // words in a choice's id this player would pick
+        public bool Amends;   // offered a visit to whoever thinks worst of the player (AmendsOffers)
     }
 
     /// <summary>What one run of one road found.</summary>
@@ -171,6 +172,34 @@ internal static class Scripted
         },
     };
 
+    /// <summary>The climber (the rise probe, 2026-12-15): one who wants the consulship as fast as the rules and their merit allow. Stands for
+    /// consul whenever the house may, and for the highest rung of the ladder it may (praetor before quaestor; never the aedileship, which is
+    /// a rung out of the way), sits a bench and does the year's duty, and buys no votes, so that no court bars it.</summary>
+    private static readonly Road Climber = new()
+    {
+        Id = "climber", Aim = "rise by the ladder to the consulship as fast as merit allows", Amends = true,
+        Wants = new[]
+        {
+            new Step("stand for consul", (c, _, _) => c is StandForConsulCommand),
+            new Step("stand for the ladder", (c, d, w) => c is LadderCommand && Starts(d, "stand " + w.ProtagonistId + " "),
+                Score: (_, d, _, _) => d.EndsWith(" praetor", StringComparison.Ordinal) ? 3 : d.EndsWith(" quaestor", StringComparison.Ordinal) ? 2 : 0),
+            new Step("do the year's duty", (c, _, _) => c is DutyCommand or CommitteeCommand),
+            new Step("enrol in the Senate", (c, _, _) => c is EnrollCommand),
+            new Step("join a bench", (c, _, _) => c is JoinFactionCommand),
+            new Step("vote", (c, _, _) => c is VoteCommand),
+            new Step("seek a mentor", (c, d, _) => c is MentorCommand && Starts(d, "seek")),
+            new Step("mend a quarrel", (c, _, _) => c is SeekAllyCommand),
+        },
+        Never = (c, d) => NoBreakaway(c, d) || NoMarch(c, d) || NoThrone(c, d) || c is DeclareWarCommand || c is LeaveFactionCommand || c is CanvassCommand
+            || c is AmbitionCommand && Starts(d, AmbitionCommand.Refuse) || c is MentorCommand && Starts(d, "leave"),
+        Prefers = new[] { "accept", "thank", "approve", "good_wishes", "agree", "grant", "welcome", "pay", "stand" },
+        Milestones = new[]
+        {
+            new Milestone("one of the house holds a magistracy", (w, _) => MyHouse(w, out var h) && w.Magistrates.Any(m => w.Char(m.CharacterId)?.HouseId == h.Id)),
+            new Milestone("the house holds the consulship", (w, _) => MyHouse(w, out var h) && w.Offices.Any(o => o.HouseId == h.Id && o.OfficeId.StartsWith("consul", StringComparison.Ordinal))),
+        },
+    };
+
     /// <summary>The upstart: a house nobody has heard of, with nothing, that wants to be a great one (docs/UPSTART.md). It tries every
     /// way up the game has, in the order a careful climber would: a seat, a patron, an income, a wife or a husband, land, rank, office.</summary>
     private static readonly Road Upstart = new()
@@ -235,7 +264,7 @@ internal static class Scripted
         return false;
     }
 
-    private static readonly Road[] Roads = { General, Seceder, Courtier, Upstart };
+    private static readonly Road[] Roads = { General, Seceder, Courtier, Upstart, Climber };
     /// <summary>The roads the nightly soak plays: the upstart has a command of its own (it starts from a character, not a scenario).</summary>
     private static readonly Road[] SoakRoads = { General, Seceder, Courtier };
     /// <summary>The last thing on a road: what "it got there" means in one line of the soak.</summary>
@@ -257,13 +286,24 @@ internal static class Scripted
         return Digits.Replace(names.ToString(), "N");
     }
 
-    private static List<(ICommand c, string d)> Offered(TurnController tc, World w, ContentDatabase content)
+    private static List<(ICommand c, string d)> Offered(TurnController tc, World w, ContentDatabase content, Road? road = null)
     {
         var seen = new HashSet<string>(StringComparer.Ordinal); var all = new List<(ICommand, string)>();
         foreach (var rng in new IRng[] { new Least(), new Turning(w.Turn), new Turning(w.Turn * 7 + 3) })
             foreach (var c in Qa.Candidates(tc, w, content, rng)) { string d = c.Describe(); if (seen.Add(c.GetType().Name + "|" + d)) all.Add((c, d)); }
         foreach (var c in ServiceOffers(w, content)) { string d = c.Describe(); if (seen.Add(c.GetType().Name + "|" + d)) all.Add((c, d)); }
+        if (road?.Amends == true) foreach (var c in AmendsOffers(w)) { string d = c.Describe(); if (seen.Add(c.GetType().Name + "|" + d)) all.Add((c, d)); }
         return all;
+    }
+
+    /// <summary>A visit to the head who thinks worst of the player, where one thinks −20 or worse: what a careful player does about a
+    /// quarrel (the visit the person's card offers). The soak's own candidates do not offer it.</summary>
+    private static IEnumerable<ICommand> AmendsOffers(World w)
+    {
+        if (w.Protagonist is not { Alive: true } p) yield break;
+        foreach (var h in w.Houses.Values.Where(h => h.Id != p.HouseId && !World.Outsider(h.Id)).Select(h => Economy.HeadOf(w, h)).OfType<Character>()
+                     .Where(x => x.Alive && Opinion.Of(w, x, p) <= -20).OrderBy(x => Opinion.Of(w, x, p)).ThenBy(x => x.Id, StringComparer.Ordinal).Take(1))
+            yield return new SeekAllyCommand(p.Id, h.Id);
     }
 
     /// <summary>A command by service sought for the head and each grown member of the house who commands nothing, from every office-holder and every
@@ -282,7 +322,7 @@ internal static class Scripted
             or PledgeCommand or LeaveFactionCommand or SetSuccessionLawCommand or TakeLoanCommand or SueForPeaceCommand or RecallExpeditionCommand or ClientCommand
         || c is WealthCommand && (Starts(d, WealthCommand.Sell) || Starts(d, WealthCommand.Give) || Starts(d, WealthCommand.BreakEntail));
 
-    internal static Result Play(string contentRoot, ContentDatabase content, string roadId, string sid, ulong seed, int turns, Options o, Dictionary<string, int>? fired = null, Dictionary<string, int>? taken = null, HashSet<string>? flags = null, Praetoria.Core.Creation.CustomCharacter? custom = null)
+    internal static Result Play(string contentRoot, ContentDatabase content, string roadId, string sid, ulong seed, int turns, Options o, Dictionary<string, int>? fired = null, Dictionary<string, int>? taken = null, HashSet<string>? flags = null, Praetoria.Core.Creation.CustomCharacter? custom = null, Action<World>? setup = null, Action<World, TurnController>? after = null)
     {
         var road = Roads.First(r => r.Id == roadId); var res = new Result { Road = road.Id, Label = $"{sid} seed {seed}" };
         if (custom != null) sid = Praetoria.Core.Creation.CharacterWorkshop.BaseFor(custom);
@@ -291,6 +331,7 @@ internal static class Scripted
         if (custom != null) Praetoria.Core.Creation.CharacterWorkshop.Apply(w, content, custom);
         var tc = new TurnController(w, content); var decisions = new SplitMix64Rng(seed * 104729 + 31);
         if (custom != null) Praetoria.Core.Creation.CharacterWorkshop.Finish(tc, custom);
+        setup?.Invoke(w);
         for (int t = 0; t < turns && !w.IsDynastyDead; t++)
         {
             var briefing = tc.BeginTurn(); if (flags != null) foreach (var f in w.WorldFlags) flags.Add(f);   // the flags as the events see them
@@ -307,7 +348,7 @@ internal static class Scripted
             {
                 if (done >= 6) break;
                 // the world moves with each command given, so what is offered is read again for each step
-                var wanted = Offered(tc, w, content).Where(x => !road.Never(x.c, x.d) && step.Match(x.c, x.d, w)).ToList();
+                var wanted = Offered(tc, w, content, road).Where(x => !road.Never(x.c, x.d) && step.Match(x.c, x.d, w)).ToList();
                 if (step.Score != null) wanted = wanted.Select(x => (x, s: step.Score(x.c, x.d, w, tc))).Where(x => x.s > 0).OrderByDescending(x => x.s).Select(x => x.x).ToList();
                 if (wanted.Count == 0) continue;
                 int landed = 0; string? first = null;
@@ -319,10 +360,11 @@ internal static class Scripted
                 if (landed == 0 && first != null) { if (!res.Refused.TryGetValue(step.Name, out var why)) res.Refused[step.Name] = why = new(); why[first] = why.GetValueOrDefault(first) + 1; }
             }
             // and one thing a house does anyway, so that it is kept as a house and not only driven down a road
-            var rest = Offered(tc, w, content).Where(x => !road.Never(x.c, x.d) && !Rash(x.c, x.d) && !road.Wants.Any(s => s.Match(x.c, x.d, w))).ToList();
+            var rest = Offered(tc, w, content, road).Where(x => !road.Never(x.c, x.d) && !Rash(x.c, x.d) && !road.Wants.Any(s => s.Match(x.c, x.d, w))).ToList();
             for (int tries = 0; tries < 3 && rest.Count > 0; tries++) { int i = decisions.NextInt(0, rest.Count); var c = rest[i].c; rest.RemoveAt(i); if (tc.Executor.TryExecute(c, ctx)) { Did(c); break; } }
             tc.EndTurn();
             foreach (var m in road.Milestones) if (!res.ReachedIn.ContainsKey(m.Name) && m.Reached(w, tc)) res.ReachedIn[m.Name] = w.Turn;
+            after?.Invoke(w, tc);
             if (MyHouse(w, out var mine)) res.Trace.Add((w.Turn, mine.Legitimacy, mine.Treasury.Credits, Praetoria.Core.Progression.Title.RankOf(mine.Title), w.Counter("generation") == 0 ? w.Protagonist?.CareerRank ?? 0 : -1));
         }
         res.Years = w.Turn; res.LineEnded = w.IsDynastyDead; res.World = w; res.Controller = tc; return res;

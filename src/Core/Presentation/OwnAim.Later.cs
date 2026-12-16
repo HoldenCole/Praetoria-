@@ -85,8 +85,10 @@ public static partial class OwnAim
                 bool held = w.Offices.Any(o => o.CharacterId == p.Id && o.OfficeId.StartsWith("consul", StringComparison.Ordinal)) || p.Flags.Any(f => f.StartsWith(AmbitionSystem.HeldPrefix + "consul", StringComparison.Ordinal));
                 if (held) return new Aim(wants, 100, true, "You have held the consulship.", "", "senate:offices");
                 int near = p.Cursus.Contains(LadderSystem.Praetor) ? 70 : p.Cursus.Contains(LadderSystem.Aedile) ? 45 : p.Cursus.Contains(LadderSystem.Quaestor) ? 25 : Math.Min(AmbitionSystem.SenateUnheard, p.CareerRank * 2 + p.Skill("oratory"));
-                string from = p.Cursus.Contains(LadderSystem.Praetor) ? "You have been praetor: the consulship is the next step." : p.Cursus.Contains(LadderSystem.Aedile) ? "You have been aedile; praetor comes before consul." : p.Cursus.Contains(LadderSystem.Quaestor) ? "You have been quaestor; aedile and praetor come before consul." : "You have held no office of the ladder yet.";
-                return new Aim(wants, near, false, $"{from} Quaestor counts 25, aedile 45, praetor 70; consul wins it.", "Stand for consul at the next election, or for the next office of the ladder: under Senate, Offices.", "senate:offices");
+                bool great = LadderSystem.Great(p) && !p.Cursus.Contains(LadderSystem.Praetor);   // one of great merit stands without the praetorship (docs/LADDER.md)
+                if (great) near = Math.Max(near, 70);
+                string from = great ? $"You are of great merit ({LadderSystem.Merit(p)}): you may stand for consul without having been praetor." : p.Cursus.Contains(LadderSystem.Praetor) ? "You have been praetor: the consulship is the next step." : p.Cursus.Contains(LadderSystem.Aedile) ? "You have been aedile; praetor comes before consul." : p.Cursus.Contains(LadderSystem.Quaestor) ? "You have been quaestor; aedile and praetor come before consul." : "You have held no office of the ladder yet.";
+                return new Aim(wants, near, false, $"{from} Quaestor counts 25, aedile 45, praetor (or great merit, {LadderSystem.GreatMerit}) 70; consul wins it.", "Stand for consul at the next election, or for the next office of the ladder: under Senate, Offices.", "senate:offices");
             }
             case MakeHouseFirst:
             {

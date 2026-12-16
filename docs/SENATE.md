@@ -493,7 +493,9 @@ Built 2026-12-06 for the persona playtest, round 2, area C (the Senate and its v
   house a censure you vote for names, each thinks the worse of you, with the deed in its book; a house that judges the vote by
   another rule already (patron, leader, overlord, a word, a favour, a threat) does not judge it twice.
 - **A censure weighs** (`CensureDoes`): carried, the house moves no motion and may not stand for consul for three years, its head
-  speaks two worse in the chamber, and its own bench keeps its distance from what it asks.
+  speaks two worse in the chamber, and its own bench keeps its distance from what it asks. A house whose head does not think −20 or
+  worse of the house named leans one against censuring it when its head is of great merit (45 or more: docs/LADDER.md, "Merit, and the
+  abler candidate").
 - **The leader's tools** (`SenateSystem.Bench.cs`, on the Chamber for the leader of a bench): **set the bench's line** on a motion
   (1 influence): a member within two of nought votes it (a line holds one harder than a lean, `LineHold`); the rest are named with
   their reason before it is set. A member that votes against the line is marked; one marked twice in five years may be **expelled**

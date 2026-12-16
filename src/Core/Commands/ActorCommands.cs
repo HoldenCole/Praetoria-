@@ -51,7 +51,9 @@ public sealed class NeedleRivalCommand : ICommand
         ctx.World.Char(_targetId) is { Alive: true } to && !Systems.ChargeSystem.Abroad(ctx.World, to) &&
         ctx.PoolsOf(ActorId).CanAfford(CostMap);
 
-    public const int TheyThink = 10, YouThink = 5;
+    /// <summary>What the one slighted thinks the worse of the slighter, each time. What the slighter thinks the worse of them is less for
+    /// each slight lately (<see cref="Systems.RegardDeeds.NeedleCost"/>).</summary>
+    public const int TheyThink = 10;
 
     /// <summary>The most slights the Reach deals one person in a year. Past it the others hold their tongues till next year (round 3: after a
     /// seizure, twenty houses each slighted the new Emperor in one year, and the chronicle was a page of insults).</summary>
@@ -67,7 +69,8 @@ public sealed class NeedleRivalCommand : ICommand
         w.WorldCounters[SlightedKey + _targetId] = w.Turn * 100 + SlightedThisYear(w, _targetId) + 1;
         var (deed, record) = Systems.RegardDeeds.SlightTold(w, by, to);   // kept with "you"; the chronicle's in the third person
         Systems.RegardBook.Move(w, _targetId, ActorId, -TheyThink, Systems.RegardBook.Slight, ActorId, deed);
-        Systems.RegardBook.Move(w, ActorId, _targetId, -YouThink, Systems.RegardBook.Slight, ActorId, deed);
+        Systems.RegardBook.Move(w, ActorId, _targetId, -Systems.RegardDeeds.NeedleCost(w, ActorId, _targetId), Systems.RegardBook.Slight, ActorId, deed);   // the less for each lately
+        Systems.RegardDeeds.Needled(w, ActorId, _targetId);
         if (Systems.RegardDeeds.Ours(w, by, to)) w.Log(record);
     }
 }
