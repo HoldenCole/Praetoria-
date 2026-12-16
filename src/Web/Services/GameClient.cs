@@ -181,7 +181,7 @@ public sealed class GameClient
     }
     /// <summary>A marriage by treaty is made at once, with no courtship and no terms.</summary>
     public void AskTreatyMarriage(string label, ICommand command) =>
-        Ask("Marry by treaty?", label + ". The other family is asked today, as it would be on the first day of a courtship, and has said it would agree. The marriage is made at once on custom's terms: the customary dowry, and the children's name as custom gives it. One of your house who does not want the match will hold it against you, as in any marriage arranged for them. To offer other terms, or to bring round a family that would refuse, arrange the match in Dynasty, under Marriages."
+        Ask("Marry by treaty?", label + ". The other family is asked today, as it would be on the first day of a courtship, and has said it would agree. The marriage is made at once on custom's terms: the customary dowry, and the children to carry the name custom gives them" + (command is ProposeMarriageCommand nm && World?.Char(nm.SuitorId) is { } ours0 && World.Char(nm.TargetId) is { } theirs0 ? ": " + CourtshipSystem.HouseSaid(World.House(CourtshipSystem.DefaultNameHouse(World, ours0, theirs0))) + "'s" : "") + ". One of your house who does not want the match will hold it against you, as in any marriage arranged for them. To offer other terms, or to bring round a family that would refuse, arrange the match in Dynasty, under Marriages."
             + (command is ProposeMarriageCommand pm && World?.Char(pm.TargetId) is { } theirs ? HousePacts.MarriageSays(World, theirs) : ""), "Make the marriage", () => Execute(command));   // what the marriage binds (round 2, E-11)
     public void AskAccident(string label, ICommand command)
     {

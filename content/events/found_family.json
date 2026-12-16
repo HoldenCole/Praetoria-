@@ -61,7 +61,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} took {child.name} into the house. Nobody had asked {self.him} to, which was rather the point."
+              "text": "Nobody had asked {self.name} to take {child.him} in, which was rather the point."
             }
           ]
         },

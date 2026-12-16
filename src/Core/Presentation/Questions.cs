@@ -567,7 +567,7 @@ public static class Questions
             {
                 Key = Suitor + ":" + s.Id, Kind = Suitor, Title = you ? "A Suitor for Your Hand" : "A Suitor for " + First(kin), Scene = "feast", Due = due,
                 Body = SuitorSays(w, s, me, suitor, kin, you) + $"{again}{wish}\n"
-                     + $"On custom's terms: the customary dowry{(dowry > 0 ? " of " + CourtshipSystem.DowryOffer(w, s, CourtshipSystem.Customary) : "")}, and the children's name as custom gives it. Other terms can be set in Dynasty, under Marriages.",
+                     + $"On custom's terms: the customary dowry{(dowry > 0 ? " of " + CourtshipSystem.DowryOffer(w, s, CourtshipSystem.Customary) : "")}, and the children to carry the name of {CourtshipSystem.HouseSaid(w.House(CourtshipSystem.DefaultNameHouse(w, kin, suitor)))}, as custom gives it. Other terms can be set in Dynasty, under Marriages.",   // whose name, said (the Old Lion playthrough: a daughter and heir matched "on custom's terms" with the name unsaid)
                 // the house's figures stand under the prose, not in it (the persona loop, round 3: "of a Proconsul house with a legitimacy of 76")
                 Facts = (sh != null ? $"{sh.Name}: {Progression.Title.StyleOf(sh.Title, w.Era)}, legitimacy {sh.Legitimacy}. {First(suitor)} is {suitor.Age}.\n" : "") + (ok ? "On custom's terms, they will agree." : "On custom's terms: " + why + "."),
                 Lapse = $"Left unanswered by the end of {YearSays(due, w.Turn)}, the suit is withdrawn, and {sh?.Name ?? "their house"} thinks the worse of you for it.",
@@ -655,7 +655,7 @@ public static class Questions
             {
                 Key = Leave + ":" + s.Id, Kind = Leave, Title = First(kin) + " Asks Your Leave to Marry", Scene = "family", Due = due,
                 Body = $"{Cap(Kinship.Said(w, kin))} wants to marry {t.Name} of {th?.Name ?? "another house"}, and has asked for your leave. {First(t)} {(s.Favour >= CourtshipSystem.LoveAt ? "is arguing for the match at home" : "is not yet won")}.\n"
-                     + $"With your leave the match is put to {th?.Name ?? "the other family"} on the terms you give: the customary dowry, none, or a rich one, and the children's name as custom gives it. "
+                     + $"With your leave the match is put to {th?.Name ?? "the other family"} on the terms you give: the customary dowry, none, or a rich one, and whose name the children carry, which custom gives to {CourtshipSystem.HouseSaid(w.House(CourtshipSystem.DefaultNameHouse(w, kin, t)))}. "
                      // the dowry's own sentence, so what the bride's house can raise of it is not read as the other terms (the Risen Officer run)
                      + (dowry > 0 && CourtshipSystem.DowryOffer(w, s, CourtshipSystem.Customary) is { Length: > 0 } customary ? $"The customary dowry is {customary}." : "Custom asks no dowry of this match."),
                 Facts = (ok ? "Asked now, on custom's terms, they will agree." : "Asked now, on custom's terms, " + why + ".") + Persuade(w, s, th, ok) + HousePacts.MarriageSays(w, t),   // what the marriage binds (round 2, E-11)

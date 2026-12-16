@@ -63,6 +63,7 @@ public sealed class ProposeMarriageCommand : ICommand
     private readonly Progression.TitleCatalog? _titles; private readonly string _dowry, _childrenTo;
     /// <summary>The one of the other house asked for (round 2, E-11: the confirm says what the marriage binds).</summary>
     public string TargetId => _targetId;
+    public string SuitorId => _suitorId;
     public ProposeMarriageCommand(string actorId, string suitorId, string targetId, Progression.TitleCatalog? titles = null, string dowry = CourtshipSystem.Customary, string childrenTo = "")
     { ActorId = actorId; _suitorId = suitorId; _targetId = targetId; _titles = titles; _dowry = dowry; _childrenTo = childrenTo; }
     /// <summary>Is this the player's own house proposing for one of its own to someone of another house?</summary>
