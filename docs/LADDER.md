@@ -1439,3 +1439,22 @@ Built 2026-12-11 for the persona playtest, round 3 (the Senate, votes, the court
   the court's officers, none left to lay down, or arms taken up against the Senate (`ChargeSystem.Answered`).
 - **Verdict cards** for a charge proved or let go, the player's or against the player's own, say the trial as it stood (the odds, both
   sides' law and oratory), what was lost, the fine and the legitimacy; they close from their own pools (`MomentWords`).
+
+## Envy (2026-12-16)
+
+The persona playtest, round 5: every player piled up 30,000 to 129,000 credits, and no house minded. Now wealth is noticed
+(`Opposition.Envy`, `Opposition.EnvySays`).
+
+- A treasury is envied when it holds `EnvyFloor` (250 units, 25,000 credits) or more and `EnvyRatio` (half as much again) or more
+  of the richest other house of the Reach whose head lives.
+- Once a year, after the houses that hate you or that you provoked have acted, one roll for the whole Reach: `ChanceEnvy` 15 in a
+  hundred, five more for each time over the next house's treasury past the first half, to `ChanceEnvyMost` 40. The draw is a hash
+  of your house and the year.
+- On it, the coldest house whose head thinks `EnvyRegard` (20) or less of you, and which has not acted this year, acts, in an order
+  drawn by a hash: an embargo (the motion `embargo`, eight years), the breaking of the greatest company you control that is not
+  chartered (`breakup`), or a suit. A motion is moved only where the house may propose, has nothing else before the Senate, has not
+  moved it against you in ten years, and none of the kind against you waits. A friend (above 20) never acts from envy.
+- It counts toward `MostAYear` (two acts of the opposition a year) and is told with its cause: "Your treasury holds 30,000 credits,
+  six times what the next house holds, and Tullus has been saying so in the chamber. The Senate votes on it next session."
+- `Opposition.EnvyActs` counts them for the soak. Tests: tests/EnvyTests.cs.
+

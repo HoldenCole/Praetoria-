@@ -48,6 +48,11 @@ Asked for by the Paradox veteran and the political player as their first change.
 - "Master the Senate" and its like take years.
 - Wealth brings envy: the richest house draws embargoes, a Breaking of a Company, suits.
 
+Built first (2026-12-16): envy (docs/LADDER.md, "Envy"). A treasury of 25,000 credits or more that holds half as much again as the
+next house's draws one roll a year for the Reach, at 15 in 100 and more the further ahead it stands, to 40; the coldest house whose
+head thinks 20 or less of you moves an embargo, the breaking of a company you control, or a suit, and says why: "Your treasury holds
+30,000 credits, six times what the next house holds, and Tullus has been saying so in the chamber."
+
 ## 3. Wars that end in battles
 
 Asked for by the war gamer, the economic player and the science fiction reader; the family player asked for war to be learnable.

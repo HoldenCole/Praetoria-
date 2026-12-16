@@ -21,7 +21,14 @@ public static class Opposition
     public const int ChanceBase = 12, ChancePerHate = 3, ChanceProvoked = 20, ChanceTemper = 10, ChanceMeans = 5, MeansAt = 60, ChanceMost = 60;
     // the long reply: one year in this many, and surely in its last year
     public const int ReplyOneIn = 4;
-    public const string Censure = "censure", Charge = "charge", Suit = "suit", Client = "client", Scheme = "scheme";
+    public const string Censure = "censure", Charge = "charge", Suit = "suit", Client = "client", Scheme = "scheme", Embargo = "embargo", Breakup = "breakup";
+    /// <summary>Envy (docs/ALIVE_PLAN.md, item 2: "Wealth brings envy"; the persona playtest, round 5: 30,000 to 129,000 credits piled up in
+    /// every game, and nobody minded). A treasury of <see cref="EnvyFloor"/> or more that is <see cref="EnvyRatio"/> times the next house's
+    /// draws the houses whose heads think <see cref="EnvyRegard"/> or less of the player: they may move an embargo, the breaking of a company
+    /// the house controls, or a suit. One roll a year for the whole Reach, at <see cref="ChanceEnvy"/> in a hundred and more the further ahead
+    /// the treasury stands, to <see cref="ChanceEnvyMost"/>; the coldest of those houses acts on it.</summary>
+    public const int EnvyFloor = 250, EnvyRegard = 20, ChanceEnvy = 15, ChanceEnvyMost = 40;
+    public const double EnvyRatio = 1.5;
     private const string FromKey = "opposition_from", ActsKey = "opposition_acts", ReplyOfFlag = "long_reply_of:";
 
     /// <summary>The acts against the player's house by the opposition so far (for the soak and the tests).</summary>
@@ -33,7 +40,7 @@ public static class Opposition
         if (!w.WorldCounters.ContainsKey(FromKey)) w.WorldCounters[FromKey] = w.Turn + FirstYears;
         Inherit(w);
         if (w.Turn < w.Counter(FromKey)) return;
-        int done = 0;
+        int done = 0; double? envy = Envy(w, mine); var envious = new List<(House h, Character head, int regard)>(); var acted = new HashSet<string>();
         foreach (var who in w.LivingCharacters().Where(c => c.Flags.Contains(LadderSystem.LongReplyChar)).OrderBy(c => c.Id, StringComparer.Ordinal).ToList())
         {
             if (done >= MostAYear) break;
@@ -44,11 +51,64 @@ public static class Opposition
             if (done >= MostAYear) break;
             if (Economy.HeadOf(w, h) is not { Alive: true } head || ChargeSystem.Abroad(w, head)) continue;
             int regard = Opinion.Of(w, head, me); string provoked = Provoked(w, head, me);
-            if (regard > HateAt && provoked.Length == 0) continue;
+            if (regard > HateAt && provoked.Length == 0) { if (regard <= EnvyRegard) envious.Add((h, head, regard)); continue; }
             if (Hash($"opposition:{h.Id}:{w.Turn}") % 100 >= (uint)Chance(w, h, head, regard, provoked)) continue;
-            if (Act(w, senate, offices, h, head, me, mine, provoked, Grudge(w, h, head, me), "")) done++;
+            if (Act(w, senate, offices, h, head, me, mine, provoked, Grudge(w, h, head, me), "")) { done++; acted.Add(h.Id); }
         }
+        // envy: one roll a year for the Reach, and the coldest of the houses that did not act already acts on it
+        if (done >= MostAYear || envy is not { } ahead || Hash($"opposition_envy:{mine.Id}:{w.Turn}") % 100 >= (uint)EnvyChance(ahead)) return;
+        foreach (var (h, head, _) in envious.Where(e => !acted.Contains(e.h.Id)).OrderBy(e => e.regard).ThenBy(e => e.h.Id, StringComparer.Ordinal))
+            if (Envious(w, senate, offices, h, head, me, mine, ahead)) return;
     }
+
+    /// <summary>How many times the next house's treasury the player's holds, where it is enough to be envied (<see cref="EnvyFloor"/> and
+    /// <see cref="EnvyRatio"/>); null where it is not.</summary>
+    public static double? Envy(World w, House mine)
+    {
+        long ours = mine.Treasury.Credits; if (ours < EnvyFloor) return null;
+        long next = w.Houses.Values.Where(h => h.Id != mine.Id && !World.Outsider(h.Id) && PolitySystem.InReach(w, h.Id) && Economy.HeadOf(w, h) is { Alive: true }).Select(h => h.Treasury.Credits).DefaultIfEmpty(0).Max();
+        double ratio = next <= 0 ? 9 : (double)ours / next;
+        return ratio >= EnvyRatio ? ratio : null;
+    }
+    /// <summary>The chance in a hundred that envy acts this year: <see cref="ChanceEnvy"/>, and five more for each time over the next
+    /// house's treasury past the first half, to <see cref="ChanceEnvyMost"/>.</summary>
+    public static int EnvyChance(double ahead) => Math.Clamp(ChanceEnvy + (int)((ahead - EnvyRatio) * 5), ChanceEnvy, ChanceEnvyMost);
+    /// <summary>What envy says, in a sentence: the treasury, how far ahead, and who has been saying so.</summary>
+    public static string EnvySays(House mine, Character head, double ahead) =>
+        $"Your treasury holds {Money.Credits(mine.Treasury.Credits)}, {(ahead >= 2 ? $"{Counted.Word((int)Math.Floor(ahead))} times" : "half as much again as")} {(ahead >= 2 ? "what the next house holds" : "the next house's")}, and {head.Name} has been saying so in the chamber.";
+
+    /// <summary>One envious act against the player's house: an embargo, the breaking of a company it controls, or a suit, in an order drawn by
+    /// a hash of the house and the year. True if it did one.</summary>
+    private static bool Envious(World w, SenateSystem senate, OfficeCatalog offices, House h, Character head, Character me, House mine, double ahead)
+    {
+        string why = EnvySays(mine, head, ahead);
+        var order = new List<string> { Embargo, Breakup, Suit };
+        int turn = (int)(Hash($"opposition_envy_pick:{h.Id}:{w.Turn}") % (uint)order.Count);
+        foreach (var what in order.Skip(turn).Concat(order.Take(turn)))
+        {
+            bool ok = what switch
+            {
+                Embargo => CanMove(w, senate, h, Embargo, mine.Id) && !SenateSystem.Embargoed(w, mine.Id),
+                Breakup => CanMove(w, senate, h, Breakup, mine.Id) && CompanySystem.ControlledBy(w, mine.Id).Any(c => !c.Chartered),
+                _ => LadderSystem.Active(w, offices),
+            };
+            if (!ok) continue;
+            if (what == Suit) { if (SuitAgainst(w, head, h, mine, why) == null) continue; }
+            else
+            {
+                senate.Add(w, h.Id, what, mine.Id);
+                w.Tell("warn", what == Embargo
+                    ? $"{h.Name} moves that the Senate close the exchanges of the Reach to your house for eight years. {why} The Senate votes on it next session."
+                    : $"{h.Name} moves that the Senate break up the company your house controls. {why} The Senate votes on it next session.", "senate:chamber", h.Id);
+            }
+            w.WorldCounters[ActsKey] = Acts(w) + 1; w.WorldCounters[$"{ActsKey}:{what}"] = w.Counter($"{ActsKey}:{what}") + 1; w.WorldCounters[EnvyKey] = w.Counter(EnvyKey) + 1;
+            return true;
+        }
+        return false;
+    }
+    private const string EnvyKey = "opposition_envy";
+    /// <summary>The envious acts against the player's house so far (for the soak and the tests).</summary>
+    public static int EnvyActs(World w) => w.Counter(EnvyKey);
 
     /// <summary>The chance in a hundred the house acts this year.</summary>
     public static int Chance(World w, House h, Character head, int regard, string provoked)
@@ -119,6 +179,13 @@ public static class Opposition
         }
         return false;
     }
+
+    /// <summary>Whether the house may move a motion of this kind against the target now: the motion exists, the house may propose, it has
+    /// not moved it lately, it has nothing else before the Senate, the docket has room, and no motion of the kind against the target waits.</summary>
+    private static bool CanMove(World w, SenateSystem senate, House h, string kind, string targetId) =>
+        senate.Motions.Def(kind) != null && senate.MayPropose(w, h.Id) && !SenateSystem.Stale(w, h.Id, kind, targetId)
+        && !w.Motions.Any(m => m.Open && m.ProposerHouseId == h.Id) && SenateSystem.Docket(w).Count() <= SenateSystem.DocketSize
+        && !w.Motions.Any(m => m.Open && m.Kind == kind && m.TargetId == targetId);
 
     private static bool CanCensure(World w, SenateSystem senate, House h, string targetId) =>
         senate.Motions.Def("censure") != null && senate.MayPropose(w, h.Id) && !SenateSystem.Stale(w, h.Id, "censure", targetId)
