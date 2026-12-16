@@ -113,6 +113,8 @@ public static class Marks
         ["grudge_against_you"] = "Holds a grudge against you.",
         ["quarrel_with_you"] = "Had words with you at a feast that were not taken back.",
         ["slighted"] = "Feels slighted by you, and has not forgotten it.",
+        ["table_promised"] = "Was promised at your table that the war would cost {his} family nothing.",   // the household at the head's table (TableSystem)
+        ["table_match_promised"] = "Was promised a match, and is waiting on it.",
         ["wary"] = "Watches your house warily since it grew in strength.",
         ["stood_together"] = "Was told to stand together with {his} kin, and did.",
         ["covered_for"] = "Was covered for when {he} failed at {his} post.",
@@ -241,6 +243,7 @@ public static class Marks
     /// <summary>Marks whose words read badly as their id does.</summary>
     private static readonly Dictionary<string, string> Phrases = new(StringComparer.Ordinal)
     {
+        ["table_promised"] = "promised their family's safety", ["table_match_promised"] = "promised a match",
         ["duel_masters_pupil"] = "the duel master's pupil", ["quarrel_first"] = "in a quarrel", ["quarrel_second"] = "in a quarrel", ["in_law"] = "an in-law",
     };
     /// <summary>An office of the Reach as a mark says it was held: "the Speaker's chair", "the senior consulship".</summary>
