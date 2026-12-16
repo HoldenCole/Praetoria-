@@ -111,6 +111,7 @@ public static class ReportFacts
             return $"{Nm(foe)} declared war on your house in year {war.Since}: {FleetSystem.DeclaredSays(w, war, mine)}."
                 + (war.Why.Length > 0 ? $" Why: {war.Why}." : "") + FleetSystem.PeaceBrokenSays(w, war) + ReachPeace.Says(w, war, sayNone: true)
                 + (terms.Count > 0 ? $" If you sued for peace today it would take: {string.Join(", or ", terms)}." : " It would take no peace you could offer today: the war must turn first.")
+                + Unarmed(w, content, mine, ours)
                 + " The war and its terms are under Military, on the deck.";
         }
         if (flags.Contains(LadderSystem.AbsentFlag))
@@ -238,5 +239,16 @@ public static class ReportFacts
             if (binding.TryGet(role.Name, out var id) && w.Funerals.LastOrDefault(f => f.PersonId == id) is { Lines.Count: > 0 } f)
                 return "What was said at the graveside: " + string.Join(" ", f.Lines);
         return "";
+    }
+
+    /// <summary>For a house at war with no hulls of its own, what it can do: the free company it could hire now, by name, hulls and the first
+    /// year's pay, or why none (the playthrough: a new man at war with none, and nothing on the card said what could be done).</summary>
+    private static string Unarmed(World w, ContentDatabase content, string mine, int ours)
+    {
+        if (ours > 0 || w.House(mine) is not { } house) return "";
+        if (Systems.SenateActs.CompaniesForbidden(w, mine)) return $" Your house has no hulls of its own, and {Systems.SenateActs.LawName(w, Systems.SenateActs.CompanyBan)} forbids hiring a free company.";
+        var (best, dearer) = Systems.FreeCompanySystem.ForWar(w, content.Companies, house);
+        if (best is { } b) return $" Your house has no hulls of its own; a free company can be hired for the war under Military, Fleets: {b.Def.Name}, {Counted.Hulls(Systems.FreeCompanySystem.Hulls(w, b.State))}, {Money.Credits(b.Cost)} for its first year.";
+        return dearer > 0 ? $" Your house has no hulls of its own, and the free companies that would serve it cost more than the treasury holds." : " Your house has no hulls of its own, and no free company will serve it now.";
     }
 }

@@ -847,6 +847,27 @@ public class PlaythroughFixTests
         Assert.False(w.HasFlag(FleetSystem.DeclaredOnMeFlag));
     }
     [Fact]
+    public void A_war_declared_on_a_house_with_no_hulls_says_the_free_company_it_could_hire()
+    {
+        // the playthrough: a new man at war with 0 hulls to 7, and nothing on the card said what could be done
+        var (w, tc, house, me, ctx) = Start("the_new_man"); tc.BeginTurn();
+        Assert.Equal(0, FleetSystem.StrengthOf(w, house.Id));
+        var foe = w.Houses.Values.Where(h => h.Id != house.Id && !World.Outsider(h.Id) && Economy.HeadOf(w, h) != null).OrderByDescending(h => FleetSystem.StrengthOf(w, h.Id)).First();
+        tc.Fleets.DeclareWar(w, foe.Id, house.Id);
+        var card = Content.Events.First(e => e.Id == "war_is_declared_on_you");
+        house.Treasury.Credits = 100_000;
+        var (best, _) = FreeCompanySystem.ForWar(w, Content.Companies, house);
+        Assert.True(best.HasValue); var b = best!.Value;
+        string facts = Praetoria.Core.Presentation.ReportFacts.For(w, card, Content);
+        Assert.Contains($"Your house has no hulls of its own; a free company can be hired for the war under Military, Fleets: {b.Def.Name}, ", facts);
+        Assert.Contains(Praetoria.Core.Money.Credits(b.Cost) + " for its first year", facts);
+        Assert.True(tc.Executor.TryExecute(new HireFreeCompanyCommand(me.Id, b.Def.Id, Content.Companies), ctx));   // the one named can be hired
+        // with too little in the treasury it says so; with hulls of its own it says nothing of companies
+        house.Treasury.Credits = 0; var (_, dearer) = FreeCompanySystem.ForWar(w, Content.Companies, house);
+        Assert.True(dearer > 0);
+        Assert.DoesNotContain("no hulls of its own", Praetoria.Core.Presentation.ReportFacts.For(w, card, Content));   // the company hired is hulls of its own now
+    }
+    [Fact]
     public void A_death_in_the_house_is_a_report_of_what_it_left_empty_and_what_passed()
     {
         // docs/PLAYTHROUGH.md, Medium: "a death report: who, how, what passes to whom, which posts are now empty"

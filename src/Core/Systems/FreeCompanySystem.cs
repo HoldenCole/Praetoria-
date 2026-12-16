@@ -176,6 +176,16 @@ public static class FreeCompanySystem
         return house.Treasury.Credits >= cost ? null : $"the first year is {Money.Credits(cost)}, and the house has {Money.Held(house.Treasury)}";
     }
 
+    /// <summary>The company this house could hire for its war now and pay for, the one with the most hulls for the price first, or null; and
+    /// how many would serve it but cost more than the treasury holds.</summary>
+    public static ((FreeCompanyDef Def, FreeCompany State, int Cost)? Best, int Dearer) ForWar(World w, FreeCompanyCatalog cat, House house)
+    {
+        var open = All(w, cat).Select(x => (x.Def, x.State, Cost: CostFor(w, x.Def, x.State), Why: Refusal(w, x.Def, x.State, house))).ToList();
+        var can = open.Where(x => x.Why == null).OrderByDescending(x => Hulls(w, x.State)).ThenBy(x => x.Cost).ThenBy(x => x.Def.Id, StringComparer.Ordinal).ToList();
+        int dearer = open.Count(x => x.Why != null && x.Why.StartsWith("the first year is", StringComparison.Ordinal));
+        return (can.Count > 0 ? (can[0].Def, can[0].State, can[0].Cost) : null, dearer);
+    }
+
     /// <summary>What a year of the company costs this house: its price while it waits, the bid that would take it while another house has it.</summary>
     public static int CostFor(World w, FreeCompanyDef d, FreeCompany c) => c.HiredBy.Length > 0 ? Math.Max(OutbidPrice(d, c) ?? 0, Price(w, d, c)) : Price(w, d, c);
 

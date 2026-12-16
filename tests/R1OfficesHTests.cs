@@ -343,16 +343,17 @@ public class R1OfficesHTests
         foreach (var c in w.LivingCharacters().Where(c => c.HouseId == them.Id)) { c.Skills["law"] = 1; c.Skills["oratory"] = 1; }
         var suit = Against(w, mine, them, judge, LadderSystem.Doubtful, rightIsMine: false, stake: 10);
         Assert.Equal("The law is doubtful. If anything it leans against you.", LadderSystem.LawFor(w, suit, mine.Id));
-        Assert.StartsWith("The law is doubtful, so a praetor who goes by it brings the two houses to terms: you pay", LadderSystem.RuledSays(w, suit, mine.Id));   // terms, not the whole (the playtest of 2026-12, politician I6)
+        Assert.StartsWith("So a praetor who goes by it brings the two houses to terms: you pay", LadderSystem.RuledSays(w, suit, mine.Id));   // terms, not the whole (the playtest of 2026-12, politician I6)
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(LadderSystem.LawFor(w, suit, mine.Id) + " " + LadderSystem.RuledSays(w, suit, mine.Id), "doubtful"));   // said once (the playthrough)
         var weak = Person(w, mine, "weak"); weak.Skills["law"] = 1; weak.Skills["oratory"] = 0;
         LadderSystem.SendPleader(w, me, suit, weak);
         Assert.EndsWith("Test weak pleads it with law and oratory 1; it would take 4 to turn it.", LadderSystem.LawFor(w, suit, mine.Id));
-        Assert.StartsWith("The law is doubtful, so a praetor who goes by it brings the two houses to terms: you pay", LadderSystem.RuledSays(w, suit, mine.Id));   // terms, not the whole (the playtest of 2026-12, politician I6)
+        Assert.StartsWith("So a praetor who goes by it brings the two houses to terms: you pay", LadderSystem.RuledSays(w, suit, mine.Id));   // terms, not the whole (the playtest of 2026-12, politician I6)
         var able = Person(w, mine, "able"); able.Skills["law"] = 5; able.Skills["oratory"] = 2;
         LadderSystem.SendPleader(w, me, suit, able);
         Assert.True(LadderSystem.PleaderTurns(w, suit, mine.Id));
         Assert.EndsWith("With Test able pleading (law and oratory 7 against 2), it turns your way at the hearing.", LadderSystem.LawFor(w, suit, mine.Id));
-        Assert.Equal($"The law is doubtful, so a praetor who goes by it brings the two houses to terms: {them.Name} pays you {LadderSystem.HalfSays(suit)} credits, with the law turned.", LadderSystem.RuledSays(w, suit, mine.Id));   // the pleader named once, in the sentence before (round 3); terms, not the whole (politician I6)
+        Assert.Equal($"So a praetor who goes by it brings the two houses to terms: {them.Name} pays you {LadderSystem.HalfSays(suit)} credits, with the law turned.", LadderSystem.RuledSays(w, suit, mine.Id));   // the pleader named once, in the sentence before (round 3); terms, not the whole (politician I6)
     }
 
     // ---------------- H-17: the richer house, named ----------------

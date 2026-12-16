@@ -723,6 +723,10 @@ no house.
 | Callow's Free Lances | Idris Callow (3, 2, 4) | 4 corvettes, 2 frigates | 800 | fickle | Drake Crossing |
 | The Salt Widows | Bryn Ashe (6, 2, 3) | 2 cruisers, 1 frigate | 1,000 | steady | Drydock Nine |
 
+- **Named where it is wanted** (2026-12-16, the playthrough: a new man at war with no hulls, and nothing on the card said what
+  could be done): the report of a war declared on a house with no hulls of its own names the company it could hire now and pay for,
+  the most hulls first, with its hulls and its first year's pay, or says that those that would serve cost more than the treasury
+  holds, or that a law forbids them (`FreeCompanySystem.ForWar`, `ReportFacts`).
 - **Hired while at war** (`HireFreeCompanyCommand`): the first year is paid at once, then each year at the start of the year. It
   becomes a fleet of the house (`Fleet.Company`) at its harbour, ready 90, and takes the house's orders like any fleet; its
   captain stands as its admiral in battle (`FreeCompanySystem.CaptainFactor`, the admiral's reckoning). It keeps and fuels

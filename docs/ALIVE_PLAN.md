@@ -115,7 +115,11 @@ Built first (2026-12-16):
   own line and the house's ventures in its system, counted in its payback, on the House window and the system panel alike
   (docs/BUILDINGS.md, "What it lifts"). Honest and small on a bare world: the lift is worth most around the house's ventures.
 - Late money pointed at: the Ledger's note on idle wealth names up to three things coin buys besides more coin, each with its price
-  and what it gives, and links to To spend on (docs/MONEY.md). Still open: sinks with the scale of a late treasury.
+  and what it gives, and links to To spend on (docs/MONEY.md).
+- Sinks with the scale of a late treasury (the persona round 5 found 30,000 to 129,000 idle): the To spend on tab now holds six
+  foundations at 12,000 each, two chains of beacons in every region at 10,000 and 15,000, a hall at 25,000, endowments up to
+  20,000 a time, a world renewed three times at 5,000, 8,000 and 11,000, a world bought at ten years of its yield, and the great
+  works; well over 200,000 of lasting things, each saying what it does before it is paid (docs/WEALTH.md, "To spend on, late").
 - Growth from a building, said where it is built: a building that lifts a world to thriving (75) says it draws people, a point
   more of growth a year (docs/BUILDINGS.md, "What it lifts"); the map's Prosperity overlay calls the same worlds thriving.
 - Defence felt in a war, said where it is built: a work of defence offered says what a siege of the world would then take
