@@ -114,6 +114,12 @@ public class FleetTests
         sys.Tick(w);
         Assert.Equal(2, w.Fleets.Values.Count(f => f.OwnerId == "vega"));
         Assert.Equal(2, w.Counter("ships_raised"));
+        // and when the fleet lies in that port again, the new squadron joins it (docs/ALIVE_PLAN.md, item 3)
+        var fresh = w.Fleets.Values.Single(f => f.OwnerId == "vega" && f.Id != "fleet_vega"); var back = w.Fleets["fleet_vega"];
+        back.DestinationId = ""; back.Eta = 0; back.Route.Clear(); back.SystemId = fresh.SystemId; int whole = back.Strength + fresh.Strength;
+        sys.Tick(w);
+        Assert.Equal("fleet_vega", Assert.Single(w.Fleets.Values, f => f.OwnerId == "vega").Id); Assert.Equal(whole, back.Strength);
+        Assert.Contains(w.News, n => n.Text.Contains("new hull at") && n.Text.Contains("join " + back.Name));
 
         Assert.False(new RaiseFleetCommand(w.ProtagonistId, "corwin_forge", content.Fleets).CanExecute(ctx));   // not our holding
     }

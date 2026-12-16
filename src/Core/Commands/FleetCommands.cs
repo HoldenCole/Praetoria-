@@ -263,10 +263,12 @@ public sealed class RaiseFleetCommand : ICommand
     }
 
     /// <summary>The fleet of the house that new hulls laid down in a system join: its own squadron lying there (not a levy, a hired
-    /// company or the Reach's), or null when a new squadron is founded. The shipyard says it before the order (persona playtest, wish 11).</summary>
+    /// company or the Reach's), or null when a new squadron is founded. The shipyard says it before the order (persona playtest, wish 11).
+    /// Of several, one in commission before one laid up, then the greatest (the persona playtest, round 5: "new hulls sat as squadrons of
+    /// one beside my fleet"); a squadron founded while the fleet was away joins it when it comes back (FleetSystem.GatherNew).</summary>
     public static Fleet? Receiving(World w, string houseId, string systemId) => w.Fleets.Values
-        .Where(f => f.OwnerId == houseId && !f.Office && f.LevyOf.Length == 0 && !f.Moving && f.SystemId == systemId)   // new hulls are not laid into a levy or a hired company
-        .OrderBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
+        .Where(f => f.OwnerId == houseId && !f.Office && f.LevyOf.Length == 0 && f.Company.Length == 0 && !f.Moving && f.SystemId == systemId)   // new hulls are not laid into a levy or a hired company
+        .OrderBy(f => f.LaidUp).ThenByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
 
     private ShipClassDef Cls => _classes.Resolve(_classId);
 
@@ -312,7 +314,7 @@ public sealed class RaiseFleetCommand : ICommand
             int n = w.Counter("fleets_raised") + 1;
             w.WorldCounters["fleets_raised"] = n;
             fleet = new Fleet { Id = $"fleet_{house.Id}_{n}", Name = FleetNames.Squadron(w, house), OwnerId = house.Id, Strength = 0, SystemId = h.SystemId, Readiness = 60 };
-            w.Fleets[fleet.Id] = fleet;
+            w.Fleets[fleet.Id] = fleet; w.WorldFlags.Add(FleetSystem.NewSquadronFlag + fleet.Id + "@" + h.SystemId);   // to join the house's fleet when it lies here (FleetSystem.GatherNew)
             w.Log($"{house.Name} lays down a squadron at {h.Name}.");
         }
         if (fleet.Ships.Count == 0 && fleet.Strength > 0) fleet.Ships[defaultClass] = fleet.Strength;   // materialise the default composition
@@ -848,7 +850,14 @@ public sealed class MergeFleetsCommand : ICommand
     {
         var w = ctx.World;
         var a = w.Fleets[_fromId]; var b = w.Fleets[_intoId]; _fromName = a.Name; _intoName = b.Name;
-        string def = ctx.World.Fleets.Count > 0 ? "frigate" : "frigate";
+        Fold(w, a, b);
+    }
+
+    /// <summary>Fold one fleet into another: its hulls, its tender, readiness by the hulls, the better veterancy, its admiral where the other
+    /// has none, and its captain; said in the chronicle. The command's work, and the new squadron's (FleetSystem.GatherNew).</summary>
+    public static void Fold(World w, Fleet a, Fleet b)
+    {
+        const string def = "frigate";
         if (a.Ships.Count == 0 && a.Strength > 0) a.Ships[def] = a.Strength;
         if (b.Ships.Count == 0 && b.Strength > 0) b.Ships[def] = b.Strength;
         foreach (var kv in a.Ships) b.Ships[kv.Key] = b.Ships.GetValueOrDefault(kv.Key) + kv.Value;

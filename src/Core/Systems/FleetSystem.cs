@@ -243,6 +243,7 @@ public sealed partial class FleetSystem
         Supply(w);
         Campaigns(w);
         Advance(w);   // the fleets under way at the pace make their jumps, month by month (docs/MILITARY.md, "Several jumps a year")
+        GatherNew(w);   // a squadron the yard founded while the house's fleet was away joins it once it lies in port again
 
         foreach (var f in w.Fleets.Values.OrderBy(f => f.Id, StringComparer.Ordinal))
         {
@@ -843,6 +844,28 @@ public sealed partial class FleetSystem
         if (why != null) { f.Waypoints.Clear(); w.Log($"{f.Name} comes to {here} and {why}: the rest of its route is struck out."); return; }
         SetCourse(w, f, next, _rules);   // the next leg at the pace, from the month it came to this stop
         w.Log($"{f.Name} comes to {here} and sails on for {there} ({Counted.Jumps(hops)}).");
+    }
+
+    /// <summary>A squadron founded by the yard (RaiseFleetCommand.Join), its id and the system it was founded in: "new_squadron:{id}@{system}".</summary>
+    public const string NewSquadronFlag = "new_squadron:";
+    /// <summary>New hulls join the fleet in port (docs/ALIVE_PLAN.md, item 3; the persona playtest, round 5: "new hulls sat as squadrons of
+    /// one beside my fleet"): a squadron the yard founded because the house's fleet was away, still lying where it was launched, is folded
+    /// into the greatest fleet of the house in commission that lies there too, once one does, and its admiral, if it was given one, serves
+    /// under that fleet's. One the house sent elsewhere or laid up is its own, and the mark goes.</summary>
+    public static void GatherNew(World w)
+    {
+        foreach (var flag in w.WorldFlags.Where(x => x.StartsWith(NewSquadronFlag, StringComparison.Ordinal)).OrderBy(x => x, StringComparer.Ordinal).ToList())
+        {
+            int at = flag.LastIndexOf('@'); string id = at > 0 ? flag[NewSquadronFlag.Length..at] : flag[NewSquadronFlag.Length..], where = at > 0 ? flag[(at + 1)..] : "";
+            if (!w.Fleets.TryGetValue(id, out var fresh) || fresh.Moving || fresh.LaidUp || fresh.IsAway || fresh.SystemId != where) { w.WorldFlags.Remove(flag); continue; }
+            if (InBattle(w, fresh) != null) continue;
+            var into = w.Fleets.Values.Where(f => f.Id != id && f.OwnerId == fresh.OwnerId && !f.Office && f.LevyOf.Length == 0 && f.Company.Length == 0 && !f.Moving && !f.LaidUp && !f.IsAway && f.SystemId == where && InBattle(w, f) == null)
+                .OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
+            if (into == null) continue;
+            int hulls = fresh.Strength; string place = w.Galaxy?.System(where)?.Name ?? where;
+            Commands.MergeFleetsCommand.Fold(w, fresh, into); w.WorldFlags.Remove(flag);
+            if (into.OwnerId == w.Protagonist?.HouseId) w.Tell("info", $"The {(hulls == 1 ? "new hull" : $"{Counted.Word(hulls)} new hulls")} at {place} join {into.Name}, now {Counted.Hulls(into.Strength)}.", "military", "");
+        }
     }
 
     private static void Arrive(World w, Fleet f, string season = "")

@@ -1574,3 +1574,13 @@ whose heads think +25 of each other), so a war may draw in a third house. A pact
 Stage 2: the Military screen's stance, loadout, style, supply and loyalty controls; the battle brief in the outliner;
 supply shading on the map; a dozen situations. Then the Republic's parties, consuls and generals (docs/REPUBLIC.md) and
 the wars beyond the Reach (docs/FOREIGN_NATIONS.md).
+
+## New hulls join the fleet in port (2026-12-16)
+
+The persona playtest, round 5: "new hulls sat as squadrons of one beside my fleet". Hulls launched at a yard join the house's fleet
+lying there (`RaiseFleetCommand.Receiving`): one in commission before one laid up, then the greatest, never a levy, a hired company
+or the Reach's. Where the house's fleet was away, the yard founds a squadron as before, marked `new_squadron:{id}@{system}`; when a
+fleet of the house in commission next lies in that system (after the year's jumps, `FleetSystem.GatherNew`), the squadron is folded
+into the greatest of them (`MergeFleetsCommand.Fold`, the merge's own work) and the player is told: "The two new hulls at Tessaly
+join the Home Fleet, now 9 hulls." A squadron sent elsewhere or laid up is its own, and the mark goes.
+
