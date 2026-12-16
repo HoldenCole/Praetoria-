@@ -17,7 +17,7 @@ public static class HousePeace
     /// (<see cref="Fee"/>). Behind, you pay the tribute the score asks as well; level or ahead, it is a white peace. The term's
     /// <see cref="Term.HoldingId"/> is the house that carries it.</summary>
     public const string Mediated = "mediated";
-    public const int MediatorFriend = 25, MediatorHeard = 10, FeePerHull = 150, FeeLeast = 500;
+    public const int MediatorFriend = 25, MediatorHeard = 10, FeePerHull = 15, FeeLeast = 50;
     /// <summary>What the friend asks for carrying the peace: the enemy's hulls in commission at <see cref="FeePerHull"/>, never under
     /// <see cref="FeeLeast"/>. The greater the house it must face down, the more it asks.</summary>
     public static int Fee(World w, string other) => Math.Max(FeeLeast, FleetSystem.StrengthOf(w, other) * FeePerHull);

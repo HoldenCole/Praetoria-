@@ -1624,8 +1624,8 @@ pact) and House Voss (for your gold)"), and "Pay a house to make war on them" li
 that have a fleet, most hulls first, each with its price and, where it would refuse, why.
 
 A house takes the gold when its head thinks 0 or better of you and less than +25 of the enemy's head, it has a third of the enemy's
-hulls in commission or more (as a house in pact joins), and no truce or pact binds it to the enemy. The price is its hulls at 250
-credits each, never under 1,000, paid into its treasury, and one treasury action. It is then at war with the enemy for you
+hulls in commission or more (as a house in pact joins), and no truce or pact binds it to the enemy. The price is its hulls at 2,500
+credits each, never under 10,000, paid into its treasury, and one treasury action. It is then at war with the enemy for you
 (`War.ForAlly`, `War.Paid`), and its fleets strike the enemy before any other foe; its head thinks 10 the better of you, and the
 enemy's head 15 the worse. The enemy's own pact, if it has one, is called against the house that took the gold. The war is its own:
 it ends by its own peace, not by yours.
@@ -1641,7 +1641,7 @@ The economic player, round 5: "buying peace through Senate allies" (the docket w
 hear of peace). Where the enemy will not hear of peace from you, and is not yet worn enough to take its price, the war's peace terms
 add one more: "Peace through House Lyle". A house of the Reach at war with neither side, whose head thinks +25 or better of you and
 +10 or better of the enemy's head, carries your peace to it (`HousePeace.Mediator`; the one the enemy thinks best of first). It asks
-the enemy's hulls in commission at 150 credits each, never under 500 (`HousePeace.Fee`), paid into its treasury before anything else.
+the enemy's hulls in commission at 1,500 credits each, never under 5,000 (`HousePeace.Fee`), paid into its treasury before anything else.
 Behind, you pay the tribute the score asks as well; level or ahead, it is a white peace. The envoy costs 1 influence, as every peace
-does, and the payments list says the fee first ("You pay House Lyle 1,200 credits for carrying the peace"). With no such house, the
+does, and the payments list says the fee first ("You pay House Lyle 12,000 credits for carrying the peace"). With no such house, the
 term stands locked and says what it would take.

@@ -86,7 +86,7 @@ Built first (2026-12-16):
 - Warning that a war is coming: a house that outguns you and whose head thinks within 15 of the regard where houses go to war is an
   alert ("House Corwin is near to war with you"), and "ready for" once it is past it, by the rule the houses keep (`NpcAi.WarNear`).
 - A sword bought: under each war on the Military window, the houses at war with the enemy for you, and "Pay a house to make war on
-  them": a third house takes its hulls at 250 credits each (never under 1,000) and is at war with the enemy for your gold
+  them": a third house takes its hulls at 2,500 credits each (never under 10,000) and is at war with the enemy for your gold
   (`Subsidy`, docs/MILITARY.md, "A sword bought").
 - An enemy weighs the hulls of every house at war with it for you when it weighs a peace (`FleetSystem.SideOf`).
 - Peace through a friend: a house whose head thinks well of both sides carries your peace to an enemy that will not hear one from

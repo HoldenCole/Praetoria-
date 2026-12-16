@@ -14,7 +14,7 @@ namespace Praetoria.Core.Systems;
 /// </summary>
 public static class Subsidy
 {
-    public const int PerHull = 250, Least = 1000, RegardAt = 0, FriendOfFoe = 25, Thanks = 10, Foe = -15;
+    public const int PerHull = 25, Least = 100, RegardAt = 0, FriendOfFoe = 25, Thanks = 10, Foe = -15;
     public const string Counter = "swords_bought";
     /// <summary>One treasury action: the envoy with the gold.</summary>
     public static readonly IReadOnlyDictionary<string, int> Cost = new Dictionary<string, int> { [Pool.Treasury] = 1 };
