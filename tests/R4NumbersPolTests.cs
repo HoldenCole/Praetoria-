@@ -239,6 +239,24 @@ public class R4NumbersPolTests
     }
 
     [Fact]
+    public void A_family_that_will_not_agree_to_a_match_kin_asked_leave_for_is_said_with_how_to_bring_them_round()
+    {
+        var (w, tc, house, me) = Start(); me.Age = Math.Min(me.Age, 45); me.Health = 100;
+        var theirs = w.Houses.Values.Where(h => h.Id != house.Id && !World.Outsider(h.Id) && Economy.HeadOf(w, h) != null).OrderBy(h => h.Id, StringComparer.Ordinal).First();
+        var kin = new Character { Id = "kin_p", Name = "Test Brother", HouseId = house.Id, Age = 24, Sex = "male" }; w.Characters[kin.Id] = kin; house.Members.Add(kin.Id);
+        var bride = new Character { Id = "bride_p", Name = "Test Bride", HouseId = theirs.Id, Age = 22, Sex = "female" }; w.Characters[bride.Id] = bride; theirs.Members.Add(bride.Id);
+        var ctx = new CommandContext(w, TestContent.Rng());
+        Assert.True(tc.Executor.TryExecute(new CourtCommand(me.Id, kin.Id, bride.Id), ctx)); var c = w.Courtships.Single(x => x.SuitorId == kin.Id);
+        c.Own = true; c.AskingSince = w.Turn; c.Favour = 70; c.Wish = 70; c.Consent = 0; c.ActedTurn = -1;
+        string facts = tc.QuestionOf(Questions.Leave + ":" + c.Id)!.Question!.Facts;
+        Assert.Contains("they will refuse", facts);
+        Assert.Contains($"You can speak for the match to {theirs.Name} yourself, once a year, in Dynasty, under Marriages: 2 influence, and their yes +{CourtshipSystem.FamilyGain(w, c)}.", facts);
+        // spoken for this year already: nothing more to say of it
+        c.ActedTurn = w.Turn;
+        Assert.DoesNotContain("You can speak for the match", tc.QuestionOf(Questions.Leave + ":" + c.Id)!.Question!.Facts);
+    }
+
+    [Fact]
     public void A_keep_that_laying_up_leaves_as_it_was_is_said_to_stay_and_the_licence_names_its_measure()
     {
         string mil = Razor("MilitaryScreen");

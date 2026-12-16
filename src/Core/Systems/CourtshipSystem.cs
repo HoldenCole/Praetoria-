@@ -362,6 +362,14 @@ public static class CourtshipSystem
         };
     }
 
+    /// <summary>What putting the case to the other family moves their yes by: 6, and 2 for each point of the better of the oratory and
+    /// diplomacy of the head of the suitor's house, who speaks.</summary>
+    public static int FamilyGain(World w, Courtship c)
+    {
+        var s = w.Char(c.SuitorId); var head = s == null ? null : Head(w, s.HouseId) ?? s;
+        return head == null ? 0 : 6 + Math.Max(head.Skill("oratory"), head.Skill("diplomacy")) * 2;
+    }
+
     /// <summary>What a year's act is worth, said before it is done, from the same sums <see cref="Act"/> uses (docs/PLAYTHROUGH.md,
     /// Easy: "what a courtship lever is worth before pulling it").</summary>
     public static string ActSays(World w, Courtship c, string act)
@@ -372,7 +380,7 @@ public static class CourtshipSystem
         {
             case ActTime: return $"Their favour +{6 + s.Skill("charisma") * 2 + (Spark(s.Id, t.Id) > 8 ? 3 : 0)} (now {c.Favour}).";
             case ActGift: return $"{(IsChildMatch(w, c) ? "" : "Their favour +5, and the ")}{(IsChildMatch(w, c) ? "The " : "")}family's yes +4 (now {c.Consent}, and they agree at {AcceptAt}).";
-            case ActFamily: return $"The family's yes +{6 + Math.Max(head.Skill("oratory"), head.Skill("diplomacy")) * 2} (now {c.Consent}, and they agree at {AcceptAt}): {head.Name} speaks, and it is the better of their oratory and diplomacy that counts.";
+            case ActFamily: return $"The family's yes +{FamilyGain(w, c)} (now {c.Consent}, and they agree at {AcceptAt}): {head.Name} speaks, and it is the better of their oratory and diplomacy that counts.";
             default: return $"The rival's standing −{10 + head.Skill("intrigue") * 3} (now {Counted.Figure(c.RivalStanding)}; the rival carries the match at {RivalWinsAt}). {Math.Max(5, 35 - head.Skill("intrigue") * 6)} times in 100 it is traced to you, and then the family's yes falls by 10.";
         }
     }
@@ -445,7 +453,7 @@ public static class CourtshipSystem
                 line = ActSays(w, c, act, GiftSays, s, t, null); c.Acts.Add($"{act}:{w.Turn}:{Telling(c, act, w.Turn, GiftSays.Length)}"); break;
             case ActFamily:
                 var head = Head(w, s.HouseId) ?? s;
-                c.Consent = Math.Min(100, c.Consent + 6 + Math.Max(head.Skill("oratory"), head.Skill("diplomacy")) * 2);
+                c.Consent = Math.Min(100, c.Consent + FamilyGain(w, c));
                 // whose match it was, named (the persona playtest, B-22: "made the case for the match to House Ashkar" named nobody)
                 bool sat = Hash(c.Id + ":family:" + w.Turn) % 2 == 1; c.Acts.Add($"{act}:{w.Turn}:{(sat ? 1 : 0)}");
                 line = head.Id == s.Id

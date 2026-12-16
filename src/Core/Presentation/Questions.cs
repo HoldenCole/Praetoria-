@@ -631,6 +631,14 @@ public static class Questions
         }
     }
 
+    /// <summary>How a family that will not agree can be brought round, said beside their no: the head speaks for the match once a year
+    /// (a Fallen House playthrough: a sister's leave asked four years running, refused each time, and nothing said of what moves them).</summary>
+    private static string Persuade(World w, Courtship s, House? th, bool ok)
+    {
+        if (ok || th == null || CourtshipSystem.DowryRefusal(w, s, CourtshipSystem.Customary) != null || CourtshipSystem.ActRefusal(w, s, CourtshipSystem.ActFamily) != null) return "";
+        return $" You can speak for the match to {th.Name} yourself, once a year, in Dynasty, under Marriages: {WooCommand.Cost(CourtshipSystem.ActFamily)[Pool.Influence]} influence, and their yes +{CourtshipSystem.FamilyGain(w, s)}.";
+    }
+
     // ---------------- kin ask your leave to marry ----------------
     private static void Leaves(World w, CommandContext ctx, Character me, House house, List<Question> list)
     {
@@ -650,7 +658,7 @@ public static class Questions
                      + $"With your leave the match is put to {th?.Name ?? "the other family"} on the terms you give: the customary dowry, none, or a rich one, and the children's name as custom gives it. "
                      // the dowry's own sentence, so what the bride's house can raise of it is not read as the other terms (the Risen Officer run)
                      + (dowry > 0 && CourtshipSystem.DowryOffer(w, s, CourtshipSystem.Customary) is { Length: > 0 } customary ? $"The customary dowry is {customary}." : "Custom asks no dowry of this match."),
-                Facts = (ok ? "Asked now, on custom's terms, they will agree." : "Asked now, on custom's terms, " + why + ".") + HousePacts.MarriageSays(w, t),   // what the marriage binds (round 2, E-11)
+                Facts = (ok ? "Asked now, on custom's terms, they will agree." : "Asked now, on custom's terms, " + why + ".") + Persuade(w, s, th, ok) + HousePacts.MarriageSays(w, t),   // what the marriage binds (round 2, E-11)
                 Lapse = $"Left unanswered by the end of {YearSays(due, w.Turn)}, {First(kin)} gives it up, and holds it against you.",
                 Cast = Roles(("kin", kin.Id), ("intended", t.Id)), Go = "dynasty:marriages", GoSays = "Set the children's name in Dynasty, under Marriages",
                 Answers = Gives(w, ctx, me, house, s, kin, t, wePay).Concat(new[]
