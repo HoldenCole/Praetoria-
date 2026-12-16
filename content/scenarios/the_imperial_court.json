@@ -59,6 +59,7 @@
       "name": "Cassian Thorne",
       "house": "thorne",
       "age": 27,
+      "headSince": 11,
       "sex": "male",
       "careerTrack": "law",
       "careerRank": 1,

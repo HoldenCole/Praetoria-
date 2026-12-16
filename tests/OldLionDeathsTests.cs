@@ -62,6 +62,15 @@ public class OldLionDeathsTests
     }
 
     [Fact]
+    public void A_head_who_held_the_seat_before_the_start_is_buried_as_head_for_all_those_years()
+    {
+        var (w, _, me) = Start();
+        var took = Assert.Single(me.Life!.Deeds, d => d.Kind == "head");
+        Assert.Equal(68 - 46, took.Age); Assert.Equal("Became head of House Castellan.", took.Text);
+        Assert.StartsWith($"Aurel Castellan is dead at {me.Age}, head of House Castellan for {w.Turn - took.Turn} years.", LifeSystem.Eulogy(w, me).Lines[0]);
+    }
+
+    [Fact]
     public void A_step_in_the_service_is_said_once_at_the_graveside_with_the_rank_it_reached()
     {
         var (w, _, me) = Start();

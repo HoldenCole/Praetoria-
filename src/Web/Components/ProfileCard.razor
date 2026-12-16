@@ -120,7 +120,7 @@
                         <section class="wide">
                             <Section Title="@Cap($"What {he} {(p.IsYou ? "have" : subj != null ? Pronoun.Verb(subj, "have", "has") : "have")} done")" Count="@(p.Deeds.Count > 0 ? p.Deeds.Count.ToString() : "")" />
                             @if (p.Deeds.Count == 0) { <p class="pc-empty">Nothing the record remembers yet.</p> }
-                            <ol class="pc-deeds">@foreach (var d in p.Deeds) { <li><time>Year @d.Turn<em>aged @d.Age</em></time><span>@d.Text</span></li> }</ol>
+                            <ol class="pc-deeds">@foreach (var d in p.Deeds) { <li><time>@(d.Turn >= 1 ? $"Year {d.Turn}" : "Before")<em>aged @d.Age</em></time><span>@d.Text</span></li> }</ol>
                         </section>
                     </div>
                     }

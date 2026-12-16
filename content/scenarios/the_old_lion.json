@@ -61,6 +61,7 @@
       "name": "Aurel Castellan",
       "house": "castellan",
       "age": 68,
+      "headSince": 46,
       "sex": "male",
       "careerTrack": "military",
       "careerRank": 5,

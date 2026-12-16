@@ -97,6 +97,9 @@ public static class WorldBuilder
         // and how its protagonist came there, whose child its people are, and why its first regards stand where they do (B-17)
         world.Came = scenario.Came; world.CameOf = scenario.Came.Length > 0 ? scenario.ProtagonistId : "";
         foreach (var kv in scenario.Parentage) if (world.Characters.ContainsKey(kv.Key)) world.Parentage[kv.Key] = kv.Value;
+        foreach (var kv in scenario.HeadSince)   // the seat taken before the story, written into the life as any succession is
+            if (world.Char(kv.Key) is { } held && world.House(held.HouseId) is { } seat && kv.Value < held.Age)
+                (held.Life ??= new Life()).Deeds.Add(new Deed { Turn = world.Turn - kv.Value, Age = held.Age - kv.Value, Kind = "head", Text = $"Became head of {seat.Name}." });
         foreach (var kv in scenario.OpeningWhy) world.OpeningWhy[kv.Key] = kv.Value;
         Systems.DynastySystem.GatherStartBlood(world);
         Systems.DynastySystem.MarkMarriedIn(world);   // a wife of the start who married into the house is not of its blood (veteran W1)

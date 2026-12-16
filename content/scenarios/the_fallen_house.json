@@ -44,6 +44,7 @@
       "name": "Aldric Voss",
       "house": "voss",
       "age": 24,
+      "headSince": 2,
       "careerTrack": "military",
       "careerRank": 1,
       "nature": [

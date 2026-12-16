@@ -14,6 +14,10 @@ namespace Praetoria.Core.Systems;
 public static class SlightSystem
 {
     public const string InKind = "kind", Senate = "senate", Gift = "gift", Let = "let", Lapsed = "lapsed";
+    /// <summary>A slight dealt in a year the head has answered one already: it is dealt and felt, and not asked. The capital's talk has a
+    /// season, so a slight comes to the head every other year at most (the New Man playthrough, 2026-12-16: a slight to answer eleven years
+    /// running, from three houses). It is no answer: the next from the same one is asked as if it had not come.</summary>
+    public const string Quiet = "quiet";
     /// <summary>What laying it before the Senate costs, in influence; answering in kind costs a slight's own (1).</summary>
     public const int SenateInfluence = 2;
     /// <summary>What the gift costs, in credits.</summary>
@@ -50,7 +54,7 @@ public static class SlightSystem
         if (!Answerable(w, by, to)) return;
         // a second from the same one in a year stands in for the first
         if (w.SlightsDealt.FirstOrDefault(s => s.ById == by.Id && s.ToId == to.Id && s.Turn == w.Turn && s.Answer.Length == 0) is { } same) { same.Deed = record; return; }
-        w.SlightsDealt.Add(new SlightDealt { ById = by.Id, ToId = to.Id, Turn = w.Turn, Deed = record });
+        w.SlightsDealt.Add(new SlightDealt { ById = by.Id, ToId = to.Id, Turn = w.Turn, Deed = record, Answer = AnsweredThisYear(w) ? Quiet : "" });
     }
 
     /// <summary>The slights that wait on the head's answer this year (dealt this year or the last), the head's own first, then those of the heads

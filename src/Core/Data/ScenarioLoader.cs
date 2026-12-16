@@ -33,7 +33,7 @@ public static class ScenarioLoader
                 Holdings = ParseHoldings(root), Businesses = ParseBusinesses(root),
                 Fleets = ParseFleets(root),
                 Galaxy = galaxy,
-                Came = ConditionParser.OptStr(root, "came", ""), OpeningWhy = ParseWhy(root), Parentage = ParseParentage(root)
+                Came = ConditionParser.OptStr(root, "came", ""), OpeningWhy = ParseWhy(root), Parentage = ParseParentage(root), HeadSince = ParseHeadSince(root)
             };
             // The galaxy's minor houses (GDD §19 "smaller houses that control smaller things, or nothing"): merged in unless
             // the scenario names its own baseline, or "" to play on an empty map.
@@ -100,7 +100,7 @@ public static class ScenarioLoader
         {
             Id = sc.Id, ProtagonistId = sc.ProtagonistId, Era = sc.Era, Galaxy = sc.Galaxy, Academy = sc.Academy, Hidden = sc.Hidden,
             Houses = houses, Characters = chars, Relationships = rels, Holdings = holdings, Fleets = fleets, Businesses = businesses,
-            Came = sc.Came, OpeningWhy = sc.OpeningWhy, Parentage = sc.Parentage
+            Came = sc.Came, OpeningWhy = sc.OpeningWhy, Parentage = sc.Parentage, HeadSince = sc.HeadSince
         };
     }
 
@@ -269,6 +269,16 @@ public static class ScenarioLoader
         if (root.TryGetProperty("characters", out var arr) && arr.ValueKind == JsonValueKind.Array)
             foreach (var c in arr.EnumerateArray())
                 if (ConditionParser.OptStr(c, "parentage", "") is { Length: > 0 } words) map[ConditionParser.Str(c, "id")] = words;
+        return map;
+    }
+
+    /// <summary>A head's "headSince": the years they have held the seat when the start opens.</summary>
+    private static Dictionary<string, int> ParseHeadSince(JsonElement root)
+    {
+        var map = new Dictionary<string, int>();
+        if (root.TryGetProperty("characters", out var arr) && arr.ValueKind == JsonValueKind.Array)
+            foreach (var c in arr.EnumerateArray())
+                if (ConditionParser.Int(c, "headSince", 0) is > 0 and var years) map[ConditionParser.Str(c, "id")] = years;
         return map;
     }
 

@@ -131,6 +131,7 @@
       "name": "Marcus Vega",
       "house": "vega",
       "age": 16,
+      "headSince": 7,
       "careerTrack": "military",
       "careerRank": 0,
       "nature": [

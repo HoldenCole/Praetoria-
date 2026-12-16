@@ -44,6 +44,7 @@
       "name": "Lucia Serval",
       "house": "serval",
       "age": 22,
+      "headSince": 8,
       "careerTrack": "law",
       "careerRank": 2,
       "nature": [

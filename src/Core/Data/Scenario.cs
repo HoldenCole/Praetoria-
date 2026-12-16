@@ -44,6 +44,10 @@ public sealed class Scenario
     /// says it in place of "parentage unrecorded".</summary>
     public IReadOnlyDictionary<string, string> Parentage { get; init; } = new Dictionary<string, string>();
 
+    /// <summary>How many years a head of the start has held the seat before it opens ("headSince"), so their life says when they took it,
+    /// and the graveside how long they held it (the Old Lion playthrough, 2026-12-16: "dead at 72", and not "head for 49 years").</summary>
+    public IReadOnlyDictionary<string, int> HeadSince { get; init; } = new Dictionary<string, int>();
+
     /// <summary>The key of an opening regard in <see cref="OpeningWhy"/>.</summary>
     public static string WhyKey(string fromId, string toId) => fromId + ">" + toId;
 

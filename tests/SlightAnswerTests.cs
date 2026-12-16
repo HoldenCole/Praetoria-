@@ -157,6 +157,28 @@ public class SlightAnswerTests
     }
 
     [Fact]
+    public void A_slight_dealt_in_the_year_one_was_answered_is_felt_but_not_asked_so_one_comes_every_other_year_at_most()
+    {
+        var (tc, w, me, mine, ctx) = Start(); var others = Others(w, mine);
+        var a = Economy.HeadOf(w, others[0])!; var b = Economy.HeadOf(w, others[1])!;
+        Slighted(tc, w, a, me, ctx);
+        Assert.True(tc.Executor.TryExecute(new AnswerSlightCommand(me.Id, a.Id, me.Id, SlightSystem.Let), ctx));
+        // the same year, after the answer, another house slights the head (the playthrough: one a year for eleven years)
+        w.PoolsFor(b.Id).Influence = 5;
+        Assert.True(tc.Executor.TryExecute(new NeedleRivalCommand(b.Id, me.Id), ctx));
+        Assert.Equal(SlightSystem.Quiet, w.SlightsDealt.Last().Answer);
+        w.Turn++;
+        Assert.Empty(SlightSystem.Waiting(w));
+        Assert.DoesNotContain(Questions.Of(tc, Content), x => x.Kind == Questions.Slight);
+        // a year with no answer given asks the next one
+        w.PoolsFor(b.Id).Influence = 5;
+        Assert.True(tc.Executor.TryExecute(new NeedleRivalCommand(b.Id, me.Id), ctx));
+        Assert.Equal("", w.SlightsDealt.Last().Answer);
+        w.Turn++;
+        Assert.Single(Questions.Of(tc, Content), x => x.Kind == Questions.Slight);
+    }
+
+    [Fact]
     public void A_slight_answered_in_kind_is_a_slight_of_the_heads_own_and_is_told_as_one()
     {
         var (tc, w, me, mine, ctx) = Start(); var them = Others(w, mine)[0]; var by = Economy.HeadOf(w, them)!;
