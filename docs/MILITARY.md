@@ -1592,3 +1592,10 @@ Second Squadron bound there too: the staff gives you 64 in 100 ...". A fight on 
 house lays is an alert, on the same clock as every screen: "Your siege of Corwin's World: 1 of 3 years spent, falls at the end of
 year 9".
 
+## A guard at the seat (2026-12-16)
+
+The persona playtest, round 5: "every enemy capital lay open, its fleets all out at once". A house of the Reach at war with two
+fleets or more (not away, not the Reach's, not a levy) keeps one at its seat, the system of its most populous world: the least of
+those lying there (`NpcAi.SeatGuard`). It is left out of the menace on the player's seat and of the strike at an enemy's world; a
+house with one fleet sails it as before.
+

@@ -217,6 +217,16 @@ public sealed class NpcAi
 
     /// <summary>A fleet held where it lies by a greater errand: laying a siege (round 2, H-06: a siege is not given up for a menace or a
     /// strike elsewhere), or holding the capital's orbit for the Senate in a civil war (H-17).</summary>
+    /// <summary>The fleet a house at war keeps at its seat (the system of its most populous world): of its two fleets or more, the least of
+    /// those lying there; null where it is at peace, has one fleet, or none lies at its seat.</summary>
+    public static Fleet? SeatGuard(World world, string houseId)
+    {
+        if (!world.EnemiesOf(houseId).Any()) return null;
+        var own = world.Fleets.Values.Where(f => f.OwnerId == houseId && !f.IsAway && !f.Office && f.LevyOf.Length == 0 && f.Strength > 0).ToList();
+        if (own.Count < 2) return null;
+        var home = world.HoldingsOf(houseId).Where(h => h.SystemId.Length > 0).OrderByDescending(h => h.Population).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault()?.SystemId;
+        return home == null ? null : own.Where(f => !f.Moving && f.SystemId == home).OrderBy(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
+    }
     public static bool Pinned(World w, Fleet f) =>
         FleetSystem.Besieging(w, f) || (w.CivilWar != null && !f.Moving && f.Errand == CaesarSystem.MusterErrand && f.SystemId == w.Galaxy?.Capital);
 
@@ -487,10 +497,13 @@ public sealed class NpcAi
                     && Sail(executor, ctx, head, van, gal.Capital, rules, "to take the throne at the capital")) continue;
             }
 
+            // a house at war with two fleets or more keeps one at its seat (docs/ALIVE_PLAN.md, item 3; the persona playtest, round 5:
+            // "every enemy capital lay open, its fleets all out at once"): the least of those lying there stays
+            var guard = SeatGuard(world, house.Id);
             // menace: a hostile (or belligerent), rested house fleet moves on the player's seat
             if (seat != null && player != null && (atWar || disposition < -40 && world.Counter(FleetSystem.AskedOffKey(house.Id, playerHouse!)) <= world.Turn))
             {
-                var ready = world.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving && f.Readiness >= 80 && f.SystemId != seat && !Pinned(world, f))
+                var ready = world.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving && f.Readiness >= 80 && f.SystemId != seat && !Pinned(world, f) && f != guard)
                                                .OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).ToList();
                 if (!atWar) { if (ready.Count > 0 && Sail(executor, ctx, head, ready[0], seat, rules, "to stand over your seat as a threat: its head thinks ill of you")) continue; }
                 else
@@ -509,7 +522,7 @@ public sealed class NpcAi
             var home = world.HoldingsOf(house.Id).Where(h => h.SystemId.Length > 0).OrderByDescending(h => h.Population).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault()?.SystemId;
             if (enemy != null && home != null)
             {
-                var strike = world.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving && f.Readiness >= 70 && f.Strength >= 2 && !Pinned(world, f)).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
+                var strike = world.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving && f.Readiness >= 70 && f.Strength >= 2 && !Pinned(world, f) && f != guard).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
                 if (strike != null)
                 {
                     var theirSeat = world.HoldingsOf(enemy).Where(h => h.SystemId.Length > 0).OrderByDescending(h => h.Population).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault()?.SystemId;

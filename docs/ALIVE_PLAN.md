@@ -79,8 +79,9 @@ Built first (2026-12-16):
 - A siege the house lays is an alert, with its clock. A battle waiting already has its card, with what happens if it is left.
 - The staff's odds on a move count the house's other fleets bound for the same system: "At Anvil, with the Second Squadron bound there
   too: ...".
-Still to do: levies that sail as one, one order to send several fleets to a rally point, houses that keep a guard at their seat, and
-the house without a fleet.
+- A house at war with two fleets or more keeps the least of those at its seat there (`NpcAi.SeatGuard`): no enemy capital lies open
+  with every fleet out.
+Still to do: levies that sail as one, one order to send several fleets to a rally point, and the house without a fleet.
 
 ## 4. A domain that shows, and money that matters
 

@@ -220,6 +220,24 @@ public class R1BattlesDTests
         Assert.True(w3.Fleets["fleet_corwin"].Moving);
     }
 
+    [Fact]
+    public void A_house_at_war_with_two_fleets_keeps_the_lesser_at_its_seat()
+    {
+        // docs/ALIVE_PLAN.md, item 3 (the persona playtest, round 5: "every enemy capital lay open, its fleets all out at once")
+        var root = ContentLocator.FindContentDir(); var content = ContentLoader.LoadFromDirectory(root);
+        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(root, "academy_crucible"), 1);
+        new FleetSystem(content.Fleets, content.Holdings).DeclareWar(w, "corwin", "vega"); w.Relationship("corwin_lucan", "vega_marcus").Disposition = -60;
+        var main = w.Fleets["fleet_corwin"]; main.Strength = Math.Max(4, main.Strength); main.Readiness = 100;
+        var second = new Fleet { Id = "corwin_second", Name = "Corwin Second", OwnerId = "corwin", Strength = 2, SystemId = main.SystemId, Readiness = 100 };
+        w.Fleets[second.Id] = second;
+        Assert.Same(second, NpcAi.SeatGuard(w, "corwin"));
+        new NpcAi().Act(new CommandExecutor(), new CommandContext(w, TestContent.Rng()), null, null, content.Fleets);
+        Assert.False(second.Moving); Assert.True(main.Moving);
+        // at peace there is no guard to keep
+        var calm = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(root, "academy_crucible"), 1); calm.Fleets["corwin_second"] = new Fleet { Id = "corwin_second", OwnerId = "corwin", Strength = 2, SystemId = calm.Fleets["fleet_corwin"].SystemId };
+        Assert.Null(NpcAi.SeatGuard(calm, "corwin"));
+    }
+
     // ---------------- D-11: the count of a war declared ----------------
 
     [Fact]
