@@ -219,7 +219,7 @@ public class R3GeneratedWordsTests
         var bride = Person(w, other, "t_bride", "female", 22);
         var c = new Courtship { Id = "t_court", SuitorId = son.Id, TargetId = bride.Id, Since = w.Turn - 3, Favour = 90, Consent = 90 };
         w.Courtships.Add(c);
-        Assert.Equal($", three years after {son.Name} first asked", CourtshipSystem.CourtedSays(w, son, bride));
+        Assert.Equal($", three years after {Pronoun.He(son)} first asked", CourtshipSystem.CourtedSays(w, son, bride));
         // the year's acts are told as scenes, in plain words, and vary
         var acts = new HashSet<string>();
         for (int y = 0; y < 8; y++) { w.Turn++; c.ActedTurn = -1; acts.Add(CourtshipSystem.Act(w, c, CourtshipSystem.ActTime)); }
@@ -228,7 +228,7 @@ public class R3GeneratedWordsTests
         int before = w.History.Count;
         var m = CourtshipSystem.Wed(w, son, bride, CourtshipSystem.Arranged);
         var line = Assert.Single(w.History.Skip(before), h => h.Text.Contains(" weds "));
-        Assert.Contains($"three years after {son.Name} first asked", line.Text); Plain(line.Text);
+        Assert.Contains($"three years after {Pronoun.He(son)} first asked", line.Text); Plain(line.Text);
         Assert.Equal($"{son.Name} first asked for {bride.Name} in year {w.Turn - 3}, three years before, and kept asking.", MomentWords.CourtedWhy(w, m, son, bride, false));
     }
 

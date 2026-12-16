@@ -15,7 +15,7 @@ public sealed record AcademyLessonCard(string Id, int Term, string Title, string
 /// <summary>A term's report card as the screen shows it (docs/ACADEMY.md, "The report card"): the place before and after, what moved it,
 /// each a sentence with its figures, and one tip for the term to come.</summary>
 public sealed record AcademyTermCard(int Term, string TermName, int PlaceFrom, int PlaceTo, int Of, int ScoreFrom, int ScoreTo, IReadOnlyList<AcademyCardLine> Moved, string Tip);
-/// <summary>A line of a report card and what it is about: "read", "standing", "score", "year", "passed" or "banner".</summary>
+/// <summary>A line of a report card and what it is about: "read", "standing", "score", "year", "passed", "banner" or "lost".</summary>
 public sealed record AcademyCardLine(string Kind, string Text);
 /// <summary>A house that matters, as the orientation tells it.</summary>
 public sealed record AcademyHouseLine(string Id, string Name, string Accent, string Style, string HeadName, string HeadRank, string Party, string PartyAccent, int Weight, int Worlds, int Hulls, int Disposition, bool Chair, bool Yours);
@@ -212,6 +212,25 @@ public static class AcademyProjection
     /// that was worth (it counts twice, and never below nothing), the score, what the rest of the year gained, who passed whom, the banner
     /// taken; and one tip, the first that fits: a banner lost, the last term, a subject that would give more, standing that did not rise,
     /// a lead to hold, or the pace of the year.</summary>
+    /// <summary>The war game's part in a term's standing: the plan read and found out (the term it was prepared), the engagements won and the
+    /// game decided (the terms they were fought), each with its figure; "" for a term it did not touch.</summary>
+    public static string WarGameStanding(AcademyState a, int term)
+    {
+        if (a.Game is not { } g) return "";
+        if (term == AcademySystem.GameDrawnTerm)
+            return g.Caught ? $"The umpires heard you had the Red side's plan read: {Counted.Figure(AcademySystem.CaughtStanding)} standing." : "";
+        var fought = g.Rounds.Where(x => term == AcademySystem.GameFoughtTerm ? x.N < AcademySystem.Engagements : term == AcademySystem.GameFoughtTerm + 1 && x.N == AcademySystem.Engagements).ToList();
+        if (fought.Count == 0) return "";
+        int won = fought.Count(x => x.Won);
+        bool decided = g.Over && fought.Any(x => x.N == g.Rounds.Max(y => y.N));
+        int by = won * AcademySystem.EngagementStanding + (decided ? (g.Result == "won" ? AcademySystem.GameWonStanding : AcademySystem.GameLostStanding) : 0);
+        // in words, as the war game's own card says its score ("two engagements to none")
+        string engagements = $"{(won == 0 ? "none" : Counted.Word(won))} of {Counted.Word(fought.Count)} {(fought.Count == 1 ? "engagement" : "engagements")} won";
+        int most = Math.Max(g.BlueWins, g.RedWins), least = Math.Min(g.BlueWins, g.RedWins);
+        return decided ? $"The war game {(g.Result == "won" ? "won" : "lost")}, {Counted.Word(most)} engagements to {(least == 0 ? "none" : Counted.Word(least))}: {Counted.Signed(by)} standing for it."
+            : $"The war game: {engagements} this term, {Counted.Signed(by)} standing.";
+    }
+
     public static AcademyTermCard Card(World w, AcademyCatalog cat, AcademyRegister reg, Character p, TermReport r)
     {
         var a = w.Academy!; var lines = new List<AcademyCardLine>(); var fy = cat.FirstYears;
@@ -220,8 +239,11 @@ public static class AcademyProjection
         int worth = AcademySystem.StandingWeight * (Math.Max(0, r.StandingTo) - Math.Max(0, r.StandingFrom));
         if (r.StandingTo != r.StandingFrom)
             lines.Add(new("standing", $"Your standing {(r.StandingTo > r.StandingFrom ? "rose" : "fell")} from {Counted.Figure(r.StandingFrom)} to {Counted.Figure(r.StandingTo)}"
-                + (worth != 0 ? $": {Math.Abs(worth)} {(worth > 0 ? "more" : "fewer")} {(Math.Abs(worth) == 1 ? "mark" : "marks")} on your score, since standing counts twice." : ", and the order of merit does not count standing below nothing.")));
+                + (worth != 0 ? $": {Math.Abs(worth)} {(worth > 0 ? "more" : "fewer")} {(Math.Abs(worth) == 1 ? "mark" : "marks")} on your score, since standing counts twice{(Math.Min(r.StandingFrom, r.StandingTo) < 0 ? " and never below nothing" : "")}." : ", and the order of merit does not count standing below nothing.")));
         else lines.Add(new("standing", "Your standing did not move."));
+        // what the war game did to it, where the term's standing moved by it (the Academy playthrough, 2026-12-16: "fell from 1 to −2" and
+        // "rose from −2 to 4" with nothing to say the umpires had caught the plan read, or that the war game was won)
+        if (WarGameStanding(a, r.Term) is { Length: > 0 } game) lines.Add(new("standing", game));
         lines.Add(new("score", $"Your score went from {r.ScoreFrom} to {r.ScoreTo}."));
         int others = Math.Max(0, r.Of - 1);
         if (others > 0) lines.Add(new("year", r.YearLow == r.YearHigh ? $"The other {Counted.Of(others, "cadet")} gained {r.YearLow} each."
@@ -230,7 +252,13 @@ public static class AcademyProjection
         else if (r.PassedBy > 0) lines.Add(new("passed", $"{Counted.Of(r.PassedBy, "cadet")} passed you."));
         else if (r.Passed > 0) lines.Add(new("passed", $"You passed {Counted.Of(r.Passed, "cadet")}."));
         if (r.BannerLost.Length > 0)
-            lines.Add(new("banner", $"{Std(r.BannerTaker, true)} took the banner of {Std(r.BannerLost)}." + (r.BannerYours ? $" It was yours: you serve under {Std(r.BannerTaker)} now, and lost 2 standing with it." : "")));
+            lines.Add(new("banner", $"{Std(r.BannerTaker, true)}{(r.BannerOurs ? ", your own," : "")} took the banner of {Std(r.BannerLost)}." + (r.BannerYours ? $" It was yours: you serve under {Std(r.BannerTaker)} now, and lost 2 standing with it." : "")));
+        // a classmate who died in the term is on its card, not only in the chronicle (the Institute playthrough, 2026-12-16: the year went
+        // from 12 to 11 and the card said nothing of why)
+        foreach (var id in r.Lost)
+            if (w.Char(id) is { } gone)
+                lines.Add(new("lost", a.IsImperium ? $"{gone.Name} of {w.House(gone.HouseId)?.Name ?? "another house"} did not come back from the night exercise."
+                    : $"{gone.Name} of {w.House(gone.HouseId)?.Name ?? "another house"} died this term."));
 
         // the one tip: the first of these that fits the term
         string tip;

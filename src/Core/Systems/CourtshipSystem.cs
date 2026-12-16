@@ -386,11 +386,13 @@ public static class CourtshipSystem
         var c = w.Courtships.Where(x => x.SuitorId == a.Id && x.TargetId == b.Id || x.SuitorId == b.Id && x.TargetId == a.Id).OrderBy(x => x.Since).FirstOrDefault();
         if (c == null || w.Char(c.SuitorId) is not { } s) return "";
         int years = Math.Max(0, w.Turn - c.Since);
+        // the one who asked is one of the two the line has just named: "she", not the name a third time (the Academy playthrough, 2026-12-16)
+        string asker = (s.Id == a.Id || s.Id == b.Id) && Pronoun.He(s) != "they" ? Pronoun.He(s) : s.Name;
         // a match the head arranged was sought by the head, not asked for by the one who weds (dynast I10: "two years after Oren first
         // asked", of a match Oren did not want)
         string span = c.Betrothed ? ", as they were promised as children"
             : ArrangedByHead(c) ? (years == 0 ? ", the same year the match was sought" : years == 1 ? ", a year after the match was first sought" : $", {Counted.Word(years)} years after the match was first sought")
-            : years == 0 ? $", the same year {s.Name} first asked" : years == 1 ? $", a year after {s.Name} first asked" : $", {Counted.Word(years)} years after {s.Name} first asked";
+            : years == 0 ? $", the same year {asker} first asked" : years == 1 ? $", a year after {asker} first asked" : $", {Counted.Word(years)} years after {asker} first asked";
         var rival = w.Char(c.RivalId) ?? w.Courtships.Where(x => x.TargetId == c.TargetId && x.SuitorId != c.SuitorId).OrderBy(x => x.Id, StringComparer.Ordinal).Select(x => w.Char(x.SuitorId)).FirstOrDefault();
         return rival != null && rival.Id != a.Id && rival.Id != b.Id ? $"{span}, over {rival.Name}'s suit" : span;
     }

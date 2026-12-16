@@ -124,6 +124,10 @@ public class AcademyWarGameTests
             string score = $"{(Math.Max(g.BlueWins, g.RedWins) == 2 ? "two engagements" : "")} to {(Math.Min(g.BlueWins, g.RedWins) == 0 ? "none" : "one")}";
             Assert.Equal($"In the war game you commanded the Blue side against {red} and {g.Result}, {score}.", view.Told);
             Assert.DoesNotMatch(@"\d engagement", view.Lede);
+            // the report cards say what the war game did to standing, the term it was decided in with the result (the Academy playthrough)
+            var cards = w.Academy!.Reports.Select(r => AcademyProjection.Card(w, Content.Academy, Content.Academy.Republic, p, r)).ToList();
+            Assert.Single(cards, c => c.Moved.Any(l => l.Text.StartsWith($"The war game {g.Result}, ")));
+            Assert.DoesNotContain(cards.SelectMany(c => c.Moved), l => System.Text.RegularExpressions.Regex.IsMatch(l.Text, @"\d engagement"));
         }
     }
 
@@ -150,6 +154,10 @@ public class AcademyWarGameTests
                 Assert.True(w.Relationship(g.RedLeader, p.Id).Disposition < regard);
                 Assert.Equal("", AcademySystem.RedKnown(w, g, 1));
                 Assert.Contains("by habit", view.HabitSays);
+                // the term's report card says why its standing fell (the Academy playthrough, 2026-12-16)
+                var report = w.Academy!.Reports.Single(r => r.Term == AcademySystem.GameDrawnTerm);
+                var card = AcademyProjection.Card(w, Content.Academy, Content.Academy.Republic, p, report);
+                Assert.Contains(card.Moved, l => l.Text == "The umpires heard you had the Red side's plan read: −3 standing.");
             }
             else
             {

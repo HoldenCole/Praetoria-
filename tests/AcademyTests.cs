@@ -204,6 +204,26 @@ public class AcademyTests
     }
 
     [Fact]
+    public void AClassmateLostInTheNightExercise_IsOnThatTermsReportCard_AndYourOwnStandardsBannerIsSaidAsYours()
+    {
+        // the Institute playthrough, 2026-12-16: the year went from 12 to 11 and no card said why; "The Eagle Standard took the banner" of
+        // the cadet's own Standard did not say it was theirs
+        int lost = 0, ours = 0;
+        for (ulong seed = 1; seed <= 8; seed++)
+        {
+            var (w, tc) = Start("the_institute", seed); PlayYear(w, tc); var a = w.Academy!; var p = w.Protagonist!;
+            var cards = a.Reports.Select(r => (r, card: Praetoria.Core.Presentation.AcademyProjection.Card(w, Content.Academy, Content.Academy.Imperium, p, r))).ToList();
+            Assert.Equal(w.Counter("institute_dead"), a.Reports.Sum(r => r.Lost.Count));
+            foreach (var (r, card) in cards)
+            {
+                foreach (var id in r.Lost) { lost++; Assert.Contains(card.Moved, l => l.Kind == "lost" && l.Text == $"{w.Char(id)!.Name} of {w.House(w.Char(id)!.HouseId)!.Name} did not come back from the night exercise."); }
+                if (r.BannerOurs) { ours++; Assert.Contains(card.Moved, l => l.Kind == "banner" && l.Text.Contains(", your own, took the banner of ")); Assert.False(r.BannerYours); }
+            }
+        }
+        Assert.True(lost >= 1); Assert.True(ours >= 1);
+    }
+
+    [Fact]
     public void TheInstitute_IsRemembered_OnEveryoneWhoWasInIt()
     {
         // whoever held the last banner, the year is written on the people who were in it: one captain, laurels for those who began

@@ -80,7 +80,8 @@ public sealed partial class AcademySystem
         a.Term += 1;
         if (a.Term == GameDrawnTerm) DrawWarGame(w);   // the Republic's war game (AcademySystem.WarGame.cs)
         w.PoolsFor(w.ProtagonistId).Regenerate();
-        a.Opening = new TermOpening { Score = ScoreOf(w), Place = Place(w), Standing = w.Counter(StandingKey), Standard = a.Standard, Scores = new Dictionary<string, int>(a.Scores) };   // the report card's starting line
+        a.Opening = new TermOpening { Score = ScoreOf(w), Place = Place(w), Standing = w.Counter(StandingKey), Standard = a.Standard, Scores = new Dictionary<string, int>(a.Scores),
+            Living = a.Cohort.Where(id => w.Char(id) is { Alive: true }).ToList() };   // the report card's starting line
     }
 
     /// <summary>The subject the cadet reads this term: the one chosen, else the first of the track the house put them down for.</summary>
@@ -142,7 +143,9 @@ public sealed partial class AcademySystem
             Term = a.Term, Subject = read, Marks = marks, StandingFrom = open.Standing, StandingTo = w.Counter(StandingKey), ScoreFrom = me0, ScoreTo = me1,
             PlaceFrom = open.Place, PlaceTo = Place(w), Of = 1 + a.Cohort.Count(id => w.Char(id) is { Alive: true }),
             YearLow = gains.Count > 0 ? gains.Min() : 0, YearHigh = gains.Count > 0 ? gains.Max() : 0, YearMean = gains.Count > 0 ? (int)Math.Round(gains.Average()) : 0,
-            Passed = passed, PassedBy = passedBy, BannerTaker = taker, BannerLost = lost, BannerYours = lost.Length > 0 && lost == open.Standard
+            Passed = passed, PassedBy = passedBy, BannerTaker = taker, BannerLost = lost, BannerYours = lost.Length > 0 && lost == open.Standard,
+            BannerOurs = taker.Length > 0 && taker == a.Standard && lost != open.Standard,
+            Lost = open.Living.Where(id => w.Char(id) is { Alive: false }).OrderBy(id => id, StringComparer.Ordinal).ToList()
         });
     }
 

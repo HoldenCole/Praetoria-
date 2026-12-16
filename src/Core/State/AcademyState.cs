@@ -70,6 +70,8 @@ public sealed class TermOpening
     /// <summary>The cadet's Standard as the term opened (the Institute), to say whether the banner taken that term was theirs.</summary>
     public string Standard { get; set; } = "";
     public Dictionary<string, int> Scores { get; set; } = new();
+    /// <summary>The classmates alive as the term opened, to say who did not live to its close.</summary>
+    public List<string> Living { get; set; } = new();
 }
 
 /// <summary>A term's report card: what the cadet read and what it gave, how their standing moved, the score and the place before and after,
@@ -97,6 +99,10 @@ public sealed class TermReport
     /// <summary>The Standard that took a banner this term and the one that lost it (the Institute), or empty.</summary>
     public string BannerTaker { get; set; } = "";
     public string BannerLost { get; set; } = "";
+    /// <summary>The banner was taken by the cadet's own Standard.</summary>
+    public bool BannerOurs { get; set; }
+    /// <summary>The classmates who were alive as the term opened and are dead at its close (the Institute's night exercise).</summary>
+    public List<string> Lost { get; set; } = new();
     /// <summary>The banner taken was the cadet's own.</summary>
     public bool BannerYours { get; set; }
 }

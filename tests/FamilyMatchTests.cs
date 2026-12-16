@@ -86,7 +86,7 @@ public class FamilyMatchTests
         var suit = new Courtship { Id = "court_t", SuitorId = oren.Id, TargetId = rowena.Id, Since = 7, Own = false }; w.Courtships.Add(suit);
         Assert.Equal(", two years after the match was first sought", CourtshipSystem.CourtedSays(w, oren, rowena));
         suit.Since = 9; Assert.Equal(", the same year the match was sought", CourtshipSystem.CourtedSays(w, oren, rowena));
-        suit.Own = true; suit.Since = 7; Assert.Equal($", two years after {oren.Name} first asked", CourtshipSystem.CourtedSays(w, oren, rowena));
+        suit.Own = true; suit.Since = 7; Assert.Equal($", two years after {Pronoun.He(oren)} first asked", CourtshipSystem.CourtedSays(w, oren, rowena));
         // the wedding's card, from the fact the wedding keeps: arranged, it is the head who sought it; a fact kept before it was said stays as it was
         var m = new Marriage { A = oren.Id, B = rowena.Id, Since = 9 };
         w.Facts[CourtshipSystem.CourtedFact + m.A + ":" + m.B] = $"7|{oren.Id}|0|||1";
