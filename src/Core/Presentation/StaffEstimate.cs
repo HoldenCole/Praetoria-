@@ -52,7 +52,7 @@ public static class StaffEstimate
     /// <summary>The staff's odds on a course that sails into an enemy fleet (round 3, the war gamer's 7: "Held by an enemy, an enemy fleet lies
     /// there, a march: still no staff odds when you sail into a fleet"): at the first system on the way where an enemy fleet it knows of
     /// holds and would stop it, or else where it comes to; "" where it meets none it knows of.</summary>
-    public static string Odds(World w, FleetSystem staff, Fleet f, IReadOnlyList<FleetSystem.Leg> legs)
+    public static string Odds(World w, FleetSystem staff, Fleet f, IReadOnlyList<FleetSystem.Leg> legs, IReadOnlyList<Fleet>? sentWith = null)
     {
         for (int i = 0; i < legs.Count; i++)
         {
@@ -60,12 +60,25 @@ public static class StaffEstimate
             if (!last && !w.Fleets.Values.Any(x => x.SystemId == l.SystemId && x.OwnerId != f.OwnerId && w.AtWar(x.OwnerId, f.OwnerId) && FleetSystem.Holds(w, x))) continue;
             // where it comes to, the house's other fleets bound there too are counted with it: one forecast for every fleet bound to the
             // same battle (docs/ALIVE_PLAN.md, item 3; the persona playtest, round 5: "each fleet got its own odds, none of them the battle's")
-            var with = last ? Bound(w, f, l.SystemId) : new List<Fleet>();
+            var with = last ? (sentWith ?? Array.Empty<Fleet>()).Where(x => x.Id != f.Id).Concat(Bound(w, f, l.SystemId)).DistinctBy(x => x.Id).ToList() : new List<Fleet>();
             if (staff.OddsAt(w, f.OwnerId, with.Prepend(f).ToList(), l.SystemId) is not { } o) continue;
             string together = with.Count == 0 ? "" : $", with {SenateSystem.AndList(with.Select(x => x.Name).ToList())} bound there too";
             return (last ? $"At {l.Name}{together}: " : $"It would be stopped at {l.Name} on its way, and fight there: ") + FleetSystem.Say(o);
         }
         return "";
+    }
+
+    /// <summary>The house's other fleets that may be sent with this one on the same course, in one order (docs/ALIVE_PLAN.md, item 3: "one
+    /// action to send several fleets to one rally point"): lying still, each one's own order allowed but for the treasury action it costs,
+    /// which the head pays one by one as they sail.</summary>
+    public static List<Fleet> SendWith(World w, CommandContext ctx, FleetRules rules, string actorId, Fleet f, IReadOnlyList<string> route, string after = "")
+    {
+        if (route.Count == 0) return new();
+        // the treasury action is counted as they sail, not here: a refusal for that alone (the last the order checks) lets a fleet be chosen
+        string? shortOfPool = ctx.PoolsOf(actorId).Short(new Dictionary<string, int> { [Pool.Treasury] = rules.MovePoolCost });
+        return w.Fleets.Values.Where(x => x.Id != f.Id && x.OwnerId == f.OwnerId && !x.Moving && !x.IsAway && !x.LaidUp && x.LevyOf.Length == 0 && x.Company.Length == 0 && x.Strength > 0)
+            .Where(x => new MoveFleetCommand(actorId, x.Id, route[0], rules, route.Skip(1).ToList(), after).Refusal(ctx) is not { } no || no == shortOfPool)
+            .OrderByDescending(x => x.Strength).ThenBy(x => x.Id, StringComparer.Ordinal).ToList();
     }
 
     /// <summary>The house's other fleets under way to a system, to fight there with the one being sent: not away, not laid up.</summary>

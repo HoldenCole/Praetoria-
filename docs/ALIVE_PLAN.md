@@ -81,7 +81,9 @@ Built first (2026-12-16):
   too: ...".
 - A house at war with two fleets or more keeps the least of those at its seat there (`NpcAi.SeatGuard`): no enemy capital lies open
   with every fleet out.
-Still to do: levies that sail as one, one order to send several fleets to a rally point, and the house without a fleet.
+- One order sends several fleets to one rally point: the move dialog offers "Send with it", the house's other fleets lying still that
+  may sail the same course (`StaffEstimate.SendWith`), each a treasury action, and the staff's odds count the ones chosen.
+Still to do: levies that sail as one, and the house without a fleet.
 
 ## 4. A domain that shows, and money that matters
 

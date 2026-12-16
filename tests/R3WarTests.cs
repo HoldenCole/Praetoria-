@@ -397,6 +397,25 @@ public class R3WarTests
     }
 
     [Fact]
+    public void Several_fleets_may_be_sent_to_one_rally_point_in_one_order()
+    {
+        // docs/ALIVE_PLAN.md, item 3: one action to send several fleets to one rally point
+        var (w, fs, mine, foe, seat) = AtHome();
+        foreach (var f in w.Fleets.Values.ToList()) w.Fleets.Remove(f.Id);
+        var g = w.Galaxy!; string far = g.Neighbors(seat).OrderBy(s => s, StringComparer.Ordinal).First();
+        var ours = Post(w, "ours", mine.Id, seat, 3); var second = Post(w, "second", mine.Id, seat, 5); var idle = Post(w, "idle", mine.Id, seat, 2); idle.LaidUp = true;
+        var head = Economy.HeadOf(w, mine)!; var ctx = new Praetoria.Core.Commands.CommandContext(w, TestContent.Rng());
+        w.PoolsFor(head.Id).Treasury = 0;   // the actions are counted as they sail: the choice is offered all the same
+        var with = StaffEstimate.SendWith(w, ctx, Content.Fleets, head.Id, ours, new[] { far });
+        Assert.Equal(new[] { "second" }, with.Select(f => f.Id));   // not the one laid up, nor the fleet itself
+        var theirs = Post(w, "theirs", foe.Id, far, 6); w.Intel[theirs.Id] = new FleetIntel { FleetId = theirs.Id, SystemId = far, Strength = 6, Confidence = 90, TurnObserved = w.Turn };
+        string says = StaffEstimate.Odds(w, fs, ours, FleetSystem.Plan(w, Content.Fleets, ours, far), with);
+        Assert.StartsWith($"At {g.System(far)!.Name}, with {second.Name} bound there too: ", says);
+        string razor = File.ReadAllText(Path.Combine(ContentLocator.FindContentDir(), "..", "src", "Web", "Components", "FleetMove.razor"));
+        Assert.Contains("StaffEstimate.SendWith(", razor); Assert.Contains("data-move-with-fleet", razor);
+    }
+
+    [Fact]
     public void TheMapsOdds_AreTheBattlesFigure_TheAdmiralsTacticsCounted()
     {
         // the lead, round 3: the order bar on the map read OddsAt, which left out the admirals' tactics; the battle window counted them

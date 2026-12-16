@@ -1599,3 +1599,10 @@ fleets or more (not away, not the Reach's, not a levy) keeps one at its seat, th
 those lying there (`NpcAi.SeatGuard`). It is left out of the menace on the player's seat and of the strike at an enemy's world; a
 house with one fleet sails it as before.
 
+## Several fleets to one rally point (2026-12-16)
+
+The move dialog (FleetMove.razor) offers, once a course is chosen, "Send with it": the house's other fleets lying still, in
+commission, not a levy or a hired company, whose own order on the same course would be allowed but for the treasury action
+(`StaffEstimate.SendWith`). Those chosen sail in the same order ("Send all three"), one treasury action each, as far as the actions
+go; the staff's odds where the course comes to count them with it.
+
