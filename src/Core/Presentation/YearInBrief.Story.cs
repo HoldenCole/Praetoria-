@@ -203,7 +203,8 @@ public static partial class YearInBrief
     /// made by a house on its own account; won, lost, bought off or let lie; the terms of the peace. The first sentence of each.</summary>
     private static IEnumerable<BriefLine> WarsBeyond(World w, ContentDatabase content, int year, string mine)
     {
-        var names = content.Nations.Defs.Select(d => d.Name).Where(n => n.Length > 0).ToList(); if (names.Count == 0) yield break;
+        // bare, for a name said mid-sentence is "the Vashti Khanates"
+        var names = content.Nations.Defs.Select(d => global::Praetoria.Core.Counted.Bare(d.Name)).Where(n => n.Length > 0).ToList(); if (names.Count == 0) yield break;
         string house = w.House(mine)?.Name ?? "\u0000";
         foreach (var e in w.History.Where(e => e.Turn == year))
         {

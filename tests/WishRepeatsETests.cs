@@ -339,12 +339,12 @@ public class WishRepeatsETests
         for (int t = 0; t < 30 && w.Counter(NationSystem.SuccessionsCounter) == 0; t++) { w.Turn++; ns.Tick(w); }
         // a new ruler: which nation, who died and who follows, as the chronicle has it
         Assert.Contains(NationSystem.SuccessionFlag + ":thessar", w.WorldFlags);
-        Assert.StartsWith($"{d.RulerTitle} {was} of {d.Name} is dead", Facts(w, "a_new_hand_beyond_the_rim"));
+        Assert.StartsWith($"{d.RulerTitle} {was} of {Counted.Mid(d.Name)} is dead", Facts(w, "a_new_hand_beyond_the_rim"));
         w.Turn++; ns.Tick(w); Assert.DoesNotContain(w.WorldFlags, f => f.StartsWith(NationSystem.SuccessionFlag, StringComparison.Ordinal));   // struck out with the year's news
 
         // a white peace: with whom
-        w.WorldFlags.Add("white_peace:thessar"); w.Log($"A white peace with {d.Name}: every world goes back to whoever had it before the war, and nobody pays anybody.");
-        Assert.StartsWith($"A white peace with {d.Name}", Facts(w, "a_white_peace"));
+        w.WorldFlags.Add("white_peace:thessar"); w.Log($"A white peace with {Counted.Mid(d.Name)}: every world goes back to whoever had it before the war, and nobody pays anybody.");
+        Assert.StartsWith($"A white peace with {Counted.Mid(d.Name)}", Facts(w, "a_white_peace"));
         // a world of the Reach taken: which world, and whose it was
         var mine = w.House(w.Protagonist!.HouseId)!; var other = w.Houses.Values.First(h => h.Id != mine.Id && w.OfTheReach(h.Id) && w.HoldingsOf(h.Id).Any(x => x.IsPlanet));
         var world = w.HoldingsOf(other.Id).First(x => x.IsPlanet); world.OwnerId = n.HouseId; world.FormerOwnerId = other.Id; w.HoldingsChanged();

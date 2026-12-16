@@ -94,8 +94,8 @@ public sealed partial class NationSystem
                 n.Invasion = "";
                 if (lead >= SuesAt(n, nd))
                 {
-                    w.Log($"The invasion of {nd.Name} is beaten: {how}.");
-                    if (mine != null) w.Tell("good", $"The invasion of {nd.Name} is beaten: {how}. The tally is {n.ScoreReach} to {n.ScoreNation}, and it will sue for peace", "military", n.HouseId);
+                    w.Log($"The invasion of {Counted.Mid(nd.Name)} is beaten: {how}.");
+                    if (mine != null) w.Tell("good", $"The invasion of {Counted.Mid(nd.Name)} is beaten: {how}. The tally is {n.ScoreReach} to {n.ScoreNation}, and it will sue for peace", "military", n.HouseId);
                     continue;
                 }
                 string terms = Best(n, nd);

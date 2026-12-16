@@ -196,7 +196,7 @@ public class WhoseWarTests
         NationSystem.DeclareWar(w, Content.Nations, "vashti", other.Id);
         Assert.Contains("already at war", new ProposeMotionCommand(me.Id, "foreign_war", "vashti", senate).Refusal(ctx));
         var cmd = new ProposeMotionCommand(me.Id, "foreign_peace", "vashti", senate); Assert.Null(cmd.Refusal(ctx)); cmd.Execute(ctx);
-        var m = w.Motions.Single(x => x.Open && x.Kind == "foreign_peace"); Assert.Contains("The Vashti Khanates", senate.Describe(w, m));
+        var m = w.Motions.Single(x => x.Open && x.Kind == "foreign_peace"); Assert.Contains("make peace with the Vashti Khanates", senate.Describe(w, m));
         // how the benches lean: the Sword against, the Factors for; a house whose own war it is, dead against
         n.WarOf = other.Id; Assert.Equal(-4, senate.ForeignPeaceLean(w, other, "vashti")); n.WarOf = "";
         foreach (var h in w.Houses.Keys) m.Votes[h] = 1;

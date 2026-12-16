@@ -200,7 +200,7 @@ public static class ServiceSystem
         int own = w.Wars.Count(x => x.Involves(houseId));
         bool others = w.Wars.Any(x => !x.Involves(houseId) && !World.Outsider(x.HouseA) && !World.Outsider(x.HouseB));
         if (own > 0) return none + (others ? ", and every house at war is at war with yours: an enemy takes no officer of yours." : $", and the only {(own == 1 ? "war is your house's own: its enemy takes" : "wars are your house's own: its enemies take")} no officer of yours.");
-        var abroad = w.Nations.Where(n => n.AtWar).OrderBy(n => n.Id, StringComparer.Ordinal).Select(n => nations.Def(n.Id)?.Name ?? n.Id).ToList();
+        var abroad = w.Nations.Where(n => n.AtWar).OrderBy(n => n.Id, StringComparer.Ordinal).Select(n => Counted.Mid(nations.Def(n.Id)?.Name ?? n.Id)).ToList();
         return none + ", and no house is at war with another" + (abroad.Count > 0 ? $": the war with {SenateSystem.AndList(abroad)} is the Reach's, and each house commands its own fleets in it." : ".");
     }
 

@@ -641,14 +641,23 @@ public static class CourtshipSystem
         return head.Flags.Contains(LifeSystem.OldFriendChar) ? OldFriendMatch : head.Flags.Contains(LifeSystem.OldEnemyChar) ? OldEnemyMatch : 0;
     }
 
+    /// <summary>Why the match cannot be put on these terms at all: the dowry is the house's to pay and it cannot raise it. Asking anyway
+    /// would read as the other family's no (a Fallen House playthrough: a rich dowry of 5,000 offered with 4,600 to hand, and "House
+    /// Thalen would not agree to the match on the terms offered"), so it is not asked.</summary>
+    public static string? DowryRefusal(World w, Courtship c, string dowry)
+    {
+        var (ours, theirs) = Sides(w, c);
+        return theirs.Sex != "female" && DowryAmount(w, c, dowry) is > 0 and var asked && DowryPays(w, ours, asked) is { Short: true } raise
+            ? $"the house cannot pay such a dowry: {Money.Credits(asked)}, and it can raise {Money.Show(raise.Paid)} of it now" : null;
+    }
+
     /// <summary>Would the other family agree to the match on these terms? With the reckoning and, if not, why.</summary>
     public static (bool ok, int score, string why) Answer(World w, Courtship c, string dowry, string childrenTo)
     {
         var (ours, theirs) = Sides(w, c); bool child = IsChildMatch(w, c); bool weReceive = theirs.Sex == "female";
         // what the house could raise, as the wedding would pay it and the offer says it (round 4, the dynast, I24: "The house cannot pay
         // such a dowry" of 4,200, with no word of what it could)
-        if (!weReceive && DowryAmount(w, c, dowry) is > 0 and var asked && DowryPays(w, ours, asked) is { Short: true } raise)
-            return (false, 0, $"the house cannot pay such a dowry: {Money.Credits(asked)}, and it can raise {Money.Show(raise.Paid)} of it now");
+        if (DowryRefusal(w, c, dowry) is { } unpaid) return (false, 0, unpaid);
         // the reckoning, each part named, so the refusal adds up from figures the page shows (dynast I4: "family 57, their yes −16 for no
         // dowry", yet "the match stands at 45": the children's name and the old tie were in it, unsaid)
         var parts = new List<(string what, int by)>();

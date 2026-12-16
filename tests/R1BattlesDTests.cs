@@ -266,14 +266,14 @@ public class R1BattlesDTests
         Assert.True(live.Standing); Assert.Equal(d.Name, live.Name); Assert.Equal(other.Id, live.MovedBy);
         Year(w, ns);
         var r = Assert.Single(w.BeyondWars); Assert.Single(r.Years); Assert.True(r.Of(other.Id)); Assert.Equal(d.Name, r.Name);
-        Assert.StartsWith($"At war with {d.Name} since year {n.WarSince}", NationSystem.RecordSays(w, r, other.Id));
+        Assert.StartsWith($"At war with {Counted.Mid(d.Name)} since year {n.WarSince}", NationSystem.RecordSays(w, r, other.Id));
         Assert.Contains("The tally", NationSystem.YearSays(w, r, r.Years[0], other.Id));
         // the Senate's peace at a good tally ends it: the record is closed with the peace and the chronicle's line, at the year's turn
         n.ScoreReach = NationSystem.SuesAt(n, d) - 1; NationSystem.VotePeace(w, Content.Nations, "vashti", other.Id); Year(w, ns);
         Assert.False(n.AtWar);
         Assert.Equal(w.Turn, r.Ended); Assert.True(r.EndedAtTurn); Assert.Equal(w.Turn - 1, r.EndedYear); Assert.Equal("tribute", r.Peace);
-        Assert.Contains(d.Name, r.Ending); Assert.Equal(2, r.Years.Count);
-        Assert.StartsWith($"The war with {d.Name} is over", NationSystem.RecordSays(w, r, other.Id));
+        Assert.Contains(Counted.Bare(d.Name), r.Ending); Assert.Equal(2, r.Years.Count);
+        Assert.StartsWith($"The war with {Counted.Mid(d.Name)} is over", NationSystem.RecordSays(w, r, other.Id));
         Assert.Contains(r, NationSystem.RecordOf(w, other.Id));
         var back = SaveSystem.Deserialize(SaveSystem.Serialize(w)).BeyondWars.Single();
         Assert.Equal((r.Years.Count, r.Ended, r.EndedAtTurn, r.Ending), (back.Years.Count, back.Ended, back.EndedAtTurn, back.Ending));
@@ -409,11 +409,11 @@ public class R1BattlesDTests
         NationSystem.DeclareWar(w, Content.Nations, "vashti", mine.Id); HomeFleets(w, Khans, "khal_orda"); n.ScoreNation = d.Threshold;
         Year(w, ns);
         Assert.True(n.AtWar); Assert.True(NationSystem.ChairAsked(w, "vashti") > 0);
-        Assert.Contains(w.News, x => x.Text.StartsWith($"You moved the war with {d.Name}, and it is going to be lost"));
+        Assert.Contains(w.News, x => x.Text.StartsWith($"You moved the war with {Counted.Mid(d.Name)}, and it is going to be lost"));
         Assert.Null(NationSystem.ChairSayRefusal(w, n, mine, "year"));
         Year(w, ns);
         Assert.False(n.AtWar);
-        Assert.Contains(w.History, h => h.Text.StartsWith($"The war with {d.Name} is lost: they stand ") && h.Text.Contains($"and {d.Threshold} ahead loses it for the Reach.") && h.Text.Contains("who moved the war, said nothing"));
+        Assert.Contains(w.History, h => h.Text.StartsWith($"The war with {Counted.Mid(d.Name)} is lost: they stand ") && h.Text.Contains($"and {d.Threshold} ahead loses it for the Reach.") && h.Text.Contains("who moved the war, said nothing"));
 
         // a year more: two influence, and the chair waits out that year too
         var (w2, ns2, _, me2, mine2, _) = NationsStart(); var n2 = w2.Nation("vashti")!; var ctx2 = new CommandContext(w2, TestContent.Rng()); w2.Pools[me2.Id].Influence = 5;

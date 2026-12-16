@@ -103,7 +103,7 @@ public sealed class SettleSuitCommand : ICommand
         if (w.Char(ourSide)?.HouseId != actor.HouseId) return "no such suit";
         return _how switch
         {
-            Propose => c.Betrothed ? "the match is agreed" : c.AskedTurn >= w.Turn ? "they have given their answer for this year" : null,
+            Propose => c.Betrothed ? "the match is agreed" : c.AskedTurn >= w.Turn ? "they have given their answer for this year" : CourtshipSystem.DowryRefusal(w, c, _dowry),
             Elope => CourtshipSystem.ElopeRefusal(w, c),
             BreakOff => c.Incoming ? "it is their suit to drop" : null,
             Refuse => c.Incoming ? null : "it is your own suit",

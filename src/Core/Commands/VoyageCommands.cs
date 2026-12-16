@@ -65,7 +65,7 @@ public sealed class SendVoyageCommand : ICommand
             else if (what == "client" && nation != null)
             {
                 nation.Disposition = Math.Clamp(nation.Disposition + ClientRegard, -100, 100); house.Glory += 1;
-                said = $"comes home from {nations.Def(nation.Id)?.Name ?? nation.Id} with its goodwill: it thinks {ClientRegard} better of the Reach";
+                said = $"comes home from {Counted.Mid(nations.Def(nation.Id)?.Name ?? nation.Id)} with its goodwill: it thinks {ClientRegard} better of the Reach";
             }
             else { house.Glory += 1; said = "comes home with charts of the dark past the marches, and nothing else"; }
             w.Log($"{house.Name}'s expedition {said}.");

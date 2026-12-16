@@ -124,7 +124,7 @@ public static class Alerts
         foreach (var jr in w.Judgments.Where(j => j.Turn == w.Turn - 1 && !(j.Kind == "charge" && j.Judge.Length == 0)))
             Add(Court, jr.WinnerId == house.Id ? Good : LadderSystem.OnTerms(jr) ? Info : Danger, LadderSystem.RulingSays(w, jr, house.Id), "senate:ladder");   // terms are not a finding (persona playtest E1)
         // a war's alert opens the Wars tab, where its terms of peace are (docs/QOL_PLAYTEST.md, item 21)
-        foreach (var war in m.Wars) Add(War, Danger, $"At war with {war.EnemyName}{(war.TheyAreSuing ? ": they sue for peace" : war.TheyOfferTerms ? ": they have sent their terms" : "")}", Wars);
+        foreach (var war in m.Wars) Add(War, Danger, $"At war with {Counted.Mid(war.EnemyName)}{(war.TheyAreSuing ? ": they sue for peace" : war.TheyOfferTerms ? ": they have sent their terms" : "")}", Wars);
         // the siege's clock as every screen says it: the years spent and the year it falls for certain (round 2, H-06)
         foreach (var sg in m.Sieges.Where(s => s.Ours)) { var sh = w.Holding(sg.HoldingId) ?? w.Holdings.Values.FirstOrDefault(x => x.Name == sg.HoldingName); var ss = sh != null && w.Sieges.TryGetValue(sh.Id, out var s0) ? s0 : null; Add(War, Danger, $"{(sh != null ? Places.Holding(w, sh) : sg.HoldingName)} besieged by {sg.BesiegerName}: {(ss != null ? FleetSystem.ClockShort(w, ss) : $"{Counted.Years(sg.Turns)} of the {sg.Required} it takes")}{LastWorldSays(w, content, sh)}", "galaxy:" + (sh?.SystemId ?? "")); }
         // a war coming, said before it comes, by the rule the houses keep (NpcAi.WarNear)
@@ -140,16 +140,16 @@ public static class Alerts
         if (w.HasFlag("raided")) Add(Fleet, Danger, "Your shipping was plundered", "military:near");
         if (FleetSystem.DryTanks(w, house.Id)) Add(Fleet, Danger, "The tanks are dry: the fleet cannot sail until helium-3 is bought or skimmed" + (me.Purse > 0 && house.Treasury.Credits < 6 ? $" (your own purse holds {Praetoria.Core.Money.Show(me.Purse)})" : ""), Fuel);
         else if (FuelRunsOut(w, content, house, m) is { } fuelLow) Add(Fleet, Danger, fuelLow, Fuel);
-        string NationName(string prefix) => w.WorldFlags.Where(f => f.StartsWith(prefix)).Select(f => content.Nations.Def(f[prefix.Length..])?.Name ?? f[prefix.Length..]).FirstOrDefault() ?? "a nation beyond the Reach";
+        string NationName(string prefix) => w.WorldFlags.Where(f => f.StartsWith(prefix)).Select(f => content.Nations.Def(f[prefix.Length..]) is { } nd ? Counted.Mid(nd.Name) : f[prefix.Length..]).FirstOrDefault() ?? "a nation beyond the Reach";
         if (w.HasFlag("foreign_war_declared")) Add(Beyond, Danger, $"The Senate has made war on {NationName("foreign_war:")}: fleets may be sent", "military:abroad");
         else if (w.HasFlag("foreign_war") && NationSystem.AtWar(w) is { WarOf.Length: > 0 } own)
             Add(Beyond, own.Defied ? Danger : Info, own.WarOf == me.HouseId ? $"Your house is at war with {NationName("foreign_war:")} on its own account{(own.Defied ? ", against a peace the Senate voted" : ": the Senate voted nothing")}" : $"{w.House(own.WarOf)?.Name ?? own.WarOf} is at war with {NationName("foreign_war:")} on its own account{(own.Defied ? ", against a peace the Senate voted" : "")}: no other house is", "military:abroad");
         else if (w.HasFlag("foreign_war")) Add(Beyond, Info, $"The Reach is at war with {NationName("foreign_war:")}{(w.HasFlag("expedition_away") ? ": your fleet is in their space" : ": send a fleet, or let others win the triumph")}", "military:abroad");
         foreach (var cn in w.Nations.Where(x => x.AtWar && NationSystem.HasPart(w, x, me.HouseId) && NationSystem.ChairAsked(w, x.Id) > 0 && !NationSystem.YearMoreAsked(w, x.Id)))   // the chair's purchase waits on a house in the war (round 2, H-13)
-            Add(Beyond, Decision, $"The chair would buy peace with {content.Nations.Def(cn.Id)?.Name ?? "the nation"} at this year's end, in a war your house {(cn.MovedBy == me.HouseId ? "moved" : "fought in")}: accept it, or speak against it", "military:abroad");
+            Add(Beyond, Decision, $"The chair would buy peace with {Counted.Mid(content.Nations.Def(cn.Id)?.Name ?? "the nation")} at this year's end, in a war your house {(cn.MovedBy == me.HouseId ? "moved" : "fought in")}: accept it, or speak against it", "military:abroad");
         if (w.HasFlag("peace_awaits_us")) Add(Beyond, Decision, "The Senate has voted peace beyond the Reach, and waits on your answer: come home, or fight on", Asks(Questions.Peace + ":" + w.Turn, "military:abroad"));
         foreach (var pm in SenateSystem.Docket(w).Where(x => x.Kind == "foreign_peace" && x.Say.Length == 0 && SenatePeace.Mover(w, x)?.Id == me.HouseId))   // the house moved the war: its say on the peace before the vote
-            Add(Beyond, Decision, $"A peace with {content.Nations.Def(pm.TargetId)?.Name ?? "the nation"} is moved in the Senate, and your house moved that war: say your say before the vote", Asks(Questions.PeaceSay + ":" + pm.Id, "senate:chamber"));
+            Add(Beyond, Decision, $"A peace with {Counted.Mid(content.Nations.Def(pm.TargetId)?.Name ?? "the nation")} is moved in the Senate, and your house moved that war: say your say before the vote", Asks(Questions.PeaceSay + ":" + pm.Id, "senate:chamber"));
         if (w.HasFlag("expedition_victory")) Add(Beyond, Good, "Your fleet beat them in their own space", "military:abroad");
         if (w.HasFlag("expedition_defeat")) Add(Beyond, Danger, "Your fleet was beaten beyond the Reach", "military:abroad");
         if (w.HasFlag("expedition_lost")) Add(Beyond, Danger, "Your expedition is broken and limping home", "military:abroad");

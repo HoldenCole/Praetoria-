@@ -1,4 +1,5 @@
 using Praetoria.Core;
+using Praetoria.Core.Commands;
 using Praetoria.Core.Data;
 using Praetoria.Core.Presentation;
 using Praetoria.Core.State;
@@ -213,6 +214,28 @@ public class R4NumbersPolTests
         Assert.DoesNotContain(accept.Items, i => i.Kind == "resource:credits");   // no "−1,800 credits" beside "cannot pay"
         house.Treasury.Credits = s.DowrySum + 10;
         Assert.Contains(tc.QuestionOf(Questions.Suitor + ":" + s.Id)!.Question!.Answers.Single(a => a.Id == "accept").Items, i => i.Kind == "resource:credits");
+    }
+
+    [Fact]
+    public void A_dowry_the_house_cannot_raise_is_not_offered_and_is_never_told_as_the_other_familys_no()
+    {
+        var (w, tc, house, me) = Start(); me.Age = Math.Min(me.Age, 45); me.Health = 100;
+        var theirs = w.Houses.Values.Where(h => h.Id != house.Id && !World.Outsider(h.Id) && Economy.HeadOf(w, h) != null).OrderBy(h => h.Id, StringComparer.Ordinal).First();
+        var kin = new Character { Id = "kin_d", Name = "Test Sister", HouseId = house.Id, Age = 22, Sex = "female" }; w.Characters[kin.Id] = kin; house.Members.Add(kin.Id);
+        var groom = new Character { Id = "groom_d", Name = "Test Groom", HouseId = theirs.Id, Age = 24, Sex = "male" }; w.Characters[groom.Id] = groom; theirs.Members.Add(groom.Id);
+        var ctx = new CommandContext(w, TestContent.Rng());
+        Assert.True(tc.Executor.TryExecute(new CourtCommand(me.Id, kin.Id, groom.Id), ctx)); var c = w.Courtships.Single(x => x.SuitorId == kin.Id);
+        int rich = CourtshipSystem.DowryAmount(w, c, CourtshipSystem.Rich); Assert.True(rich > 0);
+        me.Purse = 0; house.Treasury.Credits = rich / 2;
+        // the command refuses it, with what the house could raise, and the answer says the same: the match is not put to them
+        var give = new SettleSuitCommand(me.Id, c.Id, SettleSuitCommand.Propose, CourtshipSystem.Rich);
+        Assert.StartsWith("the house cannot pay such a dowry", give.Refusal(ctx));
+        Assert.Equal(give.Refusal(ctx), CourtshipSystem.Answer(w, c, CourtshipSystem.Rich, "").why);
+        int consent = c.Consent; Assert.False(tc.Executor.TryExecute(give, ctx));
+        Assert.Equal(consent, c.Consent); Assert.DoesNotContain(w.History, h => h.Text.Contains("would not agree to the match"));
+        // one the house can pay is put to them as before
+        house.Treasury.Credits = rich * 2;
+        Assert.Null(new SettleSuitCommand(me.Id, c.Id, SettleSuitCommand.Propose, CourtshipSystem.Rich).Refusal(ctx));
     }
 
     [Fact]

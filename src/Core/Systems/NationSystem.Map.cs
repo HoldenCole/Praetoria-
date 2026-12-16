@@ -136,7 +136,7 @@ public sealed partial class NationSystem
         }
         foreach (var f in Expeditions(w, n.Id).ToList()) GoHome(w, f, d, "is called home");
         w.WorldFlags.Add(OnMapFlag);
-        w.Log($"Beyond {string.Join(" and ", marches.Select(m => w.Galaxy.System(m)?.Name ?? m))} lie the worlds of {d.Name}: {string.Join(", ", d.Worlds.Select(x => w.Galaxy.System(x.System)?.Name ?? x.System))}{(Worlds(w, d).Count > d.Worlds.Count ? $" and {Worlds(w, d).Count - d.Worlds.Count} more" : "")}. {Styled(d, n.Ruler, true)} sits at {w.Galaxy.System(capital.System)?.Name}.");
+        w.Log($"Beyond {string.Join(" and ", marches.Select(m => w.Galaxy.System(m)?.Name ?? m))} lie the worlds of {Counted.Mid(d.Name)}: {string.Join(", ", d.Worlds.Select(x => w.Galaxy.System(x.System)?.Name ?? x.System))}{(Worlds(w, d).Count > d.Worlds.Count ? $" and {Worlds(w, d).Count - d.Worlds.Count} more" : "")}. {Styled(d, n.Ruler, true)} sits at {w.Galaxy.System(capital.System)?.Name}.");
     }
 
     private static string GuardName(NationDef d, string capital) => d.GuardName.Length > 0 ? d.GuardName : $"The Guard of {capital.Replace("The ", "")}";
@@ -194,7 +194,7 @@ public sealed partial class NationSystem
         if (n.Commander!.CharacterId.Length > 0 && w.Char(n.Commander.CharacterId) is not { Alive: true })
         {
             Bump(w, CommandersFallenCounter, n);
-            w.Log($"{Styled(d, n.Commander, false)} of {d.Name} is dead. Someone new, and greener, has the command.");
+            w.Log($"{Styled(d, n.Commander, false)} of {Counted.Mid(d.Name)} is dead. Someone new, and greener, has the command.");
             n.Commander = NewCommander(w, n, d);
         }
         if (n.Commander!.CharacterId.Length == 0)
@@ -250,7 +250,7 @@ public sealed partial class NationSystem
             else
             {
                 var seat = w.HoldingsOf(house.Id).Where(h => h.IsPlanet && h.SystemId.Length > 0).OrderByDescending(h => h.Population).ThenBy(h => h.Id, StringComparer.Ordinal).First();
-                n.CapitalSystemId = seat.SystemId; w.Log($"{Styled(d, n.Ruler, true)} of {d.Name} sits at {seat.Name} now.");
+                n.CapitalSystemId = seat.SystemId; w.Log($"{Styled(d, n.Ruler, true)} of {Counted.Mid(d.Name)} sits at {seat.Name} now.");
             }
         }
 
@@ -455,7 +455,7 @@ public sealed partial class NationSystem
         var returned = new List<(string world, string to)>();
         foreach (var h in w.Holdings.Values.Where(h => h.OwnerId == n.HouseId && h.FormerOwnerId.Length > 0 && w.OfTheReach(h.FormerOwnerId) && !Worlds(w, d).Any(x => x.Id == h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal).ToList())
         {
-            if (!reachWon && !allBack) { w.Log($"{h.Name} is ceded to {d.Name} at the peace."); if (h.IsPlanet) ceded.Add((h.Name, w.House(h.FormerOwnerId)?.Name ?? "")); h.FormerOwnerId = ""; if (h.IsPlanet) { Bump(w, WorldsCededCounter, n); Mark(w, "reach_world_ceded", n); } continue; }
+            if (!reachWon && !allBack) { w.Log($"{h.Name} is ceded to {Counted.Mid(d.Name)} at the peace."); if (h.IsPlanet) ceded.Add((h.Name, w.House(h.FormerOwnerId)?.Name ?? "")); h.FormerOwnerId = ""; if (h.IsPlanet) { Bump(w, WorldsCededCounter, n); Mark(w, "reach_world_ceded", n); } continue; }
             string back = h.FormerOwnerId; h.OwnerId = back; h.FormerOwnerId = ""; h.Unrest = Math.Min(100, h.Unrest + 5);
             if (h.IsPlanet) { Bump(w, WorldsReturnedCounter, n); returned.Add((h.Name, back)); } w.Log($"{h.Name} is given back to {w.House(back)?.Name} at the peace.");
         }
@@ -466,7 +466,7 @@ public sealed partial class NationSystem
         {
             var said = returned.GroupBy(x => x.to).OrderByDescending(g => g.Key == me).ThenBy(g => g.Key, StringComparer.Ordinal)
                 .Select(g => $"{SenateSystem.AndList(g.Select(x => x.world).ToList())} to {(g.Key == me ? "your house" : w.House(g.Key)?.Name ?? g.Key)}").ToList();
-            w.Tell(returned.Any(x => x.to == me) ? "good" : "info", $"At the peace with {d.Name} the worlds it held of the Reach's go back: {SenateSystem.AndList(said)}", "military", n.HouseId);
+            w.Tell(returned.Any(x => x.to == me) ? "good" : "info", $"At the peace with {Counted.Mid(d.Name)} the worlds it held of the Reach's go back: {SenateSystem.AndList(said)}", "military", n.HouseId);
         }
         // a nation that would rather buy than fight buys its worlds back at a peace it lost: the houses that hold them are paid, and the
         // player is asked (the offer waits two years)
@@ -483,7 +483,7 @@ public sealed partial class NationSystem
                 if (n.KeepFor.Length > 0 && hw.OwnerId == n.KeepFor) { Bump(w, KeptAtPeaceCounter, n); w.Log($"{hw.Name} stays {w.House(hw.OwnerId)?.Name ?? hw.OwnerId}'s: the peace the Senate voted leaves it the worlds it took."); continue; }   // the mover's terms (SenatePeace)
                 string was = hw.OwnerId; hw.OwnerId = n.HouseId; hw.FormerOwnerId = ""; hw.GovernorId = n.Ruler?.CharacterId ?? ""; Bump(w, GivenUpCounter, n);
                 if (was == w.Protagonist?.HouseId) Mark(w, GivenUpFlag, n);
-                w.Log($"{hw.Name} is given up to {d.Name} at the peace by {w.House(was)?.Name ?? was}.");
+                w.Log($"{hw.Name} is given up to {Counted.Mid(d.Name)} at the peace by {w.House(was)?.Name ?? was}.");
             }
         foreach (var s in w.Sieges.Values.Where(s => s.BesiegerId == n.HouseId || w.Holding(s.HoldingId)?.OwnerId == n.HouseId).ToList()) w.Sieges.Remove(s.HoldingId);
     }

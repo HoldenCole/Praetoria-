@@ -406,7 +406,7 @@ public class PlaytestWarLedgerTests
         NationSystem.DeclareWar(w, Content.Nations, "vashti", mine.Id);
         string said = ServiceSystem.NoTakersSays(w, Content.Offices, Content.Nations, me);
         Assert.StartsWith($"Nobody gives commands to others now but you: you hold the {admiralty.Name}", said);   // I23: not "no Admiral sits"
-        Assert.Contains("no house is at war with another: the war with The Vashti Khanates is the Reach's", said);   // and not "no house is at war"
+        Assert.Contains("no house is at war with another: the war with the Vashti Khanates is the Reach's", said);   // and not "no house is at war"
         Assert.DoesNotContain("no consul, Admiral or holder", said);
     }
 
@@ -427,7 +427,7 @@ public class PlaytestWarLedgerTests
         var tc = new TurnController(w, Content); tc.BeginTurn();
         w.WorldFlags.Add("triumph"); w.WorldFlags.Add("nation_subdued:vashti");
         var said = Alerts.For(w, Content, CourtProjection.Build(tc, Content), tc.Progression).Select(a => a.Text).ToList();
-        Assert.Contains(said, t => t.StartsWith("The laurel of the war is your house's: The Vashti Khanates pays tribute", StringComparison.Ordinal));
+        Assert.Contains(said, t => t.StartsWith("The laurel of the war is your house's: the Vashti Khanates pays tribute", StringComparison.Ordinal));
         Assert.DoesNotContain(said, t => t.StartsWith("The triumph is yours", StringComparison.Ordinal));   // W16
     }
 }

@@ -28,7 +28,7 @@
     var warAbroad = warOfOther == null ? warBeyond : null;
     // only news of the nations: a line of suing or of war counts here when it names a nation, never a house's war with a house (round 1, D-18:
     // "Maren Oriel of House Oriel sues for peace" was listed as word from beyond)
-    var nationNames = c.Nations.Defs.Select(d => d.Name).Where(n => n.Length > 0).ToList();
+    var nationNames = c.Nations.Defs.Select(d => Praetoria.Core.Counted.Bare(d.Name)).Where(n => n.Length > 0).ToList();   // bare: mid-sentence it is "the Vashti Khanates"
     bool OfANation(string t) => nationNames.Any(t.Contains);
     var abroadLines = w.History.Where(h => h.Text.Contains("Raiders of ") || h.Text.Contains("beyond the Reach") || h.Text.Contains("in the space of") || h.Text.Contains("in their own space") || h.Text.Contains("comes home from") || ((h.Text.Contains("sues for peace") || h.Text.Contains("is at war with")) && OfANation(h.Text)) || h.Text.Contains("gutters out") || h.Text.Contains("is lost:") || h.Text.Contains("last tribute")).Reverse().Take(8).ToList();
     int maxStr = Math.Max(1, nations.Count == 0 ? 1 : nations.Max(n => Math.Max(n.Strength, n.FullStrength)));
@@ -182,7 +182,7 @@
         if (won + lostAll + drew < mineB.Count) { won = mineB.Count(b => b.WinnerId == house.Id); drew = mineB.Count(b => b.DrewOff(house.Id)); lostAll = mineB.Count - won - drew; }
         int foughtAll = won + lostAll + drew; var totals = WarLedger.Totals(w, house.Id);
         /* a war beyond the Reach the house is in stands too, though it is kept under Beyond (the playtest of 2026-12, C4: "0 of them standing" while at war with the Vashti) */
-        var abroadNow = w.Nations.Where(n => n.AtWar && NationSystem.Foe(w, n, house.Id)).Select(n => c.Nations.Def(n.Id)?.Name ?? n.Id).ToList();
+        var abroadNow = w.Nations.Where(n => n.AtWar && NationSystem.Foe(w, n, house.Id)).Select(n => Praetoria.Core.Counted.Mid(c.Nations.Def(n.Id)?.Name ?? n.Id)).ToList();
         /* every war beyond the house fought, standing and ended, with its years (round 1, D-12); and only the house's own wars are its wars:
            another house's private war beyond is not (the reader's S-9) */
         var beyond = NationSystem.RecordOf(w, house.Id, id => c.Nations.Def(id)?.Name ?? id);

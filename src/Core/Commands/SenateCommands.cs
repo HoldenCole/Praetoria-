@@ -115,7 +115,7 @@ public sealed class ProposeMotionCommand : ICommand
             }
             else
             {
-                if (n.AtWar && n.WarOf.Length == 0) return $"the Reach is already at war with {d.Name}";   // a house's own war may be made the Reach's
+                if (n.AtWar && n.WarOf.Length == 0) return $"the Reach is already at war with {Counted.Mid(d.Name)}";   // a house's own war may be made the Reach's
                 if (n.Fallen) return $"{d.Name} is no more";
                 if (n.Subdued(w.Turn)) return $"{d.Name} already pays tribute";
                 if (NationSystem.AtWar(w) is { } other && other.Id != n.Id) return $"the Reach fights one war abroad at a time ({_senate.Nations.Def(other.Id)?.Name ?? other.Id})";

@@ -599,7 +599,7 @@ public static class CourtProjection
                 StyleOptions: f.AdmiralId.Length > 0 ? new[] { "front", "flag", "none" }.Select(st => new Option(st, st, new SetCommandStyleCommand(p.Id, f.AdmiralId, st).Refusal(ctx))).ToList() : null,
                 Valour: f.AdmiralId.Length > 0 ? w.Counter(FleetSystem.ValourKey(f.AdmiralId)) : 0, Achilles: f.AdmiralId.Length > 0 && (w.Char(f.AdmiralId)?.Flags.Contains(FleetSystem.AchillesFlag) ?? false),
                 Away: f.Away, AwayName: f.IsAway ? content.Nations.Def(f.Away)?.Name ?? f.Away : "", AwayPhase: f.AwayPhase, AwayTurns: f.AwayTurns, Plunder: f.Plunder, ExpeditionWins: f.ExpeditionWins,
-                Expedition: abroad != null && !f.IsAway && !NationSystem.OnMap(w, abroad.Id) ? new Option(abroad.Id, $"Send against {content.Nations.Def(abroad.Id)?.Name ?? abroad.Id}", new SendExpeditionCommand(p.Id, f.Id, abroad.Id, content.Fleets, content.Nations).Refusal(ctx)) : null,
+                Expedition: abroad != null && !f.IsAway && !NationSystem.OnMap(w, abroad.Id) ? new Option(abroad.Id, $"Send against {Counted.Mid(content.Nations.Def(abroad.Id)?.Name ?? abroad.Id)}", new SendExpeditionCommand(p.Id, f.Id, abroad.Id, content.Fleets, content.Nations).Refusal(ctx)) : null,
                 Recall: f.IsAway ? new Option(f.Id, "Recall", new RecallExpeditionCommand(p.Id, f.Id, content.Nations).Refusal(ctx)) : null,
                 // the captain under the admiral, the officers of the service who could be one, and where the fleet stands as a whole (docs/MILITARY.md, "Commanding a navy")
                 CaptainId: FleetSystem.CaptainOf(w, f)?.Id, CaptainName: FleetSystem.CaptainOf(w, f)?.Name,

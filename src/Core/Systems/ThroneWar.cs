@@ -41,23 +41,23 @@ public static class ThroneWar
         var n = w.Nation(nationId); var d = nations.Def(nationId); if (n == null || d == null) return "no such nation";
         if (n.Fallen) return $"{d.Name} is no more";
         if (n.Subdued(w.Turn)) return $"{d.Name} pays tribute to the Reach";
-        if (n.AtWar && n.WarOf.Length == 0) return $"the Reach is at war with {d.Name} already";
-        if (!n.AtWar && NationSystem.AtWar(w) is { } other && other.Id != n.Id) return $"the Reach is at war with {nations.Def(other.Id)?.Name ?? other.Id} already: one war beyond at a time";
+        if (n.AtWar && n.WarOf.Length == 0) return $"the Reach is at war with {Counted.Mid(d.Name)} already";
+        if (!n.AtWar && NationSystem.AtWar(w) is { } other && other.Id != n.Id) return $"the Reach is at war with {Counted.Mid(nations.Def(other.Id)?.Name ?? other.Id)} already: one war beyond at a time";
         return null;
     }
     /// <summary>What the word does, in the confirm box's words.</summary>
     public static string DeclareSays(World w, NationCatalog nations, string nationId)
     {
         var n = w.Nation(nationId); var d = nations.Def(nationId); if (n == null || d == null) return "";
-        if (n.AtWar && n.WarOf.Length > 0) return $"{w.House(n.WarOf)?.Name ?? "A house"}'s own war with {d.Name} becomes the Reach's: every house is at war with it. Costs {DeclareCost} influence.";
-        return $"The Reach is at war with {d.Name}, which can put {Counted.Hulls(n.Strength)} in the field, from the year's turn. No vote is taken: the Senate is told. Every house is at war with it; {NationSystem.SuesAt(n, d)} ahead in the tally makes it sue, and {d.Threshold} behind loses it. Costs {DeclareCost} influence.";
+        if (n.AtWar && n.WarOf.Length > 0) return $"{w.House(n.WarOf)?.Name ?? "A house"}'s own war with {Counted.Mid(d.Name)} becomes the Reach's: every house is at war with it. Costs {DeclareCost} influence.";
+        return $"The Reach is at war with {Counted.Mid(d.Name)}, which can put {Counted.Hulls(n.Strength)} in the field, from the year's turn. No vote is taken: the Senate is told. Every house is at war with it; {NationSystem.SuesAt(n, d)} ahead in the tally makes it sue, and {d.Threshold} behind loses it. Costs {DeclareCost} influence.";
     }
     public static void Declare(World w, NationCatalog nations, Character c, string nationId)
     {
         var throne = Throne(w, c)!; var d = nations.Def(nationId)!;
         NationSystem.DeclareWar(w, nations, nationId, throne.Id, by: $"by the word of {ImperialCourt.Styled(w, c)}");
         w.WorldCounters["throne_wars"] = w.Counter("throne_wars") + 1;
-        w.Tell("warn", $"You declare war for the Reach on {d.Name}, from the throne. The Senate is told; every house is at war with it.", "military:abroad");
+        w.Tell("warn", $"You declare war for the Reach on {Counted.Mid(d.Name)}, from the throne. The Senate is told; every house is at war with it.", "military:abroad");
     }
 
     /// <summary>Whether a war beyond is lost: the nation the threshold ahead.</summary>
@@ -66,7 +66,7 @@ public static class ThroneWar
     {
         if (NotTheThrone(w, c) is { } no) return no;
         var n = w.Nation(nationId); var d = nations.Def(nationId); if (n == null || d == null) return "no such nation";
-        if (!n.AtWar) return $"the Reach is at peace with {d.Name}";
+        if (!n.AtWar) return $"the Reach is at peace with {Counted.Mid(d.Name)}";
         if (n.WarOf.Length > 0) return n.WarOf == c!.HouseId ? "it is your house's own war: make its peace on the nation's row" : $"it is {w.House(n.WarOf)?.Name ?? "another house"}'s own war, not the Reach's";
         return null;
     }
@@ -84,7 +84,7 @@ public static class ThroneWar
         var d = nations.Def(nationId)!;
         NationSystem.ThronePeace(w, nations, nationId, $"{ImperialCourt.StyledThen(w, c)} made the peace from the throne");
         w.WorldCounters["throne_peaces"] = w.Counter("throne_peaces") + 1;
-        w.Tell("info", $"You make peace with {d.Name} from the throne.", "military:abroad");
+        w.Tell("info", $"You make peace with {Counted.Mid(d.Name)} from the throne.", "military:abroad");
     }
 
     // ---------------- the levies ----------------

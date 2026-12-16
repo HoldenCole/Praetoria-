@@ -817,7 +817,7 @@ public sealed partial class SenateSystem
     public string Describe(World w, Motion m)
     {
         var def = _motions.Def(m.Kind); if (def == null) return m.Kind;
-        string target = def.Target == "region" ? w.Galaxy?.Regions.FirstOrDefault(r => r.Id == m.TargetId)?.Name ?? m.TargetId : def.Target == "house" ? w.House(m.TargetId)?.Name ?? m.TargetId : def.Target == "nation" ? Nations.Def(m.TargetId)?.Name ?? m.TargetId : def.Target == "edict" ? EdictSystem.Title(w, m.TargetId) : "";
+        string target = def.Target == "region" ? w.Galaxy?.Regions.FirstOrDefault(r => r.Id == m.TargetId)?.Name ?? m.TargetId : def.Target == "house" ? w.House(m.TargetId)?.Name ?? m.TargetId : def.Target == "nation" ? Counted.Mid(Nations.Def(m.TargetId)?.Name ?? m.TargetId) : def.Target == "edict" ? EdictSystem.Title(w, m.TargetId) : "";
         string optName = Policies.Law(m.LawId)?.Option(m.LawOption)?.Name ?? m.LawOption;
         return Own(def.Description, def.Target == "house" && m.TargetId == m.ProposerHouseId && PetitionEstate(m) == null).Replace("{option}, throughout the Reach", "{option}" + ThroughoutAfter(optName)).Replace("{option} throughout the Reach", "{option}" + Throughout(optName)).Replace("{proposer}", ProposerName(w, m)).Replace("{target}", target).Replace("{office}", _offices.Def(m.OfficeId)?.Name ?? m.OfficeId).Replace("{rank}", _titles.ById(m.TitleId)?.NameIn(w.Era) ?? m.TitleId)
             .Replace("{law}", (Policies.Law(m.LawId) is { } lw0 ? Counted.Lower(lw0.Name) : null) ?? m.LawId).Replace("{option}", (Policies.Law(m.LawId)?.Option(m.LawOption) is { } op0 ? Counted.Lower(op0.Name) : null) ?? m.LawOption);
@@ -1337,7 +1337,7 @@ public sealed partial class SenateSystem
     /// <summary>The year a motion the chamber heard lately may be moved again (persona playtest, round 2, C-08).</summary>
     public static int StaleUntil(World w, string proposerHouseId, string kind, string targetId) => w.Counter($"motion_cd:{proposerHouseId}:{kind}:{targetId}");
     /// <summary>What a motion names, by name: the house, the region, the nation or the edict; "" for one that names none.</summary>
-    public string TargetName(World w, Motion m) => _motions.Def(m.Kind) is not { } def ? "" : def.Target == "house" ? w.House(m.TargetId)?.Name ?? "" : def.Target == "region" ? w.Galaxy?.Regions.FirstOrDefault(r => r.Id == m.TargetId)?.Name ?? "" : def.Target == "nation" ? Nations.Def(m.TargetId)?.Name ?? "" : def.Target == "edict" ? EdictSystem.Title(w, m.TargetId) : "";
+    public string TargetName(World w, Motion m) => _motions.Def(m.Kind) is not { } def ? "" : def.Target == "house" ? w.House(m.TargetId)?.Name ?? "" : def.Target == "region" ? w.Galaxy?.Regions.FirstOrDefault(r => r.Id == m.TargetId)?.Name ?? "" : def.Target == "nation" ? Counted.Mid(Nations.Def(m.TargetId)?.Name ?? "") : def.Target == "edict" ? EdictSystem.Title(w, m.TargetId) : "";
 
     /// <summary>How a motion would stand if it were moved now, before anything is paid to move it: the weight for and against as the
     /// houses lean today, reckoned exactly as the docket's own count is (docs/PLAYTHROUGH.md, the Senate: "how it would fare, before

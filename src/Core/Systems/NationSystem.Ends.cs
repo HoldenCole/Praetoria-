@@ -85,8 +85,8 @@ public sealed partial class NationSystem
         w.WorldCounters[ChairAskKey + n.Id] = w.Turn;
         var loss = LossTerms(w, n, d); w.WorldCounters[ChairKindKey + n.Id] = loss.Tribute ? 1 : 2;   // what it was said to be, set against what is paid when it is
         bool moved = n.MovedBy == mine;
-        w.Log($"The war with {d.Name} is going to be lost: {why}. At this year's end, unless the tally turns, {loss.Says}; {(moved ? $"{mover}, who moved the war," : $"{w.House(mine)?.Name ?? mine}, whose fleets fought in it,")} is heard first.");
-        w.Tell("warn", $"{(moved ? "You moved" : "Your fleets fought in")} the war with {d.Name}, and it is going to be lost: {why}. The chair would buy peace at this year's end: {loss.Says}. Accept it and the peace is made now, or speak against it in the Senate ({YearMoreCost} influence) and the chair waits a year: if the tally turns, the war goes on. The choice is under Military, Beyond.", "military:abroad", n.HouseId);
+        w.Log($"The war with {Counted.Mid(d.Name)} is going to be lost: {why}. At this year's end, unless the tally turns, {loss.Says}; {(moved ? $"{mover}, who moved the war," : $"{w.House(mine)?.Name ?? mine}, whose fleets fought in it,")} is heard first.");
+        w.Tell("warn", $"{(moved ? "You moved" : "Your fleets fought in")} the war with {Counted.Mid(d.Name)}, and it is going to be lost: {why}. The chair would buy peace at this year's end: {loss.Says}. Accept it and the peace is made now, or speak against it in the Senate ({YearMoreCost} influence) and the chair waits a year: if the tally turns, the war goes on. The choice is under Military, Beyond.", "military:abroad", n.HouseId);
         return true;
     }
 
@@ -107,8 +107,8 @@ public sealed partial class NationSystem
         var n = w.Nation(nationId); var d = catalog.Def(nationId); var house = w.House(houseId);
         if (d == null || ChairSayRefusal(w, n, house, say) != null) return;
         string part = n!.MovedBy == houseId ? "who moved the war" : "whose fleets fought in it";
-        if (say == "year") { w.WorldCounters[ChairYearKey + n.Id] = w.Turn; w.Log($"{house!.Name}, {part} with {d.Name}, speaks against the chair's peace in the Senate, and asks a year more to turn it."); return; }
-        w.Log($"{house!.Name}, {part} with {d.Name}, accepts the chair's peace: it is made now.");
+        if (say == "year") { w.WorldCounters[ChairYearKey + n.Id] = w.Turn; w.Log($"{house!.Name}, {part} with {Counted.Mid(d.Name)}, speaks against the chair's peace in the Senate, and asks a year more to turn it."); return; }
+        w.Log($"{house!.Name}, {part} with {Counted.Mid(d.Name)}, accepts the chair's peace: it is made now.");
         LoseWar(w, n, d, $"{house.Name}, {part}, accepted the peace");
     }
 
@@ -120,7 +120,7 @@ public sealed partial class NationSystem
         var n = w.Nation(nationId); var d = catalog.Def(nationId); if (n == null || d == null || !n.AtWar || n.WarOf.Length > 0) return;
         if (ThroneWar.Lost(n, d)) { LoseWar(w, n, d, how); return; }
         w.WorldFlags.Add("foreign_peace"); Bump(w, PeaceMadeCounter, n); Mark(w, "peace_made", n); n.Disposition = Math.Min(100, n.Disposition + PeaceRegard);
-        w.Log($"{how}: the peace with {d.Name} is made.");
+        w.Log($"{how}: the peace with {Counted.Mid(d.Name)} is made.");
         Unforced(w, n, d);
         EndWar(w, n, d);
     }
@@ -135,7 +135,7 @@ public sealed partial class NationSystem
         // a nation that holds worlds of the Reach's keeps them, and is bought off once; one that holds none is paid tribute for ten years
         var loss = LossTerms(w, n, d); bool pays = loss.Tribute;   // one reckoning with what the Beyond tab and the chair's box said (round 2, H-13)
         int promised = PromisedKind(w, n.Id); w.WorldCounters.Remove(ChairKindKey + n.Id);
-        if (chair != null) { if (!pays) { chair.Treasury.Credits -= ChairPrice(d); Presentation.TurnStages.Note(w, chair, $"Peace bought from {d.Name}, the war lost", -ChairPrice(d)); } LegitimacyBook.Move(w, chair, -LegitimacyDefeat, LegitimacyBook.Beyond, "A war beyond the Reach lost, and the chair blamed"); }
+        if (chair != null) { if (!pays) { chair.Treasury.Credits -= ChairPrice(d); Presentation.TurnStages.Note(w, chair, $"Peace bought from {Counted.Mid(d.Name)}, the war lost", -ChairPrice(d)); } LegitimacyBook.Move(w, chair, -LegitimacyDefeat, LegitimacyBook.Beyond, "A war beyond the Reach lost, and the chair blamed"); }
         if (pays) { n.PaidUntil = w.Turn + PaidYears; n.TreatyWith = n.WarOf; Mark(w, "reach_pays_tribute", n); }
         n.LastPeace = pays ? "paid" : n.OnMap ? "ceded" : "bought"; Bump(w, PeaceKindCounter + ":" + n.LastPeace, n);
         string lost = $"they stand {n.ScoreNation} to {n.ScoreReach}, and {d.Threshold} ahead loses it for the Reach";
@@ -144,7 +144,7 @@ public sealed partial class NationSystem
             : said.Length > 0 ? $" {Cap1(said)}." : "";
         // what was said when the house was asked, if it has changed since: they took a world of the Reach's in the year (round 2, H-13)
         string changed = promised > 0 && (promised == 1) != pays ? (pays ? " (when the house was asked, they held a world of the Reach's; they hold none now, so it is tribute)" : " (when the house was asked, it was to be tribute; they have taken a world of the Reach's since, and keep it)") : "";
-        w.Log($"The war with {d.Name} is lost: {lost}. {Cap1(loss.Says)}{changed}, and the Reach is shamed.{mover}");
+        w.Log($"The war with {Counted.Mid(d.Name)} is lost: {lost}. {Cap1(loss.Says)}{changed}, and the Reach is shamed.{mover}");
         if (n.OnMap) Bump(w, LostOnMapCounter, n);
         // a warlike ruler who has beaten the Reach is acclaimed: the next time they come, they come to stay
         if (n.OnMap && d.GreatOneIn > 0 && d.GreatTitle.Length > 0 && n.Ruler is { Nature: "warlike", Great: false } victor) MakeGreat(w, n, d, victor, acclaimed: true);

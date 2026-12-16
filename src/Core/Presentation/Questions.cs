@@ -553,7 +553,7 @@ public static class Questions
             // the dowry's chip only where the suit can be accepted: a house that cannot pay such a dowry is not shown paying part of it
             // (round 4, the general, I12: "the house cannot pay such a dowry" beside "−1,800 credits"), as leave given shows it (Gives)
             if (ok && dowry > 0 && DowryChip(house, pay, wePay) is { } chip) acceptItems.Add(chip);
-            string? acceptNo = accept.Refusal(ctx) ?? (ok ? null : Cap(why));
+            string? acceptNo = (accept.Refusal(ctx) ?? (ok ? null : why)) is { } acceptWhy ? Cap(acceptWhy) : null;
             string? unwilling = !you && s.Favour < 25 ? $"{First(kin)} does not want this match, and will hold it against you" : null;
             var refuse = new SettleSuitCommand(me.Id, s.Id, SettleSuitCommand.Refuse);
             var refuseItems = new List<StakeItem>(); if (sh != null && Economy.HeadOf(w, sh) is { } theirHead) refuseItems.Add(Regard(w, theirHead, me, -8));
@@ -624,8 +624,10 @@ public static class Questions
             if (ok) { items.Add(new StakeItem("marriage", "marriage", 1, "weds " + kin.Name, kin.Name + " weds " + t.Name, true, PersonId: t.Id)); if (pay.Due > 0 && DowryChip(house, pay, wePay) is { } chip) items.Add(chip); }
             string label = level == CourtshipSystem.Customary ? "Give your leave, with the customary dowry" : level == CourtshipSystem.None ? (wePay ? "Give your leave, with no dowry" : "Give your leave, asking no dowry") : (wePay ? "Give your leave, with a rich dowry" : "Give your leave, asking a rich dowry");
             string terms = lean == 0 ? "" : $" Their yes {(lean > 0 ? "+" : "−")}{Math.Abs(lean)} against the customary sum.";
+            // a dowry the house cannot raise is refused, with what it could raise, and not also warned of as their no
+            bool unpaid = CourtshipSystem.DowryRefusal(w, s, level) != null;
             yield return new QuestionAnswer(level == CourtshipSystem.Customary ? "give" : "give_" + level, label, give, give.Refusal(ctx), items,
-                (ok ? "They will agree, and the two are married." : "They will refuse, and think a little less of the match for being asked too soon.") + terms, ok ? null : "Asked now, " + why);
+                unpaid ? "" : (ok ? "They will agree, and the two are married." : "They will refuse, and think a little less of the match for being asked too soon.") + terms, ok || unpaid ? null : "Asked now, " + why);
         }
     }
 
@@ -883,7 +885,7 @@ public static class Questions
             list.Add(new Question
             {
                 Key = PeaceSay + ":" + m.Id, Kind = PeaceSay, Title = "The Senate's Peace: Your Say", Scene = "senate", Due = m.ProposedTurn + 1,
-                Body = $"{mover?.Name ?? "A house"} has moved a peace with {d.Name}. Your house moved that war in the Senate, and the chamber will hear you before it votes, at the end of the year.\n"
+                Body = $"{mover?.Name ?? "A house"} has moved a peace with {Counted.Mid(d.Name)}. Your house moved that war in the Senate, and the chamber will hear you before it votes, at the end of the year.\n"
                      + $"As the war stands, the peace would be made on these terms: {NationSystem.TermsName(best)}. {held}",
                 Facts = $"The tally is {n.ScoreReach} to {n.ScoreNation}, {NationSystem.Ahead(n.ScoreReach - n.ScoreNation)}; {NationSystem.SuesAt(n, d)} ahead wins it. The count as it stands: {f} for, {a} against.",
                 Lapse = "Left unanswered, the Senate votes the peace without hearing your house, and counts it as it leans.",

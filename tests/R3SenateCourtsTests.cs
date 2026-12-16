@@ -320,6 +320,11 @@ public class R3SenateCourtsTests
         // the richer house is the player's own: it offers no gift unless it leans on the praetor, so the gift is not counted (veteran B7)
         g.Mine.Treasury.Credits = them.Treasury.Credits + 1000; b.Hired = 0; b.Choice = "";
         Assert.Contains("takes no gift your house has not offered, and yours has more in its treasury", LadderSystem.SuitOdds(w, b, g.Mine.Id).why);
+        // two treasuries alike are said alike: neither has "more" (a Fallen House playthrough, "500 credits against 500")
+        g.Mine.Treasury.Credits = them.Treasury.Credits;
+        string even = LadderSystem.SuitOdds(w, b, g.Mine.Id).why;
+        Assert.DoesNotContain(" against ", even); Assert.DoesNotContain("has more in its treasury", even); Assert.DoesNotContain("with more in its treasury", even);
+        Assert.Contains($"{Money.HeldCredits(g.Mine.Treasury)} each", even);
     }
 
     [Fact]

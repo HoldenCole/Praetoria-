@@ -216,7 +216,7 @@ public static class FreeCompanySystem
             w.Fleets[fleet.Id] = fleet; c.FleetId = fleet.Id; c.Ships.Clear(); c.HullsKnown = fleet.Strength;
             ReadinessBook.Begin(w, fleet, ReadinessBook.Raised, fleet.Readiness);
             c.HiredBy = house.Id; c.Since = w.Turn; c.Pay = pay; c.Against = HiredAgainst(w, house.Id); c.Term = 0; c.Guards = "";
-            w.Log($"{house.Name} hires {d.Name}, {Counted.Hulls(fleet.Strength)} under Captain {d.Captain}, for {Money.Credits(pay)} a year. They wait at {Harbour(w, d)} for orders.");
+            w.Log($"{house.Name} hires {Counted.Mid(d.Name)}, {Counted.Hulls(fleet.Strength)} under Captain {d.Captain}, for {Money.Credits(pay)} a year. They wait at {Harbour(w, d)} for orders.");
         }
         w.WorldCounters["free_companies_hired"] = w.Counter("free_companies_hired") + 1;
         WarLedger.Wages(w, house.Id, pay, c.Against);   // the first year's pay is a cost of the war it was hired for (round 3, the war gamer's 11)
@@ -239,7 +239,7 @@ public static class FreeCompanySystem
         c.HiredBy = house.Id; c.Since = w.Turn; c.Pay = pay; c.Against = new(); c.Term = w.Turn + years + 1; c.Guards = systemId;   // it serves the turns of `years` years, the first paid now (round 2, I-03)
         string where = w.Galaxy?.System(systemId)?.Name ?? systemId;
         if (fleet.SystemId == systemId) fleet.Orders = "hold"; else FleetSystem.SetCourse(w, fleet, systemId, rules, "guard");
-        w.Log($"{house.Name} hires {d.Name}, {Counted.Hulls(fleet.Strength)} under Captain {d.Captain}, for {Counted.Years(years)} at {Money.Credits(pay)} a year, to guard {where}.");
+        w.Log($"{house.Name} hires {Counted.Mid(d.Name)}, {Counted.Hulls(fleet.Strength)} under Captain {d.Captain}, for {Counted.Years(years)} at {Money.Credits(pay)} a year, to guard {where}.");
         w.WorldCounters["free_companies_hired"] = w.Counter("free_companies_hired") + 1; w.WorldCounters["free_companies_hired_at_peace"] = w.Counter("free_companies_hired_at_peace") + 1;
         FleetSystem.RefreshAdmiralFlags(w);
     }

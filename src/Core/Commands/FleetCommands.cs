@@ -677,9 +677,9 @@ public sealed class DetachHullsCommand : ICommand
         {
             // the captain goes with the squadron as its commander: an admiral's place, so the captaincy of the fleet is empty
             f.CaptainId = ""; d.AdmiralId = captain.Id; FleetSystem.RefreshAdmiralFlags(w);
-            LifeSystem.Note(w, captain, "post", $"Given the command of {d.Name}, detached from {f.Name}.");
+            LifeSystem.Note(w, captain, "post", $"Given the command of {Counted.Mid(d.Name)}, detached from {f.Name}.");
         }
-        w.Log($"{FleetHulls.Say(took)} of {f.Name} {(took.Sum(x => x.n) == 1 ? "is" : "are")} detached at {w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId} as {d.Name}{(captain != null ? $", under {captain.Name}, who was the fleet's captain" : "")}; {f.Name} keeps {Counted.Hulls(f.Strength)}.");
+        w.Log($"{FleetHulls.Say(took)} of {f.Name} {(took.Sum(x => x.n) == 1 ? "is" : "are")} detached at {w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId} as {Counted.Mid(d.Name)}{(captain != null ? $", under {captain.Name}, who was the fleet's captain" : "")}; {f.Name} keeps {Counted.Hulls(f.Strength)}.");
     }
 }
 

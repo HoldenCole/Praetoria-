@@ -498,8 +498,8 @@ public static class ElectionSystem
             if (consul != null && consul.Flags.Contains(FriendChar) && due.FirstOrDefault(m => senate.Motions.Def(m.Kind) is { } fd && LadderSystem.Hostile(fd) && m.TargetId == mine) is { } foe)
             {
                 consul.Flags.Remove(FriendChar); Veto(w, offices, h.HouseId, foe, senate);
-                w.Log($"{consul.Name}, as {d.Name}, vetoes: {senate.Describe(w, foe)} A friend in one chair is worth a veto in the other.");
-                w.Tell("good", $"{consul.Name}, as {d.Name}, strikes the motion against your house with {Pronoun.His(consul)} veto, as a friend in the chair: {senate.Describe(w, foe)}", "senate:chamber", h.HouseId);
+                w.Log($"{consul.Name}, as {Counted.Mid(d.Name)}, vetoes: {senate.Describe(w, foe)} A friend in one chair is worth a veto in the other.");
+                w.Tell("good", $"{consul.Name}, as {Counted.Mid(d.Name)}, strikes the motion against your house with {Pronoun.His(consul)} veto, as a friend in the chair: {senate.Describe(w, foe)}", "senate:chamber", h.HouseId);
                 continue;
             }
             bool friend = consul != null && consul.Flags.Contains(FriendChar);
@@ -519,15 +519,15 @@ public static class ElectionSystem
                 if (m.ProposerHouseId == mine && consul != null && consul.Flags.Contains(DividedChar)) continue;   // the player's business, by the division: left alone, and nothing spent
                 if (m.ProposerHouseId == mine && consul != null && consul.Flags.Remove(DinedChar))
                 {
-                    w.Log($"{consul.Name}, as {d.Name}, lets {w.House(mine!)?.Name ?? "your house"}'s motion stand unstruck. {Pronoun.HeCap(consul)} {Pronoun.Verb(consul, "remember", "remembers")} who came to {Pronoun.His(consul)} table.");
-                    w.Tell("good", $"{consul.Name}, as {d.Name}, lets your motion stand that {Pronoun.He(consul)} would have struck with the veto: {senate.Describe(w, m)} {Pronoun.HeCap(consul)} {Pronoun.Verb(consul, "remember", "remembers")} who came to {Pronoun.His(consul)} table.", "senate:chamber", h.HouseId);
+                    w.Log($"{consul.Name}, as {Counted.Mid(d.Name)}, lets {w.House(mine!)?.Name ?? "your house"}'s motion stand unstruck. {Pronoun.HeCap(consul)} {Pronoun.Verb(consul, "remember", "remembers")} who came to {Pronoun.His(consul)} table.");
+                    w.Tell("good", $"{consul.Name}, as {Counted.Mid(d.Name)}, lets your motion stand that {Pronoun.He(consul)} would have struck with the veto: {senate.Describe(w, m)} {Pronoun.HeCap(consul)} {Pronoun.Verb(consul, "remember", "remembers")} who came to {Pronoun.His(consul)} table.", "senate:chamber", h.HouseId);
                     continue;
                 }
                 Veto(w, offices, h.HouseId, m, senate);
-                w.Log($"{w.House(h.HouseId)?.Name ?? h.HouseId}, as {d.Name}, vetoes: {senate.Describe(w, m)}");
+                w.Log($"{w.House(h.HouseId)?.Name ?? h.HouseId}, as {Counted.Mid(d.Name)}, vetoes: {senate.Describe(w, m)}");
                 // the friend spent the veto on a motion against their own house: the one they kept for the player's is gone, and the player is told
                 if (friend && consul!.Flags.Remove(FriendChar))
-                    w.Tell("info", $"{consul.Name}, as {d.Name}, has struck a motion against {Pronoun.His(consul)} own house with {Pronoun.His(consul)} veto: {senate.Describe(w, m)} The veto {Pronoun.He(consul)} would have used for you this term is gone with it.", "senate:chamber", h.HouseId);
+                    w.Tell("info", $"{consul.Name}, as {Counted.Mid(d.Name)}, has struck a motion against {Pronoun.His(consul)} own house with {Pronoun.His(consul)} veto: {senate.Describe(w, m)} The veto {Pronoun.He(consul)} would have used for you this term is gone with it.", "senate:chamber", h.HouseId);
                 break;
             }
         }

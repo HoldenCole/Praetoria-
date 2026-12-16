@@ -185,7 +185,7 @@ public static class ReportFacts
         {
             var held = n == null ? new List<string>() : w.HoldingsOf(n.HouseId).Where(h => h.IsPlanet && h.FormerOwnerId.Length > 0 && w.OfTheReach(h.FormerOwnerId))
                 .OrderBy(h => h.Name, StringComparer.Ordinal).Select(h => $"{h.Name}, of {w.House(h.FormerOwnerId)?.Name ?? h.FormerOwnerId}").ToList();
-            return held.Count == 0 ? $"The nation: {d.Name}." : $"{d.Name} holds {(held.Count == 1 ? "a world" : Counted.Worlds(held.Count))} of the Reach: {string.Join("; ", held)}.";
+            return held.Count == 0 ? $"The nation: {Counted.Mid(d.Name)}." : $"{d.Name} holds {(held.Count == 1 ? "a world" : Counted.Worlds(held.Count))} of the Reach: {string.Join("; ", held)}.";
         }
         if (flag == "nation_host_sails")
         {
@@ -202,7 +202,7 @@ public static class ReportFacts
             return again + (sailed == null ? $"The host of {Counted.Mid(d.Name)} is bound for a world of the Reach."
                 : sailed.Contains(Counted.Bare(d.Name), StringComparison.Ordinal) ? sailed : $"The host of {Counted.Mid(d.Name)}: {sailed}");
         }
-        return (flag == "white_peace" ? Said(t => t.StartsWith($"A white peace with {d.Name}", StringComparison.Ordinal)) : Said(t => t.Contains($" of {d.Name} is dead", StringComparison.Ordinal))) ?? $"The nation: {d.Name}.";
+        return (flag == "white_peace" ? Said(t => t.StartsWith($"A white peace with {Counted.Mid(d.Name)}", StringComparison.Ordinal)) : Said(t => t.Contains($" of {Counted.Mid(d.Name)} is dead", StringComparison.Ordinal))) ?? $"The nation: {Counted.Mid(d.Name)}.";
     }
 
     /// <summary>What a choice that changes nothing but the story tells, for its tooltip: on the report of new paper, reading the prospectus

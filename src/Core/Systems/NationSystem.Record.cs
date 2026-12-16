@@ -104,7 +104,7 @@ public sealed partial class NationSystem
     {
         var r = RecordFor(w, n, d); Note(w, n, d, r);
         r.Ended = w.Turn; r.Peace = n.LastPeace;
-        r.Ending = w.History.LastOrDefault(h => h.Turn == w.Turn && h.Text.Contains(d.Name, StringComparison.Ordinal))?.Text ?? "";
+        r.Ending = w.History.LastOrDefault(h => h.Turn == w.Turn && h.Text.Contains(Counted.Bare(d.Name), StringComparison.Ordinal))?.Text ?? "";
     }
 
     /// <summary>The wars beyond a house fought, standing first and then the latest ended. A war begun this year, whose first year has
@@ -128,8 +128,8 @@ public sealed partial class NationSystem
     {
         var live = r.Standing ? w.Nations.FirstOrDefault(n => n.Id == r.NationId && n.AtWar) : null;   // a standing war's tally as it is now
         string head = r.Standing
-            ? $"At war with {r.Name} since year {r.Since}: {Whose(w, r, viewer)}. The tally stands {live?.ScoreReach ?? r.ScoreReach} to {live?.ScoreNation ?? r.ScoreNation}."
-            : $"The war with {r.Name} is over: {Whose(w, r, viewer)}, from year {r.Since} to year {r.EndedYear}. The tally stood {r.ScoreReach} to {r.ScoreNation}.";
+            ? $"At war with {Counted.Mid(r.Name)} since year {r.Since}: {Whose(w, r, viewer)}. The tally stands {live?.ScoreReach ?? r.ScoreReach} to {live?.ScoreNation ?? r.ScoreNation}."
+            : $"The war with {Counted.Mid(r.Name)} is over: {Whose(w, r, viewer)}, from year {r.Since} to year {r.EndedYear}. The tally stood {r.ScoreReach} to {r.ScoreNation}.";
         int fought = r.Fought.GetValueOrDefault(viewer), won = r.Won.GetValueOrDefault(viewer);
         string mine = fought > 0 ? $" Your fleets fought {Counted.Of(fought, "battle")} in it and won {won}." : "";
         return head + mine + (!r.Standing && r.Ending.Length > 0 ? " " + r.Ending : "");

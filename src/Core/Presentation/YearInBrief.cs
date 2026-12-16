@@ -330,7 +330,7 @@ public static partial class YearInBrief
         {
             var evs = NationSystem.TallyIn(w, n.Id, year); if (evs.Count == 0) continue;
             int toReach = evs.Sum(e => e.Reach), toThem = evs.Sum(e => e.Nation);
-            string name = content.Nations.Def(n.Id)?.Name ?? n.Id;
+            string name = global::Praetoria.Core.Counted.Mid(content.Nations.Def(n.Id)?.Name ?? n.Id);
             lines.Add(new BriefLine(War, toReach >= toThem ? "info" : "warn", $"The tally with {name} in the year: {toReach} to the Reach and {toThem} to them, {evs[^1].ReachAfter} to {evs[^1].NationAfter} at its end. "
                 + string.Join(" ", evs.Select(e => NationSystem.TallySays(w, e, mine))), "military:abroad", Part: Beyond));
         }

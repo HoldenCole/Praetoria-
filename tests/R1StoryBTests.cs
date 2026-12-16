@@ -297,10 +297,10 @@ public class R1StoryBTests
     {
         var (w, _, _, _) = Start();
         var d = Content.Nations.Defs.First(x => x.Name.Length > 0);
-        w.History.Add(new HistoryEntry { Turn = w.Turn, Text = $"The Reach is at war with {d.Name}, on the motion of House Aurelian. The fleets that sail against it must beat 40 hulls; a score of 6 subdues it." });
+        w.History.Add(new HistoryEntry { Turn = w.Turn, Text = $"The Reach is at war with {Counted.Mid(d.Name)}, on the motion of House Aurelian. The fleets that sail against it must beat 40 hulls; a score of 6 subdues it." });
         NextYear(w);
         var line = Assert.Single(YearInBrief.For(w, Content), l => l.Part == YearInBrief.Beyond);
-        Assert.Equal($"The Reach is at war with {d.Name}, on the motion of House Aurelian.", line.Text); Assert.Equal(YearInBrief.War, line.Kind);
+        Assert.Equal($"The Reach is at war with {Counted.Mid(d.Name)}, on the motion of House Aurelian.", line.Text); Assert.Equal(YearInBrief.War, line.Kind);
     }
 
     [Fact]

@@ -134,10 +134,10 @@ public static class TradeTermsOf
         var each = t.Holdings.ExchangeBuildings.Select(id => t.Holdings.Building(id)).Where(d => d != null).Select(d => d!)
             .OrderBy(d => d.Requires == null ? 1 : 0).ThenBy(d => d.Name, StringComparer.Ordinal).Select(d =>
             {
-                if (d.Requires == null) return $"a {d.Name} on any world";
+                if (d.Requires == null) return $"a {Counted.Mid(d.Name)} on any world";
                 string spec = t.Holdings.Spec(d.Requires)?.Name ?? d.Requires;
                 var fit = worlds.FirstOrDefault(h => h.Specialization == d.Requires);
-                return $"a {d.Name} on a {spec} world{(fit != null ? $" (such as {fit.Name})" : "")}";
+                return $"a {Counted.Mid(d.Name)} on a {spec} world{(fit != null ? $" (such as {fit.Name})" : "")}";
             }).ToList();
         if (each.Count == 0) return "";
         string list = each.Count == 1 ? each[0] : string.Join(", ", each.Take(each.Count - 1)) + " or " + each[^1];

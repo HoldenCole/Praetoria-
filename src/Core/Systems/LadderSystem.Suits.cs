@@ -320,11 +320,17 @@ public static partial class LadderSystem
             // the richer house is the one with more in its treasury, which is what a gift is paid from, said with the two sums (the playtest of
             // 2026-12, politician I5: "finds for the richer house, your own" to a house 29th of 32 in wealth)
             string rich = RicherOf(w, b), poor = rich == b.HouseA ? b.HouseB : b.HouseA; var giver = Giver(w, b);
-            string sums = $"{Money.HeldCredits(w.House(rich)!.Treasury)} against {Money.Held(w.House(poor)!.Treasury)}";
+            // two treasuries alike are said alike, not one of them "more" (a Fallen House playthrough: "the house with more in its treasury,
+            // House Harrow (500 credits against 500)"); the gift that comes first is the first house's, as RicherOf keeps it
+            bool even = w.House(rich)!.Treasury.Credits == w.House(poor)!.Treasury.Credits;
+            string sums = even ? $"{Money.HeldCredits(w.House(rich)!.Treasury)} each" : $"{Money.HeldCredits(w.House(rich)!.Treasury)} against {Money.Held(w.House(poor)!.Treasury)}";
             if (held) return (law, "for sale, but " + kept);
-            if (giver == null) return (law, $"for sale, but takes no gift your house has not offered, and yours has more in its treasury ({sums}): {rules}");   // veteran B7
+            if (giver == null) return (law, $"for sale, but takes no gift your house has not offered, and yours has {(even ? "as much in its treasury as the other" : "more in its treasury")} ({sums}): {rules}");   // veteran B7
             int gift = giver == houseId ? 100 : 0;
-            return ((gift + law) / 2, $"for sale: one time in two takes the gift of the house with more in its treasury, {(giver == houseId ? "your own" : w.House(giver)?.Name)} ({sums}), and finds for it, and otherwise {rules}");
+            string whose = giver == houseId ? "your own" : w.House(giver)?.Name ?? "";
+            return ((gift + law) / 2, even
+                ? $"for sale: one time in two takes the first gift, {(giver == houseId ? "your own" : whose + "'s")}, the two houses holding alike ({sums}), and finds for it, and otherwise {rules}"
+                : $"for sale: one time in two takes the gift of the house with more in its treasury, {whose} ({sums}), and finds for it, and otherwise {rules}");
         }
         bool partial = judge.NatureTraits.Contains("Loyal") || judge.NatureTraits.Contains("Vengeful"); int friendOdds = partial ? FriendOftenIn100 : 33;
         string friend = FriendOf(w, b, bench); int favour = held ? law : friend == houseId ? 100 : 0;

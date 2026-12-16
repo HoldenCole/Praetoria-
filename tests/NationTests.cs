@@ -39,7 +39,7 @@ public class NationTests
         var cmd = new ProposeMotionCommand("self", "foreign_war", "vashti", senate);
         Assert.Null(cmd.Refusal(ctx)); cmd.Execute(ctx);
         var m = w.Motions.Single(x => x.Open); Assert.Equal("foreign_war", m.Kind); Assert.Equal("vashti", m.TargetId);
-        Assert.Contains("The Vashti Khanates", senate.Describe(w, m));
+        Assert.Contains("make war upon the Vashti Khanates", senate.Describe(w, m));
         w.House("corwin")!.Title = "baron"; w.Pools["corwin_head"].Influence = 9;
         Assert.Equal("a war is already before the Senate", new ProposeMotionCommand("corwin_head", "foreign_war", "concord", senate).Refusal(ctx));
         // everyone votes for it and the war is on
@@ -69,7 +69,7 @@ public class NationTests
         var w = Seeded(); var fs = Fleets(); var ns = Nations(fs); var ctx = new CommandContext(w, TestContent.Rng());
         var f = At(w, "f", "vega", "tessaly", 8); w.Pools["self"].Treasury = 2; w.House("vega")!.Treasury.Credits = 500; w.House("vega")!.Treasury.Helium3 = 60;   // paid and fuelled for the voyage
         var send = new SendExpeditionCommand("self", "f", "compact", Content.Fleets, Content.Nations);
-        Assert.Equal("the Reach is not at war with The Outer Compact", send.Refusal(ctx));
+        Assert.Equal("the Reach is not at war with the Outer Compact", send.Refusal(ctx));
         NationSystem.DeclareWar(w, Content.Nations, "compact", "vega");
         f.Supply = 30; Assert.StartsWith("short of supply", send.Refusal(ctx)); f.Supply = 100;
         f.Strength = 1; Assert.StartsWith("too few hulls", send.Refusal(ctx)); f.Strength = 8;
@@ -89,7 +89,7 @@ public class NationTests
         Assert.False(f.IsAway); Assert.Equal("tessaly", f.SystemId);
         if (plunder > 0) { Assert.Contains(w.History, h => h.Text.Contains($"with {Money.Credits(plunder)} of plunder")); Assert.True(w.House("vega")!.Treasury.Credits > credits - 40); }   // paid in, less the voyage's upkeep
         if (plunder > 0) Assert.True(n.Strength < before);
-        Assert.Contains(w.History, h => h.Text.Contains("comes home from The Outer Compact"));
+        Assert.Contains(w.History, h => h.Text.Contains("comes home from the Outer Compact"));
     }
 
     [Fact]
@@ -138,11 +138,11 @@ public class NationTests
         var w = Seeded(); var fs = Fleets(); var ns = Nations(fs); var barony = w.Holding("barony")!; int unrest = barony.Unrest;
         foreach (var n in w.Nations) if (n.Id != "vashti") n.Disposition = 50;   // only the khans are sour
         int turns = 0; while (w.Counter(NationSystem.RaidsCounter) == 0 && turns++ < 60) { w.Turn++; ns.Tick(w); }
-        Assert.True(w.Counter(NationSystem.RaidsCounter) >= 1); Assert.Contains(w.History, h => h.Text.Contains("Raiders of The Vashti Khanates fall on"));
+        Assert.True(w.Counter(NationSystem.RaidsCounter) >= 1); Assert.Contains(w.History, h => h.Text.Contains("Raiders of the Vashti Khanates fall on"));
         Assert.True(barony.Unrest > unrest || w.Holding("corwin_world")!.Unrest > 0 || w.Holding("prime_seat")!.Unrest > 0);
         // a fleet of three in orbit over the only rim world turns the next raid back
         var w2 = Seeded(); var ns2 = Nations(Fleets()); foreach (var n in w2.Nations) if (n.Id != "vashti") n.Disposition = 50; At(w2, "guard", "vega", "tessaly", 3);
-        turns = 0; while (!w2.History.Any(h => h.Text.Contains("Raiders of The Vashti Khanates")) && turns++ < 60) { w2.Turn++; ns2.Tick(w2); }
+        turns = 0; while (!w2.History.Any(h => h.Text.Contains("Raiders of the Vashti Khanates")) && turns++ < 60) { w2.Turn++; ns2.Tick(w2); }
         Assert.Contains(w2.History, h => h.Text.Contains("they turn back")); Assert.Equal(0, w2.Counter(NationSystem.RaidsCounter));
     }
 

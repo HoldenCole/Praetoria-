@@ -243,7 +243,7 @@ public class R2WarHTests
         Assert.Equal("Drydock Nine taken by them: 3 to them, 2 to 4.", NationSystem.TallySays(w, evs[2], mine.Id));
         // the brief of the year: one line, the sum, and each change named
         w.Turn++;
-        var line = YearInBrief.For(w, Content).Single(l => l.Text.StartsWith($"The tally with {d.Name} in the year:"));
+        var line = YearInBrief.For(w, Content).Single(l => l.Text.StartsWith($"The tally with {Counted.Mid(d.Name)} in the year:"));
         Assert.Contains("2 to the Reach and 4 to them, 2 to 4 at its end", line.Text); Assert.Contains("Raid on Cinderfall", line.Text); Assert.Contains("Battle at The Veil", line.Text);
         Assert.Contains("data-tally-events", Razor("MilitaryScreen.razor"));
     }
@@ -288,7 +288,7 @@ public class R2WarHTests
         var promised = NationSystem.LossTerms(w, n, d);
         NationSystem.ChairSay(w, Content.Nations, "vashti", mine.Id, "peace");
         Assert.False(n.AtWar);
-        var line = w.History.Last(h => h.Text.StartsWith($"The war with {d.Name} is lost:")).Text;
+        var line = w.History.Last(h => h.Text.StartsWith($"The war with {Counted.Mid(d.Name)} is lost:")).Text;
         Assert.Contains(char.ToUpperInvariant(promised.Says[0]) + promised.Says[1..], line);   // what is paid is what was promised
         Assert.Equal(1, NationSystem.YearMoreCost);
         string box = Razor("ChairPeaceBox.razor"); Assert.Contains("The chair would buy peace.", box); Assert.Contains("Speak against it", box); Assert.Contains("Accept it", box);

@@ -122,7 +122,7 @@ public sealed class SendExpeditionCommand : ICommand
         if (!w.Fleets.TryGetValue(_fleetId, out var f) || f.OwnerId != actor.HouseId) return "not your fleet";
         var d = _nations.Def(_nationId); var n = w.Nation(_nationId); if (d == null || n == null) return "no such nation";
         if (n.OnMap) return $"{d.Name} is on the map: a fleet sails there by the lanes";
-        if (!n.AtWar) return $"the Reach is not at war with {d.Name}";
+        if (!n.AtWar) return $"the Reach is not at war with {Counted.Mid(d.Name)}";
         if (f.IsAway) return "already beyond the Reach";
         if (f.Company.Length > 0) return "a free company serves in the Reach and not beyond it";
         if (f.Moving) return "under way";
@@ -143,7 +143,7 @@ public sealed class SendExpeditionCommand : ICommand
         f.Away = _nationId; f.AwayPhase = "out"; f.AwayTurns = years; f.HomeSystemId = f.SystemId; f.SystemId = ""; f.DestinationId = ""; f.Route.Clear(); f.Months = 0; f.Orders = ""; f.Eta = 0; f.Plunder = 0; f.ExpeditionWins = 0;
         w.WorldCounters[NationSystem.ExpeditionsCounter] = w.Counter(NationSystem.ExpeditionsCounter) + 1;
         if (actor.HouseId == w.Protagonist?.HouseId) w.WorldFlags.Add("expedition_sent");
-        w.Log($"{f.Name} sails beyond the Reach against {d.Name}: {years} year{(years == 1 ? "" : "s")} out, with {Counted.Hulls(f.Strength)}{(f.AdmiralId.Length > 0 && w.Char(f.AdmiralId) is { } c ? $" under {c.Name}" : "")}.");
+        w.Log($"{f.Name} sails beyond the Reach against {Counted.Mid(d.Name)}: {years} year{(years == 1 ? "" : "s")} out, with {Counted.Hulls(f.Strength)}{(f.AdmiralId.Length > 0 && w.Char(f.AdmiralId) is { } c ? $" under {c.Name}" : "")}.");
     }
 }
 
@@ -163,7 +163,7 @@ public sealed class StrikeAcrossCommand : ICommand
         var w = ctx.World; var actor = w.Char(ActorId); if (actor?.Alive != true) return "no one to give the order";
         var d = _nations.Def(_nationId); var n = w.Nation(_nationId); if (d == null || n == null) return "no such nation";
         if (!n.OnMap) return $"{d.Name} is not on the map: a fleet is sent against it as an expedition";
-        if (!n.AtWar || !NationSystem.Foe(w, n, actor.HouseId)) return $"your house is not at war with {d.Name}";
+        if (!n.AtWar || !NationSystem.Foe(w, n, actor.HouseId)) return $"your house is not at war with {Counted.Mid(d.Name)}";
         if (!w.Fleets.TryGetValue(_fleetId, out var f) || f.OwnerId != actor.HouseId) return "not your fleet";
         if (!NationSystem.AtDoor(w, d, f)) return $"the fleet is not at the door: it strikes from the march at {string.Join(" or ", NationSystem.Marches(w, d).Select(m => w.Galaxy?.System(m)?.Name ?? m))}, or a lane from it";
         if (NationSystem.StrikeTargets(w, n, d).All(t => t.SystemId != _systemId)) return "nothing of theirs to strike there";

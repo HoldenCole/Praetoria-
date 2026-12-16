@@ -88,7 +88,7 @@ public static class SenatePeace
     public static void Moved(World w, NationCatalog nations, Motion m)
     {
         if (Mover(w, m) is not { } mover) return;
-        if (mover.Id == w.Protagonist?.HouseId) { w.Tell("warn", $"A peace with {nations.Def(m.TargetId)?.Name ?? m.TargetId} is moved in the Senate, and your house moved that war: you are asked before the vote. Support it, ask to keep what you took or the tribute, or speak against it.", "senate:chamber", m.TargetId); return; }
+        if (mover.Id == w.Protagonist?.HouseId) { w.Tell("warn", $"A peace with {(global::Praetoria.Core.Counted.Mid(nations.Def(m.TargetId)?.Name ?? m.TargetId))} is moved in the Senate, and your house moved that war: you are asked before the vote. Support it, ask to keep what you took or the tribute, or speak against it.", "senate:chamber", m.TargetId); return; }
         Say(w, nations, m, mover.Id, NpcSay(w, nations, m, mover));
     }
 
