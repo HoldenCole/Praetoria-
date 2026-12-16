@@ -257,6 +257,30 @@ public class R4NumbersPolTests
     }
 
     [Fact]
+    public void One_of_a_good_is_said_in_the_singular_and_a_plate_with_no_part_says_who_they_are_to_you()
+    {
+        // "+1 exotic", "+2 exotics", "−1 rare earth"; credits are counted in hundreds and keep their label (the Imperial Court playthrough)
+        Assert.Equal("exotic", Resource.Label(Resource.Exotics, 1)); Assert.Equal("exotics", Resource.Label(Resource.Exotics, 2));
+        Assert.Equal("rare earth", Resource.Label(Resource.RareEarths, -1)); Assert.Equal("credits", Resource.Label(Resource.Credits, 1));
+        Assert.Equal("manpower", Resource.Label(Resource.Manpower, 1));
+        // a report's own handle for somebody hides the part, not who they are: "your wife", "Empress" (the Empress selling plunder was "House Aurelian")
+        string ew = Razor("EventWindow");
+        Assert.Contains("if (Unsaid.Contains(role)) return Plain(w, who);", ew);
+        Assert.Contains("if (Kinship.Of(w, me, who) is { Length: > 0 } tie) return tie;", ew);
+        Assert.Contains("ImperialCourt.Monarch(w)?.Id == who.Id) return Pronoun.Monarch(who);", ew);
+    }
+
+    [Fact]
+    public void A_venture_that_earns_nothing_this_year_says_nothing_and_how_its_earnings_move_with_war_and_peace()
+    {
+        Assert.StartsWith("an Insurance House at Lesser Marrow, which would earn nothing a year at the price your house would get and never pay back",
+            new VentureProspect("Insurance House", "Lesser Marrow", 0, 0, int.MaxValue).Says);
+        Assert.Equal("−100 a level for each war being fought; +300 a level while there is no war",
+            CourtProjection.SwingOf(Content.Businesses.Def("insurance_house")!).Replace(" · ", "; "));
+        Assert.Contains("What it earns moves with the times: {swing}.", File.ReadAllText(Path.Combine(Root, "..", "src", "Core", "Presentation", "Questions.cs")));
+    }
+
+    [Fact]
     public void A_keep_that_laying_up_leaves_as_it_was_is_said_to_stay_and_the_licence_names_its_measure()
     {
         string mil = Razor("MilitaryScreen");

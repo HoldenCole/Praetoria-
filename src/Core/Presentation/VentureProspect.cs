@@ -16,7 +16,7 @@ public sealed record VentureProspect(string Name, string SystemName, long EarnsE
     /// <summary>"a Shipyard Company at Sorrow, which would earn +847 a year at the price your house would get (+800 at the market's) and
     /// pay back in 5 years".</summary>
     public string Says =>
-        $"{Counted.A(Name)} at {SystemName}, which would earn {Money.SignedExact(EarnsExact)} a year at the price your house would get"
+        $"{Counted.A(Name)} at {SystemName}, which would earn {(EarnsExact == 0 ? "nothing" : Money.SignedExact(EarnsExact))} a year at the price your house would get"
         + (MarketExact != EarnsExact ? $" ({Money.SignedExact(MarketExact)} at the market's)" : "")
         + (PaybackYears == int.MaxValue ? " and never pay back at these prices" : $" and pay back {(CostExact > 0 ? $"its whole cost of {Money.Exact(CostExact)} credits " : "")}in {Counted.Years(PaybackYears)}");
     /// <summary>What founding it costs in all, at this year's prices, in single credits: what the payback is of, which a stake asked for

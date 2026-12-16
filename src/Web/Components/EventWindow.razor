@@ -274,7 +274,8 @@
         if (role == "kid") role = "child";
         // a report's own handle for somebody ("best", "other", "target", "fallen") says nothing of who they are to you: the plate is only the house
         // (the Institute playthrough, 2026-12-16: "House Ferro · best")
-        if (Unsaid.Contains(role)) return "";
+        // with only who they are to you: "your wife", "Empress" (the Imperial Court playthrough: the Empress selling plunder was "House Aurelian")
+        if (Unsaid.Contains(role)) return Plain(w, who);
         if (role == "match") return "a likely match";   // the courtship reports' "House Valmont · match" (the Academy playthrough)
         if (role == "our_envoy") return "your envoy";
         if (role == "in_law") return who != null && w.Protagonist is { } me0 && Kinship.Of(w, me0, who) is { Length: > 0 } inLaw ? inLaw : "kin by marriage";
@@ -293,6 +294,15 @@
         if (role == "rival" && who != null && !FeudSystem.IsRival(w, w.Protagonist, who)) return "";
         string r = role.Replace('_', ' ');
         return Yours.Contains(role) ? "your " + r : r;
+    }
+    /// <summary>Who somebody is to you where the report gives them no part worth saying: kin by their tie, the sovereign by the throne,
+    /// anyone else by nothing.</summary>
+    private static string Plain(Praetoria.Core.State.World w, Character? who)
+    {
+        if (who == null || w.Protagonist is not { } me || who.Id == me.Id) return "";
+        if (Kinship.Of(w, me, who) is { Length: > 0 } tie) return tie;
+        if (Praetoria.Core.Systems.ImperialCourt.Monarch(w)?.Id == who.Id) return Pronoun.Monarch(who);
+        return "";
     }
     /// <summary>The line under a name on its plate: the house, then the part played, either left out when there is none.</summary>
     private string Plate(string role, House? h, Character? who) => string.Join(" · ", new[] { h?.Name ?? "", RoleWord(role, h, who) }.Where(s => s.Length > 0));

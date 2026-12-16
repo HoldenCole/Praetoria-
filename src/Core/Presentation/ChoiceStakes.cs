@@ -22,7 +22,7 @@ public static class ChoiceStakes
     public static string GoodSays(string k, int delta, int held)
     {
         if (delta < 0 && held < -delta) return Resource.Label(k) + " " + Capped(delta, Math.Max(0, held), 0, int.MaxValue).figure;
-        return (delta > 0 ? "+" : "−") + Money.Of(k, Math.Abs(delta)) + " " + Resource.Label(k);
+        return (delta > 0 ? "+" : "−") + Money.Of(k, Math.Abs(delta)) + " " + Resource.Label(k, delta);
     }
     public static (int by, string figure) Capped(int delta, int now, int lo, int hi)
     {
@@ -224,7 +224,7 @@ public static class ChoiceStakes
             string fig = (d > 0 ? "+" : "−") + Money.Of(k, Math.Abs(d));
             // a good taken as far as the stores hold it, said as the legitimacy below is (I11)
             if (d < 0 && held < -d) { var (by, capped) = Capped(d, (int)Math.Max(0, held), 0, int.MaxValue); items.Add(new StakeItem("resource:" + k, ResourceIcon(k), by, by == 0 ? "0" : (by > 0 ? "+" : "−") + Money.Of(k, Math.Abs(by)), GoodSays(k, d, (int)held), false, held.ToString("N0", System.Globalization.CultureInfo.InvariantCulture), "0")); continue; }
-            items.Add(new StakeItem("resource:" + k, ResourceIcon(k), d, fig, fig + " " + Resource.Label(k), d > 0, held.ToString("N0", System.Globalization.CultureInfo.InvariantCulture), Math.Max(0, held + d).ToString("N0", System.Globalization.CultureInfo.InvariantCulture)));
+            items.Add(new StakeItem("resource:" + k, ResourceIcon(k), d, fig, fig + " " + Resource.Label(k, d), d > 0, held.ToString("N0", System.Globalization.CultureInfo.InvariantCulture), Math.Max(0, held + d).ToString("N0", System.Globalization.CultureInfo.InvariantCulture)));
         }
         // what the choice will really do, held where the figure is held: "−7, all you have" of a strain of 7 that −12 would take below nought
         // (the persona playtest, round 2, M-13: the button promised −12 strain and the result said −7)

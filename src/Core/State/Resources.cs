@@ -34,6 +34,9 @@ public static class Resource
     /// <summary>A good with its article, for a sentence: "an isotopes deposit", "a helium-3 deposit".</summary>
     public static string A(string r) { string l = Label(r); return ("aeiou".Contains(char.ToLowerInvariant(l[0])) ? "an " : "a ") + l; }
     public static string Label(string r) => r switch { Helium3 => "helium-3", RareEarths => "rare earths", Isotopes => "isotopes", Influence => "clout", _ => r };
+    /// <summary>The label after a count of the good: "+1 exotic", "+2 exotics" (the Imperial Court playthrough: "+1 exotics"). Credits are
+    /// counted in hundreds, so their label stays as it is.</summary>
+    public static string Label(string r, int n) => r != Credits && Math.Abs(n) == 1 && Label(r) is var one && one.EndsWith('s') ? one[..^1] : Label(r);
 }
 
 /// <summary>

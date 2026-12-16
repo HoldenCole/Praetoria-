@@ -316,7 +316,7 @@ public static partial class YearInBrief
         // a battle is fought as the year turns and is dated with the year that opens: those are the battles this brief is of
         foreach (var b in w.Battles.Where(b => b.Turn == w.Turn && b.Involves(mine)))
         {
-            bool won = b.WinnerId == mine, att = b.AttackerId == mine; string foeId = att ? b.DefenderId : b.AttackerId, foe = Nm(foeId);
+            bool won = b.WinnerId == mine, att = b.AttackerId == mine; string foeId = att ? b.DefenderId : b.AttackerId, foe = global::Praetoria.Core.Counted.Mid(Nm(foeId));   // "the Ardent Concord" mid-sentence
             // one count of hulls lost, as the battle window and the record say it: sunk and scattered (round 1, D-03); a side that drew off
             // with nothing lost was not beaten (D-05)
             if (b.DrewOff(mine)) { lines.Add(new BriefLine(War, "info", $"The battle of {b.Place}: you drew off from {foe} in round {b.Rounds.Count}, and nothing was lost. They lost {b.LostSays(foeId)}.", "military:battles")); continue; }

@@ -735,7 +735,7 @@ public static class ProvinceSystem
     /// Senate voted on another house's motion is not (the playtest of 2026-12, W28).</summary>
     public static string WarWith(World w, IReadOnlyList<string> enemies)
     {
-        var names = enemies.Select(e => w.House(e)?.Name ?? e).Distinct().ToList();
+        var names = enemies.Select(e => Counted.Mid(w.House(e)?.Name ?? e)).Distinct().ToList();   // "the Ardent Concord", a nation's house, mid-sentence
         return names.Count <= 2 ? string.Join(" and ", names) : $"{names[0]}, {names[1]} and {Counted.Of(names.Count - 2, "other")}";
     }
 

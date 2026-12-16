@@ -122,7 +122,7 @@ public static class Changes
         {
             if (k == Resource.Credits) continue;
             int was = b.Goods.GetValueOrDefault(k), now = house.Treasury.Get(k), d = now - was; if (d == 0) continue;
-            items.Add(new StakeItem("resource:" + k, ChoiceStakes.ResourceIcon(k), d, Sign(d), Sign(d) + " " + Resource.Label(k), d > 0, N(was), N(now)));
+            items.Add(new StakeItem("resource:" + k, ChoiceStakes.ResourceIcon(k), d, Sign(d), Sign(d) + " " + Resource.Label(k, d), d > 0, N(was), N(now)));
         }
         long dp = me.Purse - b.Purse;
         if (dp != 0) { string fig = (dp > 0 ? "+" : "−") + Money.Show(Math.Abs(dp)); items.Add(new StakeItem("purse", "coins-pile", (int)Math.Clamp(dp, int.MinValue, int.MaxValue), fig, fig + " credits in your own purse", dp > 0, Money.Show(b.Purse), Money.Show(me.Purse))); }

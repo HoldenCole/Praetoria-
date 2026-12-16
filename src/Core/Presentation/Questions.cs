@@ -691,7 +691,10 @@ public static class Questions
             string costs = sys.GrantCosts(w, c, ctx);
             // and what the venture would earn and when it would pay back, as the venture table reckons it (the persona playtest, round 2, M-02)
             var prospect = sys.StakeOpening(w, c, ctx) is { } open ? VentureProspect.Of(tc, content, house, open.def, open.systemId) : null;
-            string founds = prospect != null ? $" It founds {prospect.Says}." : "";
+            // a venture whose earnings move with war and peace says so, or a year of war reads as its every year (the Imperial Court playthrough:
+            // an Insurance House that "would earn nothing a year and never pay back", in a year of war, when peace pays it 400 a year more)
+            string swing = sys.StakeOpening(w, c, ctx) is { } swung ? CourtProjection.SwingOf(swung.def).Replace(" · ", "; ") : "";
+            string founds = prospect != null ? $" It founds {prospect.Says}.{(swing.Length > 0 ? $" What it earns moves with the times: {swing}." : "")}" : "";
             // the word asked for, said for what it is: the rank it would make them, in their own service, and in their own words, by the
             // year (round 4, the family player, R10: "asks you to speak for his promotion" a dozen times, never saying to what)
             string rises = "", asks = "";
@@ -970,7 +973,7 @@ public static class Questions
         return new StakeItem("resource:" + Resource.Credits, "credits", units, fig, fig + " credits" + (words != null ? ", " + words : ""), units > 0, Money.Exact(held), after < 0 ? "−" + Money.Exact(-after) : Money.Exact(after));
     }
     /// <summary>A good the house gives or gets, as a chip: "−6 manpower", with the store before and after.</summary>
-    private static StakeItem Goods(House house, string resource, int n) => new("resource:" + resource, ChoiceStakes.ResourceIcon(resource), n, Counted.Figure(n), Counted.Figure(n) + " " + Resource.Label(resource), n > 0,
+    private static StakeItem Goods(House house, string resource, int n) => new("resource:" + resource, ChoiceStakes.ResourceIcon(resource), n, Counted.Figure(n), Counted.Figure(n) + " " + Resource.Label(resource, n), n > 0,
         house.Treasury.Get(resource).ToString(CultureInfo.InvariantCulture), (house.Treasury.Get(resource) + n).ToString(CultureInfo.InvariantCulture));
     private static StakeItem Clout(House house, int n) => new("resource:" + Resource.Influence, ChoiceStakes.ResourceIcon(Resource.Influence), n, Counted.Figure(n), Counted.Figure(n) + " clout", n > 0,
         house.Treasury.Influence.ToString(CultureInfo.InvariantCulture), Math.Max(0, house.Treasury.Influence + n).ToString(CultureInfo.InvariantCulture));

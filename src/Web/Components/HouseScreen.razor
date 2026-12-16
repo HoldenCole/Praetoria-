@@ -562,7 +562,7 @@
                 </table>
             </div>
             @if (ya != null) { <p class="hs-note" data-stores-worth="@storesWorth">The stores and the treasury together, at what they would fetch: @Money.Exact(storesWorth) credits@(lg == null ? "" : storesWorth <= lg.WealthNow ? $", out of the house's whole worth of {Money.Exact(lg.WealthNow)} (the Ledger tab's wealth gives the rest, part by part)" : $"; the house's whole worth is {Money.Exact(lg.WealthNow)}, less than that for what it owes (the Ledger tab's wealth gives it part by part)").</p> }
-            <p class="hs-note deposits">Deposits under your worlds and claims: @(m.Deposits is { Count: > 0 } ? string.Join(" · ", m.Deposits.Select(Resource.Label)) : "none; what you need, you buy")</p>
+            <p class="hs-note deposits">Deposits under your worlds and claims: @(m.Deposits is { Count: > 0 } ? string.Join(" · ", m.Deposits.Select(r => Resource.Label(r))) : "none; what you need, you buy")</p>
             </ChildContent>
         </Section>
 

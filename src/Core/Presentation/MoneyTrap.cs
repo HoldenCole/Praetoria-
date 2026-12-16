@@ -79,7 +79,7 @@ public static class MoneyTrap
         if (after >= 0 && stalls.Count == 0) return null;
         string whole = $"In all {CourtProjection.Bundle(cost)}: {CourtProjection.SharesSaid(cost, years)}.";
         if (stalls.Count > 0)
-            return $"{whole} Its yearly share would take the treasury below nothing in {string.Join(" and ", stalls.Select(Resource.Label))} as the year turns, and the site would stall.";
+            return $"{whole} Its yearly share would take the treasury below nothing in {string.Join(" and ", stalls.Select(r => Resource.Label(r)))} as the year turns, and the site would stall.";
         return $"{whole} Its yearly share would take the year ahead from {Money.SignedExact(net)} to {Money.SignedExact(after)}: the treasury would fall by that each year it is built.";
     }
 }
