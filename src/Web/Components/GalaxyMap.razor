@@ -348,13 +348,13 @@
                             }
                             @* what stands between the houses (docs/GDD.md: eyeing a rival shows your tie; docs/ALIVE_PLAN.md, item 5): its head's regard,
                                with its parts as the tooltip, a tie of blood, marriage or the years, a truce, a client *@
-                            {
+                            @{
                                 var tieHead = World.Outsider(owner.Id) || w.NationOfHouse(owner.Id) != null ? null : Economy.HeadOf(w, owner);
-                                var tieWords = Ties.HouseWords(w, w.Protagonist!, owner); var tieMore = w.House(playerHouse) is { } myHouse ? Ties.Standing(w, myHouse, owner) : new();
-                                if (tieHead != null || tieWords.Length > 0 || tieMore.Count > 0)
-                                {
-                                    <p class="mw-tie" data-tie="@owner.Id">@if (tieHead != null) { <span>Its head, @tieHead.Name, thinks <RegardFig OfHouse="owner" /> of you.</span> }@if (tieWords.Length > 0) { <span data-tie-words> @owner.Name is @(tieWords).</span> }@foreach (var line in tieMore) { <span> @line</span> }</p>
-                                }
+                                var tieWords = Ties.HouseWords(w, w.Protagonist!, owner); var tieMore = w.House(playerHouse) is { } myHouse ? Ties.Standing(w, myHouse, owner) : new List<string>();
+                            }
+                            @if (tieHead != null || tieWords.Length > 0 || tieMore.Count > 0)
+                            {
+                                <p class="mw-tie" data-tie="@owner.Id">@if (tieHead != null) { <span>Its head, @tieHead.Name, thinks <RegardFig OfHouse="owner" /> of you.</span> }@if (tieWords.Length > 0) { <span data-tie-words> @owner.Name is @(tieWords).</span> }@foreach (var line in tieMore) { <span> @line</span> }</p>
                             }
                             <div class="mw-acts">
                                 @if (!atWar) { <Plate Label="@($"Declare war on {owner.Name}")" Icon="crossed-sabres" Locked="@(!dw.CanExecute(ctx))" Need="@(dw.Refusal(ctx) is { } dwNo ? char.ToUpperInvariant(dwNo[0]) + dwNo[1..] : "")" CostIcon="influence_pool" CostText="2" Tip="@($"War with {owner.Name}. It costs 2 influence.")" OnClick="() => G.AskWar(owner.Id, sel.SystemId)" Class="opt" /> }

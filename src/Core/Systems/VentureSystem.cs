@@ -658,10 +658,11 @@ public sealed class VentureSystem
             var owner = w.House(b.OwnerId); w.Businesses.Remove(b.Id); foreach (var o in w.Offers.Where(o => o.BusinessId == b.Id).ToList()) w.Offers.Remove(o);
             if (taker != null) { taker.Treasury.Credits += SackPlunder * Math.Max(1, b.Level); Presentation.TurnStages.Note(w, taker, $"The sack of the {b.Name} of {owner?.Name ?? "another house"}", SackPlunder * Math.Max(1, b.Level)); }
             Bump(w, SackedCounter); sacked++;
-            if (owner != null) Bump(w, ClaimKey(owner.Id, conquerorId), SackClaimALevel * Math.Max(1, b.Level));   // written down, to be laid before whoever makes the peace
+            bool insured = Underwriters.Pay(w, b) > 0;   // insured: the underwriters pay its sum now, and the bill against the taker is theirs (docs/ALIVE_PLAN.md, item 3)
+            if (owner != null && !insured) Bump(w, ClaimKey(owner.Id, conquerorId), SackClaimALevel * Math.Max(1, b.Level));   // written down, to be laid before whoever makes the peace
             var founder = b.FounderId.Length > 0 ? w.Char(b.FounderId) : null; bool theirs = founder is { Alive: true } && owner != null && founder.HouseId == owner.Id;
             if (theirs) { AmbitionSystem.Setback(w, founder!, $"The {b.Name}, which {Pronoun.He(founder!)} founded, was sacked when its world fell."); w.WorldCounters[FailedFounderKey(founder!.Id)] = w.Turn; }
-            if (owner?.Id == mine) { w.WorldFlags.Add(SackedFlag); w.Log($"The {b.Name} is sacked as its world falls to {taker?.Name ?? "the enemy"}. Nothing of it comes back."); }
+            if (owner?.Id == mine) { w.WorldFlags.Add(SackedFlag); w.Log($"The {b.Name} is sacked as its world falls to {taker?.Name ?? "the enemy"}.{(insured ? " The underwriters pay what it was insured for." : " Nothing of it comes back.")}"); }
             else if (conquerorId == mine) w.Log($"The people of {w.House(mine)?.Name ?? "the conqueror"} sack the {b.Name} of {owner?.Name}: {Money.Credits(SackPlunder * Math.Max(1, b.Level))} are carried off.");
         }
         return sacked;

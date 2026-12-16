@@ -3,6 +3,7 @@ using Praetoria.Core.Commands;
 using Praetoria.Core.Data;
 using Praetoria.Core.State;
 using Praetoria.Core.Systems;
+using Praetoria.Core.Presentation;
 using Xunit;
 
 namespace Praetoria.Tests;
@@ -413,6 +414,54 @@ public class VentureTests
         Assert.Contains(kin.Life!.Deeds, d => d.Text.Contains("sacked"));
         Fires(w, "a_venture_is_sacked");
         vs.Tick(w); Assert.False(w.HasFlag(VentureSystem.SackedFlag));
+    }
+
+    [Fact]
+    public void Insured_ventures_sacked_are_paid_for_at_once_and_the_bill_is_the_underwriters()
+    {
+        // docs/ALIVE_PLAN.md, item 3: "a house without a fleet fights with money: convoys and insurance"
+        var (w, eco, _) = Reach(); var me = w.Protagonist!; var house = w.House(me.HouseId)!; var ctx = Ctx(w);
+        string kind = Content.Businesses.Defs.OrderBy(d => d.Id, StringComparer.Ordinal).First().Id;
+        var insure = new InsureVenturesCommand(me.Id, eco);
+        foreach (var b in w.Businesses.Values.Where(b => b.OwnerId == house.Id).ToList()) w.Businesses.Remove(b.Id);
+        Assert.Equal("the house holds no venture of its own to insure", insure.Refusal(ctx));
+        for (int i = 0; i < 8; i++) Put(w, "s" + i, house.Id, kind, "tessaly");
+        Put(w, "co", house.Id, kind, "tessaly").CompanyId = "a_company";   // a company carries its own
+        Assert.Equal(8, Underwriters.Coverable(w, house.Id).Count);
+        int sum = Underwriters.Sum(w, eco, house.Id); Assert.Equal(8 * eco.VentureWorth(w, w.Business("s0")!), sum);
+        Assert.Equal(Underwriters.PeacePct, Underwriters.Rate(w, house.Id));
+        int premium = Underwriters.Premium(w, eco, house.Id); Assert.Equal((int)Math.Ceiling(sum * Underwriters.PeacePct * Underwriters.Years / 100.0 - 1e-9), premium);
+        house.Treasury.Credits = premium - 1; Assert.StartsWith("the premium is ", insure.Refusal(ctx));
+        house.Treasury.Credits = premium + 100; Assert.Null(insure.Refusal(ctx));
+        Assert.Contains($"for {Counted.Years(Underwriters.Years)}, for {Money.Credits(sum)} in all", Underwriters.Says(w, eco, house));
+        new CommandExecutor().TryExecute(insure, ctx);
+        Assert.Equal(100, house.Treasury.Credits); Assert.Equal(w.Turn + Underwriters.Years - 1, Underwriters.Until(w, house.Id));
+        Assert.Equal($"the ventures are insured through year {w.Turn + Underwriters.Years - 1}", insure.Refusal(ctx));
+        Assert.Equal(0, Underwriters.Cover(w, w.Business("co")!));
+
+        // the storm: each insured venture sacked is paid for at once, and no bill is written against the taker
+        w.Wars.Add(new War { HouseA = house.Id, HouseB = "corwin" }); int before = house.Treasury.Credits;
+        int n = VentureSystem.Sack(w, "tessaly", "corwin"); Assert.InRange(n, 1, 8);
+        int paid = sum / 8 * n; Assert.Equal(before + paid, house.Treasury.Credits); Assert.Equal(paid, w.Counter(Underwriters.PaidCounter));
+        Assert.Equal(0, w.Counter(VentureSystem.ClaimKey(house.Id, "corwin")));
+        Assert.Contains(w.History, h => h.Text.Contains("The underwriters pay what it was insured for"));
+
+        // the policy lapses: at war the premium is the war rate, and no policy is written on a world under siege
+        w.Turn += Underwriters.Years; Assert.False(Underwriters.Insured(w, house.Id));
+        Assert.Equal(Underwriters.WarPct, Underwriters.Rate(w, house.Id));
+        var held = w.Holdings.Values.First(h => h.SystemId == "tessaly"); w.Sieges[held.Id] = new Siege { HoldingId = held.Id, BesiegerId = "corwin", Turns = 1, Required = 3 };
+        house.Treasury.Credits = 1_000_000; Assert.Equal($"{held.Name} is under siege: the underwriters write no policy on a house already under the guns", insure.Refusal(ctx));
+    }
+
+    [Fact]
+    public void The_warning_of_a_war_near_says_the_ventures_are_not_insured_at_the_peace_rate()
+    {
+        var (w, _, _) = Reach(); var house = w.House(w.Protagonist!.HouseId)!; string kind = Content.Businesses.Defs.OrderBy(d => d.Id, StringComparer.Ordinal).First().Id;
+        foreach (var b in w.Businesses.Values.Where(b => b.OwnerId == house.Id).ToList()) w.Businesses.Remove(b.Id);
+        Assert.Equal("", Underwriters.Before(w, house.Id));
+        Put(w, "one", house.Id, kind, "tessaly");
+        Assert.Equal($". Your venture is not insured: the underwriters ask {Underwriters.PeacePct} in the hundred a year at peace and {Underwriters.WarPct} at war (the House window, To spend on)", Underwriters.Before(w, house.Id));
+        w.WorldCounters[Underwriters.UntilKey(house.Id)] = w.Turn; Assert.Equal("", Underwriters.Before(w, house.Id));
     }
 
     // ---------------- claims at the peace, a company that sells, creditors who foreclose (docs/GAPS.md A8) ----------------

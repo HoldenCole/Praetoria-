@@ -1320,6 +1320,7 @@ price, what it does and a confirm that says both (`LateSinks.Works.cs`; `FoundIn
 | a foundation for an estate | 12,000 each | that estate's mark +15 for good; legitimacy +2 |
 | beacons on a region's lanes | 10,000, the second 15,000 | its lawlessness −5 at once and −2 more every year for good; the houses whose worlds are there +4; legitimacy +1 |
 | a hall of the house at the capital | 25,000, once | legitimacy +3, and it never opens a year below 25 |
+| insurance on the ventures | 2 in the hundred of their worth a year at peace, 8 at war, three years at once | a venture sacked as its world falls is paid for at once (docs/MILITARY.md) |
 
 - **A foundation** is an institution kept in the house's name that one estate owes it to: a hospital at the capital (the commons), a
   school of navigation (the merchants), a home for old crews (the officers), a hall of the founding families (the old blood), a chair

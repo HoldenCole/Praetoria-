@@ -1645,3 +1645,16 @@ the enemy's hulls in commission at 1,500 credits each, never under 5,000 (`House
 Behind, you pay the tribute the score asks as well; level or ahead, it is a white peace. The envoy costs 1 influence, as every peace
 does, and the payments list says the fee first ("You pay House Lyle 12,000 credits for carrying the peace"). With no such house, the
 term stands locked and says what it would take.
+
+## Insurance on the ventures (2026-12-16)
+
+The economic player, round 5: "let a merchant fight with money: convoy and insurance plays". Convoys stay out as things of their
+own, by the owner's instruction; insurance is in (`Underwriters`, `InsureVenturesCommand`). On the House window's To spend on tab,
+the head insures every venture the house holds outright (a company carries its own), each for what it is worth when the policy is
+written, for three years. The underwriters of the Exchange ask 2 in the hundred of the sum a year at peace and 8 at war, all of it
+paid when the policy is written, and one treasury action; they write none while a world where the house's ventures work is under
+siege. When a venture on the policy is sacked as its world falls, they pay what it was insured for at once, and the bill against
+the taker is theirs: the house lays none for it before the peace. A venture founded or bought later is not on the policy. The
+warning that a war is coming says so where the house's ventures are not insured, while the premium is still the peace rate.
+The other houses do not insure. Tests: `VentureTests`, "Insured ventures sacked".
+

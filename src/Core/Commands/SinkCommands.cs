@@ -98,3 +98,21 @@ public sealed class BuildHallCommand : ICommand
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
     public void Execute(CommandContext ctx) { var w = ctx.World; LateSinks.BuildHall(w, w.House(w.Char(ActorId)!.HouseId)!); }
 }
+
+/// <summary>Insure the house's ventures with the underwriters of the Exchange (<see cref="Underwriters"/>; docs/ALIVE_PLAN.md, item 3):
+/// the premium paid now, one treasury action.</summary>
+public sealed class InsureVenturesCommand : ICommand
+{
+    private readonly Economy? _eco;
+    public InsureVenturesCommand(string actorId, Economy? eco) { ActorId = actorId; _eco = eco; }
+    public string ActorId { get; }
+    public string Describe() => "insure the ventures";
+    public string Said(World w) => "Insure the house's ventures";
+    public string? Refusal(CommandContext ctx) => Underwriters.Refusal(ctx.World, ctx.World.Char(ActorId), _eco, ctx.PoolsOf(ActorId));
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx)
+    {
+        ctx.PoolsOf(ActorId).Spend(Underwriters.Cost);
+        Underwriters.Write(ctx.World, _eco!, ctx.World.Char(ActorId)!);
+    }
+}

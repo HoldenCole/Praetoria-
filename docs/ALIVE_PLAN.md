@@ -94,7 +94,9 @@ Built first (2026-12-16):
 - The War of the Reach is said as one war that no house declared (`War.Great`), not "You declared war on" twenty houses.
 - Levies that sail as one: the levies one house sends from one world in a year are one fleet (docs/PROVINCES.md, "One fleet a
   house, a world").
-Still to do: convoys and insurance.
+- Insurance on the ventures: the underwriters of the Exchange pay for a venture sacked as its world falls, at 2 in the hundred
+  a year at peace and 8 at war, and the warning of a war near says when the ventures are not insured (docs/MILITARY.md,
+  "Insurance on the ventures"). Convoys stay out as things of their own, by the owner's instruction.
 
 ## 4. A domain that shows, and money that matters
 
