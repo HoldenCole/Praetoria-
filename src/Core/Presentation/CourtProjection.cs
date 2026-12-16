@@ -1079,8 +1079,8 @@ public static class CourtProjection
         var ih = m.IndexHistory; int ib = Math.Min(5, ih.Count - 1); int ichg = ib > 0 && ih[^(ib + 1)] > 0 ? (int)Math.Round((m.Index / ih[^(ib + 1)] - 1) * 100) : 0;
         int levy = content.Policies.IsEmpty ? 0 : Math.Max(0, PolicySystem.ReachModifier(w, content.Policies, "exchange_levy_pct"));
         var bonds = w.Bonds.Concat(w.BondsRepaid).Where(b => b.HolderId == house.Id && b.NationId.Length > 0).OrderBy(b => b.Repaid >= 0 ? 1 : 0).ThenBy(b => b.Id, StringComparer.Ordinal)
-            .Select(b => new BondLine(b.Id, content.Nations.Def(b.NationId)?.Name ?? b.NationId, b.Face, b.YieldPct, b.Bought, b.Repaid, b.RepaidSum, CompanySystem.Coupon(b))).ToList();
-        BondOffer? offer = NationSystem.AtWar(w) is { } war ? new BondOffer(war.Id, content.Nations.Def(war.Id)?.Name ?? war.Id, r.BondFace, cs.BondYield(w), w.Bonds.Count(b => b.HolderId == house.Id && b.NationId == war.Id), r.BondCap, cs.BondRefusal(w, house.Id)) : null;
+            .Select(b => new BondLine(b.Id, Counted.Mid(content.Nations.Def(b.NationId)?.Name ?? b.NationId), b.Face, b.YieldPct, b.Bought, b.Repaid, b.RepaidSum, CompanySystem.Coupon(b))).ToList();
+        BondOffer? offer = NationSystem.AtWar(w) is { } war ? new BondOffer(war.Id, Counted.Mid(content.Nations.Def(war.Id)?.Name ?? war.Id), r.BondFace, cs.BondYield(w), w.Bonds.Count(b => b.HolderId == house.Id && b.NationId == war.Id), r.BondCap, cs.BondRefusal(w, house.Id)) : null;
         bool treasurer = OfficeSystem.Holds(w, house.Id, CompanySystem.TreasurerOffice), emperor = w.IsImperium && ThroneSystem.Emperor(w)?.Id == house.Id;
         return new ExchangeCard(m.Index, ih.ToList(), ichg, (int)Math.Round(m.Confidence * 100), m.Movers.ToList(), lines, CompanySystem.PaperOf(w, house.Id), due, levy,
             bonds, offer, treasurer ? cs.SteadyRefusal(w, house.Id) : null, treasurer, emperor, emperor && PolicySystem.Option(w, content.Policies, house.Id, "imperial_edict")?.Id == "proscriptions");
