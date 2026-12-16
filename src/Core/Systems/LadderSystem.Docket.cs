@@ -288,7 +288,7 @@ public static partial class LadderSystem
         PayFee(w, house, FeeOf(StakeOf(b))); house.Treasury.Influence -= CounterClout;
         b.PlaintiffId = plaintiff?.Id ?? b.PlaintiffId; b.Stake = StakeOf(b) * 2; b.Countered = true; Shift(w, plaintiff, house, -CounterRegard, RegardBook.Suit);
         w.WorldCounters["counter_suits"] = w.Counter("counter_suits") + 1;
-        w.Log($"{house.Name} answers {plaintiff?.Name}'s suit over {MatterOf(b)} with a counter-suit. {Money.Credits(StakeOf(b))} now turn on it, and whoever loses pays it.");
+        w.Log($"{house.Name} answers {plaintiff?.Name}'s suit with a counter-suit, over {MatterOf(b)}. {Money.Credits(StakeOf(b))} now turn on it, and whoever loses pays it.");
     }
 
     /// <summary>At the turn of the year in which the player's house brought a suit, the house it sued answers: with a counter-suit,
@@ -301,7 +301,7 @@ public static partial class LadderSystem
             var defendant = w.House(OtherIn(b, mine)); var head = defendant != null ? Economy.HeadOf(w, defendant) : null;
             if (defendant == null || head == null || b.RightId != defendant.Id || WeightOf(b) == Doubtful || CounterRefusal(w, head, b) != null) continue;
             Counter(w, head, b);
-            w.Tell("warn", $"{defendant.Name} answers your suit over {MatterOf(b)} with a counter-suit: {Money.Credits(StakeOf(b))} now turn on it, and whoever loses pays it. {LawFor(w, b, mine)}", "senate:ladder");
+            w.Tell("warn", $"{defendant.Name} answers your suit with a counter-suit, over {MatterOf(b)}: {Money.Credits(StakeOf(b))} now turn on it, and whoever loses pays it. {LawFor(w, b, mine)}", "senate:ladder");
         }
     }
 

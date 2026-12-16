@@ -652,7 +652,7 @@ public class R1StoryBTests
         var corvin = w.Characters["corvin_castellan"];
         var suit = new Courtship { Id = "suit_b18", SuitorId = suitor.Id, TargetId = corvin.Id, Incoming = true, Since = 4, Own = false };
         w.Courtships.Add(suit); CourtshipSystem.RefuseSuit(w, suit);
-        Assert.Equal($"{suitorHead.Name} has not forgotten the suit you turned down in year 5.", MomentWords.Thread(w, suitorHead, me));
+        Assert.Equal($"{suitorHead.Name} has not forgotten the match you turned down in year 5.", MomentWords.Thread(w, suitorHead, me));
         // a verdict between the houses comes first, but a moment about a matter in court does not tell its own verdict back
         w.Judgments.Add(new JudgmentRecord { Turn = 5, Kind = "suit", WinnerId = suitorHouse.Id, LoserId = house.Id, Judge = "Cassia Sato" });   // a finding, with its praetor (round 3)
         Assert.Equal($"{suitorHouse.Name} had the better of {house.Name} when they last met in court, in year 5.", MomentWords.Thread(w, suitorHead, me));   // both houses named (round 2, A-01), each once (round 3)
@@ -660,7 +660,7 @@ public class R1StoryBTests
         w.Judgments[^1].Judge = "";
         Assert.Equal($"When they last met in court, in year 5, {house.Name} came to terms and paid {suitorHouse.Name}.", MomentWords.Thread(w, suitorHead, me));
         w.Judgments[^1].Judge = "Cassia Sato";
-        Assert.Equal($"{suitorHead.Name} has not forgotten the suit you turned down in year 5.", MomentWords.Thread(w, suitorHead, me, courtBefore: 5));
+        Assert.Equal($"{suitorHead.Name} has not forgotten the match you turned down in year 5.", MomentWords.Thread(w, suitorHead, me, courtBefore: 5));
         // a marriage that binds the two houses; the pair's own marriage is not a thread between them
         var other = Foe(w, house, 3); var otherHead = Economy.HeadOf(w, other)!;
         var bride = w.Characters.Values.First(c => c.Alive && c.HouseId == other.Id && c.Id != otherHead.Id);
@@ -673,7 +673,7 @@ public class R1StoryBTests
         Assert.Equal($"{whip.Name} has not forgotten the gift you sent back in year 6.", MomentWords.Thread(w, whip, me));
         // and the regard's own line says what moved it
         Assert.Contains(RegardWhy.Of(w, giver.Id, me.Id, Content), l => l.Text == "A gift sent back");
-        Assert.Contains(RegardWhy.Of(w, suitorHead.Id, me.Id, Content), l => l.Text == "A suit turned down");
+        Assert.Contains(RegardWhy.Of(w, suitorHead.Id, me.Id, Content), l => l.Text == "A match turned down");
     }
 
     [Fact]

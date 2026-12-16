@@ -101,6 +101,9 @@ public sealed class EventEngine
         return false;
     }
 
+    /// <summary>Whether a report is an envoy of the enemy's waiting on the head's answer to a peace: one that sues, or the victor's terms.</summary>
+    private static bool Envoy(EventDef def) => def.Id is Presentation.ReportFacts.EnvoyReport or Presentation.ReportFacts.VictorReport;
+
     /// <summary>Gather + Director-select a single event for this turn, or null if nothing is eligible.</summary>
     public FiredEvent? NextEvent(World world)
     {
@@ -120,11 +123,13 @@ public sealed class EventEngine
         // while a card the house has not had, or news of this year or last, can come, the year's reports are of those: a card the house
         // has had comes again only in a year with nothing new to tell, and then alone (docs/EVENTS.md, "Waiting times")
         var had = Director.HadByTheHouse(world);
-        if (pool.Any(x => New(x.def, world, had))) pool.RemoveAll(x => !New(x.def, world, had));
+        if (pool.Any(x => New(x.def, world, had))) pool.RemoveAll(x => !New(x.def, world, had) && !Envoy(x.def));
         // the burial of one of the head's nearest, or of the head before, is the year's first report while it can come: the steward with the
         // arrangements half made does not wait a year behind a reactor's log (the Old Lion playthrough, 2026-12-16: the old head's funeral came
-        // the year after his death, behind "Patches on the Patches"). One roll either way, so the dice of the rest are as they were.
-        var first = pool.Where(x => BuriesNearest(world, x.binding)).ToList();
+        // the year after his death, behind "Patches on the Patches"). So is an envoy waiting on the answer to a war's peace (the New Man
+        // playthrough, 2026-12-16: a war in its ninth year with the enemy suing since its sixth, and the envoy never shown in, behind a dinner
+        // placement and a whip). One roll either way, so the dice of the rest are as they were.
+        var first = pool.Where(x => Envoy(x.def) || BuriesNearest(world, x.binding)).ToList();
         var result = new List<FiredEvent>();
         while (result.Count < count && pool.Count > 0)
         {

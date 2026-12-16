@@ -139,6 +139,8 @@ public static partial class LadderSystem
     public static string OverturnedSays(JudgmentRecord j, string houseId) => j.Overturned <= 0 ? ""
         : $"overturned on appeal in year {j.Overturned}: " + (j.Repaid <= 0 ? "nothing was paid back" : j.LoserId == houseId ? $"you were paid back {Money.Credits(j.Repaid)}" : $"you paid back {Money.Credits(j.Repaid)}");
     public const string HousesTermsHow = "settled between the two houses before the hearing", PraetorTermsHow = "brought to terms by the praetor: half of what was asked";
+    /// <summary>How a praetor found between two houses: on the law, where it was doubtful, or against its plain reading.</summary>
+    public const string LawHow = "ruled on the law", DoubtfulHow = "ruled where the law was doubtful", BentHow = "ruled against the plain reading of the law";
     /// <summary>Whether a ruling was terms and not a finding: the two houses came to them, or a praetor brought them to them. Terms are
     /// never reported as the court finding against the house (persona playtest E1).</summary>
     public static bool OnTerms(JudgmentRecord j) => j.Kind == "suit" && (j.Judge.Length == 0 || j.How == PraetorTermsHow);

@@ -714,7 +714,7 @@ public static class MomentWords
         return what switch
         {
             "whip" => $"{a.Name} is the whip {you} refused{when}.",
-            "suit" => $"{a.Name} has not forgotten the suit {you} turned down{when}.",
+            "suit" => $"{a.Name} has not forgotten the match {you} turned down{when}.",
             _ => $"{a.Name} has not forgotten the gift {you} sent back{when}.",
         };
     }

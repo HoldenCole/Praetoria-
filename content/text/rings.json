@@ -51,9 +51,9 @@
     {
       "id": "the_enemys_envoy",
       "title": "The Enemy's Envoy",
-      "body": "An envoy from {enemy.name} of {enemy.house}, with whom you are at war, waits in your anteroom under a flag of parley, a sealed case across the envoy's knees. Your secretary has spent an hour with the envoy's clerk. “The terms are in the case,” the secretary says. “The envoy has been very pleasant, and has asked twice about the wine. I am told there is a price, and that it is not high.” To hear the terms is to allow that the war could end on someone else's words.",
+      "body": "An envoy from {enemy.name} of {enemy.house}, with whom you are at war, waits in your anteroom under a flag of parley, a sealed case across the envoy's knees. Your secretary has spent an hour with the envoy's clerk. “There are terms in the case, and nobody's seal on them,” the secretary says. “The envoy cannot sign a peace. The envoy has come to see how you take the terms, and has asked twice about the wine. I am told the envoy has a price, and that it is not high.” Nothing in the case ends the war. What you do with it will be told at {enemy.house}'s table within the month.",
       "choices": {
-        "hear_terms": "Hear the terms, and send the envoy back with wine and no answer.",
+        "hear_terms": "Hear the envoy out, and send the envoy back with wine and no answer.",
         "send_him_back": "Read the terms aloud to the household, then burn them in front of it.",
         "buy_him": "Pay the envoy's price, and have a friend at {enemy.house}'s table."
       }

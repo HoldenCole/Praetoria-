@@ -169,7 +169,7 @@ public static class Reasons
             case RegardBook.Favour: return ill ? $"who is owed a favour you did not keep{when}" : $"to whom your house owed a favour{when}";
             case RegardBook.Pledge or RegardBook.Word: return ill ? $"who has not forgotten a word of yours that was not kept{when}" : $"to whom you kept your word{when}";
             case RegardBook.Marriage: return "whose house is bound to yours by a marriage";
-            case RegardBook.Courtship: return ill ? $"whose suit was turned down{when}" : "";
+            case RegardBook.Courtship: return ill ? $"whose offer of a match was turned down{when}" : "";
             case RegardBook.Bench: return ill ? $"whom you crossed on the bench{when}" : $"who sits with you on the bench";
             case RegardBook.Gift or RegardBook.Purse: return ill ? $"whose gift went back{when}" : $"who took your gift{when}";
             default: return "";

@@ -92,7 +92,7 @@
     {
       "id": "the_court_finds_against_you",
       "title": "The Court Finds Against You",
-      "body": "The praetor has ruled against the house. {fact:damages_paid|Damages have been paid out of the treasury}. {fact:court_pleader|Your advocate gathers up the papers slowly and does not look up. “It was not law,” the advocate says, low.} “It was a reading of law that suited somebody. I cannot prove that, and neither can you.” Out on the court steps the other house's people are laughing at something, not quite loudly enough to be answered. The ruling stands either way.",
+      "body": "The praetor has ruled against the house. {fact:damages_paid|Damages have been paid out of the treasury}. {fact:court_pleader|Your advocate gathers up the papers slowly and does not look up. “It was not law,” the advocate says, low. “It was a reading of law that suited somebody. I cannot prove that, and neither can you.”} Out on the court steps the other house's people are laughing at something, not quite loudly enough to be answered. The ruling stands either way.",
       "choices": {
         "pay_and_say_nothing": "Let the ruling stand, and say nothing of it anywhere.",
         "say_the_bench_was_bought": "Stand up in the Senate and say the bench was bought.",

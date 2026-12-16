@@ -114,3 +114,61 @@ public class WarWearinessTests
         Assert.True(answered, $"the war at {war.ScoreA} to {war.ScoreB} since year {war.Since} stood unanswered in year {w.Turn}");
     }
 }
+
+/// <summary>An envoy who sues is shown in (the New Man playthrough, 2026-12-16): a war level at nought to nought, the enemy far the stronger
+/// and holding a station it took, went into its ninth year with the enemy suing since its sixth. The envoy never came in: a dinner placement,
+/// a whip and a match were drawn ahead of it, and a ring report of an enemy's envoy with terms in a case came in its place and could not
+/// make the peace.</summary>
+public class EnvoyShownInTests
+{
+    private static readonly ContentDatabase Content = ContentLoader.LoadFromDirectory(ContentLocator.FindContentDir());
+
+    private static (World w, TurnController tc, House house, House foe) LevelWearyWar(int seed)
+    {
+        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_new_man"), (ulong)seed);
+        var tc = new TurnController(w, Content); var house = w.House(w.Protagonist!.HouseId)!;
+        var foe = w.Houses.Values.Where(h => h.Id != house.Id && !World.Outsider(h.Id) && Economy.HeadOf(w, h) != null)
+            .OrderByDescending(h => FleetSystem.StrengthOf(w, h.Id)).ThenBy(h => h.Id, StringComparer.Ordinal).First();
+        foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == house.Id).ToList()) w.Fleets.Remove(f.Id);
+        tc.BeginTurn();
+        int since = w.Turn - Content.Fleets.WarWearinessTurns;
+        w.Wars.Add(new War { HouseA = foe.Id, HouseB = house.Id, Since = since, ClosedThrough = since });
+        w.WorldFlags.Add("at_war_any");
+        return (w, tc, house, foe);
+    }
+
+    [Fact]
+    public void A_weary_war_level_at_nought_against_a_house_far_the_stronger_is_sued_for_within_the_year()
+    {
+        var (w, tc, house, foe) = LevelWearyWar(7);
+        tc.EndTurn();
+        Assert.True(w.AtWar(house.Id, foe.Id));
+        Assert.Contains(w.LivingCharacters(), c => c.HouseId == foe.Id && c.Flags.Contains(FleetSystem.SuingForPeaceFlag));
+    }
+
+    [Theory]
+    [InlineData(1)] [InlineData(2)] [InlineData(3)] [InlineData(4)] [InlineData(5)] [InlineData(6)] [InlineData(7)] [InlineData(8)]
+    public void The_envoy_who_sues_is_the_years_first_report_whatever_the_dice(int seed)
+    {
+        var (w, _, _, foe) = LevelWearyWar(seed);
+        Economy.HeadOf(w, foe)!.Flags.Add(FleetSystem.SuingForPeaceFlag);
+        // two years on, past the first years' quiet, with nobody of the house lately buried (a burial of the nearest comes first as well)
+        w.Turn += 2; w.Funerals.Clear();
+        var first = new EventEngine(Content, WorldBuilder.RngFor(w)).SelectBriefing(w, 1);
+        Assert.Equal(ReportFacts.EnvoyReport, Assert.Single(first).Def.Id);
+    }
+
+    [Fact]
+    public void The_ring_report_of_an_enemys_envoy_does_not_come_while_a_real_one_waits_and_never_reads_as_a_peace_to_take()
+    {
+        var (w, _, _, foe) = LevelWearyWar(7);
+        Economy.HeadOf(w, foe)!.Flags.Add(FleetSystem.SuingForPeaceFlag);
+        w.Turn += 2;
+        var engine = new EventEngine(Content, WorldBuilder.RngFor(w));
+        Assert.DoesNotContain(engine.GatherEligible(w), x => x.def.Id == "the_enemys_envoy");
+        foreach (var c in w.LivingCharacters().Where(c => c.HouseId == foe.Id)) c.Flags.Remove(FleetSystem.SuingForPeaceFlag);
+        Assert.Contains(engine.GatherEligible(w), x => x.def.Id == "the_enemys_envoy");
+        var text = Content.Text("the_enemys_envoy")!;
+        Assert.Contains("Nothing in the case ends the war", text.Body);
+    }
+}

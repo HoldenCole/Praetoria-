@@ -253,10 +253,22 @@ public static class Said
             return p == null || p.Id == me.Id
                 ? $"The clerk of the court brings the sealed copy across the city {(p == null ? "in person" : "after you")}, and lays it on your table. “The other house will remember who sat on that bench,” the clerk says,"
                 : $"{p.Name} brings the sealed copy across the city in person, still in court robes, and lays it on your table. “The other house will remember who sat on that bench,” {Pronoun.He(p)} says,";
-        return p == null ? "Nobody of the house stood up to plead it. The clerk of the court gathers up the papers slowly and does not look up. “It was not law,” the clerk says, low."
-            : p.Id == me.Id ? "You gather up your papers slowly. The clerk of the court waits until the room has emptied. “It was not law,” the clerk says, low."
-            : $"{p.Name} gathers up the papers slowly and does not look up. “It was not law,” {Pronoun.He(p)} says, low.";
+        var (open, rest) = LostSays(j);
+        return p == null ? $"Nobody of the house stood up to plead it. The clerk of the court gathers up the papers slowly and does not look up. “{open},” the clerk says, low. “{rest}”"
+            : p.Id == me.Id ? $"You gather up your papers slowly. The clerk of the court waits until the room has emptied. “{open},” the clerk says, low. “{rest}”"
+            : $"{p.Name} gathers up the papers slowly and does not look up. “{open},” {Pronoun.He(p)} says, low. “{rest}”";
     }
+
+    /// <summary>What is said of a suit lost, by how the praetor ruled: only a ruling against the plain reading of the law was "not law" (the
+    /// New Man playthrough, 2026-12-16: the clerk said "It was not law" of a praetor who was neither upright nor for sale and had ruled on
+    /// the law, as the report said under it).</summary>
+    private static (string open, string rest) LostSays(JudgmentRecord j) => j.How switch
+    {
+        LadderSystem.LawHow => ("It was the law", "It was against us, and the praetor read it straight. There is no grievance in it, only the bill."),
+        LadderSystem.DoubtfulHow => ("The law could have gone either way", "It went the way that suited somebody. I cannot prove that, and neither can you."),
+        LadderSystem.PraetorTermsHow or LadderSystem.HousesTermsHow => ("Half is not nothing", "It was terms, not a finding. They will call it a win in every room in the city all the same."),
+        _ => ("It was not law", "It was a reading of law that suited somebody. I cannot prove that, and neither can you."),
+    };
 
     /// <summary>The good whose price has fallen furthest from its recent best, or null.</summary>
     private static GoodState? CrashGood(World w) => w.Market?.Goods.Values.Where(g => g.History.Count > 0 && g.History.Max() > 0)

@@ -784,7 +784,7 @@ public static partial class LadderSystem
                 string winner = choice == Law ? b.RightId : choice == Friend ? TieWinner(w, b, who) ?? FriendOf(w, b, house) : BoughtWinner(w, b, who) ?? RicherOf(w, b), loser = winner == b.HouseA ? b.HouseB : b.HouseA;
                 var win = w.House(winner); var lose = w.House(loser); bool just = winner == b.RightId; b.WinnerId = winner;
                 int paid = Payable(lose, StakeOf(b)); b.Paid = paid;   // what is paid is what is reported (persona playtest E1: "paid 0 credits" under "has paid what the court set"), and what an appeal pays back
-                if (win != null && lose != null) { lose.Treasury.Credits -= paid; win.Treasury.Credits += paid; Judged(w, who.Name, win.Id, lose.Id, paid, b, just ? "ruled on the law" : WeightOf(b) == Doubtful ? "ruled where the law was doubtful" : "ruled against the plain reading of the law", set: StakeOf(b)); }
+                if (win != null && lose != null) { lose.Treasury.Credits -= paid; win.Treasury.Credits += paid; Judged(w, who.Name, win.Id, lose.Id, paid, b, just ? LawHow : WeightOf(b) == Doubtful ? DoubtfulHow : BentHow, set: StakeOf(b)); }
                 Shift(w, win, house, choice == Law ? 6 : choice == Friend ? 12 : 4, RegardBook.Duty); Shift(w, lose, house, choice == Law ? -6 : -12, RegardBook.Duty);
                 if (choice == Law) { MoveTrust(w, 1); if (house is { Legitimacy: < 80 }) Legit(1); }
                 else if (choice == Friend) { if (!just) { MoveTrust(w, -BentCost(b)); if (WeightOf(b) != Doubtful) Legit(-1); } else MoveTrust(w, -1); }   // a favour made known costs the court a little (D-15)

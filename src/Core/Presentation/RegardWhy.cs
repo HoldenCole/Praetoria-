@@ -150,7 +150,7 @@ public static class RegardWhy
             return n.Detail switch { Commands.SpendCloutCommand.Governor => "A governor's loyalty, bought with clout", Commands.SpendCloutCommand.Court => "The ear of the praetors, bought with clout", _ => "Goodwill bought with clout" };
         if (n.Cause == RegardBook.Kin && w.Char(n.Detail) is { } spouse) return $"Kin by marriage: {spouse.Name}";
         if (n.Cause == RegardBook.Report && content?.Text(n.Detail)?.Title is { Length: > 0 } title && !title.Contains('{')) return $"A report answered: {title}";
-        if (n.Detail == RegardBook.Refused && n.Cause is RegardBook.Purse or RegardBook.Courtship) return n.Cause == RegardBook.Purse ? "A gift sent back" : "A suit turned down";
+        if (n.Detail == RegardBook.Refused && n.Cause is RegardBook.Purse or RegardBook.Courtship) return n.Cause == RegardBook.Purse ? "A gift sent back" : "A match turned down";
         return RegardBook.CauseName(n.Cause);
     }
 
