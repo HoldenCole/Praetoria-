@@ -7,7 +7,7 @@
     var w = G.World!; var c = G.Content!; var p = w.Protagonist!; var pid = p.Id; var house = w.House(p.HouseId)!;
     var held = ServiceSystem.OfHouse(w, house.Id);
     var underOthers = w.Service.Where(s => s.CommanderHouseId != house.Id && (s.OwnerId == house.Id || s.NamedById == pid)).OrderBy(s => s.FleetId, StringComparer.Ordinal).ToList();
-    var asks = w.ServiceAsks.Where(a => a.Turn >= w.Turn - 1).OrderBy(a => a.Id, StringComparer.Ordinal).ToList();
+    var asks = ServiceSystem.Standing(w).OrderBy(a => a.Id, StringComparer.Ordinal).ToList();
     var seekers = ServiceSystem.Seekers(w, p); var seeker = seekers.FirstOrDefault(x => x.Id == _seeker) ?? seekers.FirstOrDefault();
     var takers = seeker == null ? new List<string>() : ServiceSystem.TakersFor(w, c.Offices, seeker);
     var enemy = ServiceSystem.EnemyOf(w, house.Id);

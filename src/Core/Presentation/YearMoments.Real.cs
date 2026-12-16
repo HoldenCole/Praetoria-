@@ -31,6 +31,7 @@ public static partial class YearMoments
     {
         Consulship(w, content, head, house, year, list);
         MotionsCarried(w, content, head, house, year, list);
+        CarriedAgainst(w, content, head, house, year, list);
         GreatVotes(w, content, head, house, year, list);
         EnemyDead(w, head, year, list);
         AmbitionDone(w, head, house, year, list);
@@ -108,6 +109,41 @@ public static partial class YearMoments
                 Why = senate.Describe(w, m) + (against != null ? $" {Callbacks.Against(w, head, against)} spoke against it, and was outvoted." : " Nobody of weight stood against it.")
                     + (w.House(m.TargetId) is { } aimed && aimed.Id != against?.Id && Callbacks.Vote(w, head, aimed, 0) is { Length: > 0 } aimedTie ? " " + aimedTie : ""),
                 CloseFrom = MomentWords.ActPool(m.Kind),   // a censure is not a law (round 2, B-07)
+                Figures = Figs(("for", m.ForWeight.ToString()), ("against", m.AgainstWeight.ToString())),
+            });
+        }
+    }
+
+    // ---------------- a motion against your house carried ----------------
+
+    /// <summary>A censure or an embargo of the head's house carried in the year: the card, with who moved it, who stood with you and what it
+    /// costs for how long (the Imperial Court playthrough of 2026-12-16: the house was censured twice in fifteen years and heard of it in
+    /// a line of the Senate's news, under the rank petitions). Its report, if the year has room for it, still comes.</summary>
+    private static void CarriedAgainst(World w, ContentDatabase content, Character head, House house, int year, List<Moment> list)
+    {
+        var senate = SenateFor(content);
+        foreach (var m in w.Motions.Where(m => m.Resolved && m.Passed && !m.Vetoed && m.ResolvedTurn == year && m.TargetId == house.Id && m.ProposerHouseId != house.Id).OrderBy(m => m.Id, StringComparer.Ordinal))
+        {
+            var def = content.Motions.Def(m.Kind); if (def == null || !(def.LegitimacyTarget < 0 || def.EmbargoTurns > 0)) continue;
+            bool censure = m.Kind == "censure"; var mover = w.House(m.ProposerHouseId); var moverHead = mover != null ? Economy.HeadOf(w, mover) : null;
+            var withYou = m.Votes.Where(v => v.Value < 0 && v.Key != house.Id).Select(v => w.House(v.Key)).Where(h => h != null).Select(h => h!)
+                .OrderByDescending(h => senate.Weight(w, h.Id)).ThenBy(h => h.Id, StringComparer.Ordinal).ToList();
+            var lead = moverHead != null ? Lead(moverHead, Callbacks.Face(w, head, moverHead, $"head of {mover!.Name} · moved it")) : Lead(head, "you");
+            var around = new List<MomentFace>(); if (moverHead != null) around.Add(new MomentFace(head.Id, "you"));
+            if (withYou.FirstOrDefault() is { } friend && Economy.HeadOf(w, friend) is { } fh) around.Add(new MomentFace(fh.Id, Callbacks.Face(w, head, fh, $"head of {friend.Name} · voted with you")));
+            string title = MotionTitle(w, content, senate, m), by = senate.ProposerName(w, m);
+            string costs = censure && SenateSystem.CensuredUntil(w, house.Id) > year
+                ? $" Until year {SenateSystem.CensuredUntil(w, house.Id)} the house moves no motion{(w.IsImperium ? "" : " and may not stand for consul")}, your own bench keeps its distance from what you ask, and your oratory counts {SenateSystem.CensureOratory} the less in the chamber."
+                : "";
+            string stood = withYou.Count == 0 ? "Nobody of weight voted with you." : withYou.Count == 1 ? $"{withYou[0].Name} voted with you, and nobody else of weight."
+                : $"{withYou[0].Name} and {withYou[1].Name} voted with you{(withYou.Count > 2 ? $", and {Counted.Of(withYou.Count - 2, "house")} more" : "")}.";
+            list.Add(new Moment(Act, "against:" + m.Id, ActCarried, "The Senate", censure ? "The Senate censures your house" : $"The Senate carries {Counted.Lower(def.Name)} against your house",
+                $"{title}: carried {m.ForWeight} to {m.AgainstWeight}, moved by {by}.{costs}", "Bear it", "columns",
+                lead, around, mover?.Id ?? "",
+                house.Id, YearInBrief.Senate, "warn", $"{title}, moved by {by} against your house: carried {m.ForWeight} to {m.AgainstWeight}.", "senate:chamber")
+            {
+                Why = senate.Describe(w, m) + " " + stood,
+                CloseFrom = MomentWords.ActPool(m.Kind),
                 Figures = Figs(("for", m.ForWeight.ToString()), ("against", m.AgainstWeight.ToString())),
             });
         }

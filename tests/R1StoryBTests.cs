@@ -140,6 +140,29 @@ public class R1StoryBTests
     }
 
     [Fact]
+    public void A_censure_carried_against_the_house_is_a_card_with_its_mover_its_cost_and_who_stood_with_you()
+    {
+        var (w, _, house, me) = Start();
+        var foe = Foe(w, house); var friend = Foe(w, house, 1); var mover = Economy.HeadOf(w, foe)!;
+        var m = new Motion { Id = "m_c1", Kind = "censure", ProposerHouseId = foe.Id, TargetId = house.Id, ProposedTurn = w.Turn, Resolved = true, Passed = true, ForWeight = 88, AgainstWeight = 71, ResolvedTurn = w.Turn };
+        m.Votes[house.Id] = -1; m.Votes[friend.Id] = -1; m.Votes[foe.Id] = 1;
+        w.Motions.Add(m); w.WorldCounters[SenateSystem.CensuredKey(house.Id)] = w.Turn + SenateSystem.CensureYears;
+        int until = w.Turn + SenateSystem.CensureYears;
+        NextYear(w);
+        var card = Assert.Single(YearMoments.For(w, Content), x => x.Key == "against:" + m.Id);
+        Assert.Equal("The Senate censures your house", card.Title); Assert.Equal("warn", card.Tone); Assert.Contains(card.Scene, SceneArt.Scenes);
+        Assert.Contains("carried 88 to 71", card.Text); Assert.Contains($"moved by {foe.Name}", card.Text);
+        Assert.Contains($"Until year {until} the house moves no motion", card.Text); Assert.Contains($"oratory counts {SenateSystem.CensureOratory} the less", card.Text);
+        Assert.Equal(mover.Id, card.Lead[0].Id); Assert.Contains("moved it", card.Lead[0].Says);
+        Assert.Contains(card.Around, f => f.Id == me.Id); Assert.Contains(card.Around, f => f.Id == Economy.HeadOf(w, friend)!.Id);
+        Assert.Contains($"{friend.Name} voted with you, and nobody else of weight.", card.Why);
+        Assert.Equal("senate:chamber", card.Target); Assert.NotEmpty(card.Close);
+        Plain(card.Text); Plain(card.Why);
+        // one the house moved against itself, or one thrown out, is no such card
+        m.Passed = false; Assert.DoesNotContain(YearMoments.For(w, Content), x => x.Key == "against:" + m.Id);
+    }
+
+    [Fact]
     public void The_death_of_the_heads_chief_enemy_is_a_quiet_card_in_grey()
     {
         var (w, _, house, me) = Start();

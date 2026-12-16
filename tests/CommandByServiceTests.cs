@@ -337,6 +337,10 @@ public class CommandByServiceTests
         for (int t = 0; t < 12 && !w.ServiceAsks.Any(); t++) { w.Turn++; ServiceSystem.Tick(w, Offices); }
         var ask = Assert.Single(w.ServiceAsks); Assert.Equal((ServiceSystem.AskOffer, "lt", "mine"), (ask.Kind, ask.CharacterId, ask.FleetId));
         Assert.Equal($"Officer lt of House Corwin offers {Pronoun.His(w.Char(ask.CharacterId)!)} service, to command The mine of House Vega.", ServiceSystem.AskSays(w, ask));
+        // the fleet lost before the answer: the offer no longer stands, on the alerts or anywhere, and its words never name the fleet by its id
+        var fleet = w.Fleets["mine"]; w.Fleets.Remove("mine");
+        Assert.Empty(ServiceSystem.Standing(w)); Assert.DoesNotContain("mine", ServiceSystem.AskSays(w, ask).Replace("The mine", ""));
+        w.Fleets["mine"] = fleet; Assert.Single(ServiceSystem.Standing(w));
         Assert.True(ex.TryExecute(new AnswerServiceCommand("self", ask.Id, true, Offices), ctx));
         var s = Assert.Single(w.Service); Assert.Equal(("lt", "mine", ServiceSystem.Lent, true), (s.CommanderId, s.FleetId, s.Kind, s.Sought));
     }

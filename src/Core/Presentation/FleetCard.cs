@@ -81,7 +81,7 @@ public sealed record FleetCard
     /// sought of someone who gives commands, or the house is at war. The aim points at the tab only when it stands (the persona loop, round
     /// 3, war 20: "the aim points at a door that doesn't exist").</summary>
     public static bool ServiceShown(World w, ContentDatabase content, House house, Character p) =>
-        w.ServiceAsks.Any(a => a.Turn >= w.Turn - 1) || ServiceSystem.OfHouse(w, house.Id).Count > 0 || w.Service.Any(s => s.OwnerId == house.Id || s.NamedById == p.Id)
+        ServiceSystem.Standing(w).Any() || ServiceSystem.OfHouse(w, house.Id).Count > 0 || w.Service.Any(s => s.OwnerId == house.Id || s.NamedById == p.Id)
         || w.PastService.Any(s => s.CommanderHouseId == house.Id || s.OwnerId == house.Id) || ServiceSystem.Seekers(w, p).Any(k => ServiceSystem.TakersFor(w, content.Offices, k).Count > 0)
         || ServiceSystem.EnemyOf(w, house.Id) != null;
 

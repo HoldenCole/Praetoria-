@@ -460,7 +460,7 @@ public static class ServiceSystem
         foreach (var f in new[] { GivenFlag, EndedFlag, AskedFlag }) if (w.WorldFlags.Contains(f) && w.Counter("mark:" + f) < w.Turn - 1) { w.WorldFlags.Remove(f); w.WorldCounters.Remove("mark:" + f); }
         // what the head let lapse is taken as a no: the asker looks to somebody else for the next five years
         foreach (var a in w.ServiceAsks.Where(a => a.Turn < w.Turn)) w.WorldCounters[RefusedKey(a.AskerId, a.CharacterId)] = w.Turn;
-        w.ServiceAsks.RemoveAll(a => a.Turn < w.Turn);
+        w.ServiceAsks.RemoveAll(a => a.Turn < w.Turn || !w.Fleets.ContainsKey(a.FleetId));
         foreach (var k in w.WorldCounters.Where(kv => kv.Key.StartsWith(RefusedPrefix, StringComparison.Ordinal) && w.Turn - kv.Value >= RefusedYears).Select(kv => kv.Key).ToList()) w.WorldCounters.Remove(k);
         // one who looked for a command may look again after five years, and is forgotten then
         foreach (var k in w.WorldCounters.Where(kv => kv.Key.StartsWith(SoughtPrefix, StringComparison.Ordinal) && w.Turn - kv.Value >= SeekEvery).Select(kv => kv.Key).ToList()) w.WorldCounters.Remove(k);
@@ -582,11 +582,15 @@ public static class ServiceSystem
         w.Tell("info", AskSays(w, a), Target, f.Id);
     }
 
+    /// <summary>What is put to the head and still stands: asked this year or last, of a fleet that is still afloat (the fallen house's ten
+    /// years of 2026-12-16: an offer to command the Greywater Remnant stood on the alerts after the Remnant was lost, and named it by its id).</summary>
+    public static IEnumerable<ServiceAsk> Standing(World w) => w.ServiceAsks.Where(a => a.Turn >= w.Turn - 1 && w.Fleets.ContainsKey(a.FleetId));
+
     /// <summary>What is asked, in a sentence.</summary>
     public static string AskSays(World w, ServiceAsk a)
     {
         var asker = w.Char(a.AskerId); var who = w.Char(a.CharacterId); var f = w.Fleets.GetValueOrDefault(a.FleetId);
-        string fleet = f?.Name ?? a.FleetId, owner = f != null ? Nm(w, f.OwnerId) : "";
+        string fleet = f?.Name ?? "a fleet since lost", owner = f != null ? Nm(w, f.OwnerId) : "";
         return a.Kind switch
         {
             AskLend => $"{asker?.Name} of {Nm(w, asker?.HouseId ?? "")}, at war with {Nm(w, a.EnemyId)}, asks your leave to take {who?.Name} of your house to command {fleet}.",

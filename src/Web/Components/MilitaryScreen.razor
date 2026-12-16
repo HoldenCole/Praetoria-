@@ -118,7 +118,7 @@
     string There(FleetLine f) => w.Fleets.TryGetValue(f.Id, out var tf) && FleetSystem.ThereIn(w, tf, c.Fleets) is { Length: > 0 } t ? "there in " + t : Counted.Years(f.Eta);
     string StatusTone(FleetLine f) => f.Away.Length > 0 || f.Moving ? "" : f.Loyalty < 30 || (dry && Burns(f)) ? "bad" : f.Supply < 40 || f.Readiness < 50 ? "warn" : "good";
     bool atWar = m.Wars.Count > 0 || nations.Any(n => n.AtWar) || firstBattle != null || w.CivilWar != null;
-    int hostileNear = near.Count(x => x.hostile), freshBattles = w.Battles.Count(b => b.Involves(house.Id) && b.Turn >= w.Turn - 1), asks = w.ServiceAsks.Count(a => a.Turn >= w.Turn - 1);
+    int hostileNear = near.Count(x => x.hostile), freshBattles = w.Battles.Count(b => b.Involves(house.Id) && b.Turn >= w.Turn - 1), asks = ServiceSystem.Standing(w).Count();
     var hiredOut = MercenarySystem.HiredOutBy(w, house.Id).ToList();
     string F0(string tone) => tone == "good" ? "good" : tone == "warn" ? "brass" : tone == "bad" ? "ember" : "ivory";
 

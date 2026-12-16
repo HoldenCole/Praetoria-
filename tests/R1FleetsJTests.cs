@@ -414,6 +414,8 @@ public class R1FleetsJTests
             c.Pursuit = new Pursuit { Goal = "amass_a_fortune", Request = AmbitionSystem.Stake, RequestArg = "60" };
             var d = tc.Ambitions.StakeFounds(w, c, ctx); Assert.NotNull(d); Assert.True(d!.Cost.Credits <= 60);
             Assert.Same(d, tc.Ambitions.StakeFounds(w, c, ctx));   // the same answer each time it is asked
+            var at = tc.Ambitions.StakeOpening(w, c, ctx)!.Value.systemId;
+            Assert.True(tc.Ventures!.Prospectus(w, house.Id, d, at).perYear > 0, $"{c.Name} asks for {d.Name}, which would lose money");   // one that earns, before one that does not (2026-12-16)
             founds.Add(d.Id);
         }
         Assert.True(founds.Count >= 3, string.Join(", ", founds));

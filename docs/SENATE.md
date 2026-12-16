@@ -101,6 +101,11 @@ Flags: `motion_open`, `motion_against_me` (a censure or embargo of yours is on t
 events ship in `content/events/senate.json`: *The Whip*, *A Motion Against the House*, *The Censure Carries*,
 *Recognised*, *The Levy Falls Due*, *The Motion Carried*.
 
+A censure or an embargo carried against your house is also one of the year's cards, whether or not *The Censure Carries*
+is drawn: the count, the house that moved it (its head leads the card), who voted with you, and for a censure what it
+costs until it lifts (no motion of your own, no standing for consul under the Republic, your own bench keeps its distance,
+oratory 2 the less). It closes from the act's own pool, never a law's.
+
 ## The offices of the Reach
 
 GDD §8 puts the drama in the gap between office-power and house-power. `content/senate/offices.json` names three offices,

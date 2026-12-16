@@ -79,6 +79,10 @@ public sealed class AmbitionSystem
 
     private readonly BusinessCatalog _ventures; private readonly HoldingCatalog _holdings; private readonly TitleCatalog? _titles; private readonly CareerCatalog _careers;
     public AmbitionSystem(BusinessCatalog ventures, HoldingCatalog holdings, TitleCatalog? titles, CareerCatalog careers) { _ventures = ventures; _holdings = holdings; _titles = titles; _careers = careers; }
+    /// <summary>The ventures' books, for what a venture would earn where it is founded: a kinsman asks to found one that earns something
+    /// before one that loses money (the Imperial Court playthrough of 2026-12-16: Elara asked three times for an insurance house that would
+    /// earn −100 a year). Null in tests that build the system bare: then any that can be founded will do.</summary>
+    public VentureSystem? Ventures { get; init; }
 
     private static void Mark(World w, string flag) { w.WorldFlags.Add(flag); w.WorldCounters["mark:" + flag] = w.Turn; }
 
@@ -552,7 +556,8 @@ public sealed class AmbitionSystem
 
     /// <summary>The cheapest venture the house could found now, and where.</summary>
     /// <summary>The venture one of the house would found with <paramref name="budget"/>, and where: one of those that can be founded within
-    /// it, a kind the house has not yet before one it has, and among them the one this person favours (round 1, J-16: "Caden asks for 1,000
+    /// it, a kind the house has not yet before one it has, one that earns at this year's prices before one that does not (<see cref="Ventures"/>),
+    /// and among them the one this person favours (round 1, J-16: "Caden asks for 1,000
     /// credits and 6 manpower for a Free Company, exactly as Hanne did"; it was always the cheapest). RNG-free: by the person's id.</summary>
     private (BusinessDef def, string systemId, int cost)? Opening(World w, House house, Character actor, CommandContext ctx, int budget)
     {
@@ -570,6 +575,7 @@ public sealed class AmbitionSystem
         if (open.Count == 0) return null;
         var kinds = w.Businesses.Values.Where(b => b.OwnerId == house.Id).Select(b => b.Kind).ToHashSet(StringComparer.Ordinal);
         var fresh = open.Where(o => !kinds.Contains(o.def.Id)).ToList(); if (fresh.Count > 0) open = fresh;
+        if (Ventures is { } vs) { var earning = open.Where(o => vs.Prospectus(w, house.Id, o.def, o.sys).perYear > 0).ToList(); if (earning.Count > 0) open = earning; }
         ulong h = 14695981039346656037UL; foreach (var ch in actor.Id) h = (h ^ ch) * 1099511628211UL;
         var (pick, at) = open[(int)(h % (ulong)open.Count)];
         return (pick, at, pick.Cost.Credits);
