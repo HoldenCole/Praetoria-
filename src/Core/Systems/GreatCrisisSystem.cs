@@ -42,7 +42,10 @@ public sealed class GreatCrisisSystem
     public static List<(int began, int years, string how)> Past(World w) => Enumerable.Range(1, w.Counter(WarsCounter)).Select(n =>
         (w.Counter(BeganOf(n)), w.Counter(EndedOf(n)) - w.Counter(BeganOf(n)), w.WorldFlags.FirstOrDefault(f => f.StartsWith($"great_war_how:{n}:"))?[$"great_war_how:{n}:".Length..] ?? "")).ToList();
     /// <summary>What this war is called: there may be more than one in a long saga.</summary>
-    public static string WarName(World w) => w.Counter(WarsCounter) switch { 0 => "The War of the Reach", 1 => "The Second War of the Reach", 2 => "The Third War of the Reach", _ => "Another War of the Reach" };
+    public static string WarName(World w) => NameOf(w.Counter(WarsCounter));
+    private static string NameOf(int finished) => finished switch { 0 => "The War of the Reach", 1 => "The Second War of the Reach", 2 => "The Third War of the Reach", _ => "Another War of the Reach" };
+    /// <summary>What the great war that began in <paramref name="began"/> is called, ended or not.</summary>
+    public static string WarNameOf(World w, int began) => Past(w).FindIndex(p => p.began == began) is var i and >= 0 ? NameOf(i) : WarName(w);
     /// <summary>Has the Reach had a great war and not yet forgotten it?</summary>
     public static int PeaceLeft(World w) => w.HasFlag(ResolvedFlag) ? Math.Max(0, PeaceYears - (w.Turn - w.Counter(CaesarSystem.GreatWarEndedKey))) : 0;
 
@@ -367,9 +370,9 @@ public sealed class GreatCrisisSystem
         if (a.Count == 0 || b.Count == 0) return;
         w.WorldCounters[BeganKey] = w.Turn; w.WorldCounters[StartHullsKey] = Hulls(w, HegemonBloc) + Hulls(w, AllianceBloc);
         var hegemon = a.OrderByDescending(h => FleetSystem.StrengthOf(w, h.Id)).ThenByDescending(h => h.Legitimacy).ThenBy(h => h.Id, StringComparer.Ordinal).First();
-        foreach (var y in b) _fleets.DeclareWar(w, hegemon.Id, y.Id);
+        foreach (var y in b) _fleets.DeclareWar(w, hegemon.Id, y.Id, great: true);
         var others = a.Where(h => h.Id != hegemon.Id).ToList();
-        for (int i = 0; i < others.Count; i++) _fleets.DeclareWar(w, others[i].Id, b[i % b.Count].Id);
+        for (int i = 0; i < others.Count; i++) _fleets.DeclareWar(w, others[i].Id, b[i % b.Count].Id, great: true);
     }
 
     private void Climax(World w)

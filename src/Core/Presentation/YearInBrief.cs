@@ -330,7 +330,13 @@ public static partial class YearInBrief
         var declared = w.Wars.Concat(w.PastWars).Where(x => x.SinceYear == year && x.Involves(mine)).DistinctBy(x => (x.HouseA, x.HouseB, x.Since)).ToList();
         if (declared.Where(x => x.Civil).Select(x => x.Other(mine)).Distinct().OrderBy(id => id, StringComparer.Ordinal).ToList() is { Count: > 0 } civil)
             lines.Add(new BriefLine(War, "warn", $"The march on the capital is one war: {ImperialCourt.And(civil.Select(Nm).ToList())} {(civil.Count == 1 ? "stands" : "stand")} on the other side of it.", "military", civil[0]));
-        foreach (var war in declared.Where(x => !x.Civil))
+        // the great war of the blocs is one war too: no house declared it (the persona round 5, the war gamer: "22 lines of 'You declared war'")
+        if (declared.Where(x => x.Great && !x.Civil).ToList() is { Count: > 0 } great)
+        {
+            var foes = great.Select(x => x.Other(mine)).Distinct().OrderBy(id => id, StringComparer.Ordinal).ToList();
+            lines.Add(new BriefLine(War, "warn", $"{GreatCrisisSystem.WarNameOf(w, great[0].Since)} is one war, and no house declared it: {ImperialCourt.And(foes.Select(Nm).ToList())} {(foes.Count == 1 ? "stands" : "stand")} on the other side of it.", "military", foes[0]));
+        }
+        foreach (var war in declared.Where(x => !x.Civil && !x.Great))
         {
             string other = war.HouseA == mine ? war.HouseB : war.HouseA;
             if (lines.Any(l => l.Kind == War && l.Text.Contains(Nm(other)) && (l.Text.Contains("declared war") || l.Text.Contains("bend the knee") || l.Text.Contains("sent your fleets")))) continue;

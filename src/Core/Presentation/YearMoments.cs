@@ -304,7 +304,7 @@ public static partial class YearMoments
         // the year the declaration is written under: one declared as the year turned is the year that ended's, and is shown once, as
         // the next year opens (the persona playtest, B-04: a war declared on you is a card every time, in its year)
         // not a war of the march on the capital, which is one card however many houses stood in it (round 2, F-08)
-        foreach (var war in w.Wars.Concat(w.PastWars).Where(x => x.SinceYear == year && x.HouseB == house.Id && x.HouseA != house.Id && !x.Civil))
+        foreach (var war in w.Wars.Concat(w.PastWars).Where(x => x.SinceYear == year && x.HouseB == house.Id && x.HouseA != house.Id && !x.Civil && !x.Great))
         {
             if (w.House(war.HouseA) is not { } foe) continue;
             var foeHead = Economy.HeadOf(w, foe);

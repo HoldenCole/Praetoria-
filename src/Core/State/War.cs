@@ -73,6 +73,10 @@ public sealed class War
     public bool Sent { get; set; }
     /// <summary><see cref="HouseA"/> is in arms against the throne, which <see cref="HouseB"/> holds: it will not bend the knee (round 2, F-08).</summary>
     public bool Rebel { get; set; }
+    /// <summary>A war of the blocs in the great war (docs: the War of the Reach): no house declared it of its own will, no truce is broken by
+    /// it, and it is said as one war, however many houses stand in it (the persona round 5, the war gamer: "22 lines of 'You declared war
+    /// on House X' that I never declared").</summary>
+    public bool Great { get; set; }
 }
 
 /// <summary>One year of a war, as it is written down when the year turns: the battles and who won them, the hulls each side lost

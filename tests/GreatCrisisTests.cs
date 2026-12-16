@@ -1,4 +1,6 @@
+using Praetoria.Core;
 using Praetoria.Core.Data;
+using Praetoria.Core.Presentation;
 using Praetoria.Core.Events;
 using Praetoria.Core.State;
 using Praetoria.Core.Systems;
@@ -90,6 +92,28 @@ public class GreatCrisisTests
         Assert.Equal(GreatCrisisSystem.AllianceBloc, w.House("sato")!.Bloc);
         sys.BlocWar(w);
         Assert.True(w.AtWar("corwin", "vega")); Assert.True(w.AtWar("drake", "sato")); Assert.False(w.AtWar("corwin", "drake"));
+    }
+
+    [Fact]
+    public void The_great_war_is_said_as_one_war_that_no_house_declared()
+    {
+        // the persona round 5, the war gamer: "The War of the Reach (year 20) arrived as 22 lines of 'You declared war on House X' that I never declared"
+        var (content, w) = Fresh();
+        var sys = new GreatCrisisSystem(content.GreatCrisis, new FleetSystem(content.Fleets));
+        string mine = w.Protagonist!.HouseId; w.Turn = 5;
+        sys.FormBlocs(w); sys.BlocWar(w);
+        var great = w.Wars.Where(x => x.Involves(mine)).ToList();
+        Assert.NotEmpty(great); Assert.All(great, x => Assert.True(x.Great));
+        Assert.Equal(0, w.Counter(FleetSystem.WarsBegunCounter));
+        Assert.DoesNotContain(w.History, h => h.Text.Contains(" declares war on "));
+        w.Turn++;                                                   // the brief of the year that has ended
+        var lines = YearInBrief.For(w, content);
+        Assert.DoesNotContain(lines, l => l.Text.StartsWith("You declared war on") || l.Text.Contains("declared war on your house"));
+        var one = Assert.Single(lines, l => l.Text.StartsWith("The War of the Reach is one war, and no house declared it: "));
+        Assert.EndsWith(great.Count == 1 ? " stands on the other side of it." : " stand on the other side of it.", one.Text);
+        var page = ChronicleBook.Year(w, content, w.Turn - 1);
+        Assert.Contains($"went to war in the War of the Reach, against {Counted.Of(great.Select(x => x.Other(mine)).Distinct().Count(), "house")}", page.Text);
+        Assert.DoesNotContain("declared war on", page.Text);
     }
 
     [Fact]

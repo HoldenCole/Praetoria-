@@ -506,7 +506,7 @@ public static partial class ChronicleBook
         foreach (var war in w.Wars.Concat(w.PastWars).Distinct().Where(v => v.Involves(mine)).OrderBy(v => v.Since))
         {
             string foe = Nm(war, war.Other(mine));
-            if (war.SinceYear == year)
+            if (war.SinceYear == year && !war.Great)   // the great war's wars are written as the great war, once (GreatCrisisSystem's own lines)
                 list.Add(new Fact(WarKind, WarW, war.HouseA == mine ? (war.ForAlly.Length > 0 ? "the house kept its pact with " + Nm(war, war.ForAlly) + ", and went to war with " + foe : "the house declared war on " + foe)
                     : foe + " declared war on the house", Array.Empty<string>(), true, ++order, "war:" + war.Since + ":" + war.Other(mine)));
             var y = war.Years.FirstOrDefault(v => v.Year == year);
@@ -525,16 +525,26 @@ public static partial class ChronicleBook
                     list.Add(new Fact(BattleKind, BattleW - 2, st.By == mine ? "the house stormed " + st.Place + (st.Carried ? ", and carried it" : ", and was thrown back")
                         : foe + " stormed " + st.Place + (st.Carried ? ", and carried it" : ", and was thrown back"), Array.Empty<string>(), true, ++order, "storm:" + st.Place + ":" + year));
                 // and a year at war with nothing fought is still a year at war, not a quiet one
-                if (fought == 0 && !y.Changed.Any(v => v.World) && !y.Events.Any(e => e.Kind == "storm") && war.SinceYear != year && !(war.Ended > 0 && war.EndedYear == year))
+                if (fought == 0 && !war.Great && !y.Changed.Any(v => v.World) && !y.Events.Any(e => e.Kind == "storm") && war.SinceYear != year && !(war.Ended > 0 && war.EndedYear == year))
                     list.Add(new Fact(WarKind, MajorAt - 10, "the house was at war with " + foe + " all year, and no battle was fought", Array.Empty<string>(), true, ++order, "atwar:" + war.Since + ":" + year));
             }
-            if (war.Ended > 0 && war.EndedYear == year)
+            if (war.Ended > 0 && war.EndedYear == year && !war.Great)
             {
                 int outcome = WarLedger.Outcome(war, mine);
                 list.Add(new Fact(PeaceKind, WarW - 1, outcome > 0 ? "the war with " + foe + " ended, and the house had the better of it" : outcome < 0 ? "the war with " + foe + " ended, and the house had the worse of it"
                     : "the war with " + foe + " ended, and neither side had won it", Array.Empty<string>(), true, ++order, "peace:" + war.Since + ":" + war.Other(mine)));
             }
         }
+        // the great war of the blocs, once: its beginning, a year of it with nothing fought, and its end (the persona round 5, the war gamer)
+        var great = w.Wars.Concat(w.PastWars).Distinct().Where(v => v.Involves(mine) && v.Great).ToList();
+        string GreatName(War v) { var n = GreatCrisisSystem.WarNameOf(w, v.Since); return n.StartsWith("The ", StringComparison.Ordinal) ? "the " + n[4..] : n; }
+        if (great.Where(v => v.SinceYear == year).ToList() is { Count: > 0 } begun)
+            list.Add(new Fact(WarKind, WarW, $"the house went to war in {GreatName(begun[0])}, against {Counted.Of(begun.Select(v => v.Other(mine)).Distinct().Count(), "house")}", Array.Empty<string>(), true, ++order, "war:great:" + begun[0].Since));
+        else if (great.Where(v => v.Ended == 0 || v.EndedYear > year).Where(v => v.SinceYear < year).ToList() is { Count: > 0 } standing
+                 && standing.All(v => v.Years.FirstOrDefault(y => y.Year == year) is not { } y || (y.Battles == 0 && !y.Changed.Any(c => c.World) && !y.Events.Any(e => e.Kind == "storm"))))
+            list.Add(new Fact(WarKind, MajorAt - 10, $"the house was at war in {GreatName(standing[0])} all year, and no battle was fought", Array.Empty<string>(), true, ++order, "atwar:great:" + standing[0].Since + ":" + year));
+        if (great.Where(v => v.Ended > 0 && v.EndedYear == year).ToList() is { Count: > 0 } ended)
+            list.Add(new Fact(PeaceKind, WarW - 1, $"the house's {(ended.Count == 1 ? "war" : "wars")} with {Counted.Of(ended.Count, "house")} in {GreatName(ended[0])} ended", Array.Empty<string>(), true, ++order, "peace:great:" + ended[0].Since));
         // the greatest war among the others begun this year: the one with the most battles in all, then the first declared
         var others = w.Wars.Concat(w.PastWars).Distinct().Where(v => !v.Involves(mine) && v.SinceYear == year && !World.Outsider(v.HouseA) && !World.Outsider(v.HouseB))
             .OrderByDescending(v => v.Years.Sum(y => y.Battles)).ThenBy(v => v.HouseA, StringComparer.Ordinal).ToList();

@@ -673,10 +673,13 @@ consulship bar said at the nomination and in the ambition; a siege-lift warning 
 whichever house it is born into; terms refused against the law said with the praetor's reason; every office's charge counted; and
 tooltips that no longer keep a removed title's words.
 
+Mended since, with plan item 3 (docs/ALIVE_PLAN.md): the War of the Reach said as one war that no house declared, in the brief and
+the chronicle (`War.Great`); a year of sieges written as a year of war; new hulls joining the fleet in port; an invasion that waits
+for the battle a relief fleet brings; a guard kept at an enemy's seat; a siege laid and a battle waiting said before End Year; and
+one forecast for every fleet bound to the same battle.
+
 ### Still open from this round
 
-- The war gamer's: "You declared war on" 22 houses for the War of the Reach the game began; "A quiet year" in a year of sieges;
-  "when you was named"; an internal id in Undo; new hulls founding new fleets; one fleet per province levy; an invasion ending on its
-  timer with a fleet closing; enemy fleets leaving their capitals; a battle waiting under the page bar with no word in the brief.
-- The Paradox veteran's: one combined forecast for fleets bound to the same battle; a refit cost that changed after a merge.
+- The war gamer's: "when you was named"; an internal id in Undo; one fleet per province levy.
+- The Paradox veteran's: a refit cost that changed after a merge.
 - The science fiction reader's: slights and events that do not know a war is on; the house seat moving with no reason given.
