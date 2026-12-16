@@ -271,9 +271,10 @@ public sealed class AmbitionSystem
         string goods = string.Join(" and ", Resource.All.Where(r => more.Get(r) > 0).Select(r => $"{more.Get(r)} {Resource.Label(r)}"));
         return $"{said}, and {goods} for the {def.Name} it founds";
     }
-    /// <summary>How a stake for a venture built over years is paid: "a share a year over the 2 years it takes to build, 1,000 credits now".</summary>
+    /// <summary>How a stake for a venture built over years is paid: "paid a share a year over the 2 years it takes to build (1,000 credits
+    /// now)", the first share in brackets, so the list of what granting takes does not read it as a cost of its own (the Circling Heir run).</summary>
     public static string StakeShares(BusinessDef def) =>
-        $"a share a year over the {Counted.Years(def.BuildTurns)} it takes to build, {Money.Credits(ProjectSystem.Schedule(def.Cost, def.BuildTurns)[0].Credits)} now";
+        $"paid a share a year over the {Counted.Years(def.BuildTurns)} it takes to build ({Money.Credits(ProjectSystem.Schedule(def.Cost, def.BuildTurns)[0].Credits)} now)";
 
     // ---------------- what the head can do ----------------
 

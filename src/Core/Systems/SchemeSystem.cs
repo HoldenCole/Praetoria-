@@ -392,7 +392,13 @@ public static class SchemeSystem
             Steal => "They meant to take a store of your treasury",
             _ => "They were at work against your house"
         };
-        string near = !f.Worked ? "They were found before it was done." : f.Kind switch
+        return after + ". " + NearSays(w, f);
+    }
+    /// <summary>How near they came: "They were found before it was done.", or what was done. The report that has already said what they
+    /// were set to do says only this after it (the Circling Heir run: what they were after, said twice).</summary>
+    public static string NearSays(World w, SchemeFound f)
+    {
+        return !f.Worked ? "They were found before it was done." : f.Kind switch
         {
             Secret when w.OfficeRecord.FirstOrDefault(d => d.Id == f.DeedId) is { } d && w.Char(d.CharacterId) is { } doer => Rumour(d)
                 ? $"It was done: they put it about that {NameOf(w, doer)} {Misdeed(d)}{(d.Done > 0 && d.Done != d.Turn ? $" in year {d.Done}" : "")}. Nothing bears it out, and it is on the record as a rumour, which a court weighs as one."
@@ -401,7 +407,6 @@ public static class SchemeSystem
             Steal => "It was done: the store is gone.",
             _ => "It was done before it was found."
         };
-        return after + ". " + near;
     }
 
     /// <summary>Why an answer cannot be given, or null (E-04).</summary>

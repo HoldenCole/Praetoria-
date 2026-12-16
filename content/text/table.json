@@ -117,7 +117,7 @@
     {
       "id": "something_between_you",
       "title": "Something Between You",
-      "body": "{speaker.Who} has stopped coming down to dinner, and has stopped pretending there is any other reason. The household has noticed; the household always notices. When you go to find {speaker.him}, {speaker.he} does not make it easy, and it comes out in the end, as these things do. It is {speaker.grievance}.",
+      "body": "{speaker.Who} has stopped coming down to dinner, and has stopped pretending there is any other reason. The household has noticed; the household always notices. When you go to find {speaker.him}, {speaker.he} does not make it easy, and it comes out in the end, as these things do. It is about {speaker.grievance}.",
       "choices": {
         "hear_them_out": "Sit down, and hear all of it, without answering back.",
         "make_amends": "Make amends in the way this house makes them: with something that costs.",
@@ -125,7 +125,7 @@
       },
       "versions": [
         {
-          "body": "{speaker.Who} answers you in single words at table, and the rest of the household has begun to answer in fewer. You ask {speaker.him} to stay when the others go. “You know what it is,” {speaker.first} says, and when you say you do not, {speaker.he} tells you. It is {speaker.grievance}, and it has been for a while."
+          "body": "{speaker.Who} answers you in single words at table, and the rest of the household has begun to answer in fewer. You ask {speaker.him} to stay when the others go. “You know what it is,” {speaker.first} says, and when you say you do not, {speaker.he} tells you. It is about {speaker.grievance}, and it has been for a while."
         }
       ]
     },

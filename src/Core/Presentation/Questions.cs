@@ -219,7 +219,7 @@ public static class Questions
             list.Add(new Question
             {
                 Key = Scheme + ":" + f.Id, Kind = Scheme, Title = "Agents of " + oh.Name, Scene = "audience", Due = f.Turn + 1,
-                Body = AgentsSay(w, me, house, owner, f) + $" {owner.Name} of {oh.Name} set agents to {SchemeSystem.Doing(f.Kind, f.TargetId == me.Id ? "you" : w.Char(f.TargetId) is { } t ? SchemeSystem.NameOf(w, t) : "your house", f.TargetId == me.Id)}, and they were found in year {f.Turn}.\n{SchemeSystem.AfterSays(w, f)}",
+                Body = AgentsSay(w, me, house, owner, f) + $" {owner.Name} of {oh.Name} set agents to {SchemeSystem.Doing(f.Kind, f.TargetId == me.Id ? "you" : w.Char(f.TargetId) is { } t ? SchemeSystem.NameOf(w, t) : "your house", f.TargetId == me.Id)}. " + (f.Worked ? $"They were found in year {f.Turn}. {SchemeSystem.NearSays(w, f)}" : $"They were found in year {f.Turn}, before it was done."),
                 Facts = $"{owner.Name}{(Ties.Closest(w, me, owner) is { Length: > 0 } ot ? ", " + ot + "," : "")} thinks {Counted.Figure(Opinion.Of(w, owner, me))} of you.",
                 Lapse = $"Left unanswered by the end of {YearSays(f.Turn + 1, w.Turn)}, it is let lie, and nothing more is said of it.",
                 Cast = Roles(("schemer", owner.Id)), Go = "person:" + owner.Id, GoSays = "See " + owner.Name,
@@ -708,7 +708,7 @@ public static class Questions
                 stakes.Add(new StakeItem("suit", "marriage", 1, "Courts", $"{First(c)} courts {beloved.Name}, with your leave", true, PersonId: beloved.Id));
                 uint said = 2166136261; foreach (char ch in c.Id + ":love:" + beloved.Id) said = (said ^ ch) * 16777619;
                 var bh = w.House(beloved.HouseId);
-                asks = $" {First(beloved)} is {beloved.Age}{(bh != null ? $", and the head of {bh.Name} thinks {Counted.Figure(Opinion.HouseOfYou(w, bh))} of you" : "")}. " + (said % 4) switch
+                asks = $" {First(beloved)} is {beloved.Age}{(bh != null ? $", and the head of {bh.Name} thinks {(Opinion.HouseOfYou(w, bh) is var hy && hy == 0 ? "neither well nor ill" : Counted.Figure(hy))} of you" : "")}. " + (said % 4) switch
                 {
                     0 => $"“I know what a match is for,” {First(c)} says. “I am asking for this one anyway.”",
                     1 => $"“You need not find me anyone,” {First(c)} says. “I have found {Him(beloved)}.”",
@@ -1040,8 +1040,9 @@ public static class Questions
         var past = w.Judgments.Where(j => j.Kind == "suit" && ((j.WinnerId == otherId && j.LoserId == mineId) || (j.WinnerId == mineId && j.LoserId == otherId))).OrderBy(j => j.Turn).ToList();
         if (past.Count == 0) return "";
         var last = past[^1]; string went = LadderSystem.WentSays(w, last, mineId);
-        return past.Count == 1 ? $" It is the second suit between your houses; the first, in year {last.Turn}, {went}."
-            : $" It is the {Counted.Nth(past.Count + 1)} suit between your houses; the last, in year {last.Turn}, {went}.";
+        // "the first was in year 3: your house lost it", not "the first, in year 3, your house lost it" (the Circling Heir run)
+        return past.Count == 1 ? $" It is the second suit between your houses; the first was in year {last.Turn}: {went}."
+            : $" It is the {Counted.Nth(past.Count + 1)} suit between your houses; the last was in year {last.Turn}: {went}.";
     }
 
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];

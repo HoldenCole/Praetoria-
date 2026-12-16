@@ -128,8 +128,8 @@ public class R3EconTests
     {
         var def = Content.Businesses.Def("shipyard_company")!; Assert.Equal(2, def.BuildTurns);
         string shares = AmbitionSystem.StakeShares(def);
-        Assert.StartsWith("a share a year over the 2 years it takes to build, ", shares);
-        Assert.EndsWith($"{Money.Credits(ProjectSystem.Schedule(def.Cost, 2)[0].Credits)} now", shares);
+        Assert.StartsWith("paid a share a year over the 2 years it takes to build (", shares);
+        Assert.EndsWith($"{Money.Credits(ProjectSystem.Schedule(def.Cost, 2)[0].Credits)} now)", shares);
         Assert.Equal(def.Cost.Credits, ProjectSystem.Schedule(def.Cost, 2).Sum(s => s.Credits));   // the shares come to the stake
         Assert.Contains("paid a share a year as it was built", File.ReadAllText(Path.Combine(ContentLocator.FindContentDir(), "..", "src", "Core", "Systems", "AmbitionSystem.cs")));
     }

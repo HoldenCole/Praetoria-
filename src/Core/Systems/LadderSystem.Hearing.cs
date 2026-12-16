@@ -31,7 +31,7 @@ public static partial class LadderSystem
                 "the lease itself lies on the table, a corner torn where somebody once tried to take it back", "“A lease is a promise. The rent is owed.”", "“The roof fell in. No lease binds a ruin.”"),
             new("the shipping lines", "tolls {house}'s lane-wardens charged twice on the same hulls", "tolls charged twice on the same hulls",
                 "two toll-chits for one hull, a day apart, lie side by side on the table", "“One hull, one toll. The second goes back.”", "“Two passages, two tolls. The chits stand.”"),
-            new("the insurers", "a hull {house} let founder, the insurers say, for the sake of the policy on it", "a hull lost, the insurers say, for its policy",
+            new("the insurers", "a hull {house} let founder for the sake of the policy on it", "a hull lost, the insurers say, for its policy",
                 "the policy itself, with the hull's name underlined twice, lies open on the table", "“A hull let go pays nothing. Return the money.”", "“Ships are lost. The policy pays.”"),
             new("the counting-houses", "a bill of exchange {house} drew on a bank it knew was empty", "a bill drawn on an empty bank",
                 "the bill is passed up to the bench on a tray, held at arm's length, as if it might bite", "“A bill is a promise. Honour it.”", "“The bank failed after. Nobody could know.”"),
@@ -257,7 +257,7 @@ public static partial class LadderSystem
     public static string HearingTitle(World w, OfficeBusiness b)
     {
         var (claimants, house, _) = Sides(w, b);
-        return string.Join(' ', claimants.Split(' ').Select((x, i) => i > 0 && x is "of" or "the" or "and" ? x : Cap(x))) + " Against " + house;
+        return string.Join(' ', claimants.Split(' ').Select((x, i) => i > 0 && x is "of" or "the" or "and" or "a" or "an" or "in" or "on" or "to" or "for" ? x : Cap(x))) + " Against " + house;
     }
 
     /// <summary>The chronicle's line of a hearing decided, in the third person and in one of three tellings: who heard whom, over what, and

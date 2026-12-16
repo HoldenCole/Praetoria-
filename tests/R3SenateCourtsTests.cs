@@ -440,7 +440,8 @@ public class R3SenateCourtsTests
         var g = Start(); var w = g.W; var o = Others(g); var oh = o[0]; var owner = Economy.HeadOf(w, oh)!;
         var f = new SchemeFound { Id = "found_r3", OwnerId = owner.Id, OwnerHouseId = oh.Id, TargetId = g.Me.Id, Kind = SchemeSystem.Steal, Turn = w.Turn }; w.SchemesFound.Add(f);
         var q = Assert.Single(Questions.Of(g.Tc, Content), x => x.Key == Questions.Scheme + ":" + f.Id);
-        Assert.Contains("set agents to steal from your house, and", q.Body); Assert.DoesNotContain("house of you", q.Body);   // was "steal from the house of you"
+        Assert.Contains("set agents to steal from your house. They were found in year", q.Body);
+        Assert.DoesNotContain("They meant to take", q.Body);   // what they were after is said once, in the sentence that names them (the Circling Heir run) Assert.DoesNotContain("house of you", q.Body);   // was "steal from the house of you"
         var expose = q.Answers.Single(a => a.Id == SchemeSystem.Expose);
         Assert.Contains(expose.Items, i => i.Words == $"{oh.Name}'s legitimacy −{SchemeSystem.ExposeLegitimacy}");   // was "−3 legitimacy", read as the player's own
         Assert.Contains(expose.Items, i => i.Kind == "regard" && i.PersonId == owner.Id || i.Words.Contains(owner.Name));

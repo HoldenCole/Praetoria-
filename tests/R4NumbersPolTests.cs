@@ -168,7 +168,7 @@ public class R4NumbersPolTests
     public void A_stakes_payback_is_of_the_ventures_whole_cost()
     {
         var p = new VentureProspect("Skimmer Fleet", "The Spire", 330, 330, 13) { CostExact = 4300 };
-        Assert.Equal("a Skimmer Fleet at The Spire, which would earn +330 a year at the price your house would get and pay back its whole cost of 4,300 in 13 years", p.Says);
+        Assert.Equal("a Skimmer Fleet at The Spire, which would earn +330 a year at the price your house would get and pay back its whole cost of 4,300 credits in 13 years", p.Says);
     }
 
     // ---------------- the Senate's sums and the pools ----------------
