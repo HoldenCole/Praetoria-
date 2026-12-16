@@ -85,7 +85,8 @@ public static partial class YearMoments
             int now = next != null ? Opinion.Of(w, next.Id, head.Id) : 0;
             string emperor = F(dead) ? "Empress" : "Emperor", bench = FactionSystem.Of(w, house.Id)?.Name ?? "your bench";
             string what = role switch { AsEmperor => $"the {emperor}", AsConsul => "consul", AsConsulElect => "consul-elect", AsMentor => "who had you under " + Pronoun.His(dead) + " wing", _ => $"leader of {bench}" };
-            string title = role switch { AsEmperor => $"The {emperor} is dead", AsConsul => "A consul is dead", AsConsulElect => "A consul-elect is dead", AsMentor => "Your mentor is dead", _ => "Your bench's leader is dead" };
+            // named, as every other death is: the brief shows the why under the title, and "He knew you" had nobody before it (the playthrough)
+            string title = role switch { AsEmperor => $"The {emperor} is dead", AsConsul => $"Consul {dead.Name} is dead", AsConsulElect => $"{dead.Name}, consul-elect, is dead", AsMentor => $"Your mentor {dead.Name} is dead", _ => $"{dead.Name}, who led your bench, is dead" };
             // an heir of the same name is named by what they were to the dead (newcomer, round 4, B5: "Varro Quill leads House Quill now")
             string rel = next != null ? Heir(w, dead, next) : "", call = next == null ? "" : rel.Length > 0 ? rel : next.Name;
             string leads = next != null && theirs != null ? $" {(rel.Length == 0 ? next.Name : rel.EndsWith(next.Name, StringComparison.Ordinal) ? Cap(rel) : $"{Cap(rel)}, {next.Name},")} leads {theirs.Name} now{(role == AsEmperor ? $", and the throne is {Pronoun.Hers(next)}" : "")}." : "";

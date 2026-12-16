@@ -45,7 +45,7 @@ public class R2StoryBTests
         DynastySystem.Die(w, dead.Id, "of a fever");
         NextYear(w);
         var card = Assert.Single(YearMoments.For(w, Content), m => m.Kind == YearMoments.Fallen);
-        Assert.Equal("A consul is dead", card.Title); Assert.True(card.Weight >= YearMoments.CardAt);
+        Assert.Equal($"Consul {dead.Name} is dead", card.Title); Assert.True(card.Weight >= YearMoments.CardAt);
         Assert.Equal(dead.Id, card.Lead[0].Id); Assert.Contains($"died at {dead.Age}", card.Text);
         Assert.NotEmpty(card.Why); Plain(card.Why); Plain(card.Text);
         Assert.Contains(YearMoments.Cards(w, Content), m => m.Kind == YearMoments.Fallen);

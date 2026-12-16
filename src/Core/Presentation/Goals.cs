@@ -193,7 +193,7 @@ public static class Goals
                     .Select(c => (c, regard: Opinion.Of(w, c.Id, p.Id))).OrderBy(x => x.regard).ThenBy(x => x.c.Id, StringComparer.Ordinal).ToList();
                 var worst = against.FirstOrDefault();
                 steps.Add(new GoalStep("Keep your kin with you: no grown relative set against you", against.All(x => x.regard > AgainstAt),
-                    worst.c == null ? "There is no grown relative." : $"The coldest is {worst.c.Name}, at {Counted.Figure(worst.regard)} toward you.", "dynasty"));
+                    worst.c == null ? "There is no grown relative." : $"The coldest is {worst.c.Name}, who thinks {Counted.Signed(worst.regard)} of you.", "dynasty"));
                 steps.Add(NameHeirStep(w, house, heir));
                 steps.Add(new GoalStep(ImperialCourt.OfficeStep(w, ofTheReach: true), office, ImperialCourt.OfficeSays(w, p, onTheLadder: true), w.IsImperium ? "houses" : "senate:ladder"));
                 break;
@@ -229,7 +229,7 @@ public static class Goals
                 why = $"A minor house inside a standing empire: there is a ladder to climb and {(style == "Empress" ? "an Empress" : "an Emperor")} watching.";
                 int regard = emperor == null ? 0 : Opinion.Of(w, emperor.Id, p.Id);
                 steps.Add(new GoalStep(FavourStepFor(w), emperor != null && regard >= FavourAt,
-                    emperor == null ? "No one sits on the throne." : $"{emperor.Name} stands at {Counted.Figure(regard)} toward you; {FavourAt} is favour.", "houses"));
+                    emperor == null ? "No one sits on the throne." : $"{emperor.Name} thinks {Counted.Signed(regard)} of you; {FavourAt} is favour.", "houses"));
                 int startRank = w.Counter(StartRankKey), now = Title.RankOf(house.Title);
                 string next = content.Titles.NameOf(Title.OfRank(Math.Max(1, startRank + 1)), w.Era);
                 steps.Add(new GoalStep($"Raise the house to {next}", now > startRank, $"The house is {content.Titles.NameOf(house.Title, w.Era)}.", "house"));

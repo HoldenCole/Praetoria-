@@ -171,7 +171,7 @@ public static class ImperialCourt
         if (!AtCourt(w, out var me, out var monarch)) return null;
         int regard = Regard(w, me); string? raise = null;
         Said.Keep(w, "court_consort", DynastySystem.Spouse(w, monarch) is { } consort ? $"{consort.Name}, {Pronoun.His(monarch)} consort, stands at {Pronoun.His(monarch)} shoulder" : $"{Pronoun.HeCap(monarch)} sits alone: there is no consort on the dais");
-        Said.Keep(w, "court_regard", $"{Pronoun.HisCap(monarch)} regard of you stands at {Counted.Signed(regard)}");
+        Said.Keep(w, "court_regard", $"{Pronoun.HeCap(monarch)} {Pronoun.Verb(monarch, "think", "thinks")} {Counted.Signed(regard)} of you");
         if (OnTheList(w, me) is { } listed)
         {
             listed.who.Flags.Add(FugitiveChar); raise = ListFlag;

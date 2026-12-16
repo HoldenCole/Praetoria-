@@ -641,17 +641,6 @@
       "moment": true,
       "roles": [
         {
-          "name": "sovereign",
-          "when": [
-            {
-              "type": "office",
-              "role": "sovereign",
-              "office": "sovereign",
-              "present": true
-            }
-          ]
-        },
-        {
           "name": "consort",
           "when": [
             {
@@ -659,6 +648,17 @@
               "role": "consort",
               "flag": "court:consort",
               "value": true
+            }
+          ]
+        },
+        {
+          "name": "sovereign",
+          "when": [
+            {
+              "type": "office",
+              "role": "sovereign",
+              "office": "sovereign",
+              "present": true
             }
           ]
         }

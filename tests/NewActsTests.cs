@@ -358,7 +358,7 @@ public class NewActsTests
             string Sells() => tc.HouseTrade.PriceSays(w, buyer, mine, Resource.Materials, selling: false); string Buys() => tc.HouseTrade.PriceSays(w, buyer, mine, Resource.Materials, selling: true);
             string ToMine() => SenateActs.ToHouse(w, mine, law.DefaultOption, law.Option("levy")!, Content.Offices);
             capital.OwnerId = chair.Id == mine.Id ? other.Id : chair.Id; Assert.NotEqual(mine.Id, RegionSystem.CapitalHolder(w)?.Id);
-            Assert.Contains(Takes, Sells()); Assert.Contains("of a lot your house sold another for 1,000 credits, the chair would take 100 credits", ToMine());
+            Assert.Contains(Takes, Sells()); Assert.Contains("the chair would take 10 in the hundred of what your house sold another out of its store, 100 credits of a lot sold for 1,000 credits", ToMine());
             capital.OwnerId = mine.Id; Assert.Equal(0, SenateActs.LevyOn(w, mine, 10));
             Assert.DoesNotContain(Takes, Sells()); Assert.Contains("your house, as the chair, pays no levy on what it sells", Sells()); Assert.Contains(Takes, Buys());
             Assert.Contains("your house, as the chair, would take 10 in the hundred of every lot one house sells another, and pay none on its own", ToMine());

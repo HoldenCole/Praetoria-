@@ -101,7 +101,7 @@ public class R3TruthWordsTests
         DynastySystem.Die(w, dead.Id, "of a fever");
         NextYear(w);
         var card = Assert.Single(YearMoments.For(w, Content), x => x.Kind == YearMoments.Fallen);
-        Assert.Equal("A consul-elect is dead", card.Title); Assert.DoesNotContain("ivory chair", card.Why);
+        Assert.Equal($"{dead.Name}, consul-elect, is dead", card.Title); Assert.DoesNotContain("ivory chair", card.Why);
     }
 
     // ---------------- schemes: "you was where they dug" ----------------
