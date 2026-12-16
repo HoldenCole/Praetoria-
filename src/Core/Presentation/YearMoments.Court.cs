@@ -16,7 +16,7 @@ public static partial class YearMoments
 
     private static void Court(World w, Character head, House house, int year, List<Moment> list)
     {
-        if (ImperialCourt.NewReign(w) is not { } r || r.now.HouseId == house.Id || r.now.Id == head.Id) return;
+        if (ReignCarded(w, head, house) is not { } r) return;
         var (old, now, before) = r;
         string style = Pronoun.Monarch(now), oldStyle = Pronoun.Monarch(old);
         int regard = ImperialCourt.Regard(w, head);
@@ -36,10 +36,16 @@ public static partial class YearMoments
             new[] { new MomentFace(now.Id, Join(style, now.Age > 0 ? $"{now.Age}" : "", w.House(now.HouseId)?.Name ?? "")) }, around, now.HouseId,
             now.Id, YearInBrief.Senate, "info", $"{how}: {now.Name} holds the throne as {style}, and thinks {Counted.Signed(regard)} of you.{favour}", "houses")
         {
+            // the death is told here and not on a card of its own (the Institute playthrough, 2026-12-16: "The new reign" and "The Emperor is
+            // dead" were two cards of one death, and the one said the heir might never have heard your name while the other said she knew you)
             Why = old.Alive ? "The throne has a new master. The court that opened its doors to your name answers now to someone who may never have heard it."
-                : $"The one who sat on the throne when you came to court is dead. Whether {now.Name} has ever heard your name, the court will learn at the first audience.",
+                : FallenWhy(w, old, now, before, regard, AsEmperor),
         });
     }
+
+    /// <summary>The new reign the year's card tells, or null: none, or one of your own house or yourself on the throne (the seat's own story).</summary>
+    private static (Character old, Character now, int before)? ReignCarded(World w, Character head, House house) =>
+        ImperialCourt.NewReign(w) is { } r && r.now.HouseId != house.Id && r.now.Id != head.Id ? r : null;
 
     private static string First(string name) { int space = name.IndexOf(' '); return space > 0 ? name[..space] : name; }
 }

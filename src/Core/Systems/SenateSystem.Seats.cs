@@ -75,11 +75,13 @@ public sealed partial class SenateSystem
                 1 => by > 0 ? "raised to " + rankName : "lowered to " + rankName,
                 2 => by > 0 ? "its head rose to the bench" : "its head sits on the bench no longer",
                 3 => by > 0 ? "an office won" : "an office given up",
-                4 => by > 0 ? "its name in arms or commerce, or its clients, grew" : "its name in arms or commerce, or its clients, fell",
+                4 => by > 0 ? "its name in arms or trade or its clients grew" : "its name in arms or trade or its clients fell",
                 _ => by > 0 ? "the laws of the Reach weigh it more" : "the laws of the Reach weigh it less",
             }) + $" ({Counted.Signed(by)})");
         }
-        return parts.Count > 0 ? string.Join("; ", parts) : "its seats were at their floor of one";
+        // a house's causes are one list ("rose (+2), an office won (+3) and ..."); the chamber's line keeps its semicolons for the houses
+        // (the Institute playthrough, 2026-12-16: one house's three causes and the next house all ran together on semicolons)
+        return parts.Count switch { 0 => "its seats were at their floor of one", 1 => parts[0], _ => string.Join(", ", parts.Take(parts.Count - 1)) + " and " + parts[^1] };
     }
 
     /// <summary>What moved over the year just ended: the player's seats, with the cause; and the chamber's size, with the houses that moved
@@ -100,8 +102,8 @@ public sealed partial class SenateSystem
                 .OrderByDescending(x => Math.Abs(x.by)).ThenBy(x => x.id, StringComparer.Ordinal).ToList();
             string Name(string id) => w.House(id)?.Name ?? last.names.GetValueOrDefault(id) ?? id;
             var named = moved.Take(3).Select(x => $"{Name(x.id)} {Counted.Signed(x.by)}, {SeatWhy(w, x.a, x.b, Seats(x.b) == 0 && x.b != null)}").ToList();
-            var rest = moved.Skip(3).ToList();
-            chamber = ($"The chamber sits {now}, from {was}: {string.Join("; ", named)}{(rest.Count > 0 ? $"; and {Counted.Houses(rest.Count)} more, {Counted.Signed(rest.Sum(x => x.by))} between them" : "")}.", now - was);
+            var rest = moved.Skip(3).ToList(); int restBy = rest.Sum(x => x.by);
+            chamber = ($"The chamber sits {now}, from {was}: {string.Join("; ", named)}{(rest.Count == 0 ? "" : restBy == 0 ? $"; and {Counted.Houses(rest.Count)} more, whose gains and losses cancel out" : $"; and {Counted.Houses(rest.Count)} more, {Counted.Signed(restBy)} between them")}.", now - was);
         }
         return (me, chamber);
     }

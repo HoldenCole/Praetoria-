@@ -589,7 +589,8 @@ public static class Questions
     {
         var sh = w.House(suitor.HouseId); string house = sh?.Name ?? "another house", first = First(suitor), whose = you ? "your hand" : "the hand of " + Kinship.Said(w, kin);   // not "your sworn man and heir's hand" (the Risen Officer run)
         string tie = Ties.Closest(w, me, suitor), named = tie.Length > 0 ? $"{suitor.Name}, {tie}," : suitor.Name;
-        string standing = sh == null ? "" : sh.Legitimacy >= 70 ? $"{house} is {Counted.A(Progression.Title.StyleOf(sh.Title, w.Era))} house whose name nobody questions."
+        // the house on the throne is said as that, not by its title's word ("an Emperor house", the Institute playthrough, 2026-12-16)
+        string standing = sh == null ? "" : ThroneSystem.Emperor(w)?.Id == sh.Id ? $"{house} holds the throne{(Economy.HeadOf(w, sh)?.Id == suitor.Id ? ", and the hand is the sovereign's own" : "")}." : sh.Legitimacy >= 70 ? $"{house} is {Counted.A(Progression.Title.StyleOf(sh.Title, w.Era))} house whose name nobody questions."
             : sh.Legitimacy >= 40 ? $"{house} is {Counted.A(Progression.Title.StyleOf(sh.Title, w.Era))} house of fair standing." : $"{house} is {Counted.A(Progression.Title.StyleOf(sh.Title, w.Era))} house whose name has seen better years.";
         var head = sh != null ? Economy.HeadOf(w, sh) : null; string kinFirst = First(kin);
         uint h = 2166136261; foreach (char ch in s.Id) h = (h ^ ch) * 16777619;

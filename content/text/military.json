@@ -13,7 +13,7 @@
     {
       "id": "the_front_or_the_flag",
       "title": "The Front or the Flag",
-      "body": "Your first command comes with a question every officer answers once. The flag captain puts it to you over the plot table on your first watch, plainly. “Where will you stand when the shooting starts? On the bridge, where the crews can see you, and the enemy can too. Or here, at the table, where you can see the battle.” The captain waits a moment. “Some leave the line to us, of course. The crews notice that as well.”",
+      "body": "There is a question every officer is asked once, and answers once. The flag captain puts it to you over the plot table at the change of the watch, plainly. “Where will you stand when the shooting starts? On the bridge, where the crews can see you, and the enemy can too. Or here, at the table, where you can see the battle.” The captain waits a moment. “Some leave the line to us, of course. The crews notice that as well.”",
       "choices": {
         "the_front": "Lead from the front, on the bridge, where the crews can see you.",
         "the_flag": "Command from the flag, at the plot table.",

@@ -297,7 +297,7 @@ public sealed partial class NationSystem
             if (!IsGuard(n, f) && !Own(w, d).Contains(to))
             {
                 Bump(w, HostsCounter, n); Mark(w, "nation_host_sails", n); HostYear(w, n);
-                w.Log($"{f.Name} is through the march and bound for {w.Galaxy.System(to)?.Name ?? to}: {Counted.Hulls(f.Strength)}{(f.AdmiralId == n.Commander.CharacterId ? $" under {Styled(d, n.Commander, false)}" : "")}.");
+                w.Log($"{f.Name} is through the march and bound for {Counted.Mid(w.Galaxy.System(to)?.Name ?? to)}: {Counted.Hulls(f.Strength)}{(f.AdmiralId == n.Commander.CharacterId ? $" under {Styled(d, n.Commander, false)}" : "")}.");
             }
         }
     }

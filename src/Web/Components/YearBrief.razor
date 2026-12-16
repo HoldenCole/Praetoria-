@@ -210,7 +210,10 @@
     /// <summary>The goods that moved over the year just ended, each with last year's accounts.</summary>
     private static List<(string label, YearInBrief.YearAccounts a)> Goods(Praetoria.Core.State.World w) =>
         new[] { (Resource.Materials, "Materials"), (Resource.Manpower, "Manpower"), (Resource.Helium3, "Helium-3") }
-            .Select(x => (label: x.Item2, a: YearInBrief.Accounts(w, x.Item1))).Where(x => x.a != null && (x.a.Change != 0 || x.a.Lines.Any(l => l.By != 0))).Select(x => (x.label, x.a!)).ToList();
+            .Select(x => (label: x.Item2, a: YearInBrief.Accounts(w, x.Item1))).Where(x => x.a != null && (x.a.Change != 0 || x.a.Lines.Any(l => l.By != 0)) && !Empty(x.a)).Select(x => (x.label, x.a!)).ToList();
+    /// <summary>None held as the year opened or closed and nothing done with it: a burn foretold that never came for want of the good is not
+    /// "unchanged, as much in as out" (the Institute playthrough, 2026-12-16: Helium-3, held 0, burned 1 a year).</summary>
+    private static bool Empty(YearInBrief.YearAccounts a) => a.Open == 0 && a.Close == 0 && a.Acts == 0;
 
     /// <summary>One line of the year: the face of the one it is about, or the painting of its kind, a badge for good or ill, the line,
     /// and a chevron, all of it opening where it can be seen. In the red band the line keeps its kind's painting.</summary>

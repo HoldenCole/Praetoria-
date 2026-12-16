@@ -594,6 +594,7 @@ public class R2SenateCTests
         var (mine, chamber) = g.Senate.SeatsSay(g.W, g.Mine.Id);
         Assert.Equal($"Your house sits {now} now, from {was}: lowered to {lower.NameIn(g.W.Era)} (−1).", mine!.Value.text);
         Assert.StartsWith($"The chamber sits {chamberNow}, from {chamberWas}: {o[0].Name} +5, its influence in the Senate rose (+5)", chamber!.Value.text);
+        Assert.DoesNotContain("0 between them", chamber.Value.text);
         var brief = YearInBrief.For(g.W, Content).Where(l => l.Part == YearInBrief.TheSeats).ToList();
         Assert.Contains(brief, l => l.Text == mine.Value.text && l.Kind == YearInBrief.Senate); Assert.Contains(brief, l => l.Text == chamber.Value.text);
         Assert.Equal($"In year {year}: {mine.Value.text}", SenateSystem.LastSeatChange(g.W));

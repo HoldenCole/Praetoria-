@@ -348,8 +348,10 @@ public sealed class GameClient
     /// shows does not say "nothing changed" (docs/QOL_PLAYTEST.md, item 15).</param>
     public sealed record Outcome(string Title, string Chose, IReadOnlyList<StakeItem> Items, IReadOnlyList<string> Lines, bool Later = false);
     /// <summary>The words for an outcome with no chip: what is to come, or that nothing that can be counted moved.</summary>
-    public static string NothingYet(Outcome o) => o.Later
-        ? "Nothing that can be counted has moved yet: what it does comes at the year's end, and the year's news will say it."
+    /// <param name="term">At the Academy a turn is a term, and its report card says what the term did.</param>
+    public static string NothingYet(Outcome o, bool term = false) => o.Later
+        ? term ? "Nothing that can be counted has moved yet: what it does comes at the term's end, and the report card will say it."
+               : "Nothing that can be counted has moved yet: what it does comes at the year's end, and the year's news will say it."
         : "Nothing that can be counted changed by it. What it changed between people will show in time.";
     /// <summary>What came of an act from another window (<see cref="ExecuteTold"/>): said once in a box over the game, then dismissed. An
     /// answer to a report says what came of it inside its own window instead (<see cref="AnsweredOf"/>).</summary>

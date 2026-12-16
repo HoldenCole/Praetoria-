@@ -3,7 +3,7 @@
    turns), then what moved it, a line each with its glyph and its figures, and the one tip on a strip with a brass rule. On This term it
    reads the term just ended; So far keeps every card; the passing-out card shows the last. *@
 @{
-    var c = Card; bool up = c.PlaceTo < c.PlaceFrom, down = c.PlaceTo > c.PlaceFrom;
+    var c = Card; bool up = c.PlaceTo < c.PlaceFrom && !StillLast(c), down = c.PlaceTo > c.PlaceFrom;
 }
 <div class="ac-card @(Last ? "last" : "") @(up ? "up" : down ? "down" : "")" data-term-card="@c.Term">
     <div class="ac-card-hd">
@@ -28,7 +28,10 @@
     {
         "read" => "open-book", "standing" => "laurels", "score" => "trophy", "year" => "three-friends", "passed" => "stairs-goal", "banner" => "flying-flag", _ => "scroll-quill"
     };
-    private static string Moved(AcademyTermCard c) => c.PlaceTo < c.PlaceFrom ? "up from " + Praetoria.Core.Systems.AcademySystem.Ordinal(c.PlaceFrom)
+    /// <summary>Last of a year that lost a cadet over the term: 12th of 12 and then 11th of 11 is no climb (the Institute playthrough,
+    /// 2026-12-16: "11th of 11, up from 12th").</summary>
+    private static bool StillLast(AcademyTermCard c) => c.PlaceTo == c.Of && c.PlaceFrom > c.Of;
+    private static string Moved(AcademyTermCard c) => StillLast(c) ? "last, as before" : c.PlaceTo < c.PlaceFrom ? "up from " + Praetoria.Core.Systems.AcademySystem.Ordinal(c.PlaceFrom)
         : c.PlaceTo > c.PlaceFrom ? "down from " + Praetoria.Core.Systems.AcademySystem.Ordinal(c.PlaceFrom) : "as before";
     private static string PlaceTip(AcademyTermCard c) => "[trophy] The order of merit\nYou stood " + Praetoria.Core.Systems.AcademySystem.Ordinal(c.PlaceFrom) + " as the term opened and "
         + Praetoria.Core.Systems.AcademySystem.Ordinal(c.PlaceTo) + " of " + c.Of + " as it closed. Your score is your standing twice and every mark of the year; a classmate's is what they have earned.";

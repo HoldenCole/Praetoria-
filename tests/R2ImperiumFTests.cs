@@ -295,6 +295,9 @@ public class R2ImperiumFTests
         Assert.NotNull(card);
         Assert.Contains(now.Name, card!.Title); Assert.Contains(Pronoun.Monarch(now), card.Title);
         Assert.Contains("thinks", card.Text); Plain(card.Text);
+        // one death, one card: the reign's card tells it, and its line knows whom the old monarch knew (the Institute playthrough, 2026-12-16)
+        Assert.DoesNotContain(YearMoments.For(w, Content), x => x.Kind == YearMoments.Fallen && x.Key == "fallen:" + old.Id);
+        Assert.DoesNotContain("has ever heard your name", card.Why);
     }
 
     // ---------------- F-07: a judge may argue the levy ----------------

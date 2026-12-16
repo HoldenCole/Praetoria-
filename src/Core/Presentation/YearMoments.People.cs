@@ -81,6 +81,7 @@ public static partial class YearMoments
         {
             if (w.Char(key[FallenPrefix.Length..]) is not { Alive: false } dead) continue;
             int role = w.Counter(FallenAsPrefix + dead.Id), was = w.Counter(FallenRegardPrefix + dead.Id);
+            if (role == AsEmperor && ReignCarded(w, head, house) is { } reign && reign.old.Id == dead.Id) continue;   // the new reign's card tells it
             var theirs = w.House(dead.HouseId); var next = theirs != null && role != AsMentor ? Economy.HeadOf(w, theirs) : null; if (next?.Id == dead.Id) next = null;
             int now = next != null ? Opinion.Of(w, next.Id, head.Id) : 0;
             string emperor = F(dead) ? "Empress" : "Emperor", bench = FactionSystem.Of(w, house.Id)?.Name is { } fn ? Counted.Mid(fn) : "your bench";   // "leader of the Optimates", not "of The Optimates"

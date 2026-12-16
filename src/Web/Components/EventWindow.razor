@@ -66,7 +66,7 @@
                     <div class="ev-came" data-came="@told!.Items.Count">
                         <div class="qh">What came of it</div>
                         @if (told.Items.Count > 0) { <EffectChips Items="told.Items" Tips="true" Max="14" Class="ev-fx-out" data-outcome-chips="1" /> }
-                        else { <p class="ev-none" data-later="@told.Later">@GameClient.NothingYet(told)</p> }
+                        else { <p class="ev-none" data-later="@told.Later">@GameClient.NothingYet(told, G.World?.Academy is { Active: true })</p> }
                     </div>
                     @if (told.Lines.Count > 0)
                     {
@@ -272,6 +272,9 @@
         var w = G.World!;
         // "kid" is a report's own name for a child, not a word to show (the persona loop, round 2, A-14): it is said as "child" is
         if (role == "kid") role = "child";
+        // a report's own handle for somebody ("best", "other", "target", "fallen") says nothing of who they are to you: the plate is only the house
+        // (the Institute playthrough, 2026-12-16: "House Ferro · best")
+        if (Unsaid.Contains(role)) return "";
         // the dead a funeral buries are named by their tie to you ("your son"), not by the part they play in it
         if (role == "dead") return who != null && w.Protagonist is { } me && YearMoments.Tie(w, me, who) is { Length: > 0 } tie ? tie : "of the house";
         // one of your own house a report is about is said by the tie ("your son"), where the part is only that they are of the house
@@ -290,6 +293,7 @@
     }
     /// <summary>The line under a name on its plate: the house, then the part played, either left out when there is none.</summary>
     private string Plate(string role, House? h, Character? who) => string.Join(" · ", new[] { h?.Name ?? "", RoleWord(role, h, who) }.Where(s => s.Length > 0));
+    private static readonly HashSet<string> Unsaid = new() { "best", "other", "target", "fallen" };
     private static readonly HashSet<string> Ties = new() { "child", "heir", "ward", "spouse", "wife", "husband", "father", "mother", "son", "daughter", "brother", "sister" };
     /// <summary>The ties of blood, marriage and wardship: said by what the person truly is to you (Kinship.Of). "heir" is a place, not a tie.</summary>
     private static readonly HashSet<string> Blood = new() { "child", "ward", "spouse", "wife", "husband", "father", "mother", "son", "daughter", "brother", "sister" };

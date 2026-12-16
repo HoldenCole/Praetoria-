@@ -149,7 +149,11 @@ public class R4EventsAuditTests
         var w = New(); NationSystem.Seed(w, Content.Nations); var d = Content.Nations.Def("concord")!;
         w.WorldFlags.Add("nation_host_sails:concord");
         string line = ReportFacts.For(w, Def("two_fleets_through_the_marches"), Content);
-        Assert.StartsWith($"The host of {Counted.Mid(d.Name)}: ", line); Assert.DoesNotContain("The host of The", line);
+        Assert.Equal($"The host of {Counted.Mid(d.Name)} is bound for a world of the Reach.", line); Assert.DoesNotContain("The host of The", line);
+        // a host whose own name names the nation is not led by the nation's name again (the Institute playthrough, 2026-12-16)
+        var host = new Fleet { Id = "host_concord", Name = "The Host of " + Counted.Mid(d.Name), OwnerId = w.Nations.First(x => x.Id == "concord").HouseId };
+        w.Fleets[host.Id] = host; w.Log($"{host.Name} is through the march and bound for the Veil: 7 hulls.");
+        Assert.Equal($"{host.Name} is through the march and bound for the Veil: 7 hulls.", ReportFacts.For(w, Def("two_fleets_through_the_marches"), Content));
     }
 
     [Fact]
