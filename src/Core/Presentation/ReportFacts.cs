@@ -107,7 +107,7 @@ public static class ReportFacts
                     : $"{Nm(past.HouseA)} declared war on your house in year {past.Since}.{(past.Why.Length > 0 ? $" Why: {past.Why}." : "")} It is over already: {(past.Ending.Length > 0 ? past.Ending : "it ended")} in year {past.EndedYear}.{(FleetSystem.TruceSays(w, mine, past.HouseA) is { Length: > 0 } t ? $" {t}." : "")} Its account is under Military, Wars.";
             }
             var fleets = new FleetSystem(content.Fleets); string foe = war.HouseA; int theirs = FleetSystem.StrengthOf(w, foe), ours = FleetSystem.StrengthOf(w, mine);
-            var terms = HousePeace.Terms(w, fleets, content.Fleets, mine, foe).Where(t => t.Accepted).Select(t => t.Label.ToLowerInvariant()).ToList();
+            var terms = HousePeace.Terms(w, fleets, content.Fleets, mine, foe).Where(t => t.Accepted).Select(t => char.ToLowerInvariant(t.Label[0]) + t.Label[1..]).ToList();   // "peace for Anvil", not "anvil"
             return $"{Nm(foe)} declared war on your house in year {war.Since}: {FleetSystem.DeclaredSays(w, war, mine)}."
                 + (war.Why.Length > 0 ? $" Why: {war.Why}." : "") + FleetSystem.PeaceBrokenSays(w, war) + ReachPeace.Says(w, war, sayNone: true)
                 + (terms.Count > 0 ? $" If you sued for peace today it would take: {string.Join(", or ", terms)}." : " It would take no peace you could offer today: the war must turn first.")

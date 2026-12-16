@@ -1634,3 +1634,14 @@ An enemy weighs the whole side it fights when it weighs a peace (`FleetSystem.Si
 with it for you, by a pact or for your gold. A house that would not hear of peace at 9 hulls to your 3 hears it once a house of 6
 hulls takes your gold, and says why it will not where it still will not: "20 hulls to the 9 of your house and its allies, twice yours
 or more".
+
+## Peace through a friend (2026-12-16)
+
+The economic player, round 5: "buying peace through Senate allies" (the docket was full, and a house that outgunned them would not
+hear of peace). Where the enemy will not hear of peace from you, and is not yet worn enough to take its price, the war's peace terms
+add one more: "Peace through House Lyle". A house of the Reach at war with neither side, whose head thinks +25 or better of you and
++10 or better of the enemy's head, carries your peace to it (`HousePeace.Mediator`; the one the enemy thinks best of first). It asks
+the enemy's hulls in commission at 150 credits each, never under 500 (`HousePeace.Fee`), paid into its treasury before anything else.
+Behind, you pay the tribute the score asks as well; level or ahead, it is a white peace. The envoy costs 1 influence, as every peace
+does, and the payments list says the fee first ("You pay House Lyle 1,200 credits for carrying the peace"). With no such house, the
+term stands locked and says what it would take.

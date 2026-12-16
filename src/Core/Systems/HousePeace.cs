@@ -11,6 +11,28 @@ namespace Praetoria.Core.Systems;
 public static class HousePeace
 {
     public const string White = "white", Tribute = "tribute", Cede = "world";
+    /// <summary>A peace carried by a friend of both houses (docs/MILITARY.md, "Peace through a friend"; the economic player, round 5: "buying
+    /// peace through Senate allies"): a house whose head thinks <see cref="MediatorFriend"/> or better of yours and
+    /// <see cref="MediatorHeard"/> or better of the enemy's carries your peace to a house that will not hear of one, for its fee
+    /// (<see cref="Fee"/>). Behind, you pay the tribute the score asks as well; level or ahead, it is a white peace. The term's
+    /// <see cref="Term.HoldingId"/> is the house that carries it.</summary>
+    public const string Mediated = "mediated";
+    public const int MediatorFriend = 25, MediatorHeard = 10, FeePerHull = 150, FeeLeast = 500;
+    /// <summary>What the friend asks for carrying the peace: the enemy's hulls in commission at <see cref="FeePerHull"/>, never under
+    /// <see cref="FeeLeast"/>. The greater the house it must face down, the more it asks.</summary>
+    public static int Fee(World w, string other) => Math.Max(FeeLeast, FleetSystem.StrengthOf(w, other) * FeePerHull);
+    /// <summary>The house that would carry <paramref name="asker"/>'s peace to <paramref name="other"/>, or null: a house of the Reach at war
+    /// with neither, whose head thinks <see cref="MediatorFriend"/> or better of the asker's head and <see cref="MediatorHeard"/> or better of
+    /// the other's. The one the other thinks best of first.</summary>
+    public static House? Mediator(World w, string asker, string other)
+    {
+        if (w.House(asker) is not { } a || Economy.HeadOf(w, a) is not { } askerHead || w.House(other) is not { } o) return null;
+        return w.Houses.Values.Where(h => h.Id != asker && h.Id != other && !World.Outsider(h.Id) && PolitySystem.InReach(w, h.Id) && !w.AtWar(h.Id, asker) && !w.AtWar(h.Id, other))
+            .Select(h => (h, head: Economy.HeadOf(w, h))).Where(x => x.head is { Alive: true })
+            .Select(x => (x.h, toYou: Opinion.Of(w, x.head, askerHead), toThem: Opinion.OfHouse(w, x.h, o)))
+            .Where(x => x.toYou >= MediatorFriend && x.toThem >= MediatorHeard)
+            .OrderByDescending(x => x.toThem).ThenBy(x => x.h.Id, StringComparer.Ordinal).Select(x => x.h).FirstOrDefault();
+    }
     /// <summary>Ahead by this, a world may be asked for at the peace. (At <see cref="FleetSystem.CessionLead"/> one is given whatever the house behind would like.)</summary>
     public const int WorldLead = 5;
     /// <summary>What a house that has nothing in its treasury pays tribute in, in order, each at its market price.</summary>
@@ -24,10 +46,11 @@ public static class HousePeace
     /// <summary>What <paramref name="payer"/> could actually hand over of a tribute: credits first, then goods, each counted at what it
     /// is worth on the market this year (<see cref="Economy.WorthOf(World, string)"/>), not at a hundred credits a unit: a helium-3 at
     /// 775 pays 775 of what is owed (docs/PERSONA_PLAYTEST.md B5 and B12).</summary>
-    public static (int credits, List<(string good, int n)> goods, int unpaid) Payable(World w, string payer, int owed)
+    /// <param name="spent">Credits paid out of the treasury first, in the same peace (a friend's fee for carrying it).</param>
+    public static (int credits, List<(string good, int n)> goods, int unpaid) Payable(World w, string payer, int owed, int spent = 0)
     {
         var t = w.House(payer)?.Treasury; var goods = new List<(string, int)>(); if (t == null) return (0, goods, owed);
-        int credits = Math.Clamp(t.Credits, 0, owed), left = owed - credits;
+        int credits = Math.Clamp(t.Credits - spent, 0, owed), left = owed - credits;
         foreach (var g in InLieu)
         {
             if (left <= 0) break;
@@ -108,6 +131,16 @@ public static class HousePeace
             foreach (var h in Cedable(w, asker).OrderBy(h => h.Population).Take(4))
                 terms.Add(new Term(Cede, h.Id, "Peace, giving up " + h.Name, $"You give {h.Name} ({Presentation.Census.Say(Presentation.Census.Citizens(w, h))} citizens) to {them} and the war ends. A house that smells victory will still take a world to stop.", true, ""));
         }
+        // a house that will not hear of peace may hear it from a friend of both (the economic player, round 5: "buying peace through Senate allies")
+        if (!listens && !(lead < 0 && weary))
+        {
+            var by = Mediator(w, asker, other); int fee = Fee(w, other); var purse = w.House(asker)?.Treasury;
+            string peace = lead < 0 ? $"Each side keeps what it holds, and you owe {Money.Show(owed)} in tribute as well ({-lead} behind × {Money.Show(rules.TributePerScore)})." : "Each side keeps what it holds, and no tribute is paid.";
+            terms.Add(by == null
+                ? new Term(Mediated, "", "Peace through a friend", "", false, $"no house would carry your peace to {them}: it takes one at war with neither whose head thinks +{MediatorFriend} or better of you and +{MediatorHeard} or better of {them}'s")
+                : new Term(Mediated, by.Id, $"Peace through {by.Name} ({Money.Show(fee)})", $"{by.Name}, whose head thinks well of both houses, carries your peace to {them}, and asks {Money.Credits(fee)} for it. {peace}",
+                    purse != null && purse.Credits >= fee, purse != null && purse.Credits >= fee ? "" : $"{by.Name} asks {Money.Credits(fee)} to carry it, and the house has {Money.Held(purse ?? new Resources())}"));
+        }
         // and every peace says what it does to the companies hired for the war (round 3, the Paradox player: "the peace dismissed both free
         // companies, and the confirm did not say it would")
         string go = CompaniesLeave(w, asker, other);
@@ -134,14 +167,21 @@ public static class HousePeace
     /// pays 1,500 credits', and the treasury rose by 500"; the Paradox player: "two different 300s on one day"): the tribute of the terms,
     /// then the bills for blockades lifted and ventures sacked each way, as <see cref="VentureSystem.SettleClaims"/> will present them,
     /// from what each treasury will hold by then.</summary>
-    public static List<Payment> Payments(World w, FleetRules rules, string asker, string other, string kind)
+    /// <param name="carrier">For a peace through a friend (<see cref="Mediated"/>), the house that carries it.</param>
+    public static List<Payment> Payments(World w, FleetRules rules, string asker, string other, string kind, string carrier = "")
     {
         var list = new List<Payment>(); var war = w.Wars.FirstOrDefault(x => x.Between(asker, other)); if (war == null) return list;
         int lead = war.Lead(asker); string ahead = lead >= 0 ? asker : other, behind = lead >= 0 ? other : asker;
         var cash = new Dictionary<string, int> { [asker] = w.House(asker)?.Treasury.Credits ?? 0, [other] = w.House(other)?.Treasury.Credits ?? 0 };
+        int feePaid = 0;
+        if (kind == Mediated && carrier.Length > 0)
+        {
+            feePaid = Fee(w, other); list.Add(new Payment(asker, carrier, feePaid, new(), "carrying the peace", feePaid, false)); cash[asker] -= feePaid;
+            kind = lead < 0 ? Tribute : White;
+        }
         if (kind == Tribute && lead != 0)
         {
-            int owed = Math.Abs(lead) * rules.TributePerScore; var p = Payable(w, behind, owed);
+            int owed = Math.Abs(lead) * rules.TributePerScore; var p = Payable(w, behind, owed, behind == asker ? feePaid : 0);
             if (p.credits > 0 || p.goods.Count > 0) { list.Add(new Payment(behind, ahead, p.credits, p.goods, "tribute", owed, false)); cash[behind] -= p.credits; cash[ahead] += p.credits; }
         }
         var claims = new Dictionary<(string, string), int>
@@ -201,6 +241,16 @@ public static class HousePeace
         var war = w.Wars.FirstOrDefault(x => x.Between(asker, other)); if (war == null) return;
         int lead = war.Lead(asker); string ahead = lead >= 0 ? asker : other, behind = lead >= 0 ? other : asker;
         string an = w.House(ahead)?.Name ?? ahead, bn = w.House(behind)?.Name ?? behind;
+        var carrier = kind == Mediated ? w.House(holdingId) : null;
+        if (kind == Mediated)
+        {
+            if (carrier != null && w.House(asker) is { } payer)
+            {
+                int fee = Fee(w, other); payer.Treasury.Add(Resource.Credits, -fee); carrier.Treasury.Add(Resource.Credits, fee);
+                w.Log($"{carrier.Name} carries the peace of {payer.Name} to {w.House(other)?.Name ?? other}, for {Money.Credits(fee)}.");
+            }
+            kind = lead < 0 ? Tribute : White;
+        }
         if (kind == Tribute && lead != 0)
         {
             int owed = Math.Abs(lead) * rules.TributePerScore; var p = Payable(w, behind, owed);
@@ -216,7 +266,7 @@ public static class HousePeace
         fleets.MakePeace(w, asker, other, terms: false);
         // the peace taken, said in a line, with the truce it makes (the economic player's E-log VI: "the house that had just declared war
         // took it without a word"; round 1, D-23)
-        string taken = $"{w.House(other)?.Name ?? other} takes {(kind == White ? (lead > 0 ? "the peace, and that you asked nothing" : "the white peace") : kind == Tribute ? "the peace for tribute" : "the peace for " + worldName)}. A truce binds both houses until year {w.Turn + FleetSystem.TruceYears}.";
+        string taken = $"{w.House(other)?.Name ?? other} takes {(carrier != null ? $"the peace {carrier.Name} carried{(kind == Tribute ? ", for tribute" : "")}" : kind == White ? (lead > 0 ? "the peace, and that you asked nothing" : "the white peace") : kind == Tribute ? "the peace for tribute" : "the peace for " + worldName)}. A truce binds both houses until year {w.Turn + FleetSystem.TruceYears}.";
         w.Log(taken);
         if (w.Protagonist?.HouseId is { } me && (asker == me || other == me)) w.Tell("info", taken, "military", other);
         if (kind == White && lead > 0)   // mercy is remembered by the house that was spared

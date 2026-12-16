@@ -46,7 +46,7 @@
     private (List<string> Lines, string Net) Pays(HousePeace.Term t)
     {
         var w = G.World!; string me = w.Protagonist?.HouseId ?? "";
-        return HousePeace.PaymentsSay(w, me, HousePeace.Payments(w, G.Content!.Fleets, me, War.EnemyHouseId, t.Kind));
+        return HousePeace.PaymentsSay(w, me, HousePeace.Payments(w, G.Content!.Fleets, me, War.EnemyHouseId, t.Kind, t.HoldingId));
     }
     private void Put(HousePeace.Term t)
     {

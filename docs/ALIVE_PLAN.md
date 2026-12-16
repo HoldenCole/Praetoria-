@@ -88,7 +88,11 @@ Built first (2026-12-16):
 - A sword bought: under each war on the Military window, the houses at war with the enemy for you, and "Pay a house to make war on
   them": a third house takes its hulls at 250 credits each (never under 1,000) and is at war with the enemy for your gold
   (`Subsidy`, docs/MILITARY.md, "A sword bought").
-Still to do: levies that sail as one; convoys and insurance, and peace bought through friends in the Senate.
+- An enemy weighs the hulls of every house at war with it for you when it weighs a peace (`FleetSystem.SideOf`).
+- Peace through a friend: a house whose head thinks well of both sides carries your peace to an enemy that will not hear one from
+  you, for its fee (docs/MILITARY.md, "Peace through a friend").
+- The War of the Reach is said as one war that no house declared (`War.Great`), not "You declared war on" twenty houses.
+Still to do: levies that sail as one; convoys and insurance.
 
 ## 4. A domain that shows, and money that matters
 
