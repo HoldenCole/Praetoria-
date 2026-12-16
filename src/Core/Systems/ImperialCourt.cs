@@ -61,7 +61,7 @@ public static class ImperialCourt
     }
     /// <summary>The ladder in words for the aim: each place, its score and the regard it is given at.</summary>
     public static string LadderSays(World w, Character c) =>
-        "The court's ladder counts " + string.Join(", ", Ladder.Select((p, i) => $"{PlaceName(w, c, i + 1)} {p.At} (at the throne's regard {p.Regard})")) + ", which is the ambition had.";
+        "The places in order, with what each counts of the aim and the throne's regard it is offered at: " + string.Join("; ", Ladder.Select((p, i) => $"{PlaceName(w, c, i + 1)}, {p.At} ({Counted.Signed(p.Regard)})")) + ", which is the ambition had.";
     /// <summary>Where a person stands on the court's ladder: the score, the place reached ("" for none) and the next ("" at the top). Before
     /// the first place, the monarch's regard brings it to <see cref="AmbitionSystem.SenateUnheard"/> at most.</summary>
     public static (int score, string reached, string next) Rise(World w, Character c)
