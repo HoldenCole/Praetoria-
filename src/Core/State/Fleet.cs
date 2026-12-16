@@ -230,6 +230,10 @@ public sealed class FleetIntel
     public int Strength { get; set; }
     public int Confidence { get; set; }
     public int TurnObserved { get; set; }
+    /// <summary>Where it was seen to be bound, when it was seen under way, and how many turns off it was; "" when it was seen lying still.
+    /// The map draws its course while the report is the year's own (docs/ALIVE_PLAN.md, item 5: "enemy fleets ... drawn").</summary>
+    public string BoundFor { get; set; } = "";
+    public int Eta { get; set; }
 }
 
 /// <summary>Hulls laid down at a yard and not yet built (docs/MILITARY.md, "The shipyard"; round 1, J-05). Each class takes its

@@ -242,6 +242,14 @@ As each year turns, the map plays the year that ended back, about six seconds, a
 The year's marks are cleared as the next year turns (`MapMarks.Open`, in `TurnController.BeginTurn`), a year keeps at most eighty,
 and one of a kind stands at a place a year. Nothing in the engine reads them back. Tests: `tests/YearPlaybackTests.cs`.
 
+## A rival seen under way
+
+A rival's fleet the house can see under way (in a system it watches, or bound for one) is reported with where it is bound and how
+far off it is (`FleetIntel.BoundFor`, `Eta`, set in `FleetSystem.UpdateIntel`). While the report is the year's own the map draws it
+under way: its course dashed from where it lies to where it is bound, red for a house at war with yours, pale for any other. The
+system window lists it under its system, "seen making for Tessaly, there in spring", and under the system it is bound for, "on its
+way here". A report from an earlier year shows only where it stood. Test: `FleetTests`, "A rival seen sailing into your worlds".
+
 Not yet: the camera does not go to what happened; a battle fought by hand in the battle window is marked when it is joined, and
 its result replaces the words, but the year does not play again; trade does not move on the lanes (GAPS N12); a plague or a
 crisis front does not spread across the map (GDD "crisis creeping from an edge").

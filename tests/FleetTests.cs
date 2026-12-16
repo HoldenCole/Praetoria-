@@ -155,6 +155,27 @@ public class FleetTests
     }
 
     [Fact]
+    public void A_rival_seen_sailing_into_your_worlds_is_drawn_under_way_and_an_old_report_only_where_it_stood()
+    {
+        var (content, w) = Fresh();                                   // Corwin at Anvil, one lane from Vega's Tessaly
+        var corwin = w.Fleets["fleet_corwin"];
+        corwin.DestinationId = "tessaly"; corwin.Eta = 1;              // seen making for your world (docs/ALIVE_PLAN.md, item 5)
+        new FleetSystem(content.Fleets).UpdateIntel(w);
+        Assert.Equal("tessaly", w.Intel["fleet_corwin"].BoundFor);
+        var seen = Assert.Single(GalaxyProjection.Fleets(w), f => f.FleetId == "fleet_corwin");
+        Assert.True(seen.Moving); Assert.Equal("tessaly", seen.DestinationId); Assert.Equal(1, seen.Eta); Assert.Equal("anvil", seen.SystemId);
+
+        w.Turn++;                                                     // a report from another year says only where it was
+        var old = Assert.Single(GalaxyProjection.Fleets(w), f => f.FleetId == "fleet_corwin");
+        Assert.False(old.Moving); Assert.Equal("", old.DestinationId); Assert.Equal(0, old.Eta);
+
+        corwin.DestinationId = ""; corwin.Eta = 0; corwin.Route.Clear();   // lying still when seen: nothing is drawn under way
+        new FleetSystem(content.Fleets).UpdateIntel(w);
+        Assert.Equal("", w.Intel["fleet_corwin"].BoundFor);
+        Assert.False(Assert.Single(GalaxyProjection.Fleets(w), f => f.FleetId == "fleet_corwin").Moving);
+    }
+
+    [Fact]
     public void FleetStrengthCondition_ReadsTheHousesHulls()
     {
         var (_, w) = Fresh();

@@ -152,7 +152,7 @@
         var spec = planet != null ? c.Holdings.Spec(planet.Specialization) : null;
         int laid = w.Infrastructure.TryGetValue(sys.Id, out var lvls) ? lvls.Values.Sum() : 0;
         int built = SystemWorks.In(w, sys.Id).Count() + (planet?.Buildings.Count ?? 0), rising = w.Projects.Count(p => (p.Kind == Project.Work && SystemWorks.Parse(p.TargetId).systemId == sys.Id) || (p.Kind == Project.Colony && p.TargetId == sys.Id));
-        var hereFleets = fleets.Where(f => f.SystemId == sel.SystemId && !f.Moving).OrderByDescending(f => f.IsPlayer).ThenByDescending(f => f.Strength).ToList();
+        var hereFleets = fleets.Where(f => f.SystemId == sel.SystemId && (!f.Moving || !f.IsPlayer)).OrderByDescending(f => f.IsPlayer).ThenByDescending(f => f.Strength).ToList();
         var bound = fleets.Where(f => f.Moving && f.DestinationId == sel.SystemId).ToList();
         bool mineSys = owner?.Id == playerHouse;
         string kind = spec?.Name is { Length: > 0 } sn0 ? Sentence(sn0) : Sentence(sel.PlanetClass) + " world";
@@ -202,7 +202,7 @@
                             bool atWar = w.AtWar(playerHouse, f.OwnerHouseId);
                             <Row Name="@f.Name" Class="@("fleet-line" + (f.FleetId == _fleetId ? " selected" : ""))" On="@(f.FleetId == _fleetId)" OnClick="() => ClickFleet(f)" Tip="@(f.IsPlayer ? "Click to pick it" : "")">
                                 <Picture><span class="fl-pic @(f.IsPlayer || f.Confidence >= 100 ? "" : "reported")" style="--fc:@(f.IsPlayer ? "#e9b949" : f.AccentColor)"><svg viewBox="0 0 22 22" aria-hidden="true"><path class="b" d="M11 2.2 L20 19 L11 14.6 L2 19 Z" /><path class="f" d="M11 2.2 L11 14.6 L2 19 Z" /></svg></span></Picture>
-                                <Sub>@(f.IsPlayer ? "Yours" : f.OwnerHouseName)@if (atWar) { <span class="bad"> · at war with you</span> } · @(f.IsPlayer ? "readiness " + f.Readiness : "by report, " + f.Confidence + "% sure")
+                                <Sub>@(f.IsPlayer ? "Yours" : f.OwnerHouseName)@if (atWar) { <span class="bad"> · at war with you</span> } · @(f.IsPlayer ? "readiness " + f.Readiness : "by report, " + f.Confidence + "% sure")@if (!f.IsPlayer && f.Moving) { <span data-seen-bound="@f.DestinationId"> · seen making for @(pos.TryGetValue(f.DestinationId, out var sb) ? sb.Name : f.DestinationId), @Off(f)</span> }
                                     @if (!f.IsPlayer && w.Fleets.TryGetValue(f.FleetId, out var real) && !real.Moving && real.SystemId == sel.SystemId && Praetoria.Core.Systems.FleetSystem.TerritoryOwner(w, sel.SystemId) == playerHouse) { <div class="fl-doing" data-doing="@real.Id">@Praetoria.Core.Systems.FleetSystem.Doing(w, real, playerHouse)</div> }
                                 </Sub>
                                 <Cells><span class="ui-cell" title="Hulls"><Icon Name="fleet" Tone="ivory" Size="16" /><b>@f.Strength</b><i class="fw">@FigureWords.Of("fleet", f.Strength.ToString())</i></span></Cells>

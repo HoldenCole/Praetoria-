@@ -130,7 +130,11 @@ public static class GalaxyProjection
             if (f.OwnerId == player)
                 list.Add(new MapFleet(f.Id, f.Name, f.OwnerId, house?.Name ?? f.OwnerId, accent, f.SystemId, f.Strength, f.Readiness, f.Office, f.Moving, f.DestinationId, f.Eta, true, 100, world.Turn));
             else if (world.Intel.TryGetValue(f.Id, out var intel) && intel.Confidence > 0)
-                list.Add(new MapFleet(f.Id, f.Name, f.OwnerId, house?.Name ?? f.OwnerId, accent, intel.SystemId, intel.Strength, -1, f.Office, false, "", 0, false, intel.Confidence, intel.TurnObserved));
+            {
+                // seen under way this year: drawn under way, with where it is bound (a report from another year shows only where it was)
+                bool under = intel.BoundFor.Length > 0 && intel.TurnObserved == world.Turn;
+                list.Add(new MapFleet(f.Id, f.Name, f.OwnerId, house?.Name ?? f.OwnerId, accent, intel.SystemId, intel.Strength, -1, f.Office, under, under ? intel.BoundFor : "", under ? intel.Eta : 0, false, intel.Confidence, intel.TurnObserved));
+            }
         }
         return list;
     }

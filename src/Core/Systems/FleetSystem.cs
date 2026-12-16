@@ -1144,7 +1144,8 @@ public sealed partial class FleetSystem
             bool seen = watched.Contains(f.SystemId) || (f.Moving && watched.Contains(f.DestinationId)) || World.Outsider(f.OwnerId);   // raiders are talked about on every lane
             if (seen)
                 w.Intel[f.Id] = new FleetIntel { FleetId = f.Id, SystemId = f.SystemId, Strength = f.Strength,
-                    Confidence = ownSystems.Contains(f.SystemId) ? _rules.ConfidenceInTerritory : _rules.ConfidenceAdjacent, TurnObserved = w.Turn };
+                    Confidence = ownSystems.Contains(f.SystemId) ? _rules.ConfidenceInTerritory : _rules.ConfidenceAdjacent, TurnObserved = w.Turn,
+                    BoundFor = f.Moving && !f.IsAway ? f.DestinationId : "", Eta = f.Moving ? f.Eta : 0 };   // seen under way, where it is bound is seen too
             else if (w.Intel.TryGetValue(f.Id, out var old)) old.Confidence = Math.Max(0, old.Confidence - _rules.IntelDecay);
         }
         foreach (var id in w.Intel.Keys.Where(id => !w.Fleets.ContainsKey(id)).ToList()) w.Intel.Remove(id);
