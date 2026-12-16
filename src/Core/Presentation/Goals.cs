@@ -207,8 +207,10 @@ public static class Goals
                 bool filled = house.Treasury.Credits >= FallenTreasury && house.Debt <= 0;
                 steps.Add(new GoalStep($"Fill the treasury to {Money.Credits(FallenTreasury)}, owing nothing", filled,
                     $"The treasury holds {Money.HeldCredits(house.Treasury)}" + (house.Debt > 0 ? $", and the house owes {Money.Credits(house.Debt)}." : ", and the house owes nothing."), "house:ledger"));
-                steps.Add(new GoalStep($"Raise the house's worth to {Money.Credits(AmbitionSystem.RestoredAt)}", house.Wealth >= AmbitionSystem.RestoredAt,
-                    $"The house was worth {Money.Credits(house.Wealth)} as the year opened, the figure the aim is judged on as each year opens: its treasury, stores, worlds and ventures, less what it owes.", "house:ledger"));
+                int bar = AmbitionSystem.RestoredBar(w);
+                steps.Add(new GoalStep($"Raise the house's worth to {Money.Credits(bar)}", house.Wealth >= bar,
+                    $"The house was worth {Money.Credits(house.Wealth)} as the year opened, the figure the aim is judged on as each year opens: its treasury, stores, worlds and ventures, less what it owes."
+                    + (bar > AmbitionSystem.RestoredAt ? $" {Money.Credits(bar)} is the worth of the middle house of the Reach, which rises as every house grows richer." : ""), "house:ledger"));
                 int worlds = WorldsHeld(w, house.Id), want = Math.Max(2, w.Counter(StartWorldsKey) + 1);
                 steps.Add(new GoalStep("Hold a second world", worlds >= want, $"The house holds {Counted.Worlds(worlds)}.", "galaxy"));
                 break;

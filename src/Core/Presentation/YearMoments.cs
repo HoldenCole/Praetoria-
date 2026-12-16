@@ -500,7 +500,7 @@ public static partial class YearMoments
         foreach (var b in LadderSystem.SuitsNaming(w, house.Id).Where(b => b.Turn >= year && LadderSystem.PlaintiffOf(w, b) != house.Id))
         {
             var foe = w.House(LadderSystem.OtherIn(b, house.Id)); string foeName = foe?.Name ?? "A house"; var foeHead = foe != null ? Economy.HeadOf(w, foe) : null; var judge = LadderSystem.JudgeOf(w, b);
-            string heard = LadderSystem.HeardSays(w, b.Turn), stake = Money.Credits(LadderSystem.StakeOf(b));
+            string heard = HeardIn(b.Turn + 1), stake = Money.Credits(LadderSystem.StakeOf(b));
             var around = new List<MomentFace>(); if (judge is { Alive: true }) around.Add(new MomentFace(judge.Id, "praetor · to hear it")); around.Add(new MomentFace(head.Id, "you"));
             list.Add(new Moment(Suit, "suit:" + b.Id, Sued, "The courts", $"{foeName} sues your house",
                 $"{foeName} has brought a suit against your house over {LadderSystem.MatterOf(b)}: {stake} turn on it, and {(judge != null ? judge.Name + ", praetor, hears it" : "it is heard")} {heard}. {LadderSystem.LawFor(w, b, house.Id)}", "Until the hearing", "scales",
@@ -513,7 +513,7 @@ public static partial class YearMoments
         {
             if (w.Char(ch.AccusedId) is not { } who) continue;
             var accuser = w.House(ch.AccuserId); string accuserName = accuser?.Name ?? "A house"; var accuserHead = accuser != null ? Economy.HeadOf(w, accuser) : null; var judge = LadderSystem.JudgeOf(w, ch);
-            bool you = who.Id == head.Id; string tie = Tie(w, head, who), heard = LadderSystem.HeardSays(w, ch.Turn);
+            bool you = who.Id == head.Id; string tie = Tie(w, head, who), heard = HeardIn(LadderSystem.HearsIn(ch));
             var around = new List<MomentFace>(); if (accuserHead != null) around.Add(new MomentFace(accuserHead.Id, "brings the charge")); if (judge is { Alive: true }) around.Add(new MomentFace(judge.Id, "praetor · to hear it"));
             list.Add(new Moment(Suit, "charge:" + ch.Id, you ? HeadCharged : Sued, "The courts",
                 you ? "You are charged" : tie.StartsWith("your ", StringComparison.Ordinal) ? $"{Cap(tie)} is charged" : $"{who.Name} is charged",
@@ -524,6 +524,11 @@ public static partial class YearMoments
     }
 
     // ---------------- words and faces ----------------
+
+    /// <summary>When a hearing is, by the year's number: a year's moments are read as the next year opens, under the year they tell, so
+    /// "at the end of this year" read as the year just gone (the Risen Officer run: "YEAR XII IN BRIEF ... heard at the end of this year",
+    /// of a suit heard at the end of year 13).</summary>
+    private static string HeardIn(int year) => $"at the end of year {year.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
 
     /// <summary>How somebody stands to the head, in a card's words: "you", "your wife", "your son"; "of your blood" for kin a start
     /// wrote down only by a bond of blood (a brother with no parents on the record); "" when nothing ties them. A husband or wife who

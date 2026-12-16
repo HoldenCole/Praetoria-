@@ -234,7 +234,8 @@ public static partial class LadderSystem
         // with why, when the law is with the house and the hearing is not (the persona round, the Paradox player: "the law leans with you" and
         // then "85 in 100 it goes their way", two sentences contradicting each other on one card)
         if (SuitOdds(w, b, house.Id) is var odds && 100 - odds.chance is var theirs && theirs >= 50)
-            return $"{other?.Name} would rather be heard than pay: the law leans with you, but the praetor is {odds.why}, and as it stands {SchemeSystem.In100(theirs)} that it goes {(other != null ? other.Name + "'s" : "its")} way";
+            // the odds first, in a sentence of their own, and why after (the Fallen House run: three colons in one sentence)
+            return $"{other?.Name} would rather be heard than pay, and as it stands {SchemeSystem.In100(theirs)} that it goes {(other != null ? other.Name + "'s" : "its")} way. The law leans with you, but the praetor is {odds.why}";
         return half > 0 && TermsOf(w, b) <= 0 ? $"{other?.Name} has nothing in its treasury to pay terms with" : null;   // terms of nothing are no terms (persona playtest E1: "+500" paid 0)
     }
     /// <summary>Come to terms before the hearing: the side the law is against pays half of what was asked, now, or what it holds if that is

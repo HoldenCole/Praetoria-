@@ -565,6 +565,14 @@ public static class Questions
             int before = CourtshipSystem.RefusedIn(w, suitor.Id, kin.Id);
             string again = before > 0 ? $" {Cap(He(suitor))} asked once before, {Counted.Years(w.Turn - before)} ago, and was refused; {He(suitor)} asks again{(CourtshipSystem.TimesRefused(w, suitor.Id, kin.Id) + 1 >= CourtshipSystem.RefusedTimes ? ", and refused now will not ask again" : "")}." : "";
             string wish = you ? "" : s.Favour >= CourtshipSystem.LoveAt ? $" {First(kin)} wants the match." : s.Favour < 25 ? $" {First(kin)} does not want it, and would hold it against you if it were made." : $" {First(kin)} is willing.";
+            // one who has asked your leave to marry somebody else says so (the Fallen House run: "Mira is willing" of one suitor in the year
+            // Mira asked leave to marry another)
+            // one asked for who was married before says so (the Fallen House run: a suitor for Mira three years after the brief said she had
+            // married, and the letter as if she never had; her husband had died, and the year's brief said so in a line)
+            if (!you && LateSpouse(w, kin) is { } late)
+                wish = $" {First(kin)} has been {(kin.Sex == "female" ? "a widow" : "a widower")} since {late.Name} died{(w.DiedIn.TryGetValue(late.Id, out int died) ? $" in year {died}" : "")}." + wish;
+            if (!you && s.Favour < CourtshipSystem.LoveAt && OwnMatch(w, kin, suitor.Id) is { } rather)
+                wish = $" {First(kin)} has asked your leave to marry {rather.Name} of {CourtshipSystem.HouseSaid(w.House(rather.HouseId))}, and would rather have that match.";
             list.Add(new Question
             {
                 Key = Suitor + ":" + s.Id, Kind = Suitor, Title = you ? "A Suitor for Your Hand" : "A Suitor for " + First(kin), Scene = "feast", Due = due,
@@ -652,11 +660,14 @@ public static class Questions
             bool wePay = kin.Sex == "female"; int dowry = CourtshipSystem.DowryAmount(w, s, CourtshipSystem.Customary);
             var wait = new SettleSuitCommand(me.Id, s.Id, SettleSuitCommand.Wait);
             var forbid = new SettleSuitCommand(me.Id, s.Id, SettleSuitCommand.BreakOff);
+            // a suit for the same hand at the door the same year, said here too (the Fallen House run: two matches for Mira, each question blind to the other)
+            string atDoor = w.Courtships.FirstOrDefault(x => x.Incoming && x.TargetId == kin.Id && x.SuitorId != t.Id) is { } door && w.Char(door.SuitorId) is { Alive: true } other
+                ? $" {CourtshipSystem.HouseSaid(w.House(other.HouseId))} has asked for {Pronoun.His(kin)} hand for {other.Name} this year as well." : "";
             bool loyal = kin.NatureTraits.Contains("Loyal"); bool mayElope = CourtshipSystem.Wilful(kin) && s.Favour >= CourtshipSystem.ElopeAt && w.FamilyAutonomy >= 1;
             list.Add(new Question
             {
                 Key = Leave + ":" + s.Id, Kind = Leave, Title = First(kin) + " Asks Your Leave to Marry", Scene = "family", Due = due,
-                Body = $"{Cap(Kinship.Said(w, kin))} wants to marry {t.Name} of {th?.Name ?? "another house"}, and has asked for your leave. {First(t)} {(th != null && Economy.HeadOf(w, th)?.Id == t.Id ? $"heads {th.Name} and answers for it {Pronoun.Himself(t)}: {Pronoun.He(t)} " + (s.Favour >= CourtshipSystem.LoveAt ? Pronoun.Verb(t, "want", "wants") + " the match" : Pronoun.Is(t) + " not yet won") : s.Favour >= CourtshipSystem.LoveAt ? "is arguing for the match at home" : "is not yet won")}.\n"
+                Body = $"{Cap(Kinship.Said(w, kin))} wants to marry {t.Name} of {th?.Name ?? "another house"}, and has asked for your leave. {First(t)} {(th != null && Economy.HeadOf(w, th)?.Id == t.Id ? $"heads {th.Name} and answers for it {Pronoun.Himself(t)}: {Pronoun.He(t)} " + (s.Favour >= CourtshipSystem.LoveAt ? Pronoun.Verb(t, "want", "wants") + " the match" : Pronoun.Is(t) + " not yet won") : s.Favour >= CourtshipSystem.LoveAt ? "is arguing for the match at home" : "is not yet won")}.{atDoor}\n"
                      + $"With your leave the match is put to {th?.Name ?? "the other family"} on the terms you give: the customary dowry, none, or a rich one, and whose name the children carry, which custom gives to {CourtshipSystem.HouseSaid(w.House(CourtshipSystem.DefaultNameHouse(w, kin, t)))}. "
                      // the dowry's own sentence, so what the bride's house can raise of it is not read as the other terms (the Risen Officer run)
                      + (dowry > 0 && CourtshipSystem.DowryOffer(w, s, CourtshipSystem.Customary) is { Length: > 0 } customary ? $"The customary dowry is {customary}." : "Custom asks no dowry of this match."),
@@ -1060,6 +1071,16 @@ public static class Questions
         // "your houses; the first was in year 3: your house lost it" (the Risen Officer run)
         return $" It is the {Counted.Nth(past.Count + 1)} suit between your houses. The {(past.Count == 1 ? "first" : "last")} was in year {last.Turn}, and {went}.";
     }
+
+    /// <summary>The husband or wife somebody outlived, while they have not married again; null for none.</summary>
+    private static Character? LateSpouse(World w, Character c) =>
+        w.MarriageOf(c.Id) == null && c.Flags.Contains(CourtshipSystem.WidowedChar)
+            ? w.ConnectionsOf(c.Id).Where(r => r.Bond == BondType.Marriage).Select(r => w.Char(r.ToId)).FirstOrDefault(x => x is { Alive: false }) : null;
+
+    /// <summary>The one somebody of the house has asked leave to marry, other than this suitor; null for none.</summary>
+    private static Character? OwnMatch(World w, Character kin, string notId) =>
+        w.Courtships.FirstOrDefault(x => !x.Incoming && x.Own && x.SuitorId == kin.Id && x.TargetId != notId && x.AskingSince >= 0 && !x.Forbidden && !x.Betrothed) is { } own
+        && w.Char(own.TargetId) is { Alive: true } t ? t : null;
 
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     private static string Article(string noun) => Counted.A(noun.ToLowerInvariant());

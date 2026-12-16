@@ -71,4 +71,20 @@ public class RisenOfficerFindingsTests
         Assert.Contains("and it wants the province. The province is yours for life.", body);
         Assert.DoesNotContain("It is yours for life", body);
     }
+
+    [Fact]
+    public void A_suit_in_the_years_moments_is_heard_in_a_year_by_its_number_not_this_year()
+    {
+        // the moments of year 12 are read as year 13 opens, under "YEAR XII IN BRIEF": "heard at the end of this year" read as year 12
+        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(Root, "the_risen_officer"), 7);
+        var mine = w.Protagonist!.HouseId;
+        var them = w.Houses.Values.First(h => h.Id != mine && !World.Outsider(h.Id) && Economy.HeadOf(w, h) != null).Id;
+        w.Turn = 13;
+        w.OfficeWork.Add(new OfficeBusiness { Id = "suit_t", Kind = LadderSystem.Case, HouseA = them, HouseB = mine, PlaintiffId = them, Matter = "debt", Stake = 1500, Held = true, Turn = 12 });
+        var m = Assert.Single(YearMoments.For(w, Content), x => x.Key == "suit:suit_t");
+        Assert.Contains("at the end of year 13", m.Text);
+        Assert.Contains("at the end of year 13", m.Line);
+        Assert.DoesNotContain("this year", m.Text + m.Line);
+        Assert.DoesNotContain("next year", m.Text + m.Line);
+    }
 }

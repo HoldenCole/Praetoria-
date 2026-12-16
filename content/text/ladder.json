@@ -211,7 +211,7 @@
     },
     {
       "id": "one_of_yours_is_spoken_for",
-      "title": "One of Yours Is Spoken For",
+      "title": "A Word in the Right Room",
       "body": "{kin.Rel}, {kin.first}, has gone up a step in {kin.service} sooner than {kin.his} years would have taken {kin.him}. Somebody above {kin.him}, who has watched {kin.his} work for a long while and owes this house nothing, said a word in the right room. {kin.first} comes to dinner with the new braid on {kin.his} sleeve and does not mention it until the second course. “You did not put a word in for me?” {kin.he} says at last. “I need to know it was mine.”",
       "choices": {
         "say_they_earned_it": "“I said nothing to anyone. It was yours.” Tell {kin.him} {kin.he} earned it.",

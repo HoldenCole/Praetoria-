@@ -134,7 +134,7 @@
       "title": "One Who Stands by You",
       "body": "{speaker.Who} finds you alone one evening, which is rare enough in this house, and says what {speaker.he} came to say without much ceremony. Whatever comes, {speaker.he} is with you. {speaker.He} has thought about why, and it comes down to {speaker.gratitude}.",
       "choices": {
-        "say_it_back": "Tell {speaker.first} it is returned, in full.",
+        "say_it_back": "Tell {speaker.first} that you are with {speaker.him} too, whatever comes.",
         "ask_them_to_carry_more": "Ask {speaker.first} to carry more of the house's weight.",
         "thank_them_formally": "Thank {speaker.him} formally, as the head of a house thanks one of it."
       }

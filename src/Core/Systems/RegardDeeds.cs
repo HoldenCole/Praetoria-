@@ -53,19 +53,19 @@ public static class RegardDeeds
         new("{By} sent {to} an invitation to a dinner that had been held the night before.", "“The courier was slow,” {he} said. “You were missed, I am sure.”", "“I did wonder where you were,” {he} said. “The soup was excellent.”"),
         new("{By} read a letter of {to's} aloud at dinner, the spelling and all.", "“Every word as it was written,” {he} said. “I would not change a thing.”", "“I have kept the original,” {he} told the table, “for the archives.”"),
         new("{By} paid {to's} bill at a club on the Concourse, as one pays for a poor relation.", "“Put it on my account,” {he} told the steward, “and say nothing. We all have lean years.”", "“No, no, I insist,” {he} said, to the whole room."),
-        new("{By} sent {to} a gift of old silver with another house's crest still on it.", "“It is the thought that counts,” {he} had written on the card.", "“Old plate for a new name,” {he} had written. “It will give the place some age.”"),
+        new("{By} sent {to} a gift of old silver with another house's crest still on it.", "“It is the thought that counts,” {he} had written on the card.", "“Somebody else's crest,” {he} had written. “It will make a change from yours.”"),
         new("{By} left {his} empty launch all afternoon in the berth {to} had booked at the landing field.", "“First come, first served,” {he} said. “I came first.”", "“Was that yours?” {he} asked. “I took it for a hired one.”"),
         new("{By} hired away {to's} cook in the week of a great dinner.", "“I only asked,” {he} said. “It is not my fault the answer was yes.”", "“Your guests will hardly notice,” {he} said. “They came for the company, surely.”"),
         new("{By} sent the wine back at {to's} own table.", "“Corked,” {he} told the steward, though it was not. “Or is it meant to taste like that?”", "“Is it all like this here?” {he} asked the steward, and drank water."),
         new("{By} fell asleep, or seemed to, while {to} gave the toast at a wedding.", "“Was I asleep?” {he} said, when the room laughed. “I must have been.”", "“A fine toast,” {he} said on waking. “Was it a long one?”"),
         new("{By} wore black to the launching of {to's} new flagship.", "“Ships are lost,” {he} said. “It is as well to be ready.”", "“I give it a year,” {he} said, before the bottle had broken on the bow."),
         new("{By} told a table of officers that {to} had never seen a shot fired, true or not.", "“From a desk, perhaps,” {he} said. “A very brave desk.”", "“I am sure there was a war on somewhere,” {he} said. “There usually is.”"),
-        new("{By} said {to's} family name wrong all evening, and let the table copy {him}.", "“Is it not said that way?” {he} asked. “It is so hard to keep up with the new names.”", "“I shall get it right one day,” {he} said, “when it has been about long enough.”"),
+        new("{By} said {to's} family name wrong all evening, and let the table copy {him}.", "“Is it not said that way?” {he} asked. “It is so hard to keep up with the new names.”", "“I shall get it right one day,” {he} said, “when it has been about long enough.”", Upstart),
         new("{By} handed {to} an empty glass at a reception, as one hands it to a steward.", "“I do beg your pardon,” {he} said. “Easily done, in this light.”", "“Well, since you are standing there,” {he} said, and did not take it back."),
         new("{By} sat with {his} back to {to} through a whole concert on the Concourse.", "“The music was in front of me,” {he} said. “Where else would I look?”", "“Were you there?” {he} asked the next day. “I had no idea.”"),
         new("{By} sent word of being out when {to} called, though {his} launch stood at the door.", "“I was resting,” {he} said afterwards. “From callers.”", "“The steward has orders,” {he} said, “and I am told they were followed.”"),
         new("{By} lent {to} a cloak in the rain at the games, and sent a bill for it the next morning.", "“A loan is a loan,” {he} said. “I thought your house of all houses would know.”", "“Two credits,” the bill read, “and the courier's fee.”"),
-        new("{By} praised {to's} house to its guests, room by room, in the voice one keeps for a nursery.", "“So bright,” {he} said. “So new.”", "“And all bought at once,” {he} said. “How restful, not to have to inherit anything.”"),
+        new("{By} praised {to's} house to its guests, room by room, in the voice one keeps for a nursery.", "“So bright,” {he} said. “So new.”", "“And all bought at once,” {he} said. “How restful, not to have to inherit anything.”", Upstart),
         new("{By} put it about the Concourse that {to's} house was looking for a buyer for its worlds.", "“I would sell, if they were mine,” {he} said, “before the price goes.”", "“No smoke without fire,” {he} told a banker, “and I can smell smoke.”"),
         new("{By} took {to} for somebody's secretary at the Senate's door, and asked to be announced.", "“And be quick about it,” {he} said, “there's a good clerk.”", "“An easy mistake,” {he} said. “You have the look of one.”"),
         new("{By} told the brokers of the Exchange to ask {to's} house for the money before the goods.", "“It saves embarrassment,” {he} said. “Theirs, I mean.”", "“Cash first, with some houses,” {he} said. “Everyone knows which.”"),
@@ -78,7 +78,7 @@ public static class RegardDeeds
         new("{By} paid for a pamphlet about {to's} house, and had it sold on the Concourse for a copper.", "“It is all on the public record,” {he} said. “I only made it cheaper.”", "“The second printing sold better,” {he} said. “People like a sequel.”"),
         new("{By} stayed in {his} seat when {to} came into the Senate's library, while the rest of the room stood.", "“My knees,” {he} said afterwards. “They have opinions.”", "“I stand for the Senate,” {he} said, “not for every caller.”"),
         new("{By} paid the musicians at a ball to stop playing when {to} took the floor.", "“They were tired,” {he} said. “So, by the look of it, was the floor.”", "“I was only sparing the room,” {he} said. “You may thank me later.”"),
-        new("{By} asked across a dinner which of the seven ships {to's} family had come in on, knowing the answer.", "“None of them? Ah,” {he} said. “Later, then. Much later.”", "“I only ask,” {he} said, “because everyone else knows theirs.”"),
+        new("{By} asked across a dinner which of the seven ships {to's} family had come in on, knowing the answer.", "“None of them? Ah,” {he} said. “Later, then. Much later.”", "“I only ask,” {he} said, “because everyone else knows theirs.”", Upstart),
         new("{By} outbid {to} for a berth at the yards, and left it empty all season.", "“I may need it,” {he} said. “One never knows.”", "“An empty berth is a fine thing,” {he} said, “especially somebody else's.”"),
         new("{By} stopped talking when {to} joined the circle in the Senate's hall, and began again about the weather.", "“Where were we?” {he} said. “Ah, yes. The rain.”", "“Nothing that would interest you,” {he} said, and turned back to the others."),
         new("{By} gave a ball on the night of {to's} own, and took every guest worth having.", "“Was there a clash?” {he} asked. “Nobody mentioned yours.”", "“I did send you a card,” {he} said. “You must have been busy.”"),
@@ -103,8 +103,8 @@ public static class RegardDeeds
         new("{By} came to {to's} wedding in white, and stood near the front.", "“I was told to dress for the occasion,” {he} said.", "“It suits me better,” {he} said. “Anyone can see that.”", Feasted),
         new("{By} sent {to} a wedding gift of a single cup, with a card wishing the match a long season.", "“One cup is plenty,” {he} said. “You will not be sharing it long.”", "“A season is a long time,” {he} said, at the door of the feast, “for some.”", Wed),
         new("{By} toasted {to's} marriage at the feast as the best bargain the house had ever struck.", "“And they paid so little for it,” {he} said, and sat down.", "“A good match,” {he} said. “For one side of it.”", Feasted),
-        new("{By} sent {to's} newborn a rattle, plainly used.", "“It was my steward's,” {he} had written. “It will feel at home.”", "“Hand-me-downs,” {he} said. “Every new house starts somewhere.”", Born),
-        new("{By} asked aloud at the naming feast whom the child took after, and looked round the room for the answer.", "“One can never tell, so young,” {he} said. “Let us hope for the best.”", "“A fine child,” {he} said. “It will grow out of the family face.”", Born),
+        new("{By} sent {to's} newborn a rattle, plainly used.", "“It was my steward's,” {he} had written. “It will feel at home.”", "“Hand-me-downs,” {he} said. “I am told the house is used to them.”", Born),
+        new("{By} asked aloud in the Senate's hall whom {to's} new child took after, and looked round the room for the answer.", "“One can never tell, so young,” {he} said. “Let us hope for the best.”", "“A fine child,” {he} said. “It will grow out of the family face.”", Born),
         new("{By} sent a wreath to {to's} door the day after the funeral, with the wrong name on the card.", "“The florists,” {he} said. “One cannot trust them with anything.”", "“The thought was right,” {he} said. “Only the name was wrong.”", Mourning),
         new("{By} gave a ball in the week of {to's} mourning, and sent the house an invitation.", "“Life goes on,” {he} said. “For most of us.”", "“I thought you might want cheering up,” {he} said. “Or not. One never knows.”", Mourning),
         new("{By} said at the funeral feast, loudly, that the dead had always been the best of {to's} house.", "“The very best,” {he} said again, and looked down the table.", "“The house will feel it,” {he} said, “for years. Look at it.”", Mourning),
@@ -282,6 +282,9 @@ public static class RegardDeeds
     /// signed before witnesses and went back to work (the Risen Officer playthrough: "came to your wedding in white" of a wedding that
     /// had no guests). <see cref="PlainWedding"/> is set by those two choices of the wedding day, and cleared by the feast.</summary>
     public const string Feasted = "feasted", PlainWedding = "plain_wedding";
+    /// <summary>A house that is new, as the Senate counts it: a sneer at a new name is not made of an old family, however far it has fallen
+    /// (the Fallen House run: "So bright. So new." of a barony that had sat in the Senate for generations).</summary>
+    public const string Upstart = "upstart";
     public static bool Happened(World w, string when, Character by, Character to)
     {
         int since = w.Turn - 1;
@@ -289,6 +292,7 @@ public static class RegardDeeds
         {
             case Wounded: return to.Flags.Contains(LifeSystem.WoundedChar);
             case Wed: return w.MarriageOf(to.Id) is { } m && m.Since >= since;
+            case Upstart: return w.House(to.HouseId) is { } th && (th.Origin == "new" || th.Origin.Length == 0 && Praetoria.Core.Progression.Title.RankOf(th.Title) < 2);
             case Feasted: return w.MarriageOf(to.Id) is { } f && f.Since >= since && !to.Flags.Contains(PlainWedding);
             case Born: return w.Characters.Values.Any(c => c.Alive && c.Age <= 1 && (c.FatherId == to.Id || c.MotherId == to.Id));
             case Mourning: return w.DiedIn.Any(d => d.Value >= since && w.Char(d.Key) is { } dead && dead.Id != to.Id && CloseKin(w, to, dead));

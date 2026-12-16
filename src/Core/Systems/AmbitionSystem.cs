@@ -26,6 +26,14 @@ public sealed class AmbitionSystem
     public const string FulfilledChar = "has_what_they_wanted", ThwartedChar = "thwarted", FounderChar = "founded_a_venture", AskingChar = "asking_the_head";
     public const string FailedFlag = "kin_failed", FailedChar = "has_failed", QuarrelFlag = "kin_quarrel", QuarrelFirst = "quarrel_first", QuarrelSecond = "quarrel_second", GaveUpFlag = "kin_gave_up";
     public const int GiveUpAfter = 3, QuarrelRegard = 3, GrudgeRegard = 8, RestoreKeeps = 3, PoorAt = 60, RestoredAt = 150, VentureCounts = 2;
+    /// <summary>The worth at which a house is rich again: <see cref="RestoredAt"/>, or the worth of the middle house of the Reach as the year
+    /// opened, whichever is the more. Every house grows richer as the years go on, so a figure alone was reached by waiting (the Fallen House
+    /// run: "rich again" in year 5, the house 23rd of 31 in worth and below the middle of the Reach).</summary>
+    public static int RestoredBar(World w)
+    {
+        var worths = w.Houses.Values.Where(h => !World.Outsider(h.Id) && PolitySystem.InReach(w, h.Id)).Select(h => h.Wealth).OrderBy(x => x).ToList();
+        return worths.Count == 0 ? RestoredAt : Math.Max(RestoredAt, worths[worths.Count / 2]);
+    }
     public const int SideBy = 10, SideRegard = 2;
     /// <summary>Who of the house stands behind which of two who quarrel: each of the others, the head apart, who thinks better of
     /// one than of the other by a clear margin.</summary>
