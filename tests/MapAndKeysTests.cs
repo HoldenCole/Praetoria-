@@ -132,4 +132,24 @@ public class MapAndKeysTests
         Assert.Equal(1.0, MapModes.Restless(10, true)); Assert.Equal(0.4, MapModes.Restless(40, false), 6);
         var s = w.Galaxy!.System("tessaly")!; s.Deposits["helium3"] = 2; s.Deposits["isotopes"] = 1; Assert.Equal(3, MapModes.Richness(s));
     }
+
+    [Fact]
+    public void The_prosperity_mode_says_how_grown_a_world_is_and_what_your_house_has_standing_there()
+    {
+        var w = Rings(); w.HoldingsChanged();
+        Assert.Equal(MapModes.Lean, MapModes.Grown(34)); Assert.Equal(MapModes.Middling, MapModes.Grown(35));
+        Assert.Equal(MapModes.Middling, MapModes.Grown(64)); Assert.Equal(MapModes.Thriving, MapModes.Grown(65));
+        var mine = w.Holdings.Values.First(h => h.OwnerId == "vega" && h.IsPlanet);
+        var theirs = w.Holdings.Values.First(h => h.OwnerId != "vega" && !string.IsNullOrEmpty(h.OwnerId) && h.IsPlanet);
+        mine.Prosperity = 62; mine.Buildings.Clear();
+        Assert.Equal("62, and settled there; nothing built there yet", MapModes.ProsperitySays(w, null, mine, "vega"));
+        mine.Buildings.Add("granary"); mine.Buildings.Add("forge");
+        w.BodyWorks.Add(new BodyWork { Id = "x", SystemId = mine.SystemId, Body = 1, DefId = "skimmer", BuiltBy = "vega" });
+        w.BodyWorks.Add(new BodyWork { Id = "y", SystemId = mine.SystemId, Body = 2, DefId = "skimmer", BuiltBy = "corwin" });   // not your house's
+        Assert.Equal("62, and settled there; 2 buildings and 1 work in the system standing", MapModes.ProsperitySays(w, null, mine, "vega"));
+        theirs.Prosperity = 40;   // another house's world: only how grown it is
+        Assert.Equal("40, and settled there", MapModes.ProsperitySays(w, null, theirs, "vega"));
+        var eco = new Economy(Content.Holdings); int target = eco.ProsperityTarget(w, mine);
+        Assert.Contains(target == 62 ? "and settled there" : $"settling at {target}", MapModes.ProsperitySays(w, eco, mine, "vega"));
+    }
 }

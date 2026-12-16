@@ -178,7 +178,7 @@ pulse, and lists the regions by ring with allegiance (⚜) and lawlessness (☠)
 
 ## Map modes and orders on the map
 
-Built 2026-12-05 (docs/QOL_PLAYTEST.md, items 4, 5 and 21). The console's second row holds four overlays; a button puts
+Built 2026-12-05 (docs/QOL_PLAYTEST.md, items 4, 5 and 21). The console's second row holds five overlays; a button puts
 its overlay on and the same button takes it off, and one overlay is on at a time. Each tints every world in the
 territory's own shading (row three of the sites texture, `uOver` in `js/space.js`), brings the map in to its opening
 distance if it is drawn back further, and sets a key of its colours over the console. Core says what each world is (`Presentation/MapModes.cs`).
@@ -190,6 +190,10 @@ distance if it is drawn back further, and sets a key of its colours over the con
   richer (`MapModes.Richness`); a system with none stays dark.
 - **Unrest**: how restless each held world is, quiet green to restless amber to red near revolt or in rebellion
   (`MapModes.Restless`).
+- **Prosperity** (docs/ALIVE_PLAN.md, item 5): how grown each world is, thriving green from 65, middling sand, lean brick under 35,
+  the further from the middle the stronger (`MapModes.Grown`). Its note says where the prosperity is and where it settles, and on a
+  world of your house's what stands there: the buildings on the world and the works your house has raised in its system
+  (`MapModes.ProsperitySays`).
 - **Military** (round 1 of the persona loop, J-04): sieges by their clock, hostile fleets by their hulls as your captains report
   them, the fronts (a world of yours and an enemy's a lane apart), where your fleets are in supply, and how far the helium-3 in your
   tanks and depots carries the navy at war, two lanes a year (`MapModes.Military`); the first of these that holds colours a

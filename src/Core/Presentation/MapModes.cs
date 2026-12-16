@@ -5,8 +5,8 @@ using Praetoria.Core.Galaxy;
 namespace Praetoria.Core.Presentation;
 
 /// <summary>
-/// The map's four overlays (docs/QOL_PLAYTEST.md, item 21; docs/GALAXY.md, "Map modes"): who is hostile to you, where the deposits lie,
-/// where the worlds are restless, and the war (round 1, J-04). Each colours a system's cell by what is said here, so the map, its key and its tooltips agree.
+/// The map's five overlays (docs/QOL_PLAYTEST.md, item 21; docs/GALAXY.md, "Map modes"): who is hostile to you, where the deposits lie,
+/// where the worlds are restless, how grown they are (docs/ALIVE_PLAN.md, item 5), and the war (round 1, J-04). Each colours a system's cell by what is said here, so the map, its key and its tooltips agree.
 /// </summary>
 public static class MapModes
 {
@@ -42,6 +42,34 @@ public static class MapModes
 
     /// <summary>How restless a world is for the Unrest mode, from 0 to 1: the unrest itself, out of 100, any rebellion at the top.</summary>
     public static double Restless(int unrest, bool rebellion) => rebellion ? 1 : Math.Clamp(unrest / 100.0, 0, 1);
+
+    // ---------------- the Prosperity mode (docs/ALIVE_PLAN.md, item 5: "the house's domain visible: its worlds grown, its works standing") ----------------
+
+    /// <summary>How grown a world is, for the Prosperity mode: lean under 35, thriving from 65, middling between.</summary>
+    public const string Lean = "lean", Middling = "middling", Thriving = "thriving";
+    public const int LeanUnder = 35, ThrivingFrom = 65;
+    /// <summary>The kinds in the order the key lists them.</summary>
+    public static readonly IReadOnlyList<string> GrownKinds = new[] { Thriving, Middling, Lean };
+    public static string Grown(int prosperity) => prosperity < LeanUnder ? Lean : prosperity >= ThrivingFrom ? Thriving : Middling;
+    /// <summary>A kind in words, for the key.</summary>
+    public static string SayGrown(string kind) => kind switch
+    {
+        Thriving => $"thriving: prosperity {ThrivingFrom} and more", Lean => $"lean: prosperity under {LeanUnder}", _ => "middling"
+    };
+
+    /// <summary>A world's prosperity for the mode's note: where it is and where it settles, and on a world of your house's what stands
+    /// there, the buildings on the world and the works your house has raised in its system.</summary>
+    public static string ProsperitySays(World w, Economy? econ, Holding h, string mine)
+    {
+        int target = econ?.ProsperityTarget(w, h) ?? h.Prosperity;
+        string says = target == h.Prosperity ? $"{h.Prosperity}, and settled there" : $"{h.Prosperity}, settling at {target}";
+        if (h.OwnerId != mine) return says;
+        int works = SystemWorks.In(w, h.SystemId).Count(x => x.BuiltBy == mine);
+        var stands = new List<string>();
+        if (h.Buildings.Count > 0) stands.Add(Counted.Of(h.Buildings.Count, "building"));
+        if (works > 0) stands.Add(Counted.Of(works, "work") + " in the system");
+        return says + (stands.Count == 0 ? "; nothing built there yet" : "; " + string.Join(" and ", stands) + " standing");
+    }
 
     // ---------------- the Military mode (round 1, J-04) ----------------
 

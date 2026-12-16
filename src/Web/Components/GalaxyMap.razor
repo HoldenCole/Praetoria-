@@ -716,6 +716,10 @@
                 holding = Places.Under(w, n.SystemId), dip = Dip(n.OwnerHouseId), dipSays = MapModes.Say(Dip(n.OwnerHouseId)),
                 rich = n.Deposits == null ? 0 : n.Deposits.Values.Sum(), depRich = n.Deposits ?? new Dictionary<string, int>(),
                 restless = n.OwnerHouseId == null ? 0 : MapModes.Restless(n.Unrest, n.Rebellion > 0),
+                // the Prosperity mode (docs/ALIVE_PLAN.md, item 5): how grown a world is, and on the house's own what stands there
+                grown = n.PlanetHoldingId != null && w.Holding(n.PlanetHoldingId) is { } gw ? MapModes.Grown(gw.Prosperity) : "",
+                pros = n.PlanetHoldingId != null && w.Holding(n.PlanetHoldingId) is { } pw ? pw.Prosperity : -1,
+                prosSays = n.PlanetHoldingId != null && w.Holding(n.PlanetHoldingId) is { } pw2 ? MapModes.ProsperitySays(w, G.Turn?.Economy, pw2, w.Protagonist!.HouseId) : "",
                 milK = mil.TryGetValue(n.SystemId, out var mc) ? mc.Kind : "", mil = mc?.Strength ?? 0, milSays = mc?.Says ?? "" };
         }).ToList();
         var lanes = GalaxyProjection.Lanes(w).Select(l =>
