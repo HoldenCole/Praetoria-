@@ -700,7 +700,7 @@ public static class Questions
                 stakes.Add(new StakeItem("suit", "marriage", 1, "Courts", $"{First(c)} courts {beloved.Name}, with your blessing", true, PersonId: beloved.Id));
                 uint said = 2166136261; foreach (char ch in c.Id + ":love:" + beloved.Id) said = (said ^ ch) * 16777619;
                 var bh = w.House(beloved.HouseId);
-                asks = $" {beloved.Name} is {beloved.Age}{(bh != null ? $", of {bh.Name}, whose head thinks {Counted.Figure(Opinion.HouseOfYou(w, bh))} of you" : "")}. " + (said % 4) switch
+                asks = $" {First(beloved)} is {beloved.Age}{(bh != null ? $", and the head of {bh.Name} thinks {Counted.Figure(Opinion.HouseOfYou(w, bh))} of you" : "")}. " + (said % 4) switch
                 {
                     0 => $"“I know what a match is for,” {First(c)} says. “I am asking for this one anyway.”",
                     1 => $"“You need not find me anyone,” {First(c)} says. “I have found {Him(beloved)}.”",
