@@ -453,13 +453,13 @@ public class DocketTests
         {
             var b = Against(w, mine, them, judge, weight); var (odds, why) = LadderSystem.SuitOdds(w, b, mine.Id);
             Assert.Equal(chance, LadderSystem.ReadChance(b)); Assert.Equal(chance, odds); Assert.Equal(100 - chance, LadderSystem.SuitOdds(w, b, them.Id).chance);
-            Assert.Equal("upright, and " + (weight == LadderSystem.Doubtful ? "brings the two houses to terms as the law leans" : "rules on the law") + ": " + LadderSystem.ReadSays(b), why);
+            Assert.Equal("upright, and " + (weight == LadderSystem.Doubtful ? "brings the two houses to terms as the law leans" : "rules on the law") + ", though " + LadderSystem.ReadSays(b), why);
         }
         // a loyal praetor finds for the house his own thinks the better of three times in four, and otherwise rules on the law
         judge.NatureTraits.Clear(); judge.NatureTraits.Add("Loyal");
         var c = Against(w, mine, them, judge); var (loyal, loyalWhy) = LadderSystem.SuitOdds(w, c, mine.Id);
-        Assert.StartsWith("partial three times in four: finds for ", loyalWhy); Assert.EndsWith(", and otherwise rules on the law: " + LadderSystem.ReadSays(c), loyalWhy);
-        Assert.Equal(loyalWhy.Contains("finds for your house") ? (75 * 100 + 25 * 75) / 100 : 25 * 75 / 100, loyal);
+        Assert.StartsWith("partial three times in four to ", loyalWhy); Assert.EndsWith(", and otherwise rules on the law, though " + LadderSystem.ReadSays(c), loyalWhy);
+        Assert.Equal(loyalWhy.Contains("in four to your house,") ? (75 * 100 + 25 * 75) / 100 : 25 * 75 / 100, loyal);
         Assert.InRange(loyal, 1, 99);
         // one partial one time in three is said as such, never as "the praetor is rules on the law, or for a friend"
         judge.NatureTraits.Clear(); judge.NatureTraits.Add("Proud");
@@ -467,7 +467,7 @@ public class DocketTests
         {
             Hate(w, them, w.House(judge.HouseId)!, friendly ? -50 : 50);
             string says = LadderSystem.SuitOdds(w, c, mine.Id).why;
-            Assert.StartsWith("partial one time in three: finds for ", says); Assert.DoesNotContain("either is the same house", says); Assert.DoesNotContain("praetor is rules", says);
+            Assert.StartsWith("partial one time in three to ", says); Assert.DoesNotContain("either is the same house", says); Assert.DoesNotContain("praetor is rules", says);
         }
     }
 
@@ -519,5 +519,21 @@ public class DocketTests
         judge.NatureTraits.Clear(); judge.NatureTraits.Add("Ruthless"); them.Treasury.Credits = mine.Treasury.Credits + 500;
         int theirs = 100 - LadderSystem.SuitOdds(w, b, mine.Id).chance; Assert.True(theirs >= 50);
         Assert.Equal($"{them.Name} would rather be heard than pay, and as it stands {SchemeSystem.In100(theirs)} that it goes {them.Name}'s way. The law leans with you, but the praetor is {LadderSystem.SuitOdds(w, b, mine.Id).why}", LadderSystem.SettleRefusal(w, me, b));
+    }
+
+    [Fact]
+    public void A_suit_says_which_side_is_the_better_friend_to_a_praetor_who_is_neither_upright_nor_for_sale()
+    {
+        var (_, w, _, mine, _, them, judge) = Quarrel("Proud");
+        var b = Against(w, mine, them, judge); var bench = w.House(judge.HouseId)!;
+        Hate(w, them, bench, 50); Hate(w, mine, bench, -10);
+        Assert.Equal($", though {them.Name} is the better friend to {bench.Name}", LadderSystem.LeansSays(w, b, mine.Id));
+        Assert.Contains($"partial one time in three to {them.Name}, the better friend to {bench.Name}, and otherwise", LadderSystem.SuitOdds(w, b, mine.Id).why);
+        Hate(w, mine, bench, 60);
+        Assert.Equal($", and your house is the better friend to {bench.Name}", LadderSystem.LeansSays(w, b, mine.Id));
+        Hate(w, them, bench, 60);
+        Assert.Equal("", LadderSystem.LeansSays(w, b, mine.Id));   // alike with the bench: nothing to say
+        judge.NatureTraits.Clear(); judge.NatureTraits.Add("Just"); Hate(w, them, bench, 50);
+        Assert.Equal("", LadderSystem.LeansSays(w, b, mine.Id));   // an upright praetor leans to nobody
     }
 }

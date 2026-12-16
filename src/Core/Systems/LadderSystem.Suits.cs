@@ -296,6 +296,19 @@ public static partial class LadderSystem
     }
 
     // ---------------- the odds of a suit, and what the house may do for its side (the persona loop, round 3) ----------------
+    /// <summary>Which side is the better friend to the praetor's own house (FriendOf), for the suit as it is first told, where a praetor
+    /// neither upright nor for sale (and neither bought nor tied to a side) will lean to it: ", though House Brannock is the better friend to
+    /// House Marrow". "" otherwise, or where the two stand alike with the bench (the Circling Heir playthrough, 2026-12-16: the suit said only
+    /// "neither upright nor for sale", and the odds of 78 in 100 against the house came out only in a refusal).</summary>
+    public static string LeansSays(World w, OfficeBusiness b, string houseId)
+    {
+        if (JudgeOf(w, b) is not { } judge || NatureOf(judge) != "neither upright nor for sale" || BoughtWinner(w, b, judge) != null || TieWinner(w, b, judge) != null) return "";
+        var bench = w.House(judge.HouseId); if (bench == null) return "";
+        int a = Regard(w, w.House(b.HouseA), bench), c = Regard(w, w.House(b.HouseB), bench); if (a == c) return "";
+        string friend = a > c ? b.HouseA : b.HouseB;
+        return friend == houseId ? $", and your house is the better friend to {bench.Name}" : $", though {w.House(friend)?.Name} is the better friend to {bench.Name}";
+    }
+
 
     /// <summary>The chance in a hundred that a suit goes the house's way at its hearing (found for it, or terms that pay it), and the
     /// praetor's part in it, as the hearing reckons it (<see cref="Inclination"/>, <see cref="HearHeld"/>): the upright rule on the law; a
@@ -312,7 +325,8 @@ public static partial class LadderSystem
         int law = LawChance(w, b, houseId, right); bool held = right == houseId && SuitPleading(w, b, houseId) >= AdvocateHolds;
         // what a praetor who goes by the law does with it, and how surely it is read the way it leans (the playtest of 2026-12, W2: "the
         // praetor is rules on the law, or for a friend, and either is the same house"), and what the house's pleading does to the reading
-        string rules = (WeightOf(b) == Doubtful ? "brings the two houses to terms as the law leans" : "rules on the law") + ": " + ReadSays(b) + PleadShiftSays(w, b, houseId);
+        // "rules on the law, though even plain law is read the other way", not a second colon after the first (the Circling Heir playthrough)
+        string rules = (WeightOf(b) == Doubtful ? "brings the two houses to terms as the law leans" : "rules on the law") + ", though " + ReadSays(b) + PleadShiftSays(w, b, houseId);
         string kept = "kept to the law by your pleader, and " + rules;
         if (BoughtWinner(w, b, judge) is { } buyer) return (buyer == houseId ? 100 : 0, buyer == houseId ? "in your pocket, and finds for your house" : $"bought by {w.House(buyer)?.Name}, and finds for it");
         if (NatureOf(judge) == "upright") return (law, "upright, and " + rules);
@@ -339,7 +353,7 @@ public static partial class LadderSystem
         string friend = FriendOf(w, b, bench); int favour = held ? law : friend == houseId ? 100 : 0;
         int chance = (friendOdds * favour + (100 - friendOdds) * law) / 100;
         return (chance, held ? kept
-            : $"{(partial ? "partial three times in four" : "partial one time in three")}: finds for {(friend == houseId ? "your house" : w.House(friend)?.Name)}, which {bench?.Name ?? "the praetor's house"} thinks the better of, and otherwise {rules}");
+            : $"{(partial ? "partial three times in four" : "partial one time in three")} to {(friend == houseId ? "your house" : w.House(friend)?.Name)}, the better friend to {bench?.Name ?? "the praetor's house"}, and otherwise {rules}");   // the friend is the house that thinks the better of the bench (FriendOf), and is said so
     }
 
     // ---------------- the reading of the law at a hearing (the playtest of 2026-12, I2 and D1) ----------------

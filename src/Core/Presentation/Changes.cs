@@ -30,6 +30,9 @@ public static class Changes
         internal readonly HashSet<string> Claims = new(StringComparer.Ordinal), Enemies = new(StringComparer.Ordinal), Worlds = new(StringComparer.Ordinal),
             Provinces = new(StringComparer.Ordinal), People = new(StringComparer.Ordinal), Weddings = new(StringComparer.Ordinal);
         internal readonly Dictionary<string, int> Estates = new(StringComparer.Ordinal), Regard = new(StringComparer.Ordinal);
+        /// <summary>Each other house's legitimacy: what an answer that shames a house moves (the Circling Heir playthrough, 2026-12-16:
+        /// "−2 House Thalen's legitimacy" on the choice, and not in what came of it).</summary>
+        internal readonly Dictionary<string, int> Theirs = new(StringComparer.Ordinal);
         /// <summary>What one of the house thinks of another of it, neither the head ("from|to"), and the warmth
         /// of each marriage of the house ("a|b"): what a scene says moves when it says "Kael is glad" (the persona playtest, round 2, M-19).</summary>
         internal readonly Dictionary<string, int> Between = new(StringComparer.Ordinal), Warmth = new(StringComparer.Ordinal);
@@ -70,6 +73,7 @@ public static class Changes
         if (content != null) foreach (var e in content.Policies.Estates) p.Estates[e.Id] = PolicySystem.Approval(w, house.Id, e.Id);
         p.Trust = LadderSystem.Trust(w);
         foreach (var r in w.Relationships) if (r.ToId == me.Id && r.FromId != me.Id) p.Regard[r.FromId] = r.Disposition;
+        foreach (var (id, h) in w.Houses) if (id != house.Id) p.Theirs[id] = h.Legitimacy;
         foreach (var r in w.Relationships) if (Between(w, house.Id, me.Id, r)) p.Between[r.FromId + "|" + r.ToId] = r.Disposition;
         foreach (var m in w.Marriages) if (w.Char(m.A)?.HouseId == house.Id || w.Char(m.B)?.HouseId == house.Id) p.Warmth[m.A + "|" + m.B] = m.Warmth;
         foreach (var f in w.Fleets.Values) if (f.OwnerId == house.Id) p.Loyalty[f.Id] = f.Loyalty;
@@ -88,11 +92,14 @@ public static class Changes
             // the reports' own bookkeeping (when each was last drawn, which were seen) is not a mark any rule acts on
             long sig = 0;
             foreach (var f in w.WorldFlags) if (!f.StartsWith("evt:", StringComparison.Ordinal)) sig ^= Fnv(f);
-            foreach (var (k, v) in w.WorldCounters) if (!k.StartsWith("evt:", StringComparison.Ordinal)) sig ^= Fnv(k) * 7 + v;
+            foreach (var (k, v) in w.WorldCounters) if (!k.StartsWith("evt:", StringComparison.Ordinal) && !Kept.Contains(k)) sig ^= Fnv(k) * 7 + v;
             foreach (var c in w.Characters.Values) { if (!c.Alive) continue; foreach (var f in c.Flags) sig ^= Fnv(c.Id) * 3 + Fnv(f); }
             return sig;
         }
     }
+    /// <summary>Counters that only count the reports themselves, which nothing acts on at the year's turn (the Circling Heir playthrough,
+    /// 2026-12-16: an envoy sent on with nothing done was told "what it does comes at the year's end", for the count of the Reach's past met).</summary>
+    private static readonly HashSet<string> Kept = new(StringComparer.Ordinal) { Lore.SeenKey };
     private static long Fnv(string s) { unchecked { ulong h = 14695981039346656037UL; foreach (char ch in s) { h ^= ch; h *= 1099511628211UL; } return (long)h; } }
 
     /// <summary>What the chronicle has written since the picture was taken, each line once, at most <paramref name="max"/>.</summary>
@@ -127,6 +134,12 @@ public static class Changes
         long dp = me.Purse - b.Purse;
         if (dp != 0) { string fig = (dp > 0 ? "+" : "−") + Money.Show(Math.Abs(dp)); items.Add(new StakeItem("purse", "coins-pile", (int)Math.Clamp(dp, int.MinValue, int.MaxValue), fig, fig + " credits in your own purse", dp > 0, Money.Show(b.Purse), Money.Show(me.Purse))); }
         if (house.Legitimacy != b.Legitimacy) { int d = house.Legitimacy - b.Legitimacy; items.Add(new StakeItem("legitimacy", "legitimacy", d, Sign(d), "Legitimacy " + Sign(d), d > 0, b.Legitimacy.ToString(CultureInfo.InvariantCulture), house.Legitimacy.ToString(CultureInfo.InvariantCulture))); }
+        foreach (var (id, was) in b.Theirs.OrderBy(kv => kv.Key, StringComparer.Ordinal))
+        {
+            if (w.House(id) is not { } them || them.Legitimacy == was) continue;
+            int d = them.Legitimacy - was;   // named as theirs, and good for you when it falls, as the choice's own chip has it
+            items.Add(new StakeItem("legitimacy:" + id, "legitimacy", d, Sign(d), $"{them.Name}'s legitimacy {Sign(d)}", d < 0, was.ToString(CultureInfo.InvariantCulture), them.Legitimacy.ToString(CultureInfo.InvariantCulture)));
+        }
         if (me.Stress != b.Stress) { int d = me.Stress - b.Stress; items.Add(new StakeItem("stress", "brain", d, Sign(d), "Strain " + Sign(d), d < 0, b.Stress.ToString(CultureInfo.InvariantCulture), me.Stress.ToString(CultureInfo.InvariantCulture))); }
         if (me.Health != b.Health) { int d = me.Health - b.Health; items.Add(new StakeItem("health", "heart-organ", d, Sign(d), "Health " + Sign(d), d > 0, b.Health.ToString(CultureInfo.InvariantCulture), me.Health.ToString(CultureInfo.InvariantCulture))); }
         foreach (var k in me.Skills.Keys.Union(b.Skills.Keys).OrderBy(k => k, StringComparer.Ordinal))

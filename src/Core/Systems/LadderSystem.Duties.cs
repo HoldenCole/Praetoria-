@@ -264,7 +264,10 @@ public static partial class LadderSystem
         return b.Kind switch
         {
             Hearing => HearingSays(w, policy, b),   // a case, a telling and the gallery (LadderSystem.Hearing.cs; the persona loop, round 3)
-            Appeal => $"{AppealSide(w, b, b.HouseA, a)} appeals against the ruling {w.Char(b.SubjectId)?.Name ?? "a praetor"} gave for {AppealSide(w, b, b.HouseB, bn)} last year. On the plain reading of the law, {a} was in the right.",
+            // what the case was, and what turned on it (the Circling Heir playthrough, 2026-12-16: the appeal named two houses and a praetor, and
+            // never said what the quarrel had been about)
+            Appeal => $"{AppealSide(w, b, b.HouseA, a)} appeals against the ruling {w.Char(b.SubjectId)?.Name ?? "a praetor"} gave for {AppealSide(w, b, b.HouseB, bn)} last year, over {MatterOf(b)}, with {Money.Credits(StakeOf(b))} on it. "
+                      + $"On the plain reading of the law, {a} was in the right.",
             Charge => ChargeSays(w, b),
             Desk => b.Matter == HighDesk ? "The returns of the house's region cross your desk, and behind them the governors' own, bound in grey: what each world was assessed, what came in, and what each governor says became of the rest. A Governor answers for a region. You answer for the Governors."
                 : "The year's returns from the house's region cross your desk. How they are assessed, and how hard they are collected, is the administration's to say, and this year the administration is you.",

@@ -206,8 +206,9 @@ public static partial class YearMoments
             var theirs = w.House(foe.HouseId); string of = theirs != null ? " of " + theirs.Name : "";
             int regard = w.GetRelationship(foe.Id, head.Id)?.Disposition ?? 0;
             var next = theirs != null ? Economy.HeadOf(w, theirs) : null;
-            string after = next != null && theirs != null && theirs.HeadId == foe.Id || (next != null && theirs != null && next.Id != foe.Id && w.Wars.Any(x => x.Between(theirs.Id, head.HouseId)))
-                ? $" {next!.Name} leads {theirs!.Name} now." : "";
+            bool headed = theirs != null && (theirs.HeadId == foe.Id || w.WorldCounters.ContainsKey(ChiefFoeHeadedPrefix + foe.Id));
+            string after = next != null && theirs != null && next.Id != foe.Id && (headed || w.Wars.Any(x => x.Between(theirs.Id, head.HouseId)))
+                ? $" {next.Name} leads {theirs.Name} now." : "";
             string grudge = DiedGrudge(w, foe, head), reason = DiedWhy(w, foe, head);   // as kept when they died: the regard book lets the notes of the dead go
             list.Add(new Moment(Enemy, "enemy:" + foe.Id, EnemyDies, "Enemy gone", $"{foe.Name} is dead",
                 $"{foe.Name}{of} died at {foe.Age}.{(regard < 0 ? $" {Cap(He(foe))} thought of you at {Counted.Figure(regard)} to the end." : "")}{after}", "Let it pass", "candle-light",
@@ -233,10 +234,23 @@ public static partial class YearMoments
         int theirs = w.GetRelationship(dead.Id, p.Id)?.Disposition ?? 0;
         bool old = p.Life != null && p.Life.Enemies.TryGetValue(dead.Id, out int hated) && w.Turn - hated >= LifeSystem.OldTieYears;
         bool worst = theirs <= ChiefFoeAt && !w.Relationships.Any(r => r.ToId == p.Id && r.FromId != dead.Id && r.Disposition < theirs && w.Char(r.FromId) is { Alive: true } x && x.HouseId != p.HouseId);
-        if (atWar || worst || old) w.WorldCounters[ChiefFoeDiedPrefix + dead.Id] = w.YearOfRecord;   // the year it is told in, a death as the year turns the year that ended's (B-02)
+        // the head of a house who hated the head is an enemy whose death is a card, though somebody else hated the head more (the Circling
+        // Heir playthrough, 2026-12-16: Rowena Thalen, head of House Thalen and "your chief enemy" for years, at −47, died in a line of The
+        // people, because a cousin who had gone over to her house stood at −86)
+        bool heads = w.House(dead.HouseId) is { } dh && (dh.HeadId == dead.Id || dh.HeadId.Length == 0 && !w.LivingCharacters().Any(c => c.Id != dead.Id && c.HouseId == dh.Id && c.Age > dead.Age));
+        bool houseFoe = heads && theirs <= HouseFoeAt;
+        if (atWar || worst || old || houseFoe)
+        {
+            w.WorldCounters[ChiefFoeDiedPrefix + dead.Id] = w.YearOfRecord;   // the year it is told in, a death as the year turns the year that ended's (B-02)
+            if (heads) w.WorldCounters[ChiefFoeHeadedPrefix + dead.Id] = w.YearOfRecord;   // so the card can say who leads the house now, once it is somebody else
+        }
     }
     /// <summary>A chief enemy thinks this ill of the head, or worse.</summary>
     public const int ChiefFoeAt = -20;
+    /// <summary>The head of a house who thinks this ill of the head is an enemy whose death is a card, whoever thinks worse.</summary>
+    public const int HouseFoeAt = -40;
+    /// <summary>The key under which an enemy who headed their house is kept, with the year of the death.</summary>
+    public const string ChiefFoeHeadedPrefix = "chief_foe_headed:";
 
     // ---------------- your ambition won ----------------
 
@@ -316,7 +330,7 @@ public static partial class YearMoments
             w.WorldCounters[BeforeKey(g.Key)] = before; w.WorldCounters[SeenKey(g.Key)] = before + g.Count();
         }
         // an enemy's death is kept only for the year it is told in
-        foreach (var key in w.WorldCounters.Where(kv => kv.Key.StartsWith(ChiefFoeDiedPrefix, StringComparison.Ordinal) && kv.Value < w.Turn - 2).Select(kv => kv.Key).ToList())
+        foreach (var key in w.WorldCounters.Where(kv => (kv.Key.StartsWith(ChiefFoeDiedPrefix, StringComparison.Ordinal) || kv.Key.StartsWith(ChiefFoeHeadedPrefix, StringComparison.Ordinal)) && kv.Value < w.Turn - 2).Select(kv => kv.Key).ToList())
             w.WorldCounters.Remove(key);
         LetGoDeaths(w);
     }

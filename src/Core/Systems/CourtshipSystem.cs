@@ -390,13 +390,18 @@ public static class CourtshipSystem
 
     /// <summary>The courtship a wedding ends, as the chronicle remembers it (round 3: "the wedding chronicle line lists the dowry like a
     /// receipt"): how long the suit ran, or that the two were promised as children, and whose suit it beat. "" where there was no suit.</summary>
+    /// <summary>The year a suit was first heard of: a suit for a hand of the player's house is asked as the year ends (the houses make their
+    /// matches then), and heard in the year that follows, so "a year after he first asked" was said of a suit asked for and taken in the
+    /// one year the player knew of it (the Circling Heir playthrough, 2026-12-16).</summary>
+    public static int HeardIn(Courtship c) => c.Incoming ? c.Since + 1 : c.Since;
+
     /// <summary>A suit the head made for one of the house: not their own choosing, nor another house's suit for them.</summary>
     public static bool ArrangedByHead(Courtship c) => !c.Own && !c.Incoming;
     public static string CourtedSays(World w, Character a, Character b)
     {
         var c = w.Courtships.Where(x => x.SuitorId == a.Id && x.TargetId == b.Id || x.SuitorId == b.Id && x.TargetId == a.Id).OrderBy(x => x.Since).FirstOrDefault();
         if (c == null || w.Char(c.SuitorId) is not { } s) return "";
-        int years = Math.Max(0, w.Turn - c.Since);
+        int years = Math.Max(0, w.Turn - HeardIn(c));
         // the one who asked is one of the two the line has just named: "she", not the name a third time (the Academy playthrough, 2026-12-16)
         string asker = (s.Id == a.Id || s.Id == b.Id) && Pronoun.He(s) != "they" ? Pronoun.He(s) : s.Name;
         // a match the head arranged was sought by the head, not asked for by the one who weds (dynast I10: "two years after Oren first
@@ -933,7 +938,7 @@ public static class CourtshipSystem
         string courted = log ? CourtedSays(w, a, b) : "";   // the courtship the wedding ends, before its suits go (round 3)
         bool slow = w.Courtships.Where(x => x.SuitorId == a.Id && x.TargetId == b.Id || x.SuitorId == b.Id && x.TargetId == a.Id).Select(x => w.Turn - x.Since).DefaultIfEmpty(0).Max() >= 2;
         if (ourWedding && w.Courtships.Where(x => x.SuitorId == a.Id && x.TargetId == b.Id || x.SuitorId == b.Id && x.TargetId == a.Id).OrderBy(x => x.Since).FirstOrDefault() is { } suit)
-            w.Facts[CourtedFact + m.A + ":" + m.B] = $"{suit.Since}|{suit.SuitorId}|{(suit.Betrothed ? 1 : 0)}|{Presentation.SuitScenes.Keep(suit.Acts)}|{suit.RivalId}|{(ArrangedByHead(suit) ? 1 : 0)}";   // for the wedding's card, with what the suit did (round 3) and whether the head arranged it (dynast I10)
+            w.Facts[CourtedFact + m.A + ":" + m.B] = $"{HeardIn(suit)}|{suit.SuitorId}|{(suit.Betrothed ? 1 : 0)}|{Presentation.SuitScenes.Keep(suit.Acts)}|{suit.RivalId}|{(ArrangedByHead(suit) ? 1 : 0)}";   // for the wedding's card, with what the suit did (round 3) and whether the head arranged it (dynast I10)
         // every other suit for either hand is over
         w.Courtships.RemoveAll(c => c.SuitorId == a.Id || c.SuitorId == b.Id || c.TargetId == a.Id || c.TargetId == b.Id);
         foreach (var c in w.Courtships.Where(c => c.RivalId == a.Id || c.RivalId == b.Id)) { c.RivalId = ""; c.RivalStanding = 0; }
@@ -1040,7 +1045,7 @@ public static class CourtshipSystem
             {
                 int n = w.Counter("courtships") + 1; w.WorldCounters["courtships"] = n;
                 var suit = new Courtship { Id = "court_" + n, SuitorId = s.Id, TargetId = t.Id, Incoming = true, Since = w.Turn, Favour = StartFavour(w, s, t), Consent = 100 };
-                SetDowry(w, suit); w.Courtships.Add(suit);
+                SetDowry(w, suit); w.Courtships.Add(suit); Presentation.Questions.TellSuit(w, suit);   // told in the telling least lately read
                 w.Log(refused > 0 ? $"{s.Name} of {w.House(s.HouseId)?.Name} asks again for the hand of {t.Name}, refused {Counted.Years(w.Turn - refused)} ago. The head of the house must answer."
                     : $"{s.Name} of {w.House(s.HouseId)?.Name} asks for the hand of {t.Name}. The head of the house must answer.");
                 // the head's own hand: an alert as well as the question, so it is seen before it lapses

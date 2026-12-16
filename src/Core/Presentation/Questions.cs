@@ -228,10 +228,10 @@ public static class Questions
                     new QuestionAnswer("expose", $"Lay it before the Senate, witness and all, and let {oh.Name} answer", expose, expose.Refusal(ctx), new[] { PoolCost(w, me, Pool.Influence, SchemeSystem.ExposeInfluence), TheirLegitimacy(oh, -SchemeSystem.ExposeLegitimacy), Regard(w, owner, me, -SchemeSystem.TracedRegard / 2) },
                         $"{oh.Name} loses {SchemeSystem.ExposeLegitimacy} legitimacy, and the chamber leans a little away from its motions until the end of year {w.Turn + SchemeSystem.ExposeYears}. {owner.Name} thinks the worse of you for it."),
                     new QuestionAnswer("buy", "Pay the witness, say nothing, and let it end quietly", buy, buy.Refusal(ctx), new[] { Credits(house, -SchemeSystem.BuyCredits),
-                        new StakeItem("bought", "padlock", SchemeSystem.BoughtYears, Counted.Years(SchemeSystem.BoughtYears), $"No agents of {oh.Name} on your house for {Counted.Years(SchemeSystem.BoughtYears)}", true) },   // what the money buys, on a chip (round 4, the veteran, D8: "−500 with nothing gained")
+                        new StakeItem("bought", "padlock", SchemeSystem.BoughtYears, "left alone " + Counted.Years(SchemeSystem.BoughtYears), $"No agents of {oh.Name} on your house for {Counted.Years(SchemeSystem.BoughtYears)}", true) },   // what the money buys, on a chip (round 4, the veteran, D8: "−500 with nothing gained")
                         $"Nothing is said, and it ends{(f.DeedId.Length > 0 ? ": what they dug up is struck from the record" : "")}. {owner.Name} sets no agents on your house until the end of year {w.Turn + SchemeSystem.BoughtYears}."),
                     new QuestionAnswer("kind", $"Send your own agents after {owner.Name}, and answer in kind", inKind, inKind.Refusal(ctx), new[] { PoolCost(w, me, Pool.Agents, SchemeSystem.AgentCost),
-                        new StakeItem("works", "knife", works, SchemeSystem.In100(works), $"That it works on {owner.Name}", true), new StakeItem("traced", "alert", traced, SchemeSystem.In100(traced), "That it is traced to you", false) },   // what the agent is sent for, on chips (round 4, the politician, C10: "only −1 agent")
+                        new StakeItem("works", "knife", works, "works " + SchemeSystem.In100(works), $"That it works on {owner.Name}", true), new StakeItem("traced", "alert", traced, "traced " + SchemeSystem.In100(traced), "That it is traced to you", false) },   // each chip says what its odds are of, not "43 in 100 55 in 100" side by side (the Circling Heir playthrough)   // what the agent is sent for, on chips (round 4, the politician, C10: "only −1 agent")
                         $"Your agents on {owner.Name}: {SchemeSystem.Name(kind).ToLowerInvariant()}. {SchemeSystem.In100(works)} that it works; {SchemeSystem.In100(traced)} that it is traced to you."),
                     new QuestionAnswer("known", $"Let {owner.Name} know you know, and leave it there", known, known.Refusal(ctx), new[] { Regard(w, owner, me, SchemeSystem.KnownRegard) },
                         $"Free. {owner.Name} thinks the worse of you, and until the end of year {w.Turn + SchemeSystem.KnownYears} the next scheme of {oh.Name} against yours is {SchemeSystem.KnownFound} in 100 likelier found each year."),
@@ -463,7 +463,7 @@ public static class Questions
                 list.Add(new Question
                 {
                     Key = Suit + ":" + b.Id, Kind = Suit, Title = "A Suit Against the House", Scene = "court", Due = b.Turn + 1,
-                    Body = SuitOpens(w, b.Id, otherName, e.Over, Money.Credits(stake)) + SuitSigned(w, me, plaintiff) + SuitBefore(w, e.OtherId, house.Id) + $" {e.Judge}, praetor, hears it {e.Heard}{(e.JudgeIs.Length > 0 ? ", and is " + e.JudgeIs : "")}.{JudgeTie(w, me, LadderSystem.JudgeOf(w, b))}\n{e.Law} "
+                    Body = SuitOpens(w, b.Id, otherName, e.Over, Money.Credits(stake)) + SuitSigned(w, me, plaintiff) + SuitBefore(w, e.OtherId, house.Id) + $" {e.Judge}, praetor, hears it {e.Heard}{(e.JudgeIs.Length > 0 ? ", and is " + e.JudgeIs : "")}{LadderSystem.LeansSays(w, b, house.Id)}.{JudgeTie(w, me, LadderSystem.JudgeOf(w, b))}\n{e.Law} "
                          + LadderSystem.RuledSays(w, b, house.Id),
                     // what it concerns is the matter and its stake; who pleads goes on a line of its own (the persona playtest, B-19)
                     Facts = $"The matter: {e.Over}, with {Money.Credits(stake)} on it, brought by {otherName}.\nWho pleads: nobody of your house yet. Pleading costs {LadderSystem.PleadInfluence} influence, and goes by law and oratory.",
@@ -603,8 +603,8 @@ public static class Questions
         string standing = sh == null ? "" : ThroneSystem.Emperor(w)?.Id == sh.Id ? $"{house} holds the throne{(Economy.HeadOf(w, sh)?.Id == suitor.Id ? ", and the hand is the sovereign's own" : "")}." : sh.Legitimacy >= 70 ? $"{house} is {Counted.A(Progression.Title.StyleOf(sh.Title, w.Era))} house whose name nobody questions."
             : sh.Legitimacy >= 40 ? $"{house} is {Counted.A(Progression.Title.StyleOf(sh.Title, w.Era))} house of fair standing." : $"{house} is {Counted.A(Progression.Title.StyleOf(sh.Title, w.Era))} house whose name has seen better years.";
         var head = sh != null ? Economy.HeadOf(w, sh) : null; string kinFirst = First(kin);
-        uint h = 2166136261; foreach (char ch in s.Id) h = (h ^ ch) * 16777619;
-        int telling = head != null && head.Id != suitor.Id ? (int)(h % 3) : (int)(h % 2) + 1;
+        bool headAsks = head != null && head.Id != suitor.Id;
+        int telling = w.WorldCounters.TryGetValue(SuitToldKey + s.Id, out int kept) && kept >= 0 && kept < SuitTellings && (headAsks || !HeadTold(kept)) ? kept : SuitTellingByHash(s.Id, headAsks);
         // the head who speaks is named in full where the first name is the suitor's or the one asked for (the playthrough: "“Orrin talks of
         // Livia more than is quite proper,” Livia says", House Harker's head and your sister both Livia)
         string speaker = head == null ? "" : head.Name.Split(' ')[0] is var hf && (hf == first || hf == kinFirst) ? head.Name : hf;
@@ -616,9 +616,42 @@ public static class Questions
             1 => $"A letter comes under {Counted.Whose(house)} seal, in {Pronoun.His(suitor)} own hand: {named} asks for {whose}. "
                  + (you ? "“I am told I should not write this myself,” it says. “I am writing it anyway.” " : $"“I know it is you I must ask, and not {kinFirst},” it says. “So I am asking.” ")
                  + $"{standing} The letter is folded small, as if it had been carried about for some days first.",
-            _ => $"{Counted.Whose(house)} envoy has brought a portrait of {named} in a travelling case, and sets it on the table facing you. "
+            2 => $"{Counted.Whose(house)} envoy has brought a portrait of {named} in a travelling case, and sets it on the table facing you. "
                  + $"“The house asks for {whose},” the envoy says, “and would count it an honour.” It sounds like a sentence that has been said at other doors. {standing}",
+            // three more, and each suit told in the telling least lately read (the Circling Heir playthrough, 2026-12-16: five suits in seven
+            // years, three of them the head at the door, word for word)
+            3 => $"{Counted.Whose(house)} steward calls with a list of the house's holdings, very neatly copied, and comes to the point only at the end of it: {head!.Name} asks for {whose} for {(tie.Length > 0 ? named : suitor.Name + ",")} who is {suitor.Age}. "
+                 + $"“{first} has been told {Pronoun.He(suitor)} may hope,” the steward says. “I trust I was not premature.” {standing}",
+            4 => $"{named} finds you in the crowd after a sitting, walks out beside you, and asks for {whose} before you reach the street. "
+                 + (you ? $"“I thought it better said to your face,” {Pronoun.He(suitor)} says. “I am told it is not done. I am told a great many things.” " : $"“I would rather you heard it from me than from somebody at dinner,” {Pronoun.He(suitor)} says. ")
+                 + standing,
+            _ => $"A note from {house}, three lines long, in a clerk's hand: the house asks for {whose} for {suitor.Name}, and names a day it will call for the answer. "
+                 + $"Nothing in it says what {first} thinks of {(you ? "you" : kinFirst)}. {standing} “Short,” your steward says, filing it. “They are very sure, or not at all.”",
         };
+    }
+
+    /// <summary>The tellings of a suit for a hand; 0 and 3 are told by the suitor's head, and need one who is not the suitor.</summary>
+    public const int SuitTellings = 6;
+    private const string SuitToldKey = "suit_telling:", SuitLastToldKey = "suit_told:", SuitToldCount = "suits_told";
+    private static bool HeadTold(int telling) => telling is 0 or 3;
+    private static int SuitTellingByHash(string id, bool headAsks)
+    {
+        uint h = 2166136261; foreach (char ch in id) h = (h ^ ch) * 16777619;
+        int[] open = headAsks ? new[] { 0, 1, 2, 3, 4, 5 } : new[] { 1, 2, 4, 5 };
+        return open[(int)(h % (uint)open.Length)];
+    }
+    /// <summary>Choose a suit's telling as it is asked, and keep it: the one least lately told to the house, by a hash among those.</summary>
+    public static void TellSuit(World w, Courtship s)
+    {
+        if (w.Char(s.SuitorId) is not { } suitor) return;
+        bool headAsks = w.House(suitor.HouseId) is { } sh && Economy.HeadOf(w, sh) is { } head && head.Id != suitor.Id;
+        var open = Enumerable.Range(0, SuitTellings).Where(t => headAsks || !HeadTold(t)).ToList();
+        int Last(int t) => w.WorldCounters.TryGetValue(SuitLastToldKey + t, out int n) ? n : 0;
+        int least = open.Min(Last); var fresh = open.Where(t => Last(t) == least).ToList();
+        uint h = 2166136261; foreach (char ch in s.Id) h = (h ^ ch) * 16777619;
+        int telling = fresh[(int)(h % (uint)fresh.Count)];
+        int seq = w.Counter(SuitToldCount) + 1; w.WorldCounters[SuitToldCount] = seq;
+        w.WorldCounters[SuitLastToldKey + telling] = seq; w.WorldCounters[SuitToldKey + s.Id] = telling;
     }
 
     /// <summary>Leave to marry given on each of the three dowries, as the courtship offers them (the persona playtest, round 1, I-09: "the

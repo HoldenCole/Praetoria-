@@ -140,11 +140,11 @@ public static partial class LadderSystem
     public static int TellingOf(OfficeBusiness b) => b.Telling >= 0 && b.Telling < Tellings ? b.Telling : (int)(Hash(b.Id + ":telling") % 3);
 
     /// <summary>The tellings of a hearing.</summary>
-    public const int Tellings = 6;
+    public const int Tellings = 12;
     /// <summary>Years before the house's bench is given a case it has heard, while another is left: in a judge's life, never.</summary>
     public const int CaseRestYears = 30;
     /// <summary>Years before a telling tells the house's bench a case again, while another is left.</summary>
-    public const int TellingRestYears = 4;
+    public const int TellingRestYears = 8;
     private const string HeardCaseKey = "heard_case:", ToldHearingKey = "hearing_told:";
 
     /// <summary>A case and a telling for a hearing before one of the house's judges, from <paramref name="estates"/>: one the house's bench
@@ -174,7 +174,7 @@ public static partial class LadderSystem
         return (k.Claimants, house, b.RightId == Estate ? k.Claimants : house);
     }
 
-    /// <summary>The hearing as it stands before the judge, 60 to 110 words: one of six tellings, the case, the thing on the table, the
+    /// <summary>The hearing as it stands before the judge, 60 to 140 words: one of twelve tellings, the case, the thing on the table, the
     /// plain law, who in the gallery has a tie to the judge, and the turn.</summary>
     public static string HearingSays(World w, PolicyCatalog? policy, OfficeBusiness b)
     {
@@ -193,8 +193,21 @@ public static partial class LadderSystem
                  + $"{house} has sent its steward, who sits by the window with the look of someone due elsewhere. {law} {gallery}The clerk dips a pen, and waits on you.",
             4 => $"It is late in the session, and the lamps are lit. “{Cap(claimants)} against {house},” the usher calls to a half-empty room, “over {matter}.” {thing}. "
                  + $"Neither side has much argument left, and each has brought its friends, who do not look at one another. {law} {gallery}You have the last word, and the room would like its supper.",
-            _ => $"You read the papers last night, and the room says what they said: {claimants} against {house}, over {matter}, and a year of letters spent on it already. {thing}. "
+            5 => $"You read the papers last night, and the room says what they said: {claimants} against {house}, over {matter}, and a year of letters spent on it already. {thing}. "
                  + $"“If it please the bench,” both advocates begin at once, and stop. {law} {gallery}Whatever you find, one side will tell the Concourse that you were bought.",
+            // six more (the Circling Heir playthrough of 2026-12-16: a judge of twelve years read the same three tellings word for word, every fourth year)
+            6 => $"The court is full for once: somebody has told the Concourse there will be a scene. “{Cap(claimants)} against {house},” the clerk announces, “over {matter}.” {thing}. "
+                 + $"Nobody makes a scene. Both advocates are perfectly civil, which is worse. {law} {gallery}The benches lean forward when you pick up the pen.",
+            7 => $"{house} has sent no advocate, only a letter, which the clerk reads aloud in a flat voice: the house regrets that pressing business keeps it away, and trusts the bench to see the matter for what it is. "
+                 + $"The matter is {matter}. {thing}. {Cap(claimants)} listen to the letter with their arms folded. {law} {gallery}The letter goes on the pile, and the room looks at you.",
+            8 => $"Rain on the court's high windows, and wet coats steaming on every bench. “{Cap(claimants)} against {house},” the clerk reads. “Over {matter}.” {thing}. "
+                 + $"{house}'s advocate argues for an hour from a book of precedents; the speaker for {claimants} argues for five minutes from memory. {law} {gallery}A coat drips onto the floor while the court waits on you.",
+            9 => $"The case has been put off twice already, once for a fever and once for a wedding, and the clerk reads its name with feeling: {claimants} against {house}, over {matter}. {thing}. "
+                 + $"Both sides look as though they would settle for anything that ended it, and neither will say so first. {law} {gallery}A third delay, the clerk's face says, will not be granted.",
+            10 => $"“{addr}, I will be brief,” says {house}'s advocate, and is not. The case is over {matter}, and by the time the advocate sits down it has a history going back three generations. {thing}. "
+                 + $"The speaker for {claimants} stands, says one sentence, and sits again. {law} {gallery}The court goes quiet, and the quiet is yours.",
+            _ => $"The first case of the morning, and the court is still cold. {Cap(claimants)} came early and took the front benches; {house} came late and took the rest. “Over {matter},” the clerk reads, blowing on cold fingers. {thing}. "
+                 + $"Nobody wants to be the first to raise a voice so early. {law} {gallery}The clerk looks up from the roll, and waits on you.",
         };
     }
 
