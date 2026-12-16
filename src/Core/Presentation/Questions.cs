@@ -419,7 +419,7 @@ public static class Questions
             list.Add(new Question
             {
                 Key = Seat + ":" + d.Id, Kind = Seat, Title = "A Demand to Step Down", Scene = "audience", Due = due,
-                Body = $"{asker.Name} asks you to give up {what}{(world ? "" : ", a province of " + planet.Name)}, for {forWhom}. It was yours for life.{(d.Why.Length > 0 ? " " + Cap(d.Why) + "." : "")}\n"
+                Body = $"{asker.Name} asks you to give up {what}{(world ? "" : ", a province of " + planet.Name)}, for {forWhom}. It is yours for life.{(d.Why.Length > 0 ? " " + Cap(d.Why) + "." : "")}\n"
                      + (world ? "Step down, and you hold a province under the house that rises, your name is the less for it and your house a rung the lower." : "Step down, and it is gone.")
                      + $" Stand, and it is war with {asker.Name}. Or answer it another way: with coin, {(w.IsImperium ? "" : "in the praetor's court, ")}or with your bench behind you.",
                 Facts = $"{asker.Name} has {Counted.Hulls(theirs)} to your {mine}.",
@@ -587,7 +587,7 @@ public static class Questions
     /// Academy"). The figures are the card's Facts.</summary>
     public static string SuitorSays(World w, Courtship s, Character me, Character suitor, Character kin, bool you)
     {
-        var sh = w.House(suitor.HouseId); string house = sh?.Name ?? "another house", first = First(suitor), whose = you ? "your hand" : Kinship.Said(w, kin) + "'s hand";
+        var sh = w.House(suitor.HouseId); string house = sh?.Name ?? "another house", first = First(suitor), whose = you ? "your hand" : "the hand of " + Kinship.Said(w, kin);   // not "your sworn man and heir's hand" (the Risen Officer run)
         string tie = Ties.Closest(w, me, suitor), named = tie.Length > 0 ? $"{suitor.Name}, {tie}," : suitor.Name;
         string standing = sh == null ? "" : sh.Legitimacy >= 70 ? $"{house} is {Counted.A(Progression.Title.StyleOf(sh.Title, w.Era))} house whose name nobody questions."
             : sh.Legitimacy >= 40 ? $"{house} is {Counted.A(Progression.Title.StyleOf(sh.Title, w.Era))} house of fair standing." : $"{house} is {Counted.A(Progression.Title.StyleOf(sh.Title, w.Era))} house whose name has seen better years.";
@@ -644,8 +644,10 @@ public static class Questions
             {
                 Key = Leave + ":" + s.Id, Kind = Leave, Title = First(kin) + " Asks Your Leave to Marry", Scene = "family", Due = due,
                 Body = $"{Cap(Kinship.Said(w, kin))} wants to marry {t.Name} of {th?.Name ?? "another house"}, and has asked for your leave. {First(t)} {(s.Favour >= CourtshipSystem.LoveAt ? "is arguing for the match at home" : "is not yet won")}.\n"
-                     + $"With your leave the match is put to {th?.Name ?? "the other family"} on the terms you give: the customary dowry is {(dowry > 0 ? CourtshipSystem.DowryOffer(w, s, CourtshipSystem.Customary) : "nothing")}, or none, or a rich one, and the children's name as custom gives it.",
-                Facts = (ok ? "Asked now, on custom's terms, they will agree." : "Asked now, on custom's terms: " + why + ".") + HousePacts.MarriageSays(w, t),   // what the marriage binds (round 2, E-11)
+                     + $"With your leave the match is put to {th?.Name ?? "the other family"} on the terms you give: the customary dowry, none, or a rich one, and the children's name as custom gives it. "
+                     // the dowry's own sentence, so what the bride's house can raise of it is not read as the other terms (the Risen Officer run)
+                     + (dowry > 0 && CourtshipSystem.DowryOffer(w, s, CourtshipSystem.Customary) is { Length: > 0 } customary ? $"The customary dowry is {customary}." : "Custom asks no dowry of this match."),
+                Facts = (ok ? "Asked now, on custom's terms, they will agree." : "Asked now, on custom's terms, " + why + ".") + HousePacts.MarriageSays(w, t),   // what the marriage binds (round 2, E-11)
                 Lapse = $"Left unanswered by the end of {YearSays(due, w.Turn)}, {First(kin)} gives it up, and holds it against you.",
                 Cast = Roles(("kin", kin.Id), ("intended", t.Id)), Go = "dynasty:marriages", GoSays = "Set the children's name in Dynasty, under Marriages",
                 Answers = Gives(w, ctx, me, house, s, kin, t, wePay).Concat(new[]
@@ -690,7 +692,9 @@ public static class Questions
                 // and how long they have stood where they are (dynast R4: "He has been Commander for four years")
                 int years = DynastySystem.YearsInRank(w, c);
                 string stood = now.Length == 0 ? $"{Pronoun.Verb(c, "are", "is")} of no rank in {service}" : $"{Pronoun.Verb(c, "have", "has")} been {Counted.A(now)} in {service} " + (years <= 0 ? "since this year" : $"for {Counted.Years(years)}");
-                asks = $" {Cap(He(c))} {stood}, and would be {Counted.A(nextRank)}. " + (said % 4) switch
+                // the rank named once: the request already says it ("asks you to speak for his promotion to Lieutenant"), so not again here
+                bool named = AmbitionSystem.RequestSays(w, c).EndsWith(" to " + nextRank, StringComparison.Ordinal);
+                asks = $" {Cap(He(c))} {stood}{(named ? "" : $", and would be {Counted.A(nextRank)}")}. " + (said % 4) switch
                 {
                     0 => $"“I have done the work,” {First(c)} says. “I would like it to be seen.”",
                     1 => $"“Others with less to show have risen on a word,” {First(c)} says. “I only ask for the same.”",

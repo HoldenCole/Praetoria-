@@ -257,7 +257,7 @@ public static partial class LadderSystem
     public static void SendPleader(World w, Character head, OfficeBusiness b, Character advocate)
     {
         b.AdvocateId = advocate.Id; var other = OtherIn(b, head.HouseId); Remember(w, head, advocate);
-        w.Log($"{advocate.Name} is to plead for {w.House(head.HouseId)?.Name} in the suit over {MatterOf(b)} (law and oratory {Craft(advocate)}; {w.House(other)?.Name}'s best has {Craft(Advocate(w, other))}).");
+        w.Log($"{advocate.Name} is to plead for {Pronoun.His(advocate)} house in the suit over {MatterOf(b)} (law and oratory {Craft(advocate)}; {w.House(other)?.Name}'s best has {Craft(Advocate(w, other))}).");
     }
     /// <summary>The house remembers whom its head sent last, to a suit, a charge or a will (<see cref="House.LastPleaderId"/>).</summary>
     public static void Remember(World w, Character head, Character pleader) { if (w.House(head.HouseId) is { } h) h.LastPleaderId = pleader.Id; }

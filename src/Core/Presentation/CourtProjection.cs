@@ -642,7 +642,7 @@ public static class CourtProjection
                     (c.Key == Pool.Treasury ? Counted.TreasuryActions(c.Value) : c.Key == Pool.Agents ? Counted.Agents(c.Value) : $"{c.Value} {c.Key}") + " this year", false, pools.Get(c.Key).ToString(), Counted.Figure(pools.Get(c.Key) - c.Value))).Concat(ChoiceStakes.Items(oc.Choice, ectx, p)).ToList();
                 return new ChoiceCard(oc.Choice.Id,
                     text?.ChoiceOf(oc.Choice.Id, fired.Version) is { } ct ? TextRenderer.Substitute(ct, ectx) : oc.Choice.Id,
-                    cost, oc.Available, reason, ChoiceStakes.Of(oc.Choice, ectx, p), ChoiceStakes.Overdraws(oc.Choice, ectx, p))
+                    cost, oc.Available, reason, ChoiceStakes.Of(oc.Choice, ectx, p), oc.Available ? ChoiceStakes.Overdraws(oc.Choice, ectx, p) : null)   // a locked choice says why once, not its overdraft again
                     { Items = items, Needs = ChoiceStakes.Needs(oc.Choice, ectx), Says = ReportFacts.ChoiceSays(w, fired.Def, oc.Choice) };
             }).ToList();
             // the words of the version the card was drawn in (docs/EVENTS.md, "Versions")

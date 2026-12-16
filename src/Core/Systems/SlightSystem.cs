@@ -137,7 +137,7 @@ public static class SlightSystem
                 LegitimacyBook.Move(w, theirs, -SenateTheirs, LegitimacyBook.Scandal, $"{by.Name}'s slight of {to.Name}, laid before the Senate");
                 LegitimacyBook.Move(w, mine, SenateOurs, LegitimacyBook.Senate, $"Laid {by.Name}'s slight before the Senate");
                 RegardBook.Move(w, by.Id, me.Id, SenateRegard, RegardBook.Answered, me.Id, $"You laid {by.Name}'s slight of {(family ? to.Name : "you")} before the Senate, in year {w.Turn}.");
-                w.Log($"{me.Name} laid {by.Name}'s slight of {(family ? to.Name : Pronoun.Himself(me))} before the Senate, and {theirs?.Name ?? "the house"} lost face for it.");
+                w.Log($"{me.Name} laid {by.Name}'s slight{(family ? " of " + to.Name : "")} before the Senate, and {theirs?.Name ?? "the house"} lost face for it.");
                 break;
             case Gift:
                 if (mine != null) { mine.Treasury.Credits -= GiftCredits; Presentation.TurnStages.Note(w, mine, $"A gift to {by.Name}, for a slight", -GiftCredits); }

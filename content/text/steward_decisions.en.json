@@ -63,7 +63,7 @@
     {
       "id": "the_market_crash",
       "title": "The Morning Board",
-      "body": "The price of {fact:crash_good|the house's goods} has broken on the Exchange, and {fact:crash_ours|every house with holdings that sell into it is poorer this morning; yours holds none of it, and watches the others count their losses}. Your broker's runner arrives out of breath, with the morning board copied onto a slate. “Everyone's selling,” the runner says. “Stock, stores, contracts, for whatever anyone will give. Whoever buys today will be glad of it by spring, if it comes back. If it doesn't, they'll be the ones selling next.”",
+      "body": "The price of {fact:crash_good|the house's goods} has broken on the Exchange, and {fact:crash_ours|every house with holdings that sell into it is poorer this morning; yours holds none of it, but in a fall like this everything on the board is marked down with it}. Your broker's runner arrives out of breath, with the morning board copied onto a slate. “Everyone's selling,” the runner says. “Stock, stores, contracts, for whatever anyone will give. Whoever buys today will be glad of it by spring, if it comes back. If it doesn't, they'll be the ones selling next.”",
       "choices": {
         "weather_it": "Sit it out, and take what the fall costs the house.",
         "buy_the_dip": "Buy stores and contracts cheap while the others sell."

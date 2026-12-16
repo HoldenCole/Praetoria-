@@ -296,13 +296,13 @@ public sealed class AmbitionSystem
     }
 
     /// <summary>Grant or refuse what one of the house has asked for.</summary>
-    public void Answer(World w, Character head, Character who, bool grant, CommandExecutor executor, CommandContext ctx)
+    public void Answer(World w, Character head, Character who, bool grant, CommandExecutor executor, CommandContext ctx, bool said = false)
     {
         var u = who.Pursuit!; var house = w.House(head.HouseId)!; string asked = u.Request; who.Flags.Remove(AskingChar);
         if (!grant)
         {
             u.Request = ""; u.RequestArg = ""; u.Refused++; Regard(w, who, head, asked == Heir ? -15 : -8); Mark(w, RefusedFlag);
-            w.Log($"{head.Name} told {who.Name} no."); return;
+            if (!said) w.Log($"{head.Name} told {who.Name} no."); return;
         }
         switch (asked)
         {
@@ -402,10 +402,10 @@ public sealed class AmbitionSystem
     /// <summary>Say no, and that the answer stands: for <paramref name="years"/> years, or for good when it is 0.</summary>
     public void RefuseFor(World w, Character head, Character who, int years, CommandExecutor executor, CommandContext ctx)
     {
-        Answer(w, head, who, false, executor, ctx);
+        Answer(w, head, who, false, executor, ctx, said: true);   // the no is said once, with how long it stands (not "told Dorn no" and then again)
         w.WorldCounters[HushKey(who.Id)] = years > 0 ? w.Turn + years : int.MaxValue;
         if (years <= 0) Regard(w, who, head, -NeverRegard);
-        w.Log(years > 0 ? $"{head.Name} told {who.Name} not to ask again for {Counted.Years(years)}." : $"{head.Name} told {who.Name} never to ask again.");
+        w.Log(years > 0 ? $"{head.Name} told {who.Name} no, and not to ask again for {Counted.Years(years)}." : $"{head.Name} told {who.Name} no, and never to ask again.");
     }
     /// <summary>Lift a standing no: they may ask again when they next would.</summary>
     public static string? HearRefusal(World w, Character? head, Character? who) =>

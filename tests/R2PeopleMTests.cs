@@ -88,7 +88,7 @@ public class R2PeopleMTests
         theirs.Treasury.Credits = Math.Max(1, set / 2);
         var pay = CourtshipSystem.DowryPays(w, c, CourtshipSystem.Customary);
         Assert.True(pay.Short); Assert.Equal(theirs.Treasury.Credits, pay.Paid);
-        Assert.Contains($"{CourtshipSystem.HouseSaid(theirs)} can raise {Money.Show(pay.Paid)} of it now", CourtshipSystem.DowryOffer(w, c, CourtshipSystem.Customary));
+        Assert.Contains($", of which {CourtshipSystem.HouseSaid(theirs)} can raise {Money.Show(pay.Paid)} now", CourtshipSystem.DowryOffer(w, c, CourtshipSystem.Customary));
         c.Consent = 100; c.Favour = 100; long before = mine.Treasury.Credits;
         Assert.True(CourtshipSystem.Propose(w, c, CourtshipSystem.Customary, ""));
         var m = w.MarriageOf(groom.Id)!; Assert.Equal(pay.Paid, m.Dowry); Assert.Equal(set, m.DowryAgreed); Assert.Equal(before + pay.Paid, mine.Treasury.Credits);

@@ -812,7 +812,7 @@ public static class ProvinceSystem
                 for (int i = 1; i < h.Provinces.Count; i++)
                 {
                     string holder = HolderOf(h, i); if (holder == owner.Id || Arms(w, cat, owner.Id) < Arms(w, cat, holder)) continue;
-                    if (DemandRefusal(w, cat, owner, h, i, owner.Id, false) == null) { Demand(w, cat, owner, h, i, owner.Id, "you have given it no cause: it is at peace, it is at least your match in arms, and it wants the province for itself"); changed = true; break; }
+                    if (DemandRefusal(w, cat, owner, h, i, owner.Id, false) == null) { Demand(w, cat, owner, h, i, owner.Id, "you have given it no cause: it has no other war to fight, it is at least your match in arms, and it wants the province"); changed = true; break; }
                 }
             // and the leader over a rival asks it to make way for the stronger of the houses under it
             if (Hash(h.Id + ":world:" + w.Turn) % (uint)rules.NpcWorldYears == 0 && Over(w, h) is { } over && over.Id != me && !w.EnemiesOf(over.Id).Any() && Arms(w, cat, over.Id) >= Arms(w, cat, owner.Id))

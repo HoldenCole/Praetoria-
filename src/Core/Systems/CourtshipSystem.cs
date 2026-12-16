@@ -581,7 +581,7 @@ public static class CourtshipSystem
         return SenateSystem.AndList(parts);
     }
     /// <summary>The dowry of an offer in words, as it would be paid, and why (newcomer W8: "he proposes and I pay him?"): "3,800 credits, yours to pay as the bride's house (Hanne puts 400 of her own toward it, the
-    /// treasury 3,400)", or "3,300 credits, theirs to pay, and House Severin can raise 1,400 of it now". Empty for no dowry.</summary>
+    /// treasury 3,400)", or "3,300 credits, theirs to pay, of which House Severin can raise 1,400 now". Empty for no dowry.</summary>
     public static string DowryOffer(World w, Courtship c, string level)
     {
         if (BrideOf(w, c) is not { } p) return "";
@@ -592,7 +592,8 @@ public static class CourtshipSystem
         if (pay.Purse > 0) parts.Add($"your purse {Money.Show(pay.Purse)}");
         if (wePay && parts.Count > 0) parts.Add($"the treasury {Money.Show(pay.Treasury)}");
         string said = $"{Money.Credits(pay.Due)}, {(wePay ? "yours to pay as the bride's house" : "theirs to pay as the bride's house")}" + (parts.Count > 0 ? " (" + string.Join(", ", parts) + ")" : "");
-        if (pay.Short) said += wePay ? $", and your house can raise {Money.Show(pay.Paid)} of it now" : $", and {HouseSaid(from)} can raise {Money.Show(pay.Paid)} of it now";
+        // "of which", not ", and": the offer is said in a list of terms, where a second "and" read as another term (the Risen Officer run)
+        if (pay.Short) said += wePay ? $", of which your house can raise {Money.Show(pay.Paid)} now" : $", of which {HouseSaid(from)} can raise {Money.Show(pay.Paid)} now";
         return said;
     }
     /// <summary>A house named as a house: "House Vane", "The Crown's Own"; "no house".</summary>
