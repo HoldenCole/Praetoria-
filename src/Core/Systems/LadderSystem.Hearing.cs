@@ -290,10 +290,5 @@ public static partial class LadderSystem
         };
     }
 
-    /// <summary>A house on one side of an appeal, as the judge reads it: its name, and what it is to the judge where it is anything ("House
-    /// Lucent, your wife's family,").</summary>
-    private static string AppealSide(World w, OfficeBusiness b, string houseId, string name) =>
-        w.Char(b.HolderId) is { } judge && w.House(houseId) is { } h && Ties.HouseWords(w, judge, h) is { Length: > 0 } t ? $"{name}, {t}," : name;
-
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 }

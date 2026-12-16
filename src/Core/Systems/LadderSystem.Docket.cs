@@ -104,12 +104,15 @@ public static partial class LadderSystem
     private static string? Fought(World w, House a, House b) =>
         w.Battles.LastOrDefault(x => (x.AttackerId == a.Id && x.DefenderId == b.Id) || (x.AttackerId == b.Id && x.DefenderId == a.Id)) is { } fight ? $"the battle of {fight.Place} in year {fight.Year}" : null;
     /// <summary>A governor of one house whose ruling the other could appeal: one of the two governs a world, and both hold worlds. Null if none.</summary>
-    private static string? Governed(World w, House a, House b)
+    private static string? Governed(World w, House a, House b) =>
+        GovernedWorld(w, a, b) is { } h ? $"{w.Char(h.GovernorId)!.Name} governs {h.Name} for {w.House(h.OwnerId)?.Name}" : null;
+    private static Holding? GovernedWorld(World w, House? a, House? b)
     {
-        if (!w.HoldingsOf(a.Id).Any(h => h.IsPlanet) || !w.HoldingsOf(b.Id).Any(h => h.IsPlanet)) return null;
-        var h = w.Holdings.Values.Where(h => h.IsPlanet && (h.OwnerId == a.Id || h.OwnerId == b.Id) && w.Char(h.GovernorId) is { Alive: true }).OrderBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
-        return h == null ? null : $"{w.Char(h.GovernorId)!.Name} governs {h.Name} for {w.House(h.OwnerId)?.Name}";
+        if (a == null || b == null || !w.HoldingsOf(a.Id).Any(h => h.IsPlanet) || !w.HoldingsOf(b.Id).Any(h => h.IsPlanet)) return null;
+        return w.Holdings.Values.Where(h => h.IsPlanet && (h.OwnerId == a.Id || h.OwnerId == b.Id) && w.Char(h.GovernorId) is { Alive: true }).OrderBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
     }
+    /// <summary>The house whose governor's ruling an appeal from a governor is over, as <see cref="Governed"/> names it; null if none now.</summary>
+    public static string? GovernorHouse(World w, House? a, House? b) => GovernedWorld(w, a, b)?.OwnerId;
     /// <summary>The two houses' quarrel is hot enough for blood: a war, or heads who think very ill of each other.</summary>
     public const int ViolenceHeat = 60;
     private static string? Kinship(World w, House a, House b)

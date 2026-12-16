@@ -108,8 +108,7 @@ public class CirclingHeirFindingsTests
         var b = new OfficeBusiness { Id = "ch_appeal", Kind = LadderSystem.Appeal, HolderId = me.Id, Turn = w.Turn, HouseA = others[0].Id, HouseB = others[1].Id, RightId = others[0].Id,
             SubjectId = praetor.Id, Stake = 10, Matter = "debt", Weight = LadderSystem.Plain };
         string says = LadderSystem.DutySays(w, Content.Policies, b);
-        Assert.Contains($", over {LadderSystem.MatterOf(b)}, with {Money.Credits(10)} on it.", says);
-        Assert.Contains("was in the right.", says);
+        Assert.Contains($"over {LadderSystem.MatterOf(b)}", says); Assert.Contains(Money.Credits(10), says);
         // and who is before the bench is on the card: the house that appeals, and the praetor whose ruling it is
         w.OfficeWork.RemoveAll(x => x.HolderId == me.Id); w.OfficeWork.Add(b);
         var cast = tc.QuestionOf(Questions.Bench + ":" + b.Id)!.Question!.Cast;

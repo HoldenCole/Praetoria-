@@ -437,7 +437,6 @@ public static partial class LadderSystem
     public static int PaidBack(OfficeBusiness b) => b.Paid >= 0 ? b.Paid : StakeOf(b);
     /// <summary>How plain the law is in a case. Plain, where it was made before there were facts.</summary>
     public static int WeightOf(OfficeBusiness b) => b.Weight > 0 ? b.Weight : Plain;
-    public static string WeightSays(OfficeBusiness b) => WeightOf(b) == Plain ? "The law, read plainly, is with" : WeightOf(b) == Arguable ? "The law is arguable, and leans to" : "The law is doubtful. If anything it leans to";
     private static string MatterSays(OfficeBusiness b) => b.Matter == "contract" && b.Kind == Case ? ContractWords[(int)(Hash(b.Id + ":contract") % (uint)ContractWords.Length)]
         : Matters.Concat(Surpluses).FirstOrDefault(m => m.id == b.Matter).says ?? "";
     /// <summary>What the contract was for: the one kind of case that fits any two houses is not one sentence every year (round 4, the
@@ -593,6 +592,7 @@ public static partial class LadderSystem
             }
         }
         Facts(w, b);
+        if (b.Kind == Case && b.HouseA.Length > 0 && b.HolderId == w.ProtagonistId) b.Telling = DrawCaseTelling(w, b.Id);   // told in a telling the player has not read lately
         return b;
     }
 
@@ -650,19 +650,7 @@ public static partial class LadderSystem
                 ? $" The lanes of {region}{(w.Char(b.HolderId) is { } aed && HomeRegion(w, aed.HouseId) == b.RegionId ? ", where your house's worlds are," : "")} want repair ({RegionSystem.StateOf(w, b.RegionId).Lawlessness} in a hundred lawless): repaired, lawlessness there falls by {ReliefBy}."
                 : " No lanes of the Reach are lawless enough to want repair this year."),
             // the plaintiff first (D-22), the kind of case in its own words, and the side the law is on (D-14)
-            _ => b.HouseA.Length == 0 ? "No case of weight has come before you this year."
-                : $"{CaseLead(w, b)}{(b.Record.Length > 0 ? $" ({b.Record})" : "")}. {StakeLine(b)} {WeightSays(b)} {w.House(b.RightId)?.Name}."
-        };
-    }
-    /// <summary>Who brings whom before the court, and over what, the plaintiff first: "House Thalen brings House Corvan before your court over
-    /// a prize a fleet took, which both claim"; an appeal in its own words.</summary>
-    public static string CaseLead(World w, OfficeBusiness b)
-    {
-        string p = PlaintiffOf(w, b), d = OtherIn(b, p); string pn = w.House(p)?.Name ?? "a house", dn = w.House(d)?.Name ?? "another house";
-        return b.Matter switch
-        {
-            AppealMatter => $"{pn} appeals to your court over a governor's ruling, against {dn}",
-            _ => $"{pn} brings {dn} before your court{(MatterSays(b).Length > 0 ? " over " + MatterSays(b) : "")}",
+            _ => CaseSays(w, b)   // each side's case, the record, the sum, the clerk's reading, who leaned on the court (LadderSystem.CaseTold.cs)
         };
     }
     public static string ChoiceSays(World w, OfficeBusiness b, string choice)

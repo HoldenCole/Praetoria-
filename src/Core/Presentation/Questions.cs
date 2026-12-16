@@ -301,7 +301,7 @@ public static class Questions
         if (w.Wars.Any(x => x.Ended == 0 && x.Involves(me.HouseId) && x.Other(me.HouseId) == by.HouseId))
             more = " And this with your houses at war.";
         else if (note is { Times: > 1 })
-            more = $" It is {(note.Times switch { 2 => "the second slight", 3 => "the third slight", 4 => "the fourth slight", 5 => "the fifth slight", _ => "one slight of many" })} from {by.Name.Split(' ')[0]}{(to.Id == me.Id ? "" : " to " + first)}.";
+            more = $" It is {(note.Times switch { 2 => Pronoun.His(by) + " second slight", 3 => Pronoun.His(by) + " third slight", 4 => Pronoun.His(by) + " fourth slight", 5 => Pronoun.His(by) + " fifth slight", _ => "one slight of many from " + Pronoun.Him(by) })}{(to.Id == me.Id ? "" : " to " + first)}.";   // a pronoun, not a first name another may share
         return told + more;
     }
 
@@ -512,12 +512,15 @@ public static class Questions
             {
                 Key = Bench + ":" + bench.Id, Kind = Bench, Title = appeal ? "An Appeal Before Your Bench" : LadderSystem.HearingTitle(w, bench), Scene = "court", Due = w.Turn,
                 Body = LadderSystem.DutySays(w, policy, bench),
-                Lapse = "Left unheard by the end of the year, it is noticed.",
+                // what the houses in it think of you, and what is lost by leaving it (the owner's playtest of 2026-12-16: "no context")
+                Facts = appeal ? LadderSystem.AppealFacts(w, bench, me) : "",
+                Lapse = appeal ? $"Left unheard by the end of the year, the ruling stands as {w.Char(bench.SubjectId)?.Name ?? "the praetor"} gave it, and the commons think the less of your house for a bench that sat on it."
+                    : "Left unheard by the end of the year, the case is struck off unheard, and the commons think the less of your house for it.",
                 // who is before the bench, on the card beside you (the Circling Heir playthrough: the appeal showed only the judge)
                 Cast = appeal ? Roles(("appeals", w.House(bench.HouseA) is { } ah ? Economy.HeadOf(w, ah)?.Id : null), ("praetor", bench.SubjectId))
                     : Roles(("before_the_court", w.House(bench.HouseA) is { } hh ? Economy.HeadOf(w, hh)?.Id : null)),
                 Go = "senate:duties", GoSays = "See your duties, in the Senate",
-                Answers = LadderSystem.ChoicesOf(offices, bench).Select(ch => { var cmd = new DutyCommand(me.Id, bench.Kind, ch, offices, policy); return new QuestionAnswer(ch, appeal ? DutyLabel(ch) : LadderSystem.HearingLabel(w, bench, ch), cmd, cmd.Refusal(ctx), LadderSystem.StakesOf(w, content, bench, ch), LadderSystem.DutyChoiceSays(w, policy, bench, ch)); }).ToList(),
+                Answers = LadderSystem.ChoicesOf(offices, bench).Select(ch => { var cmd = new DutyCommand(me.Id, bench.Kind, ch, offices, policy); return new QuestionAnswer(ch, appeal ? LadderSystem.AppealLabel(w, bench, ch) : LadderSystem.HearingLabel(w, bench, ch), cmd, cmd.Refusal(ctx), LadderSystem.StakesOf(w, content, bench, ch), LadderSystem.DutyChoiceSays(w, policy, bench, ch)); }).ToList(),
                 Standing = bench.Kind == LadderSystem.Hearing ? LadderSystem.Hearing : "",
             });
         }
@@ -527,20 +530,14 @@ public static class Questions
             {
                 Key = Office + ":" + work.Id, Kind = Office, Title = work.Kind == LadderSystem.Case ? LadderSystem.CaseTitle(work) : work.Kind == LadderSystem.Works ? "The Works of Your Office" : "The Accounts of Your Office",
                 Scene = work.Kind == LadderSystem.Case ? "court" : work.Kind == LadderSystem.Works ? "world" : "dispatch", Due = w.Turn,
-                Body = LadderSystem.Says(w, offices, work),
+                Body = LadderSystem.Says(w, offices, work), Facts = LadderSystem.CaseFacts(w, work, me),
                 Lapse = "Left undone by the end of the year, the clerks close it, and it is noticed.",
                 Go = "senate:ladder", GoSays = "See the ladder of offices, in the Senate",
-                Answers = LadderSystem.ChoicesFor(work.Kind).Select(ch => { var cmd = new LadderCommand(me.Id, LadderCommand.Decide, me.Id, ch, offices); return new QuestionAnswer(ch, LadderSystem.BusinessLabel(w, work, ch), cmd, cmd.Refusal(ctx), LadderSystem.StakesOf(w, content, work, ch), LadderSystem.ChoiceSays(w, work, ch)); }).ToList(),
+                Answers = LadderSystem.ChoicesFor(work.Kind).Select(ch => { var cmd = new LadderCommand(me.Id, LadderCommand.Decide, me.Id, ch, offices); return new QuestionAnswer(ch, LadderSystem.CaseLabel(w, work, ch), cmd, cmd.Refusal(ctx), LadderSystem.StakesOf(w, content, work, ch), LadderSystem.ChoiceSays(w, work, ch)); }).ToList(),
                 Standing = work.Kind,
             });
         }
     }
-    /// <summary>The bench's choices in the words the Senate's duties give them (DutiesPanel).</summary>
-    private static string DutyLabel(string choice) => choice switch
-    {
-        LadderSystem.Law => "Rule on the law", LadderSystem.ForHouse => "Find for the house", LadderSystem.ForEstate => "Find for the petitioners",
-        LadderSystem.Overturn => "Overturn the ruling", LadderSystem.SendBack => "Send it back", LadderSystem.Uphold => "Uphold the praetor", _ => Cap(choice.Replace('_', ' ')),
-    };
     /// <summary>The office's choices in the words the ladder of offices gives them (LadderPanel).</summary>
     private static string BusinessLabel(string choice) => LadderSystem.BusinessLabel(choice);
 
@@ -803,7 +800,7 @@ public static class Questions
             list.Add(new Question
             {
                 Key = Request + ":" + c.Id, Kind = Request, Title = First(c) + " Asks Something of You", Scene = "family", Due = due,
-                Body = $"{Cap(Kinship.Said(w, c))} {AmbitionSystem.RequestSays(w, c)}.{asks}" + (prospect != null ? $" It would be {prospect.Says}." : "") + (loser != null ? $" Granted, {First(c)} stands before {loser.Name}, {Kinship.Said(w, loser)}, who {(house.NamedHeirId == loser.Id ? "is your named heir now" : "stands first by the law of the house now")}." : heir ? $" Nobody stands before {First(c)} now: granted, it is written down." : ""),
+                Body = $"{Cap(Kinship.Said(w, c))} {AmbitionSystem.RequestSays(w, c)}.{asks}" + (prospect != null ? $" It would be {prospect.Says}.{(swing.Length > 0 ? $" What it earns moves with the times: {swing}." : "")}" : "") + (loser != null ? $" Granted, {First(c)} stands before {loser.Name}, {Kinship.Said(w, loser)}, who {(house.NamedHeirId == loser.Id ? "is your named heir now" : "stands first by the law of the house now")}." : heir ? $" Nobody stands before {First(c)} now: granted, it is written down." : ""),
                 Facts = $"{First(c)} {Presentation.Regard.Thinks(Opinion.Of(w, c.Id, me.Id))} ({Presentation.Regard.Signed(Opinion.Of(w, c.Id, me.Id))}){Traits(w, content, c)}. Granting it costs " + costs + ".",
                 Lapse = $"Left unanswered by the end of {YearSays(due, w.Turn)}, {First(c)} takes your silence for a no.",
                 Cast = Roles(("kin", c.Id)), Answers = answers, Go = "dynasty:ambitions", GoSays = "See what each of the house is after, in Dynasty",

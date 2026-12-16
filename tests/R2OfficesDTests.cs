@@ -281,7 +281,9 @@ public class R2OfficesDTests
         {
             var b = new OfficeBusiness { Id = "d14_" + kind, Kind = LadderSystem.Case, HolderId = judge.Id, HouseA = others[0].Id, HouseB = others[1].Id, RightId = others[0].Id, PlaintiffId = others[0].Id, Matter = kind, Weight = LadderSystem.Plain, Stake = 10 };
             string says = LadderSystem.Says(w, Offices, b);
-            Assert.StartsWith(others[0].Name, says); Assert.Contains(Money.Credits(10) + " turn on it", says);
+            // the plaintiff named before the defendant, in whichever telling tells it (the owner's playtest of 2026-12-16 gave the card a scene)
+            Assert.True(says.IndexOf(others[0].Name, StringComparison.Ordinal) is >= 0 and var at && at < says.IndexOf(others[1].Name, StringComparison.Ordinal), says);
+            Assert.Contains(Money.Credits(10) + " turn on it", says);
         }
     }
 

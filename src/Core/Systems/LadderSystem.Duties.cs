@@ -190,7 +190,8 @@ public static partial class LadderSystem
                 ?? justices.OrderBy(c => Hash(c.Id + ":appeal:" + bent.Id)).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
             if (justice == null) continue;
             busy.Add(justice.Id);
-            var a = new OfficeBusiness { Id = $"appeal_{w.Turn}_{justice.Id}", RungId = "bench", HolderId = justice.Id, Kind = Appeal, Turn = w.Turn, HouseA = bent.RightId, HouseB = bent.WinnerId, RightId = bent.RightId, SubjectId = praetor.Id, Stake = bent.Stake, Paid = bent.Paid, Matter = bent.Matter, Weight = bent.Weight };
+            var a = new OfficeBusiness { Id = $"appeal_{w.Turn}_{justice.Id}", RungId = "bench", HolderId = justice.Id, Kind = Appeal, Turn = w.Turn, HouseA = bent.RightId, HouseB = bent.WinnerId, RightId = bent.RightId, SubjectId = praetor.Id, Stake = bent.Stake, Paid = bent.Paid, Matter = bent.Matter, Weight = bent.Weight, Record = bent.Record, Why = bent.Choice };
+            if (p != null && justice.Id == p.Id) a.Telling = DrawAppealTelling(w, a.Id);   // told in a telling the player has not read lately
             w.OfficeWork.Add(a);
             if (p == null || justice.Id != p.Id) DecideDuty(w, offices, policy, justice, Appeal, DutyInclination(w, justice, a));
         }
@@ -266,8 +267,7 @@ public static partial class LadderSystem
             Hearing => HearingSays(w, policy, b),   // a case, a telling and the gallery (LadderSystem.Hearing.cs; the persona loop, round 3)
             // what the case was, and what turned on it (the Circling Heir playthrough, 2026-12-16: the appeal named two houses and a praetor, and
             // never said what the quarrel had been about)
-            Appeal => $"{AppealSide(w, b, b.HouseA, a)} appeals against the ruling {w.Char(b.SubjectId)?.Name ?? "a praetor"} gave for {AppealSide(w, b, b.HouseB, bn)} last year, over {MatterOf(b)}, with {Money.Credits(StakeOf(b))} on it. "
-                      + $"On the plain reading of the law, {a} was in the right.",
+            Appeal => AppealSays(w, b),   // the quarrel, the money, why the praetor ruled so, each side's case (LadderSystem.Appeal.cs)
             Charge => ChargeSays(w, b),
             Desk => b.Matter == HighDesk ? "The returns of the house's region cross your desk, and behind them the governors' own, bound in grey: what each world was assessed, what came in, and what each governor says became of the rest. A Governor answers for a region. You answer for the Governors."
                 : "The year's returns from the house's region cross your desk. How they are assessed, and how hard they are collected, is the administration's to say, and this year the administration is you.",
@@ -316,8 +316,10 @@ public static partial class LadderSystem
             ForHouse => $"Find for {a}, whatever the law says. It will remember it, and so will {estate}." + (b.RightId == Estate ? " The law is not with them, and it will be seen." : ""),
             ForEstate => $"Find for {estate}, whatever the law says. The squares like a judge who does." + (b.RightId == Estate ? "" : " The law is not with them; nobody in the squares will mind."),
             Overturn => $"Overturn it. {bn} pays back {(PaidBack(b) > 0 ? $"the {Money.Credits(PaidBack(b))} {a} paid" : "nothing, as nothing was paid")}{(PaidBack(b) < StakeOf(b) ? $" of the {Money.Credits(StakeOf(b))} it was ordered to pay" : "")}; {a} will not forget it, and neither will {bn} or the praetor's house. The magistrates are trusted more.",
-            SendBack => $"Send it back to be heard again. Nothing is settled; {a} is at least heard.",
-            Uphold => $"Uphold the praetor. His house and {bn} are obliged to you; {a} is not, and the magistrates are trusted less.",
+            SendBack => RemandChance(w, b) is var turns && turns > 0
+                ? $"Send it back to {w.Char(b.SubjectId)?.Name ?? "the praetor"} to look at again. {turns} in 100 the ruling is turned, and {bn} pays back as if it were overturned; otherwise it stands. {a} is at least heard, and the magistrates are trusted a little more."
+                : $"Send it back. {w.Char(b.SubjectId)?.Name ?? "The praetor"} {(w.Char(b.SubjectId) is { Alive: true } ? "is out of office" : "is dead")}, and nobody else will turn it: the ruling stands, though {a} is heard, and the magistrates are trusted a little more.",
+            Uphold => $"Uphold the praetor. {(w.Char(b.SubjectId) is { } up ? Pronoun.HisCap(up) : "The praetor's")} house and {bn} are obliged to you; {a} is not, and the magistrates are trusted less.",
             Audit => "Read the year's accounts. If a magistrate took money this year you may follow it to them: they are removed, and their house will hate you for it.",
             SpeakRegion => b.RegionId.Length > 0 ? $"Speak for {w.Galaxy?.Region(b.RegionId)?.Name}: it holds a little closer to the Reach, its houses think the better of you, and your house is thought the better of." : "Your house has no worlds to speak for.",
             Plead => "Plead it on the law. You learn the law and something of speaking; if you win, your client's house thinks the better of yours.",
@@ -522,8 +524,37 @@ public static partial class LadderSystem
                     }
                     if (LifeSystem.FirstTime(w, who, "bench:overturn")) LifeSystem.Note(w, who, "office", "Sat as a justice and overturned a bent ruling.");
                 }
-                else if (choice == Uphold) { Shift(w, bench, house, 8, RegardBook.Duty); Shift(w, winner, house, 4, RegardBook.Duty); Shift(w, wronged, house, -10, RegardBook.Duty); MoveTrust(w, -2); }
-                else { Shift(w, wronged, house, 3, RegardBook.Duty); MoveTrust(w, 1); }
+                else if (choice == Uphold)
+                {
+                    Shift(w, bench, house, 8, RegardBook.Duty); Shift(w, winner, house, 4, RegardBook.Duty); Shift(w, wronged, house, -10, RegardBook.Duty); MoveTrust(w, -2);
+                    // said in the chronicle, as an overturning is (the owner's playtest of 2026-12-16: the appeal's answers wrote nothing)
+                    if (ours || b.HouseA == mine || b.HouseB == mine || praetor?.HouseId == mine)
+                        w.Log($"{who.Name}, {asJustice}, upholds {praetor?.Name ?? "the praetor"}'s ruling for {winner?.Name} over {MatterOf(b)}. {wronged?.Name} has two courts against it now, and nothing back.");
+                }
+                else
+                {
+                    // sent back to the praetor, who may turn it (the owner's playtest of 2026-12-16: "Send it back" promised a hearing that never came)
+                    Shift(w, wronged, house, 3, RegardBook.Duty); MoveTrust(w, 1);
+                    bool turned = Remanded(w, b); int owed = PaidBack(b), back = 0;
+                    if (turned && wronged != null && winner != null)
+                    {
+                        back = Math.Min(owed, Math.Max(0, winner.Treasury.Credits)); winner.Treasury.Credits -= back; wronged.Treasury.Credits += back;
+                        if (back > 0) Presentation.TurnStages.Note(w, winner, $"Paid back to {wronged.Name}, the ruling you won turned by the praetor who gave it", -back);
+                        if (back > 0) Presentation.TurnStages.Note(w, wronged, $"Paid back by {winner.Name}, the ruling against you turned by the praetor who gave it", back);
+                        if (w.Judgments.LastOrDefault(j => j.Kind == "suit" && j.WinnerId == winner.Id && j.LoserId == wronged.Id && j.Turn < b.Turn && j.Overturned == 0) is { } ruled) { ruled.Overturned = w.Turn; ruled.Repaid = back; }
+                        Shift(w, winner, house, -4, RegardBook.Duty);
+                    }
+                    if (ours || b.HouseA == mine || b.HouseB == mine || praetor?.HouseId == mine)
+                    {
+                        string prn = praetor?.Name ?? "the praetor";
+                        w.Log(turned
+                            ? $"{who.Name}, {asJustice}, sends {prn}'s ruling for {winner?.Name} back to be looked at again, and {prn} turns it. {(owed > 0 && back == 0 ? $"{winner?.Name} has nothing to pay {wronged?.Name} back with" : back > 0 ? $"{winner?.Name} pays {wronged?.Name} back {PaidOf(back, owed)}" : "Nothing had been paid, and nothing is owed")}."
+                            : $"{who.Name}, {asJustice}, sends {prn}'s ruling for {winner?.Name} back to be looked at again. {Cap(prn)} looks, and lets it stand.");
+                        if (turned && (b.HouseA == mine || b.HouseB == mine))
+                            w.Tell(b.HouseA == mine ? "good" : "warn", b.HouseA == mine ? $"{prn}, asked by the justices to look again, has turned the ruling against you: {winner?.Name} pays you back {(owed <= 0 ? "nothing, for nothing was paid" : PaidOf(back, owed))}"
+                                : $"{prn}, asked by the justices to look again, has turned the ruling you won: you pay {wronged?.Name} back {(owed <= 0 ? "nothing, for nothing was paid" : PaidOf(back, owed, "your"))}", "senate:ladder");
+                    }
+                }
                 break;
             }
             case Desk:

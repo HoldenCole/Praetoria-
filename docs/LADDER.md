@@ -201,9 +201,20 @@ Justice who is of none of the houses in it: one of your house if there is one, o
 who decides by nature (the honourable overturn; one obliged to the praetor's house upholds). **Overturn** (the house
 that won wrongly pays back what the wronged house paid, no more: a loser whose treasury held only 300 of the 1,500 it was
 ordered to pay has 300 back, and the ruling on the court's record says it was overturned and what was paid back; the wronged house thinks +10 of the Justice's, the other two −8 each, trust +3),
-**send it back** (the wronged house is at least heard), or **uphold** (the praetor's house +8, the winner +4, the
-wronged −10, trust −2). So a bent ruling against your house may be mended by the courts, and a bent ruling of your
-own may be undone.
+**send it back** to the praetor to look at again (the wronged house +3, trust +1; the praetor turns it 35 in 100, 15 if
+the ruling was paid for, 25 more if the praetor is honourable or just and 10 more where the law reads plainly, and then
+the winner pays back as on an overturning and thinks −4 of the Justice's house; a praetor dead or put out of office
+turns nothing), or **uphold** (the praetor's house +8, the winner +4, the wronged −10, trust −2). Each is written in the
+chronicle. So a bent ruling against your house may be mended by the courts, and a bent ruling of your own may be undone.
+
+The appeal's card tells the case in one of six tellings, one not read lately (`LadderSystem.Appeal.cs`): the quarrel and
+the money paid on it, why the praetor is thought to have ruled so (paid for it, kin or friend to the winner, the better
+friend to the praetor's own house, or nobody has said), the wronged house's case from the statute and the winner's
+answer, and what the houses are to you. The verdicts are spoken ("“The praetor heard the witnesses. This court did
+not.” Uphold the ruling."), and the card says what each head and the praetor think of you. A suit before your own court
+as praetor is told the same way (`LadderSystem.CaseTold.cs`): each side's case in its own words, the record, the sum,
+your clerk's reading of the statute, the house warmer to yours and the steward of the richer one waiting in the hall
+with a box. The owner's playtest of 2026-12-16 found both cards "a flat line" that told you what to find.
 
 **The charge of an office of the Reach.** The consuls, the Treasurer and the Speaker each carry one decision a year.
 (The Admiral has the Reach's fleets, which is work enough.) One who holds such an office spends the year on it: it
