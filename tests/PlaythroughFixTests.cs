@@ -1143,7 +1143,7 @@ public class PlaythroughFixTests
         Assert.True(tc.Executor.TryExecute(new JoinFactionCommand(me.Id, to.Id), ctx));
         Assert.Equal(to.Id, FactionSystem.Of(w, house.Id)!.Id); Assert.DoesNotContain(house.Id, from.Members);
         Assert.Equal(inf - FactionSystem.JoinInfluence, ctx.PoolsOf(me.Id).Influence); Assert.Equal(regard - FactionSystem.BreakWhipDisposition, w.Relationship(oldLeader.Id, me.Id).Disposition);
-        Assert.Contains(w.News, n => n.Text.StartsWith("You have left " + from.Name));
+        Assert.Contains(w.News, n => n.Text.StartsWith("You have left " + Counted.Mid(from.Name)));
         Assert.Equal("you sit with them already", new JoinFactionCommand(me.Id, to.Id).Refusal(ctx));
     }
     [Fact]
