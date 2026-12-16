@@ -419,7 +419,9 @@ public static class Questions
             list.Add(new Question
             {
                 Key = Seat + ":" + d.Id, Kind = Seat, Title = "A Demand to Step Down", Scene = "audience", Due = due,
-                Body = $"{asker.Name} asks you to give up {what}{(world ? "" : ", a province of " + planet.Name)}, for {forWhom}. It is yours for life.{(d.Why.Length > 0 ? " " + Cap(d.Why) + "." : "")}\n"
+                // the reason straight after the asking, where "it" can only be the house that asks; then what is held, by name (the Risen Officer run:
+                // "It is yours for life. You have given it no cause: it has no other war to fight", the first "it" a province and the rest a house)
+                Body = $"{asker.Name} asks you to give up {what}{(world ? "" : ", a province of " + planet.Name)}, for {forWhom}.{(d.Why.Length > 0 ? " " + Cap(d.Why) + "." : "")} {(world ? "The world" : "The province")} is yours for life.\n"
                      + (world ? "Step down, and you hold a province under the house that rises, your name is the less for it and your house a rung the lower." : "Step down, and it is gone.")
                      + $" Stand, and it is war with {asker.Name}. Or answer it another way: with coin, {(w.IsImperium ? "" : "in the praetor's court, ")}or with your bench behind you.",
                 Facts = $"{asker.Name} has {Counted.Hulls(theirs)} to your {mine}.",
@@ -654,7 +656,7 @@ public static class Questions
             list.Add(new Question
             {
                 Key = Leave + ":" + s.Id, Kind = Leave, Title = First(kin) + " Asks Your Leave to Marry", Scene = "family", Due = due,
-                Body = $"{Cap(Kinship.Said(w, kin))} wants to marry {t.Name} of {th?.Name ?? "another house"}, and has asked for your leave. {First(t)} {(s.Favour >= CourtshipSystem.LoveAt ? "is arguing for the match at home" : "is not yet won")}.\n"
+                Body = $"{Cap(Kinship.Said(w, kin))} wants to marry {t.Name} of {th?.Name ?? "another house"}, and has asked for your leave. {First(t)} {(th != null && Economy.HeadOf(w, th)?.Id == t.Id ? $"heads {th.Name} and answers for it {Pronoun.Himself(t)}: {Pronoun.He(t)} " + (s.Favour >= CourtshipSystem.LoveAt ? Pronoun.Verb(t, "want", "wants") + " the match" : Pronoun.Is(t) + " not yet won") : s.Favour >= CourtshipSystem.LoveAt ? "is arguing for the match at home" : "is not yet won")}.\n"
                      + $"With your leave the match is put to {th?.Name ?? "the other family"} on the terms you give: the customary dowry, none, or a rich one, and whose name the children carry, which custom gives to {CourtshipSystem.HouseSaid(w.House(CourtshipSystem.DefaultNameHouse(w, kin, t)))}. "
                      // the dowry's own sentence, so what the bride's house can raise of it is not read as the other terms (the Risen Officer run)
                      + (dowry > 0 && CourtshipSystem.DowryOffer(w, s, CourtshipSystem.Customary) is { Length: > 0 } customary ? $"The customary dowry is {customary}." : "Custom asks no dowry of this match."),
@@ -1054,9 +1056,9 @@ public static class Questions
         var past = w.Judgments.Where(j => j.Kind == "suit" && ((j.WinnerId == otherId && j.LoserId == mineId) || (j.WinnerId == mineId && j.LoserId == otherId))).OrderBy(j => j.Turn).ToList();
         if (past.Count == 0) return "";
         var last = past[^1]; string went = LadderSystem.WentSays(w, last, mineId);
-        // "the first was in year 3: your house lost it", not "the first, in year 3, your house lost it" (the Circling Heir run)
-        return past.Count == 1 ? $" It is the second suit between your houses; the first was in year {last.Turn}: {went}."
-            : $" It is the {Counted.Nth(past.Count + 1)} suit between your houses; the last was in year {last.Turn}: {went}.";
+        // "The first was in year 3, and your house lost it", not "the first, in year 3, your house lost it" (the Circling Heir run), nor
+        // "your houses; the first was in year 3: your house lost it" (the Risen Officer run)
+        return $" It is the {Counted.Nth(past.Count + 1)} suit between your houses. The {(past.Count == 1 ? "first" : "last")} was in year {last.Turn}, and {went}.";
     }
 
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];

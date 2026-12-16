@@ -506,6 +506,18 @@
           ],
           "effects": [
             {
+              "type": "setCharFlag",
+              "role": "self",
+              "flag": "plain_wedding",
+              "value": false
+            },
+            {
+              "type": "setCharFlag",
+              "role": "spouse",
+              "flag": "plain_wedding",
+              "value": false
+            },
+            {
               "type": "adjustResource",
               "resource": "credits",
               "delta": -25
@@ -530,6 +542,18 @@
           "id": "the_two_families_at_one_table",
           "effects": [
             {
+              "type": "setCharFlag",
+              "role": "self",
+              "flag": "plain_wedding",
+              "value": true
+            },
+            {
+              "type": "setCharFlag",
+              "role": "spouse",
+              "flag": "plain_wedding",
+              "value": true
+            },
+            {
               "type": "marriage",
               "role": "self",
               "warmth": 4
@@ -543,6 +567,18 @@
         {
           "id": "sign_and_be_done",
           "effects": [
+            {
+              "type": "setCharFlag",
+              "role": "self",
+              "flag": "plain_wedding",
+              "value": true
+            },
+            {
+              "type": "setCharFlag",
+              "role": "spouse",
+              "flag": "plain_wedding",
+              "value": true
+            },
             {
               "type": "marriage",
               "role": "self",

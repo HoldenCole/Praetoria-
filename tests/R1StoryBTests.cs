@@ -560,11 +560,11 @@ public class R1StoryBTests
         // a finding has a praetor; a record with none is terms out of court, and is said as terms (round 3: one story of the last suit;
         // these records had no praetor until then)
         w.Judgments.Add(new JudgmentRecord { Turn = 4, Kind = "suit", WinnerId = foe.Id, LoserId = house.Id, Judge = "Cassia Sato" });
-        Assert.Equal(" It is the second suit between your houses; the first was in year 4: your house lost it.", Questions.SuitBefore(w, foe.Id, house.Id));
+        Assert.Equal(" It is the second suit between your houses. The first was in year 4, and your house lost it.", Questions.SuitBefore(w, foe.Id, house.Id));
         w.Judgments.Add(new JudgmentRecord { Turn = 9, Kind = "suit", WinnerId = house.Id, LoserId = foe.Id, Judge = "Cassia Sato" });
-        Assert.Equal(" It is the third suit between your houses; the last was in year 9: your house won it.", Questions.SuitBefore(w, foe.Id, house.Id));
+        Assert.Equal(" It is the third suit between your houses. The last was in year 9, and your house won it.", Questions.SuitBefore(w, foe.Id, house.Id));
         w.Judgments.Add(new JudgmentRecord { Turn = 11, Kind = "suit", WinnerId = house.Id, LoserId = foe.Id });
-        Assert.Equal($" It is the fourth suit between your houses; the last was in year 11: it ended in terms, and {foe.Name} paid.", Questions.SuitBefore(w, foe.Id, house.Id));
+        Assert.Equal($" It is the fourth suit between your houses. The last was in year 11, and it ended in terms, and {foe.Name} paid.", Questions.SuitBefore(w, foe.Id, house.Id));
     }
 
     // ---------------- B-23: a name pool with no clashes among the living ----------------

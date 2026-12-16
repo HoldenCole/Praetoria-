@@ -626,7 +626,7 @@ public static partial class LadderSystem
                 void Purse(int by)
                 {
                     if (chair == null) return; long was = chair.Treasury.Total; chair.Treasury.Credits = Math.Max(0, chair.Treasury.Credits + by);
-                    Presentation.TurnStages.NoteSince(w, chair, $"The Reach's purse, as {who.Name}, {title.ToLowerInvariant()}, decided: {DutyLabel(choice).ToLowerInvariant()}", was);
+                    Presentation.TurnStages.NoteSince(w, chair, $"The Reach's purse, as {who.Name}, {Counted.Lower(title)}, decided: {DutyLabel(choice).ToLowerInvariant()}", was);
                 }
                 void Leaders(int own, int rest) { foreach (var f in w.Factions.Where(f => f.LeaderHouseId != who.HouseId)) Shift(w, w.House(f.LeaderHouseId), house, f.Id == bench?.Id ? own : rest, RegardBook.Duty); }
                 switch (choice)
@@ -636,7 +636,7 @@ public static partial class LadderSystem
                         foreach (var x in w.OfficeWork.Where(x => x.Turn == b.Turn && Took(x) && !x.Seen && Seat(w, x.HolderId) != null && w.Char(x.HolderId) is { } t && t.HouseId != who.HouseId).OrderBy(x => x.Id, StringComparer.Ordinal).Take(2).ToList())
                         {
                             x.Seen = true; if (Hash(x.Id + ":account") % 2 != 0) continue;
-                            var thief = w.Char(x.HolderId)!; w.Log($"{who.Name}, {title.ToLowerInvariant()}, calls the magistrates to account, and {thief.Name} cannot answer.");
+                            var thief = w.Char(x.HolderId)!; w.Log($"{who.Name}, {Counted.Lower(title)}, calls the magistrates to account, and {thief.Name} cannot answer.");
                             Expose(w, offices, thief, x); MoveTrust(w, 2); Shift(w, w.House(thief.HouseId), house, -10, RegardBook.Duty); caught++;
                             if (ours) w.Tell("good", CaughtSays(w, offices, who, thief, x, "calls the magistrates to account", 10), "person:" + thief.Id, thief.Id);   // what the player's own hand did, the year it did it (round 3)
                         }
@@ -649,7 +649,7 @@ public static partial class LadderSystem
                     {
                         var rs = RegionSystem.StateOf(w, b.RegionId); rs.Lawlessness = Math.Clamp(rs.Lawlessness - SweepBy, 0, 100); Purse(-SweepCredits);
                         foreach (var h in w.Houses.Values.Where(h => h.Id != who.HouseId && HomeRegion(w, h.Id) == b.RegionId).OrderBy(h => h.Id, StringComparer.Ordinal)) Shift(w, h, house, 4, RegardBook.Duty);
-                        if (ours || HomeRegion(w, mine ?? "") == b.RegionId) w.Log($"{who.Name}, {title.ToLowerInvariant()}, sends the Reach's fleet onto the lanes of {w.Galaxy?.Region(b.RegionId)?.Name}.");
+                        if (ours || HomeRegion(w, mine ?? "") == b.RegionId) w.Log($"{who.Name}, {Counted.Lower(title)}, sends the Reach's fleet onto the lanes of {w.Galaxy?.Region(b.RegionId)?.Name}.");
                         break;
                     }
                     case Party:
@@ -664,7 +664,7 @@ public static partial class LadderSystem
                         var rs = RegionSystem.StateOf(w, b.RegionId); rs.Allegiance = Math.Clamp(rs.Allegiance + RemitBy, 0, 100); Purse(-RemitSum(b));
                         foreach (var h in w.Houses.Values.Where(h => h.Id != who.HouseId && HomeRegion(w, h.Id) == b.RegionId).OrderBy(h => h.Id, StringComparer.Ordinal)) Shift(w, h, house, 4, RegardBook.Duty);
                         if (!ours && mine != null && HomeRegion(w, mine) == b.RegionId) Mark(w, RemittedFlag);
-                        if (ours || HomeRegion(w, mine ?? "") == b.RegionId) w.Log($"{who.Name}, {title.ToLowerInvariant()}, forgives {w.Galaxy?.Region(b.RegionId)?.Name} its levy for the year.");
+                        if (ours || HomeRegion(w, mine ?? "") == b.RegionId) w.Log($"{who.Name}, {Counted.Lower(title)}, forgives {w.Galaxy?.Region(b.RegionId)?.Name} its levy for the year.");
                         break;
                     }
                     case Contracts:
@@ -688,10 +688,10 @@ public static partial class LadderSystem
                         foreach (var h in w.Houses.Values.Where(h => h.Id != who.HouseId && h.Id != b.HouseA && Regard(w, h, foe) <= -20).OrderBy(h => h.Id, StringComparer.Ordinal)) Shift(w, h, house, 5, RegardBook.Duty);
                         // a house shut out before is said to be shut out again, and how many times (wish 7: the same line year on year)
                         int times = w.Counter("no_day:" + b.HouseA) + 1; w.WorldCounters["no_day:" + b.HouseA] = times;
-                        string year = times > 1 ? $"again this year, the {Counted.Nth(times)} time" : "this year";
+                        string year = times > 1 ? $"again this year, for the {Counted.Nth(times)} time" : "this year";
                         if (b.HouseA == mine)
                         {
-                            Mark(w, SilencedFlag); w.Log($"{who.Name}, {title.ToLowerInvariant()}, gives {foe?.Name} no day in the Senate {year}.");
+                            Mark(w, SilencedFlag); w.Log($"{who.Name}, {Counted.Lower(title)}, gives {foe?.Name} no day in the Senate {year}.");
                             // and the house is told, with what waits and until when (the war-gamer's playtest, round 4, W9)
                             string waits = notReached.Count == 0 ? "Your house has nothing before the Senate for it to wait on."
                                 : $"{(notReached.Count == 1 ? "Your motion is" : $"Your {Counted.Word(notReached.Count)} motions are")} not reached. {HeldUntil(notReached.OrderByDescending(x => x.ProposedTurn).First(), notReached.Count > 1)}";

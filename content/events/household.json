@@ -322,7 +322,7 @@
             },
             {
               "type": "log",
-              "text": "{grandee.name} of {grandee.house} let a remark fall about {self.name}'s grandparents. {self.first} let it lie and worked, which the old blood never learns to answer."
+              "text": "{grandee.name} of {grandee.house} admired {self.name}'s coat aloud as quite new. {self.first} let it lie and worked, which the old blood never learns to answer."
             }
           ]
         },

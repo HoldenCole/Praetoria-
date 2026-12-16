@@ -239,6 +239,23 @@ public class R4NumbersPolTests
     }
 
     [Fact]
+    public void A_bride_who_heads_her_own_house_answers_for_it_herself_and_is_not_said_to_argue_at_home()
+    {
+        // the Risen Officer run, 2026-12-16: "Zara is arguing for the match at home" of Zara Ashkar, head of House Ashkar
+        var (w, tc, house, me) = Start(); me.Age = Math.Min(me.Age, 45); me.Health = 100;
+        var theirs = w.Houses.Values.Where(h => h.Id != house.Id && !World.Outsider(h.Id) && Economy.HeadOf(w, h) != null).OrderBy(h => h.Id, StringComparer.Ordinal).First();
+        var bride = Economy.HeadOf(w, theirs)!; theirs.HeadId = bride.Id; bride.Sex = "female"; bride.Age = 30; foreach (var r in w.Relationships.Where(r => r.Bond == BondType.Marriage && (r.FromId == bride.Id || r.ToId == bride.Id))) r.Bond = BondType.None;
+        var kin = new Character { Id = "kin_h", Name = "Test Brother", HouseId = house.Id, Age = Math.Max(18, bride.Age - 2), Sex = "male" }; w.Characters[kin.Id] = kin; house.Members.Add(kin.Id);
+        var ctx = new CommandContext(w, TestContent.Rng());
+        Assert.True(tc.Executor.TryExecute(new CourtCommand(me.Id, kin.Id, bride.Id), ctx), new CourtCommand(me.Id, kin.Id, bride.Id).Refusal(ctx));
+        var c = w.Courtships.Single(x => x.SuitorId == kin.Id);
+        c.Own = true; c.AskingSince = w.Turn; c.Favour = 70; c.Wish = 70; c.Consent = 0; c.ActedTurn = -1;
+        string body = tc.QuestionOf(Questions.Leave + ":" + c.Id)!.Question!.Body;
+        Assert.DoesNotContain("arguing for the match at home", body);
+        Assert.Contains($"heads {theirs.Name} and answers for it herself: she wants the match", body);
+    }
+
+    [Fact]
     public void A_family_that_will_not_agree_to_a_match_kin_asked_leave_for_is_said_with_how_to_bring_them_round()
     {
         var (w, tc, house, me) = Start(); me.Age = Math.Min(me.Age, 45); me.Health = 100;

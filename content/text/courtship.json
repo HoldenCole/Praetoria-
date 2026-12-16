@@ -45,7 +45,7 @@
     {
       "id": "the_wedding_day",
       "title": "Three Lists for a Wedding",
-      "body": "The contract is signed, and {spouse.name} of {spouse.house} is to be yours. What is left is how it is done. A wedding is the one day a house shows everyone what it thinks of itself, and of the person it is marrying. The chamberlain has drawn up three lists: one for a feast, one for the two families, one for two witnesses and a clerk. {spouse.first} has read all three. “I will be happy with any of them,” {spouse.he} says, which is very nearly true.",
+      "body": "It is settled, and {spouse.name} of {spouse.house} is to be yours. What is left is how it is done. A wedding is the one day a house shows everyone what it thinks of itself, and of the person it is marrying. The chamberlain has drawn up three lists: one for a feast, one for the two families, one for two witnesses and a clerk. {spouse.first} has read all three. “I will be happy with any of them,” {spouse.he} says, which is very nearly true.",
       "choices": {
         "a_feast_the_city_will_remember": "Take the first list: a feast for every house that matters, three days long.",
         "the_two_families_at_one_table": "Take the second: the two families at one table, and nobody else.",

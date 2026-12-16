@@ -100,9 +100,9 @@ public static class RegardDeeds
         new("{By} told the Senate that {to's} victory was the enemy's mistake, and nobody else's doing.", "“Even a stopped clock,” {he} said, and let the chamber finish it.", "“The enemy lost it,” {he} said. “Somebody had to be standing there when they did.”", Won),
         new("{By} sent {to} congratulations on the victory, addressed to the captain who won it.", "“Credit where it is due,” {he} said.", "“I write to whoever won it,” {he} said. “I was told it was not you.”", Won),
         new("{By} asked in the Senate's hall what the victory had cost {to's} house, and said the figure aloud, a little higher.", "“A bargain,” {he} said, “at twice the price.”", "“Win another like it,” {he} said, “and you will need a loan.”", Won),
-        new("{By} came to {to's} wedding in white, and stood near the front.", "“I was told to dress for the occasion,” {he} said.", "“It suits me better,” {he} said. “Anyone can see that.”", Wed),
+        new("{By} came to {to's} wedding in white, and stood near the front.", "“I was told to dress for the occasion,” {he} said.", "“It suits me better,” {he} said. “Anyone can see that.”", Feasted),
         new("{By} sent {to} a wedding gift of a single cup, with a card wishing the match a long season.", "“One cup is plenty,” {he} said. “You will not be sharing it long.”", "“A season is a long time,” {he} said, at the door of the feast, “for some.”", Wed),
-        new("{By} toasted {to's} marriage at the feast as the best bargain the house had ever struck.", "“And they paid so little for it,” {he} said, and sat down.", "“A good match,” {he} said. “For one side of it.”", Wed),
+        new("{By} toasted {to's} marriage at the feast as the best bargain the house had ever struck.", "“And they paid so little for it,” {he} said, and sat down.", "“A good match,” {he} said. “For one side of it.”", Feasted),
         new("{By} sent {to's} newborn a rattle, plainly used.", "“It was my steward's,” {he} had written. “It will feel at home.”", "“Hand-me-downs,” {he} said. “Every new house starts somewhere.”", Born),
         new("{By} asked aloud at the naming feast whom the child took after, and looked round the room for the answer.", "“One can never tell, so young,” {he} said. “Let us hope for the best.”", "“A fine child,” {he} said. “It will grow out of the family face.”", Born),
         new("{By} sent a wreath to {to's} door the day after the funeral, with the wrong name on the card.", "“The florists,” {he} said. “One cannot trust them with anything.”", "“The thought was right,” {he} said. “Only the name was wrong.”", Mourning),
@@ -111,6 +111,7 @@ public static class RegardDeeds
         new("{By} had {to's} house colours flown upside down over {his} launch at the landing field.", "“A signal of distress,” {he} said. “I thought it fitting.”", "“A new hand on the halyard,” {he} said. “I shall not be correcting it.”", AtWar),
         new("{By} held a dinner for the captains fighting {to's} house, and sent the menu over afterwards.", "“So you know what you are missing,” {he} had written on it.", "“We drank to a short war,” {he} wrote. “Yours, especially.”", AtWar),
         new("{By} asked in the Senate whether {to's} house would like terms now, or would rather wait until it had fewer ships to bargain with.", "“I only ask out of kindness,” {he} said.", "“The offer gets worse each month,” {he} said. “Like the war.”", AtWar),
+        new("{By} asked after {to's} new spouse in the Senate's hall by the wrong name, twice, with the benches listening.", "“So many new faces,” {he} said. “One cannot keep up with them all.”", "“I shall have it right by the anniversary,” {he} said. “If there is one.”", Wed),
     };
 
     /// <summary>Each slight as it is first told, the deed and its first saying ("{By} cut {to} dead at the games. “I don't believe we have
@@ -277,6 +278,10 @@ public static class RegardDeeds
     /// year's battles, or a world, in the last year or two, or won them; they were wed, or had a child, in that time; one of their close family
     /// died in it; or the two houses are at war.</summary>
     public const string Wounded = "wounded", Lost = "lost", Won = "won", Wed = "wed", Born = "born", Mourning = "mourning", AtWar = "at_war";
+    /// <summary>Wed, and with guests: a slight made at the wedding or its feast is not said of a house that married at one table, or
+    /// signed before witnesses and went back to work (the Risen Officer playthrough: "came to your wedding in white" of a wedding that
+    /// had no guests). <see cref="PlainWedding"/> is set by those two choices of the wedding day, and cleared by the feast.</summary>
+    public const string Feasted = "feasted", PlainWedding = "plain_wedding";
     public static bool Happened(World w, string when, Character by, Character to)
     {
         int since = w.Turn - 1;
@@ -284,6 +289,7 @@ public static class RegardDeeds
         {
             case Wounded: return to.Flags.Contains(LifeSystem.WoundedChar);
             case Wed: return w.MarriageOf(to.Id) is { } m && m.Since >= since;
+            case Feasted: return w.MarriageOf(to.Id) is { } f && f.Since >= since && !to.Flags.Contains(PlainWedding);
             case Born: return w.Characters.Values.Any(c => c.Alive && c.Age <= 1 && (c.FatherId == to.Id || c.MotherId == to.Id));
             case Mourning: return w.DiedIn.Any(d => d.Value >= since && w.Char(d.Key) is { } dead && dead.Id != to.Id && CloseKin(w, to, dead));
             case AtWar: return by.HouseId.Length > 0 && to.HouseId.Length > 0 && w.AtWar(by.HouseId, to.HouseId);

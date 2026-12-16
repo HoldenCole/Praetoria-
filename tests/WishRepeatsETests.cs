@@ -223,7 +223,7 @@ public class WishRepeatsETests
             Assert.True(tc.Executor.TryExecute(new DutyCommand(me.Id, LadderSystem.Charge, LadderSystem.Silence, Offices, Content.Policies), ctx));
         }
         var shut = Said(w, from, "no day in the Senate");
-        Assert.Equal(new[] { $"{me.Name} gives {foe.Name} no day in the Senate this year.", $"{me.Name} gives {foe.Name} no day in the Senate again this year, the second time." }, shut);
+        Assert.Equal(new[] { $"{me.Name} gives {foe.Name} no day in the Senate this year.", $"{me.Name} gives {foe.Name} no day in the Senate again this year, for the second time." }, shut);
 
         // a house turned away by the chamber that petitions again is said to ask again
         var prog = tc.Progression!; var asker = houses[1]; var head = Economy.HeadOf(w, asker)!; asker.Title = Title.Baron;

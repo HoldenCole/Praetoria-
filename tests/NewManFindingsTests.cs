@@ -1,3 +1,4 @@
+using Praetoria.Core.Events;
 using Praetoria.Core.Data;
 using Praetoria.Core.Presentation;
 using Praetoria.Core.State;
@@ -68,5 +69,38 @@ public class BierMournersTests
         var m = Assert.Single(YearMoments.For(w, Content), x => x.Kind == YearMoments.Death);
         var face = Assert.Single(m.Around, f => f.Id == husband.Id);
         Assert.Equal($"her husband · {other.Name}", face.Says);
+    }
+}
+
+/// <summary>The hall asks what is to be done about blood owed (the New Man playthrough, 2026-12-16): a sister and heir knifed, the knife
+/// traced to the chief enemy, and her funeral the year's report; the hall's year was gone after it, and nobody ever asked.</summary>
+public class BloodOwedIsAskedTests
+{
+    private static readonly ContentDatabase Content = ContentLoader.LoadFromDirectory(ContentLocator.FindContentDir());
+
+    [Theory]
+    [InlineData(3)] [InlineData(7)] [InlineData(11)]
+    public void A_kinswoman_knifed_is_buried_first_and_the_hall_asks_the_year_after(int seed)
+    {
+        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_new_man"), (ulong)seed);
+        var tc = new TurnController(w, Content); tc.BeginTurn(); tc.EndTurn(); tc.BeginTurn();
+        var me = w.Protagonist!;
+        var sister = w.LivingCharacters().First(c => c.HouseId == me.HouseId && c.Id != me.Id && YearMoments.Tie(w, me, c) == "your sister");
+        var foe = w.Houses.Values.Where(h => h.Id != me.HouseId && !World.Outsider(h.Id) && Economy.HeadOf(w, h) != null).OrderBy(h => h.Id, StringComparer.Ordinal).First();
+        var killer = Economy.HeadOf(w, foe)!;
+        DynastySystem.Die(w, sister.Id, "by a knife in the dark");
+        FeudSystem.Blood(w, sister, foe.Id, killer.Id, "knife");
+        w.Relationship(me.Id, killer.Id).Disposition = -40;
+        var engine = new EventEngine(Content, WorldBuilder.RngFor(w));
+        w.Turn++; FeudSystem.Tick(w);
+        Assert.Equal("a_death_in_the_house", Assert.Single(engine.SelectBriefing(w, 1)).Def.Id);
+        sister.Flags.Add("mourned");   // the funeral answered
+        w.Turn++; FeudSystem.Tick(w);
+        Assert.Contains(FeudSystem.BegunFlag, w.WorldFlags);
+        var hall = Assert.Single(engine.SelectBriefing(w, 1));
+        Assert.Equal(FeudSystem.HallReport, hall.Def.Id);
+        // heard, it is not kept a third year
+        w.Turn++; FeudSystem.Tick(w);
+        Assert.DoesNotContain(FeudSystem.BegunFlag, w.WorldFlags);
     }
 }

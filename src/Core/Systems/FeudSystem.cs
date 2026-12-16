@@ -230,12 +230,20 @@ public static class FeudSystem
 
     // ---- the year ----
 
+    /// <summary>The house's hall, filled, asking the head what is to be done about blood owed to it.</summary>
+    public const string HallReport = "blood_between_houses";
+    /// <summary>Whether blood owed to the house, begun last year or the year before, has not yet been put to the head in the hall: the flag
+    /// that the feud has begun waits a second year for it (the New Man playthrough, 2026-12-16: a sister and heir knifed, the knife traced to
+    /// the chief enemy, and the hall never asked, because her funeral was rightly the year's report and the feud's year was gone after it).</summary>
+    private static bool Untold(World w) => w.Counter("mark:" + BegunFlag) >= w.Turn - 2 && w.WorldFlags.Contains(OwedToUsFlag)
+        && !(w.Cards.TryGetValue(CardSeen.Key(HallReport, w.ProtagonistId), out var seen) && seen.Turn >= w.Counter("mark:" + BegunFlag));
+
     /// <summary>Once a year: debts between houses that are gone are struck out; what the player answered is carried out and what they did not
     /// answer is taken as a refusal; each wronged house other than the player's does what its head would; a house that owes the player
     /// may offer the price; and a debt nobody answers costs the house that is owed, until at last it is let lie.</summary>
     public static void Tick(World w)
     {
-        foreach (var flag in YearFlags) if (w.WorldFlags.Contains(flag) && w.Counter("mark:" + flag) < w.Turn - 1) { w.WorldFlags.Remove(flag); w.WorldCounters.Remove("mark:" + flag); }
+        foreach (var flag in YearFlags) if (w.WorldFlags.Contains(flag) && w.Counter("mark:" + flag) < w.Turn - 1 && !(flag == BegunFlag && Untold(w))) { w.WorldFlags.Remove(flag); w.WorldCounters.Remove("mark:" + flag); }
         string? mine = w.Protagonist?.HouseId;
         foreach (var f in Open(w).OrderBy(f => f.Id, StringComparer.Ordinal).ToList())
             if (!w.LivingCharacters().Any(c => c.HouseId == f.WrongedId) || !w.LivingCharacters().Any(c => c.HouseId == f.OwingId)) End(w, f, "extinct");

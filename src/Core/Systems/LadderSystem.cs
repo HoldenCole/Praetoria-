@@ -819,7 +819,7 @@ public static partial class LadderSystem
         if (house != null) LegitimacyBook.Move(w, house, -5, LegitimacyBook.Scandal, "What one of the house did in office came out");
         who.Flags.Add(ExposedChar); LifeSystem.Note(w, who, LifeSystem.Disgrace, "Was removed from office for taking money.");
         if (mine != null && who.HouseId == mine.HouseId) Mark(w, who.Id == mine.Id ? ExposedFlag : KinExposedFlag);
-        w.Log($"It comes out that {who.Name} of {house?.Name}, {offices.Rung(b.RungId)?.Name.ToLowerInvariant()}, took money in office. {who.Name} is removed and may not stand again for {BarYears} years.");
+        w.Log($"It comes out that {who.Name} of {house?.Name}, {Counted.Lower(offices.Rung(b.RungId)?.Name ?? "")}, took money in office. {who.Name} is removed and may not stand again for {BarYears} years.");
     }
 
     /// <summary>What someone other than the player does with their year's business: by their nature.</summary>

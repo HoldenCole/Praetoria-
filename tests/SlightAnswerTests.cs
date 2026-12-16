@@ -247,7 +247,7 @@ public class SlightsThatKnowTests
     [Fact]
     public void Every_line_that_knows_names_a_thing_that_can_happen()
     {
-        var kinds = new[] { RegardDeeds.Wounded, RegardDeeds.Lost, RegardDeeds.Won, RegardDeeds.Wed, RegardDeeds.Born, RegardDeeds.Mourning, RegardDeeds.AtWar };
+        var kinds = new[] { RegardDeeds.Wounded, RegardDeeds.Lost, RegardDeeds.Won, RegardDeeds.Wed, RegardDeeds.Feasted, RegardDeeds.Born, RegardDeeds.Mourning, RegardDeeds.AtWar };
         Assert.All(RegardDeeds.Pool.Where(p => p.When.Length > 0), p => Assert.Contains(p.When, kinds));
         Assert.All(kinds, k => Assert.True(RegardDeeds.Pool.Count(p => p.When == k) >= 2, k));
     }
