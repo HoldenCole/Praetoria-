@@ -56,7 +56,7 @@ public class EnvyTests
     public void Envy_says_how_far_ahead_the_treasury_stands_and_who_has_been_saying_so()
     {
         var (_, w, _, mine) = Start(); var head = Economy.HeadOf(w, Others(w, mine)[0])!;
-        mine.Treasury.Credits = 300;
+        mine.Treasury.Credits = 300; mine.Treasury.Coin = 0;
         Assert.Equal($"Your treasury holds 30,000 credits, three times what the next house holds, and {head.Name} has been saying so in the chamber.", Opposition.EnvySays(mine, head, 3.4));
         Assert.Equal($"Your treasury holds 30,000 credits, half as much again as the next house's, and {head.Name} has been saying so in the chamber.", Opposition.EnvySays(mine, head, 1.6));
     }

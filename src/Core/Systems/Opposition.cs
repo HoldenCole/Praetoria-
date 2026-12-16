@@ -75,7 +75,7 @@ public static class Opposition
     public static int EnvyChance(double ahead) => Math.Clamp(ChanceEnvy + (int)((ahead - EnvyRatio) * 5), ChanceEnvy, ChanceEnvyMost);
     /// <summary>What envy says, in a sentence: the treasury, how far ahead, and who has been saying so.</summary>
     public static string EnvySays(House mine, Character head, double ahead) =>
-        $"Your treasury holds {Money.Credits(mine.Treasury.Credits)}, {(ahead >= 2 ? $"{Counted.Word((int)Math.Floor(ahead))} times" : "half as much again as")} {(ahead >= 2 ? "what the next house holds" : "the next house's")}, and {head.Name} has been saying so in the chamber.";
+        $"Your treasury holds {Money.HeldCredits(mine.Treasury)}, {(ahead >= 2 ? $"{Counted.Word((int)Math.Floor(ahead))} times" : "half as much again as")} {(ahead >= 2 ? "what the next house holds" : "the next house's")}, and {head.Name} has been saying so in the chamber.";
 
     /// <summary>One envious act against the player's house: an embargo, the breaking of a company it controls, or a suit, in an order drawn by
     /// a hash of the house and the year. True if it did one.</summary>
