@@ -47,11 +47,8 @@ public static class TutorialProjection
     /// name), {seat} and {seatAt}/{seatAtId} (the seat world and its system), {fleet}, {fleetAt}/{fleetId}, {raiders}, {raidersAt}/{raidersAtId},
     /// {heir} and {heirFirst}, {heir.he}/{heir.him}/{heir.his}, {motionBy} (the house that moved the tutorial's motion), {motion} (its
     /// name), {motionId}, {mentor}, {year}.</summary>
-    /// <summary>The house's seat as the map opens on it (GalaxyMap): the holding named its seat, else its world whose id says it is the
-    /// seat, else its first world.</summary>
-    public static Holding? SeatOf(World w, House house) =>
-        (house.SeatHoldingId.Length > 0 ? w.Holding(house.SeatHoldingId) : null)
-        ?? w.HoldingsOf(house.Id).Where(h => h.IsPlanet).OrderByDescending(h => h.Id.EndsWith("_seat", StringComparison.Ordinal)).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
+    /// <summary>The house's seat as the map opens on it (GalaxyMap): the one seat of every screen (<see cref="WarLedger.SeatOf"/>).</summary>
+    public static Holding? SeatOf(World w, House house) => WarLedger.SeatOf(w, house.Id);
 
     public static string Words(World w, ContentDatabase content, string text)
     {

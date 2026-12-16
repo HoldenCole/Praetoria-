@@ -10,7 +10,8 @@
    The old 3D room (js/office.js) is kept in the repository, unused, until the owner has seen this one. *@
 @{
     var m = G.Court(); /* fresh: a command from this window redraws it before the page hands down the new model */ var w = G.World!; var p = w.Protagonist!; var house = w.House(p.HouseId)!; var c = G.Content!;
-    var seat = w.HoldingsOf(house.Id).Where(h => h.IsPlanet && h.SystemId.Length > 0).OrderBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
+    var (seat, seatWhy) = WarLedger.SeatAndWhy(w, house.Id);   // one seat for every screen, and why it is the seat (the persona round 5: it "drifted on its own")
+    if (seat != null && seat.SystemId.Length == 0) { seat = null; seatWhy = ""; }
     var seatSys = seat != null ? w.Galaxy?.System(seat.SystemId) : null;
     string register = RoleTheme.Of(w), chosen = w.Cosmetics.TryGetValue("room", out var cr) && Rooms.ContainsKey(cr) ? cr : "";
     string room = chosen.Length > 0 ? chosen : RoomOf(register); var L = Layout(room);
@@ -78,7 +79,7 @@
                     }
                 </span>
             </div>
-            <div class="or-seat"><b>@(seat?.Name ?? "A borrowed room")</b><span>@where</span></div>
+            <div class="or-seat" title="@(seat != null ? $"{seat.Name} is the house's seat: {seatWhy}." : "Your house holds no world: you work from a borrowed room.")" data-seat="@(seat?.Id ?? "")"><b>@(seat?.Name ?? "A borrowed room")</b><span>@where</span></div>
         </div>
     </div>
 

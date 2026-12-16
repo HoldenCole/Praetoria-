@@ -671,7 +671,7 @@
     {
         var house = w.House(w.Protagonist!.HouseId); if (house == null) return "reach";
         if (w.NationOfHouse(house.Id) is { } n) return "nation:" + n.Id;
-        var seat = w.HoldingsOf(house.Id).Where(h => h.IsPlanet).OrderBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
+        var seat = WarLedger.SeatOf(w, house.Id);
         var reg = seat != null && w.Galaxy?.System(seat.SystemId) is { } sys ? regions.FirstOrDefault(r => r.Id == sys.RegionId) : null;
         return house.PolityId.Length > 0 && !string.IsNullOrEmpty(reg?.StateName) ? "state:" + reg!.StateName : "reach";
     }

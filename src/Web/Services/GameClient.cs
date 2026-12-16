@@ -299,7 +299,9 @@ public sealed class GameClient
     // the world's own state, so the same acts on the same world come out the same; nothing is rolled twice.
     private string? _base; private readonly List<(string what, Func<bool> again)> _done = new();
     public bool CanUndo => Turn != null && _done.Count > 0 && _base != null;
-    public string UndoWhat => _done.Count > 0 ? Plain(_done[^1].what) : "";
+    /// <summary>The last act, in the words it was given as it was done: named then, while everything it names still stood (the persona
+    /// round 5, the war gamer: Undo showed an internal id after a merge, the fleet merged away being gone by the time it was named).</summary>
+    public string UndoWhat => _done.Count > 0 ? _done[^1].what : "";
     /// <summary>A command's own account of itself, with the names of things in place of their ids: for what the player is shown
     /// (<see cref="CommandWords"/>; docs/PERSONA_PLAYTEST.md, round 1, A-03).</summary>
     public string Plain(string what) => World is { } w ? CommandWords.Plain(w, Content, what) : what;
@@ -320,7 +322,6 @@ public sealed class GameClient
         ScenarioId = scenario; Seed = seed; ActedThisYear = _done.Count > 0 || ActedThisYear; Told = null;   // the answers done again have told what came of them afresh (AnswerNow)
         if (World != null) FirstStepsSystem.Carry(learnt, World);   // the act is taken back; having found where it is done is not
         if (World != null) TutorialSystem.Carry(taught, World);   // nor the tutorial's steps: the coach does not go back with it
-        what = Plain(what);
         LastNotice = whole ? "Taken back: " + what + "." : "Taken back: " + what + ". Something done before it could not be done again and is undone too.";
         Settled(); Notify();
     }
@@ -416,11 +417,11 @@ public sealed class GameClient
         Changing();
         Base();
         Told = null;   // the last act's box goes when a new act is done (the persona playtest, round 2, E-07: a duty's answer stood over a charge's)
-        string what = command.Said(World);   // in the player's words, said before it is done (docs/PERSONA_PLAYTEST.md, A5)
+        string what = Plain(command.Said(World));   // in the player's words, said and named before it is done (docs/PERSONA_PLAYTEST.md, A5): a fleet merged away is gone after
         bool ok = Turn.Executor.TryExecute(command, new CommandContext(World, WorldBuilder.RngFor(World)));
         if (ok && World.Joined.Count > 0) Turn.Fleets.MusterAll(World);   // a company hired away, or a fleet that came, is in its battle's line, or out of it, at once (docs/MILITARY.md, "Reinforcements")
         Turn.SyncRng();
-        LastNotice = ok ? null : $"Could not: {Plain(what)}.";
+        LastNotice = ok ? null : $"Could not: {what}.";
         if (ok) { ActedThisYear = true; _done.Add((what, () => Turn != null && World != null && Turn.Executor.TryExecute(command, new CommandContext(World, WorldBuilder.RngFor(World))))); }
         Settled();
         if (ok) Acted?.Invoke(command);

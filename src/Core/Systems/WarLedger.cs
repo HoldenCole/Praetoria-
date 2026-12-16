@@ -88,12 +88,22 @@ public static class WarLedger
         return e;
     }
 
-    /// <summary>The world a house's head sits at: its seat if it has built one, else its most peopled world.</summary>
-    public static Holding? SeatOf(World w, string houseId)
+    /// <summary>The world a house's head sits at: its seat if it has built one, else the old seat it began with while it holds it, else its
+    /// most peopled world. One rule for every screen and every reckoning (the persona round 5, the science fiction reader: "my house's seat
+    /// drifted on its own from Tessaly, 1.2 billion people, to the 5-million-person colony, then to the fortress I had just conquered, and
+    /// I never learned why": the office took the first world by its id, the map the old seat, the wars the most peopled).</summary>
+    public static Holding? SeatOf(World w, string houseId) => SeatAndWhy(w, houseId).seat;
+
+    /// <summary>The seat (<see cref="SeatOf"/>) and why it is the seat, as a clause: "the house built its seat there", "it was the house's
+    /// seat before the story began ...", "it is the most peopled of the house's worlds ..."; null and "" when the house holds no world.</summary>
+    public static (Holding? seat, string why) SeatAndWhy(World w, string houseId)
     {
-        var house = w.House(houseId); if (house == null) return null;
-        if (house.SeatGrade > 0 && w.Holding(house.SeatHoldingId) is { } s && s.OwnerId == houseId && s.IsPlanet) return s;
-        return w.HoldingsOf(houseId).Where(x => x.IsPlanet).OrderByDescending(x => x.Population).ThenBy(x => x.Id, StringComparer.Ordinal).FirstOrDefault();
+        var house = w.House(houseId); if (house == null) return (null, "");
+        if (house.SeatGrade > 0 && w.Holding(house.SeatHoldingId) is { } s && s.OwnerId == houseId && s.IsPlanet) return (s, "the house built its seat there");
+        var worlds = w.HoldingsOf(houseId).Where(x => x.IsPlanet).ToList();
+        if (worlds.FirstOrDefault(x => x.Id == houseId + "_seat") is { } old)
+            return (old, "it was the house's seat before the story began, and the house still holds it");
+        return (worlds.OrderByDescending(x => x.Population).ThenBy(x => x.Id, StringComparer.Ordinal).FirstOrDefault(), "it is the most peopled of the house's worlds, and the house has built no seat of its own");
     }
 
     /// <summary>Somebody of another house commanded <paramref name="side"/>'s fleet by service in a battle of the war (docs/MILITARY.md, "A command by service").</summary>

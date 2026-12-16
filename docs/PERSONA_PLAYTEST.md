@@ -680,6 +680,12 @@ one forecast for every fleet bound to the same battle.
 
 ### Still open from this round
 
-- The war gamer's: "when you was named"; an internal id in Undo; one fleet per province levy.
+- The war gamer's: one fleet per province levy.
 - The Paradox veteran's: a refit cost that changed after a merge.
-- The science fiction reader's: slights and events that do not know a war is on; the house seat moving with no reason given.
+
+Mended since: "when you was named" (the slight now reads "when the Senate named you to a committee"); an internal id in Undo (a
+merge says its fleets by name, and every act is now named in plain words as it is done, before what it names can be gone); slights
+that know a war is on (`RegardDeeds`, "at_war"); and the house seat that moved with no reason given: the office took the house's
+first world by its id, the map the old seat and the wars the most peopled world. There is one rule now (`WarLedger.SeatAndWhy`): the
+seat the house built, else the old seat it began with while it holds it, else its most peopled world, and the office's header says
+which.
