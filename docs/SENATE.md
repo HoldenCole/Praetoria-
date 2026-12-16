@@ -624,3 +624,26 @@ Built 2026-12-15 for the persona playtest, round 4, area F (the chamber). Each r
   the Duties panel says so. The figure kept as the year opens (`OpenYear`) counts the chair's word to come, like the forecast.
 - **The upright carry no purse** (W24): *The Whip* is never offered by a member who is Honorable or Just, the heads `BribeRefused`
   says "would not take it".
+
+## The coalition votes (2026-12-16)
+
+The persona playtest, round 5 (the Paradox veteran and the political player): a coalition "formed" against the leading house and did
+nothing in the chamber; emergency powers carried 236 to 4 while it stood; "Master the Senate" was won in the third year. Now
+(`Coalition`, src/Core/Systems/Coalition.cs):
+
+- **When it votes.** SphereSystem keeps the coalition pressure: one a year while the player's house is over-mighty (threat at
+  `CoalitionThreshold`), less one a year while it is not, and the flag `coalition_forming`. The coalition votes once the pressure
+  reaches `VotesAt` (3): a house over-mighty from its first year has two years before it does.
+- **Who is of it.** Every house of the Reach other than the player's whose head is alive and thinks less than `FriendAt` (20) of the
+  player, and which does not depend on the player's house (no client, debtor, shareholder or other sway: `OrderSystem.Sway` 0).
+- **How it leans.** −`Against` (2) on what the player's house moves, or asks for itself; −`AgainstPowers` (3) on emergency powers or
+  powers for life for the player's house; +`Against` on a censure, embargo or other strike at the player's house moved by another.
+  The term sits in `RawLean`, next to the holder's lean, so the forecast counts it as the count does, a bench led by a coalition house
+  follows its leader's lean, and each house says it among its reasons: "it stands with the coalition against your house".
+- **Seen.** After a count about the player's house in which two or more of its houses voted its way, the player is told: "The
+  coalition against your house voted as one: House A, House B and House C, 61 seats against."
+- **Master the Senate takes years.** Its top rung is leading one's bench *once one has been consul or Speaker*
+  (`AmbitionSystem.Mastered`); the old lion leads his bench, but has not been consul, and the card says "Stand for consul".
+
+Tests: tests/CoalitionTests.cs.
+

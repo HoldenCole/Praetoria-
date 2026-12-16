@@ -152,21 +152,25 @@ public sealed class AmbitionSystem
     public static int Standing(Character c) => c.Skills.Values.Sum() + c.CareerRank * 3;
 
     /// <summary>The ladder "rise in your service and be heard" is scored along (persona playtest, round 1, C-16: "my life's goal ended at
-    /// the first rung"): quaestor, aedile, praetor, consul, Speaker of the Senate or First Citizen, and the leadership of one's bench,
-    /// which is the ambition had. Before the first rung, rank in one's service and oratory bring it to <see cref="SenateUnheard"/> at most.</summary>
+    /// the first rung"): quaestor, aedile, praetor, consul, Speaker of the Senate or First Citizen, and the leadership of one's bench once
+    /// one has been consul or Speaker, which is the ambition had (persona round 5: "Master the Senate" was won in the third year, by
+    /// leading a bench and nothing else; docs/ALIVE_PLAN.md, item 2). Before the first rung, rank in one's service and oratory bring it to
+    /// <see cref="SenateUnheard"/> at most.</summary>
     public static readonly (int at, string rung)[] SenateLadder =
-        { (15, "quaestor"), (30, "aedile"), (50, "praetor"), (75, "consul"), (90, "Speaker of the Senate, or First Citizen"), (100, "leader of your bench") };
+        { (15, "quaestor"), (30, "aedile"), (50, "praetor"), (75, "consul"), (90, "Speaker of the Senate, or First Citizen"), (100, Mastered) };
+    /// <summary>The top rung of <see cref="SenateLadder"/>.</summary>
+    public const string Mastered = "leader of your bench, once consul or Speaker";
     public const int SenateUnheard = 10;
     /// <summary>The highest rung of <see cref="SenateLadder"/> a person has reached, its score, and the next rung ("" at the top): a
     /// rung held once counts for good; the Speaker's chair and the consulship held now or before; First Citizen as the head of a house
-    /// of that rank; the leadership as the head of the house that leads a bench.</summary>
+    /// of that rank; the leadership as the head of the house that leads a bench, once consul or Speaker.</summary>
     public static (int score, string reached, string next) SenateRise(World w, Character c)
     {
         if (w.IsImperium) return ImperialCourt.Rise(w, c);   // under a throne the aim is the court's ladder (the persona playtest, round 2, F-02)
         var house = w.House(c.HouseId); bool head = house != null && Economy.HeadOf(w, house)?.Id == c.Id;
         bool Held(string officeId) => c.Flags.Contains("office:" + officeId) || c.Flags.Contains(HeldPrefix + officeId) || w.Offices.Any(o => o.CharacterId == c.Id && o.OfficeId == officeId);
         bool consul = w.Offices.Any(o => o.CharacterId == c.Id && o.OfficeId.StartsWith("consul", StringComparison.Ordinal)) || c.Flags.Any(f => f.StartsWith(HeldPrefix + "consul", StringComparison.Ordinal));
-        int rung = head && FactionSystem.Of(w, c.HouseId) is { } f && f.LeaderHouseId == c.HouseId ? 5
+        int rung = head && FactionSystem.Of(w, c.HouseId) is { } f && f.LeaderHouseId == c.HouseId && (consul || Held("speaker")) ? 5
             : Held("speaker") || head && house != null && Progression.Title.RankOf(house.Title) >= FirstCitizenRank ? 4
             : consul ? 3 : c.Cursus.Contains(LadderSystem.Praetor) ? 2 : c.Cursus.Contains(LadderSystem.Aedile) ? 1 : c.Cursus.Contains(LadderSystem.Quaestor) ? 0 : -1;
         if (rung < 0) return (Math.Min(SenateUnheard, c.CareerRank * 2 + c.Skill("oratory")), "", SenateLadder[0].rung);

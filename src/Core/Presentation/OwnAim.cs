@@ -68,7 +68,7 @@ public static partial class OwnAim
     public static string Ladder()
     {
         var l = AmbitionSystem.SenateLadder;
-        return $"Quaestor counts {l[0].at}, aedile {l[1].at}, praetor {l[2].at}, consul {l[3].at}, Speaker or First Citizen {l[4].at}; leading your bench, {l[5].at}, wins it.";
+        return $"Quaestor counts {l[0].at}, aedile {l[1].at}, praetor {l[2].at}, consul {l[3].at}, Speaker or First Citizen {l[4].at}; leading your bench once you have been consul or Speaker, {l[5].at}, wins it.";
     }
 
     /// <summary>A squadron, for "Command a Fleet": this many hulls under the head's own flag (B-20: "won the moment I named myself admiral
@@ -169,7 +169,8 @@ public static partial class OwnAim
                 {
                     "quaestor" or "aedile" or "praetor" => $"Stand for {next} at the next count: the ladder is under Senate, Offices.",
                     "consul" => "Stand for consul at the next election: the consulship is under Senate, Offices.",
-                    "leader of your bench" => "Lead your bench: ask it to choose its leader, under Senate, Offices and parties, when it thinks better of you than of the one who leads it.",
+                    AmbitionSystem.Mastered when FactionSystem.Of(w, p.HouseId)?.LeaderHouseId == p.HouseId => "You lead your bench already: be consul, at the next election under Senate, Offices, and the Senate is yours.",
+                    AmbitionSystem.Mastered => "Lead your bench: ask it to choose its leader, under Senate, Offices and parties, when it thinks better of you than of the one who leads it.",
                     _ => "Be commissioned Speaker of the Senate by a motion, or petition for the rank of First Citizen: both are under Senate."
                 };
                 return new Aim(wants, near, false, stands, how, "senate");

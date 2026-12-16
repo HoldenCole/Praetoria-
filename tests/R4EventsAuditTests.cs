@@ -232,7 +232,9 @@ public class R4EventsAuditTests
         var w = New(); new TurnController(w, Content).BeginTurn(); var p = w.Protagonist!;
         Assert.Equal(OwnAim.HoldConsulship, p.Ambition);
         var aim = OwnAim.For(w, p)!; Assert.False(aim.Had); Assert.Equal("senate:offices", aim.Target);
-        Assert.True(OwnAim.For(w, p, "master_the_senate")!.Had);   // as head of the house that leads his bench, he has that one already
+        // he leads his bench, but has not been consul: the Senate is not his yet (persona round 5: it was had in the third year)
+        var senate = OwnAim.For(w, p, "master_the_senate")!; Assert.False(senate.Had);
+        Assert.StartsWith("Stand for consul", senate.Next);
     }
 
     // ---------------- the newcomer's D3: a fortune made, not moved ----------------

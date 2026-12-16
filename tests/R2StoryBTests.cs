@@ -373,7 +373,7 @@ public class R2StoryBTests
             if (!aim.Had) Assert.True(aim.Next.Length > 10, a.Id);
         }
         Assert.Equal($"to rise in the {(w.IsImperium ? "Imperium" : "Republic")}'s service and be heard", OwnAim.Wants(w, "master_the_senate"));
-        Assert.Equal("Quaestor counts 15, aedile 30, praetor 50, consul 75, Speaker or First Citizen 90; leading your bench, 100, wins it.", OwnAim.Ladder());
+        Assert.Equal("Quaestor counts 15, aedile 30, praetor 50, consul 75, Speaker or First Citizen 90; leading your bench once you have been consul or Speaker, 100, wins it.", OwnAim.Ladder());
         me.Ambition = "master_the_senate";
         var senate = OwnAim.For(w, me)!;
         Assert.Equal(senate.Had ? 0 : 1, System.Text.RegularExpressions.Regex.Matches(senate.Stands, "Quaestor counts").Count);   // said once, and not once climbed

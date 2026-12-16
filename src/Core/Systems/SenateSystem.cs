@@ -338,6 +338,7 @@ public sealed partial class SenateSystem
         int chair = LadderSystem.ChairSide(w, this, m); Add(LadderSystem.ChairLeanOf(w, m, houseId, chair), m.Chair != 0 ? "the chair's word" : $"the chair will speak {(chair > 0 ? "for" : "against")} it at the count"); Add(WealthSystem.StrikesAt(m, houseId, def) ? 0 : WealthSystem.FavourLean(w, houseId, m.ProposerHouseId), "it owes " + pn + " a favour"); Add(FeudSystem.Lean(w, houseId, m.ProposerHouseId), "there is blood between it and " + pn);
         Add(SchemeSystem.ExposedLean(w, houseId, m.ProposerHouseId), pn + "'s agents were exposed in the Senate");   // a scheme named before the chamber (E-04)
         Add(houseId != m.ProposerHouseId ? EmergencySystem.HolderLean(w, m.ProposerHouseId) : 0, pn + " holds emergency powers");
+        Add(Coalition.Lean(w, def, m, houseId), Coalition.Why);   // the coalition against a leading house votes as one (docs/ALIVE_PLAN.md, item 2)
         // sway (docs/REPUBLIC.md stage 3): a house leans with whoever it depends on — its patron, its creditor, the house whose fuel
         // its fleets burn — for what that house wants, and against what is aimed at it
         // a house that moves a motion naming itself is one house to depend on, said on one line with both its parts (persona playtest,
@@ -935,6 +936,7 @@ public sealed partial class SenateSystem
         var (f, a) = Tally(w, m);
         Character? casting = null; bool byChair = f == a && f > 0 && LadderSystem.CastingVote(w, m, out casting);   // a tied Senate goes as the presiding consul voted
         m.ForWeight = f; m.AgainstWeight = a; m.Passed = f > a || byChair; m.Resolved = true; m.ResolvedTurn = w.Turn;
+        if (Coalition.Seen(w, def, m, id => Weight(w, id)) is { Length: > 0 } coalition) w.Tell("warn", coalition, "senate:chamber");
         // set against the forecast made as the year opened (C-02): who moved, and why, when it lands far from it; else against where it
         // stood as the session opened, before the chair spoke, which is the last the player saw of it (the playtest of 2026-12, I27: the
         // forecast read 72 to 101 after the player declared, the presiding consul spoke for it, and it carried 78 to 74 with nothing said)
