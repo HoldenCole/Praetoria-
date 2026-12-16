@@ -35,10 +35,23 @@ public sealed record BuildYield(Resources Yield, Resources Upkeep, Resources Net
     public long PerYearExact => (long)Math.Round(Worth * Money.PerUnit);
     /// <summary>The worth a year at the market's price, to the single credit (beside <see cref="PerYearExact"/>, at the house's own price).</summary>
     public long MarketPerYearExact => (long)Math.Round((AtSale ? AtMarket : Worth) * Money.PerUnit);
-    /// <summary>Whether it pays for itself at all at this year's prices: a credit a year or more.</summary>
-    public bool Pays => PerYearExact >= 1;
-    /// <summary>Years until it has paid for itself; infinity when it never does.</summary>
-    public double Payback => Pays ? CostWorth / Worth : double.PositiveInfinity;
+    /// <summary>What the prosperity it adds to its world would bring the house a year once the world has climbed to it, in the books'
+    /// hundreds: the world's own line and the house's ventures in its system, scaled up (<see cref="Economy.ProsperityLift"/>). 0 where it
+    /// adds none, or where it is not reckoned.</summary>
+    public double Lift { get; init; }
+    /// <summary>Where the world's prosperity settles without it and with it, where <see cref="Lift"/> is reckoned.</summary>
+    public int LiftFrom { get; init; }
+    public int LiftTo { get; init; }
+    /// <summary>The lift a year to the single credit.</summary>
+    public long LiftExact => (long)Math.Round(Lift * Money.PerUnit);
+    /// <summary>Whether the lift was reckoned: it adds prosperity to a world of the house.</summary>
+    public bool Lifts => LiftTo > LiftFrom;
+    /// <summary>What it clears a year and what it lifts the world by, to the single credit: what the payback is reckoned from.</summary>
+    public long AllExact => PerYearExact + LiftExact;
+    /// <summary>Whether it pays for itself at all at this year's prices: a credit a year or more, its lift counted.</summary>
+    public bool Pays => AllExact >= 1;
+    /// <summary>Years until it has paid for itself, its lift counted; infinity when it never does.</summary>
+    public double Payback => Pays ? CostWorth / (Worth + Lift) : double.PositiveInfinity;
     /// <summary>Whole years until it has paid for itself (rounded up), or <see cref="int.MaxValue"/> when it never does: a key to sort by.</summary>
     public int PaybackYears => Pays ? Math.Max(1, (int)Math.Ceiling(Payback - 1e-9)) : int.MaxValue;
     /// <summary>"9 years", or "never" (at these prices).</summary>
@@ -50,6 +63,37 @@ public static class BuildYields
     /// <summary>One of <see cref="SystemWorks.BuildableOn"/>, on the home world it would stand on.</summary>
     public static BuildYield Of(World w, Holding planet, SystemWorks.Buildable b) =>
         b.Work != null ? OfWork(w, w.Galaxy?.System(planet.SystemId), b.Work) : OfBuilding(w, planet, b.Building!);
+
+    /// <summary>The prosperity a thing that could be built adds to where the world settles: every building of the world's own adds
+    /// <see cref="Economy.ProsperityPerBuilding"/>, a work what it says.</summary>
+    public static int ProsperityOf(SystemWorks.Buildable b) => b.Work != null ? Math.Max(0, b.Work.Prosperity) : b.Building != null ? Economy.ProsperityPerBuilding : 0;
+
+    /// <summary><paramref name="y"/> with what the prosperity it adds to <paramref name="planet"/> would bring the house a year, reckoned
+    /// from the house's own lines there (<see cref="Economy.ProsperityLift"/>): a world with the house's ventures around it gains more by a
+    /// building than a bare one.</summary>
+    public static BuildYield Lifted(World w, Economy? econ, Ledger? ledger, Holding planet, SystemWorks.Buildable b, BuildYield y) =>
+        Lifted(w, econ, ledger, planet.OwnerId, planet, ProsperityOf(b), y);
+    /// <summary>The same for <paramref name="points"/> of prosperity on <paramref name="planet"/>, reckoned for <paramref name="houseId"/>:
+    /// a work in another house's system lifts only the house's ventures there.</summary>
+    public static BuildYield Lifted(World w, Economy? econ, Ledger? ledger, string houseId, Holding? planet, int points, BuildYield y)
+    {
+        if (econ == null || ledger == null || planet == null || points <= 0 || !planet.IsPlanet) return y;
+        var (worth, from, to) = econ.ProsperityLift(w, ledger, planet, points, houseId);
+        return y with { Lift = worth, LiftFrom = from, LiftTo = to };
+    }
+
+    /// <summary>What the lift is, said: "prosperity settles at 65, not 62: +70 a year on the world's own line and your 2 ventures here", or
+    /// that it settles at the height already; "" where nothing is reckoned.</summary>
+    public static string LiftSays(World w, Holding? planet, BuildYield y, int points, string? houseId = null)
+    {
+        if (planet == null || points <= 0 || !planet.IsPlanet) return "";
+        houseId ??= planet.OwnerId; bool own = planet.OwnerId == houseId;
+        if (!y.Lifts) return y.LiftFrom >= 100 ? $"{planet.Name}'s prosperity already settles at 100, the height: the {points} points it adds bring nothing more" : "";
+        int ventures = w.Businesses.Values.Count(b => b.OwnerId == houseId && b.SystemId == planet.SystemId && b.CompanyId.Length == 0);
+        string your = ventures == 1 ? "your venture" : $"your {ventures} ventures";
+        string on = own ? "the world's own line" + (ventures > 0 ? $" and {your} in the system" : "") : $"{your} in the system";
+        return $"{planet.Name}'s prosperity settles at {y.LiftTo}, not {y.LiftFrom}: {Money.SignedExact(y.LiftExact)} a year on {on}, at this year's prices";
+    }
 
     /// <summary>A work on a body of a system: richness-many of the good of its deposit, less its keep, unscaled (the ledger's
     /// <see cref="SystemWorks.Lines"/>).</summary>

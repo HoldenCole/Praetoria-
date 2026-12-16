@@ -107,6 +107,12 @@ Built first (2026-12-16):
 - Materials as a problem solved once: a standing order "For the sites" buys what the building sites will want beyond the stores, up
   to its units, and nothing when the stores hold enough (docs/ECONOMY_MARKET.md, "Standing orders"). A site that stalls for want of a
   good says the order would buy it.
+- Payback reckoned from the house's own position: the build list's Lifts column, what a building's prosperity brings the world's
+  own line and the house's ventures in its system, counted in its payback, on the House window and the system panel alike
+  (docs/BUILDINGS.md, "What it lifts"). Honest and small on a bare world: the lift is worth most around the house's ventures.
+- Late money pointed at: the Ledger's note on idle wealth names up to three things coin buys besides more coin, each with its price
+  and what it gives, and links to To spend on (docs/MONEY.md). Still open: what a building does beyond coin (growth, defence felt
+  in a war) and sinks with the scale of a late treasury.
 
 ## 5. The map where decisions live
 

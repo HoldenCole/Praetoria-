@@ -457,6 +457,17 @@ row's tooltip says it in words: "Yields 400 credits a year and costs 100 credits
 yearly shares would take the year ahead below nothing (docs/MONEY.md, "When the money traps itself"). Prices move, so a payback is
 this year's: the same building can pay back in 12 years one year and 15 the next.
 
+**What it lifts** (2026-12-16; the persona round 5, the economic player: "world buildings pay back in 12 to 27 years against 3 to
+5 for ventures", reckoned on their own line alone). Every building of a world's own adds `Economy.ProsperityPerBuilding` (3) to
+where the world's prosperity settles, and a work what its `prosperity` says, and prosperity scales the world's own line and the
+house's ventures in the system. `Economy.ProsperityLift` reckons what that rise brings the house a year once the world has climbed to
+it: what those lines bring now, times the points, over 50 and the world's prosperity, to the height of 100 and no further. It is
+reckoned for the house that would build: a work in another house's system lifts only the house's own ventures there. The table's
+**Lifts** column gives it, with "prosperity 56 to 59" under it, and **Pays back** counts it with the building's own line
+(`BuildYield.AllExact`); the system panel says the same. A world already settling at 100 is lifted by nothing, and its tooltip says
+so. A test holds that the lift is what the world's line and the ventures then bring more, to one hundred a line. On a bare home
+world at the start it is small, about 25 credits a year: the lift is worth most where the house has ventures around its world.
+
 ## Works worth a great treasury (2026-12-06)
 
 From the round 1 persona reports (brief F): a rich house had nothing that returned better than ten years, and nothing military to spend

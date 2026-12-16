@@ -97,6 +97,26 @@ public class MoneyQolTests
     }
 
     [Fact]
+    public void Idle_wealth_names_what_coin_buys_besides_more_coin_the_dearest_open_first()
+    {
+        var (_, w, me, mine) = Start(); Assert.Equal(me.Id, Economy.HeadOf(w, mine)?.Id);
+        mine.Treasury.Credits = 0;
+        Assert.Empty(MoneyTrap.Buys(w, mine, me, Content.Policies)); Assert.Equal("", MoneyTrap.BuysSays(new List<string>()));
+        mine.Treasury.Credits = 1000;   // 100,000 credits: the round-5 players' piles
+        var buys = MoneyTrap.Buys(w, mine, me, Content.Policies);
+        Assert.Equal(MoneyTrap.BuysMost, buys.Count);
+        Assert.StartsWith($"a hall of the house at the capital ({Money.Credits(LateSinks.HallCost)}", buys[0]);   // the dearest first
+        Assert.Contains(buys, b => b.StartsWith(LateSinks.EndowName(w, LateSinks.Great)));
+        string says = MoneyTrap.BuysSays(buys); Assert.StartsWith("Or it buys what coin alone does not: a hall of the house", says); Assert.Contains(" and ", says); Assert.EndsWith(").", says);
+        // built, the hall is not named again
+        LateSinks.BuildHall(w, mine);
+        Assert.DoesNotContain(MoneyTrap.Buys(w, mine, me, Content.Policies), b => b.StartsWith("a hall of the house"));
+        // and only the head buys in the house's name
+        var other = new Character { Id = "not_head", Name = "Kin Not Head", HouseId = mine.Id, Age = 30, Sex = "male" }; w.Characters[other.Id] = other; mine.Members.Add(other.Id);
+        Assert.Empty(MoneyTrap.Buys(w, mine, other, Content.Policies));
+    }
+
+    [Fact]
     public void Idle_wealth_is_noted_and_a_project_the_year_cannot_carry_is_warned_of_with_its_whole_cost()
     {
         var (tc, w, me, mine) = Start(); var ahead = YearAhead.For(tc, Content)!;

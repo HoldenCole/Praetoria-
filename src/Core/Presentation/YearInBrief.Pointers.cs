@@ -31,7 +31,7 @@ public static partial class YearInBrief
         // the first year's brief is long enough: the council and a tutor are pointed at from the second year on, once a year has gone without
         if (year >= 2) Note(PointCouncil, CouncilSays(w, head, house));
         if (year >= 2) Note(PointTutor, TutorSays(w, house));
-        Note(PointIdle, MoneyTrap.Idle(w, house, head, ahead) is { } idle ? idle + " The Exchange's ventures say what each would earn, and when it pays back." : null);
+        Note(PointIdle, MoneyTrap.Idle(w, house, head, ahead) is { } idle ? idle + " The Exchange's ventures say what each would earn, and when it pays back; the Ledger's To spend on, what coin buys besides more coin: a hall of the house, a foundation, games for the capital, a world a house would sell." : null);
     }
 
     /// <summary>"The council's six posts are all empty ...", when nobody of the house holds any of them and one of the house could; else null.</summary>

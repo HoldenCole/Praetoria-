@@ -594,6 +594,24 @@ public sealed class Economy
         return (sum, years);
     }
 
+    /// <summary>What a lasting rise of <paramref name="points"/> in where a world's prosperity settles is worth to its house a year, once the
+    /// world has climbed to it, at this year's prices and lines; and where it settles without the rise and with it (the persona round 5,
+    /// the economic player: "world buildings pay back in 12 to 27 years", reckoned on their own line alone, while every one of them lifts
+    /// the world's prosperity, which scales the world's own line and the house's ventures in its system). Nothing where the world already
+    /// settles at the height.</summary>
+    /// <para>Reckoned for <paramref name="houseId"/> (the world's own house when it is not given): the world's own line where the world is
+    /// the house's, and the house's ventures in its system wherever it is.</para>
+    public (double worth, int from, int to) ProsperityLift(World world, Ledger? ledger, Holding h, int points, string? houseId = null)
+    {
+        houseId ??= h.OwnerId;
+        int target = ProsperityTarget(world, h), from = Math.Clamp(target, 0, 100), to = Math.Clamp(target + points, 0, 100);
+        if (points <= 0 || !h.IsPlanet || ledger == null || to <= from) return (0, from, to);
+        double Scaled(Resources r) => Math.Max(0, r.Credits) + Math.Max(0, r.Materials) * WorthOf(world, Resource.Materials);
+        double now = (h.OwnerId == houseId ? ledger.Lines.Where(l => l.Source == h.Name).Sum(l => Scaled(l.Delta)) : 0)
+            + world.Businesses.Values.Where(b => b.OwnerId == houseId && b.SystemId == h.SystemId && b.CompanyId.Length == 0).Sum(b => Scaled(VentureLine(world, b)));
+        return (now * (to - from) / Math.Max(1.0, 50 + h.Prosperity), from, to);
+    }
+
     /// <summary>What a world's prosperity settles at, cause by cause (docs/PLAYTHROUGH.md, Medium: "why loyalty and prosperity are what
     /// they are"). The target is the sum of these, held between 0 and 100: there is one reckoning, and the screen shows it.</summary>
     public List<(string what, int by)> ProsperityWhy(World world, Holding holding)

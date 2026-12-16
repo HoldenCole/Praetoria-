@@ -442,7 +442,8 @@ div.hs-buy { display: block; margin: 0; }   /* the WealthPanel's buy row only: t
 .hs-bt-also { display: block; font-weight: 400; font-size: .7333rem; line-height: 1.25; color: var(--ink-mute); white-space: normal; }
 .hs-bt-cost small { font-size: .7333rem; }
 .hs-bt-cost .hs-bt-worth { display: block; font-weight: 400; color: var(--ink-mute); white-space: nowrap; }   /* all in at this year's prices, under the bundle (docs/ECONOMY.md, "The scale of things") */
-.hs-bt-year .hs-bt-market { display: block; font-size: .7333rem; font-weight: 400; }
+.hs-bt-year .hs-bt-market, .hs-bt-lift .hs-bt-market { display: block; font-size: .7333rem; font-weight: 400; }
+.hs-bt-lift { white-space: nowrap; }
 .hs-bt-acts { display: inline-flex; gap: .3333rem; align-items: center; justify-content: flex-end; }
 .hs-build-table tr.locked .hs-bt-nm { color: var(--ink-dim); }
 .ui-btn.warn { box-shadow: inset 0 0 0 1px var(--ember, #e0553f); }

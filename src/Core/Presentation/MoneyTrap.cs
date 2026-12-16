@@ -32,6 +32,39 @@ public static class MoneyTrap
              + "a venture on the Exchange, a building on a world or shares in a company would.";
     }
 
+    /// <summary>The most things <see cref="Buys"/> names.</summary>
+    public const int BuysMost = 3;
+
+    /// <summary>What the house's coin could buy now besides more coin, each named with its price and what it gives, the dearest that is
+    /// open first (the persona round 5: "in every game the treasury piled up with nothing worth buying", while a hall, a foundation, an
+    /// endowment and a world for sale stood under the Ledger's "To spend on", which no note pointed at). Only what the head may do now and
+    /// the treasury can pay; at most <see cref="BuysMost"/>, one of a kind.</summary>
+    public static List<string> Buys(World w, House house, Character head, Data.PolicyCatalog? policies, Economy? eco = null, Data.HoldingCatalog? cat = null)
+    {
+        var all = new List<(int price, string says)>();
+        if (LateSinks.HallRefusal(w, head) == null) all.Add((LateSinks.HallCost, $"a hall of the house at the capital ({Money.Credits(LateSinks.HallCost)}: legitimacy +{LateSinks.HallLegitimacy}, and it never falls below {LateSinks.HallFloor} again)"));
+        if (policies?.Estates.FirstOrDefault(e => LateSinks.FoundRefusal(w, head, e.Id, policies) == null) is { } est)
+            all.Add((LateSinks.FoundationCost, $"{LateSinks.FoundationName(est.Id)} ({Money.Credits(LateSinks.FoundationCost)}: {est.Name.ToLowerInvariant()} think {LateSinks.FoundationMark} the better of your house for good)"));
+        if (LateSinks.Sizes.Reverse().FirstOrDefault(s => LateSinks.EndowRefusal(w, head, s, policies) == null) is { } size)
+        {
+            var (price, legit, weight, _) = LateSinks.Endowment(size);
+            all.Add((price, $"{LateSinks.EndowName(w, size)} ({Money.Credits(price)}: legitimacy +{legit}{(weight > 0 ? $", weight in the Senate +{weight} for {Counted.Years(LateSinks.EndowYears)}" : "")})"));
+        }
+        if (LateSinks.ForSale(w, house, eco).FirstOrDefault(s => LateSinks.BuyRefusal(w, head, s.h, eco, cat) == null) is { h: { } world } sale)
+        {
+            int price = LateSinks.Price(w, world, eco, cat), back = LateSinks.Payback(w, world, eco, cat);
+            all.Add((price, $"{world.Name}, {(world.IsPlanet ? "a world" : "a station")} {sale.seller.Name} would sell ({Money.Credits(price)}{(back > 0 ? $", paid back in {Counted.Years(back)}" : "")})"));
+        }
+        if (w.HoldingsOf(house.Id).Where(h => h.IsPlanet && LateSinks.RenewRefusal(w, head, h) == null).OrderBy(h => h.Prosperity).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault() is { } poor)
+            all.Add((LateSinks.RenewCost(w, poor), $"renewing {poor.Name} ({Money.Credits(LateSinks.RenewCost(w, poor))}: prosperity {poor.Prosperity} to {Math.Min(100, poor.Prosperity + LateSinks.RenewBy)}, and never below it again)"));
+        if (LateSinks.LendRefusal(w, head) == null) all.Add((LateSinks.LoanFace, $"a loan to the Reach in its crisis ({Money.Credits(LateSinks.LoanFace)} at {LateSinks.LoanPct} in the hundred a year)"));
+        return all.OrderByDescending(x => x.price).Take(BuysMost).Select(x => x.says).ToList();
+    }
+
+    /// <summary>The idle note's second half: "Or it buys what coin alone does not: X, Y and Z."; "" when nothing is open.</summary>
+    public static string BuysSays(List<string> buys) =>
+        buys.Count == 0 ? "" : "Or it buys what coin alone does not: " + (buys.Count == 1 ? buys[0] : string.Join(", ", buys.Take(buys.Count - 1)) + " and " + buys[^1]) + ".";
+
     /// <summary>What beginning a project would do to the year ahead (docs/QOL_PLAYTEST.md 18: "warn when a project's yearly shares would
     /// take the year ahead below nothing"): null when it costs at once or the year ahead carries its shares; otherwise the whole of what it
     /// costs, and what its share does: takes the top bar's small figure below nothing, or the treasury too, when the site would stall.</summary>
