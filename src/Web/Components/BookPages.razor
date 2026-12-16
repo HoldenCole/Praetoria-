@@ -45,7 +45,7 @@ else
                 <article class="cb-year @(y.Text == ChronicleBook.Quiet ? "quiet" : "")" data-year="@year">
                     <div class="cb-num" title="@($"Year {year}")">@y.Numeral</div>
                     <div class="cb-text">
-                        <p class="cb-prose @(y.Text.Length >= 180 ? "cap" : "") @(y.Text.Length > 1 && y.Text[1] == ' ' ? "word" : "")">@y.Text</p>
+                        <p class="cb-prose @(y.Text.Length >= 180 ? "cap" : "") @(y.Text.Length > 1 && y.Text[1] == ' ' ? "word" : "")">@DropCap.Spaced(y.Text)</p>
                         <div class="cb-foot">
                             @foreach (var id in y.Faces.Take(5))
                             {

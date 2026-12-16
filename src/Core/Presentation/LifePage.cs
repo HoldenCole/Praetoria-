@@ -106,9 +106,13 @@ public static class LifePage
             + And(kids.Select(k => TextRenderer.First(k.Name) + (k.AdoptedById == p.Id && k.MotherId != p.Id && k.FatherId != p.Id ? " (adopted)" : "") + (!k.Alive ? " (dead)" : "")).ToList()) + ".";
         rows.Add(new Row(Children, "Children", kidsText, kids.Select(k => k.Id).ToList()));
 
-        // their enemies, the oldest enmity first
-        var foes = (p.Life?.Enemies ?? new Dictionary<string, int>()).OrderBy(kv => kv.Value).Select(kv => w.Char(kv.Key)).Where(f => f != null).Select(f => f!).ToList();
-        string foesText = foes.Count == 0 ? "None of record." : Stop(And(foes.Take(4).Select(f => f.Name + (f.HouseId != p.HouseId && w.House(f.HouseId) is { } fh ? " of " + fh.Name : "")).ToList()) + (foes.Count > 4 ? $", and {Counted.Word(foes.Count - 4)} more" : ""));
+        // their enemies, the oldest enmity first: those they outlived (the enmity is struck from the living list at the death, and the deed
+        // keeps it), then the living (the family player: "Enemies: none of record" for a woman with a fifteen-year enemy, dead the year before)
+        var outlived = (p.Life?.Deeds ?? new List<Deed>()).Where(d => d.Kind == "friend" && d.About.Length > 0 && d.Text.StartsWith("Outlived ", StringComparison.Ordinal))
+            .OrderBy(d => d.Turn).Select(d => w.Char(d.About)).Where(f => f != null).Select(f => f!);
+        var foes = outlived.Concat((p.Life?.Enemies ?? new Dictionary<string, int>()).OrderBy(kv => kv.Value).Select(kv => w.Char(kv.Key)).Where(f => f != null).Select(f => f!))
+            .DistinctBy(f => f.Id).ToList();
+        string foesText = foes.Count == 0 ? "None of record." : Stop(And(foes.Take(4).Select(f => f.Name + (f.HouseId != p.HouseId && w.House(f.HouseId) is { } fh ? " of " + fh.Name : "") + (!f.Alive ? " (dead)" : "")).ToList()) + (foes.Count > 4 ? $", and {Counted.Word(foes.Count - 4)} more" : ""));
         rows.Add(new Row(Enemies, "Enemies", foesText, foes.Take(4).Select(f => f.Id).ToList()));   // the four it names
 
         // how it ended

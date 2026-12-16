@@ -47,6 +47,12 @@ public static class Kinship
             if (Siblings(mine, other)) return F(other) ? "your spouse's sister" : "your spouse's brother";
         }
         if (other.AdoptedById == me.Id) return "adopted by you";
+        // the family by adoption: the one who gave you their name, and a sister or brother taken in by a parent of yours, or born to the one
+        // who took you in (the family player: the adopted girl was "kinswoman by marriage" to her own sister)
+        if (me.AdoptedById.Length > 0 && me.AdoptedById == other.Id) return F(other) ? "your adoptive mother" : "your adoptive father";
+        if (other.AdoptedById.Length > 0 && (Parents(me).Contains(other.AdoptedById) || other.AdoptedById == me.AdoptedById)
+            || me.AdoptedById.Length > 0 && Parents(other).Contains(me.AdoptedById))
+            return F(other) ? "your sister by adoption" : "your brother by adoption";
         if (other.HouseId == me.HouseId && other.Flags.Contains(Systems.DynastySystem.SwornInChar)) return "sworn to the house";   // dynast W3
         if (other.HouseId != me.HouseId || other.BornHouseId.Length == 0 || other.BornHouseId == other.HouseId) return "";
         // one taken into the household is of it, not married into it (docs/QOL_PLAYTEST.md, B8)

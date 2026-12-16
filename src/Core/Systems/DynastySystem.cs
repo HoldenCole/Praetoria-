@@ -67,7 +67,9 @@ public sealed class DynastySystem
             c.Age++;
             // a year older, no better than the age allows: the cap the life panel gives falls with the birthday, not a year after it (docs/PERSONA_PLAYTEST.md, D7)
             if (c.Health > LifeSystem.Cap(c)) c.Health = LifeSystem.Cap(c);
-            if (c.Age > AgeOfMajority) c.Flags.Remove(OwnRoadChar);
+            // the coming of age is this year's news or nobody's: a flag left over from a year no report took it up let "Coming of Age" find
+            // a married daughter of twenty-six ten years later (the family player, year XXII)
+            if (c.Age > AgeOfMajority) { c.Flags.Remove(OwnRoadChar); c.Flags.Remove(ComeOfAgeFlag); }
             if (c.Age == AgeOfMajority) { ComeOfAge(world, c, rng); if (c.HouseId == ours && c.Id != world.ProtagonistId) Mark(world, KinOfAgeFlag); }
             if (c.Age == EducationSystem.SchoolAge && c.HouseId == ours && c.Id != world.ProtagonistId) Mark(world, SchoolingFlag);
             if (c.Age >= ElderAge && c.Age % 5 == 0) Decline(world, c);
@@ -467,8 +469,10 @@ public sealed class DynastySystem
             c.RankTurn = settled ? w.Turn - SettledYears : w.Turn; c.RankSeen = c.CareerRank;
         }
     }
-    /// <summary>The years someone has held their present rank.</summary>
-    public static int YearsInRank(World w, Character c) => c.RankSeen == c.CareerRank ? w.Turn - c.RankTurn : 0;
+    /// <summary>The years someone has held their present rank. The first rung has a name of its own and a child is entered on it at birth, so
+    /// it counts from the year they came of age (the family player: an Aspirant "in the Courts for 18 years" at eighteen).</summary>
+    public static int YearsInRank(World w, Character c) => c.RankSeen != c.CareerRank ? 0
+        : c.CareerRank == 0 ? Math.Max(0, Math.Min(w.Turn - c.RankTurn, c.Age - AgeOfMajority)) : w.Turn - c.RankTurn;
 
     public static void Die(World world, string id, string how = "")
     {

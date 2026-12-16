@@ -54,6 +54,16 @@ public static class MomentWords
             "The yards will be busy for years making good what it cost.",
             "The house hangs out its colours, and the bill comes after.",
         },
+        // won with the purse, not the hulls: nothing in it of ships lost
+        [WarWonDear] = new[]
+        {
+            "Every hull came home. The house's credit did not.",
+            "It was won with the purse as much as the guns, and the purse is lighter for it.",
+            "The fleet comes home whole. The accounts will take longer to mend.",
+            "The ledger, not the fleet, carries the scars of this one.",
+            "The house won the war and paid for every year of it.",
+            "The house hangs out its colours, and the bill comes after.",
+        },
         [WarWonCheap] = new[]
         {
             "It was cheaply bought, as wars go.",
@@ -449,7 +459,7 @@ public static class MomentWords
     /// <summary>Pools of closing lines that are not a kind's own (<see cref="Moment.CloseFrom"/>).</summary>
     public const string WarLostBloodless = "war_lost_bloodless";
     public const string ConvictionWon = "conviction_won", ConvictionLost = "conviction_lost", KinConvicted = "kin_convicted", KinLetGo = "kin_let_go";
-    public const string WarWonCostly = "war_won_costly", WarWonCheap = "war_won_cheap", CivilCrowned = "civil_crowned", CivilSaved = "civil_saved",
+    public const string WarWonCostly = "war_won_costly", WarWonDear = "war_won_dear", WarWonCheap = "war_won_cheap", CivilCrowned = "civil_crowned", CivilSaved = "civil_saved",
         GreatVoteCarried = "great_vote_carried", GreatVoteHeld = "great_vote_held",
         ActCensure = "act_censure", ActCommission = "act_commission", ActRecognition = "act_recognition", ActPetition = "act_petition", ActPeace = "act_peace", ActWar = "act_war",
         WeddingNoDowry = "wedding_no_dowry", WeddingSmallDowry = "wedding_small_dowry", WeddingLavishDowry = "wedding_lavish_dowry";

@@ -45,8 +45,8 @@ public static class Ties
             string spouse = DynastySystem.Spouse(w, me) is { } sp ? (F(sp) ? "wife" : sp.Sex == "male" ? "husband" : "spouse") : "spouse";
             kin = kin.Replace("your spouse's", "your " + spouse + "'s");
             int kind = kin is "your wife" or "your husband" ? Spouse
-                : kin is "your son" or "your daughter" or "your mother" or "your father" or "your adopted son" or "your adopted daughter" ? Close
-                : kin is "your brother" or "your sister" ? Sibling
+                : kin is "your son" or "your daughter" or "your mother" or "your father" or "your adopted son" or "your adopted daughter" or "your adoptive mother" or "your adoptive father" ? Close
+                : kin is "your brother" or "your sister" or "your brother by adoption" or "your sister by adoption" ? Sibling
                 : kin.StartsWith("your grand", StringComparison.Ordinal) ? Grand
                 : kin.Contains("'s ", StringComparison.Ordinal) || kin.StartsWith("your step", StringComparison.Ordinal) ? InLaw
                 : kin.StartsWith("your ", StringComparison.Ordinal) && !kin.Contains("ward") && !kin.Contains("protégé") ? Wider

@@ -699,7 +699,8 @@
             {
               "type": "inLine",
               "role": "heir",
-              "vsRole": "self"
+              "vsRole": "self",
+              "first": true
             }
           ]
         }

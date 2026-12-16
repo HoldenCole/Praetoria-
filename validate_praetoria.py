@@ -125,6 +125,9 @@ def check_tokens(text,roles,ctx):
     # {years:counter}: a world counter said as years in words; the counter is one plain key
     for body in re.findall(r"\{years:([^}]*)\}",text):
         if not re.fullmatch(r"[a-z0-9_]+",body): errors.append(f"[{ctx}] malformed years token '{{years:{body}}}' (want {{years:counter_key}})")
+    # {terms:custom|short|wide}: the emergency powers as granted (TextRenderer); exactly three plain alternatives
+    for body in re.findall(r"\{terms:([^}]*)\}",text):
+        if body.count("|")!=2 or "{" in body: errors.append(f"[{ctx}] malformed terms token '{{terms:{body}}}' (want {{terms:A|B|C}}, no nesting)")
     for bare in re.findall(r"\{(\w+)\}",text):
         errors.append(f"[{ctx}] malformed token '{{{bare}}}' (missing .field)")
 

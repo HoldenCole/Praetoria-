@@ -10,7 +10,12 @@
     var shown = turningOnly ? Praetoria.Core.Presentation.YourStory.For(w, c, p, turningOnly: true) : story; int storyShown = Praetoria.Core.Presentation.YourStory.Count(shown);
     var spouse = DynastySystem.Spouse(w, p);
     var heirNow = DynastySystem.FindHeir(w, w.Protagonist!);
-    var children = w.Characters.Values.Where(k => k.MotherId == p.Id || k.FatherId == p.Id).OrderByDescending(k => k.Age).ToList();
+    var children = w.Characters.Values.Where(k => k.MotherId == p.Id || k.FatherId == p.Id || k.AdoptedById == p.Id).OrderByDescending(k => k.Age).ToList();
+    // the family one was born into, or taken into: parents, the one who adopted them, sisters and brothers (the persona round, the family
+    // player: the daughter who took the seat in her mother's lifetime found no mother, father or sister on her own Family)
+    var elders = new[] { p.MotherId, p.FatherId, p.AdoptedById }.Where(x => x.Length > 0).Distinct().Select(w.Char).Where(x => x != null).Select(x => x!).ToList();
+    var siblings = w.Characters.Values.Where(k => k.Id != p.Id && Kinship.Of(w, p, k) is "your sister" or "your brother" or "your sister by adoption" or "your brother by adoption")
+        .OrderByDescending(k => k.Age).ThenBy(k => k.Id, StringComparer.Ordinal).ToList();
     var ambition = c.Traits.AmbitionOf(p.Ambition);
     string ambName = ambition != null ? AmbitionSystem.NameIn(w, ambition.Id, ambition.Name) : "";   // "Rise at Court" under a throne (round 2, F-02)
     // where one commands from in battle is said only of one who commands: the Navy's service, or a fleet held (round 2, F-02)
@@ -81,7 +86,7 @@
     var tabs = new List<Tabs.Tab>
     {
         new("life", "A life", "heart-organ", alarm != null ? "!" : "", alarm != null, Tip: "Your service, your health and renown, your old friends and enemies, and what you have done"),
-        new("family", "Family", "family-tree", livingKin > 0 ? livingKin.ToString() : "", Tip: "Your spouse and your children"),
+        new("family", "Family", "family-tree", livingKin > 0 ? livingKin.ToString() : "", Tip: "Your spouse, your children, and the family you were born into"),
         new("ties", "Relations", "shaking-hands", tieCount > 0 ? tieCount.ToString() : "", Tip: "Those outside your house who think well of you, and those who think ill, each with why"),
         new("promises", "Promises", "tied-scroll", promises.Count > 0 ? promises.Count.ToString() : "", promisesAtRisk > 0, Hidden: promises.Count == 0 && _tab != "promises", Tip: "What your house has promised and is owed: votes, repeals and favours, each with where it stands"),
         new("learning", "Learning", "open-book", Tip: "Your skills, what feeds them this year, and what you study"),
@@ -219,7 +224,8 @@
                 @if (spouse != null)
                 {
                     var sh = w.House(spouse.HouseId); string sp = Finder.RankAndPost(w, c, spouse);
-                    <Row Wrap="true" Name="@spouse.Name" SubText="@($"Your {(spouse.Sex == "female" ? "wife" : "husband")} · {(spouse.Alive ? spouse.Age.ToString() : "remembered")}{(sp.Length > 0 ? " · " + sp : "")}{(spouse.HouseId != house.Id ? $" · of {sh?.Name}" : "")}")" Class="you-person">
+                    string sid = spouse.Id;
+                    <Row Wrap="true" OnClick="() => G.ShowProfile(sid)" Tip="@($"{spouse.Name}: open {(spouse.Sex == "female" ? "her" : "his")} card")" Name="@spouse.Name" SubText="@($"Your {(spouse.Sex == "female" ? "wife" : "husband")} · {(spouse.Alive ? spouse.Age.ToString() : "remembered")}{(sp.Length > 0 ? " · " + sp : "")}{(spouse.HouseId != house.Id ? $" · of {sh?.Name}" : "")}")" Class="you-person">
                         <Picture><Portrait Id="@spouse.Id" Name="@spouse.Name" Sex="@spouse.Sex" Age="@spouse.Age" Alive="@spouse.Alive" Accent="@(sh?.AccentColor ?? "#888")" Size="46" Height="56" /></Picture>
                         <Cells>@if (sh != null && spouse.HouseId != house.Id) { <span class="you-arms" title="@sh.Name"><Sigil HouseId="@sh.Id" Accent="@sh.AccentColor" Size="20" /></span> }</Cells>
                     </Row>
@@ -228,12 +234,25 @@
                 @foreach (var k in children)
                 {
                     string rn = Finder.RankAndPost(w, c, k);   /* the rank and the post beside it, "Cadet, admiral of The Lion's Fleet" (the QA pass of year 12) */
-                    <Row Wrap="true" Name="@k.Name" SubText="@($"Your {(k.Sex == "female" ? "daughter" : "son")} · {(k.Alive ? k.Age.ToString() : "remembered")}{(rn.Length > 0 ? " · " + rn : "")}{(k.Id == heirNow?.Id ? " · your heir" : "")}")" Class="@("you-person" + (k.Id == heirNow?.Id ? " heir" : ""))">
+                    string kid = k.Id; bool took = k.AdoptedById == p.Id && k.MotherId != p.Id && k.FatherId != p.Id;
+                    <Row Wrap="true" OnClick="() => G.ShowProfile(kid)" Tip="@($"{k.Name}: open {(k.Sex == "female" ? "her" : "his")} card, to visit, make amends, find a match and more")" Name="@k.Name" SubText="@($"Your {(took ? "adopted " : "")}{(k.Sex == "female" ? "daughter" : "son")} · {(k.Alive ? k.Age.ToString() : "remembered")}{(rn.Length > 0 ? " · " + rn : "")}{(k.Id == heirNow?.Id ? " · your heir" : "")}")" Class="@("you-person" + (k.Id == heirNow?.Id ? " heir" : ""))">
                         <Picture><Portrait Id="@k.Id" Name="@k.Name" Sex="@k.Sex" Age="@k.Age" Alive="@k.Alive" Accent="@house.AccentColor" Size="46" Height="56" /></Picture>
                     </Row>
                 }
                 @if (children.Count == 0) { <EmptyState Icon="family-tree" Text="No children yet. The line is you." /> }
             </Section>
+            @if (elders.Count + siblings.Count > 0)
+            {
+                <Section Title="Parents, brothers and sisters" Count="@((elders.Count + siblings.Count).ToString())" Info="The family you were born into, or taken into: your mother and father, the one who adopted you, and your brothers and sisters, the living and the dead. Click one for their card." data-born-family="@(elders.Count + siblings.Count)">
+                    @foreach (var e in elders.Concat(siblings))
+                    {
+                        var eh = w.House(e.HouseId); string rel = Kinship.Of(w, p, e); string er = Finder.RankAndPost(w, c, e); string eid = e.Id;
+                        <Row Wrap="true" OnClick="() => G.ShowProfile(eid)" Tip="@($"{e.Name}: open {(e.Sex == "female" ? "her" : "his")} card")" Name="@e.Name" SubText="@($"{Cap(rel)} · {(e.Alive ? e.Age.ToString() : "remembered")}{(er.Length > 0 ? " · " + er : "")}{(e.HouseId != house.Id && eh != null ? $" · of {eh.Name}" : "")}{(e.Id == heirNow?.Id ? " · your heir" : "")}")" Class="you-person">
+                            <Picture><Portrait Id="@e.Id" Name="@e.Name" Sex="@e.Sex" Age="@e.Age" Alive="@e.Alive" Accent="@(eh?.AccentColor ?? house.AccentColor)" Size="46" Height="56" /></Picture>
+                        </Row>
+                    }
+                </Section>
+            }
         }
         else if (_tab == "ties")
         {

@@ -203,17 +203,20 @@ public sealed class CounterCondition : ICondition
 
 /// <summary>Does <c>role</c> stand in the line of succession to <c>vsRole</c> (DynastySystem.Line): of the same house, and not struck from
 /// the line unless nobody else is left to follow? So that a report about an heir never names a relative struck out, cast out, or of another
-/// house. JSON: { "type": "inLine", "role": "heir", "vsRole": "self", "value": true }.</summary>
+/// house. With "first", the one who stands first in it, as Dynasty names the heir: a report that calls someone "the heir" must not find the
+/// third in line (the family player, "The Handover"). JSON: { "type": "inLine", "role": "heir", "vsRole": "self", "value": true, "first": true }.</summary>
 public sealed class InLineCondition : ICondition
 {
     public string Role { get; }
     public string Of { get; }
     public bool Value { get; }
-    public InLineCondition(string role, string of, bool value) { Role = role; Of = of; Value = value; }
+    public bool First { get; }
+    public InLineCondition(string role, string of, bool value, bool first = false) { Role = role; Of = of; Value = value; First = first; }
     public bool Evaluate(EvalContext ctx)
     {
         var c = ctx.Actor(Role); var of = ctx.Actor(Of); if (c == null || of == null) return false;
-        return Systems.DynastySystem.StandsInLine(ctx.World, of, c) == Value;
+        bool stands = First ? Systems.DynastySystem.FindHeir(ctx.World, of)?.Id == c.Id : Systems.DynastySystem.StandsInLine(ctx.World, of, c);
+        return stands == Value;
     }
 }
 

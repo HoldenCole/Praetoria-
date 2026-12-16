@@ -76,7 +76,8 @@ public class PersonaPeopleDTests
     {
         Assert.True(YearMoments.LastWorldLost >= YearMoments.CardAt);
         Assert.True(YearMoments.GreatSeatLost >= YearMoments.CardAt);
-        Assert.True(YearMoments.ChildBorn < YearMoments.CardAt);   // a birth is still a notice, not a card
+        Assert.True(YearMoments.GrandchildBorn < YearMoments.CardAt);   // a grandchild's birth is still a notice, not a card
+        Assert.True(YearMoments.ChildBorn >= YearMoments.CardAt);       // but a child of your own is a card (the persona round: the heir born unannounced)
         Assert.True(Content.Events.Single(e => e.Id == "the_last_world_lost").Moment);
     }
 

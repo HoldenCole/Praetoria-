@@ -216,6 +216,13 @@ public static class LifeSystem
         }
         Presentation.YearMoments.NoteFoe(w, c);   // the head's chief enemy dead is a moment of the year (the persona playtest, B-04)
         Presentation.YearMoments.NoteFallen(w, c);   // a death that changes the player's world, or of one the head had a tie with, and why (round 2, B-01)
+        // the head's mentor: the wing is gone with them, now, not at the next year's household (the family player: a dead mentor "has you
+        // under his wing" for a year after)
+        if (p.MentorId == c.Id && c.Id != p.Id)
+        {
+            p.MentorId = ""; Mark(w, HouseholdSystem.MentorDiedFlag);
+            w.Log($"{c.Name}, who took {p.Name} under {Pronoun.His(c)} wing, is dead.");
+        }
         // the spouse's parent, sibling or grandparent: told as the spouse takes it, under the family's news and opening the spouse on the
         // tree; a moment of the year when the head was close to the dead, and a report with a choice as the next year opens (round 3:
         // "kin deaths as moments for the spouse"). A head of a house is told the same, and the house's new head after (HeadSystem.Passed)
@@ -231,7 +238,7 @@ public static class LifeSystem
         { Mark(w, FriendDiedFlag); w.WorldFlags.Add(FriendDiedFlag + ":" + c.Id); p.Stress += 8; Note(w, p, "friend", $"Lost {c.Name}, a friend of {Counted.Years(w.Turn - since)}.", c.Id); }
         if (p.Life.Enemies.TryGetValue(c.Id, out int hated) && w.Turn - hated >= OldTieYears)
         {
-            Mark(w, EnemyDiedFlag); w.WorldFlags.Add(EnemyDiedFlag + ":" + c.Id); Note(w, p, "friend", $"Outlived {c.Name}, an enemy of {Counted.Years(w.Turn - hated)}.");
+            Mark(w, EnemyDiedFlag); w.WorldFlags.Add(EnemyDiedFlag + ":" + c.Id); Note(w, p, "friend", $"Outlived {c.Name}, an enemy of {Counted.Years(w.Turn - hated)}.", c.Id);   // with whom, for the life page's enemies
             // the dead was of the family of the player's own spouse: the news is told as that
             if (DynastySystem.Spouse(w, p) is { Alive: true } spouse && spouse.Id != c.Id && (spouse.HouseId == c.HouseId || spouse.BornHouseId == c.HouseId)) Mark(w, EnemyInLawFlag);
         }

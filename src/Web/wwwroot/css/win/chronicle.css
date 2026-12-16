@@ -81,9 +81,10 @@
 .cb-prose { margin: 0; font: 400 1.2333rem/1.56 var(--f-prose); color: #e8dfc8; }
 .cb-prose.cap::first-letter { -webkit-initial-letter: 2; initial-letter: 2; font-family: var(--f-display); font-weight: 600; color: var(--brass-ink); margin-right: .06em; text-shadow: 0 2px 4px #000; }
 @supports not (initial-letter: 2) { .cb-prose.cap::first-letter { float: left; font-size: 3.1em; line-height: .82; margin: .06em .1em 0 0; } }
-/* a paragraph that opens with a word of one letter ("A son, ...") keeps its space after the capital, or it reads "Ason" (round 4, the veteran, B4) */
-.cb-prose.cap.word::first-letter { margin-right: .3em; }
-@supports not (initial-letter: 2) { .cb-prose.cap.word::first-letter { margin-right: .3em; } }
+/* a paragraph that opens with a word of one letter ("A son, ...") keeps its space after the capital, or it reads "Ason" (round 4, the veteran, B4):
+   the space is a fixed one (DropCap.Spaced), so it is kept in copied text and read aloud too, not only seen (the persona round: "Ason", "Adaughter") */
+.cb-prose.cap.word::first-letter { margin-right: .08em; }
+@supports not (initial-letter: 2) { .cb-prose.cap.word::first-letter { margin-right: .08em; } }
 
 /* the chapter's head: the head's face, the kicker, the title and the arc in italic, on a warm well closed by a gilt rule */
 .cb-chapter { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.0667rem; align-items: start; padding: 1rem 1.2rem 1.0667rem;

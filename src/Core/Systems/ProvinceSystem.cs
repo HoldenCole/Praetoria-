@@ -684,6 +684,18 @@ public static class ProvinceSystem
             if (p.Levied || p.LevyLost || rules.LevySquadron <= 0 || sender == null || Dues(w, cat, planet, i).IsEmpty()) continue;
             if (w.Fleets.ContainsKey(id)) { p.Levied = true; continue; }
             if (enemies.Any(e => LeanUnder(w, senderId, e) > 0 || e == senderId)) continue;   // it sends no ships against a house it also holds a province under
+            // nor against a house it is bound to by a pact, or by a marriage that keeps it from making war on the player's (the persona round,
+            // the political player: in-laws "with whom I signed a pact LAST YEAR" sent a hull into the line against him)
+            if (enemies.FirstOrDefault(e => HousePacts.Between(w, senderId, e) != null || (e == w.Protagonist?.HouseId && HousePacts.MarriageBar(w, senderId) != null)) is { } spared)
+            {
+                if (spared == w.Protagonist?.HouseId && w.Wars.FirstOrDefault(x => x.Involves(spared) && x.Involves(planet.OwnerId)) is { } war0 && w.Counter("levy_kept:" + senderId) != war0.Since)
+                {
+                    w.WorldCounters["levy_kept:" + senderId] = war0.Since;
+                    string bond = HousePacts.Between(w, senderId, spared) != null ? "the pact with your house holds" : "the marriage holds";
+                    w.Tell("good", $"{sender.Name} owes {over?.Name ?? "its overlord"} a levy from {Counted.Mid(p.Name)}, and does not send it against you: {bond}.", "military", sender.Id);
+                }
+                continue;
+            }
             var officer = w.Characters.Values.Where(c => c.HouseId == senderId && c.Alive && c.Age >= 18 && c.Id != Economy.HeadOf(w, sender)?.Id && !w.Fleets.Values.Any(f => f.AdmiralId == c.Id) && !CaesarSystem.Barred(w, c) && !FleetSystem.Captive(c))   // not one in exile, barred from command, or a prisoner of war
                 .OrderByDescending(c => c.Skill("tactics") + c.Skill("leadership")).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
             string of = sender.Name.StartsWith("House ", StringComparison.Ordinal) ? sender.Name[6..] : sender.Name;

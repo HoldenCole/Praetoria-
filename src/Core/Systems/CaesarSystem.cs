@@ -118,6 +118,16 @@ public sealed class CaesarSystem
             .OrderByDescending(c => Sway(w, c)).ThenByDescending(c => Laurels(w, c)).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
     }
 
+    /// <summary>The one a triumph is for: the one of the house who won the victories it asks, the most first, whether or not they still
+    /// command; else the house's general (the persona round, the science fiction reader: the triumph he moved for his own victories was
+    /// voted to the protégé he had handed the fleet to that year, who declined it).</summary>
+    public static Character? Laureate(World w, House? house)
+    {
+        if (house == null) return null;
+        return w.LivingCharacters().Where(c => c.HouseId == house.Id && Laurels(w, c) >= TriumphLaurels)
+            .OrderByDescending(c => Laurels(w, c)).ThenByDescending(c => Sway(w, c)).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault() ?? GeneralOf(w, house);
+    }
+
     /// <summary>A battle won at home: the crews of each fleet in the line take to the admiral who led them, and the victory is the name of
     /// the one who commanded the line (<paramref name="commanderId"/>, as the battle window, its record and the year's card name them; null:
     /// the one who would lead the house's fleets there), once. Not every admiral in the line, nor the house's general elsewhere (the
@@ -201,7 +211,7 @@ public sealed class CaesarSystem
         if (!PolitySystem.InReach(w, target.Id)) return $"{target.Name} is not of the Reach";
         if (w.IsImperium) return "under a throne honours are the throne's to give";
         if (w.CivilWar != null || GreatWar(w)) return "not while the Reach is at war with itself";
-        var g = GeneralOf(w, target); if (g == null) return $"nobody of {target.Name} commands a fleet";
+        var g = Laureate(w, target); if (g == null) return $"nobody of {target.Name} commands a fleet";
         bool you = g.Id == w.ProtagonistId;   // the player reads "you", not their own name
         if (w.Recalls.Any(r => r.HouseId == target.Id)) return you ? "you are under recall" : $"{g.Name} is under recall";
         int n = Laurels(w, g);
@@ -212,7 +222,7 @@ public sealed class CaesarSystem
     public int TriumphLean(World w, House h, House target, int toTarget)
     {
         if (h.Id == target.Id) return 4;
-        var g = GeneralOf(w, target); int lean = toTarget >= 20 ? 2 : toTarget <= -20 ? -2 : 0;
+        var g = Laureate(w, target); int lean = toTarget >= 20 ? 2 : toTarget <= -20 ? -2 : 0;
         var mine = FactionSystem.Of(w, h.Id); var theirs = FactionSystem.Of(w, target.Id);
         if (mine != null && theirs != null && mine.Id == theirs.Id) lean += 1;
         lean += mine?.PartyId switch { "sword" => 1, "optimates" when g != null && Sway(w, g) >= 60 => -1, _ => 0 };
@@ -225,7 +235,7 @@ public sealed class CaesarSystem
     /// (docs/CAESAR.md, "The triumph": it is had only at the gate, see <see cref="TriumphSystem"/>).</summary>
     public void TriumphVoted(World w, House target, House? proposer, bool passed, Character? atTheGate = null)
     {
-        var mine = w.Protagonist?.HouseId; var g = atTheGate ?? GeneralOf(w, target); if (g == null) return;
+        var mine = w.Protagonist?.HouseId; var g = atTheGate ?? Laureate(w, target); if (g == null) return;
         if (!passed)
         {
             w.WorldCounters[RefusedKey(target.Id)] = w.Turn; g.Stress = Math.Min(100, g.Stress + 5);

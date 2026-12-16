@@ -2,6 +2,7 @@
 @using Praetoria.Core.Commands
 @using Praetoria.Core.Systems
 @inject GameClient G
+@inject IJSRuntime JS
 @* The Senate window (docs/VISUAL_SYSTEM.md 5.3): the senate painting with the kicker, the title, the house's place in the chamber as facts
    and five figures on the plinth. Six tabs: the chamber (the hemicycle under the header, the benches beside it, the motions before the
    chamber, what was decided lately and the houses' weight in the three estates), the motions the house may move, the offices (the
@@ -966,7 +967,7 @@
         }
         @if (m.Crises is { } cr)
         {
-            <Section Title="Crises" Count="@(cr.Active.Count > 0 ? cr.Active.Count.ToString() : "")" Info="@("A crisis is answered by what relieves it; how much relief it takes is its severity. " + cr.Counters)">
+            <Section Title="Crises" data-anchor="crises" Count="@(cr.Active.Count > 0 ? cr.Active.Count.ToString() : "")" Info="@("A crisis is answered by what relieves it; how much relief it takes is its severity. " + cr.Counters)">
                 <Right>@if (m.GreatCrisis is { } gc0) { <span title="How near the Reach is to the next stage of its great war">@gc0.Name: <b>@(gc0.Resolved ? "resolved" : gc0.Stage ?? "not yet")</b></span> }</Right>
                 <ChildContent>
                 @foreach (var a in cr.Active)
@@ -1098,6 +1099,15 @@
         _ => $"Weight in {name}: the ranks of your family serving on that track, added up.",
     };
     private string _view = "chamber";
+    /// <summary>A section to bring into view once the tab is drawn: "crises", from an alert about a crisis (the persona round, the political
+    /// player: the alert "just opens the Senate offices page" and the crisis is far down it).</summary>
+    private string? _reveal;
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_reveal is not { } r) return;
+        _reveal = null;
+        try { await JS.InvokeVoidAsync("praetoriaShell.reveal", $"[data-anchor=\"{r}\"]"); } catch { }
+    }
     /// <summary>A phrase with its numbers marked, so a requirement's colour falls on the figure, not the words ("the house has <em>61</em>").</summary>
     private static RenderFragment Num(string text) => __builder =>
     {
@@ -1160,7 +1170,7 @@
     [Parameter] public string Tab { get; set; } = "";
     [Parameter] public int TabStamp { get; set; }
     private static int _seenStamp;
-    protected override void OnParametersSet() { if (TabStamp != _seenStamp) { _seenStamp = TabStamp; if (Tab.Length > 0) _view = Tab switch { "consuls" => "offices", "ladder:count" => "ladder", "chamber" or "move" or "offices" or "duties" or "ladder" or "orders" or "consul" => Tab, _ => _view }; } }
+    protected override void OnParametersSet() { if (TabStamp != _seenStamp) { _seenStamp = TabStamp; if (Tab.Length > 0) _reveal = Tab == "crises" ? "crises" : null; _view = Tab switch { "consuls" or "crises" => "offices", "ladder:count" => "ladder", "chamber" or "move" or "offices" or "duties" or "ladder" or "orders" or "consul" => Tab, _ => _view }; } }
     private static string Ordinal(int n) => n % 100 is 11 or 12 or 13 ? $"{n}th" : (n % 10) switch { 1 => $"{n}st", 2 => $"{n}nd", 3 => $"{n}rd", _ => $"{n}th" };
     /// <summary>The Offices tab's opening line, as the engine has it in each age: under the Imperium no consul is elected and the throne holds
     /// the offices (OfficeSystem.TakeAll, at each year's end); in the Republic the count to the election, and the offices by commission.</summary>

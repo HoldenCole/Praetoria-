@@ -62,13 +62,14 @@ public static class FamilyTree
         {
             if (gen.TryGetValue(ch.Id, out var g)) return g; if (depth > 8) return 0;
             int best = -1;
-            foreach (var par in new[] { ch.MotherId, ch.FatherId }) if (par.Length > 0 && ids.Contains(par) && w.Char(par) is { } pc) best = Math.Max(best, Gen(pc, depth + 1));
+            // the one who adopted them stands as a parent: an adopted daughter is drawn among her new sisters, not with the founders (the family player)
+            foreach (var par in new[] { ch.MotherId, ch.FatherId, ch.AdoptedById }) if (par.Length > 0 && ids.Contains(par) && w.Char(par) is { } pc) best = Math.Max(best, Gen(pc, depth + 1));
             return gen[ch.Id] = Math.Min(6, best + 1);
         }
         foreach (var k in kin) Gen(k, 0);
         // one who married in has no parent in the house: they stand in their partner's generation, not with the founders
         foreach (var k in kin.OrderBy(k => k.Id, StringComparer.Ordinal))
-            if (gen[k.Id] == 0 && !ids.Contains(k.MotherId) && !ids.Contains(k.FatherId) && Beside(k) is { } partner && gen.TryGetValue(partner.Id, out var pg) && pg > 0) gen[k.Id] = pg;
+            if (gen[k.Id] == 0 && !ids.Contains(k.MotherId) && !ids.Contains(k.FatherId) && !ids.Contains(k.AdoptedById) && Beside(k) is { } partner && gen.TryGetValue(partner.Id, out var pg) && pg > 0) gen[k.Id] = pg;
         var rows = kin.GroupBy(k => gen[k.Id]).OrderBy(g => g.Key).ToList(); int rowCount = Math.Max(1, (rows.LastOrDefault()?.Key ?? 0) + 1);
         var nodes = new List<Node>(); var pos = new Dictionary<string, (double x, double y)>(); var spouses = new List<Wed>(); var wedPairs = new HashSet<string>();
         foreach (var row in rows)
@@ -78,6 +79,7 @@ public static class FamilyTree
             double Under(Character k)
             {
                 var ps = new[] { k.MotherId, k.FatherId }.Where(x => x.Length > 0 && pos.ContainsKey(x)).Select(x => pos[x].x).ToList();
+                if (ps.Count == 0 && k.AdoptedById.Length > 0 && pos.TryGetValue(k.AdoptedById, out var ad)) ps.Add(ad.x);   // under the one who adopted them
                 if (ps.Count > 0) return ps.Average();
                 if (Beside(k) is { } partner && ids.Contains(partner.Id)) { var pp = new[] { partner.MotherId, partner.FatherId }.Where(x => x.Length > 0 && pos.ContainsKey(x)).Select(x => pos[x].x).ToList(); if (pp.Count > 0) return pp.Average() + 0.5; }
                 return double.MaxValue;

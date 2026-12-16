@@ -57,6 +57,14 @@ public static class TextRenderer
             var alt = token.Substring(4).Split('|', 2);
             return alt.Length == 2 ? (ctx.World.IsImperium ? alt[1] : alt[0]) : original;
         }
+        // {terms:the custom|the short terms|the wide terms}: the emergency powers as the Senate granted them (the persona round, the political
+        // player: the clerk read out the customary terms of powers granted on the short ones)
+        if (token.StartsWith("terms:", StringComparison.Ordinal))
+        {
+            var alt = token.Substring(6).Split('|', 3); if (alt.Length != 3) return original;
+            string t = ctx.World.Emergency?.Terms ?? "";
+            return t == Systems.ConsulSystem.Narrow ? alt[1] : t == Systems.ConsulSystem.Wide ? alt[2] : alt[0];
+        }
         // {years:counter}: a world counter as years in words, "three years" (persona playtest round 1, H-01: the Clerk's Book said "three
         // years" of an absence the Duties tab counted otherwise)
         if (token.StartsWith("years:", StringComparison.Ordinal))

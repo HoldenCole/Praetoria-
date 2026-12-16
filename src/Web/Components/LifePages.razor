@@ -38,7 +38,7 @@ else
                     @if (leaf.Epithet.Length > 0) { <div class="cb-epithet">called @leaf.Epithet</div> }
                 </div>
             </header>
-            <p class="cb-prose @(leaf.Opening.Length >= 180 ? "cap" : "") @(leaf.Opening.Length > 1 && leaf.Opening[1] == ' ' ? "word" : "")">@leaf.Opening</p>
+            <p class="cb-prose @(leaf.Opening.Length >= 180 ? "cap" : "") @(leaf.Opening.Length > 1 && leaf.Opening[1] == ' ' ? "word" : "")">@DropCap.Spaced(leaf.Opening)</p>
             <dl class="cb-rec">
                 @foreach (var r in leaf.Rows)
                 {

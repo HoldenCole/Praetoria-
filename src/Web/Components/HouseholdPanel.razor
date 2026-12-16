@@ -46,7 +46,8 @@
     <div data-found="@found.Count" data-household-sum="@($"Found family and duties: {found.Count} of {room} taken in · {house.Duties.Count} handed on{(keep > 0 ? " · costs " + Money.Show(keep) + " a year" : "")}")">
     <Section Title="Taken in" Count="@($"{found.Count} of {room}")" Info="@(KeepNote + " Those taken in keep their own names, live as members of the house, and stand in the line only after everyone of the blood.")"
              IsEmpty="@(found.Count == 0 && house.Petitions.Count == 0)" EmptyLine="@($"Nobody taken in: the house is its blood and no one else. It has room for {room}.")" EmptyIcon="three-friends">
-        <Right>@if (keep > 0) { <span>Their keep <b>@Money.Show(keep)</b> a year</span> }</Right>
+        @* keep and wages as the ledger books them, on two lines (the persona round: "his keep is 500 a year; the ledger books 100") *@
+        <Right>@if (keep > 0) { int kept = HouseholdSystem.TakenInKeep(w, house), posts = HouseholdSystem.PostsHeld(w, house); <span title="@($"[money-stack] What the household costs a year\nKeep of those taken in: {Money.Show(kept)}\nWages of {Counted.Of(posts, "post")} on the council: {Money.Show(posts * HouseholdSystem.PostPay(house))}\nThe house ledger books them on separate lines.")">Keep and wages <b>@Money.Show(keep)</b> a year</span> }</Right>
         <ChildContent>
         @foreach (var f in found)
         {

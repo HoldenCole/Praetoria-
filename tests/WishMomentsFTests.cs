@@ -135,7 +135,7 @@ public class WishMomentsFTests
     // ---------------- a friend lost ----------------
 
     [Fact]
-    public void An_old_friends_death_is_a_moment_with_their_face_and_how_long_and_stays_a_line()
+    public void An_old_friends_death_is_a_card_with_their_face_and_how_long()
     {
         var (w, _, house, me) = Start();
         var foe = Foe(w, house);
@@ -148,7 +148,7 @@ public class WishMomentsFTests
         Assert.Contains("had been your friend for 12 years", m.Text);
         Assert.Equal(friend.Sex == "female" ? "Mourn her" : "Mourn him", m.Button);
         Assert.Equal(friend.Id, m.Lead[0].Id); Assert.StartsWith("your friend · " + foe.Name, m.Lead[0].Says);
-        Assert.DoesNotContain(YearMoments.Cards(w, Content), c => c.Key == m.Key);   // quiet by default: a line, not a card
+        Assert.Contains(YearMoments.Cards(w, Content), c => c.Key == m.Key);   // a card, as an old enemy's death is (the persona round, the family player)
         Plain(m);
         var line = Assert.Single(YearInBrief.For(w, Content), l => l.PersonId == friend.Id);
         Assert.Equal(YearInBrief.People, line.Kind); Assert.Equal(YearMoments.FriendDies, line.Grave);   // a death beyond the house is told under The people (round 2, B-01)
@@ -286,9 +286,9 @@ public class WishMomentsFTests
         // and the real moments of the persona playtest (B-04): a rank risen, the consulship, the head's own motion carried, an enemy dead, an
         // ambition won
         foreach (int card in new[] { YearMoments.KnifeAtYou, YearMoments.KnifeAtKin, YearMoments.YourKnifeKilled, YearMoments.YourKnifeMissed, YearMoments.WarEnded,
-                     YearMoments.RankRises, YearMoments.ConsulElected, YearMoments.ActCarried, YearMoments.EnemyDies, YearMoments.AmbitionWon, YearMoments.HeadWeds })
+                     YearMoments.RankRises, YearMoments.ConsulElected, YearMoments.ActCarried, YearMoments.EnemyDies, YearMoments.AmbitionWon, YearMoments.HeadWeds, YearMoments.FriendDies })
             Assert.True(card >= YearMoments.CardAt);
-        foreach (int line in new[] { YearMoments.HeadElected, YearMoments.FriendDies, YearMoments.HeadConvicted, YearMoments.KinConvicted,
+        foreach (int line in new[] { YearMoments.HeadElected, YearMoments.HeadConvicted, YearMoments.KinConvicted,
                      YearMoments.HeadAcquitted, YearMoments.HeadNotElected, YearMoments.KinAcquitted, YearMoments.KinElected, YearMoments.Ruled, YearMoments.Prosecuted,
                      YearMoments.KnifeAtHouse, YearMoments.ChargeLapsed, YearMoments.WarUnfought })
             Assert.True(line < YearMoments.CardAt);

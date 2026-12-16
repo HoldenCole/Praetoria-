@@ -20,7 +20,7 @@ public static partial class YearMoments
     /// <summary>What each big moment weighs, beside the weights of <see cref="YearMoments"/>: from <see cref="CardAt"/> up a card stands in
     /// front after End Year; below it the moment is a line, and may be the banner of the year in brief.</summary>
     public const int KnifeAtYou = 87, KnifeAtKin = 86, YourKnifeKilled = 85, YourKnifeMissed = 83, WarEnded = 83,
-        RankRises = 83, HeadElected = 81, FriendDies = 76, HeadConvicted = 75, KinConvicted = 73, HeadAcquitted = 71, HeadNotElected = 69,
+        RankRises = 83, HeadElected = 81, FriendDies = 82, HeadConvicted = 75, KinConvicted = 73, HeadAcquitted = 71, HeadNotElected = 69,
         KinAcquitted = 67, KinElected = 65, Ruled = 63, Prosecuted = 61, KnifeAtHouse = 59, ChargeLapsed = 57, WarUnfought = 52, KinOfHouseConvicted = 62;
     /// <summary>A charge the house brought against the head of a house or a magistrate, heard: a card (round 2, E-05: "a verdict moment").</summary>
     public const int TheGreatTried = CardAt;
@@ -110,7 +110,8 @@ public static partial class YearMoments
     // ---------------- a friend lost ----------------
 
     /// <summary>An old friend of the head's who died in the year: a friend of eight years and more (docs/LIFE.md,
-    /// <see cref="LifeSystem.OldTieYears"/>), written into the head's life with whom it was.</summary>
+    /// <see cref="LifeSystem.OldTieYears"/>), written into the head's life with whom it was. A card, as an old enemy's death is (the persona
+    /// round, the family player: "Oren's death got one line; a consul I never met got a card").</summary>
     private static void FriendsLost(World w, Character head, int year, List<Moment> list)
     {
         if (head.Life == null) return;
@@ -123,8 +124,19 @@ public static partial class YearMoments
             list.Add(new Moment(Friend, "friend:" + f.Id, FriendDies, "A friend", $"{f.Name} is dead",
                 $"{f.Name}{of} died at {f.Age}.{(span.Length > 0 ? $" {Cap(He(f))} had been your friend for {span}." : $" {Cap(He(f))} was your friend.")}", "Mourn " + Him(f), "candle-light",
                 new[] { new MomentFace(f.Id, Join("your friend", theirs?.Name ?? "", $"died at {f.Age}")) }, new[] { new MomentFace(head.Id, "you") }, f.HouseId,
-                f.Id, YearInBrief.People, "warn", $"{f.Name}{of}, your friend{(span.Length > 0 ? " of " + span : "")}, died at {f.Age}.", "person:" + f.Id) { Seq = DiedSeq(w, f) });
+                f.Id, YearInBrief.People, "warn", $"{f.Name}{of}, your friend{(span.Length > 0 ? " of " + span : "")}, died at {f.Age}.", "person:" + f.Id) { Seq = DiedSeq(w, f), Why = OrphanedHere(w, head, f) });
         }
+    }
+
+    /// <summary>A child of the dead who lives in the head's house, a ward or one adopted: it falls to the head to tell them (the persona round,
+    /// the family player: "nobody told Oren's daughter, who had lived in my house for four years"). "" for none.</summary>
+    public static string OrphanedHere(World w, Character head, Character dead)
+    {
+        var kids = w.LivingCharacters().Where(k => (k.MotherId == dead.Id || k.FatherId == dead.Id) && k.HouseId == head.HouseId && k.Id != head.Id)
+            .OrderByDescending(k => k.Age).ThenBy(k => k.Id, StringComparer.Ordinal).ToList();
+        if (kids.Count == 0) return "";
+        var k0 = kids[0]; string who = kids.Count == 1 ? $"{Pronoun.His(dead)} {(F(k0) ? "daughter" : "son")} {Praetoria.Core.Events.TextRenderer.First(k0.Name)}" : $"{Pronoun.His(dead)} children";
+        return $"{Cap(who)} {(kids.Count == 1 ? "lives" : "live")} in your house, and it falls to you to tell {(kids.Count == 1 ? Him(k0) : "them")}.";
     }
 
     // ---------------- a rank won ----------------
@@ -350,7 +362,7 @@ public static partial class YearMoments
                 Why = (foe != null ? MomentWords.PeaceWhy(w, war, house, foe, foeHead, kind) : "") + (foe != null ? HeadNowSays(w, foe) : ""),
                 // the closing line by what happened: the march on the capital in its own words, a war won by what it cost (round 2, H-16)
                 CloseFrom = war.Civil ? (war.Ending.Contains("took the capital", StringComparison.Ordinal) ? MomentWords.CivilCrowned : MomentWords.CivilSaved)
-                    : kind == WarWon ? WarLedger.Toll(w, war, house.Id) switch { > 0 => MomentWords.WarWonCostly, < 0 => MomentWords.WarWonCheap, _ => "" }
+                    : kind == WarWon ? WarLedger.Toll(w, war, house.Id) switch { 1 => MomentWords.WarWonCostly, 2 => MomentWords.WarWonDear, < 0 => MomentWords.WarWonCheap, _ => "" }
                     : kind == WarLost && (war.HouseA == house.Id ? whole.AllLostA : whole.AllLostB) == 0 ? MomentWords.WarLostBloodless : "",
                 // a war won and a war declared by the same house in one year: the peace first (B-07)
                 When = war.Ended * 10 + (war.Since == war.Ended ? 7 : 0),

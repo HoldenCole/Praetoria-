@@ -434,15 +434,17 @@ public static class WarLedger
     }
 
     /// <summary>What a war cost a house against what it had (round 2, H-16: "It was a costly one" only above a share of the house's hulls
-    /// or wealth): 1, costly, when it lost a third of the hulls it had as the war was declared (two at least), or spent on its fleets a
-    /// quarter of what it held; −1, cheap, when it lost a hull at most and spent a tenth of what it held or less; else 0.</summary>
+    /// or wealth): 1, costly, when it lost a third of the hulls it had as the war was declared (two at least); 2, dear, when it lost fewer
+    /// but spent on its fleets a quarter of what it held (the persona round, the war player: "the yards will be busy for years making good
+    /// what it cost" of a war that sank none of his); −1, cheap, when it lost a hull at most and spent a tenth of what it held or less; else 0.</summary>
     public static int Toll(World w, War war, string houseId)
     {
         var t = Whole(war); bool a = war.HouseA == houseId;
         int lost = a ? t.AllLostA : t.AllLostB, credits = a ? t.CreditsA : t.CreditsB;
         int had = a ? war.DeclaredHullsA : war.DeclaredHullsB; if (had < 0) had = FleetSystem.StrengthOf(w, houseId) + lost;
         long wealth = Math.Max(1L, (w.House(houseId)?.Treasury.Credits ?? 0) + (long)credits);
-        if ((lost >= 2 && lost * 3 >= Math.Max(1, had)) || (credits >= 10 && credits * 4L >= wealth)) return 1;
+        if (lost >= 2 && lost * 3 >= Math.Max(1, had)) return 1;
+        if (credits >= 10 && credits * 4L >= wealth) return 2;
         return lost <= 1 && credits * 10L <= wealth ? -1 : 0;
     }
 

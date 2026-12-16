@@ -42,8 +42,10 @@ public sealed partial class HouseholdSystem
     public const string FoundFamilyFlag = "found_family", HasMentorFlag = "has_mentor", HasProtegeFlag = "has_protege", HasWardFlag = "has_ward", PetitionFlag = "petition_at_the_door", DelegatedFlag = "duties_delegated", UnpaidFlag = "household_unpaid";
     // world flags raised by a deed, kept through the next events phase
     public const string TookInFlag = "took_someone_in", AdoptedFlag = "adopted_an_heir", WardStayedFlag = "ward_stayed", WardLeftFlag = "ward_went_home", SkimsFlag = "steward_skims", MentorLostFlag = "mentor_lost", MentorTaughtFlag = "mentor_taught";
+    /// <summary>The head's mentor died this year: a card in the year's moments (YearMoments.AsMentor), not the letter of one who withdraws.</summary>
+    public const string MentorDiedFlag = "mentor_died";
     private static readonly string[] TickFlags = { FoundFamilyFlag, HasMentorFlag, HasProtegeFlag, HasWardFlag, PetitionFlag, DelegatedFlag, UnpaidFlag };
-    private static readonly string[] DeedFlags = { TookInFlag, AdoptedFlag, WardStayedFlag, WardLeftFlag, SkimsFlag, MentorLostFlag, MentorTaughtFlag, "kin_found_a_mentor", FamilySystem.KinDefectedFlag, LeftUnpaidFlag,
+    private static readonly string[] DeedFlags = { TookInFlag, AdoptedFlag, WardStayedFlag, WardLeftFlag, SkimsFlag, MentorLostFlag, MentorDiedFlag, MentorTaughtFlag, "kin_found_a_mentor", FamilySystem.KinDefectedFlag, LeftUnpaidFlag,
         SpyReportFlag, SpyCaughtFlag, EnvoyWarmFlag, EnvoyColdFlag, AdvocateWonFlag, AdvocateLostFlag, ChancellorVotedFlag };
 
     // ---- a theft found out (the persona playtest, round 2, M-03: "'Mira ... is just' in the same year she was caught keeping two sets of books") ----
@@ -797,7 +799,7 @@ public sealed partial class HouseholdSystem
             if (m?.Alive != true || w.AtWar(p.HouseId, m.HouseId) || (w.GetRelationship(m.Id, p.Id)?.Disposition ?? 0) < -10)
             {
                 w.Log(m?.Alive != true ? $"{m?.Name}, who took {p.Name} under {(m != null ? Pronoun.His(m) : "their")} wing, is dead." : $"{m.Name} will have no more to do with {p.Name}.");
-                p.MentorId = ""; Mark(w, MentorLostFlag);
+                p.MentorId = ""; Mark(w, m?.Alive != true ? MentorDiedFlag : MentorLostFlag);   // "The Wing Withdrawn" is a letter from the living
             }
             else Teach(w, p, m);
         }

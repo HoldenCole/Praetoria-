@@ -1,5 +1,6 @@
 @using Praetoria.Core.Systems
 @inject GameClient G
+@inject IJSRuntime JS
 @* The Laws window (docs/VISUAL_SYSTEM.md 5.3; the owner, 2026-11-27: "The part where the laws are is ugly"). The court painting with
    the kicker, the title on one line, the house's positions and five figures. Four tabs: the estates as diverging meters, one row each,
    with the law that would warm them as a step to press; the laws in your gift, each ONE row (its group's glyph, its name, its options as
@@ -232,6 +233,9 @@
                         @* the custom is the plain state: nothing on the plate; an Act in force is marked beside the name, with its years *@
                         @if (card != null) { @ReadLadderOf(card, r.Mine, null) }
                         else { <span class="lw-lad ro"><span class="lw-pl on" title="@rTip"><i class="lw-stud" aria-hidden="true"></i><span class="lw-pn">@PlateName(r.OptionName)</span></span></span> }
+                        @* a law your position sets is changed under Your laws: said, and one click away (the persona round, the political player: the Standing
+                           Orders "shown as yours, as Speaker", and "I found no way to set them") *@
+                        @if (r.Mine && held.Any(h => h.Id == r.Id)) { var rid = r.Id; <button class="ui-link lw-go" data-law-go="@rid" title="@($"Your position sets {r.Name}: change it under Your laws, for influence")" @onclick="() => GoSet(rid)">Change it<Icon Name="chev" Size="11" Class="flat" /></button> }
                     </div>
                 }
                 </div>
@@ -246,6 +250,15 @@
 @code {
     private string _tab = "estates";
     private void Pick(string k) => _tab = k;
+    /// <summary>A law of the Reach your position sets, from The Reach: Your laws, with its row brought into view.</summary>
+    private void GoSet(string lawId) { _tab = "yours"; _reveal = lawId; }
+    private string? _reveal;
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_reveal is not { } r) return;
+        _reveal = null;
+        try { await JS.InvokeVoidAsync("praetoriaShell.reveal", $"[data-law=\"{r}\"]"); } catch { }
+    }
     private void AskLaw(LawCard l, LawOptionCard o)
     {
         if (o.InForce || o.Refusal != null) return;

@@ -20,6 +20,9 @@ public static partial class YearMoments
 
     /// <summary>Who the dead were to the player's world: the head of state, a sitting consul, the leader of the player's own bench.</summary>
     public const int AsEmperor = 1, AsConsul = 2, AsBenchLeader = 3, AsConsulElect = 4;
+    /// <summary>The one who had the head under their wing (the persona round, the strategy veteran: "Ulric Ferro, my mentor, died at 68. One
+    /// line in the brief, after the dinner-party slights").</summary>
+    public const int AsMentor = 5;
     /// <summary>The keys a death beyond the house is kept under, each with the year it is written under (<see cref="World.YearOfRecord"/>):
     /// one that changes the player's world (<see cref="FallenPrefix"/>, with its role and the dead's regard of the head), and one the head
     /// had a recorded tie with (<see cref="TieDiedPrefix"/>). The reason between them is kept in <see cref="World.Facts"/>.</summary>
@@ -34,7 +37,8 @@ public static partial class YearMoments
         bool heads = house != null && (house.HeadId == dead.Id || house.HeadId.Length == 0 && !w.LivingCharacters().Any(c => c.HouseId == house.Id && c.Age > dead.Age));
         int role = heads && ThroneSystem.Emperor(w)?.Id == house!.Id ? AsEmperor
             : w.Offices.FirstOrDefault(o => o.CharacterId == dead.Id && o.OfficeId.StartsWith("consul", StringComparison.Ordinal)) is { } chair ? (chair.SinceTurn >= w.Turn ? AsConsulElect : AsConsul)   // chosen at the count they died at: never sat (round 3)
-            : heads && FactionSystem.Of(w, p.HouseId) is { } f && f.LeaderHouseId == house!.Id ? AsBenchLeader : 0;
+            : heads && FactionSystem.Of(w, p.HouseId) is { } f && f.LeaderHouseId == house!.Id ? AsBenchLeader
+            : p.MentorId == dead.Id ? AsMentor : 0;
         string why = Reasons.Clause(w, dead, p), grudge = MomentWords.Grudge(w, dead, p), tie = Ties.Worth(w, p, dead);
         bool tied = why.Length > 0 || tie.Length > 0 || (p.Life != null && (p.Life.Friends.ContainsKey(dead.Id) || p.Life.Enemies.ContainsKey(dead.Id)));
         if (tie.Length > 0) w.Facts[DiedTieFact + dead.Id] = tie;   // who they were to you, kept as they die (round 3: the Academy year, kin by marriage)
@@ -77,11 +81,11 @@ public static partial class YearMoments
         {
             if (w.Char(key[FallenPrefix.Length..]) is not { Alive: false } dead) continue;
             int role = w.Counter(FallenAsPrefix + dead.Id), was = w.Counter(FallenRegardPrefix + dead.Id);
-            var theirs = w.House(dead.HouseId); var next = theirs != null ? Economy.HeadOf(w, theirs) : null; if (next?.Id == dead.Id) next = null;
+            var theirs = w.House(dead.HouseId); var next = theirs != null && role != AsMentor ? Economy.HeadOf(w, theirs) : null; if (next?.Id == dead.Id) next = null;
             int now = next != null ? Opinion.Of(w, next.Id, head.Id) : 0;
             string emperor = F(dead) ? "Empress" : "Emperor", bench = FactionSystem.Of(w, house.Id)?.Name ?? "your bench";
-            string what = role switch { AsEmperor => $"the {emperor}", AsConsul => "consul", AsConsulElect => "consul-elect", _ => $"leader of {bench}" };
-            string title = role switch { AsEmperor => $"The {emperor} is dead", AsConsul => "A consul is dead", AsConsulElect => "A consul-elect is dead", _ => "Your bench's leader is dead" };
+            string what = role switch { AsEmperor => $"the {emperor}", AsConsul => "consul", AsConsulElect => "consul-elect", AsMentor => "who had you under " + Pronoun.His(dead) + " wing", _ => $"leader of {bench}" };
+            string title = role switch { AsEmperor => $"The {emperor} is dead", AsConsul => "A consul is dead", AsConsulElect => "A consul-elect is dead", AsMentor => "Your mentor is dead", _ => "Your bench's leader is dead" };
             // an heir of the same name is named by what they were to the dead (newcomer, round 4, B5: "Varro Quill leads House Quill now")
             string rel = next != null ? Heir(w, dead, next) : "", call = next == null ? "" : rel.Length > 0 ? rel : next.Name;
             string leads = next != null && theirs != null ? $" {(rel.Length == 0 ? next.Name : rel.EndsWith(next.Name, StringComparison.Ordinal) ? Cap(rel) : $"{Cap(rel)}, {next.Name},")} leads {theirs.Name} now{(role == AsEmperor ? $", and the throne is {Pronoun.Hers(next)}" : "")}." : "";
@@ -91,10 +95,10 @@ public static partial class YearMoments
             around.Add(new MomentFace(head.Id, "you"));
             string ofHouse = theirs != null ? " of " + theirs.Name : "";
             list.Add(new Moment(Fallen, "fallen:" + dead.Id, role == AsEmperor ? EmperorDies : GreatDies, "A death in the Reach", title,
-                $"{dead.Name}{ofHouse}, {what}, died at {dead.Age}.{leads}{stood}", "Let it pass", "candle-light",
-                new[] { new MomentFace(dead.Id, Callbacks.Face(w, head, dead, Join(role == AsEmperor ? emperor : role == AsConsul ? "consul" : role == AsConsulElect ? "consul-elect" : "leader of " + bench, $"died at {dead.Age}"))) }, around, dead.HouseId,
+                $"{dead.Name}{ofHouse}, {what}, died at {dead.Age}.{leads}{stood}", role == AsMentor ? "Remember " + Him(dead) : "Let it pass", "candle-light",
+                new[] { new MomentFace(dead.Id, Callbacks.Face(w, head, dead, Join(role == AsEmperor ? emperor : role == AsConsul ? "consul" : role == AsConsulElect ? "consul-elect" : role == AsMentor ? "your mentor" : "leader of " + bench, $"died at {dead.Age}"))) }, around, dead.HouseId,
                 dead.Id, YearInBrief.People, "warn", $"{dead.Name}{ofHouse}, {what}, died at {dead.Age}.{leads}", "person:" + dead.Id)
-            { Why = FallenWhy(w, dead, next, was, now, role) + FriendLost(w, head, dead) + (MournedSays(w, head, dead) is { Length: > 0 } grief ? " " + grief : ""), Seq = DiedSeq(w, dead) });   // and the spouse's loss, where it was the spouse's kin (round 3)
+            { Why = (role == AsMentor ? MentorWhy(w, head, dead) : FallenWhy(w, dead, next, was, now, role)) + FriendLost(w, head, dead) + (MournedSays(w, head, dead) is { Length: > 0 } grief ? " " + grief : ""), Seq = DiedSeq(w, dead) });   // and the spouse's loss, where it was the spouse's kin (round 3)
         }
     }
 
@@ -125,6 +129,18 @@ public static partial class YearMoments
         // the step of the start's aim that was this head's favour goes with them (Goals.FavourStep)
         if (role == AsEmperor && Goals.FavourStep(w) is { } step && was >= Goals.FavourAt && now < Goals.FavourAt) said += $" The favour you won is to be won again: {step} is undone.";
         return said;
+    }
+
+    /// <summary>The line of a mentor's death: what they were to the head, and what is left of it. Read from the regard they held and the
+    /// skill the head has; no dice.</summary>
+    public static string MentorWhy(World w, Character head, Character dead)
+    {
+        string He_ = Cap(He(dead)), his = Pronoun.His(dead);
+        int was = w.Counter(FallenRegardPrefix + dead.Id);
+        string held = was >= 40 ? $"{He_} spoke for you in rooms you were never in, and asked nothing back but to be listened to."
+            : was >= 10 ? $"{He_} answered your questions for years, and corrected you less often towards the end."
+            : $"{He_} kept you under {his} wing out of duty more than fondness, and taught you all the same.";
+        return held + " Nobody now will tell you when you are wrong before the Senate does.";
     }
 
     /// <summary>The great who die are friends too, and the card that tells the death says so (round 4, the family player, W32: a bench

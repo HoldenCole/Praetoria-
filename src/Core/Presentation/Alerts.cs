@@ -220,7 +220,7 @@ public static class Alerts
             Add(Office, Decision, RankWithinReach(nextRank.NameIn(w.Era), roads, prog.Voted(nextRank)), "senate:offices");
         if (w.HasFlag("fief_granted")) Add(Holdings, Good, w.IsImperium ? "You have been granted a fief" : "You have been entrusted with a world", "worlds");
         foreach (var f in w.WorldFlags.Where(f => f.StartsWith("house_fell:"))) Add(Houses, Info, $"{f["house_fell:".Length..]} has passed out of the rolls", "houses");
-        if (m.GreatCrisis is { Stage: not null, Resolved: false } gc) Add(Crisis, Info, $"{gc.Name}: {gc.Stage}", "senate:offices");
+        if (m.GreatCrisis is { Stage: not null, Resolved: false } gc) Add(Crisis, Info, $"{gc.Name}: {gc.Stage}", CrisesTab);
         if (!w.Characters.Values.Any(c => c.Alive && c.HouseId == house.Id && c.Id != w.ProtagonistId)) Add(Family, Danger, "No heir: the line hangs by a thread", "dynasty:marriages");
         foreach (var su in w.Courtships.Where(x => x.Incoming)) Add(Family, Decision, $"{w.Char(su.SuitorId)?.Name} asks for {w.Char(su.TargetId)?.Name}'s hand: answer it", Asks(Questions.Suitor + ":" + su.Id, "dynasty:marriages"));
         foreach (var su in w.Courtships.Where(x => !x.Incoming && !x.Betrothed && x.SuitorId == w.ProtagonistId && x.RivalId.Length > 0 && x.RivalStanding > CourtshipSystem.Standing(w, x))) Add(Family, Danger, $"A rival is ahead in the suit for {w.Char(su.TargetId)?.Name}", "dynasty:marriages");
@@ -258,7 +258,7 @@ public static class Alerts
             Add(Military, Danger, $"{rising.Name} of {w.House(rising.HouseId)?.Name} is a commander of the first rank, and loved: the Reach has few of these", "military:general");
         // the general as the General tab shows them now, not as the year opened (the playtest of 2026-12, I40: "the house's general has the
         // victories for a triumph" beside "1 of 3 victories toward a triumph" on the General tab)
-        else if (CaesarSystem.GeneralOf(w, house) is { } laurelled && CaesarSystem.Laurels(w, laurelled) >= CaesarSystem.TriumphLaurels && !w.IsImperium)
+        else if (CaesarSystem.Laureate(w, house) is { } laurelled && CaesarSystem.Laurels(w, laurelled) >= CaesarSystem.TriumphLaurels && !w.IsImperium)
             Add(Military, Info, TriumphSays(w, house, m, laurelled), TriumphMovable(m) ? "senate:move" : "senate:chamber");
         if (me.Health < LifeSystem.Sound) Add(Health, Danger, me.Health < LifeSystem.Frail ? "Your health is failing" : "You are ailing", Physicians);
         if (me.Flags.Contains(LifeSystem.IllChar)) Add(Health, Danger, "You are ill", Physicians);
@@ -270,7 +270,10 @@ public static class Alerts
         if (house.Duties.Any(du => w.Char(du.HolderId)?.Flags.Contains(HouseholdSystem.SkimmingChar) == true)) Add(Household, Danger, "The steward's accounts do not add up", "house:council");
         if (house.Court.Any(r => r.UnpaidYears > 0)) Add(Household, Danger, "The household's wages are unpaid", "house:court");
         if (w.MarriageOf(w.ProtagonistId) is { Estranged: true }) Add(Family, Danger, "You and your spouse live apart", "dynasty:marriages");
-        if (m.Crises != null) foreach (var c in m.Crises.Active) Add(Crisis, Danger, $"Crisis: {c.Name} (severity {c.Severity})", "senate:offices");
+        // with whether anything in reach answers it, and straight to the crisis itself (the persona round, the political player: "'Crises: 1' just
+        // opens the Senate offices page with no explanation of what the crisis is")
+        if (m.Crises != null) foreach (var c in m.Crises.Active)
+            Add(Crisis, Danger, $"Crisis: {c.Name}, severity {c.Severity}: {(c.Dampers.Any(d => d.Available) ? "you can answer it this year" : c.Dampers.Count > 0 ? "nothing you hold answers it this year" : "it must wind down by itself")}", CrisesTab);
         EmptyPosts.Alerts(w, content, list);   // a post a death or a succession emptied, each with the best to take it (docs/HOUSEHOLD.md, "Posts a death empties")
         return list.Select((a, i) => (a, i)).OrderBy(x => Rank(x.a.Severity)).ThenBy(x => x.i).Select(x => x.a).ToList();
     }
@@ -280,6 +283,8 @@ public static class Alerts
     /// <summary>Where the alerts that answer a thing go (docs/QOL_PLAYTEST.md, item 3: each alert opens the control that answers it): the
     /// physicians (You, A life); the governor's chair of a world, open, on House, Estate ("house:estate:" and the world's id); the wars and
     /// their terms (Military, Wars); helium-3 on the Exchange.</summary>
+    /// <summary>Where an alert about a crisis goes: the Senate's offices, scrolled to its Crises.</summary>
+    public const string CrisesTab = "senate:crises";
     public const string Physicians = "you:life", GovernorChair = "house:estate:", Wars = "military:wars", Fuel = "exchange:goods:" + Resource.Helium3;
     /// <summary>Where an alert about one person goes: "person:" and their id opens that person's card, with what may be done for them there
     /// (the physicians for one of the house who is ill). Your own health opens on <see cref="Physicians"/>.</summary>

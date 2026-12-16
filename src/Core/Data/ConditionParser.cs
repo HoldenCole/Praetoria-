@@ -100,7 +100,7 @@ public static class ConditionParser
             case "eventFired":
                 return new EventFiredCondition(Str(el, "event"), Bool(el, "value", true), Int(el, "years", 0));
             case "inLine":
-                return new InLineCondition(Str(el, "role"), OptStr(el, "vsRole", "self"), Bool(el, "value", true));
+                return new InLineCondition(Str(el, "role"), OptStr(el, "vsRole", "self"), Bool(el, "value", true), Bool(el, "first", false));
             case "buried":
                 return new BuriedCondition(Str(el, "role"), Int(el, "years", 1));
             case "outlived":

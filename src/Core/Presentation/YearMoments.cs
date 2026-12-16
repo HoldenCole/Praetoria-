@@ -70,9 +70,11 @@ public static partial class YearMoments
     /// <summary>At most this many moments of a year are opened as cards; the rest stay lines in the year in brief.</summary>
     public const int MaxCards = 3;
 
-    /// <summary>What each moment weighs: a death in the main line first, then the house's own ill fortune and its births and weddings.</summary>
+    /// <summary>What each moment weighs: a death in the main line first, then the house's own ill fortune and its births and weddings. A child
+    /// of your own is a card, as your own wedding is (the persona round, the strategy veteran: "I opened the Dynasty tree and found I have a
+    /// SON ... born in year 4, and nothing told me"); a grandchild stays a notice and a line in the year in brief.</summary>
     public const int HeadDies = 100, SpouseDies = 96, HeirDies = 95, ChildDies = 94, ParentDies = 92, SiblingDies = 88,
-        WarDeclared = 84, GreatSeatLost = 82, LastWorldLost = 82, ChildBorn = 80, RankFalls = 78, WorldTaken = 76, HeadWeds = 82,
+        WarDeclared = 84, GreatSeatLost = 82, LastWorldLost = 82, ChildBorn = 83, RankFalls = 78, WorldTaken = 76, HeadWeds = 82,
         GrandchildBorn = 72, BattleLost = 70, ProvinceLost = 68, ChildWeds = 66, Besieged = 64, BattleWon = 62, HeadCharged = 60, Sued = 58,
         HeadOfAge = 56, HeirOfAge = 54, ChildOfAge = 50;
 

@@ -1269,7 +1269,7 @@ public sealed partial class SenateSystem
             && !w.Motions.Any(m => m.Open && m.ProposerHouseId == h.Id) && Economy.HeadOf(w, h) != null;
         if (_motions.Def("triumph") != null && !w.Motions.Any(m => m.Open && m.Kind == "triumph"))
         {
-            var earned = w.Houses.Values.Where(h => !World.Outsider(h.Id) && Caesar.TriumphRefusal(w, h) == null).OrderByDescending(h => CaesarSystem.Laurels(w, CaesarSystem.GeneralOf(w, h)!)).ThenBy(h => h.Id, StringComparer.Ordinal).ToList();
+            var earned = w.Houses.Values.Where(h => !World.Outsider(h.Id) && Caesar.TriumphRefusal(w, h) == null).OrderByDescending(h => CaesarSystem.Laurels(w, CaesarSystem.Laureate(w, h)!)).ThenBy(h => h.Id, StringComparer.Ordinal).ToList();
             foreach (var t in earned)
             {
                 // the house itself, or a friend of standing if it has no voice of its own

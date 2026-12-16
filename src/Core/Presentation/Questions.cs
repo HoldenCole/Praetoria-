@@ -620,7 +620,7 @@ public static class Questions
                 uint said = 2166136261; foreach (char ch in c.Id + ":word:" + w.Turn) said = (said ^ ch) * 16777619;
                 // and how long they have stood where they are (dynast R4: "He has been Commander for four years")
                 int years = DynastySystem.YearsInRank(w, c);
-                string stood = now.Length == 0 ? $"{Pronoun.Verb(c, "are", "is")} of no rank in the {service}" : $"{Pronoun.Verb(c, "have", "has")} been {Counted.A(now)} in the {service} " + (years <= 0 ? "since this year" : $"for {Counted.Years(years)}");
+                string stood = now.Length == 0 ? $"{Pronoun.Verb(c, "are", "is")} of no rank in {service}" : $"{Pronoun.Verb(c, "have", "has")} been {Counted.A(now)} in {service} " + (years <= 0 ? "since this year" : $"for {Counted.Years(years)}");
                 asks = $" {Cap(He(c))} {stood}, and would be {Counted.A(nextRank)}. " + (said % 4) switch
                 {
                     0 => $"“I have done the work,” {First(c)} says. “I would like it to be seen.”",
