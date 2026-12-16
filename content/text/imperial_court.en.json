@@ -3,11 +3,11 @@
     {
       "id": "the_emperors_favor",
       "title": "The {sovereign.monarch}'s Eye",
-      "body": "The court turns around one person, and today it has brought you close. {sovereign.name}, {sovereign.monarch} of the Reach, is hearing cases in the long hall, and yours is the one being argued. For the length of it the most powerful person alive is looking at you and deciding what you are. A herald at your elbow whispers the form: “Speak when spoken to. Majesty first and last. Do not look at the clock.” Houses have been made in moments like this. Others have learned in them how little they are.",
+      "body": "The court turns around one person, and today it has brought you close. {sovereign.name}, {sovereign.monarch} of the Reach, is hearing petitions in the long hall, and has sent for you to stand at the throne's elbow and hand up the papers. For the length of the morning the most powerful person alive is looking at you and deciding what you are. A herald whispers the form as you take your place: “Speak when spoken to. Majesty first and last. Do not look at the clock.” Houses have been made in mornings like this. Others have learned in one how little they are.",
       "choices": {
         "serve_well": "Do the work in front of the throne, and do it without a fault.",
         "flatter": "Find the words {sovereign.first} wants to hear, and say them beautifully.",
-        "keep_distance": "Keep out of the crowd at the throne's elbow, and do the work instead."
+        "keep_distance": "Hand up the papers and say nothing else. Leave the flattery to the crowd."
       }
     },
     {

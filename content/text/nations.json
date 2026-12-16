@@ -113,7 +113,7 @@
     {
       "id": "a_new_hand_beyond_the_rim",
       "title": "A New Hand Beyond the Rim",
-      "body": "One of the nations beyond the Reach has a new ruler, and the dispatches say what kind. Your agent on the rim reads them with a practised eye. “The warlike sour on us, and the wary raid only when the quarrel is real,” the agent says. “The grasping take twice the cargo. The mild are easier. And when the commander of their fleets takes the chair, which happens, mild is not on offer.” A new ruler remembers who came first.",
+      "body": "The courier from the rim station came in with the dispatch still sealed: a ruler beyond the march is dead, and somebody new sits in the chair. Your agent on the rim has written in the margin, in a small, careful hand. “They look across the march once, early, to see who is looking back. What they see that first season, they keep.” The captains at the march want to know whether to expect a gift going out or a raid coming in.",
       "choices": {
         "send_an_envoy": "Send an envoy with a gift, and orders to listen.",
         "watch_the_march": "Have the captains at the march double their watches.",
@@ -429,7 +429,7 @@
     {
       "id": "the_senate_votes_peace",
       "title": "The Senate Votes Peace",
-      "body": "The Senate has voted peace beyond the Reach, and your fleets are still in the field. It can order no fleet home, so its clerk has come to tell you, and wait. “Come home, and the peace is made,” the clerk says. “Fight on, and the war is your house's own. Your standing falls at once, and every year after. How far depends on who commands for you: the Senate forgives a general with battles won a great deal. One it has never heard of, it does not: the crews waver, and the chair moves to recall.” The figures are on the nation's card.",
+      "body": "The Senate has voted peace beyond the Reach, and your fleets are still in the field. The Senate cannot order a fleet home, so it has sent its clerk, who hands you the vote under seal and does not leave. “The chair asked me to wait for your answer,” the clerk says, “and to tell you what was said after the count. That a house which fights on against the Senate's peace fights a war of its own, and is thanked less for it every year. That the chamber forgives a general with victories to show, and does not forgive one it has never heard of. Their crews, it was said, tend to remember that too.” The clerk folds their hands and waits.",
       "choices": {
         "come_home": "Bring the fleets home, and let the peace be made.",
         "fight_on": "Send back word that the war is not finished. Fight on, against the Senate."

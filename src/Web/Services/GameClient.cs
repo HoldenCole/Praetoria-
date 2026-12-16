@@ -352,7 +352,7 @@ public sealed class GameClient
     public static string NothingYet(Outcome o, bool term = false) => o.Later
         ? term ? "Nothing that can be counted has moved yet: what it does comes at the term's end, and the report card will say it."
                : "Nothing that can be counted has moved yet: what it does comes at the year's end, and the year's news will say it."
-        : "Nothing that can be counted changed by it. What it changed between people will show in time.";
+        : "Nothing that can be counted changed by it.";   // quiet: the chronicle's line, where there is one, stands above it (Imperial Court playthrough, 2026-12-16)
     /// <summary>What came of an act from another window (<see cref="ExecuteTold"/>): said once in a box over the game, then dismissed. An
     /// answer to a report says what came of it inside its own window instead (<see cref="AnsweredOf"/>).</summary>
     public Outcome? Told { get; private set; }
