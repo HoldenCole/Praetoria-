@@ -29,7 +29,9 @@ public static class Said
         // appeal won, who struck the ruling and what came back; the venture wound up and what was left of it; the match the house lost and to
         // whom; the Reach's capital, where the count is held; where the house stands as the great war begins
         HullStruck = "hull_struck", AppealStruck = "appeal_struck", AppealRepaid = "appeal_repaid", VentureWoundUp = "venture_wound_up", VentureRest = "venture_rest",
-        Jilted = "jilted", Capital = "capital", GreatWarSide = "great_war_side";
+        Jilted = "jilted", Capital = "capital", GreatWarSide = "great_war_side",
+        // what an envoy who sues says of going on, by the two houses' hulls (with @role, the envoy)
+        EnvoyCan = "envoy_can";
     /// <summary>What one who has died was to the player's spouse, in a word: "mother", "brother", "grandfather" (with @role, the dead; the
     /// persona loop, round 3: a death in the spouse's family, a_death_in_their_family).</summary>
     public const string MournedKin = "mourned_kin";
@@ -45,7 +47,7 @@ public static class Said
         { ChargeProved, ChargeProvedWho, ChargeProvedHouse, KinMade, Wants, WhipMotion, Corner, CornerUse, Skimmer, Crash, SeatedFriend, WhoFears, HullsLeft, Skimmed, DamagesPaid,
           Tie, ChargeSmall, ChargeGrave, Besieged, Steward, FallenHouse, ActFell, EnemyDead, VentureHow, CrashOurs, CourtPleader, CededWorld, OurWorld,
           CourtConsort, CourtRegard, CourtPlace, CourtNext, CourtRival, CourtList, CourtTie, CourtRose, CourtOffer, MournedKin,
-          HullStruck, AppealStruck, AppealRepaid, VentureWoundUp, VentureRest, Jilted, Capital, GreatWarSide };
+          HullStruck, AppealStruck, AppealRepaid, VentureWoundUp, VentureRest, Jilted, Capital, GreatWarSide, EnvoyCan };
 
     /// <summary>The charges a magistrate hears, small and grave (B-10: "it never says what he is accused of"), one chosen for the accused by a
     /// hash of who they are, so the same person is always charged with the same thing.</summary>
@@ -141,6 +143,11 @@ public static class Said
         [DamagesPaid] = (ctx, _) => DamagesPaidSays(ctx.World),
         // who pleaded the suit the house won or lost, and so who brings the ruling home or gathers up the papers (round 3)
         [CourtPleader] = (ctx, _) => CourtPleaderSays(ctx.World),
+        // an envoy whose house far outnumbers yours in hulls does not say it cannot go on for long (the New Man playthrough, 2026-12-16: a
+        // house of eight hulls to none, level at nought by the score, sued with "Not for long, and not well"); "" otherwise, and it says so
+        [EnvoyCan] = (ctx, c) => c != null && ctx.World.Protagonist?.HouseId is { } mine && FleetSystem.StrengthOf(ctx.World, c.HouseId) is var theirs
+            && theirs >= 2 && theirs > 2 * FleetSystem.StrengthOf(ctx.World, mine)
+            ? "“I am told to say that we can go on, and you can count our hulls as well as we can. But nobody has won anything by this war in years, and my house has better uses for its fleet.”" : "",
         // who someone is to the head, as a sentence: "Oren is sworn to you.", "Marcus Vey called you a clerk's child, in year 4." (B-10, B-08)
         [Tie] = (ctx, c) => c != null && ctx.World.Protagonist is { } me ? Reasons.Sentence(ctx.World, c, me, ctx.Content) : "",
         [MournedKin] = (ctx, c) => c != null && ctx.World.Protagonist is { } me && Ties.Mourned(ctx.World, me, c) is { } m ? TextRenderer.First(m.Spouse.Name) + "'s " + m.Rel : "",

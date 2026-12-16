@@ -159,6 +159,24 @@ public class EnvoyShownInTests
     }
 
     [Fact]
+    public void An_envoy_whose_house_far_outnumbers_yours_does_not_say_it_cannot_go_on()
+    {
+        var (w, _, house, foe) = LevelWearyWar(7);
+        var head = Economy.HeadOf(w, foe)!; head.Flags.Add(FleetSystem.SuingForPeaceFlag);
+        var def = Content.Events.First(e => e.Id == ReportFacts.EnvoyReport);
+        string Body()
+        {
+            var binding = Binder.TryBind(def, w, TestContent.Rng())!;
+            return TextRenderer.Substitute(Content.Text(def.Id)!.Body, new EvalContext(w, binding, TestContent.Rng(), Content));
+        }
+        Assert.True(FleetSystem.StrengthOf(w, foe.Id) > 2 * FleetSystem.StrengthOf(w, house.Id));
+        Assert.Contains("you can count our hulls", Body()); Assert.DoesNotContain("Not for long", Body());
+        // level in hulls, it says the war cannot go on long for either
+        w.Fleets["t_mine"] = new Fleet { Id = "t_mine", OwnerId = house.Id, Name = "T", SystemId = w.Holdings.Values.First(h => h.IsPlanet).SystemId, Strength = FleetSystem.StrengthOf(w, foe.Id) };
+        Assert.Contains("Not for long, and not well", Body());
+    }
+
+    [Fact]
     public void The_ring_report_of_an_enemys_envoy_does_not_come_while_a_real_one_waits_and_never_reads_as_a_peace_to_take()
     {
         var (w, _, _, foe) = LevelWearyWar(7);
