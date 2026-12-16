@@ -92,7 +92,9 @@ Built first (2026-12-16):
 - Peace through a friend: a house whose head thinks well of both sides carries your peace to an enemy that will not hear one from
   you, for its fee (docs/MILITARY.md, "Peace through a friend").
 - The War of the Reach is said as one war that no house declared (`War.Great`), not "You declared war on" twenty houses.
-Still to do: levies that sail as one; convoys and insurance.
+- Levies that sail as one: the levies one house sends from one world in a year are one fleet (docs/PROVINCES.md, "One fleet a
+  house, a world").
+Still to do: convoys and insurance.
 
 ## 4. A domain that shows, and money that matters
 

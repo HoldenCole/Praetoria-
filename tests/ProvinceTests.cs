@@ -401,6 +401,35 @@ public class ProvinceTests
     }
 
     [Fact]
+    public void One_house_sends_its_levies_from_a_world_as_one_fleet_foretold_as_it_is_raised()
+    {
+        // the persona round 5, the war gamer: "every province sent its levy as its own one-frigate fleet. By year 5 I had 11 fleets"
+        var (w, _, house, _, _) = Start(); var rules = Cat.Provinces; w.Wars.Clear(); foreach (var n in w.Nations) n.AtWar = false;
+        var seat = w.HoldingsOf(house.Id).First(h => h.IsPlanet && h.Provinces.Count > 2); var sender = w.House(ProvinceSystem.HolderOf(seat, 1))!;
+        seat.Provinces[2].HolderId = sender.Id; seat.Provinces[2].Withheld = false; seat.Provinces[2].Level = 2;
+        foreach (var other in w.Holdings.Values.Where(h => h.Id != seat.Id && h.IsPlanet && h.OwnerId == house.Id)) foreach (var q in other.Provinces) q.Withheld = true;   // only this world sends
+        var foe = w.Houses.Values.First(h => !World.Outsider(h.Id) && h.Id != house.Id && h.Id != sender.Id && ProvinceSystem.LeanUnder(w, sender.Id, h.Id) == 0 && HousePacts.Between(w, sender.Id, h.Id) == null);
+        w.Wars.Add(new War { HouseA = house.Id, HouseB = foe.Id, Since = w.Turn });
+        Assert.False(ProvinceSystem.Dues(w, Cat, seat, 1).IsEmpty()); Assert.False(ProvinceSystem.Dues(w, Cat, seat, 2).IsEmpty());
+        var coming = ProvinceSystem.LeviesComing(w, Cat, house.Id).Where(c => c.SystemId == seat.SystemId).ToList();
+        ProvinceSystem.Tick(w, Cat);
+        var levies = w.Fleets.Values.Where(f => f.OwnerId == house.Id && f.LevyOf == sender.Id && f.SystemId == seat.SystemId).ToList();
+        var levy = Assert.Single(levies);
+        int hulls = rules.LevySquadron * (Math.Max(1, seat.Provinces[1].Level) + 2);
+        Assert.Equal(hulls, levy.Strength); Assert.Equal(ProvinceSystem.LevyPrefix + ProvinceSystem.Target(seat.Id, 1), levy.Id);
+        Assert.Equal(levy.Id, seat.Provinces[1].LevyIn); Assert.Equal(levy.Id, seat.Provinces[2].LevyIn); Assert.True(seat.Provinces[2].Levied);
+        Assert.Contains(coming, c => c.Name == levy.Name && c.Hulls == hulls);   // foretold by the name and the hulls the turn gave it
+        Assert.Contains(w.History, e => e.Text.Contains($"sends the levies of {Counted.Mid(seat.Provinces[1].Name)} and {Counted.Mid(seat.Provinces[2].Name)}") && e.Text.Contains("in one fleet"));
+        // a year on it is not sent again; at the peace both go home, and both may be asked again
+        ProvinceSystem.Tick(w, Cat); Assert.Single(w.Fleets.Values.Where(f => f.OwnerId == house.Id && f.LevyOf == sender.Id && f.SystemId == seat.SystemId));
+        w.Wars.Clear(); ProvinceSystem.Tick(w, Cat);
+        Assert.False(w.Fleets.ContainsKey(levy.Id)); Assert.False(seat.Provinces[1].Levied); Assert.False(seat.Provinces[2].Levied); Assert.Equal("", seat.Provinces[2].LevyIn);
+        // lost in a war, both provinces have lost their levy
+        w.Wars.Add(new War { HouseA = house.Id, HouseB = foe.Id, Since = w.Turn }); ProvinceSystem.Tick(w, Cat); Assert.True(w.Fleets.Remove(levy.Id));
+        ProvinceSystem.Tick(w, Cat); Assert.True(seat.Provinces[1].LevyLost); Assert.True(seat.Provinces[2].LevyLost); Assert.False(w.Fleets.ContainsKey(levy.Id));
+    }
+
+    [Fact]
     public void ALevy_IsItsOwnHouses_UnderItsOwnOfficer_AndItsLossIsFelt()
     {
         var (w, tc, house, me, ctx) = Start(); var rules = Cat.Provinces; w.Wars.Clear(); foreach (var n in w.Nations) n.AtWar = false;

@@ -99,6 +99,14 @@ it. A house sends no squadron against a house it also holds a province under. If
 house that sent it loses 2 manpower a hull, its head thinks the less of the head it was sent to, and no other is sent
 until the peace. A squadron that goes home at the peace costs its house nothing.
 
+**One fleet a house, a world** (2026-12-16; the persona round 5, the war gamer: "every province sent its levy as its own
+one-frigate fleet. By year 5 I had 11 fleets and 18 hulls", every order a scarce action). The levies one house sends from one
+world in the same year sail as one fleet, "The Wren Levy of Tessaly", their hulls together under one officer, and its loyalty is
+low if any of them came under heavy dues. Each province keeps the fleet its levy sails in (`Province.LevyIn`): lost, every one of
+them has lost its levy and the house that sent them feels each; it goes home when the war is over, or when none of them owes a
+levy any longer, and every one of them may be asked again at the next war. The year ahead foretells it by the name and the hulls
+the turn will give it. A game saved before keeps its levies as they were, one to a province.
+
 **The dues can be commuted.** The holder of a province pays six years of its tithe at once to the house over it and
 owes nothing for ten years: no tithe, no levy, no squadron, and it leans that house's way the more. Either of the two
 may ask. A house over it that is at war wants its levy and will not; a holder without the coin cannot. Rivals do it

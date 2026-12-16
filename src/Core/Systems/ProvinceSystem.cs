@@ -602,8 +602,14 @@ public static class ProvinceSystem
         if (planet == null || idx <= 0 || idx >= planet.Provinces.Count) return "their province is no more";
         if (f.OwnerId != planet.OwnerId) return "the world they were raised on is no longer yours";
         if (!w.EnemiesOf(planet.OwnerId).Any()) return WarOverWhy;
-        return Dues(w, cat, planet, idx).IsEmpty() ? LevyDuesWhy(w) : null;
+        return LevyProvinces(planet, f.Id, idx).All(i => Dues(w, cat, planet, i).IsEmpty()) ? LevyDuesWhy(w) : null;
     }
+    /// <summary>The provinces of <paramref name="planet"/> whose levies sail in the fleet <paramref name="fleetId"/>: the one its id names,
+    /// and every other whose levy was sent in it.</summary>
+    public static List<int> LevyProvinces(Holding planet, string fleetId, int first) =>
+        Enumerable.Range(1, Math.Max(0, planet.Provinces.Count - 1)).Where(i => i == first || planet.Provinces[i].LevyIn == fleetId).ToList();
+    /// <summary>The fleet a province's levy sails in, by its id.</summary>
+    private static string LevyFleetOf(Holding planet, int i) => planet.Provinces[i].LevyIn is { Length: > 0 } inId ? inId : LevyPrefix + Target(planet.Id, i);
     /// <summary>A house's arms as a demand weighs them: its hulls in commission, without the levies that go home this year's end (persona
     /// playtest, round 2, C-11: "at least your match in arms" over the line "House Teague has 0 hulls to your 1": a levy sent home at peace
     /// was counted when it asked).</summary>
@@ -634,7 +640,7 @@ public static class ProvinceSystem
     {
         province = Counted.Mid(province); world = Counted.Mid(world);
         bool Taken(string name) => alsoTaken?.Contains(name) == true || w.Fleets.Values.Any(f => string.Equals(f.Name, name, StringComparison.OrdinalIgnoreCase));
-        foreach (var name in new[] { $"The {of} Levy", $"The {of} Levy of {province}", $"The {of} Levy of {province}, {world}" }) if (!Taken(name)) return name;
+        foreach (var name in province == world ? new[] { $"The {of} Levy", $"The {of} Levy of {province}" } : new[] { $"The {of} Levy", $"The {of} Levy of {province}", $"The {of} Levy of {province}, {world}" }) if (!Taken(name)) return name;
         for (int i = 2; ; i++) if (!Taken($"The {of} Levy of {province} ({i})")) return $"The {of} Levy of {province} ({i})";
     }
     /// <summary>The levies a house's worlds will send it as the year turns, as <see cref="Levies"/> raises them: each by the name it will
@@ -650,14 +656,19 @@ public static class ProvinceSystem
         foreach (var planet in w.Holdings.Values.Where(h => h.IsPlanet && h.Provinces.Count > 1 && !World.Outsider(h.OwnerId)).OrderBy(h => h.Id, StringComparer.Ordinal))
         {
             var enemies = w.EnemiesOf(planet.OwnerId).ToList(); if (enemies.Count == 0) continue;
+            var groups = new List<(House sender, List<int> idx)>();
             for (int i = 1; i < planet.Provinces.Count; i++)
             {
                 var p = planet.Provinces[i]; string senderId = HolderOf(planet, i); var sender = w.House(senderId);
                 if (p.Levied || p.LevyLost || sender == null || w.Fleets.ContainsKey(LevyPrefix + Target(planet.Id, i)) || Dues(w, cat, planet, i).IsEmpty()) continue;
                 if (enemies.Any(e => LeanUnder(w, senderId, e) > 0 || e == senderId)) continue;
+                if (groups.FindIndex(g => g.sender.Id == senderId) is var at && at >= 0) groups[at].idx.Add(i); else groups.Add((sender, new List<int> { i }));
+            }
+            foreach (var (sender, idx) in groups)   // one fleet for each house's levies from the world, as the turn raises them
+            {
                 string of = sender.Name.StartsWith("House ", StringComparison.Ordinal) ? sender.Name[6..] : sender.Name;
-                string name = LevyName(w, of, p.Name, planet.Name, taken); taken.Add(name);
-                if (planet.OwnerId == houseId) list.Add((name, rules.LevySquadron * Math.Max(1, p.Level), planet.SystemId));
+                string name = LevyName(w, of, idx.Count == 1 ? planet.Provinces[idx[0]].Name : planet.Name, planet.Name, taken); taken.Add(name);
+                if (planet.OwnerId == houseId) list.Add((name, idx.Sum(i => rules.LevySquadron * Math.Max(1, planet.Provinces[i].Level)), planet.SystemId));
             }
         }
         return list;
@@ -668,21 +679,22 @@ public static class ProvinceSystem
     {
         var rules = cat.Provinces; var enemies = World.Outsider(planet.OwnerId) ? new List<string>() : w.EnemiesOf(planet.OwnerId).ToList(); bool war = enemies.Count > 0;
         var raised = new List<string>(); int raisedHulls = 0;   // the levies the player's own world sends, told in one line (the persona playtest, B-03)
+        var groups = new List<(House sender, List<int> idx)>();   // the provinces that send, by the house that sends them
         for (int i = 1; i < planet.Provinces.Count; i++)
         {
-            var p = planet.Provinces[i]; if (!war) { p.Levied = false; p.LevyLost = false; continue; }
+            var p = planet.Provinces[i]; if (!war) { p.Levied = false; p.LevyLost = false; p.LevyIn = ""; continue; }
             string id = LevyPrefix + Target(planet.Id, i); string senderId = HolderOf(planet, i); var sender = w.House(senderId); var over = w.House(planet.OwnerId);
-            if (p.Levied && !w.Fleets.ContainsKey(id))
+            if (p.Levied && !w.Fleets.ContainsKey(LevyFleetOf(planet, i)))
             {
                 // it was sent and is gone while the war goes on: it was lost, and the house that sent it feels it
-                p.Levied = false; p.LevyLost = true; int hulls = rules.LevySquadron * Math.Max(1, p.Level);
+                p.Levied = false; p.LevyLost = true; p.LevyIn = ""; int hulls = rules.LevySquadron * Math.Max(1, p.Level);
                 if (sender != null) { foreach (var r in Resource.All) sender.Treasury.Set(r, Math.Max(0, sender.Treasury.Get(r) - rules.LevyLost.Get(r) * hulls)); if (over != null && Economy.HeadOf(w, sender) is { } sh && Economy.HeadOf(w, over) is { } oh) { RegardBook.Move(w, sh.Id, oh.Id, rules.LevyLostRegard, RegardBook.Province); } }
                 w.WorldCounters["levies_lost"] = w.Counter("levies_lost") + 1;
                 w.Log($"The levy of {p.Name} is lost in {over?.Name ?? "another house"}'s war. {sender?.Name ?? "Its house"} counts its dead, and remembers whose war it was.");
                 continue;
             }
             if (p.Levied || p.LevyLost || rules.LevySquadron <= 0 || sender == null || Dues(w, cat, planet, i).IsEmpty()) continue;
-            if (w.Fleets.ContainsKey(id)) { p.Levied = true; continue; }
+            if (w.Fleets.ContainsKey(id)) { p.Levied = true; if (p.LevyIn.Length == 0) p.LevyIn = id; continue; }
             if (enemies.Any(e => LeanUnder(w, senderId, e) > 0 || e == senderId)) continue;   // it sends no ships against a house it also holds a province under
             // nor against a house it is bound to by a pact, or by a marriage that keeps it from making war on the player's (the persona round,
             // the political player: in-laws "with whom I signed a pact LAST YEAR" sent a hull into the line against him)
@@ -696,14 +708,25 @@ public static class ProvinceSystem
                 }
                 continue;
             }
+            if (groups.FindIndex(g => g.sender.Id == senderId) is var at && at >= 0) groups[at].idx.Add(i); else groups.Add((sender, new List<int> { i }));
+        }
+        // one fleet for all the levies one house sends from the world, under one of its officers (the persona round 5, the war gamer: eleven
+        // one-frigate fleets by year 5, every order a scarce action)
+        foreach (var (sender, idx) in groups)
+        {
+            string senderId = sender.Id, id = LevyPrefix + Target(planet.Id, idx[0]); var over = w.House(planet.OwnerId);
             var officer = w.Characters.Values.Where(c => c.HouseId == senderId && c.Alive && c.Age >= 18 && c.Id != Economy.HeadOf(w, sender)?.Id && !w.Fleets.Values.Any(f => f.AdmiralId == c.Id) && !CaesarSystem.Barred(w, c) && !FleetSystem.Captive(c))   // not one in exile, barred from command, or a prisoner of war
                 .OrderByDescending(c => c.Skill("tactics") + c.Skill("leadership")).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
             string of = sender.Name.StartsWith("House ", StringComparison.Ordinal) ? sender.Name[6..] : sender.Name;
-            w.Fleets[id] = new Fleet { Id = id, Name = LevyName(w, of, p.Name, planet.Name), OwnerId = planet.OwnerId, LevyOf = senderId, AdmiralId = officer?.Id ?? "", SystemId = planet.SystemId, HomeSystemId = planet.SystemId,
-                Strength = rules.LevySquadron * Math.Max(1, p.Level), Loyalty = DuesOf(w, p) >= Heavy ? 35 : 60 };
-            p.Levied = true; w.WorldCounters["levies_raised"] = w.Counter("levies_raised") + 1;
-            w.Log($"{sender.Name} sends the levy of {p.Name} to {over?.Name ?? "the holder of the world"}: {Counted.Hulls(rules.LevySquadron * Math.Max(1, p.Level))}{(officer != null ? " under " + officer.Name : "")}, until the peace.");
-            if (planet.OwnerId == w.Protagonist?.HouseId) { raised.Add($"{p.Name} from {sender.Name}"); raisedHulls += rules.LevySquadron * Math.Max(1, p.Level); }
+            int hulls = idx.Sum(i => rules.LevySquadron * Math.Max(1, planet.Provinces[i].Level));
+            var each = idx.Select(i => Counted.Mid(planet.Provinces[i].Name)).ToList();
+            string names = each.Count == 1 ? each[0] : string.Join(", ", each.Take(each.Count - 1)) + " and " + each[^1];
+            w.Fleets[id] = new Fleet { Id = id, Name = LevyName(w, of, idx.Count == 1 ? planet.Provinces[idx[0]].Name : planet.Name, planet.Name), OwnerId = planet.OwnerId, LevyOf = senderId, AdmiralId = officer?.Id ?? "", SystemId = planet.SystemId, HomeSystemId = planet.SystemId,
+                Strength = hulls, Loyalty = idx.Any(i => DuesOf(w, planet.Provinces[i]) >= Heavy) ? 35 : 60 };
+            foreach (int i in idx) { planet.Provinces[i].Levied = true; planet.Provinces[i].LevyIn = id; }
+            w.WorldCounters["levies_raised"] = w.Counter("levies_raised") + idx.Count;
+            w.Log($"{sender.Name} sends the {(idx.Count == 1 ? "levy" : "levies")} of {names} to {over?.Name ?? "the holder of the world"}: {Counted.Hulls(hulls)}{(idx.Count > 1 ? " in one fleet" : "")}{(officer != null ? " under " + officer.Name : "")}, until the peace.");
+            if (planet.OwnerId == w.Protagonist?.HouseId) { raised.Add($"{names} from {sender.Name}"); raisedHulls += hulls; }
         }
         if (raised.Count > 0)
             w.Tell("info", $"The provinces of {planet.Name} send their levies for the war with {WarWith(w, enemies)}: {Counted.Hulls(raisedHulls)} in all ({string.Join(", ", raised)}), under your flag until the peace.", "military", planet.OwnerId);
@@ -809,7 +832,8 @@ public static class ProvinceSystem
             if (GoesHome(w, cat, f) is { } why)
             {
                 if (f.OwnerId == me) home.Add((f.Strength, why == WarOverWhy ? warOver : why));   // the war that ended named (H-19)
-                w.Fleets.Remove(f.Id); w.WorldCounters["levies_home"] = w.Counter("levies_home") + 1; if (planet != null && idx > 0 && idx < planet.Provinces.Count) planet.Provinces[idx].Levied = false;
+                w.Fleets.Remove(f.Id); w.WorldCounters["levies_home"] = w.Counter("levies_home") + 1;
+                if (planet != null && idx > 0 && idx < planet.Provinces.Count) foreach (int i in LevyProvinces(planet, f.Id, idx)) { planet.Provinces[i].Levied = false; planet.Provinces[i].LevyIn = ""; }
             }
         }
         foreach (var g in home.GroupBy(x => x.why))

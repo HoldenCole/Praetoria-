@@ -29,6 +29,10 @@ public sealed class Province
     public bool Levied { get; set; }
     /// <summary>Its levy was destroyed in this war: no other is sent until the peace.</summary>
     public bool LevyLost { get; set; }
+    /// <summary>The fleet its levy sails in: one fleet for all the levies one house sends from one world (the persona round 5, the war
+    /// gamer: "every province sent its levy as its own one-frigate fleet. By year 5 I had 11 fleets and 18 hulls"). "" in a game saved
+    /// before, where each levy is its own fleet by its province's id.</summary>
+    public string LevyIn { get; set; } = "";
     /// <summary>Its dues were commuted: nothing is owed until this year.</summary>
     public int EasedUntil { get; set; }
     /// <summary>Its holder and the house over it are at war over it; and, after their peace, the year until which it may not be asked for.</summary>
