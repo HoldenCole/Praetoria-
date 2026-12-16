@@ -51,6 +51,23 @@ public class BuildLiftTests
     }
 
     [Fact]
+    public void A_building_that_lifts_a_world_to_thriving_says_it_draws_people()
+    {
+        // docs/ALIVE_PLAN.md, item 4: growth from a building. A thriving world (Economy.ThrivingAt) has a point more of growth a year.
+        var (tc, w, mine, home) = Start(); var eco = tc.Economy!;
+        var spec = Content.Holdings.Spec(home.Specialization)!;
+        var y = new BuildYield(new Resources(), new Resources(), new Resources { Credits = 1 }, 1, 10) { Lift = 1, LiftFrom = Economy.ThrivingAt - 2, LiftTo = Economy.ThrivingAt + 1 };
+        string says = BuildYields.LiftSays(w, home, y, Economy.ProsperityPerBuilding, null, Content.Holdings);
+        if (spec.PopGrowth > 0) Assert.EndsWith($"; and thriving at {Economy.ThrivingAt}, it draws people: a point more of growth a year", says);
+        else Assert.DoesNotContain("draws people", says);
+        var below = y with { LiftTo = Economy.ThrivingAt - 1 };
+        Assert.DoesNotContain("draws people", BuildYields.LiftSays(w, home, below, Economy.ProsperityPerBuilding, null, Content.Holdings));
+        // and the growth rule reads the same threshold
+        home.Prosperity = Economy.ThrivingAt - 1; home.Unrest = 0; int under = eco.GrowthPoints(w, home, mine.Id, spec);
+        home.Prosperity = Economy.ThrivingAt; Assert.Equal(under + (spec.PopGrowth > 0 ? 1 : 0), eco.GrowthPoints(w, home, mine.Id, spec));
+    }
+
+    [Fact]
     public void A_world_at_the_height_is_lifted_by_nothing_and_says_so()
     {
         var (tc, w, mine, home) = Start(); var eco = tc.Economy!;

@@ -779,7 +779,7 @@
                                             <ChildContent>
                                             @foreach (var (bo, y, kind) in listed)
                                             {
-                                                string boId = bo.Id; bool isWork = bo.Work != null; bool can = bo.Refusal == null; string besides = BuildYields.Besides(bo, c.Trade, w, sysId); string lifts = BuildYields.LiftSays(w, holding, y, BuildYields.ProsperityOf(bo));
+                                                string boId = bo.Id; bool isWork = bo.Work != null; bool can = bo.Refusal == null; string besides = BuildYields.Besides(bo, c.Trade, w, sysId); if (G.Turn?.Fleets?.SiegeLongerSays(w, holding, bo.Building?.Defense ?? bo.Work?.Defense ?? 0) is { Length: > 0 } longer) besides = besides.Length > 0 ? besides + " · " + longer : longer; string lifts = BuildYields.LiftSays(w, holding, y, BuildYields.ProsperityOf(bo), null, c.Holdings);
                                                 var share = can ? MoneyTrap.Shares(w, house, ahead, bo.Cost, bo.BuildTurns) : null;
                                                 ICommand act = isWork ? new BuildWorkCommand(pid, sysId, homeBody, boId, c.Holdings, c.Titles) : new BuildCommand(pid, hid, boId, c.Holdings, c.Titles);
                                                 <tr class="@(can ? "" : "locked")" data-build-row="@boId" data-yield="@y.PerYear" data-payback="@(y.Pays ? y.PaybackYears : -1)" data-cost-worth="@((int)Math.Round(y.CostWorth))"

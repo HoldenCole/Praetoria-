@@ -176,6 +176,19 @@ public class FleetTests
     }
 
     [Fact]
+    public void A_work_of_defence_offered_says_how_much_longer_a_siege_of_the_world_takes()
+    {
+        // docs/ALIVE_PLAN.md, item 4: "defence felt in a war", said where it is built
+        var (content, w) = Fresh(); var sys = new FleetSystem(content.Fleets, content.Holdings);
+        var world = w.Holdings.Values.First(h => h.IsPlanet && h.OwnerId == w.Protagonist!.HouseId);
+        int now = sys.SiegeRequired(w, world), with = sys.SiegeRequired(w, world, null, 2.0);
+        Assert.True(with > now);
+        Assert.Equal($"a siege of {world.Name} takes {with} years, not {now}", sys.SiegeLongerSays(w, world, 2.0));
+        Assert.Equal("", sys.SiegeLongerSays(w, world, 0));
+        Assert.Equal(sys.SiegeRequired(w, world, null, 0.3) > now ? $"a siege of {world.Name} takes {sys.SiegeRequired(w, world, null, 0.3)} years, not {now}" : "", sys.SiegeLongerSays(w, world, 0.3));
+    }
+
+    [Fact]
     public void FleetStrengthCondition_ReadsTheHousesHulls()
     {
         var (_, w) = Fresh();

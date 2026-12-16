@@ -1710,13 +1710,23 @@ public sealed partial class FleetSystem
 
     /// <summary>Turns a blockade needs to take a holding: the base plus two per point of its defence; for a world with no works, never over
     /// <see cref="SiegeBareCap"/>; a year less for a besieger <see cref="SiegeOutnumber"/> times as strong as the holder.</summary>
-    public int SiegeRequired(World w, Holding h, string? besieger = null)
+    /// <param name="more">Defence a work not yet built would add, to say what it would do (<see cref="SiegeLongerSays"/>).</param>
+    public int SiegeRequired(World w, Holding h, string? besieger = null, double more = 0)
     {
-        double works = h.Buildings.Sum(b => _catalog.Building(b)?.Defense ?? 0) + (h.IsPlanet && SystemWorks.Any(w) ? SystemWorks.Defense(w, _catalog, h.SystemId) : 0) + (h.IsPlanet && h.Provinces.Count > 0 ? ProvinceSystem.Defense(_catalog, h) : 0);
+        double works = more + h.Buildings.Sum(b => _catalog.Building(b)?.Defense ?? 0) + (h.IsPlanet && SystemWorks.Any(w) ? SystemWorks.Defense(w, _catalog, h.SystemId) : 0) + (h.IsPlanet && h.Provinces.Count > 0 ? ProvinceSystem.Defense(_catalog, h) : 0);
         int years = _rules.SiegeTurns + (int)Math.Ceiling(2 * ((_catalog.Spec(h.Specialization)?.Defense ?? 0) + works));
         if (works <= 0) years = Math.Min(years, Math.Max(_rules.SiegeTurns, SiegeBareCap));
         if (besieger != null && w.OfTheReach(besieger) && w.OfTheReach(h.OwnerId) && StrengthOf(w, besieger) >= SiegeOutnumber * Math.Max(1, StrengthOf(w, h.OwnerId))) years = Math.Max(Math.Min(years, SiegeFloor), years - 1);
         return years;
+    }
+
+    /// <summary>What a work of defence would do to a siege of the world, said where it is offered (docs/ALIVE_PLAN.md, item 4: "defence felt
+    /// in a war"): "a siege of Tessaly takes 4 years, not 3". "" where it would not change the years.</summary>
+    public string SiegeLongerSays(World w, Holding h, double more)
+    {
+        if (!h.IsPlanet || more <= 0) return "";
+        int now = SiegeRequired(w, h), with = SiegeRequired(w, h, null, more);
+        return with > now ? $"a siege of {h.Name} takes {Counted.Years(with)}, not {now}" : "";
     }
 
     /// <summary>What a year at drill costs a fleet's house in manpower.</summary>

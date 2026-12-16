@@ -367,6 +367,8 @@ public sealed class Economy
     /// the settlers' floor of 25 points alone, and a world of 456 million with the laws of a free port grew by 14 in the hundred of
     /// its citizens in a year, 456 million to 1.07 billion in fifteen (persona round 3, paradox 26).</summary>
     public const int SettledAt = 10;
+    /// <summary>The prosperity from which a world thrives and draws people: a point more of growth a year on a world of a kind that grows.</summary>
+    public const int ThrivingAt = 75;
     /// <summary>How a law's points of growth are said: a point is a share of a world's people, not a number of them, so the words say
     /// which way and how hard ("faster", "much slower"), never "+1 people a year".</summary>
     public static string GrowthSaid(int points) => (Math.Abs(points) > 1 ? "much " : "") + (points > 0 ? "faster" : "slower");
@@ -403,7 +405,7 @@ public sealed class Economy
         string? lawRegion = world.Galaxy?.System(holding.SystemId)?.RegionId;
         int growth = holding.Unrest > 50 ? spec.PopGrowth / 2 : spec.PopGrowth;      // the restless do not settle
         growth += Law(world, houseId, "pop_growth", lawRegion) + ReachLaw(world, "pop_growth", houseId) + LocalLawSystem.Effect(Policies, holding, "pop_growth");   // homesteads, bonded labour, the commons' regard, the law of this one world
-        if (holding.Prosperity >= 75 && spec.PopGrowth > 0) growth += 1;             // a thriving world draws people
+        if (holding.Prosperity >= ThrivingAt && spec.PopGrowth > 0) growth += 1;     // a thriving world draws people
         if (world.Sieges.ContainsKey(holding.Id)) growth = Math.Min(growth, 0);       // a blockaded world takes in nobody and raises fewer
         return growth;
     }

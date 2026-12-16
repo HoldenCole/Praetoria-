@@ -115,8 +115,12 @@ Built first (2026-12-16):
   own line and the house's ventures in its system, counted in its payback, on the House window and the system panel alike
   (docs/BUILDINGS.md, "What it lifts"). Honest and small on a bare world: the lift is worth most around the house's ventures.
 - Late money pointed at: the Ledger's note on idle wealth names up to three things coin buys besides more coin, each with its price
-  and what it gives, and links to To spend on (docs/MONEY.md). Still open: what a building does beyond coin (growth, defence felt
-  in a war) and sinks with the scale of a late treasury.
+  and what it gives, and links to To spend on (docs/MONEY.md). Still open: sinks with the scale of a late treasury.
+- Growth from a building, said where it is built: a building that lifts a world to thriving (75) says it draws people, a point
+  more of growth a year (docs/BUILDINGS.md, "What it lifts"); the map's Prosperity overlay calls the same worlds thriving.
+- Defence felt in a war, said where it is built: a work of defence offered says what a siege of the world would then take
+  (docs/BUILDINGS.md, "What it does to a siege"). A bought sword and a friend's peace are priced on the scale of a late treasury,
+  2,500 and 1,500 credits a hull.
 
 ## 5. The map where decisions live
 

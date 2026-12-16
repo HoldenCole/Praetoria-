@@ -47,7 +47,7 @@ public static class MapModes
 
     /// <summary>How grown a world is, for the Prosperity mode: lean under 35, thriving from 65, middling between.</summary>
     public const string Lean = "lean", Middling = "middling", Thriving = "thriving";
-    public const int LeanUnder = 35, ThrivingFrom = 65;
+    public const int LeanUnder = 35, ThrivingFrom = Economy.ThrivingAt;   // lean where the steward calls a world in a poor way; thriving where it draws people
     /// <summary>The kinds in the order the key lists them.</summary>
     public static readonly IReadOnlyList<string> GrownKinds = new[] { Thriving, Middling, Lean };
     public static string Grown(int prosperity) => prosperity < LeanUnder ? Lean : prosperity >= ThrivingFrom ? Thriving : Middling;

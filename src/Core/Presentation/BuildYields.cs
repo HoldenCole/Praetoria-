@@ -84,7 +84,7 @@ public static class BuildYields
 
     /// <summary>What the lift is, said: "prosperity settles at 65, not 62: +70 a year on the world's own line and your 2 ventures here", or
     /// that it settles at the height already; "" where nothing is reckoned.</summary>
-    public static string LiftSays(World w, Holding? planet, BuildYield y, int points, string? houseId = null)
+    public static string LiftSays(World w, Holding? planet, BuildYield y, int points, string? houseId = null, Data.HoldingCatalog? cat = null)
     {
         if (planet == null || points <= 0 || !planet.IsPlanet) return "";
         houseId ??= planet.OwnerId; bool own = planet.OwnerId == houseId;
@@ -92,7 +92,8 @@ public static class BuildYields
         int ventures = w.Businesses.Values.Count(b => b.OwnerId == houseId && b.SystemId == planet.SystemId && b.CompanyId.Length == 0);
         string your = ventures == 1 ? "your venture" : $"your {ventures} ventures";
         string on = own ? "the world's own line" + (ventures > 0 ? $" and {your} in the system" : "") : $"{your} in the system";
-        return $"{planet.Name}'s prosperity settles at {y.LiftTo}, not {y.LiftFrom}: {Money.SignedExact(y.LiftExact)} a year on {on}, at this year's prices";
+        string draws = own && (cat?.Spec(planet.Specialization)?.PopGrowth ?? 0) > 0 && y.LiftFrom < Economy.ThrivingAt && y.LiftTo >= Economy.ThrivingAt ? $"; and thriving at {Economy.ThrivingAt}, it draws people: a point more of growth a year" : "";   // growth from a building (docs/ALIVE_PLAN.md, item 4)
+        return $"{planet.Name}'s prosperity settles at {y.LiftTo}, not {y.LiftFrom}: {Money.SignedExact(y.LiftExact)} a year on {on}, at this year's prices{draws}";
     }
 
     /// <summary>A work on a body of a system: richness-many of the good of its deposit, less its keep, unscaled (the ledger's

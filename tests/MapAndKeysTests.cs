@@ -154,7 +154,7 @@ public class MapAndKeysTests
     {
         var w = Rings(); w.HoldingsChanged();
         Assert.Equal(MapModes.Lean, MapModes.Grown(34)); Assert.Equal(MapModes.Middling, MapModes.Grown(35));
-        Assert.Equal(MapModes.Middling, MapModes.Grown(64)); Assert.Equal(MapModes.Thriving, MapModes.Grown(65));
+        Assert.Equal(MapModes.Middling, MapModes.Grown(74)); Assert.Equal(MapModes.Thriving, MapModes.Grown(75));
         var mine = w.Holdings.Values.First(h => h.OwnerId == "vega" && h.IsPlanet);
         var theirs = w.Holdings.Values.First(h => h.OwnerId != "vega" && !string.IsNullOrEmpty(h.OwnerId) && h.IsPlanet);
         mine.Prosperity = 62; mine.Buildings.Clear();

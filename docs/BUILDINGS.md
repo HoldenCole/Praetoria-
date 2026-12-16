@@ -467,6 +467,14 @@ reckoned for the house that would build: a work in another house's system lifts 
 (`BuildYield.AllExact`); the system panel says the same. A world already settling at 100 is lifted by nothing, and its tooltip says
 so. A test holds that the lift is what the world's line and the ventures then bring more, to one hundred a line. On a bare home
 world at the start it is small, about 25 credits a year: the lift is worth most where the house has ventures around its world.
+Where the lift carries a world of a kind that grows to `Economy.ThrivingAt` (75), its tooltip says so: a thriving world draws people,
+a point more of growth a year (`Economy.GrowthPoints`).
+
+**What it does to a siege** (2026-12-16; docs/ALIVE_PLAN.md, item 4: "defence felt in a war"). A building or work of defence makes
+a siege of its world longer, two years a point of defence (`FleetSystem.SiegeRequired`), and a world with no works of defence at
+all is taken in three years at most. Where one is offered, on the House window's build list and the system panel alike, it says
+what a siege would then take, reckoned for that world as the siege would reckon it: "a siege of Tessaly takes 4 years, not 3"
+(`FleetSystem.SiegeLongerSays`). Where it would not change the years, nothing is said. Test: `FleetTests`.
 
 ## Works worth a great treasury (2026-12-06)
 

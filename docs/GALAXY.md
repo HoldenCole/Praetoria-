@@ -190,7 +190,7 @@ distance if it is drawn back further, and sets a key of its colours over the con
   richer (`MapModes.Richness`); a system with none stays dark.
 - **Unrest**: how restless each held world is, quiet green to restless amber to red near revolt or in rebellion
   (`MapModes.Restless`).
-- **Prosperity** (docs/ALIVE_PLAN.md, item 5): how grown each world is, thriving green from 65, middling sand, lean brick under 35,
+- **Prosperity** (docs/ALIVE_PLAN.md, item 5): how grown each world is, thriving green from 75 (where it draws people), middling sand, lean brick under 35,
   the further from the middle the stronger (`MapModes.Grown`). Its note says where the prosperity is and where it settles, and on a
   world of your house's what stands there: the buildings on the world and the works your house has raised in its system
   (`MapModes.ProsperitySays`).

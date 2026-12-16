@@ -301,7 +301,7 @@
                                             @Art(d.Id)
                                             <div class="sw-text">
                                                 <div class="sw-head"><b>@d.Name</b></div>
-                                                <div class="sw-does">@Does(d, sys)</div>
+                                                <div class="sw-does">@Does(d, sys)@SiegeLonger(planet, d.Defense)</div>
                                                 <div class="sw-cost sw-build"><span class="sw-facts"><span class="sw-c1" title="@(d.BuildTurns > 1 ? "Paid " + CourtProjection.SharesSaid(d.Cost, d.BuildTurns) + "." : "")">@CourtProjection.Bundle(d.Cost)@Takes(d.BuildTurns, 1)</span><span class="sw-c2">@AllIn(d.Cost)</span></span>
                                                     <button class="opt inline" disabled="@(bno != null)" title="@(bno != null ? Cap(bno) : "")" @onclick="() => G.Execute(new BuildInProvinceCommand(me.Id, hid3, pidx, bdid, cat))">@(d.BuildTurns > 1 ? "Begin" : "Build")</button>
                                                 </div>
@@ -560,7 +560,7 @@
             @Art(d.Id)
             <div class="sw-text">
                 <div class="sw-head"><b>@d.Name</b></div>
-                <div class="sw-does">@BuildingDoes(d, 1)</div>
+                <div class="sw-does">@BuildingDoes(d, 1)@SiegeLonger(planet, d.Defense)</div>
                 <div class="sw-cost sw-build"><span class="sw-facts"><span class="sw-c1" title="@(d.BuildTurns > 1 ? "Paid " + CourtProjection.SharesSaid(d.Cost, d.BuildTurns) + "." : "")">@CourtProjection.Bundle(d.Cost)@Takes(d.BuildTurns, 0)</span><span class="sw-c2">@AllIn(d.Cost)@PaysBack(BuildYields.OfBuilding(w, planet, d), planet, Economy.ProsperityPerBuilding)</span></span>
                     @if (mine) { <button class="opt inline" disabled="@(no != null)" title="@(no != null ? Cap(no) : "")" @onclick="() => G.Execute(new BuildCommand(me.Id, hid, did, cat, c.Titles))">@(d.BuildTurns > 1 ? "Begin" : "Build")</button> } @if (mine && no != null) { <ShortfallBuy Cost="@Shortfall.Now(d.Cost, d.BuildTurns)" Refusal="@no" What="@d.Name.ToLowerInvariant()" /> }
                 </div>
@@ -604,7 +604,7 @@
         var w = G.World!; var house = w.Protagonist != null ? w.House(w.Protagonist.HouseId) : null; if (house == null) return;
         var ya = G.YearAhead();
         var y = BuildYields.Lifted(w, G.Turn?.Economy, ya?.Ledger, house.Id, planet, prosperity, HouseValue.ForHouse(w, G.Content!.Trade, house.Id, ya?.Net ?? new Resources(), at, G.Content!.Holdings));   // and what its prosperity lifts, as the House window reckons it
-        string lifts = BuildYields.LiftSays(w, planet, y, prosperity, house.Id);
+        string lifts = BuildYields.LiftSays(w, planet, y, prosperity, house.Id, G.Content!.Holdings);
         <span class="muted small sw-pays" data-payback="@(y.Pays ? y.PaybackYears : -1)" data-yield="@y.PerYear" data-lift="@y.LiftExact"
               title="@($"Clears {Money.SignedExact(y.PerYearExact)} a year at the price your house would get ({Money.SignedExact(y.MarketPerYearExact)} at the market's price){(y.SaleSays.Length > 0 ? ": " + y.SaleSays : "")}{(y.Lifts ? $", and lifts the world by {Money.SignedExact(y.LiftExact)} more" : "")}; {(y.Pays ? $"pays back what it costs in {y.PaysBack}" : "it never pays back at these prices")}.{(lifts.Length > 0 ? " " + Cap(lifts) + "." : "")}{(y.Flood.Length > 0 ? " " + y.Flood : "")}")"> · @(y.Pays ? $"{Money.SignedExact(y.PerYearExact)} a year{(y.Lifts ? $" and {Money.SignedExact(y.LiftExact)} lifted" : "")}, pays back in {y.PaysBack}" : "never pays back")</span>
     };
@@ -619,7 +619,7 @@
             <div class="sw-text">
                 <div class="sw-head"><b>@d.Name</b> <span class="muted small">@Category(d)</span></div>
                 <div class="muted small">@d.Description</div>
-                <div class="sw-does">@Does(d, sys)</div>
+                <div class="sw-does">@Does(d, sys)@SiegeLonger(w.PlanetOf(sys.Id), d.Defense)</div>
                 <div class="sw-cost sw-build"><span class="sw-facts"><span class="sw-c1">@CourtProjection.Bundle(d.Cost)@Takes(d.BuildTurns, 1)</span><span class="sw-c2">@AllIn(d.Cost)@PaysBack(BuildYields.OfWork(w, sys, d), w.PlanetOf(sys.Id), Math.Max(0, d.Prosperity))</span></span>
                     @if (mine) { <button class="opt inline" disabled="@(no != null)" title="@(no != null ? Cap(no) : d.BuildTurns > 1 ? "Begun now and paid for as it rises." : "")" @onclick="() => G.Execute(new BuildWorkCommand(me.Id, sid, body, did, c.Holdings, c.Titles))">@(d.IsMegastructure ? "Raise" : d.BuildTurns > 1 ? "Begin" : "Build")</button> } @if (mine && no != null) { <ShortfallBuy Cost="@Shortfall.Now(d.Cost, d.BuildTurns)" Refusal="@no" What="@d.Name.ToLowerInvariant()" /> }
                 </div>
@@ -645,6 +645,8 @@
         return string.Join(" · ", parts);
     }
     private string BuildingDoes(BuildingDef d, int level) => BuildYields.Does(d, G.Content!.Trade, level);
+    /// <summary>What a work of defence not yet built would do to a siege of the world, as the House window's build list says it (docs/ALIVE_PLAN.md, item 4).</summary>
+    private string SiegeLonger(Holding? planet, double defense) => planet != null && G.Turn?.Fleets?.SiegeLongerSays(G.World!, planet, defense) is { Length: > 0 } s ? " · " + s : "";
     private static string TrackDoes(InfrastructureDef t)
     {
         var parts = new List<string>();
