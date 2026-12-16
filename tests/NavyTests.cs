@@ -204,6 +204,9 @@ public class NavyTests
         Assert.Equal($"Fold The Extra into {mine.Name} · {me.Name} commands", opt.Label); Assert.Null(opt.Refusal);
         string razor = File.ReadAllText(Path.Combine(ContentLocator.FindContentDir(), "..", "src", "Web", "Components", "MilitaryScreen.razor"));
         Assert.Contains("new MergeFleetsCommand(pid, o.Id, f.Id)", razor); Assert.DoesNotContain("new MergeFleetsCommand(pid, f.Id, o.Id)", razor);
+        // Merge on the fleet's own row, not under Orders, and every fleet lying there gathered in one (docs/ALIVE_PLAN.md, item 3)
+        Assert.Contains("data-merge-open", razor); Assert.Contains("data-merge-all", razor); Assert.Contains("new MergeFleetsCommand(pid, id, into)", razor);
+        Assert.DoesNotContain("title=\"Fold another of your fleets into this one\"", razor);
     }
 
     // ---------------- the fleet as a whole ----------------

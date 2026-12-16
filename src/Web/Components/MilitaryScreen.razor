@@ -777,6 +777,8 @@ The battle window opens: three rounds, a card each round" OnClick='() => OnGo.In
                                    Tip="@((left ? "[anticlockwise-rotation] Call it back\n" : "[anticlockwise-rotation] Strike out the order\n") + RecallFleetCommand.Says(w, fleet))" OnClick="() => G.Execute(rc)" />
                         }
                         @if (!fleet.IsAway && !fleet.LaidUp) { <Plate Label="@(fleet.Moving ? "New course" : "Move")" Small="true" Icon="compass" Class="@(drawer == "move" ? "lit" : "")" data-move-open="@f.Id" Tip="@(fleet.Moving ? "[compass] A new course\nIt finishes the jump it is making and sails on from there: choose where, with stops on the way, and what it does when it comes there. The staff say how long it takes and what the voyage burns." : "[compass] Move\nChoose where it sails from a list, with stops on the way, and what it does when it comes there, or pick it on the map; the staff say how long it takes, its readiness when it comes there and what the voyage burns.")" OnClick='() => Toggle(fid, "move")' /> }
+                        @* Merge out from under Orders (the persona playtest, round 5: "there is no Merge"; docs/ALIVE_PLAN.md, item 3) *@
+                        @if (f.MergeOptions.Count > 0) { <Plate Label="Merge" Small="true" Icon="fleet" Class="@(drawer == "merge" ? "lit" : "")" data-merge-open="@f.Id" Tip="@("[fleet] Merge\nFold another of your fleets lying here into this one: " + string.Join(", ", f.MergeOptions.Select(o => o.Label)))" OnClick='() => Toggle(fid, "merge")' /> }
                         @{ bool fullReady = f.Refit.Refusal == "already at full readiness"; }
                         @{ var (refitTo, refitMats) = RefitFleetCommand.Terms(w, fleet); bool field = refitTo > 0 && refitTo < 100; }
                         <Plate Label="@(field ? "Refit at sea" : "Refit")" Small="true" Icon="gears" CostIcon="materials" CostText="@((refitMats > 0 ? refitMats : RefitFleetCommand.MaterialsPerHull * f.Strength).ToString())" Locked="@(f.Refit.Refusal != null)" Disabled="@(f.Refit.Refusal != null)" ShowNeed="@(!fullReady)" Need="@Cap(f.Refit.Refusal ?? "")"
@@ -819,7 +821,6 @@ The battle window opens: three rounds, a card each round" OnClick='() => OnGo.In
                             @if (fleet.LevyOf.Length == 0) { <button class="mf-tg @(drawer == "captain" ? "on" : "")" data-captain-of="@f.Id" title="Name the captain who serves under the admiral" @onclick='() => Toggle(fid, "captain")'>Captain</button> }
                             @if (!fleet.IsAway && fleet.LevyOf.Length == 0) { <button class="mf-tg @(drawer == "hulls" ? "on" : "")" data-hulls="@f.Id" title="Detach hulls as a guard, or pay them off" @onclick='() => Toggle(fid, "hulls")'>Hulls</button> }
                             @if (!fleet.IsAway && !fleet.Office && fleet.LevyOf.Length == 0) { <button class="mf-tg @(drawer == "hire" ? "on" : "")" data-hire="@f.Id" title="Hire the fleet out in another house's war" @onclick='() => Toggle(fid, "hire")'>Hire out</button> }
-                            @if (f.MergeOptions.Count > 0) { <button class="mf-tg @(drawer == "merge" ? "on" : "")" title="Fold another of your fleets into this one" @onclick='() => Toggle(fid, "merge")'>Merge</button> }
                         </span>
                         </span>
                         }
@@ -922,6 +923,12 @@ The battle window opens: three rounds, a card each round" OnClick='() => OnGo.In
                     {
                         <div class="mf-drawer list">
                             <div class="mf-dh">Merge <span class="ui-info" title="@MergeHelp">i</span></div>
+                            @if (f.MergeOptions.Count(o => o.Refusal == null) > 1)
+                            {
+                                /* every fleet of yours lying here, folded in at once */
+                                var all = f.MergeOptions.Where(o => o.Refusal == null).Select(o => o.Id).ToList(); string into = f.Id; string gather = $"Gather all {Counted.Word(all.Count)} into {f.Name}";
+                                <button class="mil-pick" data-merge-all="@f.Id" title="@gather" @onclick="() => MergeAll(pid, all, into)">@Token(m.HouseAccent, false)<span>@gather</span></button>
+                            }
                             @foreach (var o in f.MergeOptions)
                             {
                                 @* the fold keeps this fleet: the other is folded into it *@
@@ -1007,6 +1014,8 @@ The battle window opens: three rounds, a card each round" OnClick='() => OnGo.In
     private static string WarKey(Praetoria.Core.State.War wr) => wr.HouseA + "|" + wr.HouseB + "|" + wr.Since;
     private static readonly string CaptainHelp = $"A captain serves under the admiral: an officer of your house in the naval service, a Lieutenant or above. The captain's discipline adds a point of readiness a year at anchor (to {FleetSystem.CaptainDrillsMax}) and keeps back a point lost under way for every two (to {FleetSystem.CaptainHoldsMax}); their gunnery adds {FleetSystem.CaptainGunnery * 100:0}% a point in a fight (to {FleetSystem.CaptainGunneryMax * 100:0}%). With no admiral, or the admiral dead or wounded, the captain commands, and the fleet does not fight at 85 in a hundred. Nobody is admiral and captain at once, nor captain of two fleets. 1 agent.";
     private const string RelieveHelp = "The post is empty until you name another. It costs nothing.";
+    /// <summary>Fold every fleet named into one (the Merge drawer's "Gather all").</summary>
+    private void MergeAll(string pid, List<string> from, string into) { foreach (var id in from) G.Execute(new MergeFleetsCommand(pid, id, into)); }
     private const string MergeHelp = "The other fleet's hulls join this one, which keeps its name, its admiral and its captain. If this one has no admiral or no captain it takes the other's.";
     private const string NoCaptainToSend = "This fleet has no captain to send with a detachment.";
     private const string SendCaptainHelp = "The captain goes with the detachment and commands it as its admiral. This fleet is then without a captain until you name one.";
