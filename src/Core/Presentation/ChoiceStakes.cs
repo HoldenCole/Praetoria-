@@ -325,7 +325,18 @@ public static class ChoiceStakes
                 string yours = !met && who != null && who.Id == ctx.World.ProtagonistId ? Traits(ctx, who) : "";
                 return (want == t.Present ? "needs one who is " : "not for one who is ") + trait + (yours.Length > 0 ? $" (you are {yours})" : "");
             }
-            case RankCondition k: return want ? (k.VsRole != null ? "needs a higher rank in the service than " + Who(ctx, k.VsRole) : $"needs rank {Op(k.Op)} {k.Value} in the service") : "not at your rank in the service";
+            case RankCondition k:
+            {
+                if (!want) return "not at your rank in the service";
+                if (k.VsRole != null) return "needs a higher rank in the service than " + Who(ctx, k.VsRole);
+                // the rank by its name in the actor's own service, and theirs now (the Academy start's year IV: "Needs the rank of Commander.
+                // Needs rank at least 3 in the service")
+                var a = ctx.Actor(k.Role); string era = ctx.World.Era;
+                string? need = a != null && k.Op is CompareOp.Gte or CompareOp.Eq ? ctx.Content?.Careers.RankName(a.CareerTrack, k.Value, era) : null;
+                string? now = a != null ? ctx.Content?.Careers.RankName(a.CareerTrack, a.CareerRank, era) : null;
+                if (need == null) return $"needs rank {Op(k.Op)} {k.Value} in the service";
+                return $"needs the rank of {need}{(k.Op == CompareOp.Gte ? " or above" : "")}" + (now == null ? "" : Who(ctx, k.Role) == "you" ? $" (you are {Counted.A(now)})" : $" ({Who(ctx, k.Role)} is {Counted.A(now)})");
+            }
             case RelationshipCondition rel: { ctx.Binding.TryGet(rel.From, out var f); ctx.Binding.TryGet(rel.To, out var to); int now = f != null && to != null ? Opinion.Of(ctx.World, f, to) : 0; string who = ctx.World.Char(f ?? "")?.Name ?? "they"; return want ? $"needs {who} to think {Op(rel.Op)} {Counted.Figure(rel.Value)} of {(to == ctx.World.ProtagonistId ? "you" : ctx.World.Char(to ?? "")?.Name ?? "them")} (now {Counted.Figure(now)})" : $"not while {who} thinks so of you"; }
             case WealthCondition wl: return want ? $"needs a house {Op(wl.Op)} {wl.Tier.Replace('_', ' ')} in wealth" : "not for a house so rich";
             case TitleCondition tt: return (want == tt.Present ? "needs the rank of " : "not for a ") + Progression.Title.StyleOf(tt.TitleId, ctx.World.Era);

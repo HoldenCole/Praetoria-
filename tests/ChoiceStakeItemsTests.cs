@@ -64,6 +64,18 @@ public class ChoiceStakeItemsTests
     }
 
     [Fact]
+    public void A_rank_refusal_names_the_rank_in_your_own_service_and_the_one_you_hold()
+    {
+        var (w, house, me) = Start(); me.CareerTrack = "military"; me.CareerRank = 1;
+        var ectx = new EvalContext(w, new Binding(me.Id), TestContent.Rng(), Content);
+        var choice = new Choice { Id = "the_flag", Requirements = new ICondition[] { new RankCondition("self", CompareOp.Gte, 3, null) } };
+        var need = Assert.Single(ChoiceStakes.Needs(choice, ectx));
+        Assert.False(need.Met);
+        Assert.Equal("needs the rank of Commander or above (you are an Ensign)", need.Words);
+        me.CareerRank = 3; Assert.True(Assert.Single(ChoiceStakes.Needs(choice, ectx)).Met);
+    }
+
+    [Fact]
     public void AcrossARealGame_EveryChoiceHasItsItems_AndThePoolsItSpends()
     {
         var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), 11);
