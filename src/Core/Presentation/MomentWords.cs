@@ -253,6 +253,17 @@ public static class MomentWords
             "Everyone who voted for it will expect to hear how it goes.",
             "The house that holds it now holds the blame as well.",
         },
+        // a triumph voted has its own words, not the commission's (the persona round, the science fiction reader: "The card's caption was the
+        // one for a commission")
+        [ActTriumph] = new[]
+        {
+            "The day is set, and the route is swept the night before.",
+            "The Senate has voted the laurels. The city will want to see who wears them.",
+            "Somewhere a clerk is already counting what the day will cost.",
+            "A triumph is given once. The houses that voted against it will remember the date.",
+            "The crews will march first, and the cheering will be loudest for them.",
+            "The laurels are cut, and the one they are cut for has a speech to write.",
+        },
         [ActRecognition] = new[]
         {
             "The chamber acknowledges it, and the heralds take note.",
@@ -461,14 +472,15 @@ public static class MomentWords
     public const string ConvictionWon = "conviction_won", ConvictionLost = "conviction_lost", KinConvicted = "kin_convicted", KinLetGo = "kin_let_go";
     public const string WarWonCostly = "war_won_costly", WarWonDear = "war_won_dear", WarWonCheap = "war_won_cheap", CivilCrowned = "civil_crowned", CivilSaved = "civil_saved",
         GreatVoteCarried = "great_vote_carried", GreatVoteHeld = "great_vote_held",
-        ActCensure = "act_censure", ActCommission = "act_commission", ActRecognition = "act_recognition", ActPetition = "act_petition", ActPeace = "act_peace", ActWar = "act_war",
+        ActCensure = "act_censure", ActCommission = "act_commission", ActTriumph = "act_triumph", ActRecognition = "act_recognition", ActPetition = "act_petition", ActPeace = "act_peace", ActWar = "act_war",
         WeddingNoDowry = "wedding_no_dowry", WeddingSmallDowry = "wedding_small_dowry", WeddingLavishDowry = "wedding_lavish_dowry";
 
     /// <summary>The pool of a motion carried, by its kind (B-07): an Act of law takes the Act's own.</summary>
     public static string ActPool(string motionKind) => motionKind switch
     {
         "censure" or "embargo" or "breakup" or "recall" or "recall_consul" => ActCensure,
-        "commission" or "triumph" or "absence" or "home" => ActCommission,
+        "triumph" => ActTriumph,
+        "commission" or "absence" or "home" => ActCommission,
         "recognition" or "elevation" or "lift_embargo" => ActRecognition,
         "petition" => ActPetition,
         "peace" or "foreign_peace" => ActPeace,

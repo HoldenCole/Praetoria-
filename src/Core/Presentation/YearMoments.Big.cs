@@ -33,6 +33,7 @@ public static partial class YearMoments
         Counts(w, head, house, year, list);
         Verdicts(w, content, head, house, year, list);
         WarsEnded(w, head, house, year, list);
+        WarsBeyondEnded(w, head, house, year, list);
     }
 
     /// <summary>The main line: the head's wife or husband, children, parents, brothers and sisters, and the heir.</summary>
@@ -366,6 +367,40 @@ public static partial class YearMoments
                     : kind == WarLost && (war.HouseA == house.Id ? whole.AllLostA : whole.AllLostB) == 0 ? MomentWords.WarLostBloodless : "",
                 // a war won and a war declared by the same house in one year: the peace first (B-07)
                 When = war.Ended * 10 + (war.Since == war.Ended ? 7 : 0),
+            });
+        }
+    }
+
+    /// <summary>A war beyond the Reach that was the house's (its own, or the Reach's when the house moved it, fought in it, or the nation
+    /// stood on the map) and ended in the year: a card, as a war between houses is, with what the house took in it (the persona round, the
+    /// science fiction reader: "taken from a foreign power in a war I moved in the Senate and fought. That should have been the climax of
+    /// my life. There was no card"). One nobody fought is a line.</summary>
+    private static void WarsBeyondEnded(World w, Character head, House house, int year, List<Moment> list)
+    {
+        foreach (var b in w.BeyondWars.Where(b => b.Ended > 0 && b.EndedYear == year && b.Of(house.Id)))
+        {
+            string foe = Praetoria.Core.Counted.Mid(b.Name.Length > 0 ? b.Name : b.NationId);
+            string kind = b.Outcome switch { > 0 => WarWon, < 0 => WarLost, _ => WarOver };
+            int fought = b.Fought.TryGetValue(house.Id, out int f) ? f : 0, won = b.Won.TryGetValue(house.Id, out int v) ? v : 0;
+            string nationHouse = w.Nations.FirstOrDefault(n => n.Id == b.NationId)?.HouseId ?? "";
+            var taken = nationHouse.Length == 0 ? new List<string>() : w.Holdings.Values.Where(x => x.IsPlanet && x.OwnerId == house.Id && x.FormerOwnerId == nationHouse)
+                .OrderBy(x => x.Name, StringComparer.Ordinal).Select(x => x.Name).ToList();
+            var said = new List<string>();
+            if (b.Ending.Length > 0) said.Add(b.Ending.TrimEnd());
+            if (b.MovedBy == house.Id) said.Add("Your house moved it in the Senate.");
+            if (fought > 0) said.Add($"Your fleets fought {Praetoria.Core.Counted.Of(fought, "battle")} in it and won {(won == fought ? (fought == 1 ? "it" : fought == 2 ? "both" : "every one") : won == 0 ? "none" : won.ToString())}.");
+            if (taken.Count > 0) said.Add($"{SenateSystem.AndList(taken)} {(taken.Count == 1 ? "was theirs, and is" : "were theirs, and are")} your house's now.");
+            string whose = b.WarOf.Length > 0 ? "your house's own war" : "the Reach's war";
+            string title = kind == WarWon ? $"The war with {foe} is won" : kind == WarLost ? $"The war with {foe} is lost" : $"Peace with {foe}";
+            string line = b.Ending.Length > 0 ? YearInBrief.FirstSentence(b.Ending) : $"{title}, {b.ScoreReach} to {b.ScoreNation}.";
+            list.Add(new Moment(kind, "beyond_over:" + b.NationId + ":" + b.Since, fought > 0 || taken.Count > 0 || b.MovedBy == house.Id || b.WarOf == house.Id ? WarEnded : WarUnfought,
+                kind == WarWon ? "Victory beyond the Reach" : kind == WarLost ? "Defeat beyond the Reach" : "Peace beyond the Reach",
+                title, string.Join(" ", said), kind == WarWon ? "Raise a glass" : kind == WarLost ? "Bear it" : "Peace, then", kind == WarWon ? "trophy" : kind == WarLost ? "crossed-sabres" : "dove",
+                new[] { new MomentFace(head.Id, "you · " + house.Name) }, Array.Empty<MomentFace>(), "",
+                b.NationId, YearInBrief.War, kind == WarWon ? "good" : kind == WarLost ? "warn" : "info", line, "military:beyond")
+            {
+                Why = $"It was {whose}, from year {b.Since}{(b.EndedYear > b.Since ? $" to year {b.EndedYear}" : "")}, and it ended {b.ScoreReach} to {b.ScoreNation} on the tally.",
+                When = b.Ended * 10,
             });
         }
     }

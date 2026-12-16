@@ -228,7 +228,10 @@ public static partial class LadderSystem
         if (b.RightId != house.Id) return house.Treasury.Credits >= half ? null : $"the house has {Money.Held(house.Treasury)} credits and terms would take {Money.Show(half)}";
         // the other side pays terms only when it stands to lose more often than not (the playtest of 2026-12, D5: "Take terms +700" had the
         // house that brought the suit pay to drop it)
-        if (100 - SuitOdds(w, b, house.Id).chance is var theirs && theirs >= 50) return $"{other?.Name} would rather be heard than pay: as it stands, {SchemeSystem.In100(theirs)} that it goes its way";
+        // with why, when the law is with the house and the hearing is not (the persona round, the Paradox player: "the law leans with you" and
+        // then "85 in 100 it goes their way", two sentences contradicting each other on one card)
+        if (SuitOdds(w, b, house.Id) is var odds && 100 - odds.chance is var theirs && theirs >= 50)
+            return $"{other?.Name} would rather be heard than pay: the law leans with you, but the praetor is {odds.why}, and as it stands {SchemeSystem.In100(theirs)} that it goes {(other != null ? other.Name + "'s" : "its")} way";
         return half > 0 && TermsOf(w, b) <= 0 ? $"{other?.Name} has nothing in its treasury to pay terms with" : null;   // terms of nothing are no terms (persona playtest E1: "+500" paid 0)
     }
     /// <summary>Come to terms before the hearing: the side the law is against pays half of what was asked, now, or what it holds if that is

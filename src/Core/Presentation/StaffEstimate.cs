@@ -76,4 +76,16 @@ public static class StaffEstimate
             + (fleets.Count > 4 ? $"; and {Counted.Fleets(fleets.Count - 4)} more" : "") + ".";
         return "Your fleets: " + ready + " " + plan.WarSays;
     }
+
+    /// <summary>What sending a fleet away leaves behind: a siege its house lays over the world it lies at, which no other fleet of the house
+    /// there would keep, is lifted at the turn of the year (the persona round, the Paradox player: "I besieged Cinder Gate for a year, then
+    /// moved the fleets away. The siege was lost, and I only learned from the next year's brief"). "" when nothing is left behind.</summary>
+    public static string SiegeLeft(World w, Fleet f)
+    {
+        if (f.Moving) return "";
+        var left = w.Sieges.Values.Where(s => s.BesiegerId == f.OwnerId && w.Holding(s.HoldingId)?.SystemId == f.SystemId).OrderBy(s => s.HoldingId, StringComparer.Ordinal).ToList();
+        if (left.Count == 0 || FleetSystem.StrengthAt(w, f.OwnerId, f.SystemId) - f.Strength > 0) return "";
+        var s = left[0]; string name = w.Holding(s.HoldingId)?.Name ?? "the world";
+        return $"Sailing lifts the siege of {name}, {s.Turns} of {Counted.Years(s.Required)} done, unless another of your fleets is over it at the turn of the year; laid again, its clock begins again.";
+    }
 }

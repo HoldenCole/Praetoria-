@@ -518,6 +518,6 @@ public class DocketTests
         // before a praetor for sale, they the richer: theirs more often than not, and they would rather be heard than pay
         judge.NatureTraits.Clear(); judge.NatureTraits.Add("Ruthless"); them.Treasury.Credits = mine.Treasury.Credits + 500;
         int theirs = 100 - LadderSystem.SuitOdds(w, b, mine.Id).chance; Assert.True(theirs >= 50);
-        Assert.Equal($"{them.Name} would rather be heard than pay: as it stands, {SchemeSystem.In100(theirs)} that it goes its way", LadderSystem.SettleRefusal(w, me, b));
+        Assert.Equal($"{them.Name} would rather be heard than pay: the law leans with you, but the praetor is {LadderSystem.SuitOdds(w, b, mine.Id).why}, and as it stands {SchemeSystem.In100(theirs)} that it goes {them.Name}'s way", LadderSystem.SettleRefusal(w, me, b));
     }
 }

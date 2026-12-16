@@ -54,7 +54,7 @@
     {
       "id": "the_abdication",
       "title": "The Handover",
-      "body": "You have climbed high, and the question that ends every great life has begun to press: what becomes of all this when you are gone? {heir.Rel}, {heir.first}, waits in the natural order of things, patiently, mostly. This morning {heir.he} found you asleep over the accounts and put a blanket round your shoulders without waking you, and you have not yet decided how you feel about that. The houses that fare worst are the ones whose {era:senators|lords} die in their seats.",
+      "body": "You have climbed high, and the question that ends every great life has begun to press: what becomes of all this when you are gone? {heir.Rel}, {heir.first}, is the one you would hand it to, and has been patient about it, mostly. This morning {heir.he} found you asleep over the accounts and put a blanket round your shoulders without waking you, and you have not yet decided how you feel about that. The houses that fare worst are the ones whose {era:senators|lords} die in their seats.",
       "choices": {
         "abdicate_to_heir": "Step down now, and pass {era:the province|the duchy} to {heir.first} in your lifetime.",
         "groom_then_yield": "Secure {heir.his} claim and begin teaching {heir.him}, but do not let go yet.",

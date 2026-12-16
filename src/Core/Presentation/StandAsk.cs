@@ -35,6 +35,16 @@ public static class StandAsk
         return $"It stands the house at two counts: the suffect count at the end of this year, year {w.Turn}, for the empty chair of {Counted.Lower(chairs[0].Name)}, and, not seated there, the consuls' count at the end of year {year}";
     }
 
+    /// <summary>What putting one of the house forward for consul costs the head: a house elected to the consulship may not stand again for
+    /// two terms, whoever stood for it (the persona round, the Paradox player: "When I put Vera forward in year 8, I locked my own house, and
+    /// so myself, out of the consulship for twenty years. Nothing warned me at the nomination").</summary>
+    public static string HouseBarSays(World w, Character who)
+    {
+        if (w.Protagonist is not { } me || who.Id == me.Id) return "";
+        int count = w.Turn + ElectionSystem.CountIn(w), until = count + 2 * ElectionSystem.Every;
+        return $"If {Pronoun.He(who)} {Pronoun.Is(who)} elected, your house may not stand for consul again until the count of year {until}, and you could not stand before then either.";
+    }
+
     /// <summary>Standing for a rung of the ladder: the cost, the year of the count, and how many names are down for how many seats.</summary>
     public static string Rung(World w, OfficeCatalog offices, RungDef rung)
     {

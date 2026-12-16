@@ -27,7 +27,10 @@
         _ => "held the office"
     };
     var post = LadderSystem.DutyOf(w, pid, LadderSystem.Desk, LadderSystem.Posting, LadderSystem.Brief, LadderSystem.Ledgers, LadderSystem.Watch);
-    int waitingN = new object?[] { charge, seat, bench, post }.Count(x => x != null);
+    // every office's charge counts, not the first alone (the persona round, the economic player: "With two offices in year 18 I never saw
+    // the Treasurer's charge"): the rest are said under the one shown, and come up as it is answered
+    var charges = w.OfficeWork.Where(b => b.HolderId == pid && b.Kind == LadderSystem.Charge && b.Choice.Length == 0).ToList();
+    int waitingN = new object?[] { seat, bench, post }.Count(x => x != null) + charges.Count;
     string postTitle = post == null ? "" : PostTitle(post.Kind);
     // the work of the rank already done this year, or kept every year: its switch stays (docs/QOL_PLAYTEST.md, item 1)
     string[] rankKinds = { LadderSystem.Desk, LadderSystem.Posting, LadderSystem.Brief, LadderSystem.Ledgers, LadderSystem.Watch };
@@ -81,6 +84,7 @@
                 }
                 </div>
                 <div class="sn-say ui-mute" data-charge-each-year>@LadderSystem.ChargeEachYear</div>
+                @if (charges.Count > 1) { <div class="sn-say" data-charge-next><b>Then your charge as @string.Join(" and ", charges.Where(x => x.Id != charge.Id).Select(x => offices.Def(x.RungId)?.Name ?? "an officer of the Reach")),</b> which waits on you too: it comes up here once this one is answered.</div> }
             </div>
         </div>
     }

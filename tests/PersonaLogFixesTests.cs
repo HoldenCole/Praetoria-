@@ -60,9 +60,9 @@ public class PersonaLogFixesTests
             Assert.True(new InLineCondition("heir", "self", true).Evaluate(new EvalContext(w, new Binding(me.Id).With("heir", later.Id), TestContent.Rng(), Content)));
             Assert.False(cond.Evaluate(new EvalContext(w, new Binding(me.Id).With("heir", later.Id), TestContent.Rng(), Content)));
         }
-        // and the abdication's heir is bound that way
-        var abdication = Content.Events.Single(e => e.Id == "the_abdication");
-        Assert.Contains(abdication.Roles.Single(r => r.Name == "heir").Constraints, c => c is InLineCondition { First: true });
+        // The Handover may name one further down the line (one struck out or above the head is passed over), so its words no longer say the
+        // one it names "waits in the natural order of things": the family player read that as "your heir" of the third in line
+        Assert.DoesNotContain("natural order", Content.Text("the_abdication")!.Body);
     }
 
     [Fact]

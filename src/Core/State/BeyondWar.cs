@@ -37,6 +37,11 @@ public sealed class BeyondWar
     public List<TallyEvent> Events { get; set; } = new();
 
     public bool Standing => Ended == 0;
+    /// <summary>How it went for the Reach: 1 won (the nation made a client, paying tribute, or the Reach's own taken back), −1 lost (the
+    /// Reach paid, or the nation kept what it took), 0 a white peace; a peace bought, by either side, and one with no terms recorded, by
+    /// the tally at the end.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int Outcome => Peace switch { "client" or "tribute" or "territory" => 1, "paid" or "ceded" => -1, "white" => 0, _ => Math.Sign(ScoreReach - ScoreNation) };
     /// <summary>Was this war the house's: its own war, or the Reach's when the house was in it (the nation on the map, the house's fleets
     /// fought it, or the house moved it).</summary>
     public bool Of(string houseId) => WarOf.Length > 0 ? WarOf == houseId : OnMap || Fought.ContainsKey(houseId) || MovedBy == houseId;

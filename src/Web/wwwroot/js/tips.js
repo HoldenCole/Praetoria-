@@ -49,7 +49,21 @@
   // ---- what a thing says ----
   /** A glyph of the sprite in index.html, in one of the six ramps. */
   const glyph = (key, tone) => '<svg class="icon ico ' + (tone || '') + '" viewBox="0 0 512 512" aria-hidden="true"><use href="#i-' + key + '"/></svg>';
-  const text = el => { if (el.hasAttribute('title')) { const t = el.getAttribute('title'); el.removeAttribute('title'); if (t) el.dataset.tip = t; else delete el.dataset.tip; } return el.dataset.tip || ''; };
+  // A title is moved into data-tip so the browser's own tooltip never shows, and an empty title is left in its place: the page's renderer
+  // still sees an attribute there, so when it takes the title away (a row drawn again for another thing, a plate no longer disabled) the
+  // removal is seen below and the old words go with it (the persona round, the economic player: "Buy buttons sometimes showed another
+  // lot's price", "it shook my trust in the numbers").
+  const text = el => {
+    if (el.hasAttribute('title')) {
+      const t = el.getAttribute('title');
+      if (t) { el.dataset.tip = t; el.setAttribute('title', ''); }
+      else if (!el.dataset.tip) el.removeAttribute('title');   // an empty title of the page's own, with nothing behind it, shadows nothing
+    }
+    return el.dataset.tip || '';
+  };
+  new MutationObserver(records => {
+    for (const r of records) { const el = r.target; if (el.nodeType === 1 && !el.hasAttribute('title') && el.dataset && el.dataset.tip) delete el.dataset.tip; }
+  }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['title'] });
   /** A leaf of a window whose whole text is one of the game's words: it explains itself. */
   const labelTerm = el => {
     if (!terms.length || !el || el.nodeType !== 1 || el.childElementCount > 0 || /^(INPUT|SELECT|OPTION|TEXTAREA)$/.test(el.tagName) || el.closest('.gtip, svg, [data-term], .gl-labels')) return null;

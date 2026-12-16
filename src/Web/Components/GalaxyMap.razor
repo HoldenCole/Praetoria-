@@ -546,11 +546,13 @@
     {
         var w = G.World!; var then = route.Skip(1).ToList(); var cmd = new MoveFleetCommand(w.ProtagonistId, fleetId, route[0], G.Content!.Fleets, then);
         void Go() { G.Execute(cmd); _stops.Clear(); if (!_hintDone) _ = HintDone(); }   // a fleet sent: the hint that says how has done its work (G-08)
-        if (years < 3) { Go(); return; }
+        // a fleet that would lift its own siege by sailing is asked about, however short the voyage (the persona round, the Paradox player)
+        string lifts = w.Fleets.TryGetValue(fleetId, out var leaving) ? StaffEstimate.SiegeLeft(w, leaving) : "";
+        if (years < 3 && lifts.Length == 0) { Go(); return; }
         string Name(string id) => w.Galaxy?.System(id)?.Name ?? id;
-        string to = Name(route[^1]) + (route.Count > 1 ? " by " + string.Join(", ", route.Take(route.Count - 1).Select(Name)) : ""), name = w.Fleets.TryGetValue(fleetId, out var f) ? f.Name : "The fleet";
-        string estimate = f != null ? StaffEstimate.Move(w, G.Content!.Fleets, f, route[0], then) : "";
-        G.Ask($"Send {name} to {to}?", $"It is {Counted.Years(years)} there. Until it arrives it fights nowhere and guards nothing; it can be called back on the way, and coming back takes as long as it has sailed. " + (estimate.Length > 0 ? estimate : "Readiness falls a little every year under way."), "Send it", Go);
+        string to = Name(route[^1]) + (route.Count > 1 ? " by " + string.Join(", ", route.Take(route.Count - 1).Select(Name)) : ""), name = leaving?.Name ?? "The fleet";
+        string estimate = leaving != null ? StaffEstimate.Move(w, G.Content!.Fleets, leaving, route[0], then) : "";
+        G.Ask($"Send {name} to {to}?", (lifts.Length > 0 ? lifts + " " : "") + (years > 0 ? $"It is {Counted.Years(years)} there. " : "") + "Until it arrives it fights nowhere and guards nothing; it can be called back on the way, and coming back takes as long as it has sailed. " + (estimate.Length > 0 ? estimate : "Readiness falls a little every year under way."), "Send it", Go);
     }
     /// <summary>The stops planned on the map for the picked fleet before it is sent (docs/MILITARY.md, "Orders and waypoints"): kept for one
     /// fleet at a time, and let go once it sails.</summary>

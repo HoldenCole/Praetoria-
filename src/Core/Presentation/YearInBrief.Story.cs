@@ -220,7 +220,7 @@ public static partial class YearInBrief
         }
     }
     /// <summary>A chronicle entry's first sentence, or its first two when the first ends in a colon's terms.</summary>
-    private static string FirstSentence(string t)
+    internal static string FirstSentence(string t)
     {
         int at = t.IndexOf(". ", StringComparison.Ordinal);
         return at > 0 && at < t.Length - 2 ? t[..(at + 1)] : t;

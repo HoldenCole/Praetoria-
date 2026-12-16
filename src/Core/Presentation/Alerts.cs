@@ -230,8 +230,10 @@ public static class Alerts
         foreach (var ask in AmbitionSystem.Members(w, house).Where(x => x.Pursuit is { Request.Length: > 0 })) Add(Family, Decision, $"{ask.Name} {AmbitionSystem.RequestSays(w, ask)}", Asks(Questions.Request + ":" + ask.Id, "dynasty:ambitions"));
         if (LadderSystem.DutyOf(w, me.Id, LadderSystem.Hearing, LadderSystem.Appeal) is { } benchWork)
             Add(Duty, Decision, benchWork.Kind == LadderSystem.Appeal ? "An appeal waits before your bench" : "A hearing waits before your bench", Asks(Questions.Bench + ":" + benchWork.Id, "senate:duties"));
-        if (LadderSystem.DutyOf(w, me.Id, LadderSystem.Charge) is { } chargeWork)
-            Add(Duty, Decision, "The year's charge of your office waits on you: " + (content.Offices.Def(chargeWork.RungId)?.Name ?? "an office of the Reach"), "senate:duties");
+        // every office's charge, named (the persona round, the economic player: a second office's charge unseen, and legitimacy lost for it)
+        var chargesWaiting = w.OfficeWork.Where(b => b.HolderId == me.Id && b.Kind == LadderSystem.Charge && b.Choice.Length == 0).Select(b => content.Offices.Def(b.RungId)?.Name ?? "an office of the Reach").ToList();
+        if (chargesWaiting.Count == 1) Add(Duty, Decision, "The year's charge of your office waits on you: " + chargesWaiting[0], "senate:duties");
+        else if (chargesWaiting.Count > 1) Add(Duty, Decision, $"The year's charges of your offices wait on you: {SenateSystem.AndList(chargesWaiting)}", "senate:duties");
         if (LadderSystem.DutyOf(w, me.Id, LadderSystem.Desk, LadderSystem.Posting, LadderSystem.Brief, LadderSystem.Ledgers, LadderSystem.Watch) is { } rankWork && DutyWaits(w, content, me, rankWork) is { } rankSays)
         {
             // left undone last year, this year's is a decision, not a note (persona playtest round 1, H-06: years of ledgers missed unseen)

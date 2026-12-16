@@ -88,6 +88,12 @@ public static partial class OwnAim
                 bool great = LadderSystem.Great(p) && !p.Cursus.Contains(LadderSystem.Praetor);   // one of great merit stands without the praetorship (docs/LADDER.md)
                 if (great) near = Math.Max(near, 70);
                 string from = great ? $"You are of great merit ({LadderSystem.Merit(p)}): you may stand for consul without having been praetor." : p.Cursus.Contains(LadderSystem.Praetor) ? "You have been praetor: the consulship is the next step." : p.Cursus.Contains(LadderSystem.Aedile) ? "You have been aedile; praetor comes before consul." : p.Cursus.Contains(LadderSystem.Quaestor) ? "You have been quaestor; aedile and praetor come before consul." : "You have held no office of the ladder yet.";
+                // a house elected to the consulship sits out two terms, whoever stood for it: said here, not "stand at the next election" for ten
+                // years in front of a greyed button (the persona round, the Paradox player)
+                int term = w.Counter("consul_term:" + house.Id), next = w.Turn + ElectionSystem.CountIn(w);
+                if (term > 0 && term + 2 * ElectionSystem.Every > next)
+                    return new Aim(wants, near, false, $"{from} Your house was elected to the consulship at the count of year {term}, and may not stand again until the count of year {term + 2 * ElectionSystem.Every}.",
+                        $"Wait for the count of year {term + 2 * ElectionSystem.Every}, and rise on the ladder meanwhile: under Senate, Offices.", "senate:offices");
                 return new Aim(wants, near, false, $"{from} Quaestor counts 25, aedile 45, praetor (or great merit, {LadderSystem.GreatMerit}) 70; consul wins it.", "Stand for consul at the next election, or for the next office of the ladder: under Senate, Offices.", "senate:offices");
             }
             case MakeHouseFirst:
@@ -140,7 +146,15 @@ public static partial class OwnAim
                 int from = w.WorldCounters.TryGetValue(FromKey(p, WinWar), out int set) ? set : w.Turn;
                 var won = w.PastWars.Where(x => x.Involves(house.Id) && x.EndedYear >= from && WarLedger.Outcome(x, house.Id) > 0).OrderBy(x => x.Ended).FirstOrDefault();
                 if (won != null) return new Aim(wants, 100, true, $"The war with {(won.HouseA == house.Id ? won.NameB : won.NameA)} ended in year {won.EndedYear}, and went your house's way.", "", "military");
+                // a war beyond the Reach counts when it was the house's: its own, or the Reach's that the house moved or fought in (the persona
+                // round, the science fiction reader: "Winning the Reach's war beyond the rim, taking two worlds, does not count")
+                var abroad = w.BeyondWars.Where(b => b.Ended > 0 && b.EndedYear >= from && InIt(b, house.Id))
+                    .Where(b => b.Outcome > 0).OrderBy(b => b.Ended).FirstOrDefault();
+                if (abroad != null) return new Aim(wants, 100, true, $"The war with {Counted.Mid(abroad.Name.Length > 0 ? abroad.Name : abroad.NationId)} beyond the Reach ended in year {abroad.EndedYear}, and was won, your house in it.", "", "military:beyond");
                 var now = w.Wars.Where(x => x.Involves(house.Id) && x.Ended == 0).OrderByDescending(x => x.Lead(house.Id)).ThenBy(x => x.Since).FirstOrDefault();
+                if (now == null && w.BeyondWars.Where(b => b.Ended == 0 && InIt(b, house.Id)).OrderBy(b => b.Since).FirstOrDefault() is { } there)
+                    return new Aim(wants, there.ScoreReach > there.ScoreNation ? 60 : 25, false, $"The Reach is at war with {Counted.Mid(there.Name.Length > 0 ? there.Name : there.NationId)}, your house in it, the tally {there.ScoreReach} to {there.ScoreNation}.",
+                        "End it ahead: win its battles and take its worlds, and the peace counts for your house.", "military:beyond");
                 if (now == null) return new Aim(wants, 0, false, "The house is at war with no one. A war won counts from the year you set out after it: more worlds taken than lost, or ahead when the worlds are even.", "Make war on a house, under Houses, or answer one made on yours, and end it ahead.", "military");
                 string them = w.House(now.Other(house.Id))?.Name ?? "the other house"; int lead = now.Lead(house.Id);
                 return new Aim(wants, lead > 0 ? 60 : 25, false, $"The house is at war with {them}, the score {now.Score(house.Id)} to {now.Score(now.Other(house.Id))}{(lead > 0 ? ": ahead" : lead == 0 ? ": level" : ": behind")}.",
@@ -162,4 +176,8 @@ public static partial class OwnAim
             default: return null;
         }
     }
+
+    /// <summary>A war beyond the Reach the house was in: its own, or the Reach's that it moved in the Senate or sent its fleets to fight
+    /// (not merely one whose nation stood on the map while the house kept out of it).</summary>
+    private static bool InIt(BeyondWar b, string houseId) => b.WarOf.Length > 0 ? b.WarOf == houseId : b.Fought.ContainsKey(houseId) || b.MovedBy == houseId;
 }

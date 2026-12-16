@@ -74,7 +74,7 @@ public static partial class YearMoments
     /// of your own is a card, as your own wedding is (the persona round, the strategy veteran: "I opened the Dynasty tree and found I have a
     /// SON ... born in year 4, and nothing told me"); a grandchild stays a notice and a line in the year in brief.</summary>
     public const int HeadDies = 100, SpouseDies = 96, HeirDies = 95, ChildDies = 94, ParentDies = 92, SiblingDies = 88,
-        WarDeclared = 84, GreatSeatLost = 82, LastWorldLost = 82, ChildBorn = 83, RankFalls = 78, WorldTaken = 76, HeadWeds = 82,
+        WarDeclared = 84, GreatSeatLost = 82, LastWorldLost = 82, ChildBorn = 82, RankFalls = 78, WorldTaken = 76, HeadWeds = 82,
         GrandchildBorn = 72, BattleLost = 70, ProvinceLost = 68, ChildWeds = 66, Besieged = 64, BattleWon = 62, HeadCharged = 60, Sued = 58,
         HeadOfAge = 56, HeirOfAge = 54, ChildOfAge = 50;
 
@@ -191,7 +191,9 @@ public static partial class YearMoments
     private static void Births(World w, Character head, House house, List<Moment> list)
     {
         var heir = DynastySystem.FindHeir(w, head); var line = DynastySystem.Line(w, head);
-        foreach (var c in w.LivingCharacters().Where(c => c.Age == 0 && c.HouseId == house.Id && c.Id != head.Id).OrderBy(c => c.Id, StringComparer.Ordinal))
+        // your own child is told whichever house it is born into: a child of a marriage into another house takes that house (the persona round,
+        // the Paradox player: "Two of my children were never announced when they were born; I discovered them years later")
+        foreach (var c in w.LivingCharacters().Where(c => c.Age == 0 && (c.HouseId == house.Id || c.FatherId == head.Id || c.MotherId == head.Id) && c.Id != head.Id).OrderBy(c => c.Id, StringComparer.Ordinal))
         {
             var parents = new[] { w.Char(c.FatherId), w.Char(c.MotherId) }.Where(x => x != null).Select(x => x!).ToList();
             bool own = parents.Any(x => x.Id == head.Id), grand = parents.Any(x => ChildOf(x, head)), heirs = heir != null && heir.Id != c.Id && parents.Any(x => x.Id == heir.Id);
@@ -199,6 +201,7 @@ public static partial class YearMoments
             string tie = Tie(w, head, c), noun = tie.StartsWith("your ", StringComparison.Ordinal) && tie.IndexOf(' ', 5) < 0 ? tie[5..] : "child";
             int place = line.FindIndex(x => x.Id == c.Id) + 1;
             string where = place == 1 ? ", and is your heir" : place > 1 ? $", and stands {WarLedger.Nth(place)} in the line" : "";
+            if (c.HouseId != house.Id && w.House(c.HouseId) is { } theirs) where += $", and is of {theirs.Name}";
             var other = parents.FirstOrDefault(x => x.Id != head.Id);
             string to = own ? "you" + (other != null ? " and " + other.Name : "") : string.Join(" and ", parents.Select(x => x.Name));
             list.Add(new Moment(Birth, "birth:" + c.Id, own ? ChildBorn : GrandchildBorn, "A birth", $"A {noun} is born",

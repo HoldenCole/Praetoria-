@@ -1083,7 +1083,7 @@
         cost += $" {StandAsk.WhichCount(G.World!, offices)}.";   // which count the button is for (round 4, politician C17)
         if (who == null || who.Id == G.World!.ProtagonistId) return cost;
         var d = ElectionSystem.ConsulOffices(offices).First();
-        return $"{cost} You may not stand yourself: a consul must be {OfficeSystem.Wants(offices, d, G.World)}. {who.Name} of your house may, and it is {who.Name} who would be consul.";
+        return $"{cost} You may not stand yourself: a consul must be {OfficeSystem.Wants(offices, d, G.World)}. {who.Name} of your house may, and it is {who.Name} who would be consul. {StandAsk.HouseBarSays(G.World!, who)}";
     }
     private string ConsulIs(Praetoria.Core.Data.OfficeCatalog offices)
     {

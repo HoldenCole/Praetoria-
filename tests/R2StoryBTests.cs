@@ -102,7 +102,8 @@ public class R2StoryBTests
     [Fact]
     public void B04_your_election_weighs_more_than_a_birth_and_a_birth_says_whose_child_and_its_name()
     {
-        Assert.True(YearMoments.HeadElected > YearMoments.ChildBorn);
+        // the consulship weighs more than a birth; a rung of the ladder below it no longer does, since your own child's birth is a card (the persona round)
+        Assert.True(YearMoments.ConsulElected > YearMoments.ChildBorn);
         var (w, _, house, me) = Start();
         var child = w.LivingCharacters().Where(c => c.HouseId == house.Id && (c.FatherId == me.Id || c.MotherId == me.Id)).OrderBy(c => c.Age).FirstOrDefault();
         if (child == null) return;
