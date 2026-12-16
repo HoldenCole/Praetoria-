@@ -381,6 +381,22 @@ public class R3WarTests
     }
 
     [Fact]
+    public void The_staffs_odds_count_every_fleet_of_the_house_bound_to_the_same_battle()
+    {
+        // docs/ALIVE_PLAN.md, item 3: one forecast for every fleet bound to the same battle
+        var (w, fs, mine, foe, seat) = AtHome();
+        foreach (var f in w.Fleets.Values.ToList()) w.Fleets.Remove(f.Id);
+        var g = w.Galaxy!; string far = g.Neighbors(seat).OrderBy(s => s, StringComparer.Ordinal).First();
+        var ours = Post(w, "ours", mine.Id, seat, 3);
+        var theirs = Post(w, "theirs", foe.Id, far, 6); w.Intel[theirs.Id] = new FleetIntel { FleetId = theirs.Id, SystemId = far, Strength = 6, Confidence = 90, TurnObserved = w.Turn };
+        var also = Post(w, "also", mine.Id, seat, 4); also.DestinationId = far; also.Eta = 1;
+        string says = StaffEstimate.Odds(w, fs, ours, FleetSystem.Plan(w, Content.Fleets, ours, far));
+        var both = fs.OddsAt(w, mine.Id, new[] { ours, also }, far)!;
+        Assert.Equal($"At {g.System(far)!.Name}, with {also.Name} bound there too: " + FleetSystem.Say(both), says);
+        Assert.True(both.Chance > fs.OddsAt(w, mine.Id, new[] { ours }, far)!.Chance);
+    }
+
+    [Fact]
     public void TheMapsOdds_AreTheBattlesFigure_TheAdmiralsTacticsCounted()
     {
         // the lead, round 3: the order bar on the map read OddsAt, which left out the admirals' tactics; the battle window counted them

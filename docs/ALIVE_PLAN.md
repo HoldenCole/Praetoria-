@@ -70,6 +70,18 @@ Asked for by the war gamer, the economic player and the science fiction reader; 
 - A house without a fleet fights with money: convoys and insurance, war bonds, hired defenders who save a claim, peace bought through
   friends in the Senate, and warning that a war is coming.
 
+Built first (2026-12-16):
+- New hulls join the fleet in port: the greatest fleet in commission at the yard takes them, and a squadron founded while the fleet
+  was away folds into it when it comes back (docs/MILITARY.md, "New hulls join the fleet in port").
+- Merge sits on the fleet's own row on the Military window, not under Orders, and its drawer gathers every fleet lying there at once.
+- An invasion spent on its timer stays in the field a year more while a fleet of the Reach is under way to it: the war ends in the
+  battle (docs/BEYOND.md, "An invasion waits for the battle").
+- A siege the house lays is an alert, with its clock. A battle waiting already has its card, with what happens if it is left.
+- The staff's odds on a move count the house's other fleets bound for the same system: "At Anvil, with the Second Squadron bound there
+  too: ...".
+Still to do: levies that sail as one, one order to send several fleets to a rally point, houses that keep a guard at their seat, and
+the house without a fleet.
+
 ## 4. A domain that shows, and money that matters
 
 Asked for by all six.

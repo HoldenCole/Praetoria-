@@ -1584,3 +1584,11 @@ fleet of the house in commission next lies in that system (after the year's jump
 into the greatest of them (`MergeFleetsCommand.Fold`, the merge's own work) and the player is told: "The two new hulls at Tessaly
 join the Home Fleet, now 9 hulls." A squadron sent elsewhere or laid up is its own, and the mark goes.
 
+## One forecast for the battle (2026-12-16)
+
+The staff's odds on a move (`StaffEstimate.Odds`) count, where the course comes to, the house's other fleets under way to the same
+system (`StaffEstimate.Bound`: not away, not laid up), so every fleet bound to one battle reads the same odds: "At Anvil, with the
+Second Squadron bound there too: the staff gives you 64 in 100 ...". A fight on the way is still that fleet's alone. And a siege the
+house lays is an alert, on the same clock as every screen: "Your siege of Corwin's World: 1 of 3 years spent, falls at the end of
+year 9".
+

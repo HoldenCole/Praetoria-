@@ -58,11 +58,20 @@ public static class StaffEstimate
         {
             var l = legs[i]; bool last = i == legs.Count - 1;
             if (!last && !w.Fleets.Values.Any(x => x.SystemId == l.SystemId && x.OwnerId != f.OwnerId && w.AtWar(x.OwnerId, f.OwnerId) && FleetSystem.Holds(w, x))) continue;
-            if (staff.OddsAt(w, f.OwnerId, new[] { f }, l.SystemId) is not { } o) continue;
-            return (last ? $"At {l.Name}: " : $"It would be stopped at {l.Name} on its way, and fight there: ") + FleetSystem.Say(o);
+            // where it comes to, the house's other fleets bound there too are counted with it: one forecast for every fleet bound to the
+            // same battle (docs/ALIVE_PLAN.md, item 3; the persona playtest, round 5: "each fleet got its own odds, none of them the battle's")
+            var with = last ? Bound(w, f, l.SystemId) : new List<Fleet>();
+            if (staff.OddsAt(w, f.OwnerId, with.Prepend(f).ToList(), l.SystemId) is not { } o) continue;
+            string together = with.Count == 0 ? "" : $", with {SenateSystem.AndList(with.Select(x => x.Name).ToList())} bound there too";
+            return (last ? $"At {l.Name}{together}: " : $"It would be stopped at {l.Name} on its way, and fight there: ") + FleetSystem.Say(o);
         }
         return "";
     }
+
+    /// <summary>The house's other fleets under way to a system, to fight there with the one being sent: not away, not laid up.</summary>
+    public static List<Fleet> Bound(World w, Fleet f, string systemId) => w.Fleets.Values
+        .Where(x => x.Id != f.Id && x.OwnerId == f.OwnerId && x.Moving && x.DestinationId == systemId && !x.IsAway && !x.LaidUp && x.Strength > 0)
+        .OrderByDescending(x => x.Strength).ThenBy(x => x.Id, StringComparer.Ordinal).ToList();
 
     /// <summary>The estimate before a war: each fleet's readiness and its two largest causes, and what a year of war burns.</summary>
     public static string War(World w, FleetRules rules, string houseId, int netHelium3) => War(w, rules, houseId, FuelPlan.For(w, rules, houseId, netHelium3));
