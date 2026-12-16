@@ -246,6 +246,14 @@ As each year turns, the map plays the year that ended back, about six seconds, a
 The year's marks are cleared as the next year turns (`MapMarks.Open`, in `TurnController.BeginTurn`), a year keeps at most eighty,
 and one of a kind stands at a place a year. Nothing in the engine reads them back. Tests: `tests/YearPlaybackTests.cs`.
 
+## A rival's world: what stands between the houses
+
+The system window's part on another house ("With House Corwin") says, above its acts, what stands between that house and yours: what
+its head thinks of you, with the reasons as the figure's tooltip (`RegardFig`, the one reckoning of `Opinion`), what the house is to
+you by blood, marriage or the years (`Ties.HouseWords`: "House Corwin is your wife's family"), a truce the peace bound you to, and a
+client or a patron (`Ties.Standing`). Quiet where there is nothing (docs/GDD.md: eyeing a rival shows your tie). Test:
+`MapAndKeysTests`.
+
 ## A rival seen under way
 
 A rival's fleet the house can see under way (in a system it watches, or bound for one) is reported with where it is bound and how

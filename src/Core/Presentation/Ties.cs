@@ -106,6 +106,17 @@ public static class Ties
         };
     }
 
+    /// <summary>What else stands between the player's house and another, for the map's window on a world it holds (docs/GDD.md: eyeing a
+    /// rival shows your tie; docs/ALIVE_PLAN.md, item 5): a truce the peace bound them to, and a client or a patron. Empty for none.</summary>
+    public static List<string> Standing(World w, House mine, House them)
+    {
+        var lines = new List<string>();
+        if (FleetSystem.TruceSays(w, mine.Id, them.Id) is { Length: > 0 } truce) lines.Add(truce + ".");
+        if (them.PatronId == mine.Id) lines.Add($"{them.Name} is your house's client.");
+        else if (mine.PatronId == them.Id) lines.Add($"Your house is the client of {them.Name}.");
+        return lines;
+    }
+
     /// <summary>A house's name with what it is to <paramref name="me"/> after it between commas, or the name alone: "House Lucent, your
     /// wife's family," (<paramref name="more"/> false leaves off the closing comma, before a full stop or a colon).</summary>
     public static string HouseNamed(World w, Character me, House h, bool more = true) =>

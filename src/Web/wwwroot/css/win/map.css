@@ -142,6 +142,7 @@
 .mw-kv .own { display: inline-block; width: .6667rem; height: .6667rem; margin-right: .4rem; vertical-align: -1px; box-shadow: 0 0 0 1px #000; }
 .mw-kv .cities-line { display: flex; flex-direction: column; gap: .2rem; } .mw-kv .cities-line .great { color: var(--brass-ink); } .mw-kv .cities-line i { font-style: normal; color: var(--ink-dim); }
 .mw-note { margin: .6rem 1.6rem 0 1.8667rem; font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); }
+.mw-tie { margin: 0; padding: .6rem 1.6rem 0 1.8667rem; color: var(--muted); font-size: .88rem; line-height: 1.45; } .mw-tie .rg-fig { font-weight: 600; }
 .mw-acts { display: flex; flex-wrap: wrap; gap: .5333rem; padding: .8rem 1.6rem .4rem 1.8667rem; }
 .sys-win .gov-line .portrait { width: 3.0667rem !important; height: 3.7333rem !important; }
 /* a fleet's token in a row, a station, a region's colour */

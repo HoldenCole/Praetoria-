@@ -134,6 +134,22 @@ public class MapAndKeysTests
     }
 
     [Fact]
+    public void A_rival_world_on_the_map_says_the_truce_and_the_clientship_between_the_houses()
+    {
+        var w = Rings(); w.HoldingsChanged();
+        var mine = w.House("vega")!; var them = w.House("corwin")!;
+        Assert.Empty(Ties.Standing(w, mine, them));
+        w.PastWars.Add(new War { HouseA = "vega", HouseB = "corwin", Since = w.Turn - 4, Ended = w.Turn - 1, TruceUntil = w.Turn + 3 });
+        them.PatronId = "vega";
+        var says = Ties.Standing(w, mine, them);
+        Assert.Equal(2, says.Count);
+        Assert.StartsWith($"Truce until year {w.Turn + 3}", says[0]);
+        Assert.Equal($"{them.Name} is your house's client.", says[1]);
+        them.PatronId = ""; mine.PatronId = "corwin";
+        Assert.Equal($"Your house is the client of {them.Name}.", Ties.Standing(w, mine, them)[1]);
+    }
+
+    [Fact]
     public void The_prosperity_mode_says_how_grown_a_world_is_and_what_your_house_has_standing_there()
     {
         var w = Rings(); w.HoldingsChanged();

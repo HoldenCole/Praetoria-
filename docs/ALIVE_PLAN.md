@@ -122,7 +122,8 @@ The political player rated it 3/10, the Paradox veteran 6/10 "to read and almost
 
 - Enemy fleets and fronts drawn zoomed out; sieges and battles marked where they stand. Built in part: a rival seen under way is
   drawn under way, its course dashed, red at war (docs/GALAXY.md, "A rival seen under way").
-- The house's domain visible: its worlds grown, its works standing.
+- The house's domain visible: its worlds grown, its works standing. Built in part: the Prosperity overlay, and a rival's world
+  says what stands between the houses (docs/GALAXY.md).
 - The year played back on the map (built: docs/GALAXY.md).
 
 ## 6. The Academy as a crucible
