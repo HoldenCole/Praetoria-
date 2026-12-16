@@ -697,7 +697,7 @@ public static class Questions
             // leave to court the one they love, asked in their own words (docs/ALIVE_PLAN.md, item 1, "Wants that are asked, not filed")
             if (u.Request == AmbitionSystem.Love && w.Char(u.RequestArg) is { } beloved)
             {
-                stakes.Add(new StakeItem("suit", "marriage", 1, "Courts", $"{First(c)} courts {beloved.Name}, with your blessing", true, PersonId: beloved.Id));
+                stakes.Add(new StakeItem("suit", "marriage", 1, "Courts", $"{First(c)} courts {beloved.Name}, with your leave", true, PersonId: beloved.Id));
                 uint said = 2166136261; foreach (char ch in c.Id + ":love:" + beloved.Id) said = (said ^ ch) * 16777619;
                 var bh = w.House(beloved.HouseId);
                 asks = $" {First(beloved)} is {beloved.Age}{(bh != null ? $", and the head of {bh.Name} thinks {Counted.Figure(Opinion.HouseOfYou(w, bh))} of you" : "")}. " + (said % 4) switch

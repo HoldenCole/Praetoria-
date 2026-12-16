@@ -182,7 +182,7 @@ probe of four 24-year games found the silent ones were all of three wants, and e
 
 - **A great love.** One unwed, unpromised and courting nobody asks the head for leave to court the person of another house they have
   most spark with (`CourtshipSystem.Spark` of 10 or more, free to be courted, within the years). Granted, the suit begins as their own,
-  with 15 favour for the head's blessing, and the match, if it comes, is a match for love. Asked in their own words on the card.
+  with 15 favour for the head's leave, and the match, if it comes, is a match for love. Asked in their own words on the card.
 - **A great love, wed to the head and not for love.** The spouse asks the head to keep a season at home, away from the Senate: 1
   influence, and the marriage 12 warmer. A marriage that reaches 85 warmth comes to count as a match for love, and the want is had.
 - **A fleet, or the seat.** One who wants a command when no fleet of the house has one they could take, or the seat while not yet fit

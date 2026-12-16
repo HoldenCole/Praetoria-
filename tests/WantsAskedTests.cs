@@ -29,7 +29,7 @@ public class WantsAskedTests
     private static void Year(TurnController tc, World w, CommandContext ctx) { w.Turn++; tc.Ambitions.Tick(w, tc.Executor, ctx); }
 
     [Fact]
-    public void One_who_wants_a_great_love_asks_leave_to_court_someone_and_the_blessing_begins_the_suit()
+    public void One_who_wants_a_great_love_asks_leave_to_court_someone_and_the_leave_begins_the_suit()
     {
         var (tc, w, me, mine, ctx) = Start();
         var c = AmbitionSystem.Members(w, mine).First(x => w.MarriageOf(x.Id) == null && !CourtshipSystem.Promised(w, x.Id) && AmbitionSystem.Beloved(w, x) != null);

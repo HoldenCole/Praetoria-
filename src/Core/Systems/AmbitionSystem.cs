@@ -326,8 +326,8 @@ public sealed class AmbitionSystem
                 if (w.MarriageOf(who.Id) is { } season) season.Warmth = Math.Min(100, season.Warmth + SeasonWarmth);
                 w.Log($"{head.Name} keeps a season at home with {who.Name}, away from the Senate."); break;
             case Love:
-                // the suit is their own, begun with the head's blessing: the one they love is warmer to it for that (docs/ALIVE_PLAN.md, item 1)
-                if (w.Char(u.RequestArg) is { } beloved) CourtshipSystem.Begin(w, who, beloved, favourBonus: LoveBlessing, own: true);
+                // the suit is their own, begun with the head's leave: the one they love is warmer to it for that (docs/ALIVE_PLAN.md, item 1)
+                if (w.Char(u.RequestArg) is { } beloved) CourtshipSystem.Begin(w, who, beloved, favourBonus: LoveLeave, own: true);
                 break;
         }
         u.Request = ""; u.RequestArg = ""; u.Helped++; Regard(w, who, head, GrantRegard);
@@ -587,8 +587,8 @@ public sealed class AmbitionSystem
         return true;
     }
 
-    /// <summary>What the head's blessing adds to the favour of a suit asked for love.</summary>
-    public const int LoveBlessing = 15;
+    /// <summary>What the head's leave adds to the favour of a suit asked for love.</summary>
+    public const int LoveLeave = 15;
     /// <summary>A season kept at home with the spouse: what it costs the head in influence, what it adds to the marriage's warmth, and the
     /// warmth at which a marriage not made for love comes to count as one.</summary>
     public const int SeasonInfluence = 1, SeasonWarmth = 12, LoveWarmth = 85;
