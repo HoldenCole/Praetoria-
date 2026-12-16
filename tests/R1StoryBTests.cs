@@ -658,7 +658,7 @@ public class R1StoryBTests
         Assert.Equal($"{suitorHouse.Name} had the better of {house.Name} when they last met in court, in year 5.", MomentWords.Thread(w, suitorHead, me));   // both houses named (round 2, A-01), each once (round 3)
         // terms are said as terms, with who paid them (round 3: terms House Harrow paid were said as "House Harrow won")
         w.Judgments[^1].Judge = "";
-        Assert.Equal($"{house.Name} paid {suitorHouse.Name} terms when they last met in court, in year 5.", MomentWords.Thread(w, suitorHead, me));
+        Assert.Equal($"When they last met in court, in year 5, {house.Name} came to terms and paid {suitorHouse.Name}.", MomentWords.Thread(w, suitorHead, me));
         w.Judgments[^1].Judge = "Cassia Sato";
         Assert.Equal($"{suitorHead.Name} has not forgotten the suit you turned down in year 5.", MomentWords.Thread(w, suitorHead, me, courtBefore: 5));
         // a marriage that binds the two houses; the pair's own marriage is not a thread between them

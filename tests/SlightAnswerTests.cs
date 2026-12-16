@@ -150,6 +150,10 @@ public class SlightAnswerTests
         Assert.DoesNotContain(SlightSystem.Waiting(w), s => s.ById == cousin.Id);
         var q = Assert.Single(Questions.Of(tc, Content), x => x.Kind == Questions.Slight);
         Assert.Equal($"A Slight from {b.Name}", q.Title);
+        // once it is answered no other is asked that year: the one to the child goes by (the playthrough: three slights one after another)
+        Assert.True(tc.Executor.TryExecute(new AnswerSlightCommand(me.Id, b.Id, me.Id, SlightSystem.Let), ctx));
+        Assert.Single(SlightSystem.Waiting(w));
+        Assert.DoesNotContain(Questions.Of(tc, Content), x => x.Kind == Questions.Slight);
     }
 
     [Fact]

@@ -251,6 +251,17 @@ public class R3GeneratedWordsTests
             tellings.Add(said.Contains("comes to your door") ? "door" : said.Contains("A letter comes") ? "letter" : "envoy");
         }
         Assert.True(tellings.Count >= 2);
+        // a head who shares a first name with the one asked for speaks under the full name (the playthrough: "“Orrin talks of Livia more
+        // than is quite proper,” Livia says", the suitor's head and your sister both Livia)
+        var head = Economy.HeadOf(w, other)!; string was = head.Name; head.Name = "Livia " + was.Split(' ')[^1];
+        int doors = 0;
+        for (int i = 0; i < 12; i++)
+        {
+            string said = Questions.SuitorSays(w, new Courtship { Id = "t_suit_" + i, SuitorId = suitor.Id, TargetId = daughter.Id, Incoming = true, Since = w.Turn }, me, suitor, daughter, false);
+            if (!said.Contains("comes to your door")) continue;
+            doors++; Assert.Contains($"” {head.Name} says", said); Assert.DoesNotContain("” Livia says", said);
+        }
+        Assert.True(doors > 0); head.Name = was;
         var ward = Person(w, other, "t_ward", "male", 12);
         string asks = Questions.DoorSays(w, me, ward, other, true, "ward");
         Assert.Contains("as a ward", asks); Assert.Contains("is 12", asks); Assert.Contains("\u201c", asks); Plain(asks);

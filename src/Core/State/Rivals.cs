@@ -36,6 +36,9 @@ public sealed class SlightDealt
     [JsonPropertyName("d")] public string Deed { get; set; } = "";
     /// <summary>"" while it waits; then the answer given ("kind", "senate", "gift", "let") or "lapsed".</summary>
     [JsonPropertyName("a")] public string Answer { get; set; } = "";
+    /// <summary>The year the head answered it; 0 while it waits or when it lapsed. One slight is asked a year, so another waits no longer
+    /// once one is answered (the playthrough, a new man's year 3: three slights were asked one after another).</summary>
+    [JsonPropertyName("n")] public int AnsweredIn { get; set; }
 }
 
 /// <summary>

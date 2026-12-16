@@ -453,7 +453,7 @@ public static partial class YearMoments
                     h.Id, YearInBrief.War, "warn", c.How == "ceded" ? $"{c.Name} was given up to {foeName} at the peace." : $"{c.Name} is lost: {foeName} has taken it.", WarLedger.Target));
             else if (h.IsPlanet && c.Name != h.Name)
                 list.Add(new Moment(SeatLost, "seat_lost:" + h.Id + ":" + c.Name, ProvinceLost, "Seat lost", $"{c.Name} is lost",
-                    $"Your house had no fleet left to keep {c.Name}, its seat on {h.Name}, and {foeName} has taken it.", "Bear it", "castle",
+                    $"Your house had no fleet to keep {c.Name}, its seat on {h.Name}, and {foeName} has taken it.", "Bear it", "castle",
                     Lead(foeHead, "head of " + foeName), new[] { new MomentFace(head.Id, "you") }, c.ToId,
                     h.Id, YearInBrief.Works, "warn", $"{c.Name} is lost: {foeName} has taken it.", "galaxy:" + h.SystemId));
         }

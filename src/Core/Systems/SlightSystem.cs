@@ -9,7 +9,7 @@ namespace Praetoria.Core.Systems;
 /// question of the year: answered in kind, laid before the Senate, answered with a gift that shames, or let go. Each is read by the rest of
 /// the Reach: the heads who think well of the slighter, and those who think ill of them, each think a little better or worse of the head for
 /// it, and the one slighted, where it was not the head, thinks better of the head who stood up for them and worse of one who let it pass.
-/// One slight is asked a year, the head's own first; the rest go by unanswered, as they always did.
+/// One slight is asked a year, the head's own first, and none more once it is answered; the rest go by unanswered, as they always did.
 /// </summary>
 public static class SlightSystem
 {
@@ -163,8 +163,11 @@ public static class SlightSystem
         };
         if (fr != 0) foreach (var f in friends) RegardBook.Move(w, f.Id, me.Id, fr, RegardBook.Answered, by.Id, said);
         if (fo != 0) foreach (var f in foes) RegardBook.Move(w, f.Id, me.Id, fo, RegardBook.Answered, by.Id, said);
-        s.Answer = how;
+        s.Answer = how; s.AnsweredIn = w.Turn;
     }
+
+    /// <summary>Whether the head has answered a slight this year: then no other is asked until the next.</summary>
+    public static bool AnsweredThisYear(World w) => w.SlightsDealt.Any(s => s.AnsweredIn == w.Turn && s.Answer.Length > 0 && s.Answer != Lapsed);
 
     /// <summary>What the rest of the Reach makes of an answer, in a sentence for the question ("Two heads who think well of Lucan Corwin will
     /// think 3 the worse of you; one who thinks ill of him, 3 the better.").</summary>

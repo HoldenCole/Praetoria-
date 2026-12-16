@@ -243,7 +243,7 @@ public static class Questions
     // ---------------- a slight from another house, answered (docs/ALIVE_PLAN.md, item 1, "Answering a rival") ----------------
     private static void Slights(World w, CommandContext ctx, Character me, House house, List<Question> list)
     {
-        if (SlightSystem.Waiting(w).FirstOrDefault() is not { } sl || w.Char(sl.ById) is not { } by || w.Char(sl.ToId) is not { } to || w.House(by.HouseId) is not { } bh) return;
+        if (SlightSystem.AnsweredThisYear(w) || SlightSystem.Waiting(w).FirstOrDefault() is not { } sl || w.Char(sl.ById) is not { } by || w.Char(sl.ToId) is not { } to || w.House(by.HouseId) is not { } bh) return;
         bool family = to.Id != me.Id; string him = Pronoun.Him(by), first = by.Name.Split(' ')[0];
         AnswerSlightCommand Do(string how) => new(me.Id, by.Id, to.Id, how);
         var kind = Do(SlightSystem.InKind); var senate = Do(SlightSystem.Senate); var gift = Do(SlightSystem.Gift); var let = Do(SlightSystem.Let);
@@ -256,7 +256,8 @@ public static class Questions
             Title = family ? $"A Slight to {to.Name}" : $"A Slight from {by.Name}",
             Body = SlightSystem.Yours(w, sl.Deed) + "\n" + SlightTold(w, me, by, to, sl),
             Facts = $"{by.Name} of {bh.Name}{(Ties.Closest(w, me, by) is { Length: > 0 } t ? ", " + t + "," : "")} thinks {Counted.Figure(Opinion.Of(w, by, me))} of you. "
-                + (friends.Count + foes.Count == 0 ? $"No other head of a house is much for {him} or against {him}, and few will care how you answer." : $"{Up(Counted.Word(friends.Count))} {(friends.Count == 1 ? "head of a house thinks" : "heads of houses think")} well of {him}, and {Counted.Word(foes.Count)} ill."),
+                + (friends.Count + foes.Count == 0 ? $"No other head of a house is much for {him} or against {him}, and few will care how you answer." : friends.Count == 0 ? $"No head of a house thinks well of {him}, and {Counted.Word(foes.Count)} {(foes.Count == 1 ? "thinks" : "think")} ill of {him}."
+                    : $"{Up(Counted.Word(friends.Count))} {(friends.Count == 1 ? "head of a house thinks" : "heads of houses think")} well of {him}, and {(foes.Count == 0 ? "none" : Counted.Word(foes.Count))} ill."),
             Lapse = $"Left unanswered by the end of {YearSays(sl.Turn + 1, w.Turn)}, it is let go, and {first} has the last word.",
             Cast = Roles(("rival", by.Id), ("slighted", family ? to.Id : null)), Go = "person:" + by.Id, GoSays = "See " + by.Name,
             Answers = new[]
@@ -593,10 +594,13 @@ public static class Questions
         var head = sh != null ? Economy.HeadOf(w, sh) : null; string kinFirst = First(kin);
         uint h = 2166136261; foreach (char ch in s.Id) h = (h ^ ch) * 16777619;
         int telling = head != null && head.Id != suitor.Id ? (int)(h % 3) : (int)(h % 2) + 1;
+        // the head who speaks is named in full where the first name is the suitor's or the one asked for (the playthrough: "“Orrin talks of
+        // Livia more than is quite proper,” Livia says", House Harker's head and your sister both Livia)
+        string speaker = head == null ? "" : head.Name.Split(' ')[0] is var hf && (hf == first || hf == kinFirst) ? head.Name : hf;
         return telling switch
         {
             0 => $"{head!.Name} of {house} comes to your door in person, which a head of house does not do for small things, and asks for {whose} for {(tie.Length > 0 ? named : suitor.Name + ",")} who is {suitor.Age}. "
-                 + (you ? $"“{first} has asked for nobody else,” {head.Name.Split(' ')[0]} says, “and I would like an answer I can take home.” " : $"“{first} talks of {kinFirst} more than is quite proper,” {head.Name.Split(' ')[0]} says. “We would like to make it proper.” ")
+                 + (you ? $"“{first} has asked for nobody else,” {speaker} says, “and I would like an answer I can take home.” " : $"“{first} talks of {kinFirst} more than is quite proper,” {speaker} says. “We would like to make it proper.” ")
                  + standing,
             1 => $"A letter comes under {Counted.Whose(house)} seal, in {Pronoun.His(suitor)} own hand: {named} asks for {whose}. "
                  + (you ? "“I am told I should not write this myself,” it says. “I am writing it anyway.” " : $"“I know it is you I must ask, and not {kinFirst},” it says. “So I am asking.” ")

@@ -285,4 +285,14 @@ public class MoneyQolTests
         // a save from before the parts were kept says nothing of them
         w.WorldCounters["year_last:stage:kept"] = 0; Assert.Empty(TurnStages.Besides(w, acc.Besides));
     }
+
+    [Fact]
+    public void The_lines_of_a_turn_besides_are_joined_as_one_sentence_a_name_kept_as_it_is()
+    {
+        // "The year's turn besides: The fleets cost more than foretold −100; The standing ledger ..." read as capitals in mid-sentence (the playthrough, year IV)
+        Assert.Equal("the fleets cost more than foretold", YearInBrief.InSentence("The fleets cost more than foretold"));
+        Assert.Equal("everything else at the turn", YearInBrief.InSentence(TurnStages.RestSays));
+        Assert.Equal("House Corwin's tribute", YearInBrief.InSentence("House Corwin's tribute"));
+        Assert.Equal("", YearInBrief.InSentence(""));
+    }
 }

@@ -747,7 +747,7 @@ public static class MomentWords
             // terms are said as terms, with the house that paid them, and a ruling overturned as overturned: one story of a suit wherever it
             // is told (the persona loop, round 3: terms House Harrow paid were said as "House Harrow won")
             if (LadderSystem.OnTerms(j))
-                return courtBefore != int.MaxValue ? $"Before this, {lost.Name} paid {won.Name} terms in court, in year {j.Turn}." : $"{lost.Name} paid {won.Name} terms when they last met in court, in year {j.Turn}.";   // each named once
+                return courtBefore != int.MaxValue ? $"Before this, in year {j.Turn}, {lost.Name} came to terms in court and paid {won.Name}." : $"When they last met in court, in year {j.Turn}, {lost.Name} came to terms and paid {won.Name}.";   // each named once
             string over = j.Overturned > 0 ? $", until the ruling was overturned on appeal in year {j.Overturned}" : "";
             return courtBefore != int.MaxValue ? $"Before this, {won.Name} had the better of {lost.Name} in court, in year {j.Turn}{over}." : $"{won.Name} had the better of {lost.Name} when they last met in court, in year {j.Turn}{over}.";
         }

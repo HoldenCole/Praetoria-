@@ -190,6 +190,10 @@ public static partial class YearInBrief
     }
 
     /// <summary>A part of the accounts as it is written: credits to the single credit, a good as its count, with its sign and the true minus.</summary>
+    /// <summary>A line's label inside a sentence of lines, joined by semicolons: "the fleets cost more than foretold", where the list shows
+    /// "The fleets cost more than foretold"; a label that opens on a name keeps it ("House Corwin's tribute").</summary>
+    public static string InSentence(string what) => what.Length > 0 && what.Split(' ', 2)[0] is "The" or "Everything" or "Your" or "What" or "A" or "An"
+        ? char.ToLowerInvariant(what[0]) + what[1..] : what;
     public static string SaysBy(string resource, long by) => (by > 0 ? "+" : by < 0 ? "−" : "") + Figure(resource, Math.Abs(by));
     /// <summary>A stock as it is written in the accounts: credits to the single credit, the true minus below nought.</summary>
     public static string SaysAt(string resource, long at) => (at < 0 ? "−" : "") + Figure(resource, Math.Abs(at));
