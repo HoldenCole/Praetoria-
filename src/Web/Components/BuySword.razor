@@ -27,7 +27,7 @@
                         <div class="peace-term @(no == null ? "" : "off")" data-sword="@h.Id">
                             <Plate Label="@($"Pay {h.Name}")" Small="true" Icon="treasury_pool" CostIcon="treasury_pool" CostText="@Money.Show(Subsidy.Price(w, h.Id))" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="false"
                                    Tip="@(no == null ? says : "")" OnClick="@(() => G.AskDo($"Pay {ally.Name} to make war on {enemy.Name}?", says, "Pay it", cmd))" />
-                            <span class="pt-what @(no == null ? "" : "ui-need")">@(no == null ? $"{Counted.Hulls(FleetSystem.StrengthOf(w, h.Id))}; its head thinks {Counted.Signed(Opinion.HouseOfYou(w, h))} of you." : Cap(no) + ".")</span>
+                            <span class="pt-what @(no == null ? "" : "ui-need")">@if (no == null) {@($"{Counted.Hulls(FleetSystem.StrengthOf(w, h.Id))}; its head thinks ")<RegardFig OfHouse="ally" />@(" of you.")} else {@(Cap(no) + ".")}</span>
                         </div>
                     }
                     @if (swords.Count > Shown) { <div class="bs-lead">And @Counted.Of(swords.Count - Shown, "house") more with fewer hulls.</div> }
