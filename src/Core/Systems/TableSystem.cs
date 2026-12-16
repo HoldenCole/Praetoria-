@@ -24,7 +24,7 @@ public static class TableSystem
     public const string WarOnTheirs = "table_war_on_their_house", PromiseBroken = "table_promise_broken", PromiseKept = "table_promise_kept",
         TheirsFell = "table_their_house_fell", WeTookTheirLast = "table_we_took_their_last_world", ParentDied = "table_parent_died",
         SiblingWed = "table_sibling_wed", MatchNeverMade = "table_match_never_made", ChildDied = "table_child_died", WarBegun = "table_war_begun",
-        Cold = "table_cold", Warm = "table_warm";
+        Cold = "table_cold", Warm = "table_warm", OurBlood = "table_our_blood";
     /// <summary>The regard of the head at or below which one of the household comes to have it out, and the years before they come again; and
     /// the regard at or above which one comes, once in a life, to say they stand by the head (docs/ALIVE_PLAN.md, item 1: "a relationship is
     /// one number"; here the number steps out as the person).</summary>
@@ -126,6 +126,17 @@ public static class TableSystem
             list.Add(new Scene(ourDoing ? WeTookTheirLast : TheirsFell, c.Id, taker, "", "table_fell:" + home));
         }
 
+        // blood shed by the house in the family the speaker was born to, this year or as it turned: one of theirs killed by one of ours, in
+        // battle, by a knife or in a duel (FeudSystem.Blood). The head of that house now is named in it.
+        foreach (var feud in w.Feuds.Where(f => f.OwingId == ours.Id && f.Since >= w.Turn - 1).OrderBy(f => f.Since).ThenBy(f => f.Id, StringComparer.Ordinal))
+        {
+            if (w.Char(feud.VictimId) is not { Alive: false } dead || w.House(feud.WrongedId) is not { } wronged || Economy.HeadOf(w, wronged) is not { Alive: true } theirs) continue;
+            var speaker = FromElsewhere(w, head).FirstOrDefault(c => HomeId(w, head, c) == wronged.Id && !c.Flags.Contains("table_blood:" + feud.Id) && c.Id != theirs.Id);
+            if (speaker == null) continue;
+            list.Add(new Scene(OurBlood, speaker.Id, theirs.Id, dead.Id, "table_blood:" + feud.Id));
+            break;
+        }
+
         // a parent of one taken in, dead this year or as it turned
         foreach (var c in FromElsewhere(w, head, WardAge).Where(HouseholdSystem.IsFound))
             foreach (var pid in new[] { c.FatherId, c.MotherId }.Where(x => x.Length > 0))
@@ -173,7 +184,7 @@ public static class TableSystem
 
     /// <summary>The order the scenes are offered in, the most pressing first: a child's death before anything, then the promises come due,
     /// the wars, the falls and the deaths far away, and the weddings last.</summary>
-    private static readonly string[] Order = { ChildDied, PromiseBroken, PromiseKept, WarOnTheirs, WeTookTheirLast, TheirsFell, ParentDied, WarBegun, MatchNeverMade, SiblingWed, Cold, Warm };
+    private static readonly string[] Order = { ChildDied, OurBlood, PromiseBroken, PromiseKept, WarOnTheirs, WeTookTheirLast, TheirsFell, ParentDied, WarBegun, MatchNeverMade, SiblingWed, Cold, Warm };
 
     /// <summary>Raise the flags a scene is drawn by: the world flag, the speaker and the one it is about, the dead it speaks of.</summary>
     public static void Raise(World w, Scene s)

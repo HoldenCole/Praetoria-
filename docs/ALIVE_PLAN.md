@@ -35,7 +35,8 @@ Built second (2026-12-16): answering a rival (docs/LIFE.md, "Answering a slight"
 in the house, by one of another house is a question of the next year, with four answers, each read by the heads who think well or ill
 of the slighter. Slights now know what has happened (a wound, a war lost or won, a wedding, a birth, a death, a war between the
 two houses), from twenty new lines. The wants that were never asked now are (docs/AMBITIONS.md, "Wants that are asked"): leave to
-court someone, a season at home with the spouse, a word for a step in their service. Still to do under this item: the spouse who counts.
+court someone, a season at home with the spouse, a word for a step in their service. And the spouse counts where the persona found
+it did not: blood the house sheds in the spouse's family moves the spouse, and brings them to the table ("Blood between your houses").
 
 ## 2. A Senate that pushes back
 

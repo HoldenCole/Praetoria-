@@ -115,6 +115,10 @@ public static class FeudSystem
         blamed?.Flags.Add(BlamedChar);
         foreach (var kin in w.LivingCharacters().Where(c => c.HouseId == wronged.Id && c.Id != victim.Id).ToList())
         { Regard(w, kin, blamed, KinRegard); if (Economy.HeadOf(w, owing) is { } theirs && theirs.Id != blamed?.Id) Regard(w, kin, theirs, HeadRegard); }
+        // and those born to it who live elsewhere now, a spouse married out among them, by half (the persona playtest, round 5: a husband
+        // whose regard "never moved when I made war on his birth house or killed its head")
+        foreach (var born in w.LivingCharacters().Where(c => c.BornHouseId == wronged.Id && c.HouseId != wronged.Id && c.Id != victim.Id).ToList())
+        { Regard(w, born, blamed, KinRegard / 2); if (Economy.HeadOf(w, owing) is { } theirs && theirs.Id != blamed?.Id) Regard(w, born, theirs, HeadRegard / 2); }
         w.Log($"There is blood between {wronged.Name} and {owing.Name}: {victim.Name} is dead{(blamed != null ? $", and {wronged.Name} holds {blamed.Name} to blame" : "")}.");
         if (Mine(w, wronged.Id)) { Mark(w, BegunFlag); w.WorldFlags.Add(OwedToUsFlag); }
         if (Mine(w, owing.Id)) { Mark(w, BegunFlag); w.WorldFlags.Add(WeOweFlag); }

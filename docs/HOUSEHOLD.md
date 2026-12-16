@@ -643,6 +643,10 @@ of them are written into the speaker's life.
   Vane"). Hear them out, make amends, or remind them who is head. Not again for eight years from the same person.
 - **One who stands by you.** One whose regard has risen to 60 comes, once in a life, to say they are with the head whatever comes, and
   why. Say it back, ask them to carry more, or thank them formally.
+- **Blood between your houses.** One of the house the speaker was born to has been killed by one of this house, in battle, by a knife
+  or in a duel. The speaker already thinks the worse of the one held to blame, by half what that house's own people do (FeudSystem);
+  now they come with the letter in their hand. Say it was war and you would do it again, sit with them and say you are sorry, or write
+  to the head of their house in your own hand with a gift for the funeral. It comes after the empty chair and before any other scene.
 
 A regard gone cold, or grown warm, is spoken of at most once in three years across the house, so a disliked head is not had it out
 with by a different one of the house every year. A promise dies with the head who made it.

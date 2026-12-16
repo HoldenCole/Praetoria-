@@ -138,6 +138,21 @@
         "ask_them_to_carry_more": "Ask {speaker.first} to carry more of the house's weight.",
         "thank_them_formally": "Thank {speaker.him} formally, as the head of a house thanks one of it."
       }
+    },
+    {
+      "id": "blood_between_your_houses",
+      "title": "Blood Between Your Houses",
+      "body": "{dead.name} is dead, and it was your house that did it. {speaker.Who} heard it from a servant before anyone thought to tell {speaker.him}, and has come to find you with the letter still in {speaker.his} hand. “I was born in that house,” {speaker.first} says. “I would like to hear you say what it was.”",
+      "choices": {
+        "it_was_war": "“It was war. I will not pretend to be sorry, and I would do it again.”",
+        "sit_with_them": "Put the year's business aside, sit with {speaker.first}, and say you are sorry for it.",
+        "write_to_their_house": "Write to {kin_head.name} in your own hand, and send a gift for the funeral."
+      },
+      "versions": [
+        {
+          "body": "The news of {dead.name} came with the morning dispatches. {speaker.Who}, born to {speaker.home}, has read it twice and laid it face down on the table between you. “You knew of {dead.him},” {speaker.first} says. “I knew {dead.him}. Tell me how it was done, and whether you would do it again.”"
+        }
+      ]
     }
   ]
 }

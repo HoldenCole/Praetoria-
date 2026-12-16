@@ -72,6 +72,27 @@ public class TableTests
         Assert.DoesNotContain(TableSystem.Scenes(w), s => s.Flag == TableSystem.WarOnTheirs && s.SpeakerId == spouse.Id);
     }
 
+    [Fact]
+    public void Blood_shed_by_the_house_in_the_spouses_family_moves_the_spouse_and_brings_them_to_the_table()
+    {
+        var tc = Start(); var w = tc.World; var me = w.Protagonist!; var (spouse, home) = Spouse(w, me);
+        tc.EndTurn();
+        var theirs = Economy.HeadOf(w, home)!;
+        var victim = Person(w, "blood_victim", home, 40, "male");
+        int before = Regard(w, spouse, me);
+        FeudSystem.Blood(w, victim, me.HouseId, me.Id, "battle"); DynastySystem.Die(w, victim.Id, "in battle");
+        // the spouse, born to the house, thinks the worse of the head who is held to blame, by half what its own people do
+        Assert.Equal(FeudSystem.KinRegard / 2, Regard(w, spouse, me) - before);
+        var reports = tc.BeginTurn();
+        var scene = Table(reports, "blood_between_your_houses");
+        Assert.NotNull(scene);
+        Assert.Equal(spouse.Id, scene!.Fired.Binding.All["speaker"]);
+        Assert.Equal(victim.Id, scene.Fired.Binding.All["dead"]);
+        Assert.Equal(theirs.Id, scene.Fired.Binding.All["kin_head"]);
+        tc.Resolve(scene, "sit_with_them");
+        Assert.DoesNotContain(TableSystem.Scenes(w), s => s.Flag == TableSystem.OurBlood);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
