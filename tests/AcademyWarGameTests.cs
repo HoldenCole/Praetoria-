@@ -119,6 +119,11 @@ public class AcademyWarGameTests
                 Assert.Contains(w.History, h => h.Text.Contains("The war game is the Red side's"));
             }
             Assert.False(w.InAcademy);
+            // the passing-out card tells it, the score in words
+            var view = AcademyProjection.WarGame(w)!; string red = w.Char(g.RedLeader)!.Name;
+            string score = $"{(Math.Max(g.BlueWins, g.RedWins) == 2 ? "two engagements" : "")} to {(Math.Min(g.BlueWins, g.RedWins) == 0 ? "none" : "one")}";
+            Assert.Equal($"In the war game you commanded the Blue side against {red} and {g.Result}, {score}.", view.Told);
+            Assert.DoesNotMatch(@"\d engagement", view.Lede);
         }
     }
 
@@ -175,5 +180,19 @@ public class AcademyWarGameTests
         Assert.Equal(before + expect, a.Marks[subject.Id]);
         Assert.Contains(w.History, h => h.Text.Contains("drills the Blue side"));
         Assert.NotEqual("", a.Game!.Second);   // the umpires name a second where the cadet named none
+    }
+    [Fact]
+    public void The_friends_the_passing_out_card_names_are_the_games_own_friends_of_record_and_by_regard()
+    {
+        var (w, tc) = Start("the_academy", 2); Term(tc);
+        var a = w.Academy!; var p = w.Protagonist!;
+        var cohort = a.Cohort.Select(id => w.Char(id)!).Where(c => c.Alive).Take(3).ToList();
+        foreach (var c in a.Cohort.Select(id => w.Char(id)!)) { p.Life?.Friends.Remove(c.Id); var r = w.GetRelationship(c.Id, p.Id); if (r != null) r.Disposition = 0; }
+        (p.Life ??= new Life()).Friends[cohort[0].Id] = 0;                                   // a friend of record, whatever the number
+        RegardBook.Move(w, cohort[1].Id, p.Id, Regard.Friend + 5, RegardBook.Academy, deed: "Stood by me.");   // a friend by the whole of the regard
+        var friends = AcademyProjection.Build(tc, Content).Friends;
+        Assert.Contains(friends, f => f.StartsWith(cohort[0].Name + " of "));
+        Assert.Contains(friends, f => f.StartsWith(cohort[1].Name + " of "));
+        Assert.DoesNotContain(friends, f => f.StartsWith(cohort[2].Name + " of "));
     }
 }

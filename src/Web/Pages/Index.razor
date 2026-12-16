@@ -300,6 +300,7 @@ else
             <Box BoxClass="epilogue-box" Glyph="laurels" Kicker="@($"Passing out · age {Counted.Word(G.World!.Protagonist?.Age ?? AcademySystem.EntryAge + 1)}")" Title="@($"{AcademySystem.Ordinal(grad.Place)} of {grad.Of}")" Width="min(46rem, calc(100vw - 2rem))">
                 <ChildContent>
                     <p class="epi-text">@G.World!.Protagonist!.Name passes out of @grad.SchoolName @(grad.Place == 1 ? "first of the year" : grad.Place <= Math.Max(1, grad.Of / 3) ? "with honours" : "in the body of the year") and is commissioned @grad.RankName in @grad.ServiceName.</p>
+                    @if (grad.WarGame is { Told.Length: > 0 } wgTold) { <p class="epi-text" data-war-game-told>@wgTold.Told</p> }
                     @if (grad.Friends.Count > 0) { <p class="epi-text">Friends made: @string.Join(", ", grad.Friends).</p> }
                     @if (grad.Rivals.Count > 0) { <p class="epi-text">And those who will remember you otherwise: @string.Join(", ", grad.Rivals).</p> }
                     @if (grad.Reports.LastOrDefault() is { } lastTerm) { <TermCard Card="lastTerm" Last="true" /> }

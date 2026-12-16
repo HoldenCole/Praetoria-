@@ -113,8 +113,12 @@ me* (`SetTutorialCommand`; the browser remembers a previous graduation and offer
   election falls, the offices, the law of the Reach, wars, the nations beyond), the seven houses that matter by seats,
   and the cadet's own house. The year's order of merit shows who is in the cohort and what each thinks of you.
 
-The screen has no rail and no world screens. It closes with a passing-out card: place, service, friends made, and
-those who will remember you otherwise. A player who took the full course is not shown the old primer.
+The screen has no rail and no world screens. It closes with a passing-out card: place, service, the war game in a sentence (the
+Republic's, "In the war game you commanded the Blue side against Lucan Corwin and won, two engagements to none."), friends made, and
+those who will remember you otherwise. Friends made are counted as the rest of the game counts them: a friend of record (the event
+card's "your friend"), a sworn bond, or one whose whole regard thinks you a friend (30 or more), as the rivals are those whose regard
+is 15 or more against you. Before, the friends were read off the bare relationship number at 25, so two cadets the cards called
+"your friend" went unnamed. A player who took the full course is not shown the old primer.
 
 ## The report card
 

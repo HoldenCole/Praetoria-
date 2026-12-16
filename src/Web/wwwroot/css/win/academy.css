@@ -247,7 +247,10 @@
 .ac-wg-cadet { width: 100%; min-height: 1.8rem; padding: 0; margin: 0; border: 0; background: none; text-align: left; font: 500 .9333rem/1.2 var(--f-ui); color: var(--ink); cursor: default; }
 .ac-wg-cadet.pick { cursor: pointer; } .ac-wg-cadet.pick:hover { background: linear-gradient(90deg, rgba(201,162,74,.12), rgba(255,255,255,.02)); }
 .ac-wg-cadet .sw { width: .5333rem; height: .5333rem; border-radius: 50%; }
-.ac-wg-cadet .nm { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ac-wg-cadet em { font-style: normal; color: var(--brass-hi); }
+/* the name on its own line, and the commander's and the second's part under it, so neither is cut short */
+.ac-wg-cadet .nm { min-width: 0; display: flex; flex-direction: column; padding: .15rem 0; }
+.ac-wg-cadet .nm b { font-weight: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ac-wg-cadet em { font: italic 400 .8rem/1.15 var(--f-ui); color: var(--brass-hi); }
 .ac-wg-cadet.lead .nm { font-weight: 600; } .ac-wg-cadet .n { justify-self: center; font-variant-numeric: tabular-nums; color: var(--ink-dim); }
 .ac-wg-prep, .ac-wg-order { grid-template-columns: 1.6rem minmax(0, 1fr) auto; }
 .ac-wg-prep .nm .k { white-space: normal; text-transform: none; }

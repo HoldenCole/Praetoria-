@@ -44,7 +44,11 @@ public sealed record WarGameRoundLine(int N, string Text, bool Won);
 public sealed record WarGamePrepLine(string Prep, string Name, string Says, bool Chosen);
 /// <summary>The Republic's war game as the Academy screen shows it (docs/ACADEMY.md, "The war game").</summary>
 public sealed record WarGameView(string Lede, string RedName, string HabitSays, IReadOnlyList<WarGameCadet> Blue, IReadOnlyList<WarGameCadet> Red,
-    bool CanName, bool CanPrepare, IReadOnlyList<WarGamePrepLine> Preps, int Next, IReadOnlyList<WarGameOrderLine> Orders, IReadOnlyList<WarGameRoundLine> Rounds, string Result, int BlueWins, int RedWins);
+    bool CanName, bool CanPrepare, IReadOnlyList<WarGamePrepLine> Preps, int Next, IReadOnlyList<WarGameOrderLine> Orders, IReadOnlyList<WarGameRoundLine> Rounds, string Result, int BlueWins, int RedWins)
+{
+    /// <summary>The war game in a sentence for the passing-out card, once it is decided; "" before.</summary>
+    public string Told { get; init; } = "";
+}
 
 public static class AcademyProjection
 {
@@ -89,13 +93,18 @@ public static class AcademyProjection
             new(AcademySystem.ReadPlan, "Have their plan read", $"The Red orders known in every engagement. The umpires hear of it {chance} times in the hundred, less the more you know of intrigue; then it costs {-AcademySystem.CaughtStanding} standing and {redName}'s regard, and the Red side draws a new plan.", g.Prep == AcademySystem.ReadPlan),
             new("", "Leave it to the table", "Nothing gained, and nothing risked.", g.Prep == ""),
         };
-        string score = $"{Math.Max(g.BlueWins, g.RedWins)} engagements to {Math.Min(g.BlueWins, g.RedWins)}";
+        string Engagements(int n) => n == 0 ? "none" : Counted.Word(n);
+        string score = $"{Counted.Word(Math.Max(g.BlueWins, g.RedWins))} {(Math.Max(g.BlueWins, g.RedWins) == 1 ? "engagement" : "engagements")} to {Engagements(Math.Min(g.BlueWins, g.RedWins))}";
         string lede = g.Over ? (g.Result == "won" ? $"The Blue side won the war game, {score}. The year will remember that you commanded it." : $"The Red side won the war game, {score}. {redName} will be remembered for it.")
             : a.Term < AcademySystem.GameFoughtTerm ? $"Fought in the third term, the best of three engagements. You command the Blue side and {redName} of {w.House(red?.HouseId ?? "")?.Name} the Red. Name your second and prepare the side this term."
             : next == 1 ? $"The great table in the tactical hall: two fleets of brass counters on a field of painted lanes, umpires with long rulers and a rule book as thick as a fist, and the whole year in the gallery. “Nobody is hurt here,” the chief umpire says. “You may lose your marks, or your pride. Do try to keep one of them.” The first engagement waits for your order."
             : next > 0 ? $"The {AcademySystem.Nth(next)} engagement waits for your order. The Blue side has won {g.BlueWins}, the Red {g.RedWins}."
             : $"One engagement each: the third is fought next term.";
-        return new WarGameView(lede, redName, habitSays, blue, redSide, a.Active && g.Rounds.Count == 0, a.Active && a.Term == AcademySystem.GameDrawnTerm && !g.Readied, preps, next, orders, rounds, g.Result, g.BlueWins, g.RedWins);
+        // the war game told as the cadet passes out (the passing-out card): who commanded, who won, and by how much
+        string told = !g.Over ? "" : g.Result == "won"
+            ? $"In the war game you commanded the Blue side against {redName} and won, {score}."
+            : $"In the war game you commanded the Blue side against {redName} and lost, {score}.";
+        return new WarGameView(lede, redName, habitSays, blue, redSide, a.Active && g.Rounds.Count == 0, a.Active && a.Term == AcademySystem.GameDrawnTerm && !g.Readied, preps, next, orders, rounds, g.Result, g.BlueWins, g.RedWins) { Told = told };
     }
 
     public static AcademyModel? Build(TurnController tc, ContentDatabase content)
@@ -184,7 +193,10 @@ public static class AcademyProjection
             cat.Subjects.Where(s => s.Track == t).Sum(s => a.Marks.GetValueOrDefault(s.Id)), t == recommended, a.Service == t)).ToList();
 
         var instructor = w.Char(a.InstructorId); var ih = instructor != null ? w.House(instructor.HouseId) : null;
-        var friends = a.Cohort.Select(id => w.Char(id)).Where(c => c is { Alive: true } && (w.GetRelationship(c.Id, p.Id) is { } r) && (r.Bond == BondType.Sworn || r.Disposition >= 25)).Select(c => $"{c!.Name} of {w.House(c.HouseId)?.Name}").ToList();
+        // friends on the scale the rest of the game reads (the event card's "your friend", the rivals below): a friend of record, a sworn
+        // bond, or one who thinks you a friend by the whole of their regard
+        var friends = a.Cohort.Select(id => w.Char(id)).Where(c => c is { Alive: true } && (p.Life?.Friends.ContainsKey(c.Id) == true || w.GetRelationship(c.Id, p.Id)?.Bond == BondType.Sworn
+            || Opinion.Of(w, c.Id, p.Id) >= Regard.Friend)).Select(c => $"{c!.Name} of {w.House(c.HouseId)?.Name}").ToList();
         var rivals = a.Cohort.Select(id => w.Char(id)).Where(c => c is { Alive: true } && Opinion.Of(w, c.Id, p.Id) <= -15).Select(c => $"{c!.Name} of {w.House(c.HouseId)?.Name}").ToList();
         int term = Math.Clamp(a.Term, 1, Math.Max(1, a.Terms));
         return new AcademyModel(reg.Name, a.Register, reg.Blurb, a.Term, a.Terms, term - 1 < reg.Terms.Count ? reg.Terms[term - 1] : $"Term {term}", w.Counter(AcademySystem.StandingKey), myScore,

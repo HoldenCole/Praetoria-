@@ -128,7 +128,9 @@ The political player rated it 3/10, the Paradox veteran 6/10 "to read and almost
 
 - Enemy fleets and fronts drawn zoomed out; sieges and battles marked where they stand. Built in part: a rival seen under way is
   drawn under way, its course dashed, red at war (docs/GALAXY.md, "A rival seen under way"), and a house at war with yours keeps
-  its fleets on the chart from far off (docs/GALAXY.md, "The chart at three distances").
+  its fleets on the chart from far off (docs/GALAXY.md, "The chart at three distances"). Sieges carry their clock on the star, and
+  the year's battles and worlds taken leave a sign beside it until the next year turns, from far off too (docs/GALAXY.md, "The year
+  played back").
 - The house's domain visible: its worlds grown, its works standing. Built in part: the Prosperity overlay, and a rival's world
   says what stands between the houses (docs/GALAXY.md).
 - The ties between the houses on the borders (the map audit, K7). Built: the Diplomacy overlay colours a client, a patron and a

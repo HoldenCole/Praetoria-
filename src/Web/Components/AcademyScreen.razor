@@ -137,7 +137,7 @@
                                         string tip = $"{x.Name} of {x.HouseName}: tactics {x.Tactics}, leadership {x.Leadership}, intrigue {x.Intrigue}" + (pick ? $"\nClick to name {x.Name} your second: {x.Name}'s skill counts with yours in every engagement, and {x.Name} will remember standing second." : "");
                                         <button class="ac-wg-cadet @(x.Leader ? "lead" : "") @(x.Second ? "second" : "") @(pick ? "pick" : "")" aria-disabled="@(pick ? "false" : "true")" title="@tip" @onclick="() => { if (pick) G.Execute(new WarGameSecondCommand(pid, x.Id)); }">
                                             <i class="sw" style="background:@x.Accent"></i>
-                                            <span class="nm">@x.Name<em>@(x.Leader ? " · commands" : x.Second ? " · second" : "")</em></span>
+                                            <span class="nm"><b>@x.Name</b>@if (x.Leader || x.Second) { <em>@(x.Leader ? "commands" : "second")</em> }</span>
                                             <span class="n">@x.Tactics</span><span class="n">@x.Leadership</span><span class="n">@x.Intrigue</span>
                                         </button>
                                     }
