@@ -217,6 +217,29 @@ public sealed class NpcAi
 
     /// <summary>A fleet held where it lies by a greater errand: laying a siege (round 2, H-06: a siege is not given up for a menace or a
     /// strike elsewhere), or holding the capital's orbit for the Senate in a civil war (H-17).</summary>
+    /// <summary>The regard below which a house that outguns the player declares war on it: −60, sooner on a harder difficulty.</summary>
+    public static int WarAppetite(World world) => (int)Math.Round(-60 / Math.Max(0.25, world.Difficulty));
+    /// <summary>How near to that regard a house is said to be near to war (<see cref="WarNear"/>).</summary>
+    public const int WarNearBy = 15;
+    /// <summary>A warning that a war is coming (docs/ALIVE_PLAN.md, item 3; the persona playtest, round 5: "the war came out of nowhere"):
+    /// a house of the Reach at peace with the player that would declare war on it by the rule the houses keep (its head's regard below
+    /// <see cref="WarAppetite"/>, more hulls in commission than the player's, no truce that binds it past this year), or is within
+    /// <see cref="WarNearBy"/> of it. Its head, the head's regard, where war comes, and the hulls on each side; null where it is not near.</summary>
+    public static (Character head, int regard, int at, int theirs, int ours)? WarNear(World w, House h)
+    {
+        if (w.Protagonist is not { Alive: true } me || w.House(me.HouseId) is not { } mine || h.Id == mine.Id || World.Outsider(h.Id) || !PolitySystem.InReach(w, h.Id) || w.AtWar(h.Id, mine.Id)) return null;
+        if (Economy.HeadOf(w, h) is not { Alive: true } head) return null;
+        int regard = w.GetRelationship(head.Id, me.Id)?.Disposition ?? 0, at = WarAppetite(w);
+        int theirs = FleetSystem.StrengthOf(w, h.Id), ours = FleetSystem.StrengthOf(w, mine.Id);
+        if (regard >= at + WarNearBy || theirs <= ours || FleetSystem.Spent(w, mine.Id)) return null;
+        if (FleetSystem.TruceBinds(w, h.Id, mine.Id) && FleetSystem.Truce(w, h.Id, mine.Id)!.TruceUntil > w.Turn) return null;
+        return (head, regard, at, theirs, ours);
+    }
+    /// <summary>The warning in a line: "House Corwin is near to war with you: Lucan Corwin thinks −52 of you, a house goes to war below
+    /// −60, and it has 12 hulls to your 4".</summary>
+    public static string WarNearSays(World w, House h, (Character head, int regard, int at, int theirs, int ours) n) =>
+        $"{h.Name} is {(n.regard < n.at ? "ready for" : "near to")} war with you: {n.head.Name} thinks {Presentation.Regard.Signed(n.regard)} of you, a house goes to war below {Presentation.Regard.Signed(n.at)}, and it has {Counted.Hulls(n.theirs)} to your {n.ours}";
+
     /// <summary>The fleet a house at war keeps at its seat (the system of its most populous world): of its two fleets or more, the least of
     /// those lying there; null where it is at peace, has one fleet, or none lies at its seat.</summary>
     public static Fleet? SeatGuard(World world, string houseId)
@@ -403,7 +426,7 @@ public sealed class NpcAi
             // to answer, not left standing at nought to ten for sixteen years.
             if (player != null && playerHouse != null)
             {
-                int warAppetite = (int)Math.Round(-60 / Math.Max(0.25, world.Difficulty));   // harsh difficulty: rivals go to war sooner
+                int warAppetite = WarAppetite(world);   // harsh difficulty: rivals go to war sooner
                 var ourWar = atWar ? world.Wars.FirstOrDefault(x => x.Between(house.Id, playerHouse)) : null;
                 bool weary = ourWar != null && new FleetSystem(rules).Weary(world, ourWar);
                 // a truce made at the last peace binds it to its year, however it thinks of you (round 4, politician W12: "no peace ever

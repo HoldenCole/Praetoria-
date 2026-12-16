@@ -1606,3 +1606,11 @@ commission, not a levy or a hired company, whose own order on the same course wo
 (`StaffEstimate.SendWith`). Those chosen sail in the same order ("Send all three"), one treasury action each, as far as the actions
 go; the staff's odds where the course comes to count them with it.
 
+## A war said before it comes (2026-12-16)
+
+The persona playtest, round 5: "the war came out of nowhere". A house of the Reach declares war on you when its head thinks below
+−60 of you (sooner on a harder difficulty, `NpcAi.WarAppetite`), it has more hulls in commission than you, you are not spent, and no
+truce binds it. Each house at peace with you that keeps that rule now, or would within 15 of that regard, is an alert of the war
+kind, a danger, that opens the house: "House Corwin is near to war with you: Lucan Corwin thinks −52 of you, a house goes to war
+below −60, and it has 12 hulls to your 4". Past the line it reads "ready for war". A truce that binds past this year keeps it
+quiet; one that ends this year does not.

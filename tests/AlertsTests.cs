@@ -1,3 +1,4 @@
+using Praetoria.Core;
 using Praetoria.Core.Data;
 using Praetoria.Core.Presentation;
 using Praetoria.Core.State;
@@ -31,6 +32,34 @@ public class AlertsTests
         var siege = new Siege { HoldingId = target.Id, BesiegerId = mine, Turns = 1, Required = 3 }; w.Sieges[target.Id] = siege;
         var alert = Assert.Single(Now(content, tc), a => a.Text.StartsWith("Your siege of "));
         Assert.Equal(Alerts.Info, alert.Severity); Assert.EndsWith(FleetSystem.ClockShort(w, siege), alert.Text); Assert.Equal("galaxy:" + target.SystemId, alert.Go);
+    }
+
+    [Fact]
+    public void A_house_near_to_war_is_said_before_it_declares_and_not_once_it_is_far_or_bound()
+    {
+        // docs/ALIVE_PLAN.md, item 3: "a war that comes out of nowhere" (round 5); the warning keeps the rule the houses keep (NpcAi.Sail)
+        var (content, tc) = Start("the_old_lion"); var w = tc.World; var me = w.Protagonist!; var mine = me.HouseId;
+        var h = w.Houses.Values.Where(x => x.Id != mine && !World.Outsider(x.Id) && PolitySystem.InReach(w, x.Id) && Economy.HeadOf(w, x) is { Alive: true } && !w.AtWar(x.Id, mine))
+                               .OrderBy(x => x.Id, StringComparer.Ordinal).First();
+        var head = Economy.HeadOf(w, h)!; int at = NpcAi.WarAppetite(w);
+        int ours = FleetSystem.StrengthOf(w, mine);
+        var f = new Fleet { Id = "test_host", Name = "the Test Host", OwnerId = h.Id, SystemId = w.Fleets.Values.First(x => x.OwnerId == mine).SystemId, Strength = ours + 20, Supply = 100, Readiness = 100, Loyalty = 80 };
+        w.Fleets[f.Id] = f; int theirs = FleetSystem.StrengthOf(w, h.Id);
+        bool Said(string start) => Now(content, tc).Any(a => a.Text.StartsWith(h.Name + start) && a.Go == "houses:" + h.Id && a.Kind == Alerts.War && a.Severity == Alerts.Danger);
+
+        w.Relationship(head.Id, me.Id).Disposition = at + NpcAi.WarNearBy;
+        Assert.False(Said(" is near to war"));                    // far enough
+        w.Relationship(head.Id, me.Id).Disposition = at + 5;
+        Assert.True(Said(" is near to war with you"));
+        var line = Now(content, tc).Single(a => a.Text.StartsWith(h.Name + " is near")).Text;
+        Assert.Contains($"{head.Name} thinks {Regard.Signed(at + 5)} of you, a house goes to war below {Regard.Signed(at)}, and it has {Counted.Hulls(theirs)} to your {ours}", line);
+        w.Relationship(head.Id, me.Id).Disposition = at - 1;
+        Assert.True(Said(" is ready for war with you"));
+
+        f.Strength = 0;                                           // it does not outgun you: no war by the rule
+        Assert.False(Said(" is ready for war")); f.Strength = ours + 20;
+        w.PastWars.Add(new War { HouseA = h.Id, HouseB = mine, Since = w.Turn - 3, Ended = w.Turn - 1, TruceUntil = w.Turn + 2 });
+        Assert.False(Said(" is ready for war"));                  // a truce binds it past this year
     }
 
     [Theory]
