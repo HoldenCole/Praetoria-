@@ -260,6 +260,7 @@ public sealed class TurnController
         if (World.InAcademy) return BeginTerm();
         Presentation.TheStart.Open(World);   // the treasury as the start left it, before the turn that opens year I (E-10)
         World.Turn++;
+        MapMarks.Open(World);   // last year's marks on the map are struck out (docs/GALAXY.md, "The year played back")
         World.Turning = true;   // what happens as the year turns is the year that ended's, and the chronicle dates it so (World.YearOfRecord)
         Presentation.TurnStages.Resume(World);   // the second half of the year's turn is watched as the first was
         CaesarSystem.Open(World);   // once, at the start of the first year in the Reach: the same moment in an unbroken run and a resumed one

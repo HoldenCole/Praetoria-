@@ -61,6 +61,7 @@ public sealed class PirateSystem
                 world.Prosperity = Math.Max(0, world.Prosperity - RaidProsperity);
                 var rs = RegionSystem.StateOf(w, sys.RegionId); rs.Lawlessness = Math.Min(100, rs.Lawlessness + RaidLawlessness);
                 w.WorldCounters["raids"] = w.Counter("raids") + 1;
+                MapMarks.Add(w, MapMarks.Raid, world.SystemId, MapMarks.Sometime(w, world.SystemId), HouseId, world.OwnerId, $"Raiders plunder the shipping of {world.Name}");
                 if (world.OwnerId == w.Protagonist?.HouseId) { w.WorldFlags.Add("raided"); w.Log($"{f.Name} plunder the shipping of {world.Name}."); }
             }
             if (TutorialSystem.Holds(w, f)) continue;   // the tutorial's band raids where it is and does not roam (docs/TUTORIAL.md)

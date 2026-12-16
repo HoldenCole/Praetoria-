@@ -257,7 +257,7 @@ public sealed partial class FleetSystem
     /// to fight at the year's turn.</summary>
     private void Advance(World w)
     {
-        foreach (var f in w.Fleets.Values) { f.Jumps = 0; f.CameMonth = -1; if (!f.Moving && f.Route.Count > 0) { f.Route.Clear(); f.Months = 0; } }
+        foreach (var f in w.Fleets.Values) { f.Jumps = 0; f.CameMonth = -1; f.Track.Clear(); if (!f.Moving && f.Route.Count > 0) { f.Route.Clear(); f.Months = 0; } }
         var movers = w.Fleets.Values.Where(f => f.Moving && !f.IsAway && f.Route.Count > 0).OrderBy(f => f.Id, StringComparer.Ordinal).ToList();
         foreach (var f in movers.Where(f => f.Route[^1] != f.DestinationId || f.Route[0] == f.SystemId).ToList()) { f.Route.Clear(); f.Months = 0; movers.Remove(f); }   // a route the fleet was taken off by hand: the old reckoning
         if (movers.Count == 0 && !w.Fleets.Values.Any(f => f.Patrol.Length > 0)) return;
@@ -283,6 +283,7 @@ public sealed partial class FleetSystem
                 if (!f.Moving || f.Route.Count == 0 || !w.Fleets.ContainsKey(f.Id)) continue;
                 f.Months += 1;
                 if (f.Months < ViewOf(f.OwnerId).Halves(f, f.SystemId, f.Route[0])) continue;
+                MapMarks.Step(f, f.SystemId, f.Route[0], t + 1);   // its way, for the map's playback of the year (docs/GALAXY.md)
                 f.Months = 0; f.SystemId = f.Route[0]; f.Route.RemoveAt(0); f.Jumps++; f.CameMonth = m; views.Clear();
                 if (f.Route.Count == 0)
                 {

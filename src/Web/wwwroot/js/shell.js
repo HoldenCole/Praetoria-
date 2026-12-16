@@ -179,6 +179,7 @@
       const g = galaxy(); if (!g) return;
       if (what === 'home') g.home();
       else if (what === 'fit') g.fit();
+      else if (what === 'replay') { if (typeof g.replayYear === 'function') g.replayYear(); return; }   // the year that ended, played back (docs/GALAXY.md)
       const regionsOpen = !!q('[data-map-window="reach"]'), closeRegions = () => { if (regionsOpen) { const b = q('.map-tools button[title="The regions of the Reach"]'); if (b) b.click(); } };
       if (['realms', 'houses', 'regions'].includes(what) && g.supply && typeof g.setSupply === 'function') g.setSupply(false);
       // the overlays (docs/QOL_PLAYTEST.md, item 21): one at a time, the same button again takes it off; any other mode takes it off too

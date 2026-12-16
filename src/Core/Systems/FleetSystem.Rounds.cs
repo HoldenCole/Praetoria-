@@ -95,7 +95,7 @@ public sealed partial class FleetSystem
         string attacker = aHolds ? b : a, defender = aHolds ? a : b;
         bool ground = owner == defender;
         NameHulls(w, attacker); NameHulls(w, defender);   // every hull in the line has its name, kept for life (round 2, G-05)
-        var bt = new JoinedBattle { Id = $"battle:{w.Turn}:{systemId}", Turn = w.Turn, SystemId = systemId, Place = w.Galaxy?.System(systemId)?.Name ?? systemId, Seed = seed };
+        var bt = new JoinedBattle { Id = $"battle:{w.Turn}:{systemId}", Turn = w.Turn, Month = MetMonth(w, systemId), SystemId = systemId, Place = w.Galaxy?.System(systemId)?.Name ?? systemId, Seed = seed };
         Draw(w, bt, attacker, defender, ground);
         if (bt.Attacker.Support + bt.Defender.Support > 0) w.Log($"At {bt.Place} the fleets of the Reach stand together behind {w.House(bt.Attacker.Support > 0 ? attacker : defender)?.Name}.");
         return bt;
@@ -920,6 +920,10 @@ public sealed partial class FleetSystem
             : $"Battle of {sys}: a victory for {Nm(winner)}, {(winner == attacker ? "attacking" : "holding")}, over {Nm(loser)}, {(loser == attacker ? "attacking" : "holding")}. Hulls lost: {Nm(attacker)} {rec.LostSays(attacker)}, {Nm(defender)} {rec.LostSays(defender)}.");
         w.Log(RoundsSaid(w, b));   // the chronicle names both houses: it is written in the third person (round 3)
         w.Battles.Add(rec);
+        // where it was fought, for the map's playback of the year (docs/GALAXY.md, "The year played back")
+        MapMarks.Add(w, MapMarks.Battle, systemId, MapMarks.HalfOf(b.Month), winner, loser, rec.DrewOff(loser)
+            ? $"Battle of {sys}: {Nm(loser)} drew off from {Nm(winner)}"
+            : $"Battle of {sys}: a victory for {Nm(winner)} over {Nm(loser)}. Hulls lost: {Nm(attacker)} {rec.LostSays(attacker)}, {Nm(defender)} {rec.LostSays(defender)}");
         if (w.Battles.Count > 60) w.Battles.RemoveRange(0, w.Battles.Count - 60);
         var report = new BattleReport(systemId, attacker, defender, winner, b.Attacker.Lost, b.Defender.Lost, pa, pd, turn);
 

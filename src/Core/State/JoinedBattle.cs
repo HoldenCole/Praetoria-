@@ -15,6 +15,8 @@ public sealed class JoinedBattle
     public string Id { get; set; } = "";
     /// <summary>The turn it was joined, as the year turned: its record is dated so (<see cref="BattleRecord.Turn"/>).</summary>
     public int Turn { get; set; }
+    /// <summary>The month (0 to 11) the fleets met, -1 when they lay there together all year: when the map's playback shows it (docs/GALAXY.md).</summary>
+    public int Month { get; set; } = -1;
     public string SystemId { get; set; } = "";
     public string Place { get; set; } = "";
     public BattleSide Attacker { get; set; } = new();

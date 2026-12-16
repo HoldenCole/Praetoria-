@@ -129,6 +129,9 @@ public sealed class Fleet
     /// all year): what the year's readiness and fuel are charged by, and the order the year's battles are fought in.</summary>
     public int Jumps { get; set; }
     public int CameMonth { get; set; } = -1;
+    /// <summary>Its way through the year that ended, for the map's playback of it (docs/GALAXY.md, "The year played back"): the system it
+    /// lay in as the year began and each it came to, with the half-month it came there. Empty when it lay still all year.</summary>
+    public List<TrackStep> Track { get; set; } = new();
     /// <summary>The jumps it will make in the coming year at the pace it has now: what the fuel forecast and the year's bill count.</summary>
     public int JumpsNext { get; set; }
     /// <summary>Its standing order (docs/MILITARY.md, "Hold and intercept"): "" for none, "hold" to hold the system it lies in (an enemy

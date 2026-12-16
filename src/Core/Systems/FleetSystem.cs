@@ -256,7 +256,7 @@ public sealed partial class FleetSystem
             {
                 f.Eta -= 1;
                 f.Readiness = Math.Max(0, f.Readiness - Math.Max(0, _rules.ReadinessDecayMoving - CaptainHolds(w, f)));   // a captain keeps the crews to their work under way
-                if (f.Eta <= 0) { f.SystemId = f.DestinationId; f.DestinationId = ""; f.Eta = 0; f.Voyage = 0; Arrive(w, f); SailOn(w, f); ThenOn(w, f); }
+                if (f.Eta <= 0) { if (f.DestinationId.Length > 0) MapMarks.Step(f, f.SystemId, f.DestinationId, 24); f.SystemId = f.DestinationId; f.DestinationId = ""; f.Eta = 0; f.Voyage = 0; Arrive(w, f); SailOn(w, f); ThenOn(w, f); }
             }
             else if (f.LaidUp) f.Readiness = 0;   // no crews: it gains nothing while it lies there
             else f.Readiness = Math.Clamp(f.Readiness + _rules.ReadinessRecovery + CaptainDrills(w, f) + GreatWorks.Readiness(w, f.OwnerId) + PolicySystem.Modifier(w, Policies, f.OwnerId, "readiness") + PolicySystem.ReachModifierFor(w, Policies, "readiness", f.OwnerId), 0, 100);   // the Reach's law, for the fleets of the Reach: not the raiders', the nations' or a house's that has broken away (docs/SENATE.md, docs/BREAKAWAY.md)
@@ -1314,6 +1314,7 @@ public sealed partial class FleetSystem
                     if (HandBattles && player != null && bt.Involves(player))
                     {
                         bt.HandOf = player; w.Joined.Add(bt);   // the player fights it, in the battle window, this year
+                        MapMarks.Add(w, MapMarks.Battle, systemId, MapMarks.HalfOf(bt.Month), a, b, $"Battle joined at {bt.Place}: {w.House(a)?.Name ?? a} and {w.House(b)?.Name ?? b}");
                         continue;
                     }
                     while (!bt.Over) AutoRound(w, bt);
@@ -1826,6 +1827,7 @@ public sealed partial class FleetSystem
             siege = new Siege { HoldingId = h.Id, BesiegerId = besieger, Turns = 0, Required = sack ? NationSystem.SackTurns(w, h) : SiegeRequired(w, h, besieger) + (w.Foreign(besieger) && w.NationOfHouse(besieger)?.InvasionTarget != h.Id ? NationSystem.SiegeSlow : 0) + (w.NationOfHouse(h.OwnerId)?.Walls ?? 0) };   // a host from beyond the rim is slow at walls (docs/BEYOND.md), but not an invasion's at the world it came for
             w.Sieges[h.Id] = siege;
             w.Log($"{w.House(besieger)?.Name ?? besieger} lays siege to {h.Name} ({Counted.Years(siege.Required)} to fall).");
+            MapMarks.Add(w, MapMarks.Siege, h.SystemId, MapMarks.HalfOf(MetMonth(w, h.SystemId)), besieger, h.OwnerId, $"{w.House(besieger)?.Name ?? besieger} lays siege to {h.Name}: {Counted.Years(siege.Required)} to fall");
             if (!sack) WarLedger.Siege(w, h, besieger, "siege", $"{Counted.Years(siege.Required)} to fall.");
         }
         siege.Turns += 1;
@@ -1847,6 +1849,7 @@ public sealed partial class FleetSystem
             h.OwnerId = freedFor; h.FormerOwnerId = ""; h.Unrest = Math.Clamp(h.Unrest + _rules.ConquestUnrest / 2, 0, 100); Vacancies.Taken(w, h, h.GovernorId);   // (round 1, D-27)
             NationSystem.WorldTaken(w, h, conqueror, old, freedFor);
             if (conqueror == player && freedFor != player) NationSystem.Mark(w, "world_freed_by_us", w.NationOfHouse(old)); if (freedFor == player && conqueror != player) NationSystem.Mark(w, "world_freed_for_us", w.NationOfHouse(old));
+            MapMarks.Add(w, MapMarks.Taken, h.SystemId, 24, conqueror, old, freedFor == conqueror ? $"{w.House(conqueror)?.Name ?? conqueror} takes {h.Name} back from {w.House(old)?.Name ?? old}" : $"{w.House(conqueror)?.Name ?? conqueror} frees {h.Name} from {w.House(old)?.Name ?? old}");
             w.Log(freedFor == conqueror ? $"{w.House(conqueror)?.Name ?? conqueror} takes {h.Name} back from {w.House(old)?.Name ?? old}." : $"{w.House(conqueror)?.Name ?? conqueror} frees {h.Name} from {w.House(old)?.Name ?? old}; it is {w.House(freedFor)?.Name ?? freedFor}'s again.");
             return;
         }
@@ -1856,6 +1859,7 @@ public sealed partial class FleetSystem
         h.Unrest = Math.Clamp(h.Unrest + _rules.ConquestUnrest, 0, 100);
         WarLedger.Changed(w, h, old, conqueror, "taken", seat, points: WarLedger.WorldTaken, way: way);   // written into the war's account, and the three it scores moved there
         NationSystem.WorldTaken(w, h, conqueror, old, null);
+        MapMarks.Add(w, MapMarks.Taken, h.SystemId, 24, conqueror, old, $"{h.Name} is taken from {w.House(old)?.Name ?? old} by {w.House(conqueror)?.Name ?? conqueror}");   // for the map's playback of the year (docs/GALAXY.md)
         // a world taken or lost is news (docs/playthroughs/soldier.md 27: a world fell with no report)
         bool scores = w.Wars.Any(x => x.Between(old, conqueror));
         if (conqueror == player) w.Tell("good", $"{h.Name} is taken from {w.House(old)?.Name ?? old}: it is yours. Its people take it badly (unrest {h.Unrest}){(scores ? ", and it counts three in the war's score" : "")}.{(h.IsPlanet && w.Char(oldGovernor) is { } og ? $" {og.Name} governs it no more: name a governor of your house." : h.IsPlanet ? " Name a governor of your house for it." : "")}", "galaxy:" + h.SystemId, h.Id);

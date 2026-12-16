@@ -56,6 +56,14 @@
                 <button class="opt inline @(_handBattles ? "" : "on")" data-battles="admirals" aria-pressed="@(!_handBattles)" title="Your admirals fight them at once" @onclick="() => Set(nameof(_handBattles), false)">Leave them to your admirals</button>
             </div>
         </div>
+        @* the year played back on the map as each year turns (docs/GALAXY.md, "The year played back"); the console's sundial plays it again either way *@
+        <div class="set-row" data-set-playback="@(_playback ? "on" : "off")">
+            <Icon Name="sundial" Tone="brass" Size="20" /><b>The year on the map</b><span class="ui-info" title="Play it back: as each year turns, the map plays the year that ended, about six seconds: the fleets you could see sail the lanes they sailed, month by month, and each battle, world taken, siege, rising and raid flares where it happened and leaves its mark. Skip it, or Esc, shows the year as it ended. Show the ending only: the marks are there and nothing moves. The console's sundial plays a year again either way." tabindex="0" aria-label="What it does">i</span>
+            <div class="set-pick" data-set="playback">
+                <button class="opt inline @(_playback ? "on" : "")" data-playback="on" aria-pressed="@_playback" title="The year plays on the map as it turns" @onclick="() => SetPlayback(true)">Play it back</button>
+                <button class="opt inline @(_playback ? "" : "on")" data-playback="off" aria-pressed="@(!_playback)" title="Only the marks of where things happened" @onclick="() => SetPlayback(false)">Show the ending only</button>
+            </div>
+        </div>
         @* the motion (docs/WEB_CLIENT.md, "Settings"; docs/VISUAL_SYSTEM.md 2.8): full, or reduced; until the player chooses, as the system asks *@
         <div class="set-row" data-set-motion="@(_reduced ? "reduced" : "full")">
             <Icon Name="gears" Tone="brass" Size="20" /><b>Motion</b><span class="ui-info" title="@MotionTip" tabindex="0" aria-label="What it does">i</span>
@@ -153,6 +161,14 @@
         _snd = Sfx.Now; Sfx.Changed += SoundChanged;
         try { Read(await JS.InvokeAsync<string>("praetoriaSettings.get")); _brief = await JS.InvokeAsync<string?>("localStorage.getItem", "praetoria.brief.every") == "1"; } catch { }   // unset is "only when asked", as the game reads it (Index, docs/WEB_CLIENT.md "Quiet by default")
         await ReadScale(); await ReadMotion();
+        try { _playback = await JS.InvokeAsync<string?>("localStorage.getItem", "praetoria.map.playback") != "0"; } catch { }
+    }
+    private bool _playback = true;
+    /// <summary>The year played back on the map, or only its ending (js/space.js reads the same key as each year turns).</summary>
+    private async Task SetPlayback(bool on)
+    {
+        _playback = on;
+        try { await JS.InvokeVoidAsync("localStorage.setItem", "praetoria.map.playback", on ? "1" : "0"); } catch { }
     }
     /// <summary>Read the motion as the page has it now (praetoriaSettings.motion: the motion now, the system's preference, the choice).</summary>
     private async Task ReadMotion()

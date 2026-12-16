@@ -749,7 +749,21 @@
         var me = w.House(w.Protagonist!.HouseId); var seatHolding = me != null && me.SeatHoldingId.Length > 0 ? w.Holding(me.SeatHoldingId) : null;
         seatHolding ??= me == null ? null : w.HoldingsOf(me.Id).Where(h => h.IsPlanet).OrderByDescending(h => h.Id.EndsWith("_seat", StringComparison.Ordinal)).FirstOrDefault();
         string key = $"{w.Protagonist!.HouseId}|{w.GalaxySize}|{w.Galaxy!.Name}";   // the zoom is kept per game (7.1)
-        return System.Text.Json.JsonSerializer.Serialize(new { systems, lanes, fleets = fl, regions = rg, seat = seatHolding?.SystemId ?? "", galaxyName = w.Galaxy!.Name, key, rings = rings == null ? null : new { cx = rings.CX, cy = rings.CY, core = rings.Core, middle = rings.Middle, rim = rings.Rim }, playerHouse = w.Protagonist!.HouseId, playerRealm = PlayerRealm(w, regions), era = w.Era, route, selected = new { systemId = _systemId, fleetId = _fleetId } });
+        return System.Text.Json.JsonSerializer.Serialize(new { systems, lanes, fleets = fl, regions = rg, seat = seatHolding?.SystemId ?? "", galaxyName = w.Galaxy!.Name, key, rings = rings == null ? null : new { cx = rings.CX, cy = rings.CY, core = rings.Core, middle = rings.Middle, rim = rings.Rim }, playerHouse = w.Protagonist!.HouseId, playerRealm = PlayerRealm(w, regions), era = w.Era, route, selected = new { systemId = _systemId, fleetId = _fleetId }, year = YearOf(w) });
+    }
+
+    /// <summary>The year that ended, for the map's playback of it (docs/GALAXY.md, "The year played back"): the fleets' ways and what happened
+    /// where. Null in the Academy, before the first year, or when nothing moved and nothing happened.</summary>
+    private static object? YearOf(World w)
+    {
+        if (w.InAcademy || w.Turn < 2) return null;
+        var y = YearPlayback.For(w); if (y.Empty) return null;
+        return new
+        {
+            turn = y.Turn, year = y.Year, said = ChronicleBook.Roman(y.Year),
+            tracks = y.Tracks.Select(t => new { id = t.FleetId, name = t.Name, ownerId = t.OwnerId, ownerName = t.OwnerName, accent = t.Accent, strength = t.Strength, isPlayer = t.IsPlayer, raider = t.Raider, side = t.Side, steps = t.Steps.Select(s => new { s = s.SystemId, h = s.Half, v = s.Seen }) }),
+            marks = y.Marks.Select(m => new { kind = m.Kind, systemId = m.SystemId, half = m.Half, houseId = m.HouseId, otherId = m.OtherId, text = m.Text, ours = m.Ours })
+        };
     }
 
     /// <summary>The chart of the system being looked into, as the map's script draws it.</summary>

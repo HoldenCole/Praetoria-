@@ -210,3 +210,38 @@ the campaign 2 more, 4 in all; a goal cannot be named without a fleet to campaig
 under way (`DeclareWarCommand.GoalRefusal`). A war with no goal costs 2 as before, and a campaign can be named later. The
 box says what the goal gives and its price, and the log says what was chosen. The war's alert opens the Wars tab, where
 the war, its score and the terms of peace stand first, with the campaign under them.
+
+## The year played back
+
+Built 2026-12-16, from the depth audit of the map (the map showed only how each year ended: fleets jumped between years, other
+houses' fleets were never seen under way, and nothing marked where a battle was fought or a world taken; GAPS V21).
+
+As each year turns, the map plays the year that ended back, about six seconds, and then stands as it ended.
+
+- **The fleets sail.** Each fleet keeps its way through the year (`Fleet.Track`): the system it lay in as the year began and each
+  one it came to, with the half-month it came there, written by the year's sailing (`FleetSystem.Advance`) as it moves fleets half a
+  month at a time. On the map each fleet glides from system to system along the lanes, eased away from one and into the next,
+  turned the way it is going, in the season it sailed.
+- **What happened flares where it happened.** The systems that do things write a mark (`World.MapMarks`, `Systems/MapMarks`): a
+  battle (at the month the fleets met), a world taken or freed, a siege laid, a rising, a world that breaks away, a raid, a colony
+  planted, a great work raised. Each flares in its season and leaves a small round sign beside its star, in a row where there are
+  several, ringed in gold where it was the player's own house's doing or loss. Its note says what it was ("Battle of Midway: a
+  victory for House Vega over House Corwin. Hulls lost: ..."). The signs stand until the next year turns; from far off only
+  battles, worlds taken and the house's own stay.
+- **A ribbon says when.** At the top: the year, the season, a bar for how far through it is, how many things have happened, and
+  Skip. Skip, or Esc, shows the year as it ended at once.
+- **What the house could see.** The player's own fleets are shown in full, and raiders, who are talked about on every lane. Another
+  house's fleet is shown only on a lane whose two ends the player could see: the systems it holds and those next to them, and those
+  its own fleets lay in or passed through, with theirs next to them (`YearPlayback`, as `FleetSystem.Watched` and the intel picture
+  see fleets). A fleet that only skirted that watch is not shown at all. What happened where is public: a battle or a world taken
+  is told across the Reach.
+- **Played once.** A year plays once, as it turns; a game just loaded is not played back. The console's sundial plays the year
+  that ended again. Options, "The year on the map", turns the playback off (only the signs are left); with reduced motion the
+  signs come at once and nothing glides.
+
+The year's marks are cleared as the next year turns (`MapMarks.Open`, in `TurnController.BeginTurn`), a year keeps at most eighty,
+and one of a kind stands at a place a year. Nothing in the engine reads them back. Tests: `tests/YearPlaybackTests.cs`.
+
+Not yet: the camera does not go to what happened; a battle fought by hand in the battle window is marked when it is joined, and
+its result replaces the words, but the year does not play again; trade does not move on the lanes (GAPS N12); a plague or a
+crisis front does not spread across the map (GDD "crisis creeping from an edge").

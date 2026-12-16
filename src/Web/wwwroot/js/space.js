@@ -371,6 +371,7 @@ export class Galaxy {
       // the stops it sails on to after this leg, fainter (docs/MILITARY.md, "Orders and waypoints")
       const via = (f.via || []).map(id => byId[id]).filter(Boolean); const viaWay = (f.viaPath || []).map(id => byId[id]).filter(Boolean); if (via.length) { const vp = (viaWay.length > 1 ? viaWay : [d, ...via]).map(s => new THREE.Vector3(s.x, -s.y, 1)); const vl = new THREE.Line(new THREE.BufferGeometry().setFromPoints(vp), new THREE.LineDashedMaterial({ color: 0xe6c77a, dashSize: 4, gapSize: 8, transparent: true, opacity: .55, depthTest: false })); vl.computeLineDistances(); vl.renderOrder = 3; this.objects.add(vl); } }
     this.buildDetails(model);
+    this.yearArrived(model);   // the year that ended, played back once and marked where things happened (docs/GALAXY.md)
     if (!this.homeSet) {
       // the view opens on your own seat, at the opening distance, with the empty space past the Reach's edge kept small (7.1)
       const seat = byId[model.seat] || model.systems.find(s => s.isPlayer) || model.systems[0];
@@ -1317,6 +1318,120 @@ export class Galaxy {
     }
   }
 
+  // ---------------- the year played back (docs/GALAXY.md, "The year played back") ----------------
+  // After the year turns the map plays it back: every fleet the house could see glides along the lanes it sailed, month by month, with
+  // the season told in a ribbon at the top; a battle, a world taken, a siege laid, a rising, a raid, a colony or a great work flares where
+  // and when it happened, and its mark stays there until the next year turns (its note says what it was). Skipped with the ribbon's
+  // button or Escape; played again with the map's Replay button; never played for a game just loaded, and turned off in Options.
+  yearArrived(model) {
+    const y = model.year, key = model.key || '';
+    if (!y) { this.yearMarks = []; this.endPlay(true); if (yearSeen[key] == null) yearSeen[key] = 0; return; }   // a year with nothing to show is still a year this map has seen: the next is played
+    this.buildYearMarks(y);
+    const seen = yearSeen[key];
+    if (this.play && this.play.turn === y.turn) { const p = this.play, h = 24 * Math.min(1, p.dur <= 0 ? 1 : (performance.now() - p.t0) / p.dur); this.buildGhosts(y); this.showMarksUpTo(h); p.last = Math.floor(h); this.stepPlay(performance.now()); return; }   // the model was sent again mid-play: the ghosts again, the clock as it was
+    yearSeen[key] = y.turn;
+    if (seen == null || y.turn <= seen) { this.showMarksUpTo(24); return; }   // a game loaded, or a year already played
+    if (playbackOn() && !this.sys) this.startPlay(y); else this.showMarksUpTo(24);
+  }
+  /** Play the year again: the map's Replay button. */
+  replayYear() { const y = this.model?.year; if (!y || this.sys) return false; this.buildYearMarks(y); this.startPlay(y); return true; }
+  startPlay(y) {
+    this.endPlay(true);
+    const halves = 24, moving = (y.tracks || []).length > 0, per = motionReduced() ? 0 : moving ? 270 : 150;
+    this.play = { turn: y.turn, t0: performance.now(), dur: halves * per, last: -1 };
+    this.buildGhosts(y);
+    const rb = this.ribbon = document.createElement('div'); rb.className = 'year-play'; rb.setAttribute('role', 'status');
+    rb.innerHTML = `<span class="yp-year">Year ${esc(y.said || y.year)}</span><span class="yp-season">${SEASONS[0]}</span><i class="yp-bar"><b></b></i><span class="yp-count"></span><button type="button" class="yp-skip" title="Show the year as it ended (Esc)">Skip</button>`;
+    rb.addEventListener('pointerdown', e => e.stopPropagation()); rb.addEventListener('wheel', e => e.stopPropagation());
+    rb.querySelector('.yp-skip').addEventListener('click', e => { e.stopPropagation(); this.endPlay(); });
+    this.container.appendChild(rb);
+    this.playKey = e => { if (e.key === 'Escape' && this.play) { e.stopPropagation(); this.endPlay(); } };
+    window.addEventListener('keydown', this.playKey, true);
+    this.showMarksUpTo(-1); this.stepPlay(this.play.t0);
+  }
+  endPlay(quiet) {
+    if (this.playKey) { window.removeEventListener('keydown', this.playKey, true); this.playKey = null; }
+    if (this.ribbon) { const rb = this.ribbon; this.ribbon = null; rb.classList.add('out'); setTimeout(() => rb.remove(), 400); }
+    for (const g of this.ghosts || []) { g.lab.parent?.remove(g.lab); g.lab.element.remove(); const i = this.labels.indexOf(g.lab); if (i >= 0) this.labels.splice(i, 1); }
+    this.ghosts = [];
+    for (const t of this.tokens || []) t.el.classList.remove('yp-hide');
+    const was = !!this.play; this.play = null;
+    if (was || !quiet) this.showMarksUpTo(24);
+    this.dirty = true;
+  }
+  /** One gliding token for each fleet's way; the fleet's own token is hidden while it plays. */
+  buildGhosts(y) {
+    for (const g of this.ghosts || []) { g.lab.parent?.remove(g.lab); g.lab.element.remove(); const i = this.labels.indexOf(g.lab); if (i >= 0) this.labels.splice(i, 1); }
+    this.ghosts = []; const byId = this.byId || {}, ids = new Set();
+    for (const t of y.tracks || []) {
+      const steps = (t.steps || []).filter(st => byId[st.s]); if (steps.length < 2) continue;
+      ids.add(t.id);
+      const el = document.createElement('div'); el.className = 'yp-ghost fl-tok' + (t.isPlayer ? ' mine' : '') + (t.raider ? ' raid' : '') + (t.side === 'foe' ? ' foe' : '');
+      el.style.setProperty('--fc', t.isPlayer ? '#e9b949' : t.raider ? '#a3324a' : (t.accent || '#8fa3bd'));
+      el.innerHTML = `<svg viewBox="0 0 22 22" aria-hidden="true"><path class="b" d="M11 2.2 L20 19 L11 14.6 L2 19 Z"/><path class="f" d="M11 2.2 L11 14.6 L2 19 Z"/></svg><b>${esc(t.strength)}</b>`;
+      el.title = `${t.name}, ${t.ownerName}`;
+      const pin = document.createElement('div'); pin.className = 'yp-pin'; pin.appendChild(el);
+      const lab = new CSS2DObject(pin); const a = byId[steps[0].s]; lab.position.set(a.x, -a.y, 0); this.objects.add(lab); this.labels.push(lab);
+      this.ghosts.push({ t, steps, el, lab, svg: el.querySelector('svg') });
+    }
+    for (const tok of this.tokens || []) if (ids.has(tok.f.id)) tok.el.classList.add('yp-hide');   // (by a class: the names' declutter owns the visibility)
+  }
+  /** Where a fleet is at a half-month of the year, the way it is facing, and whether the house can see it there. */
+  ghostAt(g, h) {
+    const st = g.steps, byId = this.byId; let i = 0; while (i < st.length - 1 && st[i + 1].h <= h) i++;
+    const a = byId[st[i].s];
+    if (i >= st.length - 1 || h <= st[0].h) { const p = i >= st.length - 1 ? st[st.length - 1] : st[0], s = byId[p.s]; return { x: s.x, y: s.y, ang: null, seen: p.v, still: true }; }
+    const b = byId[st[i + 1].s], span = Math.max(0.001, st[i + 1].h - st[i].h), k = Math.min(1, Math.max(0, (h - st[i].h) / span));
+    const e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;   // eased along each lane: away from one system, into the next
+    return { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, ang: Math.atan2(b.x - a.x, -(b.y - a.y)) * 180 / Math.PI, seen: st[i].v && st[i + 1].v, still: false };
+  }
+  stepPlay(now) {
+    const p = this.play; if (!p) return;
+    const k = p.dur <= 0 ? 1 : Math.min(1, (now - p.t0) / p.dur), h = 24 * k;
+    for (const g of this.ghosts || []) {
+      const at = this.ghostAt(g, h); g.lab.position.set(at.x, -at.y, 0);
+      g.el.style.visibility = at.seen ? '' : 'hidden'; g.el.classList.toggle('under-way', !at.still);
+      if (at.ang != null) g.svg.style.transform = `rotate(${at.ang.toFixed(1)}deg)`;
+    }
+    const half = Math.floor(h);
+    if (half !== p.last) { p.last = half; this.showMarksUpTo(half, true); }
+    if (this.ribbon) {
+      // at the foot of the free map, in the middle of what the windows leave of it: the bar at the top is the alerts' and the picked fleet's
+      const fr = this.freeRect(), c = this.cover, host = this.renderer.domElement.getBoundingClientRect(); let x1 = fr.x1;
+      if (c && c.endyear && c.endyear.w > 0) x1 = Math.min(x1, c.endyear.x - host.left - 12);   // and clear of End Year, which stands at the foot
+      this.ribbon.style.left = Math.round((fr.x0 + Math.max(fr.x0 + 200, x1)) / 2) + 'px'; this.ribbon.classList.toggle('narrow', x1 - fr.x0 < 560);
+      const month = Math.min(11, Math.floor(h / 2)); this.ribbon.querySelector('.yp-season').textContent = SEASONS[Math.floor(month / 3)];
+      this.ribbon.querySelector('.yp-bar b').style.width = (k * 100).toFixed(1) + '%';
+      const n = (this.yearMarks || []).filter(m => m.half <= h).length; this.ribbon.querySelector('.yp-count').textContent = n ? (n === 1 ? '1 thing happened' : `${n} things happened`) : '';
+    }
+    this.dirty = true;
+    if (k >= 1) setTimeout(() => { if (this.play === p) this.endPlay(); }, 900);
+  }
+  /** The year's marks: one small sign at each place for each kind of thing that happened there, with its note. */
+  buildYearMarks(y) {
+    this.yearMarks = []; const byId = this.byId || {}, at = {};
+    for (const m of y.marks || []) {
+      const s = byId[m.systemId]; if (!s) continue;
+      const n = (at[m.systemId] = (at[m.systemId] || 0) + 1) - 1;
+      const el = document.createElement('div'); el.className = `yp-mark ${m.kind}${m.ours ? ' ours' : ''}`; el.dataset.kind = m.kind;
+      el.style.setProperty('--n', n);
+      el.innerHTML = `<i class="yp-burst"></i><svg viewBox="0 0 20 20" aria-hidden="true">${YEAR_GLYPH[m.kind] || YEAR_GLYPH.work}</svg>`;
+      el.title = m.text; el.setAttribute('aria-label', m.text);
+      const pin = document.createElement('div'); pin.className = 'yp-pin'; pin.appendChild(el);
+      const lab = new CSS2DObject(pin); lab.position.set(s.x, -s.y, 0); this.objects.add(lab); this.labels.push(lab);
+      this.yearMarks.push({ ...m, el });
+    }
+  }
+  /** The marks of what had happened by a half-month of the year shown, the rest hidden; flare the ones that have just happened. */
+  showMarksUpTo(h, flare) {
+    for (const m of this.yearMarks || []) {
+      const on = m.half <= h, was = m.el.classList.contains('on');
+      m.el.classList.toggle('on', on);
+      if (on && !was && flare && !motionReduced()) { m.el.classList.remove('flare'); void m.el.offsetWidth; m.el.classList.add('flare'); }
+    }
+    this.dirty = true;
+  }
+
   // ---------------- the frame ----------------
   loop() {
     if (this.disposed) return;
@@ -1327,6 +1442,7 @@ export class Galaxy {
     const t = this.clock.getElapsedTime(); this.nebula.material.uniforms.uTime.value = t; this.stars.material.uniforms.uTime.value = t; const wasSettled = this.settled();
     const now = performance.now(), dt = Math.min(0.3, (now - (this.lastT || now)) / 1000); this.lastT = now; this.applyCamera(1 - Math.exp(-dt / 0.11));
     const pr = this.renderer.getPixelRatio();
+    if (this.play) { if (this.sys) this.endPlay(); else this.stepPlay(now); }   // the year played back (docs/GALAXY.md)
     if (this.sys) { this.tickSystem(t); this.final.uniforms.uGlow.value = 0; this.composer.render(); this.labelRenderer.render(this.scene, this.camera); if (this.sysRelabel) { this.sysRelabel = false; this.declutterSystem(); } if ((this.miniTick = (this.miniTick || 0) + 1) % 6 === 0) { this.drawMinimap(); this.declutterSystem(); } return; }
     // which drawing of the territory shows (7.2), and what the names and the systems show: far, the realms; the middle, the houses; close, the systems
     const d = this.cur ? this.cur.d : this.distance, far = ss(1750, 2300, d), near = 1 - ss(560, 780, d), mid = Math.max(0, 1 - far - near);
@@ -1546,11 +1662,29 @@ export class Galaxy {
     const lr = this.labelRenderer.domElement, fitD = this.sysFitD || this.sys.edge * 3; lr.classList.toggle('sys-far', this.distance > fitD * 1.15); lr.classList.toggle('sys-near', this.distance < fitD * 0.55); lr.classList.toggle('sys-world', this.focused != null);
   }
 
-  dispose() { this.disposed = true; this.resizeObserver.disconnect(); try { this.clearSystem(); this.setModel(null); this.renderer.dispose(); } catch { /* a renderer whose context is gone may not tidy up cleanly */ } this.renderer.domElement.remove(); this.labelRenderer.domElement.remove(); this.tipEl?.remove(); }
+  dispose() {
+    this.endPlay(true); this.disposed = true; this.resizeObserver.disconnect(); try { this.clearSystem(); this.setModel(null); this.renderer.dispose(); } catch { /* a renderer whose context is gone may not tidy up cleanly */ } this.renderer.domElement.remove(); this.labelRenderer.domElement.remove(); this.tipEl?.remove(); }
 }
 
 /** The sun of a close map: its radius in the map's units, by its tint (the same as it is drawn). */
 function sunRadius(chart) { return 30 * [1.0, 0.92, 0.84, 1.12, 1.05, 0.88][(chart.sunTint || 0) % 6]; }
+// the year played back (docs/GALAXY.md, "The year played back"): the last year each game's map has seen, by the model's key, so a
+// game loaded is not played back at once and a year is played once (the Replay button plays it again)
+const yearSeen = {};
+const YEAR_GLYPH = {
+  battle: '<path d="M4 4 L16 16 M16 4 L4 16 M3 12 L8 17 M12 17 L17 12"/>',
+  taken: '<path d="M5 2.5 V17.5 M5 3.5 H15 L12.2 7.2 L15 11 H5" />',
+  siege: '<circle cx="10" cy="10" r="6.5" stroke-dasharray="3 2.2"/><circle cx="10" cy="10" r="2"/>',
+  rising: '<path d="M10 2.5 C13 6 15 8 15 12 A5 5 0 0 1 5 12 C5 9.5 6.6 8 7.6 5.6 C8.6 7.4 9.6 8.2 10 9.4 C10.8 7.4 10.9 5.4 10 2.5 Z"/>',
+  raid: '<path d="M11.5 2 L5 11 H9.5 L8.2 18 L15 8.4 H10.8 Z"/>',
+  colony: '<path d="M10 17.5 V8 M10 10 C10 6 13 4 16.5 4 C16.5 7.5 14 10 10 10 M10 12.5 C10 9.5 7.6 8 4 8 C4 11 6.2 12.5 10 12.5"/>',
+  work: '<path d="M10 2 L12.3 7.5 L18 8 L13.6 11.7 L15 17.5 L10 14.4 L5 17.5 L6.4 11.7 L2 8 L7.7 7.5 Z"/>',
+  broke_away: '<path d="M10 2.5 V9 L4.5 17.5 M10 9 L15.5 17.5 M7 5.5 H13"/>'
+};
+const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
+function playbackOn() { try { return localStorage.getItem('praetoria.map.playback') !== '0'; } catch { return true; } }
+function motionReduced() { return document.documentElement.dataset.motion === 'reduced'; }
+
 function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 /** A fleet's hulls as the house knows them (round 2, I-14: "The Thalen Guard · 1?"): the count for a fleet of yours or one seen for
     certain, "about 4" for one only reported, "strength unknown" when nothing is known of it; never a bare "?". */
@@ -1583,6 +1717,10 @@ window.praetoriaSpace = {
   overlay(id, mode) { this.galaxies.get(id)?.setOverlay(mode); },
   zoom(id, f) { this.galaxies.get(id)?.zoom(f); }, home(id) { this.galaxies.get(id)?.home(); }, fit(id) { this.galaxies.get(id)?.fit(); }, focus(id, x, y) { this.galaxies.get(id)?.focus(x, y); },
   minimap(id, canvas) { this.galaxies.get(id)?.setMinimap(canvas); },
+  /** Play the year that ended back again (docs/GALAXY.md, "The year played back"): the map's Replay button. */
+  replay(id) { return this.galaxies.get(id)?.replayYear() ?? false; },
+  /** Whether there is a year to play back: the Replay button shows only then. */
+  hasYear(id) { return !!this.galaxies.get(id)?.model?.year; },
   /** js/shell.js: the rectangles of the screen the interface covers (the docked window, the bar, the rail, the outliner, the console, the alerts, the toasts). */
   cover(c) { lastCover = c; for (const g of this.galaxies.values()) g.setCover(c); },
   // pick a system as a click on it would, and look at it close to: for the keyboard, and for the scripts in tools/browser (the first map when no id is given)

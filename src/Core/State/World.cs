@@ -181,6 +181,9 @@ public sealed class World
     public Dictionary<string, int> ClearedSlots { get; set; } = new();
     /// <summary>Demands that a holder step down, waiting on the player's answer (docs/PROVINCES.md).</summary>
     public List<SeatDemand> SeatDemands { get; set; } = new();
+    /// <summary>What happened where in the year that ended, for the map's playback of it (docs/GALAXY.md, "The year played back"):
+    /// cleared as each year turns (Systems/MapMarks).</summary>
+    public List<MapMark> MapMarks { get; set; } = new();
     /// <summary>The battles fought, newest last: the last sixty are kept (docs/PLAYTHROUGH.md 10).</summary>
     public List<BattleRecord> Battles { get; set; } = new();
     /// <summary>The battles of the player's house joined as the year turned and not yet fought out (docs/MILITARY.md, "A battle in three

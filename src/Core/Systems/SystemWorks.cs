@@ -414,6 +414,7 @@ public static class SystemWorks
         if (wonder) { w.WorldCounters[WondersCounter] = w.Counter(WondersCounter) + 1; w.WorldCounters["megastructures"] = w.Counter("megastructures") + 1; }   // (the old counter and flag: an event and the epilogue read them)
         if (house.Id == w.Protagonist?.HouseId) { w.WorldFlags.Add(BuiltFlag); if (wonder) { w.WorldFlags.Add(WonderFlag); w.WorldFlags.Add("megastructure_raised"); w.WorldCounters[Presentation.Epilogue.GreatWorksKey] = w.Counter(Presentation.Epilogue.GreatWorksKey) + 1; } }
         if (wonder) w.Log($"{def.Name} stands {Where(b)} in the {sys.Name.Replace("The ", "")} system: the work of {house.Name}.{(def.Limit == WorkDef.PerGalaxy ? " There will not be another." : "")}");
+        if (wonder) MapMarks.Add(w, MapMarks.Work, systemId, MapMarks.Sometime(w, systemId), house.Id, "", $"{def.Name} stands {Where(b)}: the work of {house.Name}");   // for the map's playback of the year (docs/GALAXY.md)
         return work;
     }
     private static string Where(Body b) => b.IsStar ? "round the sun" : b.IsSpace ? "in open space" : b.Class == Body.Belt ? $"in {b.Name}" : b.Class == "gas" ? $"over {b.Name}" : $"on {b.Name}";
@@ -559,6 +560,7 @@ public static class SystemWorks
         w.Holdings[id] = h; w.HoldingsChanged(); w.Development[systemId] = Math.Min(cat.Rules.DevSeed, DevelopmentCeiling(w, cat, systemId));
         w.WorldCounters[ColoniesCounter] = w.Counter(ColoniesCounter) + 1; if (house.Id == w.Protagonist?.HouseId) w.WorldFlags.Add(ColonyFlag);
         w.Log($"{house.Name} plants a colony at {sys.Name}: a world nobody held is held.");
+        MapMarks.Add(w, MapMarks.Colony, systemId, MapMarks.Sometime(w, systemId), house.Id, "", $"{house.Name} plants a colony at {sys.Name}");
         return h;
     }
 

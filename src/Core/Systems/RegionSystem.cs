@@ -99,6 +99,7 @@ public sealed class RegionSystem
                 {
                     h.Rebellion = 1; w.WorldCounters["rebellions"] = w.Counter("rebellions") + 1;
                     w.Log($"{h.Name} rises against {w.House(h.OwnerId)?.Name ?? "its holder"}: the dues go unpaid and the governor's writ stops at the palace gate.");
+                    MapMarks.Add(w, MapMarks.Rising, h.SystemId, MapMarks.Sometime(w, h.SystemId), "", h.OwnerId, $"{h.Name} rises against {w.House(h.OwnerId)?.Name ?? "its holder"}");
                 }
             }
 
@@ -198,6 +199,7 @@ public sealed class RegionSystem
             w.Characters[leader.Id] = leader; w.Pools[leader.Id] = ActionPools.ForNpc();
         }
         house.Members.Add(leader.Id);
+        MapMarks.Add(w, MapMarks.BrokeAway, h.SystemId, 24, id, h.OwnerId, $"{h.Name} breaks away from {w.House(h.OwnerId)?.Name ?? "its holder"} and holds itself");   // for the map's playback of the year (docs/GALAXY.md)
         h.FormerOwnerId = h.OwnerId; h.OwnerId = id; h.GovernorId = leader.Id; h.Rebellion = 0; h.Unrest = 20; h.Prosperity = Math.Max(20, h.Prosperity - 10);
         // the free hold is an actor from its first day (GAP §6): a militia hull from its own people, and a steward who trades, stakes and sails like any other
         w.Fleets[$"militia_{id}"] = new Fleet { Id = $"militia_{id}", Name = $"{sys.Name.Replace("The ", "")} Militia", OwnerId = id, SystemId = sys.Id, Strength = 1, AdmiralId = leader.Id, Readiness = 80 };

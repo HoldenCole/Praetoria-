@@ -312,3 +312,42 @@
 .host-pin .host-n { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); white-space: nowrap; padding: .1rem .4rem; font: 600 .8rem/1.1 var(--f-ui); color: #10141c; background: #e9c86a; box-shadow: 0 0 0 1px #000; }
 .host-pin .host-n.foe { background: #d9806e; } .host-pin .host-n i { font-style: normal; font-weight: 500; opacity: .8; }
 .gl-labels:not([data-overlay=military]) .host-pin .host-n, .gl-labels.tier-near .host-pin .host-n, .gl-labels.in-system .host-pin .host-n { display: none; }
+
+/* ---- the year played back (docs/GALAXY.md, "The year played back") ----
+   A ribbon at the top while it plays: the year, the season, a bar for how far through, how many things have happened, and Skip. Each
+   fleet the house could see glides as a token like its own; each thing that happened leaves a small round sign beside its star, in a
+   row when there are several, flaring as it happens. Its note (the title) says what it was. */
+.year-play { position: absolute; left: 50%; bottom: 1.4rem; transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: .7rem; padding: .35rem .5rem .35rem .9rem;
+  background: linear-gradient(180deg, rgba(14,17,25,.94), rgba(7,9,14,.94)); border: 1px solid var(--brass3, #6b5a32); border-radius: 3px; box-shadow: 0 6px 22px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,236,200,.08);
+  font: 600 .8667rem/1 var(--f-ui); color: #ebe6d8; pointer-events: auto; animation: yp-in .35s ease-out; transition: opacity .35s, transform .35s; }
+.year-play.out { opacity: 0; transform: translate(-50%, 6px); }
+.year-play .yp-year { font-family: var(--f-display, var(--f-ui)); letter-spacing: .08em; text-transform: uppercase; color: #f3d68e; }
+.year-play .yp-season { min-width: 4.2rem; color: #c9d4e4; }
+.year-play .yp-bar { position: relative; width: 7rem; height: 4px; background: rgba(255,255,255,.12); border-radius: 2px; overflow: hidden; }
+.year-play .yp-bar b { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #c9a24a, #f6e2a0); }
+.year-play .yp-count { min-width: 7.5rem; font-weight: 500; color: var(--ink2, #a9b3c4); white-space: nowrap; }
+.year-play.narrow .yp-count { display: none; } .year-play.narrow .yp-bar { width: 4rem; }
+.year-play .yp-skip { font: 600 .8rem/1 var(--f-ui); color: #10141c; background: linear-gradient(#ece4d0, #c9bca8); border: 0; border-radius: 2px; padding: .3rem .6rem; cursor: pointer; }
+.year-play .yp-skip:hover { background: linear-gradient(#fff6de, #ddd0b8); }
+@keyframes yp-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+.yp-pin { width: 0; height: 0; pointer-events: none; }
+.fl-tok.yp-hide { opacity: 0 !important; pointer-events: none; }
+.yp-ghost { position: absolute; left: -11px; top: -11px; display: flex; align-items: center; gap: 2px; height: 22px; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.9)); }
+.yp-ghost svg { transition: transform .25s ease-out; }
+.yp-ghost.under-way { filter: drop-shadow(0 0 4px var(--fc)) drop-shadow(0 1px 2px rgba(0,0,0,.9)); }
+.yp-ghost.foe b { background: #e6a08f; }
+.yp-mark { position: absolute; width: 18px; height: 18px; left: calc(-30px - var(--n, 0) * 20px); top: -2px; display: none; pointer-events: auto; cursor: help;
+  border-radius: 50%; background: rgba(8,10,16,.88); box-shadow: 0 0 0 1px var(--mc, #c9bca8), 0 1px 3px rgba(0,0,0,.9); --mc: #c9bca8; }
+.yp-mark.on { display: block; }
+.yp-mark svg { position: absolute; inset: 2px; width: 14px; height: 14px; fill: none; stroke: var(--mc); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.yp-mark.ours { box-shadow: 0 0 0 1px var(--mc), 0 0 0 2.5px rgba(240,198,97,.85), 0 1px 3px rgba(0,0,0,.9); }
+.yp-mark.battle { --mc: #ef6a45; } .yp-mark.taken { --mc: #f0c661; } .yp-mark.siege { --mc: #e0553f; } .yp-mark.rising { --mc: #ff8a4c; }
+.yp-mark.raid { --mc: #d26b84; } .yp-mark.colony { --mc: #8fd19e; } .yp-mark.work { --mc: #ffd36a; } .yp-mark.broke_away { --mc: #b49cff; }
+.yp-mark.rising svg, .yp-mark.work svg, .yp-mark.raid svg { fill: var(--mc); fill-opacity: .25; }
+.yp-mark .yp-burst { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; pointer-events: none; opacity: 0; }
+.yp-mark.flare .yp-burst { animation: yp-burst 1.3s ease-out; }
+.yp-mark.flare.battle .yp-burst, .yp-mark.flare.taken .yp-burst { animation-duration: 1.7s; }
+@keyframes yp-burst { 0% { opacity: .95; transform: scale(.6); box-shadow: 0 0 0 2px var(--mc), 0 0 18px 6px var(--mc); } 100% { opacity: 0; transform: scale(5.5); box-shadow: 0 0 0 1px var(--mc), 0 0 6px 1px var(--mc); } }
+.gl-labels.tier-far .yp-mark:not(.ours):not(.battle):not(.taken) { display: none; }
+.gl-labels.in-system .year-play { display: none; }
+html[data-motion="reduced"] .yp-mark.flare .yp-burst { animation: none; }

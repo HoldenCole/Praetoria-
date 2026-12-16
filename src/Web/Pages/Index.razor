@@ -165,6 +165,7 @@ else
             <div class="cs-tools">
                 <button class="tool" data-map="home" title="@("[position-marker] Your seat\nThe map goes back to your house's seat")" @onclick='() => MapDo("home")'><Icon Name="position-marker" Tone="ivory" Size="18" /></button>
                 <button class="tool" data-map="fit" title="@("[expand] The whole Reach\nEvery system in the view; inside a system, the whole system")" @onclick='() => MapDo("fit")'><Icon Name="expand" Tone="ivory" Size="18" /></button>
+                <button class="tool" data-map="replay" title="@("[sundial] The year again\nThe year that ended played back on the map: the fleets on the lanes they sailed, month by month, and each battle, world taken, siege, rising and raid where it happened. It plays by itself as each year turns; Options turns that off.")" @onclick='() => MapDo("replay")'><Icon Name="sundial" Tone="ivory" Size="18" /></button>
                 <button class="tool @(_clear ? "on" : "")" data-map="clear" aria-pressed="@_clear" title="@("[spyglass] A clear map\nThe docked window and the reports column fold aside, so the whole map is in view; again to bring the reports back. Key: M")" @onclick="ToggleClear"><Icon Name="spyglass" Tone="ivory" Size="18" /></button>
                 <span class="gap"></span>
                 <span class="modes">
