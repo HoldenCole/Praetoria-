@@ -127,6 +127,9 @@ public static class Alerts
         foreach (var war in m.Wars) Add(War, Danger, $"At war with {war.EnemyName}{(war.TheyAreSuing ? ": they sue for peace" : war.TheyOfferTerms ? ": they have sent their terms" : "")}", Wars);
         // the siege's clock as every screen says it: the years spent and the year it falls for certain (round 2, H-06)
         foreach (var sg in m.Sieges.Where(s => s.Ours)) { var sh = w.Holding(sg.HoldingId) ?? w.Holdings.Values.FirstOrDefault(x => x.Name == sg.HoldingName); var ss = sh != null && w.Sieges.TryGetValue(sh.Id, out var s0) ? s0 : null; Add(War, Danger, $"{(sh != null ? Places.Holding(w, sh) : sg.HoldingName)} besieged by {sg.BesiegerName}: {(ss != null ? FleetSystem.ClockShort(w, ss) : $"{Counted.Years(sg.Turns)} of the {sg.Required} it takes")}{LastWorldSays(w, content, sh)}", "galaxy:" + (sh?.SystemId ?? "")); }
+        // and the sieges the house lays, on the same clock (docs/ALIVE_PLAN.md, item 3: "a siege laid is said before End Year")
+        foreach (var laid in w.Sieges.Values.Where(s => s.BesiegerId == house.Id).OrderBy(s => s.HoldingId, StringComparer.Ordinal))
+            if (w.Holding(laid.HoldingId) is { } lh) Add(War, Info, $"Your siege of {Places.Holding(w, lh)}: {FleetSystem.ClockShort(w, laid)}", "galaxy:" + lh.SystemId);
         foreach (var h in m.Household.Where(h => h.Actions.Any(a => a.Id == "defiant"))) Add(Household, Danger, $"{h.Name} is defiant", "house:household");
         if (m.Character.Regency) Add(Family, Info, "A regent rules in your name", "dynasty");
         if (OwnAim.Choosing(w)) Add(Family, Decision, "Choose what you want next: your ambition is won", "you:life");   // no pop-up; the You window offers three (round 2, B-21)

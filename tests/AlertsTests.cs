@@ -22,6 +22,17 @@ public class AlertsTests
 
     private static List<Alert> Now(ContentDatabase content, TurnController tc) => Alerts.For(tc.World, content, CourtProjection.Build(tc, content), tc.Progression);
 
+    [Fact]
+    public void A_siege_the_house_lays_is_an_alert_with_its_clock()
+    {
+        // docs/ALIVE_PLAN.md, item 3: "a siege laid is said before End Year"
+        var (content, tc) = Start("the_old_lion"); var w = tc.World; var mine = w.Protagonist!.HouseId;
+        var target = w.Holdings.Values.Where(h => h.IsPlanet && h.OwnerId != mine && w.Houses.ContainsKey(h.OwnerId)).OrderBy(h => h.Id, StringComparer.Ordinal).First();
+        var siege = new Siege { HoldingId = target.Id, BesiegerId = mine, Turns = 1, Required = 3 }; w.Sieges[target.Id] = siege;
+        var alert = Assert.Single(Now(content, tc), a => a.Text.StartsWith("Your siege of "));
+        Assert.Equal(Alerts.Info, alert.Severity); Assert.EndsWith(FleetSystem.ClockShort(w, siege), alert.Text); Assert.Equal("galaxy:" + target.SystemId, alert.Go);
+    }
+
     [Theory]
     [InlineData("the_old_lion")]
     [InlineData("the_fallen_house")]
