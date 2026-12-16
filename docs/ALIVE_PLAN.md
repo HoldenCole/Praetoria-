@@ -1,0 +1,81 @@
+# Making it alive: the plan from the persona round (2026-12-16)
+
+The persona round (docs/PERSONA_PLAYTEST.md, round 5) asked six unbiased players whether the game feels alive or broad. They agreed
+with the owner on the map, the domain and the characters, split on war, and found what the owner had not named: a Senate that never
+pushes back, and money with nowhere to go. Their one diagnosis, in the science fiction reader's words: "The game already finds the
+great moments; it just files them." The depth is in the sums. The life is not on the screen.
+
+The work below is ranked by how many players asked for it, unprompted, and by how near it lies to the owner's vision: a person in a
+house, a found family, Red Rising. The audits of what exists today (characters, domain, war, map) are in the session's scratchpad
+(alive/audit-*.md).
+
+## 1. People who step out of the brief
+
+Asked for by all six. Today a relationship is one number, other people act one verb a year (a slight or a visit), the spouse does
+nothing, and a big story is a line in the year in brief.
+
+- **The great knots staged as scenes.** A war won or lost, a trial of one of the house or the household, a protégé caught, a
+  succession: a card with the people in it speaking, not a line. The brief leads with the year's most important event, not its
+  latest lawsuit.
+- **The household at your table.** The spouse, the grown children, the companions and wards come to the head with what the year did
+  to them: the spouse when the house makes war on their birth house or kills its head; a child after a sibling's wedding; a companion
+  when their old house falls. Each a scene with a choice, and the answer remembered.
+- **Wants that are asked, not filed.** A found brother who never asks for anything in 24 years is the failure named. Each of the
+  household holds one want at a time, asks it in their own words, and holds the answer against the head.
+- **Answering a rival.** A slight can be answered: in kind, before the Senate, by a gift that shames, or let go, each read by the
+  rest. Slights know what has happened (a war fought, a wound, a victory), and the pool grows so no line comes back in a game.
+- **The spouse counts.** Their skills count in what they are given to run; their regard moves with what the house does to their
+  birth house.
+
+Built first (2026-12-16): the household at your table (docs/HOUSEHOLD.md, "At your table"), twelve scenes drawn ahead of the year's
+reports by what the year did to the spouse, those taken in and the head's grown children, with promises that are kept or broken and
+a regard that steps out as the person when it goes cold or warm; and the spouse's regard falling with each year of war on their family.
+
+## 2. A Senate that pushes back
+
+Asked for by the Paradox veteran and the political player as their first change.
+
+- A coalition against a leading house votes against it, as one, and is seen doing so; emergency powers cannot carry 236 to 4 while
+  one stands.
+- No house's word swings 250 of 280 seats: the following of benches is spread, and a forecast is less certain the more is at stake.
+- "Master the Senate" and its like take years.
+- Wealth brings envy: the richest house draws embargoes, a Breaking of a Company, suits.
+
+## 3. Wars that end in battles
+
+Asked for by the war gamer, the economic player and the science fiction reader; the family player asked for war to be learnable.
+
+- Fleets that keep together: new hulls join the fleet in port, a province's levies sail as one, Merge on the Military window, and one
+  action to send several fleets to one rally point.
+- An invasion does not end on its timer with a fleet closing on it; enemy fleets hold their capitals; a battle waiting and a siege laid
+  are said in the brief and before End Year.
+- One forecast for every fleet bound to the same battle; a battle that is not settled before the first card.
+- A house without a fleet fights with money: convoys and insurance, war bonds, hired defenders who save a claim, peace bought through
+  friends in the Senate, and warning that a war is coming.
+
+## 4. A domain that shows, and money that matters
+
+Asked for by all six.
+
+- World buildings worth their cost in what they do, not in coin alone: prosperity, growth, defence, a world visibly richer.
+- Payback reckoned from the house's own position.
+- Materials as a problem solved once: a standing buy for the shortfall.
+- Late money with somewhere to go: great works, games for the city, a fleet, patronage, buying a vote of the people.
+
+## 5. The map where decisions live
+
+The political player rated it 3/10, the Paradox veteran 6/10 "to read and almost never to act".
+
+- Enemy fleets and fronts drawn zoomed out; sieges and battles marked where they stand.
+- The house's domain visible: its worlds grown, its works standing.
+- The year played back on the map (built: docs/GALAXY.md).
+
+## 6. The Academy as a crucible
+
+The science fiction reader and the political player: the war game, "billed as a turning point, is one click". A war game over
+several terms with its own choices and its own costs, whose outcome the classmates remember.
+
+## Order of work
+
+1 first, because every player asked for it and it is the owner's vision; within it, the staged knots and the household at your
+table first, since they turn what the engine already knows into scenes. Then 2, then 3, then 4 with 5 beside it.

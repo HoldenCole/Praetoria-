@@ -189,6 +189,8 @@ Only these resolve. Anything else is left intact **and flagged by the validator*
 | `{role.name}` | the character's full name ("Corvin Castellan") |
 | `{role.first}` | the given name ("Corvin"): the first word of the name |
 | `{role.house}` | the character's house name |
+| `{role.home}` | the house the character comes from: one taken in or married into the player's house by the house they were born to, anyone else by their own house |
+| `{role.grievance}` `{role.gratitude}` | what the character holds most against the head, or most to the head's credit, by the cause of their regard that has moved it most ("the war with House Vane", "how you have voted in the chamber") |
 | `{role.rank}` | the character's career rank (number) |
 | `{role.rankName}` | the rung's name from `/content/careers` ("Lieutenant"); falls back to the number |
 | `{role.service}` | the service the person is on the rolls of, by the era's name from `/content/careers` ("the Navy", "the Imperial Courts"); "a service" where they have none. Name the service wherever a text speaks of it |
@@ -446,6 +448,7 @@ Used in a choice's `effects` array. Applied in order when the choice is taken.
 | `setTitle` | `role`(default `self`), `title` | set the house's title outright — grant / usurp / abdicate (GDD §13) |
 | `kill` | `role` | kill a character — assassination / duel / Bloody Event; if it's the protagonist, succession fires (GDD §14). The choice's chips say "{name} is killed" |
 | `log` | `text` | write a chronicle line (supports `{role.field}` tokens) |
+| `note` | `role`, `kind` (default `table`), `text` | write a line into the record of that person's life, if it is one of the lives kept (supports `{role.field}` tokens) |
 | `returnTheft` | `role` | the role gives back what they kept of the house's accounts as its steward: the whole sum comes back to the treasury as a line of the year's book, the count is cleared and the `skimming` mark taken off. The choice's chips show the sum (docs/MONEY.md, "Every besides line by its cause") |
 | `lend` | `role`, `amount`(hundreds), `rate`(in the hundred, default 10) | a loan on terms from the player's house to the role's house (the house they were born to, where they married into yours), recorded as every loan between houses is: repaid with its interest year by year and listed under Ledger, Debt and lenders, Owed to you. For money given with no terms, use `adjustResource` and say in the text that it is a gift |
 

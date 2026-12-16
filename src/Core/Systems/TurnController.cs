@@ -335,6 +335,18 @@ public sealed class TurnController
                 if (heard != null) _briefing.Add(new BriefingItem(heard));
                 ImperialCourt.Drawn(World, court, heard != null);
             }
+            // the household at your table: one of those closest to the head comes to the head about what the year did to them, ahead of
+            // the year's other reports (TableSystem; docs/ALIVE_PLAN.md, item 1)
+            TableSystem.Drift(World); TableSystem.DatePromises(World);
+            foreach (var scene in TableSystem.Scenes(World))
+            {
+                TableSystem.Raise(World, scene);
+                var heard = Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { scene.Flag }, _briefing.Select(b => b.Fired.Def.Id));
+                TableSystem.Lower(World, scene);
+                if (heard == null) continue;
+                _briefing.Add(new BriefingItem(heard)); TableSystem.Heard(World, scene); World.WorldCounters[Director.LullCounter] = 0;
+                break;
+            }
             int left = _briefingBudget - _briefing.Count + told;
             if (left > 0)
                 foreach (var fired in Engine.SelectBriefing(World, left))

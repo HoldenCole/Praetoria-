@@ -593,3 +593,90 @@ Eight engineers worked the findings by area, each fix with a test; the suite wen
 - **Design questions.** Censures of the player's
   enemies carry easily when the player's bench follows (16 of 29 in the Old Lion); whether a committee should lean against a recall
   aimed at the player; a house with a fleet at war with one without it never sails (politician D7).
+
+## The persona round, round 5: alive, or broad? (2026-12-16)
+
+The owner asked whether unbiased players would say what the owner felt: that the game is broad rather than deep, and that war,
+the characters, the map and building a domain are "just scratching the surface instead of actually feeling like the game is alive
+and you are living it", with the found family and the Red Rising feel not yet the heart of it. The owner's claims were written down
+before any report came back and kept out of every brief. Six players with no knowledge of the claims played the build at main
+1f44a8e in a browser, each with a driver of their own, and wrote a running log and a report of seven fixed parts. A claim counts as
+confirmed only where a player raised it unprompted, in their own words. Logs, reports and screenshots are in the session's
+scratchpad (alive/family, politics, econ, scifi, paradox, war).
+
+| Player | Start | Years | Score | Their headline |
+|---|---|---|---|---|
+| The family-saga player | a character of their own | 31 | 7 | "The most heartfelt family writing in grand strategy, buried in a ledger you have to dig through." |
+| The political player | The Fallen House | 22 | 8 | "The best senate I have ever whipped. The galaxy around it is mostly paperwork." |
+| The economic player | The New Man | 22 | 8 | "The ledger is the best character in the game: a Roman Senate in space where every credit has a reason." |
+| The science fiction reader | The Academy | 24 | 7 | "The best-written year-end summaries in the genre. I just wish the people would step out of them." |
+| The Paradox veteran | The Circling Heir | 21 | 8 | "The Senate is a light switch and the economy is a spreadsheet, but my cousin knifed my husband over a battle I fought by hand, and I forgave it everything." |
+| The war gamer | The Old Lion, Hard | 22 | 7 | "Best little battle screen I've seen in years. Shame the game only lets me use it once a decade." |
+
+All six recommend it. No crash in 142 years of play.
+
+### The owner's claims against what they said
+
+1. **Broad rather than deep, not alive: confirmed, with a sharper diagnosis.** The depth is there in the sums; the life is not on
+   the screen. "It is busy rather than alive" (science fiction reader); "a spreadsheet with an excellent novelist attached"; "the
+   people live in the year-end summary" (science fiction reader); "buried in a ledger" (family player); "the galaxy around it is
+   mostly paperwork" (political player). The Paradox veteran dissents in part: the Senate, war and feud layers "are deep and do feel
+   alive by the middle game", while "the economy and worlds are broad and shallow".
+2. **Wars: split.** The battle screen and the siege panel are the most praised screens in the game (war gamer 9/10 and 8/10, Paradox
+   veteran 8.5/10: "the best-explained combat I have seen in the genre"). What is thin is everything around them: about one battle
+   a decade (war gamer), "three rounds of rock-paper-scissors ... over in thirty seconds" with the staff saying "99 in 100" before a
+   shot (science fiction reader), wars that end on a timer with a fleet on its way, eleven one-frigate fleets with no merge in sight
+   (war gamer), and a house without a fleet that can only "rent a company and pay tribute" (economic player, 4/10).
+3. **Characters: confirmed, as people who never step out.** The writing about people is praised by all six; their life on screen is
+   not. "Your wife, your children and your best friend are mostly numbers"; a found brother "never asked me for anything, never had a
+   report" in 24 years (science fiction reader, dynasty 4/10); "six children, all still small ... they never mattered" (economic
+   player); rivals' slights that repeat and cannot be answered (political player); a husband whose regard "never moved when I made war
+   on his birth house or killed its head" (Paradox veteran). Where people did act, it was the best of every game: a protégé who stole
+   for the house and was tried before the head's wife (science fiction reader), a cousin who knifed a husband over a battle (Paradox
+   veteran), a wife who sold the seat (war gamer).
+4. **The map: confirmed by every player who rated it.** 3/10 (political player: never where a decision lived), 6/10 (Paradox
+   veteran: "I used it to read and almost never to act"); the war gamer could not see a front zoomed out; the economic player's domain
+   "grew in the ledger more than on the map".
+5. **Building a domain: confirmed, unanimously.** 4 to 6 out of 10 from every player. World buildings pay back in 12 to 27 years
+   against 3 to 5 for ventures, so money goes to the Exchange (economic player); "a list with payback columns and no tension" (Paradox
+   veteran); "accountancy" (science fiction reader); and in every game the treasury piled up with nothing worth buying (30,000 to
+   70,000; 129,000 against the next house's 81,000; 37,000).
+6. **The found family and the Red Rising feel: half landed.** The tone lands everywhere: the new man against the old blood, the
+   snubs, a clerk's son made consul ("Nailed", economic player). The Academy start is "the best opening chapter I have played in a
+   strategy game", and its classmates follow the player for life (science fiction reader), but "the war game is one click ... In Red
+   Rising the war game is the whole book", and the political player found the Academy "a single event". The found family is the
+   family player's favourite part (wards best of all), yet the year's ceremony went to strangers while kin got a line.
+
+### What they found that the owner did not name
+
+- **The Senate offers no resistance.** "A light switch": one house's declaration swung a vote from 156 to 100 for to 7 to 249
+  against, and "Master the Senate" was won in year 3 for 2 influence (Paradox veteran); a coalition "against" the player that never
+  votes against them, and emergency powers carried 236 to 4 while it stood (political player).
+- **Money with nowhere to go**, in all six games.
+- **The big story knots are filed, not staged.** A foreign war won and two worlds taken had no card; the trial of the head's protégé,
+  judged by his wife and pleaded by his son, was a line (science fiction reader). The brief led with a lawsuit.
+- **Rules surfaced too late.** A kinswoman's consulship barred the head for twenty years with nothing said; a siege lifted by a fleet
+  sent away; motion cooldowns shown only after the motion is built (Paradox veteran, war gamer).
+- **Repetition**: suitor letters, court cases (Harker v Trevane four times), "the greatest door" in two mouths eleven years apart.
+- **Trust in the numbers** is the game's best asset by all six accounts, and the two places it slipped (a tooltip that lagged the
+  pick, a brief that said the player declared 22 wars) are the ones they would fix first.
+
+### What was mended (2026-12-16)
+
+The bugs logged in passing, in two batches (6603908, 9ef00ea), each with a test: a triumph voted to the one who won the laurels,
+not to whoever held a fleet; the coming of age, "Aspirant for 18 years" and The Handover's words; adoptive kin named and drawn as
+such; a mentor's death, an old friend's death and your own child's birth as cards, the friend's card saying when their child lives in
+your house; outlived enemies on the life page; levies not raised against a house bound by pact or marriage; the emergency powers
+card reading the terms granted; crisis alerts that say whether you can answer them and open the crisis; a "Change it" link for a law
+your position sets; a war beyond the Reach the house fought ending in a card and counting for "Win a War"; a triumph's own words; the
+consulship bar said at the nomination and in the ambition; a siege-lift warning when a fleet is sent away; your child announced
+whichever house it is born into; terms refused against the law said with the praetor's reason; every office's charge counted; and
+tooltips that no longer keep a removed title's words.
+
+### Still open from this round
+
+- The war gamer's: "You declared war on" 22 houses for the War of the Reach the game began; "A quiet year" in a year of sieges;
+  "when you was named"; an internal id in Undo; new hulls founding new fleets; one fleet per province levy; an invasion ending on its
+  timer with a fleet closing; enemy fleets leaving their capitals; a battle waiting under the page bar with no word in the brief.
+- The Paradox veteran's: one combined forecast for fleets bound to the same battle; a refit cost that changed after a merge.
+- The science fiction reader's: slights and events that do not know a war is on; the house seat moving with no reason given.

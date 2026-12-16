@@ -19,7 +19,7 @@ public static class TextRenderer
     /// <summary>The fields a token may name (docs/CONTENT_GUIDE.md, "Tokens"). The content validator reads this list.</summary>
     public static readonly IReadOnlySet<string> Fields = new HashSet<string>(StringComparer.Ordinal)
     {
-        "name", "first", "house", "rank", "rankName", "service", "monarch", "title", "rel", "Rel", "who", "Who", "want",
+        "name", "first", "house", "home", "grievance", "gratitude", "rank", "rankName", "service", "monarch", "title", "rel", "Rel", "who", "Who", "want",
         "he", "him", "his", "hers", "himself", "He", "Him", "His", "Hers", "Himself"
     };
 
@@ -96,6 +96,13 @@ public static class TextRenderer
                 /* a spouse who has come to live in the player's house: "their family" is still the house they were born to */
                 if (role == "spouse" && c.HouseId == ctx.World.Protagonist?.HouseId && c.BornHouseId.Length > 0 && c.BornHouseId != c.HouseId && ctx.World.Houses.TryGetValue(c.BornHouseId, out var born)) return born.Name;
                 return ctx.World.Houses.TryGetValue(c.HouseId, out var h) ? h.Name : c.HouseId;
+            case "home":
+                /* the house a person comes from (docs/ALIVE_PLAN.md, item 1): one taken in or married into the player's house by the house
+                   they were born to; anyone else by their own */
+                if (ctx.World.Protagonist is { } me && c.HouseId == me.HouseId && c.BornHouseId.Length > 0 && c.BornHouseId != c.HouseId && ctx.World.Houses.TryGetValue(c.BornHouseId, out var from)) return from.Name;
+                return ctx.World.Houses.TryGetValue(c.HouseId, out var own) ? own.Name : c.HouseId;
+            case "grievance" or "gratitude":   /* what they hold most against the head, or to the head's credit, as said at the table (TableSystem) */
+                return Systems.TableSystem.Why(ctx.World, c.Id, ctx.World.ProtagonistId, field == "grievance");
             case "rank": return c.CareerRank.ToString();
             case "rankName":
                 return ctx.Content?.Careers.RankName(c.CareerTrack, c.CareerRank, ctx.World.Era) ?? c.CareerRank.ToString();

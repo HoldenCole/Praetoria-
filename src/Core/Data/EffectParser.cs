@@ -95,6 +95,8 @@ public static class EffectParser
                 return new PeaceTermsEffect(S(el, "role"), ConditionParser.OptStr(el, "kind", "white"));
             case "makePeace":
                 return new MakePeaceEffect(S(el, "role"));
+            case "note":
+                return new NoteEffect(ConditionParser.OptStr(el, "role", "self"), ConditionParser.OptStr(el, "kind", "table"), S(el, "text"));
             case "log":
                 return new LogEffect(S(el, "text"));
 

@@ -519,6 +519,14 @@ public static partial class ChronicleBook
                 foreach (var ch in y.Changed.Where(v => v.World))
                     if (ch.ToId == mine) list.Add(new Fact(WorldKind, WorldW, "the house took " + ch.Name + " from " + foe, Array.Empty<string>(), true, ++order, "world:" + ch.HoldingId + ":" + year));
                     else if (ch.FromId == mine) list.Add(new Fact(WorldKind, WorldW + 1, foe + " took " + ch.Name + " from the house" + (ch.Seat ? ", its seat" : ""), Array.Empty<string>(), true, ++order, "world:" + ch.HoldingId + ":" + year));
+                // a siege stormed is a year of war, though no fleet met another (the persona round, the war gamer: "A quiet year" while the
+                // house was storming worlds and massing hulls)
+                foreach (var st in y.Events.Where(e => e.Kind == "storm"))
+                    list.Add(new Fact(BattleKind, BattleW - 2, st.By == mine ? "the house stormed " + st.Place + (st.Carried ? ", and carried it" : ", and was thrown back")
+                        : foe + " stormed " + st.Place + (st.Carried ? ", and carried it" : ", and was thrown back"), Array.Empty<string>(), true, ++order, "storm:" + st.Place + ":" + year));
+                // and a year at war with nothing fought is still a year at war, not a quiet one
+                if (fought == 0 && !y.Changed.Any(v => v.World) && !y.Events.Any(e => e.Kind == "storm") && war.SinceYear != year && !(war.Ended > 0 && war.EndedYear == year))
+                    list.Add(new Fact(WarKind, MajorAt - 10, "the house was at war with " + foe + " all year, and no battle was fought", Array.Empty<string>(), true, ++order, "atwar:" + war.Since + ":" + year));
             }
             if (war.Ended > 0 && war.EndedYear == year)
             {

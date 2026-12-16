@@ -812,6 +812,11 @@ public sealed class MergeFleetsCommand : ICommand
     public MergeFleetsCommand(string actorId, string fromFleetId, string intoFleetId) { ActorId = actorId; _fromId = fromFleetId; _intoId = intoFleetId; }
     public string ActorId { get; }
     public string Describe() => $"merge {_fromId} into {_intoId}";
+    /// <summary>Said by the fleets' names as they were when it was given: the fleet folded away is gone once it is done, and its id would be
+    /// all that was left to say in Undo (the persona round, the war gamer: "merge fleet castellan 3").</summary>
+    private string _fromName = "", _intoName = "";
+    public string Said(World w) => _fromName.Length > 0 ? $"merge {_fromName} into {(_intoName.Length > 0 ? _intoName : _intoId)}"
+        : w.Fleets.TryGetValue(_fromId, out var a) ? $"merge {a.Name} into {(w.Fleets.TryGetValue(_intoId, out var b) ? b.Name : _intoId)}" : Describe();
 
     public bool CanExecute(CommandContext ctx)
     {
@@ -842,7 +847,7 @@ public sealed class MergeFleetsCommand : ICommand
     public void Execute(CommandContext ctx)
     {
         var w = ctx.World;
-        var a = w.Fleets[_fromId]; var b = w.Fleets[_intoId];
+        var a = w.Fleets[_fromId]; var b = w.Fleets[_intoId]; _fromName = a.Name; _intoName = b.Name;
         string def = ctx.World.Fleets.Count > 0 ? "frigate" : "frigate";
         if (a.Ships.Count == 0 && a.Strength > 0) a.Ships[def] = a.Strength;
         if (b.Ships.Count == 0 && b.Strength > 0) b.Ships[def] = b.Strength;

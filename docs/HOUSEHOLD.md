@@ -609,3 +609,47 @@ From the veteran's playtest (W1): the Old Lion's line ran son, brother (64), wif
 - **What the Dynasty window says**: "by primogeniture: your eldest child"; for a grandchild, "your granddaughter, in the
   place of your late son Corvin Castellan"; for a brother or a cousin, "you have no child, so the nearest of the blood"; for
   one of the blood the record does not tie to you, "the eldest of the blood", as before.
+
+## At your table (2026-12-16)
+
+The persona round (docs/PERSONA_PLAYTEST.md, round 5) found the spouse doing nothing and the household a list: a war on the spouse's
+own family, a ward's father dead far away, the house a companion came from losing its last world, all told, when told at all, as a
+line in the year in brief. Now, as each year opens, the game looks at what the year did to those closest to the head who were not
+born to the house (the spouse, and those taken in), and to the head's own grown children, and when it touched one of them, that one
+comes to the head about it (`TableSystem`; the scenes in content/events/table.json). One scene a year at most, drawn ahead of the
+year's other reports, each with three answers, and the answer remembered: it moves the speaker's regard of the head, and the hardest
+of them are written into the speaker's life.
+
+- **Your war, my family.** The house is at war with the house the speaker was born to. Promise that their family will lose nothing it
+  cannot win back; tell them the house comes first; or ask them to write home to its head (a point of influence, and that head thinks
+  better of you).
+- **The promise kept, or broken.** A promise made in that scene is settled when the war ends: if the house took anything of that
+  family's, the speaker comes back with the terms marked in pencil; if not, they come back to say they had not known whether you
+  meant it.
+- **The house they came from.** The speaker's family has lost its last world, to another house (say what you think of its head before
+  the household, or tell the speaker this house is theirs now) or to this one.
+- **A letter from home.** A parent of one taken in has died: go with them to the funeral, send them with a ship, or keep them here.
+- **After the wedding.** A grown child of the head, not married, whose younger brother or sister has just been: promise a match, let
+  them find their own, or say the house will choose. A match promised and not made in three years brings them back to say they
+  remember; one made is the promise kept, and they think the better of you for it.
+
+- **The empty chair.** A child of the head has died: the other parent, or else the eldest grown child, sits in the dark of the long
+  room after the funeral. Sit with them, raise a memorial, or go back to work. It comes before any other scene that year.
+- **The war at table.** The house has gone to war of its own will (not a war the Reach sent it to, nor one standing since the game
+  began): the spouse, or else the eldest grown child, asks why. Tell them all of it, say it is not for the table, or ask what they
+  would do.
+- **Something between you.** One of the household whose regard of the head has fallen to −20 stops coming down to dinner, and when
+  found names what it is: the cause of their regard that has cost the most ("the line, and where you put it", "the war with House
+  Vane"). Hear them out, make amends, or remind them who is head. Not again for eight years from the same person.
+- **One who stands by you.** One whose regard has risen to 60 comes, once in a life, to say they are with the head whatever comes, and
+  why. Say it back, ask them to carry more, or thank them formally.
+
+A regard gone cold, or grown warm, is spoken of at most once in three years across the house, so a disliked head is not had it out
+with by a different one of the house every year. A promise dies with the head who made it.
+
+Measured with a stand-in player who answers every report and declares nothing (five starts, thirty years each): three to eight table
+scenes a game, most of them a regard gone cold or warm, with the wars, the deaths far away and the weddings between.
+
+Besides the scenes, the spouse counts: each year the house is at war with the spouse's family, the spouse thinks a little less of the
+head (2 a year, under "Kin by marriage" in the breakdown of regard).
+

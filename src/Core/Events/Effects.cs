@@ -430,6 +430,22 @@ public sealed class PeaceTermsEffect : IEffect
 }
 
 /// <summary>Write a line to the history log (GDD §15 L1). JSON: { "type": "log", "text": "..." } — supports {role.name} tokens.</summary>
+/// <summary>Write a line into the record of a life (LifeSystem.Note), for one whose life is kept: what was said to them at the table, and
+/// by whom, stays with them (docs/ALIVE_PLAN.md, item 1). JSON: { "type": "note", "role": "speaker", "kind": "table", "text": "..." }; the
+/// text is rendered as a report's is, and is about the head.</summary>
+public sealed class NoteEffect : IEffect
+{
+    public string Role { get; }
+    public string Kind { get; }
+    public string Text { get; }
+    public NoteEffect(string role, string kind, string text) { Role = role; Kind = kind; Text = text; }
+    public void Apply(EvalContext ctx)
+    {
+        if (ctx.Actor(Role) is not { } c) return;
+        Systems.LifeSystem.Note(ctx.World, c, Kind, TextRenderer.Substitute(Text, ctx), ctx.World.ProtagonistId);
+    }
+}
+
 public sealed class LogEffect : IEffect
 {
     public string Text { get; }

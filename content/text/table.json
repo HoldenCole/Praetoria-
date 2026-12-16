@@ -1,0 +1,143 @@
+{
+  "texts": [
+    {
+      "id": "your_war_on_my_family",
+      "title": "Your War, My Family",
+      "body": "{speaker.Who} is waiting up for you, which {speaker.he} does not often do. The house is at war with {speaker.home}, and the news has had a day to reach every house in the city. “{kin_head.first} will have heard by now,” {speaker.first} says. “{kin_head.He} is the head of my family, and I have known {kin_head.him} all my life. I need to know what to write to {kin_head.him}. Or whether I am to write at all.”",
+      "choices": {
+        "promise_they_lose_nothing": "Promise {speaker.first} that {speaker.home} will lose nothing in this war it cannot win back.",
+        "the_house_comes_first": "Tell {speaker.him} plainly: this house comes first, and in this house so must {speaker.he}.",
+        "ask_them_to_write_home": "Ask {speaker.first} to write to {kin_head.first}, and to show you what comes back."
+      },
+      "versions": [
+        {
+          "body": "There is a letter on your desk in {speaker.first}'s hand, though {speaker.he} is in the next room. It is short. The war with {speaker.home} is yours, it says, and {speaker.he} does not ask you to end it. {speaker.He} asks only what {speaker.he} is to say to {kin_head.name}, the head of {speaker.his} family, who will be writing to {speaker.him} by now, and whom {speaker.he} has never yet failed to answer."
+        }
+      ]
+    },
+    {
+      "id": "the_promise_broken",
+      "title": "The Promise Broken",
+      "body": "{speaker.Who} has the terms of the peace in {speaker.his} hand, and has marked in pencil everything that was {speaker.home}'s and is this house's now. “You told me they would lose nothing they could not win back,” {speaker.first} says. “I believed you. I wrote and told them so. I would like to know what I am to write now.”",
+      "choices": {
+        "own_it": "Tell {speaker.first} the truth: you broke it, and the house is the stronger for it.",
+        "send_something_home": "Give {speaker.first} a sum from the treasury to send home. It will not be what was taken.",
+        "the_war_decided": "Say the war decided what {speaker.home} lost, and not you."
+      }
+    },
+    {
+      "id": "the_promise_kept",
+      "title": "The Promise Kept",
+      "body": "The peace with {speaker.home} is signed, and {speaker.Who} has read the terms twice. Nothing that was {speaker.home}'s is this house's now. “You said they would lose nothing they could not win back,” {speaker.first} says, “and they have not. I will be honest with you: I did not know, until today, whether you meant it.”",
+      "choices": {
+        "it_was_for_you": "Tell {speaker.first} it was kept for {speaker.him}.",
+        "a_word_is_a_word": "Say only that a word given is a word kept."
+      }
+    },
+    {
+      "id": "the_house_they_came_from_falls",
+      "title": "The House They Came From",
+      "body": "{speaker.home} holds no world now. {taker.name} took the last of them, and the news came this morning by the ordinary post, between a bill and an invitation. {speaker.Who} read it at breakfast, put it down, and has not said a word since. The household is waiting to see what you will say.",
+      "choices": {
+        "this_house_is_yours": "Tell {speaker.first}, in front of the household, that this house is {speaker.his} now.",
+        "a_word_against_the_taker": "Say before the household what you think of {taker.name} for it.",
+        "let_them_grieve": "Say nothing yet, and leave {speaker.first} be until {speaker.he} is ready."
+      }
+    },
+    {
+      "id": "we_took_their_last_world",
+      "title": "The Last World of Their House",
+      "body": "The last world of {speaker.home} is this house's now. Your fleets took it, on your orders, and {speaker.Who} heard it from a servant before you could say it yourself. “I suppose I should congratulate you,” {speaker.first} says. “Everyone else will.”",
+      "choices": {
+        "sorry_it_was_them": "Tell {speaker.first} you are sorry it was {speaker.home}, and that it had to be someone.",
+        "see_them_provided_for": "See that the people of {speaker.home} are provided for, out of the treasury.",
+        "it_was_war": "Say that it was war, and that {speaker.he} knew what house {speaker.he} lived in."
+      }
+    },
+    {
+      "id": "a_parent_lost_far_from_home",
+      "title": "A Letter From Home",
+      "body": "A letter has come for {speaker.Who} from {speaker.home}: {dead.name} is dead, and {speaker.first} is {dead.his} child, under your roof and a long way from the funeral. {speaker.He} has packed nothing. {speaker.He} is waiting to be told whether {speaker.he} may go.",
+      "choices": {
+        "go_with_them": "Put the year's business aside, and go with {speaker.first} to the funeral.",
+        "send_them_with_a_ship": "Send {speaker.first} home for it, with a ship and an escort.",
+        "keep_them_here": "Keep {speaker.first} here: the lanes are not safe this year, and the house needs {speaker.him}."
+      },
+      "versions": [
+        {
+          "body": "{speaker.Who} found you in the corridor with a letter in {speaker.his} hand and could not, for a moment, say what was in it. {dead.name} is dead. {speaker.first} is {dead.his} child, and has lived in this house long enough that {speaker.home} is a long way off. “I would like to go,” {speaker.he} says at last. “If I may.”"
+        }
+      ]
+    },
+    {
+      "id": "passed_over_at_the_wedding",
+      "title": "After the Wedding",
+      "body": "The wedding of {sibling.Who} is done, the guests have gone, and {speaker.Who} has stayed behind in the empty hall among the chairs. {speaker.first} is the elder, and nobody has asked for {speaker.him} yet. “Everyone asked me when it would be my turn,” {speaker.first} says. “I did not know what to tell them. I thought you might.”",
+      "choices": {
+        "promise_a_match": "Promise {speaker.first} a match of {speaker.his} own, and soon.",
+        "let_them_choose": "Tell {speaker.first} to find one {speaker.himself}, and that you will not stand in the way.",
+        "the_house_decides": "Tell {speaker.first} the house will choose when the house is ready."
+      }
+    },
+    {
+      "id": "the_match_never_made",
+      "title": "The Match That Never Came",
+      "body": "{speaker.Who} has not forgotten the match you promised at this table, after a younger brother or sister was married. It is some years now, and nobody has come. “I am not asking again,” {speaker.first} says. “I only wanted you to know that I remember.”",
+      "choices": {
+        "see_to_it_now": "Say you will see to it this year, and mean it.",
+        "none_were_good_enough": "Say that nobody who asked was good enough for {speaker.him}.",
+        "the_house_had_other_needs": "Tell {speaker.first} the truth: the house had other needs."
+      }
+    },
+    {
+      "id": "the_war_at_table",
+      "title": "The War at Table",
+      "body": "Dinner is late, and quiet. The news of the war with {foe_head.house} has been round the city twice since noon, and {speaker.Who} has heard it from everyone but you. “I would rather hear it from you,” {speaker.first} says. “Why {foe_head.house}? And why now?”",
+      "choices": {
+        "tell_them_everything": "Tell {speaker.first} why, all of it: what {foe_head.house} has done, and what you mean to take.",
+        "not_for_the_table": "Tell {speaker.him} the war is the house's business, and not for the table.",
+        "ask_what_they_would_do": "Ask {speaker.first} what {speaker.he} would do in your place."
+      },
+      "versions": [
+        {
+          "body": "{speaker.Who} has the morning's sheet folded open at the page about {foe_head.house}, and has read it, by the look of it, more than once. “It says the war is about honour,” {speaker.first} says. “They always say it is about honour. What is it about?”"
+        }
+      ]
+    },
+    {
+      "id": "the_empty_chair",
+      "title": "The Empty Chair",
+      "body": "The funeral of {dead.name} is over, and the house has gone quiet the way a house does after one. {speaker.Who} is sitting in the dark of the long room, in the chair beside the one {dead.first} always took, and does not look up when you come in. “Sit with me a while,” {speaker.first} says. “Or don't. I don't know which I want.”",
+      "choices": {
+        "sit_with_them": "Sit down beside {speaker.first}, and stay as long as {speaker.he} wants.",
+        "a_memorial": "Have a memorial to {dead.first} made for the hall, so the house does not forget.",
+        "back_to_work": "Say there is work, and go back to it. It is the only way you know."
+      }
+    },
+    {
+      "id": "something_between_you",
+      "title": "Something Between You",
+      "body": "{speaker.Who} has stopped coming down to dinner, and has stopped pretending there is any other reason. The household has noticed; the household always notices. When you go to find {speaker.him}, {speaker.he} does not make it easy, and it comes out in the end, as these things do. It is {speaker.grievance}.",
+      "choices": {
+        "hear_them_out": "Sit down, and hear all of it, without answering back.",
+        "make_amends": "Make amends in the way this house makes them: with something that costs.",
+        "who_is_head": "Remind {speaker.first} who is head of this house."
+      },
+      "versions": [
+        {
+          "body": "{speaker.Who} answers you in single words at table, and the rest of the household has begun to answer in fewer. You ask {speaker.him} to stay when the others go. “You know what it is,” {speaker.first} says, and when you say you do not, {speaker.he} tells you. It is {speaker.grievance}, and it has been for a while."
+        }
+      ]
+    },
+    {
+      "id": "one_who_stands_by_you",
+      "title": "One Who Stands by You",
+      "body": "{speaker.Who} finds you alone one evening, which is rare enough in this house, and says what {speaker.he} came to say without much ceremony. Whatever comes, {speaker.he} is with you. {speaker.He} has thought about why, and it comes down to {speaker.gratitude}.",
+      "choices": {
+        "say_it_back": "Tell {speaker.first} it is returned, in full.",
+        "ask_them_to_carry_more": "Ask {speaker.first} to carry more of the house's weight.",
+        "thank_them_formally": "Thank {speaker.him} formally, as the head of a house thanks one of it."
+      }
+    }
+  ]
+}
