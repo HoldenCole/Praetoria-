@@ -31,6 +31,12 @@ public static class Marks
         ["eloped_kin"] = "Married without the head's leave.",
         ["chose_own_road"] = "Came of age bound for a service neither parent was in: {he} chose {his} own road.",
         ["doubted_by_the_head"] = "The head of the house thinks the road {he} chose the wrong one, and said so.",
+        // the Fallen House: how it fell, and what came of it (content/events/fallen.json)
+        [Systems.FallenHouse.FellFlag] = "Head of a house that lost its fleet, its treasury and Anvil's Rest to the fines, after a hull from its yard broke up with two hundred aboard.",
+        ["took_anvils_rest"] = "Brought the charge that broke House Voss, and took Anvil's Rest for its debts.",
+        ["sworn_against_harrow"] = "Swore before the household that House Harrow would answer for Anvil's Rest.",
+        ["oath_waits_on_the_fleet"] = "Keeps the oath sworn over Anvil's Rest for the year the house has the hulls to keep it.",
+        ["name_cleared"] = "Had the record of Anvil's Rest put right: a clerk of House Harrow had the yard's book open the day the order was given.",
         // the household
         ["adopted"] = "Adopted into the house by its head, and of its line now.",
         ["taken_in"] = "Taken into the household from outside it.",

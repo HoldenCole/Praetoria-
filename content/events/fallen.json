@@ -49,6 +49,7 @@
         {
           "id": "sign_the_last_ledger",
           "effects": [
+            { "type": "setWorldFlag", "flag": "fall_signed", "value": true },
             { "type": "adjustStress", "role": "self", "delta": 3 },
             { "type": "adjustLegitimacy", "role": "self", "delta": 2 },
             { "type": "log", "text": "{self.name} had the yard's last ledger sent from Anvil's Rest and signed every order in it that {self.his} father had not, page by page. It took a month. The Reach heard of it, and some of it thought the better of House Voss." }
@@ -57,6 +58,7 @@
         {
           "id": "harrow_will_answer",
           "effects": [
+            { "type": "setCharFlag", "role": "self", "flag": "sworn_against_harrow", "value": true },
             { "type": "adjustStress", "role": "self", "delta": 2 },
             { "type": "log", "text": "{self.name} swore before the household that House Harrow would answer for Anvil's Rest. Nobody in the household doubted {self.him}, and nobody asked how." }
           ]
@@ -64,8 +66,236 @@
         {
           "id": "let_the_fall_lie",
           "effects": [
+            { "type": "setWorldFlag", "flag": "fall_let_lie", "value": true },
             { "type": "adjustStress", "role": "self", "delta": -3 },
             { "type": "log", "text": "{self.name} put the fall away and went to see what Greywater could be made to grow. The household took it for strength, mostly." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_page_in_another_hand",
+      "scene": "intrigue",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "roles": [
+        { "name": "harrow", "when": [ { "type": "charFlag", "role": "harrow", "flag": "took_anvils_rest", "value": true } ] }
+      ],
+      "when": [
+        { "type": "worldFlag", "flag": "how_the_house_fell", "value": true },
+        { "type": "worldFlag", "flag": "fall_signed", "value": true },
+        { "type": "turn", "op": "gte", "value": 3 }
+      ],
+      "choices": [
+        {
+          "id": "lay_the_page_before_the_senate",
+          "effects": [
+            { "type": "adjustResource", "resource": "influence", "delta": -2 },
+            { "type": "setWorldFlag", "flag": "anvil_case_reopened", "value": true },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 2 },
+            { "type": "adjustLegitimacy", "role": "harrow", "delta": -3 },
+            { "type": "adjustRelationship", "from": "harrow", "to": "self", "delta": -20 },
+            { "type": "log", "text": "{self.name} laid a page of the yard's last ledger before the Senate, a correction in the hand of a clerk of {harrow.house}, and asked that the case of Anvil's Rest be heard again. {harrow.name} called it a forgery before the page had been read out." }
+          ]
+        },
+        {
+          "id": "sell_the_page_to_harrow",
+          "effects": [
+            { "type": "adjustResource", "resource": "credits", "delta": 10 },
+            { "type": "adjustResource", "role": "harrow", "resource": "credits", "delta": -10 },
+            { "type": "adjustLegitimacy", "role": "self", "delta": -1 },
+            { "type": "adjustRelationship", "from": "harrow", "to": "self", "delta": 5 },
+            { "type": "setWorldFlag", "flag": "anvil_page_sold", "value": true },
+            { "type": "log", "text": "{self.name} sent a page of the yard's last ledger to {harrow.name}, and a price with it. {harrow.first} paid it the same week, and burned the page in front of the courier." }
+          ]
+        },
+        {
+          "id": "keep_the_page",
+          "effects": [
+            { "type": "setWorldFlag", "flag": "anvil_page_kept", "value": true },
+            { "type": "log", "text": "{self.name} locked a page of the yard's last ledger away with the house's papers, and told nobody but the clerk who found it." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_case_of_anvils_rest",
+      "scene": "senate",
+      "tier": "setpiece",
+      "weight": 80,
+      "repeatable": false,
+      "roles": [
+        { "name": "harrow", "when": [ { "type": "charFlag", "role": "harrow", "flag": "took_anvils_rest", "value": true } ] }
+      ],
+      "when": [
+        { "type": "worldFlag", "flag": "how_the_house_fell", "value": true },
+        { "type": "worldFlag", "flag": "anvil_case_reopened", "value": true }
+      ],
+      "choices": [
+        {
+          "id": "take_the_third_back",
+          "effects": [
+            { "type": "adjustResource", "resource": "credits", "delta": 15 },
+            { "type": "adjustResource", "role": "harrow", "resource": "credits", "delta": -15 },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 3 },
+            { "type": "adjustLegitimacy", "role": "harrow", "delta": -2 },
+            { "type": "adjustRelationship", "from": "harrow", "to": "self", "delta": -15 },
+            { "type": "log", "text": "The praetors heard the case of Anvil's Rest again, and gave House Voss back a third of the fine that broke it, from the treasury of {harrow.house}. They did not give back the world." }
+          ]
+        },
+        {
+          "id": "ask_only_for_the_name",
+          "effects": [
+            { "type": "adjustLegitimacy", "role": "self", "delta": 6 },
+            { "type": "adjustLegitimacy", "role": "harrow", "delta": -3 },
+            { "type": "setCharFlag", "role": "self", "flag": "name_cleared", "value": true },
+            { "type": "log", "text": "The praetors heard the case of Anvil's Rest again. {self.name} asked for no money, only the record mended, and the praetors wrote into it that the clerk of {harrow.house} had the yard's book open the day the order was given." }
+          ]
+        },
+        {
+          "id": "come_to_terms_with_harrow",
+          "effects": [
+            { "type": "adjustResource", "resource": "credits", "delta": 8 },
+            { "type": "adjustResource", "role": "harrow", "resource": "credits", "delta": -8 },
+            { "type": "adjustRelationship", "from": "harrow", "to": "self", "delta": 20 },
+            { "type": "adjustRelationship", "from": "self", "to": "harrow", "delta": 20 },
+            { "type": "log", "text": "House Voss and {harrow.house} came to terms over Anvil's Rest on the steps of the court, before the praetors sat. {harrow.first} paid, and the two heads shook hands where they could be seen." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what_the_oath_asks",
+      "scene": "court",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "roles": [
+        { "name": "harrow", "when": [ { "type": "charFlag", "role": "harrow", "flag": "took_anvils_rest", "value": true } ] }
+      ],
+      "when": [
+        { "type": "worldFlag", "flag": "how_the_house_fell", "value": true },
+        { "type": "charFlag", "role": "self", "flag": "sworn_against_harrow", "value": true },
+        { "type": "turn", "op": "gte", "value": 4 }
+      ],
+      "choices": [
+        {
+          "id": "ask_it_every_sitting",
+          "effects": [
+            { "type": "adjustResource", "resource": "influence", "delta": -1 },
+            { "type": "adjustLegitimacy", "role": "harrow", "delta": -2 },
+            { "type": "adjustRelationship", "from": "harrow", "to": "self", "delta": -15 },
+            { "type": "log", "text": "At every sitting that season one of the friends of House Voss asked the Senate how Anvil's Rest had come to be sold for so little, and to whom. {harrow.name} stopped coming to the sittings." }
+          ]
+        },
+        {
+          "id": "when_the_hulls_are_ready",
+          "effects": [
+            { "type": "adjustStress", "role": "self", "delta": 2 },
+            { "type": "setCharFlag", "role": "self", "flag": "oath_waits_on_the_fleet", "value": true },
+            { "type": "log", "text": "{self.name} told the household that the oath stood, and that {harrow.house} would answer for Anvil's Rest when the house had the hulls to make it. The household began to count hulls." }
+          ]
+        },
+        {
+          "id": "release_the_household",
+          "effects": [
+            { "type": "adjustLegitimacy", "role": "self", "delta": -2 },
+            { "type": "adjustStress", "role": "self", "delta": -4 },
+            { "type": "setCharFlag", "role": "self", "flag": "sworn_against_harrow", "value": false },
+            { "type": "log", "text": "{self.name} released the household from the oath against {harrow.house}. Some of the old hands at Greywater did not drink to the head that night." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_hulls_are_ready",
+      "scene": "bridge",
+      "tier": "setpiece",
+      "weight": 80,
+      "repeatable": true,
+      "roles": [
+        { "name": "harrow", "when": [ { "type": "charFlag", "role": "harrow", "flag": "took_anvils_rest", "value": true } ] }
+      ],
+      "when": [
+        { "type": "worldFlag", "flag": "how_the_house_fell", "value": true },
+        { "type": "charFlag", "role": "self", "flag": "oath_waits_on_the_fleet", "value": true },
+        { "type": "fleetStrength", "role": "self", "op": "gte", "value": 4 },
+        { "type": "atWar", "role": "harrow", "present": false },
+        { "type": "any", "of": [
+          { "type": "eventFired", "event": "the_hulls_are_ready", "value": false },
+          { "type": "eventFired", "event": "the_hulls_are_ready", "value": true, "years": 3 }
+        ] }
+      ],
+      "choices": [
+        {
+          "id": "keep_the_oath",
+          "effects": [
+            { "type": "declareWar", "role": "harrow" },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 2 },
+            { "type": "setCharFlag", "role": "self", "flag": "oath_waits_on_the_fleet", "value": false },
+            { "type": "log", "text": "{self.name} kept the oath sworn at Greywater, and declared war on {harrow.house} for Anvil's Rest." }
+          ]
+        },
+        {
+          "id": "send_the_count",
+          "effects": [
+            { "type": "adjustResource", "resource": "credits", "delta": 12 },
+            { "type": "adjustResource", "role": "harrow", "resource": "credits", "delta": -12 },
+            { "type": "adjustRelationship", "from": "harrow", "to": "self", "delta": -10 },
+            { "type": "setCharFlag", "role": "self", "flag": "oath_waits_on_the_fleet", "value": false },
+            { "type": "setCharFlag", "role": "self", "flag": "sworn_against_harrow", "value": false },
+            { "type": "log", "text": "{self.name} sent {harrow.name} the words of the oath sworn at Greywater, and the count of the house's hulls under them. {harrow.house} paid to be left in peace, and the oath was called answered." }
+          ]
+        },
+        {
+          "id": "not_yet",
+          "effects": [
+            { "type": "log", "text": "{self.name} looked at the count of the hulls a long time, and said not yet." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "an_offer_from_harrow",
+      "scene": "dispatch",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "roles": [
+        { "name": "harrow", "when": [ { "type": "charFlag", "role": "harrow", "flag": "took_anvils_rest", "value": true } ] }
+      ],
+      "when": [
+        { "type": "worldFlag", "flag": "how_the_house_fell", "value": true },
+        { "type": "worldFlag", "flag": "fall_let_lie", "value": true },
+        { "type": "turn", "op": "gte", "value": 4 }
+      ],
+      "choices": [
+        {
+          "id": "take_the_yard_contracts",
+          "effects": [
+            { "type": "adjustResource", "resource": "credits", "delta": 12 },
+            { "type": "adjustLegitimacy", "role": "self", "delta": -1 },
+            { "type": "adjustRelationship", "from": "harrow", "to": "self", "delta": 15 },
+            { "type": "adjustRelationship", "from": "self", "to": "harrow", "delta": 10 },
+            { "type": "log", "text": "House Voss took the yard contracts {harrow.name} offered at Anvil's Rest, and the money with them. Some of the Reach said it was sensible, and more said they would not have." }
+          ]
+        },
+        {
+          "id": "take_his_hand",
+          "effects": [
+            { "type": "adjustRelationship", "from": "harrow", "to": "self", "delta": 25 },
+            { "type": "adjustRelationship", "from": "self", "to": "harrow", "delta": 15 },
+            { "type": "log", "text": "{self.name} took the hand {harrow.name} offered, and nothing else. The two houses were seen at the same table that season, which nobody had expected." }
+          ]
+        },
+        {
+          "id": "send_it_back_sealed",
+          "effects": [
+            { "type": "adjustLegitimacy", "role": "self", "delta": 1 },
+            { "type": "adjustRelationship", "from": "harrow", "to": "self", "delta": -10 },
+            { "type": "setCharFlag", "role": "self", "flag": "sworn_against_harrow", "value": true },
+            { "type": "log", "text": "{self.name} sent {harrow.name}'s letter back with the seal unbroken, and that evening told the household that {harrow.house} would answer for Anvil's Rest after all." }
           ]
         }
       ]

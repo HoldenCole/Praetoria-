@@ -135,7 +135,16 @@ the standing to carry. Harrow's head is a legate now. (Under the Imperium the sa
 
 The start says so (`Core/Presentation/Lore.cs`, shown in the creator), and so does its first year's report, *How the House Fell*
 (`content/events/fallen.json`), drawn as the first year opens: the head may sign the yard's last ledger page by page, swear that
-Harrow will answer for it, or let the fall lie and work. The start's head carries the `fallen` flag that calls it.
+Harrow will answer for it, or let the fall lie and work. The start's head carries the `house_fell` flag that calls it.
+
+Each answer is a road (2026-12-16; `content/events/fallen.json`, `tests/FallenHouseArcTests.cs`). The ledger signed page by page
+turns up, a few years on, the order for the hull with its sealing figures corrected in the margin, initialled by a clerk of
+Harrow's (*A Page in Another Hand*). Laid before the Senate it reopens the case (*The Case of Anvil's Rest*), where the house may
+take back a third of the fine, have the record put right, or settle with Harrow on the steps; or the page can be sold to Harrow,
+or kept. The oath (*What the Oath Asks*) can be pressed in the Senate, kept for the year the house has the hulls (*The Count of
+Hulls*, once its fleets reach a strength of 4: war, or Harrow pays for the peace), or released. Letting the fall lie brings
+Harrow's own offer (*A Letter from Harrow*): the yard's contracts, his hand, or the letter sent back sealed, which turns the road
+into the oath. Drusus Harrow carries `took_anvils_rest`, and the road goes with him: once he is dead, none of it is drawn.
 
 ## The map's hints, and what they mean
 

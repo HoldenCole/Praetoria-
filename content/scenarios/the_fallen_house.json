@@ -137,7 +137,10 @@
       },
       "ambition": "outshine_all_rivals",
       "//": "The risen rival, outranks Aldric (rank 3 vs 1), binds to 'a_rival_who_outranks_you' roles. Cruel/Ambitious, the face of the contempt.",
-      "sex": "male"
+      "sex": "male",
+      "flags": [
+        "took_anvils_rest"
+      ]
     }
   ],
   "relationships": [
@@ -187,7 +190,7 @@
     {
       "from": "voss_senna",
       "to": "aldric_voss",
-      "why": "She married you after the fall, when there was nothing in it for her but you.",
+      "why": "She married you before the fall, and stayed when there was nothing left in it for her but you.",
       "disposition": 60,
       "bond": "marriage",
       "strength": 65

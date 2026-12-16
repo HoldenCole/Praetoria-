@@ -19,6 +19,56 @@
         "harrow_will_answer": "Swear before the household that Harrow will answer for Anvil's Rest.",
         "let_the_fall_lie": "Let the fall lie. There is a world to run."
       }
+    },
+    {
+      "id": "a_page_in_another_hand",
+      "title": "A Page in Another Hand",
+      "body": "The clerk copying the yard's last ledger for you stops at a page near the back and brings it to your desk without a word. It is the order for the hull that broke up, the one nobody signed. In the margin, in small careful ink, someone has corrected the hull's sealing figures and initialled the change. The initials are those of a clerk who has kept the books of {harrow.house} since before the fall. “It may be nothing,” your clerk says. “Anyone can buy a ledger.” {harrow.name} would pay a good deal to be told it is nothing.",
+      "choices": {
+        "lay_the_page_before_the_senate": "Lay the page before the Senate, and ask for the case of Anvil's Rest to be heard again (2 clout).",
+        "sell_the_page_to_harrow": "Send the page to {harrow.first}, with a price on it (+1,000 credits).",
+        "keep_the_page": "Lock it away with the house's papers. A page like this keeps."
+      }
+    },
+    {
+      "id": "the_case_of_anvils_rest",
+      "title": "The Case of Anvil's Rest",
+      "body": "The praetors have read the page, and {harrow.name} has called it a forgery in every room that would listen. The clerk whose initials are in the margin has left {harrow.house} and the city both, which the praetors noticed. They will hear the case again this season. Your advocate sets out what the court can give you: some of the fine back, out of Harrow's treasury, or the record mended, which still says your father's yard killed two hundred people on an order nobody gave. Or there are the steps of the court, where {harrow.first} will be waiting before the praetors sit.",
+      "choices": {
+        "take_the_third_back": "Ask for a third of the fine back, out of Harrow's treasury (+1,500 credits).",
+        "ask_only_for_the_name": "Ask for no money. Ask only that the record be put right.",
+        "come_to_terms_with_harrow": "Meet {harrow.first} on the steps, and settle before the praetors sit (+800 credits)."
+      }
+    },
+    {
+      "id": "what_the_oath_asks",
+      "title": "What the Oath Asks",
+      "body": "It is some years now since you swore before the household that House Harrow would answer for Anvil's Rest. The household has not forgotten, and has begun to ask in the way households ask, by not asking. {harrow.name} dines in the Senate's hall most weeks and is said to tell the story of the fall well. Your oldest hand at Greywater put it to you plainly this morning, over the accounts: an oath is kept in the Senate, or it is kept with hulls, or it is let go before it rots.",
+      "choices": {
+        "ask_it_every_sitting": "Have your friends ask the Senate about Anvil's Rest at every sitting (1 clout).",
+        "when_the_hulls_are_ready": "Tell the household the oath stands, and will be kept when the house has the hulls to keep it.",
+        "release_the_household": "Release the household from the oath."
+      }
+    },
+    {
+      "id": "the_hulls_are_ready",
+      "title": "The Count of Hulls",
+      "body": "Your captain brings the count of the house's hulls to your table and sets it down by your plate without being asked. There are enough. Never enough to be sure, but enough that the oath sworn at Greywater could be kept this year, if you meant it. {harrow.house} is at peace and does not expect you. The household is watching you read the count.",
+      "choices": {
+        "keep_the_oath": "Keep the oath. Declare war on {harrow.house}.",
+        "send_the_count": "Send {harrow.first} the words of the oath and the count of your hulls, and let {harrow.him} pay for the peace (+1,200 credits).",
+        "not_yet": "Not yet."
+      }
+    },
+    {
+      "id": "an_offer_from_harrow",
+      "title": "A Letter from Harrow",
+      "body": "A letter under the Harrow seal, in {harrow.name}'s own hand. {harrow.He} writes that the yard at Anvil's Rest has more work than hands, that nobody living knew that yard better than House Voss, and that there is no reason old business should stand in the way of new. Contracts are enclosed, and they are generous. At the bottom {harrow.he} adds that {harrow.he} would be glad to take your hand in the Senate's hall, where the Reach could see it. The household waits to hear what you will send back.",
+      "choices": {
+        "take_the_yard_contracts": "Take the contracts, and the money in them (+1,200 credits).",
+        "take_his_hand": "Take {harrow.his} hand in the Senate's hall, and nothing else.",
+        "send_it_back_sealed": "Send it back with the seal unbroken, and tell the household that Harrow will answer after all."
+      }
     }
   ]
 }

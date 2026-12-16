@@ -124,7 +124,7 @@ public class R2WordsATests
                 if (!text.Choices.TryGetValue(ch.Id, out var label) || sum.Match(label) is not { Success: true } m) continue;
                 seen++;
                 int n = int.Parse(m.Groups[2].Value.Replace(",", "")), hundreds = n / Money.PerUnit;
-                var moves = ch.Effects.OfType<AdjustResourceEffect>().Where(x => x.ResourceKey == "credits").Select(x => x.Delta).ToList();
+                var moves = ch.Effects.OfType<AdjustResourceEffect>().Where(x => x.ResourceKey == "credits" && x.Role == "self").Select(x => x.Delta).ToList();   // the label is the player's; what another house pays it is not (the Fallen House's road, 2026-12-16)
                 Assert.True(moves.Count > 0, $"{e.Id}/{ch.Id}: \"{label}\" names a sum the choice does not move");
                 int want = m.Groups[1].Value == "+" ? hundreds : -hundreds;
                 Assert.True(moves.All(d => d == want), $"{e.Id}/{ch.Id}: \"{label}\" against a move of {string.Join(", ", moves)}");
