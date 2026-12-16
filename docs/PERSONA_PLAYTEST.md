@@ -680,9 +680,8 @@ one forecast for every fleet bound to the same battle.
 
 ### Still open from this round
 
-- The Paradox veteran's: a refit cost that changed after a merge.
-
-Mended since: "when you was named" (the slight now reads "when the Senate named you to a committee"); an internal id in Undo (a
+None of the bugs logged in passing. Mended since: a refit cost that changed after a merge (a refit is reckoned by the hull, so a
+merged fleet costs what the two did together; the merge and the refit now say so), "when you was named" (the slight now reads "when the Senate named you to a committee"); an internal id in Undo (a
 merge says its fleets by name, and every act is now named in plain words as it is done, before what it names can be gone); slights
 that know a war is on (`RegardDeeds`, "at_war"); and the house seat that moved with no reason given: the office took the house's
 first world by its id, the map the old seat and the wars the most peopled world. There is one rule now (`WarLedger.SeatAndWhy`): the

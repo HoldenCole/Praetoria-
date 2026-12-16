@@ -88,7 +88,7 @@
                     <span class="yd-ic"><Icon Name="fleet" Tone="@(f.AtYard ? "brass" : "steel")" Size="20" /></span>
                     <div class="yd-nm"><b>@f.Name</b><span class="yd-sub">@f.Hulls <i class="fw">@(f.Hulls == 1 ? "hull" : "hulls")</i> · readiness <b>@f.Readiness</b> · @f.Where@(f.AtYard ? ", at a yard of yours" : "")</span>@if (f.RefitRefusal != null) { <span class="yd-why">@(full ? "At full readiness" : Cap(f.RefitRefusal))</span> }</div>
                     <Plate Label="Refit" Small="true" Icon="gears" CostIcon="materials" CostText="@f.RefitMaterials.ToString()" Locked="@(f.RefitRefusal != null)" Disabled="@(f.RefitRefusal != null)" ShowNeed="false" Need="@Cap(f.RefitRefusal ?? "")" data-yard-refit="@f.FleetId"
-                           Tip="@($"[gears] Refit {f.Name}\n{f.RefitMaterials} materials, and readiness is back to 100 at once at a world, claim or station of your own; with a supply ship aboard, a fleet is refitted where it lies, to {RefitFleetCommand.FieldReadiness}.")" OnClick="() => G.Execute(new RefitFleetCommand(pid, fid))" />
+                           Tip="@($"[gears] Refit {f.Name}\n{f.RefitMaterials} materials, {RefitFleetCommand.MaterialsPerHull} a hull for its {Counted.Hulls(f.Hulls)} in port, and readiness is back to 100 at once at a world, claim or station of your own; with a supply ship aboard, a fleet is refitted where it lies, to {RefitFleetCommand.FieldReadiness}.")" OnClick="() => G.Execute(new RefitFleetCommand(pid, fid))" />
                 </div>
             }
 

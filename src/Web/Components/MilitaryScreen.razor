@@ -783,7 +783,7 @@ The battle window opens: three rounds, a card each round" OnClick='() => OnGo.In
                         @{ bool fullReady = f.Refit.Refusal == "already at full readiness"; }
                         @{ var (refitTo, refitMats) = RefitFleetCommand.Terms(w, fleet); bool field = refitTo > 0 && refitTo < 100; }
                         <Plate Label="@(field ? "Refit at sea" : "Refit")" Small="true" Icon="gears" CostIcon="materials" CostText="@((refitMats > 0 ? refitMats : RefitFleetCommand.MaterialsPerHull * f.Strength).ToString())" Locked="@(f.Refit.Refusal != null)" Disabled="@(f.Refit.Refusal != null)" ShowNeed="@(!fullReady)" Need="@Cap(f.Refit.Refusal ?? "")"
-                               Tip="@(field ? $"[gears] Refit {f.Name} at sea\n{refitMats} materials: its supply ship brings readiness to {refitTo} where it lies. In port a refit brings it to 100." : $"[gears] Refit {f.Name}\n{RefitFleetCommand.MaterialsPerHull * f.Strength} materials, and readiness is back to 100 at once.")" OnClick="() => G.Execute(new RefitFleetCommand(pid, fid))" />
+                               Tip="@(field ? $"[gears] Refit {f.Name} at sea\n{refitMats} materials: its supply ship brings readiness to {refitTo} where it lies. In port a refit brings it to 100." : $"[gears] Refit {f.Name}\n{RefitFleetCommand.MaterialsPerHull * f.Strength} materials, {RefitFleetCommand.MaterialsPerHull} a hull for its {Counted.Hulls(f.Strength)}, and readiness is back to 100 at once.")" OnClick="() => G.Execute(new RefitFleetCommand(pid, fid))" />
                         @if (fleet.Company.Length == 0 && !fleet.IsAway)
                         {
                             /* a supply ship (round 1, J-12): readiness falls half as fast under way and out of supply, and the fleet refits where it lies */
@@ -1017,7 +1017,8 @@ The battle window opens: three rounds, a card each round" OnClick='() => OnGo.In
     private const string RelieveHelp = "The post is empty until you name another. It costs nothing.";
     /// <summary>Fold every fleet named into one (the Merge drawer's "Gather all").</summary>
     private void MergeAll(string pid, List<string> from, string into) { foreach (var id in from) G.Execute(new MergeFleetsCommand(pid, id, into)); }
-    private const string MergeHelp = "The other fleet's hulls join this one, which keeps its name, its admiral and its captain. If this one has no admiral or no captain it takes the other's.";
+    private static readonly string MergeHelp = "The other fleet's hulls join this one, which keeps its name, its admiral and its captain. If this one has no admiral or no captain it takes the other's. "
+        + $"A refit is reckoned by the hull, {RefitFleetCommand.MaterialsPerHull} materials each in port: the fleet that comes of it costs what the two did together.";   // the Paradox veteran, round 5: "the button said 4 materials, it cost 8 after the merge"
     private const string NoCaptainToSend = "This fleet has no captain to send with a detachment.";
     private const string SendCaptainHelp = "The captain goes with the detachment and commands it as its admiral. This fleet is then without a captain until you name one.";
     private static string DetachSays(string hulls, int n, string fleetName, string? captain, bool lightest) =>
