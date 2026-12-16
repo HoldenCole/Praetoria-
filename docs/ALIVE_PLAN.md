@@ -130,6 +130,9 @@ The political player rated it 3/10, the Paradox veteran 6/10 "to read and almost
   drawn under way, its course dashed, red at war (docs/GALAXY.md, "A rival seen under way").
 - The house's domain visible: its worlds grown, its works standing. Built in part: the Prosperity overlay, and a rival's world
   says what stands between the houses (docs/GALAXY.md).
+- The ties between the houses on the borders (the map audit, K7). Built: the Diplomacy overlay colours a client, a patron and a
+  truce above the regard, and the world's note says the truce's year (docs/GALAXY.md, "Map modes"). A fleet held by office is
+  marked apart from the houses' own, an ivory star over its chevron.
 - The year played back on the map (built: docs/GALAXY.md).
 
 ## 6. The Academy as a crucible

@@ -214,7 +214,7 @@ else
             @* the key of the overlay that is on, over the console (docs/GALAXY.md, "Map modes") *@
             <div class="ov-key" data-overlay-key="@_mode">
                 <b>@ModeName</b>
-                @foreach (var (sw, says) in OverlayKey(_mode)) { <span><i class="sw" style="--sw:@sw"></i>@says</span> }
+                @foreach (var (sw, says) in OverlayKey(_mode, G.World, G.World?.Protagonist?.HouseId ?? "")) { <span><i class="sw" style="--sw:@sw"></i>@says</span> }
             </div>
         }
         @if (!m.DynastyDead && MomentWaits is { } waitsMo)
@@ -385,9 +385,9 @@ else
     private void ToggleClear() { if (_clear && _screen == "galaxy") _clear = false; else { _clear = true; _screen = "galaxy"; } }
     private string ModeName => _mode switch { "realms" => "Realms", "systems" => "Systems", "system" => "The system", "regions" => "Regions", "supply" => "Supply", "hostile" => "Diplomacy", "deposits" => "Deposits", "unrest" => "Unrest", "prosperity" => "Prosperity", "military" => "Military", _ => "Houses" };
     /// <summary>The key of an overlay: each colour and what it means, in the order of the map's own colours (js/space.js, paintOverlay).</summary>
-    private static IEnumerable<(string, string)> OverlayKey(string mode) => mode switch
+    private static IEnumerable<(string, string)> OverlayKey(string mode, World? w, string mine) => mode switch
     {
-        "hostile" => MapModes.Stances.Select(st => (st switch { MapModes.Mine => "#e9b949", MapModes.Friend => "#5cc76b", MapModes.Warm => "#8cc280", MapModes.Neutral => "#9ea8bd", MapModes.Cool => "#e0a34c", MapModes.Hostile => "#ed6b33", _ => "#e0241f" }, Cap(MapModes.Say(st)))),
+        "hostile" => MapModes.KeyStances(w, mine).Select(st => (st switch { MapModes.Mine => "#e9b949", MapModes.Client => "#d9c773", MapModes.Patron => "#b08ad9", MapModes.Friend => "#5cc76b", MapModes.Warm => "#8cc280", MapModes.Neutral => "#9ea8bd", MapModes.Truce => "#80b3d9", MapModes.Cool => "#e0a34c", MapModes.Hostile => "#ed6b33", _ => "#e0241f" }, Cap(MapModes.Say(st)))),
         "deposits" => new[] { ("#73b8fa", "Helium-3"), ("#e6d68f", "Rare earths"), ("#fa753d", "Isotopes"), ("#3a3f4a", "None: the brighter, the richer") },
         "prosperity" => MapModes.GrownKinds.Select(k => (k switch { MapModes.Thriving => "#66cc75", MapModes.Lean => "#bd664d", _ => "#dbc275" }, Cap(MapModes.SayGrown(k)))),
         "military" => MapModes.MilitaryKinds.Select(k => (k switch { MapModes.Siege => "#f2402f", MapModes.Foe => "#ee7333", MapModes.Front => "#d9342e", MapModes.Supplied => "#5cc76b", _ => "#73b8fa" }, Cap(MapModes.SayMilitary(k)))).Append(("#e6c77a", "Your fleets' routes: dashed gold")).Append(("#d9806e", "A host bound for a world: an arrow, with its hulls")),

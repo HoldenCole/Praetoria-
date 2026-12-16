@@ -1648,7 +1648,8 @@ button.toast { cursor: pointer; } button.toast:hover { filter: brightness(1.08);
   background: linear-gradient(180deg, rgba(24,28,38,.95), rgba(10,12,17,.95)); box-shadow: 0 0 0 1px #000, 0 0 0 2px rgba(165,129,58,.45), var(--sh-drop); pointer-events: none; }
 .gs-shell.game .ov-key b { color: var(--brass-ink); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; font-size: .8rem; }
 .gs-shell.game .ov-key .sw { background: var(--sw); }
-.gs-shell.game:has(.galaxy .legend .hint) .ov-key, .gs-shell.game.legend-on .ov-key { bottom: calc(var(--edge) + 4.2rem); }
+/* over the legend where the two would meet, measured (js/shell.js layout) */
+.gs-shell.game .ov-key { bottom: var(--ovkey-b, var(--edge)); }
 /* the outliner's fleets (item 10): the errand on the second line, readiness and supply on the third, the hulls at the right */
 .outliner .ol-row.fl .k2 { font: 400 .8rem/1.2 var(--f-ui); color: var(--ink-mute); margin-top: .1333rem; }
 .outliner .ol-row .k.warn, .outliner .ol-row .k2 .warn { color: var(--warn); } .outliner .ol-row .k2 .bad { color: var(--bad); }

@@ -150,6 +150,25 @@ public class MapAndKeysTests
     }
 
     [Fact]
+    public void The_diplomacy_mode_colours_a_client_a_patron_and_a_truce_above_the_regard_and_keys_them_only_where_they_stand()
+    {
+        var w = Rings(); w.HoldingsChanged();
+        var mine = w.House("vega")!; var them = w.House("corwin")!;
+        Assert.DoesNotContain(MapModes.Truce, MapModes.KeyStances(w, "vega")); Assert.Contains(MapModes.Neutral, MapModes.KeyStances(w, "vega"));
+        w.PastWars.Add(new War { HouseA = "vega", HouseB = "corwin", Since = w.Turn - 4, Ended = w.Turn - 1, TruceUntil = w.Turn + 3 });
+        Assert.Equal(MapModes.Truce, MapModes.Stance(w, "vega", "corwin"));
+        Assert.Equal($"under a truce with you until year {w.Turn + 3}", MapModes.Says(w, "vega", "corwin", MapModes.Truce));
+        Assert.Equal("indifferent to you", MapModes.Says(w, "vega", "corwin", MapModes.Neutral));
+        Assert.Contains(MapModes.Truce, MapModes.KeyStances(w, "vega"));
+        them.PatronId = "vega"; Assert.Equal(MapModes.Client, MapModes.Stance(w, "vega", "corwin"));
+        Assert.Contains(MapModes.Client, MapModes.KeyStances(w, "vega")); Assert.DoesNotContain(MapModes.Truce, MapModes.KeyStances(w, "vega"));
+        them.PatronId = ""; mine.PatronId = "corwin"; Assert.Equal(MapModes.Patron, MapModes.Stance(w, "vega", "corwin"));
+        Assert.Equal("your house's patron", MapModes.Say(MapModes.Patron));
+        w.Wars.Add(new War { HouseA = "vega", HouseB = "corwin", Since = w.Turn }); Assert.Equal(MapModes.War, MapModes.Stance(w, "vega", "corwin"));
+        Assert.DoesNotContain(MapModes.Patron, MapModes.KeyStances(w, "vega"));
+    }
+
+    [Fact]
     public void The_prosperity_mode_says_how_grown_a_world_is_and_what_your_house_has_standing_there()
     {
         var w = Rings(); w.HoldingsChanged();

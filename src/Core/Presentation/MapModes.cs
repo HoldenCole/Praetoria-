@@ -12,13 +12,19 @@ public static class MapModes
 {
     /// <summary>A holder's stance toward you, from yours through at war: what the Diplomacy mode colours.</summary>
     public const string Mine = "mine", War = "war", Hostile = "hostile", Cool = "cool", Neutral = "neutral", Warm = "warm", Friend = "friend";
+    /// <summary>The ties that stand above a head's regard (docs/ALIVE_PLAN.md, item 5; the map audit, K7: "borders show no alliance, truce
+    /// or client"): a house that is your client, your house's patron, a house a peace binds to a truce with yours.</summary>
+    public const string Client = "client", Patron = "patron", Truce = "truce";
 
     /// <summary>The stances in the order the key lists them.</summary>
-    public static readonly IReadOnlyList<string> Stances = new[] { Mine, Friend, Warm, Neutral, Cool, Hostile, War };
+    public static readonly IReadOnlyList<string> Stances = new[] { Mine, Client, Patron, Friend, Warm, Neutral, Truce, Cool, Hostile, War };
 
-    /// <summary>Where a holder stands with your house: yours, at war, or by what its head thinks of yours (<see cref="DealingsSystem.RegardOf"/>,
-    /// on the one scale of <see cref="Regard"/>): a friend from 30, well disposed from 10, cool from −10, hostile from −30. "" for a world
-    /// nobody holds.</summary>
+    /// <summary>A tie and not a regard: the key lists it only where some house holds a world with it (<see cref="KeyStances"/>).</summary>
+    public static bool Bound(string stance) => stance is Client or Patron or Truce;
+
+    /// <summary>Where a holder stands with your house: yours, at war, your client or your patron, under a truce with you, or else by what
+    /// its head thinks of yours (<see cref="DealingsSystem.RegardOf"/>, on the one scale of <see cref="Regard"/>): a friend from 30, well
+    /// disposed from 10, cool from −10, hostile from −30. "" for a world nobody holds.</summary>
     public static string Stance(World w, string mine, string? holder)
     {
         if (string.IsNullOrEmpty(holder)) return "";
@@ -26,6 +32,9 @@ public static class MapModes
         if (w.AtWar(mine, holder)) return War;
         var of = w.House(holder); var toward = w.House(mine);
         if (of == null || toward == null) return Neutral;
+        if (of.PatronId == mine) return Client;
+        if (toward.PatronId == holder) return Patron;
+        if (FleetSystem.Truce(w, mine, holder) != null) return Truce;
         int r = DealingsSystem.RegardOf(w, of, toward);
         return r <= -Regard.Friend ? Hostile : r <= -Regard.Disposed ? Cool : r >= Regard.Friend ? Friend : r >= Regard.Disposed ? Warm : Neutral;
     }
@@ -34,8 +43,21 @@ public static class MapModes
     public static string Say(string stance) => stance switch
     {
         Mine => "yours", War => "at war with you", Hostile => "hostile to you", Cool => "cool toward you",
-        Warm => "well disposed to you", Friend => "a friend to you", Neutral => "indifferent to you", _ => "held by no one"
+        Warm => "well disposed to you", Friend => "a friend to you", Neutral => "indifferent to you",
+        Client => "your house's client", Patron => "your house's patron", Truce => "under a truce with you", _ => "held by no one"
     };
+
+    /// <summary>A holder's stance in words for a world's note: as <see cref="Say(string)"/>, a truce with the year it runs to.</summary>
+    public static string Says(World w, string mine, string? holder, string stance) =>
+        stance == Truce && !string.IsNullOrEmpty(holder) && FleetSystem.Truce(w, mine, holder) is { } t ? $"under a truce with you until year {t.TruceUntil}" : Say(stance);
+
+    /// <summary>The stances the key lists: every regard, and a tie only where some house holds a world with it, so the key stays short.</summary>
+    public static IEnumerable<string> KeyStances(World? w, string mine)
+    {
+        var held = w == null ? new HashSet<string>() : w.Holdings.Values.Where(h => h.IsPlanet && !string.IsNullOrEmpty(h.OwnerId)).Select(h => h.OwnerId).Distinct()
+            .Select(o => Stance(w, mine, o)).ToHashSet();
+        return Stances.Where(st => !Bound(st) || held.Contains(st));
+    }
 
     /// <summary>How rich a system's deposits are, all told: the sum of their richness, each from 1 to 3.</summary>
     public static int Richness(StarSystem s) => s.Deposits.Values.Sum();
@@ -45,7 +67,7 @@ public static class MapModes
 
     // ---------------- the Prosperity mode (docs/ALIVE_PLAN.md, item 5: "the house's domain visible: its worlds grown, its works standing") ----------------
 
-    /// <summary>How grown a world is, for the Prosperity mode: lean under 35, thriving from 65, middling between.</summary>
+    /// <summary>How grown a world is, for the Prosperity mode: lean under 35, thriving from 75, middling between.</summary>
     public const string Lean = "lean", Middling = "middling", Thriving = "thriving";
     public const int LeanUnder = 35, ThrivingFrom = Economy.ThrivingAt;   // lean where the steward calls a world in a poor way; thriving where it draws people
     /// <summary>The kinds in the order the key lists them.</summary>

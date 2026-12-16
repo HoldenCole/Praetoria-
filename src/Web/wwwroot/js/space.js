@@ -710,7 +710,7 @@ export class Galaxy {
       const el = document.createElement('div'); el.className = 'fleet-pin';
       list.slice(0, spots.length).forEach((f, k) => {
         const pirate = f.ownerId === 'pirates', known = f.isPlayer || (f.confidence || 0) >= 100;
-        const t = document.createElement('div'); t.className = 'fl-tok' + (f.isPlayer ? ' mine' : '') + (known ? '' : ' reported') + (pirate ? ' raid' : '') + (f.moving ? ' moving' : '') + (f.id === this.selected.fleetId ? ' sel' : '');
+        const t = document.createElement('div'); t.className = 'fl-tok' + (f.isPlayer ? ' mine' : '') + (known ? '' : ' reported') + (pirate ? ' raid' : '') + (f.office ? ' office' : '') + (f.moving ? ' moving' : '') + (f.id === this.selected.fleetId ? ' sel' : '');
         t.dataset.fleet = f.id;
         // the left column is anchored by its right edge (its width read when it is placed); until then a token's width is reckoned from its plate
         const left = k % 2 === 1, gap = k < 4 ? crown : 22, wide = 24 + Math.max(16, 6 + 7 * hullsSaid(f).length), dx = left ? -gap - wide : spots[k][0];
@@ -956,7 +956,7 @@ export class Galaxy {
   /** Each system's colour under the overlay, written into the third row of the sites: [r, g, b, strength]. */
   paintOverlay() {
     const d = this.siteData, m = this.model; if (!d || !m || !this.siteTex) return; const N = m.systems.length; if (d.length < N * 12) return;
-    const STANCE = { mine: [0.91, 0.73, 0.29, .34], friend: [0.36, 0.78, 0.42, .42], warm: [0.55, 0.76, 0.5, .24], neutral: [0.62, 0.66, 0.74, .1], cool: [0.88, 0.64, 0.3, .26], hostile: [0.93, 0.42, 0.2, .4], war: [0.88, 0.14, 0.12, .58] };
+    const STANCE = { mine: [0.91, 0.73, 0.29, .34], friend: [0.36, 0.78, 0.42, .42], warm: [0.55, 0.76, 0.5, .24], neutral: [0.62, 0.66, 0.74, .1], cool: [0.88, 0.64, 0.3, .26], hostile: [0.93, 0.42, 0.2, .4], war: [0.88, 0.14, 0.12, .58], client: [0.85, 0.78, 0.45, .36], patron: [0.69, 0.54, 0.85, .38], truce: [0.5, 0.7, 0.85, .34] };
     const DEP = { helium3: [0.45, 0.72, 0.98], rare_earths: [0.9, 0.84, 0.56], isotopes: [0.98, 0.46, 0.24] };
     const GROWN = { thriving: [0.4, 0.8, 0.46], middling: [0.86, 0.76, 0.46], lean: [0.74, 0.4, 0.3] };
     const MIL = { siege: [0.95, 0.25, 0.18], foe: [0.93, 0.45, 0.2], front: [0.85, 0.2, 0.18], supply: [0.36, 0.78, 0.42], fuel: [0.45, 0.72, 0.98] };   // the Military mode (round 1, J-04)
@@ -1056,6 +1056,7 @@ export class Galaxy {
         const nb = s.bodyCount || (s.bodies || []).length; if (nb) kv += row('ringed-planet', 'ivory', 'Bodies', `${nb}${s.greatCity ? `, with the great city of ${esc(s.greatCity)}` : ''}`);
         else if (s.greatCity) kv += row('crown', 'brass', 'Great city', esc(s.greatCity));
         if (s.target) kv += row('fleet', 'brass', 'From your fleet', `${s.target} ${s.target === 1 ? 'jump' : 'jumps'}`);
+        if (this.overlay === 'hostile' && s.dipSays && s.dip && s.dip !== 'mine') kv += row('heart-organ', ['war', 'hostile', 'cool'].includes(s.dip) ? 'ember' : ['friend', 'warm', 'client'].includes(s.dip) ? 'good' : 'ivory', 'Its holder', esc(s.dipSays));   // the Diplomacy mode, with a truce's year
         if (this.overlay === 'prosperity' && s.prosSays) kv += row('sprout', s.grown === 'lean' ? 'ember' : 'good', 'Prosperity', esc(s.prosSays));
         if (this.overlay === 'military' && s.milSays) kv += row('military', s.milK === 'supply' ? 'good' : s.milK === 'fuel' ? 'steel' : 'ember', 'At war', esc(s.milSays));
         el.innerHTML = `<div class="hd">${globe(s.planetClass, 30)}<div><div class="nm">${esc(s.name)}</div><div class="sb">${esc(kind)}</div></div></div><div class="kv">${kv}</div><div class="foot">Click to open the system · twice to go into it</div><i class="arr"></i>`;
@@ -1066,6 +1067,7 @@ export class Galaxy {
         const row = (icon, t, k, v) => `${ico(icon, t)}<span class="k">${k}</span><span class="v">${v}</span>`; const dest = f.moving && this.byId[f.destId] ? this.byId[f.destId].name : '';
         let kv = row('flying-flag', 'ivory', 'Of', `<i class="own" style="background:${f.isPlayer ? '#e9b949' : esc(f.accent)}"></i><b>${esc(f.ownerName || '')}</b>`) + row('fleet', 'ivory', 'Hulls', f.isPlayer || (f.confidence || 0) >= 100 ? `<b>${f.strength}</b>` : esc(hullsSaid(f)));
         kv += f.isPlayer ? row('rally-the-troops', 'ivory', 'Readiness', `<b>${f.readiness}</b>`) : row('spyglass', 'steel', 'Intelligence', `${f.confidence}% sure`);
+        if (f.office) kv += row('crown', 'brass', 'Held by office', 'the state\'s fleet, under the Admiralty');   // an office fleet marked apart from a house's own (docs/GDD.md, the map audit)
         if (dest) kv += row('compass', 'ivory', 'Bound for', `${esc(dest)}${f.eta ? `, ${f.eta} ${f.eta === 1 ? 'year' : 'years'} off` : ''}`);
         el.innerHTML = `<div class="hd"><span class="chev" style="--fc:${f.isPlayer ? '#e9b949' : esc(f.accent)}"><svg viewBox="0 0 22 22"><path d="M11 2.2 L20 19 L11 14.6 L2 19 Z"/></svg></span><div><div class="nm">${esc(f.name)}</div><div class="sb">${f.isPlayer ? 'Your fleet' : 'Reported'} · at ${esc(s.name)}</div></div></div><div class="kv">${kv}</div><div class="foot">${f.isPlayer ? 'Click to pick it, then a world to see the way there' : 'Click to see the system it is in'}</div><i class="arr"></i>`;
       }

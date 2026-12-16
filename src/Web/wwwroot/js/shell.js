@@ -79,6 +79,14 @@
         root.style.setProperty('--ob-max', Math.max(8 * rem, Math.round(foot - b.top)) + 'px');
       } else root.style.removeProperty('--ob-max');
     } else root.style.removeProperty('--ob-max');
+    // the key of an overlay (Pages/Index.razor) and the legend share the foot of the free map: where they would overlap, the key stands
+    // over the legend, by its measured height, as the first years' hint wraps to two lines beside a window and covered the key's words
+    const key = q('.gs-shell.game .ov-key'), lg = box(q('.gs-shell.game .galaxy .legend'));
+    const kr = key && key.getBoundingClientRect();
+    if (kr && lg && kr.left < lg.right + 8 && kr.right > lg.left - 8) {
+      const foot = key.offsetParent ? key.offsetParent.getBoundingClientRect().bottom : window.innerHeight;
+      root.style.setProperty('--ovkey-b', Math.round(foot - lg.top + .6 * rem) + 'px');
+    } else root.style.removeProperty('--ovkey-b');
   }
   /** The top bar keeps every store's label and yearly change and the pools on the bar as the figures grow (G-04): when they will not
    *  fit it first tightens (the class tb-tight on <html>: smaller gaps, glyphs and figures), then goes to two rows (tb-two: the house

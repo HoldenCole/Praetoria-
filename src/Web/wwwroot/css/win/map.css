@@ -61,6 +61,8 @@
 /* "about 4" on one line: wrapped in its 16px plate it read "about" with the count cut off (round 2, after the merge) */
 .fl-tok.mine b { background: #ece4d0; } .fl-tok.raid b { background: #d8a4ae; }
 .fl-tok.sel svg { filter: drop-shadow(0 0 2px #f6e2a0) drop-shadow(0 0 3px #f6e2a0); } .fl-tok.sel b { box-shadow: 0 0 0 1px #000, 0 0 0 2px #f6e2a0; }
+/* a fleet held by office (the Admiralty's squadron): an ivory star over its chevron's point, apart from a house's own fleets */
+.fl-tok.office::after { content: ""; position: absolute; left: 7px; top: -7px; width: 8px; height: 8px; background: #f3e7c4; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
 .fl-tok.moving::before { content: ""; position: absolute; left: -10px; top: 15px; width: 12px; height: 1px; background: linear-gradient(90deg, transparent, var(--fc)); }
 /* a region's name (7.3): Cinzel 600 at .32em, ivory at half strength, where the search below put it; a realm's name from far off */
 .region-pin .region-label, .realm-pin .realm-label { position: absolute; left: 0; top: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))); white-space: nowrap; }

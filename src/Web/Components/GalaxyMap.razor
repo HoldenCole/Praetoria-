@@ -723,7 +723,7 @@
                 siege = siege != null ? (double?)Math.Clamp(siege.Turns / (double)Math.Max(1, siege.Required), 0, 1) : null,
                 bloc = owner != null && owner.Bloc.Length > 0 ? (owner.Bloc == GreatCrisisSystem.HegemonBloc ? "hegemon" : "alliance") : null, target,
                 // the holding's own name, written under the system's where they differ (docs/QOL_PLAYTEST.md, item 5), and the overlays
-                holding = Places.Under(w, n.SystemId), dip = Dip(n.OwnerHouseId), dipSays = MapModes.Say(Dip(n.OwnerHouseId)),
+                holding = Places.Under(w, n.SystemId), dip = Dip(n.OwnerHouseId), dipSays = MapModes.Says(w, mine, n.OwnerHouseId, Dip(n.OwnerHouseId)),
                 rich = n.Deposits == null ? 0 : n.Deposits.Values.Sum(), depRich = n.Deposits ?? new Dictionary<string, int>(),
                 restless = n.OwnerHouseId == null ? 0 : MapModes.Restless(n.Unrest, n.Rebellion > 0),
                 // the Prosperity mode (docs/ALIVE_PLAN.md, item 5): how grown a world is, and on the house's own what stands there
@@ -739,7 +739,7 @@
             bool reach = selectedFleet != null && (selectedFleet.SystemId == l.A || selectedFleet.SystemId == l.B);
             return new { a = l.A, b = l.B, front, reach };
         }).ToList();
-        var fl = fleets.Select(f => new { id = f.FleetId, name = f.Name, ownerId = f.OwnerHouseId, ownerName = f.OwnerHouseName, accent = f.AccentColor, systemId = f.SystemId, strength = f.Strength, readiness = f.Readiness, isPlayer = f.IsPlayer, moving = f.Moving, destId = f.DestinationId, via = Via(w, f), path = PathOf(w, f), viaPath = ViaPath(w, f), eta = f.Eta, confidence = f.Confidence,
+        var fl = fleets.Select(f => new { id = f.FleetId, name = f.Name, ownerId = f.OwnerHouseId, ownerName = f.OwnerHouseName, accent = f.AccentColor, systemId = f.SystemId, strength = f.Strength, readiness = f.Readiness, isPlayer = f.IsPlayer, office = f.Office, moving = f.Moving, destId = f.DestinationId, via = Via(w, f), path = PathOf(w, f), viaPath = ViaPath(w, f), eta = f.Eta, confidence = f.Confidence,
             /* the Military mode at the Reach's scale (round 2, I-13): whose side it is on, and the world a host is bound for: yours as they
                sail, an enemy's when it is known to you (as the Move drawer's "sail on to meet" knows it) */
             side = f.IsPlayer ? "mine" : f.OwnerHouseId != null && w.AtWar(mine, f.OwnerHouseId) ? "foe" : "other",

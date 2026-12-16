@@ -166,6 +166,9 @@ What a system shows depends on how far off it is seen from (`js/space.js`; pictu
   also when the pointer leaves the chart for a window or the list.
 - **In the close map a fleet is a formation**: its flagship and a hull behind it for each of the rest, six at most, in
   echelon, with its name beside it on a dark plate.
+- **A fleet held by office is marked apart** (docs/GDD.md: office and house fleets visibly different; the map audit): the
+  Admiralty's squadron carries an ivory star over its chevron's point, and its note says it is the state's fleet, under the
+  Admiralty, whichever house commands it.
 
 Two of the libraries found for this (docs/TOOLS.md: pmndrs/postprocessing, troika-three-text) turned out not to be
 needed. Multisampling the existing target fixed the lines, and a layer of CSS is a vignette with no change to the
@@ -185,7 +188,10 @@ distance if it is drawn back further, and sets a key of its colours over the con
 
 - **Diplomacy**: who is hostile to you. Each world in the colour of its holder's stance toward you: yours in gold, a
   friend green, warm a paler green, neutral grey, cool amber, hostile orange, at war red. The stance is the holder's
-  regard for you (`DealingsSystem.RegardOf`) cut at the regard thresholds, and war over all (`MapModes.Stance`).
+  regard for you (`DealingsSystem.RegardOf`) cut at the regard thresholds, and war over all (`MapModes.Stance`). A tie stands
+  above the regard (docs/ALIVE_PLAN.md, item 5): a house that is your client pale gold, your patron violet, a house a peace binds
+  to a truce with yours pale blue. The key lists a tie only where some house holds a world with it (`MapModes.KeyStances`), and a
+  world's note under the mode says its holder's stance, a truce with the year it runs to (`MapModes.Says`).
 - **Deposits**: where the strategic three lie, in the colour of the richest deposit in each system and the brighter the
   richer (`MapModes.Richness`); a system with none stays dark.
 - **Unrest**: how restless each held world is, quiet green to restless amber to red near revolt or in rebellion
