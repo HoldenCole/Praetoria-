@@ -205,7 +205,7 @@ public static class EdictSystem
                 "court_wage" => $"{(v < 0 ? "−" : "+")}{Money.Coin(Math.Abs(v))} a year on the wage of each place in the house's court",
                 "court_loyalty" => $"the court's loyalty {Signed(v)} a year",
                 DebtsStayed => "nothing falls due on any loan, no lender is paid interest, and no creditor may press or foreclose",
-                CourtProof => $"a charge is found proved {Math.Abs(v)} times in a hundred {(v > 0 ? "more" : "less")} often before a praetor who goes by the pleading",
+                CourtProof => $"before a praetor who goes by the pleading, a charge is {Math.Abs(v)} in a hundred {(v > 0 ? "likelier" : "less likely")} to be found proved",
                 PriceCeiling => $"{good ?? "the good the Reach is shortest of"} is bought and sold at no more than {v} in the hundred of its usual price",
                 SenateCowed => "no house but the issuer's may move a motion in the Senate",
                 "motion_cost" => $"{Signed(v)} influence for any other house to move a motion",

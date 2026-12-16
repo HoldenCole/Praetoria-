@@ -189,6 +189,12 @@ public static partial class YearInBrief
         return new BookCheck(TurnStages.PurseAccount, w.Turn - 1, y.Open, terms, y.Close, PurseBook.OpenedAt(w), besides.Count > 0 ? TurnStages.Unplaced(w, TurnStages.PurseAccount, y.Besides) : 0);
     }
 
+    /// <summary>The purse's self-check adds nothing to the purse's own line (<see cref="PurseBook.Says"/>, the same sum part by part) when it
+    /// closes and its turn besides has no named lines: the brief and the purse's panel then leave it out (the Fallen House run, the purse's
+    /// year said twice).</summary>
+    public static bool PurseSaidAlready(World w, BookCheck bk) =>
+        bk.Account == TurnStages.PurseAccount && bk.Closes && PurseBook.Accounts(w) is { } y && PurseBook.Besides(w, y).Count == 0;
+
     /// <summary>A part of the accounts as it is written: credits to the single credit, a good as its count, with its sign and the true minus.</summary>
     /// <summary>A line's label inside a sentence of lines, joined by semicolons: "the fleets cost more than foretold", where the list shows
     /// "The fleets cost more than foretold"; a label that opens on a name keeps it ("House Corwin's tribute").</summary>

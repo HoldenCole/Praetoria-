@@ -121,6 +121,7 @@ public class R1AccountsETests
         var left = Assert.Single(PurseBook.Besides(w, year!), l => l.What == "Left to you by Vera Testa");
         Assert.True(left.By >= 9, $"{left.By}");   // all she had the day she died (9 and what came to her in the year), in the books' hundreds
         var check = YearInBrief.PurseCloses(w)!; Assert.True(check.Closes, check.Says("x", "y"));
+        Assert.False(YearInBrief.PurseSaidAlready(w, check));   // a named line besides: the brief keeps the check, which names it
         Assert.Equal(year!.Close, me.Purse);
         BookCloses(w, "the year of the death");
     }
@@ -162,6 +163,10 @@ public class R1AccountsETests
         Turn(tc);
         BookCloses(w, "the year of the head's venture");
         var purse = YearInBrief.PurseCloses(w); Assert.NotNull(purse); Assert.True(purse!.Closes, purse.Says("x", "y"));
+        // the purse's year is said once in the brief: with nothing named besides, the check is the purse's own line again, and left out
+        if (PurseBook.Besides(w, PurseBook.Accounts(w)!).Count == 0) Assert.True(YearInBrief.PurseSaidAlready(w, purse));
+        Assert.False(YearInBrief.PurseSaidAlready(w, YearInBrief.Closes(w)!));   // the treasury's check is always said
+        Assert.StartsWith("Over year II your purse went from ", PurseBook.Says(PurseBook.Accounts(w)!, "Over year II"));
     }
 
     // ---------------- E-11: halves that are halves, the treasury as the top bar says it ----------------

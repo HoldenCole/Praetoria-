@@ -109,11 +109,11 @@ public static class PurseBook
     }
 
     /// <summary>The purse's year just ended, in a sentence whose parts add up to the change.</summary>
-    public static string Says(Year y)
+    public static string Says(Year y, string when = "Last year")
     {
         string moved = y.IntoTreasury == 0 && y.FromTreasury == 0 ? ""
             : $" Between the purse and the treasury: {(y.IntoTreasury > 0 ? Money.Show(y.IntoTreasury) + " put into the treasury" : "")}{(y.IntoTreasury > 0 && y.FromTreasury > 0 ? ", " : "")}{(y.FromTreasury > 0 ? Money.Show(y.FromTreasury) + " taken from it" : "")}.";
-        return $"Last year your purse went from {Money.Show(y.Open)} to {Money.Show(y.Close)}: your own acts {Money.Signed(y.Acts)}, as foretold {Money.Signed(y.AsForetold)}, the turn besides {Money.Signed(y.Besides)}.{moved}";
+        return $"{when} your purse went from {Money.Show(y.Open)} to {Money.Show(y.Close)}: your own acts {Money.Signed(y.Acts)}, as foretold {Money.Signed(y.AsForetold)}, the turn besides {Money.Signed(y.Besides)}.{moved}";
     }
 
     /// <summary>The purse's turn besides last year, line by line, in the books' hundreds: what was named (an inheritance, a debt repaid to

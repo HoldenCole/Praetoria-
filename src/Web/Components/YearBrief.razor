@@ -94,8 +94,9 @@
                     }
                     @foreach (var bk in new[] { YearInBrief.Closes(w), YearInBrief.PurseCloses(w) })
                     {
-                        @* the self-check (E-03), the same line the House window's ledger gives *@
-                        if (bk == null) continue;
+                        @* the self-check (E-03), the same line the House window's ledger gives; the purse's only when it does not close, since
+                           the purse's own line below says the same sum part by part (the Fallen House run: the purse's year said twice) *@
+                        if (bk == null || YearInBrief.PurseSaidAlready(w, bk)) continue;
                         <p class="yb-ahead @(bk.Closes ? "" : "ui-warn-t")" data-brief-closes="@(bk.Closes ? 1 : 0)" data-book-account="@bk.Account"><Icon Name="@(bk.Closes ? "checked-shield" : "alert")" Tone="@(bk.Closes ? "brass" : "ember")" Size="15" />@bk.Says(Roman(bk.Year), Roman(bk.Year + 1))</p>
                     }
                     @if (YearInBrief.AheadAtOpening(w) is { } kept)
@@ -128,7 +129,7 @@
                     {
                         @* the head's own purse over the same year, in the same three parts (docs/MONEY.md, "One ledger"); it opens into them *@
                         bool open = _open.Contains("purse");
-                        <button type="button" class="ui-link yb-ahead yb-acc-x" data-brief-purse="@purse.Change" data-brief-open="purse" aria-expanded="@(open ? "true" : "false")" title="@(open ? "Close it" : "Open it, part by part")" @onclick="@(() => Toggle("purse"))"><Icon Name="chev" Tone="brass" Size="12" Class="@("yb-chev" + (open ? " open" : ""))" /><Icon Name="swap-bag" Tone="brass" Size="15" /><span class="yb-acc-t">@PurseBook.Says(purse)</span></button>
+                        <button type="button" class="ui-link yb-ahead yb-acc-x" data-brief-purse="@purse.Change" data-brief-open="purse" aria-expanded="@(open ? "true" : "false")" title="@(open ? "Close it" : "Open it, part by part")" @onclick="@(() => Toggle("purse"))"><Icon Name="chev" Tone="brass" Size="12" Class="@("yb-chev" + (open ? " open" : ""))" /><Icon Name="swap-bag" Tone="brass" Size="15" /><span class="yb-acc-t">@PurseBook.Says(purse, $"Over year {Roman(year)}")</span></button>
                         @if (open)
                         {
                             <div class="yb-acc yb-sub" role="list" data-brief-purse-parts="1">
