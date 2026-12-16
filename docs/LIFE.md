@@ -542,3 +542,11 @@ keeps the next from the same person to the same person from being asked for thre
 long as both keep it up. The rest go by as they always did, in the brief and the chronicle.
 
 Built in `SlightSystem`, `AnswerSlightCommand` and the year's questions (`Questions.Slight`); checked in `tests/SlightAnswerTests.cs`.
+
+### Slights that know what has happened
+
+Twenty lines of the pool are said only when something has happened that they can be about: the one slighted carries a wound; their
+house lost the year's battles, or a world, in the last year or two, or won them; they were wed, or had a child, in that time; one of
+their close family died in it; or the two houses are at war. One of these comes ahead of the rest while the house has not read it in
+twenty years, so a wounded head is sent a silver-topped walking stick, and a house at war has its colours flown upside down over a rival's
+launch. The pool is now eighty-four lines. `RegardDeeds.Happened` decides each; checked in `SlightsThatKnowTests`.

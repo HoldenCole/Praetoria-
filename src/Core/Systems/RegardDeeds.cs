@@ -17,7 +17,9 @@ public static class RegardDeeds
     /// with it, the first for its first telling to a house and the second for the next (round 4, dynast R3: "13 slights in 7 years, at
     /// least 4 of them reused word for word between different people"). {By}/{by} the one who did it, {to} the one it was done to, {by's}/
     /// {to's} their possessives, and {he}/{him}/{his} the one who did it.</summary>
-    public sealed record SlightLine(string Deed, string Said, string Again);
+    /// <summary>One small cruelty of the capital. <paramref name="When"/>, where it is set, is what must have happened for it to be said
+    /// (<see cref="Happened"/>): a wound, a war lost or a battle won, a wedding, a birth, a death in the family, or a war between the two houses.</summary>
+    public sealed record SlightLine(string Deed, string Said, string Again, string When = "");
 
     /// <summary>The small cruelties a slight is made of (the persona loop, round 3: "Lucan Corwin hated me for nineteen years ... and in all
     /// that time he did not say one line"; round 4: the pool was twenty-four, and a house read two or three a year). The deed itself is the
@@ -88,6 +90,27 @@ public static class RegardDeeds
         new("{By} clapped, once and slowly, when the Senate named {to} to a committee.", "“Well done,” {he} said. “Who would have thought it?”", "“Somebody had to be,” {he} said. “It was your turn, I suppose.”"),
         new("{By} would not be seated beside {to} at the high table, and asked aloud for another place.", "“I am sure you understand,” {he} told the steward. “Everyone else does.”", "“Anywhere,” {he} said. “Anywhere at all, but there.”"),
         new("{By} asked how {to's} little worlds were getting on, as one asks after a kitchen garden.", "“And the harvest?” {he} asked. “Enough for the table, I hope.”", "“Charming,” {he} said. “I had a place like that once. I sold it.”"),
+        // the slights that know what has happened (docs/ALIVE_PLAN.md, item 1: "Slights know what has happened (a war fought, a wound, a victory)")
+        new("{By} sent {to} a walking stick, silver-topped, with {his} compliments.", "“It will see you up the Senate's steps,” {he} had written on the card, “in time.”", "“Lean on it,” {he} said, when asked. “Everyone has to lean on something.”", Wounded),
+        new("{By} asked {to} across a dinner whether the wound still hurt in wet weather, and which way {to} had been facing when it was dealt.", "“Only asking,” {he} said. “One hears such things.”", "“The front of a wound tells one story,” {he} said, “and the back another.”", Wounded),
+        new("{By} had a cushioned chair set apart for {to} at a reception, as one sets it for an invalid.", "“Rest,” {he} said, loudly. “You have done enough, I am sure.”", "“Do not get up,” {he} said, as the room rose. “Not on our account.”", Wounded),
+        new("{By} toasted {to's} fleet at a dinner as the fastest in the Reach, at going home.", "“I have never seen ships turn so smartly,” {he} said. “And all of them the same way.”", "“Speed is a virtue,” {he} said. “In the right direction.”", Lost),
+        new("{By} had the battles {to's} house lost that year painted on a fan, and carried it at the games.", "“It is so warm,” {he} said. “One needs a breeze.”", "“There was room on the back,” {he} said, “for the next ones.”", Lost),
+        new("{By} offered in the Senate to lend {to's} house a captain or two, since its own seemed to be running short.", "“Mine have been to war before,” {he} said. “They could show yours the way.”", "“Only on loan,” {he} said. “I should want them back in one piece, which is more than yours manage.”", Lost),
+        new("{By} told the Senate that {to's} victory was the enemy's mistake, and nobody's doing on {to's} side.", "“Even a stopped clock,” {he} said, and let the chamber finish it.", "“The enemy lost it,” {he} said. “Somebody had to be standing there when they did.”", Won),
+        new("{By} sent {to} congratulations on the victory, addressed to the captain who won it.", "“Credit where it is due,” {he} said.", "“I write to whoever won it,” {he} said. “I was told it was not you.”", Won),
+        new("{By} asked in the Senate's hall what the victory had cost {to's} house, and said the figure aloud, a little higher.", "“A bargain,” {he} said, “at twice the price.”", "“Win another like it,” {he} said, “and you will need a loan.”", Won),
+        new("{By} came to {to's} wedding in white, and stood near the front.", "“I was told to dress for the occasion,” {he} said.", "“It suits me better,” {he} said. “Anyone can see that.”", Wed),
+        new("{By} sent {to} a wedding gift of a single cup, with a card wishing the match a long season.", "“One cup is plenty,” {he} said. “You will not be sharing it long.”", "“A season is a long time,” {he} said, at the door of the feast, “for some.”", Wed),
+        new("{By} toasted {to's} marriage at the feast as the best bargain {to's} house had ever struck.", "“And they paid so little for it,” {he} said, and sat down.", "“A good match,” {he} said. “For one side of it.”", Wed),
+        new("{By} sent {to's} newborn a rattle, plainly used.", "“It was my steward's,” {he} had written. “It will feel at home.”", "“Hand-me-downs,” {he} said. “Every new house starts somewhere.”", Born),
+        new("{By} asked aloud at the naming feast whom the child took after, and looked round the room for the answer.", "“One can never tell, so young,” {he} said. “Let us hope for the best.”", "“A fine child,” {he} said. “It will grow out of the family face.”", Born),
+        new("{By} sent a wreath to {to's} door the day after the funeral, with the wrong name on the card.", "“The florists,” {he} said. “One cannot trust them with anything.”", "“The thought was right,” {he} said. “Only the name was wrong.”", Mourning),
+        new("{By} gave a ball in the week of {to's} mourning, and sent {to} an invitation.", "“Life goes on,” {he} said. “For most of us.”", "“I thought you might want cheering up,” {he} said. “Or not. One never knows.”", Mourning),
+        new("{By} said at the funeral feast that the dead had always been the best of {to's} house, loudly enough for {to} to hear.", "“The very best,” {he} said again, and looked down the table.", "“The house will feel it,” {he} said, “for years. Look at it.”", Mourning),
+        new("{By} had {to's} house colours flown upside down over {his} launch at the landing field.", "“A signal of distress,” {he} said. “I thought it fitting.”", "“A new hand on the halyard,” {he} said. “I shall not be correcting it.”", AtWar),
+        new("{By} held a dinner for the captains fighting {to's} house, and sent {to} the menu.", "“So you know what you are missing,” {he} had written on it.", "“We drank to a short war,” {he} wrote. “Yours, especially.”", AtWar),
+        new("{By} asked in the Senate whether {to's} house would like terms now, or would rather wait until it had fewer ships to bargain with.", "“I only ask out of kindness,” {he} said.", "“The offer gets worse each month,” {he} said. “Like the war.”", AtWar),
     };
 
     /// <summary>Each slight as it is first told, the deed and its first saying ("{By} cut {to} dead at the games. “I don't believe we have
@@ -206,10 +229,13 @@ public static class RegardDeeds
         bool ours = Ours(w, by, to);
         var fits = Enumerable.Range(0, Pool.Length).Where(i => Fits(w, i, by, to)).ToList();
         if (fits.Count == 0) fits = Enumerable.Range(0, Pool.Length).ToList();
+        int Rest(int i) => w.WorldCounters.TryGetValue(ReadKey + i, out int y) ? w.Turn - y : int.MaxValue;
+        // one that knows what has happened comes first, while the house has not read it lately (docs/ALIVE_PLAN.md, item 1)
+        var knows = fits.Where(i => Pool[i].When.Length > 0 && (!ours || Rest(i) >= SlightRestYears)).ToList();
+        if (knows.Count > 0) fits = knows;
         if (ours)
         {
             // never read; else rested; else those read longest ago
-            int Rest(int i) => w.WorldCounters.TryGetValue(ReadKey + i, out int y) ? w.Turn - y : int.MaxValue;
             var rested = fits.Where(i => Rest(i) == int.MaxValue).ToList();
             if (rested.Count == 0) rested = fits.Where(i => Rest(i) >= SlightRestYears).ToList();
             fits = rested.Count > 0 ? rested : fits.Where(i => Rest(i) == fits.Max(Rest)).ToList();
@@ -236,6 +262,7 @@ public static class RegardDeeds
     public static bool Fits(World w, int slight, Character by, Character to)
     {
         string t = Pool[slight].Deed; var house = w.House(to.HouseId);
+        if (Pool[slight].When.Length > 0 && !Happened(w, Pool[slight].When, by, to)) return false;
         if (Kin(w, by, to) && StrangersOnly.Any(x => t.Contains(x, StringComparison.Ordinal))) return false;
         if (t.Contains("speech", StringComparison.Ordinal) || t.Contains("in the chamber", StringComparison.Ordinal))
             return w.Counter(SpokeKey(to.Id)) > 0 && w.Turn + 1 - w.Counter(SpokeKey(to.Id)) <= 2;
@@ -244,6 +271,36 @@ public static class RegardDeeds
         if (t.Contains("fleet", StringComparison.Ordinal) || t.Contains("flagship", StringComparison.Ordinal)) return house != null && w.Fleets.Values.Any(f => f.OwnerId == house.Id);
         if (t.Contains("worlds", StringComparison.Ordinal)) return house != null && w.HoldingsOf(house.Id).Any(x => x.IsPlanet);
         return true;
+    }
+
+    /// <summary>What must have happened for a slight that knows it to be said: <paramref name="to"/> carries a wound; their house lost the
+    /// year's battles, or a world, in the last year or two, or won them; they were wed, or had a child, in that time; one of their close family
+    /// died in it; or the two houses are at war.</summary>
+    public const string Wounded = "wounded", Lost = "lost", Won = "won", Wed = "wed", Born = "born", Mourning = "mourning", AtWar = "at_war";
+    public static bool Happened(World w, string when, Character by, Character to)
+    {
+        int since = w.Turn - 1;
+        switch (when)
+        {
+            case Wounded: return to.Flags.Contains(LifeSystem.WoundedChar);
+            case Wed: return w.MarriageOf(to.Id) is { } m && m.Since >= since;
+            case Born: return w.Characters.Values.Any(c => c.Alive && c.Age <= 1 && (c.FatherId == to.Id || c.MotherId == to.Id));
+            case Mourning: return w.DiedIn.Any(d => d.Value >= since && w.Char(d.Key) is { } dead && dead.Id != to.Id && CloseKin(w, to, dead));
+            case AtWar: return by.HouseId.Length > 0 && to.HouseId.Length > 0 && w.AtWar(by.HouseId, to.HouseId);
+            case Lost: case Won:
+                foreach (var war in w.Wars.Concat(w.PastWars).Where(x => x.Involves(to.HouseId) && !x.Civil))
+                {
+                    bool a = war.HouseA == to.HouseId;
+                    foreach (var y in war.Years.Where(y => y.Turn >= since))
+                    {
+                        int won = a ? y.WonA : y.WonB, lost = a ? y.WonB : y.WonA, worlds = y.Changed.Count(c => c.World && c.FromId == to.HouseId);   // battles won and lost, and worlds lost
+                        if (when == Lost && (worlds > 0 || lost > won)) return true;
+                        if (when == Won && won > lost && worlds == 0) return true;
+                    }
+                }
+                return false;
+            default: return true;
+        }
     }
 
     /// <summary>Two of one blood or one house: kin by Kinship, or born of one house, or of one house now. Kin slight kin, but not by

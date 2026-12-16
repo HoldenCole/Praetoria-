@@ -166,3 +166,63 @@ public class SlightAnswerTests
         Assert.Empty(SlightSystem.Waiting(w));
     }
 }
+
+/// <summary>Slights that know what has happened (docs/ALIVE_PLAN.md, item 1): a wound, a war lost or a battle won, a wedding, a birth, a death
+/// in the family, or a war between the two houses brings a slight about it, ahead of the rest, while the house has not read it lately.</summary>
+public class SlightsThatKnowTests
+{
+    private static readonly ContentDatabase Content = ContentLoader.LoadFromDirectory(ContentLocator.FindContentDir());
+
+    private static (World w, Character me, Character by) Start()
+    {
+        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), 7);
+        var tc = new TurnController(w, Content); tc.BeginTurn(); var me = w.Protagonist!;
+        var them = w.Houses.Values.Where(h => h.Id != me.HouseId && !World.Outsider(h.Id) && Economy.HeadOf(w, h) is { Alive: true } && !w.AtWar(me.HouseId, h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal).First();
+        return (w, me, Economy.HeadOf(w, them)!);
+    }
+    private static int Picked(World w, Character by, Character to)
+    {
+        var (deed, _) = RegardDeeds.SlightTold(w, by, to);
+        return Enumerable.Range(0, RegardDeeds.Pool.Length).Single(i => deed.StartsWith(RegardDeeds.Fill(w, RegardDeeds.Pool[i].Deed, by, to) + " ", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_wound_brings_a_slight_about_the_wound_and_none_comes_without_one()
+    {
+        var (w, me, by) = Start();
+        me.Flags.Remove(LifeSystem.WoundedChar);
+        for (int i = 0; i < 6; i++) Assert.NotEqual(RegardDeeds.Wounded, RegardDeeds.Pool[Picked(w, by, me)].When);
+        me.Flags.Add(LifeSystem.WoundedChar);
+        Assert.Equal(RegardDeeds.Wounded, RegardDeeds.Pool[Picked(w, by, me)].When);
+    }
+
+    [Fact]
+    public void A_war_between_the_houses_is_known()
+    {
+        var (w, me, by) = Start();
+        w.Wars.Add(new War { HouseA = by.HouseId, HouseB = me.HouseId, Since = w.Turn });
+        Assert.True(RegardDeeds.Happened(w, RegardDeeds.AtWar, by, me));
+        Assert.Equal(RegardDeeds.AtWar, RegardDeeds.Pool[Picked(w, by, me)].When);
+    }
+
+    [Fact]
+    public void Each_that_knows_is_read_once_in_twenty_years_and_then_the_house_hears_the_others()
+    {
+        var (w, me, by) = Start();
+        me.Flags.Add(LifeSystem.WoundedChar);
+        int wounds = RegardDeeds.Pool.Count(p => p.When == RegardDeeds.Wounded);
+        var seen = Enumerable.Range(0, wounds).Select(_ => Picked(w, by, me)).ToList();
+        Assert.Equal(wounds, seen.Distinct().Count());
+        Assert.All(seen, i => Assert.Equal(RegardDeeds.Wounded, RegardDeeds.Pool[i].When));
+        // all read: the next is one of the rest, not a wound line again
+        Assert.NotEqual(RegardDeeds.Wounded, RegardDeeds.Pool[Picked(w, by, me)].When);
+    }
+
+    [Fact]
+    public void Every_line_that_knows_names_a_thing_that_can_happen()
+    {
+        var kinds = new[] { RegardDeeds.Wounded, RegardDeeds.Lost, RegardDeeds.Won, RegardDeeds.Wed, RegardDeeds.Born, RegardDeeds.Mourning, RegardDeeds.AtWar };
+        Assert.All(RegardDeeds.Pool.Where(p => p.When.Length > 0), p => Assert.Contains(p.When, kinds));
+        Assert.All(kinds, k => Assert.True(RegardDeeds.Pool.Count(p => p.When == k) >= 2, k));
+    }
+}
