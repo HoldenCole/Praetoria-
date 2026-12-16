@@ -96,7 +96,7 @@
                    three skills it is fought with, the second and the preparation in the second term, an order an engagement with its odds *@
                 @if (a.WarGame is { } wg && !imperium)
                 {
-                    <Section Title="The war game" Count="@($"{wg.BlueWins} to {wg.RedWins}")" Class="ac-wg" Info="The best of three engagements on the great table. Each is the skill of the order on each side (the commander's twice, the second's, the side's on average), whether one order catches the other, and the dice. The reserve catches a van that presses, a feint draws out a reserve that waits, and a van that presses breaks a feint. Nobody is hurt; the year remembers who won.">
+                    <Section Title="The war game" Count="@(wg.Rounds.Count > 0 ? $"{wg.BlueWins} to {wg.RedWins}" : "")" Class="ac-wg" Info="The best of three engagements on the great table. Each is the skill of the order on each side (the commander's twice, the second's, the side's on average), whether one order catches the other, and the dice. The reserve catches a van that presses, a feint draws out a reserve that waits, and a van that presses breaks a feint. Nobody is hurt; the year remembers who won.">
                         <Right><span>@(wg.Result.Length > 0 ? "decided" : wg.CanPrepare ? "name a second, prepare the side" : wg.Next > 0 ? "give your order" : "the best of three")</span></Right>
                         <ChildContent>
                         <p class="ac-wg-lede" data-war-game="@(wg.Result.Length > 0 ? wg.Result : wg.Next.ToString())">@wg.Lede</p>

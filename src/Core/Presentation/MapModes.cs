@@ -5,8 +5,8 @@ using Praetoria.Core.Galaxy;
 namespace Praetoria.Core.Presentation;
 
 /// <summary>
-/// The map's five overlays (docs/QOL_PLAYTEST.md, item 21; docs/GALAXY.md, "Map modes"): who is hostile to you, where the deposits lie,
-/// where the worlds are restless, how grown they are (docs/ALIVE_PLAN.md, item 5), and the war (round 1, J-04). Each colours a system's cell by what is said here, so the map, its key and its tooltips agree.
+/// The map's six overlays (docs/QOL_PLAYTEST.md, item 21; docs/GALAXY.md, "Map modes"): who is hostile to you, where the deposits lie,
+/// where the worlds are restless, how grown they are and how lawless their lanes (docs/ALIVE_PLAN.md, item 5), and the war (round 1, J-04). Each colours a system's cell by what is said here, so the map, its key and its tooltips agree.
 /// </summary>
 public static class MapModes
 {
@@ -91,6 +91,48 @@ public static class MapModes
         if (h.Buildings.Count > 0) stands.Add(Counted.Of(h.Buildings.Count, "building"));
         if (works > 0) stands.Add(Counted.Of(works, "work") + " in the system");
         return says + (stands.Count == 0 ? "; nothing built there yet" : "; " + string.Join(" and ", stands) + " standing");
+    }
+
+    // ---------------- the Lawlessness mode (docs/ALIVE_PLAN.md, item 5: "a lawlessness layer") ----------------
+
+    /// <summary>How lawless a region's lanes are, for the Lawlessness mode: raided where raiders gather (from
+    /// <see cref="PirateSystem.SpawnLawlessness"/>), kept where they break up (under <see cref="PirateSystem.DissolveLawlessness"/>), unsettled
+    /// between.</summary>
+    public const string Kept = "kept", Unsettled = "unsettled", Raided = "raided";
+    /// <summary>The kinds in the order the key lists them.</summary>
+    public static readonly IReadOnlyList<string> LawKinds = new[] { Raided, Unsettled, Kept };
+    public static string Lawless(int lawlessness) =>
+        lawlessness >= PirateSystem.SpawnLawlessness ? Raided : lawlessness >= PirateSystem.DissolveLawlessness ? Unsettled : Kept;
+    /// <summary>A kind in words, for the key.</summary>
+    public static string SayLawless(string kind) => kind switch
+    {
+        Raided => $"raided: lawlessness {PirateSystem.SpawnLawlessness} and more, where raiders gather",
+        Unsettled => $"unsettled: lawlessness {PirateSystem.DissolveLawlessness} to {PirateSystem.SpawnLawlessness - 1}",
+        _ => $"kept: lawlessness under {PirateSystem.DissolveLawlessness}"
+    };
+
+    /// <summary>The share of what a world, a claim or a venture earns in credits and materials that the raiders on its lanes take, in the
+    /// hundred: half the lawlessness (<see cref="Economy"/>'s toll, <c>(200 − lawlessness) / 200</c>).</summary>
+    public static int RaidersTake(int lawlessness) => Math.Clamp(lawlessness, 0, 100) / 2;
+
+    /// <summary>A region's lanes for the mode's note: the lawlessness and what the raiders take of it, and what keeps it down there now: the
+    /// hulls lying in the region (<see cref="RegionSystem.LawlessnessFleetRelief"/> a year each, up to <see cref="RegionSystem.LawlessnessFleetCap"/>)
+    /// and the beacons raised on its lanes (<see cref="LateSinks.BeaconRelief"/> a year a chain); and where the lanes are unsettled or raided and
+    /// take another chain, what one would do and cost. "" for a region outside the Reach.</summary>
+    public static string LawSays(World w, string regionId)
+    {
+        if (w.Galaxy?.ReachRegions.FirstOrDefault(r => r.Id == regionId) is not { } region) return "";
+        int law = RegionSystem.StateOf(w, regionId).Lawlessness;
+        string says = $"{region.Name}: lawlessness {law}" + (RaidersTake(law) > 0 ? $"; the raiders take {RaidersTake(law)} in the hundred of what its worlds and ventures earn in credits and materials" : "")
+            + (law >= PirateSystem.SpawnLawlessness ? "; raiders gather on its lanes" : "");
+        int lying = RegionSystem.ParkedHulls(w, regionId), hulls = Math.Min(RegionSystem.LawlessnessFleetCap, lying), chains = LateSinks.Beacons(w, regionId);
+        var eases = new List<string>();
+        if (hulls > 0) eases.Add($"{Counted.Hulls(lying)} lying in the region ease it {hulls * RegionSystem.LawlessnessFleetRelief} a year" + (lying > hulls ? $", as much as hulls can" : ""));
+        if (chains > 0) eases.Add($"{(chains == 1 ? "a chain" : Counted.Of(chains, "chain"))} of beacons {(chains == 1 ? "eases" : "ease")} it {LateSinks.BeaconReliefIn(w, regionId)} a year");
+        // where the lanes want keeping, the late money that keeps them (docs/WEALTH.md, "To spend on, late: what lasts")
+        string beacons = law >= PirateSystem.DissolveLawlessness && chains < LateSinks.BeaconsMost
+            ? $". A chain of beacons would take it down {Math.Min(LateSinks.BeaconAtOnce, law)} at once and {LateSinks.BeaconRelief} more a year for good, for {Money.Credits(LateSinks.BeaconCostIn(w, regionId))} (the House window, To spend on)" : "";
+        return says + (eases.Count > 0 ? "; " + string.Join(", and ", eases) : "") + beacons;
     }
 
     // ---------------- the Military mode (round 1, J-04) ----------------

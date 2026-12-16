@@ -187,4 +187,39 @@ public class MapAndKeysTests
         var eco = new Economy(Content.Holdings); int target = eco.ProsperityTarget(w, mine);
         Assert.Contains(target == 62 ? "and settled there" : $"settling at {target}", MapModes.ProsperitySays(w, eco, mine, "vega"));
     }
+    [Fact]
+    public void The_lawlessness_mode_says_how_lawless_a_regions_lanes_are_what_the_raiders_take_and_what_keeps_them_down()
+    {
+        var w = Rings(); w.HoldingsChanged();
+        Assert.Equal(MapModes.Kept, MapModes.Lawless(PirateSystem.DissolveLawlessness - 1)); Assert.Equal(MapModes.Unsettled, MapModes.Lawless(PirateSystem.DissolveLawlessness));
+        Assert.Equal(MapModes.Unsettled, MapModes.Lawless(PirateSystem.SpawnLawlessness - 1)); Assert.Equal(MapModes.Raided, MapModes.Lawless(PirateSystem.SpawnLawlessness));
+        Assert.Equal(new[] { MapModes.Raided, MapModes.Unsettled, MapModes.Kept }, MapModes.LawKinds);
+        Assert.Equal("raided: lawlessness 60 and more, where raiders gather", MapModes.SayLawless(MapModes.Raided));
+        Assert.Equal("unsettled: lawlessness 30 to 59", MapModes.SayLawless(MapModes.Unsettled));
+        Assert.Equal("kept: lawlessness under 30", MapModes.SayLawless(MapModes.Kept));
+        Assert.Equal(32, MapModes.RaidersTake(64)); Assert.Equal(0, MapModes.RaidersTake(1));
+
+        var region = w.Galaxy!.ReachRegions.First(); string name = region.Name;
+        foreach (var f in w.Fleets.Values.Where(f => w.Galaxy.System(f.SystemId)?.RegionId == region.Id).ToList()) w.Fleets.Remove(f.Id);
+        RegionSystem.StateOf(w, region.Id).Lawlessness = 64;
+        Assert.Equal($"{name}: lawlessness 64; the raiders take 32 in the hundred of what its worlds and ventures earn in credits and materials; raiders gather on its lanes. A chain of beacons would take it down {LateSinks.BeaconAtOnce} at once and {LateSinks.BeaconRelief} more a year for good, for {Praetoria.Core.Money.Credits(LateSinks.BeaconCost)} (the House window, To spend on)", MapModes.LawSays(w, region.Id));
+        RegionSystem.StateOf(w, region.Id).Lawlessness = 0;
+        Assert.Equal($"{name}: lawlessness 0", MapModes.LawSays(w, region.Id));   // kept lanes are offered no beacons
+        RegionSystem.StateOf(w, region.Id).Lawlessness = PirateSystem.DissolveLawlessness - 1;
+        Assert.DoesNotContain("beacons", MapModes.LawSays(w, region.Id));
+
+        // what keeps it down: the hulls lying in the region, up to the cap, and the beacons on its lanes
+        string sys = w.Galaxy.SystemsIn(region.Id).First().Id;
+        w.Fleets["f_law"] = new Fleet { Id = "f_law", OwnerId = "vega", SystemId = sys, Strength = 6 };
+        w.WorldCounters[LateSinks.BeaconsKey(region.Id)] = 1;
+        RegionSystem.StateOf(w, region.Id).Lawlessness = 40;
+        Assert.Equal($"{name}: lawlessness 40; the raiders take 20 in the hundred of what its worlds and ventures earn in credits and materials; "
+            + $"6 hulls lying in the region ease it {4 * RegionSystem.LawlessnessFleetRelief} a year, as much as hulls can, and a chain of beacons eases it {LateSinks.BeaconRelief} a year"
+            + $". A chain of beacons would take it down {LateSinks.BeaconAtOnce} at once and {LateSinks.BeaconRelief} more a year for good, for {Praetoria.Core.Money.Credits(LateSinks.BeaconMoreCost)} (the House window, To spend on)", MapModes.LawSays(w, region.Id));
+        w.WorldCounters[LateSinks.BeaconsKey(region.Id)] = LateSinks.BeaconsMost;   // a region with all its chains is offered none
+        Assert.DoesNotContain("would take it down", MapModes.LawSays(w, region.Id)); w.WorldCounters[LateSinks.BeaconsKey(region.Id)] = 1;
+        w.Fleets["f_law"].Strength = 3;
+        Assert.Contains($"; 3 hulls lying in the region ease it {3 * RegionSystem.LawlessnessFleetRelief} a year, and a chain", MapModes.LawSays(w, region.Id));
+        Assert.Equal("", MapModes.LawSays(w, "no_such_region"));
+    }
 }

@@ -134,6 +134,9 @@ The political player rated it 3/10, the Paradox veteran 6/10 "to read and almost
 - The ties between the houses on the borders (the map audit, K7). Built: the Diplomacy overlay colours a client, a patron and a
   truce above the regard, and the world's note says the truce's year (docs/GALAXY.md, "Map modes"). A fleet held by office is
   marked apart from the houses' own, an ivory star over its chevron.
+- A lawlessness layer (built): the Lawlessness overlay colours each region's lanes kept, unsettled or raided, and its note says what
+  the raiders take of the region's earnings, what keeps them down, and what a chain of beacons would do there and cost
+  (docs/GALAXY.md, "Map modes").
 - The year played back on the map (built: docs/GALAXY.md).
 
 ## 6. The Academy as a crucible

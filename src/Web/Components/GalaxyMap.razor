@@ -693,6 +693,8 @@
         var stances = new Dictionary<string, string>(StringComparer.Ordinal); string mine = w.Protagonist!.HouseId;
         string Dip(string? holder) { if (holder == null) return ""; if (!stances.TryGetValue(holder, out var st)) stances[holder] = st = MapModes.Stance(w, mine, holder); return st; }
         var mil = G.Turn?.Fleets is { } mfs ? MapModes.Military(w, mfs, mine) : new Dictionary<string, MapModes.MilitaryCell>();   // the Military mode (round 1, J-04)
+        // the Lawlessness mode (docs/ALIVE_PLAN.md, item 5): each region of the Reach once, its lawlessness and its note
+        var lawOf = (w.Galaxy?.ReachRegions ?? new List<Region>()).ToDictionary(r => r.Id, r => (law: RegionSystem.StateOf(w, r.Id).Lawlessness, says: MapModes.LawSays(w, r.Id)), StringComparer.Ordinal);
         var systems = nodes.Select(n =>
         {
             var owner = n.OwnerHouseId != null ? w.House(n.OwnerHouseId) : null;
@@ -730,7 +732,10 @@
                 grown = n.PlanetHoldingId != null && w.Holding(n.PlanetHoldingId) is { } gw ? MapModes.Grown(gw.Prosperity) : "",
                 pros = n.PlanetHoldingId != null && w.Holding(n.PlanetHoldingId) is { } pw ? pw.Prosperity : -1,
                 prosSays = n.PlanetHoldingId != null && w.Holding(n.PlanetHoldingId) is { } pw2 ? MapModes.ProsperitySays(w, G.Turn?.Economy, pw2, w.Protagonist!.HouseId) : "",
-                milK = mil.TryGetValue(n.SystemId, out var mc) ? mc.Kind : "", mil = mc?.Strength ?? 0, milSays = mc?.Says ?? "" };
+                milK = mil.TryGetValue(n.SystemId, out var mc) ? mc.Kind : "", mil = mc?.Strength ?? 0, milSays = mc?.Says ?? "",
+                law = w.Galaxy?.System(n.SystemId) is { } ls && lawOf.TryGetValue(ls.RegionId, out var lw) ? lw.law : -1,
+                lawK = w.Galaxy?.System(n.SystemId) is { } ls2 && lawOf.TryGetValue(ls2.RegionId, out var lw2) ? MapModes.Lawless(lw2.law) : "",
+                lawSays = w.Galaxy?.System(n.SystemId) is { } ls3 && lawOf.TryGetValue(ls3.RegionId, out var lw3) ? lw3.says : "" };
         }).ToList();
         var lanes = GalaxyProjection.Lanes(w).Select(l =>
         {

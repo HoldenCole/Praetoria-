@@ -183,7 +183,7 @@ pulse, and lists the regions by ring with allegiance (⚜) and lawlessness (☠)
 
 ## Map modes and orders on the map
 
-Built 2026-12-05 (docs/QOL_PLAYTEST.md, items 4, 5 and 21). The console's second row holds five overlays; a button puts
+Built 2026-12-05 (docs/QOL_PLAYTEST.md, items 4, 5 and 21). The console's second row holds six overlays; a button puts
 its overlay on and the same button takes it off, and one overlay is on at a time. Each tints every world in the
 territory's own shading (row three of the sites texture, `uOver` in `js/space.js`), brings the map in to its opening
 distance if it is drawn back further, and sets a key of its colours over the console. Core says what each world is (`Presentation/MapModes.cs`).
@@ -202,6 +202,14 @@ distance if it is drawn back further, and sets a key of its colours over the con
   the further from the middle the stronger (`MapModes.Grown`). Its note says where the prosperity is and where it settles, and on a
   world of your house's what stands there: the buildings on the world and the works your house has raised in its system
   (`MapModes.ProsperitySays`).
+- **Lawlessness** (docs/ALIVE_PLAN.md, item 5: "a lawlessness layer"): how lawless each region's lanes are, every system in its
+  region's colour: kept green under 30, where raiders break up; unsettled amber from 30; raided red from 60, where raiders gather
+  (`MapModes.Lawless`, on `PirateSystem`'s two marks). Kept fades as it nears 30 and raided deepens toward 100. Its note, "Its lanes",
+  says the lawlessness and what the raiders take of it, half of it in the hundred of what the region's worlds, claims and ventures earn
+  in credits and materials (the economy's own toll, `MapModes.RaidersTake`); what keeps it down there now, the hulls lying in the
+  region (2 a year each, up to four hulls) and the beacons on its lanes; and, where the lanes are unsettled or raided and take another
+  chain, what a chain of beacons would do and cost, on the House window's To spend on (`MapModes.LawSays`). So the late money's
+  beacons are found where they are wanted.
 - **Military** (round 1 of the persona loop, J-04): sieges by their clock, hostile fleets by their hulls as your captains report
   them, the fronts (a world of yours and an enemy's a lane apart), where your fleets are in supply, and how far the helium-3 in your
   tanks and depots carries the navy at war, two lanes a year (`MapModes.Military`); the first of these that holds colours a
