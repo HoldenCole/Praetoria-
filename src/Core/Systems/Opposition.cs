@@ -96,10 +96,8 @@ public static class Opposition
             if (what == Suit) { if (SuitAgainst(w, head, h, mine, why) == null) continue; }
             else
             {
-                senate.Add(w, h.Id, what, mine.Id);
-                w.Tell("warn", what == Embargo
-                    ? $"{h.Name} moves that the Senate close the exchanges of the Reach to your house for eight years. {why} The Senate votes on it next session."
-                    : $"{h.Name} moves that the Senate break up the company your house controls. {why} The Senate votes on it next session.", "senate:chamber", h.Id);
+                var moved = senate.Add(w, h.Id, what, mine.Id, told: true);   // one line, the motion with its count and why (not two)
+                w.Tell("warn", $"{senate.StrikesSays(w, moved, mine.Id)}. {why}", "senate:chamber", h.Id);
             }
             w.WorldCounters[ActsKey] = Acts(w) + 1; w.WorldCounters[$"{ActsKey}:{what}"] = w.Counter($"{ActsKey}:{what}") + 1; w.WorldCounters[EnvyKey] = w.Counter(EnvyKey) + 1;
             return true;
@@ -153,9 +151,10 @@ public static class Opposition
         {
             case Censure:
                 if (!CanCensure(w, senate, h, mine.Id)) return false;
-                senate.Add(w, h.Id, "censure", mine.Id);
-                // the mover's own words to the chamber (the persona loop, round 3: "the rival never speaks")
-                w.Tell("warn", $"{lead}{h.Name} moves to censure your house. {why} {Presentation.RivalWords.Say(w, head, Presentation.RivalWords.Censure, named: !why.Contains(head.Name, StringComparison.Ordinal))} The Senate votes on it next session.", "senate:chamber", h.Id);
+                var censure = senate.Add(w, h.Id, "censure", mine.Id, told: true);
+                // the motion with its count, why, and the mover's own words to the chamber (the persona loop, round 3: "the rival never
+                // speaks"), in one line: the motion's own news and this one said it twice in the year's brief
+                w.Tell("warn", $"{lead}{senate.StrikesSays(w, censure, mine.Id)}. {why} {Presentation.RivalWords.Say(w, head, Presentation.RivalWords.Censure, named: !why.Contains(head.Name, StringComparison.Ordinal))}", "senate:chamber", h.Id);
                 return true;
             case Charge:
                 if (!LadderSystem.Active(w, offices)) return false;

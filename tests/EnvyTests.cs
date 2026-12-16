@@ -69,7 +69,7 @@ public class EnvyTests
         var told = Years(tc, w, me, mine, 20, () => { mine.Treasury.Credits = rich; Regard(w, mine, me, 0); });
         Assert.InRange(Opposition.EnvyActs(w), 3, 14);   // one roll a year, at forty in a hundred: some years, not every year
         Assert.Contains(told, t => t.Contains("Your treasury holds"));
-        Assert.Contains(told, t => t.Contains("close the exchanges of the Reach to your house") || t.Contains("break up the company your house controls"));
+        Assert.Contains(told, t => t.Contains("close the exchanges of the Reach to your house") || t.Contains("break up the greatest company your house directs"));
     }
 
     [Fact]

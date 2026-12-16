@@ -1350,7 +1350,7 @@ public sealed partial class SenateSystem
         return (f, a);
     }
 
-    public Motion Add(World w, string proposerHouseId, string kind, string targetId, string officeId = "", string lawId = "", string lawOption = "", string titleId = "")
+    public Motion Add(World w, string proposerHouseId, string kind, string targetId, string officeId = "", string lawId = "", string lawOption = "", string titleId = "", bool told = false)
     {
         int n = w.Counter("motions_proposed") + 1; w.WorldCounters["motions_proposed"] = n;
         w.WorldCounters[$"motion_cd:{proposerHouseId}:{kind}:{(lawId.Length > 0 ? lawId + ":" + lawOption : officeId.Length > 0 ? targetId + ":" + officeId : titleId.Length > 0 ? targetId + ":" + titleId : targetId)}"] = w.Turn + RepeatTurns;
@@ -1360,8 +1360,9 @@ public sealed partial class SenateSystem
         w.Log($"Before the Senate: {Describe(w, m)} The vote is next session.");
         if (kind == "foreign_peace") SenatePeace.Moved(w, Nations, m);   // the house that moved the war is asked before the vote (docs/BEYOND.md)
         // a motion that strikes at the player's house is news the day it is moved, with how it stands, so the year's brief and its toasts say
-        // it (the playtest of 2026-12, C16: a recall of the house's general, moved by its sworn enemy, carried with no word of it the year before)
-        if (w.Protagonist?.HouseId is { } struck && struck != proposerHouseId && WealthSystem.StrikesAt(m, struck, _motions.Def(kind)))
+        // it (the playtest of 2026-12, C16: a recall of the house's general, moved by its sworn enemy, carried with no word of it the year before);
+        // told: the mover tells it itself, with why, in one line (StrikesSays), so the brief does not say the motion twice
+        if (!told && w.Protagonist?.HouseId is { } struck && struck != proposerHouseId && WealthSystem.StrikesAt(m, struck, _motions.Def(kind)))
             w.Tell("warn", StrikesSays(w, m, struck), "senate:chamber", proposerHouseId);
         // a house the player owes a favour to has moved: this is where it is called in, and the player is told so (not on a motion that
         // strikes at the player's house, nor between houses at war: WealthSystem.FavoursCalled does not call it in there)

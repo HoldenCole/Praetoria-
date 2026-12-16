@@ -127,7 +127,7 @@ public class R2RivalsETests
     [Fact]
     public void E03_a_hated_player_meets_censures_charges_and_suits_at_least_three_in_twenty_years_never_more_than_two_a_year_and_none_in_the_first_two()
     {
-        var (tc, w, me, mine, _) = Start(); var per = new List<int>(); var told = new List<string>();
+        var (tc, w, me, mine, _) = Start(); var per = new List<int>(); var told = new List<string>(); int twice = 0;
         for (int y = 0; y < 20 && !w.IsDynastyDead; y++)
         {
             foreach (var h in w.Houses.Values.Where(h => h.Id != mine.Id && !World.Outsider(h.Id)))
@@ -135,15 +135,18 @@ public class R2RivalsETests
             int before = Opposition.Acts(w), news = w.News.Count;
             tc.EndTurn(); tc.BeginTurn();
             per.Add(Opposition.Acts(w) - before);
-            told.AddRange(w.News.Skip(news).Select(n => n.Text));
+            var year = w.News.Skip(news).Select(n => n.Text).ToList(); told.AddRange(year);
+            // a motion against the house is told once, with its count and why: never a second line restating it (the brief said it twice)
+            twice += year.Count(t => t.Contains("moves to censure your house") || t.Contains("moves that the Senate censure your house")) > year.Count(t => t.Contains("moves that the Senate censure your house") && t.Contains("It is counted")) ? 1 : 0;
         }
+        Assert.Equal(0, twice);
         Assert.Equal(0, per[0]); Assert.Equal(0, per[1]);
         Assert.True(per.Sum() >= 3, $"acts by year: {string.Join(",", per)}");
         Assert.All(per, n => Assert.InRange(n, 0, Opposition.MostAYear));
         // each told with its cause
         // round 2, B-08: the cause is said in words, never a figure ("counts your slights against him", "took up X's quarrel with you")
-        Assert.Contains(told, t => (t.Contains("moves to censure") || t.Contains(" charges ") || t.Contains("brings a suit against your house") || t.Contains("goes to law against"))
-            && System.Text.RegularExpressions.Regex.IsMatch(t, @"(moves to censure your house|charges [^.]+|brings a suit against your house[^.]+|goes to law against [^.]+)\. [^.]*\byour?\b"));
+        Assert.Contains(told, t => (t.Contains("moves that the Senate censure your house") || t.Contains(" charges ") || t.Contains("brings a suit against your house") || t.Contains("goes to law against"))
+            && System.Text.RegularExpressions.Regex.IsMatch(t, @"(moves that the Senate censure your house[^.]*\. It is counted[^.]*|charges [^.]+|brings a suit against your house[^.]+|goes to law against [^.]+)\. [^.]*\byour?\b"));
         // one censure at a time: the notice of it is never said twice in a year
         Assert.All(told.Where(t => t.StartsWith("Your house is under the Senate's censure", StringComparison.Ordinal)).GroupBy(t => t), g => Assert.Single(g));
     }
