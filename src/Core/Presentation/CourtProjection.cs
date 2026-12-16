@@ -458,7 +458,7 @@ public static class CourtProjection
                     .Select(c => new Option(c.Id, $"Name {c.Name} governor of {h.Name}  (1 influence · administration {c.Skill("administration")})", new AppointGovernorCommand(p.Id, h.Id, c.Id).Refusal(ctx))).ToList(),
                 h.Culture,
                 h.Prosperity, tc.Economy?.ProsperityTarget(w, h) ?? 50,
-                new Option("invest", $"Invest in {h.Name}  ({Money.Credits(content.Businesses.Finance.InvestCredits)} → +{content.Businesses.Finance.InvestProsperity} prosperity: the world's yields are scaled by its prosperity, and it drifts back toward what its buildings and governor support by 5 a year)", new InvestCommand(p.Id, h.Id, content.Businesses).Refusal(ctx)),
+                new Option("invest", $"Invest in {h.Name}  ({Money.Credits(content.Businesses.Finance.InvestCredits)} for +{content.Businesses.Finance.InvestProsperity} prosperity: the world's yields are scaled by its prosperity, and it drifts back toward what its buildings and governor support by 5 a year)", new InvestCommand(p.Id, h.Id, content.Businesses).Refusal(ctx)),
                 w.Galaxy?.System(h.SystemId)?.Belt ?? 0,
                 h.GovernorId.Length > 0 && h.GovernorId != p.Id ? Opinion.Of(w, h.GovernorId, p.Id) : 100, w.Char(h.GovernorId)?.Skill("administration") ?? 0, w.Char(h.GovernorId)?.NatureTraits.Contains("Ambitious") == true));
         }
@@ -571,7 +571,7 @@ public static class CourtProjection
             var honors = new HonorSystem(content.Honors).Held(p).Select(h => h.Name).ToList();
             var laws = SetSuccessionLawCommand.Laws.Select(l => new Option(l, l, new SetSuccessionLawCommand(p.Id, l).CanExecute(ctx) ? null : (house.SuccessionLaw == l ? "current law" : "no influence"))).ToList();
             var taxes = content.Holdings.TaxPolicies.Select(t => new Option(t.Id, $"{t.Name} ({Money.Signed(t.CreditsBonus)} credits a holding, unrest {t.UnrestDrift:+#;−#;0})", new SetTaxPolicyCommand(p.Id, t.Id, content.Holdings).CanExecute(ctx) ? null : "current")).ToList();
-            var exchange = content.Holdings.Rates.Select(r => new Option($"{r.Give}>{r.Get}", $"{Money.Of(r.Give, r.GiveAmount)} {Resource.Label(r.Give)} → {Money.Of(r.Get, ExchangeCommand.Received(w, house.Id, r, content.Holdings, 1))} {Resource.Label(r.Get)}" + (ExchangeCommand.HasExchange(w, house.Id, content.Holdings) ? "" : " (half: the house has no exchange of its own)"),
+            var exchange = content.Holdings.Rates.Select(r => new Option($"{r.Give}>{r.Get}", $"{Money.Of(r.Give, r.GiveAmount)} {Resource.Label(r.Give)} for {Money.Of(r.Get, ExchangeCommand.Received(w, house.Id, r, content.Holdings, 1))} {Resource.Label(r.Get)}" + (ExchangeCommand.HasExchange(w, house.Id, content.Holdings) ? "" : " (half: the house has no exchange of its own)"),
                 new ExchangeCommand(p.Id, r, content.Holdings).CanExecute(ctx) ? null : $"needs {Money.Of(r.Give, r.GiveAmount)} {Resource.Label(r.Give)} (the house has {Money.HeldOf(house.Treasury, r.Give)})")).ToList();
             var emperor = ThroneSystem.Emperor(w);
             var throne = new ThroneCard(new ProclaimImperiumCommand(p.Id, content.Titles).Refusal(ctx), new SeizeThroneCommand(p.Id, content.Titles, content.Friction).Refusal(ctx),
@@ -591,7 +591,7 @@ public static class CourtProjection
                 FleetCard.Admirals(w, house, f, p, ctx),   // with each one's tactics, and whether the command keeps them from standing (round 2, I-11)
                 FleetCard.MergeCandidates(w, f).OrderBy(o => o.Id, StringComparer.Ordinal)
                     .Select(o => new Option(o.Id, $"Fold {o.Name} into {f.Name} · {((FleetSystem.AdmiralOf(w, f) ?? FleetSystem.AdmiralOf(w, o)) is { } keeps ? keeps.Name + " commands" : "no admiral")}", new MergeFleetsCommand(p.Id, o.Id, f.Id).Refusal(ctx))).ToList(),
-                new Option("refit", RefitFleetCommand.Terms(w, f) is { To: > 0 } rt ? $"Refit {f.Name}  ({rt.Materials} materials → readiness {rt.To}{(rt.To < 100 ? ", in the field" : "")})" : $"Refit {f.Name}  ({RefitFleetCommand.MaterialsPerHull * f.Strength} materials → readiness 100)", new RefitFleetCommand(p.Id, f.Id).Refusal(ctx)),
+                new Option("refit", RefitFleetCommand.Terms(w, f) is { To: > 0 } rt ? $"Refit {f.Name}  ({rt.Materials} materials, to readiness {rt.To}{(rt.To < 100 ? ", in the field" : "")})" : $"Refit {f.Name}  ({RefitFleetCommand.MaterialsPerHull * f.Strength} materials, to readiness 100)", new RefitFleetCommand(p.Id, f.Id).Refusal(ctx)),
                 StanceOptions: FleetSystem.Stances.Select(st => new Option(st, st, new SetStanceCommand(p.Id, f.Id, st).Refusal(ctx))).ToList(),
                 LoadoutOptions: FleetSystem.Loadouts.Select(l => new Option(l, l, new SetLoadoutCommand(p.Id, f.Id, l).Refusal(ctx))).ToList(),
                 Stance: f.Stance, Loadout: f.Loadout, Loyalty: f.Loyalty, Supply: f.Supply, AdmiralId: f.AdmiralId.Length > 0 ? f.AdmiralId : null,
@@ -1318,7 +1318,7 @@ public static class CourtProjection
             foreach (var l in cat.Laws.Where(l => !l.Reach && PolicySystem.HoldsScope(w, house.Id, l.Scope)))
             {
                 var cur = PolicySystem.Option(w, cat, house.Id, l.Id); if (cur == null) continue;
-                foreach (var o in l.Options) { int gain = o.Opinions.GetValueOrDefault(e.Id) - cur.Opinions.GetValueOrDefault(e.Id); if (gain > bestGain) { bestGain = gain; wants = $"{Counted.Lower(l.Name)} → {Counted.Lower(o.Name)} (+{gain}, {l.Cost} influence{(PolicySystem.OnCooldown(w, house.Id, l.Id) ? ", on cooldown" : "")})"; } }
+                foreach (var o in l.Options) { int gain = o.Opinions.GetValueOrDefault(e.Id) - cur.Opinions.GetValueOrDefault(e.Id); if (gain > bestGain) { bestGain = gain; wants = $"{Counted.Lower(l.Name)} set to {Counted.Lower(o.Name)} (+{gain}, {l.Cost} influence{(PolicySystem.OnCooldown(w, house.Id, l.Id) ? ", on cooldown" : "")})"; } }
             }
             return new EstateCard(e.Id, e.Name, e.Description, a, target, mood, fx, says.Count == 0 ? "no law moves them" : string.Join(" · ", says), petition, hostileIn, wants);
         }).ToList();

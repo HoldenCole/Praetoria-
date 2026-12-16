@@ -83,7 +83,7 @@ public static partial class YearMoments
             int role = w.Counter(FallenAsPrefix + dead.Id), was = w.Counter(FallenRegardPrefix + dead.Id);
             var theirs = w.House(dead.HouseId); var next = theirs != null && role != AsMentor ? Economy.HeadOf(w, theirs) : null; if (next?.Id == dead.Id) next = null;
             int now = next != null ? Opinion.Of(w, next.Id, head.Id) : 0;
-            string emperor = F(dead) ? "Empress" : "Emperor", bench = FactionSystem.Of(w, house.Id)?.Name ?? "your bench";
+            string emperor = F(dead) ? "Empress" : "Emperor", bench = FactionSystem.Of(w, house.Id)?.Name is { } fn ? Counted.Mid(fn) : "your bench";   // "leader of the Optimates", not "of The Optimates"
             string what = role switch { AsEmperor => $"the {emperor}", AsConsul => "consul", AsConsulElect => "consul-elect", AsMentor => "who had you under " + Pronoun.His(dead) + " wing", _ => $"leader of {bench}" };
             // named, as every other death is: the brief shows the why under the title, and "He knew you" had nobody before it (the playthrough)
             string title = role switch { AsEmperor => $"The {emperor} is dead", AsConsul => $"Consul {dead.Name} is dead", AsConsulElect => $"{dead.Name}, consul-elect, is dead", AsMentor => $"Your mentor {dead.Name} is dead", _ => $"{dead.Name}, who led your bench, is dead" };
@@ -222,9 +222,9 @@ public static partial class YearMoments
             ? $"{Cap(Counted.Word(houses))} {(houses == 1 ? "house looks" : "houses look")} to you now. One of them used to be looked to."
             : $"{Cap(Counted.Word(houses))} {(houses == 1 ? "house looks" : "houses look")} to you now, and the bench will vote as you lead it.";
         var around = new List<MomentFace>(); if (was != null && displaced != null) around.Add(new MomentFace(was.Id, $"head of {displaced.Name}, which led it until now"));   // the house led it: its head now may not have (round 4, dynast I20)
-        list.Add(new Moment(BenchLed, "bench_led:" + bench.Id + ":" + year, BenchWon, "The bench", $"You lead {bench.Name}",
+        list.Add(new Moment(BenchLed, "bench_led:" + bench.Id + ":" + year, BenchWon, "The bench", $"You lead {Counted.Mid(bench.Name)}",
             text, "Take the lead", "columns",
-            new[] { new MomentFace(head.Id, $"you · leader of {bench.Name}") }, around, displaced?.Id ?? "",
+            new[] { new MomentFace(head.Id, $"you · leader of {Counted.Mid(bench.Name)}") }, around, displaced?.Id ?? "",
             house.Id, YearInBrief.Senate, "good", displaced != null ? $"{bench.Name} has chosen you to lead it, over {displaced.Name}." : $"Your house leads {bench.Name} now.", "senate:offices")
         { Why = why, Accent = bench.Accent, Figures = Figs(("seats", seats.ToString()), ("for you", yes > 0 ? yes.ToString() : ""), ("for " + (displaced?.Name ?? "the leader"), no > 0 ? no.ToString() : "")) });
     }

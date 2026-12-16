@@ -354,7 +354,7 @@ public class R2StoryBTests
         YearMoments.NoteBenchWon(w, bench, was, 3, 1);
         NextYear(w);
         var card = Assert.Single(YearMoments.For(w, Content), m => m.Kind == YearMoments.BenchLed);
-        Assert.Equal($"You lead {bench.Name}", card.Title); Assert.Equal(bench.Accent, card.Accent); Assert.Equal(YearMoments.BenchWon, card.Weight);
+        Assert.Equal($"You lead {Counted.Mid(bench.Name)}", card.Title); Assert.Equal(bench.Accent, card.Accent); Assert.Equal(YearMoments.BenchWon, card.Weight);
         Assert.Contains(card.Figures, f => f.Label == "for you" && f.Value == "3");
     }
 
