@@ -62,6 +62,19 @@ public class OldLionDeathsTests
     }
 
     [Fact]
+    public void A_step_in_the_service_is_said_once_at_the_graveside_with_the_rank_it_reached()
+    {
+        var (w, _, me) = Start();
+        me.Life ??= new Life();
+        me.Life.Deeds.Add(new Deed { Turn = 4, Age = 71, Kind = "office", Text = "Went up a step after 4 years in command." });
+        me.Life.Deeds.Add(new Deed { Turn = 4, Age = 71, Kind = "rank", Text = "Rose to Fleet Admiral." });
+        var f = LifeSystem.Eulogy(w, me);
+        Assert.Contains("At 71: rose to Fleet Admiral after 4 years in command.", f.Lines);
+        Assert.DoesNotContain(f.Lines, l => l.Contains("went up a step", StringComparison.Ordinal));
+        Assert.Single(f.Lines, l => l.StartsWith("At 71:", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void A_suit_begun_answers_the_leave_asked_to_court_and_one_asking_leave_does_not_court_another_meanwhile()
     {
         var (w, _, me) = Start();

@@ -180,6 +180,22 @@ public static class LifeSystem
 
     private static bool Fallen(World? w, Character c) => w != null && w.House(c.HouseId) is { } h && Economy.HeadOf(w, h)?.Id == c.Id && Goals.WorldsHeld(w, h.Id) == 0;
 
+    /// <summary>A step in the service said once: "went up a step after 4 years in command" and "rose to Fleet Admiral" written in the same
+    /// year are one line, "rose to Fleet Admiral after 4 years in command" (the Old Lion playthrough, 2026-12-16: the graveside said both).</summary>
+    public static List<Deed> OneLinePerStep(IEnumerable<Deed> deeds)
+    {
+        var list = deeds.ToList();
+        foreach (var step in list.Where(d => d.Kind == "office" && d.Text.Contains("ent up a step", StringComparison.Ordinal)).ToList())
+        {
+            if (list.FirstOrDefault(r => r.Kind == "rank" && r.Age == step.Age && Math.Abs(r.Turn - step.Turn) <= 1 && r.Text.StartsWith("Rose to ", StringComparison.Ordinal)) is not { } rose) continue;
+            string rank = rose.Text["Rose to ".Length..].TrimEnd('.');
+            list.Remove(step);
+            list[list.IndexOf(rose)] = new Deed { Turn = rose.Turn, Age = rose.Age, Kind = rose.Kind, About = rose.About,
+                Text = step.Text.Replace("Went up a step", "Rose to " + rank, StringComparison.Ordinal).Replace("went up a step", "rose to " + rank, StringComparison.Ordinal) };
+        }
+        return list;
+    }
+
     /// <summary>What is said over them, made from what they did.</summary>
     public static Funeral Eulogy(World w, Character c)
     {
@@ -187,7 +203,7 @@ public static class LifeSystem
         int headed = l?.Deeds.Where(d => d.Kind == "head").Select(d => w.Turn - d.Turn).DefaultIfEmpty(-1).Max() ?? -1;
         lines.Add($"{c.Name}{(epithet.Length > 0 ? $", called {epithet}," : "")} is dead at {c.Age}{(headed > 0 ? $", head of {house?.Name} for {headed} year{(headed == 1 ? "" : "s")}" : "")}.");
         if (l != null)
-            foreach (var d in l.Deeds.Where(d => d.Kind != "head").OrderByDescending(d => Weight(d.Kind)).ThenBy(d => d.Turn).Take(3).OrderBy(d => d.Turn))
+            foreach (var d in OneLinePerStep(l.Deeds.Where(d => d.Kind != "head")).OrderByDescending(d => Weight(d.Kind)).ThenBy(d => d.Turn).Take(3).OrderBy(d => d.Turn))
                 lines.Add($"At {d.Age}: {char.ToLowerInvariant(d.Text[0]) + d.Text[1..]}");
         var spouse = DynastySystem.Spouse(w, c); var m = w.MarriageOf(c.Id);
         int children = w.Characters.Values.Count(k => k.Alive && (k.MotherId == c.Id || k.FatherId == c.Id || k.AdoptedById == c.Id));
