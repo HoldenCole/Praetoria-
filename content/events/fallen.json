@@ -183,6 +183,7 @@
         {
           "id": "ask_it_every_sitting",
           "effects": [
+            { "type": "setCharFlag", "role": "self", "flag": "oath_pressed", "value": true },
             { "type": "adjustResource", "resource": "influence", "delta": -1 },
             { "type": "adjustLegitimacy", "role": "harrow", "delta": -2 },
             { "type": "adjustRelationship", "from": "harrow", "to": "self", "delta": -15 },
@@ -296,6 +297,100 @@
             { "type": "adjustRelationship", "from": "harrow", "to": "self", "delta": -10 },
             { "type": "setCharFlag", "role": "self", "flag": "sworn_against_harrow", "value": true },
             { "type": "log", "text": "{self.name} sent {harrow.name}'s letter back with the seal unbroken, and that evening told the household that {harrow.house} would answer for Anvil's Rest after all." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "harrow_answers",
+      "scene": "senate",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "roles": [
+        { "name": "harrow", "when": [ { "type": "charFlag", "role": "harrow", "flag": "took_anvils_rest", "value": true } ] }
+      ],
+      "when": [
+        { "type": "worldFlag", "flag": "how_the_house_fell", "value": true },
+        { "type": "charFlag", "role": "self", "flag": "oath_pressed", "value": true },
+        { "type": "turn", "op": "gte", "value": 6 }
+      ],
+      "choices": [
+        {
+          "id": "take_the_sum",
+          "effects": [
+            { "type": "adjustResource", "resource": "credits", "delta": 10 },
+            { "type": "adjustResource", "role": "harrow", "resource": "credits", "delta": -10 },
+            { "type": "adjustLegitimacy", "role": "self", "delta": -1 },
+            { "type": "setCharFlag", "role": "self", "flag": "sworn_against_harrow", "value": false },
+            { "type": "setCharFlag", "role": "self", "flag": "oath_pressed", "value": false },
+            { "type": "log", "text": "{harrow.name} rose in the Senate at last and offered House Voss a sum to stop asking about Anvil's Rest. {self.name} took it, and the questions stopped. Some of the chamber called it sense, and some of it called it a price." }
+          ]
+        },
+        {
+          "id": "answer_him_from_the_floor",
+          "effects": [
+            { "type": "adjustResource", "resource": "influence", "delta": -1 },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 1 },
+            { "type": "adjustLegitimacy", "role": "harrow", "delta": -2 },
+            { "type": "adjustRelationship", "from": "harrow", "to": "self", "delta": -10 },
+            { "type": "log", "text": "{harrow.name} offered House Voss a sum in the Senate to stop asking about Anvil's Rest. {self.name} answered from the floor that the house had not asked for money, and asked again, and the chamber laughed, though not at {self.him}." }
+          ]
+        },
+        {
+          "id": "walk_out",
+          "effects": [
+            { "type": "adjustStress", "role": "self", "delta": -2 },
+            { "type": "adjustRelationship", "from": "harrow", "to": "self", "delta": -5 },
+            { "type": "log", "text": "{harrow.name} offered House Voss a sum in the Senate to stop asking about Anvil's Rest, and {self.name} got up and walked out of the chamber without a word. The Senate talked of nothing else for a week." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_page_in_the_strongbox",
+      "scene": "intrigue",
+      "tier": "setpiece",
+      "weight": 60,
+      "repeatable": false,
+      "roles": [
+        { "name": "harrow", "when": [ { "type": "charFlag", "role": "harrow", "flag": "took_anvils_rest", "value": true } ] }
+      ],
+      "when": [
+        { "type": "worldFlag", "flag": "how_the_house_fell", "value": true },
+        { "type": "worldFlag", "flag": "anvil_page_kept", "value": true },
+        { "type": "turn", "op": "gte", "value": 7 }
+      ],
+      "choices": [
+        {
+          "id": "lay_it_before_the_senate_now",
+          "effects": [
+            { "type": "adjustResource", "resource": "influence", "delta": -2 },
+            { "type": "setWorldFlag", "flag": "anvil_page_kept", "value": false },
+            { "type": "setWorldFlag", "flag": "anvil_case_reopened", "value": true },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 2 },
+            { "type": "adjustLegitimacy", "role": "harrow", "delta": -4 },
+            { "type": "adjustRelationship", "from": "harrow", "to": "self", "delta": -20 },
+            { "type": "log", "text": "{self.name} took a page of the yard's last ledger out of the house's strongbox, where it had lain for years, and laid it before the Senate: a correction in the hand of a clerk of {harrow.house}. It cost {harrow.name} more than it would have once." }
+          ]
+        },
+        {
+          "id": "sell_it_dear",
+          "effects": [
+            { "type": "adjustResource", "resource": "credits", "delta": 20 },
+            { "type": "adjustResource", "role": "harrow", "resource": "credits", "delta": -20 },
+            { "type": "adjustLegitimacy", "role": "self", "delta": -1 },
+            { "type": "setWorldFlag", "flag": "anvil_page_kept", "value": false },
+            { "type": "setWorldFlag", "flag": "anvil_page_sold", "value": true },
+            { "type": "log", "text": "{self.name} sent {harrow.name} a page of the yard's last ledger, kept for years, and a price fit for a coming man. {harrow.first} paid it." }
+          ]
+        },
+        {
+          "id": "burn_it",
+          "effects": [
+            { "type": "adjustStress", "role": "self", "delta": -3 },
+            { "type": "setWorldFlag", "flag": "anvil_page_kept", "value": false },
+            { "type": "log", "text": "{self.name} burned a page of the yard's last ledger that the house had kept for years, and never told anyone what was on it." }
           ]
         }
       ]

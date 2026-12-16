@@ -141,9 +141,10 @@ Each answer is a road (2026-12-16; `content/events/fallen.json`, `tests/FallenHo
 turns up, a few years on, the order for the hull with its sealing figures corrected in the margin, initialled by a clerk of
 Harrow's (*A Page in Another Hand*). Laid before the Senate it reopens the case (*The Case of Anvil's Rest*), where the house may
 take back a third of the fine, have the record put right, or settle with Harrow on the steps; or the page can be sold to Harrow,
-or kept. The oath (*What the Oath Asks*) can be pressed in the Senate, kept for the year the house has the hulls (*The Count of
-Hulls*, once its fleets reach a strength of 4: war, or Harrow pays for the peace), or released. Letting the fall lie brings
-Harrow's own offer (*A Letter from Harrow*): the yard's contracts, his hand, or the letter sent back sealed, which turns the road
+or kept, and a page kept comes out of the strongbox years later, worth more (*The Page in the Strongbox*). The oath (*What the
+Oath Asks*) can be pressed in the Senate, until Harrow rises to offer a sum to be let alone (*Harrow Answers*), kept for the year
+the house has the hulls (*The Count of Hulls*, once its fleets reach a strength of 4: war, or Harrow pays for the peace), or
+released. Letting the fall lie brings Harrow's own offer (*A Letter from Harrow*): the yard's contracts, his hand, or the letter sent back sealed, which turns the road
 into the oath. Drusus Harrow carries `took_anvils_rest`, and the road goes with him: once he is dead, none of it is drawn.
 
 ## The map's hints, and what they mean

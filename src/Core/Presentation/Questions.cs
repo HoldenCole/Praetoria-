@@ -513,6 +513,9 @@ public static class Questions
                 Key = Bench + ":" + bench.Id, Kind = Bench, Title = appeal ? "An Appeal Before Your Bench" : LadderSystem.HearingTitle(w, bench), Scene = "court", Due = w.Turn,
                 Body = LadderSystem.DutySays(w, policy, bench),
                 Lapse = "Left unheard by the end of the year, it is noticed.",
+                // who is before the bench, on the card beside you (the Circling Heir playthrough: the appeal showed only the judge)
+                Cast = appeal ? Roles(("appeals", w.House(bench.HouseA) is { } ah ? Economy.HeadOf(w, ah)?.Id : null), ("praetor", bench.SubjectId))
+                    : Roles(("before_the_court", w.House(bench.HouseA) is { } hh ? Economy.HeadOf(w, hh)?.Id : null)),
                 Go = "senate:duties", GoSays = "See your duties, in the Senate",
                 Answers = LadderSystem.ChoicesOf(offices, bench).Select(ch => { var cmd = new DutyCommand(me.Id, bench.Kind, ch, offices, policy); return new QuestionAnswer(ch, appeal ? DutyLabel(ch) : LadderSystem.HearingLabel(w, bench, ch), cmd, cmd.Refusal(ctx), LadderSystem.StakesOf(w, content, bench, ch), LadderSystem.DutyChoiceSays(w, policy, bench, ch)); }).ToList(),
                 Standing = bench.Kind == LadderSystem.Hearing ? LadderSystem.Hearing : "",

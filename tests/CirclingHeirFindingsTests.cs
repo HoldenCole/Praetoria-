@@ -102,7 +102,7 @@ public class CirclingHeirFindingsTests
     [Fact]
     public void An_appeal_says_what_the_case_was_about_and_what_turned_on_it()
     {
-        var (w, _, me, house) = Start();
+        var (w, tc, me, house) = Start();
         var others = Others(w, house);
         var praetor = w.LivingCharacters().First(c => c.HouseId == others[2].Id);
         var b = new OfficeBusiness { Id = "ch_appeal", Kind = LadderSystem.Appeal, HolderId = me.Id, Turn = w.Turn, HouseA = others[0].Id, HouseB = others[1].Id, RightId = others[0].Id,
@@ -110,5 +110,9 @@ public class CirclingHeirFindingsTests
         string says = LadderSystem.DutySays(w, Content.Policies, b);
         Assert.Contains($", over {LadderSystem.MatterOf(b)}, with {Money.Credits(10)} on it.", says);
         Assert.Contains("was in the right.", says);
+        // and who is before the bench is on the card: the house that appeals, and the praetor whose ruling it is
+        w.OfficeWork.RemoveAll(x => x.HolderId == me.Id); w.OfficeWork.Add(b);
+        var cast = tc.QuestionOf(Questions.Bench + ":" + b.Id)!.Question!.Cast;
+        Assert.Equal(praetor.Id, cast["praetor"]); Assert.Equal(Economy.HeadOf(w, others[0])!.Id, cast["appeals"]);
     }
 }

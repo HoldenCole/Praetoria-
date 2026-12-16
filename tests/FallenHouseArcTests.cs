@@ -130,6 +130,34 @@ public class FallenHouseArcTests
     }
 
     [Fact]
+    public void An_oath_pressed_in_the_Senate_brings_Harrow_to_answer_it_and_his_sum_ends_the_oath()
+    {
+        var (w, e) = Opened();
+        Answer(w, e, FallenHouse.OpeningFlag, "harrow_will_answer");
+        w.Turn = 4;
+        Answer(w, e, "what_the_oath_asks", "ask_it_every_sitting");
+        Assert.Contains("oath_pressed", w.Protagonist!.Flags);
+        w.Turn = 5; Assert.DoesNotContain("harrow_answers", Eligible(w, e));
+        w.Turn = 6; Assert.Contains("harrow_answers", Eligible(w, e));
+        Answer(w, e, "harrow_answers", "take_the_sum");
+        Assert.DoesNotContain("sworn_against_harrow", w.Protagonist!.Flags); Assert.DoesNotContain("oath_pressed", w.Protagonist!.Flags);
+    }
+
+    [Fact]
+    public void A_page_kept_comes_out_of_the_strongbox_years_later_and_can_still_reopen_the_case()
+    {
+        var (w, e) = Opened();
+        Answer(w, e, FallenHouse.OpeningFlag, "sign_the_last_ledger");
+        w.Turn = 4;
+        Answer(w, e, "a_page_in_another_hand", "keep_the_page");
+        w.Turn = 6; Assert.DoesNotContain("the_page_in_the_strongbox", Eligible(w, e));
+        w.Turn = 7; Assert.Contains("the_page_in_the_strongbox", Eligible(w, e));
+        Answer(w, e, "the_page_in_the_strongbox", "lay_it_before_the_senate_now");
+        Assert.False(w.HasFlag("anvil_page_kept")); Assert.True(w.HasFlag("anvil_case_reopened"));
+        w.Turn = 8; Assert.Contains("the_case_of_anvils_rest", Eligible(w, e));
+    }
+
+    [Fact]
     public void Nothing_of_the_road_is_drawn_once_Drusus_Harrow_is_dead()
     {
         var (w, e) = Opened();
@@ -141,7 +169,7 @@ public class FallenHouseArcTests
     [Fact]
     public void The_marks_of_the_fall_each_say_what_they_are()
     {
-        foreach (var flag in new[] { FallenHouse.FellFlag, "took_anvils_rest", "sworn_against_harrow", "oath_waits_on_the_fleet", "name_cleared" })
+        foreach (var flag in new[] { FallenHouse.FellFlag, "took_anvils_rest", "sworn_against_harrow", "oath_waits_on_the_fleet", "oath_pressed", "name_cleared" })
         {
             Assert.True(Marks.Shown(flag), flag);
             Assert.Contains("Anvil's Rest", Marks.Tip(flag));

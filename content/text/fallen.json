@@ -69,6 +69,26 @@
         "take_his_hand": "Take {harrow.his} hand in the Senate's hall, and nothing else.",
         "send_it_back_sealed": "Send it back with the seal unbroken, and tell the household that Harrow will answer after all."
       }
+    },
+    {
+      "id": "harrow_answers",
+      "title": "Harrow Answers",
+      "body": "For a season the friends of House Voss asked the Senate about Anvil's Rest at every sitting, and for a season {harrow.name} stayed away. Today {harrow.he} came, and rose, and asked leave to answer. The praetors found the charge proved, {harrow.he} said, and the Reach heard them. A house that could not keep its yard should not ask the Senate to keep its grief. And yet, out of pity, {harrow.he} would pay the house of Voss a sum, if only it would stop. The chamber is quiet, and every bench is looking at yours.",
+      "choices": {
+        "take_the_sum": "Take the sum, and let the questions stop (+1,000 credits).",
+        "answer_him_from_the_floor": "Answer from the floor that the house never asked for money, and ask again (1 clout).",
+        "walk_out": "Get up, and walk out of the chamber without a word."
+      }
+    },
+    {
+      "id": "the_page_in_the_strongbox",
+      "title": "The Page in the Strongbox",
+      "body": "The page from the yard's last ledger has lain in the house's strongbox for years, under the deeds to Greywater, with a clerk's initials of {harrow.house} in its margin. {harrow.name} has done well in that time, and is spoken of in the Senate's hall as a coming man. Your clerk brings the page out to be aired, as old paper must be, and lays it on your desk without being asked. “It is worth more now than it was,” the clerk says. “Most things that keep are.”",
+      "choices": {
+        "lay_it_before_the_senate_now": "Lay it before the Senate now, when it will cost {harrow.first} the most (2 clout).",
+        "sell_it_dear": "Send it to {harrow.first}, at a price fit for a coming man (+2,000 credits).",
+        "burn_it": "Burn it. The house will rise without it."
+      }
     }
   ]
 }
