@@ -165,6 +165,37 @@ public class MoneyQolTests
     }
 
     [Fact]
+    public void A_standing_order_for_the_sites_buys_what_they_want_beyond_the_stores_and_nothing_when_the_stores_hold_enough()
+    {
+        // docs/ALIVE_PLAN.md, item 4: "materials as a problem solved once: a standing buy for the shortfall"
+        var (_, w, me, mine) = Start(); var t = Content.Trade; var ctx = Ctx(w);
+        mine.Treasury.Credits = 20000; mine.Treasury.Materials = 0;
+        foreach (var p in w.Projects.Where(p => p.OwnerId == mine.Id).ToList()) w.Projects.Remove(p);
+        var cost = new Resources(); cost.Set(Resource.Materials, 12); cost.Credits = 30;
+        w.Projects.Add(new Project { Id = "proj_test", OwnerId = mine.Id, Kind = Project.Building, Name = "the test works", TurnsTotal = 3, TurnsLeft = 3, Cost = cost, Started = w.Turn });
+        Assert.Equal(4, StandingOrders.BuildsWant(w, mine.Id, Resource.Materials));      // a third of 12, with none in the stores
+
+        Assert.Contains("buys; it does not sell", new StandingOrderCommand(me.Id, Resource.Materials, true, 10, t, forBuilds: true).Refusal(ctx));
+        Assert.True(Do(w, new StandingOrderCommand(me.Id, Resource.Materials, false, 10, t, forBuilds: true)));
+        var o = StandingOrders.Find(w, mine.Id, Resource.Materials)!; Assert.True(o.ForBuilds); Assert.Equal(10, o.Units);
+        Assert.Equal("Buy up to 10 materials a year, as the building sites want", StandingOrders.Name(o));
+        Assert.StartsWith("The building sites want 4 units more than the stores hold. At this year's price they would cost ", StandingOrders.PreviewSays(w, t, o));
+        StandingOrders.Run(w, t);
+        Assert.Equal(4, mine.Treasury.Materials); Assert.StartsWith("Bought 4 in year " + w.Turn + " for the building sites", o.LastSays);
+
+        // the stores hold enough: it buys nothing, quietly, and is not idle
+        int news = w.News.Count; StandingOrders.Run(w, t);
+        Assert.Equal(4, mine.Treasury.Materials); Assert.Equal(0, o.Idle); Assert.Equal(news, w.News.Count);
+        Assert.Equal($"Nothing wanted in year {w.Turn}: {StandingOrders.NoneWanted}.", o.LastSays);
+        Assert.Equal($"It would buy nothing now: {StandingOrders.NoneWanted}.", StandingOrders.PreviewSays(w, t, o));
+        // the cap holds: a great want is bought up to the order's units
+        mine.Treasury.Materials = 0; w.Projects[^1].Cost.Set(Resource.Materials, 90);
+        Assert.Equal(10, StandingOrders.Preview(w, t, o).units);
+        // a paused site wants nothing
+        w.Projects[^1].Paused = true; Assert.Equal(0, StandingOrders.BuildsWant(w, mine.Id, Resource.Materials));
+    }
+
+    [Fact]
     public void The_marshal_buys_only_the_fuel_a_standing_order_has_left_short()
     {
         var (tc, w, me, mine) = Start();

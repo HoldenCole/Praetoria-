@@ -583,6 +583,12 @@ burns of that good a year), and the plate. The house's orders are listed under t
   One that has done nothing two years running says so, and that "Stop it" on the Exchange ends it; after that it is said only every
   fifth year it goes on doing nothing (`IdleSaidEvery`), and its line on the Exchange says for how many years (round 4, the newcomer:
   "none held to sell" every year, with no word that the order could be stopped).
+- **For the sites (2026-12-16).** The persona round 5: materials wanted for everything, and a site stalled whenever the stores ran
+  dry. A purchase may be given "For the sites" (`StandingOrder.ForBuilds`): it buys what the house's own building sites will want of
+  the good at their next instalments beyond what the stores hold (`StandingOrders.BuildsWant`: sites not paused and not a company's),
+  up to its units, and nothing when the stores hold enough. A year it buys nothing for that reason is quiet and not idle ("Nothing
+  wanted in year 12: the stores hold what the building sites will take"). A site that stalls for want of a good with no purchase
+  order for it says that such an order would buy it.
 - **In the year ahead.** What the orders will buy is an outgoing and what they sell an income: a line each in the top bar's tooltip and
   the House window's ledger ("each year"), counted in the year ahead (`YearAhead`), so the figure the player ends the year on includes
   them.

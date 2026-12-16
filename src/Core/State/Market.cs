@@ -104,4 +104,8 @@ public sealed class StandingOrder
     public string LastSays { get; set; } = "";
     /// <summary>The years running it has bought or sold nothing.</summary>
     public int Idle { get; set; }
+    /// <summary>A purchase for the building sites (docs/ECONOMY_MARKET.md, "Standing orders"; docs/ALIVE_PLAN.md, item 4: "materials as a
+    /// problem solved once"): it buys what the house's sites will want of the good at their next instalments beyond what the stores hold,
+    /// up to <see cref="Units"/>, and nothing when the stores hold enough.</summary>
+    public bool ForBuilds { get; set; }
 }

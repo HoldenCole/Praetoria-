@@ -164,7 +164,10 @@ public static class ProjectSystem
                         // round 2, J-07: "the brief booked 'Building sites +1,600' with no word of the stall")
                         w.WorldFlags.Add(StalledFlag); Presentation.TurnStages.Unpaid(w, "sites", due);
                         string lacked = StalledShort(own, due);
-                        w.Tell("warn", $"{char.ToUpperInvariant(p.Name[0])}{p.Name[1..]} stalled: {lacked}. Its share was not paid, and it is a year later finishing.", "exchange:projects");
+                        // a good the site lacked, with no order on the Exchange to buy it for the sites: the way to be done with it is said (ALIVE_PLAN item 4)
+                        string order = Resource.All.Where(r => r != Resource.Credits && r != Resource.Influence && due.Get(r) > own.Treasury.Get(r) && StandingOrders.Find(w, own.Id, r) is not { Sell: false })
+                            .Select(r => $" A standing order on the Exchange, for the sites, buys the {Resource.Label(r)} they want each year.").FirstOrDefault() ?? "";
+                        w.Tell("warn", $"{char.ToUpperInvariant(p.Name[0])}{p.Name[1..]} stalled: {lacked}. Its share was not paid, and it is a year later finishing.{order}", "exchange:projects");
                         Presentation.TurnStages.Otherwise(w, own, "sites", $"{p.Name} stalled, {lacked}: its share was not paid", (long)due.Credits * Money.PerUnit + due.Coin);
                     }
                     continue;

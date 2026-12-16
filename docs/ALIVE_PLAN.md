@@ -103,6 +103,11 @@ Asked for by all six.
 - Materials as a problem solved once: a standing buy for the shortfall.
 - Late money with somewhere to go: great works, games for the city, a fleet, patronage, buying a vote of the people.
 
+Built first (2026-12-16):
+- Materials as a problem solved once: a standing order "For the sites" buys what the building sites will want beyond the stores, up
+  to its units, and nothing when the stores hold enough (docs/ECONOMY_MARKET.md, "Standing orders"). A site that stalls for want of a
+  good says the order would buy it.
+
 ## 5. The map where decisions live
 
 The political player rated it 3/10, the Paradox veteran 6/10 "to read and almost never to act".
