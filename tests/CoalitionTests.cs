@@ -87,4 +87,18 @@ public class CoalitionTests
         me.Flags.Add(AmbitionSystem.HeldPrefix + "consul");
         Assert.Equal((100, AmbitionSystem.Mastered, ""), AmbitionSystem.SenateRise(w, me));
     }
+
+    [Fact]
+    public void A_house_of_the_coalition_does_not_follow_the_player_who_leads_its_bench()
+    {
+        var (tc, w, me, mine) = Start(); Regard(w, mine, me, 0); Coalesce(w);
+        var bench = FactionSystem.Of(w, mine.Id)!; bench.LeaderHouseId = mine.Id;
+        var member = bench.Members.Where(id => Coalition.Member(w, id)).OrderBy(id => id, StringComparer.Ordinal).First();
+        var others = Others(w, mine).Where(h => h.Id != member).ToList();
+        var m = new Motion { Id = "c", Kind = "censure", ProposerHouseId = others[0].Id, TargetId = others[1].Id, ProposedTurn = w.Turn };
+        w.Motions.Add(m); m.Votes[mine.Id] = 1;
+        Assert.DoesNotContain(tc.Senate.Why(w, m, member), x => x.why.StartsWith("it follows " + mine.Name));
+        Coalesce(w, false); var plain = tc.Senate.Why(w, m, member);   // without the coalition, the same house follows where its lean is near nought
+        if (Math.Abs(tc.Senate.RawLean(w, m, member, true)) == 0) Assert.Contains(plain, x => x.why.StartsWith("it follows " + mine.Name));
+    }
 }

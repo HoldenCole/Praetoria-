@@ -640,6 +640,8 @@ nothing in the chamber; emergency powers carried 236 to 4 while it stood; "Maste
   powers for life for the player's house; +`Against` on a censure, embargo or other strike at the player's house moved by another.
   The term sits in `RawLean`, next to the holder's lean, so the forecast counts it as the count does, a bench led by a coalition house
   follows its leader's lean, and each house says it among its reasons: "it stands with the coalition against your house".
+- **Not led.** A house of the coalition on a bench the player leads does not follow the player's vote, on any motion (the persona,
+  round 5: "my word swung 250 of 280 seats"); it votes its own reasons.
 - **Seen.** After a count about the player's house in which two or more of its houses voted its way, the player is told: "The
   coalition against your house voted as one: House A, House B and House C, 61 seats against."
 - **Master the Senate takes years.** Its top rung is leading one's bench *once one has been consul or Speaker*

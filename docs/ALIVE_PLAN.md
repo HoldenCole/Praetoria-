@@ -56,7 +56,7 @@ head thinks 20 or less of you moves an embargo, the breaking of a company you co
 Built second (2026-12-16): the coalition votes (docs/SENATE.md, "The coalition votes"). From its third year, every house that is not
 your friend and does not depend on you leans 2 against your business and 3 against your emergency powers, says so among its reasons,
 and is named after the count: "The coalition against your house voted as one: ... seats against." Master the Senate asks the
-consulship before the bench. Still to do here: the swing of one declaration on business that is not your own.
+consulship before the bench, and a house of the coalition on a bench you lead does not follow your vote.
 
 ## 3. Wars that end in battles
 

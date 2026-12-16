@@ -191,7 +191,10 @@ public sealed partial class SenateSystem
         // a member follows its leader only where its own lean, its bench's platform counted, is within one of nought (or two, where the
         // leader has set the bench's line on it, and one more where the player who leads it has fed or whipped it): a house with reasons
         // of its own votes them (persona playtest, round 2, C-02: "one whip moves 117 seats", a leader's temper on the day deciding seventy)
-        if (f != null && f.LeaderHouseId != houseId && m.TargetId != houseId && m.ProposerHouseId != houseId && Math.Abs(lean) <= FollowWindow(w, m, f))
+        // and a house of the coalition against the player's house does not follow the player who leads its bench (docs/SENATE.md, "The
+        // coalition votes"; the persona playtest, round 5: "my word swung 250 of 280 seats")
+        if (f != null && f.LeaderHouseId != houseId && m.TargetId != houseId && m.ProposerHouseId != houseId && Math.Abs(lean) <= FollowWindow(w, m, f)
+            && !(f.LeaderHouseId == w.Protagonist?.HouseId && Coalition.Member(w, houseId)))
         {
             int ls = LeaderStance(w, m, f); string leaderName = w.House(f.LeaderHouseId)?.Name ?? "its leader";
             // a leader whose vote is paid for, in coin or with a favour owed to the player's house, is followed in what it is for of itself (LeaderStance)
