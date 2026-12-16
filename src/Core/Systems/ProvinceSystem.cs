@@ -15,6 +15,10 @@ namespace Praetoria.Core.Systems;
 /// </summary>
 public static class ProvinceSystem
 {
+    /// <summary>Whether a province's name is plural ("The Aurelia Prime Ports", "The Kessar Diggings"), so its verbs and pronouns agree with it
+    /// (the New Man playthrough, 2026-12-16: "The Aurelia Prime Ports is lost: your house has no fleet to keep it").</summary>
+    public static bool PluralName(string name) => name.StartsWith("The ", StringComparison.Ordinal) && !name.StartsWith("The Seat of ", StringComparison.Ordinal) && name.EndsWith('s');
+
     public const string DemandFlag = "seat_demanded";
     public const string DemandsCounter = "seat_demands", YieldedCounter = "seats_yielded", WarsCounter = "seat_wars";
     public const string Yielded = "yielded", War = "war", Pending = "pending";
@@ -760,10 +764,11 @@ public static class ProvinceSystem
                 if (holder == null) { p.HolderId = ""; changed = true; continue; }
                 if (w.AtWar(holder.Id, h.OwnerId) && FleetSystem.StrengthOf(w, holder.Id) == 0 && !World.Outsider(h.OwnerId))
                 {
-                    w.Log($"{holder.Name} has no fleet to keep {p.Name}: {w.House(h.OwnerId)?.Name ?? "the holder of the world"} takes it."); WarLedger.Seat(w, h, p.Name, holder.Id, h.OwnerId); p.HolderId = ""; p.Since = w.Turn; changed = true;
+                    bool pl = PluralName(p.Name); string it = pl ? "them" : "it";
+                    w.Log($"{holder.Name} has no fleet to keep {p.Name}: {w.House(h.OwnerId)?.Name ?? "the holder of the world"} takes {it}."); WarLedger.Seat(w, h, p.Name, holder.Id, h.OwnerId); p.HolderId = ""; p.Since = w.Turn; changed = true;
                     // a seat taken or lost in a war is news, and is in the war's account for the year (docs/MILITARY.md, "Commanding a navy")
                     if (w.Protagonist?.HouseId is { } told && (told == holder.Id || told == h.OwnerId))
-                        w.Tell(told == holder.Id ? "warn" : "good", told == holder.Id ? $"{p.Name} is lost: your house has no fleet to keep it, and {w.House(h.OwnerId)?.Name ?? "the holder of the world"} has taken it." : $"{p.Name} is yours: {holder.Name} has no fleet to keep it.", "galaxy:" + h.SystemId, h.Id);
+                        w.Tell(told == holder.Id ? "warn" : "good", told == holder.Id ? $"{p.Name} {(pl ? "are" : "is")} lost: your house has no fleet to keep {it}, and {w.House(h.OwnerId)?.Name ?? "the holder of the world"} has taken {it}." : $"{p.Name} {(pl ? "are" : "is")} yours: {holder.Name} has no fleet to keep {it}.", "galaxy:" + h.SystemId, h.Id);
                 }
             }
             Levies(w, cat, h);

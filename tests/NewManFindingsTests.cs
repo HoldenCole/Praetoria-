@@ -33,3 +33,40 @@ public class NewManFindingsTests
         Assert.EndsWith("”", line);
     }
 }
+
+public class PluralProvinceTests
+{
+    [Theory]
+    [InlineData("The Aurelia Prime Ports", true)]
+    [InlineData("The Kessar Diggings", true)]
+    [InlineData("The Seat of Ares", false)]
+    [InlineData("The Vell March", false)]
+    [InlineData("The Thule Ice", false)]
+    [InlineData("Aurelia Prime", false)]
+    public void A_provinces_verbs_agree_with_its_name(string name, bool plural) => Assert.Equal(plural, ProvinceSystem.PluralName(name));
+}
+
+public class BierMournersTests
+{
+    private static readonly ContentDatabase Content = ContentLoader.LoadFromDirectory(ContentLocator.FindContentDir());
+
+    [Fact]
+    public void One_at_the_bier_who_is_nothing_to_the_head_is_said_by_what_they_were_to_the_dead()
+    {
+        // the playthrough's own: the head's sister, married into House Brannock in the year she died
+        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_new_man"), 7);
+        var tc = new TurnController(w, Content); tc.BeginTurn();
+        var me = w.Protagonist!;
+        var sister = w.LivingCharacters().First(c => c.HouseId == me.HouseId && c.Id != me.Id && c.Sex == "female" && DynastySystem.Spouse(w, c) == null && YearMoments.Tie(w, me, c) == "your sister");
+        var other = w.Houses.Values.Where(h => h.Id != me.HouseId && !World.Outsider(h.Id) && Economy.HeadOf(w, h) != null).OrderBy(h => h.Id, StringComparer.Ordinal).First();
+        var husband = new Character { Id = "bier_husband", Name = "Darius " + other.Name.Replace("House ", ""), HouseId = other.Id, Age = 24, Sex = "male" };
+        w.Characters[husband.Id] = husband; other.Members.Add(husband.Id);
+        w.Marriages.Add(new Marriage { A = husband.Id, B = sister.Id, Since = w.Turn });
+        w.Relationship(sister.Id, husband.Id).Bond = BondType.Marriage; w.Relationship(husband.Id, sister.Id).Bond = BondType.Marriage;
+        DynastySystem.Die(w, sister.Id, "by a knife in the dark");
+        w.Turn++; YearInBrief.Mark(w);
+        var m = Assert.Single(YearMoments.For(w, Content), x => x.Kind == YearMoments.Death);
+        var face = Assert.Single(m.Around, f => f.Id == husband.Id);
+        Assert.Equal($"her husband · {other.Name}", face.Says);
+    }
+}

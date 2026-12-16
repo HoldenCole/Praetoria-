@@ -181,7 +181,7 @@ public static partial class YearMoments
             around.AddRange(w.LivingCharacters().Where(k => ChildOf(k, c)).OrderByDescending(k => k.Age).ThenBy(k => k.Id, StringComparer.Ordinal));
             list.Add(new Moment(Death, "death:" + c.Id, weight, "In mourning", title,
                 $"{c.Name} died at {d.Age}{(how.Length > 0 ? ", " + how : "")}.{more}", "Mourn " + Him(c), "candle-light",
-                new[] { new MomentFace(c.Id, Join(tie, $"died at {d.Age}")) }, Faces(w, head, around, c.Id), "",
+                new[] { new MomentFace(c.Id, Join(tie, $"died at {d.Age}")) }, Mourners(w, head, around, c), "",
                 c.Id, YearInBrief.Family, "warn", $"{c.Name} died at {d.Age}.", "dynasty:dead") { Seq = DiedSeq(w, c) });
         }
     }
@@ -537,6 +537,19 @@ public static partial class YearMoments
     /// <summary>The family around the one a card is about: up to four, each once, never the one it is about, each with their tie to you.</summary>
     private static IReadOnlyList<MomentFace> Faces(World w, Character head, IEnumerable<Character> people, string but) =>
         people.Where(x => x.Id != but).DistinctBy(x => x.Id).Take(4).Select(x => new MomentFace(x.Id, Tie(w, head, x) is { Length: > 0 } t ? t : w.House(x.HouseId)?.Name ?? "")).ToList();
+    /// <summary>The family around a bier: one who is nothing to the head by blood or marriage is said by what they were to the dead, "her
+    /// husband · House Brannock" (the New Man playthrough, 2026-12-16: a sister's husband of a few months stood at her bier as "House
+    /// Brannock" alone).</summary>
+    private static IReadOnlyList<MomentFace> Mourners(World w, Character head, IEnumerable<Character> people, Character dead) =>
+        people.Where(x => x.Id != dead.Id).DistinctBy(x => x.Id).Take(4).Select(x =>
+        {
+            if (Tie(w, head, x) is { Length: > 0 } t) return new MomentFace(x.Id, t);
+            string his = F(dead) ? "her" : dead.Sex == "male" ? "his" : "their";
+            string to = Wed(w, x, dead) ? (F(x) ? "wife" : x.Sex == "male" ? "husband" : "spouse") : ChildOf(x, dead) ? (F(x) ? "daughter" : x.Sex == "male" ? "son" : "child")
+                : ChildOf(dead, x) ? (F(x) ? "mother" : x.Sex == "male" ? "father" : "parent") : "";
+            string house = x.HouseId != head.HouseId ? w.House(x.HouseId)?.Name ?? "" : "";
+            return new MomentFace(x.Id, Join(to.Length > 0 ? his + " " + to : "", house));
+        }).ToList();
     private static string Join(params string[] parts) => string.Join(" · ", parts.Where(p => p.Length > 0));
     private static bool F(Character c) => c.Sex == "female";
     private static string He(Character c) => c.Sex == "female" ? "she" : c.Sex == "male" ? "he" : "they";

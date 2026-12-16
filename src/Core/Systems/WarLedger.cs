@@ -326,8 +326,8 @@ public static class WarLedger
         {
             string from = Nm(w, war, c.FromId), to = Nm(w, war, c.ToId); bool last = c.Last && HoldsNone(w, c.FromId);
             if (!mine) { parts.Add((c.How == "ceded" ? $"{from} ceded {c.Name} to {to}." : $"{to} took {c.Name} from {from}.") + (c.Seat ? $" It was {Counted.Whose(from)} seat." : "") + (last ? $" It was the last world {from} held." : "")); continue; }
-            bool gained = c.ToId == a;
-            parts.Add((c.How == "ceded" ? (gained ? $"{c.Name} was ceded to you." : $"{c.Name} was ceded to {to}.") : gained ? $"{c.Name} was taken." : $"{c.Name} was lost.")
+            bool gained = c.ToId == a; string was = ProvinceSystem.PluralName(c.Name) ? "were" : "was";
+            parts.Add((c.How == "ceded" ? (gained ? $"{c.Name} {was} ceded to you." : $"{c.Name} {was} ceded to {to}.") : gained ? $"{c.Name} {was} taken." : $"{c.Name} {was} lost.")
                 + (c.Seat ? (gained ? $" It was {Counted.Whose(from)} seat." : " It was your seat.") : "")
                 + (last ? (gained ? $" It was the last world {from} held." : " It was the last world you held.") : ""));
         }
