@@ -485,7 +485,11 @@ public static partial class YearInBrief
         return $"{StoresLead}{w.Turn - 1}: {string.Join(", ", goods)}.";
     }
     /// <summary>One good of the house's stores as the year left it: what it holds now, and how the year moved it (null when it did not).</summary>
-    public sealed record Store(string Resource, string Label, string Now, StockMove? Move);
+    public sealed record Store(string Resource, string Label, string Now, StockMove? Move)
+    {
+        /// <summary>The label after the count: "1 exotic", "4 exotics" (the Circling Heir run: "1 exotics").</summary>
+        public string Named => Now == "1" && Label.EndsWith('s') ? Label[..^1] : Label;
+    }
     /// <summary>Every good besides credits that the house holds or that the year moved, in the order the top bar gives them.</summary>
     public static List<Store> Stores(World w)
     {

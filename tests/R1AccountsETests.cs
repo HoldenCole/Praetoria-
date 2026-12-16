@@ -283,6 +283,9 @@ public class R1AccountsETests
         foreach (var r in Resource.All.Where(r => r != Resource.Credits && mine.Treasury.Get(r) != 0)) Assert.Contains(stores, s => s.Resource == r);
         Assert.All(stores, s => Assert.NotEqual(Resource.Credits, s.Resource));
         if (YearInBrief.StoresSay(w) is { } says) foreach (var s in stores) Assert.Contains(s.Label, says);
+        // one of a good is said in the singular after its count: "1 exotic", not "1 exotics"
+        Assert.Equal("exotic", new YearInBrief.Store(Resource.Exotics, "exotics", "1", null).Named);
+        Assert.Equal("exotics", new YearInBrief.Store(Resource.Exotics, "exotics", "4", null).Named);
     }
 
     // ---------------- E-08, E-09: one wealth figure, to the credit, with parts that add up ----------------
