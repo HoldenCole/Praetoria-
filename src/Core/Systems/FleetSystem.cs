@@ -1258,20 +1258,30 @@ public sealed partial class FleetSystem
     /// <see cref="HousePeace.Terms"/>.)</summary>
     public bool WouldAcceptPeace(World w, string houseId, string from)
     {
-        var war = w.Wars.FirstOrDefault(x => x.Between(houseId, from));
-        if (war != null && war.Lead(houseId) >= 5 && StrengthOf(w, houseId) >= StrengthOf(w, from)) return false;
-        return StrengthOf(w, houseId) < Math.Max(1, StrengthOf(w, from)) * _rules.PeaceRefusalRatio;
+        var war = w.Wars.FirstOrDefault(x => x.Between(houseId, from)); int side = SideOf(w, from, houseId);
+        if (war != null && war.Lead(houseId) >= 5 && StrengthOf(w, houseId) >= side) return false;
+        return StrengthOf(w, houseId) < Math.Max(1, side) * _rules.PeaceRefusalRatio;
     }
+
+    /// <summary>The hulls in commission on <paramref name="from"/>'s side against <paramref name="against"/>: its own, and those of every house
+    /// at war with <paramref name="against"/> for it, by a pact or for its gold (docs/MILITARY.md, "A sword bought"). A house that weighs a
+    /// peace weighs the whole of the side it fights.</summary>
+    public static int SideOf(World w, string from, string against) =>
+        StrengthOf(w, from) + Allies(w, from, against).Sum(a => StrengthOf(w, a));
+    /// <summary>The houses at war with <paramref name="against"/> for <paramref name="from"/>, by a pact or for its gold.</summary>
+    public static List<string> Allies(World w, string from, string against) =>
+        w.Wars.Where(x => x.ForAlly == from && x.Involves(against) && !x.Involves(from)).Select(x => x.Other(against)).Distinct().OrderBy(id => id, StringComparer.Ordinal).ToList();
 
     /// <summary>Why NPC house <paramref name="houseId"/> will not hear of peace from <paramref name="from"/> (round 2, H-21), or "" when it
     /// would: "4 hulls to your 2, twice yours" or "ahead by 6, with the stronger fleet".</summary>
     public string DeafWhy(World w, string houseId, string from)
     {
         if (WouldAcceptPeace(w, houseId, from)) return "";
-        var war = w.Wars.FirstOrDefault(x => x.Between(houseId, from)); int theirs = StrengthOf(w, houseId), mine = StrengthOf(w, from), lead = war?.Lead(houseId) ?? 0;
-        bool past = theirs >= Math.Max(1, mine) * _rules.PeaceRefusalRatio;
+        var war = w.Wars.FirstOrDefault(x => x.Between(houseId, from)); int theirs = StrengthOf(w, houseId), mine = SideOf(w, from, houseId), lead = war?.Lead(houseId) ?? 0;
+        bool past = theirs >= Math.Max(1, mine) * _rules.PeaceRefusalRatio, allied = Allies(w, from, houseId).Count > 0;
         string ratio = _rules.PeaceRefusalRatio == 2.0 ? "twice" : _rules.PeaceRefusalRatio.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + " times";
-        return past ? $"{Counted.Hulls(theirs)} to your {mine}, {ratio} yours or more{(lead > 0 ? ", and ahead by " + lead : "")}" : $"ahead by {lead}, with {Counted.Hulls(theirs)} to your {mine}";
+        string yours = allied ? $"the {mine} of your house and its allies" : $"your {mine}";
+        return past ? $"{Counted.Hulls(theirs)} to {yours}, {ratio} yours or more{(lead > 0 ? ", and ahead by " + lead : "")}" : $"ahead by {lead}, with {Counted.Hulls(theirs)} to {yours}";
     }
 
     /// <summary>The house is in a war of its own: one between it and another house, or one beyond the Reach that is its own (Nation.WarOf),

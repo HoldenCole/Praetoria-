@@ -55,7 +55,7 @@ public static class Subsidy
     /// <summary>What paying would do, said before it is done.</summary>
     public static string Says(World w, House ally, House enemy) =>
         $"{ally.Name} takes {Money.Credits(Price(w, ally.Id))} into its treasury and makes war on {enemy.Name} for you, with {Counted.Hulls(FleetSystem.StrengthOf(w, ally.Id))} to {enemy.Name}'s {FleetSystem.StrengthOf(w, enemy.Id)}. "
-        + $"Its head thinks {Thanks} the better of you, and {enemy.Name}'s {-Foe} the worse. The war is its own: it ends by its own peace, not by yours. One treasury action.";
+        + $"Its head thinks {Thanks} the better of you, and {enemy.Name}'s {-Foe} the worse. {enemy.Name} weighs its hulls with yours when it weighs a peace with you, and the war is its own: it ends by its own peace, not by yours. One treasury action.";
 
     /// <summary>The gold is paid, and the house is at war with the enemy for the house that paid.</summary>
     public static void Pay(World w, Character me, House ally, House enemy)

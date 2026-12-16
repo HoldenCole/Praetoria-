@@ -1629,3 +1629,8 @@ credits each, never under 1,000, paid into its treasury, and one treasury action
 (`War.ForAlly`, `War.Paid`), and its fleets strike the enemy before any other foe; its head thinks 10 the better of you, and the
 enemy's head 15 the worse. The enemy's own pact, if it has one, is called against the house that took the gold. The war is its own:
 it ends by its own peace, not by yours.
+
+An enemy weighs the whole side it fights when it weighs a peace (`FleetSystem.SideOf`): your hulls and those of every house at war
+with it for you, by a pact or for your gold. A house that would not hear of peace at 9 hulls to your 3 hears it once a house of 6
+hulls takes your gold, and says why it will not where it still will not: "20 hulls to the 9 of your house and its allies, twice yours
+or more".

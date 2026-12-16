@@ -61,6 +61,24 @@ public class SubsidyTests
     }
 
     [Fact]
+    public void An_enemy_weighs_the_hulls_of_the_houses_at_war_with_it_for_you_when_it_weighs_a_peace()
+    {
+        var (tc, w, me, mine, ctx, enemy, ally) = Start();
+        foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == mine.Id).ToList()) w.Fleets.Remove(f.Id);
+        Hulls(w, mine, 3);
+        var fleets = new FleetSystem(Content.Fleets);
+        Assert.False(fleets.WouldAcceptPeace(w, enemy.Id, mine.Id));                        // 9 to 3: it smells victory
+        Assert.StartsWith("9 hulls to your 3, twice yours or more", fleets.DeafWhy(w, enemy.Id, mine.Id));
+        Assert.True(tc.Executor.TryExecute(new BuySwordCommand(me.Id, ally.Id, enemy.Id), ctx));
+        Assert.Equal(new[] { ally.Id }, FleetSystem.Allies(w, mine.Id, enemy.Id));
+        Assert.Equal(9, FleetSystem.SideOf(w, mine.Id, enemy.Id));
+        Assert.True(fleets.WouldAcceptPeace(w, enemy.Id, mine.Id));                         // 9 to the 9 of the house and its ally
+        Assert.Equal("", fleets.DeafWhy(w, enemy.Id, mine.Id));
+        w.Fleets["test_" + enemy.Id].Strength = 20;
+        Assert.StartsWith("20 hulls to the 9 of your house and its allies, twice yours or more", fleets.DeafWhy(w, enemy.Id, mine.Id));
+    }
+
+    [Fact]
     public void A_house_refuses_the_gold_by_its_regard_its_friends_its_means_its_truce_and_the_purse()
     {
         var (_, w, me, mine, ctx, enemy, ally) = Start();
