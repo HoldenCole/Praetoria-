@@ -280,7 +280,13 @@
         if (role == "our_envoy") return "your envoy";
         if (role == "in_law") return who != null && w.Protagonist is { } me0 && Kinship.Of(w, me0, who) is { Length: > 0 } inLaw ? inLaw : "kin by marriage";
         // the dead a funeral buries are named by their tie to you ("your son"), not by the part they play in it
-        if (role == "dead") return who != null && w.Protagonist is { } me && YearMoments.Tie(w, me, who) is { Length: > 0 } tie ? tie : "of the house";
+        // ("of the house" only of one who was: an old enemy of another house is said as that, the Old Lion playthrough, 2026-12-16:
+        // "House Oriel · of the house")
+        if (role == "dead") return who != null && w.Protagonist is { } me
+            ? YearMoments.Tie(w, me, who) is { Length: > 0 } tie ? tie
+                : who.HouseId == me.HouseId ? "of the house"
+                : w.WorldFlags.Contains(Praetoria.Core.Systems.LifeSystem.EnemyDiedFlag + ":" + who.Id) ? "your old enemy" : ""
+            : "";
         // one of your own house a report is about is said by the tie ("your son"), where the part is only that they are of the house
         if (role is "kin" or "accused" && who != null && w.Protagonist is { } p && who.HouseId == p.HouseId && who.Id != p.Id && Kinship.Of(w, p, who) is { Length: > 0 } kinWord) return kinWord;
         // a part named for a tie ("child", "heir", "ward") is yours only where the tie is: a child of another house is a child (docs/PERSONA_PLAYTEST.md, A9)

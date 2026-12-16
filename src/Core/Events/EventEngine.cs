@@ -87,6 +87,20 @@ public sealed class EventEngine
         return open;
     }
 
+    /// <summary>Whether a report binds one of the head's house buried in the last two years who was the head's father or mother, husband or
+    /// wife, son or daughter, brother or sister, or the head of the house before.</summary>
+    private static bool BuriesNearest(World world, Binding binding)
+    {
+        if (world.Protagonist is not { } head) return false;
+        foreach (var id in binding.BoundCharIds)
+        {
+            if (world.Char(id) is not { Alive: false } dead || !world.Funerals.Any(f => f.PersonId == dead.Id && f.Turn >= world.Turn - 2)) continue;
+            if (world.Successions.Any(r => r.DeceasedId == dead.Id && r.HeirId == head.Id)) return true;
+            if (Presentation.YearMoments.Tie(world, head, dead) is "your father" or "your mother" or "your wife" or "your husband" or "your son" or "your daughter" or "your brother" or "your sister") return true;
+        }
+        return false;
+    }
+
     /// <summary>Gather + Director-select a single event for this turn, or null if nothing is eligible.</summary>
     public FiredEvent? NextEvent(World world)
     {
@@ -107,10 +121,14 @@ public sealed class EventEngine
         // has had comes again only in a year with nothing new to tell, and then alone (docs/EVENTS.md, "Waiting times")
         var had = Director.HadByTheHouse(world);
         if (pool.Any(x => New(x.def, world, had))) pool.RemoveAll(x => !New(x.def, world, had));
+        // the burial of one of the head's nearest, or of the head before, is the year's first report while it can come: the steward with the
+        // arrangements half made does not wait a year behind a reactor's log (the Old Lion playthrough, 2026-12-16: the old head's funeral came
+        // the year after his death, behind "Patches on the Patches"). One roll either way, so the dice of the rest are as they were.
+        var first = pool.Where(x => BuriesNearest(world, x.binding)).ToList();
         var result = new List<FiredEvent>();
         while (result.Count < count && pool.Count > 0)
         {
-            var picked = _director.Select(pool, world, Rng);
+            var picked = _director.Select(result.Count == 0 && first.Count > 0 ? first : pool, world, Rng);
             if (picked is not { } p) break;
             pool.RemoveAll(x => x.def.Id == p.def.Id);
             // One set-piece per briefing: dramatic peaks don't collide (GDD §15 "suppress nearby collisions").

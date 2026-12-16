@@ -116,11 +116,15 @@ public static partial class YearMoments
     private static void FriendsLost(World w, Character head, int year, List<Moment> list)
     {
         if (head.Life == null) return;
-        foreach (var d in head.Life.Deeds.Where(d => d.Kind == "friend" && d.About.Length > 0 && d.Turn == year))   // dated with the year it is written under: told once (round 2, B-02)
+        const string Mark = ", a friend of ";
+        // a friend lost, not an old enemy outlived: both are written under "friend" with whom it was, and an enemy's death has its own
+        // card (the Old Lion playthrough, 2026-12-16: an uncle who took up the old head's quarrel was mourned as "your friend" beside
+        // the card that said he was your enemy)
+        foreach (var d in head.Life.Deeds.Where(d => d.Kind == "friend" && d.About.Length > 0 && d.Turn == year && d.Text.Contains(Mark, StringComparison.Ordinal)))   // dated with the year it is written under: told once (round 2, B-02)
         {
             if (w.Char(d.About) is not { Alive: false } f) continue;
             var theirs = w.House(f.HouseId); string of = theirs != null ? " of " + theirs.Name : "";
-            const string Mark = ", a friend of "; int at = d.Text.IndexOf(Mark, StringComparison.Ordinal);
+            int at = d.Text.IndexOf(Mark, StringComparison.Ordinal);
             string span = at >= 0 ? d.Text[(at + Mark.Length)..].TrimEnd('.') : "";
             list.Add(new Moment(Friend, "friend:" + f.Id, FriendDies, "A friend", $"{f.Name} is dead",
                 $"{f.Name}{of} died at {f.Age}.{(span.Length > 0 ? $" {Cap(He(f))} had been your friend for {span}." : $" {Cap(He(f))} was your friend.")}", "Mourn " + Him(f), "candle-light",

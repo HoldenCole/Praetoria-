@@ -27,6 +27,9 @@ public static class Kinship
         if (theirParents.Any(p => Siblings(p, me))) return F(other) ? "your niece" : "your nephew";
         if (myParents.Any(p => Siblings(p, other))) return F(other) ? "your aunt" : "your uncle";
         if (theirParents.Any(tp => myParents.Any(mp => Siblings(tp, mp)))) return "your cousin";
+        // the start's own words, where the record has no parents to go by: "Aurel Castellan's younger brother" is the Lion's younger brother,
+        // and his son's uncle (the Old Lion playthrough, 2026-12-16: the plate said "your kin" of the brother the report called "your younger brother")
+        if (StartSays(w, me, other) is { } said) return "your " + said;
         // by marriage: the spouse of a child or a sibling, and a spouse's kin
         if (w.MarriageOf(other.Id) is { } om && w.Char(om.A == other.Id ? om.B : om.A) is { } theirSpouse)
         {
@@ -111,15 +114,24 @@ public static class Kinship
     }
 
     /// <summary>The start's own word for how someone with no recorded parents stands to <paramref name="me"/>, where it names them: "cousin" from
-    /// "Lucia Serval's cousin, son of the late count's brother" (the persona playtest, round 2, M-07: "Your cousin Castor Serval"). Null
-    /// otherwise.</summary>
+    /// "Lucia Serval's cousin, son of the late count's brother" (the persona playtest, round 2, M-07: "Your cousin Castor Serval"); and
+    /// "uncle" or "aunt" where it names a parent of <paramref name="me"/>'s brother or sister. Null otherwise.</summary>
     private static string? StartSays(World w, Character me, Character other)
     {
         if (other.FatherId.Length > 0 || other.MotherId.Length > 0 || !w.Parentage.TryGetValue(other.Id, out var words)) return null;
-        string mine = me.Name + "'s ";
-        if (!words.StartsWith(mine, StringComparison.Ordinal)) return null;
-        string rel = words[mine.Length..].Split(',')[0].Trim();
-        return rel.Length > 0 && rel.Split(' ').Length <= 3 ? rel : null;
+        const string Late = "the late "; if (words.StartsWith(Late, StringComparison.Ordinal)) words = words[Late.Length..];
+        string? Rel(string name)
+        {
+            if (!words.StartsWith(name + "'s ", StringComparison.Ordinal)) return null;
+            string rel = words[(name.Length + 3)..].Split(',')[0].Trim();
+            return rel.Length > 0 && rel.Split(' ').Length <= 3 ? rel : null;
+        }
+        if (Rel(me.Name) is { } mine) return mine;
+        // the brother or sister of a parent of yours is your uncle or aunt
+        foreach (var parent in Parents(me).Select(w.Char))
+            if (parent != null && Rel(parent.Name) is { } theirs)
+                return theirs.EndsWith("brother", StringComparison.Ordinal) ? "uncle" : theirs.EndsWith("sister", StringComparison.Ordinal) ? "aunt" : null;
+        return null;
     }
 
     /// <summary>"child of X and Y", from whoever of the two is known.</summary>

@@ -339,6 +339,9 @@ public static class CourtshipSystem
         var c = new Courtship { Id = "court_" + n, SuitorId = s.Id, TargetId = t.Id, Since = w.Turn, Favour = child ? 0 : Math.Clamp(StartFavour(w, s, t) + favourBonus, 0, 100), Consent = StartConsent(w, s, t), Weighed = StartConsent(w, s, t),
             Own = own, Wish = own ? 100 : child ? 50 : StartFavour(w, t, s) };
         SetDowry(w, c); w.Courtships.Add(c);
+        // leave asked to court is asked no longer once a suit is begun (the Old Lion playthrough, 2026-12-16: the head was asked leave by one
+        // already "paying court to someone", and could not grant it)
+        if (s.Pursuit is { Request: AmbitionSystem.Love } asked) { asked.Request = ""; asked.RequestArg = ""; s.Flags.Remove(AmbitionSystem.AskingChar); }
         w.Log(child ? $"{w.House(s.HouseId)?.Name} sounds out {w.House(t.HouseId)?.Name} about promising {s.Name} to {t.Name}."
             : s.Id == w.ProtagonistId ? $"{s.Name} begins to pay court to {t.Name} of {w.House(t.HouseId)?.Name}."
             : own ? $"{s.Name} has begun, of {Pronoun.His(s)} own accord, to pay court to {t.Name} of {w.House(t.HouseId)?.Name}."
@@ -1244,7 +1247,8 @@ public static class CourtshipSystem
         // The house's own people fall for whom they fall for (GDD §18 "people, not puppets"). Nobody assigns them a courtship.
         if (p != null && mine != null && w.FamilyAutonomy > 0)
             foreach (var k in w.LivingCharacters().Where(k => k.HouseId == mine && k.Id != p.Id && k.Age >= KinAdult && k.Sex != "" && DynastySystem.Spouse(w, k) == null
-                         && !k.Flags.Contains(DynastySystem.HiddenFlag) && !Promised(w, k.Id) && !w.Courtships.Any(c => c.SuitorId == k.Id || c.TargetId == k.Id))
+                         && !k.Flags.Contains(DynastySystem.HiddenFlag) && !Promised(w, k.Id) && !w.Courtships.Any(c => c.SuitorId == k.Id || c.TargetId == k.Id)
+                         && k.Pursuit?.Request != AmbitionSystem.Love)   // one who has asked the head's leave to court waits on the answer
                          .OrderBy(k => k.Id, StringComparer.Ordinal).ToList())
             {
                 int chance = (int)((k.Ambition == "win_a_great_love" ? 45 : 22) * w.FamilyAutonomy);

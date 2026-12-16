@@ -97,8 +97,8 @@ public class YearMomentsTests
         DynastySystem.Die(w, "bastien_castellan");   // the Lion's younger brother: a blood bond, and no parent written down
         NextYear(w);
         var m = Assert.Single(YearMoments.For(w, Content), x => x.Kind == YearMoments.Death);
-        Assert.Equal("Bastien Castellan is dead", m.Title); Assert.Equal(YearMoments.SiblingDies, m.Weight);
-        Assert.StartsWith("of your blood · died at", m.Lead[0].Says);
+        Assert.Equal("Your younger brother is dead", m.Title); Assert.Equal(YearMoments.SiblingDies, m.Weight);
+        Assert.StartsWith("your younger brother · died at", m.Lead[0].Says);   // as the start wrote him down
         Plain(m);
     }
 
