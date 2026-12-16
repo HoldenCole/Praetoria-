@@ -198,7 +198,7 @@ public static class FactionSystem
         string leader = w.House(f.LeaderHouseId)?.Name ?? f.LeaderHouseId; string Names(List<string> ids) => ids.Count == 0 ? "its own seats only" : "with " + string.Join(", ", ids.Select(x => w.House(x)?.Name ?? x));
         string reasons = LeadBackers(w, weight, mine.Id) is { Count: > 0 } bk ? " House by house: " + string.Join("; ", bk.Select(x => $"{w.House(x.houseId)?.Name} ({Counted.Seats(x.seats)}) for {(x.forMine ? "you" : leader)}, as {x.why}")) + "." : "";
         return $"To lead the bench, as it stands: {c.mine} of its seats would be behind you ({Names(c.forMine)}) and {c.leaders} behind {leader} ({Names(c.forLeader)}).{reasons} "
-            + (c.mine > c.leaders ? $"You would lead {f.Name}: {(w.IsImperium ? "" : "its nomination for consul is yours when you stand, and ")}the bench follows your lead on motions. {leader}'s head thinks {WonRegard} the worse of you."
+            + (c.mine > c.leaders ? $"You would lead {Counted.Mid(f.Name)}: {(w.IsImperium ? "" : "its nomination for consul is yours when you stand, and ")}the bench follows your lead on motions. {leader}'s head thinks {WonRegard} the worse of you."
                                   : $"You would lose: {leader} keeps the lead, and its head thinks {LostRegard} the worse of you for asking.")
             + $" It costs {ChallengeInfluence} influence, and the bench is not asked again for {ChallengeEvery} years.";
     }
@@ -216,7 +216,7 @@ public static class FactionSystem
             w.Log($"{f.Name} is asked to choose, and chooses {mine.Name} over {leader.Name}: {Counted.Seats(c.mine)} to {c.leaders}.");
             if (mine.Id == w.Protagonist?.HouseId) Presentation.YearMoments.NoteBenchWon(w, f, leader.Id, c.mine, c.leaders);   // a card of the year (round 2, B-17)
         }
-        else w.Log($"{mine.Name} asks {f.Name} to choose between it and {leader.Name}, and the bench keeps {leader.Name}: {Counted.Seats(c.leaders)} to {c.mine}.");
+        else w.Log($"{mine.Name} asks {Counted.Mid(f.Name)} to choose between it and {leader.Name}, and the bench keeps {leader.Name}: {Counted.Seats(c.leaders)} to {c.mine}.");
         return won;
     }
 
@@ -231,7 +231,7 @@ public static class FactionSystem
             {
                 var next = f.Members.OrderByDescending(weight).ThenBy(h => h, StringComparer.Ordinal).FirstOrDefault();
                 string was = f.LeaderHouseId;
-                if (next != null) { f.LeaderHouseId = next; w.Log($"{w.House(next)?.Name} takes the lead of {f.Name}."); if (next == mine) Presentation.YearMoments.NoteBenchWon(w, f, w.Houses.ContainsKey(was) ? was : "", 0, 0); }
+                if (next != null) { f.LeaderHouseId = next; w.Log($"{w.House(next)?.Name} takes the lead of {Counted.Mid(f.Name)}."); if (next == mine) Presentation.YearMoments.NoteBenchWon(w, f, w.Houses.ContainsKey(was) ? was : "", 0, 0); }
             }
             // a ruined house (no world, no province, no hull) does not keep the lead of a bench that has a member of substance: the
             // weightiest such member takes it at the count (persona playtest, round 1, C-25: "Thalen, with no world and no fleet, still
@@ -240,7 +240,7 @@ public static class FactionSystem
             {
                 string fallen = w.House(f.LeaderHouseId)?.Name ?? f.LeaderHouseId; f.LeaderHouseId = heir;
                 w.WorldCounters["bench_lead_lost:" + f.Id] = w.Turn;   // a record on the world for the year in brief
-                w.Log($"{fallen} has no world and no fleet left, and {f.Name} will not be led by it: {w.House(heir)?.Name} takes the lead.");
+                w.Log($"{fallen} has no world and no fleet left, and {Counted.Mid(f.Name)} will not be led by it: {w.House(heir)?.Name} takes the lead.");
                 if (mine != null && (heir == mine)) { w.WorldFlags.Add("faction_leader"); Presentation.YearMoments.NoteBenchWon(w, f, w.Houses.Values.FirstOrDefault(x => x.Name == fallen)?.Id ?? "", 0, 0); }
             }
             if (f.PartyId.Length == 0 && f.Members.Count < 2)
@@ -309,10 +309,10 @@ public static class FactionSystem
         AddAffinity(w, houseId, f.LeaderHouseId, -BreakWhipAffinity);
         var leaderHead = w.House(f.LeaderHouseId) is { } lh ? Economy.HeadOf(w, lh) : null; var head = w.House(houseId) is { } hh ? Economy.HeadOf(w, hh) : null;
         if (leaderHead != null && head != null) RegardBook.Move(w, leaderHead.Id, head.Id, -BreakWhipDisposition, RegardBook.Bench);
-        if (houseId == w.Protagonist?.HouseId) w.Tell("warn", $"You have left {f.Name}: {leaderHead?.Name ?? "its leader"} thinks {BreakWhipDisposition} the worse of you, and your tie to that bench is weaker by {BreakWhipAffinity}", "senate:offices", f.LeaderHouseId);
+        if (houseId == w.Protagonist?.HouseId) w.Tell("warn", $"You have left {Counted.Mid(f.Name)}: {leaderHead?.Name ?? "its leader"} thinks {BreakWhipDisposition} the worse of you, and your tie to that bench is weaker by {BreakWhipAffinity}", "senate:offices", f.LeaderHouseId);
     }
     /// <summary>What walking off a bench costs, in words, for the button that does it.</summary>
-    public static string WalkSays(World w, Faction f) => f.LeaderHouseId == w.Protagonist?.HouseId ? $"You lead {f.Name}: nobody on it is over you to take it ill, and it chooses another leader when the year turns" :
+    public static string WalkSays(World w, Faction f) => f.LeaderHouseId == w.Protagonist?.HouseId ? $"You lead {Counted.Mid(f.Name)}: nobody on it is over you to take it ill, and it chooses another leader when the year turns" :
         $"{(w.House(f.LeaderHouseId) is { } lh && Economy.HeadOf(w, lh) is { } head ? head.Name : "Its leader")} thinks {BreakWhipDisposition} the worse of you, and your tie to {f.Name} falls by {BreakWhipAffinity}";
 
     /// <summary>The player's bench expected one thing and got another: affinity and the leader's regard both suffer, and the bench
@@ -325,8 +325,8 @@ public static class FactionSystem
         if (houseId == w.Protagonist?.HouseId)
         {
             w.WorldFlags.Add("broke_the_whip"); w.WorldCounters[WhipKey(f.Id)] = WhipPending;
-            w.Tell("warn", $"You voted against {f.Name}, your bench: {leaderHead?.Name ?? "its leader"} thinks {BreakWhipDisposition} the worse of you, and your tie to the bench is weaker by {BreakWhipAffinity}. "
-                + $"At the count of your next motion every house of {f.Name} leans {WhipRemembered} against it", "senate:chamber", f.LeaderHouseId);
+            w.Tell("warn", $"You voted against {Counted.Mid(f.Name)}, your bench: {leaderHead?.Name ?? "its leader"} thinks {BreakWhipDisposition} the worse of you, and your tie to the bench is weaker by {BreakWhipAffinity}. "
+                + $"At the count of your next motion every house of {Counted.Mid(f.Name)} leans {WhipRemembered} against it", "senate:chamber", f.LeaderHouseId);
         }
     }
 
@@ -366,14 +366,14 @@ public static class FactionSystem
     {
         because = ""; string? mine = w.Protagonist?.HouseId; if (mine == null || houseId == mine || m.ProposerHouseId != mine) return 0;
         var f = Of(w, houseId); if (f == null || w.Counter(WhipKey(f.Id)) != WhipActive) return 0;
-        because = $"it remembers that you voted against {f.Name}"; return -WhipRemembered;
+        because = $"it remembers that you voted against {Counted.Mid(f.Name)}"; return -WhipRemembered;
     }
     /// <summary>The apology made to the bench's leader (the_whips_displeasure/apologise, read as the choice is made): accepted, the
     /// vote against the bench is forgotten, and the player is told.</summary>
     public static void Apologised(World w)
     {
         if (!w.WorldFlags.Remove(ApologyFlag) || w.Protagonist?.HouseId is not { } mine || Of(w, mine) is not { } bench || !w.WorldCounters.Remove(WhipKey(bench.Id))) return;
-        w.Tell("good", $"{w.House(bench.LeaderHouseId)?.Name ?? "The leader of your bench"} accepted the apology: {bench.Name} will not lean against your next motion for that vote.", "senate:chamber", bench.LeaderHouseId);
+        w.Tell("good", $"{w.House(bench.LeaderHouseId)?.Name ?? "The leader of your bench"} accepted the apology: {Counted.Mid(bench.Name)} will not lean against your next motion for that vote.", "senate:chamber", bench.LeaderHouseId);
     }
     /// <summary>A session's counts are done: the table's following goes if anything was counted; a vote against the bench remembered at
     /// the count of a motion of the player's goes with it; one made at this session is remembered from now.</summary>

@@ -528,7 +528,7 @@ public static class SenateActs
             if (best is not { } b) continue;
             var moved = senate.Add(w, b.h.Id, "act", "", lawId: b.law.Id, lawOption: b.o.Id);
             w.WorldCounters[BenchMovedKey] = w.Counter(BenchMovedKey) + 1;
-            w.Log($"{b.h.Name} moves, for {f.Name}, that {InASentence(b.law.Name)} be {Counted.Lower(b.o.Name)}: it is on the bench's platform, and the bench counts the votes to carry it.");
+            w.Log($"{b.h.Name} moves, for {Counted.Mid(f.Name)}, that {InASentence(b.law.Name)} be {Counted.Lower(b.o.Name)}: it is on the bench's platform, and the bench counts the votes to carry it.");
             Told(w, senate, moved, mine);
             return moved;
         }

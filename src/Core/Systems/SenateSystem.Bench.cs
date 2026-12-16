@@ -53,7 +53,7 @@ public sealed partial class SenateSystem
     public string LineSays(World w, Motion m, Faction bench, int side)
     {
         var breakers = LineBreakers(w, m, bench, side);
-        string follow = $"Every house of {bench.Name} whose own lean is within {Counted.Word(LineWithin)} of nought votes {(side > 0 ? "for" : "against")} it, as the line says.";
+        string follow = $"Every house of {Counted.Mid(bench.Name)} whose own lean is within {Counted.Word(LineWithin)} of nought votes {(side > 0 ? "for" : "against")} it, as the line says.";
         string wont = breakers.Count == 0 ? " Every member will follow." : " " + string.Join(" ", breakers.Select(BreakSays));
         return follow + wont + $" A member that votes against the line is marked for it; twice in {Counted.Years(ExpelWithinYears)} and you may expel it. It costs {LineInfluence} influence.";
     }
@@ -70,9 +70,9 @@ public sealed partial class SenateSystem
     {
         var bench = FactionSystem.Of(w, actor.HouseId)!; w.PoolsFor(actor.Id).Influence -= LineInfluence; m.Lines[bench.Id] = side;
         var breakers = LineBreakers(w, m, bench, side);
-        w.Log($"{w.House(actor.HouseId)?.Name}, leading {bench.Name}, sets the bench's line {(side > 0 ? "for" : "against")} {Counted.Lower(Counted.The(_motions.Def(m.Kind)?.Name ?? "the motion"))}.");
+        w.Log($"{w.House(actor.HouseId)?.Name}, leading {Counted.Mid(bench.Name)}, sets the bench's line {(side > 0 ? "for" : "against")} {Counted.Lower(Counted.The(_motions.Def(m.Kind)?.Name ?? "the motion"))}.");
         if (actor.Id == w.ProtagonistId)
-            w.Tell("info", $"You set {bench.Name}'s line {(side > 0 ? "for" : "against")} it." + (breakers.Count == 0 ? " Every member follows." : " " + string.Join(" ", breakers.Select(BreakSays))), "senate:chamber");
+            w.Tell("info", $"You set {Counted.Mid(Counted.Whose(bench.Name))} line {(side > 0 ? "for" : "against")} it." + (breakers.Count == 0 ? " Every member follows." : " " + string.Join(" ", breakers.Select(BreakSays))), "senate:chamber");
     }
     /// <summary>At the count: each member that voted against the line its leader set is marked (the last time and the one before).</summary>
     internal static void MarkLineBreaks(World w, Motion m)
@@ -94,7 +94,7 @@ public sealed partial class SenateSystem
         return w.PoolsFor(actor.Id).Influence >= ExpelInfluence ? null : $"needs {ExpelInfluence} influence";
     }
     public string ExpelSays(World w, Faction bench, House them) =>
-        $"{them.Name} leaves {bench.Name}, and its {Counted.Seats(Weight(w, them.Id))} with it. Its head thinks {ExpelledRegard} the worse of you. "
+        $"{them.Name} leaves {Counted.Mid(bench.Name)}, and its {Counted.Seats(Weight(w, them.Id))} with it. Its head thinks {ExpelledRegard} the worse of you. "
         + $"The other houses of the bench see it done: those that kept the line think {ExpelSeenRegard} the better of you, those that have broken it too, {ExpelSeenRegard} the worse. It costs {ExpelInfluence} influence.";
     public static void Expel(World w, Character actor, House them)
     {

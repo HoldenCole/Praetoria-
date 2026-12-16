@@ -345,7 +345,7 @@ public static partial class LadderSystem
             Silence => b.HouseA.Length > 0 ? $"Give {w.House(b.HouseA)?.Name} no day in the Senate: whatever they have moved is held over a year. They will hate you for it; those who hate them will not." : "You have no enemy worth the trouble.",
             CommitteeWork => w.Char(b.HolderId) is { } sen && w.House(sen.HouseId) is { } senHouse ? $"Do the work of {CommitteeName(CommitteeOf(w, senHouse))}. Your standing with it rises a point; you learn its business, and it does the Reach a little good."
                 : "Do the committee's work.",
-            Whip => f == null ? "Your house sits on no bench." : f.LeaderHouseId == w.Char(b.HolderId)?.HouseId ? $"Hold {f.Name} together: every house on your bench thinks a little better of you." : $"Work for {f.Name}: its leader is obliged to you, and you gain a little influence.",
+            Whip => f == null ? "Your house sits on no bench." : f.LeaderHouseId == w.Char(b.HolderId)?.HouseId ? $"Hold {Counted.Mid(f.Name)} together: every house on your bench thinks a little better of you." : $"Work for {Counted.Mid(f.Name)}: its leader is obliged to you, and you gain a little influence.",
             _ => ""
         };
     }
@@ -743,7 +743,7 @@ public static partial class LadderSystem
                     var f = FactionSystem.Of(w, who.HouseId)!;
                     if (f.LeaderHouseId == who.HouseId) foreach (var id in f.Members.Where(id => id != who.HouseId)) Shift(w, w.House(id), house, 3, RegardBook.Duty);
                     else { Shift(w, w.House(f.LeaderHouseId), house, 6, RegardBook.Duty); w.PoolsFor(who.Id).Influence += 1; }
-                    if (ours) w.Log(f.LeaderHouseId == who.HouseId ? $"{who.Name} spends the year holding {f.Name} together." : $"{who.Name} spends the year at the service of {f.Name}.");
+                    if (ours) w.Log(f.LeaderHouseId == who.HouseId ? $"{who.Name} spends the year holding {Counted.Mid(f.Name)} together." : $"{who.Name} spends the year at the service of {Counted.Mid(f.Name)}.");
                 }
                 break;
             }

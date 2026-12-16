@@ -263,7 +263,7 @@ public static class ElectionSystem
         if (BenchContest(w, offices, weight, bench) is not { won: true } c || c.rivalId.Length == 0 || w.House(c.rivalId) is not { } passed) return;
         if (Economy.HeadOf(w, passed) is not { } ph || w.House(mine) is not { } me || Economy.HeadOf(w, me) is not { } myHead) return;
         RegardBook.Move(w, ph.Id, myHead.Id, -NominationTakenRegard, RegardBook.Election, deed: $"Took our bench's nomination for consul, year {w.Turn}.");
-        w.Tell("info", $"{passed.Name} had looked to stand for {bench.Name} itself: its head thinks {NominationTakenRegard} the worse of you for taking the nomination.", "houses", passed.Id);
+        w.Tell("info", $"{passed.Name} had looked to stand for {Counted.Mid(bench.Name)} itself: its head thinks {NominationTakenRegard} the worse of you for taking the nomination.", "houses", passed.Id);
     }
 
     public static void Hold(World w, OfficeCatalog offices, Func<string, int> weight)

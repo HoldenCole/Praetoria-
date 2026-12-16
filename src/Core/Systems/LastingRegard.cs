@@ -132,7 +132,7 @@ public static class LastingRegard
     {
         var p = w.Protagonist; if (p == null || bench.LeaderHouseId == p.HouseId || w.House(bench.LeaderHouseId) is not { } lh || Economy.HeadOf(w, lh) is not { } leader) return "";
         int held = BenchHeld(w, leader.Id, p.Id);
-        return $"Loyal to the bench: {leader.Name} thinks {Presentation.Regard.Signed(held)} of you for your votes with {bench.Name} (a point for each, to {BenchMost}; {BenchBroken} less for each against).";
+        return $"Loyal to the bench: {leader.Name} thinks {Presentation.Regard.Signed(held)} of you for your votes with {Counted.Mid(bench.Name)} (a point for each, to {BenchMost}; {BenchBroken} less for each against).";
     }
 
     /// <summary>The year's turn: the ties of kin reckoned again, and the counters of those who have died let go.</summary>
