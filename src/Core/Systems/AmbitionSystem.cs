@@ -17,7 +17,7 @@ namespace Praetoria.Core.Systems;
 /// </summary>
 public sealed class AmbitionSystem
 {
-    public const string Command = "command", Stake = "stake", Word = "word", Heir = "heir";
+    public const string Command = "command", Stake = "stake", Word = "word", Heir = "heir", Love = "love", Season = "season";
     public const int Adult = DynastySystem.AgeOfMajority, AskEvery = 4, RequestYears = 2, RestYears = 4, FortuneAt = 50, GivenAt = 34, WordInfluence = 2, ThwartedAfter = 10;
     // each year
     public const string AskingFlag = "kin_asks_for_help";
@@ -215,6 +215,8 @@ public sealed class AmbitionSystem
             Stake => $"asks the house to stake {Pronoun.Him(c)} {(int.TryParse(u.RequestArg, out int staked) ? Money.Credits(staked) : u.RequestArg + " credits")} to found a venture",
             Word => $"asks {head} to speak for {Pronoun.His(c)} promotion" + (WordTo(u.RequestArg) is { } to ? " to " + to.name : ""),
             Heir => $"asks to be named {heads} heir",
+            Season => $"asks {head} to keep a season at home with {Pronoun.Him(c)}, away from the Senate",
+            Love => w.Char(u.RequestArg) is { } t ? $"asks {head} for leave to court {t.Name} of {w.House(t.HouseId)?.Name ?? "another house"}" : "asks for leave to court someone of another house",
             _ => ""
         };
     }
@@ -233,6 +235,8 @@ public sealed class AmbitionSystem
         Stake => $"{(int.TryParse(c.Pursuit.RequestArg, out int staked) ? Money.Credits(staked) : c.Pursuit.RequestArg + " credits")} from the treasury",
         Word => $"{WordInfluence} influence",
         Heir => PassedOverBy(w, w.Protagonist, c) is { } loser ? $"the house's standing, a little, and the regard of {loser.Name}, who would have had it" : "the house's standing, a little, if someone stood before " + Pronoun.Him(c),
+        Love => "nothing now; the match, if it comes, is " + Pronoun.His(c) + " own choice and not the house's",
+        Season => $"{SeasonInfluence} influence: a season away from the Senate",
         _ => ""
     };
 
@@ -281,6 +285,8 @@ public sealed class AmbitionSystem
             Stake => house.Treasury.Credits >= int.Parse(u.RequestArg) ? null : "the treasury does not hold it",
             Word => (pools?.Influence ?? 0) >= WordInfluence ? (who.CareerRank < (_careers.ById(who.CareerTrack)?.MaxRank ?? 0) ? null : $"{Pronoun.He(who)} {Pronoun.Is(who)} at the top of {Pronoun.His(who)} service") : "no influence",
             Heir => NameHeirRefusal(w, head, who),   // one struck from the line asks, and cannot be granted it (docs/HOUSEHOLD.md)
+            Love => CourtshipSystem.BeginRefusal(w, head, who, w.Char(u.RequestArg)),
+            Season => w.MarriageOf(who.Id) is not { } sm || !sm.Has(head.Id) ? "you are not wed to " + Pronoun.Him(who) : (pools?.Influence ?? 0) >= SeasonInfluence ? null : "no influence",
             _ => null
         };
     }
@@ -315,6 +321,14 @@ public sealed class AmbitionSystem
                 w.Log($"{head.Name} speaks for {who.Name}, who is {_careers.RankName(who.CareerTrack, who.CareerRank, w.Era) ?? "promoted"} now."); break;
             case Heir:
                 NameHeir(w, head, who); break;
+            case Season:
+                ctx.PoolsOf(head.Id).Spend(new Dictionary<string, int> { [Pool.Influence] = SeasonInfluence });
+                if (w.MarriageOf(who.Id) is { } season) season.Warmth = Math.Min(100, season.Warmth + SeasonWarmth);
+                w.Log($"{head.Name} keeps a season at home with {who.Name}, away from the Senate."); break;
+            case Love:
+                // the suit is their own, begun with the head's blessing: the one they love is warmer to it for that (docs/ALIVE_PLAN.md, item 1)
+                if (w.Char(u.RequestArg) is { } beloved) CourtshipSystem.Begin(w, who, beloved, favourBonus: LoveBlessing, own: true);
+                break;
         }
         u.Request = ""; u.RequestArg = ""; u.Helped++; Regard(w, who, head, GrantRegard);
     }
@@ -573,6 +587,17 @@ public sealed class AmbitionSystem
         return true;
     }
 
+    /// <summary>What the head's blessing adds to the favour of a suit asked for love.</summary>
+    public const int LoveBlessing = 15;
+    /// <summary>A season kept at home with the spouse: what it costs the head in influence, what it adds to the marriage's warmth, and the
+    /// warmth at which a marriage not made for love comes to count as one.</summary>
+    public const int SeasonInfluence = 1, SeasonWarmth = 12, LoveWarmth = 85;
+    /// <summary>The one a member who wants a great love has fallen for: of another house, free to be courted, within the years, and the one
+    /// with the most spark between them (CourtshipSystem.Spark), so long as there is some; null when there is nobody.</summary>
+    public static Character? Beloved(World w, Character c) => w.LivingCharacters()
+        .Where(t => t.HouseId != c.HouseId && t.HouseId.Length > 0 && !World.Outsider(t.HouseId) && t.Age >= Adult && CourtshipSystem.Bar(w, c, t) == null && CourtshipSystem.Spark(c.Id, t.Id) >= 10)
+        .OrderByDescending(t => CourtshipSystem.Spark(c.Id, t.Id)).ThenBy(t => t.Id, StringComparer.Ordinal).FirstOrDefault();
+
     /// <summary>How long a thwarted want goes untold after it was last told: the event may come again, the chronicle line waits (docs/EVENTS.md, fewer repeats).</summary>
     public const int ThwartedToldEvery = 6;
     public static string ThwartedToldKey(string charId) => "thwarted_told:" + charId;
@@ -683,6 +708,7 @@ public sealed class AmbitionSystem
                     u.Note = want != null ? $"Has an eye on {want.Name}." : "Waits for a command to fall vacant.";
                     if (CaesarSystem.Barred(w, c)) { u.Note = ChargeSystem.Abroad(w, c) ? "Is in exile, and may hold no command until called home." : "May hold no command for now."; break; }   // nor asks for one
                     if (mayAsk && want != null) Ask(w, c, Command, want.Id);
+                    else if (mayAsk && canRise) Ask(w, c, Word, "");   // no command to ask for: a step in their own service, toward one (round 5: eleven years and never a word)
                     break;
                 }
                 case "amass_a_fortune": case "restore_house_fortunes":
@@ -730,13 +756,20 @@ public sealed class AmbitionSystem
                     int lead = heir != null ? Standing(c) - Standing(heir) : 10; u.Progress = Math.Clamp(45 + lead * 4, 0, 95);
                     u.Note = heir != null ? $"Thinks {Pronoun.Himself(c)} fitter than {heir.Name}." : "Sees the seat with nobody before it.";
                     if (mayAsk && u.Progress >= 55) Ask(w, c, Heir, "");
+                    else if (mayAsk && canRise) Ask(w, c, Word, "");   // not yet fit to ask for the seat: a step that would make them fitter
                     break;
                 }
                 case "win_a_great_love":
                 {
                     var m = w.MarriageOf(c.Id); var suit = w.Courtships.FirstOrDefault(s => s.SuitorId == c.Id && !s.Incoming);
-                    u.Progress = m is { Kind: CourtshipSystem.Love } ? 100 : suit != null ? Math.Min(90, suit.Favour) : 0;
-                    u.Note = m is { Kind: CourtshipSystem.Love } ? "Married for love." : m != null ? "Married, and not for love." : suit != null ? $"Is courting {w.Char(suit.TargetId)?.Name}." : "Has not found one yet.";
+                    // wed to the head, and not for love: a marriage warm enough comes to count as one (an arranged match can grow into love)
+                    bool toHead = m != null && m.Has(p.Id) && m.Kind != CourtshipSystem.Love;
+                    u.Progress = m is { Kind: CourtshipSystem.Love } ? 100 : toHead ? (m!.Warmth >= LoveWarmth ? 100 : Math.Clamp(m.Warmth, 0, 95)) : suit != null ? Math.Min(90, suit.Favour) : 0;
+                    u.Note = m is { Kind: CourtshipSystem.Love } ? "Married for love." : toHead && m!.Warmth >= LoveWarmth ? "Married, and has come to love it." : m != null ? "Married, and not for love." : suit != null ? $"Is courting {w.Char(suit.TargetId)?.Name}." : "Has not found one yet.";
+                    // one unwed, unpromised and courting nobody asks leave to court the one they have fallen for (the persona playtest, round 5:
+                    // a brother who wanted a great love for 24 years and never once said so)
+                    if (mayAsk && m == null && suit == null && !CourtshipSystem.Promised(w, c.Id) && Beloved(w, c) is { } love) Ask(w, c, Love, love.Id);
+                    else if (mayAsk && toHead && m!.Warmth < LoveWarmth) Ask(w, c, Season, "");   // and the spouse asks for the head's time
                     break;
                 }
                 default: u.Note = ""; break;

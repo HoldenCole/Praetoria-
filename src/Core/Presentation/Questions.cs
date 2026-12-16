@@ -694,6 +694,34 @@ public static class Questions
                     _ => $"“I would not ask if the work spoke for itself,” {First(c)} says. “Here it does not.”",
                 };
             }
+            // leave to court the one they love, asked in their own words (docs/ALIVE_PLAN.md, item 1, "Wants that are asked, not filed")
+            if (u.Request == AmbitionSystem.Love && w.Char(u.RequestArg) is { } beloved)
+            {
+                stakes.Add(new StakeItem("suit", "marriage", 1, "Courts", $"{First(c)} courts {beloved.Name}, with your blessing", true, PersonId: beloved.Id));
+                uint said = 2166136261; foreach (char ch in c.Id + ":love:" + beloved.Id) said = (said ^ ch) * 16777619;
+                var bh = w.House(beloved.HouseId);
+                asks = $" {beloved.Name} is {beloved.Age}{(bh != null ? $", of {bh.Name}, whose head thinks {Counted.Figure(Opinion.HouseOfYou(w, bh))} of you" : "")}. " + (said % 4) switch
+                {
+                    0 => $"“I know what a match is for,” {First(c)} says. “I am asking for this one anyway.”",
+                    1 => $"“You need not find me anyone,” {First(c)} says. “I have found {Him(beloved)}.”",
+                    2 => $"“It would cost the house nothing,” {First(c)} says, “and it would be everything to me.”",
+                    _ => $"“I will not ask you for anything else,” {First(c)} says, and plainly means it.",
+                };
+                rises = $" {First(c)} begins to pay court to {beloved.Name}, and the match, if it comes, is a match for love.";
+            }
+            if (u.Request == AmbitionSystem.Season && w.MarriageOf(c.Id) is { } sm)
+            {
+                stakes.Add(PoolCost(w, me, Pool.Influence, AmbitionSystem.SeasonInfluence));
+                stakes.Add(new StakeItem("warmth", "marriage", AmbitionSystem.SeasonWarmth, "+" + Math.Min(AmbitionSystem.SeasonWarmth, 100 - sm.Warmth), "The warmth of your marriage", true, sm.Warmth.ToString(CultureInfo.InvariantCulture), Math.Min(100, sm.Warmth + AmbitionSystem.SeasonWarmth).ToString(CultureInfo.InvariantCulture)));
+                uint said = 2166136261; foreach (char ch in c.Id + ":season:" + w.Turn) said = (said ^ ch) * 16777619;
+                asks = " " + (said % 3) switch
+                {
+                    0 => $"“The Senate had you all last year,” {First(c)} says. “I would like a season of my own.”",
+                    1 => $"“We were matched by our houses,” {First(c)} says. “I would like us to be married by something else.”",
+                    _ => $"“Stay home a while,” {First(c)} says. “The Reach will keep.”",
+                };
+                rises = sm.Warmth + AmbitionSystem.SeasonWarmth >= AmbitionSystem.LoveWarmth ? $" Warm enough, and {First(c)} comes to count it a match for love." : "";
+            }
             var answers = new List<QuestionAnswer> { new("grant", "Grant it", grant, grant.Refusal(ctx), stakes, "It costs " + costs + "." + founds + rises) };
             if (later.Refusal(ctx) == null) answers.Add(new QuestionAnswer("later", "Not yet", later, null, new[] { Regard(w, c, me, -AmbitionSystem.DeferRegard) }, $"The request stands, and {First(c)} waits {Counted.Years(AmbitionSystem.RequestYears)} more for an answer. It can be said once."));
             answers.Add(new QuestionAnswer("refuse", "Say no", no, no.Refusal(ctx), new[] { Regard(w, c, me, heir ? -15 : -8) }, First(c) + " will remember it."));
