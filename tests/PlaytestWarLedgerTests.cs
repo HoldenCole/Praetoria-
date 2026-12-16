@@ -157,6 +157,36 @@ public class PlaytestWarLedgerTests
     }
 
     [Fact]
+    public void An_invasion_does_not_end_on_its_timer_with_a_fleet_of_the_Reach_closing_on_it_but_a_year_later_it_does()
+    {
+        // docs/ALIVE_PLAN.md, item 3 (the persona playtest, round 5: "the invasion ended on its timer with my fleet a month out")
+        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), 7UL); w.BeyondVaries = false;
+        var fs = new FleetSystem(Content.Fleets, Content.Holdings, Content.ShipClasses, Content.Friction); fs.Bind(w); var ns = new NationSystem(Content.Nations, fs);
+        NationSystem.Seed(w, Content.Nations);
+        var mine = w.House(w.Protagonist!.HouseId)!;
+        NationSystem.DeclareWar(w, Content.Nations, "vashti", mine.Id);
+        var n = w.Nation("vashti")!; var d = Content.Nations.Def("vashti")!;
+        foreach (var f in w.Fleets.Values.Where(f => f.OwnerId != n.HouseId).ToList()) w.Fleets.Remove(f.Id);
+        var host = w.Fleets.Values.Single(f => f.OwnerId == n.HouseId && !f.Id.StartsWith(n.HouseId + "_guard"));
+        var target = NationSystem.InvasionTargetFor(w, d, NationSystem.Border(w, n, d))!;
+        n.Invasion = host.Id; n.InvasionTarget = target.Id; n.InvasionAim = "world"; n.BeganIt = true;
+        var seat = w.Holdings.Values.First(h => h.IsPlanet && h.OwnerId == mine.Id);
+        var relief = new Fleet { Id = "relief", Name = "The Relief", OwnerId = mine.Id, Strength = 6, SystemId = seat.SystemId, DestinationId = target.SystemId, Eta = 1 };
+        w.Fleets[relief.Id] = relief;
+        Assert.Same(relief, NationSystem.Relief(w, n));
+
+        n.WarSince = w.Turn + 1 - NationSystem.InvasionSpent;
+        w.Turn++; ns.Tick(w);
+        Assert.True(n.AtWar); Assert.Equal(host.Id, n.Invasion);
+        Assert.Contains(w.News, x => x.Text.Contains("it will not leave with The Relief closing on it: it waits for the battle"));
+
+        w.Turn++; ns.Tick(w);                                                        // a year more, and no battle: it goes
+        Assert.False(n.AtWar);
+
+        relief.DestinationId = ""; Assert.Null(NationSystem.Relief(w, n));             // a fleet lying at home relieves nobody
+    }
+
+    [Fact]
     public void A_nation_on_the_map_is_said_to_hold_the_hulls_its_fleets_have_now()
     {
         var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), 7UL); w.BeyondVaries = false;

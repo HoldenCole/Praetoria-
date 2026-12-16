@@ -1345,3 +1345,12 @@ years (`NationSystem.Invasion.cs`):
 Measured with the tools' scenario (The Old Lion, Hard, Often, harsh, 18 years, seeds 1 to 5 and 7): one to three invasions a game,
 a world taken in five of six games and held one to seven years, 9 to 17 battles a game; the Republic stood in every one. Tested in
 `tests/R1FleetsJTests.cs`.
+
+## An invasion waits for the battle (2026-12-16)
+
+The persona playtest, round 5: "the invasion ended on its timer with my fleet a month out". An invasion that has spent
+`InvasionSpent` (6) years without taking the world it came for now stays in the field `ReliefYears` (1) more while a fleet of the
+Reach is under way to the host's system or to that world (`NationSystem.Relief`): the war ends in the battle, not before it. It is
+said in the chronicle, and to the player whose fleet it waits for: "The great host of Vashti has spent its years in the Reach, but it
+will not leave with The Relief closing on it: it waits for the battle." A year later, with no battle, it goes as before.
+

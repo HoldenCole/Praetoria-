@@ -34,6 +34,18 @@ public sealed partial class NationSystem
 
     /// <summary>The host of a nation's invasion under way, or null.</summary>
     public static Fleet? InvasionHost(World w, Nation n) => n.Invasion.Length > 0 && w.Fleets.TryGetValue(n.Invasion, out var f) ? f : null;
+    /// <summary>The years past <see cref="InvasionSpent"/> a fleet of the Reach bound for the host, or for the world it came for, keeps an
+    /// invasion in the field (docs/ALIVE_PLAN.md, item 3; the persona playtest, round 5: "the invasion ended on its timer with my fleet a
+    /// month out"): the war ends in the battle, not before it.</summary>
+    public const int ReliefYears = 1;
+    /// <summary>A fleet of the Reach under way to the host's system or to the world the invasion came for, the nearest first; null if none.</summary>
+    public static Fleet? Relief(World w, Nation n)
+    {
+        var host = InvasionHost(w, n); string hostAt = host?.SystemId ?? "", targetAt = w.Holding(n.InvasionTarget)?.SystemId ?? "";
+        return w.Fleets.Values.Where(f => f.Moving && f.Strength > 0 && f.OwnerId != n.HouseId && w.OfTheReach(f.OwnerId) && f.DestinationId.Length > 0
+                && (f.DestinationId == hostAt || f.DestinationId == targetAt))
+            .OrderBy(f => f.Eta).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
+    }
 
     /// <summary>"to take Greywater and hold it": what the invasion came for, as the chronicle and the alert say it.</summary>
     public static string AimSays(World w, Nation n)
@@ -62,7 +74,15 @@ public sealed partial class NationSystem
                 if (w.Counter("invasion_took:" + target.Id) == 0) { w.WorldCounters["invasion_took:" + target.Id] = w.Turn; Bump(w, InvasionWorldsCounter, n); }
             }
             bool held = target != null && target.OwnerId == n.HouseId;
-            if (n.AtWar && !n.Fallen && _catalog.Def(n.Id) is { } nd && (InvasionHost(w, n) == null || (!held && w.Turn - n.WarSince >= InvasionSpent)))
+            // a fleet of the Reach closing on the host keeps it in the field a year more: the war ends in the battle (ReliefYears)
+            bool spent = !held && w.Turn - n.WarSince >= InvasionSpent;
+            if (spent && w.Turn - n.WarSince < InvasionSpent + ReliefYears && InvasionHost(w, n) != null && Relief(w, n) is { } relief && _catalog.Def(n.Id) is { } nation)
+            {
+                spent = false; Bump(w, "invasion_kept_by_relief", n);
+                w.Log($"The great host of {nation.Name} has spent {Counted.Years(w.Turn - n.WarSince)} in the Reach, but it will not leave with {relief.Name} closing on it: it waits for the battle.");
+                if (w.Protagonist?.HouseId == relief.OwnerId) w.Tell("info", $"The great host of {nation.Name} has spent its years in the Reach, but it will not leave with {relief.Name} closing on it: it waits for the battle.", "military", n.HouseId);
+            }
+            if (n.AtWar && !n.Fallen && _catalog.Def(n.Id) is { } nd && (InvasionHost(w, n) == null || spent))
             {   // its host is destroyed, or has spent itself without taking the world it came for: the invasion is over. The tally is what the
                 // fleets did, battle by battle and world by world, and moves no further for it (the playtest of 2026-12, D11: "4 to 4" became "14
                 // to 4" with no battle fought, and a remnant of three hulls sunk won a war): far enough ahead, the nation sues as the war is
