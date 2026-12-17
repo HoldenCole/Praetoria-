@@ -47,8 +47,9 @@ Not in their first year, and no more than once in four years, one of them asks t
 
 That is the whole of the head's part. They get there, or do not, either way.
 
-**Thwarted.** Ten years of wanting it, little to show, and a head who has said no more often than yes: they think a
-little worse of you every year, and an event comes of it.
+**Thwarted.** Ten years of wanting it, little to show, no step further in the last four, and a head who has said no
+more often than yes: they think a little worse of you every year, and an event comes of it. One elected quaestor last
+year is a step nearer, however far the consulship still is.
 
 ## A named heir
 

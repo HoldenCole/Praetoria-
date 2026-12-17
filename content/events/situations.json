@@ -1690,7 +1690,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} refused the portrait and spent the afternoon doing nothing, which was better."
+              "text": "{self.name} refused the portrait and spent the afternoons doing nothing, which was better."
             }
           ]
         }

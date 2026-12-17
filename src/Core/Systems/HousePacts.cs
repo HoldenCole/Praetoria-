@@ -109,7 +109,7 @@ public static class HousePacts
         p.CallDefender = p.CallAggressor = ""; p.CallTurn = 0; p.How = Joined;
         if (!w.AtWar(ally, aggressor))
         {
-            w.Wars.Add(new War { HouseA = ally, HouseB = aggressor, Since = w.Turn, ClosedThrough = w.Turn, DeclaredHullsA = FleetSystem.StrengthOf(w, ally), DeclaredHullsB = FleetSystem.StrengthOf(w, aggressor), BegunAtTurn = w.Turning, ForAlly = defender, Why = $"its pact with {w.House(defender)?.Name}" });
+            w.Wars.Add(new War { HouseA = ally, HouseB = aggressor, Since = w.Turn, ClosedThrough = w.Turn, DeclaredHullsA = FleetSystem.StrengthOf(w, ally), DeclaredHullsB = FleetSystem.StrengthOf(w, aggressor), BegunAtTurn = w.Turning, ForAlly = defender, Why = $"its pact with {w.House(defender)?.Name}", DeclaredBy = FleetSystem.HeadIdOf(w, ally) });
             w.WorldCounters[FleetSystem.WarsDeclaredCounter] = w.Counter(FleetSystem.WarsDeclaredCounter) + 1;
             FleetSystem.RefreshWarFlags(w);
         }

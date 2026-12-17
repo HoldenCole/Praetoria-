@@ -193,7 +193,7 @@ public static class Alerts
         if (w.HasFlag("office_granted")) Add(Office, Good, "The Senate has commissioned you to an office", "senate:offices");
         if (w.HasFlag("office_lost")) Add(Office, Danger, w.HasFlag("treason") ? "Stripped of office for treason" : "Relieved of office by the Senate", "senate:offices");
         foreach (var sd in w.SeatDemands.Where(x => x.AgainstId == me.HouseId))
-            Add(Holdings, Decision, (w.House(sd.ById)?.Name ?? "A house") + " asks you to give up " + (w.Holding(sd.HoldingId) is { } sh ? ProvinceSystem.What(sh, sd.Province) : "a seat") + ": step down, or stand. To stand, or to leave it unanswered, is war with them", Asks(Questions.Seat + ":" + sd.Id, "galaxy:" + (w.Holding(sd.HoldingId)?.SystemId ?? "")));
+            Add(Holdings, Decision, (w.House(sd.ById)?.Name ?? "A house") + " asks you to give up " + (w.Holding(sd.HoldingId) is { } sh ? Counted.Mid(ProvinceSystem.What(sh, sd.Province)) : "a seat") + ": step down, or stand. To stand, or to leave it unanswered, is war with them", Asks(Questions.Seat + ":" + sd.Id, "galaxy:" + (w.Holding(sd.HoldingId)?.SystemId ?? "")));
         foreach (var (ph, pi) in w.ProvincesOf(me.HouseId).Where(x => x.i < x.h.Provinces.Count && x.h.Provinces[x.i].Dues >= ProvinceSystem.Heavy && !x.h.Provinces[x.i].Withheld).Take(1))
             Add(Holdings, Info, (w.House(ph.OwnerId)?.Name ?? "A house") + " asks heavy dues of " + ph.Provinces[pi].Name, "galaxy:" + ph.SystemId);
         if (OfficeToFill(w, content, house, m) is { } vacant) Add(Office, Info, vacant, "senate:move");

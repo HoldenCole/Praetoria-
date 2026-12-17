@@ -18,6 +18,9 @@ public sealed class War
     /// <summary>Why the house that declared it did, as far as it can be said in a line: kept so the one it was declared on can be told
     /// (docs/PLAYTHROUGH.md, Medium: "a declaration of war on you is a report: who, why, what they want").</summary>
     public string Why { get; set; } = "";
+    /// <summary>Who headed the house that declared it, the day it declared: a head who dies before the year is out is still the one who
+    /// declared, and the card says so (The New Man playthrough: the old head's grudge, and his daughter's letter, with no word between).</summary>
+    public string DeclaredBy { get; set; } = "";
     /// <summary>The house the first house (<see cref="HouseA"/>) took this war up for, by a defensive pact (docs/MILITARY.md, "Pacts between
     /// houses"); "" for a war of its own.</summary>
     public string ForAlly { get; set; } = "";

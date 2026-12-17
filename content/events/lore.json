@@ -923,6 +923,11 @@
       ],
       "when": [
         {
+          "type": "holding",
+          "op": "gte",
+          "value": 1
+        },
+        {
           "type": "turn",
           "op": "gte",
           "value": 8
@@ -1151,7 +1156,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} let the praetors read the old kings' deed for themselves. They took a year over it and found that the Crown had granted the same moon to three houses in the same decade."
+              "text": "{self.name} let the praetors read the old kings' deed for themselves. They took a year over it and found that the Crown had granted the same land to three houses in the same decade."
             }
           ]
         }

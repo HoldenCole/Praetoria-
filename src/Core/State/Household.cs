@@ -100,6 +100,9 @@ public sealed class Pursuit
     public int Refused { get; set; }
     /// <summary>Credits of their own they have put into the house.</summary>
     public int Given { get; set; }
+    /// <summary>The furthest they have got toward it, and the year they got there: one who has just risen is not "no nearer it".</summary>
+    public int Best { get; set; }
+    public int BestTurn { get; set; } = -1;
     /// <summary>What they did about it this year, in a line.</summary>
     public string Note { get; set; } = "";
 }

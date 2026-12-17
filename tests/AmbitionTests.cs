@@ -1,6 +1,7 @@
 using Praetoria.Core;
 using Praetoria.Core.Commands;
 using Praetoria.Core.Data;
+using Praetoria.Core.Presentation;
 using Praetoria.Core.State;
 using Praetoria.Core.Systems;
 using Xunit;
@@ -100,6 +101,24 @@ public class AmbitionTests
         Assert.Equal(2, c.CareerRank); Assert.Equal(1, w.PoolsFor(me.Id).Influence);
     }
 
+    /* the Old Lion playthrough: "Your daughter and heir asks for the command of The Lion's Fleet.", and not a word more */
+    [Fact]
+    public void A_command_asked_for_says_the_fleet_who_has_it_how_the_two_measure_and_a_line_of_their_own()
+    {
+        var (tc, w, me, mine, ctx) = Start(); var c = Kin(w, mine, me, "officer", "command_a_fleet"); c.Skills["tactics"] = 9;
+        var fleet = w.Fleets.Values.Where(f => f.OwnerId == mine.Id).OrderBy(f => f.Id, StringComparer.Ordinal).First(); var sitting = Kin(w, mine, me, "sitting", ""); sitting.Skills["tactics"] = 4; fleet.AdmiralId = sitting.Id;
+        foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == mine.Id && f.Id != fleet.Id)) f.AdmiralId = me.Id;
+        OnlyAsker(w, mine, c);
+        Years(tc, w, ctx, 2); Assert.Equal(fleet.Id, c.Pursuit!.RequestArg);
+        var q = Assert.Single(Praetoria.Core.Presentation.Questions.Of(tc, Content), x => x.Key == Praetoria.Core.Presentation.Questions.Request + ":" + c.Id);
+        string first = c.Name.Split(' ')[0], hers = sitting.Name.Split(' ')[0];
+        Assert.Contains($"asks for the command of {Counted.Mid(fleet.Name)}.", q.Body);
+        Assert.Contains($"is {Counted.Hulls(fleet.Strength)}, and {sitting.Name} commands it.", q.Body);
+        Assert.Contains($"{first} has 9 in tactics to {hers}'s 4.", q.Body);
+        Assert.Contains($"” {first} says", q.Body.Replace(",” " + first + " says", "” " + first + " says"));
+        Assert.EndsWith($"{first} commands {Counted.Mid(fleet.Name)}, over {sitting.Name}.", q.Answers.Single(a => a.Id == "grant").Says);
+    }
+
     /* dynast R4: "Edric Asks Something of You" in year 8, word for word as in year 4, though the step of year 4 had been won. */
     [Fact]
     public void A_word_asked_for_names_the_step_and_is_not_asked_once_the_step_is_won()
@@ -167,6 +186,21 @@ public class AmbitionTests
         var (tc, w, me, mine, ctx) = Start(); var c = Kin(w, mine, me, "clerk", "master_the_senate"); c.CareerTrack = "law"; c.CareerRank = 0;
         for (int i = 0; i < AmbitionSystem.ThwartedAfter + 2; i++) { Years(tc, w, ctx, 1); c.CareerRank = 0; c.Skills.Clear(); if (c.Pursuit!.Request.Length > 0) tc.Ambitions.Answer(w, me, c, false, tc.Executor, ctx); }
         Assert.Contains(AmbitionSystem.ThwartedChar, c.Flags); Assert.True(w.Relationship(c.Id, me.Id).Disposition < 30); Assert.True(c.Pursuit!.Refused >= 2);
+    }
+
+    [Fact]
+    public void One_elected_quaestor_lately_is_not_no_nearer_it_until_four_years_pass_with_no_step_further()
+    {
+        // The New Man playthrough: a sister elected quaestor in year 10 was told in year 12 that she was "no nearer it"
+        var (tc, w, me, mine, ctx) = Start(); var c = Kin(w, mine, me, "clerk", "master_the_senate"); c.CareerTrack = "law"; c.CareerRank = 0;
+        void Year() { Years(tc, w, ctx, 1); c.CareerRank = 0; c.Skills.Clear(); if (c.Pursuit!.Request.Length > 0) tc.Ambitions.Answer(w, me, c, false, tc.Executor, ctx); }
+        for (int i = 0; i < AmbitionSystem.ThwartedAfter - 1; i++) Year();
+        Assert.DoesNotContain(AmbitionSystem.ThwartedChar, c.Flags);
+        c.Cursus.Add(LadderSystem.Quaestor);
+        for (int i = 0; i < AmbitionSystem.StillFor - 1; i++) { Year(); Assert.DoesNotContain(AmbitionSystem.ThwartedChar, c.Flags); }
+        Assert.True(c.Pursuit!.Progress is > 0 and < 30); Assert.True(w.Turn - c.Pursuit.Since >= AmbitionSystem.ThwartedAfter);
+        for (int i = 0; i < 2; i++) Year();
+        Assert.Contains(AmbitionSystem.ThwartedChar, c.Flags);
     }
 
     [Fact]

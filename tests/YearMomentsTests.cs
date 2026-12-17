@@ -192,6 +192,29 @@ public class YearMomentsTests
     }
 
     [Fact]
+    public void A_war_whose_declarer_died_before_the_card_says_who_keeps_it_and_writes_no_letter_in_the_new_heads_name()
+    {
+        // The New Man playthrough: the old head's grudge, and his daughter's "I bear you no ill will" under it, with no word between
+        var (w, tc, house, _) = Start();
+        var foe = Foe(w, house); var old = Economy.HeadOf(w, foe)!;
+        tc.Fleets.DeclareWar(w, foe.Id, house.Id);
+        var war = w.Wars.Single(x => x.Between(house.Id, foe.Id)); Assert.Equal(old.Id, war.DeclaredBy);
+        war.Why = $"{old.Name} looks straight through you";
+        var heir = new Character { Id = "t_new_head", Name = "Tertia Novella", HouseId = foe.Id, Age = 40, Sex = "female" };
+        w.Characters[heir.Id] = heir; foe.Members.Add(heir.Id); old.Alive = false; foe.HeadId = heir.Id;
+        Assert.Equal(heir.Id, Economy.HeadOf(w, foe)!.Id);
+        NextYear(w);
+        var card = Assert.Single(YearMoments.For(w, Content), x => x.Kind == YearMoments.War);
+        Assert.StartsWith($"{old.Name} looks straight through you. {foe.Name} declares war.", card.Why);
+        Assert.Contains($"{old.Name} did not live to see it fought: {heir.Name} leads {foe.Name} now, and keeps the war.", card.Why);
+        Assert.DoesNotContain(heir.Name + "'s letter", card.Why);
+        // the figures name the one who declared, and the line is said once on the card
+        Assert.StartsWith($"{old.Name} of {foe.Name} has declared war on your house", card.Text);
+        Assert.DoesNotContain("did not live to see it", card.Text);
+        Plain(card);
+    }
+
+    [Fact]
     public void A_battle_of_the_house_is_a_card_with_its_hulls_and_the_score_and_the_brief_says_it_once()
     {
         // docs/STEAM_REVIEW.md, item 13: a battle report card when the score moves

@@ -322,8 +322,11 @@ public static partial class YearMoments
                 .OrderByDescending(x => x.Ended).FirstOrDefault();
             // the cause the declaration gave is said once, on the moment's why, as the report said it (round 4, politician W15: "one war, two reasons")
             string why = "";
-            string figures = $"{(foeHead != null ? foeHead.Name + " of " + foe.Name : foe.Name)} has declared war on your house, with {FleetSystem.DeclaredSays(w, war, house.Id)}.";   // each count labelled (round 1, D-11)
-            string stood = HeadNowSays(w, foe);
+            // the head who declared it, if another leads the house now (The New Man playthrough: the old head's grudge and his daughter's letter)
+            var by = w.Char(war.DeclaredBy) is { } d && d.Id != foeHead?.Id ? d : null;
+            string figures = $"{((by ?? foeHead) is { } signed ? signed.Name + " of " + foe.Name : foe.Name)} has declared war on your house, with {FleetSystem.DeclaredSays(w, war, house.Id)}.";   // each count labelled (round 1, D-11)
+            // said once a card: a war that gave its cause says it on the why, with the cause (MomentWords.WarWhy)
+            string stood = by != null && foeHead != null ? (broken == null && war.Why.Length > 0 ? "" : DeclaredThenSays(by, foeHead, foe)) : HeadNowSays(w, foe);
             if (broken != null)
             {
                 int after = Math.Max(0, war.SinceYear - broken.EndedYear);
@@ -355,6 +358,11 @@ public static partial class YearMoments
     /// <summary>A house whose head has died or stood aside since the house's record last named one: the card says who leads it now, so the
     /// people on it are as they stand and the succession is told before them (B-07: the card showed the new head, and the brief told the
     /// death a year later).</summary>
+    /// <summary>The head who declared a war, and the one who leads the house now: said once, so a grudge in the one's name and a letter
+    /// in the other's read as one war (The New Man playthrough).</summary>
+    public static string DeclaredThenSays(Character by, Character now, House h) =>
+        by.Alive ? $" {now.Name} leads {h.Name} now, in place of {by.Name}, and keeps the war." : $" {by.Name} did not live to see it fought: {now.Name} leads {h.Name} now, and keeps the war.";
+
     private static string HeadNowSays(World w, House h)
     {
         if (h.HeadId.Length == 0 || Economy.HeadOf(w, h) is not { } now || now.Id == h.HeadId || w.Char(h.HeadId) is not { } old) return "";

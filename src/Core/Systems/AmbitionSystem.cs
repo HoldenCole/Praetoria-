@@ -227,7 +227,7 @@ public sealed class AmbitionSystem
         string head = chronicle && w.Protagonist is { } p ? p.Name : "you", heads = chronicle && w.Protagonist is { } q ? q.Name + "'s" : "your";
         return u.Request switch
         {
-            Command => $"asks for the command of {(w.Fleets.TryGetValue(u.RequestArg, out var f) ? f.Name : "a fleet")}",
+            Command => $"asks for the command of {(w.Fleets.TryGetValue(u.RequestArg, out var f) ? Counted.Mid(f.Name) : "a fleet")}",
             Stake => $"asks the house to stake {Pronoun.Him(c)} {(int.TryParse(u.RequestArg, out int staked) ? Money.Credits(staked) : u.RequestArg + " credits")} to found a venture",
             Word => $"asks {head} to speak for {Pronoun.His(c)} promotion" + (WordTo(u.RequestArg) is { } to ? " to " + to.name : ""),
             Heir => $"asks to be named {heads} heir",
@@ -327,7 +327,7 @@ public sealed class AmbitionSystem
                 ServiceSystem.Leave(w, who, $"{who.Name} was given the command of {fleet.Name}, of {house.Name}");
                 foreach (var other in w.Fleets.Values.Where(x => x.AdmiralId == who.Id)) other.AdmiralId = "";
                 fleet.AdmiralId = who.Id; if (old != null && old.Id != head.Id) Regard(w, old, head, -10);
-                w.Log($"{head.Name} gives {who.Name} the command of {fleet.Name}{(old != null ? $", over {old.Name}" : "")}."); break;
+                w.Log($"{head.Name} gives {who.Name} the command of {Counted.Mid(fleet.Name)}{(old != null ? $", over {old.Name}" : "")}."); break;
             case Stake:
                 int sum = int.Parse(u.RequestArg);
                 if (!Found(w, house, who, executor, ctx, fromPurse: false)) { w.Log($"{who.Name} could find nothing worth founding with the stake; it stays in the treasury."); u.Request = ""; u.RequestArg = ""; return; }
@@ -645,6 +645,8 @@ public sealed class AmbitionSystem
 
     /// <summary>How long a thwarted want goes untold after it was last told: the event may come again, the chronicle line waits (docs/EVENTS.md, fewer repeats).</summary>
     public const int ThwartedToldEvery = 6;
+    /// <summary>The years with no step further before a want is thwarted: a step taken within them, however short, is a step.</summary>
+    public const int StillFor = 4;
     public static string ThwartedToldKey(string charId) => "thwarted_told:" + charId;
 
     private static void Thwarted(World w, Character c, Pursuit u)
@@ -736,6 +738,7 @@ public sealed class AmbitionSystem
             if (u.Request.Length > 0 && w.Turn - u.RequestSince >= RequestYears) { u.Request = ""; u.RequestArg = ""; u.Refused++; c.Flags.Remove(AskingChar); Regard(w, c, p, -5); }
             bool mayAsk = u.Request.Length == 0 && w.Turn - u.LastAsked >= AskEvery && w.Turn > u.Since && HushedUntil(w, c) == 0; u.Note = "";   // a standing no keeps them from asking
             var career = _careers.ById(c.CareerTrack); bool canRise = career != null && c.CareerRank < career.MaxRank;
+            if (u.BestTurn < 0) { u.Best = u.Progress; u.BestTurn = u.Since; }
 
             switch (u.Goal)
             {
@@ -820,15 +823,17 @@ public sealed class AmbitionSystem
                 default: u.Note = ""; break;
             }
 
+            if (u.Progress > u.Best) { u.Best = u.Progress; u.BestTurn = w.Turn; }
             if (u.Progress >= 100 && !u.Fulfilled)
             {
                 u.Fulfilled = true; u.FulfilledTurn = w.Turn; u.Request = ""; u.RequestArg = ""; c.Flags.Remove(AskingChar); c.Flags.Add(FulfilledChar); Mark(w, FulfilledFlag);
                 Regard(w, c, p, 4 + 6 * Math.Min(2, u.Helped)); LifeSystem.Note(w, c, "fulfilled", $"Had what {Pronoun.He(c)} had wanted: {Wants(u.Goal, c)}.");
                 w.Log($"{c.Name} has what {Pronoun.He(c)} wanted: {Wants(u.Goal, c)}.{(u.Helped > 0 ? $" {Pronoun.HeCap(c)} {Pronoun.Verb(c, "know", "knows")} what {p.Name} did toward it." : "")}");
             }
-            else if (!u.Fulfilled && w.Turn - u.Since >= ThwartedAfter && u.Progress < 30 && u.Refused > u.Helped)
+            else if (!u.Fulfilled && w.Turn - u.Since >= ThwartedAfter && u.Progress < 30 && u.Refused > u.Helped && w.Turn - u.BestTurn >= StillFor)
             {
-                // years of wanting it, little to show, and the head has said no more often than yes
+                // years of wanting it, little to show, and the head has said no more often than yes. One who has just gone a step further
+                // is not "no nearer it" (The New Man playthrough: a sister elected quaestor, and told so the next year).
                 Regard(w, c, p, -1, floor: -50);
                 if (c.Flags.Add(ThwartedChar)) { Mark(w, ThwartedFlag); Thwarted(w, c, u); }
             }

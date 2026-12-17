@@ -63,7 +63,7 @@ public static class Subsidy
         var mine = w.House(me.HouseId)!; int price = Price(w, ally.Id);
         mine.Treasury.Add(Resource.Credits, -price); ally.Treasury.Add(Resource.Credits, price);
         w.Wars.Add(new War { HouseA = ally.Id, HouseB = enemy.Id, Since = w.Turn, ClosedThrough = w.Turn, DeclaredHullsA = FleetSystem.StrengthOf(w, ally.Id), DeclaredHullsB = FleetSystem.StrengthOf(w, enemy.Id),
-                             BegunAtTurn = w.Turning, ForAlly = mine.Id, Paid = true, Why = $"the gold of {mine.Name}" });
+                             BegunAtTurn = w.Turning, ForAlly = mine.Id, Paid = true, Why = $"the gold of {mine.Name}", DeclaredBy = FleetSystem.HeadIdOf(w, ally.Id) });
         w.WorldCounters[FleetSystem.WarsDeclaredCounter] = w.Counter(FleetSystem.WarsDeclaredCounter) + 1;
         w.WorldCounters[Counter] = w.Counter(Counter) + 1;
         FleetSystem.RefreshWarFlags(w);

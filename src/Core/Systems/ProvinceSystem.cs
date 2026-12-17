@@ -492,11 +492,11 @@ public static class ProvinceSystem
                 var (forHolder, why) = CourtFinds(w, planet, d); string cost = $"It costs {CourtInfluence} influence and {Money.Credits(CourtFee)} in fees. ";
                 if (!forHolder) return cost + $"But {why}, and you would have to step down as if you had been asked and agreed.";
                 return cost + Cap(why) + ". " + (Abides(w, asker, mine)
-                    ? $"{asker.Name} would abide by it: {what} is yours for life, and may not be asked for again while {(Economy.HeadOf(w, mine) is { } hh && hh.Id != w.ProtagonistId ? hh.Name + " lives" : "you live")}, and {asker.Name} loses {CourtLegitimacy} legitimacy for asking what the law would not give."
+                    ? $"{asker.Name} would abide by it: {Counted.Mid(what)} is yours for life, and may not be asked for again while {(Economy.HeadOf(w, mine) is { } hh && hh.Id != w.ProtagonistId ? hh.Name + " lives" : "you live")}, and {asker.Name} loses {CourtLegitimacy} legitimacy for asking what the law would not give."
                     : $"{asker.Name} is not one to abide by a court and has the stronger fleet: it would be war. It loses {CourtLegitimacy} legitimacy for defying the court, and you fight with the law on your side.");
             default:
                 var bench = FactionSystem.Of(w, mine.Id); bool lead = bench?.LeaderHouseId == mine.Id;
-                return $"{bench?.Name ?? "Your bench"} stands behind you with {Counted.Seats(BenchSeats(w, weight, mine.Id))} to {asker.Name}'s {BenchSeats(w, weight, asker.Id)}, and {asker.Name} lets it lie: {what} is yours and may not be asked for again for {Counted.Years(years)}. {asker.Name}'s head thinks {BenchRegard} the worse of you"
+                return $"{bench?.Name ?? "Your bench"} stands behind you with {Counted.Seats(BenchSeats(w, weight, mine.Id))} to {asker.Name}'s {BenchSeats(w, weight, asker.Id)}, and {asker.Name} lets it lie: {Counted.Mid(what)} is yours and may not be asked for again for {Counted.Years(years)}. {asker.Name}'s head thinks {BenchRegard} the worse of you"
                     + (lead || bench == null ? "." : $", and you owe {w.House(bench.LeaderHouseId)?.Name} a favour for it.");
         }
     }
@@ -510,21 +510,21 @@ public static class ProvinceSystem
             case Coin:
                 int price = BuyOffPrice(planet, d); mine.Treasury.Credits -= price; asker.Treasury.Credits += price; Closed(w, d); Settled(w, cat, planet, d);
                 w.WorldCounters[BoughtOffCounter] = w.Counter(BoughtOffCounter) + 1;
-                w.Log($"{mine.Name} pays {asker.Name} {Money.Credits(price)} to let the matter of {what} lie."); return "kept";
+                w.Log($"{mine.Name} pays {asker.Name} {Money.Credits(price)} to let the matter of {Counted.Mid(what)} lie."); return "kept";
             case Court:
                 pools?.Spend(new Dictionary<string, int> { [Pool.Influence] = CourtInfluence }); mine.Treasury.Credits -= CourtFee; w.WorldCounters[CourtCounter] = w.Counter(CourtCounter) + 1;
-                if (!CourtFinds(w, planet, d).forHolder) { w.Log($"The praetor's court hears the matter of {what} and finds for {asker.Name}: {mine.Name} had given cause."); return Resolve(w, cat, d, true); }
+                if (!CourtFinds(w, planet, d).forHolder) { w.Log($"The praetor's court hears the matter of {Counted.Mid(what)} and finds for {asker.Name}: {mine.Name} had given cause."); return Resolve(w, cat, d, true); }
                 LegitimacyBook.Move(w, asker, -CourtLegitimacy, LegitimacyBook.Courts, "Did not abide by the praetor's court");
-                if (!Abides(w, asker, mine)) { w.Log($"The praetor's court finds that {what} is {mine.Name}'s for life. {asker.Name} does not abide by it."); return Resolve(w, cat, d, false); }
+                if (!Abides(w, asker, mine)) { w.Log($"The praetor's court finds that {Counted.Mid(what)} is {mine.Name}'s for life. {asker.Name} does not abide by it."); return Resolve(w, cat, d, false); }
                 Closed(w, d); Settled(w, cat, planet, d);
                 if (Economy.HeadOf(w, mine) is { } holderHead && d.Province < planet.Provinces.Count) { planet.Provinces[d.Province].RuledForId = holderHead.Id; planet.Provinces[d.Province].RuledTurn = w.Turn; }   // for life: no demand while the head lives
-                w.Log($"The praetor's court finds that {what} is {mine.Name}'s for life, and {asker.Name} lets it lie."); return "kept";
+                w.Log($"The praetor's court finds that {Counted.Mid(what)} is {mine.Name}'s for life, and {asker.Name} lets it lie."); return "kept";
             default:
                 var bench = FactionSystem.Of(w, mine.Id); Closed(w, d); Settled(w, cat, planet, d); w.WorldCounters[BenchCounter] = w.Counter(BenchCounter) + 1;
                 var a = Economy.HeadOf(w, asker); var m = Economy.HeadOf(w, mine);
                 if (a != null && m != null) { RegardBook.Move(w, a.Id, m.Id, -BenchRegard, RegardBook.Province); }
                 if (bench != null && bench.LeaderHouseId != mine.Id && w.House(bench.LeaderHouseId) != null) WealthSystem.OweFor(w, mine.Id, bench.LeaderHouseId);
-                w.Log($"{bench?.Name ?? "Its bench"} stands behind {mine.Name} over {what}, and {asker.Name} lets it lie."); return "kept";
+                w.Log($"{bench?.Name ?? "Its bench"} stands behind {mine.Name} over {Counted.Mid(what)}, and {asker.Name} lets it lie."); return "kept";
         }
     }
 
@@ -546,8 +546,8 @@ public static class ProvinceSystem
         {
             w.SeatDemands.Add(d); w.WorldFlags.Add(DemandFlag);
             // an account of it, where the house can read it (docs/PLAYTHROUGH.md, Medium, The Senate, P90)
-            w.Tell("warn", $"{by.Name} asks you to give up {What(planet, index)}{(why.Length > 0 ? ": " + why : "")}. The answer is yours.", "galaxy:" + planet.SystemId);
-            w.Log($"{by.Name} asks {w.House(against)?.Name ?? against} to give up {What(planet, index)}{(forId == by.Id ? "" : " to " + (w.House(forId)?.Name ?? forId))}. It was held for life. The answer is {w.House(against)?.Name ?? "the house"}'s: step down, or stand.");
+            w.Tell("warn", $"{by.Name} asks you to give up {Counted.Mid(What(planet, index))}{(why.Length > 0 ? ": " + why : "")}. The answer is yours.", "galaxy:" + planet.SystemId);
+            w.Log($"{by.Name} asks {w.House(against)?.Name ?? against} to give up {Counted.Mid(What(planet, index))}{(forId == by.Id ? "" : " to " + (w.House(forId)?.Name ?? forId))}. It was held for life. The answer is {w.House(against)?.Name ?? "the house"}'s: step down, or stand.");
             return Pending;
         }
         return Resolve(w, cat, d, WillYield(w, cat, by.Id, against));
@@ -565,17 +565,17 @@ public static class ProvinceSystem
         {
             if (!w.AtWar(by.Id, against.Id))
             {
-                w.Wars.Add(new War { HouseA = against.Id, HouseB = by.Id, Since = w.Turn }); w.WorldCounters[FleetSystem.WarsDeclaredCounter] = w.Counter(FleetSystem.WarsDeclaredCounter) + 1;
+                w.Wars.Add(new War { HouseA = against.Id, HouseB = by.Id, Since = w.Turn, DeclaredBy = FleetSystem.HeadIdOf(w, against.Id) }); w.WorldCounters[FleetSystem.WarsDeclaredCounter] = w.Counter(FleetSystem.WarsDeclaredCounter) + 1;
                 // a truce between them is broken by the house that would take the province by force: it pays, and the houses are told (round 3)
-                FleetSystem.BreakTruce(w, w.Wars[^1], by.Id, $"to take {what} by force", tell: true);
+                FleetSystem.BreakTruce(w, w.Wars[^1], by.Id, $"to take {Counted.Mid(what)} by force", tell: true);
                 if (against.Id == w.Protagonist?.HouseId) w.WorldCounters[FleetSystem.WarsBegunCounter] = w.Counter(FleetSystem.WarsBegunCounter) + 1;
                 FleetSystem.RefreshWarFlags(w);
                 // the house that asked is told it has a war, and whether a peace was broken by it (the playtest of 2026-12, C13)
-                if (by.Id == w.Protagonist?.HouseId) w.Tell("warn", $"{against.Name} will not give up {what}, and is at war with your house to keep it.{FleetSystem.PeaceBrokenSays(w, w.Wars[^1])}", "military", against.Id);
+                if (by.Id == w.Protagonist?.HouseId) w.Tell("warn", $"{against.Name} will not give up {Counted.Mid(what)}, and is at war with your house to keep it.{FleetSystem.PeaceBrokenSays(w, w.Wars[^1])}", "military", against.Id);
                 HousePacts.Attacked(w, by.Id, against.Id);   // a province demanded meets two houses, not one (round 2, E-11)
             }
             w.WorldCounters[WarsCounter] = w.Counter(WarsCounter) + 1;
-            w.Log($"{against.Name} will not give up {what}. It was the house's for life, and it takes up arms against {by.Name} to keep it.");
+            w.Log($"{against.Name} will not give up {Counted.Mid(what)}. It was the house's for life, and it takes up arms against {by.Name} to keep it.");
             return War;
         }
         if (d.Province == 0)
@@ -590,7 +590,7 @@ public static class ProvinceSystem
         else
         {
             var p = planet.Provinces[d.Province]; p.HolderId = to.Id == planet.OwnerId ? "" : to.Id; p.Since = w.Turn; p.Withheld = false; p.Dues = Customary; w.ProvincesChanged();
-            w.Log($"{against.Name} gives up {what} at the word of {by.Name}{(to.Id == by.Id ? "" : ": it goes to " + to.Name)}.");
+            w.Log($"{against.Name} gives up {Counted.Mid(what)} at the word of {by.Name}{(to.Id == by.Id ? "" : ": it goes to " + to.Name)}.");
         }
         w.WorldCounters[YieldedCounter] = w.Counter(YieldedCounter) + 1;
         return Yielded;
@@ -781,7 +781,7 @@ public static class ProvinceSystem
                 // they fought and have made peace, and the one who held it holds it still: the peace settles it for a term
                 p.FoughtOver = false; p.SettledUntil = w.Turn + rules.SettleYears; p.Withheld = false; if (i > 0 && p.Dues >= Heavy) p.Dues = Customary; changed = true;
                 w.WorldCounters["seats_settled"] = w.Counter("seats_settled") + 1;
-                w.Log($"The peace between {w.House(a)?.Name ?? a} and {w.House(b)?.Name ?? b} settles {What(h, i)}: it stays {w.House(a)?.Name ?? a}'s{(i > 0 ? ", at customary dues," : "")} and may not be asked for until year {p.SettledUntil}.");
+                w.Log($"The peace between {w.House(a)?.Name ?? a} and {w.House(b)?.Name ?? b} settles {Counted.Mid(What(h, i))}: it stays {w.House(a)?.Name ?? a}'s{(i > 0 ? ", at customary dues," : "")} and may not be asked for until year {p.SettledUntil}.");
             }
             // a rival under heavy dues that is the match of the house over it stops paying; one whose dues are eased pays again
             for (int i = 1; i < h.Provinces.Count; i++)

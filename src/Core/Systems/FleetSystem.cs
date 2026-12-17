@@ -1153,13 +1153,16 @@ public sealed partial class FleetSystem
 
     // ---------------- war & peace ----------------
 
+    /// <summary>The id of the one who heads a house now, "" for none: kept on a war as the one who declared it (<see cref="War.DeclaredBy"/>).</summary>
+    public static string HeadIdOf(World w, string houseId) => w.House(houseId) is { } h ? Economy.HeadOf(w, h)?.Id ?? "" : "";
+
     /// <param name="sent">The Reach or the throne sends <paramref name="a"/>'s fleets: no truce of its own is broken, and it is not told as its declaration.</param>
     /// <param name="rebel"><paramref name="a"/> is in arms against the throne <paramref name="b"/> holds (round 2, F-08).</param>
     /// <param name="great">A war of the blocs in the great war (<see cref="War.Great"/>): no truce is broken, and no one is told it was declared.</param>
     public void DeclareWar(World w, string a, string b, string? byCharacterId = null, bool sent = false, bool rebel = false, bool great = false)
     {
         if (a == b || w.AtWar(a, b)) return;
-        w.Wars.Add(new War { HouseA = a, HouseB = b, Since = w.Turn, ClosedThrough = w.Turn, DeclaredHullsA = StrengthOf(w, a), DeclaredHullsB = StrengthOf(w, b), BegunAtTurn = w.Turning, Sent = sent, Rebel = rebel, Great = great });
+        w.Wars.Add(new War { HouseA = a, HouseB = b, Since = w.Turn, ClosedThrough = w.Turn, DeclaredHullsA = StrengthOf(w, a), DeclaredHullsB = StrengthOf(w, b), BegunAtTurn = w.Turning, Sent = sent, Rebel = rebel, Great = great, DeclaredBy = HeadIdOf(w, a) });
         if (!sent && !great) TruceBroken(w, w.Wars[^1]);   // a truce the peace bound them to, broken: written on the record, and paid for (round 1, D-23)
         w.WorldCounters[WarsDeclaredCounter] = w.Counter(WarsDeclaredCounter) + 1;
         if (a == w.Protagonist?.HouseId && !sent && !great) w.WorldCounters[WarsBegunCounter] = w.Counter(WarsBegunCounter) + 1;

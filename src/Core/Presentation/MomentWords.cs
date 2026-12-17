@@ -549,6 +549,10 @@ public static class MomentWords
     public static string WarWhy(World w, House foe, Character? foeHead, Character head, War war)
     {
         if (war.Why.Length == 0) return WarWhy(w, foe, foeHead, head);
+        // declared by a head who leads the house no longer: the grudge was his, and the card says who keeps the war, not a letter in
+        // the new head's name under the old head's grudge (The New Man playthrough)
+        if (w.Char(war.DeclaredBy) is { } by && foeHead != null && by.Id != foeHead.Id)
+            return $"{Cap(war.Why)}. {foe.Name} declares war.{YearMoments.DeclaredThenSays(by, foeHead, foe)}";
         string letter = foeHead != null ? " " + RivalWords.Say(w, foeHead, RivalWords.War, named: !war.Why.StartsWith(foeHead.Name, StringComparison.Ordinal)) : "";
         return $"{Cap(war.Why)}. {foe.Name} declares war.{letter}";
     }

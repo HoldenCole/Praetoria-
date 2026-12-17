@@ -409,7 +409,7 @@ public static partial class LadderSystem
         ("boundary", "a boundary between two estates"), ("debt", "a debt of long standing"), ("contract", "a contract that was not honoured"), ("inheritance", "a contested inheritance"), ("salvage", "the salvage of a wreck"),
         // more kinds of case, so a praetor does not hear the same contract every year (persona playtest, round 2, D-14)
         (Prize, "a prize a fleet took, which both claim"), (Charter, "a charter to a world's lanes, which both hold to be theirs"),
-        (Violence, "a charge that the people of one house set upon the other's"), (AppealMatter, "an appeal from a governor's ruling"),
+        (Violence, "a brawl between the people of the two houses, with blood shed"), (AppealMatter, "an appeal from a governor's ruling"),
     };
     public const string Prize = "prize", Charter = "charter", Violence = "violence", AppealMatter = "appeal";
     /// <summary>The kinds of case there were before round 2's (D-14): a case made before there were facts takes one of these, as it did.</summary>

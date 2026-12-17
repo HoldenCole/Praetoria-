@@ -400,10 +400,10 @@ public static class Questions
             var stepItems = new List<StakeItem> { world ? new StakeItem("world", "ringed-planet", -1, "−1", planet.Name + " is no longer yours", false) : new StakeItem("province", "planet", -1, "−1", what + " is no longer yours", false) };
             if (world) { stepItems.Add(Legitimacy(house, cat.Provinces.StepDownLegitimacy)); stepItems.Add(new StakeItem("rank", "crown", -1, "Fallen", "The house is a rung the lower", false)); }
             answers.Add(new QuestionAnswer("step_down", "Step down", step, step.Refusal(ctx), stepItems,
-                world ? $"You give up {planet.Name} to {forWhom}, and hold a province of it under the house that rises. Your house is a rung the lower, and your name the less for it." : $"You give up {what} to {forWhom}. It is gone."));
+                world ? $"You give up {planet.Name} to {forWhom}, and hold a province of it under the house that rises. Your house is a rung the lower, and your name the less for it." : $"You give up {Counted.Mid(what)} to {forWhom}. It is gone."));
             var stand = new AnswerSeatDemandCommand(me.Id, d.Id, false, cat);
             answers.Add(new QuestionAnswer("stand", "Stand, and fight", stand, stand.Refusal(ctx), new[] { War(asker) },
-                $"You keep {what}, and it is war with {asker.Name}: {Counted.Hulls(theirs)} to your {mine}.", Warn: theirs > mine ? $"{asker.Name} has {Counted.Hulls(theirs)} to your {mine}" : null));
+                $"You keep {Counted.Mid(what)}, and it is war with {asker.Name}: {Counted.Hulls(theirs)} to your {mine}.", Warn: theirs > mine ? $"{asker.Name} has {Counted.Hulls(theirs)} to your {mine}" : null));
             foreach (var (how, label) in new[] { (ProvinceSystem.Coin, "Buy them off"), (ProvinceSystem.Court, "Take it to the praetor's court"), (ProvinceSystem.Bench, "Have your bench stand behind you") })
             {
                 if (how == ProvinceSystem.Court && w.IsImperium) continue;   // there is no praetor's court under a throne
@@ -421,7 +421,7 @@ public static class Questions
                 Key = Seat + ":" + d.Id, Kind = Seat, Title = "A Demand to Step Down", Scene = "audience", Due = due,
                 // the reason straight after the asking, where "it" can only be the house that asks; then what is held, by name (the Risen Officer run:
                 // "It is yours for life. You have given it no cause: it has no other war to fight", the first "it" a province and the rest a house)
-                Body = $"{asker.Name} asks you to give up {what}{(world ? "" : ", a province of " + planet.Name)}, for {forWhom}.{(d.Why.Length > 0 ? " " + Cap(d.Why) + "." : "")} {(world ? "The world" : "The province")} is yours for life.\n"
+                Body = $"{asker.Name} asks you to give up {Counted.Mid(what)}{(world ? "" : ", a province of " + planet.Name)}, for {forWhom}.{(d.Why.Length > 0 ? " " + Cap(d.Why) + "." : "")} {(world ? "The world" : "The province")} is yours for life.\n"
                      + (world ? "Step down, and you hold a province under the house that rises, your name is the less for it and your house a rung the lower." : "Step down, and it is gone.")
                      + $" Stand, and it is war with {asker.Name}. Or answer it another way: with coin, {(w.IsImperium ? "" : "in the praetor's court, ")}or with your bench behind you.",
                 Facts = $"{asker.Name} has {Counted.Hulls(theirs)} to your {mine}.",
@@ -761,6 +761,27 @@ public static class Questions
                     2 => $"“It need only be a line in a letter,” {First(c)} says, “so long as it is from you.”",
                     _ => $"“I would not ask if the work spoke for itself,” {First(c)} says. “Here it does not.”",
                 };
+            }
+            // a command asked for, with what it is and who has it, and in their own words (the Old Lion playthrough: "Your daughter and heir
+            // asks for the command of The Lion's Fleet.", and nothing else, the flat line the appeal card was rewritten for)
+            if (u.Request == AmbitionSystem.Command && w.Fleets.TryGetValue(u.RequestArg, out var wanted))
+            {
+                var adm = w.Char(wanted.AdmiralId) is { Alive: true } a && a.Id != c.Id ? a : null;
+                int theirs = c.Skill("tactics"), held = adm?.Skill("tactics") ?? 0;
+                string ships = $"{Cap(Counted.Mid(wanted.Name))} is {Counted.Hulls(wanted.Strength)}";
+                string who = adm == null ? $"{ships}, and nobody commands it." : adm.Id == me.Id ? $"{ships}, and you command it yourself." : $"{ships}, and {adm.Name} commands it.";
+                string measure = adm == null || adm.Id == me.Id ? $" {First(c)} has {theirs} in tactics." : $" {First(c)} has {theirs} in tactics to {First(adm)}'s {held}.";
+                uint said = 2166136261; foreach (char ch in c.Id + ":command:" + wanted.Id) said = (said ^ ch) * 16777619;
+                asks = $" {who}{measure} " + (said % 4) switch
+                {
+                    0 => $"“I have read every report it sent home,” {First(c)} says. “I could have written better ones from the bridge.”",
+                    1 => $"“A house's ships are not its ornaments,” {First(c)} says. “Let one of the house sail them.”",
+                    2 => $"“Give me the ships and a year,” {First(c)} says, “and judge me by the year.”",
+                    _ => adm == null ? $"“Ships with nobody to answer for them drift,” {First(c)} says. “I will answer for these.”"
+                        : adm.Id == me.Id ? $"“You have the Senate,” {First(c)} says. “Let me have the ships.”"
+                        : $"“{First(adm)} is a sound officer,” {First(c)} says. “I am a better one, and {He(adm)} knows it.”",
+                };
+                rises = $" {First(c)} commands {Counted.Mid(wanted.Name)}{(adm != null && adm.Id != me.Id ? $", over {adm.Name}" : "")}.";
             }
             // leave to court the one they love, asked in their own words (docs/ALIVE_PLAN.md, item 1, "Wants that are asked, not filed")
             if (u.Request == AmbitionSystem.Love && w.Char(u.RequestArg) is { } beloved)
