@@ -114,7 +114,7 @@ public static class HousePacts
             FleetSystem.RefreshWarFlags(w);
         }
         string an = w.House(ally)?.Name ?? "a house", gn = w.House(aggressor)?.Name ?? "a house", dn = w.House(defender)?.Name ?? "a house"; string? mine = w.Protagonist?.HouseId;
-        w.Log($"{an} kept its pact with {dn}, and was at war with {gn}.");
+        w.Log($"{an} kept its pact with {dn}, and was at war with {gn}. It had signed, and it kept its word.");
         if (defender == mine) w.Tell("good", $"{an} keeps its pact with your house: it is at war with {gn}, for you", "military", ally);
         else if (aggressor == mine) w.Tell("warn", $"{an} keeps its pact with {dn}: it is at war with your house, for {dn}", "military", ally);
         else if (ally == mine) w.Tell("info", $"You keep your pact with {dn}: your house is at war with {gn}, for {dn}", "military", aggressor);
@@ -127,7 +127,7 @@ public static class HousePacts
         var allyHead = w.House(ally) is { } ah ? Economy.HeadOf(w, ah) : null; var defHead = w.House(defender) is { } dh ? Economy.HeadOf(w, dh) : null;
         if (allyHead != null && defHead != null) RegardBook.Move(w, defHead.Id, allyHead.Id, RefusedRegard, RegardBook.Word, "", $"{(ally == w.Protagonist?.HouseId ? "You" : w.House(ally)?.Name)} would not keep the pact when {w.House(aggressor)?.Name} attacked, in year {w.Turn}.");
         string an = w.House(ally)?.Name ?? "a house", dn = w.House(defender)?.Name ?? "a house", gn = w.House(aggressor)?.Name ?? "a house"; string? mine = w.Protagonist?.HouseId;
-        w.Log($"{an} would not fight {gn} for {dn}, and the pact between them was broken.");
+        w.Log($"{an} would not fight {gn} for {dn}, and the pact between them was broken. {dn} would not soon forget who had left it to fight alone.");
         if (defender == mine) w.Tell("warn", $"{an} will not keep its pact: it will not fight {gn} for you. The pact is broken, and you think {-RefusedRegard} worse of its head", "houses", ally);
         else if (ally == mine) w.Tell("warn", $"You did not keep your pact with {dn}. The pact is broken, and its head thinks {-RefusedRegard} worse of you", "houses", defender);
     }

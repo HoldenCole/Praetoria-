@@ -263,7 +263,8 @@ public class QolNoticesTests
         int logged = w.History.Count;
         Assert.True(tc.Executor.TryExecute(new AmbitionCommand(me.Id, AmbitionCommand.RefuseTen, c.Id, tc.Ambitions), ctx));
         var written = w.History.Skip(logged).Select(e => e.Text).Where(t => t.Contains($"told {c.Name}", StringComparison.Ordinal)).ToList();
-        Assert.Equal($"{me.Name} told {c.Name} no, and not to ask again for {Counted.Years(AmbitionSystem.HushYears)}.", Assert.Single(written));
+        Assert.StartsWith($"{me.Name} told {c.Name} no on the command of ", Assert.Single(written));   // what was refused, said with the no
+        Assert.Contains($", and to ask for nothing more for {Counted.Years(AmbitionSystem.HushYears)}.", written[0]);
         Assert.Equal(w.Turn + AmbitionSystem.HushYears, AmbitionSystem.HushedUntil(w, c)); Assert.Equal($"told not to ask before year {w.Turn + AmbitionSystem.HushYears}", AmbitionSystem.HushSays(w, c));
         Years(AmbitionSystem.HushYears - 1); Assert.Equal("", c.Pursuit!.Request);
         Years(1 + AmbitionSystem.AskEvery); Assert.Equal(0, AmbitionSystem.HushedUntil(w, c));

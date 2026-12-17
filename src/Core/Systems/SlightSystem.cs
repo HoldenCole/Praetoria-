@@ -144,6 +144,20 @@ public static class SlightSystem
         _ => $"{me.Name} answered {by.Name}'s slight with a gift, before witnesses, and let the capital decide which of the two houses it made look small.",
     };
 
+    /// <summary>A slight let go, in the chronicle (the owner's playtest of 2026-12-17: letting it go wrote nothing, and the card said only
+    /// that nothing that could be counted had changed): in one of a few ways, and whether the one slighted saw nobody speak for them.</summary>
+    public static string LetSays(Character me, Character by, Character? of, int turn)
+    {
+        string slight = $"{by.Name}'s slight{(of != null ? " of " + of.Name : "")}", byFirst = by.Name.Split(' ')[0];
+        string said = (Presentation.FaceCast.Hash($"{by.Id}:{turn}:let") % 3) switch
+        {
+            0 => $"{me.Name} let {slight} pass without a word. {byFirst} had the last word, and the capital noticed whose it was.",
+            1 => $"{me.Name} said nothing of {slight}, in the Senate or out of it. Some called it dignity; {byFirst}'s friends called it something else.",
+            _ => $"{me.Name} let {slight} go unanswered, and went about the house's business as if it had never been said.",
+        };
+        return of != null ? $"{said} {of.Name.Split(' ')[0]} noticed that nobody had spoken for {Pronoun.Him(of)}." : said;
+    }
+
     /// <summary>Answer the slight: the deed, what the slighter and their house lose or gain, what the one slighted thinks of the head, and what
     /// the rest of the Reach reads in it.</summary>
     public static void Answer(CommandContext ctx, Character me, SlightDealt s, string how)
@@ -169,6 +183,9 @@ public static class SlightSystem
                 LegitimacyBook.Move(w, theirs, -GiftTheirs, LegitimacyBook.Scandal, $"Answered with a gift by {mine?.Name ?? "another house"}");
                 RegardBook.Move(w, by.Id, me.Id, GiftRegard, RegardBook.Answered, me.Id, $"You answered {by.Name}'s slight with a handsome gift, in year {w.Turn}, before witnesses.");
                 w.Log(GiftSays(me, by, w.Turn));
+                break;
+            case Let:
+                w.Log(LetSays(me, by, family ? to : null, w.Turn));
                 break;
         }
         // the one slighted, where it was not the head, sees whether the head stood up for them

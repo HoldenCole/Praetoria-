@@ -138,7 +138,7 @@ public class AnswersTests
         Assert.True(tc.Answer(q, "stand"));
         Assert.True(w.AtWar(house.Id, asker.Id)); Assert.Empty(w.SeatDemands);
         var after = Assert.Single(tc.Questions, x => x.Question!.Key == "seat:demand_t"); Assert.Same(q, after); Assert.True(after.Resolved); Assert.Equal("stand", after.ChosenId);
-        Assert.Equal("Stand, and fight", CourtProjection.Build(tc, Content).Briefing.Single(b => b.Item.Question?.Key == "seat:demand_t").Answer);
+        Assert.EndsWith("Stand, and fight.", CourtProjection.Build(tc, Content).Briefing.Single(b => b.Item.Question?.Key == "seat:demand_t").Answer);
         Assert.False(tc.Answer(q, "step_down"));   // once
     }
 
@@ -169,7 +169,7 @@ public class AnswersTests
         var w2 = SaveSystem.Deserialize(json); var tc2 = new TurnController(w2, Content); tc2.Resume();
         Assert.Equal(tc.Questions.Select(q => (q.Question!.Key, q.Resolved, q.ChosenId)), tc2.Questions.Select(q => (q.Question!.Key, q.Resolved, q.ChosenId)));
         var refused = tc2.QuestionOf("suitor:court_t")!; Assert.True(refused.Resolved); Assert.Equal(suit.Question.Title, refused.Question!.Title);
-        Assert.StartsWith("Refuse the suit", CourtProjection.Build(tc2, Content).Briefing.Single(b => b.Item.Question?.Key == "suitor:court_t").Answer);   // the refusal said in full (the persona loop, round 3: "Refuse")
+        Assert.EndsWith("Refuse the suit.", CourtProjection.Build(tc2, Content).Briefing.Single(b => b.Item.Question?.Key == "suitor:court_t").Answer);   // the refusal said in full (the persona loop, round 3: "Refuse"), in the head's words and then the act
         Assert.False(tc2.QuestionOf("seat:demand_t")!.Resolved);   // still waiting, and still to be answered
         Assert.Equal(json, tc2.SaveMidYear());
         // the undo's replay: the year as it opened, the same answer given again by the question's key, is the same year

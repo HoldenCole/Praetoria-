@@ -93,7 +93,7 @@ public sealed class AcceptVentureOfferCommand : ICommand
     public void Execute(CommandContext ctx)
     {
         var w = ctx.World; var o = w.Offers.First(x => x.Id == _offerId); var house = w.House(w.Char(ActorId)!.HouseId)!;
-        _ventures.Transfer(w, w.Business(o.BusinessId)!, house, o.Price, "accepts the offer and buys");
+        _ventures.Transfer(w, w.Business(o.BusinessId)!, house, o.Price, "accepted the offer and bought");
     }
 }
 

@@ -332,7 +332,7 @@ public static class CourtshipSystem
 
     /// <summary>Begin a suit. <paramref name="own"/>: the suitor chose for themselves (always so for the player's own character).
     /// Otherwise the head is arranging a match for one of the house, who has a view of it (<see cref="Courtship.Wish"/>).</summary>
-    public static Courtship Begin(World w, Character s, Character t, int favourBonus = 0, bool own = false)
+    public static Courtship Begin(World w, Character s, Character t, int favourBonus = 0, bool own = false, string? said = null)
     {
         int n = w.Counter("courtships") + 1; w.WorldCounters["courtships"] = n;
         bool child = s.Age < Adult || t.Age < Adult; own = own || s.Id == w.ProtagonistId;
@@ -342,10 +342,10 @@ public static class CourtshipSystem
         // leave asked to court is asked no longer once a suit is begun (the Old Lion playthrough, 2026-12-16: the head was asked leave by one
         // already "paying court to someone", and could not grant it)
         if (s.Pursuit is { Request: AmbitionSystem.Love } asked) { asked.Request = ""; asked.RequestArg = ""; s.Flags.Remove(AmbitionSystem.AskingChar); }
-        w.Log(child ? $"{w.House(s.HouseId)?.Name} sounds out {w.House(t.HouseId)?.Name} about promising {s.Name} to {t.Name}."
+        w.Log(said ?? (child ? $"{w.House(s.HouseId)?.Name} sounded out {w.House(t.HouseId)?.Name} about promising {s.Name} to {t.Name}."
             : s.Id == w.ProtagonistId ? $"{s.Name} began to pay court to {t.Name} of {w.House(t.HouseId)?.Name}."
             : own ? $"{s.Name} had begun, of {Pronoun.His(s)} own accord, to pay court to {t.Name} of {w.House(t.HouseId)?.Name}."
-            : $"{w.House(s.HouseId)?.Name} looked to arrange a match between {s.Name} and {t.Name} of {w.House(t.HouseId)?.Name}.");
+            : $"{w.House(s.HouseId)?.Name} looked to arrange a match between {s.Name} and {t.Name} of {w.House(t.HouseId)?.Name}."));
         return c;
     }
 
@@ -825,7 +825,13 @@ public static class CourtshipSystem
         if (t != null) Refused(w, c.SuitorId, t); else w.WorldCounters[RefusedKey(c.SuitorId, c.TargetId)] = Math.Max(1, w.Turn);
         RegardBook.Move(w, Head(w, s?.HouseId ?? ""), Head(w, t?.HouseId ?? ""), -8, RegardBook.Courtship, RegardBook.Refused);   // noted as a suit turned down (B-18)
         if (t != null && c.Favour >= LoveAt) { Sour(w, t, Head(w, t.HouseId), -15); Mark(w, SuitRefusedFlag); }
-        w.Log($"{HouseSaid(w.House(t?.HouseId ?? ""))} declined {s?.Name}'s suit for {t?.Name}.{(c.Favour >= LoveAt ? $" {t?.Name} had wanted it." : "")}");
+        // how it was taken, and by whom (the owner's playtest of 2026-12-17: the refusal was a line and nothing after it)
+        var sh = w.House(s?.HouseId ?? ""); string sFirst = s?.Name.Split(' ')[0] ?? "The suitor", tFirst = t?.Name.Split(' ')[0] ?? "";
+        uint h = 2166136261; foreach (char ch in c.SuitorId + ":" + c.TargetId + ":refused:" + w.Turn) h = (h ^ ch) * 16777619;
+        string after = t != null && TimesRefused(w, c.SuitorId, t.Id) >= RefusedTimes ? $" It was the second time of asking. {sFirst} would not ask a third."
+            : h % 2 == 0 ? $" {(sh != null ? HouseSaid(sh) : sFirst)} took the answer home, and did not forget it."
+            : $" {sFirst} bowed, and went, and said nothing about it to anyone who might repeat it.";
+        w.Log($"{HouseSaid(w.House(t?.HouseId ?? ""))} declined {s?.Name}'s suit for {t?.Name}.{after}{(c.Favour >= LoveAt && tFirst.Length > 0 ? $" {tFirst} had wanted it, and said so." : "")}");
     }
 
     public static string? ElopeRefusal(World w, Courtship? c)

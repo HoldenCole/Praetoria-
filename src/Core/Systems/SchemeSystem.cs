@@ -451,7 +451,9 @@ public static class SchemeSystem
                 if (oh != null) LegitimacyBook.Move(w, oh, -ExposeLegitimacy, LegitimacyBook.Scandal, $"Its agents exposed in the Senate by {w.House(me.HouseId)?.Name}");
                 w.WorldCounters[ExposedKey(f.OwnerHouseId)] = w.Turn + ExposeYears;
                 RegardBook.Move(w, owner.Id, me.Id, -TracedRegard / 2, RegardBook.Scheme, owner.Id, Cap($"You exposed {Pronoun.His(owner)} agents in the Senate, in year {w.Turn}."));
-                w.Log($"{me.Name} named {owner.Name}'s agents before the Senate.");
+                w.Log(Presentation.FaceCast.Hash(f.Id + ":expose") % 2 == 0
+                    ? $"{me.Name} named {owner.Name}'s agents before the Senate, with the witness standing below the rostrum. {oh?.Name ?? "Their house"} lost face, and its motions found the benches cold."
+                    : $"{me.Name} laid {owner.Name}'s agents before the Senate, confession and all, and let {oh?.Name ?? "their house"} answer for them. Nobody on the benches took its part.");
                 w.Tell("good", $"You named {owner.Name}'s agents before the Senate. {oh?.Name ?? "The house"} loses {ExposeLegitimacy} legitimacy, and the chamber leans away from its motions until the end of year {w.Turn + ExposeYears}", "person:" + owner.Id, owner.Id);
                 break;
             case Buy:
@@ -459,16 +461,20 @@ public static class SchemeSystem
                 w.WorldCounters[BoughtKey(owner.Id)] = w.Turn + BoughtYears;
                 bool struck = f.DeedId.Length > 0 && !LadderSystem.UnderCharge(w, f.DeedId) && w.OfficeRecord.RemoveAll(d => d.Id == f.DeedId) > 0;
                 w.Schemes.RemoveAll(s => s.OwnerId == owner.Id && w.Char(s.TargetId)?.HouseId == me.HouseId && !s.Held);
+                // the quiet answer is written too, as quiet (the owner's playtest of 2026-12-17: paid, and the chronicle said nothing)
+                w.Log($"{me.Name} paid the one of {owner.Name}'s agents who had talked, and nothing more was said of it on either side{(struck ? ". What they had dug up went with them" : "")}.");
                 w.Tell("good", $"The witness is paid, {Money.Credits(BuyCredits)}, and nothing is said{(struck ? ": what they dug up is off the record" : "")}. {owner.Name} sets no agents on your house until the end of year {w.Turn + BoughtYears}", "person:" + owner.Id, owner.Id);
                 break;
             case InKind:
                 pools.Agents -= AgentCost;
                 Start(w, me, owner, KindOf(f));
+                w.Log($"{me.Name} answered {owner.Name}'s agents with agents of {Pronoun.His(me)} own.");
                 w.Tell("info", $"Your agents are set on {owner.Name}: {Name(KindOf(f)).ToLowerInvariant()}, {In100(Works(w, KindOf(f), me, owner))} that it works and {In100(TracedAll(w, KindOf(f), me, owner))} that it is traced to you", "person:" + owner.Id, owner.Id);
                 break;
             case Known:
                 RegardBook.Move(w, owner.Id, me.Id, KnownRegard, RegardBook.Scheme, owner.Id, Cap($"You let {Pronoun.Him(owner)} know you knew of {Pronoun.His(owner)} agents, in year {w.Turn}."));
                 w.WorldCounters[KnownKey(f.OwnerHouseId, me.HouseId)] = w.Turn + KnownYears;
+                w.Log($"{me.Name} let {owner.Name} know that {Pronoun.His(owner)} agents had been found, and said nothing more. It was meant to be heard, and it was.");
                 w.Tell("info", $"{owner.Name} knows you know. {Pronoun.HeCap(owner)} {Pronoun.Verb(owner, "think", "thinks")} {-KnownRegard} worse of you for it, and until the end of year {w.Turn + KnownYears} the next scheme of {oh?.Name ?? "the house"} against yours is {KnownFound} in 100 likelier found each year", "person:" + owner.Id, owner.Id);
                 break;
         }

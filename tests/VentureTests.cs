@@ -159,12 +159,12 @@ public class VentureTests
         w.House("vega")!.Treasury.Credits = 300; int corwinBefore = w.House("corwin")!.Treasury.Credits;
         Assert.True(ex.TryExecute(new BuyVentureCommand("self", "c", vs), Ctx(w)));
         Assert.Equal("vega", theirs.OwnerId); Assert.Equal(300 - ask, w.House("vega")!.Treasury.Credits); Assert.Equal(corwinBefore + ask, w.House("corwin")!.Treasury.Credits);
-        Assert.True(w.HasFlag(VentureSystem.BoughtFlag)); Assert.Equal(1, w.Counter(VentureSystem.SoldCounter)); Assert.Contains(w.History, h => h.Text.Contains("House Vega buys the c from House Corwin"));
+        Assert.True(w.HasFlag(VentureSystem.BoughtFlag)); Assert.Equal(1, w.Counter(VentureSystem.SoldCounter)); Assert.Contains(w.History, h => h.Text.Contains("House Vega bought the c from House Corwin"));
         // you sell it on to Aurelian at Aurelian's bid — but it works Corwin's world, and Corwin matches the price first
         int bid = vs.Bid(w, "aurelian", theirs); Assert.True(bid > 0);
         Assert.Equal("corwin", vs.FirstRefuser(w, theirs, "aurelian", bid)!.Id);
         Assert.True(ex.TryExecute(new SellVentureCommand("self", "c", "aurelian", vs), Ctx(w)));
-        Assert.Equal("corwin", theirs.OwnerId); Assert.Equal(300 - ask + bid, w.House("vega")!.Treasury.Credits); Assert.Contains(w.History, h => h.Text.Contains("takes up its first refusal"));
+        Assert.Equal("corwin", theirs.OwnerId); Assert.Equal(300 - ask + bid, w.House("vega")!.Treasury.Credits); Assert.Contains(w.History, h => h.Text.Contains("took up its first refusal"));
         // a company on your own world: no one has first refusal, and the open market breaks it up for four-fifths
         var mine = Put(w, "m", "vega", "trading_company", "tessaly"); int market = vs.MarketPrice(w, mine); int credits = w.House("vega")!.Treasury.Credits;
         Assert.Null(vs.FirstRefuser(w, mine, null, market));

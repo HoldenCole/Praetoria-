@@ -121,13 +121,13 @@ public sealed partial class NationSystem
     /// ambitious, ruthless or proud; and in either case only while the war is not being lost.</summary>
     private static bool Peace(World w, Nation n, NationDef d, string? mine)
     {
-        if (w.Counter(ComeHomeKey(n)) > 0) { MakePeace(w, n, d, $"{w.House(n.WarOf)?.Name ?? "The last of its fleets"} comes home"); return true; }
+        if (w.Counter(ComeHomeKey(n)) > 0) { MakePeace(w, n, d, $"{w.House(n.WarOf)?.Name ?? "The last of its fleets"} came home"); return true; }
         if (n.Defied)
         {
             var dh = w.House(n.WarOf); int since = w.Counter(DefiedSinceKey(n.WarOf));
             bool spent = dh == null || !w.OfTheReach(dh.Id) || !w.Fleets.Values.Any(f => f.OwnerId == dh.Id && !f.IsAway && f.Strength >= 2);
             bool home = dh != null && dh.Id == mine ? w.HasFlag(PeaceObeyFlag) : n.ScoreNation > n.ScoreReach || w.Turn - since >= DefyYears;
-            if (spent || home) { Bump(w, CameHomeCounter, n); MakePeace(w, n, d, spent ? $"{dh?.Name ?? "The house that fought on"} has nothing left to fight it with" : $"{dh!.Name} comes home at last"); return true; }
+            if (spent || home) { Bump(w, CameHomeCounter, n); MakePeace(w, n, d, spent ? $"{dh?.Name ?? "The house that fought on"} had nothing left to fight it with" : $"{dh!.Name} came home at last"); return true; }
             Defiance(w, dh!, yearly: true);
             return false;
         }

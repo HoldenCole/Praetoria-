@@ -311,11 +311,12 @@ public sealed class AmbitionSystem
     /// <summary>Grant or refuse what one of the house has asked for.</summary>
     public void Answer(World w, Character head, Character who, bool grant, CommandExecutor executor, CommandContext ctx, bool said = false)
     {
-        var u = who.Pursuit!; var house = w.House(head.HouseId)!; string asked = u.Request; who.Flags.Remove(AskingChar);
+        var u = who.Pursuit!; var house = w.House(head.HouseId)!; string asked = u.Request, arg = u.RequestArg; who.Flags.Remove(AskingChar);
         if (!grant)
         {
+            if (!said) w.Log(NoSaid(w, head, who, asked, arg, house));   // said before the request is cleared: it names what was asked
             u.Request = ""; u.RequestArg = ""; u.Refused++; Regard(w, who, head, asked == Heir ? -15 : -8); Mark(w, RefusedFlag);
-            if (!said) w.Log($"{head.Name} told {who.Name} no."); return;
+            return;
         }
         switch (asked)
         {
@@ -327,7 +328,10 @@ public sealed class AmbitionSystem
                 ServiceSystem.Leave(w, who, $"{who.Name} was given the command of {fleet.Name}, of {house.Name}");
                 foreach (var other in w.Fleets.Values.Where(x => x.AdmiralId == who.Id)) other.AdmiralId = "";
                 fleet.AdmiralId = who.Id; if (old != null && old.Id != head.Id) Regard(w, old, head, -10);
-                w.Log($"{head.Name} gave {who.Name} the command of {Counted.Mid(fleet.Name)}{(old != null ? $", over {old.Name}" : "")}."); break;
+                // the one relieved is said as relieved, and the head who gives up a command of their own is not "over" themselves
+                w.Log(old == null ? $"{head.Name} gave {who.Name} the command of {Counted.Mid(fleet.Name)}, which had wanted a commander."
+                    : old.Id == head.Id ? $"{head.Name} gave up the command of {Counted.Mid(fleet.Name)} to {who.Name}."
+                    : $"{head.Name} gave {who.Name} the command of {Counted.Mid(fleet.Name)}, over {old.Name}. {First(old)} came ashore, and took it badly."); break;
             case Stake:
                 int sum = int.Parse(u.RequestArg);
                 if (!Found(w, house, who, executor, ctx, fromPurse: false)) { w.Log($"{who.Name} could find nothing worth founding with the stake; it stayed in the treasury."); u.Request = ""; u.RequestArg = ""; return; }
@@ -335,16 +339,19 @@ public sealed class AmbitionSystem
             case Word:
                 ctx.PoolsOf(head.Id).Spend(new Dictionary<string, int> { [Pool.Influence] = WordInfluence });
                 who.CareerRank = Math.Min(who.CareerRank + 1, _careers.ById(who.CareerTrack)?.MaxRank ?? who.CareerRank + 1);
-                w.Log($"{head.Name} spoke for {who.Name}, who was {_careers.RankName(who.CareerTrack, who.CareerRank, w.Era) ?? "promoted"} now."); break;
+                w.Log(_careers.RankName(who.CareerTrack, who.CareerRank, w.Era) is { Length: > 0 } made ? $"{who.Name} was made {made} on {head.Name}'s word."
+                    : $"{head.Name} spoke for {who.Name}, and {First(who)} was promoted."); break;
             case Heir:
                 NameHeir(w, head, who); break;
             case Season:
                 ctx.PoolsOf(head.Id).Spend(new Dictionary<string, int> { [Pool.Influence] = SeasonInfluence });
                 if (w.MarriageOf(who.Id) is { } season) season.Warmth = Math.Min(100, season.Warmth + SeasonWarmth);
-                w.Log($"{head.Name} kept a season at home with {who.Name}, away from the Senate."); break;
+                w.Log($"{head.Name} kept a season at home with {who.Name}, away from the Senate. It did the marriage good."); break;
             case Love:
                 // the suit is their own, begun with the head's leave: the one they love is warmer to it for that (docs/ALIVE_PLAN.md, item 1)
-                if (w.Char(u.RequestArg) is { } beloved) CourtshipSystem.Begin(w, who, beloved, favourBonus: LoveLeave, own: true);
+                // said as leave given, not as a suit begun "of their own accord" (the head has just given it)
+                if (w.Char(u.RequestArg) is { } beloved) CourtshipSystem.Begin(w, who, beloved, favourBonus: LoveLeave, own: true,
+                    said: $"{head.Name} gave {who.Name} leave to court {beloved.Name}{(w.House(beloved.HouseId) is { } bh ? " of " + bh.Name : "")}. {First(who)} lost no time.");
                 break;
         }
         u.Request = ""; u.RequestArg = ""; u.Helped++; Regard(w, who, head, GrantRegard);
@@ -441,10 +448,62 @@ public sealed class AmbitionSystem
     /// <summary>Say no, and that the answer stands: for <paramref name="years"/> years, or for good when it is 0.</summary>
     public void RefuseFor(World w, Character head, Character who, int years, CommandExecutor executor, CommandContext ctx)
     {
+        string on = who.Pursuit is { Request.Length: > 0 } u ? " on " + AskedFor(w, who, u.Request, u.RequestArg) : "";
         Answer(w, head, who, false, executor, ctx, said: true);   // the no is said once, with how long it stands (not "told Dorn no" and then again)
         w.WorldCounters[HushKey(who.Id)] = years > 0 ? w.Turn + years : int.MaxValue;
         if (years <= 0) Regard(w, who, head, -NeverRegard);
-        w.Log(years > 0 ? $"{head.Name} told {who.Name} no, and not to ask again for {Counted.Years(years)}." : $"{head.Name} told {who.Name} no, and never to ask again.");
+        w.Log(years > 0 ? $"{head.Name} told {who.Name} no{on}, and to ask for nothing more for {Counted.Years(years)}. {First(who)} said that {Pronoun.He(who)} would not."
+            : $"{head.Name} told {who.Name} no{on}, and never to ask for anything again. {First(who)} took it without a word.");
+    }
+
+    // ---------------- the no and the not-yet, said for what they were (the owner's playtest of 2026-12-17: "Kessa Vane told Dorn no.") ----------------
+
+    /// <summary>What one of the house asked for, for the chronicle: "the command of The Lion's Fleet", "a stake of 1,200 credits",
+    /// "the succession".</summary>
+    public static string AskedFor(World w, Character who, string request, string arg) => request switch
+    {
+        Command => "the command of " + (w.Fleets.TryGetValue(arg, out var f) ? Counted.Mid(f.Name) : "a fleet"),
+        Stake => "a stake of " + (int.TryParse(arg, out int s) ? Money.Credits(s) : arg + " credits"),
+        Word => $"a word for {Pronoun.His(who)} promotion" + (WordTo(arg) is { } to ? " to " + to.name : ""),
+        Heir => "the succession",
+        Season => "a season at home",
+        Love => w.Char(arg) is { } t ? "leave to court " + t.Name : "leave to court",
+        _ => "what " + Pronoun.He(who) + " had asked",
+    };
+    private static string First(Character c) => c.Name.Split(' ')[0];
+    private static uint Telling(string s) { uint h = 2166136261; foreach (char c in s) h = (h ^ c) * 16777619; return h; }
+
+    /// <summary>A plain no, for the chronicle: what was refused, and how it was taken, in one of two tellings for some.</summary>
+    private string NoSaid(World w, Character head, Character who, string asked, string arg, House house)
+    {
+        bool two = Telling(who.Id + ":no:" + w.Turn) % 2 == 0; string first = First(who), his = Pronoun.His(who);
+        switch (asked)
+        {
+            case Command:
+                string n = w.Fleets.TryGetValue(arg, out var f) ? Counted.Mid(f.Name) : "the fleet";
+                return two ? $"{head.Name} would not give {who.Name} the command of {n}. {first} went back to {his} duties, and did not raise it again that year."
+                    : $"{head.Name} kept the command of {n} where it was, and told {who.Name} so plainly. {first} took it without a word, which was worse.";
+            case Stake:
+                string sum = int.TryParse(arg, out int s) ? Money.Credits(s) : "the stake";
+                return two ? $"{head.Name} would not stake {who.Name} to found a venture, and the {sum} stayed in the treasury. {first} put the figures away, and kept them."
+                    : $"{head.Name} read {who.Name}'s sums, and would not put {sum} of the house's money to them. {first} took the papers back without a word.";
+            case Word:
+                string now = _careers.RankName(who.CareerTrack, who.CareerRank, w.Era) ?? "";
+                return two && now.Length > 0 ? $"{head.Name} would not speak for {who.Name}'s promotion. {first} stayed {Counted.A(now)}, and knew whose silence it was."
+                    : $"{head.Name} would not put {Pronoun.His(head)} name to a letter for {who.Name}. {first} heard it out, and went back to the work.";
+            case Heir:
+                var lawful = DynastySystem.FindHeir(w, head);
+                return lawful?.Id == who.Id ? $"{head.Name} would not set {Pronoun.His(head)} hand to {who.Name}'s place in the line. {first} stood first by the law all the same, and knew it was not by choice."
+                    : lawful != null ? $"{head.Name} would not name {who.Name} heir to {house.Name} over {lawful.Name}. {first} left the room without a word."
+                    : $"{head.Name} would not name {who.Name} heir to {house.Name}. {first} left the room without a word.";
+            case Love:
+                string tn = w.Char(arg) is { } t ? t.Name + (w.House(t.HouseId) is { } th ? " of " + th.Name : "") : "the one " + Pronoun.He(who) + " loved";
+                return $"{head.Name} refused {who.Name} leave to court {tn}. {first} did not argue, and did not forget it.";
+            case Season:
+                return $"{head.Name} would not keep a season at home with {who.Name}. The work came first that year, and {first} said no more about it.";
+            default:
+                return $"{head.Name} told {who.Name} no.";
+        }
     }
     /// <summary>Lift a standing no: they may ask again when they next would.</summary>
     public static string? HearRefusal(World w, Character? head, Character? who) =>
@@ -461,7 +520,7 @@ public sealed class AmbitionSystem
     public static void Defer(World w, Character head, Character who)
     {
         var u = who.Pursuit!; u.Deferred = true; u.RequestSince = w.Turn; Regard(w, who, head, -DeferRegard);
-        w.Log($"{head.Name} told {who.Name} not yet. {who.Name} would ask again.");
+        w.Log($"{head.Name} told {who.Name} not yet, on {AskedFor(w, who, u.Request, u.RequestArg)}, and the request stood. {First(who)} would want a yes or a no the next time.");
     }
     /// <summary>How much nearer each year in command brings one who wants a command: three years of holding it, and it is theirs.</summary>
     public const int HeldYearly = 34;

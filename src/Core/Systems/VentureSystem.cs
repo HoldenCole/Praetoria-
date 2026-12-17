@@ -245,7 +245,7 @@ public sealed class VentureSystem
     public void SellToMarket(World w, Business b)
     {
         var from = w.House(b.OwnerId)!; int price = MarketPrice(w, b);
-        if (FirstRefuser(w, b, null, price) is { } holder) { Transfer(w, b, holder, price, "takes up its first refusal and buys"); return; }
+        if (FirstRefuser(w, b, null, price) is { } holder) { Transfer(w, b, holder, price, "took up its first refusal and bought"); return; }
         from.Treasury.Credits += price; Proceeds(w, b, from, price); w.Businesses.Remove(b.Id);
         foreach (var o in w.Offers.Where(o => o.BusinessId == b.Id).ToList()) w.Offers.Remove(o);
         w.WorldCounters[SoldCounter] = w.Counter(SoldCounter) + 1;
@@ -256,9 +256,9 @@ public sealed class VentureSystem
     public bool SellTo(World w, Business b, string buyerId)
     {
         var buyer = w.House(buyerId); int price = Bid(w, buyerId, b); if (buyer == null || price <= 0) return false;
-        if (FirstRefuser(w, b, buyerId, price) is { } holder) { Transfer(w, b, holder, price, "takes up its first refusal and buys"); if (b.OwnerId != buyerId && w.House(buyerId)?.Id == w.Protagonist?.HouseId) w.WorldFlags.Add(RefusedFirstFlag); return true; }
+        if (FirstRefuser(w, b, buyerId, price) is { } holder) { Transfer(w, b, holder, price, "took up its first refusal and bought"); if (b.OwnerId != buyerId && w.House(buyerId)?.Id == w.Protagonist?.HouseId) w.WorldFlags.Add(RefusedFirstFlag); return true; }
         var seller = HeadOfHouse(w, b.OwnerId); var buyerHead = HeadOfHouse(w, buyerId);
-        Transfer(w, b, buyer, price, "buys");
+        Transfer(w, b, buyer, price, "bought");
         /* a house that is sold what it bid for remembers who sold it: the venture goes on whole in its hands, where the open market would have broken it up */
         if (seller != null && buyerHead != null && seller.Id != buyerHead.Id) { RegardBook.Move(w, buyerHead.Id, seller.Id, PrivateSaleRegard, RegardBook.Venture); }
         return true;
@@ -280,8 +280,8 @@ public sealed class VentureSystem
             w.Log($"{buyer.Name} offered {Money.Credits(price)} for the {b.Name}; it worked a world of {w.House(mine)?.Name}, which had a year to match it.");
             return false;
         }
-        if (FirstRefuser(w, b, buyerId, price) is { } holder) { Transfer(w, b, holder, price, "takes up its first refusal and buys"); if (buyerId == w.Protagonist?.HouseId) w.WorldFlags.Add(RefusedFirstFlag); return true; }
-        Transfer(w, b, buyer, price, "buys"); return true;
+        if (FirstRefuser(w, b, buyerId, price) is { } holder) { Transfer(w, b, holder, price, "took up its first refusal and bought"); if (buyerId == w.Protagonist?.HouseId) w.WorldFlags.Add(RefusedFirstFlag); return true; }
+        Transfer(w, b, buyer, price, "bought"); return true;
     }
 
     /// <summary>A steward parts with a venture: the player is offered it first (a year to answer) when they hold the world it works or
@@ -301,7 +301,7 @@ public sealed class VentureSystem
             return;
         }
         var best = Bidders(w, b, except: mine?.Id).FirstOrDefault();
-        if (best.house != null) Transfer(w, b, best.house, best.bid, "buys"); else SellToMarket(w, b);
+        if (best.house != null) Transfer(w, b, best.house, best.bid, "bought"); else SellToMarket(w, b);
     }
 
     /// <summary>What a venture would earn a different owner: the charter and the holder's war differ by who holds the paper.</summary>

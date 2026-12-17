@@ -39,6 +39,19 @@ public sealed class HouseholdCommand : ICommand
         return no ?? (ctx.PoolsOf(ActorId).Short(Cost(_what)));
     }
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    /// <summary>One turned away at the door, for the chronicle (the owner's playtest of 2026-12-17: "had no place for her in the household",
+    /// and nothing of who she was or how she took it): a ward sent home to the house that asked, one who asked for a place gone to look elsewhere.</summary>
+    private string Turned(World w, Character head, House house)
+    {
+        var who = w.Char(_personId); if (who == null) return $"{head.Name} had no place in the household for the one who asked.";
+        bool ward = house.Petitions.FirstOrDefault(p => p.PersonId == _personId)?.As == HouseholdSystem.Ward;
+        string first = who.Name.Split(' ')[0], from = w.House(who.HouseId)?.Name ?? "";
+        uint h = 2166136261; foreach (char ch in who.Id + ":turned:" + w.Turn) h = (h ^ ch) * 16777619;
+        return ward
+            ? $"{head.Name} would not take {who.Name} as a ward{(from.Length > 0 ? $", and wrote to {from} to say so" : "")}. {first} went home with the letter."
+            : h % 2 == 0 ? $"{head.Name} had no place in the household for {who.Name}. {first} took it with good grace, and went to try another door."
+            : $"{head.Name} turned {who.Name} away from the door, as kindly as it could be done. {first} did not ask twice.";
+    }
     public void Execute(CommandContext ctx)
     {
         var w = ctx.World; var head = w.Char(ActorId)!; var house = w.House(head.HouseId)!; ctx.PoolsOf(ActorId).Spend(Cost(_what));
@@ -47,10 +60,10 @@ public sealed class HouseholdCommand : ICommand
             case TakeIn: HouseholdSystem.TakeIn(w, head, w.Char(_personId)!, _kind); break;
             case Adopt: HouseholdSystem.Adopt(w, head, w.Char(_personId)!); break;
             case Release: HouseholdSystem.Release(w, head, w.Char(_personId)!); break;
-            case Decline: house.Petitions.RemoveAll(p => p.PersonId == _personId); w.Log($"{head.Name} had no place for {w.Char(_personId)?.Name} in the household."); break;
+            case Decline: w.Log(Turned(w, head, house)); house.Petitions.RemoveAll(p => p.PersonId == _personId); break;
             case DeclineTen or DeclineNever:
-                house.Petitions.RemoveAll(p => p.PersonId == _personId); HouseholdSystem.ShutDoor(w, house, _what == DeclineTen ? HouseholdSystem.DoorShutYears : 0);
-                w.Log($"{head.Name} had no place for {w.Char(_personId)?.Name} in the household, and would hear nobody else ask {(_what == DeclineTen ? $"for {HouseholdSystem.DoorShutYears} years" : "again")}."); break;
+                w.Log($"{Turned(w, head, house)} The door was shut behind {Pronoun.Him(w.Char(_personId)!)}: nobody else was to ask {(_what == DeclineTen ? $"for {HouseholdSystem.DoorShutYears} years" : "again")}.");
+                house.Petitions.RemoveAll(p => p.PersonId == _personId); HouseholdSystem.ShutDoor(w, house, _what == DeclineTen ? HouseholdSystem.DoorShutYears : 0); break;
             case OpenDoor: w.WorldCounters.Remove(HouseholdSystem.DoorShutKey(house.Id)); w.Log($"{head.Name} would hear those who ask for a place in the household again."); break;
         }
     }
