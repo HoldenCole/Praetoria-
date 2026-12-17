@@ -1269,7 +1269,7 @@ A beaten fleet, or one that withdrew, falls back to the nearest port of its own 
 it) in another system (`FleetSystem.Retreat`, `FriendlyHouses`), and the map and its card show it moving. The result names the port,
 how far and when it comes there: "Withdrew to Anvil's Rest, one jump; there in the spring" (`BattleRecord.FellBackTo`, `FellBackPlace`,
 `FellBackJumps`, `FellBackWhen`; `BattleProse.FallBack`). Where no such port is within reach but the house holds a world where it
-fought, the fleet shelters under its guns and says why ("no other port of yours or your friends' was within reach": `Sheltered`);
+fought, the fleet shelters under its guns and says why ("no other port of yours or your friends' was near enough": `Sheltered`);
 only a fleet with neither scatters. "No port to run to" over its own seat is gone.
 
 ### The battle to look at

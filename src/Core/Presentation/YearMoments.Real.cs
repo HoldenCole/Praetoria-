@@ -222,6 +222,8 @@ public static partial class YearMoments
             _ => "",
         };
         if (def.Rank && content.Titles.ById(m.TitleId) is { } rank) return $"{def.Name}: {target}, to {rank.NameIn(w.Era)}";
+        // a commission says to what office (the Academy playthrough of 2026-12-17: the whip bought a vote for “Commission: House Ferro”)
+        if (def.Office && content.Offices.Def(m.OfficeId) is { } office) return $"{def.Name}: {target}, to the office of {office.Name}";
         return target.Length > 0 ? $"{def.Name}: {target}" : def.Name;
     }
 

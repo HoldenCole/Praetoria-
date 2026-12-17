@@ -896,7 +896,7 @@ public sealed partial class FleetSystem
         int plunder = NationSystem.BattleOnMap(w, winner, loser, sys, loserLosses + scattered);
         if (scattered > 0) notes.Add($"{Nm(loser)} had no port to run to: the {Counted.Hulls(scattered)} left to it scattered and {(scattered == 1 ? "was" : "were")} lost");
         if (back.To.Length > 0) notes.Add($"{Nm(loser)} fell back to {back.Place}, {Counted.Jumps(back.Jumps)}: there in {back.When}");
-        else if (back.Shelter.Length > 0) notes.Add($"{Nm(loser)} sheltered under the guns of {back.Shelter}: no other port of its own was within reach");
+        else if (back.Shelter.Length > 0) notes.Add($"{Nm(loser)} sheltered under the guns of {back.Shelter}: no other port of its own was near enough");
         if (drewOff && scattered > 0)
         {
             drewOff = false;   // what it kept was lost after all: a defeat
@@ -916,7 +916,9 @@ public sealed partial class FleetSystem
         // one count of hulls lost on every screen: sunk in the rounds and scattered after, said the same way (the war gamer's W-3)
         w.Log(rec.DrewOff(loser)
             // each name once before the count, and no verb after a name that may be plural ("The Vashti Khanates defeats"; round 3)
-            ? $"Battle of {sys}: {Nm(loser)} drew off from {Nm(winner)} in round {b.Rounds.Count}, {(loser == attacker ? "having attacked" : "having been attacked")}, with nothing lost. Hulls lost: {Nm(winner)} {rec.LostSays(winner)}."
+            // the side that held the field lost nothing either, or says what it lost ("Hulls lost: House Corwin no hull", the Academy playthrough)
+            ? $"Battle of {sys}: {Nm(loser)} drew off from {Nm(winner)} in round {b.Rounds.Count}, {(loser == attacker ? "having attacked" : "having been attacked")}, with nothing lost. "
+              + (rec.LostBy(winner) == 0 ? "Neither side lost a hull." : $"{Nm(winner)} lost {rec.LostSays(winner)}.")
             : $"Battle of {sys}: a victory for {Nm(winner)}, {(winner == attacker ? "attacking" : "holding")}, over {Nm(loser)}, {(loser == attacker ? "attacking" : "holding")}. Hulls lost: {Nm(attacker)} {rec.LostSays(attacker)}, {Nm(defender)} {rec.LostSays(defender)}.");
         w.Log(RoundsSaid(w, b));   // the chronicle names both houses: it is written in the third person (round 3)
         w.Battles.Add(rec);
@@ -992,24 +994,31 @@ public sealed partial class FleetSystem
     }
     public static string RoundsSaid(string place, string attacker, string defender, IReadOnlyList<BattleRound> rounds, string withdrew)
     {
-        var parts = rounds.Select(r => $"{r.N}: {Counted.Whose(attacker)} {Played(r.AttackerTactic)} against {Counted.Whose(defender)} {Played(r.DefenderTactic)}, hulls lost {attacker} {r.AttackerLost}, {defender} {r.DefenderLost}" + (r.Fell.Length > 0 ? ". " + r.Fell.TrimEnd('.') : ""));
+        var parts = rounds.Select(r => $"{r.N}: {Counted.Whose(attacker)} {Played(r.AttackerTactic)} against {Counted.Whose(defender)} {Played(r.DefenderTactic)}, {RoundLost(attacker, r.AttackerLost, defender, r.DefenderLost)}" + (r.Fell.Length > 0 ? ". " + r.Fell.TrimEnd('.') : ""));
         string end = withdrew == "attacker" ? $" {attacker} withdrew." : withdrew == "defender" ? $" {defender} withdrew." : "";
         return $"The rounds at {place}. " + string.Join(". ", parts) + "." + end;
     }
+    /// <summary>A round's losses in words, not a table ("hulls lost House Corwin 0, House Vega 0", the Academy playthrough of 2026-12-17):
+    /// "and no hull lost", "and House Vega lost 1 hull", "and you lost 1 hull and they 2".</summary>
+    public static string RoundLost(string a, int aLost, string b, int bLost) =>
+        aLost == 0 && bLost == 0 ? "and no hull lost"
+        : bLost == 0 ? $"and {a} lost {Counted.Hulls(aLost)}"
+        : aLost == 0 ? $"and {b} lost {Counted.Hulls(bLost)}"
+        : $"and {a} lost {Counted.Hulls(aLost)} and {b} {bLost}";
     /// <summary>A tactic as played, in a line of the chronicle: "your press", "their boarders".</summary>
     public static string Played(string tactic) => tactic switch
     {
         BattleTactics.Boarding => "boarders", BattleTactics.Withdraw => "withdrawal", BattleTactics.Torpedoes => "torpedoes",
         _ => BattleTactics.Card(tactic).Name.ToLowerInvariant(),
     };
-    /// <summary>The rounds told from one side: "1: your skirmish against their line, hulls lost: yours 0, theirs 1".</summary>
+    /// <summary>The rounds told from one side: "1: your skirmish against their line, and they lost 1 hull".</summary>
     public static string RoundsSaidFrom(string place, bool viewerAttacks, IReadOnlyList<BattleRound> rounds, string withdrew)
     {
         var parts = rounds.Select(r =>
         {
             string mine = viewerAttacks ? r.AttackerTactic : r.DefenderTactic, theirs = viewerAttacks ? r.DefenderTactic : r.AttackerTactic;
             int lostMine = viewerAttacks ? r.AttackerLost : r.DefenderLost, lostTheirs = viewerAttacks ? r.DefenderLost : r.AttackerLost;
-            return $"{r.N}: your {Played(mine)} against their {Played(theirs)}, hulls lost: yours {lostMine}, theirs {lostTheirs}" + (r.Fell.Length > 0 ? ". " + r.Fell.TrimEnd('.') : "");
+            return $"{r.N}: your {Played(mine)} against their {Played(theirs)}, {RoundLost("you", lostMine, "they", lostTheirs)}" + (r.Fell.Length > 0 ? ". " + r.Fell.TrimEnd('.') : "");
         });
         bool youWithdrew = withdrew.Length > 0 && (withdrew == "attacker") == viewerAttacks;
         string end = withdrew.Length == 0 ? "" : youWithdrew ? " You withdrew." : " They withdrew.";
@@ -1047,7 +1056,7 @@ public sealed partial class FleetSystem
     private void RoundOutcomes(World w, JoinedBattle b, List<Character> winners, List<Character> losers, string winnerHouseId, bool drewOff = false, string victorId = "")
     {
         var fallen = new[] { b.Attacker, b.Defender }.Where(s => s.FallenId.Length > 0).ToDictionary(s => s.FallenId, s => s);
-        foreach (var c in winners.Where(c => c.Alive && !(fallen.TryGetValue(c.Id, out var s) && s.Killed))) Learn(w, c, credited: c.Id == victorId);
+        foreach (var c in winners.Where(c => c.Alive && !(fallen.TryGetValue(c.Id, out var s) && s.Killed))) Learn(w, c, credited: c.Id == victorId, from: drewOff ? "holding the field" : "the victory");
         if (!drewOff)
             foreach (var c in losers.Where(c => c.Alive && !fallen.ContainsKey(c.Id)))
             { c.Stress = Math.Min(100, c.Stress + 6); AmbitionSystem.Setback(w, c, "Lost a battle in command of a fleet."); }

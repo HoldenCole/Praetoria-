@@ -139,7 +139,7 @@ public class R3TruthWordsTests
         Assert.Single(Regex.Matches(said, Regex.Escape(foe.Name)));
         w.Motions.Add(m); NextYear(w);
         var line = Assert.Single(YearInBrief.For(w, Content), l => l.Part == YearInBrief.Votes).Text;
-        Assert.StartsWith($"Commission: {foe.Name}, its own motion: carried 90 to 40.", line);
+        Assert.StartsWith($"Commission: {foe.Name}, to the office of {Content.Offices.Defs.First().Name}, its own motion: carried 90 to 40.", line);
     }
 
     // ---------------- a war lost with nothing lost ----------------

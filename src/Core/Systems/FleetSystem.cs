@@ -1409,13 +1409,15 @@ public sealed partial class FleetSystem
     /// <summary>A victory teaches every admiral of the line that won it; the one who commanded the line (<paramref name="credited"/>) has it to
     /// their name, once: a step toward the next rank, the record of their life, and at the front a point of valour, and after enough the name
     /// of Achilles. An admiral who commanded a squadron under another has learned from it, and no more (the playtest of 2026-12, I33).</summary>
-    private void Learn(World w, Character c, bool credited = true)
+    /// <para>The lesson is from <paramref name="from"/>: a victory, or the field held when the other side drew off (the Academy playthrough of
+    /// 2026-12-17: “learns from the victory” after a battle the chronicle said was drawn off from).</para>
+    private void Learn(World w, Character c, bool credited = true, string from = "the victory")
     {
         // a victory teaches, but only what the commander has it in them to learn (docs/EDUCATION.md): the weaker of the two crafts
         // first, the other if that one is at its ceiling, and nothing once both are
         string skill = c.Skill("tactics") <= c.Skill("gunnery") ? "tactics" : "gunnery", other = skill == "tactics" ? "gunnery" : "tactics";
         if (c.Skill(skill) >= EducationSystem.Ceiling(c, skill)) skill = other;
-        if (c.Skill(skill) < EducationSystem.Ceiling(c, skill)) { c.Skills[skill] = c.Skill(skill) + 1; w.Log($"{c.Name} learns from the victory ({skill} {c.Skill(skill)})."); }
+        if (c.Skill(skill) < EducationSystem.Ceiling(c, skill)) { c.Skills[skill] = c.Skill(skill) + 1; w.Log($"{c.Name} has learned something of {skill} from {from}."); }
         if (!credited) return;
         LadderSystem.WonInCommand(w, c);   // a victory counts toward the next step in the Navy (docs/LADDER.md, "The next step in a service")
         LifeSystem.Note(w, c, "victory", w.Fleets.Values.Where(f => f.CaptainId == c.Id).OrderBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault() is { } ship ? $"Won a battle as captain, in command of {ship.Name}."
@@ -1694,7 +1696,7 @@ public sealed partial class FleetSystem
             if (home != null)
             {
                 f.Orders = "hold";
-                w.Log($"{f.Name} shelters under the guns of {home.Name}: no other port of its own is within reach.");
+                w.Log($"{f.Name} shelters under the guns of {home.Name}: no other port of its own is near enough.");
                 if (said.To.Length == 0 && said.Shelter.Length == 0) said = said with { Shelter = home.Name };
                 continue;
             }

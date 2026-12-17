@@ -128,7 +128,7 @@ public class NavyTests
         Assert.Contains(battle.Notes, n => n.Contains("led by Officer cap (its captain, tactics 1)"));
         Assert.Equal(2, cap.Skill("tactics"));                                        // the weaker of the two crafts first, as for an admiral
         Assert.Contains(cap.Life!.Deeds, d => d.Kind == "victory" && d.Text == "Won a battle as captain, in command of The first.");
-        Assert.Contains(w.History, h => h.Text == "Officer cap learns from the victory (tactics 2).");
+        Assert.Contains(w.History, h => h.Text == "Officer cap has learned something of tactics from the victory.");
     }
 
     [Fact]

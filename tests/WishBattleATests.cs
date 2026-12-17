@@ -350,7 +350,7 @@ public class WishBattleATests
         Assert.Equal(rec.AttackerLost, rec.Rounds.Sum(r => r.AttackerLost) + burning(rec.AttackerId));
         Assert.Equal(rec.DefenderLost, rec.Rounds.Sum(r => r.DefenderLost) + burning(rec.DefenderId));
         var log = w.History.Last(h => h.Text.StartsWith("The rounds at ")).Text;
-        Assert.Contains("1: ", log); Assert.Contains("hulls lost", log); Assert.DoesNotContain("—", log);
+        Assert.Contains("1: ", log); Assert.Matches(@"(no hull lost|lost \d+ hulls?)", log); Assert.DoesNotContain("—", log);
     }
 
     [Fact]

@@ -109,11 +109,15 @@ public class R1BattlesDTests
         var rounds = w.History.Last(h => h.Text.StartsWith("The rounds at " + rec.Place)).Text;
         // the chronicle is third person: the rounds name both houses (round 3); the player's side is told on the battle's own report
         string att = w.House(rec.AttackerId)!.Name, def = w.House(rec.DefenderId)!.Name;
-        Assert.StartsWith($"The rounds at {rec.Place}. 1: {Counted.Whose(att)} ", rounds); Assert.Contains($"hulls lost {att} ", rounds); Assert.Contains($", {def} ", rounds); Assert.DoesNotContain("your", rounds);
+        Assert.StartsWith($"The rounds at {rec.Place}. 1: {Counted.Whose(att)} ", rounds); Assert.Contains($"against {Counted.Whose(def)} ", rounds); Assert.Contains(", and ", rounds); Assert.DoesNotContain("your", rounds);
+        Assert.DoesNotContain("hulls lost", rounds);   // the losses in words, not a table (the Academy playthrough of 2026-12-17)
         // told by hand: "your skirmish against their line", with who withdrew
         var r1 = new BattleRound { N = 1, AttackerTactic = BattleTactics.Line, DefenderTactic = BattleTactics.Skirmish, AttackerLost = 1, DefenderLost = 0 };
-        Assert.Equal("The rounds at Ember Shoal. 1: your skirmish against their line, hulls lost: yours 0, theirs 1. You withdrew.", FleetSystem.RoundsSaidFrom("Ember Shoal", viewerAttacks: false, new[] { r1 }, "defender"));
-        Assert.Equal("The rounds at Ember Shoal. 1: your line against their skirmish, hulls lost: yours 1, theirs 0. They withdrew.", FleetSystem.RoundsSaidFrom("Ember Shoal", viewerAttacks: true, new[] { r1 }, "defender"));
+        Assert.Equal("The rounds at Ember Shoal. 1: your skirmish against their line, and they lost 1 hull. You withdrew.", FleetSystem.RoundsSaidFrom("Ember Shoal", viewerAttacks: false, new[] { r1 }, "defender"));
+        Assert.Equal("The rounds at Ember Shoal. 1: your line against their skirmish, and you lost 1 hull. They withdrew.", FleetSystem.RoundsSaidFrom("Ember Shoal", viewerAttacks: true, new[] { r1 }, "defender"));
+        Assert.Equal("and no hull lost", FleetSystem.RoundLost("House Corwin", 0, "House Vega", 0));
+        Assert.Equal("and House Vega lost 1 hull", FleetSystem.RoundLost("House Corwin", 0, "House Vega", 1));
+        Assert.Equal("and you lost 2 hulls and they 3", FleetSystem.RoundLost("you", 2, "they", 3));
     }
 
     // ---------------- D-05: a withdrawal with nothing lost ----------------
@@ -130,6 +134,9 @@ public class R1BattlesDTests
         Assert.True(w.HasFlag(FleetSystem.WithdrawnFlag)); Assert.False(w.HasFlag("battle_lost"));
         Assert.Equal(lostBefore, w.Counter(FleetSystem.BattlesLostCounter));   // not counted a defeat
         Assert.Contains(w.History, h => h.Text.StartsWith($"Battle of {rec.Place}: {mine.Name} drew off from {foe.Name} in round 1, having ") && h.Text.Contains(", with nothing lost."));   // who attacked said once (round 3)
+        // the side that held the field: what it lost said in words, and no "victory" taught by a battle drawn off from (the Academy playthrough)
+        Assert.Contains(w.History, h => h.Text.StartsWith($"Battle of {rec.Place}: {mine.Name} drew off") && (h.Text.EndsWith("Neither side lost a hull.") || h.Text.Contains($". {foe.Name} lost ")));
+        Assert.DoesNotContain(w.History, h => h.Text.Contains("from the victory") || h.Text.Contains("no hull."));
         w.Turn = rec.Turn;   // the year it is written under opens: the brief says it as it was
         var line = YearInBrief.For(w, Content).Single(l => l.Text.StartsWith($"The battle of {rec.Place}:"));
         Assert.Equal("info", line.Tone); Assert.Contains("you drew off from", line.Text); Assert.Equal(0, line.Grave);
