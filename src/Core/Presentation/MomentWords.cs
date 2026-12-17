@@ -692,7 +692,9 @@ public static class MomentWords
             // Lion playthrough of 2026-12-17: "Bastien Castellan took up Aurel Castellan's quarrel with you", of his own quarrel with Aurel)
             RegardBook.Inherited => w.Char(worst.Detail) is { } old ? (old.HouseId == head.HouseId ? $"{n}'s quarrel with {old.Name} passed to you with the house, and {he} has kept it."
                     : $"{n} took up {old.Name}'s quarrel with you, and has kept it.") : $"{n} took up an old quarrel with you, and has kept it.",
-            RegardBook.Report => $"{n} has not forgotten how you answered a matter between you{when}.",
+            // a trial is said as one (the Imperial Court playthrough, 2026-12-17: "never forgot how you answered a matter between you in year 6")
+            RegardBook.Report => worst.Detail == "the_great_trial" ? $"{n} has not forgotten that you prosecuted {him}{when}."
+                : $"{n} has not forgotten how you answered a matter between you{when}.",
             RegardBook.Start => worst.Detail.Length > 0 ? Named(Reasons.Brief(worst.Detail) + ".", n) : $"{n} has thought ill of you since before your story began.",   // in brief: the whole is the breakdown's (round 4, veteran R2)
             _ => Cap(Reasons.IllOfYou(w, from, head)) + ".",   // the reason in words, not a figure (round 2, B-08); a sentence, so a capital (round 4, the politician, R11: "you crossed Livia Harker on the bench")
         };

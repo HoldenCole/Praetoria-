@@ -257,12 +257,22 @@ public static partial class YearMoments
             {
                 // the reason in words, the biggest the record keeps (round 2, B-08: "the one thing missing is the reason: neither card says I
                 // convicted him twelve years ago")
+                // the deed with the one it was done to: "You prosecuted him in year 6.", never "You prosecuted in year 6.", and not said twice
                 Why = grudge.Length > 0 ? grudge   // said of the dead (DiedGrudge): "never forgot", "was the whip", "wanted"
-                    + (reason.StartsWith("whom you", StringComparison.Ordinal) ? $" {Cap(reason.Replace("whom you", "You"))}." : "")
+                    + (DeedTo(reason, foe) is { Length: > 0 } deed && !grudge.Contains(deed, StringComparison.Ordinal) ? $" {Cap(deed)}." : "")
                     : reason.Length > 0 ? $"{foe.Name}, {reason}, was the worst enemy you had in the Reach." : $"{foe.Name} was the worst enemy you had in the Reach.",
                 Seq = DiedSeq(w, foe),
             });
         }
+    }
+
+    /// <summary>A "whom you" reason as a deed done to them: "whom you convicted in year 8" is "you convicted him in year 8"; "" for any
+    /// other reason.</summary>
+    public static string DeedTo(string reason, Character to)
+    {
+        if (!reason.StartsWith("whom you ", StringComparison.Ordinal)) return "";
+        string rest = reason["whom you ".Length..]; int sp = rest.IndexOf(' ');
+        return sp < 0 ? $"you {rest} {Pronoun.Him(to)}" : $"you {rest[..sp]} {Pronoun.Him(to)}{rest[sp..]}";
     }
 
     /// <summary>Called as anyone dies (LifeSystem.Died): if they were the head's chief enemy, the one living who thought worst of the head

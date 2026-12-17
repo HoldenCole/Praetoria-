@@ -186,6 +186,23 @@ public class PersonaMoneyBTests
         Assert.EndsWith("and 6 manpower for the Convoy Guard it founds", says);   // round 1, J-16: the venture is no longer named as the hired fleets are
     }
 
+    [Fact]
+    public void A_stake_asked_again_is_said_as_asked_again_and_never_in_the_words_of_the_time_before()
+    {
+        // the Imperial Court playthrough, 2026-12-17: "I have done the sums three times" in years 15, 16 and 19
+        var (w, tc, house, me, _) = Start(); tc.BeginTurn();
+        var c = new Character { Id = "b10a", Name = "Test Stake", HouseId = house.Id, Age = 30, Sex = "female", Ambition = "amass_a_fortune", FatherId = me.Sex == "female" ? "" : me.Id, MotherId = me.Sex == "female" ? me.Id : "" };
+        w.Characters[c.Id] = c; house.Members.Add(c.Id);
+        c.Pursuit = new Pursuit { Goal = "amass_a_fortune", Request = AmbitionSystem.Stake, RequestArg = "2000" };
+        string Asks() => Questions.Of(tc, Content).Single(q => q.Key == Questions.Request + ":" + c.Id).Body;
+        string Quote(string body) { int a = body.IndexOf('“'), b = body.LastIndexOf('”'); return body[a..(b + 1)]; }
+        var said = new List<string> { Quote(Asks()) };
+        c.Pursuit.Deferred = true; said.Add(Quote(Asks())); Assert.Contains("You said not yet", said[^1]);
+        for (int i = 1; i <= 3; i++) { c.Pursuit.Deferred = false; c.Pursuit.Refused = i; said.Add(Quote(Asks())); c.Pursuit.Deferred = true; said.Add(Quote(Asks())); }
+        for (int i = 1; i < said.Count; i++) Assert.NotEqual(said[i - 1], said[i]);
+        Assert.DoesNotContain("asked before", said[0]); Assert.DoesNotContain("last time", said[0]);
+    }
+
     // ---------------------------------------------------------------- B11: the Fallen House's promise
 
     [Fact]

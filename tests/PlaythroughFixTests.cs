@@ -323,6 +323,40 @@ public class PlaythroughFixTests
     }
 
     [Fact]
+    public void Traits_asked_in_the_alternative_are_one_need_and_say_what_you_are_once()
+    {
+        // the Imperial Court playthrough, 2026-12-17: "One of: needs one who is Proud (you are ...), or needs one who is Ruthless (you are ...)"
+        var (w, _, _, me, _) = Start(); me.NatureTraits.Clear(); me.NatureTraits.Add("Ambitious"); me.AptitudeTraits.Clear();
+        var ectx = new Praetoria.Core.Events.EvalContext(w, new Praetoria.Core.Events.Binding(me.Id), TestContent.Rng(), Content);
+        var spurn = new Praetoria.Core.Events.Choice { Id = "spurn", Requirements = new Praetoria.Core.Events.ICondition[] { new Praetoria.Core.Events.AnyCondition(new Praetoria.Core.Events.ICondition[] {
+            new Praetoria.Core.Events.TraitCondition("self", "Proud", "nature", true), new Praetoria.Core.Events.TraitCondition("self", "Ruthless", "nature", true) }) } };
+        string lacks = ChoiceStakes.Unmet(spurn, ectx);
+        Assert.StartsWith("Needs one who is Proud or Ruthless (you are Ambitious)", lacks.Length > 0 ? char.ToUpperInvariant(lacks[0]) + lacks[1..] : lacks);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(lacks, "you are"));
+        Assert.DoesNotContain("one of", lacks, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void A_venture_offered_whose_name_says_what_and_where_is_not_said_again()
+    {
+        // the Imperial Court playthrough, 2026-12-17: "offers you Wren Convoy Guard of Lesser Marrow, a convoy guard at Lesser Marrow, for 700 credits"
+        Assert.Equal("the Wren Convoy Guard of Lesser Marrow", Questions.OfferedSaid("Wren Convoy Guard of Lesser Marrow", "Convoy Guard", "Lesser Marrow"));
+        Assert.Equal("Wren Yards, a shipyard at Lesser Marrow,", Questions.OfferedSaid("Wren Yards", "Shipyard", "Lesser Marrow"));
+        Assert.Equal("Wren Convoy Guard, a convoy guard at Ember Shoal,", Questions.OfferedSaid("Wren Convoy Guard", "Convoy Guard", "Ember Shoal"));
+    }
+
+    [Fact]
+    public void The_dead_enemys_reason_names_whom_the_deed_was_done_to_and_says_it_once()
+    {
+        // the Imperial Court playthrough, 2026-12-17: "Claudian Orlov never forgot how you answered a matter between you in year 6. You
+        // prosecuted in year 6."
+        var (w, _, _, _, _) = Start(); var foe = w.LivingCharacters().First(c => c.Id != w.ProtagonistId && Pronoun.Him(c) == "him");
+        Assert.Equal("you prosecuted him in year 6", YearMoments.DeedTo("whom you prosecuted in year 6", foe));
+        Assert.Equal("you convicted him", YearMoments.DeedTo("whom you convicted", foe));
+        Assert.Equal("", YearMoments.DeedTo("who called you a clerk's child", foe));
+    }
+
+    [Fact]
     public void AReportsChoice_SaysWhatItCostsAndWhatItLacks()
     {
         // 8: no cost or effect before choosing, coin taken that was not listed, "requirements not met" with no requirement

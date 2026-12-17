@@ -30,6 +30,7 @@ public static class LifeSystem
     private static readonly string[] TickFlags = { AilingFlag, FrailFlag, IllFlag, OldFriendFlag, OldEnemyFlag, ElderFlag };
     private static readonly string[] DeedFlags = { WoundedNowFlag, FriendDiedFlag, EnemyDiedFlag, FuneralFlag, RetiredNowFlag, ElderPeaceFlag, EnemyInLawFlag, InLawDiedFlag };
 
+    private static readonly HashSet<string> DeathNews = new(StringComparer.Ordinal) { FriendDiedFlag, EnemyDiedFlag, EnemyInLawFlag, InLawDiedFlag };
     private static void Mark(World w, string flag) { w.WorldFlags.Add(flag); w.WorldCounters["mark:" + flag] = w.Turn; }
     /// <summary>How many times this elder has sat these two down: the second time is told as again (docs/EVENTS.md, fewer repeats).</summary>
     public static string SatDownKey(string elderId, string a, string b) => "sat_down:" + elderId + ":" + a + ":" + b;
@@ -288,7 +289,10 @@ public static class LifeSystem
     public static void Tick(World w, Data.ContentDatabase? content = null)
     {
         foreach (var f in TickFlags) w.WorldFlags.Remove(f);
-        foreach (var f in DeedFlags) if (w.WorldFlags.Contains(f) && w.Counter("mark:" + f) < w.Turn - 1) { w.WorldFlags.Remove(f); w.WorldCounters.Remove("mark:" + f); }
+        // news of a death is news for the one year after it, when the year's moments have told it: a report of it two years on brings in
+        // "the notice" of a death the house has long known (the Imperial Court playthrough, 2026-12-17: "The Enemy Is Dead" in year 18, of
+        // an enemy whose death was told in year 16)
+        foreach (var f in DeedFlags) if (w.WorldFlags.Contains(f) && w.Counter("mark:" + f) < w.Turn - (DeathNews.Contains(f) ? 0 : 1)) { w.WorldFlags.Remove(f); w.WorldCounters.Remove("mark:" + f); }
         if (!w.WorldFlags.Contains(EnemyDiedFlag)) w.WorldFlags.RemoveWhere(f => f.StartsWith(EnemyDiedFlag + ":", StringComparison.Ordinal));   // whose death it was goes with the news of it
         if (!w.WorldFlags.Contains(InLawDiedFlag)) w.WorldFlags.RemoveWhere(f => f.StartsWith(InLawDiedFlag + ":", StringComparison.Ordinal));
         if (!w.WorldFlags.Contains(FriendDiedFlag)) w.WorldFlags.RemoveWhere(f => f.StartsWith(FriendDiedFlag + ":", StringComparison.Ordinal));

@@ -794,13 +794,23 @@ public static class Questions
             // a stake and the seat asked for, in their own words too, as every other ask is (the Old Lion playthrough: the asks that were only a line)
             if (u.Request == AmbitionSystem.Stake)
             {
-                uint said = 2166136261; foreach (char ch in c.Id + ":stake:" + w.Turn) said = (said ^ ch) * 16777619;
-                asks = " " + (said % 3) switch
-                {
-                    0 => $"“I have done the sums three times,” {First(c)} says. “They come out the same every time.”",
-                    1 => $"“Every house worth the name was built on something somebody thought foolish,” {First(c)} says.",
-                    _ => $"“Put it in my hands,” {First(c)} says, “and let the books say whether you were right to.”",
-                };
+                // asked again, it is said as asked again, and never in the words of the time before (the Imperial Court playthrough,
+                // 2026-12-17: "I have done the sums three times" in years 15, 16 and 19): each asking moves the words on by one or two
+                uint said = 2166136261; foreach (char ch in c.Id + ":stake") said = (said ^ ch) * 16777619;
+                int asked = u.Refused * 2 + (u.Deferred ? 1 : 0);
+                asks = " " + (u.Deferred ? $"“You said not yet,” {First(c)} says. “It is a year later. Is it yet?”"
+                    : asked == 0 ? ((said + (uint)asked) % 3) switch
+                    {
+                        0 => $"“I have done the sums three times,” {First(c)} says. “They come out the same every time.”",
+                        1 => $"“Every house worth the name was built on something somebody thought foolish,” {First(c)} says.",
+                        _ => $"“Put it in my hands,” {First(c)} says, “and let the books say whether you were right to.”",
+                    }
+                    : ((said + (uint)asked) % 3) switch
+                    {
+                        0 => $"“I have asked before,” {First(c)} says. “I am asking again because the sums have not changed.”",
+                        1 => $"“You said no the last time,” {First(c)} says. “Hear the figures once more, and say it again if you must.”",
+                        _ => $"“I have not stopped thinking about it,” {First(c)} says, “and I do not think you have either.”",
+                    });
             }
             if (heir)
             {
@@ -1025,6 +1035,14 @@ public static class Questions
         });
     }
 
+    /// <summary>A venture offered, named for "offers you ... for 700 credits": "the Wren Convoy Guard of Lesser Marrow" when its name says
+    /// what it is and where, else "Wren Yards, a shipyard at Lesser Marrow," with the comma that closes the aside.</summary>
+    public static string OfferedSaid(string name, string kind, string? place)
+    {
+        bool says = name.Contains(kind, StringComparison.OrdinalIgnoreCase) && (place == null || name.Contains(place, StringComparison.Ordinal));
+        return says ? (name.StartsWith("The ", StringComparison.Ordinal) ? name : "the " + name) : $"{name}, {Article(kind)}{(place != null ? " at " + place : "")},";
+    }
+
     // ---------------- a venture offered ----------------
     private static void Ventures(World w, TurnController tc, ContentDatabase content, CommandContext ctx, Character me, House house, List<Question> list)
     {
@@ -1039,7 +1057,9 @@ public static class Questions
             list.Add(new Question
             {
                 Key = Venture + ":" + o.Id, Kind = Venture, Title = "A Venture Offered", Scene = "market", Due = w.Turn,
-                Body = $"{from?.Name ?? "A house"} offers you {b.Name}, {Article(kind)}{(w.Galaxy?.System(b.SystemId)?.Name is { } sys ? " at " + sys : "")}, for {Money.Credits(o.Price)}. {Cap(o.Reason)}.",
+                // a venture whose name says what it is and where is not said again (the Imperial Court playthrough, 2026-12-17: "Wren Convoy
+                // Guard of Lesser Marrow, a convoy guard at Lesser Marrow")
+                Body = $"{from?.Name ?? "A house"} offers you {OfferedSaid(b.Name, kind, w.Galaxy?.System(b.SystemId)?.Name)} for {Money.Credits(o.Price)}. {Cap(o.Reason)}.",
                 Facts = perYear >= 0 ? $"A year of what it yields is worth about {Money.Credits(perYear)} at today's prices, after its keep and the charter. What it yields is goods, not coin."
                     : $"A year of it costs about {Money.Credits(-perYear)} more than what it yields is worth at today's prices, after its keep and the charter. What it yields is goods, not coin.",
                 Lapse = "Left unanswered by the end of the year, the offer lapses.",

@@ -315,6 +315,15 @@ public static class ChoiceStakes
         switch (c)
         {
             case AllCondition all: return string.Join("; ", all.Of.Where(x => met || x.Evaluate(ctx) != want).Select(x => Say(x, ctx, want, met)).Where(x => x.Length > 0));
+            // traits asked of one person, any of them: one sentence, and what you are said once (the Imperial Court playthrough, 2026-12-17:
+            // "One of: needs one who is Proud (you are Ambitious, Honourable and an Orator), or needs one who is Ruthless (you are ...)")
+            case AnyCondition any when want && any.Of.Count > 1 && any.Of.All(x => x is TraitCondition { Present: true }) && any.Of.Cast<TraitCondition>().Select(t => t.Role).Distinct().Count() == 1:
+            {
+                var ts = any.Of.Cast<TraitCondition>().ToList(); var who = ctx.Actor(ts[0].Role);
+                var words = ts.Select(t => TraitWord(ctx, t.Trait)).Distinct().ToList();
+                string yours = who != null && who.Id == ctx.World.ProtagonistId ? Traits(ctx, who) : "";
+                return "needs one who is " + (words.Count == 1 ? words[0] : string.Join(", ", words.Take(words.Count - 1)) + " or " + words[^1]) + (yours.Length > 0 ? $" (you are {yours})" : "");
+            }
             case AnyCondition any: return want ? "one of: " + string.Join(", or ", any.Of.Select(x => Say(x, ctx, true)).Where(x => x.Length > 0)) : string.Join("; ", any.Of.Where(x => x.Evaluate(ctx)).Select(x => Say(x, ctx, false)).Where(x => x.Length > 0));
             case NotCondition not: return Say(not.Of, ctx, !want, met);
             case SkillCondition s: { var a = ctx.Actor(s.Role); return want ? $"needs {s.Skill.Replace('_', ' ')} {Op(s.Op)} {s.Value} ({Who(ctx, s.Role)} {(a == null ? "have none" : "have " + a.Skill(s.Skill))})" : $"not for one with {s.Skill.Replace('_', ' ')} {Op(s.Op)} {s.Value}"; }

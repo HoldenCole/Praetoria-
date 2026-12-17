@@ -483,7 +483,7 @@
     {
       "id": "the_reach_pays_tribute",
       "title": "The Reach Pays Tribute",
-      "body": "The war beyond the rim is lost. They hold nothing of the Reach's to keep, so the peace is paid for instead: tribute, every year for ten years, out of the purse of the house that holds the capital. The first barge went this morning. “While it is paid, they neither raid nor strike,” the chair's treasurer tells the Senate, reading from the treaty. “A war voted on them ends the payments.” Nobody in the chamber looks up.",
+      "body": "The war beyond the rim is lost. They hold nothing of the Reach's to keep, so the peace is paid for instead: tribute, every year for ten years, out of the purse of the house that holds the capital. The first barge went this morning. “While it is paid, they neither raid nor strike,” that house's treasurer tells the Senate, reading from the treaty. “A war voted on them ends the payments.” Nobody in the chamber looks up.",
       "choices": {
         "call_it_what_it_is": "Have the sum read out in the Senate at every session until it stops.",
         "pay_and_rebuild": "Pay, and spend the ten years building a fleet that wins the next."
