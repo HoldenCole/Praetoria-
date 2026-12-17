@@ -747,7 +747,7 @@ public static class Questions
             var prospect = sys.StakeOpening(w, c, ctx) is { } open ? VentureProspect.Of(tc, content, house, open.def, open.systemId) : null;
             // a venture whose earnings move with war and peace says so, or a year of war reads as its every year (the Imperial Court playthrough:
             // an Insurance House that "would earn nothing a year and never pay back", in a year of war, when peace pays it 400 a year more)
-            string swing = sys.StakeOpening(w, c, ctx) is { } swung ? CourtProjection.SwingOf(swung.def).Replace(" · ", "; ") : "";
+            string swing = sys.StakeOpening(w, c, ctx) is { } swung ? CourtProjection.SwingSaid(swung.def) : "";
             string founds = prospect != null ? $" It founds {prospect.Says}.{(swing.Length > 0 ? $" What it earns moves with the times: {swing}." : "")}" : "";
             // the word asked for, said for what it is: the rank it would make them, in their own service, and in their own words, by the
             // year (round 4, the family player, R10: "asks you to speak for his promotion" a dozen times, never saying to what)

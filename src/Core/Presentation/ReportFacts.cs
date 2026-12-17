@@ -160,7 +160,7 @@ public static class ReportFacts
             return floated.Count == 0 ? "" : "Floated: " + string.Join("; ", floated.Select(co => $"{co.Name}, of {Nm(co.ControllerId)}")) + ". Its shares are under Exchange.";
         }
         if (flags.Contains(EducationSystem.MasteryFlag) && w.Protagonist is { } head)
-            return Said(t => t.StartsWith(head.Name + " is ", StringComparison.Ordinal) && t.Contains(" now (", StringComparison.Ordinal)) ?? "";
+            return Said(t => t.StartsWith(head.Name + " is ", StringComparison.Ordinal) && t.Contains(" now, at ", StringComparison.Ordinal)) ?? "";
         return "";
     }
 

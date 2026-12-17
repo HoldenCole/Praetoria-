@@ -324,14 +324,14 @@ public class R4EventsAuditTests
         var w = New(); var kin = w.Characters["corvin_castellan"]; Assert.Equal(w.Protagonist!.HouseId, kin.HouseId);
         string skill = EducationSystem.All.First(s => EducationSystem.Ceiling(kin, s) >= 6);
         kin.Skills.Clear(); kin.Skills[skill] = 5; kin.Age = 64;
-        int Said() => w.History.Count(h => h.Text == $"{kin.Name} is {EducationSystem.LevelName(6)} in {skill} now (6).");
+        int Said() => w.History.Count(h => h.Text == $"{kin.Name} is {EducationSystem.LevelName(6)} in {skill} now, at 6 of 10.");
         Assert.True(EducationSystem.Step(w, kin, skill)); Assert.Equal(1, Said());
         new DynastySystem().Tick(w, new SplitMix64Rng(1));                       // 65: the sharpest skill dulls
         Assert.True(kin.Alive); Assert.Equal(5, kin.Skill(skill));
         Assert.True(EducationSystem.Step(w, kin, skill)); Assert.Equal(6, kin.Skill(skill));
         Assert.Equal(1, Said());                                                  // won back: not news
         Assert.True(EducationSystem.Step(w, kin, skill) || EducationSystem.Ceiling(kin, skill) < 7);
-        if (kin.Skill(skill) == 7) Assert.Contains(w.History, h => h.Text == $"{kin.Name} is {EducationSystem.LevelName(7)} in {skill} now (7).");   // a new level is
+        if (kin.Skill(skill) == 7) Assert.Contains(w.History, h => h.Text == $"{kin.Name} is {EducationSystem.LevelName(7)} in {skill} now, at 7 of 10.");   // a new level is
 
         // the head's mastery is marked once for each level, not again when it is won back
         var p = w.Protagonist!; string own = EducationSystem.All.First(s => EducationSystem.Ceiling(p, s) >= 5);

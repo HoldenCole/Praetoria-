@@ -169,7 +169,7 @@ public class R4NumbersPolTests
     public void A_stakes_payback_is_of_the_ventures_whole_cost()
     {
         var p = new VentureProspect("Skimmer Fleet", "The Spire", 330, 330, 13) { CostExact = 4300 };
-        Assert.Equal("a Skimmer Fleet at The Spire, which would earn +330 a year at the price your house would get and pay back its whole cost of 4,300 credits in 13 years", p.Says);
+        Assert.Equal("a Skimmer Fleet at The Spire, which would earn 330 credits a year at the price your house would get and pay back its whole cost of 4,300 credits in 13 years", p.Says);
     }
 
     // ---------------- the Senate's sums and the pools ----------------
@@ -295,6 +295,11 @@ public class R4NumbersPolTests
         Assert.Equal("−100 a level for each war being fought; +300 a level while there is no war",
             CourtProjection.SwingOf(Content.Businesses.Def("insurance_house")!).Replace(" · ", "; "));
         Assert.Contains("What it earns moves with the times: {swing}.", File.ReadAllText(Path.Combine(Root, "..", "src", "Core", "Presentation", "Questions.cs")));
+        // and in the report's own words, not the table's cells (the Old Lion playthrough of 2026-12-17: "+200 a level for each war being fought")
+        Assert.Equal("100 credits less a year at each level for every war being fought, and 300 credits more a year at each level while there is no war",
+            CourtProjection.SwingSaid(Content.Businesses.Def("insurance_house")!));
+        Assert.Equal("an Insurance House at Lesser Marrow, which would lose 50 credits a year at the price your house would get (120 at the market's) and never pay back at these prices",
+            new VentureProspect("Insurance House", "Lesser Marrow", -50, 120, int.MaxValue).Says);
     }
 
     [Fact]

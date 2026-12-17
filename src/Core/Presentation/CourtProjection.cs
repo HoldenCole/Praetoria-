@@ -776,6 +776,17 @@ public static class CourtProjection
         if (def.SpikeCredits > 0) parts.Add($"{Money.Signed(def.SpikeCredits)} a level for each good whose price is spiking");
         return string.Join(" · ", parts);
     }
+    /// <summary>How a venture's earnings move with war and peace, in a sentence's words, not the table's signed cells ("+200 a level for each
+    /// war being fought", the Old Lion playthrough of 2026-12-17): "200 credits more a year at each level for every war being fought".</summary>
+    public static string SwingSaid(BusinessDef def)
+    {
+        static string By(int c) => $"{Money.Show(Math.Abs(c))} credits {(c > 0 ? "more" : "less")} a year at each level";
+        var parts = new List<string>();
+        if (def.WarCredits != 0) parts.Add($"{By(def.WarCredits)} for every war being fought");
+        if (def.PeaceCredits > 0) parts.Add($"{By(def.PeaceCredits)} while there is no war");
+        if (def.SpikeCredits > 0) parts.Add($"{By(def.SpikeCredits)} for every good whose price is spiking");
+        return parts.Count <= 1 ? string.Join("", parts) : string.Join(", ", parts.Take(parts.Count - 1)) + ", and " + parts[^1];
+    }
     /// <summary>What an empty bundle says: a word, never a dash standing for nothing (the owner's style, docs/VISUAL_SYSTEM.md rule 9).</summary>
     public const string Nothing = "nothing";
     /// <summary>A bundle in words ("1,200 credits, 3 materials"), or <see cref="Nothing"/> when it holds nothing.</summary>

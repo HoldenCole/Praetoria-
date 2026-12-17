@@ -125,7 +125,7 @@ public static class EducationSystem
     {
         var p = w.Protagonist; bool ours = p != null && c.HouseId == p.HouseId;
         bool first = FirstHad(w, c, skill, level);
-        if (ours && level >= 3 && first) w.Log($"{c.Name} is {LevelName(level)} in {skill} now ({level}).");
+        if (ours && level >= 3 && first) w.Log($"{c.Name} is {LevelName(level)} in {skill} now, at {level} of {Max}.");   // the figure said as one, not "(5)" (the Old Lion playthrough of 2026-12-17)
         if (p != null && c.Id == p.Id && (level is 5 or 7 or 9) && first) Mark(w, MasteryFlag);
         if (ours && c.Age < Adult && level >= ProdigyAt && c.Flags.Add(ProdigyChar)) Mark(w, ProdigyFlag);
         if (level >= EarnAptitudeAt && c.AptitudeTraits.Count < 3)

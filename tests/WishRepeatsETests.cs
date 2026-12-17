@@ -369,6 +369,6 @@ public class WishRepeatsETests
         var co = w.Companies.FirstOrDefault(c => c.ControllerId.Length > 0 && c.ControllerId != mine.Id);
         if (co != null) { co.LastFloat = w.Turn; Assert.Contains($"{co.Name}, of {w.House(co.ControllerId)!.Name}", Facts(w, "a_rival_lists")); }
         // a skill mastered: which, and how far
-        string line = $"{me.Name} is skilled in tactics now (7)."; w.Log(line); Assert.Equal(line, Facts(w, "the_work_of_years"));
+        string line = $"{me.Name} is skilled in tactics now, at 7 of 10."; w.Log(line); Assert.Equal(line, Facts(w, "the_work_of_years"));
     }
 }
