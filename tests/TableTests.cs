@@ -274,6 +274,7 @@ public class TableTests
         w.Wars.Add(new War { HouseA = me.HouseId, HouseB = home.Id, Since = w.Turn });   // the war on the spouse's family waits a year
         DynastySystem.Die(w, child.Id);
         var reports = tc.BeginTurn();
+        Assert.Contains(reports, r => r.Fired.Def.Id == Praetoria.Core.Events.EventEngine.FuneralReport);   // and the burial beside it, the same year (the Old Lion playthrough of 2026-12-17)
         var scene = Table(reports, "the_empty_chair");
         Assert.NotNull(scene);
         Assert.Equal(spouse.Id, scene!.Fired.Binding.All["speaker"]);
@@ -324,7 +325,7 @@ public class TableTests
         Assert.DoesNotContain(TableSystem.Scenes(w), s => s.Flag == TableSystem.Warm && s.SpeakerId == kin.Id);
         // the spouse's grievance, while the house makes war on the spouse's family, is that war by name
         var head = w.Protagonist!; var (spouse, home) = Spouse(w, head);
-        RegardBook.Move(w, spouse, head, -30, RegardBook.Kin, "the war with " + home.Name);
+        RegardBook.Move(w, spouse, head, -80, RegardBook.Kin, "the war with " + home.Name);   // the spouse's largest grievance (the start's head lives on now: DynastySystem.OpeningSpared)
         Assert.Equal("the war with " + home.Name, TableSystem.Why(w, spouse.Id, head.Id, true));
     }
 

@@ -305,6 +305,8 @@ public sealed class TurnController
         DynastySystem.MarkRanks(World);   // how long each has held the rank they hold, before the year's reports are chosen
         AmbitionSystem.Outgrow(World, _content.Careers);   // and what each wants, where they have outgrown it: no Admiral still wants to earn a command (docs/AMBITIONS.md)
         AmbitionSystem.RichAgain(World);   // and no one of the house still wants to see it rich again once it is (docs/AMBITIONS.md, "Outgrown")
+        AmbitionSystem.HeirGone(World);   // and an heir named who died as the year turned is named no longer, nor read out as named
+        AmbitionSystem.LoveGone(World);   // and leave to court one who has wed since is asked no longer
         _senate.OpenYear(World);   // the forecast of each motion to be counted this year, as the year opens: the count is set against it (C-02)
         VoteMarks.Leanings(World, _senate, World.Protagonist?.HouseId);   // who leans which way on the player's motion as the year opens, so a report that says so is right (docs/events/votes.md, "Promises")
         VoteMarks.Refresh(World, World.Protagonist?.HouseId);   // and the bargains and favours as they stand after the year's turn: a war or blood since the session closes a bargain with that house
@@ -338,13 +340,17 @@ public sealed class TurnController
             // the household at your table: one of those closest to the head comes to the head about what the year did to them, ahead of
             // the year's other reports (TableSystem; docs/ALIVE_PLAN.md, item 1)
             TableSystem.Drift(World); TableSystem.DatePromises(World);
-            foreach (var scene in TableSystem.Scenes(World))
+            // a burial of the nearest waiting comes first (EventEngine.BurialWaiting): only a scene about a death comes beside it, and does not
+            // take its place, so the one who mourns at the table and the steward with the arrangements come the same year
+            bool burial = EventEngine.BurialWaiting(World);
+            foreach (var scene in TableSystem.Scenes(World).Where(s => !burial || s.DeadId.Length > 0))
             {
                 TableSystem.Raise(World, scene);
                 var heard = Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { scene.Flag }, _briefing.Select(b => b.Fired.Def.Id));
                 TableSystem.Lower(World, scene);
                 if (heard == null) continue;
                 _briefing.Add(new BriefingItem(heard)); TableSystem.Heard(World, scene); World.WorldCounters[Director.LullCounter] = 0;
+                if (burial) told++;
                 break;
             }
             int left = _briefingBudget - _briefing.Count + told;

@@ -388,6 +388,32 @@ public sealed class AmbitionSystem
         if (head == null || w.House(head.HouseId) is null) return null;
         var first = DynastySystem.FindHeir(w, head); return first != null && first.Id != who.Id ? first : null;
     }
+    /// <summary>As the year's reports are drawn: a named heir who has died since is named no longer, and the news of naming them goes with
+    /// them, so The Heir Is Named is not read out for an heir already buried (the Old Lion playthrough of 2026-12-17: Bastien was named in
+    /// year III, died of a fever that winter, and the advocate's wax was "still warm" in year IV). RNG-free.</summary>
+    public static void HeirGone(World w)
+    {
+        if (w.Protagonist is not { } p || w.House(p.HouseId) is not { } house) return;
+        if (house.NamedHeirId.Length > 0 && (w.Char(house.NamedHeirId) is not { Alive: true } nh || nh.HouseId != house.Id || nh.Id == p.Id)) house.NamedHeirId = "";
+        if (house.NamedHeirId.Length == 0 && w.WorldFlags.Remove(HeirNamedFlag)) w.WorldCounters.Remove("mark:" + HeirNamedFlag);
+    }
+    /// <summary>As the year's reports are drawn: leave to court someone asked for, where the match is barred since (the one they love has wed
+    /// another, or a war or blood stands between the houses), is asked no longer, and the chronicle says why (the Old Lion playthrough of
+    /// 2026-12-17: Helene asked leave to court Marcus Graves, he married in the meantime, and the card's "Grant it" stood locked as "already
+    /// wed"). RNG-free.</summary>
+    public static void LoveGone(World w)
+    {
+        if (w.Protagonist is not { } p) return;
+        foreach (var c in w.LivingCharacters().Where(c => c.HouseId == p.HouseId && c.Pursuit is { Request: Love }).OrderBy(c => c.Id, StringComparer.Ordinal).ToList())
+        {
+            var u = c.Pursuit!; var t = w.Char(u.RequestArg);
+            if (t != null && CourtshipSystem.Bar(w, c, t) == null) continue;
+            u.Request = ""; u.RequestArg = ""; c.Flags.Remove(AskingChar);
+            if (t is not { Alive: true }) w.Log($"{c.Name} no longer asks leave to court {t?.Name ?? "anyone"}: {(t != null ? $"{Pronoun.He(t)} is dead" : "there is nobody to court")}.");
+            else if (DynastySystem.Spouse(w, t) is { } wed && wed.Id != c.Id) w.Log($"{c.Name} no longer asks leave to court {t.Name}, who has married {wed.Name}.");
+            else w.Log($"{c.Name} no longer asks leave to court {t.Name}: {CourtshipSystem.Bar(w, c, t)}.");
+        }
+    }
     public static void NameHeir(World w, Character head, Character? who)
     {
         var house = w.House(head.HouseId)!;

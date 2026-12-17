@@ -221,7 +221,7 @@ public static partial class LadderSystem
     public static List<string> OpenMatters(World w, House a, House b) => Fitting(w, a, b).Where(m => Fresh(w, a.Id, b.Id, m)).ToList();
     /// <summary>How the law stands on a ground for the house that would bring it, in words.</summary>
     public static string LawOn(Ground g, string houseId) =>
-        (g.Weight == Plain ? "The law, read plainly, is " : g.Weight == Arguable ? "The law is arguable, and leans " : "The law is doubtful. If anything it leans ") + (g.RightId == houseId ? "with you" : "against you") + ".";
+        (g.Weight == Plain ? "The law, read plainly, is " : g.Weight == Arguable ? "The law is arguable, and leans " : "The law is doubtful, and if it leans at all it leans ") + (g.RightId == houseId ? "with you" : "against you") + ".";
 
     /// <summary>The praetor who would hear a suit between two houses: one of neither house, the one with the fewest suits waiting,
     /// then the longest sitting.</summary>

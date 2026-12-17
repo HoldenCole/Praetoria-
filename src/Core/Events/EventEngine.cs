@@ -93,13 +93,24 @@ public sealed class EventEngine
     {
         if (world.Protagonist is not { } head) return false;
         foreach (var id in binding.BoundCharIds)
-        {
-            if (world.Char(id) is not { Alive: false } dead || !world.Funerals.Any(f => f.PersonId == dead.Id && f.Turn >= world.Turn - 2)) continue;
-            if (world.Successions.Any(r => r.DeceasedId == dead.Id && r.HeirId == head.Id)) return true;
-            if (Presentation.YearMoments.Tie(world, head, dead) is "your father" or "your mother" or "your wife" or "your husband" or "your son" or "your daughter" or "your brother" or "your sister") return true;
-        }
+            if (world.Char(id) is { Alive: false } dead && world.Funerals.Any(f => f.PersonId == dead.Id && f.Turn >= world.Turn - 2) && Nearest(world, head, dead)) return true;
         return false;
     }
+    /// <summary>The head before, or one of the head's nearest: a parent, a spouse, a child, a brother or a sister.</summary>
+    private static bool Nearest(World world, Character head, Character dead) =>
+        world.Successions.Any(r => r.DeceasedId == dead.Id && r.HeirId == head.Id)
+        || Presentation.YearMoments.Tie(world, head, dead) is "your father" or "your mother" or "your wife" or "your husband" or "your son" or "your daughter" or "your brother" or "your sister";
+
+    /// <summary>Whether the burial of one of the head's nearest, or of the head before, is still to be told: buried this year or the two before,
+    /// not yet mourned, and the funeral the news of the year or the last. The household at your table waits a year behind it, so the year's
+    /// one report is the steward with the arrangements half made (the Old Lion playthrough of 2026-12-17: the old head died in year I, his
+    /// widow-in-law's scene took year II's report, and he was buried in year III). Without the dice: the year's draws stay as they were.</summary>
+    public static bool BurialWaiting(World world) =>
+        world.Protagonist is { } head && world.WorldFlags.Contains(Systems.LifeSystem.FuneralFlag)
+        && world.Funerals.Any(f => f.Turn >= world.Turn - 2 && world.Char(f.PersonId) is { Alive: false } dead && !dead.Flags.Contains(Presentation.YearMoments.Mourned) && Nearest(world, head, dead)
+            && !(world.WorldCounters.TryGetValue(Director.LastFiredCounter(FuneralReport), out int told) && told > f.Turn));   // a burial drawn since the death is told, answered or not
+    /// <summary>The report of a burial in the house: A Death in the House.</summary>
+    public const string FuneralReport = "a_death_in_the_house";
 
     /// <summary>Whether a report is an envoy of the enemy's waiting on the head's answer to a peace: one that sues, or the victor's terms.</summary>
     private static bool Envoy(EventDef def) => def.Id is Presentation.ReportFacts.EnvoyReport or Presentation.ReportFacts.VictorReport;

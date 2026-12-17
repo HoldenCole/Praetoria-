@@ -279,7 +279,7 @@ public sealed class DynastySystem
             // health bears on it (docs/LIFE.md): the hale outlive their years, the frail do not, and the young die only of what ails them
             double chance = c.Age >= MortalityAge ? DeathProbability(c.Age) * LifeSystem.DeathFactor(c) : LifeSystem.EarlyDeath(c);
             if (chance <= 0) continue;   // young and well ⇒ no roll, no RNG
-            if (rng.NextDouble() < chance && !TutorialSystem.Spared(world, c))   // (the tutorial's head is spared: docs/TUTORIAL.md; the dice are thrown all the same)
+            if (rng.NextDouble() < chance && !TutorialSystem.Spared(world, c) && !OpeningSpared(world, c))   // (the tutorial's head is spared, and a start's first head in its first years: docs/TUTORIAL.md; the dice are thrown all the same)
                 Die(world, id, NaturalCause(c, world.Turn));
         }
     }
@@ -296,6 +296,14 @@ public sealed class DynastySystem
         if (c.Age >= MortalityAge) return Illnesses[Hash(c.Id + ":ill:" + turn) % (uint)Illnesses.Length];
         return c.Sex == "female" ? "of what ailed her" : c.Sex == "male" ? "of what ailed him" : "of what ailed them";
     }
+
+    /// <summary>The years a start's own head is spared a death of age: the start is about them, and a story that loses its first head in its
+    /// first year is not told (the Old Lion playthrough of 2026-12-17: Duke Aurel, sixty-eight, died as year I turned, before his brother,
+    /// his heir's petition or the court of rivals had come to anything). Death by a deed, a battle or an assassin is not spared.</summary>
+    public const int OpeningYears = 3;
+    /// <summary>Whether <paramref name="c"/> is the start's own head, still the head, within <see cref="OpeningYears"/> of a game begun (a world
+    /// at year nought is no game yet).</summary>
+    public static bool OpeningSpared(World w, Character c) => c.Id == w.ProtagonistId && w.Turn is >= 1 and <= OpeningYears && w.Successions.Count == 0 && !w.InAcademy;
 
     /// <summary>Per-turn natural-death chance, 0 at <see cref="MortalityAge"/> rising to 1 by
     /// <see cref="MaxAge"/> (quadratic, so middle age is survivable and extreme age is not).</summary>

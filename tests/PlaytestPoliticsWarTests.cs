@@ -392,7 +392,7 @@ public class PlaytestPoliticsWarTests
         var odd = Suit(w, mine, them, LadderSystem.Arguable, rightIsMine: false, stake: 15);
         Assert.Contains("700 credits now and the suit is withdrawn: about half of the 1,500 credits a ruling on the law would cost", LadderSystem.TermsSays(w, odd, mine.Id));   // I23
         var doubtful = Suit(w, mine, them, LadderSystem.Doubtful, rightIsMine: true, stake: 5);
-        Assert.Equal($"So a praetor who goes by it brings the two houses to terms: {them.Name} pays you 200 credits, about half of the 500 credits.", LadderSystem.RuledSays(w, doubtful, mine.Id));   // I6
+        Assert.Equal($"A praetor who goes by it gives neither house the whole, and splits it: {them.Name} pays you 200 credits, about half of the 500 credits.", LadderSystem.RuledSays(w, doubtful, mine.Id));   // I6
     }
 
     [Fact]

@@ -618,7 +618,9 @@ line in the year in brief. Now, as each year opens, the game looks at what the y
 born to the house (the spouse, and those taken in), and to the head's own grown children, and when it touched one of them, that one
 comes to the head about it (`TableSystem`; the scenes in content/events/table.json). One scene a year at most, drawn ahead of the
 year's other reports, each with three answers, and the answer remembered: it moves the speaker's regard of the head, and the hardest
-of them are written into the speaker's life.
+of them are written into the speaker's life. A burial of one of the head's nearest, or of the head before, still to be told comes first:
+that year only a scene about a death comes to the table, beside the burial and not in its place, and the rest wait a year (the Old Lion
+playthrough of 2026-12-17: the old head was buried two years after his death, behind his daughter-in-law's scene).
 
 - **Your war, my family.** The house is at war with the house the speaker was born to. Promise that their family will lose nothing it
   cannot win back; tell them the house comes first; or ask them to write home to its head (a point of influence, and that head thinks

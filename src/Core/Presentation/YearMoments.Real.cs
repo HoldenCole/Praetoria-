@@ -138,11 +138,11 @@ public static partial class YearMoments
             string stood = withYou.Count == 0 ? "Nobody of weight voted with you." : withYou.Count == 1 ? $"{withYou[0].Name} voted with you, and nobody else of weight."
                 : $"{withYou[0].Name} and {withYou[1].Name} voted with you{(withYou.Count > 2 ? $", and {Counted.Of(withYou.Count - 2, "house")} more" : "")}.";
             list.Add(new Moment(Act, "against:" + m.Id, ActCarried, "The Senate", censure ? "The Senate censures your house" : $"The Senate carries {Counted.Lower(def.Name)} against your house",
-                $"{title}: carried {m.ForWeight} to {m.AgainstWeight}, moved by {by}.{costs}", "Bear it", "columns",
+                $"{title}: carried {m.ForWeight} to {m.AgainstWeight}, moved by {by}.", "Bear it", "columns",
                 lead, around, mover?.Id ?? "",
                 house.Id, YearInBrief.Senate, "warn", $"{title}, moved by {by} against your house: carried {m.ForWeight} to {m.AgainstWeight}.", "senate:chamber")
             {
-                Why = senate.Describe(w, m) + " " + stood,
+                Why = senate.Describe(w, m) + " " + stood + costs,   // what it costs is in the card's words, not under its "i" (the New Man playthrough of 2026-12-17)
                 CloseFrom = MomentWords.ActPool(m.Kind),
                 Figures = Figs(("for", m.ForWeight.ToString()), ("against", m.AgainstWeight.ToString())),
             });

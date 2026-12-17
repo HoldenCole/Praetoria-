@@ -35,7 +35,7 @@ public static partial class LadderSystem
     public static string LawFor(World w, OfficeBusiness b, string houseId, bool chronicle = false)
     {
         string name = w.House(houseId)?.Name ?? "the house";
-        string law = (WeightOf(b) == Plain ? "The law, read plainly, is " : WeightOf(b) == Arguable ? "The law is arguable, and leans " : "The law is doubtful. If anything it leans ") + (b.RightId == houseId ? "with " : "against ") + (chronicle ? name : "you") + ".";
+        string law = (WeightOf(b) == Plain ? "The law, read plainly, is " : WeightOf(b) == Arguable ? "The law is arguable, and leans " : "The law is doubtful, and if it leans at all it leans ") + (b.RightId == houseId ? "with " : "against ") + (chronicle ? name : "you") + ".";
         if (WeightOf(b) != Doubtful || b.RightId == houseId || !Pleads(w, b, houseId)) return law;
         // whoever pleads it, one of the house or an advocate hired, with witnesses gathered counted (round 3)
         var adv = PleaderSent(w, b, houseId); int ours = SuitPleading(w, b, houseId), theirs = Craft(Advocate(w, OtherIn(b, houseId)));
@@ -214,10 +214,11 @@ public static partial class LadderSystem
         var other = w.House(OtherIn(b, houseId)); string name = other?.Name ?? "the other house"; int stake = StakeOf(b); bool turns = PleaderTurns(w, b, houseId);
         // where the law is doubtful a praetor who goes by it brings the houses to terms, and half moves, not the whole (the playtest of
         // 2026-12, politician I6: "100 in 100 that it goes your way ... pays you 500", and then terms, 200); it follows the law's own line, which
-        // has said the law is doubtful, so it says "So" and not that again (the playthrough: "The law is doubtful" twice in one card)
+        // has said the law is doubtful, so it does not say that again (the playthrough: "The law is doubtful" twice in one card), nor lean on a bare
+        // "So" (the New Man playthrough of 2026-12-17)
         string half = HalfSays(b) + " credits";   // "500 credits, half of the 1,000 credits"
         if (WeightOf(b) == Doubtful)
-            return $"So a praetor who goes by it brings the two houses to terms: " + (b.RightId != houseId && !turns ? $"you pay {name} {half}." : $"{name} pays you {half}{(turns ? ", with the law turned" : "")}.");
+            return $"A praetor who goes by it gives neither house the whole, and splits it: " + (b.RightId != houseId && !turns ? $"you pay {name} {half}." : $"{name} pays you {half}{(turns ? ", with the law turned" : "")}.");
         if (b.RightId != houseId && !turns) return $"If the praetor rules on the law, you pay {name} {Money.Credits(stake)}.";
         return (turns ? "With the law turned, if the praetor rules on it, " : "If the praetor rules on the law, ")   // the pleader is named in the sentence before it (round 3)
             + $"{name} pays you {Money.Credits(stake)}" + (other != null && other.Treasury.Credits < stake ? $", or what its treasury holds then: it holds {Money.HeldCredits(other.Treasury)} now." : ".");

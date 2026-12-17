@@ -65,10 +65,11 @@ public static class SlightSystem
         .ThenByDescending(s => s.Turn).ThenBy(s => s.ById, StringComparer.Ordinal).ThenBy(s => s.ToId, StringComparer.Ordinal).ToList();
 
     /// <summary>Whether a slight goes by unasked because the last from the same one to the same one, within <see cref="RestYears"/> years, was
-    /// let go or left unanswered (the persona loop, round 5: the same rival's slight was a question nine years running). One answered asks again:
-    /// a feud goes on as long as both keep it up.</summary>
+    /// let go, answered with a gift, or left unanswered (the persona loop, round 5: the same rival's slight was a question nine years running;
+    /// the Old Lion playthrough of 2026-12-17: Livia Harker's five slights in thirteen years, two of them after a handsome gift "as if nothing
+    /// had happened"). One answered in kind or before the Senate asks again: a feud goes on as long as both keep it up.</summary>
     public static bool Resting(World w, SlightDealt s) => w.SlightsDealt.Any(o => o != s && o.ById == s.ById && o.ToId == s.ToId && o.Turn < s.Turn
-        && o.Turn >= s.Turn - RestYears && (o.Answer is Let or Lapsed || (o.Answer.Length == 0 && o.Turn < w.Turn - 1)));
+        && o.Turn >= s.Turn - RestYears && (o.Answer is Let or Lapsed or Gift || (o.Answer.Length == 0 && o.Turn < w.Turn - 1)));
     /// <summary>How long a slight let go keeps the next from the same one from being asked.</summary>
     public const int RestYears = 3;
 

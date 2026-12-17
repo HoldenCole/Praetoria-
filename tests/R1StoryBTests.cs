@@ -152,7 +152,7 @@ public class R1StoryBTests
         var card = Assert.Single(YearMoments.For(w, Content), x => x.Key == "against:" + m.Id);
         Assert.Equal("The Senate censures your house", card.Title); Assert.Equal("warn", card.Tone); Assert.Contains(card.Scene, SceneArt.Scenes);
         Assert.Contains("carried 88 to 71", card.Text); Assert.Contains($"moved by {foe.Name}", card.Text);
-        Assert.Contains($"Until year {until} the house moves no motion", card.Text); Assert.Contains($"oratory counts {SenateSystem.CensureOratory} the less", card.Text);
+        Assert.Contains($"Until year {until} the house moves no motion", card.Why); Assert.Contains($"oratory counts {SenateSystem.CensureOratory} the less", card.Why);
         Assert.Equal(mover.Id, card.Lead[0].Id); Assert.Contains("moved it", card.Lead[0].Says);
         Assert.Contains(card.Around, f => f.Id == me.Id); Assert.Contains(card.Around, f => f.Id == Economy.HeadOf(w, friend)!.Id);
         Assert.Contains($"{friend.Name} voted with you, and nobody else of weight.", card.Why);

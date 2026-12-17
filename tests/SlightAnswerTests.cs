@@ -178,6 +178,22 @@ public class SlightAnswerTests
         Assert.Single(Questions.Of(tc, Content), x => x.Kind == Questions.Slight);
     }
 
+    [Theory]
+    [InlineData(SlightSystem.Gift, true)]
+    [InlineData(SlightSystem.Let, true)]
+    [InlineData(SlightSystem.InKind, false)]
+    public void A_slight_let_go_or_answered_with_a_gift_rests_the_next_from_the_same_one_and_one_answered_in_kind_does_not(string how, bool rests)
+    {
+        var (tc, w, me, mine, ctx) = Start(); var a = Economy.HeadOf(w, Others(w, mine)[0])!;
+        w.PoolsFor(me.Id).Influence = 10; me.Purse = 0; w.House(mine.Id)!.Treasury.Credits = 100;
+        Slighted(tc, w, a, me, ctx);
+        Assert.True(tc.Executor.TryExecute(new AnswerSlightCommand(me.Id, a.Id, me.Id, how), ctx));
+        w.Turn += 2;   // two years on, the same one slights the head again
+        w.PoolsFor(a.Id).Influence = 5; Assert.True(tc.Executor.TryExecute(new NeedleRivalCommand(a.Id, me.Id), ctx));
+        w.Turn++;
+        Assert.Equal(rests, !SlightSystem.Waiting(w).Any(s => s.ById == a.Id));
+    }
+
     [Fact]
     public void A_slight_answered_in_kind_is_a_slight_of_the_heads_own_and_is_told_as_one()
     {

@@ -128,6 +128,8 @@ The situations it teaches are set up, not left to luck (`TutorialSystem.Setup`, 
   and the house wins on every seed the tests try. The band is in the chronicle from the year it came.
 - **A head who lives.** The Old Lion is sixty-eight. While the tutorial runs he is spared a death of age; the dice are still thrown, so
   the years after go as they would.
+  Outside the tutorial, every start's own head is spared a death of age in its first three years (`DynastySystem.OpeningSpared`), so a
+  start is not over before its story begins; a deed, a battle or an assassin can still kill them.
 
 Once the tutorial is quit or closed none of this holds: the band roams and is fought as any other, and the head's years are his own.
 
