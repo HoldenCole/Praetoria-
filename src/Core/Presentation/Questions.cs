@@ -296,7 +296,7 @@ public static class Questions
         {
             Key = Slight + ":" + by.Id + ":" + to.Id, Kind = Slight, Scene = "intrigue", Due = sl.Turn + 1,
             Title = family ? $"A Slight to {to.Name}" : $"A Slight from {by.Name}",
-            Body = SlightSystem.Yours(w, sl.Deed) + "\n" + SlightTold(w, me, by, to, sl),
+            Body = SlightSystem.Yours(w, sl.Deed) + "\n" + SlightTold(w, me, by, to, sl) + "\n" + SlightUnder(w, me, house, by, bh, sl),
             Facts = $"{by.Name} of {bh.Name}{(Ties.Closest(w, me, by) is { Length: > 0 } t ? ", " + t + "," : "")} thinks {Counted.Figure(Opinion.Of(w, by, me))} of you. "
                 + (friends.Count + foes.Count == 0 ? $"No other head of a house is much for {him} or against {him}, and few will care how you answer." : friends.Count == 0 ? $"No head of a house thinks well of {him}, and {Counted.Word(foes.Count)} {(foes.Count == 1 ? "thinks" : "think")} ill of {him}."
                     : $"{Up(Counted.Word(friends.Count))} {(friends.Count == 1 ? "head of a house thinks" : "heads of houses think")} well of {him}, and {(foes.Count == 0 ? "none" : Counted.Word(foes.Count))} ill."),
@@ -350,6 +350,36 @@ public static class Questions
         else if (note is { Times: > 1 })
             more = $" It is {(note.Times switch { 2 => Pronoun.His(by) + " second slight", 3 => Pronoun.His(by) + " third slight", 4 => Pronoun.His(by) + " fourth slight", 5 => Pronoun.His(by) + " fifth slight", _ => "one slight of many from " + Pronoun.Him(by) })}{(to.Id == me.Id ? "" : " to " + first)}.";   // a pronoun, not a first name another may share
         return told + more;
+    }
+
+    /// <summary>What lies under the slight, as the head would weigh it before answering (the card audit of 2026-12-17: the slights were the
+    /// shortest cards of five play-throughs, the deed and who heard of it): what the slighter holds against you, by the regard book; how you
+    /// answered the last one, where one is kept; and how the two houses stand, which says who has more to lose.</summary>
+    private static string SlightUnder(World w, Character me, House house, Character by, House bh, SlightDealt sl)
+    {
+        string first = by.Name.Split(' ')[0], him = Pronoun.Him(by), he = Pronoun.He(by);
+        var parts = new List<string>();
+        if (Opinion.Of(w, by.Id, me.Id) < 0)
+        {
+            string why = TableSystem.Why(w, by.Id, me.Id, against: true);
+            parts.Add($"With {first}, it comes down to {(why == "slights" ? "old slights, given and returned" : why)}.");
+        }
+        else parts.Add($"{first} has no quarrel with you that you know of, which makes it the stranger.");
+        var last = w.SlightsDealt.Where(o => o != sl && o.ById == by.Id && o.ToId == sl.ToId && o.Turn < sl.Turn && o.Answer.Length > 0 && o.Answer != SlightSystem.Quiet)
+            .OrderByDescending(o => o.Turn).FirstOrDefault();
+        if (last != null)
+            parts.Add(last.Answer switch
+            {
+                SlightSystem.InKind => $"The last time, you answered {him} in kind.",
+                SlightSystem.Senate => $"The last time, you laid it before the Senate, and {he} {Pronoun.Verb(by, "have", "has")} not forgotten it.",
+                SlightSystem.Gift => $"The last time, you sent {him} a gift, as if nothing had happened.",
+                _ => "The last time, you let it pass.",
+            });
+        int gap = bh.Legitimacy - house.Legitimacy;
+        parts.Add(gap < -5 ? $"{Cap(Counted.Mid(bh.Name))} stands below your house, and has more to gain by this than you have to lose."
+            : gap > 5 ? $"{Cap(Counted.Mid(bh.Name))} stands above your house, and can afford the sport."
+            : $"{Cap(Counted.Mid(bh.Name))} and your house stand about level, which is when these things count for most.");
+        return string.Join(" ", parts);
     }
 
     /// <summary>Who brings the news of the agents, and what they say (round 3: "'Agents of House Corwin' is still a form"): the house's
@@ -969,12 +999,57 @@ public static class Questions
             list.Add(new Question
             {
                 Key = Request + ":" + c.Id, Kind = Request, Title = First(c) + " Asks Something of You", Scene = "family", Due = due,
-                Body = $"{Cap(Kinship.Said(w, c))} {AmbitionSystem.RequestSays(w, c)}.{asks}" + (prospect != null ? $" It would be {prospect.Says}.{(swing.Length > 0 ? $" What it earns moves with the times: {swing}." : "")}" : "") + (loser != null ? $" Granted, {First(c)} stands before {loser.Name}, {Kinship.Said(w, loser)}, who {(house.NamedHeirId == loser.Id ? "is your named heir now" : "stands first by the law of the house now")}." : heir ? $" Nobody stands before {First(c)} now: granted, it is written down." : ""),
+                Body = $"{RequestScene(w, me, c)} {Cap(Kinship.Said(w, c))} {AmbitionSystem.RequestSays(w, c)}.{asks}" + (prospect != null ? $" It would be {prospect.Says}.{(swing.Length > 0 ? $" What it earns moves with the times: {swing}." : "")}" : "") + (loser != null ? $" Granted, {First(c)} stands before {loser.Name}, {Kinship.Said(w, loser)}, who {(house.NamedHeirId == loser.Id ? "is your named heir now" : "stands first by the law of the house now")}." : heir ? $" Nobody stands before {First(c)} now: granted, it is written down." : "") + " " + RequestPast(w, c, u),
                 Facts = $"{First(c)} {Presentation.Regard.Thinks(Opinion.Of(w, c.Id, me.Id))} ({Presentation.Regard.Signed(Opinion.Of(w, c.Id, me.Id))}){Traits(w, content, c)}. Granting it costs " + costs + ".",
                 Lapse = $"Left unanswered by the end of {YearSays(due, w.Turn)}, {First(c)} takes your silence for a no.",
                 Cast = Roles(("kin", c.Id)), Answers = answers, Go = "dynasty:ambitions", GoSays = "See what each of the house is after, in Dynasty",
             });
         }
+    }
+
+    /// <summary>Where and how one of the house comes to ask, by what they think of you (the card audit of 2026-12-17: the requests were the
+    /// barest cards of five play-throughs, a line and a quote): one who thinks well of you chooses a moment; one who does not makes it formal.
+    /// No speech here: the asking's own words are the quote that follows.</summary>
+    private static string RequestScene(World w, Character me, Character c)
+    {
+        int op = Opinion.Of(w, c.Id, me.Id); uint h = FaceCast.Hash(c.Id + ":asks:" + w.Turn);
+        string f = First(c), he = He(c);
+        string[] lines = op >= 40 ? new[]
+        {
+            $"{f} finds you in the garden after supper, and walks a turn with you before {he} comes to it.",
+            $"{f} brings two cups up to your study late in the evening, and sits down as one who means to stay.",
+            $"{f} waits until the house has gone up to bed, and catches you on the stair.",
+        } : op >= 0 ? new[]
+        {
+            $"{f} asks your secretary for an hour, and comes to it with notes.",
+            $"{f} raises it at breakfast, lightly, as if it had only now come to mind. It has not.",
+            $"{f} has rehearsed this: you can tell by the way {he} begins in the middle.",
+        } : new[]
+        {
+            $"{f} asks to see you formally, through your secretary, and does not sit down.",
+            $"{f} puts it to you in the hall, before the stewards, where it cannot easily be put off.",
+            $"{f} comes to your study, shuts the door, and stands with {His(c)} back to it.",
+        };
+        return lines[(int)(h % (uint)lines.Length)];
+    }
+
+    /// <summary>What the asking is for, and what came before it: the step toward what they want most, and how long they have wanted it; the
+    /// times they have tried for it and failed; and how you have answered them before.</summary>
+    private static string RequestPast(World w, Character c, Pursuit u)
+    {
+        var parts = new List<string>(); string wants = AmbitionSystem.Wants(u.Goal, c); bool toward = false;
+        if (u.Request != AmbitionSystem.Season && u.Goal.Length > 0 && wants != AmbitionSystem.Wants(""))
+        {
+            int years = w.Turn - u.Since; toward = true;
+            parts.Add(years >= 2 ? $"It is a step toward what {He(c)} has wanted these {Counted.Word(years)} years: {wants}." : $"It is a step toward what {He(c)} wants most: {wants}.");
+            if (u.Setbacks > 0) parts.Add($"{Cap(He(c))} has tried for it {Counted.Often(u.Setbacks)} already, and failed.");
+        }
+        string answered = AmbitionSystem.AnsweredSays(u);
+        if (answered.Length > 0) parts.Add($"Of what {He(c)} has asked {(toward ? "toward it" : "of you")}, {answered}.");
+        else if (!u.Deferred) parts.Add($"{Cap(He(c))} has not asked you for anything{(toward ? " toward it" : "")} before.");
+        // the stake's own words already say a "not yet" (A_stake_asked_again_is_said_as_asked_again...)
+        if (u.Deferred && u.Request != AmbitionSystem.Stake) parts.Add($"The last time {He(c)} asked, you told {Him(c)} not yet.");
+        return string.Join(" ", parts);
     }
 
     // ---------------- someone at the door asks for a place in the household ----------------
