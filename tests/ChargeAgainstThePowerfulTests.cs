@@ -645,7 +645,7 @@ public class ChargeAgainstThePowerfulTests
         Assert.Equal("recall:" + kin.Id, q.Key); Assert.Equal("The Senate Recalls " + kin.Name, q.Title); Assert.Equal(w.Turn + 1, q.Due);
         Assert.Equal(kin.Id, q.Cast["recalled"]); Assert.Contains("lay down the command", q.Body); Assert.Contains("6 legitimacy", q.Lapse);
         Assert.Equal(new[] { "obey", "cross" }, q.Answers.Select(a => a.Id));
-        var obey = q.Answers[0]; Assert.Equal("Order him home", obey.Label); Assert.Null(obey.Refusal); Assert.Contains(obey.Items, i => i.Kind == "legitimacy" && i.Amount == 4);
+        var obey = q.Answers[0]; Assert.EndsWith("Order him home.", obey.Label); Assert.StartsWith("“", obey.Label); Assert.Null(obey.Refusal); Assert.Contains(obey.Items, i => i.Kind == "legitimacy" && i.Amount == 4);
         Assert.NotNull(q.Answers[1].Warn);                                                                                            // crossing says what it is before it is given
         Assert.True(tc.Executor.TryExecute(obey.Command!, ctx));
         Assert.Empty(w.Recalls); Assert.DoesNotContain(Questions.Of(tc, Content), x => x.Kind == Questions.Recall);                    // answered, the thing it was about is gone

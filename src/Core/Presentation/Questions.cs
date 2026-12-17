@@ -152,7 +152,7 @@ public static class Questions
         list.Add(new Question
         {
             Key = CivilWar + ":" + cw.Since.ToString(CultureInfo.InvariantCulture), Kind = CivilWar, Title = gName + " Marches on the Capital", Scene = "unrest", Due = w.Turn,
-            Body = $"{gName} of {gh} has marched on the capital, and the Republic is at war with itself. Every house declares for {(g != null ? Pronoun.Him(g) : "the general")}, declares for the Senate, or stands aside, and is remembered for it when it ends.\n"
+            Body = $"{gName} of {gh} has marched on the capital, and the Republic is at war with itself. The news came by night, from a courier who had ridden straight from the city: {gName}'s ships are in the capital's sky, and the Senate sits behind barred doors. Every house declares for {(g != null ? Pronoun.Him(g) : "the general")}, declares for the Senate, or stands aside, and is remembered for it when it ends.\n"
                  + (mine > 0 ? $"Declare, and your {Counted.Hulls(mine)} fight on that side." : "Your house has no fleet to send: a declaration is a name on one side, and the other side remembers it.")
                  + (sword != null ? $" The Senate has given its war to {sword.Name}." : " Nobody has taken up the Senate's war yet: the first house to declare for it is given the Reach's own fleet."),
             Facts = $"With {gName}: {Counted.Hulls(withG)}. For the Senate: {Counted.Hulls(againstG)}. Yours: {Counted.Hulls(mine)}.",
@@ -161,9 +161,9 @@ public static class Questions
             Go = "military:general", GoSays = "See the civil war, in Military",
             Answers = new[]
             {
-                new QuestionAnswer("for_the_general", "Declare for " + gName, forGeneral, forGeneral.Refusal(ctx), forGItems, $"Your house stands with {gName}: if {(g != null ? Pronoun.He(g) : "the general")} takes the capital, it is remembered; if {(g != null ? Pronoun.He(g) : "the general")} falls, so is that."),
-                new QuestionAnswer("for_the_senate", "Declare for the Senate", forSenate, forSenate.Refusal(ctx), forSItems, sword == null ? "Your house stands for the Republic, and is given its war and the Reach's own fleet." : $"Your house stands for the Republic, beside {sword.Name}."),
-                new QuestionAnswer(LetItLie, "Stand aside", null, null, Array.Empty<StakeItem>(), "Your house waits to see who wins. Neither side will thank you for it."),
+                new QuestionAnswer("for_the_general", Voiced(g != null ? $"“{First(g)} has the right of it. We stand with {Him(g)}.”" : "“The general has the right of it.”", "Declare for " + gName + "."), forGeneral, forGeneral.Refusal(ctx), forGItems, $"Your house stands with {gName}: if {(g != null ? Pronoun.He(g) : "the general")} takes the capital, it is remembered; if {(g != null ? Pronoun.He(g) : "the general")} falls, so is that."),
+                new QuestionAnswer("for_the_senate", "“The Republic stands, or nothing does.” Declare for the Senate.", forSenate, forSenate.Refusal(ctx), forSItems, sword == null ? "Your house stands for the Republic, and is given its war and the Reach's own fleet." : $"Your house stands for the Republic, beside {sword.Name}."),
+                new QuestionAnswer(LetItLie, "“Let them settle it between them.” Stand aside.", null, null, Array.Empty<StakeItem>(), "Your house waits to see who wins. Neither side will thank you for it."),
             },
         });
     }
@@ -185,7 +185,7 @@ public static class Questions
             list.Add(new Question
             {
                 Key = Recall + ":" + g.Id, Kind = Recall, Title = self ? "The Senate Orders You Home" : "The Senate Recalls " + g.Name, Scene = "senate", Due = r.Deadline,
-                Body = $"The Senate has ordered {who} to lay down the command and come home.{(hulls > 0 ? $" The {Counted.Hulls(hulls)} {(self ? "you command" : Pronoun.He(g) + " " + (Pronoun.Is(g) == "is" ? "commands" : "command"))} would be left without an admiral; the crews of {(devoted == 0 ? "none" : devoted == hulls ? "all of them" : Counted.Hulls(devoted))} would follow {(self ? "you" : Pronoun.Him(g))} against the Senate, and a march takes {CaesarSystem.MarchHulls}." : "")}\n"
+                Body = $"The Senate has ordered {who} to lay down the command and come home. An officer of the Senate brought the order in person, and stood while it was read.{(hulls > 0 ? $" The {Counted.Hulls(hulls)} {(self ? "you command" : Pronoun.He(g) + " " + (Pronoun.Is(g) == "is" ? "commands" : "command"))} would be left without an admiral; the crews of {(devoted == 0 ? "none" : devoted == hulls ? "all of them" : Counted.Hulls(devoted))} would follow {(self ? "you" : Pronoun.Him(g))} against the Senate, and a march takes {CaesarSystem.MarchHulls}." : "")}\n"
                      + (self ? "Come home, and the house is seen to keep the law, though you may hold no command for " + Counted.Years(CaesarSystem.BarredYears) + "."
                              : CourtshipSystem.Wilful(g) ? g.Name + " has not come home, and is waiting to hear what you will do. Order " + Pronoun.Him(g) + " home, and the house is seen to keep the law." : g.Name + " keeps the law, and will come home unless the house takes up arms against the Senate first.")
                      + " Or the house takes up arms against the Senate and marches on the capital.",
@@ -194,8 +194,8 @@ public static class Questions
                 Cast = Roles(("recalled", self ? null : g.Id)), Go = "military:general", GoSays = "See the general, in Military",
                 Answers = new[]
                 {
-                    new QuestionAnswer("obey", self ? "Come home" : "Order " + Pronoun.Him(g) + " home", obey, obey.Refusal(ctx), obeyItems, "The command is laid down and the general comes home, as the Senate ordered."),
-                    new QuestionAnswer("cross", "March on the capital", cross, cross.Refusal(ctx), new[] { new StakeItem("war", "eagle-emblem", 0, "Civil war", "A civil war for the Republic", false) },
+                    new QuestionAnswer("obey", self ? "“I will come home. The law is the law.” Come home." : Voiced($"“Tell {First(g)} to come home. The law is the law.”", "Order " + Pronoun.Him(g) + " home."), obey, obey.Refusal(ctx), obeyItems, "The command is laid down and the general comes home, as the Senate ordered."),
+                    new QuestionAnswer("cross", "“If the Senate wants the command, let it come and take it.” March on the capital.", cross, cross.Refusal(ctx), new[] { new StakeItem("war", "eagle-emblem", 0, "Civil war", "A civil war for the Republic", false) },
                         "A civil war. The houses declare for you, for the Senate, or stand aside. Hold the capital's orbit for two years or break the Senate's fleets and the Republic ends with your house on the throne. Lose, and the general dies and the house is ruined for a generation.",
                         Warn: "This cannot be taken back: it is war with the Senate"),
                 },
@@ -317,6 +317,8 @@ public static class Questions
     }
 
     private static string Up(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+    /// <summary>A line in the head's voice and then the act, or the act alone where the two run past the words a choice may have.</summary>
+    private static string Voiced(string said, string act) => (said + " " + act).Split(' ', StringSplitOptions.RemoveEmptyEntries).Length <= RequestVoice.LabelWords ? said + " " + act : act.TrimEnd('.');
 
     /// <summary>How the head comes to hear of the slight, and what came before it, in a sentence or two: the one slighted, where it is one of
     /// the family, or the capital; and how many times the slighter has done it, or whether the houses are at war.</summary>
@@ -405,7 +407,7 @@ public static class Questions
                 var admit = new ChargeCommand(me.Id, ChargeCommand.Admit, c.Id, offices);
                 var admitItems = new List<StakeItem> { Credits(house, -LadderSystem.FineCredits), Legitimacy(house, -LadderSystem.AdmitLegitimacy) };
                 if (w.House(c.AccuserId) is { } acc && Economy.HeadOf(w, acc) is { } ah) admitItems.Add(Regard(w, ah, me, -LadderSystem.AdmitRegard));
-                answers.Add(new QuestionAnswer("admit", "Admit it", admit, admit.Refusal(ctx), admitItems, Cap(Said(LadderSystem.AdmitSays(w, who), who, self))));
+                answers.Add(new QuestionAnswer("admit", self ? "“It is true, and the house will pay for it.” Admit it." : "“It is true. The house will pay what is owed.” Admit it.", admit, admit.Refusal(ctx), admitItems, Cap(Said(LadderSystem.AdmitSays(w, who), who, self))));
                 answers.Add(A(ChargeSystem.ExileAnswer, self ? "Go into exile" : "Send " + Pronoun.Him(who) + " abroad", new[] { Legitimacy(house, -(ChargeSystem.ExileLegitimacy * (who.Id == Economy.HeadOf(w, house)?.Id ? 2 : 1))) },
                     "The charge is not heard. " + (self ? "Your" : Pronoun.HisCap(who)) + " offices and commands lapse at once, and " + (self ? "you live" : Pronoun.He(who) + " " + Pronoun.Verb(who, "live", "lives")) + " at a nation's court beyond the Reach until the Senate votes " + (self ? "you" : Pronoun.Him(who)) + " home."));
                 answers.Add(A(ChargeSystem.Cross, "March on the capital", crossItems, CrossSays, "This cannot be taken back: it is war with the Senate"));
@@ -506,18 +508,18 @@ public static class Questions
                 foreach (var a in pleaders)
                 {
                     var plead = new SuitCommand(me.Id, SuitCommand.Plead, b.Id, a.Id); string? no = plead.Refusal(ctx);
-                    answers.Add(new QuestionAnswer("plead:" + a.Id, a.Id == me.Id ? "Plead it yourself" : "Send " + a.Name + " to plead", plead, no, new[] { PoolCost(w, me, Pool.Influence, LadderSystem.PleadInfluence) },
+                    answers.Add(new QuestionAnswer("plead:" + a.Id, a.Id == me.Id ? "“I will answer it myself, before the praetor.” Plead it yourself." : Voiced($"“{First(a)} knows the law. Let {Him(a)} speak for the house.”", "Send " + a.Name + " to plead."), plead, no, new[] { PoolCost(w, me, Pool.Influence, LadderSystem.PleadInfluence) },
                         (a.Id == me.Id ? "Your " : a.Name + "'s ") + LadderSystem.PleadSays(w, b, a) + "."));
                 }
                 var settle = new SuitCommand(me.Id, SuitCommand.Settle, b.Id); string? noTerms = settle.Refusal(ctx);
                 // terms the other side will not pay show no sum beside the reason: "+700 credits" on an answer that cannot be taken read as a
                 // promise (the playtest of 2026-12, B4 and I3: "would rather be heard than pay" beside "+700 credits")
-                answers.Add(new QuestionAnswer("settle", forUs ? "Take terms" : "Come to terms", settle, noTerms, noTerms != null ? Array.Empty<StakeItem>() : new[] { Credits(house, forUs ? LadderSystem.TermsOf(w, b) : -half) },   // what is offered is what is paid (persona playtest E1)
+                answers.Add(new QuestionAnswer("settle", forUs ? "“Take what they offer, and let it end.” Take terms." : "“Offer them half, and let it end there.” Come to terms.", settle, noTerms, noTerms != null ? Array.Empty<StakeItem>() : new[] { Credits(house, forUs ? LadderSystem.TermsOf(w, b) : -half) },   // what is offered is what is paid (persona playtest E1)
                     noTerms != null ? "" : LadderSystem.TermsSays(w, b, house.Id)));
                 if (!b.Countered)
                 {
                     var counter = new SuitCommand(me.Id, SuitCommand.Counter, b.Id); string? no = counter.Refusal(ctx);
-                    answers.Add(new QuestionAnswer("counter", "Counter-sue", counter, no, new[] { Credits(house, -LadderSystem.FeeOf(stake)), Clout(house, -LadderSystem.CounterClout) },
+                    answers.Add(new QuestionAnswer("counter", "“If they want a court, they can have one.” Counter-sue.", counter, no, new[] { Credits(house, -LadderSystem.FeeOf(stake)), Clout(house, -LadderSystem.CounterClout) },
                         $"Your own claim on the same matter. What turns on it doubles to {Money.Credits(stake * 2)}: if you win, {otherName} pays you that, and if you lose you pay it."));
                 }
                 var plaintiff = other != null ? Economy.HeadOf(w, other) : null;
@@ -541,13 +543,13 @@ public static class Questions
                 foreach (var a in pleaders)
                 {
                     var plead = new ChargeCommand(me.Id, ChargeCommand.Plead, c.Id, offices, a.Id); string? no = plead.Refusal(ctx);
-                    answers.Add(new QuestionAnswer("plead:" + a.Id, a.Id == me.Id ? "Answer it yourself" : "Send " + a.Name + " to answer it", plead, no, new[] { PoolCost(w, me, Pool.Influence, LadderSystem.PleadInfluence) },
+                    answers.Add(new QuestionAnswer("plead:" + a.Id, a.Id == me.Id ? "“I will answer it myself.” Answer it yourself." : Voiced($"“Let {First(a)} answer it for the house.”", "Send " + a.Name + " to answer it."), plead, no, new[] { PoolCost(w, me, Pool.Influence, LadderSystem.PleadInfluence) },
                         no == null ? Cap(LadderSystem.ChargePleadSays(w, c, a)) : ""));
                 }
                 var admit = new ChargeCommand(me.Id, ChargeCommand.Admit, c.Id, offices);
                 var admitItems = new List<StakeItem> { Credits(house, -LadderSystem.FineCredits), Legitimacy(house, -LadderSystem.AdmitLegitimacy) };
                 if (accuser != null && Economy.HeadOf(w, accuser) is { } ah) admitItems.Add(Regard(w, ah, me, -LadderSystem.AdmitRegard));
-                answers.Add(new QuestionAnswer("admit", "Admit it", admit, admit.Refusal(ctx), admitItems, Cap(Said(LadderSystem.AdmitSays(w, who), who, you))));
+                answers.Add(new QuestionAnswer("admit", you ? "“It is true, and the house will pay for it.” Admit it." : "“It is true. The house will pay what is owed.” Admit it.", admit, admit.Refusal(ctx), admitItems, Cap(Said(LadderSystem.AdmitSays(w, who), who, you))));
                 list.Add(new Question
                 {
                     Key = Charge + ":" + c.Id, Kind = Charge, Title = you ? "A Charge Against You" : "A Charge Against " + First(who), Scene = "court", Due = c.Turn + 1,
