@@ -113,7 +113,11 @@ public static partial class YearMoments
         string seat = role switch { AsEmperor => "the throne", AsConsul => "the ivory chair", AsConsulElect => "the benches", _ => $"{Pronoun.His(dead)} bench" };
         string name = next == null ? "" : Heir(w, dead, next) is { Length: > 0 } rel ? rel : next.Name, Name = Cap(name);   // "his son" where the two share a name (B5)
         string He_ = Cap(He(dead)), nextHe = next == null ? "" : Pronoun.He(next) != He(dead) && Pronoun.He(next) != "they" ? Cap(Pronoun.He(next)) : Name;
-        string said = next == null ? $"{He_} heard your name from {seat}. Nobody stands where {He(dead)} stood."
+        // with no house to lead after them, what they thought of you goes with them, said by what it was: "heard your name" was said of
+        // one who never had a word for you, and "nobody stands where she stood" of a consul whose chair was filled (the Old Lion playthrough)
+        string said = next == null ? (was >= 10 ? $"{He_} thought well of you from {seat}, and left no house to carry it on."
+                : was <= -10 ? $"{He_} never forgave you anything from {seat}, and left no house to carry the grudge."
+                : $"{He_} hardly knew your name, and left no house behind {Pronoun.Him(dead)}.")
             : was >= 10 && now <= -10 ? $"{He_} thought well of you from {seat}. {Name} does not."
             : was >= 10 && now < 10 ? $"{He_} heard your name from {seat}. {nextHe} never has."
             : was >= 10 ? $"{He_} thought well of you from {seat}, and so, it seems, does {name}."

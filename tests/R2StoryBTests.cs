@@ -62,7 +62,10 @@ public class R2StoryBTests
         var foe = Foe(w, house); var dead = Economy.HeadOf(w, foe)!; var heir = w.LivingCharacters().First(c => c.HouseId == foe.Id && c.Id != dead.Id);
         string said = YearMoments.FallenWhy(w, dead, heir, 30, 0, YearMoments.AsEmperor);
         Assert.Contains("heard your name from the throne", said); Assert.Contains("never has", said);
-        Assert.Contains("Nobody stands where", YearMoments.FallenWhy(w, dead, null, 0, 0, YearMoments.AsConsul));
+        // no house after them: what they thought of you, said by what it was (the Old Lion playthrough of 2026-12-17)
+        Assert.EndsWith("hardly knew your name, and left no house behind " + Pronoun.Him(dead) + ".", YearMoments.FallenWhy(w, dead, null, 0, 0, YearMoments.AsConsul));
+        Assert.EndsWith("thought well of you from the ivory chair, and left no house to carry it on.", YearMoments.FallenWhy(w, dead, null, 20, 0, YearMoments.AsConsul));
+        Assert.EndsWith("never forgave you anything from the ivory chair, and left no house to carry the grudge.", YearMoments.FallenWhy(w, dead, null, -20, 0, YearMoments.AsConsul));
     }
 
     // ---------------- B-02: a death as the year turns is told once, in its year ----------------

@@ -318,8 +318,10 @@
         "taker", "spared", "risen", "other_guest", "leaver", "bought", "broken", "admitted", "first", "member", "helper", "loser", "winner",
         "victor", "envious", "whisperer", "intruder", "sender", "blamed", "doubter", "parolee", "patient", "rival_house", "kin_head", "foe_head"
     };
-    private static readonly HashSet<string> Ties = new() { "child", "heir", "ward", "spouse", "wife", "husband", "father", "mother", "son", "daughter", "brother", "sister" };
-    /// <summary>The ties of blood, marriage and wardship: said by what the person truly is to you (Kinship.Of). "heir" is a place, not a tie.</summary>
-    private static readonly HashSet<string> Blood = new() { "child", "ward", "spouse", "wife", "husband", "father", "mother", "son", "daughter", "brother", "sister" };
+    private static readonly HashSet<string> Ties = new() { "child", "heir", "ward", "spouse", "wife", "husband", "father", "mother", "son", "daughter", "brother", "sister", "sibling", "parent", "grandchild" };
+    /// <summary>The ties of blood, marriage and wardship: said by what the person truly is to you (Kinship.Of). "heir" is a place, not a tie.
+    /// A report's "sibling" is a sibling of the one who speaks, and may be your son (the Old Lion playthrough of 2026-12-17: "Pell Castellan,
+    /// House Castellan · sibling").</summary>
+    private static readonly HashSet<string> Blood = new() { "child", "ward", "spouse", "wife", "husband", "father", "mother", "son", "daughter", "brother", "sister", "sibling", "parent", "grandchild" };
     private static readonly HashSet<string> Yours = new() { "superior", "rival", "kin", "heir", "enemy", "beloved", "friend", "comrade", "child", "mentor", "creditor", "debtor", "steward", "patron", "client", "second", "junior", "officer", "admiral", "spouse", "wife", "husband", "father", "mother", "son", "daughter", "brother", "sister", "ward", "protege", "tutor", "marshal" };
 }

@@ -28,7 +28,7 @@
     {
       "id": "the_promise_kept",
       "title": "The Promise Kept",
-      "body": "The peace with {speaker.home} is signed, and {speaker.Who} has read the terms twice. Nothing that was {speaker.home}'s is this house's now. “You said they would lose nothing they could not win back,” {speaker.first} says, “and they have not. I will be honest with you: I did not know, until today, whether you meant it.”",
+      "body": "The peace with {speaker.home} is signed, and {speaker.who} has read the terms twice. Nothing that was {speaker.home}'s is this house's now. “You said they would lose nothing they could not win back,” {speaker.first} says, “and they have not. I will be honest with you: I did not know, until today, whether you meant it.”",
       "choices": {
         "it_was_for_you": "Tell {speaker.first} it was kept for {speaker.him}.",
         "a_word_is_a_word": "Say only that a word given is a word kept."
@@ -47,7 +47,7 @@
     {
       "id": "we_took_their_last_world",
       "title": "The Last World of Their House",
-      "body": "The last world of {speaker.home} is this house's now. Your fleets took it, on your orders, and {speaker.Who} heard it from a servant before you could say it yourself. “I suppose I should congratulate you,” {speaker.first} says. “Everyone else will.”",
+      "body": "The last world of {speaker.home} is this house's now. Your fleets took it, on your orders, and {speaker.who} heard it from a servant before you could say it yourself. “I suppose I should congratulate you,” {speaker.first} says. “Everyone else will.”",
       "choices": {
         "sorry_it_was_them": "Tell {speaker.first} you are sorry it was {speaker.home}, and that it had to be someone.",
         "see_them_provided_for": "See that the people of {speaker.home} are provided for, out of the treasury.",
@@ -57,7 +57,7 @@
     {
       "id": "a_parent_lost_far_from_home",
       "title": "A Letter From Home",
-      "body": "A letter has come for {speaker.Who} from {speaker.home}: {dead.name} is dead, and {speaker.first} is {dead.his} child, under your roof and a long way from the funeral. {speaker.He} has packed nothing. {speaker.He} is waiting to be told whether {speaker.he} may go.",
+      "body": "A letter has come for {speaker.who} from {speaker.home}: {dead.name} is dead, and {speaker.first} is {dead.his} child, under your roof and a long way from the funeral. {speaker.He} has packed nothing. {speaker.He} is waiting to be told whether {speaker.he} may go.",
       "choices": {
         "go_with_them": "Put the year's business aside, and go with {speaker.first} to the funeral.",
         "send_them_with_a_ship": "Send {speaker.first} home for it, with a ship and an escort.",
@@ -72,7 +72,7 @@
     {
       "id": "passed_over_at_the_wedding",
       "title": "After the Wedding",
-      "body": "The wedding of {sibling.Who} is done, the guests have gone, and {speaker.Who} has stayed behind in the empty hall among the chairs. {speaker.first} is the elder, and nobody has asked for {speaker.him} yet. “Everyone asked me when it would be my turn,” {speaker.first} says. “I did not know what to tell them. I thought you might.”",
+      "body": "The wedding of {sibling.who} is done, the guests have gone, and {speaker.who} has stayed behind in the empty hall among the chairs. {speaker.first} is the elder, and nobody has asked for {speaker.him} yet. “Everyone asked me when it would be my turn,” {speaker.first} says. “I did not know what to tell them. I thought you might.”",
       "choices": {
         "promise_a_match": "Promise {speaker.first} a match of {speaker.his} own, and soon.",
         "let_them_choose": "Tell {speaker.first} to find one {speaker.himself}, and that you will not stand in the way.",
@@ -92,7 +92,7 @@
     {
       "id": "the_war_at_table",
       "title": "The War at Table",
-      "body": "Dinner is late, and quiet. The news of the war with {foe_head.house} has been round the city twice since noon, and {speaker.Who} has heard it from everyone but you. “I would rather hear it from you,” {speaker.first} says. “Why {foe_head.house}? And why now?”",
+      "body": "Dinner is late, and quiet. The news of the war with {foe_head.house} has been round the city twice since noon, and {speaker.who} has heard it from everyone but you. “I would rather hear it from you,” {speaker.first} says. “Why {foe_head.house}? And why now?”",
       "choices": {
         "tell_them_everything": "Tell {speaker.first} why, all of it: what {foe_head.house} has done, and what you mean to take.",
         "not_for_the_table": "Tell {speaker.him} the war is the house's business, and not for the table.",

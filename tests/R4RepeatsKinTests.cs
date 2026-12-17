@@ -204,4 +204,18 @@ public class R4RepeatsKinTests
         var told = w.NewsNow().Where(n => n.Text.Contains("kept home this year")).ToList();
         Assert.Single(told); Assert.StartsWith("2 agents kept home", told[0].Text);
     }
+
+    /// <summary>A capital token ("{speaker.Who}", "{kin.His}") opens a sentence or a title, never the middle of one (the Old Lion playthrough
+    /// of 2026-12-17: "The wedding of Your son Pell is done, the guests have gone, and Your daughter and heir Tamsin has stayed behind").</summary>
+    [Fact]
+    public void No_capital_token_stands_in_the_middle_of_a_sentence()
+    {
+        var mid = new System.Text.RegularExpressions.Regex(@"[a-z,;:] \{[a-z_]+\.(Who|Rel|He|Him|His|Hers|Himself)\}");
+        var found = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(ContentLocator.FindContentDir(), "*.json", SearchOption.AllDirectories))
+            foreach (var line in File.ReadLines(file))
+                if (!line.TrimStart().StartsWith("\"title\"", StringComparison.Ordinal) && mid.Match(line) is { Success: true } m)
+                    found.Add($"{Path.GetFileName(file)}: …{m.Value}…");
+        Assert.Empty(found);
+    }
 }
