@@ -267,4 +267,16 @@ public class SlightsThatKnowTests
         Assert.All(RegardDeeds.Pool.Where(p => p.When.Length > 0), p => Assert.Contains(p.When, kinds));
         Assert.All(kinds, k => Assert.True(RegardDeeds.Pool.Count(p => p.When == k) >= 2, k));
     }
+
+    /// <summary>A slight answered twice the same way is not written up in the same words twice (the Old Lion playthrough of 2026-12-17: "and the
+    /// capital talked of nothing else for a week", years 5 and 9).</summary>
+    [Fact]
+    public void A_slight_answered_the_same_way_in_other_years_is_not_always_written_the_same()
+    {
+        var me = new Character { Id = "me", Name = "Corvin Castellan", Sex = "male" }; var by = new Character { Id = "by", Name = "Maren Oriel", Sex = "female" };
+        var gifts = Enumerable.Range(1, 12).Select(t => SlightSystem.GiftSays(me, by, t)).Distinct().ToList();
+        var senates = Enumerable.Range(1, 12).Select(t => SlightSystem.SenateSays(me, by, null, "House Oriel", t)).Distinct().ToList();
+        Assert.True(gifts.Count >= 2); Assert.True(senates.Count >= 2);
+        Assert.All(gifts.Concat(senates), l => { Assert.StartsWith("Corvin Castellan ", l); Assert.Contains("Maren Oriel", l); Assert.EndsWith(".", l); });
+    }
 }

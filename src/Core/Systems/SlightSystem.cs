@@ -124,6 +124,26 @@ public static class SlightSystem
         };
     }
 
+    /// <summary>A slight laid before the Senate, in the chronicle: one of a few ways of saying it, by the slighter and the year, so a house that
+    /// does it twice is not written up in the same words twice (the Old Lion playthrough of 2026-12-17, where a gift was).</summary>
+    public static string SenateSays(Character me, Character by, Character? of, string theirs, int turn)
+    {
+        string slight = $"{by.Name}'s slight{(of != null ? " of " + of.Name : "")}";
+        return (Presentation.FaceCast.Hash($"{by.Id}:{turn}:senate") % 3) switch
+        {
+            0 => $"{me.Name} laid {slight} before the Senate, and {theirs} lost face for it.",
+            1 => $"{me.Name} had {slight} read into the record of the Senate, word for word, and {theirs} sat through the reading.",
+            _ => $"{me.Name} put {slight} to the Senate, and {theirs} found that nobody on the benches would take its part.",
+        };
+    }
+    /// <summary>A slight answered with a gift, in the chronicle, in one of a few ways (<see cref="SenateSays"/>).</summary>
+    public static string GiftSays(Character me, Character by, int turn) => (Presentation.FaceCast.Hash($"{by.Id}:{turn}:gift") % 3) switch
+    {
+        0 => $"{me.Name} answered {by.Name}'s slight with a handsome gift, before witnesses, and the capital talked of nothing else for a week.",
+        1 => $"{me.Name} sent {by.Name} a gift too fine to refuse, carried in before witnesses, and {Pronoun.He(by)} had to write a letter of thanks the whole capital read.",
+        _ => $"{me.Name} answered {by.Name}'s slight with a gift, before witnesses, and let the capital decide which of the two houses it made look small.",
+    };
+
     /// <summary>Answer the slight: the deed, what the slighter and their house lose or gain, what the one slighted thinks of the head, and what
     /// the rest of the Reach reads in it.</summary>
     public static void Answer(CommandContext ctx, Character me, SlightDealt s, string how)
@@ -142,13 +162,13 @@ public static class SlightSystem
                 LegitimacyBook.Move(w, theirs, -SenateTheirs, LegitimacyBook.Scandal, $"{by.Name}'s slight of {to.Name}, laid before the Senate");
                 LegitimacyBook.Move(w, mine, SenateOurs, LegitimacyBook.Senate, $"Laid {by.Name}'s slight before the Senate");
                 RegardBook.Move(w, by.Id, me.Id, SenateRegard, RegardBook.Answered, me.Id, $"You laid {by.Name}'s slight of {(family ? to.Name : "you")} before the Senate, in year {w.Turn}.");
-                w.Log($"{me.Name} laid {by.Name}'s slight{(family ? " of " + to.Name : "")} before the Senate, and {theirs?.Name ?? "the house"} lost face for it.");
+                w.Log(SenateSays(me, by, family ? to : null, theirs?.Name ?? "the house", w.Turn));
                 break;
             case Gift:
                 if (mine != null) { mine.Treasury.Credits -= GiftCredits; Presentation.TurnStages.Note(w, mine, $"A gift to {by.Name}, for a slight", -GiftCredits); }
                 LegitimacyBook.Move(w, theirs, -GiftTheirs, LegitimacyBook.Scandal, $"Answered with a gift by {mine?.Name ?? "another house"}");
                 RegardBook.Move(w, by.Id, me.Id, GiftRegard, RegardBook.Answered, me.Id, $"You answered {by.Name}'s slight with a handsome gift, in year {w.Turn}, before witnesses.");
-                w.Log($"{me.Name} answered {by.Name}'s slight with a handsome gift, before witnesses, and the capital talked of nothing else for a week.");
+                w.Log(GiftSays(me, by, w.Turn));
                 break;
         }
         // the one slighted, where it was not the head, sees whether the head stood up for them
