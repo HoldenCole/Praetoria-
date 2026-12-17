@@ -688,7 +688,10 @@ public static class MomentWords
             RegardBook.War => w.AtWar(from.HouseId, head.HouseId) ? $"{n} is at war with your house, and holds you to account for it." : $"{n} has not forgotten the last war between your houses.",
             RegardBook.Feud => "There is blood between your houses.",
             RegardBook.Risen => $"{n} resents your house's rise above {his} own, and has for years.",
-            RegardBook.Inherited => w.Char(worst.Detail) is { } old ? $"{n} took up {old.Name}'s quarrel with you, and has kept it." : $"{n} took up an old quarrel with you, and has kept it.",
+            // handed down with your house, the quarrel was with the head before you; with theirs, it was their old head's with you (the Old
+            // Lion playthrough of 2026-12-17: "Bastien Castellan took up Aurel Castellan's quarrel with you", of his own quarrel with Aurel)
+            RegardBook.Inherited => w.Char(worst.Detail) is { } old ? (old.HouseId == head.HouseId ? $"{n}'s quarrel with {old.Name} passed to you with the house, and {he} has kept it."
+                    : $"{n} took up {old.Name}'s quarrel with you, and has kept it.") : $"{n} took up an old quarrel with you, and has kept it.",
             RegardBook.Report => $"{n} has not forgotten how you answered a matter between you{when}.",
             RegardBook.Start => worst.Detail.Length > 0 ? Named(Reasons.Brief(worst.Detail) + ".", n) : $"{n} has thought ill of you since before your story began.",   // in brief: the whole is the breakdown's (round 4, veteran R2)
             _ => Cap(Reasons.IllOfYou(w, from, head)) + ".",   // the reason in words, not a figure (round 2, B-08); a sentence, so a capital (round 4, the politician, R11: "you crossed Livia Harker on the bench")

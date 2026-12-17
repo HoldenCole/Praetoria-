@@ -144,7 +144,10 @@ public static class Reasons
                     if (brief.StartsWith(word, StringComparison.Ordinal)) return by + brief[word.Length..];
                 return ill ? "who has thought ill of you since before your story began" : "who has thought well of you since before your story began";
             case RegardBook.Inherited:
-                return w.Char(n.Detail) is { } old ? (ill ? $"who took up {old.Name}'s quarrel with you" : $"who took up {old.Name}'s good opinion of you") : "";
+                // handed down with your house: their quarrel, or their good opinion, was of the head before you (the Old Lion playthrough)
+                return w.Char(n.Detail) is not { } old ? ""
+                    : old.HouseId == head.HouseId ? (ill ? $"whose quarrel with {old.Name} passed to you with the house" : $"who thought well of {old.Name}, and so of you")
+                    : ill ? $"who took up {old.Name}'s quarrel with you" : $"who took up {old.Name}'s good opinion of you";
             case RegardBook.Report:
                 // a report the head answered about them, by what it was (the persona playtest, round 2, S-log XXI: "neither card says I
                 // convicted him twelve years ago")

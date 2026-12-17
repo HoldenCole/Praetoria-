@@ -82,6 +82,8 @@ public class InheritedRegardTests
         Assert.True(heir.Life!.Enemies.TryGetValue(vengeful.Id, out int since)); Assert.True(w.Turn - since >= LifeSystem.OldTieYears);
         Assert.Contains(LifeSystem.OldEnemyChar, vengeful.Flags);
         Assert.Equal("Vengeful", w.InheritedTies.Single(t => t.FromId == vengeful.Id).Nature);
+        // said as their quarrel with the head before you, not his "quarrel with you" (the Old Lion playthrough of 2026-12-17)
+        Assert.Equal($"{vengeful.Name}'s quarrel with {me.Name} passed to you with the house, and {Pronoun.He(vengeful)} has kept it.", MomentWords.Grudge(w, vengeful, heir));
         Assert.Equal("Just", w.InheritedTies.Single(t => t.FromId == just.Id && t.Kind == InheritedRegard.LetGo).Nature);
         Assert.Equal("Loyal", w.InheritedTies.Single(t => t.FromId == loyal.Id && t.Kind == InheritedRegard.LetGo).Nature);
         // and stays one at the year's turn, while the coldness of the others fades
