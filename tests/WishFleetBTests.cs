@@ -219,7 +219,7 @@ public class WishFleetBTests
         // in the month the staff reckoned: within the year if both jumps fit in it, else the next
         var legs = FleetSystem.Plan(w, Content.Fleets, f, a, new[] { b }); Assert.Equal(new[] { a, b }, legs.Select(l => l.SystemId));
         w.Turn++; tc.Fleets.Tick(w);
-        Assert.Contains(w.History, h => h.Text.Contains("sails on for " + w.Galaxy.System(b)!.Name));
+        Assert.Contains(w.History, h => h.Text.Contains("sailed on for " + w.Galaxy.System(b)!.Name));
         if (legs[^1].Month >= 12) { Assert.Equal(b, f.DestinationId); Assert.Empty(f.Waypoints); w.Turn++; tc.Fleets.Tick(w); }
         Assert.Equal(b, f.SystemId); Assert.False(f.Moving); Assert.Empty(f.Waypoints);
     }

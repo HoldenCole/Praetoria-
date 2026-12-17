@@ -538,8 +538,8 @@ internal static class Commands
                 }
                 if (world.IsDynastyDead) ended++;
                 gens += world.Counter("generation");
-                wars += world.Counter(FleetSystem.WarsDeclaredCounter); battles += world.Counter(FleetSystem.BattlesCounter); conquests += world.History.Count(h => h.Text.Contains(" takes ") && h.Text.Contains(" from "));
-                thrones += world.Counter("thrones_taken"); crises += world.History.Count(h => h.Text.StartsWith("Crisis: ") && h.Text.Contains("breaks out"));
+                wars += world.Counter(FleetSystem.WarsDeclaredCounter); battles += world.Counter(FleetSystem.BattlesCounter); conquests += world.History.Count(h => (h.Text.Contains(" took ") || h.Text.Contains(" takes ")) && h.Text.Contains(" from "));
+                thrones += world.Counter("thrones_taken"); crises += world.History.Count(h => h.Text.StartsWith("Crisis: ") && (h.Text.Contains("broke out") || h.Text.Contains("breaks out")));
                 births += world.Counter("dynasty_births"); plots += world.Counter("assassinations_attempted"); broke += world.Counter("breakdowns");
                 foreach (var x in world.PastWars.Where(x => x.Ended > 0 && !World.Outsider(x.HouseA) && !World.Outsider(x.HouseB))) { int len = x.Ended - x.Since + 1; warYears += len; warsEnded++; longest = Math.Max(longest, len); }
                 if (world.Protagonist?.HouseId is { } me) onMe += world.PastWars.Concat(world.Wars).Count(x => x.HouseB == me);

@@ -252,7 +252,7 @@ public class R1OfficesHTests
         var (_, w, me, _, _) = Start();
         w.OfficeWork.Add(new OfficeBusiness { Id = "h06_desk_1", RungId = "desk", HolderId = me.Id, Kind = LadderSystem.Desk, Turn = w.Turn - 1 });
         Tick(w);
-        Assert.Contains(w.History, h => h.Text == $"The returns on {me.Name}'s desk went undone last year: the clerks closed them. It counts for nothing toward {Pronoun.His(me)} next step.");   // the chronicle in the third person (round 3)
+        Assert.Contains(w.History, h => h.Text == $"The returns on {me.Name}'s desk went undone last year: the clerks closed them. It counted for nothing toward {Pronoun.His(me)} next step.");   // the chronicle in the third person (round 3)
         Assert.True(LadderSystem.RankLeftLastYear(w, me));
         // one work of a rank a year: the posting the year drew for this officer is set aside, and the desk is his again
         w.Turn++; w.OfficeWork.RemoveAll(b => b.HolderId == me.Id && b.Kind is LadderSystem.Desk or LadderSystem.Posting or LadderSystem.Brief or LadderSystem.Ledgers or LadderSystem.Watch);
@@ -285,7 +285,7 @@ public class R1OfficesHTests
         nominee.Alive = false;
         ElectionWatches.Struck(w, Offices);
         Assert.False(w.HasFlag(ElectionWatches.NomineeFlag(mine.Id, nominee.Id)));
-        var line = Assert.Single(w.History, h => h.Text.StartsWith("Test nominee's name is struck from the consular list: he is dead.", StringComparison.Ordinal));
+        var line = Assert.Single(w.History, h => h.Text.StartsWith("Test nominee's name was struck from the consular list: he was dead.", StringComparison.Ordinal));
         var now = OfficeSystem.Candidate(w, ElectionSystem.ConsulOffices(Offices).First(), mine.Id);
         if (now != null) { Assert.True(w.HasFlag(ElectionWatches.NomineeFlag(mine.Id, now.Id))); Assert.Contains("for the house in his place", line.Text); }
         else Assert.Contains("Nobody of the house can stand in his place", line.Text);
@@ -310,7 +310,7 @@ public class R1OfficesHTests
         Sit(w, kin, LadderSystem.Quaestor);   // elected at this year's count, before the courts sat
         Tick(w);
         Assert.Equal(LadderSystem.Proved, charge.Outcome); Assert.Null(LadderSystem.Seat(w, kin.Id));
-        Assert.Contains(w.History, h => h.Text.Contains("finds it proved") && h.Text.EndsWith("Test kin loses the seat of quaestor he had just been elected to.", StringComparison.Ordinal));
+        Assert.Contains(w.History, h => h.Text.Contains("found it proved") && h.Text.EndsWith("Test kin lost the seat of quaestor he had just been elected to.", StringComparison.Ordinal));
         Assert.Equal(("praetor", deedTurn), LadderSystem.BarredAs(w, kin.Id));
         Assert.Contains($"as praetor in year {deedTurn}", DisownSystem.Cause(w, kin));   // not "for what he did in it", of the quaestorship
     }
@@ -329,7 +329,7 @@ public class R1OfficesHTests
         var j = w.Judgments.Last(); Assert.Equal(10, j.Stake); Assert.Equal(5, j.Sum); Assert.True(LadderSystem.OnTerms(j));
         Assert.Equal(", at half of the " + Money.Credits(10) + " that turned on the suit", LadderSystem.TermsHalf(j));
         Assert.Equal($"You came to terms with {them.Name}, at half of the {Money.Credits(10)} that turned on the suit: {them.Name} paid {Money.Credits(5)}", LadderSystem.RulingSays(w, j, mine.Id));
-        Assert.Contains(w.History, h => h.Text.Contains("at half of the " + Money.Credits(10) + " that turned on it") && h.Text.Contains(them.Name + " pays " + Money.Credits(5)));
+        Assert.Contains(w.History, h => h.Text.Contains("at half of the " + Money.Credits(10) + " that turned on it") && h.Text.Contains(them.Name + " paid " + Money.Credits(5)));
         // a finding is not terms, and says no half
         Assert.Equal("", LadderSystem.TermsHalf(new JudgmentRecord { Kind = "suit", Judge = judge.Name, How = "ruled on the law", Stake = 10 }));
     }
@@ -493,12 +493,12 @@ public class R1OfficesHTests
         Assert.True(LadderSystem.NextStep(w, Content.Careers, me).Single(n => n.Need == "a battle won in command").Met);
         LadderSystem.CommandYear(w, Content.Careers);
         Assert.Equal(2, me.CareerRank); Assert.Equal(1, w.Counter(LadderSystem.VictoryStepCounter)); Assert.Equal(0, w.Counter(LadderSystem.WonInCommandKey(me.Id)));
-        Assert.Contains(w.History, h => h.Text.Contains($"is made {Content.Careers.RankName("military", 2, w.Era)} for the victory won in command"));
+        Assert.Contains(w.History, h => h.Text.Contains($"was made {Content.Careers.RankName("military", 2, w.Era)} for the victory won in command"));
         // too young for the next rung: the victory is noted, with when it raises him
         var (_, w2, me2, mine2, _) = Start(); Officer(w2, me2, mine2, 2, LadderSystem.AgeFor(1));
         LadderSystem.WonInCommand(w2, me2); LadderSystem.CommandYear(w2, Content.Careers);
         Assert.Equal(2, me2.CareerRank); Assert.Equal(1, w2.Counter(LadderSystem.WonInCommandKey(me2.Id)));
-        Assert.Contains(w2.History, h => h.Text.Contains("The Admiralty has noted") && h.Text.Contains($"raises him to {Content.Careers.RankName("military", 3, w2.Era)} at {LadderSystem.AgeFor(2)}"));
+        Assert.Contains(w2.History, h => h.Text.Contains("The Admiralty noted") && h.Text.Contains($"would raise him to {Content.Careers.RankName("military", 3, w2.Era)} at {LadderSystem.AgeFor(2)}"));
     }
 
     [Fact]
@@ -508,6 +508,6 @@ public class R1OfficesHTests
         for (int i = 1; i < LadderSystem.ServedYears; i++) { LadderSystem.CommandYear(w, Content.Careers); Assert.Equal(1, me.CareerRank); Assert.Equal(i, w.Counter(LadderSystem.ServedKey(me.Id, 1))); }
         LadderSystem.CommandYear(w, Content.Careers);
         Assert.Equal(2, me.CareerRank);
-        Assert.Contains(w.History, h => h.Text.Contains($"has had {Counted.Years(LadderSystem.ServedYears)} in command"));
+        Assert.Contains(w.History, h => h.Text.Contains($"had had {Counted.Years(LadderSystem.ServedYears)} in command"));
     }
 }

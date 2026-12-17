@@ -51,7 +51,7 @@ public class R2PeopleMTests
         c.Consent = 100; c.Favour = 100; long before = mine.Treasury.Credits;
         Assert.True(CourtshipSystem.Propose(w, c, CourtshipSystem.Customary, ""));
         var m = w.MarriageOf(groom.Id)!; Assert.Equal(set, m.Dowry); Assert.Equal(set, m.DowryAgreed); Assert.Equal(before + set, mine.Treasury.Credits);
-        Assert.Contains(w.History, e => e.Text.Contains($"pays a dowry of {Money.Credits(set)}"));
+        Assert.Contains(w.History, e => e.Text.Contains($"paid a dowry of {Money.Credits(set)}"));
     }
 
     [Fact]
@@ -75,7 +75,7 @@ public class R2PeopleMTests
         Assert.True(tc.Answer(tc.QuestionOf(Questions.Suitor + ":" + s.Id)!, "accept"));
         Assert.Equal(before - pay.Treasury, mine.Treasury.Credits);
         var m = w.MarriageOf(kin.Id)!; Assert.Equal(s.DowrySum, m.Dowry);
-        Assert.Contains(w.History, e => e.Text.Contains($"pays a dowry of {Money.Credits(s.DowrySum)}"));
+        Assert.Contains(w.History, e => e.Text.Contains($"paid a dowry of {Money.Credits(s.DowrySum)}"));
     }
 
     [Fact]
@@ -118,7 +118,7 @@ public class R2PeopleMTests
         if (leaves)
         {
             Assert.Null(mine.Duty(HouseholdSystem.Steward));
-            Assert.Contains(w.History, e => e.Text == $"The steward's seat of {mine.Name} is empty: {mira.Name} has left it, caught keeping two sets of books.");
+            Assert.Contains(w.History, e => e.Text == $"The steward's seat of {mine.Name} was empty: {mira.Name} had left it, caught keeping two sets of books.");
             Assert.Contains(Vacancies.Open(w), v => v.Kind == Vacancies.Council && v.Id == HouseholdSystem.Steward && v.LeftById == mira.Id);
         }
         else Assert.Equal(mira.Id, mine.Duty(HouseholdSystem.Steward)?.HolderId);

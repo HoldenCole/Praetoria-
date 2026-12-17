@@ -53,6 +53,13 @@ public static class HeadSystem
         return null;
     }
 
+    /// <summary>A line of the chronicle, as the news tells it the day it happens: "is dead, and … now leads", not "was dead, and … led … now".</summary>
+    static string Now(string line) => line.Replace(" was dead, and ", " is dead, and ").Replace(" stood aside as head of ", " stands aside as head of ").Replace(" stood well above ", " stands well above ")
+        .Replace(" was very old", " is very old").Replace(" was old and failing", " is old and failing").Replace(" led it now.", " leads it now.")
+        .Replace(" led ", " now leads ").Replace(" now, as the eldest of it.", ", as the eldest of it.");
+    /// <summary>A cause, as the chronicle tells it afterwards.</summary>
+    static string Was(string cause) => cause.Replace("stands well above", "stood well above").Replace(" is very old", " was very old").Replace(" is old and failing", " was old and failing");
+
     /// <summary>Whoever of the house has the best reason to challenge its head: the highest in rank, then the elder.</summary>
     public static (Character who, string why)? Challenger(World w, House h, Character head)
     {
@@ -78,8 +85,8 @@ public static class HeadSystem
             if (!w.Characters.TryGetValue(h.HeadId, out var old) || old.Alive) continue;   // only a head who has died
             var head = HeadOf(w, h); if (head == null) { h.HeadId = ""; continue; }
             h.HeadId = head.Id;
-            string led = $"{old.Name} is dead, and {(head.Name == old.Name ? "a namesake" : head.Name)} now leads {h.Name}, as the eldest of it.";   // never one name twice in a line
-            w.Log(led); Passed(w, h, old, head, led);
+            string led = $"{old.Name} was dead, and {(head.Name == old.Name ? "a namesake" : head.Name)} led {h.Name} now, as the eldest of it.";   // never one name twice in a line
+            w.Log(led); Passed(w, h, old, head, Now(led));
         }
     }
 
@@ -97,16 +104,16 @@ public static class HeadSystem
             {
                 h.HeadId = head.Id;
                 // who died, when it was a death (docs/QOL_PLAYTEST.md, item 25)
-                string led = old is { Alive: false } ? $"{old.Name} is dead, and {(head.Name == old.Name ? "a namesake" : head.Name)} now leads {h.Name}, as the eldest of it." : $"{head.Name} now leads {h.Name}, as the eldest of it.";
-                if (had) { w.Log(led); Passed(w, h, old, head, led); }
+                string led = old is { Alive: false } ? $"{old.Name} was dead, and {(head.Name == old.Name ? "a namesake" : head.Name)} led {h.Name} now, as the eldest of it." : $"{head.Name} led {h.Name} now, as the eldest of it.";
+                if (had) { w.Log(led); Passed(w, h, old, head, Now(led)); }
                 continue;
             }
             if (Challenger(w, h, head) is not { } ch || Hash($"{h.Id}:{w.Turn}:head") / 11 % ChallengeOneIn != 0) continue;
             h.HeadId = ch.who.Id; w.WorldCounters[ChallengesKey] = w.Counter(ChallengesKey) + 1;
             string line = ch.why.StartsWith("stands well above", StringComparison.Ordinal)
-                ? $"{head.Name} stands aside as head of {h.Name}: {ch.who.Name} {ch.why}, and the house would have it so."
-                : $"{head.Name} stands aside as head of {h.Name}: {ch.why}, and {ch.who.Name} leads it now.";
-            w.Log(line); Passed(w, h, head, ch.who, line);
+                ? $"{head.Name} stood aside as head of {h.Name}: {ch.who.Name} {Was(ch.why)}, and the house would have it so."
+                : $"{head.Name} stood aside as head of {h.Name}: {Was(ch.why)}, and {ch.who.Name} led it now.";
+            w.Log(line); Passed(w, h, head, ch.who, Now(line));
         }
     }
 

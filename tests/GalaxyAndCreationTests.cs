@@ -176,7 +176,7 @@ public class CharacterCreationTests
         Assert.Equal(new[] { "Greedy", "Orator" }, p.AptitudeTraits.OrderBy(t => t).ToArray());   // pick + background
         Assert.Equal("law", p.CareerTrack);                                 // not the merchant's stewardship hint
         Assert.Equal("seize_the_throne", p.Ambition);
-        Assert.Contains(w.History, h => h.Text.Contains("Vale of House Vane takes the stage"));
+        Assert.Contains(w.History, h => h.Text.Contains("Vale of House Vane took the stage"));
     }
 
     [Theory]

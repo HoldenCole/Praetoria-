@@ -103,7 +103,7 @@ public sealed class DynastySystem
             cousin.Skills["administration"] = 1 + rng.NextInt(0, 2);
             world.Characters[cousin.Id] = cousin; house.Members.Add(cousin.Id); world.Pools[cousin.Id] = ActionPools.ForNpc();
             foreach (var h in world.HoldingsOf(house.Id)) if (h.GovernorId.Length == 0 || world.Char(h.GovernorId)?.Alive != true) h.GovernorId = cousin.Id;
-            world.Log($"{cousin.Name}, a cousin out of the provinces, raises the banner of {house.Name}.");
+            world.Log($"{cousin.Name}, a cousin out of the provinces, raised the banner of {house.Name}.");
         }
     }
 
@@ -126,7 +126,7 @@ public sealed class DynastySystem
             int period = head ? HeadPromotionYears : PromotionYears;
             if ((world.Turn + (int)(hash % (uint)period)) % period != 0) continue;
             c.CareerRank++;
-            if (head && c.CareerRank >= 3 && house != null && house.Id != world.Protagonist?.HouseId) world.Log($"{c.Name} of {house.Name} is made {Content?.Careers.RankName(c.CareerTrack, c.CareerRank, world.Era) ?? $"rank {c.CareerRank}"}.");
+            if (head && c.CareerRank >= 3 && house != null && house.Id != world.Protagonist?.HouseId) world.Log($"{c.Name} of {house.Name} was made {Content?.Careers.RankName(c.CareerTrack, c.CareerRank, world.Era) ?? $"rank {c.CareerRank}"}.");
         }
     }
 
@@ -190,7 +190,7 @@ public sealed class DynastySystem
         bool wasHidden = c.Flags.Remove(HiddenFlag);
         c.Flags.Add(ComeOfAgeFlag);
         if (c.CareerTrack.Length > 0 && parents.Any(p => p.CareerTrack.Length > 0) && parents.All(p => p.CareerTrack != c.CareerTrack)) c.Flags.Add(OwnRoadChar);
-        world.Log($"{c.Name} comes of age{(wasHidden ? ", home from fostering" : "")}: {string.Join("/", c.NatureTraits)}{(c.AptitudeTraits.Count > 0 ? $" ({string.Join("/", c.AptitudeTraits)})" : "")}, bound for {Content?.Careers.ById(c.CareerTrack)?.Name ?? c.CareerTrack}.");
+        world.Log($"{c.Name} came of age{(wasHidden ? ", home from fostering" : "")}: {string.Join("/", c.NatureTraits)}{(c.AptitudeTraits.Count > 0 ? $" ({string.Join("/", c.AptitudeTraits)})" : "")}, bound for {Content?.Careers.ById(c.CareerTrack)?.Name ?? c.CareerTrack}.");
     }
 
     /// <summary>Age takes the edge off: the highest skill loses a point (never below 1). The old lion is still a lion.</summary>
@@ -199,7 +199,7 @@ public sealed class DynastySystem
         var top = c.Skills.Where(kv => kv.Value > 1).OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).FirstOrDefault();
         if (top.Key == null) return;
         c.Skills[top.Key] = top.Value - 1; EducationSystem.FirstHad(world, c, top.Key, top.Value);   // the level lost was had: won back, it is not news
-        if (c.Id == world.ProtagonistId) world.Log($"The years take their toll: {c.Name}'s {top.Key} {(top.Key == "tactics" ? "dull" : "dulls")}.");   // "his tactics dull", "his administration dulls"
+        if (c.Id == world.ProtagonistId) world.Log($"The years took their toll: {c.Name}'s {top.Key} dulled.");   // "his tactics dull", "his administration dulls"
     }
 
     private static IEnumerable<string> TrackSkills(string track) => track switch
@@ -245,7 +245,7 @@ public sealed class DynastySystem
             c.Stress = StressAfterBreak;
             world.WorldCounters["breakdowns"] = world.Counter("breakdowns") + 1;
             if (c.HouseId == world.Protagonist?.HouseId) world.WorldCounters[Presentation.Epilogue.BrokenKey] = world.Counter(Presentation.Epilogue.BrokenKey) + 1;   // the house's own (round 2, B-22)
-            world.Log($"{c.Name} breaks under the strain.");
+            world.Log($"{c.Name} broke under the strain.");
         }
         else
         {
@@ -451,7 +451,7 @@ public sealed class DynastySystem
             world.Relationship(child.Id, parent).Bond = BondType.Blood;
             world.Relationship(child.Id, parent).BondStrength = 100;
         }
-        world.Log($"A child, {child.Name}, is born to {father.Name} and {mother.Name}.");
+        world.Log($"A child, {child.Name}, was born to {father.Name} and {mother.Name}.");
         if (world.Protagonist is { } head && child.HouseId == head.HouseId)
         {
             int place = Line(world, head).FindIndex(x => x.Id == child.Id) + 1;
@@ -490,7 +490,7 @@ public sealed class DynastySystem
         c.Alive = false; world.DiedIn[c.Id] = world.Turn;   // the age stops here: the year keeps when they were born, for the line (BornIn)
         CourtshipSystem.Bereave(world, c);   // the marriage ends with the death, not at the year's turn (docs/QOL_PLAYTEST.md, B4), and the suits with it
         HouseholdSystem.Died(world, c);   // and what they asked at a house's door (docs/PERSONA_PLAYTEST.md, D1)
-        world.Log($"{c.Name} dies at {c.Age}.");
+        world.Log($"{c.Name} died at {c.Age}.");
         DeathRecord? rec = null;
         if (world.Protagonist is { } mine && c.HouseId == mine.HouseId)
         {
@@ -557,13 +557,13 @@ public sealed class DynastySystem
         {
             world.WorldFlags.Add(DynastyAdoptedFlag);
             world.WorldCounters["adoptions"] = world.Counter("adoptions") + 1;
-            world.Log($"The blood of {houseName} is ended. {adoptee.Name} of {world.House(adoptee.HouseId)?.Name ?? adoptee.HouseId}, sworn to the house, takes up its banner.");
+            world.Log($"The blood of {houseName} was ended. {adoptee.Name} of {world.House(adoptee.HouseId)?.Name ?? adoptee.HouseId}, sworn to the house, took up its banner.");
             HandOver(world, adoptee);
             return;
         }
 
         world.WorldFlags.Add(World.DynastyDeadFlag);
-        world.Log($"{houseName} ends: no heir remains.");
+        world.Log($"{houseName} ended: no heir remained.");
     }
 
     /// <summary>Raised when continue mode handed the game to a sworn house (GDD §14 "adopt a surviving sworn cadet/vassal house").</summary>
@@ -609,7 +609,7 @@ public sealed class DynastySystem
             {
                 var firsts = passed.Select(c => c.Name.Split(' ')[0]).ToList();
                 string names = firsts.Count == 1 ? firsts[0] : string.Join(", ", firsts.Take(firsts.Count - 1)) + " and " + firsts[^1];
-                world.Log($"{names}, passed over for the seat, {(passed.Count == 1 ? "thinks" : "think")} the worse of {heir.Name} for it.");
+                world.Log($"{names}, passed over for the seat, thought the worse of {heir.Name} for it.");
                 world.Tell("warn", $"{names} {(passed.Count == 1 ? "was" : "were")} passed over for the seat, and {(passed.Count == 1 ? "thinks" : "think")} {Counted.Signed(-PassedOverRegard)} of you for it", "dynasty", heir.Id);
             }
         }
@@ -628,8 +628,8 @@ public sealed class DynastySystem
         });
         var house = world.House(heir.HouseId);
         world.Log(previous is { Alive: true }
-            ? $"{previous.Name} yields the seat; {heir.Name} succeeds as head of {(house?.Name ?? heir.HouseId)}."
-            : $"{heir.Name} succeeds as head of {(house?.Name ?? heir.HouseId)}.");
+            ? $"{previous.Name} yielded the seat; {heir.Name} succeeded as head of {(house?.Name ?? heir.HouseId)}."
+            : $"{heir.Name} succeeded as head of {(house?.Name ?? heir.HouseId)}.");
         InheritedRegard.Pass(world, previous, heir);   // the old head's friends and enemies come with the house (docs/LIFE.md)
         DisownSystem.SeatPassed(world, previous, heir);   // a child struck out with no cause may sue that the will was undutiful (docs/HOUSEHOLD.md)
         ServiceSystem.SeatPassed(world, previous);   // what was asked of the old head by name is not put to the heir (docs/MILITARY.md)

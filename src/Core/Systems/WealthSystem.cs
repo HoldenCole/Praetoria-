@@ -84,7 +84,7 @@ public static partial class WealthSystem
         if (giver.Will != null) giver.Will.Items.Remove(item.Id);
         if (to.HouseId != item.OfHouseId && w.House(item.OfHouseId) is { } of && of.Id == giver.HouseId) LegitimacyBook.Move(w, of, -1, LegitimacyBook.Family, "A thing of the family given out of the house");
         Mark(w, HeirloomGivenFlag);
-        w.Log($"{giver.Name} gives {item.Name} to {to.Name}.");
+        w.Log($"{giver.Name} gave {item.Name} to {to.Name}.");
     }
 
     public static string? SellRefusal(World w, Character? seller, Heirloom? item) =>
@@ -113,13 +113,13 @@ public static partial class WealthSystem
         if (on)
         {
             if (head.Will != null) head.Will.Items.Remove(item.Id);
-            PolicySystem.Sway(w, house.Id, "old_blood", EntailSway); w.Log($"{head.Name} entails {item.Name}: it goes with {house.Name} from now on.");
+            PolicySystem.Sway(w, house.Id, "old_blood", EntailSway); w.Log($"{head.Name} entails {item.Name}: it went with {house.Name} from now on.");
         }
         else
         {
             LegitimacyBook.Move(w, house, -BreakLegitimacy, LegitimacyBook.Family, "An entail broken in court"); PolicySystem.Sway(w, house.Id, "old_blood", -EntailSway - 1);
             foreach (var k in Members(w, house).Where(k => k.Id != head.Id && !HouseholdSystem.IsFound(k))) Regard(w, k, head, -BreakRegard);
-            Mark(w, EntailBrokenFlag); w.Log($"{head.Name} has the entail on {item.Name} broken in court. It is {Pronoun.Hers(head)} to sell now, and the family knows why.");
+            Mark(w, EntailBrokenFlag); w.Log($"{head.Name} had the entail on {item.Name} broken in court. It was {Pronoun.Hers(head)} to sell now, and the family knew why.");
         }
     }
 
@@ -160,7 +160,7 @@ public static partial class WealthSystem
             if (item.Entailed && head != null && holder?.Id != head.Id)
             {
                 item.HolderId = head.Id; holder = head;
-                if (of!.Id == w.Protagonist?.HouseId) w.Log($"{item.Name} is entailed, and goes to {head.Name} with the house.");
+                if (of!.Id == w.Protagonist?.HouseId) w.Log($"{item.Name} was entailed, and went to {head.Name} with the house.");
             }
             if (holder?.Alive != true) continue;
             // the house a thing was taken from does not forget who has it
@@ -183,7 +183,7 @@ public static partial class WealthSystem
             foreach (var k in Members(w, house).Where(k => k.Id != seller.Id && !HouseholdSystem.IsFound(k))) Regard(w, k, seller, -8);
         }
         Mark(w, HeirloomSoldFlag); SoldAGift(w, seller, item);
-        w.Log($"{seller.Name} sells {item.Name} for {Money.Credits(item.Value)}.");
+        w.Log($"{seller.Name} sold {item.Name} for {Money.Credits(item.Value)}.");
     }
 
     // ---------------- the head's own dealings ----------------
@@ -203,7 +203,7 @@ public static partial class WealthSystem
         // a head who helps themselves while the family goes without is watched doing it
         if (amount > 0 && house.Allowance == Mean)
             foreach (var k in Members(w, house).Where(k => k.Id != head.Id)) Regard(w, k, head, -2, floor: -40);
-        w.Log(amount > 0 ? $"{head.Name} takes {Money.Credits(amount)} from the treasury of {house.Name} for {Pronoun.His(head)} own purse." : $"{head.Name} puts {Money.Credits(-amount)} of {Pronoun.His(head)} own into the treasury of {house.Name}.");
+        w.Log(amount > 0 ? $"{head.Name} took {Money.Credits(amount)} from the treasury of {house.Name} for {Pronoun.His(head)} own purse." : $"{head.Name} put {Money.Credits(-amount)} of {Pronoun.His(head)} own into the treasury of {house.Name}.");
     }
 
     /// <summary>What the head has taken from the treasury into the purse by hand, less what has gone back into the treasury from it: the
@@ -270,7 +270,7 @@ public static partial class WealthSystem
         if (house.Debt > 0)
         {
             int owed = house.Debt; house.Treasury.Credits -= owed; house.Debt = 0; house.LenderId = ""; house.LoanInstalment = 0;
-            w.Log($"{house.Name} repays the {Money.Credits(owed)} it owed, and clears its debt.");
+            w.Log($"{house.Name} repaid the {Money.Credits(owed)} it owed, and cleared its debt.");
         }
     }
 
@@ -299,7 +299,7 @@ public static partial class WealthSystem
     {
         int owed = -debtor.Purse; if (fromPurse) head.Purse -= owed; else w.House(head.HouseId)!.Treasury.Credits -= owed;
         debtor.Purse = 0; debtor.Flags.Remove(InDebtChar); Regard(w, debtor, head, fromPurse ? 15 : 10);
-        w.Log($"{head.Name} pays the {Money.Credits(owed)} {debtor.Name} owed{(fromPurse ? $", out of {Pronoun.His(head)} own purse" : "")}.");
+        w.Log($"{head.Name} paid the {Money.Credits(owed)} {debtor.Name} owed{(fromPurse ? $", out of {Pronoun.His(head)} own purse" : "")}.");
     }
 
     // ---------------- a sum to a relative: given, or lent ----------------
@@ -320,20 +320,20 @@ public static partial class WealthSystem
     public static void Gift(World w, Character head, Character to, int amount)
     {
         head.Purse -= amount; to.Purse += amount; w.WorldCounters[GiftKey(to.Id)] = w.Turn; if (to.Purse > DebtAt) to.Flags.Remove(InDebtChar);
-        Regard(w, to, head, Math.Min(10, 2 + amount / 2)); w.Log($"{head.Name} gives {to.Name} {Money.Credits(amount)} of {Pronoun.His(head)} own.");
+        Regard(w, to, head, Math.Min(10, 2 + amount / 2)); w.Log($"{head.Name} gave {to.Name} {Money.Credits(amount)} of {Pronoun.His(head)} own.");
     }
     /// <summary>The head lends one of the house a sum. They pay it back as they can; a debt that sits too long sits between the two.</summary>
     public static void Lend(World w, Character head, Character to, int amount)
     {
         head.Purse -= amount; to.Purse += amount; to.OwesHead = amount; to.OwesSince = w.Turn; if (to.Purse > DebtAt) to.Flags.Remove(InDebtChar);
-        Regard(w, to, head, 3); w.Log($"{head.Name} lends {to.Name} {Money.Credits(amount)}.");
+        Regard(w, to, head, 3); w.Log($"{head.Name} lent {to.Name} {Money.Credits(amount)}.");
     }
     /// <summary>The same loan with a fifth on top. It is business, and is taken as business.</summary>
     public static int WithInterest(int amount) => amount + Math.Max(1, amount / InterestPart);
     public static void LendAtInterest(World w, Character head, Character to, int amount)
     {
         head.Purse -= amount; to.Purse += amount; to.OwesHead = WithInterest(amount); to.OwesSince = w.Turn; if (to.Purse > DebtAt) to.Flags.Remove(InDebtChar);
-        Regard(w, to, head, -1); w.Log($"{head.Name} lends {to.Name} {Money.Credits(amount)}, to be paid back as {Money.Show(to.OwesHead)}.");
+        Regard(w, to, head, -1); w.Log($"{head.Name} lent {to.Name} {Money.Credits(amount)}, to be paid back as {Money.Show(to.OwesHead)}.");
     }
 
     public const int InterestPart = 5, LendsAtRegard = 20, KeepsBack = 2, KinLendsAtRegard = 30, KinLendsFrom = 6;
@@ -356,7 +356,7 @@ public static partial class WealthSystem
     public static void Borrow(World w, Character head, Character from, int amount)
     {
         from.Purse -= amount; head.Purse += amount; from.LentHead = BorrowOwed(from, amount); from.LentSince = w.Turn;
-        w.Log($"{from.Name} lends {head.Name} {Money.Credits(amount)} of {Pronoun.His(from)} own{(from.LentHead > amount ? $", to be paid back as {Money.Show(from.LentHead)}" : "")}.");
+        w.Log($"{from.Name} lent {head.Name} {Money.Credits(amount)} of {Pronoun.His(from)} own{(from.LentHead > amount ? $", to be paid back as {Money.Show(from.LentHead)}" : "")}.");
     }
     public static string? RepayRefusal(World w, Character? head, Character? to) =>
         head?.Alive != true || to?.Alive != true || to.HouseId != head.HouseId ? "not of your house" : to.LentHead <= 0 ? "you owe them nothing" : head.Purse <= 0 ? "your purse is empty" : null;
@@ -364,15 +364,15 @@ public static partial class WealthSystem
     public static void Repay(World w, Character head, Character to)
     {
         int pay = Math.Min(to.LentHead, head.Purse); head.Purse -= pay; to.Purse += pay; to.LentHead -= pay;
-        if (to.LentHead == 0) { bool late = w.Turn - to.LentSince >= LoanSoursAfter; to.LentSince = -1; to.Flags.Remove(HeadOwesChar); Regard(w, to, head, late ? 2 : 5); w.Log($"{head.Name} pays {to.Name} back the last of what {Pronoun.He(to)} lent."); }
-        else w.Log($"{head.Name} pays {to.Name} back {Money.Credits(pay)}, and owes {Money.Show(to.LentHead)} still.");
+        if (to.LentHead == 0) { bool late = w.Turn - to.LentSince >= LoanSoursAfter; to.LentSince = -1; to.Flags.Remove(HeadOwesChar); Regard(w, to, head, late ? 2 : 5); w.Log($"{head.Name} paid {to.Name} back the last of what {Pronoun.He(to)} lent."); }
+        else w.Log($"{head.Name} paid {to.Name} back {Money.Credits(pay)}, and owed {Money.Show(to.LentHead)} still.");
     }
 
     public static string? ForgiveRefusal(World w, Character? head, Character? to) =>
         head?.Alive != true || to?.Alive != true || to.HouseId != head.HouseId ? "not of your house" : to.OwesHead <= 0 ? "they owe you nothing" : null;
     public static void Forgive(World w, Character head, Character to)
     {
-        int owed = to.OwesHead; to.OwesHead = 0; to.OwesSince = -1; Regard(w, to, head, 8); w.Log($"{head.Name} forgives {to.Name} the {Money.Credits(owed)} {Pronoun.He(to)} owed.");
+        int owed = to.OwesHead; to.OwesHead = 0; to.OwesSince = -1; Regard(w, to, head, 8); w.Log($"{head.Name} forgave {to.Name} the {Money.Credits(owed)} {Pronoun.He(to)} owed.");
     }
 
     // ---------------- the will, and what happens when a head dies ----------------
@@ -409,7 +409,7 @@ public static partial class WealthSystem
         {
             int fromPurse = Math.Clamp(dead.Purse, 0, c.LentHead), fromHouse = c.Id == heir.Id ? 0 : Math.Clamp(house.Treasury.Credits, 0, c.LentHead - fromPurse);
             dead.Purse -= fromPurse; house.Treasury.Credits -= fromHouse; c.Purse += fromPurse + fromHouse;
-            if (fromPurse + fromHouse < c.LentHead && c.Id != heir.Id) { Regard(w, c, heir, -5); w.Log($"{dead.Name} died owing {c.Name} {Money.Credits(c.LentHead - fromPurse - fromHouse)} that nobody will see now."); }
+            if (fromPurse + fromHouse < c.LentHead && c.Id != heir.Id) { Regard(w, c, heir, -5); w.Log($"{dead.Name} died owing {c.Name} {Money.Credits(c.LentHead - fromPurse - fromHouse)} that nobody would see now."); }
             c.LentHead = 0; c.LentSince = -1; c.Flags.Remove(HeadOwesChar);
         }
         CompanySystem.Leave(w, dead, heir, legatee, will.SharePct);   // shares in the dead head's own name go as the purse goes
@@ -422,7 +422,7 @@ public static partial class WealthSystem
             if (legatee != null && toLegatee > 0)
             {
                 legatee.Purse += toLegatee; legatee.Flags.Add(LegateeChar);
-                w.Log($"By {dead.Name}'s will, {Money.Credits(toLegatee)} go to {legatee.Name}.");
+                w.Log($"By {dead.Name}'s will, {Money.Credits(toLegatee)} went to {legatee.Name}.");
                 if (will.SharePct >= 50) { Regard(w, heir, legatee, -15); Mark(w, WillContestedFlag); }
             }
             /* the smaller legacies, each out of the whole purse as it stood, in the order of their names */
@@ -432,14 +432,14 @@ public static partial class WealthSystem
                 if (w.Char(id) is not { Alive: true } other || other.Id == heir.Id || other.Id == legatee?.Id) continue;
                 int part = Math.Min(purse * pct / 100, purse - toLegatee - toOthers); if (part <= 0) continue;
                 other.Purse += part; other.Flags.Add(LegateeChar); toOthers += part;
-                w.Log($"By {dead.Name}'s will, {Money.Credits(part)} go to {other.Name}.");
+                w.Log($"By {dead.Name}'s will, {Money.Credits(part)} went to {other.Name}.");
             }
             heir.Purse += purse - toLegatee - toOthers;
         }
         foreach (var item in HeldBy(w, dead.Id))
         {
             var to = !item.Entailed && will.Items.TryGetValue(item.Id, out var id) && w.Char(id) is { Alive: true } named ? named : heir;
-            item.HolderId = to.Id; if (to.Id != heir.Id) { to.Flags.Add(LegateeChar); w.Log($"{item.Name} goes to {to.Name}, by {dead.Name}'s will."); }
+            item.HolderId = to.Id; if (to.Id != heir.Id) { to.Flags.Add(LegateeChar); w.Log($"{item.Name} went to {to.Name}, by {dead.Name}'s will."); }
         }
         // the estate: kept whole, or shared out
         var others = w.LivingCharacters().Where(c => c.Id != heir.Id && c.Age >= Adult && c.HouseId == house.Id && (c.MotherId == dead.Id || c.FatherId == dead.Id || c.AdoptedById == dead.Id))
@@ -507,7 +507,7 @@ public static partial class WealthSystem
             {
                 int gift = Math.Min(c.Purse / 2, -house.Treasury.Credits); c.Purse -= gift; house.Treasury.Credits += gift; Presentation.TurnStages.Note(w, house, $"{c.Name} gave the house {Pronoun.His(c)} own money while it was below nought", gift);
                 c.Flags.Add(GaveChar); Mark(w, KinGaveFlag); Regard(w, p, c, 3);
-                c.LastSpend = $"Put {Money.Credits(gift)} of {Pronoun.His(c)} own into the house."; w.Log($"{c.Name} puts {Money.Credits(gift)} of {Pronoun.His(c)} own into the treasury of {house.Name}, unasked.");
+                c.LastSpend = $"Put {Money.Credits(gift)} of {Pronoun.His(c)} own into the house."; w.Log($"{c.Name} put {Money.Credits(gift)} of {Pronoun.His(c)} own into the treasury of {house.Name}, unasked.");
             }
             else if (KinCommission(w, c, h) != null) { }
             else if (!steady && c.Skill("discipline") < 2 && h < 12) { int lost = 5 + h % 8; c.Purse -= lost; c.LastSpend = $"Lost {Money.Credits(lost)} at the tables."; }
@@ -526,12 +526,12 @@ public static partial class WealthSystem
                 if (c.Purse >= 4 && (steady || h < 60))
                 {
                     int pay = Math.Min(c.OwesHead, Math.Max(1, c.Purse / 3)); c.Purse -= pay; p.Purse += pay; c.OwesHead -= pay; Presentation.TurnStages.NotePurse(w, p, $"{c.Name} paid back what you lent {Pronoun.Him(c)}", pay);
-                    if (c.OwesHead == 0) { c.OwesSince = -1; Regard(w, c, p, 2); Mark(w, LoanRepaidFlag); w.Log($"{c.Name} has paid back the last of what {p.Name} lent {Pronoun.Him(c)}."); }
+                    if (c.OwesHead == 0) { c.OwesSince = -1; Regard(w, c, p, 2); Mark(w, LoanRepaidFlag); w.Log($"{c.Name} had paid back the last of what {p.Name} lent {Pronoun.Him(c)}."); }
                 }
                 else if (w.Turn - c.OwesSince >= LoanSoursAfter)
                 {
                     Regard(w, c, p, -1, floor: -30); Regard(w, p, c, -1, floor: -30);
-                    if (w.Turn - c.OwesSince == LoanSoursAfter) { Mark(w, LoanSouredFlag); c.Flags.Add(OwesTooLongChar); w.Log($"{c.Name} has owed {p.Name} {Money.Credits(c.OwesHead)} for {LoanSoursAfter} years, and neither of them mentions it."); }
+                    if (w.Turn - c.OwesSince == LoanSoursAfter) { Mark(w, LoanSouredFlag); c.Flags.Add(OwesTooLongChar); w.Log($"{c.Name} had owed {p.Name} {Money.Credits(c.OwesHead)} for {LoanSoursAfter} years, and neither of them mentioned it."); }
                 }
             }
 
@@ -539,7 +539,7 @@ public static partial class WealthSystem
             if (c.LentHead > 0 && w.Turn - c.LentSince >= LoanSoursAfter)
             {
                 Regard(w, c, p, -2, floor: -30);
-                if (w.Turn - c.LentSince == LoanSoursAfter) { Mark(w, HeadOwesFlag); c.Flags.Add(HeadOwesChar); w.Log($"{p.Name} has owed {c.Name} {Money.Credits(c.LentHead)} for {LoanSoursAfter} years."); }
+                if (w.Turn - c.LentSince == LoanSoursAfter) { Mark(w, HeadOwesFlag); c.Flags.Add(HeadOwesChar); w.Log($"{p.Name} had owed {c.Name} {Money.Credits(c.LentHead)} for {LoanSoursAfter} years."); }
             }
             else if (c.LentHead == 0 || !w.HasFlag(HeadOwesFlag)) c.Flags.Remove(HeadOwesChar);
 
@@ -563,7 +563,7 @@ public static partial class WealthSystem
                 {
                     int sum = Math.Min(-c.Purse, lender.Purse / 2); lender.Purse -= sum; c.Purse += sum; c.OwesKinId = lender.Id; c.OwesKin = Grasping(lender) ? WithInterest(sum) : sum;
                     Regard(w, c, lender, 6); c.Flags.Add(KinLentChar); lender.Flags.Add(KinLentChar); Mark(w, KinLentFlag);
-                    w.Log($"{lender.Name} lends {c.Name} {Money.Credits(sum)} of {Pronoun.His(lender)} own, without being asked to.");
+                    w.Log($"{lender.Name} lent {c.Name} {Money.Credits(sum)} of {Pronoun.His(lender)} own, without being asked to.");
                 }
             }
 
@@ -575,7 +575,7 @@ public static partial class WealthSystem
                     // the creditors come to the house
                     int taken = Math.Min(-c.Purse, Math.Max(0, house.Treasury.Credits)); house.Treasury.Credits -= taken; c.Purse += taken; Presentation.TurnStages.Note(w, house, $"The debts of {c.Name}, which {Pronoun.His(c)} creditors brought to the house", -taken); LegitimacyBook.Move(w, house, -2, LegitimacyBook.Family, "The debts of one of the house fell on the house");
                     w.WorldCounters["scandal:" + c.Id] = w.Turn; Mark(w, DebtScandalFlag);
-                    w.Log($"{c.Name}'s creditors come to {house.Name} itself{(taken > 0 ? $" and are paid {Money.Credits(taken)} from its treasury" : "")}. It is talked of.");
+                    w.Log($"{c.Name}'s creditors come to {house.Name} itself{(taken > 0 ? $" and were paid {Money.Credits(taken)} from its treasury" : "")}. It was talked of.");
                 }
             }
             else c.Flags.Remove(InDebtChar);

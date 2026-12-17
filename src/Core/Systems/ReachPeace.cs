@@ -59,7 +59,7 @@ public static class ReachPeace
             w.OfficeRecord.Add(new OfficeDeed { Id = id, CharacterId = head.Id, HouseId = by.Id, RungId = chair, Turn = war.Since, What = Deed, AgainstId = victim.Id, Answered = false });
             w.WorldCounters[BrokenKey(by.Id)] = war.Since;
             if (victim.Id == mine) w.WorldFlags.Add(BrokenOnMeFlag);
-            w.Log($"{head.Name} of {by.Name} breaks the Peace of the Reach the Senate laid on the house in year {t}, by making war on {victim.Name}. It is written on the courts' record.");
+            w.Log($"{head.Name} of {by.Name} broke the Peace of the Reach the Senate laid on the house in year {t}, by making war on {victim.Name}. It was written on the courts' record.");
         }
     }
 

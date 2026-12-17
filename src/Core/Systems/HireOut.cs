@@ -68,7 +68,7 @@ public static class HireOut
     {
         long paid = FetchExact(w, m, units);
         house.Treasury.Manpower -= units; house.Treasury.AddCoin((int)paid); Placed(w, units);
-        w.Log($"{house.Name} hires out {Men(units)} to the free companies for {Money.Exact(paid)} credits.");
+        w.Log($"{house.Name} hired out {Men(units)} to the free companies for {Money.Exact(paid)} credits.");
         return paid;
     }
     /// <summary>"1 man", "9 men".</summary>

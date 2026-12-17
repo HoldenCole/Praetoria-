@@ -98,7 +98,7 @@ public static class CornerSystem
         if (wasCornered && (!cornered || now != wasHouse) && w.House(wasHouse) is { } old)
         {
             int left = s.Of(old.Id);
-            w.Log($"{old.Name} no longer holds half of the Reach's {label}: the corner is broken.");
+            w.Log($"{old.Name} no longer held half of the Reach's {label}: the corner was broken.");
             if (old.Id == mine) w.Tell("info", $"Your house holds {left} of the {s.All} {label} in the Reach, which is no longer half: the corner is broken, and the price will come down.", "exchange:goods", d.Id);
             else w.Tell("info", $"{old.Name} no longer holds half of the Reach's {label}: the corner is broken, and the price will come down.", "exchange:goods", d.Id);
         }
@@ -108,7 +108,7 @@ public static class CornerSystem
             if (made)
             {
                 g.CornerSince = w.Turn;
-                w.Log($"{house.Name} has cornered {label}: it holds {top.Units} of the {s.All} in the Reach.");
+                w.Log($"{house.Name} had cornered {label}: it held {top.Units} of the {s.All} in the Reach.");
                 if (house.Id == mine) w.Tell("good", $"Your house holds {top.Units} of the {s.All} {label} in the Reach: half or more of all there is. It is cornered. The price stands higher for as long as the house holds it, the merchants bring little, and they think the worse of the house for it.", "exchange:goods", d.Id);
                 else w.Tell("warn", $"{house.Name} has cornered {label}: it holds {top.Units} of the {s.All} in the Reach. The price stands higher for as long as it does.", "exchange:goods", d.Id);
             }

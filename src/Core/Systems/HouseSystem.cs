@@ -31,11 +31,11 @@ public static class HouseSystem
             if (landed) { w.WorldCounters.Remove(key); continue; }
             bool anything = w.HoldingsOf(house.Id).Any() || w.BusinessesOf(house.Id).Any() || w.Fleets.Values.Any(f => f.OwnerId == house.Id);
             bool living = w.Characters.Values.Any(c => c.Alive && c.HouseId == house.Id);
-            if (!living && !anything) { Strike(w, house, $"The name of {house.Name} passes out of the rolls of the Reach; no one is left to carry it."); continue; }
+            if (!living && !anything) { Strike(w, house, $"The name of {house.Name} passed out of the rolls of the Reach; no one was left to carry it."); continue; }
             if (house.Bloc == RegionSystem.FreeholdsBloc)
             {
                 var taker = w.Holdings.Values.Where(h => h.IsPlanet && h.FormerOwnerId == house.Id).Select(h => w.House(h.OwnerId)).FirstOrDefault(x => x != null && x.Id != house.Id && !World.Outsider(x.Id));
-                if (taker != null) { Fold(w, house, taker, $"{house.Name} is no more: its people and its guard pass to {taker.Name}, who holds the world they rose for."); continue; }
+                if (taker != null) { Fold(w, house, taker, $"{house.Name} was no more: its people and its guard passed to {taker.Name}, who held the world they rose for."); continue; }
             }
             if (!w.WorldCounters.ContainsKey(key)) { w.WorldCounters[key] = w.Turn; continue; }
             if (w.Turn - w.Counter(key) < ServiceTurns) continue;
@@ -43,7 +43,7 @@ public static class HouseSystem
             var patron = w.Houses.Values.Where(x => x.Id != house.Id && !World.Outsider(x.Id) && x.Bloc != RegionSystem.FreeholdsBloc && w.HoldingsOf(x.Id).Any(h => h.IsPlanet))
                 .OrderByDescending(x => x.Culture == house.Culture ? 1 : 0).ThenByDescending(x => x.Treasury.Credits).ThenBy(x => x.Id, StringComparer.Ordinal).FirstOrDefault();
             if (patron == null) continue;
-            Fold(w, house, patron, $"{house.Name}, landless and without coin these {ServiceTurns} years, enters the service of {patron.Name}. Its debts are written off and its name is struck from the rolls of the independent houses.");
+            Fold(w, house, patron, $"{house.Name}, landless and without coin these {ServiceTurns} years, entered the service of {patron.Name}. Its debts were written off and its name was struck from the rolls of the independent houses.");
         }
     }
 
@@ -65,7 +65,7 @@ public static class HouseSystem
         WarLedger.Strike(w, x => x.Involves(house.Id), $"{house.Name} was no more");
         foreach (var f in w.Factions) f.Members.Remove(house.Id);
         foreach (var m in w.Motions.Where(m => m.Open && (m.ProposerHouseId == house.Id || m.TargetId == house.Id)).ToList()) DealingsSystem.Struck(w, m, gone: house);   // a word or a vote sold on its business is void, and the player is told
-        if (w.Motions.RemoveAll(m => m.Open && m.ProposerHouseId == house.Id) > 0) w.Log($"The motion of {house.Name} lapses: there is no one left to speak to it.");   // a dead house's business leaves the docket
+        if (w.Motions.RemoveAll(m => m.Open && m.ProposerHouseId == house.Id) > 0) w.Log($"The motion of {house.Name} lapsed: there was no one left to speak to it.");   // a dead house's business leaves the docket
         foreach (var m in w.Motions.Where(m => m.Open && m.TargetId == house.Id).ToList()) { w.Motions.Remove(m); }
         if (w.Offices.RemoveAll(o => o.HouseId == house.Id) > 0) { var back = OfficeSystem.FleetsDefaultOwner(w); foreach (var f in w.Fleets.Values.Where(f => f.Office && f.OwnerId == house.Id)) f.OwnerId = back ?? f.OwnerId; }
         foreach (var h in w.Holdings.Values.Where(h => h.FormerOwnerId == house.Id)) h.FormerOwnerId = "";

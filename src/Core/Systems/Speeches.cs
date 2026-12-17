@@ -90,7 +90,7 @@ public static class Speeches
         "{S} rose {side} {motion}, and the benches moved: {moved} were seen to listen.",
         "{S} spoke {side} {motion} to a full chamber, and by the end {moved} had been won over.",
         "{S} took the floor {side} {motion} and held it: {moved} came over.",
-        "It was a speech the chamber will remember. {S} spoke {side} {motion}, and {moved} turned in their seats.",
+        "It was a speech the chamber would remember. {S} spoke {side} {motion}, and {moved} turned in their seats.",
         "{S} spoke {side} {motion}; heads nodded along the benches, and {moved} were won.",
         "{S} answered every doubt about {motion} in turn, and {moved} were persuaded.",
     };
@@ -109,7 +109,7 @@ public static class Speeches
         "{S} rose {side} {motion} to polite attention; no house was moved.",
         "{S} spoke {side} {motion}. The chamber listened, and nobody changed sides.",
         "A fine speech {side} {motion} from {s}, to benches whose minds were made up.",
-        "{S} spoke {side} {motion}, and the count stands where it stood.",
+        "{S} spoke {side} {motion}, and the count stayed where it was.",
         "{S} argued {side} {motion}; the houses heard it out, and stayed where they were.",
     };
     public static readonly string[] Answered =

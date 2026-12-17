@@ -53,7 +53,7 @@ public sealed partial class NationSystem
         if (n.AtWar) { Tally(w, n, ScoreSack, 0, "sack", h.Name, raider); n.LastBattleTurn = w.Turn; w.WorldCounters[WinsKey(raider, n.Id)] = w.Counter(WinsKey(raider, n.Id)) + 1; }
         Bump(w, SackedCounter, n); Mark(w, raider == w.Protagonist?.HouseId ? "world_sacked_by_us" : "world_sacked", n);
         if (raider != w.Protagonist?.HouseId && w.House(raider) is { } rh && Economy.HeadOf(w, rh) is { Alive: true } rhead) rhead.Flags.Add(SackerChar);   // the head whose fleet came home rich, for the report of it (docs/events/war.md)
-        w.Log($"{w.House(raider)?.Name ?? raider} sacks {h.Name} and goes home with what it carried. The world is still {Counted.Whose(w.House(h.OwnerId)?.Name ?? h.OwnerId)}.");
+        w.Log($"{w.House(raider)?.Name ?? raider} sacked {h.Name} and went home with what it carried. The world was still {Counted.Whose(w.House(h.OwnerId)?.Name ?? h.OwnerId)}.");
     }
 
     // ---- a house's own war ----
@@ -80,7 +80,7 @@ public sealed partial class NationSystem
         n.Disposition = Math.Max(-100, n.Disposition - PrivateRegard);
         w.WorldCounters[WarsCounter] = w.Counter(WarsCounter) + 1; Bump(w, PrivateCounter, n);
         w.WorldFlags.Add("foreign_war"); w.WorldFlags.Add("foreign_war:" + n.Id); Mark(w, houseId == w.Protagonist?.HouseId ? "private_war_by_us" : "private_war", n);
-        w.Log($"{house!.Name} makes war on {Counted.Mid(d.Name)} on its own account. The Senate has voted nothing: it is {house.Name}'s war, and nobody else's.");
+        w.Log($"{house!.Name} made war on {Counted.Mid(d.Name)} on its own account. The Senate had voted nothing: it was {house.Name}'s war, and nobody else's.");
         FleetSystem.RefreshWarFlags(w);
     }
 
@@ -102,7 +102,7 @@ public sealed partial class NationSystem
         var n = w.Nation(nationId); var d = catalog.Def(nationId); if (n == null || d == null || PeaceRefusal(w, catalog, nationId) != null) return;
         n.PeaceVoted = Math.Max(1, w.Turn); Bump(w, PeaceVotedCounter, n); w.WorldFlags.Add("peace_voted");
         var mine = w.Protagonist?.HouseId; if (mine != null && Carries(w, n, d, mine)) w.WorldFlags.Add("peace_voted_on_us");
-        w.Log($"The Senate votes peace with {Counted.Mid(d.Name)}, on the motion of {w.House(proposerHouseId)?.Name ?? proposerHouseId}. It can order no fleet home: those in the field are told, and will answer for themselves.");
+        w.Log($"The Senate voted peace with {Counted.Mid(d.Name)}, on the motion of {w.House(proposerHouseId)?.Name ?? proposerHouseId}. It could order no fleet home: those in the field were told, and would answer for themselves.");
     }
 
     /// <summary>Whether a house is carrying this war: it is the house's own, or the house has a fleet in the nation's space.</summary>
@@ -138,11 +138,11 @@ public sealed partial class NationSystem
         House? defier = asked && w.HasFlag(PeaceDefyFlag) ? w.House(mine!) : null;
         // another house does not listen when its general has the name to dare it and the war is going well
         defier ??= carrying.FirstOrDefault(h => h.Id != mine && n.ScoreReach >= n.ScoreNation && Defies(w, n, h));
-        if (defier == null) { MakePeace(w, n, d, "The fleets come home"); return true; }
+        if (defier == null) { MakePeace(w, n, d, "The fleets came home"); return true; }
         n.WarOf = defier.Id; n.Defied = true; n.PeaceVoted = 0; w.WorldCounters[DefiedSinceKey(defier.Id)] = Math.Max(1, w.Turn);
         Defiance(w, defier, yearly: false);
         Bump(w, DefiedCounter, n); Mark(w, defier.Id == mine ? "peace_defied_by_us" : "peace_defied", n);
-        w.Log($"{defier.Name} does not listen. The Senate has voted peace with {Counted.Mid(d.Name)}, and {(CaesarSystem.GeneralOf(w, defier) is { } gg ? gg.Name : defier.Name)} fights on: it is {defier.Name}'s war now, against the Senate's word.");
+        w.Log($"{defier.Name} did not listen. The Senate had voted peace with {Counted.Mid(d.Name)}, and {(CaesarSystem.GeneralOf(w, defier) is { } gg ? gg.Name : defier.Name)} fought on: it was {defier.Name}'s war now, against the Senate's word.");
         return false;
     }
 
@@ -192,7 +192,7 @@ public sealed partial class NationSystem
     private static void MakePeace(World w, Nation n, NationDef d, string how)
     {
         w.WorldFlags.Add("foreign_peace"); Bump(w, PeaceMadeCounter, n); Mark(w, "peace_made", n); n.Disposition = Math.Min(100, n.Disposition + PeaceRegard);
-        w.Log($"{how}: the Senate's peace with {Counted.Mid(d.Name)} is made.");
+        w.Log($"{how}: the Senate's peace with {Counted.Mid(d.Name)} was made.");
         Unforced(w, n, d);
         EndWar(w, n, d);
     }
@@ -273,6 +273,9 @@ public sealed partial class NationSystem
         int lead = n.ScoreReach - n.ScoreNation;
         return Terms.Reverse().Select(t => new TermRow(t, TermsName(t), LeadFor(n, d, t), lead >= LeadFor(n, d, t))).ToList();
     }
+    /// <summary>The terms as the chronicle tells them afterwards, in the past: "they paid tribute … and the Reach kept what it held".</summary>
+    public static string Was(string termsSaid) => termsSaid.Replace("they pay tribute", "they paid tribute").Replace("the Reach keeps what it holds", "the Reach kept what it held")
+        .Replace("and has its own back", "and had its own back").Replace("everything goes home", "everything went home").Replace("they keep what they hold", "they kept what they held").Replace("and are paid tribute", "and were paid tribute");
     public static string TermsName(string terms) => terms switch
     {
         "tribute" => $"they pay tribute for {TermsYears} years and the Reach keeps what it holds", "territory" => "the Reach keeps what it holds, and has its own back",
@@ -286,11 +289,11 @@ public sealed partial class NationSystem
         string who = with.Length > 0 ? w.House(with)?.Name ?? "the house whose war it was" : "the Reach";
         switch (terms)
         {
-            case "tribute": n.SubduedUntil = w.Turn + TermsYears; w.Log($"Terms with {Counted.Mid(d.Name)}: it pays {who} {Money.Credits(d.Tribute)} a year for {TermsYears} years; each house keeps what it holds of its worlds, and what it holds of the Reach's goes home."); PeaceOnMap(w, n, d, reachWon: true); break;
-            case "territory": w.Log($"Terms with {Counted.Mid(d.Name)}: each house keeps what it holds of its worlds, and what it holds of the Reach's goes home. Nobody pays tribute."); PeaceOnMap(w, n, d, reachWon: true); break;
-            case "white": Mark(w, "white_peace", n); w.Log($"A white peace with {Counted.Mid(d.Name)}: every world goes back to whoever had it before the war, and nobody pays anybody."); PeaceOnMap(w, n, d, reachWon: true, allBack: true); break;
-            case "ceded": w.Log($"Terms with {Counted.Mid(d.Name)}: what it holds of the Reach's is ceded, and what the Reach holds of its worlds is given up. Nobody pays tribute."); PeaceOnMap(w, n, d, reachWon: false); break;
-            default: n.PaidUntil = w.Turn + TermsPaidYears; Mark(w, "reach_pays_tribute", n); w.Log($"Terms with {Counted.Mid(d.Name)}: what it holds of the Reach's is ceded, and {who} pays it {Money.Credits(d.Tribute)} a year for {TermsPaidYears} years."); PeaceOnMap(w, n, d, reachWon: false); break;
+            case "tribute": n.SubduedUntil = w.Turn + TermsYears; w.Log($"Terms with {Counted.Mid(d.Name)}: it paid {who} {Money.Credits(d.Tribute)} a year for {TermsYears} years; each house kept what it held of its worlds, and what it held of the Reach's went home."); PeaceOnMap(w, n, d, reachWon: true); break;
+            case "territory": w.Log($"Terms with {Counted.Mid(d.Name)}: each house kept what it held of its worlds, and what it held of the Reach's went home. Nobody paid tribute."); PeaceOnMap(w, n, d, reachWon: true); break;
+            case "white": Mark(w, "white_peace", n); w.Log($"A white peace with {Counted.Mid(d.Name)}: every world went back to whoever had it before the war, and nobody paid anybody."); PeaceOnMap(w, n, d, reachWon: true, allBack: true); break;
+            case "ceded": w.Log($"Terms with {Counted.Mid(d.Name)}: what it held of the Reach's was ceded, and what the Reach held of its worlds was given up. Nobody paid tribute."); PeaceOnMap(w, n, d, reachWon: false); break;
+            default: n.PaidUntil = w.Turn + TermsPaidYears; Mark(w, "reach_pays_tribute", n); w.Log($"Terms with {Counted.Mid(d.Name)}: what it held of the Reach's was ceded, and {who} paid it {Money.Credits(d.Tribute)} a year for {TermsPaidYears} years."); PeaceOnMap(w, n, d, reachWon: false); break;
         }
     }
 
@@ -323,7 +326,7 @@ public sealed partial class NationSystem
         var house = w.House(houseId); if (n == null || d == null || NegotiateRefusal(w, n, d, house, terms) != null) return;
         Bump(w, NegotiatedCounter, n); Bump(w, ParleyCounter, n); Mark(w, houseId == w.Protagonist?.HouseId ? "peace_negotiated_by_us" : "peace_negotiated", n); w.WorldFlags.Add("foreign_peace");
         n.Disposition = Math.Min(100, n.Disposition + PeaceRegard);
-        w.Log($"{house!.Name} makes its own peace with {Counted.Mid(d.Name)}.");
+        w.Log($"{house!.Name} made its own peace with {Counted.Mid(d.Name)}.");
         Settle(w, n, d, terms, houseId); EndWar(w, n, d);
     }
 
@@ -360,7 +363,7 @@ public sealed partial class NationSystem
         if (breaks)
         {
             n.Vassal = false; n.PatronId = ""; n.SubduedUntil = 0; n.Disposition = Math.Max(-100, n.Disposition - 20); Bump(w, ClientLostCounter, n); Mark(w, "client_breaks", n);
-            w.Log($"{d.Name} throws off the treaty: {Styled(d, n.Ruler, true)} sends the Reach's envoys home, and pays nobody. {(patron != null ? $"{patron.Name} has lost a client." : "")}");
+            w.Log($"{d.Name} threw off the treaty: {Styled(d, n.Ruler, true)} sent the Reach's envoys home, and paid nobody. {(patron != null ? $"{patron.Name} had lost a client." : "")}");
             return;
         }
         if (chair != null) { chair.Treasury.Credits += d.Tribute; w.WorldCounters[TributeCounter] = w.Counter(TributeCounter) + d.Tribute; Presentation.TurnStages.Note(w, chair, $"Tribute from {Counted.Mid(d.Name)}", d.Tribute); AnnalsSystem.Earned(w, chair.Id, AnnalsSystem.TributeTally, d.Tribute); }

@@ -60,7 +60,7 @@ public class R1FleetsJTests
 
         w.Turn++; fs.Tick(w);
         Assert.Equal("prime", f.SystemId); Assert.False(f.Moving); Assert.Equal(2, f.Jumps);
-        Assert.Contains(w.History, h => h.Text.Contains("arrives at Prime in the spring"));   // round 2, I-07: a season, not the winter
+        Assert.Contains(w.History, h => h.Text.Contains("arrived at Prime in the spring"));   // round 2, I-07: a season, not the winter
         Assert.Equal(100 - 2 * r.ReadinessDecayMoving, f.Readiness);   // worn by the jump: two jumps, twice the fall
         Assert.Equal(tanks - bill, w.House("vega")!.Treasury.Helium3);   // the year's bill is the one the forecast gave
     }
@@ -119,7 +119,7 @@ public class R1FleetsJTests
 
         w.Turn++; fs.Tick(w);
         Assert.Equal("mid1", raid.SystemId); Assert.False(raid.Moving);   // stopped short of where it was bound
-        Assert.Contains(w.History, h => h.Text.Contains("is stopped at Midway in the") && h.Text.Contains("by The guard of House Vega"));
+        Assert.Contains(w.History, h => h.Text.Contains("was stopped at Midway in the") && h.Text.Contains("by The guard of House Vega"));
         Assert.Equal(1, w.Counter(FleetSystem.InterceptedCounter));
         Assert.Contains(w.News, n => n.Text.Contains("is stopped at Midway"));
         // an order to sail strikes the hold out
@@ -142,13 +142,13 @@ public class R1FleetsJTests
         Assert.Equal("tessaly", meet.SystemId); Assert.True(meet.Ours.Month <= meet.Theirs.Month);
         Assert.Null(order.Refusal(ctx)); order.Execute(ctx);
         Assert.Equal("tessaly", mine.DestinationId); Assert.Equal("intercept:raid", mine.Orders);
-        Assert.Contains(w.History, h => h.Text.Contains("sails to meet The raid of House Aurelian at Tessaly"));
+        Assert.Contains(w.History, h => h.Text.Contains("sailed to meet The raid of House Aurelian at Tessaly"));
 
         w.Turn++; fs.Tick(w);
         Assert.Equal("tessaly", mine.SystemId); Assert.Equal("hold", mine.Orders);   // come there, it holds
         w.Turn++; fs.Tick(w);   // the next year the raid comes into Tessaly on its way to Empty, and is stopped there
         Assert.Equal("tessaly", raid.SystemId); Assert.False(raid.Moving); Assert.Equal(1, w.Counter(FleetSystem.InterceptedCounter));
-        Assert.Contains(w.History, h => h.Text.Contains("The raid of House Aurelian, bound for Empty, is stopped at Tessaly"));
+        Assert.Contains(w.History, h => h.Text.Contains("The raid of House Aurelian, bound for Empty, was stopped at Tessaly"));
         // one not at war, or not under way, cannot be intercepted
         var idle = At(w, "idle", "aurelian", "prime", 2); w.Intel[idle.Id] = new FleetIntel { FleetId = idle.Id, SystemId = "prime", Strength = 2, Confidence = 80, TurnObserved = w.Turn };
         var mine2 = At(w, "mine2", "vega", "tessaly", 2);
@@ -172,7 +172,7 @@ public class R1FleetsJTests
         var o = Assert.Single(w.YardOrders); Assert.Equal(2, o.Count); Assert.Equal(1, o.Instalments);
         Assert.Equal(mats - 2 * frigate.Cost.Materials, house.Treasury.Materials);
         Assert.Empty(w.Fleets.Values.Where(f => f.OwnerId == "vega"));   // nothing joins at once
-        Assert.Contains(w.History, h => h.Text.Contains("House Vega lays down 2 frigates at Barony: ready in the summer of year"));
+        Assert.Contains(w.History, h => h.Text.Contains("House Vega laid down 2 frigates at Barony: ready in the summer of year"));
 
         // a battleship: two years, paid in two yearly shares
         mats = house.Treasury.Materials;
@@ -209,7 +209,7 @@ public class R1FleetsJTests
         var o = Assert.Single(w.YardOrders); Assert.Equal(12, o.Done); Assert.True(o.Stopped.Length > 0);
         w.Holding("barony")!.OwnerId = "corwin"; w.Turn++; fs.Yards(w);
         Assert.Empty(w.YardOrders);
-        Assert.Contains(w.History, h => h.Text.Contains("The battleship on the slips at Tessaly is lost with the yard"));
+        Assert.Contains(w.History, h => h.Text.Contains("The battleship on the slips at Tessaly was lost with the yard"));
     }
 
     // ---------------- J-06: a claim of the house feeds its own system ----------------

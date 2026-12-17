@@ -25,7 +25,7 @@ public sealed class FosterCommand : ICommand
         ctx.PoolsOf(ActorId).Spend(CostMap);
         var c = ctx.World.Char(_childId)!;
         c.Flags.Add(DynastySystem.HiddenFlag);
-        ctx.World.Log($"{c.Name} is sent to be fostered far from the capital, under another name.");
+        ctx.World.Log($"{c.Name} was sent to be fostered far from the capital, under another name.");
     }
 }
 
@@ -45,7 +45,7 @@ public sealed class RecallCommand : ICommand
     {
         var c = ctx.World.Char(_childId)!;
         c.Flags.Remove(DynastySystem.HiddenFlag);
-        ctx.World.Log($"{c.Name} is recalled home.");
+        ctx.World.Log($"{c.Name} was recalled home.");
     }
 }
 
@@ -189,7 +189,7 @@ public sealed class AssassinateCommand : ICommand
         {
             // a death is not always unexplained: one time in three the trail is found, and a house that already has cause needs no proof (docs/FEUD.md)
             bool traced = FeudSystem.Traced(w, t, actor);
-            w.Log($"{t.Name} of {w.House(t.HouseId)?.Name} dies suddenly. {(traced ? $"Nobody in {w.House(t.HouseId)?.Name} doubts whose hand it was." : "Nothing is proven.")}");
+            w.Log($"{t.Name} of {w.House(t.HouseId)?.Name} died suddenly. {(traced ? $"Nobody in {w.House(t.HouseId)?.Name} doubted whose hand it was." : "Nothing was proven.")}");
             if (traced) FeudSystem.Blood(w, t, actor.HouseId, actor.Id, "knife");
             if (actor.HouseId == w.Protagonist?.HouseId) w.WorldCounters[Presentation.Epilogue.KnivesFoundKey] = w.Counter(Presentation.Epilogue.KnivesFoundKey) + 1;
             // the head's own deed, written into the life as one, and not an enemy merely outlived (docs/PERSONA_PLAYTEST.md, D10)
@@ -204,7 +204,7 @@ public sealed class AssassinateCommand : ICommand
         }
         else
         {
-            w.Log($"An attempt on {t.Name} fails, and the trail leads to {actor.Name} of {w.House(actor.HouseId)?.Name}.");
+            w.Log($"An attempt on {t.Name} failed, and the trail led to {actor.Name} of {w.House(actor.HouseId)?.Name}.");
             Knives.Note(w, actor, t, killed: false, traced: true);
             if (t.HouseId == w.Protagonist?.HouseId && actor.HouseId != t.HouseId)
             {
@@ -248,6 +248,6 @@ public sealed class SetSuccessionLawCommand : ICommand
         var w = ctx.World; ctx.PoolsOf(ActorId).Spend(CostMap);
         var h = w.House(w.Char(ActorId)!.HouseId)!;
         h.SuccessionLaw = _law; LegitimacyBook.Move(w, h, -2, LegitimacyBook.Family, "The law of succession changed");
-        w.Log($"{h.Name} adopts {_law} as its law of succession.");
+        w.Log($"{h.Name} adopted {_law} as its law of succession.");
     }
 }

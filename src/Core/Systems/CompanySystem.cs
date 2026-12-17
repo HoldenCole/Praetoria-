@@ -213,7 +213,7 @@ public sealed partial class CompanySystem
         co.Holders[house.Id] = co.Shares; co.Holders[Company.Public] = 0;
         w.Companies.Add(co); b.CompanyId = co.Id;
         co.LastEarnings = Earnings(w, co); co.Price = Fundamental(w, co); co.History.Add(co.Price); co.Cause = "newly listed";
-        w.Log($"{house.Name} incorporates the {b.Name} as {co.Name}: {co.Shares} shares at {Money.Show(co.Price)} credits.");
+        w.Log($"{house.Name} incorporated the {b.Name} as {co.Name}: {co.Shares} shared at {Money.Show(co.Price)} credits.");
         return co;
     }
 
@@ -222,7 +222,7 @@ public sealed partial class CompanySystem
     {
         int issued = Math.Max(1, (int)Math.Round(_economy.VentureWorth(w, b) / Math.Max(0.05, co.Price)));
         b.CompanyId = co.Id; co.Shares += issued; co.Holders[b.OwnerId] = co.HeldBy(b.OwnerId) + issued;
-        w.Log($"The {b.Name} is folded into {co.Name}; {issued} new shares go to {w.House(b.OwnerId)?.Name}.");
+        w.Log($"The {b.Name} was folded into {co.Name}; {issued} new shares went to {w.House(b.OwnerId)?.Name}.");
         Recontrol(w, co);
     }
 
@@ -279,7 +279,7 @@ public sealed partial class CompanySystem
             var a = Economy.HeadOf(w, founder); var b = Economy.HeadOf(w, house); if (a != null && b != null) Sour(w, a.Id, b.Id, -15);
             co.BoughtThisTurn[houseId] = co.Shares;   // and no more of it this year
             if (founder.Id == w.Protagonist?.HouseId || houseId == w.Protagonist?.HouseId) Mark(w, GoldenFlag);
-            w.Log($"{founder.Name} invokes its founder's share in {co.Name}: the board refuses {house.Name}'s order. It cannot do so twice.");
+            w.Log($"{founder.Name} invoked its founder's share in {co.Name}: the board refused {house.Name}'s order. It could not do so twice.");
             return false;
         }
         house.Treasury.AddCoin((int)-q.Exact); PayLevy(w, houseId, q.LevyExact);   // to the single credit the plate showed
@@ -331,7 +331,7 @@ public sealed partial class CompanySystem
         var by = w.House(co.ControllerId);
         if (co.ControllerId != w.Protagonist?.HouseId && co.HeldBy(Company.Public) == n) { Mark(w, FloatedFlag); w.WorldCounters[FloatedTurnKey(co.Id)] = w.Turn; }
         NoteFloat(w, co, $"{(by != null ? by.Name : "Its board")} floated {SharesSaid(n)} new and raised {Money.Credits(cash)} for the company.");
-        w.Log($"{co.Name} floats {n} new shares and raises {Money.Credits(cash)}{(by != null ? $"; {by.Name} now holds {StakePct(co, by.Id)}%" : "")}.");
+        w.Log($"{co.Name} floated {n} new shares and raised {Money.Credits(cash)}{(by != null ? $"; {by.Name} now held {StakePct(co, by.Id)}%" : "")}.");
         Recontrol(w, co);
         return cash;
     }
@@ -351,7 +351,7 @@ public sealed partial class CompanySystem
     {
         int cost = BuybackCost(co, n); co.Cash -= cost; co.Holders[Company.Public] = co.HeldBy(Company.Public) - n; co.Shares -= n; co.Flow += n / 2.0; co.BoughtBackSince += n;
         NoteFloat(w, co, $"The company bought back {SharesSaid(n)} off the float for {Money.Credits(cost)} of its cash and cancelled them.");
-        w.Log($"{co.Name} buys back {n} of its shares and cancels them.");
+        w.Log($"{co.Name} bought back {n} of its shares and cancelled them.");
         Recontrol(w, co);
     }
 
@@ -374,7 +374,7 @@ public sealed partial class CompanySystem
     {
         int pot = co.Cash - Reserve; if (pot <= 0) return; co.Cash -= pot; co.SpecialSince += pot;
         foreach (var kv in co.Holders.Where(kv => kv.Key != Company.Public).OrderBy(kv => kv.Key, StringComparer.Ordinal)) PayHolder(w, kv.Key, pot * kv.Value / Math.Max(1, co.Shares));
-        w.Log($"{co.Name} pays a special dividend of {Money.Credits(pot)}.");
+        w.Log($"{co.Name} paid a special dividend of {Money.Credits(pot)}.");
     }
 
     public string? PrivateRefusal(World w, string houseId, Company? co)
@@ -391,7 +391,7 @@ public sealed partial class CompanySystem
         foreach (var b in VenturesOf(w, co).ToList()) { b.CompanyId = ""; b.OwnerId = house.Id; }
         foreach (var p in w.Projects.Where(p => p.CompanyId == co.Id)) { p.CompanyId = ""; p.OwnerId = house.Id; }
         house.Treasury.Credits += Math.Max(0, co.Cash); w.Companies.Remove(co);
-        w.Log($"{house.Name} winds up {co.Name} and takes its ventures back in hand.");
+        w.Log($"{house.Name} wound up {co.Name} and took its ventures back in hand.");
     }
 
     /// <summary>Who directs it: the holder of more than half; failing that the largest holding house (the sitting director on a tie).</summary>
@@ -413,7 +413,7 @@ public sealed partial class CompanySystem
         w.WorldCounters[TakeoversCounter] = w.Counter(TakeoversCounter) + 1;
         var a = w.House(now); var old = w.House(was);
         if (a != null && old != null) { var ha = Economy.HeadOf(w, a); var ho = Economy.HeadOf(w, old); if (ha != null && ho != null) Sour(w, ho.Id, ha.Id, -20); }
-        w.Log($"{a?.Name ?? "A new board"} takes control of {co.Name}{(old != null ? $" from {old.Name}" : "")} with {StakePct(co, now)}% of its shares.");
+        w.Log($"{a?.Name ?? "A new board"} took control of {co.Name}{(old != null ? $" from {old.Name}" : "")} with {StakePct(co, now)}% of its shares.");
     }
 
     /// <summary>The company is wound up: its ventures are broken up on the open market and what is left is shared out by holding.</summary>
@@ -426,7 +426,7 @@ public sealed partial class CompanySystem
         if (pot > 0) foreach (var kv in co.Holders.Where(kv => kv.Key != Company.Public).OrderBy(kv => kv.Key, StringComparer.Ordinal)) PayHolder(w, kv.Key, pot * kv.Value / Math.Max(1, co.Shares));
         if (w.Protagonist is { } pc && co.HeldBy(pc.HouseId) > 0) w.WorldFlags.Add(FailedFlag);
         w.Companies.Remove(co);
-        w.Log($"{co.Name} is wound up: {why}.{(pot > 0 ? $" Its holders share {Money.Credits(pot)}." : " Its holders get nothing.")}");
+        w.Log($"{co.Name} was wound up: {why}.{(pot > 0 ? $" Its holders share {Money.Credits(pot)}." : " Its holders got nothing.")}");
     }
 
     // ---------------------------------------------------------------- the Reach's hand (stage D)
@@ -439,7 +439,7 @@ public sealed partial class CompanySystem
         if (chair != null) chair.Treasury.Credits -= cost;
         m.SteadiedTurn = w.Turn; m.Confidence = Math.Min(Rules.ConfidenceCapPct / 100.0, m.Confidence + Rules.SteadyPct / 200.0);
         Mark(w, SteadiedFlag);
-        w.Log($"{char.ToUpperInvariant(how[0])}{how[1..]}: {Money.Credits(cost)} from {(chair != null ? chair.Name : "the Reach")}. Confidence steadies at {m.Confidence * 100:0}.");
+        w.Log($"{char.ToUpperInvariant(how[0])}{how[1..]}: {Money.Credits(cost)} from {(chair != null ? chair.Name : "the Reach")}. Confidence steadied at {m.Confidence * 100:0}.");
     }
 
     public string? SteadyRefusal(World w, string houseId)
@@ -475,7 +475,7 @@ public sealed partial class CompanySystem
         var house = w.House(houseId)!; var n = NationSystem.AtWar(w)!; var chair = RegionSystem.CapitalHolder(w)!; int k = w.Counter(BondsSoldCounter) + 1; w.WorldCounters[BondsSoldCounter] = k;
         house.Treasury.Credits -= Rules.BondFace; chair.Treasury.Credits += Rules.BondFace;
         w.Bonds.Add(new Bond { Id = $"bond_{k}", HolderId = houseId, NationId = n.Id, Face = Rules.BondFace, YieldPct = BondYield(w), Bought = w.Turn });
-        w.Log($"{house.Name} lends {Money.Credits(Rules.BondFace)} to the Reach for the war with {Nations?.Def(n.Id)?.Name ?? "the nation"} at {BondYield(w)}% a year.");
+        w.Log($"{house.Name} lent {Money.Credits(Rules.BondFace)} to the Reach for the war with {Nations?.Def(n.Id)?.Name ?? "the nation"} at {BondYield(w)}% a year.");
     }
 
     /// <summary>A war abroad that has ended is settled: its bonds are repaid from the chair's purse, with a tenth over if the nation was
@@ -499,10 +499,10 @@ public sealed partial class CompanySystem
             if (b.HolderId == mine)
             {
                 w.WorldFlags.Add(BondsRepaidFlag);
-                w.Log($"The Reach repays {holder.Name}'s {(b.NationId.Length == 0 ? "loan to the Senate" : "war bond")} of {Money.Credits(b.Face)}: {Money.Credits(paid)}{(paid < due ? $" of the {Money.Show(due)} it owed" : due > b.Face ? ", a tenth over for a nation subdued" : ", in full")}.");
+                w.Log($"The Reach repaid {holder.Name}'s {(b.NationId.Length == 0 ? "loan to the Senate" : "war bond")} of {Money.Credits(b.Face)}: {Money.Credits(paid)}{(paid < due ? $" of the {Money.Show(due)} it owed" : due > b.Face ? ", a tenth over for a nation subdued" : ", in full")}.");
             }
         }
-        if (defaulted) { w.WorldFlags.Add(BondDefaultFlag); var m = Market(w); m.Confidence = Math.Max(Rules.ConfidenceFloorPct / 100.0, m.Confidence - 0.06); w.Log("The Reach cannot repay its war bonds in full. The Exchange takes note."); }
+        if (defaulted) { w.WorldFlags.Add(BondDefaultFlag); var m = Market(w); m.Confidence = Math.Max(Rules.ConfidenceFloorPct / 100.0, m.Confidence - 0.06); w.Log("The Reach could not repay its war bonds in full. The Exchange took note."); }
         if (NationSystem.AtWar(w) != null && mine != null && BondRefusal(w, mine) == null) w.WorldFlags.Add(BondsOfferedFlag);
     }
 
@@ -525,7 +525,7 @@ public sealed partial class CompanySystem
         if (eh != null && Economy.HeadOf(w, now) is { } nh && nh.Id != eh.Id) Sour(w, nh.Id, eh.Id, 20);
         co.MonopolyOf = granteeId; co.ControllerId = granteeId;
         if (granteeId == w.Protagonist?.HouseId || was?.Id == w.Protagonist?.HouseId) Mark(w, MonopolyFlag);
-        w.Log($"The throne grants the monopoly of {co.Name} to {now.Name}{(was != null ? $", taking it from {was.Name}" : "")}.");
+        w.Log($"The throne granted the monopoly of {co.Name} to {now.Name}{(was != null ? $", taking it from {was.Name}" : "")}.");
     }
 
     public string? SeizeRefusal(World w, string houseId, string targetId, PolicyCatalog policies)
@@ -551,7 +551,7 @@ public sealed partial class CompanySystem
         var eh = Economy.HeadOf(w, emperor); var th = Economy.HeadOf(w, target); if (eh != null && th != null) Sour(w, th.Id, eh.Id, -40);
         var m = Market(w); m.Confidence = Math.Max(Rules.ConfidenceFloorPct / 100.0, m.Confidence - 0.05); w.WorldCounters["seized_turn"] = w.Turn;
         Mark(w, targetId == w.Protagonist?.HouseId ? SeizedMineFlag : SeizedFlag);
-        w.Log($"By edict of the throne, the shares of {target.Name} are forfeit: paper worth {Money.Credits(taken)} passes to {emperor.Name}.");
+        w.Log($"By edict of the throne, the shares of {target.Name} were forfeit: paper worth {Money.Credits(taken)} passed to {emperor.Name}.");
     }
 
     // ---------------------------------------------------------------- the yearly reckoning
@@ -626,8 +626,8 @@ public sealed partial class CompanySystem
         if (capBefore > 0) m.Index = Math.Max(1, m.Index * capAfter / capBefore);
         m.IndexHistory.Add(m.Index); while (m.IndexHistory.Count > r.HistoryKept) m.IndexHistory.RemoveAt(0);
         double move = indexWas > 0 ? (m.Index / indexWas - 1) * 100 : 0;
-        if (move <= -r.CrashPct) { w.WorldFlags.Add(CrashFlag); w.Log($"The Exchange falls {-move:0}% in a year. Houses that must sell, sell into it."); }
-        else if (move >= r.CrashPct) { w.WorldFlags.Add(BoomFlag); w.Log($"The Exchange rises {move:0}% in a year."); }
+        if (move <= -r.CrashPct) { w.WorldFlags.Add(CrashFlag); w.Log($"The Exchange fell {-move:0}% in a year. Houses that must sell, sell into it."); }
+        else if (move >= r.CrashPct) { w.WorldFlags.Add(BoomFlag); w.Log($"The Exchange rose {move:0}% in a year."); }
         if (best.co != null && best.pct >= 3) m.Movers.Add($"{best.co.Name} up {best.pct:0}%: {best.co.Cause}.");
         if (worst.co != null && worst.co != best.co && worst.pct <= -3) m.Movers.Add($"{worst.co.Name} down {-worst.pct:0}%: {worst.co.Cause}.");
         foreach (var s in _exchange.Sectors) { double o = Outlook(w, s.Id); if (Math.Abs(o - 1) >= 0.08) m.Movers.Add($"{s.Name} {(o > 1 ? "is favoured" : "is out of favour")} ({(o - 1) * 100:+0;−0;0}%): {SectorWhy(w, s, o > 1)}."); }

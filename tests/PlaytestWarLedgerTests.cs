@@ -112,7 +112,7 @@ public class PlaytestWarLedgerTests
         Assert.False(w.AtWar(mine.Id, foe.Id));
         tc.Fleets.MusterAll(w);
         Assert.Empty(w.Joined);
-        Assert.Contains(w.History, e => e.Text.Contains("is not fought") && e.Text.Contains("at peace"));
+        Assert.Contains(w.History, e => e.Text.Contains("was not fought") && e.Text.Contains("at peace"));
         Assert.Equal(before, w.LivingCharacters().Sum(c => CaesarSystem.Victories(w, c)));
     }
 
@@ -150,7 +150,7 @@ public class PlaytestWarLedgerTests
         var rec = w.BeyondWars.Last(r => r.NationId == "vashti");
         Assert.DoesNotContain(rec.Events, e => e.What == "beaten");                  // no swing for it: the tally is what the fleets did
         Assert.Equal(4, rec.Events.Sum(e => e.Reach)); Assert.Equal(4, rec.Events.Sum(e => e.Nation));
-        Assert.Contains(w.History, l => l.Text.Contains("makes its peace on the tally as it stands, 4 to 4") && l.Text.Contains("though it holds " + held.Name));
+        Assert.Contains(w.History, l => l.Text.Contains("made its peace on the tally as it stood, 4 to 4") && l.Text.Contains("though it held " + held.Name));
         Assert.DoesNotContain(w.History, l => l.Text.Contains("taken nothing"));
         Assert.Equal(mine.Id, held.OwnerId);
         Assert.Contains(w.News, x => x.Text.Contains("go back") && x.Text.Contains(held.Name + " to your house"));
@@ -251,8 +251,8 @@ public class PlaytestWarLedgerTests
         n.AtWar = false; FleetSystem.RefreshWarFlags(w);
         fs.Tick(w);
         Assert.Null(FleetSystem.CampaignTarget(w, mine.Id));
-        Assert.Contains(w.History, h => h.Text.Contains("is over, and with it the campaign") && h.Text.Contains("Vashti"));
-        Assert.DoesNotContain(w.History, h => h.Text.Contains($"The war with {old.Name} is over"));
+        Assert.Contains(w.History, h => h.Text.Contains("was over, and with it the campaign") && h.Text.Contains("Vashti"));
+        Assert.DoesNotContain(w.History, h => h.Text.Contains($"The war with {old.Name} was over"));
     }
 
     [Fact]

@@ -585,7 +585,7 @@ public sealed partial class SenateSystem
             DealingsSystem.Struck(w, m);
             if (m.Paid > 0 && w.House(m.ProposerHouseId) is { } mover && Economy.HeadOf(w, mover) is { } head) w.PoolsFor(head.Id).Influence += m.Paid;
             string title = _motions.Def(m.Kind)?.Name ?? "the motion";
-            w.Log($"{ProposerName(w, m)} withdraws {Counted.Lower(Counted.The(title))}: {why}.");
+            w.Log($"{ProposerName(w, m)} withdrew {Counted.Lower(Counted.The(title))}: {why}.");
             if (mine != null && m.ProposerHouseId == mine) w.Tell("info", $"Your {title} is withdrawn: {why}.{(m.Paid > 0 ? $" The {m.Paid} influence it cost is given back." : "")} Nothing was counted, so no favour or word was spent on it.", "senate:chamber");
             else if (mine != null && (m.TargetId == mine || m.Votes.ContainsKey(mine))) w.Tell("info", $"{ProposerName(w, m)} withdraws its {title}: {why}.", "senate:chamber", m.ProposerHouseId);
         }

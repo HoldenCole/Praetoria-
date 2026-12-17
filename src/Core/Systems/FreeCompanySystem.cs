@@ -201,7 +201,7 @@ public static class FreeCompanySystem
             f.OwnerId = house.Id; f.LevyOf = d.Id; f.Errand = ""; f.Waypoints.Clear(); f.Orders = ""; w.Intel.Remove(f.Id);
             ReadinessBook.Begin(w, f, ReadinessBook.Raised, f.Readiness);
             c.HiredBy = house.Id; c.Since = w.Turn; c.Pay = pay; c.Against = HiredAgainst(w, house.Id); c.Term = 0; c.Guards = "";
-            w.Log($"{d.Name} leave {oldName}'s service for {house.Name}'s, which pays {Money.Credits(pay)} a year against {oldName}'s lesser pay.");
+            w.Log($"{d.Name} left {oldName}'s service for {house.Name}'s, which paid {Money.Credits(pay)} a year against {oldName}'s lesser pay.");
             if (old?.Id == w.Protagonist?.HouseId) w.Tell("bad", $"{d.Name} have gone over to {house.Name}, which bid {Money.Credits(pay)} a year for them. Their {Counted.Hulls(f.Strength)} sail for {house.Name} now.", "military", house.Id);
             if (house.Id == w.Protagonist?.HouseId) w.Tell("good", $"{d.Name} leave {oldName} for your pay: {Money.Credits(pay)} a year. Their {Counted.Hulls(f.Strength)} lie at {w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId}.", "military", house.Id);
         }
@@ -216,7 +216,7 @@ public static class FreeCompanySystem
             w.Fleets[fleet.Id] = fleet; c.FleetId = fleet.Id; c.Ships.Clear(); c.HullsKnown = fleet.Strength;
             ReadinessBook.Begin(w, fleet, ReadinessBook.Raised, fleet.Readiness);
             c.HiredBy = house.Id; c.Since = w.Turn; c.Pay = pay; c.Against = HiredAgainst(w, house.Id); c.Term = 0; c.Guards = "";
-            w.Log($"{house.Name} hires {Counted.Mid(d.Name)}, {Counted.Hulls(fleet.Strength)} under Captain {d.Captain}, for {Money.Credits(pay)} a year. They wait at {Harbour(w, d)} for orders.");
+            w.Log($"{house.Name} hired {Counted.Mid(d.Name)}, {Counted.Hulls(fleet.Strength)} under Captain {d.Captain}, for {Money.Credits(pay)} a year. They wait at {Harbour(w, d)} for orders.");
         }
         w.WorldCounters["free_companies_hired"] = w.Counter("free_companies_hired") + 1;
         WarLedger.Wages(w, house.Id, pay, c.Against);   // the first year's pay is a cost of the war it was hired for (round 3, the war gamer's 11)
@@ -239,7 +239,7 @@ public static class FreeCompanySystem
         c.HiredBy = house.Id; c.Since = w.Turn; c.Pay = pay; c.Against = new(); c.Term = w.Turn + years + 1; c.Guards = systemId;   // it serves the turns of `years` years, the first paid now (round 2, I-03)
         string where = w.Galaxy?.System(systemId)?.Name ?? systemId;
         if (fleet.SystemId == systemId) fleet.Orders = "hold"; else FleetSystem.SetCourse(w, fleet, systemId, rules, "guard");
-        w.Log($"{house.Name} hires {Counted.Mid(d.Name)}, {Counted.Hulls(fleet.Strength)} under Captain {d.Captain}, for {Counted.Years(years)} at {Money.Credits(pay)} a year, to guard {where}.");
+        w.Log($"{house.Name} hired {Counted.Mid(d.Name)}, {Counted.Hulls(fleet.Strength)} under Captain {d.Captain}, for {Counted.Years(years)} at {Money.Credits(pay)} a year, to guard {where}.");
         w.WorldCounters["free_companies_hired"] = w.Counter("free_companies_hired") + 1; w.WorldCounters["free_companies_hired_at_peace"] = w.Counter("free_companies_hired_at_peace") + 1;
         FleetSystem.RefreshAdmiralFlags(w);
     }
@@ -334,7 +334,7 @@ public static class FreeCompanySystem
                 if (lost > 0) c.Scars += lost;
                 if (f == null)
                 {
-                    w.Log($"{d.Name} are broken in {employer?.Name ?? c.HiredBy}'s war: Captain {d.Captain} takes the survivors home to {Harbour(w, d)} to build again.");
+                    w.Log($"{d.Name} were broken in {employer?.Name ?? c.HiredBy}'s war: Captain {d.Captain} took the survivors home to {Harbour(w, d)} to build again.");
                     if (c.HiredBy == mine) w.Tell("bad", $"{d.Name} were destroyed in your war. Captain {d.Captain} goes home to {Harbour(w, d)} to build again, and will ask more next time", "military", c.HiredBy);
                     c.HiredBy = ""; c.FleetId = ""; c.Pay = 0; c.Ships.Clear(); c.HullsKnown = 0; c.Against = new(); c.Term = 0; c.Guards = ""; continue;
                 }

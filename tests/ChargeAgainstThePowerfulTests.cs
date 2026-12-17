@@ -113,7 +113,7 @@ public class ChargeAgainstThePowerfulTests
         int legit = mine.Legitimacy;
         Assert.True(Do(tc, ctx, new ProsecutionCommand(me.Id, ProsecutionCommand.Prosecute, d.Id, Offices)));
         var c = Assert.Single(w.Indictments); Assert.True(c.Powerful); Assert.Equal(mine.Id, c.AccuserId); Assert.False(d.Answered);  // not heard this year
-        Assert.Contains(w.History, e => e.Text.Contains(" charges " + head.Name) && e.Text.Contains("hears it at the end of next year"));   // the chronicle and the news agree
+        Assert.Contains(w.History, e => e.Text.Contains(" charged " + head.Name) && e.Text.Contains("heard it at the end of next year"));   // the chronicle and the news agree
         Assert.Contains(ChargeSystem.Touching(w, mine.Id), x => x.Id == c.Id);
         Assert.Equal($"there is nothing on the record to charge {Pronoun.Him(head)} with, or {Pronoun.He(head)} still {Pronoun.Verb(head, "sit", "sits")}", No(ctx, new ProsecutionCommand(me.Id, ProsecutionCommand.Prosecute, d.Id, Offices)));   // it is under charge; he or she, never "they" (round 2, A-01)
         Year(tc, w);
@@ -248,7 +248,7 @@ public class ChargeAgainstThePowerfulTests
         Assert.Null(tc.Caesar.CrossRefusal(w, mine));                                                                                  // the charge is the cause
         Assert.True(Do(tc, ctx, new AnswerChargeCommand(me.Id, c.Id, ChargeSystem.Cross, tc.Charges)));
         Assert.Equal(mine.Id, w.CivilWar?.HouseId); Assert.Equal(ChargeSystem.Crossed, c.Outcome); Assert.Equal(1, w.Counter(ChargeSystem.CrossedKey));
-        Assert.Contains(w.History, e => e.Text.Contains("CROSSES THE LINE") && e.Text.Contains("charged"));
+        Assert.Contains(w.History, e => e.Text.Contains("CROSSED THE LINE") && e.Text.Contains("charged"));
         Year(tc, w); Assert.Equal(ChargeSystem.Crossed, c.Outcome);
         // another house's charge against one of a house that marches is settled the same way, whoever answers
         var (tc2, w2, _, mine2, _) = Start(); var o2 = Others(w2, mine2); var j2 = Judge(w2, o2[2]); var g = Person(w2, o2[1], "gen", "Honorable");
@@ -308,7 +308,7 @@ public class ChargeAgainstThePowerfulTests
         foreach (var ans in new[] { ChargeSystem.Trial, ChargeSystem.ExileAnswer, ChargeSystem.Cross, ChargeSystem.LayDown })
             if (No(ctx, new AnswerChargeCommand(me.Id, c.Id, ans, tc.Charges)) is { } why) { Assert.DoesNotContain("(s)", why); Assert.DoesNotContain("!", why); Assert.DoesNotContain("—", why); }
         tc.Charges.Exile(w, me, c);
-        Assert.Contains(w.History, e => e.Text.Contains("is relieved of the") && e.Text.Contains("gone into exile"));                    // an office of the Reach lapses
+        Assert.Contains(w.History, e => e.Text.Contains("was relieved of the") && e.Text.Contains("gone into exile"));                    // an office of the Reach lapses
         foreach (var n in w.News.Concat(w.History.Select(e => new NewsItem { Text = e.Text }))) { Assert.DoesNotContain("(s)", n.Text); Assert.DoesNotContain("—", n.Text); }
         Assert.Contains("you are in exile", ChargeSystem.AbroadSays(w, me, you: true));
     }
@@ -486,7 +486,7 @@ public class ChargeAgainstThePowerfulTests
         Assert.StartsWith(kin.Name + " is in exile", ServiceSystem.FreeRefusal(w, kin));
         Assert.Empty(TriumphSystem.HomeFor(w, mine.Id));                                                                               // the gate no longer says they are home
         w.Turn++; YearEnd(tc, w); w.Turn++; YearEnd(tc, w);
-        Assert.DoesNotContain(w.News, n => n.Text.Contains("the Senate had") && n.Text.Contains("lay a command down")); Assert.DoesNotContain(w.History, e => e.Text.Contains("has no command to take up"));
+        Assert.DoesNotContain(w.News, n => n.Text.Contains("the Senate had") && n.Text.Contains("lay a command down")); Assert.DoesNotContain(w.History, e => e.Text.Contains("had no command to take up"));
 
         // should one abroad still have the year at home open, nothing holds the fleet for them, every refusal gives the exile, and the year's end says so
         var (tc2, w2, me2, mine2, ctx2) = Start(); var f2 = Legion(w2, mine2, me2);

@@ -250,7 +250,7 @@ public static class HousePeace
             if (carrier != null && w.House(asker) is { } payer)
             {
                 int fee = Fee(w, other); payer.Treasury.Add(Resource.Credits, -fee); carrier.Treasury.Add(Resource.Credits, fee);
-                w.Log($"{carrier.Name} carries the peace of {payer.Name} to {w.House(other)?.Name ?? other}, for {Money.Credits(fee)}.");
+                w.Log($"{carrier.Name} carried the peace of {payer.Name} to {w.House(other)?.Name ?? other}, for {Money.Credits(fee)}.");
             }
             kind = lead < 0 ? Tribute : White;
         }
@@ -261,7 +261,7 @@ public static class HousePeace
             from.Add(Resource.Credits, -p.credits); to.Add(Resource.Credits, p.credits);
             foreach (var (g, n) in p.goods) { from.Add(g, -n); to.Add(g, n); }
             string got = Paid(w, p);
-            w.Log(got.Length > 0 ? $"By the terms of the peace, {bn} pays {an} {got} in tribute{(p.unpaid > 0 ? $" ({Money.Show(p.unpaid)} more was owed and could not be found)" : "")}." : $"By the terms of the peace {bn} owed {an} {Money.Show(owed)} in tribute, and had nothing to pay it with.");
+            w.Log(got.Length > 0 ? $"By the terms of the peace, {bn} paid {an} {got} in tribute{(p.unpaid > 0 ? $" ({Money.Show(p.unpaid)} more was owed and could not be found)" : "")}." : $"By the terms of the peace {bn} owed {an} {Money.Show(owed)} in tribute, and had nothing to pay it with.");
         }
         else if (kind == Cede && w.Holding(holdingId) is { } h && h.OwnerId == behind) fleets.CedeWorld(w, h, behind, ahead);
         string worldName = kind == Cede ? w.Holding(holdingId)?.Name ?? "a world" : "";
@@ -270,7 +270,9 @@ public static class HousePeace
         // the peace taken, said in a line, with the truce it makes (the economic player's E-log VI: "the house that had just declared war
         // took it without a word"; round 1, D-23)
         string taken = $"{w.House(other)?.Name ?? other} takes {(carrier != null ? $"the peace {carrier.Name} carried{(kind == Tribute ? ", for tribute" : "")}" : kind == White ? (lead > 0 ? "the peace, and that you asked nothing" : "the white peace") : kind == Tribute ? "the peace for tribute" : "the peace for " + worldName)}. A truce binds both houses until year {w.Turn + FleetSystem.TruceYears}.";
-        w.Log(taken);
+        // the chronicle's line in the third person and the past: the house that asked by name, not "you" (round 4)
+        string what = carrier != null ? $"the peace {carrier.Name} carried{(kind == Tribute ? ", for tribute" : "")}" : kind == White ? (lead > 0 ? $"the peace, and {w.House(asker)?.Name ?? asker} asked nothing for it" : "the white peace") : kind == Tribute ? "the peace for tribute" : "the peace for " + worldName;
+        w.Log($"{w.House(other)?.Name ?? other} took {what}. A truce bound both houses until year {w.Turn + FleetSystem.TruceYears}.");
         if (w.Protagonist?.HouseId is { } me && (asker == me || other == me)) w.Tell("info", taken, "military", other);
         if (kind == White && lead > 0)   // mercy is remembered by the house that was spared
             if (w.House(asker) is { } ah && Economy.HeadOf(w, ah) is { } head)

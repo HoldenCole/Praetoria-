@@ -42,7 +42,7 @@ public static partial class LadderSystem
             LifeSystem.Note(w, who, "office", was ? $"Fell out with {above.Name}, who had been {Pronoun.His(who)} patron." : $"Fell out with {above.Name}, who was above {Pronoun.Him(who)}.");
             if (ours)
             {
-                w.Log(was ? $"{who.Name} and {above.Name} have fallen out. {above.Name} had been {who.Name}'s patron; the years under {Pronoun.Him(above)} count for nothing now." : $"{who.Name} has fallen out with {above.Name}, who was above {Pronoun.Him(who)}. Somebody else will have to notice {Pronoun.His(who)} work.");
+                w.Log(was ? $"{who.Name} and {above.Name} have fallen out. {above.Name} had been {who.Name}'s patron; the years under {Pronoun.Him(above)} count for nothing now." : $"{who.Name} had fallen out with {above.Name}, who was above {Pronoun.Him(who)}. Somebody else would have to notice {Pronoun.His(who)} work.");
                 if (!me) { who.Flags.Add(FellOutChar); Mark(w, FellOutFlag); }
             }
             return;
@@ -52,8 +52,8 @@ public static partial class LadderSystem
         LifeSystem.Note(w, who, "office", $"Was taken up by {above.Name}.");
         if (!ours) return;
         int times = w.Counter(TakenUpKey(who.Id, above.Id)) + 1; w.WorldCounters[TakenUpKey(who.Id, above.Id)] = times;   // a patron who comes back is told as coming back
-        w.Log(times == 1 ? $"{above.Name} takes {who.Name} up. Where {above.Name} goes from now on, {who.Name} goes too."
-            : $"{above.Name} takes {who.Name} up again, the {Counted.Nth(times)} time. Where {above.Name} goes, {who.Name} goes too.");
+        w.Log(times == 1 ? $"{above.Name} took {who.Name} up. Where {above.Name} went from now on, {who.Name} went too."
+            : $"{above.Name} took {who.Name} up again, the {Counted.Nth(times)} time. Where {above.Name} went, {who.Name} went too.");
         if (!me) { who.Flags.Add(PatronChar); Mark(w, PatronFlag); }
     }
 
@@ -72,7 +72,7 @@ public static partial class LadderSystem
             c.Purse += TakenAlongCredits; Bump(w, TakenAlongCounter);
             LifeSystem.Note(w, c, "office", $"Went with {pat.Name} to a new post.");
             if (c.HouseId != mine) continue;
-            w.Log($"{pat.Name} has risen, and takes {c.Name} along to the new post.");
+            w.Log($"{pat.Name} had risen, and took {c.Name} along to the new post.");
             // the report of one taken along speaks of a patron who leads them away from home; when the patron is the player, it is the
             // player's own rise, and nobody is taken away (newcomer W23)
             if (c.Id != w.ProtagonistId && pat.Id != w.ProtagonistId) { c.Flags.Add(TakenAlongChar); Mark(w, TakenAlongFlag); }

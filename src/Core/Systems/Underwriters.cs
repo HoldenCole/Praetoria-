@@ -83,7 +83,7 @@ public static class Underwriters
         int until = w.Turn + Years - 1; w.WorldCounters[UntilKey(mine.Id)] = until;
         w.WorldCounters[PremiumsCounter] = w.Counter(PremiumsCounter) + premium;
         w.WorldCounters[PoliciesCounter] = w.Counter(PoliciesCounter) + 1;
-        w.Log($"{mine.Name} insures its ventures with the underwriters of the Exchange, through year {until}.");
+        w.Log($"{mine.Name} insured its ventures with the underwriters of the Exchange, through year {until}.");
     }
 
     /// <summary>A venture is sacked: what the underwriters pay its house under the policy, or 0. Called by <see cref="VentureSystem.Sack"/>
@@ -95,7 +95,7 @@ public static class Underwriters
         owner.Treasury.Add(Resource.Credits, sum);
         w.WorldCounters[PaidCounter] = w.Counter(PaidCounter) + sum;
         Presentation.TurnStages.Note(w, owner, $"The underwriters, for the {b.Name}, sacked", sum);
-        if (owner.Id == w.Protagonist?.HouseId) { w.WorldFlags.Add(PaidFlag); w.Log($"The underwriters of the Exchange pay {Money.Credits(sum)} for the {b.Name}, as the policy says."); }
+        if (owner.Id == w.Protagonist?.HouseId) { w.WorldFlags.Add(PaidFlag); w.Log($"The underwriters of the Exchange pay {Money.Credits(sum)} for the {b.Name}, as the policy said."); }
         return sum;
     }
 }

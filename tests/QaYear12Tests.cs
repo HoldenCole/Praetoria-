@@ -109,7 +109,7 @@ public class QaYear12Tests
         LadderSystem.CommandYear(w, Content.Careers);
         Assert.Equal(4, me.CareerRank);
         Assert.Contains(me.Life!.Deeds, d => d.Text == $"Went up a step after {Counted.Years(LadderSystem.ServedYears)} as a fleet's captain.");
-        Assert.Contains(w.History, h => h.Text.Contains($"has had {Counted.Years(LadderSystem.ServedYears)} as a fleet's captain"));
+        Assert.Contains(w.History, h => h.Text.Contains($"had had {Counted.Years(LadderSystem.ServedYears)} as a fleet's captain"));
         // an admiral's years are still a command
         lion.CaptainId = ""; lion.AdmiralId = me.Id;
         Assert.Equal("in command", LadderSystem.YearsAs(w, me));

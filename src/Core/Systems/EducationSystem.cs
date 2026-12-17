@@ -125,7 +125,7 @@ public static class EducationSystem
     {
         var p = w.Protagonist; bool ours = p != null && c.HouseId == p.HouseId;
         bool first = FirstHad(w, c, skill, level);
-        if (ours && level >= 3 && first) w.Log($"{c.Name} is {LevelName(level)} in {skill} now, at {level} of {Max}.");   // the figure said as one, not "(5)" (the Old Lion playthrough of 2026-12-17)
+        if (ours && level >= 3 && first) w.Log($"{c.Name} had become {LevelName(level)} in {skill}, at {level} of {Max}.");   // the figure said as one, not "(5)" (the Old Lion playthrough of 2026-12-17)
         if (p != null && c.Id == p.Id && (level is 5 or 7 or 9) && first) Mark(w, MasteryFlag);
         if (ours && c.Age < Adult && level >= ProdigyAt && c.Flags.Add(ProdigyChar)) Mark(w, ProdigyFlag);
         if (level >= EarnAptitudeAt && c.AptitudeTraits.Count < 3)
@@ -133,7 +133,7 @@ public static class EducationSystem
                 if (s == skill && !c.AptitudeTraits.Contains(trait))
                 {
                     c.AptitudeTraits.Add(trait);
-                    if (ours) w.Log($"{c.Name} has shown what was in {Pronoun.Him(c)}: {trait}.");
+                    if (ours) w.Log($"{c.Name} had shown what was in {Pronoun.Him(c)}: {trait}.");
                     break;
                 }
     }
@@ -180,7 +180,7 @@ public static class EducationSystem
     public static void AskAndPay(World w, Character head, Character who, string skill)
     {
         int price = StudyPrice(w, head, who, skill); head.Purse -= price; who.Purse += price; who.Study = skill; who.Flags.Remove(StudyRefusedChar); w.WorldCounters[AskedKey(who.Id)] = w.Turn;
-        w.Log($"{who.Name} turns to {skill} for {Money.Credits(price)} of {head.Name}'s own. It was a bargain, and both of them call it one.");
+        w.Log($"{who.Name} turned to {skill} for {Money.Credits(price)} of {head.Name}'s own. It was a bargain, and both of them call it one.");
     }
 
     /// <summary>The same bargain paid in something that is not money: a word in the right place for them. One influence where
@@ -196,7 +196,7 @@ public static class EducationSystem
     {
         who.Study = skill; who.Flags.Remove(StudyRefusedChar); w.WorldCounters[AskedKey(who.Id)] = w.Turn;
         RegardBook.Move(w, who.Id, head.Id, 2, RegardBook.Schooling);
-        w.Log($"{who.Name} turns to {skill}. {head.Name} had a word said for {Pronoun.Him(who)} in the right place, and it was understood what the word was for.");
+        w.Log($"{who.Name} turned to {skill}. {head.Name} had a word said for {Pronoun.Him(who)} in the right place, and it was understood what the word was for.");
     }
 
     private static string ThankedKey(string id) => "thanked_for_teaching:" + id;
@@ -213,7 +213,7 @@ public static class EducationSystem
     {
         var teacher = w.Char(pupil.MentorId)!; head.Purse -= ThanksCredits; teacher.Purse += ThanksCredits; w.WorldCounters[ThankedKey(teacher.Id)] = w.Turn;
         RegardBook.Move(w, teacher.Id, head.Id, ThanksRegard, RegardBook.Schooling);
-        w.Log($"{head.Name} thanks {teacher.Name} for what {Pronoun.He(teacher)} {Pronoun.Is(teacher)} doing for {pupil.Name}, and not only in words.");
+        w.Log($"{head.Name} thanked {teacher.Name} for what {Pronoun.He(teacher)} {Pronoun.Is(teacher)} doing for {pupil.Name}, and not only in words.");
     }
 
     /// <summary>The head asks one of the house to turn their study to something. It is theirs to say yes to.</summary>
@@ -223,11 +223,11 @@ public static class EducationSystem
         if (!WouldStudy(w, head, who, skill))
         {
             RegardBook.Move(w, who.Id, head.Id, -3, RegardBook.Schooling); who.Flags.Add(StudyRefusedChar); Mark(w, StudyRefusedFlag);
-            w.Log($"{head.Name} asks {who.Name} to give {Pronoun.His(who)} time to {skill}. {who.Name} says that what {Pronoun.He(who)} {Pronoun.Verb(who, "study", "studies")} is {Pronoun.His(who)} own affair."); return false;
+            w.Log($"{head.Name} asked {who.Name} to give {Pronoun.His(who)} time to {skill}. {who.Name} said that what {Pronoun.He(who)} {Pronoun.Verb(who, "study", "studied")} was {Pronoun.His(who)} own affair."); return false;
         }
         who.Study = skill;
         if (Bent(who, skill) < 0) { RegardBook.Move(w, who.Id, head.Id, -2, RegardBook.Schooling); }
-        w.Log($"{who.Name} turns to {skill}, because {head.Name} asked it{(Bent(who, skill) < 0 ? $", though it is not where {Pronoun.His(who)} mind runs" : "")}."); return true;
+        w.Log($"{who.Name} turned to {skill}, because {head.Name} asked it{(Bent(who, skill) < 0 ? $", though it was not where {Pronoun.His(who)} mind ran" : "")}."); return true;
     }
 
     /// <summary>What a teacher of the house could pass on to this pupil: the skill they are furthest ahead in that the pupil can still learn.</summary>
@@ -248,7 +248,7 @@ public static class EducationSystem
     {
         pupil.MentorId = teacher.Id; pupil.JoinedTurn = w.Turn;
         foreach (var (a, b) in new[] { (pupil.Id, teacher.Id), (teacher.Id, pupil.Id) }) { RegardBook.Move(w, a, b, 5, RegardBook.Schooling); }
-        w.Log($"{teacher.Name} takes {pupil.Name} in hand, at {head.Name}'s asking, and will teach {Pronoun.Him(pupil)} {Lesson(teacher, pupil)}.");
+        w.Log($"{teacher.Name} took {pupil.Name} in hand, at {head.Name}'s asking, and would teach {Pronoun.Him(pupil)} {Lesson(teacher, pupil)}.");
     }
 
     /// <summary>What a grown person sets themselves to study when nobody tells them: what their ambition wants, or failing that
@@ -389,10 +389,10 @@ public static class EducationSystem
             foreach (var c in w.LivingCharacters().Where(c => c.HouseId == mine.Id && c.Tutor > 0).OrderBy(c => c.Id, StringComparer.Ordinal))
             {
                 // a child raised in another house has its tutor there: yours is let go, unpaid for nothing
-                if (FosteredIn(w, c) is { } fh) { c.Tutor = 0; w.Log($"{c.Name}'s tutor is let go: {Pronoun.He(c)} is raised in {fh.Name}, which keeps {Pronoun.His(c)} teachers."); continue; }
+                if (FosteredIn(w, c) is { } fh) { c.Tutor = 0; w.Log($"{c.Name}'s tutor was let go: {Pronoun.He(c)} was raised in {fh.Name}, which kept {Pronoun.His(c)} teachers."); continue; }
                 int cost = TutorCost(c.Tutor);
                 if (mine.Treasury.Credits >= cost) mine.Treasury.Credits -= cost;
-                else { Presentation.TurnStages.Unpaid(w, "tutors", (long)cost * Money.PerUnit); c.Tutor = 0; Mark(w, TutorDismissedFlag); w.Log($"{mine.Name} cannot pay {c.Name}'s tutor, who has gone."); w.Tell("warn", $"{c.Name}'s tutor has gone: the treasury held {Money.Held(mine.Treasury)} credits and the year's fee was {Money.Show(cost)}. Another can be engaged when there is coin", "dynasty", c.Id); }
+                else { Presentation.TurnStages.Unpaid(w, "tutors", (long)cost * Money.PerUnit); c.Tutor = 0; Mark(w, TutorDismissedFlag); w.Log($"{mine.Name} could not pay {c.Name}'s tutor, who had gone."); w.Tell("warn", $"{c.Name}'s tutor has gone: the treasury held {Money.Held(mine.Treasury)} credits and the year's fee was {Money.Show(cost)}. Another can be engaged when there is coin", "dynasty", c.Id); }
             }
 
         var admirals = w.Fleets.Values.Select(f => f.AdmiralId).Where(a => a.Length > 0).ToHashSet();

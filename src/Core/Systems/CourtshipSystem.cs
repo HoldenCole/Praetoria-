@@ -313,7 +313,7 @@ public static class CourtshipSystem
         found.Skills[found.CareerTrack == "military" ? "tactics" : found.CareerTrack == "law" ? "oratory" : "administration"] = 1 + rng.NextInt(0, 3);
         found.Flags.Add(LesserChar);
         w.Characters[found.Id] = found; host.Members.Add(found.Id); w.Pools[found.Id] = ActionPools.ForNpc();
-        w.Log($"{head.Name} sends word further afield for a match for {s.Name}. {host.Name} brings forward {found.Name}, {age}, of a lesser branch of the name.");
+        w.Log($"{head.Name} sent word further afield for a match for {s.Name}. {host.Name} brought forward {found.Name}, {age}, of a lesser branch of the name.");
         return found;
     }
 
@@ -343,9 +343,9 @@ public static class CourtshipSystem
         // already "paying court to someone", and could not grant it)
         if (s.Pursuit is { Request: AmbitionSystem.Love } asked) { asked.Request = ""; asked.RequestArg = ""; s.Flags.Remove(AmbitionSystem.AskingChar); }
         w.Log(child ? $"{w.House(s.HouseId)?.Name} sounds out {w.House(t.HouseId)?.Name} about promising {s.Name} to {t.Name}."
-            : s.Id == w.ProtagonistId ? $"{s.Name} begins to pay court to {t.Name} of {w.House(t.HouseId)?.Name}."
-            : own ? $"{s.Name} has begun, of {Pronoun.His(s)} own accord, to pay court to {t.Name} of {w.House(t.HouseId)?.Name}."
-            : $"{w.House(s.HouseId)?.Name} looks to arrange a match between {s.Name} and {t.Name} of {w.House(t.HouseId)?.Name}.");
+            : s.Id == w.ProtagonistId ? $"{s.Name} began to pay court to {t.Name} of {w.House(t.HouseId)?.Name}."
+            : own ? $"{s.Name} had begun, of {Pronoun.His(s)} own accord, to pay court to {t.Name} of {w.House(t.HouseId)?.Name}."
+            : $"{w.House(s.HouseId)?.Name} looked to arrange a match between {s.Name} and {t.Name} of {w.House(t.HouseId)?.Name}.");
         return c;
     }
 
@@ -780,7 +780,7 @@ public static class CourtshipSystem
         if (IsChildMatch(w, c))
         {
             c.Betrothed = true; c.Dowry = dowry; c.ChildrenTo = childrenTo; c.RivalId = ""; c.RivalStanding = 0;
-            w.Log($"{s.Name} of {w.House(s.HouseId)?.Name} is promised to {t.Name} of {w.House(t.HouseId)?.Name}. They will wed when both are of age.");
+            w.Log($"{s.Name} of {w.House(s.HouseId)?.Name} was promised to {t.Name} of {w.House(t.HouseId)?.Name}. They would wed when both were of age.");
             return true;
         }
         string kind = KindOf(c);
@@ -789,7 +789,7 @@ public static class CourtshipSystem
         if (head != null && member.Id != head.Id)
         {
             if (theirOwn) Sour(w, member, head, 10);
-            else if (wish < UnwillingWish) { Sour(w, member, head, member.NatureTraits.Contains("Loyal") ? -8 : -20); w.Log($"{member.Name} did not want the match, and will remember who made it."); }
+            else if (wish < UnwillingWish) { Sour(w, member, head, member.NatureTraits.Contains("Loyal") ? -8 : -20); w.Log($"{member.Name} did not want the match, and would remember who made it."); }
             else if (wish >= LoveAt) Sour(w, member, head, 6);
         }
         Wed(w, s, t, kind, dowry, childrenTo, favour: c.Incoming ? c.Favour : Math.Min(c.Favour, c.Own ? 100 : c.Wish + 20), due: DowryAmount(w, c, dowry));
@@ -841,7 +841,7 @@ public static class CourtshipSystem
         var s = w.Char(c.SuitorId)!; var t = w.Char(c.TargetId)!; var ours = w.House(s.HouseId)!;
         Wed(w, s, t, Love, None, s.HouseId, favour: c.Favour);
         Sour(w, Head(w, t.HouseId), Head(w, s.HouseId), -40); LegitimacyBook.Move(w, ours, -4, LegitimacyBook.Family, "A marriage without the other family's leave"); Mark(w, ElopedFlag);
-        w.Log($"{s.Name} and {t.Name} married without {w.House(t.HouseId)?.Name}'s leave. It will not be forgotten there.");
+        w.Log($"{s.Name} and {t.Name} married without {w.House(t.HouseId)?.Name}'s leave. It would not be forgotten there.");
     }
 
     public static void BreakOff(World w, Courtship c)
@@ -873,7 +873,7 @@ public static class CourtshipSystem
         var s = w.Char(c.SuitorId)!; var t = w.Char(c.TargetId)!; var ours = w.House(s.HouseId)!;
         Wed(w, s, t, Love, None, "", favour: c.Favour, log: false);
         Sour(w, Head(w, t.HouseId), Head(w, s.HouseId), -25); LegitimacyBook.Move(w, ours, -2, LegitimacyBook.Family, "One of the house married without anyone's leave"); Mark(w, KinElopedFlag); s.Flags.Add(ElopedChar);
-        w.Log($"{s.Name} of {ours.Name} and {t.Name} of {w.House(t.HouseId)?.Name} have married without anyone's leave.");
+        w.Log($"{s.Name} of {ours.Name} and {t.Name} of {w.House(t.HouseId)?.Name} had married without anyone's leave.");
     }
 
     // ---------------- weddings ----------------
@@ -918,7 +918,7 @@ public static class CourtshipSystem
             int sum = due ?? DowryAmount(w, bride, groom, dowry); agreed = sum; var giver = from.DowryFromPurse && from.Id == mine ? w.Protagonist : null;
             var pay = DowryPays(w, bride, sum); int hers = pay.Hers, own = pay.Purse; paid = pay.Paid;
             bride.Purse -= hers; if (giver != null) giver.Purse -= own;
-            if (hers > 0 && log) w.Log($"{bride.Name} puts {Money.Credits(hers)} of her own toward her portion.");
+            if (hers > 0 && log) w.Log($"{bride.Name} put {Money.Credits(hers)} of her own toward her portion.");
             from.Treasury.Credits -= pay.Treasury; to.Treasury.Credits += paid;
             Presentation.TurnStages.Note(w, from, DowryBooked(w, bride, from, to, pay), -pay.Treasury); Presentation.TurnStages.Note(w, to, $"The dowry of {bride.Name}, from {from.Name}", paid);
             if (paid < sum)
@@ -930,7 +930,7 @@ public static class CourtshipSystem
             if (giver != null && own > 0 && own * 2 >= paid && bride.Id != giver.Id)
             {
                 RegardBook.Move(w, bride.Id, giver.Id, WealthSystem.DowryRegard, RegardBook.Marriage);
-                if (log) w.Log($"{giver.Name} pays {Money.Credits(own)} of {bride.Name}'s dowry out of {Pronoun.His(giver)} own purse.");
+                if (log) w.Log($"{giver.Name} paid {Money.Credits(own)} of {bride.Name}'s dowry out of {Pronoun.His(giver)} own purse.");
             }
         }
         bool first = string.CompareOrdinal(a.Id, b.Id) < 0;
@@ -957,7 +957,7 @@ public static class CourtshipSystem
         foreach (var c in w.Courtships.Where(c => c.RivalId == a.Id || c.RivalId == b.Id)) { c.RivalId = ""; c.RivalStanding = 0; }
         // who pays the dowry, and to whom: "House Vane pays a dowry of 4,200 credits", not "4,200 credits pass with the bride", which read
         // as though she were paid (docs/PERSONA_PLAYTEST.md, round 1, A-21); a house is named as a house
-        if (log) w.Log($"{a.Name} of {HouseSaid(ha)} weds {b.Name} of {HouseSaid(hb)}{(kind == Love ? Gladly(a.Id, b.Id, slow) : "")}{courted}{(paid > 0 ? $"; {HouseSaid(w.House(bride.HouseId))} pays a dowry of {Money.Credits(paid)} to {HouseSaid(w.House(groom.HouseId))}" : "")}.");
+        if (log) w.Log($"{a.Name} of {HouseSaid(ha)} wed {b.Name} of {HouseSaid(hb)}{(kind == Love ? Gladly(a.Id, b.Id, slow) : "")}{courted}{(paid > 0 ? $"; {HouseSaid(w.House(bride.HouseId))} paid a dowry of {Money.Credits(paid)} to {HouseSaid(w.House(groom.HouseId))}" : "")}.");
         LifeSystem.Note(w, a, kind == Love ? "love" : "wed", $"Married {b.Name} of {hb?.Name}{(kind == Love ? ", for love" : "")}."); LifeSystem.Note(w, b, kind == Love ? "love" : "wed", $"Married {a.Name} of {ha?.Name}{(kind == Love ? ", for love" : "")}.");
         if (ourWedding)
         {
@@ -985,7 +985,7 @@ public static class CourtshipSystem
         var m = w.MarriageOf(who.Id)!; var spouse = w.Char(m.Other(who.Id)); m.TendedTurn = w.Turn;
         m.Warmth = Math.Min(100, m.Warmth + 6 + who.Skill("charisma"));
         Sour(w, spouse, who, 5);
-        if (m.Estranged && m.Warmth >= ReconciledAt) { m.Estranged = false; w.Log($"{who.Name} and {spouse?.Name} are under one roof again."); }
+        if (m.Estranged && m.Warmth >= ReconciledAt) { m.Estranged = false; w.Log($"{who.Name} and {spouse?.Name} were under one roof again."); }
         else w.Log($"{who.Name} gave the year's quiet months to {spouse?.Name}.");
     }
 
@@ -1013,7 +1013,7 @@ public static class CourtshipSystem
         }
         if (deed) Mark(w, DivorcedFlag);
         LastingRegard.SyncKin(w);   // kin no longer
-        w.Log($"{who.Name} of {ours.Name} and {spouse.Name} are divorced.{(m.Dowry > 0 && m.DowryFrom == theirs?.Id ? " The dowry goes back." : "")}");
+        w.Log($"{who.Name} of {ours.Name} and {spouse.Name} were divorced.{(m.Dowry > 0 && m.DowryFrom == theirs?.Id ? " The dowry went back." : "")}");
     }
 
     /// <summary>How a marriage's warmth bears on children: none while the couple live apart, fewer in a cold house, more in a warm one.</summary>
@@ -1059,8 +1059,8 @@ public static class CourtshipSystem
                 int n = w.Counter("courtships") + 1; w.WorldCounters["courtships"] = n;
                 var suit = new Courtship { Id = "court_" + n, SuitorId = s.Id, TargetId = t.Id, Incoming = true, Since = w.Turn, Favour = StartFavour(w, s, t), Consent = 100 };
                 SetDowry(w, suit); w.Courtships.Add(suit); Presentation.Questions.TellSuit(w, suit);   // told in the telling least lately read
-                w.Log(refused > 0 ? $"{s.Name} of {w.House(s.HouseId)?.Name} asks again for the hand of {t.Name}, refused {Counted.Years(w.Turn - refused)} ago. The head of the house must answer."
-                    : $"{s.Name} of {w.House(s.HouseId)?.Name} asks for the hand of {t.Name}. The head of the house must answer.");
+                w.Log(refused > 0 ? $"{s.Name} of {w.House(s.HouseId)?.Name} asked again for the hand of {t.Name}, refused {Counted.Years(w.Turn - refused)} ago. The head of the house must answer."
+                    : $"{s.Name} of {w.House(s.HouseId)?.Name} asked for the hand of {t.Name}. The head of the house must answer.");
                 // the head's own hand: an alert as well as the question, so it is seen before it lapses
                 if (t.Id == w.ProtagonistId) w.Tell("info", $"{s.Name} of {w.House(s.HouseId)?.Name} asks for your hand. Answer it in your reports or under Dynasty, Marriages: left unanswered, the suit is withdrawn at the end of year {w.Turn + SuitLapseYears}.", "dynasty:marriages", s.Id);
             }
@@ -1075,7 +1075,7 @@ public static class CourtshipSystem
         c.RivalId = rival.Id; c.RivalSince = w.Turn;
         // a rival begins well short of the family's yes and takes some years to reach it: time enough to answer them
         c.RivalStanding = Math.Clamp(15 + ((w.House(rival.HouseId)?.Legitimacy ?? 0) - (w.House(s?.HouseId ?? "")?.Legitimacy ?? 0)) / 4 + (int)(Hash(c.Id + rival.Id) % 8), 10, 35);
-        w.Log($"{rival.Name} of {w.House(rival.HouseId)?.Name} is also seeking {t?.Name}'s hand.");
+        w.Log($"{rival.Name} of {w.House(rival.HouseId)?.Name} was also seeking {t?.Name}'s hand.");
     }
 
     // ---------------- the year ----------------
@@ -1144,7 +1144,7 @@ public static class CourtshipSystem
         foreach (var c in w.Courtships.Where(c => c.SuitorId == dead.Id || c.TargetId == dead.Id).OrderBy(c => c.Id, StringComparer.Ordinal).ToList())
         {
             w.Courtships.Remove(c);
-            if (w.Char(c.SuitorId) is { } s && w.Char(c.TargetId) is { } t) w.Log($"The match between {s.Name} and {t.Name} has come to nothing.");
+            if (w.Char(c.SuitorId) is { } s && w.Char(c.TargetId) is { } t) w.Log($"The match between {s.Name} and {t.Name} had come to nothing.");
         }
         foreach (var c in w.Courtships.Where(c => c.RivalId == dead.Id)) { c.RivalId = ""; c.RivalStanding = 0; }
         var m = w.MarriageOf(dead.Id); if (m == null) return;
@@ -1182,7 +1182,7 @@ public static class CourtshipSystem
                 || w.AtWar(s.HouseId, t.HouseId) || (mine != null && s.HouseId != mine && t.HouseId != mine))
             {
                 w.Courtships.Remove(c);
-                if (s != null && t != null) w.Log($"The match between {s.Name} and {t.Name} has come to nothing.");
+                if (s != null && t != null) w.Log($"The match between {s.Name} and {t.Name} had come to nothing.");
                 continue;
             }
             if (c.Incoming)
@@ -1213,13 +1213,13 @@ public static class CourtshipSystem
                     if (c.AskingSince < 0 && c.Favour >= LoveAt)
                     {
                         c.AskingSince = w.Turn; Mark(w, KinAsksFlag);
-                        w.Log($"{s.Name} asks {p.Name}'s leave to marry {t.Name} of {w.House(t.HouseId)?.Name}.");
+                        w.Log($"{s.Name} asked {p.Name}'s leave to marry {t.Name} of {w.House(t.HouseId)?.Name}.");
                     }
                     else if (c.AskingSince >= 0 && w.Turn - c.AskingSince >= LeaveWaitYears)
                     {
                         if (Wilful(s) && c.Favour >= ElopeAt && w.FamilyAutonomy >= 1) { KinElopes(w, c); continue; }
                         w.Courtships.Remove(c); Sour(w, s, p, -10);
-                        w.Log($"{s.Name} waited {LeaveWaitYears} years for an answer about {t.Name} and has given it up.");
+                        w.Log($"{s.Name} waited {LeaveWaitYears} years for an answer about {t.Name} and had given it up.");
                         continue;
                     }
                 }
@@ -1230,7 +1230,7 @@ public static class CourtshipSystem
                 var r = w.Char(c.RivalId);
                 if (r?.Alive != true || DynastySystem.Spouse(w, r) != null || w.AtWar(r.HouseId, t.HouseId) || r.HouseId == t.HouseId)
                 {
-                    if (r != null) w.Log($"{r.Name} has given up the suit for {t.Name}.");
+                    if (r != null) w.Log($"{r.Name} had given up the suit for {t.Name}.");
                     c.RivalId = ""; c.RivalStanding = 0;
                 }
                 else
@@ -1238,7 +1238,7 @@ public static class CourtshipSystem
                     if (c.RivalSince < w.Turn) c.RivalStanding = Math.Min(100, c.RivalStanding + 5 + (int)(Hash(c.Id + ":press:" + w.Turn) % 5));
                     if (c.RivalStanding >= RivalWinsAt && c.RivalStanding > Standing(w, c))
                     {
-                        w.Log($"{t.Name} of {w.House(t.HouseId)?.Name} is to marry {r.Name}. {s.Name}'s suit is at an end.");
+                        w.Log($"{t.Name} of {w.House(t.HouseId)?.Name} was to marry {r.Name}. {s.Name}'s suit was at an end.");
                         Sour(w, s, r, -30); if (s.Id == p?.Id) s.Stress += 10;
                         Wed(w, r, t, Advantage);
                         Mark(w, JiltedFlag);
@@ -1261,7 +1261,7 @@ public static class CourtshipSystem
                 if (!kin) c.Consent = Math.Max(0, c.Consent - 1);
                 if (w.Turn - Math.Max(c.ActedTurn, c.Since) >= LapseYears)
                 {
-                    w.Courtships.Remove(c); w.Log($"Nothing has been done about {s.Name}'s suit for {t.Name} in years. It is over.");
+                    w.Courtships.Remove(c); w.Log($"Nothing had been done about {s.Name}'s suit for {t.Name} in years. It was over.");
                     continue;
                 }
             }
@@ -1309,7 +1309,7 @@ public static class CourtshipSystem
             }
             m.Warmth = Math.Clamp(m.Warmth, 0, 100);
             if (!m.Estranged && m.Warmth <= EstrangedAt) { m.Estranged = true; if (ours) w.Log($"{a.Name} and {b.Name} no longer live under one roof."); }
-            else if (m.Estranged && m.Warmth >= ReconciledAt) { m.Estranged = false; if (ours) w.Log($"{a.Name} and {b.Name} are reconciled."); }
+            else if (m.Estranged && m.Warmth >= ReconciledAt) { m.Estranged = false; if (ours) w.Log($"{a.Name} and {b.Name} were reconciled."); }
             // Other houses end marriages too, and somebody chooses it (docs/MARRIAGE.md): when a couple has lived apart three years,
             // and there is no child of the two or the two houses have fallen out, the head of the house that took the dowry ends
             // it and gives the dowry back. An upright head does not.

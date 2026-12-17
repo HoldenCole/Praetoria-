@@ -157,7 +157,7 @@ public static partial class VoteMarks
                 // the backstop, and it says plainly what the choice cost and that nothing came of it, so the chronicle's line is not left standing alone
                 string across = w.AtWar(theirs.Id, mine) ? "You are at war with" : "There is blood between your house and";
                 w.Tell("info", $"{across} {theirs.Name}: no bargain is struck across it, and neither house owes the other a vote for it.{(owes ? $" What {c.Name} gave for it is lost: {theirs.Name} owes your house nothing." : "")}", "houses", theirs.Id);
-                if (owes) w.Log($"{theirs.Name} owes {w.House(mine)?.Name ?? "the house"} nothing after all: {char.ToLowerInvariant(across[0]) + across[1..]} {theirs.Name}, and no vote is given across it.");
+                if (owes) w.Log($"{theirs.Name} owed {w.House(mine)?.Name ?? "the house"} nothing after all: {char.ToLowerInvariant(across[0]) + across[1..]} {theirs.Name}, and no vote was given across it.");
                 both = owes = false; if (!sold && !promised) continue;
             }
             if (both && !Word(w, mine, theirs)) both = false;   // your vote on their motion is given elsewhere already: no second word, and nothing owed for it
@@ -215,7 +215,7 @@ public static partial class VoteMarks
         WealthSystem.OweFor(w, theirs.Id, mine);
         foreach (var x in w.LivingCharacters().Where(x => x.HouseId == theirs.Id)) { x.Flags.Add(BargainBarredChar); x.Flags.Remove(BargainOpenChar); }
         w.Tell("good", $"{senator.Name} of {theirs.Name} has come over to your side: {theirs.Name} owes your house a vote. It votes for your next motion whichever way it leans, unless that motion strikes at it.", "senate:chamber", theirs.Id);
-        w.Log($"{senator.Name} of {theirs.Name} comes over to the side of {w.House(mine)?.Name}.");
+        w.Log($"{senator.Name} of {theirs.Name} came over to the side of {w.House(mine)?.Name}.");
     }
     private static void HelpClient(World w, string mine)
     {

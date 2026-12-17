@@ -77,7 +77,7 @@ public static class MercenarySystem
         if (SenateActs.CompanyFee(w, home.Id) is > 0 and var fee && RegionSystem.CapitalHolder(w) is { } chair && chair.Id != home.Id)
         {
             home.Treasury.Credits -= fee; chair.Treasury.Credits += fee; w.WorldCounters["company_licences"] = w.Counter("company_licences") + 1;
-            w.Log($"{home.Name} pays {chair.Name}, which holds the capital, {Money.Credits(fee)} for the licence {SenateActs.LawName(w, SenateActs.CompanyLicence)} asks.");
+            w.Log($"{home.Name} paid {chair.Name}, which held the capital, {Money.Credits(fee)} for the licence {SenateActs.LawName(w, SenateActs.CompanyLicence)} asked.");
         }
         foreach (var foe in w.EnemiesOf(employer.Id).Distinct().ToList())
             if (w.House(foe) is { } fh && Economy.HeadOf(w, fh) is { } foeHead) { RegardBook.Move(w, foeHead.Id, actor.Id, -FoeRegard, RegardBook.Hire); }
@@ -85,7 +85,7 @@ public static class MercenarySystem
         Pay(w, f, employer, home);
         w.WorldCounters[OutKey(home.Id, f)] = w.Turn;   // so that a company destroyed in service can be told of
         w.WorldCounters["companies_hired"] = w.Counter("companies_hired") + 1;
-        w.Log($"{home.Name} hires {f.Name} ({Counted.Hulls(f.Strength)}) out to {employer.Name} at {where}. It sails under {employer.Name}'s colours now.");
+        w.Log($"{home.Name} hired {f.Name} ({Counted.Hulls(f.Strength)}) out to {employer.Name} at {where}. It sailed under {employer.Name}'s colours now.");
         FleetSystem.RefreshAdmiralFlags(w);
     }
 
@@ -111,7 +111,7 @@ public static class MercenarySystem
             w.WorldCounters.Remove(key);
             if (!w.Fleets.ContainsKey(parts[1]))
             {
-                w.Log($"{parts[2]}, hired out by {w.House(parts[0])?.Name ?? parts[0]}, is lost in another house's war.");
+                w.Log($"{parts[2]}, hired out by {w.House(parts[0])?.Name ?? parts[0]}, was lost in another house's war.");
                 if (parts[0] == mine) w.Tell("warn", $"{parts[2]}, which you hired out, has been destroyed in its employer's war. Nothing of it comes home", "military", parts[0]);
             }
         }
@@ -141,7 +141,7 @@ public static class MercenarySystem
             .Select(h => (s: h.SystemId, hops: w.Galaxy.Hops(f.SystemId, h.SystemId))).Where(x => x.hops > 0).OrderBy(x => x.hops).ThenBy(x => x.s, StringComparer.Ordinal).Select(x => (string?)x.s).FirstOrDefault();
         bool there = w.Holdings.Values.Any(h => h.OwnerId == home.Id && h.SystemId == f.SystemId);
         if (!there && port != null && !f.Moving) FleetSystem.SetCourse(w, f, port);
-        w.Log($"{f.Name} leaves {employerName}'s service ({why}) and is {home.Name}'s again.");
+        w.Log($"{f.Name} left {employerName}'s service ({why}) and was {home.Name}'s again.");
         if (home.Id == w.Protagonist?.HouseId) w.Tell("info", $"{f.Name} has left {employerName}'s service: {why}. It is yours again, with {Counted.Hulls(f.Strength)}{(f.Moving ? $", and is {Counted.Years(f.Eta)} from home" : "")}", "military", f.OwnerId);
         FleetSystem.RefreshAdmiralFlags(w);
     }

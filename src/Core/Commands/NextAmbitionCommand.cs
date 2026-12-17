@@ -27,6 +27,6 @@ public sealed class NextAmbitionCommand : ICommand
         var w = ctx.World; var p = w.Protagonist!; string was = p.Ambition;
         p.Ambition = _ambition; w.WorldCounters[OwnAim.FromKey(p, _ambition)] = w.Turn;   // what counts only from now (a war won) counts from this year
         Systems.LifeSystem.Note(w, p, "aim", $"Had what {Pronoun.He(p)} had wanted, and set out {OwnAim.Wants(w, _ambition).Replace("your ", Pronoun.His(p) + " ")}.");
-        w.Log($"{p.Name}, {Pronoun.His(p)} ambition won ({Systems.AmbitionSystem.Wants(was, p)}), sets out {OwnAim.Wants(w, _ambition).Replace("your ", Pronoun.His(p) + " ")}.");
+        w.Log($"{p.Name}, {Pronoun.His(p)} ambition won ({Systems.AmbitionSystem.Wants(was, p)}), set out {OwnAim.Wants(w, _ambition).Replace("your ", Pronoun.His(p) + " ")}.");
     }
 }

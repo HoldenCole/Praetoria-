@@ -104,7 +104,7 @@ public sealed class MoveFleetCommand : ICommand
         f.Errand = ""; f.Then = _after;
         f.Waypoints = _then.Count == 0 ? new() : new List<string> { _targetSystemId }.Concat(_then).ToList();   // the route, the leg now sailed first
         string next = FleetSystem.ThenSays(w, f);
-        w.Log($"{f.Name} {(under ? "changes course" : "sets course")} for {w.Galaxy!.System(_targetSystemId)?.Name ?? _targetSystemId} ({Counted.Jumps(f.Route.Count)}, {(f.DestinationId == _targetSystemId && FleetSystem.ThereIn(w, f, _rules) is { Length: > 0 } when ? "arriving in " + when : FleetSystem.ArrivalSays(w, f, _rules))})"   // the place named once (round 3)
+        w.Log($"{f.Name} {(under ? "changed course" : "set course")} for {w.Galaxy!.System(_targetSystemId)?.Name ?? _targetSystemId} ({Counted.Jumps(f.Route.Count)}, {(f.DestinationId == _targetSystemId && FleetSystem.ThereIn(w, f, _rules) is { Length: > 0 } when ? "arriving in " + when : FleetSystem.ArrivalSays(w, f, _rules))})"   // the place named once (round 3)
             + (_then.Count == 0 ? "" : ", then " + string.Join(", then ", _then.Select(s => w.Galaxy.System(s)?.Name ?? s))) + (next.Length > 0 ? ", " + next : "") + ".");
     }
 }
@@ -163,7 +163,7 @@ public sealed class RenameFleetCommand : ICommand
         return w.Fleets.Values.Any(x => x.Id != f.Id && x.OwnerId == f.OwnerId && string.Equals(x.Name, _name, StringComparison.OrdinalIgnoreCase)) ? "another of your fleets has that name" : f.Name == _name ? "it has that name" : null;
     }
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
-    public void Execute(CommandContext ctx) { var f = ctx.World.Fleets[_fleetId]; ctx.World.Log($"{f.Name} is to be called {_name}."); f.Name = _name; }
+    public void Execute(CommandContext ctx) { var f = ctx.World.Fleets[_fleetId]; ctx.World.Log($"{f.Name} was to be called {_name}."); f.Name = _name; }
 }
 
 /// <summary>Call a fleet under way back (docs/PLAYTHROUGH.md 11: "a fleet's order cannot be taken back": one squadron left on a
@@ -213,12 +213,12 @@ public sealed class RecallFleetCommand : ICommand
         f.Waypoints.Clear(); FleetSystem.ClearPlans(f);   // the rest of its route goes with the order, and what it was to do after (round 2, I-06)
         if (f.Route.Count > 0)
         {   // under way at the pace: it stands at the last system it came to, and turns back from there
-            if (f.From.Length == 0 || f.From == f.SystemId) { f.DestinationId = ""; f.Route.Clear(); f.Months = 0; f.Eta = 0; f.Voyage = 0; f.From = ""; w.Log($"{f.Name}'s orders are struck out before it has left {home}."); return; }
+            if (f.From.Length == 0 || f.From == f.SystemId) { f.DestinationId = ""; f.Route.Clear(); f.Months = 0; f.Eta = 0; f.Voyage = 0; f.From = ""; w.Log($"{f.Name}'s orders were struck out before it had left {home}."); return; }
             string from = f.From, at = w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId; f.DestinationId = ""; f.Route.Clear(); f.Months = 0;
-            FleetSystem.SetCourse(w, f, from, orders: "home"); w.Log($"{f.Name} is called back to {home} from {at} ({Counted.Years(Math.Max(1, back))} to come about and return)."); return;
+            FleetSystem.SetCourse(w, f, from, orders: "home"); w.Log($"{f.Name} was called back to {home} from {at} ({Counted.Years(Math.Max(1, back))} to come about and return)."); return;
         }
-        if (back <= 0) { f.DestinationId = ""; f.Eta = 0; f.Voyage = 0; w.Log($"{f.Name}'s orders are struck out before it has left {home}."); }
-        else { f.DestinationId = f.SystemId; f.Eta = back; f.Voyage = back; w.Log($"{f.Name} is called back to {home} ({back} year{(back == 1 ? "" : "s")} to come about and return)."); }
+        if (back <= 0) { f.DestinationId = ""; f.Eta = 0; f.Voyage = 0; w.Log($"{f.Name}'s orders were struck out before it had left {home}."); }
+        else { f.DestinationId = f.SystemId; f.Eta = back; f.Voyage = back; w.Log($"{f.Name} was called back to {home} ({back} year{(back == 1 ? "" : "s")} to come about and return)."); }
     }
 }
 
@@ -315,7 +315,7 @@ public sealed class RaiseFleetCommand : ICommand
             w.WorldCounters["fleets_raised"] = n;
             fleet = new Fleet { Id = $"fleet_{house.Id}_{n}", Name = FleetNames.Squadron(w, house), OwnerId = house.Id, Strength = 0, SystemId = h.SystemId, Readiness = 60 };
             w.Fleets[fleet.Id] = fleet; w.WorldFlags.Add(FleetSystem.NewSquadronFlag + fleet.Id + "@" + h.SystemId);   // to join the house's fleet when it lies here (FleetSystem.GatherNew)
-            w.Log($"{house.Name} lays down a squadron at {h.Name}.");
+            w.Log($"{house.Name} laid down a squadron at {h.Name}.");
         }
         if (fleet.Ships.Count == 0 && fleet.Strength > 0) fleet.Ships[defaultClass] = fleet.Strength;   // materialise the default composition
         fleet.Ships[classId] = fleet.Ships.GetValueOrDefault(classId) + count;
@@ -342,7 +342,7 @@ public sealed class RaiseFleetCommand : ICommand
             FleetSystem.PayShare(w, house, o);
             w.YardOrders.Add(o);
             string what = _count == 1 ? $"a {cls.Name.ToLowerInvariant()}" : Counted.Of(_count, cls.Name.ToLowerInvariant());
-            w.Log($"{house.Name} lays down {what} at {h.Name}: ready in {FleetSystem.ReadyWhen(w, o)}.");
+            w.Log($"{house.Name} laid down {what} at {h.Name}: ready in {FleetSystem.ReadyWhen(w, o)}.");
             return;
         }
         for (int i = 0; i < _count; i++)   // hull by hull, so that the shipwright's saving is the same for three hulls at once as for three orders
@@ -354,8 +354,8 @@ public sealed class RaiseFleetCommand : ICommand
         }
 
         var fleet = Join(w, house, h, cls.Id, _count, _rules.DefaultClass);
-        w.Log(_count == 1 ? $"{fleet.Name} takes on {Counted.A(cls.Name.ToLowerInvariant())} at {h.Name} ({Counted.Hulls(fleet.Strength)})."
-            : $"{fleet.Name} takes on {Counted.Of(_count, cls.Name.ToLowerInvariant())} at {h.Name} ({Counted.Hulls(fleet.Strength)}).");
+        w.Log(_count == 1 ? $"{fleet.Name} took on {Counted.A(cls.Name.ToLowerInvariant())} at {h.Name} ({Counted.Hulls(fleet.Strength)})."
+            : $"{fleet.Name} took on {Counted.Of(_count, cls.Name.ToLowerInvariant())} at {h.Name} ({Counted.Hulls(fleet.Strength)}).");
     }
 }
 
@@ -412,8 +412,8 @@ public sealed class AssignAdmiralCommand : ICommand
         foreach (var x in w.Fleets.Values.Where(x => x.CaptainId == c.Id)) x.CaptainId = "";
         f.AdmiralId = c.Id; AmbitionSystem.Given(c, f);   // one who had asked for it has it (C16)
         FleetSystem.RefreshAdmiralFlags(w);
-        w.Log(left != null ? $"{c.Name} shifts {(c.Sex == "female" ? "her" : "his")} flag from {left.Name} to {f.Name}; {left.Name} is without an admiral." : $"{c.Name} takes command of {f.Name}.");
-        if (ship != null) w.Log($"{c.Name} was captain of {ship.Name}, which is without a captain now.");
+        w.Log(left != null ? $"{c.Name} shifted {(c.Sex == "female" ? "her" : "his")} flag from {left.Name} to {f.Name}; {left.Name} was without an admiral." : $"{c.Name} took command of {f.Name}.");
+        if (ship != null) w.Log($"{c.Name} was captain of {ship.Name}, which was without a captain now.");
     }
 }
 
@@ -446,7 +446,7 @@ public sealed class RelieveAdmiralCommand : ICommand
         f.AdmiralId = "";
         FleetSystem.RefreshAdmiralFlags(w);
         var captain = w.Char(f.CaptainId) is { Alive: true } c ? c : null;
-        w.Log($"{admiral?.Name ?? "The admiral"} lays down the command of {f.Name}. " + (captain != null ? $"Its captain, {captain.Name}, commands it." : "It has no captain, and fights without a commander."));
+        w.Log($"{admiral?.Name ?? "The admiral"} laid down the command of {f.Name}. " + (captain != null ? $"Its captain, {captain.Name}, commanded it." : "It had no captain, and fought without a commander."));
     }
 }
 
@@ -483,7 +483,7 @@ public sealed class AppointCaptainCommand : ICommand
         var was = FleetSystem.CaptainOf(w, f);
         f.CaptainId = c.Id;
         LifeSystem.Note(w, c, "post", $"Made captain of {f.Name}.");
-        w.Log($"{c.Name} is made captain of {f.Name}" + (left != null ? $", and leaves {left.Name} without one" : "") + (was != null ? $"; {was.Name} gives up the post" : "") + ".");
+        w.Log($"{c.Name} was made captain of {f.Name}" + (left != null ? $", and left {left.Name} without one" : "") + (was != null ? $"; {was.Name} gave up the post" : "") + ".");
     }
 }
 
@@ -507,7 +507,7 @@ public sealed class RelieveCaptainCommand : ICommand
     {
         var w = ctx.World; var f = w.Fleets[_fleetId]; var c = FleetSystem.CaptainOf(w, f)!;
         f.CaptainId = "";
-        w.Log($"{c.Name} is relieved as captain of {f.Name}" + (FleetSystem.AdmiralOf(w, f) == null ? ", which has now neither admiral nor captain." : "."));
+        w.Log($"{c.Name} was relieved as captain of {f.Name}" + (FleetSystem.AdmiralOf(w, f) == null ? ", which had now neither admiral nor captain." : "."));
     }
 }
 
@@ -550,7 +550,7 @@ public sealed class AskFleetToLeaveCommand : ICommand
         foreach (var x in w.Fleets.Values.Where(x => x.OwnerId == f.OwnerId && !x.Moving && !x.Office && x.SystemId == f.SystemId).ToList())
         { FleetSystem.SetCourse(w, x, home); x.Errand = "home, asked out of " + (w.House(actor.HouseId)?.Name ?? actor.HouseId) + "'s space"; }
         w.WorldCounters[FleetSystem.AskedOffKey(f.OwnerId, actor.HouseId)] = w.Turn + FleetSystem.AskedOffYears;
-        w.Log($"{actor.Name} asks {them} to take its fleet out of {where}, and it goes: it sails for {to}.");
+        w.Log($"{actor.Name} asked {them} to take its fleet out of {where}, and it went: it sailed for {to}.");
         w.Tell("good", $"{them} takes its fleet out of {where} as you asked. It sails for {to}, and {them} will not send one to stand over you for {FleetSystem.AskedOffYears} years.", "galaxy:" + f.SystemId, f.OwnerId);
     }
 }
@@ -600,7 +600,7 @@ public sealed class DrillFleetCommand : ICommand
         return _on && f.Veterancy >= _fleets.Rules.DrillCap ? $"it is as well drilled as drill makes a fleet (veterancy {f.Veterancy}): the rest is learnt in battle" : null;
     }
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
-    public void Execute(CommandContext ctx) { var w = ctx.World; var f = w.Fleets[_fleetId]; f.Drilling = _on; w.Log(_on ? $"{f.Name} is put to drill." : $"{f.Name}'s drill is ended."); }
+    public void Execute(CommandContext ctx) { var w = ctx.World; var f = w.Fleets[_fleetId]; f.Drilling = _on; w.Log(_on ? $"{f.Name} was put to drill." : $"{f.Name}'s drill was ended."); }
 }
 
 /// <summary>Hulls taken out of a fleet, the lightest first (the cheapest to build), as a guard left behind or a squadron paid off would be.</summary>
@@ -679,7 +679,7 @@ public sealed class DetachHullsCommand : ICommand
             f.CaptainId = ""; d.AdmiralId = captain.Id; FleetSystem.RefreshAdmiralFlags(w);
             LifeSystem.Note(w, captain, "post", $"Given the command of {Counted.Mid(d.Name)}, detached from {f.Name}.");
         }
-        w.Log($"{FleetHulls.Say(took)} of {f.Name} {(took.Sum(x => x.n) == 1 ? "is" : "are")} detached at {w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId} as {Counted.Mid(d.Name)}{(captain != null ? $", under {captain.Name}, who was the fleet's captain" : "")}; {f.Name} keeps {Counted.Hulls(f.Strength)}.");
+        w.Log($"{FleetHulls.Say(took)} of {f.Name} {(took.Sum(x => x.n) == 1 ? "was" : "were")} detached at {w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId} as {Counted.Mid(d.Name)}{(captain != null ? $", under {captain.Name}, who was the fleet's captain" : "")}; {f.Name} kept {Counted.Hulls(f.Strength)}.");
     }
 }
 
@@ -726,8 +726,8 @@ public sealed class LayUpFleetCommand : ICommand
         var w = ctx.World; var f = w.Fleets[_fleetId]; ctx.PoolsOf(ActorId).Spend(Cost);
         string where = w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId;
         int was = f.Readiness;
-        if (_on) { f.LaidUp = true; f.Readiness = 0; f.Drilling = false; ReadinessBook.Note(w, f, ReadinessBook.LaidUp, was); w.Log($"{f.Name} is laid up at {where}: its crews are paid off and its {Counted.Hulls(f.Strength)} kept, at {_fleets.Rules.LaidUpUpkeepPct} in a hundred of their keep."); }
-        else { f.LaidUp = false; f.Readiness = 0; ReadinessBook.Note(w, f, ReadinessBook.Commission, was); w.Log($"{f.Name} is put back in commission at {where}. Its crews are new to it: it has no readiness, and gains {_fleets.Rules.ReadinessRecovery} a year at anchor."); }
+        if (_on) { f.LaidUp = true; f.Readiness = 0; f.Drilling = false; ReadinessBook.Note(w, f, ReadinessBook.LaidUp, was); w.Log($"{f.Name} was laid up at {where}: its crews were paid off and its {Counted.Hulls(f.Strength)} kept, at {_fleets.Rules.LaidUpUpkeepPct} in a hundred of their keep."); }
+        else { f.LaidUp = false; f.Readiness = 0; ReadinessBook.Note(w, f, ReadinessBook.Commission, was); w.Log($"{f.Name} was put back in commission at {where}. Its crews were new to it: it had no readiness, and gained {_fleets.Rules.ReadinessRecovery} a year at anchor."); }
     }
 }
 
@@ -761,8 +761,8 @@ public sealed class PayOffHullsCommand : ICommand
         var w = ctx.World; var f = w.Fleets[_fleetId]; var house = w.House(f.OwnerId)!; var took = Which(w); int scrap = Scrap(w);
         FleetHulls.Take(f, took, _rules); house.Treasury.Add(Resource.Materials, scrap);
         string where = w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId;
-        if (f.Strength <= 0) { w.Fleets.Remove(f.Id); w.Intel.Remove(f.Id); FleetSystem.RefreshAdmiralFlags(w); w.Log($"{f.Name} is paid off at {where} ({FleetHulls.Say(took)}); the breakers give back {scrap} materials."); }
-        else w.Log($"{FleetHulls.Say(took)} of {f.Name} {(took.Sum(x => x.n) == 1 ? "is" : "are")} paid off at {where}; the breakers give back {scrap} materials, and {f.Name} keeps {Counted.Hulls(f.Strength)}.");
+        if (f.Strength <= 0) { w.Fleets.Remove(f.Id); w.Intel.Remove(f.Id); FleetSystem.RefreshAdmiralFlags(w); w.Log($"{f.Name} was paid off at {where} ({FleetHulls.Say(took)}); the breakers gave back {scrap} materials."); }
+        else w.Log($"{FleetHulls.Say(took)} of {f.Name} {(took.Sum(x => x.n) == 1 ? "was" : "were")} paid off at {where}; the breakers give back {scrap} materials, and {f.Name} kept {Counted.Hulls(f.Strength)}.");
     }
 }
 
@@ -803,7 +803,7 @@ public sealed class RefitFleetCommand : ICommand
         var w = ctx.World; var f = w.Fleets[_fleetId]; var house = w.House(w.Char(ActorId)!.HouseId)!; var (to, need) = Terms(w, f);
         house.Treasury.Materials -= need;
         int was = f.Readiness; f.Readiness = Math.Max(f.Readiness, to); ReadinessBook.Note(w, f, ReadinessBook.Refit, was);
-        w.Log(to == 100 ? $"{f.Name} is refitted at {w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId}." : $"{f.Name} is refitted in the field at {w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId} from its supply ship, to readiness {to}.");
+        w.Log(to == 100 ? $"{f.Name} was refitted at {w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId}." : $"{f.Name} was refitted in the field at {w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId} from its supply ship, to readiness {to}.");
     }
 }
 
@@ -870,14 +870,14 @@ public sealed class MergeFleetsCommand : ICommand
         if (served != null)
         {
             if (b.AdmiralId == served.CommanderId) { served.FleetId = b.Id; served.FleetName = b.Name; }   // they take the folded hulls into the fleet they now command, and the service goes with them
-            else ServiceSystem.End(w, served, $"{a.Name} was folded into {b.Name}, which has a commander of its own");   // and a captain of their house leaves with them
+            else ServiceSystem.End(w, served, $"{a.Name} was folded into {b.Name}, which had a commander of its own");   // and a captain of their house leaves with them
         }
         // the receiving fleet keeps its captain too; one that has none takes the other's, unless that officer now has the flag
         if (b.CaptainId == "" && a.CaptainId != "" && a.CaptainId != b.AdmiralId) b.CaptainId = a.CaptainId;
         w.Fleets.Remove(a.Id); w.Intel.Remove(a.Id);
         FleetSystem.RefreshAdmiralFlags(w);
-        string commands = FleetSystem.AdmiralOf(w, b) is { } adm ? $"; {adm.Name} commands it" : FleetSystem.CaptainOf(w, b) is { } cap ? $"; its captain, {cap.Name}, commands it" : "";
-        w.Log($"{a.Name} is folded into {b.Name} ({Counted.Hulls(b.Strength)}){commands}.");
+        string commands = FleetSystem.AdmiralOf(w, b) is { } adm ? $"; {adm.Name} commanded it" : FleetSystem.CaptainOf(w, b) is { } cap ? $"; its captain, {cap.Name}, commanded it" : "";
+        w.Log($"{a.Name} was folded into {b.Name} ({Counted.Hulls(b.Strength)}){commands}.");
     }
 }
 
@@ -899,7 +899,7 @@ public sealed class SetStanceCommand : ICommand
         return null;
     }
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
-    public void Execute(CommandContext ctx) { var w = ctx.World; var f = w.Fleets[_fleetId]; if (f.Stance == _stance) return; f.Stance = _stance; w.Log($"{f.Name} will fight in {(_stance == "line" ? "the line" : _stance == "press" ? "the press" : _stance == "skirmish" ? "skirmish order" : "boarding order")}."); }
+    public void Execute(CommandContext ctx) { var w = ctx.World; var f = w.Fleets[_fleetId]; if (f.Stance == _stance) return; f.Stance = _stance; w.Log($"{f.Name} would fight in {(_stance == "line" ? "the line" : _stance == "press" ? "the press" : _stance == "skirmish" ? "skirmish order" : "boarding order")}."); }
 }
 
 /// <summary>Set what a fleet fights with: guns, or torpedoes that burn an isotope a battle for a quarter more power. Loading torpedoes is a
@@ -924,7 +924,7 @@ public sealed class SetLoadoutCommand : ICommand
         return null;
     }
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
-    public void Execute(CommandContext ctx) { var w = ctx.World; var f = w.Fleets[_fleetId]; f.Loadout = _loadout; w.Log($"{f.Name} {(_loadout == "torpedoes" ? "loads torpedoes" : "runs out its guns")}."); }
+    public void Execute(CommandContext ctx) { var w = ctx.World; var f = w.Fleets[_fleetId]; f.Loadout = _loadout; w.Log($"{f.Name} {(_loadout == "torpedoes" ? "loaded torpedoes" : "ran out its guns")}."); }
 }
 
 /// <summary>Where a commander stands (docs/MILITARY.md command): at the FRONT — the fleet fights harder, the crews love it, the commander may
@@ -954,7 +954,7 @@ public sealed class SetCommandStyleCommand : ICommand
         if (_style == "front") c.Flags.Add(FleetSystem.FrontFlag); else if (_style == "flag") c.Flags.Add(FleetSystem.FlagFlag);
         // the player's own house is told; another house's commander changing places is no news for the year's chronicle (round 4, the
         // family player, R1: thirteen lines of "X will command from the flag" in the first year, one for every soldier head of the Reach)
-        if (LifeSystem.Followed(w, c)) w.Log(_style == "front" ? $"{c.Name} will lead from the front." : _style == "flag" ? $"{c.Name} will command from the flag." : $"{c.Name} leaves the line to the captains.");
+        if (LifeSystem.Followed(w, c)) w.Log(_style == "front" ? $"{c.Name} would lead from the front." : _style == "flag" ? $"{c.Name} would command from the flag." : $"{c.Name} left the line to the captains.");
     }
 }
 
@@ -994,6 +994,6 @@ public sealed class DeclareCampaignCommand : ICommand
         w.WorldCounters[FleetSystem.CampaignUntilKey(houseId)] = w.Turn + rules.CampaignTurns;
         w.WorldCounters["campaigns"] = w.Counter("campaigns") + 1;
         if (houseId == w.Protagonist?.HouseId) { w.WorldFlags.Add(FleetSystem.CampaignDeclaredFlag); w.WorldCounters["mark:" + FleetSystem.CampaignDeclaredFlag] = w.Turn; }
-        w.Log($"{w.House(houseId)?.Name} declares a campaign: {w.Galaxy?.System(systemId)?.Name ?? systemId} is the war's object for {rules.CampaignTurns} years.");
+        w.Log($"{w.House(houseId)?.Name} declared a campaign: {w.Galaxy?.System(systemId)?.Name ?? systemId} was the war's object for {rules.CampaignTurns} years.");
     }
 }

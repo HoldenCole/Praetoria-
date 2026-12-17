@@ -138,7 +138,7 @@ public static class ThroneWar
             if (Economy.HeadOf(w, from) is { } head) RegardBook.Move(w, head.Id, c.Id, LevyRegard, RegardBook.Court, deed: $"Called our squadron out under the throne's flag, year {w.Turn}.");
         }
         w.WorldCounters[CalledKey] = w.Turn; w.WorldCounters["throne_levies"] = w.Counter("throne_levies") + 1;
-        w.Log($"{ImperialCourt.StyledThen(w, c)} calls the levies of the Reach: {string.Join(", ", levy.Select(x => x.from.Name))} {(levy.Count == 1 ? "sends" : "send")} {Counted.Hulls(hulls)} under the throne's flag until the peace.");
+        w.Log($"{ImperialCourt.StyledThen(w, c)} called the levies of the Reach: {string.Join(", ", levy.Select(x => x.from.Name))} sent {Counted.Hulls(hulls)} under the throne's flag until the peace.");
         w.Tell("info", $"The great houses send their levies: {Counted.Hulls(hulls)} under your flag until the peace, in {Counted.Of(levy.Count, "squadron")} under their own officers.", "military");
     }
 
@@ -158,7 +158,7 @@ public static class ThroneWar
             {
                 w.Facts.Remove(key);
                 if (from != null && Economy.HeadOf(w, from) is { } head && monarch != null) RegardBook.Move(w, head.Id, monarch.Id, LevyLostRegard, RegardBook.Court, deed: $"Our squadron was lost in the throne's war, year {w.Turn}.");
-                w.Log($"The levy {from?.Name ?? "a house"} sent is lost in the throne's war. {from?.Name ?? "Its house"} counts its dead, and remembers whose war it was.");
+                w.Log($"The levy {from?.Name ?? "a house"} sent was lost in the throne's war. {from?.Name ?? "Its house"} counted its dead, and remembered whose war it was.");
                 continue;
             }
             if (from == null || !w.OfTheReach(fromId)) { w.Facts.Remove(key); f.LevyOf = ""; continue; }   // its house is gone: it stays under the flag it sails under
@@ -168,7 +168,7 @@ public static class ThroneWar
             home.Add(from.Name); homeHulls += f.Strength;
         }
         if (home.Count == 0) return;
-        w.Log($"The levies of the Reach go home, {Counted.Hulls(homeHulls)} in all: {string.Join(", ", home)}.");
+        w.Log($"The levies of the Reach went home, {Counted.Hulls(homeHulls)} in all: {string.Join(", ", home)}.");
         if (throne != null && throne.Id == mine) w.Tell("info", $"The levies the houses sent go home, {Counted.Hulls(homeHulls)} in all: the throne's war is over.", "military");
     }
 }

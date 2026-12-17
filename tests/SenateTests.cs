@@ -51,7 +51,7 @@ public class SenateTests
         Assert.True(m.Resolved); Assert.True(m.Passed, $"for {m.ForWeight} against {m.AgainstWeight}");
         Assert.Equal(before - 6, w.House("corwin")!.Legitimacy);
         Assert.Equal(1, w.Counter("senate_standing:vega")); Assert.Equal(1, w.Counter("motions_passed")); Assert.True(w.HasFlag("motion_passed_mine"));
-        Assert.Contains(w.History, h => h.Text.StartsWith("The Senate carries it"));
+        Assert.Contains(w.History, h => h.Text.StartsWith("The Senate carried it"));
     }
 
     [Fact]

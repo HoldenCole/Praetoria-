@@ -259,7 +259,7 @@ public class CommandByServiceTests
         var w = Rings(); var old = Person(w, "old", "corwin"); var squadron = At(w, "sq", "aurelian", "prime", 4, admiral: "old", office: true);
         w.Turn++; ServiceSystem.Tick(w, Offices);
         Assert.Equal("", squadron.AdmiralId);
-        Assert.Contains(w.History, h => h.Text.Contains("Officer old of House Corwin lays down the command of The sq: it was House Corwin's by the office"));
+        Assert.Contains(w.History, h => h.Text.Contains("Officer old of House Corwin laid down the command of The sq: it was House Corwin's by the office"));
         // but a legate named to it keeps it
         Admiral(w, "aurelian", "aurelian_head"); var lt = Person(w, "lt", "corwin");
         ServiceSystem.Begin(w, squadron, lt, w.Char("aurelian_head")!, ServiceSystem.Legate, ServiceSystem.ByAdmiral);
@@ -404,7 +404,7 @@ public class CommandByServiceTests
         Assert.True(ex.TryExecute(new AnswerServiceCommand("self", ask2.Id, false, Offices), new CommandContext(w2, TestContent.Rng())));
         Assert.Empty(w2.Service); Assert.Empty(w2.ServiceAsks);
         Assert.Equal(ServiceSystem.RefusedRegard, w2.GetRelationship("lt", "self")!.Disposition);
-        Assert.Contains(w2.History, h => h.Text.Contains("self does not take Officer lt of House Corwin into service."));
+        Assert.Contains(w2.History, h => h.Text.Contains("self did not take Officer lt of House Corwin into service."));
         Assert.True(ServiceSystem.Refused(w2, "lt", "lt"));
     }
 
@@ -423,7 +423,7 @@ public class CommandByServiceTests
         War(w, "vega", "aurelian"); var c2 = At(w, "c2", "vega", "tessaly", 2); var d = At(w, "d", "vega", "tessaly", 2, admiral: "self"); var lt2 = Person(w, "lt2", "corwin");
         ServiceSystem.Begin(w, c2, lt2, w.Protagonist!, ServiceSystem.Lent, ServiceSystem.ByWar, "aurelian");
         Assert.True(ex.TryExecute(new MergeFleetsCommand("self", "c2", "d"), ctx));
-        Assert.Empty(w.Service); Assert.Equal("The c2 was folded into The d, which has a commander of its own", w.PastService.Last().How); Assert.Equal("self", d.AdmiralId);
+        Assert.Empty(w.Service); Assert.Equal("The c2 was folded into The d, which had a commander of its own", w.PastService.Last().How); Assert.Equal("self", d.AdmiralId);
     }
 
     [Fact]
@@ -457,7 +457,7 @@ public class CommandByServiceTests
         w2.Turn++; ServiceSystem.Tick(w2, Offices); var legate = w2.ServiceAsks.Single(); Assert.Equal(ServiceSystem.AskLegate, legate.Kind);
         Assert.True(ex.TryExecute(new AnswerServiceCommand("self", legate.Id, false, Offices), new CommandContext(w2, TestContent.Rng())));
         Assert.Equal(25 + ServiceSystem.RefusedRegard, w2.GetRelationship("aurelian_head", "self")!.Disposition);
-        Assert.Contains(w2.History, h => h.Text.Contains("self declines to be Lucius's legate."));
+        Assert.Contains(w2.History, h => h.Text.Contains("self declined to be Lucius's legate."));
         w2.Turn++; ServiceSystem.Tick(w2, Offices);
         Assert.Empty(w2.ServiceAsks); Assert.Equal("good", af.AdmiralId);
     }
@@ -560,7 +560,7 @@ public class CommandByServiceTests
         var w = Rings(); var own = At(w, "own", "vega", "tessaly", 3); var lt = Person(w, "lt", "corwin"); War(w, "vega", "aurelian"); w.Houses["corwin"].HeadId = "corwin_head";
         ServiceSystem.Begin(w, own, lt, w.Protagonist!, ServiceSystem.Lent, ServiceSystem.ByWar, "aurelian");
         lt.Health = 1; LifeSystem.Tick(w, Content); w.Turn++; ServiceSystem.Tick(w, Offices);
-        Assert.Equal("Officer lt is too frail for the sea", w.PastService.Single().How); Assert.Equal("", own.AdmiralId);
+        Assert.Equal("Officer lt was too frail for the sea", w.PastService.Single().How); Assert.Equal("", own.AdmiralId);
         // a consul's legate on the state fleet, when an Admiral of the same house is commissioned: the consul is consul still
         Consul(w, "aurelian", "aurelian_head"); var state = At(w, "state", "aurelian", "prime", 3, office: true); var lt2 = Person(w, "lt2", "corwin", age: 50);
         ServiceSystem.Begin(w, state, lt2, w.Char("aurelian_head")!, ServiceSystem.Legate, ServiceSystem.ByConsul);

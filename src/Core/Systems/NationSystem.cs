@@ -91,7 +91,7 @@ public sealed partial class NationSystem
     {
         ruler.Great = true; ruler.GreatSince = w.Turn; ruler.Nature = "warlike";
         Bump(w, GreatCounter, n); if (acclaimed) Bump(w, GreatAcclaimedCounter, n); Mark(w, "great_ruler_raised", n);
-        w.Log($"{d.Name} has a {d.GreatTitle}: {ruler.Name}{(acclaimed ? ", acclaimed after the war" : "")}. What were raiders and rivals are one host now, and it will not go home with one world.");
+        w.Log($"{d.Name} had a {d.GreatTitle}: {ruler.Name}{(acclaimed ? ", acclaimed after the war" : "")}. What had been raiders and rivals were one host now, and it would not go home with one world.");
     }
 
     private static string NextName(Nation n, NationDef d) => d.Names.Count == 0 ? $"the {d.RulerTitle} of {Counted.Mid(d.Name)}" : d.Names[n.NamesUsed++ % d.Names.Count];
@@ -122,7 +122,7 @@ public sealed partial class NationSystem
     private static void Reign(World w, Nation n, NationDef d, string? mine)
     {
         People(w, n, d); var r = n.Ruler!; r.Age++; if (n.Commander is { } c) c.Age++;
-        if (n.Commander is { Age: >= 66 } old) { w.Log($"{Styled(d, old, false)} of {Counted.Mid(d.Name)} lays down the command, old."); n.Commander = NewCommander(w, n, d); }
+        if (n.Commander is { Age: >= 66 } old) { w.Log($"{Styled(d, old, false)} of {Counted.Mid(d.Name)} laid down the command, old."); n.Commander = NewCommander(w, n, d); }
         if (r.Age < RulerOldAge || Hash($"reign:{n.Salt}:{n.Id}:{w.Turn}") / 7 % (uint)Math.Max(2, 80 - r.Age) != 0) return;
         Succeed(w, n, d, killed: false);
     }
@@ -141,7 +141,7 @@ public sealed partial class NationSystem
         int shift = ruler.Nature switch { "warlike" => -10, "mild" => 10, "grasping" => 4, _ => 0 };
         if (!n.Subdued(w.Turn)) n.Disposition = Math.Clamp(n.Disposition + shift, -100, 100);
         w.WorldCounters[SuccessionsCounter] = w.Counter(SuccessionsCounter) + 1; w.WorldFlags.Add(SuccessionFlag); w.WorldFlags.Add(SuccessionFlag + ":" + n.Id);   // which nation, for the report (ReportFacts)
-        w.Log($"{Styled(d, r, true)} of {Counted.Mid(d.Name)} is dead{(killed ? "" : $" at {r.Age}")}. {(general ? $"The commander of its fleets takes the chair: {Styled(d, ruler, true)}" : $"{Styled(d, ruler, true)} follows")}, {ruler.Nature} by nature{(shift < 0 ? ", and no friend to the Reach" : shift > 0 ? ", and easier to deal with" : "")}.");
+        w.Log($"{Styled(d, r, true)} of {Counted.Mid(d.Name)} was dead{(killed ? "" : $" at {r.Age}")}. {(general ? $"The commander of its fleets took the chair: {Styled(d, ruler, true)}" : $"{Styled(d, ruler, true)} followed")}, {ruler.Nature} by nature{(shift < 0 ? ", and no friend to the Reach" : shift > 0 ? ", and easier to deal with" : "")}.");
     }
 
     // ---- a door (docs/BEYOND.md, stage 0): the systems of the rim that face a nation ----
@@ -183,8 +183,8 @@ public sealed partial class NationSystem
             if (n.WarOf.Length == 0) return;
             string was = n.WarOf; n.WarOf = ""; n.Defied = false; n.PeaceVoted = 0; n.MovedBy = proposerHouseId;
             w.WorldFlags.Add("foreign_war"); w.WorldFlags.Add("foreign_war_declared"); w.WorldFlags.Add("foreign_war:" + nationId);
-            w.Log(by != null ? $"The war with {Counted.Mid(d.Name)} is the Reach's now, {by}. It was {w.House(was)?.Name ?? was}'s war."
-                : $"The Senate makes the war with {Counted.Mid(d.Name)} its own, on the motion of {w.House(proposerHouseId)?.Name ?? proposerHouseId}. It was {w.House(was)?.Name ?? was}'s war; it is the Reach's now.");
+            w.Log(by != null ? $"The war with {Counted.Mid(d.Name)} was the Reach's now, {by}. It was {w.House(was)?.Name ?? was}'s war."
+                : $"The Senate made the war with {Counted.Mid(d.Name)} its own, on the motion of {w.House(proposerHouseId)?.Name ?? proposerHouseId}. It was {w.House(was)?.Name ?? was}'s war; it was the Reach's now.");
             FleetSystem.RefreshWarFlags(w);
             return;
         }
@@ -194,7 +194,7 @@ public sealed partial class NationSystem
         n.MovedBy = proposerHouseId; n.KeepFor = ""; n.TributeFor = "";   // the house asked before the Senate votes this war's peace (docs/BEYOND.md, "The mover's say in the peace")
         w.WorldCounters[WarsCounter] = w.Counter(WarsCounter) + 1;
         w.WorldFlags.Add("foreign_war"); w.WorldFlags.Add("foreign_war_declared"); w.WorldFlags.Add("foreign_war:" + nationId);
-        w.Log($"The Reach is at war with {Counted.Mid(d.Name)}, {by ?? "on the motion of " + (w.House(proposerHouseId)?.Name ?? proposerHouseId)}. The fleets that sail against it must beat {Counted.Hulls(n.Strength)}; a score of {SuesAt(n, d)} subdues it.");
+        w.Log($"The Reach was at war with {Counted.Mid(d.Name)}, {by ?? "on the motion of " + (w.House(proposerHouseId)?.Name ?? proposerHouseId)}. The fleets that sail against it must beat {Counted.Hulls(n.Strength)}; a score of {SuesAt(n, d)} subdued it.");
         FleetSystem.RefreshWarFlags(w);   // a nation on the map is every house's enemy now (World.EnemiesOf): at_war_any follows
     }
 
@@ -300,7 +300,7 @@ public sealed partial class NationSystem
         {
             n.LastRaidTurn = w.Turn; w.WorldCounters[RaidsMetCounter] = w.Counter(RaidsMetCounter) + 1; if (leader != null) leader.Defeats++;
             string at = w.Galaxy.System(guard.SystemId)?.Name ?? guard.SystemId;
-            w.Log($"Raiders of {Counted.Mid(d.Name)}{led} come through {at} and find {guard.Name} waiting. They are turned back at the march.");
+            w.Log($"Raiders of {Counted.Mid(d.Name)}{led} came through {at} and found {guard.Name} waiting. They were turned back at the march.");
             if (guard.AdmiralId.Length > 0 && w.Char(guard.AdmiralId) is { Alive: true } warden) LifeSystem.Note(w, warden, "victory", $"Turned back raiders of {Counted.Mid(d.Name)} at {at}.");
             if (guard.OwnerId == mine) w.WorldFlags.Add("raid_met_at_the_march");
             return;
@@ -313,7 +313,7 @@ public sealed partial class NationSystem
         if (rim.Count == 0) rim = w.Holdings.Values.Where(h => h.IsPlanet && h.SystemId.Length > 0 && !World.Outsider(h.OwnerId)).OrderBy(h => h.Id, StringComparer.Ordinal).ToList();
         if (rim.Count == 0) return;
         var target = rim[(int)(Hash($"raidat:{n.Id}:{w.Turn}") % (uint)rim.Count)];
-        if (FleetSystem.StrengthAt(w, target.OwnerId, target.SystemId) >= 3) { n.LastRaidTurn = w.Turn; w.WorldCounters[RaidsRepelledCounter] = w.Counter(RaidsRepelledCounter) + 1; w.Log($"Raiders of {Counted.Mid(d.Name)}{led} come for {target.Name} and find the fleet of {w.House(target.OwnerId)?.Name} in orbit; they turn back."); return; }
+        if (FleetSystem.StrengthAt(w, target.OwnerId, target.SystemId) >= 3) { n.LastRaidTurn = w.Turn; w.WorldCounters[RaidsRepelledCounter] = w.Counter(RaidsRepelledCounter) + 1; w.Log($"Raiders of {Counted.Mid(d.Name)}{led} came for {target.Name} and found the fleet of {w.House(target.OwnerId)?.Name} in orbit; they turned back."); return; }
         n.LastRaidTurn = w.Turn;
         target.Unrest = Math.Min(100, target.Unrest + RaidUnrest);
         int take = RaidCredits * (n.Ruler?.Nature == "grasping" ? 2 : 1);   // a grasping ruler's raiders come for the cargo
@@ -323,7 +323,7 @@ public sealed partial class NationSystem
         w.WorldCounters[RaidedKey(target.OwnerId)] = w.Turn; w.WorldCounters[RaidedByKey(target.OwnerId)] = w.Nations.IndexOf(n);
         if (target.OwnerId == mine) { w.WorldFlags.Add("raided_by_nation"); w.WorldFlags.Add("raided_by:" + n.Id); }
         if (leader != null) leader.Victories++;
-        w.Log($"Raiders of {Counted.Mid(d.Name)} fall on {target.Name}{led}: cargo and crews taken, the world in uproar.{(n.AtWar ? " The war's tally turns a point their way." : "")}");
+        w.Log($"Raiders of {Counted.Mid(d.Name)} fell on {target.Name}{led}: cargo and crews taken, the world in uproar.{(n.AtWar ? " The war's tally turned a point their way." : "")}");
     }
 
     /// <summary>One turn of an expedition: sailing out, fighting in the nation's space, or sailing home.</summary>
@@ -338,13 +338,13 @@ public sealed partial class NationSystem
                 if (f.AwayTurns <= 0)
                 {
                     if (!n.AtWar) { GoHome(w, f, d, "finds the war over and turns for home"); break; }
-                    f.AwayPhase = "fighting"; f.AwayTurns = FightTurns; w.Log($"{f.Name} reaches the space of {Counted.Mid(d.Name)}.");
+                    f.AwayPhase = "fighting"; f.AwayTurns = FightTurns; w.Log($"{f.Name} reached the space of {Counted.Mid(d.Name)}.");
                 }
                 break;
             case "fighting":
                 if (!n.AtWar) { GoHome(w, f, d, "is recalled: the war is over"); break; }
                 f.Supply = Math.Max(0, f.Supply - ExpeditionSupplyDrain);
-                if (n.Strength <= 0) { Tally(w, n, 1, 0, "sweep", $"the space of {Counted.Mid(d.Name)}", f.OwnerId); w.Log($"{f.Name} finds nothing left of {Counted.Whose(d.Name)} fleets to fight, and sweeps its lanes unopposed."); }
+                if (n.Strength <= 0) { Tally(w, n, 1, 0, "sweep", $"the space of {Counted.Mid(d.Name)}", f.OwnerId); w.Log($"{f.Name} found nothing left of {Counted.Whose(d.Name)} fleets to fight, and swept its lanes unopposed."); }
                 else Fight(w, n, d, f, house, mine);
                 if (f.AwayPhase != "fighting") break;   // broken in the fight: already turned for home with the full distance to sail
                 f.AwayTurns -= 1;
@@ -356,10 +356,10 @@ public sealed partial class NationSystem
                 {
                     f.SystemId = f.HomeSystemId.Length > 0 ? f.HomeSystemId : w.HoldingsOf(f.OwnerId).FirstOrDefault(h => h.IsPlanet && h.SystemId.Length > 0)?.SystemId ?? "";
                     house.Treasury.Credits += f.Plunder; Presentation.TurnStages.Note(w, house, $"Plunder {f.Name} brought home from {Counted.Mid(d.Name)}", f.Plunder);
-                    w.Log($"{f.Name} comes home from {Counted.Mid(d.Name)}{(f.Plunder > 0 ? $" with {Money.Credits(f.Plunder)} of plunder" : "")}{(f.ExpeditionWins > 0 ? $" and {f.ExpeditionWins} victor{(f.ExpeditionWins == 1 ? "y" : "ies")}" : "")}.");
+                    w.Log($"{f.Name} came home from {Counted.Mid(d.Name)}{(f.Plunder > 0 ? $" with {Money.Credits(f.Plunder)} of plunder" : "")}{(f.ExpeditionWins > 0 ? $" and {f.ExpeditionWins} victor{(f.ExpeditionWins == 1 ? "y" : "ies")}" : "")}.");
                     if (f.OwnerId == mine) w.WorldFlags.Add("expedition_returned");
                     f.Away = ""; f.AwayPhase = ""; f.AwayTurns = 0; f.HomeSystemId = ""; f.Plunder = 0; f.ExpeditionWins = 0;
-                    if (f.SystemId.Length == 0) { w.Fleets.Remove(f.Id); w.Log($"{f.Name} has no port left to come home to; its crews scatter."); }
+                    if (f.SystemId.Length == 0) { w.Fleets.Remove(f.Id); w.Log($"{f.Name} had no port left to come home to; its crews scattered."); }
                 }
                 break;
             default:
@@ -403,13 +403,13 @@ public sealed partial class NationSystem
                 theirs.Defeats++;
                 if ((int)(Hash($"theirfall:{n.Id}:{f.Id}:{w.Turn}") / 7 % 100) < CommanderDeathPct)
                 {
-                    w.Log($"{Styled(d, theirs, false)} of {Counted.Mid(d.Name)} is killed in the rout.{(commander != null ? $" {commander.Name} has the name of it." : "")}");
+                    w.Log($"{Styled(d, theirs, false)} of {Counted.Mid(d.Name)} was killed in the rout.{(commander != null ? $" {commander.Name} had the name of it." : "")}");
                     if (commander != null) LifeSystem.Note(w, commander, "victory", $"Beat {Styled(d, theirs, false)} of {Counted.Mid(d.Name)} beyond the Reach, who died in the rout.");
                     w.WorldCounters[CommandersFallenCounter] = w.Counter(CommandersFallenCounter) + 1; if (f.OwnerId == mine) w.WorldFlags.Add("nation_commander_fallen");
                     n.Commander = NewCommander(w, n, d);
                 }
             }
-            w.Log($"{f.Name} beats the fleets of {Counted.Mid(d.Name)}{under} in their own space: {Counted.Hulls(committed)} met, {lost} of ours lost, {Money.Credits(d.Wealth)} taken. The tally stands {n.ScoreReach} to {n.ScoreNation}.");
+            w.Log($"{f.Name} beat the fleets of {Counted.Mid(d.Name)}{under} in their own space: {Counted.Hulls(committed)} met, {lost} of ours lost, {Money.Credits(d.Wealth)} taken. The tally stood {n.ScoreReach} to {n.ScoreNation}.");
             if (f.OwnerId == mine) w.WorldFlags.Add("expedition_victory");
             CaesarSystem.ExpeditionVictory(w, f, commander);
             if (commander != null)
@@ -420,7 +420,7 @@ public sealed partial class NationSystem
                     int v = w.Counter(FleetSystem.ValourKey(commander.Id)) + 1; w.WorldCounters[FleetSystem.ValourKey(commander.Id)] = v;
                     if (v >= _fleets.Rules.AchillesValour && !commander.Flags.Contains(FleetSystem.AchillesFlag))
                     {
-                        commander.Flags.Add(FleetSystem.AchillesFlag); w.Log($"{commander.Name} has led from the front through {v} victories, the last beyond the Reach; the Reach speaks the name as it speaks of the Outrider's captain.");
+                        commander.Flags.Add(FleetSystem.AchillesFlag); w.Log($"{commander.Name} had led from the front through {v} victories, the last beyond the Reach; the Reach spoke the name as it spoke of the Outrider's captain.");
                         if (commander.Id == w.ProtagonistId) w.WorldFlags.Add("became_achilles");
                         LegitimacyBook.Move(w, house, 2, LegitimacyBook.Beyond, "A commander of the house whose name the Reach speaks");
                     }
@@ -434,7 +434,7 @@ public sealed partial class NationSystem
             Tally(w, n, 0, ScorePerBattle, "battle", $"the space of {Counted.Mid(d.Name)}", house.Id);
             { int was = f.Readiness; f.Readiness = Math.Max(0, f.Readiness - ReadinessLoss); ReadinessBook.Note(w, f, ReadinessBook.AbroadAgainst(d.Name), was); } f.Loyalty = Math.Max(0, f.Loyalty - _fleets.Rules.LoyaltyLoss);
             if (theirs != null) { theirs.Victories++; theirs.Skill = Math.Min(9, theirs.Skill + 1); }
-            w.Log($"{f.Name} is beaten in the space of {Counted.Mid(d.Name)}{(theirs != null ? $" by {Styled(d, theirs, false)}" : "")}: {lost} hull{(lost == 1 ? "" : "s")} lost against {committed}. The tally stands {n.ScoreReach} to {n.ScoreNation}.");
+            w.Log($"{f.Name} was beaten in the space of {Counted.Mid(d.Name)}{(theirs != null ? $" by {Styled(d, theirs, false)}" : "")}: {lost} hull{(lost == 1 ? "" : "s")} lost against {committed}. The tally stood {n.ScoreReach} to {n.ScoreNation}.");
             if (f.OwnerId == mine) w.WorldFlags.Add("expedition_defeat");
             if (commander != null)
             {
@@ -442,7 +442,7 @@ public sealed partial class NationSystem
                 else
                 {
                     double death = _fleets.Rules.AdmiralDeathChance * (commander.Flags.Contains(FleetSystem.FrontFlag) ? _fleets.Rules.FrontDeathMult : 1.0);
-                    if (Roll($"fall:{n.Id}:{commander.Id}:{w.Turn}") < death) { w.Log($"{commander.Name} falls far from home, in the space of {Counted.Mid(d.Name)}."); DynastySystem.Die(w, commander.Id); }
+                    if (Roll($"fall:{n.Id}:{commander.Id}:{w.Turn}") < death) { w.Log($"{commander.Name} fell far from home, in the space of {Counted.Mid(d.Name)}."); DynastySystem.Die(w, commander.Id); }
                     else { commander.Flags.Add("wounded"); commander.Stress = Math.Min(100, commander.Stress + 10); }
                 }
             }
@@ -461,7 +461,7 @@ public sealed partial class NationSystem
         if (ChairAsked(w, n.Id) > 0 && n.ScoreNation - n.ScoreReach < d.Threshold)
         {   // the tally turned in the year the mover asked for: the chair buys no peace, and the war goes on (D-21)
             w.WorldCounters.Remove(ChairAskKey + n.Id); w.WorldCounters.Remove(ChairYearKey + n.Id);
-            w.Log($"The tally with {Counted.Mid(d.Name)} has turned: {n.ScoreReach} to {n.ScoreNation}. The chair buys no peace, and the war goes on.");
+            w.Log($"The tally with {Counted.Mid(d.Name)} had turned: {n.ScoreReach} to {n.ScoreNation}. The chair bought no peace, and the war went on.");
         }
         if (n.ScoreReach - n.ScoreNation >= SuesAt(n, d) || n.Strength <= 0)
         {
@@ -483,10 +483,10 @@ public sealed partial class NationSystem
 top.Glory = Math.Min(12, top.Glory + 4); LegitimacyBook.Move(w, top, LegitimacyTriumph, LegitimacyBook.Beyond, "A war beyond the Reach won"); top.SphereInfluence["senate"] = top.SphereInfluence.GetValueOrDefault("senate") + InfluenceTriumph;
                 if (top.Id == mine) w.WorldFlags.Add("triumph");
                 // no victory to the general's name for it: the victories are the battles, each to the one who commanded the line (CaesarSystem.Victory)
-                w.Log(client ? $"{d.Name} is beaten, and is made a client of the Reach: its ruler keeps the chair and its worlds, and pays {Money.Credits(d.Tribute)} a year to the Reach and {Money.Show(ClientShare(d))} to {top.Name}, whose fleets won it, for as long as the treaty holds. The laurel of the war is {top.Name}'s."
-                    : $"{d.Name} sues for peace and will pay the Reach {Money.Credits(d.Tribute)} a year for {SubduedTurns} years. The laurel of the war is {top.Name}'s, whose fleets won it.");
+                w.Log(client ? $"{d.Name} was beaten, and was made a client of the Reach: its ruler kept the chair and its worlds, and paid {Money.Credits(d.Tribute)} a year to the Reach and {Money.Show(ClientShare(d))} to {top.Name}, whose fleets won it, for as long as the treaty held. The laurel of the war was {top.Name}'s."
+                    : $"{d.Name} sued for peace and would pay the Reach {Money.Credits(d.Tribute)} a year for {SubduedTurns} years. The laurel of the war was {top.Name}'s, whose fleets won it.");
             }
-            else w.Log(client ? $"{d.Name} is beaten, and is made a client of the Reach: it pays {Money.Credits(d.Tribute)} a year for as long as the treaty holds." : $"{d.Name} sues for peace and will pay the Reach {Money.Credits(d.Tribute)} a year for {SubduedTurns} years.");
+            else w.Log(client ? $"{d.Name} was beaten, and was made a client of the Reach: it paid {Money.Credits(d.Tribute)} a year for as long as the treaty held." : $"{d.Name} sued for peace and would pay the Reach {Money.Credits(d.Tribute)} a year for {SubduedTurns} years.");
             if (n.OnMap) Bump(w, WonCounter, n);
             PeaceOnMap(w, n, d, reachWon: true, allBack: client);   // a client is left what is its own
             EndWar(w, n, d);
@@ -505,14 +505,14 @@ top.Glory = Math.Min(12, top.Glory + 4); LegitimacyBook.Move(w, top, LegitimacyT
             // ransom); no tribute follows
             int sum = d.Tribute * BoughtPeaceTributes; if (chair != null) { chair.Treasury.Credits += sum; Presentation.TurnStages.Note(w, chair, $"{d.Name} bought its peace", sum); }
             n.Disposition = Math.Min(100, n.Disposition + 5); Bump(w, BoughtPeaceCounter, n); Mark(w, "nation_bought_peace", n); n.LastPeace = "bought";
-            w.Log($"{d.Name} buys its peace: {Money.Credits(sum)} to {(chair != null ? chair.Name : "the Reach")}, and a war that nobody was fighting is over.");
+            w.Log($"{d.Name} bought its peace: {Money.Credits(sum)} to {(chair != null ? chair.Name : "the Reach")}, and a war that nobody was fighting was over.");
             PeaceOnMap(w, n, d, reachWon: true);
             EndWar(w, n, d);
         }
         else if (w.Turn - Math.Max(n.WarSince, n.LastBattleTurn) >= ExhaustionTurns)
         {
             w.WorldFlags.Add("foreign_peace");
-            w.Log($"The war with {Counted.Mid(d.Name)} gutters out: no fleet has met theirs in {ExhaustionTurns} years, and both sides let it lie.");
+            w.Log($"The war with {Counted.Mid(d.Name)} guttered out: no fleet had met theirs in {ExhaustionTurns} years, and both sides let it lie.");
             if (n.OnMap) Bump(w, GutteredCounter, n);
             Unforced(w, n, d, negotiated: false);   // nobody won it and nobody negotiated: each side keeps what the score gives it, and nobody pays
             EndWar(w, n, d);
@@ -589,11 +589,11 @@ top.Glory = Math.Min(12, top.Glory + 4); LegitimacyBook.Move(w, top, LegitimacyT
         var payer = with ?? RegionSystem.CapitalHolder(w);
         if (n.PaidUntil > 0 && !n.AtWar)
         {   // the Reach pays this nation: what a lost war cost when there was nothing to cede
-            if (n.PaidUntil <= w.Turn) { n.PaidUntil = 0; w.Log($"The Reach pays {Counted.Mid(d.Name)} its last tribute. The treaty is done."); }
+            if (n.PaidUntil <= w.Turn) { n.PaidUntil = 0; w.Log($"The Reach paid {Counted.Mid(d.Name)} its last tribute. The treaty was done."); }
             else if (payer != null) { payer.Treasury.Credits -= d.Tribute; Bump(w, PaidCounter, n, d.Tribute); Presentation.TurnStages.Note(w, payer, $"Tribute paid to {Counted.Mid(d.Name)}", -d.Tribute); }
         }
         if (n.Vassal) { Clientage(w, n, d); return; }
-        if (n.SubduedUntil == w.Turn) { n.Disposition = d.Disposition; w.WorldFlags.Add("nation_freed"); w.Log($"{d.Name} pays its last tribute; the treaty is done and its envoys go home."); return; }
+        if (n.SubduedUntil == w.Turn) { n.Disposition = d.Disposition; w.WorldFlags.Add("nation_freed"); w.Log($"{d.Name} paid its last tribute; the treaty was done and its envoys went home."); return; }
         if (!n.Subdued(w.Turn)) return;
         var chair = with ?? RegionSystem.CapitalHolder(w); if (chair == null) return;
         chair.Treasury.Credits += d.Tribute; w.WorldCounters[TributeCounter] = w.Counter(TributeCounter) + d.Tribute; Presentation.TurnStages.Note(w, chair, $"Tribute from {Counted.Mid(d.Name)}", d.Tribute);

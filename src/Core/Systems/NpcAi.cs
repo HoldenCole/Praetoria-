@@ -461,7 +461,7 @@ public sealed class NpcAi
                 if (!world.AtWar(house.Id, stolen.OwnerId) && !FleetSystem.TruceBinds(world, house.Id, stolen.OwnerId) && FleetSystem.StrengthOf(world, house.Id) >= 2 && FleetSystem.StrengthOf(world, house.Id) > FleetSystem.StrengthOf(world, stolen.OwnerId) && house.Treasury.Credits >= 0)
                     if (executor.TryExecute(new DeclareWarCommand(head.Id, stolen.OwnerId, rules), ctx))
                     {
-                        world.Log($"{house.Name} moves to take {stolen.Name} back from {world.House(stolen.OwnerId)?.Name}.");
+                        world.Log($"{house.Name} moved to take {stolen.Name} back from {world.House(stolen.OwnerId)?.Name}.");
                         if (world.Wars.LastOrDefault(x => x.Between(house.Id, stolen.OwnerId)) is { BrokeTruce: > 0 } broke) broke.BrokeTruceWhy = (FleetSystem.TruceCause(world, house.Id, stolen.OwnerId) is { } cause ? cause + ", and " : "") + $"to take back {stolen.Name}";   // the reason it broke a truce for (D-23): blood since the peace, and the world (round 4, W12)
                     }
                 var enemyAt = world.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving && f.SystemId != stolen.SystemId && f.Strength >= 2).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
@@ -506,7 +506,7 @@ public sealed class NpcAi
                 && executor.TryExecute(new DeclareWarCommand(head.Id, capital.Id, rules), ctx))
             {
                 world.WorldCounters["capital_coveted_turn"] = world.Turn;
-                world.Log($"{house.Name} declares for the capital: its fleets sail on {world.Galaxy!.System(world.Galaxy.Capital)?.Name ?? "the capital"} and {capital.Name} must hold it.");
+                world.Log($"{house.Name} declared for the capital: its fleets sail on {world.Galaxy!.System(world.Galaxy.Capital)?.Name ?? "the capital"} and {capital.Name} must hold it.");
                 var fleet = world.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving && f.SystemId != world.Galaxy.Capital).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
                 if (fleet != null) Sail(executor, ctx, head, fleet, world.Galaxy.Capital, rules, "to take the capital");
                 continue;
@@ -574,7 +574,7 @@ public sealed class NpcAi
                                .ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
                 if (best == null) break;
                 fleet.AdmiralId = best.Id;
-                world.Log($"{best.Name} takes command of {fleet.Name}.");
+                world.Log($"{best.Name} took command of {fleet.Name}.");
             }
             // and a captain under the admiral, where the house has an officer of the service to give: the rule the player is held to
             // (docs/MILITARY.md, "Commanding a navy"), and free of pool cost as the admiral's commission is
@@ -585,7 +585,7 @@ public sealed class NpcAi
                                   .OrderByDescending(c => c.Skill("discipline") * 2 + c.Skill("gunnery") + c.CareerRank).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
                 if (officer == null) break;
                 fleet.CaptainId = officer.Id;
-                world.Log($"{officer.Name} is made captain of {fleet.Name}.");
+                world.Log($"{officer.Name} was made captain of {fleet.Name}.");
             }
 
             // otherwise, keep the yards busy when the treasury is comfortable: the heaviest class it can field

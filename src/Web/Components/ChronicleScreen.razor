@@ -11,7 +11,7 @@
     var volumes = Volumes(w);
     if (_volume == null || !volumes.Any(v => v.key == _volume)) _volume = volumes.LastOrDefault().key;
     var vol = volumes.FirstOrDefault(v => v.key == _volume);
-    var ticks = w.History.GroupBy(h => h.Turn).ToDictionary(g => g.Key, g => (notable: g.Any(h => h.EventId != null || Notable(h.Text)), war: g.Any(h => Martial(h.Text)), gen: g.Any(h => h.Text.Contains("succeeds")), n: g.Count()));
+    var ticks = w.History.GroupBy(h => h.Turn).ToDictionary(g => g.Key, g => (notable: g.Any(h => h.EventId != null || Notable(h.Text)), war: g.Any(h => Martial(h.Text)), gen: g.Any(h => h.Text.Contains("succeeded") || h.Text.Contains("succeeds")), n: g.Count()));
     int last = Math.Max(1, w.Turn); int maxN = Math.Max(1, ticks.Values.Select(t => t.n).DefaultIfEmpty(1).Max());
     string F(double v) => v.ToString("F1", System.Globalization.CultureInfo.InvariantCulture);
     double TX(int t) => 20 + (t - 1) * 960.0 / Math.Max(1, last);
@@ -35,11 +35,11 @@
     var shown = turns.Select(g => (year: g.Key, all: g.Count(), lines: g.Where(h => (now || ((!_onlyNotable || h.EventId != null || Notable(h.Text)) && Kind(h.Text))) && (_whose is "all" or "now" || (_whose == "house") == Own(h))).DistinctBy(h => h.Text).ToList())).Where(x => x.lines.Count > 0).ToList();   // no line twice (round 2, B-15)
     int every = last <= 20 ? 1 : last <= 60 ? 5 : 10;
     // mourning: a death in the house this year or last puts the funeral painting at the head
-    bool mourning = w.History.Any(h => h.Turn >= w.Turn - 1 && Own(h) && h.Text.Contains(" dies"));
+    bool mourning = w.History.Any(h => h.Turn >= w.Turn - 1 && Own(h) && Died(h.Text));
 
     // five figures that move from the first year (VISUAL_SYSTEM.md 4.3): what is written, of your house, what the Senate carried; then
     // wars, battles and fallen houses once there are any (until then they are said in the first figure's tooltip), and the dead
-    int deaths = w.History.Count(h => h.Text.Contains(" dies")), ownDeaths = w.History.Count(h => Own(h) && h.Text.Contains(" dies"));
+    int deaths = w.History.Count(h => Died(h.Text)), ownDeaths = w.History.Count(h => Own(h) && Died(h.Text));
     var zeros = new List<string>(); if (wars == 0) zeros.Add("no war declared"); if (battles == 0) zeros.Add("no battle fought"); if (fallen == 0) zeros.Add("no house fallen");
     var figures = new List<WindowHeader.Figure>
     {
@@ -221,13 +221,15 @@
     private static string ThisYearLede(int year, int all, int own) => all == 0 ? "Nothing is written yet this year." : $"Year {year}: {Counted.Things(all)} {Counted.Were(all)} written, {own} of them of your house. The news of the year is kept here.";
     // by whole words, never a fleet's stance or a squadron taking on a hull (round 2, B-15: "Bulwark Squadron will fight in skirmish order", twice)
     private static bool Notable(string t) => ChronicleNotable.Is(t);
+    // a death in the chronicle: "died at 71", or an old save's "dies at 71"
+    private static bool Died(string t) => t.Contains(" died at ") || t.Contains(" dies");
     private bool Kind(string t) => Is(_kind, t);
     private static bool Is(string kind, string t) => kind switch
     {
-        "war" => Martial(t) || t.Contains("declares") || t.Contains("peace") || t.Contains("Raiders") || t.Contains("raiders") || t.Contains("campaign"),
-        "dynasty" => t.Contains("born") || t.Contains("dies") || t.Contains("wed") || t.Contains("comes of age") || t.Contains("succeeds") || t.Contains("banner"),
-        "coin" => t.Contains("credits") || t.Contains("founds") || t.Contains("stakes") || t.Contains("borrows") || t.Contains("sells") || t.Contains("buys") || t.Contains("tithe") || t.Contains(" dues"),
-        "realm" => t.Contains("rises") || t.Contains("breaks from") || t.Contains("Free March") || t.Contains("capital") || t.Contains("Crisis") || t.Contains("throne", StringComparison.OrdinalIgnoreCase) || t.Contains("governor") || t.Contains("rolls") || t.Contains("enters the service") || t.Contains("in fief") || t.Contains("Senate") || t.Contains("bench") || t.Contains("Bloc") || t.Contains("Benches") || t.Contains("Party") || t.Contains(" sets "),
+        "war" => Martial(t) || t.Contains("declares") || t.Contains("declared") || t.Contains("peace") || t.Contains("Raiders") || t.Contains("raiders") || t.Contains("campaign"),
+        "dynasty" => t.Contains("born") || Died(t) || t.Contains("wed") || t.Contains("comes of age") || t.Contains("came of age") || t.Contains("succeeds") || t.Contains("succeeded") || t.Contains("banner"),
+        "coin" => t.Contains("credits") || t.Contains("founds") || t.Contains("founded") || t.Contains("stakes") || t.Contains("staked") || t.Contains("borrows") || t.Contains("borrowed") || t.Contains("sells") || t.Contains(" sold ") || t.Contains("buys") || t.Contains("bought") || t.Contains("tithe") || t.Contains(" dues"),
+        "realm" => t.Contains("rises") || t.Contains(" rose ") || t.Contains("breaks from") || t.Contains("broke from") || t.Contains("Free March") || t.Contains("capital") || t.Contains("Crisis") || t.Contains("throne", StringComparison.OrdinalIgnoreCase) || t.Contains("governor") || t.Contains("rolls") || t.Contains("enters the service") || t.Contains("entered the service") || t.Contains("in fief") || t.Contains("Senate") || t.Contains("bench") || t.Contains("Bloc") || t.Contains("Benches") || t.Contains("Party") || t.Contains(" sets "),
         "politics" => t.Contains("Senate") || t.Contains("Act of the Senate") || t.Contains("petition") || t.Contains("bench") || t.Contains("Benches") || t.Contains(" sets ") || t.Contains("commission") || t.Contains("office") || t.Contains("estate") || t.Contains("Speaker") || t.Contains("whip"),
         _ => true
     };

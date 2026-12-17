@@ -143,7 +143,7 @@ public class LocalLawTests
         Assert.True(ex.TryExecute(new SetLocalLawCommand("self", "barony", "dole", "corn_dole", Cat), Ctx(w)));
         Assert.Equal("corn_dole", w.Holding("barony")!.LocalLaws["dole"]); Assert.Equal(4 - dole.Cost, w.Pools["self"].Influence);
         Assert.Empty(w.Holding("outer")!.LocalLaws); Assert.Equal(1, w.Counter(LocalLawSystem.SetCounter));
-        Assert.Contains(w.History, e => e.Text.Contains("House Vega decrees for Barony: a corn dole."));
+        Assert.Contains(w.History, e => e.Text.Contains("House Vega decreed for Barony: a corn dole."));
         // settled on that world for the law's years, and only on that world
         Assert.Equal($"decreed too lately on Barony: settled for {dole.Cooldown} more years", new SetLocalLawCommand("self", "barony", "dole", "dole_and_games", Cat).Refusal(Ctx(w)));
         Assert.Null(new SetLocalLawCommand("self", "outer", "dole", "corn_dole", Cat).Refusal(Ctx(w)));
@@ -153,7 +153,7 @@ public class LocalLawTests
         // lifting it puts the world back as it was: the default is not kept
         Assert.True(ex.TryExecute(new SetLocalLawCommand("self", "barony", "dole", "none", Cat), Ctx(w)));
         Assert.Empty(w.Holding("barony")!.LocalLaws);
-        Assert.Contains(w.History, e => e.Text.Contains("House Vega lifts a corn dole on Barony: no dole again."));
+        Assert.Contains(w.History, e => e.Text.Contains("House Vega lifted a corn dole on Barony: no dole again."));
     }
 
     [Fact]
@@ -300,7 +300,7 @@ public class LocalLawTests
         for (int t = 1; t <= 6 && !(barony.LocalLaws.GetValueOrDefault("garrison") == "martial_rule"); t++) { w.Turn = t; w.Pools["corwin_head"].Influence = 2; barony.Unrest = 35; LocalLawSystem.Tick(w, Cat, ex, Ctx(w), Content.Holdings); }
         Assert.Equal("martial_rule", barony.LocalLaws.GetValueOrDefault("garrison"));
         Assert.Equal("customary", LocalLawSystem.OptionId(Cat, barony, "local_tithe"));   // the surcharge went first, to make room
-        Assert.Contains(w.History, e => e.Text.Contains("House Corwin decrees for Barony"));
+        Assert.Contains(w.History, e => e.Text.Contains("House Corwin decreed for Barony"));
     }
 
     [Fact]
@@ -312,7 +312,7 @@ public class LocalLawTests
         for (int t = 1; t <= 4 && cw.LocalLaws.Count == 0; t++) { w.Turn = t; w.Pools["corwin_head"].Influence = 2; LocalLawSystem.Tick(w, Cat, ex, Ctx(w), Content.Holdings); }
         Assert.Equal("surcharge", cw.LocalLaws["local_tithe"]);
         Assert.Empty(w.Holding("barony")!.LocalLaws); Assert.Empty(w.Holding("outer")!.LocalLaws);
-        Assert.Contains(w.History, e => e.Text.Contains("House Corwin decrees for Ember Hold: a surcharge on the dues."));
+        Assert.Contains(w.History, e => e.Text.Contains("House Corwin decreed for Ember Hold: a surcharge on the dues."));
         // a house does not decree what would turn one of its estates against it
         var near = Reach(); near.House("corwin")!.Treasury.Credits = 2; var nw = near.Holding("corwin_world")!; nw.Prosperity = 60; nw.Specialization = "agri_world"; nw.Population = 50;
         near.Laws["corwin"] = new Dictionary<string, string> { ["tithe"] = "harsh" };   // the commons already at −25
@@ -334,7 +334,7 @@ public class LocalLawTests
         Assert.True(w.Counter(LocalLawSystem.SetCounter) >= 3, $"only {w.Counter(LocalLawSystem.SetCounter)} decrees in twelve years");
         Assert.NotEmpty(seen);
         Assert.All(w.Holdings.Values.Where(h => h.OwnerId == mine), h => Assert.Empty(h.LocalLaws));   // nobody decrees for the player
-        Assert.Contains(w.History, e => e.Text.Contains(" decrees for "));
+        Assert.Contains(w.History, e => e.Text.Contains(" decreed for "));
     }
 
     [Fact]

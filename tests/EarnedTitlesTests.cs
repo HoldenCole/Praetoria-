@@ -90,7 +90,7 @@ public class EarnedTitlesTests
         senate.Tick(w);
         Assert.True(m.Resolved); Assert.True(m.Passed, $"for {m.ForWeight} against {m.AgainstWeight}");
         Assert.Equal(Title.Count, vega.Title); Assert.Equal(45, vega.Legitimacy);   // rank follows standing and does not make it
-        Assert.Contains(w.History, h => h.Text.Contains("House Vega is granted the rank of Legate by vote of the Senate"));
+        Assert.Contains(w.History, h => h.Text.Contains("House Vega was granted the rank of Legate by vote of the Senate"));
         Assert.Contains(w.News, n => n.Tone == "good" && n.Text.Contains("carried your petition") && n.Target == "senate:ladder");
         Assert.Equal(1, w.Counter("senate_standing:vega"));
         Assert.Contains("one a year", cmd.Refusal(ctx));
@@ -106,7 +106,7 @@ public class EarnedTitlesTests
         w.Turn++; Regard(w, "aurelian_head", "self", -40); Regard(w, "corwin_head", "self", -40); Assert.True(senate.Lean(w, m, "aurelian") < 0);
         senate.Tick(w);
         Assert.True(m.Resolved); Assert.False(m.Passed); Assert.Equal(Title.Baron, vega.Title); Assert.Equal(45, vega.Legitimacy);
-        Assert.Contains(w.History, h => h.Text.StartsWith("The Senate throws it out") && h.Text.Contains("rank of Legate"));
+        Assert.Contains(w.History, h => h.Text.StartsWith("The Senate threw it out") && h.Text.Contains("rank of Legate"));
         Assert.Contains(w.News, n => n.Tone == "warn" && n.Text.Contains("thrown out your petition") && n.Text.Contains("2 years"));
         foreach (var open in w.Motions.Where(x => x.Open).ToList()) w.Motions.Remove(open);   // whatever the others have moved since
         w.Pools["self"].Influence = 6;
@@ -167,14 +167,14 @@ public class EarnedTitlesTests
         w.Turn++; Regard(w, "aurelian_head", "self", 40); w.Holding("barony")!.OwnerId = "corwin"; w.HoldingsChanged();
         senate.Tick(w);
         Assert.True(m.Passed); Assert.Equal(Title.Baron, vega.Title);
-        Assert.Contains(w.History, h => h.Text.Contains("leave for House Vega to take the rank of Legate lapses: the house no longer has the land or the seats"));
+        Assert.Contains(w.History, h => h.Text.Contains("leave for House Vega to take the rank of Legate lapsed: the house no longer had the land or the seats"));
         Assert.Contains(w.News, n => n.Tone == "warn" && n.Text.Contains("its leave lapses"));
         // the house has risen another way in the meantime: a claim pressed
         var (w2, prog2, senate2, ctx2, vega2) = Chamber(); Assert.True(new CommandExecutor().TryExecute(new PetitionTitleCommand("self", prog2), ctx2)); var m2 = SenateSystem.Docket(w2).Single();
         w2.Turn++; Regard(w2, "aurelian_head", "self", 40); vega2.Claims.Add(Title.Count); w2.Pools["self"].Agents = 3; Assert.True(new CommandExecutor().TryExecute(new ClaimTitleCommand("self", prog2), ctx2)); Assert.Equal(Title.Count, vega2.Title);
         senate2.Tick(w2);
         Assert.True(m2.Passed); Assert.Equal(Title.Count, vega2.Title);   // not two rungs for one petition
-        Assert.Contains(w2.History, h => h.Text.Contains("lapses: the house is not on the rung it asked from"));
+        Assert.Contains(w2.History, h => h.Text.Contains("lapsed: the house was not on the rung it asked from"));
     }
 
     [Fact]
@@ -308,7 +308,7 @@ public class EarnedTitlesTests
             tc.BeginTurn(); foreach (var h in w.Houses.Values) m.Lobby[h.Id] = 12; tc.EndTurn();
         }
         Assert.True(m.Resolved); Assert.InRange(m.ResolvedTurn, asked + 1, asked + 2);   // the Speaker may hold a motion over a year
-        if (!m.Vetoed) { Assert.True(m.Passed); Assert.Equal(Title.Count, house.Title); Assert.Contains(w.History, e => e.Text.Contains($"{house.Name} is granted the rank of Legate by vote of the Senate")); }
+        if (!m.Vetoed) { Assert.True(m.Passed); Assert.Equal(Title.Count, house.Title); Assert.Contains(w.History, e => e.Text.Contains($"{house.Name} was granted the rank of Legate by vote of the Senate")); }
     }
 
     // ---------------------------------------------------------------- what legitimacy is made of

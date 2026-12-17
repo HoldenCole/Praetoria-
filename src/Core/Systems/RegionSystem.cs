@@ -90,15 +90,15 @@ public sealed class RegionSystem
                 bool garrison = w.Fleets.Values.Any(f => f.OwnerId == h.OwnerId && !f.Moving && f.SystemId == h.SystemId && f.Strength >= GarrisonStrength);
                 if (h.InRebellion)
                 {
-                    if (garrison) { h.Rebellion = 0; h.Unrest = Math.Max(0, h.Unrest - 15); w.Log($"The fleet at {h.Name} puts the rising down; the world is quiet, and remembers."); continue; }
-                    if (h.Unrest < RebellionEndsUnrest) { h.Rebellion = 0; w.Log($"The rising on {h.Name} loses its heart and goes home."); continue; }
+                    if (garrison) { h.Rebellion = 0; h.Unrest = Math.Max(0, h.Unrest - 15); w.Log($"The fleet at {h.Name} put the rising down; the world was quiet, and remembered."); continue; }
+                    if (h.Unrest < RebellionEndsUnrest) { h.Rebellion = 0; w.Log($"The rising on {h.Name} lost its heart and went home."); continue; }
                     h.Rebellion++;
                     if (h.Rebellion > SecessionTurns) Secede(w, h, region);
                 }
                 else if (h.Unrest >= RebellionUnrest && state.Allegiance < RebellionAllegiance && !garrison && !w.Sieges.ContainsKey(h.Id) && h.Population > 0)
                 {
                     h.Rebellion = 1; w.WorldCounters["rebellions"] = w.Counter("rebellions") + 1;
-                    w.Log($"{h.Name} rises against {w.House(h.OwnerId)?.Name ?? "its holder"}: the dues go unpaid and the governor's writ stops at the palace gate.");
+                    w.Log($"{h.Name} rose against {w.House(h.OwnerId)?.Name ?? "its holder"}: the dues go unpaid and the governor's writ stopped at the palace gate.");
                     MapMarks.Add(w, MapMarks.Rising, h.SystemId, MapMarks.Sometime(w, h.SystemId), "", h.OwnerId, $"{h.Name} rises against {w.House(h.OwnerId)?.Name ?? "its holder"}");
                 }
             }
@@ -150,7 +150,7 @@ public sealed class RegionSystem
             RegardBook.Set(w, gov.Id, head.Id, -70, RegardBook.Ring); RegardBook.Move(w, head.Id, gov.Id, -50, RegardBook.Ring);
             LegitimacyBook.Move(w, house, -4, LegitimacyBook.Land, "A governor declared a world for themselves");
             w.WorldCounters["governor_revolts"] = w.Counter("governor_revolts") + 1; if (house.Id == w.Protagonist?.HouseId) w.WorldFlags.Add("governor_revolt");
-            w.Log($"{gov.Name}, governor of {h.Name}, declares the world for {(gov.Sex == "female" ? "herself" : "himself")}: {nh.Name} is proclaimed from the palace steps, and {house.Name} learns what it gave away with the chair.");
+            w.Log($"{gov.Name}, governor of {h.Name}, declared the world for {(gov.Sex == "female" ? "herself" : "himself")}: {nh.Name} was proclaimed from the palace steps, and {house.Name} learned what it gave away with the chair.");
         }
     }
 
@@ -171,8 +171,8 @@ public sealed class RegionSystem
                 w.WorldCounters["capital_changes"] = w.Counter("capital_changes") + 1;
                 var mine = w.Protagonist?.HouseId;
                 if (nowId == mine) w.WorldFlags.Add("capital_taken"); if (lastId == mine) w.WorldFlags.Add("capital_lost");
-                w.Log(nowId != null ? $"{name} changes hands: {holder!.Name} holds the capital{(w.House(lastId) is { } old ? $", and {old.Name} the memory of it" : "")}. {(w.IsImperium ? "The court moves." : "The chair moves.")}"
-                                    : $"{name} stands masterless; {(w.IsImperium ? "the court is dark" : "the chair stands empty")}.");
+                w.Log(nowId != null ? $"{name} changed hands: {holder!.Name} held the capital{(w.House(lastId) is { } old ? $", and {old.Name} the memory of it" : "")}. {(w.IsImperium ? "The court moved." : "The chair moves.")}"
+                                    : $"{name} stood masterless; {(w.IsImperium ? "the court was dark" : "the chair stood empty")}.");
             }
         }
         if (holder != null && w.Turn > 0 && w.Turn % 3 == 0) LegitimacyBook.Move(w, holder, 1, LegitimacyBook.Land, "Holds the capital");
@@ -211,7 +211,7 @@ public sealed class RegionSystem
         }
         w.WorldCounters["secessions"] = w.Counter("secessions") + 1; w.WorldFlags.Add("secession:" + sys.Id);
         Polities?.FreeHold(w, house, old, sys.Name.Replace("The ", ""));   // it is a state from its first day, outside the Reach
-        w.Log($"{sys.Name} breaks from {old?.Name ?? "its holder"}. {leader.Name} is acclaimed in the square, and {house.Name} declare for no one.");
+        w.Log($"{sys.Name} broke from {old?.Name ?? "its holder"}. {leader.Name} was acclaimed in the square, and {house.Name} declare for no one.");
     }
 
     public static void DeclareFreeMarch(World w, House house, Region region, House capital)
@@ -220,7 +220,7 @@ public sealed class RegionSystem
         var head = Economy.HeadOf(w, house); var crown = Economy.HeadOf(w, capital);
         if (head != null && crown != null) { RegardBook.Move(w, crown.Id, head.Id, -30, RegardBook.Ring); RegardBook.Move(w, head.Id, crown.Id, -20, RegardBook.Ring); }
         w.WorldCounters["free_marches"] = w.Counter("free_marches") + 1; w.WorldFlags.Add("free_march:" + region.Id);
-        w.Log($"{house.Name} declares {region.Name} a Free March and renounces {(w.IsImperium ? "the court" : "the Senate")} at {w.Galaxy!.System(w.Galaxy.Capital)?.Name ?? "the capital"}. {capital.Name} does not take it well.");
+        w.Log($"{house.Name} declared {region.Name} a Free March and renounced {(w.IsImperium ? "the court" : "the Senate")} at {w.Galaxy!.System(w.Galaxy.Capital)?.Name ?? "the capital"}. {capital.Name} did not take it well.");
     }
 
     /// <summary>The player's decrees on a rising, set as flags by events: concede (ease the world, lose face) or purge (break it, be feared).</summary>
@@ -228,8 +228,8 @@ public sealed class RegionSystem
     {
         var mine = w.Protagonist?.HouseId; if (mine == null) return;
         var house = w.House(mine); var rebels = w.HoldingsOf(mine).Where(h => h.InRebellion).ToList();
-        if (w.WorldFlags.Remove("concede_to_rebels") && house != null) foreach (var h in rebels) { h.Rebellion = 0; h.Unrest = Math.Max(0, h.Unrest - 30); h.Prosperity = Math.Max(0, h.Prosperity - 10); LegitimacyBook.Move(w, house, -3, LegitimacyBook.Land, "Conceded a rising"); w.Log($"{house.Name} concedes the rising on {h.Name}: the dues are forgiven and the ringleaders go home as councillors."); }
-        if (w.WorldFlags.Remove("purge_rebels") && house != null) foreach (var h in rebels) { h.Rebellion = 0; h.Unrest = Math.Max(0, h.Unrest - 20); h.Population = Math.Max(0, h.Population - 3); LegitimacyBook.Move(w, house, -6, LegitimacyBook.Land, "Broke a rising by force"); SphereSystem.AddThreat(w, "purge", "A rising broken by force, this year", 3); w.Log($"{house.Name} breaks the rising on {h.Name}. The square is quiet. The Reach takes note."); }
+        if (w.WorldFlags.Remove("concede_to_rebels") && house != null) foreach (var h in rebels) { h.Rebellion = 0; h.Unrest = Math.Max(0, h.Unrest - 30); h.Prosperity = Math.Max(0, h.Prosperity - 10); LegitimacyBook.Move(w, house, -3, LegitimacyBook.Land, "Conceded a rising"); w.Log($"{house.Name} conceded the rising on {h.Name}: the dues were forgiven and the ringleaders go home as councillors."); }
+        if (w.WorldFlags.Remove("purge_rebels") && house != null) foreach (var h in rebels) { h.Rebellion = 0; h.Unrest = Math.Max(0, h.Unrest - 20); h.Population = Math.Max(0, h.Population - 3); LegitimacyBook.Move(w, house, -6, LegitimacyBook.Land, "Broke a rising by force"); SphereSystem.AddThreat(w, "purge", "A rising broken by force, this year", 3); w.Log($"{house.Name} broke the rising on {h.Name}. The square was quiet. The Reach took note."); }
     }
 
     /// <summary>Flags content reads: <c>holds_capital</c>, <c>rebellion</c>, <c>region_lawless</c>, <c>secession_tempting</c>, <c>free_march</c>, <c>ring:&lt;ring&gt;</c> (the ring of the seat).</summary>

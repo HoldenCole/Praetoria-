@@ -484,7 +484,7 @@ public class PlaythroughFixTests
                 {
                     // it is on the docket for the whole year, with who, what and how much
                     var other = w.House(LadderSystem.OtherIn(suit, house.Id)); Assert.NotNull(other); Assert.True(LadderSystem.StakeOf(suit) > 0); Assert.NotEmpty(LadderSystem.MatterOf(suit)); Assert.NotEmpty(LadderSystem.LawFor(w, suit, house.Id));
-                    Assert.Contains(w.History, h => h.Text.Contains("brings a suit against " + house.Name));
+                    Assert.Contains(w.History, h => h.Text.Contains("brought a suit against " + house.Name));
                     if (!settled && suit.RightId != house.Id && house.Treasury.Credits >= LadderSystem.StakeOf(suit) / 2 && Economy.HeadOf(w, house)?.Id == me.Id)
                     {
                         int had = house.Treasury.Credits, theirs = other!.Treasury.Credits, half = LadderSystem.StakeOf(suit) / 2;
@@ -679,7 +679,7 @@ public class PlaythroughFixTests
         w.WorldCounters[FleetSystem.CampaignUntilKey(house.Id)] = w.Turn + 9; w.WorldFlags.Add(FleetSystem.CampaignPrefix(house.Id) + target);
         tc.Fleets.Tick(w); Assert.Equal(target, FleetSystem.CampaignTarget(w, house.Id));   // at war: the campaign stands
         w.Wars.RemoveAll(x => x.Between(house.Id, foe.Id)); Assert.Empty(w.EnemiesOf(house.Id));
-        tc.Fleets.Tick(w); Assert.Null(FleetSystem.CampaignTarget(w, house.Id)); Assert.Contains(w.History, h => h.Text.Contains($"The war with {foe.Name} is over, and with it the campaign"));   // the war named by the other side (round 3)
+        tc.Fleets.Tick(w); Assert.Null(FleetSystem.CampaignTarget(w, house.Id)); Assert.Contains(w.History, h => h.Text.Contains($"The war with {foe.Name} was over, and with it the campaign"));   // the war named by the other side (round 3)
     }
 
     [Fact]

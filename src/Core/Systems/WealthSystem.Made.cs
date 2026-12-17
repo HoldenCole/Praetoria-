@@ -36,7 +36,7 @@ public static partial class WealthSystem
         var house = w.House(who.HouseId)!; who.Purse -= CommissionCost(kind);
         var item = Make(w, house, who, kind, CommissionCost(kind) * MadeWorthPct / 100);
         LifeSystem.Note(w, who, "deed", $"Had {item.Name} made.");
-        w.Log($"{who.Name} has {item.Name} made, out of {Pronoun.His(who)} own purse. It is {Pronoun.Hers(who)}, and the house's after {Pronoun.Him(who)}.");
+        w.Log($"{who.Name} had {item.Name} made, out of {Pronoun.His(who)} own purse. It was {Pronoun.Hers(who)}, and the house's after {Pronoun.Him(who)}.");
         return item;
     }
 
@@ -84,7 +84,7 @@ public static partial class WealthSystem
             var home = lost.Kind == Standard ? keeper : Economy.HeadOf(w, house) is { Alive: true } hd ? hd : admirals[0];
             lost.HolderId = home.Id; lost.OfHouseId = winnerId; lost.FromHouseId = ""; lost.Entailed = false; if (lost.Kind == Standard) lost.Name = $"the {Bare(house)} standard, lost and retaken at {where}"; Count(w, RetakenKey);
             LifeSystem.Note(w, admirals[0], "victory", lost.Kind == Standard ? $"Retook the house's standard at {where}." : $"Retook {lost.Name} at {where}.");
-            if (winnerId == w.Protagonist?.HouseId) w.Log($"{admirals[0].Name} retakes {lost.Name}.");
+            if (winnerId == w.Protagonist?.HouseId) w.Log($"{admirals[0].Name} retook {lost.Name}.");
             return lost;
         }
         if (Hash($"{systemId}:{w.Turn}:{winnerId}:{loserId}:standard") / 7 % StandardOneIn != 0) return null;
@@ -96,7 +96,7 @@ public static partial class WealthSystem
         LifeSystem.Note(w, admirals[0], "victory", $"Took the {Bare(beaten)} standard at {place}.");   // the deed is the commander's, whoever keeps the standard
         if (winnerId == w.Protagonist?.HouseId)
         {
-            w.Log($"{who.Name} brings home {item.Name}.");
+            w.Log($"{who.Name} brought home {item.Name}.");
             if (who.Id != w.ProtagonistId) { Mark(w, StandardWonFlag); who.Flags.Add(WonStandardChar); }
         }
         return item;
@@ -126,7 +126,7 @@ public static partial class WealthSystem
         if (toHouse.Id == w.Protagonist?.HouseId)
         {
             Mark(w, WeddingGiftFlag); giver.Flags.Add(GaveGiftChar);
-            w.Log($"{giver.Name} of {fromHouse.Name} sends plate for the wedding. It is {to.Name}'s own.");
+            w.Log($"{giver.Name} of {fromHouse.Name} sent plate for the wedding. It was {to.Name}'s own.");
         }
         return item;
     }
@@ -151,7 +151,7 @@ public static partial class WealthSystem
         Count(w, SoldKey);
         if (item.Kind != Plate || w.House(item.FromHouseId) is not { } from || from.Id == seller.HouseId) return;
         var giver = Economy.HeadOf(w, from); if (giver?.Alive != true) return;
-        Regard(w, giver, seller, -SoldGiftRegard); w.Log($"{giver.Name} of {from.Name} hears what became of the plate {Pronoun.He(giver)} sent.");
+        Regard(w, giver, seller, -SoldGiftRegard); w.Log($"{giver.Name} of {from.Name} heard what became of the plate {Pronoun.He(giver)} sent.");
     }
 
     // ---------------- a standard asked back, a relative's own commission, a gift to mend a quarrel (docs/WEALTH.md, W9) ----------------
@@ -172,7 +172,7 @@ public static partial class WealthSystem
         if (item.Kind == Standard) item.Name = $"the {(home != null ? Bare(home) : "old")} standard, come home"; if (from?.Will != null) from.Will.Items.Remove(item.Id);
         Regard(w, to, from, paid > 0 ? RansomRegard : ReturnRegard); Count(w, paid > 0 ? RansomedKey : ReturnedKey); w.WorldCounters.Remove(AskedKey(item.Id));
         if (from?.HouseId == w.Protagonist?.HouseId || to.HouseId == w.Protagonist?.HouseId)
-            w.Log(paid > 0 ? $"{item.Name}: {to.Name} pays {Money.Credits(paid)} and has it back." : $"{from?.Name} sends {to.Name} {(item.Kind == Standard ? "their standard" : item.Name)} back, and asks nothing for it.");
+            w.Log(paid > 0 ? $"{item.Name}: {to.Name} paid {Money.Credits(paid)} and had it back." : $"{from?.Name} sent {to.Name} {(item.Kind == Standard ? "their standard" : item.Name)} back, and asked nothing for it.");
     }
 
     /// <summary>Your house's standard is flown by another. Its holder's house will sell it home if its head can bear you; at war
@@ -217,7 +217,7 @@ public static partial class WealthSystem
                 int asked = w.Counter(AskedKey(item.Id)); if (asked > 0 && w.Turn - asked < AskEvery || w.HasFlag(StandardAskedFlag)) continue;
                 if (Hash($"{item.Id}:{w.Turn}:ask") / 7 % AskOneIn != 0) continue;
                 w.WorldCounters[AskedKey(item.Id)] = w.Turn; Mark(w, StandardAskedFlag); head.Flags.Add(AsksChar);
-                w.Log($"{head.Name} of {from.Name} asks for {item.Name} back.");
+                w.Log($"{head.Name} of {from.Name} asked for {item.Name} back.");
                 continue;
             }
             var keeper = w.House(holder.HouseId); var keeperHead = keeper != null ? Economy.HeadOf(w, keeper) : null; int price = RansomPrice(item);
@@ -260,7 +260,7 @@ public static partial class WealthSystem
             a.Treasury.Credits -= PlateValue;
             w.Heirlooms.Add(new Heirloom { Id = $"gift_{a.Id}_{to.HouseId}_{w.Turn:D4}", Name = $"the {Bare(a)} gift", Kind = Plate, HolderId = to.Id, OfHouseId = to.HouseId, FromHouseId = a.Id, Value = PlateValue });
             Regard(w, to, head, MendRegard); Regard(w, head, to, MendRegard); Count(w, MendKey);
-            if (to.HouseId == mine) { Mark(w, MendFlag); head.Flags.Add(MendChar); w.Log($"{head.Name} of {a.Name} sends {to.Name} a gift, unasked. There has been ill feeling, and this is meant to end it."); }
+            if (to.HouseId == mine) { Mark(w, MendFlag); head.Flags.Add(MendChar); w.Log($"{head.Name} of {a.Name} sent {to.Name} a gift, unasked. There had been ill feeling, and this was meant to end it."); }
         }
     }
 
@@ -291,15 +291,15 @@ public static partial class WealthSystem
         {
             var was = w.Char(ours.HolderId); var home = ours.Kind == Standard ? commander : Economy.HeadOf(w, takers) is { Alive: true } th ? th : commander;
             ours.HolderId = home.Id; ours.OfHouseId = takerId; ours.FromHouseId = ""; ours.Entailed = false; if (was?.Will != null) was.Will.Items.Remove(ours.Id); Count(w, RetakenKey);
-            if (takerId == mine) w.Log($"{ours.Name} is found on {world.Name} and comes home."); return ours;
+            if (takerId == mine) w.Log($"{ours.Name} was found on {world.Name} and came home."); return ours;
         }
         var item = things[0]; if (Hash($"{item.Id}:{w.Turn}:{takerId}:plunder") / 7 % PlunderOneIn != 0) return null;
         var holder = w.Char(item.HolderId); if (holder?.Will != null) holder.Will.Items.Remove(item.Id);
         item.HolderId = commander.Id; item.Entailed = false; if (item.FromHouseId.Length == 0) item.FromHouseId = loserId;   // one already taken from a third house is still that house's to want back
         if (item.Kind == Standard) item.OfHouseId = takerId;
         LegitimacyBook.Move(w, loser, -PlunderLegitimacy, LegitimacyBook.War, "A thing of the family carried off when a world fell"); Count(w, PlunderedKey); LifeSystem.Note(w, commander, "victory", $"Carried {item.Name} off from {world.Name}.");
-        if (loserId == mine) { Mark(w, PlunderedFlag); w.Log($"{world.Name} falls, and {commander.Name} of {takers.Name} carries off {item.Name}."); }
-        else if (takerId == mine) w.Log($"{commander.Name} carries off {item.Name} from {world.Name}. {loser.Name} will want it back.");
+        if (loserId == mine) { Mark(w, PlunderedFlag); w.Log($"{world.Name} fell, and {commander.Name} of {takers.Name} carried off {item.Name}."); }
+        else if (takerId == mine) w.Log($"{commander.Name} carried off {item.Name} from {world.Name}. {loser.Name} would want it back.");
         return item;
     }
 
@@ -432,7 +432,7 @@ public static partial class WealthSystem
             w.Tell(kept ? "good" : "warn", kept ? $"{proposer.Name} called in the favour you owed it on its motion, and you voted for it. The account is even, and its head thinks {FavourKept:+0;−0;0} of you."
                 : $"{proposer.Name} called in the favour you owed it on its motion, and you did not vote for it. Its head thinks {-FavourBroken:+0;−0;0} of you.", "houses", proposer.Id);
             string ours = w.House(mine!)?.Name ?? "the house";
-            w.Log(kept ? $"{proposer.Name} called in the favour {ours} owed it, and got the vote it was owed. The account is even." : $"{proposer.Name} called in the favour {ours} owed it, and did not get the vote it was owed. {theirs?.Name ?? "Its head"} will remember it.");   // the debtor named once (round 3)
+            w.Log(kept ? $"{proposer.Name} called in the favour {ours} owed it, and got the vote it was owed. The account was even." : $"{proposer.Name} called in the favour {ours} owed it, and did not get the vote it was owed. {theirs?.Name ?? "Its head"} would remember it.");   // the debtor named once (round 3)
         }
     }
 
@@ -446,7 +446,7 @@ public static partial class WealthSystem
             if (ofItself) { w.Tell("info", $"{owes.Name} voted for your motion of its own accord, so the vote it owes your house is still owed, for a motion it would not vote for.", "houses", owes.Id); return; }
             w.WorldCounters.Remove(key); Count(w, FavoursCalledKey); Count(w, FavoursPaidKey); DealingsSystem.Remember(w, DealingsSystem.FavourKeptKind, owes.Id, mine.Id);
             w.Tell("good", $"{owes.Name} kept its word: it owed your house a vote, and voted for your motion, though it would not have of its own accord. The favour is spent.", "houses", owes.Id);
-            w.Log($"{owes.Name} votes for the motion of {mine.Name}, as it owed {mine.Name} a vote.");
+            w.Log($"{owes.Name} voted for the motion of {mine.Name}, as it owed {mine.Name} a vote.");
         }
         else if (StrikesAt(m, ower, def))
             w.Tell("info", $"Your motion strikes at {owes.Name}, so the vote it owes your house is not asked of it here: it waits for your next motion.", "houses", owes.Id);
@@ -521,7 +521,7 @@ public static partial class WealthSystem
             // another house's head owes it at once; the player's house owes it only when the head keeps it to remember what it is for (the
             // report's answer, KeptChar, read in Answered): a gift that binds is a choice (the playtest of 2026-12, newcomer W28)
             if (to.HouseId != mine) Owe(w, to.HouseId, a.Id);
-            else { Mark(w, AsksFavourFlag); head.Flags.Add(AsksFavourChar); w.WorldCounters[AskedYouKey] = w.Turn; w.Log($"{head.Name} of {a.Name} sends {to.Name} an orrery. {a.Name} has a motion before the Senate."); }
+            else { Mark(w, AsksFavourFlag); head.Flags.Add(AsksFavourChar); w.WorldCounters[AskedYouKey] = w.Turn; w.Log($"{head.Name} of {a.Name} sent {to.Name} an orrery. {a.Name} had a motion before the Senate."); }
         }
     }
 
@@ -572,8 +572,8 @@ public static partial class WealthSystem
     public static void Call(World w, Character me, House theirs, string what)
     {
         var mine = w.House(me.HouseId)!; w.WorldCounters.Remove(FavourKey(theirs.Id, mine.Id));
-        if (what == ForMoney) { int sum = CoinCall(w, theirs.Id, mine.Id); theirs.Treasury.Credits -= sum; mine.Treasury.Credits += sum; Count(w, FavoursForMoneyKey); w.Log($"{me.Name} calls in what {theirs.Name} owes: {Money.Credits(sum)}, paid without a word."); }
-        else { var suit = SuitBetween(w, mine.Id, theirs.Id)!; suit.Consent = Math.Clamp(suit.Consent + FavourConsent, 0, 100); Count(w, FavoursForMatchKey); w.Log($"{me.Name} calls in what {theirs.Name} owes: the family looks more kindly on the match."); }
+        if (what == ForMoney) { int sum = CoinCall(w, theirs.Id, mine.Id); theirs.Treasury.Credits -= sum; mine.Treasury.Credits += sum; Count(w, FavoursForMoneyKey); w.Log($"{me.Name} called in what {theirs.Name} owed: {Money.Credits(sum)}, paid without a word."); }
+        else { var suit = SuitBetween(w, mine.Id, theirs.Id)!; suit.Consent = Math.Clamp(suit.Consent + FavourConsent, 0, 100); Count(w, FavoursForMatchKey); w.Log($"{me.Name} called in what {theirs.Name} owed: the family looked more kindly on the match."); }
     }
 
     /// <summary>A favour nobody has called in is forgotten after <see cref="FavourYears"/> years; one between two houses at war, or with
@@ -600,10 +600,10 @@ public static partial class WealthSystem
                 : toMe ? $"What {other!.Name} owed your house has gone {Counted.Years(FavourYears)} unspent, and is forgotten." : $"What your house owed {other!.Name} has gone {Counted.Years(FavourYears)} uncalled, and is no longer spoken of.";
             // and the chronicle says it in the third person, by the house's name (round 4: "You are at war with House Ferro" in the record)
             string us = w.House(mine)?.Name ?? "The house", them = other?.Name ?? "a house";
-            string record = gone ? (toMe ? $"A house that owed {us} a favour is no more, and the favour is gone with it." : $"A house {us} owed a favour is no more, and the favour is gone with it.")
-                : war ? (toMe ? $"{us} is at war with {them}: the vote {them} owed it will not be given, and the favour is gone." : $"{us} is at war with {them}: the favour {us} owed it is gone.")
-                : blood ? (toMe ? $"There is blood between {us} and {them}: the vote {them} owed {us} is gone." : $"There is blood between {us} and {them}: the favour {us} owed it is gone.")
-                : toMe ? $"What {them} owed {us} has gone {Counted.Years(FavourYears)} unspent, and is forgotten." : $"What {us} owed {them} has gone {Counted.Years(FavourYears)} uncalled, and is no longer spoken of.";
+            string record = gone ? (toMe ? $"A house that owed {us} a favour was no more, and the favour went with it." : $"A house {us} owed a favour was no more, and the favour went with it.")
+                : war ? (toMe ? $"{us} was at war with {them}: the vote {them} owed it would not be given, and the favour was gone." : $"{us} was at war with {them}: the favour {us} owed it was gone.")
+                : blood ? (toMe ? $"There was blood between {us} and {them}: the vote {them} owed {us} was gone." : $"There was blood between {us} and {them}: the favour {us} owed it was gone.")
+                : toMe ? $"What {them} owed {us} went {Counted.Years(FavourYears)} unspent, and was forgotten." : $"What {us} owed {them} went {Counted.Years(FavourYears)} uncalled, and was no longer spoken of.";
             w.Tell("info", line + voided, "houses", other?.Id ?? ""); w.Log(record);
         }
     }

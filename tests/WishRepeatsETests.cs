@@ -116,7 +116,7 @@ public class WishRepeatsETests
         Assert.True(CourtshipSystem.Intercept(w, other, kin[1])); Assert.True(Asks(other, kin[1])); w.Courtships.RemoveAll(c => c.SuitorId == other.Id);
         // ten years on he may ask again, and says he asked before (docs/PERSONA_PLAYTEST.md, D13)
         w.Turn += CourtshipSystem.RefusedYears; Assert.True(CourtshipSystem.Intercept(w, suitor, kin[0])); Assert.True(Asks(suitor, kin[0]));
-        Assert.Contains("asks again", w.History.Last().Text);
+        Assert.Contains("asked again", w.History.Last().Text);
         Assert.Contains("and refused now will not ask again", Assert.Single(Questions.Of(tc, Content), q => q.Kind == Questions.Suitor).Body);
         // refused a second time, he never asks for that hand again
         CourtshipSystem.RefuseSuit(w, w.Courtships.Single(c => c.Incoming && c.SuitorId == suitor.Id));
@@ -140,13 +140,13 @@ public class WishRepeatsETests
         var unheard = Said(w, from, "bench went unheard");
         Assert.Equal(6, unheard.Count);
         Assert.Equal($"The matter before {me.Name}'s bench went unheard last year. It was noticed, and held against the house.", unheard[0]);
-        Assert.Equal($"The matter before {me.Name}'s bench went unheard again last year, the second year running. It is held against the house.", unheard[1]);
+        Assert.Equal($"The matter before {me.Name}'s bench went unheard again last year, the second year running. It was held against the house.", unheard[1]);
         Assert.Contains("the sixth year running", unheard[5]);
         Assert.Equal(unheard.Count, unheard.Distinct().Count());
         var absent = Said(w, from, "seen in the Senate");
         Assert.Equal(2, absent.Count);
-        Assert.StartsWith($"{me.Name} has not been seen in the Senate for {LadderSystem.AbsentYears} years.", absent[0]);
-        Assert.StartsWith($"{me.Name} has still not been seen in the Senate: six years now.", absent[1]);
+        Assert.StartsWith($"{me.Name} had not been seen in the Senate for {LadderSystem.AbsentYears} years.", absent[0]);
+        Assert.StartsWith($"{me.Name} had still not been seen in the Senate: six years now.", absent[1]);
     }
 
     [Fact]
@@ -158,14 +158,14 @@ public class WishRepeatsETests
         mine.Duties.Add(new Duty { Role = HouseholdSystem.Steward, HolderId = steward.Id, Since = w.Turn, Reserve = 100000 });
         int from = w.History.Count;
         for (int y = 0; y < 3; y++) { mine.Treasury.Credits = 0; tc.Household.Tick(w, tc.Executor, ctx); w.Turn++; }
-        var unpaid = Said(w, from, "cannot pay for its household");
+        var unpaid = Said(w, from, "could not pay for its household");
         Assert.Equal(3, unpaid.Count);
-        Assert.EndsWith("of its people go without, and know it.", unpaid[0]);
-        Assert.StartsWith($"{mine.Name} cannot pay for its household again, the second year running: ", unpaid[1]);
-        Assert.StartsWith($"{mine.Name} cannot pay for its household again, the third year running: ", unpaid[2]);
+        Assert.EndsWith("of its people went without, and knew it.", unpaid[0]);
+        Assert.StartsWith($"{mine.Name} could not pay for its household again, the second year running: ", unpaid[1]);
+        Assert.StartsWith($"{mine.Name} could not pay for its household again, the third year running: ", unpaid[2]);
         // a year paid, and the next unpaid is said as a first again
         mine.Treasury.Credits = 1000; tc.Household.Tick(w, tc.Executor, ctx); w.Turn += 2; mine.Treasury.Credits = 0; tc.Household.Tick(w, tc.Executor, ctx);
-        Assert.EndsWith("know it.", Said(w, from, "cannot pay for its household").Last());
+        Assert.EndsWith("knew it.", Said(w, from, "could not pay for its household").Last());
     }
 
     [Fact]
@@ -176,12 +176,12 @@ public class WishRepeatsETests
         var keen = w.LivingCharacters().Where(c => c.HouseId == mine.Id && c.Id != me.Id && c.Age >= 18).OrderBy(c => c.Id, StringComparer.Ordinal).First();
         keen.Skills["economics"] = 3; keen.Purse = 60; int from = w.History.Count;
         cs.PrivateHolders(w);
-        var first = Assert.Single(CompanySystem.HeldPersonally(w, keen.Id)); Assert.Single(Said(w, from, keen.Name + " buys"));
+        var first = Assert.Single(CompanySystem.HeldPersonally(w, keen.Id)); Assert.Single(Said(w, from, keen.Name + " bought"));
         keen.Purse = 60; w.Turn++; cs.PrivateHolders(w);
         var now = CompanySystem.HeldPersonally(w, keen.Id); Assert.StartsWith("Bought", keen.LastSpend);
         // more of the company already held is on the card (what they did last), not a line in the chronicle; a new company is
         int newCompanies = now.Count(h => h.Co.Id != first.Co.Id);
-        Assert.Equal(1 + newCompanies, Said(w, from, keen.Name + " buys").Count);
+        Assert.Equal(1 + newCompanies, Said(w, from, keen.Name + " bought").Count);
     }
 
     [Fact]
@@ -223,7 +223,7 @@ public class WishRepeatsETests
             Assert.True(tc.Executor.TryExecute(new DutyCommand(me.Id, LadderSystem.Charge, LadderSystem.Silence, Offices, Content.Policies), ctx));
         }
         var shut = Said(w, from, "no day in the Senate");
-        Assert.Equal(new[] { $"{me.Name} gives {foe.Name} no day in the Senate this year.", $"{me.Name} gives {foe.Name} no day in the Senate again this year, for the second time." }, shut);
+        Assert.Equal(new[] { $"{me.Name} gave {foe.Name} no day in the Senate this year.", $"{me.Name} gave {foe.Name} no day in the Senate again this year, for the second time." }, shut);
 
         // a house turned away by the chamber that petitions again is said to ask again
         var prog = tc.Progression!; var asker = houses[1]; var head = Economy.HeadOf(w, asker)!; asker.Title = Title.Baron;
@@ -276,9 +276,9 @@ public class WishRepeatsETests
         // the patron was lost a while (gone from the Reach, say) and is back: the junior is taken up again, and it is said so
         clerk.PatronId = ""; Year(6);
         Assert.Equal(senior.Id, clerk.PatronId); Assert.Equal(2, w.Counter(LadderSystem.TakenUpKey(clerk.Id, senior.Id)));
-        var said = Said(w, from, $"takes {clerk.Name} up");
-        Assert.Equal(new[] { $"{senior.Name} takes {clerk.Name} up. Where {senior.Name} goes from now on, {clerk.Name} goes too.",
-            $"{senior.Name} takes {clerk.Name} up again, the second time. Where {senior.Name} goes, {clerk.Name} goes too." }, said);
+        var said = Said(w, from, $"took {clerk.Name} up");
+        Assert.Equal(new[] { $"{senior.Name} took {clerk.Name} up. Where {senior.Name} went from now on, {clerk.Name} went too.",
+            $"{senior.Name} took {clerk.Name} up again, the second time. Where {senior.Name} went, {clerk.Name} went too." }, said);
     }
 
     [Fact]
@@ -291,8 +291,8 @@ public class WishRepeatsETests
             w.Relationship(a.Id, b.Id).Disposition = -30; w.Relationship(b.Id, a.Id).Disposition = -10; LifeSystem.Tick(w, Content); w.Turn++; }
         var said = Said(w, from, "down together");
         Assert.Equal(3, said.Count); Assert.Equal(3, w.Counter(LifeSystem.SatDownKey(e.Id, a.Id, b.Id)));
-        Assert.Equal($"{e.Name} sits {a.Name} and {b.Name} down together, and it is better between them than it was.", said[0]);
-        Assert.Equal($"{e.Name} sits {a.Name} and {b.Name} down together again, the second time. It is a little better between them.", said[1]);
+        Assert.Equal($"{e.Name} sat {a.Name} and {b.Name} down together, and it was better between them than it was.", said[0]);
+        Assert.Equal($"{e.Name} sat {a.Name} and {b.Name} down together again, the second time. It was a little better between them.", said[1]);
         Assert.Contains("again, the third time", said[2]);
     }
 
@@ -309,8 +309,8 @@ public class WishRepeatsETests
         }
         var told = w.History.Skip(from).Where(h => h.Text.Contains("no nearer it", StringComparison.Ordinal)).ToList();
         Assert.True(told.Count >= 2, string.Join("\n", told.Select(h => h.Text)));
-        Assert.StartsWith($"{c.Name} has wanted ", told[0].Text);
-        Assert.All(told.Skip(1), h => Assert.StartsWith($"{c.Name} still wants ", h.Text));
+        Assert.StartsWith($"{c.Name} had wanted ", told[0].Text);
+        Assert.All(told.Skip(1), h => Assert.StartsWith($"{c.Name} still wanted ", h.Text));
         for (int i = 1; i < told.Count; i++) Assert.True(told[i].Turn - told[i - 1].Turn >= AmbitionSystem.ThwartedToldEvery, $"told in {told[i - 1].Turn} and {told[i].Turn}");
     }
 
@@ -339,7 +339,7 @@ public class WishRepeatsETests
         for (int t = 0; t < 30 && w.Counter(NationSystem.SuccessionsCounter) == 0; t++) { w.Turn++; ns.Tick(w); }
         // a new ruler: which nation, who died and who follows, as the chronicle has it
         Assert.Contains(NationSystem.SuccessionFlag + ":thessar", w.WorldFlags);
-        Assert.StartsWith($"{d.RulerTitle} {was} of {Counted.Mid(d.Name)} is dead", Facts(w, "a_new_hand_beyond_the_rim"));
+        Assert.StartsWith($"{d.RulerTitle} {was} of {Counted.Mid(d.Name)} was dead", Facts(w, "a_new_hand_beyond_the_rim"));
         w.Turn++; ns.Tick(w); Assert.DoesNotContain(w.WorldFlags, f => f.StartsWith(NationSystem.SuccessionFlag, StringComparison.Ordinal));   // struck out with the year's news
 
         // a white peace: with whom

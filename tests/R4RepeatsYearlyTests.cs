@@ -71,7 +71,7 @@ public class R4RepeatsYearlyTests
         LadderSystem.DecideDuty(w, Content.Offices, Content.Policies, me, LadderSystem.Desk, LadderSystem.Inspect);
         Assert.Equal(50 - LadderSystem.InspectCredits, house.Treasury.Credits);
         Assert.True(LadderSystem.Trust(w) > trust || trust >= LadderSystem.TrustCeiling);
-        Assert.Contains(w.History, h => h.Text.Contains("sends inspectors round the governors"));
+        Assert.Contains(w.History, h => h.Text.Contains("sent inspectors round the governors"));
     }
 
     [Fact]

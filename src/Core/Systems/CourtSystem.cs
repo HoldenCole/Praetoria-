@@ -156,7 +156,7 @@ public static class CourtSystem
     public static void Hire(World w, NameCatalog names, Character head, string role, string offerId)
     {
         var house = w.House(head.HouseId)!; var r = Offers(w, names, house, role).First(o => o.Id == offerId); r.Since = w.Turn; house.Court.Add(r);
-        w.Log($"{r.Name} is sworn to {house.Name} as its {Name(role).ToLowerInvariant()}: {r.From}.");
+        w.Log($"{r.Name} was sworn to {house.Name} as its {Name(role).ToLowerInvariant()}: {r.From}.");
     }
     public static string? AppointRefusal(World w, Character? head, string role, Character? kin)
     {
@@ -176,7 +176,7 @@ public static class CourtSystem
         var house = w.House(head.HouseId)!;
         house.Court.Add(new Retainer { Id = "kin_" + role + "_" + kin.Id, Role = role, Name = kin.Name, Sex = kin.Sex, Age = kin.Age, KinId = kin.Id, Since = w.Turn, Loyalty = 100 });
         RegardBook.Move(w, kin.Id, head.Id, 3, RegardBook.Court);
-        w.Log($"{head.Name} gives {kin.Name} the place of {Name(role).ToLowerInvariant()} in the house's court.");
+        w.Log($"{head.Name} gave {kin.Name} the place of {Name(role).ToLowerInvariant()} in the house's court.");
     }
     public static string? DismissRefusal(World w, Character? head, string role)
     {
@@ -187,10 +187,10 @@ public static class CourtSystem
     public static void Dismiss(World w, Character head, string role)
     {
         var house = w.House(head.HouseId)!; var r = house.Position(role)!; house.Court.Remove(r);
-        if (r.KinId.Length > 0) { w.Log($"{head.Name} takes the place of {Name(role).ToLowerInvariant()} back from {r.Name}."); return; }
+        if (r.KinId.Length > 0) { w.Log($"{head.Name} took the place of {Name(role).ToLowerInvariant()} back from {r.Name}."); return; }
         // one who served long is not turned out without the rest of the household seeing it
         if (w.Turn - r.Since >= 8) foreach (var other in house.Court.Where(o => o.KinId.Length == 0)) other.Loyalty = Math.Max(0, other.Loyalty - 6);
-        w.Log($"{r.Name}, {Name(role).ToLowerInvariant()} of {house.Name} for {Counted.Years(w.Turn - r.Since)}, is let go.");
+        w.Log($"{r.Name}, {Name(role).ToLowerInvariant()} of {house.Name} for {Counted.Years(w.Turn - r.Since)}, was let go.");
     }
 
     // ---------------- the year ----------------
@@ -209,7 +209,7 @@ public static class CourtSystem
             {
                 // one of the family holds it for as long as they are of the house and will serve
                 var k = w.Char(r.KinId);
-                if (k is not { Alive: true } || k.HouseId != house.Id || k.Id == p.Id || k.Flags.Contains(FamilySystem.DefiantFlag)) { house.Court.Remove(r); w.Log($"The place of {Name(r.Role).ToLowerInvariant()} in the court of {house.Name} is empty again."); }
+                if (k is not { Alive: true } || k.HouseId != house.Id || k.Id == p.Id || k.Flags.Contains(FamilySystem.DefiantFlag)) { house.Court.Remove(r); w.Log($"The place of {Name(r.Role).ToLowerInvariant()} in the court of {house.Name} was empty again."); }
                 else { r.Name = k.Name; r.Age = k.Age; }
                 continue;
             }
@@ -224,11 +224,11 @@ public static class CourtSystem
             else { r.UnpaidYears++; r.Loyalty = Math.Clamp(r.Loyalty + UnpaidLoyalty, 0, 100); }
             if (r.UnpaidYears >= LeavesUnpaidAfter && r.Loyalty < StaysAtLoyalty)
             { house.Court.Remove(r); Mark(w, LeftFlag); w.Log($"{r.Name}, unpaid for {Counted.Years(r.UnpaidYears)}, leaves the service of {house.Name}."); w.Tell("warn", $"{r.Name}, your {Name(r.Role).ToLowerInvariant()}, has gone: unpaid for {Counted.Years(r.UnpaidYears)}", "house:court", ""); continue; }
-            if (r.Skill < MaxSkill && w.Turn > r.Since && (w.Turn - r.Since) % SkillEvery == 0) { r.Skill++; r.Wage = Math.Max(r.Wage, WageOf(r.Role, r.Skill)); w.Log($"{r.Name} has grown into the work of {Name(r.Role).ToLowerInvariant()}, and is paid {Money.Coin(r.Wage)} a year for it."); }
+            if (r.Skill < MaxSkill && w.Turn > r.Since && (w.Turn - r.Since) % SkillEvery == 0) { r.Skill++; r.Wage = Math.Max(r.Wage, WageOf(r.Role, r.Skill)); w.Log($"{r.Name} had grown into the work of {Name(r.Role).ToLowerInvariant()}, and was paid {Money.Coin(r.Wage)} a year for it."); }
             // old age: a nurse's work ends sooner than a herald's
             int goes = (r.Role == Nurse ? 46 : OldAt) + (int)(Hash(r.Id + ":old") % 8);
-            if (r.Age == goes) { Mark(w, OldFlag); w.WorldCounters["court_old_since"] = w.Turn - r.Since; w.Log($"{r.Name}, {Name(r.Role).ToLowerInvariant()} of {house.Name} these {Counted.Years(w.Turn - r.Since)}, is grown old in its service."); }
-            else if (r.Age >= goes + 3) { house.Court.Remove(r); w.Log(r.Role == Nurse ? $"{r.Name} is past nursing, and goes home with the thanks of {house.Name}." : $"{r.Name}, {Name(r.Role).ToLowerInvariant()} of {house.Name}, is too old for the work and lays it down."); }
+            if (r.Age == goes) { Mark(w, OldFlag); w.WorldCounters["court_old_since"] = w.Turn - r.Since; w.Log($"{r.Name}, {Name(r.Role).ToLowerInvariant()} of {house.Name} these {Counted.Years(w.Turn - r.Since)}, was grown old in its service."); }
+            else if (r.Age >= goes + 3) { house.Court.Remove(r); w.Log(r.Role == Nurse ? $"{r.Name} was past nursing, and went home with the thanks of {house.Name}." : $"{r.Name}, {Name(r.Role).ToLowerInvariant()} of {house.Name}, was too old for the work and laid it down."); }
         }
         if (house.Court.Count > 0) w.WorldFlags.Add(HasCourtFlag);
 
@@ -256,7 +256,7 @@ public static class CourtSystem
         c.Health = Math.Max(c.Health, Math.Min(LifeSystem.Cap(c), c.Health + 2 + s));   // no better than the age allows (docs/LIFE.md)
         if (Hash(c.Id + ":physician:" + w.Turn) % 10 >= 4 + s) return false;
         c.Flags.Remove(LifeSystem.IllChar); Mark(w, CuredFlag); foreach (var o in w.Characters.Values) o.Flags.Remove(CuredChar); c.Flags.Add(CuredChar);
-        w.Log($"{c.Name} is well again, under the house's own physician."); return true;
+        w.Log($"{c.Name} was well again, under the house's own physician."); return true;
     }
     /// <summary>The physician when somebody of the house first falls ill: it goes less hard with them.</summary>
     public static void Eases(World w, Character c) { int s = Skill(w, c.HouseId, Physician); if (s > 0) c.Health = Math.Max(c.Health, Math.Min(LifeSystem.Cap(c), c.Health + 2 * s)); }
@@ -274,6 +274,6 @@ public static class CourtSystem
     {
         if (Skill(w, house.Id, Ceremonies) == 0) return;
         LegitimacyBook.Move(w, house, 1, LegitimacyBook.Family, "A wedding ordered as it should be"); Mark(w, FeastFlag);
-        w.Log($"The wedding is ordered as such things should be, and it is noticed: {house.Name} has somebody who knows how.");
+        w.Log($"The wedding was ordered as such things should be, and it was noticed: {house.Name} had somebody who knew how.");
     }
 }

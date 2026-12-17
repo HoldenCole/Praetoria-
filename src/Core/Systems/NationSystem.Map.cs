@@ -136,7 +136,7 @@ public sealed partial class NationSystem
         }
         foreach (var f in Expeditions(w, n.Id).ToList()) GoHome(w, f, d, "is called home");
         w.WorldFlags.Add(OnMapFlag);
-        w.Log($"Beyond {string.Join(" and ", marches.Select(m => w.Galaxy.System(m)?.Name ?? m))} lie the worlds of {Counted.Mid(d.Name)}: {string.Join(", ", d.Worlds.Select(x => w.Galaxy.System(x.System)?.Name ?? x.System))}{(Worlds(w, d).Count > d.Worlds.Count ? $" and {Worlds(w, d).Count - d.Worlds.Count} more" : "")}. {Styled(d, n.Ruler, true)} sits at {w.Galaxy.System(capital.System)?.Name}.");
+        w.Log($"Beyond {string.Join(" and ", marches.Select(m => w.Galaxy.System(m)?.Name ?? m))} lay the worlds of {Counted.Mid(d.Name)}: {string.Join(", ", d.Worlds.Select(x => w.Galaxy.System(x.System)?.Name ?? x.System))}{(Worlds(w, d).Count > d.Worlds.Count ? $" and {Worlds(w, d).Count - d.Worlds.Count} more" : "")}. {Styled(d, n.Ruler, true)} sat at {w.Galaxy.System(capital.System)?.Name}.");
     }
 
     private static string GuardName(NationDef d, string capital) => d.GuardName.Length > 0 ? d.GuardName : $"The Guard of {capital.Replace("The ", "")}";
@@ -194,7 +194,7 @@ public sealed partial class NationSystem
         if (n.Commander!.CharacterId.Length > 0 && w.Char(n.Commander.CharacterId) is not { Alive: true })
         {
             Bump(w, CommandersFallenCounter, n);
-            w.Log($"{Styled(d, n.Commander, false)} of {Counted.Mid(d.Name)} is dead. Someone new, and greener, has the command.");
+            w.Log($"{Styled(d, n.Commander, false)} of {Counted.Mid(d.Name)} was dead. Someone new, and greener, had the command.");
             n.Commander = NewCommander(w, n, d);
         }
         if (n.Commander!.CharacterId.Length == 0)
@@ -215,7 +215,7 @@ public sealed partial class NationSystem
             if (years < d.HoldYears) { if (hw.OwnerId == w.Protagonist?.HouseId) Mark(w, "steppe_world_restless", n); continue; }
             string was = hw.OwnerId; hw.OwnerId = house.Id; hw.FormerOwnerId = ""; hw.GovernorId = n.Ruler.CharacterId; hw.Unrest = Math.Max(0, hw.Unrest - 20); w.WorldCounters.Remove(UnheldKey(x.Id)); w.Sieges.Remove(hw.Id);
             Bump(w, RisenCounter, n); Mark(w, "steppe_world_rose", n); if (was == w.Protagonist?.HouseId) Mark(w, "steppe_world_lost", n);
-            w.Log($"{hw.Name} rises: no fleet of {w.House(was)?.Name ?? was} has stood over it in {d.HoldYears} years, and it is {Counted.Whose(d.Name)} again.");
+            w.Log($"{hw.Name} rose: no fleet of {w.House(was)?.Name ?? was} had stood over it in {d.HoldYears} years, and it was {Counted.Whose(d.Name)} again.");
         }
         if (!afterTheWar) Dealings(w, n, d);
         // what its worlds give a house of the Reach that holds them (the Compact's isotope fields), a year
@@ -226,7 +226,7 @@ public sealed partial class NationSystem
             if (w.Counter(YieldSinceKey(x.Id)) == 0)
             {
                 w.WorldCounters[YieldSinceKey(x.Id)] = Math.Max(1, w.Turn); if (holder.Id == w.Protagonist?.HouseId) Mark(w, "world_yields_to_us", n);
-                w.Log($"{hw.Name} works for {holder.Name} now: {string.Join(", ", d.Yields.OrderBy(k => k.Key, StringComparer.Ordinal).Select(k => $"{Money.Of(k.Key, k.Value)} {k.Key}"))} a year, for as long as it is held.");
+                w.Log($"{hw.Name} worked for {holder.Name} now: {string.Join(", ", d.Yields.OrderBy(k => k.Key, StringComparer.Ordinal).Select(k => $"{Money.Of(k.Key, k.Value)} {k.Key}"))} a year, for as long as it was held.");
             }
         }
         // an empire in decay strikes a hull from its lists every ten years, down to a remnant
@@ -239,7 +239,7 @@ public sealed partial class NationSystem
                 Presentation.Said.Keep(w, Presentation.Said.HullsLeft, $"{d.Name} has {Counted.Hulls(w.Fleets.Values.Where(f => f.OwnerId == house.Id).Sum(f => f.Strength))} left");   // so the report of it is not word for word the last (B-21)
                 // and which hull it was, of which fleet (round 4, the events audit: "another hull from the lists" named none)
                 Presentation.Said.Keep(w, Presentation.Said.HullStruck, $"{Counted.A(cls.Length > 0 ? _fleets.Classes.Resolve(cls).Name.ToLowerInvariant() : "hull")} of {Counted.Mid(largest.Name)}");
-                w.Log($"{d.Name} strikes another hull from its lists. It was not lost in battle: there was nobody to pay for it.");
+                w.Log($"{d.Name} struck another hull from its lists. It was not lost in battle: there was nobody to pay for it.");
             }
         }
 
@@ -250,7 +250,7 @@ public sealed partial class NationSystem
             else
             {
                 var seat = w.HoldingsOf(house.Id).Where(h => h.IsPlanet && h.SystemId.Length > 0).OrderByDescending(h => h.Population).ThenBy(h => h.Id, StringComparer.Ordinal).First();
-                n.CapitalSystemId = seat.SystemId; w.Log($"{Styled(d, n.Ruler, true)} of {Counted.Mid(d.Name)} sits at {seat.Name} now.");
+                n.CapitalSystemId = seat.SystemId; w.Log($"{Styled(d, n.Ruler, true)} of {Counted.Mid(d.Name)} sat at {seat.Name} now.");
             }
         }
 
@@ -264,7 +264,7 @@ public sealed partial class NationSystem
         if (!afterTheWar && w.PlanetHolder(n.CapitalSystemId) == house.Id && (hires || great || w.Turn % RegenEvery == 0) && hulls < cap && (d.Temper != "decaying" || great))
         {
             int add = hires ? 1 : Math.Min(Math.Max(1, d.Regen), cap - hulls); string cls = _fleets.Rules.DefaultClass;
-            if (hires) { Bump(w, HiredCounter, n); if (w.Counter(HiredKey(n)) != n.WarSince + 1) { w.WorldCounters[HiredKey(n)] = n.WarSince + 1; Mark(w, "nation_hires", n); w.Log($"{d.Name} is hiring: sellswords' hulls are coming into its harbours, and will for as long as the war lasts."); } }
+            if (hires) { Bump(w, HiredCounter, n); if (w.Counter(HiredKey(n)) != n.WarSince + 1) { w.WorldCounters[HiredKey(n)] = n.WarSince + 1; Mark(w, "nation_hires", n); w.Log($"{d.Name} was hiring: sellswords' hulls were coming into its harbours, and would for as long as the war lasted."); } }
             var refit = hosts.Where(f => !f.Moving && w.PlanetHolder(f.SystemId) == house.Id).OrderBy(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();   // the weakest host that is at home
             var to = guard == null ? null : refit != null && guard.Strength >= GuardShare(d, cap) ? refit : guard;
             if (to == null) Raise(w, GuardId(n), GuardName(d, w.Galaxy?.System(n.CapitalSystemId)?.Name ?? "the capital"), house.Id, n.CapitalSystemId, add, n.Ruler.CharacterId, cls);
@@ -297,7 +297,7 @@ public sealed partial class NationSystem
             if (!IsGuard(n, f) && !Own(w, d).Contains(to))
             {
                 Bump(w, HostsCounter, n); Mark(w, "nation_host_sails", n); HostYear(w, n);
-                w.Log($"{f.Name} is through the march and bound for {Counted.Mid(w.Galaxy.System(to)?.Name ?? to)}: {Counted.Hulls(f.Strength)}{(f.AdmiralId == n.Commander.CharacterId ? $" under {Styled(d, n.Commander, false)}" : "")}.");
+                w.Log($"{f.Name} was through the march and bound for {Counted.Mid(w.Galaxy.System(to)?.Name ?? to)}: {Counted.Hulls(f.Strength)}{(f.AdmiralId == n.Commander.CharacterId ? $" under {Styled(d, n.Commander, false)}" : "")}.");
             }
         }
     }
@@ -326,7 +326,7 @@ public sealed partial class NationSystem
         n.AtWar = true; n.BeganIt = true; n.WarOf = ""; n.Defied = false; n.PeaceVoted = 0; n.WarSince = w.Turn; n.ScoreReach = 0; n.ScoreNation = 0; n.LastBattleTurn = w.Turn; n.Wars += 1; n.Disposition = Math.Max(-100, n.Disposition - 10);
         w.WorldCounters[WarsCounter] = w.Counter(WarsCounter) + 1; Bump(w, StruckCounter, n); if (lost != null) Bump(w, RevancheCounter, n);
         w.WorldFlags.Add("foreign_war"); w.WorldFlags.Add("foreign_war:" + n.Id); Mark(w, lost != null ? "nation_comes_back" : "nation_strikes", n); if (great) Mark(w, "great_ruler_strikes", n);
-        w.Log($"{d.Name} makes war on the Reach, {why}. {Styled(d, n.Ruler, true)} has given the order, and its fleets are at {w.Galaxy?.System(Border(w, n, d))?.Name ?? "its border"}.");
+        w.Log($"{d.Name} made war on the Reach, {why}. {Styled(d, n.Ruler, true)} had given the order, and its fleets were at {w.Galaxy?.System(Border(w, n, d))?.Name ?? "its border"}.");
     }
 
     /// <summary>The dealings of a nation that would rather buy than fight (docs/BEYOND.md, the Free Cities): the player's answer to a
@@ -340,8 +340,8 @@ public sealed partial class NationSystem
             var hw = w.Holding(x.Id);
             if (hw == null || hw.OwnerId != mine || mine == null) { w.WorldCounters.Remove(RansomKey(x.Id)); continue; }
             if (w.HasFlag("ransom_answer_take")) { Ransom(w, n, d, hw); w.WorldCounters.Remove(RansomKey(x.Id)); }
-            else if (w.HasFlag("ransom_answer_keep")) { w.WorldCounters.Remove(RansomKey(x.Id)); n.Disposition = Math.Max(-100, n.Disposition - 10); w.Log($"{w.House(mine)?.Name} will not sell {hw.Name} back. {d.Name} will remember the price that was refused."); }
-            else if (w.Turn - since >= RansomWaits) { w.WorldCounters.Remove(RansomKey(x.Id)); w.Log($"{d.Name} withdraws its offer for {hw.Name}: {RansomWaits} years, and no answer."); }
+            else if (w.HasFlag("ransom_answer_keep")) { w.WorldCounters.Remove(RansomKey(x.Id)); n.Disposition = Math.Max(-100, n.Disposition - 10); w.Log($"{w.House(mine)?.Name} would not sell {hw.Name} back. {d.Name} would remember the price that was refused."); }
+            else if (w.Turn - since >= RansomWaits) { w.WorldCounters.Remove(RansomKey(x.Id)); w.Log($"{d.Name} withdrew its offer for {hw.Name}: {RansomWaits} years, and no answer."); }
             else Mark(w, "ransom_offered", n);   // still on the table
         }
         // quick to pay tribute, and quicker to stop when the fleets go home
@@ -350,7 +350,7 @@ public sealed partial class NationSystem
         int years = w.Counter(UnwatchedKey(n)) + 1; w.WorldCounters[UnwatchedKey(n)] = years;
         if (years < UnwatchedYears) return;
         n.SubduedUntil = w.Turn; w.WorldCounters.Remove(UnwatchedKey(n)); Bump(w, TributeStoppedCounter, n); Mark(w, "tribute_stopped", n);
-        w.Log($"{d.Name} stops paying: no fleet of the Reach has stood at its march or over its worlds in {UnwatchedYears} years, and it has counted them.");
+        w.Log($"{d.Name} stopped paying: no fleet of the Reach had stood at its march or over its worlds in {UnwatchedYears} years, and it had counted them.");
     }
 
     /// <summary>A world of the nation's own, held by a house of the Reach, is bought back: the house is paid and the world goes home.</summary>
@@ -360,7 +360,7 @@ public sealed partial class NationSystem
         if (w.House(was) is { } holder) { holder.Treasury.Credits += sum; Presentation.TurnStages.Note(w, holder, $"{d.Name} bought {hw.Name} back", sum); }
         hw.OwnerId = n.HouseId; hw.FormerOwnerId = ""; hw.GovernorId = n.Ruler?.CharacterId ?? ""; w.Sieges.Remove(hw.Id); w.WorldCounters.Remove(UnheldKey(hw.Id));
         Bump(w, RansomedCounter, n); Mark(w, "city_ransomed", n);
-        w.Log($"{d.Name} buys {hw.Name} back from {w.House(was)?.Name ?? was} for {Money.Credits(sum)}.");
+        w.Log($"{d.Name} bought {hw.Name} back from {w.House(was)?.Name ?? was} for {Money.Credits(sum)}.");
     }
 
     /// <summary>What a victory over a nation on the map pays the house that won it: the nation's wealth for a fleet beaten, twice that for a world taken.</summary>
@@ -368,7 +368,7 @@ public sealed partial class NationSystem
     {
         if (credits <= 0 || w.House(houseId) is not { } h) return 0;
         h.Treasury.Credits += credits; Bump(w, PlunderCounter, n, credits); Presentation.TurnStages.Note(w, h, $"Plunder {what}", credits);
-        w.Log($"{h.Name} takes {Money.Credits(credits)} of plunder {what}.");
+        w.Log($"{h.Name} took {Money.Credits(credits)} of plunder {what}.");
         return credits;
     }
 
@@ -380,7 +380,7 @@ public sealed partial class NationSystem
         foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == n.HouseId).ToList()) w.Fleets.Remove(f.Id);
         foreach (var c in w.Foreigners().Where(c => c.HouseId == n.HouseId).ToList()) c.Alive = false;
         Bump(w, FallenCounter, n); Mark(w, FallenFlag, n);
-        w.Log($"{d.Name} is no more: its last world is held from the Reach, its fleets are scattered, and nobody answers to the name of {d.RulerTitle}.");
+        w.Log($"{d.Name} was no more: its last world was held from the Reach, its fleets were scattered, and nobody answered to the name of {d.RulerTitle}.");
     }
 
     /// <summary>A battle on the map between a house of the Reach and a nation's: it counts in the war's tally as a battle in the nation's own
@@ -429,7 +429,7 @@ public sealed partial class NationSystem
                         taker.Treasury.Credits += lost.Treasure; Presentation.TurnStages.Note(w, taker, "The vaults of a nation's capital, taken", lost.Treasure); LegitimacyBook.Move(w, taker, lost.Titles, LegitimacyBook.Beyond, "A nation's capital taken, and what it held"); Bump(w, TreasureCounter, lost, Math.Max(1, lost.Treasure));
                         Mark(w, conqueror == w.Protagonist?.HouseId ? "treasure_taken_by_us" : "treasure_taken", lost);
                         var crowned = WealthSystem.TakeRegalia(w, taker, lost.Regalia, lost.Id);
-                        w.Log($"{taker.Name} opens the vaults under {h.Name}: {Money.Credits(lost.Treasure)}{(crowned != null ? $", and {crowned.Name} carried home through the Reach" : "")}.");
+                        w.Log($"{taker.Name} opened the vaults under {h.Name}: {Money.Credits(lost.Treasure)}{(crowned != null ? $", and {crowned.Name} carried home through the Reach" : "")}.");
                         lost.Treasure = 0; lost.Titles = 0; lost.Regalia = "";
                     }
                 }
@@ -455,9 +455,9 @@ public sealed partial class NationSystem
         var returned = new List<(string world, string to)>();
         foreach (var h in w.Holdings.Values.Where(h => h.OwnerId == n.HouseId && h.FormerOwnerId.Length > 0 && w.OfTheReach(h.FormerOwnerId) && !Worlds(w, d).Any(x => x.Id == h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal).ToList())
         {
-            if (!reachWon && !allBack) { w.Log($"{h.Name} is ceded to {Counted.Mid(d.Name)} at the peace."); if (h.IsPlanet) ceded.Add((h.Name, w.House(h.FormerOwnerId)?.Name ?? "")); h.FormerOwnerId = ""; if (h.IsPlanet) { Bump(w, WorldsCededCounter, n); Mark(w, "reach_world_ceded", n); } continue; }
+            if (!reachWon && !allBack) { w.Log($"{h.Name} was ceded to {Counted.Mid(d.Name)} at the peace."); if (h.IsPlanet) ceded.Add((h.Name, w.House(h.FormerOwnerId)?.Name ?? "")); h.FormerOwnerId = ""; if (h.IsPlanet) { Bump(w, WorldsCededCounter, n); Mark(w, "reach_world_ceded", n); } continue; }
             string back = h.FormerOwnerId; h.OwnerId = back; h.FormerOwnerId = ""; h.Unrest = Math.Min(100, h.Unrest + 5);
-            if (h.IsPlanet) { Bump(w, WorldsReturnedCounter, n); returned.Add((h.Name, back)); } w.Log($"{h.Name} is given back to {w.House(back)?.Name} at the peace.");
+            if (h.IsPlanet) { Bump(w, WorldsReturnedCounter, n); returned.Add((h.Name, back)); } w.Log($"{h.Name} was given back to {w.House(back)?.Name} at the peace.");
         }
         if (ceded.Count > 0) Presentation.Said.Keep(w, Presentation.Said.CededWorld, Presentation.Said.CededSays(ceded, Counted.Mid(d.Name)));
         // the worlds that come back are said, to whoever they come back to (the playtest of 2026-12, W20: worlds "taken by them" were the old
@@ -473,17 +473,17 @@ public sealed partial class NationSystem
         if (reachWon && !allBack && Buys(d)) foreach (var x in Worlds(w, d))
             if (w.Holding(x.Id) is { } held && held.OwnerId != n.HouseId && w.OfTheReach(held.OwnerId))
             {
-                if (held.OwnerId == w.Protagonist?.HouseId) { w.WorldCounters[RansomKey(x.Id)] = w.Turn; Mark(w, "ransom_offered", n); w.Log($"{d.Name} offers {Money.Credits(RansomPerWealth * d.Wealth)} for {held.Name}, to have it back."); }
+                if (held.OwnerId == w.Protagonist?.HouseId) { w.WorldCounters[RansomKey(x.Id)] = w.Turn; Mark(w, "ransom_offered", n); w.Log($"{d.Name} offered {Money.Credits(RansomPerWealth * d.Wealth)} for {held.Name}, to have it back."); }
                 else Ransom(w, n, d, held);
             }
         // and if the nation won, what the Reach took of its own worlds is given up
         if (!reachWon || allBack) foreach (var x in Worlds(w, d))
             if (w.Holding(x.Id) is { } hw && hw.OwnerId != n.HouseId && w.OfTheReach(hw.OwnerId))
             {
-                if (n.KeepFor.Length > 0 && hw.OwnerId == n.KeepFor) { Bump(w, KeptAtPeaceCounter, n); w.Log($"{hw.Name} stays {w.House(hw.OwnerId)?.Name ?? hw.OwnerId}'s: the peace the Senate voted leaves it the worlds it took."); continue; }   // the mover's terms (SenatePeace)
+                if (n.KeepFor.Length > 0 && hw.OwnerId == n.KeepFor) { Bump(w, KeptAtPeaceCounter, n); w.Log($"{hw.Name} stayed {w.House(hw.OwnerId)?.Name ?? hw.OwnerId}'s: the peace the Senate voted left it the worlds it took."); continue; }   // the mover's terms (SenatePeace)
                 string was = hw.OwnerId; hw.OwnerId = n.HouseId; hw.FormerOwnerId = ""; hw.GovernorId = n.Ruler?.CharacterId ?? ""; Bump(w, GivenUpCounter, n);
                 if (was == w.Protagonist?.HouseId) Mark(w, GivenUpFlag, n);
-                w.Log($"{hw.Name} is given up to {Counted.Mid(d.Name)} at the peace by {w.House(was)?.Name ?? was}.");
+                w.Log($"{hw.Name} was given up to {Counted.Mid(d.Name)} at the peace by {w.House(was)?.Name ?? was}.");
             }
         foreach (var s in w.Sieges.Values.Where(s => s.BesiegerId == n.HouseId || w.Holding(s.HoldingId)?.OwnerId == n.HouseId).ToList()) w.Sieges.Remove(s.HoldingId);
     }

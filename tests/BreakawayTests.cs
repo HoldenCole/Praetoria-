@@ -590,7 +590,7 @@ public class BreakawayTests
         Assert.Equal("The War of the Reach", GreatCrisisSystem.WarName(w));
         sys.FormBlocs(w); sys.BlocWar(w); Assert.True(GreatCrisisSystem.AtWar(w)); w.Turn += GreatCrisisSystem.MinWarYears; sys.Resolve(w);
         Assert.True(w.HasFlag(GreatCrisisSystem.ResolvedFlag)); Assert.Equal(1, w.Counter(GreatCrisisSystem.WarsCounter)); Assert.Equal(GreatCrisisSystem.PeaceYears, GreatCrisisSystem.PeaceLeft(w));
-        Assert.Contains(w.History, l => l.Text.StartsWith("The War of the Reach ends"));
+        Assert.Contains(w.History, l => l.Text.StartsWith("The War of the Reach ended"));
         // while it is remembered, nothing brings another
         w.WorldCounters["coalition_pressure"] = 40;
         for (int y = 0; y < GreatCrisisSystem.PeaceYears - 1; y++) { w.Turn++; sys.Tick(w, rng); }
@@ -607,7 +607,7 @@ public class BreakawayTests
         for (int y = 0; y < 120 && !again; y++) { w.Turn++; sys.Tick(w, rng); again = GreatCrisisSystem.AtWar(w); }
         Assert.True(again, "a hundred and twenty years of pressure and no second war"); Assert.False(w.HasFlag(GreatCrisisSystem.RearmedFlag));
         w.Turn += GreatCrisisSystem.MinWarYears; sys.Resolve(w);
-        Assert.Equal(2, w.Counter(GreatCrisisSystem.WarsCounter)); Assert.Contains(w.History, l => l.Text.StartsWith("The Second War of the Reach ends"));
+        Assert.Equal(2, w.Counter(GreatCrisisSystem.WarsCounter)); Assert.Contains(w.History, l => l.Text.StartsWith("The Second War of the Reach ended"));
         var past = GreatCrisisSystem.Past(w); Assert.Equal(2, past.Count); Assert.All(past, x => { Assert.True(x.years >= GreatCrisisSystem.MinWarYears); Assert.NotEqual("", x.how); }); Assert.True(past[1].began > past[0].began);
     }
 
@@ -677,7 +677,7 @@ public class BreakawayTests
         Assert.Equal(hated.Id, PolitySystem.StirredAgainst(w, angry.Id)?.Id); Assert.Null(PolitySystem.WarOverWordsRefusal(w, angry, hated));
         tc.Polities.Tick(w);
         Assert.True(w.AtWar(angry.Id, hated.Id)); Assert.Equal(1, w.Counter(PolitySystem.WarOverWordsCounter)); Assert.True(w.HasFlag(PolitySystem.WarOverWordsFlag));
-        Assert.Contains(w.History, h => h.Text.Contains("over what has been said"));
+        Assert.Contains(w.History, h => h.Text.Contains("over what had been said"));
         Fires(w, "a_war_over_words");
         // it does not happen twice from one stirring
         Assert.Null(PolitySystem.StirredAgainst(w, angry.Id));

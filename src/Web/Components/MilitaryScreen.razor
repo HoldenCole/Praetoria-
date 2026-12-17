@@ -20,7 +20,7 @@
     long upkeepExact = -Economy.FleetLines(w, house.Id, fs).Where(l => l.Kind == "fleet").Sum(l => (long)l.Delta.Credits * Money.PerUnit + l.Delta.Coin);
     int upkeep = (int)(upkeepExact / Money.PerUnit);
     var mapFleets = GalaxyProjection.Fleets(w);
-    var battles = w.History.Where(h => h.Text.Contains("battle", StringComparison.OrdinalIgnoreCase) || h.Text.Contains("destroyed") || h.Text.Contains("desert") || h.Text.Contains("Prize crews")).Reverse().Take(8).ToList();
+    var battles = w.History.Where(h => h.Text.Contains("battle", StringComparison.OrdinalIgnoreCase) || h.Text.Contains("destroyed") || h.Text.Contains("desert") || h.Text.Contains("prize crews", StringComparison.OrdinalIgnoreCase)).Reverse().Take(8).ToList();
     int fuelBurn = FleetSystem.FuelBillFor(w, house.Id, c.Fleets.FuelHullsPerUnit); var officeHulls = w.Fleets.Values.Where(f => f.Office && f.OwnerId == house.Id).Sum(f => f.Strength);
     var mil = m.Military; var nations = mil?.Nations ?? new List<NationCard>(); var warBeyond = nations.FirstOrDefault(n => n.AtWar);
     // the house's own war beyond the rim: one another house made on its own account is shown on Beyond, and is not yours (docs/QOL_PLAYTEST.md, B14)
@@ -30,7 +30,7 @@
     // "Maren Oriel of House Oriel sues for peace" was listed as word from beyond)
     var nationNames = c.Nations.Defs.Select(d => Praetoria.Core.Counted.Bare(d.Name)).Where(n => n.Length > 0).ToList();   // bare: mid-sentence it is "the Vashti Khanates"
     bool OfANation(string t) => nationNames.Any(t.Contains);
-    var abroadLines = w.History.Where(h => h.Text.Contains("Raiders of ") || h.Text.Contains("beyond the Reach") || h.Text.Contains("in the space of") || h.Text.Contains("in their own space") || h.Text.Contains("comes home from") || ((h.Text.Contains("sues for peace") || h.Text.Contains("is at war with")) && OfANation(h.Text)) || h.Text.Contains("gutters out") || h.Text.Contains("is lost:") || h.Text.Contains("last tribute")).Reverse().Take(8).ToList();
+    var abroadLines = w.History.Where(h => h.Text.Contains("Raiders of ") || h.Text.Contains("beyond the Reach") || h.Text.Contains("in the space of") || h.Text.Contains("in their own space") || h.Text.Contains("comes home from") || h.Text.Contains("came home from") || ((h.Text.Contains("sues for peace") || h.Text.Contains("sued for peace") || h.Text.Contains("is at war with") || h.Text.Contains("was at war with")) && OfANation(h.Text)) || h.Text.Contains("gutters out") || h.Text.Contains("guttered out") || h.Text.Contains("is lost:") || h.Text.Contains("was lost:") || h.Text.Contains("last tribute")).Reverse().Take(8).ToList();
     int maxStr = Math.Max(1, nations.Count == 0 ? 1 : nations.Max(n => Math.Max(n.Strength, n.FullStrength)));
     // the plot: every system on a flat chart, lanes, fronts, our supply, our fleets and the enemy's as reported
     var nodes = GalaxyProjection.Nodes(w); var lanes = GalaxyProjection.Lanes(w);

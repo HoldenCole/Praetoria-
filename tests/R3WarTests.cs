@@ -55,8 +55,8 @@ public class R3WarTests
         Assert.Equal(6, rec.Events.Sum(e => e.Reach));
         Assert.False(n.AtWar);   // it sues in the year it is beaten, not a year later (the war gamer's 3: "the game forgot to end it")
         Assert.True(w.HasFlag("triumph"));
-        Assert.Contains(w.History, l => l.Text.Contains($"The laurel of the war is {mine.Name}'s") || l.Text.Contains($"{mine.Name}, whose fleets won it"));
-        Assert.DoesNotContain(w.History, l => l.Text.Contains($"The laurel of the war is {other.Name}'s"));   // (it read "The triumph is", round 4, area G, W16)
+        Assert.Contains(w.History, l => l.Text.Contains($"The laurel of the war was {mine.Name}'s") || l.Text.Contains($"{mine.Name}, whose fleets won it"));
+        Assert.DoesNotContain(w.History, l => l.Text.Contains($"The laurel of the war was {other.Name}'s"));   // (it read "The triumph is", round 4, area G, W16)
     }
 
     [Fact]
@@ -305,7 +305,7 @@ public class R3WarTests
         Post(w, "reach_guard", mine.Id, target.SystemId, 4 * host.Strength).Orders = "hold";
         w.Turn++; ns.Tick(w);
         Assert.NotEqual(target.SystemId, host.DestinationId);
-        Assert.Contains(w.History, l => l.Text.Contains("waits at") && l.Text.Contains("it goes at no less than 60"));
+        Assert.Contains(w.History, l => l.Text.Contains("waited at") && l.Text.Contains("it went at no less than 60"));
         // the guard gone, it comes on
         w.Fleets.Remove("reach_guard");
         w.Turn++; ns.Tick(w);

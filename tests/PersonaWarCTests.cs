@@ -215,7 +215,7 @@ public class PersonaWarCTests
         Assert.True(FleetSystem.Spent(w, foe.Id)); Assert.False(FleetSystem.Spent(w, house.Id));
         tc.Fleets.Tick(w);
         Assert.False(w.AtWar(other.Id, foe.Id)); Assert.False(w.AtWar(house.Id, foe.Id));
-        Assert.Contains(w.History, h => h.Text == $"The war between {other.Name} and {foe.Name} is over: {foe.Name} has no world and no hull left to fight it with.");
+        Assert.Contains(w.History, h => h.Text == $"The war between {other.Name} and {foe.Name} was over: {foe.Name} had no world and no hull left to fight it with.");
         Assert.Contains(w.NewsNow(), n => n.Text.StartsWith($"The war between {house.Name} and {foe.Name} is over"));
     }
 

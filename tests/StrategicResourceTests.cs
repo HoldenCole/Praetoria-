@@ -74,7 +74,7 @@ public class StrategicResourceTests
         Assert.True(FleetSystem.Unfuelled(w, "vega")); Assert.True(w.HasFlag("fuel_short")); Assert.Equal(1, w.Counter(FleetSystem.FuelShortKey("vega")));
         Assert.True(w.Fleets["v1"].Readiness < readiness);
         Assert.False(new MoveFleetCommand("self", "v1", "mid1", rules).CanExecute(ctx));
-        Assert.Contains(w.History, h => h.Text.Contains("run dry"));
+        Assert.Contains(w.History, h => h.Text.Contains("ran dry"));
         w.House("vega")!.Treasury.Helium3 = 5; fs.Tick(w);
         Assert.False(FleetSystem.Unfuelled(w, "vega")); Assert.False(w.HasFlag("fuel_short")); Assert.Equal(4, w.House("vega")!.Treasury.Helium3);
     }

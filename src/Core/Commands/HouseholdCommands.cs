@@ -47,11 +47,11 @@ public sealed class HouseholdCommand : ICommand
             case TakeIn: HouseholdSystem.TakeIn(w, head, w.Char(_personId)!, _kind); break;
             case Adopt: HouseholdSystem.Adopt(w, head, w.Char(_personId)!); break;
             case Release: HouseholdSystem.Release(w, head, w.Char(_personId)!); break;
-            case Decline: house.Petitions.RemoveAll(p => p.PersonId == _personId); w.Log($"{head.Name} has no place for {w.Char(_personId)?.Name} in the household."); break;
+            case Decline: house.Petitions.RemoveAll(p => p.PersonId == _personId); w.Log($"{head.Name} had no place for {w.Char(_personId)?.Name} in the household."); break;
             case DeclineTen or DeclineNever:
                 house.Petitions.RemoveAll(p => p.PersonId == _personId); HouseholdSystem.ShutDoor(w, house, _what == DeclineTen ? HouseholdSystem.DoorShutYears : 0);
-                w.Log($"{head.Name} has no place for {w.Char(_personId)?.Name} in the household, and will hear nobody else ask {(_what == DeclineTen ? $"for {HouseholdSystem.DoorShutYears} years" : "again")}."); break;
-            case OpenDoor: w.WorldCounters.Remove(HouseholdSystem.DoorShutKey(house.Id)); w.Log($"{head.Name} will hear those who ask for a place in the household again."); break;
+                w.Log($"{head.Name} had no place for {w.Char(_personId)?.Name} in the household, and would hear nobody else ask {(_what == DeclineTen ? $"for {HouseholdSystem.DoorShutYears} years" : "again")}."); break;
+            case OpenDoor: w.WorldCounters.Remove(HouseholdSystem.DoorShutKey(house.Id)); w.Log($"{head.Name} would hear those who ask for a place in the household again."); break;
         }
     }
 }
@@ -75,7 +75,7 @@ public sealed class MentorCommand : ICommand
     public void Execute(CommandContext ctx)
     {
         var w = ctx.World; var me = w.Char(ActorId)!;
-        if (_mentorId.Length == 0) { var old = w.Char(me.MentorId); me.MentorId = ""; if (old != null) { RegardBook.Move(w, old.Id, me.Id, -10, RegardBook.Mentor); w.Log($"{me.Name} is {old.Name}'s pupil no longer."); } return; }
+        if (_mentorId.Length == 0) { var old = w.Char(me.MentorId); me.MentorId = ""; if (old != null) { RegardBook.Move(w, old.Id, me.Id, -10, RegardBook.Mentor); w.Log($"{me.Name} was {old.Name}'s pupil no longer."); } return; }
         ctx.PoolsOf(ActorId).Spend(CostMap); HouseholdSystem.TakeMentor(w, me, w.Char(_mentorId)!);
     }
 }
@@ -271,7 +271,7 @@ public sealed class WealthCommand : ICommand
         var w = ctx.World; var me = w.Char(ActorId)!; var house = w.House(me.HouseId)!; var item = w.Heirlooms.FirstOrDefault(h => h.Id == _targetId);
         switch (_what)
         {
-            case Allowance: house.Allowance = _value; w.Log($"{house.Name} keeps a {_value} house from now on."); break;
+            case Allowance: house.Allowance = _value; w.Log($"{house.Name} kept a {_value} house from now on."); break;
             case Inheritance: house.Inheritance = _value; break;
             case Move: WealthSystem.Move(w, me, int.Parse(_value)); break;
             case ClearDebt: WealthSystem.Clear(w, me); break;
@@ -536,7 +536,7 @@ public sealed class LadderCommand : ICommand
         switch (_what)
         {
             case Stand: LadderSystem.Stand(w, _offices, who, _rungId); break;
-            case Withdraw: w.Candidacies.RemoveAll(c => c.CharacterId == who.Id); w.Log($"{who.Name} withdraws {Pronoun.His(who)} name."); break;
+            case Withdraw: w.Candidacies.RemoveAll(c => c.CharacterId == who.Id); w.Log($"{who.Name} withdrew {Pronoun.His(who)} name."); break;
             case Back: LadderSystem.Back(w, head, who); break;
             case Dissuade: LadderSystem.Dissuade(w, _offices, head, who); break;
             case Games: LadderSystem.Games(w, _offices, who); break;
@@ -643,7 +643,7 @@ public sealed class SecessionCommand : ICommand
         else if (_what == Join) _polities.Accede(w, house, w.Polities.First(p => p.Id == _form), _regionId);
         else if (_what == Stir) { ctx.PoolsOf(ActorId).Spend(StirCost); _polities.Stir(w, house, _regionId.Length > 0 ? w.House(_regionId) : null); }
         else if (_what == Leave) _polities.Depart(w, house, PolitySystem.Of(w, house.Id)!);
-        else { w.WorldFlags.Add(GreatCrisisSystem.PartitionWishFlag); w.Log($"{house.Name} lets it be known that it would take a region of its own as the price of peace."); }
+        else { w.WorldFlags.Add(GreatCrisisSystem.PartitionWishFlag); w.Log($"{house.Name} let it be known that it would take a region of its own as the price of peace."); }
     }
 }
 

@@ -113,7 +113,7 @@ public static partial class LadderSystem
             house.Treasury.Credits -= HireCredits;
             if (prosecution) c.ProsecutionHired = HireEdge; else c.DefenceHired = HireEdge;
             if (!mine) Did(c, prosecution, "hired an advocate");
-            w.Log($"{house.Name} hires an advocate for {side} in the trial of {who}.");
+            w.Log($"{house.Name} hired an advocate for {side} in the trial of {who}.");
             if (mine) w.Tell("info", $"An advocate is hired for {side} in the trial of {who}: your side is {HireEdge} the stronger. Now {TrialOddsSays(w, c)}", "senate:ladder", c.AccusedId);
             else if (other?.Id == w.Protagonist?.HouseId) w.Tell("warn", $"{house.Name} has hired an advocate for {side} in the trial of {who}. Now {TrialOddsSays(w, c)}", "senate:ladder", c.AccusedId);
             return;
@@ -180,7 +180,7 @@ public static partial class LadderSystem
         if (accuser != null && accused != null) Judged(w, w.Char(c.JudgeId)?.Name ?? "", accuser.Id, accused.Id, fine, null, $"{who.Name} fled the Reach before the verdict, and it was proved in {Pronoun.His(who)} absence", "charge", set: FineCredits);
         w.WorldCounters["convictions"] = w.Counter("convictions") + 1;
         if (accuser?.Id == mine) { MarkReply(w, who); Mark(w, ProsecutionWonFlag); }
-        w.Log($"The charge {accuser?.Name} brought against {who.Name} is proved in {Pronoun.His(who)} absence, and {accused?.Name} pays {PaidOf(fine, FineCredits)}.");
+        w.Log($"The charge {accuser?.Name} brought against {who.Name} was proved in {Pronoun.His(who)} absence, and {accused?.Name} paid {PaidOf(fine, FineCredits)}.");
         if (accuser?.Id == mine) w.Tell("good", $"{who.Name} fled the Reach rather than face the court: the charge is proved in {Pronoun.His(who)} absence. {accused?.Name} pays you {PaidOf(fine, FineCredits)}", "senate:ladder", who.Id);
     }
 

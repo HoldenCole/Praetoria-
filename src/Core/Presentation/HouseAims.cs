@@ -35,7 +35,7 @@ public static class HouseAims
         {
             if (For(w, content, p, house, aim) is not { Reached: true } g) return;   // under way
             aim.Done.Add(aim.Id); aim.MetTurn = w.Turn; aim.MetTitle = g.Title;
-            w.Log($"{p.Name} has done what {Pronoun.He(p)} set out to do for {house.Name}: {char.ToLowerInvariant(g.Title[0])}{g.Title[1..]}.");
+            w.Log($"{p.Name} had done what {Pronoun.He(p)} set out to do for {house.Name}: {char.ToLowerInvariant(g.Title[0])}{g.Title[1..]}.");
             var next = Choose(w, p, house, aim.Done);
             next.Done = aim.Done; next.MetTurn = aim.MetTurn; next.MetTitle = aim.MetTitle; w.Aim = next;
             return;

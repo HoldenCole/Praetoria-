@@ -76,7 +76,7 @@ public static partial class ThroneSystem
         var e = Emperor(w)!; var head = Economy.HeadOf(w, house); var throne = Economy.HeadOf(w, e); string? mine = w.Protagonist?.HouseId;
         var r = new ThroneRising { HouseId = house.Id, EmperorId = e.Id, Since = w.Turn, HoldThen = Hold(w) }; w.Rising = r;
         void War(string a, string b) { if (w.AtWar(a, b)) return; fleets.DeclareWar(w, a, b); r.Wars.Add(a + "|" + b); }
-        w.Log($"{head?.Name ?? house.Name} of {house.Name} RAISES A STANDARD AGAINST THE THRONE. {e.Name}'s hold is {HoldName(r.HoldThen)}, and the houses of the Reach must choose.");
+        w.Log($"{head?.Name ?? house.Name} of {house.Name} RAISED A STANDARD AGAINST THE THRONE. {e.Name}'s hold was {HoldName(r.HoldThen)}, and the houses of the Reach must choose.");
         War(house.Id, e.Id);
         foreach (var h in w.Houses.Values.Where(h => h.Id != house.Id && h.Id != e.Id && h.Id != mine && !World.Outsider(h.Id) && PolitySystem.InReach(w, h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal).ToList())
         {
@@ -84,7 +84,7 @@ public static partial class ThroneSystem
             int lean = SideLean(w, h, house, e);
             if (lean >= SideAt) { r.With.Add(h.Id); War(h.Id, e.Id); } else if (lean <= -SideAt) { r.Against.Add(h.Id); War(h.Id, house.Id); }
         }
-        if (r.With.Count + r.Against.Count > 0) w.Log($"{(r.With.Count > 0 ? string.Join(", ", r.With.Select(id => w.House(id)?.Name)) + " go over to the pretender. " : "")}{(r.Against.Count > 0 ? string.Join(", ", r.Against.Select(id => w.House(id)?.Name)) + " stand by the throne." : "")}");
+        if (r.With.Count + r.Against.Count > 0) w.Log($"{(r.With.Count > 0 ? string.Join(", ", r.With.Select(id => w.House(id)?.Name)) + " went over to the pretender. " : "")}{(r.Against.Count > 0 ? string.Join(", ", r.Against.Select(id => w.House(id)?.Name)) + " stood by the throne." : "")}");
         head?.Flags.Add(PretenderChar); Bump(w, RisenKey); w.WorldCounters[LastRisingKey] = w.Turn; Mark(w, RisenFlag);
         if (e.Id == mine) Mark(w, AgainstMeFlag); else if (house.Id != mine && mine != null) Mark(w, SideAskedFlag);
         if (head != null) LifeSystem.Note(w, head, "office", $"Raised a standard against the throne of {e.Name}.");
@@ -118,7 +118,7 @@ public static partial class ThroneSystem
         (forPretender ? r.With : r.Against).Add(house.Id);
         if (!w.AtWar(house.Id, foe.Id)) { fleets.DeclareWar(w, house.Id, foe.Id); r.Wars.Add(house.Id + "|" + foe.Id); }
         Move(w, Economy.HeadOf(w, friend), head, BackedRegard); Move(w, Economy.HeadOf(w, foe), head, CrossedRegard);
-        w.Log($"{house.Name} {(forPretender ? $"goes over to {p.Name}" : $"stands by the throne of {e.Name}")}.");
+        w.Log($"{house.Name} {(forPretender ? $"went over to {p.Name}" : $"stood by the throne of {e.Name}")}.");
         if (head != null) LifeSystem.Note(w, head, "office", forPretender ? $"Went over to {p.Name} against the throne." : $"Stood by the throne of {e.Name} against {p.Name}.");
     }
 
@@ -145,7 +145,7 @@ public static partial class ThroneSystem
         if (e != null) LegitimacyBook.Move(w, e, HeldStanding, LegitimacyBook.Titles, "The throne held against a pretender");
         if (head != null) { head.Flags.Add(BrokenChar); LifeSystem.Note(w, head, "failure", "Raised a standard against the throne, and was broken."); }
         foreach (var id in r.With) if (w.House(id) is { } with) Move(w, throne, Economy.HeadOf(w, with), CrossedRegard);
-        w.Log($"The rising of {p?.Name ?? "the pretender"} is broken: {why}. {e?.Name ?? "The throne"} holds.");
+        w.Log($"The rising of {p?.Name ?? "the pretender"} was broken: {why}. {e?.Name ?? "The throne"} held.");
         Bump(w, BrokenKey); Mark(w, BrokenFlag); EndWars(w, r);
     }
 
@@ -154,7 +154,7 @@ public static partial class ThroneSystem
         var p = w.House(r.HouseId); var old = w.House(r.EmperorId); var head = p != null ? Economy.HeadOf(w, p) : null;
         foreach (var id in r.Against) if (w.House(id) is { } stood) Move(w, head, Economy.HeadOf(w, stood), CrossedRegard);
         foreach (var id in r.With) if (w.House(id) is { } with) Move(w, head, Economy.HeadOf(w, with), BackedRegard);
-        w.Log($"The throne has a new house on it. {old?.Name ?? "The old house"} is cast down a rung and keeps a claim; it has not gone anywhere.");
+        w.Log($"The throne had a new house on it. {old?.Name ?? "The old house"} was cast down a rung and kept a claim; it had not gone anywhere.");
         Bump(w, WonKey); Mark(w, WonFlag); EndWars(w, r);
     }
 
@@ -177,7 +177,7 @@ public static partial class ThroneSystem
                     && (titles.RankOf(h.Title) >= titles.RankOf(Title.Duke) || h.Claims.Contains(Title.Emperor)))
                 .OrderByDescending(h => Hulls(w, h.Id)).ThenByDescending(h => h.Legitimacy).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
             if (heir == null) return;
-            w.Log($"The throne stands empty, and {heir.Name} takes it.");
+            w.Log($"The throne stood empty, and {heir.Name} took it.");
             Enthrone(w, heir.Id, seized: w.Rising != null, Economy.HeadOf(w, heir)?.Id);
             if (w.Rising is { } filled) Won(w, filled);
             return;

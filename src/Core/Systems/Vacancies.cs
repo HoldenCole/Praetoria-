@@ -48,7 +48,7 @@ public static class Vacancies
             left.Add($"the {HouseholdSystem.RoleName(d.Role).ToLowerInvariant()}'s seat");
         }
         foreach (var r in house.Court.Where(r => r.KinId == c.Id).ToList()) { house.Court.Remove(r); Mark(w, Court, r.Role, c.Id, "dismissed"); left.Add("a place at court"); }
-        if (left.Count > 0) w.Log($"{Presentation.PurseBook.Cap(string.Join(" and ", left))} of {house.Name} {(left.Count == 1 ? "is" : "are")} empty: {c.Name} has left {(left.Count == 1 ? "it" : "them")}, {why}.");
+        if (left.Count > 0) w.Log($"{Presentation.PurseBook.Cap(string.Join(" and ", left))} of {house.Name} {(left.Count == 1 ? "was" : "were")} empty: {c.Name} had left {(left.Count == 1 ? "it" : "them")}, {why}.");
         return left;
     }
 
@@ -71,7 +71,7 @@ public static class Vacancies
         foreach (var d in house.Duties.Where(d => d.HolderId == heir.Id).ToList())
         {
             HouseholdSystem.KeepOrders(house, d); house.Duties.Remove(d); Mark(w, Council, d.Role, heir.Id, "seat");
-            w.Log($"{heir.Name} is head of {house.Name} now, and the {HouseholdSystem.RoleName(d.Role).ToLowerInvariant()}'s work wants someone else.");
+            w.Log($"{heir.Name} was head of {house.Name} now, and the {HouseholdSystem.RoleName(d.Role).ToLowerInvariant()}'s work wanted someone else.");
         }
         foreach (var r in house.Court.Where(r => r.KinId == heir.Id).ToList()) { house.Court.Remove(r); Mark(w, Court, r.Role, heir.Id, "seat"); }
     }

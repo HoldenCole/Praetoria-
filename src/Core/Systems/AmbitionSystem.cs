@@ -327,21 +327,21 @@ public sealed class AmbitionSystem
                 ServiceSystem.Leave(w, who, $"{who.Name} was given the command of {fleet.Name}, of {house.Name}");
                 foreach (var other in w.Fleets.Values.Where(x => x.AdmiralId == who.Id)) other.AdmiralId = "";
                 fleet.AdmiralId = who.Id; if (old != null && old.Id != head.Id) Regard(w, old, head, -10);
-                w.Log($"{head.Name} gives {who.Name} the command of {Counted.Mid(fleet.Name)}{(old != null ? $", over {old.Name}" : "")}."); break;
+                w.Log($"{head.Name} gave {who.Name} the command of {Counted.Mid(fleet.Name)}{(old != null ? $", over {old.Name}" : "")}."); break;
             case Stake:
                 int sum = int.Parse(u.RequestArg);
-                if (!Found(w, house, who, executor, ctx, fromPurse: false)) { w.Log($"{who.Name} could find nothing worth founding with the stake; it stays in the treasury."); u.Request = ""; u.RequestArg = ""; return; }
+                if (!Found(w, house, who, executor, ctx, fromPurse: false)) { w.Log($"{who.Name} could find nothing worth founding with the stake; it stayed in the treasury."); u.Request = ""; u.RequestArg = ""; return; }
                 _ = sum; break;
             case Word:
                 ctx.PoolsOf(head.Id).Spend(new Dictionary<string, int> { [Pool.Influence] = WordInfluence });
                 who.CareerRank = Math.Min(who.CareerRank + 1, _careers.ById(who.CareerTrack)?.MaxRank ?? who.CareerRank + 1);
-                w.Log($"{head.Name} spoke for {who.Name}, who is {_careers.RankName(who.CareerTrack, who.CareerRank, w.Era) ?? "promoted"} now."); break;
+                w.Log($"{head.Name} spoke for {who.Name}, who was {_careers.RankName(who.CareerTrack, who.CareerRank, w.Era) ?? "promoted"} now."); break;
             case Heir:
                 NameHeir(w, head, who); break;
             case Season:
                 ctx.PoolsOf(head.Id).Spend(new Dictionary<string, int> { [Pool.Influence] = SeasonInfluence });
                 if (w.MarriageOf(who.Id) is { } season) season.Warmth = Math.Min(100, season.Warmth + SeasonWarmth);
-                w.Log($"{head.Name} keeps a season at home with {who.Name}, away from the Senate."); break;
+                w.Log($"{head.Name} kept a season at home with {who.Name}, away from the Senate."); break;
             case Love:
                 // the suit is their own, begun with the head's leave: the one they love is warmer to it for that (docs/ALIVE_PLAN.md, item 1)
                 if (w.Char(u.RequestArg) is { } beloved) CourtshipSystem.Begin(w, who, beloved, favourBonus: LoveLeave, own: true);
@@ -409,21 +409,21 @@ public sealed class AmbitionSystem
             var u = c.Pursuit!; var t = w.Char(u.RequestArg);
             if (t != null && CourtshipSystem.Bar(w, c, t) == null) continue;
             u.Request = ""; u.RequestArg = ""; c.Flags.Remove(AskingChar);
-            if (t is not { Alive: true }) w.Log($"{c.Name} no longer asks leave to court {t?.Name ?? "anyone"}: {(t != null ? $"{Pronoun.He(t)} is dead" : "there is nobody to court")}.");
-            else if (DynastySystem.Spouse(w, t) is { } wed && wed.Id != c.Id) w.Log($"{c.Name} no longer asks leave to court {t.Name}, who has married {wed.Name}.");
-            else w.Log($"{c.Name} no longer asks leave to court {t.Name}: {CourtshipSystem.Bar(w, c, t)}.");
+            if (t is not { Alive: true }) w.Log($"{c.Name} no longer asked leave to court {t?.Name ?? "anyone"}: {(t != null ? $"{Pronoun.He(t)} was dead" : "there was nobody to court")}.");
+            else if (DynastySystem.Spouse(w, t) is { } wed && wed.Id != c.Id) w.Log($"{c.Name} no longer asked leave to court {t.Name}, who had married {wed.Name}.");
+            else w.Log($"{c.Name} no longer asked leave to court {t.Name}: {CourtshipSystem.Bar(w, c, t)}.");
         }
     }
     public static void NameHeir(World w, Character head, Character? who)
     {
         var house = w.House(head.HouseId)!;
-        if (who == null) { house.NamedHeirId = ""; w.Log($"{head.Name} names no heir: the succession of {house.Name} is by its law."); return; }
+        if (who == null) { house.NamedHeirId = ""; w.Log($"{head.Name} named no heir: the succession of {house.Name} was by its law."); return; }
         house.NamedHeirId = ""; var lawful = DynastySystem.FindHeir(w, head);
         house.NamedHeirId = who.Id;
         // the report The Heir Is Named is of an heir named over the law's: confirming the law's own heir is no such news (docs/PERSONA_PLAYTEST.md, D5)
         if (lawful == null || lawful.Id != who.Id) Mark(w, HeirNamedFlag);
         if (lawful != null && lawful.Id != who.Id) { LegitimacyBook.Move(w, house, -2, LegitimacyBook.Family, "An heir named over the lawful one"); Regard(w, lawful, head, -PassedOverRegard); Regard(w, lawful, who, -PassedOverRegard); }
-        w.Log($"{head.Name} names {who.Name} heir to {house.Name}{(lawful != null && lawful.Id != who.Id ? $", over {lawful.Name}" : lawful?.Id == who.Id ? ", as the law would have it, and settles the line" : "")}.");
+        w.Log($"{head.Name} named {who.Name} heir to {house.Name}{(lawful != null && lawful.Id != who.Id ? $", over {lawful.Name}" : lawful?.Id == who.Id ? ", as the law would have it, and settled the line" : "")}.");
     }
 
     // ---------------- more than yes or no (docs/PLAYTHROUGH.md, Medium, Family, F36 and F88) ----------------
@@ -461,7 +461,7 @@ public sealed class AmbitionSystem
     public static void Defer(World w, Character head, Character who)
     {
         var u = who.Pursuit!; u.Deferred = true; u.RequestSince = w.Turn; Regard(w, who, head, -DeferRegard);
-        w.Log($"{head.Name} told {who.Name} not yet. {who.Name} will ask again.");
+        w.Log($"{head.Name} told {who.Name} not yet. {who.Name} would ask again.");
     }
     /// <summary>How much nearer each year in command brings one who wants a command: three years of holding it, and it is theirs.</summary>
     public const int HeldYearly = 34;
@@ -575,7 +575,7 @@ public sealed class AmbitionSystem
         if (forWhom.Pursuit != null) { forWhom.Pursuit.RivalId = ""; forWhom.Pursuit.RivalPrize = ""; forWhom.Pursuit.Note = $"The head found for {Pronoun.Him(forWhom)} over {prize}."; }
         forWhom.Flags.Remove(QuarrelFirst); forWhom.Flags.Remove(QuarrelSecond); other.Flags.Remove(QuarrelFirst); other.Flags.Remove(QuarrelSecond);
         w.WorldCounters[SettledCounter] = w.Counter(SettledCounter) + 1;
-        w.Log($"{head.Name} settles it: {prize} is {forWhom.Name}'s to try for, and {other.Name} is told to leave it.");
+        w.Log($"{head.Name} settled it: {prize} was {forWhom.Name}'s to try for, and {other.Name} was told to leave it.");
     }
 
     // ---------------- what they do themselves ----------------
@@ -654,7 +654,7 @@ public sealed class AmbitionSystem
         // in the year the shipyard was still building): one begun as a work is marked when the work is done
         if (stands) { who.Flags.Add(FounderChar); Mark(w, FoundedFlag); } else w.WorldCounters[StandsPrefix + bizId] = 1;
         if (who.Pursuit.Goal == "restore_house_fortunes") who.Pursuit.Given += cost;   // what they built for the house is what they gave it
-        w.Log($"{who.Name} founds {Counted.A(def.Name.ToLowerInvariant())} for {house.Name}{(fromPurse ? $" with {Pronoun.His(who)} own money" : " with the house's stake")}.");
+        w.Log($"{who.Name} founded {Counted.A(def.Name.ToLowerInvariant())} for {house.Name}{(fromPurse ? $" with {Pronoun.His(who)} own money" : " with the house's stake")}.");
         return true;
     }
 
@@ -680,8 +680,8 @@ public sealed class AmbitionSystem
         string key = ThwartedToldKey(c.Id); bool told = w.WorldCounters.TryGetValue(key, out int last);
         if (told && w.Turn - last < ThwartedToldEvery) return;
         w.WorldCounters[key] = w.Turn;
-        w.Log(told ? $"{c.Name} still wants {Wants(u.Goal, c)}, {Counted.Years(w.Turn - u.Since)} now, and is no nearer it."
-            : $"{c.Name} has wanted {Wants(u.Goal, c)} for {Counted.Years(w.Turn - u.Since)} and is no nearer it.");
+        w.Log(told ? $"{c.Name} still wanted {Wants(u.Goal, c)}, {Counted.Years(w.Turn - u.Since)} now, and was no nearer it."
+            : $"{c.Name} had wanted {Wants(u.Goal, c)} for {Counted.Years(w.Turn - u.Since)} and was no nearer it.");
     }
 
     /// <summary>The years in which one of the house does not ask what another of it asked (the persona playtest, B-21: "Caden asks for 1,000
@@ -745,7 +745,7 @@ public sealed class AmbitionSystem
                 string[] other = { "amass_a_fortune", "restore_house_fortunes", "outshine_all_rivals", "master_the_senate", "win_a_great_love" };
                 string was = u.Goal; c.Ambition = other.First(n => n != was); c.Pursuit = new Pursuit { Goal = c.Ambition, Since = w.Turn, Note = "Gave the old hope up, and has taken another." };
                 LifeSystem.Note(w, c, "failure", $"Gave up on what {Pronoun.He(c)} had wanted: {Wants(was, c)}."); if (u.Helped == 0) Regard(w, c, p, -4, floor: -50); Mark(w, GaveUpFlag);
-                w.Log($"{c.Name} has failed {GiveUpAfter} times at what {Pronoun.He(c)} wanted ({Wants(was, c)}) and gives it up.");
+                w.Log($"{c.Name} had failed {GiveUpAfter} times at what {Pronoun.He(c)} wanted ({Wants(was, c)}) and gave it up.");
                 continue;
             }
             if (u.Fulfilled)
@@ -855,7 +855,7 @@ public sealed class AmbitionSystem
             {
                 u.Fulfilled = true; u.FulfilledTurn = w.Turn; u.Request = ""; u.RequestArg = ""; c.Flags.Remove(AskingChar); c.Flags.Add(FulfilledChar); Mark(w, FulfilledFlag);
                 Regard(w, c, p, 4 + 6 * Math.Min(2, u.Helped)); LifeSystem.Note(w, c, "fulfilled", $"Had what {Pronoun.He(c)} had wanted: {Wants(u.Goal, c)}.");
-                w.Log($"{c.Name} has what {Pronoun.He(c)} wanted: {Wants(u.Goal, c)}.{(u.Helped > 0 ? $" {Pronoun.HeCap(c)} {Pronoun.Verb(c, "know", "knows")} what {p.Name} did toward it." : "")}");
+                w.Log($"{c.Name} had what {Pronoun.He(c)} wanted: {Wants(u.Goal, c)}.{(u.Helped > 0 ? $" {Pronoun.HeCap(c)} {Pronoun.Verb(c, "know", "knew")} what {p.Name} did toward it." : "")}");
             }
             else if (!u.Fulfilled && w.Turn - u.Since >= ThwartedAfter && u.Progress < 30 && u.Refused > u.Helped && w.Turn - u.BestTurn >= StillFor)
             {
@@ -877,7 +877,7 @@ public sealed class AmbitionSystem
             if (other is { Alive: true } && Has(w, other, prize) && !Has(w, m, prize))
             {
                 Regard(w, m, other, -GrudgeRegard, floor: -70);
-                w.Log($"{other.Name} has {prize}, and {m.Name} wanted it. {m.Name} says nothing, and has stopped coming to table when {other.Name} is there.");
+                w.Log($"{other.Name} had {prize}, and {m.Name} wanted it. {m.Name} said nothing, and had stopped coming to table when {other.Name} was there.");
             }
             m.Pursuit.RivalId = ""; m.Pursuit.RivalPrize = "";
         }
@@ -897,7 +897,7 @@ public sealed class AmbitionSystem
             if (fresh && !w.HasFlag(QuarrelFlag))
             {
                 a.Flags.Add(QuarrelFirst); b.Flags.Add(QuarrelSecond); Mark(w, QuarrelFlag);
-                w.Log($"{a.Name} and {b.Name} both want {prize}, and the house has begun to take sides.");
+                w.Log($"{a.Name} and {b.Name} both wanted {prize}, and the house had begun to take sides.");
             }
         }
         foreach (var m in members.Where(m => m.Pursuit is { Fulfilled: false, Setbacks: > 0 })) m.Pursuit!.Note = (m.Pursuit.Note + $" Has failed at it {(m.Pursuit.Setbacks == 1 ? "once" : m.Pursuit.Setbacks + " times")}.").Trim();
@@ -934,7 +934,7 @@ public sealed class AmbitionSystem
         if (who.Pursuit is { Setbacks: > 0 } u) { u.Setbacks--; u.Note = $"Given a second start: founded {def.Name}."; }
         LifeSystem.Note(w, who, "venture", $"Was given a second start by {head.Name}, and founded {def.Name}.");
         w.WorldCounters[SecondStartsKey] = w.Counter(SecondStartsKey) + 1;
-        w.Log($"{head.Name} stakes {who.Name} to a second start: {def.Name}, for {house.Name}.");
+        w.Log($"{head.Name} staked {who.Name} to a second start: {def.Name}, for {house.Name}.");
         return true;
     }
 

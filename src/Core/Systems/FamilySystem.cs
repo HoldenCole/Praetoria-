@@ -33,7 +33,7 @@ public sealed class FamilySystem
 
             if (willful && rel.Disposition < threshold)
             {
-                if (kin.Flags.Add(DefiantFlag)) w.Log($"{kin.Name} grows defiant of {p.Name}'s rule of the house.");
+                if (kin.Flags.Add(DefiantFlag)) w.Log($"{kin.Name} grew defiant of {p.Name}'s rule of the house.");
                 // courting the rivals: a defiant kinsman warms toward whoever dislikes the head most
                 var rival = w.LivingCharacters().Where(c => c.HouseId != house.Id).OrderBy(c => w.GetRelationship(c.Id, p.Id)?.Disposition ?? 0).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
                 if (rival != null) { RegardBook.Move(w, kin.Id, rival.Id, 5, RegardBook.Family); }
@@ -68,7 +68,7 @@ public sealed class FamilySystem
                 .ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
             if (best == null) continue;
             f.AdmiralId = best.Id; posted.Add(best.Id); w.WorldCounters.Remove("vacant:" + f.Id); AmbitionSystem.Given(best, f);
-            w.Log($"{best.Name} has taken command of {f.Name}, which had no admiral.");
+            w.Log($"{best.Name} had taken command of {f.Name}, which had no admiral.");
         }
         foreach (var h in w.HoldingsOf(house.Id).Where(h => h.IsPlanet).OrderBy(h => h.Id, StringComparer.Ordinal))
         {
@@ -78,7 +78,7 @@ public sealed class FamilySystem
                 .ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
             if (best == null) continue;
             h.GovernorId = best.Id; posted.Add(best.Id); w.WorldCounters.Remove("vacant:" + h.Id);
-            w.Log($"{best.Name} has taken up the governing of {h.Name}, which had no governor.");
+            w.Log($"{best.Name} had taken up the governing of {h.Name}, which had no governor.");
         }
     }
 
@@ -115,7 +115,7 @@ public sealed class FamilySystem
             kin.Flags.Add(LeftYourHouseChar);
             w.WorldFlags.Add(KinDefectedFlag); w.WorldCounters["mark:" + KinDefectedFlag] = w.Turn;   // let go after the next year's events (HouseholdSystem.DeedFlags)
         }
-        w.Log($"{kin.Name} abandons {from.Name} for {to.Name}, and takes the old house's blood, and a claim to its rank of {Progression.Title.StyleOf(from.Title, w.Era)}, with {Pronoun.Him(kin)}.");   // each house named once (R3TruthWords)
+        w.Log($"{kin.Name} abandoned {from.Name} for {to.Name}, and took the old house's blood, and a claim to its rank of {Progression.Title.StyleOf(from.Title, w.Era)}, with {Pronoun.Him(kin)}.");   // each house named once (R3TruthWords)
         if (ours) w.Tell("warn", DefectedSays(w, kin, who, patron, from, to), "dynasty", kin.Id);
     }
 

@@ -135,7 +135,7 @@ public class CombatTests
         Assert.Equal(1, w.Counter("seizures"));
         Assert.True(w.HasFlag(FleetSystem.ConquestMadeFlag));
         Assert.True(w.Holding("drake_port")!.Unrest >= 20);
-        Assert.Contains(w.History, h => h.Text.Contains("takes Drake Crossing"));
+        Assert.Contains(w.History, h => h.Text.Contains("took Drake Crossing"));
     }
 
     [Fact]

@@ -178,7 +178,7 @@ public class R2FleetsITests
         Assert.Null(turn.Refusal(ctx)); turn.Execute(ctx);
         // it finishes the jump to Midway, then sails back through Tessaly to Empty, and the half month it has sailed stands
         Assert.Equal(new[] { "mid1", "tessaly", "empty" }, f.Route); Assert.Equal("empty", f.DestinationId); Assert.Equal(1, f.Months);
-        Assert.Contains(w.History, h => h.Text.Contains($"{f.Name} changes course for {Name(w, "empty")}"));
+        Assert.Contains(w.History, h => h.Text.Contains($"{f.Name} changed course for {Name(w, "empty")}"));
         // an old voyage of a year a jump, with no route, cannot be turned
         var old = At(w, "old", "vega", "tessaly", 2); old.DestinationId = "prime"; old.Eta = 2;
         Assert.Contains("cannot be turned", new MoveFleetCommand("self", old.Id, "empty", r).Refusal(ctx));
@@ -205,7 +205,7 @@ public class R2FleetsITests
         Assert.Equal($"then sails home to {Name(w, "tessaly")}", FleetSystem.ThenSays(w, f));
         w.Turn++; fs.Tick(w);
         Assert.Equal("tessaly", f.SystemId); Assert.False(f.Moving);
-        Assert.Contains(w.History, h => h.Text.Contains($"comes to {Name(w, "prime")} and turns for home"));
+        Assert.Contains(w.History, h => h.Text.Contains($"came to {Name(w, "prime")} and turned for home"));
 
         // patrol: to Midway, then between Midway and Tessaly, a season at each
         w = Rings(); fs = Fleets(); ctx = new CommandContext(w, TestContent.Rng());
@@ -215,7 +215,7 @@ public class R2FleetsITests
         Assert.Equal($"then patrols between {Name(w, "mid1")} and {Name(w, "tessaly")}, a season at each", FleetSystem.ThenSays(w, f));
         w.Turn++; fs.Tick(w);
         Assert.Equal("mid1|tessaly", f.Patrol);
-        Assert.Contains(w.History, h => h.Text.Contains($"begins its patrol between {Name(w, "mid1")} and {Name(w, "tessaly")}"));
+        Assert.Contains(w.History, h => h.Text.Contains($"began its patrol between {Name(w, "mid1")} and {Name(w, "tessaly")}"));
         Assert.Equal($"on patrol between {Name(w, "mid1")} and {Name(w, "tessaly")}", FleetSystem.PatrolSays(w, f));
         Assert.True(f.Jumps >= 2, $"it sailed its beat: {f.Jumps} jumps");
         // any new order to sail takes it off its beat
@@ -306,7 +306,7 @@ public class R2FleetsITests
         var relieve = new RelieveAdmiralCommand(me.Id, f.Id);
         Assert.Null(relieve.Refusal(ctx)); relieve.Execute(ctx);
         Assert.Equal("", f.AdmiralId);
-        Assert.Contains(w.History, h => h.Text.Contains($"{admiral.Name} lays down the command of {f.Name}"));
+        Assert.Contains(w.History, h => h.Text.Contains($"{admiral.Name} laid down the command of {f.Name}"));
         if (captain != null) Assert.Same(captain, FleetSystem.Commander(w, f));
         Assert.Equal("it has no admiral", relieve.Refusal(ctx));
     }

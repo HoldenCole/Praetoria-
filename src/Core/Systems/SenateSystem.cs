@@ -124,14 +124,14 @@ public sealed partial class SenateSystem
         if (confirm)
         {
             m.Throne = Confirmed; Apply(w, m, def, mine);
-            w.Log(lapsed ? $"The throne said nothing to the Senate's advice, and silence confirms it: {text}" : $"The throne confirms the Senate's advice: {text}");
+            w.Log(lapsed ? $"The throne said nothing to the Senate's advice, and silence confirmed it: {text}" : $"The throne confirmed the Senate's advice: {text}");
         }
         else
         {
             m.Throne = StruckDown; m.Passed = false;
             if (def.Rank) TitleLadder?.Refused(w, m);
             if (w.House(m.ProposerHouseId) is { } mover && Economy.HeadOf(w, mover) is { } mh && w.Protagonist is { } me && mh.Id != me.Id) RegardBook.Move(w, mh.Id, me.Id, -5, RegardBook.Vote, deed: $"Struck our {Counted.Lower(def.Name)} from the throne, year {w.Turn}.");
-            w.Log($"The throne strikes the Senate's advice: {text}");
+            w.Log($"The throne struck the Senate's advice: {text}");
         }
     }
 
@@ -901,7 +901,7 @@ public sealed partial class SenateSystem
             bool with = cast == wish;
             RegardBook.Move(w, ph.Id, chd.Id, with ? ObligeRegard : DefyRegard, RegardBook.Vote);
             w.WorldFlags.Add(with ? ObligedPatronFlag : DefiedPatronFlag);
-            w.Log(with ? $"{client.Name} votes as {patron.Name} wished. It is noted." : $"{client.Name} votes against the wishes of its patron, {patron.Name}. It is noted.");
+            w.Log(with ? $"{client.Name} voted as {patron.Name} wished. It was noted." : $"{client.Name} voted against the wishes of its patron, {patron.Name}. It was noted.");
         }
         // the rivals declare: the leaders of the benches first, then the rest by name. The order is fixed because a house leans with its
         // leader's vote when that is already cast; taken in the order the houses happen to be held, a house made after a save could vote
@@ -930,7 +930,7 @@ public sealed partial class SenateSystem
             if (!BribeComesOut(w, m, boughtId)) continue;
             m.Votes[boughtId] = 0; owed.Remove(boughtId); var payer = w.House(payerId); if (payer != null) LegitimacyBook.Move(w, payer, -BribeOutLegitimacy, LegitimacyBook.Scandal, "A bought vote came out on the floor");
             if (payerId == mine) VoteMarks.PurseOut(w, boughtId);   // the flag, a session long, and the head who took the purse
-            w.Log($"It comes out on the floor that {payer?.Name ?? "a house"} paid {w.House(boughtId)?.Name} for its vote. The vote is struck, and {payer?.Name} is thought the less of.");
+            w.Log($"It came out on the floor that {payer?.Name ?? "a house"} paid {w.House(boughtId)?.Name} for its vote. The vote was struck, and {payer?.Name} was thought the less of.");
         }
         RollCall(w, m, mine, owed, fromLean);   // the roll call's seats and marks, before the words given on it are judged and struck (C-04)
         WealthSystem.FavoursCalled(w, m, def, owed);   // a favour owed to the proposer is spent on this vote (docs/WEALTH.md "A gift that asks")
@@ -975,10 +975,10 @@ public sealed partial class SenateSystem
                 else if (censured.Id == mine) w.Tell("warn", $"Your house is under the Senate's censure until year {w.Turn + CensureYears}: for {Counted.Years(CensureYears)} it moves no motion{(w.IsImperium ? "" : " and may not stand for consul")}, your own bench keeps its distance from what you ask, and your oratory counts {CensureOratory} the less in the chamber.", "senate:chamber");
             }
             if (m.ProposerHouseId == mine && !(def.Office && !OfficeSystem.Holds(w, m.TargetId, m.OfficeId))) w.WorldFlags.Add("motion_passed_mine");   // no feast for a commission that lapsed (C-07)
-            w.Log(byChair ? $"The Senate is tied, {f} to {a}, and {casting?.Name}, presiding, gives the casting vote for it: {text}"
-                : m.Throne == Awaits ? $"The Senate advises it, {f} to {a}, and it waits on the throne's word: {text}"
-                : m.Throne == Confirmed && ImperialCourt.Monarch(w) is { } confirms ? $"The Senate advises it, {f} to {a}, and {ImperialCourt.StyledThen(w, confirms)} confirms it: {text}"
-                : $"The Senate carries it, {f} to {a}: {text}");
+            w.Log(byChair ? $"The Senate was tied, {f} to {a}, and {casting?.Name}, presiding, gave the casting vote for it: {text}"
+                : m.Throne == Awaits ? $"The Senate advised it, {f} to {a}, and it waited on the throne's word: {text}"
+                : m.Throne == Confirmed && ImperialCourt.Monarch(w) is { } confirms ? $"The Senate advised it, {f} to {a}, and {ImperialCourt.StyledThen(w, confirms)} confirmed it: {text}"
+                : $"The Senate carried it, {f} to {a}: {text}");
             if (m.Throne == Awaits && mine != null) w.Tell("info", $"The Senate advises {Counted.Lower(Counted.The(def.Name))}, {f} to {a}: it waits on your word, to confirm it or strike it. Left alone, silence confirms it at the next count.", "senate:chamber");
         }
         else
@@ -994,7 +994,7 @@ public sealed partial class SenateSystem
                 if (def.Interest == "emergency") EmergencySystem.GrantVoted(w, spared, w.House(m.ProposerHouseId), _offices, passed: false);
                 if (def.Interest == "for_life") EmergencySystem.ForLifeVoted(w, spared, passed: false);
             }
-            w.Log(m.Throne == StruckDown && ImperialCourt.Monarch(w) is { } strikes ? $"The Senate advises it, {f} to {a}, but {ImperialCourt.StyledThen(w, strikes)} strikes it: {text}" : $"The Senate throws it out, {a} to {f}: {text}");
+            w.Log(m.Throne == StruckDown && ImperialCourt.Monarch(w) is { } strikes ? $"The Senate advised it, {f} to {a}, but {ImperialCourt.StyledThen(w, strikes)} struck it: {text}" : $"The Senate threw it out, {a} to {f}: {text}");
             if (m.Throne == StruckDown && mine != null && m.ProposerHouseId == mine && ImperialCourt.Monarch(w) is { } struck) w.Tell("warn", $"The Senate advised your {Counted.Lower(def.Name)}, {f} to {a}, but {ImperialCourt.StyledThen(w, struck)} struck it from the throne.", "senate:chamber", struck.Id);
         }
         if (def.Interest == "foreign_peace") SenatePeace.Counted(w, m);   // the mover who spoke against it pays, or is heard
@@ -1059,7 +1059,7 @@ public sealed partial class SenateSystem
             var want = WantedBy(w, e.Id); if (want == null) continue;
             w.WorldCounters["petition_cd:" + e.Id] = w.Turn + PetitionCooldown;
             var m = Add(w, EstatePrefix + e.Id, "petition", "", lawId: want.Value.law.Id, lawOption: want.Value.option.Id);
-            w.Log($"{e.Name} are hostile in {Counted.Houses(hostile)} of the Reach, and have come to the Senate's door.");
+            w.Log($"{e.Name} were hostile in {Counted.Houses(hostile)} of the Reach, and had come to the Senate's door.");
             return;
         }
     }
@@ -1132,7 +1132,7 @@ public sealed partial class SenateSystem
         {
             var who = OfficeSystem.Candidate(w, office, target.Id);
             if (who != null) OfficeSystem.Grant(w, office, target.Id, who);
-            else w.Log($"The commission to {target.Name} lapses: no one of the house has the rank for the {office.Name}.");
+            else w.Log($"The commission to {target.Name} lapsed: no one of the house had the rank for the {office.Name}.");
         }
         if (def.Law && Policies.Law(m.LawId) is { } law && law.Option(m.LawOption) is { } opt)
         {
@@ -1142,8 +1142,8 @@ public sealed partial class SenateSystem
             // a choice that is the want of a thing is said so: "the Reach no longer keeps a common levy", not "the levy of the Reach is now
             // no common levy" (docs/PERSONA_PLAYTEST.md, round 1, A-09)
             w.Log(opt.Name.StartsWith("No ", StringComparison.Ordinal) && !opt.Name.StartsWith("No more", StringComparison.Ordinal)
-                ? $"An Act of the Senate: the Reach no longer keeps {Counted.A(Counted.Lower(opt.Name[3..]))}."
-                : $"An Act of the Senate on {Counted.Lower(law.Name)} is in force: {Counted.Lower(opt.Name)}{ThroughoutAfter(opt.Name)}.");   // the option a name, not a thing the law "is now" (QA, the Senate window)
+                ? $"An Act of the Senate: the Reach no longer kept {Counted.A(Counted.Lower(opt.Name[3..]))}."
+                : $"An Act of the Senate on {Counted.Lower(law.Name)} was in force: {Counted.Lower(opt.Name)}{ThroughoutAfter(opt.Name)}.");   // the option a name, not a thing the law "is now" (QA, the Senate window)
         }
         if (def.Interest == LiftKind && target != null)   // the embargo lifted by the Senate's vote (C-27)
         {
@@ -1194,7 +1194,7 @@ public sealed partial class SenateSystem
             if (PolitySystem.StirredAgainst(w, h.Id) is { Legitimacy: > 20 } talkedOf && talkedOf.Id != h.Id && _motions.Def("censure") != null && !Stale(w, h.Id, "censure", talkedOf.Id) && MayCensure(w, h.Id, talkedOf.Id))
             {
                 Add(w, h.Id, "censure", talkedOf.Id); w.WorldCounters["censures_stirred"] = w.Counter("censures_stirred") + 1;
-                w.Log($"{h.Name} moves a censure of {talkedOf.Name}. It has heard a great deal about that house lately, and has believed it."); return;
+                w.Log($"{h.Name} moved a censure of {talkedOf.Name}. It had heard a great deal about that house lately, and had believed it."); return;
             }
             if (_motions.Def("foreign_peace") != null && WantedPeace(w, h) is { } quiet && !Stale(w, h.Id, "foreign_peace", quiet)) { Add(w, h.Id, "foreign_peace", quiet); w.WorldCounters["foreign_peace_moved"] = w.Counter("foreign_peace_moved") + 1; return; }
             if (_motions.Def("foreign_war") != null && WantedWar(w, h) is { } nation && !Stale(w, h.Id, "foreign_war", nation)) { Add(w, h.Id, "foreign_war", nation); w.WorldCounters["foreign_war_moved:" + nation] = w.Counter("foreign_war_moved:" + nation) + 1; return; }
@@ -1357,7 +1357,7 @@ public sealed partial class SenateSystem
         var m = new Motion { Id = $"motion_{n}", Kind = kind, ProposerHouseId = proposerHouseId, TargetId = targetId, OfficeId = officeId, LawId = lawId, LawOption = lawOption, TitleId = titleId, ProposedTurn = w.Turn };
         if (Censured(w, proposerHouseId)) w.WorldCounters[CensuredMovedKey] = w.Counter(CensuredMovedKey) + 1;   // never: every road to the docket asks MayPropose (round 3); the soak counts it
         w.Motions.Add(m);
-        w.Log($"Before the Senate: {Describe(w, m)} The vote is next session.");
+        w.Log($"Before the Senate: {Describe(w, m)} The vote was next session.");
         if (kind == "foreign_peace") SenatePeace.Moved(w, Nations, m);   // the house that moved the war is asked before the vote (docs/BEYOND.md)
         // a motion that strikes at the player's house is news the day it is moved, with how it stands, so the year's brief and its toasts say
         // it (the playtest of 2026-12, C16: a recall of the house's general, moved by its sworn enemy, carried with no word of it the year before);

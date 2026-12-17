@@ -84,7 +84,7 @@ public class ActTests
         Assert.Equal(20, PolicySystem.ReachOpinion(w, Content.Policies, "merchants"));
         Assert.Equal(10, PolicySystem.ReachCounts(20));   // the Reach's law counts at half in what an estate thinks of a house
         Assert.True(PolicySystem.LawOpinion(w, Content.Policies, "corwin", "merchants") >= 10);
-        Assert.Contains(w.History, h => h.Text == "An Act of the Senate on the trade charter is in force: open lanes, throughout the Reach.");   // the option a name, not a thing the law "is now" (QA, the Senate window)
+        Assert.Contains(w.History, h => h.Text == "An Act of the Senate on the trade charter was in force: open lanes, throughout the Reach.");   // the option a name, not a thing the law "was now" (QA, the Senate window)
         Assert.StartsWith("the Senate settled that lately", new ProposeMotionCommand("self", "act", "", senate, lawId: "trade_charter", optionId: "protected").Refusal(ctx));
         // the Senate holder's laws survive a save round-trip
         var back = SaveSystem.Deserialize(SaveSystem.Serialize(w));

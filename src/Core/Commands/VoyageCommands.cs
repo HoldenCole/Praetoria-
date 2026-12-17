@@ -36,7 +36,7 @@ public sealed class SendVoyageCommand : ICommand
     {
         var w = ctx.World; var house = w.House(w.Char(ActorId)!.HouseId)!;
         house.Treasury.Credits -= Credits; house.Treasury.Helium3 -= Fuel; w.WorldCounters[Key(house.Id)] = w.Turn + 1;
-        w.Log($"{house.Name} sends an expedition beyond the Reach.");
+        w.Log($"{house.Name} sent an expedition beyond the Reach.");
     }
 
     /// <summary>What comes home this year: "find", "client" or "charts", by a hash of the house and the year it sailed.</summary>

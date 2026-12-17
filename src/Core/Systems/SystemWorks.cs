@@ -327,7 +327,7 @@ public static class SystemWorks
         house.Treasury.Materials += scrap;
         if (s.legitimacy > 0) LegitimacyBook.Move(w, house, -s.legitimacy, LegitimacyBook.Works, "A work pulled down");
         w.WorldCounters[PulledDownCounter] = w.Counter(PulledDownCounter) + 1;
-        w.Log($"{house.Name} pulls down {s.name} {s.where}{(scrap > 0 ? $": {scrap} materials come back from the breakers" : "")}.");
+        w.Log($"{house.Name} pulled down {s.name} {s.where}{(scrap > 0 ? $": {scrap} materials came back from the breakers" : "")}.");
     }
 
     /// <summary>The level is built: the building stands one higher.</summary>
@@ -413,7 +413,7 @@ public static class SystemWorks
         w.WorldCounters[BuiltCounter] = w.Counter(BuiltCounter) + 1; bool wonder = def.IsMegastructure;
         if (wonder) { w.WorldCounters[WondersCounter] = w.Counter(WondersCounter) + 1; w.WorldCounters["megastructures"] = w.Counter("megastructures") + 1; }   // (the old counter and flag: an event and the epilogue read them)
         if (house.Id == w.Protagonist?.HouseId) { w.WorldFlags.Add(BuiltFlag); if (wonder) { w.WorldFlags.Add(WonderFlag); w.WorldFlags.Add("megastructure_raised"); w.WorldCounters[Presentation.Epilogue.GreatWorksKey] = w.Counter(Presentation.Epilogue.GreatWorksKey) + 1; } }
-        if (wonder) w.Log($"{def.Name} stands {Where(b)} in the {sys.Name.Replace("The ", "")} system: the work of {house.Name}.{(def.Limit == WorkDef.PerGalaxy ? " There will not be another." : "")}");
+        if (wonder) w.Log($"{def.Name} stood {Where(b)} in the {sys.Name.Replace("The ", "")} system: the work of {house.Name}.{(def.Limit == WorkDef.PerGalaxy ? " There would not be another." : "")}");
         if (wonder) MapMarks.Add(w, MapMarks.Work, systemId, MapMarks.Sometime(w, systemId), house.Id, "", $"{def.Name} stands {Where(b)}: the work of {house.Name}");   // for the map's playback of the year (docs/GALAXY.md)
         return work;
     }
@@ -559,7 +559,7 @@ public static class SystemWorks
         var h = new Holding { Id = id, OwnerId = house.Id, Name = $"{bare} Colony", Specialization = spec, SystemId = systemId, Population = cat.Colony.Population, Culture = house.Culture, GovernorId = Economy.HeadOf(w, house)?.Id ?? "", Prosperity = 40 };
         w.Holdings[id] = h; w.HoldingsChanged(); w.Development[systemId] = Math.Min(cat.Rules.DevSeed, DevelopmentCeiling(w, cat, systemId));
         w.WorldCounters[ColoniesCounter] = w.Counter(ColoniesCounter) + 1; if (house.Id == w.Protagonist?.HouseId) w.WorldFlags.Add(ColonyFlag);
-        w.Log($"{house.Name} plants a colony at {sys.Name}: a world nobody held is held.");
+        w.Log($"{house.Name} planted a colony at {sys.Name}: a world nobody held was held.");
         MapMarks.Add(w, MapMarks.Colony, systemId, MapMarks.Sometime(w, systemId), house.Id, "", $"{house.Name} plants a colony at {sys.Name}");
         return h;
     }

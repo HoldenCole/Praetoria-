@@ -69,7 +69,7 @@ public static class Subsidy
         FleetSystem.RefreshWarFlags(w);
         if (Economy.HeadOf(w, ally) is { } head) RegardBook.Move(w, head.Id, me.Id, Thanks, RegardBook.Gift, "", $"You paid {ally.Name} {Money.Credits(price)} to make war on {enemy.Name}, in year {w.Turn}.");
         if (Economy.HeadOf(w, enemy) is { } foe) RegardBook.Move(w, foe.Id, me.Id, Foe, RegardBook.War, "", $"You paid {ally.Name} to make war on {enemy.Name}, in year {w.Turn}.");
-        w.Log($"{ally.Name} makes war on {enemy.Name}, paid by {mine.Name}.");
+        w.Log($"{ally.Name} made war on {enemy.Name}, paid by {mine.Name}.");
         w.Tell("good", $"{ally.Name} takes your {Money.Credits(price)} and makes war on {enemy.Name}, for you, with {Counted.Hulls(FleetSystem.StrengthOf(w, ally.Id))} to its {FleetSystem.StrengthOf(w, enemy.Id)}", "military", ally.Id);
         HousePacts.Attacked(w, ally.Id, enemy.Id);   // the enemy's pact, if it has one, is called against the house that took the gold
     }

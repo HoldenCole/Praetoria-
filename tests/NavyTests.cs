@@ -65,7 +65,7 @@ public class NavyTests
         // nor captain of two fleets: named to a second, the officer leaves the first
         Assert.True(ex.TryExecute(new AppointCaptainCommand("self", "second", "lt"), ctx));
         Assert.Equal("", f.CaptainId); Assert.Equal("lt", second.CaptainId);
-        Assert.Contains(w.History, h => h.Text == "Officer lt is made captain of The second, and leaves The first without one.");
+        Assert.Contains(w.History, h => h.Text == "Officer lt was made captain of The second, and left The first without one.");
         // a captain given a flag leaves the captaincy
         Assert.True(ex.TryExecute(new AssignAdmiralCommand("self", "first", "lt"), ctx));
         Assert.Equal("lt", f.AdmiralId); Assert.Equal("", second.CaptainId);
@@ -128,7 +128,7 @@ public class NavyTests
         Assert.Contains(battle.Notes, n => n.Contains("led by Officer cap (its captain, tactics 1)"));
         Assert.Equal(2, cap.Skill("tactics"));                                        // the weaker of the two crafts first, as for an admiral
         Assert.Contains(cap.Life!.Deeds, d => d.Kind == "victory" && d.Text == "Won a battle as captain, in command of The first.");
-        Assert.Contains(w.History, h => h.Text == "Officer cap has learned something of tactics from the victory.");
+        Assert.Contains(w.History, h => h.Text == "Officer cap had learned something of tactics from the victory.");
     }
 
     [Fact]
@@ -144,7 +144,7 @@ public class NavyTests
         Assert.Equal("corwin", Assert.Single(w.Battles).WinnerId); Assert.False(adm.Alive); Assert.True(w.Fleets.ContainsKey("first"));
         Assert.Same(cap, FleetSystem.Commander(w, mine)); Assert.Equal(1.1, FleetSystem.AdmiralFactor(w, mine), 6);
         Assert.Contains(w.NewsNow(), n => n.Tone == "warn" && n.Target == "military:deck" && n.SubjectId == "first" && n.Text.StartsWith("Officer cap, captain of The first, has the command: Officer adm is dead."));
-        Assert.Contains(w.History, h => h.Text == "Officer cap, captain of The first, has the command: Officer adm is dead.");
+        Assert.Contains(w.History, h => h.Text == "Officer cap, captain of The first, had the command: Officer adm was dead.");
         // and the line on the fleet's card says who commands
         FleetSystem.RefreshAdmiralFlags(w); Assert.Contains("It has no admiral: its captain, Officer cap, commands.", fs.Stands(w, mine));
     }
@@ -193,7 +193,7 @@ public class NavyTests
         Assert.False(w.Fleets.ContainsKey("from")); Assert.Equal(5, into.Strength);
         Assert.Equal("keeps", into.AdmiralId);                       // the receiving fleet's admiral, not the folded one's
         Assert.Equal("cap", into.CaptainId);                         // it had no captain, and takes the other's
-        Assert.Contains(w.History, h => h.Text == "The from is folded into The into (5 hulls); Officer keeps commands it.");
+        Assert.Contains(w.History, h => h.Text == "The from was folded into The into (5 hulls); Officer keeps commanded it.");
 
         // the screen: the option on a fleet's card reads "Fold <other> into <this>", names who commands afterwards, and the button
         // runs that fold and not the opposite one (it used to fold this fleet into the other, keeping the other admiral)

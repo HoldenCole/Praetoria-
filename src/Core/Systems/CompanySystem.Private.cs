@@ -107,7 +107,7 @@ public sealed partial class CompanySystem
             if (to is { Alive: true }) { string k = Company.PersonKey(to.Id); co.Holders[k] = co.HeldBy(k) + n - remembered; }
             else co.Holders[Company.Public] = co.HeldBy(Company.Public) + n - remembered;
             Count(w, PrivateLeftKey, n);
-            if (dead.HouseId == w.Protagonist?.HouseId) w.Log($"{dead.Name}'s {Counted.Of(n, "share")} of {co.Name} {(n == 1 ? "goes" : "go")} to {(to is { Alive: true } ? to.Name : "the float")}{(remembered > 0 ? $", {remembered} of them to {legatee!.Name}" : "")}.");
+            if (dead.HouseId == w.Protagonist?.HouseId) w.Log($"{dead.Name}'s {Counted.Of(n, "share")} of {co.Name} went to {(to is { Alive: true } ? to.Name : "the float")}{(remembered > 0 ? $", {remembered} of them to {legatee!.Name}" : "")}.");
         }
     }
 
@@ -165,7 +165,7 @@ public sealed partial class CompanySystem
             c.LastSpend = $"Bought {buy} share{(buy == 1 ? "" : "s")} of {pick.Name}."; c.Flags.Add(InvestedChar); w.WorldFlags.Add(KinInvestedFlag);
             // the chronicle says when they buy into a company; more of one they hold already is on their card, not in the chronicle
             // year on year (docs/PERSONA_PLAYTEST.md, wish 7)
-            if (!had) w.Log($"{c.Name} buys {buy} share{(buy == 1 ? "" : "s")} of {pick.Name} with {Pronoun.His(c)} own money.");
+            if (!had) w.Log($"{c.Name} bought {buy} share{(buy == 1 ? "" : "s")} of {pick.Name} with {Pronoun.His(c)} own money.");
         }
     }
 }

@@ -66,7 +66,7 @@ public static class ProjectSystem
     {
         var due = NextInstalment(p); if (!Pay(w, p, due)) return;
         p.Stalled = false; p.TurnsLeft = Math.Max(1, p.TurnsLeft - 1);
-        w.Log($"The instalment that was missed on {p.Name} is paid ({Presentation.CourtProjection.Bundle(due)}). The work goes on: {Counted.Years(p.TurnsLeft)} to go.");
+        w.Log($"The instalment that was missed on {p.Name} was paid ({Presentation.CourtProjection.Bundle(due)}). The work went on: {Counted.Years(p.TurnsLeft)} to go.");
     }
 
     /// <summary>A stalled site starts again by itself once its house has the money (docs/QOL_PLAYTEST.md 18): as the head ends the year,
@@ -307,7 +307,7 @@ public static class ProjectSystem
                 break;
         }
         w.WorldCounters["projects_done"] = w.Counter("projects_done") + 1;
-        if (p.TurnsTotal > 1) w.Log($"{house.Name} completes {p.Name} after {Counted.Years(w.Turn - p.Started)}.");
+        if (p.TurnsTotal > 1) w.Log($"{house.Name} completed {p.Name} after {Counted.Years(w.Turn - p.Started)}.");
     }
 
     /// <summary>Is something of this kind already being built on this site?</summary>

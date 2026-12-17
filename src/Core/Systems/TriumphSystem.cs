@@ -85,7 +85,7 @@ public static class TriumphSystem
     {
         foreach (var old in w.TriumphVotes.Where(t => !t.Done && t.Choice.Length == 0 && t.CharacterId == g.Id)) { old.Choice = Void; old.Done = true; }
         w.TriumphVotes.Add(new TriumphVote { CharacterId = g.Id, Name = g.Name, HouseId = house.Id, ProposerHouseId = proposer?.Id ?? "", Turn = w.Turn });
-        w.Log($"The Senate votes {g.Name} of {house.Name} a triumph. It is had at the gate: {g.Name} must come home and lay the command down for a year to have it, or let it go and keep the fleet.");
+        w.Log($"The Senate voted {g.Name} of {house.Name} a triumph. It was had at the gate: {g.Name} had to come home and lay the command down for a year to have it, or let it go and keep the fleet.");
         if (g.Id == w.ProtagonistId)
             w.Tell("good", $"The Senate has voted you a triumph. It is had at the gate: come home and lay your command down until the end of year {w.Turn + HomeYears} to have it, or decline it and keep the fleet. Answer it this year, or it is taken as declined.", "military", g.Id);
         Prune(w);
@@ -128,7 +128,7 @@ public static class TriumphSystem
         string bar = CaesarSystem.BarredKey(g.Id); w.WorldCounters[bar] = Math.Max(w.Counter(bar), t.HomeUntil + 1);   // no other command while home
         g.Flags.Add(HomeChar); Count(w, HadKey);
         string names = laid.Count == 0 ? "" : $" {string.Join(" and ", laid.Select(f => f.Name))} {(laid.Count == 1 ? "waits" : "wait")} for {g.Name} until the end of year {t.HomeUntil}.";
-        w.Log($"{g.Name} of {house.Name} comes home and lays the command down to have the triumph.{names}");
+        w.Log($"{g.Name} of {house.Name} came home and laid the command down to have the triumph.{names}");
         TellOwner(w, g, laid, $"to have the triumph the Senate voted, until the end of year {t.HomeUntil}");
         if (house.Id == mine && g.Id != w.ProtagonistId)
             w.Tell("good", $"{g.Name} comes home for the triumph the Senate voted{(why.Length > 0 ? " (" + why + ")" : "")}, and lays the command down until the end of year {t.HomeUntil}.", "military", g.Id);
@@ -153,8 +153,8 @@ public static class TriumphSystem
         Count(w, choice == Lapsed ? LapsedKey : DeclinedKey);
         if (g is { Alive: true }) LifeSystem.Note(w, g, "triumph_declined", choice == Lapsed ? "Was voted a triumph by the Senate, and did not come home to have it." : "Was voted a triumph by the Senate, and declined it to keep the command.");
         if (t.HouseId == mine) Mark(w, t.CharacterId == w.ProtagonistId ? DeclinedFlag : KinDeclinedFlag);
-        w.Log(choice == Lapsed ? $"{t.Name} of {house} did not come home for the triumph the Senate voted, and it lapses."
-            : $"{t.Name} of {house} declines the triumph the Senate voted, and stays with the fleet{(why.Length > 0 ? ": " + why : "")}.");
+        w.Log(choice == Lapsed ? $"{t.Name} of {house} did not come home for the triumph the Senate voted, and it lapsed."
+            : $"{t.Name} of {house} declined the triumph the Senate voted, and stayed with the fleet{(why.Length > 0 ? ": " + why : "")}.");
         if (t.HouseId == mine && t.CharacterId != w.ProtagonistId)
             w.Tell("info", $"{t.Name} declines the triumph the Senate voted, and keeps the fleet{(why.Length > 0 ? ": " + why : "")}.", "military", t.CharacterId);
     }
@@ -182,7 +182,7 @@ public static class TriumphSystem
     private static void VoidUnderRecall(World w, TriumphVote t, Character g)
     {
         t.Choice = Void; t.Why = "recalled"; t.Done = true; Count(w, UnderRecallKey);
-        w.Log($"The Senate has recalled {g.Name} of {Nm(w, t.HouseId)}, and the triumph it voted is void: one under recall comes home at the Senate's order.");
+        w.Log($"The Senate had recalled {g.Name} of {Nm(w, t.HouseId)}, and the triumph it voted was void: one under recall came home at the Senate's order.");
         if (t.HouseId == w.Protagonist?.HouseId)
             w.Tell("warn", $"The Senate has recalled {(g.Id == w.ProtagonistId ? "you" : g.Name)}, and the triumph it voted is void: one under recall comes home at its order, not to a triumph.", "military", g.Id);
     }
@@ -220,10 +220,10 @@ public static class TriumphSystem
         }
         FleetSystem.RefreshAdmiralFlags(w);
         t.Ended = back.Count > 0 ? TakenUp : not.FirstOrDefault() ?? "there was no command to take up";
-        if (t.Choice == Stand) { Count(w, back.Count > 0 ? StoodTakenUpKey : StoodNotTakenUpKey); if (back.Count > 0 && g != null) w.Log($"The count is past: {g.Name} takes up the command of {string.Join(" and ", back)} again."); return; }
+        if (t.Choice == Stand) { Count(w, back.Count > 0 ? StoodTakenUpKey : StoodNotTakenUpKey); if (back.Count > 0 && g != null) w.Log($"The count was past: {g.Name} took up the command of {string.Join(" and ", back)} again."); return; }
         Count(w, back.Count > 0 ? TakenUpKey : NotTakenUpKey);
         if (g is not { Alive: true }) return;
-        w.Log(back.Count > 0 ? $"The year is out: {g.Name} takes up the command of {string.Join(" and ", back)} again." : $"The year is out, and {g.Name} has no command to take up: {t.Ended}.");
+        w.Log(back.Count > 0 ? $"The year was out: {g.Name} took up the command of {string.Join(" and ", back)} again." : $"The year was out, and {g.Name} had no command to take up: {t.Ended}.");
         if (t.HouseId == mine)
         {
             if (back.Count > 0) Mark(w, TakenUpFlag);
@@ -414,7 +414,7 @@ public static class TriumphSystem
                 FleetSystem.RefreshAdmiralFlags(w);
                 w.TriumphVotes.Add(new TriumphVote { CharacterId = p.Id, Name = p.Name, HouseId = h.Id, Turn = w.Turn, Choice = Stand, Why = "came home to stand for office", HomeSince = w.Turn, HomeUntil = w.Turn + 1, FleetIds = laid.Select(f => f.Id).ToList() });
                 w.WorldCounters[StandingKey(p.Id)] = w.Turn + 2; Count(w, CameHomeKey);
-                if (laid.Count > 0) w.Log($"{p.Name} of {h.Name} lays down the command of {string.Join(" and ", laid.Select(f => f.Name))} and comes home to stand for office.");
+                if (laid.Count > 0) w.Log($"{p.Name} of {h.Name} laid down the command of {string.Join(" and ", laid.Select(f => f.Name))} and came home to stand for office.");
                 TellOwner(w, p, laid, $"to come home and stand for office, until the count at the end of year {w.Turn + 1} is past");
             }
     }

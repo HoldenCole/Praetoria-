@@ -303,11 +303,11 @@ public sealed class HouseTradeSystem
         if (Levy(w, seller, credits) is > 0 and var levy && RegionSystem.CapitalHolder(w) is { } chair)   // the Navigation Act's levy, out of what the seller is paid
         {
             seller.Treasury.AddCoin(-(int)levy); chair.Treasury.AddCoin((int)levy); Count(w, LevyKey, (int)levy);   // in single credits: a tenth of 1,500 is 150, not 200
-            if (seller.Id == w.Protagonist?.HouseId || buyer.Id == w.Protagonist?.HouseId) w.Log($"{chair.Name}, which holds the capital, takes {Money.Coin(levy)} of the sale: the levy {SenateActs.LawName(w, SenateActs.TradeLevyPct)} lays on what one house sells another.");
+            if (seller.Id == w.Protagonist?.HouseId || buyer.Id == w.Protagonist?.HouseId) w.Log($"{chair.Name}, which held the capital, took {Money.Coin(levy)} of the sale: the levy {SenateActs.LawName(w, SenateActs.TradeLevyPct)} laid on what one house sold another.");
         }
         Count(w, SoldKey(w.Turn, seller.Id, good), units); Count(w, TradesKey); Remember(w, BoughtKind, buyer.Id, seller.Id, credits, good, units); Warm(w, seller, buyer);
         string? mine = w.Protagonist?.HouseId;
-        if (seller.Id == mine || buyer.Id == mine) w.Log($"{buyer.Name} buys {Of(units, good)} out of the store of {seller.Name} for {Money.Exact(credits)} credits.");
+        if (seller.Id == mine || buyer.Id == mine) w.Log($"{buyer.Name} bought {Of(units, good)} out of the store of {seller.Name} for {Money.Exact(credits)} credits.");
     }
     /// <summary>A fair bargain: each head thinks a little better of the other, once a year between any two houses. The
     /// player's own head thinks what the player pleases.</summary>
@@ -418,7 +418,7 @@ public sealed class HouseTradeSystem
         w.TradeDeals.Remove(d); var other = w.House(d.SellerId == by.Id ? d.BuyerId : d.SellerId); if (other == null) return;
         Think(w, other, by, -BrokenRegard); Count(w, BrokenKey); Remember(w, BrokenKind, by.Id, other.Id, YearCost(d.UnitCredits, d.Units), d.Good, d.Units);
         string? mine = w.Protagonist?.HouseId; string label = Resource.Label(d.Good);
-        if (by.Id == mine || other.Id == mine) w.Log($"{by.Name} ends its standing deal in {label} with {other.Name} before its term.");
+        if (by.Id == mine || other.Id == mine) w.Log($"{by.Name} ended its standing deal in {label} with {other.Name} before its term.");
         if (other.Id == mine)
             w.Tell("warn", $"{Economy.HeadOf(w, by)?.Name ?? "The head"} of {by.Name} has ended the standing deal in {label} before its term: {(d.SellerId == by.Id ? "it can no longer spare what it promised" : "it will take no more")}. It was {d.Units} a year until year {d.Until}.", "houses", by.Id);
     }
@@ -515,7 +515,7 @@ public sealed class HouseTradeSystem
     {
         w.TradeDeals.Remove(d); Think(w, wronged, at, -DefaultRegard); Count(w, DefaultedKey); Remember(w, DefaultKind, at.Id, wronged.Id, YearCost(d.UnitCredits, d.Units), d.Good, d.Short);
         string? mine = w.Protagonist?.HouseId; string label = Resource.Label(d.Good); bool buyer = d.BuyerId == at.Id;
-        if (at.Id == mine || wronged.Id == mine) w.Log($"The standing deal in {label} between {w.House(d.SellerId)?.Name} and {w.House(d.BuyerId)?.Name} has failed {Counted.Years(FailYears)} running, and is at an end.");
+        if (at.Id == mine || wronged.Id == mine) w.Log($"The standing deal in {label} between {w.House(d.SellerId)?.Name} and {w.House(d.BuyerId)?.Name} had failed {Counted.Years(FailYears)} running, and was at an end.");
         if (wronged.Id == mine)
             w.Tell("warn", $"{at.Name} has {(buyer ? "not paid for" : "not sent")} the {label} of your standing deal {Counted.Years(FailYears)} running. The deal is at an end.", "houses", at.Id);
         else if (at.Id == mine)

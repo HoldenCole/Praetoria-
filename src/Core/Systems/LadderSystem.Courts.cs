@@ -206,14 +206,14 @@ public static partial class LadderSystem
             if (theirs && election) w.Tell("warn", $"{who.Name} is convicted of buying the election: no office for {Counted.Years(BarYears)}, the house pays {pays}, and it is talked of", "senate:ladder");
             else if (theirs) Mark(w, who.Id == mine!.Id ? ExposedFlag : KinExposedFlag);
             w.WorldCounters["convictions"] = w.Counter("convictions") + 1;
-            w.Log($"{charges} {judge.Name}, praetor, finds it proved. {who.Name} may not stand for {BarYears} years, and {accused?.Name} pays {pays}."
-                + (lost != null ? $" {who.Name} loses the seat of {lost} {Pronoun.He(who)} {(fresh ? "had just been elected to" : "held")}." : ""));
+            w.Log($"{charges} {judge.Name}, praetor, found it proved. {who.Name} may not stand for {BarYears} years, and {accused?.Name} paid {pays}."
+                + (lost != null ? $" {who.Name} lost the seat of {lost} {Pronoun.He(who)} {(fresh ? "had just been elected to" : "held")}." : ""));
         }
         else
         {
             LegitimacyBook.Move(w, accuser, -1, LegitimacyBook.Courts, "A prosecution lost"); Shift(w, accused, accuser, -LetGoRegard, RegardBook.Suit); if (bent) MoveTrust(w, -1);
             if (ours) Mark(w, ProsecutionLostFlag); if (theirs) Mark(w, KinAcquittedFlag);
-            w.Log($"{charges} {judge.Name}, praetor, lets {who.Name} go{(bent ? ", and it is understood why" : "")}.");
+            w.Log($"{charges} {judge.Name}, praetor, let {who.Name} go{(bent ? ", and it was understood why" : "")}.");
         }
         ChargeSystem.Heard(w, held, who, accuser, guilty);   // a charge against the powerful: what an acquittal costs, and what a conviction asks of one who commands
         return guilty;
@@ -253,17 +253,17 @@ public static partial class LadderSystem
         if (!WouldTake(w, head, praetor))
         {
             RegardBook.Move(w, praetor.Id, head.Id, -((honest ? 20 : 5)), RegardBook.Suit);
-            if (!honest) { w.Log($"{praetor.Name}, praetor, does not take what {head.Name} offers, and says nothing of it."); return false; }
+            if (!honest) { w.Log($"{praetor.Name}, praetor, did not take what {head.Name} offered, and said nothing of it."); return false; }
             // the upright say so, in open court
             LegitimacyBook.Move(w, house, -BribeLegitimacy + 1, LegitimacyBook.Scandal, "An offer to a praetor, told in open court"); w.WorldCounters[ScandalKey(house.Id)] = w.Turn; MoveTrust(w, 2);
             if (ours) Mark(w, BribeRefusedFlag);
-            w.Log($"{praetor.Name}, praetor, says in open court what {head.Name} of {house.Name} offered. Nothing was taken. Everything was heard."); return false;
+            w.Log($"{praetor.Name}, praetor, said in open court what {head.Name} of {house.Name} offered. Nothing was taken. Everything was heard."); return false;
         }
         if (ours) head.Purse -= BribeCredits; else house.Treasury.Credits -= BribeCredits;
         if (w.House(praetor.HouseId) is { } theirs) { theirs.Treasury.Credits += BribeCredits; Presentation.TurnStages.Note(w, theirs, $"What {house.Name} paid {praetor.Name}, praetor, to come to an understanding", BribeCredits); }
         w.WorldFlags.Add(BoughtFlag(praetor.Id, house.Id)); w.WorldCounters["praetors_bought"] = w.Counter("praetors_bought") + 1;
         w.OfficeRecord.Add(new OfficeDeed { Id = $"deed_bribe_{w.Turn}_{praetor.Id}", CharacterId = head.Id, HouseId = house.Id, RungId = Praetor, Turn = w.Turn, What = Bribed, AgainstId = "", Answered = false });
-        w.Log($"{head.Name} and {praetor.Name}, praetor, come to an understanding. Nothing is written down."); return true;
+        w.Log($"{head.Name} and {praetor.Name}, praetor, come to an understanding. Nothing was written down."); return true;
     }
     /// <summary>A bought ruling comes out: the buyer falls with the praetor.</summary>
     private static void BribeOut(World w, string buyerId, Character praetor)
@@ -272,7 +272,7 @@ public static partial class LadderSystem
         LegitimacyBook.Move(w, buyer, -BribeLegitimacy, LegitimacyBook.Scandal, "A bought ruling came out"); w.WorldCounters[ScandalKey(buyer.Id)] = w.Turn; MoveTrust(w, -2);
         foreach (var d in w.OfficeRecord.Where(d => d.What == Bribed && d.HouseId == buyerId)) d.Answered = true;
         if (buyer.Id == w.Protagonist?.HouseId) Mark(w, BribeOutFlag);
-        w.Log($"It comes out whose money {praetor.Name} had taken: {buyer.Name}'s. The house is thought the less of, and its people will find it harder at the count.");
+        w.Log($"It came out whose money {praetor.Name} had taken: {buyer.Name}'s. The house was thought the less of, and its people would find it harder at the count.");
     }
 
     // ---------------- the year ----------------

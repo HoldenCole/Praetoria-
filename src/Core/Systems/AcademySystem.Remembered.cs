@@ -75,6 +75,6 @@ public sealed partial class AcademySystem
             RegardBook.Move(w, c.Id, p.Id, d, RegardBook.Academy);
         }
         w.WorldCounters[LaurelsKey] = Laurels(p);
-        if (captain) w.Log($"The year will say for the rest of its life that it was {p.Name}'s. {p.Name} is commissioned a rung above the rest of it.");
+        if (captain) w.Log($"The year would say for the rest of its life that it was {p.Name}'s. {p.Name} was commissioned a rung above the rest of it.");
     }
 }

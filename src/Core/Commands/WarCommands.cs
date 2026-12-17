@@ -131,7 +131,7 @@ public sealed class SueForPeaceCommand : ICommand
         if (_targetHouseId == w.Protagonist?.HouseId)
         {
             actor.Flags.Add(FleetSystem.SuingForPeaceFlag);                                        // the player decides
-            w.Log($"{actor.Name} of {w.House(actor.HouseId)?.Name ?? actor.HouseId} sues for peace.");
+            w.Log($"{actor.Name} of {w.House(actor.HouseId)?.Name ?? actor.HouseId} sued for peace.");
             return;
         }
         var fleets = new FleetSystem(_rules);
@@ -151,7 +151,7 @@ public sealed class SueForPeaceCommand : ICommand
         {
             w.House(actor.HouseId)!.Treasury.Add(Resource.Credits, -tribute);
             w.House(_targetHouseId)!.Treasury.Add(Resource.Credits, tribute);
-            w.Log($"{w.House(actor.HouseId)?.Name} pays {Money.Credits(tribute)} in tribute.");
+            w.Log($"{w.House(actor.HouseId)?.Name} paid {Money.Credits(tribute)} in tribute.");
             if (w.Wars.FirstOrDefault(x => x.Between(actor.HouseId, _targetHouseId)) is { } paid) { paid.Terms = HousePeace.Tribute; paid.TermsBy = _targetHouseId; }
         }
         fleets.MakePeace(w, actor.HouseId, _targetHouseId);
@@ -191,7 +191,7 @@ public sealed class OfferTermsCommand : ICommand
         var w = ctx.World;
         var actor = w.Char(ActorId)!;
         actor.Flags.Add(FleetSystem.OfferingTermsFlag);
-        w.Log($"{actor.Name} of {w.House(actor.HouseId)?.Name ?? actor.HouseId} sends {w.House(_targetHouseId)?.Name ?? _targetHouseId} the terms of a peace.");
+        w.Log($"{actor.Name} of {w.House(actor.HouseId)?.Name ?? actor.HouseId} sent {w.House(_targetHouseId)?.Name ?? _targetHouseId} the terms of a peace.");
     }
 }
 
@@ -247,7 +247,7 @@ public sealed class ReclaimFreeholdCommand : ICommand
             WarLedger.Strike(w, x => x.Involves(free.Id), "the free hold swore again to the house it had left"); w.Houses.Remove(free.Id);
         }
         LegitimacyBook.Move(w, house, 2, LegitimacyBook.Land, "A lost world bought back"); w.WorldCounters["reclaimed"] = w.Counter("reclaimed") + 1;
-        w.Log($"{house.Name} buys {h.Name} back for {Money.Credits(price)}; {(leader != null ? leader.Name + (folded ? " keeps the governor's chair under the old banner" : " takes the coin and keeps the rest") : "the free hold")} swears again.");
+        w.Log($"{house.Name} bought {h.Name} back for {Money.Credits(price)}; {(leader != null ? leader.Name + (folded ? " kept the governor's chair under the old banner" : " took the coin and kept the rest") : "the free hold")} swore again.");
         Systems.FleetSystem.RefreshWarFlags(w);
     }
 }

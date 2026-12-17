@@ -186,7 +186,7 @@ public sealed class CaesarSystem
             bool hadOne = f.DevotedTo.Length > 0 && f.Devotion >= DevotedAt;
             if (adm == null)
             {
-                if (hadOne) { f.Loyalty = Math.Max(0, f.Loyalty - 8); if (f.OwnerId == mine) w.Log($"The crews of {f.Name} followed {w.Char(f.DevotedTo)?.Name ?? "their commander"}, and are sullen without one."); }
+                if (hadOne) { f.Loyalty = Math.Max(0, f.Loyalty - 8); if (f.OwnerId == mine) w.Log($"The crews of {f.Name} followed {w.Char(f.DevotedTo)?.Name ?? "their commander"}, and were sullen without one."); }
                 f.DevotedTo = ""; f.Devotion = 0; continue;
             }
             if (f.DevotedTo != adm.Id)
@@ -240,7 +240,7 @@ public sealed class CaesarSystem
         {
             w.WorldCounters[RefusedKey(target.Id)] = w.Turn; g.Stress = Math.Min(100, g.Stress + 5);
             if (target.Id == mine) Mark(w, RefusedFlag);
-            w.Log($"The Senate will not vote {g.Name} a triumph. {g.Name}'s crews hear of it before {g.Name} does.");
+            w.Log($"The Senate would not vote {g.Name} a triumph. {g.Name}'s crews hear of it before {g.Name} did.");
             foreach (var f in w.Fleets.Values.Where(f => f.AdmiralId == g.Id)) f.Devotion = Math.Min(100, f.Devotion + 4);
             return;
         }
@@ -259,7 +259,7 @@ public sealed class CaesarSystem
         foreach (var f in w.Fleets.Values.Where(f => f.AdmiralId == g.Id)) { Attach(w, f, g); f.Devotion = Math.Min(100, f.Devotion + 10); f.Loyalty = Math.Min(100, f.Loyalty + 5); }
         LifeSystem.Note(w, g, "triumph", "Was voted a triumph by the Senate, came home and laid the command down to have it.");
         if (target.Id == mine) Mark(w, g.Id == w.ProtagonistId ? TriumphFlag : KinTriumphFlag);
-        w.Log($"{g.Name} of {target.Name} rides in triumph through the capital. The crews march behind, and the crowd learns their commander's name.");
+        w.Log($"{g.Name} of {target.Name} rode in triumph through the capital. The crews marched behind, and the crowd learned their commander's name.");
     }
 
     // ---------------- the recall ----------------
@@ -301,10 +301,10 @@ public sealed class CaesarSystem
         if (!passed) return;
         // no order recalls a general who has crossed the line, nor one under a throne (persona playtest, round 2, F-11: "The Senate Orders
         // You Home" came a year after a march that "no order can recall", and its deadline took the command on the day of the throne, F-12)
-        if (Marching(w, target.Id) || w.IsImperium) { w.Log($"The Senate votes {g.Name} of {target.Name} home, but {(w.IsImperium ? "a throne stands, and the Senate recalls nobody" : $"{g.Name} has crossed the line already, and no order can recall {Pronoun.Him(g)}")}."); return; }
+        if (Marching(w, target.Id) || w.IsImperium) { w.Log($"The Senate voted {g.Name} of {target.Name} home, but {(w.IsImperium ? "a throne stood, and the Senate recalled nobody" : $"{g.Name} had crossed the line already, and no order could recall {Pronoun.Him(g)}")}."); return; }
         w.Recalls.Add(new Recall { CharacterId = g.Id, HouseId = target.Id, Since = w.Turn, Deadline = w.Turn + RecallYears });
         g.Flags.Add(RecalledChar); w.WorldCounters["recalls_voted"] = w.Counter("recalls_voted") + 1;
-        w.Log($"The Senate orders {g.Name} of {target.Name} to lay down the command and come home, within {RecallYears} years.");
+        w.Log($"The Senate ordered {g.Name} of {target.Name} to lay down the command and come home, within {RecallYears} years.");
     }
 
     public string? ObeyRefusal(World w, House? house) => house != null && Marching(w, house.Id) ? "the house has crossed the line: there is no going home now" : house != null && w.Recalls.Any(r => r.HouseId == house.Id) ? null : "nobody of the house is under recall";
@@ -327,8 +327,8 @@ public sealed class CaesarSystem
         NationSystem.CameHome(w, house.Id);   // and if the house was fighting on against a peace the Senate voted, that war is over
         if (ordered && g.Id != w.ProtagonistId && w.Protagonist is { } head && CourtshipSystem.Wilful(g)) { RegardBook.Move(w, g.Id, head.Id, -15, RegardBook.General); }
         if (house.Id == mine) Mark(w, ObeyedFlag);
-        w.Log(late ? $"The Senate's officers take the command from {g.Name} of {house.Name}, who had not answered the recall. It is not forgotten."
-                   : $"{g.Name} of {house.Name} lays down the command and comes home, as the Senate ordered. The crews watch the shuttle go.");
+        w.Log(late ? $"The Senate's officers take the command from {g.Name} of {house.Name}, who had not answered the recall. It was not forgotten."
+                   : $"{g.Name} of {house.Name} laid down the command and came home, as the Senate ordered. The crews watched the shuttle go.");
     }
 
     // ---------------- the line ----------------
@@ -439,7 +439,7 @@ public sealed class CaesarSystem
             if (f.AdmiralId == g.Id && f.Devotion >= DevotedAt) f.Loyalty = Math.Max(f.Loyalty, 85);
             else f.Loyalty = Math.Max(0, f.Loyalty - 15);
         }
-        w.Log($"{g.Name} of {house.Name} CROSSES THE LINE. {cause} The fleets that are {g.Name}'s turn toward {w.Galaxy?.System(w.Galaxy.Capital)?.Name ?? "the capital"}.");
+        w.Log($"{g.Name} of {house.Name} CROSSED THE LINE. {cause} The fleets that were {g.Name}'s turned toward {w.Galaxy?.System(w.Galaxy.Capital)?.Name ?? "the capital"}.");
         foreach (var (id, side) in Sides(w, house, g)) cw.Declared[id] = side;
         List<string> Strongest(string side, int take) => cw.Declared.Where(kv => kv.Value == side && FleetSystem.StrengthOf(w, kv.Key) > 0)
             .OrderByDescending(kv => FleetSystem.StrengthOf(w, kv.Key)).ThenBy(kv => kv.Key, StringComparer.Ordinal).Take(take).Select(kv => kv.Key).ToList();
@@ -452,8 +452,8 @@ public sealed class CaesarSystem
         for (int i = 0; i < cw.With.Count && cw.Against.Count > 0; i++) _fleets.DeclareWar(w, cw.With[i], cw.Against[i % cw.Against.Count]);
         MarkCivil(w, cw);
         string Names(IEnumerable<string> ids) => string.Join(", ", ids.Select(id => w.House(id)?.Name ?? id).DefaultIfEmpty("nobody"));
-        w.Log($"The houses declare. With {g.Name}: {Names(cw.Declared.Where(kv => kv.Value == General).Select(kv => kv.Key))}. For the Senate: {Names(cw.Declared.Where(kv => kv.Value == Senate).Select(kv => kv.Key))}."
-            + (cw.SwordHouseId.Length > 0 ? $" The Senate gives its war to {w.House(cw.SwordHouseId)?.Name}{(stateHulls > 0 ? $", and with it the Reach's own {Counted.Hulls(stateHulls)}" : "")}." : " Nobody stands in the gate."));
+        w.Log($"The houses declared. With {g.Name}: {Names(cw.Declared.Where(kv => kv.Value == General).Select(kv => kv.Key))}. For the Senate: {Names(cw.Declared.Where(kv => kv.Value == Senate).Select(kv => kv.Key))}."
+            + (cw.SwordHouseId.Length > 0 ? $" The Senate gave its war to {w.House(cw.SwordHouseId)?.Name}{(stateHulls > 0 ? $", and with it the Reach's own {Counted.Hulls(stateHulls)}" : "")}." : " Nobody stood in the gate."));
         if (house.Id == mine) Mark(w, CrossedFlag); else Mark(w, MarchesFlag);
         if (cw.Against.Count == 0) Win(w, cw);
     }
@@ -481,12 +481,12 @@ public sealed class CaesarSystem
         {
             if (fights) { cw.Against.Add(house.Id); _fleets.DeclareWar(w, house.Id, cw.HouseId); }
             MarkCivil(w, cw);
-            if (cw.SwordHouseId.Length == 0) { cw.SwordHouseId = house.Id; int hulls = ArmTheSword(w, cw); if (hulls > 0) w.Log($"The Senate puts the Reach's own {Counted.Hulls(hulls)} under {house.Name}."); }
+            if (cw.SwordHouseId.Length == 0) { cw.SwordHouseId = house.Id; int hulls = ArmTheSword(w, cw); if (hulls > 0) w.Log($"The Senate put the Reach's own {Counted.Hulls(hulls)} under {house.Name}."); }
             LegitimacyBook.Move(w, house, 2, LegitimacyBook.War, "The Senate put the Reach's own fleet under the house");
         }
         if (general != null && Economy.HeadOf(w, general) is { } gh && Economy.HeadOf(w, house) is { } hh)
         { RegardBook.Move(w, gh.Id, hh.Id, (side == General ? 20 : -20), RegardBook.General); }
-        w.Log($"{house.Name} declares for {(side == General ? w.Char(cw.GeneralId)?.Name ?? "the general" : "the Senate")}{(fights ? ", and its fleets with it" : "")}.");
+        w.Log($"{house.Name} declared for {(side == General ? w.Char(cw.GeneralId)?.Name ?? "the general" : "the Senate")}{(fights ? ", and its fleets with it" : "")}.");
     }
 
     /// <summary>How the civil war stands for the general: the lead in its battles, and the years nobody met counted to the stronger side.</summary>
@@ -527,7 +527,7 @@ public sealed class CaesarSystem
             if (fleet == null || !FleetSystem.SetCourse(w, fleet, cap, _fleets.Rules, "hold")) continue;
             fleet.Errand = MusterErrand; sent += fleet.Strength; names.Add(w.House(id)?.Name ?? id);
         }
-        if (sent > 0) w.Log($"The Senate's side gathers on {w.Galaxy!.System(cap)?.Name ?? "the capital"}: {string.Join(", ", names)} {(names.Count == 1 ? "sends" : "send")} {Counted.Hulls(sent)} to hold its orbit.");
+        if (sent > 0) w.Log($"The Senate's side gathered on {w.Galaxy!.System(cap)?.Name ?? "the capital"}: {string.Join(", ", names)} {(names.Count == 1 ? "sent" : "send")} {Counted.Hulls(sent)} to hold its orbit.");
         return sent;
     }
     private static bool Free(World w, Fleet f) => !f.Moving && !f.IsAway && !f.LaidUp && f.Strength >= 2 && !FleetSystem.HoldsToFight(w, f) && !FleetSystem.Besieging(w, f);
@@ -585,7 +585,7 @@ public sealed class CaesarSystem
         {
             int fine = sword.Treasury.Credits * 3 / 10; sword.Treasury.Credits -= fine; house.Treasury.Credits += fine;
             Presentation.TurnStages.Note(w, sword, "Proscribed, for carrying the Senate's war: to the new throne", -fine); Presentation.TurnStages.Note(w, house, $"The estate of {sword.Name}, proscribed", fine);
-            w.Log($"{sword.Name}, which carried the Senate's war, is proscribed: {Money.Credits(fine)} of its estate go to the new throne.");
+            w.Log($"{sword.Name}, which carried the Senate's war, was proscribed: {Money.Credits(fine)} of its estate go to the new throne.");
         }
         if (house.Id == mine) Mark(w, CrownedFlag);
         else { Mark(w, FallenFlag); if (mine != null && cw.Declared.TryGetValue(mine, out var side)) Mark(w, side == General ? ServedFlag : OpposedFlag); }
@@ -596,11 +596,11 @@ public sealed class CaesarSystem
     {
         var house = w.House(cw.HouseId); var g = w.Char(cw.GeneralId); var mine = w.Protagonist?.HouseId; var sword = w.House(cw.SwordHouseId);
         Peace(w, cw, "the march on the capital was broken"); w.CivilWar = null; w.WorldCounters["caesars_broken"] = w.Counter("caesars_broken") + 1; w.WorldCounters[PolitySystem.CivilWarEndedKey] = w.Turn;
-        w.Log($"The march on the capital is over: {why}. The Republic stands.");
+        w.Log($"The march on the capital was over: {why}. The Republic stood.");
         if (house != null)
         {
             LegitimacyBook.Move(w, house, -25, LegitimacyBook.War, "Declared an enemy of the Reach"); w.WorldCounters[EnemyKey(house.Id)] = w.Turn + 10;
-            if (house.Treasury.Credits > 0) { int fine = house.Treasury.Credits * 4 / 10; house.Treasury.Credits -= fine; Presentation.TurnStages.Note(w, house, "The fine of an enemy of the Reach", -fine); if (sword != null) { sword.Treasury.Credits += fine; Presentation.TurnStages.Note(w, sword, $"The fine of {house.Name}, an enemy of the Reach", fine); } w.Log($"{house.Name} is declared an enemy of the Reach and fined {Money.Credits(fine)}."); }
+            if (house.Treasury.Credits > 0) { int fine = house.Treasury.Credits * 4 / 10; house.Treasury.Credits -= fine; Presentation.TurnStages.Note(w, house, "The fine of an enemy of the Reach", -fine); if (sword != null) { sword.Treasury.Credits += fine; Presentation.TurnStages.Note(w, sword, $"The fine of {house.Name}, an enemy of the Reach", fine); } w.Log($"{house.Name} was declared an enemy of the Reach and fined {Money.Credits(fine)}."); }
             foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == house.Id)) { f.DevotedTo = ""; f.Devotion = 0; f.Loyalty = Math.Max(0, f.Loyalty - 10); }
             OfficeSystem.Vacate(w, _offices, house.Id);
             if (house.Id == mine) Mark(w, BrokenFlag);
@@ -616,7 +616,7 @@ public sealed class CaesarSystem
         if (g is { Alive: true })
         {
             g.Flags.Remove(CaesarChar);
-            w.Log($"{g.Name} does not wait for the Senate's officers.");
+            w.Log($"{g.Name} did not wait for the Senate's officers.");
             DynastySystem.Die(w, g.Id, $"by {(g.Sex == "female" ? "her" : g.Sex == "male" ? "his" : "their")} own hand, before the Senate's officers came");
         }
     }
@@ -636,7 +636,7 @@ public sealed class CaesarSystem
     {
         var c = w.Char(f.AdmiralId)!; house.Treasury.Credits -= DonativeCost(f); w.WorldCounters["donative:" + f.Id] = w.Turn + 1;
         Attach(w, f, c); f.Devotion = Math.Min(100, f.Devotion + DonativeDevotion); f.Loyalty = Math.Min(100, f.Loyalty + 4);
-        w.Log($"A donative is paid to the crews of {f.Name} in {c.Name}'s name.");
+        w.Log($"A donative was paid to the crews of {f.Name} in {c.Name}'s name.");
     }
 
     // ---------------- the year ----------------
@@ -761,7 +761,7 @@ public sealed class CaesarSystem
                 if (Grievance(w, h) != null && WouldCross(w, h) && CrossRefusal(w, h) == null) { Cross(w, h); break; }
 
         // a throne taken some other way, or the great war breaking out, ends a march without a victor
-        if (w.CivilWar is { } stale && (w.IsImperium || GreatWar(w))) { Peace(w, stale); w.CivilWar = null; w.Char(stale.GeneralId)?.Flags.Remove(CaesarChar); w.Log("The march on the capital is swallowed by a larger war."); }
+        if (w.CivilWar is { } stale && (w.IsImperium || GreatWar(w))) { Peace(w, stale); w.CivilWar = null; w.Char(stale.GeneralId)?.Flags.Remove(CaesarChar); w.Log("The march on the capital was swallowed by a larger war."); }
         if (w.IsImperium && w.Recalls.Count > 0) { foreach (var r in w.Recalls) w.Char(r.CharacterId)?.Flags.Remove(RecalledChar); w.Recalls.Clear(); }
         if (w.CivilWar is { } cw)
         {

@@ -384,7 +384,7 @@ public class R2ImperiumFTests
         // (one world, the legion at the capital, every house's levies on the seat), not the rule under test; if it fell, it fell to a
         // house that seized it, as the rules allow, never to a consul or a Republic restored
         Assert.True(w.IsImperium);
-        Assert.True(mine.Title == Title.Emperor || w.History.Any(h => h.Text.Contains("SEIZES THE THRONE") && h.Text.Contains(mine.Name + " is cast down")));
+        Assert.True(mine.Title == Title.Emperor || w.History.Any(h => h.Text.Contains("SEIZED THE THRONE") && h.Text.Contains(mine.Name + " was cast down")));
     }
 
     [Fact]
@@ -431,7 +431,7 @@ public class R2ImperiumFTests
         w.Motions.Add(n);
         Year(tc);
         Assert.Equal(SenateSystem.Confirmed, n.Throne);
-        Assert.Contains(w.History, h => h.Text.Contains("silence confirms it"));
+        Assert.Contains(w.History, h => h.Text.Contains("silence confirmed it"));
     }
 
     [Fact]

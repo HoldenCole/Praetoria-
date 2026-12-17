@@ -49,7 +49,7 @@ public class RichHouseTests
         var land = Assert.Single(WealthSystem.Settled(w, mine.Id)); Assert.Equal(k.Id, land.HolderId); Assert.Equal(WealthSystem.EstateKind, land.Kind); Assert.Equal(mine.Id, land.OfHouseId);
         Assert.Equal(WealthSystem.EstatePrice * WealthSystem.MadeWorthPct / 100, land.Value);   // sold again, it loses money
         Assert.Equal(regard + WealthSystem.EstateRegard, Regard(w, k, me)); Assert.Equal(hers + WealthSystem.EstateSpouseRegard, Regard(w, wife, me));
-        Assert.Contains(w.History, h => h.Text.Contains("settles it on " + k.Name) && h.Text.Contains("3,000 credits"));
+        Assert.Contains(w.History, h => h.Text.Contains("settled it on " + k.Name) && h.Text.Contains("3,000 credits"));
         Assert.Contains("200 credits a year", WealthSystem.Does(w, land));
         // each further one is dearer, and three is the most on one person
         Assert.Equal(WealthSystem.EstatePrice + WealthSystem.EstateDearer, WealthSystem.EstateCost(w, k));
@@ -106,7 +106,7 @@ public class RichHouseTests
         Assert.True(Do(ctx, new BuildSeatCommand(me.Id, world.Id)));
         Assert.Equal(1, mine.SeatGrade); Assert.Equal(world.Id, mine.SeatHoldingId); Assert.Equal(940, mine.Treasury.Credits); Assert.Equal(world.Id, WealthSystem.SeatWorld(w, mine)!.Id);
         Assert.Equal(room + 1, HouseholdSystem.Room(mine)); Assert.Equal(old + WealthSystem.SeatSway, PolicySystem.Approval(w, mine.Id, "old_blood")); Assert.Equal(regard + WealthSystem.SeatRegard, Regard(w, k, me));
-        Assert.Contains(w.History, h => h.Text.Contains("builds a manor on " + world.Name));
+        Assert.Contains(w.History, h => h.Text.Contains("built a manor on " + world.Name));
         Assert.Contains(HouseAccounts.Outgoings(w, Content.Holdings, mine), l => l.what == "the keep of the manor" && l.cost.Credits == 1);
         // the next two stand where the first does, whatever world is named
         Assert.True(Do(ctx, new BuildSeatCommand(me.Id, ""))); Assert.Equal(2, mine.SeatGrade); Assert.Equal(790, mine.Treasury.Credits);
@@ -138,11 +138,11 @@ public class RichHouseTests
         Assert.True(Do(ctx, new BuildSeatCommand(me.Id, world.Id))); WealthSystem.Tick(w); Assert.Equal(WealthSystem.SeatMendsBelow + 1, mine.Legitimacy);
         var guest = WealthSystem.Guest(w, mine, me)!; Assert.NotEqual(mine.Id, guest.HouseId); int theirs = Regard(w, guest, me), ours = Regard(w, me, guest);
         WealthSystem.Tick(w); Assert.True(Regard(w, guest, me) >= theirs + WealthSystem.GuestRegard); Assert.True(Regard(w, me, guest) >= ours + WealthSystem.GuestRegard);
-        Assert.Contains(w.History, h => h.Text.Contains(guest.Name) && h.Text.Contains("is received at the palace on " + world.Name));
+        Assert.Contains(w.History, h => h.Text.Contains(guest.Name) && h.Text.Contains("was received at the palace on " + world.Name));
         w.Relationship(guest.Id, me.Id).Disposition = WealthSystem.GuestCeiling; Assert.NotEqual(guest.Id, WealthSystem.Guest(w, mine, me)?.Id);   // a friend already: the next is asked
         // unpaid, it is shut up and gives nothing; paid again, it opens
         mine.Treasury.Credits = 0; mine.Legitimacy = 20; int kept = mine.Legitimacy; WealthSystem.Tick(w);
-        Assert.True(WealthSystem.SeatShut(w, mine)); Assert.Equal(kept, mine.Legitimacy); Assert.Equal(3, mine.SeatGrade); Assert.Contains(w.History, h => h.Text.Contains("The house is shut up"));
+        Assert.True(WealthSystem.SeatShut(w, mine)); Assert.Equal(kept, mine.Legitimacy); Assert.Equal(3, mine.SeatGrade); Assert.Contains(w.History, h => h.Text.Contains("The house was shut up"));
         mine.Treasury.Credits = 100; WealthSystem.Tick(w); Assert.False(WealthSystem.SeatShut(w, mine)); Assert.Equal(kept + 1, mine.Legitimacy);
         // and it goes with the world it stands on
         world.OwnerId = Other(w, mine).Id; w.HoldingsChanged(); mine.Legitimacy = 50; WealthSystem.Tick(w);
@@ -192,7 +192,7 @@ public class RichHouseTests
         var (_, w, _, mine, _) = Start(); var k = Kin(w, mine, "kin"); var quiet = Kin(w, mine, "quiet"); int cost = WealthSystem.TownHouseCost(w, k);
         w.Candidacies.Add(new Candidacy { RungId = "quaestor", CharacterId = k.Id }); k.Purse = cost + WealthSystem.KinHouseKeepsBack; quiet.Purse = k.Purse; mine.Treasury.Credits = 50;
         WealthSystem.Tick(w);
-        Assert.True(WealthSystem.AtTheCapital(w, k.Id)); Assert.Contains("Bought a house at", k.LastSpend); Assert.Contains(w.History, h => h.Text.Contains(k.Name + " buys a house at"));
+        Assert.True(WealthSystem.AtTheCapital(w, k.Id)); Assert.Contains("Bought a house at", k.LastSpend); Assert.Contains(w.History, h => h.Text.Contains(k.Name + " bought a house at"));
         Assert.False(WealthSystem.AtTheCapital(w, quiet.Id));   // one with no business there keeps their money
         Assert.Equal(WealthSystem.KinHouseKeepsBack + WealthSystem.YearlyIncome(w, k), k.Purse);   // out of their own purse, after the year's income came in
     }
@@ -227,7 +227,7 @@ public class RichHouseTests
         var deed = Assert.Single(w.OfficeRecord.Where(d => d.What == LadderSystem.BoughtElection)); Assert.Equal((k.Id, mine.Id, "quaestor"), (deed.CharacterId, deed.HouseId, deed.RungId)); Assert.True(LadderSystem.ChargedAtOnce(deed));
         Assert.Contains("bought votes to be made quaestor", LadderSystem.DeedSays(w, Offices, deed)); Assert.Contains(deed, LadderSystem.Chargeable(w, Other(w, mine).Id));
         Assert.Equal("a lavish canvass is paid for: there is nothing more that coin can buy", new FundCampaignCommand(me.Id, k.Id, LadderSystem.Lavish, Offices).Refusal(ctx));
-        Assert.Contains(w.History, h => h.Text.Contains("a lavish canvass, and one that will be talked of"));
+        Assert.Contains(w.History, h => h.Text.Contains("a lavish canvass, and one that would be talked of"));
         // the head's own canvass can be paid for too
         w.Candidacies.Add(new Candidacy { RungId = "praetor", CharacterId = me.Id }); int mineWas = Regard(w, me, me); Assert.True(Do(ctx, new FundCampaignCommand(me.Id, me.Id, LadderSystem.Modest, Offices)));
         Assert.Equal(mineWas, Regard(w, me, me)); Assert.Equal("praetor", LadderSystem.CampaignOf(w, me.Id)!.RungId);
@@ -297,7 +297,7 @@ public class RichHouseTests
             Assert.Equal(upright ? LadderSystem.Handsome : LadderSystem.Lavish, f.Size);   // with coin to spare the upright stop short of buying it
             Assert.Equal(f.Size == LadderSystem.Lavish, w.OfficeRecord.Any(d => d.What == LadderSystem.BoughtElection && d.HouseId == h.Id));
         }
-        Assert.Contains(funds, f => f.Size == LadderSystem.Lavish); Assert.Contains(w.History, x => x.Text.StartsWith("Coin is spent on the coming election"));
+        Assert.Contains(funds, f => f.Size == LadderSystem.Lavish); Assert.Contains(w.History, x => x.Text.StartsWith("Coin was spent on the coming election"));
         Assert.True(w.News.Count > news && w.News.Skip(news).Any(n => n.Text.Contains("has put") && n.Text.Contains("against your house") && n.Target == "senate:ladder"));
         // what a house bought of another's candidate can be charged by the player's house
         Assert.Contains(LadderSystem.Chargeable(w, mine.Id), d => d.What == LadderSystem.BoughtElection);

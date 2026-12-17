@@ -63,7 +63,7 @@ public class ConcordTests
         int years = YearsUntilWar(w2, ns2, n2); Assert.InRange(years, 1, 12);
         Assert.True(n2.BeganIt); Assert.Equal(1, w2.Counter(NationSystem.StruckCounter + ":concord")); Assert.Equal(0, w2.Counter(NationSystem.RevancheCounter));
         Assert.True(w2.HasFlag("nation_strikes:concord")); Assert.True(w2.HasFlag("foreign_war")); Assert.True(w2.AtWar(mine2.Id, Hid));
-        Assert.Contains(w2.History, l => l.Text.Contains("makes war on the Reach") && l.Text.Contains("divided"));
+        Assert.Contains(w2.History, l => l.Text.Contains("made war on the Reach") && l.Text.Contains("divided"));
         // not while it thinks well of the Reach; not while it pays tribute; not while it is short of its strength; not while another war is fought; not within a generation of its last
         var (w3, ns3, _, _, _, n3, _) = Start(); Divide(w3); n3.Disposition = 20; Assert.Equal(-1, YearsUntilWar(w3, ns3, n3, 12));
         var (w4, ns4, _, _, _, n4, _) = Start(); Divide(w4); n4.SubduedUntil = 40; Assert.Equal(-1, YearsUntilWar(w4, ns4, n4, 12));

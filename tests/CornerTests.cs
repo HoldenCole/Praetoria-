@@ -150,7 +150,7 @@ public class CornerTests
         Years(w2, tc2, 1); var ex = Good(w2, "exotics");
         Assert.Equal(rival.Id, ex.CornerHouse); Assert.True(ex.Cornered); Assert.Equal(w2.Turn, ex.CornerSince); Assert.True(ex.CornerPremium >= 0.5); Assert.True(ex.Price > before);
         Assert.Contains($"{rival.Name} has cornered it", ex.Cause);
-        Assert.Contains(w2.History, e => e.Text.StartsWith($"{rival.Name} has cornered exotics: it holds "));
+        Assert.Contains(w2.History, e => e.Text.StartsWith($"{rival.Name} had cornered exotics: it held "));
         var told = w2.News.Last(n => n.Text.Contains("has cornered exotics")); Assert.Equal("warn", told.Tone); Assert.Equal("exchange:goods", told.Target); Assert.Equal("exotics", told.SubjectId); Assert.StartsWith(rival.Name, told.Text);
         Assert.Equal(regard - CornerSystem.MerchantsOnCorner, Merchants(w2, rival.Id));
         Assert.Equal(new[] { "exotics" }, CornerSystem.HeldBy(w2, rival.Id).ToArray()); Assert.Empty(CornerSystem.HeldBy(w2, Mine(w2).Id));
@@ -178,14 +178,14 @@ public class CornerTests
         Years(w, tc, 1); var g = Good(w, "exotics");
         Assert.True(g.Cornered); Assert.Equal(house.Id, g.CornerHouse); Assert.Equal(w.Turn, g.CornerSince); Assert.True(g.CornerShare >= 0.5); Assert.True(g.CornerPremium >= 0.5);
         Assert.True(g.Price > calm * 1.2, $"{calm} → {g.Price}"); Assert.StartsWith("up ", g.Cause); Assert.Contains("your house has cornered it and holds", g.Cause);
-        Assert.Contains(w.History, e => e.Text.StartsWith($"{house.Name} has cornered exotics: it holds "));
+        Assert.Contains(w.History, e => e.Text.StartsWith($"{house.Name} had cornered exotics: it held "));
         var told = w.News.Skip(news).Single(n => n.Text.Contains("It is cornered")); Assert.Equal("good", told.Tone); Assert.Equal("exchange:goods", told.Target); Assert.Equal("exotics", told.SubjectId);
         Assert.Equal(regard - CornerSystem.MerchantsOnCorner, Merchants(w, house.Id));
         Assert.Equal(new[] { "exotics" }, CornerSystem.HeldBy(w, house.Id).ToArray());
         // it stands a second year: dearer still, a point more of the merchants' regard, and no second announcement
-        int since = g.CornerSince, lines = w.History.Count(e => e.Text.Contains("has cornered exotics")); double first = g.Price;
+        int since = g.CornerSince, lines = w.History.Count(e => e.Text.Contains("had cornered exotics")); double first = g.Price;
         Years(w, tc, 1);
-        Assert.True(g.Cornered); Assert.Equal(since, g.CornerSince); Assert.True(g.Price > first); Assert.Equal(lines, w.History.Count(e => e.Text.Contains("has cornered exotics")));
+        Assert.True(g.Cornered); Assert.Equal(since, g.CornerSince); Assert.True(g.Price > first); Assert.Equal(lines, w.History.Count(e => e.Text.Contains("had cornered exotics")));
         Assert.Equal(regard - CornerSystem.MerchantsOnCorner - CornerSystem.MerchantsEachYear, Merchants(w, house.Id));
         // the hoard cannot be cashed at the top price: one order of the whole of it fetches far less a unit than the quote
         int hoard = house.Treasury.Get("exotics"); double quote = MarketSystem.SellPrice(w, t, house.Id, "exotics"); var dump = MarketSystem.QuoteSell(w, t, house.Id, "exotics", hoard);
@@ -195,7 +195,7 @@ public class CornerTests
         Assert.True(new CommandExecutor().TryExecute(new SellGoodCommand(p.Id, "exotics", hoard / 2, t), Ctx(w)));
         Years(w, tc, 1);
         Assert.False(g.Cornered); Assert.Equal(-1, g.CornerSince); Assert.True(g.Price < top, $"{top} → {g.Price}"); Assert.StartsWith("down ", g.Cause);
-        Assert.Contains(w.History, e => e.Text == $"{house.Name} no longer holds half of the Reach's exotics: the corner is broken.");
+        Assert.Contains(w.History, e => e.Text == $"{house.Name} no longer held half of the Reach's exotics: the corner was broken.");
         Assert.Contains(w.News, n => n.Text.Contains("the corner is broken") && n.Target == "exchange:goods");
         Assert.Equal(after, Merchants(w, house.Id));   // no further cost once it is let go
         Assert.Empty(CornerSystem.HeldBy(w, house.Id));

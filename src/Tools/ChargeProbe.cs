@@ -45,7 +45,7 @@ internal static class ChargeProbe
                         if (c.HouseId == w.Protagonist?.HouseId) ofPlayer++;
                         if (Environment.GetEnvironmentVariable("CHARGE_DEBUG") != null) Console.WriteLine($"   {sid} seed {seed} y{w.Turn}: {w.House(c.AccuserId)?.Name} charges {who.Name} of {w.House(c.HouseId)?.Name} ({ChargeSystem.PowerfulWhy(w, who)})");
                     }
-                    if (w.History.Any(e => e.Turn == w.Turn && e.Text.Contains("CROSSES THE LINE") && (e.Text.Contains("charged") || e.Text.Contains("convicted") || e.Text.Contains("will be charged")))) crossedForIt++;
+                    if (w.History.Any(e => e.Turn == w.Turn && (e.Text.Contains("CROSSED THE LINE") || e.Text.Contains("CROSSES THE LINE")) && (e.Text.Contains("charged") || e.Text.Contains("convicted")))) crossedForIt++;
                 }
                 if (!w.IsImperium) republics++;
                 foreach (var k in Keys) sum[k] = sum.GetValueOrDefault(k) + w.Counter(k);
@@ -53,7 +53,7 @@ internal static class ChargeProbe
                 if (Environment.GetEnvironmentVariable("CHARGE_DEBUG") != null)
                     foreach (var th in w.ChargeThreats) Console.WriteLine($"     threat y{th.Turn}: {w.House(th.AccuserId)?.Name} against {w.Char(th.AccusedId)?.Name} of {w.House(th.HouseId)?.Name}, laid down y{th.LaidDownTurn}, {(th.Outcome.Length > 0 ? th.Outcome : "standing")}");
                 if (Environment.GetEnvironmentVariable("CHARGE_DEBUG") != null)
-                    foreach (var e in w.History.Where(e => e.Text.Contains("exile") || e.Text.Contains("will be charged the day") || e.Text.Contains("thrown back") || e.Text.Contains("CROSSES") || e.Text.Contains("lays the command down, as the court")))
+                    foreach (var e in w.History.Where(e => e.Text.Contains("exile") || e.Text.Contains("be charged the day") || e.Text.Contains("thrown back") || e.Text.Contains("CROSSE") || e.Text.Contains("the command down, as the court")))
                         Console.WriteLine($"     y{e.Turn}: {(e.Text.Length > 200 ? e.Text[..200] : e.Text)}");
             }
             if (runs == 0) { Console.WriteLine($"== {sid}: opens under a throne; skipped."); continue; }

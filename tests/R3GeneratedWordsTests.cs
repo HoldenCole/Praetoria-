@@ -107,7 +107,7 @@ public class R3GeneratedWordsTests
                 }
                 string title = LadderSystem.HearingTitle(w, b); Assert.EndsWith(" Against " + other.Name, title);
                 string line = LadderSystem.HearingLine(w, b, me, true, b.RightId == LadderSystem.Estate);
-                Assert.Contains("finds for " + other.Name, line); Assert.DoesNotContain(" you", " " + line); Plain(line);
+                Assert.Contains("found for " + other.Name, line); Assert.DoesNotContain(" you", " " + line); Plain(line);
             }
         Assert.Equal(7, tellings);   // the clerk, the claimants' advocate and the house's advocate all tell one
         Assert.True(seen.Count >= 15);
@@ -227,7 +227,7 @@ public class R3GeneratedWordsTests
         c.Since = w.Turn - 3;
         int before = w.History.Count;
         var m = CourtshipSystem.Wed(w, son, bride, CourtshipSystem.Arranged);
-        var line = Assert.Single(w.History.Skip(before), h => h.Text.Contains(" weds "));
+        var line = Assert.Single(w.History.Skip(before), h => h.Text.Contains(" wed "));
         Assert.Contains($"three years after {Pronoun.He(son)} first asked", line.Text); Plain(line.Text);
         Assert.Equal($"{son.Name} first asked for {bride.Name} in year {w.Turn - 3}, three years before, and kept asking.", MomentWords.CourtedWhy(w, m, son, bride, false));
     }

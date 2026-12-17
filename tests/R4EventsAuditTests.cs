@@ -79,7 +79,7 @@ public class R4EventsAuditTests
         // and one whose treasury is empty sends back nothing, and the report does not say every credit came back
         string none = Appeal(0);
         Assert.Contains($", and {winner.Name} has sent back nothing of the {Money.Credits(LadderSystem.Damages)} the house paid, for its treasury was empty.", none); Assert.DoesNotContain("every credit", none);
-        Assert.Contains(w.History, h => h.Turn == w.Turn && h.Text.Contains($"{winner.Name} has nothing to pay {mine.Name} back with"));   // nor does the chronicle
+        Assert.Contains(w.History, h => h.Turn == w.Turn && h.Text.Contains($"{winner.Name} had nothing to pay {mine.Name} back with"));   // nor does the chronicle
         _ = me;
     }
 
@@ -165,7 +165,7 @@ public class R4EventsAuditTests
         WealthSystem.Tick(w);
         Assert.False(WealthSystem.FavourOwed(w, theirs.Id, mine.Id));
         Assert.Contains(w.News, n => n.Text.StartsWith($"You are at war with {theirs.Name}: the vote it owed your house will not be given", StringComparison.Ordinal));
-        Assert.Contains(w.History, h => h.Text == $"{mine.Name} is at war with {theirs.Name}: the vote {theirs.Name} owed it will not be given, and the favour is gone.");
+        Assert.Contains(w.History, h => h.Text == $"{mine.Name} was at war with {theirs.Name}: the vote {theirs.Name} owed it would not be given, and the favour was gone.");
         Assert.DoesNotContain(w.History, h => h.Text.StartsWith("You are at war", StringComparison.Ordinal));
     }
 
@@ -324,14 +324,14 @@ public class R4EventsAuditTests
         var w = New(); var kin = w.Characters["corvin_castellan"]; Assert.Equal(w.Protagonist!.HouseId, kin.HouseId);
         string skill = EducationSystem.All.First(s => EducationSystem.Ceiling(kin, s) >= 6);
         kin.Skills.Clear(); kin.Skills[skill] = 5; kin.Age = 64;
-        int Said() => w.History.Count(h => h.Text == $"{kin.Name} is {EducationSystem.LevelName(6)} in {skill} now, at 6 of 10.");
+        int Said() => w.History.Count(h => h.Text == $"{kin.Name} had become {EducationSystem.LevelName(6)} in {skill}, at 6 of 10.");
         Assert.True(EducationSystem.Step(w, kin, skill)); Assert.Equal(1, Said());
         new DynastySystem().Tick(w, new SplitMix64Rng(1));                       // 65: the sharpest skill dulls
         Assert.True(kin.Alive); Assert.Equal(5, kin.Skill(skill));
         Assert.True(EducationSystem.Step(w, kin, skill)); Assert.Equal(6, kin.Skill(skill));
         Assert.Equal(1, Said());                                                  // won back: not news
         Assert.True(EducationSystem.Step(w, kin, skill) || EducationSystem.Ceiling(kin, skill) < 7);
-        if (kin.Skill(skill) == 7) Assert.Contains(w.History, h => h.Text == $"{kin.Name} is {EducationSystem.LevelName(7)} in {skill} now, at 7 of 10.");   // a new level is
+        if (kin.Skill(skill) == 7) Assert.Contains(w.History, h => h.Text == $"{kin.Name} had become {EducationSystem.LevelName(7)} in {skill}, at 7 of 10.");   // a new level is
 
         // the head's mastery is marked once for each level, not again when it is won back
         var p = w.Protagonist!; string own = EducationSystem.All.First(s => EducationSystem.Ceiling(p, s) >= 5);

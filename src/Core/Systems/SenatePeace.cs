@@ -64,10 +64,10 @@ public static class SenatePeace
         w.WorldCounters["peace_say:" + say] = w.Counter("peace_say:" + say) + 1;
         w.Log(say switch
         {
-            Support => $"{mover.Name}, which moved the war with {nation}, speaks for the peace.",
-            Keep => $"{mover.Name}, which moved the war with {nation}, asks that the peace leave it {string.Join(" and ", Taken(w, d!, houseId).Select(h => h.Name))}.",
-            Tribute => $"{mover.Name}, which moved the war with {nation}, asks that the tribute be paid to it, which carried the war.",
-            _ => $"{mover.Name}, which moved the war with {nation}, speaks against the peace.",
+            Support => $"{mover.Name}, which moved the war with {nation}, spoke for the peace.",
+            Keep => $"{mover.Name}, which moved the war with {nation}, asked that the peace leave it {string.Join(" and ", Taken(w, d!, houseId).Select(h => h.Name))}.",
+            Tribute => $"{mover.Name}, which moved the war with {nation}, asked that the tribute be paid to it, which carried the war.",
+            _ => $"{mover.Name}, which moved the war with {nation}, spoke against the peace.",
         });
     }
 
@@ -121,8 +121,8 @@ public static class SenatePeace
     public static void Carried(World w, NationCatalog nations, Motion m)
     {
         if (Mover(w, m) is not { } mover || w.Nation(m.TargetId) is not { } n) return;
-        if (m.Say == Keep) { n.KeepFor = mover.Id; w.Log($"The peace the Senate voted leaves {mover.Name} what it took."); }
-        if (m.Say == Tribute) { n.TributeFor = mover.Id; w.Log($"The peace the Senate voted pays its tribute to {mover.Name}, which carried the war."); }
+        if (m.Say == Keep) { n.KeepFor = mover.Id; w.Log($"The peace the Senate voted left {mover.Name} what it took."); }
+        if (m.Say == Tribute) { n.TributeFor = mover.Id; w.Log($"The peace the Senate voted paid its tribute to {mover.Name}, which carried the war."); }
     }
 
     /// <summary>The count is in: a mover who spoke against a peace the Senate carried pays for it in name and standing; one who spoke

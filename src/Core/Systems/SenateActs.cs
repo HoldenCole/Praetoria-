@@ -163,9 +163,9 @@ public static class SenateActs
         int paid = Math.Max(0, (int)Math.Floor(Math.Min(g.Price, d.Base) * sold + 1e-9)); string label = Resource.Label(d.Id), law = LawName(w, CornerForcedSale);
         house.Treasury.Add(d.Id, -sold); house.Treasury.Credits += paid; g.Stock += sold;
         w.WorldCounters["corners_broken_by_law"] = w.Counter("corners_broken_by_law") + 1;
-        w.Log($"Under {law}, {house.Name} is made to sell {sold} of the {top.Units} {label} it holds, half or more of all there is in the Reach. The merchants pay {Money.Credits(paid)} for it.");
+        w.Log($"Under {law}, {house.Name} was made to sell {sold} of the {top.Units} {label} it held, half or more of all there was in the Reach. The merchants paid {Money.Credits(paid)} for it.");
         if (house.Id == w.Protagonist?.HouseId)
-            w.Tell("warn", $"Under {law} your house is made to sell {sold} of its {top.Units} {label}: it held half or more of the {s.All} in the Reach, and may keep {keep}. The merchants pay {Money.Credits(paid)}, what it is ordinarily worth.", "exchange:goods", d.Id);
+            w.Tell("warn", $"Under {law} your house is made to sell {sold} of its {top.Units} {label}: it held half or more of the {s.All} in the Reach, and may keep {keep}. The merchants paid {Money.Credits(paid)}, what it is ordinarily worth.", "exchange:goods", d.Id);
         return true;
     }
 
@@ -500,7 +500,7 @@ public static class SenateActs
             if (!Counts(senate.Forecast(w, h.Id, "act", "", lawId: law.Id, lawOption: law.DefaultOption.Id), HurtThinksPct)) continue;
             var m = senate.Add(w, h.Id, "act", "", lawId: law.Id, lawOption: law.DefaultOption.Id);
             w.WorldCounters[RepealMovedKey] = w.Counter(RepealMovedKey) + 1;
-            w.Log($"{h.Name} moves the repeal of {InASentence(law.Name)}: what it does falls on that house, and it would have the custom back.");
+            w.Log($"{h.Name} moved the repeal of {InASentence(law.Name)}: what it did fell on that house, and it would have the custom back.");
             Told(w, senate, m, mine);
             return m;
         }
@@ -528,7 +528,7 @@ public static class SenateActs
             if (best is not { } b) continue;
             var moved = senate.Add(w, b.h.Id, "act", "", lawId: b.law.Id, lawOption: b.o.Id);
             w.WorldCounters[BenchMovedKey] = w.Counter(BenchMovedKey) + 1;
-            w.Log($"{b.h.Name} moves, for {Counted.Mid(f.Name)}, that {InASentence(b.law.Name)} be {Counted.Lower(b.o.Name)}: it is on the bench's platform, and the bench counts the votes to carry it.");
+            w.Log($"{b.h.Name} moved, for {Counted.Mid(f.Name)}, that {InASentence(b.law.Name)} be {Counted.Lower(b.o.Name)}: it was on the bench's platform, and the bench counted the votes to carry it.");
             Told(w, senate, moved, mine);
             return moved;
         }

@@ -42,7 +42,7 @@ public sealed class RaidPostureCommand : ICommand
     {
         if (_raid) ctx.World.WorldFlags.Add(NationSystem.PlayerRaidsFlag); else ctx.World.WorldFlags.Remove(NationSystem.PlayerRaidsFlag);
         string house = ctx.World.House(ctx.World.Char(ActorId)?.HouseId ?? "")?.Name ?? "The house";   // the chronicle is in the third person (round 3)
-        ctx.World.Log(_raid ? $"The fleets of {house} beyond the rim are to sack and come home: no world of a nation's is to be held." : $"The fleets of {house} beyond the rim are to take what they can and hold it.");
+        ctx.World.Log(_raid ? $"The fleets of {house} beyond the rim were to sack and come home: no world of a nation's was to be held." : $"The fleets of {house} beyond the rim were to take what they could and hold it.");
     }
 }
 
@@ -81,7 +81,7 @@ public sealed class PeacePostureCommand : ICommand
     {
         if (_client) ctx.World.WorldFlags.Add(NationSystem.PlayerClientsFlag); else ctx.World.WorldFlags.Remove(NationSystem.PlayerClientsFlag);
         string house = ctx.World.House(ctx.World.Char(ActorId)?.HouseId ?? "")?.Name ?? "The house";
-        ctx.World.Log(_client ? $"{house} gives its word: a nation its fleets beat decisively is to be left its ruler and its worlds, and made a client of the Reach and of {house}." : $"{house} gives its word: what its fleets take of a nation, it keeps.");
+        ctx.World.Log(_client ? $"{house} gave its word: a nation its fleets beat decisively was to be left its ruler and its worlds, and made a client of the Reach and of {house}." : $"{house} gave its word: what its fleets take of a nation, it kept.");
     }
 }
 
@@ -105,7 +105,7 @@ public sealed class AnswerPeaceCommand : ICommand
     {
         var w = ctx.World; w.WorldFlags.Remove(_obey ? NationSystem.PeaceDefyFlag : NationSystem.PeaceObeyFlag); w.WorldFlags.Add(_obey ? NationSystem.PeaceObeyFlag : NationSystem.PeaceDefyFlag);
         string house = w.House(w.Char(ActorId)?.HouseId ?? "")?.Name ?? "The house";
-        w.Log(_obey ? $"The fleets of {house} beyond the rim are told to come home: the Senate has voted, and {house} will keep its word." : $"{house} answers the Senate: the war is not finished, and its fleets are not coming home.");
+        w.Log(_obey ? $"The fleets of {house} beyond the rim were told to come home: the Senate had voted, and {house} would keep its word." : $"{house} answered the Senate: the war was not finished, and its fleets were not coming home.");
     }
 }
 
@@ -143,7 +143,7 @@ public sealed class SendExpeditionCommand : ICommand
         f.Away = _nationId; f.AwayPhase = "out"; f.AwayTurns = years; f.HomeSystemId = f.SystemId; f.SystemId = ""; f.DestinationId = ""; f.Route.Clear(); f.Months = 0; f.Orders = ""; f.Eta = 0; f.Plunder = 0; f.ExpeditionWins = 0;
         w.WorldCounters[NationSystem.ExpeditionsCounter] = w.Counter(NationSystem.ExpeditionsCounter) + 1;
         if (actor.HouseId == w.Protagonist?.HouseId) w.WorldFlags.Add("expedition_sent");
-        w.Log($"{f.Name} sails beyond the Reach against {Counted.Mid(d.Name)}: {years} year{(years == 1 ? "" : "s")} out, with {Counted.Hulls(f.Strength)}{(f.AdmiralId.Length > 0 && w.Char(f.AdmiralId) is { } c ? $" under {c.Name}" : "")}.");
+        w.Log($"{f.Name} sailed beyond the Reach against {Counted.Mid(d.Name)}: {years} year{(years == 1 ? "" : "s")} out, with {Counted.Hulls(f.Strength)}{(f.AdmiralId.Length > 0 && w.Char(f.AdmiralId) is { } c ? $" under {c.Name}" : "")}.");
     }
 }
 
@@ -178,7 +178,7 @@ public sealed class StrikeAcrossCommand : ICommand
         FleetSystem.SetCourse(w, f, _systemId, _rules); f.Errand = $"to strike across the march at {target.Name}";
         w.WorldCounters[NationSystem.StrikesCounter] = w.Counter(NationSystem.StrikesCounter) + 1;
         string when = FleetSystem.ThereIn(w, f, _rules);
-        w.Log($"{f.Name} strikes across the march at {target.Name} ({target.What}){(when.Length > 0 ? $", there in {when}" : "")}.");
+        w.Log($"{f.Name} struck across the march at {target.Name} ({target.What}){(when.Length > 0 ? $", there in {when}" : "")}.");
     }
 }
 
@@ -202,6 +202,6 @@ public sealed class RecallExpeditionCommand : ICommand
     {
         var w = ctx.World; var f = w.Fleets[_fleetId]; var d = _nations.Def(f.Away);
         f.AwayPhase = "home"; f.AwayTurns = d?.Distance ?? 2;
-        w.Log($"{f.Name} is recalled from {d?.Name ?? f.Away}: {f.AwayTurns} year{(f.AwayTurns == 1 ? "" : "s")} out from the Reach.");
+        w.Log($"{f.Name} was recalled from {d?.Name ?? f.Away}: {f.AwayTurns} year{(f.AwayTurns == 1 ? "" : "s")} out from the Reach.");
     }
 }

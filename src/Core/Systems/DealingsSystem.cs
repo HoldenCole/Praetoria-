@@ -132,7 +132,7 @@ public sealed class DealingsSystem
         mine.Treasury.Credits -= amount; theirs.Treasury.Credits += amount; Regard(w, theirs, mine, r, RegardBook.Gift);
         w.WorldCounters[GiftKey(mine.Id, theirs.Id)] = w.Turn + 1; Count(w, GiftsKey); Remember(w, GiftKind, mine.Id, theirs.Id, amount);
         if (owes) { WealthSystem.OweFor(w, theirs.Id, mine.Id); WealthSystem.Gifted(w, theirs.Id, mine.Id, amount); }
-        w.Log($"{mine.Name} sends {theirs.Name} a gift of {Money.Credits(amount)}.{(owes ? " It is a favour owed." : "")}");
+        w.Log($"{mine.Name} sent {theirs.Name} a gift of {Money.Credits(amount)}.{(owes ? " It was a favour owed." : "")}");
         if (mine.Id == w.Protagonist?.HouseId)
             w.Tell("good", $"{Head(w, theirs)?.Name} of {theirs.Name} takes your gift of {Money.Credits(amount)}, and thinks {Signed(r)} of you for it.{(owes ? $" {theirs.Name} owes your house a favour." : "")}", "houses", theirs.Id);
     }
@@ -180,12 +180,12 @@ public sealed class DealingsSystem
         if (what == Coin)
         {
             int coin = AskAbove.CoinOf(theirs); given = coin; theirs.Treasury.Credits -= coin; mine.Treasury.Credits += coin;
-            w.Log($"{mine.Name} asks {theirs.Name} for coin, and is given {Money.Credits(coin)}. It is a favour owed.");
+            w.Log($"{mine.Name} asked {theirs.Name} for coin, and was given {Money.Credits(coin)}. It was a favour owed.");
         }
         else
         {
             var m = w.Motions.First(x => x.Id == motionId); int side = SideOf(m, mine.Id); m.Votes[theirs.Id] = side;
-            w.Log($"{mine.Name} asks {theirs.Name} for its vote, and {theirs.Name} declares {(side > 0 ? "for" : "against")} the motion. It is a favour owed.");
+            w.Log($"{mine.Name} asked {theirs.Name} for its vote, and {theirs.Name} declared {(side > 0 ? "for" : "against")} the motion. It was a favour owed.");
         }
         w.WorldCounters[AskAbove.AskedKey(theirs.Id, mine.Id)] = Math.Max(1, w.Turn); Count(w, AskAbove.AskedCounter); WealthSystem.OweFor(w, mine.Id, theirs.Id);
         if (what == Coin) WealthSystem.Lent(w, mine.Id, theirs.Id, given);   // the coin caps what the favour may be called in for (C-27)
@@ -206,7 +206,7 @@ public sealed class DealingsSystem
     {
         var mine = w.House(me.HouseId)!; var m = w.Motions.First(x => x.Id == motionId); int side = SideOf(m, mine.Id);
         w.WorldCounters.Remove(WealthSystem.FavourKey(theirs.Id, mine.Id)); m.Votes[theirs.Id] = side; Count(w, WealthSystem.FavoursCalledKey); Remember(w, FavourKeptKind, theirs.Id, mine.Id);
-        w.Log($"{me.Name} calls in what {theirs.Name} owes: it declares {(side > 0 ? "for" : "against")} the motion, and owes nothing more.");
+        w.Log($"{me.Name} called in what {theirs.Name} owed: it declared {(side > 0 ? "for" : "against")} the motion, and owed nothing more.");
     }
 
     /// <summary>The player's word on a motion of that house, given in a vote for a vote (VotePledge.Bargain) and not yet counted, or null.
@@ -246,7 +246,7 @@ public sealed class DealingsSystem
         foreach (var (h, m) in called)
         {
             w.WorldCounters.Remove(WealthSystem.FavourKey(h.Id, mine)); m.Votes[h.Id] = -1; Count(w, WealthSystem.FavoursCalledKey); Remember(w, FavourKeptKind, h.Id, mine);
-            w.Log($"{h.Name} declares against the motion of {w.House(m.ProposerHouseId)?.Name ?? "its mover"}, as it owed {me.Name} a favour.");
+            w.Log($"{h.Name} declared against the motion of {w.House(m.ProposerHouseId)?.Name ?? "its mover"}, as it owed {me.Name} a favour.");
         }
         var names = called.Select(x => x.house.Name).ToList(); string who = names.Count == 1 ? names[0] : string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1];
         w.Tell("good", $"{who} owed your house a favour, and {(names.Count == 1 ? "declares" : "declare")} against the motion against your house. The {(names.Count == 1 ? "favour is" : "favours are")} spent, and the count takes {(names.Count == 1 ? "that vote" : "those votes")} as declared.", "senate:chamber", called[0].house.Id);
@@ -281,7 +281,7 @@ public sealed class DealingsSystem
         bool against = WealthSystem.StrikesAt(m, mine), own = m.ProposerHouseId == mine; string myName = w.House(mine)?.Name ?? "the house", mover = w.House(m.ProposerHouseId)?.Name ?? "another house";
         string what = against ? "the motion against your house" : own ? "your motion" : $"the motion of {mover}";
         w.Tell("good", $"{debtor.Name} pays what {Pronoun.He(debtor)} owed you with the vote of {theirs.Name}: it declares {(side > 0 ? "for" : "against")} {what}, and the count takes it as declared.", "senate:chamber", theirs.Id);
-        w.Log($"{theirs.Name} declares {(side > 0 ? "for" : "against")} {(against ? $"the motion against {myName}" : own ? $"the motion of {myName}" : $"the motion of {mover}")}, as {debtor.Name} owed {myName}.");
+        w.Log($"{theirs.Name} declared {(side > 0 ? "for" : "against")} {(against ? $"the motion against {myName}" : own ? $"the motion of {myName}" : $"the motion of {mover}")}, as {debtor.Name} owed {myName}.");
         return m;
     }
 
@@ -304,11 +304,11 @@ public sealed class DealingsSystem
         {
             mine.Treasury.Credits -= sum; theirs.Treasury.Credits += sum; Regard(w, theirs, mine, WealthSystem.FavourKept, RegardBook.Favour);
             Count(w, WealthSystem.FavoursKeptKey); Remember(w, FavourKeptKind, mine.Id, theirs.Id, sum);
-            w.Log($"{mine.Name} pays {theirs.Name} {Money.Credits(sum)}, as it was asked. The account between them is even.");
+            w.Log($"{mine.Name} paid {theirs.Name} {Money.Credits(sum)}, as it was asked. The account between them was even.");
             return;
         }
         Regard(w, theirs, mine, -WealthSystem.FavourBroken, RegardBook.Favour); Count(w, WealthSystem.FavoursBrokenKey); Remember(w, FavourBrokenKind, mine.Id, theirs.Id);
-        w.Log($"{theirs.Name} called in what {mine.Name} owed it, and {(unanswered ? "had no answer" : "was refused")}. {Head(w, theirs)?.Name ?? "Its head"} will remember it.");
+        w.Log($"{theirs.Name} called in what {mine.Name} owed it, and {(unanswered ? "had no answer" : "was refused")}. {Head(w, theirs)?.Name ?? "Its head"} would remember it.");
         if (unanswered && mine.Id == w.Protagonist?.HouseId)
             w.Tell("warn", $"{theirs.Name} asked {Money.Credits(sum)} for the favour you owed it, and had no answer. Its head thinks {Signed(-WealthSystem.FavourBroken)} of you for it.", "houses", theirs.Id);
     }
@@ -403,7 +403,7 @@ public sealed class DealingsSystem
         GiveWord(w, mine.Id, theirs.Id, tm, 1, bargain: true);
         GiveWord(w, theirs.Id, mine.Id, mm, 1, bargain: true);
         Remember(w, TradeKind, mine.Id, theirs.Id); Count(w, TradesKey);
-        w.Log($"{mine.Name} and {theirs.Name} trade votes: each is for the other's motion.");
+        w.Log($"{mine.Name} and {theirs.Name} traded votes: each was for the other's motion.");
         if (mine.Id == w.Protagonist?.HouseId)
             w.Tell("good", $"A vote for a vote with {theirs.Name}: your vote is declared for its motion, and its vote for yours. Each word is judged at its motion's count; break yours and its word goes with it.", "senate:chamber", theirs.Id);
     }
@@ -416,7 +416,7 @@ public sealed class DealingsSystem
     {
         var mine = w.House(me.HouseId)!; var m = w.Motions.First(x => x.Id == motionId); int side = Wants(w, m, theirs);
         GiveWord(w, mine.Id, theirs.Id, m, side);
-        w.Log($"{mine.Name} gives {theirs.Name} its word: it votes {(side > 0 ? "for" : "against")} the motion.");
+        w.Log($"{mine.Name} gave {theirs.Name} its word: it voted {(side > 0 ? "for" : "against")} the motion.");
         // the reminder, as a word given in a report has it (VoteMarks.Word): the count is a year off, and the house page is not the Senate's
         if (mine.Id == w.Protagonist?.HouseId)
             w.Tell("warn", $"You gave {theirs.Name} your word: your vote on its motion is declared {(side > 0 ? "for" : "against")} it. Keep it at the count and {theirs.Name} owes you a favour, and its head thinks {Signed(PledgeKeptRegard)} of you; "
@@ -502,7 +502,7 @@ public sealed class DealingsSystem
                 {
                     w.WorldCounters.Remove(WealthSystem.FavourKey(to.Id, by.Id));
                     if (by.Id == mine) w.Tell("warn", $"{to.Name} will not give the vote it owed your house for a word you did not keep: it owes your house nothing now.", "houses", to.Id);
-                    w.Log($"{to.Name} holds that it owes {by.Name} nothing, since {by.Name} did not keep its side of the bargain.");
+                    w.Log($"{to.Name} held that it owed {by.Name} nothing, since {by.Name} did not keep its side of the bargain.");
                 }
                 // a vote for a vote, both named (C-20): the other side's word on the breaker's motion, not yet counted, goes with it
                 else if (p.Bargain && w.VotePledges.Where(q => q.Bargain && q.ByHouseId == to.Id && q.ToHouseId == by.Id).ToList() is { Count: > 0 } back)
@@ -510,7 +510,7 @@ public sealed class DealingsSystem
                     foreach (var q in back) { w.VotePledges.Remove(q); if (w.Motions.FirstOrDefault(x => x.Id == q.MotionId && x.Open) is { } bm && !bm.Declared.ContainsKey(to.Id)) bm.Votes.Remove(to.Id); }   // never a vote the player's head declared (C-01)
                     if (to.Id == mine) w.Tell("info", $"{by.Name} did not keep its side of the vote for a vote, so you are free of your word on its motion. Your vote stands as you declared it until you change it.", "senate:chamber", by.Id);
                     if (by.Id == mine) w.Tell("warn", $"You did not keep your side of the vote for a vote, so {to.Name} is no longer bound to vote for your motion: it votes as it leans.", "houses", to.Id);
-                    w.Log($"{to.Name} holds itself free of its word to {by.Name}, since {by.Name} did not keep its side of the bargain.");
+                    w.Log($"{to.Name} held itself free of its word to {by.Name}, since {by.Name} did not keep its side of the bargain.");
                 }
                 // its side was given first (its motion held over past the count of yours): what it gave is not taken back, and the chamber knows who kept the bargain
                 else if (p.Bargain && by.Id == mine)
@@ -563,10 +563,10 @@ public sealed class DealingsSystem
     public void Threat(World w, House mine, House theirs)
     {
         Regard(w, theirs, mine, ThreatRegard, RegardBook.Threat); w.WorldCounters[PolitySystem.CowedKey(theirs.Id, mine.Id)] = w.Turn; Count(w, ThreatsKey); Remember(w, ThreatKind, mine.Id, theirs.Id);
-        w.Log($"{mine.Name} lets {theirs.Name} understand what its fleets could do. {theirs.Name} will not stand in its way, and will not forget being told.");
+        w.Log($"{mine.Name} let {theirs.Name} understand what its fleets could do. {theirs.Name} would not stand in its way, and would not forget being told.");
         if (Protector(w, theirs, mine) is { } patron)
         {
-            Regard(w, patron, mine, -PatronDispleasure, RegardBook.Threat, ClientDetail); w.Log($"{patron.Name}, whose client {theirs.Name} is, takes it as said to itself.");
+            Regard(w, patron, mine, -PatronDispleasure, RegardBook.Threat, ClientDetail); w.Log($"{patron.Name}, whose client {theirs.Name} was, took it as said to itself.");
             if (mine.Id == w.Protagonist?.HouseId) w.Tell("warn", $"{patron.Name} is the patron of {theirs.Name}, and has heard what you said to its client. Its head thinks {Signed(-PatronDispleasure)} of you for it.", "houses", patron.Id);
         }
         if (theirs.Id == w.Protagonist?.HouseId)
@@ -641,7 +641,7 @@ public sealed class DealingsSystem
         var loan = new HouseLoan { LenderId = lender.Id, BorrowerId = borrower.Id, Lent = amount, RatePct = ratePct, Owed = owed, OwedCoin = coin, Instalment = each, Since = w.Turn };
         w.HouseLoans.Add(loan); Regard(w, borrower, lender, RateRegard(ratePct), RegardBook.Loan); Count(w, LoansMadeKey); Remember(w, LoanKind, lender.Id, borrower.Id, amount);
         string? mine = w.Protagonist?.HouseId;
-        if (lender.Id == mine || borrower.Id == mine) w.Log($"{lender.Name} lends {borrower.Name} {Money.Credits(amount)} at {ratePct} in the hundred: {Money.Exact(exact)} is owed, {Lending.Schedule(owed, loan.Instalment, loan.OwedCoin)}.");
+        if (lender.Id == mine || borrower.Id == mine) w.Log($"{lender.Name} lent {borrower.Name} {Money.Credits(amount)} at {ratePct} in the hundred: {Money.Exact(exact)} was owed, {Lending.Schedule(owed, loan.Instalment, loan.OwedCoin)}.");
         return loan;
     }
 
@@ -691,7 +691,7 @@ public sealed class DealingsSystem
         w.HouseLoans.Remove(l); LegitimacyBook.Move(w, borrower, -DefaultLegitimacy, LegitimacyBook.Scandal, $"Defaulted on a loan from {lender.Name}"); Regard(w, lender, borrower, -DefaultRegard, RegardBook.Loan);
         w.WorldCounters[VentureSystem.BadNameKey(borrower.Id)] = Math.Max(w.Counter(VentureSystem.BadNameKey(borrower.Id)), w.Turn + VentureSystem.BadNameYears);
         Count(w, LoansDefaultedKey); Remember(w, DefaultKind, borrower.Id, lender.Id, l.Owed, l.OwedCoin);
-        w.Log($"{borrower.Name} has defaulted on what it owed {lender.Name}: {OwedCredits(l)} is written off, and every counting-house in the Reach has heard of it.");
+        w.Log($"{borrower.Name} had defaulted on what it owed {lender.Name}: {OwedCredits(l)} was written off, and every counting-house in the Reach had heard of it.");
         if (lender.Id == w.Protagonist?.HouseId)
             w.Tell("warn", $"{borrower.Name} has defaulted: the {OwedCredits(l)} it still owed you is written off. Its standing falls by {DefaultLegitimacy}, and for {Counted.Years(VentureSystem.BadNameYears)} every lender charges it more.", "houses", borrower.Id);
     }
@@ -708,7 +708,7 @@ public sealed class DealingsSystem
         var l = LoanBetween(w, lender.Id, borrower.Id); if (l == null) return;
         w.HouseLoans.Remove(l); Regard(w, borrower, lender, ForgiveRegard, RegardBook.Loan); WealthSystem.OweFor(w, borrower.Id, lender.Id); Count(w, LoansForgivenKey); Remember(w, ForgivenKind, lender.Id, borrower.Id, l.Owed, l.OwedCoin);
         string? mine = w.Protagonist?.HouseId;
-        if (lender.Id == mine || borrower.Id == mine) w.Log($"{lender.Name} forgives {borrower.Name} the {OwedCredits(l)} it still owed. It is a favour owed.");
+        if (lender.Id == mine || borrower.Id == mine) w.Log($"{lender.Name} forgave {borrower.Name} the {OwedCredits(l)} it still owed. It was a favour owed.");
     }
     public string? PressRefusal(World w, Character? me, House? theirs)
     {
@@ -724,7 +724,7 @@ public sealed class DealingsSystem
         var l = LoanBetween(w, lender.Id, borrower.Id); if (l == null) return;
         l.Pressed = true; Regard(w, borrower, lender, -PressRegard, RegardBook.Loan); Remember(w, PressedKind, lender.Id, borrower.Id, l.Owed, l.OwedCoin);
         string? mine = w.Protagonist?.HouseId;
-        if (lender.Id == mine || borrower.Id == mine) w.Log($"{lender.Name} presses {borrower.Name} for the {OwedCredits(l)} it owes.");
+        if (lender.Id == mine || borrower.Id == mine) w.Log($"{lender.Name} pressed {borrower.Name} for the {OwedCredits(l)} it owed.");
     }
 
     // ---------------------------------------------------------------- what lasts

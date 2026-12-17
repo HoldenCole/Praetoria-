@@ -76,8 +76,8 @@ public static class AskAbove
     public static void Grant(World w, Func<string, int> weight, House by, House of, string what)
     {
         int given = 0;
-        if (what == Coin) { int coin = CoinOf(of); given = coin; of.Treasury.Credits -= coin; by.Treasury.Credits += coin; w.Log($"{by.Name} asks {of.Name} for coin, and is given {Money.Credits(coin)}. It is a favour owed."); }
-        else { w.WorldFlags.Add(ElectionSystem.PledgePrefix + of.Id + ">" + by.Id); w.Log($"{by.Name} asks {of.Name} for its backing, and {of.Name} pledges its seats to it for the consulship. It is a favour owed."); }
+        if (what == Coin) { int coin = CoinOf(of); given = coin; of.Treasury.Credits -= coin; by.Treasury.Credits += coin; w.Log($"{by.Name} asked {of.Name} for coin, and was given {Money.Credits(coin)}. It was a favour owed."); }
+        else { w.WorldFlags.Add(ElectionSystem.PledgePrefix + of.Id + ">" + by.Id); w.Log($"{by.Name} asked {of.Name} for its backing, and {of.Name} pledged its seats to it for the consulship. It was a favour owed."); }
         Asked(w, by, of); WealthSystem.Lent(w, by.Id, of.Id, given);   // the coin caps what the favour may be called in for (C-27)
     }
 
@@ -97,6 +97,6 @@ public static class AskAbove
         var cmd = AsTheirs(w, of, kind, targetId, senate, officeId, lawId, optionId); if (cmd == null || !executor.TryExecute(cmd, ctx)) return;
         // the favour is settled on the next motion it moves of its own, not on this one, which the asker is for already (WealthSystem.FavoursCalled)
         if (w.Motions.LastOrDefault(m => m.Open && m.ProposerHouseId == of.Id) is { } moved) moved.MovedFor = by.Id;
-        w.Log($"{of.Name} moves it at the asking of {by.Name}. It is a favour owed."); Asked(w, by, of);
+        w.Log($"{of.Name} moved it at the asking of {by.Name}. It was a favour owed."); Asked(w, by, of);
     }
 }

@@ -49,14 +49,14 @@ public static partial class LadderSystem
             {
                 w.WorldCounters.Remove(WonInCommandKey(p.Id)); w.WorldCounters.Remove(ServedKey(p.Id, p.CareerRank)); p.CareerRank++; Bump(w, VictoryStepCounter);
                 LifeSystem.Note(w, p, "office", $"Was made {Rank(p.CareerRank)} for a victory won in command.");
-                w.Log($"{p.Name} is made {Rank(p.CareerRank)} for the victory won in command: the Admiralty promotes the officer who wins.");
+                w.Log($"{p.Name} was made {Rank(p.CareerRank)} for the victory won in command: the Admiralty promoted the officer who won.");
                 return;
             }
             string sayKey = "won_in_command_said:" + p.Id;
             if (w.Counter(sayKey) != w.Turn)
             {
                 w.WorldCounters[sayKey] = w.Turn;
-                w.Log($"The Admiralty has noted {p.Name}'s victory in command. At {p.Age} {Pronoun.He(p)} {Pronoun.Is(p)} as high in the Navy as anyone of {Pronoun.His(p)} years may be made; the victory raises {Pronoun.Him(p)} to {Rank(p.CareerRank + 1)} at {AgeFor(p.CareerRank)}.");
+                w.Log($"The Admiralty noted {p.Name}'s victory in command. At {p.Age} {Pronoun.He(p)} {Pronoun.Was(p)} as high in the Navy as anyone of {Pronoun.His(p)} years could be made; the victory would raise {Pronoun.Him(p)} to {Rank(p.CareerRank + 1)} at {AgeFor(p.CareerRank)}.");
             }
         }
         if (!InCommand(w, p) || w.OfficeWork.Any(b => b.HolderId == p.Id && b.Choice.Length > 0 && b.Choice != "left" && b.Kind is Watch or Posting && b.Turn == w.Turn - 1)) return;
@@ -65,7 +65,7 @@ public static partial class LadderSystem
         w.WorldCounters.Remove(key); p.CareerRank++; Bump(w, ServedCounter);
         string held = YearsAs(w, p);
         LifeSystem.Note(w, p, "office", $"Went up a step after {Counted.Years(years)} {held}.");
-        w.Log($"{p.Name} has had {Counted.Years(years)} {held}, and is made {Rank(p.CareerRank)}: it is the years that did it.");
+        w.Log($"{p.Name} had had {Counted.Years(years)} {held}, and was made {Rank(p.CareerRank)}: it was the years that did it.");
     }
 
     /// <summary>The highest office one holds now (persona playtest round 1, H-07: the You and Duties headers said "Governor in the

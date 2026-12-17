@@ -365,7 +365,7 @@ public class SuccessionEffectTests
         Assert.True(w.Char("self")!.Alive);                           // an abdication, not a funeral
         Assert.Equal(ActionPools.ForPlayer().InfluenceRegen, w.Pools["rivalA"].InfluenceRegen);
         Assert.Equal(1, w.Counter("generation"));
-        Assert.Contains(w.History, h => h.Text.Contains("yields the seat"));
+        Assert.Contains(w.History, h => h.Text.Contains("yielded the seat"));
     }
 
     [Fact]

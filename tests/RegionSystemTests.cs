@@ -95,7 +95,7 @@ public class RegionSystemTests
         w.Fleets["f"] = new Fleet { Id = "f", OwnerId = "vega", SystemId = "tessaly", Strength = 2 };
         rs.Tick(w);
         Assert.False(w.Holding("barony")!.InRebellion); Assert.Equal(60, w.Holding("barony")!.Unrest);
-        Assert.Contains(w.History, h => h.Text.Contains("puts the rising down"));
+        Assert.Contains(w.History, h => h.Text.Contains("put the rising down"));
     }
 
     [Fact]
@@ -329,7 +329,7 @@ public class FreeholdAndCapitalTests
         // the player takes it
         w.Holding("prime_seat")!.OwnerId = "vega"; w.Turn = 4; rs.Tick(w);
         Assert.True(w.HasFlag("capital_taken")); Assert.True(w.HasFlag("holds_capital")); Assert.Equal(1, w.Counter("capital_changes"));
-        Assert.Contains(w.History, h => h.Text.Contains("changes hands") && h.Text.Contains("House Vega"));
+        Assert.Contains(w.History, h => h.Text.Contains("changed hands") && h.Text.Contains("House Vega"));
         w.Holding("prime_seat")!.OwnerId = "corwin"; w.Turn = 5; rs.Tick(w);
         Assert.True(w.HasFlag("capital_lost")); Assert.True(w.HasFlag("capital_holder:corwin"));
     }
@@ -345,7 +345,7 @@ public class FreeholdAndCapitalTests
         Assert.True(w.AtWar("corwin", "aurelian"));
         Assert.Equal(12, w.Counter("capital_coveted_turn"));
         Assert.Equal("prime", w.Fleets["corwin_fleet"].DestinationId);
-        Assert.Contains(w.History, h => h.Text.Contains("declares for the capital"));
+        Assert.Contains(w.History, h => h.Text.Contains("declared for the capital"));
     }
 }
 
@@ -436,7 +436,7 @@ public class DepthCycleTests
         // two rivals at war with no battle for twelve turns go home
         fleets.DeclareWar(w, "corwin", "aurelian"); w.Wars[0].Since = 1; w.Turn = 14;
         fleets.Tick(w);
-        Assert.False(w.AtWar("corwin", "aurelian")); Assert.Contains(w.History, h => h.Text.Contains("ends in exhaustion"));
+        Assert.False(w.AtWar("corwin", "aurelian")); Assert.Contains(w.History, h => h.Text.Contains("ended in exhaustion"));
     }
 
     [Fact]
@@ -498,7 +498,7 @@ public class HouseFallTests
         Assert.Equal("corwin", w.Char(leader)!.HouseId); Assert.Contains(leader, w.House("corwin")!.Members);
         Assert.All(w.Fleets.Values, f => Assert.NotEqual("free_tessaly", f.OwnerId));
         Assert.Equal("", barony.FormerOwnerId);                                    // nothing left to reclaim from
-        Assert.Contains(w.History, h => h.Text.Contains("pass to House Corwin"));
+        Assert.Contains(w.History, h => h.Text.Contains("passed to House Corwin"));
     }
 
     [Fact]
@@ -521,7 +521,7 @@ public class HouseFallTests
         Assert.Equal("aurelian", w.Char("poor_head")!.HouseId);                    // the richest house of its own culture, not the richest house
         Assert.Equal(30, w.House("aurelian")!.Treasury.Credits);                   // debts are written off, not inherited
         Assert.False(w.WorldCounters.ContainsKey("landless_since:poor"));
-        Assert.Contains(w.History, h => h.Text.Contains("enters the service of House Aurelian"));
+        Assert.Contains(w.History, h => h.Text.Contains("entered the service of House Aurelian"));
     }
 
     [Fact]

@@ -62,7 +62,7 @@ public sealed class BuildCommand : ICommand
         var w = ctx.World; var actor = w.Char(ActorId)!; var house = w.House(actor.HouseId)!; var holding = w.Holding(_holdingId)!; var building = _catalog.Building(_buildingId)!;
         if (building.BuildTurns <= 0) { house.Treasury.Spend(building.Cost); Raise(w, house, holding, building, actor.Id == w.ProtagonistId); return; }
         Systems.ProjectSystem.Start(w, house.Id, Project.Building, building.Id, holding.Id, $"the {building.Name} at {holding.Name}", building.Cost, building.BuildTurns);
-        if (building.Megastructure) w.Log($"{house.Name} begins the {building.Name} over {holding.Name}: {Counted.Years(building.BuildTurns)} in the building.");
+        if (building.Megastructure) w.Log($"{house.Name} began the {building.Name} over {holding.Name}: {Counted.Years(building.BuildTurns)} in the building.");
     }
 
     /// <summary>The building stands: it is on the holding, and a megastructure is announced.</summary>
@@ -75,7 +75,7 @@ public sealed class BuildCommand : ICommand
             w.WorldCounters["megastructures"] = w.Counter("megastructures") + 1;
             if (house.Id == w.Protagonist?.HouseId) w.WorldCounters[Presentation.Epilogue.GreatWorksKey] = w.Counter(Presentation.Epilogue.GreatWorksKey) + 1;   // the house's own (round 2, B-22)
             if (byPlayer) w.WorldFlags.Add("megastructure_raised");
-            w.Log($"{house.Name} raises the {building.Name} over {holding.Name}, a thing the whole Reach can see.");
+            w.Log($"{house.Name} raised the {building.Name} over {holding.Name}, a thing the whole Reach could see.");
         }
     }
 }
@@ -135,7 +135,7 @@ public sealed class SetTaxPolicyCommand : ICommand
     {
         var house = ctx.World.House(ctx.World.Char(ActorId)!.HouseId)!;
         house.TaxPolicy = _policyId;
-        ctx.World.Log($"{house.Name} decrees the {_catalog.Tax(_policyId)!.Name.ToLowerInvariant()}.");
+        ctx.World.Log($"{house.Name} decreed the {_catalog.Tax(_policyId)!.Name.ToLowerInvariant()}.");
     }
 }
 
@@ -175,7 +175,7 @@ public sealed class AppointGovernorCommand : ICommand
         h.GovernorId = g.Id;
         if (g.Id != ActorId) Systems.RegardBook.Move(w, g.Id, ActorId, 10, Systems.RegardBook.Office);   // the chair is an honour
         w.WorldCounters["appointments"] = w.Counter("appointments") + 1;
-        w.Log($"{g.Name} is named governor of {h.Name}{(old != null && old.Id != g.Id ? $", displacing {old.Name}" : "")}.");
+        w.Log($"{g.Name} was named governor of {h.Name}{(old != null && old.Id != g.Id ? $", displacing {old.Name}" : "")}.");
     }
 }
 
@@ -254,7 +254,7 @@ public sealed class PetitionFiefCommand : ICommand
         w.WorldCounters["fiefs_granted"] = w.Counter("fiefs_granted") + 1; if (house.Id == w.Protagonist?.HouseId) w.WorldFlags.Add("fief_granted");
         string style = Progression.Title.StyleOf(house.Title, w.Era); bool patron = court.Id != Systems.RegionSystem.CapitalHolder(w)?.Id;
         w.Log(w.IsImperium
-            ? $"{court.Name} grants {fief.Name} to {house.Name} in fief{(patron ? ", as patron" : "")}. {actor.Name} kneels for it, and rises a {style}."
-            : $"{court.Name} entrusts {fief.Name} to {house.Name} as a prefecture{(patron ? ", as patron" : "")}. {actor.Name} takes the oath for it, and rises a {style}.");
+            ? $"{court.Name} granted {fief.Name} to {house.Name} in fief{(patron ? ", as patron" : "")}. {actor.Name} knelt for it, and rose a {style}."
+            : $"{court.Name} entrusted {fief.Name} to {house.Name} as a prefecture{(patron ? ", as patron" : "")}. {actor.Name} took the oath for it, and rose a {style}.");
     }
 }

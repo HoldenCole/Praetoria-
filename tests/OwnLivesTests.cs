@@ -75,7 +75,7 @@ public class OwnLivesTests
             {
                 foreach (var s in w.Courtships.Where(x => x.Incoming && x.TargetId == kin.Id).ToList()) w.Courtships.Remove(s);   // keep her free of others' suits
                 Year(tc); if (w.IsDynastyDead) break;
-                if (w.History.Any(h => h.Text.StartsWith("Test Kin has begun, of " + Pronoun.His(kin) + " own accord"))) return true;
+                if (w.History.Any(h => h.Text.StartsWith("Test Kin had begun, of " + Pronoun.His(kin) + " own accord"))) return true;
             }
             return false;
         }
@@ -105,7 +105,7 @@ public class OwnLivesTests
         var (tc, w, me) = Start(); var kin = Kin(w, me, "patient_kin", "female", "Honorable"); var t = MatchFor(w, kin);
         var c = CourtshipSystem.Begin(w, kin, t, own: true); c.Favour = 70; c.Consent = 0;
         bool gaveUp = false;   // the chronicle keeps only recent years, so look as the years pass
-        for (int i = 0; i <= CourtshipSystem.LeaveWaitYears + 1 && w.Courtships.Contains(c); i++) { Year(tc); c.RivalId = ""; gaveUp |= w.History.Any(h => h.Text.Contains("has given it up")); }
+        for (int i = 0; i <= CourtshipSystem.LeaveWaitYears + 1 && w.Courtships.Contains(c); i++) { Year(tc); c.RivalId = ""; gaveUp |= w.History.Any(h => h.Text.Contains("had given it up")); }
         Assert.DoesNotContain(c, w.Courtships); Assert.Null(DynastySystem.Spouse(w, kin));
         Assert.True(gaveUp);   // (it costs the head their regard that year; a family's regard mends with time, so it is not measured here)
     }
@@ -132,7 +132,7 @@ public class OwnLivesTests
         foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == house.Id)) f.AdmiralId = f.Id == fleet.Id ? "" : me.Id + "_x";
         var officer = Kin(w, me, "officer_kin", "male"); officer.CareerTrack = "military"; officer.Skills["tactics"] = 9; officer.Skills["gunnery"] = 9;
         tc.EndTurn(); Assert.Equal("", fleet.AdmiralId);   // the head has a year to choose
-        tc.BeginTurn(); tc.EndTurn(); Assert.Equal(officer.Id, fleet.AdmiralId); Assert.Contains(w.History, h => h.Text.Contains("has taken command of"));
+        tc.BeginTurn(); tc.EndTurn(); Assert.Equal(officer.Id, fleet.AdmiralId); Assert.Contains(w.History, h => h.Text.Contains("had taken command of"));
 
         var (tc2, w2, me2) = Start("the_old_lion"); w2.FamilyAutonomy = 0; var fleet2 = w2.Fleets[fleet.Id]; fleet2.AdmiralId = "";
         var officer2 = Kin(w2, me2, "officer_kin", "male"); officer2.CareerTrack = "military"; officer2.Skills["tactics"] = 9;

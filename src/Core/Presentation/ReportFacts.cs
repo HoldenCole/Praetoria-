@@ -87,7 +87,7 @@ public static class ReportFacts
             var j = w.Judgments.LastOrDefault(x => x.Kind == "charge" && x.LoserId == mine && x.Turn >= w.Turn - 1);
             if (j != null) return $"The charge, year {j.Turn}: {(j.Matter.Length > 0 ? j.Matter : j.How)}. {(j.Judge.Length > 0 ? j.Judge + ", praetor, heard it. " : "")}{Nm(j.WinnerId)} brought it{(j.Owed > 0 ? $", and the house paid {LadderSystem.PaidOf(j.Sum, j.Owed)}" : "")}.";
             string me = Nm(mine);
-            return w.History.LastOrDefault(h => h.Turn >= w.Turn - 1 && h.Text.StartsWith("It comes out that") && h.Text.Contains(me))?.Text ?? "";
+            return w.History.LastOrDefault(h => h.Turn >= w.Turn - 1 && (h.Text.StartsWith("It came out that") || h.Text.StartsWith("It comes out that")) && h.Text.Contains(me))?.Text ?? "";
         }
         if (flags.Contains(FleetSystem.ConquestMadeFlag))
         {
@@ -153,14 +153,14 @@ public static class ReportFacts
         // floated, what the head has mastered
         string? Said(Func<string, bool> it) => w.History.LastOrDefault(h => h.Turn >= w.Turn - 1 && it(h.Text))?.Text;
         if (flags.Contains(LadderSystem.SilencedFlag))
-            return Said(t => t.Contains($"gives {Nm(mine)} no day in the Senate", StringComparison.Ordinal)) is { } shut ? shut + " What your house had moved waits a year." : "";
+            return Said(t => t.Contains($"gave {Nm(mine)} no day in the Senate", StringComparison.Ordinal) || t.Contains($"gives {Nm(mine)} no day in the Senate", StringComparison.Ordinal)) is { } shut ? shut + " What your house had moved waits a year." : "";
         if (flags.Contains(CompanySystem.FloatedFlag))
         {
             var floated = w.Companies.Where(co => co.LastFloat >= w.Turn - 1 && co.ControllerId != mine && co.ControllerId.Length > 0).OrderByDescending(co => co.LastFloat).ThenBy(co => co.Id, StringComparer.Ordinal).ToList();
             return floated.Count == 0 ? "" : "Floated: " + string.Join("; ", floated.Select(co => $"{co.Name}, of {Nm(co.ControllerId)}")) + ". Its shares are under Exchange.";
         }
         if (flags.Contains(EducationSystem.MasteryFlag) && w.Protagonist is { } head)
-            return Said(t => t.StartsWith(head.Name + " is ", StringComparison.Ordinal) && t.Contains(" now, at ", StringComparison.Ordinal)) ?? "";
+            return Said(t => (t.StartsWith(head.Name + " had become ", StringComparison.Ordinal) && t.Contains(", at ", StringComparison.Ordinal)) || (t.StartsWith(head.Name + " is ", StringComparison.Ordinal) && t.Contains(" now, at ", StringComparison.Ordinal))) ?? "";
         return "";
     }
 
@@ -197,17 +197,17 @@ public static class ReportFacts
                 : times > 2 && first > 0 ? $"Another host of {Counted.Mid(d.Name)} is through the march, the {WarLedger.Nth(times)} since year {first}. " : "";
             // a host of invasion is told by the invasion's line; a line that names the nation is not led by its name again (the Institute
             // playthrough, 2026-12-16: "The host of the Vashti Khanates: The Host of the Vashti Khanates is through the march")
-            string? sailed = Said(t => t.Contains(" is through the march and bound for ", StringComparison.Ordinal) && hosts.Any(x => t.StartsWith(x, StringComparison.Ordinal)))
-                ?? Said(t => t.StartsWith($"{d.Name} invades the Reach", StringComparison.Ordinal));
+            string? sailed = Said(t => (t.Contains(" was through the march and bound for ", StringComparison.Ordinal) || t.Contains(" is through the march and bound for ", StringComparison.Ordinal)) && hosts.Any(x => t.StartsWith(x, StringComparison.Ordinal)))
+                ?? Said(t => t.StartsWith($"{d.Name} invaded the Reach", StringComparison.Ordinal) || t.StartsWith($"{d.Name} invades the Reach", StringComparison.Ordinal));
             // a second host and its course in one sentence, not "Another host ... is through the march, the second in 4 years. The Host of
             // the Vashti Khanates is through the march and bound for the Anvil" (the Imperial Court playthrough of 2026-12-17)
-            const string bound = " is through the march and bound for ";
+            string bound = sailed != null && sailed.Contains(" was through the march and bound for ", StringComparison.Ordinal) ? " was through the march and bound for " : " is through the march and bound for ";
             if (again.Length > 0 && sailed != null && sailed.IndexOf(bound, StringComparison.Ordinal) is int at and > 0)
                 return again.TrimEnd(' ', '.') + ", and bound for " + sailed[(at + bound.Length)..];
             return again + (sailed == null ? $"The host of {Counted.Mid(d.Name)} is bound for a world of the Reach."
                 : sailed.Contains(Counted.Bare(d.Name), StringComparison.Ordinal) ? sailed : $"The host of {Counted.Mid(d.Name)}: {sailed}");
         }
-        return (flag == "white_peace" ? Said(t => t.StartsWith($"A white peace with {Counted.Mid(d.Name)}", StringComparison.Ordinal)) : Said(t => t.Contains($" of {Counted.Mid(d.Name)} is dead", StringComparison.Ordinal))) ?? $"The nation: {Counted.Mid(d.Name)}.";
+        return (flag == "white_peace" ? Said(t => t.StartsWith($"A white peace with {Counted.Mid(d.Name)}", StringComparison.Ordinal)) : Said(t => t.Contains($" of {Counted.Mid(d.Name)} was dead", StringComparison.Ordinal) || t.Contains($" of {Counted.Mid(d.Name)} is dead", StringComparison.Ordinal))) ?? $"The nation: {Counted.Mid(d.Name)}.";
     }
 
     /// <summary>What a choice that changes nothing but the story tells, for its tooltip: on the report of new paper, reading the prospectus

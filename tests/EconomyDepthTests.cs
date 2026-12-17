@@ -352,7 +352,7 @@ public class EconomyDepthContentTests
         Assert.True(w.Holdings.Values.Any(h => h.IsClaim), "no steward staked a claim in thirty turns");
         Assert.True(w.WorldFlags.Any(f => f.StartsWith("richest:")), "wealth never reckoned");
         Assert.True(w.HasFlag("richest:" + Wealth.Ranked(w)[0].house.Id));
-        Assert.Contains(w.History, h => h.Text.Contains("founds a"));
+        Assert.Contains(w.History, h => h.Text.Contains("founded a"));
     }
 }
 
@@ -371,7 +371,7 @@ public class StewardQaTests
         Assert.True(cousin.Alive); Assert.StartsWith("cousin_corwin_", cousin.Id); Assert.Equal(cousin.Id, w.Holding("corwin_world")!.GovernorId);
         Assert.Contains(cousin.Id, w.House("corwin")!.Members); Assert.True(w.Pools.ContainsKey(cousin.Id));
         Assert.DoesNotContain(w.Characters.Values, c => c.HouseId == "empty");
-        Assert.Contains(w.History, h => h.Text.Contains("raises the banner of House Corwin"));
+        Assert.Contains(w.History, h => h.Text.Contains("raised the banner of House Corwin"));
         // the player's house: kill the protagonist with no heir and no cousin appears
         w.Char("self")!.Alive = false; dyn.Tick(w, TestContent.Rng());
         Assert.DoesNotContain(w.Characters.Values, c => c.HouseId == "vega" && c.Alive);

@@ -115,7 +115,7 @@ public class EdictTests
             if (d.When == "exposed") { }   // a reason is the other houses' business: the player needs none
             Assert.True(Do(w2, Issue(who, d.Id, d.Target == "house" ? Other(w2, mine2).Id : "")), $"{d.Id}: {No(w2, Issue(who, d.Id, d.Target == "house" ? Other(w2, mine2).Id : ""))}");
             var e = InForce(w2, d.Id); Assert.Equal(d.Issuer, e.Issuer); Assert.Equal(who.Id, e.IssuerId); Assert.Equal(d.Reach ? "" : mine2.Id, e.Domain); Assert.Equal(w2.Turn + d.Years, e.Until);
-            Assert.Contains(w2.History, h => h.Text.Contains("proclaims " + EdictSystem.Lower(d.Name)));
+            Assert.Contains(w2.History, h => h.Text.Contains("proclaimed " + EdictSystem.Lower(d.Name)));
         }
     }
 
@@ -308,8 +308,8 @@ public class EdictTests
         var ctx = new CommandContext(w, TestContent.Rng()); var ex = new CommandExecutor();
         w.Turn = t + 2; EdictSystem.Tick(w, Content, ex, ctx); Assert.Contains(w.Edicts, x => x.Id == e.Id);
         w.Turn = t + 3; EdictSystem.Tick(w, Content, ex, ctx); Assert.DoesNotContain(w.Edicts, x => x.Id == e.Id);
-        Assert.Contains(w.History, h => h.Text.Contains(Counted.Whose(me.Name) + " amnesty lapses: its 3 years are run."));   // the issuer's, the article dropped (round 2, A-09)
-        Assert.Contains(w.News, n => n.Text.Contains("lapses") && n.Target == "laws");
+        Assert.Contains(w.History, h => h.Text.Contains(Counted.Whose(me.Name) + " amnesty lapsed: its 3 years were run."));   // the issuer's, the article dropped (round 2, A-09)
+        Assert.Contains(w.News, n => n.Text.Contains("lapsed") && n.Target == "laws");
         Assert.True(w.Counter(EdictSystem.LapsedKey) >= 1);
         Rich(w, me); Assert.Equal($"an amnesty was proclaimed lately: it may be again in year {t + 3 + 8}", No(w, Issue(me, "amnesty")));
         w.Turn = t + 11; Assert.Null(No(w, Issue(me, "amnesty")));
@@ -323,7 +323,7 @@ public class EdictTests
         Assert.True(Do(w, Issue(kin, "strict_letter")));
         w.Magistrates.RemoveAll(m => m.CharacterId == kin.Id); EdictSystem.Tick(w, Content, ex, ctx);
         Assert.DoesNotContain(w.Edicts, e => e.DefId == "strict_letter"); Assert.True(w.Counter(EdictSystem.GoneKey) >= 1);
-        Assert.Contains(w.History, h => h.Text.Contains("lapses with the position it was issued from"));
+        Assert.Contains(w.History, h => h.Text.Contains("lapsed with the position it was issued from"));
         // another house's head proclaims an amnesty (which outlives them) and a muster (which does not), and dies
         var other = Other(w, mine); var head = Economy.HeadOf(w, other)!; Rich(w, head);
         Assert.True(Do(w, Issue(head, "amnesty"))); Assert.True(Do(w, Issue(head, "muster")));
@@ -339,7 +339,7 @@ public class EdictTests
         Assert.True(Do(w, Issue(head, "levy_in_mass"))); var levy = InForce(w, "levy_in_mass"); int gone = w.Counter(EdictSystem.GoneKey);
         tc.EndTurn();
         Assert.NotEqual(head.Id, EmergencySystem.Holder(w)?.Id); Assert.DoesNotContain(w.Edicts, e => e.Id == levy.Id || e.Issuer == EdictSystem.Powers && e.IssuerId == head.Id);
-        Assert.True(w.Counter(EdictSystem.GoneKey) > gone); Assert.Contains(w.History, h => h.Text.Contains(Counted.Whose(head.Name) + " levy in mass lapses with the position it was issued from"));   // the issuer's, the article dropped (round 2, A-09)
+        Assert.True(w.Counter(EdictSystem.GoneKey) > gone); Assert.Contains(w.History, h => h.Text.Contains(Counted.Whose(head.Name) + " levy in mass lapsed with the position it was issued from"));   // the issuer's, the article dropped (round 2, A-09)
     }
 
     [Fact]
@@ -390,7 +390,7 @@ public class EdictTests
             if (carried)
             {
                 Assert.DoesNotContain(w.Edicts, x => x.Id == e.Id); Assert.Equal(50 - EdictSystem.AnnulledStanding, other.Legitimacy); Assert.Equal(1, w.Counter(EdictSystem.AnnulledKey));
-                Assert.Contains(w.History, h => h.Text.Contains("The Senate strikes down a requisition"));
+                Assert.Contains(w.History, h => h.Text.Contains("The Senate struck down a requisition"));
                 Assert.Contains($"may be again in year {w.Turn + e.Again}", No(w, Issue(consul, "requisition")));
             }
             else { Assert.Contains(w.Edicts, x => x.Id == e.Id); Assert.Equal(50, other.Legitimacy); }
@@ -454,8 +454,8 @@ public class EdictTests
         var m = SenateSystem.Docket(w).Single(); foreach (var h in w.Houses.Values) m.Votes[h.Id] = 1;
         Powers(w, other, consul); w.Turn++; tc.Senate.Tick(w);
         Assert.True(m.Resolved && m.Passed); Assert.Contains(w.Edicts, x => x.Id == e.Id); Assert.Equal(50, other.Legitimacy); Assert.Equal(0, w.Counter(EdictSystem.AnnulledKey));
-        var why = w.History.Last(h => h.Text.Contains("stands for nothing")).Text;
-        Assert.Contains("while the emergency powers run the Senate does not sit in judgement on an edict", why); Assert.True(Plain(why));
+        var why = w.History.Last(h => h.Text.Contains("stood for nothing")).Text;
+        Assert.Contains("while the emergency powers ran the Senate did not sit in judgement on an edict", why); Assert.True(Plain(why));
     }
 
     [Fact]
@@ -498,7 +498,7 @@ public class EdictTests
         Assert.True(EdictSystem.Issuers.Count(k => w.Counter(EdictSystem.ByKey(k)) > 0) >= 3, "from three positions at least");
         Assert.True(Content.Edicts.Defs.Count(d => w.Counter(EdictSystem.OfKey(d.Id)) > 0) >= 5, "of five kinds at least");
         Assert.Contains(w.News, n => n.Target == "laws" && n.Text.Contains("for the whole Reach"));
-        Assert.Contains(w.History, h => h.Text.Contains(", proclaims "));
+        Assert.Contains(w.History, h => h.Text.Contains(", proclaimed "));
         // and it replays the same
         var w2 = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), 1); var tc2 = new TurnController(w2, Content);
         for (int y = 0; y < 20; y++) { foreach (var i in tc2.BeginTurn()) { var c = tc2.Offer(i).FirstOrDefault(x => x.Available); if (c != null) tc2.Resolve(i, c.Choice.Id); } tc2.EndTurn(); }

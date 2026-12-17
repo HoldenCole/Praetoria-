@@ -97,7 +97,7 @@ public sealed partial class FleetSystem
         NameHulls(w, attacker); NameHulls(w, defender);   // every hull in the line has its name, kept for life (round 2, G-05)
         var bt = new JoinedBattle { Id = $"battle:{w.Turn}:{systemId}", Turn = w.Turn, Month = MetMonth(w, systemId), SystemId = systemId, Place = w.Galaxy?.System(systemId)?.Name ?? systemId, Seed = seed };
         Draw(w, bt, attacker, defender, ground);
-        if (bt.Attacker.Support + bt.Defender.Support > 0) w.Log($"At {bt.Place} the fleets of the Reach stand together behind {w.House(bt.Attacker.Support > 0 ? attacker : defender)?.Name}.");
+        if (bt.Attacker.Support + bt.Defender.Support > 0) w.Log($"At {bt.Place} the fleets of the Reach stood together behind {w.House(bt.Attacker.Support > 0 ? attacker : defender)?.Name}.");
         return bt;
     }
 
@@ -195,7 +195,7 @@ public sealed partial class FleetSystem
         foreach (var b in w.Joined.Where(b => b.Rounds.Count == 0 && !w.AtWar(b.Attacker.HouseId, b.Defender.HouseId)).OrderBy(b => b.Id, StringComparer.Ordinal).ToList())
         {
             w.Joined.Remove(b);
-            w.Log($"The battle joined at {b.Place} is not fought: {w.House(b.Attacker.HouseId)?.Name ?? b.Attacker.HouseId} and {w.House(b.Defender.HouseId)?.Name ?? b.Defender.HouseId} are at peace, and the fleets stand down.");
+            w.Log($"The battle joined at {b.Place} was not fought: {w.House(b.Attacker.HouseId)?.Name ?? b.Attacker.HouseId} and {w.House(b.Defender.HouseId)?.Name ?? b.Defender.HouseId} were at peace, and the fleets stand down.");
         }
     }
 
@@ -256,7 +256,7 @@ public sealed partial class FleetSystem
             if (none != null)
             {
                 w.Joined.Remove(b);
-                w.Log($"The battle at {b.Place} is not fought: {string.Join("; ", said)}, and {Nm(none)} has no hull left in the line.");
+                w.Log($"The battle at {b.Place} was not fought: {string.Join("; ", said)}, and {Nm(none)} had no hull left in the line.");
                 if (w.Protagonist?.HouseId is { } mine && b.Involves(mine))
                     w.Tell("info", $"The battle at {b.Place} will not be fought: {string.Join("; ", said)}. {(none == mine ? "Your house has" : Nm(none) + " has")} no hull left there", "military", b.Other(mine).HouseId);
                 return said;
@@ -799,7 +799,7 @@ public sealed partial class FleetSystem
             if (!leftOver && HandBattles && b.HandOf.Length > 0 && b.HandOf == w.Protagonist?.HouseId && !b.Carried && !b.Over)
             {
                 b.Carried = true;
-                w.Log($"The battle at {b.Place} waits through the turn of the year: the fleets hold where they are, and it is to be fought as the year opens.");
+                w.Log($"The battle at {b.Place} waited through the turn of the year: the fleets held where they were, and it was to be fought as the year opened.");
                 continue;
             }
             while (!b.Over) AutoRound(w, b);
@@ -976,7 +976,7 @@ public sealed partial class FleetSystem
         foreach (var f in hit.Where(f => f.Strength <= 0).OrderBy(f => f.Id, StringComparer.Ordinal).ToList())
         {
             w.Fleets.Remove(f.Id); w.Intel.Remove(f.Id);
-            w.Log($"{f.Name} is destroyed.");
+            w.Log($"{f.Name} was destroyed.");
         }
     }
 
@@ -1055,7 +1055,7 @@ public sealed partial class FleetSystem
         if (into == null) return 0;
         if (into.Ships.Count == 0) into.Ships[_rules.DefaultClass] = into.Strength;
         into.Ships[_rules.DefaultClass] = into.Ships.GetValueOrDefault(_rules.DefaultClass) + prizes; into.Recount();
-        w.Log($"At {place} the prize crews of {into.Name} take {Counted.Hulls(prizes)} of the enemy as their own.");
+        w.Log($"At {place} the prize crews of {into.Name} took {Counted.Hulls(prizes)} of the enemy as their own.");
         WarLedger.Prizes(w, taker, from, prizes);
         if (taker == player) w.WorldFlags.Add("hulls_captured");
         return prizes;
@@ -1078,7 +1078,7 @@ public sealed partial class FleetSystem
             bool lost = s.HouseId != winnerHouseId; var other = lost ? winners : losers;
             if (s.Killed)
             {
-                w.Log(lost ? $"{c.Name} goes down with the line." : $"{c.Name} falls at {b.Place}, in the hour of victory.");
+                w.Log(lost ? $"{c.Name} went down with the line." : $"{c.Name} fell at {b.Place}, in the hour of victory.");
                 string killers = b.Other(s.HouseId).HouseId;
                 if (killers.Length > 0 && FeudSystem.BattleDeathBinds(w, c)) FeudSystem.Blood(w, c, killers, other.Where(x => x.Alive).OrderByDescending(a => a.CareerRank).ThenBy(a => a.Id, StringComparer.Ordinal).FirstOrDefault()?.Id, "battle");
                 DynastySystem.Die(w, c.Id, "in battle");

@@ -284,9 +284,9 @@ public static partial class LadderSystem
         string tie = w.House(b.HouseA) is { } h ? Ties.Third(Ties.HouseWords(w, judge, h), judge) : "", named = tie.Length > 0 ? $"{house}, {tie}," : house;
         return (Hash(b.Id + ":line") % 3) switch
         {
-            0 => $"{judge.Name}, on the bench, hears {claimants} against {named} over {k.Short}, and finds for {winner}{against}.",
-            1 => $"{Cap(claimants)} bring {named} before {judge.Name} over {k.Short}; {Pronoun.He(judge)} finds for {winner}{against}.",
-            _ => $"{judge.Name} finds for {winner}{against}, in the matter of {claimants} against {house}{(tie.Length > 0 ? ", " + tie : "")}: {k.Short}.",
+            0 => $"{judge.Name}, on the bench, heard {claimants} against {named} over {k.Short}, and found for {winner}{against}.",
+            1 => $"{Cap(claimants)} brought {named} before {judge.Name} over {k.Short}; {Pronoun.He(judge)} found for {winner}{against}.",
+            _ => $"{judge.Name} found for {winner}{against}, in the matter of {claimants} against {house}{(tie.Length > 0 ? ", " + tie : "")}: {k.Short}.",
         };
     }
 

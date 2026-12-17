@@ -74,7 +74,7 @@ public static class HousePacts
         int n = w.Counter("pacts") + 1; w.WorldCounters["pacts"] = n;
         var p = new HousePact { Id = "pact_" + n, A = a.Id, B = b.Id, Since = w.Turn, Until = w.Turn + Years };
         w.Pacts.Add(p);
-        w.Log($"{a.Name} and {b.Name} make a pact: for {Counted.Years(Years)}, when either is attacked, the other is asked to join.");
+        w.Log($"{a.Name} and {b.Name} made a pact: for {Counted.Years(Years)}, when either was attacked, the other was asked to join.");
         string? mine = w.Protagonist?.HouseId;
         if (a.Id == mine || b.Id == mine)
             w.Tell("good", $"Your house and {w.House(p.Other(mine!))?.Name} have made a pact, to year {p.Until}: when either is attacked, or stands against a demand for a province, the other is asked to join the war. A refusal breaks it", "houses", p.Other(mine!));
@@ -86,7 +86,7 @@ public static class HousePacts
     /// own pact partner ends the pact.</summary>
     public static void Attacked(World w, string aggressor, string defender)
     {
-        if (Of(w, aggressor) is { } own && own.Other(aggressor) == defender) { own.Ended = w.Turn; own.How = AtWar; w.Log($"The pact between {w.House(aggressor)?.Name} and {w.House(defender)?.Name} ends in war."); return; }
+        if (Of(w, aggressor) is { } own && own.Other(aggressor) == defender) { own.Ended = w.Turn; own.How = AtWar; w.Log($"The pact between {w.House(aggressor)?.Name} and {w.House(defender)?.Name} ended in war."); return; }
         if (Of(w, defender) is not { } p) return;
         string ally = p.Other(defender); if (ally == aggressor || w.AtWar(ally, aggressor)) return;
         if (ally == w.Protagonist?.HouseId) { p.CallDefender = defender; p.CallAggressor = aggressor; p.CallTurn = w.Turn; return; }   // the player's answer, in the year's reports
@@ -114,7 +114,7 @@ public static class HousePacts
             FleetSystem.RefreshWarFlags(w);
         }
         string an = w.House(ally)?.Name ?? "a house", gn = w.House(aggressor)?.Name ?? "a house", dn = w.House(defender)?.Name ?? "a house"; string? mine = w.Protagonist?.HouseId;
-        w.Log($"{an} keeps its pact with {dn}, and is at war with {gn}.");
+        w.Log($"{an} kept its pact with {dn}, and was at war with {gn}.");
         if (defender == mine) w.Tell("good", $"{an} keeps its pact with your house: it is at war with {gn}, for you", "military", ally);
         else if (aggressor == mine) w.Tell("warn", $"{an} keeps its pact with {dn}: it is at war with your house, for {dn}", "military", ally);
         else if (ally == mine) w.Tell("info", $"You keep your pact with {dn}: your house is at war with {gn}, for {dn}", "military", aggressor);
@@ -127,7 +127,7 @@ public static class HousePacts
         var allyHead = w.House(ally) is { } ah ? Economy.HeadOf(w, ah) : null; var defHead = w.House(defender) is { } dh ? Economy.HeadOf(w, dh) : null;
         if (allyHead != null && defHead != null) RegardBook.Move(w, defHead.Id, allyHead.Id, RefusedRegard, RegardBook.Word, "", $"{(ally == w.Protagonist?.HouseId ? "You" : w.House(ally)?.Name)} would not keep the pact when {w.House(aggressor)?.Name} attacked, in year {w.Turn}.");
         string an = w.House(ally)?.Name ?? "a house", dn = w.House(defender)?.Name ?? "a house", gn = w.House(aggressor)?.Name ?? "a house"; string? mine = w.Protagonist?.HouseId;
-        w.Log($"{an} will not fight {gn} for {dn}, and the pact between them is broken.");
+        w.Log($"{an} would not fight {gn} for {dn}, and the pact between them was broken.");
         if (defender == mine) w.Tell("warn", $"{an} will not keep its pact: it will not fight {gn} for you. The pact is broken, and you think {-RefusedRegard} worse of its head", "houses", ally);
         else if (ally == mine) w.Tell("warn", $"You did not keep your pact with {dn}. The pact is broken, and its head thinks {-RefusedRegard} worse of you", "houses", defender);
     }

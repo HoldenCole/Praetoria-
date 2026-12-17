@@ -79,7 +79,7 @@ public sealed partial class NationSystem
             if (spent && w.Turn - n.WarSince < InvasionSpent + ReliefYears && InvasionHost(w, n) != null && Relief(w, n) is { } relief && _catalog.Def(n.Id) is { } nation)
             {
                 spent = false; Bump(w, "invasion_kept_by_relief", n);
-                w.Log($"The great host of {nation.Name} has spent {Counted.Years(w.Turn - n.WarSince)} in the Reach, but it will not leave with {relief.Name} closing on it: it waits for the battle.");
+                w.Log($"The great host of {nation.Name} had spent {Counted.Years(w.Turn - n.WarSince)} in the Reach, but it would not leave with {relief.Name} closing on it: it waited for the battle.");
                 if (w.Protagonist?.HouseId == relief.OwnerId) w.Tell("info", $"The great host of {nation.Name} has spent its years in the Reach, but it will not leave with {relief.Name} closing on it: it waits for the battle.", "military", n.HouseId);
             }
             if (n.AtWar && !n.Fallen && _catalog.Def(n.Id) is { } nd && (InvasionHost(w, n) == null || spent))
@@ -90,16 +90,18 @@ public sealed partial class NationSystem
                 var host = InvasionHost(w, n);
                 string still = HeldSays(w, n);
                 string how = host == null ? "its great host is no more" : $"its great host has spent {Counted.Years(w.Turn - n.WarSince)} in the Reach without taking {target?.Name ?? "the world it came for"}{(still.Length > 0 ? ", though it holds " + still : "")}";
+                // the chronicle's telling of it, afterwards: "was no more", "had spent … though it held"
+                string had = host == null ? "its great host was no more" : $"its great host had spent {Counted.Years(w.Turn - n.WarSince)} in the Reach without taking {target?.Name ?? "the world it came for"}{(still.Length > 0 ? ", though it held " + still : "")}";
                 int lead = n.ScoreReach - n.ScoreNation; string? mine = w.Protagonist?.HouseId is { } m && w.OfTheReach(m) ? m : null;
                 n.Invasion = "";
                 if (lead >= SuesAt(n, nd))
                 {
-                    w.Log($"The invasion of {Counted.Mid(nd.Name)} is beaten: {how}.");
+                    w.Log($"The invasion of {Counted.Mid(nd.Name)} was beaten: {had}.");
                     if (mine != null) w.Tell("good", $"The invasion of {Counted.Mid(nd.Name)} is beaten: {how}. The tally is {n.ScoreReach} to {n.ScoreNation}, and it will sue for peace", "military", n.HouseId);
                     continue;
                 }
                 string terms = Best(n, nd);
-                w.Log($"The invasion of {nd.Name} is over: {how}. It makes its peace on the tally as it stands, {n.ScoreReach} to {n.ScoreNation}: {TermsName(terms)}.");
+                w.Log($"The invasion of {nd.Name} was over: {had}. It made its peace on the tally as it stood, {n.ScoreReach} to {n.ScoreNation}: {Was(TermsName(terms))}.");
                 if (mine != null) w.Tell(lead > 0 ? "good" : lead < 0 ? "warn" : "info", $"The invasion of {nd.Name} is over: {how}. It makes its peace on the tally as it stands, {n.ScoreReach} to {n.ScoreNation}: {TermsName(terms)}", "military", n.HouseId);
                 w.WorldFlags.Add("foreign_peace"); Bump(w, "invasion_ended_on_tally", n);
                 Unforced(w, n, nd); EndWar(w, n, nd);
@@ -184,7 +186,7 @@ public sealed partial class NationSystem
         string march = Marches(w, d).OrderBy(m => w.Galaxy!.Hops(m, target.SystemId) is var h && h >= 0 ? h : 99).ThenBy(m => m, StringComparer.Ordinal).First();
         string marchName = w.Galaxy!.System(march)?.Name ?? march, when = FleetSystem.ThereIn(w, host, _fleets.Rules), owner = w.House(target.OwnerId)?.Name ?? target.OwnerId;
         string under = n.Commander != null ? $" under {Styled(d, n.Commander, false)}" : "";
-        w.Log($"{d.Name} invades the Reach {AimSays(w, n)}. {name}, {Counted.Hulls(hulls)}{under}, comes through the march at {marchName}, bound for {target.Name}{(when.Length > 0 ? $", there in {when}" : "")}.");
+        w.Log($"{d.Name} invaded the Reach {AimSays(w, n)}. {name}, {Counted.Hulls(hulls)}{under}, came through the march at {marchName}, bound for {target.Name}{(when.Length > 0 ? $", there in {when}" : "")}.");
         if (w.Protagonist?.HouseId is { } mine && w.OfTheReach(mine))
             w.Tell("warn", $"{d.Name} has invaded the Reach {AimSays(w, n)}. {name}, {Counted.Hulls(hulls)}, is through the march at {marchName} and bound for {target.Name}, "
                 + (target.OwnerId == mine ? "your world" : $"a world of {owner}") + (when.Length > 0 ? $": there in {when}" : "") + ". It is more than any one squadron near it: gather the fleets, or ask the Senate for the levy",
@@ -210,7 +212,7 @@ public sealed partial class NationSystem
             if (w.Counter(HeldOffKey(host)) != w.Turn)
             {
                 w.WorldCounters[HeldOffKey(host)] = w.Turn; Bump(w, "invasion_held_off", n);
-                string text = $"{host.Name}, {Counted.Hulls(host.Strength)}, waits at {g.System(host.SystemId)?.Name ?? host.SystemId}: {Counted.Hulls(odds.TheirHulls)} of the Reach stand guard over {target.Name}: against them its staff gives it {odds.Chance} in 100, and it goes at no less than {HostSeek}.";
+                string text = $"{host.Name}, {Counted.Hulls(host.Strength)}, waited at {g.System(host.SystemId)?.Name ?? host.SystemId}: {Counted.Hulls(odds.TheirHulls)} of the Reach stood guard over {target.Name}: against them its staff gave it {odds.Chance} in 100, and it went at no less than {HostSeek}.";
                 w.Log(text);
                 if (w.Protagonist?.HouseId is { } mine && (target.OwnerId == mine || FleetSystem.StrengthAt(w, mine, target.SystemId) > 0)) w.Tell("info", text, "galaxy:" + target.SystemId, n.HouseId);
             }

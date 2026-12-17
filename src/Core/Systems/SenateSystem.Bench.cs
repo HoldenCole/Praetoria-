@@ -70,7 +70,7 @@ public sealed partial class SenateSystem
     {
         var bench = FactionSystem.Of(w, actor.HouseId)!; w.PoolsFor(actor.Id).Influence -= LineInfluence; m.Lines[bench.Id] = side;
         var breakers = LineBreakers(w, m, bench, side);
-        w.Log($"{w.House(actor.HouseId)?.Name}, leading {Counted.Mid(bench.Name)}, sets the bench's line {(side > 0 ? "for" : "against")} {Counted.Lower(Counted.The(_motions.Def(m.Kind)?.Name ?? "the motion"))}.");
+        w.Log($"{w.House(actor.HouseId)?.Name}, leading {Counted.Mid(bench.Name)}, set the bench's line {(side > 0 ? "for" : "against")} {Counted.Lower(Counted.The(_motions.Def(m.Kind)?.Name ?? "the motion"))}.");
         if (actor.Id == w.ProtagonistId)
             w.Tell("info", $"You set {Counted.Mid(Counted.Whose(bench.Name))} line {(side > 0 ? "for" : "against")} it." + (breakers.Count == 0 ? " Every member follows." : " " + string.Join(" ", breakers.Select(BreakSays))), "senate:chamber");
     }
@@ -103,7 +103,7 @@ public sealed partial class SenateSystem
         foreach (var id in bench.Members.Where(id => id != actor.HouseId).OrderBy(id => id, StringComparer.Ordinal))
             if (w.House(id) is { } mate) RegardBook.Move(w, Economy.HeadOf(w, mate), actor, w.Counter(LineBrokeLastKey(id)) > 0 ? -ExpelSeenRegard : ExpelSeenRegard, RegardBook.Bench);
         w.WorldCounters.Remove(LineBrokeLastKey(them.Id)); w.WorldCounters.Remove(LineBrokePrevKey(them.Id));
-        w.Log($"{w.House(actor.HouseId)?.Name} expels {them.Name} from {bench.Name}, for voting against its line.");
+        w.Log($"{w.House(actor.HouseId)?.Name} expelled {them.Name} from {bench.Name}, for voting against its line.");
         if (actor.Id == w.ProtagonistId) w.Tell("info", $"{them.Name} is expelled from {bench.Name}. Its head thinks {ExpelledRegard} the worse of you.", "houses", them.Id);
     }
 
@@ -137,7 +137,7 @@ public sealed partial class SenateSystem
         var bench = FactionSystem.Of(w, actor.HouseId)!;
         foreach (var p in PassedOver(w, bench, named.Id)) RegardBook.Move(w, Economy.HeadOf(w, p), actor, -PassedOverRegard, RegardBook.Election, deed: $"Passed us over for the bench's nomination, year {w.Turn}.");
         w.WorldFlags.RemoveWhere(f => f.StartsWith(NomineeFlag(bench.Id), StringComparison.Ordinal)); w.WorldFlags.Add(NomineeFlag(bench.Id) + named.Id);
-        w.Log($"{w.House(actor.HouseId)?.Name}, leading {bench.Name}, names {named.Name} the bench's nominee for consul.");
+        w.Log($"{w.House(actor.HouseId)?.Name}, leading {bench.Name}, named {named.Name} the bench's nominee for consul.");
         if (actor.Id == w.ProtagonistId) w.Tell("info", NomineeSays(w, bench, named), "senate:offices", named.Id);
     }
 
@@ -183,7 +183,7 @@ public sealed partial class SenateSystem
         var house = w.House(actor.HouseId)!; var by = w.House(EmbargoBy(w, house.Id)!)!; int price = BuyOffPrice(w, house, by);
         house.Treasury.Credits -= price; by.Treasury.Credits += price; w.WorldCounters["embargoes_bought_off"] = w.Counter("embargoes_bought_off") + 1;
         var m = Add(w, by.Id, LiftKind, house.Id); m.MovedFor = house.Id;
-        w.Log($"{by.Name}, paid {Money.Show(price)} by {house.Name}, moves that the Senate lift the embargo it moved on it.");
+        w.Log($"{by.Name}, paid {Money.Show(price)} by {house.Name}, moved that the Senate lift the embargo it moved on it.");
         if (actor.Id == w.ProtagonistId) w.Tell("info", $"{by.Name} takes {Money.Show(price)} and moves the lifting of its embargo on your house itself. It is voted at the end of next year.", "senate:chamber", by.Id);
         return m;
     }

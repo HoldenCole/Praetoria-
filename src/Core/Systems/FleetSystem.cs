@@ -309,7 +309,7 @@ public sealed partial class FleetSystem
             if (c.Alive && mine != null && c.HouseId != mine && w.AtWar(c.HouseId, mine)) continue;
             bool held = c.Flags.Contains(PrisonerChar);
             c.Flags.Remove(PrisonerChar); c.Flags.Remove(HeldChar); c.Flags.Remove(ParoleChar);
-            if (held && c.Alive) w.Log($"{c.Name} goes home to {w.House(c.HouseId)?.Name ?? c.HouseId}: the war in which {c.Name} was taken is over.");
+            if (held && c.Alive) w.Log($"{c.Name} went home to {w.House(c.HouseId)?.Name ?? c.HouseId}: the war in which {c.Name} was taken was over.");
         }
         if (w.HasFlag(BearsDownFlag)) { w.WorldFlags.Remove(BearsDownFlag); w.WorldCounters.Remove("mark:" + BearsDownFlag); }
         if (w.HasFlag(OurPeaceFlag) && w.Counter("mark:" + OurPeaceFlag) < w.Turn - PeaceNewsYears) { w.WorldFlags.Remove(OurPeaceFlag); w.WorldCounters.Remove("mark:" + OurPeaceFlag); }
@@ -356,7 +356,7 @@ public sealed partial class FleetSystem
         foreach (var f in w.Fleets.Values.Where(f => f.CaptainId == taken.Id)) f.CaptainId = "";
         foreach (var f in w.Fleets.Values.Where(f => f.AdmiralId == taken.Id)) f.AdmiralId = "";   // (an admiral taken commands nothing from a cell)
         taken.Flags.Add(PrisonerChar); taken.Flags.Remove(ParoleChar); taken.Flags.Remove(AdmiralFlag);
-        w.Log($"{taken.Name} of {w.House(loser)?.Name ?? loser} is taken from the wrecks at {place} and held by {w.House(player)?.Name ?? player} until the house pays, or the war ends.");
+        w.Log($"{taken.Name} of {w.House(loser)?.Name ?? loser} was taken from the wrecks at {place} and held by {w.House(player)?.Name ?? player} until the house paid, or the war ended.");
     }
 
     /// <summary>A relative sent to the front is aboard the house's fleet: a battle lost, here or beyond the Reach, may cost them (docs/events/war.md,
@@ -461,7 +461,7 @@ public sealed partial class FleetSystem
                 bool starved = f.Supply == 0;   // a fleet that begins the turn with nothing loses a hull; the turn it runs dry it only goes hungry
                 f.Supply = Math.Max(0, f.Supply - (NearHome(w, f.OwnerId, at) ? _rules.SupplyDrainNear : _rules.SupplyDrain) / (Tender(f) ? 2 : 1));   // a supply ship with the fleet halves it
                 if (f.Supply < _rules.SupplyLow) { int was = f.Readiness; f.Readiness = Math.Max(0, f.Readiness - (Tender(f) ? 2 : 5)); ReadinessBook.Note(w, f, ReadinessBook.Supply, was); }
-                if (starved && f.Strength > 1) { ShedHull(w, f); w.Log($"{f.Name}, out of supply at {w.Galaxy?.System(at)?.Name ?? at}, loses a hull to desertion."); if (f.OwnerId == mine) w.WorldFlags.Add("fleet_deserts"); }
+                if (starved && f.Strength > 1) { ShedHull(w, f); w.Log($"{f.Name}, out of supply at {w.Galaxy?.System(at)?.Name ?? at}, lost a hull to desertion."); if (f.OwnerId == mine) w.WorldFlags.Add("fleet_deserts"); }
             }
         }
         foreach (var f in new[] { "out_of_supply", "supply_low" }) w.WorldFlags.Remove(f);
@@ -529,11 +529,11 @@ public sealed partial class FleetSystem
             string foeId = byHolder ? (holder != null && holder != houseId && w.House(holder) != null ? holder : "") : lastWar!.Other(houseId);
             if (taken && !atPeace)
             {
-                w.Log($"{place} is taken, and the campaign of {w.House(houseId)?.Name ?? houseId} on it is done.");
+                w.Log($"{place} was taken, and the campaign of {w.House(houseId)?.Name ?? houseId} on it was done.");
                 if (houseId == mine) w.Tell("info", $"{place} is yours, and the campaign on it is done: its supply and its +{Math.Round(100 * _rules.CampaignBonus)}% end. Another of the enemy's worlds may be named the war's object on the Military window, Wars.", "military:wars", "");
                 continue;
             }
-            w.Log(atPeace || itsWarOver ? $"The war{(foe.Length > 0 ? " with " + foe : "")} is over, and with it the campaign of {w.House(houseId)?.Name ?? houseId}{(place.Length > 0 ? " on " + place : "")}; its fleets are recalled to their stations." : $"The campaign of {w.House(houseId)?.Name ?? houseId} is over; its fleets are recalled to their stations.");
+            w.Log(atPeace || itsWarOver ? $"The war{(foe.Length > 0 ? " with " + foe : "")} was over, and with it the campaign of {w.House(houseId)?.Name ?? houseId}{(place.Length > 0 ? " on " + place : "")}; its fleets were recalled to their stations." : $"The campaign of {w.House(houseId)?.Name ?? houseId} was over; its fleets were recalled to their stations.");
             if (houseId == mine && (atPeace || itsWarOver))
                 w.Tell("info", $"The war{(foe.Length > 0 ? " with " + foe : "")} is over, and with it your campaign{(place.Length > 0 ? " on " + place : "")}: its supply ends, and its fleets are recalled to their stations.", "military", foeId);
         }
@@ -562,7 +562,7 @@ public sealed partial class FleetSystem
             f.Loyalty = Math.Clamp(f.Loyalty + d, 0, 100);
             if (f.Loyalty < _rules.LoyaltyMutiny && f.Strength > 1)
             {
-                ShedHull(w, f); w.Log($"A hull of {f.Name} deserts: the crews have had enough of {house.Name}.");
+                ShedHull(w, f); w.Log($"A hull of {f.Name} deserted: the crews have had enough of {house.Name}.");
                 if (f.OwnerId == mine) { w.WorldFlags.Add("fleet_deserts"); }
             }
             if (f.OwnerId == mine) { if (f.Loyalty < _rules.LoyaltyMutiny) w.WorldFlags.Add("fleet_mutinous"); else if (f.Loyalty < _rules.LoyaltyRefuse) w.WorldFlags.Add("fleet_restive"); }
@@ -778,7 +778,7 @@ public sealed partial class FleetSystem
         int turns = w.Counter(key) + 1; w.WorldCounters[key] = turns;
         foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == house.Id && f.Company.Length == 0)) { int was = f.Readiness; f.Readiness = Math.Max(0, f.Readiness - FuelReadinessLoss); ReadinessBook.Note(w, f, ReadinessBook.Fuel, was); }
         if (mine) w.WorldFlags.Add("fuel_short");
-        if (turns == 1) w.Log($"The tanks of {house.Name} run dry: its fleets ride at anchor for want of helium-3 ({need} a year).");
+        if (turns == 1) w.Log($"The tanks of {house.Name} ran dry: its fleets rode at anchor for want of helium-3 ({need} a year).");
         else if (turns % LayUpTurns == 0)   // a navy dry for years is laid up a hull at a time: fewer mouths, a smaller bill, a way back
         {
             var victim = w.Fleets.Values.Where(f => f.OwnerId == house.Id && f.Strength > 0 && f.Company.Length == 0).OrderBy(f => f.Readiness).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
@@ -788,7 +788,7 @@ public sealed partial class FleetSystem
                 else victim.Strength -= 1;
                 if (victim.Strength <= 0) { w.Fleets.Remove(victim.Id); w.Intel.Remove(victim.Id); }
                 w.WorldCounters["laid_up"] = w.Counter("laid_up") + 1;
-                w.Log($"Dry these {Counted.Years(turns)}, {house.Name} lays up a hull of {victim.Name} for want of helium-3.");
+                w.Log($"Dry these {Counted.Years(turns)}, {house.Name} laid up a hull of {victim.Name} for want of helium-3.");
             }
         }
     }
@@ -823,9 +823,9 @@ public sealed partial class FleetSystem
         if (victim.Strength <= 0)
         {
             w.Fleets.Remove(victim.Id); w.Intel.Remove(victim.Id);
-            w.Log($"Unpaid for too long, the last crews of {victim.Name} desert; {house.Name} has no fleet left there.");
+            w.Log($"Unpaid for too long, the last crews of {victim.Name} desert; {house.Name} had no fleet left there.");
         }
-        else w.Log($"Unpaid crews desert {victim.Name}: {house.Name} owes {Money.Held(house.Treasury).TrimStart('−', '-')} credits it does not have.");
+        else w.Log($"Unpaid crews desert {victim.Name}: {house.Name} owed {Money.Held(house.Treasury).TrimStart('−', '-')} credits it did not have.");
     }
 
     /// <summary>A fleet on a route of several stops comes to one (docs/MILITARY.md, "Orders and waypoints"): it sails on to the next if it
@@ -841,9 +841,9 @@ public sealed partial class FleetSystem
         int hops = w.Galaxy!.Hops(f.SystemId, next, Commands.MoveFleetCommand.Barred(w, f.OwnerId));
         string? why = w.Fleets.Values.Any(x => x.SystemId == f.SystemId && !x.Moving && x.OwnerId != f.OwnerId && w.AtWar(x.OwnerId, f.OwnerId)) ? "finds the enemy there and holds to fight"
             : hops <= 0 ? $"finds no way on to {there}" : Unfuelled(w, f.OwnerId) && Burns(f) ? "has dry tanks and cannot sail on" : f.Loyalty < _rules.LoyaltyRefuse || f.LaidUp ? "has crews that will not sail on" : null;
-        if (why != null) { f.Waypoints.Clear(); w.Log($"{f.Name} comes to {here} and {why}: the rest of its route is struck out."); return; }
+        if (why != null) { f.Waypoints.Clear(); w.Log($"{f.Name} came to {here} and {why}: the rest of its route was struck out."); return; }
         SetCourse(w, f, next, _rules);   // the next leg at the pace, from the month it came to this stop
-        w.Log($"{f.Name} comes to {here} and sails on for {there} ({Counted.Jumps(hops)}).");
+        w.Log($"{f.Name} came to {here} and sailed on for {there} ({Counted.Jumps(hops)}).");
     }
 
     /// <summary>A squadron founded by the yard (RaiseFleetCommand.Join), its id and the system it was founded in: "new_squadron:{id}@{system}".</summary>
@@ -875,17 +875,17 @@ public sealed partial class FleetSystem
         var sys = w.Galaxy!.System(f.SystemId);
         if (f.OwnerId == PirateSystem.HouseId)   // raiders roam every turn; the chronicle hears of them only when they reach someone's world
         {
-            if (owner != null && w.PlanetHolder(f.SystemId) == owner) w.Log($"{f.Name} prowl {sys?.Name ?? f.SystemId}, {w.House(owner)?.Name ?? owner}'s world lies under their guns.");
+            if (owner != null && w.PlanetHolder(f.SystemId) == owner) w.Log($"{f.Name} prowl {sys?.Name ?? f.SystemId}, {w.House(owner)?.Name ?? owner}'s world lay under their guns.");
             return;
         }
         if (owner != null && owner != f.OwnerId)
         {
             w.WorldCounters[IncursionsCounter] = w.Counter(IncursionsCounter) + 1;
             w.WorldFlags.Add(IncursionFlag(owner));
-            w.Log($"{Commands.FleetNames.Whose(w, f)} arrives at {sys?.Name ?? f.SystemId}{when}, in {Counted.Whose(w.House(owner)?.Name ?? owner)} space.");
+            w.Log($"{Commands.FleetNames.Whose(w, f)} arrived at {sys?.Name ?? f.SystemId}{when}, in {Counted.Whose(w.House(owner)?.Name ?? owner)} space.");
             if (owner == w.Protagonist?.HouseId) w.Tell(w.AtWar(owner, f.OwnerId) ? "warn" : "info", $"{Commands.FleetNames.Whose(w, f)} ({Counted.Hulls(f.Strength)}) has come into your space at {sys?.Name ?? f.SystemId}" + (w.AtWar(owner, f.OwnerId) ? ": you are at war with it" : ". You are not at war with it"), "galaxy:" + f.SystemId, f.OwnerId);
         }
-        else w.Log($"{f.Name} arrives at {sys?.Name ?? f.SystemId}{when}.");
+        else w.Log($"{f.Name} arrived at {sys?.Name ?? f.SystemId}{when}.");
     }
 
     /// <summary>A house asked to take its fleet out of another's space is not sent back to stand over it for this many years.</summary>
@@ -1110,13 +1110,13 @@ public sealed partial class FleetSystem
         {
             string spent = Spent(w, war.HouseA) ? war.HouseA : war.HouseB, other = spent == war.HouseA ? war.HouseB : war.HouseA;
             string Nm(string id) => w.House(id)?.Name ?? id;
-            string text = $"The war between {Nm(other)} and {Nm(spent)} is over: {Nm(spent)} has no world and no hull left to fight it with.";
-            w.Log(text); if (player != null && war.Involves(player)) w.Tell("info", text, "military", other == player ? spent : other);
+            w.Log($"The war between {Nm(other)} and {Nm(spent)} was over: {Nm(spent)} had no world and no hull left to fight it with.");
+            if (player != null && war.Involves(player)) w.Tell("info", $"The war between {Nm(other)} and {Nm(spent)} is over: {Nm(spent)} has no world and no hull left to fight it with.", "military", other == player ? spent : other);
             MakePeace(w, war.HouseA, war.HouseB, terms: false);
         }
         foreach (var war in w.Wars.Where(x => !x.Involves(player ?? "") && w.Turn - Math.Max(x.Since, x.LastBattleTurn) >= ExhaustionTurns).ToList())
         {
-            w.Log($"The war between {w.House(war.HouseA)?.Name ?? war.HouseA} and {w.House(war.HouseB)?.Name ?? war.HouseB} ends in exhaustion; no fleet has met another in a dozen turns.");
+            w.Log($"The war between {w.House(war.HouseA)?.Name ?? war.HouseA} and {w.House(war.HouseB)?.Name ?? war.HouseB} ended in exhaustion; no fleet had met another in a dozen turns.");
             MakePeace(w, war.HouseA, war.HouseB, terms: false);
         }
     }
@@ -1168,10 +1168,10 @@ public sealed partial class FleetSystem
         if (a == w.Protagonist?.HouseId && !sent && !great) w.WorldCounters[WarsBegunCounter] = w.Counter(WarsBegunCounter) + 1;
         RefreshWarFlags(w);
         var who = byCharacterId != null ? w.Char(byCharacterId) : null;
-        w.Log(rebel ? $"{w.House(a)?.Name ?? a} will not bend the knee: it is in arms against the throne of {w.House(b)?.Name ?? b}."
-            : sent ? $"{w.House(a)?.Name ?? a} is sent against {w.House(b)?.Name ?? b}."
-            : great ? $"{w.House(a)?.Name ?? a} and {w.House(b)?.Name ?? b} are at war, on either side of the blocs."
-            : $"{(who?.Name ?? w.House(a)?.Name ?? a)} declares war on {w.House(b)?.Name ?? b}.");
+        w.Log(rebel ? $"{w.House(a)?.Name ?? a} would not bend the knee: it was in arms against the throne of {w.House(b)?.Name ?? b}."
+            : sent ? $"{w.House(a)?.Name ?? a} was sent against {w.House(b)?.Name ?? b}."
+            : great ? $"{w.House(a)?.Name ?? a} and {w.House(b)?.Name ?? b} were at war, on either side of the blocs."
+            : $"{(who?.Name ?? w.House(a)?.Name ?? a)} declared war on {w.House(b)?.Name ?? b}.");
         if (great) return;   // the great war's own report says where the house stands (GreatCrisisSystem)
         if (b == w.Protagonist?.HouseId && rebel)
         {
@@ -1248,7 +1248,7 @@ public sealed partial class FleetSystem
         w.WorldCounters["cessions"] = w.Counter("cessions") + 1;
         var player = w.Protagonist?.HouseId; if (winner == player) w.WorldFlags.Add("won_a_world"); if (loser == player) w.WorldFlags.Add("ceded_a_world");
         WarLedger.Changed(w, ceded, loser, winner, "ceded", seat);
-        w.Log($"By the terms of the peace, {w.House(loser)?.Name ?? loser} cedes {ceded.Name} to {w.House(winner)?.Name ?? winner}.");
+        w.Log($"By the terms of the peace, {w.House(loser)?.Name ?? loser} ceded {ceded.Name} to {w.House(winner)?.Name ?? winner}.");
         // a world that changes hands is news to the house that gains or loses it
         if (winner == player) w.Tell("good", $"By the terms of the peace {w.House(loser)?.Name ?? loser} cedes {ceded.Name} to you. You govern it yourself until you name another, and its people take the change badly for a while.", "galaxy:" + ceded.SystemId, ceded.Id);
         else if (loser == player) w.Tell("warn", $"By the terms of the peace {ceded.Name} is ceded to {w.House(winner)?.Name ?? winner}. It is yours no longer.", WarLedger.Target, ceded.Id);
@@ -1379,7 +1379,7 @@ public sealed partial class FleetSystem
         {
             if (!w.Fleets.TryGetValue(id, out var f) || CaptainOf(w, f) is not { } cap || was == cap.Id || Commander(w, f) != cap) continue;
             var adm = w.Char(f.AdmiralId); string why = adm == null ? "it has no admiral" : adm.Alive ? $"{adm.Name} is wounded" : $"{adm.Name} is dead";
-            w.Log($"{cap.Name}, captain of {f.Name}, has the command: {why}.");
+            w.Log($"{cap.Name}, captain of {f.Name}, had the command: {why.Replace(" has no admiral", " had no admiral").Replace(" is wounded", " was wounded").Replace(" is dead", " was dead")}.");
             if (f.OwnerId == player) w.Tell("warn", $"{cap.Name}, captain of {f.Name}, has the command: {why}. The fleet fights under the captain until {(adm is { Alive: true } ? "the admiral is well again" : "you name an admiral")}.", "military:deck", f.Id);
         }
     }
@@ -1395,7 +1395,7 @@ public sealed partial class FleetSystem
             double death = _rules.AdmiralDeathChance * (c.Flags.Contains(FrontFlag) ? _rules.FrontDeathMult : 1.0);
             if (rng.NextDouble() < death)
             {
-                w.Log($"{c.Name} goes down with the line.");
+                w.Log($"{c.Name} went down with the line.");
                 // war is forgotten at the peace, but not the death of a head or of a head's near blood (docs/FEUD.md)
                 string killers = winnerHouseId.Length > 0 ? winnerHouseId : winners.FirstOrDefault()?.HouseId ?? "";
                 if (killers.Length > 0 && FeudSystem.BattleDeathBinds(w, c)) FeudSystem.Blood(w, c, killers, winners.OrderByDescending(a => a.CareerRank).ThenBy(a => a.Id, StringComparer.Ordinal).FirstOrDefault()?.Id, "battle");
@@ -1421,7 +1421,7 @@ public sealed partial class FleetSystem
         // first, the other if that one is at its ceiling, and nothing once both are
         string skill = c.Skill("tactics") <= c.Skill("gunnery") ? "tactics" : "gunnery", other = skill == "tactics" ? "gunnery" : "tactics";
         if (c.Skill(skill) >= EducationSystem.Ceiling(c, skill)) skill = other;
-        if (c.Skill(skill) < EducationSystem.Ceiling(c, skill)) { c.Skills[skill] = c.Skill(skill) + 1; w.Log($"{c.Name} has learned something of {skill} from {from}."); }
+        if (c.Skill(skill) < EducationSystem.Ceiling(c, skill)) { c.Skills[skill] = c.Skill(skill) + 1; w.Log($"{c.Name} had learned something of {skill} from {from}."); }
         if (!credited) return;
         LadderSystem.WonInCommand(w, c);   // a victory counts toward the next step in the Navy (docs/LADDER.md, "The next step in a service")
         LifeSystem.Note(w, c, "victory", w.Fleets.Values.Where(f => f.CaptainId == c.Id).OrderBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault() is { } ship ? $"Won a battle as captain, in command of {ship.Name}."
@@ -1431,7 +1431,7 @@ public sealed partial class FleetSystem
             int v = w.Counter(ValourKey(c.Id)) + 1; w.WorldCounters[ValourKey(c.Id)] = v;
             if (v >= _rules.AchillesValour && !c.Flags.Contains(AchillesFlag))
             {
-                c.Flags.Add(AchillesFlag); w.Log($"{c.Name} has led from the front through {v} victories; the Reach begins to speak the name the way it speaks of the Outrider's captain.");
+                c.Flags.Add(AchillesFlag); w.Log($"{c.Name} had led from the front through {v} victories; the Reach began to speak the name the way it spoke of the Outrider's captain.");
                 if (c.Id == w.ProtagonistId) w.WorldFlags.Add("became_achilles");
                 if (w.House(c.HouseId) is { } ah) LegitimacyBook.Move(w, ah, 2, LegitimacyBook.War, "An admiral of the house whose name the Reach speaks");
             }
@@ -1653,7 +1653,7 @@ public sealed partial class FleetSystem
         foreach (var f in fleets.Where(f => f.Strength <= 0).OrderBy(f => f.Id, StringComparer.Ordinal).ToList())   // in id order: the fleets' own order is not kept by a save
         {
             w.Fleets.Remove(f.Id); w.Intel.Remove(f.Id);
-            w.Log($"{f.Name} is destroyed.");
+            w.Log($"{f.Name} was destroyed.");
         }
     }
 
@@ -1693,18 +1693,18 @@ public sealed partial class FleetSystem
             if (to != null)
             {
                 string name = w.Galaxy.System(to)?.Name ?? to, when = ThereIn(w, f, _rules);
-                w.Log($"{f.Name} falls back to {name} ({Counted.Jumps(f.Route.Count)}{(when.Length > 0 ? ", there in " + when : "")}).");
+                w.Log($"{f.Name} fell back to {name} ({Counted.Jumps(f.Route.Count)}{(when.Length > 0 ? ", there in " + when : "")}).");
                 if (said.To.Length == 0 && said.Shelter.Length == 0) said = said with { To = to, Place = name, Jumps = f.Route.Count, When = when };
                 continue;
             }
             if (home != null)
             {
                 f.Orders = "hold";
-                w.Log($"{f.Name} shelters under the guns of {home.Name}: no other port of its own is near enough.");
+                w.Log($"{f.Name} sheltered under the guns of {home.Name}: no other port of its own was near enough.");
                 if (said.To.Length == 0 && said.Shelter.Length == 0) said = said with { Shelter = home.Name };
                 continue;
             }
-            scattered += f.Strength; HullBook.RetireFleet(w, f, w.Turn); w.Fleets.Remove(f.Id); w.Intel.Remove(f.Id); w.Log($"{f.Name}, with no port to run to, scatters and is lost.");
+            scattered += f.Strength; HullBook.RetireFleet(w, f, w.Turn); w.Fleets.Remove(f.Id); w.Intel.Remove(f.Id); w.Log($"{f.Name}, with no port to run to, scattered and was lost.");
         }
         return said with { Scattered = scattered };
     }
@@ -1765,7 +1765,7 @@ public sealed partial class FleetSystem
                 continue;
             }
             house.Treasury.Manpower -= DrillCost(f); f.Veterancy += 1;
-            w.Log($"{f.Name} is a year at drill and is the better for it (veterancy {f.Veterancy}).");
+            w.Log($"{f.Name} was a year at drill and was the better for it (veterancy {f.Veterancy}).");
         }
     }
 
@@ -1857,7 +1857,7 @@ public sealed partial class FleetSystem
         {
             if (w.Sieges.TryGetValue(h.Id, out var lifted))
             {
-                VentureSystem.SiegeLifted(w, lifted); w.Sieges.Remove(h.Id); w.Log($"The blockade of {h.Name} is lifted.");   // what it cost is written down for the peace
+                VentureSystem.SiegeLifted(w, lifted); w.Sieges.Remove(h.Id); w.Log($"The blockade of {h.Name} was lifted.");   // what it cost is written down for the peace
                 w.WorldCounters[BrokenKey(h.Id)] = w.Turn;   // if it is laid again soon, its clock begins again, and is said to (round 2, H-06)
                 bool held = StrengthAt(w, h.OwnerId, h.SystemId) > 0;
                 string why = held ? $"a fleet of {w.House(h.OwnerId)?.Name ?? h.OwnerId}'s holds the sky over it" : $"no fleet of {w.House(lifted.BesiegerId)?.Name ?? lifted.BesiegerId}'s is over it";
@@ -1876,14 +1876,14 @@ public sealed partial class FleetSystem
             // the house that pressed it has gone, and another at war with the holder is still in the sky: the walls are no
             // stronger for the change of flag, so the years already spent stand (docs/PLAYTHROUGH.md: an ally's fleet took a siege over and its years were lost)
             string was = w.House(left.BesiegerId)?.Name ?? left.BesiegerId, now = w.House(besieger)?.Name ?? besieger;
-            left.BesiegerId = besieger; left.Way = ""; left.OrderedChance = 0; left.LastStormTurn = 0; w.Log($"{was} leaves the siege of {h.Name}; {now} takes it up at {left.Turns} of {left.Required}.");
+            left.BesiegerId = besieger; left.Way = ""; left.OrderedChance = 0; left.LastStormTurn = 0; w.Log($"{was} left the siege of {h.Name}; {now} took it up at {left.Turns} of {left.Required}.");
             if (besieger == player) w.Tell("good", $"{was} has left the siege of {h.Name}. It is yours now, with {left.Turns} of {left.Required} years already spent.", "galaxy:" + h.SystemId, h.Id);
         }
         if (!w.Sieges.TryGetValue(h.Id, out var siege) || siege.BesiegerId != besieger)
         {
             siege = new Siege { HoldingId = h.Id, BesiegerId = besieger, Turns = 0, Required = sack ? NationSystem.SackTurns(w, h) : SiegeRequired(w, h, besieger) + (w.Foreign(besieger) && w.NationOfHouse(besieger)?.InvasionTarget != h.Id ? NationSystem.SiegeSlow : 0) + (w.NationOfHouse(h.OwnerId)?.Walls ?? 0) };   // a host from beyond the rim is slow at walls (docs/BEYOND.md), but not an invasion's at the world it came for
             w.Sieges[h.Id] = siege;
-            w.Log($"{w.House(besieger)?.Name ?? besieger} lays siege to {h.Name} ({Counted.Years(siege.Required)} to fall).");
+            w.Log($"{w.House(besieger)?.Name ?? besieger} laid siege to {h.Name} ({Counted.Years(siege.Required)} to fall).");
             MapMarks.Add(w, MapMarks.Siege, h.SystemId, MapMarks.HalfOf(MetMonth(w, h.SystemId)), besieger, h.OwnerId, $"{w.House(besieger)?.Name ?? besieger} lays siege to {h.Name}: {Counted.Years(siege.Required)} to fall");
             if (!sack) WarLedger.Siege(w, h, besieger, "siege", $"{Counted.Years(siege.Required)} to fall.");
         }
@@ -1907,7 +1907,7 @@ public sealed partial class FleetSystem
             NationSystem.WorldTaken(w, h, conqueror, old, freedFor);
             if (conqueror == player && freedFor != player) NationSystem.Mark(w, "world_freed_by_us", w.NationOfHouse(old)); if (freedFor == player && conqueror != player) NationSystem.Mark(w, "world_freed_for_us", w.NationOfHouse(old));
             MapMarks.Add(w, MapMarks.Taken, h.SystemId, 24, conqueror, old, freedFor == conqueror ? $"{w.House(conqueror)?.Name ?? conqueror} takes {h.Name} back from {w.House(old)?.Name ?? old}" : $"{w.House(conqueror)?.Name ?? conqueror} frees {h.Name} from {w.House(old)?.Name ?? old}");
-            w.Log(freedFor == conqueror ? $"{w.House(conqueror)?.Name ?? conqueror} takes {h.Name} back from {w.House(old)?.Name ?? old}." : $"{w.House(conqueror)?.Name ?? conqueror} frees {h.Name} from {w.House(old)?.Name ?? old}; it is {w.House(freedFor)?.Name ?? freedFor}'s again.");
+            w.Log(freedFor == conqueror ? $"{w.House(conqueror)?.Name ?? conqueror} took {h.Name} back from {w.House(old)?.Name ?? old}." : $"{w.House(conqueror)?.Name ?? conqueror} freed {h.Name} from {w.House(old)?.Name ?? old}; it was {w.House(freedFor)?.Name ?? freedFor}'s again.");
             return;
         }
         h.OwnerId = conqueror; h.FormerOwnerId = old;
@@ -1933,7 +1933,7 @@ public sealed partial class FleetSystem
             _friction.Apply(w, w.Protagonist, "conquest");
         }
         if (old == player) { w.WorldFlags.Add(HoldingLostFlag); _friction.Apply(w, w.Protagonist, "holding_lost"); }
-        w.Log($"{w.House(conqueror)?.Name ?? conqueror} takes {h.Name} from {w.House(old)?.Name ?? old}.");
+        w.Log($"{w.House(conqueror)?.Name ?? conqueror} took {h.Name} from {w.House(old)?.Name ?? old}.");
 
         // titles follow the land (GDD §13): a house stripped of its last holding falls to landless, and the
         // conqueror gains a claim to the rung it held — pressable through the Intrigue path.
@@ -1942,7 +1942,7 @@ public sealed partial class FleetSystem
         if (loser != null && !w.HoldingsOf(old).Any() && loser.Title != "landless" && World.Outsider(conqueror))
         {
             // taken by a power from outside: the house is landless, and nobody of the Reach has a claim by it. A throne left empty is filled by the Reach (docs/THRONE.md)
-            loser.Title = "landless"; w.Log($"{loser.Name} holds nothing now: its last world is in foreign hands.");
+            loser.Title = "landless"; w.Log($"{loser.Name} held nothing now: its last world was in foreign hands.");
         }
         else if (loser != null && !w.HoldingsOf(old).Any() && loser.Title != "landless")
         {
@@ -1952,13 +1952,13 @@ public sealed partial class FleetSystem
                 // a throne does not stand empty: whoever takes the last world of the house that sat on it has taken it (docs/THRONE.md)
                 ThroneSystem.Enthrone(w, conqueror, seized: true, Economy.HeadOf(w, taker)?.Id);
                 loser.Title = "landless";
-                w.Log($"{loser.Name} holds nothing now but its claim.");
+                w.Log($"{loser.Name} held nothing now but its claim.");
             }
             else
             {
                 loser.Title = "landless";
                 w.House(conqueror)?.Claims.Add(fallen);
-                w.Log($"{loser.Name}, landless, loses the rank of {Progression.Title.StyleOf(fallen, w.Era)}; {w.House(conqueror)?.Name ?? conqueror} holds a claim to it.");
+                w.Log($"{loser.Name}, landless, lost the rank of {Progression.Title.StyleOf(fallen, w.Era)}; {w.House(conqueror)?.Name ?? conqueror} held a claim to it.");
             }
         }
     }

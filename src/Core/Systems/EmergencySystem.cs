@@ -97,13 +97,13 @@ public static class EmergencySystem
         if (!passed)
         {
             Bump(w, RefusedKey);
-            if (renewal) { w.Emergency!.Due = true; w.Log($"The Senate will not extend the powers. {w.Char(w.Emergency.HolderId)?.Name} is to lay them down."); if (Mine(w, target.Id)) Mark(w, DueFlag); }
+            if (renewal) { w.Emergency!.Due = true; w.Log($"The Senate would not extend the powers. {w.Char(w.Emergency.HolderId)?.Name} was to lay them down."); if (Mine(w, target.Id)) Mark(w, DueFlag); }
             return;
         }
         if (renewal)
         {
             var e = w.Emergency!; e.Renewals++; e.Until = w.Turn + Years; e.Due = false; e.KeptYears = 0; Bump(w, RenewedKey);
-            w.Log($"The Senate extends the emergency powers of {w.Char(e.HolderId)?.Name} of {target.Name} to year {e.Until}.");
+            w.Log($"The Senate extended the emergency powers of {w.Char(e.HolderId)?.Name} of {target.Name} to year {e.Until}.");
             return;
         }
         var consul = ConsulOf(w, offices, target.Id); if (consul == null || w.Emergency != null) return;
@@ -113,8 +113,8 @@ public static class EmergencySystem
         w.Emergency = new EmergencyPowers { HolderId = consul.Id, HouseId = target.Id, Cause = cause, Since = w.Turn, Until = w.Turn + years, Terms = terms == ConsulSystem.Custom ? "" : terms };
         consul.Flags.Add(HoldsChar); Bump(w, GrantedKey); Mark(w, GrantedFlag); if (Mine(w, target.Id)) w.WorldFlags.Add(MineFlag);
         LifeSystem.Note(w, consul, "office", $"Was voted the Senate's emergency powers, for {cause}.");
-        w.Log($"THE SENATE VOTES EMERGENCY POWERS to {consul.Name} of {target.Name}, for {cause}, until year {w.Turn + years}. The other consul's veto is set aside"
-            + (terms == ConsulSystem.Narrow ? "; on the short terms its consul named, the Senate keeps its elections and its purse." : terms == ConsulSystem.Wide ? ", no election will be held while they run, and on the wide terms its consul named the office hulls sail under the holder's command." : ", and no election will be held while they run."));
+        w.Log($"THE SENATE VOTED EMERGENCY POWERS to {consul.Name} of {target.Name}, for {cause}, until year {w.Turn + years}. The other consul's veto was set aside"
+            + (terms == ConsulSystem.Narrow ? "; on the short terms its consul named, the Senate kept its elections and its purse." : terms == ConsulSystem.Wide ? ", no election would be held while they ran, and on the wide terms its consul named the office hulls sail under the holder's command." : ", and no election would be held while they ran."));
         if (terms == ConsulSystem.Wide) foreach (var f in w.Fleets.Values.Where(f => f.Office)) f.OwnerId = target.Id;
     }
 
@@ -149,11 +149,11 @@ public static class EmergencySystem
         if (!passed)
         {
             Bump(w, ForLifeRefusedKey);
-            w.Log($"The Senate refuses {holder?.Name ?? target.Name} the powers for life, and in the same breath declares the emergency ended.");
+            w.Log($"The Senate refused {holder?.Name ?? target.Name} the powers for life, and in the same breath declared the emergency ended.");
             Strip(w); return;
         }
         Bump(w, ByVoteKey); Bump(w, "republics_ended"); w.WorldFlags.Add(CaesarSystem.RepublicFallenFlag); w.WorldFlags.Add(ForLifeFlag);
-        w.Log($"THE SENATE VOTES {(holder?.Name ?? target.Name).ToUpperInvariant()} THE EMERGENCY POWERS FOR LIFE. Nobody is made to do it. The Republic ends by its own vote.");
+        w.Log($"THE SENATE VOTED {(holder?.Name ?? target.Name).ToUpperInvariant()} THE EMERGENCY POWERS FOR LIFE. Nobody was made to do it. The Republic ended by its own vote.");
         if (holder != null) { holder.Flags.Remove(HoldsChar); LifeSystem.Note(w, holder, "head", "Was voted the emergency powers for life. The Republic ended that day."); }
         w.Emergency = null; w.WorldFlags.Remove(MineFlag);
         ThroneSystem.Enthrone(w, target.Id, seized: false, holder?.Id);
@@ -186,7 +186,7 @@ public static class EmergencySystem
             if (!late) { RegardOfAll(w, holder, LaidDownRegard); holder.Flags.Add(LaidDownChar); }
             LifeSystem.Note(w, holder, "office", late ? "Laid down the emergency powers, late." : $"Laid down the emergency powers{(early ? " before the term was up" : "")}.");
         }
-        w.Log($"{holder?.Name ?? "The consul"} of {house?.Name} lays down the emergency powers{(early ? " before the term is up" : late ? ", late" : "")}. The Republic has its two consuls again.");
+        w.Log($"{holder?.Name ?? "The consul"} of {house?.Name} laid down the emergency powers{(early ? " before the term was up" : late ? ", late" : "")}. The Republic had its two consuls again.");
         Bump(w, LaidDownKey); Mark(w, Mine(w, e.HouseId) ? LaidDownMineFlag : LaidDownFlag); End(w);
     }
 
@@ -196,7 +196,7 @@ public static class EmergencySystem
         var e = w.Emergency; if (e == null) return; var holder = w.Char(e.HolderId); var house = w.House(e.HouseId);
         if (house != null) { LegitimacyBook.Move(w, house, StrippedStanding, LegitimacyBook.Offices, "Emergency powers taken away"); w.WorldCounters[KeptOnceKey(house.Id)] = w.Turn; }
         if (holder != null) { RegardOfAll(w, holder, StrippedRegard); LifeSystem.Note(w, holder, "failure", "Was stripped of the emergency powers by the Senate."); }
-        w.Log($"The emergency powers of {holder?.Name ?? "the consul"} of {house?.Name} are ended by the Senate, not by {(holder?.Sex == "female" ? "her" : "his")} own hand.");
+        w.Log($"The emergency powers of {holder?.Name ?? "the consul"} of {house?.Name} were ended by the Senate, not by {(holder?.Sex == "female" ? "her" : "his")} own hand.");
         Bump(w, StrippedKey); if (Mine(w, e.HouseId)) Mark(w, StrippedFlag); End(w);
     }
 
@@ -222,7 +222,7 @@ public static class EmergencySystem
             if (h.Id == mine && pay > 0) Mark(w, LeviedFlag);
         }
         house.Treasury.Credits += raised; if (raised > 0) Presentation.TurnStages.Note(w, house, "The levy on the houses by the emergency powers, for the fleets", raised); e.LevyTurn = w.Turn; Trust(w, -1); Bump(w, LeviesKey);
-        w.Log($"{holder.Name} levies on the houses by the emergency powers, without a vote: {Money.Credits(raised)} for the fleets.");
+        w.Log($"{holder.Name} levied on the houses by the emergency powers, without a vote: {Money.Credits(raised)} for the fleets.");
         return raised;
     }
 
@@ -247,14 +247,14 @@ public static class EmergencySystem
         var holder = w.Char(e.HolderId);
         if (w.IsImperium) { End(w); return; }
         if (holder?.Alive != true || ConsulOf(w, offices, e.HouseId)?.Id != e.HolderId)
-        { w.Log($"The emergency powers lapse: {holder?.Name ?? "the consul"} no longer holds the chair they were given to."); End(w); return; }
+        { w.Log($"The emergency powers lapse: {holder?.Name ?? "the consul"} no longer held the chair they were given to."); End(w); return; }
         if (lay) { LayDown(w); return; }
         Bump(w, YearsKey); bool player = holder.Id == w.ProtagonistId;
         if (!e.Due && (w.Turn >= e.Until || Danger(w) == null))
         {
             e.Due = true;
             if (!player) { LayDown(w); return; }
-            Mark(w, DueFlag); w.Log($"{(Danger(w) == null ? "The danger is past" : "The term the Senate gave is up")}: the emergency powers are to be laid down.");
+            Mark(w, DueFlag); w.Log($"{(Danger(w) == null ? "The danger was past" : "The term the Senate gave was up")}: the emergency powers were to be laid down.");
             return;
         }
         if (e.Due)
@@ -263,8 +263,8 @@ public static class EmergencySystem
             if (w.Motions.Any(m => m.Open && m.Kind is "emergency" or "for_life" && m.TargetId == e.HouseId)) return;   // the Senate is being asked: this year is not held against them
             e.KeptYears++; Bump(w, KeptKey); Trust(w, KeptTrust); RegardOfAll(w, holder, KeptRegard);
             if (w.House(e.HouseId) is { } house) { LegitimacyBook.Move(w, house, KeptStanding, LegitimacyBook.Offices, "Emergency powers kept past the Senate's leave"); w.WorldCounters[KeptOnceKey(house.Id)] = w.Turn; }
-            Mark(w, KeptFlag); w.Log($"{holder.Name} keeps the emergency powers, a year past the Senate's leave. It is noticed.");
-            if (e.KeptYears >= KeptMax) { w.Log("The consuls-elect are sworn all the same, and the lictors do not come when they are sent for."); Strip(w); }
+            Mark(w, KeptFlag); w.Log($"{holder.Name} kept the emergency powers, a year past the Senate's leave. It was noticed.");
+            if (e.KeptYears >= KeptMax) { w.Log("The consuls-elect were sworn all the same, and the lictors did not come when they were sent for."); Strip(w); }
             return;
         }
         if (!player && Danger(w) != null && (w.Turn - e.Since) % 2 == 1 && e.LevyTurn != w.Turn) Levy(w);

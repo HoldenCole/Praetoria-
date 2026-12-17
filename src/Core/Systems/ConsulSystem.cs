@@ -64,7 +64,7 @@ public static class ConsulSystem
     public static void MovedFromChair(World w, Motion m)
     {
         m.Consular = true; w.WorldCounters[MotionKey + m.ProposerHouseId] = w.Turn + 1;
-        w.Log($"{w.House(m.ProposerHouseId)?.Name ?? "A consul's house"} moves a motion from the consul's chair: it is heard first, and takes no place on the docket.");
+        w.Log($"{w.House(m.ProposerHouseId)?.Name ?? "A consul's house"} moved a motion from the consul's chair: it was heard first, and took no place on the docket.");
     }
 
     /// <summary>The motion the house moved from the chair this year, if it has.</summary>
@@ -124,7 +124,7 @@ public static class ConsulSystem
         foreach (var f in w.WorldFlags.Where(f => f.StartsWith(FleetFlag, StringComparison.Ordinal)).ToList()) w.WorldFlags.Remove(f);
         w.WorldFlags.Add(FleetFlag + consul.HouseId); w.WorldCounters[FleetUntilKey] = w.Turn + 1;
         int hulls = 0; foreach (var f in w.Fleets.Values.Where(f => f.Office)) { f.OwnerId = consul.HouseId; hulls += f.Strength; }
-        w.Log($"{consul.Name}, as consul, takes command of the Reach's fleet for the year: {Counted.OfficeHulls(hulls)} sail under the colours of {w.House(consul.HouseId)?.Name ?? consul.HouseId}.");
+        w.Log($"{consul.Name}, as consul, took command of the Reach's fleet for the year: {Counted.OfficeHulls(hulls)} sail under the colours of {w.House(consul.HouseId)?.Name ?? consul.HouseId}.");
     }
 
     /// <summary>Each year, before the Admiral's colours are set: a command whose year is out, or whose consul has left the chair, ends,
@@ -139,7 +139,7 @@ public static class ConsulSystem
         var admiral = offices.Defs.FirstOrDefault(d => d.CommandsFleets) is { } ad ? OfficeSystem.Holding(w, ad.Id) : null;
         string? back = admiral?.HouseId ?? OfficeSystem.FleetsDefaultOwner(w);
         foreach (var f in w.Fleets.Values.Where(f => f.Office && f.OwnerId == houseId)) f.OwnerId = back ?? f.OwnerId;
-        w.Log($"The consul's command of the Reach's fleet ends, and the office hulls return to {(back != null ? w.House(back)?.Name ?? back : "the chair")}.");
+        w.Log($"The consul's command of the Reach's fleet ended, and the office hulls return to {(back != null ? w.House(back)?.Name ?? back : "the chair")}.");
     }
 
     // ---- the emergency's terms ----
@@ -175,6 +175,6 @@ public static class ConsulSystem
     public static void NameTerms(World w, Character consul, string terms)
     {
         w.WorldCounters[TermsKey + consul.HouseId] = Array.IndexOf(AllTerms, terms) + 1;
-        w.Log($"{consul.Name}, as consul, names the terms on which the Senate is to be asked for emergency powers: {TermsName(terms).ToLowerInvariant()}.");
+        w.Log($"{consul.Name}, as consul, named the terms on which the Senate was to be asked for emergency powers: {TermsName(terms).ToLowerInvariant()}.");
     }
 }

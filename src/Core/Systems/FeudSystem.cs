@@ -98,7 +98,7 @@ public static class FeudSystem
         {
             bool right = Blamed(w, due)?.Id == victim.Id;
             End(w, due, "blood"); Bump(w, BloodKey);
-            w.Log($"{w.House(killerHouseId)!.Name} has its blood for {due.VictimName}: {victim.Name} of {w.House(victim.HouseId)!.Name} is dead{(right ? ", and it was the one they held to blame. The debt is paid." : ". It was not the one they held to blame.")}");
+            w.Log($"{w.House(killerHouseId)!.Name} had its blood for {due.VictimName}: {victim.Name} of {w.House(victim.HouseId)!.Name} was dead{(right ? ", and it was the one they held to blame. The debt was paid." : ". It was not the one they held to blame.")}");
             if (Mine(w, killerHouseId)) Mark(w, AnsweredFlag);
             if (right) return null;
             Bump(w, WrongBloodKey);
@@ -119,7 +119,7 @@ public static class FeudSystem
         // whose regard "never moved when I made war on his birth house or killed its head")
         foreach (var born in w.LivingCharacters().Where(c => c.BornHouseId == wronged.Id && c.HouseId != wronged.Id && c.Id != victim.Id).ToList())
         { Regard(w, born, blamed, KinRegard / 2); if (Economy.HeadOf(w, owing) is { } theirs && theirs.Id != blamed?.Id) Regard(w, born, theirs, HeadRegard / 2); }
-        w.Log($"There is blood between {wronged.Name} and {owing.Name}: {victim.Name} is dead{(blamed != null ? $", and {wronged.Name} holds {blamed.Name} to blame" : "")}.");
+        w.Log($"There was blood between {wronged.Name} and {owing.Name}: {victim.Name} was dead{(blamed != null ? $", and {wronged.Name} held {blamed.Name} to blame" : "")}.");
         if (Mine(w, wronged.Id)) { Mark(w, BegunFlag); w.WorldFlags.Add(OwedToUsFlag); }
         if (Mine(w, owing.Id)) { Mark(w, BegunFlag); w.WorldFlags.Add(WeOweFlag); }
         return feud;
@@ -168,7 +168,7 @@ public static class FeudSystem
         Presentation.TurnStages.Note(w, wronged, $"The blood price for {f.VictimName}, paid by {owing.Name}", price);
         var head = Economy.HeadOf(w, wronged); var victim = w.Char(f.VictimId);
         if (head != null && victim != null) foreach (var kin in w.LivingCharacters().Where(c => c.HouseId == wronged.Id && c.Id != head.Id && CloseKin(c, victim)).ToList()) Regard(w, kin, head, LetLieKin / 2);
-        w.Log($"{owing.Name} pays {wronged.Name} {Money.Credits(price)} for {f.VictimName}. The blood between them is bought off.");
+        w.Log($"{owing.Name} paid {wronged.Name} {Money.Credits(price)} for {f.VictimName}. The blood between them was bought off.");
         End(w, f, "price"); Bump(w, PriceKey);
     }
 
@@ -181,9 +181,9 @@ public static class FeudSystem
             int cost = Math.Max(0, LetLieStanding - f.Shame); LegitimacyBook.Move(w, wronged, -cost, LegitimacyBook.Family, "A death in the family let lie");
             if (head != null) foreach (var kin in w.LivingCharacters().Where(c => c.HouseId == wronged.Id && c.Id != head.Id && (victim == null || CloseKin(c, victim))).ToList()) Regard(w, kin, head, LetLieKin);
             Regard(w, Head(w, f.OwingId), head, LetLieThanks);
-            w.Log($"{wronged.Name} lets the death of {f.VictimName} lie, and says so. {w.House(f.OwingId)?.Name} had not expected it.");
+            w.Log($"{wronged.Name} let the death of {f.VictimName} lie, and said so. {w.House(f.OwingId)?.Name} had not expected it.");
         }
-        else w.Log($"Nobody speaks of {f.VictimName} now. The blood between {wronged.Name} and {w.House(f.OwingId)?.Name} has been let lie.");
+        else w.Log($"Nobody spoke of {f.VictimName} now. The blood between {wronged.Name} and {w.House(f.OwingId)?.Name} had been let lie.");
         if (Mine(w, f.WrongedId)) Mark(w, LetLieFlag);
         End(w, f, "let_lie"); Bump(w, LetLieKey);
     }
@@ -195,7 +195,7 @@ public static class FeudSystem
         f.Refused = true; f.FieldRefused = true; blamed.Flags.Add(RefusedFieldChar); Bump(w, FieldRefusedKey);
         if (w.House(f.OwingId) is { } owing) LegitimacyBook.Move(w, owing, -FieldRefusedStanding, LegitimacyBook.Family, "Called out over a death, and did not come");
         LifeSystem.Note(w, blamed, "failure", $"Was called out by {challenger.Name} for the death of {f.VictimName}, and did not come.");
-        w.Log($"{challenger.Name} of {w.House(f.WrongedId)?.Name} calls {blamed.Name} out for the death of {f.VictimName}. {blamed.Name} does not come.");
+        w.Log($"{challenger.Name} of {w.House(f.WrongedId)?.Name} called {blamed.Name} out for the death of {f.VictimName}. {blamed.Name} did not come.");
     }
 
     /// <summary>The two meet. <paramref name="roll"/> and <paramref name="fate"/> are 0 to 99. The loser dies four times in ten and is otherwise
@@ -210,13 +210,13 @@ public static class FeudSystem
         End(w, f, "duel"); Bump(w, DuelKey);
         if (fate < DuelDeathPct)
         {
-            w.Log($"{challenger.Name} of {w.House(challenger.HouseId)?.Name} and {blamed.Name} of {w.House(blamed.HouseId)?.Name} meet over the death of {f.VictimName}. {loser.Name} is killed. It was done in the open, and it ends there.");
+            w.Log($"{challenger.Name} of {w.House(challenger.HouseId)?.Name} and {blamed.Name} of {w.House(blamed.HouseId)?.Name} met over the death of {f.VictimName}. {loser.Name} was killed. It was done in the open, and it ended there.");
             foreach (var kin in w.LivingCharacters().Where(c => c.HouseId == loser.HouseId && c.Id != loser.Id).ToList()) Regard(w, kin, winner, DuelKinRegard);
             Bump(w, DuelDeathsKey); DynastySystem.Die(w, loser.Id, "in a duel");
         }
         else
         {
-            w.Log($"{challenger.Name} of {w.House(challenger.HouseId)?.Name} and {blamed.Name} of {w.House(blamed.HouseId)?.Name} meet over the death of {f.VictimName}. {loser.Name} is cut down and yields. It ends there.");
+            w.Log($"{challenger.Name} of {w.House(challenger.HouseId)?.Name} and {blamed.Name} of {w.House(blamed.HouseId)?.Name} met over the death of {f.VictimName}. {loser.Name} was cut down and yielded. It ended there.");
             LifeSystem.Wound(w, loser, $"in a duel with {winner.Name}");
         }
         if (winner.Alive && (fate * 7 + roll) % 100 < DuelWinnerWoundPct) LifeSystem.Wound(w, winner, $"in a duel with {loser.Name}");
@@ -282,7 +282,7 @@ public static class FeudSystem
         var head = Head(w, f.OwingId); var owing = w.House(f.OwingId); if (head == null || owing == null || owing.Treasury.Credits < f.Price) return;
         if (!head.NatureTraits.Contains("Just") && !head.NatureTraits.Contains("Honorable") && Hulls(w, f.WrongedId) <= Hulls(w, f.OwingId)) return;
         f.Offered = true; Ask(w, f, "offer", head, PriceOfferedFlag);
-        w.Log($"{head.Name} of {owing.Name} offers {Money.Credits(f.Price)} for the death of {f.VictimName}, to have an end of it.");
+        w.Log($"{head.Name} of {owing.Name} offered {Money.Credits(f.Price)} for the death of {f.VictimName}, to have an end of it.");
     }
 
     private static void Ask(World w, BloodFeud f, string what, Character asker, string flag)
@@ -299,7 +299,7 @@ public static class FeudSystem
         var champion = Champion(w, f.WrongedId);
         if (champion != null && !f.FieldRefused && (open || f.Refused && !hard))
         {
-            if (player) { if (!w.HasFlag(CalledOutFlag)) { Ask(w, f, "duel", champion, CalledOutFlag); w.Log($"{champion.Name} of {w.House(f.WrongedId)?.Name} calls {blamed.Name} out for the death of {f.VictimName}."); } return; }
+            if (player) { if (!w.HasFlag(CalledOutFlag)) { Ask(w, f, "duel", champion, CalledOutFlag); w.Log($"{champion.Name} of {w.House(f.WrongedId)?.Name} called {blamed.Name} out for the death of {f.VictimName}."); } return; }
             if (!TakesTheField(blamed)) { RefuseField(w, f, blamed, champion); return; }
             Duel(w, f, champion, blamed, (int)(Hash($"{f.Id}:{w.Turn}:duel") / 7 % 100), (int)(Hash($"fate:{w.Turn}:{f.Id}") / 7 % 100));
             return;
@@ -313,21 +313,21 @@ public static class FeudSystem
             int odds = (int)(AssassinateCommand.Odds(w, head, target) * 100);
             if ((int)(Hash($"{f.Id}:{w.Turn}:knife") / 7 % 100) < odds)
             {
-                w.Log($"{target.Name} of {w.House(target.HouseId)?.Name} dies suddenly. Nobody doubts whose hand it was.");
+                w.Log($"{target.Name} of {w.House(target.HouseId)?.Name} died suddenly. Nobody doubted whose hand it was.");
                 Knives.Note(w, head, target, killed: true, traced: true, f.VictimName);
                 Blood(w, target, f.WrongedId, head.Id, "knife"); DynastySystem.Die(w, target.Id, "by a knife, for the blood between the houses");
             }
             else
             {
-                w.Log($"An attempt on {target.Name} fails. It was {w.House(f.WrongedId)?.Name}'s, for {f.VictimName}.");
+                w.Log($"An attempt on {target.Name} failed. It was {w.House(f.WrongedId)?.Name}'s, for {f.VictimName}.");
                 Knives.Note(w, head, target, killed: false, traced: true, f.VictimName);
                 if (target.HouseId == w.Protagonist?.HouseId) w.Tell("warn", $"An attempt was made on the life of {target.Name}. It failed. It was {w.House(f.WrongedId)?.Name}'s, for {f.VictimName}: there is blood between the houses", "houses", f.WrongedId);
                 if (toPlayer) { w.WorldFlags.Add("knife_turned"); CourtSystem.Held(w, target); }
             }
             return;
         }
-        if (toPlayer) { if (!w.HasFlag(PriceAskedFlag)) { Ask(w, f, "price", head, PriceAskedFlag); w.Log($"{head.Name} of {w.House(f.WrongedId)?.Name} asks {Money.Credits(f.Price)} for the death of {f.VictimName}."); } return; }
-        if (WouldPay(w, f)) PayPrice(w, f); else { f.Refused = true; w.Log($"{w.House(f.WrongedId)?.Name} asks a price for {f.VictimName}, and {w.House(f.OwingId)?.Name} will not pay it."); }
+        if (toPlayer) { if (!w.HasFlag(PriceAskedFlag)) { Ask(w, f, "price", head, PriceAskedFlag); w.Log($"{head.Name} of {w.House(f.WrongedId)?.Name} asked {Money.Credits(f.Price)} for the death of {f.VictimName}."); } return; }
+        if (WouldPay(w, f)) PayPrice(w, f); else { f.Refused = true; w.Log($"{w.House(f.WrongedId)?.Name} asked a price for {f.VictimName}, and {w.House(f.OwingId)?.Name} would not pay it."); }
     }
 
     /// <summary>What the player answered to what was asked of them, through an event; and what was asked last year and never answered is a no.</summary>
@@ -350,11 +350,11 @@ public static class FeudSystem
         if (asked == "price")
         {
             if (yes && w.House(f.OwingId) is { } mine && mine.Treasury.Credits >= f.Price) PayPrice(w, f);
-            else { f.Refused = true; Regard(w, Head(w, f.WrongedId), me, -10); w.Log($"{w.House(f.OwingId)?.Name} will not pay for {f.VictimName}."); }
+            else { f.Refused = true; Regard(w, Head(w, f.WrongedId), me, -10); w.Log($"{w.House(f.OwingId)?.Name} would not pay for {f.VictimName}."); }
         }
         else if (asked == "offer")
         {
-            if (yes) PayPrice(w, f); else w.Log($"{w.House(f.WrongedId)?.Name} will not take money for {f.VictimName}.");
+            if (yes) PayPrice(w, f); else w.Log($"{w.House(f.WrongedId)?.Name} would not take money for {f.VictimName}.");
         }
         else if (asked == "duel" && asker is { Alive: true })
         {
@@ -419,12 +419,12 @@ public static class FeudSystem
                 Duel(w, f, who, blamed!, rng.NextInt(0, 100), rng.NextInt(0, 100)); return;
             case FeudCommand.Demand:
                 if (WouldPay(w, f)) PayPrice(w, f);
-                else { f.Refused = true; Regard(w, me, Head(w, f.OwingId), -10); w.Log($"{w.House(f.WrongedId)?.Name} asks {Money.Credits(f.Price)} for {f.VictimName}, and {w.House(f.OwingId)?.Name} will not pay it."); }
+                else { f.Refused = true; Regard(w, me, Head(w, f.OwingId), -10); w.Log($"{w.House(f.WrongedId)?.Name} asked {Money.Credits(f.Price)} for {f.VictimName}, and {w.House(f.OwingId)?.Name} would not pay it."); }
                 return;
             case FeudCommand.Offer:
                 f.Offered = true;
                 if (TakesAPrice(w, f)) PayPrice(w, f);
-                else w.Log($"{w.House(f.OwingId)?.Name} offers {Money.Credits(f.Price)} for {f.VictimName}. {w.House(f.WrongedId)?.Name} will not take money for its dead.");
+                else w.Log($"{w.House(f.OwingId)?.Name} offered {Money.Credits(f.Price)} for {f.VictimName}. {w.House(f.WrongedId)?.Name} would not take money for its dead.");
                 return;
             case FeudCommand.LetLie: LetLie(w, f, chosen: true); return;
         }

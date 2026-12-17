@@ -33,7 +33,7 @@ public sealed class HoldFleetCommand : ICommand
     {
         var w = ctx.World; var f = w.Fleets[_fleetId]; string where = w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId;
         f.Orders = _on ? "hold" : ""; FleetSystem.ClearPlans(f);   // a patrol ends with it (round 2, I-06)
-        w.Log(_on ? $"{f.Name} holds {where}: an enemy fleet that comes into it is stopped there and must fight." : $"{f.Name} stops holding {where}.");
+        w.Log(_on ? $"{f.Name} held {where}: an enemy fleet that came into it was stopped there and must fight." : $"{f.Name} stopped holding {where}.");
     }
 }
 
@@ -80,7 +80,7 @@ public sealed class InterceptFleetCommand : ICommand
         f.Waypoints.Clear(); f.Errand = ""; FleetSystem.ClearPlans(f);
         if (m.SystemId == f.SystemId) f.Orders = "hold";
         else FleetSystem.SetCourse(w, f, m.SystemId, _rules, "intercept:" + t.Id);
-        w.Log($"{f.Name} sails to meet {t.Name} of {w.House(t.OwnerId)?.Name ?? t.OwnerId} at {m.Name}: there in {m.Ours.When}, before them ({m.Theirs.When}). It will hold there.");
+        w.Log($"{f.Name} sailed to meet {t.Name} of {w.House(t.OwnerId)?.Name ?? t.OwnerId} at {m.Name}: there in {m.Ours.When}, before them ({m.Theirs.When}). It would hold there.");
     }
 }
 
@@ -116,6 +116,6 @@ public sealed class FitTenderCommand : ICommand
         var w = ctx.World; var f = w.Fleets[_fleetId]; var house = w.House(w.Char(ActorId)!.HouseId)!;
         house.Treasury.Spend(Price); house.Treasury.ClampNonCredit();
         f.Tender = true;
-        w.Log($"{f.Name} takes on a supply ship at {w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId}.");
+        w.Log($"{f.Name} took on a supply ship at {w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId}.");
     }
 }

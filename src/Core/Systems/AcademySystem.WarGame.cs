@@ -58,7 +58,7 @@ public sealed partial class AcademySystem
         g.RedOrders = RedPlan(a, w.Char(g.RedLeader), "plan");
         a.Game = g;
         var red = w.Char(g.RedLeader)!;
-        w.Log($"The war game is drawn for the third term: {p.Name} commands the Blue side, {red.Name} of {w.House(red.HouseId)?.Name} the Red, {g.Blue.Count} cadets a side under them.");
+        w.Log($"The war game was drawn for the third term: {p.Name} commanded the Blue side, {red.Name} of {w.House(red.HouseId)?.Name} the Red, {g.Blue.Count} cadets a side under them.");
     }
 
     /// <summary>What the Red commander means to do in each engagement, fixed by the year's dice: in the first, their habit two times in three,
@@ -164,7 +164,7 @@ public sealed partial class AcademySystem
             if (second != null) RegardBook.Move(w, second, p, SecondWon, RegardBook.Academy, deed: $"You won the war game with {Pronoun.Him(second)} as your second");
             foreach (var c in g.Blue.Where(id => id != second?.Id).Select(id => w.Char(id)).Where(c => c is { Alive: true })) RegardBook.Move(w, c, p, SideWon, RegardBook.Academy, deed: "You led the Blue side, theirs, to win the war game");
             if (red != null && !g.Caught) RegardBook.Move(w, red, p, RedBeaten, RegardBook.Academy, deed: "You beat them at the war game");
-            w.Log($"The war game is the Blue side's, {score}. The year will remember that {p.Name} commanded it.");
+            w.Log($"The war game was the Blue side's, {score}. The year would remember that {p.Name} commanded it.");
         }
         else
         {
@@ -172,7 +172,7 @@ public sealed partial class AcademySystem
             LifeSystem.Note(w, p, "passed", $"Commanded the Blue side at the Academy's war game and lost it to {red?.Name ?? "the Red"}, {score}.");
             if (second != null) RegardBook.Move(w, second, p, SecondLost, RegardBook.Academy, deed: $"You lost the war game with {Pronoun.Him(second)} as your second, and stood by {Pronoun.Him(second)}");
             if (red != null && !g.Caught) RegardBook.Move(w, red, p, RedRespect, RegardBook.Academy, deed: "You fought them fairly at the war game and lost");
-            w.Log($"The war game is the Red side's, {score}. {red?.Name ?? "Its commander"} will be remembered for it.");
+            w.Log($"The war game was the Red side's, {score}. {red?.Name ?? "Its commander"} would be remembered for it.");
         }
     }
 
@@ -194,11 +194,11 @@ public sealed partial class AcademySystem
                 w.WorldCounters[StandingKey] = w.Counter(StandingKey) + CaughtStanding;
                 if (red != null) RegardBook.Move(w, red, p, RedCaught, RegardBook.Academy, deed: "You had their side's plan read before the war game, and the umpires heard of it");
                 g.RedOrders = RedPlan(a, red, "replan");
-                w.Log($"The umpires hear that {p.Name} had the Red side's plan read. {red?.Name ?? "The Red commander"} is told, and the Red side draws a new one.");
+                w.Log($"The umpires hear that {p.Name} had the Red side's plan read. {red?.Name ?? "The Red commander"} was told, and the Red side draws a new one.");
             }
-            else w.Log($"{p.Name} has the Red side's plan: what {red?.Name ?? "its commander"} will order in each engagement.");
+            else w.Log($"{p.Name} had the Red side's plan: what {red?.Name ?? "its commander"} would order in each engagement.");
         }
-        else if (g.Prep == Drill) w.Log($"{p.Name} drills the Blue side on the table in the evenings, at the cost of {DrillMarks} marks of the term's reading.");
+        else if (g.Prep == Drill) w.Log($"{p.Name} drilled the Blue side on the table in the evenings, at the cost of {DrillMarks} marks of the term's reading.");
         if (g.Second.Length == 0 && SecondOf(w, g) is { Length: > 0 } s) { g.Second = s; w.Log($"The umpires name {w.Char(s)?.Name} the Blue side's second, as its best at the table."); }
     }
 

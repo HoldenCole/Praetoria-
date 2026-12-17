@@ -27,6 +27,6 @@ public sealed class SiegeOrderCommand : ICommand
         var shown = _fleets.SiegeChoices(w, h, w.Char(ActorId)!.HouseId).FirstOrDefault(c => c.Way == _way);
         s.OrderedChance = _way == FleetSystem.Starve ? 0 : shown?.Chance ?? 0;
         s.OrderedHulls = _way == FleetSystem.Storm ? FleetSystem.StormOdds(w, h, s.BesiegerId, FleetSystem.WallsLeft(s)).hulls : 0;
-        w.Log(_way == FleetSystem.Storm ? $"Orders are given to storm {h.Name} when the year turns." : _way == FleetSystem.Bribe ? $"A purse is made up for the governor of {h.Name}, to go when the year turns." : $"The blockade of {h.Name} is to be kept, and the world starved.");
+        w.Log(_way == FleetSystem.Storm ? $"Orders were given to storm {h.Name} when the year turned." : _way == FleetSystem.Bribe ? $"A purse was made up for the governor of {h.Name}, to go when the year turned." : $"The blockade of {h.Name} was to be kept, and the world starved.");
     }
 }

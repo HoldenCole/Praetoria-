@@ -322,7 +322,7 @@ public class WarEventsTests
         fs.MakePeace(w, Mine, Theirs);
         Assert.True(w.HasFlag(FleetSystem.OurPeaceFlag)); Assert.Equal(w.Turn, w.Counter("mark:" + FleetSystem.OurPeaceFlag));
         fs.Tick(w);                                                              // the war is over: the prisoner goes home, and says so
-        Assert.False(FleetSystem.Captive(captain)); Assert.Contains(w.History, h => h.Text.Contains("goes home to") && h.Text.Contains(captain.Name));
+        Assert.False(FleetSystem.Captive(captain)); Assert.Contains(w.History, h => h.Text.Contains("went home to") && h.Text.Contains(captain.Name));
         Assert.True(w.HasFlag(FleetSystem.OurPeaceFlag));                        // the peace is news for the year it is made and two more briefings
         w.Turn += 2; fs.Tick(w); Assert.True(w.HasFlag(FleetSystem.OurPeaceFlag));   // a peace made after a briefing is still read at the next one
         w.Turn += 1; fs.Tick(w);

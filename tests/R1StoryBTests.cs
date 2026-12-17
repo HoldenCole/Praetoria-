@@ -353,7 +353,7 @@ public class R1StoryBTests
             var bride = new Character { Id = "t_bride" + i, Name = "Bride " + i, HouseId = foe.Id, Age = 24, Sex = "female" };
             w.Characters[bride.Id] = bride; foe.HeadId = bride.Id;
             var plate = WealthSystem.WeddingGift(w, bride, groom, 0);
-            if (plate != null) Assert.DoesNotContain(w.History, h => h.Text.StartsWith($"{bride.Name} of {foe.Name} sends plate"));
+            if (plate != null) Assert.DoesNotContain(w.History, h => h.Text.StartsWith($"{bride.Name} of {foe.Name} sent plate"));
         }
         foe.HeadId = head.Id;
     }

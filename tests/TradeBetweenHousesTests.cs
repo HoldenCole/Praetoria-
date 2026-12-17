@@ -117,7 +117,7 @@ public class TradeBetweenHousesTests
         Assert.Equal(all, CornerSystem.Standing(g.W, Content.Market, Mat).All);   // goods moved from one store to another: none made, none used up
         Assert.Equal(1, g.Regard(theirs));   // a fair bargain
         var rec = g.W.Dealings.Single(d => d.Kind == HouseTradeSystem.BoughtKind); Assert.Equal((g.Mine.Id, theirs.Id, Mat, 10, q.Exact, 3), (rec.FromHouseId, rec.ToHouseId, rec.Good, rec.Units, HouseTradeSystem.Exact(rec), rec.Turn));
-        Assert.Contains(g.W.History, e => e.Text == $"{g.Mine.Name} buys 10 materials out of the store of {theirs.Name} for {Money.Exact(q.Exact)} credits.");
+        Assert.Contains(g.W.History, e => e.Text == $"{g.Mine.Name} bought 10 materials out of the store of {theirs.Name} for {Money.Exact(q.Exact)} credits.");
         Assert.Contains(g.Tc.Dealings.Lasting(g.W, g.Mine, theirs), l => l.text == $"You bought 10 materials out of its store in year 3, for {Money.Exact(q.Exact)} credits.");
         // a second lot the same year is added to the first in the record, and moves regard no further
         long second = g.T.LotCost(g.W, theirs, g.Mine, Mat, 5); g.Do(HouseTradeCommand.Buy, theirs, Mat, 5);
@@ -372,7 +372,7 @@ public class TradeBetweenHousesTests
         g.Do(HouseTradeCommand.End, maker, dealId: deal.Id);
         Assert.Empty(g.W.TradeDeals); Assert.Equal(regard - HouseTradeSystem.BrokenRegard, g.Regard(maker)); Assert.Equal(DealingsSystem.PledgeBrokenRegard, HouseTradeSystem.BrokenRegard);
         var rec = g.W.Dealings.Single(d => d.Kind == HouseTradeSystem.BrokenKind); Assert.Equal((g.Mine.Id, maker.Id, Mat, 5), (rec.FromHouseId, rec.ToHouseId, rec.Good, rec.Units)); Assert.Equal(1, g.W.Counter(HouseTradeSystem.BrokenKey));
-        Assert.Contains(g.W.History, e => e.Text == $"{g.Mine.Name} ends its standing deal in materials with {maker.Name} before its term.");
+        Assert.Contains(g.W.History, e => e.Text == $"{g.Mine.Name} ended its standing deal in materials with {maker.Name} before its term.");
         Assert.Equal("no such deal of your house's", g.No(HouseTradeCommand.End, maker, dealId: deal.Id));
         Assert.Equal("you ended a deal with it early in year 3: it strikes none with you before year 11", g.No(HouseTradeCommand.DealBuy, maker, Mat, 5));
         Assert.Contains(g.Tc.Dealings.Lasting(g.W, g.Mine, maker), l => l.text == "You ended a standing deal in materials early in year 3: it strikes none with you before year 11." && l.tone == "warn");

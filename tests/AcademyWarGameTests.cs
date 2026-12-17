@@ -37,7 +37,7 @@ public class AcademyWarGameTests
         Assert.Equal(a.Cohort.Count - 1, g.Blue.Count + g.Red.Count); Assert.InRange(g.Blue.Count - g.Red.Count, -1, 1);
         Assert.DoesNotContain(w.ProtagonistId, g.Blue); Assert.DoesNotContain(g.RedLeader, g.Red);
         Assert.Equal(AcademySystem.Engagements, g.RedOrders.Count);
-        Assert.Contains(w.History, h => h.Text.Contains("The war game is drawn for the third term"));
+        Assert.Contains(w.History, h => h.Text.Contains("The war game was drawn for the third term"));
         var view = AcademyProjection.WarGame(w)!;
         Assert.True(view.CanName); Assert.True(view.CanPrepare); Assert.Empty(view.Orders);
         Assert.Contains("Name your second", view.Lede);
@@ -111,12 +111,12 @@ public class AcademyWarGameTests
             {
                 Assert.Contains(AcademySystem.WonWarGameFlag, p.Flags); Assert.Equal(1 + (p.Flags.Contains(AcademySystem.FirstFlag) ? 2 : p.Flags.Contains(AcademySystem.HonoursFlag) ? 1 : 0), AcademySystem.Laurels(p));
                 Assert.StartsWith("won the war game as a commander", AcademySystem.LaurelsName(p));
-                Assert.Contains(w.History, h => h.Text.Contains("The war game is the Blue side's"));
+                Assert.Contains(w.History, h => h.Text.Contains("The war game was the Blue side's"));
             }
             else
             {
                 Assert.Contains(AcademySystem.WonWarGameFlag, w.Char(g.RedLeader)!.Flags); Assert.DoesNotContain(AcademySystem.WonWarGameFlag, p.Flags);
-                Assert.Contains(w.History, h => h.Text.Contains("The war game is the Red side's"));
+                Assert.Contains(w.History, h => h.Text.Contains("The war game was the Red side's"));
             }
             Assert.False(w.InAcademy);
             // the passing-out card tells it, the score in words
@@ -186,7 +186,7 @@ public class AcademyWarGameTests
         Assert.True(tc.Executor.TryExecute(new WarGamePrepareCommand(w.ProtagonistId, AcademySystem.Drill), Ctx(w)));
         tc.EndTurn();
         Assert.Equal(before + expect, a.Marks[subject.Id]);
-        Assert.Contains(w.History, h => h.Text.Contains("drills the Blue side"));
+        Assert.Contains(w.History, h => h.Text.Contains("drilled the Blue side"));
         Assert.NotEqual("", a.Game!.Second);   // the umpires name a second where the cadet named none
     }
     [Fact]

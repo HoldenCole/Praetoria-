@@ -82,11 +82,11 @@ public class WishShipyardGTests
         // round 1, J-05: they go on the slips, and the yard's queue says when they will be ready; they join as the year turns
         Assert.Equal(before, w.Fleets[into.Id].Strength);
         var slip = Assert.Single(Shipyard.Of(w, Content, ctx).Slips); Assert.Equal("3 frigates", slip.What); Assert.Equal($"the summer of year {w.Turn}", slip.Ready);
-        Assert.Contains(Shipyard.Of(w, Content, ctx).ThisYear, t => t.StartsWith(house.Name + " lays down 3 frigates at " + yard.Name, StringComparison.Ordinal));
+        Assert.Contains(Shipyard.Of(w, Content, ctx).ThisYear, t => t.StartsWith(house.Name + " laid down 3 frigates at " + yard.Name, StringComparison.Ordinal));
         new FleetSystem(Content.Fleets, Content.Holdings, Content.ShipClasses).Yards(w);
         Assert.Equal(before + 3, w.Fleets[into.Id].Strength);
         var after = Shipyard.Of(w, Content, ctx);
-        Assert.Contains(after.ThisYear, t => t.StartsWith(into.Name + " takes on 3 frigates at " + yard.Name, StringComparison.Ordinal));
+        Assert.Contains(after.ThisYear, t => t.StartsWith(into.Name + " took on 3 frigates at " + yard.Name, StringComparison.Ordinal));
     }
 
     [Fact]
@@ -104,7 +104,7 @@ public class WishShipyardGTests
         new FleetSystem(Content.Fleets, Content.Holdings, Content.ShipClasses).Yards(w);   // round 1, J-05: built through the year as it turns
         var made = w.Fleets[Assert.Single(w.Fleets.Keys.Except(had))];
         Assert.Equal((yard.SystemId, Shipyard.NewSquadronReadiness, 1), (made.SystemId, made.Readiness, made.Strength));
-        Assert.Contains(Shipyard.Of(w, Content, ctx).ThisYear, t => t.StartsWith(house.Name + " lays down a squadron at " + yard.Name, StringComparison.Ordinal));
+        Assert.Contains(Shipyard.Of(w, Content, ctx).ThisYear, t => t.StartsWith(house.Name + " laid down a squadron at " + yard.Name, StringComparison.Ordinal));
     }
 
     [Fact]
@@ -123,7 +123,7 @@ public class WishShipyardGTests
 
         Assert.True(new CommandExecutor().TryExecute(new RefitFleetCommand(p.Id, f.Id), ctx));
         Assert.Equal(100, f.Readiness);
-        Assert.Contains(Shipyard.Of(w, Content, ctx).ThisYear, t => t.StartsWith(f.Name + " is refitted at", StringComparison.Ordinal));
+        Assert.Contains(Shipyard.Of(w, Content, ctx).ThisYear, t => t.StartsWith(f.Name + " was refitted at", StringComparison.Ordinal));
 
         f.Readiness = 40; f.DestinationId = w.Galaxy!.Systems.Keys.First(s => s != f.SystemId);
         seen = Shipyard.Of(w, Content, ctx).Fleets.Single(x => x.FleetId == f.Id);

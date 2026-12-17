@@ -84,9 +84,9 @@ public sealed partial class NationSystem
         bool turns = to != null && to != host.SystemId && to != off.world.SystemId;
         string odds = off.chance >= 0 ? $": against them its staff gives it {off.chance} in 100, and it goes at no less than {HostSeek}" : "";
         string text = turns
-            ? $"{host.Name} turns aside from {place}, where {Counted.Hulls(off.guard)} of the Reach stand guard against its {host.Strength}{odds}, and makes for {w.Galaxy.System(to!)?.Name ?? to} instead."
-            : off.chance >= 0 ? $"{host.Name}, {Counted.Hulls(host.Strength)}, waits at {at}: {Counted.Hulls(off.guard)} of the Reach stand guard over {place}{odds}."
-            : $"{host.Name}, {Counted.Hulls(host.Strength)}, waits at {at}: the {Counted.Hulls(off.guard)} of the Reach over {place} are more than it will face.";
+            ? $"{host.Name} turned aside from {place}, where {Counted.Hulls(off.guard)} of the Reach stood guard against its {host.Strength}{odds}, and made for {w.Galaxy.System(to!)?.Name ?? to} instead."
+            : off.chance >= 0 ? $"{host.Name}, {Counted.Hulls(host.Strength)}, waited at {at}: {Counted.Hulls(off.guard)} of the Reach stood guard over {place}{odds}."
+            : $"{host.Name}, {Counted.Hulls(host.Strength)}, waited at {at}: the {Counted.Hulls(off.guard)} of the Reach over {place} were more than it would face.";
         w.Log(text);
         if (w.Protagonist?.HouseId is { } mine && (off.world.OwnerId == mine || FleetSystem.StrengthAt(w, mine, off.world.SystemId) > 0))
             w.Tell("info", text + (FleetSystem.StrengthAt(w, mine, off.world.SystemId) > 0 ? " Your fleet there holds it off; from the door, a fleet may strike across the march at it (Military, Beyond)." : ""), "galaxy:" + off.world.SystemId, n.HouseId);

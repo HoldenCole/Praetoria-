@@ -526,7 +526,7 @@ public class R2SenateCTests
         foreach (var h in o) { levy.Lobby[h.Id] = 50; other.Lobby[h.Id] = h.Id == o[2].Id ? 0 : 50; }
         int from = g.W.History.Count; g.Senate.Tick(g.W);
         Assert.True(levy.Resolved && other.Resolved);
-        var carried = g.W.History.Skip(from).Where(e => e.Text.StartsWith("The Senate carries it", StringComparison.Ordinal)).Select(e => e.Text).ToList();
+        var carried = g.W.History.Skip(from).Where(e => e.Text.StartsWith("The Senate carried it", StringComparison.Ordinal)).Select(e => e.Text).ToList();
         int li = carried.FindIndex(t => t.Contains(o[0].Name)), ci = carried.FindIndex(t => t.Contains(o[2].Name));
         Assert.True(li >= 0 && ci >= 0 && li < ci, string.Join(" | ", carried));
         // the next year, hold one over: it is not counted, and its mover minds

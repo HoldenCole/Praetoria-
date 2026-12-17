@@ -150,7 +150,7 @@ public static class ForeignGoldSystem
             var o = Send(w, catalog, payer, warOn, m, h, head, ask, sum, stance, seats);
             if (h.Id == mine) { playerAsked = true; Told(w, o); } else Answer(w, o, ByNature(head, h));
         }
-        if (playerAsked || reached > 0) w.Log($"Letters from {Name(catalog, payer.Id)} have reached {(reached + (playerAsked ? 1 : 0) == 1 ? "a senator" : "senators")} about the war on {Name(catalog, warOn)}. What was in them is not said.");
+        if (playerAsked || reached > 0) w.Log($"Letters from {Name(catalog, payer.Id)} have reached {(reached + (playerAsked ? 1 : 0) == 1 ? "a senator" : "senators")} about the war on {Name(catalog, warOn)}. What was in them was not said.");
     }
 
     private static GoldOffer Send(World w, NationCatalog catalog, Nation payer, string warOn, Motion m, House h, Character head, string ask, int sum, int before, int seats)
@@ -217,7 +217,7 @@ public static class ForeignGoldSystem
                 m.Bought.TryAdd(house.Id, 0);   // a bench does not follow a leader who was paid, whoever paid him (SenateSystem.LeaderStance)
                 if (ours) SenateSystem.Declare(w, m, house.Id, o.Ask == Against ? -1 : 0);   // the head took it: the head's own vote (C-01)
             }
-            if (ours) { w.Log($"{head.Name} takes what {nation} sent. It is not spoken of."); VoteMarks.Wanted(w, house.Id); }   // the vote is held by the gold: no report asks it of the house again
+            if (ours) { w.Log($"{head.Name} took what {nation} sent. It was not spoken of."); VoteMarks.Wanted(w, house.Id); }   // the vote is held by the gold: no report asks it of the house again
             // the reminder before the count of what the gold binds the house to, in the words the button gave (TakeSays)
             if (ours && m != null) w.Tell("warn", $"You took what {nation} sent: your house is declared {(o.Ask == Against ? "against the war on " + warOn : "to stay away from the vote on the war on " + warOn)}. Vote for the war after all and they send your house nothing for {Counted.Years(BrokenYears)}."
                 + (o.Ask == Away && VoteMarks.StandsOn(w, m) is { } leader ? $" Your house stays in its seat, so if {leader.Name} votes in this one, your word to {w.House(leader.HouseId)?.Name ?? "the leader of your bench"} that your house would vote at the next vote of the bench is broken: they think {FactionSystem.BreakWhipDisposition} the worse of you, and your tie to the bench is weaker by {FactionSystem.BreakWhipAffinity}." : ""), "senate:chamber", house.Id);
@@ -230,12 +230,12 @@ public static class ForeignGoldSystem
             LadderSystem.GoldShown(w, ExposeTrust); LegitimacyBook.Move(w, house, ExposeLegitimacy, LegitimacyBook.Senate, $"Told the Senate of the gold {nation} sent");
             payer.Disposition = Math.Clamp(payer.Disposition - ExposeRegard, -100, 100);
             LifeSystem.Note(w, head, "office", $"Told the Senate what {nation} had sent to buy a vote on the war on {warOn}.");
-            w.Log($"{head.Name} of {house.Name} stands in the Senate and says what {nation} sent, and for what. The chamber is angry, and thinks the less of {nation} for it.");
+            w.Log($"{head.Name} of {house.Name} stood in the Senate and said what {nation} sent, and for what. The chamber was angry, and thought the less of {nation} for it.");
             if (!ours && w.Protagonist != null) w.Tell("info", $"{head.Name} of {house.Name} has told the Senate of the gold {nation} sent about the war on {warOn}. The chamber leans the more for the war.", "senate:chamber", house.Id);
             return;
         }
         o.Answer = Refused; Count(w, RefusedKey);
-        if (ours) w.Log($"{head.Name} sends the factor of {nation} away with what they brought.");
+        if (ours) w.Log($"{head.Name} sent the factor of {nation} away with what they brought.");
     }
 
     /// <summary>The mover took the sum: the motion is taken back before it is voted.</summary>
@@ -247,7 +247,7 @@ public static class ForeignGoldSystem
         string key = "senate_standing:" + m.ProposerHouseId; w.WorldCounters[key] = Math.Max(0, w.Counter(key) - WithdrawStanding);
         foreach (var x in w.GoldOffers.Where(x => x.MotionId == m.Id)) Settle(w, x, turned: true);
         if (!SenateSystem.Docket(w).Any()) w.WorldFlags.Remove("motion_open");
-        w.Log($"{w.House(m.ProposerHouseId)?.Name ?? "Its mover"} withdraws the motion of war on {o.WarOnName} before it is voted. No reason is given.");
+        w.Log($"{w.House(m.ProposerHouseId)?.Name ?? "Its mover"} withdrew the motion of war on {o.WarOnName} before it was voted. No reason was given.");
     }
 
     // ---------------- the count ----------------
@@ -277,7 +277,7 @@ public static class ForeignGoldSystem
                 if (o.Before > 0) f += o.Seats; else if (o.Before < 0) a += o.Seats;
             }
             bool turned = m != null && m.Resolved && !m.Passed && !m.Vetoed && f > a && group.Any(o => o.Answer == Taken && !o.Broken);
-            if (turned) { Count(w, TurnedKey); w.Log($"The war is thrown out, and it is said in the lobbies that the vote was not all it seemed."); }
+            if (turned) { Count(w, TurnedKey); w.Log($"The war was thrown out, and it was said in the lobbies that the vote was not all it seemed."); }
             foreach (var o in group) Settle(w, o, turned && o.Answer == Taken && !o.Broken);
         }
     }

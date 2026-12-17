@@ -71,6 +71,6 @@ public sealed class OldLionOpeningTests
         w.Relationship(beloved.Id, other.Id).Bond = BondType.Marriage; w.Relationship(other.Id, beloved.Id).Bond = BondType.Marriage;
         AmbitionSystem.LoveGone(w);
         Assert.Equal("", asker.Pursuit.Request); Assert.Equal("", asker.Pursuit.RequestArg);
-        Assert.Contains(w.History, h => h.Text == $"{asker.Name} no longer asks leave to court {beloved.Name}, who has married {other.Name}.");
+        Assert.Contains(w.History, h => h.Text == $"{asker.Name} no longer asked leave to court {beloved.Name}, who had married {other.Name}.");
     }
 }

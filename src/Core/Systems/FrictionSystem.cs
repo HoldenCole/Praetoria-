@@ -32,16 +32,16 @@ public sealed class FrictionTable
         string n = c.Name, his = Pronoun.His(c), cost = $": +{delta} strain.";
         return act switch
         {
-            "declare_war" => $"{n} declared the war against {his} own nature, and feels it" + cost,
-            "battle_lost" => $"The battle lost weighs on {n}" + cost,
-            "battle_won" => $"Even the battle won weighs on {n}, who takes no joy in it" + cost,
-            "conquest" => $"The world taken weighs on {n}, against {his} nature" + cost,
-            "holding_lost" => $"The world lost weighs on {n}" + cost,
-            "sue_for_peace" => $"Suing for peace goes hard with {n}" + cost,
-            "refuse_peace" => $"The peace refused weighs on {n}, against {his} nature" + cost,
-            "plunder" => $"The plunder sits ill with {n}" + cost,
-            "assassination" => $"The knife in the dark sits ill with {n}" + cost,
-            _ => $"{n} bears the weight of it" + cost,
+            "declare_war" => $"{n} declared the war against {his} own nature, and felt it" + cost,
+            "battle_lost" => $"The battle lost weighed on {n}" + cost,
+            "battle_won" => $"Even the battle won weighed on {n}, who took no joy in it" + cost,
+            "conquest" => $"The world taken weighed on {n}, against {his} nature" + cost,
+            "holding_lost" => $"The world lost weighed on {n}" + cost,
+            "sue_for_peace" => $"Suing for peace went hard with {n}" + cost,
+            "refuse_peace" => $"The peace refused weighed on {n}, against {his} nature" + cost,
+            "plunder" => $"The plunder sat ill with {n}" + cost,
+            "assassination" => $"The knife in the dark sat ill with {n}" + cost,
+            _ => $"{n} bore the weight of it" + cost,
         };
     }
 }

@@ -66,8 +66,8 @@ public sealed partial class FleetSystem
             if (house == null || h == null || h.OwnerId != o.HouseId)
             {
                 w.YardOrders.Remove(o);
-                string lost = $"The {what} on the slips at {yard} {(o.Count == 1 ? "is" : "are")} lost with the yard.";
-                w.Log(lost); if (mine) w.Tell("warn", lost, "military");
+                string lost = $"The {what} on the slips at {yard} {(o.Count == 1 ? "was" : "were")} lost with the yard.";
+                w.Log(lost); if (mine) w.Tell("warn", $"The {what} on the slips at {yard} {(o.Count == 1 ? "is" : "are")} lost with the yard.", "military");
                 continue;
             }
             if (UnderGuns(w, h) is { } guns) { o.Stopped = guns + ": no work was done there this year"; continue; }
@@ -84,8 +84,8 @@ public sealed partial class FleetSystem
     {
         if (o.Paid >= o.Instalments) return;
         if (house.Treasury.CanAfford(o.Instalment)) { PayShare(w, house, o); o.Paid++; return; }
-        string waits = $"The yard at {yard} waits for the next share of the {what} on its slips: {house.Treasury.Short(o.Instalment)}.";
-        w.Log(waits); if (mine) w.Tell("warn", waits, "military");
+        string waits = $"The yard at {yard} waited for the next share of the {what} on its slips: {house.Treasury.Short(o.Instalment)}.";
+        w.Log(waits); if (mine) w.Tell("warn", $"The yard at {yard} waits for the next share of the {what} on its slips: {house.Treasury.Short(o.Instalment)}.", "military");
     }
 
     /// <summary>Pay one share of an order, less what the house's own shipwright saves of its materials (docs/COURT.md).</summary>
@@ -102,8 +102,8 @@ public sealed partial class FleetSystem
     private void Launch(World w, YardOrder o, House house, Holding h, string season)
     {
         var fleet = Commands.RaiseFleetCommand.Join(w, house, h, o.ClassId, o.Count, _rules.DefaultClass);
-        string text = o.Count == 1 ? $"{fleet.Name} takes on a {o.ClassName.ToLowerInvariant()} at {h.Name}, built in the {season} ({Counted.Hulls(fleet.Strength)})."
-            : $"{fleet.Name} takes on {Counted.Of(o.Count, o.ClassName.ToLowerInvariant())} at {h.Name}, built in the {season} ({Counted.Hulls(fleet.Strength)}).";
+        string text = o.Count == 1 ? $"{fleet.Name} took on a {o.ClassName.ToLowerInvariant()} at {h.Name}, built in the {season} ({Counted.Hulls(fleet.Strength)})."
+            : $"{fleet.Name} took on {Counted.Of(o.Count, o.ClassName.ToLowerInvariant())} at {h.Name}, built in the {season} ({Counted.Hulls(fleet.Strength)}).";
         w.Log(text);
         if (o.HouseId == w.Protagonist?.HouseId) w.Tell("info", text, "military", fleet.Id);
     }

@@ -136,7 +136,7 @@ public class DocketTests
         // it is the same record a suit the bench draws up is, with the facts the screen showed before it was brought
         var suit = Assert.Single(LadderSystem.SuitsNaming(w, mine.Id)); Assert.True(suit.Held); Assert.Equal(mine.Id, suit.PlaintiffId); Assert.Equal(judge.Id, suit.HolderId); Assert.Equal(w.Turn, suit.Turn);
         Assert.Equal(g.Matter, suit.Matter); Assert.Equal(g.Stake, LadderSystem.StakeOf(suit)); Assert.Equal(g.Weight, LadderSystem.WeightOf(suit)); Assert.Equal(g.RightId, suit.RightId);
-        Assert.Contains(w.History, h => h.Text.Contains($"{mine.Name} brings a suit against {them.Name}") && h.Text.Contains(Money.Credits(g.Stake)));
+        Assert.Contains(w.History, h => h.Text.Contains($"{mine.Name} brought a suit against {them.Name}") && h.Text.Contains(Money.Credits(g.Stake)));
         var line = Assert.Single(Docket.Of(w, Offices, mine.Id)); Assert.Equal(Docket.Brought, line.Kind); Assert.Equal("Your suit against " + them.Name, line.Title); Assert.Equal("at the end of next year", line.Heard);
         Assert.Equal(judge.Name, line.Judge); Assert.Equal("upright", line.JudgeIs); Assert.Equal(g.Stake, line.Sum); Assert.Equal(g.Says, line.Over); Assert.Equal(LadderSystem.LawOn(g, mine.Id), line.Law);
         // once a year, and not twice against the same house while the first waits
@@ -488,7 +488,7 @@ public class DocketTests
         Year(w);
         Assert.Equal(mine.Id, straight.WinnerId); Assert.Equal(LadderSystem.Law, straight.Choice);
         Assert.Equal(them.Id, crossed.WinnerId); Assert.Equal(LadderSystem.Law, crossed.Choice);   // on the law as he reads it: no ruling against it, no appeal
-        Assert.Single(w.History.Skip(lines), h => h.Text.Contains("reads the law in the suit over") && h.Text.Contains("it was thought to lean to " + mine.Name + ", and he finds it with " + them.Name));
+        Assert.Single(w.History.Skip(lines), h => h.Text.Contains("read the law in the suit over") && h.Text.Contains("it was thought to lean to " + mine.Name + ", and he found it with " + them.Name));
     }
 
     [Fact]

@@ -101,7 +101,7 @@ public class KhanateTests
         Assert.Equal(was, world.OwnerId); Assert.Equal("", world.FormerOwnerId);
         Assert.Equal(1, w.Counter(NationSystem.FreedCounter)); Assert.Equal(NationSystem.ScorePerWorld, n.ScoreReach); Assert.Equal(standing + 1, liberator.Legitimacy);
         Assert.Equal(2, w.Counter(NationSystem.WinsKey(liberator.Id, "vashti")));                             // and it counts toward whose triumph it will be
-        Assert.Contains(w.History, l => l.Text.Contains("frees") && l.Text.Contains("again"));
+        Assert.Contains(w.History, l => l.Text.Contains("freed") && l.Text.Contains("again"));
         // a world of their own taken is the taker's, in a war they began (in one the Senate voted, another house sacks it and goes home: tests/WhoseWarTests.cs)
         n.BeganIt = true; var camp = w.Holding("long_grass_camp")!; ClearOrbit(w, "the_long_grass"); foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == Hid).ToList()) f.SystemId = "khal_orda";
         Post(w, "strike", liberator.Id, "the_long_grass", 4); Take(w, fs, camp);
@@ -116,7 +116,7 @@ public class KhanateTests
         Host(w).SystemId = "the_veil"; Post(w, "a", two[0].Id, "the_veil", 3); Post(w, "b", two[1].Id, "the_veil", 5);
         fs.ResolveBattles(w, new Fixed(0.5));
         Assert.Single(fs.LastBattles); Assert.Equal(1, w.Counter(NationSystem.MapBattlesCounter));           // one battle, not one for each house
-        Assert.Contains(w.History, l => l.Text.Contains("stand together behind " + two[1].Name));             // led by the stronger
+        Assert.Contains(w.History, l => l.Text.Contains("stood together behind " + two[1].Name));             // led by the stronger
         // a battle won counts by the hulls of theirs beaten, 2 to 4; a squadron swatted, one (the playtest of 2026-12, D11)
         var rec = w.Battles.Last();
         if (rec.WinnerId != n.HouseId) { Assert.Equal(NationSystem.BeatenPoints(rec.LostBy(n.HouseId)), n.ScoreReach); Assert.Equal(0, n.ScoreNation); Assert.InRange(n.ScoreReach, NationSystem.ScorePerBattle, WarLedger.BattleMost); }
@@ -151,7 +151,7 @@ public class KhanateTests
         great.OwnerId = mine.Id; great.FormerOwnerId = Hid; Post(w, "garrison", mine.Id, "khal_orda", 3); Guard(w).SystemId = "tul_aimag";
         w.Turn++; ns.Tick(w);
         Assert.False(n.AtWar); Assert.True(n.Subdued(w.Turn)); Assert.Equal("tul_aimag", n.CapitalSystemId); Assert.Equal(mine.Id, great.OwnerId);
-        Assert.Contains(w.History, l => l.Text.Contains("sits at"));
+        Assert.Contains(w.History, l => l.Text.Contains("sat at"));
     }
 
     [Fact]

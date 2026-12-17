@@ -303,10 +303,10 @@ public sealed partial class FleetSystem
                 string at = w.Galaxy!.System(f.SystemId)?.Name ?? f.SystemId, bound = w.Galaxy.System(f.DestinationId)?.Name ?? f.DestinationId;
                 f.DestinationId = ""; f.Route.Clear(); f.Waypoints.Clear(); f.Months = 0; f.Eta = 0; f.Voyage = 0; f.From = ""; f.Orders = ""; f.CameMonth = m;
                 f.ArrivedTurn = w.Turn;
-                string text = $"{f.Name} of {w.House(f.OwnerId)?.Name ?? f.OwnerId}, bound for {bound}, is stopped at {at} in the {Season(m)} by {by.Name} of {w.House(by.OwnerId)?.Name ?? by.OwnerId}, which holds the system. They must fight.";
+                string text = $"{f.Name} of {w.House(f.OwnerId)?.Name ?? f.OwnerId}, bound for {bound}, was stopped at {at} in the {Season(m)} by {by.Name} of {w.House(by.OwnerId)?.Name ?? by.OwnerId}, which held the system. They had to fight.";
                 w.Log(text);
                 var mine = w.Protagonist?.HouseId;
-                if (mine != null && (f.OwnerId == mine || by.OwnerId == mine)) w.Tell(f.OwnerId == mine ? "warn" : "good", text, "galaxy:" + f.SystemId, f.OwnerId == mine ? by.OwnerId : f.OwnerId);
+                if (mine != null && (f.OwnerId == mine || by.OwnerId == mine)) w.Tell(f.OwnerId == mine ? "warn" : "good", $"{f.Name} of {w.House(f.OwnerId)?.Name ?? f.OwnerId}, bound for {bound}, is stopped at {at} in the {Season(m)} by {by.Name} of {w.House(by.OwnerId)?.Name ?? by.OwnerId}, which holds the system. They must fight.", "galaxy:" + f.SystemId, f.OwnerId == mine ? by.OwnerId : f.OwnerId);
                 w.WorldCounters[InterceptedCounter] = w.Counter(InterceptedCounter) + 1;
             }
         }
@@ -322,7 +322,7 @@ public sealed partial class FleetSystem
     private static void EndPatrol(World w, Fleet f, string why)
     {
         f.Patrol = ""; f.PatrolWait = 0;
-        w.Log($"{f.Name} gives up its patrol: {why}.");
+        w.Log($"{f.Name} gave up its patrol: {why}.");
     }
 
     /// <summary>The system a fleet's "return home" sails for: its house's seat, or the nearest world of its house.</summary>
@@ -355,32 +355,32 @@ public sealed partial class FleetSystem
     {
         if (f.Moving || f.IsAway || f.Then.Length == 0) return;
         string then = f.Then; f.Then = ""; string here = w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId;
-        if (then == "hold") { f.Orders = "hold"; w.Log($"{f.Name} comes to {here} and holds it, as ordered."); return; }
+        if (then == "hold") { f.Orders = "hold"; w.Log($"{f.Name} came to {here} and held it, as ordered."); return; }
         if (then == "home")
         {
             var home = HomeOf(w, f);
-            if (home != null && home != f.SystemId && SetCourse(w, f, home, _rules, "home")) w.Log($"{f.Name} comes to {here} and turns for home, {w.Galaxy?.System(home)?.Name ?? home}.");
+            if (home != null && home != f.SystemId && SetCourse(w, f, home, _rules, "home")) w.Log($"{f.Name} came to {here} and turned for home, {w.Galaxy?.System(home)?.Name ?? home}.");
             return;
         }
         if (then.StartsWith("patrol:", StringComparison.Ordinal))
         {
             string other = then["patrol:".Length..];
-            if (other == f.SystemId || w.Galaxy == null || w.Galaxy.Hops(f.SystemId, other) <= 0) { w.Log($"{f.Name} comes to {here}: no lane runs on to begin its patrol, and it lies there."); return; }
+            if (other == f.SystemId || w.Galaxy == null || w.Galaxy.Hops(f.SystemId, other) <= 0) { w.Log($"{f.Name} came to {here}: no lane ran on to begin its patrol, and it lay there."); return; }
             f.Patrol = f.SystemId + "|" + other; f.PatrolWait = PatrolHold; f.Orders = "hold";
-            w.Log($"{f.Name} comes to {here} and begins its patrol between {here} and {w.Galaxy.System(other)?.Name ?? other}.");
+            w.Log($"{f.Name} came to {here} and began its patrol between {here} and {w.Galaxy.System(other)?.Name ?? other}.");
             return;
         }
         if (then.StartsWith("intercept:", StringComparison.Ordinal))
         {
             string id = then["intercept:".Length..];
-            if (!w.Fleets.TryGetValue(id, out var target) || target.IsAway || !w.AtWar(target.OwnerId, f.OwnerId)) { f.Orders = "hold"; w.Log($"{f.Name} comes to {here}: the fleet it was to meet is gone, and it holds there."); return; }
+            if (!w.Fleets.TryGetValue(id, out var target) || target.IsAway || !w.AtWar(target.OwnerId, f.OwnerId)) { f.Orders = "hold"; w.Log($"{f.Name} came to {here}: the fleet it was to meet was gone, and it held there."); return; }
             if (target.Moving && MeetingWith(w, _rules, f, target) is { } meet)
             {
                 if (meet.SystemId == f.SystemId) f.Orders = "hold"; else SetCourse(w, f, meet.SystemId, _rules, "intercept:" + target.Id);
-                w.Log($"{f.Name} comes to {here} and sails on to meet {target.Name} at {meet.Name}.");
+                w.Log($"{f.Name} came to {here} and sailed on to meet {target.Name} at {meet.Name}.");
             }
-            else if (!target.Moving && target.SystemId != f.SystemId && SetCourse(w, f, target.SystemId, _rules, "intercept:" + target.Id)) w.Log($"{f.Name} comes to {here} and sails on for {target.Name}, which lies at {w.Galaxy?.System(target.SystemId)?.Name ?? target.SystemId}.");
-            else { f.Orders = "hold"; w.Log($"{f.Name} comes to {here}: {target.Name} cannot be caught from there, and it holds."); }
+            else if (!target.Moving && target.SystemId != f.SystemId && SetCourse(w, f, target.SystemId, _rules, "intercept:" + target.Id)) w.Log($"{f.Name} came to {here} and sailed on for {target.Name}, which lay at {w.Galaxy?.System(target.SystemId)?.Name ?? target.SystemId}.");
+            else { f.Orders = "hold"; w.Log($"{f.Name} came to {here}: {target.Name} could not be caught from there, and it held."); }
         }
     }
 

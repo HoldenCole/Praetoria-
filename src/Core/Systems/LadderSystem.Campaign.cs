@@ -66,7 +66,7 @@ public static partial class LadderSystem
         fund.RungId = cd.RungId; fund.Size = size; fund.Spent = CampaignCost(size); fund.Votes = CampaignVotes(size);
         if (who.Id != head.Id) { RegardBook.Move(w, who.Id, head.Id, CampaignRegard * (SizeRank(size) - was), RegardBook.Ladder); }
         bool recorded = SenateActs.CanvassRecorded(w, size); if (recorded) BoughtVotes(w, who, house.Id, cd.RungId);
-        w.Log($"{head.Name} puts {Money.Credits(cost)} of the house's behind {(who.Id == head.Id ? Pronoun.His(head) + " own canvass" : who.Name + "'s canvass")} for {office}: {CampaignName(size)}{(recorded ? ", and one that will be talked of" : "")}.");
+        w.Log($"{head.Name} put {Money.Credits(cost)} of the house's behind {(who.Id == head.Id ? Pronoun.His(head) + " own canvass" : who.Name + "'s canvass")} for {office}: {CampaignName(size)}{(recorded ? ", and one that would be talked of" : "")}.");
         return fund;
     }
     /// <summary>Coin spent on the voters at the consuls' count under a law that forbids it: written down against the head of the house that
@@ -127,7 +127,7 @@ public static partial class LadderSystem
                 break;   // one canvass to a house
             }
         }
-        if (said.Count > 0) w.Log($"Coin is spent on the coming election: {string.Join("; ", said)}.");
+        if (said.Count > 0) w.Log($"Coin was spent on the coming election: {string.Join("; ", said)}.");
         // told once a rung, every house that backs somebody against the house's own in one line (round 4, the veteran, R15: ten lines in
         // a row of "House X has put 500 credits behind Y, who will stand for praetor against your house", a son-in-law among them)
         foreach (var g in against.GroupBy(x => x.rung.Id))

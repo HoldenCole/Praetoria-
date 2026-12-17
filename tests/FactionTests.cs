@@ -112,7 +112,7 @@ public class FactionTests
         Assert.Equal("#C9D1DC", f.Accent);                                                            // the fifth colour: silver, for a founded party
         f.Members.Remove("drake"); f.Members.Remove("sato");
         w.Turn++; senate.Tick(w);
-        Assert.Empty(w.Factions); Assert.Contains(w.History, h => h.Text.Contains("is no more"));
+        Assert.Empty(w.Factions); Assert.Contains(w.History, h => h.Text.Contains("was no more"));
         FactionSystem.Seed(w, Content.Parties, id => senate.Weight(w, id));
         var sword = w.Factions.First(x => x.PartyId == "sword"); foreach (var m in sword.Members.ToList()) { sword.Members.Remove(m); FactionSystem.Of(w, m)?.Members.Remove(m); w.Factions.First(x => x.PartyId == "populares").Members.Add(m); }
         w.Turn++; senate.Tick(w);
@@ -121,7 +121,7 @@ public class FactionTests
         var mover = w.Factions.First(x => x.PartyId == "populares").Members.First(m => m != "vega");
         PolicySystem.Enact(w, Content.Policies, mover, "levies", "conscription"); PolicySystem.Enact(w, Content.Policies, mover, "household_guard", "doubled"); PolicySystem.Enact(w, Content.Policies, mover, "march_law", "martial_law");
         while (w.Turn % FactionSystem.SwitchEvery != 0) w.Turn++;
-        if (w.Factions.First(x => x.PartyId == "populares").Members.Count > 2) { senate.Tick(w); Assert.Equal("sword", FactionSystem.Of(w, mover)!.PartyId); Assert.Contains(w.History, h => h.Text.Contains("crosses the floor")); }
+        if (w.Factions.First(x => x.PartyId == "populares").Members.Count > 2) { senate.Tick(w); Assert.Equal("sword", FactionSystem.Of(w, mover)!.PartyId); Assert.Contains(w.History, h => h.Text.Contains("crossed the floor")); }
         var back = SaveSystem.Deserialize(SaveSystem.Serialize(w));
         Assert.Equal(w.Factions.Count, back.Factions.Count); Assert.Equal("sword", back.Factions.First(x => x.Id == "sword").PartyId); Assert.Equal("common_levy", back.Factions.First(x => x.Id == "sword").Laws["levy_of_the_reach"]);
     }

@@ -133,8 +133,10 @@ public static class Shipyard
     public static IReadOnlyList<string> ThisYear(World w, House house)
     {
         var names = w.Fleets.Values.Where(f => f.OwnerId == house.Id).Select(f => f.Name).Distinct().ToList();
-        bool Ours(string t) => t.StartsWith(house.Name + " lays down ", StringComparison.Ordinal)
-            || names.Any(n => t.StartsWith(n + " takes on ", StringComparison.Ordinal) || t.StartsWith(n + " is refitted at ", StringComparison.Ordinal));
+        // the chronicle in the past ("laid down", "took on", "was refitted"), or an old save's in the present
+        bool Ours(string t) => t.StartsWith(house.Name + " laid down ", StringComparison.Ordinal) || t.StartsWith(house.Name + " lays down ", StringComparison.Ordinal)
+            || names.Any(n => t.StartsWith(n + " took on ", StringComparison.Ordinal) || t.StartsWith(n + " was refitted at ", StringComparison.Ordinal)
+                || t.StartsWith(n + " takes on ", StringComparison.Ordinal) || t.StartsWith(n + " is refitted at ", StringComparison.Ordinal));
         return w.History.Where(e => e.Turn == w.Turn && Ours(e.Text)).Select(e => e.Text).ToList();
     }
 }

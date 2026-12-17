@@ -292,11 +292,11 @@ public sealed class JoinFactionCommand : ICommand
     {
         var w = ctx.World; var actor = w.Char(ActorId)!; var f = w.Factions.First(x => x.Id == _factionId);
         ctx.PoolsOf(ActorId).Spend(new Dictionary<string, int> { [Pool.Influence] = FactionSystem.JoinInfluence });
-        if (FactionSystem.Of(w, actor.HouseId) is { } old) { if (old.LeaderHouseId != actor.HouseId) FactionSystem.Walked(w, actor.HouseId, old); old.Members.Remove(actor.HouseId); w.Log($"{w.House(actor.HouseId)?.Name} crosses the floor from {old.Name}."); }
+        if (FactionSystem.Of(w, actor.HouseId) is { } old) { if (old.LeaderHouseId != actor.HouseId) FactionSystem.Walked(w, actor.HouseId, old); old.Members.Remove(actor.HouseId); w.Log($"{w.House(actor.HouseId)?.Name} crossed the floor from {old.Name}."); }
         f.Members.Add(actor.HouseId);
         if (FactionSystem.Affinity(w, actor.HouseId, f.LeaderHouseId) < FactionSystem.FormThreshold) w.WorldCounters[FactionSystem.AffinityKey(actor.HouseId, f.LeaderHouseId)] = FactionSystem.FormThreshold;
         w.WorldFlags.Add("faction_joined");
-        w.Log($"{w.House(actor.HouseId)?.Name} takes its seat with {f.Name}.");
+        w.Log($"{w.House(actor.HouseId)?.Name} took its seat with {f.Name}.");
     }
 }
 
@@ -317,7 +317,7 @@ public sealed class LeaveFactionCommand : ICommand
         var w = ctx.World; var actor = w.Char(ActorId)!; var f = FactionSystem.Of(w, actor.HouseId)!;
         if (f.LeaderHouseId != actor.HouseId) FactionSystem.Walked(w, actor.HouseId, f);
         f.Members.Remove(actor.HouseId);
-        w.Log($"{w.House(actor.HouseId)?.Name} leaves {f.Name}.");
+        w.Log($"{w.House(actor.HouseId)?.Name} left {f.Name}.");
     }
 }
 
@@ -402,7 +402,7 @@ public sealed class StandForConsulCommand : ICommand
         ctx.PoolsOf(ActorId).Spend(new Dictionary<string, int> { [Pool.Influence] = ElectionSystem.StandInfluence });
         w.WorldFlags.Add(ElectionSystem.StandFlag(actor.HouseId));
         var who = OfficeSystem.Candidate(w, ElectionSystem.ConsulOffices(_offices).First(), actor.HouseId); ElectionWatches.Named(w, actor.HouseId, who?.Id);
-        w.Log($"{w.House(actor.HouseId)?.Name} declares for the consulship{(who != null && who.Id != actor.Id ? $", in the person of {who.Name}" : "")}; the election is in {Counted.Years(ElectionSystem.NextIn(w))}.");
+        w.Log($"{w.House(actor.HouseId)?.Name} declared for the consulship{(who != null && who.Id != actor.Id ? $", in the person of {who.Name}" : "")}; the election was in {Counted.Years(ElectionSystem.NextIn(w))}.");
     }
 }
 
@@ -436,7 +436,7 @@ public sealed class VetoCommand : ICommand
         var w = ctx.World; var actor = w.Char(ActorId)!; var m = w.Motions.First(x => x.Id == _motionId);
         ConsulSystem.Vetoed(w, m, actor);   // the mover's head thinks the less of the consul who struck it (D-01)
         ElectionSystem.Veto(w, _offices, actor.HouseId, m, _senate);
-        w.Log($"{w.House(actor.HouseId)?.Name}, as consul, vetoes: {_senate.Describe(w, m)}");
+        w.Log($"{w.House(actor.HouseId)?.Name}, as consul, vetoed: {_senate.Describe(w, m)}");
     }
 }
 

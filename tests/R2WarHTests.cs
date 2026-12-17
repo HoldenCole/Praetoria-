@@ -222,7 +222,7 @@ public class R2WarHTests
         w.Turn = 6; Assert.True(FleetSystem.Losing(w, war, "corwin")); Assert.False(FleetSystem.Losing(w, war, "aurelian"));
         Assert.Equal(1, fs.EndLostWars(w));
         Assert.DoesNotContain(w.Wars, x => x.Between("aurelian", "corwin"));
-        Assert.Contains(w.History, x => x.Text.StartsWith("House Corwin sues House Aurelian for peace in the war's second year, 4 behind in its score"));
+        Assert.Contains(w.History, x => x.Text.StartsWith("House Corwin sued House Aurelian for peace in the war's second year, 4 behind in its score"));
     }
 
     // ---------------- H-11: the tally point by point ----------------
@@ -288,8 +288,9 @@ public class R2WarHTests
         var promised = NationSystem.LossTerms(w, n, d);
         NationSystem.ChairSay(w, Content.Nations, "vashti", mine.Id, "peace");
         Assert.False(n.AtWar);
-        var line = w.History.Last(h => h.Text.StartsWith($"The war with {Counted.Mid(d.Name)} is lost:")).Text;
-        Assert.Contains(char.ToUpperInvariant(promised.Says[0]) + promised.Says[1..], line);   // what is paid is what was promised
+        var line = w.History.Last(h => h.Text.StartsWith($"The war with {Counted.Mid(d.Name)} was lost:")).Text;
+        string paid = promised.Says.Replace("the Reach pays it tribute", "the Reach paid it tribute").Replace(" buys peace for ", " bought peace for ").Replace("and they keep what they hold", "and they kept what they held");
+        Assert.Contains(char.ToUpperInvariant(paid[0]) + paid[1..], line);   // what is paid is what was promised
         Assert.Equal(1, NationSystem.YearMoreCost);
         string box = Razor("ChairPeaceBox.razor"); Assert.Contains("The chair would buy peace.", box); Assert.Contains("Speak against it", box); Assert.Contains("Accept it", box);
         Assert.Contains("NationSystem.LossTerms", box);

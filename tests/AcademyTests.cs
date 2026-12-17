@@ -93,7 +93,7 @@ public class AcademyTests
         Assert.Equal("law", p.CareerTrack); Assert.Equal(1, p.CareerRank); Assert.Equal(17, p.Age);
         Assert.Equal("Advocate", Content.Careers.RankName(p.CareerTrack, p.CareerRank, w.Era));
         Assert.True(w.HasFlag(AcademySystem.GraduatedFlag)); Assert.InRange(w.Academy.Place, 1, w.Academy.Of); Assert.Equal(w.Academy.Place, w.Counter("academy_place"));
-        Assert.Contains(w.History, h => h.Text.Contains("passes out of The Academy of the Reach"));
+        Assert.Contains(w.History, h => h.Text.Contains("passed out of The Academy of the Reach"));
     }
 
     [Fact]

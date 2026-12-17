@@ -148,7 +148,7 @@ public static class TutorialSystem
             // the chronicle's line names the band and the house it preys on, so it stands under Your house, where the coach's chronicle
             // step sends the player to find it (docs/TUTORIAL.md)
             string prey = w.House(w.Protagonist?.HouseId ?? "")?.Name is { Length: > 0 } hn ? "by the worlds of " + hn : "by the worlds of the Reach";
-            w.Log($"{band.Name} came into the lanes at {at.Name}, {prey}: a single hull, and someone is making a living off it.");
+            w.Log($"{band.Name} came into the lanes at {at.Name}, {prey}: a single hull, and someone was making a living off it.");
         }
         if (t.Motion.Length == 0 && cat.MotionKind.Length > 0 && w.House(cat.MotionBy) != null && w.Protagonist?.HouseId != cat.MotionBy)
             t.Motion = senate.Add(w, cat.MotionBy, cat.MotionKind, cat.MotionTarget).Id;

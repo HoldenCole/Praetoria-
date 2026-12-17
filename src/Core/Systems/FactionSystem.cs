@@ -213,10 +213,10 @@ public static class FactionSystem
         if (won)
         {
             f.LeaderHouseId = mine.Id; w.WorldCounters[LedByContestCounter] = w.Counter(LedByContestCounter) + 1; if (mine.Id == w.Protagonist?.HouseId) w.WorldFlags.Add("faction_leader");
-            w.Log($"{f.Name} is asked to choose, and chooses {mine.Name} over {leader.Name}: {Counted.Seats(c.mine)} to {c.leaders}.");
+            w.Log($"{f.Name} was asked to choose, and chose {mine.Name} over {leader.Name}: {Counted.Seats(c.mine)} to {c.leaders}.");
             if (mine.Id == w.Protagonist?.HouseId) Presentation.YearMoments.NoteBenchWon(w, f, leader.Id, c.mine, c.leaders);   // a card of the year (round 2, B-17)
         }
-        else w.Log($"{mine.Name} asks {Counted.Mid(f.Name)} to choose between it and {leader.Name}, and the bench keeps {leader.Name}: {Counted.Seats(c.leaders)} to {c.mine}.");
+        else w.Log($"{mine.Name} asked {Counted.Mid(f.Name)} to choose between it and {leader.Name}, and the bench kept {leader.Name}: {Counted.Seats(c.leaders)} to {c.mine}.");
         return won;
     }
 
@@ -231,7 +231,7 @@ public static class FactionSystem
             {
                 var next = f.Members.OrderByDescending(weight).ThenBy(h => h, StringComparer.Ordinal).FirstOrDefault();
                 string was = f.LeaderHouseId;
-                if (next != null) { f.LeaderHouseId = next; w.Log($"{w.House(next)?.Name} takes the lead of {Counted.Mid(f.Name)}."); if (next == mine) Presentation.YearMoments.NoteBenchWon(w, f, w.Houses.ContainsKey(was) ? was : "", 0, 0); }
+                if (next != null) { f.LeaderHouseId = next; w.Log($"{w.House(next)?.Name} took the lead of {Counted.Mid(f.Name)}."); if (next == mine) Presentation.YearMoments.NoteBenchWon(w, f, w.Houses.ContainsKey(was) ? was : "", 0, 0); }
             }
             // a ruined house (no world, no province, no hull) does not keep the lead of a bench that has a member of substance: the
             // weightiest such member takes it at the count (persona playtest, round 1, C-25: "Thalen, with no world and no fleet, still
@@ -240,24 +240,24 @@ public static class FactionSystem
             {
                 string fallen = w.House(f.LeaderHouseId)?.Name ?? f.LeaderHouseId; f.LeaderHouseId = heir;
                 w.WorldCounters["bench_lead_lost:" + f.Id] = w.Turn;   // a record on the world for the year in brief
-                w.Log($"{fallen} has no world and no fleet left, and {Counted.Mid(f.Name)} will not be led by it: {w.House(heir)?.Name} takes the lead.");
+                w.Log($"{fallen} had no world and no fleet left, and {Counted.Mid(f.Name)} would not be led by it: {w.House(heir)?.Name} took the lead.");
                 if (mine != null && (heir == mine)) { w.WorldFlags.Add("faction_leader"); Presentation.YearMoments.NoteBenchWon(w, f, w.Houses.Values.FirstOrDefault(x => x.Name == fallen)?.Id ?? "", 0, 0); }
             }
             if (f.PartyId.Length == 0 && f.Members.Count < 2)
             {
-                w.Factions.Remove(f); w.Log($"{f.Name} is no more; its last benches sit apart.");
+                w.Factions.Remove(f); w.Log($"{f.Name} was no more; its last benches sat apart.");
                 if (f.Members.Contains(mine ?? "")) w.WorldFlags.Add("faction_dissolved");
             }
         }
         // 2. a house with no party takes its seat with the one its laws fit (the player chooses for themselves), one a turn
         var free = w.Houses.Values.Where(h => h.Id != mine && !World.Outsider(h.Id) && Of(w, h.Id) == null).OrderBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
-        if (free != null && Best(w, free.Id) is { } fit) { fit.Members.Add(free.Id); w.Log($"{free.Name} takes its seat with {fit.Name}."); }
+        if (free != null && Best(w, free.Id) is { } fit) { fit.Members.Add(free.Id); w.Log($"{free.Name} took its seat with {fit.Name}."); }
         // 3. every tenth turn one house whose laws have drifted crosses the floor to the party that fits them better
         if (w.Turn > 0 && w.Turn % SwitchEvery == 0)
         {
             var mover = w.Houses.Values.Where(h => h.Id != mine && !World.Outsider(h.Id) && Of(w, h.Id) is { PartyId.Length: > 0 } cur && Best(w, h.Id) is { } best && best != cur && Fit(w, h.Id, best) >= Fit(w, h.Id, cur) + SwitchMargin * 4 && cur.Members.Count > 2)
                 .OrderByDescending(h => Fit(w, h.Id, Best(w, h.Id)!) - Fit(w, h.Id, Of(w, h.Id)!)).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
-            if (mover != null) { var cur = Of(w, mover.Id)!; var best = Best(w, mover.Id)!; cur.Members.Remove(mover.Id); best.Members.Add(mover.Id); w.Log($"{mover.Name} crosses the floor from {cur.Name} to {best.Name}."); if (cur.LeaderHouseId == mover.Id) cur.LeaderHouseId = cur.Members.OrderByDescending(weight).ThenBy(h => h, StringComparer.Ordinal).FirstOrDefault() ?? ""; }
+            if (mover != null) { var cur = Of(w, mover.Id)!; var best = Best(w, mover.Id)!; cur.Members.Remove(mover.Id); best.Members.Add(mover.Id); w.Log($"{mover.Name} crossed the floor from {cur.Name} to {best.Name}."); if (cur.LeaderHouseId == mover.Id) cur.LeaderHouseId = cur.Members.OrderByDescending(weight).ThenBy(h => h, StringComparer.Ordinal).FirstOrDefault() ?? ""; }
         }
         // 4. flags
         foreach (var fl in new[] { "in_faction", "faction_leader" }) w.WorldFlags.Remove(fl);   // faction_against_me is the Senate's, written with the docket once the session's motions are moved (SenateSystem.WriteFlags)
@@ -279,7 +279,7 @@ public static class FactionSystem
         f.Name = NameFor(w, f);
         w.Factions.Add(f);
         if (f.Members.Contains(mine ?? "")) w.WorldFlags.Add("faction_formed");
-        w.Log($"{f.Name} takes shape in the Senate around {w.House(leaderId)?.Name}: {string.Join(", ", f.Members.Where(m => m != leaderId).Select(m => w.House(m)?.Name ?? m))} sit with it.");
+        w.Log($"{f.Name} took shape in the Senate around {w.House(leaderId)?.Name}: {string.Join(", ", f.Members.Where(m => m != leaderId).Select(m => w.House(m)?.Name ?? m))} sat with it.");
         return f;
     }
 

@@ -114,7 +114,7 @@ public class Version05Tests
         Assert.Contains(DynastySystem.BrokenFlag, self.Flags);
         Assert.Equal(DynastySystem.StressAfterBreak, self.Stress);
         Assert.Equal(1, w.Counter("breakdowns"));
-        Assert.Contains(w.History, h => h.Text.Contains("breaks under the strain"));
+        Assert.Contains(w.History, h => h.Text.Contains("broke under the strain"));
     }
 
     [Fact]

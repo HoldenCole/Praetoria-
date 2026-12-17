@@ -88,8 +88,8 @@ public sealed class StandingOrderCommand : ICommand
     public void Execute(CommandContext ctx)
     {
         var w = ctx.World; string h = HouseOf(w)!; StandingOrders.Set(w, _trade.Market, h, _good, _sell, _units, _forBuilds);
-        w.Log(_units <= 0 ? $"{w.House(h)!.Name} stops its standing order for {Resource.Label(_good)} on the Exchange."
-            : _forBuilds ? $"{w.House(h)!.Name} orders the Exchange to buy what its building sites want of {Resource.Label(_good)}, up to {_units} a year."
-            : $"{w.House(h)!.Name} orders the Exchange to {(_sell ? "sell" : "buy")} {_units} {Resource.Label(_good)} for it every year.");
+        w.Log(_units <= 0 ? $"{w.House(h)!.Name} stopped its standing order for {Resource.Label(_good)} on the Exchange."
+            : _forBuilds ? $"{w.House(h)!.Name} ordered the Exchange to buy what its building sites wanted of {Resource.Label(_good)}, up to {_units} a year."
+            : $"{w.House(h)!.Name} ordered the Exchange to {(_sell ? "sell" : "buy")} {_units} {Resource.Label(_good)} for it every year.");
     }
 }

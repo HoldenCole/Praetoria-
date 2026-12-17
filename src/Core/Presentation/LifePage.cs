@@ -74,8 +74,13 @@ public static class LifePage
         if (p.Life != null)
             foreach (var d in p.Life.Deeds.Where(d => d.Kind == "office" && d.Text.StartsWith("Elected ", StringComparison.Ordinal)))
             { string o = Cap(d.Text[8..].TrimEnd('.')); if (!offices.Any(x => string.Equals(x, o, StringComparison.OrdinalIgnoreCase))) offices.Add(o); }
-        foreach (var h in w.History.Where(h => h.Text.StartsWith(p.Name + " is commissioned ", StringComparison.Ordinal)))
-        { string o = h.Text[(p.Name.Length + 16)..].TrimEnd('.'); if (!offices.Contains(o)) offices.Add(o); }
+        foreach (var h in w.History)
+        {
+            // the chronicle in the past ("was commissioned"), or an old save's in the present
+            string? at = new[] { " was commissioned ", " is commissioned " }.FirstOrDefault(x => h.Text.StartsWith(p.Name + x, StringComparison.Ordinal));
+            if (at == null) continue;
+            string o = h.Text[(p.Name.Length + at.Length)..].TrimEnd('.'); if (!offices.Contains(o)) offices.Add(o);
+        }
         var heldList = offices.Select((o, i) => i == 0 ? Cap(Counted.Lower(o)) : Counted.Lower(o)).ToList();
         string officesText = (heldList.Count > 0 ? And(heldList) : "No office of the Reach") + (rose.Length > 0 ? "; " + rose : "");
         rows.Add(new Row(Offices, "Offices", Stop(officesText), Array.Empty<string>()));

@@ -71,7 +71,7 @@ public sealed class AddBondEffect : IEffect
             foreach (var (who, other) in new[] { (f, t), (t, f) })
                 if (w.Relationships.FirstOrDefault(r => r.FromId == who && r.ToId != other && r.Bond == BondType.Marriage && w.Char(r.ToId) is { Alive: true }) is { } wed)
                 {
-                    string line = $"{w.Char(who)?.Name} is married to {w.Char(wed.ToId)?.Name} already: the match with {w.Char(other)?.Name} comes to nothing.";
+                    string line = $"{w.Char(who)?.Name} was married to {w.Char(wed.ToId)?.Name} already: the match with {w.Char(other)?.Name} came to nothing.";
                     w.Log(line); if (who == w.ProtagonistId || other == w.ProtagonistId) w.Tell("warn", line, "dynasty:marriages");
                     return;
                 }
@@ -232,7 +232,7 @@ public sealed class ReturnTheftEffect : IEffect
         if (sum <= 0) return;
         house.Treasury.Credits += sum;
         Presentation.TurnStages.Note(ctx.World, house, $"What {c.Name} kept of the accounts, returned", sum);
-        ctx.World.Log($"{c.Name} returns the {Money.Credits(sum)} {Pronoun.He(c)} kept of the accounts of {house.Name}.");
+        ctx.World.Log($"{c.Name} returned the {Money.Credits(sum)} {Pronoun.He(c)} kept of the accounts of {house.Name}.");
     }
 }
 
@@ -387,7 +387,7 @@ public sealed class JoinBlocEffect : IEffect
         var house = self != null ? ctx.World.House(self.HouseId) : null;
         if (house == null) return;
         house.Bloc = Bloc;
-        ctx.World.Log($"{house.Name} declares for the {Bloc}.");
+        ctx.World.Log($"{house.Name} declared for the {Bloc}.");
     }
 }
 

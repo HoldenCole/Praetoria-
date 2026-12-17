@@ -190,13 +190,13 @@ public static class ElectionSystem
         if (toId.Length == 0)
         {
             if (now == null) return; w.WorldFlags.Remove(PledgePrefix + by.Id + ">" + now); Think(w, now, by.Id, -UnpledgeRegard);
-            w.Log($"{by.Name} takes back the seats it had pledged to {w.House(now)?.Name}."); return;
+            w.Log($"{by.Name} took back the seats it had pledged to {w.House(now)?.Name}."); return;
         }
         string? own = BenchNominee(w, offices, weight, by.Id);
         w.WorldFlags.Add(PledgePrefix + by.Id + ">" + toId); Think(w, toId, by.Id, PledgeRegard);
         if (own != null && own != toId) Think(w, own, by.Id, -BenchSlight);
         w.WorldCounters["consul_pledges"] = w.Counter("consul_pledges") + 1;
-        w.Log($"{by.Name} pledges its seats to {w.House(toId)?.Name} for the consulship.");
+        w.Log($"{by.Name} pledged its seats to {w.House(toId)?.Name} for the consulship.");
     }
 
     /// <summary>Who stands for each nominee house at the count: the one <see cref="OfficeSystem.Candidate"/> would seat.</summary>
@@ -305,7 +305,7 @@ public static class ElectionSystem
         foreach (var f in w.WorldFlags.Where(f => f.StartsWith("stands_for_consul:") || f.StartsWith(OfficeSystem.SuffectPrefix, StringComparison.Ordinal)).ToList()) w.WorldFlags.Remove(f);   // a chair a suffect was owed is filled by the count
         OrderSystem.SweepCanvass(w);
         w.WorldCounters["elections"] = w.Counter("elections") + 1; w.WorldFlags.Add("election_held"); w.WorldCounters["mark:election_held"] = w.Turn;   // marked, so the year's reports of it come in its year (docs/events/votes.md)
-        w.Log($"The Senate elects its consuls: {string.Join(", ", winners.Select((kv, i) => $"{w.House(kv.Key)?.Name ?? kv.Key} ({kv.Value}) as {consuls[Math.Min(i, consuls.Count - 1)].Name}"))}.{(nominees.Count > winners.Count ? " Also standing: " + string.Join(", ", tally.Where(kv => winners.All(x => x.Key != kv.Key)).OrderByDescending(kv => kv.Value).Select(kv => $"{w.House(kv.Key)?.Name ?? kv.Key} ({kv.Value})")) + "." : "")}");
+        w.Log($"The Senate elected its consuls: {string.Join(", ", winners.Select((kv, i) => $"{w.House(kv.Key)?.Name ?? kv.Key} ({kv.Value}) as {consuls[Math.Min(i, consuls.Count - 1)].Name}"))}.{(nominees.Count > winners.Count ? " Also standing: " + string.Join(", ", tally.Where(kv => winners.All(x => x.Key != kv.Key)).OrderByDescending(kv => kv.Value).Select(kv => $"{w.House(kv.Key)?.Name ?? kv.Key} ({kv.Value})")) + "." : "")}");
     }
 
     // ---------------- the suffect consul (persona playtest, round 2, D-02) ----------------
@@ -327,7 +327,7 @@ public static class ElectionSystem
         var mine = w.Protagonist?.HouseId;
         var sitting = ConsulOffices(offices).Select(d => OfficeSystem.HolderHouse(w, d.Id)).Where(x => x != null).ToHashSet();
         var nominees = Nominees(w, offices, weight).Where(n => !sitting.Contains(n.houseId)).ToList();
-        if (nominees.Count == 0) { w.Log("No house could stand to be suffect consul, and the chair stays empty for another year."); return; }
+        if (nominees.Count == 0) { w.Log("No house could stand to be suffect consul, and the chair stayed empty for another year."); return; }
         var tally = Tally(w, offices, weight, nominees);
         var winners = tally.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).Take(chairs.Count).ToList();
         w.ConsulCounts.RemoveAll(c => c.Suffect);
@@ -349,7 +349,7 @@ public static class ElectionSystem
             said.Add($"{who.Name} of {w.House(winners[i].Key)?.Name} as {def.Name}, with {Counted.Figure(winners[i].Value)}");
             if (winners[i].Key == mine) w.Tell("good", $"The Senate elects {(who.Id == w.ProtagonistId ? "you" : who.Name)} suffect {def.Name}, with {Counted.Of(winners[i].Value, "vote")}, to sit out the term.", "senate:offices", who.Id);
         }
-        if (said.Count > 0) w.Log($"The Senate elects a suffect consul: {string.Join("; ", said)}.");
+        if (said.Count > 0) w.Log($"The Senate elected a suffect consul: {string.Join("; ", said)}.");
     }
 
     /// <summary>The seats a house pledged to the player's at the player's asking (AskAbove, backing) were never counted for it: the favour
@@ -448,7 +448,7 @@ public static class ElectionSystem
         {
             RegardBook.Move(w, c.Id, mine.Id, -DivisionBroken, RegardBook.Election);
             w.Tell("warn", $"You struck the business of {c.Name}, and the division of the consulship you made with {Pronoun.Him(c)} is broken: {Pronoun.He(c)} {Pronoun.Verb(c, "think", "thinks")} {-DivisionBroken:+0;−0;0} of you, and {Pronoun.Is(c)} free to strike yours.", "senate:chamber", c.HouseId);
-            w.Log($"{c.Name} sees {Pronoun.His(c)} business struck by {Pronoun.His(c)} colleague, and holds the division of the consulship broken.");
+            w.Log($"{c.Name} saw {Pronoun.His(c)} business struck by {Pronoun.His(c)} colleague, and held the division of the consulship broken.");
         }
     }
     /// <summary>The colleague who divided the consulship's business with the player, if they have moved this motion.</summary>
@@ -498,7 +498,7 @@ public static class ElectionSystem
             if (consul != null && consul.Flags.Contains(FriendChar) && due.FirstOrDefault(m => senate.Motions.Def(m.Kind) is { } fd && LadderSystem.Hostile(fd) && m.TargetId == mine) is { } foe)
             {
                 consul.Flags.Remove(FriendChar); Veto(w, offices, h.HouseId, foe, senate);
-                w.Log($"{consul.Name}, as {Counted.Mid(d.Name)}, vetoes: {senate.Describe(w, foe)} A friend in one chair is worth a veto in the other.");
+                w.Log($"{consul.Name}, as {Counted.Mid(d.Name)}, vetoed: {senate.Describe(w, foe)} A friend in one chair was worth a veto in the other.");
                 w.Tell("good", $"{consul.Name}, as {Counted.Mid(d.Name)}, strikes the motion against your house with {Pronoun.His(consul)} veto, as a friend in the chair: {senate.Describe(w, foe)}", "senate:chamber", h.HouseId);
                 continue;
             }
@@ -519,12 +519,12 @@ public static class ElectionSystem
                 if (m.ProposerHouseId == mine && consul != null && consul.Flags.Contains(DividedChar)) continue;   // the player's business, by the division: left alone, and nothing spent
                 if (m.ProposerHouseId == mine && consul != null && consul.Flags.Remove(DinedChar))
                 {
-                    w.Log($"{consul.Name}, as {Counted.Mid(d.Name)}, lets {w.House(mine!)?.Name ?? "your house"}'s motion stand unstruck. {Pronoun.HeCap(consul)} {Pronoun.Verb(consul, "remember", "remembers")} who came to {Pronoun.His(consul)} table.");
+                    w.Log($"{consul.Name}, as {Counted.Mid(d.Name)}, let {w.House(mine!)?.Name ?? "your house"}'s motion stand unstruck. {Pronoun.HeCap(consul)} {Pronoun.Verb(consul, "remember", "remembered")} who came to {Pronoun.His(consul)} table.");
                     w.Tell("good", $"{consul.Name}, as {Counted.Mid(d.Name)}, lets your motion stand that {Pronoun.He(consul)} would have struck with the veto: {senate.Describe(w, m)} {Pronoun.HeCap(consul)} {Pronoun.Verb(consul, "remember", "remembers")} who came to {Pronoun.His(consul)} table.", "senate:chamber", h.HouseId);
                     continue;
                 }
                 Veto(w, offices, h.HouseId, m, senate);
-                w.Log($"{w.House(h.HouseId)?.Name ?? h.HouseId}, as {Counted.Mid(d.Name)}, vetoes: {senate.Describe(w, m)}");
+                w.Log($"{w.House(h.HouseId)?.Name ?? h.HouseId}, as {Counted.Mid(d.Name)}, vetoed: {senate.Describe(w, m)}");
                 // the friend spent the veto on a motion against their own house: the one they kept for the player's is gone, and the player is told
                 if (friend && consul!.Flags.Remove(FriendChar))
                     w.Tell("info", $"{consul.Name}, as {Counted.Mid(d.Name)}, has struck a motion against {Pronoun.His(consul)} own house with {Pronoun.His(consul)} veto: {senate.Describe(w, m)} The veto {Pronoun.He(consul)} would have used for you this term is gone with it.", "senate:chamber", h.HouseId);

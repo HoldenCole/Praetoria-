@@ -488,7 +488,7 @@ public class SystemWorksTests
         for (int t = 0; t < def.BuildTurns + 1 && !SystemWorks.On(w, site.sys.Id, site.body).Any(); t++) { house.Treasury.Credits = 400; house.Treasury.Materials = 400; glory = house.Glory; Year(tc); }
         Assert.Single(SystemWorks.On(w, site.sys.Id, site.body)); Assert.InRange(house.Glory, glory + def.Glory - 1, glory + def.Glory);   // (glory fades a point in some years)
         glory = house.Glory - def.Glory;
-        Assert.Contains(w.History, hst => hst.Text.Contains(def.Name) && hst.Text.Contains("stands"));
+        Assert.Contains(w.History, hst => hst.Text.Contains(def.Name) && hst.Text.Contains("stood"));
         Assert.Equal(1, w.Counter(SystemWorks.WondersCounter));
         int was = house.Glory; Year(tc); Assert.True(house.Glory < was + def.Glory, "given once");   // a battle won in the year may add its point; the work's glory does not come again
         Assert.Equal(1, w.Counter(SystemWorks.WondersCounter));

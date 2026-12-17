@@ -136,6 +136,6 @@ public sealed class SpendCloutCommand : ICommand
             string deed = $"{actor.Name} spent {Price(_kind)} clout on it.";
             foreach (var c in Whose(w, _kind, _targetId, house.Id)) BoughtRegard.Buy(w, _kind, c.Id, actor.Id, deed);
         }
-        w.Log($"{actor.Name} spends {Price(_kind)} clout on {Name(_kind)}{(Target(w) is { Length: > 0 } t ? ": " + t : "")}.");
+        w.Log($"{actor.Name} spent {Price(_kind)} clout on {Name(_kind)}{(Target(w) is { Length: > 0 } t ? ": " + t : "")}.");
     }
 }

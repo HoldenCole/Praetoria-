@@ -1088,7 +1088,7 @@ public class RegisterTests
         for (int y = 1; y < WealthSystem.FavourYears; y++) { w.Turn++; foreach (var h in w.Houses.Values) h.Treasury.Credits = 0; WealthSystem.Tick(w); }
         Assert.True(WealthSystem.FavourOwed(w, theirs.Id, mine.Id)); Assert.True(WealthSystem.FavourOwed(w, mine.Id, theirs.Id));
         w.Turn++; WealthSystem.Tick(w); Assert.False(WealthSystem.FavourOwed(w, theirs.Id, mine.Id)); Assert.False(WealthSystem.FavourOwed(w, mine.Id, theirs.Id)); Assert.Equal(2, w.Counter(WealthSystem.FavoursLapsedKey));
-        Assert.Contains(w.History, h => h.Text.Contains("unspent, and is forgotten")); Assert.Contains(w.History, h => h.Text.Contains("uncalled, and is no longer spoken of"));
+        Assert.Contains(w.History, h => h.Text.Contains("unspent, and was forgotten")); Assert.Contains(w.History, h => h.Text.Contains("uncalled, and was no longer spoken of"));
     }
 
     [Fact]

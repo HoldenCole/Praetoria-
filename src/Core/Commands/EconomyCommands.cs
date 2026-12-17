@@ -83,7 +83,7 @@ public sealed class StakeClaimCommand : ICommand
         var id = $"claim_{house.Id}_{_systemId}";
         w.Holdings[id] = new Holding { Id = id, OwnerId = house.Id, Name = ClaimName(w, house, sys), Specialization = Spec, SystemId = _systemId, Kind = Holding.Claim, GovernorId = actor.Id, Culture = w.Galaxy.CultureOf(_systemId) };
         w.WorldCounters["claims"] = w.Counter("claims") + 1;
-        w.Log($"{house.Name} stakes a mining claim in {Counted.The(sys.Name)} belt.");
+        w.Log($"{house.Name} staked a mining claim in {Counted.The(sys.Name)} belt.");
     }
 
     /// <summary>A claim's name: "Cinder Gate Claim" for the first in a system, and the house's after it for another, so two claims never
@@ -155,7 +155,7 @@ public sealed class FoundBusinessCommand : ICommand
     private void Founded(World w, House house, BusinessDef def, Galaxy.StarSystem sys, int years)
     {
         if (Unlogged) return;
-        w.Log($"{house.Name} founds {Counted.A(def.Name.ToLowerInvariant())} at {sys.Name}, to open {(years <= 1 ? "next year" : "in " + Counted.Years(years))}.");
+        w.Log($"{house.Name} founded {Counted.A(def.Name.ToLowerInvariant())} at {sys.Name}, to open {(years <= 1 ? "next year" : "in " + Counted.Years(years))}.");
     }
 
     /// <summary>The venture opens its doors: it is on the books of the house from this turn. <paramref name="logged"/>: the chronicle
@@ -167,7 +167,7 @@ public sealed class FoundBusinessCommand : ICommand
         var b = new Business { Id = id, Name = $"{house.Name.Replace("House ", "")} {def.Name} of {sys.Name}", OwnerId = house.Id, Kind = def.Id, SystemId = sys.Id, Level = 1, Founded = w.Turn };
         w.Businesses[id] = b;
         w.WorldCounters["ventures_founded"] = w.Counter("ventures_founded") + 1;
-        if (!logged) w.Log($"{house.Name} founds {Counted.A(def.Name.ToLowerInvariant())} at {sys.Name}.");
+        if (!logged) w.Log($"{house.Name} founded {Counted.A(def.Name.ToLowerInvariant())} at {sys.Name}.");
         return b;
     }
 }
@@ -234,14 +234,14 @@ public sealed class TakeLoanCommand : ICommand
             var t = Lending.Lenders(w, house.Id, _ventures).First(x => x.LenderId == _lenderId); int owed = Lending.Owed(w, _amount, t.RatePct, t.LenderId, house.Id);
             house.Treasury.Credits += _amount; house.Debt += owed; house.LenderId = _lenderId; house.LoanInstalment = Lending.Instalment(f, house.Debt);
             w.WorldCounters["loans"] = w.Counter("loans") + 1;
-            w.Log($"{house.Name} borrows {Money.Credits(_amount)} from {t.Lender} at {t.RatePct} in the hundred, and owes {Money.Show(house.Debt)}: {Money.Show(house.LoanInstalment)} a year.");
+            w.Log($"{house.Name} borrowed {Money.Credits(_amount)} from {t.Lender} at {t.RatePct} in the hundred, and owed {Money.Show(house.Debt)}: {Money.Show(house.LoanInstalment)} a year.");
             return;
         }
         var (lent, owes) = SenateActs.StandingLoan(w, f, house.Id);   // the Usury Law, where the Senate has carried one and the house is of the Reach: less is lent, and less is owed for it
         house.Treasury.Credits += lent; house.Debt = owes; house.LoanInstalment = 0; house.LenderId = LenderFor(w, house.Id, _ventures) ?? "";
         w.WorldCounters["loans"] = w.Counter("loans") + 1;
         var lender = house.LenderId.Length > 0 ? w.House(house.LenderId) : null;
-        w.Log($"{house.Name} borrows {Money.Credits(lent)} from {(lender != null ? $"the bank of {lender.Name}" : "the caravaneers' counting-houses")}, owing {Money.Show(owes)}.");
+        w.Log($"{house.Name} borrowed {Money.Credits(lent)} from {(lender != null ? $"the bank of {lender.Name}" : "the caravaneers' counting-houses")}, owing {Money.Show(owes)}.");
     }
 }
 
@@ -265,8 +265,8 @@ public sealed class RepayLoanCommand : ICommand
     {
         var w = ctx.World; var house = w.House(w.Char(ActorId)!.HouseId)!; int pay = _amount > 0 ? Math.Min(_amount, house.Debt) : house.Debt;
         house.Treasury.Credits -= pay; house.Debt -= pay;
-        if (house.Debt > 0) { w.Log($"{house.Name} pays {Money.Credits(pay)} of its debt; {Money.Show(house.Debt)} is still owed."); return; }
+        if (house.Debt > 0) { w.Log($"{house.Name} paid {Money.Credits(pay)} of its debt; {Money.Show(house.Debt)} was still owed."); return; }
         house.LenderId = ""; house.LoanInstalment = 0;
-        w.Log($"{house.Name} clears its debt.");
+        w.Log($"{house.Name} cleared its debt.");
     }
 }

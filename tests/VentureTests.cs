@@ -303,7 +303,7 @@ public class VentureTests
         // whoever of the house founded it has failed at something of their own, and it is written of them
         Assert.Contains(VentureSystem.FounderFailedChar, kin.Flags); Assert.True(w.HasFlag(AmbitionSystem.FailedFlag));
         Assert.Contains(kin.Life!.Deeds, d => d.Text.Contains("failed and was wound up"));
-        Assert.Contains(w.History, h => h.Text.Contains("is wound up") && h.Text.Contains("Test Kin"));
+        Assert.Contains(w.History, h => h.Text.Contains("was wound up") && h.Text.Contains("Test Kin"));
         Fires(w, "a_venture_fails");
         // the news is a year's
         w.Turn++; vs.Tick(w); Assert.False(w.HasFlag(VentureSystem.FailedFlag)); Assert.DoesNotContain(VentureSystem.FounderFailedChar, kin.Flags);
@@ -395,7 +395,7 @@ public class VentureTests
         w.Turn++; vs.Tick(w); Assert.Equal(0, b.LosingYears); Assert.Equal(500 - cost, co.Cash); Assert.Equal(1, w.Counter(VentureSystem.CompanyCarriedCounter));
         co.Cash = 0; int back = vs.WoundUp(b); for (int y = 0; y < 3; y++) { w.Turn++; vs.Tick(w); }
         Assert.Null(w.Business("losing")); Assert.Equal(back, co.Cash); Assert.True(co.Flow < 0); Assert.Equal(1, w.Counter(VentureSystem.CompanyClosedCounter));
-        Assert.Equal(0, w.Counter(VentureSystem.FailedCounter)); Assert.False(VentureSystem.BadName(w, "vega")); Assert.Contains(w.History, h => h.Text.Contains("The Test Company closes"));
+        Assert.Equal(0, w.Counter(VentureSystem.FailedCounter)); Assert.False(VentureSystem.BadName(w, "vega")); Assert.Contains(w.History, h => h.Text.Contains("The Test Company closed"));
     }
 
     [Fact]
@@ -444,7 +444,7 @@ public class VentureTests
         int n = VentureSystem.Sack(w, "tessaly", "corwin"); Assert.InRange(n, 1, 8);
         int paid = sum / 8 * n; Assert.Equal(before + paid, house.Treasury.Credits); Assert.Equal(paid, w.Counter(Underwriters.PaidCounter));
         Assert.Equal(0, w.Counter(VentureSystem.ClaimKey(house.Id, "corwin")));
-        Assert.Contains(w.History, h => h.Text.Contains("The underwriters pay what it was insured for"));
+        Assert.Contains(w.History, h => h.Text.Contains("The underwriters paid what it was insured for"));
 
         // the policy lapses: at war the premium is the war rate, and no policy is written on a world under siege
         w.Turn += Underwriters.Years; Assert.False(Underwriters.Insured(w, house.Id));
@@ -520,7 +520,7 @@ public class VentureTests
         // no loan at all, but a treasury far enough under: whoever the house owes is paid out of a sale
         void Year(Business keep, int credits) { w.Turn++; keep.Founded = w.Turn; mine.Treasury.Credits = credits; vs.Tick(w); }   // a new venture is not judged, so only its owner's credit is at stake
         var b4 = Put(w, "fourth", "vega", kinds[1], "mid1"); mine.Debt = 0; Year(b4, 5); Year(b4, VentureSystem.ForecloseAt + 1); Assert.NotNull(w.Business("fourth"));   // overdrawn one year: a warning
-        Assert.Contains(w.History, h => h.Text.Contains("If it still is next year")); Year(b4, 5); Assert.Equal(0, w.Counter(VentureSystem.OverdrawnKey("vega")));
+        Assert.Contains(w.History, h => h.Text.Contains("If it still was next year")); Year(b4, 5); Assert.Equal(0, w.Counter(VentureSystem.OverdrawnKey("vega")));
         price = vs.MarketPrice(w, b4); Year(b4, VentureSystem.ForecloseAt); Assert.Null(w.Business("fourth")); Assert.Equal(VentureSystem.ForecloseAt + price, mine.Treasury.Credits); Assert.Equal(3, w.Counter(VentureSystem.ForeclosedCounter));
         // or simply overdrawn two years running, however little
         var b5 = Put(w, "fifth", "vega", kinds[1], "mid1"); Year(b5, 5); Year(b5, -1); Assert.NotNull(w.Business("fifth")); Year(b5, -1);

@@ -38,7 +38,7 @@ public sealed class BuildWorkCommand : ICommand
         if (def.BuildTurns <= 1) { house.Treasury.Spend(def.Cost); SystemWorks.Raise(w, house, _systemId, _body, def); return; }
         var begun = ProjectSystem.Start(w, house.Id, Project.Work, def.Id, SystemWorks.Target(_systemId, _body), What(w, def, sys), def.Cost, def.BuildTurns);
         if (begun != null) begun.Great = def.IsMegastructure;
-        if (def.IsMegastructure) w.Log($"{house.Name} begins {(def.Name.StartsWith("The ", StringComparison.Ordinal) ? def.Name : "the " + def.Name)} in the {sys.Name.Replace("The ", "")} system: {Counted.Years(def.BuildTurns)} in the building.");
+        if (def.IsMegastructure) w.Log($"{house.Name} began {(def.Name.StartsWith("The ", StringComparison.Ordinal) ? def.Name : "the " + def.Name)} in the {sys.Name.Replace("The ", "")} system: {Counted.Years(def.BuildTurns)} in the building.");
     }
 }
 
@@ -65,7 +65,7 @@ public sealed class FoundColonyCommand : ICommand
     {
         var w = ctx.World; var actor = w.Char(ActorId)!; var house = w.House(actor.HouseId)!; var sys = w.Galaxy!.System(_systemId)!;
         if (ProjectSystem.Start(w, house.Id, Project.Colony, "colony", _systemId, $"the colony at {sys.Name}", _catalog.Colony.Cost, Math.Max(1, _catalog.Colony.BuildTurns)) != null)
-            w.Log($"{house.Name} sends a colony to {sys.Name}: ships, settlers and stores, {Math.Max(1, _catalog.Colony.BuildTurns)} years on the way.");
+            w.Log($"{house.Name} sent a colony to {sys.Name}: ships, settlers and stored, {Math.Max(1, _catalog.Colony.BuildTurns)} years on the way.");
     }
 }
 
@@ -229,6 +229,6 @@ public sealed class WorkGangCommand : ICommand
     public void Execute(CommandContext ctx)
     {
         var w = ctx.World; var p = w.Projects.First(x => x.Id == _id); p.Gang = _on;
-        w.Log(_on ? $"A gang of the house's men is put to {p.Name}: it goes two years in one while they are on it." : $"The gang is called off {p.Name}: it goes at its own pace.");
+        w.Log(_on ? $"A gang of the house's men was put to {p.Name}: it went two years in one while they were on it." : $"The gang was called off {p.Name}: it went at its own pace.");
     }
 }

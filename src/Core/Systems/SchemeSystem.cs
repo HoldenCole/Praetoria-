@@ -194,7 +194,7 @@ public static class SchemeSystem
         var head = Economy.HeadOf(w, th);
         if (head != null && head.Id != owner.Id) RegardBook.Move(w, head.Id, owner.Id, CallInRegard, RegardBook.Hold, owner.Id, Cap($"{t.Name} spoke for {DealName(w, owner)} at home."));
         foreach (var c in w.Courtships.Where(c => !c.Incoming && w.Char(c.SuitorId)?.HouseId == owner.HouseId && w.Char(c.TargetId)?.HouseId == th.Id)) c.Consent = Math.Min(100, c.Consent + CallInConsent);
-        if (owner.Id == w.ProtagonistId) w.Log($"{owner.Name} called in {Pronoun.His(owner)} hold over {t.Name}: {th.Name} speaks for {Pronoun.Him(owner)}.");
+        if (owner.Id == w.ProtagonistId) w.Log($"{owner.Name} called in {Pronoun.His(owner)} hold over {t.Name}: {th.Name} spoke for {Pronoun.Him(owner)}.");
     }
 
     public static void Tick(World w)
@@ -284,7 +284,7 @@ public static class SchemeSystem
             what = $"{n} {Resource.Label(good)}";
         }
         w.WorldCounters["schemes_stolen"] = w.Counter("schemes_stolen") + 1;
-        w.Log($"{th.Name}'s treasury is the lighter by {what}, and nobody can say how.");
+        w.Log($"{th.Name}'s treasury was the lighter by {what}, and nobody could say how.");
         if (mine) w.Tell("good", $"Your agents took {what} from {th.Name}'s treasury", "houses", th.Id);
         else if (th.Id == w.Protagonist?.HouseId) w.Tell("warn", $"{what} is gone from your treasury, and nobody can say how", "houses", t.Id);
     }

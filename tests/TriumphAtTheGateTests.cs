@@ -375,7 +375,7 @@ public class TriumphAtTheGateTests
         TriumphSystem.Tick(w, tc.Senate, tc.Caesar);
         var t = w.TriumphVotes.Single(); Assert.Equal(TriumphSystem.Void, t.Choice); Assert.True(t.Done); Assert.Equal(1, w.Counter(TriumphSystem.UnderRecallKey));
         Assert.Equal(g.Id, f.AdmiralId); Assert.False(TriumphSystem.Held(w, f)); Assert.Equal(0, CaesarSystem.Triumphs(w, g));
-        Assert.Contains(w.History, h => h.Text.Contains("the triumph it voted is void"));
+        Assert.Contains(w.History, h => h.Text.Contains("the triumph it voted was void"));
         w.Turn++; tc.Caesar.Tick(w);   // the next year the recall is obeyed, with all that follows
         Assert.DoesNotContain(w.Recalls, r => r.CharacterId == g.Id); Assert.Equal("", f.AdmiralId); Assert.Equal("", f.DevotedTo); Assert.Equal(0, f.Devotion);
         Assert.Equal(w.Turn + CaesarSystem.BarredYears, w.Counter(CaesarSystem.BarredKey(g.Id)));

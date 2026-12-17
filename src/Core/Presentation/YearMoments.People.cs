@@ -189,7 +189,7 @@ public static partial class YearMoments
     /// <summary>Where a death stands in the chronicle: the order the deeds of a year happened in (B-03).</summary>
     private static int DiedSeq(World w, Character dead)
     {
-        for (int i = w.History.Count - 1; i >= 0; i--) if (w.History[i].Text.StartsWith(dead.Name + " dies at ", StringComparison.Ordinal)) return i + 1;
+        for (int i = w.History.Count - 1; i >= 0; i--) if (w.History[i].Text.StartsWith(dead.Name + " died at ", StringComparison.Ordinal) || w.History[i].Text.StartsWith(dead.Name + " dies at ", StringComparison.Ordinal)) return i + 1;
         return 0;
     }
 

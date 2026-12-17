@@ -195,7 +195,7 @@ public static partial class VoteMarks
             {
                 DealingsSystem.Regard(w, theirs, me, DealingsSystem.PledgeKeptRegard, RegardBook.Pledge); DealingsSystem.Remember(w, DealingsSystem.PledgeKeptKind, me.Id, theirs.Id);
                 w.Tell("good", $"You moved the repeal of {law}, as you promised {theirs.Name}: its head thinks {DealingsSystem.PledgeKeptRegard:+0;−0;0} of you.", "houses", theirs.Id);
-                w.Log($"{me.Name} moves the repeal of {law}, as it promised {theirs.Name}.");
+                w.Log($"{me.Name} moved the repeal of {law}, as it promised {theirs.Name}.");
             }
             else w.Tell("info", $"{w.House(m.ProposerHouseId)?.Name ?? "Another house"} has moved the repeal of {law} before you did: your word to {theirs.Name} is spent, and nothing is owed either way.", "houses", theirs.Id);
         }

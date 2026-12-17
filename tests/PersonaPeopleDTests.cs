@@ -255,7 +255,7 @@ public class PersonaPeopleDTests
         w.Turn += CourtshipSystem.RefusedYears;
         Assert.True(CourtshipSystem.Intercept(w, suitor, kin));
         Assert.Single(w.Courtships, c => c.Incoming && c.TargetId == kin.Id && c.SuitorId == suitor.Id);
-        Assert.Contains("asks again", w.History.Last().Text);
+        Assert.Contains("asked again", w.History.Last().Text);
         var q = Assert.Single(Questions.Of(tc, Content), x => x.Kind == Questions.Suitor);
         Assert.Contains("asked once before", q.Body);
     }

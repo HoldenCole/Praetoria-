@@ -31,6 +31,6 @@ public sealed class EnactLawCommand : ICommand
         var w = ctx.World; var actor = w.Char(ActorId)!; var law = _cat.Law(_lawId)!;
         ctx.PoolsOf(ActorId).Spend(new Dictionary<string, int> { [Pool.Influence] = law.Cost });
         PolicySystem.Enact(w, _cat, actor.HouseId, _lawId, _optionId);
-        w.Log($"{w.House(actor.HouseId)?.Name} sets {law.Name.ToLowerInvariant()}: {law.Option(_optionId)!.Name.ToLowerInvariant()}.");
+        w.Log($"{w.House(actor.HouseId)?.Name} set {law.Name.ToLowerInvariant()}: {law.Option(_optionId)!.Name.ToLowerInvariant()}.");
     }
 }

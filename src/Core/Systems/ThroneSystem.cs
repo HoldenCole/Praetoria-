@@ -111,7 +111,7 @@ public static partial class ThroneSystem
         w.WorldCounters["thrones_taken"] = w.Counter("thrones_taken") + 1;
         var who = byCharacterId != null ? w.Char(byCharacterId)?.Name : null;
         w.Log(seized
-            ? $"{who ?? h.Name} SEIZES THE THRONE. {(former != null ? former.Name + " is cast down. " : "")}{(flipped ? "The Republic ends; the Imperium begins, in blood." : "The Imperium has a new master.")}"
-            : $"{who ?? h.Name} PROCLAIMS THE IMPERIUM, and the houses of the Reach, some gladly, some not, kneel. An era ends.");
+            ? $"{who ?? h.Name} SEIZED THE THRONE. {(former != null ? former.Name + " was cast down. " : "")}{(flipped ? "The Republic ended; the Imperium began, in blood." : "The Imperium had a new master.")}"
+            : $"{who ?? h.Name} PROCLAIMED THE IMPERIUM, and the houses of the Reach, some gladly, some not, knelt. An era ended.");
     }
 }

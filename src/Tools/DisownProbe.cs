@@ -87,6 +87,6 @@ internal static class DisownProbe
         }
         Console.WriteLine($"   (steered) {child.Name}: {(child.Alive ? "alive" : "dead")} at the end, of {w.House(child.HouseId)?.Name}; wants {child.Ambition}; grew defiant {(defiantAt < 0 ? "never" : "in year " + defiantAt)}; married without leave {(elopedAt < 0 ? "never" : "in year " + elopedAt)}; left the house {(leftAt < 0 ? "never" : "in year " + leftAt)}; thinks {w.GetRelationship(child.Id, w.ProtagonistId)?.Disposition ?? 0} of the head now");
         Console.WriteLine($"   (steered) the seat passed {Praetoria.Core.Counted.Times(w.Successions.Count)} ({string.Join(", ", w.Successions.Select(s => $"year {s.Turn} to {s.HeirName}"))}); suits of the undutiful will: {w.Counter(DisownSystem.SuitsKey)}, won {w.Counter(DisownSystem.SuitsWonKey)}, settled {w.Counter(DisownSystem.SuitsSettledKey)}");
-        foreach (var h in w.History.Where(h => h.Text.Contains("the will of") || h.Text.Contains(child.Name + " abandons") || h.Text.Contains("strikes " + child.Name))) Console.WriteLine($"   (steered)   y{h.Turn}: {h.Text}");
+        foreach (var h in w.History.Where(h => h.Text.Contains("the will of") || h.Text.Contains(child.Name + " abandon") || h.Text.Contains("strikes " + child.Name) || h.Text.Contains("struck " + child.Name))) Console.WriteLine($"   (steered)   y{h.Turn}: {h.Text}");
     }
 }

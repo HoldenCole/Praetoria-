@@ -123,12 +123,12 @@ public class AppealCardTests
             if (turns)
             {
                 Assert.Equal(aWas + 9, a.Treasury.Credits); Assert.Equal(bWas - 9, bh.Treasury.Credits);
-                Assert.Contains(w.History, e => e.Text.Contains($"and {pr.Name} turns it") && e.Text.Contains("pays"));
+                Assert.Contains(w.History, e => e.Text.Contains($"and {pr.Name} turned it") && e.Text.Contains("paid"));
             }
             else
             {
                 Assert.Equal(aWas, a.Treasury.Credits); Assert.Equal(bWas, bh.Treasury.Credits);
-                Assert.Contains(w.History, e => e.Text.Contains($"{pr.Name} looks, and lets it stand."));
+                Assert.Contains(w.History, e => e.Text.Contains($"{pr.Name} looked, and let it stand."));
             }
         }
         // a praetor who is dead cannot look again: the choice says so, and the label does not name them
@@ -145,7 +145,7 @@ public class AppealCardTests
         var b = Appeal(w, me, house, "ac_uphold", LadderSystem.Gift);
         w.OfficeWork.RemoveAll(x => x.HolderId == me.Id); w.OfficeWork.Add(b);
         Assert.True(tc.Executor.TryExecute(new DutyCommand(me.Id, LadderSystem.Appeal, LadderSystem.Uphold, Content.Offices, Content.Policies), new CommandContext(w, TestContent.Rng())));
-        Assert.Contains(w.History, e => e.Text.Contains($"upholds {w.Char(b.SubjectId)!.Name}'s ruling for {w.House(b.HouseB)!.Name}"));
+        Assert.Contains(w.History, e => e.Text.Contains($"upheld {w.Char(b.SubjectId)!.Name}'s ruling for {w.House(b.HouseB)!.Name}"));
     }
 
     [Fact]

@@ -67,9 +67,9 @@ public sealed partial class AcademySystem
             for (int i = 0; i < all.Count; i++) a.StandardOf[all[i]] = _cat.Standards[(int)((Hash($"sort:{a.Salt}:{all[i]}") / 7 + (uint)i) % (uint)_cat.Standards.Count)].Id;
             a.Standard = a.StandardOf[p.Id];
             foreach (var s in _cat.Standards) a.StandardStrength[s.Id] = a.StandardOf.Values.Count(x => x == s.Id) * 2;
-            w.Log($"The Institute sorts its cadets under {_cat.Standards.Count} Standards. {p.Name} stands under {_cat.Standard(a.Standard)?.Name ?? a.Standard}.");
+            w.Log($"The Institute sorts its cadets under {_cat.Standards.Count} Standards. {p.Name} stood under {_cat.Standard(a.Standard)?.Name ?? a.Standard}.");
         }
-        else w.Log($"{p.Name} of {w.House(p.HouseId)?.Name} matriculates at {_cat.Register(a.Register).Name}, one of {a.Cohort.Count + 1} cadets of the year.");
+        else w.Log($"{p.Name} of {w.House(p.HouseId)?.Name} matriculated at {_cat.Register(a.Register).Name}, one of {a.Cohort.Count + 1} cadets of the year.");
     }
 
     /// <summary>A term opens: the counter advances and the pools refill. The briefing that follows carries only Academy events.</summary>
@@ -104,7 +104,7 @@ public sealed partial class AcademySystem
             int marks = Math.Max(0, MarksFor(p, subject) - (a.Term == GameDrawnTerm && a.Game is { Prep: Drill } ? DrillMarks : 0));   // the evenings at the table
             a.Marks[subject.Id] = a.Marks.GetValueOrDefault(subject.Id) + marks;
             p.Skills[subject.Skill] = p.Skill(subject.Skill) + 1;
-            w.Log($"{p.Name} reads {subject.Name} this term: {marks} marks, and {subject.Skill} {p.Skill(subject.Skill)}.");
+            w.Log($"{p.Name} read {subject.Name} this term: {marks} marked, and {subject.Skill} {p.Skill(subject.Skill)}.");
             read = subject.Id; got = marks;
         }
         foreach (var id in a.Cohort)
@@ -179,7 +179,7 @@ public sealed partial class AcademySystem
                 if (w.Char(id) is { } fallen && id != p.Id) { fallen.Flags.Add(LostBannerFlag); if (victor == a.Standard) fallen.Flags.Add(LostToYouFlag); }
             }
             a.StandardStrength[victor] += a.StandardStrength[loser] / 2;
-            w.Log($"{_cat.Standard(victor)?.Name ?? victor} takes the banner of {_cat.Standard(loser)?.Name ?? loser}; its cadets serve the victor now.");
+            w.Log($"{_cat.Standard(victor)?.Name ?? victor} took the banner of {_cat.Standard(loser)?.Name ?? loser}; its cadets serve the victor now.");
             if (loser == a.Standard)
             {
                 a.Standard = victor; w.WorldFlags.Add(StandardFallenFlag); w.WorldCounters.Remove(CaptainKey);
@@ -193,18 +193,18 @@ public sealed partial class AcademySystem
                 .OrderBy(c => a.Scores.GetValueOrDefault(c!.Id)).ThenBy(c => c!.Id, StringComparer.Ordinal).FirstOrDefault();
             if (lost != null)
             {
-                w.Log($"{lost.Name} of {w.House(lost.HouseId)?.Name} does not come back from the night exercise. The Institute posts the name and holds the next drill at dawn.");
+                w.Log($"{lost.Name} of {w.House(lost.HouseId)?.Name} did not come back from the night exercise. The Institute posted the name and held the next drill at dawn.");
                 w.WorldCounters["institute_dead"] = w.Counter("institute_dead") + 1;
                 DynastySystem.Die(w, lost.Id);
             }
         }
         if (a.Term >= a.Terms && standing.Count > 0) a.Victor = standing[0];
         if (a.Term >= a.Terms && standing.Count > 0 && standing[0] == a.Standard && w.WorldFlags.Contains(StandardFallenFlag))
-            w.Log($"{_cat.Standard(a.Standard)?.Name ?? a.Standard} holds the last banner. {p.Name} finished the year in its ranks, and began it under another.");
+            w.Log($"{_cat.Standard(a.Standard)?.Name ?? a.Standard} held the last banner. {p.Name} finished the year in its ranks, and began it under another.");
         else if (a.Term >= a.Terms && standing.Count > 0 && standing[0] == a.Standard)
         {
             w.WorldFlags.Add(WonInstituteFlag); w.WorldCounters[StandingKey] = w.Counter(StandingKey) + (w.Counter(CaptainKey) > 0 ? 5 : 2);
-            w.Log($"{_cat.Standard(a.Standard)?.Name ?? a.Standard} holds the last banner. The Institute is {(w.Counter(CaptainKey) > 0 ? $"{p.Name}'s" : "won, and " + p.Name + " stood in the ranks that won it")}.");
+            w.Log($"{_cat.Standard(a.Standard)?.Name ?? a.Standard} held the last banner. The Institute was {(w.Counter(CaptainKey) > 0 ? $"{p.Name}'s" : "won, and " + p.Name + " stood in the ranks that won it")}.");
         }
     }
 
@@ -237,7 +237,7 @@ public sealed partial class AcademySystem
         Remember(w);
         w.WorldFlags.Add(GraduatedFlag);
         w.WorldCounters["academy_place"] = a.Place;
-        w.Log($"{p.Name} passes out of {_cat.Register(a.Register).Name} {Ordinal(a.Place)} of {a.Of}{(p.Flags.Contains(FirstFlag) ? ", first of the year" : p.Flags.Contains(HonoursFlag) ? ", with honours" : "")}, and is commissioned into the service.");
+        w.Log($"{p.Name} passed out of {_cat.Register(a.Register).Name} {Ordinal(a.Place)} of {a.Of}{(p.Flags.Contains(FirstFlag) ? ", first of the year" : p.Flags.Contains(HonoursFlag) ? ", with honours" : "")}, and was commissioned into the service.");
     }
 
     public static string Ordinal(int n) => n + (n % 100 is >= 11 and <= 13 ? "th" : (n % 10) switch { 1 => "st", 2 => "nd", 3 => "rd", _ => "th" });

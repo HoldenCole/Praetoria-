@@ -91,7 +91,7 @@ public static class OfficeSystem
         if (def.CommandsFleets && ConsulSystem.FleetHouse(w) == null) foreach (var f in w.Fleets.Values.Where(f => f.Office)) f.OwnerId = houseId;   // not while a consul commands them (D-01)
         w.WorldCounters["offices_granted"] = w.Counter("offices_granted") + 1;
         if (houseId == mine) w.WorldFlags.Add("office_granted");
-        w.Log($"{who.Name} is commissioned {def.Name}{(def.CommandsFleets ? "; the office fleets sail under the colours of " + (house?.Name ?? houseId) : "")}.");
+        w.Log($"{who.Name} was commissioned {def.Name}{(def.CommandsFleets ? "; the office fleets sail under the colours of " + (house?.Name ?? houseId) : "")}.");
     }
 
     /// <summary>Vacate an office. The fleets go back to the chair; the holder's house loses the grant's legitimacy, and more for treason.
@@ -108,8 +108,8 @@ public static class OfficeSystem
         if (h.HouseId == mine) { w.WorldFlags.Add("office_lost"); if (treason) w.WorldFlags.Add("treason"); }
         if (h.HouseId == mine && !told) w.Tell("warn", LostSays(w, def, h, reason, treason), "senate:offices", h.CharacterId);
         w.Log(treason
-            ? $"{house?.Name ?? h.HouseId} turns the Reach's guns on the chair: {who?.Name ?? "its admiral"} is stripped of the {def.Name} for treason, and the office fleets return to the chair."
-            : $"{who?.Name ?? "The holder"} is relieved of the {def.Name}: {reason}.");
+            ? $"{house?.Name ?? h.HouseId} turned the Reach's guns on the chair: {who?.Name ?? "its admiral"} was stripped of the {def.Name} for treason, and the office fleets return to the chair."
+            : $"{who?.Name ?? "The holder"} was relieved of the {def.Name}: {reason}.");
     }
 
     /// <summary>An office the player's house has lost, in a sentence: "Mira Voss of your house is put out of the office of Treasurer of the
@@ -157,7 +157,7 @@ public static class OfficeSystem
         }
         else
         {
-            w.Log($"The {def.Name} falls vacant at the death of {name}{(house != null ? " of " + house.Name : "")}: the Senate will commission another{(def.CommandsFleets ? ", and the office fleets return to the chair" : "")}.");
+            w.Log($"The {def.Name} fell vacant at the death of {name}{(house != null ? " of " + house.Name : "")}: the Senate would commission another{(def.CommandsFleets ? ", and the office fleets return to the chair" : "")}.");
             if (h.HouseId == mine) w.Tell("info", $"{name} died {Article(def.Name)} {def.Name}, and the office falls vacant: it does not pass to the house, and the Senate will commission another.", "senate:offices", who?.Id ?? "");
         }
     }
@@ -212,7 +212,7 @@ public static class OfficeSystem
             w.WorldFlags.Remove(SuffectPrefix + def.Id);
             if (Holding(w, def.Id) is not { } h) continue;
             w.Offices.Remove(h); var who = w.Char(h.CharacterId); who?.Flags.Remove("office:" + def.Id);
-            w.Log($"{who?.Name ?? "The consul"} leaves the {def.Name}'s chair: a throne stands, and the Reach has no consuls.");
+            w.Log($"{who?.Name ?? "The consul"} left the {def.Name}'s chair: a throne stood, and the Reach had no consuls.");
         }
     }
 
@@ -241,7 +241,7 @@ public static class OfficeSystem
                 // house holds every office by the throne, and it passes with the throne as before
                 if (w.Era != "imperium") { Fell(w, def, h, who); continue; }
                 var next = Candidate(w, def, house.Id, evenAway: true);   // succeeding to a seat is not standing for it: one who commands away may take it up (docs/LADDER.md)
-                if (next != null) { h.CharacterId = next.Id; h.SinceTurn = w.Turn; next.Flags.Add("office:" + def.Id); w.Log($"{next.Name} takes up the {def.Name} for {house.Name}."); }
+                if (next != null) { h.CharacterId = next.Id; h.SinceTurn = w.Turn; next.Flags.Add("office:" + def.Id); w.Log($"{next.Name} took up the {def.Name} for {house.Name}."); }
                 else { Strip(w, def, "no one of the house has the rank to hold it", false); continue; }
             }
             // a holder a court has barred from office gives a commission up (persona playtest, round 1, C-12: "Ulric Ferro, convicted and barred,
@@ -290,7 +290,7 @@ public static class OfficeSystem
             Ships = new Dictionary<string, int> { ["frigate"] = 3, ["cruiser"] = 1 } };
         f.Recount(); w.Fleets[f.Id] = f;
         ReadinessBook.Begin(w, f, ReadinessBook.Raised, f.Readiness);
-        string text = $"The state's yards launch {name} again at {place}: three frigates and a cruiser, under the colours of {house.Name} by the Admiralty.";
+        string text = $"The state's yards launched {name} again at {place}: three frigates and a cruiser, under the colours of {house.Name} by the Admiralty.";
         w.Log(text);
         if (house.Id == w.Protagonist?.HouseId) w.Tell("good", text, "military", f.Id);
     }

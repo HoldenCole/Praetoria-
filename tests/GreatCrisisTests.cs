@@ -105,7 +105,7 @@ public class GreatCrisisTests
         var great = w.Wars.Where(x => x.Involves(mine)).ToList();
         Assert.NotEmpty(great); Assert.All(great, x => Assert.True(x.Great));
         Assert.Equal(0, w.Counter(FleetSystem.WarsBegunCounter));
-        Assert.DoesNotContain(w.History, h => h.Text.Contains(" declares war on "));
+        Assert.DoesNotContain(w.History, h => h.Text.Contains(" declared war on "));
         w.Turn++;                                                   // the brief of the year that has ended
         var lines = YearInBrief.For(w, content);
         Assert.DoesNotContain(lines, l => l.Text.StartsWith("You declared war on") || l.Text.Contains("declared war on your house"));
@@ -152,7 +152,7 @@ public class GreatCrisisTests
         Assert.NotEqual("emperor", w.House("corwin")!.Title);
         Assert.True(w.HasFlag("great_crisis:stalemate"));
         Assert.True(Praetoria.Core.Progression.Title.RankOf(w.House("corwin")!.Title) >= 4);     // the field still earns a duke's rank
-        Assert.Contains(w.History, h => h.Text.Contains("ends in exhaustion"));
+        Assert.Contains(w.History, h => h.Text.Contains("ended in exhaustion"));
     }
 
     [Fact]

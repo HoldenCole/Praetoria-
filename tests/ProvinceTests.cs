@@ -419,7 +419,7 @@ public class ProvinceTests
         Assert.Equal(hulls, levy.Strength); Assert.Equal(ProvinceSystem.LevyPrefix + ProvinceSystem.Target(seat.Id, 1), levy.Id);
         Assert.Equal(levy.Id, seat.Provinces[1].LevyIn); Assert.Equal(levy.Id, seat.Provinces[2].LevyIn); Assert.True(seat.Provinces[2].Levied);
         Assert.Contains(coming, c => c.Name == levy.Name && c.Hulls == hulls);   // foretold by the name and the hulls the turn gave it
-        Assert.Contains(w.History, e => e.Text.Contains($"sends the levies of {Counted.Mid(seat.Provinces[1].Name)} and {Counted.Mid(seat.Provinces[2].Name)}") && e.Text.Contains("in one fleet"));
+        Assert.Contains(w.History, e => e.Text.Contains($"sent the levies of {Counted.Mid(seat.Provinces[1].Name)} and {Counted.Mid(seat.Provinces[2].Name)}") && e.Text.Contains("in one fleet"));
         // a year on it is not sent again; at the peace both go home, and both may be asked again
         ProvinceSystem.Tick(w, Cat); Assert.Single(w.Fleets.Values.Where(f => f.OwnerId == house.Id && f.LevyOf == sender.Id && f.SystemId == seat.SystemId));
         w.Wars.Clear(); ProvinceSystem.Tick(w, Cat);

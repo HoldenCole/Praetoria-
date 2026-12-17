@@ -56,7 +56,7 @@ public sealed partial class FleetSystem
         if (head != null)
             foreach (var other in w.Houses.Values.Where(h => h.Id != breakerId && !World.Outsider(h.Id) && !w.Foreign(h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal))
                 if (Economy.HeadOf(w, other) is { } oh) RegardBook.Move(w, oh.Id, head.Id, -TruceRegard, RegardBook.War, $"broke the truce with {vn}");
-        w.Log($"{bn} breaks the truce with {vn} that the peace of year {t.EndedYear} bound it to until year {t.TruceUntil}{(why.Length > 0 ? ", " + why : "")}, and every house of the Reach thinks the less of it.");
+        w.Log($"{bn} broke the truce with {vn} that the peace of year {t.EndedYear} bound it to until year {t.TruceUntil}{(why.Length > 0 ? ", " + why : "")}, and every house of the Reach thought the less of it.");
         if (!tell) return;
         string? mine = w.Protagonist?.HouseId;
         if (victimId == mine) w.Tell("warn", $"{bn} has broken the truce the peace of year {t.EndedYear} made, which ran to year {t.TruceUntil}{(why.Length > 0 ? ": " + why : "")}. It pays {TruceLegitimacy} legitimacy for it, and every house's head thinks {TruceRegard} the less of its head.", "military", breakerId);
@@ -96,7 +96,7 @@ public sealed partial class FleetSystem
         {
             string loser = Losing(w, war, war.HouseA) ? war.HouseA : war.HouseB, winner = war.Other(loser);
             string Nm(string id) => w.House(id)?.Name ?? id;
-            w.Log($"{Nm(loser)} sues {Nm(winner)} for peace in the war's {WarLedger.Nth(w.Turn - war.Since + 1)} year, {-war.Lead(loser)} behind in its score: it has had enough.");
+            w.Log($"{Nm(loser)} sued {Nm(winner)} for peace in the war's {WarLedger.Nth(w.Turn - war.Since + 1)} year, {-war.Lead(loser)} behind in its score: it had had enough.");
             MakePeace(w, war.HouseA, war.HouseB, terms: true); ended++;
         }
         return ended;
@@ -140,11 +140,11 @@ public sealed partial class FleetSystem
                 if (head == null || head.Flags.Contains(SuingForPeaceFlag)) continue;
                 head.Flags.Add(SuingForPeaceFlag);
                 string text = $"{Nm(beaten)} has no world and no hull left to fight with, and sues for peace: {head.Name}'s envoy waits on your answer. The terms are under Military, Wars.";
-                w.Log($"{head.Name} of {Nm(beaten)} sues for peace: the house has no world and no hull left.");
+                w.Log($"{head.Name} of {Nm(beaten)} sued for peace: the house had no world and no hull left.");
                 w.Tell("info", text, "military", beaten);
                 continue;
             }
-            w.Log($"The war between {Nm(other)} and {Nm(beaten)} is over: {Nm(beaten)} has no world and no hull left, and sues for peace.");
+            w.Log($"The war between {Nm(other)} and {Nm(beaten)} was over: {Nm(beaten)} had no world and no hull left, and sued for peace.");
             if (player != null && war.Involves(player)) continue;
             MakePeace(w, war.HouseA, war.HouseB, terms: true);
         }

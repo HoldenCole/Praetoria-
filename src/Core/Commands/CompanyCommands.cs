@@ -84,10 +84,10 @@ public sealed class BoardCommand : ICommand
         {
             case Float: _cs.Float(w, co, _n); break;
             case Buyback: _cs.Buyback(w, co, _n); break;
-            case Payout: co.PayoutPct = _n; w.Log($"{co.Name} will pay out {_n}% of what it earns."); break;
+            case Payout: co.PayoutPct = _n; w.Log($"{co.Name} would pay out {_n}% of what it earned."); break;
             case Private: _cs.TakePrivate(w, co); break;
             case Special: _cs.SpecialDividend(w, co); break;
-            case PayIn: { var h = w.House(w.Char(ActorId)!.HouseId)!; h.Treasury.Credits -= _n; co.Cash += _n; w.Log($"{h.Name} pays {Money.Credits(_n)} of its own into {co.Name}."); break; }
+            case PayIn: { var h = w.House(w.Char(ActorId)!.HouseId)!; h.Treasury.Credits -= _n; co.Cash += _n; w.Log($"{h.Name} paid {Money.Credits(_n)} of its own into {co.Name}."); break; }
         }
     }
 }
@@ -147,7 +147,7 @@ public sealed class PrivateSharesCommand : ICommand
     public void Execute(CommandContext ctx)
     {
         var w = ctx.World; var who = w.Char(ActorId)!; var co = w.Company(_companyId)!;
-        if (_buy) { if (_cs.BuyPrivately(w, who, co, _n)) w.Log($"{who.Name} buys {_n} share{(_n == 1 ? "" : "s")} of {co.Name} in {Pronoun.His(who)} own name."); }
-        else if (_cs.SellPrivately(w, who, co, _n)) w.Log($"{who.Name} sells {_n} share{(_n == 1 ? "" : "s")} of {co.Name} out of {Pronoun.His(who)} own holding.");
+        if (_buy) { if (_cs.BuyPrivately(w, who, co, _n)) w.Log($"{who.Name} bought {_n} share{(_n == 1 ? "" : "s")} of {co.Name} in {Pronoun.His(who)} own name."); }
+        else if (_cs.SellPrivately(w, who, co, _n)) w.Log($"{who.Name} sold {_n} share{(_n == 1 ? "" : "s")} of {co.Name} out of {Pronoun.His(who)} own holding.");
     }
 }

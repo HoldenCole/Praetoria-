@@ -37,8 +37,8 @@ public static class LifeSystem
     private static void SatDown(World w, Character e, Character a, Character b)
     {
         string key = SatDownKey(e.Id, a.Id, b.Id); int times = w.Counter(key) + 1; w.WorldCounters[key] = times;
-        w.Log(times == 1 ? $"{e.Name} sits {a.Name} and {b.Name} down together, and it is better between them than it was."
-            : $"{e.Name} sits {a.Name} and {b.Name} down together again, the {Counted.Nth(times)} time. It is a little better between them.");
+        w.Log(times == 1 ? $"{e.Name} sat {a.Name} and {b.Name} down together, and it was better between them than it was."
+            : $"{e.Name} sat {a.Name} and {b.Name} down together again, the {Counted.Nth(times)} time. It was a little better between them.");
     }
     private static uint Hash(string s) { uint h = 2166136261; foreach (char ch in s) h = (h ^ ch) * 16777619; return h; }
     /// <summary>Is this one of the people whose lives are written down: the player's house, the player's own character included?</summary>
@@ -85,7 +85,7 @@ public static class LifeSystem
     {
         who.Life ??= new Life(); who.Life.RestedTurn = w.Turn;
         who.Health = Math.Min(Cap(who), who.Health + 8); who.Stress = Math.Max(0, who.Stress - 10);
-        w.Log($"{who.Name} takes a season away from it all.");
+        w.Log($"{who.Name} took a season away from it all.");
     }
     public static string? PhysicianRefusal(World w, Character? who) =>
         who?.Alive != true ? "no such person" : who.Purse < PhysicianCredits ? $"a physician is paid {Money.Show(PhysicianCredits)} from a purse, and this one holds {Money.Show(who.Purse)}: move coin in House, under Purses and the will" : who.Health >= Cap(who) && !who.Flags.Contains(IllChar) ? "there is nothing for them to treat" : null;
@@ -97,12 +97,12 @@ public static class LifeSystem
     {
         head.Purse -= PhysicianCredits; who.Health = Math.Min(Cap(who), who.Health + 6); bool was = who.Flags.Remove(IllChar);
         RegardBook.Move(w, who.Id, head.Id, 8, RegardBook.Life);
-        w.Log(was ? $"{head.Name} sends {Pronoun.His(head)} own physicians to {who.Name}, who is well again and does not forget it." : $"{head.Name} sends {Pronoun.His(head)} own physicians to {who.Name}, who is the better for it.");
+        w.Log(was ? $"{head.Name} sent {Pronoun.His(head)} own physicians to {who.Name}, who was well again and did not forget it." : $"{head.Name} sent {Pronoun.His(head)} own physicians to {who.Name}, who was the better for it.");
     }
     public static void Physicians(World w, Character who)
     {
         who.Purse -= PhysicianCredits; who.Health = Math.Min(Cap(who), who.Health + 6);
-        if (who.Flags.Remove(IllChar) && Followed(w, who)) w.Log($"{who.Name} is well again, under the physicians.");
+        if (who.Flags.Remove(IllChar) && Followed(w, who)) w.Log($"{who.Name} was well again, under the physicians.");
     }
 
     // ---------------- the record ----------------
@@ -239,7 +239,7 @@ public static class LifeSystem
         if (p.MentorId == c.Id && c.Id != p.Id)
         {
             p.MentorId = ""; Mark(w, HouseholdSystem.MentorDiedFlag);
-            w.Log($"{c.Name}, who took {p.Name} under {Pronoun.His(c)} wing, is dead.");
+            w.Log($"{c.Name}, who took {p.Name} under {Pronoun.His(c)} wing, was dead.");
         }
         // the spouse's parent, sibling or grandparent: told as the spouse takes it, under the family's news and opening the spouse on the
         // tree; a moment of the year when the head was close to the dead, and a report with a choice as the next year opens (round 3:
@@ -308,14 +308,14 @@ public static class LifeSystem
             int chance = Math.Max(1, (c.Age - 30) / 4 + AttributeSystem.IllnessShift(c)) + (c.Health < 50 ? 6 : 0);
             if (!wasIll && Hash(c.Id + ":ill:" + w.Turn) % 100 < chance)
             {
-                c.Flags.Add(IllChar); c.Health -= 12; if (ours) CourtSystem.Eases(w, c); if (ours) { w.Log($"{c.Name} is ill."); w.Tell("warn", $"{c.Name} is ill. A physician can be sent for from your own purse", "dynasty", c.Id); }
+                c.Flags.Add(IllChar); c.Health -= 12; if (ours) CourtSystem.Eases(w, c); if (ours) { w.Log($"{c.Name} was ill."); w.Tell("warn", $"{c.Name} is ill. A physician can be sent for from your own purse", "dynasty", c.Id); }
             }
             else if (wasIll)
             {
                 // one of the house with money of their own sends for the physicians without being told
                 if (ours && CourtSystem.Treats(w, c)) { }   // the house's own physician, who is paid by the year and not by the visit
                 else if (ours && c.Id != p!.Id && c.Purse >= PhysicianCredits) Physicians(w, c);
-                else if (c.Health >= 45 || Hash(c.Id + ":mend:" + w.Turn) % 3 == 0) { c.Flags.Remove(IllChar); if (ours) w.Log($"{c.Name} is well again."); }
+                else if (c.Health >= 45 || Hash(c.Id + ":mend:" + w.Turn) % 3 == 0) { c.Flags.Remove(IllChar); if (ours) w.Log($"{c.Name} was well again."); }
                 else c.Health -= 4;
             }
             else if (c.Stress < 50) c.Health = Math.Min(cap, c.Health + 3);
@@ -327,7 +327,7 @@ public static class LifeSystem
             if (frail || (ours && c.Id != p!.Id && c.Age >= KinRetireAge))
             {
                 bool laidDown = false;
-                if (ServiceSystem.Held(w, c) != null) { ServiceSystem.Leave(w, c, frail ? $"{c.Name} is too frail for the sea" : $"{c.Name} has laid down {Pronoun.His(c)} work, full of years"); laidDown = true; }   // a command by service ends with its reason told (docs/MILITARY.md)
+                if (ServiceSystem.Held(w, c) != null) { ServiceSystem.Leave(w, c, frail ? $"{c.Name} was too frail for the sea" : $"{c.Name} had laid down {Pronoun.His(c)} work, full of years"); laidDown = true; }   // a command by service ends with its reason told (docs/MILITARY.md)
                 foreach (var fl in w.Fleets.Values.Where(x => x.AdmiralId == c.Id).OrderBy(x => x.Id, StringComparer.Ordinal))
                 {
                     fl.AdmiralId = ""; laidDown = true;
@@ -339,7 +339,7 @@ public static class LifeSystem
                 {
                     foreach (var d in house!.Duties.Where(d => d.HolderId == c.Id).ToList()) { house.Duties.Remove(d); laidDown = true; }
                     foreach (var h in w.Holdings.Values.Where(h => h.OwnerId == house.Id && h.GovernorId == c.Id)) { h.GovernorId = ""; laidDown = true; }
-                    if (laidDown || !frail) { if (c.Flags.Add(RetiredChar)) { Note(w, c, "retired", frail ? $"Laid down {Pronoun.His(c)} work, {Pronoun.His(c)} health gone." : $"Laid down {Pronoun.His(c)} work, full of years."); w.Log($"{c.Name} lays down {Pronoun.His(c)} work."); } }
+                    if (laidDown || !frail) { if (c.Flags.Add(RetiredChar)) { Note(w, c, "retired", frail ? $"Laid down {Pronoun.His(c)} work, {Pronoun.His(c)} health gone." : $"Laid down {Pronoun.His(c)} work, full of years."); w.Log($"{c.Name} laid down {Pronoun.His(c)} work."); } }
                 }
             }
 
@@ -462,7 +462,7 @@ public static class LifeSystem
     public static void AskElder(World w, Character head, string what)
     {
         var e = ElderOf(w, w.House(head.HouseId)!)!; e.Life ??= new Life(); e.Life.Asked = what;
-        w.Log($"{head.Name} asks {e.Name} to {(what == AskPeace ? "make peace in the house" : what == AskEase ? "take some of the work" : "speak for the house where the old name still counts")}.");
+        w.Log($"{head.Name} asked {e.Name} to {(what == AskPeace ? "make peace in the house" : what == AskEase ? "take some of the work" : "speak for the house where the old name still counts")}.");
     }
 
     /// <summary>Old ties at the count (docs/LIFE.md): those who have been the head's friends for years canvass for the people of

@@ -23,8 +23,8 @@ public class DynastyTests
     }
 
     [Theory]
-    [InlineData("tactics", "tactics dull.")]
-    [InlineData("administration", "administration dulls.")]
+    [InlineData("tactics", "tactics dulled.")]
+    [InlineData("administration", "administration dulled.")]
     public void The_years_take_their_toll_in_a_verb_that_agrees_with_the_skill(string skill, string ends)
     {
         // the QA soak, 2026-12-11: "Corvin Castellan's tactics dulls"; the book still reads the line (ChronicleBook.Facts, Toll)
@@ -32,7 +32,7 @@ public class DynastyTests
         var me = w.Char("self")!; me.Health = 100; me.Skills.Clear(); me.Skills[skill] = 8; me.Skills["diplomacy"] = 2;
         new DynastySystem().Tick(w, new SplitMix64Rng(1));
         Assert.Equal(65, me.Age);
-        Assert.Contains(w.History, h => h.Text == $"The years take their toll: {me.Name}'s {ends}");
+        Assert.Contains(w.History, h => h.Text == $"The years took their toll: {me.Name}'s {ends}");
         Assert.Equal(7, me.Skills[skill]);
     }
 

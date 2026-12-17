@@ -215,12 +215,12 @@ public class R2WordsATests
         Assert.NotNull(order);
         int year = w.YearOfRecord, before = w.History.Count;
         Assert.True(new CommandExecutor().TryExecute(order!, ctx));
-        var line = Assert.Single(w.History.Skip(before), h => h.Text.Contains(" founds "));
+        var line = Assert.Single(w.History.Skip(before), h => h.Text.Contains(" founded "));
         Assert.Equal(year, line.Turn); Assert.Contains(", to open in ", line.Text); Assert.EndsWith("years.", line.Text);
-        int written = w.History.Count(h => h.Text.Contains(" founds "));
+        int written = w.History.Count(h => h.Text.Contains(" founded "));
         for (int i = 0; i < 4 && w.Projects.Count(p => p.OwnerId == house.Id && p.Kind == Project.Venture) > 0; i++) ProjectSystem.Tick(w, Content.Holdings, Content.Businesses);
         Assert.Empty(w.Projects.Where(p => p.OwnerId == house.Id && p.Kind == Project.Venture));
-        Assert.Equal(written, w.History.Count(h => h.Text.Contains(" founds ")));   // the opening writes no second founding
+        Assert.Equal(written, w.History.Count(h => h.Text.Contains(" founded ")));   // the opening writes no second founding
     }
 
     [Fact]

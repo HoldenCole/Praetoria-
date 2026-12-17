@@ -43,12 +43,12 @@ public sealed class PirateSystem
                 var at = systems.OrderBy(s => w.PlanetHolder(s) == null ? 0 : 1).ThenBy(s => w.Fleets.Values.Where(f => f.SystemId == s && f.OwnerId != HouseId).Sum(f => f.Strength)).ThenBy(s => s, StringComparer.Ordinal).First();
                 int n = w.Counter("raider_fleets") + 1; w.WorldCounters["raider_fleets"] = n;
                 w.Fleets[$"raiders_{n}"] = new Fleet { Id = $"raiders_{n}", Name = $"{region.Name.Replace("The ", "")} Raiders", OwnerId = HouseId, SystemId = at, Strength = state.Lawlessness >= 80 ? 2 : 1, Readiness = 90 };
-                w.Log($"Raiders gather at {g.System(at)?.Name ?? at}: the lanes of {region.Name} have gone lawless, and someone is making a living off it.");
+                w.Log($"Raiders gather at {g.System(at)?.Name ?? at}: the lanes of {region.Name} have gone lawless, and someone was making a living off it.");
             }
             else if (raiders.Count > 0 && state.Lawlessness < DissolveLawlessness)
             {
                 foreach (var f in raiders) { w.Fleets.Remove(f.Id); w.Intel.Remove(f.Id); }
-                w.Log($"The raiders of {region.Name} melt away; the lanes are quiet again.");
+                w.Log($"The raiders of {region.Name} melt away; the lanes were quiet again.");
             }
         }
         // raid and roam
@@ -87,7 +87,7 @@ public sealed class PirateSystem
             if (g.System(b.SystemId) is { } sys) { var rs = RegionSystem.StateOf(w, sys.RegionId); rs.Lawlessness = Math.Max(0, rs.Lawlessness - HuntLawlessnessRelief); w.WorldCounters["raiders_hunted:" + sys.RegionId] = w.Turn; }
             w.WorldCounters["pirates_hunted"] = w.Counter("pirates_hunted") + 1;
             if (hunter == w.Protagonist?.HouseId) w.WorldFlags.Add("pirate_hunter");
-            w.Log($"{house.Name} scatters the raiders at {g.System(b.SystemId)?.Name ?? b.SystemId}; the lanes breathe easier.");
+            w.Log($"{house.Name} scattered the raiders at {g.System(b.SystemId)?.Name ?? b.SystemId}; the lanes breathe easier.");
         }
         foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == HouseId && f.Strength <= 0).ToList()) { w.Fleets.Remove(f.Id); w.Intel.Remove(f.Id); }
     }

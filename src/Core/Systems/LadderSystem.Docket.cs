@@ -265,7 +265,7 @@ public static partial class LadderSystem
         };
         w.OfficeWork.Add(b); PayFee(w, house, FeeOf(g.Stake)); house.Treasury.Influence -= BringClout; Sued(w, house.Id, target.Id, matter);
         Shift(w, target, house, -BringRegard, RegardBook.Suit); w.WorldCounters[SuedKey(house.Id)] = w.Turn + 1; w.WorldCounters["suits_brought"] = w.Counter("suits_brought") + 1;
-        w.Log($"{house.Name} brings a suit against {target.Name} over {MatterOf(b)}: {Money.Credits(g.Stake)} turn on it. {judge.Name}, praetor, hears it at the end of next year. {LawFor(w, b, house.Id, chronicle: true)}");
+        w.Log($"{house.Name} brought a suit against {target.Name} over {MatterOf(b)}: {Money.Credits(g.Stake)} turned on it. {judge.Name}, praetor, heard it at the end of next year. {LawFor(w, b, house.Id, chronicle: true)}");
         return b;
     }
 
@@ -291,7 +291,7 @@ public static partial class LadderSystem
         PayFee(w, house, FeeOf(StakeOf(b))); house.Treasury.Influence -= CounterClout;
         b.PlaintiffId = plaintiff?.Id ?? b.PlaintiffId; b.Stake = StakeOf(b) * 2; b.Countered = true; Shift(w, plaintiff, house, -CounterRegard, RegardBook.Suit);
         w.WorldCounters["counter_suits"] = w.Counter("counter_suits") + 1;
-        w.Log($"{house.Name} answers {plaintiff?.Name}'s suit with a counter-suit, over {MatterOf(b)}. {Money.Credits(StakeOf(b))} now turn on it, and whoever loses pays it.");
+        w.Log($"{house.Name} answered {plaintiff?.Name}'s suit with a counter-suit, over {MatterOf(b)}. {Money.Credits(StakeOf(b))} now turned on it, and whoever lost paid it.");
     }
 
     /// <summary>At the turn of the year in which the player's house brought a suit, the house it sued answers: with a counter-suit,
@@ -360,8 +360,8 @@ public static partial class LadderSystem
         w.Indictments.Add(c);
         if (d.HouseId != w.Protagonist?.HouseId && Advocate(w, d.HouseId) is { } best) c.PleaderId = best.Id;   // another house sends its best, as it does to a charge heard at once
         w.WorldCounters[TriedKey(accuser.Id)] = w.Turn + 1;
-        w.Log(byPlayer && !powerful ? $"{accuser.Name} charges {who.Name}{(accused == null || who.Name.EndsWith(" " + accused.Name, StringComparison.Ordinal) ? "" : " of " + accused.Name)}, who {DeedSays(w, offices, d)}. The trial is set for the year's end, before {judge.Name}, praetor."
-            : $"{accuser.Name} charges {who.Name} of {accused?.Name}, who {DeedSays(w, offices, d)}. {judge.Name}, praetor, hears it {(byPlayer ? "at the end of next year" : "at the year's end")}.");   // the player brings it in the year, the others at its courts
+        w.Log(byPlayer && !powerful ? $"{accuser.Name} charged {who.Name}{(accused == null || who.Name.EndsWith(" " + accused.Name, StringComparison.Ordinal) ? "" : " of " + accused.Name)}, who {DeedSays(w, offices, d)}. The trial was set for the year's end, before {judge.Name}, praetor."
+            : $"{accuser.Name} charged {who.Name} of {accused?.Name}, who {DeedSays(w, offices, d)}. {judge.Name}, praetor, heard it {(byPlayer ? "at the end of next year" : "at the year's end")}.");   // the player brings it in the year, the others at its courts
         // the one charged is named by their part in the house, and the house answers for it (E-09: "the charge should say who")
         if (d.HouseId == w.Protagonist?.HouseId)
             w.Tell("warn", $"{accuser.Name} charges {SchemeSystem.NameOf(w, who)}, who {DeedSays(w, offices, d)}: the house answers for it. {judge.Name}, praetor, who is {Verdict(w, d, accuser.Id, judge, 0).why}, hears it at the end of the year.{RumourSays(d)} {ConvictionSays(w, who)} Until then you may send someone to plead, hire an advocate, gather witnesses, or admit it and pay the fine." + (cause.Length > 0 ? " " + cause : ""), "senate:ladder", who.Id);
@@ -380,7 +380,7 @@ public static partial class LadderSystem
         foreach (var c in w.Indictments.Where(c => c.Outcome.Length == 0 && c.AccusedId == who.Id && c.HouseId == was.Id).OrderBy(c => c.Id, StringComparer.Ordinal).ToList())
         {
             c.Outcome = Lapsed; string why = $"{who.Name} is no longer of {was.Name}";
-            w.Log($"The charge against {who.Name} lapses: {why}.");
+            w.Log($"The charge against {who.Name} lapsed: {why}.");
             if (was.Id == w.Protagonist?.HouseId) w.Tell("info", $"The charge against {who.Name} has lapsed and will not be heard: {why}.", "senate:ladder", who.Id);
         }
     }
@@ -409,7 +409,7 @@ public static partial class LadderSystem
                 string why = who is not { Alive: true } ? $"{name} is dead" : who.HouseId != c.HouseId ? $"{name} is no longer of {w.House(c.HouseId)?.Name ?? "the house"}"
                     : d == null ? "the record of what was done is no longer kept" : d.Answered ? "what was done has been answered for already"
                     : head == null ? $"{accuser?.Name ?? "the house that brought it"} has no head to bring it" : "no praetor of a third house sits who could hear it";
-                w.Log($"The charge against {name} lapses: {why}.");
+                w.Log($"The charge against {name} lapsed: {why}.");
                 if (c.HouseId == w.Protagonist?.HouseId) w.Tell("info", $"The charge against {name} has lapsed and will not be heard: {why}.", "senate:ladder");
                 continue;
             }
@@ -428,7 +428,7 @@ public static partial class LadderSystem
     public static void SendDefender(World w, Character head, Indictment c, Character pleader)
     {
         c.PleaderId = pleader.Id; var who = w.Char(c.AccusedId); Remember(w, head, pleader);
-        w.Log($"{pleader.Name} is to answer the charge against {(who?.Id == pleader.Id ? Pronoun.Himself(pleader) : who?.Name)} for {CourtshipSystem.HouseSaid(w.House(head.HouseId))}. {MatchedSays(pleader, DefenceOf(w, pleader), Craft(Advocate(w, c.AccuserId)), CourtshipSystem.HouseSaid(w.House(c.AccuserId)) + "'s best pleader")}");
+        w.Log($"{pleader.Name} was to answer the charge against {(who?.Id == pleader.Id ? Pronoun.Himself(pleader) : who?.Name)} for {CourtshipSystem.HouseSaid(w.House(head.HouseId))}. {MatchedSays(pleader, DefenceOf(w, pleader), Craft(Advocate(w, c.AccuserId)), CourtshipSystem.HouseSaid(w.House(c.AccuserId)) + "'s best pleader")}");
     }
     /// <summary>What sending this pleader would do, in words, for the docket.</summary>
     public static string ChargePleadSays(World w, Indictment c, Character pleader)
@@ -465,7 +465,7 @@ public static partial class LadderSystem
             foreach (var open in w.Indictments.Where(x => x.DeedId == twin.Id && x.Outcome.Length == 0).ToList())
             {
                 open.Outcome = Lapsed; string name = w.Char(open.AccusedId)?.Name ?? "one of the house";
-                w.Log($"The charge against {name} lapses: what was done has been answered for already.");
+                w.Log($"The charge against {name} lapsed: what was done had been answered for already.");
                 if (open.HouseId == w.Protagonist?.HouseId) w.Tell("info", $"The charge against {name} has lapsed and will not be heard: what was done has been answered for already.", "senate:ladder");
             }
         }
@@ -491,7 +491,7 @@ public static partial class LadderSystem
             LifeSystem.Note(w, who, LifeSystem.Disgrace, $"Admitted what {Pronoun.He(who)} did in office before it was heard, and the house paid for it.");
             Judged(w, "", c.AccuserId, house.Id, FineCredits, null, $"{who.Name} {DeedSays(w, offices, d)}: admitted before it was heard, and the fine paid", "charge");
             if (who.Id != head.Id) { foreach (var x in w.Characters.Values) x.Flags.Remove(AdmittedChar); who.Flags.Add(AdmittedChar); Mark(w, ChargeAdmittedFlag); }
-            w.Log($"{house.Name} admits the charge {accuser?.Name} brought: {who.Name} {DeedSays(w, offices, d)}. The fine of {Money.Credits(FineCredits)} is paid, and it is not heard.");
+            w.Log($"{house.Name} admitted the charge {accuser?.Name} brought: {who.Name} {DeedSays(w, offices, d)}. The fine of {Money.Credits(FineCredits)} was paid, and it was not heard.");
         }
         finally { TrustDone(); }
     }

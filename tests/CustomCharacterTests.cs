@@ -320,7 +320,7 @@ public class CustomCharacterTests
         Assert.Equal("landless", house.Title);
         Assert.DoesNotContain(w.OfficeWork, b => b.Kind == LadderSystem.SeatKind && b.HolderId == p.Id);                    // no seat, no senator's year
         Assert.Contains(w.OfficeWork, b => b.Kind == LadderSystem.Ledgers && b.HolderId == p.Id);                              // the year is the clerk's
-        Assert.DoesNotContain(w.History, e => e.Text.Contains("has not been seen in the Senate"));
+        Assert.DoesNotContain(w.History, e => e.Text.Contains("not been seen in the Senate"));
         Assert.NotNull(LadderSystem.ChangeCommitteeRefusal(w, p, LadderSystem.Committees.First(x => x != house.Committee)));
         // the rank it cannot yet ask for says why
         var why = new Praetoria.Core.Commands.PetitionTitleCommand(p.Id, tc.Progression!).Refusal(new Praetoria.Core.Commands.CommandContext(w, WorldBuilder.RngFor(w)));

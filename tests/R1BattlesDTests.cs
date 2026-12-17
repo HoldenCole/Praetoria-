@@ -134,9 +134,9 @@ public class R1BattlesDTests
         int got = table.Apply(w, c, "battle_lost");
         Assert.True(got > 0);
         // was "bears the weight of it (battle lost: +8 strain)" (the Academy playthrough of 2026-12-17)
-        Assert.Contains(w.History, h => h.Text == $"The battle lost weighs on {c.Name}: +{got} strain.");
+        Assert.Contains(w.History, h => h.Text == $"The battle lost weighed on {c.Name}: +{got} strain.");
         Assert.DoesNotContain(w.History, h => h.Text.Contains("_") || h.Text.Contains("(battle"));
-        Assert.Equal($"{c.Name} declared the war against {Pronoun.His(c)} own nature, and feels it: +3 strain.", FrictionTable.Says(c, "declare_war", 3));
+        Assert.Equal($"{c.Name} declared the war against {Pronoun.His(c)} own nature, and felt it: +3 strain.", FrictionTable.Says(c, "declare_war", 3));
     }
 
     // ---------------- D-05: a withdrawal with nothing lost ----------------
@@ -422,7 +422,7 @@ public class R1BattlesDTests
         HousePeace.Conclude(w, fs, Content.Fleets, "vega", "corwin", HousePeace.Tribute, "");
         Assert.Equal(net, w.House("vega")!.Treasury.Credits - before);
         foreach (var (g, was) in goodsBefore) Assert.Equal(goods.Where(x => x.g.good == g).Sum(x => x.p.To == "vega" ? x.g.n : -x.g.n), w.House("vega")!.Treasury.Get(g) - was);
-        Assert.Contains(w.History, h => h.Text.StartsWith("House Corwin takes the peace for tribute. A truce binds both houses until year"));
+        Assert.Contains(w.History, h => h.Text.StartsWith("House Corwin took the peace for tribute. A truce bound both houses until year"));
     }
 
     // ---------------- D-21: the mover's say before the chair buys peace ----------------
@@ -439,7 +439,7 @@ public class R1BattlesDTests
         Assert.Null(NationSystem.ChairSayRefusal(w, n, mine, "year"));
         Year(w, ns);
         Assert.False(n.AtWar);
-        Assert.Contains(w.History, h => h.Text.StartsWith($"The war with {Counted.Mid(d.Name)} is lost: they stand ") && h.Text.Contains($"and {d.Threshold} ahead loses it for the Reach.") && h.Text.Contains("who moved the war, said nothing"));
+        Assert.Contains(w.History, h => h.Text.StartsWith($"The war with {Counted.Mid(d.Name)} was lost: they stood ") && h.Text.Contains($"and {d.Threshold} ahead lost it for the Reach.") && h.Text.Contains("who moved the war, said nothing"));
 
         // a year more: two influence, and the chair waits out that year too
         var (w2, ns2, _, me2, mine2, _) = NationsStart(); var n2 = w2.Nation("vashti")!; var ctx2 = new CommandContext(w2, TestContent.Rng()); w2.Pools[me2.Id].Influence = 5;
@@ -479,7 +479,7 @@ public class R1BattlesDTests
         Assert.True(FleetSystem.Beaten(w, "corwin")); Assert.False(FleetSystem.Beaten(w, "aurelian"));
         fs.EndBeatenWars(w);
         Assert.False(w.AtWar("aurelian", "corwin"));
-        Assert.Contains(w.History, h => h.Text == "The war between House Aurelian and House Corwin is over: House Corwin has no world and no hull left, and sues for peace.");
+        Assert.Contains(w.History, h => h.Text == "The war between House Aurelian and House Corwin was over: House Corwin had no world and no hull left, and sued for peace.");
         // against the player's house its envoy waits on the player's answer
         var w2 = Rings(); var fs2 = Fleets(); foreach (var id in w2.Fleets.Keys.ToList()) w2.Fleets.Remove(id);
         At(w2, "v", "vega", "tessaly", 3); fs2.DeclareWar(w2, "vega", "corwin"); w2.Holding("corwin_world")!.OwnerId = "vega";
@@ -505,7 +505,7 @@ public class R1BattlesDTests
         Assert.Equal(t.TruceUntil, war.BrokeTruce);
         Assert.Equal(legit - FleetSystem.TruceLegitimacy, w.House("corwin")!.Legitimacy);
         Assert.Equal(regard - FleetSystem.TruceRegard, w.GetRelationship("aurelian_head", "corwin_head")!.Disposition);
-        Assert.Contains(w.History, h => h.Text.StartsWith("House Corwin breaks the truce with House Vega"));
+        Assert.Contains(w.History, h => h.Text.StartsWith("House Corwin broke the truce with House Vega"));
         Assert.Equal($" It breaks the peace made in year {t.EndedYear}. That peace bound both houses to a truce until year {t.TruceUntil}, and House Corwin pays for breaking it: {FleetSystem.TruceLegitimacy} legitimacy, and every house's head thinks {FleetSystem.TruceRegard} the less of its head.", FleetSystem.PeaceBrokenSays(w, war));   // round 3: the cost is said with the breach
         Assert.Equal(war.Why, war.BrokeTruceWhy);   // the reason is stated
         // a truce ends

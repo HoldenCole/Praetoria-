@@ -65,7 +65,7 @@ public static partial class WealthSystem
         if (DynastySystem.Spouse(w, to) is { } spouse && spouse.Id != head.Id) Regard(w, spouse, head, EstateSpouseRegard);
         LifeSystem.Note(w, to, "deed", $"Was settled with {name} by {head.Name}.");
         if (house.Id == w.Protagonist?.HouseId)
-            w.Log($"{head.Name} buys {name} for {Money.Credits(cost)} and settles it on {to.Name}: {Money.Show(EstatePays)} a year for life{(to.Age < Adult ? $", kept for {Pronoun.Him(to)} until {Pronoun.He(to)} {Pronoun.Is(to)} of age" : "")}, and {Pronoun.Hers(to)} to leave.");
+            w.Log($"{head.Name} bought {name} for {Money.Credits(cost)} and settled it on {to.Name}: {Money.Show(EstatePays)} a year for life{(to.Age < Adult ? $", kept for {Pronoun.Him(to)} until {Pronoun.He(to)} {Pronoun.Is(to)} of age" : "")}, and {Pronoun.Hers(to)} to leave.");
         return item;
     }
 
@@ -117,7 +117,7 @@ public static partial class WealthSystem
         PolicySystem.Sway(w, house.Id, "old_blood", SeatSway);
         foreach (var k in w.LivingCharacters().Where(k => k.HouseId == house.Id && k.Id != head.Id && k.Age >= Adult).OrderBy(k => k.Id, StringComparer.Ordinal)) Regard(w, k, head, SeatRegard);
         LifeSystem.Note(w, head, "deed", grade == 1 ? $"Built the manor of {house.Name} on {world.Name}." : $"Made the seat of {house.Name} on {world.Name} a {SeatName(grade)}.");
-        w.Log(grade == 1 ? $"{head.Name} builds a manor on {world.Name} for {Money.Credits(SeatCost(grade))}. {house.Name} has a seat." : $"{head.Name} makes the seat of {house.Name} on {world.Name} a {SeatName(grade)}, for {Money.Credits(SeatCost(grade))}.");   // any house's: a seat is seen
+        w.Log(grade == 1 ? $"{head.Name} built a manor on {world.Name} for {Money.Credits(SeatCost(grade))}. {house.Name} had a seat." : $"{head.Name} made the seat of {house.Name} on {world.Name} a {SeatName(grade)}, for {Money.Credits(SeatCost(grade))}.");   // any house's: a seat is seen
     }
 
     /// <summary>The year of a seat, for every house that has one: it is lost with the world it stands on; its keep is paid, or it is
@@ -131,7 +131,7 @@ public static partial class WealthSystem
             if (world == null || world.OwnerId != h.Id)
             {
                 LegitimacyBook.Move(w, h, -SeatLostLegitimacy * h.SeatGrade, LegitimacyBook.Land, "The house's seat was lost with its world"); h.SeatGrade = 0; h.SeatHoldingId = ""; w.WorldCounters.Remove(SeatShutKey(h.Id));
-                if (h.Id == mine) { w.Tell("warn", $"The {name} of your house stood on {world?.Name ?? "a world that is gone"}, and is lost with it", "house:purse", world?.Id ?? ""); w.Log($"The {name} of {h.Name} stood on {world?.Name ?? "a world that is gone"}. It is lost with the world, and the house is thought the less of."); }
+                if (h.Id == mine) { w.Tell("warn", $"The {name} of your house stood on {world?.Name ?? "a world that is gone"}, and is lost with it", "house:purse", world?.Id ?? ""); w.Log($"The {name} of {h.Name} stood on {world?.Name ?? "a world that was gone"}. It was lost with the world, and the house was thought the less of."); }
                 continue;
             }
             int keep = SeatKeep(h.SeatGrade);
@@ -141,7 +141,7 @@ public static partial class WealthSystem
                 // said as a line of its own, as an unpaid keep of the household is (round 3: an allowance or a seat the treasury could not pay
                 // stood in the year's book as "The allowances and your seat cost less than foretold", with nothing to say why)
                 if (h.Id == mine) { Presentation.TurnStages.Unpaid(w, "allowances", (long)keep * Money.PerUnit); Presentation.TurnStages.Otherwise(w, h, "allowances", $"The keep of the {name}, unpaid: the treasury was short", (long)keep * Money.PerUnit); }
-                if (h.Id == mine && first) w.Log($"{h.Name} cannot pay the {Money.Credits(keep)} its {name} costs a year. The house is shut up, and gives nothing until its keep is paid.");
+                if (h.Id == mine && first) w.Log($"{h.Name} could not pay the {Money.Credits(keep)} its {name} cost a year. The house was shut up, and gave nothing until its keep was paid.");
                 continue;
             }
             using (Praetoria.Core.Diagnostics.Perf.Time("book:seat")) h.Treasury.Credits -= keep;   // booked apart, as the top bar foretells it (docs/MONEY.md, "One ledger")
@@ -150,7 +150,7 @@ public static partial class WealthSystem
             if (h.SeatGrade >= 3 && Economy.HeadOf(w, h) is { Alive: true } host && Guest(w, h, host) is { } guest)
             {
                 Regard(w, guest, host, GuestRegard, ceiling: GuestCeiling); Regard(w, host, guest, GuestRegard, ceiling: GuestCeiling);
-                if (h.Id == mine) w.Log($"{guest.Name} of {w.House(guest.HouseId)?.Name} is received at the palace on {world.Name}. Each thinks the better of the other for it.");
+                if (h.Id == mine) w.Log($"{guest.Name} of {w.House(guest.HouseId)?.Name} was received at the palace on {world.Name}. Each thought the better of the other for it.");
             }
         }
     }
@@ -201,7 +201,7 @@ public static partial class WealthSystem
         if (who.Id != head.Id) Regard(w, who, head, fromPurse ? TownHousePurseRegard : TownHouseRegard);
         LifeSystem.Note(w, who, "deed", who.Id == head.Id ? $"Took a house at {CapitalName(w)}." : $"Was given a house at {CapitalName(w)} by {head.Name}.");
         if (house.Id == w.Protagonist?.HouseId)
-            w.Log(who.Id == head.Id ? $"{head.Name} takes a house at {CapitalName(w)} for {Money.Credits(cost)}{(fromPurse ? $", out of {Pronoun.His(head)} own purse" : "")}." : $"{head.Name} buys {who.Name} a house at {CapitalName(w)} for {Money.Credits(cost)}{(fromPurse ? $", out of {Pronoun.His(head)} own purse" : "")}. It is {Pronoun.Hers(who)}.");
+            w.Log(who.Id == head.Id ? $"{head.Name} took a house at {CapitalName(w)} for {Money.Credits(cost)}{(fromPurse ? $", out of {Pronoun.His(head)} own purse" : "")}." : $"{head.Name} bought {who.Name} a house at {CapitalName(w)} for {Money.Credits(cost)}{(fromPurse ? $", out of {Pronoun.His(head)} own purse" : "")}. It was {Pronoun.Hers(who)}.");
         return item;
     }
     private static Heirloom MakeTownHouse(World w, House house, Character who, int cost)
@@ -217,7 +217,7 @@ public static partial class WealthSystem
         if (w.FamilyAutonomy <= 0 || AtTheCapital(w, c.Id) || !(w.Candidacies.Any(cd => cd.CharacterId == c.Id) || LadderSystem.Seat(w, c.Id) != null)) return false;
         int cost = TownHouseCost(w, c); if (c.Purse < cost + KinHouseKeepsBack) return false;
         c.Purse -= cost; MakeTownHouse(w, house, c, cost); c.LastSpend = $"Bought a house at {CapitalName(w)} for {Money.Credits(cost)}.";
-        LifeSystem.Note(w, c, "deed", $"Took a house at {CapitalName(w)}."); w.Log($"{c.Name} buys a house at {CapitalName(w)} out of {Pronoun.His(c)} own purse."); return true;
+        LifeSystem.Note(w, c, "deed", $"Took a house at {CapitalName(w)}."); w.Log($"{c.Name} bought a house at {CapitalName(w)} out of {Pronoun.His(c)} own purse."); return true;
     }
 
     // ---------------- other houses, and the year ----------------

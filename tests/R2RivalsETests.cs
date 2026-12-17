@@ -237,7 +237,7 @@ public class R2RivalsETests
         Assert.True(tc.Executor.TryExecute(new ProsecutionCommand(me.Id, ProsecutionCommand.Prosecute, deed.Id, Offices), ctx));
         var trial = Assert.Single(w.Indictments); Assert.Equal("", trial.Outcome); Assert.Equal(w.Turn, trial.HearTurn); Assert.False(deed.Answered);
         Assert.Contains(trial, LadderSystem.TrialsOf(w, mine.Id)); Assert.Contains(trial, LadderSystem.TrialsOf(w, thief.HouseId));
-        Assert.Contains(w.History, h => h.Text.Contains("The trial is set for the year's end, before " + judge.Name));
+        Assert.Contains(w.History, h => h.Text.Contains("The trial was set for the year's end, before " + judge.Name));
         Assert.Equal("at the end of this year", LadderSystem.HearsSays(w, trial));
         int before = LadderSystem.TrialOdds(w, trial).chance, credits = mine.Treasury.Credits, pleads = LadderSystem.ProsecutionAt(w, trial);
         Assert.True(tc.Executor.TryExecute(new TrialCommand(me.Id, LadderSystem.Hire, trial.Id), ctx));

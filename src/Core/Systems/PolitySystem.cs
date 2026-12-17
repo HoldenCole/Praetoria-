@@ -147,7 +147,7 @@ public sealed class PolitySystem
             if (Systems.Economy.HeadOf(w, chair) is { } ch && hh != null) { RegardBook.Move(w, ch.Id, hh.Id, -15, RegardBook.Breakaway); }
             LegitimacyBook.Move(w, house, -2, LegitimacyBook.Scandal, "Sounded out a house about leaving the Reach, and was reported");
             if (house.Id == mine) Mark(w, ReportedFlag);
-            w.Log($"{target.Name} hears {house.Name} out, and sends an account of the conversation to {chair.Name} the same night.");
+            w.Log($"{target.Name} heard {house.Name} out, and sent an account of the conversation to {chair.Name} the same night.");
             return false;
         }
         if (th != null && hh != null)
@@ -155,17 +155,17 @@ public sealed class PolitySystem
             int gain = how == Gift ? GiftRegard + (target.Treasury.Credits < 20 ? 4 : 0) : how == Promise ? PromiseRegard : how == Threat ? ThreatRegard : WordRegard;
             RegardBook.Move(w, th.Id, hh.Id, gain, RegardBook.Breakaway);
         }
-        if (how == Promise) { w.WorldCounters[PromisedKey(target.Id, house.Id)] = w.Turn; w.Log($"{house.Name} promises {target.Name} a place in whatever comes after. It is a debt, and both of them know it."); }
+        if (how == Promise) { w.WorldCounters[PromisedKey(target.Id, house.Id)] = w.Turn; w.Log($"{house.Name} promised {target.Name} a place in whatever came after. It was a debt, and both of them know it."); }
         if (how == Threat)
         {
             w.WorldCounters[CowedKey(target.Id, house.Id)] = w.Turn;
-            w.Log($"{house.Name} lets {target.Name} understand what its fleets could do. {target.Name} will go where it is told, and will not forget being told."); return false;
+            w.Log($"{house.Name} let {target.Name} understand what its fleets could do. {target.Name} would go where it was told, and would not forget being told."); return false;
         }
         bool won = Regard(w, target, house) >= JoinRegard && !w.WorldCounters.ContainsKey(PledgeKey(target.Id, house.Id));
         if (Regard(w, target, house) >= JoinRegard) w.WorldCounters[PledgeKey(target.Id, house.Id)] = w.Turn;
         if (won && house.Id == mine) Mark(w, WonOverFlag);
-        w.Log(won ? $"{target.Name} gives {house.Name} its word: if the region goes its own way, it goes too."
-                  : how == Gift ? $"{house.Name} sends {target.Name} a gift that asks for nothing. {target.Name} thinks the better of it." : $"{house.Name} has a quiet word with {target.Name} about how things are governed from the capital.");
+        w.Log(won ? $"{target.Name} gave {house.Name} its word: if the region went its own way, it went too."
+                  : how == Gift ? $"{house.Name} sent {target.Name} a gift that asked for nothing. {target.Name} thought the better of it." : $"{house.Name} had a quiet word with {target.Name} about how things were governed from the capital.");
         return won;
     }
 
@@ -348,11 +348,11 @@ public sealed class PolitySystem
         if (chair != null && Economy.HeadOf(w, chair) is { } ch && Economy.HeadOf(w, house) is { } hh) { RegardBook.Move(w, ch.Id, hh.Id, -30, RegardBook.Breakaway); }
         string who = Economy.HeadOf(w, house)?.Name ?? house.Name;
         w.Log($"{house.Name} DECLARES {region.Name} INDEPENDENT of {(w.IsImperium ? "the throne" : "the Senate")}: {p.Name}, {FormName(form)}, with {who} as its {RulerStyle(form, Economy.HeadOf(w, house))}."
-            + (backers.Count > 0 ? $" {string.Join(", ", backers.Select(b => b.Name))} {(backers.Count == 1 ? "goes" : "go")} with it." : ""));
+            + (backers.Count > 0 ? $" {string.Join(", ", backers.Select(b => b.Name))} {(backers.Count == 1 ? "went" : "go")} with it." : ""));
         if (house.Id == mine) Mark(w, DeclaredFlag); else Mark(w, OtherBreaksFlag);
         if (temper <= 0)
         {
-            w.Log($"The Reach does not answer with a fleet: {(why.Count > 0 ? why[0] : "it has not the will")}.");
+            w.Log($"The Reach did not answer with a fleet: {(why.Count > 0 ? why[0] : "it had not the would")}.");
             Recognise(w, p, letGo: true);
         }
         else SendTheFleets(w, p, house, backers, region.Name);
@@ -365,7 +365,7 @@ public sealed class PolitySystem
         p.WarSince = w.Turn; p.Recognised = 0; p.Foes = SentFoes(w);
         foreach (var foe in p.Foes) Send(w, foe, leader.Id);
         for (int i = 0; i < others.Count && p.Foes.Count > 0; i++) if (others[i].Id != leader.Id) Send(w, p.Foes[i % p.Foes.Count], others[i].Id);
-        w.Log($"{(w.IsImperium ? "The throne" : "The Reach")} will not have it. {string.Join(", ", p.Foes.Select(id => w.House(id)?.Name ?? id))} are sent to bring {regionName} back.");
+        w.Log($"{(w.IsImperium ? "The throne" : "The Reach")} would not have it. {string.Join(", ", p.Foes.Select(id => w.House(id)?.Name ?? id))} were sent to bring {regionName} back.");
     }
 
     /// <summary>The houses the Reach sends against a region that has left it: the chair first (under a throne, the throne's own house),
@@ -436,17 +436,17 @@ public sealed class PolitySystem
         if (house.Id == mine) Mark(w, JoinedFlag); else if (p.Members.Contains(mine ?? "")) Mark(w, JoinedOursFlag);
         if (region == null)
         {
-            if (p.Recognised > 0) { w.Log($"{house.Name} goes over to {p.Name}. It has no seat in the Senate from today."); return false; }
+            if (p.Recognised > 0) { w.Log($"{house.Name} went over to {p.Name}. It had no seat in the Senate from today."); return false; }
             // a state still fighting: the house joins its war
             foreach (var foe in p.Foes) Send(w, foe, house.Id);
-            w.Log($"{house.Name} goes over to {p.Name} in the middle of its war, and is at war with {(w.IsImperium ? "the throne" : "the Reach")} from today."); return true;
+            w.Log($"{house.Name} went over to {p.Name} in the middle of its war, and was at war with {(w.IsImperium ? "the throne" : "the Reach")} from today."); return true;
         }
         p.Regions.Add(regionId);
-        w.Log($"{house.Name} takes {region.Name} out of the Reach and into {p.Name}." + (backers.Count > 0 ? $" {string.Join(", ", backers.Select(b => b.Name))} {(backers.Count == 1 ? "goes" : "go")} with it." : ""));
-        if (temper <= 0) { w.Log("The Reach does not answer with a fleet. The treaty stands, and the maps are redrawn."); return false; }
+        w.Log($"{house.Name} took {region.Name} out of the Reach and into {p.Name}." + (backers.Count > 0 ? $" {string.Join(", ", backers.Select(b => b.Name))} {(backers.Count == 1 ? "went" : "go")} with it." : ""));
+        if (temper <= 0) { w.Log("The Reach did not answer with a fleet. The treaty stood, and the maps were redrawn."); return false; }
         // the Reach calls it a breach of the treaty, and what it named in that treaty is at war with it again
         p.Temper = temper; p.TreatyUntil = 0; Mark(w, BreachFlag);
-        w.Log($"The Reach calls it a breach of the treaty. {char.ToUpperInvariant(p.Name[0])}{p.Name[1..]} is at war for its life again.");
+        w.Log($"The Reach called it a breach of the treaty. {char.ToUpperInvariant(p.Name[0])}{p.Name[1..]} was at war for its life again.");
         SendTheFleets(w, p, w.House(p.HeadHouseId) ?? house, p.Members.Select(id => w.House(id)).Where(h => h != null).Select(h => h!).ToList(), region.Name);
         return true;
     }
@@ -470,7 +470,7 @@ public sealed class PolitySystem
         Shift(ruler, house, -25); Shift(chair, house, 10);
         w.WorldCounters["polities_left"] = w.Counter("polities_left") + 1;
         if (house.Id == mine) Mark(w, LeftFlag); else if (p.Members.Contains(mine ?? "")) Mark(w, LeftOursFlag);
-        w.Log($"{house.Name} leaves {p.Name} and takes its seat in the Senate again. Its worlds go with it.");
+        w.Log($"{house.Name} left {p.Name} and took its seat in the Senate again. Its worlds go with it.");
     }
 
     // ---------------- stirring the camps (docs/BREAKAWAY.md, what brings the great war) ----------------
@@ -510,17 +510,17 @@ public sealed class PolitySystem
                     // one that has come to think ill enough of it will say so in the chamber while the talk lasts (docs/BREAKAWAY.md)
                     if ((w.GetRelationship(hd.Id, ah.Id)?.Disposition ?? 0) <= CensureAt) w.WorldCounters[StirredKey(h.Id, against.Id)] = w.Turn + StirYears;
                 }
-            w.Log($"What is said in the great houses this year is said, more than anything, about {against.Name}.");
+            w.Log($"What was said in the great houses this year was said, more than anything, about {against.Name}.");
         } w.WorldCounters[StirKey] = w.Turn + StirYears; w.WorldCounters["camps_stirred"] = w.Counter("camps_stirred") + 1;
         if (house.Id == mine) Mark(w, StirredFlag);
         if (house.Id == mine && against != null) w.WorldCounters[MyStirKey(against.Id)] = w.Turn + StirYears;   // whose money it was, should it come to a war
-        w.Log($"Money moves, and letters. For {StirYears} years the great houses will hear worse of one another than they did.");
+        w.Log($"Money moved, and letters. For {StirYears} years the great houses would hear worse of one another than they did.");
         var chair = RegionSystem.CapitalHolder(w); bool heard = chair != null && chair.Id != house.Id && Hash($"stir:{house.Id}:{w.Turn}") % 3 == 0;
         if (!heard) return false;
         if (Systems.Economy.HeadOf(w, chair!) is { } ch && Systems.Economy.HeadOf(w, house) is { } hh) { RegardBook.Move(w, ch.Id, hh.Id, -15, RegardBook.Breakaway); }
         LegitimacyBook.Move(w, house, -3, LegitimacyBook.Scandal, "Money spent stirring up a war, and traced"); if (house.Id == mine) Mark(w, ReportedFlag);
         if (against != null && Systems.Economy.HeadOf(w, against) is { } victim && Systems.Economy.HeadOf(w, house) is { } me2 && victim.Id != me2.Id) { RegardBook.Move(w, victim.Id, me2.Id, -25, RegardBook.Breakaway); }   // and so does the house it was aimed at
-        w.Log($"{chair!.Name} learns whose money it was. {house.Name} is spoken of in the capital as a house that wants a war."); return true;
+        w.Log($"{chair!.Name} learned whose money it was. {house.Name} was spoken of in the capital as a house that wanted a war."); return true;
     }
 
     // ---------------- a war over what was said (docs/BREAKAWAY.md, "Stirring the camps") ----------------
@@ -551,7 +551,7 @@ public sealed class PolitySystem
             var target = StirredAgainst(w, h.Id); if (target == null || target.Id == mine || WarOverWordsRefusal(w, h, target) != null) continue;
             _fleets.DeclareWar(w, h.Id, target.Id);
             w.WorldCounters.Remove(StirredKey(h.Id, target.Id)); w.WorldCounters[WarOverWordsCounter] = w.Counter(WarOverWordsCounter) + 1;
-            w.Log($"{h.Name} goes to war with {target.Name}. Nothing has been taken from it and nothing done to it: it is over what has been said of {target.Name} in every great house these three years.");
+            w.Log($"{h.Name} went to war with {target.Name}. Nothing had been taken from it and nothing done to it: it was over what had been said of {target.Name} in every great house these three years.");
             if (w.Counter(MyStirKey(target.Id)) >= w.Turn) Mark(w, WarOverWordsFlag);
             break;
         }
@@ -568,7 +568,7 @@ public sealed class PolitySystem
         var mine = w.Protagonist?.HouseId; Peace(w, p); p.Recognised = w.Turn; p.Foes.Clear(); p.TreatyUntil = w.Turn + TreatyYears; p.WarSince = 0;
         if (w.House(p.HeadHouseId) is { } head) LegitimacyBook.Move(w, head, 10, LegitimacyBook.Beyond, "Named in a treaty as the head of a state");
         string counted = IsFreeHold(p) ? "free_states_recognised" : "polities_recognised"; w.WorldCounters[counted] = w.Counter(counted) + 1;
-        if (!letGo) w.Log($"The Reach makes peace with {p.Name} and names it in the treaty. It is a state now, and will be on the maps.");
+        if (!letGo) w.Log($"The Reach made peace with {p.Name} and named it in the treaty. It was a state now, and would be on the maps.");
         if (p.Members.Contains(mine ?? "")) Mark(w, letGo ? LetGoFlag : WonFlag);
     }
 
@@ -576,7 +576,7 @@ public sealed class PolitySystem
     public void Dissolve(World w, Polity p, string why)
     {
         var mine = w.Protagonist?.HouseId; var chair = RegionSystem.CapitalHolder(w); Peace(w, p); w.Polities.Remove(p);
-        w.Log($"{char.ToUpperInvariant(p.Name[0])}{p.Name[1..]} is no more: {why}. Its worlds are the Reach's again.");
+        w.Log($"{char.ToUpperInvariant(p.Name[0])}{p.Name[1..]} was no more: {why}. Its worlds were the Reach's again.");
         foreach (var id in p.Members)
         {
             var h = w.House(id); if (h == null) continue; h.PolityId = "";
@@ -637,7 +637,7 @@ public sealed class PolitySystem
         for (int i = 1; i < members.Count && p.Foes.Count > 0; i++) Send(w, p.Foes[i % p.Foes.Count], members[i]);
         w.WorldCounters["reconquests"] = w.Counter("reconquests") + 1;
         if (p.Members.Contains(mine ?? "")) Mark(w, ReconquestFlag);
-        w.Log($"The Reach comes back for {p.Name}. {string.Join(", ", p.Foes.Select(id => w.House(id)?.Name ?? id))} are sent. The treaty is so much paper.");
+        w.Log($"The Reach came back for {p.Name}. {string.Join(", ", p.Foes.Select(id => w.House(id)?.Name ?? id))} were sent. The treaty was so much paper.");
     }
 
     public string? RejoinRefusal(World w, House? house)
@@ -661,8 +661,8 @@ public sealed class PolitySystem
         { RegardBook.Move(w, ch.Id, rh.Id, (atWar ? 5 : 15), RegardBook.Breakaway); }
         w.WorldCounters["polities_rejoined"] = w.Counter("polities_rejoined") + 1;
         if (p.Members.Contains(mine ?? "")) Mark(w, RejoinedFlag);
-        w.Log(atWar ? $"{char.ToUpperInvariant(p.Name[0])}{p.Name[1..]} lays down its arms and comes back into the Reach on the Reach's terms."
-                    : $"{char.ToUpperInvariant(p.Name[0])}{p.Name[1..]} comes back into the Reach of its own will. Its houses take their seats again.");
+        w.Log(atWar ? $"{char.ToUpperInvariant(p.Name[0])}{p.Name[1..]} laid down its arms and came back into the Reach on the Reach's terms."
+                    : $"{char.ToUpperInvariant(p.Name[0])}{p.Name[1..]} came back into the Reach of its own will. Its houses took their seats again.");
     }
 
     /// <summary>Out of the great war: a side that cannot win but holds a region keeps it, and the peace says so.</summary>
@@ -674,7 +674,7 @@ public sealed class PolitySystem
         var worlds = Worlds(w, regionId);
         foreach (var h in side.Where(h => h.Id == leader.Id || worlds.Any(x => x.OwnerId == h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal)) Leave(w, h, p);
         p.Recognised = w.Turn; p.TreatyUntil = w.Turn + TreatyYears; w.WorldCounters["polities_recognised"] = w.Counter("polities_recognised") + 1; Mark(w, PartitionFlag);
-        w.Log($"The peace partitions the Reach. {region.Name} goes its own way as {p.Name}, {FormName(p.Form)}, under {leader.Name}: {string.Join(", ", p.Members.Select(id => w.House(id)?.Name ?? id))}.");
+        w.Log($"The peace partitioned the Reach. {region.Name} went its own way as {p.Name}, {FormName(p.Form)}, under {leader.Name}: {string.Join(", ", p.Members.Select(id => w.House(id)?.Name ?? id))}.");
         return p;
     }
 
@@ -717,7 +717,7 @@ public sealed class PolitySystem
             else if (years >= 2 && lead <= LoseLead) Dissolve(w, p, "it is beaten in the field");
             else if (years >= WinYears && share >= HoldShare && (lead >= WinLead || Will(w, p) <= 0))
             {
-                w.Log(lead >= WinLead ? $"{p.Name} has beaten what the Reach sent against it." : $"After {Counted.Years(years)} the Reach has no more will to bring {p.Name} back.");
+                w.Log(lead >= WinLead ? $"{p.Name} had beaten what the Reach sent against it." : $"After {Counted.Years(years)} the Reach had no more will to bring {p.Name} back.");
                 Recognise(w, p);
             }
         }
@@ -738,7 +738,7 @@ public sealed class PolitySystem
                     continue;
                 }
                 if (Systems.Economy.HeadOf(w, owed) is { } oh && Systems.Economy.HeadOf(w, ruler) is { } rh && oh.Id != rh.Id) { RegardBook.Move(w, oh.Id, rh.Id, -8, RegardBook.Breakaway); }
-                if (ruler.Id == mine && !w.HasFlag(UnpaidFlag)) { Mark(w, UnpaidFlag); w.Log($"{ruler.Name} cannot pay {owed.Name} what it was promised this year. {owed.Name} had been counting on it."); }
+                if (ruler.Id == mine && !w.HasFlag(UnpaidFlag)) { Mark(w, UnpaidFlag); w.Log($"{ruler.Name} could not pay {owed.Name} what it was promised this year. {owed.Name} had been counting on it."); }
             }
             var leaver = p.Members.Where(id => id != p.HeadHouseId && id != mine).Select(id => w.House(id)).Where(h => h != null && Regard(w, h!, ruler) <= LeavesRegard && !Cowed(w, h!, ruler) && Hash($"leaves:{h!.Id}:{w.Turn}") % 3 == 0)
                 .OrderBy(h => Regard(w, h!, ruler)).ThenBy(h => h!.Id, StringComparer.Ordinal).FirstOrDefault();

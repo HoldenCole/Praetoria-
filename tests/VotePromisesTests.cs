@@ -746,7 +746,7 @@ public partial class VotePromisesTests
         g = Reload(g); m = g.W.Motions.First(x => x.Id == m.Id); outed = g.W.House(outed.Id)!; Session(g);
         Assert.Equal(0, m.Votes[outed.Id]); Assert.Equal(ForWeight(g, m), m.ForWeight);   // struck, and the tally is taken without it
         Assert.Contains(g.Mine.LegitimacyRecord.Changes, c => c.By == -SenateSystem.BribeOutLegitimacy && c.Cause == LegitimacyBook.Scandal && c.Line == "A bought vote came out on the floor");
-        Assert.Contains(g.W.History, h => h.Text.Contains($"It comes out on the floor that {g.Mine.Name} paid {outed.Name} for its vote. The vote is struck"));
+        Assert.Contains(g.W.History, h => h.Text.Contains($"It came out on the floor that {g.Mine.Name} paid {outed.Name} for its vote. The vote was struck"));
         // and the report that says so names the head who took the purse
         var (f, bought) = Report(g, "a_purse_on_the_senate_floor", "bought"); Assert.Equal(g.HeadOf(outed).Id, bought.Id); Assert.True(g.W.HasFlag(VoteMarks.PurseOutFlag));
     }
@@ -851,7 +851,7 @@ public partial class VotePromisesTests
         Session(g);
         Assert.True(censure.Resolved); Assert.Equal(-1, censure.Votes[a.Id]); Assert.Equal(-1, censure.Votes[b.Id]);
         Assert.Equal(AgainstWeight(g, censure), censure.AgainstWeight);   // cast and counted
-        Assert.Contains(g.W.History, h => h.Text.Contains($"{a.Name} declares against the motion of") && h.Text.Contains($"as it owed {g.Mine.Name} a favour"));
+        Assert.Contains(g.W.History, h => h.Text.Contains($"{a.Name} declared against the motion of") && h.Text.Contains($"as it owed {g.Mine.Name} a favour"));
         Assert.Contains(g.Tc.Dealings.Lasting(g.W, g.Mine, a), x => x.text.Contains("paid with its vote: 1 time"));
         // spent on the censure, it is not owed again for your next motion
         Only(g); var levy = IMove(g); Assert.False(g.Senate.Owes(g.W, levy, a.Id));
@@ -962,7 +962,7 @@ public partial class VotePromisesTests
         Assert.True(m.Resolved); Assert.Equal(before - WealthSystem.FavourBroken, g.Regard(theirs));   // the new head remembers, -15
         Assert.True(g.Told($"{theirs.Name} called in the favour you owed it on its motion, and you did not vote for it. Its head thinks −15 of you."));
         var line = Assert.Single(g.W.History, h => h.Text.Contains($"{theirs.Name} called in the favour {g.Mine.Name} owed it"));   // third person (round 3)
-        Assert.DoesNotContain("gift", line.Text); Assert.Contains($"{heir.Name} will remember it", line.Text);
+        Assert.DoesNotContain("gift", line.Text); Assert.Contains($"{heir.Name} would remember it", line.Text);
         Assert.Contains(g.Tc.Dealings.Lasting(g.W, g.Mine, theirs), x => x.text == "Favours it called in: honoured 0 times, refused 1 time.");   // what it remembers
         Assert.False(WealthSystem.FavourOwed(g.W, g.Mine.Id, theirs.Id));
     }
@@ -973,7 +973,7 @@ public partial class VotePromisesTests
         var (g, theirs) = Asked(); var m = g.Senate.Add(g.W, theirs.Id, "levy", ""); Leans(g, m, g.Mine, -6);
         IVote(g, m, 1); int before = g.Regard(theirs); Session(g);
         Assert.Equal(before + WealthSystem.FavourKept, g.Regard(theirs)); Assert.True(g.Told("you voted for it. The account is even, and its head thinks +5 of you."));
-        Assert.Contains(g.W.History, h => h.Text.Contains($"{theirs.Name} called in the favour {g.Mine.Name} owed it, and got the vote it was owed. The account is even."));   // third person (round 3)
+        Assert.Contains(g.W.History, h => h.Text.Contains($"{theirs.Name} called in the favour {g.Mine.Name} owed it, and got the vote it was owed. The account was even."));   // third person (round 3)
         Assert.False(WealthSystem.FavourOwed(g.W, g.Mine.Id, theirs.Id));
     }
 
@@ -1035,7 +1035,7 @@ public partial class VotePromisesTests
         var mover = Others(g0).First(h => h.Id != owes0.Id); var m0 = TheyMove(g0, mover); IVote(g0, m0, -1); Leans(g0, m0, owes0, 6);   // you are against; it leans hard for
         var call = new DealingsCommand(g0.Me.Id, DealingsCommand.CallVote, owes0.Id, g0.Tc.Dealings, m0.Id); Assert.True(g0.Do(call), call.Refusal(g0.Ctx));
         Assert.Equal(-1, m0.Votes[owes0.Id]); Assert.False(WealthSystem.FavourOwed(g0.W, owes0.Id, g0.Mine.Id));
-        Assert.Contains(g0.W.History, h => h.Text.Contains($"calls in what {owes0.Name} owes: it declares against the motion, and owes nothing more."));
+        Assert.Contains(g0.W.History, h => h.Text.Contains($"called in what {owes0.Name} owed: it declared against the motion, and owed nothing more."));
         Assert.Equal("it has declared against it already", new LobbyCommand(g0.Me.Id, m0.Id, owes0.Id, -1).Refusal(g0.Ctx));   // a whip your way would strike it
         var g = Reload(g0); var owes = g.W.House(owes0.Id)!; var m = g.W.Motions.First(x => x.Id == m0.Id);
         Assert.True(g.Senate.Lean(g.W, m, owes.Id) > 0); Session(g);
@@ -1077,7 +1077,7 @@ public partial class VotePromisesTests
         var tally = TallyNow(g); Assert.Equal(before[to] + seats, tally[to]); Assert.Equal(before[patron] - seats, tally[patron]); Assert.Equal(before[own!], tally[own!]);
         bool elected = tally.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).Take(2).Any(kv => kv.Key == to);
         Session(g); Assert.True(g.W.HasFlag("election_held"));
-        Assert.Contains(g.W.History, h => h.Text.StartsWith("The Senate elects its consuls") && h.Text.Contains($"{toHouse.Name} ({tally[to]})"));   // counted at the count
+        Assert.Contains(g.W.History, h => h.Text.StartsWith("The Senate elected its consuls") && h.Text.Contains($"{toHouse.Name} ({tally[to]})"));   // counted at the count
         Assert.Equal(elected, WealthSystem.FavourOwed(g.W, to, g.Mine.Id)); Assert.Null(ElectionSystem.PledgedTo(g.W, g.Mine.Id));
         if (elected) Assert.True(g.Told($"{toHouse.Name} is elected with the seats you pledged, and owes your house a favour."));
         Assert.True(elected, "the test picks the nominee your seats elect");
@@ -1124,7 +1124,7 @@ public partial class VotePromisesTests
         int drawnWithout = ElectionSystem.DrawnBy(w, offices, Wt(g), g.Mine.Id).Sum(x => x.seats); w.WorldFlags.Add(ElectionSystem.PledgePrefix + patronId + ">" + g.Mine.Id);
         Assert.Equal(without - drawnWithout + g.Senate.Weight(w, patronId), mineBefore - drawnWith);   // its seats are counted for you
         Session(g);
-        Assert.Contains(w.History, h => h.Text.StartsWith("The Senate elects its consuls") && h.Text.Contains($"{g.Mine.Name} ({mineBefore})"));
+        Assert.Contains(w.History, h => h.Text.StartsWith("The Senate elected its consuls") && h.Text.Contains($"{g.Mine.Name} ({mineBefore})"));
         Assert.True(WealthSystem.FavourOwed(w, g.Mine.Id, patronId));   // and you owe it a favour: vote for its next motion and the account is even
         Only(g); var theirs = g.Senate.Add(w, patronId, "levy", ""); Assert.True(g.Told($"{w.House(patronId)!.Name} has moved a motion, and you owe it a favour"));
         IVote(g, theirs, 1); int before = g.Regard(w.House(patronId)!); Session(g);
@@ -1148,7 +1148,7 @@ public partial class VotePromisesTests
         Assert.NotEqual(leaderId, contest.rivalId); Assert.Contains(leaderId, contest.forMine);   // inside the bench: its seats are behind you, and it does not stand
         var noms = ElectionSystem.Nominees(w, offices, Wt(g)); Assert.Contains(noms, n => n.houseId == g.Mine.Id && n.partyId == bench.Id); Assert.DoesNotContain(noms, n => n.houseId == leaderId);
         var tally = ElectionSystem.Tally(w, offices, Wt(g), noms); Session(g);
-        Assert.Contains(w.History, h => h.Text.StartsWith("The Senate elects its consuls") && h.Text.Contains($"{g.Mine.Name} ({tally[g.Mine.Id]})"));
+        Assert.Contains(w.History, h => h.Text.StartsWith("The Senate elected its consuls") && h.Text.Contains($"{g.Mine.Name} ({tally[g.Mine.Id]})"));
     }
 
     // ================================================================== group "office"
@@ -1429,7 +1429,7 @@ public partial class VotePromisesTests
         g.W.Turn = 2 * ElectionSystem.Every - 3;   // year 17: the powers will run over year 20, when the consuls and the magistrates are both due
         var grant = Moves(g, holderHouse, "emergency", holderHouse.Id); AllFor(g, grant); Year(g);
         Assert.NotNull(g.W.Emergency); Assert.Equal(holderHouse.Id, g.W.Emergency!.HouseId);
-        Assert.Contains(g.W.History, x => x.Text.Contains("The other consul's veto is set aside, and no election will be held while they run."));
+        Assert.Contains(g.W.History, x => x.Text.Contains("The other consul's veto was set aside, and no election would be held while they ran."));
         var (_, holder) = Report(g, "emergency_powers_voted", "holder"); Assert.Equal(g.W.Emergency.HolderId, holder.Id);
         // the Senate leans toward what they move: every other house, by two, and the whip count says why
         var theirs = Moves(g, holderHouse); var voter = Others(g).First(h => h.Id != holderHouse.Id);
@@ -1790,7 +1790,7 @@ public partial class VotePromisesTests
         var noms = ElectionSystem.Nominees(g.W, g.Senate.Offices, Wt(g)); Assert.Contains(noms, n => n.houseId == g.Mine.Id); Assert.DoesNotContain(noms, n => n.houseId == c.Id);
         Assert.Equal(g.Mine.Id, SeatsOf(ElectionSystem.Tally(g.W, g.Senate.Offices, id => id == c.Id ? 1000 : 0, noms)));
         var tally = TallyNow(g); Session(g);
-        Assert.Contains(g.W.History, h => h.Text.StartsWith("The Senate elects its consuls") && h.Text.Contains($"{g.Mine.Name} ({tally[g.Mine.Id]})"));   // counted so at the count
+        Assert.Contains(g.W.History, h => h.Text.StartsWith("The Senate elected its consuls") && h.Text.Contains($"{g.Mine.Name} ({tally[g.Mine.Id]})"));   // counted so at the count
         // the ladder: one of yours stands for praetor, and your client's seats go to them, unless the client house has one of its own standing
         var (h, rep) = Stands(); Answer(h, rep, "let_them_win_it"); var client = TakeClient(h, FactionSystem.Of(h.W, h.Mine.Id)!.Members); var rung = h.Senate.Offices.Rung(LadderSystem.Praetor)!;
         h.W.Relationship(h.HeadOf(client).Id, h.Me.Id).Disposition = -50;   // its head thinks ill of you: what it gives you, it gives as your client
@@ -1842,7 +1842,7 @@ public partial class VotePromisesTests
         var g = Year(out var patron); var noms = ElectionSystem.Nominees(g.W, g.Senate.Offices, Wt(g)); Assert.Contains(noms, n => n.houseId == patron.Id);
         Assert.Equal(patron.Id, SeatsOf(ElectionSystem.Tally(g.W, g.Senate.Offices, id => id == g.Mine.Id ? 1000 : 0, noms)));   // your seats are the patron's
         var tally = TallyNow(g); Session(g);
-        Assert.Contains(g.W.History, h => h.Text.StartsWith("The Senate elects its consuls") && h.Text.Contains($"{patron.Name} ({tally[patron.Id]})"));
+        Assert.Contains(g.W.History, h => h.Text.StartsWith("The Senate elected its consuls") && h.Text.Contains($"{patron.Name} ({tally[patron.Id]})"));
         // pledged elsewhere, they go where you pledged them
         var p2 = Year(out var patron2); var to = ElectionSystem.Nominees(p2.W, p2.Senate.Offices, Wt(p2)).Select(n => n.houseId).First(id => id != patron2.Id);
         Assert.True(p2.Do(new PledgeVotesCommand(p2.Me.Id, to, p2.Senate.Offices, p2.Senate)));
@@ -1860,7 +1860,7 @@ public partial class VotePromisesTests
         var (g, patron, _) = Protected(); var m = TheyMove(g, patron); IVote(g, m, -1);
         int regard = g.Regard(patron); Session(g);
         Assert.Equal(regard + SenateSystem.DefyRegard, g.Regard(patron)); Assert.True(g.W.HasFlag(SenateSystem.DefiedPatronFlag));
-        Assert.Contains(g.W.History, h => h.Text.Contains($"{g.Mine.Name} votes against the wishes of its patron, {patron.Name}. It is noted."));
+        Assert.Contains(g.W.History, h => h.Text.Contains($"{g.Mine.Name} voted against the wishes of its patron, {patron.Name}. It was noted."));
         var f = ReportOf(g, "the_patron_noticed"); Answer(g, f, "stand_by_it");
         // a censure of the patron moved by another: against it is the patron's wish
         var mover = Others(g).First(h => h.Id != patron.Id && h.PatronId != patron.Id); var censure = g.Senate.Add(g.W, mover.Id, "censure", patron.Id); Only(g, censure); IVote(g, censure, -1);

@@ -473,7 +473,7 @@ public class R2StoryBTests
         var choose = new NextAmbitionCommand(me.Id, offer[0]);
         Assert.True(choose.CanExecute(ctx)); choose.Execute(ctx);
         Assert.Equal(offer[0], me.Ambition); Assert.False(OwnAim.Choosing(w));
-        Assert.Contains(w.History, h => h.Text.Contains("sets out to"));
+        Assert.Contains(w.History, h => h.Text.Contains("set out to"));
     }
 
     [Fact]

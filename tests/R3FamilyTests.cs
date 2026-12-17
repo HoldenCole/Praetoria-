@@ -107,7 +107,7 @@ public class R3FamilyTests
         var wife = DynastySystem.Spouse(w, me)!; var other = Other(w, house); wife.BornHouseId = other.Id;
         var b = new OfficeBusiness { Id = "f_hear", Kind = LadderSystem.Hearing, HolderId = me.Id, HouseA = other.Id, EstateId = "merchants", RightId = other.Id, Turn = w.Turn };
         string line = LadderSystem.HearingLine(w, b, me, true, false);
-        Assert.Contains($"{Pronoun.His(me)} wife's family", line); Assert.Contains("finds for " + other.Name, line); Third(line);
+        Assert.Contains($"{Pronoun.His(me)} wife's family", line); Assert.Contains("found for " + other.Name, line); Third(line);
         // a stranger's house is named alone
         var stranger = Other(w, house, 3);
         var s = new OfficeBusiness { Id = "f_hear_s", Kind = LadderSystem.Hearing, HolderId = me.Id, HouseA = stranger.Id, EstateId = "merchants", RightId = stranger.Id, Turn = w.Turn };
@@ -221,7 +221,7 @@ public class R3FamilyTests
         c.Consent = 100; c.Favour = 100; int h = w.History.Count;
         Assert.True(CourtshipSystem.Propose(w, c, CourtshipSystem.None, ""));
         var lines = w.History.Skip(h).Select(x => x.Text).ToList();
-        int yesAt = lines.FindIndex(l => l.Contains(" said ") || l.Contains("said yes")), wedAt = lines.FindIndex(l => l.Contains(" weds "));
+        int yesAt = lines.FindIndex(l => l.Contains(" said ") || l.Contains("said yes")), wedAt = lines.FindIndex(l => l.Contains(" wed "));
         Assert.True(yesAt >= 0 && wedAt > yesAt, string.Join(" | ", lines)); Third(lines[yesAt]);
         var m = w.Marriages.Single(x => x.Has(me.Id));
         string why = MomentWords.WeddingWhy(w, m, me, them, true, house);

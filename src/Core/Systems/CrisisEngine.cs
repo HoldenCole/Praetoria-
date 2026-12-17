@@ -83,7 +83,7 @@ public sealed class CrisisEngine
         foreach (var eff in def.OnTrigger) eff.Apply(Ctx(w, rng));
 
         string who = string.IsNullOrEmpty(authorId) ? "" : $" at the hand of {w.Char(authorId)?.Name ?? "one now gone"}";
-        w.Log($"Crisis: {Counted.The(def.Name)} breaks out{who}.");   // no tier in brackets, no "organically" (docs/PERSONA_PLAYTEST.md, round 1, A-03)
+        w.Log($"Crisis: {Counted.The(def.Name)} broke out{who}.");   // no tier in brackets, no "organically" (docs/PERSONA_PLAYTEST.md, round 1, A-03)
     }
 
     /// <summary>Dampers whose availability conditions currently hold (GDD §16 — scaled by prior play).</summary>
@@ -115,7 +115,7 @@ public sealed class CrisisEngine
             w.WorldFlags.Remove(World.CrisisFlag(def.Id));
             if (def.Once) w.WorldFlags.Add(World.CrisisSpentFlag(def.Id));
             foreach (var eff in def.OnResolve) eff.Apply(Ctx(w, rng));
-            w.Log($"Crisis: {Counted.The(def.Name)} subsides.");
+            w.Log($"Crisis: {Counted.The(def.Name)} subsided.");
         }
     }
 

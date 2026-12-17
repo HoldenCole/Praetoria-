@@ -132,6 +132,6 @@ public static class ClaimSystem
             w.Holdings[claim.Id] = claim;
         }
         w.HoldingsChanged(); w.WorldCounters[BoughtOutCounter] = w.Counter(BoughtOutCounter) + 1;
-        w.Log($"{buyer.Name} buys out the claim of {owner.Name} in {Counted.The(sys?.Name ?? claim.SystemId)} belt for {Money.Credits(price)}{(closes ? ", and closes it down" : "")}.");
+        w.Log($"{buyer.Name} bought out the claim of {owner.Name} in {Counted.The(sys?.Name ?? claim.SystemId)} belt for {Money.Credits(price)}{(closes ? ", and closed it down" : "")}.");
     }
 }

@@ -88,8 +88,8 @@ public static partial class LadderSystem
         if (chair) w.PoolsFor(who.Id).Influence += 1;   /* the chair's weight in its estate is counted by SphereSystem, every year it is held */
         if (ours)
         {
-            if (chair && !wasChair) { Mark(w, ChairFlag); LifeSystem.Note(w, who, "office", $"Took the chair of {CommitteeName(committee)}."); w.Log($"{who.Name} takes the chair of {CommitteeName(committee)}."); }
-            else w.Log($"{who.Name} spends the year on the work of {CommitteeName(committee)}{(chair ? ", in the chair" : "")}.");
+            if (chair && !wasChair) { Mark(w, ChairFlag); LifeSystem.Note(w, who, "office", $"Took the chair of {CommitteeName(committee)}."); w.Log($"{who.Name} took the chair of {CommitteeName(committee)}."); }
+            else w.Log($"{who.Name} spent the year on the work of {CommitteeName(committee)}{(chair ? ", in the chair" : "")}.");
         }
     }
     public static string CommitteeSays(World w, House house)
@@ -116,7 +116,7 @@ public static partial class LadderSystem
     public static void ChangeCommittee(World w, Character head, string committee)
     {
         var house = w.House(head.HouseId)!; house.Committee = committee; w.WorldCounters[ChangedKey(house.Id)] = w.Turn; w.WorldCounters[StandingKey(house.Id)] = 0;
-        w.Log($"{head.Name} takes a place on {CommitteeName(committee)}, at the bottom of its table.");
+        w.Log($"{head.Name} took a place on {CommitteeName(committee)}, at the bottom of its table.");
     }
 
     // ---------------- the record of attendance ----------------

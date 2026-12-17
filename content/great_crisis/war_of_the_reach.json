@@ -19,19 +19,19 @@
     "stages": [
       { "id": "rumblings",  "at": 40,
         "effects": [ { "type": "adjustCounter", "key": "unrest", "delta": 1 } ],
-        "log": "Something is shifting under the Reach: fleets refit without orders, old alliances are re-read, and the great houses have begun to count." },
+        "log": "Something was shifting under the Reach: fleets refitted without orders, old alliances were re-read, and the great houses had begun to count." },
       { "id": "alliances", "at": 150, "behavior": "blocs",
         "effects": [ { "type": "adjustCounter", "key": "coalition_pressure", "delta": 1 } ],
-        "log": "The houses sort themselves. One stands over the rest; the rest draw together against it. There are two Reaches now, and no house is in neither." },
+        "log": "The houses sorted themselves. One stood over the rest; the rest drew together against it. There were two Reaches now, and no house was in neither." },
       { "id": "war",       "at": 300, "behavior": "bloc_war",
         "effects": [ { "type": "adjustCounter", "key": "unrest", "delta": 2 }, { "type": "setWorldFlag", "flag": "realm_unstable", "value": true } ],
-        "log": "THE WAR OF THE REACH. Every lane is a front. The squabbles of a generation become one war, and it will not end until one bloc is broken." },
+        "log": "THE WAR OF THE REACH. Every lane was a front. The squabbles of a generation became one war, and it would not end until one bloc was broken." },
       { "id": "climax",    "at": 500, "behavior": "climax",
         "effects": [ { "type": "adjustCounter", "key": "unrest", "delta": 2 } ],
-        "log": "The war turns on its last battles. Whoever holds the sky when it ends will hold everything beneath it." },
+        "log": "The war turned on its last battles. Whoever held the sky when it ended would hold everything beneath it." },
       { "id": "resolution", "at": 650, "behavior": "resolution",
         "effects": [ { "type": "adjustCounter", "key": "goodwill", "delta": 2 } ],
-        "log": "It is over. The fleets that remain stand down, and the Reach learns whose it is." }
+        "log": "It was over. The fleets that remained stood down, and the Reach learned whose it was." }
     ]
   }
 }

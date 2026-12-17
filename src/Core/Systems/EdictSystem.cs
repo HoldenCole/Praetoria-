@@ -299,7 +299,7 @@ public static class EdictSystem
         foreach (var (estate, by) in d.Opinions.OrderBy(kv => kv.Key, StringComparer.Ordinal)) PolicySystem.Sway(w, house.Id, estate, by);
         var target = w.House(targetId);
         string named = target != null ? $" against {target.Name}" : good.Length > 0 ? $" on {good}" : "";
-        w.Log($"{actor.Name}, {position}, proclaims {Lower(d.Name)}{named}{(d.Reach ? " for the whole Reach" : position.Contains(house.Name, StringComparison.Ordinal) ? $" on the worlds of {Pronoun.His(actor)} house" : " on the worlds of " + house.Name)}, until year {e.Until}.{(reason.Length > 0 ? " " + Upper(reason) + "." : "")}");
+        w.Log($"{actor.Name}, {position}, proclaimed {Lower(d.Name)}{named}{(d.Reach ? " for the whole Reach" : position.Contains(house.Name, StringComparison.Ordinal) ? $" on the worlds of {Pronoun.His(actor)} house" : " on the worlds of " + house.Name)}, until year {e.Until}.{(reason.Length > 0 ? " " + Upper(reason) + "." : "")}");
         if (mine != null && actor.Id != w.ProtagonistId)
         {
             if (target?.Id == mine) w.Tell("warn", $"{actor.Name}, {position}, has named your house in proscriptions: half its treasury is taken, and the lists stay open until year {e.Until}.", "laws", e.Id);
@@ -338,7 +338,7 @@ public static class EdictSystem
                         Presentation.TurnStages.Note(w, t, $"Goods forfeit to the proscriptions of {house.Name}", -take); Presentation.TurnStages.Note(w, house, $"The goods of {t.Name}, forfeit to the proscriptions", take);   // the year's books name it (round 2, F-05)
                         LegitimacyBook.Move(w, t, -ProscribedStanding, LegitimacyBook.Scandal, $"Named an enemy of the state by {actor.Name}");
                         Regard(w, t, actor, ProscribedRegard);
-                        w.Log($"The goods of {t.Name} are forfeit: {Money.Credits(take)} passes to {house.Name}.");
+                        w.Log($"The goods of {t.Name} were forfeit: {Money.Credits(take)} passed to {house.Name}.");
                         ImperialCourt.Proscribed(w, t, house, actor);   // its people named, the year kept for its page, and under a throne its office and a world named where they go (round 2, F-05)
                     }
                     break;
@@ -361,10 +361,10 @@ public static class EdictSystem
         string whose = Upper(Counted.Whose(who)) + " " + Unarticled(Lower(e.Name)); int ran = e.Until - e.Since;
         string line = how switch
         {
-            Lapsed => $"{whose} lapses: {(ran == 1 ? "its year is run" : $"its {Counted.Years(ran)} are run")}.",
-            IssuerGone => $"{whose} lapses with the position it was issued from.",
-            Annulled => $"The Senate strikes down {Title(w, e)}. It is at an end, and {w.House(e.IssuerHouseId)?.Name ?? "the house"} is thought the less of.",
-            _ => $"{who} takes back {Lower(e.Name)}."
+            Lapsed => $"{whose} lapsed: {(ran == 1 ? "its year was run" : $"its {Counted.Years(ran)} were run")}.",
+            IssuerGone => $"{whose} lapsed with the position it was issued from.",
+            Annulled => $"The Senate struck down {Title(w, e)}. It was at an end, and {w.House(e.IssuerHouseId)?.Name ?? "the house"} was thought the less of.",
+            _ => $"{who} took back {Lower(e.Name)}."
         };
         w.Log(line);
         var mine = w.Protagonist?.HouseId;
@@ -587,7 +587,7 @@ public static class EdictSystem
         var e = InForce(w, edictId); if (e == null) { w.Log("The edict the Senate voted to strike down had already lapsed."); return; }
         if (w.IsImperium || w.Emergency != null)
         {
-            string line = $"The Senate's vote to strike down {Title(w, e)}, stands for nothing: {(w.IsImperium ? "under a throne there is no Senate to strike down an edict" : "while the emergency powers run the Senate does not sit in judgement on an edict")}.";
+            string line = $"The Senate's vote to strike down {Title(w, e)} stood for nothing: {(w.IsImperium ? "under a throne there was no Senate to strike down an edict" : "while the emergency powers ran the Senate did not sit in judgement on an edict")}.";
             w.Log(line); if (w.Protagonist?.HouseId is { } mine && Touches(e, mine)) w.Tell("info", line, "laws", e.Id);
             return;
         }

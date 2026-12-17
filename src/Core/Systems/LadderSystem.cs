@@ -54,7 +54,7 @@ public static partial class LadderSystem
         foreach (var m in w.Magistrates.Where(m => w.Char(m.CharacterId) is not { Alive: true }).ToList())
         {
             Unseat(w, m.CharacterId);
-            if (w.Char(m.CharacterId) is { } dead) w.Log($"The seat of {offices.Rung(m.OfficeId)?.Name.ToLowerInvariant() ?? "a magistrate"} that {dead.Name} held is empty at {Pronoun.His(dead)} death.");
+            if (w.Char(m.CharacterId) is { } dead) w.Log($"The seat of {offices.Rung(m.OfficeId)?.Name.ToLowerInvariant() ?? "a magistrate"} that {dead.Name} held was empty at {Pronoun.His(dead)} death.");
         }
     }
 
@@ -238,7 +238,7 @@ public static partial class LadderSystem
                     // they stood, the head said nothing for them, and they lost: it is the head they blame (a word broken to them is that blame, counted once)
                     if (!wordBroken.Contains(c.Id)) { RegardBook.Move(w, c.Id, p.Id, -BlameRegard, RegardBook.Ladder); }
                     c.Flags.Add(BlamesChar); Mark(w, BlamedFlag);
-                    w.Log($"{c.Name} stood alone and lost, and says so: {p.Name} did not speak one word for {Pronoun.Him(c)}.");
+                    w.Log($"{c.Name} stood alone and lost, and said so: {p.Name} did not speak one word for {Pronoun.Him(c)}.");
                 }
                 w.Log($"{c.Name} stood for {rung.Name.ToLowerInvariant()} and was not chosen ({Counted.Figure(tally[c.Id])} against {Counted.Figure(winners.Count > 0 ? tally[winners[^1].Id] : 0)}).");
             }
@@ -251,7 +251,7 @@ public static partial class LadderSystem
         CampaignsCounted(w, taken); w.Candidacies.Clear(); Mark(w, HeldFlag);
         foreach (var k in w.WorldCounters.Keys.Where(k => k.StartsWith("backed_in:", StringComparison.Ordinal)).ToList()) w.WorldCounters.Remove(k);
         foreach (var c in w.Characters.Values) { c.Flags.Remove(DoorsChar); c.Flags.Remove(CoinChar); c.Flags.Remove(GraceChar); }   // a canvass and a good grace count at the one count
-        if (lines.Count > 0) w.Log($"The Reach elects its magistrates: {string.Join("; ", Enumerable.Reverse(lines))}.");
+        if (lines.Count > 0) w.Log($"The Reach elected its magistrates: {string.Join("; ", Enumerable.Reverse(lines))}.");
         if (p == null) return;
         // the house is told of the election, of a seat left empty, and of each of its own whose term ended and who sits no more (persona
         // playtest E5: "the magistrate election is never reported; Ysolde loses her praetor seat silently")
@@ -278,7 +278,7 @@ public static partial class LadderSystem
     public static void Stand(World w, OfficeCatalog offices, Character who, string rungId)
     {
         w.Candidacies.Add(new Candidacy { RungId = rungId, CharacterId = who.Id }); who.Flags.Add(StandingChar);
-        w.Log($"{who.Name} will stand for {offices.Rung(rungId)?.Name.ToLowerInvariant()} at the next election.");
+        w.Log($"{who.Name} would stand for {offices.Rung(rungId)?.Name.ToLowerInvariant()} at the next election.");
     }
     public static string? BackRefusal(World w, Character? head, Character? who)
     {
@@ -296,7 +296,7 @@ public static partial class LadderSystem
     {
         var cd = w.Candidacies.First(c => c.CharacterId == who.Id); cd.Backing += BackVotes; w.WorldCounters[BackedKey(who.Id)] = w.Turn;
         if (who.Id != head.Id) { RegardBook.Move(w, who.Id, head.Id, 6, RegardBook.Ladder); }
-        w.Log(who.Id == head.Id ? $"{head.Name} calls in what is owed for the election." : $"{head.Name} speaks for {who.Name} among the houses.");
+        w.Log(who.Id == head.Id ? $"{head.Name} called in what was owed for the election." : $"{head.Name} spoke for {who.Name} among the houses.");
     }
 
     private static string AskedKey(string id) => "asked_down:" + id;
@@ -316,10 +316,10 @@ public static partial class LadderSystem
         if (CourtshipSystem.Wilful(who) && w.FamilyAutonomy > 0)
         {
             RegardBook.Move(w, who.Id, head.Id, -5, RegardBook.Ladder);
-            w.Log($"{head.Name} asks {who.Name} not to stand. {who.Name} hears it out, and leaves {Pronoun.His(who)} name where it is."); return false;
+            w.Log($"{head.Name} asked {who.Name} not to stand. {who.Name} heard it out, and left {Pronoun.His(who)} name where it was."); return false;
         }
         w.Candidacies.RemoveAll(c => c.CharacterId == who.Id); who.Flags.Remove(StandingChar); RegardBook.Move(w, who.Id, head.Id, -8, RegardBook.Ladder);
-        w.Log($"{head.Name} asks {who.Name} not to stand. {who.Name} takes {Pronoun.His(who)} name down, and does not pretend to be glad of it."); return true;
+        w.Log($"{head.Name} asked {who.Name} not to stand. {who.Name} took {Pronoun.His(who)} name down, and did not pretend to be glad of it."); return true;
     }
 
     public static string? GamesRefusal(World w, OfficeCatalog offices, Character? who)
@@ -335,7 +335,7 @@ public static partial class LadderSystem
         var seat = Seat(w, who.Id)!; var rung = offices.Rung(seat.OfficeId)!; who.Purse -= rung.Games; w.WorldCounters["games:" + who.Id] = seat.SinceTurn + 1;
         if (w.House(who.HouseId) is { } h) LegitimacyBook.Move(w, h, 2, LegitimacyBook.Offices, "Games given by an aedile of the house");
         LifeSystem.Note(w, who, "office", "Gave games as aedile that the city remembered."); if (who.HouseId == w.Protagonist?.HouseId) Mark(w, GamesFlag);
-        w.Log($"{who.Name}, aedile, gives games at {Pronoun.His(who)} own cost. The city talks of nothing else for a month.");
+        w.Log($"{who.Name}, aedile, gave games at {Pronoun.His(who)} own cost. The city talked of nothing else for a month.");
     }
 
     /// <summary>What the rungs its people have climbed add to a house's standing in the Senate.</summary>
@@ -630,11 +630,11 @@ public static partial class LadderSystem
             // the commons most; the merchants, who must go to those courts and deal with those desks; and the magistrates' own
             // order, whose name it is
             foreach (var id in inOffice) { PolicySystem.Sway(w, id, "commons", -3); PolicySystem.Sway(w, id, "merchants", -TrustEstates); PolicySystem.Sway(w, id, "magistrates", -TrustEstates); }
-            if (!was) { w.WorldCounters[TrustLowKey] = 1; Mark(w, TrustFellFlag); w.Log("The Reach no longer believes its magistrates can be had for less than money. It is said openly in the squares, and the houses in office are the ones it is said about."); }
+            if (!was) { w.WorldCounters[TrustLowKey] = 1; Mark(w, TrustFellFlag); w.Log("The Reach no longer believed its magistrates could be had for less than money. It was said openly in the squares, and the houses in office were the ones it was said about."); }
             return;
         }
         if (t >= TrustHigh) foreach (var id in inOffice) { PolicySystem.Sway(w, id, "commons", 1); PolicySystem.Sway(w, id, "merchants", 1); PolicySystem.Sway(w, id, "magistrates", 1); if (w.House(id) is { Legitimacy: < 70 } h) LegitimacyBook.Move(w, h, 1, LegitimacyBook.Offices, "In office while the magistrates were believed again"); }
-        if (was && t >= 50) { w.WorldCounters.Remove(TrustLowKey); Mark(w, TrustRestoredFlag); w.Log("The magistrates of the Reach are believed again, more or less. It took years, and it was done by people who could have taken the money."); }
+        if (was && t >= 50) { w.WorldCounters.Remove(TrustLowKey); Mark(w, TrustRestoredFlag); w.Log("The magistrates of the Reach were believed again, more or less. It took years, and it was done by people who could have taken the money."); }
     }
 
     /// <summary>What it is, said to the one who must decide it.</summary>
@@ -744,7 +744,7 @@ public static partial class LadderSystem
                 Region(-ReliefFor(b)); MoveTrust(w, 1);
                 if (chair != null) { int relief = Math.Min(ReliefSum(b), Math.Max(0, chair.Treasury.Credits)); chair.Treasury.Credits -= relief; Presentation.TurnStages.Note(w, chair, $"The Reach's purse: the relief of {w.Galaxy?.Region(b.RegionId)?.Name ?? "a region"}, found by {who.Name}, {office}", -relief); }
                 foreach (var h in w.Houses.Values.Where(h => h.Id != who.HouseId && HomeRegion(w, h.Id) == b.RegionId).OrderBy(h => h.Id, StringComparer.Ordinal)) Shift(w, h, house, 6, RegardBook.Duty);
-                if (ours) w.Log($"{who.Name}, {office}, finds the money for {w.Galaxy?.Region(b.RegionId)?.Name}. Its lanes are the safer for it.");
+                if (ours) w.Log($"{who.Name}, {office}, found the money for {w.Galaxy?.Region(b.RegionId)?.Name}. Its lanes were the safer for it.");
                 break;
             case Favour:
                 if (house != null) { house.Treasury.Credits += FavourSum(b); Presentation.TurnStages.Note(w, house, $"What {who.Name}, {office}, did your house a favour with", FavourSum(b)); }
@@ -763,7 +763,7 @@ public static partial class LadderSystem
                 if (right != null && other != null) { other.Treasury.Credits -= half; right.Treasury.Credits += half; Judged(w, who.Name, right.Id, other.Id, half, b, PraetorTermsHow, set: asked); }
                 Shift(w, other, house, 4, RegardBook.Duty); Shift(w, right, house, WeightOf(b) == Doubtful ? 4 : -3, RegardBook.Duty);
                 if (WeightOf(b) == Doubtful) { MoveTrust(w, 1); if (house is { Legitimacy: < 80 }) Legit(1); }
-                if (ours || b.HouseA == mine || b.HouseB == mine) w.Log($"{who.Name}, praetor, brings {right?.Name} and {other?.Name} to terms, at {HalfWord(StakeOf(b))} of the {Money.Credits(StakeOf(b))} that turned on the suit. {other?.Name} pays {PaidOf(half, asked)}.");
+                if (ours || b.HouseA == mine || b.HouseB == mine) w.Log($"{who.Name}, praetor, brought {right?.Name} and {other?.Name} to terms, at {HalfWord(StakeOf(b))} of the {Money.Credits(StakeOf(b))} that turned on the suit. {other?.Name} paid {PaidOf(half, asked)}.");
                 if (b.HouseA == mine || b.HouseB == mine) Ruled(w, b, b.RightId == mine, half);
                 break;
             }
@@ -788,7 +788,7 @@ public static partial class LadderSystem
                     if (buyer != null && exposed) BribeOut(w, buyer, who);
                 }
                 if (ours || winner == mine || loser == mine)
-                    w.Log($"{who.Name}, praetor, finds for {win?.Name} against {lose?.Name}{(just ? "" : WeightOf(b) == Doubtful ? ", where the law was doubtful" : ", against the plain reading of the law")}. {lose?.Name} pays {PaidOf(paid, StakeOf(b))}.");
+                    w.Log($"{who.Name}, praetor, found for {win?.Name} against {lose?.Name}{(just ? "" : WeightOf(b) == Doubtful ? ", where the law was doubtful" : ", against the plain reading of the law")}. {lose?.Name} paid {PaidOf(paid, StakeOf(b))}.");
                 if (winner == mine || loser == mine) Ruled(w, b, winner == mine, paid);
                 break;
         }
@@ -807,7 +807,7 @@ public static partial class LadderSystem
         if (house != null) LegitimacyBook.Move(w, house, -5, LegitimacyBook.Scandal, "What one of the house did in office came out");
         who.Flags.Add(ExposedChar); LifeSystem.Note(w, who, LifeSystem.Disgrace, "Was removed from office for taking money.");
         if (mine != null && who.HouseId == mine.HouseId) Mark(w, who.Id == mine.Id ? ExposedFlag : KinExposedFlag);
-        w.Log($"It comes out that {who.Name} of {house?.Name}, {Counted.Lower(offices.Rung(b.RungId)?.Name ?? "")}, took money in office. {who.Name} is removed and may not stand again for {BarYears} years.");
+        w.Log($"It came out that {who.Name} of {house?.Name}, {Counted.Lower(offices.Rung(b.RungId)?.Name ?? "")}, took money in office. {who.Name} was removed and may not stand again for {BarYears} years.");
     }
 
     /// <summary>What someone other than the player does with their year's business: by their nature.</summary>
@@ -895,7 +895,7 @@ public static partial class LadderSystem
             if (c is not { Alive: true } || c.Flags.Contains(LifeSystem.FrailChar))
             {
                 w.Magistrates.Remove(m);
-                if (c is { Alive: true }) w.Log($"{c.Name} is too frail to sit, and gives up the seat of {offices.Rung(m.OfficeId)?.Name.ToLowerInvariant() ?? "a magistrate"}.");
+                if (c is { Alive: true }) w.Log($"{c.Name} was too frail to sit, and gave up the seat of {offices.Rung(m.OfficeId)?.Name.ToLowerInvariant() ?? "a magistrate"}.");
                 continue;
             }
             m.HouseId = c.HouseId;
@@ -918,7 +918,7 @@ public static partial class LadderSystem
                 if (c.HouseId != house.Id || c.Id == p.Id || w.Candidacies.Any(cd => cd.CharacterId == c.Id) || w.Counter(AskedKey(c.Id)) == Term(w, offices)) continue;
                 var rung = Next(w, offices, c); if (rung == null) continue;
                 w.Candidacies.Add(new Candidacy { RungId = rung.Id, CharacterId = c.Id });
-                w.Log($"{c.Name} has put {Pronoun.His(c)} name down for {rung.Name.ToLowerInvariant()}.");
+                w.Log($"{c.Name} had put {Pronoun.His(c)} name down for {rung.Name.ToLowerInvariant()}.");
             }
         // an aedile of the house with the money gives their games without being told
         foreach (var m in w.Magistrates.Where(m => m.HouseId == house.Id && m.CharacterId != p.Id).ToList())

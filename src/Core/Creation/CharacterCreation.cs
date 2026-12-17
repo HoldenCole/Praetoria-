@@ -79,7 +79,7 @@ public static class CharacterCreation
         if (p.NatureTraits.Count > MaxNature) throw new ContentException($"Too many nature traits ({p.NatureTraits.Count} > {MaxNature}).");
         if (p.AptitudeTraits.Count > MaxAptitude) throw new ContentException($"Too many aptitude traits ({p.AptitudeTraits.Count} > {MaxAptitude}).");
 
-        string line = $"{p.Name} of {house.Name} takes the stage" +
+        string line = $"{p.Name} of {house.Name} took the stage" +
                       (bg != null ? $", {bg.Name.ToLowerInvariant()}" : "") +
                       $"; {string.Join(", ", p.NatureTraits.OrderBy(t => t, StringComparer.Ordinal))}" +
                       (p.AptitudeTraits.Count > 0 ? $" ({string.Join(", ", p.AptitudeTraits.OrderBy(t => t, StringComparer.Ordinal))})" : "") +

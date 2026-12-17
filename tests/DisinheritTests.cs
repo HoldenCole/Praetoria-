@@ -355,7 +355,7 @@ public class DisinheritTests
         Do(ctx2, head2.Id, DisownCommand.Strike, eldest2.Id); DynastySystem.Die(w2, head2.Id); Assert.Empty(w2.WillSuits);
         var (w3, _, head3, eldest3, _, _, ctx3) = Small(); w3.Magistrates.Clear();
         Do(ctx3, head3.Id, DisownCommand.Strike, eldest3.Id); DynastySystem.Die(w3, head3.Id); Assert.Empty(w3.WillSuits);
-        Assert.Contains(w3.History, x => x.Text.Contains("no praetor of another house sits to hear it"));
+        Assert.Contains(w3.History, x => x.Text.Contains("no praetor of another house sat to hear it"));
         // a head who lays the house down in life leaves no will to sue over
         var (w4, _, head4, eldest4, second4, _, ctx4) = Small();
         Do(ctx4, head4.Id, DisownCommand.Strike, eldest4.Id); DynastySystem.HandOver(w4, second4); Assert.Empty(w4.WillSuits);

@@ -58,7 +58,7 @@ public sealed class GreatCrisisSystem
         foreach (var k in w.WorldCounters.Keys.Where(k => k.StartsWith(ByPrefix, StringComparison.Ordinal)).ToList()) w.WorldCounters.Remove(k);   // the clock's book starts again with it
         foreach (var h in w.Houses.Values) h.Bloc = "";
         w.WorldFlags.Add(RearmedFlag); w.WorldCounters["mark:" + RearmedFlag] = w.Turn;
-        w.Log("A generation has grown up that did not fight the last great war. What it cost is something they have been told, not something they know.");
+        w.Log("A generation had grown up that did not fight the last great war. What it cost was something they had been told, not something they knew.");
     }
 
     /// <summary>What is pushing the Reach toward its great war this year, and by how much. Nothing on this list, and the clock runs
@@ -307,7 +307,7 @@ public sealed class GreatCrisisSystem
                     foreach (var h in w.Houses.Values.Where(h => h.Bloc == HegemonBloc || h.Bloc == AllianceBloc)) h.Bloc = "";
                     for (int i = blocsStage; i <= stage; i++) w.WorldFlags.Remove(StageFlag(_def.Stages[i].Id));
                     stage = blocsStage - 1; w.WorldCounters[StageCounter] = stage; w.WorldCounters[EasedCounter] = w.Counter(EasedCounter) + 1;
-                    w.Log($"The houses that had been counting each other's fleets stand down. Whatever was coming has not come.");
+                    w.Log($"The houses that had been counting each other's fleets stood down. Whatever was coming had not come.");
                 }
             }
         }
@@ -410,28 +410,28 @@ public sealed class GreatCrisisSystem
         string after = years > 0 ? $" after {Counted.Years(years)}" : ""; string name = WarName(w); int nth = w.Counter(WarsCounter) + 1; w.WorldCounters[WarsCounter] = nth;
         // what is kept of it for good, after its flags are cleared a generation on: when it began, when it ended, and how
         w.WorldCounters[BeganOf(nth)] = w.Counter(BeganKey); w.WorldCounters[EndedOf(nth)] = w.Turn; w.WorldFlags.Add(HowOf(nth, ending));
-        if (victor == null) w.Log($"{name} ends{after}. Nobody is left to say who won it.");
+        if (victor == null) w.Log($"{name} ended{after}. Nobody was left to say who won it.");
         else if (ending == Crushed)
         {
             Raise(victor, 15, 5); w.WorldFlags.Add("great_crisis:victor"); w.WorldFlags.Add("great_crisis:crushed"); w.WorldCounters[CaesarSystem.ReachWonKey(victor.Id)] = w.Turn;
             if (victor.Id == player) w.WorldFlags.Add("great_crisis:player_holds_the_reach");
-            w.Log($"{name} ends{after}. All resistance is crushed: {victor.Name} holds the capital and there is no fleet left that would dispute it. The Senate still sits, because {victor.Name} lets it.");
+            w.Log($"{name} ended{after}. All resistance was crushed: {victor.Name} held the capital and there was no fleet left that would dispute it. The Senate still sat, because {victor.Name} let it.");
         }
         else if (ending == PartitionEnd && refuge is { } r && Polities != null)
         {
             Raise(victor, 10, 4); w.WorldFlags.Add("great_crisis:victor"); w.WorldFlags.Add("great_crisis:partition");
-            w.Log($"{name} ends{after}. {victor.Name} holds the field, and cannot reach what is left of the other side.");
+            w.Log($"{name} ended{after}. {victor.Name} held the field, and could not reach what was left of the other side.");
             Polities.Partition(w, r.leader, r.regionId, losers);
         }
         else if (ending == Held)
         {
             Raise(victor, 10, 4); w.WorldFlags.Add("great_crisis:victor"); if (victor.Id == player) w.WorldFlags.Add("great_crisis:player_holds_the_reach");
-            w.Log($"{name} ends with {victor.Name} holding the field and the capital. The Senate still sits. Whether it goes on sitting is now a question people ask aloud.");
+            w.Log($"{name} ended with {victor.Name} holding the field and the capital. The Senate still sat. Whether it went on sitting was now a question people asked aloud.");
         }
         else
         {
             w.WorldFlags.Add("great_crisis:stalemate"); w.WorldCounters["stalemates"] = w.Counter("stalemates") + 1; Raise(victor, 10, 0);
-            w.Log($"{name} ends in exhaustion{after}. {victor.Name} holds the field but {(decisive ? "not the capital" : "not decisively enough")}; the fleets go home and nobody calls it a victory.");
+            w.Log($"{name} ended in exhaustion{after}. {victor.Name} held the field but {(decisive ? "not the capital" : "not decisively enough")}; the fleets went home and nobody called it a victory.");
         }
         w.WorldFlags.Remove(PartitionWishFlag);
         foreach (var h in w.Houses.Values) h.Bloc = "";

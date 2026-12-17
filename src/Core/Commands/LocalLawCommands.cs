@@ -26,6 +26,6 @@ public sealed class SetLocalLawCommand : ICommand
         var law = _cat.Local.Law(_lawId)!; var option = law.Option(_optionId)!; var was = LocalLawSystem.Option(_cat, h, _lawId)!;
         ctx.PoolsOf(ActorId).Spend(Cost);
         LocalLawSystem.Set(w, _cat, h, _lawId, _optionId);
-        w.Log(option.Default ? $"{house.Name} lifts {was.Short} on {h.Name}: {option.Short} again." : $"{house.Name} decrees for {h.Name}: {option.Short}.");
+        w.Log(option.Default ? $"{house.Name} lifted {was.Short} on {h.Name}: {option.Short} again." : $"{house.Name} decreed for {h.Name}: {option.Short}.");
     }
 }

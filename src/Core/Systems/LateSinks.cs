@@ -88,7 +88,7 @@ public static partial class LateSinks
         h.HeldUnderId = ""; h.HeldUnderUntil = 0; w.HoldingsChanged(); w.ProvincesChanged();
         if (Economy.HeadOf(w, seller) is { } sh && Economy.HeadOf(w, buyer) is { } bh) RegardBook.Move(w, sh.Id, bh.Id, SoldRegard, RegardBook.Trade);
         w.WorldCounters[BoughtKey] = w.Counter(BoughtKey) + 1;
-        w.Log($"{buyer.Name} buys {h.Name} of {seller.Name} for {Money.Credits(price)}.");
+        w.Log($"{buyer.Name} bought {h.Name} of {seller.Name} for {Money.Credits(price)}.");
         if (buyer.Id == w.Protagonist?.HouseId) w.Tell("good", $"{h.Name} is yours, bought of {seller.Name} for {Money.Credits(price)}.{(h.IsPlanet ? " Name a governor of your house for it." : "")}", "galaxy:" + h.SystemId, h.Id);
     }
     public const string BoughtKey = "worlds_bought";
@@ -144,7 +144,7 @@ public static partial class LateSinks
         if (w.IsImperium) { if (ThroneSystem.Emperor(w) is { } emp && Economy.HeadOf(w, emp) is { } e && Economy.HeadOf(w, mine) is { } me) RegardBook.Move(w, e.Id, me.Id, regard, RegardBook.Throne); }
         else foreach (var e in policies?.Estates ?? Array.Empty<EstateDef>()) { string key = "estate_offset:" + e.Id; w.WorldCounters[key] = Math.Clamp(w.Counter(key) + regard, -100, 100); }
         w.WorldCounters[EndowedCounter] = w.Counter(EndowedCounter) + price;
-        w.Log($"{mine.Name} pays for {name}, {Money.Credits(price)}.");
+        w.Log($"{mine.Name} paid for {name}, {Money.Credits(price)}.");
     }
     public const string EndowedCounter = "endowed_in_all";
 
@@ -181,7 +181,7 @@ public static partial class LateSinks
         var chair = RegionSystem.CapitalHolder(w)!; int k = w.Counter(CompanySystem.BondsSoldCounter) + 1; w.WorldCounters[CompanySystem.BondsSoldCounter] = k;
         mine.Treasury.Credits -= LoanFace; chair.Treasury.Credits += LoanFace;
         w.Bonds.Add(new Bond { Id = $"bond_{k}", HolderId = mine.Id, NationId = "", Face = LoanFace, YieldPct = LoanPct, Bought = w.Turn });
-        w.Log($"{mine.Name} lends the Reach {Money.Credits(LoanFace)} at {LoanPct}% a year for {Counted.Years(LoanYears)}.");
+        w.Log($"{mine.Name} lent the Reach {Money.Credits(LoanFace)} at {LoanPct}% a year for {Counted.Years(LoanYears)}.");
     }
     /// <summary>Is a bond a loan to the Senate in a crisis, still running its term (it is repaid when the term is out, not when a war ends)?</summary>
     public static bool Running(World w, Bond b) => b.NationId.Length == 0 && w.Turn < b.Bought + LoanYears;
@@ -219,7 +219,7 @@ public static partial class LateSinks
         int cost = RenewCost(w, h); mine.Treasury.Credits -= cost;
         h.Prosperity = Math.Min(100, h.Prosperity + RenewBy);
         w.WorldCounters[RenewedKey(h.Id)] = Renewed(w, h.Id) + 1; w.WorldCounters[FloorKey(h.Id)] = Math.Max(Floor(w, h.Id), h.Prosperity);
-        w.Log($"{mine.Name} renews {h.Name} for {Money.Credits(cost)}: its prosperity rises to {h.Prosperity}, and stays.");
+        w.Log($"{mine.Name} renewed {h.Name} for {Money.Credits(cost)}: its prosperity rose to {h.Prosperity}, and stayed.");
     }
     /// <summary>As each year opens: a renewed world's prosperity is held at what the renewal raised it to, and a house with a hall
     /// at what the hall holds its legitimacy to.</summary>

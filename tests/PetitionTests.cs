@@ -102,7 +102,7 @@ public class QolTests
         HouseSystem.Tick(w);
         Assert.False(w.Houses.ContainsKey("corwin"));
         Assert.Empty(SenateSystem.Docket(w));   // its own motion lapses, and the one against it has no target
-        Assert.Contains(w.History, h => h.Text.Contains("lapses"));
+        Assert.Contains(w.History, h => h.Text.Contains("lapsed"));
     }
 
     [Fact]

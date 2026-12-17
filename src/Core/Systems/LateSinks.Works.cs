@@ -68,7 +68,7 @@ public static partial class LateSinks
         mine.Treasury.Credits -= FoundationCost; w.WorldCounters[FoundedKey(mine.Id, estateId)] = w.Turn; w.WorldCounters[FoundedYearKey(mine.Id)] = w.Turn + 1;
         LegitimacyBook.Move(w, mine, FoundationLegitimacy, LegitimacyBook.Laws, $"{Cap(name)}, founded in the house's name");
         w.WorldCounters[FoundationsCounter] = w.Counter(FoundationsCounter) + 1;
-        w.Log($"{mine.Name} founds {name}, {Money.Credits(FoundationCost)}: {(policies.Estate(estateId)?.Name ?? "the estate").ToLowerInvariant()} will remember whose it is.");
+        w.Log($"{mine.Name} founded {name}, {Money.Credits(FoundationCost)}: {(policies.Estate(estateId)?.Name ?? "the estate").ToLowerInvariant()} would remember whose it was.");
     }
 
     // ---------------------------------------------------------------- beacons on a region's lanes
@@ -115,7 +115,7 @@ public static partial class LateSinks
         if (Economy.HeadOf(w, mine) is { } me) foreach (var h in HousesIn(w, regionId, mine.Id)) if (Economy.HeadOf(w, h) is { } head) RegardBook.Move(w, head.Id, me.Id, BeaconRegard, RegardBook.Province, deed: $"Lit the lanes of {region?.Name ?? "our region"}, year {w.Turn}.");
         LegitimacyBook.Move(w, mine, BeaconLegitimacy, LegitimacyBook.Works, $"Beacons on the lanes of {region?.Name ?? "a region"}");
         w.WorldCounters[BeaconsCounter] = w.Counter(BeaconsCounter) + 1;
-        w.Log($"{mine.Name} raises a chain of beacons along the lanes of {region?.Name ?? "a region"}, {Money.Credits(cost)}.");
+        w.Log($"{mine.Name} raised a chain of beacons along the lanes of {region?.Name ?? "a region"}, {Money.Credits(cost)}.");
     }
 
     // ---------------------------------------------------------------- a hall of the house
@@ -137,7 +137,7 @@ public static partial class LateSinks
     {
         mine.Treasury.Credits -= HallCost; w.WorldCounters[HallKey(mine.Id)] = w.Turn;
         LegitimacyBook.Move(w, mine, HallLegitimacy, LegitimacyBook.Works, "The hall of the house, built at the capital");
-        w.Log($"{mine.Name} builds a hall of the house at the capital, {Money.Credits(HallCost)}.");
+        w.Log($"{mine.Name} built a hall of the house at the capital, {Money.Credits(HallCost)}.");
     }
     /// <summary>As each year opens: a house with a hall is raised to <see cref="HallFloor"/> legitimacy if it has fallen below.</summary>
     private static void HallYear(World w)

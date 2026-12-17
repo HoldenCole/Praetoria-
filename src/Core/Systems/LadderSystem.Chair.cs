@@ -64,7 +64,7 @@ public static partial class LadderSystem
         if (what == HoldMotion)
         {
             HoldOver(w, m, house); w.WorldCounters[HeldKey] = w.Turn;
-            w.Log($"{actor.Name}, Speaker, does not reach it this year: {says}");
+            w.Log($"{actor.Name}, Speaker, did not reach it this year: {says}");
             // the player's own motion held over is told, with the reason and the year it is voted (the war-gamer's playtest, round 4, W9:
             // "held over by the Speaker" without notice)
             if (m.ProposerHouseId == w.Protagonist?.HouseId && actor.HouseId != m.ProposerHouseId)
@@ -75,7 +75,7 @@ public static partial class LadderSystem
         m.Chair = what == SpeakFor ? 1 : -1; w.WorldCounters[SpokeKey] = w.Turn; Bump(w, SpokeCounter);
         if (what == SpeakAgainst) ElectionSystem.BreakDivision(w, m, actor.HouseId);   // the player spoke against the business of a colleague who had divided it with them
         if (m.ProposerHouseId != actor.HouseId) Shift(w, w.House(m.ProposerHouseId), house, what == SpeakFor ? SpokenForRegard : SpokenAgainstRegard, RegardBook.Chair);
-        if (ours) w.Log($"{actor.Name}, presiding, speaks from the chair {(what == SpeakFor ? "for" : "against")} it: {says}");
+        if (ours) w.Log($"{actor.Name}, presiding, spoke from the chair {(what == SpeakFor ? "for" : "against")} it: {says}");
         if (LifeSystem.FirstTime(w, actor, "chair:spoke")) LifeSystem.Note(w, actor, "office", "Spoke from the chair of the Senate.");
     }
 

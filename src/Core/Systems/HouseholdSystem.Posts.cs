@@ -100,7 +100,7 @@ public sealed partial class HouseholdSystem
     public static void Instruct(World w, Character head, string role, string instruction)
     {
         var house = w.House(head.HouseId)!; var d = house.Duty(role)!; if (d.Favour == instruction) return; d.Favour = instruction; KeepOrders(house, d);
-        w.Log($"{head.Name} tells the {RoleName(role).ToLowerInvariant()}: {InstructionName(w, role, instruction, w.Char(d.HolderId)).ToLowerInvariant()}.");
+        w.Log($"{head.Name} told the {RoleName(role).ToLowerInvariant()}: {InstructionName(w, role, instruction, w.Char(d.HolderId)).ToLowerInvariant()}.");
     }
 
     // ---------------- the year's work ----------------
@@ -161,7 +161,7 @@ public sealed partial class HouseholdSystem
             if (found != null && skill + informers >= 1)
             {
                 var thief = w.Char(found.HolderId)!; thief.Flags.Add(SkimmingChar); Mark(w, SkimsFlag);
-                w.Log($"{holder.Name} has been through the books of {house.Name}: {Money.Credits(found.Skimmed)} have gone missing under {thief.Name}.");
+                w.Log($"{holder.Name} had been through the books of {house.Name}: {Money.Credits(found.Skimmed)} have gone missing under {thief.Name}.");
                 d.LastReport = $"Found {Money.Credits(found.Skimmed)} missing under {thief.Name}, the {RoleName(found.Role).ToLowerInvariant()}.";
             }
             else d.LastReport = "Read the books of everyone who holds a post of yours, and found nothing out of place.";
@@ -179,7 +179,7 @@ public sealed partial class HouseholdSystem
             if (Hash($"{holder.Id}:caught:{target.Id}:{w.Turn}") % (uint)odds == 0)
             {
                 Regard(w, theirHead, head, SpyRegard); Mark(w, SpyCaughtFlag);
-                w.Log($"An informer of {house.Name} is found in the household of {target.Name}. {theirHead.Name} knows whose he was.");
+                w.Log($"An informer of {house.Name} was found in the household of {target.Name}. {theirHead.Name} knew whose he was.");
                 d.LastReport += " One of ours was found there, and they know whose he was.";
             }
             return;
@@ -221,11 +221,11 @@ public sealed partial class HouseholdSystem
         // one with no gift for it, sent to a head who thinks ill of the house, is one year in three shown the door
         if (skill == 0 && before <= -30 && Hash($"{holder.Id}:snub:{target.Id}:{w.Turn}") % 3 == 0)
         {
-            Mark(w, EnvoyColdFlag); w.Log($"{holder.Name} calls on {target.Name} for {house.Name} and is kept waiting, and then not seen.");
+            Mark(w, EnvoyColdFlag); w.Log($"{holder.Name} called on {target.Name} for {house.Name} and was kept waiting, and then not seen.");
             d.LastReport = $"Was not received by {theirHead.Name} of {target.Name}. The gifts were kept."; return;
         }
         Regard(w, theirHead, head, Math.Min(gain, EnvoyCap - before)); int after = w.GetRelationship(theirHead.Id, head.Id)?.Disposition ?? 0;
-        if (before < EnvoyWarmAt && after >= EnvoyWarmAt) { Mark(w, EnvoyWarmFlag); w.Log($"{holder.Name} has made a friend of {theirHead.Name} of {target.Name} for {house.Name}."); }
+        if (before < EnvoyWarmAt && after >= EnvoyWarmAt) { Mark(w, EnvoyWarmFlag); w.Log($"{holder.Name} had made a friend of {theirHead.Name} of {target.Name} for {house.Name}."); }
         d.LastReport = $"Called on {theirHead.Name} of {target.Name} with gifts ({Money.Credits(cost)}). {Pronoun.HeCap(theirHead)} {Pronoun.Verb(theirHead, "think", "thinks")} {after:+0;−0;0} of you now, from {before:+0;−0;0}.";
     }
 

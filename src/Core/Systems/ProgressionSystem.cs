@@ -188,7 +188,7 @@ public sealed class ProgressionSystem
         }
         h.Title = next.Id; Rose(w, h.Id);
         if (w.IsImperium) ImperialCourt.Granted(w, h);   // under a throne the rank is the throne's gift (round 2, F-01)
-        w.Log($"{c.Name} is granted the {(w.IsImperium ? "title" : "rank")} of {next.NameIn(w.Era)}{(ImperialCourt.Monarch(w) is { } giver && giver.HouseId != h.Id ? " by " + ImperialCourt.Styled(w, giver) : "")}.");
+        w.Log($"{c.Name} was granted the {(w.IsImperium ? "title" : "rank")} of {next.NameIn(w.Era)}{(ImperialCourt.Monarch(w) is { } giver && giver.HouseId != h.Id ? " by " + ImperialCourt.Styled(w, giver) : "")}.");
         return null;
     }
 
@@ -202,7 +202,7 @@ public sealed class ProgressionSystem
             : !FootingFor(w, h.Id, next).Met ? "the house no longer has the land or the seats the rank stands on" : null;
         if (lapse != null)
         {
-            w.Log($"The Senate's leave for {h.Name} to take the rank of {asked} lapses: {lapse}.");
+            w.Log($"The Senate's leave for {h.Name} to take the rank of {asked} lapsed: {lapse.Replace(" is not on ", " was not on ").Replace(" no longer has ", " no longer had ")}.");
             if (mine) w.Tell("warn", $"The Senate carried your petition for the rank of {asked}, but its leave lapses: {lapse}", "senate:ladder");
             return false;
         }
@@ -215,7 +215,7 @@ public sealed class ProgressionSystem
             if (mine) w.Tell("good", $"{ImperialCourt.StyledThen(w, giver)} names {h.Name} {Counted.A(asked.ToLowerInvariant())}'s house, as the Senate advised, {m.ForWeight} to {m.AgainstWeight}", "senate:ladder", giver.Id);
             return true;
         }
-        w.Log($"{h.Name} is granted the {(w.IsImperium ? "title" : "rank")} of {asked} by vote of the Senate, {m.ForWeight} to {m.AgainstWeight}.");
+        w.Log($"{h.Name} was granted the {(w.IsImperium ? "title" : "rank")} of {asked} by vote of the Senate, {m.ForWeight} to {m.AgainstWeight}.");
         if (mine) w.Tell("good", $"The Senate has carried your petition, {m.ForWeight} to {m.AgainstWeight}: your house holds the rank of {asked}", "senate:ladder");
         return true;
     }
@@ -256,7 +256,7 @@ public sealed class ProgressionSystem
         h.Claims.Remove(next.Id);
         LegitimacyBook.Move(w, h, 12, LegitimacyBook.Titles, "A claim pressed to the rank of " + next.NameIn(w.Era));   // bloodline launders the claim
         w.WorldCounters["corruption"] = w.Counter("corruption") + 1;  // the scheme leaves a trail
-        w.Log($"{c.Name} presses a CLAIM to the {(w.IsImperium ? "title" : "rank")} of {next.NameIn(w.Era)}.");
+        w.Log($"{c.Name} pressed a CLAIM to the {(w.IsImperium ? "title" : "rank")} of {next.NameIn(w.Era)}.");
     }
 
     /// <summary>The year the player's rank first outstripped its standing in the present run of such years (absent while it does not), last

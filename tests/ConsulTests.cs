@@ -215,7 +215,7 @@ public class ConsulTests
         Assert.NotNull(senior); Assert.NotNull(junior); Assert.NotEqual(senior, junior);
         Assert.Equal("aurelian", senior);                                                       // the duke's party weighs most
         Assert.Equal(10, w.Counter("consul_term:" + senior)); Assert.False(ElectionSystem.Eligible(w, Content.Offices, senior!));
-        Assert.Contains(w.History, h => h.Text.StartsWith("The Senate elects its consuls"));
+        Assert.Contains(w.History, h => h.Text.StartsWith("The Senate elected its consuls"));
         // next election: the sitting consuls may not stand; the chairs change hands
         w.Turn = 20; senate.Tick(w);
         Assert.NotEqual(senior, OfficeSystem.HolderHouse(w, "consul_senior")); Assert.Equal(2, w.Counter("elections"));
@@ -249,6 +249,6 @@ public class ConsulTests
         var (w2, senate2, _) = Chamber(); OfficeSystem.Grant(w2, Content.Offices.Def("consul_junior")!, "corwin", w2.Char("corwin_head")!);
         var censure = senate2.Add(w2, "vega", "censure", "corwin"); foreach (var h in w2.Houses.Values.Where(h => h.Id != "corwin")) censure.Votes[h.Id] = 1;   // carrying, the chair's word against it and all: a consul strikes only what would carry
         w2.Turn++; senate2.Tick(w2);
-        Assert.True(censure.Vetoed); Assert.Equal("corwin", censure.VetoedBy); Assert.True(w2.HasFlag("vetoed_mine")); Assert.Contains(w2.History, h => h.Text.Contains("vetoes:"));
+        Assert.True(censure.Vetoed); Assert.Equal("corwin", censure.VetoedBy); Assert.True(w2.HasFlag("vetoed_mine")); Assert.Contains(w2.History, h => h.Text.Contains("vetoed:"));
     }
 }

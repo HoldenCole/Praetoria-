@@ -131,7 +131,7 @@ public sealed class ChargeSystem
         if (house != null) LegitimacyBook.Move(w, house, -ExileLegitimacy * (head ? 2 : 1), LegitimacyBook.Courts, head ? "The head of the house went into exile rather than face a charge" : "One of the house went into exile rather than face a charge");
         Bump(w, ExiledKey);
         LifeSystem.Note(w, who, "exile", $"Went into exile {WhereSays(x)} rather than wait for the verdict{(accuser != null ? " on the charge " + accuser.Name + " brought" : "")}.");
-        w.Log($"{who.Name} of {house?.Name} does not wait for the verdict, and leaves the Reach for exile {WhereSays(x)}, with what is in {(who.Sex == "female" ? "her" : who.Sex == "male" ? "his" : "their")} own purse. {(head ? "The house is run by letter." : $"What {Pronoun.He(who)} held lapses.")}");
+        w.Log($"{who.Name} of {house?.Name} did not wait for the verdict, and left the Reach for exile {WhereSays(x)}, with what was in {(who.Sex == "female" ? "her" : who.Sex == "male" ? "his" : "their")} own purse. {(head ? "The house was run by letter." : $"What {Pronoun.He(who)} held lapsed.")}");
         if (who.HouseId == mine)
         {
             if (who.Id == w.ProtagonistId) Mark(w, WentAbroadFlag);
@@ -187,7 +187,7 @@ public sealed class ChargeSystem
         if (proposer != null && proposer.Id != target.Id) Regard(w, who, Economy.HeadOf(w, proposer), HomeRegard);
         Bump(w, HomeKey);
         LifeSystem.Note(w, who, "exile", $"Was called home from exile by the Senate after {Counted.Years(w.Turn - x.Since)}.");
-        w.Log($"The Senate calls {who.Name} of {target.Name} home from exile {WhereSays(x)}. {(who.Sex == "female" ? "She" : who.Sex == "male" ? "He" : "They")} may stand for office and hold a command again.");
+        w.Log($"The Senate called {who.Name} of {target.Name} home from exile {WhereSays(x)}. {(who.Sex == "female" ? "She" : who.Sex == "male" ? "He" : "They")} may stand for office and hold a command again.");
         if (target.Id == w.Protagonist?.HouseId)
         {
             Mark(w, CalledHomeFlag);
@@ -253,7 +253,7 @@ public sealed class ChargeSystem
         if (held == null || !Powerful(w, d)) return;
         held.Powerful = true; Bump(w, BroughtKey);
         var who = w.Char(d.CharacterId)!; var mine = w.Protagonist?.HouseId;
-        w.Log($"{who.Name} is {PowerfulWhy(w, who)}. The charge {Nm(w, accuserId)} brings is talked of across the Reach, and nobody expects {who.Name} only to wait for it.");
+        w.Log($"{who.Name} was {PowerfulWhy(w, who)}. The charge {Nm(w, accuserId)} brought was talked of across the Reach, and nobody expected {who.Name} only to wait for it.");
         if (accuserId == mine && d.HouseId != mine)
             w.Tell("info", $"Your charge against {who.Name} of {Nm(w, d.HouseId)} is heard at the end of year {held.HearTurn}. {who.Name} is {PowerfulWhy(w, who)}: {Pronoun.He(who)} may stand trial, go into exile, or, if {Pronoun.He(who)} {Pronoun.Verb(who, "have", "has")} the fleet and the name for it, take up arms against the Senate. If {Pronoun.He(who)} {Pronoun.Is(who)} let go, your house loses {1 + AcquittalLegitimacy} legitimacy.", "senate:ladder", who.Id);
         else if (d.HouseId == mine)
@@ -272,14 +272,14 @@ public sealed class ChargeSystem
             LegitimacyBook.Move(w, accuser, -AcquittalLegitimacy, LegitimacyBook.Courts, "A charge against one of the powerful thrown back");
             LifeSystem.Note(w, who, "office", $"Was charged by {accuser.Name} and acquitted, and the Reach thought the more of {Pronoun.Him(who)} for it.");
             if (who.HouseId == mine) Mark(w, ThrownBackFlag);
-            w.Log($"The charge {accuser.Name} brought against {who.Name} is thrown back, and {accuser.Name} is laughed at for it.");
+            w.Log($"The charge {accuser.Name} brought against {who.Name} was thrown back, and {accuser.Name} was laughed at for it.");
             if (accuser.Id == mine) w.Tell("warn", $"{who.Name} is acquitted. The charge cost your house {1 + AcquittalLegitimacy} legitimacy, and made {who.Name} better known.", "senate:ladder", who.Id);
             return;
         }
         Bump(w, ConvictedKey);
         if (!HoldsCommand(w, who)) return;   // home for a triumph, or to stand, the fleet that waits for them is theirs to lay down
         held.Sentence = LayDown; held.AnswerBy = w.Turn + LayDownYears;
-        w.Log($"{who.Name} is convicted, and holds a command: the court orders it laid down by the end of year {held.AnswerBy}.");
+        w.Log($"{who.Name} was convicted, and held a command: the court ordered it laid down by the end of year {held.AnswerBy}.");
         if (who.HouseId == mine) w.Tell("warn", $"{(who.Id == w.ProtagonistId ? "You are" : who.Name + " is")} convicted while in command. The command must be laid down by the end of year {held.AnswerBy}, or your house takes up arms against the Senate.", "senate:ladder", who.Id);
         else if (accuser.Id == mine) w.Tell("info", ConvictedSays(w, held, who), "senate:ladder", who.Id);
     }
@@ -338,7 +338,7 @@ public sealed class ChargeSystem
         var who = w.Char(c.AccusedId)!; var house = w.House(c.HouseId)!;
         switch (answer)
         {
-            case Trial: c.Answer = Trial; w.Log($"{who.Name} will stand trial on the charge {Nm(w, c.AccuserId)} brought, and says so."); break;
+            case Trial: c.Answer = Trial; w.Log($"{who.Name} would stand trial on the charge {Nm(w, c.AccuserId)} brought, and said so."); break;
             case ExileAnswer: Exile(w, who, c); if (!c.Powerful) LadderSystem.ProvedInAbsence(w, c, who); break;   // an ordinary trial fled: proved in the absence (E-05)
             case LayDown: LaidDownBy(w, who, c, late: false); break;
             case Cross:
@@ -356,7 +356,7 @@ public sealed class ChargeSystem
         c.Sentence = LaidDown; Bump(w, LaidDownKey);
         if (late && w.House(c.HouseId) is { } h) LegitimacyBook.Move(w, h, -TakenLegitimacy, LegitimacyBook.Courts, "The court's officers took a command that was not laid down");
         LifeSystem.Note(w, who, LifeSystem.Disgrace, "Was convicted while in command, and laid the command down.");
-        w.Log(late ? $"The court's officers take the command from {who.Name} of {Nm(w, who.HouseId)}, who had not laid it down." : $"{who.Name} of {Nm(w, who.HouseId)} lays the command down, as the court ordered.");
+        w.Log(late ? $"The court's officers take the command from {who.Name} of {Nm(w, who.HouseId)}, who had not laid it down." : $"{who.Name} of {Nm(w, who.HouseId)} laid the command down, as the court ordered.");
         Answered(w, c, late ? $"The court's officers take the command from {who.Name} of {Nm(w, who.HouseId)}, who had not laid it down by the end of year {c.AnswerBy}: your charge is answered."
             : $"{who.Name} of {Nm(w, who.HouseId)} lays the command down, as the court ordered: your charge is answered.", "good");
     }
@@ -374,7 +374,7 @@ public sealed class ChargeSystem
         if (c.Sentence == LayDown) { c.Sentence = Crossed; Answered(w, c, $"{house.Name} has taken up arms against the Senate rather than lay the command down: your charge will not be answered in the Republic's courts.", "warn"); }
         if (c.Outcome.Length == 0) { c.Outcome = Crossed; c.HeardTurn = w.Turn; }
         Bump(w, CrossedKey);
-        w.Log($"The charge against {w.Char(c.AccusedId)?.Name ?? "the general"} will not be heard: {house.Name} has taken up arms against the Senate.");
+        w.Log($"The charge against {w.Char(c.AccusedId)?.Name ?? "the general"} would not be heard: {house.Name} had taken up arms against the Senate.");
     }
 
     /// <summary>Would one of another house, or a wilful relative, go into exile rather than wait for the verdict? The upright and the
@@ -436,7 +436,7 @@ public sealed class ChargeSystem
         var t = new ChargeThreat { Id = $"threat_{w.Turn}_{house.Id}_{general.Id}", AccuserId = house.Id, AccusedId = general.Id, HouseId = general.HouseId, DeedId = d.Id, Turn = w.Turn };
         w.ChargeThreats.Add(t); Bump(w, ThreatsKey);
         Regard(w, Head(w, general.HouseId), head, -ThreatRegard); Regard(w, general, head, -ThreatRegard);
-        w.Log($"{house.Name} lets it be known that {general.Name} of {Nm(w, general.HouseId)} will be charged the day the command is laid down: {general.Name} {LadderSystem.DeedSays(w, offices, d)}.");
+        w.Log($"{house.Name} let it be known that {general.Name} of {Nm(w, general.HouseId)} would be charged the day the command was laid down: {general.Name} {LadderSystem.DeedSays(w, offices, d)}.");
         if (general.HouseId == mine) w.Tell("warn", $"{house.Name} lets it be known that {(general.Id == w.ProtagonistId ? "you" : general.Name)} will be charged the day the command is laid down. It is a cause, as a recall is.", "senate:ladder", general.Id);
         return t;
     }
@@ -503,7 +503,7 @@ public sealed class ChargeSystem
             if (d != null && w.Turn < t.LaidDownTurn + ThreatGraceYears) continue;   // laid down in year T, it is due by the end of year T+1
             t.Outcome = Empty; Bump(w, ThreatsEmptyKey);
             LegitimacyBook.Move(w, accuser, -ThreatEmptyLegitimacy, LegitimacyBook.Courts, "It let it be known a general would be charged, and never charged them");
-            w.Log($"{accuser.Name} said {g.Name} would be charged the day the command was laid down. Nothing was ever brought, and it is remembered.");
+            w.Log($"{accuser.Name} said {g.Name} would be charged the day the command was laid down. Nothing was ever brought, and it was remembered.");
             if (t.AccuserId == mine) w.Tell("warn", $"Your house said {g.Name} would be charged, and never brought it: {ThreatEmptyLegitimacy} legitimacy lost.", "senate:ladder", g.Id);
         }
         // one house in the whole Reach a year lets such a thing be known: one whose head hates another house enough to charge its people,

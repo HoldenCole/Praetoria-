@@ -87,7 +87,7 @@ public class PersonaCourtsETests
         string paid = LadderSystem.PaidOf(theyHold, stake); Assert.Contains("owed", paid); Assert.Contains(Money.Credits(stake), paid);
         Assert.Contains(theyHold == 0 ? "nothing of the" : Money.Credits(theyHold) + " of the", paid);
         // the chronicle, the alert, the report and the year in brief all say the one sum, and why it fell short
-        Assert.Contains(w.History, h => h.Text.Contains(them.Name + " pays " + paid));
+        Assert.Contains(w.History, h => h.Text.Contains(them.Name + " paid " + paid));
         Assert.StartsWith("The court found for you: " + them.Name + " paid " + paid, LadderSystem.RulingSays(w, ruling, mine.Id));
         Assert.Contains(paid, ReportFacts.For(w, Content.Events.First(e => e.Id == "your_suit_is_upheld"), Content));
         // what came in is what the report may offer to send back
@@ -118,7 +118,7 @@ public class PersonaCourtsETests
         Assert.Equal(had + 2, mine.Treasury.Credits); Assert.Equal(0, them.Treasury.Credits);
         var j = w.Judgments.Last(); Assert.Equal(2, j.Sum); Assert.Equal(5, j.Owed); Assert.True(LadderSystem.OnTerms(j));
         Assert.StartsWith("You came to terms with " + them.Name, LadderSystem.RulingSays(w, j, mine.Id));
-        Assert.Contains(w.History, h => h.Text.Contains(them.Name + " pays " + LadderSystem.PaidOf(2, 5)));
+        Assert.Contains(w.History, h => h.Text.Contains(them.Name + " paid " + LadderSystem.PaidOf(2, 5)));
         // the house that pays on terms is not told the court found against it
         var (tc2, w2, me2, mine2, ctx2, them2, judge2) = Quarrel();
         var lost = Against(w2, mine2, them2, judge2, LadderSystem.Arguable, rightIsMine: false, stake: 10); mine2.Treasury.Credits = 100;
@@ -136,7 +136,7 @@ public class PersonaCourtsETests
         var j = Assert.Single(w.Judgments, x => x.Kind == "charge"); Assert.Equal(2, j.Sum); Assert.Equal(LadderSystem.FineCredits, j.Owed);
         string pays = LadderSystem.PaidOf(2, LadderSystem.FineCredits);
         Assert.Contains(w.News, n => n.Text.Contains("finds the charge against " + kin.Name + " proved") && n.Text.Contains("the house pays " + pays));
-        Assert.Contains(w.History, h => h.Text.Contains("pays " + pays));
+        Assert.Contains(w.History, h => h.Text.Contains("paid " + pays));
     }
 
     // ---------------- E2: a suit is heard by a praetor who sits ----------------
@@ -152,7 +152,7 @@ public class PersonaCourtsETests
         Assert.Equal(next.Name, Docket.Of(w, Offices, mine.Id).Single(e => e.Id == suit.Id).Judge);
         LadderSystem.Tick(w, Offices, Content.Policies);
         Assert.Equal(next.Id, suit.HolderId); Assert.NotEqual("", suit.Choice);
-        Assert.Contains(w.History, h => h.Text.Contains(next.Name + ", praetor, takes up the suit") && h.Text.Contains(judge.Name + " no longer sits on the bench"));
+        Assert.Contains(w.History, h => h.Text.Contains(next.Name + ", praetor, took up the suit") && h.Text.Contains(judge.Name + " no longer sat on the bench"));
         Assert.DoesNotContain(w.Judgments, x => x.Judge == judge.Name);
     }
 
@@ -180,7 +180,7 @@ public class PersonaCourtsETests
         w3.OfficeWork.Add(new OfficeBusiness { Id = "thief_accounts", RungId = LadderSystem.Quaestor, HolderId = thief.Id, Kind = LadderSystem.Accounts, Turn = seat.Turn, Choice = LadderSystem.Favour });
         foreach (var x in w3.OfficeWork.Where(x => x.Turn == seat.Turn)) x.Seen = true;
         Assert.True(tc3.Executor.TryExecute(new DutyCommand(me3.Id, LadderSystem.SeatKind, LadderSystem.Audit, Offices, Content.Policies), ctx3));
-        Assert.DoesNotContain(w3.History, h => h.Turn == w3.Turn && h.Text.Contains("finds them in order"));
+        Assert.DoesNotContain(w3.History, h => h.Turn == w3.Turn && h.Text.Contains("found them in order"));
         Assert.Contains(w3.History, h => h.Text.Contains("does not look into the money " + thief.Name + " of the house took"));
     }
 

@@ -71,7 +71,7 @@ public static class Shortfall
             int n = missing.Get(r); if (n <= 0) continue;
             if (MarketSystem.Buy(w, t, houseId, r, n)) bought.Add($"{Money.Of(r, n)} {Resource.Label(r)}");
         }
-        if (bought.Count > 0) w.Log($"{house.Name} buys {string.Join(" and ", bought)} on the Exchange, what it lacked.");
+        if (bought.Count > 0) w.Log($"{house.Name} bought {string.Join(" and ", bought)} on the Exchange, what it lacked.");
     }
 
     /// <summary>Why the house cannot lay down a hull anywhere now, said plainly, and where it is answered (docs/QOL_PLAYTEST.md, the map's

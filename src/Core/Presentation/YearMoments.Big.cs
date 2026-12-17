@@ -414,8 +414,8 @@ public static partial class YearMoments
     private static string WonAtPeace(World w, War war, House house, string foeName, int year)
     {
         var parts = new List<string>();
-        string paysUs = $"By the terms of the peace, {foeName} pays {house.Name} ";
-        var tribute = w.History.LastOrDefault(h => h.Turn >= year && h.Text.StartsWith(paysUs, StringComparison.Ordinal) && h.Text.Contains(" in tribute", StringComparison.Ordinal));
+        string paysUs = $"By the terms of the peace, {foeName} paid {house.Name} ", paysNow = $"By the terms of the peace, {foeName} pays {house.Name} ";   // an old save's line in the present
+        var tribute = w.History.LastOrDefault(h => h.Turn >= year && (h.Text.StartsWith(paysUs, StringComparison.Ordinal) || h.Text.StartsWith(paysNow, StringComparison.Ordinal)) && h.Text.Contains(" in tribute", StringComparison.Ordinal));
         if (tribute != null) { int from = paysUs.Length, to = tribute.Text.IndexOf(" in tribute", from, StringComparison.Ordinal); if (to > from) parts.Add($"{tribute.Text[from..to]} in tribute"); }
         var worlds = WarLedger.Whole(war).Changed.Where(c => c.ToId == house.Id && c.World).Select(c => c.Name).Distinct().ToList();
         if (worlds.Count > 0) parts.Add(worlds.Count == 1 ? worlds[0] : $"{Counted.Of(worlds.Count, "world")}: {string.Join(", ", worlds)}");

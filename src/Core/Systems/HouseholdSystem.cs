@@ -227,9 +227,9 @@ public sealed partial class HouseholdSystem
         LifeSystem.Note(w, head, "took_in", $"Took {person.Name} into the house."); LifeSystem.Note(w, person, "took_in", $"Was taken into {ours.Name} by {head.Name}.");
         w.Log(kind switch
         {
-            Ward => $"{person.Name} comes to {ours.Name} as {head.Name}'s ward.",
-            Protege => $"{head.Name} takes {person.Name} into {ours.Name} as a protégé.",
-            _ => $"{person.Name} joins the household of {ours.Name}."
+            Ward => $"{person.Name} came to {ours.Name} as {head.Name}'s ward.",
+            Protege => $"{head.Name} took {person.Name} into {ours.Name} as a protégé.",
+            _ => $"{person.Name} joined the household of {ours.Name}."
         });
     }
 
@@ -254,7 +254,7 @@ public sealed partial class HouseholdSystem
         foreach (var (a, b) in new[] { (person.Id, head.Id), (head.Id, person.Id) }) { var r = w.Relationship(a, b); r.Bond = BondType.Blood; r.BondStrength = 80; RegardBook.Move(w, a, b, 20, RegardBook.Household); }
         Mark(w, AdoptedFlag);
         LifeSystem.Note(w, head, "adopted", $"Adopted {person.Name} as an heir."); LifeSystem.Note(w, person, "adopted", $"Was adopted by {head.Name} and took the name.");
-        w.Log($"{head.Name} adopts {old}, who is {person.Name} from this day and stands in the line of {house.Name}.");
+        w.Log($"{head.Name} adopted {old}, who was {person.Name} from this day and stood in the line of {house.Name}.");
     }
 
     /// <summary>The house someone taken in would go home to: the house of their birth, if it stands and did not cast them out
@@ -272,7 +272,7 @@ public sealed partial class HouseholdSystem
         else { ours.Members.Add(person.Id); return; }   // nowhere to go: they stay
         person.Flags.Remove(Ward); person.Flags.Remove(Protege); person.Flags.Remove(Companion); person.Flags.Remove(FoundChar); person.MentorId = "";
         if (!theirChoice) Regard(w, person, head, -20);
-        w.Log(theirChoice ? $"{person.Name} goes home to {home.Name}, and does not forget {ours.Name}." : $"{head.Name} sends {person.Name} back to {home.Name}.");
+        w.Log(theirChoice ? $"{person.Name} went home to {home.Name}, and did not forget {ours.Name}." : $"{head.Name} sent {person.Name} back to {home.Name}.");
     }
 
     // ---------------- under someone's wing ----------------
@@ -293,7 +293,7 @@ public sealed partial class HouseholdSystem
         me.MentorId = mentor.Id; me.JoinedTurn = w.Turn;
         foreach (var (a, b) in new[] { (me.Id, mentor.Id), (mentor.Id, me.Id) })
         { var r = w.Relationship(a, b); if (r.Bond == BondType.None) { r.Bond = BondType.Sworn; r.BondStrength = 30; } RegardBook.Move(w, a, b, 10, RegardBook.Mentor); }
-        w.Log($"{mentor.Name} of {w.House(mentor.HouseId)?.Name} takes {me.Name} under {Pronoun.His(mentor)} wing.");
+        w.Log($"{mentor.Name} of {w.House(mentor.HouseId)?.Name} took {me.Name} under {Pronoun.His(mentor)} wing.");
     }
 
     public const int SeeksMentorUntil = 32; public const string KinMentorFlag = "kin_found_a_mentor", FoundMentorChar = "found_a_mentor";
@@ -302,9 +302,9 @@ public sealed partial class HouseholdSystem
     {
         if (w.Turn <= pupil.JoinedTurn || (w.Turn - pupil.JoinedTurn) % MentorEvery != 0) return;
         string skill = EducationSystem.Lesson(mentor, pupil); if (skill.Length == 0) skill = mentor.Skills.Where(kv => kv.Value > pupil.Skill(kv.Key) && pupil.Skill(kv.Key) < EducationSystem.Ceiling(pupil, kv.Key)).OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => kv.Key).FirstOrDefault() ?? "";
-        if (skill.Length == 0) { pupil.MentorId = ""; w.Log($"{mentor.Name} has taught {pupil.Name} what {Pronoun.He(mentor)} had to teach."); return; }
+        if (skill.Length == 0) { pupil.MentorId = ""; w.Log($"{mentor.Name} had taught {pupil.Name} what {Pronoun.He(mentor)} had to teach."); return; }
         if (!EducationSystem.Step(w, pupil, skill)) return;
-        Regard(w, pupil, mentor, 3); w.Log($"{pupil.Name} has learned something of {skill} from {mentor.Name}.");
+        Regard(w, pupil, mentor, 3); w.Log($"{pupil.Name} had learned something of {skill} from {mentor.Name}.");
         // one of the house bringing on another of it is the head's to notice, or not
         if (mentor.HouseId == pupil.HouseId && mentor.Id != w.ProtagonistId) { mentor.Flags.Add(EducationSystem.TaughtKinChar); EducationSystem.Mark(w, EducationSystem.KinTaughtFlag); }
     }
@@ -317,7 +317,7 @@ public sealed partial class HouseholdSystem
         if (best.Key == null || !EducationSystem.Step(w, pupil, best.Key)) return;
         Regard(w, pupil, mentor, 3);
         if (pupil.Id == w.ProtagonistId) Mark(w, MentorTaughtFlag);
-        w.Log($"{pupil.Name} has learned something of {best.Key} from {mentor.Name}.");
+        w.Log($"{pupil.Name} had learned something of {best.Key} from {mentor.Name}.");
     }
 
     // ---------------- delegation ----------------
@@ -373,14 +373,14 @@ public sealed partial class HouseholdSystem
     public static void Assign(World w, Character head, string role, Character? holder, int reserve)
     {
         var house = w.House(head.HouseId)!; var d = house.Duty(role);
-        if (holder == null) { if (d != null) { KeepOrders(house, d); house.Duties.Remove(d); w.Log($"{head.Name} takes the {RoleName(role).ToLowerInvariant()}'s work back into {Pronoun.His(head)} own hands."); } return; }
+        if (holder == null) { if (d != null) { KeepOrders(house, d); house.Duties.Remove(d); w.Log($"{head.Name} took the {RoleName(role).ToLowerInvariant()}'s work back into {Pronoun.His(head)} own hands."); } return; }
         if (d != null && d.HolderId == holder.Id) { d.Reserve = Math.Max(0, reserve); KeepOrders(house, d); return; }
         if (d != null) { KeepOrders(house, d); house.Duties.Remove(d); }
         string favour = OrdersOf(house, role).Favour; if (!Instructions(w, house, role).Contains(favour)) favour = AsTheyJudge;   // a house told of that is gone
         var nd = new Duty { Role = role, HolderId = holder.Id, Since = w.Turn, Reserve = Math.Max(0, reserve), Favour = favour };
         house.Duties.Add(nd); KeepOrders(house, nd);
         Regard(w, holder, head, 5);
-        w.Log($"{head.Name} makes {holder.Name} {RoleName(role).ToLowerInvariant()} of {house.Name}.");
+        w.Log($"{head.Name} made {holder.Name} {RoleName(role).ToLowerInvariant()} of {house.Name}.");
     }
 
     /// <summary>A post's standing orders, as the house keeps them: what the head told it and the reserve it keeps, whoever holds it or
@@ -706,7 +706,7 @@ public sealed partial class HouseholdSystem
             // taken from the treasury, and said in the year's book as it is taken, without a name: a careful head sees it before anyone
             // reports it (the persona loop, round 2, J-12)
             house.Treasury.Credits -= SkimEach; d.Skimmed += SkimEach; Presentation.TurnStages.Note(w, house, NotAccountedFor, -SkimEach);
-            if (d.Skimmed >= SkimAt && d.Skimmed - SkimEach < SkimAt) { Mark(w, SkimsFlag); holder.Flags.Add(SkimmingChar); w.Log($"The accounts of {house.Name} do not add up. {holder.Name} keeps them."); }
+            if (d.Skimmed >= SkimAt && d.Skimmed - SkimEach < SkimAt) { Mark(w, SkimsFlag); holder.Flags.Add(SkimmingChar); w.Log($"The accounts of {house.Name} do not add up. {holder.Name} kept them."); }
         }
         d.LastReport = done.Count > 0 ? Cap(string.Join("; ", done)) + "." : d.Favour == FavourHold ? "Began nothing new, as told." : acts == 0 ? "Did little this year."
             : StewardHeldBack(w, house, holder, d, ctx) is { } held ? (held.cost.Credits <= 0 ? $"Began nothing: the treasury is below the reserve of {Money.Credits(d.Reserve)} you set, and that stopped me."
@@ -766,7 +766,7 @@ public sealed partial class HouseholdSystem
                 // a ward of age chooses for themselves: to stay, if the house has been good to them
                 c.Flags.Remove(Ward); c.Flags.Add(WardOfAgeChar);
                 if ((w.GetRelationship(c.Id, p.Id)?.Disposition ?? 0) >= 30 || HomeOf(w, c) == null)
-                { c.Flags.Add(Companion); Mark(w, WardStayedFlag); w.Log($"{c.Name}, of age now, chooses to stay with {house.Name}."); }
+                { c.Flags.Add(Companion); Mark(w, WardStayedFlag); w.Log($"{c.Name}, of age now, chose to stay with {house.Name}."); }
                 else { Mark(w, WardLeftFlag); Release(w, p, c, theirChoice: true); if (w.House(c.HouseId) is { } home && Economy.HeadOf(w, home) is { } hh) Regard(w, hh, p, 15); continue; }
             }
             if (c.MentorId == p.Id) Teach(w, c, p);
@@ -798,7 +798,7 @@ public sealed partial class HouseholdSystem
             var m = w.Char(p.MentorId);
             if (m?.Alive != true || w.AtWar(p.HouseId, m.HouseId) || (w.GetRelationship(m.Id, p.Id)?.Disposition ?? 0) < -10)
             {
-                w.Log(m?.Alive != true ? $"{m?.Name}, who took {p.Name} under {(m != null ? Pronoun.His(m) : "their")} wing, is dead." : $"{m.Name} will have no more to do with {p.Name}.");
+                w.Log(m?.Alive != true ? $"{m?.Name}, who took {p.Name} under {(m != null ? Pronoun.His(m) : "their")} wing, was dead." : $"{m.Name} would have no more to do with {p.Name}.");
                 p.MentorId = ""; Mark(w, m?.Alive != true ? MentorDiedFlag : MentorLostFlag);   // "The Wing Withdrawn" is a letter from the living
             }
             else Teach(w, p, m);
@@ -822,7 +822,7 @@ public sealed partial class HouseholdSystem
             if (asker.c != null)
             {
                 house.Petitions.Add(new Petition { PersonId = asker.c.Id, As = asker.kind, Since = w.Turn }); w.WorldCounters[AskedKey(asker.c.Id)] = w.Turn;
-                w.Log(asker.kind == Ward ? $"{w.House(asker.c.HouseId)?.Name} asks whether {house.Name} would take {asker.c.Name} as a ward." : $"{asker.c.Name} of {w.House(asker.c.HouseId)?.Name} asks for a place in the household of {house.Name}.");
+                w.Log(asker.kind == Ward ? $"{w.House(asker.c.HouseId)?.Name} asked whether {house.Name} would take {asker.c.Name} as a ward." : $"{asker.c.Name} of {w.House(asker.c.HouseId)?.Name} asked for a place in the household of {house.Name}.");
                 // the head is told, so the year in brief says it with how long the asking stands (round 4, veteran C13)
                 if (house.Id == w.Protagonist?.HouseId)
                     w.Tell("info", $"{(asker.kind == Ward ? $"{w.House(asker.c.HouseId)?.Name} asks whether your house would take {asker.c.Name} as a ward" : $"{asker.c.Name} of {w.House(asker.c.HouseId)?.Name} asks for a place in your household")}, and will wait for an answer to the end of year {w.Turn + PetitionYears}.", "house:household", asker.c.Id);
@@ -835,11 +835,11 @@ public sealed partial class HouseholdSystem
         foreach (var d in house.Duties.OrderBy(d => d.Role, StringComparer.Ordinal).ToList())
         {
             var holder = w.Char(d.HolderId);
-            if (holder?.Id == p.Id) { house.Duties.Remove(d); w.Log($"{p.Name} is head of {house.Name} now, and the {RoleName(d.Role).ToLowerInvariant()}'s work wants someone else or {Pronoun.His(p)} own hand."); continue; }
+            if (holder?.Id == p.Id) { house.Duties.Remove(d); w.Log($"{p.Name} was head of {house.Name} now, and the {RoleName(d.Role).ToLowerInvariant()}'s work wanted someone else or {Pronoun.His(p)} own hand."); continue; }
             if (holder?.Alive != true || holder.HouseId != house.Id || holder.Flags.Contains(DynastySystem.HiddenFlag))
-            { house.Duties.Remove(d); w.Log($"{house.Name} has no {RoleName(d.Role).ToLowerInvariant()}: the work is the head's again."); continue; }
+            { house.Duties.Remove(d); w.Log($"{house.Name} had no {RoleName(d.Role).ToLowerInvariant()}: the work was the head's again."); continue; }
             if (holder.Flags.Contains(FamilySystem.DefiantFlag) || (w.GetRelationship(holder.Id, p.Id)?.Disposition ?? 0) < FamilySystem.DefyBelow)
-            { house.Duties.Remove(d); w.Log($"{holder.Name} lays down the {RoleName(d.Role).ToLowerInvariant()}'s work and will not serve {p.Name}."); continue; }
+            { house.Duties.Remove(d); w.Log($"{holder.Name} laid down the {RoleName(d.Role).ToLowerInvariant()}'s work and would not serve {p.Name}."); continue; }
             holder.Flags.Add(PostFlag(d.Role));
             switch (d.Role)
             {
@@ -854,7 +854,7 @@ public sealed partial class HouseholdSystem
             if (w.Turn > d.Since && (w.Turn - d.Since) % PostYearsPerSkill == 0)
             {
                 string key = Learns(holder, d.Role);
-                if (holder.Skill(key) < Math.Min(SkillFromPostCap, EducationSystem.Ceiling(holder, key))) { holder.Skills[key] = holder.Skill(key) + 1; w.Log($"{holder.Name} has grown into the {RoleName(d.Role).ToLowerInvariant()}'s work."); }
+                if (holder.Skill(key) < Math.Min(SkillFromPostCap, EducationSystem.Ceiling(holder, key))) { holder.Skills[key] = holder.Skill(key) + 1; w.Log($"{holder.Name} had grown into the {RoleName(d.Role).ToLowerInvariant()}'s work."); }
             }
             if ((w.GetRelationship(holder.Id, p.Id)?.Disposition ?? 0) < 60) Regard(w, holder, p, 1);
         }
@@ -875,7 +875,7 @@ public sealed partial class HouseholdSystem
             int years = w.Counter(UnpaidKey(c.Id)) + 1; w.WorldCounters[UnpaidKey(c.Id)] = years;
             if (years >= LeavesAfter && c.Age >= Adult && (w.GetRelationship(c.Id, p.Id)?.Disposition ?? 0) < StaysAtRegard && HomeOf(w, c) != null)
             {
-                w.WorldCounters.Remove(UnpaidKey(c.Id)); Mark(w, LeftUnpaidFlag); c.Flags.Add(LeftUnpaidChar); w.Log($"{c.Name} has gone unpaid in {house.Name} for {Counted.Years(years)}, and goes."); Release(w, p, c, theirChoice: true);
+                w.WorldCounters.Remove(UnpaidKey(c.Id)); Mark(w, LeftUnpaidFlag); c.Flags.Add(LeftUnpaidChar); w.Log($"{c.Name} had gone unpaid in {house.Name} for {Counted.Years(years)}, and went."); Release(w, p, c, theirChoice: true);
             }
         }
         foreach (var d in house.Duties.OrderBy(d => d.Role, StringComparer.Ordinal).ToList())
@@ -890,7 +890,7 @@ public sealed partial class HouseholdSystem
             if (years >= LeavesAfter && (w.GetRelationship(holder.Id, p.Id)?.Disposition ?? 0) < StaysAtRegard)
             {
                 house.Duties.Remove(d); w.WorldCounters.Remove(UnpaidKey(holder.Id)); Mark(w, LeftUnpaidFlag); holder.Flags.Add(LeftUnpaidChar);
-                w.Log($"{holder.Name} has done the {RoleName(d.Role).ToLowerInvariant()}'s work unpaid for {Counted.Years(years)}, and lays it down.");
+                w.Log($"{holder.Name} had done the {RoleName(d.Role).ToLowerInvariant()}'s work unpaid for {Counted.Years(years)}, and laid it down.");
             }
         }
         }
@@ -901,8 +901,8 @@ public sealed partial class HouseholdSystem
             w.WorldCounters["unpaid_run:" + house.Id] = run; w.WorldCounters["unpaid_last:" + house.Id] = w.Turn;
             w.WorldCounters[UnpaidHeldKey(house.Id)] = house.Treasury.Credits;   // what the treasury held when it fell short, for the warning (I27)
             w.WorldFlags.Add(UnpaidFlag);
-            w.Log(run == 1 ? $"{house.Name} cannot pay for its household this year. {unpaid} of its people go without, and know it."
-                : $"{house.Name} cannot pay for its household again, the {Counted.Nth(run)} year running: {unpaid} of its people go without.");
+            w.Log(run == 1 ? $"{house.Name} could not pay for its household this year. {unpaid} of its people went without, and knew it."
+                : $"{house.Name} could not pay for its household again, the {Counted.Nth(run)} year running: {unpaid} of its people went without.");
         }
 
         var found = Found(w, house.Id);

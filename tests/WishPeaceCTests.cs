@@ -159,7 +159,7 @@ public class WishPeaceCTests
         Take(w, other.Id); Losing(n);
         var m = senate.Add(w, mine.Id, "foreign_peace", "vashti");
         Assert.Equal(SenatePeace.Keep, m.Say);
-        Assert.Contains(w.History, x => x.Text.Contains("asks that the peace leave it The Long Grass Camps"));
+        Assert.Contains(w.History, x => x.Text.Contains("asked that the peace leave it The Long Grass Camps"));
         // the score wins tribute: it asks the tribute; well ahead, but not so far: it speaks against; else it supports
         var probe = new Motion { Id = "probe", Kind = "foreign_peace", ProposerHouseId = mine.Id, TargetId = "vashti" };
         n.ScoreReach = 4; n.ScoreNation = 0; Assert.Equal(SenatePeace.Tribute, SenatePeace.NpcSay(w, Content.Nations, probe, other));

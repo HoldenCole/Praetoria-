@@ -150,7 +150,7 @@ public sealed class RushProjectCommand : ICommand
         var rem = ProjectSystem.Remaining(p); int premium = ProjectSystem.RushPremium(w, p);
         house.Treasury.Spend(rem); house.Treasury.Credits -= premium; foreach (var r in Resource.All) p.Paid.Add(r, rem.Get(r));
         p.TurnsLeft = 1; p.Paused = false; p.Stalled = false;
-        w.Log($"{house.Name} pays the crews double: {p.Name} will be done within the year.");
+        w.Log($"{house.Name} paid the crews double: {p.Name} would be done within the year.");
     }
 }
 
@@ -166,7 +166,7 @@ public sealed class AbandonProjectCommand : ICommand
     {
         var w = ctx.World; var p = w.Projects.First(x => x.Id == _id); var house = w.House(p.OwnerId)!;
         house.Treasury.Add(ProjectSystem.Refund(p)); w.Projects.Remove(p);
-        w.Log($"{house.Name} abandons {p.Name}.");
+        w.Log($"{house.Name} abandoned {p.Name}.");
     }
 }
 

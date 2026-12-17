@@ -68,7 +68,7 @@ public static partial class LadderSystem
     {
         b.Held = true; var other = w.House(OtherIn(b, mine));
         if (other != null) { b.PlaintiffId = other.Id; PayFee(w, other, Math.Min(FeeOf(StakeOf(b)), Math.Max(0, other.Treasury.Credits))); }   // the same fee the player's house pays to bring one
-        w.Log($"{other?.Name ?? "A house"} brings a suit against {w.House(mine)?.Name} over {MatterOf(b)}: {Money.Credits(StakeOf(b))} turn on it. {judge.Name}, praetor, hears it at the year's end. {LawFor(w, b, mine, chronicle: true)}");
+        w.Log($"{other?.Name ?? "A house"} brought a suit against {w.House(mine)?.Name} over {MatterOf(b)}: {Money.Credits(StakeOf(b))} turned on it. {judge.Name}, praetor, heard it at the year's end. {LawFor(w, b, mine, chronicle: true)}");
     }
 
     /// <summary>The praetor who hears a waiting suit: the one it was given to while they still sit as praetor, of neither house; else
@@ -87,12 +87,12 @@ public static partial class LadderSystem
             if (judge != null && judge.Id != b.HolderId)   // another praetor of neither house takes it up, and the house is told who
             {
                 var was = w.Char(b.HolderId); b.HolderId = judge.Id;
-                string why = was == null ? "" : !was.Alive ? "is dead" : Seat(w, was.Id)?.OfficeId != Praetor ? "no longer sits on the bench" : "is now of one of the two houses";
-                w.Log($"{judge.Name}, praetor, takes up the suit over {MatterOf(b)}{(why.Length > 0 ? $": {was!.Name} {why}" : "")}.");
+                string why = was == null ? "" : !was.Alive ? "was dead" : Seat(w, was.Id)?.OfficeId != Praetor ? "no longer sat on the bench" : "was now of one of the two houses";
+                w.Log($"{judge.Name}, praetor, took up the suit over {MatterOf(b)}{(why.Length > 0 ? $": {was!.Name} {why}" : "")}.");
             }
             if (judge is not { Alive: true } || mine == null)
             {
-                b.Choice = Lapsed; w.Log($"The suit over {MatterOf(b)} lapses: the praetor who was to hear it is gone.");
+                b.Choice = Lapsed; w.Log($"The suit over {MatterOf(b)} lapsed: the praetor who was to hear it was gone.");
                 if (mine != null) w.Tell("info", $"The suit with {w.House(OtherIn(b, mine))?.Name} over {MatterOf(b)} has lapsed: the praetor who was to hear it is gone, and no other sits who could.", "senate:ladder");
                 continue;
             }
@@ -105,7 +105,7 @@ public static partial class LadderSystem
             {
                 int ours = SuitPleading(w, b, mine), theirs = Craft(Advocate(w, other)); string who = PleadsWho(w, b, mine, chronicle: true);   // the house's own advocate, with a bar retained behind them, an advocate hired and witnesses
                 if (WeightOf(b) == Doubtful && b.RightId == other && ours >= theirs + AdvocateEdge)
-                { b.RightId = mine; w.Log($"{Capital(who)} argues the suit over {MatterOf(b)} better than {w.House(other)?.Name}'s pleader, and where the law was doubtful it now leans to {w.House(mine)?.Name}."); if (adv != null) LifeSystem.Note(w, adv, "office", "Pleaded for the house and turned a doubtful case."); }
+                { b.RightId = mine; w.Log($"{Capital(who)} argued the suit over {MatterOf(b)} better than {w.House(other)?.Name}'s pleader, and where the law was doubtful it now leaned to {w.House(mine)?.Name}."); if (adv != null) LifeSystem.Note(w, adv, "office", "Pleaded for the house and turned a doubtful case."); }
                 if (choice is Friend or Gift && b.RightId == mine && ours >= AdvocateHolds && BoughtWinner(w, b, judge) == null)
                 { choice = Law; w.Log($"{judge.Name}, praetor, would have found another way, and with {who} pleading in open court did not dare."); }
             }
@@ -113,7 +113,7 @@ public static partial class LadderSystem
             if (choice is Law or Settle && ReadOtherWay(w, b, mine))
             {
                 string was = b.RightId; b.RightId = OtherIn(b, was);
-                w.Log($"{judge.Name}, praetor, reads the law in the suit over {MatterOf(b)} the other way: it was thought to lean to {w.House(was)?.Name}, and {Pronoun.He(judge)} finds it with {w.House(b.RightId)?.Name}.");
+                w.Log($"{judge.Name}, praetor, read the law in the suit over {MatterOf(b)} the other way: it was thought to lean to {w.House(was)?.Name}, and {Pronoun.He(judge)} found it with {w.House(b.RightId)?.Name}.");
             }
             Decide(w, offices, judge, choice, b);
             if (adv != null && HouseholdSystem.IsAdvocateOf(w, mine, adv.Id) && b.WinnerId.Length > 0) HouseholdSystem.AdvocateHeard(w, b.WinnerId == mine);
@@ -249,7 +249,7 @@ public static partial class LadderSystem
         b.Choice = SettledOut; b.WinnerId = b.RightId; Shift(w, other, house, 4, RegardBook.Suit);
         // "before it is heard" with the suit, not after a matter that ends in a clause of its own (the Fallen House playthrough, 2026-12-17:
         // "over a prize a fleet took, which both claim before it is heard")
-        w.Log($"{house.Name} and {other?.Name} come to terms before the suit is heard, over {MatterOf(b)}, at {HalfWord(StakeOf(b))} of the {Money.Credits(StakeOf(b))} that turned on it. {wrong?.Name} pays {PaidOf(half, asked)}, and the suit is withdrawn.");
+        w.Log($"{house.Name} and {other?.Name} came to terms before the suit was heard, over {MatterOf(b)}, at {HalfWord(StakeOf(b))} of the {Money.Credits(StakeOf(b))} that turned on it. {wrong?.Name} paid {PaidOf(half, asked)}, and the suit was withdrawn.");
         Judged(w, "", b.RightId, wrong?.Id ?? "", half, b, HousesTermsHow, set: asked);
     }
 
@@ -263,7 +263,7 @@ public static partial class LadderSystem
     public static void SendPleader(World w, Character head, OfficeBusiness b, Character advocate)
     {
         b.AdvocateId = advocate.Id; var other = OtherIn(b, head.HouseId); Remember(w, head, advocate);
-        w.Log($"{advocate.Name} is to plead for {Pronoun.His(advocate)} house in the suit over {MatterOf(b)}. {MatchedSays(advocate, Craft(advocate), Craft(Advocate(w, other)), CourtshipSystem.HouseSaid(w.House(other)) + "'s best pleader")}");
+        w.Log($"{advocate.Name} was to plead for {Pronoun.His(advocate)} house in the suit over {MatterOf(b)}. {MatchedSays(advocate, Craft(advocate), Craft(Advocate(w, other)), CourtshipSystem.HouseSaid(w.House(other)) + "'s best pleader")}");
     }
     /// <summary>How the pleader sent stands against the other side's, in a sentence for the chronicle: the Risen Officer playthrough of
     /// 2026-12-17 read "(law and oratory 0; House Calderon's best has 0)" as a figure in brackets, and two noughts as nothing at all.</summary>
@@ -463,7 +463,7 @@ public static partial class LadderSystem
             if (seen && other != null && Economy.HeadOf(w, other) is { } otherHead) RegardBook.Move(w, otherHead.Id, head.Id, -WitnessTracedRegard, RegardBook.Suit, "", $"Your agents gathered witnesses against {other.Name} in a suit, in year {w.Turn}.");
             if (seen && other != null) w.Tell("warn", $"It was seen whose agents found the witnesses: the head of {other.Name} thinks {WitnessTracedRegard} worse of you.", "senate:ladder");
         }
-        w.Log($"{house.Name} {(what == Hire ? "hires an advocate" : "has its agents gather witnesses")} for its side of the suit with {other?.Name} over {MatterOf(b)}.");
+        w.Log($"{house.Name} {(what == Hire ? "hired an advocate" : "had its agents gather witnesses")} for its side of the suit with {other?.Name} over {MatterOf(b)}.");
         w.Tell("info", $"{(what == Hire ? "An advocate is hired" : "Your agents have found witnesses")} for your side of the suit with {other?.Name} over {MatterOf(b)}: your side pleads with law and oratory {SuitPleading(w, b, house.Id)} against {Craft(Advocate(w, OtherIn(b, house.Id)))}. Now {SuitOddsSays(SuitOdds(w, b, house.Id).chance)}.", "senate:ladder");
     }
 }

@@ -174,7 +174,7 @@ public sealed class OrderSystem
             bool ends = patron == null || w.AtWar(c.Id, c.PatronId) || c.Wealth > patron.Wealth || patron.Treasury.Credits < -20;
             if (!ends) continue;
             if (c.Id == mine) w.WorldFlags.Add(PatronLostFlag); else if (c.PatronId == mine) w.WorldFlags.Add(ClientLeftFlag);
-            w.Log(patron == null ? $"{c.Name} has no patron now." : $"{c.Name} is no longer the client of {patron.Name}.");
+            w.Log(patron == null ? $"{c.Name} had no patron now." : $"{c.Name} was no longer the client of {patron.Name}.");
             c.PatronId = "";
         }
         foreach (var h in houses)
@@ -194,7 +194,7 @@ public sealed class OrderSystem
             if (h.Origin == "new" && !w.WorldFlags.Contains("first_consul:" + h.Id) && OfficeSystem.HeldBy(w, h.Id).Any(o => _offices.Def(o.OfficeId)?.Elected == true))
             {
                 w.WorldFlags.Add("first_consul:" + h.Id); LegitimacyBook.Move(w, h, 5, LegitimacyBook.Offices, "The first of the name to be consul"); if (h.Id == mine) w.WorldFlags.Add(NewManConsulFlag);
-                w.Log($"{h.Name} holds a consul's chair: the first of that name to do so. The old families take note.");
+                w.Log($"{h.Name} held a consul's chair: the first of that name to do so. The old families take note.");
             }
         }
         // where the player's own house stands, for content to read
@@ -295,7 +295,7 @@ public sealed class OrderSystem
         h.Treasury.Credits -= CensusFee; var chair = RegionSystem.CapitalHolder(w); if (chair != null && chair.Id != h.Id) chair.Treasury.Credits += CensusFee;
         h.Enrolled = true; LegitimacyBook.Move(w, h, 3, LegitimacyBook.Senate, "Enrolled in the Senate by the census");
         if (h.Id == w.Protagonist?.HouseId) Mark(w, SeatBoughtFlag);
-        w.Log($"{h.Name} is enrolled in the Senate by the census: a seat held by the purse. The old families say what they always say.");
+        w.Log($"{h.Name} was enrolled in the Senate by the census: a seat held by the purse. The old families say what they always say.");
     }
 
     // ---------------------------------------------------------------- patrons and clients
@@ -337,7 +337,7 @@ public sealed class OrderSystem
         if (client.Debt > 0) { if (w.House(client.LenderId) is { } lender && lender.Id != patron.Id) lender.Treasury.Credits += client.Debt; client.Debt = 0; client.LenderId = ""; }
         client.Treasury.Credits += ClientGift; client.PatronId = patron.Id; Warm(w, client, patron, 25);
         var mine = w.Protagonist?.HouseId; if (patron.Id == mine) Mark(w, ClientTakenFlag); else if (client.Id == mine) Mark(w, BecameClientFlag);
-        w.Log($"{client.Name} becomes the client of {patron.Name}, which has paid its debts.");
+        w.Log($"{client.Name} became the client of {patron.Name}, which had paid its debts.");
     }
 
     public string? SeekPatronRefusal(World w, House client, House? patron)
@@ -355,7 +355,7 @@ public sealed class OrderSystem
     {
         client.PatronId = patron.Id; Warm(w, patron, client, 10); Warm(w, client, patron, 10);
         if (client.Id == w.Protagonist?.HouseId) Mark(w, BecameClientFlag);
-        w.Log($"{client.Name} puts itself under the protection of {patron.Name}.");
+        w.Log($"{client.Name} put itself under the protection of {patron.Name}.");
     }
 
     /// <summary>The tie is cut. Whoever cut it is not forgiven quickly.</summary>
@@ -363,7 +363,7 @@ public sealed class OrderSystem
     {
         var patron = w.House(client.PatronId); client.PatronId = ""; if (patron == null) return;
         if (byClient) Warm(w, patron, client, -30); else Warm(w, client, patron, -20);
-        w.Log(byClient ? $"{client.Name} leaves the protection of {patron.Name}." : $"{patron.Name} turns {client.Name} away.");
+        w.Log(byClient ? $"{client.Name} left the protection of {patron.Name}." : $"{patron.Name} turned {client.Name} away.");
     }
 
     // ---------------------------------------------------------------- canvassing: coin behind a candidate
@@ -383,7 +383,7 @@ public sealed class OrderSystem
         h.Treasury.Credits -= CanvassCredits; w.WorldCounters[CanvassKey(nomineeId)] = w.Counter(CanvassKey(nomineeId)) + 1; w.WorldCounters[CanvassedKey(h.Id)] = w.Counter(CanvassedKey(h.Id)) + 1;
         if (nomineeId != h.Id && w.House(nomineeId) is { } n) Warm(w, n, h, 5);
         if (SenateActs.CoinCanvassRecorded(w)) LadderSystem.BoughtConsulVotes(w, h, nomineeId);   // the strict law writes it down as votes bought (D-12)
-        w.Log(nomineeId == h.Id ? $"{h.Name} spends {Money.Credits(CanvassCredits)} on the voters in its own name." : $"{h.Name} spends {Money.Credits(CanvassCredits)} on the voters in the name of {w.House(nomineeId)?.Name}.");
+        w.Log(nomineeId == h.Id ? $"{h.Name} spent {Money.Credits(CanvassCredits)} on the voters in its own name." : $"{h.Name} spent {Money.Credits(CanvassCredits)} on the voters in the name of {w.House(nomineeId)?.Name}.");
     }
     public static void SweepCanvass(World w) { foreach (var k in w.WorldCounters.Keys.Where(k => k.StartsWith("canvass:") || k.StartsWith("canvassed:")).ToList()) w.WorldCounters.Remove(k); }
 }

@@ -385,7 +385,7 @@ public static partial class YearInBrief
         foreach (var m in YearMoments.For(w, content))
         {
             // a death that changes your world: the line that says who leads the house now opens with who the dead were (round 2, B-01)
-            if (m.Kind == YearMoments.Fallen && w.Char(m.Subject) is { } fell && lines.FindIndex(l => l.Kind == People && l.Text.StartsWith(fell.Name + " is dead, and ", StringComparison.Ordinal)) is int led and >= 0)
+            if (m.Kind == YearMoments.Fallen && w.Char(m.Subject) is { } fell && lines.FindIndex(l => l.Kind == People && (l.Text.StartsWith(fell.Name + " was dead, and ", StringComparison.Ordinal) || l.Text.StartsWith(fell.Name + " is dead, and ", StringComparison.Ordinal))) is int led and >= 0)
             {
                 string rest = lines[led].Text; int stop = rest.IndexOf(". ", StringComparison.Ordinal);
                 lines[led] = lines[led] with { Text = m.Line + (stop >= 0 ? rest[(stop + 1)..] : ""), PersonId = m.Subject, Grave = Math.Max(lines[led].Grave, m.Weight) };
