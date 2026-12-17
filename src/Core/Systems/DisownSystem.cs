@@ -541,7 +541,7 @@ public static class DisownSystem
     public static void SendPleader(World w, Character head, WillSuit s, Character pleader)
     {
         s.PleaderId = pleader.Id; LadderSystem.Remember(w, head, pleader);
-        w.Log($"{pleader.Name} is to answer {w.Char(s.PlaintiffId)?.Name}'s suit over the will of {s.DeceasedName} (law and oratory {LadderSystem.Craft(pleader)}; {(w.Char(s.PlaintiffId) is { } pl ? Pronoun.Hers(pl) : "theirs")} is {LadderSystem.Craft(w.Char(s.PlaintiffId))}).");
+        w.Log($"{pleader.Name} is to answer {w.Char(s.PlaintiffId)?.Name}'s suit over the will of {s.DeceasedName}. {LadderSystem.MatchedSays(pleader, LadderSystem.Craft(pleader), LadderSystem.Craft(w.Char(s.PlaintiffId)), w.Char(s.PlaintiffId)?.Name ?? "the other side")}");
     }
     /// <summary>What sending this pleader would do, in words, for the docket.</summary>
     public static string PleadSays(World w, WillSuit s, Character pleader)

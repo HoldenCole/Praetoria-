@@ -45,7 +45,7 @@ public class CustomCharacterTests
     {
         var spec = Preset("The New Man"); spec.Face = new FaceSpec { Skin = 2, Hair = 1, Beard = 1, Scar = true };
         var (tc, w, house) = Build(spec); var p = w.Protagonist!;
-        Assert.Equal("Marcus Crane", p.Name); Assert.Equal("Crane", house.Name); Assert.Equal(24, p.Age); Assert.Equal("stewardship", p.CareerTrack); Assert.Equal(3, p.Skill("economics"));
+        Assert.Equal("Marcus Crane", p.Name); Assert.Equal("House Crane", house.Name); Assert.Equal(24, p.Age); Assert.Equal("stewardship", p.CareerTrack); Assert.Equal(3, p.Skill("economics"));
         Assert.Contains("Ambitious", p.NatureTraits); Assert.Contains("Administrator", p.AptitudeTraits); Assert.Equal("#2EC27E", house.AccentColor); Assert.Equal("new", house.Origin);
         Assert.Equal(45, house.Treasury.Credits); Assert.Equal("lucent", house.PatronId); Assert.Single(w.BusinessesOf(house.Id)); Assert.Empty(w.HoldingsOf(house.Id));
         Assert.Equal("factors", FactionSystem.Of(w, house.Id)?.PartyId); Assert.Contains(CharacterWorkshop.CustomFlag, w.WorldFlags); Assert.DoesNotContain(CharacterWorkshop.FreeFlag, w.WorldFlags);

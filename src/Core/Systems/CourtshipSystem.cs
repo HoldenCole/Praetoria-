@@ -695,6 +695,15 @@ public static class CourtshipSystem
         return score >= AcceptAt ? (true, score, "they will agree") : (false, score, $"they will refuse: the match stands at {Counted.Figure(score)} with them ({made}) and needs {AcceptAt}");
     }
 
+    /// <summary>Whether the other family would refuse even the best terms the house could offer: no dowry asked of a bride's house (or a
+    /// rich one paid, if the house can raise it), and the children to carry their name.</summary>
+    public static bool BestTermsRefused(World w, Courtship c)
+    {
+        var (_, theirs) = Sides(w, c);
+        string dowry = theirs.Sex == "female" ? None : DowryRefusal(w, c, Rich) == null ? Rich : DowryRefusal(w, c, Customary) == null ? Customary : None;
+        return !Answer(w, c, dowry, theirs.HouseId).ok;
+    }
+
     /// <summary>A courtship as it would stand on its first day, not yet begun: what a match by treaty is judged on
     /// (docs/PLAYTHROUGH.md, Medium, Family, F10, F11 and P18).</summary>
     public static Courtship FirstDay(World w, Character s, Character t)
@@ -757,10 +766,14 @@ public static class CourtshipSystem
         var (ok, _, _) = Answer(w, c, dowry, childrenTo); var s = w.Char(c.SuitorId)!; var t = w.Char(c.TargetId)!;
         if (!ok)
         {
+            // the terms were the best that could be offered, so it was not the terms (the Risen Officer playthrough of 2026-12-17: no dowry
+            // asked of the bride's house, and "on the terms offered" and "ask better" for a no that was the houses' standing)
+            bool terms = !BestTermsRefused(w, c);
             c.Consent = Math.Max(0, c.Consent - 5);
             // the answer as a scene, said by the one who gave it (round 3, family)
-            string no = Presentation.SuitScenes.Answered(w, c, false);
-            w.Log($"{w.House(t.HouseId)?.Name} would not agree to the match between {s.Name} and {t.Name} on the terms offered.{(no.Length > 0 ? " " + no : "")}");
+            string no = Presentation.SuitScenes.Answered(w, c, false, terms);
+            w.Log(terms ? $"{HouseSaid(w.House(t.HouseId))} would not agree to the match between {s.Name} and {t.Name} on the terms offered.{(no.Length > 0 ? " " + no : "")}"
+                : $"{HouseSaid(w.House(t.HouseId))} would not agree to the match between {s.Name} and {t.Name}, and it was not the terms: none better could have been offered.{(no.Length > 0 ? " " + no : "")}");
             return false;
         }
         if (Presentation.SuitScenes.Answered(w, c, true) is { Length: > 0 } yes) w.Log(yes);   // the yes, before the wedding line (round 3)
@@ -812,7 +825,7 @@ public static class CourtshipSystem
         if (t != null) Refused(w, c.SuitorId, t); else w.WorldCounters[RefusedKey(c.SuitorId, c.TargetId)] = Math.Max(1, w.Turn);
         RegardBook.Move(w, Head(w, s?.HouseId ?? ""), Head(w, t?.HouseId ?? ""), -8, RegardBook.Courtship, RegardBook.Refused);   // noted as a suit turned down (B-18)
         if (t != null && c.Favour >= LoveAt) { Sour(w, t, Head(w, t.HouseId), -15); Mark(w, SuitRefusedFlag); }
-        w.Log($"{w.House(t?.HouseId ?? "")?.Name} declined {s?.Name}'s suit for {t?.Name}.{(c.Favour >= LoveAt ? $" {t?.Name} had wanted it." : "")}");
+        w.Log($"{HouseSaid(w.House(t?.HouseId ?? ""))} declined {s?.Name}'s suit for {t?.Name}.{(c.Favour >= LoveAt ? $" {t?.Name} had wanted it." : "")}");
     }
 
     public static string? ElopeRefusal(World w, Courtship? c)
@@ -851,7 +864,7 @@ public static class CourtshipSystem
             return;
         }
         if (c.Favour >= 50) Sour(w, t, s, -10);
-        w.Log(c.Own ? $"{s.Name} let the suit for {t.Name} drop." : $"{w.House(s.HouseId)?.Name} let the match between {s.Name} and {t.Name} drop.");
+        w.Log(c.Own ? $"{s.Name} let the suit for {t.Name} drop." : $"{HouseSaid(w.House(s.HouseId))} let the match between {s.Name} and {t.Name} drop.");
     }
 
     /// <summary>One of the house marries without anyone's leave: theirs, or the head's.</summary>
@@ -1172,7 +1185,7 @@ public static class CourtshipSystem
                 if (w.Turn - c.Since >= SuitLapseYears)
                 {
                     w.Courtships.Remove(c); Sour(w, Head(w, s.HouseId), Head(w, t.HouseId), -5); Refused(w, s.Id, t);   // silence is a no
-                    w.Log($"{s.Name} of {w.House(s.HouseId)?.Name} withdrew the suit for {t.Name}; it had gone unanswered.");
+                    w.Log($"{s.Name} of {HouseSaid(w.House(s.HouseId))} withdrew the suit for {t.Name}; it had gone unanswered.");
                 }
                 continue;
             }

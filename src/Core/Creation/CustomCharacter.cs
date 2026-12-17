@@ -389,7 +389,9 @@ public static class CharacterWorkshop
         // ---- the house
         string given = c.Name.Trim().Length > 0 ? c.Name.Trim().Split(' ')[0] : GivenName(content, c.Culture, c.Sex, "self:" + w.RngState, taken);
         string surname = c.HouseName.Trim().Length > 0 ? c.HouseName.Trim().Replace("House ", "") : c.Name.Trim().Contains(' ') ? c.Name.Trim()[(c.Name.Trim().IndexOf(' ') + 1)..] : "Varro";
-        house.Name = content.Titles.RankOf(c.Title) >= 1 ? "House " + surname : surname; taken.Add(surname);   // nobody of the house is given its surname for a first name
+        // a landless house is still "House Crane": the bare "Crane" read as a person in the chronicle ("Crane declined the suit", the Risen
+        // Officer playthrough of 2026-12-17); and nobody of the house is given its surname for a first name
+        house.Name = "House " + surname; taken.Add(surname);
         house.AccentColor = c.Accent; house.Culture = c.Culture.Length > 0 ? c.Culture : house.Culture; if (content.Ancestries.Def(c.Ancestry) is { Beyond: false }) house.Ancestry = c.Ancestry; house.Origin = c.Origin; house.Title = c.Title; house.Legitimacy = c.Legitimacy;
         house.Enrolled = c.Seat && !c.Imperium; house.PatronId = c.Imperium ? "" : c.PatronId;
         house.Treasury = new Resources(); foreach (var (k, v) in c.Treasury) house.Treasury.Add(k, v);

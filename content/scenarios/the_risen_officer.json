@@ -8,7 +8,7 @@
   "houses": [
     {
       "id": "vane",
-      "name": "Vane",
+      "name": "House Vane",
       "accent": "#7A5A1F",
       "treasury": {
         "credits": 4,

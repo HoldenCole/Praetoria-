@@ -128,11 +128,17 @@ public static class SuitScenes
 
     /// <summary>The answer, as the chronicle tells it (third person, said by the one who answered): the yes before the wedding line, or the
     /// no after the refusal. "" where the suit cannot be read.</summary>
-    public static string Answered(World w, Courtship c, bool yes)
+    /// <param name="terms">Whether better terms could have changed the answer; if not, the no is not said to be the terms'.</param>
+    public static string Answered(World w, Courtship c, bool yes, bool terms = true)
     {
         var s = w.Char(c.SuitorId); var t = w.Char(c.TargetId); var sp = Speaker(w, c);
         if (s == null || t == null || sp == null) return "";
         uint h = Hash(c.Id + ":answer:" + w.Turn); string first = First(sp);
+        if (!yes && !terms)
+            return sp.Id == t.Id && c.Favour >= CourtshipSystem.LoveAt ? $"“I would,” {sp.Name} said, “and my house will not. Not yet.”"
+                : sp.Id != t.Id && c.Favour >= CourtshipSystem.LoveAt ? $"{t.Name} said nothing in the room, and wrote that evening that {Pronoun.He(t)} was sorry."
+                : h % 2 == 0 ? $"“It is not the terms,” {sp.Name} said. “It is the houses. Mine is not ready to say yes to yours.”"
+                : $"{sp.Name} did not read the terms through. “Not this year,” {Pronoun.He(sp)} said, “and not for want of a better offer.”";
         if (!yes)
             return sp.Id != t.Id && c.Favour >= CourtshipSystem.LoveAt
                 ? $"{t.Name} said nothing in the room, and wrote that evening that {Pronoun.He(t)} was sorry."

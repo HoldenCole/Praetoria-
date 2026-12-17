@@ -331,8 +331,8 @@ public static class MomentWords
         },
         [WeddingSmallDowry] = new[]
         {
-            "The dowry was modest, and so, for once, was the feast.",
-            "A small dowry and a long table: the guests did not complain.",
+            "The customary dowry was counted out and signed for, and nobody could say either house was cheated.",
+            "Custom's dowry, on custom's terms: the clerks had the contract by heart before it was signed.",
             "The settlement is fair, and the lawyers went home early.",
             "Two houses drink to it. Their ledgers will have to be introduced.",
             "The money is the least of what the two houses have promised.",

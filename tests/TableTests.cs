@@ -330,6 +330,11 @@ public class TableTests
         // and the warmth from before the story began, said for who the spouse is (the Fallen House run: "the years before you were head")
         RegardBook.Set(w, spouse.Id, head.Id, 60, RegardBook.Start);
         Assert.Equal("what the two of you have been to each other since the day you married", TableSystem.Why(w, spouse.Id, head.Id, false));
+        // one sworn to the house is grateful for the oath and the service before it (the Risen Officer run)
+        var sworn = new Character { Id = "t_sworn", Name = "Dorn Test", HouseId = head.HouseId, Age = 30, Sex = "male" };
+        sworn.Flags.Add(DynastySystem.SwornInChar); w.Characters[sworn.Id] = sworn; w.House(head.HouseId)!.Members.Add(sworn.Id);
+        RegardBook.Set(w, sworn.Id, head.Id, 60, RegardBook.Start);
+        Assert.Equal("the oath he swore to your name after years of service at your side", TableSystem.Why(w, sworn.Id, head.Id, false));
     }
 
     [Fact]

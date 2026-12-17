@@ -575,7 +575,7 @@ public static class ProvinceSystem
                 HousePacts.Attacked(w, by.Id, against.Id);   // a province demanded meets two houses, not one (round 2, E-11)
             }
             w.WorldCounters[WarsCounter] = w.Counter(WarsCounter) + 1;
-            w.Log($"{against.Name} will not give up {Counted.Mid(what)}. It was the house's for life, and it takes up arms against {by.Name} to keep it.");
+            w.Log($"{CourtshipSystem.HouseSaid(against)} will not give up {Counted.Mid(what)}. It was the house's for life, and it takes up arms against {CourtshipSystem.HouseSaid(by)} to keep it.");
             return War;
         }
         if (d.Province == 0)
@@ -585,12 +585,12 @@ public static class ProvinceSystem
             if (theirs > 0) { planet.Provinces[theirs].HolderId = against.Id; planet.Provinces[theirs].Since = w.Turn; }
             LegitimacyBook.Move(w, against, cat.Provinces.StepDownLegitimacy, LegitimacyBook.Land, "Stepped down from a world when asked"); string was = against.Title; against.Title = Below(against.Title, cat.Provinces.StepDownRanks);
             w.HoldingsChanged(); w.ProvincesChanged();
-            w.Log($"{against.Name} steps down from {planet.Name} at the word of {by.Name}. {to.Name} holds the world now{(theirs > 0 ? ", and " + against.Name + " holds " + planet.Provinces[theirs].Name + " under it" : "")}.{(was != against.Title ? " " + against.Name + " is a rung the lower for it." : "")}");
+            w.Log($"{CourtshipSystem.HouseSaid(against)} steps down from {planet.Name} at the word of {CourtshipSystem.HouseSaid(by)}. {CourtshipSystem.HouseSaid(to)} holds the world now{(theirs > 0 ? ", and " + CourtshipSystem.HouseSaid(against) + " holds " + planet.Provinces[theirs].Name + " under it" : "")}.{(was != against.Title ? " " + CourtshipSystem.HouseSaid(against) + " is a rung the lower for it." : "")}");
         }
         else
         {
             var p = planet.Provinces[d.Province]; p.HolderId = to.Id == planet.OwnerId ? "" : to.Id; p.Since = w.Turn; p.Withheld = false; p.Dues = Customary; w.ProvincesChanged();
-            w.Log($"{against.Name} gives up {Counted.Mid(what)} at the word of {by.Name}{(to.Id == by.Id ? "" : ": it goes to " + to.Name)}.");
+            w.Log($"{CourtshipSystem.HouseSaid(against)} gives up {Counted.Mid(what)} at the word of {CourtshipSystem.HouseSaid(by)}{(to.Id == by.Id ? "" : ": it goes to " + CourtshipSystem.HouseSaid(to))}.");
         }
         w.WorldCounters[YieldedCounter] = w.Counter(YieldedCounter) + 1;
         return Yielded;

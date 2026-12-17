@@ -275,7 +275,11 @@ public static class TableSystem
         if (from.FatherId == head.Id || from.MotherId == head.Id) return $"how you raised {Pronoun.Him(from)}";
         if (head.FatherId == from.Id || head.MotherId == from.Id) return $"watching you grow into the house";
         bool sibling = from.FatherId.Length > 0 && from.FatherId == head.FatherId || from.MotherId.Length > 0 && from.MotherId == head.MotherId;
-        return sibling ? "growing up in the same house, long before either of you had any say in it" : "the years before you were head";
+        if (sibling) return "growing up in the same house, long before either of you had any say in it";
+        // one sworn to the house: the oath, and the service that came before it (the Risen Officer playthrough of 2026-12-17: Dorn, who came
+        // up from the decks with Kessa, stood by her for "the years before you were head")
+        if (from.Flags.Contains(DynastySystem.SwornInChar)) return $"the oath {Pronoun.He(from)} swore to your name after years of service at your side";
+        return "the years before you were head";
     }
 
     /// <summary>What one of the household holds most against the head, as it comes out at the table ("the war with House Vane", "how you have

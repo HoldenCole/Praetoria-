@@ -428,7 +428,7 @@ public static partial class LadderSystem
     public static void SendDefender(World w, Character head, Indictment c, Character pleader)
     {
         c.PleaderId = pleader.Id; var who = w.Char(c.AccusedId); Remember(w, head, pleader);
-        w.Log($"{pleader.Name} is to answer the charge against {(who?.Id == pleader.Id ? Pronoun.Himself(pleader) : who?.Name)} for {w.House(head.HouseId)?.Name} (law and oratory {DefenceOf(w, pleader)}; {w.House(c.AccuserId)?.Name}'s best has {Craft(Advocate(w, c.AccuserId))}).");
+        w.Log($"{pleader.Name} is to answer the charge against {(who?.Id == pleader.Id ? Pronoun.Himself(pleader) : who?.Name)} for {CourtshipSystem.HouseSaid(w.House(head.HouseId))}. {MatchedSays(pleader, DefenceOf(w, pleader), Craft(Advocate(w, c.AccuserId)), CourtshipSystem.HouseSaid(w.House(c.AccuserId)) + "'s best pleader")}");
     }
     /// <summary>What sending this pleader would do, in words, for the docket.</summary>
     public static string ChargePleadSays(World w, Indictment c, Character pleader)

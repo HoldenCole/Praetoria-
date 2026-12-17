@@ -234,11 +234,22 @@ public class R3FamilyTests
         var (w, _, house, me) = Start();
         Unwed(w, me);
         var theirs = Other(w, house); var them = Person(w, theirs, "f_refuser", me.Sex == "male" ? "female" : "male", 27);
-        var c = CourtshipSystem.Begin(w, me, them, own: true); c.Consent = 0; c.Favour = 0;
+        // a no that better terms would have turned is said to be the terms'
+        var c = CourtshipSystem.Begin(w, me, them, own: true); c.Consent = 40; c.Favour = 40;
+        Assert.False(CourtshipSystem.BestTermsRefused(w, c));
         int h = w.History.Count;
         Assert.False(CourtshipSystem.Propose(w, c, CourtshipSystem.None, ""));
         string no = w.History.Skip(h).Single().Text;
         Assert.Contains("on the terms offered.", no); Assert.True(Words(no) > 20, no); Third(no);
+        // one no terms could have bought is not (the Risen Officer playthrough of 2026-12-17: "ask better", of a house asked for no dowry)
+        var cold = Person(w, theirs, "f_refuser2", them.Sex, 26);
+        var c2 = CourtshipSystem.Begin(w, me, cold, own: true); c2.Consent = 0; c2.Favour = 0;
+        Assert.True(CourtshipSystem.BestTermsRefused(w, c2));
+        h = w.History.Count;
+        Assert.False(CourtshipSystem.Propose(w, c2, CourtshipSystem.None, ""));
+        string no2 = w.History.Skip(h).Single().Text;
+        Assert.Contains("it was not the terms: none better could have been offered.", no2); Assert.DoesNotContain("ask better", no2);
+        Assert.DoesNotContain("on the terms offered", no2); Third(no2);
 
         // another house asks for a daughter of yours: their head, or the suitor, has come for the answer
         var daughter = Person(w, house, "f_asked_for", "female", 20); daughter.FatherId = me.Id;

@@ -8,7 +8,7 @@
   "houses": [
     {
       "id": "crane",
-      "name": "Crane",
+      "name": "House Crane",
       "accent": "#2EC27E",
       "treasury": {
         "credits": 45,
