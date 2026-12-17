@@ -56,6 +56,9 @@ public class SlightAnswerTests
         Assert.Contains(by.Name, q.Body);
         Assert.All(q.Answers, a => Assert.False(string.IsNullOrWhiteSpace(a.Says)));
         Assert.DoesNotContain("—", q.Body + q.Facts + string.Join(" ", q.Answers.Select(a => a.Says)));
+        // each answer is said in the head's own voice, then the act, within the label's words
+        Assert.All(q.Answers, a => { Assert.StartsWith("“", a.Label); Assert.InRange(a.Label.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length, 5, RequestVoice.LabelWords); });
+        Assert.EndsWith("Let it go, and say nothing.", q.Answers[3].Label);
         // unanswered, it is gone the year after
         w.Turn++;
         Assert.Empty(SlightSystem.Waiting(w));

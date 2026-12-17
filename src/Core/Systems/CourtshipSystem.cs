@@ -772,7 +772,11 @@ public static class CourtshipSystem
             c.Consent = Math.Max(0, c.Consent - 5);
             // the answer as a scene, said by the one who gave it (round 3, family)
             string no = Presentation.SuitScenes.Answered(w, c, false, terms);
-            w.Log(terms ? $"{HouseSaid(w.House(t.HouseId))} would not agree to the match between {s.Name} and {t.Name} on the terms offered.{(no.Length > 0 ? " " + no : "")}"
+            // asked again and refused again, it is said as again, not in the words of the year before (the Risen Officer playthrough of
+            // 2026-12-17: the same refusal, word for word, four years running)
+            bool again = c.AskedTurn >= 0 && c.AskedTurn < w.Turn;
+            w.Log(terms ? $"{HouseSaid(w.House(t.HouseId))} would not agree to the match between {s.Name} and {t.Name} on the terms offered{(again ? ", any more than the last time" : "")}.{(no.Length > 0 ? " " + no : "")}"
+                : again ? $"{HouseSaid(w.House(t.HouseId))} refused the match between {s.Name} and {t.Name} again. It had never been the terms.{(no.Length > 0 ? " " + no : "")}"
                 : $"{HouseSaid(w.House(t.HouseId))} would not agree to the match between {s.Name} and {t.Name}, and it was not the terms: none better could have been offered.{(no.Length > 0 ? " " + no : "")}");
             return false;
         }

@@ -250,6 +250,12 @@ public class R3FamilyTests
         string no2 = w.History.Skip(h).Single().Text;
         Assert.Contains("it was not the terms: none better could have been offered.", no2); Assert.DoesNotContain("ask better", no2);
         Assert.DoesNotContain("on the terms offered", no2); Third(no2);
+        // asked again another year, it is said as again, not word for word as the year before (the Risen Officer playthrough of 2026-12-17)
+        c2.AskedTurn = w.Turn; w.Turn++; c2.Consent = 0; c2.Favour = 0;
+        h = w.History.Count;
+        Assert.False(CourtshipSystem.Propose(w, c2, CourtshipSystem.None, ""));
+        string again = w.History.Skip(h).Single().Text;
+        Assert.Contains($"refused the match between {me.Name} and {cold.Name} again.", again); Assert.NotEqual(no2, again); Third(again);
 
         // another house asks for a daughter of yours: their head, or the suitor, has come for the answer
         var daughter = Person(w, house, "f_asked_for", "female", 20); daughter.FatherId = me.Id;

@@ -452,7 +452,7 @@ public sealed class AmbitionSystem
         Answer(w, head, who, false, executor, ctx, said: true);   // the no is said once, with how long it stands (not "told Dorn no" and then again)
         w.WorldCounters[HushKey(who.Id)] = years > 0 ? w.Turn + years : int.MaxValue;
         if (years <= 0) Regard(w, who, head, -NeverRegard);
-        w.Log(years > 0 ? $"{head.Name} told {who.Name} no{on}, and to ask for nothing more for {Counted.Years(years)}. {First(who)} said that {Pronoun.He(who)} would not."
+        w.Log(years > 0 ? $"{head.Name} told {who.Name} no{on}, and to ask for nothing more for {Counted.Years(years)}. {First(who)} said that {Pronoun.He(who)} understood."
             : $"{head.Name} told {who.Name} no{on}, and never to ask for anything again. {First(who)} took it without a word.");
     }
 

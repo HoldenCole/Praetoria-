@@ -585,12 +585,13 @@ public static class ProvinceSystem
             if (theirs > 0) { planet.Provinces[theirs].HolderId = against.Id; planet.Provinces[theirs].Since = w.Turn; }
             LegitimacyBook.Move(w, against, cat.Provinces.StepDownLegitimacy, LegitimacyBook.Land, "Stepped down from a world when asked"); string was = against.Title; against.Title = Below(against.Title, cat.Provinces.StepDownRanks);
             w.HoldingsChanged(); w.ProvincesChanged();
-            w.Log($"{CourtshipSystem.HouseSaid(against)} stepped down from {planet.Name} at the word of {CourtshipSystem.HouseSaid(by)}. {CourtshipSystem.HouseSaid(to)} held the world now{(theirs > 0 ? ", and " + CourtshipSystem.HouseSaid(against) + " holds " + planet.Provinces[theirs].Name + " under it" : "")}.{(was != against.Title ? " " + CourtshipSystem.HouseSaid(against) + " was a rung the lower for it." : "")}");
+            w.Log($"{CourtshipSystem.HouseSaid(against)} stepped down from {planet.Name} at the word of {CourtshipSystem.HouseSaid(by)}. {CourtshipSystem.HouseSaid(to)} held the world now{(theirs > 0 ? ", and " + CourtshipSystem.HouseSaid(against) + " held " + planet.Provinces[theirs].Name + " under it" : "")}.{(was != against.Title ? " " + CourtshipSystem.HouseSaid(against) + " was a rung the lower for it." : "")}");
         }
         else
         {
             var p = planet.Provinces[d.Province]; p.HolderId = to.Id == planet.OwnerId ? "" : to.Id; p.Since = w.Turn; p.Withheld = false; p.Dues = Customary; w.ProvincesChanged();
-            w.Log($"{CourtshipSystem.HouseSaid(against)} gave up {Counted.Mid(what)} at the word of {CourtshipSystem.HouseSaid(by)}{(to.Id == by.Id ? "" : ": it went to " + CourtshipSystem.HouseSaid(to))}.");
+            w.Log($"{CourtshipSystem.HouseSaid(against)} gave up {Counted.Mid(what)} at the word of {CourtshipSystem.HouseSaid(by)}{(to.Id == by.Id ? "" : ": it went to " + CourtshipSystem.HouseSaid(to))}."
+                + (Presentation.FaceCast.Hash(d.Id + ":yielded") % 2 == 0 ? " Not a shot was fired for it. Some called that prudence." : " The house kept its ships, and lost a little of its name."));
         }
         w.WorldCounters[YieldedCounter] = w.Counter(YieldedCounter) + 1;
         return Yielded;

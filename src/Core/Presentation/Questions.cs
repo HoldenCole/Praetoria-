@@ -267,15 +267,15 @@ public static class Questions
                 Cast = Roles(("schemer", owner.Id)), Go = "person:" + owner.Id, GoSays = "See " + owner.Name,
                 Answers = new[]
                 {
-                    new QuestionAnswer("expose", $"Lay it before the Senate, witness and all, and let {oh.Name} answer", expose, expose.Refusal(ctx), new[] { PoolCost(w, me, Pool.Influence, SchemeSystem.ExposeInfluence), TheirLegitimacy(oh, -SchemeSystem.ExposeLegitimacy), Regard(w, owner, me, -SchemeSystem.TracedRegard / 2) },
+                    new QuestionAnswer("expose", Voiced("“Let the chamber see what they sent.”", $"Lay it before the Senate, witness and all, and let {oh.Name} answer.", "Lay it before the Senate, witness and all."), expose, expose.Refusal(ctx), new[] { PoolCost(w, me, Pool.Influence, SchemeSystem.ExposeInfluence), TheirLegitimacy(oh, -SchemeSystem.ExposeLegitimacy), Regard(w, owner, me, -SchemeSystem.TracedRegard / 2) },
                         $"{oh.Name} loses {SchemeSystem.ExposeLegitimacy} legitimacy, and the chamber leans a little away from its motions until the end of year {w.Turn + SchemeSystem.ExposeYears}. {owner.Name} thinks the worse of you for it."),
-                    new QuestionAnswer("buy", "Pay the witness, say nothing, and let it end quietly", buy, buy.Refusal(ctx), new[] { Credits(house, -SchemeSystem.BuyCredits),
+                    new QuestionAnswer("buy", Voiced("“Whatever they were paid, pay more.”", "Pay the witness, say nothing, and let it end quietly."), buy, buy.Refusal(ctx), new[] { Credits(house, -SchemeSystem.BuyCredits),
                         new StakeItem("bought", "padlock", SchemeSystem.BoughtYears, "left alone " + Counted.Years(SchemeSystem.BoughtYears), $"No agents of {oh.Name} on your house for {Counted.Years(SchemeSystem.BoughtYears)}", true) },   // what the money buys, on a chip (round 4, the veteran, D8: "−500 with nothing gained")
                         $"Nothing is said, and it ends{(f.DeedId.Length > 0 ? ": what they dug up is struck from the record" : "")}. {owner.Name} sets no agents on your house until the end of year {w.Turn + SchemeSystem.BoughtYears}."),
-                    new QuestionAnswer("kind", $"Send your own agents after {owner.Name}, and answer in kind", inKind, inKind.Refusal(ctx), new[] { PoolCost(w, me, Pool.Agents, SchemeSystem.AgentCost),
+                    new QuestionAnswer("kind", Voiced($"“Find out what {First(owner)} keeps in the dark.”", $"Send your own agents after {owner.Name}, and answer in kind.", $"Send your own agents after {owner.Name}."), inKind, inKind.Refusal(ctx), new[] { PoolCost(w, me, Pool.Agents, SchemeSystem.AgentCost),
                         new StakeItem("works", "knife", works, "works " + SchemeSystem.In100(works), $"That it works on {owner.Name}", true), new StakeItem("traced", "alert", traced, "traced " + SchemeSystem.In100(traced), "That it is traced to you", false) },   // each chip says what its odds are of, not "43 in 100 55 in 100" side by side (the Circling Heir playthrough)   // what the agent is sent for, on chips (round 4, the politician, C10: "only −1 agent")
                         $"Your agents on {owner.Name}: {SchemeSystem.Name(kind).ToLowerInvariant()}. {SchemeSystem.In100(works)} that it works; {SchemeSystem.In100(traced)} that it is traced to you."),
-                    new QuestionAnswer("known", $"Let {owner.Name} know you know, and leave it there", known, known.Refusal(ctx), new[] { Regard(w, owner, me, SchemeSystem.KnownRegard) },
+                    new QuestionAnswer("known", Voiced($"“Tell {First(owner)} we found them. Nothing more.”", $"Let {owner.Name} know you know, and leave it there."), known, known.Refusal(ctx), new[] { Regard(w, owner, me, SchemeSystem.KnownRegard) },
                         $"Free. {owner.Name} thinks the worse of you, and until the end of year {w.Turn + SchemeSystem.KnownYears} the next scheme of {oh.Name} against yours is {SchemeSystem.KnownFound} in 100 likelier found each year."),
                 },
             });
@@ -304,13 +304,13 @@ public static class Questions
             Cast = Roles(("rival", by.Id), ("slighted", family ? to.Id : null)), Go = "person:" + by.Id, GoSays = "See " + by.Name,
             Answers = new[]
             {
-                new QuestionAnswer("kind", $"Answer {him} in kind, before the same people", kind, kind.Refusal(ctx), Stood(PoolCost(w, me, Pool.Influence, 1), Regard(w, by, me, -NeedleRivalCommand.TheyThink)),
+                new QuestionAnswer("kind", Voiced("“Two can play at that.”", $"Answer {him} in kind, before the same people."), kind, kind.Refusal(ctx), Stood(PoolCost(w, me, Pool.Influence, 1), Regard(w, by, me, -NeedleRivalCommand.TheyThink)),
                     $"A slight of your own, and the capital will know whose. {by.Name} thinks {NeedleRivalCommand.TheyThink} the worse of you{(cost > 0 ? $", and you {cost} the worse of {him}" : "")}. {SlightSystem.ReadSays(w, by, SlightSystem.InKind)}".TrimEnd()),
-                new QuestionAnswer("senate", $"Lay it before the Senate, and let {bh.Name} answer for it", senate, senate.Refusal(ctx), Stood(PoolCost(w, me, Pool.Influence, SlightSystem.SenateInfluence), TheirLegitimacy(bh, -SlightSystem.SenateTheirs), Legitimacy(house, SlightSystem.SenateOurs), Regard(w, by, me, SlightSystem.SenateRegard)),
+                new QuestionAnswer("senate", Voiced("“Let the Senate hear it, word for word.”", $"Lay it before the Senate, and let {bh.Name} answer for it.", "Lay it before the Senate."), senate, senate.Refusal(ctx), Stood(PoolCost(w, me, Pool.Influence, SlightSystem.SenateInfluence), TheirLegitimacy(bh, -SlightSystem.SenateTheirs), Legitimacy(house, SlightSystem.SenateOurs), Regard(w, by, me, SlightSystem.SenateRegard)),
                     $"{bh.Name} loses {SlightSystem.SenateTheirs} legitimacy and your house gains {SlightSystem.SenateOurs}, and {by.Name} will not forgive it soon. {SlightSystem.ReadSays(w, by, SlightSystem.Senate)}".TrimEnd()),
-                new QuestionAnswer("gift", $"Send {him} a handsome gift, before witnesses, as if nothing had happened", gift, gift.Refusal(ctx), Stood(Credits(house, -SlightSystem.GiftCredits), Regard(w, by, me, SlightSystem.GiftRegard), TheirLegitimacy(bh, -SlightSystem.GiftTheirs)),
+                new QuestionAnswer("gift", Voiced("“Send something lovely, and let the city compare.”", $"Send {him} a handsome gift, before witnesses, as if nothing had happened.", $"Send {him} a handsome gift, before witnesses."), gift, gift.Refusal(ctx), Stood(Credits(house, -SlightSystem.GiftCredits), Regard(w, by, me, SlightSystem.GiftRegard), TheirLegitimacy(bh, -SlightSystem.GiftTheirs)),
                     $"{by.Name} cannot send it back, and the capital sees who behaved the better. {bh.Name} loses {SlightSystem.GiftTheirs} legitimacy by the comparison. {SlightSystem.ReadSays(w, by, SlightSystem.Gift)}".TrimEnd()),
-                new QuestionAnswer("let", "Let it go, and say nothing", let, let.Refusal(ctx), family ? new[] { Regard(w, to, me, SlightSystem.LeftRegard) } : Array.Empty<StakeItem>(),
+                new QuestionAnswer("let", Voiced(family ? $"“{First(to)} has borne worse. It is beneath answering.”" : "“It is beneath answering.”", "Let it go, and say nothing."), let, let.Refusal(ctx), family ? new[] { Regard(w, to, me, SlightSystem.LeftRegard) } : Array.Empty<StakeItem>(),
                     (family ? $"{to.Name} will notice that you said nothing. " : "") + $"{first} has the last word. {SlightSystem.ReadSays(w, by, SlightSystem.Let)}".TrimEnd()),
             },
         });
@@ -319,6 +319,9 @@ public static class Questions
     private static string Up(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     /// <summary>A line in the head's voice and then the act, or the act alone where the two run past the words a choice may have.</summary>
     private static string Voiced(string said, string act) => (said + " " + act).Split(' ', StringSplitOptions.RemoveEmptyEntries).Length <= RequestVoice.LabelWords ? said + " " + act : act.TrimEnd('.');
+    /// <summary>The same, with a shorter act to fall back on before the plain one, where the whole act would run the label past its words.</summary>
+    private static string Voiced(string said, string act, string shorter) => Fits(said + " " + act) ? said + " " + act : Fits(said + " " + shorter) ? said + " " + shorter : act.TrimEnd('.');
+    private static bool Fits(string label) => label.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length <= RequestVoice.LabelWords;
 
     /// <summary>How the head comes to hear of the slight, and what came before it, in a sentence or two: the one slighted, where it is one of
     /// the family, or the capital; and how many times the slighter has done it, or whether the houses are at war.</summary>
@@ -791,8 +794,16 @@ public static class Questions
     /// what custom asked, and the one asking never spoke): one of a few, by the suit, and warmer the further it has gone.</summary>
     private static string LeaveSaid(World w, Courtship s, Character kin, Character t)
     {
-        string f = First(kin), tf = First(t); uint h = FaceCast.Hash(s.Id + ":leave");
+        string f = First(kin), tf = First(t); uint h = FaceCast.Hash(s.Id + ":leave:" + w.Turn);
         if (s.ToldToWait) return $"“I have waited, as you asked,” {f} says. “It is still {tf}.”";
+        // refused before by the other family, and asked again: said as asked again, in words that move on each year
+        if (s.AskedTurn >= 0 && s.AskedTurn < w.Turn)
+            return (h % 3) switch
+            {
+                0 => $"“They said no last time,” {f} says. “Ask them again. People change their minds; I have watched you change yours.”",
+                1 => $"“I know what they said,” {f} says. “I am asking you to ask again.”",
+                _ => $"“One more year,” {f} says. “If they say no again, I will stop asking you.”",
+            };
         return s.Favour >= CourtshipSystem.LoveAt
             ? (h % 3) switch
             {

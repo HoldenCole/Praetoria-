@@ -135,7 +135,12 @@ public static class SuitScenes
         if (s == null || t == null || sp == null) return "";
         uint h = Hash(c.Id + ":answer:" + w.Turn); string first = First(sp);
         if (!yes && !terms)
-            return sp.Id == t.Id && c.Favour >= CourtshipSystem.LoveAt ? $"“I would,” {sp.Name} said, “and my house will not. Not yet.”"
+            return sp.Id == t.Id && c.Favour >= CourtshipSystem.LoveAt ? (h % 3) switch
+                {
+                    0 => $"“I would,” {sp.Name} said, “and my house will not. Not yet.”",
+                    1 => $"“It is not you,” {sp.Name} said. “It has never been you. It is the name.”",
+                    _ => $"{sp.Name} said yes, and {Pronoun.His(sp)} house said no, and {Pronoun.He(sp)} did not pretend it was the other way round.",
+                }
                 : sp.Id != t.Id && c.Favour >= CourtshipSystem.LoveAt ? $"{t.Name} said nothing in the room, and wrote that evening that {Pronoun.He(t)} was sorry."
                 : h % 2 == 0 ? $"“It is not the terms,” {sp.Name} said. “It is the houses. Mine is not ready to say yes to yours.”"
                 : $"{sp.Name} did not read the terms through. “Not this year,” {Pronoun.He(sp)} said, “and not for want of a better offer.”";
