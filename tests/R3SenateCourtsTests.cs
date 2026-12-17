@@ -440,6 +440,26 @@ public class R3SenateCourtsTests
     }
 
     [Fact]
+    public void A_grudge_keeps_its_own_time_not_a_slight_at_the_same_door_every_year()
+    {
+        // the Imperial Court playthrough, 2026-12-17: one head slighted the player three times in five years, a card each time
+        var g = Start(); var w = g.W; var npc = Economy.HeadOf(w, Others(g)[0])!;
+        npc.NatureTraits.Clear(); npc.NatureTraits.Add("Arrogant");
+        foreach (var c in w.LivingCharacters().Where(c => c.Id != npc.Id)) w.Relationship(npc.Id, c.Id).Disposition = 0;
+        w.Relationship(npc.Id, g.Me.Id).Disposition = -90;
+        var choose = typeof(NpcAi).GetMethod("ChooseAction", BindingFlags.NonPublic | BindingFlags.Static, new[] { typeof(Character), typeof(World) })!;
+        var dealt = new List<int>();
+        for (int y = 0; y < 7; y++)
+        {
+            if (choose.Invoke(null, new object[] { npc, w }) is NeedleRivalCommand n && n.Describe() == "needle " + g.Me.Id)
+            { n.Execute(new CommandContext(w, TestContent.Rng())); dealt.Add(w.Turn); }
+            w.Turn++; RegardDeeds.Sweep(w);
+        }
+        Assert.Equal(3, dealt.Count);   // years 0, 3 and 6 of the seven, not all seven
+        Assert.All(dealt.Zip(dealt.Skip(1)), p => Assert.True(p.Second - p.First >= RegardDeeds.NeedleGap));
+    }
+
+    [Fact]
     public void A_scheme_found_says_whose_legitimacy_and_what_regard_the_exposing_costs_in_plain_grammar()
     {
         var g = Start(); var w = g.W; var o = Others(g); var oh = o[0]; var owner = Economy.HeadOf(w, oh)!;

@@ -180,6 +180,15 @@ public static class RegardDeeds
     public static int RecentNeedles(World w, string byId, string toId) =>
         w.WorldCounters.TryGetValue(NeedledKey + byId + ">" + toId, out int last) && w.Turn - last < VisitSpan ? w.Counter(NeedlesKey + byId + ">" + toId) : 0;
 
+    /// <summary>The years since <paramref name="byId"/> last slighted <paramref name="toId"/>: <see cref="int.MaxValue"/> if not within
+    /// <see cref="VisitSpan"/> years.</summary>
+    public static int YearsSinceNeedled(World w, string byId, string toId) =>
+        w.WorldCounters.TryGetValue(NeedledKey + byId + ">" + toId, out int last) && w.Turn - last < VisitSpan ? w.Turn - last : int.MaxValue;
+
+    /// <summary>The fewest years between one person's slights of the same rival when no one bids them (the Imperial Court playthrough,
+    /// 2026-12-17: Livia Harker slighted the head three times in five years, each a card of its own).</summary>
+    public const int NeedleGap = 3;
+
     /// <summary>What <paramref name="byId"/> would think the worse of <paramref name="toId"/> for slighting them now.</summary>
     public static int NeedleCost(World w, string byId, string toId) => NeedleCosts[Math.Min(NeedleCosts.Length - 1, RecentNeedles(w, byId, toId))];
 

@@ -246,6 +246,26 @@ public class R3ImperiumTests
     // ---------------- 7. a letter for each place; a tale once in a life ----------------
 
     [Fact]
+    public void The_throne_neither_deals_nor_takes_a_houses_petty_slights()
+    {
+        // the Imperial Court playthrough, 2026-12-17: the Empress slighted the head, and the card offered to "answer her in kind"
+        var (_, w, me, _) = Court();
+        var monarch = ImperialCourt.Monarch(w)!;
+        var choose = typeof(NpcAi).GetMethod("ChooseAction", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static, new[] { typeof(Character), typeof(World) })!;
+        monarch.NatureTraits.Clear(); monarch.NatureTraits.Add("Arrogant");
+        foreach (var c in w.LivingCharacters().Where(c => c.Id != monarch.Id)) w.Relationship(monarch.Id, c.Id).Disposition = 0;
+        w.Relationship(monarch.Id, me.Id).Disposition = -90;
+        Assert.IsNotType<NeedleRivalCommand>(choose.Invoke(null, new object[] { monarch, w }));
+        // and a head who hates the throne most slights the next it hates, not the throne
+        var head = w.LivingCharacters().First(c => c.Id != monarch.Id && c.Id != me.Id && c.HouseId != me.HouseId && c.HouseId != monarch.HouseId && Economy.HeadOf(w, w.House(c.HouseId)!)?.Id == c.Id);
+        head.NatureTraits.Clear(); head.NatureTraits.Add("Arrogant");
+        foreach (var c in w.LivingCharacters().Where(c => c.Id != head.Id)) w.Relationship(head.Id, c.Id).Disposition = 0;
+        w.Relationship(head.Id, monarch.Id).Disposition = -100; w.Relationship(head.Id, me.Id).Disposition = -50;
+        var n = Assert.IsType<NeedleRivalCommand>(choose.Invoke(null, new object[] { head, w }));
+        Assert.Equal("needle " + me.Id, n.Describe());
+    }
+
+    [Fact]
     public void Each_place_at_court_has_its_own_commission_and_each_tale_is_told_once()
     {
         var (tc, w, me, _) = Court();
