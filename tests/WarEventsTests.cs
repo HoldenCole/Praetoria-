@@ -196,7 +196,10 @@ public class WarEventsTests
         Assert.Contains("−600 credits", pay);
         var trust = new Choice { Id = "t", Effects = new IEffect[] { new AdjustCounterEffect(LadderSystem.TrustKey, -2), new AdjustCounterEffect("goodwill", 3) } };
         string said = Praetoria.Core.Presentation.ChoiceStakes.Of(trust, ctx, w.Protagonist!);
-        Assert.Contains("trust in the magistrates −2", said); Assert.DoesNotContain("goodwill", said);   // a counter the player does not watch says nothing
+        Assert.Contains("trust in the magistrates −2", said);
+        // goodwill gates the dampers of a rising and an honour (content/crises): the card audit of 2026-12-17 found 76 choices moving it unseen
+        Assert.Contains("goodwill of the commons +3", said);
+        Assert.DoesNotContain("lore", Praetoria.Core.Presentation.ChoiceStakes.Of(new Choice { Id = "l", Effects = new IEffect[] { new AdjustCounterEffect("lore_seen", 1) } }, ctx, w.Protagonist!));   // a counter nobody acts on still says nothing
         var kill = new Choice { Id = "k", Effects = new IEffect[] { new KillEffect("rival", "self") } };
         var kctx = new EvalContext(w, new Binding(w.ProtagonistId).With("rival", "harrow_drusus"), WorldBuilder.RngFor(w), Content);
         Assert.Contains(w.Char("harrow_drusus")!.Name + " is killed", Praetoria.Core.Presentation.ChoiceStakes.Of(kill, kctx, w.Protagonist!));

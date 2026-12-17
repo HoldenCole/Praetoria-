@@ -34,11 +34,7 @@
               "key": "estate_offset:commons",
               "delta": 15
             },
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": 1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 1 },
             {
               "type": "adjustCounter",
               "key": "estate_offset:old_blood",
@@ -295,11 +291,7 @@
               "key": "estate_offset:commons",
               "delta": 5
             },
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": -1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": -1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": -1 },
             {
               "type": "log",
               "text": "{self.name} let the old blood write their letters. The commons liked that; the Senate read the letters."
@@ -359,11 +351,7 @@
               "key": "estate_offset:commons",
               "delta": 10
             },
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": 1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 1 },
             {
               "type": "log",
               "text": "{self.name} sent the magistrates' find back to the worlds it came from. A small thing; the squares heard of it."

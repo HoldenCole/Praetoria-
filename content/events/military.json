@@ -317,11 +317,7 @@
         {
           "id": "hold_the_field",
           "effects": [
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": 1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 1 },
             {
               "type": "log",
               "text": "{self.name} held the field and let the chronicles say so. A victory is what the record calls it."
@@ -350,11 +346,7 @@
               "key": "estate_offset:officers",
               "delta": -5
             },
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": 1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 1 },
             {
               "type": "log",
               "text": "{self.name} convened a court-martial over the defeat. A captain was broken for it; the wardroom closed ranks."
@@ -364,11 +356,7 @@
         {
           "id": "own_it",
           "effects": [
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": -1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": -1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": -1 },
             {
               "type": "adjustCounter",
               "key": "estate_offset:officers",
@@ -435,11 +423,7 @@
               "key": "navy_influence",
               "delta": 2
             },
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": 2
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 2 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 2 },
             {
               "type": "log",
               "text": "{self.name} wore the name the Reach gave like a cloak. The fleet loved it. The Senate began to count {self.house}'s hulls."
@@ -454,11 +438,7 @@
               "key": "estate_offset:old_blood",
               "delta": 5
             },
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": 1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 1 },
             {
               "type": "log",
               "text": "{self.name} refused the name the Reach gave in public and the old blood approved of the modesty. The fleet used the name anyway, quietly."
@@ -598,11 +578,7 @@
               "key": "unrest",
               "delta": 2
             },
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": -1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": -1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": -1 },
             {
               "type": "log",
               "text": "{self.name} let the fleet forage on the worlds it sat over. It ate; they remembered."
@@ -703,11 +679,7 @@
               "key": "estate_offset:officers",
               "delta": -4
             },
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": -1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": -1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": -1 },
             {
               "type": "log",
               "text": "{self.name} hanged three ringleaders from the yardarm. The crews fell silent. The silence was not loyalty."
@@ -750,11 +722,7 @@
               "role": "self",
               "delta": 6
             },
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": 1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 1 },
             {
               "type": "log",
               "text": "{self.name} went aboard the mutinous fleet alone and heard the crews out. It cost a night's sleep and bought back a fleet."
@@ -788,11 +756,7 @@
         {
           "id": "let_them_go",
           "effects": [
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": -2
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": -2 }, { "type": "adjustCounter", "key": "legitimacy", "delta": -2 },
             {
               "type": "adjustCounter",
               "key": "estate_offset:commons",
@@ -826,11 +790,7 @@
               "key": "estate_offset:officers",
               "delta": 3
             },
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": 1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 1 },
             {
               "type": "log",
               "text": "{self.name} proclaimed the campaign from the steps. The wardroom drank to it; the squares were quieter about it."
@@ -910,11 +870,7 @@
               "resource": "credits",
               "delta": -5
             },
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": 2
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 2 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 2 },
             {
               "type": "adjustCounter",
               "key": "estate_offset:officers",
@@ -1030,11 +986,7 @@
               "resource": "credits",
               "delta": 12
             },
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": -1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": -1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": -1 },
             {
               "type": "log",
               "text": "{self.name} sold two isotopes to a house that hates the same enemy. Twelve hundred credits; a question no one asked aloud."
@@ -1116,11 +1068,7 @@
         {
           "id": "stay_above_it",
           "effects": [
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": 1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 1 },
             {
               "type": "log",
               "text": "{self.name} stayed above the talk of swords and chambers. The talk went on without {self.him}, which is not the same as stopping."

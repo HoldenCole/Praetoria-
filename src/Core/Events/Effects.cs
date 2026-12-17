@@ -150,6 +150,10 @@ public sealed class AdjustCounterEffect : IEffect
     public void Apply(EvalContext ctx)
     {
         var w = ctx.World; w.WorldCounters[Key] = w.Counter(Key) + Delta;
+        // a deed that tells in the house's war counts in it: the score of each war the head's house is fighting moves by it (the card audit
+        // of 2026-12-17: "the next broadside will be the one the enemy remembers", and nothing in the engine read the counter)
+        if (Key == WarScoreKey && w.Protagonist is { } head)
+            foreach (var war in w.Wars.Where(x => x.Involves(head.HouseId))) war.AddScore(head.HouseId, Delta);
         // what an estate thinks of the house, moved by a report, moves now as its chip says, and lasts while the offset fades (the Fallen
         // House playthrough: "+10 with the commons" on the choice, and nothing in what came of it, the regard waiting on the year's drift)
         if (Key.StartsWith(EstatePrefix, StringComparison.Ordinal) && w.Protagonist is { } p)
@@ -158,7 +162,7 @@ public sealed class AdjustCounterEffect : IEffect
             w.WorldCounters[key] = Math.Clamp(w.Counter(key) + Delta, -100, 100);
         }
     }
-    public const string EstatePrefix = "estate_offset:";
+    public const string EstatePrefix = "estate_offset:", WarScoreKey = "war_score_bonus";
 }
 
 /// <summary>Grant a trait. JSON: { "type": "addTrait", "role": "self", "trait": "Cool-Headed", "kind": "aptitude" }.</summary>

@@ -155,11 +155,7 @@
               "resource": "credits",
               "delta": 5
             },
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": -2
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": -2 }, { "type": "adjustCounter", "key": "legitimacy", "delta": -2 },
             {
               "type": "adjustCounter",
               "key": "unrest",
@@ -252,11 +248,7 @@
               "key": "goodwill",
               "delta": 2
             },
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": -1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": -1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": -1 },
             {
               "type": "log",
               "text": "{self.name} did a friend a favour from the chair. The friend was grateful; the clerk was not."
@@ -266,11 +258,7 @@
         {
           "id": "fair_dealing",
           "effects": [
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": 1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 1 },
             {
               "type": "log",
               "text": "{self.name} ran the docket in the order it came. The benches noticed, which is rarer than it should be."
@@ -791,11 +779,7 @@
         {
           "id": "free_them_publicly",
           "effects": [
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": 1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 1 },
             {
               "type": "adjustCounter",
               "key": "estate_offset:commons",
@@ -935,11 +919,7 @@
         {
           "id": "certify_the_result",
           "effects": [
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": 1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 1 },
             {
               "type": "adjustCounter",
               "key": "estate_offset:commons",
@@ -1039,11 +1019,7 @@
             "influence": 1
           },
           "effects": [
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": 1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 1 },
             {
               "type": "log",
               "text": "{self.name} reopened the case and found the granary half the size the charge said. A lesser sentence, and a reputation for reading the file."
@@ -1073,11 +1049,7 @@
               "resource": "credits",
               "delta": 6
             },
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": -1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": -1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": -1 },
             {
               "type": "log",
               "text": "The marque captains paid {self.house} its share of a season's prizes. Six hundred credits, and a flag that is only arguably a pirate's."
@@ -1087,11 +1059,7 @@
         {
           "id": "hang_the_worst",
           "effects": [
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": 1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 1 },
             {
               "type": "adjustCounter",
               "key": "estate_offset:merchants",
@@ -1256,11 +1224,7 @@
               "key": "unrest",
               "delta": 2
             },
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": -1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": -1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": -1 },
             {
               "type": "log",
               "text": "{self.name} let the raid lie. The harbour rebuilt itself, slowly, and remembered who did not help."
@@ -1304,11 +1268,7 @@
         {
           "id": "let_them_go",
           "effects": [
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": -2
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": -2 }, { "type": "adjustCounter", "key": "legitimacy", "delta": -2 },
             {
               "type": "adjustCounter",
               "key": "unrest",
@@ -1323,11 +1283,7 @@
         {
           "id": "blame_the_governor",
           "effects": [
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": 1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 1 },
             {
               "type": "adjustCounter",
               "key": "goodwill",
@@ -1367,11 +1323,7 @@
               "resource": "manpower",
               "delta": 2
             },
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": -1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": -1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": -1 },
             {
               "type": "log",
               "text": "{self.name} took in the disaffected of the old {era:senators|lords}' worlds under the free march's banner. Two companies; a name the old {era:senators|lords} spit."
@@ -1384,11 +1336,7 @@
             "influence": 1
           },
           "effects": [
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": 2
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 2 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 2 },
             {
               "type": "log",
               "text": "{self.name} sent the free march's compliments to the chair and asked nothing. {era:The Senate|The court} filed it under 'surprising'."
@@ -1448,11 +1396,7 @@
               "resource": "credits",
               "delta": 14
             },
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": -1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": -1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": -1 },
             {
               "type": "log",
               "text": "{self.name} sold two isotopes to a broker who did not say where they were going. Fourteen hundred credits, and a question not asked."
@@ -1634,11 +1578,7 @@
               "key": "estate_offset:old_blood",
               "delta": 3
             },
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": -1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": -1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": -1 },
             {
               "type": "log",
               "text": "{self.name} turned the fallen house's retainers from the gate. The old blood approved of a house that does not take in strays."
@@ -1669,11 +1609,7 @@
               "resource": "credits",
               "delta": -4
             },
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": 1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 1 },
             {
               "type": "log",
               "text": "{self.name} sat for the portrait. Four hundred credits, and a face on the wall that will outlast the sitter."
@@ -1728,11 +1664,7 @@
               "key": "unrest",
               "delta": -2
             },
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": 1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 1 },
             {
               "type": "log",
               "text": "{self.name} proclaimed the comet a sign of {self.house}'s favour. The squares, wanting a sign, took it."

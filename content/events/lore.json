@@ -350,6 +350,7 @@
         },
         {
           "id": "keep_it_quiet",
+          "//": "Nobody hears of it, so the house's name is untouched; the head carries it (the card audit of 2026-12-17: it was worse than selling in every way)",
           "effects": [
             {
               "type": "adjustCounter",
@@ -359,12 +360,7 @@
             {
               "type": "adjustStress",
               "role": "self",
-              "delta": 2
-            },
-            {
-              "type": "adjustLegitimacy",
-              "role": "self",
-              "delta": -1
+              "delta": 3
             },
             {
               "type": "log",

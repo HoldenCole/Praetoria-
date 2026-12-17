@@ -5,7 +5,7 @@
       "id": "the_commission", "scene": "senate", "tier": "setpiece", "weight": 12, "repeatable": true,
       "when": [ { "type": "worldFlag", "flag": "office_granted" } ],
       "choices": [
-        { "id": "swear_it_gladly", "effects": [ { "type": "adjustCounter", "key": "legitimacy", "delta": 2 }, { "type": "adjustResource", "resource": "influence", "delta": 1 },
+        { "id": "swear_it_gladly", "effects": [ { "type": "adjustLegitimacy", "role": "self", "delta": 2 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 2 }, { "type": "adjustResource", "resource": "influence", "delta": 1 },
             { "type": "log", "text": "{self.name} swore the oath of office before the Senate and meant every word of it, for now." } ] },
         { "id": "swear_it_and_count",
           "effects": [ { "type": "adjustCounter", "key": "threat", "delta": 2 }, { "type": "adjustResource", "resource": "influence", "delta": 2 },
@@ -16,9 +16,9 @@
       "id": "the_office_lost", "tier": "setpiece", "weight": 12, "repeatable": true,
       "when": [ { "type": "worldFlag", "flag": "office_lost" }, { "type": "not", "of": { "type": "worldFlag", "flag": "treason" } } ],
       "choices": [
-        { "id": "hand_over_the_seals", "effects": [ { "type": "adjustCounter", "key": "legitimacy", "delta": 2 },
+        { "id": "hand_over_the_seals", "effects": [ { "type": "adjustLegitimacy", "role": "self", "delta": 2 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 2 },
             { "type": "log", "text": "{self.name} handed over the seals of office with a bow. The Senate noted the grace; the successor noted the bow." } ] },
-        { "id": "take_what_you_can", "effects": [ { "type": "adjustResource", "resource": "credits", "delta": 8 }, { "type": "adjustCounter", "key": "legitimacy", "delta": -3 },
+        { "id": "take_what_you_can", "effects": [ { "type": "adjustResource", "resource": "credits", "delta": 8 }, { "type": "adjustLegitimacy", "role": "self", "delta": -3 }, { "type": "adjustCounter", "key": "legitimacy", "delta": -3 },
             { "type": "log", "text": "{self.name} left the office with its ledgers thinner by eight hundred credits and its archive thinner by a drawer." } ] },
         { "id": "remember_the_vote", "effects": [ { "type": "adjustResource", "resource": "influence", "delta": 1 }, { "type": "adjustCounter", "key": "goodwill", "delta": -1 },
             { "type": "log", "text": "{self.name} said nothing at the handover and wrote down who had moved the commission." } ] }
@@ -28,9 +28,9 @@
       "id": "the_admirals_temptation", "tier": "setpiece", "weight": 10, "repeatable": false,
       "when": [ { "type": "worldFlag", "flag": "holds_office:admiral" }, { "type": "worldFlag", "flag": "at_war_own" }, { "type": "turn", "op": "gte", "value": 4 } ],
       "choices": [
-        { "id": "the_fleet_is_the_reachs", "effects": [ { "type": "adjustCounter", "key": "legitimacy", "delta": 3 }, { "type": "adjustCounter", "key": "goodwill", "delta": 1 },
+        { "id": "the_fleet_is_the_reachs", "effects": [ { "type": "adjustLegitimacy", "role": "self", "delta": 3 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 3 }, { "type": "adjustCounter", "key": "goodwill", "delta": 1 },
             { "type": "log", "text": "{self.name} kept the Reach Squadron out of the house's war. The admirals muttered; the Senate remembered who did not." } ] },
-        { "id": "the_guns_are_in_my_hand", "effects": [ { "type": "adjustCounter", "key": "war_score_bonus", "delta": 2 }, { "type": "adjustCounter", "key": "threat", "delta": 4 }, { "type": "adjustCounter", "key": "legitimacy", "delta": -2 },
+        { "id": "the_guns_are_in_my_hand", "effects": [ { "type": "adjustCounter", "key": "war_score_bonus", "delta": 2 }, { "type": "adjustCounter", "key": "threat", "delta": 4 }, { "type": "adjustLegitimacy", "role": "self", "delta": -2 }, { "type": "adjustCounter", "key": "legitimacy", "delta": -2 },
             { "type": "log", "text": "{self.name} sent the Reach Squadron into the house's own war under the state's colours. The guns did not ask whose quarrel it was. The Senate will." } ] }
       ]
     },
@@ -38,10 +38,10 @@
       "id": "the_treasurers_books", "scene": "market", "tier": "situation", "weight": 7, "repeatable": true,
       "when": [ { "type": "worldFlag", "flag": "holds_office:treasurer" }, { "type": "turn", "op": "gte", "value": 3 } ],
       "choices": [
-        { "id": "keep_them_honest", "effects": [ { "type": "adjustCounter", "key": "legitimacy", "delta": 1 }, { "type": "adjustCounter", "key": "treasury_influence", "delta": 1 },
+        { "id": "keep_them_honest", "effects": [ { "type": "adjustLegitimacy", "role": "self", "delta": 1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 1 }, { "type": "adjustCounter", "key": "treasury_influence", "delta": 1 },
             { "type": "log", "text": "{self.name} kept the Reach's books honest and open, and let the clerks see it. A dull virtue, and a rare one." } ] },
         { "id": "a_quiet_margin", "requires": [ { "type": "skill", "role": "self", "skill": "economics", "op": "gte", "value": 2 } ],
-          "effects": [ { "type": "adjustResource", "resource": "credits", "delta": 7 }, { "type": "adjustCounter", "key": "legitimacy", "delta": -1 }, { "type": "setCharFlag", "role": "self", "flag": "skimmed", "value": true },
+          "effects": [ { "type": "adjustResource", "resource": "credits", "delta": 7 }, { "type": "adjustLegitimacy", "role": "self", "delta": -1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": -1 }, { "type": "setCharFlag", "role": "self", "flag": "skimmed", "value": true },
             { "type": "log", "text": "{self.name} found a margin in the Reach's books that no one else would, and kept it." } ] }
       ]
     },

@@ -64,6 +64,7 @@ public static class FigureWords
             case "estate": return EstateWord(it);
             case "loyalty": return "loyalty";
             case "lawlessness": return "lawlessness";
+            case "goodwill": case "unrest": case "corruption": return head;   // the realm's slow counters (the card audit of 2026-12-17)
             case "regard": case "regard_of": return "regard";
             case "warmth": return "warmth";
             case "venture": return "a year";

@@ -8,7 +8,7 @@
       "choices": [
         { "id": "hear_them_out", "effects": [ { "type": "adjustRelationship", "from": "whip", "to": "self", "delta": 5 }, { "type": "adjustResource", "resource": "influence", "delta": 1 },
             { "type": "log", "text": "{self.name} heard {whip.name} out over a long dinner. The benches wanted a vote they could count on; {self.house} wanted to know what it was worth." } ] },
-        { "id": "my_vote_is_my_own", "effects": [ { "type": "adjustCounter", "key": "legitimacy", "delta": 1 }, { "type": "adjustRelationship", "from": "whip", "to": "self", "delta": -5 },
+        { "id": "my_vote_is_my_own", "effects": [ { "type": "adjustLegitimacy", "role": "self", "delta": 1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 1 }, { "type": "adjustRelationship", "from": "whip", "to": "self", "delta": -5 },
             { "type": "log", "text": "{self.name} told {whip.name} that {self.house}'s vote was its own. The chamber likes an independent. The benches do not." } ] }
       ]
     },
@@ -27,10 +27,10 @@
       "id": "the_whips_displeasure", "scene": "senate", "tier": "situation", "weight": 10, "repeatable": true,
       "when": [ { "type": "worldFlag", "flag": "broke_the_whip" } ],
       "choices": [
-        { "id": "apologise", "effects": [ { "type": "adjustResource", "resource": "influence", "delta": -1 }, { "type": "adjustCounter", "key": "stress", "delta": 3 }, { "type": "setWorldFlag", "flag": "apologised_to_the_bench", "value": true },
+        { "id": "apologise", "effects": [ { "type": "adjustResource", "resource": "influence", "delta": -1 }, { "type": "adjustStress", "role": "self", "delta": 3 }, { "type": "setWorldFlag", "flag": "apologised_to_the_bench", "value": true },
             { "type": "log", "text": "{self.name} went to the leader of the bench and apologised for the vote. It was accepted, in the way such things are, and the bench let the vote go." } ] },
         { "id": "stand_by_it", "requires": [ { "type": "trait", "role": "self", "trait": "Proud", "kind": "nature", "present": true } ],
-          "effects": [ { "type": "adjustCounter", "key": "legitimacy", "delta": 1 }, { "type": "adjustResource", "resource": "influence", "delta": 1 },
+          "effects": [ { "type": "adjustLegitimacy", "role": "self", "delta": 1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 1 }, { "type": "adjustResource", "resource": "influence", "delta": 1 },
             { "type": "log", "text": "{self.name} stood by the vote and said so to the bench's face. Half of them wished they had the nerve." } ] },
         { "id": "say_nothing", "effects": [ { "type": "log", "text": "{self.name} said nothing about the vote, and let the bench decide what the silence meant." } ] }
       ]
@@ -41,7 +41,7 @@
       "choices": [
         { "id": "gather_the_remnant", "cost": { "influence": 1 }, "effects": [ { "type": "adjustCounter", "key": "senate_influence", "delta": 1 },
             { "type": "log", "text": "{self.name} gathered what was left of the bench and kept them talking. Benches are made of talk." } ] },
-        { "id": "sit_apart", "effects": [ { "type": "adjustCounter", "key": "legitimacy", "delta": 1 },
+        { "id": "sit_apart", "effects": [ { "type": "adjustLegitimacy", "role": "self", "delta": 1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 1 },
             { "type": "log", "text": "{self.name} let the bench break and sat apart. Independence has a dignity; it has no votes." } ] }
       ]
     },
@@ -54,7 +54,7 @@
         { "id": "split_the_bench", "requires": [ { "type": "skill", "role": "self", "skill": "intrigue", "op": "gte", "value": 2 }, { "type": "worldFlag", "flag": "bench_can_be_split", "value": true } ], "cost": { "agents": 1 },
           "effects": [ { "type": "setWorldFlag", "flag": "splitting_the_bench", "value": true }, { "type": "adjustResource", "resource": "influence", "delta": 1 }, { "type": "adjustCounter", "key": "threat", "delta": 1 },
             { "type": "log", "text": "{self.name} spent the night finding the bench's weakest member and what they wanted. By morning the whip count had changed." } ] },
-        { "id": "face_them", "effects": [ { "type": "adjustCounter", "key": "legitimacy", "delta": 1 },
+        { "id": "face_them", "effects": [ { "type": "adjustLegitimacy", "role": "self", "delta": 1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 1 },
             { "type": "log", "text": "{self.name} faced the bench in open session and let the Reach see who had moved against the house, and why." } ] }
       ]
     }

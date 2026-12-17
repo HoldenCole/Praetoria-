@@ -994,14 +994,36 @@ public static class Questions
                 Cast = Roles(("asks_for_a_place", who.Id)), Go = "house:household", GoSays = "See the household, in House",
                 Answers = new[]
                 {
-                    new QuestionAnswer("take_in", ward ? Voiced($"“There is a room for {First(who)} here, for as long as it is needed.”", $"Take {Him(who)} in as a ward.") : Voiced($"“We can use {Him(who)}. Find {Him(who)} a place.”", $"Take {Him(who)} in, and find {Him(who)} a place in the house.", $"Take {Him(who)} in."), take, take.Refusal(ctx), new[] { PoolCost(w, me, Pool.Influence, HouseholdSystem.TakeInInfluence), new StakeItem("joined", "family-tree", 1, "Joins", who.Name + " joins the household", true, PersonId: who.Id) }, $"{who.Name} lives with your house, as a {HouseholdSystem.KindName(pe.As)}."),
+                    new QuestionAnswer("take_in", ward ? Voiced($"“There is a room for {First(who)} here.”", $"Take {Him(who)} in as a ward.") : Voiced($"“We can use {Him(who)}. Find {Him(who)} a place.”", $"Take {Him(who)} in, and find {Him(who)} a place in the house.", $"Take {Him(who)} in."), take, take.Refusal(ctx), TakeInStakes(w, me, who, wh, pe.As), TakeInSays(w, me, who, wh, pe.As)),
                     new QuestionAnswer("decline", Voiced($"“Say it kindly. There is no place for {Him(who)} here.”", "Turn " + Him(who) + " away."), decline, decline.Refusal(ctx), Array.Empty<StakeItem>(), ward ? $"{First(who)} goes home with your letter, and {(wh != null ? wh.Name : "the house that sent " + Him(who))} knows your answer." : $"{First(who)} goes to try another door."),
                     // a standing no at the door (docs/QOL_PLAYTEST.md, item 16)
                     new QuestionAnswer("decline_ten", Voiced("“No more of these for ten years.”", "No place, and let nobody else ask for ten years.", "No place, for ten years."), shut10, shut10.Refusal(ctx), Array.Empty<StakeItem>(), $"Turn {Him(who)} away, and nobody else asks for a place for {HouseholdSystem.DoorShutYears} years. You can open the door again in House, under the household."),
-                    new QuestionAnswer("decline_never", Voiced("“The door is shut. Tell them all.”", "No place, and let nobody ask for a place again."), shutAll, shutAll.Refusal(ctx), Array.Empty<StakeItem>(), $"Turn {Him(who)} away, and nobody asks for a place again. You can open the door again in House, under the household."),
+                    new QuestionAnswer("decline_never", Voiced("“The door is shut. Tell them all.”", "No place, and let nobody ask for a place again.", "No place, and nobody asks again."), shutAll, shutAll.Refusal(ctx), Array.Empty<StakeItem>(), $"Turn {Him(who)} away, and nobody asks for a place again. You can open the door again in House, under the household."),
                 },
             });
         }
+    }
+
+    /// <summary>What taking someone in costs and earns, as the house will find it: the influence, the one who joins, the keep a year
+    /// (<see cref="HouseholdSystem.KeepOf"/>), and what the head of the house that sends them thinks of it (<see cref="HouseholdSystem.TakeIn"/>:
+    /// a ward's family is glad of a good roof; a grown one's is not glad to lose them, unless it is your client). The audit of 2026-12-17:
+    /// "A Ward for the House" never said what a ward cost or brought.</summary>
+    private static StakeItem[] TakeInStakes(World w, Character me, Character who, House? wh, string kind)
+    {
+        var list = new List<StakeItem> { PoolCost(w, me, Pool.Influence, HouseholdSystem.TakeInInfluence), new StakeItem("joined", "family-tree", 1, "Joins", who.Name + " joins the household", true, PersonId: who.Id) };
+        int keep = kind == HouseholdSystem.Ward ? HouseholdSystem.KeepEach : HouseholdSystem.KeepOf(who);
+        list.Add(new StakeItem("keep", "credits", -keep, Money.Signed(-keep), $"{Money.Signed(-keep)} credits a year, {His(who)} keep", false));
+        var head = wh != null ? Economy.HeadOf(w, wh) : null; var ours = w.House(me.HouseId);
+        if (head != null && head.Id != who.Id && head.Id != me.Id)
+            list.Add(Regard(w, head, me, kind == HouseholdSystem.Ward ? 10 : wh!.PatronId == ours?.Id ? 5 : -5));
+        return list.ToArray();
+    }
+    /// <summary>What the yes means over the years: a ward is raised until of age, and then chooses; a grown one lives with the house.</summary>
+    private static string TakeInSays(World w, Character me, Character who, House? wh, string kind)
+    {
+        if (kind != HouseholdSystem.Ward) return $"{who.Name} lives with your house, as {Counted.A(HouseholdSystem.KindName(kind))}" + (kind == HouseholdSystem.Companion ? "." : $", and you stand as {His(who)} mentor.");
+        int years = Math.Max(1, HouseholdSystem.Adult - who.Age);
+        return $"{who.Name} lives with your house as your ward for {Counted.Years(years)}, until {He(who)} comes of age at {HouseholdSystem.Adult}. Then {He(who)} chooses: to stay with you, if {He(who)} thinks well enough of you, or to go home, and {(wh != null ? wh.Name : "the family")} remembers who raised {Him(who)}.";
     }
 
     /// <summary>One at the door as a scene (the persona loop, round 3: wards and places were forms): a ward is asked for in a letter from the
@@ -1298,6 +1320,7 @@ public static class Questions
     private static string First(Character c) => c.Name.Split(' ')[0];
     private static string He(Character c) => c.Sex == "female" ? "she" : c.Sex == "male" ? "he" : c.Name.Split(' ')[0];
     private static string Him(Character c) => c.Sex == "female" ? "her" : c.Sex == "male" ? "him" : c.Name.Split(' ')[0];
+    private static string His(Character c) => c.Sex == "female" ? "her" : c.Sex == "male" ? "his" : c.Name.Split(' ')[0] + "'s";
     /// <summary>How a suit against the house opens, in one of three ways chosen by the suit, so the same house's suits do not read alike
     /// (the persona playtest, B-21: "Calderon's three suits read identically").</summary>
     public static string SuitOpens(World w, string suitId, string other, string over, string stake)

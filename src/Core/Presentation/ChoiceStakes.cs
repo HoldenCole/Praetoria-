@@ -32,6 +32,90 @@ public static class ChoiceStakes
         return (by, Signed(by) + (delta < 0 ? ", all you have" : ", to the most"));
     }
     private const string EstatePrefix = "estate_offset:";
+
+    /// <summary>An effect the chips once left out, as an item: a year's standing at the academy and the standard's edge in its war game, a
+    /// courtship's favour and the family's yes, a suit begun, one taken into the household, a sworn bond, a trait. Null where it moves
+    /// nothing the player would see, or is not about the player.</summary>
+    private static StakeItem? Unshown(IEffect e, EvalContext ctx, Character player)
+    {
+        var w = ctx.World;
+        switch (e)
+        {
+            case AdjustCounterEffect st when st.Delta != 0 && st.Key == AcademySystem.StandingKey && w.Academy != null:
+            {
+                int now = w.Counter(st.Key);
+                return new StakeItem("standing", "laurels", st.Delta, Signed(st.Delta), $"Standing in the year {Signed(st.Delta)}", st.Delta > 0, Counted.Figure(now), Counted.Figure(now + st.Delta));
+            }
+            case AdjustCounterEffect edge when edge.Delta != 0 && edge.Key == AcademySystem.EdgeKey && w.Academy != null:
+                return new StakeItem("edge", "crossed-sabres", edge.Delta, Signed(edge.Delta), $"Your standard {Signed(edge.Delta)} in the next war game", edge.Delta > 0);
+            case AdjustCounterEffect realm when realm.Delta != 0 && RealmSays(realm.Key, w.Counter(realm.Key), realm.Delta) is { } says:
+            {
+                int now = Math.Max(0, w.Counter(realm.Key)), after = Math.Max(0, now + realm.Delta);
+                bool good = realm.Key == GoodwillKey ? realm.Delta > 0 : realm.Delta < 0;
+                return new StakeItem(realm.Key, realm.Key == GoodwillKey ? "three-friends" : realm.Key == UnrestKey ? "crisis" : "scales", realm.Delta, Signed(realm.Delta), says, good, Counted.Figure(now), Counted.Figure(after));
+            }
+            case CourtshipEffect co:
+            {
+                string? target = co.Role.Length > 0 ? ctx.Actor(co.Role)?.Id : null;
+                var c = w.Courtships.Where(c => !c.Incoming && !c.Betrothed && (target != null ? c.TargetId == target : c.SuitorId == w.ProtagonistId)).OrderBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
+                if (c == null || w.Char(c.TargetId) is not { } t) return null;
+                var bits = new List<string>();
+                if (co.Favour != 0 && !CourtshipSystem.IsChildMatch(w, c)) bits.Add($"{Events.TextRenderer.First(t.Name)}'s favour {Signed(co.Favour)}");
+                if (co.Consent != 0) bits.Add($"the family's yes {Signed(co.Consent)}");
+                if (co.Rival != 0 && c.RivalId.Length > 0) bits.Add($"the rival's suit {Signed(co.Rival)}");
+                if (bits.Count == 0) return null;
+                int net = (CourtshipSystem.IsChildMatch(w, c) ? 0 : co.Favour) + co.Consent - (c.RivalId.Length > 0 ? co.Rival : 0);
+                return new StakeItem("courtship", "marriage", net, Signed(net), "The suit for " + t.Name + ": " + string.Join(", ", bits), net >= 0, PersonId: t.Id);
+            }
+            case BeginCourtshipEffect bc when ctx.Actor(bc.Suitor) is { } s && ctx.Actor(bc.Target) is { } t:
+            {
+                var head = w.House(s.HouseId) is { } h ? Economy.HeadOf(w, h) : null;
+                string? no = CourtshipSystem.BeginRefusal(w, head, s, t);
+                return no == null
+                    ? new StakeItem("suit", "marriage", bc.Favour, "A suit", $"A suit begins: {(s.Id == player.Id ? "yours" : s.Name + "'s")} for {t.Name}, {Events.TextRenderer.First(t.Name)}'s favour {Signed(bc.Favour)} from the first", true, PersonId: t.Id)
+                    : new StakeItem("suit", "marriage", 0, "No suit", "No suit can begin: " + no, false, PersonId: t.Id);
+            }
+            case TakeInEffect ti when ctx.Actor(ti.Role) is { Alive: true } c && c.HouseId != player.HouseId:
+            {
+                string? no = HouseholdSystem.HardRefusal(w, player, c);
+                return no == null
+                    ? new StakeItem("household", "family-house", 0, "Joins", $"{c.Name} joins your household", true, PersonId: c.Id)
+                    : new StakeItem("household", "family-house", 0, "Stays", $"{c.Name} will not come: {no}", false, PersonId: c.Id);
+            }
+            case AddBondEffect b when b.Bond == BondType.Sworn && ctx.Binding.TryGet(b.From, out var f) && ctx.Binding.TryGet(b.To, out var to) && (f == player.Id || to == player.Id)
+                && w.Char(f == player.Id ? to : f) is { } other:
+                return new StakeItem("bond", "shaking-hands", 0, "Sworn", $"A sworn bond with {other.Name}, for life", true, PersonId: other.Id);
+            case AddTraitEffect tr when ctx.Actor(tr.Role) is { } who && who.Id == player.Id && !who.NatureTraits.Contains(tr.Trait) && !who.AptitudeTraits.Contains(tr.Trait):
+                return new StakeItem("trait", "sigil", 0, tr.Trait, $"You become {Counted.Lower(tr.Trait)}, and stay so", !IllTraits.Contains(tr.Trait));
+        }
+        return null;
+    }
+    private static readonly HashSet<string> IllTraits = new(StringComparer.Ordinal) { "Cruel", "Ruthless", "Paranoid", "Wrathful", "Greedy", "Craven", "Deceitful", "Arrogant", "Reckless" };
+    /// <summary>What a deed that counts in the war does: the score of the house's war, by name, or that there is no war to count it in.</summary>
+    private const string GoodwillKey = "goodwill", UnrestKey = "unrest", CorruptionKey = "corruption";
+    /// <summary>The realm's three slow counters, which the crisis pool and the auditors read (content/crises): what a change
+    /// to one means, with the line it is near; null for any other counter.</summary>
+    private static string? RealmSays(string key, int now, int delta)
+    {
+        int after = Math.Max(0, Math.Max(0, now) + delta);
+        return key switch
+        {
+            GoodwillKey => delta > 0 ? $"Goodwill of the commons {Signed(delta)}: banked against the day the worlds rise" : $"Goodwill of the commons {Signed(delta)}: less banked against the day the worlds rise",
+            UnrestKey => delta < 0 ? $"Unrest in the Reach {Signed(delta)}" : after >= RisingAt ? $"Unrest in the Reach {Signed(delta)}: enough for the worlds to rise" : $"Unrest in the Reach {Signed(delta)}: at {RisingAt} the worlds can rise",
+            CorruptionKey => delta > 0 ? $"Corruption {Signed(delta)}: a trail an auditor can follow" : $"Corruption {Signed(delta)}: less for an auditor to find",
+            _ => null,
+        };
+    }
+    /// <summary>The unrest at which a Local Revolt may break out (content/crises/human_crises.json, its gate).</summary>
+    public const int RisingAt = 5;
+
+    private static string WarScoreSays(World w, string houseId, int delta)
+    {
+        var wars = w.Wars.Where(x => x.Involves(houseId)).ToList();
+        if (wars.Count == 0) return "it would count in a war, and the house is at war with nobody";
+        string with = wars.Count == 1 ? "the war with " + (w.House(wars[0].Other(houseId))?.Name ?? "the enemy") : $"each of the house's {Counted.Word(wars.Count)} wars";
+        return $"war score {Signed(delta)} in {with}";
+    }
     private static string Op(CompareOp op) => op.ToString().ToLowerInvariant() switch { "gte" or "ge" => "at least", "gt" => "more than", "lte" or "le" => "at most", "lt" => "less than", "eq" => "exactly", "neq" or "ne" => "not", _ => "at least" };
 
     /// <summary>"+10 percent power in battle, and twice the risk of dying in it": what leading from the front does, by the fleet rules.</summary>
@@ -87,10 +171,12 @@ public static class ChoiceStakes
                     parts.Add((name.StartsWith("The ", StringComparison.Ordinal) ? "the " + name[4..] : name) + " " + Signed(cnt.Delta)); break;
                 }
                 case AdjustCounterEffect trust when trust.Delta != 0 && trust.Key == Systems.LadderSystem.TrustKey: parts.Add("trust in the magistrates " + Signed(trust.Delta)); break;
+                case AdjustCounterEffect score when score.Delta != 0 && score.Key == AdjustCounterEffect.WarScoreKey: parts.Add(WarScoreSays(ctx.World, player.HouseId, score.Delta)); break;
                 case LoadTorpedoesEffect tubes when Me(tubes.Role) && LoadTorpedoesEffect.Loads(ctx.World, player.HouseId).Count is > 0 and var n: parts.Add($"torpedoes loaded in {Counted.Fleets(n)}"); break;
                 case KillEffect kill when ctx.Actor(kill.Role) is { } dead && dead.Id != player.Id: parts.Add(dead.Name + " is killed"); break;
                 case CaughtEffect ce when ce.LeavePost && ctx.Actor(ce.Role) is { } gone && gone.Id != player.Id: parts.Add(gone.Name + " leaves your service"); break;
                 case SetCharFlagEffect front when front.Value && front.Flag == Systems.FleetSystem.FrontFlag && Me(front.Role): parts.Add(FrontSays(ctx)); break;
+                case AdjustCounterEffect or CourtshipEffect or BeginCourtshipEffect or TakeInEffect or AddBondEffect or AddTraitEffect when Unshown(e, ctx, player) is { } shown: parts.Add(Counted.Lower(shown.Words)); break;
             }
         // credits in hundreds and in single credits are said as one sum (docs/MONEY.md): "−614 credits", not "−600 credits · −14 credits"
         long creditsExact = (long)sums.GetValueOrDefault(Resource.Credits) * Money.PerUnit + sums.GetValueOrDefault(Resource.Coin);
@@ -184,6 +270,8 @@ public static class ChoiceStakes
                 }
                 case AdjustCounterEffect trust when trust.Delta != 0 && trust.Key == Systems.LadderSystem.TrustKey:
                     other.Add(new StakeItem("trust", "tied-scroll", trust.Delta, Signed(trust.Delta), "Trust in the magistrates " + Signed(trust.Delta), trust.Delta > 0)); break;
+                case AdjustCounterEffect score when score.Delta != 0 && score.Key == AdjustCounterEffect.WarScoreKey:
+                    other.Add(new StakeItem("war_score", "war", score.Delta, Signed(score.Delta), Cap(WarScoreSays(ctx.World, player.HouseId, score.Delta)), score.Delta > 0 && ctx.World.Wars.Any(x => x.Involves(player.HouseId)))); break;
                 case LoadTorpedoesEffect tubes when Me(tubes.Role) && LoadTorpedoesEffect.Loads(ctx.World, player.HouseId).Count is > 0 and var loaded:
                     other.Add(new StakeItem("torpedoes", "isotopes", loaded, "Torpedoes", $"Torpedoes loaded in {Counted.Fleets(loaded)}: {(loaded == 1 ? "it fights" : "they fight")} harder while the house has isotopes", true)); break;
                 case KillEffect kill when ctx.Actor(kill.Role) is { } dead && dead.Id != player.Id:
@@ -199,6 +287,10 @@ public static class ChoiceStakes
                 case CaughtEffect ce when ce.LeavePost && ctx.Actor(ce.Role) is { } gone && gone.Id != player.Id:
                     other.Add(new StakeItem("post", "office-chair", 0, "Leaves", $"{gone.Name} leaves your service: the post stands empty", false, PersonId: gone.Id)); break;
                 // leading from the front, as Military says it (docs/QOL_PLAYTEST.md, item 15): more power to the fleet, and more risk to you
+                // what the chips did not show before (the card audit of 2026-12-17: an academy year's standing, a courtship's favour, one
+                // taken into the household, a sworn bond, all moved by the choice and none of it on the card)
+                case AdjustCounterEffect or CourtshipEffect or BeginCourtshipEffect or TakeInEffect or AddBondEffect or AddTraitEffect when Unshown(e, ctx, player) is { } shown:
+                    other.Add(shown); break;
                 case SetCharFlagEffect front when front.Value && front.Flag == Systems.FleetSystem.FrontFlag && Me(front.Role):
                 {
                     var rules = ctx.Content?.Fleets ?? Systems.FleetRules.Default; int pct = (int)Math.Round(rules.FrontBonus * 100);
@@ -229,7 +321,7 @@ public static class ChoiceStakes
         // what the choice will really do, held where the figure is held: "−7, all you have" of a strain of 7 that −12 would take below nought
         // (the persona playtest, round 2, M-13: the button promised −12 strain and the result said −7)
         if (legit != 0) { int now = house?.Legitimacy ?? 0; var (by, fig) = Capped(legit, now, 0, 100); items.Add(new StakeItem("legitimacy", "legitimacy", by, by == 0 ? "0" : Signed(by), "Legitimacy " + fig, legit > 0, now.ToString(), (now + by).ToString())); }
-        if (stress != 0) { var (by, fig) = Capped(stress, player.Stress, 0, 100); items.Add(new StakeItem("stress", "brain", by, by == 0 ? "0" : Signed(by), "Strain " + fig, stress < 0, player.Stress.ToString(), (player.Stress + by).ToString())); }
+        if (stress != 0) { var (by, fig) = Capped(stress, player.Stress, 0, 100); items.Add(new StakeItem("stress", "brain", by, by == 0 ? "0" : Signed(by), by == 0 && stress < 0 ? "Eases strain, but you carry none now" : "Strain " + fig, stress < 0, player.Stress.ToString(), (player.Stress + by).ToString())); }
         items.AddRange(skills); items.AddRange(other); items.AddRange(regard);
         return items;
     }

@@ -92,11 +92,7 @@
         {
           "id": "stay_away",
           "effects": [
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": 1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 1 },
             {
               "type": "log",
               "text": "{self.name} stayed away from the hustings and let the record speak. The record was listened to, by those who read."
@@ -128,11 +124,7 @@
               "key": "senate_influence",
               "delta": 2
             },
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": 2
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 2 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 2 },
             {
               "type": "log",
               "text": "{self.name} took the consul's chair with a programme read aloud: the laws the house would move, the wars it would end. The chamber listened, for once."
@@ -161,11 +153,7 @@
         {
           "id": "a_quiet_term",
           "effects": [
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": 1
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 1 },
             {
               "type": "adjustCounter",
               "key": "goodwill",
@@ -285,11 +273,7 @@
               "resource": "credits",
               "delta": -5
             },
-            {
-              "type": "adjustCounter",
-              "key": "legitimacy",
-              "delta": 2
-            },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 2 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 2 },
             {
               "type": "log",
               "text": "{self.name} left the consul's chair with a procession through the capital. Five hundred credits; a name the chronicle keeps."

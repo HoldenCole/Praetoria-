@@ -710,7 +710,7 @@
             {
               "type": "adjustResource",
               "resource": "credits",
-              "delta": -2
+              "delta": -6
             },
             {
               "type": "adjustResource",

@@ -293,7 +293,9 @@ public static class TableSystem
         {
             // what was so before the story began, said for who they are to the head (the Fallen House and Imperial Court runs: "it comes down to
             // the years before you were head", from a wife, which says nothing)
-            RegardBook.Start => against ? "things that were so before you were head" : Before(w, fromId, toId),
+            // against: the scenario's own words for it, where it gave some (the Circling Heir playthrough of 2026-12-17: Castor, who was
+            // sure the seat would be his, had "things that were so before you were head", which told the player nothing)
+            RegardBook.Start => against ? (note.Detail.Length > 0 ? "what was settled before you were head: " + LowerFirst(note.Detail.Trim().TrimEnd('.')) : "things that were so before you were head") : Before(w, fromId, toId),
             RegardBook.Inherited => "what the head before you did",
             RegardBook.Vote => "how you have voted in the chamber",
             RegardBook.Slight => "slights",
@@ -315,6 +317,14 @@ public static class TableSystem
             _ => Counted.Lower(RegardBook.CauseName(note.Cause)),
         };
     }
+
+    /// <summary>A sentence carried on after a colon: its first word made small where it is a common word, never where it is a name.</summary>
+    private static string LowerFirst(string s)
+    {
+        string first = s.Split(' ', 2)[0].TrimEnd(',', ';');
+        return Common.Contains(first) ? char.ToLowerInvariant(s[0]) + s[1..] : s;
+    }
+    private static readonly HashSet<string> Common = new(StringComparer.Ordinal) { "He", "She", "They", "His", "Her", "Their", "Your", "You", "The", "A", "An", "It", "Its", "Since", "When", "Once", "Ever", "Years", "After", "Before", "Long", "There", "This", "That", "Every", "No", "Not" };
 
     /// <summary>The head's children, living, by id.</summary>
     private static List<Character> Children(World w, Character head) =>
