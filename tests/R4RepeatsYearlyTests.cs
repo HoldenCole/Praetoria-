@@ -130,6 +130,23 @@ public class R4RepeatsYearlyTests
     }
 
     [Fact]
+    public void A_child_with_nowhere_to_go_has_lost_a_parent_and_is_never_one_with_both_at_home()
+    {
+        // the Imperial Court playthrough of 2026-12-17: a child of the Empress's own house, both parents living, was "a family that cannot
+        // keep him, or will not", sitting on the registry steps
+        var (w, _, house, me) = Start();
+        var other = Others(w, house)[0];
+        var father = Person(w, other, "fa_1"); var mother = Person(w, other, "mo_1", "female");
+        var child = Person(w, other, "ch_1", age: 9); child.FatherId = father.Id; child.MotherId = mother.Id;
+        var role = Content.Event("a_child_with_nowhere_to_go")!.Roles.Single(r => r.Name == "child");
+        var gate = Assert.Single(role.Constraints.OfType<ParentsCondition>());
+        var ctx = new EvalContext(w, new Binding(me.Id).With("child", child.Id), TestContent.Rng(), Content);
+        Assert.Equal(2, ParentsCondition.Living(w, child)); Assert.False(gate.Evaluate(ctx));
+        father.Alive = false; Assert.Equal(1, ParentsCondition.Living(w, child)); Assert.True(gate.Evaluate(ctx));
+        mother.Alive = false; Assert.True(gate.Evaluate(ctx));
+    }
+
+    [Fact]
     public void The_households_servant_is_the_chamberlain_in_the_cards_that_had_him_dust_shelves_as_the_steward()
     {
         foreach (var id in new[] { "the_unsigned_ledger", "word_of_the_outrider", "a_hand_that_was_not_there", "a_letter_unanswered", "the_wedding_day", "widowed", "a_child_with_nowhere_to_go", "a_place_at_the_table" })

@@ -459,7 +459,7 @@ public sealed partial class NationSystem
             string back = h.FormerOwnerId; h.OwnerId = back; h.FormerOwnerId = ""; h.Unrest = Math.Min(100, h.Unrest + 5);
             if (h.IsPlanet) { Bump(w, WorldsReturnedCounter, n); returned.Add((h.Name, back)); } w.Log($"{h.Name} is given back to {w.House(back)?.Name} at the peace.");
         }
-        if (ceded.Count > 0) Presentation.Said.Keep(w, Presentation.Said.CededWorld, Presentation.Said.CededSays(ceded));
+        if (ceded.Count > 0) Presentation.Said.Keep(w, Presentation.Said.CededWorld, Presentation.Said.CededSays(ceded, Counted.Mid(d.Name)));
         // the worlds that come back are said, to whoever they come back to (the playtest of 2026-12, W20: worlds "taken by them" were the old
         // houses' again after the peace, and no brief said so)
         if (returned.Count > 0 && w.Protagonist?.HouseId is { } me && w.OfTheReach(me))

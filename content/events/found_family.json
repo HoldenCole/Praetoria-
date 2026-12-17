@@ -34,6 +34,13 @@
               "role": "child",
               "flag": "taken_in",
               "value": false
+            },
+            {
+              "//": "a child who has lost a parent: never one with both at home, the Empress's own son among them",
+              "type": "parents",
+              "role": "child",
+              "op": "lte",
+              "value": 1
             }
           ]
         }

@@ -142,7 +142,9 @@ public static partial class YearMoments
                 lead, around, mover?.Id ?? "",
                 house.Id, YearInBrief.Senate, "warn", $"{title}, moved by {by} against your house: carried {m.ForWeight} to {m.AgainstWeight}.", "senate:chamber")
             {
-                Why = senate.Describe(w, m) + " " + stood + costs,   // what it costs is in the card's words, not under its "i" (the New Man playthrough of 2026-12-17)
+                // why it was moved, in the mover's own grudge: "for conduct unbecoming a house of the Reach" alone said nothing (the Imperial
+                // Court playthrough of 2026-12-17)
+                Why = senate.Describe(w, m) + (moverHead != null && MomentWords.Grudge(w, moverHead, head) is { Length: > 0 } grudge ? " " + grudge : "") + " " + stood + costs,   // what it costs is in the card's words, not under its "i" (the New Man playthrough of 2026-12-17)
                 CloseFrom = MomentWords.ActPool(m.Kind),
                 Figures = Figs(("for", m.ForWeight.ToString()), ("against", m.AgainstWeight.ToString())),
             });

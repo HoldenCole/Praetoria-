@@ -213,11 +213,12 @@ public static class Said
 
     /// <summary>The worlds ceded at a peace, as the report says them: "Castrum, a world of House Voss," or "Castrum and Vell, worlds of the
     /// Reach,". The comma after closes the clause in the report's sentence.</summary>
-    public static string CededSays(IReadOnlyList<(string world, string from)> ceded)
+    public static string CededSays(IReadOnlyList<(string world, string from)> ceded, string keeper)
     {
-        if (ceded.Count == 1) return ceded[0].from.Length > 0 ? $"{ceded[0].world}, a world of {ceded[0].from}," : $"{ceded[0].world}, a world of the Reach,";
+        // who keeps it is said: "it stays in their hands" left the reader to work out whose (the Imperial Court playthrough)
+        if (ceded.Count == 1) return (ceded[0].from.Length > 0 ? $"{ceded[0].world}, a world of {ceded[0].from}," : $"{ceded[0].world}, a world of the Reach,") + $" and it stays in the hands of {keeper}";
         var names = ceded.Select(x => x.world).ToList();
-        return string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1] + ", worlds of the Reach,";
+        return string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1] + $", worlds of the Reach, and they stay in the hands of {keeper}";
     }
     /// <summary>Keeps a fact for the report the system is raising: of the house, or of one person (<paramref name="personId"/>).</summary>
     public static void Keep(World w, string key, string words, string? personId = null) => w.Facts[personId != null ? key + ":" + personId : key] = words;

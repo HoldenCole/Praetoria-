@@ -147,6 +147,7 @@ public class R1StoryBTests
         var m = new Motion { Id = "m_c1", Kind = "censure", ProposerHouseId = foe.Id, TargetId = house.Id, ProposedTurn = w.Turn, Resolved = true, Passed = true, ForWeight = 88, AgainstWeight = 71, ResolvedTurn = w.Turn };
         m.Votes[house.Id] = -1; m.Votes[friend.Id] = -1; m.Votes[foe.Id] = 1;
         w.Motions.Add(m); w.WorldCounters[SenateSystem.CensuredKey(house.Id)] = w.Turn + SenateSystem.CensureYears;
+        RegardBook.Set(w, mover.Id, me.Id, -30, RegardBook.Suit);   // what the mover holds against you is the card's reason
         int until = w.Turn + SenateSystem.CensureYears;
         NextYear(w);
         var card = Assert.Single(YearMoments.For(w, Content), x => x.Key == "against:" + m.Id);
@@ -156,6 +157,7 @@ public class R1StoryBTests
         Assert.Equal(mover.Id, card.Lead[0].Id); Assert.Contains("moved it", card.Lead[0].Says);
         Assert.Contains(card.Around, f => f.Id == me.Id); Assert.Contains(card.Around, f => f.Id == Economy.HeadOf(w, friend)!.Id);
         Assert.Contains($"{friend.Name} voted with you, and nobody else of weight.", card.Why);
+        Assert.Contains($"{mover.Name} has not forgotten the suit between your houses", card.Why);
         Assert.Equal("senate:chamber", card.Target); Assert.NotEmpty(card.Close);
         Plain(card.Text); Plain(card.Why);
         // one the house moved against itself, or one thrown out, is no such card

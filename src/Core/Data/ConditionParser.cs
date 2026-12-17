@@ -107,6 +107,8 @@ public static class ConditionParser
                 return new OutlivedCondition(Str(el, "role"), OptStr(el, "mark", Systems.LifeSystem.EnemyDiedFlag));
             case "office":
                 return new OfficeCondition(OptStr(el, "role", "self"), Str(el, "office"), Bool(el, "present", true));
+            case "parents":
+                return new ParentsCondition(OptStr(el, "role", "self"), Op(el), Int(el, "value", 0));
             case "ventures":
                 return new VenturesCondition(OptStr(el, "role", "self"), Op(el), Int(el, "value", 1));
             case "topRank":

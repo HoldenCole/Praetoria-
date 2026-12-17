@@ -267,6 +267,17 @@ public static class TableSystem
         return list;
     }
 
+    /// <summary>What one of the household holds to the head's credit from before the story began, said for what they are to the head.</summary>
+    private static string Before(World w, string fromId, string toId)
+    {
+        if (w.Char(fromId) is not { } from || w.Char(toId) is not { } head) return "the years before you were head";
+        if (DynastySystem.Spouse(w, head)?.Id == from.Id) return "what the two of you have been to each other since the day you married";
+        if (from.FatherId == head.Id || from.MotherId == head.Id) return $"how you raised {Pronoun.Him(from)}";
+        if (head.FatherId == from.Id || head.MotherId == from.Id) return $"watching you grow into the house";
+        bool sibling = from.FatherId.Length > 0 && from.FatherId == head.FatherId || from.MotherId.Length > 0 && from.MotherId == head.MotherId;
+        return sibling ? "growing up in the same house, long before either of you had any say in it" : "the years before you were head";
+    }
+
     /// <summary>What one of the household holds most against the head, as it comes out at the table ("the war with House Vane", "how you have
     /// voted in the chamber"): the cause of the regard that has cost the most; or what they hold most to the head's credit.</summary>
     public static string Why(World w, string fromId, string toId, bool against)
@@ -276,7 +287,9 @@ public static class TableSystem
         if (note.Cause == RegardBook.Kin && note.Detail.StartsWith("the war with ", StringComparison.Ordinal)) return note.Detail;
         return note.Cause switch
         {
-            RegardBook.Start => against ? "things that were so before you were head" : "the years before you were head",
+            // what was so before the story began, said for who they are to the head (the Fallen House and Imperial Court runs: "it comes down to
+            // the years before you were head", from a wife, which says nothing)
+            RegardBook.Start => against ? "things that were so before you were head" : Before(w, fromId, toId),
             RegardBook.Inherited => "what the head before you did",
             RegardBook.Vote => "how you have voted in the chamber",
             RegardBook.Slight => "slights",

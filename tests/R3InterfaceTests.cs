@@ -202,8 +202,8 @@ public class R3InterfaceTests
     [Fact]
     public void Paradox40_TheCededWorld_AndOneOfYourWorlds_AreNamed()
     {
-        Assert.Equal("Castrum, a world of House Voss,", Said.CededSays(new[] { ("Castrum", "House Voss") }));
-        Assert.Equal("Castrum and Vell, worlds of the Reach,", Said.CededSays(new[] { ("Castrum", "House Voss"), ("Vell", "House Pallas") }));
+        Assert.Equal("Castrum, a world of House Voss, and it stays in the hands of the Ardent Concord", Said.CededSays(new[] { ("Castrum", "House Voss") }, "the Ardent Concord"));
+        Assert.Equal("Castrum and Vell, worlds of the Reach, and they stay in the hands of the Ardent Concord", Said.CededSays(new[] { ("Castrum", "House Voss"), ("Vell", "House Pallas") }, "the Ardent Concord"));
         Assert.Contains("{fact:ceded_world|", Content.Text("ceded_at_the_peace")!.Body);
         var (w, _, _, mine, _) = Start();
         var worlds = w.HoldingsOf(mine.Id).Where(h => h.IsPlanet).Select(h => h.Name).ToList(); Assert.NotEmpty(worlds);

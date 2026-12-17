@@ -322,6 +322,19 @@ public sealed class VenturesCondition : ICondition
     }
 }
 
+/// <summary>How many of the role's parents are alive (0, 1 or 2), compared. JSON: { "type": "parents", "role": "child", "op": "lte", "value": 1 }.
+/// So that "a child with nowhere to go" is one who has lost a parent, never the Empress's own son with both of his at the palace (the
+/// Imperial Court playthrough of 2026-12-17).</summary>
+public sealed class ParentsCondition : ICondition
+{
+    public string Role { get; } public CompareOp Op { get; } public int Value { get; }
+    public ParentsCondition(string role, CompareOp op, int value) { Role = role; Op = op; Value = value; }
+    public bool Evaluate(EvalContext ctx) => ctx.Actor(Role) is { } c && Comparison.Apply(Op, Living(ctx.World, c), Value);
+
+    /// <summary>How many of this person's parents are alive.</summary>
+    public static int Living(World w, Character c) => (w.Char(c.MotherId) is { Alive: true } ? 1 : 0) + (w.Char(c.FatherId) is { Alive: true } ? 1 : 0);
+}
+
 /// <summary>Has an event already fired this run? JSON: { "type": "eventFired", "event": "id", "value": true }. With "years" (and a value of
 /// true), it fired at least that many years ago: a follow-up comes some years after the card it follows (the newcomer's playtest, D1: "the
 /// reckoning put off", and in 25 years no reckoning came).</summary>

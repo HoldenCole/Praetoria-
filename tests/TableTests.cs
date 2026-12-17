@@ -327,6 +327,9 @@ public class TableTests
         var head = w.Protagonist!; var (spouse, home) = Spouse(w, head);
         RegardBook.Move(w, spouse, head, -80, RegardBook.Kin, "the war with " + home.Name);   // the spouse's largest grievance (the start's head lives on now: DynastySystem.OpeningSpared)
         Assert.Equal("the war with " + home.Name, TableSystem.Why(w, spouse.Id, head.Id, true));
+        // and the warmth from before the story began, said for who the spouse is (the Fallen House run: "the years before you were head")
+        RegardBook.Set(w, spouse.Id, head.Id, 60, RegardBook.Start);
+        Assert.Equal("what the two of you have been to each other since the day you married", TableSystem.Why(w, spouse.Id, head.Id, false));
     }
 
     [Fact]

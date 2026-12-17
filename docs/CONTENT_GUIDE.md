@@ -389,6 +389,7 @@ AND). Comparison `op` ∈ `eq, neq, lt, lte, gt, gte` (symbols `==, !=, <, <=, >
 | `inLine` | `role`, `vsRole`(default `self`), `value:bool` | does `role` stand in the line of succession to `vsRole`: of the same house, and not struck from the line unless nobody else is left? (docs/HOUSEHOLD.md, "Struck from the line") |
 | `buried` | `role`, `years`(default 1) | is `role` one of the player's house who died and was buried in the last `years` years? With `outlived`, the only conditions that bind the dead (see Roles & binding) |
 | `outlived` | `role`, `mark`(default `old_enemy_died`) | is `role` the one whose death is this year's news under the deed `mark` (the player's old enemy for `old_enemy_died`; an old friend for `old_friend_died`; one of the spouse's family for `in_law_died`)? Binds the dead, as `buried` does |
+| `parents` | `role`(default `self`), `op`, `value` | how many of the role's parents are alive (0, 1 or 2), compared: a foundling is one who has lost a parent |
 | `office` | `role`(default `self`), `office`, `present:bool` | does the role hold that office now? `sovereign` (the head of the house on the throne; in the Republic the head of the house that holds the chair, the capital), `head` (the head of their own house), `consul` (either chair), `magistrate` (any rung of the ladder), `office` (any office of the Reach), `commander` (commands a fleet), or an office id (`admiral`, `treasurer`, `speaker`, `consul_senior`, `consul_junior`) or a rung (`quaestor`, `aedile`, `praetor`). A role named for an office binds by it, so it is always whoever really holds it |
 | `ventures` | `role`(default `self`), `op`, `value` | how many ventures the role's house owns: a card that speaks of the house's ventures requires one |
 | `topRank` | `role`(default `self`), `present:bool` | does the role stand on the top rung of the ladder of their own service? A card whose answer is a step up is gated on `present: false`. Read in an event's `when` or a choice's `requires` (a role's own `when` is read without the career ladders) |
@@ -1019,7 +1020,7 @@ REFUSED    a {role.name} twice in a string · stress (say strain) · county outs
 TRACKS     military | stewardship | law                 (ladders + rung names in /content/careers)
 CLAMPS     disposition −100..100 · stress 0..100 · bondStrength 0..100 · legitimacy ≥0 · Credits may be negative
 FLAGS      background:<id> char flag (set at creation)       regency · dynasty_adopted world flags
-CONDITIONS all any not const worldFlag charFlag relationship bond skill trait rank track era turn age sex counter resource sphere title claim fleetStrength atWar warLead bloc eventFired inLine buried outlived
+CONDITIONS all any not const worldFlag charFlag relationship bond skill trait rank track era turn age sex counter resource sphere title claim fleetStrength atWar warLead bloc eventFired inLine buried outlived parents
 EVENT KEYS id tier weight repeatable roles when choices ambitions
 FLEETS     incursions · ships_raised · fleets_raised counters · incursion:<house> flags   (system-written, §19)
 WAR        battles · battles_won · battles_lost · conquests · wars_declared counters · battle_fought · conquest_made · holding_lost · at_war:<house> flags · suing_for_peace char flag

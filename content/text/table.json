@@ -132,7 +132,7 @@
     {
       "id": "one_who_stands_by_you",
       "title": "One Who Stands by You",
-      "body": "{speaker.Who} finds you alone one evening, which is rare enough in this house, and says what {speaker.he} came to say without much ceremony. Whatever comes, {speaker.he} is with you. {speaker.He} has thought about why, and it comes down to {speaker.gratitude}.",
+      "body": "{speaker.Who} finds you alone one evening, which is rare enough in this house, and says what {speaker.he} came to say without much ceremony. “Whatever comes,” {speaker.first} says, “I am with you. I have thought about why, so that you need not wonder.” It comes down to {speaker.gratitude}, and {speaker.he} goes before you can find an answer to it.",
       "choices": {
         "say_it_back": "Tell {speaker.first} that you are with {speaker.him} too, whatever comes.",
         "ask_them_to_carry_more": "Ask {speaker.first} to carry more of the house's weight.",
