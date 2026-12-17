@@ -398,7 +398,7 @@ public static class SchemeSystem
     /// were set to do says only this after it (the Circling Heir run: what they were after, said twice).</summary>
     public static string NearSays(World w, SchemeFound f)
     {
-        return !f.Worked ? "They were found before it was done." : f.Kind switch
+        return !f.Worked ? $"They were found {NotYetSays(f.Kind)}." : f.Kind switch
         {
             Secret when w.OfficeRecord.FirstOrDefault(d => d.Id == f.DeedId) is { } d && w.Char(d.CharacterId) is { } doer => Rumour(d)
                 ? $"It was done: they put it about that {NameOf(w, doer)} {Misdeed(d)}{(d.Done > 0 && d.Done != d.Turn ? $" in year {d.Done}" : "")}. Nothing bears it out, and it is on the record as a rumour, which a court weighs as one."
@@ -408,6 +408,18 @@ public static class SchemeSystem
             _ => "It was done before it was found."
         };
     }
+
+    /// <summary>How far agents found in time had got, as the work they were set to: "before they had dug anything up" (the Academy
+    /// playthrough of 2026-12-17: "found at the end of year 10, before it was done", with no "it" to be done).</summary>
+    public static string NotYetSays(string kind) => kind switch
+    {
+        Secret => "before they had dug anything up",
+        Discredit => "before the story was out",
+        Steal => "before anything was taken",
+        Spy => "before they were in place",
+        Befriend => "before anyone was won over",
+        _ => "before they had done anything",
+    };
 
     /// <summary>Why an answer cannot be given, or null (E-04).</summary>
     public static string? AnswerRefusal(World w, Character me, SchemeFound? f, string how, ActionPools pools)

@@ -223,7 +223,7 @@ public static class Questions
             list.Add(new Question
             {
                 Key = Scheme + ":" + f.Id, Kind = Scheme, Title = "Agents of " + oh.Name, Scene = "audience", Due = f.Turn + 1,
-                Body = AgentsSay(w, me, house, owner, f) + $" {owner.Name} of {oh.Name} set agents to {SchemeSystem.Doing(f.Kind, f.TargetId == me.Id ? "you" : w.Char(f.TargetId) is { } t ? SchemeSystem.NameOf(w, t) : "your house", f.TargetId == me.Id)}. " + (f.Worked ? $"They were found {FoundSays(w, f.Turn)}. {SchemeSystem.NearSays(w, f)}" : $"They were found {FoundSays(w, f.Turn)}, before it was done."),
+                Body = AgentsSay(w, me, house, owner, f) + $" {owner.Name} of {oh.Name} set agents to {SchemeSystem.Doing(f.Kind, f.TargetId == me.Id ? "you" : w.Char(f.TargetId) is { } t ? SchemeSystem.NameOf(w, t) : "your house", f.TargetId == me.Id)}. " + (f.Worked ? $"They were found {FoundSays(w, f.Turn)}. {SchemeSystem.NearSays(w, f)}" : $"They were found {FoundSays(w, f.Turn)}, {SchemeSystem.NotYetSays(f.Kind)}."),
                 Facts = $"{owner.Name}{(Ties.Closest(w, me, owner) is { Length: > 0 } ot ? ", " + ot + "," : "")} thinks {Counted.Figure(Opinion.Of(w, owner, me))} of you.",
                 Lapse = $"Left unanswered by the end of {YearSays(f.Turn + 1, w.Turn)}, it is let lie, and nothing more is said of it.",
                 Cast = Roles(("schemer", owner.Id)), Go = "person:" + owner.Id, GoSays = "See " + owner.Name,

@@ -447,11 +447,14 @@ public class R3SenateCourtsTests
         var q = Assert.Single(Questions.Of(g.Tc, Content), x => x.Key == Questions.Scheme + ":" + f.Id);
         Assert.Contains("set agents to steal from your house. They were found in year", q.Body);
         Assert.Equal($"at the end of year {w.Turn - 1}", Questions.FoundSays(w, w.Turn - 1));   // read the year after, found as the year ended (the New Man run)
-        Assert.DoesNotContain("They meant to take", q.Body);   // what they were after is said once, in the sentence that names them (the Circling Heir run) Assert.DoesNotContain("house of you", q.Body);   // was "steal from the house of you"
+        Assert.DoesNotContain("They meant to take", q.Body);   // what they were after is said once, in the sentence that names them (the Circling Heir run)
+        Assert.DoesNotContain("house of you", q.Body);   // was "steal from the house of you"
+        Assert.EndsWith(", before anything was taken.", q.Body);   // was "before it was done", with no "it" to be done (the Academy playthrough)
         var expose = q.Answers.Single(a => a.Id == SchemeSystem.Expose);
         Assert.Contains(expose.Items, i => i.Words == $"{oh.Name}'s legitimacy −{SchemeSystem.ExposeLegitimacy}");   // was "−3 legitimacy", read as the player's own
         Assert.Contains(expose.Items, i => i.Kind == "regard" && i.PersonId == owner.Id || i.Words.Contains(owner.Name));
         var secret = new SchemeFound { Id = "found_r3b", OwnerId = owner.Id, OwnerHouseId = oh.Id, TargetId = g.Me.Id, Kind = SchemeSystem.Secret, Turn = w.Turn };
+        Assert.EndsWith("They were found before they had dug anything up.", SchemeSystem.AfterSays(w, secret));
         Assert.Contains("and it was you they dug into", SchemeSystem.AfterSays(w, secret)); Assert.DoesNotContain("you was", SchemeSystem.AfterSays(w, secret));   // was "you was"
     }
 
