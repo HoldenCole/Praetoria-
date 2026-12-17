@@ -35,7 +35,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} kept signing the house's small orders {self.himself}, every one. It takes an hour a day. Nobody in the Reach can say the house hides behind its engines."
+              "text": "{self.name} kept signing the house's small orders {self.himself}, every one. It took an hour a day. Nobody in the Reach can say the house hides behind its engines."
             }
           ]
         },

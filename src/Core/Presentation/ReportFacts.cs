@@ -199,6 +199,11 @@ public static class ReportFacts
             // playthrough, 2026-12-16: "The host of the Vashti Khanates: The Host of the Vashti Khanates is through the march")
             string? sailed = Said(t => t.Contains(" is through the march and bound for ", StringComparison.Ordinal) && hosts.Any(x => t.StartsWith(x, StringComparison.Ordinal)))
                 ?? Said(t => t.StartsWith($"{d.Name} invades the Reach", StringComparison.Ordinal));
+            // a second host and its course in one sentence, not "Another host ... is through the march, the second in 4 years. The Host of
+            // the Vashti Khanates is through the march and bound for the Anvil" (the Imperial Court playthrough of 2026-12-17)
+            const string bound = " is through the march and bound for ";
+            if (again.Length > 0 && sailed != null && sailed.IndexOf(bound, StringComparison.Ordinal) is int at and > 0)
+                return again.TrimEnd(' ', '.') + ", and bound for " + sailed[(at + bound.Length)..];
             return again + (sailed == null ? $"The host of {Counted.Mid(d.Name)} is bound for a world of the Reach."
                 : sailed.Contains(Counted.Bare(d.Name), StringComparison.Ordinal) ? sailed : $"The host of {Counted.Mid(d.Name)}: {sailed}");
         }
