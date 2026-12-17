@@ -120,6 +120,19 @@ public class R1BattlesDTests
         Assert.Equal("and you lost 2 hulls and they 3", FleetSystem.RoundLost("you", 2, "they", 3));
     }
 
+    [Fact]
+    public void An_act_against_nature_is_said_in_a_sentence_not_by_its_id()
+    {
+        var w = TestContent.ThreeCadetWorld(); var c = w.Protagonist!; c.NatureTraits.Clear(); c.NatureTraits.Add("Proud"); c.Stress = 0;
+        var table = new FrictionTable(new() { ["battle_lost"] = new() { ["Proud"] = 8 } });
+        int got = table.Apply(w, c, "battle_lost");
+        Assert.True(got > 0);
+        // was "bears the weight of it (battle lost: +8 strain)" (the Academy playthrough of 2026-12-17)
+        Assert.Contains(w.History, h => h.Text == $"The battle lost weighs on {c.Name}: +{got} strain.");
+        Assert.DoesNotContain(w.History, h => h.Text.Contains("_") || h.Text.Contains("(battle"));
+        Assert.Equal($"{c.Name} declared the war against {Pronoun.His(c)} own nature, and feels it: +3 strain.", FrictionTable.Says(c, "declare_war", 3));
+    }
+
     // ---------------- D-05: a withdrawal with nothing lost ----------------
 
     [Fact]

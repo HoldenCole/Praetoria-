@@ -21,7 +21,27 @@ public sealed class FrictionTable
         delta = AttributeSystem.Strain(c, delta);   // Resolve (docs/CHARACTER.md, "Mind and body")
         if (delta == 0) return 0;
         c.Stress = Math.Clamp(c.Stress + delta, 0, 100);
-        if (delta > 0) w.Log($"{c.Name} bears the weight of it ({act.Replace('_', ' ')}: +{delta} strain).");
+        if (delta > 0) w.Log(Says(c, act, delta));
         return delta;
+    }
+
+    /// <summary>The act in a sentence of the chronicle, not its id ("bears the weight of it (battle lost: +8 strain)"): what it was and
+    /// what it cost, against the nature of the one who did it.</summary>
+    public static string Says(Character c, string act, int delta)
+    {
+        string n = c.Name, his = Pronoun.His(c), cost = $": +{delta} strain.";
+        return act switch
+        {
+            "declare_war" => $"{n} declared the war against {his} own nature, and feels it" + cost,
+            "battle_lost" => $"The battle lost weighs on {n}" + cost,
+            "battle_won" => $"Even the battle won weighs on {n}, who takes no joy in it" + cost,
+            "conquest" => $"The world taken weighs on {n}, against {his} nature" + cost,
+            "holding_lost" => $"The world lost weighs on {n}" + cost,
+            "sue_for_peace" => $"Suing for peace goes hard with {n}" + cost,
+            "refuse_peace" => $"The peace refused weighs on {n}, against {his} nature" + cost,
+            "plunder" => $"The plunder sits ill with {n}" + cost,
+            "assassination" => $"The knife in the dark sits ill with {n}" + cost,
+            _ => $"{n} bears the weight of it" + cost,
+        };
     }
 }
