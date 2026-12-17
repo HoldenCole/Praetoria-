@@ -43,7 +43,7 @@
     {
       "id": "the_emperors_commission",
       "title": "The {sovereign.monarch}'s Commission",
-      "body": "A letter under {sovereign.name}'s own seal, brought by a page who has been told to wait for the answer: the throne has watched your service, and offers you {fact:court_place|a place at court}. It is the step your aim has climbed toward, and it will be given in the great hall, with the whole court there to see it given. {fact:court_next|There is no place above it but the throne}. “The {sovereign.monarch} does not like to be kept waiting,” the page says, “and likes very much to be thanked.”",
+      "body": "{fact:court_bearer|A letter under the throne's own seal, brought by a page who has been told to wait for the answer}: the throne has watched your service, and offers you {fact:court_place|a place at court}. It is the step your aim has climbed toward, and it will be given in the great hall, with the whole court there to see it given. {fact:court_next|There is no place above it but the throne}. {fact:court_wait|“The throne does not like to be kept waiting,” the page says, “and likes very much to be thanked.”}",
       "choices": {
         "take_the_place": "Take the place, and kneel for it before the court.",
         "decline_with_thanks": "Decline it with thanks: not yet, and not this way."

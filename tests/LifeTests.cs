@@ -1,5 +1,6 @@
 using Praetoria.Core.Commands;
 using Praetoria.Core.Data;
+using Praetoria.Core.Events;
 using Praetoria.Core.State;
 using Praetoria.Core.Systems;
 using Xunit;
@@ -87,6 +88,13 @@ public class LifeTests
         var third = w.LivingCharacters().First(c => c.HouseId != me.HouseId && c.Age is >= 20 and <= 40 && c.Id != friend.Id && c.Id != enemy.Id);
         w.Relationship(third.Id, me.Id).Disposition = 60; w.Turn++; LifeSystem.Tick(w, Content); Assert.Contains(third.Id, me.Life.Friends.Keys);
         w.Relationship(third.Id, me.Id).Disposition = 0; w.Turn++; LifeSystem.Tick(w, Content); Assert.DoesNotContain(third.Id, me.Life.Friends.Keys);
+        // the spouse of another house is the spouse, never an old friend (the Institute playthrough of 2026-12-17)
+        w.Relationship(third.Id, me.Id).Disposition = 60; w.Turn++; LifeSystem.Tick(w, Content); Assert.Contains(third.Id, me.Life.Friends.Keys);
+        foreach (var m0 in w.Marriages.Where(m => m.Has(me.Id) || m.Has(third.Id)).ToList()) w.Marriages.Remove(m0);
+        foreach (var r in w.Relationships.Where(r => r.Bond == BondType.Marriage && (r.FromId == me.Id || r.ToId == me.Id || r.FromId == third.Id || r.ToId == third.Id))) r.Bond = BondType.None;
+        CourtshipSystem.Wed(w, me, third, CourtshipSystem.Arranged, log: false);
+        w.Relationship(third.Id, me.Id).Disposition = 60; w.Turn++; LifeSystem.Tick(w, Content); Assert.DoesNotContain(third.Id, me.Life.Friends.Keys);
+        Assert.Contains(Content.Event("the_senates_act_falls_on_a_friend")!.Roles.Single(r => r.Name == "friend").Constraints, c => c is BondCondition { Bond: BondType.Marriage, Present: false });
     }
 
     [Fact]

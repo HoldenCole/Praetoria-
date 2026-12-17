@@ -352,9 +352,13 @@ public static class LifeSystem
         p.Life ??= new Life();
         // ties that last: who has thought well, or ill, of the head for years. Only the grown are entered on the record by what they think;
         // one under age already on it (an enmity handed down to a child who leads another house, docs/LIFE.md) is let go by the same rule
+        // the spouse is the spouse, not an old friend, though of another house (the Institute playthrough of 2026-12-17: the Empress the head
+        // had married was "your friend" on a card)
+        string spouseId = DynastySystem.Spouse(w, p)?.Id ?? "";
         foreach (var o in w.LivingCharacters().Where(o => o.Id != p.Id && (o.Age >= Adult || p.Life.Friends.ContainsKey(o.Id) || p.Life.Enemies.ContainsKey(o.Id))).OrderBy(o => o.Id, StringComparer.Ordinal))
         {
-            int d = w.GetRelationship(o.Id, p.Id)?.Disposition ?? 0; bool kin = o.HouseId == p.HouseId;
+            int d = w.GetRelationship(o.Id, p.Id)?.Disposition ?? 0; bool kin = o.HouseId == p.HouseId || o.Id == spouseId;
+            if (o.Id == spouseId) p.Life.Friends.Remove(o.Id);
             if (o.Age < Adult) { if (d < FriendAt - 15) p.Life.Friends.Remove(o.Id); if (d > EnemyAt + 15) p.Life.Enemies.Remove(o.Id); }
             else if (d >= FriendAt && !kin) { p.Life.Friends.TryAdd(o.Id, w.Turn); p.Life.Enemies.Remove(o.Id); }
             else if (d <= EnemyAt) { p.Life.Enemies.TryAdd(o.Id, w.Turn); p.Life.Friends.Remove(o.Id); }

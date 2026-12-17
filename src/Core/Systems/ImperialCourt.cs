@@ -169,17 +169,21 @@ public static class ImperialCourt
         foreach (var f in ReportFlags) w.WorldFlags.Remove(f);
         foreach (var c in w.Characters.Values) foreach (var m in Marks) c.Flags.Remove(m);
         if (!AtCourt(w, out var me, out var monarch)) return null;
+        // the monarch's own consort is not called to an audience with the monarch, whispered against to the monarch, nor shown the court's
+        // lists; the commission still comes, from the monarch's own hand (the Institute playthrough of 2026-12-17: "the doors of the throne
+        // room open on Livia Aurelian... Cassian Thorne, her consort, stands at her shoulder", to Cassian Thorne)
+        bool wed = DynastySystem.Spouse(w, monarch)?.Id == me.Id;
         int regard = Regard(w, me); string? raise = null;
         Said.Keep(w, "court_consort", DynastySystem.Spouse(w, monarch) is { } consort ? $"{consort.Name}, {Pronoun.His(monarch)} consort, stands at {Pronoun.His(monarch)} shoulder" : $"{Pronoun.HeCap(monarch)} sits alone: there is no consort on the dais");
         Said.Keep(w, "court_regard", $"{Pronoun.HeCap(monarch)} {Pronoun.Verb(monarch, "think", "thinks")} {Counted.Signed(regard)} of you");
-        if (OnTheList(w, me) is { } listed)
+        if (!wed && OnTheList(w, me) is { } listed)
         {
             listed.who.Flags.Add(FugitiveChar); raise = ListFlag;
             Said.Keep(w, "court_tie", listed.tie);
             Said.Keep(w, "court_list", ListSays(w, listed.who.HouseId));
             w.WorldCounters[ListedKey(listed.who.HouseId, me.Id)] = w.Turn;
         }
-        else if (regard > AudienceAt && !w.WorldCounters.ContainsKey(AudienceKey(me.Id, monarch.Id))) raise = AudienceFlag;
+        else if (!wed && regard > AudienceAt && !w.WorldCounters.ContainsKey(AudienceKey(me.Id, monarch.Id))) raise = AudienceFlag;
         else if (Next(w, me) is { } next && regard >= next.Regard && (!w.WorldCounters.TryGetValue(OfferedKey(me.Id), out int offered) || w.Turn - offered >= OfferAgainYears))
         {
             raise = CommissionFlag;
@@ -189,8 +193,13 @@ public static class ImperialCourt
             Said.Keep(w, "court_offer", place switch { 2 => "the office of " + PlaceName(w, me, place), 4 => "the first place on the council", _ => PlaceName(w, me, place) });   // what was offered, as a thing one declines (round 3: "offers you Lord Chief Justice")
             Said.Keep(w, "court_rose", place == 1 ? "rose with " + PlaceName(w, me, place) : "rose " + PlaceName(w, me, place));
             Said.Keep(w, "court_next", place < Ladder.Length ? $"The next place, {PlaceName(w, me, place + 1)}, is given at a regard of {Ladder[place].Regard}" : "There is no place above it but the throne");
+            string first = monarch.Name.Split(' ')[0];
+            Said.Keep(w, Said.CourtBearer, wed ? $"A letter under {monarch.Name}'s own seal, which {first} lays beside your plate at breakfast {Pronoun.Himself(monarch)}"
+                : $"A letter under {monarch.Name}'s own seal, brought by a page who has been told to wait for the answer");
+            Said.Keep(w, Said.CourtWait, wed ? $"“I could simply give it to you,” {first} says. “I would rather the court saw you take it.”"
+                : $"“The {Pronoun.Monarch(monarch)} does not like to be kept waiting,” the page says, “and likes very much to be thanked.”");
         }
-        else if (w.Counter(TalesKey(me.Id)) < TalesALife && (!w.WorldCounters.TryGetValue(TaleKey(me.Id), out int last) || w.Turn - last >= TaleEvery) && Tale(w, me, monarch, regard) is { } tale)
+        else if (!wed && w.Counter(TalesKey(me.Id)) < TalesALife && (!w.WorldCounters.TryGetValue(TaleKey(me.Id), out int last) || w.Turn - last >= TaleEvery) && Tale(w, me, monarch, regard) is { } tale)
         {
             raise = tale;
             w.WorldCounters[TaleKey(me.Id)] = w.Turn;

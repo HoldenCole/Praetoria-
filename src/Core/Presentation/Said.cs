@@ -40,13 +40,15 @@ public static class Said
     public const string CourtConsort = "court_consort", CourtRegard = "court_regard", CourtPlace = "court_place", CourtNext = "court_next",
         CourtRival = "court_rival", CourtList = "court_list", CourtTie = "court_tie",
         // round 3: the place risen to, for the chronicle ("rose to be first of the council"), and the place offered as a thing one declines ("the office of Lord Chief Justice")
-        CourtRose = "court_rose", CourtOffer = "court_offer";
+        CourtRose = "court_rose", CourtOffer = "court_offer",
+        // who brings the commission and what is said with it: a page with the throne's letter, or, to the monarch's own consort, the monarch
+        CourtBearer = "court_bearer", CourtWait = "court_wait";
 
     /// <summary>Every key a report may name: the kept and the live. The content validator reads it.</summary>
     public static readonly HashSet<string> Keys = new(StringComparer.Ordinal)
         { ChargeProved, ChargeProvedWho, ChargeProvedHouse, KinMade, Wants, WhipMotion, Corner, CornerUse, Skimmer, Crash, SeatedFriend, WhoFears, HullsLeft, Skimmed, DamagesPaid,
           Tie, ChargeSmall, ChargeGrave, Besieged, Steward, FallenHouse, ActFell, EnemyDead, VentureHow, CrashOurs, CourtPleader, CededWorld, OurWorld,
-          CourtConsort, CourtRegard, CourtPlace, CourtNext, CourtRival, CourtList, CourtTie, CourtRose, CourtOffer, MournedKin,
+          CourtConsort, CourtRegard, CourtPlace, CourtNext, CourtRival, CourtList, CourtTie, CourtRose, CourtOffer, CourtBearer, CourtWait, MournedKin,
           HullStruck, AppealStruck, AppealRepaid, VentureWoundUp, VentureRest, Jilted, Capital, GreatWarSide, EnvoyCan };
 
     /// <summary>The charges a magistrate hears, small and grave (B-10: "it never says what he is accused of"), one chosen for the accused by a

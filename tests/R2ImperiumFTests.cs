@@ -300,6 +300,32 @@ public class R2ImperiumFTests
         Assert.DoesNotContain("has ever heard your name", card.Why);
     }
 
+    [Fact]
+    public void F06_TheHeirYouMarried_TakesTheThrone_AndTheCardIsTheConsorts_WithNoAudienceToAsk()
+    {
+        // the Institute playthrough of 2026-12-17: the player married the Emperor's heir; the reign's card had her "not yet made up her mind"
+        // about her own husband, and the next year opened the throne room on "Cassian Thorne, her consort, stands at her shoulder", to him
+        var (tc, w, me, _) = Court();
+        var old = Monarch(w); var heir = DynastySystem.FindHeir(w, old)!;
+        foreach (var m0 in w.Marriages.Where(m => m.Has(me.Id) || m.Has(heir.Id)).ToList()) foreach (var id in new[] { m0.A, m0.B }) if (id != me.Id && id != heir.Id && w.Char(id) is { } sp) sp.Alive = false;
+        w.Marriages.RemoveAll(m => m.Has(me.Id) || m.Has(heir.Id));
+        CourtshipSystem.Wed(w, me, heir, CourtshipSystem.Arranged, log: false);
+        tc.EndTurn(); tc.BeginTurn();
+        DynastySystem.Die(w, old.Id, "of age");
+        tc.EndTurn(); tc.BeginTurn();
+        Assert.Equal(heir.Id, Monarch(w).Id);
+        var card = Assert.Single(YearMoments.For(w, Content), x => x.Kind == YearMoments.Reign);
+        Assert.Contains("with you as her consort", card.Text); Assert.DoesNotContain($"with {me.Name}", card.Text);
+        Assert.Equal("Stand at her shoulder", card.Button);
+        Assert.Single(card.Around, f => f.Id == me.Id); Assert.Contains("consort", card.Around.Single(f => f.Id == me.Id).Says);
+        Assert.Contains("is your wife, and the throne is hers now", card.Why); Assert.DoesNotContain("made up", card.Why);
+        Plain(card.Text); Plain(card.Why);
+        // and no audience with one's own wife, however well she thinks of you: the commission comes from her own hand
+        RegardBook.Set(w, heir.Id, me.Id, 40, RegardBook.Court);
+        Assert.Equal(ImperialCourt.CommissionFlag, ImperialCourt.Check(w));
+        Assert.Contains("lays beside your plate at breakfast herself", w.Facts[Said.CourtBearer]); Assert.DoesNotContain("page", w.Facts[Said.CourtWait]);
+    }
+
     // ---------------- F-07: a judge may argue the levy ----------------
 
     [Fact]

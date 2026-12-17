@@ -1162,6 +1162,14 @@
               "value": true
             },
             {
+              "//": "never the head's own spouse, though the spouse leads a house that voted against it",
+              "type": "bond",
+              "from": "self",
+              "to": "friend",
+              "bond": "marriage",
+              "present": false
+            },
+            {
               "type": "relationship",
               "from": "friend",
               "to": "self",
