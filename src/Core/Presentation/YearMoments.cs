@@ -168,9 +168,12 @@ public static partial class YearMoments
             var next = DynastySystem.FindHeir(w, head);
             // the years of a marriage are known: one the world opened with is dated from before their children (CourtshipSystem.WedBefore);
             // a save from before that dated it the year the world opened (0), and it is not counted from there
-            var marriage = w.Marriages.FirstOrDefault(m => m.Has(c.Id) && m.Has(head.Id) && m.Since != 0);
+            // the record of a marriage goes with the death, as the year turns, and the year it was made is kept (the Old Lion playthrough
+            // of 2026-12-17, where the card fell through to the graveside's last line, and the funeral's report said it again)
+            int wed = w.Marriages.FirstOrDefault(m => m.Has(c.Id) && m.Has(head.Id) && m.Since != 0)?.Since
+                ?? w.Counter(CourtshipSystem.WedSinceKey(c.Id));
             string more = d.Heir ? (next != null ? $" {Cap(He(c))} was your heir, and {next.Name} is now." : $" {Cap(He(c))} was your heir, and nobody stands after {Him(c)}.")
-                : spouse && marriage != null ? (year - marriage.Since > 0 ? $" You were married {Counted.Years(year - marriage.Since)}." : " You were married this year.")
+                : spouse && wed != 0 ? (year - wed > 0 ? $" You were married {Counted.Years(year - wed)}." : " You were married this year.")
                 : elder ? $" {Cap(He(c))} was head of the house before you."
                 : w.Funerals.LastOrDefault(f => f.PersonId == c.Id)?.Lines.LastOrDefault() is { Length: > 0 } last ? " " + last : "";
             more += KnifeSays(w, c, year);   // a death by a knife says whose it was, or that nothing is proven

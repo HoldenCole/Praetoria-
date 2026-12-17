@@ -203,8 +203,9 @@ public static class LifeSystem
         int headed = l?.Deeds.Where(d => d.Kind == "head").Select(d => w.Turn - d.Turn).DefaultIfEmpty(-1).Max() ?? -1;
         lines.Add($"{c.Name}{(epithet.Length > 0 ? $", called {epithet}," : "")} is dead at {c.Age}{(headed > 0 ? $", head of {house?.Name} for {headed} year{(headed == 1 ? "" : "s")}" : "")}.");
         if (l != null)
-            foreach (var d in OneLinePerStep(l.Deeds.Where(d => d.Kind != "head")).OrderByDescending(d => Weight(d.Kind)).ThenBy(d => d.Turn).Take(3).OrderBy(d => d.Turn))
-                lines.Add($"At {d.Age}: {char.ToLowerInvariant(d.Text[0]) + d.Text[1..]}");
+            // deeds of the same age in one line ("At 61: sat as a judge. At 61: rose to Justice.", the Old Lion playthrough of 2026-12-17)
+            foreach (var at in OneLinePerStep(l.Deeds.Where(d => d.Kind != "head")).OrderByDescending(d => Weight(d.Kind)).ThenBy(d => d.Turn).Take(3).OrderBy(d => d.Turn).GroupBy(d => d.Age))
+                lines.Add($"At {at.Key}: {string.Join(", and ", at.Select(d => char.ToLowerInvariant(d.Text[0]) + d.Text[1..].TrimEnd('.')))}.");
         var spouse = DynastySystem.Spouse(w, c); var m = w.MarriageOf(c.Id);
         int children = w.Characters.Values.Count(k => k.Alive && (k.MotherId == c.Id || k.FatherId == c.Id || k.AdoptedById == c.Id));
         if (spouse != null && m != null) lines.Add(m.Warmth >= CourtshipSystem.WarmAt ? $"{spouse.Name} does not leave the grave until dark." : m.Estranged ? $"{spouse.Name} attends, and stands apart." : $"{spouse.Name} stands with the family.");

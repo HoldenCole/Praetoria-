@@ -1106,6 +1106,7 @@ public static class CourtshipSystem
             var survivor = a?.Alive == true && b?.Alive != true ? a : b?.Alive == true && a?.Alive != true ? b : null;
             if (survivor != null)
             {
+                if (survivor.Id == w.ProtagonistId && m.Since != 0) w.WorldCounters[WedSinceKey(survivor == a ? m.B : m.A)] = m.Since;   // the card of the death says how long it stood
                 survivor.Flags.Remove("wed"); survivor.Flags.Add(WidowedChar);
                 if (survivor.HouseId == w.Protagonist?.HouseId) w.WorldCounters[WidowedKey(survivor.Id)] = w.Turn;
                 if (survivor.Id == w.ProtagonistId) Mark(w, WidowedFlag);
@@ -1124,6 +1125,10 @@ public static class CourtshipSystem
 
     /// <summary>How long a marriage has stood, for a line about it: "since year 4", or, for one made before the first year, "for 23 years".</summary>
     public static string WedSays(World w, Marriage m) => m.Since > 0 ? $"since year {m.Since}" : w.Turn - m.Since > 0 ? $"for {Counted.Years(w.Turn - m.Since)}" : "since this year";
+
+    /// <summary>The year the head's marriage to one now dead was made, kept when its record goes with the death (the Old Lion playthrough of
+    /// 2026-12-17: the card of a wife's death could not say how long they were married, the record being gone by the time it was read).</summary>
+    public static string WedSinceKey(string deadId) => "wed_since:" + deadId;
 
     /// <summary>The year in which someone of the player's house was widowed, while it is still news: the widowing of the head is a report
     /// of the year (<see cref="WidowedFlag"/>), and it is the head's own, not the head before.</summary>
@@ -1147,7 +1152,7 @@ public static class CourtshipSystem
         var survivor = w.Char(m.Other(dead.Id)); if (survivor is not { Alive: true }) return;
         survivor.Flags.Remove("wed"); survivor.Flags.Add(WidowedChar);
         if (survivor.HouseId == w.Protagonist?.HouseId) w.WorldCounters[WidowedKey(survivor.Id)] = w.Turn;
-        if (survivor.Id == w.ProtagonistId) Mark(w, WidowedFlag);
+        if (survivor.Id == w.ProtagonistId) { Mark(w, WidowedFlag); if (m.Since != 0) w.WorldCounters[WedSinceKey(dead.Id)] = m.Since; }   // the card of the death says how long it stood
     }
 
     /// <summary>The seat has passed (docs/QOL_PLAYTEST.md, B5): the report of a widowing is the new head's only if it was the new head who

@@ -84,6 +84,19 @@ public class OldLionDeathsTests
     }
 
     [Fact]
+    public void Deeds_of_the_same_age_are_one_line_at_the_graveside()
+    {
+        var (w, _, me) = Start();
+        me.Life ??= new Life(); me.Life.Deeds.Clear();
+        me.Life.Deeds.Add(new Deed { Turn = 3, Age = 61, Kind = "office", Text = "Sat as a judge and ruled on the law." });
+        me.Life.Deeds.Add(new Deed { Turn = 3, Age = 61, Kind = "rank", Text = "Rose to Justice." });
+        var f = LifeSystem.Eulogy(w, me);
+        // was "At 61: sat as a judge and ruled on the law. At 61: rose to Justice." (the Old Lion playthrough of 2026-12-17)
+        var line = Assert.Single(f.Lines, l => l.StartsWith("At 61:", StringComparison.Ordinal));
+        Assert.Equal("At 61: sat as a judge and ruled on the law, and rose to Justice.", line);
+    }
+
+    [Fact]
     public void A_suit_begun_answers_the_leave_asked_to_court_and_one_asking_leave_does_not_court_another_meanwhile()
     {
         var (w, _, me) = Start();

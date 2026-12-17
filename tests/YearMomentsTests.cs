@@ -81,6 +81,13 @@ public class YearMomentsTests
         Assert.Equal("Your wife is dead", m.Title); Assert.Equal(YearMoments.SpouseDies, m.Weight);
         Assert.Equal("helene_castellan", m.Lead[0].Id); Assert.StartsWith("your wife · died at 61", m.Lead[0].Says);
         Assert.Equal("Mourn her", m.Button);
+        // how long the marriage stood, when its record has gone with the death as the year turned (the Old Lion playthrough of 2026-12-17:
+        // the card fell through to the graveside's last line, which the funeral's report said again)
+        Assert.Contains(" You were married ", m.Text);
+        CourtshipSystem.Sync(w, announce: true);
+        Assert.DoesNotContain(w.Marriages, x => x.Has("helene_castellan"));
+        var after = Assert.Single(YearMoments.For(w, Content), x => x.Kind == YearMoments.Death);
+        Assert.Equal(m.Text, after.Text);
         Assert.Contains(m.Around, f => f.Id == "corvin_castellan" && f.Says == "your son");
         // both deaths are lines of the year in brief, the wife's graver than the grandson's
         var brief = YearInBrief.For(w, Content);

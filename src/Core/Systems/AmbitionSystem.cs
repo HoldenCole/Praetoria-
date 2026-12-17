@@ -335,7 +335,7 @@ public sealed class AmbitionSystem
             case Word:
                 ctx.PoolsOf(head.Id).Spend(new Dictionary<string, int> { [Pool.Influence] = WordInfluence });
                 who.CareerRank = Math.Min(who.CareerRank + 1, _careers.ById(who.CareerTrack)?.MaxRank ?? who.CareerRank + 1);
-                w.Log($"{head.Name} speaks for {who.Name}, who is {_careers.RankName(who.CareerTrack, who.CareerRank, w.Era) ?? "promoted"} now."); break;
+                w.Log($"{head.Name} spoke for {who.Name}, who is {_careers.RankName(who.CareerTrack, who.CareerRank, w.Era) ?? "promoted"} now."); break;
             case Heir:
                 NameHeir(w, head, who); break;
             case Season:
