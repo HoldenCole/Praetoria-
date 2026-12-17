@@ -371,8 +371,9 @@ public static class MomentWords
             "You will not be at the funeral. Nobody expects you to be.",
             "The quarrel ends at the graveside, or it passes to the heirs.",
             "Nobody in the Reach will say you are glad. Some will think it.",
-            "An enemy of years, and now a name in someone else's family roll.",
-            "Out of habit, you still look for the name in the dispatches.",
+            // said of an enemy of one year as of twenty (the Imperial Court playthrough: "An enemy of years" of a quarrel two years old)
+            "An enemy, and now a name in someone else's family roll.",
+            "For a while yet you will look for the name in the dispatches.",
             "You find you have nothing to say about it, and say nothing.",
         },
         [YearMoments.Reign] = new[]   // the new reign (round 2, F-06)
