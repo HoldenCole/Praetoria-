@@ -247,7 +247,9 @@ public static partial class LadderSystem
         int asked = TermsAsked(b), half = Payable(wrong, asked);
         if (wrong != null && right != null) { wrong.Treasury.Credits -= half; right.Treasury.Credits += half; }
         b.Choice = SettledOut; b.WinnerId = b.RightId; Shift(w, other, house, 4, RegardBook.Suit);
-        w.Log($"{house.Name} and {other?.Name} come to terms over {MatterOf(b)} before it is heard, at {HalfWord(StakeOf(b))} of the {Money.Credits(StakeOf(b))} that turned on it. {wrong?.Name} pays {PaidOf(half, asked)}, and the suit is withdrawn.");
+        // "before it is heard" with the suit, not after a matter that ends in a clause of its own (the Fallen House playthrough, 2026-12-17:
+        // "over a prize a fleet took, which both claim before it is heard")
+        w.Log($"{house.Name} and {other?.Name} come to terms before the suit is heard, over {MatterOf(b)}, at {HalfWord(StakeOf(b))} of the {Money.Credits(StakeOf(b))} that turned on it. {wrong?.Name} pays {PaidOf(half, asked)}, and the suit is withdrawn.");
         Judged(w, "", b.RightId, wrong?.Id ?? "", half, b, HousesTermsHow, set: asked);
     }
 

@@ -457,6 +457,9 @@ public class R3SenateCourtsTests
         }
         Assert.Equal(3, dealt.Count);   // years 0, 3 and 6 of the seven, not all seven
         Assert.All(dealt.Zip(dealt.Skip(1)), p => Assert.True(p.Second - p.First >= RegardDeeds.NeedleGap));
+        // and one who has just sent the head a gift to mend it does not slight the head the same year (the Fallen House playthrough)
+        w.Turn += RegardDeeds.VisitSpan; RegardDeeds.Sweep(w); npc.Flags.Add(WealthSystem.MendChar);
+        Assert.NotEqual("needle " + g.Me.Id, (choose.Invoke(null, new object[] { npc, w }) as NeedleRivalCommand)?.Describe());
     }
 
     [Fact]

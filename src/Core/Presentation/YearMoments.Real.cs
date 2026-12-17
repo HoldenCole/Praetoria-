@@ -178,7 +178,7 @@ public static partial class YearMoments
                 house.Id, YearInBrief.Senate, vote == 0 ? "info" : m.Passed == vote > 0 ? "good" : "warn",
                 count[..^1] + (vote > 0 ? "; your house voted for it." : vote < 0 ? "; your house voted against it." : "."), "senate:chamber")
             {
-                Why = GreatVoteWhy(w, m, house, vote, spoke, side) + (target != null && Callbacks.Vote(w, head, target, vote) is { Length: > 0 } tie ? " " + tie : ""),
+                Why = GreatVoteWhy(w, m, house, vote, spoke, side, rank) + (target != null && Callbacks.Vote(w, head, target, vote) is { Length: > 0 } tie ? " " + tie : ""),
                 CloseFrom = m.Passed ? MomentWords.GreatVoteCarried : MomentWords.GreatVoteHeld,
                 Figures = Figs(("for", m.ForWeight.ToString()), ("against", m.AgainstWeight.ToString())),
             });
@@ -188,8 +188,12 @@ public static partial class YearMoments
     /// <summary>The head's part in a vote on the first rung, in words: how the house voted and against whom, the margin, the speech in the
     /// head's own words and what it turned ("You voted against your own bench's leader, rose to speak against it, and the Republic held by
     /// 7 seats. “No house in this chamber is first,” you told the chamber. Your speech turned House Ishida.").</summary>
-    public static string GreatVoteWhy(World w, Motion m, House house, int vote, bool spoke, int side)
+    public static string GreatVoteWhy(World w, Motion m, House house, int vote, bool spoke, int side, string? rank = null)
     {
+        // what was asked comes first: the card shows these words and not the count (the Fallen House playthrough, 2026-12-17: "You voted for
+        // your own bench's leader, and the Republic held by 9 seats", and nothing to say what for)
+        string asked = rank == null ? "" : !w.IsImperium && Progression.Title.RankOf(m.TitleId) == AmbitionSystem.FirstCitizenRank
+            ? $"The Senate was asked to make {w.House(m.TargetId)?.Name ?? "a house"} {rank}. " : $"The Senate was asked to raise {w.House(m.TargetId)?.Name ?? "a house"} to {rank}. ";
         var bench = FactionSystem.Of(w, house.Id);
         string whose = bench != null && bench.LeaderHouseId == m.TargetId ? "your own bench's leader" : bench != null && bench.Members.Contains(m.TargetId) ? "a house of your own bench" : "";
         int margin = Math.Abs(m.ForWeight - m.AgainstWeight);
@@ -201,6 +205,7 @@ public static partial class YearMoments
             : republic ? $"the Republic held by {Counted.Seats(margin)}" : $"it was thrown out by {Counted.Seats(margin)}";
         string you = parts.Count == 0 ? "" : $"You {string.Join(", ", parts)}, and {outcome}.";
         if (you.Length == 0) you = Cap(outcome) + ".";
+        you = asked + you;
         if (spoke && side != 0) you += " " + Speeches.Quoted(Speeches.Words(w, m, house.Id, side), "you");
         if (Speeches.AtTheCount(w, m, house.Id) is { Length: > 0 } did) you += " " + did;
         return you;
@@ -259,7 +264,7 @@ public static partial class YearMoments
                 // convicted him twelve years ago")
                 // the deed with the one it was done to: "You prosecuted him in year 6.", never "You prosecuted in year 6.", and not said twice
                 Why = grudge.Length > 0 ? grudge   // said of the dead (DiedGrudge): "never forgot", "was the whip", "wanted"
-                    + (DeedTo(reason, foe) is { Length: > 0 } deed && !grudge.Contains(deed, StringComparison.Ordinal) ? $" {Cap(deed)}." : "")
+                    + (DeedTo(reason, foe) is { Length: > 0 } deed && !SaysDeed(grudge, reason) ? $" {Cap(deed)}." : "")
                     : reason.Length > 0 ? $"{foe.Name}, {reason}, was the worst enemy you had in the Reach." : $"{foe.Name} was the worst enemy you had in the Reach.",
                 Seq = DiedSeq(w, foe),
             });
@@ -273,6 +278,16 @@ public static partial class YearMoments
         if (!reason.StartsWith("whom you ", StringComparison.Ordinal)) return "";
         string rest = reason["whom you ".Length..]; int sp = rest.IndexOf(' ');
         return sp < 0 ? $"you {rest} {Pronoun.Him(to)}" : $"you {rest[..sp]} {Pronoun.Him(to)}{rest[sp..]}";
+    }
+
+    /// <summary>Whether a line already tells the deed of a "whom you" reason, by its verb and its year, whatever name or pronoun it uses
+    /// (the Fallen House playthrough, 2026-12-17: "You slighted Octavia Lucent in year 10. You slighted her in year 10.").</summary>
+    public static bool SaysDeed(string line, string reason)
+    {
+        if (!reason.StartsWith("whom you ", StringComparison.Ordinal)) return false;
+        string rest = reason["whom you ".Length..]; int sp = rest.IndexOf(' ');
+        string verb = sp < 0 ? rest : rest[..sp], tail = sp < 0 ? "" : rest[sp..];
+        return line.Contains(verb, StringComparison.OrdinalIgnoreCase) && (tail.Length == 0 || line.Contains(tail, StringComparison.Ordinal));
     }
 
     /// <summary>Called as anyone dies (LifeSystem.Died): if they were the head's chief enemy, the one living who thought worst of the head

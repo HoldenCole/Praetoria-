@@ -1201,6 +1201,10 @@ public sealed partial class FleetSystem
     /// march on the capital ends its wars in its own words).</summary>
     public void MakePeace(World w, string a, string b, bool terms, string how) { _how = how; try { MakePeace(w, a, b, terms); } finally { _how = ""; } }
     private string _how = "";
+    /// <summary>End a war whose peace the caller tells in its own line ("House Harrow takes the peace for tribute. A truce binds..."): the
+    /// chronicle does not say "make peace" as well (the Fallen House playthrough, 2026-12-17: the one peace told three ways).</summary>
+    public void MakePeaceTold(World w, string a, string b, bool terms) { _told = true; try { MakePeace(w, a, b, terms); } finally { _told = false; } }
+    private bool _told;
 
     /// <summary>End a war. With <paramref name="terms"/>, the house behind by <see cref="CessionLead"/> or more cedes its least peopled
     /// world (never the capital) to the winner: wars have prizes (GAP §7).</summary>
@@ -1229,7 +1233,7 @@ public sealed partial class FleetSystem
         foreach (var c in w.Characters.Values.Where(c => war.Involves(c.HouseId))) { c.Flags.Remove(SuingForPeaceFlag); c.Flags.Remove(OfferingTermsFlag); }
         RefreshWarFlags(w);
         RefreshSiegeFlag(w);
-        w.Log($"{w.House(a)?.Name ?? a} and {w.House(b)?.Name ?? b} make peace.");
+        if (!_told) w.Log($"{w.House(a)?.Name ?? a} and {w.House(b)?.Name ?? b} make peace.");
         if (w.Protagonist?.HouseId is { } mine && war.Involves(mine)) { w.WorldFlags.Add(OurPeaceFlag); w.WorldCounters["mark:" + OurPeaceFlag] = w.Turn; }   // news for the year, for the reports of the peace (docs/events/war.md)
         FreeCompanySystem.Released(w);   // a free company hired for the war leaves at its peace, as the hire box says (round 1, J-11)
         WarLedger.Finish(w, war, _how.Length > 0 ? _how : "peace was made");

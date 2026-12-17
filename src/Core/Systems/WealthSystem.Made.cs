@@ -251,7 +251,10 @@ public static partial class WealthSystem
             var head = Economy.HeadOf(w, a); if (head?.Alive != true || Hash($"{a.Id}:{w.Turn}:mend") / 7 % MendOneIn != 0) continue;
             // whoever they think worst of, of those they could still make it up with
             var to = w.Houses.Values.Where(b => b.Id != a.Id && !World.Outsider(b.Id) && !w.AtWar(a.Id, b.Id)).Select(b => Economy.HeadOf(w, b)).Where(c => c is { Alive: true }).Select(c => (c: c!, r: w.GetRelationship(head.Id, c!.Id)?.Disposition ?? 0))
-                .Where(x => x.r >= MendFrom && x.r <= MendTo).OrderBy(x => x.r).ThenBy(x => x.c.Id, StringComparer.Ordinal).Select(x => x.c).FirstOrDefault();
+                .Where(x => x.r >= MendFrom && x.r <= MendTo)
+                // not to one they slighted lately: a gift to end the ill feeling and a slight in the same year read as a jest (the Fallen
+                // House playthrough, 2026-12-17: Fenna Lyle's plate and her slight on one desk)
+                .Where(x => RegardDeeds.YearsSinceNeedled(w, head.Id, x.c.Id) >= RegardDeeds.NeedleGap).OrderBy(x => x.r).ThenBy(x => x.c.Id, StringComparer.Ordinal).Select(x => x.c).FirstOrDefault();
             if (to == null || w.Heirlooms.Any(h => h.Kind == Plate && h.FromHouseId == a.Id && h.OfHouseId == to.HouseId)) continue;
             if (Refuses(w, to, head, RefuseMendAt, mine)) continue;   // sent back unopened: the quarrel is worse for the asking
             a.Treasury.Credits -= PlateValue;

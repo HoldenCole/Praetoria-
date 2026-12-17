@@ -1213,7 +1213,9 @@ public sealed class NpcAi
             string patron = world.House(npc.HouseId)?.PatronId ?? "";
             // nor one's own parent, child, brother, sister or spouse, whatever house they are in now (round 4, the veteran, W35: "Pell
             // Castellan came to Ysolde Castellan's birthday dinner in mourning grey", a son to his mother)
-            var target = others.Where(c => (patron.Length == 0 || c.HouseId != patron) && !RegardDeeds.CloseKin(world, npc, c) && c.Id != throne?.Id).OrderBy(c => Disp(c.Id)).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
+            var target = others.Where(c => (patron.Length == 0 || c.HouseId != patron) && !RegardDeeds.CloseKin(world, npc, c) && c.Id != throne?.Id
+                && !(c.Id == world.ProtagonistId && npc.Flags.Contains(WealthSystem.MendChar)))   // nor the one they have just sent a gift to mend it
+                .OrderBy(c => Disp(c.Id)).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
             // one slighted enough this year is let be: the rest hold their tongues (NeedleRivalCommand.MostAYear); and a grudge keeps its
             // own time, not every year at the same door (RegardDeeds.NeedleGap)
             if (target != null && NeedleRivalCommand.SlightedThisYear(world, target.Id) < NeedleRivalCommand.MostAYear

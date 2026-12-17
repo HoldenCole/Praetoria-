@@ -110,7 +110,8 @@ public static class HousePeace
             if (lead > 0)
             {
                 var p = Payable(w, other, owed); string got = Paid(w, p);
-                terms.Add(new Term(Tribute, "", $"Peace for tribute ({Money.Show(owed)})", $"Each side keeps what it holds, and {them} owes {Money.Show(owed)} ({lead} ahead × {Money.Show(rules.TributePerScore)}). " + (p.unpaid == 0 ? $"It pays {got}." : got.Length > 0 ? $"It can pay {got}; the other {Money.Show(p.unpaid)} it does not have." : "Its treasury is empty: it has nothing to pay with. Ask a world instead, or fight on."),
+                terms.Add(new Term(Tribute, "", $"Peace for tribute ({Money.Show(owed)})", p.unpaid == 0 ? $"Each side keeps what it holds, and {them} pays {got} in tribute ({lead} ahead × {Money.Show(rules.TributePerScore)})."
+                    : $"Each side keeps what it holds, and {them} owes {Money.Show(owed)} ({lead} ahead × {Money.Show(rules.TributePerScore)}). " + (got.Length > 0 ? $"It can pay {got}; the other {Money.Show(p.unpaid)} it does not have." : "Its treasury is empty: it has nothing to pay with. Ask a world instead, or fight on."),
                     listens && got.Length > 0, !listens ? deaf : got.Length > 0 ? "" : them + " has nothing to pay with"));
             }
             var worlds = Cedable(w, other);
@@ -126,7 +127,9 @@ public static class HousePeace
         {
             var p = Payable(w, asker, owed); string got = Paid(w, p);
             terms.Add(new Term(White, "", "A white peace", "Each side keeps what it holds, and no tribute is paid.", suing, suing ? "" : $"{them} is ahead by {-lead}: it wants something for stopping"));
-            terms.Add(new Term(Tribute, "", $"Peace, paying tribute ({Money.Show(owed)})", $"Each side keeps what it holds, and you owe {Money.Show(owed)} ({-lead} behind × {Money.Show(rules.TributePerScore)})" + (p.unpaid == 0 ? $" and pay {got}." : got.Length > 0 ? $": you can pay {got}, and the other {Money.Show(p.unpaid)} is let go." : ": the treasury is empty, and it is let go."),
+            terms.Add(new Term(Tribute, "", $"Peace, paying tribute ({Money.Show(owed)})", // the sum said once (the Fallen House playthrough, 2026-12-17: "you owe 1,500 (5 behind × 300) and pay 1,500 credits")
+                p.unpaid == 0 ? $"Each side keeps what it holds, and you pay {got} in tribute ({-lead} behind × {Money.Show(rules.TributePerScore)})."
+                : $"Each side keeps what it holds, and you owe {Money.Show(owed)} in tribute ({-lead} behind × {Money.Show(rules.TributePerScore)})" + (got.Length > 0 ? $": you can pay {got}, and the other {Money.Show(p.unpaid)} is let go." : ": the treasury is empty, and it is let go."),
                 listens || weary, listens || weary ? "" : deafPrice));
             foreach (var h in Cedable(w, asker).OrderBy(h => h.Population).Take(4))
                 terms.Add(new Term(Cede, h.Id, "Peace, giving up " + h.Name, $"You give {h.Name} ({Presentation.Census.Say(Presentation.Census.Citizens(w, h))} citizens) to {them} and the war ends. A house that smells victory will still take a world to stop.", true, ""));
@@ -263,7 +266,7 @@ public static class HousePeace
         else if (kind == Cede && w.Holding(holdingId) is { } h && h.OwnerId == behind) fleets.CedeWorld(w, h, behind, ahead);
         string worldName = kind == Cede ? w.Holding(holdingId)?.Name ?? "a world" : "";
         war.Terms = kind; war.TermsBy = ahead;   // the terms are the side ahead's to set (round 2, H-16)
-        fleets.MakePeace(w, asker, other, terms: false);
+        fleets.MakePeaceTold(w, asker, other, terms: false);
         // the peace taken, said in a line, with the truce it makes (the economic player's E-log VI: "the house that had just declared war
         // took it without a word"; round 1, D-23)
         string taken = $"{w.House(other)?.Name ?? other} takes {(carrier != null ? $"the peace {carrier.Name} carried{(kind == Tribute ? ", for tribute" : "")}" : kind == White ? (lead > 0 ? "the peace, and that you asked nothing" : "the white peace") : kind == Tribute ? "the peace for tribute" : "the peace for " + worldName)}. A truce binds both houses until year {w.Turn + FleetSystem.TruceYears}.";

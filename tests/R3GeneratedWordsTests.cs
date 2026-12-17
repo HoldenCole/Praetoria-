@@ -203,7 +203,7 @@ public class R3GeneratedWordsTests
         var card = Assert.Single(YearMoments.For(w, Content), x => x.Key == "act:" + m.Id);
         Assert.Equal("The Republic holds", card.Title); Assert.Equal(YearMoments.GreatVote, card.Weight); Assert.True(card.Weight >= YearMoments.CardAt);
         Assert.Contains("thrown out 79 to 86", card.Text);
-        Assert.StartsWith("You voted against", card.Why); Assert.Contains("rose to speak against it", card.Why); Assert.Contains("held by 7 seats", card.Why);
+        Assert.StartsWith($"The Senate was asked to make {other.Name} ", card.Why); Assert.Contains(". You voted against", card.Why); Assert.Contains("rose to speak against it", card.Why); Assert.Contains("held by 7 seats", card.Why);
         Assert.Contains(Speeches.Quoted(words, "you"), card.Why);
         Plain(card.Why); Assert.NotEmpty(card.Close);
     }

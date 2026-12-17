@@ -359,7 +359,9 @@ public static class ChoiceStakes
                     return want == aw.Present ? (aw.Role is "self" or "" ? "only in a war" : $"the war with {foe} is over") : aw.Role is "self" or "" ? "not while at war" : $"not while your house is at war with {foe}";
                 }
             case PeaceTermCondition pc when ctx.Actor(Binding.Self) is { } me && ctx.Actor(pc.Role) is { } them && !ctx.World.AtWar(me.HouseId, them.HouseId): return "";   // said by the war's own condition
-            case PeaceTermCondition pc: { var t = pc.Terms(ctx).FirstOrDefault(); return !want ? "" : t == null ? (pc.Kind == Systems.HousePeace.Tribute ? $"tribute is asked by the side ahead in the war, and you are not ahead ({Systems.WarLedger.ScoreRule})" : "there is no such term to ask in this war") : t.Why.Length > 0 ? t.Why : "they will not take that term"; }
+            case PeaceTermCondition pc: { var t = pc.Terms(ctx).FirstOrDefault(); return !want ? "" : t == null ? (pc.Kind == Systems.HousePeace.Tribute ? $"tribute is asked by the side ahead in the war, and you are not ahead ({Systems.WarLedger.ScoreRule})" : pc.Kind == Systems.HousePeace.Cede && ctx.Actor(Binding.Self) is { } self && Systems.HousePeace.Cedable(ctx.World, self.HouseId).Count == 0
+                    ? "your house holds no world it could give up"   // the Fallen House playthrough, with its last world lost: "There is no such term"
+                    : "there is no such term to ask in this war") : t.Why.Length > 0 ? t.Why : "they will not take that term"; }
             case BondCondition: return want ? "needs a tie between the two that is not there" : "not between two so tied";
             case TrackCondition tr: return want == tr.Present ? "needs a career in " + tr.Track.Replace('_', ' ') : "not for one in " + tr.Track.Replace('_', ' ');
             case EraCondition er: return want == er.Present ? "only under the " + er.Era : "not under the " + er.Era;
