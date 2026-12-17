@@ -125,7 +125,7 @@ public static class Questions
         string count = even ? "line for line with ours" : more ? $"{Counted.Word(theirs.Left - mine.Left)} more than we have" : $"{Counted.Word(mine.Left - theirs.Left)} fewer than we have";
         uint h = FaceCast.Hash(b.Id + ":signal");
         if (ours == null)
-            return $"Your captains are drawn up at {b.Place}, and {Counted.Whose(foe)} ships are in sight: {Counted.Hulls(theirs.Left)}, {count}. {them} Every bridge in the line is waiting on your word.";
+            return $"Your captains are drawn up at {b.Place}, and {Counted.Whose(foe)} ships are in sight: {Counted.Hulls(theirs.Left)}, {(even ? "line for line with yours" : more ? $"{Counted.Word(theirs.Left - mine.Left)} more than yours" : $"{Counted.Word(mine.Left - theirs.Left)} fewer than yours")}. {them} Every bridge in the line is waiting on your word.";
         string said = (h % 3) switch
         {
             0 => $"“Enemy in sight. {Cap(Counted.Hulls(theirs.Left))}, {count}. I can engage at your word, or on my own judgement.”",
@@ -795,7 +795,6 @@ public static class Questions
     private static string LeaveSaid(World w, Courtship s, Character kin, Character t)
     {
         string f = First(kin), tf = First(t); uint h = FaceCast.Hash(s.Id + ":leave:" + w.Turn);
-        if (s.ToldToWait) return $"“I have waited, as you asked,” {f} says. “It is still {tf}.”";
         // refused before by the other family, and asked again: said as asked again, in words that move on each year
         if (s.AskedTurn >= 0 && s.AskedTurn < w.Turn)
             return (h % 3) switch
@@ -803,6 +802,14 @@ public static class Questions
                 0 => $"“They said no last time,” {f} says. “Ask them again. People change their minds; I have watched you change yours.”",
                 1 => $"“I know what they said,” {f} says. “I am asking you to ask again.”",
                 _ => $"“One more year,” {f} says. “If they say no again, I will stop asking you.”",
+            };
+        // told to wait, and back: a different telling each year, so the second year is not the first again word for word
+        if (s.ToldToWait)
+            return (h % 3) switch
+            {
+                0 => $"“I have waited, as you asked,” {f} says. “It is still {tf}.”",
+                1 => $"“A year,” {f} says. “You said a year. It has been a year, and nothing has changed but the date.”",
+                _ => $"“You told me to wait and see whether it would pass,” {f} says. “It has not passed.”",
             };
         return s.Favour >= CourtshipSystem.LoveAt
             ? (h % 3) switch
@@ -987,11 +994,11 @@ public static class Questions
                 Cast = Roles(("asks_for_a_place", who.Id)), Go = "house:household", GoSays = "See the household, in House",
                 Answers = new[]
                 {
-                    new QuestionAnswer("take_in", ward ? $"Take {Him(who)} in as a ward, and find {Him(who)} a room" : $"Take {Him(who)} in, and find {Him(who)} a place in the house", take, take.Refusal(ctx), new[] { PoolCost(w, me, Pool.Influence, HouseholdSystem.TakeInInfluence), new StakeItem("joined", "family-tree", 1, "Joins", who.Name + " joins the household", true, PersonId: who.Id) }, $"{who.Name} lives with your house, as a {HouseholdSystem.KindName(pe.As)}."),
-                    new QuestionAnswer("decline", $"Tell {Him(who)}, as kindly as it can be said, there is no place", decline, decline.Refusal(ctx), Array.Empty<StakeItem>(), ward ? $"{First(who)} goes home with your letter, and {(wh != null ? wh.Name : "the house that sent " + Him(who))} knows your answer." : $"{First(who)} goes to try another door."),
+                    new QuestionAnswer("take_in", ward ? Voiced($"“There is a room for {First(who)} here, for as long as it is needed.”", $"Take {Him(who)} in as a ward.") : Voiced($"“We can use {Him(who)}. Find {Him(who)} a place.”", $"Take {Him(who)} in, and find {Him(who)} a place in the house.", $"Take {Him(who)} in."), take, take.Refusal(ctx), new[] { PoolCost(w, me, Pool.Influence, HouseholdSystem.TakeInInfluence), new StakeItem("joined", "family-tree", 1, "Joins", who.Name + " joins the household", true, PersonId: who.Id) }, $"{who.Name} lives with your house, as a {HouseholdSystem.KindName(pe.As)}."),
+                    new QuestionAnswer("decline", Voiced($"“Say it kindly. There is no place for {Him(who)} here.”", "Turn " + Him(who) + " away."), decline, decline.Refusal(ctx), Array.Empty<StakeItem>(), ward ? $"{First(who)} goes home with your letter, and {(wh != null ? wh.Name : "the house that sent " + Him(who))} knows your answer." : $"{First(who)} goes to try another door."),
                     // a standing no at the door (docs/QOL_PLAYTEST.md, item 16)
-                    new QuestionAnswer("decline_ten", "No place, and let nobody else ask for ten years", shut10, shut10.Refusal(ctx), Array.Empty<StakeItem>(), $"Turn {Him(who)} away, and nobody else asks for a place for {HouseholdSystem.DoorShutYears} years. You can open the door again in House, under the household."),
-                    new QuestionAnswer("decline_never", "No place, and let nobody ask for a place again", shutAll, shutAll.Refusal(ctx), Array.Empty<StakeItem>(), $"Turn {Him(who)} away, and nobody asks for a place again. You can open the door again in House, under the household."),
+                    new QuestionAnswer("decline_ten", Voiced("“No more of these for ten years.”", "No place, and let nobody else ask for ten years.", "No place, for ten years."), shut10, shut10.Refusal(ctx), Array.Empty<StakeItem>(), $"Turn {Him(who)} away, and nobody else asks for a place for {HouseholdSystem.DoorShutYears} years. You can open the door again in House, under the household."),
+                    new QuestionAnswer("decline_never", Voiced("“The door is shut. Tell them all.”", "No place, and let nobody ask for a place again."), shutAll, shutAll.Refusal(ctx), Array.Empty<StakeItem>(), $"Turn {Him(who)} away, and nobody asks for a place again. You can open the door again in House, under the household."),
                 },
             });
         }
@@ -1097,7 +1104,7 @@ public static class Questions
             string held = taken.Count == 0 ? $"Your house holds none of {Counted.Whose(d.Name)} worlds." : $"Your house holds {string.Join(" and ", taken.Select(h => h.Name))}, taken in the war{(SenatePeace.GivesUp(n, d) ? ": a peace on these terms gives it up" : ", and a peace on these terms leaves it to you")}.";
             var (f, a) = tc.Senate.Tally(w, m);
             var answers = new List<QuestionAnswer>();
-            foreach (var (say, label) in new[] { (SenatePeace.Support, "Speak for it"), (SenatePeace.Keep, "Ask to keep what you took"), (SenatePeace.Tribute, "Ask the tribute"), (SenatePeace.Against, "Speak against it") })
+            foreach (var (say, label) in new[] { (SenatePeace.Support, "“The war has cost enough. Make the peace.” Speak for it."), (SenatePeace.Keep, "“We paid for those worlds. They stay ours.” Ask to keep what you took."), (SenatePeace.Tribute, "“Let them pay for the war, year by year.” Ask the tribute."), (SenatePeace.Against, "“A peace now gives away what we fought for.” Speak against it.") })
             {
                 var cmd = new PeaceSayCommand(me.Id, m.Id, say, content.Nations); string? no = cmd.Refusal(ctx);
                 var items = say switch
@@ -1112,13 +1119,26 @@ public static class Questions
             list.Add(new Question
             {
                 Key = PeaceSay + ":" + m.Id, Kind = PeaceSay, Title = "The Senate's Peace: Your Say", Scene = "senate", Due = m.ProposedTurn + 1,
-                Body = $"{mover?.Name ?? "A house"} has moved a peace with {Counted.Mid(d.Name)}. Your house moved that war in the Senate, and the chamber will hear you before it votes, at the end of the year.\n"
+                Body = $"{mover?.Name ?? "A house"} has moved a peace with {Counted.Mid(d.Name)}. Your house moved that war in the Senate, and the chamber will hear you before it votes, at the end of the year. {PeaceHeard(w, me, mover, m.Id)}\n"
                      + $"As the war stands, the peace would be made on these terms: {NationSystem.TermsName(best)}. {held}",
                 Facts = $"The tally is {n.ScoreReach} to {n.ScoreNation}, {NationSystem.Ahead(n.ScoreReach - n.ScoreNation)}; {NationSystem.SuesAt(n, d)} ahead wins it. The count as it stands: {f} for, {a} against.",
                 Lapse = "Left unanswered, the Senate votes the peace without hearing your house, and counts it as it leans.",
                 Go = "senate:chamber", GoSays = "See it on the Senate's docket", Answers = answers,
             });
         }
+    }
+
+    /// <summary>How the motion of peace came before the chamber, and why every bench waits on the head's: one of a few tellings, by the
+    /// motion, with the mover's own words where another house moved it.</summary>
+    private static string PeaceHeard(World w, Character me, House? mover, string id)
+    {
+        uint h = FaceCast.Hash(id + ":peace_heard");
+        var head = mover != null && mover.Id != me.HouseId ? Economy.HeadOf(w, mover) : null;
+        if (head != null && h % 3 == 1)
+            return $"{head.Name} moved it from the floor, and looked across at your bench as {Pronoun.He(head)} sat down. “The house that began it,” {Pronoun.He(head)} said, “should be heard on how it ends.”";
+        return h % 2 == 0
+            ? "The clerk read it to a full chamber, and every head turned to your bench: it was your war, and nobody would speak to the peace before you had."
+            : "It came in on the last day of the session, and the chamber filled to hear it. The galleries were full of the families of the fleets.";
     }
 
     // ---------------- a peace beyond the Reach that waits on you ----------------

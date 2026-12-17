@@ -781,7 +781,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} let it be known that quarrels in the house are the head's to settle. It was understood. {elder.first} will think twice before doing it again, which is what was wanted and may not be what was wise."
+              "text": "{self.name} let it be known that quarrels in the house are the head's to settle. It was understood. {elder.first} would think twice before doing it again, which was what was wanted and might not be what was wise."
             }
           ]
         }

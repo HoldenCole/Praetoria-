@@ -589,7 +589,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} answered {rival.name} before the throne, and answered better. {rival.first} will not forget the evening."
+              "text": "{self.name} answered {rival.name} before the throne, and answered better. {rival.first} would not forget the evening."
             }
           ]
         },

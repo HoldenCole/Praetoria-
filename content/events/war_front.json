@@ -323,7 +323,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name}'s report of the defeat put the break in the line somewhere {officer.name} had not been. {officer.first} knows what it cost to write."
+              "text": "{self.name}'s report of the defeat put the break in the line somewhere {officer.name} had not been. {officer.first} knew what it cost to write."
             }
           ]
         },
@@ -591,7 +591,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} answered {officer.name}'s account in the Senate, point by point, and the chamber believed {self.first}. {officer.first} will not forget the day."
+              "text": "{self.name} answered {officer.name}'s account in the Senate, point by point, and the chamber believed {self.first}. {officer.first} would not forget the day."
             }
           ]
         },

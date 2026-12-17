@@ -125,7 +125,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} kept to the house's business while {spouse.name} buried {dead.name}. {spouse.first} has not said anything about it, which is its own way of saying it."
+              "text": "{self.name} kept to the house's business while {spouse.name} buried {dead.name}. {spouse.first} did not say anything about it, which was its own way of saying it."
             }
           ]
         }

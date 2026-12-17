@@ -132,7 +132,7 @@
             },
             {
               "type": "log",
-              "text": "{child.name}, for {spouse.first}'s family. {spouse.first} said nothing, and was pleased."
+              "text": "{self.name} gave {child.name} a name from {spouse.first}'s family, and said so before everyone. {spouse.first} said nothing, and was pleased."
             }
           ]
         },
@@ -157,7 +157,7 @@
             },
             {
               "type": "log",
-              "text": "{child.name}, a name of {self.house}'s own line, as the house expected. {spouse.first} had hoped for the other, and let it go."
+              "text": "{child.name} was given a name of {self.house}'s own line, as the house expected. {spouse.first} had hoped for the other, and let it go."
             }
           ]
         },
@@ -485,7 +485,7 @@
             },
             {
               "type": "log",
-              "text": "{child.name} has gone to be raised in {in_law.house}, at {in_law.name}'s asking."
+              "text": "{child.name} went to be raised in {in_law.house}, at {in_law.name}'s asking."
             }
           ]
         },
@@ -602,7 +602,7 @@
             },
             {
               "type": "log",
-              "text": "{child.name} has gone to be raised in {in_law.house}, and {self.name} had something in return for it."
+              "text": "{child.name} went to be raised in {in_law.house}, and {self.name} had something in return for it."
             }
           ]
         }
@@ -730,7 +730,7 @@
             },
             {
               "type": "log",
-              "text": "{child.name}, home from fostering, is at {self.name}'s side from the first day."
+              "text": "{child.name}, home from fostering, was at {self.name}'s side from the first day."
             }
           ]
         },
@@ -1931,7 +1931,7 @@
             },
             {
               "type": "log",
-              "text": "{kid.name} is to learn the house's business for a year before the service."
+              "text": "{kid.name} was to learn the house's business for a year before the service."
             }
           ]
         },
@@ -1963,7 +1963,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} told {kid.name} it was the wrong road. {kid.He} has taken it all the same."
+              "text": "{self.name} told {kid.name} it was the wrong road. {kid.He} took it all the same."
             }
           ]
         }

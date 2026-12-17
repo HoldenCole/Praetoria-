@@ -631,7 +631,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} kept {speaker.name} at home when {dead.name} was buried. {speaker.first} has not said what {speaker.he} thought of it."
+              "text": "{self.name} kept {speaker.name} at home when {dead.name} was buried. {speaker.first} did not say what {speaker.he} thought of it."
             }
           ]
         }

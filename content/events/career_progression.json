@@ -270,7 +270,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} did not so much win the post as see that {competitor.name} lost it: the board heard about a bad year at the right hour. {competitor.first} knows what happened, and can prove none of it."
+              "text": "{self.name} did not so much win the post as see that {competitor.name} lost it: the board heard about a bad year at the right hour. {competitor.first} knew what had happened, and could prove none of it."
             }
           ]
         },
@@ -396,7 +396,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} handed an unsigned order back to {superior.name} of {superior.house}, and would not carry it out until somebody signed it. Nobody did. The promotion went elsewhere, and {superior.first} has the measure of an officer who will not be bent."
+              "text": "{self.name} handed an unsigned order back to {superior.name} of {superior.house}, and would not carry it out until somebody signed it. Nobody did. The promotion went elsewhere, and {superior.first} had the measure of an officer who would not be bent."
             }
           ]
         },
@@ -647,7 +647,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} left {admiral.name}'s book closed and won {self.his} next action {self.his} own way, in public, with a victory the old admiral could not have won. The fleet has a new name to follow. {admiral.first} has not forgiven it."
+              "text": "{self.name} left {admiral.name}'s book closed and won {self.his} next action {self.his} own way, in public, with a victory the old admiral could not have won. The fleet had a new name to follow. {admiral.first} did not forgive it."
             }
           ]
         }
@@ -953,7 +953,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} carried the debate on the levy against {rival_minister.name} of {rival_minister.house} on forty pages of figures, and took the ministry. The gallery, which had come for a lighter levy, went home without one. {rival_minister.first} has the particular grudge of someone beaten by arithmetic."
+              "text": "{self.name} carried the debate on the levy against {rival_minister.name} of {rival_minister.house} on forty pages of figures, and took the ministry. The gallery, which had come for a lighter levy, went home without one. {rival_minister.first} had the particular grudge of someone beaten by arithmetic."
             }
           ],
           "requires": [
@@ -1281,7 +1281,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} found the reading of the law that let {defendant.name} walk, and {defendant.first} knows whom to thank. It was easier than {self.first} had expected. It will be easier still the next time."
+              "text": "{self.name} found the reading of the law that let {defendant.name} walk, and {defendant.first} knew whom to thank. It was easier than {self.first} had expected. It would be easier still the next time."
             }
           ]
         },
@@ -1465,7 +1465,7 @@
             },
             {
               "type": "log",
-              "text": "{accused.name} of {accused.house} paid, and the case {self.name} was to prosecute fell apart. {self.first} is richer, and is now a person {accused.first} can ruin with a word."
+              "text": "{accused.name} of {accused.house} paid, and the case {self.name} was to prosecute fell apart. {self.first} was richer, and was now a person {accused.first} could ruin with a word."
             }
           ]
         },
@@ -1494,7 +1494,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} prosecuted {accused.name} of {accused.house} by the book, every form kept and every door to an appeal left open. The verdict was narrow and safe. {accused.first} has learned {self.first}'s name."
+              "text": "{self.name} prosecuted {accused.name} of {accused.house} by the book, every form kept and every door to an appeal left open. The verdict was narrow and safe. {accused.first} had learned {self.first}'s name."
             }
           ]
         }
@@ -1688,7 +1688,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} had {rival.name} watched, and every letter read. {rival.first} will feel it in time, and resent it, and may become the very threat {self.first} was watching for."
+              "text": "{self.name} had {rival.name} watched, and every letter read. {rival.first} would feel it in time, and resent it, and might become the very threat {self.first} was watching for."
             }
           ]
         },
@@ -1973,7 +1973,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} called in what {debtor.name} of {debtor.house} owed. The debt is paid. {debtor.first} will not forget having been collected from."
+              "text": "{self.name} called in what {debtor.name} of {debtor.house} owed. The debt was paid. {debtor.first} would not forget having been collected from."
             }
           ]
         },
@@ -2040,7 +2040,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} let {debtor.name}'s debt stand uncollected, a small weight that {debtor.he} will carry into every room they share, which is worth more than any single favour."
+              "text": "{self.name} let {debtor.name}'s debt stand uncollected, a small weight that {debtor.he} would carry into every room they shared, which was worth more than any single favour."
             }
           ]
         }

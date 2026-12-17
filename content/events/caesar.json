@@ -976,7 +976,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} went to some trouble to be of use to {general.name}: an introduction, a contract, a word in the right place. {general.first} is the kind who remembers."
+              "text": "{self.name} went to some trouble to be of use to {general.name}: an introduction, a contract, a word in the right place. {general.first} was the kind who remembered."
             }
           ]
         },

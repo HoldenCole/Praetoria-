@@ -146,7 +146,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} sent the house's oath to the throne again, unasked, and its fleets with it. {pretender.name} of {pretender.house} will know by morning."
+              "text": "{self.name} sent the house's oath to the throne again, unasked, and its fleets with it. {pretender.name} of {pretender.house} would know by morning."
             }
           ]
         },
@@ -291,7 +291,7 @@
             },
             {
               "type": "log",
-              "text": "{broken.name} of {broken.house} is broken, and {self.name} was among the first to say how glad of it the house was. It was noted where it was meant to be."
+              "text": "{broken.name} of {broken.house} was broken, and {self.name} was among the first to say how glad of it the house was. It was noted where it was meant to be."
             }
           ]
         },
@@ -300,7 +300,7 @@
           "effects": [
             {
               "type": "log",
-              "text": "{broken.name} of {broken.house} is broken. {self.name} said little. Broken houses mend, and remember who crowed."
+              "text": "{broken.name} of {broken.house} was broken. {self.name} said little. Broken houses mend, and remember who crowed."
             }
           ]
         }

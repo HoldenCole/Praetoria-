@@ -60,7 +60,7 @@
           "effects": [ { "type": "adjustResource", "resource": "helium3", "delta": -4 }, { "type": "adjustResource", "resource": "credits", "delta": 24 }, { "type": "adjustRelationship", "from": "buyer", "to": "self", "delta": -8 },
             { "type": "log", "text": "{self.name} named a price that made {buyer.name} wince, and got it. Twenty-four hundred credits, and a buyer who will remember the wince." } ] },
         { "id": "refuse", "effects": [ { "type": "adjustRelationship", "from": "buyer", "to": "self", "delta": -5 },
-            { "type": "log", "text": "{self.name} kept the fuel. {buyer.house} will buy elsewhere, dearer, and say so." } ] }
+            { "type": "log", "text": "{self.name} kept the fuel. {buyer.house} would buy elsewhere, dearer, and say so." } ] }
       ]
     },
     {

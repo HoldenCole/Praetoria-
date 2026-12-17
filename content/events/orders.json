@@ -726,7 +726,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} is the first of the name to sit in a consul's chair. The thanks went to the voters, in the forum, by name where the names were known."
+              "text": "{self.name} was the first of the name to sit in a consul's chair. The thanks went to the voters, in the forum, by name where the names were known."
             }
           ]
         },

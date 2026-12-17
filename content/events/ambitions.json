@@ -166,7 +166,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} said that these things take time. {kin.name} has been hearing that for ten years."
+              "text": "{self.name} said that these things take time. {kin.name} had been hearing that for ten years."
             }
           ]
         }
@@ -512,7 +512,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} went and sat with {kin.name} for an evening and did not once say what should have been done differently. {kin.first} will not forget that."
+              "text": "{self.name} went and sat with {kin.name} for an evening and did not once say what should have been done differently. {kin.first} would not forget that."
             }
           ]
         },

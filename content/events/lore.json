@@ -35,7 +35,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} kept signing the house's small orders {self.himself}, every one. It took an hour a day. Nobody in the Reach can say the house hides behind its engines."
+              "text": "{self.name} kept signing the house's small orders {self.himself}, every one. It took an hour a day. Nobody in the Reach could say the house hid behind its engines."
             }
           ]
         },
@@ -54,7 +54,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} hired a clerk to sign the house's small orders. The engine still does the sums; the clerk signs them, answers for them, and is paid to."
+              "text": "{self.name} hired a clerk to sign the house's small orders. The engine still did the sums; the clerk signed them, answered for them, and was paid to."
             }
           ]
         },
@@ -605,7 +605,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} put the Keel's landing roll before the Senate and showed that {rival.name}'s forebear came in on the third boat, not the first. {rival.house} has not forgiven the arithmetic."
+              "text": "{self.name} put the Keel's landing roll before the Senate and showed that {rival.name}'s forebear came in on the third boat, not the first. {rival.house} did not forgive the arithmetic."
             }
           ]
         },

@@ -1067,7 +1067,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} settled the grievance with {kin.name} the quiet way, with money. {kin.first} is no longer slighted. {kin.He} is indebted, which {self.first} prefers."
+              "text": "{self.name} settled the grievance with {kin.name} the quiet way, with money. {kin.first} was no longer slighted. {kin.He} was indebted, which {self.first} preferred."
             }
           ]
         },

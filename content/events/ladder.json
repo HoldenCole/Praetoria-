@@ -659,7 +659,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} walked into the Senate at {kin.name}'s side the day after. It cost the house something, and {kin.first} will not forget who was there."
+              "text": "{self.name} walked into the Senate at {kin.name}'s side the day after. It cost the house something, and {kin.first} would not forget who was there."
             }
           ]
         },

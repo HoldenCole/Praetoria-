@@ -674,7 +674,7 @@
             },
             {
               "type": "log",
-              "text": "{envious.name} of {envious.house} is dead, and nobody in the Reach doubts on whose word."
+              "text": "{envious.name} of {envious.house} was dead, and nobody in the Reach doubted on whose word."
             }
           ]
         },
@@ -935,7 +935,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} stands at the centre of the great canvas in the public hall. {sitter.name} of {sitter.house} stands to one side."
+              "text": "{self.name} stood at the centre of the great canvas in the public hall. {sitter.name} of {sitter.house} stood to one side."
             }
           ]
         },
@@ -944,7 +944,7 @@
           "effects": [
             {
               "type": "log",
-              "text": "{self.name} stands on the great canvas where the painter put {self.him}, among the rest."
+              "text": "{self.name} stood on the great canvas where the painter put {self.him}, among the rest."
             }
           ]
         },
@@ -1011,7 +1011,7 @@
             },
             {
               "type": "log",
-              "text": "On the great canvas in the public hall, {sitter.name} of {sitter.house} is small, and at the back. {sitter.first} knows why."
+              "text": "On the great canvas in the public hall, {sitter.name} of {sitter.house} was small, and at the back. {sitter.first} knew why."
             }
           ]
         }
@@ -1672,7 +1672,7 @@
             },
             {
               "type": "log",
-              "text": "{debtor.name} of {debtor.house} will pay what {debtor.he} owed {self.name} with {debtor.his} house's voice: {debtor.house} owes {self.house} a vote."
+              "text": "{debtor.name} of {debtor.house} would pay what {debtor.he} owed {self.name} with {debtor.his} house's voice: {debtor.house} owed {self.house} a vote."
             }
           ]
         },
@@ -1885,7 +1885,7 @@
             },
             {
               "type": "log",
-              "text": "What {subject.name} of {subject.house} had done is known now, and {subject.his} house is the less for it. {subject.first} knows who told."
+              "text": "What {subject.name} of {subject.house} had done was known now, and {subject.his} house was the less for it. {subject.first} knew who told."
             }
           ]
         },
@@ -1996,7 +1996,7 @@
             },
             {
               "type": "log",
-              "text": "What {subject.name} of {subject.house} had done is known now, and {subject.his} house is the less for it. {subject.first} knows who told."
+              "text": "What {subject.name} of {subject.house} had done was known now, and {subject.his} house was the less for it. {subject.first} knew who told."
             }
           ]
         },

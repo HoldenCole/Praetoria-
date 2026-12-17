@@ -546,7 +546,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} accepted the factors' gift. Six hundred credits, and a question about whose {era:senator|lord} {self.he} is."
+              "text": "{self.name} accepted the factors' gift. Six hundred credits, and a question about whose {era:senator|lord} {self.he} was."
             }
           ]
         },

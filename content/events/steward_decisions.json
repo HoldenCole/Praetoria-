@@ -255,7 +255,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} could not pay in coin, so {creditor.name} of {creditor.house} named the other price: a vote. The debt is cleared, and in its place {self.house} owes {creditor.house} a favour, called in on the next motion it moves, or in coin if it is ever short."
+              "text": "{self.name} could not pay in coin, so {creditor.name} of {creditor.house} named the other price: a vote. The debt was cleared, and in its place {self.house} owed {creditor.house} a favour, called in on the next motion it moved, or in coin if it was ever short."
             }
           ]
         },
@@ -482,7 +482,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} let {steward.name} return the coin and resign with {steward.his} name intact, sparing {steward.him}, desperate as {steward.he} was, the ruin a harder {era:senator|lord} would have made of {steward.him}. Mercy bought quietly is rarely seen and never advertised. But {steward.first} will tell one person the truth of it, and that person will tell another."
+              "text": "{self.name} let {steward.name} return the coin and resign with {steward.his} name intact, sparing {steward.him}, desperate as {steward.he} was, the ruin a harder {era:senator|lord} would have made of {steward.him}. Mercy bought quietly is rarely seen and never advertised. But {steward.first} would tell one person the truth of it, and that person would tell another."
             }
           ]
         },
@@ -517,7 +517,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} did not stop the skimming. {self.He} simply made it a partnership, with terms. {steward.name} keeps a smaller share and a much larger fear, and the house's accounts now run two sets of books. Profitable. Until the day someone above {self.first} learns to read them both."
+              "text": "{self.name} did not stop the skimming. {self.He} simply made it a partnership, with terms. {steward.name} kept a smaller share and a much larger fear, and the house's accounts now ran two sets of books. Profitable. Until the day someone above {self.first} learned to read them both."
             }
           ]
         }
@@ -900,7 +900,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} asked, and a grateful world gave freely, which is the only kind of giving that breeds no resentment. It will give again, if {self.he} remembers not to ask too often."
+              "text": "{self.name} asked, and a grateful world gave freely, which is the only kind of giving that breeds no resentment. It would give again, if {self.he} remembered not to ask too often."
             }
           ]
         },
@@ -1168,7 +1168,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} let the favours sit and compound, declining {broker.name}'s easy conversions. The poor spend their clout as they earn it; the powerful let it gather until a single call can move a fleet or break a house. {self.He} is learning the patience of the latter."
+              "text": "{self.name} let the favours sit and compound, declining {broker.name}'s easy conversions. The poor spend their clout as they earn it; the powerful let it gather until a single call can move a fleet or break a house. {self.He} was learning the patience of the latter."
             }
           ]
         },

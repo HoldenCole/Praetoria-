@@ -138,7 +138,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} told {sovereign.name} of {sovereign.house}, through intermediaries and then without them, that the debt would not be paid. {era:The Senate|The court} went very quiet. A house that defies {era:the chair|the crown} has either grown very strong or made a very large mistake, and no one yet knows which {self.first} has done."
+              "text": "{self.name} told {sovereign.name} of {sovereign.house}, through intermediaries and then without them, that the debt would not be paid. {era:The Senate|The court} went very quiet. A house that defied {era:the chair|the crown} had either grown very strong or made a very large mistake, and no one yet knew which {self.first} had done."
             }
           ]
         }
@@ -223,7 +223,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} sold the thing from the rock to someone who asked no questions and paid as if they knew the answers. The treasury is heavier. Somewhere, the thing is being studied by hands {self.he} will never see."
+              "text": "{self.name} sold the thing from the rock to someone who asked no questions and paid as if they knew the answers. The treasury was heavier. Somewhere, the thing was being studied by hands {self.he} would never see."
             }
           ]
         },
@@ -1542,7 +1542,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} heard {envoy.name} of {envoy.house} out and named the price of the peace: a world. It was given, because the alternative was to lose it anyway and more besides. {envoy.house} will count the years until it can ask for it back."
+              "text": "{self.name} heard {envoy.name} of {envoy.house} out and named the price of the peace: a world. It was given, because the alternative was to lose it anyway and more besides. {envoy.house} would count the years until it could ask for it back."
             }
           ]
         },

@@ -253,7 +253,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} told {buyer.name} of {buyer.house} the house would vote with {buyer.him} again, unpaid this time. {buyer.He} will be watching the count."
+              "text": "{self.name} told {buyer.name} of {buyer.house} the house would vote with {buyer.him} again, unpaid this time. {buyer.He} would be watching the count."
             }
           ]
         },
@@ -813,7 +813,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} let {loser.name} of {loser.house} lose the vote and said nothing to {loser.him}. {loser.He} has not forgotten it."
+              "text": "{self.name} let {loser.name} of {loser.house} lose the vote and said nothing to {loser.him}. {loser.He} did not forget it."
             }
           ]
         },
@@ -1324,7 +1324,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} stood up in the Senate and said that the purse had been the house's doing and not {bought.name}'s. It cost the house more, and {bought.house} will not forget it."
+              "text": "{self.name} stood up in the Senate and said that the purse had been the house's doing and not {bought.name}'s. It cost the house more, and {bought.house} would not forget it."
             }
           ]
         },
@@ -1503,7 +1503,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} taught {kin.name} how a crowd is won and how it is lost. {kin.He} will speak better at the count for it."
+              "text": "{self.name} taught {kin.name} how a crowd is won and how it is lost. {kin.He} would speak better at the count for it."
             }
           ]
         },

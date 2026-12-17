@@ -295,7 +295,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} disarmed {rival.name} and stepped back, blade lowered, before the cohort. Mercy, witnessed, is its own kind of victory, and {rival.first} knows the debt."
+              "text": "{self.name} disarmed {rival.name} and stepped back, blade lowered, before the cohort. Mercy, witnessed, is its own kind of victory, and {rival.first} knew the debt."
             }
           ]
         },
@@ -581,7 +581,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} clasped {comrade.name}'s arm and named no oath. A friend, yes. But chains, even chosen ones, are still chains, and {self.first} keeps {self.his} hands free."
+              "text": "{self.name} clasped {comrade.name}'s arm and named no oath. A friend, yes. But chains, even chosen ones, are still chains, and {self.first} kept {self.his} hands free."
             }
           ]
         }
@@ -1058,7 +1058,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} took the trial by methods the rules did not cover. {self.He} graduated first; {best.name} graduated knowing exactly what {self.first} is, and waiting. Some victories are loans against the future."
+              "text": "{self.name} took the trial by methods the rules did not cover. {self.He} graduated first; {best.name} graduated knowing exactly what {self.first} was, and waiting. Some victories are loans against the future."
             }
           ]
         },
@@ -1252,7 +1252,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} said nothing and did nothing, and let the wound sit. {rival.name}, emboldened, will go further. Some quarrels are starved; this one, {self.first} let feed."
+              "text": "{self.name} said nothing and did nothing, and let the wound sit. {rival.name}, emboldened, would go further. Some quarrels are starved; this one, {self.first} let feed."
             }
           ]
         }
@@ -1681,7 +1681,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} wrote home a version where the victories shone brighter and the doubts did not appear. The house will be proud of a cadet who does not quite exist, and {self.first} will spend the rest of the term becoming that cadet, or failing to."
+              "text": "{self.name} wrote home a version where the victories shone brighter and the doubts did not appear. The house would be proud of a cadet who did not quite exist, and {self.first} would spend the rest of the term becoming that cadet, or failing to."
             }
           ]
         },
@@ -1695,7 +1695,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} did not write. There are things the page cannot hold, and a distance that letters only sharpen. The house waits. {self.He} drills, and carries the name alone for a while longer."
+              "text": "{self.name} did not write. There are things the page cannot hold, and a distance that letters only sharpen. The house waited. {self.He} drilled, and carried the name alone for a while longer."
             }
           ]
         }
@@ -1935,7 +1935,7 @@
             },
             {
               "type": "log",
-              "text": "The proctors could prove nothing, and {self.name} gave them nothing. {rival.name} of {rival.house} knows anyway. So, now, does the cohort, and a thing everyone knows but no one can prove is the most expensive kind of secret to keep."
+              "text": "The proctors could prove nothing, and {self.name} gave them nothing. {rival.name} of {rival.house} knew anyway. So, now, did the cohort, and a thing everyone knows but no one can prove is the most expensive kind of secret to keep."
             }
           ]
         },

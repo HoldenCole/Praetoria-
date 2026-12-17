@@ -269,10 +269,10 @@ public static partial class LadderSystem
     /// 2026-12-17 read "(law and oratory 0; House Calderon's best has 0)" as a figure in brackets, and two noughts as nothing at all.</summary>
     public static string MatchedSays(Character pleader, int ours, int theirs, string them)
     {
-        if (ours == 0 && theirs == 0) return "Neither side has anyone with any craft at law or oratory.";
-        if (ours >= theirs + AdvocateEdge) return $"{Capital(Pronoun.He(pleader))} {Pronoun.Is(pleader)} the better pleader, with law and oratory {ours} to the {theirs} of {them}.";
-        if (theirs >= ours + AdvocateEdge) return $"{Capital(them)} has the better of {Pronoun.Him(pleader)}, with law and oratory {theirs} to {Pronoun.His(pleader)} {ours}.";
-        return $"The two are evenly matched at law and oratory, {ours} to {theirs}.";
+        if (ours == 0 && theirs == 0) return "Neither side had anyone with any craft at law or oratory.";
+        if (ours >= theirs + AdvocateEdge) return $"{Capital(Pronoun.He(pleader))} {Pronoun.Was(pleader)} the better pleader, with law and oratory {ours} to the {theirs} of {them}.";
+        if (theirs >= ours + AdvocateEdge) return $"{Capital(them)} had the better of {Pronoun.Him(pleader)}, with law and oratory {theirs} to {Pronoun.His(pleader)} {ours}.";
+        return $"The two were evenly matched at law and oratory, {ours} to {theirs}.";
     }
     /// <summary>The house remembers whom its head sent last, to a suit, a charge or a will (<see cref="House.LastPleaderId"/>).</summary>
     public static void Remember(World w, Character head, Character pleader) { if (w.House(head.HouseId) is { } h) h.LastPleaderId = pleader.Id; }

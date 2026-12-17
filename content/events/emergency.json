@@ -53,7 +53,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} said in the Senate that {holder.name} of {holder.house} had been given a hard thing to carry and should be helped to carry it. {holder.first} will remember who said so first."
+              "text": "{self.name} said in the Senate that {holder.name} of {holder.house} had been given a hard thing to carry and should be helped to carry it. {holder.first} would remember who said so first."
             }
           ]
         },
@@ -82,7 +82,7 @@
           "effects": [
             {
               "type": "log",
-              "text": "{self.name} voted as the house voted and said nothing on the floor. There will be time to see what {holder.name} does with them."
+              "text": "{self.name} voted as the house voted and said nothing on the floor. There would be time to see what {holder.name} did with them."
             }
           ]
         }

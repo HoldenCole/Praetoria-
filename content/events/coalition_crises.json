@@ -580,7 +580,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} gave ground: the contracts surrendered, the votes freed, the grip loosened. {coalition_head.name} of {coalition_head.house} carried the victory home, and the coalition went its ways, satisfied. {self.first} is smaller now, and safer, and remembers every house that was in that room."
+              "text": "{self.name} gave ground: the contracts surrendered, the votes freed, the grip loosened. {coalition_head.name} of {coalition_head.house} carried the victory home, and the coalition went its ways, satisfied. {self.first} was smaller now, and safer, and remembered every house that was in that room."
             }
           ]
         },
@@ -830,7 +830,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} rebuilt the way a humbled house must: beneath notice, one thread at a time, careful to frighten nobody before {self.he} was strong enough not to care. {rival_house.name} of {rival_house.house} believes {self.first} broken, and {self.first} means to keep it that way."
+              "text": "{self.name} rebuilt the way a humbled house must: beneath notice, one thread at a time, careful to frighten nobody before {self.he} was strong enough not to care. {rival_house.name} of {rival_house.house} believed {self.first} broken, and {self.first} meant to keep it that way."
             }
           ]
         },
@@ -865,7 +865,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} did not forget the room, or the faces in it, or {rival_house.name} of {rival_house.house} at the head of them. The kneeling was real; the surrender was not. {self.first} keeps the humbling banked like a coal, for the season it can be repaid."
+              "text": "{self.name} did not forget the room, or the faces in it, or {rival_house.name} of {rival_house.house} at the head of them. The kneeling was real; the surrender was not. {self.first} kept the humbling banked like a coal, for the season it could be repaid."
             }
           ]
         },

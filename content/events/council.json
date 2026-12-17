@@ -293,7 +293,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} did not waste the new warmth of {host.name}: there was a vote coming, and {host.he} was asked for it before the wine was cold. {host.house} owes {self.house} a vote."
+              "text": "{self.name} did not waste the new warmth of {host.name}: there was a vote coming, and {host.he} was asked for it before the wine was cold. {host.house} owed {self.house} a vote."
             }
           ]
         },

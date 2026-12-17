@@ -1233,7 +1233,7 @@ public sealed partial class FleetSystem
         foreach (var c in w.Characters.Values.Where(c => war.Involves(c.HouseId))) { c.Flags.Remove(SuingForPeaceFlag); c.Flags.Remove(OfferingTermsFlag); }
         RefreshWarFlags(w);
         RefreshSiegeFlag(w);
-        if (!_told) w.Log($"{w.House(a)?.Name ?? a} and {w.House(b)?.Name ?? b} make peace.");
+        if (!_told) w.Log($"{w.House(a)?.Name ?? a} and {w.House(b)?.Name ?? b} made peace.");
         if (w.Protagonist?.HouseId is { } mine && war.Involves(mine)) { w.WorldFlags.Add(OurPeaceFlag); w.WorldCounters["mark:" + OurPeaceFlag] = w.Turn; }   // news for the year, for the reports of the peace (docs/events/war.md)
         FreeCompanySystem.Released(w);   // a free company hired for the war leaves at its peace, as the hire box says (round 1, J-11)
         WarLedger.Finish(w, war, _how.Length > 0 ? _how : "peace was made");

@@ -870,7 +870,7 @@ public static class CourtshipSystem
             // the head forbids what one of the house chose for themselves
             Sour(w, s, head, s.NatureTraits.Contains("Loyal") ? -8 : -20); Mark(w, ForbiddenFlag);
             if (Wilful(s) && c.Favour >= ElopeAt && w.FamilyAutonomy >= 1) { c.Forbidden = true; w.Courtships.Add(c); w.Log($"{head.Name} forbade {s.Name}'s match with {t.Name}. {s.Name} said nothing, which was not the same as agreeing."); return; }
-            w.Log($"{head.Name} forbade {s.Name}'s match with {t.Name}. {s.Name} gave it up, and did not thank {head.Name} for it.");
+            w.Log($"{head.Name} forbade {s.Name}'s match with {t.Name}. {Events.TextRenderer.First(s.Name)} gave it up, and did not thank {Pronoun.Him(head)} for it.");
             return;
         }
         if (c.Favour >= 50) Sour(w, t, s, -10);

@@ -264,7 +264,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} said that nobody of the house was forbidden to earn their own bread. {kin.name} has been repeating the remark to people ever since."
+              "text": "{self.name} said that nobody of the house was forbidden to earn their own bread. {kin.name} was still repeating the remark to people long afterwards."
             }
           ]
         }
@@ -346,7 +346,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} said nothing at the reading. {self.He} has a long memory."
+              "text": "{self.name} said nothing at the reading. {self.He} had a long memory."
             }
           ]
         }
@@ -562,7 +562,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} named a day by which it would be paid, in front of {kin.name} and one other. Having said it aloud, {self.he} will have to do it."
+              "text": "{self.name} named a day by which it would be paid, in front of {kin.name} and one other. Having said it aloud, {self.he} would have to do it."
             }
           ]
         },
@@ -577,7 +577,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} said that the money had gone where all of the house's money goes, and that {kin.name} had eaten at the table it paid for. {kin.first} did not argue. {kin.He} will not lend again."
+              "text": "{self.name} said that the money had gone where all of the house's money goes, and that {kin.name} had eaten at the table it paid for. {kin.first} did not argue. {kin.He} would not lend again."
             }
           ]
         },
@@ -734,7 +734,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} said that the head of a house binds and unbinds what is the house's, and that there was nothing more to say. Nobody said more. It was noted outside the house that {self.he} is not a person who explains."
+              "text": "{self.name} said that the head of a house binds and unbinds what is the house's, and that there was nothing more to say. Nobody said more. It was noted outside the house that {self.he} was not a person who explained."
             }
           ]
         },
@@ -1116,7 +1116,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} answered that it had been taken in a fair fight and would be kept where it could be seen. {asker.name} will not ask twice."
+              "text": "{self.name} answered that it had been taken in a fair fight and would be kept where it could be seen. {asker.name} would not ask twice."
             }
           ]
         }
@@ -1484,7 +1484,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} had it packed as it came and sent back. Nobody can say the house was bought, and {giver.name} will not try it twice."
+              "text": "{self.name} had it packed as it came and sent back. Nobody could say the house was bought, and {giver.name} would not try it twice."
             }
           ]
         }

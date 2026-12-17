@@ -308,7 +308,7 @@ public partial class VotePromisesTests
         var (f, whip) = Report(g, "the_whip", "whip"); Assert.NotEqual(g.Mine.Id, whip.HouseId);   // a whip comes from another house
         Answer(g, f, "name_your_price");
         var theirs = g.W.House(whip.HouseId)!; Assert.True(WealthSystem.FavourOwed(g.W, theirs.Id, g.Mine.Id));
-        Assert.Contains(g.W.History, h => h.Text.Contains($"{theirs.Name} owes {g.Mine.Name} a favour"));
+        Assert.Contains(g.W.History, h => h.Text.Contains($"{theirs.Name} owed {g.Mine.Name} a favour"));
         // two promises at once: a second house owes your house a vote as well, by the envoy's friend
         var second = Others(g).First(h => h.Id != theirs.Id && h.Id != mover.Id);
         var envoy = g.W.LivingCharacters().First(c => c.HouseId == g.Mine.Id && c.Id != g.Me.Id && c.Age >= DynastySystem.AgeOfMajority); envoy.Flags.Add("post:envoy");
@@ -1212,7 +1212,7 @@ public partial class VotePromisesTests
         Assert.Equal(merit + 2, LadderSystem.Merit(Bastien(h)));   // a point of oratory, counted twice
         Session(g); Session(h);
         Assert.True(AtTheCount(h, Bastien(h)) >= AtTheCount(g, Bastien(g)) + 2, $"{AtTheCount(h, Bastien(h))} against {AtTheCount(g, Bastien(g))}");
-        Assert.Contains(h.W.History, x => x.Text.Contains("will speak better at the count for it."));
+        Assert.Contains(h.W.History, x => x.Text.Contains("would speak better at the count for it."));
     }
 
     // ------------------------------------------------------------------ the count read again: the_one_who_won_the_office/demand_a_recount

@@ -383,7 +383,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} said, where it would be repeated, that the board could as well have put {second.name} of {second.house} first. {second.first} has spent years proving exactly that, and was disarmed to hear it agreed."
+              "text": "{self.name} said, where it would be repeated, that the board could as well have put {second.name} of {second.house} first. {second.first} had spent years proving exactly that, and was disarmed to hear it agreed."
             }
           ]
         },
@@ -419,7 +419,7 @@
             },
             {
               "type": "log",
-              "text": "{second.name} of {second.house} has measured every year since against {self.name}'s. {self.first} made sure the measure still came out the same way."
+              "text": "{second.name} of {second.house} had measured every year since against {self.name}'s. {self.first} made sure the measure still came out the same way."
             }
           ]
         }

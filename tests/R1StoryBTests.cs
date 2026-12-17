@@ -640,7 +640,7 @@ public class R1StoryBTests
         var lines = naming.Choices.SelectMany(c => c.Effects.OfType<Praetoria.Core.Events.LogEffect>()).Select(l => l.Text).ToList();
         Assert.Equal(4, lines.Count);
         foreach (var l in lines) { Assert.DoesNotContain("was named for", l); Plain(l); }
-        Assert.Contains("{child.name}, for {spouse.first}'s family. {spouse.first} said nothing, and was pleased.", lines);
+        Assert.Contains("{self.name} gave {child.name} a name from {spouse.first}'s family, and said so before everyone. {spouse.first} said nothing, and was pleased.", lines);
     }
 
     // ---------------- B-18: the thread the game knows ----------------
