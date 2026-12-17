@@ -919,13 +919,15 @@ public sealed partial class FleetSystem
             // the side that held the field lost nothing either, or says what it lost ("Hulls lost: House Corwin no hull", the Academy playthrough)
             ? $"Battle of {sys}: {Nm(loser)} drew off from {Nm(winner)} in round {b.Rounds.Count}, {(loser == attacker ? "having attacked" : "having been attacked")}, with nothing lost. "
               + (rec.LostBy(winner) == 0 ? "Neither side lost a hull." : $"{Nm(winner)} lost {rec.LostSays(winner)}.")
-            : $"Battle of {sys}: a victory for {Nm(winner)}, {(winner == attacker ? "attacking" : "holding")}, over {Nm(loser)}, {(loser == attacker ? "attacking" : "holding")}. Hulls lost: {Nm(attacker)} {rec.LostSays(attacker)}, {Nm(defender)} {rec.LostSays(defender)}.");
+            // a sentence, not a table ("Hulls lost: House Harrow no hull, House Voss 1 hull", the Fallen House playthrough of 2026-12-17);
+            // past tense, so a plural name takes the same verb as a house
+            : $"Battle of {sys}: {Nm(winner)}, {(winner == attacker ? "attacking" : "holding")}, defeated {Nm(loser)}. {LossesSaid(rec, Nm(loser), loser, Nm(winner), winner)}");
         w.Log(RoundsSaid(w, b));   // the chronicle names both houses: it is written in the third person (round 3)
         w.Battles.Add(rec);
         // where it was fought, for the map's playback of the year (docs/GALAXY.md, "The year played back")
         MapMarks.Add(w, MapMarks.Battle, systemId, MapMarks.HalfOf(b.Month), winner, loser, rec.DrewOff(loser)
             ? $"Battle of {sys}: {Nm(loser)} drew off from {Nm(winner)}"
-            : $"Battle of {sys}: a victory for {Nm(winner)} over {Nm(loser)}. Hulls lost: {Nm(attacker)} {rec.LostSays(attacker)}, {Nm(defender)} {rec.LostSays(defender)}");
+            : $"Battle of {sys}: {Nm(winner)} defeated {Nm(loser)}. {LossesSaid(rec, Nm(loser), loser, Nm(winner), winner)}".TrimEnd('.'));
         if (w.Battles.Count > 60) w.Battles.RemoveRange(0, w.Battles.Count - 60);
         var report = new BattleReport(systemId, attacker, defender, winner, b.Attacker.Lost, b.Defender.Lost, pa, pd, turn);
 
@@ -976,6 +978,16 @@ public sealed partial class FleetSystem
             w.Fleets.Remove(f.Id); w.Intel.Remove(f.Id);
             w.Log($"{f.Name} is destroyed.");
         }
+    }
+
+    /// <summary>What each side lost, the loser first, as a sentence: "House Voss lost 1 hull, and House Harrow none.", "House Voss lost 2
+    /// hulls, and House Harrow 1 hull.", "Neither side lost a hull."</summary>
+    public static string LossesSaid(BattleRecord rec, string loserName, string loser, string winnerName, string winner)
+    {
+        int l = rec.LostBy(loser), v = rec.LostBy(winner);
+        if (l == 0 && v == 0) return "Neither side lost a hull.";
+        if (l == 0) return $"{winnerName} lost {rec.LostSays(winner)}, and {loserName} none.";
+        return $"{loserName} lost {rec.LostSays(loser)}, and {winnerName} {(v == 0 ? "none" : rec.LostSays(winner))}.";
     }
 
     /// <summary>The player's side drew off from a battle with nothing lost: its own result, not a defeat (the war gamer's W-25).</summary>

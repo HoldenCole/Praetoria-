@@ -844,7 +844,11 @@ public static class Questions
                 uint said = 2166136261; foreach (char ch in c.Id + ":season:" + w.Turn) said = (said ^ ch) * 16777619;
                 asks = " " + (said % 3) switch
                 {
-                    0 => $"“The Senate had you all last year,” {First(c)} says. “I would like a season of my own.”",
+                    // the Senate is blamed only if it had the head (the Fallen House playthrough, 2026-12-17: said in year 3, and in year
+                    // 5 the clerk found the house's line blank for three years)
+                    0 => w.WorldCounters.TryGetValue(LadderSystem.SeatUsedKey(me.HouseId), out int sat) && sat >= w.Turn - 1 || LadderSystem.Seat(w, me.Id) != null || w.Offices.Any(o => o.CharacterId == me.Id)
+                        ? $"“The Senate had you all last year,” {First(c)} says. “I would like a season of my own.”"
+                        : $"“The house has had you every day of the year,” {First(c)} says. “I would like a season of my own.”",
                     1 => $"“We were matched by our houses,” {First(c)} says. “I would like us to be married by something else.”",
                     _ => $"“Stay home a while,” {First(c)} says. “The Reach will keep.”",
                 };

@@ -65,8 +65,14 @@ public class R1BattlesDTests
         Assert.Equal(rec.Rounds.Sum(r => rec.AttackerId == foeId ? r.AttackerLost : r.DefenderLost), rec.SunkBy(foeId));
         // the chronicle
         var line = w.History.Last(h => h.Text.StartsWith($"Battle of {rec.Place}:")).Text;
-        Assert.Contains(rec.LostSays(rec.WinnerId), line);
-        if (!rec.DrewOff(mine.Id) && !rec.DrewOff(foeId)) Assert.Contains($"{foe.Name} {rec.LostSays(foeId)}", line);
+        if (rec.LostBy(rec.WinnerId) > 0) Assert.Contains(rec.LostSays(rec.WinnerId), line);
+        // what each side lost, in a sentence, the loser first (the Fallen House playthrough: "Hulls lost: House Harrow no hull, House Voss 1 hull")
+        string loserId = rec.WinnerId == rec.AttackerId ? rec.DefenderId : rec.AttackerId;
+        if (!rec.DrewOff(mine.Id) && !rec.DrewOff(foeId))
+        {
+            Assert.EndsWith(FleetSystem.LossesSaid(rec, w.House(loserId)!.Name, loserId, w.House(rec.WinnerId)!.Name, rec.WinnerId), line);
+            Assert.Contains($"{w.House(loserId)!.Name} lost {rec.LostSays(loserId)}", line); Assert.DoesNotContain("Hulls lost", line);
+        }
         // the war's account for the year
         var war = w.Wars.Concat(w.PastWars).Last(x => x.Between(mine.Id, foe.Id)); var y = war.Years.Last();
         Assert.Equal(rec.LostBy(mine.Id), war.HouseA == mine.Id ? y.LostA : y.LostB);
