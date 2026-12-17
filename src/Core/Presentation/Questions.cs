@@ -206,6 +206,10 @@ public static class Questions
         });
     }
 
+    /// <summary>When agents were found: a year that has ended found them as it ended, when the year's business is done (the New Man
+    /// playthrough: "They were found in year 7", read in year 8, as if they had waited a year to be told).</summary>
+    public static string FoundSays(World w, int turn) => turn < w.Turn ? $"at the end of year {turn}" : $"in year {turn}";
+
     // ---------------- a scheme of another house found out against yours (docs/LIFE.md, "Schemes"; round 2, E-04) ----------------
     private static void SchemesFound(World w, CommandContext ctx, Character me, House house, List<Question> list)
     {
@@ -219,7 +223,7 @@ public static class Questions
             list.Add(new Question
             {
                 Key = Scheme + ":" + f.Id, Kind = Scheme, Title = "Agents of " + oh.Name, Scene = "audience", Due = f.Turn + 1,
-                Body = AgentsSay(w, me, house, owner, f) + $" {owner.Name} of {oh.Name} set agents to {SchemeSystem.Doing(f.Kind, f.TargetId == me.Id ? "you" : w.Char(f.TargetId) is { } t ? SchemeSystem.NameOf(w, t) : "your house", f.TargetId == me.Id)}. " + (f.Worked ? $"They were found in year {f.Turn}. {SchemeSystem.NearSays(w, f)}" : $"They were found in year {f.Turn}, before it was done."),
+                Body = AgentsSay(w, me, house, owner, f) + $" {owner.Name} of {oh.Name} set agents to {SchemeSystem.Doing(f.Kind, f.TargetId == me.Id ? "you" : w.Char(f.TargetId) is { } t ? SchemeSystem.NameOf(w, t) : "your house", f.TargetId == me.Id)}. " + (f.Worked ? $"They were found {FoundSays(w, f.Turn)}. {SchemeSystem.NearSays(w, f)}" : $"They were found {FoundSays(w, f.Turn)}, before it was done."),
                 Facts = $"{owner.Name}{(Ties.Closest(w, me, owner) is { Length: > 0 } ot ? ", " + ot + "," : "")} thinks {Counted.Figure(Opinion.Of(w, owner, me))} of you.",
                 Lapse = $"Left unanswered by the end of {YearSays(f.Turn + 1, w.Turn)}, it is let lie, and nothing more is said of it.",
                 Cast = Roles(("schemer", owner.Id)), Go = "person:" + owner.Id, GoSays = "See " + owner.Name,
@@ -782,6 +786,27 @@ public static class Questions
                         : $"“{First(adm)} is a sound officer,” {First(c)} says. “I am a better one, and {He(adm)} knows it.”",
                 };
                 rises = $" {First(c)} commands {Counted.Mid(wanted.Name)}{(adm != null && adm.Id != me.Id ? $", over {adm.Name}" : "")}.";
+            }
+            // a stake and the seat asked for, in their own words too, as every other ask is (the Old Lion playthrough: the asks that were only a line)
+            if (u.Request == AmbitionSystem.Stake)
+            {
+                uint said = 2166136261; foreach (char ch in c.Id + ":stake:" + w.Turn) said = (said ^ ch) * 16777619;
+                asks = " " + (said % 3) switch
+                {
+                    0 => $"“I have done the sums three times,” {First(c)} says. “They come out the same every time.”",
+                    1 => $"“Every house worth the name was built on something somebody thought foolish,” {First(c)} says.",
+                    _ => $"“Put it in my hands,” {First(c)} says, “and let the books say whether you were right to.”",
+                };
+            }
+            if (heir)
+            {
+                uint said = 2166136261; foreach (char ch in c.Id + ":heir:" + w.Turn) said = (said ^ ch) * 16777619;
+                asks = " " + (said % 3) switch
+                {
+                    0 => $"“I am not asking you to love me best,” {First(c)} says. “I am asking you to choose well.”",
+                    1 => $"“The law counts years,” {First(c)} says. “I should like the house to count something else.”",
+                    _ => $"“Write it down,” {First(c)} says. “Then let them say what they like.”",
+                };
             }
             // leave to court the one they love, asked in their own words (docs/ALIVE_PLAN.md, item 1, "Wants that are asked, not filed")
             if (u.Request == AmbitionSystem.Love && w.Char(u.RequestArg) is { } beloved)
