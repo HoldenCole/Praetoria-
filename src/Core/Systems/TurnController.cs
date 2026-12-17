@@ -273,6 +273,7 @@ public sealed class TurnController
         SystemWorks.Tick(World, _content.Holdings);
         ProvinceSystem.Tick(World, _content.Holdings);   // provinces: demands left unanswered, houses that are gone, and what rivals ask (docs/PROVINCES.md)   // last year's marks are cleared before this year's works are finished (docs/SYSTEMS.md)
         using (Perf.Time("begin:ProjectSystem.Tick")) { ProjectSystem.Tick(World, _content.Holdings, _content.Businesses); }   // a year passes on every building site (docs/ECONOMY_MARKET.md stage B)
+        _ambitions.Stood(World);   // and a venture one of the house began that stands now is told as founded, this year (the Fallen House playthrough)
         using (Perf.Time("begin:_ventures.Tick")) { _ventures?.Tick(World); }      // last year's offers lapse
         using (Perf.Time("begin:_regions.Tick")) { _regions.Tick(World); }        // the rings: lawlessness, allegiance, risings and secessions (GDD §19) — seeded only for a new leader's name
         TutorialSystem.Setup(World, _content.Tutorial, _senate);   // the tutorial's raiders and motion, in its first year (docs/TUTORIAL.md), RNG-free
@@ -307,6 +308,7 @@ public sealed class TurnController
         AmbitionSystem.RichAgain(World);   // and no one of the house still wants to see it rich again once it is (docs/AMBITIONS.md, "Outgrown")
         AmbitionSystem.HeirGone(World);   // and an heir named who died as the year turned is named no longer, nor read out as named
         AmbitionSystem.LoveGone(World);   // and leave to court one who has wed since is asked no longer
+        _senate.WithdrawGone(World);   // a motion whose subject went as the year turned is withdrawn now, and not in the chronicle of the first report answered (the Fallen House playthrough: "House Lucent withdraws the annulment of an edict" under the exiles taken in)
         _senate.OpenYear(World);   // the forecast of each motion to be counted this year, as the year opens: the count is set against it (C-02)
         VoteMarks.Leanings(World, _senate, World.Protagonist?.HouseId);   // who leans which way on the player's motion as the year opens, so a report that says so is right (docs/events/votes.md, "Promises")
         VoteMarks.Refresh(World, World.Protagonist?.HouseId);   // and the bargains and favours as they stand after the year's turn: a war or blood since the session closes a bargain with that house

@@ -701,10 +701,14 @@ public static class Questions
             string atDoor = w.Courtships.FirstOrDefault(x => x.Incoming && x.TargetId == kin.Id && x.SuitorId != t.Id) is { } door && w.Char(door.SuitorId) is { Alive: true } other
                 ? $" {CourtshipSystem.HouseSaid(w.House(other.HouseId))} has asked for {Pronoun.His(kin)} hand for {other.Name} this year as well." : "";
             bool loyal = kin.NatureTraits.Contains("Loyal"); bool mayElope = CourtshipSystem.Wilful(kin) && s.Favour >= CourtshipSystem.ElopeAt && w.FamilyAutonomy >= 1;
+            // the same asking, still standing, says what has come of it so far (the Fallen House run: the same words three years running,
+            // after a wait and after House Thalen's no)
+            string sofar = (s.ToldToWait ? $" You told {Him(kin)} to wait once, and {He(kin)} has waited." : "")
+                + (s.AskedTurn >= 0 && s.AskedTurn < w.Turn ? $" The match was put to {th?.Name ?? "the other family"} in year {s.AskedTurn}, and refused. They will hear it again this year, if you give your leave again." : "");
             list.Add(new Question
             {
                 Key = Leave + ":" + s.Id, Kind = Leave, Title = First(kin) + " Asks Your Leave to Marry", Scene = "family", Due = due,
-                Body = $"{Cap(Kinship.Said(w, kin))} wants to marry {t.Name} of {th?.Name ?? "another house"}, and has asked for your leave. {First(t)} {(th != null && Economy.HeadOf(w, th)?.Id == t.Id ? $"heads {th.Name} and answers for it {Pronoun.Himself(t)}: {Pronoun.He(t)} " + (s.Favour >= CourtshipSystem.LoveAt ? Pronoun.Verb(t, "want", "wants") + " the match" : Pronoun.Is(t) + " not yet won") : s.Favour >= CourtshipSystem.LoveAt ? "is arguing for the match at home" : "is not yet won")}.{atDoor}\n"
+                Body = $"{Cap(Kinship.Said(w, kin))} wants to marry {t.Name} of {th?.Name ?? "another house"}, and has asked for your leave.{sofar} {First(t)} {(th != null && Economy.HeadOf(w, th)?.Id == t.Id ? $"heads {th.Name} and answers for it {Pronoun.Himself(t)}: {Pronoun.He(t)} " + (s.Favour >= CourtshipSystem.LoveAt ? Pronoun.Verb(t, "want", "wants") + " the match" : Pronoun.Is(t) + " not yet won") : s.Favour >= CourtshipSystem.LoveAt ? "is arguing for the match at home" : "is not yet won")}.{atDoor}\n"
                      + $"With your leave the match is put to {th?.Name ?? "the other family"} on the terms you give: the customary dowry, none, or a rich one, and whose name the children carry, which custom gives to {CourtshipSystem.HouseSaid(w.House(CourtshipSystem.DefaultNameHouse(w, kin, t)))}. "
                      // the dowry's own sentence, so what the bride's house can raise of it is not read as the other terms (the Risen Officer run)
                      + (dowry > 0 && CourtshipSystem.DowryOffer(w, s, CourtshipSystem.Customary) is { Length: > 0 } customary ? $"The customary dowry is {customary}." : "Custom asks no dowry of this match."),

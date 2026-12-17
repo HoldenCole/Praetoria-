@@ -179,7 +179,7 @@ public static class ChoiceStakes
                     string id = cnt.Key[EstatePrefix.Length..]; string name = ctx.Content?.Policies.Estates.FirstOrDefault(x => x.Id == id)?.Name ?? Cap(id.Replace('_', ' '));
                     int now = Systems.PolicySystem.Approval(ctx.World, player.HouseId, id);
                     other.Add(new StakeItem("estate:" + id, EstateIcon(id), cnt.Delta, Signed(cnt.Delta), name + " " + Signed(cnt.Delta), cnt.Delta > 0,
-                        Counted.Figure(now), Counted.Figure(now + cnt.Delta)));
+                        Counted.Figure(now), Counted.Figure(Math.Clamp(now + cnt.Delta, -100, 100))));
                     break;
                 }
                 case AdjustCounterEffect trust when trust.Delta != 0 && trust.Key == Systems.LadderSystem.TrustKey:

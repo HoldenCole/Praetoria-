@@ -608,6 +608,31 @@ public sealed class AmbitionSystem
     }
     public int CheapestVenture() => _ventures.Defs.Where(d => !d.Lender && d.Cost.Credits > 0).Select(d => d.Cost.Credits).DefaultIfEmpty(0).Min();
 
+    /// <summary>A venture begun as a work, whose founding is told once it stands; and the year its stake was asked for.</summary>
+    public const string StandsPrefix = "venture_stands:", StakeAskedPrefix = "venture_stake_asked:";
+    /// <summary>How the venture came to be, as its report says it: the stake asked for, and when, said from the year it stands.</summary>
+    private static void KeepHow(World w, Character who, BusinessDef def, int asked)
+    {
+        int ago = w.Turn - asked; string when = ago <= 0 ? "this year" : ago == 1 ? "last year" : $"in year {asked}";
+        Presentation.Said.Keep(w, Presentation.Said.VentureHow, $"has the venture running that {Pronoun.He(who)} asked you for {when}: your stake of {Money.Credits(def.Cost.Credits)}{(def.BuildTurns > 1 ? ", paid a share a year as it was built," : "")} is {Counted.A(def.Name.ToLowerInvariant())} now, and {Pronoun.He(who)} found the site and struck the bargain {Pronoun.Himself(who)}", who.Id);
+    }
+
+    /// <summary>Ventures one of the house began as works that stand now: their founding is told, with how they came to be. Run as the year
+    /// opens, after the year's works are done, so the report of it can come that year; the year's tick tells any it missed.</summary>
+    public void Stood(World w)
+    {
+        foreach (var (id, fid) in w.Founders.OrderBy(kv => kv.Key, StringComparer.Ordinal).ToList())
+            if (w.Businesses.TryGetValue(id, out var b)) Told(w, b, fid);
+    }
+    private void Told(World w, Business b, string fid)
+    {
+        if (!w.WorldCounters.Remove(StandsPrefix + b.Id)) return;
+        bool staked = w.WorldCounters.Remove(StakeAskedPrefix + b.Id, out int asked);
+        if (w.Char(fid) is not { Alive: true } founder || founder.HouseId != b.OwnerId) return;
+        if (staked && _ventures.Defs.FirstOrDefault(d => d.Id == b.Kind) is { } def) KeepHow(w, founder, def, asked);
+        founder.Flags.Add(FounderChar); Mark(w, FoundedFlag);
+    }
+
     /// <summary>They found a venture in the house's name: with their own money, or with a stake the head granted.</summary>
     private bool Found(World w, House house, Character who, CommandExecutor executor, CommandContext ctx, bool fromPurse)
     {
@@ -619,14 +644,15 @@ public sealed class AmbitionSystem
         { if (fromPurse) { who.Purse += cost; house.Treasury.Credits -= cost; } return false; }
         if (fromPurse) w.WorldCounters[VentureSystem.OwnMoneyPrefix + FoundBusinessCommand.IdFor(house.Id, def.Id, sys)] = 1;
         // a venture founded with the stake the head granted is not one founded "without a word to anyone" (round 2, B-11): the report says so
+        string bizId = FoundBusinessCommand.IdFor(house.Id, def.Id, sys); bool stands = w.Businesses.ContainsKey(bizId);
+        int asked = who.Pursuit?.RequestSince is int since && since >= 0 ? since : w.Turn;
         if (fromPurse) w.Facts.Remove(Presentation.Said.VentureHow + ":" + who.Id);
-        else
-        {
-            int asked = who.Pursuit?.RequestSince is int since && since >= 0 ? since : w.Turn, ago = w.Turn - asked;
-            string when = ago <= 0 ? "this year" : ago == 1 ? "last year" : $"in year {asked}";
-            Presentation.Said.Keep(w, Presentation.Said.VentureHow, $"has the venture running that {Pronoun.He(who)} asked you for {when}: your stake of {Money.Credits(cost)}{(def.BuildTurns > 1 ? ", paid a share a year as it was built," : "")} is {Counted.A(def.Name.ToLowerInvariant())} now, and {Pronoun.He(who)} found the site and struck the bargain {Pronoun.Himself(who)}", who.Id);
-        }
-        w.Founders[FoundBusinessCommand.IdFor(house.Id, def.Id, sys)] = who.Id; who.Pursuit!.Note = $"Founded {Counted.A(def.Name.ToLowerInvariant())}."; who.Flags.Add(FounderChar); Mark(w, FoundedFlag); LifeSystem.Note(w, who, "venture", $"Founded {Counted.A(def.Name.ToLowerInvariant())} for the house.");
+        else if (stands) KeepHow(w, who, def, asked);
+        else w.WorldCounters[StakeAskedPrefix + bizId] = asked;
+        w.Founders[bizId] = who.Id; who.Pursuit!.Note = $"Founded {Counted.A(def.Name.ToLowerInvariant())}."; LifeSystem.Note(w, who, "venture", $"Founded {Counted.A(def.Name.ToLowerInvariant())} for the house.");
+        // the story of it, and its first book of accounts, wait until it stands (the Fallen House playthrough: "has the venture running",
+        // in the year the shipyard was still building): one begun as a work is marked when the work is done
+        if (stands) { who.Flags.Add(FounderChar); Mark(w, FoundedFlag); } else w.WorldCounters[StandsPrefix + bizId] = 1;
         if (who.Pursuit.Goal == "restore_house_fortunes") who.Pursuit.Given += cost;   // what they built for the house is what they gave it
         w.Log($"{who.Name} founds {Counted.A(def.Name.ToLowerInvariant())} for {house.Name}{(fromPurse ? $" with {Pronoun.His(who)} own money" : " with the house's stake")}.");
         return true;
@@ -703,6 +729,7 @@ public sealed class AmbitionSystem
                 b.FounderId = fid; w.Founders.Remove(b.Id);
                 // founded with their own money, it is their own (docs/WEALTH.md "A venture of one's own")
                 if (w.WorldCounters.Remove(VentureSystem.OwnMoneyPrefix + b.Id) && w.Char(fid) is { Alive: true } own && own.HouseId == house.Id) b.HeldById = fid;
+                Told(w, b, fid);   // begun as a work and standing now: its founding is told, if the year's opening did not (Stood)
             }
         if (w.FamilyAutonomy <= 0) return;
 

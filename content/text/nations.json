@@ -132,13 +132,13 @@
     {
       "id": "the_host_is_through_the_march",
       "title": "The Host Is Through the March",
-      "body": "A picket from the march has come in with its engines burned half out: their host is through, and bound for a world of the Reach. Your admiral pins its course to the chart with two fingers. “It will sit over that world until the world falls,” the admiral says. “That takes it longer than it would take us. Then it goes home with what it took. Whoever means to stop it has that long.” The houses nearest the march may not have heard.",
+      "body": "A picket from the march has come in with its engines burned half out: a host from beyond is through, and bound for a world of the Reach. Your admiral pins its course to the chart with two fingers. “It will sit over that world until the world falls,” the admiral says. “That takes it longer than it would take us. Then it goes home with what it took. Whoever means to stop it has that long.” The houses nearest the march may not have heard.",
       "versions": [
         {
           "body": "The beacons along the march went dark one after another last night, which is how the Reach usually finds out. A host from beyond has crossed and is making for one of the Reach's worlds. At the plotting table the watch officer reads the figures twice. “It does not hurry and it does not leave early,” the officer says. “It sits over a world until the world gives in, then goes home heavier than it came.” Every house near the march will be asking tonight whose business this is."
         },
         {
-          "body": "A letter comes from a house whose worlds lie near the march, sealed twice and written in haste. Their host is through, and its course is set on a world of the Reach. “It is slow and it is patient,” the letter says. “It will sit over one world until that world gives in, and then go home with what it took. We have counted their hulls, and ours. We should be glad to know what you count.” The houses with hulls to spare have a season, perhaps two."
+          "body": "A letter comes from a house whose worlds lie near the march, sealed twice and written in haste. A host from beyond the Reach is through, and its course is set on a world of the Reach. “It is slow and it is patient,” the letter says. “It will sit over one world until that world gives in, and then go home with what it took. We have counted their hulls, and ours. We should be glad to know what you count.” The houses with hulls to spare have a season, perhaps two."
         }
       ],
       "choices": {
@@ -185,7 +185,7 @@
     {
       "id": "their_host_is_beaten",
       "title": "Their Host Is Beaten",
-      "body": "Your fleet has met their host and beaten it. The flagship's report runs to four lines and the list of the dead to four pages. “That counts for more in the war's tally than anything short of taking a world,” your admiral writes. “It will be talked about. The crews would like it talked about with money.” In the Senate they are already congratulating themselves, and have not yet asked whose fleet it was.",
+      "body": "Your fleet has met the host from beyond the march and beaten it. The flagship's report runs to four lines and the list of the dead to four pages. “That counts for more in the war's tally than anything short of taking a world,” your admiral writes. “It will be talked about. The crews would like it talked about with money.” In the Senate they are already congratulating themselves, and have not yet asked whose fleet it was.",
       "choices": {
         "give_the_crews_their_due": "Pay the crews a bounty out of the house's own purse.",
         "let_the_reach_know": "See that the whole Reach knows whose colours were in front."

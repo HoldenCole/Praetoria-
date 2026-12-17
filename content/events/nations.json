@@ -929,7 +929,7 @@
             },
             {
               "type": "log",
-              "text": "Word came that their host was through the march. {self.name} wrote that night to every house with a world near it, offering what was known of its numbers and its road. Some of them had not heard yet."
+              "text": "Word came that a host from beyond was through the march. {self.name} wrote that night to every house with a world near it, offering what was known of its numbers and its road. Some of them had not heard yet."
             }
           ]
         },
@@ -943,7 +943,7 @@
             },
             {
               "type": "log",
-              "text": "Word came that their host was through the march. {self.name} looked to the house's own orbits first, and let the houses nearer the march look to theirs."
+              "text": "Word came that a host from beyond was through the march. {self.name} looked to the house's own orbits first, and let the houses nearer the march look to theirs."
             }
           ]
         }
@@ -1174,7 +1174,7 @@
             },
             {
               "type": "log",
-              "text": "The house's fleet met their host and beat it. {self.name} paid the crews a bounty out of the house's own purse before the Senate had finished congratulating itself."
+              "text": "The house's fleet met the host from beyond the march and beat it. {self.name} paid the crews a bounty out of the house's own purse before the Senate had finished congratulating itself."
             }
           ]
         },
@@ -1188,7 +1188,7 @@
             },
             {
               "type": "log",
-              "text": "The house's fleet met their host and beat it. {self.name} saw to it that the Reach knew whose colours had been in front."
+              "text": "The house's fleet met the host from beyond the march and beat it. {self.name} saw to it that the Reach knew whose colours had been in front."
             }
           ]
         }

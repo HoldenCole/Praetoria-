@@ -147,8 +147,18 @@ public sealed class AdjustCounterEffect : IEffect
     public string Key { get; }
     public int Delta { get; }
     public AdjustCounterEffect(string key, int delta) { Key = key; Delta = delta; }
-    public void Apply(EvalContext ctx) =>
-        ctx.World.WorldCounters[Key] = ctx.World.Counter(Key) + Delta;
+    public void Apply(EvalContext ctx)
+    {
+        var w = ctx.World; w.WorldCounters[Key] = w.Counter(Key) + Delta;
+        // what an estate thinks of the house, moved by a report, moves now as its chip says, and lasts while the offset fades (the Fallen
+        // House playthrough: "+10 with the commons" on the choice, and nothing in what came of it, the regard waiting on the year's drift)
+        if (Key.StartsWith(EstatePrefix, StringComparison.Ordinal) && w.Protagonist is { } p)
+        {
+            string key = Systems.PolicySystem.ApprovalKey(w, p.HouseId, Key[EstatePrefix.Length..]);
+            w.WorldCounters[key] = Math.Clamp(w.Counter(key) + Delta, -100, 100);
+        }
+    }
+    public const string EstatePrefix = "estate_offset:";
 }
 
 /// <summary>Grant a trait. JSON: { "type": "addTrait", "role": "self", "trait": "Cool-Headed", "kind": "aptitude" }.</summary>

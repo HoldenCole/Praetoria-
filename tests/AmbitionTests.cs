@@ -145,7 +145,9 @@ public class AmbitionTests
         int ventures = w.Businesses.Values.Count(b => b.OwnerId == mine.Id) + w.Projects.Count(p => p.OwnerId == mine.Id);
         Years(tc, w, ctx, 1);
         Assert.True(w.Businesses.Values.Count(b => b.OwnerId == mine.Id) + w.Projects.Count(p => p.OwnerId == mine.Id) > ventures, rich.Pursuit!.Note);
-        Assert.True(rich.Purse < cheapest + 10, "it was their own money"); Assert.True(w.HasFlag(AmbitionSystem.FoundedFlag)); Assert.Contains("Founded", rich.Pursuit.Note);
+        Assert.True(rich.Purse < cheapest + 10, "it was their own money"); Assert.Contains("Founded", rich.Pursuit.Note);
+        // the founding is told once the venture stands, and not while it is still a work (the Fallen House playthrough)
+        Assert.Equal(!w.Founders.Keys.Any(k => !w.Businesses.ContainsKey(k)), w.HasFlag(AmbitionSystem.FoundedFlag));
         Assert.True(w.Founders.Values.Contains(rich.Id) || w.Businesses.Values.Any(b => b.FounderId == rich.Id));
         var again = SaveSystem.Deserialize(SaveSystem.Serialize(w)); Assert.Equal(w.Founders.Count, again.Founders.Count);   // who began it survives a save
 
@@ -153,6 +155,26 @@ public class AmbitionTests
         Years(tc, w, ctx, 2); Assert.Equal(AmbitionSystem.Stake, poor.Pursuit!.Request); int stake = int.Parse(poor.Pursuit.RequestArg); int treasury = mine.Treasury.Credits;
         Assert.True(Do(tc, w, ctx, new AmbitionCommand(me.Id, AmbitionCommand.Grant, poor.Id, tc.Ambitions)));
         Assert.True(mine.Treasury.Credits < treasury, "the house paid"); Assert.True(mine.Treasury.Credits >= treasury - stake); Assert.Equal(1, poor.Pursuit.Helped);
+    }
+
+    [Fact]
+    public void A_venture_begun_as_a_work_is_told_as_founded_once_it_stands_and_not_while_it_is_building()
+    {
+        // the Fallen House playthrough: "has the venture running" in the year the shipyard was still building
+        var (tc, w, me, mine, ctx) = Start(); int cheapest = tc.Ambitions.CheapestVenture();
+        var rich = Kin(w, mine, me, "rich", "amass_a_fortune"); rich.Purse = cheapest + 10; mine.Treasury.Credits = 300; mine.Treasury.Materials = 200; mine.Treasury.Manpower = 200; mine.Treasury.Influence = 50;
+        Years(tc, w, ctx, 1); Assert.Contains("Founded", rich.Pursuit!.Note);
+        string id = Assert.Single(w.Founders, kv => kv.Value == rich.Id).Key;
+        if (w.Businesses.ContainsKey(id)) return;   // opened at once: told at once, as the test above has it
+        Assert.False(w.HasFlag(AmbitionSystem.FoundedFlag)); Assert.DoesNotContain(AmbitionSystem.FounderChar, rich.Flags);
+        int years = 0;
+        for (; years < 8 && !w.HasFlag(AmbitionSystem.FoundedFlag); years++)
+        {
+            ProjectSystem.Tick(w, Content.Holdings, Content.Businesses);   // the works go on as the years do
+            bool stood = w.Businesses.ContainsKey(id); Years(tc, w, ctx, 1);
+            Assert.Equal(stood, w.HasFlag(AmbitionSystem.FoundedFlag));
+        }
+        Assert.True(w.HasFlag(AmbitionSystem.FoundedFlag)); Assert.Contains(AmbitionSystem.FounderChar, rich.Flags); Assert.Equal(rich.Id, w.Businesses[id].FounderId);
     }
 
     [Fact]
