@@ -13,7 +13,7 @@ namespace Praetoria.Core.Presentation;
 /// with the real figures that applied: the year's pools, every store and the treasury to the single credit, the purse, legitimacy,
 /// strain, health, skills, the step in the service, the house's rank and its claims, wars begun and ended, worlds and provinces gained and
 /// lost, the house's people (a death, one taken in or gone, a wedding), what each estate thinks of the house, the Reach's trust in its
-/// magistrates, and what each person thinks of you. Read only.
+/// magistrates, the realm's goodwill, unrest and corruption, the score of each war, and what each person thinks of you. Read only.
 /// </summary>
 public static class Changes
 {
@@ -42,6 +42,9 @@ public static class Changes
         /// <summary>The allegiance of each region kept, and the learning banked toward each skill's next step: what a desk's assessing
         /// or a brief's pleading moves (persona playtest round 1, H-04: the promise and the result agree).</summary>
         internal readonly Dictionary<string, int> Allegiance = new(StringComparer.Ordinal), Learning = new(StringComparer.Ordinal);
+        /// <summary>The realm's goodwill, unrest and corruption, and the house's score in each of its wars ("houseA|houseB"): what a report's
+        /// answer moves and its chip shows (the playthrough of 2026-12-18: "+2 goodwill −1 unrest" on the choice, only "+100 credits" after).</summary>
+        internal readonly Dictionary<string, int> Realm = new(StringComparer.Ordinal), Scores = new(StringComparer.Ordinal);
         /// <summary>Where the chronicle stood, so what it wrote since can be read (<see cref="Written"/>).</summary>
         public int History { get; internal set; }
         /// <summary>The marks the rules read at the year's turn (the world's flags and counters, the flags on people), as a signature:
@@ -78,6 +81,8 @@ public static class Changes
         foreach (var m in w.Marriages) if (w.Char(m.A)?.HouseId == house.Id || w.Char(m.B)?.HouseId == house.Id) p.Warmth[m.A + "|" + m.B] = m.Warmth;
         foreach (var f in w.Fleets.Values) if (f.OwnerId == house.Id) p.Loyalty[f.Id] = f.Loyalty;
         foreach (var (id, rs) in w.Regions) { p.Lawless[id] = rs.Lawlessness; p.Allegiance[id] = rs.Allegiance; }
+        foreach (var k in ChoiceStakes.RealmKeys) p.Realm[k] = w.Counter(k);
+        foreach (var war in w.Wars) if (war.Involves(house.Id)) p.Scores[ScoreKey(war)] = war.Score(house.Id);
         return p;
     }
 
@@ -197,6 +202,16 @@ public static class Changes
                 int was = b.Estates.GetValueOrDefault(e.Id), now = PolicySystem.Approval(w, house.Id, e.Id), d = now - was; if (d == 0) continue;
                 items.Add(new StakeItem("estate:" + e.Id, ChoiceStakes.EstateIcon(e.Id), d, Sign(d), e.Name + " " + Sign(d), d > 0, Counted.Figure(was), Counted.Figure(now)));
             }
+        // the realm's goodwill, unrest and corruption, said as the choice's chip said them
+        foreach (var k in ChoiceStakes.RealmKeys)
+            if (ChoiceStakes.RealmItem(k, b.Realm.GetValueOrDefault(k), w.Counter(k) - b.Realm.GetValueOrDefault(k)) is { } realm) items.Add(realm);
+        // the house's score in each war it was in before and is still in
+        foreach (var war in w.Wars.Where(x => x.Involves(house.Id)).OrderBy(ScoreKey, StringComparer.Ordinal))
+        {
+            if (!b.Scores.TryGetValue(ScoreKey(war), out var was)) continue;
+            int now = war.Score(house.Id), d = now - was; if (d == 0) continue;
+            items.Add(new StakeItem("war_score", "war", d, Sign(d), $"War score {Sign(d)} in the war with {w.House(war.Other(house.Id))?.Name ?? "the enemy"}", d > 0, Num(was), Num(now)));
+        }
         int trust = LadderSystem.Trust(w);
         if (trust != b.Trust) { int d = trust - b.Trust; items.Add(new StakeItem("trust", "tied-scroll", d, Sign(d), "Trust in the magistrates " + Sign(d), d > 0, b.Trust.ToString(CultureInfo.InvariantCulture), trust.ToString(CultureInfo.InvariantCulture))); }
         // the loyalty of the house's fleets, and the lawlessness of the regions: what a drill or a patrol does (persona playtest E7)
@@ -245,6 +260,7 @@ public static class Changes
         items.AddRange(between.OrderByDescending(x => Math.Abs(x.Amount)).ThenBy(x => x.PersonId, StringComparer.Ordinal).ThenBy(x => x.Kind, StringComparer.Ordinal));
         return items;
     }
+    private static string ScoreKey(War war) => war.HouseA + "|" + war.HouseB;
     /// <summary>Whether a regard is one a result names between two others: both of the house, neither of them the head, both living. Only the
     /// house's own, so that a wedding's new kin do not crowd the box.</summary>
     private static bool Between(World w, string houseId, string headId, Relationship r) =>

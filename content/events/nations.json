@@ -2092,20 +2092,30 @@
       ],
       "choices": [
         {
+          "id": "hire_the_crew",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "adjustResource",
+              "resource": "manpower",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "Word came that the Hollow Crown had struck {fact:hull_struck|another ship} from its lists, not lost, only unpaid for. {self.name} sent an agent to take on what could be had of its crew, who were good hands and asked little."
+            }
+          ]
+        },
+        {
           "id": "mark_it",
           "effects": [
             {
               "type": "log",
               "text": "Word came that the Hollow Crown had struck {fact:hull_struck|another ship} from its lists, not lost, only unpaid for. {fact:hulls_left|It has fewer than it had}. {self.name} had the house's clerks keep the count."
-            }
-          ]
-        },
-        {
-          "id": "pity_them",
-          "effects": [
-            {
-              "type": "log",
-              "text": "Word came that the Hollow Crown had struck {fact:hull_struck|another ship} from its lists. {fact:hulls_left|It has fewer than it had}. {self.name} thought of its court, still keeping every office of an empire, and found it hard to hate them."
             }
           ]
         }
@@ -2319,6 +2329,25 @@
       ],
       "choices": [
         {
+          "id": "pay_the_frontier",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:frontier",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "The Great Khan was dead, and the khans were quarrelling over who came next. {self.name} sent the frontier towns a season's garrison pay while they did, and the rim remembered which house had thought of it."
+            }
+          ]
+        },
+        {
           "id": "mark_it",
           "effects": [
             {
@@ -2515,6 +2544,11 @@
               "delta": 1
             },
             {
+              "type": "adjustCounter",
+              "key": "estate_offset:frontier",
+              "delta": -2
+            },
+            {
               "type": "log",
               "text": "A house of the Reach had made war beyond the rim with no vote of the Senate. {self.name} called it what it was: a raid for money under a house's colours, which the whole Reach would answer for if it went wrong."
             }
@@ -2523,6 +2557,11 @@
         {
           "id": "wish_them_luck",
           "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:frontier",
+              "delta": 3
+            },
             {
               "type": "log",
               "text": "A house of the Reach had made war beyond the rim with no vote of the Senate. {self.name} noted that the border has always been raided from both sides, and that the Senate has never yet stopped a raid by disapproving of it."
@@ -2559,6 +2598,11 @@
               "delta": 1
             },
             {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": 3
+            },
+            {
               "type": "log",
               "text": "The house's fleet had sacked a world beyond the rim and come away with what it could carry. {self.name} had a share of it given to the crews before the house's clerks had finished counting."
             }
@@ -2568,8 +2612,13 @@
           "id": "bank_it",
           "effects": [
             {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": -3
+            },
+            {
               "type": "log",
-              "text": "The house's fleet had sacked a world beyond the rim and come away with what it could carry. {self.name} had it counted, and banked."
+              "text": "The house's fleet had sacked a world beyond the rim and come away with what it could carry. {self.name} had it counted, and banked. The crews had read all nine pages, and said so in the wardrooms."
             }
           ]
         }
@@ -2734,6 +2783,25 @@
         }
       ],
       "choices": [
+        {
+          "id": "pay_the_crews",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:officers",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "The war beyond the rim had ended with neither side ahead: a white peace. Every world went back to whoever had held it before. {self.name} paid the house's crews a bonus all the same, for years that had won them nothing, and the wardrooms remembered it."
+            }
+          ]
+        },
         {
           "id": "count_the_cost",
           "effects": [

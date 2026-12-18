@@ -359,11 +359,7 @@ public static class Questions
     {
         string first = by.Name.Split(' ')[0], him = Pronoun.Him(by), he = Pronoun.He(by);
         var parts = new List<string>();
-        if (Opinion.Of(w, by.Id, me.Id) < 0)
-        {
-            string why = TableSystem.Why(w, by.Id, me.Id, against: true);
-            parts.Add($"With {first}, it comes down to {(why == "slights" ? "old slights, given and returned" : why)}.");
-        }
+        if (Opinion.Of(w, by.Id, me.Id) < 0) parts.Add(SlightRoot(w, me, house, by, sl));
         else parts.Add($"{first} has no quarrel with you that you know of, which makes it the stranger.");
         var last = w.SlightsDealt.Where(o => o != sl && o.ById == by.Id && o.ToId == sl.ToId && o.Turn < sl.Turn && o.Answer.Length > 0 && o.Answer != SlightSystem.Quiet)
             .OrderByDescending(o => o.Turn).FirstOrDefault();
@@ -375,11 +371,35 @@ public static class Questions
                 SlightSystem.Gift => $"The last time, you sent {him} a gift, as if nothing had happened.",
                 _ => "The last time, you let it pass.",
             });
-        int gap = bh.Legitimacy - house.Legitimacy;
-        parts.Add(gap < -5 ? $"{Cap(Counted.Mid(bh.Name))} stands below your house, and has more to gain by this than you have to lose."
-            : gap > 5 ? $"{Cap(Counted.Mid(bh.Name))} stands above your house, and can afford the sport."
-            : $"{Cap(Counted.Mid(bh.Name))} and your house stand about level, which is when these things count for most.");
+        // how the houses stand, in one of two tellings each (the Imperial Court playthrough, 2026-12-18: "can afford the sport" four slights running)
+        int gap = bh.Legitimacy - house.Legitimacy; bool other = FaceCast.Hash(by.Id + ":" + sl.Turn + ":stands") % 2 == 1; string them = Cap(Counted.Mid(bh.Name));
+        parts.Add(gap < -5 ? (other ? $"{them} stands below your house, and a slight is the cheapest way up that it knows." : $"{them} stands below your house, and has more to gain by this than you have to lose.")
+            : gap > 5 ? (other ? $"{them} stands above your house, and means it to stay there." : $"{them} stands above your house, and can afford the sport.")
+            : other ? $"{them} and your house stand about level, and the Senate will watch to see which gives way." : $"{them} and your house stand about level, which is when these things count for most.");
         return string.Join(" ", parts);
+    }
+
+    /// <summary>What the slighter holds against you, in a sentence: the grievance the regard book keeps (<see cref="TableSystem.Why"/>); a
+    /// quarrel handed down, with whose it was; and slights that only breed slights, said by what has passed between you (the Imperial Court
+    /// playthrough, 2026-12-18: "it comes down to old slights, given and returned" from four heads of house in one game, and "what the head
+    /// before you did" with no head named).</summary>
+    private static string SlightRoot(World w, Character me, House house, Character by, SlightDealt sl)
+    {
+        string first = by.Name.Split(' ')[0], him = Pronoun.Him(by), he = Pronoun.He(by), why = TableSystem.Why(w, by.Id, me.Id, against: true);
+        if (why == "what the head before you did")
+        {
+            var old = RegardBook.Notes(w, by.Id, me.Id).Where(n => n.Cause == RegardBook.Inherited && n.Amount < 0).OrderBy(n => n.Amount).Select(n => w.Char(n.Detail)).FirstOrDefault(c => c != null);
+            if (old != null)
+                return old.HouseId == house.Id ? $"{first}'s quarrel was with {old.Name}, and it passed to you with the house."
+                    : $"{first} took up {old.Name}'s quarrel with your house, and has kept it.";
+        }
+        if (why != "slights") return $"With {first}, it comes down to {why}.";
+        int theirs = w.SlightsDealt.Count(o => o != sl && o.ById == by.Id && o.Turn <= sl.Turn && w.Char(o.ToId)?.HouseId == house.Id);
+        int back = w.SlightsDealt.Count(o => o.ById == by.Id && o.Answer == SlightSystem.InKind && w.Char(o.ToId)?.HouseId == house.Id)
+            + w.SlightsDealt.Count(o => o.ById == me.Id && o.ToId == by.Id);
+        return back > 0 ? $"With {first}, it is slight for slight now: your house has paid {him} back {Counted.Often(back)}, and {he} {Pronoun.Verb(by, "have", "has")} let none of it go."
+            : theirs > 0 ? $"With {first}, there is no quarrel older than the slights themselves, and each one makes the next come easier."
+            : $"{first} has never said what {he} {Pronoun.Verb(by, "hold", "holds")} against you, and this is as near as {he} has come to saying it.";
     }
 
     /// <summary>Who brings the news of the agents, and what they say (round 3: "'Agents of House Corwin' is still a form"): the house's
@@ -758,10 +778,15 @@ public static class Questions
         int plain = CourtshipSystem.Terms(w, s, CourtshipSystem.Customary, "");
         foreach (var level in new[] { CourtshipSystem.Customary, CourtshipSystem.None, CourtshipSystem.Rich })
         {
-            var (ok, _, why) = CourtshipSystem.Answer(w, s, level, ""); var pay = CourtshipSystem.DowryPays(w, s, level); int lean = CourtshipSystem.Terms(w, s, level, "") - plain;
+            var (ok, score, why) = CourtshipSystem.Answer(w, s, level, ""); var pay = CourtshipSystem.DowryPays(w, s, level); int lean = CourtshipSystem.Terms(w, s, level, "") - plain;
             var give = new SettleSuitCommand(me.Id, s.Id, SettleSuitCommand.Propose, level, "");
             var items = new List<StakeItem>();
             if (ok) { items.Add(new StakeItem("marriage", "marriage", 1, "weds " + kin.Name, kin.Name + " weds " + t.Name, true, PersonId: t.Id)); if (pay.Due > 0 && DowryChip(house, pay, wePay) is { } chip) items.Add(chip); }
+            // their no, on the choice itself and not only under the pointer (the Fallen House playthrough, 2026-12-18: three leaves given
+            // with nothing on them, year after year, each refused)
+            else if (CourtshipSystem.DowryRefusal(w, s, level) == null)
+                items.Add(new StakeItem("marriage", "marriage", 0, "They refuse", why.StartsWith("they will refuse", StringComparison.Ordinal)
+                    ? $"{CourtshipSystem.HouseSaid(w.House(t.HouseId))} will refuse: the match stands at {Counted.Figure(score)} with them, and needs {CourtshipSystem.AcceptAt}" : Cap(why), false, PersonId: t.Id));
             string label = level == CourtshipSystem.Customary ? "Give your leave, with the customary dowry" : level == CourtshipSystem.None ? (wePay ? "Give your leave, with no dowry" : "Give your leave, asking no dowry") : (wePay ? "Give your leave, with a rich dowry" : "Give your leave, asking a rich dowry");
             // said to the one who asks first, in the head's voice (the owner's playtest of 2026-12-17)
             string tf = First(t), voiced = (level == CourtshipSystem.Customary ? $"“Marry {tf}, then.”" : level == CourtshipSystem.None ? (wePay ? $"“Marry {tf}. The house can spare nothing more.”" : $"“Marry {tf}. We ask nothing with {Him(t)}.”")
@@ -894,12 +919,14 @@ public static class Questions
                 string stood = now.Length == 0 ? $"{Pronoun.Verb(c, "are", "is")} of no rank in {service}" : $"{Pronoun.Verb(c, "have", "has")} been {Counted.A(now)} in {service} " + (years <= 0 ? "since this year" : $"for {Counted.Years(years)}");
                 // the rank named once: the request already says it ("asks you to speak for his promotion to Lieutenant"), so not again here
                 bool named = AmbitionSystem.RequestSays(w, c).EndsWith(" to " + nextRank, StringComparison.Ordinal);
-                asks = $" {Cap(He(c))} {stood}{(named ? "" : $", and would be {Counted.A(nextRank)}")}. " + (said % 4) switch
+                asks = $" {Cap(He(c))} {stood}{(named ? "" : $", and would be {Counted.A(nextRank)}")}. " + (u.Deferred ? 4 : said % 4) switch
                 {
                     0 => $"“I have done the work,” {First(c)} says. “I would like it to be seen.”",
                     1 => $"“Others with less to show have risen on a word,” {First(c)} says. “I only ask for the same.”",
                     2 => $"“It need only be a line in a letter,” {First(c)} says, “so long as it is from you.”",
-                    _ => $"“I would not ask if the work spoke for itself,” {First(c)} says. “Here it does not.”",
+                    3 => $"“I would not ask if the work spoke for itself,” {First(c)} says. “Here it does not.”",
+                    // asked again after a not yet, said as asked again (the Old Lion playthrough, 2026-12-18: an ask word for word a year apart)
+                    _ => $"“I have had the year you asked me to have,” {First(c)} says. “Here is what I did with it.”",
                 };
             }
             // a command asked for, with what it is and who has it, and in their own words (the Old Lion playthrough: "Your daughter and heir
@@ -912,14 +939,16 @@ public static class Questions
                 string who = adm == null ? $"{ships}, and nobody commands it." : adm.Id == me.Id ? $"{ships}, and you command it yourself." : $"{ships}, and {adm.Name} commands it.";
                 string measure = adm == null || adm.Id == me.Id ? $" {First(c)} has {theirs} in tactics." : $" {First(c)} has {theirs} in tactics to {First(adm)}'s {held}.";
                 uint said = 2166136261; foreach (char ch in c.Id + ":command:" + wanted.Id) said = (said ^ ch) * 16777619;
-                asks = $" {who}{measure} " + (said % 4) switch
+                asks = $" {who}{measure} " + (u.Deferred ? 4 : said % 4) switch
                 {
                     0 => $"“I have read every report it sent home,” {First(c)} says. “I could have written better ones from the bridge.”",
                     1 => $"“A house's ships are not its ornaments,” {First(c)} says. “Let one of the house sail them.”",
                     2 => $"“Give me the ships and a year,” {First(c)} says, “and judge me by the year.”",
-                    _ => adm == null ? $"“Ships with nobody to answer for them drift,” {First(c)} says. “I will answer for these.”"
+                    3 => adm == null ? $"“Ships with nobody to answer for them drift,” {First(c)} says. “I will answer for these.”"
                         : adm.Id == me.Id ? $"“You have the Senate,” {First(c)} says. “Let me have the ships.”"
                         : $"“{First(adm)} is a sound officer,” {First(c)} says. “I am a better one, and {He(adm)} knows it.”",
+                    // asked again after a not yet (the Old Lion playthrough, 2026-12-18: the same words in years 10 and 11)
+                    _ => $"“You told me to wait,” {First(c)} says. “I have waited, and the ships have not got any better without me.”",
                 };
                 rises = $" {First(c)} commands {Counted.Mid(wanted.Name)}{(adm != null && adm.Id != me.Id ? $", over {adm.Name}" : "")}.";
             }
@@ -999,7 +1028,7 @@ public static class Questions
             list.Add(new Question
             {
                 Key = Request + ":" + c.Id, Kind = Request, Title = First(c) + " Asks Something of You", Scene = "family", Due = due,
-                Body = $"{RequestScene(w, me, c)} {Cap(Kinship.Said(w, c))} {AmbitionSystem.RequestSays(w, c)}.{asks}" + (prospect != null ? $" It would be {prospect.Says}.{(swing.Length > 0 ? $" What it earns moves with the times: {swing}." : "")}" : "") + (loser != null ? $" Granted, {First(c)} stands before {loser.Name}, {Kinship.Said(w, loser)}, who {(house.NamedHeirId == loser.Id ? "is your named heir now" : "stands first by the law of the house now")}." : heir ? $" Nobody stands before {First(c)} now: granted, it is written down." : "") + " " + RequestPast(w, c, u),
+                Body = $"{RequestScene(w, me, c, u)} {Cap(Kinship.Said(w, c))} {AmbitionSystem.RequestSays(w, c)}.{asks}" + (prospect != null ? $" It would be {prospect.Says}.{(swing.Length > 0 ? $" What it earns moves with the times: {swing}." : "")}" : "") + (loser != null ? $" Granted, {First(c)} stands before {loser.Name}, {Kinship.Said(w, loser)}, who {(house.NamedHeirId == loser.Id ? "is your named heir now" : "stands first by the law of the house now")}." : heir ? $" Nobody stands before {First(c)} now: granted, it is written down." : "") + " " + RequestPast(w, c, u),
                 Facts = $"{First(c)} {Presentation.Regard.Thinks(Opinion.Of(w, c.Id, me.Id))} ({Presentation.Regard.Signed(Opinion.Of(w, c.Id, me.Id))}){Traits(w, content, c)}. Granting it costs " + costs + ".",
                 Lapse = $"Left unanswered by the end of {YearSays(due, w.Turn)}, {First(c)} takes your silence for a no.",
                 Cast = Roles(("kin", c.Id)), Answers = answers, Go = "dynasty:ambitions", GoSays = "See what each of the house is after, in Dynasty",
@@ -1010,10 +1039,16 @@ public static class Questions
     /// <summary>Where and how one of the house comes to ask, by what they think of you (the card audit of 2026-12-17: the requests were the
     /// barest cards of five play-throughs, a line and a quote): one who thinks well of you chooses a moment; one who does not makes it formal.
     /// No speech here: the asking's own words are the quote that follows.</summary>
-    private static string RequestScene(World w, Character me, Character c)
+    private static string RequestScene(World w, Character me, Character c, Pursuit u)
     {
         int op = Opinion.Of(w, c.Id, me.Id); uint h = FaceCast.Hash(c.Id + ":asks:" + w.Turn);
         string f = First(c), he = He(c);
+        // asked again after a not yet, the scene is the coming back (the Old Lion playthrough, 2026-12-18: the same scene, word for word,
+        // in years 10 and 11, and "the last time she asked" told at the end as an afterthought)
+        if (u.Deferred)
+            return op >= 40 ? $"{f} comes back to it a year after you told {Him(c)} not yet, as you said {he} might, and does not wait for supper this time."
+                : op >= 0 ? $"A year after you told {Him(c)} not yet, {f} asks your secretary for an hour again, and brings the same notes with a new page on top."
+                : $"{f} is back a year after you told {Him(c)} not yet, as you told {Him(c)} to be, and makes sure you know it.";
         string[] lines = op >= 40 ? new[]
         {
             $"{f} finds you in the garden after supper, and walks a turn with you before {he} comes to it.",
@@ -1047,8 +1082,7 @@ public static class Questions
         string answered = AmbitionSystem.AnsweredSays(u);
         if (answered.Length > 0) parts.Add($"Of what {He(c)} has asked {(toward ? "toward it" : "of you")}, {answered}.");
         else if (!u.Deferred) parts.Add($"{Cap(He(c))} has not asked you for anything{(toward ? " toward it" : "")} before.");
-        // the stake's own words already say a "not yet" (A_stake_asked_again_is_said_as_asked_again...)
-        if (u.Deferred && u.Request != AmbitionSystem.Stake) parts.Add($"The last time {He(c)} asked, you told {Him(c)} not yet.");
+        // a "not yet" is told in the scene (RequestScene), so not again here
         return string.Join(" ", parts);
     }
 

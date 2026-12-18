@@ -137,7 +137,19 @@
         "say_it_back": "Tell {speaker.first} that you are with {speaker.him} too, whatever comes.",
         "ask_them_to_carry_more": "Ask {speaker.first} to carry more of the house's weight.",
         "thank_them_formally": "Thank {speaker.him} formally, as the head of a house thanks one of it."
-      }
+      },
+      "//": "The Fallen House and Circling Heir playthroughs of 2026-12-18: the card came every third year, word for word.",
+      "versions": [
+        {
+          "body": "{speaker.Who} stops you in the long gallery, under the portraits of the house, and waits until the steward has gone by. “I do not say this often,” {speaker.first} says, “so I will say it once. Whatever the year brings, I am with you.” {speaker.He} puts it down to {speaker.gratitude}, and is gone down the gallery before you can answer."
+        },
+        {
+          "body": "The house is asleep when {speaker.who} knocks at your study, with a lamp and no papers, which is how you know it is not business. “I wanted you to hear it from me,” {speaker.first} says, “and not have to guess at it. I am with you, whatever comes.” It comes down to {speaker.gratitude}, {speaker.he} says, and {speaker.he} leaves you the lamp."
+        },
+        {
+          "body": "{speaker.Who} comes back from the landing field in your car, and says nothing for most of the way. Then, at the gate: “If it ever comes to choosing sides in this house,” {speaker.first} says, “you need not count me. I am on yours.” {speaker.He} puts it down to {speaker.gratitude}, and gets out before you can answer."
+        }
+      ]
     },
     {
       "id": "blood_between_your_houses",

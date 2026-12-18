@@ -58,6 +58,32 @@ public class DeeperCardsTests
         Assert.Contains($"The last time, you answered {Pronoun.Him(by)} in kind.", SlightCard(tc).Body);
     }
 
+    [Fact]
+    public void A_slight_names_whose_quarrel_was_handed_down_and_says_slight_for_slight_once_it_is()
+    {
+        // the Old Lion and Imperial Court playthroughs, 2026-12-18: "what the head before you did", no head named; and "old slights, given
+        // and returned" from four heads of house in one game
+        var (tc, w, me, mine, ctx) = Start(); var by = Rival(w, mine); string first = by.Name.Split(' ')[0];
+        var old = new Character { Id = "deep_old_head", Name = "Old Test", HouseId = mine.Id, Age = 70, Sex = "male", Alive = false };
+        w.Characters[old.Id] = old;
+        foreach (var n in RegardBook.Notes(w, by.Id, me.Id).ToList()) RegardBook.Move(w, by.Id, me.Id, -n.Amount, n.Cause, n.Detail);
+        RegardBook.Set(w, by.Id, me.Id, -30, RegardBook.Inherited, old.Id);
+        Slighted(tc, w, by, me, ctx);
+        Assert.Contains($"{first}'s quarrel was with Old Test, and it passed to you with the house.", SlightCard(tc).Body);
+        Assert.DoesNotContain("what the head before you did", SlightCard(tc).Body);
+
+        var (tc2, w2, me2, mine2, ctx2) = Start(); var by2 = Rival(w2, mine2); string first2 = by2.Name.Split(' ')[0];
+        RegardBook.Set(w2, by2.Id, me2.Id, -5, RegardBook.Vote);
+        Slighted(tc2, w2, by2, me2, ctx2);
+        Assert.True(tc2.Executor.TryExecute(new AnswerSlightCommand(me2.Id, by2.Id, me2.Id, SlightSystem.InKind), ctx2));
+        RegardBook.Move(w2, by2.Id, me2.Id, -40, RegardBook.Slight, by2.Id);   // the slights the worst of it now
+        w2.Turn++;
+        Slighted(tc2, w2, by2, me2, ctx2);
+        string body = SlightCard(tc2).Body;
+        Assert.Contains($"With {first2}, it is slight for slight now: your house has paid {Pronoun.Him(by2)} back once", body);
+        Assert.DoesNotContain("old slights, given and returned", body);
+    }
+
     private static (TurnController tc, World w, Character c) Asker(Pursuit u)
     {
         var (tc, w, me, house, _) = Start();
@@ -89,8 +115,26 @@ public class DeeperCardsTests
     {
         var (tc, w, c) = Asker(new Pursuit { Goal = "win_a_great_love", Request = AmbitionSystem.Season, Deferred = true });
         string body = Body(tc, c);
-        Assert.Contains("The last time she asked, you told her not yet.", body);
+        Assert.Contains("year after you told her not yet", body);
+        Assert.Equal(1, body.Split("not yet").Length - 1);   // told once, in the scene, and not again at the end
         Assert.DoesNotContain("has not asked you", body);
         Assert.DoesNotContain("a step toward", body);   // a season at home is not a step toward an ambition
+    }
+
+    [Fact]
+    public void A_command_asked_again_after_not_yet_is_a_new_scene_in_new_words()
+    {
+        // the Old Lion playthrough, 2026-12-18: Tamsin's ask for the Lion's Fleet in years 10 and 11 had the same scene and the same words
+        var (tc, w, c) = Asker(new Pursuit { Goal = "command_a_fleet", Request = AmbitionSystem.Command });
+        var fleet = w.Fleets.Values.Where(f => f.OwnerId == c.HouseId).OrderBy(f => f.Id, StringComparer.Ordinal).First();
+        c.Pursuit!.RequestArg = fleet.Id;
+        string first = Body(tc, c);
+        c.Pursuit.Deferred = true; w.Turn++;
+        string again = Body(tc, c);
+        string Quote(string body) => body[body.IndexOf('“')..(body.LastIndexOf('”') + 1)];
+        Assert.NotEqual(Quote(first), Quote(again));
+        Assert.Contains("You told me to wait", again);
+        Assert.Contains("year after you told her not yet", again);
+        Assert.DoesNotContain("not yet", first);
     }
 }

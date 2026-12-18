@@ -368,8 +368,8 @@
         }
       ],
       "choices": {
-        "mark_it": "Have the house's clerks keep the count.",
-        "pity_them": "Think of that court, still keeping every office of an empire, and pity it."
+        "hire_the_crew": "Send an agent to take on the crew it paid off. Good hands come cheap there.",
+        "mark_it": "Have the house's clerks keep the count."
       }
     },
     {
@@ -413,6 +413,7 @@
       "title": "The Great Khan Is Dead",
       "body": "The Great Khan of the Vashti is dead. The news came in with one trader and then with three more, each telling it differently. Your admiral has the only version that matters. “Whoever follows is a Khan of Khans again,” the admiral says, “first among raiders, unless the khanates raise another. The host goes home with one world, as it used to, and keeps whatever of the Reach it still holds. But nobody is holding the host.”",
       "choices": {
+        "pay_the_frontier": "Send the frontier towns a season's garrison pay while the khans quarrel.",
         "mark_it": "Have it noted in the house's records.",
         "give_thanks": "Let out a long breath, and sleep better tonight than in years."
       }
@@ -494,6 +495,7 @@
       "title": "A White Peace",
       "body": "The war beyond the rim is over, and nobody won it. The tally stood level when the envoys met, so the peace is white: every world goes back to whoever had it before the war, and nobody pays anybody. Your steward brings the house's own figures for the years it lasted, on a single page. “Hulls, fuel, crews, wages,” the steward says. “On the other side of the page, nothing. I left it blank.”",
       "choices": {
+        "pay_the_crews": "Pay the crews a bonus all the same, for years that won them nothing.",
         "count_the_cost": "Have the clerks add up what the war cost, to the last credit.",
         "be_glad_of_it": "There are worse ways for a war to end. Be glad of it."
       }

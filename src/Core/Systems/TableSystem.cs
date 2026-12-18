@@ -279,7 +279,15 @@ public static class TableSystem
         // one sworn to the house: the oath, and the service that came before it (the Risen Officer playthrough of 2026-12-17: Dorn, who came
         // up from the decks with Kessa, stood by her for "the years before you were head")
         if (from.Flags.Contains(DynastySystem.SwornInChar)) return $"the oath {Pronoun.He(from)} swore to your name after years of service at your side";
-        return "the years before you were head";
+        // kin the record has no parents for, by the start's own words (the Fallen House and Circling Heir playthroughs, 2026-12-18: a younger
+        // sister and a kinswoman stood by the head for "the years before you were head", which said nothing)
+        string kin = Presentation.Kinship.Of(w, head, from), he = Pronoun.He(from);
+        if (kin.Contains("'s") || kin.Contains("adoption") || kin.Contains("step") || kin == "married into the house") return "the family, and what you have made of it since the house came to you";
+        if (kin.Contains("sister") || kin.Contains("brother")) return "growing up in the same house, long before either of you had any say in it";
+        if (kin.Contains("ward") || kin.Contains("protégé") || kin.Contains("household")) return $"the roof your house gave {Pronoun.Him(from)} when {he} needed one";
+        if (kin.Length > 0 || from.HouseId == head.HouseId && (from.BornHouseId.Length == 0 || from.BornHouseId == head.HouseId))
+            return "being of your blood and your house, and how you have carried both since they came to you";
+        return $"the years {he} has given the house, before you were head and since";
     }
 
     /// <summary>What one of the household holds most against the head, as it comes out at the table ("the war with House Vane", "how you have

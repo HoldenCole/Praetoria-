@@ -102,6 +102,41 @@ public class CardAuditTests
     }
 
     [Fact]
+    public void What_came_of_an_answer_shows_the_realm_counters_and_the_war_score_as_the_choice_did()
+    {
+        // the playthrough of 2026-12-18: "Grain Under Tarpaulins" showed "+100 credits +2 goodwill −1 unrest" on the choice, and what came
+        // of it was "+100 credits" alone
+        var (w, _, me, ectx) = Start(); var foe = w.Houses.Values.First(h => h.Id != me.HouseId && !World.Outsider(h.Id));
+        w.Wars.Clear(); var war = new War { HouseA = me.HouseId, HouseB = foe.Id, Since = w.Turn }; w.Wars.Add(war);
+        w.WorldCounters["goodwill"] = 1; w.WorldCounters["unrest"] = 2;
+        var choice = One(new AdjustCounterEffect("goodwill", 2), new AdjustCounterEffect("unrest", -1), new AdjustCounterEffect(AdjustCounterEffect.WarScoreKey, 3));
+        var shown = ChoiceStakes.Items(choice, ectx, me).ToList();
+        var before = Changes.Take(w, Content);
+        foreach (var fx in choice.Effects) fx.Apply(ectx);
+        var came = Changes.Since(w, Content, before);
+        foreach (var kind in new[] { "goodwill", "unrest", "war_score" })
+        {
+            var promised = Assert.Single(shown, i => i.Kind == kind); var got = Assert.Single(came, i => i.Kind == kind);
+            Assert.Equal(promised.Amount, got.Amount); Assert.Equal(promised.Words, got.Words); Assert.Equal(promised.Good, got.Good);
+        }
+        Assert.Equal("1", Assert.Single(came, i => i.Kind == "goodwill").Before); Assert.Equal("3", Assert.Single(came, i => i.Kind == "goodwill").After);
+    }
+
+    [Fact]
+    public void The_war_news_in_passing_has_a_choice_that_does_something_and_at_most_one_that_does_not()
+    {
+        // the card audit of 2026-12-17: the five war-news cards of nations.json, drawn often and in every era, had four choices in ten that
+        // did nothing; "Another Hull from the Lists" came twice in two games with nothing to choose between
+        foreach (var id in new[] { "another_hull_from_the_lists", "the_great_khan_is_dead", "a_house_makes_its_own_war", "the_sack", "a_white_peace" })
+        {
+            var choices = Choices().Where(c => c.evt == id).ToList();
+            Assert.True(choices.Count >= 2, id);
+            int quiet = choices.Count(c => c.effects.EnumerateArray().All(e => e.GetProperty("type").GetString() == "log"));
+            Assert.True(quiet <= 1, $"{id}: {quiet} choices that only write the chronicle");
+        }
+    }
+
+    [Fact]
     public void Easing_strain_one_does_not_carry_says_so_in_words()
     {
         var (_, _, me, ectx) = Start(); me.Stress = 0;

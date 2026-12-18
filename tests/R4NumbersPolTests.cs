@@ -268,6 +268,11 @@ public class R4NumbersPolTests
         string facts = tc.QuestionOf(Questions.Leave + ":" + c.Id)!.Question!.Facts;
         Assert.Contains("they will refuse", facts);
         Assert.Contains($"You can speak for the match to {theirs.Name} yourself, once a year, in Dynasty, under Marriages: 2 influence, and their yes +{CourtshipSystem.FamilyGain(w, c)}.", facts);
+        // and each leave they would refuse says so on the choice itself (the Fallen House playthrough, 2026-12-18: three leaves given with
+        // nothing on them, year after year, each refused)
+        var give = Assert.Single(tc.QuestionOf(Questions.Leave + ":" + c.Id)!.Question!.Answers, a => a.Id == "give");
+        var no = Assert.Single(give.Items, i => i.Kind == "marriage");
+        Assert.False(no.Good); Assert.StartsWith($"{CourtshipSystem.HouseSaid(theirs)} will refuse: the match stands at ", no.Words); Assert.EndsWith($"needs {CourtshipSystem.AcceptAt}", no.Words);
         // spoken for this year already: nothing more to say of it
         c.ActedTurn = w.Turn;
         Assert.DoesNotContain("You can speak for the match", tc.QuestionOf(Questions.Leave + ":" + c.Id)!.Question!.Facts);

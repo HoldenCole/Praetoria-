@@ -335,6 +335,15 @@ public class TableTests
         sworn.Flags.Add(DynastySystem.SwornInChar); w.Characters[sworn.Id] = sworn; w.House(head.HouseId)!.Members.Add(sworn.Id);
         RegardBook.Set(w, sworn.Id, head.Id, 60, RegardBook.Start);
         Assert.Equal("the oath he swore to your name after years of service at your side", TableSystem.Why(w, sworn.Id, head.Id, false));
+        // kin with no parents on record are grateful for what they are to the head, not for "the years before you were head" (the Fallen
+        // House and Circling Heir playthroughs, 2026-12-18: a younger sister, and a kinswoman of the house)
+        var cousin = new Character { Id = "t_cousin", Name = "Vera Test", HouseId = head.HouseId, Age = 30, Sex = "female" };
+        w.Characters[cousin.Id] = cousin; w.House(head.HouseId)!.Members.Add(cousin.Id);
+        RegardBook.Set(w, cousin.Id, head.Id, 60, RegardBook.Start);
+        Assert.Equal("being of your blood and your house, and how you have carried both since they came to you", TableSystem.Why(w, cousin.Id, head.Id, false));
+        var stranger = new Character { Id = "t_stranger", Name = "Odo Test", HouseId = "nowhere", Age = 40, Sex = "male" }; w.Characters[stranger.Id] = stranger;
+        RegardBook.Set(w, stranger.Id, head.Id, 60, RegardBook.Start);
+        Assert.Equal("the years he has given the house, before you were head and since", TableSystem.Why(w, stranger.Id, head.Id, false));
     }
 
     [Fact]

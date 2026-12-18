@@ -48,12 +48,8 @@ public static class ChoiceStakes
             }
             case AdjustCounterEffect edge when edge.Delta != 0 && edge.Key == AcademySystem.EdgeKey && w.Academy != null:
                 return new StakeItem("edge", "crossed-sabres", edge.Delta, Signed(edge.Delta), $"Your standard {Signed(edge.Delta)} in the next war game", edge.Delta > 0);
-            case AdjustCounterEffect realm when realm.Delta != 0 && RealmSays(realm.Key, w.Counter(realm.Key), realm.Delta) is { } says:
-            {
-                int now = Math.Max(0, w.Counter(realm.Key)), after = Math.Max(0, now + realm.Delta);
-                bool good = realm.Key == GoodwillKey ? realm.Delta > 0 : realm.Delta < 0;
-                return new StakeItem(realm.Key, realm.Key == GoodwillKey ? "three-friends" : realm.Key == UnrestKey ? "crisis" : "scales", realm.Delta, Signed(realm.Delta), says, good, Counted.Figure(now), Counted.Figure(after));
-            }
+            case AdjustCounterEffect realm when RealmItem(realm.Key, w.Counter(realm.Key), realm.Delta) is { } item:
+                return item;
             case CourtshipEffect co:
             {
                 string? target = co.Role.Length > 0 ? ctx.Actor(co.Role)?.Id : null;
@@ -91,8 +87,18 @@ public static class ChoiceStakes
         return null;
     }
     private static readonly HashSet<string> IllTraits = new(StringComparer.Ordinal) { "Cruel", "Ruthless", "Paranoid", "Wrathful", "Greedy", "Craven", "Deceitful", "Arrogant", "Reckless" };
-    /// <summary>What a deed that counts in the war does: the score of the house's war, by name, or that there is no war to count it in.</summary>
-    private const string GoodwillKey = "goodwill", UnrestKey = "unrest", CorruptionKey = "corruption";
+    internal const string GoodwillKey = "goodwill", UnrestKey = "unrest", CorruptionKey = "corruption";
+    /// <summary>The realm's three slow counters, in the order a result names them.</summary>
+    internal static readonly string[] RealmKeys = { GoodwillKey, UnrestKey, CorruptionKey };
+    /// <summary>A realm counter moved from <paramref name="was"/> by <paramref name="delta"/>: the same chip a choice shows before it, so the
+    /// promise and what came of it read alike (the playthrough of 2026-12-18: "+2 goodwill" on the choice, only the credits after it).</summary>
+    internal static StakeItem? RealmItem(string key, int was, int delta)
+    {
+        if (delta == 0 || RealmSays(key, was, delta) is not { } says) return null;
+        int now = Math.Max(0, was), after = Math.Max(0, now + delta);
+        bool good = key == GoodwillKey ? delta > 0 : delta < 0;
+        return new StakeItem(key, key == GoodwillKey ? "three-friends" : key == UnrestKey ? "crisis" : "scales", delta, Signed(delta), says, good, Counted.Figure(now), Counted.Figure(after));
+    }
     /// <summary>The realm's three slow counters, which the crisis pool and the auditors read (content/crises): what a change
     /// to one means, with the line it is near; null for any other counter.</summary>
     private static string? RealmSays(string key, int now, int delta)
@@ -109,6 +115,7 @@ public static class ChoiceStakes
     /// <summary>The unrest at which a Local Revolt may break out (content/crises/human_crises.json, its gate).</summary>
     public const int RisingAt = 5;
 
+    /// <summary>What a deed that counts in the war does: the score of the house's war, by name, or that there is no war to count it in.</summary>
     private static string WarScoreSays(World w, string houseId, int delta)
     {
         var wars = w.Wars.Where(x => x.Involves(houseId)).ToList();
