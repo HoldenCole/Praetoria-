@@ -1,0 +1,61 @@
+{
+  "texts": [
+    {
+      "id": "the_hold_is_shaken",
+      "title": "A Low Count",
+      "body": "The clerk of the household lays the year's tally on your desk and stays standing. Four columns: standing, hulls, the capital, the years you have held the throne. Every total is lower than last year's. “Every house in the Reach can add these up, Majesty,” the clerk says. “They have the same numbers we do. If the count is this low again next year, somebody of rank who has no love for you will decide it is low enough, and raise a standard.”",
+      "choices": {
+        "show_the_fleet": "Pass the fleet in review over the capital. Let them count hulls.",
+        "open_the_treasury": "Open the treasury: pay the arrears, forgive a debt or two.",
+        "carry_on": "“Then we will give them a better year.” Carry on as before."
+      }
+    },
+    {
+      "id": "a_standard_is_raised",
+      "title": "A Standard Is Raised",
+      "body": "A courier in the colours of {pretender.house} was at your gate before dawn and would give the letter to nobody but you. It is short. {pretender.name} has raised a standard against the throne, and asks which side your house is on. “This ends with one of us on the throne,” {pretender.he} writes, “not with a treaty. I will remember who answered first.” Some houses have gone over already. Some have sent their oaths to the capital. Yours has done neither.",
+      "choices": {
+        "go_over": "Send the courier back with your answer: the house is with {pretender.first}.",
+        "stand_by_the_throne": "Send your oath and your fleets to the capital, unasked.",
+        "stand_aside": "Keep the courier waiting, and answer neither side."
+      }
+    },
+    {
+      "id": "a_standard_against_you",
+      "title": "A Standard Against You",
+      "body": "{pretender.name} of {pretender.house} has had a proclamation read in every forum that would let it be read: you hold the throne by no right, and {pretender.he} will take it from you. Your admiral reads it twice and hands it back. “Words,” the admiral says. “To sit where you sit, {pretender.first} has to be winning the war, outgun our fleet and bring ships over the capital. If the war turns, or the fleet is spent, or eight years go by, the rising breaks, and you come out of it the firmer.”",
+      "choices": {
+        "call_the_houses": "Call the houses to the capital to renew their oaths, and count who comes.",
+        "name_them_traitor": "Have {pretender.first} proclaimed a traitor, forum by forum.",
+        "say_nothing": "“Let the fleets answer.” Say nothing at all."
+      }
+    },
+    {
+      "id": "the_pretender_is_broken",
+      "title": "The Pretender Is Broken",
+      "body": "The rising of {broken.name} of {broken.house} is over. The house loses its standing and whatever claim it had, the houses that went over with it are written down at the capital, and the throne holds. In the anterooms the first jokes about {broken.first} are already going round. People are watching to see whether you laugh.",
+      "choices": {
+        "be_seen_to_be_glad": "Laugh where it will be seen, and say how glad the house is.",
+        "say_little": "Say little. Broken houses mend, and remember who laughed."
+      }
+    },
+    {
+      "id": "a_new_house_on_the_throne",
+      "title": "A New House on the Throne",
+      "body": "The throne has changed houses. The old one is cast down a rung; it keeps its worlds and a claim, and it is still there. The new one took the throne by force and is new to sitting on it, which means it knows exactly how it is done. Its heralds are already going from house to house with the form of the oath. They have not reached your door yet.",
+      "choices": {
+        "send_the_oath_early": "Send your oath before the heralds reach you.",
+        "wait_and_see": "Let them come to you, and see whether the new house lasts a year."
+      }
+    },
+    {
+      "id": "cast_down",
+      "title": "Cast Down",
+      "body": "The throne is another house's now. The guards at the palace gate wear new colours and are polite about it. Your house has dropped a rung and keeps what it held before, and one thing more: a claim. Your chamberlain packs the great seal last of all. “A claim does not go out of date,” the chamberlain says. “Any house that holds one may raise a standard, whatever its rank, when whoever sits there is weak.”",
+      "choices": {
+        "go_home": "Go home with the seal and the claim, and rest a while.",
+        "swear_to_return": "Say it where it will be heard: “We will be back.”"
+      }
+    }
+  ]
+}

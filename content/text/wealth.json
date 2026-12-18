@@ -1,0 +1,194 @@
+{
+  "texts": [
+    {
+      "id": "a_debt_in_the_family",
+      "title": "Three Notes of Hand",
+      "body": "The steward lays three notes of hand on your desk, face up. Each is signed by {debtor.name}, and each is owed to a lender on the Exchange stair who charges by the month. “It is not ruinous yet,” the steward says. “It is the kind that becomes ruinous. Those people are patient for exactly as long as the interest runs.” {debtor.first} has not come to you and has asked for nothing. The steward looks at the notes, not at you, and waits to be told whose trouble they are.",
+      "choices": {
+        "have_it_out_with_them": "Send for {debtor.first} and go through every note, line by line.",
+        "say_the_house_stands_behind_its_own": "Let the lenders know that {debtor.his} credit is the house's credit.",
+        "it_is_their_affair": "“{debtor.He} is grown, and so is the debt.” Hand the notes back."
+      }
+    },
+    {
+      "id": "out_of_their_own_pocket",
+      "title": "Out of {giver.His} Own Pocket",
+      "body": "The quarter's accounts balance, which they had no business doing. The steward explains, with some reluctance: the shortfall was made good in coin, through the steward's own office, by {giver.name}, who asked that nothing be said. “{giver.He} was most particular,” the steward says. “Not a word at table. I was to enter it as rents.” The ledger lies open at the page, and there is the sum, in the steward's neat hand, under the wrong heading. {giver.first} has been careful all week not to catch your eye at dinner.",
+      "choices": {
+        "thank_them_before_the_family": "Thank {giver.first} at table tonight, by name and by sum.",
+        "repay_it_when_you_can": "Have it entered as a debt the house owes {giver.him}, to be repaid.",
+        "accept_it_as_owed": "Leave it under rents. One of the house owes the house that much."
+      }
+    },
+    {
+      "id": "a_mean_house",
+      "title": "A Mean House",
+      "body": "{kin.Rel}, {kin.first}, has waited an hour in the anteroom and comes in with the allowance book open at this quarter's page. The sum is last year's, and the year before's. “I am not asking for a fortune,” {kin.he} says. “I am asking for a coat that was not cut for somebody else. People say this house keeps its own shorter than houses half as rich, and I have stopped telling them they are wrong.” {kin.He} closes the book and holds it in both hands, and waits.",
+      "choices": {
+        "the_house_cannot_afford_more": "Open the ledger and show {kin.him}: the house cannot afford more.",
+        "something_from_your_own_purse": "Give {kin.him} something from your purse now, and say the allowance will be looked at.",
+        "they_may_earn_it": "“Nobody in this house is forbidden to earn a living, {kin.first}.”"
+      }
+    },
+    {
+      "id": "the_will_is_read",
+      "title": "The Will Is Read",
+      "body": "The advocate reads the will in the long room, standing, with the family seated in rows. The house is yours; nobody disputes that. Then the advocate turns a page and reads more slowly. “Of my own money, apart from the house's, the greater part to {legatee.name}, with my thanks.” Somewhere a chair creaks. The smaller bequests follow, and nobody hears them. When it is done the advocate rolls the will and ties the ribbon, and every face in the room turns to see what the head of the house will say.",
+      "choices": {
+        "honour_it": "Say before them all that the dead may do as they please with their own.",
+        "ask_them_to_give_it_up": "Take {legatee.first} aside afterwards: a house's money belongs with the house.",
+        "say_nothing_and_remember": "Say nothing at the reading. Remember who looked pleased."
+      }
+    },
+    {
+      "id": "sold_out_of_the_family",
+      "title": "In a Dealer's Window",
+      "body": "It had been in the family longer than anyone could say, and now it stands in a dealer's window in the lower city, with a card in front of it and a price in a clerk's hand. The sale was yours to make, and the money is already spent. The steward walked past the window this morning, on purpose. “They have put it beside a set of dining chairs,” the steward says. “Priced to go by the end of the month.” At dinner the older members of the family talk about it in the low voices people keep for a death.",
+      "choices": {
+        "it_was_only_a_thing": "“It was a thing, and things are for use.” Leave it in the window.",
+        "promise_to_buy_it_back": "Let it be known that it will be bought back when times are better.",
+        "the_house_needed_the_money": "Say it plainly at table, where the creditors will hear: the house needed the money."
+      }
+    },
+    {
+      "id": "the_loan_that_sits_between_you",
+      "title": "A Note Folded Once",
+      "body": "At dinner {kin.rel}, {kin.first}, passes you the bread and does not look up. Six years ago {kin.he} borrowed money from you. The note is still in your desk, a single sheet folded once, and neither of you has spoken of it in four years. It has sat at every table since. Later the steward stops at your shoulder with the lamp. “{kin.He} takes the long way round so as not to pass your study,” the steward says. “A debt that old stops being money. It becomes the way two people look at each other.”",
+      "choices": {
+        "say_it_is_forgotten": "Burn the note in front of {kin.him}. It is never to be mentioned again.",
+        "speak_of_it_plainly": "Tell {kin.him}, without heat, that it is still owed and you have not forgotten.",
+        "leave_it_where_it_is": "Leave the note folded in the desk, where it has always been."
+      }
+    },
+    {
+      "id": "what_you_owe_your_own",
+      "title": "What You Owe Your Own",
+      "body": "The accounts are read on the first day of the month at the long table, and for the third month running {kin.rel}, {kin.first}, has not come. Six years ago {kin.he} lent you money out of {kin.his} own purse, because the head of the house asked, and the head of the house is hard to refuse. It has not been paid. {kin.He} has never once asked for it. The steward reads out the debts of the house, one by one, and closes the book. “Those are all the debts in the book,” the steward says, and looks at the empty chair.",
+      "choices": {
+        "name_a_day": "Name a day for the repayment, before {kin.first} and one other witness.",
+        "say_the_house_has_had_it": "Say the money went where the house's money goes, and {kin.he} ate at its table.",
+        "let_them_raise_it": "Say nothing. If {kin.first} wants it back, {kin.he} can ask."
+      }
+    },
+    {
+      "id": "one_of_them_lent_the_other",
+      "title": "One of Them Lent the Other",
+      "body": "The steward's clerk mentions it while you sign the month's warrants, as if it were the weather. Two of the house have settled a debt between themselves without a word to its head. One had creditors at the door; the other had money put by. It was done in an afternoon, with a note of hand and a glass of something. {kin.name} was one of the two. “Neither of them came to the house,” the clerk says, blotting your signature. “I thought you would want to know that more than the sum.”",
+      "choices": {
+        "make_it_good_yourself": "Pay the sum from the house's money, so that nobody of the family owes anybody.",
+        "say_it_was_well_done": "Tell {kin.first}, in passing, that it was well done.",
+        "stay_out_of_it": "Sign the next warrant. It is between the two of them."
+      }
+    },
+    {
+      "id": "the_entail_is_broken",
+      "title": "The Entail Is Broken",
+      "body": "The advocates bring the court's order in a leather case, and are civil about their fee. The entail is set aside. Something bound to the house for ever, by a head of the house long dead, is now simply yours to sell; the order says so in one line at the foot of the page. The family has been told. Nobody asks what it will be sold for, because everyone knows why a head of a house breaks an entail. At dinner it is put most briefly, from the far end of the table: “So it is that bad.”",
+      "choices": {
+        "say_why": "Lay the figures on the table and tell them what the money is for.",
+        "say_it_was_yours_to_do": "“The head of the house binds and unbinds. There is nothing more to say.”",
+        "promise_to_restore_it": "Give your word the entail will be made again when the house is on its feet."
+      }
+    },
+    {
+      "id": "a_standard_comes_home",
+      "title": "A Standard Comes Home",
+      "body": "The standard comes up from the landing field in a long case, with {kin.name} walking beside it. The cloth is scorched along one edge, and there is a hole through the device you could put a fist in. {kin.He} took it from the enemy's flagship, and half the fleet saw {kin.him} do it. “It is mine by the custom of the service,” {kin.first} says, “but I wanted the house to see it first.” The household has come out into the hall. Whatever the head of the house says now will be repeated in every wardroom of the fleet.",
+      "choices": {
+        "it_is_theirs": "“You took it. Fly it from your flagship.”",
+        "show_it_in_the_forum": "Pay for a procession, and have it carried through the forum first.",
+        "say_little_of_it": "“A battle won is a duty done.” Send it back to the ship."
+      }
+    },
+    {
+      "id": "plate_for_the_wedding",
+      "title": "Plate for the Wedding",
+      "body": "The steward has had the crate opened in the hall and the plate laid out on the long table: a ewer, two basins and twelve dishes, with both houses' marks worked into every rim. {giver.name} sent it for the wedding. It belongs to the one who married, not to the house, but the answer is the house's to give. “It is better than it needed to be,” the steward says, turning a dish to the light. “Somebody in {giver.house} is waiting to see what it was worth to us.”",
+      "choices": {
+        "write_and_thank_them": "Write to {giver.first} in your own hand, and thank {giver.him}.",
+        "send_something_back": "Send a gift back, worth a little more than the plate.",
+        "take_it_as_due": "Have it put away, and send no answer. It was no more than due."
+      }
+    },
+    {
+      "id": "one_of_yours_buys_shares",
+      "title": "Shares in {kin.His} Own Name",
+      "body": "{kin.name} comes to your study with the broker's contract still in its envelope. Shares in a company of the Exchange, bought from {kin.his} own purse and in {kin.his} own name: what they pay is {kin.hers}, and they give the house no voice in the company. “I wanted you to hear it from me,” {kin.first} says, “before you hear it on the stair. It is a small holding. I mean to make it a larger one.” {kin.He} puts the contract on your desk and keeps a hand on it.",
+      "choices": {
+        "it_is_their_money": "“Your money, {kin.first}. Place it where you like.”",
+        "tell_them_what_you_know": "Tell {kin.first} what the house hears of the Exchange before the Exchange does (1 clout).",
+        "the_house_comes_first": "“Money made under this house's name pays into this house.” Ask for a share."
+      },
+      "versions": [
+        {
+          "title": "A Name on the Exchange",
+          "body": "Your broker sends a note up from the Exchange before noon: a block of shares has changed hands, and the buyer's name is {kin.name}. The money was never the house's; it came out of {kin.his} own purse. By evening {kin.first} is at your door, a little out of breath. “I meant to tell you first,” {kin.he} says. “The stair is quicker than I am. They pay twice a year, and none of it comes to the house. I would like to know what you think.”",
+          "choices": {
+            "it_is_their_money": "Say it was {kin.first}'s money, and {kin.his} choice to make.",
+            "tell_them_what_you_know": "Sit {kin.him} down and go through what the house knows of the market (1 clout).",
+            "the_house_comes_first": "Say that from now on the house buys first, and a share of this comes home."
+          }
+        },
+        {
+          "title": "The Broker's Note",
+          "body": "{kin.name} lays a broker's note on your desk and steps back from it. A block of shares in a company of the Exchange, bought from a private purse. The dividends will not come to the house, and the company will never ask the house's opinion of anything. “It is a small thing,” {kin.first} says. “I would like to know whether you mean to make it a large one.” The note is signed in {kin.his} best hand, the one {kin.he} keeps for things {kin.he} expects to be argued over.",
+          "choices": {
+            "it_is_their_money": "Hand the note back. It is a small thing, and it is {kin.hers}.",
+            "tell_them_what_you_know": "Tell {kin.first} which companies the house trusts, and which it does not (1 clout).",
+            "the_house_comes_first": "Make it a large one: the house's money first, and a share for the treasury."
+          }
+        }
+      ]
+    },
+    {
+      "id": "they_ask_for_their_standard",
+      "title": "A Standard Asked For",
+      "body": "{asker.name} has written, in a careful hand and at some length, about the standard one of your house took from {asker.his} house in the war. “The war is over,” {asker.he} writes. “That cloth was carried by my house's ships for longer than either of us has been alive, and I should like it home. I name no figure. I would not insult you by guessing at one.” The standard belongs to the one who took it, but nobody in either house doubts that the answer is yours.",
+      "choices": {
+        "send_it_home": "Have it cased and sent home with an escort, and no bill.",
+        "name_a_price": "Write back that {asker.first} may have it, for what it is worth to {asker.him}.",
+        "it_was_fairly_taken": "“It was taken in a fair fight.” It stays where it can be seen."
+      }
+    },
+    {
+      "id": "one_of_yours_has_a_thing_made",
+      "title": "Made in {kin.His} Own Name",
+      "body": "{kin.name} has had {fact:kin_made@kin|something} made for the house, with {kin.his} own money: saved, ordered and paid for without a word to you until it was finished. Every bill went to {kin.him}, not to the steward. The house's name is on it, and the deed is in {kin.first}'s. “It is for all of us,” {kin.he} says, showing you round, and then, a moment later: “But it is mine.” The household has come to look, and stands a few paces behind you, waiting for what the head of the house will say.",
+      "choices": {
+        "it_does_the_house_credit": "Say before the household that it does the house credit.",
+        "add_to_it": "Put the house's money beside {kin.hers}, so that it is finished properly.",
+        "it_should_have_been_the_houses": "“A thing in the house's name should be the house's to give.”"
+      }
+    },
+    {
+      "id": "a_gift_to_mend_a_quarrel",
+      "title": "A Gift, Unasked",
+      "body": "A crate came to the gate this morning in the colours of {giver.house}, with a letter tied to the lid. The steward has not opened it, but a silversmith's mark is stamped on the side, and it takes two to lift. The letter is four lines long and mentions the weather, your health and nothing else. There has been ill feeling between you and {giver.name} for some time; this is how the head of a house says {giver.he} would rather there were not. “Whatever we do with it,” the steward says, “they will all know by the end of the week.”",
+      "choices": {
+        "take_it_as_it_is_meant": "Open it, set the plate out for callers, and write that the matter is closed.",
+        "answer_in_kind": "Send back a gift of the same worth, so that neither house owes the other.",
+        "send_it_back": "Send the crate back unopened, with the letter still tied to the lid."
+      }
+    },
+    {
+      "id": "a_thing_of_the_house_is_carried_off",
+      "title": "Carried Off",
+      "body": "The despatch from the fallen world runs to two pages, and the second is a list. Near the bottom, in the same clerk's hand as the casualties, is a thing of the house's own: taken from the governor's hall by the commander who stormed it, and shipped away as a prize. It is theirs now, by the only title a war gives. The steward reads the line twice and sets the despatch down. “They will be thought the more of for having it,” the steward says, “and we the less for losing it.”",
+      "choices": {
+        "swear_to_have_it_back": "Swear before the household that it will come home, if it takes a fleet.",
+        "it_can_be_bought": "“What is taken in a war is sold in a peace.” Work out a price.",
+        "a_thing_is_a_thing": "“A house is its people, not its plate.” Let it go."
+      }
+    },
+    {
+      "id": "a_gift_that_asks_a_favour",
+      "title": "A Gift That Asks",
+      "body": "{giver.name} has sent an orrery: brass and glass, the Reach in miniature, every world on its own fine wire. It is the work of a year. The card with it says only that {giver.first} hopes it gives you pleasure. There is also, as everyone knows, a motion of {giver.his} before the Senate. The steward sets the little worlds turning and watches them go round. “Keep it,” the steward says, “and the house will be expected to vote the right way. That is the price. It is very beautiful.”",
+      "choices": {
+        "keep_it_and_remember": "Set it up in the study, write your thanks, and remember what it is for.",
+        "keep_it_and_promise_nothing": "Keep it, and write in the same letter that it buys no vote.",
+        "send_it_back": "Have it packed as it came, and sent back with a civil note."
+      }
+    }
+  ]
+}

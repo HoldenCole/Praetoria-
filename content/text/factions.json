@@ -1,0 +1,51 @@
+{
+  "texts": [
+    {
+      "id": "an_invitation_to_the_benches",
+      "title": "An Invitation to the Benches",
+      "body": "{whip.name} of {whip.house} asks you to dinner, and over the second course asks whether {self.house} has thought of sitting with a bench. “There are benches in the chamber now,” {whip.first} says. “Houses that vote together and are counted together. A house alone has a vote, which is a fine thing to have. A bench has a say.” The plates are cleared. {whip.first} turns {whip.his} glass slowly and waits, like someone who has asked this before and usually heard yes.",
+      "choices": {
+        "hear_them_out": "Hear {whip.first} out to the last course, and ask what a vote is worth.",
+        "my_vote_is_my_own": "“{self.house}'s vote is its own.” Thank {whip.first} for the dinner."
+      }
+    },
+    {
+      "id": "the_bench_forms",
+      "title": "A Bench Takes Shape",
+      "body": "A clerk of the Senate calls with the rolls under one arm, to show you the new entry before it goes up in the lobby. A bench, with {self.house} at its head: houses that have voted together often enough to be counted as one. “From the next session they lean the way you vote,” the clerk says, a finger on the line. “That is how the lobby will count them, at any rate.” The ink is still wet. The bench has no record yet, and is waiting to be told what it is for.",
+      "choices": {
+        "a_dinner_for_the_bench": "Give the bench a dinner. Five hundred credits, and an evening it owes you.",
+        "set_the_terms": "Stand up at the bench's first meeting and say what it is for."
+      }
+    },
+    {
+      "id": "the_whips_displeasure",
+      "title": "The Whip's Displeasure",
+      "body": "{self.house} voted against its own bench, and the leader of the bench has written. The note is four lines long and does not use your name. “The bench noticed,” it says. “It will remember at the count of the next motion your house moves, and every house of it will lean a little against you then. I mention it so that you are not surprised.” The regard behind it, by the look of the handwriting, is shorter than the note.",
+      "choices": {
+        "apologise": "Go to the leader and apologise for the vote. One clout, a little pride.",
+        "stand_by_it": "Stand by the vote, and say so to the bench's face.",
+        "say_nothing": "Say nothing, and let the bench decide what the silence means."
+      }
+    },
+    {
+      "id": "the_bench_breaks",
+      "title": "The Bench Breaks",
+      "body": "The bench {self.house} sat with is no more. Its houses drifted, quarrelled, or were counted on the other side once too often, and this morning the clerks struck its name from the rolls in the lobby. In the corridor one of its old members catches your sleeve. “Some of us are still talking,” they say. “Not many. Enough to fill a room, if someone gives us one.” In the chamber you sit alone again, and the chamber remembers who sat where.",
+      "choices": {
+        "gather_the_remnant": "Give them a room, and keep what is left of the bench talking (1 influence).",
+        "sit_apart": "Let the bench go, and sit apart. Independence has a dignity."
+      }
+    },
+    {
+      "id": "across_the_aisle",
+      "title": "Across the Aisle",
+      "body": "A motion against {self.house} stands on the docket, and it was moved by the leader of a bench. Your clerk has done the count twice and brings it to you on one sheet. “Every house of the bench leans the way its leader votes,” the clerk says. “Only one with a reason of its own will go the other way, and I can't find one. As it stands, it carries.” The session opens in the morning. A great many names on the sheet are on the wrong side.",
+      "choices": {
+        "offer_a_deal": "Cross the aisle tonight with an offer for the bench's leader (2 influence).",
+        "split_the_bench": "Find the bench's weakest house and what it wants. Intrigue, 1 agent.",
+        "face_them": "Face the bench in open session, and let the Reach see who moved."
+      }
+    }
+  ]
+}

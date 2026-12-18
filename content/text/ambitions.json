@@ -1,0 +1,65 @@
+{
+  "texts": [
+    {
+      "id": "what_they_wanted",
+      "title": "What {kin.He} Wanted",
+      "body": "{kin.name} has what {kin.he} has wanted for years: {fact:wants@kin|the thing itself}. {kin.He} has come to tell you {kin.himself}, still in travelling clothes, and is trying hard not to look as pleased as {kin.he} is. “I always said it was only a matter of time,” {kin.first} says. It was not. It was a matter of work, years of it, and the whole household watched it done. Now the household is listening at the door to hear what the head of the house will say.",
+      "choices": {
+        "be_glad_for_them": "Tell {kin.him} it was earned, and mean every word of it.",
+        "remind_them_who_helped": "Remind {kin.him} whose house stood behind {kin.him} all those years.",
+        "ask_what_they_want_next": "Ask {kin.first} what {kin.he} means to want next."
+      }
+    },
+    {
+      "id": "no_nearer_it",
+      "title": "No Nearer It",
+      "body": "It is ten years since {kin.name} first said what {kin.he} wanted from life: {kin.want}. {kin.He} is no nearer it. {kin.He} does not complain to you; {kin.he} has stopped mentioning it at all, which is worse. The household knows that you were asked for help more than once, and what the answer was. Tonight at table somebody asks {kin.first}, kindly, how it goes. “It goes,” {kin.first} says, and looks at you, and passes the dish along.",
+      "choices": {
+        "help_them_now": "Take {kin.his} part now, late as it is, and spend what it costs.",
+        "tell_them_to_want_something_else": "Tell {kin.him} it is time to want something that can be had.",
+        "say_it_will_come": "“These things take time.” Say that it will come."
+      }
+    },
+    {
+      "id": "a_venture_of_their_own",
+      "title": "A Venture of {kin.His} Own",
+      "body": "{kin.name} {fact:venture_how@kin|has founded something: found the site, struck the bargain, put up the money, all of it without a word to anyone until it was done}. Now {kin.he} has brought you its first book of accounts, bound in new leather, and opens it on your desk at the first page, every line in {kin.his} own hand. “It carries the house's name,” {kin.first} says, “as everything does. But I should like it understood whose it is.” {kin.He} keeps one hand flat on the book while you read.",
+      "choices": {
+        "wish_them_luck": "Wish {kin.him} luck, and ask to be shown the place when it is running.",
+        "send_the_stewards_eye": "Send the steward to go over {kin.his} arrangements, line by line.",
+        "leave_them_to_it": "Hand the book back. It is {kin.hers} to make work, or not."
+      }
+    },
+    {
+      "id": "the_heir_is_named",
+      "title": "The Heir Is Named",
+      "body": "It is done. The advocate has drawn the paper, you have signed it, and the wax under the house's seal is still warm: you have named who is to have the house, and it is not the one the law would have given it to. The advocate blots the page. “It will stand,” the advocate says. “Whether it is accepted is another matter, and not mine.” Down the passage, every member of the family has spent the day working out what it means for them, and who should be told first.",
+      "choices": {
+        "say_it_before_the_house": "Say it aloud before the assembled house, so nobody can claim not to have heard.",
+        "let_it_be_known_quietly": "Have it written into the house's book, and let them find it there.",
+        "soften_it_for_the_one_passed_over": "Settle something on the one passed over, to soften it."
+      }
+    },
+    {
+      "id": "two_of_yours_want_one_thing",
+      "title": "Two of Yours Want One Thing",
+      "body": "{first.Rel}, {first.first}, and {second.rel}, {second.first}, have set their hearts on the same prize, and there is only one of it. They have stopped speaking to each other. At dinner {first.first} turns to the steward. “Would you ask whether it would trouble {second.first} to pass the salt?” {first.he} says. {second.first} passes it, without a word, to the steward. The rest of the house is watching the head of the table, waiting to see which of the two you will be seen to favour.",
+      "choices": {
+        "stand_behind_the_first": "Let it be seen that {first.first} has the head of the house behind {first.him}.",
+        "stand_behind_the_second": "Let it be seen that {second.first} has the head of the house behind {second.him}.",
+        "tell_them_both_it_stops": "Have them both in tonight, and tell them the quarrel ends by morning.",
+        "keep_out_of_it": "Keep out of it. They are grown, and it is theirs."
+      }
+    },
+    {
+      "id": "one_of_yours_fails",
+      "title": "One of Yours Fails",
+      "body": "{kin.Rel}, {kin.first}, tried for something in {kin.his} own name, an office or a command, and did not get it. It will be written against {kin.him} wherever such things are written. {kin.He} came home last night and went straight upstairs, and this morning sits in the garden with a book {kin.he} is not reading. The steward brings back {kin.his} breakfast tray, untouched. “{kin.He} has said four words since {kin.he} came in,” the steward says. “What you say now will be remembered longer than the failure.”",
+      "choices": {
+        "go_and_sit_with_them": "Go and sit with {kin.him}, and do not say what should have been done.",
+        "say_what_went_wrong": "Tell {kin.him}, plainly and accurately, where it was lost and why.",
+        "leave_them_to_it": "Leave {kin.him} alone with it. Some people mend better that way."
+      }
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "//": "The tutorial's own report (docs/TUTORIAL.md): the steward brings it in the first year of a saga begun from \"Learn to play\", drawn as a moment by the world flag tutorial_opening that TutorialSystem raises, in place of the year's report. It is there so the first report a newcomer answers has plain costs and gains under every answer: credits, materials, Legitimacy.",
+  "events": [
+    {
+      "id": "tutorial_shipwrights_bill",
+      "scene": "dock-office",
+      "tier": "setpiece",
+      "weight": 80,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        { "type": "worldFlag", "flag": "tutorial_opening", "value": true }
+      ],
+      "choices": [
+        {
+          "id": "pay_the_shipwrights",
+          "effects": [
+            { "type": "adjustResource", "resource": "credits", "delta": -3 },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 2 },
+            { "type": "log", "text": "{self.name} paid the yard at Anvil's Rest for the refit of the Lion's Fleet on the day the bill came. The shipwrights drank to {self.house} that night." }
+          ]
+        },
+        {
+          "id": "pay_in_materials",
+          "effects": [
+            { "type": "adjustResource", "resource": "materials", "delta": -6 },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 1 },
+            { "type": "log", "text": "{self.name} settled the yard's bill at Anvil's Rest in hull plate from the stores of {self.house}. The shipwrights grumbled, and took it." }
+          ]
+        },
+        {
+          "id": "let_the_bill_wait",
+          "effects": [
+            { "type": "adjustLegitimacy", "role": "self", "delta": -1 },
+            { "type": "log", "text": "{self.name} let the yard's bill at Anvil's Rest wait. It was talked of in the yard, and then on the docks." }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "texts": [
+    {
+      "id": "tutorial_shipwrights_bill",
+      "title": "The Shipwrights' Bill",
+      "body": "Oswin Hesketh brings the first of the year's papers himself, which he has not done since your father's day. It is the bill from the yard at Anvil's Rest for refitting the Lion's Fleet, the master shipwright's seal still soft on it. “They did good work,” he says, “and they know the house can pay. Pay them now and the yard speaks well of us. They would take it in materials, at a pinch. Or it can wait, and Anvil's Rest will hear that the Lion pays late.”",
+      "choices": {
+        "pay_the_shipwrights": "Pay the shipwrights in full today, out of the strongbox.",
+        "pay_in_materials": "Settle it in hull plate from the house's own stores.",
+        "let_the_bill_wait": "Let the bill wait. The yard has waited before."
+      }
+    }
+  ]
+}

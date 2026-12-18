@@ -1,0 +1,44 @@
+{
+  "texts": [
+    {
+      "id": "the_sorting",
+      "title": "The Sorting",
+      "body": "The yard of the Institute, the first morning, and the proctors reading names off a list under four Standards: Eagle, Wolf, Serpent, Bull. Each Standard is given a keep in the valley and a banner to fly over it. “Captains are your own affair,” the senior proctor says, rolling up the list. “So is everything else. Whoever holds the last banner at the year's end has won. We will see the rest of you then. Most of you.” Under your Standard, {rival.name} of {rival.house} is already counting who will follow {rival.him}.",
+      "choices": {
+        "seize_the_standard": "Put {rival.first} on the floor before anyone thinks to call a vote.",
+        "win_the_vote": "Call the vote, speak last and shortest, and win it (1 influence).",
+        "serve_the_strong": "See who will win, and be the first to stand beside {rival.first}."
+      }
+    },
+    {
+      "id": "the_banner_raid",
+      "title": "The Banner Raid",
+      "body": "Your scouts come back at dawn with frost in their hair and the rival keep scratched on a slate: the wall, the gate, the kitchen door where the bread goes in, the stair up to the banner. {enemy.name} of {enemy.house} commands the watch. “{enemy.first} doesn't sleep,” one of the scouts says. “Or not so you'd notice.” Take the banner, and its cadets serve your Standard for the rest of the year. The proctors are up on the far ridge with their books, and will not interfere with how.",
+      "choices": {
+        "storm_the_keep": "Go over the wall at the dark of the moon, and take the stair by force.",
+        "take_it_by_guile": "Learn when the watch changes, and walk in through the kitchen behind the bread.",
+        "offer_an_alliance": "Go to {enemy.first} under a white cloth, and offer a bargain instead."
+      }
+    },
+    {
+      "id": "the_captains_justice",
+      "title": "The Captain's Justice",
+      "body": "The quartermaster of your keep, a thin cadet with chilblains, sets the tally board in front of you. “Short again,” they say. “Bread and the dried meat. Third week running.” Everyone in the keep knows whose bunk the crumbs were under: {offender.name} of {offender.house}, of your own Standard, who is standing by the fire and pretending not to listen. The keep is hungry. Every cadet in it is waiting to see what kind of captain it has.",
+      "choices": {
+        "the_lash": "Have {offender.first} flogged before the whole keep, and the stealing stops.",
+        "share_the_blame": "Say a captain whose cadets go hungry stole first, and take half the punishment.",
+        "cast_them_out": "Put {offender.first} outside the gate, in the snow, and bar it."
+      }
+    },
+    {
+      "id": "the_last_banner",
+      "title": "The Last Banner",
+      "body": "One keep left in the valley that does not fly your colours, and {best.name} of {best.house} inside it with every cadet who would not kneel. The breach in its wall is days old, and nobody has gone up it yet. The year ends in a week. The proctors have come down from the ridge to watch from the wall. At dusk {best.first} climbs onto the parapet above the breach and points at the banner behind {best.him}. “Still here,” {best.he} calls down. “Come and take it.”",
+      "choices": {
+        "lead_the_assault": "Lead the assault up the breach yourself, at the head of the column.",
+        "let_them_bleed": "Let the other Standards spend themselves on the walls first, and wait.",
+        "strike_a_bargain": "Go up to the parapet alone, and offer {best.first} the Institute shared."
+      }
+    }
+  ]
+}

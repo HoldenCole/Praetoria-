@@ -1,0 +1,184 @@
+{
+  "texts": [
+    {
+      "id": "the_declaration",
+      "title": "The Declaration",
+      "body": "The declaration runs to a single page, and the ink of your signature is still wet on it. From today the worlds that follow {self.house} answer to nobody in the capital; the house has given up its seat, its offices and its party to say so. Your secretary reads it through once more and sets it down square on the desk. “So we have a name,” the secretary says, “and a border nobody else has agreed to. The rest is whatever fleets will defend it. Who hears it first?”",
+      "choices": {
+        "read_it_in_every_square": "Have it read aloud in every square of every world, on the same day.",
+        "send_it_to_the_capital_first": "Send it to the capital first, so nobody there can say they were not told.",
+        "say_as_little_as_possible": "Announce nothing. Stop the dues to the capital, and let that say it."
+      }
+    },
+    {
+      "id": "they_let_you_go",
+      "title": "They Let You Go",
+      "body": "The pickets at the border have sent the same signal every day for a month: nothing on the lanes. No fleet has come, and none is fitting out. The Reach has fought too much too lately, or the region is too far, or it is not worth the ships. “They have let us go,” your admiral says, almost offended. “No battle. No treaty. Not so much as a letter.” {self.house} rules a state, and nobody has died to make it one. Nobody in the capital has said whether that is for ever.",
+      "choices": {
+        "take_it_as_a_gift": "Take the silence as a gift, and do not ask the capital to explain it.",
+        "press_for_a_treaty": "Send envoys to the capital to have it in writing.",
+        "arm_anyway": "Spend on the fleets anyway. The capital will not always be this tired."
+      }
+    },
+    {
+      "id": "the_war_of_independence",
+      "title": "A War of Independence",
+      "body": "The Reach has not accepted it. On the plot table in your war room its squadrons are red counters on the lanes, and there are more of them every week. Your admiral moves none of them. “This war has no date on it,” the admiral says. “It ends when the capital tires of sending ships, or when we beat the ships it sends, or when they take the region and there is no state left to recognise. Every year costs both of us. They have more to spend.”",
+      "choices": {
+        "hold_what_you_have": "Risk nothing that cannot be replaced. Make them come here and win.",
+        "carry_it_to_them": "Send the fleets out to meet theirs before they reach these worlds.",
+        "ask_what_they_would_take": "Let it be known, through a third house, that terms might be discussed."
+      }
+    },
+    {
+      "id": "independence_is_won",
+      "title": "Named in the Treaty",
+      "body": "The treaty comes under the Senate's seal, and the state is named in its third line: not a province, not a rising, a state. It took years, and ships, and people who are not here to read it. Your envoy has brought back one of the capital's new maps, with the border drawn in fresh ink. “Every map in the Senate was wrong this morning,” the envoy says. “They had to cut a new plate to print this one. What do you want me to say to them at the signing?”",
+      "choices": {
+        "be_generous_in_it": "Send their prisoners home without ransom, and offer open lanes.",
+        "hold_them_to_every_line": "Give nothing outside the treaty, and take everything in it.",
+        "go_home_to_what_was_fought_for": "Leave the envoys to finish it, and go home. There is a state to run."
+      }
+    },
+    {
+      "id": "the_state_falls",
+      "title": "The State Is No More",
+      "body": "The capital's officers came aboard at noon with the terms, and stayed to see the flag come down. The region is the Reach's again: the state lasted as long as it could be defended, and no longer. There are fines. There is a mark against the house's name that will stand for ten years. The officer in charge holds out a hand for the state's colours. “They are to be burned in the square,” the officer says. “That is the usual way. I am told you may say a few words first.”",
+      "choices": {
+        "answer_for_it_yourself": "Go to the capital in person, and answer for it yourself.",
+        "blame_the_times": "Say the house only did what the times forced on it.",
+        "keep_the_flag": "Keep the colours: fold them and put them away, not burned."
+      }
+    },
+    {
+      "id": "you_need_not_kneel",
+      "title": "You Need Not Kneel",
+      "body": "The summons came under the new throne's seal: every house of the Reach is to come to the capital and kneel. The general you fought sits there now. Your admiral has spread the region's charts on the table and marked the worlds that are yours and the houses that would follow. “It is enough,” the admiral says. “Enough to take the region out. The throne has just come through one civil war. It may not want a second. And nobody has to kneel to the one they went to war to stop.”",
+      "choices": {
+        "say_you_will_think_on_it": "Send the throne a courteous letter that promises nothing, and start counting.",
+        "kneel_and_have_done": "Go to the capital and kneel with the rest. Keep the worlds.",
+        "sound_out_the_region": "Send quiet word to every house of the region, asking nothing yet."
+      }
+    },
+    {
+      "id": "a_state_breaks_away",
+      "title": "A State Breaks Away",
+      "body": "The news reaches the chamber in the middle of a debate on harbour dues, and the debate stops. A house has taken its region out of the Reach and called it a state. Whether there is a war over it depends on what the capital has the will for this year. Two clerks are already lifting down the great map from the chamber wall. “It will want redrawing either way,” one of them says. Every member from the rim is looking at the bare wall, and none of them is saying anything.",
+      "choices": {
+        "say_it_cannot_stand": "Say a Reach that lets one region go will be asked for the next.",
+        "say_let_them_go": "Say, where it will be heard, that they should be let go.",
+        "send_them_a_private_word": "Send the new state's ruler a private letter of no particular content."
+      }
+    },
+    {
+      "id": "the_partition",
+      "title": "The Reach Is Partitioned",
+      "body": "The great war is over, and it ends with a line drawn through the Reach. The losing side kept a region and has made a state of it; the winning side could not reach far enough to stop them. The Senate ratified the peace this morning, by a large majority and in near silence. The old senator on the bench beside you is still holding a voting tablet. “I voted for it,” the old senator says. “The other thing was more war. I find I am not proud of it.”",
+      "choices": {
+        "call_it_a_peace": "Call it a peace, and mean it. A smaller Reach at peace is better.",
+        "call_it_a_wound": "Tell the chamber the Reach has been cut, and must not heal crooked.",
+        "mark_the_new_border": "Pay to have the house's lanes toward the new border watched."
+      }
+    },
+    {
+      "id": "they_told_the_capital",
+      "title": "They Told the Capital",
+      "body": "The house you sounded out listened politely, agreed with nothing, and wrote to the capital the same night. A friend there has sent you a copy of the letter in a plain hand, unsigned. Nothing in it could be charged. “But they know now that you have been talking to your neighbours about how they are governed,” your friend writes. “The capital has a long memory for that kind of talk, and has started a file on you. I would not give it anything more to put in it.”",
+      "choices": {
+        "say_it_was_idle_talk": "Let it be known the talk was about dues, and nothing else.",
+        "say_nothing_at_all": "Neither explain nor deny. Let the silence be the answer.",
+        "pay_the_visit_back": "Call on the house that carried the tale, with great courtesy, and stay a while."
+      }
+    },
+    {
+      "id": "a_house_gives_its_word",
+      "title": "A House Gives Its Word",
+      "body": "Their envoy came by the back lanes and asked to see you alone. One of the houses of the region has given its word: if {self.house} takes the region out of the Reach, they go too, worlds and all. The envoy lays a disc of sealing wax on the table, pressed with their arms and fixed to no paper. “Nothing written,” the envoy says. “Nothing declared. But when the day comes, you may count us.” The region is that much nearer to being one thing. The envoy waits to hear what the house gets in return.",
+      "choices": {
+        "promise_them_a_voice": "Promise them, in writing, a voice in how the region is run.",
+        "promise_them_nothing_yet": "Thank them, and promise nothing. A word freely given is worth more.",
+        "ask_who_else_might_listen": "Ask who else in the region is tired of the capital."
+      }
+    },
+    {
+      "id": "they_come_back_for_it",
+      "title": "They Come Back for It",
+      "body": "The treaty's years have run out, and the Senate has voted. Your copy of the treaty lies on the table with its seal still bright: a border the Reach agreed to once, and has decided it did not agree to for ever. Its fleets are on the lanes. “Same terms as the first time,” your admiral says, laying a hand flat over the region on the chart. “Hold this, and outlast them. We did it before. They think they are rested and we are not. One of us is wrong.”",
+      "choices": {
+        "hold_them_to_the_treaty": "Have the treaty read aloud on every world, the Senate's seal held up.",
+        "say_it_was_always_coming": "Tell the captains it was always coming, and the state is ready.",
+        "send_for_terms_at_once": "Send at once to ask what the Reach would take to turn back."
+      }
+    },
+    {
+      "id": "back_in_the_reach",
+      "title": "Back in the Reach",
+      "body": "The state is no more, by its own ruler's decision. The border is off the maps, the region answers to the capital again, and {self.house} has its seat in the Senate back. The usher who shows you to it had to fetch the house's old nameplate from a storeroom, and there is still dust on the back. “We kept it,” the usher says. Some on the benches will say the house should never have left. Others, more quietly, that it should never have come back. Both kinds are watching you sit down.",
+      "choices": {
+        "take_your_seat_quietly": "Take the house's old seat without a speech.",
+        "say_why_you_came_back": "Rise and tell the chamber plainly why the house left, and why it returned.",
+        "ask_what_it_was_for": "Walk the galleries tonight, and ask yourself what the years outside were for."
+      }
+    },
+    {
+      "id": "a_house_comes_over",
+      "title": "A House Comes Over",
+      "body": "A house of the Reach has left its seat in the Senate and come over to the state, of its own will. Its head arrives with the deeds to its worlds in a case and lays them on your table one by one. They are the same worlds as last year; tonight they are under the state's law and not the capital's. “We were not pushed,” the head of the house says. “I should like that remembered.” The capital has one voice fewer and one grievance more, and will want to know how it was done.",
+      "choices": {
+        "welcome_them_openly": "Receive them before the whole court of the state, and let the capital hear.",
+        "welcome_them_quietly": "Take their oath in a small room, and say little of it abroad.",
+        "ask_what_they_want_for_it": "Ask what they expect for it, and what they will pay into the treasury."
+      }
+    },
+    {
+      "id": "the_treaty_is_called_broken",
+      "title": "The Treaty Is Called Broken",
+      "body": "A region has come over to the state, and the Reach has answered that the treaty named one region, not two. Its fleets are on the lanes again. The capital's note is short, and quotes the treaty back at you with one clause underlined. “They have been waiting for this,” your envoy says. “Everything we won is to be fought for a second time, for the sake of what we have just been given. If we give the region up, they may stop. They may not.”",
+      "choices": {
+        "stand_by_the_new_region": "Say the state defends every world that chose it, and take the war.",
+        "send_to_the_capital_for_terms": "Send an envoy to the capital to hear what it would take.",
+        "say_nothing_and_arm": "Make no statement. Spend the week, and the money, with the yards."
+      }
+    },
+    {
+      "id": "the_war_nobody_remembers",
+      "title": "The War Nobody Remembers",
+      "body": "The last who commanded in the great war are dead or very old. In the Senate this week a young member, born after it ended, said that the Reach had grown soft with peace, and was cheered for it. Nobody old enough to answer was in the chamber. The chamber's oldest clerk brings you the record of the speech, with the cheers marked in the margin. “They want a war,” the clerk says, “because nobody has told them what one is like. I copied out the rolls of the dead, last time. There are not many of us left who did.”",
+      "choices": {
+        "say_what_it_cost": "Rise in the Senate and read out what the war cost, world by world.",
+        "let_them_learn_it": "Say nothing. Every generation has to learn it for itself.",
+        "see_what_can_be_made_of_it": "Note who cheered, and who paid them. A mood like this can be sold."
+      }
+    },
+    {
+      "id": "a_house_leaves_the_state",
+      "title": "A House Leaves the State",
+      "body": "One of the houses that came out of the Reach with the state has gone back to it. It took its worlds, sent no word beforehand, and was in the Senate within the month. The first you knew of it was an empty chair at your council table. “Nobody here knew,” your chamberlain says, which is what everyone else at the table has said. The state is smaller by what that house held, and everyone who stayed is wondering whether it knew something they do not.",
+      "choices": {
+        "say_the_state_is_better_without_them": "Say firmly that a house which could be bought back is no loss.",
+        "ask_the_others_what_they_want": "Go round the houses that stayed, one at a time, with an open purse.",
+        "let_it_pass": "Let it pass without remark. Noticing every departure invites the next."
+      }
+    },
+    {
+      "id": "the_place_you_promised",
+      "title": "The Place You Promised",
+      "body": "Before the state existed you promised a house a place in it, and the house came. The place was to be paid for, year by year. This year the treasury cannot hold it: your treasurer has been through the accounts twice, and turns the last page round so you can see the figure at the foot. “They have said nothing yet,” the treasurer says. “But their steward was in the counting-room yesterday, asking to see the books. They are counting too.”",
+      "choices": {
+        "pay_it_from_what_can_be_found": "Find the sum somewhere, late, and send it with an apology.",
+        "ask_them_to_wait_a_year": "Ask them for a year's grace. It will not be given twice.",
+        "say_a_state_is_not_a_counting_house": "Tell them what was promised was a place in the state, not a pension."
+      }
+    },
+    {
+      "id": "a_war_over_words",
+      "title": "A War Over Words",
+      "body": "It began as talk, and the talk was paid for, and the money was yours. For three years one house heard worse of another in every room where it was a guest. It thought ill of them already. This morning its fleets sailed. The dispatch says so in four lines, and your agent, who placed most of the money, reads it twice and folds it small. “Nothing was taken and nothing was done,” the agent says. “There is no cause but what was said. We paid for the saying.”",
+      "choices": {
+        "say_nothing_and_watch": "Read the dispatches, and say nothing to anyone.",
+        "offer_to_mediate": "Write to both houses, offering to stand between them.",
+        "sell_to_both": "Let it be known the house has stores to sell, to either side."
+      }
+    }
+  ]
+}

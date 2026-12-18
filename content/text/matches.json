@@ -1,0 +1,33 @@
+{
+  "texts": [
+    {
+      "id": "the_patrons_match",
+      "title": "The Patron's Match",
+      "body": "The patron has asked you to dinner, and between the fish and the fruit comes to the point. “A house with no heir is a poor investment,” the patron says, peeling a pear. “I say it as a friend, and as the friend who has put the most into you. There is a young person of {match.house}, {match.name}, of good sense and the right age. The family owes me a courtesy. It could be done within the year.” The pear is finished. The patron waits.",
+      "choices": {
+        "accept_the_match": "Accept. The house needs a future, and the patron will expect your vote.",
+        "ask_to_meet_first": "Ask to meet {match.first} before anything is signed, and try the patron's patience.",
+        "decline_with_thanks": "Decline, with thanks, and say the house will find its own match."
+      }
+    },
+    {
+      "id": "the_patron_speaks_for_your_suit",
+      "title": "The Patron Speaks for You",
+      "body": "The patron has heard that you have been courting {match.name} of {match.house}, and that the family has not yet said yes. “Long courtships bore me,” the patron says. “And a house with no heir is a poor investment. {match.house} owes me a courtesy. One word over dinner, and you would have your yes within the year.” A pause, while the patron fills your glass. “Everyone would know who made the match, of course. I should want them to.”",
+      "choices": {
+        "let_the_patron_speak": "Let the patron speak for you, and let everyone know who did.",
+        "win_it_yourself": "Thank the patron, and say the suit is yours to win or lose."
+      }
+    },
+    {
+      "id": "a_match_is_proposed",
+      "title": "A Match Is Proposed",
+      "body": "A go-between calls with a leather folder and a proposal: {match.name} of {match.house}. “The families can sit at one table,” the go-between says, laying out the papers. “The ages suit. There is no blood between you. I have drafted the contract. It runs to nine pages, but most of it is about money.” A glance up from the papers. “Forgive me. You are unmarried, and a house whose head has no heir is one illness from its end.”",
+      "choices": {
+        "marry": "Read the contract through, sign it, and marry {match.first}.",
+        "marry_for_affection": "Meet {match.first} first, and marry because the two of you wish to.",
+        "not_yet": "Let the proposal lie, and send the go-between away for now."
+      }
+    }
+  ]
+}

@@ -1,0 +1,1403 @@
+{
+  "events": [
+    {
+      "id": "your_war_on_my_family",
+      "scene": "family",
+      "tier": "situation",
+      "weight": 50,
+      "repeatable": true,
+      "cooldown": 0,
+      "moment": true,
+      "roles": [
+        {
+          "name": "speaker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "speaker",
+              "flag": "table_speaker",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "kin_head",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "kin_head",
+              "flag": "table_about",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "table_war_on_their_house",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "promise_they_lose_nothing",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "setCharFlag",
+              "role": "speaker",
+              "flag": "table_promised",
+              "value": true
+            },
+            {
+              "type": "note",
+              "role": "speaker",
+              "kind": "table",
+              "text": "Was promised by {self.name}, when the house went to war with {speaker.home}, that {speaker.home} would lose nothing it could not win back."
+            },
+            {
+              "type": "log",
+              "text": "{self.name} promised {speaker.name} that {speaker.home} would lose nothing in the war that it could not win back."
+            }
+          ]
+        },
+        {
+          "id": "the_house_comes_first",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": -6
+            },
+            {
+              "type": "adjustStress",
+              "role": "speaker",
+              "delta": 6
+            },
+            {
+              "type": "note",
+              "role": "speaker",
+              "kind": "table",
+              "text": "Was told by {self.name}, when the house went to war with {speaker.home}, that the house came first."
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told {speaker.name}, when the war with {speaker.home} began, that the house came first, and that in the house so must {speaker.he}."
+            }
+          ]
+        },
+        {
+          "id": "ask_them_to_write_home",
+          "cost": {
+            "influence": 1
+          },
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "kin_head",
+              "to": "self",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "{speaker.name} wrote to {kin_head.name} at {self.name}'s asking, and {kin_head.first} wrote back, which in a war is something."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_promise_broken",
+      "scene": "broken-peace",
+      "tier": "situation",
+      "weight": 50,
+      "repeatable": true,
+      "cooldown": 0,
+      "moment": true,
+      "roles": [
+        {
+          "name": "speaker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "speaker",
+              "flag": "table_speaker",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "table_promise_broken",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "own_it",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": -12
+            },
+            {
+              "type": "adjustStress",
+              "role": "speaker",
+              "delta": 6
+            },
+            {
+              "type": "note",
+              "role": "speaker",
+              "kind": "table",
+              "text": "Was told by {self.name} that the promise made for {speaker.home} had been broken, and that it had been worth it."
+            },
+            {
+              "type": "log",
+              "text": "{self.name} did not pretend to {speaker.name} that the promise made for {speaker.home} had been kept."
+            }
+          ]
+        },
+        {
+          "id": "send_something_home",
+          "requires": [
+            {
+              "type": "resource",
+              "role": "self",
+              "resource": "credits",
+              "op": "gte",
+              "value": 8
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "role": "self",
+              "resource": "credits",
+              "delta": -8
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": -3
+            },
+            {
+              "type": "note",
+              "role": "speaker",
+              "kind": "table",
+              "text": "Was given a sum by {self.name} to send home to {speaker.home}, after the war that broke a promise."
+            },
+            {
+              "type": "log",
+              "text": "{self.name} gave {speaker.name} a sum from the treasury to send home to {speaker.home}. It was not what had been taken. It was something."
+            }
+          ]
+        },
+        {
+          "id": "the_war_decided",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": -8
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told {speaker.name} that the war had decided what {speaker.home} lost, and not any promise. {speaker.first} did not argue."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_promise_kept",
+      "scene": "family",
+      "tier": "situation",
+      "weight": 50,
+      "repeatable": true,
+      "cooldown": 0,
+      "moment": true,
+      "roles": [
+        {
+          "name": "speaker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "speaker",
+              "flag": "table_speaker",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "table_promise_kept",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "it_was_for_you",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": 8
+            },
+            {
+              "type": "note",
+              "role": "speaker",
+              "kind": "table",
+              "text": "Saw {self.name} keep the promise made for {speaker.home}, through a whole war."
+            },
+            {
+              "type": "log",
+              "text": "{self.name} kept the promise made to {speaker.name} for {speaker.home}, through the whole war, and said it had been kept for {speaker.him}."
+            }
+          ]
+        },
+        {
+          "id": "a_word_is_a_word",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} kept the promise made to {speaker.name} for {speaker.home}, and said only that a word given is a word kept."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_house_they_came_from_falls",
+      "scene": "unrest",
+      "tier": "situation",
+      "weight": 50,
+      "repeatable": true,
+      "cooldown": 0,
+      "moment": true,
+      "roles": [
+        {
+          "name": "speaker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "speaker",
+              "flag": "table_speaker",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "taker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "taker",
+              "flag": "table_about",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "table_their_house_fell",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "this_house_is_yours",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "note",
+              "role": "speaker",
+              "kind": "table",
+              "text": "Was told by {self.name}, when {speaker.home} fell, that this house was {speaker.his} now."
+            },
+            {
+              "type": "log",
+              "text": "When {speaker.home} lost its last world, {self.name} told {speaker.name} before the whole household that this house was {speaker.his} now."
+            }
+          ]
+        },
+        {
+          "id": "a_word_against_the_taker",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": 8
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "taker",
+              "to": "self",
+              "delta": -8
+            },
+            {
+              "type": "log",
+              "text": "{self.name} said before the household what {self.he} thought of {taker.name} for taking the last world of {speaker.home}. It was repeated in the city by evening."
+            }
+          ]
+        },
+        {
+          "id": "let_them_grieve",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} left {speaker.name} to grieve for {speaker.home}, and {speaker.first} came back to the table when {speaker.he} was ready."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "we_took_their_last_world",
+      "scene": "intrigue",
+      "tier": "situation",
+      "weight": 50,
+      "repeatable": true,
+      "cooldown": 0,
+      "moment": true,
+      "roles": [
+        {
+          "name": "speaker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "speaker",
+              "flag": "table_speaker",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "table_we_took_their_last_world",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "sorry_it_was_them",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": -6
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told {speaker.name} that {self.he} was sorry it had been {speaker.home}, and that it had had to be someone."
+            }
+          ]
+        },
+        {
+          "id": "see_them_provided_for",
+          "requires": [
+            {
+              "type": "resource",
+              "role": "self",
+              "resource": "credits",
+              "op": "gte",
+              "value": 6
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "role": "self",
+              "resource": "credits",
+              "delta": -6
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": -2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} saw the people of {speaker.home} provided for out of the treasury after taking its last world, which the Reach called generous or weak, depending on who was asked."
+            }
+          ]
+        },
+        {
+          "id": "it_was_war",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": -12
+            },
+            {
+              "type": "adjustStress",
+              "role": "speaker",
+              "delta": 8
+            },
+            {
+              "type": "note",
+              "role": "speaker",
+              "kind": "table",
+              "text": "Was told by {self.name}, after the last world of {speaker.home} was taken, that it had been war."
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told {speaker.name} that taking the last world of {speaker.home} had been war, and nothing more."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_parent_lost_far_from_home",
+      "scene": "funeral-3",
+      "tier": "situation",
+      "weight": 50,
+      "repeatable": true,
+      "cooldown": 0,
+      "moment": true,
+      "roles": [
+        {
+          "name": "speaker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "speaker",
+              "flag": "table_speaker",
+              "value": true
+            },
+            {
+              "type": "age",
+              "role": "speaker",
+              "op": "gte",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "name": "dead",
+          "when": [
+            {
+              "type": "outlived",
+              "role": "dead",
+              "mark": "table_dead"
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "table_parent_died",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "go_with_them",
+          "cost": {
+            "influence": 1
+          },
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": 12
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "note",
+              "role": "speaker",
+              "kind": "table",
+              "text": "Was taken to the funeral of {dead.name} by {self.name}, who put the year's business aside to go."
+            },
+            {
+              "type": "log",
+              "text": "{self.name} put the year's business aside and went with {speaker.name} to bury {dead.name}."
+            }
+          ]
+        },
+        {
+          "id": "send_them_with_a_ship",
+          "requires": [
+            {
+              "type": "resource",
+              "role": "self",
+              "resource": "credits",
+              "op": "gte",
+              "value": 4
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "role": "self",
+              "resource": "credits",
+              "delta": -4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent {speaker.name} home to {speaker.home} for the funeral of {dead.name}, with a ship and an escort."
+            }
+          ]
+        },
+        {
+          "id": "keep_them_here",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": -6
+            },
+            {
+              "type": "adjustStress",
+              "role": "speaker",
+              "delta": 5
+            },
+            {
+              "type": "note",
+              "role": "speaker",
+              "kind": "table",
+              "text": "Was kept at home by {self.name} when {dead.name} was buried."
+            },
+            {
+              "type": "log",
+              "text": "{self.name} kept {speaker.name} at home when {dead.name} was buried. {speaker.first} did not say what {speaker.he} thought of it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "passed_over_at_the_wedding",
+      "scene": "wedding-2",
+      "tier": "situation",
+      "weight": 50,
+      "repeatable": true,
+      "cooldown": 0,
+      "moment": true,
+      "roles": [
+        {
+          "name": "speaker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "speaker",
+              "flag": "table_speaker",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "sibling",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "sibling",
+              "flag": "table_about",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "table_sibling_wed",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "promise_a_match",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": 6
+            },
+            {
+              "type": "setCharFlag",
+              "role": "speaker",
+              "flag": "table_match_promised",
+              "value": true
+            },
+            {
+              "type": "note",
+              "role": "speaker",
+              "kind": "table",
+              "text": "Was promised a match by {self.name}, after the wedding of {sibling.name}."
+            },
+            {
+              "type": "log",
+              "text": "After the wedding of {sibling.name}, {self.name} promised {speaker.name} a match of {speaker.his} own, and soon."
+            }
+          ]
+        },
+        {
+          "id": "let_them_choose",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "After the wedding of {sibling.name}, {self.name} told {speaker.name} to find a match {speaker.himself}, and that nobody would stand in the way."
+            }
+          ]
+        },
+        {
+          "id": "the_house_decides",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "After the wedding of {sibling.name}, {self.name} told {speaker.name} that the house would choose when the house was ready."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_match_never_made",
+      "scene": "feast",
+      "tier": "situation",
+      "weight": 50,
+      "repeatable": true,
+      "cooldown": 0,
+      "moment": true,
+      "roles": [
+        {
+          "name": "speaker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "speaker",
+              "flag": "table_speaker",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "table_match_never_made",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "see_to_it_now",
+          "cost": {
+            "influence": 1
+          },
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": 2
+            },
+            {
+              "type": "setCharFlag",
+              "role": "speaker",
+              "flag": "table_match_promised",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told {speaker.name}, years after promising {speaker.him} a match, that it would be seen to now."
+            }
+          ]
+        },
+        {
+          "id": "none_were_good_enough",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told {speaker.name} that nobody who had asked had been good enough for {speaker.him}. {speaker.first} did not quite believe it."
+            }
+          ]
+        },
+        {
+          "id": "the_house_had_other_needs",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": -8
+            },
+            {
+              "type": "note",
+              "role": "speaker",
+              "kind": "table",
+              "text": "Was told by {self.name} that the match promised had not been made because the house had other needs."
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told {speaker.name} the truth: the match promised had not been made because the house had other needs."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_war_at_table",
+      "scene": "feast",
+      "tier": "situation",
+      "weight": 50,
+      "repeatable": true,
+      "cooldown": 0,
+      "moment": true,
+      "roles": [
+        {
+          "name": "speaker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "speaker",
+              "flag": "table_speaker",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "foe_head",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "foe_head",
+              "flag": "table_about",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "table_war_begun",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "tell_them_everything",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told {speaker.name} at dinner why the house had gone to war with {foe_head.house}, all of it."
+            }
+          ]
+        },
+        {
+          "id": "not_for_the_table",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told {speaker.name} that the war with {foe_head.house} was the house's business, and not for the table."
+            }
+          ]
+        },
+        {
+          "id": "ask_what_they_would_do",
+          "cost": {
+            "influence": 1
+          },
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": 7
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} asked {speaker.name} what {speaker.he} would do about {foe_head.house}, and listened to the answer."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_empty_chair",
+      "scene": "funeral-2",
+      "tier": "situation",
+      "weight": 50,
+      "repeatable": true,
+      "cooldown": 0,
+      "moment": true,
+      "roles": [
+        {
+          "name": "speaker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "speaker",
+              "flag": "table_speaker",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "dead",
+          "when": [
+            {
+              "type": "outlived",
+              "role": "dead",
+              "mark": "table_dead"
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "table_child_died",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "sit_with_them",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": 8
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "adjustStress",
+              "role": "speaker",
+              "delta": -4
+            },
+            {
+              "type": "note",
+              "role": "speaker",
+              "kind": "table",
+              "text": "Sat with {self.name} in the long room after the funeral of {dead.name}."
+            },
+            {
+              "type": "log",
+              "text": "After the funeral of {dead.name}, {self.name} sat with {speaker.name} in the long room until it was light."
+            }
+          ]
+        },
+        {
+          "id": "a_memorial",
+          "requires": [
+            {
+              "type": "resource",
+              "role": "self",
+              "resource": "credits",
+              "op": "gte",
+              "value": 6
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "role": "self",
+              "resource": "credits",
+              "delta": -6
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} had a memorial to {dead.name} raised in the hall of {self.house}, so that the house would not forget."
+            }
+          ]
+        },
+        {
+          "id": "back_to_work",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": -5
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} went back to work the day after the funeral of {dead.name}. {speaker.first} sat in the long room alone."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "something_between_you",
+      "scene": "family",
+      "tier": "situation",
+      "weight": 50,
+      "repeatable": true,
+      "cooldown": 0,
+      "moment": true,
+      "roles": [
+        {
+          "name": "speaker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "speaker",
+              "flag": "table_speaker",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "table_cold",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "hear_them_out",
+          "cost": {
+            "influence": 1
+          },
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "note",
+              "role": "speaker",
+              "kind": "table",
+              "text": "Was heard out by {self.name}, all of it, without a word back."
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sat and heard {speaker.name} out, all of it, and did not answer back."
+            }
+          ]
+        },
+        {
+          "id": "make_amends",
+          "requires": [
+            {
+              "type": "resource",
+              "role": "self",
+              "resource": "credits",
+              "op": "gte",
+              "value": 5
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "role": "self",
+              "resource": "credits",
+              "delta": -5
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "{self.name} made amends to {speaker.name} in the way the house makes them, with something that cost."
+            }
+          ]
+        },
+        {
+          "id": "who_is_head",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": -6
+            },
+            {
+              "type": "adjustStress",
+              "role": "speaker",
+              "delta": 4
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "note",
+              "role": "speaker",
+              "kind": "table",
+              "text": "Was reminded by {self.name} who was head of the house."
+            },
+            {
+              "type": "log",
+              "text": "{self.name} reminded {speaker.name} who was head of the house. It was not forgotten."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "one_who_stands_by_you",
+      "scene": "feast",
+      "tier": "situation",
+      "weight": 50,
+      "repeatable": true,
+      "cooldown": 0,
+      "moment": true,
+      "roles": [
+        {
+          "name": "speaker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "speaker",
+              "flag": "table_speaker",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "table_warm",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "say_it_back",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} and {speaker.name} said to each other, one evening, what is not often said in a great house."
+            }
+          ]
+        },
+        {
+          "id": "ask_them_to_carry_more",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "note",
+              "role": "speaker",
+              "kind": "table",
+              "text": "Was asked by {self.name} to carry more of the house's weight."
+            },
+            {
+              "type": "log",
+              "text": "{self.name} asked {speaker.name} to carry more of the weight of the house, and {speaker.first} took it up."
+            }
+          ]
+        },
+        {
+          "id": "thank_them_formally",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} thanked {speaker.name} formally, as a head of the house thanks one of it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blood_between_your_houses",
+      "scene": "funeral-2",
+      "tier": "situation",
+      "weight": 50,
+      "repeatable": true,
+      "cooldown": 0,
+      "moment": true,
+      "roles": [
+        {
+          "name": "speaker",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "speaker",
+              "flag": "table_speaker",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "dead",
+          "when": [
+            {
+              "type": "outlived",
+              "role": "dead",
+              "mark": "table_dead"
+            }
+          ]
+        },
+        {
+          "name": "kin_head",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "kin_head",
+              "flag": "table_about",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "table_our_blood",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "it_was_war",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": -6
+            },
+            {
+              "type": "note",
+              "role": "speaker",
+              "kind": "table",
+              "text": "Was told by {self.name} that the death of {dead.name} was war, and would be done again."
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told {speaker.name} that the death of {dead.name} was war, and that {self.he} would do it again."
+            }
+          ]
+        },
+        {
+          "id": "sit_with_them",
+          "cost": {
+            "influence": 1
+          },
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": 8
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "note",
+              "role": "speaker",
+              "kind": "table",
+              "text": "Sat with {self.name} the night the news of {dead.name} came, and heard {self.him} say {self.he} was sorry for it."
+            },
+            {
+              "type": "log",
+              "text": "{self.name} put the year's business aside to sit with {speaker.name}, the night the news of {dead.name} came."
+            }
+          ]
+        },
+        {
+          "id": "write_to_their_house",
+          "requires": [
+            {
+              "type": "resource",
+              "role": "self",
+              "resource": "credits",
+              "op": "gte",
+              "value": 6
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -6
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "kin_head",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "speaker",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} wrote to {kin_head.name} in {self.his} own hand after the death of {dead.name}, and sent a gift for the funeral. It was not sent back."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

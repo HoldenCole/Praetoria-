@@ -1,0 +1,69 @@
+{
+  "texts": [
+    {
+      "id": "blood_between_houses",
+      "title": "Blood Between Houses",
+      "body": "One of yours is dead, and the house knows whose doing it was: {blamed.name} of {blamed.house}. The hall has filled without anyone sending for it. The old master-at-arms stands at the front with the dead one's blade held out flat across both hands, the way it is done. “Say what is to be done,” the master-at-arms says, “and we will do it. Blood, the field, a price. Or nothing. But say it.” Whatever you say now, the house is bound by.",
+      "choices": {
+        "swear_it": "Take the blade, and swear before the hall that {blamed.first} will answer for it.",
+        "counsel_patience": "Say the dead will be answered in the house's time, not in its anger.",
+        "say_nothing": "Say nothing yet, and let the hall go home without an answer."
+      }
+    },
+    {
+      "id": "blood_on_our_hands",
+      "title": "A Death Counted Against Us",
+      "body": "The captain of your guard brings it with the morning letters: another house has laid a death at your door, and has said so where it will be repeated. “From today they vote against whatever we move,” the captain says, “and none of theirs will court any of ours. And one day someone of theirs will come. With a challenge, or a price, or without any warning, at one of the family.” The letter goes down on your desk. “Shall I double the watch?”",
+      "choices": {
+        "double_the_watch": "Double the watch on the house, change the kitchens, and pay for the lamps.",
+        "send_word": "Send word that whatever is owed will be answered for in the open.",
+        "shrug": "“Let them count.” Go on with the day."
+      }
+    },
+    {
+      "id": "the_price_asked",
+      "title": "The Price of Blood",
+      "body": "{asker.name} of {asker.house} has come in person about {asker.his} dead, and will not sit down. {asker.He} does not ask for blood. {asker.He} names a sum, written on a card in {asker.his} own hand, as {asker.his} grandparents would have done it. “Pay it, and there is an end,” {asker.he} says. “Nobody of mine will come for anybody of yours. But you will have paid, and everyone will know what paying means.” The card lies face up between you.",
+      "choices": {
+        "pay_it": "Pay the sum on the card, and have an end of it.",
+        "refuse_it": "Push the card back. To pay is to say whose doing it was."
+      }
+    },
+    {
+      "id": "the_price_offered",
+      "title": "An Offer for the Dead",
+      "body": "{asker.name} of {asker.house} has sent a clerk with a strongbox and a letter. The letter is short and properly done. “Nothing I send will bring your dead back,” {asker.first} writes, “and I do not pretend it will. Take this, and let the matter end here, between our houses, for good.” The clerk has opened the box and stands beside it with eyes lowered. The dead one's kin are in the doorway, watching to see whether you take it.",
+      "choices": {
+        "take_it": "Take the money, and let the matter end here.",
+        "spurn_it": "Close the box. “This house does not sell its dead.”"
+      }
+    },
+    {
+      "id": "called_out",
+      "title": "Called Out",
+      "body": "{challenger.name} of {challenger.house} has called you out by name, for {challenger.his} dead. The challenge came by a second, who said it word for word in your hall and would take no wine. “One against one, in the open, before witnesses,” the second said. “However it goes on the ground, it ends there. If you do not come, the Reach will know that you did not.” The second is waiting at the gate for one word, and the name of a ground.",
+      "choices": {
+        "take_the_field": "Send the second back with one word, and name the ground.",
+        "do_not_come": "Send the second away with no answer. Do not come."
+      }
+    },
+    {
+      "id": "the_dead_unanswered",
+      "title": "The Dead Unanswered",
+      "body": "{kin.Rel}, {kin.first}, has come to you about the dead again. It has been years. “They walk about as if nothing had happened,” {kin.he} says. “People have begun to say we are a house that can be struck and will not strike back. I hear it at dinners, {self.first}. I heard it from a clerk.” {kin.He} has not sat down. {kin.He} is waiting to hear, again, what is being done.",
+      "choices": {
+        "promise_it": "Give {kin.first} your word that the dead will be answered.",
+        "times_change": "Tell {kin.first} that houses which answer every death end with nobody left."
+      }
+    },
+    {
+      "id": "after_the_field",
+      "title": "After the Field",
+      "body": "It was settled on open ground, before witnesses, at first light, and it is over. The grass is trampled where it was fought. Whoever fell, it ends there; that is the custom, and the custom holds. By noon the first visitors are at the gate, and the first of them is already asking. “Well?” they say. “What does the house say of it?” What is said in the next few days is what will be remembered.",
+      "choices": {
+        "speak_well_of_them": "Say the other house came to the field as it should, and the matter is ended.",
+        "say_it_is_done": "Say only that it is done, and hear no more of it."
+      }
+    }
+  ]
+}

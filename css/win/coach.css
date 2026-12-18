@@ -1,0 +1,134 @@
+/* The tutorial's coach (docs/TUTORIAL.md; docs/VISUAL_SYSTEM.md 3.11, "The aim", whose place it takes while the tutorial runs): the
+   aim's plate of dark steel in its brass line, at the top left of the free map, on the map and beside a docked window alike. The
+   steward's portrait in a medium frame, the kicker and his name in Cinzel; a row of diamonds, a part each, those behind filled; the
+   step's title in Cinzel; what he says in Alegreya; the one thing to do on a band with a brass diamond, turned to a green tick when it
+   is done; Back, Show me, Skip and the gold Next at the foot; a hairline of progress along the bottom edge. Folded, it is a strip of the
+   face, the step and its title. The closing card is a box (Box.razor). The coach's held ring is guide.js's (css/win/firstyears.css). */
+.gs-shell.game { --coach-w: min(24rem, calc(100vw - var(--free-l) - var(--free-r) - 1.6rem)); }
+.gs-shell.game .aim-plate.coach { display: block; width: var(--coach-w); padding: .8rem .9333rem .9333rem; max-height: var(--coach-max, calc(100vh - var(--top) - 1.4rem)); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #c9a24a #05070a; }
+.gs-shell.game .aim-plate.coach.folded { width: auto; max-width: var(--coach-w); padding: .3333rem .4rem .3333rem .3333rem; overflow: visible; }
+.gs-shell.game:has(.aim-plate.coach) .alerts-row { left: calc(var(--free-l) + var(--coach-w) + 1.4rem); }
+.gs-shell.game:has(.aim-plate.coach.folded) .alerts-row { left: calc(var(--free-l) + 20.4rem); }
+/* on the map, the picked fleet's order bar stands beside the coach, not under it, so the steward's words and the odds are read together
+   (where there is room: beside the map's panel of a system the coach closes up and the bar keeps its own place, under it) */
+:root:not(.coach-tight):not(.coach-squeeze) .gs-shell.game.on-map:has(.aim-plate.coach:not(.folded)) .galaxy .order-bar { left: calc(var(--free-l) + var(--coach-w) + 1.6rem); transform: none;
+  width: min(40rem, calc(100vw - var(--free-l) - var(--free-r) - var(--coach-w) - 2.8rem)); }
+
+/* the head: the face, the kicker, the name and the post; the fold and the close at the top right, as on the aim */
+.coach .co-head { display: flex; align-items: center; gap: .7333rem; padding-right: 3.3333rem; }
+.coach .co-face { flex: none; line-height: 0; }
+.coach .co-face .portrait { box-shadow: 0 0 0 1px #000, 0 2px 6px rgba(0,0,0,.7); }
+.coach .co-who { min-width: 0; display: grid; gap: .1333rem; }
+.coach .co-kick { display: flex; flex-wrap: wrap; column-gap: .3rem; row-gap: .2rem; font: 600 .7333rem/1 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--brass-ink); }
+.coach .co-kick > span { white-space: nowrap; }
+.coach .co-name { font: 600 1rem/1.15 var(--f-display); letter-spacing: .03em; color: #f5e9c9; text-shadow: 0 1px 6px rgba(0,0,0,.9); }
+.coach .co-role { font: italic 400 .9333rem/1.2 var(--f-prose); color: var(--ink-dim); }
+/* the parts: a diamond each, those behind in brass, the one now lit; the part's name after them */
+.coach .co-parts { display: flex; align-items: center; gap: .6rem; margin-top: .7333rem; padding-top: .6rem; border-top: 1px solid rgba(201,162,74,.24); }
+.coach .co-dia { display: flex; gap: .2667rem; flex: none; }
+.coach .co-dia i { width: .4667rem; height: .4667rem; border: 1px solid #6f5020; transform: rotate(45deg); background: #0b0e14; }
+.coach .co-dia i.past { background: linear-gradient(135deg, #f0d996, #a37c30); border-color: #c9a24a; }
+.coach .co-dia i.now { border-color: #f0d996; background: #3d311a; box-shadow: 0 0 6px rgba(240,217,150,.75); }
+.coach .co-part-n { min-width: 0; font: 500 .8rem/1.2 var(--f-ui); color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.coach .co-title { margin: .5333rem 0 0; font: 600 1.1333rem/1.2 var(--f-display); letter-spacing: .03em; color: #f5e9c9; text-shadow: 0 1px 6px rgba(0,0,0,.9); }
+.coach .co-say { margin: .4rem 0 0; font: 400 1.0667rem/1.42 var(--f-prose); font-variant-numeric: lining-nums; color: #e3d9c0; }
+/* the one thing to do: a band with a brass diamond; done, a green tick and the word */
+.coach .co-do { display: flex; align-items: flex-start; gap: .5333rem; margin-top: .7333rem; padding: .5333rem .6667rem; font: 600 .9333rem/1.3 var(--f-ui); color: var(--ink);
+  background: linear-gradient(90deg, rgba(201,162,74,.16), rgba(201,162,74,.03)); box-shadow: inset 2px 0 0 var(--brass); }
+.coach .co-do .co-mark { flex: none; width: .6rem; height: .6rem; margin: .3333rem .1333rem 0; border: 1px solid #f0d996; transform: rotate(45deg); box-shadow: 0 0 7px rgba(240,217,150,.65); }
+.coach .co-do.read .co-mark { border-color: #a5813a; box-shadow: none; }
+.coach .co-do > span { flex: 1 1 auto; min-width: 0; }
+.coach .co-do .icon { flex: none; margin-top: .0667rem; }
+.coach .co-do.done { color: var(--ink-dim); background: linear-gradient(90deg, rgba(140,196,126,.2), rgba(140,196,126,.03)); box-shadow: inset 2px 0 0 var(--good); animation: co-tick 1.2s ease-out both; }
+.coach .co-do .co-done-w { flex: none; font-weight: 600; color: var(--good); white-space: nowrap; }
+@keyframes co-tick { 0% { background-color: rgba(140,196,126,.35); } 100% { background-color: transparent; } }
+/* the foot: Back and Show me at the left, Skip and the gold Next at the right */
+.coach .co-foot { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; margin-top: .7333rem; }
+.coach .co-gap { flex: 1 1 auto; }
+.coach .co-foot .ui-btn .icon { width: .8667rem; height: .8667rem; }
+.coach .co-next { min-width: 4.8rem; justify-content: center; }
+.coach .co-skip { font-size: .8667rem; color: var(--ink-mute); padding: .2667rem .2667rem; }
+.coach .co-skip:hover { color: var(--brass-hi); }
+.coach .co-prog { position: absolute; left: 1px; right: 1px; bottom: 1px; height: 2px; background: rgba(201,162,74,.14); pointer-events: none; }
+.coach .co-prog i { display: block; height: 100%; background: linear-gradient(90deg, #a37c30, #f0d996); box-shadow: 0 0 6px rgba(240,217,150,.5); transition: width .4s ease; }
+/* folded: one strip, the face, the step and its title, and the chevron that opens it */
+.coach .co-strip { display: flex; align-items: center; gap: .6rem; width: 100%; padding: 0 .2667rem 0 0; background: none; border: 0; color: var(--ink); cursor: pointer; text-align: left; }
+.coach .co-strip:hover .co-strip-t b { color: var(--brass-hi); }
+.coach .co-strip-t { display: grid; gap: .2rem; min-width: 0; }
+.coach .co-strip-t b { font: 600 .9333rem/1.15 var(--f-display); letter-spacing: .03em; color: #f5e9c9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.coach .co-open-chev { flex: none; transform: rotate(90deg); margin-left: .2rem; }
+/* beside a docked window where the free map is too narrow for the plate (js/shell.js sets coach-tight on <html>): the coach takes the
+   outliner's column as well, and the outliner steps aside until the coach is folded or the window closed; the plate keeps above the
+   console (--coach-max), the parts' row closes up and the words run a little smaller, and the alerts keep left of the console */
+:root.coach-tight .gs-shell.game { --coach-w: min(38rem, calc(100vw - var(--free-l) - var(--edge) - 1.6rem)); }
+:root.coach-tight .gs-shell.game .outliner { visibility: hidden; }
+/* and the picked fleet's bar, which would have only the narrow free map under the coach, over End Year and the console, waits until the
+   window is closed (a fleet sent stays picked, so its bar would follow the player into the Exchange, Houses and the Chronicle) */
+:root.coach-tight .gs-shell.game .galaxy .order-bar { display: none; }
+:root.coach-tight .gs-shell.game .alerts-row { right: calc(var(--cs-w) + var(--edge) + .6rem); }
+:root.coach-tight .coach .co-parts { margin-top: .4rem; padding-top: 0; border-top: 0; }
+:root.coach-tight .coach .co-say { font-size: 1rem; line-height: 1.36; }
+/* beside the map's panel of a system, with a fleet picked, where the free map is narrow (js/shell.js sets coach-squeeze on <html>): the
+   map is the work, so the coach closes up to a strip of its face, the step, its title and the one thing to do, and the outliner and the
+   fleet's bar keep their places; the held ring still stands on the control. Closing the panel opens the coach in full again */
+.coach .co-squeeze { display: none; }
+:root.coach-squeeze .gs-shell.game .aim-plate.coach:not(.folded) { width: auto; max-width: var(--coach-w); padding: .3333rem .6667rem .4rem .3333rem; overflow: visible; }
+:root.coach-squeeze .gs-shell.game .aim-plate.coach:not(.folded) > :not(.co-squeeze) { display: none; }
+:root.coach-squeeze .gs-shell.game .aim-plate.coach:not(.folded) > .co-squeeze { display: flex; align-items: center; gap: .6rem; }
+/* there the free map is only a column, too narrow for the fleet's bar: the bar takes the outliner's column as well (the outliner steps
+   aside until the panel is closed) and keeps above the console and End Year (--ob-max, js/shell.js); its words scroll inside it and its
+   orders stay in view, so the Send plate is never under End Year or off the foot of the screen */
+:root.coach-squeeze .gs-shell.game .outliner { visibility: hidden; }
+:root.coach-squeeze .gs-shell.game .galaxy .order-bar { left: calc(var(--free-l) + 1.2rem); transform: none; width: calc(100vw - var(--free-l) - var(--edge) - 2rem);
+  max-height: var(--ob-max, none); grid-template-rows: minmax(0, 1fr) auto; }
+:root.coach-squeeze .gs-shell.game .galaxy .order-bar .ob-text { min-height: 0; max-height: 100%; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #c9a24a #05070a; padding-right: .3rem; }
+:root.coach-squeeze .gs-shell.game .galaxy .order-bar .ob-chev { grid-row: 1; }
+.coach .co-squeeze .co-strip-t { gap: .1667rem; }
+.coach .co-squeeze .co-strip-t b { white-space: normal; }
+.coach .co-sq-do { font: 500 .8667rem/1.25 var(--f-ui); color: var(--ink-dim); }
+
+/* beside a narrow free map (a window docked at a small screen) the words run a little smaller */
+:where(.ui-w1500) .gs-shell.game.in-window .coach .co-say { font-size: 1rem; line-height: 1.38; }
+:where(.ui-h860) .gs-shell.game .coach .co-say { font-size: 1rem; line-height: 1.36; }
+:where(.ui-h860) .gs-shell.game .coach .co-parts { margin-top: .5333rem; padding-top: .4667rem; }
+/* the plate shows even where the aim would fold away for want of room: it is the whole of the tutorial */
+:where(.ui-w760) .gs-shell.game .aim-plate.coach { display: block; }
+
+/* the steward's word inside a box: the event window, the year in brief, the battle window */
+.coach-hint { display: flex; align-items: center; gap: .7333rem; padding: .5333rem .8rem .5333rem .6rem; color: var(--ink);
+  background: linear-gradient(90deg, rgba(201,162,74,.18), rgba(201,162,74,.04)); box-shadow: inset 2px 0 0 var(--brass), inset 0 0 0 1px rgba(201,162,74,.22); }
+.coach-hint .portrait { flex: none; }
+.coach-hint .ch-text { min-width: 0; }
+.coach-hint .ch-kick { display: block; font: 600 .7333rem/1 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--brass-ink); }
+.coach-hint p { margin: .2667rem 0 0; font: 400 1rem/1.35 var(--f-prose); color: #e3d9c0; }
+.ev-body > .coach-hint { position: relative; z-index: 3; margin: .2667rem 3.2rem .5333rem 3.0667rem; }
+:where(.ui-w1100) .ev-body > .coach-hint { margin-left: 1.8rem; margin-right: 1.8rem; }
+.battle-box .coach-hint, .yb .coach-hint { margin: 0 0 .8rem; }
+/* a short screen: in the event window the word closes up to one line, his name before it, and the face goes */
+:where(.ui-h860) .ev-body > .coach-hint { padding: .3333rem .8rem; margin-top: 0; margin-bottom: .4rem; }
+:where(.ui-h860) .ev-body > .coach-hint .portrait, :where(.ui-h860) .ev-body > .coach-hint .ch-step { display: none; }
+:where(.ui-h860) .ev-body > .coach-hint .ch-text { display: flex; align-items: baseline; gap: .6rem; }
+:where(.ui-h860) .ev-body > .coach-hint .ch-kick { flex: none; }
+:where(.ui-h860) .ev-body > .coach-hint p { margin: 0; line-height: 1.3; }
+
+/* the closing card */
+.coach-end .ce-who { display: flex; gap: 1rem; align-items: flex-start; }
+.coach-end .ce-who .co-face { flex: none; line-height: 0; }
+.coach-end .ce-say { margin: 0; font: 400 1.2rem/1.45 var(--f-prose); color: #e3d9c0; }
+.coach-end .ce-count { margin: .4rem 0 0; font: 500 .8667rem/1.3 var(--f-ui); color: var(--ink-mute); }
+.coach-end .ce-aims { list-style: none; margin: 1rem 0 0; padding: .8rem 0 0; display: grid; gap: .5333rem; border-top: 1px solid rgba(201,162,74,.24); }
+.coach-end .ce-aims li { display: flex; gap: .6667rem; align-items: flex-start; font: 400 1.0667rem/1.4 var(--f-prose); color: var(--ink); }
+.coach-end .ce-aims li i { flex: none; width: .6rem; height: .6rem; margin: .4667rem .1333rem 0; transform: rotate(45deg); background: linear-gradient(135deg, #f0d996, #a37c30); box-shadow: 0 0 0 1px #000; }
+.coach-end .ce-sign { margin: 1rem 0 0; text-align: right; font: italic 400 1.0667rem/1.3 var(--f-prose); color: var(--brass-ink); }
+.coach-end .ce-after { margin: .8rem 0 0; font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); }
+
+/* the title's Learn to play: lit for a newcomer, as Continue is for a running saga */
+.fr-mi.learn small { color: var(--ink-dim); }
+.fr-mi.learn.lit small { color: #e3d9c0; }
+
+/* the coach's held ring (js/guide.js, coach()): steady, slower and quieter than Show me's pulse, so it is seen without shouting */
+#guide-layer .guide-ring.coach { box-shadow: 0 0 0 2px var(--brass-hi), 0 0 0 4px rgba(0,0,0,.6), 0 0 14px 3px rgba(246,226,160,.4); animation: coach-breathe 2.4s ease-in-out infinite; }
+#guide-layer .guide-ring.coach::after { animation: guide-wave 2.4s ease-out infinite; }
+#guide-layer .guide-ring.coach.pt, #guide-layer .guide-ring.coach.pt::after { border-radius: 50%; }   /* a world on the map: round its star */
+@keyframes coach-breathe { 0%, 100% { box-shadow: 0 0 0 2px var(--brass-hi), 0 0 0 4px rgba(0,0,0,.6), 0 0 10px 2px rgba(246,226,160,.3); } 50% { box-shadow: 0 0 0 2px #fff3c8, 0 0 0 4px rgba(0,0,0,.6), 0 0 20px 6px rgba(246,226,160,.55); } }
+@media (prefers-reduced-motion: reduce) { #guide-layer .guide-ring.coach, #guide-layer .guide-ring.coach::after, .coach .co-do.done { animation: none; } }
