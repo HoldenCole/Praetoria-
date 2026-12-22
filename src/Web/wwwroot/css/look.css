@@ -16,6 +16,13 @@ html:not([data-metal=iron])[data-faces=engraved] .portrait { border-radius: 5px;
 :is([data-faces=engraved], [data-faces=carved], [data-faces=modelled]) .portrait img.lib { object-position: 40% 0; }
 /* the small ones: these heads stand a little left of the middle and higher than the painted ones, so the closer cut is their own */
 :is([data-faces=engraved], [data-faces=carved], [data-faces=modelled]) .portrait.close img.lib { transform: scale(1.32); transform-origin: 22% 4%; }
+/* the faces that stand outside a portrait plate: the start cards, the creator's picker, and a face across a life */
+[data-faces=engraved] .fr-plate-pic:not(.own) .fr-plate-bg { background: color-mix(in srgb, var(--house, #d4a23e) 26%, #d3c8ae); }
+[data-faces=engraved] .fr-plate-pic:not(.own)::before { box-shadow: inset 0 0 14px rgba(60,42,18,.3); }
+[data-faces=engraved] :is(.face-img, .face-life img) { background: #d9cdb0; border-radius: 6px; }
+[data-faces=carved] .fr-plate-pic:not(.own) .fr-plate-bg { background: radial-gradient(circle at 36% 28%, color-mix(in srgb, var(--house, #d4a23e) 46%, #2a3038), color-mix(in srgb, var(--house, #d4a23e) 16%, #0c0f14) 88%); }
+[data-faces=carved] :is(.face-img, .face-life img) { background: #333b46; }
+:is([data-faces=engraved], [data-faces=carved], [data-faces=modelled]) :is(.fr-plate-pic:not(.own), .fr-plate:hover .fr-plate-pic:not(.own), .face-img, .face-life) img { filter: none; object-position: 42% 0; }
 /* ----- the metal ----- */
 /* what is to be pressed takes the colour the trim gave up */
 [data-metal=steel] :is(.endturn, .primary, .begin, .ac-end) { --brass-hi: #f6e2a0; --brass: #c9a24a; --brass-mid: #a5813a; --brass-lo: #6f5020; --brass-dk: #2b1e09; --brass-ink: #dcbd72; }
