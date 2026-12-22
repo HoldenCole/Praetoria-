@@ -32,6 +32,9 @@ def binding(o,ny,z0,col):
     me=o.data; n=len(me.vertices); v=np.empty(n*3); me.vertices.foreach_get('co',v); v=v.reshape(-1,3); L_=np.empty(len(me.loops),int); me.loops.foreach_get('edge_index',L_); e=np.empty(len(me.edges)*2,int); me.edges.foreach_get('vertices',e); q=v[np.unique(e.reshape(-1,2)[np.bincount(L_,minlength=len(me.edges))==1])]; q=q[q[:,2]>z0]
     a=np.arctan2(q[:,0],ny-q[:,1]); k=np.linspace(-np.pi,np.pi,120,endpoint=False); w=np.exp(-((a[None]-k[:,None]+np.pi)%(2*np.pi)-np.pi)**2/.012); w/=w.sum(1,keepdims=True); r=w@np.hypot(q[:,0],q[:,1]-ny); z=w@q[:,2]
     low=lambda x:(lambda f:np.fft.irfft(np.concatenate([f[:8],0*f[8:]]),120))(np.fft.rfft(x)); r,z=low(r)+.02,low(z)-.01
+    # the cloth's own edge is drawn onto the cord, so no fold of it stands out past
+    t=np.arctan2(v[:,0],ny-v[:,1]); e_z=np.interp(t,np.append(k,np.pi),np.append(z,z[0])); e_r=np.interp(t,np.append(k,np.pi),np.append(r,r[0])); w=np.clip((v[:,2]-e_z+.24)/.18,0,1)*(np.hypot(v[:,0],v[:,1]-ny)<e_r+.30); f=v.copy()
+    f[:,0]+=w*(np.sin(t)*(e_r-.02)-v[:,0]); f[:,1]+=w*(ny-np.cos(t)*(e_r-.02)-v[:,1]); f[:,2]=np.where(w>0,np.minimum(v[:,2],e_z),v[:,2]); me.vertices.foreach_set('co',f.ravel()); me.update()
     c=bpy.data.curves.new('binding','CURVE'); c.dimensions='3D'; c.bevel_depth=.052; c.bevel_resolution=6; sp=c.splines.new('POLY'); sp.points.add(119); sp.use_cyclic_u=True; sp.points.foreach_set('co',np.stack([np.sin(k)*r,ny-np.cos(k)*r,z,0*k+1],1).ravel()); sp.use_smooth=True; b_=bpy.data.objects.new('binding',c); bpy.context.collection.objects.link(b_)
     M,b,L=mat('binding'); b.inputs['Base Color'].default_value=(*col,1); b.inputs['Roughness'].default_value=.6; b.inputs['Sheen Weight'].default_value=.3; b.inputs['Specular IOR Level'].default_value=.15; c.materials.append(M)
 def suit(m,col,trim):
