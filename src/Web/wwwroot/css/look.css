@@ -1,4 +1,4 @@
-/* The looks on trial (js/look.js; docs/VISUAL_SYSTEM.md 2.9). Linked last. */
+/* The looks on trial (js/look.js; docs/VISUAL_SYSTEM.md 2.9). Linked after every sheet but motion.css. */
 /* ----- the faces ----- */
 /* engraved: the ink alone is the picture, so the paper under it takes the house's colour */
 [data-faces=engraved] .portrait:not(.pf-empty):has(img.lib) { background: color-mix(in srgb, var(--ring, #d4a23e) 34%, #ddd2ba); }
