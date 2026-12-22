@@ -22,7 +22,7 @@ def skins(age,race,sex,tint):
     a,b,k=('young','middleage',min(1,max(0,(age-24)/22))) if age<44 else ('middleage','old',min(1,(age-44)/24))
     m=skin(S(a),tint,S(b),k); L=m.node_tree.links; i=m.node_tree.nodes['Principled BSDF'].inputs['Base Color']; h=m.node_tree.nodes.new('ShaderNodeHueSaturation')
     # the old skins are painted far too red: age takes the colour out of a face, not into it
-    old=max(0,min(1,(age-40)/30)); h.inputs['Saturation'].default_value=((1.08 if tint[0]>.98 else .98 if tint[0]>.8 else .90) if race=='caucasian' else 1.02 if race=='asian' else .88)-old*(.27 if race!='african' else .12); h.inputs['Hue'].default_value=.5+.008*old; h.inputs['Value'].default_value=1+.02*old
+    old=max(0,min(1,(age-40)/30)); h.inputs['Saturation'].default_value=((1.08 if tint[0]>.98 else .98 if tint[0]>.8 else .90) if race=='caucasian' else 1.02 if race=='asian' else .88)-old*(.12 if race=='african' else .27 if tint[0]>.98 else .20 if tint[0]>.95 else .06); h.inputs['Hue'].default_value=.5+.008*old; h.inputs['Value'].default_value=(1+.02*old)*(1-.17*old if tint[0]<.75 else 1-.08*old if tint[0]<.91 and race!='asian' else 1)
     L.new(i.links[0].from_socket,h.inputs['Color']); L.new(h.outputs[0],i); return m
 def jaw(m):
     """the underside of the chin: where the profile, followed down from the mouth, turns back toward the neck"""
@@ -95,7 +95,7 @@ def build(s,age,seed,size,samples):
 def shot(f): bpy.context.scene.render.filepath=f; bpy.ops.render.render(write_still=True)
 def person(out,name,man,band,size=760,samples=8):
     s=spec(name,man); build(s,AGE[band],zlib.crc32(name.encode())%9973,size,samples); sc=bpy.context.scene; sc.render.film_transparent=True; sc.cycles.max_bounces=3; sc.render.threads_mode='FIXED'; sc.render.threads=1; sc.cycles.use_adaptive_sampling=True; sc.cycles.adaptive_threshold=.05; sc.render.image_settings.color_mode='RGBA'
-    sc.view_settings.exposure={'african':.75}.get(s['a']['skin'],.32 if s['a']['tint'][0]<.75 else .05)-(.12 if AGE[band]>60 and s['a']['skin']!='african' else 0)   # a painter opens the light for a dark face
+    sc.view_settings.exposure={'african':.75}.get(s['a']['skin'],.10 if s['a']['tint'][0]<.75 else .05)-(.12 if AGE[band]>60 and s['a']['skin']!='african' else 0)   # a painter opens the light for a dark face
     shot(f'{out}/{name}_{band}.png')
 if __name__=='__main__':
     out,part,parts,only=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4:]; os.makedirs(out,exist_ok=True); F=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../src/Web/wwwroot/img/portraits/manifest.json')))['faces']

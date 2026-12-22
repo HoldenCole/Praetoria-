@@ -13,9 +13,8 @@ namespace Praetoria.Web.Services;
 /// the kinds set to Quiet, kept as "hideAlerts" (the old "never show this kind", docs/QOL_PLAYTEST.md item 2, which was quiet in all but
 /// name), and the kinds set to Stop, kept as "stopAlerts"; each a list of Core's Alerts.Kinds, here joined by commas so that two settings
 /// alike are equal. A kind in neither is an Alert, the default. <see cref="HandBattles"/> is "Your battles" (docs/MILITARY.md, "A battle in
-/// three rounds"): on, the player's battles wait to be fought by hand in the battle window; off, the admirals fight them at once.
-/// <see cref="Metal"/> is the look on trial (docs/VISUAL_SYSTEM.md 2.9): the metal of the frames.</summary>
-public sealed record ClientSettings(string Text, bool EnterEnds, bool NumberKeys, bool RailLabels = false, bool? RailLabelsChosen = null, bool Guided = true, string? Motion = null, string HideAlerts = "", string StopAlerts = "", bool HandBattles = true, string Metal = "gold")
+/// three rounds"): on, the player's battles wait to be fought by hand in the battle window; off, the admirals fight them at once.</summary>
+public sealed record ClientSettings(string Text, bool EnterEnds, bool NumberKeys, bool RailLabels = false, bool? RailLabelsChosen = null, bool Guided = true, string? Motion = null, string HideAlerts = "", string StopAlerts = "", bool HandBattles = true)
 {
     /// <summary>The kinds of alert set to Quiet: the chronicle only.</summary>
     public HashSet<string> HiddenAlerts => HideAlerts.Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
@@ -23,8 +22,6 @@ public sealed record ClientSettings(string Text, bool EnterEnds, bool NumberKeys
     public HashSet<string> StoppingAlerts => StopAlerts.Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
     /// <summary>A kind's level: Stop, Alert or Quiet (Core's AlertLevels).</summary>
     public string AlertLevel(string kind) => Praetoria.Core.Presentation.AlertLevels.Of(kind, StoppingAlerts, HiddenAlerts);
-    /// <summary>The interface's metals (js/look.js): the first is the one a browser that has not chosen is shown.</summary>
-    public static readonly string[] Metals = { "gold", "steel", "iron" };
     public static ClientSettings Default { get; } = new("normal", true, true, true);
     /// <summary>Read what the page's store holds; anything missing or unreadable is the default.</summary>
     public static ClientSettings Parse(string? json)
@@ -40,8 +37,7 @@ public sealed record ClientSettings(string Text, bool EnterEnds, bool NumberKeys
             string? motion = r.TryGetProperty("motion", out var mo) && mo.ValueKind == JsonValueKind.String && mo.GetString() is "full" or "reduced" ? mo.GetString() : null;
             string Kinds(string name) => r.TryGetProperty(name, out var ha) && ha.ValueKind == JsonValueKind.Array
                 ? string.Join(",", ha.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()!).Where(k => k.Length > 0 && !k.Contains(',')).Distinct().OrderBy(k => k, StringComparer.Ordinal)) : "";
-            string One(string name, string[] of) => r.TryGetProperty(name, out var x) && x.ValueKind == JsonValueKind.String && of.Contains(x.GetString()) ? x.GetString()! : of[0];
-            return new ClientSettings(text, B("enterEnds"), B("numberKeys"), chosen ?? true, chosen, B("guided"), motion, Kinds("hideAlerts"), Kinds("stopAlerts"), B("handBattles"), One("metal", Metals));
+            return new ClientSettings(text, B("enterEnds"), B("numberKeys"), chosen ?? true, chosen, B("guided"), motion, Kinds("hideAlerts"), Kinds("stopAlerts"), B("handBattles"));
         }
         catch { return Default; }
     }

@@ -35,7 +35,7 @@
 @supports (animation-timeline: scroll()) { .ex-win .ex-body { animation: ex-topfade linear both; animation-timeline: scroll(self); animation-range: 0 32px; } }
 @supports not (animation-timeline: scroll()) { .ex-win .ex-body { --ex-top: 18px; } }
 @keyframes ex-topfade { from { --ex-top: 0px; } to { --ex-top: 22px; } }
-.ex-lede { margin-bottom: .2667rem; } .ex-lede.warn { color: #f0dba8; } .ex-lede.bad { color: #f6c9bd; }
+.ex-lede { margin-bottom: .2667rem; } .ex-lede.warn { color: #c6d5ed; } .ex-lede.bad { color: #f6c9bd; }
 .ex-win .ui-empty, .ex-win .ui-wstrip { margin-left: var(--hs-gut-l); margin-right: var(--hs-gut-r); }
 .ex-win .ui-empty { padding-left: 0; padding-right: 0; }
 .ex-win .ui-wstrip { margin-top: .5333rem; }
@@ -49,16 +49,16 @@
 
 /* ---- the tables and their order bar (4.13) ---- */
 .ex-goods, .ex-shares, .ex-found { padding: .4rem var(--hs-gut-r) 0 var(--hs-gut-l); }
-.ex-table { box-shadow: inset 0 0 0 1px rgba(201,162,74,.12); background: rgba(5,7,10,.35); }
+.ex-table { box-shadow: inset 0 0 0 1px rgba(148,159,177,.12); background: rgba(5,7,10,.35); }
 .ex-table .ui-table { table-layout: auto; }
 .ex-table .ui-table th { padding-top: .1333rem; background: rgba(8,10,15,.6); }
 .ex-table .ui-table td { color: var(--ink); }
 .ex-table .ui-table td:first-child { white-space: nowrap; }
 .ex-table .ui-table td:first-child > .icon, .ex-table .ui-table td:first-child > svg.icon { vertical-align: -.25em; }
 .ex-table .ui-table td small { font-size: .8667rem; font-weight: 500; }
-.ex-table .ui-table tbody tr:hover td { background: rgba(201,162,74,.06); }
-.ex-table .ui-table tbody tr.on td { background: rgba(201,162,74,.1); }
-.ex-table .ui-table tbody tr.on { background: linear-gradient(90deg, rgba(201,162,74,.12), rgba(201,162,74,.02)); }
+.ex-table .ui-table tbody tr:hover td { background: rgba(148,159,177,.06); }
+.ex-table .ui-table tbody tr.on td { background: rgba(148,159,177,.1); }
+.ex-table .ui-table tbody tr.on { background: linear-gradient(90deg, rgba(148,159,177,.12), rgba(148,159,177,.02)); }
 .ex-table .ui-table tbody tr.on td:first-child { box-shadow: inset 2px 0 0 var(--brass); color: var(--brass-hi); }
 .ex-table .ui-table tr.spike td:first-child { color: #ffb4a3; } .ex-table .ui-table tr.slump td:first-child { color: #b9e3ad; }
 .ex-table .ui-table tr.on.spike td:first-child, .ex-table .ui-table tr.on.slump td:first-child { color: var(--brass-hi); }
@@ -74,8 +74,8 @@
 .ex-of { color: var(--ink-mute); }
 .ex-chip { display: inline-flex; align-items: center; height: 1.2rem; padding: 0 .3333rem; margin-left: .4667rem; font: 600 .8rem/1 var(--f-ui); color: var(--ink-dim); vertical-align: .1em;
   background: #07090d; box-shadow: inset 0 1px 2px #000, 0 0 0 1px rgba(255,255,255,.08); border-radius: 2px; }
-.ex-chip.warn { color: var(--warn); box-shadow: inset 0 1px 2px #000, 0 0 0 1px rgba(227,166,74,.5); }
-.ex-chip.gold { color: var(--brass-hi); box-shadow: inset 0 1px 2px #000, 0 0 0 1px rgba(201,162,74,.55); }
+.ex-chip.warn { color: var(--warn); box-shadow: inset 0 1px 2px #000, 0 0 0 1px rgba(157,169,188,.5); }
+.ex-chip.gold { color: var(--brass-hi); box-shadow: inset 0 1px 2px #000, 0 0 0 1px rgba(148,159,177,.55); }
 .ex-co-mark { display: inline-block; width: .5333rem; height: .5333rem; margin-right: .6rem; transform: rotate(45deg); box-shadow: 0 0 0 1px #000; vertical-align: .05em; }
 .ex-table .ui-order { flex-wrap: wrap; row-gap: .4rem; gap: .4rem .5333rem; }
 .ex-table .ui-order .ui-btn { padding: 0 .7333rem; }
@@ -148,12 +148,12 @@
 .ex-sale .ui-order .ui-order-sp { display: none; }
 
 /* a standing order for the chosen good, under the goods table (docs/ECONOMY_MARKET.md, "Standing orders") */
-.ex-standing { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6667rem; padding: .4667rem .6667rem; border-top: 1px solid rgba(201,162,74,.2); }
+.ex-standing { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6667rem; padding: .4667rem .6667rem; border-top: 1px solid rgba(148,159,177,.2); }
 .ex-standing-say { flex: 1 1 14rem; margin: 0; font-size: .8667rem; }
 
 /* ---- the persona loop, G-23: a venture's private bids under one "Sell to a house" plate, opened as a short list of houses under the
    card's actions (the best bid first), not a row of plates wrapping like a web form; a holder's name wraps in full ---- */
-.ex-bids { display: grid; gap: 0; margin: .2667rem 0 .4rem; border-top: 1px solid rgba(201,162,74,.3); background: rgba(5,7,11,.45); box-shadow: inset 2px 0 0 var(--brass); }
+.ex-bids { display: grid; gap: 0; margin: .2667rem 0 .4rem; border-top: 1px solid rgba(148,159,177,.3); background: rgba(5,7,11,.45); box-shadow: inset 2px 0 0 var(--brass); }
 .ex-bid { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: .8rem; min-height: 2.6667rem; padding: .2667rem .8rem .2667rem 1rem; border-bottom: 1px solid rgba(255,255,255,.05); }
 .ex-bid-nm { display: inline-flex; align-items: center; gap: .5333rem; min-width: 0; font: 500 .9333rem/1.25 var(--f-ui); color: var(--ink); }
 .ex-bid-nm b { font-weight: 600; overflow-wrap: anywhere; }

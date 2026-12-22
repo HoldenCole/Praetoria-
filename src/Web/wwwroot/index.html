@@ -35,15 +35,12 @@
     <link href="css/win/goal.css" rel="stylesheet" />
     <link href="css/win/coach.css" rel="stylesheet" />
     <!-- motion, last, so a part's pressed state wins over a window's own hover (docs/VISUAL_SYSTEM.md 2.8) -->
-    <link href="css/look.css" rel="stylesheet" />
     <link href="css/motion.css" rel="stylesheet" />
-    <!-- the look on trial: the metal, switched live (js/look.js) -->
-    <script src="js/look.js"></script>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 </head>
 <body>
     <!-- icons:begin (written by tools/icons.py from src/Web/Services/Icons.cs; do not edit by hand) -->
-<svg class="sprite" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs><linearGradient id="g-brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbeab4"/><stop offset=".55" stop-color="#d6ae55"/><stop offset="1" stop-color="#8f6a26"/></linearGradient><linearGradient id="g-ivory" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset=".55" stop-color="#e2d7bd"/><stop offset="1" stop-color="#a39780"/></linearGradient><linearGradient id="g-ivory-hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#efe6cf"/><stop offset="1" stop-color="#b8ad95"/></linearGradient><linearGradient id="g-steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef4fb"/><stop offset=".55" stop-color="#a9bad0"/><stop offset="1" stop-color="#5d6e86"/></linearGradient><linearGradient id="g-ember" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc3a6"/><stop offset=".55" stop-color="#ec6c4c"/><stop offset="1" stop-color="#9b2d1a"/></linearGradient><linearGradient id="g-good" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8f2c8"/><stop offset=".55" stop-color="#8cc47e"/><stop offset="1" stop-color="#43723a"/></linearGradient><linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7dc8e"/><stop offset=".5" stop-color="#d4a23e"/><stop offset="1" stop-color="#8b6420"/></linearGradient><linearGradient id="g-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3e1a8"/><stop offset=".5" stop-color="#a98436"/><stop offset="1" stop-color="#4f390f"/></linearGradient></defs>
+<svg class="sprite" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs><linearGradient id="g-brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d2e2fb"/><stop offset=".55" stop-color="#9fabbe"/><stop offset="1" stop-color="#636a76"/></linearGradient><linearGradient id="g-ivory" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset=".55" stop-color="#c2d1e8"/><stop offset="1" stop-color="#8994a4"/></linearGradient><linearGradient id="g-ivory-hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#efe6cf"/><stop offset="1" stop-color="#9da8bb"/></linearGradient><linearGradient id="g-steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef4fb"/><stop offset=".55" stop-color="#a9bad0"/><stop offset="1" stop-color="#5d6e86"/></linearGradient><linearGradient id="g-ember" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc3a6"/><stop offset=".55" stop-color="#ec6c4c"/><stop offset="1" stop-color="#9b2d1a"/></linearGradient><linearGradient id="g-good" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8f2c8"/><stop offset=".55" stop-color="#8cc47e"/><stop offset="1" stop-color="#43723a"/></linearGradient><linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c6d5ec"/><stop offset=".5" stop-color="#d4a23e"/><stop offset="1" stop-color="#5e6570"/></linearGradient><linearGradient id="g-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cad9f1"/><stop offset=".5" stop-color="#798291"/><stop offset="1" stop-color="#353940"/></linearGradient></defs>
 <symbol id="i-helium3" viewBox="0 0 512 512"><path d="M256 40c-60 90-150 190-150 280a150 150 0 0 0 300 0c0-90-90-190-150-280zm0 190a90 90 0 0 1 90 90a90 90 0 0 1-90 90a90 90 0 0 1-90-90a90 90 0 0 1 90-90zm0 40a50 50 0 1 0 0 100a50 50 0 0 0 0-100z"/></symbol>
 <symbol id="i-rare_earths" viewBox="0 0 512 512"><path d="M256 32L62 144v224l194 112l194-112V144L256 32zm0 60l136 78l-136 79l-136-79l136-78zm-150 128l126 73v150L106 370V220zm300 0v150l-126 73V293l126-73z"/></symbol>
 <symbol id="i-isotopes" viewBox="0 0 512 512"><path d="M256 216a40 40 0 1 0 0 80a40 40 0 0 0 0-80zm0-176a110 110 0 0 0-95 165l60 35a60 60 0 0 1 70 0l60-35A110 110 0 0 0 256 40zm-186 322a110 110 0 0 0 190 0v-70a60 60 0 0 1-60-35l-60 35a110 110 0 0 0-70 70zm372 0a110 110 0 0 0-70-70l-60-35a60 60 0 0 1-60 35v70a110 110 0 0 0 190 0z"/></symbol>
@@ -244,8 +241,8 @@
         // <html data-motion>
         const still = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)'); } catch { return null; } })();
         const motion = s => { document.documentElement.dataset.motion = s.motion === 'reduced' || (s.motion !== 'full' && still && still.matches) ? 'reduced' : 'full'; };
-        const apply = (s) => { window.praetoriaScale.apply(s); motion(s); window.praetoriaLook.apply(s); };
-        { const s = window.praetoriaLook.asked(read()); try { if (/[?&]metal=/.test(location.search)) localStorage.setItem(KEY, JSON.stringify(s)); } catch {} apply(s); }
+        const apply = (s) => { window.praetoriaScale.apply(s); motion(s); };
+        apply(read());
         if (still && still.addEventListener) still.addEventListener('change', () => motion(read()));
         // a new size reaches the map's names and the tooltips as a resize would
         // what Options shows of the motion: whether it is reduced now, the system's own preference, and the player's choice (null: the system's)
@@ -269,7 +266,6 @@
         size: (el) => { const r = el.getBoundingClientRect(); return [r.width, r.height]; },
         ready: (name) => new Promise(res => { let n = 0; const t = setInterval(() => { if (window[name] || ++n > 200) { clearInterval(t); res(!!window[name]); } }, 50); }),
         keys: (ref) => {
-          window.praetoriaLook.changed = () => ref.invokeMethodAsync('Key', 'look');
           // a button pressed with the mouse lets go of the focus, so a later Enter belongs to the game and does not press that button
           // again (a click on End Year, then Enter to close the brief, ended a second year)
           window.addEventListener('click', e => { if (e.detail > 0) { const b = e.target && e.target.closest && e.target.closest('button'); if (b && b === document.activeElement) b.blur(); } }, true);

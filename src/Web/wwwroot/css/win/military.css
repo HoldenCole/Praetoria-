@@ -20,7 +20,7 @@
 .mil-head .ui-title { white-space: nowrap; }
 .mil-head .ui-facts { max-width: 30rem; }
 .mil-head .ui-facts > span { white-space: nowrap; text-shadow: 0 1px 2px #000, 0 0 6px rgba(0,0,0,.9), 0 0 12px rgba(0,0,0,.6); cursor: help; }
-.mil-head .ui-facts > .good { color: #cfe6c6; } .mil-head .ui-facts > .warn { color: #f0d39a; } .mil-head .ui-facts > .bad { color: #f3b3a3; }
+.mil-head .ui-facts > .good { color: #cfe6c6; } .mil-head .ui-facts > .warn { color: #c1cfe6; } .mil-head .ui-facts > .bad { color: #f3b3a3; }
 .mil-head .ui-plinth { justify-content: space-between; }
 .mil-head .ui-plinth .ui-fig + .ui-fig { margin-left: .6rem; padding-left: 1rem; }
 .mil-head .ui-fig { cursor: help; }
@@ -43,11 +43,11 @@
 @supports not (animation-timeline: scroll()) { .mil-win .mil-body { --mil-top: 18px; } }
 @keyframes mil-topfade { from { --mil-top: 0px; } to { --mil-top: 22px; } }
 .mil-win .ui-lede.mil-lede, .mil-caesar .ui-lede.mil-lede, .mil-service .ui-lede.mil-lede { margin-bottom: .2667rem; }
-.mil-lede.bad b { color: #f3b3a3; } .mil-lede.warn b { color: #f0d39a; }
+.mil-lede.bad b { color: #f3b3a3; } .mil-lede.warn b { color: #c1cfe6; }
 /* each tab opens on one short line in plain type, the rest behind More (round 2, I-15) */
 .mil-win .ui-lede.mil-lede-one { font: 400 1.0667rem/1.45 var(--f-ui); color: var(--ink); }
-.mil-win .mil-more { margin-left: .5333rem; padding: 0 .4rem; border: 1px solid #5a4a2a; border-radius: 3px; background: none; color: #d9b96a; font: 600 .8rem/1.6 var(--f-ui); cursor: pointer; vertical-align: .0667rem; }
-.mil-win .mil-more:hover { color: var(--ink); border-color: #8a7140; }
+.mil-win .mil-more { margin-left: .5333rem; padding: 0 .4rem; border: 1px solid #444951; border-radius: 3px; background: none; color: #a8b4c8; font: 600 .8rem/1.6 var(--f-ui); cursor: pointer; vertical-align: .0667rem; }
+.mil-win .mil-more:hover { color: var(--ink); border-color: #68707c; }
 .mil-win .mil-lede-rest { margin: 0 2rem .4rem 1.8667rem; font: 400 .9333rem/1.5 var(--f-ui); color: var(--ink-dim); }
 .mil-win .mil-lede-rest b { color: var(--ink); }
 .mil-win .ui-sec { padding-left: var(--g-l); padding-right: var(--g-r); }
@@ -68,14 +68,14 @@
 
 /* the fleet's token: a chevron in the house colour in a recessed round well with a brass rim (the outliner's token, at row size) */
 .mil-tok { width: 3.0667rem; height: 3.0667rem; flex: none; border-radius: 50%; display: grid; place-items: center;
-  background: radial-gradient(circle at 50% 38%, #232b3b, #07090d 76%) padding-box, linear-gradient(160deg, #c9a24a, #4a3510 50%, #8a6a2a) border-box; border: 2px solid transparent;
+  background: radial-gradient(circle at 50% 38%, #232b3b, #07090d 76%) padding-box, linear-gradient(160deg, #949fb1, #32363b 50%, #626975) border-box; border: 2px solid transparent;
   box-shadow: 0 0 0 1px #000, inset 0 1px 4px #000, 0 2px 4px rgba(0,0,0,.6); }
 .mil-tok svg { width: 1.7333rem; height: 1.7333rem; filter: drop-shadow(0 1px 1px #000); margin-top: -2px; }
 .mil-tok.faint svg { opacity: .45; filter: grayscale(.6) drop-shadow(0 1px 1px #000); }
 
 /* ---- the fleets: one composed entry each ---- */
 .mil-me { display: flex; align-items: center; gap: .9333rem; padding: .6667rem var(--g-r) .6667rem var(--g-l); border-bottom: 1px solid rgba(255,255,255,.05);
-  background: linear-gradient(90deg, rgba(201,162,74,.06), transparent 70%); flex-wrap: wrap; }
+  background: linear-gradient(90deg, rgba(148,159,177,.06), transparent 70%); flex-wrap: wrap; }
 .mil-me .mm-t { flex: 1 1 12rem; min-width: 0; display: flex; flex-direction: column; gap: .2rem; }
 .mil-me .mm-t b { font: 600 1rem/1.2 var(--f-ui); color: var(--ink); }
 .mil-me .mm-sub { font: 400 .9333rem/1.3 var(--f-ui); color: var(--ink-dim); } .mil-me .mm-sub > span { cursor: help; }
@@ -91,10 +91,10 @@
   padding: .5333rem var(--g-r) .5333rem var(--g-l); position: relative; }
 .mf-top > .mil-tok { justify-self: center; }
 .mil-fleet:not(.hired) > .mf-top { cursor: pointer; }
-.mil-fleet > .mf-top:hover { background: linear-gradient(90deg, rgba(201,162,74,.08), rgba(255,255,255,.015)); }
+.mil-fleet > .mf-top:hover { background: linear-gradient(90deg, rgba(148,159,177,.08), rgba(255,255,255,.015)); }
 .mil-fleet > .mf-top:hover::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--brass); }
 .mil-fleet.warn > .mf-top::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--warn); }
-.mil-fleet.open > .mf-top { background: linear-gradient(90deg, rgba(201,162,74,.06), transparent 70%); }
+.mil-fleet.open > .mf-top { background: linear-gradient(90deg, rgba(148,159,177,.06), transparent 70%); }
 .mf-id { min-width: 0; }
 .mf-nm { display: flex; align-items: center; flex-wrap: wrap; row-gap: .2rem; } .mf-nm b { font: 600 1rem/1.2 var(--f-ui); color: var(--ink); }
 .mf-sub { margin-top: .2rem; font: 400 .9333rem/1.3 var(--f-ui); color: var(--ink-dim); }
@@ -133,7 +133,7 @@
 .mf-guard { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4rem; }   /* a company hired at peace: the system, the term and the order (round 1, J-13) */
 .mf-more { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .1333rem; margin-left: auto; }
 .mf-tg { height: 1.8667rem; padding: 0 .5333rem; border: 0; background: none; font: 600 .8667rem/1 var(--f-ui); color: var(--brass-ink); cursor: pointer; border-radius: 2px; white-space: nowrap; }
-.mf-tg:hover { color: var(--brass-hi); background: rgba(201,162,74,.08); }
+.mf-tg:hover { color: var(--brass-hi); background: rgba(148,159,177,.08); }
 .mf-tg.on { color: var(--brass-hi); background: #0b0e14; box-shadow: inset 0 2px 4px #000, inset 0 -2px 0 var(--brass); }
 .mf-drawer { margin: .5333rem 0 0; padding: .6667rem .8rem; background: rgba(5,7,10,.55); box-shadow: var(--sh-inset); display: flex; flex-wrap: wrap; align-items: center; gap: .5333rem .8rem; }
 .mf-drawer.list { flex-direction: column; align-items: stretch; gap: .2rem; }
@@ -141,12 +141,12 @@
 .mf-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5333rem .9333rem; width: 100%; }
 .mf-none { font: italic 400 .9333rem/1.3 var(--f-prose); color: var(--ink-dim); }
 .mf-hire { display: flex; align-items: center; gap: .6rem; padding: .2667rem 0; flex-wrap: wrap; } .mf-hire b { font: 600 .9333rem/1.2 var(--f-ui); color: var(--ink); flex: 1 1 auto; }
-.mil-input { height: 2rem; min-width: 14rem; padding: 0 .6rem; font: 500 .9333rem/1 var(--f-ui); color: var(--ink); background: #05070a; border: 0; border-radius: 2px; box-shadow: var(--sh-inset), 0 0 0 1px rgba(201,162,74,.45); }
+.mil-input { height: 2rem; min-width: 14rem; padding: 0 .6rem; font: 500 .9333rem/1 var(--f-ui); color: var(--ink); background: #05070a; border: 0; border-radius: 2px; box-shadow: var(--sh-inset), 0 0 0 1px rgba(148,159,177,.45); }
 .mil-input:focus { outline: 0; box-shadow: var(--sh-inset), 0 0 0 1px var(--brass); }
 /* a pick in a drawer: a face and the words of the order, one click */
 .mil-pick { display: flex; align-items: center; gap: .6rem; width: 100%; min-height: 2.2667rem; padding: .2rem .5333rem; border: 0; background: none; text-align: left; cursor: pointer;
   font: 400 .9333rem/1.3 var(--f-ui); color: var(--ink); border-radius: 1px; }
-.mil-pick:hover:not(:disabled) { background: linear-gradient(90deg, rgba(201,162,74,.12), transparent); box-shadow: inset 2px 0 0 var(--brass); }
+.mil-pick:hover:not(:disabled) { background: linear-gradient(90deg, rgba(148,159,177,.12), transparent); box-shadow: inset 2px 0 0 var(--brass); }
 .mil-pick:disabled { color: var(--ink-dim); cursor: not-allowed; }
 .mil-pick small { margin-left: auto; padding-left: .8rem; font: 600 .8667rem/1.2 var(--f-ui); white-space: nowrap; }
 .mil-pick .mil-tok { width: 1.8667rem; height: 1.8667rem; border-width: 1px; } .mil-pick .mil-tok svg { width: 1.0667rem; height: 1.0667rem; }
@@ -176,10 +176,10 @@
 .mw-year { display: grid; grid-template-columns: 4.2667rem minmax(0, 1fr); gap: .6667rem; margin: .4rem 0 0 3.0667rem; font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); }
 .mw-year .yr, .mil-line .yr { font: 600 .8333rem/1.6 var(--f-ui); color: var(--ink-mute); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .mil-battle { display: grid; grid-template-columns: 2.9333rem minmax(0, 1fr) auto; gap: .9333rem; align-items: start; padding: .8rem var(--g-r) .8rem var(--g-l); border-bottom: 1px solid rgba(255,255,255,.06); }
-.mb-med { width: 2.9333rem; height: 2.9333rem; border-radius: 50%; display: grid; place-items: center; --rim: linear-gradient(160deg, #a5813a, #4a3510 50%, #8a6a2a);
+.mb-med { width: 2.9333rem; height: 2.9333rem; border-radius: 50%; display: grid; place-items: center; --rim: linear-gradient(160deg, #77808e, #32363b 50%, #626975);
   background: radial-gradient(circle at 50% 38%, #232b3b, #07090d 76%) padding-box, var(--rim) border-box; border: 2px solid transparent; box-shadow: 0 0 0 1px #000, inset 0 1px 4px #000; }
 .mil-battle.lost .mb-med { --rim: conic-gradient(from 210deg, #ffc3a6, #9b2d1a, #ec6c4c, #5a1a0e, #ffc3a6); }
-.mil-battle.won .mb-med { --rim: conic-gradient(from 210deg, #f6e2a0, #8a6a2a, #e9cd84, #5b4316, #f6e2a0); }
+.mil-battle.won .mb-med { --rim: conic-gradient(from 210deg, #f3d482, #626975, #b9c7dd, #3e434b, #f3d482); }
 .mb-nm b { font: 600 1rem/1.25 var(--f-ui); color: var(--ink); }
 .mb-sub { margin-top: .1333rem; font: 400 .9333rem/1.3 var(--f-ui); color: var(--ink-dim); }
 .mb-sides { display: grid; grid-template-columns: 1fr 1fr; gap: .2rem 1.2rem; margin-top: .4rem; font: 400 .9333rem/1.35 var(--f-ui); color: var(--ink-dim); } .mb-sides b { color: var(--ink); font-weight: 600; }
@@ -193,7 +193,7 @@
 .mil-fold > summary { list-style: none; display: flex; align-items: center; gap: .5333rem; padding: .5333rem var(--g-r) .5333rem var(--g-l); cursor: pointer; font: 500 .9333rem/1.35 var(--f-ui); color: var(--ink); }
 .mil-fold > summary::-webkit-details-marker { display: none; }
 .mil-fold > summary .icon { flex: none; width: .7333rem; height: .7333rem; color: var(--brass); transition: transform .12s; } .mil-fold[open] > summary .icon { transform: rotate(90deg); }
-.mil-fold > summary:hover { background: linear-gradient(90deg, rgba(201,162,74,.08), transparent); }
+.mil-fold > summary:hover { background: linear-gradient(90deg, rgba(148,159,177,.08), transparent); }
 .mil-fold .mw-year { margin-left: calc(var(--g-l) + 1.2rem); margin-right: var(--g-r); padding-bottom: .2667rem; }
 .mil-tally { padding: .6667rem var(--g-r) .6667rem var(--g-l); }
 .mil-tally .mt-line { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; font: 400 .9333rem/1.35 var(--f-ui); color: var(--ink-dim); margin-bottom: .4rem; }
@@ -206,13 +206,13 @@
 .wp-back .wp-flip { transform: rotate(180deg); margin-right: .2667rem; }
 .war-page .mw-score b { color: var(--ink); }
 .wp-totals { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.6667rem, 1fr)); gap: .5333rem; margin: .8rem 0 .4rem; }
-.wp-fig { display: flex; flex-direction: column; gap: .2rem; padding: .5333rem .6667rem; background: rgba(0,0,0,.22); box-shadow: var(--sh-inset); border-top: 1px solid rgba(201,162,74,.28); min-width: 0; cursor: help; }
+.wp-fig { display: flex; flex-direction: column; gap: .2rem; padding: .5333rem .6667rem; background: rgba(0,0,0,.22); box-shadow: var(--sh-inset); border-top: 1px solid rgba(148,159,177,.28); min-width: 0; cursor: help; }
 .wp-fig small { font: 600 .8rem/1 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-mute); }
 .wp-fig b { font: 600 1.3333rem/1.1 var(--f-ui); color: var(--ink); font-variant-numeric: tabular-nums; }
 .wp-fig em { font: 400 .8667rem/1.3 var(--f-ui); font-style: normal; color: var(--ink-dim); }
 .wp-fig.bad { border-top-color: rgba(236,108,76,.5); }
 .wp-year { margin-top: .9333rem; }
-.wp-yh { display: flex; align-items: baseline; gap: .6667rem; padding-bottom: .2667rem; border-bottom: 1px solid rgba(201,162,74,.3); }
+.wp-yh { display: flex; align-items: baseline; gap: .6667rem; padding-bottom: .2667rem; border-bottom: 1px solid rgba(148,159,177,.3); }
 .wp-yh b { font: 600 1rem/1.2 var(--f-ui); color: var(--brass-hi); } .wp-yh span { font: 400 .8667rem/1.2 var(--f-ui); color: var(--ink-mute); }
 .wp-yh .wp-sc { margin-left: auto; }
 .wp-ev { display: grid; grid-template-columns: 6.6667rem minmax(0, 1fr) 3.4667rem; gap: .6667rem; align-items: baseline; padding: .4rem 0 .4rem .5333rem; border-bottom: 1px solid rgba(255,255,255,.045); font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); }
@@ -238,7 +238,7 @@
 /* ---- the tables: what is near and the navies ---- */
 .mil-table { padding: .2667rem var(--g-r) 0 var(--g-l); }
 .mil-table tr.hostile td:first-child { box-shadow: inset 2px 0 0 var(--bad); }
-.mil-table tr.mine td { color: var(--brass-hi); } .mil-table tr.mine { background: linear-gradient(90deg, rgba(201,162,74,.12), transparent); }
+.mil-table tr.mine td { color: var(--brass-hi); } .mil-table tr.mine { background: linear-gradient(90deg, rgba(148,159,177,.12), transparent); }
 .mil-table.navies .ui-table td:first-child { width: 1.6rem; }
 .mil-table.navies .ui-table td.hn { text-align: left; font-weight: 600; }
 .mil-table.navies .ui-table th:nth-child(2) { text-align: left; }
@@ -248,21 +248,21 @@
 
 /* ---- the plot: the lanes near your worlds, drawn in the map's own colours (7.3) ---- */
 .mil-plot { padding: .6667rem var(--g-r) .2667rem var(--g-l); }
-.mil-plot .plot { width: 100%; height: auto; display: block; background: radial-gradient(ellipse at 50% 45%, rgba(40,52,84,.35), rgba(5,7,12,.85)); box-shadow: var(--sh-inset), 0 0 0 1px rgba(165,129,58,.4); }
-.plot .lane { stroke: rgba(168,188,222,.28); stroke-width: 1; } .plot .lane.ours { stroke: rgba(233,185,73,.6); stroke-width: 1.3; } .plot .lane.front { stroke: #e0553f; stroke-width: 2; stroke-dasharray: 5 3; }
-.plot .supply { fill: rgba(233,185,73,.07); stroke: rgba(233,185,73,.25); stroke-width: 1; stroke-dasharray: 2 3; }
+.mil-plot .plot { width: 100%; height: auto; display: block; background: radial-gradient(ellipse at 50% 45%, rgba(40,52,84,.35), rgba(5,7,12,.85)); box-shadow: var(--sh-inset), 0 0 0 1px rgba(119,128,142,.4); }
+.plot .lane { stroke: rgba(168,188,222,.28); stroke-width: 1; } .plot .lane.ours { stroke: rgba(169,181,201,.6); stroke-width: 1.3; } .plot .lane.front { stroke: #e0553f; stroke-width: 2; stroke-dasharray: 5 3; }
+.plot .supply { fill: rgba(169,181,201,.07); stroke: rgba(169,181,201,.25); stroke-width: 1; stroke-dasharray: 2 3; }
 .plot .campaign { fill: none; stroke: #8cc47e; stroke-width: 1.5; stroke-dasharray: 4 3; }
 .plot .node { stroke: rgba(0,0,0,.7); stroke-width: 1; } .plot .node.mine { stroke: #f0c661; stroke-width: 2.5; } .plot .node.enemy { stroke: #e0553f; stroke-width: 2.5; } .plot .node.far { stroke: none; opacity: .85; }
 .plot .nlabel { fill: #ebe6d8; font: 600 12.5px var(--f-ui); text-anchor: middle; paint-order: stroke; stroke: #05070c; stroke-width: 3px; }
-.plot .nlabel.mine { fill: #f3d68e; font-size: 14px; } .plot .nlabel.enemy { fill: #f0937f; } .plot .nlabel.far { fill: #9ba1ab; font-weight: 500; font-size: 12px; }
+.plot .nlabel.mine { fill: #c2d0e7; font-size: 14px; } .plot .nlabel.enemy { fill: #f0937f; } .plot .nlabel.far { fill: #9ba1ab; font-weight: 500; font-size: 12px; }
 .plot .fleet path { stroke: #000; stroke-width: 1.3; stroke-linejoin: round; }
 .plot .fl { fill: #ece4d0; font: 600 12px var(--f-ui); text-anchor: middle; paint-order: stroke; stroke: #05070c; stroke-width: 3px; }
-.plot .flabel { fill: #c3baa4; font: 500 12px var(--f-ui); text-anchor: middle; paint-order: stroke; stroke: #05070c; stroke-width: 3px; } .plot .flabel.mine { fill: #f3d68e; } .plot .flabel.enemy { fill: #f0937f; font-weight: 600; }
+.plot .flabel { fill: #c3baa4; font: 500 12px var(--f-ui); text-anchor: middle; paint-order: stroke; stroke: #05070c; stroke-width: 3px; } .plot .flabel.mine { fill: #c2d0e7; } .plot .flabel.enemy { fill: #f0937f; font-weight: 600; }
 .plot-legend { display: flex; flex-wrap: wrap; gap: .4rem 1.0667rem; margin-top: .5333rem; font: 400 .8667rem/1.3 var(--f-ui); color: var(--ink-dim); }
 .plot-legend > span { display: inline-flex; align-items: center; gap: .4rem; }
 .plot-legend .lg { display: inline-block; width: .8rem; height: .8rem; flex: none; }
 .plot-legend .lg.node.mine { border-radius: 50%; background: var(--accent, #d4a23e); box-shadow: 0 0 0 2px #f0c661; }
-.plot-legend .lg.supply { border-radius: 50%; background: rgba(233,185,73,.12); box-shadow: 0 0 0 1px rgba(233,185,73,.4); }
+.plot-legend .lg.supply { border-radius: 50%; background: rgba(169,181,201,.12); box-shadow: 0 0 0 1px rgba(169,181,201,.4); }
 .plot-legend .lg.fleet { clip-path: polygon(0 100%, 50% 0, 100% 100%, 50% 72%); background: var(--accent, #d4a23e); }
 .plot-legend .lg.fleet.enemy { background: #c4472f; } .plot-legend .lg.fleet.other { background: #8c9bb8; }
 .plot-legend .lg.front { height: 2px; background: repeating-linear-gradient(90deg, #e0553f 0 5px, transparent 5px 8px); }
@@ -279,12 +279,12 @@
 .mn-row { display: grid; grid-template-columns: 3.6rem minmax(0, 1fr) 4.2667rem 8rem minmax(0, auto) .8rem; align-items: center; column-gap: .9333rem; min-height: 3.8667rem;
   padding: .5333rem var(--g-r) .5333rem var(--g-l); position: relative; cursor: pointer; list-style: none; }
 .mn-row::-webkit-details-marker { display: none; }
-.mn-row:hover { background: linear-gradient(90deg, rgba(201,162,74,.08), rgba(255,255,255,.015)); }
+.mn-row:hover { background: linear-gradient(90deg, rgba(148,159,177,.08), rgba(255,255,255,.015)); }
 .mn-row:hover::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--brass); }
-.mn-more[open] > .mn-row { background: linear-gradient(90deg, rgba(201,162,74,.06), transparent 70%); }
+.mn-more[open] > .mn-row { background: linear-gradient(90deg, rgba(148,159,177,.06), transparent 70%); }
 .mn-row > .mn-arms, .mn-row > .mn-med { justify-self: center; }
 .mn-med { width: 2.9333rem; height: 2.9333rem; flex: none; border-radius: 50%; display: grid; place-items: center;
-  background: radial-gradient(circle at 50% 38%, #232b3b, #07090d 76%); box-shadow: 0 0 0 1px #000, 0 0 0 2px rgba(201,162,74,.35), inset 0 1px 4px #000; }
+  background: radial-gradient(circle at 50% 38%, #232b3b, #07090d 76%); box-shadow: 0 0 0 1px #000, 0 0 0 2px rgba(148,159,177,.35), inset 0 1px 4px #000; }
 .mn-id { min-width: 0; }
 .mn-nm { display: flex; align-items: center; min-width: 0; } .mn-nm > b { font: 600 1rem/1.25 var(--f-ui); color: var(--ink); cursor: help; }
 /* the temper and the state wrap to a second line rather than cut the state short (the QA pass of year 12: "Aggressive · Rai...") */
@@ -334,7 +334,7 @@
 .mil-caesar .suit-acts, .mil-caesar .mc-acts { display: flex; flex-wrap: wrap; align-items: center; gap: .5333rem .8rem; padding: .4rem var(--g-r) .8rem calc(var(--g-l) + 4rem); margin: 0; }
 .mil-caesar .mc-acts .ui-btn.veto { color: #fff1e0; background: linear-gradient(#8a2f1c, #4f160b); box-shadow: var(--sh-plate), 0 0 0 1px #e0553f; }
 .mc-gate { display: grid; grid-template-columns: 2.1333rem minmax(0, 1fr) auto; gap: .8rem; align-items: center; padding: .5333rem var(--g-r) .5333rem var(--g-l); border-bottom: 1px solid rgba(255,255,255,.045); }
-.mc-mark { width: 2.1333rem; height: 2.1333rem; border-radius: 50%; display: grid; place-items: center; background: #07090d; box-shadow: var(--sh-inset), 0 0 0 1px rgba(165,129,58,.4); cursor: help; }
+.mc-mark { width: 2.1333rem; height: 2.1333rem; border-radius: 50%; display: grid; place-items: center; background: #07090d; box-shadow: var(--sh-inset), 0 0 0 1px rgba(119,128,142,.4); cursor: help; }
 .mc-gate.met .mc-mark { box-shadow: var(--sh-inset), 0 0 0 1px var(--good); }
 .mc-gate .mil-st { margin-left: 0; }
 .mc-note { margin: .6667rem var(--g-r) 0 var(--g-l); font: 400 .9333rem/1.45 var(--f-ui); color: var(--ink-dim); }
@@ -352,7 +352,7 @@
 .mc-crew .ui-meter { grid-template-columns: 1fr 2.4rem; cursor: help; }
 @container mil (max-width: 46rem) { .mc-crew { grid-template-columns: 3.0667rem minmax(0, 1fr) auto; } .mc-crew .ui-meter { grid-column: 2 / -1; grid-row: 2; } }
 /* the triumph at the gate (TriumphGate, shared with the Senate window), here in the window's own rows */
-.mil-caesar > .caesar-recall[data-triumph-asked] { margin: .8rem var(--g-r) 0 var(--g-l); padding: .6667rem .8rem; border: 0; background: linear-gradient(90deg, rgba(201,162,74,.14), rgba(201,162,74,.03)); box-shadow: inset 2px 0 0 var(--brass); }
+.mil-caesar > .caesar-recall[data-triumph-asked] { margin: .8rem var(--g-r) 0 var(--g-l); padding: .6667rem .8rem; border: 0; background: linear-gradient(90deg, rgba(148,159,177,.14), rgba(148,159,177,.03)); box-shadow: inset 2px 0 0 var(--brass); }
 .mil-caesar > .caesar-recall[data-triumph-asked] > b { font: 600 1rem/1.3 var(--f-ui); color: var(--brass-hi); }
 .mil-caesar > .caesar-recall .muted.small, .mil-caesar > .caesar-recall .small { font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); margin-top: .2667rem; }
 .mil-caesar > .caesar-recall .suit-acts { padding: .5333rem 0 0; }
@@ -364,11 +364,11 @@
 .mil-service .ui-sec { padding-left: var(--g-l); padding-right: var(--g-r); }
 .mil-service .ui-empty { padding-left: var(--g-l); }
 .sv-row { display: grid; grid-template-columns: 3.0667rem minmax(0, 1fr) auto; gap: .9333rem; align-items: center; min-height: 3.8667rem; padding: .4667rem var(--g-r) .4667rem var(--g-l); border-bottom: 1px solid rgba(255,255,255,.05); position: relative; }
-.sv-row:hover { background: linear-gradient(90deg, rgba(201,162,74,.08), rgba(255,255,255,.01)); }
+.sv-row:hover { background: linear-gradient(90deg, rgba(148,159,177,.08), rgba(255,255,255,.01)); }
 .sv-row > .portrait { justify-self: center; }
 .sv-t { font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); min-width: 0; } .sv-t b { color: var(--ink); font-weight: 600; }
 .sv-med { width: 2.6667rem; height: 2.6667rem; border-radius: 50%; display: grid; place-items: center; justify-self: center;
-  background: radial-gradient(circle at 50% 38%, #232b3b, #07090d 76%) padding-box, linear-gradient(160deg, #a5813a, #4a3510 50%, #8a6a2a) border-box; border: 2px solid transparent; box-shadow: 0 0 0 1px #000, inset 0 1px 4px #000; }
+  background: radial-gradient(circle at 50% 38%, #232b3b, #07090d 76%) padding-box, linear-gradient(160deg, #77808e, #32363b 50%, #626975) border-box; border: 2px solid transparent; box-shadow: 0 0 0 1px #000, inset 0 1px 4px #000; }
 .sv-row.ask::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--brass); }
 .sv-acts { display: inline-flex; gap: .4rem; flex-wrap: wrap; justify-content: flex-end; }
 .sv-pick { display: flex; align-items: center; gap: .8rem; padding: .6667rem var(--g-r) .4rem var(--g-l); flex-wrap: wrap; }
@@ -421,8 +421,8 @@
 .mc-crews-fig { display: flex; align-items: center; gap: .5333rem; padding: .2667rem var(--g-r) .4rem calc(var(--g-l) + 4rem); font: 400 .9333rem/1.3 var(--f-ui); color: var(--ink-dim); cursor: help; }
 .mc-crews-fig b { font: 600 1.2rem/1 var(--f-ui); color: var(--ink); font-variant-numeric: tabular-nums lining-nums; }
 /* the lesser orders as small ghost plates, not bare words */
-.mf-tg { border: 1px solid rgba(201,162,74,.32); background: linear-gradient(#171b24, #0f1219); color: var(--ink); box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
-.mf-tg:hover { color: var(--brass-hi); border-color: rgba(201,162,74,.6); background: linear-gradient(#1c212c, #12151d); }
+.mf-tg { border: 1px solid rgba(148,159,177,.32); background: linear-gradient(#171b24, #0f1219); color: var(--ink); box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
+.mf-tg:hover { color: var(--brass-hi); border-color: rgba(148,159,177,.6); background: linear-gradient(#1c212c, #12151d); }
 .mf-more { gap: .2667rem; }
 /* a nation's arms in the row's picture column */
 .mn-arms { width: 2.9333rem; height: 2.9333rem; flex: none; display: grid; place-items: center; }
@@ -433,8 +433,8 @@
 .mf-menu { position: absolute; z-index: 30; left: 0; top: calc(100% + .4rem); display: flex; flex-direction: column; align-items: stretch; gap: .2667rem; min-width: 13.3333rem; padding: .5333rem;
   background: linear-gradient(180deg, rgba(24,28,38,.98), rgba(10,12,17,.98)); border: 16px solid transparent; border-image: url(../../img/ui/frame-md.svg) 16 / 16px stretch; border-image-outset: 6px; box-shadow: var(--sh-drop); }
 .mf-menu > .ui-btn, .mf-menu .mf-more > .mf-tg { justify-content: flex-start; width: 100%; text-align: left; }
-.mf-menu .mf-more { display: flex; flex-direction: column; gap: .2667rem; margin: .2667rem 0 0; padding-top: .3333rem; border-top: 1px solid rgba(201,162,74,.25); }
-.mf-menu .mf-tg { border: 0; background: none; box-shadow: none; height: 1.8667rem; padding: 0 .5333rem; } .mf-menu .mf-tg:hover { background: rgba(201,162,74,.10); }
+.mf-menu .mf-more { display: flex; flex-direction: column; gap: .2667rem; margin: .2667rem 0 0; padding-top: .3333rem; border-top: 1px solid rgba(148,159,177,.25); }
+.mf-menu .mf-tg { border: 0; background: none; box-shadow: none; height: 1.8667rem; padding: 0 .5333rem; } .mf-menu .mf-tg:hover { background: rgba(148,159,177,.10); }
 .sv-strip { margin: .2667rem var(--g-r) .2667rem var(--g-l); }
 /* the plot's fleets (7.3): a chevron in the owner's colour over a dark number plate with ivory figures, ringed in the owner's colour
    (brass for yours); 16 units, 13px and more on screen at 1366. A hairline ties the mark to its system. The names are 14 to 16 units. */
@@ -459,14 +459,14 @@
 /* the free companies, the fuel planner and the Move drawer (docs/MILITARY.md, "Free companies", "Fuel", "Orders and waypoints") */
 .mil-fleet.company > .mf-top { grid-template-columns: 3.6rem minmax(0, 1fr) auto; }
 .mil-fleet.company .mf-top > .mil-tok { justify-self: center; }
-.mil-fleet.company.mine > .mf-top { background: linear-gradient(90deg, rgba(201,162,74,.08), transparent 70%); }
+.mil-fleet.company.mine > .mf-top { background: linear-gradient(90deg, rgba(148,159,177,.08), transparent 70%); }
 .mil-fleet.company > .mf-standing, .mil-fleet.company > .mf-acts { margin: 0 var(--g-r) .5333rem calc(var(--g-l) + 3.6rem + .9333rem); }
 .mil-fleet.company > .mf-acts { margin-bottom: .9333rem; }
 .mf-move .mf-route { gap: .3rem .4rem; } .mf-route .mil-chip .ui-link { margin-left: .3rem; }
 /* the route system by system (round 1, J-02): name, who holds it, the danger there, and the season it comes there */
 .mf-legs { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 46rem; display: grid; gap: .1333rem; }
-.mf-legs li { display: grid; grid-template-columns: minmax(7rem, 1.2fr) minmax(6rem, 1fr) minmax(6rem, 1.2fr) minmax(8rem, 1fr); gap: .5333rem; align-items: baseline; padding: .2rem .5333rem; border-left: 2px solid rgba(201, 166, 92, .25); font: 400 .8667rem/1.35 var(--f-ui); color: var(--ink-dim); }
-.mf-legs li.stop { border-left-color: var(--brass, #c9a65c); }
+.mf-legs li { display: grid; grid-template-columns: minmax(7rem, 1.2fr) minmax(6rem, 1fr) minmax(6rem, 1.2fr) minmax(8rem, 1fr); gap: .5333rem; align-items: baseline; padding: .2rem .5333rem; border-left: 2px solid rgba(152,163,181, .25); font: 400 .8667rem/1.35 var(--f-ui); color: var(--ink-dim); }
+.mf-legs li.stop { border-left-color: var(--brass, #98a3b5); }
 .mf-legs li.danger { border-left-color: #c4472f; }
 .mf-legs .lg-n { color: var(--ink); display: inline-flex; align-items: center; gap: .3rem; }
 .mf-legs .lg-w { text-align: right; }
@@ -490,7 +490,7 @@
 .bt-who { display: flex; flex-direction: column; gap: .2rem; min-width: 0; flex: 1; font: 400 .9333rem/1.35 var(--f-ui); color: var(--ink-dim); }
 .bt-who > b { font: 600 1.0667rem/1.2 var(--f-display); color: var(--ink); }
 .bt-fallen { color: var(--bad); font-weight: 600; }
-.bt-reason { font-style: italic; color: var(--muted, #b9ad8f); }
+.bt-reason { font-style: italic; color: var(--muted, #9ca8bb); }
 .bt-noface { width: 4.8rem; height: 5.8667rem; display: grid; place-items: center; background: var(--well); box-shadow: var(--sh-inset); }
 .bt-bar { display: block; margin-top: .2rem; }
 .bt-vs { font: italic 400 .9333rem/1 var(--f-prose); color: var(--ink-mute); text-align: center; }
@@ -531,7 +531,7 @@
 .bt-hull .hb { fill: var(--c); fill-rule: evenodd; stroke: rgba(255,255,255,.62); stroke-width: 1; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .bt-hull .hs { fill: url(#bt-shade); fill-rule: evenodd; pointer-events: none; }
 .bt-hull .glow { fill: #9fd8ff; opacity: .6; }
-.bt-hull .boom { fill: #ffcf7a; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.bt-hull .boom { fill: #bfcee4; opacity: 0; transform-box: fill-box; transform-origin: center; }
 /* a hull carrying damage: its rim reddened, its drive guttering */
 .bt-hull.scarred .hb { stroke: rgba(255,150,110,.8); } .bt-hull.scarred .glow { opacity: .25; }
 /* a wreck: dark, smaller, no light, where it lay */
@@ -561,11 +561,11 @@
 .bt-fire .shot.us { stroke: var(--us); stroke: color-mix(in srgb, var(--us) 55%, #fff); }
 .bt-fire .shot.them { stroke: var(--them); stroke: color-mix(in srgb, var(--them) 55%, #fff); }
 .bt-fire .shot.heavy { stroke-width: 2.6; } .bt-fire .shot.even { stroke-width: 1.7; } .bt-fire .shot.light { stroke-width: 1.1; }
-.bt-fire .spark { fill: #ffe2a8; opacity: 0; animation: bt-spark .3s ease-out var(--d, 0s) both; }
+.bt-fire .spark { fill: #ceddf6; opacity: 0; animation: bt-spark .3s ease-out var(--d, 0s) both; }
 @keyframes bt-shot { 0% { stroke-dashoffset: 1; opacity: 1; } 55% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
 @keyframes bt-spark { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes bt-hit { 0%, 100% { filter: none; } 40% { filter: brightness(2.1) drop-shadow(0 0 5px #ffd27a); } }
-@keyframes bt-sink { 0% { transform: none; filter: none; } 30% { transform: scale(1.12); filter: brightness(2.4) drop-shadow(0 0 7px #ffb347); } 100% { transform: scale(.8) rotate(4deg); filter: none; } }
+@keyframes bt-hit { 0%, 100% { filter: none; } 40% { filter: brightness(2.1) drop-shadow(0 0 5px #c1cfe6); } }
+@keyframes bt-sink { 0% { transform: none; filter: none; } 30% { transform: scale(1.12); filter: brightness(2.4) drop-shadow(0 0 7px #abb8cc); } 100% { transform: scale(.8) rotate(4deg); filter: none; } }
 @keyframes bt-dark { to { fill: #2a2d34; stroke: rgba(255,255,255,.14); } }
 @keyframes bt-out { to { opacity: 0; } }
 @keyframes bt-boom { 0% { opacity: .95; transform: scale(.2); } 100% { opacity: 0; transform: scale(1.9); } }
@@ -620,7 +620,7 @@
 .yard .yd-cost { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; font: 400 .8667rem/1.3 var(--f-ui); color: var(--ink-dim); }
 .yard .yd-cost .yd-k { font-size: .8rem; }
 .yard .yd-cls.no .yd-nm > b, .yard .yd-fleet.away .yd-nm > b { color: var(--ink-dim); }
-.yard .yd-ic { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #1d2330, #07090d); box-shadow: 0 0 0 1px #000, 0 0 0 2px rgba(165,129,58,.35); }
+.yard .yd-ic { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #1d2330, #07090d); box-shadow: 0 0 0 1px #000, 0 0 0 2px rgba(119,128,142,.35); }
 .yard .yd-nm { display: flex; flex-direction: column; gap: .1333rem; min-width: 0; }
 .yard .yd-nm > b { font: 600 .9667rem/1.2 var(--f-ui); color: var(--ink); }
 .yard .yd-sub { font: 400 .8667rem/1.35 var(--f-ui); color: var(--ink-dim); }
@@ -641,7 +641,7 @@
    the medallion, the name and its line under it at the card's full width (no more "Once / a / battle" a word a line); a card played is
    stamped PLAYED across its medallion, never over its name; a card that cannot be played now is greyed, and its tooltip says why. ---- */
 .battle-box .bt-vs.small { padding: .2667rem .6rem; font: 600 .8rem/1 var(--f-ui); font-style: normal; letter-spacing: .12em; text-transform: uppercase; color: var(--brass-ink);
-  white-space: nowrap; background: rgba(0,0,0,.4); border: 1px solid rgba(201,162,74,.4); border-radius: 2px; }
+  white-space: nowrap; background: rgba(0,0,0,.4); border: 1px solid rgba(148,159,177,.4); border-radius: 2px; }
 .battle-box .bt-face { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: .6rem; row-gap: .1333rem; align-items: center; }
 .battle-box .bt-face > :first-child { grid-column: 1; grid-row: 1 / span 2; }
 .battle-box .bt-face b { grid-column: 2; grid-row: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -654,12 +654,12 @@
 .battle-box .bt-card .ui-card-t > b { overflow-wrap: anywhere; }
 .battle-box .bt-card .ui-card-t > small { text-wrap: balance; }
 .battle-box .bt-card .ui-card-mark { position: absolute; z-index: 2; left: 50%; top: 1.9333rem; margin: 0; padding: .2rem .4667rem; transform: translate(-50%, -50%) rotate(-12deg);
-  font-size: .7333rem; letter-spacing: .16em; color: #f0d38a; background: rgba(9,11,16,.86); border: 1.5px solid rgba(240,211,138,.85); border-radius: 2px; box-shadow: 0 1px 3px rgba(0,0,0,.7); }
+  font-size: .7333rem; letter-spacing: .16em; color: #bfcde4; background: rgba(9,11,16,.86); border: 1.5px solid rgba(191,205,228,.85); border-radius: 2px; box-shadow: 0 1px 3px rgba(0,0,0,.7); }
 .battle-box .bt-card.spent { opacity: 1; }
 .battle-box .bt-card.spent .ui-card-ico, .battle-box .bt-card.spent .ui-card-t { opacity: .5; }
 .battle-box .bt-card.off:not(.spent) { filter: grayscale(1); background: linear-gradient(#12151c, #0c0e13); }
 .battle-box .bt-card.off:not(.spent) .ui-card-ico, .battle-box .bt-card.off:not(.spent) .ui-card-t { opacity: .55; }
-.battle-box .bt-card.off:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 0 0 1px rgba(201,162,74,.35); }
+.battle-box .bt-card.off:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 0 0 1px rgba(148,159,177,.35); }
 @media (max-width: 40rem) {
   .battle-box .bt-face.theirs { grid-template-columns: auto minmax(0, 1fr); }
   .battle-box .bt-face.theirs > :first-child { grid-column: 1; }
@@ -669,7 +669,7 @@
 /* ---- the persona loop, G-17. The fuel table fits the window: the fleet's name and where it lies may take two lines, the cells close
    up, and the figures keep to one line; should it still be too wide it scrolls inside itself, never past the frame ("UNDER WAY" off
    the window). A war's score never breaks at its colon ("5 :" over "0"). The Near list's distance follows its place after a dot. ---- */
-.mil-table.fuel { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: rgba(201,162,74,.55) transparent; }
+.mil-table.fuel { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: rgba(148,159,177,.55) transparent; }
 .mil-table.fuel .ui-table th, .mil-table.fuel .ui-table td { padding: 0 .4rem; }
 .mil-table.fuel .ui-table td:first-child, .mil-table.fuel .ui-table td:nth-child(3) { white-space: normal; line-height: 1.2; padding-top: .2667rem; padding-bottom: .2667rem; }
 .mil-table.fuel .ui-table td:nth-child(3) { min-width: 6.4rem; max-width: 10rem; text-align: left; }

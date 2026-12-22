@@ -150,11 +150,11 @@
                 <svg class="hemicycle" viewBox="@vb" role="img" aria-label="the Senate's seats">
                     <defs>
                         <radialGradient id="sn-floor" cx="50%" cy="100%" r="100%"><stop offset="0" stop-color="#1e2330" /><stop offset=".7" stop-color="#11141b" /><stop offset="1" stop-color="#0a0c11" /></radialGradient>
-                        <linearGradient id="sn-rim" x1="0" x2="1"><stop offset="0" stop-color="#6f5020" /><stop offset=".5" stop-color="#c9a24a" /><stop offset="1" stop-color="#6f5020" /></linearGradient>
+                        <linearGradient id="sn-rim" x1="0" x2="1"><stop offset="0" stop-color="#4c515a" /><stop offset=".5" stop-color="#949fb1" /><stop offset="1" stop-color="#4c515a" /></linearGradient>
                     </defs>
                     <path d="@($"M {F(500 - rf)} 520 A {F(rf)} {F(rf)} 0 0 1 {F(500 + rf)} 520 Z")" fill="url(#sn-floor)" stroke="url(#sn-rim)" stroke-width="2" />
                     <path d="@($"M {F(500 - R0 + 34)} 520 A {F(R0 - 34)} {F(R0 - 34)} 0 0 1 {F(500 + R0 - 34)} 520")" fill="none" stroke="rgba(201,162,74,.22)" stroke-width="1" />
-                    <path d="M 440 520 A 60 60 0 0 1 560 520 Z" fill="#1d1a12" stroke="#a5813a" stroke-width="1.5" />
+                    <path d="M 440 520 A 60 60 0 0 1 560 520 Z" fill="#1d1a12" stroke="#77808e" stroke-width="1.5" />
                     @foreach (var seat in seats)
                     {
                         int st = watched != null && stanceOf.TryGetValue(seat.houseId, out var sv) ? sv : 0;

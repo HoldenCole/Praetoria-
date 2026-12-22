@@ -3,13 +3,12 @@ using Xunit;
 
 namespace Praetoria.Tests;
 
-/// <summary>The portraits (docs/ART_DIRECTION.md, "The modelled heads") are cut out and large, and the metal on trial (docs/VISUAL_SYSTEM.md
-/// 2.9) is named the same by the page, by Options and by the switch.</summary>
+/// <summary>The portraits (docs/ART_DIRECTION.md, "The modelled heads") are cut out and large, and the trim is the
+/// metal the owner's trial settled on (docs/VISUAL_SYSTEM.md 2.9).</summary>
 public class LooksTests
 {
     private static string Root() { var d = new DirectoryInfo(AppContext.BaseDirectory); while (d != null && !Directory.Exists(Path.Combine(d.FullName, "content"))) d = d.Parent; return d!.FullName; }
     private static readonly string Www = Path.Combine(Root(), "src/Web/wwwroot");
-    private static string Read(string p) => File.ReadAllText(Path.Combine(Root(), p));
 
     /// <summary>A head is cut out (the plate puts the house's wall behind it) and large enough for the largest plate on a dense screen:
     /// read from the header of each WebP (the extended kind: a flag for the alpha, then the width and the height).</summary>
@@ -25,14 +24,13 @@ public class LooksTests
         Assert.True(bad.Count == 0, $"{bad.Count}: {string.Join(", ", bad.Take(8))}");
     }
 
+    /// <summary>The trim is steel (docs/VISUAL_SYSTEM.md 2.9): the old brass is on nothing but the one thing to press.</summary>
     [Fact]
-    public void TheSwitchAndOptionsNameTheSameChoices()
+    public void TheOldBrassIsOnlyOnWhatIsPressed()
     {
-        string js = Read("src/Web/wwwroot/js/look.js"), set = Read("src/Web/Services/ClientSettings.cs"), box = Read("src/Web/Components/SettingsBox.razor");
-        string[] List(string s, string pattern) => Regex.Matches(Regex.Match(s, pattern).Groups[1].Value, "[\"']([a-z]+)[\"']").Select(m => m.Groups[1].Value).ToArray();
-        var metals = List(set, @"Metals = \{([^}]*)\}");
-        Assert.Equal(3, metals.Length);
-        foreach (var m in metals) Assert.Matches($@"\n    {m}: ", js);
-        foreach (var x in metals) Assert.Contains($"(\"{x}\", \"", box);
+        var css = Directory.GetFiles(Path.Combine(Www, "css"), "*.css", SearchOption.AllDirectories);
+        var bad = css.SelectMany(f => Regex.Matches(File.ReadAllText(f), @"([^{}]*)\{([^{}]*)\}").Where(m => Regex.IsMatch(m.Groups[2].Value, "#(c9a24a|a5813a|6f5020|dcbd72)", RegexOptions.IgnoreCase) && !Regex.IsMatch(m.Groups[1].Value, @"\.endturn|\.primary|\.begin\b|\.ac-end"))
+            .Select(m => Path.GetFileName(f) + ": " + m.Groups[1].Value.Trim())).ToList();
+        Assert.True(bad.Count == 0, string.Join("; ", bad.Take(8)));
     }
 }

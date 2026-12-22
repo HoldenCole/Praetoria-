@@ -504,7 +504,6 @@ else
     [JSInvokable]
     public async Task Key(string key)
     {
-        if (key == "look") { await ReadSettings(); return; }   // a metal chosen on the comparing bar (js/look.js)
         if (G.Turn == null) return;
         // Ctrl+S (Cmd+S) saves the saga as the Save in the game menu does; the browser's own save of the page is refused (js/handling.js)
         if (key == "save") { if (G.World is { IsDynastyDead: false } && G.Asking == null) await SaveLocal(); return; }

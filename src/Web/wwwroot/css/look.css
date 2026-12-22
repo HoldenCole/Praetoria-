@@ -1,9 +1,0 @@
-/* The looks on trial (js/look.js; docs/VISUAL_SYSTEM.md 2.9). Linked after every sheet but motion.css. */
-/* ----- the metal ----- */
-/* what is to be pressed takes the colour the trim gave up */
-[data-metal=steel] :is(.endturn, .primary, .begin, .ac-end) { --brass-hi: #f6e2a0; --brass: #c9a24a; --brass-mid: #a5813a; --brass-lo: #6f5020; --brass-dk: #2b1e09; --brass-ink: #dcbd72; }
-[data-metal=iron] :is(.endturn, .primary, .begin, .ac-end) { --brass-hi: #ffc4b2; --brass: #c74a2e; --brass-mid: #a33a22; --brass-lo: #6e2416; --brass-dk: #2a0c06; --brass-ink: #f0795b; }
-/* ----- the bar for comparing (?ab) ----- */
-#look-bar { position: fixed; left: 50%; bottom: .5rem; transform: translateX(-50%); z-index: 9999; display: flex; gap: 1.2rem; padding: .4rem .7rem; background: #0b0d11; border: 1px solid #59606b; border-radius: 3px; font: 500 .8rem/1 var(--f-ui); color: #aab2bd; white-space: nowrap; }
-#look-bar div { display: flex; align-items: center; gap: .25rem; } #look-bar span { margin-right: .3rem; }
-#look-bar button { padding: .35rem .55rem; background: none; border: 1px solid transparent; border-radius: 2px; color: #dfe4ea; } #look-bar button:hover { border-color: #59606b; } #look-bar button.on { background: #dfe4ea; color: #0b0d11; }

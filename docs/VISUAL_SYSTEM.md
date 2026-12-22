@@ -117,7 +117,7 @@ check (`larger.js`) and the lint (`lint.js`).
 
 1. **The map is the screen.** The map always fills the window. The chrome sits at its edges. One window opens at a time,
    docked beside the rail, and the camera keeps your seat in the middle of what is still showing.
-2. **One metal.** Brass is the only metal, in every era and register. A dull brass (`#a5813a` family) for frames,
+2. **One metal.** (Now steel: see 2.9.) Brass is the only metal, in every era and register. A dull brass (`#a5813a` family) for frames,
    rules and studs; the bright brass (`--brass-hi`) only for what is selected, active or yours.
 3. **Ornament on edges only.** Studs, brackets, rules, diamonds and laurel sit on borders and corners, never behind text.
 4. **Red means danger. Gold means yours.** No rival house wears pure red, gold, amber or yellow. Alarm red appears on
@@ -292,22 +292,17 @@ Rules:
 - **Reduced** (Options, "Motion"; until chosen, as the system asks: `prefers-reduced-motion`): `<html data-motion="reduced">` sets both
   timings to `0ms` and the lift to `0px`. A part held down still shows it is held. Nothing else changes.
 
-### 2.9 The metal on trial (2026-12-22)
+### 2.9 Steel, not brass (2026-12-22)
 
-The owner: "I don't like the AI generated characters ... Not sure about all the gold. Time to AB test". The faces are settled: the modelled
-heads (ART_DIRECTION.md). The metal can still be switched while the game runs, in Options ("Frames and trim"), by the address
-(`?metal=steel`), or from a small bar that `?ab` adds at the foot of the screen.
+The owner: "I don't like the AI generated characters ... Not sure about all the gold. Time to AB test". Gold, steel, and iron and red were put
+on trial with four finishes of the faces; the owner chose the modelled heads (ART_DIRECTION.md) and left the metal to be picked by eye.
+**Steel is the game's metal.** Trim, frames, icons and kickers are cool steel. Gold is kept for what is chosen, next or yours
+(`--brass-hi`), for the one thing to press (End Year, Begin, a card's main button), and where it says something: money, a warning, your
+worlds on the map.
 
-| Frames and trim | What it is |
-|---|---|
-| Gold | the look of section 2.1, as it was |
-| Steel | trim, frames, icons and kickers in cool steel; gold only on what is chosen, next or yours, and on the one thing to press |
-| Iron and red | trim in iron and bone, one fine line for a frame, charcoal for navy; one red in the same places Steel keeps gold |
-
-`js/look.js` holds one rule for all of it: every gold in the stylesheets, the frame art and the icon ramps is turned to the metal by its hue,
-keeping its lightness. `--brass-hi` (chosen, next or yours) takes the accent. Money, warnings, the house's colour and your worlds on the map
-keep their gold in every look, since it says something. When a metal is chosen its
-colours go into the sheets and the switch goes.
+**This section overrides the brass values elsewhere in this document.** Each gold of the trim was turned to steel by its hue, keeping its
+lightness, so a rule that names a brass still holds with the colour changed. The variables keep their old names (`--brass`, `--brass-mid`),
+since every sheet uses them; `:root` in `css/app.css` has the values.
 
 ## 3. The shell
 
