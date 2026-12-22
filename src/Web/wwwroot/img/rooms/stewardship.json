@@ -7,33 +7,43 @@
  ],
  "floor": {
   "y": [
-   0.84,
+   0.79,
    0.99
   ],
   "x": [
-   0.04,
-   0.96
+   0.06,
+   0.94
   ]
  },
  "desk": {
   "x": [
-   0.17,
-   0.83
+   0.341,
+   0.659
   ],
   "y": [
-   0.6,
-   0.68
+   0.619,
+   0.634
   ]
  },
  "window": {
   "x": [
-   0.3,
-   0.7
+   0.377,
+   0.623
   ],
   "y": [
-   0.06,
-   0.55
+   0.276,
+   0.372
   ]
  },
- "note": "fractions of the picture, x from the left and y from the top: floor is where visitors stand, desk the top where letters lie. Painted at the Office's shape (about 1100 x 900): show it whole. AI-generated: see tools/art/rooms.py"
+ "lamps": [
+  [
+   0.41,
+   0.584
+  ],
+  [
+   0.59,
+   0.584
+  ]
+ ],
+ "note": "fractions of the picture, x from the left and y from the top: floor is where visitors stand, desk the top where letters lie, window its glass, lamps where light breathes. Show the picture whole. Modelled, not painted by a machine: tools/art/sets/scenes.py"
 }

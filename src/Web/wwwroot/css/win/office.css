@@ -20,17 +20,6 @@
   background: linear-gradient(180deg, rgba(6,8,12,.55), rgba(6,8,12,0) 16%), linear-gradient(270deg, rgba(6,8,12,.5), rgba(6,8,12,0) 34%), radial-gradient(ellipse at 50% 55%, transparent 60%, rgba(0,0,0,.35)); }
 
 /* ---- the life of the room ---- */
-/* the stars drift past the window: two layers of small lights, screened onto the painted glass, slower the further */
-.or-stars { position: absolute; overflow: hidden; pointer-events: none; mix-blend-mode: screen; opacity: .75;
-  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%); }
-.or-stars i { position: absolute; inset: 0; background-repeat: repeat; animation: or-drift 110s linear infinite;
-  background-image: radial-gradient(1.3px 1.3px at 14px 22px, rgba(255,255,255,.95), transparent), radial-gradient(1px 1px at 61px 87px, rgba(220,230,255,.8), transparent),
-    radial-gradient(1px 1px at 103px 41px, rgba(255,240,220,.75), transparent), radial-gradient(1.4px 1.4px at 128px 119px, rgba(255,255,255,.9), transparent),
-    radial-gradient(.9px .9px at 37px 131px, rgba(200,215,255,.7), transparent);
-  background-size: 140px 140px; }
-.or-stars i + i { animation-duration: 190s; opacity: .6; background-size: 90px 90px;
-  background-image: radial-gradient(.8px .8px at 20px 60px, rgba(255,255,255,.8), transparent), radial-gradient(.8px .8px at 70px 15px, rgba(210,220,255,.7), transparent); }
-@keyframes or-drift { from { background-position: 0 0; } to { background-position: -140px 18px; } }
 /* the lamps breathe */
 .or-glow { position: absolute; width: 34cqh; height: 26cqh; transform: translate(-50%, -50%); pointer-events: none; mix-blend-mode: screen;
   background: radial-gradient(ellipse at center, rgba(189,204,226,.34), rgba(167,180,200,.12) 38%, rgba(155,166,185,0) 70%); animation: or-breathe var(--d, 5.5s) ease-in-out infinite alternate; }
@@ -110,7 +99,7 @@
 .or-more { margin: .8rem 1.2rem 0 1.3333rem; font: italic 400 .9333rem/1.35 var(--f-prose); color: var(--ink-dim); }
 
 @media (prefers-reduced-motion: reduce) {
-  .or-stars i, .or-glow, .or-dust i, .or-visitor { animation: none; } .or-dust i { opacity: .5; } .or-glow { opacity: .75; }
+  .or-glow, .or-dust i, .or-visitor { animation: none; } .or-dust i { opacity: .5; } .or-glow { opacity: .75; }
 }
 
 /* the panel kept narrow and low, clear of the room's window; traits as tiles, skills as plinth figures, news one line each */

@@ -265,7 +265,7 @@ gone. Star Dynasties is a second: reviewers found its simple portraits made peop
 - Where no painted face fits (an infant, a child of a pool with no child painted, or the library failed to load), the
   canvas painter (`js/portrait.js`) draws the stand-in: the swaddled babe, or the head and shoulders as one dark shape
   on the house's colour, smaller for a child.
-- The pictures are **AI-generated**. Steam's content survey asks a store page to say so, and purely AI-made images
+- The pictures were **AI-generated** (now only those of buildings are). Steam's content survey asks a store page to say so, and purely AI-made images
   are not copyrightable in the United States; the code, the writing and the selection are.
 
 What would be better, and what it costs (researched the same day): a hosted image model with reference-image
@@ -293,7 +293,22 @@ stone, modelled); the owner chose **modelled**, then asked for them larger and p
   silhouette: 79 faces, 395 pictures. fr04 stays out, so that a face chosen by its number is still that face.
 - Nothing is laid over a face for the years between two ages: each picture is right for its band.
 
-The event scenes, rooms and works are still painted by the model of `tools/art/scenes.py`.
+#### The modelled scenes and rooms (2026-12-22)
+
+The owner: "Yes go, replace the event scenes and rooms next". The forty scenes and the Office's four rooms are now built in code and lit by
+Blender (`tools/art/sets/`), in one look with the faces. No image model is used. The pictures keep their names, so nothing in the game that
+chooses one has changed.
+
+- **People stand in them**: petitioners before the house's head, three judges over one accused, the clerks at a count, a family at table. They
+  are MakeHuman's body, posed, in the Reach's coat, gown or cloak.
+- **One Reach**: the same square piers with a seam of steel, the same banners, ships and spired capital from picture to picture.
+- **A subject at about two fifths of the height**, since a window's header shows only a strip there.
+- **Larger**: 1600 by 734 (the title 2240 by 1028), so a full-screen card is sharp.
+- **The air is laid on after** (`finish.py`): haze by distance, glow round lights, a light brush and grain.
+- **The rooms know where their things are**: `scenes.py --plan` works out the floor, desk, window and lamps from the model and writes them beside
+  the picture; the Office reads them, so nothing is measured by eye.
+
+The 120 pictures of buildings (`img/works`) are the last ones made by an image model (`tools/art/works.py`).
 
 #### Who wears which face (2026-11-28)
 
@@ -348,7 +363,7 @@ who chose the fourth, fifth or sixth face in the creator wears another.
 > **Replaced (2026-11-27).** The event window is VISUAL_SYSTEM.md 6: a flat dim, the painting with the cast standing in it, the title on its foot between laurel sprays, Alegreya prose with a drop capital, and choice plates with their stakes as chips. The text below is kept as the history of the look; where it and
 > [VISUAL_SYSTEM.md](VISUAL_SYSTEM.md) disagree, VISUAL_SYSTEM.md holds.
 
-A painting across the top (`tools/art/scenes.py` paints sixteen occasions: an audience, the Senate, a ship's bridge,
+A picture across the top (sixteen occasions at first; `tools/art/sets/scenes.py` now builds forty: an audience, the Senate, a ship's bridge,
 a battle, the Exchange, a family hall, a funeral, a court, unrest, a hall beyond the rim, a dispatch, a feast, an
 intrigue, a world, a shipyard, a triumph), chosen by what the event is about (`SceneArt.For`). The title sits over
 the foot of the painting in capitals. The people involved are shown at bust size in brass frames. The prose is
@@ -356,7 +371,9 @@ serif. The choices are full-width plates; setting it aside is a plain line benea
 
 ### Key art (2026-11-27)
 
-The title's painting and the plate of "A character of your own" (`tools/art/keyart.py`, `img/scenes/title.webp` and `own.webp`) are
+> **Replaced (2026-12-22)** by the modelled title and plate ("The modelled scenes and rooms"). Kept as history, as is the section after it.
+
+The title's painting and the plate of "A character of your own" (`img/scenes/title.webp` and `own.webp`) are
 **AI-generated** with the same open model as the portraits and the event paintings. The first key art read as a present-day Earth city
 at dusk (a dome, a spire like an obelisk, a river road); the one now shipped is a city of spires on a ridge under a ringed gate of light,
 and its prompt names the Earth landmarks it must not paint. The own-character plate is a hooded figure seen from behind in a dark
@@ -366,7 +383,7 @@ hall before a window of stars: anyone at all, in the same frame and grade as the
 
 A player of science fiction, in the persona loop's round 2: "Colonnades everywhere: the report window, the Senate, the Laws, the
 chronicle, the peace card and the motion card all use columns; for a space setting, more of the paintings should look out of a window
-at a world or a ship." Eighteen of the thirty-three paintings were halls of columns. Five rooms were painted with `tools/art/scenes.py`
+at a world or a ship." Eighteen of the thirty-three paintings were halls of columns. Five rooms were painted
 in the same model, palette and brush: `hall-ring` (a dark audience room whose far wall is one window on a glowing planet and the
 stars, a desk in silhouette before it), `senate-dome` (the tiered benches under a glass dome of stars and a violet nebula),
 `dock-office` (a station's room of desks under the hull of a moored starship, its long window on the stars and a planet's glow),
@@ -446,7 +463,7 @@ without scrolling, everything else behind tabs, rows and not cards. Every window
 | Senate | done | A normal-width window. The chamber itself leads (the seats by party, then what is before it); then Motions, Offices (and the parties), Duties, Ladder (the offices and the courts) and Orders. |
 | Exchange | done | The goods table is one row a good: what moves a price is in the row's tooltip, and written under the row only when the good is dear, cheap, short or moving. Favours for coin is one line at the foot, not a panel. |
 | Chronicle | done | Tabs for whose record to read: This year, All, Your house, The Reach. A year is one list, your house's lines first and marked; the span of years is chosen from a list or by clicking the timeline. |
-| Office | done | A painted room, the owner's choice of 2026-11-27 ("I like having some actual rooms"): one painting for each register (the head's study, a naval ready room, a counting house, a jurist's study; `tools/art/rooms.py`, `img/rooms/`, **AI-generated** with the same open model as the portraits and the event paintings, held to their plan by two ControlNets of the same licence), shown whole at its own shape; the year's visitors stand on its floor as framed plates with brass name plates, its letters lie sealed on the desk, the lamps breathe and the stars drift past the window; the room's panel is one framed part on its right. The old 3D room (`js/office.js`) is kept, unused, until the owner has seen this one. |
+| Office | done | A painted room, the owner's choice of 2026-11-27 ("I like having some actual rooms"): one painting for each register (the head's study, a naval ready room, a counting house, a jurist's study; `tools/art/sets/scenes.py`, `img/rooms/`, modelled), shown whole at its own shape; the year's visitors stand on its floor as framed plates with brass name plates, its letters lie sealed on the desk, the lamps breathe; the room's panel is one framed part on its right. The old 3D room (`js/office.js`) is kept, unused, until the owner has seen this one. |
 
 An empty section folds to one line and loses its heading (Military at peace says so in a sentence, not under "Wars"
 and "The campaign"). `tools/browser/windows.js` walks every window and every tab and prints which first screens fit,

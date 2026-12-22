@@ -1,11 +1,11 @@
 @inject GameClient G
 @inject HttpClient Http
 @* The Office (docs/VISUAL_SYSTEM.md 9; the owner, 2026-11-27: "I like having some actual rooms"). A room the player is in, painted
-   (tools/art/rooms.py), one for each register: the head's study, a naval ready room, a counting house, a jurist's study; the player may
+   (tools/art/sets/scenes.py), one for each register: the head's study, a naval ready room, a counting house, a jurist's study; the player may
    choose another. The painting fills the Office's window at its own shape (img/rooms/<room>.webp; the JSON beside it says where its
    floor, its desk and its window are). Today's visitors stand on the floor as framed portrait plates with their names on brass plates;
    clicking one opens their business in the event window. The year's letters lie on the desk, sealed in brass while unanswered and open
-   once answered; clicking one opens it. The lamps breathe, dust turns in their light, the stars drift past the window. The room's
+   once answered; clicking one opens it. The lamps breathe, dust turns in their light. The room's
    panel on its right is one framed part: the head's facts, what happened since last year, and the war of the Reach.
    The old 3D room (js/office.js) is kept in the repository, unused, until the owner has seen this one. *@
 @{
@@ -28,9 +28,8 @@
 <div class="office-room" data-room="@room" data-era="@(w.IsImperium ? "imperium" : "republic")" style="--accent:@house.AccentColor">
     <div class="or-stage">
         <img class="or-paint" src="img/rooms/@(room).webp" alt="@Rooms[room]" draggable="false" />
-        @* the life of the room: the stars drift past the window, the lamps breathe, dust turns in their light *@
-        <div class="or-stars" style="@Rect(L.Window)" aria-hidden="true"><i></i><i></i></div>
-        @foreach (var (lx, ly) in Lamps[room])
+        @* the life of the room: the lamps breathe, dust turns in their light *@
+        @foreach (var (lx, ly) in L.Lamps)
         {
             <i class="or-glow" style="left:@P(lx);top:@P(ly);--d:@(F(5.2 + 1.3 * lx))s" aria-hidden="true"></i>
         }
@@ -140,25 +139,18 @@
     private bool _rooms;
     private async Task RoomBlur() { await Task.Delay(150); if (_rooms) { _rooms = false; StateHasChanged(); } }
 
-    /// <summary>The four rooms, one for each register (img/rooms/<key>.webp, painted by tools/art/rooms.py).</summary>
+    /// <summary>The four rooms, one for each register (img/rooms/<key>.webp, modelled by tools/art/sets/scenes.py).</summary>
     private static readonly Dictionary<string, string> Rooms = new() { ["study"] = "The study", ["naval"] = "The ready room", ["stewardship"] = "The counting house", ["law"] = "The jurist's study" };
     private static string RoomOf(string register) => register switch { RoleTheme.Military => "naval", RoleTheme.Stewardship => "stewardship", RoleTheme.Law => "law", _ => "study" };
     private static IReadOnlyList<Select.Option> RoomOptions(string register) =>
         new[] { new Select.Option("", "By your calling", Rooms[RoomOf(register)].ToLowerInvariant()) }.Concat(Rooms.Select(r => new Select.Option(r.Key, r.Value))).ToList();
     private void Choose(string key) { if (key.Length == 0) G.World!.Cosmetics.Remove("room"); else G.World!.Cosmetics["room"] = key; _ = Load(key.Length == 0 ? RoomOf(RoleTheme.Of(G.World!)) : key); }
 
-    /// <summary>Where the lamps stand in each painting (measured from the pictures), for their breathing light.</summary>
-    private static readonly Dictionary<string, (double x, double y)[]> Lamps = new()
-    {
-        ["study"] = new[] { (.344, .562), (.65, .562) }, ["naval"] = new[] { (.225, .284), (.775, .288), (.5, .644) },
-        ["stewardship"] = new[] { (.438, .545), (.597, .545) }, ["law"] = new[] { (.35, .519), (.647, .519) }
-    };
-
-    // ---- where things are in a painting: the JSON beside it (tools/art/rooms.py writes it), read once a room ----
+    // ---- where things are in a painting: the JSON beside it (tools/art/sets/scenes.py --plan writes it), read once a room ----
     public sealed record Span(double x0, double x1, double y0, double y1);
-    public sealed record RoomLayout(Span Floor, Span Desk, Span Window);
+    public sealed record RoomLayout(Span Floor, Span Desk, (double x, double y)[] Lamps);
     private static readonly Dictionary<string, RoomLayout> Known = new();
-    private static readonly RoomLayout Fallback = new(new(.06, .94, .8, .99), new(.3, .7, .61, .66), new(.38, .62, .08, .58));
+    private static readonly RoomLayout Fallback = new(new(.06, .94, .8, .99), new(.3, .7, .61, .66), new[] { (.4, .586), (.6, .586) });
     private static RoomLayout Layout(string room) => Known.TryGetValue(room, out var l) ? l : Fallback;
     protected override async Task OnInitializedAsync()
     {
@@ -172,7 +164,7 @@
         {
             using var doc = System.Text.Json.JsonDocument.Parse(await Http.GetStringAsync($"img/rooms/{room}.json"));
             Span Read(string part) { var e = doc.RootElement.GetProperty(part); var x = e.GetProperty("x"); var y = e.GetProperty("y"); return new(x[0].GetDouble(), x[1].GetDouble(), y[0].GetDouble(), y[1].GetDouble()); }
-            Known[room] = new(Read("floor"), Read("desk"), Read("window"));
+            Known[room] = new(Read("floor"), Read("desk"), doc.RootElement.GetProperty("lamps").EnumerateArray().Select(l => (l[0].GetDouble(), l[1].GetDouble())).ToArray());
         }
         catch { Known[room] = Fallback; }
         StateHasChanged();
@@ -183,7 +175,7 @@
     private static List<(double x, double y, double rot)> Slots(string room, RoomLayout l)
     {
         double y = (l.Desk.y0 + l.Desk.y1) / 2, span = l.Desk.x1 - l.Desk.x0, mid = (l.Desk.x0 + l.Desk.x1) / 2;
-        var lamps = Lamps[room].Where(q => q.y > l.Desk.y0 - .1 && q.y < l.Desk.y1 + .02).Select(q => q.x).ToList();
+        var lamps = l.Lamps.Where(q => q.y > l.Desk.y0 - .1 && q.y < l.Desk.y1 + .02).Select(q => q.x).ToList();
         var xs = Enumerable.Range(0, 13).Select(i => l.Desk.x0 + span * (.08 + .84 * i / 12.0)).Where(x => lamps.All(lx => Math.Abs(lx - x) > .045))
             .OrderBy(x => x > mid + .01 ? 1 : 0).ThenBy(x => Math.Abs(x - mid)).ToList();
         var picked = new List<double>(); foreach (var x in xs) if (picked.All(q => Math.Abs(q - x) > .052)) picked.Add(x);
@@ -192,11 +184,10 @@
     /// <summary>Where the dust turns: in the lamps' light over the desk.</summary>
     private static string DustRect(string room, RoomLayout l)
     {
-        var lamps = Lamps[room]; double x0 = Math.Min(l.Desk.x0, lamps.Min(q => q.x) - .06), x1 = Math.Max(l.Desk.x1, lamps.Max(q => q.x) + .06);
+        var lamps = l.Lamps; double x0 = Math.Min(l.Desk.x0, lamps.Min(q => q.x) - .06), x1 = Math.Max(l.Desk.x1, lamps.Max(q => q.x) + .06);
         double y0 = Math.Max(.05, lamps.Min(q => q.y) - .28), y1 = l.Desk.y0;
         return $"left:{P(x0)};top:{P(y0)};width:{P(x1 - x0)};height:{P(y1 - y0)}";
     }
-    private static string Rect(Span s) => $"left:{P(s.x0)};top:{P(s.y0)};width:{P(s.x1 - s.x0)};height:{P(s.y1 - s.y0)}";
     private static string P(double f) => (f * 100).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + "%";
     private static string F(double v) => v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
     /// <summary>A number in [0, 1) from two integers, the same on every draw: where a mote of dust is, and how it moves.</summary>

@@ -3,7 +3,7 @@ using Praetoria.Core.Events;
 namespace Praetoria.Core.Presentation;
 
 /// <summary>Which painting an occasion opens on (docs/ART_DIRECTION.md, "The event window"; the pictures are made by
-/// tools/art/scenes.py and live in the client's img/scenes). An event may name its painting in content ("scene"); otherwise
+/// tools/art/sets/scenes.py and live in the client's img/scenes). An event may name its painting in content ("scene"); otherwise
 /// it is chosen by what the event is about, read from its id and its title; the hall with a window on a ringed world when nothing
 /// else fits, and the audience hall for clients, gifts, favours and visitors. tests/SceneArtTests.cs keeps the two halls under a sixth of
 /// the events. Half the reports of the Senate, of the dispatches and of the intrigues open on the painting's twin that looks out on space
@@ -15,7 +15,7 @@ public static class SceneArt
     {
         "audience", "battle", "bridge", "court", "dispatch", "family", "feast", "funeral", "intrigue", "market", "senate",
         "shipyard", "steppe", "triumph", "unrest", "world",
-        // the moments' own (tools/art/variants.py; SceneArt.Variants): no kind of moment shows the same painting twice running
+        // the moments' own (SceneArt.Variants): no kind of moment shows the same painting twice running
         "battle-2", "battle-3", "broken-peace", "victory-2", "victory-3", "birth-2", "birth-3", "funeral-2", "funeral-3",
         "wedding-2", "wedding-3", "election-2", "election-3", "consuls", "honours", "honours-2", "ambition",
         // rooms that look out on space (the persona loop, round 2, N-15): a hall on a ringed world, the Senate under a dome of stars, an

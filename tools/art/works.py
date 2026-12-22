@@ -2,8 +2,12 @@
 """Praetoria — a picture for everything that can be built in a solar system (docs/BUILDINGS.md).
 
 One small wide painting for each building, each great work, each track of infrastructure and each building of a system's own world,
-painted with the same openly licensed model as the scenes (tools/art/scenes.py has the set-up) and written where the web
-client reads them, with a list of what was painted:
+painted with an openly licensed model (Lykon/dreamshaper-8-lcm, Stable Diffusion 1.5 family, CreativeML OpenRAIL-M: output may be used
+commercially; about a minute a picture on a CPU) and written where the web client reads them, with a list of what was painted. These are the
+last pictures made so: the faces (tools/art/heads/) and the scenes and rooms (tools/art/sets/) are modelled.
+
+    python3 -m venv venv && ./venv/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu
+    ./venv/bin/pip install diffusers transformers accelerate safetensors pillow
 
     ./venv/bin/python tools/art/works.py paint <workdir>
     ./venv/bin/python tools/art/works.py pack  <workdir> src/Web/wwwroot/img/works

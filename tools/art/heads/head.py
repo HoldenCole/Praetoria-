@@ -61,7 +61,7 @@ def fit(p,hv):
                 elif len(a)>=6:
                     i=[int(x) for x in a[:3]]; w=[float(x) for x in a[3:6]]; d=np.array([float(x) for x in a[6:9]]) if len(a)>=9 else 0
                     vs.append(w[0]*hv[i[0]]+w[1]*hv[i[1]]+w[2]*hv[i[2]]+d*sc)
-            else: on=False
+            elif a[0]!='material': on=False
     _,uv,F,Fu,_=read_obj(os.path.join(os.path.dirname(p),obj)); return np.array(vs),uv,F,Fu
 def img(m,p,cs='sRGB'):
     n=m.node_tree.nodes.new('ShaderNodeTexImage'); n.image=bpy.data.images.load(p,check_existing=True); n.image.colorspace_settings.name=cs; return n

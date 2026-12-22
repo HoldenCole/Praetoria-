@@ -11,6 +11,8 @@
   sound off and on.
 
 ### Changed
+- **The scenes and the Office's rooms are modelled** (docs/ART_DIRECTION.md, "The modelled scenes and rooms"). All forty event pictures, the title
+  and the four rooms are built and lit in 3D in one look with the faces, with people in them, at twice the size. No image model made them.
 - **Clout.** The house's store of political capital is called clout, so that it is not taken for the year's influence
   (docs/PLAYTHROUGH.md, "Two things called influence").
 

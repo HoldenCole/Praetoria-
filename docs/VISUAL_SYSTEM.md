@@ -433,7 +433,7 @@ A scrolling body scrolls as one page under a 6px brass scrollbar and fades out o
 (`mask-image: linear-gradient(#000 calc(100% - 56px), transparent)`).
 
 ### 4.2 The painted header
-200px (288px for a person). The subject's painting (`img/scenes`, 768 by 352) covers it, brightened
+200px (288px for a person). The subject's painting (`img/scenes`, 1600 by 734) covers it, brightened
 (`filter: brightness(1.16) contrast(1.08) saturate(1.04)`), under a shade that is dark only behind the text column:
 `linear-gradient(90deg, rgba(8,10,15,.86) 0%, rgba(8,10,15,.6) 34%, rgba(8,10,15,.08) 62%, rgba(8,10,15,.18))` and a
 foot that darkens into the plinth. On it:
@@ -925,7 +925,7 @@ code-drawn faces are not shown anywhere again. The owner chooses between two (do
 | Frames `ui/frame.svg`, `frame-md.svg`, `frame-sm.svg` | drawn for this design | the project's own |
 | Wax seal, arms, standard, laurel sprays, globes, End Year, alert badges, pips, close and check glyphs | drawn in SVG and CSS for this design (`shell.js`, `ui.css`); the laurel sprays are halves of lorc/laurels | the project's own; laurels CC BY 3.0 Lorc |
 | Portraits mr11_adult, fr02_adult, fme01_child, mme01_child, fr07_child, mme00_older, mme00_elder, fr07_elder | `src/Web/wwwroot/img/portraits`, picked by the game's own rule (`PortraitLibrary` then, `FaceCast` now) (Bastien and Helene by computing it) | the project's own, AI-generated with Lykon/dreamshaper-8-lcm (CreativeML OpenRAIL-M) |
-| Scene paintings world, bridge, court, funeral, dispatch, audience, family, senate, shipyard | `src/Web/wwwroot/img/scenes` | the project's own, AI-generated (as above) |
+| Scene paintings world, bridge, court, funeral, dispatch, audience, family, senate, shipyard | `src/Web/wwwroot/img/scenes` | the project's own, modelled (`tools/art/sets`) |
 | Building paintings farm_complex, power_plant, mine, rare_earth_diggings | `src/Web/wwwroot/img/works` | the project's own, AI-generated (as above) |
 | Nebula plates `map-plate-win.png`, `map-plate-open.png` | rendered by the game's own `space.js` at localhost:8112 with its objects hidden (`tools/plate.js`) | the project's own |
 | Territory, minimap and map data | `tools/terr.py`, `tools/mapdata.py` from the live map model | the project's own |

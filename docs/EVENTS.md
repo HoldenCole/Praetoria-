@@ -62,8 +62,7 @@ cards only: no new report.
 ### Paintings for the moments
 
 Each kind that comes again has three paintings, chosen in turn so the same one never shows twice running (`SceneArt.Variants`). The
-variants were made from the existing scenes by `tools/art/variants.py` (crops, light and colour, in the same style), as the machine
-had no room for the painting model; the prompts for a true repaint are in `tools/art/scenes.py`.
+variants were first crops of other paintings; each is now a scene of its own, modelled by `tools/art/sets/scenes.py`.
 
 Most of the paintings were colonnades. Five rooms that look out on space were painted for the persona loop's round 2 (N-15;
 docs/ART_DIRECTION.md, "Rooms that look out on space") and stand among them: a peace opens on the treaty room over a planet's limb,
