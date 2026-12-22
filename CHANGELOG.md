@@ -25,6 +25,8 @@
   out, and recast").
 
 ### Fixed
+- **Menus stay open.** A drop-down opened with the mouse shut itself within a sixth of a second, and a slow press or Tab on an option shut it
+  too. Every menu now stays until you choose or click elsewhere (`tools/browser/menus.js` checks it).
 - **The Easy list, third and fourth batches.** A Public Granary eases its world's unrest by 2 more a year (it did nothing);
   every building says what it gives; a stalled site can be paid at once; "Lay down" says keep, fuel and readiness;
   "cannot sail" clears when helium is bought.
