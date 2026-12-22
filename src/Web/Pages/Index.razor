@@ -504,6 +504,7 @@ else
     [JSInvokable]
     public async Task Key(string key)
     {
+        if (key == "look") { await ReadSettings(); return; }   // a look chosen on the comparing bar (js/look.js)
         if (G.Turn == null) return;
         // Ctrl+S (Cmd+S) saves the saga as the Save in the game menu does; the browser's own save of the page is refused (js/handling.js)
         if (key == "save") { if (G.World is { IsDynastyDead: false } && G.Asking == null) await SaveLocal(); return; }
@@ -781,7 +782,7 @@ else
     private async Task ReadSettings()
     {
         try { _set = ClientSettings.Parse(await JS.InvokeAsync<string>("praetoriaSettings.get")); _briefEvery = await JS.InvokeAsync<string?>("localStorage.getItem", "praetoria.brief.every") == "1"; _briefAsked = true; } catch { }
-        G.Guided = _set.Guided; G.HandBattles = _set.HandBattles;
+        G.Guided = _set.Guided; G.HandBattles = _set.HandBattles; PortraitLibrary.SetFinish(_set.Faces);
         StateHasChanged();
     }
     /// <summary>The guidance (docs/GOALS.md, "Guided or sandbox"), chosen on the new-saga screen or by the aim's close on the map; Options

@@ -1,0 +1,22 @@
+/* The looks on trial (js/look.js; docs/VISUAL_SYSTEM.md 2.9). Linked last. */
+/* ----- the faces ----- */
+/* engraved: the ink alone is the picture, so the paper under it takes the house's colour */
+[data-faces=engraved] .portrait:not(.pf-empty):has(img.lib) { background: color-mix(in srgb, var(--ring, #d4a23e) 34%, #ddd2ba); }
+[data-faces=engraved] .portrait img.lib { filter: none; }
+[data-faces=engraved] .portrait:has(img.lib)::before { box-shadow: inset 0 0 1.4rem rgba(60,42,18,.28); background: none; }
+[data-faces=engraved] .portrait.dead:has(img.lib) { background: #a9a69f; } [data-faces=engraved] .portrait.dead img.lib { filter: none; opacity: .72; }
+/* carved: stone before a wall in the house's colour */
+[data-faces=carved] .portrait:not(.pf-empty):has(img.lib) { background: radial-gradient(circle at 32% 26%, color-mix(in srgb, var(--ring, #d4a23e) 46%, #2a3038), color-mix(in srgb, var(--ring, #d4a23e) 16%, #0c0f14) 88%); }
+[data-faces=carved] .portrait img.lib { filter: contrast(1.06); }
+[data-faces=modelled] .portrait img.lib { filter: none; }
+/* these faces are made at every age: nothing is laid over them for the years between */
+:is([data-faces=engraved], [data-faces=carved], [data-faces=modelled]) .portrait :is(.pf-age, .pf-grey) { display: none; }
+:is([data-faces=engraved], [data-faces=carved], [data-faces=modelled]) .portrait img.lib { object-position: 50% 0; }
+/* ----- the metal ----- */
+/* what is to be pressed takes the colour the trim gave up */
+[data-metal=steel] :is(.endturn, .primary, .begin, .ac-end) { --brass-hi: #f6e2a0; --brass: #c9a24a; --brass-mid: #a5813a; --brass-lo: #6f5020; --brass-dk: #2b1e09; --brass-ink: #dcbd72; }
+[data-metal=iron] :is(.endturn, .primary, .begin, .ac-end) { --brass-hi: #ffc4b2; --brass: #c74a2e; --brass-mid: #a33a22; --brass-lo: #6e2416; --brass-dk: #2a0c06; --brass-ink: #f0795b; }
+/* ----- the bar for comparing (?ab) ----- */
+#look-bar { position: fixed; left: 50%; bottom: .5rem; transform: translateX(-50%); z-index: 9999; display: flex; gap: 1.2rem; padding: .4rem .7rem; background: #0b0d11; border: 1px solid #59606b; border-radius: 3px; font: 500 .8rem/1 var(--f-ui); color: #aab2bd; white-space: nowrap; }
+#look-bar div { display: flex; align-items: center; gap: .25rem; } #look-bar span { margin-right: .3rem; }
+#look-bar button { padding: .35rem .55rem; background: none; border: 1px solid transparent; border-radius: 2px; color: #dfe4ea; } #look-bar button:hover { border-color: #59606b; } #look-bar button.on { background: #dfe4ea; color: #0b0d11; }

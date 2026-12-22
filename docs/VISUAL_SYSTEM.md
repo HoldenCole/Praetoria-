@@ -292,6 +292,23 @@ Rules:
 - **Reduced** (Options, "Motion"; until chosen, as the system asks: `prefers-reduced-motion`): `<html data-motion="reduced">` sets both
   timings to `0ms` and the lift to `0px`. A part held down still shows it is held. Nothing else changes.
 
+### 2.9 The looks on trial (2026-12-22)
+
+The owner: "I don't like the AI generated characters ... Not sure about all the gold. Time to AB test". Two things can be switched while
+the game runs, in Options ("Faces", "Frames and trim"), by the address (`?metal=steel&faces=engraved`), or from a small bar that `?ab`
+adds at the foot of the screen, which changes them without leaving the screen you are on.
+
+| Frames and trim | What it is |
+|---|---|
+| Gold | the look of section 2.1, as it was |
+| Steel | trim, frames, icons and kickers in cool steel; gold only on what is chosen, next or yours, and on the one thing to press |
+| Iron and red | trim in iron and bone, one fine line for a frame, charcoal for navy; one red in the same places Steel keeps gold |
+
+`js/look.js` holds one rule for all of it: every gold in the stylesheets, the frame art and the icon ramps is turned to the metal by its hue,
+keeping its lightness. `--brass-hi` (chosen, next or yours) takes the accent. Money, warnings, the house's colour and your worlds on the map
+keep their gold in every look, since it says something. The faces are in ART_DIRECTION.md, "The modelled heads". When a look is chosen its
+colours go into the sheets and the switch goes.
+
 ## 3. The shell
 
 ### 3.1 Top bar

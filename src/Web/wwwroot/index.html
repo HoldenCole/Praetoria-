@@ -36,6 +36,9 @@
     <link href="css/win/coach.css" rel="stylesheet" />
     <!-- motion, last, so a part's pressed state wins over a window's own hover (docs/VISUAL_SYSTEM.md 2.8) -->
     <link href="css/motion.css" rel="stylesheet" />
+    <!-- the looks on trial: the metal and the faces, switched live (js/look.js) -->
+    <link href="css/look.css" rel="stylesheet" />
+    <script src="js/look.js"></script>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 </head>
 <body>
@@ -241,8 +244,8 @@
         // <html data-motion>
         const still = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)'); } catch { return null; } })();
         const motion = s => { document.documentElement.dataset.motion = s.motion === 'reduced' || (s.motion !== 'full' && still && still.matches) ? 'reduced' : 'full'; };
-        const apply = (s) => { window.praetoriaScale.apply(s); motion(s); };
-        apply(read());
+        const apply = (s) => { window.praetoriaScale.apply(s); motion(s); window.praetoriaLook.apply(s); };
+        { const s = window.praetoriaLook.asked(read()); try { if (/[?&](metal|faces)=/.test(location.search)) localStorage.setItem(KEY, JSON.stringify(s)); } catch {} apply(s); }
         if (still && still.addEventListener) still.addEventListener('change', () => motion(read()));
         // a new size reaches the map's names and the tooltips as a resize would
         // what Options shows of the motion: whether it is reduced now, the system's own preference, and the player's choice (null: the system's)
@@ -266,6 +269,7 @@
         size: (el) => { const r = el.getBoundingClientRect(); return [r.width, r.height]; },
         ready: (name) => new Promise(res => { let n = 0; const t = setInterval(() => { if (window[name] || ++n > 200) { clearInterval(t); res(!!window[name]); } }, 50); }),
         keys: (ref) => {
+          window.praetoriaLook.changed = () => ref.invokeMethodAsync('Key', 'look');
           // a button pressed with the mouse lets go of the focus, so a later Enter belongs to the game and does not press that button
           // again (a click on End Year, then Enter to close the brief, ended a second year)
           window.addEventListener('click', e => { if (e.detail > 0) { const b = e.target && e.target.closest && e.target.closest('button'); if (b && b === document.activeElement) b.blur(); } }, true);

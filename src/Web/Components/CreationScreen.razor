@@ -357,11 +357,11 @@
     }
     private string? FaceOf(string id)
     {
-        if (_faces.TryGetValue(id, out var u)) return u;
+        if (_faces.TryGetValue(id, out var u)) return PortraitLibrary.Finished(u);
         var sc = _scenarios[id]; var p = sc.Characters.FirstOrDefault(c => c.Id == sc.ProtagonistId);
-        string? url = p == null || G.Portraits == null ? null : Portrait.PaintedUrl(G, p.Id, p.Sex, sc.AgeAtStart, null, AncestryOf(id));
-        if (G.Portraits != null) _faces[id] = url;
-        return url;
+        string? url = p == null || G.Portraits == null ? null : FaceCast.Picture(null, G.Content?.Ancestries, G.Portraits.Book, p.Id, p.Sex, sc.AgeAtStart, AncestryOf(id));
+        if (G.Portraits != null) _faces[id] = url;   // kept as painted: the finish is put on as it is shown
+        return PortraitLibrary.Finished(url);
     }
 
     private string Describe(Scenario sc)

@@ -278,6 +278,22 @@ experiment, **$100 to $300** in all. It needs an API key from the owner. Commiss
 before commercial rights, so the same library by hand is $17,000 and up. For UI art: game-icons.net (CC BY 3.0,
 about 4,000 SVG icons, needs a credits screen), Kenney's CC0 frame kits, ambientCG and Poly Haven textures (CC0).
 
+#### The modelled heads (2026-12-22)
+
+The owner of the painted faces: "I don't like the AI generated characters", and pointed at First Citizen, whose people are modelled heads
+in layers. The same way of working is now here (`tools/art/heads/`): MakeHuman's CC0 head, a set of face genes for each identity, seven
+ancestries, hair, beards and dress grown and cut in code, lit and drawn by Blender. No image model is used. Every name and age of the painted
+library has its picture, so `FaceCast` chooses as before and only the folder changes (`PortraitLibrary.Finished`, `img/faces/<finish>/`).
+
+- **Engraved**: a banknote's line, cut from the carved head and the living one together. The picture is the ink alone, so the paper takes the
+  house's colour. It reads at 44px, and it is the finish recommended.
+- **Carved**: the same head in marble, before a wall in the house's colour.
+- **Modelled**: the head as it is, brushed; nearest to First Citizen's.
+
+One set of genes is aged from nine to seventy-six, so a face keeps its nose for life, which five separate paintings could not promise. The
+painted faces stay the default until the owner chooses (VISUAL_SYSTEM.md 2.9). The event scenes, rooms and works are still painted by the
+model of `tools/art/scenes.py`.
+
 #### Who wears which face (2026-11-28)
 
 Review item 10 (docs/STEAM_REVIEW.md): with six faces for each ancestry and sex, the dice gave a first advisor or a

@@ -23,6 +23,8 @@ Praetoria's code and writing are the project's own. The browser client uses thes
   Leather026 ([ambientCG](https://ambientcg.com), CC0 1.0), made seamless at 512 pixels, high-passed and tinted for the game.
 - **Frames** (`src/Web/wwwroot/img/ui/`): the window, medium and small brass frames are drawn for the game (SVG); the wax seal,
   the arms, the standard, the laurel sprays (halves of Lorc's laurels, CC BY 3.0), globes and pips are drawn in SVG and CSS.
+- **The modelled faces** (`src/Web/wwwroot/img/faces/`): made by `tools/art/heads/` with Blender from
+  [MakeHuman](http://www.makehumancommunity.org/)'s head mesh, face targets, skins, eyes and brows (CC0). No image model.
 - **Portraits, event paintings, the pictures of buildings and the Office's rooms** (`src/Web/wwwroot/img/portraits/`,
   `src/Web/wwwroot/img/scenes/`, `src/Web/wwwroot/img/works/`, `src/Web/wwwroot/img/rooms/`): **AI-generated** for this project by
   `tools/art/portraits.py`, `tools/art/scenes.py`, `tools/art/works.py` and `tools/art/rooms.py` with the open-weight model
