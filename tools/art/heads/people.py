@@ -22,7 +22,7 @@ def skins(age,race,sex,tint):
     a,b,k=('young','middleage',min(1,max(0,(age-24)/22))) if age<44 else ('middleage','old',min(1,(age-44)/24))
     m=skin(S(a),tint,S(b),k); L=m.node_tree.links; i=m.node_tree.nodes['Principled BSDF'].inputs['Base Color']; h=m.node_tree.nodes.new('ShaderNodeHueSaturation')
     # the old skins are painted far too red: age takes the colour out of a face, not into it
-    old=max(0,min(1,(age-40)/30)); h.inputs['Saturation'].default_value=((1.08 if tint[0]>.98 else .98 if tint[0]>.8 else .90) if race=='caucasian' else 1.02 if race=='asian' else .88)-old*(.12 if race=='african' else .27 if tint[0]>.98 else .20 if tint[0]>.95 else .06); h.inputs['Hue'].default_value=.5+.008*old; h.inputs['Value'].default_value=(1+.02*old)*(1-.17*old if tint[0]<.75 else 1-.08*old if tint[0]<.91 and race!='asian' else 1)
+    old=max(0,min(1,(age-40)/30)); h.inputs['Saturation'].default_value=((1.08 if tint[0]>.98 else .98 if tint[0]>.8 else .90) if race=='caucasian' else 1.02 if race=='asian' else .88)-old*(.12 if race=='african' else .27 if race=='asian' or tint[0]>.98 else .20 if tint[0]>.95 else .06); h.inputs['Hue'].default_value=.5+.008*old; h.inputs['Value'].default_value=(1+.02*old)*(1-.17*old if tint[0]<.75 else 1-.08*old if tint[0]<.91 and race!='asian' else 1)
     L.new(i.links[0].from_socket,h.inputs['Color']); L.new(h.outputs[0],i); return m
 def jaw(m):
     """the underside of the chin: where the profile, followed down from the mouth, turns back toward the neck"""
