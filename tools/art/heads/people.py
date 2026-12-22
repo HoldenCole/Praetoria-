@@ -47,9 +47,6 @@ def strands(name,paths,rad,mt):
     _two(name,paths,rad,mt)
 _M=None
 import roman, gear; roman.strands=strands; gear.strands=strands
-def ringcollar(m,col,h=.0):
-    """an officer's gorget: a plain metal ring standing round the neck"""
-    b=m.chin; import bpy as B; B.ops.mesh.primitive_torus_add(major_radius=.86,minor_radius=.075,location=(0,m.ear[1]+.10,b[2]-.98+h),rotation=(-.28,0,0),major_segments=96); o=B.context.object; o.scale=(1.06,.98,1.5); M,bb,L=mat('ring'); bb.inputs['Base Color'].default_value=(*col,1); bb.inputs['Metallic'].default_value=1; bb.inputs['Roughness'].default_value=.34; o.data.materials.append(M); B.ops.object.shade_smooth()
 def spec(name,man):
     """everything about one identity that does not change with age"""
     r=np.random.default_rng(zlib.crc32(name.encode())); a=A[man['ancestry'].replace(' ','_').replace('-','_')]; sex=man['sex']; g,wt,mu,brow=genes(sex,int(r.integers(1000)),int(r.integers(9)))
@@ -66,11 +63,10 @@ def hair(m,s,age,sex,grey,thin=1):
     b=0 if age<40 else (.55 if age<65 else .95)*s['bald']
     return [lambda:crop(m,h,grey,b,.34,cu,n(28000)),lambda:crop(m,h,grey,b,.13,cu*.3,n(32000)),lambda:crop(m,h,grey,max(b,.12),.46,cu*.6,n(28000),-.9),lambda:crop(m,h,grey,b,.36,.06,n(30000),1.3),lambda:crop(m,h,grey,max(b,.04),.72,cu,n(27000),-.9)][c]()
 def dressed(m,s,age,sex):
-    """a coat for everyone; a mantle or a gorget on the grown"""
+    """a coat for everyone; a mantle on most of the grown"""
     col=[SLATE,INK,UMBER,MOSS,WINE,STEEL][s['coat']]; suit(m,col,[IVORY,(.30,.27,.22),IVORY,(.30,.27,.22),IVORY,INK][s['coat']]); w=s['wrap']
     if age<13: return
     if w in(0,1): drape(m,IVORY if w==0 else [WINE,STEEL,SLATE,IVORY,INK,UMBER][s['coat']],seed=s['coat']+2,edge=(col if w==0 else (.42,.36,.26)))
-    elif w==2 and sex=='male' and age>=18: ringcollar(m,(.42,.40,.37))
     elif w==3: cloak(m,[INK,UMBER,SLATE,STEEL,INK,WINE][s['coat']])
 def build(s,age,seed,size,samples):
     sex=s['sex']; g=dict(s['genes']); 
