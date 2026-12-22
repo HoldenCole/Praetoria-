@@ -302,7 +302,8 @@
 "adult",
 "older",
 "elder",
-"youth"
+"youth",
+"child"
 ],
 "ancestry": "northern",
 "sex": "female"
@@ -389,7 +390,8 @@
 "adult",
 "older",
 "elder",
-"youth"
+"youth",
+"child"
 ],
 "ancestry": "steppe",
 "sex": "female"
@@ -399,7 +401,8 @@
 "adult",
 "older",
 "elder",
-"youth"
+"youth",
+"child"
 ],
 "ancestry": "steppe",
 "sex": "female"
@@ -409,7 +412,8 @@
 "adult",
 "older",
 "elder",
-"youth"
+"youth",
+"child"
 ],
 "ancestry": "steppe",
 "sex": "female"
@@ -419,7 +423,8 @@
 "adult",
 "older",
 "elder",
-"youth"
+"youth",
+"child"
 ],
 "ancestry": "steppe",
 "sex": "female"
@@ -704,7 +709,8 @@
 "adult",
 "older",
 "elder",
-"youth"
+"youth",
+"child"
 ],
 "ancestry": "african",
 "sex": "male"
@@ -824,7 +830,8 @@
 "adult",
 "older",
 "elder",
-"youth"
+"youth",
+"child"
 ],
 "ancestry": "steppe",
 "sex": "male"
@@ -834,7 +841,8 @@
 "adult",
 "older",
 "elder",
-"youth"
+"youth",
+"child"
 ],
 "ancestry": "steppe",
 "sex": "male"
@@ -844,7 +852,8 @@
 "adult",
 "older",
 "elder",
-"youth"
+"youth",
+"child"
 ],
 "ancestry": "steppe",
 "sex": "male"
@@ -854,11 +863,12 @@
 "adult",
 "older",
 "elder",
-"youth"
+"youth",
+"child"
 ],
 "ancestry": "steppe",
 "sex": "male"
 }
 },
-"note": "AI-generated with an openly licensed model; see tools/art/portraits.py"
+"note": "Modelled heads, made in code; see tools/art/heads/README.md"
 }

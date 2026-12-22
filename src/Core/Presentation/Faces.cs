@@ -5,10 +5,9 @@ using Praetoria.Core.Systems;
 
 namespace Praetoria.Core.Presentation;
 
-/// <summary>The painted faces (docs/ART_DIRECTION.md, "Portraits"; src/Web/wwwroot/img/portraits/manifest.json, made by tools/art/portraits.py).
+/// <summary>The faces (docs/ART_DIRECTION.md, "Portraits"; src/Web/wwwroot/img/portraits/manifest.json, the pictures made by tools/art/heads).
 /// A face is one identity painted at up to five ages; each is of one sex and one ancestry, and the faces of a sex and an ancestry are a pool.
-/// A face lacks an age where it was never painted at it (the Steppe's children) or where its picture was taken out (the list is in
-/// tools/art/portraits.py). Read only: who wears which face is <see cref="FaceCast"/>.</summary>
+/// A face may lack an age (none of those shipped does): that age is lent by another of its pool. Read only: who wears which face is <see cref="FaceCast"/>.</summary>
 public sealed class FaceBook
 {
     /// <summary>The ages a face is painted at, youngest first.</summary>

@@ -14,8 +14,8 @@ namespace Praetoria.Web.Services;
 /// name), and the kinds set to Stop, kept as "stopAlerts"; each a list of Core's Alerts.Kinds, here joined by commas so that two settings
 /// alike are equal. A kind in neither is an Alert, the default. <see cref="HandBattles"/> is "Your battles" (docs/MILITARY.md, "A battle in
 /// three rounds"): on, the player's battles wait to be fought by hand in the battle window; off, the admirals fight them at once.
-/// <see cref="Metal"/> and <see cref="Faces"/> are the looks on trial (docs/VISUAL_SYSTEM.md 2.9): the metal of the frames and the finish of the faces.</summary>
-public sealed record ClientSettings(string Text, bool EnterEnds, bool NumberKeys, bool RailLabels = false, bool? RailLabelsChosen = null, bool Guided = true, string? Motion = null, string HideAlerts = "", string StopAlerts = "", bool HandBattles = true, string Metal = "gold", string Faces = "painted")
+/// <see cref="Metal"/> is the look on trial (docs/VISUAL_SYSTEM.md 2.9): the metal of the frames.</summary>
+public sealed record ClientSettings(string Text, bool EnterEnds, bool NumberKeys, bool RailLabels = false, bool? RailLabelsChosen = null, bool Guided = true, string? Motion = null, string HideAlerts = "", string StopAlerts = "", bool HandBattles = true, string Metal = "gold")
 {
     /// <summary>The kinds of alert set to Quiet: the chronicle only.</summary>
     public HashSet<string> HiddenAlerts => HideAlerts.Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
@@ -41,7 +41,7 @@ public sealed record ClientSettings(string Text, bool EnterEnds, bool NumberKeys
             string Kinds(string name) => r.TryGetProperty(name, out var ha) && ha.ValueKind == JsonValueKind.Array
                 ? string.Join(",", ha.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()!).Where(k => k.Length > 0 && !k.Contains(',')).Distinct().OrderBy(k => k, StringComparer.Ordinal)) : "";
             string One(string name, string[] of) => r.TryGetProperty(name, out var x) && x.ValueKind == JsonValueKind.String && of.Contains(x.GetString()) ? x.GetString()! : of[0];
-            return new ClientSettings(text, B("enterEnds"), B("numberKeys"), chosen ?? true, chosen, B("guided"), motion, Kinds("hideAlerts"), Kinds("stopAlerts"), B("handBattles"), One("metal", Metals), One("faces", PortraitLibrary.Finishes));
+            return new ClientSettings(text, B("enterEnds"), B("numberKeys"), chosen ?? true, chosen, B("guided"), motion, Kinds("hideAlerts"), Kinds("stopAlerts"), B("handBattles"), One("metal", Metals));
         }
         catch { return Default; }
     }

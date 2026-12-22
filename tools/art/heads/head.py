@@ -90,7 +90,7 @@ def cut(p,color=None,rough=.6):
     else: L.new(t.outputs[0],b.inputs['Base Color'])
     return m
 def eyes(hv,color='brown'):
-    v,uv,F,Fu=fit(D+'eyes/high-poly/high-poly.mhclo',hv); m,b,L=mat('eye'); t=img(m,D+f'eyes/materials/{color}_eye.png'); L.new(t.outputs[0],b.inputs['Base Color'])
+    v,uv,F,Fu=fit(D+'eyes/high-poly/high-poly.mhclo',hv); m,b,L=mat('eye'); t=img(m,D+f'eyes/materials/{color}_eye.png'); h=m.node_tree.nodes.new('ShaderNodeHueSaturation'); h.inputs['Hue'].default_value=.522 if 'brown' in color else .5; h.inputs['Saturation'].default_value=.72 if 'brown' in color else .85; h.inputs['Value'].default_value=1.25; L.new(t.outputs[0],h.inputs['Color']); L.new(h.outputs[0],b.inputs['Base Color'])
     b.inputs['Roughness'].default_value=.06; b.inputs['Coat Weight'].default_value=.6; b.inputs['Coat Roughness'].default_value=.02
     # the clear outer shell of the asset is dropped by its transparent texture
     L.new(t.outputs[1],b.inputs['Alpha']); return mesh('eyes',v,F,uv,Fu,m,1)
@@ -105,7 +105,7 @@ def stage(c,size,turn=22,bg=(.05,.035,.028)):
     s=bpy.context.scene; a=math.radians(turn); c=Vector(c)
     cam=bpy.data.cameras.new('c'); cam.lens=85; cam.sensor_fit='VERTICAL'; cam.sensor_height=24; o=bpy.data.objects.new('c',cam); d=size/(2*math.tan(cam.angle_y/2)); o.location=c+Vector((math.sin(a)*d,-math.cos(a)*d,size*.05)); o.rotation_euler=(c-o.location).to_track_quat('-Z','Y').to_euler(); bpy.context.collection.objects.link(o); s.camera=o
     k=size/4.2
-    light('key',c+Vector((-5,-7,5.5))*k,c,900*k*k,3*k,(1,.86,.7)); light('fill',c+Vector((8,-6,.5))*k,c,170*k*k,6*k,(.68,.8,1)); light('rim',c+Vector((5,6,5))*k,c,700*k*k,2.4*k,(1,.82,.62))
+    light('key',c+Vector((-5,-7,5.5))*k,c,1020*k*k,4*k,(1,.90,.79)); light('fill',c+Vector((8,-6,.5))*k,c,185*k*k,7*k,(.78,.86,1)); light('rim',c+Vector((5,6,5))*k,c,520*k*k,2.2*k,(1,.88,.74))
     # a painted wall behind him, lighter on the side the light falls
     w=bpy.data.worlds.new('w'); s.world=w; w.use_nodes=True; N=w.node_tree.nodes; L=w.node_tree.links; B=N['Background']; tc=N.new('ShaderNodeTexCoord'); g=N.new('ShaderNodeTexGradient'); g.gradient_type='SPHERICAL'; mp=N.new('ShaderNodeMapping'); mp.inputs['Location'].default_value=(-.62*1.1,-.55*1.1,0); mp.inputs['Scale'].default_value=(1.1,1.1,1)
     L.new(tc.outputs['Window'],mp.inputs[0]); L.new(mp.outputs[0],g.inputs[0]); nz=N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=5; nz.inputs['Detail'].default_value=8; L.new(tc.outputs['Window'],nz.inputs['Vector']); ad=N.new('ShaderNodeMath'); ad.operation='MULTIPLY_ADD'; L.new(nz.outputs[0],ad.inputs[0]); ad.inputs[1].default_value=.35; L.new(g.outputs[1],ad.inputs[2])

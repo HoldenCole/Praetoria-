@@ -37,7 +37,7 @@
     <!-- motion, last, so a part's pressed state wins over a window's own hover (docs/VISUAL_SYSTEM.md 2.8) -->
     <link href="css/look.css" rel="stylesheet" />
     <link href="css/motion.css" rel="stylesheet" />
-    <!-- the looks on trial: the metal and the faces, switched live (js/look.js) -->
+    <!-- the look on trial: the metal, switched live (js/look.js) -->
     <script src="js/look.js"></script>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 </head>
@@ -245,7 +245,7 @@
         const still = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)'); } catch { return null; } })();
         const motion = s => { document.documentElement.dataset.motion = s.motion === 'reduced' || (s.motion !== 'full' && still && still.matches) ? 'reduced' : 'full'; };
         const apply = (s) => { window.praetoriaScale.apply(s); motion(s); window.praetoriaLook.apply(s); };
-        { const s = window.praetoriaLook.asked(read()); try { if (/[?&](metal|faces)=/.test(location.search)) localStorage.setItem(KEY, JSON.stringify(s)); } catch {} apply(s); }
+        { const s = window.praetoriaLook.asked(read()); try { if (/[?&]metal=/.test(location.search)) localStorage.setItem(KEY, JSON.stringify(s)); } catch {} apply(s); }
         if (still && still.addEventListener) still.addEventListener('change', () => motion(read()));
         // a new size reaches the map's names and the tooltips as a resize would
         // what Options shows of the motion: whether it is reduced now, the system's own preference, and the player's choice (null: the system's)

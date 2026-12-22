@@ -2,7 +2,7 @@
 """Praetoria — a picture for everything that can be built in a solar system (docs/BUILDINGS.md).
 
 One small wide painting for each building, each great work, each track of infrastructure and each building of a system's own world,
-painted with the same openly licensed model as the portraits (tools/art/portraits.py has the set-up) and written where the web
+painted with the same openly licensed model as the scenes (tools/art/scenes.py has the set-up) and written where the web
 client reads them, with a list of what was painted:
 
     ./venv/bin/python tools/art/works.py paint <workdir>

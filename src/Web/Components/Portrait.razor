@@ -1,7 +1,6 @@
 @inject IJSRuntime JS
 @inject GameClient G
-@implements IDisposable
-@* A portrait plate (docs/VISUAL_SYSTEM.md 4.15): a backdrop tinted by the house colour, the painting, an inner vignette, a band in
+@* A portrait plate (docs/VISUAL_SYSTEM.md 4.15): a wall tinted by the house colour, the head, an inner vignette, a band in
    the house colour along the foot, and a frame by size: the window frame from 120px, the medium frame from 64px, the small frame
    below, a round face of 22px and under (a chip). The dead are greyscale with a black ribbon; a condition (an illness, a wound,
    prison) is a small ember badge at the top right; an empty post is a hatched well with the post's glyph (EmptyGlyph). Sizes are
@@ -22,7 +21,6 @@ else
     @if (Painted is { } url) { <img @key="url" class="lib" src="@url" data-bust="@SpecNow" alt="@Name" width="@Size" height="@(Height ?? Size)" loading="eager" decoding="async" onerror="this.onerror=null;this.removeAttribute('src');this.classList.remove('lib');window.praetoriaBust&&praetoriaBust.paint()" /> }
     else { <img @key="SpecNow" data-bust="@SpecNow" alt="@Name" width="@Size" height="@(Height ?? Size)" /> }
     @if (Size > 22) { <i class="pf-band"></i> }
-    @if (Size >= 40 && Painted != null && AgeMark(Age, Sex) is { } aged) { <i class="pf-age @aged" aria-hidden="true"></i><i class="pf-grey @aged" aria-hidden="true"></i> }
     @if (!Alive && Size > 22) { <i class="pf-ribbon"></i> }
     @if (Condition.Length > 0 && Size >= 40) { <i class="pf-cond" title="@ConditionTip"><Icon Name="@Condition" Tone="ember" Size="12" /></i> }
 </span>
@@ -33,13 +31,6 @@ else
     [Parameter] public string Name { get; set; } = "";
     [Parameter] public string Sex { get; set; } = "";
     [Parameter] public int Age { get; set; }
-    /// <summary>The years a painted face is worn past the age it was painted at (the persona loop, G-27: "Kessa's face at 45 is the face she
-    /// had at 26"): from 38 in the grown band (painted at about 32) and from 54 in the older (painted at about 54), grey comes in at the
-    /// sides of the brow and the colour goes out of the face a little (css/app.css, .pf-age and .pf-grey), until the next band's picture takes over.</summary>
-    public static string? AgeMark(int age, string sex) => FaceCast.Band(age, sex) switch
-    {
-        "adult" when age >= 42 => "a2", "adult" when age >= 38 => "a1", "older" when age >= 54 => "o1", _ => null,
-    };
     [Parameter] public bool Alive { get; set; } = true;
     [Parameter] public string Accent { get; set; } = "#888";
     [Parameter] public int Size { get; set; } = 48;
@@ -77,11 +68,8 @@ else
         var w = unborn ? null : g.World; var c = w?.Char(id); var cat = g.Content?.Ancestries;
         // a house's people are painted from its ancestry; someone married in keeps their own; a child takes after a parent (Lineage)
         string blood = ancestry ?? (c != null && cat != null ? Lineage.Of(w!, cat, c) : "");
-        return PortraitLibrary.Finished(FaceCast.Picture(w, cat, g.Portraits.Book, id, sex, age, blood, FaceCast.Chosen(look), c?.Alive ?? alive, avoid));
+        return FaceCast.Picture(w, cat, g.Portraits.Book, id, sex, age, blood, FaceCast.Chosen(look), c?.Alive ?? alive, avoid);
     }
-    protected override void OnInitialized() => PortraitLibrary.Refinished += Again;
-    private void Again() => InvokeAsync(StateHasChanged);
-    public void Dispose() => PortraitLibrary.Refinished -= Again;
     private bool CanOpen => Opens && G.World?.Char(Id) != null && G.ProfileId != Id;
     /// <summary>Whose profile the tooltip opens: "your" for the player, "his" or "her" by sex, "their" only when the sex is not known.</summary>
     private string Whose => G.World?.ProtagonistId == Id ? "your" : (G.World?.Char(Id) is { } who ? Pronoun.His(who) : Sex == "female" ? "her" : Sex == "male" ? "his" : "their");

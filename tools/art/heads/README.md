@@ -13,8 +13,6 @@ python3.13 -m venv kit/bv && kit/bv/bin/pip install bpy pillow      # Blender as
 MakeHuman releases the mesh, genes, skins and these assets under CC0 and claims nothing over pictures made from them.
 
 - `head.py`, `roman.py`, `gear.py`: the head, its age, hair, beards and cloth (first written for First Citizen, by the same owner)
-- `people.py OUT PART PARTS [name_age ...]`: one person from each name in `src/Web/wwwroot/img/portraits/manifest.json`, at each of
-  that face's ages, drawn twice: alive (`.flesh.png`) and carved (`.stone.png`). Run four at once; it skips what is made. About two
-  hours for all 385 on four cores.
-- `finish.py OUT ../../../src/Web/wwwroot/img/faces` (needs numpy, pillow, opencv-python-headless): the three finishes the game shows,
-  engraved, carved and modelled, in under two minutes.
+- `people.py OUT PART PARTS [name_age ...]`: one person from each name in `src/Web/wwwroot/img/portraits/manifest.json`, at each of that
+  face's ages, 760 pixels square and cut out. Run four at once; it skips what is made. About an hour and a half for all 395 on four cores.
+- `finish.py OUT ../../../src/Web/wwwroot/img/portraits` (needs numpy, pillow, opencv-python-headless): lays the brush on and packs them.

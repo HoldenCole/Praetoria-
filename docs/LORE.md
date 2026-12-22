@@ -46,7 +46,7 @@ of the Reach.
 
 This is the ancestry the game shows: the creator's face choice names a family by its ship ("Lodestar"), and the house's header
 names no ancestry at all (it read "House Castellan · Mediterranean", which made no sense a thousand years from anywhere). The ids
-stay as they are in the code and the painter's tags (`content/ancestries/ancestries.json`, `tools/art/portraits.py`).
+stay as they are in the code and the painter's tags (`content/ancestries/ancestries.json`, `tools/art/heads/people.py`).
 
 The ruins were already there when the Keel came in. See "The Clause of the Answer".
 

@@ -32,7 +32,7 @@
     {
         new("person", "The person", "stone-bust", Tip: "Name, sex, age, service, ambition, background, personality and aptitude"),
         new("mind", "Mind and body", "brain", Tip: "The six attributes, gifts of birth, and the skills with how far each can go"),
-        new("face", "The face", "stone-bust", Tip: "Every painted face, by the ancestry of your house, and that face across a life"),
+        new("face", "The face", "stone-bust", Tip: "Every face, by the ancestry of your house, and that face across a life"),
         new("house", "The house", "castle", Tip: "Family name, rank, legitimacy, culture, party, colour and treasury"),
         new("holdings", "What it holds", "ringed-planet", c.Worlds.Count > 0 ? c.Worlds.Count.ToString() : "", Tip: "Worlds on the map of the Reach, the fleet and ventures"),
         new("family", "The family", "family-tree", kin > 0 ? kin.ToString() : "", Tip: "Spouse, children, brothers and sisters, father and mother"),
@@ -290,7 +290,7 @@
         @if (G.Portraits != null)
         {
             var groups = content.Ancestries.OfTheReach.Select(a => (a, faces: G.Portraits.Faces(c.Sex, a.Id, age))).Where(x => x.faces.Count > 0).OrderBy(x => x.a.Id == c.Ancestry ? 0 : 1).ToList();
-            <Section Title="Your face" Count="@groups.Sum(x => x.faces.Count).ToString()" Info="Every face painted for your sex, by the ancestry of the house. Each is painted at five ages and grows old with you. A face from another ancestry makes it your house's.">
+            <Section Title="Your face" Count="@groups.Sum(x => x.faces.Count).ToString()" Info="Every face for your sex, by the ancestry of the house. Each has up to five ages and grows old with you. A face from another ancestry makes it your house's.">
                 <Right><span>@(c.Ancestry.Length == 0 ? "left to the dice" : c.Face.Portrait < 0 ? content.Ancestries.Name(c.Ancestry) + " · a face by the dice" : content.Ancestries.Name(c.Ancestry) + " · face " + (c.Face.Portrait + 1))</span></Right>
                 <ChildContent>
                 <div class="face-pick">

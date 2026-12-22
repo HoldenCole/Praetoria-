@@ -95,7 +95,6 @@ played in it; the page reads them before the game starts, so the title is alread
 | Number keys open windows | On by default. Each window has its own key, the same in every game whatever the role puts first on the rail: 1 You, 2 Dynasty, 3 House, 4 Worlds, 5 Military, 6 Exchange, 7 Senate, 8 Laws, 9 Houses, 0 Chronicle, - Office (`Presentation/ShellKeys.cs`), shown beside each window on the rail; the same key again closes the window. See "The map's keys and search". |
 | Show rail labels | On, each socket of the rail carries its window's name under it (the name shows beside a socket on hover either way). They are on until the player turns them off, and Options says "On until you turn them off" while nothing is chosen; with them off, each socket's hover label names this setting. Kept as `railLabels` once chosen (`ClientSettings.RailLabelsChosen`). |
 | Guidance | Guided (the default) or Sandbox. Guided, the map shows the player's aim under the top bar; Sandbox leaves the map to the player and shows only the warning before ruin, while there is one. Also chosen on the new-saga screen and by the aim's own close. Kept as `guided` (`ClientSettings.Guided`, `GameClient.Guided`; docs/GOALS.md, "Guided or sandbox"). |
-| Faces | Painted, Engraved, Carved or Modelled: how the people are drawn (docs/ART_DIRECTION.md, "The modelled heads"). On trial. Kept as `faces`. |
 | Frames and trim | Gold, Steel, or Iron and red (docs/VISUAL_SYSTEM.md 2.9). On trial. Kept as `metal`; `js/look.js` recolours the sheets. |
 | Motion | Full or Reduced (docs/VISUAL_SYSTEM.md 2.8). Full: the buttons lift a little under the pointer and go down when held. Reduced: they neither lift nor move, and change at once (a button held down still shows it). Until the player chooses, the game does as the system asks (`prefers-reduced-motion`), and Options says "As your system asks". Kept as `motion` ("full" or "reduced"; `ClientSettings.Motion`); the page sets `<html data-motion>` from it before the game starts (`praetoriaSettings` in `index.html`, which also gives Options the state with `praetoriaSettings.motion`), and `css/motion.css` reads it. |
 | The year in brief | Every year, or only when asked (the same choice the card itself offers). |
@@ -893,8 +892,8 @@ What the five playtesters found wrong with the layout, and what stands now.
   fleet card is open at a time; a folded card shows its readiness and supply. The family tree joins every couple by the wed line. A
   venture's private bids sit under one "Sell to a house" plate. An answered report's kicker says "Answered". Creation's chip shows the
   difficulty chosen, and a second click on a chosen ambition or background does nothing. The seed is shown in full.
-- **Ageing.** A face worn past the age it was painted at greys at the sides of the brow from 38 and from 54 (`Portrait.AgeMark`), until the next
-  band's picture takes over.
+- **Ageing.** Each of a face's five ages has its own picture (docs/ART_DIRECTION.md, "The modelled heads"); nothing is laid over it for the
+  years between.
 
 ### The persona loop, round 2: the interface and the look
 

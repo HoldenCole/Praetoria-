@@ -12,7 +12,7 @@ floor as portrait plates, and the year's letters, which lie on its desk; where t
     ./venv/bin/python tools/art/rooms.py lay lay.png                      # the lay-ins alone: lay_<room>.png, its lines and its depth
     ./venv/bin/python tools/art/rooms.py sharp <workdir>                  # how sharp each final is where the Office shows it
 
-Painted with the same openly licensed model as the portraits (tools/art/portraits.py has the set-up), held to a plan by two
+Painted with the same openly licensed model as the scenes (tools/art/scenes.py has the set-up), held to a plan by two
 ControlNets of the same family and licence (lllyasviel/control_v11p_sd15_mlsd and control_v11f1p_sd15_depth, CreativeML OpenRAIL-M;
 `--cache` is where they are kept, about 1.4 GB in fp16). Left to itself the model puts a window onto space where it likes, or
 nowhere, and a desk anywhere; so each room is laid in where PLAN says three ways at once (`Lay`): as colour (the back wall, the

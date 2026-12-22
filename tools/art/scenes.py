@@ -1,14 +1,22 @@
 #!/usr/bin/env python3
 """Praetoria — the paintings an event opens on (docs/ART_DIRECTION.md, "The event window").
 
-A dozen or so wide scenes, one per kind of occasion, painted with the same openly licensed model as the portraits
-(tools/art/portraits.py has the set-up) and written where the web client reads them:
+A dozen or so wide scenes, one per kind of occasion, painted with an openly licensed diffusion model
+and written where the web client reads them:
 
     ./venv/bin/python tools/art/scenes.py <workdir> src/Web/wwwroot/img/scenes [name ...]
 
 Names after the two folders paint and pack only those scenes (the variants of the year's moments were added so, docs/EVENTS.md,
 "Paintings for the moments"). Low in contrast and dark toward the bottom on purpose: a title and a face sit over them. Resumable. AI-generated, which a store
 page must say.
+
+The set-up, shared by scenes.py, works.py and rooms.py:
+
+    python3 -m venv venv && ./venv/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu
+    ./venv/bin/pip install diffusers transformers accelerate safetensors pillow
+
+The model is Lykon/dreamshaper-8-lcm (Stable Diffusion 1.5 family, CreativeML OpenRAIL-M: output may be used commercially). It runs on a
+CPU at about a minute a picture. The faces are not made this way: they are modelled (tools/art/heads/).
 """
 import os, sys, time
 STYLE = "wide establishing shot, painterly digital oil painting, cinematic, moody low-key lighting, muted colours, Roman imperial science fiction, no people in foreground"

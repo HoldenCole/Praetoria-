@@ -55,8 +55,8 @@
   transition: transform .15s ease-out; }
 .fr-plate-pic { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 5; --chamfer: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
   transition: filter .15s; filter: drop-shadow(0 6px 10px rgba(0,0,0,.7)); }
-.fr-plate-bg { position: absolute; inset: 0; clip-path: var(--chamfer); background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--house) 30%, #101318), #05070b 80%); }
-.fr-plate-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; clip-path: var(--chamfer); filter: contrast(1.04) saturate(.92) sepia(.06) brightness(.96); transition: filter .15s; }
+.fr-plate-bg { position: absolute; inset: 0; clip-path: var(--chamfer); background: radial-gradient(circle at 32% 26%, color-mix(in srgb, var(--house) 40%, #4a525e), color-mix(in srgb, var(--house) 20%, #12161c) 92%); }
+.fr-plate-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 0; clip-path: var(--chamfer); transition: filter .15s; }
 .fr-plate-pic::before { content: ""; position: absolute; inset: 0; z-index: 1; clip-path: var(--chamfer); background: linear-gradient(180deg, rgba(5,7,11,0) 48%, rgba(5,7,11,.55) 70%, rgba(5,7,11,.92) 100%); box-shadow: inset 0 0 18px rgba(0,0,0,.7); }
 .fr-plate-pic::after { content: ""; position: absolute; inset: 0; z-index: 3; border: 16px solid transparent; border-image: url(../../img/ui/frame-md.svg) 16 / 16px stretch; pointer-events: none; }
 .fr-plate-pic.own .fr-plate-bg { background: radial-gradient(circle at 50% 35%, #1a1f2b, #06080c 80%); }
@@ -75,7 +75,7 @@
 .fr-hard.good { color: var(--good); } .fr-hard.warn { color: var(--warn); }
 .fr-plate:hover, .fr-plate:focus-visible { transform: translateY(-3px); outline: 0; }
 .fr-plate:hover .fr-plate-pic, .fr-plate:focus-visible .fr-plate-pic { filter: drop-shadow(0 8px 14px rgba(0,0,0,.75)) drop-shadow(0 0 1px var(--brass)); }
-.fr-plate:hover .fr-plate-pic img { filter: contrast(1.06) saturate(1) sepia(.04) brightness(1.06); }
+.fr-plate:hover .fr-plate-pic img { filter: brightness(1.07); }
 .fr-plate.selected .fr-plate-pic { filter: drop-shadow(0 6px 10px rgba(0,0,0,.7)) drop-shadow(0 0 1.5px var(--brass-hi)) drop-shadow(0 0 10px rgba(246,226,160,.4)); }
 .fr-plate.selected .sc-name { color: var(--brass-hi); }
 
@@ -250,13 +250,13 @@
 .face-pick .face { position: relative; width: 5.0667rem; height: 6.2667rem; padding: 0; border: 0; overflow: hidden; cursor: pointer; background: #0b0e14;
   clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px); }
 .face-pick .face::after { content: ""; position: absolute; inset: 0; border: 16px solid transparent; border-image: url(../../img/ui/frame-md.svg) 16 / 16px stretch; pointer-events: none; }
-.face-pick .face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; filter: contrast(1.04) saturate(.9) sepia(.06) brightness(.9); transition: filter .12s; }
-.face-pick .face:hover img { filter: contrast(1.06) saturate(1) brightness(1.05); }
+.face-pick .face img { width: 100%; height: 100%; object-fit: cover; object-position: 42% 0; display: block; filter: brightness(.92); transition: filter .12s; }
+.face-pick .face:hover img { filter: brightness(1.05); }
 .face-pick .face.on { filter: drop-shadow(0 0 1.5px var(--brass-hi)) drop-shadow(0 0 8px rgba(246,226,160,.45)); }
-.face-pick .face.on img { filter: contrast(1.06) saturate(1) brightness(1.06); }
+.face-pick .face.on img { filter: brightness(1.06); }
 .face-life { display: flex; flex-wrap: wrap; gap: .8rem; padding: .8rem 1.6rem 0 1.8667rem; }
 .face-life figure { margin: 0; width: 7.4667rem; text-align: center; }
-.face-life img { width: 7.4667rem; height: 9.3333rem; object-fit: cover; object-position: 50% 20%; display: block; box-shadow: 0 0 0 1px #000, 0 0 0 2px rgba(165,129,58,.6), 0 4px 8px rgba(0,0,0,.6);
+.face-life img { width: 7.4667rem; height: 9.3333rem; object-fit: cover; object-position: 42% 0; background: radial-gradient(circle at 32% 26%, #59616c, #1a1f27 92%); display: block; box-shadow: 0 0 0 1px #000, 0 0 0 2px rgba(165,129,58,.6), 0 4px 8px rgba(0,0,0,.6);
   clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px); filter: contrast(1.04) saturate(.92) sepia(.06); }
 .face-life figcaption { margin-top: .4rem; font: 600 .8rem/1.2 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-dim); }
 .fr-win .swatch { width: 1.8667rem; height: 1.8667rem; padding: 0; border: 1px solid #000; border-radius: 2px; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -2px 0 rgba(0,0,0,.25), 0 1px 2px #000; }
@@ -530,7 +530,7 @@
 .face-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: .9333rem .8rem; }
 .face-pick .face, .face-pick .chip.dice { width: auto; height: auto; display: flex; flex-direction: column; align-items: center; gap: .4rem; padding: 0; background: none; overflow: visible; }
 .face-pick .face::after { content: none; }
-.face-pick .face-img { position: relative; display: block; width: 6.4rem; height: 8rem; overflow: hidden; background: #0b0e14; box-shadow: 0 4px 10px rgba(0,0,0,.6); }
+.face-pick .face-img { position: relative; display: block; width: 6.4rem; height: 8rem; overflow: hidden; background: radial-gradient(circle at 32% 26%, #59616c, #1a1f27 92%); box-shadow: 0 4px 10px rgba(0,0,0,.6); }
 .face-pick .face-img::after { content: ""; position: absolute; inset: 0; border: 16px solid transparent; border-image: url(../../img/ui/frame-md.svg) 16 / 16px stretch; pointer-events: none; }
 .face-pick .face-nm { position: static; display: block; max-width: 7.4667rem; padding: 0; background: none; font: 600 .8667rem/1.2 var(--f-ui); color: var(--ink-dim); text-align: center; white-space: normal; text-shadow: none; }
 .face-pick .face.on .face-nm { color: var(--brass-hi); } .face-pick .face.on .face-img { box-shadow: 0 0 0 2px var(--brass-hi), 0 0 12px rgba(246,226,160,.4); }

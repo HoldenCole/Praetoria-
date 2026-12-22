@@ -586,8 +586,10 @@ details.orders { margin-top: .3rem; border-top: 1px dotted var(--line); padding-
 .game .btn.primary { background: linear-gradient(180deg, #ecc96f, #a8822f 60%, #8a6a24); color: #1a1407; border-color: #2a1f08; box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 0 rgba(0,0,0,.25), 0 0 0 1px #000; }
 .game .kv { border-bottom: 1px solid rgba(255,255,255,.05); padding: .28rem 0; }
 /* the outliner floats on the map */
-/* painted portraits: the bust at size, the face when small */
-.portrait img.lib { object-fit: cover; object-position: 50% 22%; } .portrait.close img.lib { transform: scale(1.5); transform-origin: 50% 26%; }
+/* the portraits: the bust at size, the face when small */
+/* a modelled head stands a little left of the middle, cut out, before a wall in the house's colour that is lit from the same side */
+.portrait:not(.pf-empty):has(img.lib) { background: radial-gradient(circle at 30% 24%, color-mix(in srgb, var(--ring, #d4a23e) 40%, #4a525e), color-mix(in srgb, var(--ring, #d4a23e) 20%, #12161c) 92%); }
+.portrait:not(.dead) img.lib { filter: none; } .portrait img.lib { object-fit: cover; object-position: 40% 0; } .portrait.close img.lib { transform: scale(1.32); transform-origin: 22% 4%; }
 /* the plate takes the pointer, never its picture: a face drawn close is larger than its frame, and Chromium let it take the clicks meant
    for what lies beside the plate (the rail's first socket under the ruler, a kin's name under a neighbour's face) */
 .portrait img { pointer-events: none; }
@@ -1696,14 +1698,3 @@ button.toast { cursor: pointer; } button.toast:hover { filter: brightness(1.08);
 /* G-24: the question asked before something is done stands over the window it came from (js/shell.js notes the window's span as it is
    pressed, --ask-l and --ask-r), centred in that span and in the height of the page; with nothing noted it stands in the middle */
 .confirm-veil { justify-content: center; align-content: center; padding-left: var(--ask-l, 0px); padding-right: max(0px, calc(100vw - var(--ask-r, 100vw))); }
-/* G-27: a painted face worn past the age it was painted at (Portrait.razor, AgeMark): grey at the sides of the brow (a light, colourless wash
-   over where the hair meets the brow on either side) and the colour drawn a little out of the face, more from 42 than from 38 */
-.portrait:has(.pf-age) { isolation: isolate; }
-.portrait .pf-age, .portrait .pf-grey { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.portrait .pf-age { mix-blend-mode: saturation; background: radial-gradient(ellipse 24% 17% at 27% 25%, #808080, transparent 72%), radial-gradient(ellipse 24% 17% at 73% 25%, #808080, transparent 72%); opacity: .55; }
-.portrait .pf-grey { mix-blend-mode: screen; background: radial-gradient(ellipse 21% 14% at 27% 24%, rgba(205,205,210,.16), transparent 70%), radial-gradient(ellipse 21% 14% at 73% 24%, rgba(205,205,210,.16), transparent 70%); }
-.portrait .pf-age.a2, .portrait .pf-age.o1 { opacity: .8; }
-.portrait .pf-grey.a2 { background: radial-gradient(ellipse 22% 15% at 27% 24%, rgba(205,205,210,.22), transparent 70%), radial-gradient(ellipse 22% 15% at 73% 24%, rgba(205,205,210,.22), transparent 70%); }
-.portrait .pf-grey.o1 { background: radial-gradient(ellipse 30% 18% at 50% 14%, rgba(205,205,210,.14), transparent 72%), radial-gradient(ellipse 22% 15% at 27% 24%, rgba(205,205,210,.2), transparent 70%), radial-gradient(ellipse 22% 15% at 73% 24%, rgba(205,205,210,.2), transparent 70%); }
-.portrait:has(.pf-age.a1) img.lib { filter: contrast(1.05) saturate(.86) sepia(.06); }
-.portrait:has(.pf-age.a2) img.lib, .portrait:has(.pf-age.o1) img.lib { filter: contrast(1.06) saturate(.8) sepia(.07); }

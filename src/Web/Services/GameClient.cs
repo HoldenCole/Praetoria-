@@ -196,7 +196,7 @@ public sealed class GameClient
 
     /// <summary>The person whose profile is open over the screen, if any: any portrait opens it (docs/ART_DIRECTION.md).</summary>
     public string? ProfileId { get; private set; }
-    /// <summary>The painted portraits, if the build ships any (tools/art/portraits.py).</summary>
+    /// <summary>The portraits, if the build ships any (tools/art/heads).</summary>
     public PortraitLibrary? Portraits { get; private set; }
     /// <summary>The things that have a painting (docs/BUILDINGS.md, tools/art/works.py): the ids of buildings, great works and tracks of
     /// infrastructure with a picture in img/works. Empty when none was painted; a thing without one is shown without.</summary>

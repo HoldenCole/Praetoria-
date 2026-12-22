@@ -1,5 +1,5 @@
-// The looks on trial (docs/VISUAL_SYSTEM.md 2.9): the interface's metal, and the finish of the faces, each switched live so two can be
-// compared on one screen. Options has both; the address opens on one (?metal=steel&faces=engraved), and ?ab adds a small bar that flips them.
+// The looks on trial (docs/VISUAL_SYSTEM.md 2.9): the interface's metal, switched live so two can be
+// compared on one screen. Options has it; the address opens on one (?metal=steel), and ?ab adds a small bar that flips them.
 // A metal is a rule for every gold in the sheets, the frames and the icons: trim goes neutral, and --brass-hi (what is selected, next or
 // yours) keeps a colour. Golds that say something (money, a warning, your worlds on the map) are left alone. When one is chosen for good its
 // colours go into the sheets and this file goes.
@@ -11,7 +11,6 @@
     // iron and bone; one red for what is chosen, next or yours
     iron: { tint: [1.035, 1, .93], gain: .84, hi: '#f0795b', ink: '#cfc6b4', plain: true, main: [1.30, .46, .32] },
   };
-  const FACES = ['painted', 'engraved', 'carved', 'modelled'];
   const KEEP = new Set(['e3a64a', 'e0b457', 'e9b949', 'f0c661', 'd4a23e', 'e3d3a4']);
   const root = document.documentElement, sheets = [], text = new Map();
   let now = 'gold';
@@ -49,18 +48,17 @@
     for (const stop of document.querySelectorAll('svg.sprite linearGradient stop')) { const was = stop.dataset.was || (stop.dataset.was = stop.getAttribute('stop-color')); stop.setAttribute('stop-color', m ? colours(was, m) : was); }
     root.dataset.metal = name; bar();
   }
-  function faces(name) { root.dataset.faces = FACES.includes(name) ? name : 'painted'; bar(); }
-  const apply = s => { metal(s.metal in METALS ? s.metal : 'gold'); faces(s.faces); };
+  const apply = s => { metal(s.metal in METALS ? s.metal : 'gold'); };
   // the bar for comparing, on ?ab: every choice is one press, and the screen under it stays as it is
-  const LABEL = { gold: 'Gold', steel: 'Steel', iron: 'Iron and red', painted: 'Painted', engraved: 'Engraved', carved: 'Carved', modelled: 'Modelled' };
+  const LABEL = { gold: 'Gold', steel: 'Steel', iron: 'Iron and red' };
   function bar() {
     if (!/[?&]ab\b/.test(location.search) || !document.body) return;
     let b = document.getElementById('look-bar'); if (!b) { b = document.createElement('div'); b.id = 'look-bar'; document.body.append(b); b.addEventListener('click', e => { const t = e.target.closest('button'); if (t) { e.stopPropagation(); window.praetoriaSettings.set(t.dataset.k, t.dataset.v); if (window.praetoriaLook.changed) window.praetoriaLook.changed(); t.blur(); } }); }
     const row = (k, head, all, at) => `<span>${head}</span>` + all.map(v => `<button data-k="${k}" data-v="${v}" class="${v === at ? 'on' : ''}">${LABEL[v]}</button>`).join('');
-    b.innerHTML = '<div>' + row('faces', 'Faces', FACES, root.dataset.faces || 'painted') + '</div><div>' + row('metal', 'Metal', Object.keys(METALS), now) + '</div>';
+    b.innerHTML = '<div>' + row('metal', 'Metal', Object.keys(METALS), now) + '</div>';
   }
   addEventListener('DOMContentLoaded', bar);
   // what the address asks for is kept as if it were chosen in Options
-  const asked = s => { const q = new URLSearchParams(location.search), out = {}; if (q.get('metal') in METALS) out.metal = q.get('metal'); if (FACES.includes(q.get('faces'))) out.faces = q.get('faces'); return Object.assign(s, out); };
+  const asked = s => { const q = new URLSearchParams(location.search), out = {}; if (q.get('metal') in METALS) out.metal = q.get('metal'); return Object.assign(s, out); };
   window.praetoriaLook = { apply, asked, changed: null };
 })();

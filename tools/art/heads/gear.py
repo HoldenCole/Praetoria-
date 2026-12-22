@@ -31,18 +31,28 @@ def genes(sex,line,k):
         g[n if w>=0 else m]=min(1,g.get(n if w>=0 else m,0)+abs(w))
     return g,min(wt,.7),mu*.45,SLIM[i]
 WOMAN={'chin/chin-width-decr':.45,'chin/chin-bones-decr':.4,'chin/chin-height-decr':.2,'nose/nose-scale-vert-decr':.25,'nose/nose-volume-decr':.25,'nose/nose-width2-decr':.2,'mouth/mouth-upperlip-volume-incr':.3,'mouth/mouth-lowerlip-volume-incr':.35,
-**{f'eyes/{s}-eye-scale-incr':.4 for s in 'lr'},**{f'eyes/{s}-eye-height2-incr':.25 for s in 'lr'},**{f'cheek/{s}-cheek-bones-incr':.25 for s in 'lr'},'eyebrows/eyebrows-trans-up':.2,'neck/neck-scale-horiz-decr':.3}
+**{f'eyes/{s}-eye-scale-incr':.4 for s in 'lr'},**{f'eyes/{s}-eye-height2-incr':.25 for s in 'lr'},**{f'cheek/{s}-cheek-bones-incr':.25 for s in 'lr'},'eyebrows/eyebrows-trans-up':.2,'neck/neck-scale-horiz-decr':.3,'head/head-scale-horiz-decr':.3,'head/head-oval':.35,'mouth/mouth-angles-up':.3,**{f'cheek/{s}-cheek-volume-decr':.2 for s in 'lr'}}
 SLIM=[1,5,8,10,12,5,10,1,8,10,12]
 WHITE=(.76,.72,.64); GOLD=(.62,.40,.09)
 def loose(m,col,grey,n=26000):
     """a girl's hair, parted and falling behind the shoulders"""
-    p,nn=m.roots(n,lambda p:(lambda a,y:y>line(a,0)-.02)(*m.uvw(p)),EARS); sg=np.where(p[:,0]>=0,1,-1.); k=16; q=p.copy(); nr=nn; out=[p-nn*.02]; lay=m.r.random(len(p)); L=(1.7+.5*m.r.random(len(p)))/k; ph=m.r.normal(0,.4,len(p)); cl=m.r.integers(0,len(p),len(p)//45); fr=np.array([np.argmin(((p[cl]-x)**2).sum(1)) for x in p])
+    p,nn=m.roots(n,lambda p:(lambda a,y:y>line(a,0)-.02-.11*np.exp(-(a/.75)**2))(*m.uvw(p)),EARS); sg=np.where(p[:,0]+m.r.normal(0,.03,len(p))>=0,1,-1.); k=16; q=p.copy(); nr=nn; out=[p-nn*.02]; lay=m.r.random(len(p)); L=(1.7+.5*m.r.random(len(p)))/k; ph=m.r.normal(0,.4,len(p)); cl=m.r.integers(0,len(p),len(p)//45); fr=np.array([np.argmin(((p[cl]-x)**2).sum(1)) for x in p])
     for i in range(1,k+1):
-        t=i/k; front=np.clip((m.ear[1]+.2-q[:,1])/1.0,0,1); d=np.stack([sg*(1-t)*1.2*(np.abs(q[:,0])<.85),front*1.3+.12,np.full(len(q),-.5-1.5*t)],1); d=tang(d,nr)*(1-t*.6)+d*t*.6; d[:,0]+=.22*np.sin(t*11+ph+fr*.7); d/=np.linalg.norm(d,axis=1)[:,None]; q=q+d*L[:,None]; q=q+(q[cl][fr]-q)*.12; q,nr=m.near(q,(.04+.13*lay)*min(1,.4+t*3)); out.append(q)
+        t=i/k; front=np.clip((m.ear[1]+.2-q[:,1])/1.0,0,1); d=np.stack([sg*(1-t)*1.2*(np.abs(q[:,0])<.85)*np.clip(.25+np.abs(q[:,0])/.3,0,1),front*1.3+.12,np.full(len(q),-.5-1.5*t)],1); d=tang(d,nr)*(1-t*.6)+d*t*.6; d[:,0]+=.22*np.sin(t*11+ph+fr*.7); d/=np.linalg.norm(d,axis=1)[:,None]; q=q+d*L[:,None]; q=q+(q[cl][fr]-q)*.12; q,nr=m.near(q,(.04+.13*lay)*min(1,.4+t*3)); out.append(q)
     two('hair',np.stack(out,1),.0042,col,grey,m.r)
+def plaits(m,col,grey,sides=(-1,1),long=1.75,n=1500):
+    """a plait over each shoulder (or one): three strands crossing, bound at the end"""
+    k=44; t=np.linspace(0,1,k); r=m.r
+    for sd in sides:
+        a=np.array([sd*.86,m.ear[1]+.42,m.eye[2]-.55]); b=np.array([sd*.80,m.ear[1]-.62,m.eye[2]-.55-long]); c=a+(b-a)*t[:,None]; c[:,0]+=sd*.16*np.sin(t*np.pi); c,_=m.near(c,np.full(k,.27))
+        for i in range(2,k-2): c[i]=c[i-2:i+3].mean(0)
+        w=t*15; th=(.085*(1-.45*t)); P_=[]
+        for s in range(3):
+            f=w+s*2*np.pi/3; o=np.stack([.085*np.sin(f)*(1-.4*t),.05*np.sin(2*f),np.zeros(k)],1); g=r.normal(0,1,(n,1,3)); g/=np.linalg.norm(g,axis=2,keepdims=True); P_.append(c[None]+o[None]+g*th[None,:,None]*np.sqrt(r.random((n,1,1))))
+        two('plait',np.concatenate(P_),.0045,col,grey,r)
 def drape(m,col,seed=2,edge=None):
     b=m.chin; ny=m.ear[1]+.12; lim=lambda x: b[2]-1.75+x*1.15; k=lambda p: p[2]<lim(p[0]) and math.hypot(p[0]/.86,(p[1]-ny)/.86)>1 and p[2]<b[2]-.4 and p[2]>m.top-6
     cloth('drape',m,k,.2,folds((.68,.1,-.72),6.2,.11,seed),col,sub=4,band=(lambda v:(v[:,2]-lim(v[:,0])+.24)/.025,edge) if edge else None)
 def cloak(m,col):
     b=m.chin; ny=m.ear[1]+.12; k=lambda p: math.hypot(p[0]/.9,(p[1]-ny)/.9)>1 and p[2]<b[2]-.4 and p[2]>m.top-6 and not(p[1]<ny+.1 and p[0]<.55 and p[2]<b[2]-.45+(p[0]-.0)*.2 and p[0]>-1.25)
-    cloth('cloak',m,k,.22,folds((.9,.1,.3),5.4,.13,5),col,sub=4); import bpy as B; B.ops.mesh.primitive_uv_sphere_add(radius=.17,location=(-1.05,m.ear[1]-.42,b[2]-.62)); o=B.context.object; o.scale=(1,.4,1); M,bb,L=mat('pin'); bb.inputs['Base Color'].default_value=(*GOLD,1); bb.inputs['Metallic'].default_value=1; bb.inputs['Roughness'].default_value=.3; o.data.materials.append(M)
+    cloth('cloak',m,k,.22,folds((.9,.1,.3),5.4,.13,5),col,sub=4); import bpy as B; B.ops.mesh.primitive_uv_sphere_add(radius=.12,location=(-1.05,m.ear[1]-.42,b[2]-.62)); o=B.context.object; o.scale=(1,.4,1); M,bb,L=mat('pin'); bb.inputs['Base Color'].default_value=(*GOLD,1); bb.inputs['Metallic'].default_value=1; bb.inputs['Roughness'].default_value=.3; o.data.materials.append(M)

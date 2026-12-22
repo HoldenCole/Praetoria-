@@ -210,10 +210,9 @@ gone. Star Dynasties is a second: reviewers found its simple portraits made peop
 > **Replaced (2026-11-27).** A portrait is now one plate at every size (VISUAL_SYSTEM.md 4.15, `Portrait.razor`): a backdrop tinted by the house colour, the painting, a vignette, a house band at the foot and a brass frame by size; no circles and no thin coloured rings. The code-drawn busts go with the Office (section 9). The text below is kept as the history of the look; where it and
 > [VISUAL_SYSTEM.md](VISUAL_SYSTEM.md) disagree, VISUAL_SYSTEM.md holds.
 
-Portraits are painted, not drawn by code. `tools/art/portraits.py` runs an openly licensed diffusion model
-(Lykon/dreamshaper-8-lcm, of the Stable Diffusion 1.5 family; CreativeML OpenRAIL-M, whose output may be used
-commercially) and writes `src/Web/wwwroot/img/portraits/` with a manifest. It needs no account and no key, and runs
-on a CPU at about half a minute a picture.
+> **The painted faces are gone (2026-12-22).** The owner did not like the AI-made faces, compared four looks and chose the modelled one ("Def
+> modeled"). The pictures are now made by `tools/art/heads/`, as "The modelled heads" below says. The names, sexes, ancestries and ages are
+> the ones the painted library had, so everything here about who wears which face holds; what is said of a painting's faults is history.
 
 - A person is one **identity** — a face, a colouring, a way of dressing — painted at **five ages** from the same
   seed: child, youth, adult, older, elder. The game gives each character an identity by a hash of their id, among
@@ -231,11 +230,10 @@ on a CPU at about half a minute a picture.
   with a parent on record takes after the father or the mother, by the dice of their own id; someone with none
   takes the ancestry of the house they were born to, so **whoever marries in keeps their own face** and the
   children of a mixed marriage take after one side or the other. Nothing is stored but a house's own choice.
-- **The library** is 79 faces and 385 pictures (8 MB): six men and six women of each ancestry of the Reach (five
+- **The library** is 79 faces and 385 pictures: six men and six women of each ancestry of the Reach (five
   Northern women), four and four of the Steppe, each at every age it was painted at (the Steppe has no children
   painted, and two faces lost their child's picture to the audit below). A face whose first throw came out wrong (a
-  gilt picture frame painted into the picture is the usual fault) is thrown again from another seed, and the list of
-  those is in `tools/art/portraits.py`, beside the list of pictures the audit took out (`OUT`).
+  gilt picture frame painted into the picture was the usual fault) was thrown again from another seed.
 - **Ageing.** A face is painted five times from one seed: as a child of about nine, at seventeen, grown (35), in
   middle age (55) and in old age (78). The game shows the one for the person's age (`FaceCast.Band`): none under 3;
   the child from 3 to 12; youth to 17 for a woman and to 19 for a man; grown to 45; middle age to 61; old age after.
@@ -249,7 +247,7 @@ on a CPU at about half a minute a picture.
   `FaceCast.Band`, the same on every card); the paintings were not: asked for "a 55 year old middle-aged woman", the model painted
   women of about thirty, so a woman went from thirty to white-haired at 62. A woman's middle age is now painted from her own old age,
   image to image at half strength ("a 56 year old woman, middle-aged, grey-streaked hair, a few lines at the eyes";
-  `tools/art/portraits.py age`): the face, the dress and the brooch hold, the hair is grey-streaked, and she looks fifty-five. The first
+  the painter's `age` command): the face, the dress and the brooch hold, the hair is grey-streaked, and she looks fifty-five. The first
   pictures are kept beside them in the work directory (`<name>_older.first.png`). All thirty-nine women's faces were painted so; the
   men's middle age was right and is kept.
 - **An infant** (under three) has no painted face: the youngest painted is a child of about nine, and no picture is
@@ -280,19 +278,22 @@ about 4,000 SVG icons, needs a credits screen), Kenney's CC0 frame kits, ambient
 
 #### The modelled heads (2026-12-22)
 
-The owner of the painted faces: "I don't like the AI generated characters", and pointed at First Citizen, whose people are modelled heads
-in layers. The same way of working is now here (`tools/art/heads/`): MakeHuman's CC0 head, a set of face genes for each identity, seven
-ancestries, hair, beards and dress grown and cut in code, lit and drawn by Blender. No image model is used. Every name and age of the painted
-library has its picture, so `FaceCast` chooses as before and only the folder changes (`PortraitLibrary.Finished`, `img/faces/<finish>/`).
+The owner: "I don't like the AI generated characters", and pointed at First Citizen, whose people are modelled heads in layers. The same way
+of working is now here (`tools/art/heads/`): MakeHuman's CC0 head, a set of face genes for each identity, seven ancestries, hair, beards and
+dress grown and cut in code, lit and drawn by Blender. No image model is used. Four looks were put side by side (painted, engraved, carved in
+stone, modelled); the owner chose **modelled**, then asked for them larger and prettier.
 
-- **Engraved**: a banknote's line, cut from the carved head and the living one together. The picture is the ink alone, so the paper takes the
-  house's colour. It reads at 44px, and it is the finish recommended.
-- **Carved**: the same head in marble, before a wall in the house's colour.
-- **Modelled**: the head as it is, brushed; nearest to First Citizen's.
+- **One set of genes is aged from nine to seventy-six**, so a face keeps its nose for life.
+- **The head is cut out** (the picture has no wall): the plate puts a wall in the house's colour behind it, lit from the same side as the face.
+- **760 pixels square**, so the largest plate (220 by 274) stays sharp on a dense screen.
+- **The light** is a warm key from the left, a cool fill and a rim; a dark face is given a more open exposure, as a painter would.
+- **Dress** is the Reach's coat: a standing collar bound at its edge, a piped seam closing off the middle, with a cloak or a drape for those who
+  wear one. Girls and young women have five ways of wearing their hair; grown women may wear pearls or silver.
+- **No face lacks an age.** Ten children the painted library lacked (the Steppe's eight, mr05 and fr08) are made, so no child over three is a
+  silhouette: 79 faces, 395 pictures. fr04 stays out, so that a face chosen by its number is still that face.
+- Nothing is laid over a face for the years between two ages: each picture is right for its band.
 
-One set of genes is aged from nine to seventy-six, so a face keeps its nose for life, which five separate paintings could not promise. The
-painted faces stay the default until the owner chooses (VISUAL_SYSTEM.md 2.9). The event scenes, rooms and works are still painted by the
-model of `tools/art/scenes.py`.
+The event scenes, rooms and works are still painted by the model of `tools/art/scenes.py`.
 
 #### Who wears which face (2026-11-28)
 
@@ -336,8 +337,7 @@ its ages across, and every doubtful one again at full size. What was found and d
 | mr05 in youth, grown and middle age; mr04 as a child | the edge of a gilt frame along the top | kept: the label is right; for the next repaint |
 | mr07 as a child and in youth | a framed painting on the wall behind | kept |
 
-No other picture is labelled with the wrong age or sex. The pictures taken out are listed in `tools/art/portraits.py`
-(`OUT`), so a repack leaves them out. Nothing new was painted.
+No other picture is labelled with the wrong age or sex. The pictures taken out are not in the manifest. Nothing new was painted.
 
 A saga saved before these rules is settled on its first load like a new one: the faces of the circle are given anew, so
 some change once, and then hold. With fr04 out the Northern women's dice fall among five faces, and a Northern woman

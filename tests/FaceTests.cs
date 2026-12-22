@@ -58,10 +58,9 @@ public class FaceTests
         var files = Directory.GetFiles(Dir, "*.webp").Select(p => Path.GetFileName(p)!).ToHashSet();
         Assert.Equal(listed.OrderBy(x => x, StringComparer.Ordinal), files.OrderBy(x => x, StringComparer.Ordinal));   // every picture listed is there, and nothing else is
         Assert.Equal(listed.Count, Book.Count);
-        // the audit of 2026-11-28: a grown woman painted as a girl, a boy painted as a girl, a pale woman's child painted dark
-        Assert.Null(Book.Named("fr04"));
-        Assert.False(Book.Named("mr05")!.Has("child")); Assert.True(Book.Named("mr05")!.Has("adult"));
-        Assert.False(Book.Named("fr08")!.Has("child")); Assert.True(Book.Named("fr08")!.Has("youth"));
+        Assert.Null(Book.Named("fr04"));   // taken out in the audit of 2026-11-28; the faces chosen since are counted without it
+        // one set of genes at five ages (docs/ART_DIRECTION.md, "The modelled heads"): no face lacks an age, the Steppe's children included
+        Assert.All(Book.All, f => Assert.True(FaceBook.Bands.All(f.Has), $"{f.Name} lacks an age"));
         // every face of the Reach is painted grown, and every pool of the Reach has five faces of each sex at least
         foreach (var a in Cat.OfTheReach)
             foreach (var sex in new[] { "male", "female" })
@@ -100,25 +99,34 @@ public class FaceTests
     }
 
     [Fact]
-    public void AnInfant_HasTheStandIn_AChildTheYoungestPainting_AndAChildOfTheSteppeNoGrownFace()
+    public void AnInfant_HasTheStandIn_AChildTheYoungestPainting_AndAChildNoGrownFace()
     {
         foreach (var f in Book.All)
             for (int age = 0; age < FaceCast.Infant; age++) Assert.Null(FaceCast.Picture(null, null, Book, "babe_" + f.Name, f.Sex, age, f.Ancestry));
         Assert.EndsWith("_child.webp", FaceCast.Picture(null, null, Book, "small_one", "female", FaceCast.Infant, "mediterranean"));
-        // the Steppe has no child painted: a child of it has the stand-in, not a youth's face
-        Assert.Null(FaceCast.Picture(null, null, Book, "a_khans_son", "male", 8, "steppe"));
+        Assert.EndsWith("_child.webp", FaceCast.Picture(null, null, Book, "a_khans_son", "male", 8, "steppe"));
+        // a pool with no child in it gives a child the stand-in, not a youth's face
+        Assert.Null(FaceCast.Picture(null, null, Without("child", f => f.StartsWith("mst")), "a_khans_son", "male", 8, "steppe"));
         Assert.EndsWith("_youth.webp", FaceCast.Picture(null, null, Book, "a_khans_son", "male", 15, "steppe"));
+    }
+
+    /// <summary>The library with an age taken from some of its faces.</summary>
+    private static FaceBook Without(string band, Func<string, bool> faces)
+    {
+        var d = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(Dir, "manifest.json")))!;
+        foreach (var f in d["faces"]!.AsObject()) if (faces(f.Key)) { var ages = f.Value!["ages"]!.AsArray(); ages.Remove(ages.First(x => (string?)x == band)); }
+        return FaceBook.Parse(d.ToJsonString());
     }
 
     [Fact]
     public void AFaceNotPaintedAtAnAge_LendsThatAgeAnotherOfItsPool_AndKeepsItsOwnPicturesAfter()
     {
-        var pool = Book.Painted("male", "african");
+        var book = Without("child", f => f == "mr05"); var pool = book.Painted("male", "african");
         string id = Enumerable.Range(0, 400).Select(i => "boy_" + i).First(x => FaceCast.Prefs(x, pool).First().Name == "mr05");
-        var child = FaceCast.Picture(null, null, Book, id, "male", 8, "african");
+        var child = FaceCast.Picture(null, null, book, id, "male", 8, "african");
         Assert.NotNull(child); Assert.EndsWith("_child.webp", child); Assert.NotEqual("mr05", FaceCast.NameOf(child));
-        Assert.Equal("img/portraits/mr05_youth.webp", FaceCast.Picture(null, null, Book, id, "male", 15, "african"));
-        Assert.Equal("img/portraits/mr05_adult.webp", FaceCast.Picture(null, null, Book, id, "male", 30, "african"));
+        Assert.Equal("img/portraits/mr05_youth.webp", FaceCast.Picture(null, null, book, id, "male", 15, "african"));
+        Assert.Equal("img/portraits/mr05_adult.webp", FaceCast.Picture(null, null, book, id, "male", 30, "african"));
     }
 
     // ---------------- the player's face ----------------
