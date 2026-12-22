@@ -12,15 +12,14 @@
 //   5. A woman seen on two cards a few years apart in middle age (Marcella Severin of The Imperial Court, 58 on the war's card and 61 on
 //      the peace's): the same picture on both, grey-streaked, a woman of about fifty-five, and white-haired only from 62. Before the
 //      repaint the middle-age picture was a woman of thirty, so she aged forty years in three.
-//   6. A wife grown from 24 to 44 (Elara, the same start's, on the family tree in year I and year XXI): the grown picture on both, by design,
-//      greying at the brow from 38 and 42 (the plate's age marks, on a plate of 40 pixels and up); the middle-age picture from 46.
+//   6. A wife grown from 24 to 44 (Elara, the same start's, on the family tree in year I and year XXI): the grown picture on both, by design; the middle-age picture from 46.
 //
-//   node tools/browser/faces.js ["African"] ["The Old Lion"] ["The Fallen House"] [years]      (the client served, see README.md)
+//   node tools/browser/faces.js ["Keel"] ["The Old Lion"] ["The Fallen House"] [years]      (the client served, see README.md)
 //
 // Pictures at deviceScaleFactor 2 (PRAETORIA_SCALE) in PRAETORIA_SHOTS: faces-workshop, faces-family-tab, faces-<start>-council, -court,
 // -tree, faces-parts, faces-infant-tree, faces-infant-birth. Exits 1 on a failed check or an error in the page.
 const { chromium } = require('playwright');
-const want = process.argv[2] || 'African', starts = [process.argv[3] || 'The Old Lion', process.argv[4] || 'The Fallen House'], years = parseInt(process.argv[5] || '0', 10);
+const want = process.argv[2] || 'Keel', starts = [process.argv[3] || 'The Old Lion', process.argv[4] || 'The Fallen House'], years = parseInt(process.argv[5] || '0', 10);
 const out = process.env.PRAETORIA_SHOTS || '/tmp/praetoria-shots', scale = parseFloat(process.env.PRAETORIA_SCALE || '2');
 const slug = s => s.toLowerCase().replace(/^the /, '').replace(/[^a-z]+/g, '-');
 const face = src => (src || '').includes('img/portraits/') ? src.replace(/^.*\//, '').replace(/_[a-z]+\.webp.*$/, '') : '';
@@ -61,10 +60,9 @@ const face = src => (src || '').includes('img/portraits/') ? src.replace(/^.*\//
   await click('.scenario.custom'); await page.waitForSelector('.workshop'); await click('.workshop .ui-tab', 'The face'); await wait(400);
   const names = await page.evaluate(() => [...document.querySelectorAll('.workshop .chips .chip')].map(e => e.innerText.trim()));
   check(names.includes(want), 'an ancestry called ' + want + ' is offered (' + names.slice(0, 8).join(', ') + ')');
-  // before an ancestry is chosen the picker offers one face for each ancestry (choosing one chooses its ancestry), never the faces of one
-  const before = await page.evaluate(() => ({ own: document.querySelectorAll('.face-pick .face:not([data-ancestry])').length, by: new Set([...document.querySelectorAll('.face-pick .face[data-ancestry]')].map(e => e.dataset.ancestry)).size }));
-  check(before.own === 0, 'before an ancestry is chosen, no faces of one ancestry are offered (' + before.own + ')');
-  check(before.by >= 2, 'before an ancestry is chosen, the picker offers a face for each ancestry (' + before.by + ' of ' + (names.length - 1) + ')');
+  // before an ancestry is chosen the picker offers every face of the sex, each ancestry's under its name (choosing a face chooses its ancestry)
+  const before = await page.evaluate(() => document.querySelectorAll('.face-pick .face-img img').length);
+  check(before >= 30, 'before an ancestry is chosen, the picker offers every face (' + before + ')');
   await click('.workshop .chips .chip', want); await wait(500);
   const faces = await page.evaluate(() => document.querySelectorAll('.face-pick .face').length); check(faces >= 2, 'two faces or more to choose from for ' + want + ' (' + faces + ')');
   await page.evaluate(() => { const f = document.querySelectorAll('.face-pick .face'); if (f.length) f[Math.min(1, f.length - 1)].click(); }); await wait(600);
