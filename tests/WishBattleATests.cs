@@ -254,7 +254,7 @@ public class WishBattleATests
         var read = fs.ReadOf(w, b, mine.Id);
         // "favours" only of a settled habit: the likeliest card at 4 in 10 or more (round 2, G-06); else "no settled habit"
         const string card = "(the press|the line|skirmish|boarding|torpedoes|withdrawing)";
-        Assert.Matches($@"^(Their (admiral favours|captains favour) {card} \(about \d+ in 10\)|Their (admiral has|captains have) no settled habit: ({card} at most|perhaps {card}), about \d+ in 10)$", read.Says);
+        Assert.Matches($@"^(Their (admiral favours|captains favour) {card} \(about \d+ in 10\)|Their (admiral has|captains have) no settled habit: ({card} at most|perhaps {card}), about \d+ in 10|Their (admiral looks|captains look) set on {card} this round \(about \d+ in 10\), though it is not their habit)$", read.Says);
         Assert.Equal(b.Other(mine.Id).Unled, read.Says.StartsWith("Their captains "));   // a side with no admiral is read as its captains (round 1, D-08)
     }
 

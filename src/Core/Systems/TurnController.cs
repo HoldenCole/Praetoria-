@@ -298,6 +298,7 @@ public sealed class TurnController
         using (Perf.Time("begin:_honors.Apply")) { _honors.Apply(World, _rng); }  // investitures when a distinction's conditions first hold (GDD §13)
         using (Perf.Time("begin:_greatCrisis.Tick")) { _greatCrisis.Tick(World, _rng); }   // the great clock advances; stages fire (GDD §16, M6)
         HeadSystem.Succeed(World);   // a head who fell in the battles as the year turned is followed in the year that ended (round 2, B-02); RNG-free
+        FallenHouse.NameLedger(World);
         FallenHouse.Check(World);   // the house's last world lost to the fleets this year is known this year, before its reports are drawn (docs/PERSONA_PLAYTEST.md, D2); RNG-free
 
         World.Turning = false;
@@ -338,6 +339,9 @@ public sealed class TurnController
                 FallenHouse.Open(World);
                 if (Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { FallenHouse.OpeningFlag }, _briefing.Select(b => b.Fired.Def.Id)) is { } how) { _briefing.Add(new BriefingItem(how)); told = 1; }
             }
+            // and the second act of that fall, a step every other year (content/events/fallen_truth.json)
+            if (FallenHouse.ActDue(World) && Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { FallenHouse.ActFlag }, _briefing.Select(b => b.Fired.Def.Id)) is { } act)
+            { _briefing.Add(new BriefingItem(act)); FallenHouse.Acted(World); World.WorldCounters[Director.LullCounter] = 0; }
             // the Imperial court's report of the year, if it has one, is the year's report (ImperialCourt; round 2, F-01 and F-05)
             if (ImperialCourt.Check(World) is { } court)
             {

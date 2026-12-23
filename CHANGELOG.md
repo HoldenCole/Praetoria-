@@ -14,6 +14,11 @@
   sound off and on.
 
 ### Changed
+- **The Fallen House has a second act** (content/events/fallen_truth.json). From year six, a step every other year: the families of the two
+  hundred dead, the clerk who kept the book, two letters, a yard that will not build to an unsigned order, and a name for the new hull.
+- **What the buyers named as wrong** (docs/PRICE.md): the odds of a fleet under way count the voyage still to come; a world asked for at a
+  peace is refused for the enemy's reasons and not your house's; a likely tactic is no longer called "no settled habit"; your own wife is not
+  told to go courting; nobody has held a rank longer than their years allow; the Unsigned Ledger knows the house it ruined.
 - **Rival houses fight back** (docs/MILITARY.md, "Rivals that fight back"). They arm to match their worlds, rebuild after a beating, and go to war
   with their neighbours, so the great houses sail ten hulls and more and the borders move without you.
 - **Building starts from three picture cards.** The steward's best three for a world stand first, with what each costs, clears and pays back; the full

@@ -432,7 +432,7 @@
       "sayIf": [
         {
           "if": "motion:carried did:vote:for",
-          "say": "Relief carried. There is money on its way to the lanes, and {motionBy} is telling everyone whose idea it was. Your seats were in that count, and it was a near thing. Carried or lost, every motion is in the Senate's record with the roll of who voted how. I read that roll more often than I read the motions."
+          "say": "Relief carried. There is money on its way to the lanes, and {motionBy} is telling everyone whose idea it was. Your seats were in that count, and the bench opposite saw them there. Carried or lost, every motion is in the Senate's record with the roll of who voted how. I read that roll more often than I read the motions."
         },
         {
           "if": "motion:carried did:vote:against",

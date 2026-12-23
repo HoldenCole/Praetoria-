@@ -540,6 +540,8 @@ public sealed partial class FleetSystem
         public bool Settled => Likeliest && InTen >= SettledAt;
         public string Says => Settled
             ? $"Their {(Led ? "admiral favours" : "captains favour")} {BattleTactics.Card(Tactic).Favours} (about {InTen} in 10)"
+            : InTen >= SettledAt + 1   // a likely card that is not their habit is said as this round's, not as a habit they have not (the price trend, 2026-12-23: "no settled habit: perhaps skirmish, about 8 in 10")
+            ? $"Their {(Led ? "admiral looks" : "captains look")} set on {BattleTactics.Card(Tactic).Favours} this round (about {InTen} in 10), though it is not their habit"
             : $"Their {(Led ? "admiral has" : "captains have")} no settled habit: {(Likeliest ? BattleTactics.Card(Tactic).Favours + " at most" : "perhaps " + BattleTactics.Card(Tactic).Favours)}, about {InTen} in 10";
     }
 

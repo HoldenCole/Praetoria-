@@ -39,11 +39,11 @@ public class RivalNavyTests
     public void A_house_beaten_at_war_builds_again()
     {
         var (w, t) = Begin("the_old_lion", 1); for (int y = 0; y < 3; y++) Year(t);
-        var h = Landed(w).OrderByDescending(x => FleetSystem.StrengthOf(w, x.Id)).First(); int was = FleetSystem.StrengthOf(w, h.Id);
+        var h = Landed(w).OrderByDescending(x => FleetSystem.StrengthOf(w, x.Id)).ThenBy(x => x.Id, StringComparer.Ordinal).Skip(1).First(); int was = FleetSystem.StrengthOf(w, h.Id);
         foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == h.Id).ToList()) w.Fleets.Remove(f.Id);
         h.Treasury.Credits += 100; h.Treasury.Materials += 60; h.Treasury.Manpower += 40; h.Treasury.Helium3 += 20;
         for (int y = 0; y < 5; y++) Year(t);
-        Assert.True(w.Counter(NpcAi.BeatenKey + h.Id) > 0); Assert.True(FleetSystem.StrengthOf(w, h.Id) >= 4, $"it had {was} and has {FleetSystem.StrengthOf(w, h.Id)}");
+        Assert.True(w.Counter(NpcAi.BeatenKey + h.Id) > 0, $"{h.Id} was not counted as beaten"); Assert.True(FleetSystem.StrengthOf(w, h.Id) >= 4, $"it had {was} and has {FleetSystem.StrengthOf(w, h.Id)}");
     }
 
     [Fact]

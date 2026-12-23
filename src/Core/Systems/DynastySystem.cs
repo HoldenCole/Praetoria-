@@ -480,7 +480,8 @@ public sealed class DynastySystem
         {
             if (c.RankSeen == c.CareerRank) continue;
             bool settled = c.RankSeen < 0 && c.CareerRank >= 2 && c.Age >= SettledAge;
-            c.RankTurn = settled ? w.Turn - SettledYears : w.Turn; c.RankSeen = c.CareerRank;
+            // nobody is older in a rank than their years allow (the price trend, 2026-12-23: a Judge of 28 "for 12 years"): the rungs up to it share the years since they came of age
+            c.RankTurn = settled ? w.Turn - Math.Clamp((c.Age - AgeOfMajority) / c.CareerRank, 1, SettledYears) : w.Turn; c.RankSeen = c.CareerRank;
         }
     }
     /// <summary>The years someone has held their present rank. The first rung has a name of its own and a child is entered on it at birth, so

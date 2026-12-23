@@ -1496,11 +1496,12 @@ public sealed partial class FleetSystem
         var mine = sailing.Concat(w.Fleets.Values.Where(f => f.OwnerId == houseId && !f.Moving && f.SystemId == systemId && !sailing.Contains(f))).ToList();
         // the day as it will be fought (the playtest of 2026-12, C11: 66 in 100 when the fleet was sent, 61 in the report): the crews of
         // the fleets that sail as the voyage leaves them, those that lie there as the years at rest until then leave them, and each
-        // side's order of battle
+        // side's order of battle; a fleet under way still has the rest of its voyage to be worn by (the price trend, 2026-12-23: 84 in 100
+        // as it sailed, 73 on the day)
         var bar = Commands.MoveFleetCommand.Barred(w, houseId);
-        int Hops(Fleet f) => f.Moving || f.SystemId == systemId ? 0 : Math.Max(0, w.Galaxy.Hops(f.SystemId, systemId, bar));
+        int Hops(Fleet f) => f.SystemId == systemId ? 0 : Math.Max(0, w.Galaxy.Hops(f.SystemId, systemId, bar));
         int voyage = sailing.Select(Hops).DefaultIfEmpty(0).Max();
-        int ReadyAt(Fleet f) => sailing.Contains(f) && Hops(f) > 0 ? Math.Max(0, f.Readiness - Hops(f) * Math.Max(0, _rules.ReadinessDecayMoving - CaptainHolds(w, f))) : Rested(w, f, voyage);
+        int ReadyAt(Fleet f) => sailing.Contains(f) && Hops(f) > 0 ? ReadinessOnArrival(w, f, systemId) : Rested(w, f, voyage);
         // the orders of battle are not counted: in a battle in rounds they are the tactics played, and the staff's chance is the rounds'
         double pm = PowerWith(w, houseId, systemId, mine, defending: owner == houseId, ReadyAt, tactics: false), pt = 0; bool ground = false; double bonus = 0;
         if (there.Any(f => w.Foreign(f.OwnerId)))   // the guns of the Reach behind it against a power from outside: there, or bound there, for the player's staff as for the AI's (the lead, round 3: the map and the battle gave two figures)

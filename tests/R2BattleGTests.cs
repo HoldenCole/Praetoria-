@@ -292,7 +292,7 @@ public class R2BattleGTests
         var (w, tc, mine, _, _, _) = Joined(hand: true);
         var read = tc.Fleets.ReadOf(w, w.Joined.Single(), mine.Id);
         Assert.Equal(read.Settled, read.Says.Contains("favour"));
-        Assert.Matches(@"^Their (admiral|captains) (favours?|has|have) ", read.Says);
+        Assert.Matches(@"^Their (admiral|captains) (favours?|has|have|looks?) ", read.Says);
     }
 
     // ---------------- G-07: the multipliers said as what they do; strength and damage ----------------

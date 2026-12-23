@@ -547,6 +547,10 @@ public sealed class AmbitionSystem
             "seize_the_throne" => house != null && house.NamedHeirId == c.Id ? $"{Pronoun.HeCap(c)} {Pronoun.Is(c)} your named heir." : $"Only standing to inherit satisfies it: name {him} heir, in this panel, or do not.",
             // with nobody free near their age, they have nobody to fall for, and the advice says so (dynast I7: seven years of "let him court"
             // with nobody to court)
+            // one already wed is not told to go courting (the price trend, 2026-12-23: "Let her court whom she chooses", of the head's own wife)
+            "win_a_great_love" when DynastySystem.Spouse(w, c) is { } wed => wed.Id == w.ProtagonistId
+                ? $"It is you {he} {Pronoun.Verb(c, "want", "wants")} it from. A season kept at home with {him} warms the marriage: grant it when {he} {Pronoun.Verb(c, "ask", "asks")} for your time. At {LoveWarmth} in warmth it counts as a love match."
+                : $"{Pronoun.HeCap(c)} {Pronoun.Verb(c, "are", "is")} married to {wed.Name}, and not for love. Nothing the house can order will change that; while the marriage stands {he} {Pronoun.Verb(c, "live", "lives")} with the want of it.",
             "win_a_great_love" when DynastySystem.Spouse(w, c) == null && !CourtshipSystem.Free(w, c).Any() && !w.Courtships.Any(s => s.SuitorId == c.Id || s.TargetId == c.Id) =>
                 $"Nobody unwed in the Reach is near {his} age just now, so {he} {Pronoun.Verb(c, "have", "has")} nobody to court. "
                 + (CourtshipSystem.GrownProspects(w, c) < CourtshipSystem.AfieldBelow ? $"A match found afield (Dynasty, Marriages) gives {him} someone to meet" : $"A match arranged for {him} (Dynasty, Marriages) is the way, though not of {his} own choosing")

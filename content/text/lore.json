@@ -8,7 +8,18 @@
         "sign_them_yourself": "Take the pen. Sign every one yourself, if it takes an hour a day.",
         "hire_a_clerk": "Hire a clerk to sign them and answer for them. Three hundred credits.",
         "let_the_engine_sign": "“Let the engine sign the small ones. Nobody will look.”"
-      }
+      },
+      "versions": [
+        {
+          "title": "The Unsigned Ledger",
+          "body": "Your chamberlain sets a stack of orders on your desk a hand thick: wages, stores, the dues of the house, each waiting to be signed. “The engine could sign the small ones,” the chamberlain says, and stops, and goes white. Nobody in the room moves. It was the small ones at Anvil's Rest too, for twenty years, until the hull nobody had signed for took two hundred people out on its first lane. Your father's pen is still in the tray; the praetors let the house keep it. “I only meant the wages,” the chamberlain says.",
+          "choices": {
+            "sign_them_yourself": "Take your father's pen. Sign every one yourself, wages and all.",
+            "hire_a_clerk": "Hire a clerk to sign them, and answer for them by name. Three hundred credits.",
+            "let_the_engine_sign": "“Only the wages, then. And nobody outside this room hears of it.”"
+          }
+        }
+      ]
     },
     {
       "id": "a_letter_from_the_spire",

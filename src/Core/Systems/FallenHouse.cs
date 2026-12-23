@@ -47,6 +47,21 @@ public static class FallenHouse
     public static bool Opening(World w) => w.Turn == 1 && !w.InAcademy && w.Protagonist is { } p && p.Flags.Contains(FellFlag) && !w.HasFlag(OpeningFlag);
     /// <summary>Raise the flag the report of the fall is drawn by (it stays up, and the report is not repeatable).</summary>
     public static void Open(World w) => w.WorldFlags.Add(OpeningFlag);
+    /// <summary>The second act of the fall (content/events/fallen_truth.json): from its sixth year the house that fell is dealt the next step of
+    /// it as a year opens, at most one in <see cref="ActEvery"/> years, whatever else the year holds (the price trend, 2026-12-23: "then
+    /// silence in V, VI").</summary>
+    public const string ActFlag = "fall_second_act", ActKey = "fall_act_turn"; public const int ActFrom = 6, ActEvery = 2;
+    public static bool ActDue(World w)
+    {
+        if (!w.HasFlag(OpeningFlag) || w.Turn < ActFrom) return false;
+        w.WorldFlags.Add(ActFlag); return w.Turn - w.Counter(ActKey) >= ActEvery;
+    }
+    public static void Acted(World w) => w.WorldCounters[ActKey] = w.Turn;
+
+    /// <summary>The unsigned orders come to the house that unsigned orders ruined in words that know it, and to every other house in the plain
+    /// ones (the price trend, 2026-12-23: "The Unsigned Ledger comes to House Voss, ruined by exactly that, and the text does not know it").</summary>
+    public const string LedgerReport = "the_unsigned_ledger";
+    public static void NameLedger(World w) => w.WorldCounters[Events.EventEngine.VersionKey(LedgerReport)] = w.HasFlag(OpeningFlag) ? 1 : 0;
 
     /// <summary>The report of the fall is due: the flag is up and the report has not yet been drawn for it.</summary>
     public static bool Untold(World w) => w.HasFlag(Flag) && w.Counter(ToldKey) < w.Counter("mark:" + Flag);

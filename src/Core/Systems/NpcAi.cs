@@ -399,7 +399,7 @@ public sealed partial class NpcAi
         var seat = world.Holdings.Values.Where(h => h.OwnerId == playerHouse && h.SystemId != "")
                                         .OrderBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault()?.SystemId;
 
-        Neighbours(npcs, rules, executor, ctx);
+        CountHulls(world); Neighbours(npcs, rules, executor, ctx);
         foreach (var house in world.Houses.Values.OrderBy(h => h.Id, StringComparer.Ordinal))
         {
             if (house.Id == playerHouse) continue;

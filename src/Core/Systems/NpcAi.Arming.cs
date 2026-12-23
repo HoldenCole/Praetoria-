@@ -34,14 +34,22 @@ public sealed partial class NpcAi
     }
     private static bool Rearming(World w, House h) => w.EnemiesOf(h.Id).Any() || w.Counter(BeatenKey + h.Id) is var y && y > 0 && w.Turn - y < RearmYears;
 
+    /// <summary>The hulls of each house, counted every year: one that has lost two or more, and half of what it had, was beaten.</summary>
+    private static void CountHulls(World w)
+    {
+        foreach (var id in w.Houses.Keys.Where(id => !World.Outsider(id)).OrderBy(id => id, StringComparer.Ordinal))
+        {
+            int have = FleetSystem.StrengthOf(w, id), was = w.Counter(LastHullsKey + id);
+            if (was - have >= 2 && have * 2 <= was) w.WorldCounters[BeatenKey + id] = w.Turn;
+            if (have > 0 || was > 0) w.WorldCounters[LastHullsKey + id] = have;
+        }
+    }
+
     /// <summary>Lay hulls until the house has the navy it wants: the heaviest it can pay for of the lighter classes, buying the materials
     /// and metals it lacks. The coin comes from above half its reserve; at war or after a beating, from the whole treasury.</summary>
     private bool Arm(World world, House house, Character head, FleetRules rules, CommandExecutor executor, CommandContext ctx)
     {
-        int have = FleetSystem.StrengthOf(world, house.Id), was = world.Counter(LastHullsKey + house.Id);
-        if (was - have >= 2 && have * 2 <= was) world.WorldCounters[BeatenKey + house.Id] = world.Turn;
-        world.WorldCounters[LastHullsKey + house.Id] = have;
-        int want = NavyWanted(world, house, Titles); if (have >= want) return false;
+        int have = FleetSystem.StrengthOf(world, house.Id), want = NavyWanted(world, house, Titles); if (have >= want) return false;
         var yard = world.HoldingsOf(house.Id).Where(h => h.IsPlanet && h.SystemId != "" && FleetSystem.UnderGuns(world, h) == null).OrderByDescending(h => h.Population).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
         if (yard == null) return false;
         bool war = Rearming(world, house);

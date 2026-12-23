@@ -162,7 +162,7 @@ const ONCE = ['line', 'skirmish', 'boarding', 'torpedoes'];
   check(s.sides.length === 2 && s.sides.every(x => x.face && x.hulls === x.of && x.of > 0), `both sides with a face and a full hull bar: ${s.sides.map(x => `${x.side} ${x.hulls} of ${x.of}`).join(', ')}`);
   check(s.sides.every(x => /tactics \d+|No admiral aboard/.test(x.who)), `both commanders with their tactics: ${s.sides.map(x => '"' + x.who.slice(0, 80) + '"').join(', ')}`);
   const CARD = '(the press|the line|skirmish|boarding|torpedoes|withdrawing)';   // "favours" only of a settled habit (round 2, G-06)
-  check(s.read && new RegExp(`^Their (admiral|captains) (favours? ${CARD} \\(about \\d+ in 10\\)|ha(s|ve) no settled habit: (${CARD} at most|perhaps ${CARD}), about \\d+ in 10)\\.?$`).test(s.read.text), `the read: "${s.read && s.read.text}"`);
+  check(s.read && new RegExp(`^Their (admiral|captains) (favours? ${CARD} \\(about \\d+ in 10\\)|ha(s|ve) no settled habit: (${CARD} at most|perhaps ${CARD}), about \\d+ in 10|looks? set on ${CARD} this round \\(about \\d+ in 10\\), though it is not their habit)\\.?$`).test(s.read.text), `the read: "${s.read && s.read.text}"`);
   check(s.field && s.field.hulls.length === s.sides.reduce((a, x) => a + x.of, 0) && s.field.hulls.every(x => x.drawn && x.state === 'afloat'), `the field: one ship a hull, all afloat (${s.field && s.field.hulls.length})`);
   const fieldH = s.field ? s.field.h : 0;
   check(s.cards.length === 6 && ['press', 'line', 'skirmish', 'withdraw'].every(t => s.cards.some(c => c.id === t && !c.locked)), `the hand: ${s.cards.map(c => c.id + (c.locked ? ' (locked)' : '')).join(', ')}`);
