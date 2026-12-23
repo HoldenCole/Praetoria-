@@ -331,3 +331,17 @@ courtship did", and for the wedding to remember the courtship.
   are not to read them again.”" The wedding's fact keeps the acts and the rival (`courted:A:B` is "since|suitor|promised|acts|rival").
 
 Checked in `tests/R3FamilyTests.cs`.
+
+## Evenings (2026-12-23)
+
+The price trend's story buyer asked for "courtship and marriage as written scenes" and for people who "answer back, and quote it later".
+Time together (a courtship of your own) and tending your marriage each open a scene at once: a question of the kind `evening`
+(src/Core/Presentation/Evenings.cs, the words in Evenings.Text.cs), which waits until the year ends.
+
+- **Twenty-four scenes**: four courting and four married for each of three tempers, warm, sharp and quiet, read from the person's nature
+  traits (`TemperOf`). Nobody has the same evening twice; when a person's four are had, the act goes back to being the act alone.
+- **Three things to say.** They answer it, and the chronicle keeps the answer. Each is worth −1 to 2 to them: 3 of favour or warmth, and 2 of
+  regard, for each point. The report says what they are like, and not which reply is worth what.
+- **They bring it up again.** The next evening with them opens on what you last said, in their words.
+- Every third year of a marriage made in play, your husband or wife comes to you unasked.
+- Only between grown people (18 and over). Kept in world flags (`evening:person:scene:reply:year`), so a save and an undo carry it. No dice.

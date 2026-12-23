@@ -198,7 +198,7 @@
     }
     else if (_tab == "marriages")
     {
-        <CourtshipPanel />
+        <CourtshipPanel OnGo="OnGo" />
         var bonds = kin.Where(k => k.Alive && k.Id != pid).OrderByDescending(k => k.Age).ThenBy(k => k.Id, StringComparer.Ordinal).ToList();
         <Section Title="Bonds within the house" Count="@bonds.Count.ToString()" Info="What each of the blood thinks of you, from −100 to +100, and any bond between you. Click one to pick them on the tree."
                  IsEmpty="@(bonds.Count == 0)" EmptyIcon="family-tree" EmptyLine="You are the last of your name.">

@@ -99,13 +99,15 @@ public class PersonaWarCTests
         var (w, tc, house, _, _, _) = Start();
         NationSystem.DeclareWar(w, Content.Nations, "vashti", house.Id);
         var own = w.Fleets.Values.Where(f => f.OwnerId == "nation_vashti" && !f.IsAway).OrderBy(f => f.Id, StringComparer.Ordinal).First().SystemId;
-        foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == "nation_vashti").ToList()) w.Fleets.Remove(f.Id);   // no battle to end it before it is asked
+        // no battle to end it before it is asked: their fleets lie at another world of theirs (with none left they sue at once, and nothing is asked)
+        var far = w.Holdings.Values.Where(h => h.OwnerId == "nation_vashti" && h.SystemId != own).OrderBy(h => h.Id, StringComparer.Ordinal).First().SystemId;
+        foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == "nation_vashti")) f.SystemId = far;
         Hulls(w, house.Id, 30, own, "mine");
         NationSystem.VotePeace(w, Content.Nations, "vashti", house.Id);
         tc.BeginTurn();
         bool report = tc.Briefing.Any(b => b.Fired.Def.Id == Questions.PeaceReport);
         bool asked = tc.Questions.Any(q => q.Question!.Title == "The Senate Votes Peace");
-        Assert.True(report);   // the deck's report asks it
+        Assert.True(report, string.Join(", ", tc.Briefing.Select(b => b.Fired.Def.Id)) + $" vashti {string.Join("/", w.Nations.Where(n => n.Id == "vashti").Select(n => $"{n.AtWar} {n.Strength} {n.ScoreReach}:{n.ScoreNation} {n.LastPeace}"))} flag {w.HasFlag("peace_awaits_us")} turn {w.Turn} questions " + string.Join(", ", tc.Questions.Select(q => q.Question!.Title)));   // the deck's report asks it
         Assert.False(asked);   // and no question of the same title asks it again
     }
 

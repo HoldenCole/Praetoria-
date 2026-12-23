@@ -155,3 +155,16 @@ public sealed class MarriageCommand : ICommand
         else { ctx.PoolsOf(ActorId).Spend(TendCost); CourtshipSystem.Tend(w, who); }
     }
 }
+
+/// <summary>What the head says on an evening with the one they court or married (Presentation.Evenings): one of three replies.</summary>
+public sealed class EveningCommand : ICommand
+{
+    private readonly int _reply;
+    public EveningCommand(string actorId, int reply) { ActorId = actorId; _reply = reply; }
+    public string ActorId { get; }
+    public string Describe() => $"evening reply {_reply}";
+    public string Said(World w) => Presentation.Evenings.Waiting(w) is { } e ? $"what you said to {e.With.Name}" : "what you said";
+    public string? Refusal(CommandContext ctx) => ActorId != ctx.World.ProtagonistId || _reply is < 0 or > 2 || Presentation.Evenings.Waiting(ctx.World) == null ? "the evening is over" : null;
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) => Presentation.Evenings.Answer(ctx.World, _reply);
+}

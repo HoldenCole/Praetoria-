@@ -320,7 +320,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} laid before the Senate a letter that showed {harrow.house} had known the hull from Anvil's Rest would break. {self.name} did not say there had been another."
+              "text": "{self.name} laid before the Senate a letter that showed {harrow.house} had known the hull from Anvil's Rest would break. Nobody was told that there had been another."
             }
           ]
         },
@@ -546,7 +546,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} laid two letters and a note before the Senate. The letters shamed two houses. The note shamed one, and {self.name} read it out last."
+              "text": "{self.name} laid two letters and a note before the Senate. The letters shamed two houses. The note shamed one, and was read out last."
             }
           ]
         },

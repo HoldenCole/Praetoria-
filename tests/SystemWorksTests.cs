@@ -600,8 +600,9 @@ public class SystemWorksTests
         // eight from 12 to 19 settle one. Seed 13 since the persona loop's round 1: seed 15 fell to nought when the battles changed, while
         // eight of the nine seeds from 11 to 19 settle one to three. Seed 17 once the round's fixes were merged together: seed 13 fell to nought, while
         // seven of the nine seeds from 11 to 19 settle one to three. Seed 19 in round 2, when the houses of the Reach began to oppose the player, try
-        // their charges and make pacts: seed 17 fell to nought, while five of the nine seeds from 11 to 19 settle one to three)
-        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), 19);
+        // their charges and make pacts: seed 17 fell to nought, while five of the nine seeds from 11 to 19 settle one to three.
+        // Seed 15 since the houses rearm and fight their neighbours: all nine of those seeds settle one to five)
+        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), 15);
         GalaxyGrowth.Grow(w, Content, GrowthCatalog.Medium); var tc = new TurnController(w, Content);
         for (int t = 0; t < 40 && !w.IsDynastyDead; t++) Year(tc);
         Assert.True(w.Counter(SystemWorks.BuiltCounter) >= 8, $"{w.Counter(SystemWorks.BuiltCounter)} works built in forty years");

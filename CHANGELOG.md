@@ -16,6 +16,9 @@
 ### Changed
 - **The Fallen House has a second act** (content/events/fallen_truth.json). From year six, a step every other year: the families of the two
   hundred dead, the clerk who kept the book, two letters, a yard that will not build to an unsigned order, and a name for the new hull.
+- **Courtship and marriage are scenes** (docs/MARRIAGE.md, "Evenings"). Time together, and tending your marriage, open an evening with the
+  person, in one of 24 scenes written for what they are like. They answer what you say, and another year they bring it up again.
+- **A war won in the year its peace was put to you leaves nothing to answer.** It left an alert, and a report on a peace already made.
 - **The Old Lion and the Circling Heir have plots of their own** (docs/EVENTS.md, "A plot for each start"). A second will is found in the mouth of
   the lion on Aurel's chair, and a cup at Lucia's table was meant for the cousin she fears. Each is told a step every other year, in five or
   six scenes that follow from what was answered, and each has another end if its people are gone.

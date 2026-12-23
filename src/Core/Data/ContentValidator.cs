@@ -137,7 +137,7 @@ public static class ContentValidator
                         CheckTokens(issues, $"{at}.{cid}", ctext, roles, imperiumOnly);
                     }
                 }
-                if (text.Versions.Count > 0 && !e.Repeatable && !(db.Tutorial?.Reports.Any(r => r.Event == e.Id && r.Versions.Count > 0) ?? false) && db.Campaigns.ChapterOf(e.Id) == null)   // the tutorial names which version its report comes in
+                if (text.Versions.Count > 0 && !e.Repeatable && !(db.Tutorial?.Reports.Any(r => r.Event == e.Id && r.Versions.Count > 0) ?? false) && db.Campaigns.ChapterOf(e.Id) == null && e.Id != Systems.FallenHouse.LedgerReport)   // the tutorial names which version its report comes in
                     issues.Add(new("warning", e.Id, "versions of the words on an event that comes once: only the first is ever read."));
             }
 

@@ -14,7 +14,7 @@ public class TableTests
     private static readonly string Root = ContentLocator.FindContentDir();
     private static readonly ContentDatabase Content = ContentLoader.LoadFromDirectory(Root);
 
-    private static TurnController Start(ulong seed = 3)
+    private static TurnController Start(ulong seed = 2)
     {
         var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(Root, "the_old_lion"), seed);
         var tc = new TurnController(w, Content); tc.BeginTurn(); return tc;

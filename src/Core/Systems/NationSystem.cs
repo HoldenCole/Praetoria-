@@ -564,6 +564,7 @@ top.Glory = Math.Min(12, top.Glory + 4); LegitimacyBook.Move(w, top, LegitimacyT
     {
         bool ours = WasOurs(w, n);   // read before the war's counters are struck
         CloseRecord(w, n, d);          // and its record closed with them (D-12)
+        w.WorldFlags.Remove("peace_awaits_us"); w.WorldFlags.Remove("peace_awaits_us:" + n.Id);   // a war won in the year its peace was put to you leaves nothing to answer (it left an alert with no question behind it)
         n.AtWar = false; n.BeganIt = false; n.LastWarEnd = w.Turn; w.WorldCounters.Remove(UnpressedKey(n));
         Mark(w, WarOverFlag, n);   // however it ended, it is over: for the reports of what the war left behind (docs/events/war.md)
         if (ours) Mark(w, OurWarOverFlag, n);   // and it was the player's house's war: for the reports of its own peace

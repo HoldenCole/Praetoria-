@@ -53,9 +53,9 @@ public static class Questions
 {
     public const string Seat = "seat", Suitor = "suitor", Leave = "leave", Suit = "suit", Charge = "charge", Door = "door", Request = "request", Triumph = "triumph", Peace = "peace", Venture = "venture",
         Bench = "bench", Office = "office", Recall = "recall", Powerful = "powerful", CivilWar = "civil_war", PeaceSay = "peace_say", Battle = "battle",
-        Pact = "pact", Scheme = "scheme", Slight = "slight", Advice = "throne_advice";
+        Pact = "pact", Scheme = "scheme", Slight = "slight", Advice = "throne_advice", Evening = "evening";
     /// <summary>The kinds, in the order the year's list shows them: what is war first.</summary>
-    public static readonly string[] Kinds = { Battle, CivilWar, Recall, Pact, Powerful, Seat, Suit, Charge, Scheme, Slight, Bench, Office, Suitor, Leave, Request, Door, Triumph, Advice, PeaceSay, Peace, Venture };
+    public static readonly string[] Kinds = { Battle, CivilWar, Recall, Pact, Powerful, Seat, Suit, Charge, Scheme, Slight, Bench, Office, Suitor, Evening, Leave, Request, Door, Triumph, Advice, PeaceSay, Peace, Venture };
     /// <summary>The answer that lets a thing lie with no command (an offer let pass).</summary>
     public const string LetItLie = "let_it_lie";
     private static readonly IRng NoRng = new SplitMix64Rng(0);
@@ -78,6 +78,7 @@ public static class Questions
         Slights(w, ctx, me, house, list);   // a slight from another house, to be answered (docs/ALIVE_PLAN.md, item 1)
         Benches(w, content, ctx, me, list);
         Suitors(w, ctx, me, house, list);
+        AnEvening(w, ctx, me, list);   // time spent with the one you court or married, as a scene (Evenings; docs/MARRIAGE.md)
         Leaves(w, ctx, me, house, list);
         Requests(w, tc, content, ctx, me, house, list);
         AtTheDoor(w, ctx, me, house, list);
@@ -319,6 +320,24 @@ public static class Questions
                 new QuestionAnswer("let", Voiced(family ? $"“{First(to)} has borne worse. It is beneath answering.”" : "“It is beneath answering.”", "Let it go, and say nothing."), let, let.Refusal(ctx), family ? new[] { Regard(w, to, me, SlightSystem.LeftRegard) } : Array.Empty<StakeItem>(),
                     (family ? $"{to.Name} will notice that you said nothing. " : "") + $"{first} has the last word. {SlightSystem.ReadSays(w, by, SlightSystem.Let)}".TrimEnd()),
             },
+        });
+    }
+
+    /// <summary>An evening with the one the head courts, or is married to (Evenings): what they say, and three things to say back. What each is
+    /// worth to them is not told beforehand; what they are like is.</summary>
+    private static void AnEvening(World w, CommandContext ctx, Character me, List<Question> list)
+    {
+        if (Evenings.Waiting(w) is not { } e) return;
+        string first = First(e.With); int temper = Evenings.TemperOf(e.With);
+        string like = temper == Evenings.Warm ? "warm-hearted, and would rather be joined than admired" : temper == Evenings.Sharp ? "proud and quick, and would rather be matched than soothed" : "quiet, and would rather be noticed than questioned";
+        QuestionAnswer Reply(int n) { var cmd = new EveningCommand(me.Id, n); return new QuestionAnswer("reply_" + n, Evenings.Says(e.Scene.Replies[n], e.With), cmd, cmd.Refusal(ctx), Array.Empty<StakeItem>(), $"{first} is {like}."); }
+        list.Add(new Question
+        {
+            Key = $"{Evening}:{e.With.Id}:{w.Turn}", Kind = Evening, Scene = e.Scene.Art, Due = w.Turn, Title = Evenings.Title(e.Scene, e.With), Body = Evenings.Body(w, e.Scene, e.With),
+            Facts = e.Suit != null ? $"{first}'s favour stands at {e.Suit.Favour} of 100. {first} is {like}." : $"The marriage's warmth stands at {e.Match!.Warmth} of 100. {first} is {like}.",
+            Lapse = "Left unanswered, the evening passes, and nothing more is said of it.",
+            Cast = Roles(("beloved", e.With.Id)), Go = "dynasty:marriages", GoSays = "See your marriages",
+            Answers = new[] { Reply(0), Reply(1), Reply(2) },
         });
     }
 

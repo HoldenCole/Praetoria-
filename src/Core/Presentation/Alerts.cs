@@ -287,7 +287,7 @@ public static class Alerts
         // sign of a deadline was a line in the list of reports (tools/browser/answers.js, 2026-12-23)
         foreach (var q in m.Briefing.Where(b => !b.Resolved).Select(b => b.Item.Question).OfType<Question>())
             if (!list.Any(x => x.Go == Report + q.Key))
-                Add(q.Kind == Questions.Battle ? Military : q.Kind is Questions.Slight or Questions.Pact or Questions.Scheme ? Houses : Duty, Decision, $"{q.Title}: it waits on your answer", Report + q.Key);
+                Add(q.Kind == Questions.Battle ? Military : q.Kind == Questions.Evening ? Family : q.Kind is Questions.Slight or Questions.Pact or Questions.Scheme ? Houses : Duty, Decision, $"{q.Title}: it waits on your answer", Report + q.Key);
         return list.Select((a, i) => (a, i)).OrderBy(x => Rank(x.a.Severity)).ThenBy(x => x.i).Select(x => x.a).ToList();
     }
 

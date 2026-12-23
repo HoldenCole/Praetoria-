@@ -49,18 +49,18 @@ add the new row to `prices.json` and what they asked for to `raises.json`, then 
 <!-- raises -->
 | # | Fix or feature | Who asked, and what it adds to their price | On the average | Where it stands |
 |---|---|---|---|---|
-| 1 | A battle that nearly fills the screen, with ships that show their damage | War gamer $5, Grand strategy $3, Casual $3 | $2.75 | Built, not out yet |
-| 2 | A written plot for every start, 8 to 12 linked scenes with endings set by your choices | Story $5, Casual $4 | $2.25 | Two stories built, not out yet; more to write |
-| 3 | Rivals that fight back: they gather fleets, relieve sieges, call allies and rebuild | Grand strategy $5, War gamer $3 | $2.00 | To do |
+| 1 | A battle that nearly fills the screen, with ships that show their damage | War gamer $5, Grand strategy $3, Casual $3 | $2.75 | Out |
+| 2 | A written plot for every start, 8 to 12 linked scenes with endings set by your choices | Story $5, Casual $4 | $2.25 | Two stories out; three starts have plots built, the rest to write |
+| 3 | Rivals that fight back: they gather fleets, relieve sieges, call allies and rebuild | Grand strategy $5, War gamer $3 | $2.00 | Built, not out yet |
 | 4 | Portraits that match the person: age, likeness, children, feeling | Story $1.5, Casual $4.5 | $1.50 | To do |
-| 5 | Courtship and marriage as written scenes | Story $3.5 | $0.88 | To do |
+| 5 | Courtship and marriage as written scenes | Story $3.5 | $0.88 | Built, not out yet |
 | 6 | Different opening events in every saga | Grand strategy $3.5 | $0.88 | To do |
 | 7 | Positions, reserves, targets and ground that matter in battle | War gamer $3.5 | $0.88 | To do |
-| 8 | A map kept clear while you give orders | Grand strategy $1.5, War gamer $1.5 | $0.75 | Built, not out yet |
+| 8 | A map kept clear while you give orders | Grand strategy $1.5, War gamer $1.5 | $0.75 | Out |
 | 9 | A pay-off when an aim is met, then a choice of harder aims | Grand strategy $2.5 | $0.62 | To do |
-| 10 | Bigger wars early: a start already at war, with allies and several fronts | War gamer $2.5 | $0.62 | Built as a story, not out yet |
-| 11 | People answer back after a choice, and quote it later | Story $2.5 | $0.62 | To do |
-| 12 | Every order button in plain sight: the fleet bar, its Send button and the build buttons | Casual $2 | $0.50 | Built, not out yet |
+| 10 | Bigger wars early: a start already at war, with allies and several fronts | War gamer $2.5 | $0.62 | Out, as a story |
+| 11 | People answer back after a choice, and quote it later | Story $2.5 | $0.62 | Begun: courtship and marriage |
+| 12 | Every order button in plain sight: the fleet bar, its Send button and the build buttons | Casual $2 | $0.50 | Out |
 | 13 | Family turning points always come as scenes, never as a line in the log | Story $2 | $0.50 | To do |
 | 14 | Four times the words for events that repeat | Story $2 | $0.50 | To do |
 | 15 | More a poor house can afford in its first year | Grand strategy $2 | $0.50 | To do |
@@ -70,7 +70,7 @@ add the new row to `prices.json` and what they asked for to `raises.json`, then 
 | 19 | Forecasts that count everything that will happen | Grand strategy $1.5 | $0.38 | To do |
 | 20 | Ships and captains with histories and honours | War gamer $1.5 | $0.38 | To do |
 | 21 | Taking the capital or breaking a house shakes the Republic | War gamer $1.5 | $0.38 | To do |
-| 22 | Three to five picture cards for building, in place of the wide table | Casual $1.5 | $0.38 | Built, not out yet |
+| 22 | Three to five picture cards for building, in place of the wide table | Casual $1.5 | $0.38 | Out |
 | 23 | A story mode, where the steward runs the accounts | Story $1 | $0.25 | To do |
 | 24 | Ask before a peace is accepted, and show how every plot ends | Grand strategy $1 | $0.25 | To do |
 | 25 | One small win within reach every year | Casual $1 | $0.25 | To do |

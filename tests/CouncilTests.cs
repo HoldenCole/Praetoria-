@@ -75,6 +75,7 @@ public class CouncilTests
         Year(tc);
         int after = w.Relationship(head.Id, me.Id).Disposition; Assert.True(after >= HouseholdSystem.EnvoyBase + 3 - 2, $"regard {after}");   // the call, less whatever else the year did
         Assert.Contains(target.Name, d.LastReport); Assert.Contains("credit", d.LastReport); Assert.Contains(HouseholdSystem.PostFlag(HouseholdSystem.Envoy), envoy.Flags);
+        head = Economy.HeadOf(w, target)!; head.Age = 40; head.Health = 100;   // and the same head to call on in the years after
         // at the reserve an envoy stays at home
         d.Reserve = 100000; Year(tc); Assert.Contains("Stayed at home", d.LastReport);
         // and one as warm as an envoy can make them is not called on for nothing

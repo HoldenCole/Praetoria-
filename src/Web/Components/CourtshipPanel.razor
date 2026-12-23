@@ -47,7 +47,7 @@
                 <div class="dy-blk-sub">They are <b class="@(m.Estranged || m.Warmth <= CourtshipSystem.ColdAt ? "ui-down" : m.Warmth >= CourtshipSystem.WarmAt ? "ui-up" : "")">@CourtshipSystem.WarmthName(m)</b>.
                     @(m.Estranged ? "No children will come of it until they are reconciled." : m.Warmth >= CourtshipSystem.WarmAt ? "Children come more readily" + (m.Has(pid) ? ", and the marriage eases you." : ".") : m.Warmth <= 20 && m.Has(pid) ? "It wears on you." : "")</div>
                 <div class="you-acts dy-acts suit-acts">
-                    @if (m.Has(pid)) { <Plate Label="Tend the marriage" Icon="charm" Small="true" CostIcon="public-speaker" CostText="1" Locked="@(tend != null)" Disabled="@(tend != null)" Need="@LifePanel.Say(tend)" ShowNeed="false" Tip="@TendTip" OnClick="() => G.Execute(new MarriageCommand(pid, mid, MarriageCommand.Tend))" /> }
+                    @if (m.Has(pid)) { <Plate Label="Tend the marriage" Icon="charm" Small="true" CostIcon="public-speaker" CostText="1" Locked="@(tend != null)" Disabled="@(tend != null)" Need="@LifePanel.Say(tend)" ShowNeed="false" Tip="@TendTip" OnClick="() => Spend(new MarriageCommand(pid, mid, MarriageCommand.Tend))" /> }
                     @if (!m.Has(pid)) { <span class="you-lbl">Their marriage is their own.</span> }
                     else if (_confirm == DivKey + mid) { <Plate Label="Yes, end the marriage" Small="true" Class="dy-veto" Tip="The marriage ends" OnClick="() => { _confirm = null; G.Execute(new MarriageCommand(pid, mid, MarriageCommand.Divorce)); }" /> <Plate Label="No" Small="true" Tip="Keep the marriage" OnClick="() => _confirm = null" /> }
                     else { <Plate Label="Divorce" Small="true" Tip="@DivorceTip(w, m, sh, house)" OnClick="() => Ask(DivKey, mid)" /> }
@@ -131,7 +131,7 @@
                                 if (act.id == CourtshipSystem.ActRival && rival == null) continue; if (act.id == CourtshipSystem.ActTime && (child || !mine)) continue;
                                 string a = act.id; var no = new WooCommand(pid, sid, a).Refusal(G.Ctx);
                                 <Plate Label="@(mine ? act.label : Help(act.help, who))" Icon="@act.icon" Small="true" CostIcon="@act.costIcon" CostText="@act.cost" Locked="@(no != null)" Disabled="@(no != null)" Need="@LifePanel.Say(no)" ShowNeed="false"
-                                       Tip="@($"[{act.icon}] {(mine ? act.label : Help(act.help, who))}\n{CourtshipSystem.ActSays(w, s, a)} One act a year for each courtship.")" OnClick="() => G.Execute(new WooCommand(pid, sid, a))" />
+                                       Tip="@($"[{act.icon}] {(mine ? act.label : Help(act.help, who))}\n{CourtshipSystem.ActSays(w, s, a)} One act a year for each courtship.")" OnClick="() => Spend(new WooCommand(pid, sid, a))" />
                             }
                             @if (acted) { <span class="you-lbl">@(mine ? "Done for this year." : "You have helped this year.")</span> }
                             else if (!mine) { <span class="you-lbl">Optional.</span> }
@@ -268,6 +268,12 @@
     private string _sort = "";
     /// <summary>The prospect picked in the table, whose order bar stands at its foot (the likeliest when none is).</summary>
     private string? _pick;
+    /// <summary>Opens the evening the act brought, where it brought one (Core's Evenings): the scene follows the button that asked for it.</summary>
+    [Parameter] public EventCallback<string> OnGo { get; set; }
+    private async Task Spend(Praetoria.Core.Commands.ICommand act)
+    {
+        if (G.Execute(act) && G.Turn!.Questions.FirstOrDefault(q => !q.Resolved && q.Question!.Kind == Questions.Evening) is { } evening) await OnGo.InvokeAsync(Alerts.Report + evening.Question!.Key);
+    }
     private static (string name, int level) Best(Character c) => c.Skills.Count == 0 ? ("", 0) : c.Skills.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => (kv.Key, kv.Value)).First();
     /// <summary>What they are like, in a word or two: their nature traits by name, the first two.</summary>
     private string Nature(Character c) => string.Join(", ", c.NatureTraits.OrderBy(t => t, StringComparer.Ordinal).Take(2).Select(t => ProfileProjection.TraitName(G.Content!, t).ToLowerInvariant()));

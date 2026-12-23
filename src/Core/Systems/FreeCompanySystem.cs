@@ -345,7 +345,7 @@ public static class FreeCompanySystem
                 if (c.Term > 0) { if (w.Turn >= c.Term) { Leave(w, d, c, $"its term of guard at {w.Galaxy?.System(c.Guards)?.Name ?? c.Guards} is over"); continue; } }
                 else if (!AtWarFor(w, c)) { Leave(w, d, c, "the war it was hired for is over"); continue; }
                 if (w.Turn <= c.Since + 1) continue;   // the first year was paid when it was hired, and carries it through this turn (round 2, I-03: it was charged again at once, and a company hired with the last credits left unpaid)
-                if (employer.Id != mine && employer.Treasury.Credits < c.Pay * OthersKeepYears) { Leave(w, d, c, $"{employer.Name} would not spend the last of its treasury on its pay"); continue; }
+                if (employer.Id != mine && employer.Treasury.Credits < c.Pay * OthersKeepYears) { Leave(w, d, c, "there was not enough left in the treasury to pay them"); continue; }
                 if (employer.Treasury.Credits < c.Pay) { Leave(w, d, c, $"its pay of {Money.Credits(c.Pay)} was not found", spurned: true); continue; }
                 using (Praetoria.Core.Diagnostics.Perf.Time("book:freepay")) employer.Treasury.Credits -= c.Pay;   // quiet: the pay is a line of the year's known outgoings (HouseAccounts.Keeps), booked with the fleets' keep
                 if (c.Term == 0) WarLedger.Wages(w, employer.Id, c.Pay, c.Against);   // and a cost of the war it was hired for
