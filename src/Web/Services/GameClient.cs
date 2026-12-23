@@ -239,6 +239,10 @@ public sealed class GameClient
 
     public Scenario Scenario(string id) => ScenarioLoader.LoadFromContent(ContentRoot, id);
 
+    /// <summary>The reports of the first years of the last three sagas, by event id: kept by the page in the browser's own store, given to the next
+    /// saga begun (World.SeenBefore).</summary>
+    public HashSet<string> SeenBefore { get; } = new(StringComparer.Ordinal);
+
     /// <summary>Start a run: build the world, apply character creation, open the first turn's briefing.</summary>
     public void Start(string scenarioId, ulong seed, CreationOptions creation, string mode, double difficulty, string intensity, double autonomy, string beyond = "default", string aggression = "default", string size = "small", string shape = Praetoria.Core.Galaxy.GalaxyLayout.Any, string ease = "standard", IEnumerable<string>? boosts = null, bool tutorial = false)
     {
@@ -251,6 +255,7 @@ public sealed class GameClient
         if (!creation.IsEmpty) CharacterCreation.Apply(world, content, creation);
         ScenarioId = scenarioId; Seed = seed;
         MoneySettings.Begin(world);
+        if (!tutorial) world.SeenBefore.UnionWith(SeenBefore);   // no two sagas open alike (docs/EVENTS.md)
         if (tutorial) TutorialSystem.Begin(world);   // the tutorial's coach takes the first years' place: never both (docs/TUTORIAL.md)
         else if ((FirstGame && Guided) || world.InAcademy) FirstStepsSystem.Begin(world, content.Academy.FirstYears, scenarioId);   // the first years (docs/ACADEMY.md); a sandbox begins without them
         Turn = new TurnController(world, content, briefingBudget: ReportsAYear); Turn.Fleets.HandBattles = HandBattles || tutorial;
@@ -283,7 +288,7 @@ public sealed class GameClient
         Praetoria.Core.Galaxy.GalaxyGrowth.Grow(world, content, size, shape);   // a larger map, if one was asked for (docs/GALAXY_SIZE.md)
         CharacterWorkshop.Apply(world, content, spec);
         ScenarioId = "a character of your own"; Seed = seed;
-        MoneySettings.Begin(world);
+        MoneySettings.Begin(world); world.SeenBefore.UnionWith(SeenBefore);
         if ((FirstGame && Guided) || world.InAcademy) FirstStepsSystem.Begin(world, content.Academy.FirstYears, "custom");   // the first years (docs/ACADEMY.md); a sandbox begins without them
         Turn = new TurnController(world, content, briefingBudget: ReportsAYear); Turn.Fleets.HandBattles = HandBattles;
         CharacterWorkshop.Finish(Turn, spec);

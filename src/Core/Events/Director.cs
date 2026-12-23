@@ -47,6 +47,9 @@ public sealed class Director
         return had;
     }
 
+    /// <summary>The years that are a saga's opening, for <see cref="World.SeenBefore"/>.</summary>
+    public const int OpeningYears = 5;
+
     public double WeightOf(EventDef def, World world) => WeightOf(def, world, 0);
 
     /// <summary>Is the report raised by something that happened this year or last (a world flag it reads, marked then)?</summary>
@@ -81,6 +84,10 @@ public sealed class Director
 
         // The Reach's past comes with its clock, one report every five to seven years (round 2, B-13; Presentation.Lore.Tick).
         w *= Presentation.Lore.Bias(def, world);
+
+        // No two sagas open alike: what the player had in the first years of their last ones comes far less readily in these, news or not
+        // (the price trend, 2026-12-23: "the same illness, the same suit" in three sagas of four).
+        if (world.Turn <= OpeningYears && world.SeenBefore.Contains(def.Id)) w *= IsNews(def, world) ? 0.4 : 0.08;
 
         // A lull breeds complications: weight above-ambient events up the longer nothing has happened.
         if (def.Tier != EventTier.Ambient)

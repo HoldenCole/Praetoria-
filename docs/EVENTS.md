@@ -424,6 +424,20 @@ Three starts tell a story of their own beside whatever the years bring (src/Core
   take them, so each plot has a scene for the empty place: *The Book He Kept*, *The Empty Place*.
 - It is not a campaign (docs/CAMPAIGNS.md): nothing else in the saga is scripted.
 
+## No two openings alike (2026-12-23)
+
+The strategy buyer of the price trend had "the same illness, the same suit" in three sagas of four. Measured over twelve seeds of five years:
+two of the household's scenes (`something_between_you`, `one_who_stands_by_you`) opened eleven sagas in twelve.
+
+- **What was seen is remembered.** The page keeps the reports of the first five years of the last three sagas in the browser
+  (`praetoria.openings`) and gives them to the next as `World.SeenBefore`; the Director draws them at a twelfth of their weight in its
+  first five years, and at two fifths where they are news.
+- **Old feelings wait their while.** What someone has felt since before the saga began is said from a year between the second and the
+  eighth, by the saga (`TableSystem.SetBefore`), and three years later where the player had such a scene last time. What you have done
+  since is said at once, as it was. People in a start's own plot speak there while it runs.
+- Over twelve sagas played one after another, the Old Lion's first years now hold 26 different reports where they held 19, the New
+  Man's 26 for 18, and the Risen Officer's 29 for 19.
+
 ## No new verbs
 
 None of the four sets added a condition or an effect verb. Everything is said with the verbs already in

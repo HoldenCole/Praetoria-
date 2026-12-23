@@ -263,6 +263,7 @@ public sealed class TurnController
         MapMarks.Open(World);   // last year's marks on the map are struck out (docs/GALAXY.md, "The year played back")
         World.Turning = true;   // what happens as the year turns is the year that ended's, and the chronicle dates it so (World.YearOfRecord)
         Presentation.TurnStages.Resume(World);   // the second half of the year's turn is watched as the first was
+        if (World.Turn == 1) TableSystem.SetBefore(World);
         CaesarSystem.Open(World);   // once, at the start of the first year in the Reach: the same moment in an unbroken run and a resumed one
         LadderSystem.Handover(World);   // a head who died after the year's business was drawn: the seat's year is the new head's
         foreach (var pools in World.Pools.Values) pools.Regenerate();

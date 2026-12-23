@@ -905,6 +905,30 @@ else
     // Whether this browser's first game is still to come or under way is kept as praetoria.firstyears: "on" while a first game's list
     // stands, "done" once one has ended (every step done, put away, or its third year over). A browser that has neither, and has not seen
     // the primer, is a newcomer's. The rail's labels show by themselves in a first game's first years, unless chosen in Options.
+    /* the reports of each saga's first years, the last three sagas, in the browser's own store, so the next saga does not open like them
+       (World.SeenBefore; docs/EVENTS.md, "No two openings alike"): "id=event,event;id=event" the newest last */
+    private const string OpeningsStore = "praetoria.openings"; private List<(string saga, HashSet<string> had)>? _openings; private string _openingsText = "";
+    private async Task OpeningsKept()
+    {
+        if (_openings == null)
+        {
+            _openings = new();
+            try { _openingsText = await JS.InvokeAsync<string?>("localStorage.getItem", OpeningsStore) ?? ""; } catch { }
+            foreach (var part in _openingsText.Split(';', StringSplitOptions.RemoveEmptyEntries))
+                if (part.Split('=') is [var id, var had]) _openings.Add((id, had.Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal)));
+            Remembered();
+        }
+        if (G.World is not { InAcademy: false, Tutorial: null } w || G.Turn == null || w.Turn < 1 || w.Turn > Praetoria.Core.Events.Director.OpeningYears) return;
+        string saga = G.ScenarioId + "." + G.Seed; int at = _openings.FindIndex(o => o.saga == saga);
+        if (at < 0) { _openings.Add((saga, new(StringComparer.Ordinal))); at = _openings.Count - 1; }
+        int before = _openings[at].had.Count; foreach (var b in G.Turn.Briefing) _openings[at].had.Add(b.Fired.Def.Id);
+        if (_openings[at].had.Count == before) return;
+        while (_openings.Count > 3) _openings.RemoveAt(0);
+        Remembered(); string text = string.Join(";", _openings.Select(o => o.saga + "=" + string.Join(",", o.had)));
+        if (text != _openingsText) { _openingsText = text; try { await JS.InvokeVoidAsync("localStorage.setItem", OpeningsStore, text); } catch { } }
+    }
+    private void Remembered() { G.SeenBefore.Clear(); foreach (var o in _openings!) G.SeenBefore.UnionWith(o.had); }
+
     private bool _firstRead; private string _firstYears = "";
     private async Task FirstYearsCheck()
     {
@@ -927,6 +951,7 @@ else
             if (now == "on" && (w.FirstSteps.Dismissed || w.Turn > cat.Years || FirstStepsSystem.AllDone(w, cat))) now = "done";
             if (now != _firstYears) { _firstYears = now; G.FirstGame = now == "on"; try { await JS.InvokeVoidAsync("localStorage.setItem", "praetoria.firstyears", now); } catch { } }
         }
+        await OpeningsKept();
         var shown = _set.WithLabels();
         if (shown != _set) { _set = shown; StateHasChanged(); }
     }

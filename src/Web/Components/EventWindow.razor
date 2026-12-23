@@ -31,7 +31,7 @@
     string tier = b.Resolved ? "Answered" : b.Waiting ? "Waiting on your answer" : b.Setpiece ? "A turning point" : b.Tier == "AMBIENT" ? "In passing" : "A situation";
     var told = b.Resolved ? G.AnsweredOf(b.Item) : null; bool outcome = told != null && !_reread;
     var chapter = G.Content!.Campaigns.ChapterOf(b.Item.Fired.Def.Id);   // a written story's own report says which chapter it is (docs/CAMPAIGNS.md)
-    string voice = Voice(RoleTheme.Kicker(RoleTheme.Of(w)));
+    string voice = b.Item.Question?.Kind == Questions.Evening ? "An evening" : Voice(RoleTheme.Kicker(RoleTheme.Of(w)));
     string titleSize = b.Title.Length <= 14 ? "t1" : b.Title.Length <= 20 ? "t2" : b.Title.Length <= 28 ? "t3" : "t4";
 }
 <div class="ev-veil" @onclick="OnClose">

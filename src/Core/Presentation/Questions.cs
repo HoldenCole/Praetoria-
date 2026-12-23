@@ -336,7 +336,7 @@ public static class Questions
             Key = $"{Evening}:{e.With.Id}:{w.Turn}", Kind = Evening, Scene = e.Scene.Art, Due = w.Turn, Title = Evenings.Title(e.Scene, e.With), Body = Evenings.Body(w, e.Scene, e.With),
             Facts = e.Suit != null ? $"{first}'s favour stands at {e.Suit.Favour} of 100. {first} is {like}." : $"The marriage's warmth stands at {e.Match!.Warmth} of 100. {first} is {like}.",
             Lapse = "Left unanswered, the evening passes, and nothing more is said of it.",
-            Cast = Roles(("beloved", e.With.Id)), Go = "dynasty:marriages", GoSays = "See your marriages",
+            Cast = Roles((e.Match != null ? "spouse" : "beloved", e.With.Id)), Go = "dynasty:marriages", GoSays = "See your marriages",
             Answers = new[] { Reply(0), Reply(1), Reply(2) },
         });
     }

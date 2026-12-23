@@ -16,7 +16,7 @@
    "strategy": 5,
    "war": 3
   },
-  "state": "Built, not out yet"
+  "state": "Out"
  },
  {
   "what": "A written plot for every start, 8 to 12 linked scenes with endings set by your choices",
@@ -25,7 +25,7 @@
    "story": 5,
    "casual": 4
   },
-  "state": "Two stories out; three starts have plots built, the rest to write"
+  "state": "Two stories and plots for three starts are out; the rest to write"
  },
  {
   "what": "Different opening events in every saga",
@@ -33,7 +33,7 @@
   "adds": {
    "strategy": 3.5
   },
-  "state": "To do"
+  "state": "Built, not out yet"
  },
  {
   "what": "Positions, reserves, targets and ground that matter in battle",
@@ -49,7 +49,7 @@
   "adds": {
    "story": 3.5
   },
-  "state": "Built, not out yet"
+  "state": "Out"
  },
  {
   "what": "People answer back after a choice, and quote it later",
@@ -57,7 +57,7 @@
   "adds": {
    "story": 2.5
   },
-  "state": "Begun: courtship and marriage"
+  "state": "Begun: courtship and marriage are out"
  },
  {
   "what": "Bigger wars early: a start already at war, with allies and several fronts",

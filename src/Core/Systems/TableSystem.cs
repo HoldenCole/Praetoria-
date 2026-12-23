@@ -173,10 +173,10 @@ public static class TableSystem
         }
         // one of the household whose regard of the head has gone cold, the coldest first; and one whose regard has grown warm, the warmest
         var all = Household(w, head);
-        if (Spaced(w, "table:cold") && all.Where(c => Opinion.Of(w, c.Id, head.Id) <= ColdAt && !c.Flags.Any(f => f.StartsWith("table_cold:", StringComparison.Ordinal) && int.TryParse(f[11..], out int t) && w.Turn - t < ColdYears))
+        if (Spaced(w, "table:cold") && all.Where(c => Opinion.Of(w, c.Id, head.Id) <= ColdAt && Ripe(w, c, head) && !c.Flags.Any(f => f.StartsWith("table_cold:", StringComparison.Ordinal) && int.TryParse(f[11..], out int t) && w.Turn - t < ColdYears))
                .OrderBy(c => Opinion.Of(w, c.Id, head.Id)).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault() is { } cold)
             list.Add(new Scene(Cold, cold.Id, "", "", "table_cold:" + w.Turn));
-        if (Spaced(w, "table:warm") && all.Where(c => Opinion.Of(w, c.Id, head.Id) >= WarmAt && !c.Flags.Contains("table_warm"))
+        if (Spaced(w, "table:warm") && all.Where(c => Opinion.Of(w, c.Id, head.Id) >= WarmAt && Ripe(w, c, head) && !c.Flags.Contains("table_warm"))
                .OrderByDescending(c => Opinion.Of(w, c.Id, head.Id)).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault() is { } warm)
             list.Add(new Scene(Warm, warm.Id, "", "", "table_warm"));
         return list.OrderBy(x => Array.IndexOf(Order, x.Flag)).ToList();   // a stable sort: within a kind, the order found
@@ -254,6 +254,16 @@ public static class TableSystem
     }
 
     /// <summary>Whether the last scene of a kind came long enough ago, or never.</summary>
+    /// <summary>What someone has felt since before the saga began waits its own while to be said, two years to nine, by the saga
+    /// (<see cref="SetBefore"/>); what the head has done since is said as it always was. The people of a start's own plot speak in it, while it runs (StartPlot). The two scenes opened eleven sagas in twelve.</summary>
+    private static bool Ripe(World w, Character c, Character head) => !StartPlot.Spared(w, c) && (w.Turn >= w.Counter(BeforeKey)
+        || RegardBook.Notes(w, c.Id, head.Id).Where(n => n.Cause is not (RegardBook.Start or RegardBook.Earlier)).Sum(n => Math.Abs(n.Amount)) >= DoneSince);
+    public const string BeforeKey = "table:before_from"; private const int DoneSince = 15;
+    /// <summary>Set, as the first year opens, the year from which old feelings are spoken of. Off a copy of the world's dice, so none is spent;
+    /// later again where the player had such a scene in the first years of the last sagas.</summary>
+    public static void SetBefore(World w) => w.WorldCounters[BeforeKey] = (w.SeenBefore.Contains(EventOf(Cold)) || w.SeenBefore.Contains(EventOf(Warm)) ? 5 : 2) + Data.WorldBuilder.RngFor(w).NextInt(0, 7);
+    private static string EventOf(string flag) => flag == Cold ? "something_between_you" : "one_who_stands_by_you";
+
     private static bool Spaced(World w, string key) => !w.WorldCounters.TryGetValue(key, out int last) || w.Turn - last >= Spacing;
 
     /// <summary>Everyone at the head's table: the spouse, and those of the house of age, blood or taken in, by id.</summary>
