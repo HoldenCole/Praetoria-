@@ -38,6 +38,17 @@ public static class Marks
         ["oath_waits_on_the_fleet"] = "Keeps the oath sworn over Anvil's Rest for the year the house has the hulls to keep it.",
         ["oath_pressed"] = "Had the Senate asked about Anvil's Rest at every sitting for a season.",
         ["name_cleared"] = "Had the record of Anvil's Rest put right: a clerk of House Harrow had the yard's book open the day the order was given.",
+        // the far neighbours: what was answered, which what follows remembers (content/events/neighbours.json)
+        ["veyran_book_sent"] = "Sent the archive on Ashmere an old harbour book, with the line in it that the Regents of Veyra were looking for.",
+        ["veyran_copy_sent"] = "Sent the archive on Ashmere a copy of an old harbour book, one line shorter than the book.",
+        ["karsk_name_given"] = "Gave the Karsk Directorate the name of an unhappy officer of the house.",
+        ["karsk_file_returned"] = "Read the Karsk Directorate's file on {himself}, and handed it back.",
+        ["tallow_lot_bought"] = "Bought a lot in the Tallow Combine: on paper, one of its citizens.",
+        ["tallow_asked_price"] = "Asked the Tallow Combine, as a joke, what the house would cost.",
+        ["orrin_eldest"] = "Recognised the eldest of the three heirs of Orrin, and sent the grain that was owed.",
+        ["orrin_same_letter"] = "Sent the three rival heirs of Orrin the same letter, word for word.",
+        ["selkath_chart"] = "Bought a chart from a Selkath captain, with a lane on it that no other chart has.",
+        ["selkath_mended"] = "Had a Selkath ship's keel mended at the house's cost, and asked for nothing.",
         // the household
         ["adopted"] = "Adopted into the house by its head, and of its line now.",
         ["taken_in"] = "Taken into the household from outside it.",
@@ -251,6 +262,11 @@ public static class Marks
     /// <summary>Marks whose words read badly as their id does.</summary>
     private static readonly Dictionary<string, string> Phrases = new(StringComparer.Ordinal)
     {
+        ["veyran_book_sent"] = "sent Ashmere the book", ["veyran_copy_sent"] = "sent Ashmere a short copy",
+        ["karsk_name_given"] = "gave Karsk a name", ["karsk_file_returned"] = "handed Karsk its file back",
+        ["tallow_lot_bought"] = "a citizen of Tallow, on paper", ["tallow_asked_price"] = "asked Tallow for a price",
+        ["orrin_eldest"] = "a friend to Orrin's eldest", ["orrin_same_letter"] = "wrote Orrin one letter, three times",
+        ["selkath_chart"] = "holds a Selkath chart", ["selkath_mended"] = "mended a Selkath keel",
         ["table_promised"] = "promised their family's safety", ["table_match_promised"] = "promised a match",
         ["duel_masters_pupil"] = "the duel master's pupil", ["quarrel_first"] = "in a quarrel", ["quarrel_second"] = "in a quarrel", ["in_law"] = "an in-law",
     };
