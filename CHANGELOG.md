@@ -14,6 +14,8 @@
   sound off and on.
 
 ### Changed
+- **Building starts from three picture cards.** The steward's best three for a world stand first, with what each costs, clears and pays back; the full
+  table is under them, and its buttons no longer run off the edge. The picked fleet's bar is never squeezed narrower than its Send button.
 - **The interface has a look of its own** (docs/VISUAL_SYSTEM.md 2.10). Windows are cut from porphyry in frames of green bronze, and each hangs a
   standard in its house's or its office's dye. Event cards stand the scene full height beside the words, the map fills every land with its
   holder's colour, the chronicle is written on vellum, and new typefaces draw all of it. The slate, the thin grey lines, the gold buttons and the

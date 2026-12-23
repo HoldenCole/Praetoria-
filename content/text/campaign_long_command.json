@@ -84,6 +84,9 @@
    "body": "{dario.name} comes in after the watch has changed and puts a paper on your desk. It is his resignation, signed, with a gap where the date should be. “If you ever take the fleet to Aurelia,” he says, “I will fly your ship there, because I told you at Cinder Gate that I would follow you. And then I will hand you that, and go home.” He has gone rather red. “I wanted you to have it now, while there is nothing to use it for. So that it is not a threat. It is only the date I have left out.”",
    "versions": [
     {
+     "body": "The Senate honoured you for eleven weeks and then sent the baton back. House Thalen had got out of the trap while its new keeper was still unpacking. {dario.name} brings it to your cabin wrapped in a towel, and under it is a paper: his resignation, signed, with a gap where the date should be. “If you ever take the fleet to Aurelia,” he says, “I will fly your ship there, because I said that I would follow you. And then I will hand you that, and go home. I wanted you to have it now, so that it is not a threat. It is only the date I have left out.”"
+    },
+    {
      "body": "{dario.name} comes in after the watch has changed and puts a paper on your desk. It is his resignation, signed, with a gap where the date should be. “I liked your one word,” he says. “I have it over my bunk. But I keep wondering what the next one is.” He has gone rather red. “If you ever take the fleet to Aurelia, I will fly your ship there, because I said that I would follow you. And then I will hand you that, and go home. I wanted you to have it now, so that it is not a threat. It is only the date I have left out.”"
     },
     {

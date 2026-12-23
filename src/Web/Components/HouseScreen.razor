@@ -757,7 +757,27 @@
                                     var listed = _buildSort.Order(rows.Where(r => (!_buildNow || r.bo.Refusal == null) && (_buildKind.Length == 0 || r.kind == _buildKind)),
                                         (r, k) => k switch { "name" => r.bo.Name, "cost" => Economy.WorthOf(w, r.bo.Cost), "yield" => Economy.WorthOf(w, r.y.Yield), "keep" => Economy.WorthOf(w, r.y.Upkeep), "net" => r.y.Worth, "lift" => r.y.Lift, "pays" => r.y.Pays ? r.y.Payback : null, "years" => r.bo.BuildTurns, _ => null }).ToList();
                                     var ahead = ya;
-                                    <div class="hs-sub-hd">Can be built here <span>@nowBuild.Count now, of @canBuild.Count</span></div>
+                                    @* the three the steward would build first, as cards (the price trend's casual buyer): the soonest to pay back, one of a kind, and
+                                       none that would take the year below nothing; the whole table stands under them *@
+                                    var best = rows.Where(r => r.bo.Refusal == null && r.y.Pays && MoneyTrap.Shares(w, house, ahead, r.bo.Cost, r.bo.BuildTurns) == null).OrderBy(r => r.y.Payback).ThenBy(r => r.bo.Id, StringComparer.Ordinal).GroupBy(r => r.kind).Select(g => g.First()).Take(3).ToList();
+                                    @if (best.Count > 0)
+                                    {
+                                        <div class="hs-sub-hd">What the steward would build first</div>
+                                        <div class="hs-best" data-build-best="@hid">
+                                            @foreach (var (bo, y, kind) in best)
+                                            {
+                                                string bestId = bo.Id; ICommand bestAct = bo.Work != null ? new BuildWorkCommand(pid, sysId, homeBody, bestId, c.Holdings, c.Titles) : new BuildCommand(pid, hid, bestId, c.Holdings, c.Titles);
+                                                <div class="hs-best-card" data-build-pick="@bestId">
+                                                    @if (G.WorkPicture(bestId) is { } pic) { <img src="@pic" alt="" /> }
+                                                    <b>@Cap(bo.Name)</b>
+                                                    <span class="hs-best-gain">@if (y.PerYearExact > 0) { <text>Clears @Money.SignedExact(y.PerYearExact) a year</text> } else { <text>Lifts the world, worth @Money.SignedExact(y.LiftExact) a year</text> }</span>
+                                                    <small>Costs @CourtProjection.Bundle(bo.Cost).@(bo.BuildTurns > 1 ? $" {Cap(Counted.Years(bo.BuildTurns))} to build." : "") Pays back in @y.PaysBack.</small>
+                                                    <Plate Label="@(bo.BuildTurns > 1 ? "Begin" : "Build")" Icon="build" Small="true" Class="primary" Tip="@($"[build] {(bo.BuildTurns > 1 ? "Begin" : "Build")} {bo.Name}\nCost: {CourtProjection.Bundle(bo.Cost)}, about {Money.Show(y.CostWorth)} credits in all{(bo.BuildTurns > 1 ? $": {CourtProjection.SharesSaid(bo.Cost, bo.BuildTurns)}" : "")}")" OnClick="() => G.Execute(bestAct)" />
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+                                    <div class="hs-sub-hd">Everything that can be built here <span>@nowBuild.Count now, of @canBuild.Count</span></div>
                                     <div class="ui-filters hs-build-filters">
                                         <Check Value="_buildNow" Label="Possible now" Tip="Show only what can be begun now; untick for everything a slot here could take, with what each lacks" OnChange="v => _buildNow = v" />
                                         <Select Options="kindOpts" Value="@_buildKind" Placeholder="Every kind" Pick="build-kind" Tip="Show one kind: what it brings most of" OnChange="v => _buildKind = v" />

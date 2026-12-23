@@ -4,7 +4,8 @@
   "kind": "feature",
   "adds": {
    "war": 5,
-   "strategy": 3
+   "strategy": 3,
+   "casual": 3
   },
   "state": "Built, not out yet"
  },
@@ -21,9 +22,10 @@
   "what": "A written plot for every start, 8 to 12 linked scenes with endings set by your choices",
   "kind": "feature",
   "adds": {
-   "story": 5
+   "story": 5,
+   "casual": 4
   },
-  "state": "Next: campaigns"
+  "state": "Two stories built, not out yet; more to write"
  },
  {
   "what": "Different opening events in every saga",
@@ -63,7 +65,7 @@
   "adds": {
    "war": 2.5
   },
-  "state": "Next: campaigns"
+  "state": "Built as a story, not out yet"
  },
  {
   "what": "A pay-off when an aim is met, then a choice of harder aims",
@@ -134,7 +136,8 @@
   "what": "Portraits that match the person: age, likeness, children, feeling",
   "kind": "fix",
   "adds": {
-   "story": 1.5
+   "story": 1.5,
+   "casual": 4.5
   },
   "state": "To do"
  },
@@ -167,6 +170,46 @@
   "kind": "fix",
   "adds": {
    "strategy": 1
+  },
+  "state": "To do"
+ },
+ {
+  "what": "Every order button in plain sight: the fleet bar, its Send button and the build buttons",
+  "kind": "fix",
+  "adds": {
+   "casual": 2
+  },
+  "state": "Built, not out yet"
+ },
+ {
+  "what": "Three to five picture cards for building, in place of the wide table",
+  "kind": "fix",
+  "adds": {
+   "casual": 1.5
+  },
+  "state": "Built, not out yet"
+ },
+ {
+  "what": "Fewer figures in the first years, and a year in brief about people",
+  "kind": "fix",
+  "adds": {
+   "casual": 1.5
+  },
+  "state": "To do"
+ },
+ {
+  "what": "Reports never cut short above their answers",
+  "kind": "fix",
+  "adds": {
+   "casual": 1
+  },
+  "state": "To do"
+ },
+ {
+  "what": "One small win within reach every year",
+  "kind": "feature",
+  "adds": {
+   "casual": 1
   },
   "state": "To do"
  }

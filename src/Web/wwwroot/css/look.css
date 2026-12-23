@@ -183,3 +183,12 @@
 .fr-tale .sc-name { font: 800 2rem/1 var(--f-display); color: #fff0da; } .fr-tale:hover .sc-name, .fr-tale:focus-visible .sc-name { color: #ffb48c; } .fr-tale-line { font: 400 1.1333rem/1.35 var(--f-prose); color: #f3e8d6; } .fr-tale small { font: 500 .9333rem/1.3 var(--f-ui); color: #d3c2b6; }
 :where(.ui-w1100) .fr-tale-t { padding-right: 1rem; } :where(.ui-w620) .fr-tales { grid-template-columns: 1fr; }
 :where(.ui-h860) .battle-box .bt-card .ui-card-mark { left: auto; right: .5rem; top: 50%; transform: translateY(-50%) rotate(-12deg); }
+/* ---- the steward's first three buildings as picture cards, and the whole table's buttons always in sight ---- */
+.hs-best { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; margin: .3rem 0 1.2rem; }
+.hs-best-card { display: flex; flex-direction: column; gap: .3rem; padding: 0 .7rem .7rem; background: #3a1b27; clip-path: polygon(0 0, 100% 0, 100% calc(100% - .9rem), calc(100% - .9rem) 100%, 0 100%); }
+.hs-best-card img { display: block; width: calc(100% + 1.4rem); margin: 0 -.7rem .3rem; aspect-ratio: 16 / 9; object-fit: cover; }
+.hs-best-card b { font: 600 1.1333rem/1.15 var(--f-display); color: #fff0da; } .hs-best-gain { font: 500 .9333rem/1.3 var(--f-ui); color: var(--good); } .hs-best-card small { flex: 1; font: 500 .8667rem/1.3 var(--f-ui); color: #d3c2b6; } .hs-best-card .ui-btn { align-self: flex-start; }
+.hs-build-table th:last-child, .hs-build-table td:last-child { position: sticky; right: 0; z-index: 1; background: #26111b; box-shadow: -10px 0 10px -6px rgba(0,0,0,.6); }
+/* ---- the picked fleet's bar is never narrower than its words and its Send button: with a panel and the coach open it lies over the lists ---- */
+.gs-shell.game .galaxy .order-bar { width: max(25rem, min(40rem, calc(100vw - var(--free-l) - var(--free-r) - 2.6rem))); z-index: 60; }
+:root:not(.coach-tight):not(.coach-squeeze) .gs-shell.game.on-map:has(.aim-plate.coach:not(.folded)) .galaxy .order-bar { left: min(calc(var(--free-l) + var(--coach-w) + 1.6rem), calc(100vw - 26rem)); width: max(25rem, min(40rem, calc(100vw - var(--free-l) - var(--free-r) - var(--coach-w) - 2.8rem))); }

@@ -59,6 +59,9 @@
    "year": 8,
    "tellings": [
     {
+     "if": "stood_down"
+    },
+    {
      "if": "order_refused"
     },
     {

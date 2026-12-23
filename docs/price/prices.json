@@ -26,6 +26,14 @@
    "buy_at_20": 8,
    "buy_at_30": 2,
    "refund": 46
+  },
+  "casual": {
+   "pay": 12,
+   "buy_at_10": 45,
+   "buy_at_15": 24,
+   "buy_at_20": 9,
+   "buy_at_30": 1,
+   "refund": 38
   }
  },
  {
@@ -55,6 +63,14 @@
    "buy_at_20": 21,
    "buy_at_30": 5,
    "refund": 33
+  },
+  "casual": {
+   "pay": 14,
+   "buy_at_10": 53,
+   "buy_at_15": 31,
+   "buy_at_20": 12,
+   "buy_at_30": 2,
+   "refund": 32
   }
  },
  {
@@ -84,6 +100,14 @@
    "buy_at_20": 27,
    "buy_at_30": 6,
    "refund": 29
+  },
+  "casual": {
+   "pay": 17,
+   "buy_at_10": 63,
+   "buy_at_15": 44,
+   "buy_at_20": 22,
+   "buy_at_30": 4,
+   "refund": 25
   }
  },
  {
@@ -113,6 +137,14 @@
    "buy_at_20": 21,
    "buy_at_30": 5,
    "refund": 32
+  },
+  "casual": {
+   "pay": 13,
+   "buy_at_10": 49,
+   "buy_at_15": 27,
+   "buy_at_20": 10,
+   "buy_at_30": 2,
+   "refund": 35
   }
  },
  {
@@ -142,6 +174,14 @@
    "buy_at_20": 26,
    "buy_at_30": 6,
    "refund": 29
+  },
+  "casual": {
+   "pay": 13.5,
+   "buy_at_10": 50,
+   "buy_at_15": 29,
+   "buy_at_20": 11,
+   "buy_at_30": 2,
+   "refund": 35
   }
  },
  {
@@ -171,6 +211,14 @@
    "buy_at_20": 36,
    "buy_at_30": 9,
    "refund": 24
+  },
+  "casual": {
+   "pay": 19,
+   "buy_at_10": 68,
+   "buy_at_15": 51,
+   "buy_at_20": 29,
+   "buy_at_30": 6,
+   "refund": 21
   }
  }
 ]
