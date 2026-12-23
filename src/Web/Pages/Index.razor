@@ -28,10 +28,11 @@ else if (_parts)
 }
 else if (G.Turn == null)
 {
-    <CreationScreen HasAutosave="@_hasAutosave" SaveLabel="@_saveLabel" KeptSaves="@_keptSaves" OnContinue="ContinueAutosave" OnLoadJson="LoadFromJson" OnSaves="() => _saves = true" OnSettings="() => _settings = true" OnHandbook="() => _primer = true" Guided="@_set.Guided" OnGuided="SetGuided" OnTutorial="StartTutorial" />
+    <CreationScreen HasAutosave="@_hasAutosave" SaveLabel="@_saveLabel" KeptSaves="@_keptSaves" OnContinue="ContinueAutosave" OnLoadJson="LoadFromJson" OnSaves="() => _saves = true" OnCredits="() => _credits = true" OnSettings="() => _settings = true" OnHandbook="() => _primer = true" Guided="@_set.Guided" OnGuided="SetGuided" OnTutorial="StartTutorial" />
     @if (_saves) { <SavesBox InGame="false" OnClose="() => _saves = false" OnLoad="LoadSave" OnChanged="ReadSaves" /> }
     @if (_settings) { <SettingsBox OnClose="() => _settings = false" OnChanged="ReadSettings" /> }
     @if (_primer) { <Primer OnClose="() => _primer = false" Start="glossary" /> }
+    @if (_credits) { <CreditsBox OnClose="() => _credits = false" /> }
     @* its questions (Begin a new saga?) are asked by the one ConfirmBox at the foot of the page, over every screen: a second here drew
        each question twice, one box over the other *@
 }
@@ -315,6 +316,7 @@ else
 <ConfirmBox />
 
 @code {
+    bool _credits;
     private bool _parts;
     /// <summary>The windows: their id, their glyph (docs/VISUAL_SYSTEM.md 8.2) and their name. The Galaxy is the map itself, with no socket.</summary>
     private static readonly (string id, string glyph, string label)[] Screens =

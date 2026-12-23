@@ -204,3 +204,11 @@
 :where(.ui-h860) .ev-win.many .ev-ch .label { font-size: 1.1rem; line-height: 1.18; } :where(.ui-h860) .ev-win.many .ev-ch .fx { max-width: 27rem; gap: .2667rem; } :where(.ui-h860) .ev-win.many .fx.ev-fx .chip { height: 1.7333rem; }
 :where(.ui-h860) .ev-win .ev-aside { padding: .5333rem 1rem .8rem; }
 .yb .yb-move { margin-left: .3em; }
+
+/* the credits on the title */
+.credits-row { padding: .7rem 0; border-bottom: 1px solid rgba(160, 170, 185, .18); }
+.credits-row:last-child { border-bottom: 0; }
+.credits-row h3 { margin: 0 0 .2rem; font-size: 1.05rem; }
+.credits-row p { margin: 0 0 .2rem; line-height: 1.45; }
+.credits-terms { opacity: .8; font-size: .92em; }
+.credits-terms a { color: inherit; text-decoration: underline; overflow-wrap: anywhere; }
