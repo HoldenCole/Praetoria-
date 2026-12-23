@@ -200,6 +200,12 @@ public sealed class EventEngine
         // the system that raised the card has named the version for what it is about (the court's commission, one scene to each place on its
         // ladder: the persona loop, round 3, "the same letter word for word, a third time"); no dice are thrown for it
         if (world.WorldCounters.TryGetValue(VersionKey(def.Id), out int named) && named >= 0 && named < n) return named;
+        // a scene that remembers: the version for the first flag that is set, else its own words (TextVersion.If)
+        if (_content.Text(def.Id) is { } told && told.Versions.Any(v => v.If.Length > 0))
+        {
+            for (int v = 0; v < told.Versions.Count; v++) if (told.Versions[v].If.Length > 0 && world.HasFlag(told.Versions[v].If)) return v + 1;
+            return 0;
+        }
         int last = LastVersion(def.Id, world), shown = ShownVersions(def.Id, world);
         var fresh = Enumerable.Range(0, Math.Min(n, 30)).Where(v => (shown & (1 << v)) == 0).ToList();
         if (fresh.Count > 0 && fresh.Count < n) return fresh[Rng.NextInt(0, fresh.Count)];

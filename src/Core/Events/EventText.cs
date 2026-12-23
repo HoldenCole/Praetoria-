@@ -36,6 +36,9 @@ public sealed class EventText
 /// <summary>One other version of a card's words (JSON: an entry of "versions" in a text entry).</summary>
 public sealed class TextVersion
 {
+    /// <summary>The world flag this version is for (JSON "if"): the scene remembers what was answered before. A text whose versions name flags
+    /// is told in the first whose flag is set, and in its own words where none is; no dice are thrown for it.</summary>
+    public string If { get; init; } = "";
     public string? Title { get; init; }
     public string Body { get; init; } = "";
     public IReadOnlyDictionary<string, string> Choices { get; init; } = new Dictionary<string, string>();

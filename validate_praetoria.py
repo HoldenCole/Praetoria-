@@ -190,6 +190,7 @@ def validate_events(ev,tx):
         # the other versions of the words (docs/EVENTS.md, "Versions"): a body each, and only the event's own choices
         for vi,ver in enumerate(t.get("versions",[]),start=2):
             if not ver.get("body"): errors.append(f"[{eid}] version {vi} has no body")
+            if ver.get("if"): read.add(ver["if"])   # a scene that remembers an answer
             vorph=set(ver.get("choices",{}))-cids
             if vorph: errors.append(f"[{eid}] version {vi} names choices the event does not have: {vorph}")
         def collect(conds):

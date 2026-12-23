@@ -112,13 +112,29 @@ public class BuyerFixesTests
         Assert.True(idle.Count == 0, string.Join("\n", idle)); Assert.True(fought > 0, "nothing was fought");
     }
 
+    // A later scene of a plot is told in the words for what was answered before (TextVersion.If).
+    [Fact]
+    public void A_later_scene_remembers_an_earlier_answer()
+    {
+        string Told(string? flag)
+        {
+            var w = Begin("the_new_man"); var t = new TurnController(w, Content); t.BeginTurn(); w.Turn = 12; w.WorldFlags.Add(StartPlot.FlagOf("the_new_man")); if (flag != null) w.WorldFlags.Add(flag);
+            foreach (var id in new[] { "the_name_under_the_paint", "one_of_four_hundred", "the_nail_by_the_door" }) { w.WorldFlags.Add(EventFlags.Fired(id)); w.WorldCounters[Director.LastFiredCounter(id)] = 11; }
+            var step = t.Engine.DrawMoment(w, new HashSet<string> { StartPlot.FlagOf("the_new_man") }, Array.Empty<string>())!;
+            return Content.Text(step.Def.Id)!.BodyOf(step.Version);
+        }
+        Assert.Contains("a third of the company", Told("orrell_share")); Assert.Contains("have been reading", Told(null));
+    }
+
     // Each start's own plot (StartPlot) keeps its appointments and comes to an end, whichever way it is answered.
     [Theory]
     [InlineData("the_old_lion", 0, "the_lions_mouth", 22)] [InlineData("the_old_lion", 1, "the_lions_mouth", 22)] [InlineData("the_old_lion", 2, "the_lions_mouth", 22)]
+    [InlineData("the_new_man", 0, "the_name_under_the_paint", 22)] [InlineData("the_new_man", 1, "the_name_under_the_paint", 22)] [InlineData("the_new_man", 2, "the_name_under_the_paint", 22)]
+    [InlineData("the_risen_officer", 0, "three_glasses", 22)] [InlineData("the_risen_officer", 1, "three_glasses", 22)] [InlineData("the_risen_officer", 2, "three_glasses", 22)]
     [InlineData("the_circling_heir", 0, "the_wrong_cup", 20)] [InlineData("the_circling_heir", 1, "the_wrong_cup", 20)] [InlineData("the_circling_heir", 2, "the_wrong_cup", 20)]
     public void A_starts_plot_is_told_to_an_end(string start, int pick, string first, int years)
     {
-        var w = Begin(start); var t = new TurnController(w, Content); var seen = new List<string>(); var ends = new[] { "would_i_have_been_good", "the_brothers_ledger", "who_pours", "an_empty_place" }; int last = 0;
+        var w = Begin(start); var t = new TurnController(w, Content); var seen = new List<string>(); var ends = new[] { "would_i_have_been_good", "the_brothers_ledger", "who_pours", "an_empty_place", "what_goes_on_the_board", "still_wet", "a_name_for_the_bow", "the_glass_you_fill" }; int last = 0;
         for (int y = 0; y < years && !w.IsDynastyDead && !seen.Any(s => ends.Contains(s.Split(' ')[0])); y++)
         {
             foreach (var i in t.BeginTurn())

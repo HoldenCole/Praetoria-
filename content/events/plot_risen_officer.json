@@ -1,0 +1,868 @@
+{
+  "//": "THE RISEN OFFICER'S PLOT, 'The Third Hull': the board that promoted Kessa counted two hulls taken in at Drydock Nine. There was a third, the Constancy, which broke Calderon's line to follow her and was lost with forty-one; he took the page out of the log before the board sat. StartPlot deals it a step every other year as a moment of the year (docs/EVENTS.md, 'A plot for each start'). Written by hand.",
+  "events": [
+    {
+      "id": "three_glasses",
+      "scene": "feast",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "dorn",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "dorn",
+              "flag": "the_deckhands_son",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "dorn",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_risen_officer",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "took_two_hulls_in",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 4
+        }
+      ],
+      "choices": [
+        {
+          "id": "ask_whose_light",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "hull_asked",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "dorn",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "log",
+              "text": "{dorn.name} set out three glasses on the night that {self.name} drinks to Drydock Nine, and was asked who the third one was for."
+            }
+          ]
+        },
+        {
+          "id": "drink_to_it",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "hull_drunk",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "dorn",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} and {dorn.name} drank to a ship that neither of them could name. The third glass was left standing on the table all night."
+            }
+          ]
+        },
+        {
+          "id": "say_the_board_was_right",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "hull_denied",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "dorn",
+              "to": "self",
+              "delta": -15
+            },
+            {
+              "type": "log",
+              "text": "{self.name} and {dorn.name} drank to Drydock Nine as they did every year. It was a short evening."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_page_from_the_log",
+      "scene": "dispatch",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "juno",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "juno",
+              "flag": "the_admirals_niece",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_risen_officer",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "took_two_hulls_in",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "three_glasses",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "take_it_to_the_board",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "page_reported",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "juno",
+              "to": "self",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "{self.name} laid a page from an old signal log before the Navy's board. The board thanked {self.him}, and asked for time to consider it."
+            }
+          ]
+        },
+        {
+          "id": "ask_her_what_she_wants",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "page_shared",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "juno",
+              "to": "self",
+              "delta": 20
+            },
+            {
+              "type": "log",
+              "text": "{self.name} and {juno.name} exchanged several letters that spring, none of them about anything the clerks could make out."
+            }
+          ]
+        },
+        {
+          "id": "read_it_to_the_yard",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "page_read",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "juno",
+              "to": "self",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} read three lines from a signal log to the hands at Drydock Nine. Nobody spoke. Then somebody at the back called out the ship's name, and they all did."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forty_one_kitbags",
+      "scene": "dispatch",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_risen_officer",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "took_two_hulls_in",
+          "value": true
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "eventFired",
+              "event": "a_page_from_the_log",
+              "value": true,
+              "years": 1
+            },
+            {
+              "type": "eventFired",
+              "event": "three_glasses",
+              "value": true,
+              "years": 3
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "tell_him_who_they_followed",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "bags_told",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "Forty-one kitbags were found in a store at Drydock Nine. {self.name} told the foreman of the plate shop whose they were, and why the ship had gone in. He finished the shift."
+            }
+          ]
+        },
+        {
+          "id": "take_them_home",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "bags_sent",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -4
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent forty-one kitbags home, and wrote forty-one letters to go with them. Thirty were answered."
+            }
+          ]
+        },
+        {
+          "id": "say_you_will_find_out",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "bags_open",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "Forty-one kitbags were found in a store at Drydock Nine. {self.name} promised the foreman an answer, and he said that he had been promised one before."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what_he_held",
+      "scene": "audience",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "calderon",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "calderon",
+              "flag": "who_held_his_line",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_risen_officer",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "took_two_hulls_in",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "forty_one_kitbags",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "tell_him_to_say_it",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "calderon_pressed",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "calderon",
+              "to": "self",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "{self.name} called on {calderon.name}, and was with {calderon.him} for an hour. {calderon.first} was seen afterwards on the stairs, sitting down."
+            }
+          ]
+        },
+        {
+          "id": "say_you_should_have_asked",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "calderon_met",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "calderon",
+              "to": "self",
+              "delta": 35
+            },
+            {
+              "type": "log",
+              "text": "{self.name} called on {calderon.name}, and told {calderon.him} that {calderon.he} had been right about one thing. Nobody who knew them both would believe it."
+            }
+          ]
+        },
+        {
+          "id": "say_nothing_and_go",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "calderon_left",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "calderon",
+              "to": "self",
+              "delta": -20
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} left a page on {calderon.name}'s desk. It is said to be there still."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_board_sits_again",
+      "scene": "court",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "dorn",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "dorn",
+              "flag": "the_deckhands_son",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "dorn",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_risen_officer",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "took_two_hulls_in",
+          "value": true
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "eventFired",
+              "event": "what_he_held",
+              "value": true,
+              "years": 1
+            },
+            {
+              "type": "eventFired",
+              "event": "forty_one_kitbags",
+              "value": true,
+              "years": 4
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "say_it_was_your_example",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "board_owned",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -6
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "dorn",
+              "to": "self",
+              "delta": 30
+            },
+            {
+              "type": "log",
+              "text": "Before the Navy's board {self.name} said that the Constancy had been lost by an example, and that it was {self.his}. They let the rank stand. The clerk had stopped writing."
+            }
+          ]
+        },
+        {
+          "id": "say_it_was_the_order",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "board_blamed",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "dorn",
+              "to": "self",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "Before the Navy's board {self.name} put the loss of the Constancy to the officer who had cut the page from the log. The board found the same, and did not look pleased about it."
+            }
+          ]
+        },
+        {
+          "id": "ask_them_to_count_again",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "board_counted",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "dorn",
+              "to": "self",
+              "delta": 20
+            },
+            {
+              "type": "log",
+              "text": "The Navy's board corrected its record of Drydock Nine, at {self.name}'s asking. Where it had said two hulls taken in, it said three."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_name_for_the_bow",
+      "scene": "dispatch",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "dorn",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "dorn",
+              "flag": "the_deckhands_son",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "dorn",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_risen_officer",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "took_two_hulls_in",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "the_board_sits_again",
+          "value": true,
+          "years": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "paint_the_name",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -9
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "dorn",
+              "to": "self",
+              "delta": 30
+            },
+            {
+              "type": "log",
+              "text": "A new hull at Drydock Nine was named the Constancy. {self.name} painted the letters, and got most of the paint on {self.his} sleeves."
+            }
+          ]
+        },
+        {
+          "id": "give_the_brush_away",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -7
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "dorn",
+              "to": "self",
+              "delta": 25
+            },
+            {
+              "type": "log",
+              "text": "A new hull at Drydock Nine was named the Constancy, by a foreman whose brother had served in the first one. {self.name} held the ladder."
+            }
+          ]
+        },
+        {
+          "id": "tell_him_no",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "dorn",
+              "to": "self",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "{dorn.name} had a stencil cut for the bow of a new hull, and {self.name} would not have it used. It hangs in the mess at Drydock Nine, over the door."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_glass_you_fill",
+      "scene": "funeral",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_risen_officer",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "took_two_hulls_in",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "forty_one_kitbags",
+          "value": true,
+          "years": 8
+        },
+        {
+          "type": "eventFired",
+          "event": "the_board_sits_again",
+          "value": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "fill_every_glass",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -7
+            },
+            {
+              "type": "log",
+              "text": "On the night that {self.name} drinks to Drydock Nine, the whole of the late watch was called in and given a glass. It has been the custom of the yard since."
+            }
+          ]
+        },
+        {
+          "id": "write_it_down",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} wrote an account of Drydock Nine, with three hulls in it, and had it put in the yard's own log, where the page would be missed."
+            }
+          ]
+        },
+        {
+          "id": "drink_it_alone",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} drank alone to Drydock Nine that year. In the morning there was one glass on the table."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

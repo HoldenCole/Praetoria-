@@ -1,0 +1,120 @@
+{
+  "texts": [
+    {
+      "id": "the_name_under_the_paint",
+      "title": "The Name Under the Paint",
+      "body": "It has rained on the Golden Concourse for nine days, and a strip of paint as long as a hand has come away from the board over your door. There are letters under it. {livia.name} has been up the ladder with a thumbnail. ORRELL AND DAUGHTER, they say, in better paint than yours. “I thought that we were the first,” {livia.he} says. So did you, when the keys came to you in an envelope. But you know the name. You have seen it at the foot of a page, in the middle of a very long night, just above your own.",
+      "choices": {
+        "look_it_up": "Go back to the bank's books and look for the name.",
+        "paint_over_it": "Have it painted over before the shop opens (100 credits).",
+        "leave_it_showing": "Leave both names up, and see who stops to read them."
+      }
+    },
+    {
+      "id": "one_of_four_hundred",
+      "title": "One of Four Hundred",
+      "body": "{livia.name} has found the page. The Concourse calls in its bad loans on one night of the year. The clerk who had that night was nineteen, and signed four hundred of them before it was light. “This one had been paid,” {livia.first} says. “The receipt was pinned behind it. You would only have had to lift the corner.” {livia.He} lays the two sheets side by side on the counter and squares their edges. It is a good signature. It has hardly changed. “I'm not asking as an advocate,” {livia.he} says. “Did you lift the corner?”",
+      "choices": {
+        "say_you_never_looked": "“No. I signed what was put in front of me. All of it.”",
+        "say_you_saw_it": "“Yes. I saw it, and I turned the page.”",
+        "ask_whose_side": "Ask {livia.him} who has been paying for the law books."
+      },
+      "versions": [
+        {
+          "if": "paint_hidden",
+          "body": "{livia.name} scraped off the second coat with a butter knife, and then went and found the page. The Concourse calls in its bad loans on one night of the year. The clerk who had that night was nineteen, and signed four hundred of them before it was light. “This one had been paid,” {livia.first} says. “The receipt was pinned behind it. You would only have had to lift the corner.” {livia.He} lays the two sheets side by side on the counter and squares their edges. It is a good signature. It has hardly changed. “I'm not asking as an advocate,” {livia.he} says. “Did you lift the corner?”"
+        }
+      ]
+    },
+    {
+      "id": "the_nail_by_the_door",
+      "title": "The Nail by the Door",
+      "body": "Your storekeeper gives you her notice. She has been here since the week you opened, she has never once been late, and you have never asked for her second name. “It's Orrell,” she says. “I'm the daughter.” She put those shelves up with her father, the summer that she was ten. He did not live long after the bank came. “I took the place so I could see what sort of person you were,” she says. “I was going to do something about it, once I'd made up my mind.” She hangs her apron on the nail by the door. It was always her nail. “I never could.”",
+      "choices": {
+        "give_her_a_third": "Tell her that a third of it is hers, and write it down (1,200 credits).",
+        "show_her_the_receipt": "Show her the receipt, and tell her whose hand that is.",
+        "pay_her_and_wish_her_well": "Pay her what she is owed, and wish her well."
+      }
+    },
+    {
+      "id": "why_she_chose_you",
+      "title": "Why She Chose You",
+      "body": "{octavia.name} has heard that you have been reading. “The bank closes forty companies on that night,” she says, “and every year a few of them have paid. It costs less than checking.” She pours a glass of something, and pushes it an inch towards you. “I had receipts pinned behind six of the pages, that year, to see what would happen. Five clerks came running to me in the morning. One finished the pile, blotted it, and went home.” She smiles, and it is quite a kind smile. “I thought, there is somebody I can lend to. Was I wrong?”",
+      "choices": {
+        "you_were_wrong": "“You were. Here is your money, and you'll never have the votes.” (1,500 credits)",
+        "you_were_right": "“You weren't. But it will cost you more than it used to.”",
+        "ask_for_the_other_five": "Ask her what became of the five who came running."
+      },
+      "versions": [
+        {
+          "if": "orrell_share",
+          "body": "{octavia.name} has heard that you gave a third of the company to a storekeeper. “The bank closes forty companies on that night,” she says, “and every year a few of them have paid. It costs less than checking.” She pours a glass of something, and pushes it an inch towards you. “I had receipts pinned behind six of the pages, that year, to see what would happen. Five clerks came running to me in the morning. One finished the pile, blotted it, and went home.” She smiles, and it is quite a kind smile. “I thought, there is somebody I can lend to. Was I wrong?”"
+        },
+        {
+          "if": "orrell_told",
+          "body": "{octavia.name} has heard that you showed one of her receipts to a storekeeper. “The bank closes forty companies on that night,” she says, “and every year a few of them have paid. It costs less than checking.” She pours a glass of something, and pushes it an inch towards you. “I had receipts pinned behind six of the pages, that year, to see what would happen. Five clerks came running to me in the morning. One finished the pile, blotted it, and went home.” She smiles, and it is quite a kind smile. “I thought, there is somebody I can lend to. Was I wrong?”"
+        }
+      ]
+    },
+    {
+      "id": "orrell_against_the_bank",
+      "title": "Orrell Against the Bank",
+      "body": "{livia.name} has taken a case, and has come to tell you before you hear it from the clerks. “Orrell against the bank,” {livia.he} says. “There are nineteen families so far, and they all had receipts.” {livia.He} has your page in the bag, and has not entered it yet. “It's the best thing we have. It's also you. Every house that looks through us now will be reading it aloud at dinner for a year.” {livia.He} does up the buckle, and undoes it again. “I could win without it, I think,” {livia.he} says. “I do think so.”",
+      "choices": {
+        "let_it_be_entered": "“Put it in. I'll stand up and say whose hand it is.”",
+        "win_without_it": "“Win without it, then. I know that you can.”",
+        "pay_the_families": "Pay the nineteen families yourself, before it comes to court (3,000 credits)."
+      },
+      "versions": [
+        {
+          "if": "octavia_broken",
+          "body": "{livia.name} has taken a case, and has come to tell you before you hear it from the clerks. “You gave Octavia Lucent her money back,” {livia.he} says. “Somebody should see about the rest of it. Orrell against the bank. There are nineteen families so far, and they all had receipts.” {livia.He} has your page in the bag, and has not entered it yet. “It's the best thing we have. It's also you. Every house that looks through us now will be reading it aloud at dinner for a year.” {livia.He} does up the buckle, and undoes it again. “I could win without it, I think,” {livia.he} says. “I do think so.”"
+        },
+        {
+          "if": "octavia_held",
+          "body": "{livia.name} has taken a case, and has come to tell you before you hear it from the clerks. “I know that you dine there,” {livia.he} says. “I am going to do it all the same. Orrell against the bank. There are nineteen families so far, and they all had receipts.” {livia.He} has your page in the bag, and has not entered it yet. “It's the best thing we have. It's also you. Every house that looks through us now will be reading it aloud at dinner for a year.” {livia.He} does up the buckle, and undoes it again. “I could win without it, I think,” {livia.he} says. “I do think so.”"
+        }
+      ]
+    },
+    {
+      "id": "what_goes_on_the_board",
+      "title": "What Goes on the Board",
+      "body": "The board over the door has to come down. The rain has been at it again, and this time nothing has held, not your name nor the one beneath it. The painter has brought two brushes and a pot of black, and would like to know what to put. {livia.name} has come out to see, and so has half the street, because everyone enjoys somebody else's ladder. The wood is quite bare. It is good wood, and you can see that it was chosen with care. “Well?” the painter says. “I charge by the letter.”",
+      "choices": {
+        "both_names": "“Orrell and Crane. In that order.”",
+        "your_own_name": "“Crane. And use the thick paint this time.”",
+        "leave_it_bare": "Have it oiled and put back, with nothing on it at all."
+      },
+      "versions": [
+        {
+          "if": "case_owned",
+          "body": "The board over the door has to come down. The rain has been at it again, and this time nothing has held, not your name nor the one beneath it. The painter has brought two brushes and a pot of black, and would like to know what to put. {livia.name} has come out to see, and so has half the street. Some of them were in court on the day you stood up, and they nod to you. The wood is quite bare. It is good wood, and you can see that it was chosen with care. “Well?” the painter says. “I charge by the letter.”"
+        },
+        {
+          "if": "case_settled",
+          "body": "The board over the door has to come down. The rain has been at it again, and this time nothing has held, not your name nor the one beneath it. The painter has brought two brushes and a pot of black, and would like to know what to put. {livia.name} has come out to see, and so has half the street. There are nineteen families in it who will not hear a word against you. The wood is quite bare. It is good wood, and you can see that it was chosen with care. “Well?” the painter says. “I charge by the letter.”"
+        },
+        {
+          "if": "case_spared",
+          "body": "The board over the door has to come down. The rain has been at it again, and this time nothing has held, not your name nor the one beneath it. The painter has brought two brushes and a pot of black, and would like to know what to put. {livia.name} has come out to see, and has never once mentioned the page that stayed in the bag, and so has half the street, because everyone enjoys somebody else's ladder. The wood is quite bare. It is good wood, and you can see that it was chosen with care. “Well?” the painter says. “I charge by the letter.”"
+        }
+      ]
+    },
+    {
+      "id": "still_wet",
+      "title": "The Ink Still Wet",
+      "body": "The company calls in its own bad debts once a year now, and does it at night, because that is how it has always been done. You come down for a lamp and find one of the clerks still at it, barely nineteen, with ink to the wrist. There are a great many pages. The clerk does not look up. You never used to, either. At the corner of the top sheet there is a pin, and a smaller piece of paper behind it. “Nearly finished,” the clerk says, and reaches for the next one.",
+      "choices": {
+        "lift_the_corner": "Put your hand flat on the page, and lift the corner.",
+        "read_them_all_yourself": "Send the clerk to bed, and read all of them yourself.",
+        "go_back_to_bed": "Take your lamp, and go back upstairs."
+      },
+      "versions": [
+        {
+          "if": "page_seen",
+          "body": "The company calls in its own bad debts once a year now, and does it at night, because that is how it has always been done. You come down for a lamp and find one of the clerks still at it, barely nineteen, with ink to the wrist. There are a great many pages. The clerk does not look up. You looked up once, at nineteen, and saw the pin, and turned the page. At the corner of the top sheet there is a pin, and a smaller piece of paper behind it. “Nearly finished,” the clerk says, and reaches for the next one."
+        }
+      ]
+    }
+  ]
+}

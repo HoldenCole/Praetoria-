@@ -414,14 +414,18 @@ question plainly worded, not past its deadline, and every open answer a command 
 
 ## A plot for each start (2026-12-23)
 
-Three starts tell a story of their own beside whatever the years bring (src/Core/Systems/StartPlot.cs): the Fallen House
-(`fallen_truth.json`, from year 6), the Old Lion (`plot_old_lion.json`, from year 6) and the Circling Heir (`plot_circling_heir.json`, from year 3).
+Five starts tell a story of their own beside whatever the years bring (src/Core/Systems/StartPlot.cs): the Fallen House
+(`fallen_truth.json`, from year 6), the Old Lion (`plot_old_lion.json`, from year 6), the Circling Heir (`plot_circling_heir.json`, from year 3),
+the New Man (`plot_new_man.json`, "The Name Under the Paint", from year 4) and the Risen Officer (`plot_risen_officer.json`, "The Third Hull", from year 4).
 
 - Every scene is a `"moment": true` report, once a game, gated on the world flag `plot:<start>` and on the steps before it.
   At most one is dealt in two years, as the year opens, whatever else the year holds.
 - A `sameHouse` condition keeps a relative at your table only while they are of your house. Waits are written with `eventFired` and `years`.
 - The people a plot cannot begin without are spared illness and old age for nine years from its start. A deed or a battle may still
-  take them, so each plot has a scene for the empty place: *The Book He Kept*, *The Empty Place*.
+  take them, so each plot has a scene for the empty place: *The Book He Kept*, *The Empty Place*,
+  *The Ink Still Wet*, *The Glass You Fill*.
+- Later scenes remember earlier answers: a version of the words for the flag the choice set (`"if"`, docs/CONTENT_GUIDE.md, "Versions"). In the
+  Name Under the Paint the bank's head has heard what you did for the storekeeper, and the street has heard what you said in court.
 - It is not a campaign (docs/CAMPAIGNS.md): nothing else in the saga is scripted.
 
 ## No two openings alike (2026-12-23)

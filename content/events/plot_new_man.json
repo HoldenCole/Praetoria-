@@ -1,0 +1,895 @@
+{
+  "//": "THE NEW MAN'S PLOT, 'The Name Under the Paint': the trading company he was lent the money for had another owner, whose loan was called in though it was paid; the clerk who signed the call was himself, at nineteen, and that signature is why Octavia Lucent chose him. StartPlot deals it a step every other year as a moment of the year (docs/EVENTS.md, 'A plot for each start'). Written by hand.",
+  "events": [
+    {
+      "id": "the_name_under_the_paint",
+      "scene": "market",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "livia",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "livia",
+              "flag": "the_reading_sister",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "livia",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_new_man",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "signed_for_the_bank",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 4
+        }
+      ],
+      "choices": [
+        {
+          "id": "look_it_up",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "paint_looked",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "livia",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "log",
+              "text": "Rain took the paint off the board over {self.name}'s door, and there was another name beneath it. {self.first} spent the afternoon at the bank, among the old books."
+            }
+          ]
+        },
+        {
+          "id": "paint_over_it",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "paint_hidden",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "livia",
+              "to": "self",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "{self.name} had the board over the company's door painted twice in one week. The second coat was a good deal thicker."
+            }
+          ]
+        },
+        {
+          "id": "leave_it_showing",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "paint_left",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "livia",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "The board over {self.name}'s door had two names on it for a season, one coming through the other. A number of people stopped to look, and one of them wept."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "one_of_four_hundred",
+      "scene": "dispatch",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "livia",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "livia",
+              "flag": "the_reading_sister",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "livia",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_new_man",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "signed_for_the_bank",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "the_name_under_the_paint",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "say_you_never_looked",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "page_owned",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "livia",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "log",
+              "text": "{livia.name} asked {self.name} about a page signed at the bank when {self.first} was nineteen, and was told the truth. Neither of them ate much that night."
+            }
+          ]
+        },
+        {
+          "id": "say_you_saw_it",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "page_seen",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 8
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "livia",
+              "to": "self",
+              "delta": -20
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "{livia.name} asked {self.name} about an old receipt, and got an answer. {livia.He} went for a long walk along the Concourse, and came back after dark."
+            }
+          ]
+        },
+        {
+          "id": "ask_whose_side",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "page_denied",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "livia",
+              "to": "self",
+              "delta": -30
+            },
+            {
+              "type": "log",
+              "text": "{self.name} and {livia.name} had words over an old page from the bank. {livia.first} paid for {livia.his} own books that year."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_nail_by_the_door",
+      "scene": "market",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_new_man",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "signed_for_the_bank",
+          "value": true
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "eventFired",
+              "event": "one_of_four_hundred",
+              "value": true,
+              "years": 1
+            },
+            {
+              "type": "eventFired",
+              "event": "the_name_under_the_paint",
+              "value": true,
+              "years": 3
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "give_her_a_third",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "orrell_share",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -12
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} made over a third of the company's profit to its storekeeper, whose name was Orrell. She read the paper twice, and took her apron down from the nail again."
+            }
+          ]
+        },
+        {
+          "id": "show_her_the_receipt",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "orrell_told",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} showed a storekeeper named Orrell the receipt for her father's loan, and whose name was on the page in front of it. She said that she had known for two years."
+            }
+          ]
+        },
+        {
+          "id": "pay_her_and_wish_her_well",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "orrell_gone",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name}'s storekeeper left the company, with her wages and a good character. Nobody else could ever find anything on the shelves."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "why_she_chose_you",
+      "scene": "audience",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "octavia",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "octavia",
+              "flag": "who_lent_the_money",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_new_man",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "signed_for_the_bank",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "the_nail_by_the_door",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "you_were_wrong",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "octavia_broken",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -15
+            },
+            {
+              "type": "adjustResource",
+              "role": "octavia",
+              "resource": "credits",
+              "delta": 15
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "octavia",
+              "to": "self",
+              "delta": -35
+            },
+            {
+              "type": "log",
+              "text": "{self.name} repaid {octavia.name} the price of a trading company, in one sum and in front of the clerks. {octavia.He} counted it, and it was right."
+            }
+          ]
+        },
+        {
+          "id": "you_were_right",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "octavia_held",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 10
+            },
+            {
+              "type": "adjustResource",
+              "role": "octavia",
+              "resource": "credits",
+              "delta": -10
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "octavia",
+              "to": "self",
+              "delta": 20
+            },
+            {
+              "type": "log",
+              "text": "{self.name} dined with {octavia.name} at the Golden Concourse. New terms were agreed, and the glass was finished."
+            }
+          ]
+        },
+        {
+          "id": "ask_for_the_other_five",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "octavia_asked",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "octavia",
+              "to": "self",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "{self.name} asked {octavia.name} for five names. All of them had left the bank within the year, and every one of them answered {self.first}'s letters."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orrell_against_the_bank",
+      "scene": "court",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "livia",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "livia",
+              "flag": "the_reading_sister",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "livia",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_new_man",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "signed_for_the_bank",
+          "value": true
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "eventFired",
+              "event": "why_she_chose_you",
+              "value": true,
+              "years": 1
+            },
+            {
+              "type": "eventFired",
+              "event": "the_nail_by_the_door",
+              "value": true,
+              "years": 4
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "let_it_be_entered",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "case_owned",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -6
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "livia",
+              "to": "self",
+              "delta": 40
+            },
+            {
+              "type": "log",
+              "text": "In the case of Orrell against the bank {self.name} stood up in court and owned to a signature. {livia.name} had to ask for a moment before going on, and then won."
+            }
+          ]
+        },
+        {
+          "id": "win_without_it",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "case_spared",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "livia",
+              "to": "self",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "{livia.name} won the case of Orrell against the bank, for twelve families of the nineteen. There was a page that was never entered, and {livia.he} knew whose it was."
+            }
+          ]
+        },
+        {
+          "id": "pay_the_families",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "case_settled",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -30
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "livia",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "log",
+              "text": "Nineteen families on the Golden Concourse were each paid what a bank had taken from them. {self.name} paid it, and {livia.name} took the money round."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what_goes_on_the_board",
+      "scene": "market",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "livia",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "livia",
+              "flag": "the_reading_sister",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "livia",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_new_man",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "signed_for_the_bank",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "orrell_against_the_bank",
+          "value": true,
+          "years": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "both_names",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -8
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "livia",
+              "to": "self",
+              "delta": 25
+            },
+            {
+              "type": "log",
+              "text": "The board over {self.name}'s trading company was painted new, with two names on it. {self.first}'s was the second."
+            }
+          ]
+        },
+        {
+          "id": "your_own_name",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "livia",
+              "to": "self",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "The board over {self.name}'s trading company was painted new, with one name on it. It has stood the weather very well."
+            }
+          ]
+        },
+        {
+          "id": "leave_it_bare",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "livia",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "log",
+              "text": "The board over {self.name}'s trading company was put back with no name on it. Everybody on the Concourse could tell a stranger whose it was."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "still_wet",
+      "scene": "dispatch",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_new_man",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "signed_for_the_bank",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "the_nail_by_the_door",
+          "value": true,
+          "years": 8
+        },
+        {
+          "type": "eventFired",
+          "event": "orrell_against_the_bank",
+          "value": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "lift_the_corner",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -6
+            },
+            {
+              "type": "log",
+              "text": "{self.name} stopped a clerk's hand one night, over a page with a receipt behind it. The debts of the company have been called in by daylight ever since."
+            }
+          ]
+        },
+        {
+          "id": "read_them_all_yourself",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} read four hundred pages in one night, and lifted the corner of every one. Seven of them had been paid."
+            }
+          ]
+        },
+        {
+          "id": "go_back_to_bed",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "The company's bad debts were called in on the usual night. {self.name} did not sleep well, and was told in the morning that it had all gone very smoothly."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

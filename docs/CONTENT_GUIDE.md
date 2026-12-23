@@ -178,7 +178,9 @@ and may have its own `title` and its own words for some of the choices; what it 
     { "body": "..." }
   ] }
 ```
-The engine draws one version each time the card comes, by the world's dice, never the one it last came in; a save made in the
+A version may name a world flag, `"if": "page_owned"`: then the scene remembers. It is told in the first version whose flag is set, and in
+its own words where none is. Every version of such a text names one, and some choice must set it. A card that comes once may use these.
+Otherwise the engine draws one version each time the card comes, by the world's dice, never the one it last came in; a save made in the
 middle of the year keeps the version each report was drawn in. The validators check every version's tokens and refuse a version
 with no body or with words for a choice the event does not have.
 

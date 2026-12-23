@@ -1,0 +1,120 @@
+{
+  "texts": [
+    {
+      "id": "three_glasses",
+      "title": "Three Glasses",
+      "body": "It is the night of the year when you and {dorn.name} drink to the yard. He has put out three glasses, and does not notice it until he sees you looking. “Two hulls,” you say. It is what the board wrote: two hulls taken in without orders, and the raiders broken. {dorn.first} picks up the third glass and wipes it on his sleeve, though it is clean. “There was a light behind us,” he says. “All the way in. I had the after scope. I told the board, and they wrote something down.” Then he puts the glass back where it was, and fills it.",
+      "choices": {
+        "ask_whose_light": "Ask him, after all this time, whose light it was.",
+        "drink_to_it": "Drink to whoever it was, and ask nothing yet.",
+        "say_the_board_was_right": "Tell him that the board counted two, and so do you."
+      }
+    },
+    {
+      "id": "a_page_from_the_log",
+      "title": "A Page Cut From the Log",
+      "body": "{juno.name} has sent you a page with one clean edge, where a knife took it out of a signal log. It has three lines on it. Constancy to flag: Vane is going in. Permission to follow. Then, in another hand: Hold the line. Then, a minute later: Constancy to flag: Regret your signal not understood. There is a note with it. “Forty-one aboard,” {juno.first} writes. “My uncle had this out of the book before the board sat. I found it in his desk, under the good paper. I believe he takes it out and looks at it. I don't know what that means, and I thought that you might.”",
+      "choices": {
+        "take_it_to_the_board": "Take the page to the Navy's board, that same day.",
+        "ask_her_what_she_wants": "Write back and ask her what she wants done with it.",
+        "read_it_to_the_yard": "Read it out to the whole yard at the change of the watch."
+      }
+    },
+    {
+      "id": "forty_one_kitbags",
+      "title": "Forty-One Kitbags",
+      "body": "There is a store at the far end of the yard that nobody has the key to, and today somebody has broken the lock. Inside are forty-one kitbags, stacked by number, with the Constancy's name on them. The foreman of the plate shop has one of them on his knees. “They told our mother it was the reactor,” he says. “She wrote to the makers, you know. She wrote to them for years.” He has got as far as a shirt and a tin of boot polish, and has stopped. He has worked for you since the day you raised the name. “Were they here all the time?” he says.",
+      "choices": {
+        "tell_him_who_they_followed": "Sit down on the floor, and tell him who they were following.",
+        "take_them_home": "Send every bag home, with a letter in your own hand (400 credits).",
+        "say_you_will_find_out": "Say that you did not know, and that you will find out."
+      },
+      "versions": [
+        {
+          "if": "page_read",
+          "body": "There is a store at the far end of the yard that nobody has the key to, and today somebody has broken the lock. Inside are forty-one kitbags, stacked by number, with the Constancy's name on them. The foreman of the plate shop has one of them on his knees. “I was at the back when you read those three lines out,” he says. “They told our mother it was the reactor. She wrote to the makers, you know. She wrote to them for years.” He has got as far as a shirt and a tin of boot polish, and has stopped. He has worked for you since the day you raised the name. “Were they here all the time?” he says."
+        }
+      ]
+    },
+    {
+      "id": "what_he_held",
+      "title": "What He Held",
+      "body": "{calderon.name} receives you standing up, with his back to the window. He knows why you have come. “You want me to say that I was afraid,” he says. “I wasn't. I had six hulls, and orders, and I could see as well as you could that the orders were wrong.” He moves a pen from one side of the blotter to the other. “Then the Constancy went. She asked me first, you know. You never did.” For a moment he looks like somebody you might have served under. “If I had let her go I would have had to go myself. That's all. That is what I held.”",
+      "choices": {
+        "tell_him_to_say_it": "Tell him to say that, in those words, to forty-one families.",
+        "say_you_should_have_asked": "“You're right. I never asked. I should have.”",
+        "say_nothing_and_go": "Put the page on his blotter, and leave without a word."
+      },
+      "versions": [
+        {
+          "if": "page_reported",
+          "body": "{calderon.name} receives you standing up, with his back to the window. The board wrote to him the week after you took them the page. “You want me to say that I was afraid,” he says. “I wasn't. I had six hulls, and orders, and I could see as well as you could that the orders were wrong.” He moves a pen from one side of the blotter to the other. “Then the Constancy went. She asked me first, you know. You never did.” For a moment he looks like somebody you might have served under. “If I had let her go I would have had to go myself. That's all. That is what I held.”"
+        },
+        {
+          "if": "page_shared",
+          "body": "{calderon.name} receives you standing up, with his back to the window. His niece has not dined with him since the spring, and he knows why you have come. “You want me to say that I was afraid,” he says. “I wasn't. I had six hulls, and orders, and I could see as well as you could that the orders were wrong.” He moves a pen from one side of the blotter to the other. “Then the Constancy went. She asked me first, you know. You never did.” For a moment he looks like somebody you might have served under. “If I had let her go I would have had to go myself. That's all. That is what I held.”"
+        }
+      ]
+    },
+    {
+      "id": "the_board_sits_again",
+      "title": "The Board Sits Again",
+      "body": "The board has reopened the matter of Drydock Nine, and there are five of them behind the long table where there used to be three. Your step in rank is on it, in a folder. They gave it to you for two hulls. “The question,” says the eldest, “is whether the Constancy was lost by an order or by an example.” {dorn.name} is on the witnesses' bench in his one good coat, with his cap in both hands. The clerk has a fresh page ready. “You were the first to go in,” the old officer says. “Did you know that she was behind you?”",
+      "choices": {
+        "say_it_was_your_example": "“No. But she was there because I was. Write that down.”",
+        "say_it_was_the_order": "“I knew my orders, and I know who cut up that log.”",
+        "ask_them_to_count_again": "“I don't know. I would like it to say three hulls.”"
+      },
+      "versions": [
+        {
+          "if": "calderon_met",
+          "body": "The board has reopened the matter of Drydock Nine, and there are five of them behind the long table where there used to be three. Your step in rank is on it, in a folder. They gave it to you for two hulls. An admiral has asked to be heard after you, and nobody expected it. “The question,” says the eldest, “is whether the Constancy was lost by an order or by an example.” {dorn.name} is on the witnesses' bench in his one good coat, with his cap in both hands. The clerk has a fresh page ready. “You were the first to go in,” the old officer says. “Did you know that she was behind you?”"
+        },
+        {
+          "if": "calderon_pressed",
+          "body": "The board has reopened the matter of Drydock Nine, and there are five of them behind the long table where there used to be three. Your step in rank is on it, in a folder. They gave it to you for two hulls. Next to it are forty-one letters, all in an admiral's hand. “The question,” says the eldest, “is whether the Constancy was lost by an order or by an example.” {dorn.name} is on the witnesses' bench in his one good coat, with his cap in both hands. The clerk has a fresh page ready. “You were the first to go in,” the old officer says. “Did you know that she was behind you?”"
+        }
+      ]
+    },
+    {
+      "id": "a_name_for_the_bow",
+      "title": "A Name for the Bow",
+      "body": "There is a new hull on the slip at Drydock Nine. She is small and plain and very well made, and she has no name yet. The hands have stopped work to come and stand under her, and so have some people whom you do not know, in their good clothes, who have come a long way. {dorn.name} has the stencil in a flat box, and has not said what is cut in it. “I had it made,” he says. “You can tell me no.” He takes the lid off. There are nine letters. Somebody at the back has already begun to cry.",
+      "choices": {
+        "paint_the_name": "Take the brush from him, and do it yourself.",
+        "give_the_brush_away": "Give the brush to the foreman of the plate shop.",
+        "tell_him_no": "Tell him no. There was only ever the one."
+      },
+      "versions": [
+        {
+          "if": "board_owned",
+          "body": "There is a new hull on the slip at Drydock Nine. She is small and plain and very well made, and she has no name yet. The hands have stopped work to come and stand under her, and so have some people whom you do not know, in their good clothes, who have come a long way. They have all read what you told the board. {dorn.name} has the stencil in a flat box, and has not said what is cut in it. “I had it made,” he says. “You can tell me no.” He takes the lid off. There are nine letters. Somebody at the back has already begun to cry."
+        },
+        {
+          "if": "board_counted",
+          "body": "There is a new hull on the slip at Drydock Nine. She is small and plain and very well made, and she has no name yet. The hands have stopped work to come and stand under her, and so have some people whom you do not know, in their good clothes, who have come a long way. They have read the new record, with three hulls in it. {dorn.name} has the stencil in a flat box, and has not said what is cut in it. “I had it made,” he says. “You can tell me no.” He takes the lid off. There are nine letters. Somebody at the back has already begun to cry."
+        },
+        {
+          "if": "board_blamed",
+          "body": "There is a new hull on the slip at Drydock Nine. She is small and plain and very well made, and she has no name yet. The hands have stopped work to come and stand under her, and so have some people whom you do not know, in their good clothes, who have come a long way. They have read what the board found, and whom it named. {dorn.name} has the stencil in a flat box, and has not said what is cut in it. “I had it made,” he says. “You can tell me no.” He takes the lid off. There are nine letters. Somebody at the back has already begun to cry."
+        }
+      ]
+    },
+    {
+      "id": "the_glass_you_fill",
+      "title": "The Glass You Fill",
+      "body": "It is the night of the year when you drink to the yard. You have got the glasses down yourself, as there is nobody now who knows how many it should be, and you find that you have set out more than you meant to. The welding has stopped for the night. You can hear the cranes tick as they cool. Nobody ever did settle who was to blame for the third hull. The board counted two, and the rank is still on your collar. You sit for a while with the bottle in your hand, trying to remember what the light had looked like.",
+      "choices": {
+        "fill_every_glass": "Fill all of them, and call in whoever is on watch.",
+        "write_it_down": "Leave the bottle, and write the whole of it down.",
+        "drink_it_alone": "Drink the one, and put the others away."
+      },
+      "versions": [
+        {
+          "if": "bags_sent",
+          "body": "It is the night of the year when you drink to the yard. You have got the glasses down yourself, as there is nobody now who knows how many it should be, and you find that you have set out more than you meant to. There are thirty letters in the drawer, tied up with string. The welding has stopped for the night. You can hear the cranes tick as they cool. Nobody ever did settle who was to blame for the third hull. The board counted two, and the rank is still on your collar. You sit for a while with the bottle in your hand, trying to remember what the light had looked like."
+        }
+      ]
+    }
+  ]
+}

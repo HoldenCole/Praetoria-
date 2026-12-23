@@ -125,6 +125,10 @@ public static class ContentValidator
                 // the other versions of the words (docs/EVENTS.md, "Versions"): each has a body, names only the event's own choices, and its
                 // tokens resolve like the rest
                 var choiceIds = e.Choices.Select(c => c.Id).ToHashSet();
+                if (text.Versions.Any(v => v.If.Length > 0) && text.Versions.Any(v => v.If.Length == 0))
+                    issues.Add(new("error", e.Id, "some versions name a flag (\"if\") and some do not: those without are never read."));
+                foreach (var flag in text.Versions.Where(v => v.If.Length > 0).Select(v => v.If))
+                    if (!FlagsSetByChoices(db).Contains(flag)) issues.Add(new("error", e.Id, $"a version is for the flag '{flag}', which no choice sets."));
                 for (int v = 0; v < text.Versions.Count; v++)
                 {
                     var ver = text.Versions[v]; string at = $"{e.Id}.version{v + 2}";
@@ -137,7 +141,7 @@ public static class ContentValidator
                         CheckTokens(issues, $"{at}.{cid}", ctext, roles, imperiumOnly);
                     }
                 }
-                if (text.Versions.Count > 0 && !e.Repeatable && !(db.Tutorial?.Reports.Any(r => r.Event == e.Id && r.Versions.Count > 0) ?? false) && db.Campaigns.ChapterOf(e.Id) == null && e.Id != Systems.FallenHouse.LedgerReport)   // the tutorial names which version its report comes in
+                if (text.Versions.Count > 0 && !e.Repeatable && text.Versions.Any(v => v.If.Length == 0) && !(db.Tutorial?.Reports.Any(r => r.Event == e.Id && r.Versions.Count > 0) ?? false) && db.Campaigns.ChapterOf(e.Id) == null && e.Id != Systems.FallenHouse.LedgerReport)   // the tutorial names which version its report comes in
                     issues.Add(new("warning", e.Id, "versions of the words on an event that comes once: only the first is ever read."));
             }
 
@@ -350,4 +354,9 @@ public static class ContentValidator
         }
         CheckWords(issues, where, text, imperiumOnly);
     }
+
+    /// <summary>Every world flag some choice of some report sets: what a version of the words may remember (<see cref="Events.TextVersion.If"/>).</summary>
+    private static HashSet<string> FlagsSetByChoices(ContentDatabase db) =>
+        _flagsOf is { } kept && ReferenceEquals(kept.Db, db) ? kept.Flags : (_flagsOf = (db, db.Events.SelectMany(e => e.Choices).SelectMany(c => c.Effects).OfType<SetWorldFlagEffect>().Select(x => x.Flag).ToHashSet(StringComparer.Ordinal))).Value.Flags;
+    [ThreadStatic] private static (ContentDatabase Db, HashSet<string> Flags)? _flagsOf;
 }

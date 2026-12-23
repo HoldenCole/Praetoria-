@@ -50,7 +50,7 @@ add the new row to `prices.json` and what they asked for to `raises.json`, then 
 | # | Fix or feature | Who asked, and what it adds to their price | On the average | Where it stands |
 |---|---|---|---|---|
 | 1 | A battle that nearly fills the screen, with ships that show their damage | War gamer $5, Grand strategy $3, Casual $3 | $2.75 | Out |
-| 2 | A written plot for every start, 8 to 12 linked scenes with endings set by your choices | Story $5, Casual $4 | $2.25 | Two stories and plots for three starts are out; the rest to write |
+| 2 | A written plot for every start, 8 to 12 linked scenes with endings set by your choices | Story $5, Casual $4 | $2.25 | Two stories and three starts are out; two more built, three to write |
 | 3 | Rivals that fight back: they gather fleets, relieve sieges, call allies and rebuild | Grand strategy $5, War gamer $3 | $2.00 | Out |
 | 4 | Portraits that match the person: age, likeness, children, feeling | Story $1.5, Casual $4.5 | $1.50 | To do |
 | 5 | Courtship and marriage as written scenes | Story $3.5 | $0.88 | Out |

@@ -18,7 +18,13 @@
         "ask_her_yourself": "Go to {vera.first} now, alone, and ask.",
         "have_him_swear_it": "Have {oren.first} swear to it before an advocate, and seal the paper.",
         "tell_him_he_was_twelve": "Tell him he was twelve, and that it was never his to carry."
-      }
+      },
+      "versions": [
+        {
+          "if": "cup_kept",
+          "body": "{oren.name} has stood at your door for years and has never once asked to come in. He asks now. Downstairs they still say that it was your cousin, and he knows that you let them. He was twelve, he says, the night your father died, and he carried the tray up. A cup of warm wine, for the fever. “It smelled the way the page's cup smelled,” he says. “Like pears. I've not been able to eat a pear since.” He is standing very straight. “I didn't know what it was. I know now.” You ask who gave him the tray. He looks at the floor for so long that you have your answer before he says {vera.name}'s name."
+        }
+      ]
     },
     {
       "id": "veras_account",
@@ -28,7 +34,17 @@
         "give_her_back_the_keys": "Close her fingers over the keys, and never speak of it again.",
         "take_the_keys": "Take the keys. She may keep her rooms, and nothing else.",
         "tell_the_household": "Tell the household the truth, both halves of it."
-      }
+      },
+      "versions": [
+        {
+          "if": "oren_swore",
+          "body": "{vera.name} has heard that there is a sealed paper at the advocate's, and does not deny what is in it. She finishes the column she is adding. “Your father had sold Highmarch,” she says. “To Rowena Thalen, for his debts. He had sold you with it. You were fourteen, and you were to go to her house in the spring. He told me as if it were good news.” She blots the page. “I gave him something to make him sleep, so that I could think. I knew about his heart. I have had years to decide whether I meant it. Then Castor found the physician's bill.” She holds out the household keys. “Well,” she says. “You had better have these.”"
+        },
+        {
+          "if": "cup_asked",
+          "body": "“You asked me to find out who poured it,” says {vera.name}. She does not deny it. She finishes the column she is adding. “Your father had sold Highmarch,” she says. “To Rowena Thalen, for his debts. He had sold you with it. You were fourteen, and you were to go to her house in the spring. He told me as if it were good news.” She blots the page. “I gave him something to make him sleep, so that I could think. I knew about his heart. I have had years to decide whether I meant it. Then Castor found the physician's bill.” She holds out the household keys. “Well,” she says. “You had better have these.”"
+        }
+      ]
     },
     {
       "id": "castors_price",
@@ -38,7 +54,13 @@
         "because_youre_family": "“Because you're the only cousin I have. Sit down.”",
         "buy_the_bill": "Offer him a fair price for the bill (800 credits).",
         "tell_him_to_take_it": "Tell {castor.him} to take it to the praetors. You will go too."
-      }
+      },
+      "versions": [
+        {
+          "if": "cup_kept",
+          "body": "{castor.name} lays a physician's bill on your desk, yellow at the folds, and keeps one finger on it. “I found this when I was looking for something else to ruin you with,” {castor.he} says, quite pleasantly. “Then somebody tried to kill me over it, and I thought I had better read it properly.” He has read it properly. He could take it to the praetors, or to Rowena Thalen, who would pay. “But you saw whose cup it was, and you let them say that it was me,” {castor.he} says. “You were the only one at that table who looked at me and not at your own wine. I should like to know why.”"
+        }
+      ]
     },
     {
       "id": "the_bill_of_sale",
@@ -58,7 +80,17 @@
         "vera_pours": "Send the jug across the table to {vera.first}.",
         "castor_pours": "Hand it to {castor.first}, who has waited longest to be trusted.",
         "pour_it_yourself": "Get up and pour for all of them yourself."
-      }
+      },
+      "versions": [
+        {
+          "if": "vera_shut_out",
+          "body": "It is the same table, and nobody has said so. {castor.name} is on your left, {vera.name} is across from you with no keys at her belt and her hands in her lap, and {oren.name} has been made to sit down for once and is hating it. The page who drank the cup is a tall young man now, and is standing by the sideboard with the jug. He is waiting to be told. The talk goes on around it, about grain and the weather on the lanes, and stops a little at a time, from the far end, until the whole room is listening to you not saying who should pour the wine."
+        },
+        {
+          "if": "castor_won",
+          "body": "It is the same table, and nobody has said so. {castor.name} is on your left, where {castor.he} has sat ever since {castor.he} left you that paper, {vera.name} is across from you with her hands in her lap, and {oren.name} has been made to sit down for once and is hating it. The page who drank the cup is a tall young man now, and is standing by the sideboard with the jug. He is waiting to be told. The talk goes on around it, about grain and the weather on the lanes, and stops a little at a time, from the far end, until the whole room is listening to you not saying who should pour the wine."
+        }
+      ]
     },
     {
       "id": "an_empty_place",

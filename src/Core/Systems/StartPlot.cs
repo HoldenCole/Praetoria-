@@ -15,7 +15,7 @@ public static class StartPlot
     public const int Every = 2;
     /// <summary>The starts with a plot, and the year it begins: the Fallen House's fall has a first act of its own (content/events/fallen.json),
     /// and the Old Lion's first years are the tutorial's.</summary>
-    private static readonly Dictionary<string, int> From = new(StringComparer.Ordinal) { ["the_fallen_house"] = 6, ["the_old_lion"] = 6, ["the_circling_heir"] = 3 };
+    private static readonly Dictionary<string, int> From = new(StringComparer.Ordinal) { ["the_fallen_house"] = 6, ["the_old_lion"] = 6, ["the_circling_heir"] = 3, ["the_new_man"] = 4, ["the_risen_officer"] = 4 };
 
     public static string FlagOf(string start) => Prefix + start;
     /// <summary>The flag of the plot whose next step may be dealt this year, or null.</summary>
@@ -27,8 +27,12 @@ public static class StartPlot
     }
     /// <summary>The people a plot cannot begin without: no illness and no old age takes them until it has had <see cref="SparedFor"/> years to
     /// be told in. A deed, a battle or an assassin still may, and the plot has an end for that (docs/LIFE.md spares the start's head the same way).</summary>
-    private static readonly HashSet<string> People = new(StringComparer.Ordinal) { "the_lions_brother", "the_passed_over_cousin", "the_regent_aunt", "the_sworn_boy", "who_wants_highmarch" };
+    private static readonly Dictionary<string, string[]> People = new(StringComparer.Ordinal)
+    {
+        ["the_old_lion"] = new[] { "the_lions_brother" }, ["the_circling_heir"] = new[] { "the_passed_over_cousin", "the_regent_aunt", "the_sworn_boy", "who_wants_highmarch" },
+        ["the_new_man"] = new[] { "the_reading_sister", "who_lent_the_money" }, ["the_risen_officer"] = new[] { "the_deckhands_son", "the_admirals_niece", "who_held_his_line" },
+    };
     public const int SparedFor = 9;
-    public static bool Spared(World w, Character c) => !w.InAcademy && w.Turn >= 1 && From.TryGetValue(w.Start, out int from) && w.Turn < from + SparedFor && c.Flags.Any(People.Contains);
+    public static bool Spared(World w, Character c) => !w.InAcademy && w.Turn >= 1 && From.TryGetValue(w.Start, out int from) && w.Turn < from + SparedFor && People.TryGetValue(w.Start, out var needed) && needed.Any(c.Flags.Contains);
     public static void Dealt(World w) => w.WorldCounters[DealtKey] = w.Turn;
 }

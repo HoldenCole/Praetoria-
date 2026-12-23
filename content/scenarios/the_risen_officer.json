@@ -40,6 +40,9 @@
   "characters": [
     {
       "id": "kessa_vane",
+      "flags": [
+        "took_two_hulls_in"
+      ],
       "parentage": "born on the lower decks of a Navy yard, of nobody the record knows",
       "name": "Kessa Vane",
       "house": "vane",
@@ -67,6 +70,9 @@
     },
     {
       "id": "calderon_duke",
+      "flags": [
+        "who_held_his_line"
+      ],
       "name": "Tiberius Calderon",
       "house": "calderon",
       "age": 44,
@@ -90,6 +96,9 @@
     },
     {
       "id": "calderon_juno",
+      "flags": [
+        "the_admirals_niece"
+      ],
       "name": "Juno Calderon",
       "house": "calderon",
       "age": 28,
@@ -114,6 +123,9 @@
     },
     {
       "id": "vane_dorn",
+      "flags": [
+        "the_deckhands_son"
+      ],
       "parentage": "a deckhand's son, sworn to the house",
       "name": "Dorn",
       "house": "vane",

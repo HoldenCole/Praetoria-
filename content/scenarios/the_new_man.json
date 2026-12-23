@@ -27,6 +27,9 @@
   "characters": [
     {
       "id": "marcus_crane",
+      "flags": [
+        "signed_for_the_bank"
+      ],
       "parentage": "son of a clerk of the Golden Concourse",
       "name": "Marcus Crane",
       "house": "crane",
@@ -53,6 +56,9 @@
     },
     {
       "id": "crane_livia",
+      "flags": [
+        "the_reading_sister"
+      ],
       "parentage": "Marcus Crane's sister",
       "name": "Livia Crane",
       "house": "crane",

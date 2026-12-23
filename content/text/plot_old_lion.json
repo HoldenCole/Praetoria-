@@ -18,7 +18,13 @@
         "buy_the_desk": "Buy the desk, and everything that was in it (2,000 credits).",
         "get_to_bastien_first": "Get to {bastien.first} before her next letter does.",
         "tell_her_to_print_it": "Write back that she may print it, and be damned."
-      }
+      },
+      "versions": [
+        {
+          "if": "will_burned",
+          "body": "{maren.name} writes in her own hand, which she does not do for pleasure. There was a copy. Going through her late father's desk she has found the very will that you burned. He witnessed it, he was asked to say nothing until it was read, and it never was. He thought about that for the rest of his life, she says, and mostly about how he lost the Lion's March to a man who had no seat to win it from. She has no wish to distress an old family. She would like two thousand credits for the desk. She wonders, in a last line, whether {bastien.name} has ever been told."
+        }
+      ]
     },
     {
       "id": "he_already_knew",
@@ -48,7 +54,17 @@
         "have_the_praetors_rule": "Put both wills before the praetors, and have it settled for good (2 clout).",
         "have_it_signed_away": "Draw up a paper for both sides of the family to sign.",
         "say_what_a_seat_is": "“You say that you sat in it, every day, and did the work.”"
-      }
+      },
+      "versions": [
+        {
+          "if": "will_bitter",
+          "body": "{heir.name} has shut the door before speaking, and that is new. “He eats in his rooms,” {heir.he} says. “I asked him why, and then I went to an advocate. I didn't give a name. If that will is good, then the seat went to the wrong brother, and everything since came down the wrong side of the family. The Keep. The March. Me.” {heir.He} has a page of notes, and has folded it so many times that it will not lie flat. “Nobody would bring it to the Senate today. But one day you won't be here, and somebody will be short of money. What am I supposed to say to them?”"
+        },
+        {
+          "if": "will_public",
+          "body": "{heir.name} has shut the door before speaking, and that is new. “Everybody knows about that will now,” {heir.he} says. “So I have been to an advocate. I didn't give a name. If that will is good, then the seat went to the wrong brother, and everything since came down the wrong side of the family. The Keep. The March. Me.” {heir.He} has a page of notes, and has folded it so many times that it will not lie flat. “Nobody would bring it to the Senate today. But one day you won't be here, and somebody will be short of money. What am I supposed to say to them?”"
+        }
+      ]
     },
     {
       "id": "would_i_have_been_good",
@@ -58,7 +74,17 @@
         "better_at_some_of_it": "“Better than any of us at some of it. The money. The waiting.”",
         "no_and_you_were_spared": "“No. You'd have been miserable, and so would we. I'm sorry.”",
         "take_the_low_stool": "Say nothing. Pull up the low stool, and sit at his feet."
-      }
+      },
+      "versions": [
+        {
+          "if": "will_ruled",
+          "body": "It is past midnight, there is a light in the hall, and {bastien.name} is sitting in the chair. He does not get up. He has one hand on the mended lion and is trying the weight of the room, the way you would try on a coat that had hung for years behind a door. “It's lower than I thought,” he says. Then, after a while: “You're the only one who could tell me. Not to be kind. Would I have been any good?” The praetors' ruling hangs on the wall behind him. The fire is nearly out. He really does want to know."
+        },
+        {
+          "if": "will_signed",
+          "body": "It is past midnight, there is a light in the hall, and {bastien.name} is sitting in the chair. He does not get up. He has one hand on the mended lion and is trying the weight of the room, the way you would try on a coat that had hung for years behind a door. “It's lower than I thought,” he says. Then, after a while: “You're the only one who could tell me. Not to be kind. Would I have been any good?” The paper that he signed is in the deed box under the window. The fire is nearly out. He really does want to know."
+        }
+      ]
     },
     {
       "id": "the_brothers_ledger",

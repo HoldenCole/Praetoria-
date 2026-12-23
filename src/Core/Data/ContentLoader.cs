@@ -194,6 +194,7 @@ public static class ContentLoader
                     foreach (var v in vs.EnumerateArray())
                         versions.Add(new TextVersion
                         {
+                            If = ConditionParser.OptStr(v, "if", ""),
                             Title = ConditionParser.OptStrOrNull(v, "title"),
                             Body = ConditionParser.OptStr(v, "body", ""),
                             Choices = ChoiceTexts(v)
