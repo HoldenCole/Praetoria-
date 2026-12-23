@@ -379,7 +379,7 @@ public sealed class KillEffect : IEffect
 {
     public string Role { get; }
     /// <summary>The role whose hand it was, if anyone's: the dead person's house then holds it against them (docs/FEUD.md).
-    /// JSON: { "type": "kill", "role": "rival", "by": "self" }.</summary>
+    /// JSON: { "type": "kill", "role": "rival", "by": "self" }. A death that is nobody's doing says so: "by": "age".</summary>
     public string By { get; }
     public KillEffect(string role, string by = "") { Role = role; By = by; }
     public void Apply(EvalContext ctx)

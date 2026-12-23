@@ -999,7 +999,8 @@
       },
       {
        "type": "kill",
-       "role": "honora"
+       "role": "honora",
+       "by": "age"
       },
       {
        "type": "log",
@@ -1027,7 +1028,8 @@
       },
       {
        "type": "kill",
-       "role": "honora"
+       "role": "honora",
+       "by": "age"
       },
       {
        "type": "log",
@@ -1050,7 +1052,8 @@
       },
       {
        "type": "kill",
-       "role": "honora"
+       "role": "honora",
+       "by": "age"
       },
       {
        "type": "log",
