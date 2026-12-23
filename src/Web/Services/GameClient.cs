@@ -47,6 +47,8 @@ public sealed class GameClient
     public TurnController? Turn { get; private set; }
     public World? World => Turn?.World;
     public IReadOnlyList<string> ScenarioIds { get; private set; } = Array.Empty<string>();
+    /// <summary>The starts of the written stories (docs/CAMPAIGNS.md), in the order of their files: offered apart from the open starts.</summary>
+    public IReadOnlyList<string> StoryIds => Content?.Campaigns.All.Select(c => c.Start).ToList() ?? new List<string>();
     public string ScenarioId { get; private set; } = "";
     public ulong Seed { get; private set; }
     public string? LoadError { get; private set; }
@@ -228,7 +230,7 @@ public sealed class GameClient
             try { using var wd = System.Text.Json.JsonDocument.Parse(await _http.GetStringAsync("img/works/manifest.json")); WorkArt = wd.RootElement.GetProperty("works").EnumerateArray().Select(x => x.GetString() ?? "").ToHashSet(); } catch { WorkArt = new(); }
             Content = ContentLoader.LoadFromDirectory(ContentRoot);
             ScenarioIds = Directory.EnumerateFiles(Path.Combine(ContentRoot, "scenarios"), "*.json")
-                .Select(Path.GetFileNameWithoutExtension).Where(s => s != null).Select(s => s!).Where(s => !ScenarioLoader.LoadFromContent(ContentRoot, s).Hidden)   // fixtures are for tests and tools
+                .Select(Path.GetFileNameWithoutExtension).Where(s => s != null).Select(s => s!).Where(s => ScenarioLoader.LoadFromContent(ContentRoot, s) is { Hidden: false, Campaign: false })   // fixtures are for tests and tools
                 .OrderBy(s => s == "the_academy" ? "" : s, StringComparer.Ordinal).ToList();
         }
         catch (Exception ex) { LoadError = ex.Message; }

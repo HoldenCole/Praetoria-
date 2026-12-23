@@ -330,6 +330,9 @@ public sealed class TurnController
             // and those after it, which tell the tutorial's affair as its years open
             foreach (var due in TutorialSystem.Due(World, _content.Tutorial).ToList())
                 if (Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { due.Flag }, _briefing.Select(b => b.Fired.Def.Id)) is { } next) { _briefing.Add(new BriefingItem(next)); TutorialSystem.Drew(World, _content.Tutorial, next.Def.Id); }
+            // a campaign's chapter, if this saga is the telling of one and its next is due (docs/CAMPAIGNS.md)
+            if (CampaignSystem.Open(World, _content.Campaigns, Engine, _fleets, _briefing.Select(b => b.Fired.Def.Id).ToList()) is { } chapter) { _briefing.Add(new BriefingItem(chapter)); World.WorldCounters[Director.LullCounter] = 0; }
+            CampaignSystem.Mark(World, _content.Campaigns);
             if (FallenHouse.Opening(World))
             {
                 FallenHouse.Open(World);

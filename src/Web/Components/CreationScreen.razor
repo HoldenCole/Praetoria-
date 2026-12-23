@@ -44,7 +44,28 @@
 
     @* the starts, as a strategy game's bookmarks: each a framed plate with the protagonist's face and age *@
     <section class="fr-starts" aria-label="The starts">
-        <div class="fr-starts-head"><span class="ui-kick">Begin a saga</span><i class="fr-hr"></i></div>
+        <div class="fr-starts-head">
+            <div class="fr-kinds" role="tablist" aria-label="Open game or written story">
+                <button role="tab" class="fr-kind @(_stories ? "" : "on")" aria-selected="@(!_stories)" data-kind="open" title="Begin anywhere and go where you like: no story but the one you make" @onclick="() => _stories = false">Begin a saga</button>
+                @if (G.StoryIds.Count > 0) { <button role="tab" class="fr-kind @(_stories ? "on" : "")" aria-selected="@_stories" data-kind="stories" title="Play a written story: its own people, a plot told in chapters over about twelve years, and endings your answers decide. The rest of the game runs as it always does, and goes on after the last chapter." @onclick="() => _stories = true">Play a story</button> }
+            </div><i class="fr-hr"></i>
+        </div>
+        @if (_stories)
+        {
+        <div class="scenario-list fr-tales">
+            @foreach (var tale in G.Content!.Campaigns.All)
+            {
+                var id = tale.Start; var sco = _scenarios[id]; var pro = sco.Protagonist; string? face = FaceOf(id);
+                <button class="scenario fr-tale @(id == _scenario ? "selected" : "")" data-scenario="@id" title="@PlateTip(id, sco)" @onclick="() => Open(id)">
+                    <i class="fr-tale-art" style="background-image:url('img/scenes/@(tale.Scene).webp')"></i>
+                    @if (face != null) { <img class="fr-tale-face" src="@face" alt="" loading="eager" decoding="async" /> }
+                    <span class="fr-tale-t"><span class="sc-name">@tale.Name</span><span class="fr-tale-line">@tale.Line</span><small>@(pro?.Name), @sco.AgeAtStart · @Counted.Word(tale.Chapters.Count) chapters over @Counted.Word(tale.Chapters[^1].Year) years</small></span>
+                </button>
+            }
+        </div>
+        }
+        else
+        {
         <div class="scenario-list fr-plates">
             @foreach (var id in G.ScenarioIds)
             {
@@ -65,6 +86,7 @@
                 <span class="fr-plate-sub">Either era<b class="fr-hard">every dial</b></span>
             </button>
         </div>
+        }
     </section>
 
     @if (open)
@@ -90,7 +112,7 @@
                     string era = sc.Era == "imperium" ? World.EraImperium : World.EraRepublic;
                     var hard = Hardness(_scenario);
                     var made = p != null ? Made(p) : null;
-                    <WindowHeader Scene="@SceneOf(_scenario)" Kicker="@KickerOf(sc)" Title="@Title(_scenario)" Figures="FiguresOf(sc)" Class="fr-head">
+                    <WindowHeader Scene="@(TaleOf(_scenario)?.Scene ?? SceneOf(_scenario))" Kicker="@KickerOf(sc)" Title="@Title(_scenario)" Figures="FiguresOf(sc)" Class="fr-head">
                         <Who>
                             @if (p != null && made != null) { <Portrait Id="@p.Id" Name="@made.Name" Sex="@made.Sex" Age="@sc.AgeAtStart" Accent="@Palette.Player" Size="150" Height="188" Opens="false" Ancestry="@AncestryOf(_scenario)" /> }
                         </Who>
@@ -245,6 +267,8 @@
         "the_imperial_court" => ("moderate", "", "A minor house inside a standing empire: there is a ladder to climb and an Emperor watching."),
         "the_fallen_house" => ("hard", "warn", "One poor world, an empty treasury, and the contempt of those who rose past you."),
         "the_new_man" => ("hard", "warn", "No land, no rank and no seat: one trading company and a head for figures."),
+        "the_borrowed_name" => ("moderate", "", "One farming world, three hulls, and a rich neighbour you will have to answer."),
+        "the_long_command" => ("moderate", "", "Nine hulls and a war on the first day, against a commander who taught you."),
         "the_risen_officer" => ("hard", "warn", "No name and no land, only talent: almost no house wealth to fall back on."),
         _ => null
     };
@@ -286,6 +310,9 @@
     }
 
     private readonly Dictionary<string, Scenario> _scenarios = new();
+    /// <summary>The written stories stand on the title in place of the open starts (docs/CAMPAIGNS.md).</summary>
+    private bool _stories;
+    private Campaign? TaleOf(string id) => G.Content?.Campaigns.OfStart(id);
     private string _scenario = "";
     private string _protagonistName = "";
     private int _seed = 1;   // rolled as the screen opens (OnInitialized)
@@ -313,7 +340,7 @@
 
     protected override void OnInitialized()
     {
-        foreach (var id in G.ScenarioIds) _scenarios[id] = G.Scenario(id);
+        foreach (var id in G.ScenarioIds.Concat(G.StoryIds)) _scenarios[id] = G.Scenario(id);
         // each new saga rolls its own dice, so a restart is another world; seed=N in the address fixes them (the browser scripts ask for 1)
         _seed = SeedAsked(new Uri(Nav.Uri).Query) ?? Random.Shared.Next(1, 99999);
         Pick(G.ScenarioIds.Contains("the_academy") ? "the_academy" : G.ScenarioIds.FirstOrDefault() ?? "");   // the Academy is the game's opening and its tutorial
@@ -385,10 +412,11 @@
     private string BodyLede(Scenario sc)
     {
         var hard = Hardness(_scenario);
+        if (TaleOf(_scenario) is { } tale) return tale.Pitch;
         if (sc.Academy) return $"{(hard is { } ha ? ha.why + " " : "")}Enters {G.Content!.Academy.Register(sc.Era == "imperium" ? "imperium" : "republic").Name}: a year of four terms apart from the world, then a commission and the first turn.";
         return $"{(hard is { } h ? h.why + " " : "")}{Counted.Holdings(sc.Holdings.Count)}, {Counted.Fleets(sc.Fleets.Count)} in play.";
     }
-    private static string KickerOf(Scenario sc) => sc.Academy ? (sc.Era == "imperium" ? "A new saga · begins at the Institute" : "A new saga · begins at the Academy") : "A new saga · " + (sc.Era == "imperium" ? "the Imperium" : "the Republic");
+    private static string KickerOf(Scenario sc) => sc.Campaign ? "A written story · the Republic" : sc.Academy ? (sc.Era == "imperium" ? "A new saga · begins at the Institute" : "A new saga · begins at the Academy") : "A new saga · " + (sc.Era == "imperium" ? "the Imperium" : "the Republic");
     /// <summary>The header's line: the protagonist as the choices so far make them (their name, their rank in the service they rise in).</summary>
     private string LedeOf(Scenario sc, Character p, House? house, CreationPreview.Made m)
     {

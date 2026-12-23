@@ -1,0 +1,1419 @@
+{
+ "events": [
+  {
+   "id": "nine_hulls",
+   "scene": "court",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "dario",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "dario",
+       "flag": "cast_dario",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:nine_hulls",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "the_order_was_mine",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "order_owned",
+       "value": true
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "dario",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "log",
+       "text": "{self.name} told a court of inquiry that the order to leave Cinder Gate had been {self.his} own. The court adjourned for lunch and did not come back."
+      }
+     ]
+    },
+    {
+     "id": "the_admiral_gave_it",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "order_given_away",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 2
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "dario",
+       "to": "self",
+       "delta": 5
+      },
+      {
+       "type": "log",
+       "text": "{self.name} told a court of inquiry that a dead admiral had saved nine ships at Cinder Gate. His widow wrote to say thank you."
+      }
+     ]
+    },
+    {
+     "id": "which_would_you_send_back",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "order_defied",
+       "value": true
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -3
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": -1
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "dario",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "log",
+       "text": "{self.name} asked a court of inquiry which of nine ships it would like sent back to Cinder Gate. The crews had it on a wall by evening."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_senators_fish",
+   "scene": "feast",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "maxima",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "maxima",
+       "flag": "cast_maxima",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "titus",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "titus",
+       "flag": "cast_titus",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:the_senators_fish",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "take_the_whole_bargain",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "maxima_bargain",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 4
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": 8
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "maxima",
+       "to": "self",
+       "delta": 15
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "titus",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "log",
+       "text": "{self.name} was given the command against House Thalen, on the motion of {maxima.name}. {titus.name} was appointed to {self.his} staff."
+      }
+     ]
+    },
+    {
+     "id": "take_it_without_titus",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "maxima_half",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 2
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "titus",
+       "to": "self",
+       "delta": -20
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "maxima",
+       "to": "self",
+       "delta": -5
+      },
+      {
+       "type": "log",
+       "text": "{self.name} was given the command, and wrote {self.his} own list of officers. {titus.name} was on it all the same, near the bottom, in another hand."
+      }
+     ]
+    },
+    {
+     "id": "ask_the_senate_instead",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "maxima_refused",
+       "value": true
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 5
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "maxima",
+       "to": "self",
+       "delta": -20
+      },
+      {
+       "type": "log",
+       "text": "{self.name} went down to the floor and asked the Senate for the command in eleven words. It was given by four votes. {maxima.name} was one of the four."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_letter_across_the_line",
+   "scene": "dispatch",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "casimir",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "casimir",
+       "flag": "cast_casimir",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:a_letter_across_the_line",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "send_back_his_marks",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "letters_answered",
+       "value": true
+      },
+      {
+       "type": "adjustSkill",
+       "role": "self",
+       "skill": "tactics",
+       "delta": 1
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "casimir",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -1
+      },
+      {
+       "type": "log",
+       "text": "A letter went back across the line under a truce flag. It was a battle, marked in red, and the mark at the foot was not generous."
+      }
+     ]
+    },
+    {
+     "id": "keep_the_letter",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "letters_kept",
+       "value": true
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -4
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "casimir",
+       "to": "self",
+       "delta": 8
+      },
+      {
+       "type": "adjustSkill",
+       "role": "self",
+       "skill": "tactics",
+       "delta": 1
+      },
+      {
+       "type": "log",
+       "text": "{self.name} took to drinking black tea on the bridge, and did not say who had sent it."
+      }
+     ]
+    },
+    {
+     "id": "hand_it_to_the_senate",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "letters_shown",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 2
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "casimir",
+       "to": "self",
+       "delta": -10
+      },
+      {
+       "type": "log",
+       "text": "{self.name} handed the Senate a letter from the enemy's admiral. It was read aloud in committee, by people who did not follow the twelfth minute."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_blank_line_in_the_report",
+   "scene": "bridge",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "titus",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "titus",
+       "flag": "cast_titus",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "maxima",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "maxima",
+       "flag": "cast_maxima",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:the_blank_line_in_the_report",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "write_it_as_it_was",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "titus_broken",
+       "value": true
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "titus",
+       "to": "self",
+       "delta": -35
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "maxima",
+       "to": "self",
+       "delta": -20
+      },
+      {
+       "type": "log",
+       "text": "{self.name} wrote in the action report that two ships had been lost by the fault of {titus.name}. It was the first such line in that war to have a name in it."
+      }
+     ]
+    },
+    {
+     "id": "write_that_it_was_yours",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "titus_covered",
+       "value": true
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -3
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "titus",
+       "to": "self",
+       "delta": 30
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "maxima",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "log",
+       "text": "{self.name} wrote in the action report that two ships had been lost by {self.his} own order. {titus.name} read it, and read it again."
+      }
+     ]
+    },
+    {
+     "id": "have_him_tell_the_families",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "titus_sent_round",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "titus",
+       "to": "self",
+       "delta": 5
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 1
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 1
+      },
+      {
+       "type": "log",
+       "text": "{titus.name} was gone from the fleet for eleven weeks, and knocked on four hundred and twelve doors. He was a different officer afterwards, and did not chase freighters."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "eleven_days_of_air",
+   "scene": "bridge",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "dario",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "dario",
+       "flag": "cast_dario",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:eleven_days_of_air",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "share_the_air",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "prisoners_shared",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -12
+      },
+      {
+       "type": "adjustResource",
+       "resource": "materials",
+       "delta": -3
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "dario",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "log",
+       "text": "The fleet of {self.name} came into port two days early and without its heavy guns, and with four thousand more people than it had sailed with."
+      }
+     ]
+    },
+    {
+     "id": "send_them_home",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "prisoners_sent",
+       "value": true
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 1
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": -2
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "dario",
+       "to": "self",
+       "delta": 15
+      },
+      {
+       "type": "log",
+       "text": "{self.name} sent four thousand prisoners home across the line on their word not to fight again. The Senate asked what a word was worth."
+      }
+     ]
+    },
+    {
+     "id": "leave_them_a_beacon",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "prisoners_left",
+       "value": true
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 12
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 1
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "dario",
+       "to": "self",
+       "delta": -25
+      },
+      {
+       "type": "log",
+       "text": "{self.name} brought the whole fleet home. A beacon was left burning beside the hulks. It was nine days before anyone came to it."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "they_say_your_name",
+   "scene": "triumph",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "maxima",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "maxima",
+       "flag": "cast_maxima",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:they_say_your_name",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "raise_your_hand",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "crews_yours",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 4
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "maxima",
+       "to": "self",
+       "delta": -25
+      },
+      {
+       "type": "log",
+       "text": "Twenty thousand crew shouted for {self.name} at the review at Castrum, and {self.he} raised a hand, and they went on for some time."
+      }
+     ]
+    },
+    {
+     "id": "have_them_name_the_dead",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "crews_dead",
+       "value": true
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -3
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "maxima",
+       "to": "self",
+       "delta": -5
+      },
+      {
+       "type": "log",
+       "text": "The review at Castrum was four hours long, because {self.name} had the names of the dead read out, and nobody sat down."
+      }
+     ]
+    },
+    {
+     "id": "salute_the_senators",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "crews_senate",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 2
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -2
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "maxima",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "log",
+       "text": "{self.name} turned to the senators at Castrum and saluted. The dock went very quiet. {maxima.name} was seen to breathe out."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "an_order_to_stand_down",
+   "scene": "dispatch",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "maxima",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "maxima",
+       "flag": "cast_maxima",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "titus",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "titus",
+       "flag": "cast_titus",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "dario",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "dario",
+       "flag": "cast_dario",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:an_order_to_stand_down",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "hand_over_the_baton",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "stood_down",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 5
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -4
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "maxima",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 5
+      },
+      {
+       "type": "log",
+       "text": "{self.name} handed over {self.his} baton two days short of the end of a war. The trap at Cinder Gate was sprung late, and half of it got away."
+      }
+     ]
+    },
+    {
+     "id": "the_order_was_never_received",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "order_garbled",
+       "value": true
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 5
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "maxima",
+       "to": "self",
+       "delta": -15
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "log",
+       "text": "A receiver aboard the flagship of {self.name} was found to have been broken for two days. In those two days the war was won."
+      }
+     ]
+    },
+    {
+     "id": "send_one_word_back",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "order_refused",
+       "value": true
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": -3
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "maxima",
+       "to": "self",
+       "delta": -40
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "dario",
+       "to": "self",
+       "delta": 5
+      },
+      {
+       "type": "log",
+       "text": "An order of the Senate came back from the fleet with one word written across it. The clerks were not sure how to file it."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_date_left_out",
+   "scene": "court",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "dario",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "dario",
+       "flag": "cast_dario",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:the_date_left_out",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "tear_it_up",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "dario_promised",
+       "value": true
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -5
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "dario",
+       "to": "self",
+       "delta": 25
+      },
+      {
+       "type": "log",
+       "text": "{self.name} gave {dario.name} {self.his} word about something. Neither of them would say what it was."
+      }
+     ]
+    },
+    {
+     "id": "keep_it_in_the_desk",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "dario_kept",
+       "value": true
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "dario",
+       "to": "self",
+       "delta": 5
+      },
+      {
+       "type": "log",
+       "text": "{self.name} kept one drawer of {self.his} desk locked from that night, and wore the key."
+      }
+     ]
+    },
+    {
+     "id": "make_him_your_second",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "dario_second",
+       "value": true
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "dario",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "log",
+       "text": "{dario.name} was made second in command of the fleet, and told {self.name} no for the first time the same afternoon, about lunch."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_last_lesson",
+   "scene": "treaty-room",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "casimir",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "casimir",
+       "flag": "cast_casimir",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:the_last_lesson",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "send_them_all_home",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "peace_kind",
+       "value": true
+      },
+      {
+       "type": "makePeace",
+       "role": "casimir"
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -6
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "casimir",
+       "to": "self",
+       "delta": 25
+      },
+      {
+       "type": "log",
+       "text": "{self.name} made peace with {casimir.house} over a pot of tea. The crews went home. Nobody was tried."
+      }
+     ]
+    },
+    {
+     "id": "take_the_ships",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "peace_hard",
+       "value": true
+      },
+      {
+       "type": "makePeace",
+       "role": "casimir"
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": 15
+      },
+      {
+       "type": "adjustResource",
+       "resource": "materials",
+       "delta": 6
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "casimir",
+       "to": "self",
+       "delta": -15
+      },
+      {
+       "type": "log",
+       "text": "{self.name} made peace with {casimir.house}, and kept what was left of its fleet. The crews went home in freighters."
+      }
+     ]
+    },
+    {
+     "id": "ask_him_to_teach",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "peace_school",
+       "value": true
+      },
+      {
+       "type": "makePeace",
+       "role": "casimir"
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "casimir",
+       "to": "self",
+       "delta": 35
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": -2
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "log",
+       "text": "{self.name} made peace with {casimir.house}, and asked its admiral to take back his old lecture room. The Senate was scandalised for a week, and then sent its children."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_fleet_over_aurelia",
+   "scene": "senate",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "maxima",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "maxima",
+       "flag": "cast_maxima",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "dario",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "dario",
+       "flag": "cast_dario",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:the_fleet_over_aurelia",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "take_the_chair",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "end_chair",
+       "value": true
+      },
+      {
+       "type": "setTitle",
+       "title": "duke"
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 12
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -12
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 8
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "maxima",
+       "to": "self",
+       "delta": -50
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "dario",
+       "to": "self",
+       "delta": -40
+      },
+      {
+       "type": "log",
+       "text": "{self.name} climbed forty steps in Aurelia with a fleet overhead, and sat down in a chair that had been empty on purpose for four hundred years."
+      }
+     ]
+    },
+    {
+     "id": "lay_down_the_baton",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "end_home",
+       "value": true
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 15
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -15
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "maxima",
+       "to": "self",
+       "delta": 25
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "dario",
+       "to": "self",
+       "delta": 30
+      },
+      {
+       "type": "log",
+       "text": "{self.name} laid a baton on the bottom step of the Senate House and walked back through the crowd. It parted for {self.him}. Some of them were weeping, and could not have said why."
+      }
+     ]
+    },
+    {
+     "id": "wait_for_the_back_pay",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "end_charter",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 5
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 8
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": 10
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "maxima",
+       "to": "self",
+       "delta": 5
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "dario",
+       "to": "self",
+       "delta": 25
+      },
+      {
+       "type": "log",
+       "text": "{self.name} sat on the steps of the Senate House for three days with {self.his} helmet beside {self.him}. On the third the doors opened, and the crews were paid, and the fleet went home."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nine_hulls_again",
+   "scene": "bridge",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "dario",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "dario",
+       "flag": "cast_dario",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:nine_hulls_again",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "say_the_open_channel_words",
+     "effects": [
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -8
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "long_command_told",
+       "value": true
+      },
+      {
+       "type": "log",
+       "text": "{self.name} stood at the wall at Cinder Gate and said, “Follow me.” The old crews in the crowd got to their feet."
+      }
+     ]
+    },
+    {
+     "id": "read_the_thirty_two",
+     "effects": [
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -6
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "dario",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "long_command_told",
+       "value": true
+      },
+      {
+       "type": "log",
+       "text": "{self.name} read thirty-two names from a wall at Cinder Gate, and folded the paper, and stepped down."
+      }
+     ]
+    },
+    {
+     "id": "show_the_child_the_ship",
+     "effects": [
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -12
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "dario",
+       "to": "self",
+       "delta": 15
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "long_command_told",
+       "value": true
+      },
+      {
+       "type": "log",
+       "text": "{self.name} walked the length of the wall at Cinder Gate with a child, looking at ships. The speeches had to wait."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

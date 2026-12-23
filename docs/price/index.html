@@ -25,9 +25,9 @@ li em{font-style:normal;font-size:14px;grid-column:3;grid-row:1}li.done em{color
 </style></head><body><main>
 <div class="top"><div><h1>What a buyer would pay for Praetoria: $24.33</h1>
 <p class="dim">The most three simulated Steam buyers would pay on release day, version by version. They are AI players acting a part, not customers: trust the direction and the gaps, not the exact dollars. The fourth, a casual player, is still playing and will be added.</p></div>
-<div class="keys"><div><b class="big">$24.33</b><span>average now, up $0.67 on the version before; $13.00 on 5 Dec</span></div><div><b class="big">52%</b><span>chance of buying at $19.99; 20% at the start</span></div><div><b class="big">18%</b><span>chance of a refund; 44% at the start</span></div></div></div>
+<div class="keys"><div><b class="big">$24.33</b><span>average now, up $0.67 on the version before; $13.00 on 5 Dec</span></div><div><b class="big">52%</b><span>chance of buying at $19.99; 20% at the start, 80% is the goal</span></div><div><b class="big">18%</b><span>chance of a refund; 44% at the start, under 8% is the goal</span></div></div></div>
 <figure><svg id="c" role="img" aria-label="Line chart of the price each buyer would pay for each version, over a green area showing the average. The same figures are in the table below."></svg><div id="tip"></div></figure>
-<p class="dim">The green field is their average. Dotted lines are list prices of similar games. Versions are evenly spaced, not to scale by date.</p>
+<p class="dim">The green field is their average. The line at $50 is the goal: the game will be listed at about $20, and should feel worth far more. The other dotted lines are list prices of similar games. Versions are evenly spaced, not to scale by date.</p>
 <section><h2>What would raise the price most</h2><p class="dim">Every fix and feature the buyers asked for, merged. The dollars are what each adds to the average price: a buyer who did not ask for it counts as nothing. The gains overlap, so they do not add up.</p><ol id="w"></ol></section>
 <section><h2>Every figure</h2><div class="scroll"><table><thead><tr id="h"></tr></thead><tbody id="t"></tbody></table></div></section>
 <section><h2>How far to trust it</h2>
@@ -39,7 +39,7 @@ const R=[{"n": "5 Dec", "note": "the first build put to the buyers", "p": [23, 7
 const avg=r=>r.p.reduce((a,b)=>a+b)/r.p.length,$=x=>'$'+x.toFixed(2),esc=s=>s.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`),svg=document.getElementById('c'),tip=document.getElementById('tip');
 document.getElementById('h').innerHTML=['Version',...who,'Average','Buy at $9.99','$14.99','$19.99','$29.99','Refund'].map(x=>`<th>${x}`).join('');document.getElementById('t').innerHTML=R.map(r=>`<tr><td>${esc(r.n)}${r.p.map(x=>`<td>${$(x)}`).join('')}<td class="a">${$(avg(r))}${r.b.map(x=>`<td>${x}%`).join('')}</tr>`).join('');
 const most=Math.max(...W.map(x=>x.g));document.getElementById('w').innerHTML=W.map(x=>`<li class="${/^(Done|Built)/.test(x.s)?'done':''}"><b>+${$(x.g)}</b><span>${esc(x.t)}</span><em>${esc(x.s)}</em><i style="width:${100*x.g/most}%"></i><small>${x.w.map(([n,v])=>`${n} +$${v}`).join(' · ')}</small></li>`).join('');
-let X;const draw=()=>{const w=svg.clientWidth,h=svg.clientHeight,small=w<600,L=30,E=w-(small?92:160),T=14,B=h-30,hi=Math.max(...R.flatMap(r=>r.p)),shown=ref.filter(r=>r[1]<hi+12),top=Math.max(hi,...shown.map(r=>r[1]))+1.5;
+let X;const draw=()=>{const w=svg.clientWidth,h=svg.clientHeight,small=w<600,L=30,E=w-(small?92:160),T=14,B=h-30,hi=Math.max(...R.flatMap(r=>r.p)),shown=[...ref.filter(r=>r[1]<hi+12),['The goal: over',50]],top=Math.max(hi,...shown.map(r=>r[1]))+1.5;
 X=i=>L+(E-L)*i/(R.length-1);const Y=v=>B-(B-T)*v/top,pts=f=>R.map((r,i)=>`${X(i)},${Y(f(r))}`).join(' ');let o='';
 for(let v=0;v<top;v+=5)o+=`<line x1="${L}" x2="${E}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text class="q" x="${L-6}" y="${Y(v)+4}" text-anchor="end">$${v}</text>`;
 o+=`<polygon points="${X(0)},${B} ${pts(avg)} ${E},${B}" fill="var(--sea)"/>`;

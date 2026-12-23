@@ -12,7 +12,7 @@
 .ui-head-shade { left: 40%; clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%); background: linear-gradient(100deg, rgba(20,6,12,.72) 14%, rgba(20,6,12,.12) 62%); }
 .ui-head::before { content: ""; position: absolute; z-index: 1; inset: 0; background: var(--bronze-hi); clip-path: polygon(calc(40% + .22 * 60%) 0, calc(40% + .22 * 60% + 4px) 0, calc(40% + 4px) 100%, 40% 100%); }
 .ui-head-text { z-index: 2; } .ui-head-act { z-index: 3; }
-.ui-title { font-size: 2.2rem; font-weight: 600; line-height: 1; color: #fff3df; text-shadow: 0 2px 0 rgba(0,0,0,.55); }
+.ui-title { font-size: 2.2rem; font-weight: 600; line-height: 1.18; color: #fff3df; text-shadow: 0 2px 0 rgba(0,0,0,.55); }
 .ui-kick { font: 500 .9333rem/1 var(--f-ui); color: color-mix(in oklab, var(--dye, var(--accent)) 45%, #fff); text-shadow: 0 1px 0 rgba(0,0,0,.7); }
 .ui-facts { text-shadow: 0 1px 0 #000; color: #eadccb; }
 .ui-head-mark { left: 1.4667rem; top: 0; width: 5.6rem; height: 8.9333rem; place-items: start center; padding-top: 1.2rem; z-index: 2; filter: drop-shadow(3px 4px 0 rgba(0,0,0,.35)); }
@@ -169,6 +169,17 @@
 .battle-box .box-body > .bt-chance, .battle-box .box-body > .bt-read, .battle-box .box-body > .bt-scene { margin: 0; }
 .battle-box .bt-side { width: 100%; } .battle-box .bt-who { flex: 0 0 min(22rem, 60%); } .battle-box .box-head { padding-left: 2.4rem; }
 /* a short screen: the head on one line and the cards laid flat, so all six stand under the field without a scroll */
-:where(.ui-h860) .battle-box .box-head { padding-block: .4rem; } :where(.ui-h860) .battle-box .box-head > div { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: .8rem; }
+:where(.ui-h860) .battle-box .box-head { padding-block: .4rem; } :where(.ui-h860) .battle-box .box-tt { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: .8rem; }
 :where(.ui-h860) .battle-box .bt-stage .bt-field { width: min(100%, calc((100vh - 35rem) * 100 / var(--h))); }
 :where(.ui-h860) .battle-box .bt-card.ui-card { grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; min-height: 4.2rem; padding: .5rem .6rem; column-gap: .5rem; text-align: left; } :where(.ui-h860) .battle-box .bt-card .ui-card-t { align-items: flex-start; }
+/* ---- the title's two kinds of game, and the written stories: each a wide hanging with its scene, its lead and its line ---- */
+.fr-kinds { display: flex; gap: 1.6rem; } .fr-kind { padding: .2rem 0 .5rem; border: 0; background: none; box-shadow: none; font: 600 1.4667rem/1 var(--f-display); color: #b7a1a4; cursor: pointer; border-bottom: 4px solid transparent; } .fr-kind:hover, .fr-kind:focus-visible { color: #ffe9cf; } .fr-kind.on { color: #ffe9cf; border-bottom-color: var(--flame); }
+.fr-tales { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; }
+.fr-tale { position: relative; display: block; min-height: clamp(11rem, 30vh, 19rem); padding: 0; border: 0; overflow: hidden; text-align: left; cursor: pointer; background: #1b0a12; clip-path: polygon(0 0, 100% 0, 100% 100%, 1.6rem 100%, 0 calc(100% - 1.6rem)); }
+.fr-tale-art { position: absolute; inset: 0; background-size: cover; background-position: 50% 35%; transition: transform .5s; } .fr-tale:hover .fr-tale-art { transform: scale(1.03); }
+.fr-tale::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(27,10,18,.94) 0 34%, rgba(27,10,18,.78) 62%, transparent 90%); }
+.fr-tale-face { position: absolute; z-index: 1; left: 0; bottom: 0; height: 100%; width: 34%; object-fit: cover; object-position: 50% 0; clip-path: polygon(0 0, 100% 0, 82% 100%, 0 100%); }
+.fr-tale-t { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: flex-end; gap: .5rem; min-height: inherit; margin-left: 34%; padding: 1.2rem 28% 1.3rem .8rem; }
+.fr-tale .sc-name { font: 800 2rem/1 var(--f-display); color: #fff0da; } .fr-tale:hover .sc-name, .fr-tale:focus-visible .sc-name { color: #ffb48c; } .fr-tale-line { font: 400 1.1333rem/1.35 var(--f-prose); color: #f3e8d6; } .fr-tale small { font: 500 .9333rem/1.3 var(--f-ui); color: #d3c2b6; }
+:where(.ui-w1100) .fr-tale-t { padding-right: 1rem; } :where(.ui-w620) .fr-tales { grid-template-columns: 1fr; }
+:where(.ui-h860) .battle-box .bt-card .ui-card-mark { left: auto; right: .5rem; top: 50%; transform: translateY(-50%) rotate(-12deg); }

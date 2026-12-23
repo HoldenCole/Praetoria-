@@ -16,6 +16,10 @@ public sealed class Scenario
     public bool Academy { get; init; }
     /// <summary>A fixture for tests and tools, not offered on the title screen.</summary>
     public bool Hidden { get; init; }
+    /// <summary>The start of a written story (docs/CAMPAIGNS.md): offered among the campaigns on the title, not among the open starts.</summary>
+    public bool Campaign { get; init; }
+    /// <summary>Houses at war as the start opens, in pairs, the one that declared it first.</summary>
+    public IReadOnlyList<(string A, string B)> Wars { get; init; } = Array.Empty<(string, string)>();
     public IReadOnlyList<House> Houses { get; init; } = Array.Empty<House>();
     public IReadOnlyList<Character> Characters { get; init; } = Array.Empty<Character>();
     public IReadOnlyList<Relationship> Relationships { get; init; } = Array.Empty<Relationship>();

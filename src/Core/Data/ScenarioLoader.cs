@@ -26,7 +26,7 @@ public static class ScenarioLoader
                 Id = ConditionParser.Str(root, "id"),
                 ProtagonistId = ConditionParser.Str(root, "protagonist"),
                 Era = ConditionParser.OptStr(root, "era", "fractured_stars"),
-                Academy = ConditionParser.Bool(root, "academy", false), Hidden = ConditionParser.Bool(root, "hidden", false),
+                Academy = ConditionParser.Bool(root, "academy", false), Hidden = ConditionParser.Bool(root, "hidden", false), Campaign = ConditionParser.Bool(root, "campaign", false), Wars = ParseWars(root),
                 Houses = ParseHouses(root),
                 Characters = ParseCharacters(root),
                 Relationships = ParseRelationships(root),
@@ -98,7 +98,7 @@ public static class ScenarioLoader
 
         return new Scenario
         {
-            Id = sc.Id, ProtagonistId = sc.ProtagonistId, Era = sc.Era, Galaxy = sc.Galaxy, Academy = sc.Academy, Hidden = sc.Hidden,
+            Id = sc.Id, ProtagonistId = sc.ProtagonistId, Era = sc.Era, Galaxy = sc.Galaxy, Academy = sc.Academy, Hidden = sc.Hidden, Campaign = sc.Campaign, Wars = sc.Wars,
             Houses = houses, Characters = chars, Relationships = rels, Holdings = holdings, Fleets = fleets, Businesses = businesses,
             Came = sc.Came, OpeningWhy = sc.OpeningWhy, Parentage = sc.Parentage, HeadSince = sc.HeadSince
         };
@@ -119,6 +119,10 @@ public static class ScenarioLoader
             throw new ContentException($"Scenario '{scenarioId}' not found at {path}.");
         return LoadFile(path, includeBaseline);
     }
+
+    private static IReadOnlyList<(string, string)> ParseWars(JsonElement root) =>
+        !root.TryGetProperty("wars", out var arr) || arr.ValueKind != JsonValueKind.Array ? Array.Empty<(string, string)>()
+        : arr.EnumerateArray().Select(w => (ConditionParser.Str(w, "by"), ConditionParser.Str(w, "on"))).ToList();
 
     private static IReadOnlyList<House> ParseHouses(JsonElement root)
     {

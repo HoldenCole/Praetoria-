@@ -110,6 +110,12 @@ public static class WorldBuilder
         }
         Presentation.Palette.AssignHouses(world);   // one bright palette for every house (docs/ART_DIRECTION.md)
         if (scenario.Academy) Systems.AcademySystem.Enter(world);   // the run opens with the Academy year (docs/ACADEMY.md)
+        // the wars the start opens in the middle of (docs/CAMPAIGNS.md)
+        foreach (var (a, b) in scenario.Wars)
+        {
+            if (!world.Houses.ContainsKey(a) || !world.Houses.ContainsKey(b)) throw new ContentException($"The start '{scenario.Id}' has a war of '{a}' on '{b}', and one of them is not in it.");
+            world.Wars.Add(new War { HouseA = a, HouseB = b, Since = 0, ClosedThrough = 0, DeclaredHullsA = Systems.FleetSystem.StrengthOf(world, a), DeclaredHullsB = Systems.FleetSystem.StrengthOf(world, b), DeclaredBy = Systems.FleetSystem.HeadIdOf(world, a) });
+        }
         Systems.LadderSystem.Seed(world);   // those of an age and rank to have climbed some of the ladder have climbed it (docs/LADDER.md)
         return world;
     }

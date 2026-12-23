@@ -1,0 +1,80 @@
+{
+ "id": "borrowed_name",
+ "name": "The Borrowed Name",
+ "line": "A plater's child sits in a dead heir's chair, and one old woman knows.",
+ "pitch": "Two people of sixteen drifted in a lifeboat for nineteen days. The heir of a small house died; the plater's child who had listened to them took their name. Six years later you are head of House Corvane, and the shipyards you came from want to know whose side you are on. Eleven chapters over thirteen years, and three endings.",
+ "start": "the_borrowed_name",
+ "scene": "court",
+ "chapters": [
+  {
+   "event": "the_two_in_the_lifeboat",
+   "year": 1
+  },
+  {
+   "event": "word_from_the_decks",
+   "year": 2
+  },
+  {
+   "event": "what_the_old_woman_knew",
+   "year": 3
+  },
+  {
+   "event": "dinner_at_drydock_nine",
+   "year": 4
+  },
+  {
+   "event": "the_orchard_wall",
+   "year": 5
+  },
+  {
+   "event": "the_one_who_sold_the_count",
+   "year": 6
+  },
+  {
+   "event": "deck_six_again",
+   "year": 8,
+   "tellings": [
+    {
+     "if": "joss_saved"
+    }
+   ]
+  },
+  {
+   "event": "the_examiner_at_the_door",
+   "year": 9,
+   "tellings": [
+    {
+     "if": "lucan_told"
+    },
+    {
+     "if": "lucan_threatened"
+    }
+   ]
+  },
+  {
+   "event": "honoras_last_letter",
+   "year": 10,
+   "tellings": [
+    {
+     "if": "honora_told"
+    }
+   ]
+  },
+  {
+   "event": "the_name_you_answer_to",
+   "year": 12
+  },
+  {
+   "event": "the_long_table",
+   "year": 13,
+   "tellings": [
+    {
+     "if": "end_true_name"
+    },
+    {
+     "if": "end_rising"
+    }
+   ]
+  }
+ ]
+}

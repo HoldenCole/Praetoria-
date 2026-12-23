@@ -137,7 +137,7 @@ public static class ContentValidator
                         CheckTokens(issues, $"{at}.{cid}", ctext, roles, imperiumOnly);
                     }
                 }
-                if (text.Versions.Count > 0 && !e.Repeatable && !(db.Tutorial?.Reports.Any(r => r.Event == e.Id && r.Versions.Count > 0) ?? false))   // the tutorial names which version its report comes in
+                if (text.Versions.Count > 0 && !e.Repeatable && !(db.Tutorial?.Reports.Any(r => r.Event == e.Id && r.Versions.Count > 0) ?? false) && db.Campaigns.ChapterOf(e.Id) == null)   // the tutorial names which version its report comes in
                     issues.Add(new("warning", e.Id, "versions of the words on an event that comes once: only the first is ever read."));
             }
 
@@ -158,8 +158,27 @@ public static class ContentValidator
             if (db.Event(id) == null)
                 issues.Add(new("warning", id, "text entry has no matching event."));
 
-        issues.AddRange(TutorialIssues(db));
+        issues.AddRange(TutorialIssues(db)); issues.AddRange(CampaignIssues(db));
         return issues;
+    }
+
+    /// <summary>The campaigns (docs/CAMPAIGNS.md): each chapter names a report of its own, a moment drawn by the chapter's flag; the years
+    /// do not run backwards; and a chapter has as many tellings as its text has versions beside its own body.</summary>
+    public static IEnumerable<ContentIssue> CampaignIssues(ContentDatabase db)
+    {
+        foreach (var c in db.Campaigns.All)
+        {
+            string at = $"campaigns/{c.Id}"; int year = 0;
+            if (c.Name.Length == 0 || c.Line.Length == 0 || c.Pitch.Length == 0) yield return new("error", at, "a campaign needs a name, a line and a pitch.");
+            foreach (var ch in c.Chapters)
+            {
+                if (db.Event(ch.Event) is not { } e) { yield return new("error", at, $"no report '{ch.Event}'."); continue; }
+                if (ch.Year < year) yield return new("error", at, $"'{ch.Event}' comes before the chapter it follows."); year = ch.Year;
+                if (!e.Moment || e.Repeatable || !e.Conditions.OfType<WorldFlagCondition>().Any(x => x.Value && x.Flag == ch.Flag)) yield return new("error", at, $"'{ch.Event}' must be a moment, told once, drawn by the world flag {ch.Flag}.");
+                int told = db.Text(ch.Event)?.VersionCount ?? 1;
+                if (told != ch.Tellings.Count + 1) yield return new("error", at, $"'{ch.Event}' has {ch.Tellings.Count} tellings and {told - 1} versions of its words.");
+            }
+        }
     }
 
     /// <summary>The acts a tutorial step may wait on ("did:vote"), and the windows and places it may wait to be opened ("seen:house:ledger").</summary>

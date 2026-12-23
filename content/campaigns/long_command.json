@@ -1,0 +1,106 @@
+{
+ "id": "long_command",
+ "name": "The Long Command",
+ "line": "Forty-one ships went in. You were twenty-one, and you brought nine of them out.",
+ "pitch": "Everyone senior to you died at Cinder Gate, and a frightened Senate has given its war to the lieutenant who said “Follow me”. Your old teacher commands the other side, your patron wants you obedient, and the crews have begun to shout your name instead of the Republic's. The saga opens at war. Eleven chapters over twelve years, and three endings.",
+ "start": "the_long_command",
+ "scene": "bridge",
+ "chapters": [
+  {
+   "event": "nine_hulls",
+   "year": 1
+  },
+  {
+   "event": "the_senators_fish",
+   "year": 2
+  },
+  {
+   "event": "a_letter_across_the_line",
+   "year": 3
+  },
+  {
+   "event": "the_blank_line_in_the_report",
+   "year": 4,
+   "war": [
+    "orrel",
+    "thalen"
+   ]
+  },
+  {
+   "event": "eleven_days_of_air",
+   "year": 5,
+   "war": [
+    "orrel",
+    "thalen"
+   ]
+  },
+  {
+   "event": "they_say_your_name",
+   "year": 6
+  },
+  {
+   "event": "an_order_to_stand_down",
+   "year": 7,
+   "tellings": [
+    {
+     "if": "titus_covered"
+    },
+    {
+     "if": "titus_broken"
+    }
+   ],
+   "war": [
+    "orrel",
+    "thalen"
+   ]
+  },
+  {
+   "event": "the_date_left_out",
+   "year": 8,
+   "tellings": [
+    {
+     "if": "order_refused"
+    },
+    {
+     "if": "prisoners_left"
+    }
+   ]
+  },
+  {
+   "event": "the_last_lesson",
+   "year": 9,
+   "tellings": [
+    {
+     "if": "prisoners_sent"
+    },
+    {
+     "if": "prisoners_left"
+    }
+   ]
+  },
+  {
+   "event": "the_fleet_over_aurelia",
+   "year": 11,
+   "tellings": [
+    {
+     "if": "dario_promised"
+    },
+    {
+     "if": "dario_second"
+    }
+   ]
+  },
+  {
+   "event": "nine_hulls_again",
+   "year": 12,
+   "tellings": [
+    {
+     "if": "end_chair"
+    },
+    {
+     "if": "end_home"
+    }
+   ]
+  }
+ ]
+}

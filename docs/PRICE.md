@@ -7,6 +7,12 @@ taken from their other game, First Citizen, 23 December 2026.) The page to look 
 **The buyers are AI players acting a part, not customers.** Trust the direction and the gaps between versions; do not set the Steam price
 from the dollar figure alone.
 
+## The goal
+
+Set by the owner, 23 December 2026: the game will probably be listed at about $20 next year, so the most the buyers would pay should average
+**over $50**, with a high chance of buying and a low chance of a refund. The working marks for those two, until the owner names others, are
+**80% buying at $19.99** and **under 8% refunds**.
+
 ## How it is done
 
 Four players each act one kind of Steam buyer: a grand strategy player, a story player who reads science fiction, a war gamer, and a

@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Added
+- **Written stories, beside the open game** (docs/CAMPAIGNS.md). "Play a story" on the title offers two: *The Borrowed Name*, a plater's child
+  in a dead heir's chair, and *The Long Command*, a young officer handed a losing war. Each is told in eleven chapters over about twelve
+  years, in words that follow from what was answered, to one of three endings. The open starts are unchanged and stay the title's first choice.
 - **Sound and music** (docs/STEAM_REVIEW.md, item 1; docs/WEB_CLIENT.md, "Sound and music"). The game is no longer silent.
   Every sound and all the music are made in the page from code, with no file played: 20 interface sounds (a press, a
   window, a report, an answer, the coin, the gavel and the seal, a bell for End Year, a toll for a death, a chime for a birth

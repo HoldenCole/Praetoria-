@@ -25,6 +25,8 @@ public static class Lore
         "the_risen_officer" => "The Senate's first fleets were paid from the houses' own purses and crewed by whoever would come, and the Navy has taken its officers from anywhere ever since. The great houses still command it. Kessa Vane has no name, no land and nobody behind her, and is a better officer than the dukes above her.",
         "the_academy" => "The first Senate founded the Academy of the Reach to train officers who would answer to the Senate and not to the Crown. Every great house sends its young there still, and the lesser houses send theirs to be seen.",
         "the_imperial_court" or "the_institute" => "The Republic ended within living memory: a general of House Aurelian came home with a fleet that would not disband, and the Senate voted the throne rather than fight. The Senate still sits, and under the Signed Hand the Emperor signs like anyone else. House Thorne is a knightly house with one fief, held at the Emperor's sufferance.",
+        "the_borrowed_name" => "The great yards were built to pay for the first Senate's fleets, and the people who built them were given berths on the decks and no seat in anything. Highmarch has bought its ploughs from Drydock Nine for two hundred years. In all that time House Corvane never asked who made them, until a lifeboat was opened and somebody at the long table knew.",
+        "the_long_command" => "Cinder Gate is the one road between the Republic's heart and its eastern worlds, and House Thalen has kept the toll there since before there was a Senate to object. Two years ago the Senate objected. The house broke with it, called home its officers, and burned thirty-two of the forty-one ships that were sent to discuss the matter.",
         _ => Reach,
     };
 
@@ -117,5 +119,5 @@ public static class Lore
 
     /// <summary>The written starts that have a past of their own.</summary>
     public static readonly string[] Written =
-        { "the_fallen_house", "the_old_lion", "the_circling_heir", "the_new_man", "the_risen_officer", "the_academy", "the_imperial_court", "the_institute" };
+        { "the_fallen_house", "the_old_lion", "the_circling_heir", "the_new_man", "the_risen_officer", "the_academy", "the_imperial_court", "the_institute", "the_borrowed_name", "the_long_command" };
 }

@@ -23,7 +23,7 @@ const address = require('./address')();
 const shots = process.argv[2] || process.env.PRAETORIA_SHOTS || path.join(__dirname, 'shots');
 fs.mkdirSync(shots, { recursive: true });
 const here = new URL(address), local = new Set([here.hostname, 'localhost', '127.0.0.1']);
-const FACES = ['Cinzel', 'Alegreya', 'IBM Plex Sans'];
+const FACES = ['Grenze', 'Alegreya', 'Alegreya Sans'];
 const scale = +(process.env.PRAETORIA_SCALE || 1);
 
 (async () => {
