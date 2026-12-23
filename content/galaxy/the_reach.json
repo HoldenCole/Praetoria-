@@ -37,7 +37,7 @@
   "regions": [
     {
       "id": "western_marches",
-      "name": "The Western Marches",
+      "name": "The Old Marches",
       "culture": "marcher",
       "description": "Frontier worlds at the edge of the lanes: hard soil, harder people, and houses that remember when no one ruled them.",
       "ring": "rim"
@@ -65,7 +65,7 @@
     },
     {
       "id": "southern_spire",
-      "name": "The Southern Spire",
+      "name": "The Spire Worlds",
       "culture": "spirean",
       "description": "Scholars, archivists and the belt-miners who feed them. Quiet, clever, and never as neutral as it claims.",
       "ring": "middle"
@@ -89,7 +89,7 @@
       "name": "The Lantern Shoals",
       "culture": "shoalfolk",
       "ring": "middle",
-      "description": "Lighthouse-worlds on the long lane south. Loyal when the Core is strong, forgetful when it is not."
+      "description": "Lighthouse-worlds on the long lane outward. Loyal when the Core is strong, forgetful when it is not."
     },
     {
       "id": "ashen_verge",
@@ -110,98 +110,98 @@
       "name": "The Vashti Steppe",
       "culture": "vashti",
       "ring": "beyond",
-      "description": "Beyond the Western Marches and not of the Reach: grass-worlds and wells held by the khans of the Vashti. No law of the Senate runs here."
+      "description": "Not of the Reach: grass-worlds and wells held by the khans of the Vashti. No law of the Senate runs here."
     },
     {
       "id": "thessaran_shore",
       "name": "The Thessaran Shore",
       "culture": "thessaran",
       "ring": "beyond",
-      "description": "Beyond the Pale Reaches and not of the Reach: nine worlds and the cities on them, each with its own council, its own harbour and its own price for everything."
+      "description": "Not of the Reach: nine worlds and the cities on them, each with its own council, its own harbour and its own price for everything."
     },
     {
       "id": "ardent_concord",
       "name": "The Ardent Concord",
       "culture": "concordant",
       "ring": "beyond",
-      "description": "Beyond the Valmont Anvils and not of the Reach: a gate and nine worlds behind it under one council of admirals. The only neighbour with a fleet to match the Reach's, and the only one that has ever thought of using it."
+      "description": "Not of the Reach: a gate and nine worlds behind it under one council of admirals. The only neighbour with a fleet to match the Reach's, and the only one that has ever thought of using it."
     },
     {
       "id": "outer_compact",
       "name": "The Outer Compact",
       "culture": "compact",
       "ring": "beyond",
-      "description": "Beyond Sorrow and the Long Dark, and not of the Reach: eight small worlds sworn to one another over the richest isotope fields anyone has found. Far from everything, and glad of it."
+      "description": "Not of the Reach: eight small worlds sworn to one another over the richest isotope fields anyone has found. Far from everything, and glad of it."
     },
     {
       "id": "hollow_crown",
       "name": "The Hollow Crown",
       "culture": "crownish",
       "ring": "beyond",
-      "description": "Beyond the Ashen Verge and not of the Reach: what is left of an empire older than the Senate. Eleven worlds, a court that still keeps every office it ever had, and vaults that were filled when it ruled forty."
+      "description": "Not of the Reach: what is left of an empire older than the Senate. Eleven worlds, a court that still keeps every office it ever had, and vaults that were filled when it ruled forty."
     },
     {
       "id": "veyran_regency",
       "name": "The Veyran Regency",
       "culture": "veyran",
       "ring": "beyond",
-      "description": "Beyond the northern wilds and not of the Reach: eight worlds that keep an empty throne dusted and a Regent beside it. No sovereign has been crowned there for nine reigns, and no Regent has ever said why."
+      "description": "Not of the Reach: eight worlds that keep an empty throne dusted and a Regent beside it. No sovereign has been crowned there for nine reigns, and no Regent has ever said why."
     },
     {
       "id": "karsk_directorate",
       "name": "The Karsk Directorate",
       "culture": "karskan",
       "ring": "beyond",
-      "description": "Beyond the Veil and the Thornwake and not of the Reach: eight cold worlds run from one building. Nobody there is born to anything, everyone is ranked, and the file on each of them is longer than the life."
+      "description": "Not of the Reach: eight cold worlds run from one building. Nobody there is born to anything, everyone is ranked, and the file on each of them is longer than the life."
     },
     {
       "id": "tallow_combine",
       "name": "The Tallow Combine",
       "culture": "combiner",
       "ring": "beyond",
-      "description": "Beyond Slagfall and not of the Reach: eight worlds owned outright by their shareholders. A vote there is a thing you buy, sell and leave to your children, and the price is posted hourly."
+      "description": "Not of the Reach: eight worlds owned outright by their shareholders. A vote there is a thing you buy, sell and leave to your children, and the price is posted hourly."
     },
     {
       "id": "orrin_succession",
       "name": "The Orrin Succession",
       "culture": "orrinish",
       "ring": "beyond",
-      "description": "Beyond the Sunder and not of the Reach: a kingdom of eight worlds whose last king left three heirs and no will. The war over it is in its fortieth year, and is now mostly conducted by letter."
+      "description": "Not of the Reach: a kingdom of eight worlds whose last king left three heirs and no will. The war over it is in its fortieth year, and is now mostly conducted by letter."
     },
     {
       "id": "selkath_moot",
       "name": "The Selkath Moot",
       "culture": "selkathi",
       "ring": "beyond",
-      "description": "Beyond the Driftmark and not of the Reach: eight harbours and some thousands of ships that call no one of them home. The Moot sits when enough of them are in port, and is over when they sail."
+      "description": "Not of the Reach: eight harbours and some thousands of ships that call no one of them home. The Moot sits when enough of them are in port, and is over when they sail."
     },
     {
       "id": "northern_wilds",
-      "name": "The Northern Wilds",
+      "name": "The Outwilds",
       "culture": "reach",
       "ring": "beyond",
-      "description": "Past the Greywater Reach and ruled by nobody: old beacons, dead claims and the long way round to three nations. Ships cross it. They do not stay."
+      "description": "Ruled by nobody: old beacons, dead claims and the long way round to anywhere. Ships cross it. They do not stay."
     },
     {
       "id": "eastern_wilds",
       "name": "The Slag Lanes",
       "culture": "reach",
       "ring": "beyond",
-      "description": "Past the Valmont Anvils and ruled by nobody: worked-out rocks and the ore road to the Combine. Every claim on them has been sold at least twice."
+      "description": "Ruled by nobody: worked-out rocks and the old ore road. Every claim on them has been sold at least twice."
     },
     {
       "id": "southern_wilds",
       "name": "The Sunder",
       "culture": "reach",
       "ring": "beyond",
-      "description": "Past Hollow Reach and ruled by nobody: two dark systems where the Crown's old border, the Orrin war and the rim all ran out of ships at about the same time."
+      "description": "Ruled by nobody: two dark systems that three powers claimed in their time, and all three ran out of ships for."
     },
     {
       "id": "drift_wilds",
       "name": "The Driftmark",
       "culture": "reach",
       "ring": "beyond",
-      "description": "Past the Kilns and ruled by nobody: buoys, ice and open dark, on the road the Selkath use when they do not wish to be asked anything."
+      "description": "Ruled by nobody: buoys, ice and open dark, on the road the Selkath use when they do not wish to be asked anything."
     }
   ],
   "systems": [
@@ -877,7 +877,7 @@
       "y": 1170,
       "region": "lantern_shoals",
       "planet": "ocean",
-      "description": "A lighthouse-world on the long lane south; every ship that passes owes it a lamp.",
+      "description": "A lighthouse-world on the long lane outward; every ship that passes owes it a lamp.",
       "bodies": [
         {
           "name": "Lanternfall I",

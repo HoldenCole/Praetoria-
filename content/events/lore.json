@@ -388,7 +388,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} sold the dig's finds to the scholars of the Southern Spire, who carried them off in crates and wrote a paper nobody else read. The Senate heard of it afterwards, from the scholars."
+              "text": "{self.name} sold the dig's finds to the scholars of the Spire Worlds, who carried them off in crates and wrote a paper nobody else read. The Senate heard of it afterwards, from the scholars."
             }
           ]
         }

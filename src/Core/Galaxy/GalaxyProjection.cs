@@ -11,7 +11,7 @@ public sealed record MapNode(
     string? PlanetHoldingId = null, int Stations = 0, int Belt = 0, int Claims = 0, int Ventures = 0, int Prosperity = 50, string Ring = "middle", int Rebellion = 0, bool Capital = false,
     bool Chokepoint = false, IReadOnlyList<Body>? Bodies = null, int Lanes = 0, IReadOnlyDictionary<string, int>? Deposits = null);
 
-public sealed record MapLane(string A, string B);
+public sealed record MapLane(string A, string B, bool Road = false);
 
 /// <summary>A region of the map: its systems, its centre, the house that holds most of its planets (if any), and how
 /// restless it is (mean unrest of its populated worlds).</summary>
@@ -44,12 +44,11 @@ public static class GalaxyProjection
         if (world.Galaxy == null) return list;
 
         var playerHouse = world.Protagonist?.HouseId;
+        // asked once for the whole map: this is drawn afresh at every act of the player's, and a map of a hundred and more systems felt it
+        var bySystem = world.Holdings.Values.OrderBy(h => h.Id, StringComparer.Ordinal).ToLookup(h => h.SystemId); var trades = world.Businesses.Values.ToLookup(b => b.SystemId);
         foreach (var sys in world.Galaxy.Systems.Values.OrderBy(s => s.Id, StringComparer.Ordinal))
         {
-            var holdings = world.Holdings.Values
-                .Where(h => h.SystemId == sys.Id)
-                .OrderBy(h => h.Id, StringComparer.Ordinal)
-                .ToList();
+            var holdings = bySystem[sys.Id].ToList();
             // the planet decides the system; stations are the smaller things minor houses live on and do not contest it
             var planets = holdings.Where(h => h.IsPlanet).ToList();
             var owners = planets.Select(h => h.OwnerId).Distinct().OrderBy(o => o, StringComparer.Ordinal).ToList();
@@ -66,7 +65,7 @@ public static class GalaxyProjection
                 sys.RegionId, world.Galaxy.CultureOf(sys.Id), sys.PlanetClass,
                 planet != null && planet.GovernorId.Length > 0 ? world.Char(planet.GovernorId)?.Name : null,
                 planet?.Population ?? 0, planet?.Unrest ?? 0, planet?.Id, holdings.Count(h => h.Kind == Holding.Station),
-                sys.Belt, holdings.Count(h => h.IsClaim), world.Businesses.Values.Count(b => b.SystemId == sys.Id), planet?.Prosperity ?? 50,
+                sys.Belt, holdings.Count(h => h.IsClaim), trades[sys.Id].Count(), planet?.Prosperity ?? 50,
                 world.Galaxy.RingOf(sys.Id), planet?.Rebellion ?? 0, world.Galaxy.Capital == sys.Id,
                 world.Galaxy.IsChokepoint(sys.Id), sys.Bodies, world.Galaxy.Neighbors(sys.Id).Count(), sys.Deposits));
         }
@@ -79,11 +78,11 @@ public static class GalaxyProjection
                 .ThenBy(g => g.Key, StringComparer.Ordinal)
                 .First().Key;
 
-    public static IReadOnlyList<MapRegion> Regions(World world)
+    public static IReadOnlyList<MapRegion> Regions(World world, IReadOnlyList<MapNode>? known = null)
     {
         var list = new List<MapRegion>();
         if (world.Galaxy == null) return list;
-        var nodes = Nodes(world);
+        var nodes = known ?? Nodes(world);
         foreach (var r in world.Galaxy.Regions)
         {
             var systems = world.Galaxy.SystemsIn(r.Id).ToList();
@@ -115,7 +114,7 @@ public static class GalaxyProjection
     public static IReadOnlyList<MapLane> Lanes(World world) =>
         world.Galaxy == null
             ? Array.Empty<MapLane>()
-            : world.Galaxy.Lanes.Select(l => new MapLane(l.A, l.B)).ToList();
+            : world.Galaxy.Lanes.Select(l => new MapLane(l.A, l.B, l.Road)).ToList();
 
     /// <summary>Fleet markers: the player's own fleets as they are; rivals' as the intel picture says.</summary>
     public static IReadOnlyList<MapFleet> Fleets(World world)

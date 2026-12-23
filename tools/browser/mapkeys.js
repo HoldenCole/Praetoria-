@@ -54,7 +54,7 @@ const SIZES = [[1920, 1080], [1600, 1000], [1366, 768], [1280, 720]];
   await key(page, '5'); check(await screen(page) === 'military', '5 opens Military');
   await key(page, '5'); check(await screen(page) === 'galaxy', 'the same digit closes it');
   await key(page, '7'); await key(page, '1'); check(await screen(page) === 'character', 'another digit goes from one window to the next');
-  await key(page, 'Escape');
+  await key(page, 'Escape'); await page.waitForTimeout(1200);   // the map glides back as a window shuts: aim once it is still
   // ---- Escape closes the map's side window first, and only then opens the menu ----
   const star = await page.evaluate(() => { const g = [...window.praetoriaSpace.galaxies.values()][0]; const s = g.model.systems.find(x => x.dip === 'mine') || g.model.systems[0]; const p = g.screenOf(s.x, -s.y); return { x: p.x, y: p.y, name: s.name }; });
   await page.mouse.click(star.x, star.y); await page.waitForTimeout(900);

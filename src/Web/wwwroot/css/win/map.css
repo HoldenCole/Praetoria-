@@ -42,7 +42,8 @@
   -webkit-mask: radial-gradient(circle, transparent 10px, #000 10.5px, #000 12.5px, transparent 13px); mask: radial-gradient(circle, transparent 10px, #000 10.5px, #000 12.5px, transparent 13px); }
 .mk.cont { width: 22px; height: 22px; border: 1px dashed rgba(224,85,63,.95); }
 .mk.rebel { width: 34px; height: 34px; background: radial-gradient(circle, rgba(224,85,63,.5), rgba(224,85,63,0) 70%); animation: mk-pulse 1.4s ease-in-out infinite; }
-.mk.ck { width: 17px; height: 17px; border-radius: 0; transform: translate(-50%, -50%) rotate(45deg); border: 1px solid rgba(148,159,177,.45); }
+.mk.ck { width: 17px; height: 17px; border-radius: 0; transform: translate(-50%, -50%) rotate(45deg); border: 1px solid rgba(206,226,255,.8); box-shadow: 0 0 6px rgba(160,195,255,.35); }
+.gl-labels.tier-far .mk.ck { width: 13px; height: 13px; border-width: 1.5px; border-color: rgba(226,238,255,.95); }
 .mk.conq { width: 34px; height: 34px; border: 2px dashed var(--hc); } .mk.conq.ceded { opacity: .7; }
 .mk.bloc { width: 30px; height: 30px; border: 1px solid rgba(180,194,215,.5); } .mk.bloc.alliance { border-color: rgba(122,162,255,.6); }
 .mk.works { width: 18px; height: 18px; border: 1px solid rgba(192,206,229,.75); }
@@ -73,6 +74,7 @@
 .realm-label .rn { font: 600 1rem/1 var(--f-display); letter-spacing: .13em; padding-left: .13em; text-transform: uppercase; color: var(--rc, rgba(204,219,243,.8)); }
 .realm-label.reach .rn { color: rgba(222,229,242,.62); font-size: 1.9rem; letter-spacing: .5em; padding-left: .5em; }
 /* how a nation stands toward the Reach, under its name on the whole map (docs/GALAXY.md, "The whole map") */
+.realm-label.reach.close .rn { font-size: 1.35rem; letter-spacing: .22em; padding-left: .22em; }
 .realm-label.wild .rn { font: italic 500 .8667rem/1.1 var(--f-ui); letter-spacing: .06em; padding-left: 0; text-transform: none; color: rgba(190,204,227,.62); }
 .realm-label .rs { font: 500 .8667rem/1.1 var(--f-ui); color: #b9c3d4; margin-top: .1rem; }
 .realm-label .rs.war { color: #f08a72; font-weight: 600; } .realm-label .rs.warn { color: #e2b06a; } .realm-label .rs.good { color: #9fcf9a; }
@@ -80,7 +82,7 @@
 .gl-labels:not(.tier-far) .realm-label, .gl-labels.tier-far .region-label { display: none; }
 /* from far off only your own systems are named, and only your fleets and those of a house at war with yours are shown (docs/ALIVE_PLAN.md,
    item 5: enemy fleets drawn zoomed out); close to, the regions' names step back */
-.gl-labels.tier-far .sys-pin:not(.mine):not(.major) .sys-label, .gl-labels.tier-far .fl-tok:not(.mine):not(.foe), .gl-labels.tier-far .sys-pin .stn, .gl-labels.tier-far .mk.ck, .gl-labels.tier-far .mk.bloc, .gl-labels.tier-far .sys-label .dep { display: none; }
+.gl-labels.tier-far .sys-pin:not(.mine):not(.major) .sys-label, .gl-labels.tier-far .fl-tok:not(.mine):not(.foe), .gl-labels.tier-far .sys-pin .stn, .gl-labels.tier-far .mk.bloc, .gl-labels.tier-far .sys-label .dep { display: none; }
 .gl-labels.tier-near .region-label { opacity: .6; }
 .gl-labels.in-system .sys-pin, .gl-labels.in-system .fleet-pin, .gl-labels.in-system .region-pin, .gl-labels.in-system .realm-pin { display: none; }
 /* the note on a system or a fleet (7.4): a small globe, the name in Cinzel, its kind and region, then who holds it and what is in it */
@@ -219,6 +221,7 @@
 .legend .sw.realm-other { background: repeating-linear-gradient(135deg, rgba(126,156,106,.75) 0 1px, rgba(126,156,106,.2) 1px 5px); box-shadow: inset 0 0 0 1px #7e9c6a; }
 .legend .sw.chev { width: .8rem; height: .8rem; border-radius: 0; background: #e9b949; clip-path: polygon(50% 0, 100% 100%, 50% 76%, 0 100%); } .legend .sw.chev.hollow { background: #8fa3bd; opacity: .7; }
 .legend .sw.conq { background: none; border: 2px dashed var(--bad); border-radius: 50%; width: .6rem; height: .6rem; }
+.legend .sw.road { width: 1.2rem; height: 3px; border-radius: 2px; background: #cee2ff; box-shadow: 0 0 6px rgba(160,195,255,.6); }
 .legend .sw.ck { background: none; border: 1px solid var(--brass); transform: rotate(45deg); width: .5333rem; height: .5333rem; border-radius: 0; }
 /* with the legend not asked for, a picked fleet's hint is all it shows */
 .gs-shell.game:not(.legend-on) .galaxy .legend > :not(.hint) { display: none; }

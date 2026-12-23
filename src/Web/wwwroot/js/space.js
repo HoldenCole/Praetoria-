@@ -662,11 +662,12 @@ export class Galaxy {
 
   buildLanes(model, byId) {
     const pa = [], pb = [], corner = [], col = [], wpx = [], idx = []; let v = 0;
-    for (const l of model.lanes) {
+    for (const l of [...model.lanes].sort((p, q) => (p.road ? 1 : 0) - (q.road ? 1 : 0))) {   // the Great Road over the rest
       const a = byId[l.a], b = byId[l.b]; if (!a || !b) continue;
       // hairlines (7.3); a lane that touches your systems in gold, a front in ember, the lanes out of a picked fleet's system in brass
       const mine = a.isPlayer || b.isPlayer; let c = [168 / 255, 188 / 255, 222 / 255, .28], wd = 1;
-      if (l.front) { c = [224 / 255, 85 / 255, 63 / 255, .72]; wd = 1.5; } else if (l.reach) { c = [246 / 255, 226 / 255, 160 / 255, .62]; wd = 1.3; } else if (mine) { c = [233 / 255, 185 / 255, 73 / 255, .6]; wd = 1.3; }
+      if (l.road) { c = [206 / 255, 226 / 255, 1, .82]; wd = 3; }   // the Great Road (docs/GALAXY_SHAPES.md): broad and pale, whoever's it runs through
+      if (l.front) { c = [224 / 255, 85 / 255, 63 / 255, .72]; wd = l.road ? 3 : 1.5; } else if (l.reach) { c = [246 / 255, 226 / 255, 160 / 255, .62]; wd = 1.3; } else if (mine && !l.road) { c = [233 / 255, 185 / 255, 73 / 255, .6]; wd = 1.3; }
       for (const [cx, cy] of [[0, -1], [0, 1], [1, -1], [1, 1]]) { pa.push(a.x, -a.y, 0); pb.push(b.x, -b.y, 0); corner.push(cx, cy); col.push(...c); wpx.push(wd); }
       idx.push(v, v + 1, v + 2, v + 2, v + 1, v + 3); v += 4;
     }
@@ -1098,6 +1099,8 @@ export class Galaxy {
         if (s.depNames && s.depNames.length) kv += row(DEPOSIT[s.dep[0]]?.[0] || 'rare_earths', DEPOSIT[s.dep[0]]?.[1] || 'steel', 'Deposits', esc(s.depNames.join(', ')));
         const nb = s.bodyCount || (s.bodies || []).length; if (nb) kv += row('ringed-planet', 'ivory', 'Bodies', `${nb}${s.greatCity ? `, with the great city of ${esc(s.greatCity)}` : ''}`);
         else if (s.greatCity) kv += row('crown', 'brass', 'Great city', esc(s.greatCity));
+        const onRoad = (this.model.lanes || []).some(l => l.road && (l.a === s.id || l.b === s.id));
+        if (s.chokepoint) kv += row('compass', 'brass', 'Key of the lanes', onRoad ? 'on the Great Road: double tolls, and it can bar the way to an enemy' : 'tolls, and it can bar the way to an enemy'); else if (onRoad) kv += row('compass', 'steel', 'On the Great Road', 'the quick way across the galaxy');
         if (s.target) kv += row('fleet', 'brass', 'From your fleet', `${s.target} ${s.target === 1 ? 'jump' : 'jumps'}`);
         if (this.overlay === 'hostile' && s.dipSays && s.dip && s.dip !== 'mine') kv += row('heart-organ', ['war', 'hostile', 'cool'].includes(s.dip) ? 'ember' : ['friend', 'warm', 'client'].includes(s.dip) ? 'good' : 'ivory', 'Its holder', esc(s.dipSays));   // the Diplomacy mode, with a truce's year
         if (this.overlay === 'prosperity' && s.prosSays) kv += row('sprout', s.grown === 'lean' ? 'ember' : 'good', 'Prosperity', esc(s.prosSays));
@@ -1254,14 +1257,15 @@ export class Galaxy {
     const offLand = (b, realm) => { const wild = realm.startsWith('wild:'), ri = !t ? -1 : wild ? t.regIdx[realm.slice(5)] ?? -1 : t.rk.indexOf(realm); if (ri < 0) return 0; let n = 0; for (const f of [0, .25, .5, .75, 1]) for (const g of [0, .5, 1]) { const pt = this.planePoint(b.x - 5 + (b.w + 10) * f, b.y - 4 + (b.h + 8) * g); if (!pt || this.eoutAt(pt.x, pt.y) <= 0 || this.levelAt(wild ? 3 : 0, pt.x, pt.y)[0] !== ri) n++; } return n; };
     const names = [];   // the region names placed so far: two never stand closer than a line's gap
     // a region's or a realm's name: the clearest place near its centre, or not at all (a second name is dropped rather than stacked)
-    const place = (list, big) => {
+    const place = (list, big, again) => {
       for (const r of list) {
-        const e = r.inner; e.style.setProperty('--dx', '0px'); e.style.setProperty('--dy', '0px'); const b0 = rect(e); if (!b0.w || this.screenOf(r.x, r.y).z >= 1) { e.style.visibility = 'hidden'; continue; }
+        const e = r.inner; e.style.setProperty('--dx', '0px'); e.style.setProperty('--dy', '0px'); if (big && !again) e.classList.remove('close'); const b0 = rect(e); if (!b0.w || this.screenOf(r.x, r.y).z >= 1) { e.style.visibility = 'hidden'; continue; }
         // a realm's name is tried line by line, so a star beside its shorter line is no star under it
         const rows = big ? [...e.querySelectorAll('.rn, .rs')].map(rect).map(q => ({ x: q.x - b0.x, y: q.y - b0.y, w: q.w, h: q.h })) : [];
         const under = b => stars.filter(st => { const q = { x: st.x + 4, y: st.y + 4, w: st.w - 8, h: st.h - 8 }; return rows.some(l => hits({ x: b.x + l.x, y: b.y + l.y, w: l.w, h: l.h }, q, 0)); }).length;
-        let best = null;
-        for (let dy = -110; dy <= 110; dy += big ? 6 : 10) for (let dx = -180; dx <= 180; dx += big ? 8 : 15) {
+        // the Reach may lie along an arm, with the middle of it out over the dark: its name looks further for its own land
+        let best = null; const wide = big && r.realm === 'reach', ry = wide ? 230 : 110, rx = wide ? 340 : 180;
+        for (let dy = -ry; dy <= ry; dy += wide ? 9 : big ? 6 : 10) for (let dx = -rx; dx <= rx; dx += wide ? 12 : big ? 8 : 15) {
           const b = { x: b0.x + dx, y: b0.y + dy, w: b0.w, h: b0.h };
           // a region's name keeps off the stars, the lanes where it can and the seams; a realm's, from far off, may lie over the stars
           if (!inView(b, 6) || ui.some(u => hits(b, u, 12)) || placed.some(q => hits(b, q, big ? 14 : 9)) || names.some(q => hits(b, q, 26)) || (!big && stars.some(st => hits(b, st, 4)))) continue;
@@ -1271,6 +1275,8 @@ export class Galaxy {
           if (!best || pen < best.pen) best = { pen, dx, dy, b };
         }
         // a name with no room on its own land (the land is under a panel, say) is left out: on a neighbour's it would name the neighbour
+        // the Reach's, that does not fit its land set wide, is set close and tried again
+        if (wide) { const off = best ? offLand(best.b, r.realm) : 99; if (off > 1 && !e.classList.contains('close')) { e.classList.add('close'); place([r], big, true); continue; } if (off > 9) best = null; }
         if (best && big && r.realm !== 'reach' && offLand(best.b, r.realm) > (r.realm.startsWith('wild:') ? 4 : 7)) best = null;
         if (!best) { e.style.visibility = 'hidden'; this.places[r.key] = null; continue; }
         if (big) for (const st of stars) if (!this.major.has(st.s.id) && rows.some(l => hits({ x: best.b.x + l.x, y: best.b.y + l.y, w: l.w, h: l.h }, { x: st.x + 5, y: st.y + 5, w: st.w - 10, h: st.h - 10 }, 0))) faded.add(st.s.id);

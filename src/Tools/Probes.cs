@@ -36,7 +36,7 @@ internal static class Probes
         var (content, scenarios) = Load(o); int turns = Math.Max(6, Math.Min(o.Turns, 40));
         foreach (var sid in scenarios)
         {
-            var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), sid), o.Seed); Praetoria.Core.Galaxy.GalaxyGrowth.Grow(w, content, o.Size); var tc = new TurnController(w, content);
+            var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), sid), o.Seed); Praetoria.Core.Galaxy.GalaxyGrowth.Grow(w, content, o.Size, o.Shape); var tc = new TurnController(w, content);
             PassiveTurn(tc); CourtProjection.Build(tc, content); tc.EndTurn();   // warm up
             Perf.Enabled = true; Perf.Reset(); double begin = 0, end = 0, proj = 0; var sw = new Stopwatch(); int n = 0;
             for (int t = 0; t < turns && !w.IsDynastyDead; t++, n++)

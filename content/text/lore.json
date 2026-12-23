@@ -13,7 +13,7 @@
     {
       "id": "a_letter_from_the_spire",
       "title": "A Letter From the Spire",
-      "body": "The letter from the scholars of the Southern Spire is on paper gone soft from the road. They want leave to open one more room of the ruins older than the Reach: walls cut before the Keel came in, by hands nobody can name. “Under the Clause of the Answer we may not lift a spade without the Senate's leave and a praetor's clerk on the site,” the senior scholar writes, “for if those hands were not human, the meeting is the whole Reach's. We ask only that your house say so in the chamber.” They have been arguing about the hands for three hundred years.",
+      "body": "The letter from the scholars of the Spire Worlds is on paper gone soft from the road. They want leave to open one more room of the ruins older than the Reach: walls cut before the Keel came in, by hands nobody can name. “Under the Clause of the Answer we may not lift a spade without the Senate's leave and a praetor's clerk on the site,” the senior scholar writes, “for if those hands were not human, the meeting is the whole Reach's. We ask only that your house say so in the chamber.” They have been arguing about the hands for three hundred years.",
       "choices": {
         "speak_for_the_dig": "Rise in the Senate and speak for the scholars' dig (1 clout).",
         "ask_what_they_found": "Write back and ask what they have found so far.",
@@ -63,7 +63,7 @@
     {
       "id": "word_of_the_outrider",
       "title": "Word of the Outrider",
-      "body": "A Vashti envoy on the way to the Senate has stopped at your gate in a long coat grey with road dust, and asks to be let in. The Vashti came into the Reach on the Outrider, the seventh ship, which went on past the Western Marches when the other six stayed; the steppe is theirs, and not the Reach's. Your chamberlain has seen the envoy's papers. “They want nothing, by their own account,” the chamberlain says, “only to talk about the ship. They have brought a map of the Reach as it was eleven hundred years ago, and it is mostly blank.”",
+      "body": "A Vashti envoy on the way to the Senate has stopped at your gate in a long coat grey with road dust, and asks to be let in. The Vashti came into the Reach on the Outrider, the seventh ship, which went on past the Old Marches when the other six stayed; the steppe is theirs, and not the Reach's. Your chamberlain has seen the envoy's papers. “They want nothing, by their own account,” the chamberlain says, “only to talk about the ship. They have brought a map of the Reach as it was eleven hundred years ago, and it is mostly blank.”",
       "choices": {
         "host_the_envoy": "Keep the envoy at your table a month, and listen (200 credits).",
         "ask_for_the_log": "Ask the envoy for a copy of the Outrider's log (1 clout).",

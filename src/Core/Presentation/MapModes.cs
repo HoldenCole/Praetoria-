@@ -83,6 +83,7 @@ public static class MapModes
     /// there, the buildings on the world and the works your house has raised in its system.</summary>
     public static string ProsperitySays(World w, Economy? econ, Holding h, string mine)
     {
+        if (w.Galaxy?.RingOf(h.SystemId) == Ring.Beyond && h.OwnerId != mine) return h.Prosperity.ToString();   // a foreign world's prospects are not the Reach's to reckon
         int target = econ?.ProsperityTarget(w, h) ?? h.Prosperity;
         string says = target == h.Prosperity ? $"{h.Prosperity}, and settled there" : $"{h.Prosperity}, settling at {target}";
         if (h.OwnerId != mine) return says;
@@ -179,7 +180,8 @@ public static class MapModes
             var across = g.Neighbors(n.SystemId).Select(x => byId.GetValueOrDefault(x)).FirstOrDefault(o => o?.OwnerHouseId != null && (n.OwnerHouseId == mine ? enemies.Contains(o.OwnerHouseId!) : o.OwnerHouseId == mine));
             if (across != null) Put(n.SystemId, Front, 0.6, n.OwnerHouseId == mine ? $"A front: {across.Name}, {Name(across.OwnerHouseId)}'s, lies a lane off" : $"A front: {Name(n.OwnerHouseId)}'s, a lane from your {across.Name}");
         }
-        foreach (var n in nodes.Where(n => fs.InSupply(w, mine, n.SystemId)).OrderBy(n => n.SystemId, StringComparer.Ordinal)) Put(n.SystemId, Supplied, 0.5, "In supply: your fleets are fed here");
+        var fed = fs.Supplied(w, mine);
+        foreach (var n in nodes.Where(n => fed.Contains(n.SystemId)).OrderBy(n => n.SystemId, StringComparer.Ordinal)) Put(n.SystemId, Supplied, 0.5, "In supply: your fleets are fed here");
         // the fuel's reach: from every world of yours, as many lanes as the tanks and depots keep the navy at war, two lanes a year
         var plan = FuelPlan.For(w, fs.Rules, mine, 0);
         int stock = (w.House(mine)?.Treasury.Helium3 ?? 0) + plan.Depot, years = plan.BillAtWar <= 0 ? FuelReachMost : stock / plan.BillAtWar;

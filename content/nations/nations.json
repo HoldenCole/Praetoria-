@@ -118,7 +118,7 @@
         { "id": "tolsk_world", "system": "tolsk", "name": "Tolsk", "specialization": "orbital_yard", "population": 28 },
         { "id": "zarin_world", "system": "zarin", "name": "Zarin", "specialization": "frontier_colony", "population": 12 }
       ],
-      "holdYears": 3, "walls": 1, "hostName": "The Southern Command", "guardName": "The Capital District Fleet",
+      "holdYears": 3, "walls": 1, "hostName": "The Outer Command", "guardName": "The Capital District Fleet",
       "marches": ["the_veil"], "depth": 2, "rulerTitle": "Director", "greatTitle": "First Director", "greatOneIn": 20, "commanderTitle": "Commander-in-Chief",
       "names": ["Osip Drovan", "Vera Tolskaya", "Anton Zarin", "Ludmila Ostrel", "Pavel Murn", "Irina Vorhal", "Grigor Stanek", "Katya Belov", "Maksim Drovan", "Nadia Karsk", "Semyon Rudin", "Olga Stanek"],
       "exports": {"materials": 2}, "imports": {"exotics": 1},

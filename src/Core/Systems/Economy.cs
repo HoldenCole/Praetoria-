@@ -45,6 +45,8 @@ public sealed class Economy
     public const int GovernorSkimThreshold = -20;
     public const int GovernorSabotageThreshold = -40; // a governor who hates the head this much lets the world slide
     public const int AbleGovernorAdministration = 3;
+    /// <summary>What a key of the lanes takes in tolls a year before the law: twice as much where the Great Road runs through it (docs/GALAXY_SHAPES.md).</summary>
+    public static int TollAt(World w, string systemId) => w.Galaxy is { } g && g.OnRoad(systemId) ? TollCredits * 2 : TollCredits;
     public const int TollCredits = 2;             // a chokepoint's holder taxes the lane
     public const int EscortFeeCap = 3;            // a fortress world escorts its neighbours' shipping for a credit a lane
     public const double FortressDefense = 0.4;    // a specialization this defensive is a fortress // a governor who dislikes the head this much pockets a credit a turn
@@ -242,7 +244,7 @@ public sealed class Economy
         // tolls: whoever holds a chokepoint's world taxes what passes (GDD §19 "a key system along a route")
         if (world.Galaxy != null)
             foreach (var h in world.HoldingsOf(houseId).Where(h => h.IsPlanet && !h.InRebellion && world.Galaxy.IsChokepoint(h.SystemId)).OrderBy(h => h.Id, StringComparer.Ordinal))
-                ledger.Add($"tolls at {world.Galaxy.System(h.SystemId)?.Name ?? h.SystemId}", "tolls", new Resources { Credits = Math.Max(0, TollCredits + ReachLaw(world, "tolls_bonus", houseId)) });
+                ledger.Add($"tolls at {world.Galaxy.System(h.SystemId)?.Name ?? h.SystemId}", "tolls", new Resources { Credits = Math.Max(0, TollAt(world, h.SystemId) + ReachLaw(world, "tolls_bonus", houseId)) });
         // escort fees (GDD §17 "a fortress is marginal in most runs"): a fortress world earns a credit for every neighbouring system
         // another house holds and is at peace with — ships pass under its guns and pay for the privilege — up to the cap
         if (world.Galaxy != null)

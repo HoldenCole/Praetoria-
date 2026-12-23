@@ -289,7 +289,7 @@
     private string _scenario = "";
     private string _protagonistName = "";
     private int _seed = 1;   // rolled as the screen opens (OnInitialized)
-    private string _mode = "ironman", _intensity = "default", _beyond = "default", _aggression = "default", _size = "small", _ease = MoneySettings.Standard;
+    private string _mode = "ironman", _intensity = "default", _beyond = "default", _aggression = "default", _size = "small", _shape = Praetoria.Core.Galaxy.GalaxyLayout.Any, _ease = MoneySettings.Standard;
     private readonly HashSet<string> _boosts = new();
     private int _written;
     /// <summary>What a size of map holds: the written map's systems, more of them at each size (docs/GALAXY_SIZE.md).</summary>
@@ -297,7 +297,7 @@
     {
         if (_written == 0) _written = G.BlankWorld(false).Galaxy?.Systems.Count ?? 50;
         int n = _written * (G.Content?.Growth.PercentOf(size) ?? 100) / 100;
-        return size == GrowthCatalog.Small ? $"the Reach as written, {n} systems" : $"about {n} systems";
+        return size == GrowthCatalog.Small ? $"{n} systems, 31 of them the Reach's" : $"about {n} systems";
     }
     private string _difficulty = "1", _autonomy = "1";
     private string _name = "", _sex = "", _track = "", _ambition = "", _background = "";
@@ -510,11 +510,13 @@
                     ("ironman", "Ironman", "When the bloodline ends, the run ends"), ("continue", "Continue", "A sworn house takes up the banner")))
                 @(Rule("difficulty", "crossed-sabres", "ivory", "Difficulty", "How quickly and how hard the rival houses act", _difficulty, v => _difficulty = v,
                     ("0.5", "Forgiving", "Rivals slow to act"), ("1", "Standard", "As the game is meant"), ("1.5", "Hard", "Rivals quicker and harder"), ("2", "Harsh", "The galaxy hunts you")))
+                @(Rule("shape", "compass", "ivory", "Galaxy", "Where everything lies: the stars, the nations, the Reach among them and the lanes between. It is laid out afresh for every saga from its seed. Lanes are few between one realm and the next, so the keys on them are worth holding.", _shape, v => _shape = v,
+                    Praetoria.Core.Galaxy.GalaxyLayout.Choices.Select(sh => (sh, Praetoria.Core.Galaxy.GalaxyLayout.Name(sh), $"{Praetoria.Core.Galaxy.GalaxyLayout.Name(sh)}: {Praetoria.Core.Galaxy.GalaxyLayout.Note(sh)}")).ToArray()))
                 @(Rule("size", "ringed-planet", "ivory", "The size of the map", "The Reach and every nation beyond it grow together: more systems, more houses, larger neighbours. A larger map makes for longer turns.", _size, v => _size = v,
                     GrowthCatalog.Sizes.Select(sz => (sz, GrowthCatalog.SizeName(sz), $"{GrowthCatalog.SizeName(sz)}: {SizeNote(sz)}")).ToArray()))
                 @(Rule("money", "money-stack", "brass", "Making money", $"How much everything that is built costs, and so what it returns, for every house. At Standard a thing returns what its kind is meant to: a market 7% a year, a mine 10%, the dear goods 15%.\nNow: {MoneySettings.Does(_ease)}", _ease, v => _ease = v,
                     MoneySettings.Levels.Select(lv => (lv, MoneySettings.Name(lv), $"{MoneySettings.Name(lv)}: returns {(MoneySettings.ReturnPct(lv) == 100 ? "as priced" : "×" + (MoneySettings.ReturnPct(lv) / 100.0).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))}")).ToArray()))
-                @(Rule("beyond", "spaceship", "steel", "The powers beyond", "The nations that border the Reach: the Khanates, the Free Cities, the Concord, the Compact, the Crown. Each has fleets and worlds of its own on the map's rim, raids when it thinks ill of the Reach, and can be fought, bought off or subdued. This sets how strong their fleets are.", _beyond, v => _beyond = v,
+                @(Rule("beyond", "spaceship", "steel", "The powers beyond", "The nations that border the Reach: ten of them, from the Ardent Concord to the Selkath Moot. Each has fleets and worlds of its own on the map, raids when it thinks ill of the Reach, and can be fought, bought off or subdued. This sets how strong their fleets are.", _beyond, v => _beyond = v,
                     ("gentle", "Gentle", "Gentle: a fifth weaker"), ("default", "As written", "As written"), ("harsh", "Harsh", "Harsh: a quarter stronger")))
                 @(Rule("aggression", "war", "ember", "How often they attack", "How readily a nation beyond the Reach goes from raiding to war: how often a great ruler rises among them, and how soon an invasion follows.", _aggression, v => _aggression = v,
                     ("seldom", "Seldom", "Seldom: wars from beyond are rare"), ("default", "As written", "As written"), ("often", "Often", "Often: great rulers and invasions come sooner")))
@@ -582,7 +584,7 @@
             try
             {
                 G.StartCustom(_spec, (ulong)Math.Max(1, _seed), _mode, double.Parse(_difficulty, System.Globalization.CultureInfo.InvariantCulture), _intensity,
-                    double.Parse(_autonomy, System.Globalization.CultureInfo.InvariantCulture), _beyond, _aggression, _size, _ease, _boosts);
+                    double.Parse(_autonomy, System.Globalization.CultureInfo.InvariantCulture), _beyond, _aggression, _size, _shape, _ease, _boosts);
             }
             catch (Exception ex) { _error = ex.Message; }
             return;
@@ -593,7 +595,7 @@
         {
             G.Start(_scenario, (ulong)Math.Max(1, _seed), creation, _mode,
                 double.Parse(_difficulty, System.Globalization.CultureInfo.InvariantCulture), _intensity,
-                double.Parse(_autonomy, System.Globalization.CultureInfo.InvariantCulture), _beyond, _aggression, _size, _ease, _boosts);
+                double.Parse(_autonomy, System.Globalization.CultureInfo.InvariantCulture), _beyond, _aggression, _size, _shape, _ease, _boosts);
         }
         catch (Exception ex) { _error = ex.Message; }
     }

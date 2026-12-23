@@ -147,7 +147,7 @@ public sealed partial class NationSystem
     // ---- a door (docs/BEYOND.md, stage 0): the systems of the rim that face a nation ----
 
     /// <summary>The nation's march: the rim systems that face it, as far as they are on this map.</summary>
-    public static List<string> Marches(World w, NationDef d) => w.Galaxy == null ? new List<string>() : d.Marches.Where(id => w.Galaxy.System(id) != null).ToList();
+    public static List<string> Marches(World w, NationDef d) => w.Galaxy == null ? new List<string>() : (w.Galaxy.Marches.TryGetValue(d.Id, out var laid) ? (IReadOnlyList<string>)laid : d.Marches).Where(id => w.Galaxy.System(id) != null).ToList();
     /// <summary>Lanes from a system to the nearest of the nation's march systems; 0 with no map or no march.</summary>
     public static int HopsToMarch(World w, NationDef d, string fromSystemId)
     {

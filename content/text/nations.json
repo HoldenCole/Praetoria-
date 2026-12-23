@@ -302,7 +302,7 @@
     {
       "id": "the_concord_crosses_the_gate",
       "title": "The Concord Crosses the Gate",
-      "body": "The Ardent Concord has made war on the Reach. Nobody voted it: the Council of Admirals saw the Reach divided and gave the order, and every house is at war with it, like it or not. Your admiral has the dispatch flat under one hand. “Two divisions,” the admiral says, “through the Valmont Anvils and Ironhold. They will not go home with one world. They never have.” Nearer home, the houses' own quarrel is still being fought.",
+      "body": "The Ardent Concord has made war on the Reach. Nobody voted it: the Council of Admirals saw the Reach divided and gave the order, and every house is at war with it, like it or not. Your admiral has the dispatch flat under one hand. “Two divisions,” the admiral says, “through our own marches, by the shortest way there is. They will not go home with one world. They never have.” Nearer home, the houses' own quarrel is still being fought.",
       "choices": {
         "call_the_houses_to_the_east": "Stand in the Senate: the houses' quarrels can wait, the Anvils cannot.",
         "say_it_was_always_coming": "“I have said for years that it was coming.” Take no pleasure in it.",
@@ -321,7 +321,7 @@
     {
       "id": "two_fleets_through_the_marches",
       "title": "Two Fleets Through the Marches",
-      "body": "The Concord's divisions are through the Ardent Gate and into the Reach. A captain of the Admiralty sets two markers on the chart in your study, one behind the other. “They fight a campaign,” the captain says. “Each takes a world, slowly, then the next, for as long as it is supplied and unbeaten. Nothing sends a division home but beating it.” A finger moves to the eastern houses' worlds. “They will want to know what you know. A fleet that goes east alone meets both, one after the other.”",
+      "body": "The Concord's divisions are through the Ardent Gate and into the Reach. A captain of the Admiralty sets two markers on the chart in your study, one behind the other. “They fight a campaign,” the captain says. “Each takes a world, slowly, then the next, for as long as it is supplied and unbeaten. Nothing sends a division home but beating it.” A finger moves to the worlds of the outer houses. “They will want to know what you know. A fleet that goes east alone meets both, one after the other.”",
       "choices": {
         "send_what_is_known": "Send the eastern houses everything known of their numbers and roads.",
         "keep_our_fleet_where_it_is": "Keep to the house's own business, and let the divisions come."

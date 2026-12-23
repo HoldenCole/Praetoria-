@@ -397,8 +397,21 @@ public sealed partial class FleetSystem
 
     // ---------------- supply, campaigns, loyalty (docs/MILITARY.md) ----------------
 
-    /// <summary>Is the system within the house's supply: a world of the house within <see cref="FleetRules.SupplyRange"/> lanes, a supply
+    /// <summary>Every system within the house's supply: a world of the house within <see cref="FleetRules.SupplyRange"/> lanes, a supply
     /// depot within <see cref="FleetRules.DepotRange"/>, or the house's campaign target within its range.</summary>
+    public HashSet<string> Supplied(World w, string houseId)
+    {
+        var g = w.Galaxy; var fed = new HashSet<string>(StringComparer.Ordinal); if (g == null) return fed;
+        void Walk(string from, int range)
+        {   // outward from one place, as many lanes as it feeds
+            fed.Add(from); var seen = new HashSet<string>(StringComparer.Ordinal) { from }; var edge = new List<string> { from };
+            for (int d = 0; d < range && edge.Count > 0; d++) { var next = new List<string>(); foreach (var s in edge) foreach (var n in g.Neighbors(s)) if (seen.Add(n)) { fed.Add(n); next.Add(n); } edge = next; }
+        }
+        foreach (var h in w.HoldingsOf(houseId).Where(h => h.SystemId.Length > 0)) Walk(h.SystemId, SupplyReach(w, h));
+        if (CampaignTarget(w, houseId) is { } target) Walk(target, _rules.CampaignRange);
+        return fed;
+    }
+    /// <summary>Is one system within the house's supply; for a whole map, ask <see cref="Supplied"/> once.</summary>
     public bool InSupply(World w, string houseId, string systemId)
     {
         var g = w.Galaxy; if (g == null) return true;

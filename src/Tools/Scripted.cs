@@ -327,7 +327,7 @@ internal static class Scripted
         var road = Roads.First(r => r.Id == roadId); var res = new Result { Road = road.Id, Label = $"{sid} seed {seed}" };
         if (custom != null) sid = Praetoria.Core.Creation.CharacterWorkshop.BaseFor(custom);
         var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(contentRoot, sid), seed);
-        w.Difficulty = o.Difficulty; w.CrisisIntensity = o.Intensity; w.FamilyAutonomy = o.Autonomy; Praetoria.Core.Galaxy.GalaxyGrowth.Grow(w, content, o.Size);
+        w.Difficulty = o.Difficulty; w.CrisisIntensity = o.Intensity; w.FamilyAutonomy = o.Autonomy; Praetoria.Core.Galaxy.GalaxyGrowth.Grow(w, content, o.Size, o.Shape);
         if (custom != null) Praetoria.Core.Creation.CharacterWorkshop.Apply(w, content, custom);
         var tc = new TurnController(w, content); var decisions = new SplitMix64Rng(seed * 104729 + 31);
         if (custom != null) Praetoria.Core.Creation.CharacterWorkshop.Finish(tc, custom);
@@ -470,7 +470,7 @@ internal static class Scripted
         // what a first venture pays: every kind a house with no world and no rank may found, on every world it could found it on
         if (runs.FirstOrDefault().r?.Controller is { } tc0)
         {
-            var w0 = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(root, Praetoria.Core.Creation.CharacterWorkshop.BaseFor(spec0)), 1); w0.Difficulty = o.Difficulty; Praetoria.Core.Galaxy.GalaxyGrowth.Grow(w0, content, o.Size);
+            var w0 = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(root, Praetoria.Core.Creation.CharacterWorkshop.BaseFor(spec0)), 1); w0.Difficulty = o.Difficulty; Praetoria.Core.Galaxy.GalaxyGrowth.Grow(w0, content, o.Size, o.Shape);
             Praetoria.Core.Creation.CharacterWorkshop.Apply(w0, content, spec0); var tcv = new TurnController(w0, content); Praetoria.Core.Creation.CharacterWorkshop.Finish(tcv, spec0);
             var ctx0 = new CommandContext(w0, WorldBuilder.RngFor(w0)); MyHouse(w0, out var h0); h0.Treasury.Credits = 500; h0.Treasury.Materials = 500; h0.Treasury.Manpower = 500; h0.Treasury.Influence = 50;
             Console.WriteLine(); Console.WriteLine("   what a first venture pays a house with no world (credits' worth a year, on every world it may be founded on; year 0, seed 1):");

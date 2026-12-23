@@ -11,6 +11,10 @@
   sound off and on.
 
 ### Changed
+- **Every saga has its own galaxy** (docs/GALAXY_SHAPES.md). The map is laid out afresh from the seed, in a spiral, a ring, along one road, in
+  islands or broken by rifts, and the Reach may lie anywhere in it. Pick the shape when you begin, or leave it to the dice.
+- **Routes to hold.** The Great Road runs the length of the galaxy and is the quick way anywhere. Few lanes join one realm to the next, and the
+  keys on them are marked at every distance: their holder takes tolls, double on the Road, and can bar the way to an enemy.
 - **The whole map** (docs/GALAXY.md, "The whole map"). The Reach was most of the map and is now under a quarter of its systems. Ten nations ring
   it on every side, five of them new (the Veyran Regency, the Karsk Directorate, the Tallow Combine, the Orrin Succession, the Selkath
   Moot), the other five two to three times as wide, with wilds nobody rules between them: 84 new systems in all. Seen whole, the map is

@@ -528,7 +528,7 @@ internal static class Commands
             for (int seed = 1; seed <= o.Seeds; seed++)
             {
                 var world = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(contentRoot, sid), (ulong)seed);
-                world.Difficulty = o.Difficulty; world.BeyondAggression = o.Aggression; world.Beyond = o.Beyond; world.CrisisIntensity = o.Intensity; world.FamilyAutonomy = o.Autonomy; Praetoria.Core.Galaxy.GalaxyGrowth.Grow(world, content, o.Size);
+                world.Difficulty = o.Difficulty; world.BeyondAggression = o.Aggression; world.Beyond = o.Beyond; world.CrisisIntensity = o.Intensity; world.FamilyAutonomy = o.Autonomy; Praetoria.Core.Galaxy.GalaxyGrowth.Grow(world, content, o.Size, o.Shape);
                 var tc = new TurnController(world, content); var held = world.Holdings.Values.Where(h => h.IsPlanet).ToDictionary(h => h.Id, h => h.OwnerId);
                 for (int t = 0; t < turns && !world.IsDynastyDead; t++)
                 {

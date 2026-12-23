@@ -76,6 +76,7 @@ try
         "rise"     => RiseProbe.Run(opts),
         "fuel"     => FuelProbe.Run(opts),
         "battles"  => BattlesProbe.Run(opts),
+        "maps"     => MapSketch.Run(Praetoria.Core.Data.ContentLocator.FindContentDir(), opts.Scenario, opts.Shape, opts.Seeds, opts.Size, opts.Save),
         "purses"   => PursesProbe.Run(opts),
         _ => Unknown(command)
     };
@@ -100,6 +101,7 @@ static (string, Options) ParseArgs(string[] args)
             case "--auto": o.Auto = true; break;
             case "--continue": o.Continue = true; break;
             case "--intensity" when i + 1 < args.Length: o.Intensity = args[++i]; break;
+            case "--shape" when i + 1 < args.Length: o.Shape = args[++i]; break;
             case "--size" when i + 1 < args.Length: o.Size = args[++i]; break;
             case "--autonomy" when i + 1 < args.Length: o.Autonomy = double.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture); break;
             case "--seeds" when i + 1 < args.Length: o.Seeds = int.Parse(args[++i]); break;
@@ -177,6 +179,7 @@ sealed class Options
     public double Difficulty = 1.0;   // GDD §14 one knob
     public string Aggression = "default";   // invasions from beyond: seldom | default | often (docs/BEYOND.md)
     public string Beyond = "default";       // the powers beyond: gentle | default | harsh
+    public string Shape = "random";   // docs/GALAXY_SHAPES.md: random | spiral | ring | road | islands | rifts | written
     public string Size = "small";   // docs/GALAXY_SIZE.md: small | medium | large | extra_large
     public string Intensity = "default";   // GDD §20 crisis intensity: off | low | default | dominant
     public double Autonomy = 1.0;          // GDD §20 family autonomy

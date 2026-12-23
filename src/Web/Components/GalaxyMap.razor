@@ -3,7 +3,7 @@
 @implements IAsyncDisposable
 @{
     var w = G.World!; var c = G.Content!; var pid = w.ProtagonistId; var playerHouse = w.Protagonist!.HouseId;
-    var nodes = GalaxyProjection.Nodes(w); var fleets = GalaxyProjection.Fleets(w); var regions = GalaxyProjection.Regions(w);
+    var nodes = GalaxyProjection.Nodes(w); var fleets = GalaxyProjection.Fleets(w); var regions = GalaxyProjection.Regions(w, nodes);
     var pos = nodes.ToDictionary(n => n.SystemId, n => n);
     var selectedFleet = _fleetId != null && w.Fleets.TryGetValue(_fleetId, out var sf) && sf.OwnerId == playerHouse ? sf : null;
     _coachFleet = selectedFleet != null; _coachOdds = false;
@@ -132,7 +132,8 @@
             <span title="A fleet only reported is a hollow chevron with a question mark: its strength is as last reported."><i class="sw chev hollow"></i>A fleet only reported</span>
             <span><i class="sw siege"></i>Siege clock</span><span><i class="sw front"></i>Front line</span><span title="A station in orbit: a dock, a yard or a fortress"><svg class="icon ico steel sw-stn" viewBox="0 0 512 512" aria-hidden="true"><use href="#i-@Icons.Key("station")" /></svg>Station</span><span title="With Supply on (the console), a world your fleets are fed at is lit and one beyond your supply is hatched in ember"><i class="sw supply"></i>Out of supply</span><span><i class="sw raid"></i>Raiders</span>
             <span class="lg" title="A world of the Reach's that a nation has taken or been ceded, or a world of a nation's that a house of the Reach holds: a broken ring in the holder's colour. It can be taken back."><i class="sw conq"></i>Conquered</span>
-            <span class="lg"><i class="sw ck"></i>Chokepoint</span>
+            <span class="lg"><i class="sw ck"></i>Key of the lanes</span>
+            @if (G.World?.Galaxy?.Shape.Length > 0) { <span class="lg" title="The Great Road runs from one end of the galaxy to the other. A fleet makes its best pace along it, and whoever holds a key on it takes double tolls."><i class="sw road"></i>The Great Road</span> }
             <span class="lg" title="The mark after a system's name: helium-3, rare earths or isotopes in its ground."><Icon Name="helium3" Tone="steel" Size="13" /><Icon Name="rare_earths" Tone="ivory" Size="13" /><Icon Name="isotopes" Tone="ember" Size="13" /> Deposits</span>
             @* the hint to send a fleet (G-08): in the first three years, until a fleet of yours has been sent once in this browser, or the hint is closed *@
             @if (selectedFleet == null && !_hintDone && !G.InTutorial && w.Turn <= 3 && w.Fleets.Values.Any(f => f.OwnerId == playerHouse && !f.IsAway)) { <span class="hint" data-send-hint="1"><span>@(chart != null ? "Pick a fleet of yours (F), then right-click anywhere in this system to send it here" : "Pick a fleet of yours (F, or click its chevron), then right-click a world to send it there")</span><button class="hint-x" data-send-hint-x title="Put this hint away for good. The legend (the console's i) still says how to send a fleet." aria-label="Put the hint away" @onclick="HintDone"><Icon Name="close" Tone="ivory" Size="10" /></button></span> }
@@ -315,8 +316,8 @@
                         {
                             <Row Name="A key of the lanes" Class="mw-key" Wrap="true" Tip="[compass] A key system on the lanes">
                                 <Picture><span class="mw-well"><i class="mw-ck big"></i></span></Picture>
-                                <Sub>Its holder takes tolls, and an enemy fleet cannot pass through while a fleet of the holder's sits here.</Sub>
-                                <Cells><span class="ui-cell" title="@($"[credits] Tolls\nIts holder takes tolls (+{Money.Show(Economy.TollCredits)} credits a year), and an enemy fleet cannot pass through while a fleet of the holder's sits here.")"><Icon Name="credits" Tone="brass" Size="15" />+@Money.Show(Economy.TollCredits)<i class="fw">credits a year</i></span></Cells>
+                                <Sub>@(w.Galaxy!.OnRoad(sel.SystemId) ? "It stands on the Great Road, and its holder takes double tolls. An" : "Its holder takes tolls, and an") enemy fleet cannot pass through while a fleet of the holder's sits here.</Sub>
+                                <Cells><span class="ui-cell" title="@($"[credits] Tolls\nIts holder takes tolls (+{Money.Show(Economy.TollAt(w, sel.SystemId))} credits a year), and an enemy fleet cannot pass through while a fleet of the holder's sits here.")"><Icon Name="credits" Tone="brass" Size="15" />+@Money.Show(Economy.TollAt(w, sel.SystemId))<i class="fw">credits a year</i></span></Cells>
                             </Row>
                         }
                         @if (sel.Deposits is { Count: > 0 })
@@ -696,10 +697,11 @@
         var mil = G.Turn?.Fleets is { } mfs ? MapModes.Military(w, mfs, mine) : new Dictionary<string, MapModes.MilitaryCell>();   // the Military mode (round 1, J-04)
         // the Lawlessness mode (docs/ALIVE_PLAN.md, item 5): each region of the Reach once, its lawlessness and its note
         var lawOf = (w.Galaxy?.ReachRegions ?? new List<Region>()).ToDictionary(r => r.Id, r => (law: RegionSystem.StateOf(w, r.Id).Lawlessness, says: MapModes.LawSays(w, r.Id)), StringComparer.Ordinal);
+        var supplied = G.Turn?.Fleets.Supplied(w, mine) ?? new HashSet<string>();
         var systems = nodes.Select(n =>
         {
             var owner = n.OwnerHouseId != null ? w.House(n.OwnerHouseId) : null;
-            var siege = w.Sieges.Values.FirstOrDefault(s => w.Holding(s.HoldingId)?.SystemId == n.SystemId);
+            var siege = w.Sieges.Count == 0 ? null : w.Sieges.Values.FirstOrDefault(s => w.Holding(s.HoldingId)?.SystemId == n.SystemId);
             int target = selectedFleet != null && new MoveFleetCommand(pid, selectedFleet.Id, n.SystemId, c.Fleets).CanExecute(ctx)
                 ? (selectedFleet.Moving ? 1 + Math.Max(0, w.Galaxy!.Hops(FleetSystem.PlansFrom(selectedFleet), n.SystemId)) : w.Galaxy!.Hops(selectedFleet.SystemId, n.SystemId)) : 0;   // under way: the jump it is making, then on from its next stop (round 2, I-06)
             var taken = n.PlanetHoldingId != null ? Conquered(w, w.Holding(n.PlanetHoldingId)!, n.Ring) : null;
@@ -712,7 +714,7 @@
             string realm = polity.Length > 0 ? polity : n.Ring == Praetoria.Core.Galaxy.Ring.Beyond ? "" : !string.IsNullOrEmpty(reg?.StateName) ? "state:" + reg!.StateName : "reach";
             string realmColor = polity.Length > 0 ? polityColor : realm.StartsWith("state:") ? reg!.AccentColor : "#c3cde2";
             return new { id = n.SystemId, name = n.Name, x = n.X, y = n.Y, ownerId = n.OwnerHouseId, ownerName = n.OwnerHouseName, accent = n.AccentColor, polity, polityName, polityColor, realm, realmColor, isPlayer = n.IsPlayerTerritory, contested = n.Contested,
-                supply = G.Turn?.Fleets is { } fs && fs.InSupply(w, w.Protagonist!.HouseId, n.SystemId),
+                supply = supplied.Contains(n.SystemId),
                 planetClass = n.PlanetClass, great = n.PlanetHoldingId != null && w.Holding(n.PlanetHoldingId) is { } gh ? string.Join(" · ", gh.Provinces.Where(x => CitySystem.KindOf(c.Holdings, x)?.Great == true).Select(x => x.City + ", " + CitySystem.KindOf(c.Holdings, x)!.Name)) : "", pop = n.Population, citizens = n.PlanetHoldingId != null && w.Holding(n.PlanetHoldingId) is { } ph ? Census.Say(Census.Citizens(w, ph)) : "", unrest = n.Unrest, stations = n.Stations, regionId = n.RegionId, governor = n.GovernorName, rebel = n.Rebellion > 0, capital = n.Capital, ring = n.Ring, chokepoint = n.Chokepoint, conquered = taken?.kind, deposits = n.Deposits == null ? "" : string.Join(" ", n.Deposits.Keys.Select(k => k == "helium3" ? "³He" : k == "rare_earths" ? "RE" : "Iso")),
                 bodies = Bodies(w, n),
                 // for the map's own note on a system (docs/VISUAL_SYSTEM.md 7.4) and the deposit marks after its name (7.3)
@@ -738,19 +740,20 @@
                 lawK = w.Galaxy?.System(n.SystemId) is { } ls2 && lawOf.TryGetValue(ls2.RegionId, out var lw2) ? MapModes.Lawless(lw2.law) : "",
                 lawSays = w.Galaxy?.System(n.SystemId) is { } ls3 && lawOf.TryGetValue(ls3.RegionId, out var lw3) ? lw3.says : "" };
         }).ToList();
+        var nodeOf = nodes.ToDictionary(n => n.SystemId);
         var lanes = GalaxyProjection.Lanes(w).Select(l =>
         {
-            var a = nodes.First(n => n.SystemId == l.A); var b = nodes.First(n => n.SystemId == l.B);
+            var a = nodeOf[l.A]; var b = nodeOf[l.B];
             bool front = a.OwnerHouseId != null && b.OwnerHouseId != null && w.AtWar(a.OwnerHouseId, b.OwnerHouseId);
             bool reach = selectedFleet != null && (selectedFleet.SystemId == l.A || selectedFleet.SystemId == l.B);
-            return new { a = l.A, b = l.B, front, reach };
+            return new { a = l.A, b = l.B, front, reach, road = l.Road };
         }).ToList();
         var fl = fleets.Select(f => new { id = f.FleetId, name = f.Name, ownerId = f.OwnerHouseId, ownerName = f.OwnerHouseName, accent = f.AccentColor, systemId = f.SystemId, strength = f.Strength, readiness = f.Readiness, isPlayer = f.IsPlayer, office = f.Office, moving = f.Moving, destId = f.DestinationId, via = Via(w, f), path = PathOf(w, f), viaPath = ViaPath(w, f), eta = f.Eta, confidence = f.Confidence,
             /* the Military mode at the Reach's scale (round 2, I-13): whose side it is on, and the world a host is bound for: yours as they
                sail, an enemy's when it is known to you (as the Move drawer's "sail on to meet" knows it) */
             side = f.IsPlayer ? "mine" : f.OwnerHouseId != null && w.AtWar(mine, f.OwnerHouseId) ? "foe" : "other",
             hostTo = f.IsPlayer ? (f.Moving ? f.DestinationId : "") : w.Fleets.TryGetValue(f.FleetId, out var rf) && rf.Moving && !rf.IsAway && w.AtWar(mine, rf.OwnerId) && InterceptFleetCommand.Known(w, mine, rf) ? rf.DestinationId : "" }).ToList();
-        var rg = regions.Select(r => new { id = r.Id, name = r.Name, culture = r.Culture, cx = r.CX, cy = r.CY, top = r.SystemIds.Select(id => nodes.First(n => n.SystemId == id).Y).Min(), bottom = r.SystemIds.Select(id => nodes.First(n => n.SystemId == id).Y).Max(), accent = r.AccentColor, dominant = r.DominantHouseName, loyalty = 100 - r.Unrest, ring = r.Ring, allegiance = r.Allegiance, lawlessness = r.Lawlessness, free = r.FreeMarch, state = r.StateName, stateWar = r.StateAtWar }).ToList();
+        var rg = regions.Select(r => new { id = r.Id, name = r.Name, culture = r.Culture, cx = r.CX, cy = r.CY, top = r.SystemIds.Select(id => nodeOf[id].Y).Min(), bottom = r.SystemIds.Select(id => nodeOf[id].Y).Max(), accent = r.AccentColor, dominant = r.DominantHouseName, loyalty = 100 - r.Unrest, ring = r.Ring, allegiance = r.Allegiance, lawlessness = r.Lawlessness, free = r.FreeMarch, state = r.StateName, stateWar = r.StateAtWar }).ToList();
         var rings = GalaxyProjection.Rings(w);
         // the way to the picked world, lane by lane, through the stops planned (the first leg routes around a held gate, as the order does)
         List<string>? route = null;

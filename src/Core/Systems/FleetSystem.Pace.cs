@@ -52,6 +52,7 @@ public sealed partial class FleetSystem
         {
             var g = _w.Galaxy!; string rf = g.RingOf(from), rt = g.RingOf(to);
             if (_guarded.Contains(to) || Lawless(to)) return HardLane;   // contested or lawless: one a year
+            if (g.IsRoad(from, to) && !_held.Contains(to)) return MainLane;   // the Great Road, whoever's space it runs through (docs/GALAXY_SHAPES.md)
             if (rf == Galaxy.Ring.Beyond || rt == Galaxy.Ring.Beyond || _held.Contains(to)) return CommonLane;   // foreign space, or a world held against it
             return rf is Galaxy.Ring.Core or Galaxy.Ring.Middle && rt is Galaxy.Ring.Core or Galaxy.Ring.Middle ? MainLane : CommonLane;
         }

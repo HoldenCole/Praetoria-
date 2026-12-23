@@ -97,6 +97,9 @@ public sealed class Hyperlane
 {
     public string A { get; set; } = "";
     public string B { get; set; } = "";
+    /// <summary>A stretch of the Great Road (docs/GALAXY_SHAPES.md): the one lane that runs from end to end of a laid-out galaxy. Fleets make
+    /// their best pace along it in any space that is not held or lawless against them, and a key on it takes a heavier toll.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] public bool Road { get; set; }
 }
 
 /// <summary>
@@ -113,6 +116,22 @@ public sealed class Galaxy
     public Dictionary<string, StarSystem> Systems { get; set; } = new();
     public List<Hyperlane> Lanes { get; set; } = new();
     public List<Region> Regions { get; set; } = new();
+
+    /// <summary>The shape this game's map was laid out in (<see cref="GalaxyLayout"/>), or empty for the chart as written.</summary>
+    public string Shape { get; set; } = "";
+    /// <summary>On a laid-out map, each nation's march: the systems of the Reach its fleets come to first. Empty on the written chart, where the nation's own file says.</summary>
+    public Dictionary<string, List<string>> Marches { get; set; } = new();
+    private Dictionary<string, HashSet<string>>? _road; private int _roadLanes = -1;
+    /// <summary>Whether the lane between two systems is a stretch of the Great Road.</summary>
+    public bool IsRoad(string a, string b)
+    {
+        if (_road == null || _roadLanes != Lanes.Count) { _road = new(); foreach (var l in Lanes.Where(l => l.Road)) { (_road.TryGetValue(l.A, out var x) ? x : _road[l.A] = new()).Add(l.B); (_road.TryGetValue(l.B, out var y) ? y : _road[l.B] = new()).Add(l.A); } _roadLanes = Lanes.Count; }
+        return _road.TryGetValue(a, out var s) && s.Contains(b);
+    }
+    /// <summary>Whether a system lies on the Great Road.</summary>
+    public bool OnRoad(string systemId) { IsRoad(systemId, systemId); return _road!.ContainsKey(systemId); }
+    /// <summary>Forget what was worked out from the lanes: they have been laid afresh.</summary>
+    public void Redrawn() { _adjacent = null; _chokepoints = null; _road = null; }
 
     /// <summary>Id of the shared "minor houses" file merged into every scenario on this galaxy (empty = none).</summary>
     public string Baseline { get; set; } = "";
@@ -182,11 +201,23 @@ public sealed class Galaxy
         return -1;
     }
 
-    /// <summary>The lane-by-lane route between two systems, routing around blocked systems (never the destination); empty when none.</summary>
+    /// <summary>The lane-by-lane route between two systems, routing around blocked systems (never the destination); empty when none. On a laid-out
+    /// map a jump along the Great Road counts for two thirds of another, as it is the quicker, so a course bends to join it.</summary>
     public IReadOnlyList<string> Path(string from, string to, Func<string, bool>? blocked = null)
     {
         if (!Systems.ContainsKey(from) || !Systems.ContainsKey(to)) return Array.Empty<string>();
         if (from == to) return new[] { from };
+        if (Shape.Length > 0)
+        {
+            var cost = new Dictionary<string, int> { [from] = 0 }; var back = new Dictionary<string, string>(); var open = new PriorityQueue<string, (int, string)>(Comparer<(int c, string s)>.Create((a, b) => a.c != b.c ? a.c.CompareTo(b.c) : string.CompareOrdinal(a.s, b.s))); open.Enqueue(from, (0, from)); var done = new HashSet<string>();
+            while (open.Count > 0)
+            {
+                var cur = open.Dequeue(); if (!done.Add(cur)) continue;
+                if (cur == to) { var path = new List<string> { to }; while (path[^1] != from) path.Add(back[path[^1]]); path.Reverse(); return path; }
+                foreach (var n in Neighbors(cur)) { if (done.Contains(n) || (n != to && blocked != null && blocked(n))) continue; int c = cost[cur] + (IsRoad(cur, n) ? 2 : 3); if (!cost.TryGetValue(n, out var had) || c < had) { cost[n] = c; back[n] = cur; open.Enqueue(n, (c, n)); } }
+            }
+            return Array.Empty<string>();
+        }
         var prev = new Dictionary<string, string> { [from] = from }; var queue = new Queue<string>(); queue.Enqueue(from);
         while (queue.Count > 0)
         {
@@ -213,16 +244,17 @@ public sealed class Galaxy
         if (ids.Count == 0) { _chokepoints = set; _chokeLanes = Lanes.Count; return set; }
         // articulation points (Tarjan)
         var disc = new Dictionary<string, int>(); var low = new Dictionary<string, int>(); int time = 0;
+        int least = Shape.Length > 0 ? 5 : 1;   // on a laid-out map, whose lanes are few, a key must part five systems from the rest: the way into one dead end is no key
         void Dfs(string u, string? parent)
         {
             disc[u] = low[u] = time++; int children = 0;
             foreach (var v in Neighbors(u))
             {
                 if (v == parent) continue;
-                if (!disc.ContainsKey(v)) { children++; Dfs(v, u); low[u] = Math.Min(low[u], low[v]); if (parent != null && low[v] >= disc[u]) set.Add(u); }
+                if (!disc.ContainsKey(v)) { children++; Dfs(v, u); low[u] = Math.Min(low[u], low[v]); if (parent != null && low[v] >= disc[u] && Math.Min(time - disc[v], ids.Count - 1 - (time - disc[v])) >= least) set.Add(u); }
                 else low[u] = Math.Min(low[u], disc[v]);
             }
-            if (parent == null && children > 1) set.Add(u);
+            if (parent == null && children > 1 && least == 1) set.Add(u);
         }
         foreach (var id in ids) if (!disc.ContainsKey(id)) Dfs(id, null);
         // betweenness (Brandes), the top sixth
@@ -234,6 +266,12 @@ public sealed class Galaxy
             while (q.Count > 0) { var v = q.Dequeue(); stack.Push(v); foreach (var w in Neighbors(v)) { if (d[w] < 0) { q.Enqueue(w); d[w] = d[v] + 1; } if (d[w] == d[v] + 1) { sigma[w] += sigma[v]; pred[w].Add(v); } } }
             var delta = ids.ToDictionary(i => i, _ => 0.0);
             while (stack.Count > 0) { var w = stack.Pop(); foreach (var v in pred[w]) delta[v] += sigma[v] / sigma[w] * (1 + delta[w]); if (w != s) bc[w] += delta[w]; }
+        }
+        if (Shape.Length > 0)
+        {   // on a laid-out map: the great gates, about one system in eight, no two of them side by side. What parts the galaxy counts for more, and so does a door between two regions
+            var parts = set; set = new HashSet<string>(); double Weight(string id) => bc[id] * (parts.Contains(id) ? 1.6 : 1) * (Neighbors(id).Any(n => Systems[n].RegionId != Systems[id].RegionId) ? 1.5 : 1) * (id == Capital ? 0.5 : 1);
+            foreach (var id in ids.Where(i => bc[i] > 0).OrderByDescending(Weight).ThenBy(i => i, StringComparer.Ordinal)) { if (set.Count >= Math.Max(1, ids.Count / 8)) break; if (!Neighbors(id).Any(set.Contains)) set.Add(id); }
+            _chokepoints = set; _chokeLanes = Lanes.Count; return set;
         }
         int top = Math.Max(1, (ids.Count + 3) / 4);
         foreach (var id in bc.Where(kv => kv.Value > 0).OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).Take(top).Select(kv => kv.Key)) set.Add(id);

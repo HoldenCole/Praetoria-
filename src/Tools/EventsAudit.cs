@@ -132,7 +132,7 @@ internal static class EventsAudit
         var game = new Game { Start = sid, Seed = seed };
         var world = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(contentRoot, sid), (ulong)seed);
         world.Difficulty = o.Difficulty; world.CrisisIntensity = o.Intensity; world.FamilyAutonomy = o.Autonomy;
-        Praetoria.Core.Galaxy.GalaxyGrowth.Grow(world, content, o.Size);
+        Praetoria.Core.Galaxy.GalaxyGrowth.Grow(world, content, o.Size, o.Shape);
         var tc = new TurnController(world, content);
         tc.Engine.HeldForOneAnswer = (def, _) => game.Held[def.Id] = game.Held.GetValueOrDefault(def.Id) + 1;
         var decisions = new SplitMix64Rng((ulong)seed * 7919 + 101);

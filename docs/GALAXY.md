@@ -149,11 +149,14 @@ map marks chokepoints with a brass diamond; the planet card names them.
 
 ## The whole map
 
+**Where everything lies is laid out afresh for every saga** (docs/GALAXY_SHAPES.md). This says what there is and how it is drawn; positions
+spoken of here are those of the chart as written, which the tutorial uses.
+
 The owner (2026-12-23): "The whole map needs to be expanded. The main republic/empire can't take up 80% of the map."
 
 - **What there is.** 134 systems, of which 31 are the Reach's (23 in the hundred; it was 31 of 50). Ten nations ring it on
   every side: the five there were, two to three times as wide, and five new ones (docs/BEYOND.md, "Ten nations"). Between
-  them lie 15 systems nobody rules, in four regions: the Northern Wilds, the Slag Lanes, the Sunder and the Driftmark.
+  them lie 15 systems nobody rules, in four regions: the Outwilds, the Slag Lanes, the Sunder and the Driftmark.
 - **The wilds** (`NationSystem.Wild`) are of the ring "beyond" with no nation in them. Lanes cross them and fleets sail
   through; no charter of the Senate runs there, so nothing is founded on them.
 - **How it is drawn from far off.** The sky has no edge; a dark ground lies under all held land; each realm has one fill,
