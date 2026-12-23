@@ -147,8 +147,8 @@ const ONCE = ['line', 'skirmish', 'boarding', 'torpedoes'];
       // the last round: under the hand while the battle is on, the last of the result's rounds once it is over; its text with the sums,
       // folded or not (round 2, G-09)
       round: (() => { const el = q('[data-round]') || [...v.querySelectorAll('[data-round-log]')].pop(); return el ? { n: +(el.dataset.round || el.dataset.roundLog), shown: [...el.querySelectorAll('[data-shown]')].map(f => f.dataset.shown), text: el.textContent.replace(/\s+/g, ' ') } : null; })(),
-      // the field (round 2, G-01): its height, and each hull's state and silhouette
-      field: q('[data-field]') ? { h: Math.round(q('[data-field]').getBoundingClientRect().height), hulls: [...v.querySelectorAll('[data-hull]')].map(e => ({ row: e.closest('[data-row]')?.dataset.row, state: e.dataset.state, drawn: !!e.querySelector('path.hb') })) } : null,
+      // the field (round 2, G-01): its height, and each hull's state and ship
+      field: q('[data-field]') ? { h: Math.round(q('[data-field]').getBoundingClientRect().height), hulls: [...v.querySelectorAll('[data-hull]')].map(e => ({ row: e.closest('[data-row]')?.dataset.row, state: e.dataset.state, drawn: !!e.querySelector('image.hi') })) } : null,
       tally: q('[data-tally]') ? q('[data-tally]').closest('h3').textContent.replace(/\s+/g, ' ').trim() : '',
       note: [...v.querySelectorAll('.bt-note')].map(e => e.textContent).join(' '),
       result: q('[data-result]') ? { r: q('[data-result]').dataset.result, text: q('[data-result]').innerText.replace(/\s+/g, ' '), log: v.querySelectorAll('.bt-log li').length } : null,
@@ -163,7 +163,7 @@ const ONCE = ['line', 'skirmish', 'boarding', 'torpedoes'];
   check(s.sides.every(x => /tactics \d+|No admiral aboard/.test(x.who)), `both commanders with their tactics: ${s.sides.map(x => '"' + x.who.slice(0, 80) + '"').join(', ')}`);
   const CARD = '(the press|the line|skirmish|boarding|torpedoes|withdrawing)';   // "favours" only of a settled habit (round 2, G-06)
   check(s.read && new RegExp(`^Their (admiral|captains) (favours? ${CARD} \\(about \\d+ in 10\\)|ha(s|ve) no settled habit: (${CARD} at most|perhaps ${CARD}), about \\d+ in 10)\\.?$`).test(s.read.text), `the read: "${s.read && s.read.text}"`);
-  check(s.field && s.field.hulls.length === s.sides.reduce((a, x) => a + x.of, 0) && s.field.hulls.every(x => x.drawn && x.state === 'afloat'), `the field: one silhouette a hull, all afloat (${s.field && s.field.hulls.length})`);
+  check(s.field && s.field.hulls.length === s.sides.reduce((a, x) => a + x.of, 0) && s.field.hulls.every(x => x.drawn && x.state === 'afloat'), `the field: one ship a hull, all afloat (${s.field && s.field.hulls.length})`);
   const fieldH = s.field ? s.field.h : 0;
   check(s.cards.length === 6 && ['press', 'line', 'skirmish', 'withdraw'].every(t => s.cards.some(c => c.id === t && !c.locked)), `the hand: ${s.cards.map(c => c.id + (c.locked ? ' (locked)' : '')).join(', ')}`);
   check(s.cards.filter(c => c.locked).every(c => /Not now: /.test(c.tip)), 'a card that cannot be played says why on it');

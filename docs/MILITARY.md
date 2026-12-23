@@ -1273,9 +1273,9 @@ fought, the fleet shelters under its guns and says why ("no other port of yours 
 only a fleet with neither scatters. "No port to run to" over its own seat is gone.
 
 ### The battle to look at
-The window's field is drawn (`BattleWindow.razor`, `HullShapes.cs`, `css/win/military.css`): **one side-on silhouette a hull** (a
-corvette small and sleek, a frigate with its turret, a cruiser with its tower, a carrier with its flat deck and hangar, a battleship
-stepped with two turrets, twice a corvette's length; a plain hull for any other class), in the house's colour with a light rim and a
+The window's field is drawn (`BattleWindow.razor`, `HullShapes.cs`, `css/win/military.css`): **one modelled ship a hull**, side-on (`img/hulls`, drawn by `tools/art/sets/hulls.py`; a
+corvette small and sleek, a frigate with its turret, a cruiser with its tail, a carrier with its flat deck and lit hangars, a battleship
+stepped with three turrets, twice a corvette's length; a plain hull for any other class), in bare steel with its belts and tail in the house's colour and a
 drive glowing at the stern. The two lines of battle pass each other: theirs above facing left, yours below facing right, the first
 hull to be lost at the front of each. `FieldLayout` sets one scale for both lines, the largest at which each fits in as few lines as
 reads well and the field stays under a third of its width tall: one against one is two large ships, centred; twenty-seven wrap to two
@@ -1284,7 +1284,7 @@ smaller and greyed, and room for a prize is kept at the rear of a side that can 
 
 **A round plays out in about two seconds**: the fire from the side whose card won comes first and heavier (more lines, broader), the
 other's lighter; the hull hit flashes; a hull sunk bursts and fades to a wreck; a hull taken by prize crews turns to its captor's colour
-and crosses to the captor's row, where it stands with a broken rim; at the end a hull left burning goes and what scattered sails off
+and crosses to the captor's row, where it stands with a broken line under it; at the end a hull left burning goes and what scattered sails off
 the field. A click on the field skips it; with reduced motion asked for, the end stands at once. **Why the war gamer never saw it
 play**: the window's body is a column that scrolls, and the field (which hides its overflow) was squeezed to a sliver as the round's
 account grew under it (`.battle-box .box-body > * { flex: none }` now); and the field sat above the fold while the cards were clicked

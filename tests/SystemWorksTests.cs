@@ -468,6 +468,16 @@ public class SystemWorksTests
     }
 
     [Fact]
+    public void EveryClassOfShip_HasItsPictureAndItsPaintedPlates()
+    {
+        // tools/art/sets/hulls.py models one a class, and a plain hull for any other: the battle window and the shipyard draw them
+        string content = ContentLocator.FindContentDir(), dir = Path.Combine(Path.GetDirectoryName(content.TrimEnd(Path.DirectorySeparatorChar))!, "src", "Web", "wwwroot", "img", "hulls");
+        using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(content, "fleets", "ship_classes.json")), new System.Text.Json.JsonDocumentOptions { CommentHandling = System.Text.Json.JsonCommentHandling.Skip, AllowTrailingCommas = true });
+        var ids = doc.RootElement.GetProperty("classes").EnumerateArray().Select(x => x.GetProperty("id").GetString()!).Append("hull").ToList(); Assert.True(ids.Count >= 6);
+        Assert.All(ids, id => { Assert.True(File.Exists(Path.Combine(dir, id + ".webp")), $"{id} has no picture: add it to tools/art/sets/hulls.py"); Assert.True(File.Exists(Path.Combine(dir, id + "-m.webp")), $"{id} has no mask of its painted plates"); });
+    }
+
+    [Fact]
     public void AGreatWorkLeftInAWorldsSlot_IsMovedToItsSite()
     {
         var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), 7);

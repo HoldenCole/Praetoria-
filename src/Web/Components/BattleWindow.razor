@@ -5,8 +5,8 @@
 @* The battle window (docs/MILITARY.md, "A battle in three rounds", "The battle as a scene" and "The battle to look at"): a battle the
    player's fleets have joined, fought round by round. Both commanders' faces with their tactics, each side's hulls as a bar, and under
    them the field itself (round 2, G-01): the two lines of battle passing each other, theirs above facing left and yours below facing
-   right, one side-on silhouette a hull (HullShapes: a corvette small, a cruiser with its tower, a carrier with its deck, a battleship
-   twice a corvette) in the houses' colours with a light rim. The rows keep the height of round 0 to the end: a hull lost stays where it
+   right, one modelled ship a hull (HullShapes: a corvette small, a cruiser with its tail, a carrier with its deck, a battleship
+   twice a corvette) in bare steel, its belts and tail in the house's colour. The rows keep the height of round 0 to the end: a hull lost stays where it
    lay as a dark wreck, smaller. When a round is fought it plays out in about two seconds: fire from the side whose card won (heavier) and
    from the other (lighter), the hulls hit flash, the sunk burst and fade to wrecks, a prize turns to its captor's colour and crosses to
    its row; at the end a hull left burning goes and what scattered sails off the field. A click on the field skips it, and with reduced
@@ -245,7 +245,14 @@
         <div class="bt-field @(_skip ? "skip" : "") @(last == null ? "calm" : "")" @key="@("field:" + n + (rec != null ? ":end" : ""))" @ref="_field" data-field="@n" data-scale="@HullShapes.F(lay.Scale)"
              title="@(last != null ? "Click to skip" : "")" @onclick="() => _skip = true" style="@style">
             <svg class="bt-defs" width="0" height="0" aria-hidden="true" focusable="false">
-                <defs><linearGradient id="bt-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".4" /><stop offset=".45" stop-color="#fff" stop-opacity="0" /><stop offset="1" stop-color="#000" stop-opacity=".5" /></linearGradient></defs>
+                <defs><radialGradient id="bt-drive"><stop offset="0" stop-color="#eaf8ff" /><stop offset=".35" stop-color="#7cc8ff" stop-opacity=".8" /><stop offset="1" stop-color="#2a7cff" stop-opacity="0" /></radialGradient>
+                    <radialGradient id="bt-burn"><stop offset="0" stop-color="#fff0c4" /><stop offset=".3" stop-color="#ff9a3c" stop-opacity=".85" /><stop offset="1" stop-color="#c02a08" stop-opacity="0" /></radialGradient>
+                    @foreach (var m in Classes(us).Concat(Classes(them)).Select(HullShapes.Of).DistinctBy(x => x.Class))
+                    {
+                        @* which of a class's plates carry the house's colour (tools/art/sets/hulls.py) *@
+                        <mask id="@("bt-m-" + m.Class)" maskUnits="userSpaceOnUse" x="0" y="0" width="@HullShapes.F(m.Length)" height="@HullShapes.F(m.Height)"><image href="@($"img/hulls/{m.Class}-m.webp")" width="@HullShapes.F(m.Length)" height="@HullShapes.F(m.Height)" /></mask>
+                    }
+                </defs>
             </svg>
             <div class="bt-row theirs" data-row="theirs">@Hulls(them, us, false, lay, takenThem, takenUs, lostThemNow, lostUsNow, hitThem, rec)</div>
             <div class="bt-row mine" data-row="ours">@Hulls(us, them, true, lay, takenUs, takenThem, lostUsNow, lostThemNow, hitUs, rec)</div>
@@ -310,8 +317,8 @@
     private static string Toward(FieldLayout.Spot from, FieldLayout.Spot to) =>
         $";--tx:{HullShapes.F((to.X - from.X) / Math.Max(0.01, from.W) * 100)}%;--ty:{HullShapes.F((to.Y - from.Y) / Math.Max(0.01, from.H) * 100)}%";
 
-    /// <summary>One hull: its silhouette in its box, mirrored in the upper row, with the drive's glow at the stern, the shading over it and
-    /// the burst it makes when it goes.</summary>
+    /// <summary>One hull: its ship in its box, mirrored in the upper row, with the drive's glow at the stern, the house's colour over its
+    /// painted plates, the fire of a hit and the burst it makes when it goes.</summary>
     private RenderFragment Hull(string cls, FieldLayout.Spot spot, FieldLayout lay, string state, string colour, string extra, string title, string id, bool ghost) => __builder =>
     {
         var sh = HullShapes.Of(cls); string F(double x) => HullShapes.F(x);
@@ -319,16 +326,17 @@
         string? flip = spot.Mirror ? $"matrix(-1 0 0 1 {F(sh.Length)} 0)" : null;
         if (ghost)
         {
-            <span class="bt-hull ghost" aria-hidden="true" style="@style"><svg viewBox="0 0 @F(sh.Length) @F(sh.Height)"><g transform="@flip"><path class="hb" d="@sh.Path" /></g></svg></span>
+            <span class="bt-hull ghost" aria-hidden="true" style="@style"><svg viewBox="0 0 @F(sh.Length) @F(sh.Height)"><g transform="@flip"><image class="hi" href="@sh.Picture" width="@F(sh.Length)" height="@F(sh.Height)" /></g></svg></span>
         }
         else
         {
             <span class="bt-hull @state" data-hull="@id" data-state="@(state.Split(' ')[0])" data-class="@sh.Class" title="@title" style="@style">
                 <svg viewBox="0 0 @F(sh.Length) @F(sh.Height)" aria-hidden="true" focusable="false">
                     <g transform="@flip">
-                        <ellipse class="glow" cx="0.6" cy="@F(sh.GlowY)" rx="2.8" ry="@F(sh.GlowR)" />
-                        <path class="hb" d="@sh.Path" />
-                        <path class="hs" d="@sh.Path" />
+                        <ellipse class="glow" cx="@F(sh.GlowX - 0.6)" cy="@F(sh.GlowY)" rx="3.2" ry="@F(sh.GlowR)" />
+                        <image class="hi" href="@sh.Picture" width="@F(sh.Length)" height="@F(sh.Height)" />
+                        <g mask="@($"url(#bt-m-{sh.Class})")" class="hp"><rect class="hb" width="@F(sh.Length)" height="@F(sh.Height)" /></g>
+                        <ellipse class="burn" cx="@F(sh.Length * 0.46)" cy="@F(sh.Height * 0.5)" rx="@F(sh.Height * 0.55)" ry="@F(sh.Height * 0.32)" />
                     </g>
                     <circle class="boom" cx="@F(sh.Length / 2)" cy="@F(sh.Height / 2)" r="@F(sh.Height * 0.75)" />
                 </svg>

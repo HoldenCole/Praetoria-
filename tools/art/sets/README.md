@@ -19,6 +19,7 @@ python3 finish.py RAW2 ../../../src/Web/wwwroot/img/works [name ...] --works    
 - `scenes.py`: one function for each picture. Distances are in metres, up the stage is +y. Call `look` first: fires and glows turn to face the camera.
 - `yards.py`: what the buildings share: light, ground, sea and space, and tanks, stacks, cranes, headframes, dishes, guns, domes, trucks, ships in dock.
 - `works.py`: one function for each thing that can be built, named by its id in content. A new building needs one here (a test asks for the picture).
+- `hulls.py`: the battle window's six warships, side-on and cut out, each with a mask of its painted plates: `python hulls.py RAW`, then `python hulls.py RAW --webp ../../../src/Web/wwwroot/img/hulls`.
 - `finish.py`: haze by distance, glow, a light brush, grain.
 
 A building's picture is shown small, so it has one bold subject that fills the frame, and no two of them share one.

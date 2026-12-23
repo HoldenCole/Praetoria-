@@ -46,7 +46,7 @@
                 var order = new RaiseFleetCommand(pid, yHolding, c.Fleets, c.ShipClasses, cid, c.Titles, n); string? no = n == 1 ? berth.Refusal : order.Refusal(G.Ctx);
                 var price = RaiseFleetCommand.PriceOf(c.ShipClasses.Resolve(cid), n); var now = RaiseFleetCommand.DueNow(c.ShipClasses.Resolve(cid), n); bool shares = cls.Months > 12;
                 <div class="yd-cls @(berth.Refusal == null ? "" : "no")" data-yard-class="@cls.Id">
-                    <span class="yd-ic"><Icon Name="@(Icons.Paths.ContainsKey(cls.Id) ? cls.Id : "ship")" Tone="steel" Size="22" /></span>
+                    <span class="yd-ship" aria-hidden="true"><img src="@HullShapes.Of(cls.Id).Picture" alt="" style="width:@(HullShapes.F(HullShapes.Of(cls.Id).Length / 88 * 100))%" /></span>
                     <div class="yd-nm">
                         <b>@cls.Name</b>
                         <span class="yd-cost" title="@($"The price of {Counted.Of(n, cls.Name.ToLowerInvariant())}")"><span class="yd-k">@(n == 1 ? "Costs" : $"{n} cost")</span><Mini R="@price" Words="true" />@if (shares) { <span class="yd-k"> · now</span><Mini R="@now" Words="true" /> }</span>

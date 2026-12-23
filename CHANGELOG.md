@@ -11,6 +11,8 @@
   sound off and on.
 
 ### Changed
+- **Battles are fought by ships, not cut-outs** (docs/MILITARY.md, "The battle to look at"). Six modelled warships, one a class, in bare steel
+  with their belts and tails in the house's colour, engines alight, hulls that burn when hit and char when they are lost. The shipyard shows the same ships at one scale.
 - **The tutorial was proofread by playing it badly** (docs/TUTORIAL.md, "The proof"). The steward now knows whom you named heir, how you
   voted, whether the fleet was sent and whether the box was found, and has a face of his own. Raiders fight under their own name in every
   battle text, a head who leads the fleet leaves a battle "to the captains", years in the seat count those before the story, and a head

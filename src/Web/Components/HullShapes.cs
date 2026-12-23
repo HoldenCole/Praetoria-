@@ -3,36 +3,32 @@ using System.Globalization;
 namespace Praetoria.Web.Components;
 
 /// <summary>
-/// The hulls of the battle window's field, drawn (round 2, G-01, the war gamer: "A ship. Any ship: a silhouette per hull class in the
-/// battle strip"). One side-on silhouette a class, bow to the right, in one place: a corvette small and sleek, a frigate with its turret,
-/// a cruiser with its tower, a carrier with its flat deck and hangar, a battleship stepped with two turrets, and a plain hull for any other
-/// class. Each is a single outline with its windows and hangar cut out of it, sized in one unit across classes (a battleship is twice a
-/// corvette's length and height); the field mirrors the enemy's line, so it faces the other way.
+/// The hulls of the battle window's field (round 2, G-01, the war gamer: "A ship. Any ship: a silhouette per hull class in the battle
+/// strip"). One modelled ship a class, side-on with its bow to the right, cut out (img/hulls, drawn by tools/art/sets/hulls.py): a corvette
+/// small and sleek, a frigate, a cruiser with its tail and turrets, a carrier with its flat deck and lit hangars, a battleship stepped with
+/// three turrets, and a plain hull for any other class. Each is bare steel with a mask of the plates that carry the house's colour, sized
+/// in one unit across classes (a battleship is twice a corvette's length); the field mirrors the enemy's line, so it faces the
+/// other way.
 /// </summary>
 public static class HullShapes
 {
-    /// <summary>A class's outline: its length and height in the common unit, the path (bow at the right), and where its drive glows at the
-    /// stern (the height of its middle and its half height).</summary>
-    public sealed record Shape(string Class, double Length, double Height, string Path, double GlowY, double GlowR);
+    /// <summary>A class's ship: its length and height in the common unit (the picture's own proportions), and where its drive glows at
+    /// the stern (its place along and down the picture, and its half height).</summary>
+    public sealed record Shape(string Class, double Length, double Height, double GlowX, double GlowY, double GlowR)
+    {
+        /// <summary>The class's modelled ship, side-on and cut out, in bare steel (tools/art/sets/hulls.py); "-m" beside it is the mask of its painted plates.</summary>
+        public string Picture => $"img/hulls/{Class}.webp";
+    }
 
-    private static readonly Shape Corvette = new("corvette", 40, 12,
-        "M1 5 L4 4 L15 3.5 L19 1 L25 1 L27 3.5 L33 4.5 L39 6.2 L33 8 L24 9.5 L6 10.5 L4 9.5 L1 9 Z M8 6 L22 6 L22 7 L8 7 Z", 7, 1.7);
-    private static readonly Shape Frigate = new("frigate", 52, 15,
-        "M1 5.5 L5 4.5 L17 4.5 L20 2 L23 2 L24 0.8 L29 0.8 L31 3 L37 3.5 L37 2.5 L42 2.5 L42 4 L46 5 L51 7.5 L46 9.5 L40 11 L10 12.5 L5 12 L1 10.5 Z "
-        + "M9 7.3 L34 7.3 L34 8.2 L9 8.2 Z", 8, 2.2);
-    private static readonly Shape Cruiser = new("cruiser", 66, 19,
-        "M1 7 L6 5.5 L20 5.5 L22 3.5 L26 3.5 L27 1.5 L30 0.5 L36 0.5 L38 2.5 L40 4.5 L46 4.5 L46 3.2 L52 3.2 L52 5 L57 6 L65 9.5 L57 13 L48 15 L12 16.5 L6 16 L3 14.5 L1 13.5 Z "
-        + "M10 9.5 L44 9.5 L44 10.5 L10 10.5 Z M31 2.2 L35 2.2 L35 3.2 L31 3.2 Z", 10.2, 2.8);
-    private static readonly Shape Carrier = new("carrier", 76, 22,
-        "M1 6 L4 5 L50 5 L52 1 L58 1 L59 3 L60 5 L70 5 L75 7.5 L72 12 L66 17 L54 20 L14 20.5 L7 19.5 L3 17.5 L1 16 Z "
-        + "M12 9 L56 9 L56 13 L12 13 Z M53 2.3 L57 2.3 L57 3.2 L53 3.2 Z", 11, 3.2);
-    private static readonly Shape Battleship = new("battleship", 88, 24,
-        "M1 9 L6 7.5 L16 7.5 L16 5.8 L23 5.8 L23 7 L30 7 L32 4.5 L36 4.5 L37 2.5 L40 1 L48 1 L50 3 L51 5 L56 5 L56 4 L63 4 L63 5.8 L70 6.5 L79 8.5 L87 12 "
-        + "L79 15.5 L70 18 L56 20.5 L16 22 L8 21.5 L4 19.5 L1 18 Z M12 12 L66 12 L66 13 L12 13 Z M41 2.5 L47 2.5 L47 3.5 L41 3.5 Z", 13.5, 3.6);
-    private static readonly Shape Plain = new("hull", 48, 14,
-        "M1 4 L8 3 L30 3 L32 1 L38 1 L40 3 L44 3.5 L47 7 L44 11 L8 12 L1 11 Z M6 6.5 L36 6.5 L36 7.5 L6 7.5 Z", 7.5, 2.6);
+    // as tools/art/sets/hulls.py --webp prints them, measured from the pictures
+    private static readonly Shape Corvette = new("corvette", 40, 10.8, 0, 7.3, 0.8);
+    private static readonly Shape Frigate = new("frigate", 52, 18.0, 0, 11.4, 1.8);
+    private static readonly Shape Cruiser = new("cruiser", 66, 23.4, 0, 14.5, 2.3);
+    private static readonly Shape Carrier = new("carrier", 76, 24.8, 0, 16.6, 2.7);
+    private static readonly Shape Battleship = new("battleship", 88, 35.4, 0, 21.5, 5.1);
+    private static readonly Shape Plain = new("hull", 48, 15.9, 0, 10.5, 1.6);
 
-    /// <summary>The outline of a class; any class without one of its own (a modded class) is a plain hull.</summary>
+    /// <summary>The ship of a class; any class without one of its own (a modded class) is a plain hull.</summary>
     public static Shape Of(string cls) => cls switch
     {
         "corvette" => Corvette, "frigate" => Frigate, "cruiser" => Cruiser, "carrier" => Carrier, "battleship" => Battleship, _ => Plain,
