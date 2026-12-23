@@ -1,3 +1,4 @@
+using Praetoria.Core.Events;
 using Praetoria.Core.State;
 
 namespace Praetoria.Core.Systems;
@@ -17,6 +18,16 @@ public static class StartPlot
     /// and the Old Lion's first years are the tutorial's.</summary>
     private static readonly Dictionary<string, int> From = new(StringComparer.Ordinal) { ["the_fallen_house"] = 6, ["the_old_lion"] = 6, ["the_circling_heir"] = 3, ["the_new_man"] = 4, ["the_risen_officer"] = 4 };
 
+    /// <summary>What each plot is called, over its scenes.</summary>
+    private static readonly Dictionary<string, string> Names = new(StringComparer.Ordinal)
+    {
+        ["the_fallen_house"] = "The hull from Anvil's Rest", ["the_old_lion"] = "The other will", ["the_circling_heir"] = "The cup",
+        ["the_new_man"] = "The board over the door", ["the_risen_officer"] = "The third hull",
+    };
+    /// <summary>The name of the plot a report is a scene of, or null.</summary>
+    public static string? NameOf(EventDef def) => def.Conditions.OfType<WorldFlagCondition>().FirstOrDefault(c => c.Value && c.Flag.StartsWith(Prefix, StringComparison.Ordinal)) is { } on
+        && Names.TryGetValue(on.Flag[Prefix.Length..], out var name) ? name : null;
+
     public static string FlagOf(string start) => Prefix + start;
     /// <summary>The flag of the plot whose next step may be dealt this year, or null.</summary>
     public static string? Due(World w)
@@ -33,6 +44,13 @@ public static class StartPlot
         ["the_new_man"] = new[] { "the_reading_sister", "who_lent_the_money" }, ["the_risen_officer"] = new[] { "the_deckhands_son", "the_admirals_niece", "who_held_his_line" },
     };
     public const int SparedFor = 9;
+    /// <summary>People of a plot who are written in the Reach's own houses, not in the start: marked as the saga opens, so that the mark is on nobody
+    /// in any other start.</summary>
+    private static readonly Dictionary<string, (string Id, string Flag)[]> Cast = new(StringComparer.Ordinal) { ["the_new_man"] = new[] { ("lucent_head", "who_lent_the_money") } };
+    public static void Open(World w)
+    {
+        if (!w.InAcademy && Cast.TryGetValue(w.Start, out var cast)) foreach (var (id, flag) in cast) w.Char(id)?.Flags.Add(flag);
+    }
     public static bool Spared(World w, Character c) => !w.InAcademy && w.Turn >= 1 && From.TryGetValue(w.Start, out int from) && w.Turn < from + SparedFor && People.TryGetValue(w.Start, out var needed) && needed.Any(c.Flags.Contains);
     public static void Dealt(World w) => w.WorldCounters[DealtKey] = w.Turn;
 }

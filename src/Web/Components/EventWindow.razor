@@ -31,7 +31,7 @@
     string tier = b.Resolved ? "Answered" : b.Waiting ? "Waiting on your answer" : b.Setpiece ? "A turning point" : b.Tier == "AMBIENT" ? "In passing" : "A situation";
     var told = b.Resolved ? G.AnsweredOf(b.Item) : null; bool outcome = told != null && !_reread;
     var chapter = G.Content!.Campaigns.ChapterOf(b.Item.Fired.Def.Id);   // a written story's own report says which chapter it is (docs/CAMPAIGNS.md)
-    string voice = b.Item.Question?.Kind == Questions.Evening ? "An evening" : Voice(RoleTheme.Kicker(RoleTheme.Of(w)));
+    string voice = b.Item.Question?.Kind == Questions.Evening ? "An evening" : StartPlot.NameOf(b.Item.Fired.Def) is { } plot ? plot : Voice(RoleTheme.Kicker(RoleTheme.Of(w)));
     string titleSize = b.Title.Length <= 14 ? "t1" : b.Title.Length <= 20 ? "t2" : b.Title.Length <= 28 ? "t3" : "t4";
 }
 <div class="ev-veil" @onclick="OnClose">
@@ -277,7 +277,8 @@
         // a report's own handle for somebody ("best", "other", "target", "fallen") says nothing of who they are to you: the plate is only the house
         // (the Institute playthrough, 2026-12-16: "House Ferro · best")
         // with only who they are to you: "your wife", "Empress" (the Imperial Court playthrough: the Empress selling plunder was "House Aurelian")
-        if (Unsaid.Contains(role)) return Plain(w, who);
+        // and a part named for the person who plays it ("livia", in a start's own plot) says no more than the name does
+        if (Unsaid.Contains(role) || Named(role, who)) return Plain(w, who);
         if (role == "match") return "a likely match";   // the courtship reports' "House Valmont · match" (the Academy playthrough)
         if (role == "our_envoy") return "your envoy";
         if (role == "in_law") return who != null && w.Protagonist is { } me0 && Kinship.Of(w, me0, who) is { Length: > 0 } inLaw ? inLaw : "kin by marriage";

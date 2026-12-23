@@ -1479,9 +1479,6 @@
     },
     {
       "id": "lucent_head",
-      "flags": [
-        "who_lent_the_money"
-      ],
       "name": "Octavia Lucent",
       "house": "lucent",
       "age": 52,

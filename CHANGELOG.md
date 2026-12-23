@@ -18,6 +18,7 @@
   hundred dead, the clerk who kept the book, two letters, a yard that will not build to an unsigned order, and a name for the new hull.
 - **Two more starts tell a story of their own**: the New Man finds another name under the paint on his door, and the Risen Officer learns that there was
   a third hull at Drydock Nine. Seven scenes each, with three ways through every one and two endings.
+- **The year in brief leads with people**: deaths, marriages, war and the Senate first, and the treasury's books last.
 - **The starts' stories remember**: later scenes speak of what you answered in earlier ones.
 - **The year's accounts name every sale**: a venture sold or bought as the year turns, a company wound up and what creditors left over were paid
   without a word of what they were. A start's plot no longer falls silent when one of its people dies early.

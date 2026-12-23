@@ -17,7 +17,7 @@ public class OpeningsTests
         var tc = new TurnController(w, Content); var had = new HashSet<string>();
         for (int y = 0; y < 5 && !w.IsDynastyDead; y++)
         {
-            foreach (var b in tc.BeginTurn()) { had.Add(b.Fired.Def.Id); if (tc.Offer(b).FirstOrDefault(c => c.Available) is { } c) tc.Resolve(b, c.Choice.Id); }
+            foreach (var b in tc.BeginTurn()) { if (StartPlot.NameOf(b.Fired.Def) == null) had.Add(b.Fired.Def.Id);   /* the start's own story opens the same way each time, and is meant to */ if (tc.Offer(b).FirstOrDefault(c => c.Available) is { } c) tc.Resolve(b, c.Choice.Id); }
             tc.EndTurn();
         }
         return had;

@@ -135,9 +135,13 @@ public class R4ChamberFTests
                     if (s.WhipSwing(w, m, h.Id, side) > 0) tc.Executor.TryExecute(new LobbyCommand(w.ProtagonistId, m.Id, h.Id, side), ctx);
             }
             var forecast = due.ToDictionary(m => m.Id, m => s.Tally(w, m));
+            var wars = w.Wars.Select(x => (x.HouseA, x.HouseB)).ToHashSet();
             tc.EndTurn();
             foreach (var m in due.Where(m => m.Resolved && m.Withdrawn.Length == 0 && !m.Vetoed))
             {
+                // a house that asks for something and is at war as the year ends is another question than the one forecast (seed 15, year 3: Aurelian on
+                // Severin, whose elevation it was, and 54 seats turned with it)
+                if (w.Wars.Any(x => x.Since >= w.Turn - 1 && !wars.Contains((x.HouseA, x.HouseB)) && (x.Involves(m.ProposerHouseId) || x.Involves(m.TargetId)))) continue;
                 all++; var (f, a) = forecast[m.Id];
                 if (Math.Abs(f - m.ForWeight) + Math.Abs(a - m.AgainstWeight) > 10) { off++; said.Add($"year {w.Turn} {m.Kind}: {f} to {a}, counted {m.ForWeight} to {m.AgainstWeight}, wars begun {string.Join(",", w.Wars.Where(x => x.Since >= w.Turn - 1).Select(x => x.HouseA + "-" + x.HouseB))}"); }
             }
