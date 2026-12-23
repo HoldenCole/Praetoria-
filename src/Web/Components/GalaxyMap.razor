@@ -518,6 +518,7 @@
             }
         }
         else if (kind == "enter") { Enter(id); _ = OnPicked.InvokeAsync(); return; }
+        else if (kind == "nation") { _ = OnGo.InvokeAsync("military:abroad"); return; }   // a nation's land on the whole map: its page under Military, Beyond
         else if (kind == "leave") { Leave(); }
         else if (kind == "body" || kind == "world")
         {
@@ -770,7 +771,9 @@
         var me = w.House(w.Protagonist!.HouseId); var seatHolding = me != null && me.SeatHoldingId.Length > 0 ? w.Holding(me.SeatHoldingId) : null;
         seatHolding ??= me == null ? null : w.HoldingsOf(me.Id).Where(h => h.IsPlanet).OrderByDescending(h => h.Id.EndsWith("_seat", StringComparison.Ordinal)).FirstOrDefault();
         string key = $"{w.Protagonist!.HouseId}|{w.GalaxySize}|{w.Galaxy!.Name}";   // the zoom is kept per game (7.1)
-        return System.Text.Json.JsonSerializer.Serialize(new { systems, lanes, fleets = fl, regions = rg, seat = seatHolding?.SystemId ?? "", galaxyName = w.Galaxy!.Name, key, rings = rings == null ? null : new { cx = rings.CX, cy = rings.CY, core = rings.Core, middle = rings.Middle, rim = rings.Rim }, playerHouse = w.Protagonist!.HouseId, playerRealm = PlayerRealm(w, regions), era = w.Era, route, selected = new { systemId = _systemId, fleetId = _fleetId }, year = YearOf(w) });
+        return System.Text.Json.JsonSerializer.Serialize(new { systems, lanes, fleets = fl, regions = rg, seat = seatHolding?.SystemId ?? "", galaxyName = w.Galaxy!.Name, key,
+            /* the nations beyond, for the whole map (docs/GALAXY.md): each one's name with how it stands, and the note on its land */
+            nations = MapNations.For(w, c.Nations).Select(n => new { id = n.Id, name = n.Name, seat = n.Seat, tone = n.Tone, line = n.Line, manner = n.Manner, ruler = n.Ruler, regard = n.Regard, fleets = n.Fleets, march = n.March, holds = n.Holds }).ToList(), rings = rings == null ? null : new { cx = rings.CX, cy = rings.CY, core = rings.Core, middle = rings.Middle, rim = rings.Rim }, playerHouse = w.Protagonist!.HouseId, playerRealm = PlayerRealm(w, regions), era = w.Era, route, selected = new { systemId = _systemId, fleetId = _fleetId }, year = YearOf(w) });
     }
 
     /// <summary>The year that ended, for the map's playback of it (docs/GALAXY.md, "The year played back"): the fleets' ways and what happened
