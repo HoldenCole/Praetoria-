@@ -547,6 +547,7 @@ public static partial class YearMoments
     public static string Tie(World w, Character head, Character c) =>
         c.Id == head.Id ? "you" : Wed(w, head, c) ? (F(c) ? "your wife" : "your husband")
         : Kinship.Of(w, head, c) is { Length: > 0 } kin ? kin.Replace("your spouse's", "your " + Pronoun.Spouse(head) + "'s")   // "your wife's mother" (round 3)
+        : Kinship.StartSays(w, head, c) is { } rel ? "your " + rel   // "your brother" on the mourning card, not "of your blood" (the price trend, 2026-12-23)
         : w.GetRelationship(head.Id, c.Id)?.Bond == BondType.Blood ? "of your blood" : "";
 
     private static IReadOnlyList<MomentFace> Lead(Character? c, string says) => c == null ? Array.Empty<MomentFace>() : new[] { new MomentFace(c.Id, says) };

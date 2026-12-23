@@ -1,3 +1,4 @@
+using Praetoria.Core.Presentation;
 using Praetoria.Core.Data;
 using Praetoria.Core.State;
 using Praetoria.Core.Systems;
@@ -40,5 +41,16 @@ public class OpeningsTests
     {
         var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(Root, "the_old_lion"), 1); w.SeenBefore.Add("the_petition");
         Assert.Contains("the_petition", SaveSystem.Deserialize(SaveSystem.Serialize(w)).SeenBefore);
+    }
+
+    /// <summary>A brother the start names stands at a graveside as "your younger brother", never as "of your blood" (the price trend, 2026-12-23).</summary>
+    [Theory]
+    [InlineData("the_old_lion", "bastien_castellan", "your younger brother")]
+    [InlineData("the_circling_heir", "serval_castor", "your cousin")]
+    [InlineData("the_fallen_house", "voss_mira", "your younger sister")]
+    public void Kin_a_start_names_are_called_by_the_starts_own_word(string start, string who, string says)
+    {
+        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(Root, start), 1);
+        Assert.Equal(says, YearMoments.Tie(w, w.Protagonist!, w.Char(who)!));
     }
 }

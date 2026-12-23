@@ -116,7 +116,7 @@ public static class Kinship
     /// <summary>The start's own word for how someone with no recorded parents stands to <paramref name="me"/>, where it names them: "cousin" from
     /// "Lucia Serval's cousin, son of the late count's brother" (the persona playtest, round 2, M-07: "Your cousin Castor Serval"); and
     /// "uncle" or "aunt" where it names a parent of <paramref name="me"/>'s brother or sister. Null otherwise.</summary>
-    private static string? StartSays(World w, Character me, Character other)
+    internal static string? StartSays(World w, Character me, Character other)
     {
         if (other.FatherId.Length > 0 || other.MotherId.Length > 0 || !w.Parentage.TryGetValue(other.Id, out var words)) return null;
         const string Late = "the late "; if (words.StartsWith(Late, StringComparison.Ordinal)) words = words[Late.Length..];
