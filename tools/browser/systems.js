@@ -53,7 +53,7 @@ require('fs').mkdirSync(shots, { recursive: true });
   const after = await page.evaluate(() => [...document.querySelectorAll('.sysp-work.infra')].map(x => x.querySelectorAll('.lv i.on').length + x.querySelectorAll('.lv i.up').length).reduce((a, b) => a + b, 0));
   check(laidOk && after >= 1, 'a level of infrastructure was laid or begun');
   await page.screenshot({ path: shots + '/system-infrastructure.png' });
-  console.log('       pictures shown beside what can be built: ' + (global.sawArt || 0) + ' (none until tools/art/works.py has been run and packed)');
+  console.log('       pictures shown beside what can be built: ' + (global.sawArt || 0) + ' (none until tools/art/sets/works.py has been run and finished)');
   // a system nobody holds
   const empty = await page.evaluate(() => { const g = [...window.praetoriaSpace.galaxies.values()][0]; const s = g.model.systems.find(x => !x.ownerId && x.ring !== 'beyond'); return s ? s.name : null; });
   if (empty) { await pick(empty); const settle = await page.evaluate(() => { const b = document.querySelector('.sysp-settle'); return b ? b.innerText.replace(/\s+/g, ' ') : null; }); check(!!settle && settle.includes('colony'), 'an empty system (' + empty + ') says what settling it takes: ' + (settle || '').slice(0, 160)); await page.screenshot({ path: shots + '/system-empty.png' }); }

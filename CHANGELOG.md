@@ -13,6 +13,8 @@
 ### Changed
 - **The scenes and the Office's rooms are modelled** (docs/ART_DIRECTION.md, "The modelled scenes and rooms"). All forty event pictures, the title
   and the four rooms are built and lit in 3D in one look with the faces, with people in them, at twice the size. No image model made them.
+- **The buildings are modelled** (docs/ART_DIRECTION.md, "The modelled buildings"). All 120 pictures of what can be built are new, built and lit
+  in 3D like the faces and scenes, no two alike, and shown larger in the build list. No picture in the game is made by an image model now.
 - **Clout.** The house's store of political capital is called clout, so that it is not taken for the year's influence
   (docs/PLAYTHROUGH.md, "Two things called influence").
 

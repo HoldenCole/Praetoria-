@@ -198,7 +198,7 @@ public sealed class GameClient
     public string? ProfileId { get; private set; }
     /// <summary>The portraits, if the build ships any (tools/art/heads).</summary>
     public PortraitLibrary? Portraits { get; private set; }
-    /// <summary>The things that have a painting (docs/BUILDINGS.md, tools/art/works.py): the ids of buildings, great works and tracks of
+    /// <summary>The things that have a painting (docs/BUILDINGS.md, tools/art/sets/works.py): the ids of buildings, great works and tracks of
     /// infrastructure with a picture in img/works. Empty when none was painted; a thing without one is shown without.</summary>
     public HashSet<string> WorkArt { get; private set; } = new();
     public string? WorkPicture(string id) => WorkArt.Contains(id) ? $"img/works/{id}.webp" : null;

@@ -25,12 +25,8 @@ Praetoria's code and writing are the project's own. The browser client uses thes
   the arms, the standard, the laurel sprays (halves of Lorc's laurels, CC BY 3.0), globes and pips are drawn in SVG and CSS.
 - **The portraits** (`src/Web/wwwroot/img/portraits/`): made by `tools/art/heads/` with Blender from
   [MakeHuman](http://www.makehumancommunity.org/)'s head mesh, face targets, skins, eyes and brows (CC0). No image model.
-- **The event scenes, the title and the Office's rooms** (`src/Web/wwwroot/img/scenes/`, `src/Web/wwwroot/img/rooms/`): built and lit in
+- **The event scenes, the title, the Office's rooms and the pictures of buildings** (`src/Web/wwwroot/img/scenes/`, `rooms/`, `works/`): built and lit in
   code by `tools/art/sets/` with Blender; the people in them are MakeHuman's body, skins, eyes and hair (CC0). No image model.
-- **The pictures of buildings** (`src/Web/wwwroot/img/works/`): **AI-generated** for this project by `tools/art/works.py` with the open-weight model
-  [Lykon/dreamshaper-8-lcm](https://huggingface.co/Lykon/dreamshaper-8-lcm) (Stable Diffusion 1.5 family,
-  CreativeML OpenRAIL-M). No artist's name is used in a prompt. A store page for the
-  game must disclose this.
 - Planet sprites, nebulae and the galaxy are drawn procedurally at runtime (`src/Web/wwwroot/js/`), as is the featureless figure
   shown where no portrait exists (the drawn cameo faces are gone); no third-party art. The old 3D office
   (`js/office.js`) is kept in the repository, unused, until the owner has seen the modelled rooms.

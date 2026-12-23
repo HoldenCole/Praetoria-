@@ -458,7 +458,7 @@ def plan(name, out):
     json.dump(d, open(os.path.join(out, name + '.json'), 'w'), indent=1)
 def render(name, out, quick=False):
     import json
-    f = ALL[name]; w, h = getattr(f, 'size', (1600, 734)); s = start(w, h, 14 if quick else 40)
+    f = ALL[name]; w, h = getattr(f, 'size', (1600, 734)); s = start(w, h, 14 if quick else getattr(f, 'samples', 40))
     if quick: s.render.resolution_percentage = 40
     s.cycles.seed = 3; _busts.clear(); clear_folk(); t = time.time(); a = f() or {}; built = time.time() - t
     s.render.filepath = os.path.join(out, name + '.png'); bpy.ops.render.render(write_still=True)
@@ -469,12 +469,13 @@ def render(name, out, quick=False):
         m = bpy.data.materials.new('far'); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.remove(N['Principled BSDF']); c = N.new('ShaderNodeCameraData'); q = N.new('ShaderNodeMath'); q.operation = 'MULTIPLY'; q.inputs[1].default_value = -a['haze'][0] * (.6 if a['haze'][0] > .003 else .5); e = N.new('ShaderNodeMath'); e.operation = 'EXPONENT'; em = N.new('ShaderNodeEmission'); lt = N.new('ShaderNodeMath'); lt.operation = 'LESS_THAN'; lt.inputs[1].default_value = 120 if a['haze'][0] > .003 else 1e9; mu = N.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; L.new(c.outputs['View Distance'], lt.inputs[0]); L.new(c.outputs['View Distance'], mu.inputs[0]); L.new(lt.outputs[0], mu.inputs[1]); L.new(mu.outputs[0], q.inputs[0]); L.new(q.outputs[0], e.inputs[0]); L.new(e.outputs[0], em.inputs[0]); L.new(em.outputs[0], N['Material Output'].inputs[0]); s.view_layers[0].material_override = m
         w_ = bpy.data.worlds.new('flat'); w_.use_nodes = True; w_.node_tree.nodes['Background'].inputs[0].default_value = (1, 1, 1, 1); s.world = w_; s.cycles.samples = 8; s.cycles.use_denoising = False; s.view_settings.view_transform = 'Raw'; s.view_settings.look = 'None'; s.view_settings.exposure = 0; s.render.image_settings.color_mode = 'BW'; s.render.image_settings.color_depth = '16'; s.render.filepath = os.path.join(out, name + '.far.png'); bpy.ops.render.render(write_still=True)
     json.dump(a, open(os.path.join(out, name + '.json'), 'w')); print(f'done {name} built {built:.0f}s in all {time.time() - t:.0f}s', flush=True)
-if __name__ == '__main__':
-    A = sys.argv[1:]; out = A.pop(0)
-    if '--plan' in A: [plan(n, out) for n in ('study', 'naval', 'stewardship', 'law')]; sys.exit()
+def run(A):
+    out = A.pop(0)
+    if '--plan' in A: [plan(n, out) for n in ('study', 'naval', 'stewardship', 'law')]; return
     os.makedirs(out, exist_ok=True); quick = '--quick' in A; A = [a for a in A if a != '--quick']; part = (0, 1)
     if '--part' in A: i = A.index('--part'); part = (int(A[i + 1]), int(A[i + 2])); del A[i:i + 3]
     for n in (A or list(ALL))[part[0]::part[1]]:
         if os.path.exists(os.path.join(out, n + '.json')) and not quick: continue
         try: render(n, out, quick)
         except Exception as e: import traceback; traceback.print_exc(); print('FAIL', n, repr(e)[:200], flush=True)
+if __name__ == '__main__': run(sys.argv[1:])

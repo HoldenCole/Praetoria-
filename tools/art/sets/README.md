@@ -1,6 +1,6 @@
-# The modelled scenes and rooms
+# The modelled scenes, rooms and buildings
 
-Builds the event scenes, the title, the plate of "A character of your own" and the Office's four rooms in code and lights them with Blender. No
+Builds the event scenes, the title, the plate of "A character of your own", the Office's four rooms and the 120 pictures of buildings in code and lights them with Blender. No
 image model and no photographs of places. It needs the same kit as the faces (`../heads/README.md`), with MakeHuman's hair and the
 `game_engine` rig (`kit/data`, `kit/addon/data/rigs/standard`), and `PORTRAIT_KIT` set to where the kit is.
 
@@ -9,13 +9,19 @@ export PORTRAIT_KIT=/path/to/kit
 $PORTRAIT_KIT/bv/bin/python scenes.py RAW [name ...] [--quick] [--part 0 2]     # --quick: small and rough, about 15 seconds each
 $PORTRAIT_KIT/bv/bin/python scenes.py ../../../src/Web/wwwroot/img/rooms --plan # where each room's floor, desk, window and lamps are
 python3 finish.py RAW ../../../src/Web/wwwroot/img/scenes [name ...]            # needs numpy, pillow, opencv-python-headless
+$PORTRAIT_KIT/bv/bin/python works.py RAW2 [name ...] [--quick] [--part 0 2]     # the buildings, in a folder of their own
+python3 finish.py RAW2 ../../../src/Web/wwwroot/img/works [name ...] --works    # 600 by 400, and the list the game reads
 ```
 
 - `folk.py`: people. MakeHuman's body, posed by aiming its limbs, in a coat, gown, cloak or suit hung over it in code.
 - `kit.py`: stone, steel, wood, cloth; shapes; skies and space; lights and the camera.
 - `props.py`: furniture, fires, banners, planets, ships, cities, crowds.
 - `scenes.py`: one function for each picture. Distances are in metres, up the stage is +y. Call `look` first: fires and glows turn to face the camera.
+- `yards.py`: what the buildings share: light, ground, sea and space, and tanks, stacks, cranes, headframes, dishes, guns, domes, trucks, ships in dock.
+- `works.py`: one function for each thing that can be built, named by its id in content. A new building needs one here (a test asks for the picture).
 - `finish.py`: haze by distance, glow, a light brush, grain.
+
+A building's picture is shown small, so it has one bold subject that fills the frame, and no two of them share one.
 
 Two at once (`--part 0 2` and `--part 1 2`) on four cores take about a minute and a half a pair. A finished picture is skipped, so a stopped run can
 be started again. The names are the ones `SceneArt.cs` chooses from: keep them. The subject should sit at about two fifths of the height, since

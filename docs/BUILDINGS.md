@@ -355,10 +355,9 @@ moved to its site.
 
 ## Artwork
 
-`tools/art/works.py` paints a small wide picture for every building, great work, track and world building (100 of them),
-keyed by the id in content, with the same openly licensed model as the portraits; the panel shows it beside the thing. (115 since the cities;
-113 since two were taken out, below.)
-They are AI-generated (docs/ART_DIRECTION.md).
+`tools/art/sets/works.py` models a picture for every building, great work, track and world building (120 of them), keyed by the id in
+content; the panel shows it beside the thing. No image model is used (docs/ART_DIRECTION.md, "The modelled buildings", 2026-12-23). The notes
+below are of the first set, which an image model painted.
 
 The owner's rule (2026-11-20) is that a picture matches its subject or is not there, and that a set has all its pictures
 or none. The fifteen buildings of the cities (docs/CITIES.md) were painted on 2026-11-21 and audited the same way: a market
@@ -381,10 +380,7 @@ religion."
 - **Recast, the same rules:** the Hermitage is the **Retreat** ("a few cells and a hall a long way from anywhere; the great
   come here to be seen to think"); the Ice Choir is **The Singing Hall** (travellers, not pilgrims, come to hear the ice);
   the Comet Watch is an observatory that rides the comet, not a chapel, and its return is kept as a holiday.
-- **Pictures:** the two taken out are gone from img/works. Until `tools/art/works.py` paints the three recast from their new
-  descriptions, they have stand-ins: the Retreat's old picture with its grave-marker painted out, the hollowed world's
-  cavern mirrored and turned to ice blue for the Singing Hall, and the observatory's night mirrored with the comet drawn
-  across it for the Comet Watch. The two removed keep their place in the script as blanks, so no other picture's seed moves.
+- **Pictures:** the two taken out are gone from img/works, and the three recast have pictures of their own (2026-12-23).
 - **An older save** (src/Core/Systems/RetiredContent.cs, run each time a game is opened): the Retreat and the Singing Hall
   keep their place, level and holder under their new ids; a Great Temple or a Pilgrims' Basilica that stands comes down and
   the house that holds it is paid back what it cost, every level of it (a level costs the price times the level it leaves,

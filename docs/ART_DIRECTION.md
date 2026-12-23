@@ -265,7 +265,7 @@ gone. Star Dynasties is a second: reviewers found its simple portraits made peop
 - Where no painted face fits (an infant, a child of a pool with no child painted, or the library failed to load), the
   canvas painter (`js/portrait.js`) draws the stand-in: the swaddled babe, or the head and shoulders as one dark shape
   on the house's colour, smaller for a child.
-- The pictures were **AI-generated** (now only those of buildings are). Steam's content survey asks a store page to say so, and purely AI-made images
+- The pictures were **AI-generated** (none are now: the last, those of buildings, were replaced on 2026-12-23). Steam's content survey asks a store page to say so, and purely AI-made images
   are not copyrightable in the United States; the code, the writing and the selection are.
 
 What would be better, and what it costs (researched the same day): a hosted image model with reference-image
@@ -308,7 +308,16 @@ chooses one has changed.
 - **The rooms know where their things are**: `scenes.py --plan` works out the floor, desk, window and lamps from the model and writes them beside
   the picture; the Office reads them, so nothing is measured by eye.
 
-The 120 pictures of buildings (`img/works`) are the last ones made by an image model (`tools/art/works.py`).
+#### The modelled buildings (2026-12-23)
+
+The owner: "Replace the buildings". The 120 pictures of what can be built (`img/works`) were the last ones made by an image model. They are now
+modelled too (`tools/art/sets/works.py`), and the old script is gone.
+
+- **One bold subject each.** The game shows them small, so the thing fills the frame: a headframe, a row of furnaces, a ring round a world.
+- **No two share a picture.** Seven had been copies of another (the House Bank of the Mint, the Trade Hub of the Caravanserai and so on).
+- **The light says where it is**: dusk for industry, day for farms and schools, storm for forts, stars for whatever is in orbit.
+- **Shown larger** in the build list, at 3 to 2, which is their own shape.
+- The Retreat, the Singing Hall and the Comet Watch have pictures of their own in place of the stand-ins of 2026-12-05.
 
 #### Who wears which face (2026-11-28)
 
@@ -405,6 +414,8 @@ first kept: the others were an empty room.
   (`tests/R2InterfaceNTests.cs`).
 
 ### Buildings (2026-11-20)
+
+> Replaced on 2026-12-23 (above, "The modelled buildings"). What follows is how the first set was made.
 
 The owner, of the building list: "let us get some artwork that matches the buildings to make sense." Every building, great
 work, track of infrastructure and building of a system's own world has a small wide painting (`tools/art/works.py`, 92 of
