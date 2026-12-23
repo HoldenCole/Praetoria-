@@ -79,7 +79,7 @@ public static class TutorialSystem
     /// <summary>Whether the saga stands as a line or a step of the tutorial asks: alternatives split by "|", each a set of words that must
     /// all hold, "!" before one that must not. "did:x" (an act, "did:vote:for", "did:answer:choice"), "report:event" (drawn, and answered or
     /// still to be answered this year), "drawn:event", "motion" (the tutorial's, still open), "motion:carried", "motion:failed", "threat" (a
-    /// motion against the house), "raiders", "battle" (joined, the player's to fight), "won", "rival:there" (the rival's fleet lies by the
+    /// motion against the house), "raiders", "battle" (joined, the player's to fight), "waited" (that battle was left a year already), "won", "rival:there" (the rival's fleet lies by the
     /// raiders), "sent" (a fleet of the house is bound for the raiders, or lies by them), "struck" and "struck:recall" (a motion carried against
     /// the house), "heir:law" (the heir is the one the law gives), "heir:kin" (it is the one who helped the raiders), "kin" (the one of the house who helped is alive and in it), "year:n".</summary>
     public static bool Holds(World w, string condition)
@@ -88,7 +88,7 @@ public static class TutorialSystem
         return condition.Split('|', StringSplitOptions.TrimEntries).Any(all => all.Split(' ', StringSplitOptions.RemoveEmptyEntries).All(x => x[0] == '!' ? !One(w, x[1..]) : One(w, x)));
     }
     /// <summary>The words <see cref="Holds(World, string)"/> reads, for the content's check: those that stand alone, and those with a name after a colon.</summary>
-    public static readonly string[] Words = { "motion", "motion:carried", "motion:failed", "threat", "raiders", "battle", "won", "rival:there", "kin", "sent", "struck", "heir:law", "heir:kin" }, Named = { "struck:", "did:", "report:", "drawn:", "year:" };
+    public static readonly string[] Words = { "motion", "motion:carried", "motion:failed", "threat", "raiders", "battle", "waited", "won", "rival:there", "kin", "sent", "struck", "heir:law", "heir:kin" }, Named = { "struck:", "did:", "report:", "drawn:", "year:" };
     private static bool One(World w, string x)
     {
         if (w.Tutorial is not { } t) return false;
@@ -106,6 +106,7 @@ public static class TutorialSystem
             "threat" => Threat(w) != null,
             "raiders" => HeldRaiders(w) != null,
             "battle" => w.Joined.Any(b => b.HandOf == mine),
+            "waited" => w.Joined.Any(b => b.HandOf == mine && b.Carried),
             "won" => Won(w),
             "rival:there" => HeldRaiders(w) is { } band && w.Fleets.Values.Any(f => f.SystemId == band.SystemId && !f.Moving && f.OwnerId.Length > 0 && f.OwnerId == t.Rival),
             "struck" => t.Struck.Length > 0,
@@ -253,10 +254,14 @@ public static class TutorialSystem
     public static IEnumerable<TutorialReport> Due(World w, TutorialCatalog cat)
     {
         if (!Running(w) || w.Tutorial is not { } t) yield break;
+        // the captains fought it as the year turned (left two years, or the Options leave battles to them): no act of the player's says so
+        if (w.Battles.Any(b => b.SystemId == cat.RaidersAt && !w.Joined.Any(j => j.SystemId == b.SystemId) && ((b.AttackerId == PirateSystem.HouseId && b.DefenderId == w.Protagonist?.HouseId) || (b.DefenderId == PirateSystem.HouseId && b.AttackerId == w.Protagonist?.HouseId))))
+            t.Did.Add(Battle);
         foreach (var r in cat.Reports)
         {
             if (t.Drawn.ContainsKey(r.Event)) continue;
             bool due = r.On.StartsWith("year:", StringComparison.Ordinal) ? int.TryParse(r.On[5..], out int y) && w.Turn == y
+                : r.On == "won" ? Won(w)   // won as the year turned: the report opens the year instead of coming in it
                 : r.On.StartsWith("after:", StringComparison.Ordinal) && t.Drawn.TryGetValue(r.On[6..], out int at) && w.Turn > at;
             if (!due) continue;
             w.WorldFlags.Add(r.Flag);

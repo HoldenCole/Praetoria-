@@ -83,6 +83,8 @@ public sealed partial class FleetSystem
 
     /// <summary>The name a side fights under: a house's, or the raiders' own ("The Greywater Raiders", not "The Lawless": the tutorial's proof, finding 8).</summary>
     public static string NameOf(World w, BattleSide s) => s.Called.Length > 0 ? s.Called : w.House(s.HouseId)?.Name ?? s.HouseId;
+    /// <summary>The name a fleet goes under, as its side would fight: its house's, or a band of raiders' own.</summary>
+    public static string NameOf(World w, Fleet f) => f.OwnerId == PirateSystem.HouseId && f.Name.Length > 0 ? Banded(f.Name) : w.House(f.OwnerId)?.Name ?? f.OwnerId;
     private static string Banded(string name) => name.StartsWith("The ", StringComparison.Ordinal) || !name.EndsWith("s", StringComparison.Ordinal) ? name : "The " + name;
 
     private static List<Fleet> Here(World w, string houseId, string systemId) =>

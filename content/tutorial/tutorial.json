@@ -608,10 +608,14 @@
     {
       "id": "fight",
       "part": "battle",
-      "needs": "raiders|battle",
+      "needs": "raiders|battle|won",
       "title": "Fight the battle",
       "say": "The fleets are joined at {raidersAt}. A battle runs to three rounds at most, and ends sooner when one side breaks. In each round you choose how to fight, and the sums, your own skill and the dice do the rest. It waits in the list at the right: fight it yourself, or leave it to your captains.",
       "sayIf": [
+        {
+          "if": "waited",
+          "say": "The fleets have lain in sight of each other at {raidersAt} the whole year, {rank}, and nobody has fired. The crews sleep at their guns. It waits in the list at the right: fight it yourself, a card to a round, or leave it to your captains. If the year ends on it again, they will not wait for you."
+        },
         {
           "if": "raiders !battle",
           "say": "{raiders} are still at {raidersAt}, and {fleet} is not with them yet. Pick the fleet, click {raidersAt} and press Send if you have not. If it is under way already, end the year and it arrives. I would rather you met them late than not at all."
@@ -619,6 +623,10 @@
       ],
       "do": "Fight the battle at {raidersAt}.",
       "doIf": [
+        {
+          "if": "did:battle",
+          "say": "Fight the battle at {raidersAt}."
+        },
         {
           "if": "raiders !battle",
           "say": "Bring {fleet} to {raidersAt}: send it, then end the year."

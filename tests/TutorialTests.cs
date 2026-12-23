@@ -500,9 +500,38 @@ public class TutorialTests
         var battle = w.Joined.Single(b => b.HandOf == p.HouseId);
         var q = tc.Questions.Single(b => b.Question?.Kind == Questions.Battle).Question!;
         Assert.Contains("Greywater Raiders'", q.Body); Assert.DoesNotContain("Lawless", q.Body + q.Facts); Assert.Contains("Leave it to the captains", q.Answers[0].Label);
+        Assert.Contains(Alerts.For(w, Content, CourtProjection.Build(tc, Content), tc.Progression), x => x.Text.Contains("your fleet and the Greywater Raiders' are joined"));
         Assert.True(Run(tc, new LeaveToAdmiralCommand(p.Id, battle.Id, tc.Fleets)));
         var rec = w.Battles.Last(); Assert.Equal("The Greywater Raiders", rec.NameOf(w, PirateSystem.HouseId));
         Assert.Contains(w.History, h => h.Text.Contains("defeated the Greywater Raiders")); Assert.DoesNotContain(w.History, h => h.Text.Contains("Lawless"));
+    }
+
+    [Fact]
+    public void ABattleLeftAYear_IsSpokenOf_AndWhatIsTickedOffIsTheBattle()
+    {
+        var (w, tc) = Begin(); var p = w.Protagonist!; NextYear(tc); NextYear(tc);
+        Assert.Contains("The Greywater Raiders have 1 hull there", FleetSystem.Say(tc.Fleets.OddsAt(w, p.HouseId, new[] { LionsFleet(w) }, Cat.RaidersAt)!));
+        Assert.True(Run(tc, new MoveFleetCommand(p.Id, LionsFleet(w).Id, Cat.RaidersAt, Content.Fleets))); NextYear(tc);
+        var fight = Cat.Steps.Single(s => s.Id == "fight");
+        Assert.False(TutorialSystem.Holds(w, "waited")); Assert.Null(TutorialSystem.Line(w, fight.SayIf)); NextYear(tc);   // not a shot fired
+        Assert.True(TutorialSystem.Holds(w, "waited")); Assert.Contains("the whole year", TutorialSystem.Line(w, fight.SayIf));
+        var battle = w.Joined.Single(b => b.HandOf == p.HouseId); Assert.True(Run(tc, new PlayTacticCommand(p.Id, battle.Id, "withdraw", tc.Fleets)));
+        Assert.True(TutorialSystem.Holds(w, "raiders !battle did:battle")); Assert.StartsWith("Fight the battle", TutorialSystem.Line(w, fight.DoIf));   // not "send the fleet", which was done
+    }
+
+    [Theory]
+    [InlineData(true)]    // joined, and left two years running
+    [InlineData(false)]   // the Options leave the player's battles to the captains
+    public void ABattleTheCaptainsWinAsTheYearTurns_StillBringsTheBox(bool byHand)
+    {
+        var (w, tc) = Begin(); var p = w.Protagonist!; tc.Fleets.HandBattles = byHand; NextYear(tc); NextYear(tc);
+        Assert.True(Run(tc, new MoveFleetCommand(p.Id, LionsFleet(w).Id, Cat.RaidersAt, Content.Fleets)));
+        for (int i = 0; i < 4 && w.Fleets.ContainsKey(TutorialSystem.RaidersId); i++) NextYear(tc);
+        Assert.False(w.Fleets.ContainsKey(TutorialSystem.RaidersId)); Assert.True(TutorialSystem.Won(w)); Assert.DoesNotContain("fought", w.Tutorial!.Did);
+        Assert.Contains(tc.Briefing, b => b.Fired?.Def.Id == "tutorial_captains_box"); Assert.Equal(w.Turn, w.Tutorial.Drawn["tutorial_captains_box"]);
+        var fight = Cat.Steps.Single(s => s.Id == "fight"); Assert.True(TutorialSystem.Holds(w, fight.Needs)); Assert.True(TutorialSystem.IsDone(w, fight));
+        Assert.StartsWith("Won. You let the captains", TutorialSystem.Line(w, fight.After));
+        NextYear(tc); Assert.True(w.Tutorial.Drawn.ContainsKey("tutorial_the_hand")); Assert.DoesNotContain(tc.Briefing, b => b.Fired?.Def.Id == "tutorial_captains_box");   // once, and the story goes on
     }
 
     [Fact]

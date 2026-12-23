@@ -1372,7 +1372,7 @@ public sealed partial class FleetSystem
                     if (HandBattles && player != null && bt.Involves(player))
                     {
                         bt.HandOf = player; w.Joined.Add(bt);   // the player fights it, in the battle window, this year
-                        MapMarks.Add(w, MapMarks.Battle, systemId, MapMarks.HalfOf(bt.Month), a, b, $"Battle joined at {bt.Place}: {w.House(a)?.Name ?? a} and {w.House(b)?.Name ?? b}");
+                        MapMarks.Add(w, MapMarks.Battle, systemId, MapMarks.HalfOf(bt.Month), a, b, $"Battle joined at {bt.Place}: {NameOf(w, bt.Side(a))} and {Counted.Mid(NameOf(w, bt.Side(b)))}");
                         continue;
                     }
                     while (!bt.Over) AutoRound(w, bt);
@@ -1518,10 +1518,10 @@ public sealed partial class FleetSystem
         string main = there.GroupBy(f => f.OwnerId).OrderByDescending(g => g.Key == owner).ThenByDescending(g => g.Sum(f => f.Strength)).ThenBy(g => g.Key, StringComparer.Ordinal).First().Key;
         int tm = LeadTactics(w, mine), tt = LeadTactics(w, there.Where(f => f.OwnerId == main));
         return new Odds(ChanceWith(pm, tm, pt, tt), mine.Sum(f => f.Strength), there.Sum(f => f.Strength),
-            string.Join(" and ", there.Select(f => w.House(f.OwnerId)?.Name ?? f.OwnerId).Distinct()), ground, (int)Math.Round(100 * bonus), sighted, year);
+            string.Join(" and ", there.Select((f, i) => i == 0 ? NameOf(w, f) : Counted.Mid(NameOf(w, f))).Distinct(StringComparer.OrdinalIgnoreCase)), ground, (int)Math.Round(100 * bonus), sighted, year);
     }
     /// <summary>The odds in a sentence, for a screen.</summary>
-    public static string Say(Odds o) => $"{o.Enemies} {(o.TheirHulls == 1 ? "has" : "have")} {Counted.Hulls(o.TheirHulls)} there{(o.Sighted ? "" : $" by the last report (year {o.ReportYear})")}" +
+    public static string Say(Odds o) => $"{o.Enemies} {(o.Enemies.Contains(" and ") || Counted.Was(o.Enemies) == "were" ? "have" : "has")} {Counted.Hulls(o.TheirHulls)} there{(o.Sighted ? "" : $" by the last report (year {o.ReportYear})")}" +
         (o.TheyHoldTheGround ? $", on their own ground (+{o.GroundPercent}% to them)" : "") + $". With {Counted.Hulls(o.MyHulls)} of yours the staff gives you {o.Chance} in 100" +
         (o.Chance >= 65 ? ": the day should be yours." : o.Chance >= 45 ? ": it could go either way." : o.Chance >= 25 ? ": the odds are against you." : ": it would be thrown away.");
 

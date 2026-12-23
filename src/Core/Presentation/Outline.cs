@@ -48,7 +48,7 @@ public static class Outline
         bool inSupply = f.IsAway || w.Galaxy == null || fs.Fed(w, f, f.Moving ? f.DestinationId : f.SystemId);
         bool rLow = !f.LaidUp && f.Readiness < ReadinessLow, sLow = f.Supply < fs.Rules.SupplyLow;
         string tip = $"{f.Name}: {Counted.Hulls(f.Strength)}. {line}."
-            + (enemy != null ? $" {w.House(enemy.OwnerId)?.Name ?? "An enemy"} lies there with {Counted.Hulls(enemy.Strength)}: the battle is fought at the year's end." : "")
+            + (enemy != null ? $" {FleetSystem.NameOf(w, enemy)} {(Counted.Was(FleetSystem.NameOf(w, enemy)) == "were" ? "lie" : "lies")} there with {Counted.Hulls(enemy.Strength)}: the battle is fought at the year's end." : "")
             + (siege != null && w.Holding(siege.HoldingId) is { } sh ? " " + FleetSystem.ClockSays(w, sh, siege, f.OwnerId) : "")
             + (f.LaidUp ? " Laid up, it has no readiness and takes no order to sail." : $" Readiness {f.Readiness} of 100{(rLow ? ": it fights at well under its weight" : "")}.")
             + $" Supply {f.Supply} of 100{(f.IsAway ? "" : inSupply ? (f.Moving ? ", and in supply where it is bound" : ", in supply") : (f.Moving ? ", and out of supply where it is bound" : ", out of supply"))}{(sLow ? $": under {fs.Rules.SupplyLow} it fights at four fifths" : "")}.";

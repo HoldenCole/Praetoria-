@@ -11,6 +11,9 @@
   sound off and on.
 
 ### Changed
+- **The tutorial, played by those who put the battle off.** The steward notices a battle left a year; the captains winning it as the year
+  turns (or by the Options) still brings the captain's box and the last chapter; after a withdrawal it is the battle that is ticked off; and
+  the raiders go by their own name on the map, in the alerts and in the odds, not as "The Lawless".
 - **Battles are fought by ships, not cut-outs** (docs/MILITARY.md, "The battle to look at"). Six modelled warships, one a class, in bare steel
   with their belts and tails in the house's colour, engines alight, hulls that burn when hit and char when they are lost. The shipyard shows the same ships at one scale.
 - **The tutorial was proofread by playing it badly** (docs/TUTORIAL.md, "The proof"). The steward now knows whom you named heir, how you
