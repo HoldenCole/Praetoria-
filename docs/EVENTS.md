@@ -412,6 +412,18 @@ leave, a suit and a charge with their answers, and the alert that opens the char
 command; and six starts played ten years, every
 question plainly worded, not past its deadline, and every open answer a command that can be carried out.
 
+## A plot for each start (2026-12-23)
+
+Three starts tell a story of their own beside whatever the years bring (src/Core/Systems/StartPlot.cs): the Fallen House
+(`fallen_truth.json`, from year 6), the Old Lion (`plot_old_lion.json`, from year 6) and the Circling Heir (`plot_circling_heir.json`, from year 3).
+
+- Every scene is a `"moment": true` report, once a game, gated on the world flag `plot:<start>` and on the steps before it.
+  At most one is dealt in two years, as the year opens, whatever else the year holds.
+- A `sameHouse` condition keeps a relative at your table only while they are of your house. Waits are written with `eventFired` and `years`.
+- The people a plot cannot begin without are spared illness and old age for nine years from its start. A deed or a battle may still
+  take them, so each plot has a scene for the empty place: *The Book He Kept*, *The Empty Place*.
+- It is not a campaign (docs/CAMPAIGNS.md): nothing else in the saga is scripted.
+
 ## No new verbs
 
 None of the four sets added a condition or an effect verb. Everything is said with the verbs already in

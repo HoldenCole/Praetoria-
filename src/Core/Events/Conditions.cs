@@ -220,6 +220,17 @@ public sealed class InLineCondition : ICondition
     }
 }
 
+/// <summary>Are the two of one house now? So that a report about a cousin at your table does not find one who has gone over to another
+/// house. JSON: { "type": "sameHouse", "role": "cousin", "vsRole": "self", "value": true }.</summary>
+public sealed class SameHouseCondition : ICondition
+{
+    public string Role { get; }
+    public string With { get; }
+    public bool Value { get; }
+    public SameHouseCondition(string role, string with, bool value) { Role = role; With = with; Value = value; }
+    public bool Evaluate(EvalContext ctx) => ctx.Actor(Role) is { } a && ctx.Actor(With) is { } b && (a.HouseId == b.HouseId) == Value;
+}
+
 /// <summary>One of the player's house who died and was buried in the last <see cref="Years"/> years (docs/LIFE.md, "A funeral"): the
 /// only way a role binds the dead. The Binder draws such a role from the house's funerals, the most recent first and without the
 /// dice, so a report about a funeral names whom it buries. JSON: { "type": "buried", "role": "dead", "years": 1 }.</summary>

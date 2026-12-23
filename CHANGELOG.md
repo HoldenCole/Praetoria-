@@ -16,6 +16,10 @@
 ### Changed
 - **The Fallen House has a second act** (content/events/fallen_truth.json). From year six, a step every other year: the families of the two
   hundred dead, the clerk who kept the book, two letters, a yard that will not build to an unsigned order, and a name for the new hull.
+- **The Old Lion and the Circling Heir have plots of their own** (docs/EVENTS.md, "A plot for each start"). A second will is found in the mouth of
+  the lion on Aurel's chair, and a cup at Lucia's table was meant for the cousin she fears. Each is told a step every other year, in five or
+  six scenes that follow from what was answered, and each has another end if its people are gone.
+- **Whatever waits on you has an alert.** A slight, a pact, a scheme, a battle and the throne's advice now stand among the badges, and open their report.
 - **What the buyers named as wrong** (docs/PRICE.md): the odds of a fleet under way count the voyage still to come; a world asked for at a
   peace is refused for the enemy's reasons and not your house's; a likely tactic is no longer called "no settled habit"; your own wife is not
   told to go courting; nobody has held a rank longer than their years allow; the Unsigned Ledger knows the house it ruined.

@@ -1,3 +1,4 @@
+using Praetoria.Core.Presentation;
 using Praetoria.Core.Data;
 using Praetoria.Core.Events;
 using Praetoria.Core.State;
@@ -109,5 +110,40 @@ public class BuyerFixesTests
             t.EndTurn();
         }
         Assert.True(idle.Count == 0, string.Join("\n", idle)); Assert.True(fought > 0, "nothing was fought");
+    }
+
+    // Each start's own plot (StartPlot) keeps its appointments and comes to an end, whichever way it is answered.
+    [Theory]
+    [InlineData("the_old_lion", 0, "the_lions_mouth", 22)] [InlineData("the_old_lion", 1, "the_lions_mouth", 22)] [InlineData("the_old_lion", 2, "the_lions_mouth", 22)]
+    [InlineData("the_circling_heir", 0, "the_wrong_cup", 20)] [InlineData("the_circling_heir", 1, "the_wrong_cup", 20)] [InlineData("the_circling_heir", 2, "the_wrong_cup", 20)]
+    public void A_starts_plot_is_told_to_an_end(string start, int pick, string first, int years)
+    {
+        var w = Begin(start); var t = new TurnController(w, Content); var seen = new List<string>(); var ends = new[] { "would_i_have_been_good", "the_brothers_ledger", "who_pours", "an_empty_place" }; int last = 0;
+        for (int y = 0; y < years && !w.IsDynastyDead && !seen.Any(s => ends.Contains(s.Split(' ')[0])); y++)
+        {
+            foreach (var i in t.BeginTurn())
+            {
+                bool plot = i.Fired.Def.Conditions.OfType<WorldFlagCondition>().Any(c => c.Flag == StartPlot.FlagOf(start)); var open = t.Offer(i).Where(x => x.Available).ToList(); if (open.Count == 0) continue;
+                if (plot) { seen.Add(i.Fired.Def.Id + " " + w.Turn); Assert.True(w.Turn > last); last = w.Turn; }
+                t.Resolve(i, open[plot ? Math.Min(pick, open.Count - 1) : 0].Choice.Id);
+            }
+            t.EndTurn();
+        }
+        string all = string.Join(", ", seen) + "; dead: " + string.Join(", ", w.Characters.Values.Where(c => !c.Alive && c.HouseId == w.Protagonist?.HouseId).Select(c => c.Name)) + $"; turn {w.Turn}; kin: " + string.Join(", ", w.Characters.Values.Where(c => c.Flags.Contains("the_lions_brother") || c.Flags.Contains("the_passed_over_cousin")).Select(c => $"{c.Name} of {c.HouseId} {c.Alive} {c.Age}")) + $" head {w.Protagonist?.Name}";
+        Assert.True(seen.Count > 0 && seen[0].StartsWith(first), all); Assert.True(seen.Count >= 4, all); Assert.True(ends.Contains(seen[^1].Split(' ')[0]), all);
+    }
+
+    [Fact]
+    public void Whatever_the_game_waits_on_has_an_alert_that_opens_it()
+    {
+        var w = Begin("the_old_lion"); var t = new TurnController(w, Content); var kinds = new HashSet<string>();
+        for (int y = 0; y < 14 && !w.IsDynastyDead; y++)
+        {
+            t.BeginTurn(); var court = CourtProjection.Build(t, Content); var alerts = Alerts.For(w, Content, court, t.Progression);
+            foreach (var q in court.Briefing.Where(b => !b.Resolved && b.Item.Question != null).Select(b => b.Item.Question!))
+            { kinds.Add(q.Kind); if (q.Kind is Questions.Slight or Questions.Pact or Questions.Scheme or Questions.Battle) Assert.Contains(alerts, a => a.Go == Alerts.Report + q.Key); }
+            t.EndTurn();
+        }
+        Assert.Contains(Questions.Slight, kinds);
     }
 }

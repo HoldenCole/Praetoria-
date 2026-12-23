@@ -1,0 +1,74 @@
+{
+  "texts": [
+    {
+      "id": "the_wrong_cup",
+      "title": "The Wrong Cup",
+      "body": "A page took the cup from beside {castor.name}'s plate, because {castor.he} had not touched it, and drank it off on the kitchen stairs. The boy will live. The physician says that a grown man who drank it slowly over dinner would not have. The whole house knows by breakfast that somebody at your table tried to poison somebody, and has decided that it was {castor.first} trying to poison you. But you were there. You remember who sat where. It was not your cup. It was {castor.hers}, and {castor.he} is the only one who has gone as white as the boy.",
+      "choices": {
+        "say_whose_cup_it_was": "Tell the household whose cup it was, and watch their faces.",
+        "let_them_think_it": "Let them go on thinking it was {castor.first}. It may be useful.",
+        "ask_vera_to_look_into_it": "Ask {vera.name} to find out quietly who poured it."
+      }
+    },
+    {
+      "id": "what_oren_carried",
+      "title": "What Oren Carried",
+      "body": "{oren.name} has stood at your door for years and has never once asked to come in. He asks now. He was twelve, he says, the night your father died, and he carried the tray up. A cup of warm wine, for the fever. “It smelled the way the page's cup smelled,” he says. “Like pears. I've not been able to eat a pear since.” He is standing very straight. “I didn't know what it was. I know now.” You ask who gave him the tray. He looks at the floor for so long that you have your answer before he says {vera.name}'s name.",
+      "choices": {
+        "ask_her_yourself": "Go to {vera.first} now, alone, and ask.",
+        "have_him_swear_it": "Have {oren.first} swear to it before an advocate, and seal the paper.",
+        "tell_him_he_was_twelve": "Tell him he was twelve, and that it was never his to carry."
+      }
+    },
+    {
+      "id": "veras_account",
+      "title": "Vera's Account",
+      "body": "{vera.name} does not deny it. She finishes the column she is adding. “Your father had sold Highmarch,” she says. “To Rowena Thalen, for his debts. He had sold you with it. You were fourteen, and you were to go to her house in the spring. He told me as if it were good news.” She blots the page. “I gave him something to make him sleep, so that I could think. I knew about his heart. I have had years to decide whether I meant it. Then Castor found the physician's bill.” She holds out the household keys. “Well,” she says. “You had better have these.”",
+      "choices": {
+        "give_her_back_the_keys": "Close her fingers over the keys, and never speak of it again.",
+        "take_the_keys": "Take the keys. She may keep her rooms, and nothing else.",
+        "tell_the_household": "Tell the household the truth, both halves of it."
+      }
+    },
+    {
+      "id": "castors_price",
+      "title": "What Castor Found",
+      "body": "{castor.name} lays a physician's bill on your desk, yellow at the folds, and keeps one finger on it. “I found this when I was looking for something else to ruin you with,” {castor.he} says, quite pleasantly. “Then somebody tried to kill me over it, and I thought I had better read it properly.” He has read it properly. He could take it to the praetors, or to Rowena Thalen, who would pay. “But you saw whose cup it was,” {castor.he} says. “You were the only one at that table who looked at me and not at your own wine. I should like to know why.”",
+      "choices": {
+        "because_youre_family": "“Because you're the only cousin I have. Sit down.”",
+        "buy_the_bill": "Offer him a fair price for the bill (800 credits).",
+        "tell_him_to_take_it": "Tell {castor.him} to take it to the praetors. You will go too."
+      }
+    },
+    {
+      "id": "the_bill_of_sale",
+      "title": "Sold, With the House",
+      "body": "{rowena.name} has come to Highmarch in person and has brought her own chair. She has a deed with your father's name on it. It sells her this city against his debts, and it promises her his daughter, and she paid him a third of the price the week before he died. “I have been patient,” she says. “I was sorry for you. Then I waited to see whether you would fail. I am tired of waiting, and you have not.” She smooths the paper flat with one glove. “I'll take the city or the money. I never did want the girl.”",
+      "choices": {
+        "pay_back_the_third": "Pay back the third, to the credit, and see {rowena.him} to the door (1,500 credits).",
+        "read_it_to_the_market": "Go down and read it aloud in the market, every word.",
+        "ask_who_signed_for_you": "Ask her which living hand signed for you."
+      }
+    },
+    {
+      "id": "who_pours",
+      "title": "Who Pours",
+      "body": "It is the same table, and nobody has said so. {castor.name} is on your left, {vera.name} is across from you with her hands in her lap, and {oren.name} has been made to sit down for once and is hating it. The page who drank the cup is a tall young man now, and is standing by the sideboard with the jug. He is waiting to be told. The talk goes on around it, about grain and the weather on the lanes, and stops a little at a time, from the far end, until the whole room is listening to you not saying who should pour the wine.",
+      "choices": {
+        "vera_pours": "Send the jug across the table to {vera.first}.",
+        "castor_pours": "Hand it to {castor.first}, who has waited longest to be trusted.",
+        "pour_it_yourself": "Get up and pour for all of them yourself."
+      }
+    },
+    {
+      "id": "an_empty_place",
+      "title": "The Empty Place",
+      "body": "The steward has laid for the old number again, out of habit, and has only seen it now that everyone is sitting down. There is an empty place at the table, with a cup beside it, and the page who once drank the wrong wine is standing behind the chair with the jug and does not know what to do. He is a tall young man these days. The talk stops a little at a time. Everyone here knows what was drunk in this room, and what was sold in it, and who used to sit there. They are all waiting to see what you do about the cup.",
+      "choices": {
+        "fill_it_anyway": "Have the cup filled, and drink to whoever is not there.",
+        "give_the_page_the_chair": "Tell the page to sit down in it. He has earned it.",
+        "take_the_chair_away": "Have the place cleared, and go on with dinner."
+      }
+    }
+  ]
+}

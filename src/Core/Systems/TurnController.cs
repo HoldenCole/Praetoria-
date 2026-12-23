@@ -339,9 +339,9 @@ public sealed class TurnController
                 FallenHouse.Open(World);
                 if (Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { FallenHouse.OpeningFlag }, _briefing.Select(b => b.Fired.Def.Id)) is { } how) { _briefing.Add(new BriefingItem(how)); told = 1; }
             }
-            // and the second act of that fall, a step every other year (content/events/fallen_truth.json)
-            if (FallenHouse.ActDue(World) && Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { FallenHouse.ActFlag }, _briefing.Select(b => b.Fired.Def.Id)) is { } act)
-            { _briefing.Add(new BriefingItem(act)); FallenHouse.Acted(World); World.WorldCounters[Director.LullCounter] = 0; }
+            // the start's own plot, a step every other year whatever else the year holds (StartPlot; docs/EVENTS.md, "A plot for each start")
+            if (StartPlot.Due(World) is { } plot && Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { plot }, _briefing.Select(b => b.Fired.Def.Id)) is { } step)
+            { _briefing.Add(new BriefingItem(step)); StartPlot.Dealt(World); World.WorldCounters[Director.LullCounter] = 0; }
             // the Imperial court's report of the year, if it has one, is the year's report (ImperialCourt; round 2, F-01 and F-05)
             if (ImperialCourt.Check(World) is { } court)
             {

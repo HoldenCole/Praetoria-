@@ -1,5 +1,5 @@
 {
-  "//": "THE FALLEN HOUSE, the second act (docs/LORE.md, 'The Fallen House'; the price trend, 2026-12-23: 'then silence in V, VI'). Who knew the hull from Anvil's Rest would break: House Harrow, which kept quiet, and Edric Voss, who was told. From year six, one step a year or two: the families of the dead, the clerk who kept the book, two letters, the yard that will not build to an unsigned order, and a name for the new hull. Every road ends at the hull or at the old rigger's box. FallenHouse.Act deals a step as a moment of the year, so that the plot keeps its appointments. Written by hand.",
+  "//": "THE FALLEN HOUSE, the second act (docs/LORE.md, 'The Fallen House'; the price trend, 2026-12-23: 'then silence in V, VI'). Who knew the hull from Anvil's Rest would break: House Harrow, which kept quiet, and Edric Voss, who was told. From year six, one step a year or two: the families of the dead, the clerk who kept the book, two letters, the yard that will not build to an unsigned order, and a name for the new hull. Every road ends at the hull or at the old rigger's box. StartPlot deals a step as a moment of the year, so that the plot keeps its appointments. Written by hand.",
   "events": [
     {
       "id": "two_hundred_names",
@@ -11,7 +11,7 @@
       "when": [
         {
           "type": "worldFlag",
-          "flag": "fall_second_act",
+          "flag": "plot:the_fallen_house",
           "value": true
         },
         {
@@ -118,7 +118,7 @@
       "when": [
         {
           "type": "worldFlag",
-          "flag": "fall_second_act",
+          "flag": "plot:the_fallen_house",
           "value": true
         },
         {
@@ -238,7 +238,7 @@
       "when": [
         {
           "type": "worldFlag",
-          "flag": "fall_second_act",
+          "flag": "plot:the_fallen_house",
           "value": true
         },
         {
@@ -368,7 +368,7 @@
       "when": [
         {
           "type": "worldFlag",
-          "flag": "fall_second_act",
+          "flag": "plot:the_fallen_house",
           "value": true
         },
         {
@@ -499,7 +499,7 @@
       "when": [
         {
           "type": "worldFlag",
-          "flag": "fall_second_act",
+          "flag": "plot:the_fallen_house",
           "value": true
         },
         {
@@ -610,7 +610,7 @@
       "when": [
         {
           "type": "worldFlag",
-          "flag": "fall_second_act",
+          "flag": "plot:the_fallen_house",
           "value": true
         },
         {
@@ -750,7 +750,7 @@
       "when": [
         {
           "type": "worldFlag",
-          "flag": "fall_second_act",
+          "flag": "plot:the_fallen_house",
           "value": true
         },
         {
@@ -914,7 +914,7 @@
       "when": [
         {
           "type": "worldFlag",
-          "flag": "fall_second_act",
+          "flag": "plot:the_fallen_house",
           "value": true
         },
         {

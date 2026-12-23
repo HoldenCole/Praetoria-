@@ -197,6 +197,9 @@
     },
     {
       "id": "bastien_castellan",
+      "flags": [
+        "the_lions_brother"
+      ],
       "parentage": "Aurel Castellan's younger brother",
       "name": "Bastien Castellan",
       "house": "castellan",
@@ -222,6 +225,9 @@
     },
     {
       "id": "maren_oriel",
+      "flags": [
+        "the_marchs_heir"
+      ],
       "name": "Maren Oriel",
       "house": "oriel",
       "age": 45,

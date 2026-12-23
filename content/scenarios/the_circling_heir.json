@@ -40,6 +40,9 @@
   "characters": [
     {
       "id": "lucia_serval",
+      "flags": [
+        "heir_of_highmarch"
+      ],
       "parentage": "daughter of the late Aurek Serval",
       "name": "Lucia Serval",
       "house": "serval",
@@ -67,6 +70,9 @@
     },
     {
       "id": "serval_castor",
+      "flags": [
+        "the_passed_over_cousin"
+      ],
       "parentage": "Lucia Serval's cousin, son of her late father's brother",
       "name": "Castor Serval",
       "house": "serval",
@@ -91,6 +97,9 @@
     },
     {
       "id": "serval_aunt_vera",
+      "flags": [
+        "the_regent_aunt"
+      ],
       "parentage": "the late Aurek Serval's sister",
       "name": "Vera Serval",
       "house": "serval",
@@ -114,6 +123,9 @@
     },
     {
       "id": "serval_oren",
+      "flags": [
+        "the_sworn_boy"
+      ],
       "parentage": "a steward's son, sworn to the house",
       "name": "Oren",
       "house": "serval",
@@ -160,6 +172,9 @@
     },
     {
       "id": "rowena_thalen",
+      "flags": [
+        "who_wants_highmarch"
+      ],
       "name": "Rowena Thalen",
       "house": "thalen",
       "age": 49,

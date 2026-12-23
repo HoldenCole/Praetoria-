@@ -387,6 +387,7 @@ AND). Comparison `op` ∈ `eq, neq, lt, lte, gt, gte` (symbols `==, !=, <, <=, >
 | `claim` | `role`(default `self`), `title`, `present:bool` | does the house hold a claim to this title? (GDD §13) |
 | `eventFired` | `event`, `value:bool`, `years` (optional) | has an event already fired this run? With `years`, it fired at least that many years ago: a follow-up some years after the card it follows |
 | `inLine` | `role`, `vsRole`(default `self`), `value:bool` | does `role` stand in the line of succession to `vsRole`: of the same house, and not struck from the line unless nobody else is left? (docs/HOUSEHOLD.md, "Struck from the line") |
+| `sameHouse` | `role`, `vsRole`(default `self`), `value`(default true) | are the two of one house now? A cousin who has gone over to another house is not at your table |
 | `buried` | `role`, `years`(default 1) | is `role` one of the player's house who died and was buried in the last `years` years? With `outlived`, the only conditions that bind the dead (see Roles & binding) |
 | `outlived` | `role`, `mark`(default `old_enemy_died`) | is `role` the one whose death is this year's news under the deed `mark` (the player's old enemy for `old_enemy_died`; an old friend for `old_friend_died`; one of the spouse's family for `in_law_died`)? Binds the dead, as `buried` does |
 | `parents` | `role`(default `self`), `op`, `value` | how many of the role's parents are alive (0, 1 or 2), compared: a foundling is one who has lost a parent |
@@ -1021,7 +1022,7 @@ REFUSED    a {role.name} twice in a string · stress (say strain) · county outs
 TRACKS     military | stewardship | law                 (ladders + rung names in /content/careers)
 CLAMPS     disposition −100..100 · stress 0..100 · bondStrength 0..100 · legitimacy ≥0 · Credits may be negative
 FLAGS      background:<id> char flag (set at creation)       regency · dynasty_adopted world flags
-CONDITIONS all any not const worldFlag charFlag relationship bond skill trait rank track era turn age sex counter resource sphere title claim fleetStrength atWar warLead bloc eventFired inLine buried outlived parents
+CONDITIONS all any not const sameHouse worldFlag charFlag relationship bond skill trait rank track era turn age sex counter resource sphere title claim fleetStrength atWar warLead bloc eventFired inLine buried outlived parents
 EVENT KEYS id tier weight repeatable roles when choices ambitions
 FLEETS     incursions · ships_raised · fleets_raised counters · incursion:<house> flags   (system-written, §19)
 WAR        battles · battles_won · battles_lost · conquests · wars_declared counters · battle_fought · conquest_made · holding_lost · at_war:<house> flags · suing_for_peace char flag
