@@ -882,10 +882,21 @@
           "value": true
         },
         {
-          "type": "eventFired",
-          "event": "the_bill_of_sale",
-          "value": true,
-          "years": 4
+          "type": "any",
+          "of": [
+            {
+              "type": "eventFired",
+              "event": "the_bill_of_sale",
+              "value": true,
+              "years": 4
+            },
+            {
+              "type": "eventFired",
+              "event": "veras_account",
+              "value": true,
+              "years": 8
+            }
+          ]
         },
         {
           "type": "eventFired",

@@ -16,6 +16,8 @@
 ### Changed
 - **The Fallen House has a second act** (content/events/fallen_truth.json). From year six, a step every other year: the families of the two
   hundred dead, the clerk who kept the book, two letters, a yard that will not build to an unsigned order, and a name for the new hull.
+- **The year's accounts name every sale**: a venture sold or bought as the year turns, a company wound up and what creditors left over were paid
+  without a word of what they were. A start's plot no longer falls silent when one of its people dies early.
 - **No two sagas open alike** (docs/EVENTS.md). The game remembers the reports of your last three openings and draws others first, and the household's
   old feelings are no longer all aired in the second year.
 - **Courtship and marriage are scenes** (docs/MARRIAGE.md, "Evenings"). Time together, and tending your marriage, open an evening with the

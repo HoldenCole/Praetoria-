@@ -27,7 +27,7 @@ public static class StartPlot
     }
     /// <summary>The people a plot cannot begin without: no illness and no old age takes them until it has had <see cref="SparedFor"/> years to
     /// be told in. A deed, a battle or an assassin still may, and the plot has an end for that (docs/LIFE.md spares the start's head the same way).</summary>
-    private static readonly HashSet<string> People = new(StringComparer.Ordinal) { "the_lions_brother", "the_passed_over_cousin", "the_regent_aunt", "the_sworn_boy" };
+    private static readonly HashSet<string> People = new(StringComparer.Ordinal) { "the_lions_brother", "the_passed_over_cousin", "the_regent_aunt", "the_sworn_boy", "who_wants_highmarch" };
     public const int SparedFor = 9;
     public static bool Spared(World w, Character c) => !w.InAcademy && w.Turn >= 1 && From.TryGetValue(w.Start, out int from) && w.Turn < from + SparedFor && c.Flags.Any(People.Contains);
     public static void Dealt(World w) => w.WorldCounters[DealtKey] = w.Turn;

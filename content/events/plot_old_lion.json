@@ -60,7 +60,7 @@
             },
             {
               "type": "log",
-              "text": "A carver mending the chair of House Castellan found a second will of Teodor's in the lion's mouth. {self.name} took it to {bastien.name} the same night."
+              "text": "A carver mending {self.name}'s chair found a second will of Teodor's in the lion's mouth. {self.first} took it to {bastien.name} the same night."
             }
           ]
         },

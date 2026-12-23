@@ -423,7 +423,10 @@ public sealed partial class CompanySystem
         foreach (var b in VenturesOf(w, co).ToList()) { pot += Math.Max((_ventures.Def(b.Kind)?.Value(b.Level) ?? 0) * Economy.SalvagePct / 100, _economy.VentureWorth(w, b) * VentureSystem.MarketPct / 100); w.Businesses.Remove(b.Id); }
         foreach (var p in w.Projects.Where(p => p.CompanyId == co.Id).ToList()) { pot += (int)(Economy.WorthOf(w, p.Paid) / 2); w.Projects.Remove(p); }
         if (co.Chartered) pot = Math.Max(pot, (int)(Cap(co) * 0.6));
-        if (pot > 0) foreach (var kv in co.Holders.Where(kv => kv.Key != Company.Public).OrderBy(kv => kv.Key, StringComparer.Ordinal)) PayHolder(w, kv.Key, pot * kv.Value / Math.Max(1, co.Shares));
+        if (pot > 0) foreach (var kv in co.Holders.Where(kv => kv.Key != Company.Public).OrderBy(kv => kv.Key, StringComparer.Ordinal)) {
+            int share = pot * kv.Value / Math.Max(1, co.Shares); PayHolder(w, kv.Key, share);
+            if (!IsPerson(kv.Key)) Presentation.TurnStages.Note(w, w.House(kv.Key), $"Your share of {co.Name}, wound up", share);   // named in the year's accounts
+        }
         if (w.Protagonist is { } pc && co.HeldBy(pc.HouseId) > 0) w.WorldFlags.Add(FailedFlag);
         w.Companies.Remove(co);
         w.Log($"{co.Name} was wound up: {why}.{(pot > 0 ? $" Its holders share {Money.Credits(pot)}." : " Its holders got nothing.")}");
@@ -593,7 +596,7 @@ public sealed partial class CompanySystem
             Recontrol(w, co);
             int earnings = Earnings(w, co), earnedWas = co.LastEarnings; co.LastEarnings = earnings;
             // a monopoly's grantee takes its rent off the top
-            if (co.Chartered && co.MonopolyOf.Length > 0 && earnings > 0 && w.House(co.MonopolyOf) is { } grantee) { int rent = earnings * r.MonopolyRentPct / 100; grantee.Treasury.Credits += rent; earnings -= rent; }
+            if (co.Chartered && co.MonopolyOf.Length > 0 && earnings > 0 && w.House(co.MonopolyOf) is { } grantee) { int rent = earnings * r.MonopolyRentPct / 100; grantee.Treasury.Credits += rent; Presentation.TurnStages.Note(w, grantee, $"The rent of a monopoly, from {co.Name}", rent); earnings -= rent; }
             co.Cash += earnings;
             int paidWas = co.LastDividend; int pay = earnings > 0 && co.Cash > 0 ? Math.Min(co.Cash, earnings * co.PayoutPct / 100) : 0;
             co.Cash -= pay; co.LastDividend = pay;   // declared now; paid to whoever holds the shares at the next reckoning of the ledgers

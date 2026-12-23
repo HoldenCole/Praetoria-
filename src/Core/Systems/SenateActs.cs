@@ -162,6 +162,7 @@ public static class SenateActs
         int keep = Math.Min(top.Units, MayKeep(s.All)), sold = top.Units - keep; if (sold <= 0) return false;
         int paid = Math.Max(0, (int)Math.Floor(Math.Min(g.Price, d.Base) * sold + 1e-9)); string label = Resource.Label(d.Id), law = LawName(w, CornerForcedSale);
         house.Treasury.Add(d.Id, -sold); house.Treasury.Credits += paid; g.Stock += sold;
+        Presentation.TurnStages.Note(w, house, $"The {sold} {label} you were made to sell under {law}", paid);
         w.WorldCounters["corners_broken_by_law"] = w.Counter("corners_broken_by_law") + 1;
         w.Log($"Under {law}, {house.Name} was made to sell {sold} of the {top.Units} {label} it held, half or more of all there was in the Reach. The merchants paid {Money.Credits(paid)} for it.");
         if (house.Id == w.Protagonist?.HouseId)

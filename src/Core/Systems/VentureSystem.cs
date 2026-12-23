@@ -233,7 +233,9 @@ public sealed class VentureSystem
     public void Transfer(World w, Business b, House to, int price, string how)
     {
         var from = w.House(b.OwnerId)!;
+        long had = from.Treasury.Total;
         to.Treasury.Credits -= price; from.Treasury.Credits += price; Proceeds(w, b, from, price);
+        Presentation.TurnStages.NoteSince(w, from, $"The {b.Name}, sold to {to.Name}", had); Presentation.TurnStages.Note(w, to, $"The {b.Name}, bought from {from.Name}", -price);   // named in the year's accounts when it falls at the turn
         b.OwnerId = to.Id; b.OfferedUntil = 0; b.HeldById = "";
         foreach (var o in w.Offers.Where(o => o.BusinessId == b.Id).ToList()) w.Offers.Remove(o);
         w.WorldCounters[SoldCounter] = w.Counter(SoldCounter) + 1;
@@ -246,7 +248,8 @@ public sealed class VentureSystem
     {
         var from = w.House(b.OwnerId)!; int price = MarketPrice(w, b);
         if (FirstRefuser(w, b, null, price) is { } holder) { Transfer(w, b, holder, price, "took up its first refusal and bought"); return; }
-        from.Treasury.Credits += price; Proceeds(w, b, from, price); w.Businesses.Remove(b.Id);
+        long had = from.Treasury.Total; from.Treasury.Credits += price; Proceeds(w, b, from, price); w.Businesses.Remove(b.Id);
+        Presentation.TurnStages.NoteSince(w, from, $"The {b.Name}, sold on the open market", had);
         foreach (var o in w.Offers.Where(o => o.BusinessId == b.Id).ToList()) w.Offers.Remove(o);
         w.WorldCounters[SoldCounter] = w.Counter(SoldCounter) + 1;
         w.Log($"{from.Name} sold the {b.Name} on the open market for {Money.Credits(price)}; the caravaneers broke it up.");
@@ -493,7 +496,7 @@ public sealed class VentureSystem
         if (thing == null) return false;
         int price = thing.Value, owed = Math.Min(house.Debt, price), overdrawn = Math.Min(price - owed, Math.Max(0, -house.Treasury.Credits)); var lender = w.House(house.LenderId); var keeper = lender != null && lender.Id != house.Id ? Economy.HeadOf(w, lender) : null;
         bool takes = keeper is { Alive: true } && lender!.Treasury.Credits >= price - owed;
-        house.Debt -= owed; if (house.Debt == 0) house.LenderId = ""; house.Treasury.Credits += price - owed; Bump(w, CreditorsCounter, owed + overdrawn); Bump(w, ThingsForeclosedCounter);
+        house.Debt -= owed; if (house.Debt == 0) house.LenderId = ""; house.Treasury.Credits += price - owed; Presentation.TurnStages.Note(w, house, $"What was over from {thing.Name}, taken for the debt", price - owed); Bump(w, CreditorsCounter, owed + overdrawn); Bump(w, ThingsForeclosedCounter);
         w.WorldCounters[BadNameKey(house.Id)] = w.Turn + BadNameYears; if (house.PledgedId == thing.Id) house.PledgedId = "";
         if (w.Char(thing.HolderId)?.Will is { } will) will.Items.Remove(thing.Id);
         if (takes) { lender!.Treasury.Credits -= price - owed; thing.HolderId = keeper!.Id; thing.OfHouseId = lender.Id; thing.FromHouseId = ""; } else w.Heirlooms.Remove(thing);
@@ -539,7 +542,7 @@ public sealed class VentureSystem
             bool takes = lender != null && lender.Id != house.Id && !w.AtWar(lender.Id, house.Id) && lender.Treasury.Credits >= price - owed
                 && !w.Businesses.Values.Any(o => o.OwnerId == lender.Id && o.Kind == b.Kind && o.SystemId == b.SystemId);
             int overdrawn = Math.Min(price - owed, Math.Max(0, -house.Treasury.Credits));   // what is not owed on the loan goes to whoever else the house owes, and then to the house
-            house.Debt -= owed; if (house.Debt == 0) house.LenderId = ""; house.Treasury.Credits += price - owed; Bump(w, CreditorsCounter, owed + overdrawn); Bump(w, ForeclosedCounter);
+            house.Debt -= owed; if (house.Debt == 0) house.LenderId = ""; house.Treasury.Credits += price - owed; Presentation.TurnStages.Note(w, house, $"What was over from the {b.Name}, taken for the debt", price - owed); Bump(w, CreditorsCounter, owed + overdrawn); Bump(w, ForeclosedCounter);
             w.WorldCounters[BadNameKey(house.Id)] = w.Turn + BadNameYears;
             foreach (var o in w.Offers.Where(o => o.BusinessId == b.Id).ToList()) w.Offers.Remove(o);
             if (takes) { lender!.Treasury.Credits -= price - owed; b.OwnerId = lender.Id; b.OfferedUntil = 0; b.LosingYears = 0; if (lender.Id == mine) w.WorldFlags.Add(BoughtFlag); }
