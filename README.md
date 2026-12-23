@@ -265,7 +265,7 @@ three orders of the Republic (`REPUBLIC`).
 **Verification:** 838 automated tests, including whole-stack soaks that assert end-to-end determinism and a save/load
 round-trip that must reproduce an uninterrupted run; both content validators clean; every start auto-plays sixty turns
 across several seeds with a randomised player. The content counts in the table above are from the first release; the
-current ones (454 events, 11 scenarios, 50 systems) are in `docs/ROADMAP.md`.
+current ones (600 events, 11 scenarios, 134 systems) are in `docs/ROADMAP.md`.
 
 Per-milestone detail, with the acceptance proof for each: [`MILESTONE_1`](docs/MILESTONE_1_NOTES.md)
 (engine) · [`MILESTONE_2`](docs/MILESTONE_2_NOTES.md) (turn loop) · [`MILESTONE_4`](docs/MILESTONE_4_NOTES.md)
@@ -287,7 +287,7 @@ is `docs/GAP_ANALYSIS.md`. In short:
   commerce no contracts.
 - **The economy**: rival houses do not take each other over; some goods are in permanent glut.
 - **The Imperium**: government under a throne is simple next to the Republic.
-- **The world**: all five nations beyond the Reach are on the map (the Vashti Khanates, the Free Cities of Thessar, the Ardent Concord, the Outer Compact, the Hollow Crown), each game's are of different strength, a nation can attack under a great ruler, houses raid them, the Senate votes war and peace and can be defied at a cost that depends on the general's name, and a peace is won outright or negotiated on terms set by the war score (a client state among the kinds); what they hold is not governed once taken, their rulers cannot be dealt with as people, and the map is one screen where a far larger one is wanted; anomalies and archaeology are not built.
+- **The world**: ten nations stand beyond the Reach on the map (the Vashti Khanates, the Free Cities of Thessar, the Ardent Concord, the Outer Compact, the Hollow Crown, and past them the Veyran Regency, the Karsk Directorate, the Tallow Combine, the Orrin Succession and the Selkath Moot), each game's are of different strength, a nation can attack under a great ruler, houses raid them, the Senate votes war and peace and can be defied at a cost that depends on the general's name, and a peace is won outright or negotiated on terms set by the war score (a client state among the kinds); what they hold is not governed once taken, their rulers cannot be dealt with as people, and the map is one screen where a far larger one is wanted; anomalies and archaeology are not built.
 - **Presentation**: the interface is map-first with docked windows and painted portraits, but the windows were converted by rule rather than redesigned one by one, tooltips are the browser's own, and kin do not resemble each other (`docs/GAPS.md`, "The look").
 - **Housekeeping**: browser checks are scripted (`tools/browser`) but no CI runs them; the Godot desktop shell compiles, has never been run, and lags the browser client badly (`docs/QA.md`).
 
