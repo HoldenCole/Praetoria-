@@ -425,7 +425,8 @@ public class TutorialTests
         Assert.Contains("send it, then end the year", Coach(w).Do);
         // and with no box found, the steps about it are passed over without a word
         Assert.True(TutorialSystem.Skip(w, Cat)); Assert.Equal("chronicle", Coach(w).Id);
-        At(w, "houses"); Assert.True(TutorialSystem.Skip(w, Cat)); Assert.Equal("alerts", Coach(w).Id);
+        At(w, "houses"); Assert.True(TutorialSystem.Skip(w, Cat)); Assert.Equal("endyear4b", Coach(w).Id);   // the fourth year is ended all the same
+        NextYear(tc); Assert.Equal("alerts", Coach(w).Id);
     }
 
     [Fact]
@@ -435,5 +436,85 @@ public class TutorialTests
         Assert.True(tc.Resolve(Report(tc, "tutorial_shipwrights_bill"), "pay_in_materials"));
         TutorialSystem.Carry(w.Tutorial, before);
         Assert.DoesNotContain("answer:pay_in_materials", before.Tutorial!.Did);
+    }
+
+    // ---------------- the tutorial's proof (docs/TUTORIAL.md, "The proof"): nothing the steward says is untrue of what was done ----------------
+
+    [Theory]
+    [InlineData("corvin_castellan", "will be civil")]
+    [InlineData("bastien_castellan", "a joke")]
+    [InlineData("ysolde_castellan", "not the name the hall expected")]
+    public void WhoeverIsNamedHeir_TheStewardKnowsWhoTheyAre(string heir, string says)
+    {
+        var (w, tc) = Begin(); NextYear(tc);
+        At(w, "heir"); Assert.Contains("Corvin Castellan", Coach(w).Say);
+        Assert.True(Run(tc, new AmbitionCommand(w.ProtagonistId, AmbitionCommand.NameHeir, heir, tc.Ambitions)));
+        Assert.Contains(says, Coach(w).After);
+        At(w, "dynasty"); Assert.Contains("Your son Corvin", Coach(w).Say); Assert.Contains("Your brother Bastien", Coach(w).Say);
+    }
+
+    [Fact]
+    public void TheCount_IsToldAsThePlayerVoted()
+    {
+        foreach (var (stance, says) in new[] { (1, "Your seats were in that count"), (-1, "carried without us"), (0, "where you were") })
+        {
+            var (w, tc) = Begin(); NextYear(tc); var t = w.Tutorial!;
+            if (stance != 0) Assert.True(Run(tc, new VoteCommand(w.ProtagonistId, t.Motion, stance)));
+            t.Outcome = 1; At(w, "counted"); Assert.Contains(says, Coach(w).Say);
+        }
+    }
+
+    [Fact]
+    public void AMotionCarriedAgainstTheHouse_IsSpokenOf()
+    {
+        var (w, _) = Begin(); At(w, "counted");
+        Assert.True(TutorialSystem.GoOn(w, Cat)); Assert.NotEqual("struck", Coach(w).Id);
+        w.Tutorial!.Struck = "recall"; At(w, "counted"); Assert.True(TutorialSystem.GoOn(w, Cat));
+        Assert.Equal("struck", Coach(w).Id); Assert.Contains("Recall", Coach(w).Say); Assert.Contains("two years", Coach(w).Say);
+        Assert.Equal(2, CaesarSystem.RecallYears);
+    }
+
+    [Fact]
+    public void TheOrdersAreGiven_OnlyWhenTheyAre()
+    {
+        var (w, tc) = Begin(); NextYear(tc); NextYear(tc); var fleet = LionsFleet(w);
+        At(w, "endyear3"); Assert.Contains("no orders", Coach(w).Say);
+        Assert.True(Run(tc, new MoveFleetCommand(w.ProtagonistId, fleet.Id, Cat.RaidersAt, Content.Fleets)));
+        Assert.Contains("The orders are given", Coach(w).Say);
+    }
+
+    [Fact]
+    public void AnAnswerUndone_LeavesTheReportToBeAnswered()
+    {
+        var (w, tc) = Begin(); var before = SaveSystem.Deserialize(tc.SaveMidYear()); At(w, "report");
+        Assert.True(tc.Resolve(Report(tc, "tutorial_shipwrights_bill"), "pay_in_materials"));
+        TutorialSystem.Carry(w.Tutorial, before);
+        Assert.Equal("report", Coach(before).Id); Assert.False(Coach(before).Done);
+    }
+
+    [Fact]
+    public void TheRaiders_FightUnderTheirOwnName_AndTheHeadIsNotTheirOwnAdmiral()
+    {
+        var (w, tc) = Begin(); var p = w.Protagonist!; NextYear(tc); NextYear(tc);
+        Assert.True(Run(tc, new MoveFleetCommand(p.Id, LionsFleet(w).Id, Cat.RaidersAt, Content.Fleets))); NextYear(tc);
+        var battle = w.Joined.Single(b => b.HandOf == p.HouseId);
+        var q = tc.Questions.Single(b => b.Question?.Kind == Questions.Battle).Question!;
+        Assert.Contains("Greywater Raiders'", q.Body); Assert.DoesNotContain("Lawless", q.Body + q.Facts); Assert.Contains("Leave it to the captains", q.Answers[0].Label);
+        Assert.True(Run(tc, new LeaveToAdmiralCommand(p.Id, battle.Id, tc.Fleets)));
+        var rec = w.Battles.Last(); Assert.Equal("The Greywater Raiders", rec.NameOf(w, PirateSystem.HouseId));
+        Assert.Contains(w.History, h => h.Text.Contains("defeated the Greywater Raiders")); Assert.DoesNotContain(w.History, h => h.Text.Contains("Lawless"));
+    }
+
+    [Fact]
+    public void AHeadOfFortySixYears_IsNotTheFirstOfTheLine_AndAFourthGrandchildIsNotTheFirst()
+    {
+        var (w, tc) = Begin(); var p = w.Protagonist!;
+        Assert.True(DynastySystem.OldLine(w)); Assert.Equal(46, DynastySystem.YearsSeated(w, p));
+        for (int y = 0; y < 5; y++)
+        {
+            NextYear(tc);
+            Assert.DoesNotContain(tc.Briefing, b => (Content.Text(b.Fired.Def.Id)?.Title ?? "").Contains("First Grandchild"));
+        }
+        Assert.Contains(ChronicleBook.Chapters(w, Content), c => c.Arc.Contains("fifty"));
     }
 }

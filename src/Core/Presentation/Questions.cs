@@ -94,7 +94,7 @@ public static class Questions
     {
         foreach (var b in w.Joined.Where(b => b.HandOf == house.Id).OrderBy(b => b.Id, StringComparer.Ordinal))
         {
-            var mine = b.Side(house.Id); var theirs = b.Other(house.Id); string foe = w.House(theirs.HouseId)?.Name ?? theirs.HouseId;
+            var mine = b.Side(house.Id); var theirs = b.Other(house.Id); string foe = Systems.FleetSystem.NameOf(w, theirs), who = LeaveTo(w, mine); bool led = Led(w, mine);
             int chance = mine == b.Attacker ? b.Chance : 100 - b.Chance;
             var leave = new LeaveToAdmiralCommand(me.Id, b.Id, tc.Fleets);
             string fought = b.Rounds.Count == 0 ? "" : $" {Cap(Counted.Word(b.Rounds.Count))} of the three rounds {(b.Rounds.Count == 1 ? "is" : "are")} fought.";
@@ -102,37 +102,43 @@ public static class Questions
             {
                 Key = Battle + ":" + b.Id, Kind = Battle, Title = "Battle at " + b.Place, Scene = "battle", Due = w.Turn,
                 Body = BattleSignal(w, me, b, mine, theirs, foe) + fought,
-                Facts = $"Your {Counted.Hulls(mine.Left)} against {Counted.Whose(foe)} {theirs.Left}. Before a shot was fired the staff gave you {chance} in 100.",
-                Lapse = b.Carried ? "It has waited a year already: left unfought again, the admiral fights it as this year ends."
-                    : "Left unfought, it waits through the turn of the year, the fleets holding where they lie; left a second year, the admiral fights it.",
+                Facts = $"Your {Counted.Hulls(mine.Left)} against {Counted.Mid(Counted.Whose(foe))} {theirs.Left}. Before a shot was fired the staff gave you {chance} in 100.",
+                Lapse = b.Carried ? $"It has waited a year already: left unfought again, {who} {(led ? "fights" : "fight")} it as this year ends."
+                    : $"Left unfought, it waits through the turn of the year, the fleets holding where they lie; left a second year, {who} {(led ? "fights" : "fight")} it.",
                 Cast = Roles(("their_admiral", theirs.CommanderId.Length > 0 ? theirs.CommanderId : null), ("our_admiral", mine.CommanderId.Length > 0 ? mine.CommanderId : null)),
                 Go = "battle:" + b.Id, GoSays = "Fight it yourself, in the battle window",
                 Answers = new[]
                 {
-                    new QuestionAnswer("leave", w.Char(mine.CommanderId) is { } ours && ours.Id != me.Id ? $"“Fight it as you see fit, {First(ours)}.” Leave it to the admiral." : "“Fight it as you see fit.” Leave it to the admiral.", leave, leave.Refusal(ctx), Array.Empty<StakeItem>(), "The admiral fights the rounds that are left, at once."),
+                    new QuestionAnswer("leave", w.Char(mine.CommanderId) is { } ours && ours.Id != me.Id ? $"“Fight it as you see fit, {First(ours)}.” Leave it to the admiral." : $"“Fight it as you see fit.” Leave it to {who}.", leave, leave.Refusal(ctx), Array.Empty<StakeItem>(), Cap(who) + (led ? " fights" : " fight") + " the rounds that are left, at once."),
                 },
             });
         }
     }
+
+    /// <summary>Whether somebody other than the head commands the side.</summary>
+    public static bool Led(World w, BattleSide mine) => mine.CaptainName.Length > 0 || w.Char(mine.CommanderId) is { Alive: true } c && c.Id != w.ProtagonistId;
+    /// <summary>Who fights a battle the player will not: the admiral, or, where the head commands the fleet, its captains ("your admiral"
+    /// was the player: the tutorial's proof, finding 4).</summary>
+    public static string LeaveTo(World w, BattleSide mine) => Led(w, mine) ? "the admiral" : "the captains";
 
     /// <summary>A battle joined, as the signal that brings it (the owner's playtest of 2026-12-17: "Fight it yourself ... or leave it to the
     /// admiral", a line that told you what to do): your admiral's words from the flag, who has the enemy's, and how the lines stand.</summary>
     private static string BattleSignal(World w, Character me, JoinedBattle b, BattleSide mine, BattleSide theirs, string foe)
     {
         var ours = w.Char(mine.CommanderId) is { Alive: true } o && o.Id != me.Id ? o : null; var their = w.Char(theirs.CommanderId) is { Alive: true } t ? t : null;
-        string them = their != null ? $"{their.Name} commands them." : "Nobody can make out whose flag they fly.";
+        string them = their != null ? $"{their.Name} commands them." : theirs.HouseId == PirateSystem.HouseId ? "They fly no flag at all." : "Nobody can make out whose flag they fly.";
         bool more = theirs.Left > mine.Left, even = theirs.Left == mine.Left;
         string count = even ? "line for line with ours" : more ? $"{Counted.Word(theirs.Left - mine.Left)} more than we have" : $"{Counted.Word(mine.Left - theirs.Left)} fewer than we have";
         uint h = FaceCast.Hash(b.Id + ":signal");
         if (ours == null)
-            return $"Your captains are drawn up at {b.Place}, and {Counted.Whose(foe)} ships are in sight: {Counted.Hulls(theirs.Left)}, {(even ? "line for line with yours" : more ? $"{Counted.Word(theirs.Left - mine.Left)} more than yours" : $"{Counted.Word(mine.Left - theirs.Left)} fewer than yours")}. {them} Every bridge in the line is waiting on your word.";
+            return $"Your captains are drawn up at {b.Place}, and {Counted.Mid(Counted.Whose(foe))} ships are in sight: {Counted.Hulls(theirs.Left)}, {(even ? "line for line with yours" : more ? $"{Counted.Word(theirs.Left - mine.Left)} more than yours" : $"{Counted.Word(mine.Left - theirs.Left)} fewer than yours")}. {them} Every bridge in the line is waiting on your word.";
         string said = (h % 3) switch
         {
             0 => $"“Enemy in sight. {Cap(Counted.Hulls(theirs.Left))}, {count}. I can engage at your word, or on my own judgement.”",
             1 => $"“They have come out to fight. {Cap(Counted.Hulls(theirs.Left))}, {count}. Say how you want it done, and it will be.”",
             _ => $"“We have them in sight, and they have us. {Cap(Counted.Hulls(theirs.Left))}, {count}. Your orders.”",
         };
-        return $"A runner brings {Counted.Whose(ours.Name)} signal from {b.Place}, where your fleet and {Counted.Whose(foe)} are joined. {said} {them}";
+        return $"A runner brings {Counted.Whose(ours.Name)} signal from {b.Place}, where your fleet and {Counted.Mid(Counted.Whose(foe))} are joined. {said} {them}";
     }
 
     // ---------------- another house has crossed the line: declare, or stand aside ----------------

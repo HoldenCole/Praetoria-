@@ -487,7 +487,7 @@ def validate_start_ages(sc):
 # the coach knows in its words; no en dash either (the em dash is read for every file above).
 TUTORIAL_ACTS={"vote","fleet","buy","venture","build","law","battle","whip","heir","save","report","post","dealing","defended"}
 TUTORIAL_PLACES={"map","fleet","odds","brief","character","dynasty","house","planets","military","exchange","senate","laws","houses","chronicle","office","key"}
-TUTORIAL_TOKENS={"house","rank","first","seat","seatAt","seatAtId","fleet","fleetAt","fleetAtId","fleetId","raiders","raidersAt","raidersAtId","heir","heirFirst","heir.he","heir.him","heir.his","motion","motionBy","motionId","mentor","year","gate","gateId","gateBy","rival","rivalFirst","rivalHouse","kin","kinFirst","threat","threatId","threatBy"}
+TUTORIAL_TOKENS={"house","rank","first","seat","seatAt","seatAtId","fleet","fleetAt","fleetAtId","fleetId","raiders","raidersAt","raidersAtId","heir","heirFirst","heir.he","heir.him","heir.his","motion","motionBy","motionId","mentor","year","gate","gateId","gateBy","rival","rivalFirst","rivalHouse","kin","kinFirst","threat","threatId","threatBy","lawHeir","lawHeirFirst","lawHeir.him","struck","years","Years"}
 def validate_tutorial(ev,sc):
     if BUNDLE: return
     p="content/tutorial/tutorial.json"

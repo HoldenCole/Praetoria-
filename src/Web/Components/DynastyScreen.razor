@@ -71,7 +71,7 @@
    heir's and your own names in brass) on brass lines: a row a generation, children under their parents, the wed joined by a double
    line. Whoever is picked on it is shown under it with what can be done about them, then the line of succession as rows. *@
 <div class="dyn-win" style="--accent:@house.AccentColor" data-dynasty="@_tab">
-    <WindowHeader Scene="family" HouseId="@house.Id" Accent="@house.AccentColor" Kicker="@($"Dynasty · {Ordinal(generation)} generation")" Title="@($"The {(house.Name.StartsWith("House ") ? house.Name[6..] : house.Name)} line")" Figures="figures" Class="dyn-head">
+    <WindowHeader Scene="family" HouseId="@house.Id" Accent="@house.AccentColor" Kicker="@(DynastySystem.YearsSeated(w, w.Protagonist) is { } held ? $"Dynasty · your {Counted.Nth(held)} year in the seat" : DynastySystem.OldLine(w) ? "Dynasty" : $"Dynasty · {Ordinal(generation)} generation")" Title="@($"The {(house.Name.StartsWith("House ") ? house.Name[6..] : house.Name)} line")" Figures="figures" Class="dyn-head">
         <Facts>
             @for (int i = 0; i < facts.Count; i++)
             {

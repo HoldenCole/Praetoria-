@@ -33,7 +33,13 @@ public sealed record TutorialReport(string Event, string On, string Flag, IReadO
 
 /// <summary>The one who speaks the tutorial: an old servant of the house, drawn as a portrait and named on the coach. Not a person of the
 /// world: nothing in the rules knows them.</summary>
-public sealed record TutorialMentor(string Name, string Title, string Sex, int Age, string Career, string Sign);
+public sealed record TutorialMentor(string Name, string Title, string Sex, int Age, string Career, string Sign)
+{
+    /// <summary>The ancestry he is painted from and which of its faces is his ("" and -1: as the house's own): a face of his own, so he
+    /// is not taken for the head he stands beside.</summary>
+    public string Ancestry { get; init; } = "";
+    public int Face { get; init; } = -1;
+}
 
 /// <summary>The card the tutorial ends on: what to aim for, now the player knows enough to play.</summary>
 public sealed record TutorialSummary(string Title, string Say, IReadOnlyList<string> Aims, string Sign)
@@ -95,7 +101,7 @@ public sealed class TutorialCatalog
             : new List<TutorialLine>();
         var mentor = root.TryGetProperty("mentor", out var m) && m.ValueKind == JsonValueKind.Object
             ? new TutorialMentor(ConditionParser.OptStr(m, "name", ""), ConditionParser.OptStr(m, "title", ""), ConditionParser.OptStr(m, "sex", "male"),
-                ConditionParser.Int(m, "age", 60), ConditionParser.OptStr(m, "career", ""), ConditionParser.OptStr(m, "sign", ""))
+                ConditionParser.Int(m, "age", 60), ConditionParser.OptStr(m, "career", ""), ConditionParser.OptStr(m, "sign", "")) { Ancestry = ConditionParser.OptStr(m, "ancestry", ""), Face = ConditionParser.Int(m, "face", -1) }
             : new TutorialMentor("", "", "male", 60, "", "");
         var parts = new List<(string, string)>();
         if (root.TryGetProperty("parts", out var ps) && ps.ValueKind == JsonValueKind.Array)

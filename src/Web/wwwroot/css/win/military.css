@@ -691,3 +691,10 @@
 .thr-powers .thr-say { margin: .5333rem var(--g-r) .2667rem var(--g-l); font: 400 .9333rem/1.45 var(--f-ui); color: var(--ink-dim); }
 .thr-link { margin: 0 var(--g-r) .4rem var(--g-l); }
 @media (max-width: 640px) { .thr-powers .thr-row { grid-template-columns: 2rem minmax(0, 1fr); } .thr-powers .thr-act { grid-column: 2; justify-content: flex-start; } .thr-powers .thr-pick { min-width: 0; flex: 1 1 100%; } }
+/* the battle on a short screen (ui-h860: 1280 by 720): both commanders, the field and the cards stand in view together (the tutorial's proof, 14) */
+:where(.ui-h860) .battle-box .box-body { gap: .4rem; padding-top: .5333rem; }
+:where(.ui-h860) .battle-box .bt-field { width: 46%; margin: 0 auto; }
+:where(.ui-h860) .battle-box .bt-side > .portrait { width: 3.2rem !important; height: 3.8667rem !important; }
+:where(.ui-h860) .bt-side > .bt-noface { width: 3.2rem; height: 3.8667rem; }
+:where(.ui-h860) .bt-scene, :where(.ui-h860) .bt-read { margin: 0; line-height: 1.25; }
+:where(.ui-h860) .battle-box .bt-note { font-size: .8rem; line-height: 1.25; }

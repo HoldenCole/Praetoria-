@@ -88,7 +88,7 @@ public static partial class ChronicleBook
         var w = x.W; var head = w.Char(headId);
         var pen = new Pen(w, new[] { headId }.Concat(end != null ? new[] { end.HeirId } : Array.Empty<string>()));
         if (head == null) return "";
-        int years = to - from + 1;
+        int years = from == 1 && DynastySystem.SeatedBefore(head) is { } before ? to - before - 1 : to - from + 1;   // the years before the story are his too
         string epithet = LifeSystem.Epithet(head, w);
         string held = current ? $"{{0}}{(epithet.Length > 0 ? ", called " + epithet + "," : "")} has held the seat {(years <= 1 ? "since this year" : "for " + Counted.Word(years) + " years")}"
             : $"{{0}}{(epithet.Length > 0 ? ", called " + epithet + "," : "")} held the seat {(years <= 1 ? "for a single year" : "for " + Counted.Word(years) + " years")}";

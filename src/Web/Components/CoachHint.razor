@@ -5,9 +5,9 @@
 @if (G.Coach() is { AtEnd: false } m && m.In == In && m.Hint.Length > 0 && !(m.Done && !m.Reading))
 {
     var w = G.World; var head = w?.Protagonist; var house = head != null ? w!.House(head.HouseId) : null;
-    string? blood = w != null && head != null && G.Content != null ? Lineage.Of(w, G.Content.Ancestries, head) : null;
+    string? blood = m.MentorAncestry.Length > 0 ? m.MentorAncestry : w != null && head != null && G.Content != null ? Lineage.Of(w, G.Content.Ancestries, head) : null;
     <aside class="coach-hint" data-coach-hint="@In" aria-label="The tutorial">
-        <Portrait Id="tutorial_mentor" Name="@m.MentorName" Sex="@m.MentorSex" Age="@m.MentorAge" Career="@m.MentorCareer" Ancestry="@blood" Avoid="@head?.Id" Accent="@(house?.AccentColor ?? "#c9a24a")" Size="40" Opens="false" Titled="false" />
+        <Portrait Id="tutorial_mentor" Name="@m.MentorName" Sex="@m.MentorSex" Age="@m.MentorAge" Career="@m.MentorCareer" Ancestry="@blood" Look="@m.MentorLook" Avoid="@head?.Id" Accent="@(house?.AccentColor ?? "#c9a24a")" Size="40" Opens="false" Titled="false" />
         <div class="ch-text"><span class="ch-kick"><span class="ch-step">Part @m.PartAt · step @m.InPart of @m.PartOf · </span>@m.MentorName</span><p>@m.Hint</p></div>
     </aside>
 }

@@ -395,7 +395,7 @@ async function play(browser) {
 
   await said(page, 'fight', /brought a box/);
   // ---- the affair: the box, the chronicle, a friend, and the hand on the list ----
-  await waitStep(page, 'box'); await answer(page, 'box', 'tutorial_captains_box', BOX); await page.waitForTimeout(300); await page.screenshot({ path: `${shots}/tutorial-box-after-${AT}.png` }); await said(page, 'box', /pin drop|courier|desk/);
+  await waitStep(page, 'box'); await answer(page, 'box', 'tutorial_captains_box', BOX); await page.waitForTimeout(300); await page.screenshot({ path: `${shots}/tutorial-box-after-${AT}.png` }); await said(page, 'box', /pin drop|courier|under the plate/);
   await waitStep(page, 'chronicle'); await railTo(page, 'chronicle', 'chronicle');
   await ringed(page, 'chronicle', 'data-tab="house"');
   await page.click('.screen.window [data-tab="house"]'); await page.waitForTimeout(900);
@@ -419,7 +419,7 @@ async function play(browser) {
   await waitStep(page, 'end', 6000);
   const card = await page.evaluate(() => { const e = document.querySelector('[data-coach-end]'); return e ? { aims: e.querySelectorAll('.ce-aims li').length, text: e.innerText, finished: +(e.querySelector('[data-coach-finished]') || {}).dataset?.coachFinished } : null; });
   check(!!card && card.aims >= 3, 'the closing card says what to aim for (' + (card ? card.aims : 0) + ' aims)');
-  check(+await page.evaluate(() => (document.querySelector('[data-coach-story]') || { dataset: {} }).dataset.coachStory) >= (FROM ? 3 : 6), 'the closing card tells the five years back');
+  check(+await page.evaluate(() => (document.querySelector('[data-coach-story]') || { dataset: {} }).dataset.coachStory) >= (FROM ? 3 : 6), 'the closing card tells the years back');
   check(!!card && /know enough to play/i.test(card.text), 'the closing card is "You know enough to play"');
   await shoot(page, 'end', false);
   await page.click('[data-coach-play-on]'); await page.waitForTimeout(800);

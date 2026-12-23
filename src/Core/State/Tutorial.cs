@@ -35,6 +35,8 @@ public sealed class Tutorial
     public Dictionary<string, string> Waiting { get; set; } = new();
     /// <summary>How the tutorial's motion was counted: 1 carried, -1 lost, 0 not yet.</summary>
     public int Outcome { get; set; }
+    /// <summary>The kind of the last motion that carried against the player's house while the tutorial ran ("recall"), or "".</summary>
+    public string Struck { get; set; } = "";
     /// <summary>The house behind the raiders, and the one of the player's house who helped it (docs/TUTORIAL.md, "The affair").</summary>
     public string Rival { get; set; } = "";
     public string Kin { get; set; } = "";

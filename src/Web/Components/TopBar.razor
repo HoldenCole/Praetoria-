@@ -67,7 +67,7 @@
             <span class="lau l"><svg class="icon ico" viewBox="0 0 230 512" aria-hidden="true"><use href="#i-laurels" width="512" height="512" /></svg></span>
             <span class="lau r"><svg class="icon ico" viewBox="0 0 230 512" aria-hidden="true"><use href="#i-laurels" width="512" height="512" /></svg></span>
             <span class="y">Year @Roman(w.Turn)</span>
-            <span class="e">@(w.Era == "imperium" ? "The Imperium" : "The Republic") · @Ordinal(w.Counter("generation") + 1) head</span>
+            <span class="e">@(w.Era == "imperium" ? "The Imperium" : "The Republic")@(DynastySystem.OldLine(w) ? "" : " · " + Ordinal(w.Counter("generation") + 1) + " head")</span>
         </button>
         <button class="ui-round big tb-menu" data-menu title="The game menu: save, the saved sagas, export, options, help and quit (Esc)" aria-label="Menu" aria-expanded="@MenuOpen" @onclick="OnMenu"><Icon Name="cog" Tone="brass" Size="18" /></button>
         <nav class="tb-pop" aria-label="The game menu">

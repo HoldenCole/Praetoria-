@@ -82,18 +82,20 @@ screen, does not scroll, and lies over nothing of the shell.
 
 ## The steps
 
-38, in content (`steps` in `content/tutorial/tutorial.json`). Each has an id, its part, a title, what the steward says (`say`,
+40, in content (`steps` in `content/tutorial/tutorial.json`). Each has an id, its part, a title, what the steward says (`say`,
 75 words at most), the one thing to do (`do`), what finishes it (`done`), where Show me goes (`show`), the ring's path (`ring`), and, for a
 step done in a box, which box (`in`: event, brief, battle) and the steward's word there (`hint`). A step may also have `after` (his word once it is
 done), `sayIf`, `doIf` (other words where a condition holds; the first that holds is used, and `after` takes the same list) and `needs` (a condition without which the step is
-passed over: no motion against the house, no box found).
+passed over: no motion against the house, no box found). The conditions beside the acts: `motion:carried`, `motion:failed`, `struck`
+(a motion carried against the house; `struck:recall` says which), `sent` (a fleet of the house is bound for the raiders or lies by them), `heir:law`
+(the heir is the one the law gives), `heir:kin` (it is the brother), `raiders`, `battle`, `won`, `kin`, `rival:there`.
 
 | Part | Step | Finished by |
 |---|---|---|
 | The first year: taking stock | A word before you begin · The map of the Reach · The road and the gates · The house's money · Rank and Legitimacy · Answer a report · What you can do this year · The ledger · Income against costs · Build on a world · End the year | `next` · `seen:map` · `seen:key` · `next` · `next` · `did:answered:tutorial_shipwrights_bill or report` · `next` · `seen:house:ledger` · `next` · `did:build` · `year:2` |
 | The second year: family and Senate | The year in brief · You · The family · Confirm your heir · Give the work away · The Senate · Reading the count · Declare your vote · Whip a house · A motion against you · End the second year | `seen:brief` · `seen:character` · `seen:dynasty` · `did:heir` · `did:post` · `seen:senate` · `next` · `did:vote` · `did:whip` · `did:defended` · `year:3` |
-| The third year: the raiders | What the Senate did · Two haulers overdue · Your fleet · Read the odds · Send the fleet · A law of your own · The Exchange · End the third year | `next` · `did:answered:tutorial_two_haulers` · `seen:fleet` · `seen:odds` · `did:fleet` · `did:law` · `did:buy` · `year:4` |
-| The fourth year: the battle | Fight the battle · The captain's box · The chronicle · The other houses · End the fourth year | `did:battle` · `did:answered:tutorial_captains_box` · `seen:chronicle:house` · `did:dealing` · `past:tutorial_captains_box` |
+| The third year: the raiders | What the Senate did · And the other motion (only where one carried against the house) · Two haulers overdue · Your fleet · Read the odds · Send the fleet · A law of your own · The Exchange · End the third year | `next` · `next` · `did:answered:tutorial_two_haulers` · `seen:fleet` · `seen:odds` · `did:fleet` · `did:law` · `did:buy` · `year:4` |
+| The fourth year: the battle | Fight the battle · The captain's box · The chronicle · The other houses · End the fourth year (in one of two tellings: the box found, or the raiders still out) | `did:battle` · `did:answered:tutorial_captains_box` · `seen:chronicle:house` · `did:dealing` · `past:tutorial_captains_box` or `year:5` |
 | The fifth year: the reckoning | Whose hand it was · What wants doing · Save the game | `did:answered:tutorial_the_hand` · `next` · `did:save` |
 
 **What finishes a step** (`done`; alternatives joined by `|`): `next` (only read: the coach's Next), `report` (a report answered),
@@ -111,7 +113,7 @@ that belonged to it are passed over (`TutorialSystem.Settle`) and the coach stan
 **Words.** The steward's words carry the names of this saga: `{house}`, `{rank}` (the head's, as the era styles it: Proconsul in the
 Republic, never a noble title), `{first}`, `{seat}` and `{seatAt}` (the seat as the map opens on it, Castellan Keep at Anvil's Rest),
 `{fleet}`, `{fleetAt}`, `{raiders}`, `{raidersAt}`, `{heir}`, `{heirFirst}`, `{heir.he}`, `{heir.him}`, `{heir.his}` (by the heir's sex),
-`{motionBy}`, `{motion}`, `{mentor}`, `{year}`, `{gate}`, `{gateBy}`, `{rival}`, `{rivalFirst}`, `{rivalHouse}`, `{kin}`, `{kinFirst}`, `{threat}`, `{threatBy}`, and the ids `{seatAtId}`, `{fleetId}`, `{fleetAtId}`, `{raidersAtId}`, `{motionId}` for the rings.
+`{motionBy}`, `{motion}`, `{mentor}`, `{year}`, `{gate}`, `{gateBy}`, `{rival}`, `{rivalFirst}`, `{rivalHouse}`, `{kin}`, `{kinFirst}`, `{threat}`, `{threatBy}`, `{lawHeir}`, `{lawHeirFirst}`, `{lawHeir.him}` (whoever the law gives, whatever name the head wrote down), `{struck}`, `{years}`, `{Years}`, and the ids `{seatAtId}`, `{fleetId}`, `{fleetAtId}`, `{raidersAtId}`, `{motionId}` for the rings.
 
 ## The affair
 
@@ -129,6 +131,15 @@ map lesson shows that gate, the second year's motion against the house is Oriel'
 the battle and there is no box: the steps about it are passed over, and the closing card tells it so. The reports are named in the content
 (`setup.reports`: `event`, `on`, `flag`, `versions`) and drawn by the engine when due (`TutorialSystem.Due`). The rival and the brother
 are spared a death of age, as the head is, while the tutorial runs.
+
+## The proof
+
+An agent played it through three times straight and four times carelessly (heir changed, votes against or never cast, the fleet never sent,
+answers undone, the battle withdrawn from or left to others), looking for anything untrue. What came of it, and `tests/TutorialTests.cs` keeps: the
+steward knows who was named heir and how the player voted; he does not say orders are given that are not; he speaks of a motion that carried
+against the house; a fourth year without a battle won is still ended before the closing card, which counts the years there were; the
+raiders fight under their own name; the head who leads the fleet is not spoken of as somebody else's admiral; an answer undone leaves its
+report to be answered; and he has a face of his own (`mentor.ancestry`, `mentor.face`).
 
 ## What the tutorial makes happen
 

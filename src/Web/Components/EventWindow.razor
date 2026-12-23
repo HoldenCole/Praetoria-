@@ -62,7 +62,7 @@
             {
                 @* what came of the answer: the answer given, what it did as chips with the real figures, and what the chronicle wrote *@
                 <div class="ev-mid ev-out" data-outcome="1">
-                    <div class="ev-said" data-answer="1"><Icon Name="check" Tone="good" Size="18" /><span class="k">You answered</span><q>@(b.Answer.Length > 0 ? b.Answer : told!.Chose)</q></div>
+                    <div class="ev-said" data-answer="1"><Icon Name="check" Tone="good" Size="18" /><span class="k">You answered</span>@{ string chose = b.Answer.Length > 0 ? b.Answer : told!.Chose; }<q class="@(chose.Contains('“') ? "bare" : "")">@chose</q></div>
                     <div class="ev-came" data-came="@told!.Items.Count">
                         <div class="qh">What came of it</div>
                         @if (told.Items.Count > 0) { <EffectChips Items="told.Items" Tips="true" Max="14" Class="ev-fx-out" data-outcome-chips="1" /> }
@@ -100,7 +100,7 @@
                 }
             </div>
             }
-            <CoachHint In="@(b.Item.Question?.Kind == Questions.Battle ? "battle" : "event")" />@* a battle waiting on you is the tutorial's battle step, whose word leads to the battle window *@
+            @if (!b.Resolved) { <CoachHint In="@(b.Item.Question?.Kind == Questions.Battle ? "battle" : "event")" /> }@* a battle waiting on you is the tutorial's battle step, whose word leads to the battle window *@
             <div class="win-choices ev-choices">
                 @if (b.Resolved)
                 {
@@ -257,6 +257,7 @@
     {
         int cut = label.IndexOfAny(new[] { '.', ';', ':', '!', '?', ',', '(' });
         string s = (cut > 0 ? label[..cut] : label).Trim();
+        if (s.Contains('“') && !s.Contains('”')) s = s.Replace("“", "");   // a speech cut short loses its opening mark with its closing one
         if (s.Length <= 52) return s;
         int sp = s.LastIndexOf(' ', 48); return (sp > 20 ? s[..sp] : s[..48]).TrimEnd(',', ' ') + "…";
     }

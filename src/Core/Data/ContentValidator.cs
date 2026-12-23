@@ -170,7 +170,7 @@ public static class ContentValidator
     {
         "house", "rank", "first", "seat", "seatAt", "seatAtId", "fleet", "fleetAt", "fleetAtId", "fleetId", "raiders", "raidersAt", "raidersAtId",
         "heir", "heirFirst", "heir.he", "heir.him", "heir.his", "motion", "motionBy", "motionId", "mentor", "year",
-        "gate", "gateId", "gateBy", "rival", "rivalFirst", "rivalHouse", "kin", "kinFirst", "threat", "threatId", "threatBy"
+        "gate", "gateId", "gateBy", "rival", "rivalFirst", "rivalHouse", "kin", "kinFirst", "threat", "threatId", "threatBy", "lawHeir", "lawHeirFirst", "lawHeir.him", "struck", "years", "Years"
     };
     private static readonly Regex CoachTokenRx = new(@"\{([a-zA-Z.]+)\}", RegexOptions.Compiled);
 

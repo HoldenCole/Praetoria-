@@ -80,19 +80,21 @@ public static class TutorialSystem
     /// all hold, "!" before one that must not. "did:x" (an act, "did:vote:for", "did:answer:choice"), "report:event" (drawn, and answered or
     /// still to be answered this year), "drawn:event", "motion" (the tutorial's, still open), "motion:carried", "motion:failed", "threat" (a
     /// motion against the house), "raiders", "battle" (joined, the player's to fight), "won", "rival:there" (the rival's fleet lies by the
-    /// raiders), "kin" (the one of the house who helped is alive and in it), "year:n".</summary>
+    /// raiders), "sent" (a fleet of the house is bound for the raiders, or lies by them), "struck" and "struck:recall" (a motion carried against
+    /// the house), "heir:law" (the heir is the one the law gives), "heir:kin" (it is the one who helped the raiders), "kin" (the one of the house who helped is alive and in it), "year:n".</summary>
     public static bool Holds(World w, string condition)
     {
         if (condition.Length == 0) return true;
         return condition.Split('|', StringSplitOptions.TrimEntries).Any(all => all.Split(' ', StringSplitOptions.RemoveEmptyEntries).All(x => x[0] == '!' ? !One(w, x[1..]) : One(w, x)));
     }
     /// <summary>The words <see cref="Holds(World, string)"/> reads, for the content's check: those that stand alone, and those with a name after a colon.</summary>
-    public static readonly string[] Words = { "motion", "motion:carried", "motion:failed", "threat", "raiders", "battle", "won", "rival:there", "kin" }, Named = { "did:", "report:", "drawn:", "year:" };
+    public static readonly string[] Words = { "motion", "motion:carried", "motion:failed", "threat", "raiders", "battle", "won", "rival:there", "kin", "sent", "struck", "heir:law", "heir:kin" }, Named = { "struck:", "did:", "report:", "drawn:", "year:" };
     private static bool One(World w, string x)
     {
         if (w.Tutorial is not { } t) return false;
         string mine = w.Protagonist?.HouseId ?? ""; var motion = w.Motions.FirstOrDefault(m => m.Id == t.Motion && t.Motion.Length > 0);
         if (x.StartsWith("did:", StringComparison.Ordinal)) return t.Did.Contains(x[4..]);
+        if (x.StartsWith("struck:", StringComparison.Ordinal)) return t.Struck == x[7..];
         if (x.StartsWith("drawn:", StringComparison.Ordinal)) return t.Drawn.ContainsKey(x[6..]);
         if (x.StartsWith("report:", StringComparison.Ordinal)) return t.Drawn.TryGetValue(x[7..], out int at) && (at == w.Turn || t.Did.Contains("answered:" + x[7..]));
         if (x.StartsWith("year:", StringComparison.Ordinal)) return int.TryParse(x[5..], out int y) && w.Turn >= y;
@@ -106,6 +108,10 @@ public static class TutorialSystem
             "battle" => w.Joined.Any(b => b.HandOf == mine),
             "won" => Won(w),
             "rival:there" => HeldRaiders(w) is { } band && w.Fleets.Values.Any(f => f.SystemId == band.SystemId && !f.Moving && f.OwnerId.Length > 0 && f.OwnerId == t.Rival),
+            "struck" => t.Struck.Length > 0,
+            "sent" => HeldRaiders(w) is { } prey && w.Fleets.Values.Any(f => f.OwnerId == mine && f.Strength > 0 && (f.DestinationId == prey.SystemId || f.Waypoints.Contains(prey.SystemId) || (!f.Moving && f.SystemId == prey.SystemId))),
+            "heir:law" => w.Protagonist is { } head && DynastySystem.FindHeir(w, head) is { } next && next.Id == DynastySystem.LawfulHeir(w, head)?.Id,
+            "heir:kin" => w.Protagonist is { } seat && t.Kin.Length > 0 && DynastySystem.FindHeir(w, seat)?.Id == t.Kin,
             "kin" => t.Kin.Length > 0 && w.Char(t.Kin) is { Alive: true } k && k.HouseId == mine,
             _ => false
         };
@@ -202,6 +208,7 @@ public static class TutorialSystem
         if (t.Raiders.Length == 0) t.Raiders = from.Raiders;
         if (t.Motion.Length == 0) t.Motion = from.Motion;
         // an answer taken back is not an answer the mentor may speak of: the report stands to be answered again
+        if (!had.Contains(FirstStepsSystem.Report)) t.Did.Remove(FirstStepsSystem.Report);   // nor is it a report answered: the step stands again
         t.Did.RemoveWhere(d => (d.StartsWith("answered:", StringComparison.Ordinal) || d.StartsWith("answer:", StringComparison.Ordinal)) && !had.Contains(d));
     }
 
@@ -218,6 +225,7 @@ public static class TutorialSystem
         t.Rival = cat.Rival; t.Kin = cat.Kin;
         t.Waiting = cat.Reports.Where(r => r.On == "won" && !t.Drawn.ContainsKey(r.Event)).ToDictionary(r => r.Flag, r => r.Event, StringComparer.Ordinal);
         if (t.Outcome == 0 && t.Motion.Length > 0 && w.Motions.FirstOrDefault(m => m.Id == t.Motion) is { Resolved: true } counted) t.Outcome = counted.Passed ? 1 : -1;
+        if (w.Motions.LastOrDefault(m => m.Resolved && m.Passed && !m.Vetoed && m.Id != t.Motion && m.TargetId.Length > 0 && m.TargetId == w.Protagonist?.HouseId && Systems.SenateSystem.StrikesKinds.Contains(m.Kind)) is { } struck) t.Struck = struck.Kind;
         Cast(w, RivalFlag, w.House(cat.Rival)?.HeadId ?? ""); Cast(w, KinFlag, Holds(w, "kin") ? cat.Kin : "");
         if (t.Raiders.Length == 0 && cat.RaidersAt.Length > 0 && w.Galaxy.System(cat.RaidersAt) is { } at && !w.Fleets.ContainsKey(RaidersId))
         {

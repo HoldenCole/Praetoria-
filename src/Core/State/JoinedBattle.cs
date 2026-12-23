@@ -52,6 +52,8 @@ public sealed class JoinedBattle
 public sealed class BattleSide
 {
     public string HouseId { get; set; } = "";
+    /// <summary>What a side with no house is called: the raiders' own name ("The Greywater Raiders"). "" for a house, and in an old save.</summary>
+    public string Called { get; set; } = "";
     /// <summary>Hulls at the start, and hulls left.</summary>
     public int Hulls { get; set; }
     public int Left { get; set; }

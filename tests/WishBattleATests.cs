@@ -266,7 +266,7 @@ public class WishBattleATests
         Assert.Equal(mine.Id, b.HandOf);
         var q = Assert.Single(tc.Questions, x => x.Question!.Kind == Questions.Battle).Question!;
         Assert.Equal("battle:" + b.Id, q.Go); Assert.Equal("Fight it yourself, in the battle window", q.GoSays);
-        Assert.Equal("Left unfought, it waits through the turn of the year, the fleets holding where they lie; left a second year, the admiral fights it.", q.Lapse);   // round 2, G-03
+        Assert.Equal("Left unfought, it waits through the turn of the year, the fleets holding where they lie; left a second year, the captains fight it.", q.Lapse);   // round 2, G-03
         Assert.IsType<LeaveToAdmiralCommand>(Assert.Single(q.Answers).Command);
         var m = CourtProjection.Build(tc, Content);
         var alerts = Alerts.For(w, Content, m, tc.Progression);

@@ -14,6 +14,11 @@ public sealed class BattleRecord
     public string Place { get; set; } = "";
     public string AttackerId { get; set; } = "";
     public string DefenderId { get; set; } = "";
+    /// <summary>What a side with no house was called, "" for a house (<see cref="BattleSide.Called"/>).</summary>
+    public string AttackerCalled { get; set; } = "";
+    public string DefenderCalled { get; set; } = "";
+    /// <summary>The name a side fought under: the raiders' own, or the house's.</summary>
+    public string NameOf(World w, string id) => (id == AttackerId ? AttackerCalled : id == DefenderId ? DefenderCalled : "") is { Length: > 0 } called ? called : w.House(id)?.Name ?? id;
     /// <summary>Who led each line into the battle ("" for none, or a record kept before this was): a levy's own commander, not the head of
     /// the house it sails for (the playtest of 2026-12, I13: "You commanded your line" of a battle the head was a world away from).</summary>
     public string AttackerCommanderId { get; set; } = "";

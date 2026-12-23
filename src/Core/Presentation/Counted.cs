@@ -35,6 +35,8 @@ public static class Counted
     /// <summary>A name made possessive: "House Oriel's", "House Graves's", but "The Vashti Khanates'" and "The Lawless'" for a name that is a
     /// plural of its own, a "The" before a name ending in s (docs/PERSONA_PLAYTEST.md, round 1, A-09: "The Vashti Khanates's 5").</summary>
     public static string Whose(string name) => name.StartsWith("The ", StringComparison.Ordinal) && name.EndsWith("s", StringComparison.Ordinal) ? name + "'" : name + "'s";
+    /// <summary>"was", or "were" after a name that is a plural of its own: "The Greywater Raiders were destroyed", "The Lion's Fleet was".</summary>
+    public static string Was(string name) => name.StartsWith("The ", StringComparison.Ordinal) && name.EndsWith("s", StringComparison.Ordinal) || name.EndsWith("Raiders", StringComparison.Ordinal) ? "were" : "was";
     /// <summary>A name with its article, "a" or "an" by how it sounds: "an insurance house", "a shipyard", "an heir", "a union" (docs/PERSONA_PLAYTEST.md,
     /// round 1, A-05: "founds a insurance house").</summary>
     public static string A(string noun) => noun.Length == 0 ? noun : (An(noun) ? "an " : "a ") + noun;

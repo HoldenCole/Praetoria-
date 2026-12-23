@@ -133,6 +133,7 @@
 .ev-said .icon { flex: none; align-self: center; }
 .ev-said .k { font: 600 .8rem/1 var(--f-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--brass-ink); }
 .ev-said q { font: italic 400 1.2333rem/1.4 var(--f-prose); color: #f1e8cf; quotes: "\201C" "\201D"; text-wrap: balance; }
+.ev-said q.bare { quotes: "" ""; }   /* an answer with speech in it carries its own marks */
 .ev-came { display: flex; flex-direction: column; align-items: center; gap: .6667rem; }
 .ev-came .qh, .ev-wrote .qh { font: 600 .8rem/1 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--brass-ink); }
 .fx.ev-fx-out { display: flex; flex-wrap: wrap; justify-content: center; gap: .5333rem; max-width: 46rem; }
@@ -218,4 +219,6 @@
   .ev-rule { margin-top: .5333rem; }
   .ev-prose { font-size: 1.1333rem; line-height: 1.45; }
   .ev-choices.win-choices { gap: .3333rem; padding-top: .4rem; } .ev-ch.choice { min-height: 3.0667rem; } .ev-ch .label { font-size: 1.1333rem; line-height: 1.2; }
+  /* the marks of an answer stand on one line where there is room, so a short screen keeps the report's last words (the tutorial's proof, 14) */
+  .ev-ch .fx { max-width: 28rem; }
 }

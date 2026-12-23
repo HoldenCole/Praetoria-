@@ -274,7 +274,7 @@
     private bool Newcomer => !HasAutosave && KeptSaves == 0;
     private RenderFragment Learn(bool lit) => __builder =>
     {
-        <button class="fr-mi learn @(lit ? "lit" : "")" data-title-tutorial="1" title="A first saga with a guide: the steward of an old house takes you through the game on its real screens, one thing at a time, and waits while you do each. About thirty steps; quit or skip whenever you like." @onclick="TutorialAsked">
+        <button class="fr-mi learn @(lit ? "lit" : "")" data-title-tutorial="1" title="A first saga with a guide: the steward of an old house takes you through the game on its real screens, one thing at a time, and waits while you do each. About forty steps; quit or skip whenever you like." @onclick="TutorialAsked">
             <span class="fr-mi-t">Learn to play</span><small>@(lit ? "New here? Start with this: a guided first saga" : "A guided first saga")</small>
         </button>
     };

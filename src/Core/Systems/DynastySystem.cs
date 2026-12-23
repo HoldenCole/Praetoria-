@@ -441,7 +441,13 @@ public sealed class DynastySystem
             BornHouseId = HouseholdSystem.IsFound(lineParent) ? lineParent.BornHouseId : ""   // born into the household, not into the blood
         };
         world.Characters[child.Id] = child; CourtSystem.Born(world, child);
-        if (world.Protagonist is { } grand && new[] { mother, father }.Any(x => x.Id != grand.Id && (x.MotherId == grand.Id || x.FatherId == grand.Id || x.AdoptedById == grand.Id))) child.Flags.Add(GrandchildChar);
+        if (world.Protagonist is { } grand && new[] { mother, father }.Any(x => x.Id != grand.Id && (x.MotherId == grand.Id || x.FatherId == grand.Id || x.AdoptedById == grand.Id)))
+        {
+            // a head with a grandchild already is not told of "Your First Grandchild" at the fourth (the tutorial's proof, finding 3)
+            bool Mine(string id) => world.Char(id) is { } p && (p.MotherId == grand.Id || p.FatherId == grand.Id || p.AdoptedById == grand.Id);
+            if (world.Characters.Values.Any(c => c.Id != child.Id && (Mine(c.MotherId) || Mine(c.FatherId)))) grand.Flags.Add("had_a_grandchild");
+            child.Flags.Add(GrandchildChar);
+        }
         house?.Members.Add(child.Id);
 
         foreach (var parent in new[] { mother.Id, father.Id })
@@ -641,6 +647,16 @@ public sealed class DynastySystem
     public static bool StandsInLine(World world, Character head, Character who) =>
         who.Alive && who.Id != head.Id && who.HouseId == head.HouseId && (!DisownSystem.IsStruck(who) || FindHeir(world, head)?.Id == who.Id);
 
+    /// <summary>The successor the law alone gives, whoever the head has named.</summary>
+    public static Character? LawfulHeir(World world, Character head) => Line(world, head, named: false).FirstOrDefault();
+    /// <summary>The turn the head took the seat, where it was before the story began (0 or less): the scenario's "headSince". Null for one
+    /// who took it in the story, or whose start does not say.</summary>
+    public static int? SeatedBefore(Character? head) => head?.Life?.Deeds.FirstOrDefault(d => d.Kind == "head" && d.Turn < 1)?.Turn;
+    /// <summary>The years the head has held the seat, counting those before the story, or null where those are not known.</summary>
+    public static int? YearsSeated(World world, Character? head) => SeatedBefore(head) is { } since ? world.Turn - since - 1 : null;   // the start is written before the first year opens: forty-six years, in year 1
+    /// <summary>Whether the house's line is older than the saga: its first head here took the seat before it began, so no head of it is
+    /// "the first of your line" (the tutorial's proof, finding 5).</summary>
+    public static bool OldLine(World world) => SeatedBefore(world.Successions.Count > 0 ? world.Char(world.Successions[0].DeceasedId) : world.Protagonist) != null;
     /// <summary>The successor to a head (GDD §14): the first of <see cref="Line"/>.</summary>
     public static Character? FindHeir(World world, Character deceased) => Line(world, deceased).FirstOrDefault();
 
@@ -651,7 +667,8 @@ public sealed class DynastySystem
     /// Last, and only when no one of the blood is left, those who are of the house but not of its blood: someone who married in
     /// (a wife of the start too, <see cref="MarriedInChar"/>), someone taken in, and a head who has already laid the house down.</summary>
     /// <param name="lawAs">Reckon the line as it would stand under another law, to say who the heir would be before the law is changed.</param>
-    public static List<Character> Line(World world, Character deceased, string? lawAs = null)
+    /// <param name="named">Off: the line as the law alone has it, whoever the head has named.</param>
+    public static List<Character> Line(World world, Character deceased, string? lawAs = null, bool named = true)
     {
         var house = world.House(deceased.HouseId); string law = lawAs ?? house?.SuccessionLaw ?? "primogeniture";
         var all = world.Characters.Values.Where(c => c.Alive && c.Id != deceased.Id && c.HouseId == deceased.HouseId).ToList();
@@ -659,7 +676,7 @@ public sealed class DynastySystem
         bool Outside(Character c) => OutsideTheBlood(c, deceased);
         // one struck from the line (docs/HOUSEHOLD.md, "Struck from the line") stands after everyone else, and has the house only when nobody else is left
         var line = Order(all.Where(c => !Outside(c) && !DisownSystem.IsStruck(c))).Concat(Order(all.Where(c => Outside(c) && !DisownSystem.IsStruck(c)))).Concat(Order(all.Where(DisownSystem.IsStruck))).ToList();
-        if (house is { NamedHeirId.Length: > 0 } && world.Char(house.NamedHeirId) is { Alive: true } chosen && chosen.HouseId == deceased.HouseId && chosen.Id != deceased.Id && !DisownSystem.IsStruck(chosen)) { line.Remove(chosen); line.Insert(0, chosen); }
+        if (named && house is { NamedHeirId.Length: > 0 } && world.Char(house.NamedHeirId) is { Alive: true } chosen && chosen.HouseId == deceased.HouseId && chosen.Id != deceased.Id && !DisownSystem.IsStruck(chosen)) { line.Remove(chosen); line.Insert(0, chosen); }
         return line;
     }
     /// <summary>Of the house but not of its blood, for the line: someone who married in, someone taken in, and a head who has laid the house

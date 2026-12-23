@@ -9,7 +9,9 @@
     "sex": "male",
     "age": 74,
     "career": "stewardship",
-    "sign": "Oswin Hesketh, steward of {house}"
+    "sign": "Oswin Hesketh, steward of {house}",
+    "ancestry": "african",
+    "face": 1
   },
   "setup": {
     "raidersAt": "greywater",
@@ -74,7 +76,7 @@
     },
     {
       "id": "reckoning",
-      "name": "The fifth year: the reckoning"
+      "name": "The last part: the reckoning"
     }
   ],
   "steps": [
@@ -137,7 +139,7 @@
       "id": "report",
       "part": "stock",
       "title": "Answer a report",
-      "say": "Each year brings reports: something has happened and wants your answer. I have brought you one myself; it waits in the list at the right. Every answer shows what it costs and what it brings, as small marks under it. Read them before you choose. That is most of the job.",
+      "say": "Each year brings reports: something has happened and wants your answer. I have brought you one myself; it waits in the list at the right. Every answer shows what it costs and what it brings, as small marks beside it. Read them before you choose. That is most of the job.",
       "do": "Open the report and choose an answer.",
       "done": "did:answered:tutorial_shipwrights_bill|report",
       "ring": [
@@ -146,7 +148,7 @@
         "report"
       ],
       "in": "event",
-      "hint": "Under each answer: what it takes, and what it brings. Choose one the house can afford.",
+      "hint": "Beside each answer: what it takes, and what it brings. Choose one the house can afford.",
       "after": [
         {
           "if": "did:answer:pay_the_shipwrights",
@@ -203,7 +205,7 @@
       "id": "build",
       "part": "stock",
       "title": "Build on a world",
-      "say": "Money left in the strongbox earns nothing. A building on one of your worlds pays for itself in a few years: a mine, a yard, a market. The Estate tab lists your worlds and what each can take, with the price beside it. Choose one the house can afford, and keep the year ahead beside your credits out of the red.",
+      "say": "Money left in the strongbox earns nothing. A building on one of your worlds goes on paying long after its price is forgotten: a mine, a yard, a market. The Estate tab lists your worlds and what each can take, with the price beside it. Choose one the house can afford, and mind the red figure beside your credits at the top. Do not make it much redder.",
       "do": "Begin a building on one of your worlds.",
       "done": "did:build",
       "show": "house:estate",
@@ -218,11 +220,17 @@
       "id": "endyear",
       "part": "stock",
       "title": "End the year",
-      "say": "That is the first year's work: a debt settled one way or another, and something building. Press End Year at the bottom right. The houses act, the fleets sail and the year's money is booked, all at once, and then the next year opens.",
+      "say": "That is the first year's work, or as much of it as you cared to do; the rest will keep. Press End Year at the bottom right. The houses act, the fleets sail and the year's money is booked, all at once, and then the next year opens.",
       "do": "Press End Year.",
       "done": "year:2",
       "ring": [
         ".gs-shell .endturn"
+      ],
+      "sayIf": [
+        {
+          "if": "did:build did:answered:tutorial_shipwrights_bill",
+          "say": "That is the first year's work: a debt settled one way or another, and something building. Press End Year at the bottom right. The houses act, the fleets sail and the year's money is booked, all at once, and then the next year opens."
+        }
       ]
     },
     {
@@ -255,7 +263,7 @@
       "id": "dynasty",
       "part": "names",
       "title": "The family",
-      "say": "{house} is a family before it is anything else. Your son {heirFirst} has waited twenty years for your chair and is too well brought up to say so. Your brother {kinFirst} was passed over for it when your father chose you, and says so at most dinners. Dynasty shows all of them: who belongs, who has wed whom, and who comes after you.",
+      "say": "{house} is a family before it is anything else. Your son {lawHeirFirst} has waited twenty years for your chair and is too well brought up to say so. Your brother {kinFirst} was passed over for it when your father chose you, and has never let you forget it. Dynasty shows all of them: who belongs, who has wed whom, and who comes after you.",
       "do": "Open Dynasty.",
       "done": "seen:dynasty",
       "ring": [
@@ -266,7 +274,7 @@
       "id": "heir",
       "part": "names",
       "title": "Confirm your heir",
-      "say": "By law the seat goes to {heir}, but you have never named {heir.him}. Confirm {heir.him} under Ambitions. It costs nothing, and a line that is settled is one the other houses stop plotting over.",
+      "say": "By law the seat goes to {lawHeir}, but you have never named {lawHeir.him}. Confirm {lawHeir.him} under Ambitions. It costs nothing, and a line that is settled is one the other houses stop plotting over.",
       "do": "Open Ambitions and confirm {heirFirst}.",
       "done": "did:heir",
       "show": "dynasty:ambitions",
@@ -275,13 +283,32 @@
         "tab:ambitions",
         ".screen.window [data-lawful-heir]"
       ],
-      "after": "Settled, and written down. {heirFirst} will be civil for a month. Your brother {kinFirst} heard it from the hall and went to bed without his supper. He is sixty-odd and still counts himself second. Keep an eye on him, {first}. I always have."
+      "after": [
+        {
+          "if": "heir:law",
+          "say": "Settled, and written down. {heirFirst} will be civil for a month. Your brother {kinFirst} heard it from the hall and went to bed without his supper. He is sixty-odd and still counts himself second. Keep an eye on him, {first}. I always have."
+        },
+        {
+          "if": "heir:kin",
+          "say": "Settled, and written down. {kinFirst} read it twice, and asked me whether it was a joke. I said I had never known you make one on paper. Your son {lawHeirFirst} has not asked me anything. You had better speak to {lawHeir.him}, {first}, before somebody else does."
+        },
+        {
+          "if": "",
+          "say": "Settled, and written down. {heir}: it is not the name the hall expected, and the hall has talked of nothing else since. {lawHeirFirst} has been very polite to everybody. Your brother {kinFirst} laughed, which I have not heard for a year or two."
+        }
+      ],
+      "sayIf": [
+        {
+          "if": "did:heir",
+          "say": "{heir} is named, and it is written down. The name can be changed in the same place, under Ambitions, for as long as you sit in that chair. I would not change it often. A line the head keeps rewriting is one the other houses learn to read."
+        }
+      ]
     },
     {
       "id": "council",
       "part": "names",
       "title": "Give the work away",
-      "say": "You need not do it all yourself. The council has six posts: a steward for the money, a marshal for the fleet, an envoy for the other houses and three more. Whoever holds one works at it every year, by their own skill, for pay. All six are empty. The figure by each name is how good they are at that work.",
+      "say": "You need not do it all yourself. The council has six posts: a steward to say what is built (I only keep the books), a marshal for the fleet, an envoy for the other houses and three more. Whoever holds one works at it every year, by their own skill, for pay. All six are empty. The figure by each name is how good they are at that work.",
       "do": "Open House, then Council, and appoint someone to a post.",
       "done": "did:post",
       "show": "house:council",
@@ -343,7 +370,7 @@
         },
         {
           "if": "",
-          "say": "Declared. The count has your seats in it now. Other people's can be moved as well, and I will show you how."
+          "say": "You sit this one out, then. That is an answer too, and {motionBy} will read it as one. The count goes on without your seats. Other people's can be moved whether you vote or not, and I will show you how."
         }
       ]
     },
@@ -384,11 +411,17 @@
       "id": "endyear2",
       "part": "names",
       "title": "End the second year",
-      "say": "That is the second year: a line settled, a chair filled, and your name on the Senate's roll. End it, and the motions are counted.",
+      "say": "That is the second year. What you have left undone will still be there; it always is. End it, and the motions before the Senate are counted.",
       "do": "Press End Year.",
       "done": "year:3",
       "ring": [
         ".gs-shell .endturn"
+      ],
+      "sayIf": [
+        {
+          "if": "did:heir did:post did:vote",
+          "say": "That is the second year: a line settled, a chair filled, and your name on the Senate's roll. End it, and the motions are counted."
+        }
       ]
     },
     {
@@ -398,12 +431,36 @@
       "say": "The second year is written down, and the Senate has counted. The year in brief has the figures. A motion settled is settled; there will be others by the summer. There always are.",
       "sayIf": [
         {
+          "if": "motion:carried did:vote:for",
+          "say": "Relief carried. There is money on its way to the lanes, and {motionBy} is telling everyone whose idea it was. Your seats were in that count, and it was a near thing. Carried or lost, every motion is in the Senate's record with the roll of who voted how. I read that roll more often than I read the motions."
+        },
+        {
+          "if": "motion:carried did:vote:against",
+          "say": "Relief carried. It carried without us, and {motionBy} noticed. There is money on its way to the lanes all the same, and we shall have the use of it. Carried or lost, every motion is in the Senate's record with the roll of who voted how. I read that roll more often than I read the motions."
+        },
+        {
           "if": "motion:carried",
-          "say": "Relief carried. There is money on its way to the lanes, and {motionBy} is telling everyone whose idea it was. You turned that count, or helped to. Carried or lost, every motion is in the Senate's record with the roll of who voted how. I read that roll more often than I read the motions."
+          "say": "Relief carried. There is money on its way to the lanes, and {motionBy} is telling everyone whose idea it was. They have also asked me, politely, where you were. Carried or lost, every motion is in the Senate's record with the roll of who voted how. I read that roll more often than I read the motions."
         },
         {
           "if": "motion:failed",
           "say": "Relief was lost. No patrols, then: what is done at {raidersAt} we shall do ourselves. Carried or lost, every motion is in the Senate's record with the roll of who voted how. I read that roll more often than I read the motions. It says who our friends were this year."
+        }
+      ],
+      "do": "Read it, then press Next.",
+      "done": "next",
+      "ring": []
+    },
+    {
+      "id": "struck",
+      "part": "lanes",
+      "needs": "struck",
+      "title": "And the other motion",
+      "say": "{struck} carried as well, and that one was aimed at us. What it costs is in the year in brief. The Senate does not often take a thing back, but it does forget, and a year of good votes is the quickest way to help it.",
+      "sayIf": [
+        {
+          "if": "struck:recall",
+          "say": "The other one carried as well. {struck}: the Senate orders you home from the fleet, and {rival} did not trouble to hide her pleasure. You have two years to obey it. The order is in the list at the right, and you may answer it when you like. I would see to the lanes first. A man your age may be slow about his packing."
         }
       ],
       "do": "Read it, then press Next.",
@@ -436,7 +493,7 @@
         },
         {
           "if": "did:answer:sail_on_time",
-          "say": "The grain sails, and the price is good, and there are two empty tables on the March. I have written it in the book, {rank}, both columns. Let us at least see that there is no third ship."
+          "say": "The grain sails, and the price is good, and there are thirty-one empty places at table on the March. I have written it in the book, {rank}, both columns. Let us at least see that there is no third ship."
         }
       ]
     },
@@ -451,7 +508,8 @@
       "ring": [
         ".gs-shell .dw-close",
         ".galaxy .sys-win .win-close",
-        ".sys-pin[data-sys=\"{fleetAtId}\"]", ".fl-tok[data-fleet=\"{fleetId}\"]",
+        ".sys-pin[data-sys=\"{fleetAtId}\"]",
+        ".fl-tok[data-fleet=\"{fleetId}\"]",
         ".outliner .ol-sec.shut[data-ol=\"fleets\"] button",
         "fleet"
       ],
@@ -467,7 +525,7 @@
       "id": "odds",
       "part": "lanes",
       "title": "Read the odds",
-      "say": "With the fleet picked, click {raidersAt}. The bar that opens gives the way there, how long it takes, and the odds: what the staff gives you, in a hundred. A battle is sums, your admiral's skill and the dice. Good odds are not a sure thing, but they are the way to bet.",
+      "say": "With the fleet picked, click {raidersAt}. The bar that opens gives the way there, how long it takes, and the odds: what the staff gives you, in a hundred. You lead it yourself. A battle is sums, your own skill and the dice. Good odds are not a sure thing, but they are the way to bet.",
       "do": "Click {raidersAt} with the fleet picked. If a panel hides it, close the panel first.",
       "done": "seen:odds",
       "ring": [
@@ -480,7 +538,7 @@
       "id": "send",
       "part": "lanes",
       "title": "Send the fleet",
-      "say": "Send it. An order costs one action from the year's pools. The fleet comes to {raidersAt} as the next year opens, and the battle waits for you there.",
+      "say": "Send it. An order costs one action from the year's pools. The fleet is at {raidersAt} before the year is out, and the battle waits for you there when the next one opens.",
       "do": "Press the Send plate in the fleet's bar.",
       "done": "did:fleet",
       "ring": [
@@ -493,7 +551,7 @@
       "id": "law",
       "part": "lanes",
       "title": "A law of your own",
-      "say": "While they sail. The laws you may set yourself are the dues, the levies, the tariffs and others. The marks on each option show which estates, the great bodies of people, would like it and which would not. No option pleases everyone. A change costs influence and stands for years, so choose who you would rather have cross with you.",
+      "say": "Now for the law. The laws you may set yourself are the dues, the levies, the tariffs and others. The marks on each option show which estates, the great bodies of people, would like it and which would not. Few options please everyone. A change costs influence and stands for years, so choose who you would rather have cross with you.",
       "do": "Open Laws, then Your laws, and change one.",
       "done": "did:law",
       "show": "laws:yours",
@@ -503,7 +561,13 @@
         ".screen.window [data-law] .lw-cell:not(.on) .lw-pl:not([disabled])",
         ".confirm-box [data-confirm=\"yes\"]"
       ],
-      "after": "Enacted. The estates it pleased will be a little easier to govern and the ones it did not will be a little harder, and both will be so next year and the year after. The Estates tab beside it shows each one's mood, and what is feeding it."
+      "after": "Enacted. The estates it pleased will be a little easier to govern and the ones it did not will be a little harder, and both will be so next year and the year after. The Estates tab beside it shows each one's mood, and what is feeding it.",
+      "sayIf": [
+        {
+          "if": "sent",
+          "say": "While they sail. The laws you may set yourself are the dues, the levies, the tariffs and others. The marks on each option show which estates, the great bodies of people, would like it and which would not. Few options please everyone. A change costs influence and stands for years, so choose who you would rather have cross with you."
+        }
+      ]
     },
     {
       "id": "exchange",
@@ -524,11 +588,21 @@
       "id": "endyear3",
       "part": "lanes",
       "title": "End the third year",
-      "say": "The orders are given. End the year, and {fleet} comes to {raidersAt} as the fourth year opens.",
+      "say": "That is the third year's work. End the year, and we shall see what the fourth brings.",
       "do": "Press End Year.",
       "done": "year:4",
       "ring": [
         ".gs-shell .endturn"
+      ],
+      "sayIf": [
+        {
+          "if": "sent",
+          "say": "The orders are given. End the year: {fleet} will be at {raidersAt} before it is out, and the battle waits on you as the fourth year opens."
+        },
+        {
+          "if": "raiders",
+          "say": "The fleet has no orders, {rank}. Send it to {raidersAt} before you end the year, or the raiders have another season of it. It is your fleet, and I only mention it."
+        }
       ]
     },
     {
@@ -536,7 +610,7 @@
       "part": "battle",
       "needs": "raiders|battle",
       "title": "Fight the battle",
-      "say": "The fleets are joined at {raidersAt}. A battle runs to three rounds at most, and ends sooner when one side breaks. In each round you choose how to fight, and the sums, your admiral's skill and the dice do the rest. It waits in the list at the right: fight it yourself, or leave it to the admiral.",
+      "say": "The fleets are joined at {raidersAt}. A battle runs to three rounds at most, and ends sooner when one side breaks. In each round you choose how to fight, and the sums, your own skill and the dice do the rest. It waits in the list at the right: fight it yourself, or leave it to your captains.",
       "sayIf": [
         {
           "if": "raiders !battle",
@@ -560,7 +634,7 @@
         "[data-battle] .bt-hand"
       ],
       "in": "battle",
-      "hint": "Fight it yourself and each round you play one of the cards; each says what it does. Or leave the rest to the admiral. The staff gave their odds before a shot was fired.",
+      "hint": "Fight it yourself, and each round you play one of the cards. Or leave it to your captains.",
       "after": [
         {
           "if": "won did:fought",
@@ -568,11 +642,11 @@
         },
         {
           "if": "won",
-          "say": "Won. You left it to the admiral, and there is no shame in that; it is what admirals are for. A fleet comes out of a battle tired: watch its readiness, and do not send it straight into another. Now, {rank}. They have brought the raiders' captain aboard, and the captain brought a box."
+          "say": "Won. You let the captains fight it their own way, and there is no shame in that; it is what captains are for. A fleet comes out of a battle tired: watch its readiness, and do not send it straight into another. Now, {rank}. They have brought the raiders' captain aboard, and the captain brought a box."
         },
         {
           "if": "",
-          "say": "It did not go as I hoped. Ships can be built again. They are still out there, and you know the way now. We will go on with the house's business, and come back to them when the fleet is fit."
+          "say": "It did not go as I hoped. They are still out there, and you know the way now. We will go on with the house's business, and come back to them when the fleet is fit."
         }
       ]
     },
@@ -602,7 +676,7 @@
         },
         {
           "if": "did:answer:box_in_the_strongroom",
-          "say": "It is behind my own desk, under the plate. Nobody knows we have it but you, me and the captain. A thing like that is worth most the day before it is used. I shall sleep badly, but I generally do."
+          "say": "It is in the strongroom, under the plate. Nobody knows we have it but you, me and the captain. A thing like that is worth most the day before it is used. I shall sleep badly, but I generally do."
         }
       ]
     },
@@ -610,7 +684,7 @@
       "id": "chronicle",
       "part": "battle",
       "title": "The chronicle",
-      "say": "Everything that happens is written in the chronicle. It opens on the book, your house's story a page a year; Your house holds every line written of {house}. It is all there now: the year {raiders} came, what you did about the shipwrights, who was named heir. When something surprises you, look there first.",
+      "say": "Everything that happens is written in the chronicle. It opens on the book, your house's story a page a year; Your house holds every line written of {house}. It is all there now: the year {raiders} came, who was born and who was buried, what the Senate said of us. When something surprises you, look there first.",
       "do": "Open the Chronicle, then its Your house tab.",
       "done": "seen:chronicle:house",
       "show": "chronicle:house",
@@ -623,7 +697,7 @@
       "id": "houses",
       "part": "battle",
       "title": "The other houses",
-      "say": "You have made one enemy plain this year. Better see to your friends. Houses shows every great family, and how its head regards you. Regard is what you have done for them and to them, kept count of. It votes with you, trades with you and lends to you. Do something for one of them. A gift is the simplest.",
+      "say": "We have enemies enough, and I can name them. Better see to your friends. Houses shows every great family, and how its head regards you. Regard is what you have done for them and to them, kept count of. It votes with you, trades with you and lends to you. Do something for one of them. A gift is the simplest.",
       "do": "Open Houses, choose a house, and send its head a gift.",
       "done": "did:dealing",
       "ring": [
@@ -631,7 +705,13 @@
         ".screen.window [data-house-row]:not(.mine)",
         ".screen.window [data-dealing=\"gift\"] .hu-mp-btn"
       ],
-      "after": "Sent, with a line in your own hand, which cost nothing and will be kept longer. Their regard is up; hold the pointer over it and it says every reason why. The next time {rivalHouse} moves something against us, count that house first."
+      "after": "Sent, with a line in your own hand, which cost nothing and will be kept longer. Their regard is up; hold the pointer over it and it says every reason why. The next time {rivalHouse} moves something against us, count that house first.",
+      "sayIf": [
+        {
+          "if": "won did:answer:box_before_the_senate",
+          "say": "You have made one enemy plain this year. Better see to your friends. Houses shows every great family, and how its head regards you. Regard is what you have done for them and to them, kept count of. It votes with you, trades with you and lends to you. Do something for one of them. A gift is the simplest."
+        }
+      ]
     },
     {
       "id": "endyear4",
@@ -641,6 +721,18 @@
       "say": "The lanes are quiet at {raidersAt} for the first time since I began teaching you. I ought to be pleased. But that list in the captain's box has been on my mind: every sailing of your own fleet, to the day. {rival} does not have that. Somebody gave it to her. End the year, and let me look into it.",
       "do": "Press End Year.",
       "done": "past:tutorial_captains_box",
+      "ring": [
+        ".gs-shell .endturn"
+      ]
+    },
+    {
+      "id": "endyear4b",
+      "part": "battle",
+      "needs": "!drawn:tutorial_captains_box",
+      "title": "End the fourth year",
+      "say": "{raiders} are still out there, and so is whoever pays them. I should like to know who that is. When the fleet is ready, send it again: they will not have gone far. For now, end the year. There is one thing more I want to show you, and it can be shown in any weather.",
+      "do": "Press End Year.",
+      "done": "year:5",
       "ring": [
         ".gs-shell .endturn"
       ]
@@ -663,15 +755,15 @@
       "after": [
         {
           "if": "did:answer:hand_read_at_table",
-          "say": "He sat through it with his hands flat on the cloth, and then he went upstairs. Nobody of this house will sell a sailing again. Nobody will speak at dinner for a while, either. You will find it in how he regards you, in Dynasty, for as long as he lives."
+          "say": "He sat through it with his hands flat on the cloth, and then he went upstairs. Nobody of this house will give away a sailing again. Nobody will speak at dinner for a while, either. You will find it in how he regards you, in Dynasty, for as long as he lives."
         },
         {
           "if": "did:answer:hand_given_a_chair",
-          "say": "Sixty years he has waited for somebody to ask him to do something. He was in the counting room before I was, this morning, with his own pen. I do not say it was just. I say it may work, and I have seen justice do worse."
+          "say": "Sixty years he has waited for you to ask him for something. He was in the counting room before I was, this morning, with his own pen. I do not say it was just. I say it may work, and I have seen justice do worse."
         },
         {
           "if": "did:answer:hand_burned",
-          "say": "He watched it burn and said, “Thank you, {first},” and nothing else. I do not think he has used your name in ten years. Now three of us know, and one of us has to carry it. You look tired."
+          "say": "He watched it burn and said, “Thank you, {first},” and nothing else. I do not think he has used your name in ten years. You know, and I know, and {rival} knows, and only he has to carry it. You look tired."
         }
       ]
     },
@@ -702,7 +794,7 @@
   ],
   "summary": {
     "title": "You know enough to play",
-    "say": "Five years, {rank}, and the house is still standing. That is the whole of the trade; the rest is doing it. I will keep the books while you do.",
+    "say": "{Years} years, {rank}, and the house is still standing. That is the whole of the trade; the rest is doing it. I will keep the books while you do.",
     "story": [
       {
         "lines": [
@@ -764,7 +856,7 @@
           },
           {
             "if": "won",
-            "say": "Your admiral broke {raiders} at {raidersAt}."
+            "say": "Your captains broke {raiders} at {raidersAt}."
           },
           {
             "if": "raiders",
@@ -809,7 +901,7 @@
       "Mind the gates. Whoever holds {gate} takes the toll of the Road, and shuts it when they please.",
       "Keep the year's balance above nought. A house in debt loses its friends before its worlds.",
       "Spend the year's pools every year, and in the Senate above all.",
-      "Settle the line: {heirFirst} confirmed, and {heir.his} children married well.",
+      "Settle the line: {heirFirst} ready to follow you, and your grandchildren married well.",
       "Watch {rival}. She is forty-odd, and you are not."
     ],
     "sign": "Oswin Hesketh, steward of {house}"

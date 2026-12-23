@@ -86,7 +86,7 @@
     else if (joined.Count > 0)
     {
         var j0 = joined[0]; var them0 = j0.Other(house.Id);
-        story = $"Battle at {j0.Place}: your fleet and {w.House(them0.HouseId)?.Name ?? them0.HouseId}'s are joined, your {Counted.Hulls(j0.Side(house.Id).Left)} against {them0.Left}. Fight it yourself, or leave it to the admiral; left alone, it is fought as the year ends.";
+        story = $"Battle at {j0.Place}: your fleet and {Counted.Whose(FleetSystem.NameOf(w, them0))} are joined, your {Counted.Hulls(j0.Side(house.Id).Left)} against {them0.Left}. Fight it yourself, or leave it to {Questions.LeaveTo(w, j0.Side(house.Id))}; left alone, it is fought as the year ends.";
         storyTone = "warn";
     }
     else if (firstBattle != null)
@@ -292,10 +292,10 @@
                         <span class="mb-med"><Icon Name="@(res == "withdrew" ? "anticlockwise-rotation" : "crossed-sabres")" Tone="@(bwon ? "brass" : res == "withdrew" ? "ivory" : "ember")" Size="22" /></span>
                         <div class="mb-text">
                             <div class="mb-nm"><b>@(bwon ? "Won" : res == "withdrew" ? "Withdrawn" : "Lost"): the battle of @b.Place</b></div>
-                            <div class="mb-sub">Year @b.Year · against @Nm(foeId) · you were @(att ? "attacking" : "holding") · your chance was @ch in 100 @if (b.ChanceWhy.Length > 0) { <span class="ui-info" title="@b.ChanceWhy" tabindex="0" aria-label="How the staff reckoned it">i</span> }</div>
+                            <div class="mb-sub">Year @b.Year · against @b.NameOf(w, foeId) · you were @(att ? "attacking" : "holding") · your chance was @ch in 100 @if (b.ChanceWhy.Length > 0) { <span class="ui-info" title="@b.ChanceWhy" tabindex="0" aria-label="How the staff reckoned it">i</span> }</div>
                             <div class="mb-sides">
-                                <span><b>@Nm(b.AttackerId)</b> attacking: @Counted.Hulls(b.AttackerHulls), lost @b.LostSays(b.AttackerId), weight @b.AttackerPower.ToString("0.#")</span>
-                                <span><b>@Nm(b.DefenderId)</b> holding: @Counted.Hulls(b.DefenderHulls), lost @b.LostSays(b.DefenderId), weight @b.DefenderPower.ToString("0.#")</span>
+                                <span><b>@b.NameOf(w, b.AttackerId)</b> attacking: @Counted.Hulls(b.AttackerHulls), lost @b.LostSays(b.AttackerId), weight @b.AttackerPower.ToString("0.#")</span>
+                                <span><b>@b.NameOf(w, b.DefenderId)</b> holding: @Counted.Hulls(b.DefenderHulls), lost @b.LostSays(b.DefenderId), weight @b.DefenderPower.ToString("0.#")</span>
                             </div>
                             @if (b.Rounds.Count > 0)
                             {
@@ -341,7 +341,7 @@
         {
             <div data-battles="others">
                 <Section Title="Battles between others" Count="@othersB.Count.ToString()">
-                    @foreach (var b in othersB) { string loser = b.WinnerId == b.AttackerId ? b.DefenderId : b.AttackerId; <div class="mil-line"><span class="yr">Year @b.Year</span><span><b>@b.Place</b>: @(b.DrewOff(loser) ? $"{Nm(loser)} drew off from {Nm(b.WinnerId)} with nothing lost" : $"{Nm(b.WinnerId)} beat {Nm(loser)}"), @b.AttackerHulls against @Counted.Hulls(b.DefenderHulls); @Nm(b.AttackerId) lost @b.LostSays(b.AttackerId), @Nm(b.DefenderId) @b.LostSays(b.DefenderId)</span></div> }
+                    @foreach (var b in othersB) { string loser = b.WinnerId == b.AttackerId ? b.DefenderId : b.AttackerId; <div class="mil-line"><span class="yr">Year @b.Year</span><span><b>@b.Place</b>: @(b.DrewOff(loser) ? $"{b.NameOf(w, loser)} drew off from {b.NameOf(w, b.WinnerId)} with nothing lost" : $"{b.NameOf(w, b.WinnerId)} beat {b.NameOf(w, loser)}"), @b.AttackerHulls against @Counted.Hulls(b.DefenderHulls); @b.NameOf(w, b.AttackerId) lost @b.LostSays(b.AttackerId), @b.NameOf(w, b.DefenderId) @b.LostSays(b.DefenderId)</span></div> }
                 </Section>
             </div>
         }
@@ -656,7 +656,7 @@
         {
             var jt = j.Other(house.Id); string jid = j.Id;
             <WarnStrip Icon="crossed-sabres" Bad="false" Lead="@($"Battle at {j.Place}: joined.")" Class="mil-strip" data-joined="@jid">
-                <ChildContent>@($"Your {Counted.Hulls(j.Side(house.Id).Left)} against {w.House(jt.HouseId)?.Name ?? jt.HouseId}'s {jt.Left}, round {j.Rounds.Count + 1} of {JoinedBattle.RoundCount}.")</ChildContent>
+                <ChildContent>@($"Your {Counted.Hulls(j.Side(house.Id).Left)} against {Counted.Whose(FleetSystem.NameOf(w, jt))} {jt.Left}, round {j.Rounds.Count + 1} of {JoinedBattle.RoundCount}.")</ChildContent>
                 <Action><Plate Label="Fight it" Small="true" Icon="crossed-sabres" Tip="[crossed-sabres] Fight it yourself
 The battle window opens: three rounds, a card each round" OnClick='() => OnGo.InvokeAsync("battle:" + jid)' /></Action>
             </WarnStrip>

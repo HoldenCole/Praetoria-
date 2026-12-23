@@ -81,6 +81,10 @@ public sealed partial class FleetSystem
     }
     private static ulong Hash(string key) { ulong h = 14695981039346656037UL; foreach (var ch in key) h = (h ^ ch) * 1099511628211UL; return h; }
 
+    /// <summary>The name a side fights under: a house's, or the raiders' own ("The Greywater Raiders", not "The Lawless": the tutorial's proof, finding 8).</summary>
+    public static string NameOf(World w, BattleSide s) => s.Called.Length > 0 ? s.Called : w.House(s.HouseId)?.Name ?? s.HouseId;
+    private static string Banded(string name) => name.StartsWith("The ", StringComparison.Ordinal) || !name.EndsWith("s", StringComparison.Ordinal) ? name : "The " + name;
+
     private static List<Fleet> Here(World w, string houseId, string systemId) =>
         w.Fleets.Values.Where(f => f.OwnerId == houseId && !f.Moving && f.SystemId == systemId).OrderBy(f => f.Id, StringComparer.Ordinal).ToList();
 
@@ -110,12 +114,12 @@ public sealed partial class FleetSystem
         bt.Defender = SideOf(w, defender, attacker, systemId, defending: ground);
         var kept = bt.DrawnNotes >= 0 && bt.DrawnNotes <= bt.Notes.Count ? bt.Notes.Skip(bt.DrawnNotes).ToList() : new List<string>();   // what was noted since the lines were last drawn
         bt.Notes.Clear();
-        if (ground) bt.Notes.Add($"{w.House(defender)?.Name ?? defender} fought on {GroundSays(w, systemId, defender)}");
+        if (ground) bt.Notes.Add($"{NameOf(w, bt.Defender)} fought on {GroundSays(w, systemId, defender)}");
         foreach (var side in new[] { bt.Attacker, bt.Defender })
         {
             var here = Here(w, side.HouseId, systemId);
             int ready = here.Count == 0 ? 0 : (int)here.Average(f => f.Readiness);
-            bt.Notes.Add($"{w.House(side.HouseId)?.Name ?? side.HouseId}: " + LedSays(w, here) + $", readiness {ready}"
+            bt.Notes.Add($"{NameOf(w, side)}: " + LedSays(w, here) + $", readiness {ready}"
                 + (here.Any(f => f.Supply < _rules.SupplyLow) ? ", short of supply" : "") + (here.Any(f => f.Loadout == "torpedoes") ? ", torpedoes loaded" : ""));
         }
         // the staff's chance from the weights the rounds strike with, and the admirals' tactics, which every blow counts (the war gamer's W-5,
@@ -195,7 +199,7 @@ public sealed partial class FleetSystem
         foreach (var b in w.Joined.Where(b => b.Rounds.Count == 0 && !w.AtWar(b.Attacker.HouseId, b.Defender.HouseId)).OrderBy(b => b.Id, StringComparer.Ordinal).ToList())
         {
             w.Joined.Remove(b);
-            w.Log($"The battle joined at {b.Place} was not fought: {w.House(b.Attacker.HouseId)?.Name ?? b.Attacker.HouseId} and {w.House(b.Defender.HouseId)?.Name ?? b.Defender.HouseId} were at peace, and the fleets stand down.");
+            w.Log($"The battle joined at {b.Place} was not fought: {NameOf(w, b.Attacker)} and {NameOf(w, b.Defender)} were at peace, and the fleets stand down.");
         }
     }
 
@@ -210,7 +214,7 @@ public sealed partial class FleetSystem
         if (b.Over || !w.Joined.Contains(b)) return said;
         if (b.Rounds.Count == 0 && !w.AtWar(b.Attacker.HouseId, b.Defender.HouseId)) { StandDown(w); return said; }   // the war is over: no battle (B7)
         if ((b.Attacker.Fleets.Count == 0 && b.Attacker.Worth.Count > 0) || (b.Defender.Fleets.Count == 0 && b.Defender.Worth.Count > 0)) return said;   // a save from before: its line is not known by fleet
-        string Nm(string h) => w.House(h)?.Name ?? h;
+        string Nm(string h) => b.Involves(h) ? NameOf(w, b.Side(h)) : w.House(h)?.Name ?? h;
         string when = b.Rounds.Count == 0 ? "before a shot was fired" : $"after round {b.Rounds.Count}";
         var changes = new List<(BattleSide S, List<Fleet> Come, HashSet<string> Gone)>();
         foreach (var s in new[] { b.Attacker, b.Defender })
@@ -328,7 +332,7 @@ public sealed partial class FleetSystem
     public static List<string> ChanceWorking(World w, JoinedBattle b, string viewer)
     {
         var me = b.Side(viewer); var them = b.Other(viewer); bool att = b.Attacker.HouseId == viewer;
-        string foe = w.House(them.HouseId)?.Name ?? them.HouseId;
+        string foe = NameOf(w, them);
         // what the staff reckoned with before a shot was fired: a commander's fall or a late arrival does not rewrite it (round 3, the war gamer's 6)
         var lines = new List<string> { $"Your side brings strength {me.WeightAtOpen():0.0}:" };   // "strength" for what a side brings, "damage" for what it takes (round 2, G-07)
         lines.AddRange(me.Makeup.Select(x => "  " + x));
@@ -361,7 +365,7 @@ public sealed partial class FleetSystem
         var line = LineOf(w, house, systemId, here, defending);
         var s = new BattleSide
         {
-            HouseId = house, Worth = line.Worth, Classes = line.Classes, Names = line.Names, Fleets = line.Fleets, Makeup = line.Makeup, Support = behind, Unled = c == null && hired == null,
+            HouseId = house, Called = house == PirateSystem.HouseId && lead != null ? Banded(lead.Name) : "", Worth = line.Worth, Classes = line.Classes, Names = line.Names, Fleets = line.Fleets, Makeup = line.Makeup, Support = behind, Unled = c == null && hired == null,
             CommanderId = c?.Id ?? "", Tactics = c?.Skill("tactics") ?? hired?.CaptainTactics ?? 0, CaptainName = hired?.CaptainName ?? "", CaptainSex = hired?.CaptainSex ?? "",
             Style = c == null ? "" : c.Flags.Contains(FrontFlag) ? "front" : c.Flags.Contains(FlagFlag) ? "flag" : "",
             Doctrine = lead?.Stance is { Length: > 0 } st && BattleTactics.Known(st) ? st : BattleTactics.Line,
@@ -827,22 +831,24 @@ public sealed partial class FleetSystem
         string systemId = b.SystemId, attacker = b.Attacker.HouseId, defender = b.Defender.HouseId, sys = b.Place;
         string winner = WinnerOf(b); bool attackerWins = winner == attacker; string loser = attackerWins ? defender : attacker;
         var W = b.Side(winner); var L = b.Side(loser);
-        string Nm(string h) => w.House(h)?.Name ?? h;
+        string Mid(string h) => Counted.Mid(Nm(h));
+        string Nm(string h) => b.Involves(h) ? NameOf(w, b.Side(h)) : w.House(h)?.Name ?? h;
         var notes = new List<string>(b.Notes);
         if (b.Carried) notes.Add("The battle waited through the turn of the year, the fleets holding where they lay");
-        if (attackerWins ? b.Chance < 40 : b.Chance > 60) notes.Add($"The weaker side won: at these odds that happens {(attackerWins ? b.Chance : 100 - b.Chance)} times in 100");
+        int upset = attackerWins ? b.Chance : 100 - b.Chance;
+        if (upset < 40 && b.Withdrew.Length == 0) notes.Add($"The weaker side won: at these odds that happens {(upset <= 1 ? "once" : upset == 2 ? "twice" : upset + " times")} in 100");   // one that withdrew was not beaten by the odds
         // where both lines stood to the end, the field went by the exchange: said in figures, so a day lost with as many hulls left is not a puzzle
         string leftBehind = "";
         if (b.Withdrew.Length == 0 && W.Left > 0 && L.Left > 0)
         {
-            notes.Add($"The exchange was {Counted.Whose(Nm(winner))}, and {Nm(loser)} gives way: {Nm(loser)} took {HarmTaken(L):0.0} in damage, {Nm(winner)} {HarmTaken(W):0.0}. The line that takes the more damage gives way, whichever was the stronger");
+            notes.Add($"The exchange was {Counted.Mid(Counted.Whose(Nm(winner)))}, and {Mid(loser)} gave way: {Mid(loser)} took {HarmTaken(L):0.0} in damage, {Mid(winner)} {HarmTaken(W):0.0}. The line that takes the more damage gives way, whichever was the stronger");
             // the hull it gave way with burning cannot get away: a battle that sinks nothing in its rounds still costs the beaten side a hull
             // (round 2, the war gamer's W-30: "three rounds and nothing sunk ... a wasted battle window")
             if (L.Lost < L.Worth.Count && L.Damage >= BurningAt * L.Worth[L.Lost])
             {
                 leftBehind = L.NameAt(L.Lost);
                 L.Left -= 1; L.Abandoned = 1; L.Damage = 0;
-                notes.Add($"{(leftBehind.Length > 0 ? "The " + leftBehind : "A hull")} of {Nm(loser)}, burning, could not get away as the line gave way, and was lost");
+                notes.Add($"{(leftBehind.Length > 0 ? "The " + leftBehind : "A hull")} of {Mid(loser)}, burning, could not get away as the line gave way, and was lost");
             }
         }
         if (b.Withdrew.Length > 0) notes.Add(L.Left > 0 ? $"{Nm(loser)} withdrew after round {b.Rounds.Count}, and kept the {Counted.Hulls(L.Left)} left to it"
@@ -905,7 +911,7 @@ public sealed partial class FleetSystem
 
         int turn = b.HandOf.Length > 0 ? w.Turn + 1 : w.Turn;   // a battle fought by hand in the year is the year's, as one fought as it turned is the year that ended's (BattleRecord.Year)
         double pa = Math.Round(b.Attacker.Weight(), 1), pd = Math.Round(b.Defender.Weight(), 1);
-        var rec = new BattleRecord { Turn = turn, SystemId = systemId, Place = sys, AttackerId = attacker, DefenderId = defender, WinnerId = winner, AttackerHulls = b.Attacker.Hulls, DefenderHulls = b.Defender.Hulls,
+        var rec = new BattleRecord { Turn = turn, SystemId = systemId, Place = sys, AttackerId = attacker, DefenderId = defender, AttackerCalled = b.Attacker.Called, DefenderCalled = b.Defender.Called, WinnerId = winner, AttackerHulls = b.Attacker.Hulls, DefenderHulls = b.Defender.Hulls,
             AttackerLost = b.Attacker.Lost, DefenderLost = b.Defender.Lost, Scattered = scattered, AttackerPower = pa, DefenderPower = pd, Notes = notes,
             Rounds = b.Rounds.ToList(), Withdrew = b.Withdrew, Chance = b.Chance,
             AttackerPrizes = prizesTaken.GetValueOrDefault(attacker), DefenderPrizes = prizesTaken.GetValueOrDefault(defender), Plunder = plunder,
@@ -917,17 +923,17 @@ public sealed partial class FleetSystem
         w.Log(rec.DrewOff(loser)
             // each name once before the count, and no verb after a name that may be plural ("The Vashti Khanates defeats"; round 3)
             // the side that held the field lost nothing either, or says what it lost ("Hulls lost: House Corwin no hull", the Academy playthrough)
-            ? $"Battle of {sys}: {Nm(loser)} drew off from {Nm(winner)} in round {b.Rounds.Count}, {(loser == attacker ? "having attacked" : "having been attacked")}, with nothing lost. "
+            ? $"Battle of {sys}: {Nm(loser)} drew off from {Mid(winner)} in round {b.Rounds.Count}, {(loser == attacker ? "having attacked" : "having been attacked")}, with nothing lost. "
               + (rec.LostBy(winner) == 0 ? "Neither side lost a hull." : $"{Nm(winner)} lost {rec.LostSays(winner)}.")
             // a sentence, not a table ("Hulls lost: House Harrow no hull, House Voss 1 hull", the Fallen House playthrough of 2026-12-17);
             // past tense, so a plural name takes the same verb as a house
-            : $"Battle of {sys}: {Nm(winner)}, {(winner == attacker ? "attacking" : "holding")}, defeated {Nm(loser)}. {LossesSaid(rec, Nm(loser), loser, Nm(winner), winner)}");
+            : $"Battle of {sys}: {Nm(winner)}, {(winner == attacker ? "attacking" : "holding")}, defeated {Mid(loser)}. {LossesSaid(rec, Nm(loser), loser, Nm(winner), winner)}");
         w.Log(RoundsSaid(w, b));   // the chronicle names both houses: it is written in the third person (round 3)
         w.Battles.Add(rec);
         // where it was fought, for the map's playback of the year (docs/GALAXY.md, "The year played back")
         MapMarks.Add(w, MapMarks.Battle, systemId, MapMarks.HalfOf(b.Month), winner, loser, rec.DrewOff(loser)
-            ? $"Battle of {sys}: {Nm(loser)} drew off from {Nm(winner)}"
-            : $"Battle of {sys}: {Nm(winner)} defeated {Nm(loser)}. {LossesSaid(rec, Nm(loser), loser, Nm(winner), winner)}".TrimEnd('.'));
+            ? $"Battle of {sys}: {Nm(loser)} drew off from {Mid(winner)}"
+            : $"Battle of {sys}: {Nm(winner)} defeated {Mid(loser)}. {LossesSaid(rec, Nm(loser), loser, Nm(winner), winner)}".TrimEnd('.'));
         if (w.Battles.Count > 60) w.Battles.RemoveRange(0, w.Battles.Count - 60);
         var report = new BattleReport(systemId, attacker, defender, winner, b.Attacker.Lost, b.Defender.Lost, pa, pd, turn);
 
@@ -976,7 +982,7 @@ public sealed partial class FleetSystem
         foreach (var f in hit.Where(f => f.Strength <= 0).OrderBy(f => f.Id, StringComparer.Ordinal).ToList())
         {
             w.Fleets.Remove(f.Id); w.Intel.Remove(f.Id);
-            w.Log($"{f.Name} was destroyed.");
+            w.Log($"{f.Name} {Counted.Was(f.Name)} destroyed.");
         }
     }
 
@@ -986,8 +992,8 @@ public sealed partial class FleetSystem
     {
         int l = rec.LostBy(loser), v = rec.LostBy(winner);
         if (l == 0 && v == 0) return "Neither side lost a hull.";
-        if (l == 0) return $"{winnerName} lost {rec.LostSays(winner)}, and {loserName} none.";
-        return $"{loserName} lost {rec.LostSays(loser)}, and {winnerName} {(v == 0 ? "none" : rec.LostSays(winner))}.";
+        if (l == 0) return $"{winnerName} lost {rec.LostSays(winner)}, and {Counted.Mid(loserName)} none.";
+        return $"{loserName} lost {rec.LostSays(loser)}, and {Counted.Mid(winnerName)} {(v == 0 ? "none" : rec.LostSays(winner))}.";
     }
 
     /// <summary>The player's side drew off from a battle with nothing lost: its own result, not a defeat (the war gamer's W-25).</summary>
@@ -1001,12 +1007,12 @@ public sealed partial class FleetSystem
     /// player's P-27: "told from Thalen's side without saying so").</summary>
     public static string RoundsSaid(World w, JoinedBattle b, string? viewer = null)
     {
-        string a = w.House(b.Attacker.HouseId)?.Name ?? b.Attacker.HouseId, d = w.House(b.Defender.HouseId)?.Name ?? b.Defender.HouseId;
+        string a = NameOf(w, b.Attacker), d = NameOf(w, b.Defender);
         return viewer != null && b.Involves(viewer) ? RoundsSaidFrom(b.Place, b.Attacker.HouseId == viewer, b.Rounds, b.Withdrew) : RoundsSaid(b.Place, a, d, b.Rounds, b.Withdrew);
     }
     public static string RoundsSaid(string place, string attacker, string defender, IReadOnlyList<BattleRound> rounds, string withdrew)
     {
-        var parts = rounds.Select(r => $"{r.N}: {Counted.Whose(attacker)} {Played(r.AttackerTactic)} against {Counted.Whose(defender)} {Played(r.DefenderTactic)}, {RoundLost(attacker, r.AttackerLost, defender, r.DefenderLost)}" + (r.Fell.Length > 0 ? ". " + r.Fell.TrimEnd('.') : ""));
+        var parts = rounds.Select(r => $"{r.N}: {Counted.Whose(attacker)} {Played(r.AttackerTactic)} against {Counted.Mid(Counted.Whose(defender))} {Played(r.DefenderTactic)}, {RoundLost(attacker, r.AttackerLost, defender, r.DefenderLost)}" + (r.Fell.Length > 0 ? ". " + r.Fell.TrimEnd('.') : ""));
         string end = withdrew == "attacker" ? $" {attacker} withdrew." : withdrew == "defender" ? $" {defender} withdrew." : "";
         return $"The rounds at {place}. " + string.Join(". ", parts) + "." + end;
     }
@@ -1014,9 +1020,9 @@ public sealed partial class FleetSystem
     /// "and no hull lost", "and House Vega lost 1 hull", "and you lost 1 hull and they 2".</summary>
     public static string RoundLost(string a, int aLost, string b, int bLost) =>
         aLost == 0 && bLost == 0 ? "and no hull lost"
-        : bLost == 0 ? $"and {a} lost {Counted.Hulls(aLost)}"
-        : aLost == 0 ? $"and {b} lost {Counted.Hulls(bLost)}"
-        : $"and {a} lost {Counted.Hulls(aLost)} and {b} {bLost}";
+        : bLost == 0 ? $"and {Counted.Mid(a)} lost {Counted.Hulls(aLost)}"
+        : aLost == 0 ? $"and {Counted.Mid(b)} lost {Counted.Hulls(bLost)}"
+        : $"and {Counted.Mid(a)} lost {Counted.Hulls(aLost)} and {Counted.Mid(b)} {bLost}";
     /// <summary>A tactic as played, in a line of the chronicle: "your press", "their boarders".</summary>
     public static string Played(string tactic) => tactic switch
     {

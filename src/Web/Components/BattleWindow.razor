@@ -37,7 +37,7 @@
     if (_seenRounds != b.Rounds.Count + (live == null ? 100 : 0)) { _seenRounds = b.Rounds.Count + (live == null ? 100 : 0); _skip = false; }
     <Box data-battle="@b.Id" data-battle-over="@(live == null ? "1" : "0")" BoxClass="battle-box" Glyph="crossed-sabres" Kicker="@kicker" Title="@("Battle at " + b.Place)" Width="min(58rem, calc(100vw - 2rem))" OnClose="Close">
         <ChildContent>
-            <CoachHint In="battle" />
+            @if (live != null) { <CoachHint In="battle" /> }
             <div class="bt-sides">
                 @Side(us, true, rec)
                 <span class="bt-vs" aria-hidden="true">against</span>
@@ -111,7 +111,7 @@
         </ChildContent>
         <Foot>
             <Check Class="bt-sums-all" Label="Show the sums" Value="@_sums" Tip="Open the working under every round: the dice, each side's fire and the damage it did. Remembered." OnChange="SetSums" />
-            @if (live != null) { <button class="btn" data-battle-leave="1" title="The admiral fights the rounds that are left, at once" @onclick="Leave">Leave it to the admiral</button> }
+            @if (live != null) { <button class="btn" data-battle-leave="1" title="@(Cap(Questions.LeaveTo(w, us)) + (Questions.Led(w, us) ? " fights" : " fight") + " the rounds that are left, at once")" @onclick="Leave">Leave it to @Questions.LeaveTo(w, us)</button> }
             <button class="btn primary" data-battle-close="1" title="@(live != null ? Later(b, mine) : "")" @onclick="Close">@(live != null ? "Fight on later" : "Close")</button>
         </Foot>
     </Box>
@@ -119,6 +119,7 @@
 @code {
     /* redrawn whenever the game changes, wherever the act was done (a confirm box, Undo, a report): a part with no changing parameter is
        otherwise left as it was drawn (the persona loop, round 3, paradox 32: the Ledger's gifts stood stale after the library) */
+    private static string Cap(string s) => char.ToUpperInvariant(s[0]) + s[1..];
     protected override void OnInitialized() => G.Changed += Redraw;
     private void Redraw() => InvokeAsync(StateHasChanged);
     public void Dispose() => G.Changed -= Redraw;
@@ -140,7 +141,7 @@
     protected override async Task OnAfterRenderAsync(bool first)
     {
         if (first) { try { if (await JS.InvokeAsync<string?>("localStorage.getItem", SumsKey) == "1") { _sums = true; StateHasChanged(); } } catch { } }
-        if (_show) { _show = false; try { await JS.InvokeVoidAsync("praetoriaShell.show", _field); } catch { } }
+        if (_show) { _show = false; try { if (_b != null && FleetSystem.Joined(G.World!, _b.Id) == null) await JS.InvokeVoidAsync("praetoriaShell.reveal", ".battle-box .bt-sides"); else await JS.InvokeVoidAsync("praetoriaShell.show", _field); } catch { } /* the result is read from the top */ }
     }
     private async Task SetSums(bool on)
     {
@@ -150,10 +151,11 @@
 
     /// <summary>What "Fight on later" does, on its hover (G-03): a battle of the player's own left unfought waits through the turn of the year
     /// once; carried once already, or not the player's to fight by hand, the admiral fights it as the year ends.</summary>
-    private static string Later(JoinedBattle b, string mine) =>
-        b.Carried ? "The battle waits. It has waited a year already: left unfought again, the admiral fights it as this year ends."
-        : b.HandOf == mine ? "The battle waits. Left unfought, it waits through the turn of the year, the fleets holding where they lie; left a second year, the admiral fights it."
-        : "The battle waits. Left unfought, the admiral fights it as the year ends.";
+    private string Later(JoinedBattle b, string mine) =>
+        b.Carried ? "The battle waits. It has waited a year already: left unfought again, " + Fights(b, mine) + " it as this year ends."
+        : b.HandOf == mine ? "The battle waits. Left unfought, it waits through the turn of the year, the fleets holding where they lie; left a second year, " + Fights(b, mine) + " it."
+        : "The battle waits. Left unfought, " + Fights(b, mine) + " it as the year ends.";
+    private string Fights(JoinedBattle b, string mine) => Questions.LeaveTo(G.World!, b.Side(mine)) + (Questions.Led(G.World!, b.Side(mine)) ? " fights" : " fight");
 
     private RenderFragment Side(BattleSide s, bool ours, BattleRecord? rec) => __builder =>
     {
@@ -167,8 +169,8 @@
             else if (s.CaptainName.Length > 0) { <Portrait Id="@("captain:" + s.CaptainName)" Name="@("Captain " + s.CaptainName)" Sex="@s.CaptainSex" Age="45" Career="military" Accent="@(house?.AccentColor ?? "#888")" Size="72" Height="88" Opens="false" /> }
             else { <span class="bt-noface"><Icon Name="fleet" Tone="steel" Size="34" /></span> }
             <div class="bt-who">
-                <b>@(ours ? "Yours" : house?.Name ?? s.HouseId)</b>
-                <span>@(c != null ? c.Name : s.CaptainName.Length > 0 ? "Captain " + s.CaptainName + ", the company's captain" : "No admiral aboard")@(c != null || s.CaptainName.Length > 0 ? ", tactics " + s.Tactics : "")</span>
+                <b>@(ours ? "Yours" : FleetSystem.NameOf(w, s))</b>
+                <span>@(c != null ? c.Name : s.CaptainName.Length > 0 ? "Captain " + s.CaptainName + ", the company's captain" : s.HouseId == PirateSystem.HouseId ? "Raiders, under no flag" : "No admiral aboard")@(c != null || s.CaptainName.Length > 0 ? ", tactics " + s.Tactics : "")</span>
                 @* the biggest reason between their admiral and you, in words (round 2, B-08: "the woman who called me a clerk's child; the game
                    does not say so") *@
                 @if (!ours && c != null && w.Protagonist is { } you && Reasons.Clause(w, c, you, G.Content) is { Length: > 0 } why) { <span class="bt-reason" data-reason>@why</span> }
@@ -269,7 +271,7 @@
         var spots = ours ? lay.Ours : lay.Theirs; var otherSpots = ours ? lay.Theirs : lay.Ours;
         bool end = rec != null; int scattered = rec?.ScatteredBy(s.HouseId) ?? 0, lostBefore = s.Lost - lostNow, otherBefore = other.Lost - otherLostNow;
         string me = ours ? "var(--us)" : "var(--them)", foe = ours ? "var(--them)" : "var(--us)";
-        string otherName = w.House(other.HouseId)?.Name ?? other.HouseId;
+        string otherName = FleetSystem.NameOf(w, other);
         for (int i = 0; i < s.Hulls && i < spots.Count; i++)
         {
             string cls = s.ClassAt(i), name = s.NameAt(i); var spot = spots[i];

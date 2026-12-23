@@ -1666,7 +1666,7 @@ public sealed partial class FleetSystem
         foreach (var f in fleets.Where(f => f.Strength <= 0).OrderBy(f => f.Id, StringComparer.Ordinal).ToList())   // in id order: the fleets' own order is not kept by a save
         {
             w.Fleets.Remove(f.Id); w.Intel.Remove(f.Id);
-            w.Log($"{f.Name} was destroyed.");
+            w.Log($"{f.Name} {Counted.Was(f.Name)} destroyed.");
         }
     }
 

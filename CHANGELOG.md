@@ -11,6 +11,10 @@
   sound off and on.
 
 ### Changed
+- **The tutorial was proofread by playing it badly** (docs/TUTORIAL.md, "The proof"). The steward now knows whom you named heir, how you
+  voted, whether the fleet was sent and whether the box was found, and has a face of his own. Raiders fight under their own name in every
+  battle text, a head who leads the fleet leaves a battle "to the captains", years in the seat count those before the story, and a head
+  with grandchildren is not told of the first.
 - **The five far neighbours have stories** (docs/BEYOND.md, "The far neighbours"). Fifteen linked cards for the Regency, the Directorate, the
   Combine, the Succession and the Moot: what you answer decides which card follows, and moves what that nation thinks of the Reach.
 - **Learn to play is a story now** (docs/TUTORIAL.md). Five years in place of three, with one affair through them: two haulers gone, raiders
