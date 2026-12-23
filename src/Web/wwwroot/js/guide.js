@@ -53,6 +53,17 @@
     const p = top.closest(PANELS); return !!p && !p.contains(el);
   };
 
+  /** Whether a row of the outliner is only scrolled out of its list (a year of many reports pushes the fleets under the console): the coach
+   *  still means it, and the list is scrolled to it, where a list put aside or a control behind a panel is not on the screen at all. */
+  const folded = el => {
+    const list = el.closest('.outliner'); if (!list) return false;
+    for (let p = el.parentElement; p; p = p === list ? null : p.parentElement) {
+      if (p.scrollHeight <= p.clientHeight + 1 || !/auto|scroll/.test(getComputedStyle(p).overflowY)) continue;
+      const a = p.getBoundingClientRect(), r = el.getBoundingClientRect(); return r.bottom > a.bottom + 1 || r.top < a.top - 1;
+    }
+    return false;
+  };
+
   /** Place every ring and the spotlight where their controls are now. Run each frame while anything is lit, and at once when it is asked
    *  for, so a ring is on the screen the moment Show me is pressed even when the frames come slowly (a busy machine drawing the map). */
   function frame() {
@@ -73,7 +84,7 @@
     if (coach) {
       // the last of the path on the screen: the deepest step the player has reached
       let el = null, sel = '';
-      for (let i = coach.sels.length - 1; i >= 0 && !el; i--) { el = find(coach.sels[i]); if (el && i > 0 && hidden(el, shown(el))) el = null; if (el) sel = coach.sels[i]; }
+      for (let i = coach.sels.length - 1; i >= 0 && !el; i--) { el = find(coach.sels[i]); if (el && i > 0 && hidden(el, shown(el)) && !folded(el)) el = null; if (el) sel = coach.sels[i]; }
       const last = coach.sels[coach.sels.length - 1];
       // a world ringed at the very edge of a panel (its ring would run under the fleet's bar) is brought into the open too, and stays
       // ringed where it is meanwhile
@@ -85,6 +96,8 @@
         // (and once more each time the panels have moved and stood still again: the coach opening out as the panel closes, the
         // fleet's bar going to its place beside it)
         let pin = null; try { pin = document.querySelector(last); } catch (e) { /* not a selector */ }
+        // nothing of the path on the screen at all (the house's fleet, with the map looking elsewhere): the world the path names is brought
+        if (!el && !(pin && pin.classList.contains('sys-pin'))) for (const x of coach.sels) if (x.includes('.sys-pin')) { try { pin = document.querySelector(x); } catch (e) { /* not a selector */ } if (pin) break; }
         const lay = panels(); if (lay !== coach.lay) { coach.lay = lay; coach.layAt = now; }
         const key = last + '|' + sel + '|' + lay;
         if (pin && pin.classList.contains('sys-pin') && key !== coach.brought && now - coach.since > SETTLE && now - coach.layAt > STILL) { coach.brought = key; bring(pin); }

@@ -237,7 +237,7 @@ public sealed class TurnController
         foreach (var f in World.WorldFlags) if (!_drawnOn.Contains(f) && World.WorldCounters.TryGetValue("mark:" + f, out int at) && at == World.Turn) fresh.Add(f);
         if (fresh.Count == 0) return;
         _drawnOn.UnionWith(fresh);
-        if (Engine.DrawMoment(World, fresh, _briefing.Select(b => b.Fired.Def.Id)) is { } fired) _briefing.Add(new BriefingItem(fired));
+        if (Engine.DrawMoment(World, fresh, _briefing.Select(b => b.Fired.Def.Id)) is { } fired) { _briefing.Add(new BriefingItem(fired)); TutorialSystem.Drew(World, _content.Tutorial, fired.Def.Id); }
         SyncRng();
     }
 
@@ -327,6 +327,9 @@ public sealed class TurnController
                 World.WorldFlags.Add(TutorialSystem.OpeningFlag);
                 if (Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { TutorialSystem.OpeningFlag }, _briefing.Select(b => b.Fired.Def.Id)) is { } first) _briefing.Add(new BriefingItem(first));
             }
+            // and those after it, which tell the tutorial's affair as its years open
+            foreach (var due in TutorialSystem.Due(World, _content.Tutorial).ToList())
+                if (Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { due.Flag }, _briefing.Select(b => b.Fired.Def.Id)) is { } next) { _briefing.Add(new BriefingItem(next)); TutorialSystem.Drew(World, _content.Tutorial, next.Def.Id); }
             if (FallenHouse.Opening(World))
             {
                 FallenHouse.Open(World);
@@ -361,6 +364,7 @@ public sealed class TurnController
                     _briefing.Add(new BriefingItem(fired));
         }
         NoteMoments();
+        TutorialSystem.Settle(World, _content.Tutorial);   // the coach meets a player who ran ahead of him where they are (docs/TUTORIAL.md)
 
         Presentation.TurnStages.End(World);
         Presentation.YearInBrief.Mark(World, _content); Presentation.PurseBook.Mark(World);   // where the treasury and the purse stand as the year opens, and how they moved over the last (the year in brief)

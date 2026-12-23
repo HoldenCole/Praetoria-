@@ -11,6 +11,10 @@
   sound off and on.
 
 ### Changed
+- **Learn to play is a story now** (docs/TUTORIAL.md). Five years in place of three, with one affair through them: two haulers gone, raiders
+  in your lanes, a box of payments, and a hand on the list that you know. What you answer is remembered, the steward speaks to how you did
+  each thing, and the closing card tells your five years back. It also teaches the Great Road and its gates, the council, voting down a
+  motion against you, setting a law and sending a gift. On a laptop's screen, event windows give more room to the words.
 - **Every saga has its own galaxy** (docs/GALAXY_SHAPES.md). The map is laid out afresh from the seed, in a spiral, a ring, along one road, in
   islands or broken by rifts, and the Reach may lie anywhere in it. Pick the shape when you begin, or leave it to the dice.
 - **Routes to hold.** The Great Road runs the length of the galaxy and is the quick way anywhere. Few lanes join one realm to the next, and the

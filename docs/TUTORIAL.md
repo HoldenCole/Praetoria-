@@ -6,13 +6,18 @@ and waits while the player does it. It never stops the game. The Academy (docs/A
 stays the handbook, and the first years' list stays the light guidance of a first ordinary saga; this is the course a newcomer is pointed
 at first.
 
+Rewritten 2026-12-23 ("Let's flush out the tutorial now"): five years with one affair running through them, answers the steward speaks
+to and the later years remember, and the systems the first version left out (the roads and gates, the council, the vote against you, a law
+of your own, gifts).
+
 ## The way in
 
 **Learn to play** on the title (`CreationScreen.razor`, `[data-title-tutorial]`). In a browser that holds no saga (no autosave, no kept
 save) it stands first in the menu and lit, with "New here? Start with this: a guided first saga" under it; otherwise it stands after New
 saga, unlit, and asks first when a running saga would be replaced, as Begin the saga does. It begins the tutorial's own saga
 (`GameClient.StartTutorial`): the start and seed in `content/tutorial/tutorial.json` (The Old Lion, seed 1717), the start's own character,
-difficulty, autonomy and crises at their middle, money at Standard, the small map, and Continue (a sworn house takes up the banner should
+difficulty, autonomy and crises at their middle, money at Standard, the small map in the shape the content names (a ring, so that the
+house's seat always lies on the Great Road beside a gate), and Continue (a sworn house takes up the banner should
 the line end). The battles of the tutorial's saga are fought by hand whatever Options says, so its battle can be taught.
 
 ## The coach
@@ -22,12 +27,12 @@ the line end). The battles of the tutorial's saga are fought by hand whatever Op
 the aim waits for the tutorial to end.
 
 - **The mentor.** Oswin Hesketh, steward of the household, 74: his painted portrait (drawn from the house's own ancestry), his name and
-  post, and the kicker "Tutorial · step 6 of 28". He speaks each step, in the game's voice (docs/WRITING.md), briefly and in character.
-- **The parts.** A row of fourteen diamonds, a part each (the map and the top bar, reports, the turn of the year, you, the family, the
-  house and its ledger, building, the Senate, laws and estates, the fleet, the Exchange, the other houses, the chronicle, saving), those
-  behind filled, the one now lit, its name beside them.
+  post, and the kicker "Part 2 of 5 · step 6 of 11". He speaks each step, in the game's voice (docs/WRITING.md), briefly and in character.
+- **The parts.** Five, a year each: taking stock, names and votes, the lanes, the battle, the reckoning. A row of diamonds, one for each
+  step of the part, those behind filled, the one now lit, the part's name beside them.
 - **The step.** Its title in Cinzel, what the steward says in Alegreya, and the one thing to do on a band with a brass diamond. When the
-  step is done the band turns green with a tick and "Done", and a moment later the coach goes on by itself. A step found done already
+  step is done the band turns green with a tick and "Done". Where the steward has a word for how it was done (`after`), it takes the place
+  of what he said, and the coach waits for Next; where he has none, the coach goes on by itself a moment later. A step found done already
   ("Done already") waits for Next.
 - **The controls.** Back (to the step before), Show me (the window opens where the step is done and guide.js's pulsing ring lights the
   control, as the first years' Show me does), Skip (on without it, counted as skipped), Next (gold once the step is read or done; Finish
@@ -42,7 +47,9 @@ the aim waits for the tutorial to end.
   order bar, a docked panel, the console) or at a panel's very edge is brought into the open without being picked, once the panels have
   stood still: to the open place nearest it with room round it for the ring and its name, measured on the screen as it then stands
   (`praetoriaSpace.nudge`, js/space.js, which says where the world came to, so where the Reach's edge holds the pan back the next place
-  is tried; the coach's pan may open a little more empty space past the edge than a drag). It is brought again each time the panels
+  is tried; the coach's pan may open a little more empty space past the edge than a drag). Where nothing of a path is on the screen, the world the path names is brought in (the fleet's, with the map looking elsewhere).
+  A row of the outliner scrolled out of its list is scrolled to.
+  It is brought again each time the panels
   move and stand still again (the coach opening out as a panel closes, the fleet's bar going to its place). The ring waits under a box,
   unless what it rings is in that box (the event window's answers, the year in brief's close, the battle's cards). It is not put out by
   a press, Escape or time; it changes with the step and goes when it is done.
@@ -50,7 +57,8 @@ the aim waits for the tutorial to end.
   box (`CoachHint.razor`, `[data-coach-hint]`), a line under his small portrait, since the plate on the map is under the box. The battle's
   own question (the row in the list that opens it) carries the battle step's word too, and the ring stands on its Fight it yourself. On a
   short screen the word in the event window closes up to one line, his name and the word, so the report keeps room for its own.
-- **The closing card.** The last step done, a box: "You know enough to play", what he says, the steps done and skipped, five aims for the
+- **The closing card.** The last step done, a box that tells the five years back as they were played (`summary.story`: what was done for the
+  haulers' families, the battle, the box, the hand, the vote), then: "You know enough to play", what he says, the steps done and skipped, five aims for the
   saga (the heir settled, the balance above nought, the pools spent, the fleet ready and the lanes clear, Legitimacy raised), his
   signature, and Play on, which ends the tutorial for good: the aim takes the plate's place.
 
@@ -63,7 +71,7 @@ column as well and the outliner steps aside until the coach is folded or the win
 battle) begins its ring's path with the window's close and the map panel's close, so while the outliner is aside the ring stands on the
 close, and once the window is shut it goes on to the row in the outliner. Beside the map's own panel of a system with a fleet picked
 (the odds and the send), the map is the work: the coach closes up to a strip of its face, the step, its title and the thing to do
-(`coach-squeeze`), and where that free map is only a column (1280 by 720) the fleet's bar takes the outliner's column as well, the
+(`coach-squeeze`; once the step is done and he has a word for it, he opens out again), and where that free map is only a column (1280 by 720) the fleet's bar takes the outliner's column as well, the
 outliner stepping aside, and keeps above the console and End Year (`--ob-max`): its words scroll inside it and its orders stay in view,
 so the Send plate is never under End Year or off the screen. Closing the panel opens the coach in full again and brings the outliner
 back. The odds step's ring path begins with that panel's close: where the world to click will not come clear beside the panel, the ring
@@ -74,41 +82,53 @@ screen, does not scroll, and lies over nothing of the shell.
 
 ## The steps
 
-Twenty-eight, in content (`steps` in `content/tutorial/tutorial.json`). Each has an id, its part, a title, what the steward says (`say`,
+38, in content (`steps` in `content/tutorial/tutorial.json`). Each has an id, its part, a title, what the steward says (`say`,
 75 words at most), the one thing to do (`do`), what finishes it (`done`), where Show me goes (`show`), the ring's path (`ring`), and, for a
-step done in a box, which box (`in`: event, brief, battle) and the steward's word there (`hint`).
+step done in a box, which box (`in`: event, brief, battle) and the steward's word there (`hint`). A step may also have `after` (his word once it is
+done), `sayIf`, `doIf` (other words where a condition holds; the first that holds is used, and `after` takes the same list) and `needs` (a condition without which the step is
+passed over: no motion against the house, no box found).
 
 | Part | Step | Finished by |
 |---|---|---|
-| The map and the top bar | A word before you begin · The map of the Reach · The house's money · What you can do this year · Rank and Legitimacy | Next · a world clicked · Next · Next · Next |
-| Reports | Answer a report (the steward's own, below) | a report answered |
-| The turn of the year | End the year · The year in brief | the saga reaches year 2 · the brief read and closed |
-| You and your ambition | You | the You window opened |
-| The family | The family · Confirm your heir | Dynasty opened · the lawful heir confirmed under Ambitions |
-| The house and its ledger | The ledger · Income against costs | House, Ledger opened · Next |
-| Building | Build on a world | a building begun |
-| The Senate | The Senate · Reading the count · Declare your vote · Whip a house | the Senate opened · Next · a vote declared · a house whipped |
-| Laws and estates | Laws and the estates | the Laws opened |
-| The fleet | Your fleet · Read the odds · Send the fleet | the house's fleet picked · its odds read on the map · the fleet sent |
-| The Exchange | The Exchange | a good bought |
-| The other houses | The other houses | Houses opened |
-| The chronicle | The chronicle | the Chronicle's Your house opened (it opens on the book) |
-| The turn of the year | Another year | the saga reaches year 3 |
-| The fleet | Fight the battle (the report row, then Fight it yourself in its window, then the cards) | the battle fought to its end |
-| Saving | Save the game | Save pressed in the game menu |
+| The first year: taking stock | A word before you begin · The map of the Reach · The road and the gates · The house's money · Rank and Legitimacy · Answer a report · What you can do this year · The ledger · Income against costs · Build on a world · End the year | `next` · `seen:map` · `seen:key` · `next` · `next` · `did:answered:tutorial_shipwrights_bill or report` · `next` · `seen:house:ledger` · `next` · `did:build` · `year:2` |
+| The second year: family and Senate | The year in brief · You · The family · Confirm your heir · Give the work away · The Senate · Reading the count · Declare your vote · Whip a house · A motion against you · End the second year | `seen:brief` · `seen:character` · `seen:dynasty` · `did:heir` · `did:post` · `seen:senate` · `next` · `did:vote` · `did:whip` · `did:defended` · `year:3` |
+| The third year: the raiders | What the Senate did · Two haulers overdue · Your fleet · Read the odds · Send the fleet · A law of your own · The Exchange · End the third year | `next` · `did:answered:tutorial_two_haulers` · `seen:fleet` · `seen:odds` · `did:fleet` · `did:law` · `did:buy` · `year:4` |
+| The fourth year: the battle | Fight the battle · The captain's box · The chronicle · The other houses · End the fourth year | `did:battle` · `did:answered:tutorial_captains_box` · `seen:chronicle:house` · `did:dealing` · `past:tutorial_captains_box` |
+| The fifth year: the reckoning | Whose hand it was · What wants doing · Save the game | `did:answered:tutorial_the_hand` · `next` · `did:save` |
 
 **What finishes a step** (`done`; alternatives joined by `|`): `next` (only read: the coach's Next), `report` (a report answered),
-`did:<act>` (vote, fleet, buy, venture, build, law, battle, whip, heir, save: the first years' acts, a battle fought to its end, a house
-whipped, an heir named, the game saved), `seen:<window>` or `seen:<window>:<tab>` (a window or tab opened), `seen:map` (a world
+`did:<act>` (vote, fleet, buy, venture, build, law, battle, whip, heir, save, post, dealing, defended: the first years' acts, a battle fought to its end, a house
+whipped, an heir named, the game saved, a post of the council filled, a gift or bargain with a house, a vote against the motion on the house), `seen:key`
+(a gate looked at on the map), `seen:<window>` or `seen:<window>:<tab>` (a window or tab opened), `seen:map` (a world
 picked), `seen:fleet` (a fleet of the house picked), `seen:odds` (a fleet's odds read in its order bar), `seen:brief` (the year in brief
 closed), `year:<n>` (the saga has reached year n). Acts are the player's own commands, written down by the command bus
 (`TutorialSystem.Acted`, beside the first years'); what only the client sees is told by it (`GameClient.Saw`, `GameClient.CoachDid`).
 A battle counts when it is over, not at its first round, so the coach stays with the player through its rounds (three at most; the tutorial's band of one hull is broken in the first).
 
+**A step behind the year.** A player who ends a year early is not left with steps that cannot be done: once a year is turned, the steps
+that belonged to it are passed over (`TutorialSystem.Settle`) and the coach stands at the new year's first.
+
 **Words.** The steward's words carry the names of this saga: `{house}`, `{rank}` (the head's, as the era styles it: Proconsul in the
 Republic, never a noble title), `{first}`, `{seat}` and `{seatAt}` (the seat as the map opens on it, Castellan Keep at Anvil's Rest),
 `{fleet}`, `{fleetAt}`, `{raiders}`, `{raidersAt}`, `{heir}`, `{heirFirst}`, `{heir.he}`, `{heir.him}`, `{heir.his}` (by the heir's sex),
-`{motionBy}`, `{motion}`, `{mentor}`, `{year}`, and the ids `{seatAtId}`, `{fleetId}`, `{raidersAtId}`, `{motionId}` for the rings.
+`{motionBy}`, `{motion}`, `{mentor}`, `{year}`, `{gate}`, `{gateBy}`, `{rival}`, `{rivalFirst}`, `{rivalHouse}`, `{kin}`, `{kinFirst}`, `{threat}`, `{threatBy}`, and the ids `{seatAtId}`, `{fleetId}`, `{fleetAtId}`, `{raidersAtId}`, `{motionId}` for the rings.
+
+## The affair
+
+Two haulers do not come home, and raiders sit at Greywater. Somebody pays them. The player finds out who a year at a time, and each answer
+is spoken of later.
+
+| Year | Report | Answers |
+|---|---|---|
+| 3 | *Two Haulers Overdue* (`tutorial_two_haulers`) | pay the families · plate the other haulers · sail on time |
+| 4, once the battle is won | the captain's box (`tutorial_captains_box`): payments from House Oriel | before the Senate · sold back to Oriel · kept in the strongroom |
+| 5 | the hand on the list (`tutorial_the_hand`), in three versions by what was done with the box: your brother Bastien's | read out at table · a chair on the council · burned |
+
+Maren Oriel heads the house that lost the Lion's March to yours in the Senate thirty years ago and holds the gate beside your seat. The
+map lesson shows that gate, the second year's motion against the house is Oriel's, and the battle is with Oriel's hirelings. Lose or avoid
+the battle and there is no box: the steps about it are passed over, and the closing card tells it so. The reports are named in the content
+(`setup.reports`: `event`, `on`, `flag`, `versions`) and drawn by the engine when due (`TutorialSystem.Due`). The rival and the brother
+are spared a death of age, as the head is, while the tutorial runs.
 
 ## What the tutorial makes happen
 
@@ -159,7 +179,8 @@ one, so a saga loaded again opens the coach on the same step. Undo takes back th
 
 `ContentValidator.TutorialIssues` (and `validate_praetoria.py`, `validate_tutorial`): the start exists; the mentor has a name, a post and
 a sex; each step has a known part, a title, a say of 75 words at most, a do, a `done` the engine reads, an `in` among event, brief and
-battle with a hint, and only tokens it knows; no en or em dash; twenty to thirty steps; a summary with its aims; the opening report is a
+battle with a hint, and only tokens it knows; no en or em dash; thirty to forty-five steps; conditions it can read; reports that exist, with as many
+versions as the text has; a summary with its aims; the opening report is a
 moment on the flag `tutorial_opening`; the motion's kind is known; the raiders' system exists, a lane from a fleet of a house.
 
 ## Files
@@ -176,7 +197,7 @@ moment on the flag `tutorial_opening`; the motion's kind is known; the raiders' 
 | `src/Web/wwwroot/js/guide.js` | `coach(selectors, id)`: the held ring |
 | `src/Web/wwwroot/js/shell.js` | `coach-tight` and `--coach-max` |
 | `tests/TutorialTests.cs` | the content and its check, the progression, the done-conditions, the setup, save and load, undo |
-| `tools/browser/tutorial.js` | plays the whole tutorial through the real controls, following the rings, with pictures at 1280 by 720 and 1920 by 1080 (`PRAETORIA_SIZE=1920` plays it at 1920 by 1080); it chooses as a careful newcomer would, the cheapest building and a lot of one |
+| `tools/browser/tutorial.js` | plays the whole tutorial through the real controls, following the rings, with pictures at 1280 by 720 and 1920 by 1080 (`PRAETORIA_SIZE=1920` plays it at 1920 by 1080, `PRAETORIA_PATH=1`, `2` or `3` takes each of the affair's ways, `PRAETORIA_FROM=<step>` begins later); it chooses as a careful newcomer would, the cheapest building and a lot of one |
 
 Hooks for scripts: `[data-coach]` (with `data-coach-at`, `data-coach-of`, `data-coach-done`, `data-coach-folded`), `[data-coach-next]`,
 `[data-coach-back]`, `[data-coach-show]`, `[data-coach-skip]`, `[data-coach-fold]`, `[data-coach-open]`, `[data-coach-quit]`,

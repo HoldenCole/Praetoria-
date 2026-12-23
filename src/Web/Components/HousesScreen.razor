@@ -106,7 +106,7 @@
                 {
                     int worlds = w.HoldingsOf(h.Id).Count(x => x.IsPlanet), hulls = FleetSystem.StrengthOf(w, h.Id), seats = senate.Weight(w, h.Id); int disp = h.Id == mine.Id ? 0 : Disp(h); bool atWar = w.AtWar(mine.Id, h.Id); var bench = FactionSystem.Of(w, h.Id); string hid = h.Id;
                     string wtier = w.Foreign(h.Id) ? "" : Wealth.TierFor(w, h.Id);
-                    <tr class="@(h.Id == mine.Id ? "mine" : "") @(h.Id == _focus ? "on here" : "") @(atWar ? "hostile" : "")" style="--hc:@h.AccentColor" @onclick='() => { _focus = hid; _tab = "house"; }' title="@($"{h.Name}: {Counted.Worlds(worlds)}, {Counted.Hulls(hulls)}, {Counted.Seats(seats)}{(bench != null ? ", of " + bench.Name : "")}{(wtier.Length > 0 ? ", " + wtier : "")}. Click to open its page.")">
+                    <tr class="@(h.Id == mine.Id ? "mine" : "") @(h.Id == _focus ? "on here" : "") @(atWar ? "hostile" : "")" data-house-row="@h.Id" style="--hc:@h.AccentColor" @onclick='() => { _focus = hid; _tab = "house"; }' title="@($"{h.Name}: {Counted.Worlds(worlds)}, {Counted.Hulls(hulls)}, {Counted.Seats(seats)}{(bench != null ? ", of " + bench.Name : "")}{(wtier.Length > 0 ? ", " + wtier : "")}. Click to open its page.")">
                         <td class="hn"><span class="hu-hn"><Sigil HouseId="@h.Id" Accent="@h.AccentColor" Size="20" /><b>@if (h.Name.StartsWith("House ")) { <span class="hu-hw">House </span>@h.Name[6..] } else { @h.Name }</b>
                             @if (h.Id == mine.Id) { <span class="hu-mark you" title="Your house">You</span> }
                             @if (m.Capital?.HolderId == h.Id) { <span class="hu-mark" title="Holds the capital"><Icon Name="crown" Tone="brass" Size="14" /></span> }

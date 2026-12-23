@@ -29,6 +29,15 @@ public sealed class Tutorial
     public bool Closed { get; set; }
     /// <summary>The raiders the tutorial set on the lanes for the player's first battle (their fleet id), once placed.</summary>
     public string Raiders { get; set; } = "";
+    /// <summary>The tutorial's own reports that have been drawn, by event id, and the year each came.</summary>
+    public Dictionary<string, int> Drawn { get; set; } = new();
+    /// <summary>The reports that wait on the raiders being beaten: the world flag that draws each, and its event.</summary>
+    public Dictionary<string, string> Waiting { get; set; } = new();
+    /// <summary>How the tutorial's motion was counted: 1 carried, -1 lost, 0 not yet.</summary>
+    public int Outcome { get; set; }
+    /// <summary>The house behind the raiders, and the one of the player's house who helped it (docs/TUTORIAL.md, "The affair").</summary>
+    public string Rival { get; set; } = "";
+    public string Kin { get; set; } = "";
     /// <summary>The motion the tutorial put before the Senate for the player's first vote, once moved.</summary>
     public string Motion { get; set; } = "";
 }

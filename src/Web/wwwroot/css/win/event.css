@@ -208,3 +208,14 @@
 /* the persona loop, G-19: every choice's hover head in one case, the sentence's own, however short ("KEEP TIBERIUS HOME" beside "Let
    Tiberius go to Vespasian until sixteen" in one event) */
 .ev-tip .th, .ev-tip .th.long { font: 600 .9333rem/1.25 var(--f-ui); letter-spacing: 0; text-transform: none; }
+
+/* a short screen (a laptop at 1366 by 768 or 1280 by 720): the words come before the picture. The painting and the choices give up height,
+   so five or six lines of the scene are read before anything scrolls, and not two (the tutorial's play-through of 2026-12-23) */
+@media (max-height: 800px) {
+  .ev-win.ui-win { --art: 9.7333rem; --ph: 4.9333rem; }   /* a plate of two lines under a face ("your wife, died at 64") still ends above the words */
+  .ev-cast, .ev-cast.small { top: .6rem; } .ev-plate { margin-top: .3333rem; } .ev-plate span { margin-top: .1333rem; }
+  .ev-head { transform: translateY(calc(-100% - .4rem)); } .ev-title { margin-top: .4rem; font-size: 2rem; } .ev-title.t2 { font-size: 1.8667rem; } .ev-title.t3 { font-size: 1.6rem; }
+  .ev-rule { margin-top: .5333rem; }
+  .ev-prose { font-size: 1.1333rem; line-height: 1.45; }
+  .ev-choices.win-choices { gap: .3333rem; padding-top: .4rem; } .ev-ch.choice { min-height: 3.0667rem; } .ev-ch .label { font-size: 1.1333rem; line-height: 1.2; }
+}

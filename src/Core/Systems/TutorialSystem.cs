@@ -20,7 +20,7 @@ public static class TutorialSystem
 {
     /// <summary>The acts the tutorial reads besides the first years' own: a battle fought (a round played or left to the admiral), a house
     /// whipped (or bought) on a motion, the game saved (the client tells it), an heir named or confirmed.</summary>
-    public const string Battle = "battle", Whip = "whip", Save = "save", Heir = "heir";
+    public const string Battle = "battle", Whip = "whip", Save = "save", Heir = "heir", Post = "post", Dealing = "dealing";
     /// <summary>What finishes a step that is only read: pressing on.</summary>
     public const string Next = "next";
     /// <summary>The raiders' fleet id, and the world flag that draws the mentor's report in the first year.</summary>
@@ -43,6 +43,8 @@ public static class TutorialSystem
     {
         PlayTacticCommand or LeaveToAdmiralCommand => Battle,
         LobbyCommand => Whip,
+        DelegateCommand => Post,
+        DealingsCommand => Dealing,
         AmbitionCommand { What: AmbitionCommand.NameHeir } => Heir,
         _ => FirstStepsSystem.KindOf(c)
     };
@@ -55,8 +57,75 @@ public static class TutorialSystem
         if (KindOf(command) is not { } kind) return;
         // a battle is fought when it is over, not at its first round: the coach stays with the player through the three
         if (kind == Battle && w.Joined.Any(b => b.HandOf == w.Protagonist?.HouseId)) return;
-        w.Tutorial!.Did.Add(kind);
+        var did = w.Tutorial!.Did; did.Add(kind);
+        // and how it was done, where the mentor has a word for it afterwards
+        switch (command)
+        {
+            case ResolveChoiceCommand r: did.Add("answered:" + r.EventId); did.Add("answer:" + r.ChoiceId); break;
+            case VoteCommand v when v.MotionId == w.Tutorial.Motion: did.Remove("vote:for"); did.Remove("vote:against"); if (v.Stance != 0) did.Add(v.Stance > 0 ? "vote:for" : "vote:against"); break;
+            case VoteCommand v when v.Stance < 0 && w.Motions.Any(m => m.Id == v.MotionId && m.TargetId == w.Protagonist?.HouseId): did.Add("defended"); break;
+            case PlayTacticCommand: did.Add("fought"); break;
+        }
+        // the raiders beaten: the report that comes of it is drawn at once, in the year (TurnController's moments)
+        if (kind == Battle && Won(w)) foreach (var (flag, _) in w.Tutorial.Waiting) { w.WorldFlags.Add(flag); w.WorldCounters["mark:" + flag] = w.Turn; }
     }
+
+    /// <summary>The tutorial's raiders were set and are gone: the house has beaten them.</summary>
+    public static bool Won(World w) => w.Tutorial is { Raiders.Length: > 0 } t && !w.Fleets.ContainsKey(t.Raiders) && t.Did.Contains(Battle);
+
+    /// <summary>The motion now before the Senate that is moved against the player's house, if one is.</summary>
+    public static Motion? Threat(World w) => w.Motions.FirstOrDefault(m => m.Open && m.TargetId.Length > 0 && m.TargetId == w.Protagonist?.HouseId && m.Id != w.Tutorial?.Motion);
+
+    /// <summary>Whether the saga stands as a line or a step of the tutorial asks: alternatives split by "|", each a set of words that must
+    /// all hold, "!" before one that must not. "did:x" (an act, "did:vote:for", "did:answer:choice"), "report:event" (drawn, and answered or
+    /// still to be answered this year), "drawn:event", "motion" (the tutorial's, still open), "motion:carried", "motion:failed", "threat" (a
+    /// motion against the house), "raiders", "battle" (joined, the player's to fight), "won", "rival:there" (the rival's fleet lies by the
+    /// raiders), "kin" (the one of the house who helped is alive and in it), "year:n".</summary>
+    public static bool Holds(World w, string condition)
+    {
+        if (condition.Length == 0) return true;
+        return condition.Split('|', StringSplitOptions.TrimEntries).Any(all => all.Split(' ', StringSplitOptions.RemoveEmptyEntries).All(x => x[0] == '!' ? !One(w, x[1..]) : One(w, x)));
+    }
+    /// <summary>The words <see cref="Holds(World, string)"/> reads, for the content's check: those that stand alone, and those with a name after a colon.</summary>
+    public static readonly string[] Words = { "motion", "motion:carried", "motion:failed", "threat", "raiders", "battle", "won", "rival:there", "kin" }, Named = { "did:", "report:", "drawn:", "year:" };
+    private static bool One(World w, string x)
+    {
+        if (w.Tutorial is not { } t) return false;
+        string mine = w.Protagonist?.HouseId ?? ""; var motion = w.Motions.FirstOrDefault(m => m.Id == t.Motion && t.Motion.Length > 0);
+        if (x.StartsWith("did:", StringComparison.Ordinal)) return t.Did.Contains(x[4..]);
+        if (x.StartsWith("drawn:", StringComparison.Ordinal)) return t.Drawn.ContainsKey(x[6..]);
+        if (x.StartsWith("report:", StringComparison.Ordinal)) return t.Drawn.TryGetValue(x[7..], out int at) && (at == w.Turn || t.Did.Contains("answered:" + x[7..]));
+        if (x.StartsWith("year:", StringComparison.Ordinal)) return int.TryParse(x[5..], out int y) && w.Turn >= y;
+        return x switch
+        {
+            "motion" => motion is { Open: true },
+            "motion:carried" => t.Outcome > 0 || motion is { Resolved: true, Passed: true },
+            "motion:failed" => t.Outcome < 0 || motion is { Resolved: true, Passed: false },
+            "threat" => Threat(w) != null,
+            "raiders" => HeldRaiders(w) != null,
+            "battle" => w.Joined.Any(b => b.HandOf == mine),
+            "won" => Won(w),
+            "rival:there" => HeldRaiders(w) is { } band && w.Fleets.Values.Any(f => f.SystemId == band.SystemId && !f.Moving && f.OwnerId.Length > 0 && f.OwnerId == t.Rival),
+            "kin" => t.Kin.Length > 0 && w.Char(t.Kin) is { Alive: true } k && k.HouseId == mine,
+            _ => false
+        };
+    }
+    /// <summary>The first of some lines that holds, or null.</summary>
+    public static string? Line(World w, IReadOnlyList<TutorialLine> lines) => lines.FirstOrDefault(l => Holds(w, l.If))?.Say;
+
+    /// <summary>Pass over the steps that cannot be asked as the saga stands (<see cref="TutorialStep.Needs"/>), and the turns of the year already
+    /// made: a player who ran ahead of the coach is met where they are.</summary>
+    public static void Settle(World w, TutorialCatalog cat)
+    {
+        while (Current(w, cat) is { } s)
+        {
+            if (!Holds(w, s.Needs)) { if (IsDone(w, s)) w.Tutorial!.Finished.Add(s.Id); w.Tutorial!.Step++; continue; }
+            if (Turning(s) && IsDone(w, s)) { w.Tutorial!.Finished.Add(s.Id); w.Tutorial.Step++; continue; }
+            return;
+        }
+    }
+    /// <summary>Whether a step waits only on the year being ended.</summary>
+    public static bool Turning(TutorialStep s) => s.Done.StartsWith("year:", StringComparison.Ordinal) || s.Done.StartsWith("past:", StringComparison.Ordinal);
 
     /// <summary>The player has opened a window or tab, or the client has seen them do something it alone sees ("map", "fleet", "odds",
     /// "brief"). True when it is the first time.</summary>
@@ -78,6 +147,7 @@ public static class TutorialSystem
             if (d == FirstStepsSystem.Report ? t.Did.Contains(FirstStepsSystem.Report)
                 : d.StartsWith("did:", StringComparison.Ordinal) ? t.Did.Contains(d[4..])
                 : d.StartsWith("seen:", StringComparison.Ordinal) ? t.Seen.Contains(d[5..])
+                : d.StartsWith("past:", StringComparison.Ordinal) ? t.Drawn.TryGetValue(d[5..], out int came) && w.Turn > came
                 : d.StartsWith("year:", StringComparison.Ordinal) && int.TryParse(d[5..], out var y) && w.Turn >= y) return true;
         }
         return false;
@@ -90,7 +160,7 @@ public static class TutorialSystem
     public static bool GoOn(World w, TutorialCatalog cat)
     {
         if (Current(w, cat) is not { } s || !(Reading(s) || IsDone(w, s))) return false;
-        w.Tutorial!.Finished.Add(s.Id); w.Tutorial.Skipped.Remove(s.Id); w.Tutorial.Step++;
+        w.Tutorial!.Finished.Add(s.Id); w.Tutorial.Skipped.Remove(s.Id); w.Tutorial.Step++; Settle(w, cat);
         return true;
     }
 
@@ -98,7 +168,7 @@ public static class TutorialSystem
     public static bool Skip(World w, TutorialCatalog cat)
     {
         if (Current(w, cat) is not { } s) return false;
-        w.Tutorial!.Skipped.Add(s.Id); w.Tutorial.Step++;
+        w.Tutorial!.Skipped.Add(s.Id); w.Tutorial.Step++; Settle(w, cat);
         return true;
     }
 
@@ -106,7 +176,9 @@ public static class TutorialSystem
     public static bool Back(World w, TutorialCatalog cat)
     {
         if (!Running(w) || w.Tutorial!.Step <= 0) return false;
-        w.Tutorial.Step = Math.Min(w.Tutorial.Step, cat.Steps.Count) - 1;
+        int back = Math.Min(w.Tutorial.Step, cat.Steps.Count) - 1;
+        while (back > 0 && (!Holds(w, cat.Steps[back].Needs) || (Turning(cat.Steps[back]) && IsDone(w, cat.Steps[back])))) back--;
+        w.Tutorial.Step = back;
         return true;
     }
 
@@ -124,10 +196,13 @@ public static class TutorialSystem
     public static void Carry(Tutorial? from, World to)
     {
         if (from == null || to.Tutorial is not { } t) return;
+        var had = t.Did.ToHashSet(StringComparer.Ordinal);
         t.Did.UnionWith(from.Did); t.Seen.UnionWith(from.Seen); t.Finished.UnionWith(from.Finished); t.Skipped.UnionWith(from.Skipped);
         t.Step = from.Step; t.Minimised = from.Minimised; t.Quit |= from.Quit; t.Closed |= from.Closed;
         if (t.Raiders.Length == 0) t.Raiders = from.Raiders;
         if (t.Motion.Length == 0) t.Motion = from.Motion;
+        // an answer taken back is not an answer the mentor may speak of: the report stands to be answered again
+        t.Did.RemoveWhere(d => (d.StartsWith("answered:", StringComparison.Ordinal) || d.StartsWith("answer:", StringComparison.Ordinal)) && !had.Contains(d));
     }
 
     /// <summary>The steps finished, of all.</summary>
@@ -140,6 +215,10 @@ public static class TutorialSystem
     public static void Setup(World w, TutorialCatalog cat, SenateSystem senate)
     {
         if (w.Tutorial is not { } t || !Running(w) || w.Galaxy == null) return;
+        t.Rival = cat.Rival; t.Kin = cat.Kin;
+        t.Waiting = cat.Reports.Where(r => r.On == "won" && !t.Drawn.ContainsKey(r.Event)).ToDictionary(r => r.Flag, r => r.Event, StringComparer.Ordinal);
+        if (t.Outcome == 0 && t.Motion.Length > 0 && w.Motions.FirstOrDefault(m => m.Id == t.Motion) is { Resolved: true } counted) t.Outcome = counted.Passed ? 1 : -1;
+        Cast(w, RivalFlag, w.House(cat.Rival)?.HeadId ?? ""); Cast(w, KinFlag, Holds(w, "kin") ? cat.Kin : "");
         if (t.Raiders.Length == 0 && cat.RaidersAt.Length > 0 && w.Galaxy.System(cat.RaidersAt) is { } at && !w.Fleets.ContainsKey(RaidersId))
         {
             PirateSystem.Ensure(w);
@@ -154,6 +233,33 @@ public static class TutorialSystem
             t.Motion = senate.Add(w, cat.MotionBy, cat.MotionKind, cat.MotionTarget).Id;
     }
 
+    /// <summary>The flags the tutorial's reports are cast by: the head of the house behind the raiders, and the one who helped it.</summary>
+    public const string RivalFlag = "tutorial_rival", KinFlag = "tutorial_kin";
+    private static void Cast(World w, string flag, string id)
+    {
+        foreach (var c in w.Characters.Values) if (c.Id != id) c.Flags.Remove(flag);
+        if (id.Length > 0 && w.Char(id) is { Alive: true } who) who.Flags.Add(flag);
+    }
+
+    /// <summary>The tutorial's reports due as this year opens, each once: its flag is raised, and the telling it comes in is named.</summary>
+    public static IEnumerable<TutorialReport> Due(World w, TutorialCatalog cat)
+    {
+        if (!Running(w) || w.Tutorial is not { } t) yield break;
+        foreach (var r in cat.Reports)
+        {
+            if (t.Drawn.ContainsKey(r.Event)) continue;
+            bool due = r.On.StartsWith("year:", StringComparison.Ordinal) ? int.TryParse(r.On[5..], out int y) && w.Turn == y
+                : r.On.StartsWith("after:", StringComparison.Ordinal) && t.Drawn.TryGetValue(r.On[6..], out int at) && w.Turn > at;
+            if (!due) continue;
+            w.WorldFlags.Add(r.Flag);
+            for (int i = 0; i < r.Versions.Count; i++) if (Holds(w, r.Versions[i].If)) { w.WorldCounters[Events.EventEngine.VersionKey(r.Event)] = i; break; }
+            yield return r;
+        }
+    }
+    /// <summary>A report has been drawn into the year: if it is the tutorial's own, the year is written down.</summary>
+    public static void Drew(World w, TutorialCatalog cat, string eventId)
+    { if (Running(w) && cat.Reports.Any(r => r.Event == eventId)) w.Tutorial!.Drawn.TryAdd(eventId, w.Turn); }
+
     /// <summary>Whether the raiders are the tutorial's own, held where they were set while it runs: they neither roam nor melt away, and
     /// they fight the house's fleet when it comes, though no war stands.</summary>
     public static bool Holds(World w, Fleet f) => f.Id == RaidersId && w.Tutorial is { Quit: false, Closed: false };
@@ -166,5 +272,5 @@ public static class TutorialSystem
 
     /// <summary>The head is spared a death of age while the tutorial runs: a tutorial that loses its player in year two teaches nothing.
     /// The dice are still thrown, so the years after go as they would.</summary>
-    public static bool Spared(World w, Character c) => Running(w) && c.Id == w.ProtagonistId;
+    public static bool Spared(World w, Character c) => Running(w) && (c.Id == w.ProtagonistId || c.Flags.Contains(RivalFlag) || c.Flags.Contains(KinFlag));
 }

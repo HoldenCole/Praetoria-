@@ -485,9 +485,9 @@ def validate_start_ages(sc):
 # a lane from the house's fleet, its motion of a kind the Senate knows moved by a house of the start, its mentor's report an event; every
 # step with an id of its own, a part of the tutorial's, the mentor's words, a thing to do and an end the engine reads, and only the names
 # the coach knows in its words; no en dash either (the em dash is read for every file above).
-TUTORIAL_ACTS={"vote","fleet","buy","venture","build","law","battle","whip","heir","save","report"}
-TUTORIAL_PLACES={"map","fleet","odds","brief","character","dynasty","house","planets","military","exchange","senate","laws","houses","chronicle","office"}
-TUTORIAL_TOKENS={"house","rank","first","seat","seatAt","seatAtId","fleet","fleetAt","fleetId","raiders","raidersAt","raidersAtId","heir","heirFirst","heir.he","heir.him","heir.his","motion","motionBy","motionId","mentor","year"}
+TUTORIAL_ACTS={"vote","fleet","buy","venture","build","law","battle","whip","heir","save","report","post","dealing","defended"}
+TUTORIAL_PLACES={"map","fleet","odds","brief","character","dynasty","house","planets","military","exchange","senate","laws","houses","chronicle","office","key"}
+TUTORIAL_TOKENS={"house","rank","first","seat","seatAt","seatAtId","fleet","fleetAt","fleetAtId","fleetId","raiders","raidersAt","raidersAtId","heir","heirFirst","heir.he","heir.him","heir.his","motion","motionBy","motionId","mentor","year","gate","gateId","gateBy","rival","rivalFirst","rivalHouse","kin","kinFirst","threat","threatId","threatBy"}
 def validate_tutorial(ev,sc):
     if BUNDLE: return
     p="content/tutorial/tutorial.json"
@@ -507,6 +507,11 @@ def validate_tutorial(ev,sc):
     if mo and mo.get("by") not in {h.get("id") for h in start.get("houses",[])}: errors.append(f"[{where}] the motion is moved by '{mo.get('by')}', which is not a house of the start")
     if setup.get("opening") and setup["opening"] not in {e["id"] for e in ev}: errors.append(f"[{where}] the mentor's report '{setup['opening']}' is not an event")
     parts={x.get("id") for x in t.get("parts",[])}; ids=set()
+    reports={r.get("event") for r in setup.get("reports",[])}|{setup.get("opening")}
+    for r in setup.get("reports",[]):
+        if r.get("event") not in {e["id"] for e in ev}: errors.append(f"[{where}] the report '{r.get('event')}' is not an event")
+    if setup.get("rival") and setup["rival"] not in {h.get("id") for h in start.get("houses",[])}: errors.append(f"[{where}] the rival '{setup['rival']}' is not a house of the start")
+    if setup.get("kin") and setup["kin"] not in {c.get("id") for c in start.get("characters",[]) if c.get("house")==house}: errors.append(f"[{where}] '{setup['kin']}' is not of the player's house")
     def words(sid,text):
         if "\u2013" in text: errors.append(f"[{where}/{sid}] has an en dash: use a comma, colon or full stop")
         for m in re.finditer(r"\{([a-zA-Z.]+)\}",text):
@@ -519,18 +524,21 @@ def validate_tutorial(ev,sc):
         for k in ("title","say","do"):
             if not st.get(k): errors.append(f"[{where}/{sid}] has no {k}")
             words(sid,st.get(k,""))
+        after=st.get("after",[]); lines=st.get("sayIf",[])+st.get("doIf",[])+([{"say":after}] if isinstance(after,str) else after)
+        for l in lines: words(sid,l.get("say",""))
         for k in ("hint","show"): words(sid,st.get(k,""))
         for r in st.get("ring",[]): words(sid,r)
         for d in st.get("done","").split("|"):
             ok=(d=="next" and st.get("done")=="next") or d=="report" or (d.startswith("did:") and d[4:] in TUTORIAL_ACTS) \
+               or (d.startswith("did:answered:") and d[13:] in reports) or (d.startswith("past:") and d[5:] in reports) \
                or (d.startswith("seen:") and d[5:].split(":")[0] in TUTORIAL_PLACES) or (d.startswith("year:") and d[5:].isdigit())
             if not ok: errors.append(f"[{where}/{sid}] its end '{d}' is not one the engine reads")
         if st.get("in","") not in ("","event","brief","battle"): errors.append(f"[{where}/{sid}] is done in '{st.get('in')}', not event, brief or battle")
         if st.get("in") and not st.get("hint"): errors.append(f"[{where}/{sid}] is done in a box and has no hint for it")
-    if not 20<=len(ids)<=30: errors.append(f"[{where}] has {len(ids)} steps: a tutorial of twenty to thirty")
+    if not 30<=len(ids)<=45: errors.append(f"[{where}] has {len(ids)} steps: a tutorial of thirty to forty-five")
     su=t.get("summary",{})
     if not su.get("title") or not su.get("say") or not su.get("aims"): errors.append(f"[{where}] the closing card needs a title, words and aims")
-    for a in [su.get("say","")]+su.get("aims",[])+[su.get("sign","")]: words("summary",a)
+    for a in [su.get("say","")]+[l.get("say","") for y in su.get("story",[]) for l in y.get("lines",[])]+su.get("aims",[])+[su.get("sign","")]: words("summary",a)
 
 def main():
     ev,tx,sp,bd,sc=load_corpus()

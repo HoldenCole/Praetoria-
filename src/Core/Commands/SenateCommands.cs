@@ -148,6 +148,8 @@ public sealed class VoteCommand : ICommand
     private readonly string _motionId; private readonly int _stance;
     public VoteCommand(string actorId, string motionId, int stance) { ActorId = actorId; _motionId = motionId; _stance = Math.Sign(stance); }
     public string ActorId { get; }
+    public string MotionId => _motionId;
+    public int Stance => _stance;
     public string Describe() => $"vote {(_stance > 0 ? "for" : _stance < 0 ? "against" : "abstain on")} {_motionId}";
     public string? Refusal(CommandContext ctx)
     {

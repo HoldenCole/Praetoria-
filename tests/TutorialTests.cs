@@ -24,7 +24,7 @@ public class TutorialTests
     {
         var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(Root, Cat.Start), Cat.Seed);
         w.Mode = World.ModeContinue;
-        Praetoria.Core.Galaxy.GalaxyGrowth.Grow(w, Content, "small");
+        Praetoria.Core.Galaxy.GalaxyGrowth.Grow(w, Content, "small", Cat.Shape);
         MoneySettings.Begin(w);
         TutorialSystem.Begin(w);
         var tc = new TurnController(w, Content); tc.Fleets.HandBattles = true;   // the client's default: the player's battles are fought by hand
@@ -43,15 +43,15 @@ public class TutorialTests
     public void TheContent_IsWhole_AndTheCheckFindsNothingWrongWithIt()
     {
         Assert.False(Cat.IsEmpty);
-        Assert.InRange(Cat.Steps.Count, 20, 30);
+        Assert.InRange(Cat.Steps.Count, 30, 45);
         Assert.Empty(ContentValidator.TutorialIssues(Content).Where(i => i.Severity == "error").Select(i => i.Where + ": " + i.Message));
         Assert.Equal(Cat.Steps.Count, Cat.Steps.Select(s => s.Id).Distinct().Count());
         // every part of the game the tutorial names is taught by a step of its own, and the parts come in the order the steps take them
         foreach (var (id, name) in Cat.Parts) { Assert.False(string.IsNullOrWhiteSpace(name)); Assert.Contains(Cat.Steps, s => s.Part == id); }
-        Assert.Equal(14, Cat.Parts.Count);
+        Assert.Equal(5, Cat.Parts.Count);   // a year each
         // the things the brief asks it to teach are each finished by doing them, not by reading about them
-        foreach (var end in new[] { "report", "year:2", "seen:brief", "seen:character", "seen:dynasty", "did:heir", "seen:house:ledger", "did:build", "seen:senate", "did:vote", "did:whip",
-                                    "seen:laws", "seen:fleet", "seen:odds", "did:fleet", "did:buy", "seen:houses", "seen:chronicle:house", "did:battle", "did:save" })
+        foreach (var end in new[] { "report", "seen:key", "year:2", "did:post", "did:defended", "did:law", "did:dealing", "seen:brief", "seen:character", "seen:dynasty", "did:heir", "seen:house:ledger", "did:build", "seen:senate", "did:vote", "did:whip",
+                                    "seen:fleet", "seen:odds", "did:fleet", "did:buy", "seen:chronicle:house", "did:battle", "did:save" })
             Assert.Contains(Cat.Steps, s => s.Done.Split('|').Contains(end));
         Assert.NotEmpty(Cat.Summary.Aims);
         Assert.Equal("the_old_lion", Cat.Start);
@@ -100,11 +100,11 @@ public class TutorialTests
         Assert.True(TutorialSystem.Saw(w, FirstStepsSystem.MapPlace));
         Assert.True(Coach(w).Done); Assert.True(Coach(w).CanGoOn);
         Assert.True(TutorialSystem.GoOn(w, Cat));
-        Assert.Equal("treasury", Coach(w).Id);
+        Assert.Equal("road", Coach(w).Id);
         Assert.Contains("map", w.Tutorial!.Finished);
         // back to read a step again, and on
         Assert.True(TutorialSystem.Back(w, Cat)); Assert.Equal("map", Coach(w).Id); Assert.True(Coach(w).Done);
-        Assert.True(TutorialSystem.GoOn(w, Cat)); Assert.Equal("treasury", Coach(w).Id);
+        Assert.True(TutorialSystem.GoOn(w, Cat)); Assert.Equal("road", Coach(w).Id);
     }
 
     [Fact]
@@ -113,7 +113,7 @@ public class TutorialTests
         var (w, tc) = Begin();
         At(w, "report");
         Assert.True(TutorialSystem.Skip(w, Cat));
-        Assert.Equal("endyear", Coach(w).Id);
+        Assert.Equal("pools", Coach(w).Id);
         Assert.Contains("report", w.Tutorial!.Skipped); Assert.DoesNotContain("report", w.Tutorial.Finished);
         Assert.Equal(1, Coach(w).Skipped);
         TutorialSystem.Minimise(w, true); Assert.True(Coach(w).Minimised);
@@ -141,7 +141,7 @@ public class TutorialTests
             Assert.False(string.IsNullOrWhiteSpace(c.Say)); Assert.False(string.IsNullOrWhiteSpace(c.Do));
         }
         // the seat is the world the map opens on (the house's keep), not its most populous world
-        At(w, "map"); Assert.Contains("Castellan Keep at Anvil's Rest", Coach(w).Say); Assert.Contains("anvils_rest", Coach(w).Ring[0]);
+        At(w, "map"); Assert.Contains("Castellan Keep is here, at Anvil's Rest", Coach(w).Say); Assert.Contains("anvils_rest", Coach(w).Ring[0]);
         w.Tutorial!.Step = Cat.Steps.Count; var end = Coach(w);
         Assert.True(end.AtEnd); Assert.Equal(Cat.Summary.Aims.Count, end.Aims.Count);
         Assert.All(end.Aims.Append(end.EndSay).Append(end.Sign), a => Assert.DoesNotContain("{", a));
@@ -193,7 +193,7 @@ public class TutorialTests
         Assert.True(TutorialSystem.Did(w, TutorialSystem.Save)); Assert.True(Coach(w).Done);
         // a year reached
         At(w, "endyear"); Assert.False(Coach(w).Done);
-        NextYear(tc); Assert.True(Coach(w).Done);
+        NextYear(tc); Assert.Equal("brief", Coach(w).Id); Assert.Contains("endyear", w.Tutorial!.Finished);   // the year turned, the coach is on
     }
 
     [Fact]
@@ -239,7 +239,7 @@ public class TutorialTests
         NextYear(tc);
         var battle = w.Joined.Single(b => b.HandOf == p.HouseId);
         Assert.Equal(Cat.RaidersAt, battle.SystemId);
-        At(w, "battle"); Assert.Equal("battle:" + battle.Id, Coach(w).Show);
+        At(w, "fight"); Assert.Equal("battle:" + battle.Id, Coach(w).Show);
         int ours = battle.Attacker.HouseId == p.HouseId ? battle.Chance : 100 - battle.Chance;
         Assert.True(ours >= 60, $"the staff gives {ours} in 100");   // a battle the house can win
         Assert.True(Run(tc, new LeaveToAdmiralCommand(p.Id, battle.Id, tc.Fleets)));
@@ -257,7 +257,7 @@ public class TutorialTests
         Assert.True(Run(tc, new MoveFleetCommand(p.Id, fleet.Id, Cat.RaidersAt, Content.Fleets)));
         NextYear(tc);
         var battle = w.Joined.Single(b => b.HandOf == p.HouseId);
-        At(w, "battle");
+        At(w, "fight");
         // a round told while the battle still stands is not the battle fought: the coach stays with the player through the rounds
         TutorialSystem.Acted(w, new PlayTacticCommand(p.Id, battle.Id, "line", tc.Fleets));
         Assert.False(Coach(w).Done);
@@ -328,7 +328,7 @@ public class TutorialTests
         }
         var mid = SaveSystem.Deserialize(tc.SaveMidYear()); Same(mid.Tutorial!);
         var tm = new TurnController(mid, Content); tm.Resume();
-        Assert.Equal("pools", TutorialProjection.Build(mid, Content)!.Id);
+        Assert.Equal("treasury", TutorialProjection.Build(mid, Content)!.Id);
         var between = SaveSystem.Deserialize(SaveSystem.Serialize(w)); Same(between.Tutorial!);
         // a plain saga's save carries none
         var plain = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(Root, "the_old_lion"), 1);
@@ -344,5 +344,96 @@ public class TutorialTests
         TutorialSystem.Carry(w.Tutorial, before);
         Assert.Equal(w.Tutorial!.Step, before.Tutorial!.Step);
         Assert.Contains("map", before.Tutorial.Seen); Assert.Contains("welcome", before.Tutorial.Finished);
+    }
+
+    // ---------------- the affair: the tutorial's five years ----------------
+
+    private static BriefingItem Report(TurnController tc, string id) => tc.Briefing.Single(b => b.Fired.Def.Id == id);
+    /// <summary>To the year of the battle, the raiders beaten.</summary>
+    private static (World w, TurnController tc) Beaten()
+    {
+        var (w, tc) = Begin(); var p = w.Protagonist!; var fleet = LionsFleet(w);
+        NextYear(tc); NextYear(tc);
+        Assert.True(tc.Resolve(Report(tc, "tutorial_two_haulers"), "pay_the_families"));
+        Assert.True(Run(tc, new MoveFleetCommand(p.Id, fleet.Id, Cat.RaidersAt, Content.Fleets)));
+        NextYear(tc);
+        var battle = w.Joined.Single(b => b.HandOf == p.HouseId);
+        Assert.True(Run(tc, new LeaveToAdmiralCommand(p.Id, battle.Id, tc.Fleets)));
+        return (w, tc);
+    }
+
+    [Fact]
+    public void TheMapLesson_StandsByAGateOnTheGreatRoad_KeptByTheRival()
+    {
+        var (w, _) = Begin(); var g = w.Galaxy!;
+        Assert.Contains(Cat.Gate, g.Chokepoints()); Assert.True(g.OnRoad(Cat.Gate)); Assert.True(g.OnRoad("anvils_rest"));
+        Assert.Contains(Cat.Gate, g.Neighbors("anvils_rest"));
+        Assert.Contains(w.Holdings.Values, h => h.SystemId == Cat.Gate && h.OwnerId == Cat.Rival);
+        At(w, "road"); Assert.Contains("Cinder Gate", Coach(w).Do); Assert.False(Coach(w).Done);
+        TutorialSystem.Saw(w, "key"); Assert.True(Coach(w).Done); Assert.Contains("House Oriel", Coach(w).After);
+    }
+
+    [Theory]
+    [InlineData("box_before_the_senate", "The Senate asked")]
+    [InlineData("box_for_a_price", "paid for her box")]
+    [InlineData("box_in_the_strongroom", "out of the strongroom")]
+    public void TheAffair_IsToldInItsYears_AndTheLastReportFollowsFromTheAnswerBefore(string answer, string told)
+    {
+        var (w, tc) = Beaten();
+        // the captain's box comes with the battle won, in the same year
+        Assert.True(TutorialSystem.Won(w));
+        var box = Report(tc, "tutorial_captains_box");
+        Assert.Equal(3, tc.Offer(box).Count(o => o.Available));
+        Assert.True(tc.Resolve(box, answer));
+        NextYear(tc);
+        Assert.True(w.Char(Cat.Kin)!.Alive);   // spared a death of age while the tutorial runs
+        var hand = Report(tc, "tutorial_the_hand");
+        var text = Content.Text("tutorial_the_hand")!; int v = hand.Fired.Version;
+        var words = Praetoria.Core.Events.TextRenderer.Substitute(text.BodyOf(v), new Praetoria.Core.Events.EvalContext(w, hand.Fired.Binding, new Praetoria.Core.Rng.SplitMix64Rng(1)));
+        Assert.Contains(told, words); Assert.Contains("Bastien", words);
+        Assert.True(tc.Resolve(hand, "hand_burned"));
+        w.Tutorial!.Step = Cat.Steps.Count;
+        var story = Coach(w).Story;
+        Assert.Contains(story, l => l.Contains("Bastien Castellan")); Assert.Contains(story, l => l.Contains("paid the families")); Assert.All(story, l => Assert.DoesNotContain("{", l));
+        // each comes once
+        NextYear(tc); Assert.DoesNotContain(tc.Briefing, b => b.Fired.Def.Id.StartsWith("tutorial_"));
+    }
+
+    [Fact]
+    public void TheSteward_SpeaksOfHowAThingWasDone_AndOnlyOnceItIs()
+    {
+        var (w, tc) = Begin();
+        At(w, "report"); Assert.Equal("", Coach(w).After);
+        Assert.True(tc.Resolve(Report(tc, "tutorial_shipwrights_bill"), "let_the_bill_wait"));
+        Assert.Contains("It waits", Coach(w).After);
+        NextYear(tc);
+        At(w, "vote"); Assert.True(Run(tc, new VoteCommand(w.ProtagonistId, w.Tutorial!.Motion, -1)));
+        Assert.StartsWith("Against", Coach(w).After);
+        Assert.True(Run(tc, new VoteCommand(w.ProtagonistId, w.Tutorial!.Motion, 1)));   // a vote changed is spoken of as it stands
+        Assert.StartsWith("For", Coach(w).After);
+    }
+
+    [Fact]
+    public void ThePlayerWhoRunsAhead_IsMetWhereTheyAre()
+    {
+        var (w, tc) = Begin();
+        At(w, "whip"); NextYear(tc); NextYear(tc);   // the motion is counted: there is nothing left to whip, and the year is turned
+        Assert.Equal("counted", Coach(w).Id);
+        Assert.Contains("Relief", Coach(w).Say);
+        // the raiders not yet met in the year of the battle: the step stands, and says so
+        NextYear(tc); At(w, "fight");
+        Assert.Contains("send it, then end the year", Coach(w).Do);
+        // and with no box found, the steps about it are passed over without a word
+        Assert.True(TutorialSystem.Skip(w, Cat)); Assert.Equal("chronicle", Coach(w).Id);
+        At(w, "houses"); Assert.True(TutorialSystem.Skip(w, Cat)); Assert.Equal("alerts", Coach(w).Id);
+    }
+
+    [Fact]
+    public void Undo_TakesBackAnAnswer_SoTheStewardDoesNotSpeakOfIt()
+    {
+        var (w, tc) = Begin(); var before = SaveSystem.Deserialize(tc.SaveMidYear());
+        Assert.True(tc.Resolve(Report(tc, "tutorial_shipwrights_bill"), "pay_in_materials"));
+        TutorialSystem.Carry(w.Tutorial, before);
+        Assert.DoesNotContain("answer:pay_in_materials", before.Tutorial!.Did);
     }
 }

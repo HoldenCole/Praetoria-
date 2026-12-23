@@ -22,6 +22,9 @@ public sealed class ResolveChoiceCommand : ICommand
     }
 
     public string ActorId { get; }
+    /// <summary>The report answered and the answer given (the tutorial's steward speaks of it afterwards).</summary>
+    public string EventId => _fired.Def.Id;
+    public string ChoiceId => _choiceId;
 
     public string Describe() => $"resolve {_fired.Def.Id} → {_choiceId}";
 

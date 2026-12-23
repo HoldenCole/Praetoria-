@@ -17,7 +17,7 @@
         {
             <button class="co-strip" data-coach-open title="@($"Open the coach again: {m.MentorName}, step {m.At} of {m.Of}")" aria-expanded="false" @onclick="() => G.CoachFold(false)">
                 <span class="co-face sm">@Face(m, 30)</span>
-                <span class="co-strip-t"><span class="co-kick">Tutorial · step @m.At of @m.Of</span><b>@m.Title</b></span>
+                <span class="co-strip-t"><span class="co-kick">@Kick(m)</span><b>@m.Title</b></span>
                 @if (ticked) { <Icon Name="check" Tone="good" Size="14" /> }
                 <Icon Name="chev" Tone="brass" Size="11" Class="co-open-chev" />
             </button>
@@ -27,27 +27,27 @@
             @* beside the map's panel of a system with a fleet picked, the map is the work: the plate closes up to this (css/win/coach.css) *@
             <div class="co-squeeze" data-coach-squeeze title="The steward stands aside while the fleet's bar and the system's panel are open. Close the panel to read him in full.">
                 <span class="co-face sm">@Face(m, 30)</span>
-                <span class="co-strip-t"><span class="co-kick">Tutorial · step @m.At of @m.Of</span><b>@m.Title</b><span class="co-sq-do">@m.Do</span></span>
+                <span class="co-strip-t"><span class="co-kick">@Kick(m)</span><b>@m.Title</b><span class="co-sq-do">@m.Do</span></span>
                 @if (ticked) { <Icon Name="check" Tone="good" Size="14" /> }
             </div>
             <header class="co-head">
                 <span class="co-face">@Face(m, 52)</span>
                 <div class="co-who">
-                    <div class="co-kick" data-coach-step-of><span>Tutorial</span><span>· step @m.At of @m.Of</span></div>
+                    <div class="co-kick" data-coach-step-of><span>Part @m.PartAt of @m.Parts</span><span>· step @m.InPart of @m.PartOf</span></div>
                     <b class="co-name">@m.MentorName</b>
                     <span class="co-role">@m.MentorTitle</span>
                 </div>
                 <button class="aim-fold" data-coach-fold title="Fold the coach to a strip. It goes on waiting for the step; open it again whenever you like." aria-label="Fold the coach" aria-expanded="true" @onclick="() => G.CoachFold(true)"><Icon Name="chev" Tone="brass" Size="10" /></button>
                 <button class="aim-x" data-coach-quit title="Quit the tutorial: the saga plays on as any other" aria-label="Quit the tutorial" @onclick="Quit"><Icon Name="close" Tone="ivory" Size="11" /></button>
             </header>
-            <div class="co-parts" title="@($"Part {m.PartAt} of {m.Parts}: {m.PartName}")" data-coach-part="@m.Part">
+            <div class="co-parts" title="@($"Part {m.PartAt} of {m.Parts}: {m.PartName}. Step {m.At} of {m.Of} in all")" data-coach-part="@m.Part">
                 <span class="co-dia" aria-hidden="true">
-                    @for (int i = 1; i <= m.Parts; i++) { <i class="@(i < m.PartAt ? "past" : i == m.PartAt ? "now" : "")"></i> }
+                    @for (int i = 1; i <= m.PartOf; i++) { <i class="@(i < m.InPart ? "past" : i == m.InPart ? "now" : "")"></i> }
                 </span>
                 <span class="co-part-n">@m.PartName</span>
             </div>
             <h3 class="co-title">@m.Title</h3>
-            <p class="co-say" data-coach-say>@m.Say</p>
+            @if (Telling(m)) { <p class="co-say co-after" data-coach-say data-coach-after>@m.After</p> } else { <p class="co-say" data-coach-say>@m.Say</p> }
             <div class="co-do @(m.Reading ? "read" : "") @(ticked ? "done" : "")" data-coach-do="@(ticked ? "done" : m.Reading ? "read" : "open")">
                 @if (ticked) { <Icon Name="check" Tone="good" Size="16" /> } else { <i class="co-mark" aria-hidden="true"></i> }
                 <span>@m.Do</span>
@@ -75,6 +75,12 @@ else if (Model is { AtEnd: true } e)
                     <p class="ce-count" data-coach-finished="@e.Finished" data-coach-skipped="@e.Skipped">@Counted.Of(e.Finished, "step") done@(e.Skipped > 0 ? ", " + e.Skipped + " skipped" : ""), in @Counted.Of(e.Parts, "part").</p>
                 </div>
             </div>
+            @if (e.Story.Count > 0)
+            {
+                <h4 class="ce-h">Your five years</h4>
+                <ul class="ce-story" data-coach-story="@e.Story.Count">@foreach (var l in e.Story) { <li>@l</li> }</ul>
+                <h4 class="ce-h">What I would aim for now</h4>
+            }
             <ol class="ce-aims">
                 @foreach (var a in e.Aims) { <li><i aria-hidden="true"></i><span>@a</span></li> }
             </ol>
@@ -101,8 +107,11 @@ else if (Model is { AtEnd: true } e)
         if (Model is not { AtEnd: false } m) { _id = ""; return; }
         bool ticked = m.Done && !m.Reading;
         if (m.Id != _id) { _id = m.Id; _doneOnArrival = ticked; _ticking = false; return; }
-        if (ticked && !_doneOnArrival && !_ticking) { _ticking = true; _ = GoOnSoon(m.Id); }
+        if (ticked && !_doneOnArrival && !_ticking && m.After.Length == 0) { _ticking = true; _ = GoOnSoon(m.Id); }
     }
+    /// <summary>The step is done, here and now, and the steward has a word for how it was done: it takes the place of what he said, and he waits.</summary>
+    private bool Telling(CoachModel m) => m.Done && !m.Reading && !_doneOnArrival && m.After.Length > 0;
+    private static string Kick(CoachModel m) => $"Part {m.PartAt} · step {m.InPart} of {m.PartOf}";
     private async Task GoOnSoon(string id)
     {
         await Task.Delay(1300);

@@ -245,7 +245,7 @@ public sealed class GameClient
         var world = WorldBuilder.FromScenario(Scenario(scenarioId), seed);
         world.Mode = mode; world.Difficulty = difficulty; world.CrisisIntensity = intensity; world.FamilyAutonomy = autonomy; world.Beyond = beyond; world.BeyondAggression = aggression;
         world.MoneyEase = ease; foreach (var ch in boosts ?? Array.Empty<string>()) world.Boosts.Add(ch);   // how easy money is, and what the game is begun with (docs/MONEY.md, "Settings")
-        Praetoria.Core.Galaxy.GalaxyGrowth.Grow(world, content, size, tutorial ? Praetoria.Core.Galaxy.GalaxyLayout.Written : shape);   // a larger map, if one was asked for (docs/GALAXY_SIZE.md)
+        Praetoria.Core.Galaxy.GalaxyGrowth.Grow(world, content, size, tutorial ? (content.Tutorial.Shape.Length > 0 ? content.Tutorial.Shape : Praetoria.Core.Galaxy.GalaxyLayout.Written) : shape);   // a larger map, if one was asked for (docs/GALAXY_SIZE.md)
         if (!creation.IsEmpty) CharacterCreation.Apply(world, content, creation);
         ScenarioId = scenarioId; Seed = seed;
         MoneySettings.Begin(world);

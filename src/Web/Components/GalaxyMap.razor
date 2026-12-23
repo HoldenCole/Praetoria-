@@ -506,6 +506,7 @@
             // order is given by the button in the order bar, never by the click
             _systemId = id; _ = OnPicked.InvokeAsync();
             G.Saw(FirstStepsSystem.MapPlace);   // a world picked on the map: the first years' "find your world" (docs/ACADEMY.md)
+            if (G.InTutorial && w.Galaxy?.Chokepoints().Contains(id) == true) G.Saw("key");   // a key system: the tutorial's lesson of the roads (docs/TUTORIAL.md)
         }
         else if (kind == "send")
         {

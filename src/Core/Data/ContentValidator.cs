@@ -137,7 +137,7 @@ public static class ContentValidator
                         CheckTokens(issues, $"{at}.{cid}", ctext, roles, imperiumOnly);
                     }
                 }
-                if (text.Versions.Count > 0 && !e.Repeatable)
+                if (text.Versions.Count > 0 && !e.Repeatable && !(db.Tutorial?.Reports.Any(r => r.Event == e.Id && r.Versions.Count > 0) ?? false))   // the tutorial names which version its report comes in
                     issues.Add(new("warning", e.Id, "versions of the words on an event that comes once: only the first is ever read."));
             }
 
@@ -163,13 +163,14 @@ public static class ContentValidator
     }
 
     /// <summary>The acts a tutorial step may wait on ("did:vote"), and the windows and places it may wait to be opened ("seen:house:ledger").</summary>
-    public static readonly IReadOnlySet<string> TutorialActs = new HashSet<string>(StringComparer.Ordinal) { "vote", "fleet", "buy", "venture", "build", "law", "battle", "whip", "heir", "save", "report" };
-    public static readonly IReadOnlySet<string> TutorialPlaces = new HashSet<string>(StringComparer.Ordinal) { "map", "fleet", "odds", "brief", "character", "dynasty", "house", "planets", "military", "exchange", "senate", "laws", "houses", "chronicle", "office" };
+    public static readonly IReadOnlySet<string> TutorialActs = new HashSet<string>(StringComparer.Ordinal) { "vote", "fleet", "buy", "venture", "build", "law", "battle", "whip", "heir", "save", "report", "post", "dealing", "defended" };
+    public static readonly IReadOnlySet<string> TutorialPlaces = new HashSet<string>(StringComparer.Ordinal) { "map", "fleet", "odds", "brief", "character", "dynasty", "house", "planets", "military", "exchange", "senate", "laws", "houses", "chronicle", "office", "key" };
     /// <summary>The names the coach's words may carry (TutorialProjection.Words).</summary>
     public static readonly IReadOnlySet<string> TutorialTokens = new HashSet<string>(StringComparer.Ordinal)
     {
-        "house", "rank", "first", "seat", "seatAt", "seatAtId", "fleet", "fleetAt", "fleetId", "raiders", "raidersAt", "raidersAtId",
-        "heir", "heirFirst", "heir.he", "heir.him", "heir.his", "motion", "motionBy", "motionId", "mentor", "year"
+        "house", "rank", "first", "seat", "seatAt", "seatAtId", "fleet", "fleetAt", "fleetAtId", "fleetId", "raiders", "raidersAt", "raidersAtId",
+        "heir", "heirFirst", "heir.he", "heir.him", "heir.his", "motion", "motionBy", "motionId", "mentor", "year",
+        "gate", "gateId", "gateBy", "rival", "rivalFirst", "rivalHouse", "kin", "kinFirst", "threat", "threatId", "threatBy"
     };
     private static readonly Regex CoachTokenRx = new(@"\{([a-zA-Z.]+)\}", RegexOptions.Compiled);
 
@@ -191,6 +192,36 @@ public static class ContentValidator
                 if (!TutorialTokens.Contains(m.Groups[1].Value)) yield return new("error", where, $"the coach does not know the name {{{m.Groups[1].Value}}}.");
             foreach (var slip in Slips(text)) yield return new("error", where, slip + ".");
         }
+        // a condition of a line, a step or a report's telling: every word one the engine reads, every event and answer named there to be found
+        var answers = cat.Reports.Select(r => r.Event).Append(cat.Opening).Where(e => e.Length > 0).ToDictionary(e => e, e => db.Event(e), StringComparer.Ordinal);
+        IEnumerable<ContentIssue> Reads(string where, string condition)
+        {
+            foreach (var word in condition.Split(new[] { ' ', '|' }, StringSplitOptions.RemoveEmptyEntries).Select(x => x.TrimStart('!')))
+            {
+                if (!Systems.TutorialSystem.Words.Contains(word) && !Systems.TutorialSystem.Named.Any(n => word.StartsWith(n, StringComparison.Ordinal) && word.Length > n.Length))
+                    yield return new("error", where, $"the coach cannot read '{word}' in a condition.");
+                else if (word.StartsWith("did:answer:", StringComparison.Ordinal) && !answers.Values.Any(e => e?.Choice(word[11..]) != null)) yield return new("error", where, $"no report of the tutorial has the answer '{word[11..]}'.");
+                else if ((word.StartsWith("report:", StringComparison.Ordinal) || word.StartsWith("drawn:", StringComparison.Ordinal)) && !answers.ContainsKey(word[(word.IndexOf(':') + 1)..])) yield return new("error", where, $"'{word}' names no report of the tutorial.");
+            }
+        }
+        IEnumerable<ContentIssue> Lines(string where, IEnumerable<TutorialLine> lines)
+        {
+            foreach (var l in lines)
+            {
+                if (l.Say.Length == 0) yield return new("error", where, "a line of the mentor's has no words.");
+                int n = l.Say.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length; if (n > 75) yield return new("error", where, $"the mentor says {n} words: 75 at most.");
+                foreach (var i in Words(where, l.Say).Concat(Reads(where, l.If))) yield return i;
+            }
+        }
+        foreach (var r in cat.Reports)
+        {
+            if (db.Event(r.Event) is not { Moment: true } ev || !ev.Conditions.OfType<WorldFlagCondition>().Any(c => c.Value && c.Flag == r.Flag)) yield return new("error", at, $"the tutorial's report '{r.Event}' must be a moment drawn by its flag '{r.Flag}'.");
+            if (!(r.On == "won" || (r.On.StartsWith("year:", StringComparison.Ordinal) && int.TryParse(r.On[5..], out _)) || (r.On.StartsWith("after:", StringComparison.Ordinal) && answers.ContainsKey(r.On[6..])))) yield return new("error", at, $"the tutorial's report '{r.Event}' comes on '{r.On}', which the engine does not read (year:n, won, after:report).");
+            if (r.Versions.Count > 0 && db.Text(r.Event)?.VersionCount != r.Versions.Count) yield return new("error", at, $"the tutorial's report '{r.Event}' names {r.Versions.Count} tellings and its text has {db.Text(r.Event)?.VersionCount ?? 0}.");
+            foreach (var i in r.Versions.SelectMany(v => Reads(at + " report " + r.Event, v.If))) yield return i;
+        }
+        foreach (var i in cat.Summary.Story.SelectMany(l => Lines(at + " story", l))) yield return i;
+        if (cat.Shape.Length > 0 && !Galaxy.GalaxyLayout.Shapes.Contains(cat.Shape)) yield return new("error", at, $"the tutorial's galaxy '{cat.Shape}' is not a shape there is.");
         foreach (var s in cat.Steps)
         {
             string where = at + " step " + (s.Id.Length > 0 ? s.Id : "(no id)");
@@ -204,11 +235,14 @@ public static class ContentValidator
                 bool ok = d == "next" ? s.Done == "next"
                     : d == "report" || (d.StartsWith("did:", StringComparison.Ordinal) && TutorialActs.Contains(d[4..]))
                     || (d.StartsWith("seen:", StringComparison.Ordinal) && TutorialPlaces.Contains(d[5..].Split(':')[0]))
-                    || (d.StartsWith("year:", StringComparison.Ordinal) && int.TryParse(d[5..], out var y) && y >= 2);
+                    || (d.StartsWith("year:", StringComparison.Ordinal) && int.TryParse(d[5..], out var y) && y >= 2)
+                    || (d.StartsWith("past:", StringComparison.Ordinal) && answers.ContainsKey(d[5..]))
+                    || (d.StartsWith("did:answered:", StringComparison.Ordinal) && answers.ContainsKey(d[13..]));
                 if (!ok) yield return new("error", where, $"the step's end '{d}' is not one the engine reads (next, report, did:act, seen:place, year:n).");
             }
             if (s.In is not ("" or "event" or "brief" or "battle")) yield return new("error", where, $"the step is done in '{s.In}': the coach follows the player into event, brief or battle only.");
             if (s.In.Length > 0 && s.Hint.Length == 0) yield return new("error", where, "a step done in a box needs the words the coach says there (hint).");
+            foreach (var i in Lines(where + " sayIf", s.SayIf).Concat(Lines(where + " doIf", s.DoIf)).Concat(Lines(where + " after", s.After)).Concat(Reads(where + " needs", s.Needs))) yield return i;
             foreach (var i in Words(where + " title", s.Title).Concat(Words(where + " say", s.Say)).Concat(Words(where + " do", s.Do)).Concat(Words(where + " hint", s.Hint))
                 .Concat(Words(where + " show", s.Show)).Concat(s.Ring.SelectMany(r => Words(where + " ring", r)))) yield return i;
         }

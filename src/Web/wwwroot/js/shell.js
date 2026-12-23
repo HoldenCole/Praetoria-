@@ -42,7 +42,9 @@
     const co = q('.gs-shell.game .aim-plate.coach:not(.folded)'), win = box(q('.gs-shell.game .screen.window')), sysWin = box(q('.gs-shell.game .galaxy .ui-win.sys-win'));
     const side = win || sysWin, olEl = q('.gs-shell.game .outliner');
     const narrow = !!(co && side && olEl && olEl.getBoundingClientRect().left - side.right < 25.6 * rem);
-    const squeeze = narrow && !win && !!sysWin && !!box(ob), tight = narrow && !squeeze;
+    // But once the step is done and the steward has a word for how it was done, he is read in full: the strip has no room for it, nor for Next
+    const telling = !!(co && co.querySelector('[data-coach-after]'));
+    const squeeze = narrow && !win && !!sysWin && !!ob && !telling, tight = narrow && !squeeze;
     root.classList.toggle('coach-tight', tight); root.classList.toggle('coach-squeeze', squeeze);
     if (co) {
       const top = co.getBoundingClientRect().top, con = tight ? box(q('.gs-shell.game .console')) : null;
