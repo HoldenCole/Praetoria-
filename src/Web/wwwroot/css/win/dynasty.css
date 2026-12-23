@@ -19,7 +19,7 @@
 /* ---- the header: the family painting; the facts in two columns that fold to one where narrow ---- */
 .dyn-head .ui-head-art { background-position: center 45%; }
 .dyn-head .ui-facts { display: grid; grid-template-columns: repeat(2, max-content); gap: .2667rem 1.0667rem; }
-.dyn-head .ui-facts > span { white-space: nowrap; cursor: help; text-shadow: 0 1px 2px #000, 0 0 6px rgba(0,0,0,.9); }
+.dyn-head .ui-facts > span { white-space: nowrap; cursor: help; text-shadow: 0 1px 2px #000000, 0 0 6px rgba(0, 0, 0,.9); }
 .dyn-head .ui-plinth { justify-content: space-between; }
 .dyn-head .ui-plinth .ui-fig + .ui-fig { margin-left: .6rem; padding-left: 1rem; }
 .dyn-head .ui-fig[title] { cursor: help; }
@@ -28,46 +28,46 @@
 .dyn-head:has(.ui-head-act:not(:empty)) :is(.ui-kick, .ui-title) { padding-right: 9.6rem; }
 
 /* ---- the tree: plates on brass lines, a row a generation ---- */
-.dy-tree-wrap { overflow-x: auto; padding: .8rem var(--yg-r) .4rem var(--yg-l); scrollbar-width: thin; scrollbar-color: #949fb1 #05070a; }
-.tree.dy-tree { position: relative; display: block; width: auto; height: calc(var(--rows) * 9.3333rem); margin: 0 auto; background: radial-gradient(ellipse at 50% 0%, rgba(148,159,177,.07), transparent 62%); border-radius: 0; }
+.dy-tree-wrap { overflow-x: auto; padding: .8rem var(--yg-r) .4rem var(--yg-l); scrollbar-width: thin; scrollbar-color: #6cae99 #12040a; }
+.tree.dy-tree { position: relative; display: block; width: auto; height: calc(var(--rows) * 9.3333rem); margin: 0 auto; background: radial-gradient(ellipse at 50% 0%, rgba(108, 174, 153,.07), transparent 62%); border-radius: 0; }
 .dy-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.dy-lines .ln { fill: none; stroke: #77808e; stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; opacity: .9; }
-.dy-lines .wd { fill: none; stroke: #949fb1; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.dy-lines .ln { fill: none; stroke: #4c8e7a; stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; opacity: .9; }
+.dy-lines .wd { fill: none; stroke: #6cae99; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
 .dy-tree .tn { position: absolute; transform: translateX(-50%); width: 6.4rem; display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: .4rem 0 0; margin: 0; border: 0; background: none; cursor: pointer; color: inherit; }
-.dy-tree .tn .portrait { filter: drop-shadow(0 3px 5px rgba(0,0,0,.75)); transition: transform .12s; }
-.dy-tree .tn:hover .portrait { transform: translateY(-1px); filter: drop-shadow(0 0 6px rgba(178,191,212,.45)) drop-shadow(0 3px 5px rgba(0,0,0,.75)); }
-.dy-tree .tn .nm { font: 600 .9333rem/1.1 var(--f-ui); color: var(--ink); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px #000; }
+.dy-tree .tn .portrait { filter: drop-shadow(0 3px 5px rgba(0, 0, 0,.75)); transition: transform .12s; }
+.dy-tree .tn:hover .portrait { transform: translateY(-1px); filter: drop-shadow(0 0 6px rgba(158, 201, 186,.45)) drop-shadow(0 3px 5px rgba(0, 0, 0,.75)); }
+.dy-tree .tn .nm { font: 600 .9333rem/1.1 var(--f-ui); color: var(--ink); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px #000000; }
 .dy-tree .tn .sub { font: 500 .8rem/1.1 var(--f-ui); color: var(--ink-mute); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .dy-tree .tn.me .nm, .dy-tree .tn.heir .nm { color: var(--brass-hi); }
 .dy-tree .tn.dead .nm { color: var(--ink-dim); } .dy-tree .tn.dead .sub { font-style: italic; }
 /* you and the heir: the plate's foot band in bright brass and a small brass diamond under the name (4.15: no thin coloured rings) */
-.dy-tree .tn.me .portrait .pf-band, .dy-tree .tn.heir .portrait .pf-band { background: linear-gradient(90deg, #636a76, #f3d482 50%, #636a76) !important; height: 5px; }
-.dy-tree .tn.me .nm::after, .dy-tree .tn.heir .nm::after { content: ""; display: block; width: .4rem; height: .4rem; margin: .2rem auto 0; transform: rotate(45deg); background: linear-gradient(135deg, #f3d482, #949fb1 55%, #636a76); box-shadow: 0 0 0 1px #000; }
-.dy-tree .tn.focus .portrait { filter: drop-shadow(0 0 8px rgba(203,218,242,.45)); }
+.dy-tree .tn.me .portrait .pf-band, .dy-tree .tn.heir .portrait .pf-band { background: linear-gradient(90deg, #357865, #ffbf8e 50%, #357865) !important; height: 5px; }
+.dy-tree .tn.me .nm::after, .dy-tree .tn.heir .nm::after { content: ""; display: block; width: .4rem; height: .4rem; margin: .2rem auto 0; transform: rotate(45deg); background: linear-gradient(135deg, #ffbf8e, #6cae99 55%, #357865); box-shadow: 0 0 0 1px #000000; }
+.dy-tree .tn.focus .portrait { filter: drop-shadow(0 0 8px rgba(185, 228, 213,.45)); }
 .dy-tree .tn.focus .nm { color: var(--brass-hi); }
 .dy-key { display: inline-flex; align-items: center; gap: .4rem; font: 500 .8667rem/1 var(--f-ui); color: var(--ink-dim); }
-.dy-key i { display: inline-block; width: .8rem; height: .8rem; margin-left: .4rem; box-shadow: 0 0 0 1px #000; }
-.dy-key i.you, .dy-key i.heir { background: #0b0e14; box-shadow: 0 0 0 1px #000, 0 0 0 2px var(--brass); }
+.dy-key i { display: inline-block; width: .8rem; height: .8rem; margin-left: .4rem; box-shadow: 0 0 0 1px #000000; }
+.dy-key i.you, .dy-key i.heir { background: #1c0a12; box-shadow: 0 0 0 1px #000000, 0 0 0 2px var(--brass); }
 .dy-key i.heir { background: var(--brass-hi); }
-.dy-key i.mk { width: .5333rem; height: .5333rem; margin-left: .2667rem; transform: rotate(45deg); background: linear-gradient(135deg, #f3d482, #949fb1 55%, #636a76); box-shadow: 0 0 0 1px #000; }   /* the diamond under the names of you and your heir on the tree */
-.dy-key i.wed { width: 1.2rem; height: 5px; background: none; border-top: 1px solid #949fb1; border-bottom: 1px solid #949fb1; box-shadow: none; }
+.dy-key i.mk { width: .5333rem; height: .5333rem; margin-left: .2667rem; transform: rotate(45deg); background: linear-gradient(135deg, #ffbf8e, #6cae99 55%, #357865); box-shadow: 0 0 0 1px #000000; }   /* the diamond under the names of you and your heir on the tree */
+.dy-key i.wed { width: 1.2rem; height: 5px; background: none; border-top: 1px solid #6cae99; border-bottom: 1px solid #6cae99; box-shadow: none; }
 
 /* ---- whoever is picked on the tree ---- */
 .dy-focus { display: flex; align-items: center; gap: 1rem; padding: .8rem var(--yg-r) .2rem var(--yg-l); }
 .dy-focus-who { min-width: 0; display: flex; flex-direction: column; gap: .2667rem; }
-.dy-focus-nm { display: flex; align-items: center; gap: .5333rem; } .dy-focus-nm b { font: 600 1.2rem/1.1 var(--f-display); letter-spacing: .03em; color: #d2e2fb; } .dy-focus-nm b.brass { color: var(--brass-hi); }
+.dy-focus-nm { display: flex; align-items: center; gap: .5333rem; } .dy-focus-nm b { font: 600 1.2rem/1.1 var(--f-display); color: #c0ecdd; } .dy-focus-nm b.brass { color: var(--brass-hi); }
 .dy-focus-sub { font: 400 .9333rem/1.3 var(--f-ui); color: var(--ink-dim); }
 .dyn-win .dy-kv { min-height: 2.6667rem; }
 .dyn-win .dy-kv:first-of-type { margin-top: .4rem; }
 .dy-traits { display: flex; flex-wrap: wrap; gap: .3333rem 1.0667rem; }
 .dy-trait { display: inline-flex; align-items: center; gap: .3333rem; font: 500 .9333rem/1.2 var(--f-ui); color: var(--ink); cursor: help; } .dy-trait b { font-weight: 600; } .dy-trait.amb { color: var(--brass-hi); }
 .dy-trait .icon { width: 1rem; height: 1rem; }
-.dy-tag { display: inline-flex; align-items: center; height: 1.4667rem; padding: 0 .5333rem; font: 600 .8rem/1 var(--f-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--brass-hi); background: #0b0e14; box-shadow: inset 0 1px 2px #000, 0 0 0 1px rgba(148,159,177,.45); white-space: nowrap; }
-.dy-tag.warn { color: var(--warn); box-shadow: inset 0 1px 2px #000, 0 0 0 1px rgba(157,169,188,.5); }
-.dy-tag.bad { color: var(--bad); box-shadow: inset 0 1px 2px #000, 0 0 0 1px rgba(224,85,63,.55); }
+.dy-tag { display: inline-flex; align-items: center; height: 1.4667rem; padding: 0 .5333rem; font: 600 .8rem/1 var(--f-ui); color: var(--brass-hi); background: #1c0a12; box-shadow: inset 0 1px 2px #000000, 0 0 0 1px rgba(108, 174, 153,.45); white-space: nowrap; }
+.dy-tag.warn { color: var(--warn); box-shadow: inset 0 1px 2px #000000, 0 0 0 1px rgba(117, 184, 163,.5); }
+.dy-tag.bad { color: var(--bad); box-shadow: inset 0 1px 2px #000000, 0 0 0 1px rgba(224, 85, 63,.55); }
 .dy-tag.good { color: var(--good); box-shadow: inset 0 1px 2px #000, 0 0 0 1px rgba(140,196,126,.45); }
-.dyn-win .ui-btn.dy-veto, .dyn-win .ui-btn.you-veto { box-shadow: var(--sh-plate), inset 0 -2px 0 rgba(224,85,63,.7); }
-.dyn-win .ui-btn:disabled { color: #b9b4a8; background: linear-gradient(#1d222d, #141821); cursor: not-allowed; }
+.dyn-win .ui-btn.dy-veto, .dyn-win .ui-btn.you-veto { box-shadow: var(--sh-plate), inset 0 -2px 0 rgba(224, 85, 63,.7); }
+.dyn-win .ui-btn:disabled { color: #b9b4a8; background: linear-gradient(#361b27, #29131d); cursor: not-allowed; }
 .dyn-win .ui-btn:disabled .icon { opacity: .7; }
 
 /* ---- the line of succession: the place in the line, the face, who they are ---- */
@@ -77,7 +77,7 @@
 .dy-rank { width: 1.6rem; flex: none; text-align: center; font: 600 1.2rem/1 var(--f-display); color: var(--ink-mute); }
 .dy-heir.first .dy-rank { color: var(--brass-hi); }
 .dy-heir.first .ui-row-nm { color: var(--brass-hi); }
-.dy-pick { cursor: pointer; text-decoration: underline dotted rgba(148,159,177,.6); text-underline-offset: .2rem; } .dy-pick:hover { color: var(--brass-hi); }
+.dy-pick { cursor: pointer; text-decoration: underline dotted rgba(108, 174, 153,.6); text-underline-offset: .2rem; } .dy-pick:hover { color: var(--brass-hi); }
 .dy-strip { margin: .6667rem var(--yg-r) .2rem var(--yg-l); }
 /* a row that carries .suit for tools/browser keeps the row's own gutters over the old ".panel.education .suit" rule */
 .dyn-win .panel .ui-row.suit { padding: .4667rem 1.6rem .4667rem 1.8667rem; border-top: 0; }
@@ -86,8 +86,8 @@
 /* ---- a person block: a face (or two), and beside it what they are, a meter, and the plates ---- */
 /* the person blocks carry .suit for tools/browser, and the old ".panel.ambitions .suit" rules (and the like) outweigh a single class: hence the window's name in front */
 :is(.dyn-win, .hu-win) .dy-blk, .dyn-win .panel .dy-blk.suit, .dyn-win .panel .dy-blk.suit.incoming { border-top: 0; border-left: 0; padding: .8rem var(--yg-r) .5333rem var(--yg-l); }
-:is(.dyn-win, .hu-win) .dy-blk { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .9333rem; align-items: start; position: relative; padding: .8rem var(--yg-r) .5333rem var(--yg-l); border-bottom: 1px solid rgba(255,255,255,.05); }
-:is(.dyn-win, .hu-win) .dy-blk.incoming { background: linear-gradient(90deg, rgba(148,159,177,.08), rgba(255,255,255,0) 60%); }
+:is(.dyn-win, .hu-win) .dy-blk { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .9333rem; align-items: start; position: relative; padding: .8rem var(--yg-r) .5333rem var(--yg-l); border-bottom: 1px solid rgba(255, 255, 255,.05); }
+:is(.dyn-win, .hu-win) .dy-blk.incoming { background: linear-gradient(90deg, rgba(108, 174, 153,.08), rgba(255, 255, 255,0) 60%); }
 :is(.dyn-win, .hu-win) .dy-blk.incoming::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--brass); }
 :is(.dyn-win, .hu-win) .dy-blk.warn::before { background: var(--warn); }
 .dy-pair { display: flex; gap: .2667rem; }
@@ -117,14 +117,14 @@
 .dyn-win .terms > span { color: var(--ink-dim); margin-right: .1333rem; cursor: help; }
 .dyn-win .terms > i { flex-basis: 100%; height: 0; }
 .dyn-win .terms .opt, .dyn-win .opt, .dyn-win .opt.inline.tiny { display: inline-flex; align-items: center; width: auto; height: 1.8667rem; margin: 0; padding: 0 .6667rem; font: 600 .8667rem/1 var(--f-ui); color: #eae2cc; white-space: nowrap; cursor: pointer;
-  background: linear-gradient(#323b50, #1c2231); border: 1px solid #000; border-radius: 2px; box-shadow: var(--sh-plate); text-shadow: 0 1px 0 #000; }
-.dyn-win .opt:hover:not(:disabled) { box-shadow: var(--sh-plate), 0 0 0 1px var(--brass-mid); background: linear-gradient(#3a4560, #212839); }
-.dyn-win .opt.here, .dyn-win .opt.inline.here { color: var(--brass-hi); background: #0b0e14; box-shadow: inset 0 2px 4px #000, inset 0 -2px 0 var(--brass); }
+  background: linear-gradient(#553242, #361c28); border: 1px solid #000000; border-radius: 2px; box-shadow: var(--sh-plate); text-shadow: 0 1px 0 #000000; }
+.dyn-win .opt:hover:not(:disabled) { box-shadow: var(--sh-plate), 0 0 0 1px var(--brass-mid); background: linear-gradient(#603c4c, #3e212e); }
+.dyn-win .opt.here, .dyn-win .opt.inline.here { color: var(--brass-hi); background: #1c0a12; box-shadow: inset 0 2px 4px #000000, inset 0 -2px 0 var(--brass); }
 .dyn-win .terms .muted.small { flex-basis: 100%; margin-top: .2rem; font: 400 .8667rem/1.4 var(--f-ui); color: var(--ink-mute); }
 
 /* ---- the prospects: a table that sorts, a face and a name in the first column, the house's arms in the second ---- */
 .dy-table { margin: .4rem var(--yg-r) 0 var(--yg-l); overflow-x: auto; }
-.game .win-body .dyn-win .ui-table th { height: 1.8667rem; text-align: right; font: 600 .8rem/1 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-dim); border-bottom: 1px solid rgba(148,159,177,.45); padding: 0 .5333rem; white-space: nowrap; }
+.game .win-body .dyn-win .ui-table th { height: 1.8667rem; text-align: right; font: 600 .8rem/1 var(--f-ui); color: var(--ink-dim); border-bottom: 1px solid rgba(108, 174, 153,.45); padding: 0 .5333rem; white-space: nowrap; }
 .game .win-body .dyn-win .ui-table th:first-child, .game .win-body .dyn-win .ui-table td:first-child, .game .win-body .dyn-win .ui-table th:nth-child(2), .game .win-body .dyn-win .ui-table td:nth-child(2) { text-align: left; }
 .dyn-win .ui-table td { height: 2.6667rem; font-weight: 600; }
 .dyn-win .ui-table td:first-child { font-weight: 500; }
@@ -142,16 +142,16 @@ table.prospects td.dy-best { white-space: nowrap; } table.prospects td.dy-best .
 .dyn-win [data-best-skill] { font-weight: 500; color: var(--ink-dim); text-transform: capitalize; }
 
 /* ---- the health of the house: a face, the name, the state as marks, the health as a short meter ---- */
-.dy-hrow { display: grid; grid-template-columns: 3.0667rem minmax(0, 1fr) auto 9rem; align-items: center; column-gap: .9333rem; min-height: 3.8667rem; padding: .4rem var(--yg-r) .4rem var(--yg-l); border-top: 0; border-bottom: 1px solid rgba(255,255,255,.05); font-size: inherit; cursor: help; }
+.dy-hrow { display: grid; grid-template-columns: 3.0667rem minmax(0, 1fr) auto 9rem; align-items: center; column-gap: .9333rem; min-height: 3.8667rem; padding: .4rem var(--yg-r) .4rem var(--yg-l); border-top: 0; border-bottom: 1px solid rgba(255, 255, 255,.05); font-size: inherit; cursor: help; }
 .dy-hrow-who { font: 400 .9333rem/1.3 var(--f-ui); color: var(--ink-dim); min-width: 0; } .dy-hrow-who b { font: 600 1rem/1.2 var(--f-ui); color: var(--ink); } .dy-hrow-who span { color: var(--ink-mute); margin-left: .2667rem; }
 .dy-hrow-st { display: flex; gap: .2667rem; }
 .dy-hm.ui-meter { grid-template-columns: 1fr 2.4rem; }
 /* the dead and what they left; what was said over them, as a quote block */
-.dy-death { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .9333rem; padding: .8rem var(--yg-r) .5333rem var(--yg-l); border-top: 0; border-bottom: 1px solid rgba(255,255,255,.05); font-size: inherit; color: inherit; }
+.dy-death { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .9333rem; padding: .8rem var(--yg-r) .5333rem var(--yg-l); border-top: 0; border-bottom: 1px solid rgba(255, 255, 255,.05); font-size: inherit; color: inherit; }
 .dy-death .dy-strip { margin: .2rem 0; }
-.dy-candle { width: 3.0667rem; height: 3.7333rem; display: grid; place-items: center; background: #07090d; box-shadow: inset 0 1px 3px #000, 0 0 0 1px rgba(119,128,142,.35); }
-.dy-quote { margin: .8rem var(--yg-r) .4rem var(--yg-l); padding: .6667rem 1rem .6667rem 1.0667rem; border-top: 0; background: linear-gradient(90deg, rgba(5,7,11,.7), rgba(5,7,11,.35)); box-shadow: inset 2px 0 0 var(--brass); font: 400 .9333rem/1.5 var(--f-ui); color: var(--ink-dim); }
-.dy-quote-hd { font: 600 .8rem/1 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--brass-ink); margin-bottom: .4667rem; }
+.dy-candle { width: 3.0667rem; height: 3.7333rem; display: grid; place-items: center; background: #15060d; box-shadow: inset 0 1px 3px #000000, 0 0 0 1px rgba(76, 142, 122,.35); }
+.dy-quote { margin: .8rem var(--yg-r) .4rem var(--yg-l); padding: .6667rem 1rem .6667rem 1.0667rem; border-top: 0; background: linear-gradient(90deg, rgba(18, 5, 10,.7), rgba(18, 5, 10,.35)); box-shadow: inset 2px 0 0 var(--brass); font: 400 .9333rem/1.5 var(--f-ui); color: var(--ink-dim); }
+.dy-quote-hd { font: 600 .8rem/1 var(--f-ui); color: var(--brass-ink); margin-bottom: .4667rem; }
 .dy-quote .first { font: italic 400 1.1rem/1.45 var(--f-prose); color: #e8dfc8; margin-bottom: .2667rem; }
 
 /* ---- narrow (1366 wide, or a larger text size) ---- */
@@ -174,17 +174,17 @@ table.prospects td.dy-best { white-space: nowrap; } table.prospects td.dy-best .
 .dy-hrow { grid-template-columns: 3.6rem minmax(0, 1fr) auto 7rem; }
 .dy-hrow .dy-hm { min-width: 0; }
 /* the prospects' order bar: the one picked, the dowry, and what can be begun */
-.dy-orderbar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; padding: .5333rem .6667rem; background: var(--raised); box-shadow: inset 0 1px 0 rgba(148,159,177,.3); }
+.dy-orderbar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; padding: .5333rem .6667rem; background: var(--raised); box-shadow: inset 0 1px 0 rgba(108, 174, 153,.3); }
 .dy-ob-nm { display: inline-flex; align-items: center; gap: .5333rem; font: 600 .9333rem/1.2 var(--f-ui); color: var(--brass-hi); } .dy-ob-nm small { font: 500 .8667rem/1 var(--f-ui); color: var(--ink-dim); }
 .dy-ob-dowry { display: inline-flex; align-items: center; gap: .3333rem; font: 600 .9333rem/1 var(--f-ui); font-variant-numeric: tabular-nums; } .dy-ob-dowry small { color: var(--ink-mute); font-weight: 500; }
 .dy-orderbar .ui-btn { margin-left: auto; }
 .dyn-win table.prospects tbody tr { cursor: pointer; }
-.dyn-win table.prospects tr.on td { background: rgba(148,159,177,.11); } .dyn-win table.prospects tr.on td:first-child { box-shadow: inset 2px 0 0 var(--brass); }
+.dyn-win table.prospects tr.on td { background: rgba(108, 174, 153,.11); } .dyn-win table.prospects tr.on td:first-child { box-shadow: inset 2px 0 0 var(--brass); }
 .dy-table { overflow: hidden; }
 
 /* the household's table of those who would come (HouseholdPanel, on the House window) keeps its sortable heads */
 table.prospects th.sortable { cursor: pointer; text-decoration: underline dotted; text-underline-offset: .2rem; }
-table.prospects th.sortable.here { color: var(--gold, #a2aec2); text-decoration: none; }
+table.prospects th.sortable.here { color: var(--gold, #7abda8); text-decoration: none; }
 .dyn-win table.prospects th.sortable { text-decoration: none; }
 
 /* ---- Upbringing (docs/VISUAL_SYSTEM.md 4.7): the young and the grown as rows on the one grid, so faces and names line up in both
@@ -206,7 +206,7 @@ table.prospects th.sortable.here { color: var(--gold, #a2aec2); text-decoration:
 .dyn-win .ui-row.dy-up.acts-under > div:nth-child(4) > span.dy-up-ctl { display: flex; flex-wrap: wrap; gap: .4rem .8rem; margin: 0; }
 .dy-up-ctl .ui-seg { align-items: stretch; }
 .dy-up-ctl .ui-seg button { height: 1.7333rem; padding: 0 .5333rem; font-size: .8667rem; }
-.dy-seg-l { display: grid; place-items: center; width: 1.7333rem; background: #090b10; box-shadow: inset 0 1px 2px #000; border-right: 1px solid #000; cursor: help; }
+.dy-seg-l { display: grid; place-items: center; width: 1.7333rem; background: #18070f; box-shadow: inset 0 1px 2px #000000; border-right: 1px solid #000000; cursor: help; }
 .dy-seg-l .icon { width: .9333rem; height: .9333rem; }
 /* a grown relative: the study as a short meter to what they can reach, then the two selects stacked */
 .dy-studying { display: grid; grid-template-columns: auto 6.4rem auto; align-items: center; column-gap: .5333rem; cursor: help; }
@@ -221,15 +221,15 @@ table.prospects th.sortable.here { color: var(--gold, #a2aec2); text-decoration:
 /* the card under an open row (4.19): each subject a plate with its glyph in a tile, how far they have and can go as a short meter, and the
    ways to ask on it; refused ways locked with why. Then the house's own who could teach them, each with their face */
 .dy-study-card { display: flex; flex-direction: column; gap: .6rem; margin: 0 var(--yg-r) .6667rem calc(var(--yg-l) + 3.0667rem + .9333rem); padding: .8rem .9333rem .9333rem;
-  background: linear-gradient(180deg, rgba(148,159,177,.05), rgba(0,0,0,.18)), var(--well); box-shadow: var(--sh-inset), inset 2px 0 0 var(--brass); border-radius: 2px; }
-.dy-study-card .cc-k { display: flex; align-items: baseline; gap: .6667rem; font: 600 .8rem/1.2 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-mute); }
+  background: linear-gradient(180deg, rgba(108, 174, 153,.05), rgba(0, 0, 0,.18)), var(--well); box-shadow: var(--sh-inset), inset 2px 0 0 var(--brass); border-radius: 2px; }
+.dy-study-card .cc-k { display: flex; align-items: baseline; gap: .6667rem; font: 600 .8rem/1.2 var(--f-ui); color: var(--ink-mute); }
 .dy-study-card .cc-k > span { font: 500 .9333rem/1.2 var(--f-ui); letter-spacing: 0; text-transform: none; color: var(--brass-ink); }
 .dy-subjects { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.4667rem, 1fr)); gap: .4rem; }
 .dy-subject { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: .6667rem; row-gap: .4667rem; align-items: center; padding: .5333rem .6667rem .6rem .5333rem;
-  border: 1px solid #000; border-radius: 2px; background: linear-gradient(#242b3b, #151a25); box-shadow: var(--sh-plate); cursor: default; }
+  border: 1px solid #000000; border-radius: 2px; background: linear-gradient(#412331, #2c141f); box-shadow: var(--sh-plate); cursor: default; }
 .dy-subject-face { grid-row: 1 / span 2; align-self: start; width: 2.4rem; height: 2.4rem; display: grid; place-items: center; position: relative;
-  background: radial-gradient(circle at 50% 35%, #263045, #0b0e15 80%); box-shadow: 0 0 0 1px #000, 0 0 0 2px #565c66, 0 0 0 3px #000, inset 0 1px 0 rgba(255,255,255,.1); }
-.dy-subject-face::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: .2rem; background: #77808e; box-shadow: 0 -1px 0 #000; }
+  background: radial-gradient(circle at 50% 35%, #482836, #1c0a12 80%); box-shadow: 0 0 0 1px #000000, 0 0 0 2px #256957, 0 0 0 3px #000000, inset 0 1px 0 rgba(255, 255, 255,.1); }
+.dy-subject-face::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: .2rem; background: #4c8e7a; box-shadow: 0 -1px 0 #000000; }
 .dy-subject-face .icon { width: 1.4667rem; height: 1.4667rem; }
 .dy-subject-t { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
 .dy-subject-t > b { font: 600 .9333rem/1.1 var(--f-ui); color: var(--ink); }
@@ -246,7 +246,7 @@ table.prospects th.sortable.here { color: var(--gold, #a2aec2); text-decoration:
 .dy-teacher-t > small { font: 400 .8667rem/1.2 var(--f-ui); color: var(--ink-dim); }
 .dyn-win .ui-row.dy-grown-row:has(+ .dy-study-card) { border-bottom: 0; }
 @container dw (max-width: 44rem) { .dy-study-card { margin-left: var(--yg-l); } .dy-subjects { grid-template-columns: minmax(0, 1fr); } }
-.dyn-win .dy-under { display: flex; align-items: center; gap: .6667rem; margin: 0; padding: .1333rem var(--yg-r) .5333rem calc(var(--yg-l) + 3.0667rem + .9333rem); font: 400 .9333rem/1.3 var(--f-ui); color: var(--ink-dim); border-bottom: 1px solid rgba(255,255,255,.05); }
+.dyn-win .dy-under { display: flex; align-items: center; gap: .6667rem; margin: 0; padding: .1333rem var(--yg-r) .5333rem calc(var(--yg-l) + 3.0667rem + .9333rem); font: 400 .9333rem/1.3 var(--f-ui); color: var(--ink-dim); border-bottom: 1px solid rgba(255, 255, 255,.05); }
 .dyn-win .ui-row.dy-up:has(+ .dy-under) { border-bottom: 0; }
 @container dw (max-width: 44rem) {
   .dy-up-ctl .dy-seg-l { display: none; }
@@ -259,8 +259,8 @@ table.prospects th.sortable.here { color: var(--gold, #a2aec2); text-decoration:
 /* ---- a match to make: "for whom" is the table's first header row, a raised strip over the table with the ladder of the house's free;
    the rules are in the band's "i" and the column heads' tooltips (4.5, 4.6) ---- */
 .dyn-win .dy-for-row { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .8rem; margin: .5333rem var(--yg-r) 0 var(--yg-l); padding: .4667rem .6667rem;
-  background: linear-gradient(#171c27, #121620); box-shadow: inset 0 1px 0 rgba(148,159,177,.3); }
-.dy-for-l { display: inline-flex; align-items: center; gap: .4rem; font: 600 .8rem/1 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--brass-ink); cursor: help; }
+  background: linear-gradient(#2e1621, #27111b); box-shadow: inset 0 1px 0 rgba(108, 174, 153,.3); }
+.dy-for-l { display: inline-flex; align-items: center; gap: .4rem; font: 600 .8rem/1 var(--f-ui); color: var(--brass-ink); cursor: help; }
 .dy-for-l .icon { width: 1rem; height: 1rem; }
 .dy-for-who { font: italic .9333rem/1.2 var(--f-prose); color: var(--brass-hi); }
 .dyn-win .dy-for-row + .dy-table, .dyn-win .dy-for-row + .dy-strip + .dy-table { margin-top: 0; }
@@ -280,7 +280,7 @@ table.prospects th.sortable.here { color: var(--gold, #a2aec2); text-decoration:
    over the age, the nature wraps to two lines, the best skill is its glyph and level (its name is in the cell's tooltip and the head's),
    the house's legitimacy is left to the cell's tooltip, and the cells close up a little. Should a window still be too narrow (a larger
    text size, the wish column), the table scrolls sideways inside itself, never the window. ---- */
-.dyn-win .ui-table-wrap.dy-table { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: rgba(148,159,177,.55) transparent; }
+.dyn-win .ui-table-wrap.dy-table { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: rgba(108, 174, 153,.55) transparent; }
 .dyn-win table.prospects { width: 100%; }
 .dyn-win table.prospects td, .game .win-body .dyn-win table.prospects th { padding: 0 .3333rem; }
 .dyn-win table.prospects .dy-who > span { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; column-gap: .3333rem; line-height: 1.15; }
@@ -292,7 +292,7 @@ table.prospects th.sortable.here { color: var(--gold, #a2aec2); text-decoration:
 
 /* Find a person (FinderBox.razor; the persona playtest, round 1, I-17): ready searches, the filters, then the shared table */
 .finder .fd-ready { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .9rem; margin: 0 0 .5rem; font: 500 .9333rem/1.3 var(--f-ui); }
-.finder .fd-k { font: 600 .7333rem/1 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-dim); }
+.finder .fd-k { font: 600 .7333rem/1 var(--f-ui); color: var(--ink-dim); }
 .finder .fd-sp { flex: 1 1 auto; }
 .finder .fd-filters { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin: 0 0 .5rem; }
 .finder .fd-count { margin: .2rem 0 .4rem; font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); }

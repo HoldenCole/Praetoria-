@@ -3,22 +3,22 @@
    ruin. Shown on the map only, so it never sits under a docked window; the alerts row starts after it. */
 .gs-shell.game .aim-plate { position: absolute; left: calc(var(--free-l) + .8rem); top: calc(var(--top) + .6667rem); z-index: 25; width: 22rem;
   display: flex; gap: .8rem; align-items: flex-start; padding: .7333rem .9333rem .8rem .7333rem; color: var(--ink); font: 400 .8667rem/1.35 var(--f-ui);
-  background: linear-gradient(180deg, rgba(23,28,39,.95), rgba(9,12,18,.95)); border: 1px solid rgba(148,159,177,.6); border-radius: 2px;
-  box-shadow: 0 0 0 1px #000, 0 8px 20px rgba(0,0,0,.6), inset 0 1px 0 rgba(204,219,243,.14); }
-.gs-shell.game .aim-plate::before { content: ""; position: absolute; inset: 3px; border: 1px solid rgba(148,159,177,.16); pointer-events: none; }
+  background: linear-gradient(180deg, rgba(46, 22, 33,.95), rgba(25, 8, 16,.95)); border: 1px solid rgba(108, 174, 153,.6); border-radius: 2px;
+  box-shadow: 0 0 0 1px #000000, 0 8px 20px rgba(0, 0, 0,.6), inset 0 1px 0 rgba(186, 229, 214,.14); }
+.gs-shell.game .aim-plate::before { content: ""; position: absolute; inset: 3px; border: 1px solid rgba(108, 174, 153,.16); pointer-events: none; }
 .gs-shell.game .aim-plate.folded { width: auto; max-width: 19rem; padding: .4667rem .8rem .4667rem .5333rem; align-items: center; }
 /* the close (the guidance to a sandbox), at the plate's top right as on the first years' list; the kicker keeps clear of it */
 .aim-x { position: absolute; top: .4rem; right: .4rem; z-index: 1; width: 1.4667rem; height: 1.4667rem; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
-  background: radial-gradient(circle at 50% 35%, #2a3142, #0d1017); box-shadow: inset 0 0 0 1px rgba(119,128,142,.45), 0 1px 2px #000; }
-.aim-x:hover { box-shadow: inset 0 0 0 1px var(--brass), 0 0 8px rgba(178,191,212,.25); }
+  background: radial-gradient(circle at 50% 35%, #492837, #1f0c14); box-shadow: inset 0 0 0 1px rgba(76, 142, 122,.45), 0 1px 2px #000000; }
+.aim-x:hover { box-shadow: inset 0 0 0 1px var(--brass), 0 0 8px rgba(158, 201, 186,.25); }
 .aim-x .icon { width: .7333rem; height: .7333rem; stroke-width: 40px; }
 .aim-plate:has(.aim-x) .aim-kick { padding-right: 1.6rem; }
 .aim-plate.folded .aim-x { position: static; flex: none; order: 3; }
 .aim-plate.folded:has(.aim-x) .aim-kick { padding-right: 0; }
 /* the fold beside the close (the persona loop, G-02): a chevron that folds the plate to a strip and opens it again */
 .aim-fold { position: absolute; top: .4rem; right: .4rem; z-index: 1; width: 1.4667rem; height: 1.4667rem; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
-  background: radial-gradient(circle at 50% 35%, #2a3142, #0d1017); box-shadow: inset 0 0 0 1px rgba(119,128,142,.45), 0 1px 2px #000; }
-.aim-fold:hover { box-shadow: inset 0 0 0 1px var(--brass), 0 0 8px rgba(178,191,212,.25); }
+  background: radial-gradient(circle at 50% 35%, #492837, #1f0c14); box-shadow: inset 0 0 0 1px rgba(76, 142, 122,.45), 0 1px 2px #000000; }
+.aim-fold:hover { box-shadow: inset 0 0 0 1px var(--brass), 0 0 8px rgba(158, 201, 186,.25); }
 .aim-fold .icon { width: .6667rem; height: .6667rem; transform: rotate(-90deg); transition: transform .15s; }
 .aim-plate.folded .aim-fold .icon { transform: rotate(90deg); }
 .aim-plate:has(.aim-x) .aim-fold { right: 2.1333rem; }
@@ -29,37 +29,37 @@
 /* a sandbox's plate is the warning alone: no medal ring to fill, the band at the top */
 .aim-plate.ruin-only .aim-ruin { margin-top: .4667rem; }
 .aim-medal { flex: none; position: relative; width: 2.9333rem; height: 2.9333rem; border-radius: 50%; display: grid; place-items: center; padding: 0; cursor: pointer;
-  background: radial-gradient(circle at 50% 38%, #2a3142, #090b10 74%); border: 0; box-shadow: 0 0 0 1px #000, 0 2px 6px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.08); }
+  background: radial-gradient(circle at 50% 38%, #492837, #18070f 74%); border: 0; box-shadow: 0 0 0 1px #000000, 0 2px 6px rgba(0, 0, 0,.7), inset 0 1px 0 rgba(255, 255, 255,.08); }
 .aim-medal:hover { filter: brightness(1.15); }
 .aim-medal .aim-ring { position: absolute; inset: -3px; width: calc(100% + 6px); height: calc(100% + 6px); transform: rotate(-90deg); pointer-events: none; }
 .aim-ring circle { fill: none; stroke-width: 2.6; }
-.aim-ring .track { stroke: #2d3136; }
-.aim-ring .fill { stroke: #bbc9df; stroke-linecap: round; filter: drop-shadow(0 0 2px rgba(195,210,233,.5)); }
+.aim-ring .track { stroke: #482836; }
+.aim-ring .fill { stroke: #a8d3c4; stroke-linecap: round; filter: drop-shadow(0 0 2px rgba(177, 220, 205,.5)); }
 .aim-plate.reached .aim-ring .fill { stroke: var(--good); }
 .aim-body { min-width: 0; flex: 1 1 auto; }
 /* the kicker: the name, the year and the count, each whole on one line (the persona loop, round 2, N-03: "YEAR 1 OF / 10"); the parts
    sit on one line at the plate's width, and should a font run wider the year or the count goes whole to the next line, never split */
-.aim-kick { display: flex; flex-wrap: wrap; align-items: center; column-gap: .4rem; row-gap: .2rem; font: 600 .7333rem/1 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--brass-ink); }
+.aim-kick { display: flex; flex-wrap: wrap; align-items: center; column-gap: .4rem; row-gap: .2rem; font: 600 .7333rem/1 var(--f-ui); color: var(--brass-ink); }
 .aim-kick > span { flex: none; white-space: nowrap; }
 .aim-count { margin-left: auto; letter-spacing: .04em; color: var(--ink-dim); }
-.aim-title { margin-top: .3333rem; font: 600 1.0667rem/1.18 var(--f-display); letter-spacing: .03em; color: #d2e2fb; text-shadow: 0 1px 6px rgba(0,0,0,.9); }
+.aim-title { margin-top: .3333rem; font: 600 1.0667rem/1.18 var(--f-display); color: #c0ecdd; text-shadow: 0 1px 6px rgba(0, 0, 0,.9); }
 .aim-plate.folded .aim-title { font-size: .9333rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .aim-steps { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .3333rem; }
 .aim-steps li { display: flex; gap: .5333rem; align-items: flex-start; color: var(--ink-dim); }
-.aim-steps li i { flex: none; width: .6667rem; height: .6667rem; margin: .3rem .1333rem 0; border: 1px solid #626975; transform: rotate(45deg); }
+.aim-steps li i { flex: none; width: .6667rem; height: .6667rem; margin: .3rem .1333rem 0; border: 1px solid #347764; transform: rotate(45deg); }
 .aim-steps li.done { color: var(--ink-mute); }
-.aim-steps li.done span { text-decoration: line-through; text-decoration-color: rgba(148,159,177,.55); }
-.aim-steps li.done i { background: linear-gradient(135deg, #c3d2e9, #737c89); border-color: #c3d2e9; }
+.aim-steps li.done span { text-decoration: line-through; text-decoration-color: rgba(108, 174, 153,.55); }
+.aim-steps li.done i { background: linear-gradient(135deg, #b1dccd, #488a76); border-color: #b1dccd; }
 .aim-steps li.next { color: var(--ink); }
-.aim-steps li.next i { border-color: #c3d2e9; box-shadow: 0 0 7px rgba(195,210,233,.65); }
-.aim-next { display: flex; align-items: center; gap: .6667rem; margin-top: .6rem; padding-top: .5333rem; border-top: 1px solid rgba(148,159,177,.24); }
+.aim-steps li.next i { border-color: #b1dccd; box-shadow: 0 0 7px rgba(177, 220, 205,.65); }
+.aim-next { display: flex; align-items: center; gap: .6667rem; margin-top: .6rem; padding-top: .5333rem; border-top: 1px solid rgba(108, 174, 153,.24); }
 .aim-stands { flex: 1 1 auto; min-width: 0; color: var(--ink-dim); font-size: .8rem; }
 .aim-was { margin-top: .4667rem; color: var(--good); font-size: .8rem; }
 /* the head's own ambition: the last line of the same list, under the house's steps */
-.aim-own { display: grid; gap: .2rem; margin-top: .5333rem; padding-top: .4667rem; border-top: 1px dashed rgba(148,159,177,.22); color: var(--ink-dim); font-size: .8667rem; }
-.aim-own.done span:first-child { color: var(--ink-mute); text-decoration: line-through; text-decoration-color: rgba(148,159,177,.55); }
+.aim-own { display: grid; gap: .2rem; margin-top: .5333rem; padding-top: .4667rem; border-top: 1px dashed rgba(108, 174, 153,.22); color: var(--ink-dim); font-size: .8667rem; }
+.aim-own.done span:first-child { color: var(--ink-mute); text-decoration: line-through; text-decoration-color: rgba(108, 174, 153,.55); }
 .aim-own .aim-stands { font-size: .8rem; color: var(--ink-mute); }
-.aim-ruin { margin-top: .6667rem; padding: .4667rem .6rem; border-left: 3px solid var(--ember); background: linear-gradient(90deg, rgba(150,38,22,.42), rgba(150,38,22,.08)); color: #f1d8cb; font-size: .8rem; }
+.aim-ruin { margin-top: .6667rem; padding: .4667rem .6rem; border-left: 3px solid var(--ember); background: linear-gradient(90deg, rgba(150, 38, 22,.42), rgba(150, 38, 22,.08)); color: #f1d8cb; font-size: .8rem; }
 .aim-ruin b { color: #ffb197; font-weight: 600; }
 .aim-ways { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4667rem; }
 .aim-ways .ui-btn { white-space: normal; height: auto; min-height: 1.8667rem; padding: .2667rem .6rem; text-align: left; line-height: 1.2; }

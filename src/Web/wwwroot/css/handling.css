@@ -15,4 +15,4 @@ input:not([type]), input[type="text"], input[type="search"], input[type="number"
    :focus-visible keeps every ring the keyboard brings, and a field to type in counts as the keyboard's. */
 html :focus:not(:focus-visible) { outline: none; }
 /* what is selected in a field is the game's brass, not the system's blue */
-::selection { background: rgba(148,159,177, .45); color: #fff8e4; }
+::selection { background: rgba(108, 174, 153, .45); color: #fff8e4; }

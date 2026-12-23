@@ -2,13 +2,13 @@
    left; the years along the foot; recessive grid; the Reach's wars as a faint ember band; lines 2px that keep their width however the
    plot is stretched; stacked areas with a 2px rim of the panel's own tone between them; your big orders as brass diamonds on the foot.
    Every word is HTML laid over the SVG, so it keeps its size at a phone's width. Colours of the lines come from the projection
-   (OverTime.Palette, validated on #0e1117; gold is yours). Text is always in the inks, never in a line's colour. ==== */
-.ui-chart { --ch: 10rem; --c-grid: rgba(155,161,171,.14); --c-zero: rgba(155,161,171,.42); --c-band: rgba(184,69,47,.13); --c-rule: rgba(236,228,208,.55);
+   (OverTime.Palette, validated on #200c15; gold is yours). Text is always in the inks, never in a line's colour. ==== */
+.ui-chart { --ch: 10rem; --c-grid: rgba(110, 176, 155,.14); --c-zero: rgba(110, 176, 155,.42); --c-band: rgba(184, 69, 47,.13); --c-rule: rgba(236, 228, 208,.55);
   margin: .4rem 0 .8rem; font-variant-numeric: tabular-nums; }
 .ui-chart-body { display: grid; grid-template-columns: auto 1fr; gap: 0 .5333rem; }
 .ui-chart-y { position: relative; min-width: 2.4rem; height: var(--ch); }
 .ui-chart-y span { position: absolute; right: 0; transform: translateY(-50%); font: 500 .7333rem/1 var(--f-ui); color: var(--ink-mute); white-space: nowrap; }
-.ui-chart-plot { position: relative; height: var(--ch); background: rgba(4,6,11,.55); box-shadow: var(--sh-inset); border-radius: 2px; }
+.ui-chart-plot { position: relative; height: var(--ch); background: rgba(17, 4, 9,.55); box-shadow: var(--sh-inset); border-radius: 2px; }
 .ui-chart-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 .ui-chart-band { fill: var(--c-band); }
 .ui-chart-grid { stroke: var(--c-grid); stroke-width: 1; } .ui-chart-grid.zero { stroke: var(--c-zero); }
@@ -19,25 +19,25 @@
 .ui-chart-dot.last { width: .5333rem; height: .5333rem; margin: -.2667rem 0 0 -.2667rem; }
 .ui-chart-mark { position: absolute; bottom: -.3333rem; width: .6rem; height: .6rem; margin-left: -.3rem; transform: rotate(45deg); background: var(--brass); box-shadow: 0 0 0 2px var(--base); z-index: 2; cursor: help; }
 .ui-chart-hit { position: absolute; top: 0; bottom: 0; z-index: 1; cursor: crosshair; }
-.ui-chart-hit:hover { background: rgba(236,228,208,.035); }
+.ui-chart-hit:hover { background: rgba(236, 228, 208,.035); }
 .ui-chart-x { position: relative; height: 1.2rem; margin: .2667rem 0 0 2.9333rem; }
 .ui-chart-x span { position: absolute; top: 0; transform: translateX(-50%); font: 500 .7333rem/1 var(--f-ui); color: var(--ink-mute); white-space: nowrap; }
 .ui-chart-x span.first { transform: none; } .ui-chart-x span.last { transform: translateX(-100%); color: var(--ink-dim); }
 .ui-chart-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2667rem .8rem; margin: .2rem 0 0 2.9333rem; font-size: .8rem; }
-.ui-chart-unit { font: 600 .7rem/1.2 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-mute); }
+.ui-chart-unit { font: 600 .7rem/1.2 var(--f-ui); color: var(--ink-mute); }
 .ui-chart-legend { display: flex; flex-wrap: wrap; gap: .2rem .9333rem; flex: 1; min-width: 0; }
 .ui-chart-key { display: inline-flex; align-items: center; gap: .3333rem; color: var(--ink-dim); white-space: nowrap; cursor: default; }
 .ui-chart-key b { color: var(--ink); font-weight: 600; }
 .ui-chart-key i { display: inline-block; width: .9333rem; height: 2px; background: var(--c); border-radius: 1px; }
 .ui-chart-key i.dash { background: repeating-linear-gradient(90deg, var(--c) 0 4px, transparent 4px 7px); }
 .ui-chart-key i.area { height: .6rem; border-radius: 1px; opacity: .85; }
-.ui-chart-key i.band { height: .6rem; background: rgba(184,69,47,.35); }
+.ui-chart-key i.band { height: .6rem; background: rgba(184, 69, 47,.35); }
 .ui-chart-key i.mark { width: .5333rem; height: .5333rem; background: var(--brass); transform: rotate(45deg); }
 .ui-chart-tablelink { margin-left: auto; font-size: .8rem; }
 .ui-chart-table-wrap { max-height: 16rem; overflow: auto; margin: .4rem 0 0 2.9333rem; border: 1px solid var(--line); border-radius: 2px; }
 .ui-chart-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
 .ui-chart-table th { position: sticky; top: 0; background: var(--raised); color: var(--ink-dim); font-weight: 600; text-align: right; padding: .2667rem .4667rem; white-space: nowrap; }
-.ui-chart-table td { text-align: right; padding: .2rem .4667rem; border-top: 1px solid rgba(255,255,255,.05); color: var(--ink); white-space: nowrap; }
+.ui-chart-table td { text-align: right; padding: .2rem .4667rem; border-top: 1px solid rgba(255, 255, 255,.05); color: var(--ink); white-space: nowrap; }
 .ui-chart-table th:first-child, .ui-chart-table td:first-child { text-align: left; color: var(--ink-dim); }
 .ui-chart-none { margin: .4rem 0; }
 /* a title over a chart, and two charts side by side where there is room */
@@ -52,7 +52,7 @@
 }
 /* a sparkline that opens its chart: no frame until it is rested on */
 .ui-spark-btn { display: inline-flex; padding: .1333rem .2rem; margin: -.1333rem -.2rem; background: transparent; border: 1px solid transparent; border-radius: 2px; cursor: zoom-in; }
-.ui-spark-btn:hover, .ui-spark-btn:focus-visible { border-color: var(--brass-mid); background: rgba(148,159,177,.06); outline: none; }
+.ui-spark-btn:hover, .ui-spark-btn:focus-visible { border-color: var(--brass-mid); background: rgba(108, 174, 153,.06); outline: none; }
 /* the Exchange's Over time (ExchangeOverTime.razor): the goods to draw, the year's causes, what a good is used for */
 /* the tab's body keeps the window's side padding, as a section and the lede do (it ran under the frame at both sides) */
 .ex-ot { padding: .4rem 1.4667rem 0 1.8667rem; }

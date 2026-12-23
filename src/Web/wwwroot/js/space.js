@@ -110,7 +110,7 @@ const vec3 OWN = vec3(0.914, 0.725, 0.286);     // your land, #E9B949
 const vec3 OWNLINE = vec3(0.941, 0.776, 0.380); // its border, #F0C661
 const vec3 WASH = vec3(0.93, 0.85, 0.66);
 const vec3 SLATE = vec3(0.62, 0.67, 0.78);
-const vec3 PLATE = vec3(0.016, 0.022, 0.042);   // the dark ground under the land
+const vec3 PLATE = vec3(0.040, 0.016, 0.026);   // the dark ground under the land
 vec2 tf, jx, jy;
 void over(inout vec4 d, vec3 c, float a){ a = clamp(a, 0.0, 1.0); d.rgb = c * a + d.rgb * (1.0 - a); d.a = a + d.a * (1.0 - a); }
 float band(float e, float a, float b){ return clamp(min(e - a, b - e) + 0.5, 0.0, 1.0); }
@@ -178,7 +178,7 @@ void main(){
   // how much of a point is inside its realm's, its holder's, its system's and its region's own edge: the ground where three meet
   // and each rounds its corner is left unfilled, the seam between them
   float rIn = clamp(pRl + 0.5, 0.0, 1.0) * cover, hIn = clamp(pOwn + 0.5, 0.0, 1.0) * cover, sIn = clamp(pAny + 0.5, 0.0, 1.0) * cover, gIn = clamp(pReg + 0.5, 0.0, 1.0) * cover;
-  float hatch = mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), floor(10.0 * uDpr + 0.5)) < uDpr ? 1.0 : 0.0;
+  float hatch = mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), floor(9.0 * uDpr + 0.5)) < 3.0 * uDpr ? 1.0 : 0.0;
   float ein = min(min(pOwn, pRl), pOut), bnd = fade(ein, 18.0), er = min(pRl, pOut);
   bool seam = pOwn < pRl - 0.01 && pOwn < pOut - 0.01;
   vec4 outc = vec4(0.0);
@@ -186,9 +186,9 @@ void main(){
     vec4 d = vec4(0.0); float bandR = fade(er, 24.0);
     over(d, PLATE, (outer ? 0.30 : 0.58) * cover);   // a dark ground under every land, so the cloud lies behind it and the names read
     // inside the Reach its houses' lands show faintly, and the regions' edges, so the whole map is a country and not an outline
-    if (reach) { over(d, WASH, (0.03 + 0.08 * bandR) * rIn); if (!none && !mine) over(d, hf.rgb, (0.10 + 0.10 * fade(pOwn, 9.0)) * hIn);
+    if (reach) { over(d, WASH, (0.03 + 0.08 * bandR) * rIn); if (!none && !mine) over(d, hf.rgb, (0.26 + 0.18 * fade(pOwn, 9.0)) * hIn);
       if (inside) over(d, IVORY, clamp(1.0 - abs(pReg - 0.5), 0.0, 1.0) * 0.20); }
-    else if (!outer) over(d, rf.rgb, (0.17 + 0.30 * bandR + (foreign ? 0.05 * hatch : 0.0)) * rIn);
+    else if (!outer) over(d, rf.rgb, (0.26 + 0.34 * bandR + (foreign ? 0.10 * hatch : 0.0)) * rIn);
     if (mine) over(d, OWN, (0.20 + 0.22 * fade(pOwn, 9.0)) * hIn);
     if (pRl < pOut - 0.01) over(d, vec3(0.0), clamp(1.0 - abs(pRl), 0.0, 1.0) * 0.45);
     realmEdge(d, reach, outer, rl.rgb, er, inside);
@@ -199,10 +199,10 @@ void main(){
     over(d, PLATE, (outer ? 0.2 : 0.46) * cover);   // the dark ground: where three lands meet and round their corners it is a seam, not a hole into the cloud
     if (reach) over(d, WASH, 0.025 * cover);
     // the fills are light inside and brightest at the edge, so the stars and the cloud show through the middle of the land (G-28)
-    if (!none) over(d, hf.rgb, (nation ? 0.04 + 0.14 * bnd + 0.09 * hatch : mine ? 0.13 + 0.26 * bnd : 0.075 + 0.20 * bnd) * hIn);
+    if (!none) over(d, hf.rgb, (nation ? 0.12 + 0.20 * bnd + 0.13 * hatch : mine ? 0.30 + 0.30 * bnd : 0.20 + 0.30 * bnd) * hIn);
     // a region's edge inside the Reach, an ivory hairline, where it does not run beside a holder's edge
     if (reach && inside) over(d, vec3(0.95, 0.9, 0.78), clamp(1.0 - abs(pReg - 0.5), 0.0, 1.0) * 0.13 * clamp((min(pOwn, pOut) - pReg - 2.0) / 3.0, 0.0, 1.0));
-    if (seam) { over(d, vec3(0.0), clamp(1.0 - abs(pOwn), 0.0, 1.0) * 0.5); if (!none) over(d, hl.rgb, band(pOwn, 0.6, mine ? 2.6 : 1.9) * (mine ? 0.92 : 0.42)); }
+    if (seam) { over(d, vec3(0.0), clamp(1.0 - abs(pOwn), 0.0, 1.0) * 0.5); if (!none) over(d, hl.rgb, band(pOwn, 0.6, mine ? 3.4 : 2.6) * (mine ? 0.95 : 0.75)); }
     realmEdge(d, reach, outer, rl.rgb, er, inside);
     ownEdge(d, mine, pOwn, er, inside, 1.0);
     // the Regions mode (3.8): each region of the Reach tinted in its own colour, brightest inside its edge, its ivory hairline lit;
@@ -221,7 +221,7 @@ void main(){
   if (uTier.z > 0.001) {   // close to: the systems, a faint tint and a fine line round each system's own ground
     vec4 d = vec4(0.0);
     if (reach) over(d, WASH, 0.03 * cover);
-    if (!none) over(d, hf.rgb, (mine ? 0.10 + 0.12 * bnd : 0.035 + 0.06 * bnd) * hIn);
+    if (!none) over(d, hf.rgb, (mine ? 0.20 + 0.20 * bnd : 0.12 + 0.16 * bnd) * hIn);
     if (inside) { over(d, vec3(0.0), clamp(1.0 - abs(pAny), 0.0, 1.0) * 0.3); over(d, none ? SLATE : hl.rgb, band(pAny, 0.5, 1.5) * (none ? 0.2 : 0.4)); }
     if (seam && !none) over(d, hl.rgb, band(pOwn, 0.5, mine ? 2.2 : 1.5) * (mine ? 0.8 : 0.5));
     realmEdge(d, reach, outer, rl.rgb, er, inside);
@@ -232,7 +232,7 @@ void main(){
   // a system's ground hatched in ember
   if (uSupply > 0.001 && inside && !outer) {
     if (a1.z > 0.5) over(outc, vec3(0.55, 0.77, 0.49), 0.10 * sIn * uSupply);
-    else { over(outc, vec3(0.0), 0.38 * cover * uSupply); over(outc, vec3(0.72, 0.27, 0.18), (0.08 + 0.30 * hatch) * sIn * uSupply); }
+    else { over(outc, vec3(0.0), 0.38 * cover * uSupply); over(outc, vec3(0.72, 0.27, 0.18), (0.08 + 0.20 * hatch) * sIn * uSupply); }
   }
   // the overlays (docs/GALAXY.md, "Map modes"): who is hostile, the deposits, the unrest. The land is dimmed and each system's ground
   // takes the colour its row of the sites gives it (row 2), brightest just inside its edge; a system with nothing to say stays dim
@@ -609,16 +609,16 @@ export class Galaxy {
       if (!c) {
         let kind = 0, fill = [0, 0, 0], line = [0, 0, 0];
         if (k) { const s = any(k); const col = rgb01(k.startsWith('nation:') ? s.realmColor : s.accent);
-          if (k.startsWith('nation:')) { kind = 3; fill = tone(col, .55, .62); line = tone(col, .6, .85); }
+          if (k.startsWith('nation:')) { kind = 3; fill = tone(col, .85, .8); line = tone(col, .8, .98); }
           else if (k === model.playerHouse) { kind = 2; fill = rgb01('#E9B949'); line = rgb01('#F0C661'); }
-          else { kind = 1; fill = tone(col, .66, .82); line = tone(col, .6, .86); } }
+          else { kind = 1; fill = tone(col, .95, .92); line = tone(col, .85, 1); } }
         c = this.holderCol[k] = { fill, line, kind };
       }
       pal.set([...c.fill, c.kind], (0 * PW + i) * 4); pal.set([...c.line, 1], (1 * PW + i) * 4);
     });
     rk.forEach((k, i) => {
       let kind = k === 'reach' ? 0 : k.startsWith('nation:') ? 1 : k.startsWith('state:') ? 2 : 3; const s = anyR(k); const col = rgb01(s ? s.realmColor : '#c3cde2');
-      const line = kind === 0 ? rgb01('#E3D3A4') : kind === 1 ? tone(col, .6, .85) : tone(col, .8, .9), fill = kind === 1 ? tone(col, .55, .62) : tone(col, .8, .88);
+      const line = kind === 0 ? rgb01('#E3D3A4') : kind === 1 ? tone(col, .6, .85) : tone(col, .8, .9), fill = kind === 1 ? tone(col, .85, .8) : tone(col, .9, .92);
       pal.set([...line, kind], (2 * PW + i) * 4); pal.set([...fill, 1], (3 * PW + i) * 4);
     });
     // the regions' own colours (row 4), for the Regions mode

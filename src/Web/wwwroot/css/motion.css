@@ -36,23 +36,23 @@ html[data-motion="reduced"] { --mo-press: 0ms; --mo-release: 0ms; --lift: 0px; }
 /* the action plate and the gold plate (Plate): a lift under the pointer; held, down a pixel into a deeper bevel */
 .ui-btn:hover:not(:disabled):not(.off):not([aria-disabled="true"]) { translate: 0 var(--lift); }
 .ui-btn:active:not(:disabled):not(.off):not([aria-disabled="true"]), .ui-btn.down { translate: 0 var(--press); color: #fff6dc;
-  background: linear-gradient(#141923, #1f2636); box-shadow: inset 0 2px 5px rgba(0,0,0,.95), inset 0 0 0 1px rgba(0,0,0,.6), 0 0 0 1px var(--brass-mid), 0 1px 0 rgba(255,255,255,.05); }
-.ui-btn.primary:hover:not(:disabled):not(.off):not([aria-disabled="true"]) { box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 0 rgba(0,0,0,.25), 0 2px 4px rgba(0,0,0,.7), 0 0 12px rgba(232,196,110,.35); }
+  background: linear-gradient(#2a131e, #3b1f2c); box-shadow: inset 0 2px 5px rgba(0, 0, 0,.95), inset 0 0 0 1px rgba(0, 0, 0,.6), 0 0 0 1px var(--brass-mid), 0 1px 0 rgba(255, 255, 255,.05); }
+.ui-btn.primary:hover:not(:disabled):not(.off):not([aria-disabled="true"]) { box-shadow: inset 0 1px 0 rgba(255, 255, 255,.6), inset 0 -2px 0 rgba(0, 0, 0,.25), 0 2px 4px rgba(0, 0, 0,.7), 0 0 12px rgba(255, 175, 123,.35); }
 .ui-btn.primary:active:not(:disabled):not(.off):not([aria-disabled="true"]) { color: var(--ink-dark);
-  background: linear-gradient(#a07a30, #c9a24a 40%, #e6c77c); box-shadow: inset 0 2px 5px rgba(58,34,4,.75), inset 0 -1px 0 rgba(255,248,220,.45), 0 0 0 1px #000; }
+  background: linear-gradient(#b76b3d, #e88e59 40%, #ffb587); box-shadow: inset 0 2px 5px rgba(58, 34, 4,.75), inset 0 -1px 0 rgba(255, 248, 220,.45), 0 0 0 1px #000000; }
 
 /* the round brass roundel (a window's close, Undo, the game menu, a box's close) */
 .ui-round:hover:not(:disabled) { translate: 0 var(--lift); }
 .ui-round:active:not(:disabled) { translate: 0 var(--press); filter: brightness(.92);
-  box-shadow: 0 0 0 1px #000, 0 1px 2px rgba(0,0,0,.7), inset 0 2px 4px rgba(0,0,0,.95), inset 0 0 0 1px rgba(0,0,0,.4); }
+  box-shadow: 0 0 0 1px #000000, 0 1px 2px rgba(0, 0, 0,.7), inset 0 2px 4px rgba(0, 0, 0,.95), inset 0 0 0 1px rgba(0, 0, 0,.4); }
 
 /* the top bar: the game menu's rows (no gap between them, so the row keeps its place and its glyph and words go down a pixel), the
    folded pools plate, the date plate */
-.topbar .tb-item:active { padding-top: calc(var(--press) * 2); background: linear-gradient(90deg, rgba(148,159,177,.28), rgba(255,255,255,.03)); box-shadow: inset 3px 0 0 var(--brass-hi), inset 0 2px 5px rgba(0,0,0,.6); color: #fff6dc; }
+.topbar .tb-item:active { padding-top: calc(var(--press) * 2); background: linear-gradient(90deg, rgba(108, 174, 153,.28), rgba(255, 255, 255,.03)); box-shadow: inset 3px 0 0 var(--brass-hi), inset 0 2px 5px rgba(0, 0, 0,.6); color: #fff6dc; }
 .topbar .tb-more-btn:hover { translate: 0 var(--lift); }
-.topbar .tb-more-btn:active { translate: 0 var(--press); background: #0b0e14; box-shadow: inset 0 2px 5px #000, inset 0 -2px 0 var(--brass); }
+.topbar .tb-more-btn:active { translate: 0 var(--press); background: #1c0a12; box-shadow: inset 0 2px 5px #000000, inset 0 -2px 0 var(--brass); }
 .topbar .dateplate > .y, .topbar .dateplate > .e { transition: translate var(--mo-release) var(--ease-brass); }
-.topbar .dateplate:active { filter: brightness(.94); box-shadow: inset 0 2px 6px rgba(0,0,0,.85), 0 1px 3px rgba(0,0,0,.6); }
+.topbar .dateplate:active { filter: brightness(.94); box-shadow: inset 0 2px 6px rgba(0, 0, 0,.85), 0 1px 3px rgba(0, 0, 0,.6); }
 .topbar .dateplate:active > .y, .topbar .dateplate:active > .e { translate: 0 var(--press); transition-duration: var(--mo-press); }
 
 /* the rail's sockets: recessed, so the socket keeps its place; its glyph lifts under the pointer and is pushed in when held */
@@ -60,66 +60,66 @@ html[data-motion="reduced"] { --mo-press: 0ms; --mo-release: 0ms; --lift: 0px; }
 .rail .sock:hover > .icon { translate: 0 var(--lift); }
 .rail .sock:active > .icon, .rail .sock:active > .rl { translate: 0 var(--press); transition-duration: var(--mo-press); }
 .rail .sock:active > .icon { scale: .93; }
-.rail .sock:active { background: radial-gradient(circle at 50% 46%, #161c28, #05070b 78%);
-  box-shadow: inset 0 3px 6px #000, inset 0 0 0 1px #000, 0 0 0 1px var(--brass-mid), 0 0 10px rgba(178,191,212,.18); }
-.rail .sock.on:active { background: linear-gradient(180deg, #717a87, #949fb1 45%, #b4c2d7); box-shadow: 0 0 0 1px #000, inset 0 2px 5px rgba(34,37,41,.7), inset 0 -1px 0 rgba(255,248,220,.4); }
-.rail .rail-standard:active { filter: brightness(.9) drop-shadow(0 0 6px rgba(178,191,212,.3)); }
+.rail .sock:active { background: radial-gradient(circle at 50% 46%, #2e1621, #12050a 78%);
+  box-shadow: inset 0 3px 6px #000000, inset 0 0 0 1px #000000, 0 0 0 1px var(--brass-mid), 0 0 10px rgba(158, 201, 186,.18); }
+.rail .sock.on:active { background: linear-gradient(180deg, #468874, #6cae99 45%, #a1ccbd); box-shadow: 0 0 0 1px #000000, inset 0 2px 5px rgba(57, 30, 42,.7), inset 0 -1px 0 rgba(255, 248, 220,.4); }
+.rail .rail-standard:active { filter: brightness(.9) drop-shadow(0 0 6px rgba(158, 201, 186,.3)); }
 
 /* the tabs: cut to their chamfer, so a tab keeps its place; its glyph lifts under the pointer, and held, what is on it goes down a pixel
    inside a darker plate. The chosen tab does nothing more when pressed. */
 .ui-tab .icon { transition: translate var(--mo-release) var(--ease-brass); }
 .ui-tab:hover:not(.on) .icon { translate: 0 var(--lift); }
-.ui-tab:active:not(.on) { padding-top: calc(var(--press) * 2); color: var(--ink); background: linear-gradient(#11151e, #1b212e); box-shadow: inset 0 2px 4px rgba(0,0,0,.8), inset 0 1px 0 rgba(0,0,0,.5); }
+.ui-tab:active:not(.on) { padding-top: calc(var(--press) * 2); color: var(--ink); background: linear-gradient(#25101a, #341a26); box-shadow: inset 0 2px 4px rgba(0, 0, 0,.8), inset 0 1px 0 rgba(0, 0, 0,.5); }
 .ui-tab:active:not(.on) .icon { translate: 0 0; }
 
 /* the choices as tiles and cards (PickTile, PickCard; 4.19): a tile's face lifts and presses, a card as a whole */
 .ui-pick-face { transition: box-shadow var(--mo-release) var(--ease-brass), transform var(--mo-release) var(--ease-brass); }
 .ui-pick:hover:not(.off):not(.full) .ui-pick-face { transform: translateY(var(--lift)); }
 .ui-pick:active:not(.off):not(.full) .ui-pick-face { transform: translateY(var(--press)); transition-duration: var(--mo-press);
-  box-shadow: 0 0 0 1px #000, 0 0 0 2px var(--brass), 0 0 0 3px #000, 0 1px 2px rgba(0,0,0,.8), inset 0 2px 6px rgba(0,0,0,.9); }
+  box-shadow: 0 0 0 1px #000000, 0 0 0 2px var(--brass), 0 0 0 3px #000000, 0 1px 2px rgba(0, 0, 0,.8), inset 0 2px 6px rgba(0, 0, 0,.9); }
 .ui-pick.full:active .ui-pick-face, .ui-pick.off:active .ui-pick-face { transform: none; }
 .ui-card:hover:not(.off):not([aria-disabled="true"]) { translate: 0 var(--lift); }
-.ui-card:active:not(.off):not([aria-disabled="true"]) { translate: 0 var(--press); background: linear-gradient(#121620, #1d2331);
-  box-shadow: inset 0 2px 5px #000, inset 0 0 0 1px rgba(148,159,177,.55); }
-.ui-card.on:active:not(.off):not([aria-disabled="true"]) { background: linear-gradient(#101113, #212327); }
+.ui-card:active:not(.off):not([aria-disabled="true"]) { translate: 0 var(--press); background: linear-gradient(#27111b, #371c28);
+  box-shadow: inset 0 2px 5px #000000, inset 0 0 0 1px rgba(108, 174, 153,.55); }
+.ui-card.on:active:not(.off):not([aria-disabled="true"]) { background: linear-gradient(#200c15, #371c28); }
 
 /* the select part: its plate, and the options of its list (rows with no gap, so what is on a row goes down a pixel) */
-.ui-select-btn:hover { translate: 0 var(--lift); box-shadow: var(--sh-plate), 0 0 0 1px var(--brass), 0 0 10px rgba(178,191,212,.16); }
-.ui-select-btn:active { translate: 0 var(--press); background: linear-gradient(#11151e, #1c2230); box-shadow: inset 0 2px 5px #000, 0 0 0 1px var(--brass); }
-.ui-menu button:active { padding-top: calc(var(--press) * 2); background: linear-gradient(90deg, rgba(148,159,177,.24), rgba(148,159,177,.04)); box-shadow: inset 3px 0 0 var(--brass-hi), inset 0 2px 4px rgba(0,0,0,.55); }
+.ui-select-btn:hover { translate: 0 var(--lift); box-shadow: var(--sh-plate), 0 0 0 1px var(--brass), 0 0 10px rgba(158, 201, 186,.16); }
+.ui-select-btn:active { translate: 0 var(--press); background: linear-gradient(#25101a, #361b27); box-shadow: inset 0 2px 5px #000000, 0 0 0 1px var(--brass); }
+.ui-menu button:active { padding-top: calc(var(--press) * 2); background: linear-gradient(90deg, rgba(108, 174, 153,.24), rgba(108, 174, 153,.04)); box-shadow: inset 3px 0 0 var(--brass-hi), inset 0 2px 4px rgba(0, 0, 0,.55); }
 
 /* the joined plates (segmented, a stepper) and the console's tools: held, a plate is the well it would be when chosen */
-.ui-seg button:active:not(:disabled):not(.on) { background: #0b0e14; box-shadow: inset 0 2px 4px #000, inset 0 -1px 0 var(--brass-mid); color: var(--ink); }
-.ui-step button:active:not(:disabled) { background: #0b0e14; box-shadow: inset 0 2px 4px #000; }
+.ui-seg button:active:not(:disabled):not(.on) { background: #1c0a12; box-shadow: inset 0 2px 4px #000000, inset 0 -1px 0 var(--brass-mid); color: var(--ink); }
+.ui-step button:active:not(:disabled) { background: #1c0a12; box-shadow: inset 0 2px 4px #000000; }
 .console .tool:hover { translate: 0 var(--lift); }
-.console .tool:active { translate: 0 var(--press); background: #0a0d13; box-shadow: inset 0 2px 4px #000, inset 0 -1px 0 var(--brass-mid); }
+.console .tool:active { translate: 0 var(--press); background: #1b0911; box-shadow: inset 0 2px 4px #000000, inset 0 -1px 0 var(--brass-mid); }
 
 /* the plates of the boxes (the year in brief, the saves, the settings, the question) and the option plates */
 .btn:hover:not(:disabled), .opt:hover:not(:disabled) { translate: 0 var(--lift); }
-.btn:active:not(:disabled), .opt:active:not(:disabled) { translate: 0 var(--press); filter: brightness(.94); box-shadow: inset 0 2px 5px rgba(0,0,0,.9), 0 0 0 1px var(--brass-mid); }
-.box .btn:active:not(:disabled), .confirm-box .btn:active:not(:disabled), .box .opt:active:not(:disabled) { filter: none; background: linear-gradient(#141923, #1f2636); box-shadow: inset 0 2px 5px rgba(0,0,0,.95), 0 0 0 1px var(--brass-mid); }
+.btn:active:not(:disabled), .opt:active:not(:disabled) { translate: 0 var(--press); filter: brightness(.94); box-shadow: inset 0 2px 5px rgba(0, 0, 0,.9), 0 0 0 1px var(--brass-mid); }
+.box .btn:active:not(:disabled), .confirm-box .btn:active:not(:disabled), .box .opt:active:not(:disabled) { filter: none; background: linear-gradient(#2a131e, #3b1f2c); box-shadow: inset 0 2px 5px rgba(0, 0, 0,.95), 0 0 0 1px var(--brass-mid); }
 .btn.primary:active:not(:disabled), .box .btn.primary:active:not(:disabled), .confirm-box .btn.primary:active:not(:disabled) { filter: none;
-  background: linear-gradient(#a07a30, #c9a24a 40%, #e6c77c); box-shadow: inset 0 2px 5px rgba(58,34,4,.75), inset 0 -1px 0 rgba(255,248,220,.45), 0 0 0 1px #000; }
+  background: linear-gradient(#b76b3d, #e88e59 40%, #ffb587); box-shadow: inset 0 2px 5px rgba(58, 34, 4,.75), inset 0 -1px 0 rgba(255, 248, 220,.45), 0 0 0 1px #000000; }
 
 /* the event window's answers (6): a lift under the pointer, the lit bar at the left kept; held, the plate goes down into its frame and
    its gold disc with it. A locked answer neither lifts nor presses: a click on it flashes what it needs (docs/EVENTS.md). */
 .ev-ch.choice:hover:not(.locked) { translate: 0 var(--lift); }
-.ev-ch.choice:active:not(.locked) { translate: 0 var(--press); background: linear-gradient(#141923, #20283a);
-  box-shadow: inset 0 3px 6px rgba(0,0,0,.9), 0 0 0 1px var(--brass), 0 0 14px rgba(178,191,212,.14); }
-.ev-ch.choice:active:not(.locked) .n { box-shadow: 0 0 0 1px #000, inset 0 2px 3px rgba(35,38,42,.7); filter: brightness(.92); }
+.ev-ch.choice:active:not(.locked) { translate: 0 var(--press); background: linear-gradient(#2a131e, #3e212e);
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0,.9), 0 0 0 1px var(--brass), 0 0 14px rgba(158, 201, 186,.14); }
+.ev-ch.choice:active:not(.locked) .n { box-shadow: 0 0 0 1px #000000, inset 0 2px 3px rgba(58, 30, 43,.7); filter: brightness(.92); }
 /* the one way on from an answer: the gold plate */
 .ev-next:hover { translate: 0 var(--lift); }
-.ev-next:active { translate: 0 var(--press); filter: none; background: linear-gradient(#717a87, #949fb1 40%, #b4c2d7); box-shadow: inset 0 2px 5px rgba(34,37,41,.75), inset 0 -1px 0 rgba(255,248,220,.45), 0 0 0 1px #000; }
+.ev-next:active { translate: 0 var(--press); filter: none; background: linear-gradient(#468874, #6cae99 40%, #a1ccbd); box-shadow: inset 0 2px 5px rgba(57, 30, 42,.75), inset 0 -1px 0 rgba(255, 248, 220,.45), 0 0 0 1px #000000; }
 
 /* the alerts' badges */
 .alert-badge:hover, .alert-badge:focus-visible { transform: none; translate: 0 var(--lift); }
-.alert-badge:active { translate: 0 var(--press); filter: brightness(.9); box-shadow: 0 0 0 1px #000, 0 1px 3px rgba(0,0,0,.75), inset 0 3px 6px rgba(0,0,0,.95); }
+.alert-badge:active { translate: 0 var(--press); filter: brightness(.9); box-shadow: 0 0 0 1px #000000, 0 1px 3px rgba(0, 0, 0,.75), inset 0 3px 6px rgba(0, 0, 0,.95); }
 
 /* End Year (3.9): the medallion lifts a pixel under the pointer and goes down into its ring when pressed (the button keeps its place) */
 .endturn .med { transition: translate var(--mo-release) var(--ease-brass), scale var(--mo-release) var(--ease-brass), box-shadow var(--mo-release) var(--ease-brass), filter var(--mo-release) var(--ease-brass); }
 .endturn:hover .med { translate: 0 var(--lift); }
 .endturn:active .med { transform: none; translate: 0 calc(var(--press) * 2); scale: .97; transition-duration: var(--mo-press); transition-timing-function: var(--ease-press);
-  box-shadow: 0 0 0 2px #000, inset 0 0 0 2px rgba(255,255,255,.2), inset 0 0 0 7px rgba(0,0,0,.25), inset 0 0 0 8px rgba(255,240,200,.25), inset 0 6px 14px rgba(60,35,5,.75), 0 2px 6px rgba(0,0,0,.8), 0 0 18px rgba(232,190,100,.2); }
+  box-shadow: 0 0 0 2px #000000, inset 0 0 0 2px rgba(255, 255, 255,.2), inset 0 0 0 7px rgba(0, 0, 0,.25), inset 0 0 0 8px rgba(255, 240, 200,.25), inset 0 6px 14px rgba(60, 35, 5,.75), 0 2px 6px rgba(0, 0, 0,.8), 0 0 18px rgba(255, 170, 115,.2); }
 
 /* the title's menu: held, what is on the line goes down a pixel */
 .fr-mi > * { transition: translate var(--mo-release) var(--ease-brass); }
