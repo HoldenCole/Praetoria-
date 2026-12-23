@@ -38,7 +38,7 @@ def hairof(name,fem,age,tight):
     if tight: return [('elvs_50s_updo',0),('curls',.30),('elvs_reverse_french_braid_bun',0),('curls',.12),('braid01',0),('elvs_ashley_may_hair',0)][k%6] if 13<=age<60 else [('elvs_50s_updo',0),('curls',.14),('braid01',0)][k%3]
     pool=(GIRL if fem else BOY) if age<13 else (HERS if age<60 else HERS_OLD) if fem else HIS
     if fem and age>=60 and HERS[k%len(HERS)] in HERS_OLD: return (HERS[k%len(HERS)],0)   # she keeps the way she always wore it, where it suits her years
-    w=pool[k%len(pool)]; return ('short01' if age>=50 and w=='culturalibre_hair_05' else w,0)
+    w=pool[k%len(pool)]; return ({'culturalibre_hair_05':'short01','culturalibre_hair_14':'short02'}.get(w,w) if age>=50 else w,0)   # the two loose styles look moulded in grey
 SOFT={'chin/chin-jaw-drop-decr':.35,'chin/chin-bones-decr':.45,'chin/chin-width-decr':.28,'head/head-fat-decr':.12,'neck/neck-scale-horiz-decr':.5,'eyebrows/eyebrows-trans-up':.22,'mouth/mouth-upperlip-volume-incr':.06,'mouth/mouth-lowerlip-volume-incr':.08,**LR('eyes/*-eye-scale-incr',.22),**LR('eyes/*-eye-bag-decr',.4),**LR('cheek/*-cheek-bones-incr',.15)}
 def nature(s,name,fem,kid):
     """what tells one face from another: much in the nose, the mouth and the eyes, a hair's breadth in the bones"""
