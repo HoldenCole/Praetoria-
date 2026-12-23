@@ -55,13 +55,17 @@ def nature(s,name,fem,kid):
     e=max(s['a']['mix'],key=s['a']['mix'].get)
     if fem and not kid:
         for q,v in SOFT.items(): g[q]=g.get(q,0)*.6+v
-        g['eyebrows/eyebrows-angle-down' if e=='asian' else 'eyebrows/eyebrows-angle-up']={'asian':.38,'african':.35}.get(e,.08)   # each mesh has its own brow: this is what lays it level
-    g[f'expression/units/{e}/mouth-corner-puller']=(.20+.10*float(r.random())) if fem or kid else .05+.09*float(r.random())   # at ease, not scowling
+        if e!='asian': g['eyebrows/eyebrows-angle-up']=.35 if e=='african' else .08   # each mesh has its own brow: this is what lays it level
+        else:   # this mesh frowns by itself: leave its brow alone and open the eye
+            g={q:v for q,v in g.items() if not any(x in q for x in('eye-corner2-down','eye-scale-decr','eyefold','eyebrows-angle'))}; g['mouth/mouth-upperlip-height-decr']=.1
+            for q,v in LR('eyes/*-eye-scale-incr',.15).items(): g[q]=g.get(q,0)+v
+    g[f"expression/units/{'caucasian' if e=='asian' else e}/mouth-corner-puller"]=(.20+.10*float(r.random())) if fem or kid else .05+.09*float(r.random())   # at ease, not scowling
     if kid: g.update({'forehead/forehead-scale-vert-decr':.25,**LR('cheek/*-cheek-volume-incr',.12)})
     return g
 def person(out,name,band):
-    size=int(os.environ.get('SIZE','760')); s=spec(name,FACES[name]); age=AGE[band]; sex=s['sex']; fem=sex=='female'; kid=age<13; tight=s['a']['curl']>=1; seed=zlib.crc32(name.encode())%9973; k=place(name); yrs=(25 if fem and age==34 else age) if age<40 else 40+(age-40)*.75
+    size=int(os.environ.get('SIZE','760')); s=spec(name,FACES[name]); age=AGE[band]; sex=s['sex']; fem=sex=='female'; kid=age<13; tight=s['a']['curl']>=1; seed=zlib.crc32(name.encode())%9973; k=place(name); yrs=(7 if kid else 25 if fem and age==34 else age) if age<40 else 40+(age-40)*.75
     r=np.random.default_rng(seed+3); s['hue']=s['a']['hue'][k%len(s['a']['hue'])]; s['eye']=s['a']['eye'][k%len(s['a']['eye'])]; s['cover']=0; s['coat']=(k*5+seed)%6; s['wrap']=(k+seed)%5; tone=float(r.uniform(.90,1.25 if s['a']['skin']=='african' else 1.04)); s['a']={**s['a'],'tint':tuple(min(1,c*tone) for c in s['a']['tint'])}
+    if fem and s['a']['mix']=={'asian':1.}: s['a']['mix']={'asian':.72,'caucasian':.28}
     turn=17; reset(size,size,20); hv=body(sex,yrs,nature(s,name,fem,kid),(.38+.10*float(r.random())) if fem else (.44+.14*float(r.random())),.22 if fem else .6,s['a']['mix']); m=Man(hv,seed); people._M=m; grey=float(np.clip((age-42)/30,0,1))**1.1*.95
     m.body=mesh('b',hv,[x[0] for x in m.F],BASE[1],[x[1] for x in m.F],skins(yrs,s['a']['skin'],sex,s['a']['tint']),2); paintskin(m,m.body,s,age,grey); m.eyes=eyes(hv,s['eye']); look(m.eyes,turn-3); iris(m.eyes)
     br='001' if fem or kid else ('012','001','012','009')[k%4]
