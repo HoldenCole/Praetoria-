@@ -2160,7 +2160,7 @@
             },
             {
               "type": "log",
-              "text": "The last world of the Hollow Crown was taken, and there is no Autokrator. {self.name} asked the Senate which houses now held four worlds beyond the rim, by what right, and what the rest of the Reach was owed for it."
+              "text": "The last world of the Hollow Crown was taken, and there is no Autokrator. {self.name} asked the Senate which houses now held its worlds beyond the rim, by what right, and what the rest of the Reach was owed for it."
             }
           ]
         }
@@ -2215,7 +2215,7 @@
             },
             {
               "type": "log",
-              "text": "The Senate had voted a war on the Outer Compact. {self.name} said the isotopes under those four worlds would arm the Reach for a generation, and that distance was a reason to go properly, not a reason to stay."
+              "text": "The Senate had voted a war on the Outer Compact. {self.name} said the isotopes under those small worlds would arm the Reach for a generation, and that distance was a reason to go properly, not a reason to stay."
             }
           ]
         }

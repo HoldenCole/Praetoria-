@@ -40,7 +40,7 @@ public class KhanateTests
         var (w, _, _, _, mine, n, d) = Start(); var g = w.Galaxy!;
         Assert.True(n.OnMap); Assert.Equal(Hid, n.HouseId); Assert.Equal("khal_orda", n.CapitalSystemId);
         var house = w.House(Hid)!; Assert.Equal("The Vashti Khanates", house.Name); Assert.Equal("vashti", house.Culture);
-        var worlds = w.HoldingsOf(Hid).ToList(); Assert.Equal(3, worlds.Count);
+        var worlds = w.HoldingsOf(Hid).ToList(); Assert.Equal(9, worlds.Count);
         Assert.All(worlds, h => { Assert.Equal(Ring.Beyond, g.RingOf(h.SystemId)); Assert.Equal(n.Ruler!.CharacterId, h.GovernorId); });
         foreach (var m in NationSystem.Marches(w, d)) Assert.Equal(1, g.Hops(m, "the_long_grass"));          // its border world is one lane beyond each door
         // it is not a house of the Reach, and its people are not of the Reach's world
@@ -52,7 +52,7 @@ public class KhanateTests
         Assert.Equal(d.Strength, Guard(w).Strength + Host(w).Strength); Assert.Equal(n.Strength, d.Strength);
         Assert.Equal("khal_orda", Guard(w).SystemId); Assert.Equal(ruler.Id, Guard(w).AdmiralId); Assert.Equal("the_long_grass", Host(w).SystemId); Assert.Equal(commander.Id, Host(w).AdmiralId);
         // placing it twice changes nothing, and the nations with no worlds on this map stay off it
-        NationSystem.Seed(w, Content.Nations); Assert.Equal(3, w.HoldingsOf(Hid).Count()); Assert.Equal(2, w.Fleets.Values.Count(f => f.OwnerId == Hid));
+        NationSystem.Seed(w, Content.Nations); Assert.Equal(9, w.HoldingsOf(Hid).Count()); Assert.Equal(2, w.Fleets.Values.Count(f => f.OwnerId == Hid));
         Assert.All(w.Nations, x => Assert.Equal(Content.Nations.Def(x.Id)!.House != null, x.OnMap));
     }
 
@@ -150,7 +150,7 @@ public class KhanateTests
         var (w, ns, _, _, mine, n, _) = Start(); War(w, mine); var great = w.Holding("khal_orda_camp")!;
         great.OwnerId = mine.Id; great.FormerOwnerId = Hid; Post(w, "garrison", mine.Id, "khal_orda", 3); Guard(w).SystemId = "tul_aimag";
         w.Turn++; ns.Tick(w);
-        Assert.False(n.AtWar); Assert.True(n.Subdued(w.Turn)); Assert.Equal("tul_aimag", n.CapitalSystemId); Assert.Equal(mine.Id, great.OwnerId);
+        Assert.False(n.AtWar); Assert.True(n.Subdued(w.Turn)); Assert.Equal("ikh_sor", n.CapitalSystemId); Assert.Equal(mine.Id, great.OwnerId);
         Assert.Contains(w.History, l => l.Text.Contains("sat at"));
     }
 

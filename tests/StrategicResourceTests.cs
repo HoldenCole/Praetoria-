@@ -129,9 +129,9 @@ public class StrategicResourceTests
     {
         var root = ContentLocator.FindContentDir(); var content = ContentLoader.LoadFromDirectory(root);
         var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(root, "the_fallen_house"), 1); var g = w.Galaxy!;
-        Assert.Equal(9, g.Systems.Values.Count(s => s.Deposit(Resource.Helium3) > 0));
-        Assert.Equal(6, g.Systems.Values.Count(s => s.Deposit(Resource.RareEarths) > 0));
-        Assert.Equal(4, g.Systems.Values.Count(s => s.Deposit(Resource.Isotopes) > 0));
+        Assert.Equal(9, g.Systems.Values.Count(s => g.RingOf(s.Id) != "beyond" && s.Deposit(Resource.Helium3) > 0));
+        Assert.Equal(6, g.Systems.Values.Count(s => g.RingOf(s.Id) != "beyond" && s.Deposit(Resource.RareEarths) > 0));
+        Assert.Equal(4, g.Systems.Values.Count(s => g.RingOf(s.Id) != "beyond" && s.Deposit(Resource.Isotopes) > 0));
         Assert.All(g.Systems.Values.Where(s => s.Deposit(Resource.Helium3) > 0), s => Assert.Contains(s.Bodies, b => b.Class == "gas"));   // helium-3 is skimmed from giants
         Assert.All(g.Systems.Values.Where(s => s.Deposit(Resource.RareEarths) > 0), s => Assert.True(s.Belt > 0));                       // rare earths ride in belts
         Assert.Equal(1, content.ShipClasses.Resolve("cruiser").Cost.RareEarths); Assert.Equal(2, content.ShipClasses.Resolve("battleship").Cost.Isotopes);

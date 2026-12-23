@@ -448,6 +448,6 @@ public class R1EconomyFTests
         double unit = w.Market!.Good(Resource.Isotopes)!.Price;
         foreach (var h in others.OrderByDescending(h => h.Treasury.Credits).Take(3)) Assert.True(h.Treasury.Credits >= HouseTradeSystem.CoinKept + 2 * unit, $"{h.Name} holds {h.Treasury.Credits}");
         // and the houses lend to each other
-        Assert.True(w.HouseLoans.Count > 0 || Borrowing.Borrowers(w).Count == 0);
+        Assert.True(w.HouseLoans.Count > 0 || w.Counter(DealingsSystem.LoansMadeKey) > 0 || Borrowing.Borrowers(w).Count == 0);   // one standing, or made and repaid since
     }
 }

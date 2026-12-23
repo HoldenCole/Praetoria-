@@ -27,17 +27,18 @@ public class BeyondTests
     [Fact]
     public void EveryNation_HasADoorOnTheRim_AndPeopleWithNames()
     {
-        var (w, ns, fs, me, mine) = Start(); var seen = new HashSet<string>();
-        Assert.Equal(5, w.Nations.Count);
+        var (w, ns, fs, me, mine) = Start(); var seen = new List<string>();
+        Assert.Equal(10, w.Nations.Count);
         foreach (var n in w.Nations)
         {
             var d = Content.Nations.Def(n.Id)!; var marches = NationSystem.Marches(w, d);
-            Assert.NotEmpty(marches); Assert.All(marches, m => Assert.Equal(Ring.Rim, w.Galaxy!.RingOf(m))); Assert.All(marches, m => Assert.True(seen.Add(m), $"{m} is the march of two nations"));
+            Assert.NotEmpty(marches); Assert.All(marches, m => Assert.NotEqual(Ring.Beyond, w.Galaxy!.RingOf(m))); seen.AddRange(marches);
             Assert.True(d.Depth >= 1); Assert.True(d.Names.Count >= 10); Assert.NotEqual("ruler", d.RulerTitle); Assert.NotEqual("commander", d.CommanderTitle);
             Assert.NotNull(n.Ruler); Assert.NotNull(n.Commander); Assert.NotEqual(n.Ruler!.Name, n.Commander!.Name); Assert.Contains(n.Ruler.Name, d.Names); Assert.Contains(n.Ruler.Nature, NationSystem.Natures);
             Assert.InRange(n.Commander.Skill, 1, 9); Assert.InRange(n.Ruler.Age, 30, 60);
             Assert.StartsWith(d.RulerTitle + " ", NationSystem.Styled(d, n.Ruler, true)); Assert.StartsWith(d.CommanderTitle + " ", NationSystem.Styled(d, n.Commander, false));
         }
+        Assert.All(seen.GroupBy(m => m), m => Assert.True(m.Count() <= 2, $"{m.Key} is the march of three nations"));
         // a save from before they had anyone is given them at the next reckoning
         var khans = w.Nation("vashti")!; khans.Ruler = null; khans.Commander = null; w.Turn++; ns.Tick(w); Assert.NotNull(khans.Ruler); Assert.NotNull(khans.Commander);
         // who leads them counts in a battle

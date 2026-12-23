@@ -1,5 +1,5 @@
 {
-  "//": "THE REACH, the curated star map every shipped scenario is played on (GDD §19). Nine regions in three rings, the Core (commerce, the capital, order), the Middle (leaning whichever way it is pushed) and the Rim (lawless, restless, where houses break away), of three or four systems each. Territory is DERIVED from the planet holding in each system; `baseline` names the minor-houses file merged into every scenario here so few worlds are empty, and the ones that are, on the Rim, are where the trouble starts. `capital` is the system whose holder keeps the court. `rings` tunes how each ring behaves. Positions are map units (~1280×780), laid out as rings.",
+  "//": "THE REACH, the curated star map every shipped scenario is played on (GDD §19). Ten regions in three rings, the Core (commerce, the capital, order), the Middle (leaning whichever way it is pushed) and the Rim (lawless, restless, where houses break away), of three or four systems each. Territory is DERIVED from the planet holding in each system; `baseline` names the minor-houses file merged into every scenario here so few worlds are empty, and the ones that are, on the Rim, are where the trouble starts. `capital` is the system whose holder keeps the court. `rings` tunes how each ring behaves. Positions are map units (~1280×780), laid out as rings. Beyond the rim lie ten nations and the wilds between them, space nobody rules (docs/GALAXY.md, \"The whole map\").",
   "id": "the_reach",
   "name": "The Reach",
   "baseline": "the_reach_houses",
@@ -117,33 +117,99 @@
       "name": "The Thessaran Shore",
       "culture": "thessaran",
       "ring": "beyond",
-      "description": "Beyond the Pale Reaches and not of the Reach: three sea-worlds and the cities on them, each with its own council, its own harbour and its own price for everything."
+      "description": "Beyond the Pale Reaches and not of the Reach: nine worlds and the cities on them, each with its own council, its own harbour and its own price for everything."
     },
     {
       "id": "ardent_concord",
       "name": "The Ardent Concord",
       "culture": "concordant",
       "ring": "beyond",
-      "description": "Beyond the Valmont Anvils and not of the Reach: a gate and three forge-worlds under one council of admirals. The only neighbour with a fleet to match the Reach's, and the only one that has ever thought of using it."
+      "description": "Beyond the Valmont Anvils and not of the Reach: a gate and nine worlds behind it under one council of admirals. The only neighbour with a fleet to match the Reach's, and the only one that has ever thought of using it."
     },
     {
       "id": "outer_compact",
       "name": "The Outer Compact",
       "culture": "compact",
       "ring": "beyond",
-      "description": "Beyond Sorrow and the Long Dark, and not of the Reach: four small worlds sworn to one another over the richest isotope fields anyone has found. Far from everything, and glad of it."
+      "description": "Beyond Sorrow and the Long Dark, and not of the Reach: eight small worlds sworn to one another over the richest isotope fields anyone has found. Far from everything, and glad of it."
     },
     {
       "id": "hollow_crown",
       "name": "The Hollow Crown",
       "culture": "crownish",
       "ring": "beyond",
-      "description": "Beyond the Ashen Verge and not of the Reach: what is left of an empire older than the Senate. Four worlds, a court that still keeps every office it ever had, and vaults that were filled when it ruled forty."
+      "description": "Beyond the Ashen Verge and not of the Reach: what is left of an empire older than the Senate. Eleven worlds, a court that still keeps every office it ever had, and vaults that were filled when it ruled forty."
+    },
+    {
+      "id": "veyran_regency",
+      "name": "The Veyran Regency",
+      "culture": "veyran",
+      "ring": "beyond",
+      "description": "Beyond the northern wilds and not of the Reach: eight worlds that keep an empty throne dusted and a Regent beside it. No sovereign has been crowned there for nine reigns, and no Regent has ever said why."
+    },
+    {
+      "id": "karsk_directorate",
+      "name": "The Karsk Directorate",
+      "culture": "karskan",
+      "ring": "beyond",
+      "description": "Beyond the Veil and the Thornwake and not of the Reach: eight cold worlds run from one building. Nobody there is born to anything, everyone is ranked, and the file on each of them is longer than the life."
+    },
+    {
+      "id": "tallow_combine",
+      "name": "The Tallow Combine",
+      "culture": "combiner",
+      "ring": "beyond",
+      "description": "Beyond Slagfall and not of the Reach: eight worlds owned outright by their shareholders. A vote there is a thing you buy, sell and leave to your children, and the price is posted hourly."
+    },
+    {
+      "id": "orrin_succession",
+      "name": "The Orrin Succession",
+      "culture": "orrinish",
+      "ring": "beyond",
+      "description": "Beyond the Sunder and not of the Reach: a kingdom of eight worlds whose last king left three heirs and no will. The war over it is in its fortieth year, and is now mostly conducted by letter."
+    },
+    {
+      "id": "selkath_moot",
+      "name": "The Selkath Moot",
+      "culture": "selkathi",
+      "ring": "beyond",
+      "description": "Beyond the Driftmark and not of the Reach: eight harbours and some thousands of ships that call no one of them home. The Moot sits when enough of them are in port, and is over when they sail."
+    },
+    {
+      "id": "northern_wilds",
+      "name": "The Northern Wilds",
+      "culture": "reach",
+      "ring": "beyond",
+      "description": "Past the Greywater Reach and ruled by nobody: old beacons, dead claims and the long way round to three nations. Ships cross it. They do not stay."
+    },
+    {
+      "id": "eastern_wilds",
+      "name": "The Slag Lanes",
+      "culture": "reach",
+      "ring": "beyond",
+      "description": "Past the Valmont Anvils and ruled by nobody: worked-out rocks and the ore road to the Combine. Every claim on them has been sold at least twice."
+    },
+    {
+      "id": "southern_wilds",
+      "name": "The Sunder",
+      "culture": "reach",
+      "ring": "beyond",
+      "description": "Past Hollow Reach and ruled by nobody: two dark systems where the Crown's old border, the Orrin war and the rim all ran out of ships at about the same time."
+    },
+    {
+      "id": "drift_wilds",
+      "name": "The Driftmark",
+      "culture": "reach",
+      "ring": "beyond",
+      "description": "Past the Kilns and ruled by nobody: buoys, ice and open dark, on the road the Selkath use when they do not wish to be asked anything."
     }
   ],
   "systems": [
     {
-      "id": "tessaly", "deposits": { "helium3": 1 },
+      "id": "tessaly",
+      "deposits": {
+        "helium3": 1
+      },
       "name": "Tessaly",
       "x": 546,
       "y": 1148,
@@ -220,7 +286,10 @@
       ]
     },
     {
-      "id": "drake_crossing", "deposits": { "helium3": 2 },
+      "id": "drake_crossing",
+      "deposits": {
+        "helium3": 2
+      },
       "name": "Drake Crossing",
       "x": 799,
       "y": 933,
@@ -329,7 +398,10 @@
       ]
     },
     {
-      "id": "anvils_rest", "deposits": { "helium3": 2 },
+      "id": "anvils_rest",
+      "deposits": {
+        "helium3": 2
+      },
       "name": "Anvil's Rest",
       "x": 1424,
       "y": 369,
@@ -366,7 +438,10 @@
       ]
     },
     {
-      "id": "cinder_gate", "deposits": { "rare_earths": 2 },
+      "id": "cinder_gate",
+      "deposits": {
+        "rare_earths": 2
+      },
       "name": "Cinder Gate",
       "belt": 2,
       "x": 1591,
@@ -426,7 +501,10 @@
       ]
     },
     {
-      "id": "drydock_nine", "deposits": { "helium3": 2 },
+      "id": "drydock_nine",
+      "deposits": {
+        "helium3": 2
+      },
       "name": "Drydock Nine",
       "belt": 1,
       "x": 1659,
@@ -464,7 +542,10 @@
       ]
     },
     {
-      "id": "castrum", "deposits": { "isotopes": 1 },
+      "id": "castrum",
+      "deposits": {
+        "isotopes": 1
+      },
       "name": "Castrum",
       "x": 1549,
       "y": 806,
@@ -496,7 +577,10 @@
       ]
     },
     {
-      "id": "the_spire", "deposits": { "helium3": 3 },
+      "id": "the_spire",
+      "deposits": {
+        "helium3": 3
+      },
       "name": "The Spire",
       "x": 1907,
       "y": 957,
@@ -561,7 +645,10 @@
       ]
     },
     {
-      "id": "ember_shoal", "deposits": { "rare_earths": 3 },
+      "id": "ember_shoal",
+      "deposits": {
+        "rare_earths": 3
+      },
       "name": "Ember Shoal",
       "belt": 3,
       "x": 1673,
@@ -584,7 +671,10 @@
       ]
     },
     {
-      "id": "valmont_anvils", "deposits": { "isotopes": 2 },
+      "id": "valmont_anvils",
+      "deposits": {
+        "isotopes": 2
+      },
       "name": "The Valmont Anvils",
       "x": 2321,
       "y": 736,
@@ -616,7 +706,10 @@
       ]
     },
     {
-      "id": "ironhold", "deposits": { "rare_earths": 2 },
+      "id": "ironhold",
+      "deposits": {
+        "rare_earths": 2
+      },
       "name": "Ironhold",
       "belt": 1,
       "x": 2453,
@@ -644,7 +737,10 @@
       ]
     },
     {
-      "id": "the_kilns", "deposits": { "rare_earths": 1 },
+      "id": "the_kilns",
+      "deposits": {
+        "rare_earths": 1
+      },
       "name": "The Kilns",
       "belt": 2,
       "x": 2216,
@@ -672,7 +768,10 @@
       ]
     },
     {
-      "id": "lucent", "deposits": { "helium3": 1 },
+      "id": "lucent",
+      "deposits": {
+        "helium3": 1
+      },
       "name": "Lucent",
       "x": 1174,
       "y": 796,
@@ -731,7 +830,10 @@
       ]
     },
     {
-      "id": "pallas_reach", "deposits": { "helium3": 3 },
+      "id": "pallas_reach",
+      "deposits": {
+        "helium3": 3
+      },
       "name": "Pallas Reach",
       "x": 1233,
       "y": 732,
@@ -828,7 +930,10 @@
       ]
     },
     {
-      "id": "harrow_deep", "deposits": { "helium3": 1 },
+      "id": "harrow_deep",
+      "deposits": {
+        "helium3": 1
+      },
       "name": "Harrow Deep",
       "x": 889,
       "y": 1040,
@@ -889,7 +994,10 @@
       ]
     },
     {
-      "id": "last_harbour", "deposits": { "helium3": 1 },
+      "id": "last_harbour",
+      "deposits": {
+        "helium3": 1
+      },
       "name": "Last Harbour",
       "x": 1117,
       "y": 1491,
@@ -916,7 +1024,10 @@
       ]
     },
     {
-      "id": "the_gallows", "deposits": { "isotopes": 1 },
+      "id": "the_gallows",
+      "deposits": {
+        "isotopes": 1
+      },
       "name": "The Gallows",
       "x": 915,
       "y": 1354,
@@ -938,7 +1049,10 @@
       ]
     },
     {
-      "id": "hollow_reach", "deposits": { "rare_earths": 1 },
+      "id": "hollow_reach",
+      "deposits": {
+        "rare_earths": 1
+      },
       "name": "Hollow Reach",
       "x": 617,
       "y": 1331,
@@ -966,7 +1080,10 @@
       ]
     },
     {
-      "id": "wintermoor", "deposits": { "isotopes": 2 },
+      "id": "wintermoor",
+      "deposits": {
+        "isotopes": 2
+      },
       "name": "Wintermoor",
       "x": 2081,
       "y": 1222,
@@ -1020,7 +1137,10 @@
       ]
     },
     {
-      "id": "sorrow", "deposits": { "rare_earths": 2 },
+      "id": "sorrow",
+      "deposits": {
+        "rare_earths": 2
+      },
       "name": "Sorrow",
       "x": 1562,
       "y": 1408,
@@ -1321,7 +1441,7 @@
       "y": 1840,
       "region": "outer_compact",
       "planet": "barren",
-      "description": "The first of the four worlds: a mining town under a dome and a battery older than the town.",
+      "description": "The first of the Compact's worlds: a mining town under a dome and a battery older than the town.",
       "bodies": [
         {
           "name": "Pike's Landing",
@@ -1492,6 +1612,2030 @@
           "name": "The Sea of Glass",
           "class": "gas",
           "size": 2
+        }
+      ]
+    },
+    {
+      "id": "sogd_tal",
+      "name": "Sogd Tal",
+      "x": -395,
+      "y": 935,
+      "region": "vashti_steppe",
+      "planet": "arid",
+      "description": "A wind-scoured plain where the clans race their ships at midsummer and settle the year's feuds before the last one lands.",
+      "bodies": [
+        {
+          "name": "Sogd Tal",
+          "class": "arid",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Sogd Moon",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "burkh_wells",
+      "name": "Burkh Wells",
+      "x": -370,
+      "y": 1150,
+      "region": "vashti_steppe",
+      "planet": "arid",
+      "description": "Nine wells, nine clans, and a law older than any khan that no one draws a blade within sight of the water.",
+      "bodies": [
+        {
+          "name": "Burkh Wells",
+          "class": "arid",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Burkh II",
+          "class": "frozen",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "khesig",
+      "belt": 2,
+      "name": "Khesig",
+      "x": -420,
+      "y": 700,
+      "region": "vashti_steppe",
+      "planet": "barren",
+      "description": "Where the Khan of Khans keeps his sworn guard. They answer to him while he lives, and to nobody the day after.",
+      "bodies": [
+        {
+          "name": "Khesig",
+          "class": "barren",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Khesig Belt",
+          "class": "belt",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "dalan_uul",
+      "deposits": {
+        "helium3": 1
+      },
+      "name": "Dalan Uul",
+      "x": -600,
+      "y": 815,
+      "region": "vashti_steppe",
+      "planet": "frozen",
+      "description": "Seventy white peaks, and under them the ice the herds are watered from in a dry year.",
+      "bodies": [
+        {
+          "name": "Dalan Uul",
+          "class": "frozen",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Dalan Major",
+          "class": "gas",
+          "size": 3
+        }
+      ]
+    },
+    {
+      "id": "ikh_sor",
+      "name": "Ikh Sor",
+      "x": -590,
+      "y": 1050,
+      "region": "vashti_steppe",
+      "planet": "terran",
+      "description": "The best grass on the steppe. Three khans have died for it, and it has never once been fenced.",
+      "bodies": [
+        {
+          "name": "Ikh Sor",
+          "class": "terran",
+          "size": 4,
+          "primary": true
+        },
+        {
+          "name": "Sor Minor",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "nomgon",
+      "name": "Nomgon",
+      "x": -190,
+      "y": 1300,
+      "region": "vashti_steppe",
+      "planet": "arid",
+      "description": "The crew market. What was taken on the lanes of the rim is counted out here, and some of it is ransomed.",
+      "bodies": [
+        {
+          "name": "Nomgon",
+          "class": "arid",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Nomgon II",
+          "class": "barren",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "halden",
+      "deposits": {
+        "helium3": 1
+      },
+      "name": "Halden",
+      "x": 3110,
+      "y": 590,
+      "region": "ardent_concord",
+      "planet": "frozen",
+      "description": "Every officer of the Concord spends a winter here before their first command. Not all of them are given one.",
+      "bodies": [
+        {
+          "name": "Halden",
+          "class": "frozen",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Halden II",
+          "class": "gas",
+          "size": 3
+        }
+      ]
+    },
+    {
+      "id": "rothe",
+      "name": "Rothe",
+      "x": 3155,
+      "y": 1065,
+      "region": "ardent_concord",
+      "planet": "forge",
+      "description": "Plate mills from pole to pole. The shift bell is rung on the admirals' time, not the sun's.",
+      "bodies": [
+        {
+          "name": "Rothe I",
+          "class": "barren",
+          "size": 1
+        },
+        {
+          "name": "Rothe",
+          "class": "forge",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Slag Moon",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "sternhold",
+      "belt": 2,
+      "name": "Sternhold",
+      "x": 3385,
+      "y": 690,
+      "region": "ardent_concord",
+      "planet": "barren",
+      "description": "The reserve fleet lies here under covers, crewed by a tenth of its hands, and can be under way in nine days.",
+      "bodies": [
+        {
+          "name": "Sternhold",
+          "class": "barren",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "The Roads",
+          "class": "belt",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "ulmar",
+      "deposits": {
+        "helium3": 3
+      },
+      "name": "Ulmar",
+      "x": 3400,
+      "y": 935,
+      "region": "ardent_concord",
+      "planet": "gas",
+      "description": "The Concord's fuel. Its skimmers fly in line ahead, like everything else in the state.",
+      "bodies": [
+        {
+          "name": "Ulmar",
+          "class": "gas",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Ulmar Dock",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "grauwacht",
+      "deposits": {
+        "isotopes": 1
+      },
+      "belt": 2,
+      "name": "Grauwacht",
+      "x": 3350,
+      "y": 1165,
+      "region": "ardent_concord",
+      "planet": "barren",
+      "description": "A watch station that looks away from the Reach. What it watches for is not written in any order that has been published.",
+      "bodies": [
+        {
+          "name": "Grauwacht",
+          "class": "barren",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Grau Belt",
+          "class": "belt",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "eisenmark",
+      "name": "Eisenmark",
+      "x": 3610,
+      "y": 820,
+      "region": "ardent_concord",
+      "planet": "forge",
+      "description": "The oldest of the forge-worlds, where the first admirals signed the articles that made one state of five shipyards.",
+      "bodies": [
+        {
+          "name": "Eisenmark",
+          "class": "forge",
+          "size": 4,
+          "primary": true
+        },
+        {
+          "name": "Mark II",
+          "class": "frozen",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "calydra",
+      "name": "Calydra",
+      "x": 2640,
+      "y": 1465,
+      "region": "thessaran_shore",
+      "planet": "ocean",
+      "description": "A city on piles over a warm sea, whose council meets at the fish market because everyone is there anyway.",
+      "bodies": [
+        {
+          "name": "Calydra",
+          "class": "ocean",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Calydra II",
+          "class": "gas",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "myrto",
+      "name": "Myrto",
+      "x": 2640,
+      "y": 1730,
+      "region": "thessaran_shore",
+      "planet": "terran",
+      "description": "Vines, villas and the country houses of people who made their money somewhere uglier.",
+      "bodies": [
+        {
+          "name": "Myrto",
+          "class": "terran",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Little Myrto",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "ambrakis",
+      "deposits": {
+        "rare_earths": 2
+      },
+      "belt": 2,
+      "name": "Ambrakis",
+      "x": 2475,
+      "y": 1860,
+      "region": "thessaran_shore",
+      "planet": "arid",
+      "description": "The league's quarrel city: it has voted to leave eleven times and lost each time by its own abstentions.",
+      "bodies": [
+        {
+          "name": "Ambrakis",
+          "class": "arid",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Ambrakis Belt",
+          "class": "belt",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "helike",
+      "belt": 2,
+      "name": "Helike",
+      "x": 2265,
+      "y": 1955,
+      "region": "thessaran_shore",
+      "planet": "ocean",
+      "description": "Half drowned when its moon broke, and rebuilt on the half that was left. Its insurers are the most careful people beyond the rim.",
+      "bodies": [
+        {
+          "name": "Helike",
+          "class": "ocean",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "The Broken Moon",
+          "class": "belt",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "oraia",
+      "name": "Oraia",
+      "x": 2080,
+      "y": 1705,
+      "region": "thessaran_shore",
+      "planet": "terran",
+      "description": "The league's kitchen garden, and the only one of the Free Cities with no walls and no wish for any.",
+      "bodies": [
+        {
+          "name": "Oraia",
+          "class": "terran",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Oraia Moon",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "phalera",
+      "deposits": {
+        "helium3": 2
+      },
+      "name": "Phalera",
+      "x": 2835,
+      "y": 1600,
+      "region": "thessaran_shore",
+      "planet": "gas",
+      "description": "The outermost harbour. Ships of the Selkath tie up here beside the league's, and nobody asks either for papers.",
+      "bodies": [
+        {
+          "name": "Phalera",
+          "class": "gas",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Phalera Roads",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "taskers_rest",
+      "deposits": {
+        "isotopes": 2
+      },
+      "belt": 2,
+      "name": "Tasker's Rest",
+      "x": 1885,
+      "y": 2005,
+      "region": "outer_compact",
+      "planet": "barren",
+      "description": "Three thousand people, one road and a militia that turns out in full, because there is nothing else to do on a restday.",
+      "bodies": [
+        {
+          "name": "Tasker's Rest",
+          "class": "barren",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Tasker Belt",
+          "class": "belt",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "fenn_hollow",
+      "deposits": {
+        "isotopes": 1
+      },
+      "name": "Fenn Hollow",
+      "x": 1865,
+      "y": 2230,
+      "region": "outer_compact",
+      "planet": "frozen",
+      "description": "The seams run under the ice here. So do the towns.",
+      "bodies": [
+        {
+          "name": "Fenn Hollow",
+          "class": "frozen",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Fenn II",
+          "class": "gas",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "harker_deep",
+      "deposits": {
+        "helium3": 2
+      },
+      "name": "Harker Deep",
+      "x": 1635,
+      "y": 2285,
+      "region": "outer_compact",
+      "planet": "gas",
+      "description": "Skimmer crews who go down for a month at a time and come up talking slowly.",
+      "bodies": [
+        {
+          "name": "Harker Deep",
+          "class": "gas",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Harker Moon",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "ashby",
+      "name": "Ashby",
+      "x": 1395,
+      "y": 2265,
+      "region": "outer_compact",
+      "planet": "terran",
+      "description": "The Compact's one green world. By oath, a third of every harvest goes to whichever of the others has had the worst year.",
+      "bodies": [
+        {
+          "name": "Ashby",
+          "class": "terran",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Ashby II",
+          "class": "arid",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "dorystol",
+      "belt": 2,
+      "name": "Dorystol",
+      "x": 430,
+      "y": 1705,
+      "region": "hollow_crown",
+      "planet": "barren",
+      "description": "A line of forts facing a border that moved two hundred years ago. The garrisons still drill, and still face the old way.",
+      "bodies": [
+        {
+          "name": "Dorystol",
+          "class": "barren",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Dorystol Belt",
+          "class": "belt",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "selymbra",
+      "name": "Selymbra",
+      "x": 455,
+      "y": 1960,
+      "region": "hollow_crown",
+      "planet": "terran",
+      "description": "Where the court goes in summer, with four hundred chests, nine orchestras and no money to come back.",
+      "bodies": [
+        {
+          "name": "Selymbra",
+          "class": "terran",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Selymbra II",
+          "class": "gas",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "nikaria",
+      "name": "Nikaria",
+      "x": 620,
+      "y": 2225,
+      "region": "hollow_crown",
+      "planet": "ocean",
+      "description": "An island world given entire to a favourite, taken back, and given again, eleven times.",
+      "bodies": [
+        {
+          "name": "Nikaria",
+          "class": "ocean",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Nikaria Moon",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "kalamir",
+      "name": "Kalamir",
+      "x": 840,
+      "y": 2285,
+      "region": "hollow_crown",
+      "planet": "arid",
+      "description": "Marble. The Crown builds in it still, and pays for it in titles.",
+      "bodies": [
+        {
+          "name": "Kalamir",
+          "class": "arid",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Kalamir Minor",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "varanga",
+      "name": "Varanga",
+      "x": 1045,
+      "y": 2205,
+      "region": "hollow_crown",
+      "planet": "frozen",
+      "description": "The Palace Guard is raised here, from families who have been promised their back pay since their grandfathers' day.",
+      "bodies": [
+        {
+          "name": "Varanga",
+          "class": "frozen",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Varanga II",
+          "class": "frozen",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "trebizar",
+      "deposits": {
+        "rare_earths": 1
+      },
+      "belt": 1,
+      "name": "Trebizar",
+      "x": 245,
+      "y": 1850,
+      "region": "hollow_crown",
+      "planet": "terran",
+      "description": "The province that stopped sending taxes. It still sends birthday gifts, and the court still counts it as loyal.",
+      "bodies": [
+        {
+          "name": "Trebizar",
+          "class": "terran",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Trebizar Belt",
+          "class": "belt",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "anchialo",
+      "deposits": {
+        "helium3": 2
+      },
+      "name": "Anchialo",
+      "x": 250,
+      "y": 2095,
+      "region": "hollow_crown",
+      "planet": "gas",
+      "description": "Salt, fuel, and a governor who has not been asked for a report in thirty years.",
+      "bodies": [
+        {
+          "name": "Anchialo",
+          "class": "gas",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Anchialo Moon",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "veyra_gate",
+      "belt": 2,
+      "name": "Veyra Gate",
+      "x": 1480,
+      "y": -95,
+      "region": "veyran_regency",
+      "planet": "barren",
+      "description": "Ships from the south stop here, whoever they carry, and wait to be told which door is theirs.",
+      "bodies": [
+        {
+          "name": "Veyra Gate",
+          "class": "barren",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "The Turnstile",
+          "class": "belt",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "caldmoor",
+      "name": "Caldmoor",
+      "x": 1235,
+      "y": -190,
+      "region": "veyran_regency",
+      "planet": "terran",
+      "description": "Rain, sheep and the oldest school of law beyond the rim, which teaches the Regency's claim as a question and never as an answer.",
+      "bodies": [
+        {
+          "name": "Caldmoor",
+          "class": "terran",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Caldmoor II",
+          "class": "gas",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "tamsin_vale",
+      "name": "Tamsin Vale",
+      "x": 1700,
+      "y": -230,
+      "region": "veyran_regency",
+      "planet": "terran",
+      "description": "The Regency's granary. The harvest is counted three times on its way to the capital, and is smaller each time.",
+      "bodies": [
+        {
+          "name": "Tamsin Vale",
+          "class": "terran",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Tamsin Moon",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "veyra",
+      "name": "Veyra",
+      "x": 1455,
+      "y": -360,
+      "region": "veyran_regency",
+      "planet": "ocean",
+      "description": "The throne stands in a hall with the sea under its floor. Every evening the lamps are lit for a sovereign who is not there.",
+      "bodies": [
+        {
+          "name": "Veyra I",
+          "class": "forge",
+          "size": 1
+        },
+        {
+          "name": "Veyra",
+          "class": "ocean",
+          "size": 4,
+          "primary": true
+        },
+        {
+          "name": "The Attendant",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "lorne",
+      "name": "Lorne",
+      "x": 1200,
+      "y": -430,
+      "region": "veyran_regency",
+      "planet": "frozen",
+      "description": "Glaciers, sable and the houses that lost the last argument about the succession and were allowed to live.",
+      "bodies": [
+        {
+          "name": "Lorne",
+          "class": "frozen",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Lorne II",
+          "class": "frozen",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "quillon",
+      "deposits": {
+        "rare_earths": 1
+      },
+      "belt": 2,
+      "name": "Quillon",
+      "x": 1700,
+      "y": -480,
+      "region": "veyran_regency",
+      "planet": "forge",
+      "description": "The Regency builds few ships and builds them slowly. Every hull laid down on Quillon has outlived its builders.",
+      "bodies": [
+        {
+          "name": "Quillon",
+          "class": "forge",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Quillon Belt",
+          "class": "belt",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "ashmere",
+      "name": "Ashmere",
+      "x": 1335,
+      "y": -620,
+      "region": "veyran_regency",
+      "planet": "ocean",
+      "description": "The archive world. What the Regents know about the last sovereign is kept here, and is not lent out.",
+      "bodies": [
+        {
+          "name": "Ashmere",
+          "class": "ocean",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Ashmere II",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "sennet",
+      "deposits": {
+        "helium3": 2
+      },
+      "name": "Sennet",
+      "x": 1575,
+      "y": -650,
+      "region": "veyran_regency",
+      "planet": "gas",
+      "description": "Named for the trumpet call that brings in a sovereign. It has not been sounded since the skimmers were young.",
+      "bodies": [
+        {
+          "name": "Sennet",
+          "class": "gas",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Sennet Moon",
+          "class": "frozen",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "karsk_approach",
+      "belt": 2,
+      "name": "Karsk Approach",
+      "x": 330,
+      "y": 300,
+      "region": "karsk_directorate",
+      "planet": "barren",
+      "description": "Four forts and a customs shed. The shed is the more feared.",
+      "bodies": [
+        {
+          "name": "Karsk Approach",
+          "class": "barren",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "The Pickets",
+          "class": "belt",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "ostrel",
+      "name": "Ostrel",
+      "x": 555,
+      "y": 150,
+      "region": "karsk_directorate",
+      "planet": "forge",
+      "description": "Quotas are painted on the furnace doors. So are the names of the shifts that missed them.",
+      "bodies": [
+        {
+          "name": "Ostrel I",
+          "class": "barren",
+          "size": 1
+        },
+        {
+          "name": "Ostrel",
+          "class": "forge",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Ostrel III",
+          "class": "frozen",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "vorhal",
+      "name": "Vorhal",
+      "x": 105,
+      "y": 265,
+      "region": "karsk_directorate",
+      "planet": "frozen",
+      "description": "Timber and ice, and settlements numbered in the order they were founded. Nineteen is said to be the pretty one.",
+      "bodies": [
+        {
+          "name": "Vorhal",
+          "class": "frozen",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Vorhal II",
+          "class": "gas",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "karsk",
+      "name": "Karsk",
+      "x": 300,
+      "y": 45,
+      "region": "karsk_directorate",
+      "planet": "terran",
+      "description": "One grey city and one long building in it, lit all night. The Directorate has never explained how a Director is chosen, only that one has been.",
+      "bodies": [
+        {
+          "name": "Karsk I",
+          "class": "arid",
+          "size": 1
+        },
+        {
+          "name": "Karsk",
+          "class": "terran",
+          "size": 4,
+          "primary": true
+        },
+        {
+          "name": "The Annexe",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "drovny",
+      "deposits": {
+        "isotopes": 2
+      },
+      "belt": 2,
+      "name": "Drovny",
+      "x": 55,
+      "y": 20,
+      "region": "karsk_directorate",
+      "planet": "arid",
+      "description": "Uranium country. The posting is for two years and is not discussed afterwards.",
+      "bodies": [
+        {
+          "name": "Drovny",
+          "class": "arid",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Drovny Belt",
+          "class": "belt",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "murn",
+      "deposits": {
+        "helium3": 3
+      },
+      "name": "Murn",
+      "x": -165,
+      "y": 170,
+      "region": "karsk_directorate",
+      "planet": "gas",
+      "description": "The fuel world, on the steppe side. Its garrison has fought more Vashti than the whole of the Reach has.",
+      "bodies": [
+        {
+          "name": "Murn",
+          "class": "gas",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Murn Station",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "tolsk",
+      "name": "Tolsk",
+      "x": 500,
+      "y": -85,
+      "region": "karsk_directorate",
+      "planet": "ocean",
+      "description": "A black sea with a floating dockyard on it a day's walk from end to end.",
+      "bodies": [
+        {
+          "name": "Tolsk",
+          "class": "ocean",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Tolsk II",
+          "class": "frozen",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "zarin",
+      "name": "Zarin",
+      "x": 235,
+      "y": -190,
+      "region": "karsk_directorate",
+      "planet": "frozen",
+      "description": "Where people are sent. Its orchestra is the best beyond the rim, and all of its players were somebody else once.",
+      "bodies": [
+        {
+          "name": "Zarin",
+          "class": "frozen",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Zarin II",
+          "class": "frozen",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "tallow_gate",
+      "belt": 2,
+      "name": "Tallow Gate",
+      "x": 2560,
+      "y": 325,
+      "region": "tallow_combine",
+      "planet": "barren",
+      "description": "The Combine's front counter. Everything that passes is weighed twice, by two clerks who are paid to dislike each other.",
+      "bodies": [
+        {
+          "name": "Tallow Gate",
+          "class": "barren",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "The Tally",
+          "class": "belt",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "assay",
+      "deposits": {
+        "rare_earths": 1
+      },
+      "belt": 2,
+      "name": "Assay",
+      "x": 2800,
+      "y": 265,
+      "region": "tallow_combine",
+      "planet": "forge",
+      "description": "Where ore is told what it is worth. The assayers' stamp is good in every port from Thessar to the Regency.",
+      "bodies": [
+        {
+          "name": "Assay",
+          "class": "forge",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Assay II",
+          "class": "barren",
+          "size": 1
+        },
+        {
+          "name": "Assay Belt",
+          "class": "belt",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "tallow",
+      "name": "Tallow",
+      "x": 2625,
+      "y": 80,
+      "region": "tallow_combine",
+      "planet": "terran",
+      "description": "Forty towers and one trading floor. The Chair of the Combine is whoever held the most shares at noon on the first day of the year.",
+      "bodies": [
+        {
+          "name": "Tallow I",
+          "class": "arid",
+          "size": 2
+        },
+        {
+          "name": "Tallow",
+          "class": "terran",
+          "size": 4,
+          "primary": true
+        },
+        {
+          "name": "The Counterweight",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "weighhouse",
+      "deposits": {
+        "helium3": 3
+      },
+      "name": "Weighhouse",
+      "x": 2385,
+      "y": 75,
+      "region": "tallow_combine",
+      "planet": "gas",
+      "description": "Fuel bought cheap and held until it is dear. The tanks are bigger than the towns.",
+      "bodies": [
+        {
+          "name": "Weighhouse",
+          "class": "gas",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Weighhouse Dock",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "dredge",
+      "deposits": {
+        "rare_earths": 2
+      },
+      "belt": 2,
+      "name": "Dredge",
+      "x": 2885,
+      "y": 30,
+      "region": "tallow_combine",
+      "planet": "ocean",
+      "description": "They are taking the sea floor up a mile at a time, and have a date for finishing.",
+      "bodies": [
+        {
+          "name": "Dredge",
+          "class": "ocean",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Dredge II",
+          "class": "barren",
+          "size": 1
+        },
+        {
+          "name": "Dredge Belt",
+          "class": "belt",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "cupola",
+      "name": "Cupola",
+      "x": 2545,
+      "y": -140,
+      "region": "tallow_combine",
+      "planet": "forge",
+      "description": "Its furnaces have never been cold. The company song is about that, and has thirty verses.",
+      "bodies": [
+        {
+          "name": "Cupola",
+          "class": "forge",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Cupola Moon",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "fluxton",
+      "belt": 2,
+      "name": "Fluxton",
+      "x": 2790,
+      "y": -190,
+      "region": "tallow_combine",
+      "planet": "arid",
+      "description": "Company houses in company streets, and a strike every ninth year that both sides know the steps of.",
+      "bodies": [
+        {
+          "name": "Fluxton",
+          "class": "arid",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Fluxton Belt",
+          "class": "belt",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "coldpour",
+      "name": "Coldpour",
+      "x": 3045,
+      "y": 170,
+      "region": "tallow_combine",
+      "planet": "frozen",
+      "description": "A works that failed, still staffed, because closing it would move the price.",
+      "bodies": [
+        {
+          "name": "Coldpour",
+          "class": "frozen",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Coldpour II",
+          "class": "frozen",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "orrins_door",
+      "belt": 1,
+      "name": "Orrin's Door",
+      "x": -60,
+      "y": 1525,
+      "region": "orrin_succession",
+      "planet": "barren",
+      "description": "The one fort all three claimants pay for. Each has a flag flying on it, and the garrison salutes them in turn.",
+      "bodies": [
+        {
+          "name": "Orrin's Door",
+          "class": "barren",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "The Lintel",
+          "class": "belt",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "halse",
+      "name": "Halse",
+      "x": -300,
+      "y": 1480,
+      "region": "orrin_succession",
+      "planet": "terran",
+      "description": "The eldest daughter's country: good roads, full barns and a very long memory.",
+      "bodies": [
+        {
+          "name": "Halse",
+          "class": "terran",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Halse Moon",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "orrin",
+      "name": "Orrin",
+      "x": -240,
+      "y": 1715,
+      "region": "orrin_succession",
+      "planet": "ocean",
+      "description": "The royal city, divided by treaty into three quarters and a bridge. The bridge is where people marry.",
+      "bodies": [
+        {
+          "name": "Orrin I",
+          "class": "forge",
+          "size": 1
+        },
+        {
+          "name": "Orrin",
+          "class": "ocean",
+          "size": 4,
+          "primary": true
+        },
+        {
+          "name": "The King's Moon",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "maudlin",
+      "name": "Maudlin",
+      "x": -15,
+      "y": 1770,
+      "region": "orrin_succession",
+      "planet": "arid",
+      "description": "Vineyards on the old front line. The shell holes were easier to plant round than to fill.",
+      "bodies": [
+        {
+          "name": "Maudlin",
+          "class": "arid",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Maudlin II",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "kesterel",
+      "deposits": {
+        "rare_earths": 1
+      },
+      "belt": 2,
+      "name": "Kesterel",
+      "x": -465,
+      "y": 1635,
+      "region": "orrin_succession",
+      "planet": "forge",
+      "description": "The second son's armoury. It has sold to his brother and his sister in bad years, at a family rate.",
+      "bodies": [
+        {
+          "name": "Kesterel",
+          "class": "forge",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Kesterel Belt",
+          "class": "belt",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "dunmarrow",
+      "deposits": {
+        "helium3": 1
+      },
+      "name": "Dunmarrow",
+      "x": -445,
+      "y": 1870,
+      "region": "orrin_succession",
+      "planet": "frozen",
+      "description": "Held by the third heir, who has not been seen for eleven years and signs everything promptly.",
+      "bodies": [
+        {
+          "name": "Dunmarrow",
+          "class": "frozen",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Dunmarrow II",
+          "class": "gas",
+          "size": 3
+        }
+      ]
+    },
+    {
+      "id": "vane",
+      "name": "Vane",
+      "x": -205,
+      "y": 1955,
+      "region": "orrin_succession",
+      "planet": "terran",
+      "description": "It changed hands nineteen times in the first ten years. The town clerk kept the same desk throughout.",
+      "bodies": [
+        {
+          "name": "Vane",
+          "class": "terran",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Vane Moon",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "tarn_ossory",
+      "deposits": {
+        "helium3": 2
+      },
+      "belt": 2,
+      "name": "Tarn Ossory",
+      "x": -660,
+      "y": 1770,
+      "region": "orrin_succession",
+      "planet": "gas",
+      "description": "The far harbour of the kingdom, where the ships that nobody could pay were left to wait for a king.",
+      "bodies": [
+        {
+          "name": "Tarn Ossory",
+          "class": "gas",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Ossory Roads",
+          "class": "belt",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "selk_landing",
+      "name": "Selk Landing",
+      "x": 3035,
+      "y": 1480,
+      "region": "selkath_moot",
+      "planet": "ocean",
+      "description": "The first harbour in from the dark. A lamp is kept lit in every window that faces the sea, and there are no other rules.",
+      "bodies": [
+        {
+          "name": "Selk Landing",
+          "class": "ocean",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Landing Moon",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "kelder",
+      "name": "Kelder",
+      "x": 3265,
+      "y": 1400,
+      "region": "selkath_moot",
+      "planet": "frozen",
+      "description": "Icebound two years in three. The families that winter here are called the Patient, and are not teased about it.",
+      "bodies": [
+        {
+          "name": "Kelder",
+          "class": "frozen",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Kelder II",
+          "class": "frozen",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "selkath",
+      "name": "Selkath",
+      "x": 3170,
+      "y": 1690,
+      "region": "selkath_moot",
+      "planet": "ocean",
+      "description": "A ring of hulls lashed together round a single rock. The rock is where the Moot sits, and holds four hundred if nobody turns round.",
+      "bodies": [
+        {
+          "name": "Selkath I",
+          "class": "barren",
+          "size": 1
+        },
+        {
+          "name": "Selkath",
+          "class": "ocean",
+          "size": 4,
+          "primary": true
+        },
+        {
+          "name": "The Anchor",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "ternmoot",
+      "name": "Ternmoot",
+      "x": 2955,
+      "y": 1830,
+      "region": "selkath_moot",
+      "planet": "terran",
+      "description": "The one farm-world the Moot owns, worked by those too old to sail and those too young to be let.",
+      "bodies": [
+        {
+          "name": "Ternmoot",
+          "class": "terran",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Tern Moon",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "skua_rock",
+      "deposits": {
+        "rare_earths": 1
+      },
+      "belt": 2,
+      "name": "Skua Rock",
+      "x": 3405,
+      "y": 1610,
+      "region": "selkath_moot",
+      "planet": "barren",
+      "description": "Shipbreakers. Nothing of the Selkath is thrown away, including the names: a new hull takes an old one's.",
+      "bodies": [
+        {
+          "name": "Skua Rock",
+          "class": "barren",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "The Skerries",
+          "class": "belt",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "harl_deep",
+      "deposits": {
+        "helium3": 3
+      },
+      "name": "Harl Deep",
+      "x": 3380,
+      "y": 1855,
+      "region": "selkath_moot",
+      "planet": "gas",
+      "description": "Free fuel for any ship that brings news, and the older the ship the longer the news.",
+      "bodies": [
+        {
+          "name": "Harl Deep",
+          "class": "gas",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Harl Moon",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "gannet",
+      "name": "Gannet",
+      "x": 3130,
+      "y": 1965,
+      "region": "selkath_moot",
+      "planet": "ocean",
+      "description": "The boatyards. A Selkath captain does not order a ship here; they are asked what they are sorry for, and it is built accordingly.",
+      "bodies": [
+        {
+          "name": "Gannet",
+          "class": "ocean",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Gannet II",
+          "class": "arid",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "long_sill",
+      "deposits": {
+        "isotopes": 1
+      },
+      "name": "The Long Sill",
+      "x": 2885,
+      "y": 2065,
+      "region": "selkath_moot",
+      "planet": "frozen",
+      "description": "The edge of what the Selkath will say they have charted. They have charted further, and will not say.",
+      "bodies": [
+        {
+          "name": "The Long Sill",
+          "class": "frozen",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Sill Moon",
+          "class": "frozen",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "halfmoon_shoal",
+      "deposits": {
+        "rare_earths": 1
+      },
+      "belt": 3,
+      "name": "Halfmoon Shoal",
+      "x": 1610,
+      "y": 240,
+      "region": "northern_wilds",
+      "planet": "belt",
+      "description": "A broken world strung out across half its orbit. The lane through it is marked with the wrecks of ships that did not wait for a pilot.",
+      "bodies": [
+        {
+          "name": "Halfmoon Shoal",
+          "class": "belt",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Halfmoon",
+          "class": "barren",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "farrows_light",
+      "name": "Farrow's Light",
+      "x": 1385,
+      "y": 110,
+      "region": "northern_wilds",
+      "planet": "barren",
+      "description": "A beacon kept by one family for six generations. Nobody pays them. They send the bill every year all the same.",
+      "bodies": [
+        {
+          "name": "Farrow's Light",
+          "class": "barren",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Farrow II",
+          "class": "frozen",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "cold_harbour",
+      "deposits": {
+        "helium3": 1
+      },
+      "name": "Cold Harbour",
+      "x": 1810,
+      "y": 60,
+      "region": "northern_wilds",
+      "planet": "frozen",
+      "description": "Good anchorage and not one light on the shore. Two colonies were landed here, and the second found the first one's table laid.",
+      "bodies": [
+        {
+          "name": "Cold Harbour",
+          "class": "frozen",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Cold II",
+          "class": "gas",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "stillwater",
+      "name": "Stillwater",
+      "x": 1120,
+      "y": 195,
+      "region": "northern_wilds",
+      "planet": "ocean",
+      "description": "A quiet sea under a quiet sky. Every survey calls it the best world never settled, and none of them says why it was not.",
+      "bodies": [
+        {
+          "name": "Stillwater",
+          "class": "ocean",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Stillwater Moon",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "pale_candle",
+      "deposits": {
+        "helium3": 2
+      },
+      "name": "Pale Candle",
+      "x": 870,
+      "y": 330,
+      "region": "northern_wilds",
+      "planet": "gas",
+      "description": "A small dim giant that can be steered by from four nations, which is the only reason it has a name.",
+      "bodies": [
+        {
+          "name": "Pale Candle",
+          "class": "gas",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "The Snuffer",
+          "class": "frozen",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "gullen",
+      "name": "Gullen",
+      "x": 640,
+      "y": 440,
+      "region": "northern_wilds",
+      "planet": "arid",
+      "description": "Red sand to the knees of the towers of a city no one admits to having built.",
+      "bodies": [
+        {
+          "name": "Gullen",
+          "class": "arid",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Gullen II",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "thornwake",
+      "belt": 2,
+      "name": "Thornwake",
+      "x": 430,
+      "y": 560,
+      "region": "northern_wilds",
+      "planet": "barren",
+      "description": "Named for the trail of mines the Directorate laid across it, and says it has swept.",
+      "bodies": [
+        {
+          "name": "Thornwake",
+          "class": "barren",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "The Thorns",
+          "class": "belt",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "slagfall",
+      "belt": 2,
+      "name": "Slagfall",
+      "x": 2370,
+      "y": 490,
+      "region": "eastern_wilds",
+      "planet": "forge",
+      "description": "A forge-world run until it cracked. Its last owners took the furnaces and left the smoke.",
+      "bodies": [
+        {
+          "name": "Slagfall I",
+          "class": "barren",
+          "size": 1
+        },
+        {
+          "name": "Slagfall",
+          "class": "forge",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "The Tip",
+          "class": "belt",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "tinkers_cross",
+      "belt": 1,
+      "name": "Tinker's Cross",
+      "x": 2165,
+      "y": 330,
+      "region": "eastern_wilds",
+      "planet": "barren",
+      "description": "Three lanes meet, so there is a market: forty ships tied nose to tail, gone by morning if anyone in uniform is seen.",
+      "bodies": [
+        {
+          "name": "Tinker's Cross",
+          "class": "barren",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Tinker Belt",
+          "class": "belt",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "emberlight",
+      "deposits": {
+        "rare_earths": 1
+      },
+      "belt": 2,
+      "name": "Emberlight",
+      "x": 2020,
+      "y": 150,
+      "region": "eastern_wilds",
+      "planet": "arid",
+      "description": "A world lit red by an old sun. Prospectors come for one season and talk about the evenings for the rest of their lives.",
+      "bodies": [
+        {
+          "name": "Emberlight",
+          "class": "arid",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Emberlight II",
+          "class": "barren",
+          "size": 1
+        },
+        {
+          "name": "Emberlight Belt",
+          "class": "belt",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "barrow_light",
+      "belt": 2,
+      "name": "Barrow Light",
+      "x": 385,
+      "y": 1370,
+      "region": "southern_wilds",
+      "planet": "barren",
+      "description": "A field of dead warships, moored in line by whoever won. There is a light on one of them, and nobody has gone to see.",
+      "bodies": [
+        {
+          "name": "Barrow Light",
+          "class": "barren",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "The Line",
+          "class": "belt",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "the_sunder",
+      "deposits": {
+        "helium3": 2
+      },
+      "name": "The Sunder",
+      "x": 150,
+      "y": 1500,
+      "region": "southern_wilds",
+      "planet": "gas",
+      "description": "Two armadas met in its upper air and neither came out. The skimmers still bring up medals.",
+      "bodies": [
+        {
+          "name": "The Sunder",
+          "class": "gas",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Sunder Moon",
+          "class": "barren",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "grey_buoy",
+      "deposits": {
+        "helium3": 1
+      },
+      "name": "Grey Buoy",
+      "x": 2440,
+      "y": 1240,
+      "region": "drift_wilds",
+      "planet": "frozen",
+      "description": "The last lawful light of the Reach, set to blink a warning in a code that only the Selkath still read.",
+      "bodies": [
+        {
+          "name": "Grey Buoy",
+          "class": "frozen",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Grey II",
+          "class": "gas",
+          "size": 2
+        }
+      ]
+    },
+    {
+      "id": "wicks_end",
+      "belt": 1,
+      "name": "Wick's End",
+      "x": 2675,
+      "y": 1200,
+      "region": "drift_wilds",
+      "planet": "barren",
+      "description": "A recluse, a dog and a very good telescope. All three are said to be older than they look.",
+      "bodies": [
+        {
+          "name": "Wick's End",
+          "class": "barren",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Wick Belt",
+          "class": "belt",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "id": "the_driftmark",
+      "deposits": {
+        "isotopes": 1
+      },
+      "belt": 3,
+      "name": "The Driftmark",
+      "x": 2895,
+      "y": 1290,
+      "region": "drift_wilds",
+      "planet": "belt",
+      "description": "Ice as far as a ship's lamps reach, moving all together, very slowly, toward somewhere.",
+      "bodies": [
+        {
+          "name": "The Driftmark",
+          "class": "belt",
+          "size": 3,
+          "primary": true
+        },
+        {
+          "name": "Mark Moon",
+          "class": "frozen",
+          "size": 1
         }
       ]
     }
@@ -1772,6 +3916,502 @@
     [
       "chrysopolis",
       "porphyra"
+    ],
+    [
+      "khal_orda",
+      "sogd_tal"
+    ],
+    [
+      "tul_aimag",
+      "burkh_wells"
+    ],
+    [
+      "khal_orda",
+      "khesig"
+    ],
+    [
+      "khesig",
+      "dalan_uul"
+    ],
+    [
+      "sogd_tal",
+      "dalan_uul"
+    ],
+    [
+      "sogd_tal",
+      "ikh_sor"
+    ],
+    [
+      "burkh_wells",
+      "ikh_sor"
+    ],
+    [
+      "tul_aimag",
+      "nomgon"
+    ],
+    [
+      "burkh_wells",
+      "nomgon"
+    ],
+    [
+      "brandt",
+      "halden"
+    ],
+    [
+      "halden",
+      "concordia"
+    ],
+    [
+      "halden",
+      "sternhold"
+    ],
+    [
+      "concordia",
+      "sternhold"
+    ],
+    [
+      "concordia",
+      "ulmar"
+    ],
+    [
+      "marrek",
+      "rothe"
+    ],
+    [
+      "rothe",
+      "ulmar"
+    ],
+    [
+      "rothe",
+      "grauwacht"
+    ],
+    [
+      "sternhold",
+      "eisenmark"
+    ],
+    [
+      "ulmar",
+      "eisenmark"
+    ],
+    [
+      "pellas",
+      "calydra"
+    ],
+    [
+      "pellas",
+      "myrto"
+    ],
+    [
+      "thessar",
+      "ambrakis"
+    ],
+    [
+      "thessar",
+      "helike"
+    ],
+    [
+      "port_meront",
+      "oraia"
+    ],
+    [
+      "thessar",
+      "oraia"
+    ],
+    [
+      "calydra",
+      "phalera"
+    ],
+    [
+      "myrto",
+      "phalera"
+    ],
+    [
+      "ambrakis",
+      "myrto"
+    ],
+    [
+      "ambrakis",
+      "helike"
+    ],
+    [
+      "wrenn",
+      "taskers_rest"
+    ],
+    [
+      "the_wardenry",
+      "taskers_rest"
+    ],
+    [
+      "the_wardenry",
+      "harker_deep"
+    ],
+    [
+      "mallow",
+      "ashby"
+    ],
+    [
+      "ashby",
+      "harker_deep"
+    ],
+    [
+      "taskers_rest",
+      "fenn_hollow"
+    ],
+    [
+      "harker_deep",
+      "fenn_hollow"
+    ],
+    [
+      "melitene",
+      "dorystol"
+    ],
+    [
+      "melitene",
+      "selymbra"
+    ],
+    [
+      "dorystol",
+      "trebizar"
+    ],
+    [
+      "selymbra",
+      "trebizar"
+    ],
+    [
+      "trebizar",
+      "anchialo"
+    ],
+    [
+      "selymbra",
+      "anchialo"
+    ],
+    [
+      "selymbra",
+      "nikaria"
+    ],
+    [
+      "porphyra",
+      "nikaria"
+    ],
+    [
+      "porphyra",
+      "kalamir"
+    ],
+    [
+      "nikaria",
+      "kalamir"
+    ],
+    [
+      "kalamir",
+      "varanga"
+    ],
+    [
+      "porphyra",
+      "varanga"
+    ],
+    [
+      "veyra_gate",
+      "caldmoor"
+    ],
+    [
+      "veyra_gate",
+      "tamsin_vale"
+    ],
+    [
+      "veyra_gate",
+      "veyra"
+    ],
+    [
+      "caldmoor",
+      "lorne"
+    ],
+    [
+      "caldmoor",
+      "veyra"
+    ],
+    [
+      "tamsin_vale",
+      "quillon"
+    ],
+    [
+      "veyra",
+      "quillon"
+    ],
+    [
+      "veyra",
+      "ashmere"
+    ],
+    [
+      "lorne",
+      "ashmere"
+    ],
+    [
+      "quillon",
+      "sennet"
+    ],
+    [
+      "ashmere",
+      "sennet"
+    ],
+    [
+      "karsk_approach",
+      "vorhal"
+    ],
+    [
+      "karsk_approach",
+      "ostrel"
+    ],
+    [
+      "karsk_approach",
+      "karsk"
+    ],
+    [
+      "vorhal",
+      "murn"
+    ],
+    [
+      "vorhal",
+      "drovny"
+    ],
+    [
+      "karsk",
+      "drovny"
+    ],
+    [
+      "karsk",
+      "tolsk"
+    ],
+    [
+      "ostrel",
+      "tolsk"
+    ],
+    [
+      "karsk",
+      "zarin"
+    ],
+    [
+      "drovny",
+      "zarin"
+    ],
+    [
+      "tolsk",
+      "zarin"
+    ],
+    [
+      "tallow_gate",
+      "assay"
+    ],
+    [
+      "tallow_gate",
+      "tallow"
+    ],
+    [
+      "tallow",
+      "weighhouse"
+    ],
+    [
+      "tallow",
+      "assay"
+    ],
+    [
+      "tallow",
+      "cupola"
+    ],
+    [
+      "assay",
+      "coldpour"
+    ],
+    [
+      "assay",
+      "dredge"
+    ],
+    [
+      "dredge",
+      "fluxton"
+    ],
+    [
+      "cupola",
+      "fluxton"
+    ],
+    [
+      "dredge",
+      "coldpour"
+    ],
+    [
+      "orrins_door",
+      "halse"
+    ],
+    [
+      "orrins_door",
+      "orrin"
+    ],
+    [
+      "orrins_door",
+      "maudlin"
+    ],
+    [
+      "halse",
+      "kesterel"
+    ],
+    [
+      "orrin",
+      "kesterel"
+    ],
+    [
+      "orrin",
+      "dunmarrow"
+    ],
+    [
+      "orrin",
+      "vane"
+    ],
+    [
+      "maudlin",
+      "vane"
+    ],
+    [
+      "kesterel",
+      "tarn_ossory"
+    ],
+    [
+      "dunmarrow",
+      "tarn_ossory"
+    ],
+    [
+      "dunmarrow",
+      "vane"
+    ],
+    [
+      "selk_landing",
+      "kelder"
+    ],
+    [
+      "selk_landing",
+      "selkath"
+    ],
+    [
+      "selkath",
+      "ternmoot"
+    ],
+    [
+      "selkath",
+      "skua_rock"
+    ],
+    [
+      "kelder",
+      "skua_rock"
+    ],
+    [
+      "skua_rock",
+      "harl_deep"
+    ],
+    [
+      "selkath",
+      "gannet"
+    ],
+    [
+      "harl_deep",
+      "gannet"
+    ],
+    [
+      "ternmoot",
+      "gannet"
+    ],
+    [
+      "ternmoot",
+      "long_sill"
+    ],
+    [
+      "gannet",
+      "long_sill"
+    ],
+    [
+      "cinder_gate",
+      "halfmoon_shoal"
+    ],
+    [
+      "halfmoon_shoal",
+      "farrows_light"
+    ],
+    [
+      "halfmoon_shoal",
+      "cold_harbour"
+    ],
+    [
+      "farrows_light",
+      "veyra_gate"
+    ],
+    [
+      "farrows_light",
+      "stillwater"
+    ],
+    [
+      "stillwater",
+      "pale_candle"
+    ],
+    [
+      "pale_candle",
+      "gullen"
+    ],
+    [
+      "gullen",
+      "thornwake"
+    ],
+    [
+      "thornwake",
+      "the_veil"
+    ],
+    [
+      "thornwake",
+      "karsk_approach"
+    ],
+    [
+      "valmont_anvils",
+      "slagfall"
+    ],
+    [
+      "slagfall",
+      "tinkers_cross"
+    ],
+    [
+      "tinkers_cross",
+      "emberlight"
+    ],
+    [
+      "emberlight",
+      "cold_harbour"
+    ],
+    [
+      "slagfall",
+      "tallow_gate"
+    ],
+    [
+      "hollow_reach",
+      "barrow_light"
+    ],
+    [
+      "barrow_light",
+      "the_sunder"
+    ],
+    [
+      "the_sunder",
+      "orrins_door"
+    ],
+    [
+      "the_kilns",
+      "grey_buoy"
+    ],
+    [
+      "grey_buoy",
+      "wicks_end"
+    ],
+    [
+      "wicks_end",
+      "the_driftmark"
+    ],
+    [
+      "the_driftmark",
+      "selk_landing"
     ]
   ]
 }

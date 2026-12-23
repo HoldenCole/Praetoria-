@@ -70,9 +70,10 @@
 .region-label.beyond { color: rgba(214,220,232,.42); }
 .region-label .rs { display: block; margin-top: .3rem; font: 600 .8rem/1 var(--f-ui); letter-spacing: .08em; text-transform: none; color: rgba(175,188,208,.75); padding-left: 0; } .region-label.free { color: rgba(175,188,208,.55); }
 .realm-label { display: flex; flex-direction: column; align-items: center; gap: .3rem; text-shadow: 0 0 10px rgba(0,0,0,.95), 0 1px 2px #000; }
-.realm-label .rn { font: 600 1.0667rem/1 var(--f-display); letter-spacing: .2em; padding-left: .2em; text-transform: uppercase; color: var(--rc, rgba(204,219,243,.8)); }
+.realm-label .rn { font: 600 1rem/1 var(--f-display); letter-spacing: .13em; padding-left: .13em; text-transform: uppercase; color: var(--rc, rgba(204,219,243,.8)); }
 .realm-label.reach .rn { color: rgba(222,229,242,.62); font-size: 1.9rem; letter-spacing: .5em; padding-left: .5em; }
 /* how a nation stands toward the Reach, under its name on the whole map (docs/GALAXY.md, "The whole map") */
+.realm-label.wild .rn { font: italic 500 .8667rem/1.1 var(--f-ui); letter-spacing: .06em; padding-left: 0; text-transform: none; color: rgba(190,204,227,.62); }
 .realm-label .rs { font: 500 .8667rem/1.1 var(--f-ui); color: #b9c3d4; margin-top: .1rem; }
 .realm-label .rs.war { color: #f08a72; font-weight: 600; } .realm-label .rs.warn { color: #e2b06a; } .realm-label .rs.good { color: #9fcf9a; }
 .map-gtip .nat-chip { flex: none; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: radial-gradient(circle at 38% 32%, var(--rc), color-mix(in srgb, var(--rc) 30%, #05070c)); box-shadow: 0 0 0 1px #000, 0 0 0 2px var(--rc); }

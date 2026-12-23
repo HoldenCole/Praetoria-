@@ -11,6 +11,11 @@
   sound off and on.
 
 ### Changed
+- **The whole map** (docs/GALAXY.md, "The whole map"). The Reach was most of the map and is now under a quarter of its systems. Ten nations ring
+  it on every side, five of them new (the Veyran Regency, the Karsk Directorate, the Tallow Combine, the Orrin Succession, the Selkath
+  Moot), the other five two to three times as wide, with wilds nobody rules between them: 84 new systems in all. Seen whole, the map is
+  cleaner: no hard edges, each nation named on its own land with how it stands toward the Reach, a note when you rest on it, and its
+  page on a click. A game begun before keeps its own map.
 - **The scenes and the Office's rooms are modelled** (docs/ART_DIRECTION.md, "The modelled scenes and rooms"). All forty event pictures, the title
   and the four rooms are built and lit in 3D in one look with the faces, with people in them, at twice the size. No image model made them.
 - **The buildings are modelled** (docs/ART_DIRECTION.md, "The modelled buildings"). All 120 pictures of what can be built are new, built and lit
@@ -27,6 +32,7 @@
   out, and recast").
 
 ### Fixed
+- **A save is the same save.** Two copies of one world could be written differently after a game was closed and opened.
 - **Menus stay open.** A drop-down opened with the mouse shut itself within a sixth of a second, and a slow press or Tab on an option shut it
   too. Every menu now stays until you choose or click elsewhere (`tools/browser/menus.js` checks it).
 - **The Easy list, third and fourth batches.** A Public Granary eases its world's unrest by 2 more a year (it did nothing);

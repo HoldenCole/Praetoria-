@@ -19,5 +19,5 @@
     "sato": "east_asian", "ishida": "east_asian", "quill": "east_asian", "lyle": "east_asian",
     "corwin": "south_asian", "pike": "south_asian", "varga": "south_asian", "ashgrove": "south_asian"
   },
-  "nations": { "vashti": "steppe", "concord": "northern", "thessar": "mediterranean", "hollow_crown": "levantine", "compact": "south_asian" }
+  "nations": { "vashti": "steppe", "concord": "northern", "thessar": "mediterranean", "hollow_crown": "levantine", "compact": "south_asian", "veyran": "northern", "karsk": "steppe", "tallow": "african", "orrin": "northern", "selkath": "east_asian" }
 }

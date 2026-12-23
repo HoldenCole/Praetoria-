@@ -38,7 +38,7 @@ public class ThessarTests
     {
         var (w, _, fs, _, mine, n, d) = Start(); var g = w.Galaxy!;
         Assert.True(n.OnMap); Assert.Equal(Hid, n.HouseId); Assert.Equal("thessar", n.CapitalSystemId); Assert.True(w.Nation("vashti")!.OnMap);
-        Assert.Equal(3, w.HoldingsOf(Hid).Count()); Assert.All(w.HoldingsOf(Hid), h => Assert.Equal("thessaran_shore", g.System(h.SystemId)!.RegionId));
+        Assert.Equal(9, w.HoldingsOf(Hid).Count()); Assert.All(w.HoldingsOf(Hid), h => Assert.Equal("thessaran_shore", g.System(h.SystemId)!.RegionId));
         foreach (var m in NationSystem.Marches(w, d)) Assert.Equal(1, g.Hops(m, "port_meront"));            // the nearest city is one lane beyond Wintermoor and Brackwater
         Assert.True(World.Outsider(Hid)); Assert.False(w.OfTheReach(Hid)); Assert.False(w.AtWar(Hid, Khans));  // not of the Reach; and nations do not fight each other
         Assert.Equal("The Thessaran Squadron", Squadron(w).Name); Assert.Equal("The Harbour Guard of Thessar", Guard(w).Name);
@@ -202,6 +202,7 @@ public class ThessarTests
         foreach (var x in w.Wars.ToList()) w.Wars.Remove(x);
         foreach (var x in w.Nations) x.Disposition = 20;                                                      // nobody hostile, nobody raiding
         w.Nation("hollow_crown")!.Disposition = 40;                                                           // (the other rich neighbour, better liked: named second)
+        w.Nations.RemoveAll(x => x.Id is "tallow" or "veyran");                                                 // (and the two rich realms of the north, out of this)
         h.Treasury.Credits = SenateSystem.PlunderWant + 50; Assert.Null(tc.Senate.WantedWar(w, h));            // a full purse wants no war with a friend
         h.Treasury.Credits = SenateSystem.PlunderWant - 10; Assert.Equal("thessar", tc.Senate.WantedWar(w, h));
         int poor = tc.Senate.ForeignWarLean(w, h, "thessar"); h.Treasury.Credits = SenateSystem.PlunderWant + 50; Assert.Equal(poor - 1, tc.Senate.ForeignWarLean(w, h, "thessar"));
@@ -223,7 +224,7 @@ public class ThessarTests
         w.Turn = 5; Assert.False(n.OnMap);
         var tc = new TurnController(w, Content);
         for (int t = 0; t < 20 && !w.IsDynastyDead; t++) { foreach (var i in tc.BeginTurn()) { var c = tc.Offer(i).FirstOrDefault(x => x.Available); if (c != null) tc.Resolve(i, c.Choice.Id); } tc.EndTurn(); }
-        Assert.True(n.OnMap); Assert.Equal(3, w.HoldingsOf(Hid).Count(h => h.IsPlanet));                    // placed at the first year it is played
+        Assert.True(n.OnMap); Assert.Equal(9, w.HoldingsOf(Hid).Count(h => h.IsPlanet));                    // placed at the first year it is played
         Assert.Null(FactionSystem.Of(w, Hid)); Assert.DoesNotContain(w.Magistrates, m => m.HouseId == Hid); Assert.DoesNotContain(w.Wars, x => x.Involves(Hid));
         Assert.False(w.Regions.ContainsKey("thessaran_shore")); Assert.All(w.Foreigners(), f => Assert.Null(DynastySystem.Spouse(w, f)));
         Assert.Equal(n.Strength, w.Fleets.Values.Where(f => f.OwnerId == Hid).Sum(f => f.Strength));

@@ -38,13 +38,13 @@ public class GalaxySizeTests
     public void ALargerMap_HasItsShareOfSystems_AndIsOneSoundWeb(string size)
     {
         var small = Start(GrowthCatalog.Small); var w = Start(size); var g = w.Galaxy!; int pct = Content.Growth.PercentOf(size);
-        int want = small.Galaxy!.Systems.Count * pct / 100;
+        var sg = small.Galaxy!; int reach = sg.Systems.Keys.Count(s => sg.RingOf(s) != Ring.Beyond), want = reach * pct / 100 + (sg.Systems.Count - reach) * (100 + (pct - 100) / 3) / 100;   // the Reach by its full share, the lands beyond by a third of it
         Assert.InRange(g.Systems.Count, want * 92 / 100, want * 106 / 100);   // a crowded region may fall a system short, and each region rounds its own share
         Assert.Empty(g.Problems());
         Assert.All(g.Systems.Keys, id => Assert.True(g.Hops(g.Capital, id) >= 0, $"{id} cannot be reached from the capital"));
         Assert.Equal(g.Systems.Count, g.Systems.Values.Select(s => s.Name).Distinct().Count());
-        // every region grew, and every written system is still there
-        foreach (var r in g.Regions) Assert.True(g.SystemsIn(r.Id).Count() > small.Galaxy.SystemsIn(r.Id).Count(), $"{r.Id} did not grow");
+        // every region grew (a stretch of the wilds with two systems may round to none), and every written system is still there
+        foreach (var r in g.Regions.Where(r => small.Galaxy.SystemsIn(r.Id).Count() > 2)) Assert.True(g.SystemsIn(r.Id).Count() > small.Galaxy.SystemsIn(r.Id).Count(), $"{r.Id} did not grow");
         Assert.All(small.Galaxy.Systems.Keys, id => Assert.True(g.Systems.ContainsKey(id)));
         // a nation's space is joined to the Reach only by the lanes that were written: growth opens no new door
         bool Beyond(string sys) => g.RingOf(sys) == Ring.Beyond;
@@ -100,7 +100,7 @@ public class GalaxySizeTests
             Assert.Equal(d.Worlds.Count, NationSystem.Worlds(small, d).Count);
         }
         // every system of a nation's space is the nation's: none is left for a house of the Reach to walk into
-        Assert.DoesNotContain(big.Galaxy!.Systems.Values, s => big.Galaxy.RingOf(s.Id) == Ring.Beyond && s.Grown && big.PlanetHolder(s.Id) == null);
+        Assert.DoesNotContain(big.Galaxy!.Systems.Values, s => big.Galaxy.RingOf(s.Id) == Ring.Beyond && s.Grown && !NationSystem.Wild(big, s.Id) && big.PlanetHolder(s.Id) == null);
     }
 
     [Theory]

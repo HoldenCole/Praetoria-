@@ -39,7 +39,8 @@ public static class GalaxyGrowth
         foreach (var region in g.Regions)
         {
             var mine = all.Where(s => s.RegionId == region.Id).ToList(); if (mine.Count == 0) continue;
-            int add = (mine.Count * (pct - 100) + 50) / 100;
+            int more = region.Ring == Ring.Beyond ? (pct - 100) / 3 : pct - 100;   // the lands beyond are wide as written: a larger map is mostly a larger Reach
+            int add = (mine.Count * more + 50) / 100;
             var kinds = mine.Select(s => s.PlanetClass).ToList();
             for (int i = 0; i < add; i++)
             {

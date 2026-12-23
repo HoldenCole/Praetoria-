@@ -93,15 +93,32 @@ public sealed partial class NationSystem
     /// system the map grew in its space (docs/GALAXY_SIZE.md). Nothing is stored: the list follows from the map.</summary>
     public static IReadOnlyList<NationWorld> Worlds(World w, NationDef d)
     {
-        var g = w.Galaxy; if (g == null || w.GalaxyScale <= 100 || d.Worlds.Count == 0) return d.Worlds;
-        var regions = d.Worlds.Select(x => g.System(x.System)?.RegionId ?? "").Where(r => g.Region(r)?.Ring == Praetoria.Core.Galaxy.Ring.Beyond).ToHashSet();
-        if (regions.Count == 0) return d.Worlds;
+        var written = Written(w, d); var g = w.Galaxy; if (g == null || w.GalaxyScale <= 100 || written.Count == 0) return written;
+        var regions = written.Select(x => g.System(x.System)?.RegionId ?? "").Where(r => g.Region(r)?.Ring == Praetoria.Core.Galaxy.Ring.Beyond).ToHashSet();
+        if (regions.Count == 0) return written;
         string hid = Nation.HouseIdFor(d.Id);
         var grown = g.Systems.Values.Where(s => s.Grown && regions.Contains(s.RegionId)).OrderBy(s => s.Id, StringComparer.Ordinal)
             .Select(s => new NationWorld($"{hid}_{s.Id}", s.Id, s.Name, s.PlanetClass switch { "terran" or "ocean" => "agri_world", "forge" => "forge_world", "gas" => "orbital_yard", "belt" => "mining_belt", "barren" => "fortress", _ => "frontier_colony" },
                 14 + (int)(Hash("pop:" + s.Id) % 20), false)).ToList();
-        return grown.Count == 0 ? d.Worlds : d.Worlds.Concat(grown).ToList();
+        return grown.Count == 0 ? written : written.Concat(grown).ToList();
     }
+
+    /// <summary>The worlds written for a nation that this game's map has: all of them, except in a game begun before its lands were made wider,
+    /// which keeps the map it was begun on (docs/GALAXY.md, "The whole map"). A map with none of them, or none at all, gives the full list.</summary>
+    private static IReadOnlyList<NationWorld> Written(World w, NationDef d)
+    {
+        if (w.Galaxy is not { } g || d.Worlds.All(x => g.System(x.System) != null)) return d.Worlds;
+        var here = d.Worlds.Where(x => g.System(x.System) != null).ToList(); return here.Count == 0 ? d.Worlds : here;
+    }
+    /// <summary>Whether this game's map has room for a nation: its capital is on it, or the map has no nation's worlds at all (the nations are
+    /// then off the map together). A game begun before a nation was written is not given one with nowhere to stand.</summary>
+    private static bool HasPlace(World w, NationCatalog cat, NationDef d) =>
+        w.Galaxy is not { } g || Seat(d) is not { } seat || g.System(seat) != null || !cat.Defs.Any(x => Seat(x) is { } s && g.System(s) != null);
+    private static string? Seat(NationDef d) => (d.Worlds.FirstOrDefault(x => x.Capital) ?? d.Worlds.FirstOrDefault())?.System;
+
+    /// <summary>A system past the rim in a region where no nation holds a world: the wilds between the nations (docs/GALAXY.md, "The whole map").</summary>
+    public static bool Wild(World w, string systemId) => w.Galaxy is { } g && g.RingOf(systemId) == Praetoria.Core.Galaxy.Ring.Beyond && g.System(systemId) is { } s
+        && !g.SystemsIn(s.RegionId).Any(x => w.PlanetHolder(x.Id) is { } h && w.NationOfHouse(h) != null);
 
     public static bool OnMap(World w, string nationId) => w.Nation(nationId)?.OnMap == true;
     private static string GuardId(Nation n) => n.HouseId + "_guard";
@@ -114,7 +131,7 @@ public sealed partial class NationSystem
     {
         if (n.OnMap || n.Fallen || d.House == null || d.Worlds.Count == 0 || w.Galaxy == null) return;
         string hid = Nation.HouseIdFor(n.Id);
-        if (w.Houses.ContainsKey(hid) || d.Worlds.Any(x => w.Galaxy.System(x.System) == null || w.Holdings.ContainsKey(x.Id) || w.PlanetHolder(x.System) != null)) return;
+        if (w.Houses.ContainsKey(hid) || w.Galaxy.System(Seat(d)!) == null || Written(w, d).Any(x => w.Holdings.ContainsKey(x.Id) || w.PlanetHolder(x.System) != null)) return;
         People(w, n, d);
         var house = new House { Id = hid, Name = d.House.Name, AccentColor = d.House.Accent, Title = d.House.Title, Legitimacy = d.House.Legitimacy, Culture = d.Culture.Length > 0 ? d.Culture : "reach" };
         house.Treasury.Credits = PurseFloor + 20; house.Treasury.Helium3 = FuelFloor + 10; house.Treasury.Materials = StoresFloor; house.Treasury.Manpower = StoresFloor;
@@ -136,7 +153,7 @@ public sealed partial class NationSystem
         }
         foreach (var f in Expeditions(w, n.Id).ToList()) GoHome(w, f, d, "is called home");
         w.WorldFlags.Add(OnMapFlag);
-        w.Log($"Beyond {string.Join(" and ", marches.Select(m => w.Galaxy.System(m)?.Name ?? m))} lay the worlds of {Counted.Mid(d.Name)}: {string.Join(", ", d.Worlds.Select(x => w.Galaxy.System(x.System)?.Name ?? x.System))}{(Worlds(w, d).Count > d.Worlds.Count ? $" and {Worlds(w, d).Count - d.Worlds.Count} more" : "")}. {Styled(d, n.Ruler, true)} sat at {w.Galaxy.System(capital.System)?.Name}.");
+        w.Log($"Beyond {string.Join(" and ", marches.Select(m => w.Galaxy.System(m)?.Name ?? m))} lay the worlds of {Counted.Mid(d.Name)}: {string.Join(", ", Written(w, d).Take(4).Select(x => w.Galaxy.System(x.System)?.Name ?? x.System))}{(Worlds(w, d).Count > 4 ? $" and {Worlds(w, d).Count - 4} more" : "")}. {Styled(d, n.Ruler, true)} sat at {w.Galaxy.System(capital.System)?.Name}.");
     }
 
     private static string GuardName(NationDef d, string capital) => d.GuardName.Length > 0 ? d.GuardName : $"The Guard of {capital.Replace("The ", "")}";

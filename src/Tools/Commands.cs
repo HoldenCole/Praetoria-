@@ -529,16 +529,17 @@ internal static class Commands
             {
                 var world = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(contentRoot, sid), (ulong)seed);
                 world.Difficulty = o.Difficulty; world.BeyondAggression = o.Aggression; world.Beyond = o.Beyond; world.CrisisIntensity = o.Intensity; world.FamilyAutonomy = o.Autonomy; Praetoria.Core.Galaxy.GalaxyGrowth.Grow(world, content, o.Size);
-                var tc = new TurnController(world, content);
+                var tc = new TurnController(world, content); var held = world.Holdings.Values.Where(h => h.IsPlanet).ToDictionary(h => h.Id, h => h.OwnerId);
                 for (int t = 0; t < turns && !world.IsDynastyDead; t++)
                 {
                     foreach (var item in tc.BeginTurn()) { events++; var c = tc.Offer(item).FirstOrDefault(x => x.Available); if (c != null) tc.Resolve(item, c.Choice.Id); }
                     AutoWed(tc, content, world);
                     tc.EndTurn();
+                    foreach (var h in world.Holdings.Values.Where(h => h.IsPlanet)) { if (held.TryGetValue(h.Id, out var was) && was != h.OwnerId) conquests++; held[h.Id] = h.OwnerId; }   // worlds that changed hands in the year, however it came about
                 }
                 if (world.IsDynastyDead) ended++;
                 gens += world.Counter("generation");
-                wars += world.Counter(FleetSystem.WarsDeclaredCounter); battles += world.Counter(FleetSystem.BattlesCounter); conquests += world.History.Count(h => (h.Text.Contains(" took ") || h.Text.Contains(" takes ")) && h.Text.Contains(" from "));
+                wars += world.Counter(FleetSystem.WarsDeclaredCounter); battles += world.Counter(FleetSystem.BattlesCounter);
                 thrones += world.Counter("thrones_taken"); crises += world.History.Count(h => h.Text.StartsWith("Crisis: ") && (h.Text.Contains("broke out") || h.Text.Contains("breaks out")));
                 births += world.Counter("dynasty_births"); plots += world.Counter("assassinations_attempted"); broke += world.Counter("breakdowns");
                 foreach (var x in world.PastWars.Where(x => x.Ended > 0 && !World.Outsider(x.HouseA) && !World.Outsider(x.HouseB))) { int len = x.Ended - x.Since + 1; warYears += len; warsEnded++; longest = Math.Max(longest, len); }

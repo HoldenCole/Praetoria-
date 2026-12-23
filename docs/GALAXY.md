@@ -147,6 +147,25 @@ Holding a chokepoint's world pays **tolls** (two hundred credits a turn on the l
 there, a house at war with the holder cannot route *through* it — its fleets must go round, or cannot go at all. The
 map marks chokepoints with a brass diamond; the planet card names them.
 
+## The whole map
+
+The owner (2026-12-23): "The whole map needs to be expanded. The main republic/empire can't take up 80% of the map."
+
+- **What there is.** 134 systems, of which 31 are the Reach's (23 in the hundred; it was 31 of 50). Ten nations ring it on
+  every side: the five there were, two to three times as wide, and five new ones (docs/BEYOND.md, "Ten nations"). Between
+  them lie 15 systems nobody rules, in four regions: the Northern Wilds, the Slag Lanes, the Sunder and the Driftmark.
+- **The wilds** (`NationSystem.Wild`) are of the ring "beyond" with no nation in them. Lanes cross them and fleets sail
+  through; no charter of the Senate runs there, so nothing is founded on them.
+- **How it is drawn from far off.** The sky has no edge; a dark ground lies under all held land; each realm has one fill,
+  hatched, with a light along its shore. A nation's name stands on its own land over how it stands toward the Reach
+  (`MapNations`); the wilds are named small and slanted. A name with no room on its own land is left out, and lesser stars
+  under a name are drawn faint. Capitals, nations' seats and the four most peopled worlds of the Reach are named.
+- **Rest on a nation's land** for its ruler, regard, fleets, worlds and march; click for its page under Military, Beyond.
+- **A game begun on the smaller map keeps it.** Its five nations keep the worlds that map has, and it is given none with
+  nowhere to stand (`NationSystem.Written`, `HasPlace`).
+- **What is tested** (`tests/WholeMapTests.cs`): the Reach's share, land beyond it on every side, no crossed lanes, every
+  system reachable, the wilds unheld, and an older game brought forward.
+
 ## The chart at three distances
 
 What a system shows depends on how far off it is seen from (`js/space.js`; pictures in `tools/browser/shots`:

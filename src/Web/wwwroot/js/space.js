@@ -274,16 +274,16 @@ void main(){
 
 // ---- the stars (7.3): a core and a soft halo by class, constant in pixels; drawn into the glow pass ----
 const STAR_VS = `
-attribute vec3 color; attribute vec3 sz; uniform float uDpr; uniform float uGrow; uniform float uFar;
-varying vec3 vC; varying float vK;
-void main(){ vC = color; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = sz.y * uGrow * mix(1.0, sz.z, uFar) * uDpr; vK = sz.x / sz.y; }`;
+attribute vec3 color; attribute vec3 sz; attribute float aDim; uniform float uDpr; uniform float uGrow; uniform float uFar;
+varying vec3 vC; varying float vK; varying float vDim;
+void main(){ vC = color; vDim = aDim; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = sz.y * uGrow * mix(1.0, sz.z, uFar) * uDpr; vK = sz.x / sz.y; }`;
 const STAR_FS = `
-varying vec3 vC; varying float vK;
+varying vec3 vC; varying float vK; varying float vDim;
 void main(){
   vec2 q = gl_PointCoord * 2.0 - 1.0; float r = length(q); if (r > 1.0) discard;
   float halo = pow(1.0 - r, 2.4) * 0.62 + exp(-r * r / (vK * vK * 3.0)) * 0.35;
   float core = 1.0 - smoothstep(vK * 0.5, vK, r);
-  gl_FragColor = vec4(vC * halo + mix(vC, vec3(1.0), 0.72) * core * 1.15, 1.0);
+  gl_FragColor = vec4((vC * halo + mix(vC, vec3(1.0), 0.72) * core * 1.15) * vDim, 1.0);
 }`;
 // the last pass: the scene, and the stars' light added over it
 const COMPOSITE = {
@@ -691,7 +691,7 @@ export class Galaxy {
       pos.set([s.x, -s.y, 0], i * 3); col.set(c, i * 3);
       sz.set([8 + (h >> 4) % 3 + big * 2 + (s.isPlayer ? 1 : 0), 24 + (h >> 7) % 9 + big * 6, this.major.has(s.id) ? 1.12 : s.isPlayer ? .95 : .52 + big * .3], i * 3);   // an 8 to 12px core, a 24 to 38px halo; and how much of it is kept drawn out, so the great worlds lead and the rest are a scatter
     });
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('sz', new THREE.BufferAttribute(sz, 3));
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('sz', new THREE.BufferAttribute(sz, 3)); g.setAttribute('aDim', new THREE.BufferAttribute(new Float32Array(n).fill(1), 1)); this.starGeo = g;
     this.starMat = new THREE.ShaderMaterial({ vertexShader: STAR_VS, fragmentShader: STAR_FS, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, uniforms: { uDpr: { value: this.renderer.getPixelRatio() }, uGrow: { value: 1 }, uFar: { value: 0 } } });
     const pts = new THREE.Points(g, this.starMat); pts.frustumCulled = false; this.glowObjects.add(pts);
   }
@@ -765,14 +765,14 @@ export class Galaxy {
       const el = document.createElement('div'); el.className = 'region-pin'; el.innerHTML = `<div class="region-label${r.ring === 'beyond' ? ' beyond' : ''}${r.free || r.state ? ' free' : ''}">${esc(r.name)}${r.state ? `<span class="rs state">${esc(r.state)}${r.stateWar ? ', at war for it' : ', no longer of the Reach'}</span>` : ''}${badges(r.id)}</div>`;
       const lab = new CSS2DObject(el); lab.position.set(c.x, c.y, 0); this.objects.add(lab); this.labels.push(lab); this.regionPins.push(this.keepPlace({ el, inner: el.firstChild, lab, x: c.x, y: c.y, key: 'r:' + r.id, rid: r.id }));
     }
-    const realms = {}; for (const s of model.systems) { const k = s.realm || ''; if (!k || k === 'none') continue; const z = realms[k] ||= { name: k === 'reach' ? (model.galaxyName || 'The Reach') : (s.polityName || s.ownerName || ''), color: s.realmColor, lands: new Set(), n: 0 }; z.n++; const rg = (model.regions || []).find(r => r.id === s.regionId); if (rg) z.lands.add(rg.name); }
+    const realms = {}, heldBeyond = new Set(model.systems.filter(s => (s.realm || '').startsWith('nation:')).map(s => s.regionId)); for (const s of model.systems) { let k = s.realm || ''; const wild = !k || k === 'none', wr = wild ? (model.regions || []).find(r => r.id === s.regionId && r.ring === 'beyond' && !heldBeyond.has(r.id)) : null; if (wild && !wr) continue; if (wild) { k = 'wild:' + wr.id; (realms[k] ||= { name: wr.name, color: '', lands: new Set(), n: 0, rid: wr.id }).n++; continue; } const z = realms[k] ||= { name: k === 'reach' ? (model.galaxyName || 'The Reach') : (s.polityName || s.ownerName || ''), color: s.realmColor, lands: new Set(), n: 0 }; z.n++; const rg = (model.regions || []).find(r => r.id === s.regionId); if (rg) z.lands.add(rg.name); }
     for (const [k, z] of Object.entries(realms)) {
-      const c = t.realmAt[k]; if (!c || !z.name) continue;
+      const c = z.rid ? t.regionAt[z.rid] : t.realmAt[k]; if (!c || !z.name) continue;
       // a nation's name is broken over two lines so it lies on its own land, with how it stands toward the Reach under it
-      const nat = k.startsWith('nation:') ? (model.nations || []).find(n => 'nation:' + n.id === k) : null, lands = [...z.lands].filter(n => n.toLowerCase() !== z.name.toLowerCase()), sub = nat ? nat.line : k === 'reach' ? '' : lands.slice(0, 2).join(' · ');
+      const nat = k.startsWith('nation:') ? (model.nations || []).find(n => 'nation:' + n.id === k) : null, lands = [...z.lands].filter(n => n.toLowerCase() !== z.name.toLowerCase()), sub = nat ? nat.line : k === 'reach' || z.rid ? '' : lands.slice(0, 2).join(' · ');
       const words = z.name.split(/\s+/), lines = [z.name];
-      if (k !== 'reach' && words.length > 1) { let cut = 1, bestW = Infinity; for (let i = 1; i < words.length; i++) { const wide = Math.max(words.slice(0, i).join(' ').length, words.slice(i).join(' ').length); if (wide < bestW) { bestW = wide; cut = i; } } lines.splice(0, 1, words.slice(0, cut).join(' '), words.slice(cut).join(' ')); }
-      const el = document.createElement('div'); el.className = 'realm-pin'; el.innerHTML = `<div class="realm-label${k === 'reach' ? ' reach' : ''}" style="--rc:${esc(css(tone(rgb01(z.color || '#c3cde2'), .42, .95)))}">${lines.map(l => `<span class="rn">${esc(l)}</span>`).join('')}${sub ? `<span class="rs ${nat ? nat.tone : ''}">${esc(sub)}</span>` : ''}</div>`;
+      if (k !== 'reach' && !(z.rid && z.n > 3) && words.length > 1) { let cut = 1, bestW = Infinity; for (let i = 1; i < words.length; i++) { const wide = Math.max(words.slice(0, i).join(' ').length, words.slice(i).join(' ').length); if (wide < bestW) { bestW = wide; cut = i; } } lines.splice(0, 1, words.slice(0, cut).join(' '), words.slice(cut).join(' ')); }
+      const el = document.createElement('div'); el.className = 'realm-pin'; el.innerHTML = `<div class="realm-label${k === 'reach' ? ' reach' : z.rid ? ' wild' : ''}" style="--rc:${esc(css(tone(rgb01(z.color || '#c3cde2'), .42, .95)))}">${lines.map(l => `<span class="rn">${esc(l)}</span>`).join('')}${sub ? `<span class="rs ${nat ? nat.tone : ''}">${esc(sub)}</span>` : ''}</div>`;
       const lab = new CSS2DObject(el); lab.position.set(c.x, c.y, 0); this.objects.add(lab); this.labels.push(lab); this.realmPins.push(this.keepPlace({ el, inner: el.firstChild, lab, x: c.x, y: c.y, big: z.n, key: 'm:' + k, realm: k }));
     }
   }
@@ -902,7 +902,7 @@ export class Galaxy {
     const inBounds = (px, py) => ({ x: Math.max(b.minX, Math.min(b.maxX, px)), y: Math.max(b.minY, Math.min(b.maxY, py)) });
     if (d > 1750) {
       // the further out, the nearer the middle of the lands the view is held, until the whole map stands centred in the free part of the screen
-      const L = this.terr.box || b, k = 1 - Math.min(1, (d - 1750) / Math.max(1, this.fitDistance() - 1750)), cx = (L.minX + L.maxX) / 2, cy = (L.minY + L.maxY) / 2, hw = (L.maxX - L.minX) / 2 * k, hh = (L.maxY - L.minY) / 2 * k;
+      const L = this.terr.box || b, k = 1 - Math.min(1, (d - 1750) / Math.max(1, this.fitDistance() - 1750)), cx = (L.minX + L.maxX) / 2, cy = this.midY(L), hw = (L.maxX - L.minX) / 2 * k, hh = (L.maxY - L.minY) / 2 * k;
       return { x: Math.max(cx - hw, Math.min(cx + hw, x)), y: Math.max(cy - hh, Math.min(cy + hh, y)) };
     }
     if (this.emptyAt(x, y, d) <= limit) return { x, y };
@@ -924,6 +924,8 @@ export class Galaxy {
     for (const [px, py] of [[nx, ny], [nx, this.target.y], [this.target.x, ny]]) { if (px < b.minX - 400 || px > b.maxX + 400 || py < b.minY - 400 || py > b.maxY + 400) continue; if (this.emptyAt(px, py, d) <= limit) { this.target.x = px; this.target.y = py; break; } }
     this.updateCamera(true);
   }
+  /** The height of the whole map's middle: a little below the land's own, since the near side of a tilted plane stands larger. */
+  midY(b) { return (b.minY + b.maxY) / 2 - (b.maxY - b.minY) * 0.045; }
   fitDistance() {
     const b = this.terr?.box || this.bounds; if (!b) return 4000; const m = this.terr?.box ? 110 : 360, f = this.freeRect(), tanH = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
     const w = Math.max(240, f.x1 - f.x0), h = Math.max(240, f.y1 - f.y0), H = f.H;
@@ -947,7 +949,7 @@ export class Galaxy {
   /** Your seat, at the opening distance. */
   home() { if (this.sys) { this.fit(); return; } if (!this.seatAt) return; this.distance = Math.min(HOME_D, this.fitDistance()); const t = this.clampTarget(this.seatAt.x, this.seatAt.y, this.distance); this.target.set(t.x, t.y, 0); this.updateCamera(); this.keepZoom = performance.now(); }
   /** The whole map in the free part of the screen. */
-  fit() { if (this.sys) { this.focused = null; this.sysFitD = this.sysFit(); return; } const b = this.terr?.box || this.bounds; if (!b) return; this.target.set((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2, 0); this.distance = this.fitDistance(); this.updateCamera(); }
+  fit() { if (this.sys) { this.focused = null; this.sysFitD = this.sysFit(); return; } const b = this.terr?.box || this.bounds; if (!b) return; this.target.set((b.minX + b.maxX) / 2, this.midY(b), 0); this.distance = this.fitDistance(); this.updateCamera(); }
   focus(x, y) { this.distance = Math.min(this.distance, 1200); const t = this.clampTarget(x, -y, this.distance, 0.32); this.target.set(t.x, t.y, 0); this.updateCamera(); }
   /** The Regions mode of the console (3.8): the middle distance, each region tinted in its own colour with its name and its edge lit. */
   setRegions(on) {
@@ -1249,30 +1251,42 @@ export class Galaxy {
       return (sites.size - 1) * 18 + (holders.size - 1) * 70;
     };
     // how much of a realm's name hangs off its own land: a grid of points over it, and a little round it
-    const offLand = (b, realm) => { const ri = t ? t.rk.indexOf(realm) : -1; if (ri < 0) return 0; let n = 0; for (const f of [0, .25, .5, .75, 1]) for (const g of [0, .5, 1]) { const pt = this.planePoint(b.x - 5 + (b.w + 10) * f, b.y - 4 + (b.h + 8) * g); if (!pt || this.eoutAt(pt.x, pt.y) <= 0 || this.levelAt(0, pt.x, pt.y)[0] !== ri) n++; } return n; };
+    const offLand = (b, realm) => { const wild = realm.startsWith('wild:'), ri = !t ? -1 : wild ? t.regIdx[realm.slice(5)] ?? -1 : t.rk.indexOf(realm); if (ri < 0) return 0; let n = 0; for (const f of [0, .25, .5, .75, 1]) for (const g of [0, .5, 1]) { const pt = this.planePoint(b.x - 5 + (b.w + 10) * f, b.y - 4 + (b.h + 8) * g); if (!pt || this.eoutAt(pt.x, pt.y) <= 0 || this.levelAt(wild ? 3 : 0, pt.x, pt.y)[0] !== ri) n++; } return n; };
     const names = [];   // the region names placed so far: two never stand closer than a line's gap
     // a region's or a realm's name: the clearest place near its centre, or not at all (a second name is dropped rather than stacked)
     const place = (list, big) => {
       for (const r of list) {
         const e = r.inner; e.style.setProperty('--dx', '0px'); e.style.setProperty('--dy', '0px'); const b0 = rect(e); if (!b0.w || this.screenOf(r.x, r.y).z >= 1) { e.style.visibility = 'hidden'; continue; }
+        // a realm's name is tried line by line, so a star beside its shorter line is no star under it
+        const rows = big ? [...e.querySelectorAll('.rn, .rs')].map(rect).map(q => ({ x: q.x - b0.x, y: q.y - b0.y, w: q.w, h: q.h })) : [];
+        const under = b => stars.filter(st => { const q = { x: st.x + 4, y: st.y + 4, w: st.w - 8, h: st.h - 8 }; return rows.some(l => hits({ x: b.x + l.x, y: b.y + l.y, w: l.w, h: l.h }, q, 0)); }).length;
         let best = null;
         for (let dy = -110; dy <= 110; dy += big ? 6 : 10) for (let dx = -180; dx <= 180; dx += big ? 8 : 15) {
           const b = { x: b0.x + dx, y: b0.y + dy, w: b0.w, h: b0.h };
           // a region's name keeps off the stars, the lanes where it can and the seams; a realm's, from far off, may lie over the stars
           if (!inView(b, 6) || ui.some(u => hits(b, u, 12)) || placed.some(q => hits(b, q, big ? 14 : 9)) || names.some(q => hits(b, q, 26)) || (!big && stars.some(st => hits(b, st, 4)))) continue;
           let pen = Math.hypot(dx, dy * 1.6) * 0.05;
-          if (big) { pen += stars.filter(st => hits(b, st, 0)).length * 30 + crosses(b) * 2; if (pen < (best ? best.pen : Infinity)) pen += offLand(b, r.realm) * 45; }
+          if (big) { pen += under(b) * 34 + crosses(b) * 1.5; if (pen < (best ? best.pen : Infinity)) pen += offLand(b, r.realm) * 45; }
           else { const l = lie(b, r.rid); if (l == null) continue; pen += crosses(b) * 14 + l; }
           if (!best || pen < best.pen) best = { pen, dx, dy, b };
         }
+        // a name with no room on its own land (the land is under a panel, say) is left out: on a neighbour's it would name the neighbour
+        if (best && big && r.realm !== 'reach' && offLand(best.b, r.realm) > (r.realm.startsWith('wild:') ? 4 : 7)) best = null;
         if (!best) { e.style.visibility = 'hidden'; this.places[r.key] = null; continue; }
+        if (big) for (const st of stars) if (!this.major.has(st.s.id) && rows.some(l => hits({ x: best.b.x + l.x, y: best.b.y + l.y, w: l.w, h: l.h }, { x: st.x + 5, y: st.y + 5, w: st.w - 10, h: st.h - 10 }, 0))) faded.add(st.s.id);
         e.style.visibility = ''; e.style.setProperty('--dx', best.dx + 'px'); e.style.setProperty('--dy', best.dy + 'px'); placed.push(best.b); names.push(best.b); this.places[r.key] = { dx: best.dx, dy: best.dy };
       }
     };
-    this.places ||= {};
+    this.places ||= {}; const faded = new Set();
     if (tier === 'far' && !this.regionsOn && this.overlay !== 'military') { place(this.realmPins.slice().sort((a, b) => b.big - a.big), true); for (const r of this.regionPins) { r.inner.style.visibility = 'hidden'; this.places[r.key] = null; } }
     else { place(this.regionPins, false); for (const r of this.realmPins) { r.inner.style.visibility = 'hidden'; this.places[r.key] = null; } }
+    this.fadeStars(faded);
     this.tipHidden = []; if (this.tipEl && this.tipEl.style.display === 'block') this.hideUnderTip();
+  }
+  /** The lesser stars a nation's name lies over, drawn faint so the letters read; whole again as soon as the name moves or goes. */
+  fadeStars(ids) {
+    const at = this.starGeo?.getAttribute('aDim'); if (!at || !this.model) return; let ch = false;
+    this.model.systems.forEach((s, i) => { const v = ids.has(s.id) ? .16 : 1; if (at.getX(i) !== v) { at.setX(i, v); ch = true; } }); if (ch) { at.needsUpdate = true; this.dirty = true; }
   }
 
   /** Inside a system: its names never over one another, nor over a world's disc, the sun's core, a fleet or the interface (rule 5).

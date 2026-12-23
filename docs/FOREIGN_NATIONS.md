@@ -6,6 +6,8 @@ where a republic of many parties conquers many nations, large and small. **For n
 expansion puts them there: conquest, contested border regions, new holdings to take. That expansion is planned in
 five stages in docs/BEYOND.md (2026-11-18).
 
+**Since 2026-12-23 there are ten** (docs/BEYOND.md, "Ten nations").
+
 **All five nations are on the map** (2026-11-18 and 19, on the owner's word). What this
 document says about expeditions, abstract battles and strength as one number no longer holds for them: they have
 worlds, fleets and persons, and a war with them is fought by the ordinary rules. See "The Vashti Khanates on the

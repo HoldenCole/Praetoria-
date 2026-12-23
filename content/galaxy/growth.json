@@ -26,7 +26,16 @@
     "thessaran_shore": ["Akroteri", "Brisa", "Calyce", "Delmara", "Evander's Quay", "Halia", "Kyrene", "Lysara", "Meropé", "Nysa", "Oreia", "Selene's Stair"],
     "ardent_concord": ["Aldrich", "Bergen Line", "Dahl", "Eisen", "Falk", "Gerhart Yards", "Halvard", "Kessel", "Lund", "Ormann", "Stahl", "Voss"],
     "outer_compact": ["Bell's Hope", "Cutter's Lot", "Dry Tortuga", "Fallowfield", "Gant's Claim", "Hobb's End", "Long Acre", "Miller's Stake", "No Man's Rest", "Pedlar's Light", "Quit Rent", "Tucker's Luck", "Widow's Portion", "Yeoman's Rise"],
-    "hollow_crown": ["Amarandos", "Basileon", "Aurea Nova", "Doryklea", "Euthalion", "Galatea", "Heraklide", "Ikonara", "Laomedeia", "Nikandra", "Philomene", "Sebastide"]
+    "hollow_crown": ["Amarandos", "Basileon", "Aurea Nova", "Doryklea", "Euthalion", "Galatea", "Heraklide", "Ikonara", "Laomedeia", "Nikandra", "Philomene", "Sebastide"],
+    "veyran_regency": ["Averil", "Bellwether", "Corrow", "Dunmere", "Evensong Tarn", "Fairlight", "Greyling", "Hollin", "Merrow Strand", "Penhale", "Ravenscar", "Vayle"],
+    "karsk_directorate": ["Belgrel Nine", "Chernok", "Grelny", "Ivansk", "Kolvar", "Lisets", "Novy Tolsk", "Pskar", "Rudnik", "Stanek", "Tverin", "Yelsk"],
+    "tallow_combine": ["Billet", "Crucible", "Fourth Seam", "Gangue", "Ingot", "Leadworks", "Marl", "Ore Street", "Pig Lane", "Spelter", "Tuyere", "Works Nine"],
+    "orrin_succession": ["Ardglen", "Ballinrue", "Carrick Orrin", "Drumlin", "Glasmore", "Innisvane", "Kilmarrow", "Lisnagar", "Rathcorrow", "Slievemor", "Tullagh", "Westering"],
+    "selkath_moot": ["Auk Head", "Bight of Harl", "Cormorant", "Drogue", "Eider", "Fulmar", "Guillem", "Kittiwake", "Leeshore", "Petrel", "Sheerwater", "Tidemark"],
+    "northern_wilds": ["Blind Beacon", "Cairn", "Driftwood", "Empty Quarter", "Fallow Star", "Ghost Lamp", "Lost Tally", "Milestone", "Outlier", "Quiet Sister", "Sleeper", "Waymark"],
+    "eastern_wilds": ["Clinker", "Cinder Heap", "Dross", "Old Workings", "Scoria", "Tailings"],
+    "southern_wilds": ["Broadside", "Lee Grave", "Quarterdeck", "Struck Colours"],
+    "drift_wilds": ["Bergy Bit", "Growler", "Icefoot", "Lamplost", "Rime"]
   },
   "surnames": [
     "Aldane", "Armitage", "Barrow", "Belmont", "Blackwood", "Calloway", "Carrick", "Corvin", "Cray", "Dacre",

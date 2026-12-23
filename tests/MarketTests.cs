@@ -104,11 +104,11 @@ public class MarketTests
     {
         var (w, tc) = Start();
         Assert.Equal(2, Content.Nations.Def("thessar")!.Exports["rare_earths"]);
-        double open = tc.Market.Imports(w, "rare_earths"); Assert.True(open >= 3);   // Thessar's two and the Hollow Crown's one
-        Assert.Equal(0, tc.Market.Imports(w, "manpower"));                         // the Khanates are hostile from the first day: no ships
+        double open = tc.Market.Imports(w, "rare_earths"); Assert.True(open >= 3);   // Thessar's two, the Hollow Crown's one and the Combine's
+        Assert.Equal(1, tc.Market.Imports(w, "manpower"));                         // the Khanates are hostile from the first day: no ships, and only Orrin's one
         w.Nation("thessar")!.SubduedUntil = w.Turn + 20; Assert.Equal(open + 2, tc.Market.Imports(w, "rare_earths"));   // a tributary ships double
         w.Nation("thessar")!.SubduedUntil = 0; Years(w, tc, 2); double calm = Good(w, "rare_earths").Price;
-        w.Nation("thessar")!.AtWar = true; w.Nation("hollow_crown")!.AtWar = true;
+        w.Nation("thessar")!.AtWar = true; w.Nation("hollow_crown")!.AtWar = true; w.Nation("tallow")!.AtWar = true;
         Assert.Equal(0, tc.Market.Imports(w, "rare_earths"));
         Years(w, tc, 2);
         Assert.True(Good(w, "rare_earths").Price > calm); Assert.Contains("no ships from", Good(w, "rare_earths").Cause);

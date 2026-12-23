@@ -12,20 +12,21 @@ A setting on the new-game screen, "The size of the map". The map as written (`co
 
 | size | systems | houses in an Old Lion game | a turn, native (the browser is a few times slower) |
 |---|---|---|---|
-| Small | 50 | 30 | about 60 ms |
-| Medium | about 80 | about 43 | |
-| Large | about 115 | about 50 | |
-| Extra large | about 165 | about 65 to 75 | about 300 ms |
+| Small | 134 | 30 | about 60 ms |
+| Medium | about 177 | about 43 | |
+| Large | about 217 | about 50 | |
+| Extra large | about 282 | about 65 to 75 | about 300 ms |
 
-The figures are from seed 7. The first turn in a headless browser took 1.0, 1.7, 1.6 and 3.0 seconds.
+The figures are from seed 7. The systems are those of the wide map (docs/GALAXY.md, "The whole map"); the houses and times are
+from before it, and the time of a year on the small map did not change with it. The first turn in a headless browser took 1.0, 1.7, 1.6 and 3.0 seconds.
 
 ## How a map is grown (`GalaxyGrowth`, `content/galaxy/growth.json`)
 
 1. **Room.** Every written system is moved out from the middle of the map by the square root of the size, so the map has
    room in proportion to what it will hold and systems sit as far apart as they do on the small map.
-2. **New systems, region by region.** Each region gains its share (a region of three becomes five, seven or ten). A new
+2. **New systems, region by region.** Each region of the Reach gains its share (a region of three becomes five, seven or ten). A new
    system is hung by a lane off one of its region, a lane's length away, clear of every other system, nearer its own
-   region than any other, on a lane that crosses none. Of several such places the one with the most systems round it
+   region than any other, on a lane that crosses none. A region beyond the rim gains a third of that share: those lands are wide as written. Of several such places the one with the most systems round it
    is taken, so the gaps inside a realm fill before it sprawls outward.
 3. **A second lane** for about half of them, within the region or to another region of the Reach, so the new systems
    are a web. A nation's space gains no new lane to the Reach: the written marches stay the only doors.

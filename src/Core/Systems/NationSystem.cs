@@ -41,7 +41,7 @@ public sealed partial class NationSystem
     public static void Seed(World w, NationCatalog catalog)
     {
         foreach (var d in catalog.Defs.OrderBy(d => d.Id, StringComparer.Ordinal))
-            if (w.Nation(d.Id) == null)
+            if (w.Nation(d.Id) == null && HasPlace(w, catalog, d))
             {   // how strong it is in this game is fixed here, once: by the game's dice and by the setting chosen at the start
                 var made = new Nation { Id = d.Id, Strength = d.Strength, Disposition = d.Disposition }; w.Nations.Add(made);
                 People(w, made, d); made.Might = MightFor(w, made); made.Boldness = BoldnessFor(w, made); made.Strength = Full(made, d);

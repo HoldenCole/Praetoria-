@@ -30,11 +30,12 @@ public class OuterNationsTests
     private static int Hulls(World w, string house) => w.Fleets.Values.Where(f => f.OwnerId == house).Sum(f => f.Strength);
 
     [Fact]
-    public void AllFiveNations_AreOnTheMap_EachInItsOwnSpaceBeyondTheRim()
+    public void AllTenNations_AreOnTheMap_EachInItsOwnSpaceBeyondTheRim()
     {
         var (w, _, _, _, _) = Start(); var g = w.Galaxy!;
-        Assert.All(w.Nations, n => Assert.True(n.OnMap, n.Id)); Assert.Equal(5, w.Nations.Count);
-        Assert.Equal(5, g.Regions.Count(r => r.Ring == Ring.Beyond)); Assert.Equal(10, g.ReachRegions.Count());
+        Assert.All(w.Nations, n => Assert.True(n.OnMap, n.Id)); Assert.Equal(10, w.Nations.Count);
+        Assert.Equal(14, g.Regions.Count(r => r.Ring == Ring.Beyond));   // ten realms and the four wilds between them
+        Assert.Equal(10, g.ReachRegions.Count());
         foreach (var n in w.Nations)
         {
             var d = Content.Nations.Def(n.Id)!; var region = g.System(n.CapitalSystemId)!.RegionId;
@@ -42,7 +43,7 @@ public class OuterNationsTests
             Assert.Equal(d.Strength, Hulls(w, n.HouseId)); Assert.True(World.Outsider(n.HouseId));
             Assert.All(NationSystem.Marches(w, d), m => Assert.NotEqual(Ring.Beyond, g.RingOf(m)));                                              // its door is a system of the Reach
         }
-        Assert.Equal(5, w.Nations.Select(n => g.System(n.CapitalSystemId)!.RegionId).Distinct().Count());
+        Assert.Equal(10, w.Nations.Select(n => g.System(n.CapitalSystemId)!.RegionId).Distinct().Count());
         foreach (var a in w.Nations) foreach (var b in w.Nations) Assert.False(w.AtWar(a.HouseId, b.HouseId));                                    // and nations do not fight each other
     }
 
@@ -52,7 +53,7 @@ public class OuterNationsTests
     public void TheCompact_IsFar_FightsOnlyAtHome_AndThenWell()
     {
         var (w, _, fs, _, mine) = Start(); var g = w.Galaxy!; var n = w.Nation("compact")!; var d = Content.Nations.Def("compact")!;
-        Assert.Equal("the_wardenry", n.CapitalSystemId); Assert.Equal(4, w.HoldingsOf(Compact).Count());
+        Assert.Equal("the_wardenry", n.CapitalSystemId); Assert.Equal(8, w.HoldingsOf(Compact).Count());
         // far: past Sorrow and an empty system nobody holds
         Assert.Equal(new[] { "sorrow" }, NationSystem.Marches(w, d)); Assert.Null(w.PlanetHolder("the_long_dark")); Assert.Equal("outer_compact", g.System("the_long_dark")!.RegionId);
         Assert.All(d.Worlds, x => Assert.True(g.Hops("sorrow", x.System) >= 2)); Assert.Equal(1, g.Hops("sorrow", "the_long_dark")); Assert.Equal(2, g.Hops("sorrow", "pikes_landing"));
@@ -97,7 +98,7 @@ public class OuterNationsTests
     public void TheCrown_IsAnEmpireInDecay_ItStrikesHullsFromItsLists_AndReplacesNone()
     {
         var (w, ns, _, _, _) = Start(); var g = w.Galaxy!; var n = w.Nation("hollow_crown")!; var d = Content.Nations.Def("hollow_crown")!;
-        Assert.Equal("porphyra", n.CapitalSystemId); Assert.Equal(4, w.HoldingsOf(Crown).Count()); foreach (var m in NationSystem.Marches(w, d)) Assert.Equal(1, g.Hops(m, "chalke"));
+        Assert.Equal("porphyra", n.CapitalSystemId); Assert.Equal(11, w.HoldingsOf(Crown).Count()); foreach (var m in NationSystem.Marches(w, d)) Assert.Equal(1, g.Hops(m, "chalke"));
         Assert.Equal(70, n.Mettle); Assert.Equal(d.Treasure, n.Treasure); Assert.True(n.Treasure > 0); Assert.Equal(0, d.HoldYears); Assert.False(d.Strikes); Assert.Equal("decaying", d.Temper);
         Assert.Equal("The Tagmata", w.Fleets.Values.Single(f => f.OwnerId == Crown && !f.Id.StartsWith(Crown + "_guard")).Name);
         int at = Hulls(w, Crown); Assert.Equal(d.Strength, at);
@@ -139,7 +140,7 @@ public class OuterNationsTests
         foreach (var h in w.HoldingsOf(Crown).ToList()) { h.OwnerId = mine.Id; h.FormerOwnerId = Crown; }
         Year(w, ns);
         Assert.True(n.Fallen); Assert.Empty(w.Fleets.Values.Where(f => f.OwnerId == Crown)); Assert.True(w.HasFlag("nation_fallen:hollow_crown")); Assert.Equal(1, w.Counter(NationSystem.FallenCounter + ":hollow_crown"));
-        Assert.Equal(4, w.Nations.Count(x => x.OnMap && !x.Fallen));                                            // the other four go on
+        Assert.Equal(9, w.Nations.Count(x => x.OnMap && !x.Fallen));                                            // the other nine go on
         NationSystem.DeclareWar(w, Content.Nations, "hollow_crown", mine.Id); Assert.False(n.AtWar);
     }
 

@@ -22,7 +22,7 @@ public static class SaveSystem
     {
         WriteIndented = true,
         DefaultIgnoreCondition = JsonIgnoreCondition.Never,
-        Converters = { new JsonStringEnumConverter() }
+        Converters = { new JsonStringEnumConverter(), new SortedSetWriter() }
     };
 
     /// <summary>The on-disk envelope: a version stamp around the World.</summary>
@@ -80,5 +80,22 @@ public static class SaveSystem
     {
         if (!File.Exists(path)) throw new ContentException($"Save file not found: {path}");
         return Deserialize(File.ReadAllText(path));
+    }
+}
+
+/// <summary>Writes a set of marks in one fixed order. A set has none of its own: a mark taken off and put back lands elsewhere than in a game
+/// that was closed and opened between, so the same world gave two different saves.</summary>
+internal sealed class SortedSetWriter : JsonConverter<HashSet<string>>
+{
+    public override HashSet<string> Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options)
+    {
+        var set = new HashSet<string>(); if (reader.TokenType == JsonTokenType.Null) return set;
+        if (reader.TokenType != JsonTokenType.StartArray) throw new JsonException("a set of marks is written as a list");
+        while (reader.Read() && reader.TokenType != JsonTokenType.EndArray) if (reader.GetString() is { } s) set.Add(s);
+        return set;
+    }
+    public override void Write(Utf8JsonWriter writer, HashSet<string> value, JsonSerializerOptions options)
+    {
+        writer.WriteStartArray(); foreach (var s in value.OrderBy(x => x, StringComparer.Ordinal)) writer.WriteStringValue(s); writer.WriteEndArray();
     }
 }

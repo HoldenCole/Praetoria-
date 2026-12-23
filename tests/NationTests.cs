@@ -23,10 +23,10 @@ public class NationTests
     [Fact]
     public void TheNationsLoad_AndAreSeededIntoTheWorld()
     {
-        Assert.Equal(5, Content.Nations.Defs.Count);
+        Assert.Equal(10, Content.Nations.Defs.Count);
         var concord = Content.Nations.Def("concord")!; Assert.Equal("aggressive", concord.Temper); Assert.Equal(26, concord.Strength); Assert.Equal(3, concord.Distance); Assert.Equal(10, concord.Threshold);
-        var w = Seeded(); Assert.Equal(5, w.Nations.Count); Assert.Equal(-40, w.Nation("vashti")!.Disposition); Assert.Equal(12, w.Nation("thessar")!.Strength);
-        NationSystem.Seed(w, Content.Nations); Assert.Equal(5, w.Nations.Count);   // idempotent
+        var w = Seeded(); Assert.Equal(10, w.Nations.Count); Assert.Equal(-40, w.Nation("vashti")!.Disposition); Assert.Equal(12, w.Nation("thessar")!.Strength);
+        NationSystem.Seed(w, Content.Nations); Assert.Equal(10, w.Nations.Count);   // idempotent
         Assert.NotNull(Content.Motions.Def("foreign_war")); Assert.Equal("nation", Content.Motions.Def("foreign_war")!.Target);
     }
 

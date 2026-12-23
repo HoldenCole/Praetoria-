@@ -15,6 +15,24 @@ negotiated or won, by the war score (see "Negotiated or won"). Stages 3 and 4 ar
 kept in the engine for a map drawn without a nation's worlds, and no shipped nation uses them. Everything that is the
 owner's to decide is in one list at the end.
 
+## Ten nations (2026-12-23)
+
+The owner asked for a far wider map (docs/GALAXY.md, "The whole map"). The five nations hold more worlds (the Khanates 9, the
+Cities 9, the Concord 10, the Compact 8, the Crown 11), and five more stand beyond them. Where this document says five nations,
+or counts a nation's worlds, it tells what was true when it was written.
+
+| Nation | Where | Temper | Hulls | Worlds | Its march | What it is |
+|---|---|---|---|---|---|---|
+| The Veyran Regency | north | defensive, never comes out | 16 | 8 | Cinder Gate | Regents beside an empty throne |
+| The Karsk Directorate | north-west | defensive | 18 | 8 | the Veil | cold worlds run from one building |
+| The Tallow Combine | north-east | mercantile | 11 | 8 | Valmont Anvils | a state owned by its shareholders |
+| The Orrin Succession | south-west | defensive, hulls at four-fifths | 11 | 8 | Hollow Reach | three heirs, no will |
+| The Selkath Moot | south-east | mercantile | 12 | 8 | the Kilns | ship families, a nation while they meet |
+
+They play by the rules the first five do. A march may face two nations. Measured over four unattended games of forty years
+from The Old Lion, before and after: wars voted by the Senate 10 and 16, raids landed 22 and 19, nations fallen none in either;
+worlds changing hands 12 to 15 a game in both, over three starts. A game of forty years takes the same time to run.
+
 ## What was true before stage 0
 
 Five nations are defined: the Ardent Concord, the Free Cities of Thessar, the Vashti Khanates, the Outer Compact and

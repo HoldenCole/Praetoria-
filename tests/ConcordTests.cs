@@ -34,13 +34,13 @@ public class ConcordTests
     private static int YearsUntilWar(World w, NationSystem ns, Nation n, int limit = 30) { for (int y = 1; y <= limit; y++) { Year(w, ns); if (n.AtWar) return y; } return -1; }
 
     [Fact]
-    public void TheConcord_IsOnTheMap_WithAGateThreeForgeWorlds_AndTwoDivisions()
+    public void TheConcord_IsOnTheMap_WithAGateAndNineWorldsBehindIt_AndTwoDivisions()
     {
         var (w, _, _, _, mine, n, d) = Start(); var g = w.Galaxy!;
         Assert.True(n.OnMap); Assert.Equal(Hid, n.HouseId); Assert.Equal("concordia", n.CapitalSystemId);
-        Assert.Equal(4, w.HoldingsOf(Hid).Count()); Assert.All(w.HoldingsOf(Hid), h => Assert.Equal("ardent_concord", g.System(h.SystemId)!.RegionId));
+        Assert.Equal(10, w.HoldingsOf(Hid).Count()); Assert.All(w.HoldingsOf(Hid), h => Assert.Equal("ardent_concord", g.System(h.SystemId)!.RegionId));
         foreach (var m in NationSystem.Marches(w, d)) Assert.Equal(1, g.Hops(m, "ardent_gate"));              // the Gate is one lane beyond the Valmont Anvils and Ironhold, and the only way in
-        Assert.Equal(2, g.Neighbors("concordia").Count()); Assert.DoesNotContain("valmont_anvils", g.Neighbors("concordia"));
+        Assert.Equal(5, g.Neighbors("concordia").Count()); Assert.DoesNotContain("valmont_anvils", g.Neighbors("concordia"));
         Assert.True(World.Outsider(Hid)); Assert.False(w.OfTheReach(Hid)); Assert.False(w.AtWar(Hid, "nation_vashti")); Assert.True(w.OfTheReach(mine.Id));
         // the strongest of the three: a home fleet and two divisions, all at full mettle
         var div = Divisions(w); Assert.Equal(2, div.Count); Assert.Equal(d.Hosts, div.Count);
@@ -50,7 +50,7 @@ public class ConcordTests
         Assert.Contains("First Division", div[0].Name); Assert.Contains("Second Division", div[1].Name);
         Assert.True(d.Strength > Content.Nations.Def("vashti")!.Strength + Content.Nations.Def("thessar")!.Strength - 1); Assert.Equal(100, n.Mettle);
         Assert.True(d.Strikes); Assert.True(d.Campaigns); Assert.Equal(0, d.HoldYears); Assert.False(NationSystem.Buys(d)); Assert.True(NationSystem.ComesOut(n, d));
-        Assert.All(w.Nations, x => Assert.Equal(Content.Nations.Def(x.Id)!.House != null, x.OnMap)); Assert.Equal(5, w.Nations.Count(x => x.OnMap));
+        Assert.All(w.Nations, x => Assert.Equal(Content.Nations.Def(x.Id)!.House != null, x.OnMap)); Assert.Equal(10, w.Nations.Count(x => x.OnMap));
     }
 
     [Fact]

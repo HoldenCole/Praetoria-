@@ -33,6 +33,26 @@
     "crownish": {
       "male":   ["Manuel", "Isaak", "Andronik", "Nikeph", "Alexios", "Basil", "Leon", "Romanos", "Michael", "Theodore", "Bardas", "Konstans"],
       "female": ["Theodora", "Eudokia", "Zoe", "Irene", "Anna", "Helena", "Maria", "Sophia", "Euphro", "Kassia", "Pulcheria", "Thekla"]
+    },
+    "veyran": {
+      "male":   ["Osric", "Tobias", "Gervase", "Lucan", "Edric", "Crispin", "Alban", "Hereward", "Jocelyn", "Piers", "Roland", "Wystan"],
+      "female": ["Aldith", "Merewen", "Isaura", "Rosamund", "Honora", "Philippa", "Avice", "Elfrida", "Linnet", "Millicent", "Sabeline", "Ysolde"]
+    },
+    "karskan": {
+      "male":   ["Osip", "Anton", "Pavel", "Grigor", "Maksim", "Semyon", "Arkady", "Boris", "Danil", "Fyodor", "Igor", "Yuri"],
+      "female": ["Vera", "Ludmila", "Irina", "Katya", "Nadia", "Olga", "Anya", "Daria", "Galina", "Larisa", "Marina", "Zoya"]
+    },
+    "combiner": {
+      "male":   ["Barnaby", "Ezekiel", "Jabez", "Horace", "Silas", "Cuthbert", "Ambrose", "Clement", "Ephraim", "Josiah", "Percival", "Wilfred"],
+      "female": ["Constance", "Prudence", "Verity", "Winifred", "Adelaide", "Mabel", "Charity", "Dorcas", "Euphemia", "Harriet", "Lavinia", "Temperance"]
+    },
+    "orrinish": {
+      "male":   ["Fergal", "Cormac", "Donal", "Tiernan", "Ruari", "Padric", "Brendan", "Conor", "Declan", "Eoin", "Killian", "Ronan"],
+      "female": ["Aisling", "Brigid", "Maeve", "Orla", "Sorcha", "Niamh", "Deirdre", "Eithne", "Fionnuala", "Grainne", "Roisin", "Una"]
+    },
+    "selkathi": {
+      "male":   ["Tarn", "Corr", "Finn", "Odd", "Eskil", "Joss", "Arne", "Brand", "Hakon", "Leif", "Snorri", "Ulf"],
+      "female": ["Runa", "Isbel", "Ysolde", "Maren", "Thora", "Hild", "Asta", "Dagny", "Embla", "Gudrun", "Sunniva", "Yrsa"]
     }
   }
 }
