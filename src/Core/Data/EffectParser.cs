@@ -85,6 +85,8 @@ public static class EffectParser
                 return new BeginCourtshipEffect(ConditionParser.OptStr(el, "suitor", "self"), S(el, "target"), I(el, "favour", 0));
             case "adjustLegitimacy":
                 return new AdjustLegitimacyEffect(ConditionParser.OptStr(el, "role", "self"), I(el, "delta", 0));
+            case "adjustNation":
+                return new AdjustNationEffect(S(el, "nation"), I(el, "delta", 0));
             case "setTitle":
                 return new SetTitleEffect(ConditionParser.OptStr(el, "role", "self"), S(el, "title"));
             case "joinBloc":

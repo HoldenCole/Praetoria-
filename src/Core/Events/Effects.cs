@@ -20,6 +20,18 @@ public sealed class SetWorldFlagEffect : IEffect
     }
 }
 
+/// <summary>What a nation beyond the Reach thinks of the Reach, moved by an answer (−100 to +100; docs/BEYOND.md, "The far neighbours"):
+/// its ports close at −30 and a warlike one raids. Nothing where the nation is not in this game or has fallen.
+/// JSON: { "type": "adjustNation", "nation": "veyran", "delta": 10 }.</summary>
+public sealed class AdjustNationEffect : IEffect
+{
+    public string NationId { get; }
+    public int Delta { get; }
+    public AdjustNationEffect(string nationId, int delta) { NationId = nationId; Delta = delta; }
+    public void Apply(EvalContext ctx)
+    { if (ctx.World.Nations.FirstOrDefault(n => n.Id == NationId && !n.Fallen) is { } n) n.Disposition = Math.Clamp(n.Disposition + Delta, -100, 100); }
+}
+
 /// <summary>Set/clear a per-character flag (arm a personal gate). JSON: { "type": "setCharFlag", "role": "rival", "flag": "feud", "value": true }.</summary>
 public sealed class SetCharFlagEffect : IEffect
 {

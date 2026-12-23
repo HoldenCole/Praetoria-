@@ -92,6 +92,15 @@ public static class ChoiceStakes
     internal static readonly string[] RealmKeys = { GoodwillKey, UnrestKey, CorruptionKey };
     /// <summary>A realm counter moved from <paramref name="was"/> by <paramref name="delta"/>: the same chip a choice shows before it, so the
     /// promise and what came of it read alike (the playthrough of 2026-12-18: "+2 goodwill" on the choice, only the credits after it).</summary>
+    /// <summary>What an answer does to a nation's regard for the Reach, as it will be booked (no further than +100 or −100); null where it does nothing.</summary>
+    internal static StakeItem? NationItem(World w, Data.ContentDatabase? content, string id, int delta)
+    {
+        if (w.Nations.FirstOrDefault(n => n.Id == id && !n.Fallen) is not { } n) return null;
+        int after = Math.Clamp(n.Disposition + delta, -100, 100), moved = after - n.Disposition; if (moved == 0) return null;
+        return NationMoved(content, id, n.Disposition, after);
+    }
+    internal static StakeItem NationMoved(Data.ContentDatabase? content, string id, int was, int now) =>
+        new("nation:" + id, "shaking-hands", now - was, Signed(now - was), (content?.Nations.Def(id)?.Name ?? "A nation beyond the Reach") + " thinks " + (now > was ? "better" : "worse") + " of the Reach", now > was, Counted.Figure(was), Counted.Figure(now));
     internal static StakeItem? RealmItem(string key, int was, int delta)
     {
         if (delta == 0 || RealmSays(key, was, delta) is not { } says) return null;
@@ -148,6 +157,7 @@ public static class ChoiceStakes
                 case SellAtMarketEffect sm when Mine(sm.Role): { long got = sm.ProceedsExact(ctx); sums[sm.ResourceKey] = sums.GetValueOrDefault(sm.ResourceKey) - sm.Units; sums[Resource.Coin] = sums.GetValueOrDefault(Resource.Coin) + (int)got; break; }   // the Exchange pays to the single credit
                 case SellVenturesEffect sv when Mine(sv.Role): { sums[Resource.Credits] = sums.GetValueOrDefault(Resource.Credits) + sv.Price(ctx); parts.Add(sv.Says(ctx)); break; }   // the ventures that pass and their worth, against the sum (round 1, K-15)
                 case AdjustLegitimacyEffect l when Mine(l.Role): legit += l.Delta; break;
+                case AdjustNationEffect na when NationItem(ctx.World, ctx.Content, na.NationId, na.Delta) is { } of: parts.Add(of.Words); break;
                 case AdjustStressEffect s when Me(s.Role): stress += s.Delta; break;
                 case AdjustSkillEffect k when Me(k.Role) && k.Delta != 0: parts.Add(k.Skill.Replace('_', ' ') + " " + Signed(k.Delta)); break;
                 case AdjustRelationshipEffect a when ctx.Binding.TryGet(a.To, out var to) && to == player.Id && ctx.Binding.TryGet(a.From, out var from) && from != player.Id && ctx.World.Char(from) is { } who && a.Delta != 0:
@@ -215,6 +225,7 @@ public static class ChoiceStakes
                 case SellAtMarketEffect sm when Mine(sm.Role): { long got = sm.ProceedsExact(ctx); sums[sm.ResourceKey] = sums.GetValueOrDefault(sm.ResourceKey) - sm.Units; sums[Resource.Coin] = sums.GetValueOrDefault(Resource.Coin) + (int)got; break; }   // the Exchange pays to the single credit
                 case SellVenturesEffect sv when Mine(sv.Role): { sums[Resource.Credits] = sums.GetValueOrDefault(Resource.Credits) + sv.Price(ctx); int lost = sv.Plan(ctx).Count; if (lost > 0) other.Add(new StakeItem("ventures", "factory", -lost, "−" + lost, Cap(sv.Says(ctx)), false, Counted.Figure(ctx.World.Businesses.Values.Count(b => b.OwnerId == player.HouseId && b.CompanyId.Length == 0)), Counted.Figure(ctx.World.Businesses.Values.Count(b => b.OwnerId == player.HouseId && b.CompanyId.Length == 0) - lost))); break; }
                 case AdjustLegitimacyEffect l when Mine(l.Role): legit += l.Delta; break;
+                case AdjustNationEffect na when NationItem(ctx.World, ctx.Content, na.NationId, na.Delta) is { } abroad: other.Add(abroad); break;
                 case AdjustStressEffect s when Me(s.Role): stress += s.Delta; break;
                 case AdjustSkillEffect k when Me(k.Role) && k.Delta != 0:
                 {

@@ -1,0 +1,154 @@
+{
+  "texts": [
+    {
+      "id": "a_question_from_ashmere",
+      "title": "A Question from Ashmere",
+      "body": "The letter has come from the Veyran Regency by three couriers, each of whom signed for it. It is from the archive on Ashmere, and it asks one thing. Nine reigns ago a ship was provisioned at one of your harbours, at night, and paid for in old coin. Does {self.house} still have the harbour book for that year? Your clerk has found it: forty pages of rope and salt fish, and one line in a different ink. “One passenger and a child,” the clerk reads. “No names. They left that column empty, and somebody has ruled a line under it.”",
+      "choices": {
+        "send_the_book": "Send Ashmere the harbour book itself, with the line in it.",
+        "send_a_copy": "Send a fair copy, and leave that one line out of it.",
+        "no_such_book": "“We kept no books so old.” Put it back on the shelf."
+      }
+    },
+    {
+      "id": "the_lamps_at_veyra",
+      "title": "The Lamps at Veyra",
+      "body": "The Lord Regent has written in person, which your envoy says has not happened in living memory. The harbour book is returned with the letter, wrapped in sable. “You will know what the line means,” the Regent writes. “A sovereign who leaves with a child has heirs. We light the lamps every evening for somebody who may be selling rope in one of your harbours. I would take it as a kindness if you did not look.” Under the book is a draft on a Thessaran bank. The Regent has not mentioned it, and neither has the envoy, who is watching you find it.",
+      "choices": {
+        "take_the_draft": "Take the draft, and do not look.",
+        "send_it_back": "Send the draft back. “You have my word. It is not for sale.”",
+        "look": "Have somebody ask, quietly, in the rope shops."
+      }
+    },
+    {
+      "id": "one_line_short",
+      "title": "One Line Short",
+      "body": "A clerk of the archive on Ashmere is in your hall, in a travelling coat, with your fair copy under one arm. They have come eleven weeks to say one thing. “It adds up,” the clerk says. “Every page. Except the salt fish on the thirty-first, which is provisioned for two more than sailed.” They set the copy on the table and square its edges. “I have not told the Regents. I wanted to see your face first.” The old book is on the shelf behind you, and the clerk has already looked at it twice.",
+      "choices": {
+        "give_it_up": "Take the book down and put it in the clerk's hands.",
+        "name_a_price": "“It is a rare book.” Name a price for it.",
+        "a_copyists_mistake": "“A copyist's mistake.” Have the clerk shown out."
+      }
+    },
+    {
+      "id": "the_file_from_karsk",
+      "title": "The File from Karsk",
+      "body": "The officer from the Karsk Directorate has asked for ten minutes and brought a chair of their own. On your desk they set down a grey file as thick as a brick, with your name on the spine. “Sixty years of watching the Reach,” the officer says. “This is only you.” They let you turn the first pages. It has your marks at the Academy, and what you said on the steps the day of the results, and to whom. “You may keep it. We have another. The Directorate would like a name in return: one of your officers who is unhappy.”",
+      "choices": {
+        "give_a_name": "Give them a name. There is always somebody unhappy.",
+        "read_and_return": "Read it to the last page, and hand it back.",
+        "burn_it": "Put the file on the fire while the officer watches."
+      }
+    },
+    {
+      "id": "the_officer_who_was_not_replaced",
+      "title": "An Empty Cabin",
+      "body": "The officer you named to Karsk has not come back from leave. Your admiral has been to the cabin: bed made, boots under it, a letter from home half answered. “They were offered a post,” the admiral says. “Somebody knew they had been passed over, and what they owed, and that their mother was ill. Somebody knew exactly what to say.” The admiral puts the half letter on your desk and does not sit. “I would like to know who else has been talked about. So would the wardroom.”",
+      "choices": {
+        "tell_the_admiral": "Tell the admiral the truth, and what you were given for it.",
+        "see_the_mother": "Say nothing. Have the mother's doctors paid by the house.",
+        "ask_for_more": "Write to Karsk: a name of theirs, for the one they have."
+      }
+    },
+    {
+      "id": "the_orchestra_from_zarin",
+      "title": "The Orchestra from Zarin",
+      "body": "The best orchestra beyond the rim is touring the Reach, and has asked to play in your hall. They come from Zarin, where Karsk sends people, and two grey coats sit in the front row and count them after every piece. In the interval a cellist of sixty puts a programme in your hand. Something is pencilled over the second movement. “I was a surveyor,” it says. “You read your file and gave it back. I thought you might be somebody who reads things.” The bell goes for the second half. There are forty-one chairs on the stage, and the grey coats are counting.",
+      "choices": {
+        "lose_a_player": "See that only forty of them reach the ship.",
+        "ask_openly": "Ask the grey coats, aloud, for the loan of a cellist.",
+        "applaud": "Applaud with the rest, and keep the programme."
+      }
+    },
+    {
+      "id": "a_share_in_a_state",
+      "title": "A Share in a State",
+      "body": "The Tallow Combine is offering lots, and its agent has laid a specimen on your table: heavy paper, a picture of a furnace, and a number. “One lot is one citizen,” the agent says. “You would have a vote on Tallow, a dividend, and a place in the queue at the canteen. Five hundred credits. Most of our buyers are born to it, but we do not insist.” They turn the paper round so that the line for a signature faces you. “It may go up, of course. States do.”",
+      "choices": {
+        "buy_a_lot": "Sign, and become one citizen of the Tallow Combine.",
+        "ask_what_we_cost": "“And what would {self.house} cost?” Ask it as a joke.",
+        "decline": "“I have a country already.” Give the paper back."
+      }
+    },
+    {
+      "id": "the_vote_on_coldpour",
+      "title": "The Vote on Coldpour",
+      "body": "Your ballot has come from Tallow with the annual accounts. There is one motion that matters: to close the works at Coldpour, which has made nothing for thirty years and has nine thousand people clocking in to it every morning. The count is so near level that somebody has worked out which lots will decide it. Yours is on the list. Tucked into the envelope is a second letter, not printed, from the shift at the number four gate. “We know what it is we do here,” it says. “We would sooner go on doing it. You will not have heard of us before today.”",
+      "choices": {
+        "vote_to_close": "Vote to close it, and take the dividend.",
+        "vote_to_keep": "Vote to keep the gates open, and lose the dividend.",
+        "sell_the_lot": "Sell the lot this morning, while both sides want it."
+      }
+    },
+    {
+      "id": "the_figure_for_the_house",
+      "title": "The Figure for the House",
+      "body": "You asked the Tallow Combine a question once, as a joke. The answer has arrived in a bound volume. It prices the worlds of {self.house} by the acre, the ships by weight, the name at a sum that is either an insult or a compliment, and the household one by one. Your steward has turned to their own page and is reading it with some attention. “They have me at more than you pay me,” the steward says. On the last page is a total, and under it, in ink, a line from the Chair of the Combine. “Not an offer. But you did ask, and we thought you would like to know who else has.”",
+      "choices": {
+        "ask_who": "Pay the Combine to say who else has been asking.",
+        "raise_the_steward": "Raise the steward's pay to the printed figure.",
+        "borrow_on_it": "Take the book to the exchange and borrow on it."
+      }
+    },
+    {
+      "id": "three_letters_from_orrin",
+      "title": "Three Letters from Orrin",
+      "body": "Three letters have come from Orrin on the same boat, from three heirs who have been at war for forty years. The eldest daughter, on Halse, reminds you of a grain ship your grandfather's house was late with. The second son, on Kesterel, encloses a price list. The third, on Dunmarrow, whom nobody has seen for eleven years, has signed a blank sheet, promptly. “Each asks to be recognised as the only one,” your secretary says. “They shared the postage.” The boat goes back tomorrow, and the captain has asked if there will be one answer or three.",
+      "choices": {
+        "the_eldest": "Write to the eldest on Halse, and send the grain that was owed.",
+        "the_second_son": "Write to the second son on Kesterel, and place an order.",
+        "the_same_to_all": "Send all three the same letter, word for word."
+      }
+    },
+    {
+      "id": "a_wedding_on_the_bridge",
+      "title": "A Wedding on the Bridge",
+      "body": "In the royal city of Orrin there is one bridge between the three quarters, and it is where people marry. The eldest heir writes that her grandson means to marry her brother's granddaughter there in the spring, and that nobody has yet been shot over it. She wants a witness from outside who has been a friend to her side and is not feared by the other. “You sent the grain,” she writes. “My people ate it. So, I am told, did some of his; the sacks went over the wall.” It is a long way to go to stand on a bridge, and forty years of people will be watching from both ends.",
+      "choices": {
+        "go_and_stand": "Fit out a ship, go, and stand in the middle of the bridge.",
+        "send_a_gift": "Send a gift for the couple, and a fair excuse.",
+        "not_our_quarrel": "Decline. A witness at Orrin has taken a side for life."
+      }
+    },
+    {
+      "id": "they_have_compared_letters",
+      "title": "They Have Compared Letters",
+      "body": "For the first time in forty years the three heirs of Orrin have signed the same piece of paper. It is a complaint about you. It seems that a clerk on the bridge read your three letters aloud, one after another, and that the laughing was heard in every quarter of the city. “They had to meet to write it,” says your envoy, who is trying to keep a straight face. “In one room. For six hours. The Marshal of the Truce says they broke for supper and nobody left.” The paper demands an apology, to all three of them together, by name and in order. It does not say in what order.",
+      "choices": {
+        "apologise_in_a_circle": "Apologise, with the three names written in a circle.",
+        "offend_them_again": "Write something worse. It seems to be doing them good.",
+        "let_it_lie": "File it. They will find something else to agree on."
+      }
+    },
+    {
+      "id": "a_ship_with_an_old_name",
+      "title": "A Ship with an Old Name",
+      "body": "A Selkath ship is in your harbour with a cracked keel, and your harbourmaster has a difficulty. The papers say the Patient Anna, built four years ago. The wreck register says the Patient Anna went down with all hands before you were born. “We don't throw a name away,” says her captain, who is about seventy and has not taken their hat off. “She's the ninth.” The harbourmaster would like her impounded until it is cleared up. The captain would like to be gone by the tide, and has unrolled a chart on the table to hold the corners of the conversation down. It has a lane on it that yours do not.",
+      "choices": {
+        "buy_the_chart": "Buy the chart, and let the name go through.",
+        "mend_the_keel": "Have the keel mended at the house's cost, and ask nothing.",
+        "impound_her": "Impound her until the papers are put right."
+      }
+    },
+    {
+      "id": "where_the_lane_goes",
+      "title": "Where the Lane Goes",
+      "body": "The captain you sent down the lane on the Selkath chart is back, and has shut the door before speaking. “It goes to a harbour,” the captain says. “Nobody in it. Forty berths cut in the ice, lamps in the windows, all lit. There was bread on a table.” They put a tin mug on your desk, with a ship's name scratched in it, and under that an older name, and under that another. “Every hull they ever lost is painted on the wall. I think it is where they mean to go, if they ever have to. We were not supposed to see it.” The log of the voyage is still in the captain's coat.",
+      "choices": {
+        "burn_the_log": "Burn the log and the chart, and send the mug back.",
+        "keep_it_close": "Lock the log away. It may be worth something one day.",
+        "sell_it": "Sell what you know to the Exchange, by the end of the week."
+      }
+    },
+    {
+      "id": "a_place_on_the_rock",
+      "title": "A Place on the Rock",
+      "body": "The Moot of the Selkath is sitting, and there is a place kept for you. This is not a manner of speaking: the letter gives its width, which is two feet, on a rock that holds four hundred if nobody turns round. “You mended the Anna and did not ask what she carried,” writes the Voice of the Moot. “So you may ask us for something. One thing, aloud, with everybody listening. It is how we find out about people.” Below, in another hand, somebody has added that it is cold and there is no roof. The Moot will be over when the ships sail, in nine days.",
+      "choices": {
+        "ask_for_fuel": "Ask for fuel for your fleet, at the families' own price.",
+        "ask_for_the_news": "Ask for the news, and stay to hear all of it.",
+        "ask_for_nothing": "Ask for nothing, and send the Anna's captain a warm hat."
+      }
+    }
+  ]
+}

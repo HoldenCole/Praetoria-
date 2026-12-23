@@ -11,6 +11,8 @@
   sound off and on.
 
 ### Changed
+- **The five far neighbours have stories** (docs/BEYOND.md, "The far neighbours"). Fifteen linked cards for the Regency, the Directorate, the
+  Combine, the Succession and the Moot: what you answer decides which card follows, and moves what that nation thinks of the Reach.
 - **Learn to play is a story now** (docs/TUTORIAL.md). Five years in place of three, with one affair through them: two haulers gone, raiders
   in your lanes, a box of payments, and a hand on the list that you know. What you answer is remembered, the steward speaks to how you did
   each thing, and the closing card tells your five years back. It also teaches the Great Road and its gates, the council, voting down a

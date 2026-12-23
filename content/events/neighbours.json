@@ -1,0 +1,1454 @@
+{
+  "//": "THE FIVE FAR NEIGHBOURS (docs/BEYOND.md, \"The far neighbours\"): the Regency, the Directorate, the Combine, the Succession and the Moot, each with a first card and two that follow from how it was answered, two years on or later. A card comes only while its nation is quiet (the NationSystem's nation_quiet flag: standing, at peace and nobody's client).",
+  "events": [
+    {
+      "id": "a_question_from_ashmere",
+      "scene": "dispatch",
+      "tier": "situation",
+      "weight": 5,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "nation_quiet:veyran",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 3
+        }
+      ],
+      "choices": [
+        {
+          "id": "send_the_book",
+          "effects": [
+            {
+              "type": "adjustNation",
+              "nation": "veyran",
+              "delta": 12
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "veyran_book_sent",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent the archive on Ashmere a harbour book nine reigns old, with one line in it that the Regents of Veyra had been looking for. No thanks came back for a long time."
+            }
+          ]
+        },
+        {
+          "id": "send_a_copy",
+          "effects": [
+            {
+              "type": "adjustNation",
+              "nation": "veyran",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "veyran_copy_sent",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{self.name} had an old harbour book copied for the archive on Ashmere. The copy was one line shorter than the book, and {self.house} kept the book."
+            }
+          ]
+        },
+        {
+          "id": "no_such_book",
+          "effects": [
+            {
+              "type": "adjustNation",
+              "nation": "veyran",
+              "delta": -6
+            },
+            {
+              "type": "log",
+              "text": "The archive on Ashmere asked {self.house} for an old harbour book. {self.name} answered that there was no such thing."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_lamps_at_veyra",
+      "scene": "audience",
+      "tier": "situation",
+      "weight": 14,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "nation_quiet:veyran",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "a_question_from_ashmere",
+          "value": true,
+          "years": 2
+        },
+        {
+          "type": "worldFlag",
+          "flag": "veyran_book_sent",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "take_the_draft",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 7
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "adjustNation",
+              "nation": "veyran",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "The Lord Regent of Veyra asked {self.name} not to look for the heirs of an empty throne, and sent seven hundred credits with the asking. {self.first} did not look."
+            }
+          ]
+        },
+        {
+          "id": "send_it_back",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustNation",
+              "nation": "veyran",
+              "delta": 12
+            },
+            {
+              "type": "log",
+              "text": "The Lord Regent of Veyra asked {self.name} not to look for the heirs of an empty throne. {self.first} gave {self.his} word and sent back the money that came with the asking."
+            }
+          ]
+        },
+        {
+          "id": "look",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 2
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustNation",
+              "nation": "veyran",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "{self.name} had questions asked in the rope shops of the old harbours, about a passenger and a child nine reigns ago. The Regency heard of it before any answer came."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "one_line_short",
+      "scene": "intrigue",
+      "tier": "situation",
+      "weight": 14,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "nation_quiet:veyran",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "a_question_from_ashmere",
+          "value": true,
+          "years": 2
+        },
+        {
+          "type": "worldFlag",
+          "flag": "veyran_copy_sent",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "give_it_up",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustNation",
+              "nation": "veyran",
+              "delta": 8
+            },
+            {
+              "type": "log",
+              "text": "A clerk from Ashmere came eleven weeks to ask {self.name} about some salt fish. They went home with the book they had come for."
+            }
+          ]
+        },
+        {
+          "id": "name_a_price",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 6
+            },
+            {
+              "type": "adjustNation",
+              "nation": "veyran",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sold a harbour book to the archive on Ashmere for six hundred credits. The clerk counted it out in silence, and asked for a receipt."
+            }
+          ]
+        },
+        {
+          "id": "a_copyists_mistake",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustNation",
+              "nation": "veyran",
+              "delta": -12
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told a clerk of Ashmere that a line had been missed in the copying. The clerk wrote that down, and the hour, and left."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_file_from_karsk",
+      "scene": "intrigue",
+      "tier": "situation",
+      "weight": 5,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "nation_quiet:karsk",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 3
+        }
+      ],
+      "choices": [
+        {
+          "id": "give_a_name",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustNation",
+              "nation": "karsk",
+              "delta": 8
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "karsk_name_given",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "An officer of the Karsk Directorate brought {self.name} a file on {self.himself}, and asked for a name in return. {self.first} gave one."
+            }
+          ]
+        },
+        {
+          "id": "read_and_return",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustNation",
+              "nation": "karsk",
+              "delta": 2
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "karsk_file_returned",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "An officer of the Karsk Directorate brought {self.name} a file on {self.himself}. {self.first} read it standing, gave it back, and said that two of the dates were wrong."
+            }
+          ]
+        },
+        {
+          "id": "burn_it",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustNation",
+              "nation": "karsk",
+              "delta": -8
+            },
+            {
+              "type": "log",
+              "text": "{self.name} burned the file the Karsk Directorate had brought {self.him}. The officer waited for it to finish, and picked up their chair."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_officer_who_was_not_replaced",
+      "scene": "bridge",
+      "tier": "situation",
+      "weight": 14,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "nation_quiet:karsk",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "the_file_from_karsk",
+          "value": true,
+          "years": 2
+        },
+        {
+          "type": "worldFlag",
+          "flag": "karsk_name_given",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "tell_the_admiral",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told {self.his} admiral who had given a name to Karsk. The admiral thanked {self.him} for saying it, and the wardroom was told something shorter."
+            }
+          ]
+        },
+        {
+          "id": "see_the_mother",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 3
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "An officer of {self.house} went over to the Karsk Directorate. {self.name} had the officer's mother looked after, and did not say why."
+            }
+          ]
+        },
+        {
+          "id": "ask_for_more",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "adjustNation",
+              "nation": "karsk",
+              "delta": -6
+            },
+            {
+              "type": "log",
+              "text": "{self.name} asked the Karsk Directorate for a name of theirs, as they had been given one of {self.hers}. It came by return, neatly typed."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_orchestra_from_zarin",
+      "scene": "feast",
+      "tier": "situation",
+      "weight": 14,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "nation_quiet:karsk",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "the_file_from_karsk",
+          "value": true,
+          "years": 2
+        },
+        {
+          "type": "worldFlag",
+          "flag": "karsk_file_returned",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "lose_a_player",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustNation",
+              "nation": "karsk",
+              "delta": -15
+            },
+            {
+              "type": "log",
+              "text": "The orchestra of Zarin played in the hall of {self.house} and sailed one cellist short. {self.name} said that the acoustics had been excellent."
+            }
+          ]
+        },
+        {
+          "id": "ask_openly",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "influence",
+              "op": "gte",
+              "value": 1
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": -1
+            },
+            {
+              "type": "adjustNation",
+              "nation": "karsk",
+              "delta": 3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} asked two officers of Karsk for the loan of a cellist, before three hundred guests. It is hard to refuse a thing like that. They lent the cellist for a year."
+            }
+          ]
+        },
+        {
+          "id": "applaud",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustNation",
+              "nation": "karsk",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "The orchestra of Zarin played for {self.house}. Forty-one came, and forty-one sailed."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_share_in_a_state",
+      "scene": "market",
+      "tier": "situation",
+      "weight": 5,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "nation_quiet:tallow",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 3
+        }
+      ],
+      "choices": [
+        {
+          "id": "buy_a_lot",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 5
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -5
+            },
+            {
+              "type": "adjustNation",
+              "nation": "tallow",
+              "delta": 10
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "tallow_lot_bought",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{self.name} bought a lot in the Tallow Combine for five hundred credits, and was, on paper, one of its citizens."
+            }
+          ]
+        },
+        {
+          "id": "ask_what_we_cost",
+          "effects": [
+            {
+              "type": "adjustNation",
+              "nation": "tallow",
+              "delta": 4
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "tallow_asked_price",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{self.name} asked an agent of the Tallow Combine what {self.house} would cost. The agent did not laugh, and wrote the question down."
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "effects": [
+            {
+              "type": "adjustNation",
+              "nation": "tallow",
+              "delta": -2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "An agent of the Tallow Combine offered {self.name} a share in a state. {self.first} said that {self.he} had a country already."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_vote_on_coldpour",
+      "scene": "unrest",
+      "tier": "situation",
+      "weight": 14,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "nation_quiet:tallow",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "a_share_in_a_state",
+          "value": true,
+          "years": 2
+        },
+        {
+          "type": "worldFlag",
+          "flag": "tallow_lot_bought",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "vote_to_close",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 9
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustNation",
+              "nation": "tallow",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} voted {self.his} lot in the Tallow Combine to close the works at Coldpour. The price rose, and nine hundred credits came to {self.house}."
+            }
+          ]
+        },
+        {
+          "id": "vote_to_keep",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "adjustNation",
+              "nation": "tallow",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "The works at Coldpour stayed open by eleven votes, one of them {self.name}'s. A lump of cold slag with a ribbon on it came to {self.house} in the spring."
+            }
+          ]
+        },
+        {
+          "id": "sell_the_lot",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 7
+            },
+            {
+              "type": "adjustNation",
+              "nation": "tallow",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sold {self.his} lot in the Tallow Combine on the morning of the vote, for seven hundred credits, to a buyer who did not say which way they meant to use it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_figure_for_the_house",
+      "scene": "dispatch",
+      "tier": "situation",
+      "weight": 14,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "nation_quiet:tallow",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "a_share_in_a_state",
+          "value": true,
+          "years": 2
+        },
+        {
+          "type": "worldFlag",
+          "flag": "tallow_asked_price",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "ask_who",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 3
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "adjustNation",
+              "nation": "tallow",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "The Tallow Combine sent {self.name} a price for {self.house}, with a note that others had asked. {self.first} paid to learn who."
+            }
+          ]
+        },
+        {
+          "id": "raise_the_steward",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 2
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} learned from a foreign book what {self.his} steward was worth, and paid it."
+            }
+          ]
+        },
+        {
+          "id": "borrow_on_it",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 6
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} showed the exchange a foreign valuation of {self.house}, and came away with six hundred credits. It was talked about."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "three_letters_from_orrin",
+      "scene": "dispatch",
+      "tier": "situation",
+      "weight": 5,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "nation_quiet:orrin",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 3
+        }
+      ],
+      "choices": [
+        {
+          "id": "the_eldest",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 3
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "adjustNation",
+              "nation": "orrin",
+              "delta": 8
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "orrin_eldest",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{self.name} wrote to the eldest heir of Orrin as the only heir of Orrin, and sent a shipload of grain that had been owed for two generations."
+            }
+          ]
+        },
+        {
+          "id": "the_second_son",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 2
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "adjustResource",
+              "resource": "materials",
+              "delta": 6
+            },
+            {
+              "type": "adjustNation",
+              "nation": "orrin",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} recognised the second heir of Orrin by ordering from his foundries. The plate was good, and the invoice was addressed to a friend of the crown."
+            }
+          ]
+        },
+        {
+          "id": "the_same_to_all",
+          "effects": [
+            {
+              "type": "adjustNation",
+              "nation": "orrin",
+              "delta": -3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "orrin_same_letter",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "Three heirs of Orrin each asked {self.name} to call them the only one. {self.first} did, three times, in the same words."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_wedding_on_the_bridge",
+      "scene": "family",
+      "tier": "situation",
+      "weight": 14,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "nation_quiet:orrin",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "three_letters_from_orrin",
+          "value": true,
+          "years": 2
+        },
+        {
+          "type": "worldFlag",
+          "flag": "orrin_eldest",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "go_and_stand",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 3
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustNation",
+              "nation": "orrin",
+              "delta": 15
+            },
+            {
+              "type": "log",
+              "text": "{self.name} stood in the middle of the bridge at Orrin while two children of a forty years' war were married on it. Both sides cheered, though not at the same time."
+            }
+          ]
+        },
+        {
+          "id": "send_a_gift",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 2
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "adjustNation",
+              "nation": "orrin",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent a gift to a wedding on the bridge at Orrin, and stayed at home."
+            }
+          ]
+        },
+        {
+          "id": "not_our_quarrel",
+          "effects": [
+            {
+              "type": "adjustNation",
+              "nation": "orrin",
+              "delta": -6
+            },
+            {
+              "type": "log",
+              "text": "{self.name} would not be a witness at Orrin. The wedding went ahead with one from Thessar."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "they_have_compared_letters",
+      "scene": "court",
+      "tier": "situation",
+      "weight": 14,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "nation_quiet:orrin",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "three_letters_from_orrin",
+          "value": true,
+          "years": 2
+        },
+        {
+          "type": "worldFlag",
+          "flag": "orrin_same_letter",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "apologise_in_a_circle",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustNation",
+              "nation": "orrin",
+              "delta": 14
+            },
+            {
+              "type": "log",
+              "text": "{self.name} apologised to the three heirs of Orrin with their names written in a circle, so that none came first. The heirs met again to discuss it, and then again."
+            }
+          ]
+        },
+        {
+          "id": "offend_them_again",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "influence",
+              "op": "gte",
+              "value": 1
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": -1
+            },
+            {
+              "type": "adjustNation",
+              "nation": "orrin",
+              "delta": 8
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} insulted the three heirs of Orrin a second time, on purpose. They have met every month since to agree on an answer."
+            }
+          ]
+        },
+        {
+          "id": "let_it_lie",
+          "effects": [
+            {
+              "type": "adjustNation",
+              "nation": "orrin",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "The three heirs of Orrin signed a complaint against {self.name}, the first thing they had signed together. {self.house} filed it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_ship_with_an_old_name",
+      "scene": "shipyard",
+      "tier": "situation",
+      "weight": 5,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "nation_quiet:selkath",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 3
+        }
+      ],
+      "choices": [
+        {
+          "id": "buy_the_chart",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 4
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -4
+            },
+            {
+              "type": "adjustNation",
+              "nation": "selkath",
+              "delta": 5
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "selkath_chart",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{self.name} let a Selkath ship with a dead ship's name go out on the tide, and paid four hundred credits for a chart with one lane too many on it."
+            }
+          ]
+        },
+        {
+          "id": "mend_the_keel",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "materials",
+              "op": "gte",
+              "value": 3
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "materials",
+              "delta": -3
+            },
+            {
+              "type": "adjustNation",
+              "nation": "selkath",
+              "delta": 12
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "selkath_mended",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{self.name} had a Selkath keel mended in the yards of {self.house}, and asked for nothing. The captain took their hat off."
+            }
+          ]
+        },
+        {
+          "id": "impound_her",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 2
+            },
+            {
+              "type": "adjustNation",
+              "nation": "selkath",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "The harbour of {self.house} held a Selkath ship for eleven weeks over her name. The fees came to two hundred credits."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "where_the_lane_goes",
+      "scene": "world",
+      "tier": "situation",
+      "weight": 14,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "nation_quiet:selkath",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "a_ship_with_an_old_name",
+          "value": true,
+          "years": 2
+        },
+        {
+          "type": "worldFlag",
+          "flag": "selkath_chart",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "burn_the_log",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustNation",
+              "nation": "selkath",
+              "delta": 15
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent a tin mug back to the Selkath Moot without a letter. The Moot understood, and one voyage is missing from the books of {self.house}."
+            }
+          ]
+        },
+        {
+          "id": "keep_it_close",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} learned where a certain lane goes, and locked the log of it in the strongroom of {self.house}."
+            }
+          ]
+        },
+        {
+          "id": "sell_it",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 10
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "adjustNation",
+              "nation": "selkath",
+              "delta": -30
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sold the exchanges a lane the Selkath had never admitted to. It fetched a thousand credits. The lamps at the end of it had been put out by the time anybody got there."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_place_on_the_rock",
+      "scene": "audience",
+      "tier": "situation",
+      "weight": 14,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "nation_quiet:selkath",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "a_ship_with_an_old_name",
+          "value": true,
+          "years": 2
+        },
+        {
+          "type": "worldFlag",
+          "flag": "selkath_mended",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "ask_for_fuel",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "helium3",
+              "delta": 5
+            },
+            {
+              "type": "adjustNation",
+              "nation": "selkath",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} stood on the rock at Selkath and asked for fuel. The Moot gave it, and seemed a little disappointed."
+            }
+          ]
+        },
+        {
+          "id": "ask_for_the_news",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 2
+            },
+            {
+              "type": "adjustNation",
+              "nation": "selkath",
+              "delta": 10
+            },
+            {
+              "type": "log",
+              "text": "{self.name} stood on the rock at Selkath and asked for the news. It took six days. {self.first} came home hoarse, and better informed than the Senate."
+            }
+          ]
+        },
+        {
+          "id": "ask_for_nothing",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustNation",
+              "nation": "selkath",
+              "delta": 14
+            },
+            {
+              "type": "log",
+              "text": "{self.name} asked the Selkath Moot for nothing at all. They have been arguing about what {self.he} meant by it ever since."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

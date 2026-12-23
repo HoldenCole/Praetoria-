@@ -66,6 +66,8 @@ public static class FigureWords
             case "lawlessness": return "lawlessness";
             case "goodwill": case "unrest": case "corruption": return head;   // the realm's slow counters (the card audit of 2026-12-17)
             case "regard": case "regard_of": return "regard";
+            case "nation":   // "+12 with the Veyran Regency": whose regard it is, as an estate's chip says it
+            { int at = it.Words.IndexOf(" thinks ", StringComparison.Ordinal); string who = at > 0 ? it.Words[..at] : "them"; return "with " + (who.StartsWith("The ", StringComparison.Ordinal) ? "the " + who[4..] : who); }
             case "warmth": return "warmth";
             case "venture": return "a year";
             case "front": return tail == "power" ? "power in battle" : tail == "risk" ? "risk of dying in battle" : "";

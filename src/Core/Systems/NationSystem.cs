@@ -229,6 +229,8 @@ public sealed partial class NationSystem
         ClearMarks(w);
     }
 
+    /// <summary>"nation_quiet:id", standing while a nation is at peace, unbeaten and has a world left (docs/BEYOND.md, "The far neighbours").</summary>
+    public const string QuietFlag = "nation_quiet:";
     public void Tick(World w)
     {
         var endedBefore = w.BeyondWars.Where(r => r.Ended > 0).ToHashSet();   // a war beyond that ends in this tick ends as the year turns (D-12)
@@ -263,6 +265,9 @@ public sealed partial class NationSystem
         if (AtWar(w) is { } war) { w.WorldFlags.Add("foreign_war"); w.WorldFlags.Add("foreign_war:" + war.Id); }
         if (mine != null && Expeditions(w).Any(f => f.OwnerId == mine)) w.WorldFlags.Add("expedition_away");
         if (w.Nations.Any(n => n.Subdued(w.Turn))) w.WorldFlags.Add("nation_tributary");
+        // each nation that stands on the map at peace and is nobody's client: the far neighbours' own cards come only from such a one
+        foreach (var f in w.WorldFlags.Where(f => f.StartsWith(QuietFlag, StringComparison.Ordinal)).ToList()) w.WorldFlags.Remove(f);
+        foreach (var n in w.Nations) if (n.OnMap && !n.Fallen && !n.AtWar && !n.Subdued(w.Turn) && n.PaidUntil <= w.Turn && w.HoldingsOf(n.HouseId).Any()) w.WorldFlags.Add(QuietFlag + n.Id);
         FleetSystem.RefreshWarFlags(w);   // a nation that struck, a war one house fights on against the Senate's peace: the house's enemies may have changed
         foreach (var r in w.BeyondWars.Where(r => r.Ended == w.Turn && !endedBefore.Contains(r))) r.EndedAtTurn = true;
     }

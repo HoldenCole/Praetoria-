@@ -44,7 +44,7 @@ public static class Changes
         internal readonly Dictionary<string, int> Allegiance = new(StringComparer.Ordinal), Learning = new(StringComparer.Ordinal);
         /// <summary>The realm's goodwill, unrest and corruption, and the house's score in each of its wars ("houseA|houseB"): what a report's
         /// answer moves and its chip shows (the playthrough of 2026-12-18: "+2 goodwill −1 unrest" on the choice, only "+100 credits" after).</summary>
-        internal readonly Dictionary<string, int> Realm = new(StringComparer.Ordinal), Scores = new(StringComparer.Ordinal);
+        internal readonly Dictionary<string, int> Nations = new(StringComparer.Ordinal), Realm = new(StringComparer.Ordinal), Scores = new(StringComparer.Ordinal);
         /// <summary>Where the chronicle stood, so what it wrote since can be read (<see cref="Written"/>).</summary>
         public int History { get; internal set; }
         /// <summary>The marks the rules read at the year's turn (the world's flags and counters, the flags on people), as a signature:
@@ -82,6 +82,7 @@ public static class Changes
         foreach (var f in w.Fleets.Values) if (f.OwnerId == house.Id) p.Loyalty[f.Id] = f.Loyalty;
         foreach (var (id, rs) in w.Regions) { p.Lawless[id] = rs.Lawlessness; p.Allegiance[id] = rs.Allegiance; }
         foreach (var k in ChoiceStakes.RealmKeys) p.Realm[k] = w.Counter(k);
+        foreach (var n in w.Nations) p.Nations[n.Id] = n.Disposition;
         foreach (var war in w.Wars) if (war.Involves(house.Id)) p.Scores[ScoreKey(war)] = war.Score(house.Id);
         return p;
     }
@@ -205,6 +206,9 @@ public static class Changes
         // the realm's goodwill, unrest and corruption, said as the choice's chip said them
         foreach (var k in ChoiceStakes.RealmKeys)
             if (ChoiceStakes.RealmItem(k, b.Realm.GetValueOrDefault(k), w.Counter(k) - b.Realm.GetValueOrDefault(k)) is { } realm) items.Add(realm);
+        // and what each nation beyond thinks of the Reach
+        foreach (var n in w.Nations.OrderBy(n => n.Id, StringComparer.Ordinal))
+            if (b.Nations.TryGetValue(n.Id, out var thought) && thought != n.Disposition) items.Add(ChoiceStakes.NationMoved(content, n.Id, thought, n.Disposition));
         // the house's score in each war it was in before and is still in
         foreach (var war in w.Wars.Where(x => x.Involves(house.Id)).OrderBy(ScoreKey, StringComparer.Ordinal))
         {

@@ -33,6 +33,23 @@ They play by the rules the first five do. A march may face two nations. Measured
 from The Old Lion, before and after: wars voted by the Senate 10 and 16, raids landed 22 and 19, nations fallen none in either;
 worlds changing hands 12 to 15 a game in both, over three starts. A game of forty years takes the same time to run.
 
+## The far neighbours
+
+The five nations of 2026-12-23 have stories of their own (`content/events/neighbours.json`, fifteen cards). Each opens once with a
+card that asks something of the house, and two of its answers have a card that follows, two years on or later.
+
+| Nation | It opens with | What follows |
+|---|---|---|
+| The Veyran Regency | an old harbour book, and a passenger nobody named | the Lord Regent's own letter · a clerk who has done the sum |
+| The Karsk Directorate | a file on you, for a name of yours | an empty cabin · an orchestra with grey coats in the front row |
+| The Tallow Combine | a share in a state | the vote on Coldpour · what your house would cost |
+| The Orrin Succession | three letters from three heirs | a wedding on the bridge · the first paper all three have signed |
+| The Selkath Moot | a ship with a dead ship's name | where the lane goes · two feet of a rock |
+
+A card comes only while its nation is quiet: on the map, at peace, unbeaten and holding a world (the `nation_quiet:<id>` flag, set each
+year by `NationSystem.Tick`). Answers move what the nation thinks of the Reach by the `adjustNation` effect, shown on the answer and in
+what came of it ("+12 with the Veyran Regency"). Regard matters as it always has: ports close at −30.
+
 ## What was true before stage 0
 
 Five nations are defined: the Ardent Concord, the Free Cities of Thessar, the Vashti Khanates, the Outer Compact and
