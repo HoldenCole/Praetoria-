@@ -18,6 +18,8 @@
   hundred dead, the clerk who kept the book, two letters, a yard that will not build to an unsigned order, and a name for the new hull.
 - **Two more starts tell a story of their own**: the New Man finds another name under the paint on his door, and the Risen Officer learns that there was
   a third hull at Drydock Nine. Seven scenes each, with three ways through every one and two endings.
+- **Reports are read whole on a small screen**: at 1366 by 768 a report with five answers showed four lines of its story; it now shows it all, and the answers stand on one line each where they can.
+- **Open lists stay on the screen**: the council's Appoint list opens upward near the foot of its window, and its lines no longer print over each other.
 - **The year in brief leads with people**: deaths, marriages, war and the Senate first, and the treasury's books last.
 - **The starts' stories remember**: later scenes speak of what you answered in earlier ones.
 - **The year's accounts name every sale**: a venture sold or bought as the year turns, a company wound up and what creditors left over were paid

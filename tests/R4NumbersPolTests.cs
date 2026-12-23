@@ -287,7 +287,7 @@ public class R4NumbersPolTests
         Assert.Equal("manpower", Resource.Label(Resource.Manpower, 1));
         // a report's own handle for somebody hides the part, not who they are: "your wife", "Empress" (the Empress selling plunder was "House Aurelian")
         string ew = Razor("EventWindow");
-        Assert.Contains("if (Unsaid.Contains(role)) return Plain(w, who);", ew);
+        Assert.Contains("if (Unsaid.Contains(role) || Named(role, who)) return Plain(w, who);", ew);
         Assert.Contains("if (Kinship.Of(w, me, who) is { Length: > 0 } tie) return tie;", ew);
         Assert.Contains("ImperialCourt.Monarch(w)?.Id == who.Id) return Pronoun.Monarch(who);", ew);
     }

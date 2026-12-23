@@ -35,7 +35,7 @@
     string titleSize = b.Title.Length <= 14 ? "t1" : b.Title.Length <= 20 ? "t2" : b.Title.Length <= 28 ? "t3" : "t4";
 }
 <div class="ev-veil" @onclick="OnClose">
-    <section class="ui-win event ev-win @b.Tier.ToLowerInvariant() @(lead.ch == null ? "solo" : "") @(b.Resolved ? "answered" : "") @(b.Waiting ? "waiting" : "")" role="dialog" aria-modal="true" aria-label="@b.Title" @onclick:stopPropagation="true" data-question="@(b.Item.Question?.Key)">
+    <section class="ui-win event ev-win @b.Tier.ToLowerInvariant() @(!b.Resolved && b.Choices.Count > 3 ? "many" : "") @(lead.ch == null ? "solo" : "") @(b.Resolved ? "answered" : "") @(b.Waiting ? "waiting" : "")" role="dialog" aria-modal="true" aria-label="@b.Title" @onclick:stopPropagation="true" data-question="@(b.Item.Question?.Key)">
         <div class="ui-win-body ev-body">
             <div class="ev-art"><i style="background-image:url('img/scenes/@(scene).webp')"></i></div>
             @if (lead.ch is { } o)

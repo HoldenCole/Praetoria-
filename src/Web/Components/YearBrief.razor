@@ -32,7 +32,7 @@
                     @* every good the house holds or the year moved, beyond the plinth's four (E-07): rare earths, exotics, isotopes, clout *@
                     @foreach (var s in YearInBrief.Stores(w).Where(s => !YearInBrief.OnPlinth.Contains(s.Resource)))
                     {
-                        <span data-brief-good="@s.Resource" title="@(s.Move is { } mv ? $"{Cap(s.Label)}: {mv.Before} when the year opened, {mv.After} now ({mv.Change})" : $"{Cap(s.Label)}: {s.Now}, unchanged over the year")"><Icon Name="@ResourceIcon(s.Resource)" Tone="steel" Size="16" /><b>@s.Now</b> @s.Named@if (s.Move is { } m2) { <i class="@(m2.Up ? "ui-up" : "ui-down")"> @m2.Change</i> }</span>
+                        <span data-brief-good="@s.Resource" title="@(s.Move is { } mv ? $"{Cap(s.Label)}: {mv.Before} when the year opened, {mv.After} now ({mv.Change})" : $"{Cap(s.Label)}: {s.Now}, unchanged over the year")"><Icon Name="@ResourceIcon(s.Resource)" Tone="steel" Size="16" /><b>@s.Now</b> @s.Named@if (s.Move is { } m2) { <i class="yb-move @(m2.Up ? "ui-up" : "ui-down")">@m2.Change</i> }</span>
                     }
                 </Facts>
             </WindowHeader>

@@ -192,3 +192,15 @@
 /* ---- the picked fleet's bar is never narrower than its words and its Send button: with a panel and the coach open it lies over the lists ---- */
 .gs-shell.game .galaxy .order-bar { width: max(25rem, min(40rem, calc(100vw - var(--free-l) - var(--free-r) - 2.6rem))); z-index: 60; }
 :root:not(.coach-tight):not(.coach-squeeze) .gs-shell.game.on-map:has(.aim-plate.coach:not(.folded)) .galaxy .order-bar { left: min(calc(var(--free-l) + var(--coach-w) + 1.6rem), calc(100vw - 26rem)); width: max(25rem, min(40rem, calc(100vw - var(--free-l) - var(--free-r) - var(--coach-w) - 2.8rem))); }
+/* four answers or five on a low screen: the words come first, so the picture, the head and the answers give up the room (the price trend, 2026-12-23:
+   "The Hand on the List" cut its text just before the brother's name; at 1366 by 768 five answers left the story four lines) */
+:where(.ui-h860) .ev-win .ev-head { padding-top: 1.1rem; padding-bottom: .6rem; }
+:where(.ui-h860) .ev-win.many { --artw: 17rem; }
+:where(.ui-h860) .ev-win.many .ev-cast.l { left: .8rem; } :where(.ui-h860) .ev-win.many .ev-cast.r { display: none; }
+:where(.ui-h860) .ev-win.many.solo .ev-cast.r { display: block; left: .8rem; }
+:where(.ui-h860) .ev-win.many .ev-prose { font-size: 1.1rem; line-height: 1.38; } :where(.ui-h860) .ev-win.many .ev-quote { margin-top: .5333rem; padding-top: .4rem; padding-bottom: .4rem; } :where(.ui-h860) .ev-win.many .ev-mid { padding-bottom: .4rem; }
+:where(.ui-h860) .ev-win.many .ev-choices.win-choices { gap: .2667rem; padding-top: .3333rem; }
+:where(.ui-h860) .ev-win.many .ev-ch.choice { min-height: 2.8rem; padding-top: .2667rem; padding-bottom: .2667rem; } :where(.ui-h860) .ev-win.many .ev-ch .n { height: calc(100% + .5333rem); margin: -.2667rem 0; }
+:where(.ui-h860) .ev-win.many .ev-ch .label { font-size: 1.1rem; line-height: 1.18; } :where(.ui-h860) .ev-win.many .ev-ch .fx { max-width: 27rem; gap: .2667rem; } :where(.ui-h860) .ev-win.many .fx.ev-fx .chip { height: 1.7333rem; }
+:where(.ui-h860) .ev-win .ev-aside { padding: .5333rem 1rem .8rem; }
+.yb .yb-move { margin-left: .3em; }
