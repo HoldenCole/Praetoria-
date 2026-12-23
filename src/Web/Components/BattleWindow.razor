@@ -114,7 +114,7 @@
         <Foot>
             <Check Class="bt-sums-all" Label="Show the sums" Value="@_sums" Tip="Open the working under every round: the dice, each side's fire and the damage it did. Remembered." OnChange="SetSums" />
             @if (live != null) { <button class="btn" data-battle-leave="1" title="@(Cap(Questions.LeaveTo(w, us)) + (Questions.Led(w, us) ? " fights" : " fight") + " the rounds that are left, at once")" @onclick="Leave">Leave it to @Questions.LeaveTo(w, us)</button> }
-            <button class="btn primary" data-battle-close="1" title="@(live != null ? Later(b, mine) : "")" @onclick="Close">@(live != null ? "Fight on later" : "Close")</button>
+            <button class="btn @(live != null ? "" : "primary")" data-battle-close="1" title="@(live != null ? Later(b, mine) : "")" @onclick="Close">@(live != null ? "Fight on later" : "Close")</button>
         </Foot>
     </Box>
 }

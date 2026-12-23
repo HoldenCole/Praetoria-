@@ -1,0 +1,173 @@
+[
+ {
+  "what": "A battle that nearly fills the screen, with ships that show their damage",
+  "kind": "feature",
+  "adds": {
+   "war": 5,
+   "strategy": 3
+  },
+  "state": "Built, not out yet"
+ },
+ {
+  "what": "Rivals that fight back: they gather fleets, relieve sieges, call allies and rebuild",
+  "kind": "feature",
+  "adds": {
+   "strategy": 5,
+   "war": 3
+  },
+  "state": "To do"
+ },
+ {
+  "what": "A written plot for every start, 8 to 12 linked scenes with endings set by your choices",
+  "kind": "feature",
+  "adds": {
+   "story": 5
+  },
+  "state": "Next: campaigns"
+ },
+ {
+  "what": "Different opening events in every saga",
+  "kind": "feature",
+  "adds": {
+   "strategy": 3.5
+  },
+  "state": "To do"
+ },
+ {
+  "what": "Positions, reserves, targets and ground that matter in battle",
+  "kind": "feature",
+  "adds": {
+   "war": 3.5
+  },
+  "state": "To do"
+ },
+ {
+  "what": "Courtship and marriage as written scenes",
+  "kind": "feature",
+  "adds": {
+   "story": 3.5
+  },
+  "state": "To do"
+ },
+ {
+  "what": "People answer back after a choice, and quote it later",
+  "kind": "feature",
+  "adds": {
+   "story": 2.5
+  },
+  "state": "To do"
+ },
+ {
+  "what": "Bigger wars early: a start already at war, with allies and several fronts",
+  "kind": "feature",
+  "adds": {
+   "war": 2.5
+  },
+  "state": "Next: campaigns"
+ },
+ {
+  "what": "A pay-off when an aim is met, then a choice of harder aims",
+  "kind": "feature",
+  "adds": {
+   "strategy": 2.5
+  },
+  "state": "To do"
+ },
+ {
+  "what": "A map kept clear while you give orders",
+  "kind": "fix",
+  "adds": {
+   "strategy": 1.5,
+   "war": 1.5
+  },
+  "state": "Built, not out yet"
+ },
+ {
+  "what": "Family turning points always come as scenes, never as a line in the log",
+  "kind": "fix",
+  "adds": {
+   "story": 2
+  },
+  "state": "To do"
+ },
+ {
+  "what": "Four times the words for events that repeat",
+  "kind": "fix",
+  "adds": {
+   "story": 2
+  },
+  "state": "To do"
+ },
+ {
+  "what": "Sieges as decisions: blockade, bombard or storm",
+  "kind": "feature",
+  "adds": {
+   "war": 2
+  },
+  "state": "To do"
+ },
+ {
+  "what": "More a poor house can afford in its first year",
+  "kind": "feature",
+  "adds": {
+   "strategy": 2
+  },
+  "state": "To do"
+ },
+ {
+  "what": "Forecasts that count everything that will happen",
+  "kind": "fix",
+  "adds": {
+   "strategy": 1.5
+  },
+  "state": "To do"
+ },
+ {
+  "what": "Taking the capital or breaking a house shakes the Republic",
+  "kind": "feature",
+  "adds": {
+   "war": 1.5
+  },
+  "state": "To do"
+ },
+ {
+  "what": "Portraits that match the person: age, likeness, children, feeling",
+  "kind": "fix",
+  "adds": {
+   "story": 1.5
+  },
+  "state": "To do"
+ },
+ {
+  "what": "Each saga opens by playing how you came here",
+  "kind": "feature",
+  "adds": {
+   "story": 1.5
+  },
+  "state": "Next: campaigns"
+ },
+ {
+  "what": "Ships and captains with histories and honours",
+  "kind": "feature",
+  "adds": {
+   "war": 1.5
+  },
+  "state": "To do"
+ },
+ {
+  "what": "A story mode, where the steward runs the accounts",
+  "kind": "feature",
+  "adds": {
+   "story": 1
+  },
+  "state": "To do"
+ },
+ {
+  "what": "Ask before a peace is accepted, and show how every plot ends",
+  "kind": "fix",
+  "adds": {
+   "strategy": 1
+  },
+  "state": "To do"
+ }
+]

@@ -1,0 +1,176 @@
+[
+ {
+  "build": "5 Dec",
+  "note": "the first build put to the buyers",
+  "commit": "9657a91",
+  "strategy": {
+   "pay": 23,
+   "buy_at_10": 80,
+   "buy_at_15": 66,
+   "buy_at_20": 48,
+   "buy_at_30": 20,
+   "refund": 30
+  },
+  "story": {
+   "pay": 7,
+   "buy_at_10": 28,
+   "buy_at_15": 10,
+   "buy_at_20": 3,
+   "buy_at_30": 0,
+   "refund": 55
+  },
+  "war": {
+   "pay": 9,
+   "buy_at_10": 42,
+   "buy_at_15": 20,
+   "buy_at_20": 8,
+   "buy_at_30": 2,
+   "refund": 46
+  }
+ },
+ {
+  "build": "16 Dec",
+  "note": "war fought by cards, the first tutorial",
+  "commit": "1f44a8e",
+  "strategy": {
+   "pay": 33,
+   "buy_at_10": 91,
+   "buy_at_15": 83,
+   "buy_at_20": 71,
+   "buy_at_30": 44,
+   "refund": 16
+  },
+  "story": {
+   "pay": 10,
+   "buy_at_10": 45,
+   "buy_at_15": 20,
+   "buy_at_20": 8,
+   "buy_at_30": 1,
+   "refund": 42
+  },
+  "war": {
+   "pay": 14.5,
+   "buy_at_10": 60,
+   "buy_at_15": 41,
+   "buy_at_20": 21,
+   "buy_at_30": 5,
+   "refund": 33
+  }
+ },
+ {
+  "build": "18 Dec",
+  "note": "painted faces, the year played back",
+  "commit": "d4bcea1",
+  "strategy": {
+   "pay": 37,
+   "buy_at_10": 93,
+   "buy_at_15": 87,
+   "buy_at_20": 77,
+   "buy_at_30": 52,
+   "refund": 12
+  },
+  "story": {
+   "pay": 22,
+   "buy_at_10": 86,
+   "buy_at_15": 72,
+   "buy_at_20": 53,
+   "buy_at_30": 15,
+   "refund": 12
+  },
+  "war": {
+   "pay": 16.5,
+   "buy_at_10": 66,
+   "buy_at_15": 49,
+   "buy_at_20": 27,
+   "buy_at_30": 6,
+   "refund": 29
+  }
+ },
+ {
+  "build": "22 Dec",
+  "note": "modelled faces and scenes",
+  "commit": "dc79556",
+  "strategy": {
+   "pay": 35,
+   "buy_at_10": 92,
+   "buy_at_15": 84,
+   "buy_at_20": 73,
+   "buy_at_30": 47,
+   "refund": 15
+  },
+  "story": {
+   "pay": 14,
+   "buy_at_10": 62,
+   "buy_at_15": 41,
+   "buy_at_20": 20,
+   "buy_at_30": 3,
+   "refund": 30
+  },
+  "war": {
+   "pay": 14.5,
+   "buy_at_10": 60,
+   "buy_at_15": 41,
+   "buy_at_20": 21,
+   "buy_at_30": 5,
+   "refund": 32
+  }
+ },
+ {
+  "build": "23 Dec, early",
+  "note": "a map of ten nations",
+  "commit": "7319919",
+  "strategy": {
+   "pay": 37,
+   "buy_at_10": 93,
+   "buy_at_15": 87,
+   "buy_at_20": 77,
+   "buy_at_30": 52,
+   "refund": 12
+  },
+  "story": {
+   "pay": 18,
+   "buy_at_10": 76,
+   "buy_at_15": 58,
+   "buy_at_20": 36,
+   "buy_at_30": 8,
+   "refund": 19
+  },
+  "war": {
+   "pay": 16,
+   "buy_at_10": 65,
+   "buy_at_15": 47,
+   "buy_at_20": 26,
+   "buy_at_30": 6,
+   "refund": 29
+  }
+ },
+ {
+  "build": "23 Dec",
+  "note": "a galaxy of its own each game, a story to learn by",
+  "commit": "4355bc2",
+  "strategy": {
+   "pay": 33,
+   "buy_at_10": 90,
+   "buy_at_15": 82,
+   "buy_at_20": 70,
+   "buy_at_30": 43,
+   "refund": 17
+  },
+  "story": {
+   "pay": 21,
+   "buy_at_10": 84,
+   "buy_at_15": 69,
+   "buy_at_20": 49,
+   "buy_at_30": 13,
+   "refund": 14
+  },
+  "war": {
+   "pay": 19,
+   "buy_at_10": 72,
+   "buy_at_15": 57,
+   "buy_at_20": 36,
+   "buy_at_30": 9,
+   "refund": 24
+  }
+ }
+]
