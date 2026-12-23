@@ -440,6 +440,7 @@ Used in a choice's `effects` array. Applied in order when the choice is taken.
 | `makePeace` | `role` | self's house and the role's house make peace |
 | `joinBloc` | `bloc: hegemon\|alliance` | move self's house into a Great-Crisis bloc |
 | `adjustLegitimacy` | `role`(default `self`), `delta` | change the house's legitimacy/standing (clamped ≥0, GDD §13) |
+| `adjustNation` | `nation`, `delta` | move what a nation beyond thinks of the Reach (−100 to +100; ports close at −30); nothing if it is not in this game or has fallen |
 | `courtship` | `role`(optional), `favour`, `consent`, `rival` | move a suit of the protagonist's house: the one for the person bound to `role`, or every suit the protagonist presses (docs/MARRIAGE.md) |
 | `marriage` | `role`(default `self`), `warmth` | warm or cool that character's marriage |
 | `beginCourtship` | `suitor`(default `self`), `target`, `favour` | begin a courtship if nothing bars it, with a head start in favour |

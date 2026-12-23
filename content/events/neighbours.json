@@ -5,7 +5,7 @@
       "id": "a_question_from_ashmere",
       "scene": "dispatch",
       "tier": "situation",
-      "weight": 5,
+      "weight": 11,
       "repeatable": false,
       "roles": [],
       "when": [
@@ -18,6 +18,13 @@
           "type": "turn",
           "op": "gte",
           "value": 3
+        },
+        {
+          "type": "holding",
+          "role": "self",
+          "kind": "peopled",
+          "op": "gte",
+          "value": 1
         }
       ],
       "choices": [
@@ -30,7 +37,8 @@
               "delta": 12
             },
             {
-              "type": "setWorldFlag",
+              "type": "setCharFlag",
+              "role": "self",
               "flag": "veyran_book_sent",
               "value": true
             },
@@ -54,7 +62,8 @@
               "delta": 2
             },
             {
-              "type": "setWorldFlag",
+              "type": "setCharFlag",
+              "role": "self",
               "flag": "veyran_copy_sent",
               "value": true
             },
@@ -84,7 +93,7 @@
       "id": "the_lamps_at_veyra",
       "scene": "audience",
       "tier": "situation",
-      "weight": 14,
+      "weight": 45,
       "repeatable": false,
       "roles": [],
       "when": [
@@ -100,9 +109,17 @@
           "years": 2
         },
         {
-          "type": "worldFlag",
+          "type": "charFlag",
+          "role": "self",
           "flag": "veyran_book_sent",
           "value": true
+        },
+        {
+          "type": "holding",
+          "role": "self",
+          "kind": "peopled",
+          "op": "gte",
+          "value": 1
         }
       ],
       "choices": [
@@ -192,7 +209,7 @@
       "id": "one_line_short",
       "scene": "intrigue",
       "tier": "situation",
-      "weight": 14,
+      "weight": 45,
       "repeatable": false,
       "roles": [],
       "when": [
@@ -208,9 +225,17 @@
           "years": 2
         },
         {
-          "type": "worldFlag",
+          "type": "charFlag",
+          "role": "self",
           "flag": "veyran_copy_sent",
           "value": true
+        },
+        {
+          "type": "holding",
+          "role": "self",
+          "kind": "peopled",
+          "op": "gte",
+          "value": 1
         }
       ],
       "choices": [
@@ -277,7 +302,7 @@
       "id": "the_file_from_karsk",
       "scene": "intrigue",
       "tier": "situation",
-      "weight": 5,
+      "weight": 11,
       "repeatable": false,
       "roles": [],
       "when": [
@@ -290,6 +315,19 @@
           "type": "turn",
           "op": "gte",
           "value": 3
+        },
+        {
+          "type": "holding",
+          "role": "self",
+          "kind": "peopled",
+          "op": "gte",
+          "value": 1
+        },
+        {
+          "type": "fleetStrength",
+          "role": "self",
+          "op": "gte",
+          "value": 1
         }
       ],
       "choices": [
@@ -312,7 +350,8 @@
               "delta": 8
             },
             {
-              "type": "setWorldFlag",
+              "type": "setCharFlag",
+              "role": "self",
               "flag": "karsk_name_given",
               "value": true
             },
@@ -336,7 +375,8 @@
               "delta": 2
             },
             {
-              "type": "setWorldFlag",
+              "type": "setCharFlag",
+              "role": "self",
               "flag": "karsk_file_returned",
               "value": true
             },
@@ -368,10 +408,10 @@
       ]
     },
     {
-      "id": "the_officer_who_was_not_replaced",
+      "id": "an_empty_cabin",
       "scene": "bridge",
       "tier": "situation",
-      "weight": 14,
+      "weight": 45,
       "repeatable": false,
       "roles": [],
       "when": [
@@ -387,9 +427,23 @@
           "years": 2
         },
         {
-          "type": "worldFlag",
+          "type": "charFlag",
+          "role": "self",
           "flag": "karsk_name_given",
           "value": true
+        },
+        {
+          "type": "holding",
+          "role": "self",
+          "kind": "peopled",
+          "op": "gte",
+          "value": 1
+        },
+        {
+          "type": "fleetStrength",
+          "role": "self",
+          "op": "gte",
+          "value": 1
         }
       ],
       "choices": [
@@ -408,7 +462,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} told {self.his} admiral who had given a name to Karsk. The admiral thanked {self.him} for saying it, and the wardroom was told something shorter."
+              "text": "{self.name} told {self.his} flag captain who had given a name to Karsk. The captain thanked {self.him} for saying it, and the wardroom was told something shorter."
             }
           ]
         },
@@ -464,7 +518,7 @@
       "id": "the_orchestra_from_zarin",
       "scene": "feast",
       "tier": "situation",
-      "weight": 14,
+      "weight": 45,
       "repeatable": false,
       "roles": [],
       "when": [
@@ -480,9 +534,17 @@
           "years": 2
         },
         {
-          "type": "worldFlag",
+          "type": "charFlag",
+          "role": "self",
           "flag": "karsk_file_returned",
           "value": true
+        },
+        {
+          "type": "holding",
+          "role": "self",
+          "kind": "peopled",
+          "op": "gte",
+          "value": 1
         }
       ],
       "choices": [
@@ -567,7 +629,7 @@
       "id": "a_share_in_a_state",
       "scene": "market",
       "tier": "situation",
-      "weight": 5,
+      "weight": 11,
       "repeatable": false,
       "roles": [],
       "when": [
@@ -580,6 +642,13 @@
           "type": "turn",
           "op": "gte",
           "value": 3
+        },
+        {
+          "type": "holding",
+          "role": "self",
+          "kind": "peopled",
+          "op": "gte",
+          "value": 1
         }
       ],
       "choices": [
@@ -605,7 +674,8 @@
               "delta": 10
             },
             {
-              "type": "setWorldFlag",
+              "type": "setCharFlag",
+              "role": "self",
               "flag": "tallow_lot_bought",
               "value": true
             },
@@ -624,7 +694,8 @@
               "delta": 4
             },
             {
-              "type": "setWorldFlag",
+              "type": "setCharFlag",
+              "role": "self",
               "flag": "tallow_asked_price",
               "value": true
             },
@@ -659,7 +730,7 @@
       "id": "the_vote_on_coldpour",
       "scene": "unrest",
       "tier": "situation",
-      "weight": 14,
+      "weight": 45,
       "repeatable": false,
       "roles": [],
       "when": [
@@ -675,9 +746,17 @@
           "years": 2
         },
         {
-          "type": "worldFlag",
+          "type": "charFlag",
+          "role": "self",
           "flag": "tallow_lot_bought",
           "value": true
+        },
+        {
+          "type": "holding",
+          "role": "self",
+          "kind": "peopled",
+          "op": "gte",
+          "value": 1
         }
       ],
       "choices": [
@@ -754,7 +833,7 @@
       "id": "the_figure_for_the_house",
       "scene": "dispatch",
       "tier": "situation",
-      "weight": 14,
+      "weight": 45,
       "repeatable": false,
       "roles": [],
       "when": [
@@ -770,9 +849,17 @@
           "years": 2
         },
         {
-          "type": "worldFlag",
+          "type": "charFlag",
+          "role": "self",
           "flag": "tallow_asked_price",
           "value": true
+        },
+        {
+          "type": "holding",
+          "role": "self",
+          "kind": "peopled",
+          "op": "gte",
+          "value": 1
         }
       ],
       "choices": [
@@ -860,7 +947,7 @@
       "id": "three_letters_from_orrin",
       "scene": "dispatch",
       "tier": "situation",
-      "weight": 5,
+      "weight": 11,
       "repeatable": false,
       "roles": [],
       "when": [
@@ -873,6 +960,13 @@
           "type": "turn",
           "op": "gte",
           "value": 3
+        },
+        {
+          "type": "holding",
+          "role": "self",
+          "kind": "peopled",
+          "op": "gte",
+          "value": 1
         }
       ],
       "choices": [
@@ -898,7 +992,8 @@
               "delta": 8
             },
             {
-              "type": "setWorldFlag",
+              "type": "setCharFlag",
+              "role": "self",
               "flag": "orrin_eldest",
               "value": true
             },
@@ -954,7 +1049,8 @@
               "delta": -2
             },
             {
-              "type": "setWorldFlag",
+              "type": "setCharFlag",
+              "role": "self",
               "flag": "orrin_same_letter",
               "value": true
             },
@@ -970,7 +1066,7 @@
       "id": "a_wedding_on_the_bridge",
       "scene": "family",
       "tier": "situation",
-      "weight": 14,
+      "weight": 45,
       "repeatable": false,
       "roles": [],
       "when": [
@@ -986,9 +1082,17 @@
           "years": 2
         },
         {
-          "type": "worldFlag",
+          "type": "charFlag",
+          "role": "self",
           "flag": "orrin_eldest",
           "value": true
+        },
+        {
+          "type": "holding",
+          "role": "self",
+          "kind": "peopled",
+          "op": "gte",
+          "value": 1
         }
       ],
       "choices": [
@@ -1071,7 +1175,7 @@
       "id": "they_have_compared_letters",
       "scene": "court",
       "tier": "situation",
-      "weight": 14,
+      "weight": 45,
       "repeatable": false,
       "roles": [],
       "when": [
@@ -1087,9 +1191,17 @@
           "years": 2
         },
         {
-          "type": "worldFlag",
+          "type": "charFlag",
+          "role": "self",
           "flag": "orrin_same_letter",
           "value": true
+        },
+        {
+          "type": "holding",
+          "role": "self",
+          "kind": "peopled",
+          "op": "gte",
+          "value": 1
         }
       ],
       "choices": [
@@ -1164,7 +1276,7 @@
       "id": "a_ship_with_an_old_name",
       "scene": "shipyard",
       "tier": "situation",
-      "weight": 5,
+      "weight": 11,
       "repeatable": false,
       "roles": [],
       "when": [
@@ -1177,6 +1289,13 @@
           "type": "turn",
           "op": "gte",
           "value": 3
+        },
+        {
+          "type": "holding",
+          "role": "self",
+          "kind": "peopled",
+          "op": "gte",
+          "value": 1
         }
       ],
       "choices": [
@@ -1202,7 +1321,8 @@
               "delta": 5
             },
             {
-              "type": "setWorldFlag",
+              "type": "setCharFlag",
+              "role": "self",
               "flag": "selkath_chart",
               "value": true
             },
@@ -1234,7 +1354,8 @@
               "delta": 12
             },
             {
-              "type": "setWorldFlag",
+              "type": "setCharFlag",
+              "role": "self",
               "flag": "selkath_mended",
               "value": true
             },
@@ -1269,7 +1390,7 @@
       "id": "where_the_lane_goes",
       "scene": "world",
       "tier": "situation",
-      "weight": 14,
+      "weight": 45,
       "repeatable": false,
       "roles": [],
       "when": [
@@ -1285,9 +1406,17 @@
           "years": 2
         },
         {
-          "type": "worldFlag",
+          "type": "charFlag",
+          "role": "self",
           "flag": "selkath_chart",
           "value": true
+        },
+        {
+          "type": "holding",
+          "role": "self",
+          "kind": "peopled",
+          "op": "gte",
+          "value": 1
         }
       ],
       "choices": [
@@ -1364,7 +1493,7 @@
       "id": "a_place_on_the_rock",
       "scene": "audience",
       "tier": "situation",
-      "weight": 14,
+      "weight": 45,
       "repeatable": false,
       "roles": [],
       "when": [
@@ -1380,9 +1509,17 @@
           "years": 2
         },
         {
-          "type": "worldFlag",
+          "type": "charFlag",
+          "role": "self",
           "flag": "selkath_mended",
           "value": true
+        },
+        {
+          "type": "holding",
+          "role": "self",
+          "kind": "peopled",
+          "op": "gte",
+          "value": 1
         }
       ],
       "choices": [

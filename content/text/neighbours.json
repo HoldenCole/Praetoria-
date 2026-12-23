@@ -33,7 +33,7 @@
     {
       "id": "the_file_from_karsk",
       "title": "The File from Karsk",
-      "body": "The officer from the Karsk Directorate has asked for ten minutes and brought a chair of their own. On your desk they set down a grey file as thick as a brick, with your name on the spine. “Sixty years of watching the Reach,” the officer says. “This is only you.” They let you turn the first pages. It has your marks at the Academy, and what you said on the steps the day of the results, and to whom. “You may keep it. We have another. The Directorate would like a name in return: one of your officers who is unhappy.”",
+      "body": "The officer from the Karsk Directorate has asked for ten minutes and brought a chair of their own. On your desk they set down a grey file as thick as a brick, with your name on the spine. “Sixty years of watching the Reach,” the officer says. “This is only you.” They let you turn the first pages. It has what you paid for your first good coat, and what you said about the tailor, and to whom. “You may keep it. We have another. The Directorate would like a name in return: one of your officers who is unhappy.”",
       "choices": {
         "give_a_name": "Give them a name. There is always somebody unhappy.",
         "read_and_return": "Read it to the last page, and hand it back.",
@@ -41,11 +41,11 @@
       }
     },
     {
-      "id": "the_officer_who_was_not_replaced",
+      "id": "an_empty_cabin",
       "title": "An Empty Cabin",
-      "body": "The officer you named to Karsk has not come back from leave. Your admiral has been to the cabin: bed made, boots under it, a letter from home half answered. “They were offered a post,” the admiral says. “Somebody knew they had been passed over, and what they owed, and that their mother was ill. Somebody knew exactly what to say.” The admiral puts the half letter on your desk and does not sit. “I would like to know who else has been talked about. So would the wardroom.”",
+      "body": "The officer you named to Karsk has not come back from leave. Your flag captain has been to the cabin: bed made, boots under it, a letter from home half answered. “They were offered a post,” the captain says. “Somebody knew they had been passed over, and what they owed, and that their mother was ill. Somebody knew exactly what to say.” The captain puts the half letter on your desk and does not sit. “I would like to know who else has been talked about. So would the wardroom.”",
       "choices": {
-        "tell_the_admiral": "Tell the admiral the truth, and what you were given for it.",
+        "tell_the_admiral": "Tell the captain the truth, and what you were given for it.",
         "see_the_mother": "Say nothing. Have the mother's doctors paid by the house.",
         "ask_for_more": "Write to Karsk: a name of theirs, for the one they have."
       }

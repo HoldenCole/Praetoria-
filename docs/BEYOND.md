@@ -46,7 +46,7 @@ card that asks something of the house, and two of its answers have a card that f
 | The Orrin Succession | three letters from three heirs | a wedding on the bridge · the first paper all three have signed |
 | The Selkath Moot | a ship with a dead ship's name | where the lane goes · two feet of a rock |
 
-A card comes only while its nation is quiet: on the map, at peace, unbeaten and holding a world (the `nation_quiet:<id>` flag, set each
+What follows comes only to the one who gave the answer, not to a successor. A card comes only to a house with a world, and while its nation is quiet: on the map, at peace, unbeaten and holding a world (the `nation_quiet:<id>` flag, set each
 year by `NationSystem.Tick`). Answers move what the nation thinks of the Reach by the `adjustNation` effect, shown on the answer and in
 what came of it ("+12 with the Veyran Regency"). Regard matters as it always has: ports close at −30.
 

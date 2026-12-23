@@ -33,11 +33,11 @@ public class FarNeighboursTests
         {
             var cards = Cards(n); Assert.Equal(3, cards.Length);
             var first = Assert.Single(cards, c => !c.Conditions.OfType<EventFiredCondition>().Any());
-            var set = first.Choices.SelectMany(c => c.Effects.OfType<SetWorldFlagEffect>()).Select(f => f.Flag).ToHashSet();
+            var set = first.Choices.SelectMany(c => c.Effects.OfType<SetCharFlagEffect>()).Select(f => f.Flag).ToHashSet();
             var read = cards.Where(c => c != first).Select(c =>
             {
                 var after = Assert.Single(c.Conditions.OfType<EventFiredCondition>()); Assert.Equal(first.Id, after.EventId); Assert.Equal(2, after.Years);
-                return c.Conditions.OfType<WorldFlagCondition>().Single(f => !f.Flag.StartsWith(NationSystem.QuietFlag)).Flag;
+                return Assert.Single(c.Conditions.OfType<CharFlagCondition>()).Flag;   // on the one who answered: a successor is not told "you gave a name"
             }).ToHashSet();
             Assert.Equal(set, read); Assert.Equal(2, set.Count);
         }
