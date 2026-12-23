@@ -156,7 +156,8 @@ const SIZES = [[1920, 1080], [1600, 1000], [1366, 768], [1280, 720]];
   await clear(page);
   const t0 = await page.$eval('[data-turn]', e => +e.dataset.turn);
   await page.click('[data-menu]'); await page.waitForTimeout(500);
-  await page.keyboard.press('Escape'); await page.waitForTimeout(120); await page.keyboard.press('Enter'); await page.waitForTimeout(900);
+  // both pressed from inside the page, 120 ms apart: under a software renderer the browser delivers a second real key after the half second is up
+  await page.evaluate(() => new Promise(done => { const press = k => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); press('Escape'); setTimeout(() => { press('Enter'); done(); }, 120); })); await page.waitForTimeout(900);
   const held = await page.evaluate(() => ({ ev: !!document.querySelector('.ev-veil'), turn: +document.querySelector('[data-turn]').dataset.turn }));
   check(!held.ev && held.turn === t0, 'Enter just after a box closes is not heard: no report opens and the year stands');
   await page.waitForTimeout(400); await page.keyboard.press('Enter');
