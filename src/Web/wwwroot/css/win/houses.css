@@ -271,6 +271,8 @@ button.hu-fig { cursor: pointer; } button.hu-fig:hover { background: linear-grad
 .hu-person .ui-row .hu-acts { display: inline-flex; flex-wrap: nowrap; gap: .2667rem; max-width: none; padding: 0; }
 .hu-person .ui-row .ui-row-nm { white-space: normal; }
 @container hw (max-width: 46rem) {
+  /* the name keeps its width: what may be done goes under it */
+  .hu-person .ui-row > :has(> .hu-acts), .hu-person .ui-row > .hu-acts { grid-column: 2 / -1; grid-row: 2; justify-self: start; margin-top: .4rem; }
   .hu-plinth .hu-fig + .hu-fig { margin-left: .2rem; padding-left: .6rem; }
   .hu-plinth .ui-fig.hu-fig > .icon { width: 1.3333rem; height: 1.3333rem; }
   .hu-plinth .ui-fig-v { font-size: 1.0667rem; }

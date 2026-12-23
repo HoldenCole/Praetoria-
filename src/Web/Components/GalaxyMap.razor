@@ -75,7 +75,8 @@
                         <Plate Label="@(left ? "Call it back" : "Strike out the order")" Icon="anticlockwise-rotation" Small="true" Locked="@(why != null)" Need="@(why ?? "")" ShowNeed="false"
                                Tip="@RecallFleetCommand.Says(w, selectedFleet)" OnClick="() => G.Execute(rc)" data-recall="1" /> }
                     <button class="ui-btn sm ob-more @(_orders ? "on" : "")" data-fleet-orders="@selectedFleet.Id" aria-expanded="@(_orders ? "true" : "false")" title="The fleet's main orders here: its stance, drill, lay up, merge, detach, and a campaign" @onclick="() => _orders = !_orders"><Icon Name="scroll-quill" Tone="ivory" Size="15" />Orders<Icon Name="chev" Tone="brass" Size="12" Class="ob-more-chev" /></button>
-                    <Plate Label="Let it be" Small="true" Tip="Put the fleet down: nothing is ordered" OnClick="() => { _fleetId = null; _stops.Clear(); }" data-deselect="1" />
+                    <Plate Label="Let it be" Small="true" Tip="Put the fleet down: nothing is ordered" OnClick="PutDown" data-deselect="1" />
+                    @if (Aiming && sel != null) { <Plate Label="@($"Look at {sel.Name}")" Icon="ringed-planet" Small="true" Tip="@($"Open {sel.Name}'s window: who holds it, what stands there, and the fleets lying there")" OnClick="() => _look = true" data-look="1" /> }
                 </div>
                 @if (_orders) { @FleetOrders(w, c, selectedFleet, sel, ctx) }
             </div>
@@ -142,7 +143,7 @@
         </div>
     </div>
 
-    @if (sel != null)
+    @if (sel != null && !Aiming)
     {
         var sys = w.Galaxy!.System(sel.SystemId)!; var region = w.Galaxy.Region(sys.RegionId);
         var planet = sel.PlanetHoldingId != null ? w.Holding(sel.PlanetHoldingId) : null;
@@ -424,7 +425,14 @@
     private static string Sentence(string s) => Labels.Sentence(s);
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     /// <summary>The map's own window closes: no system picked, no list of regions.</summary>
-    private void CloseSide() { _systemId = null; _regions = false; }
+    private void CloseSide() { _systemId = null; _regions = false; _look = false; }
+    /// <summary>A fleet is picked and the map is the work: the picked world shows in the order bar and its window stays shut, since the
+    /// window, the aim and the bar together covered the whole map (the price round of 23 December 2026). Not in the tutorial, whose steps
+    /// stand beside the window, nor inside a system.</summary>
+    private bool Aiming => _fleetId != null && !_look && _inSystem == null && !G.InTutorial && G.World?.Fleets.TryGetValue(_fleetId, out var af) == true && af.OwnerId == G.World.Protagonist?.HouseId;
+    private bool _look;   // the picked world's window asked for from the order bar
+    /// <summary>The fleet is put down: nothing is ordered, and the world it was aimed at is let go with it.</summary>
+    private void PutDown() { if (Aiming) _systemId = null; _fleetId = null; _look = false; _stops.Clear(); }
     /// <summary>How far off a fleet under way is, said by the season it comes: "there in the summer of year 9".</summary>
     private string Off(MapFleet f) => G.World!.Fleets.TryGetValue(f.FleetId, out var x) && Praetoria.Core.Systems.FleetSystem.ThereIn(G.World!, x, G.Content!.Fleets) is { Length: > 0 } t ? "there in " + t : Counted.Years(f.Eta) + " off";
     /// <summary>All the player's fleets, wherever they are (docs/VISUAL_SYSTEM.md 5.3, fleets as rows with the fleet token): click one to pick it.</summary>
@@ -464,7 +472,7 @@
     /// <summary>Go into a system's close map.</summary>
     public void Enter(string systemId) { if (G.World?.Galaxy?.System(systemId) == null) return; _inSystem = systemId; _systemId = systemId; _body = -1; _world = false; _regions = false; _sideTab = "system"; StateHasChanged(); }
     /// <summary>Come back out a step: from a world to its system, from a system to the Reach. False when there was nowhere to come back from.</summary>
-    public bool Up() { if (_inSystem == null) { if (_systemId == null && !_regions) return false; CloseSide(); StateHasChanged(); return true; }   /* Escape closes a system's or the Reach's window before it opens the menu (docs/QOL_PLAYTEST.md, part B's leftovers) */ if (_world) { _world = false; } else { _inSystem = null; _body = -1; } StateHasChanged(); return true; }
+    public bool Up() { if (_inSystem == null) { if (Aiming && !_regions) { PutDown(); StateHasChanged(); return true; } if (_systemId == null && !_regions) return false; CloseSide(); StateHasChanged(); return true; }   /* Escape closes a system's or the Reach's window before it opens the menu (docs/QOL_PLAYTEST.md, part B's leftovers) */ if (_world) { _world = false; } else { _inSystem = null; _body = -1; } StateHasChanged(); return true; }
     private void Leave() { _inSystem = null; _body = -1; _world = false; }
     /// <summary>The back plate the breadcrumb shows when it is too narrow for every step: up one level.</summary>
     private void Back() { if (_world) _world = false; else Leave(); }
@@ -535,9 +543,9 @@
         }
         else if (kind == "post") { if (_inSystem != null) { _systemId = _inSystem; _ = OnPicked.InvokeAsync(); } }
         else if (kind == "province") { if (_inSystem != null) { _systemId = _inSystem; _sideTab = "world"; _ = OnPicked.InvokeAsync(); } }
-        else if (kind == "fleet") { if (w.Fleets.TryGetValue(id, out var f)) { if (f.OwnerId == w.Protagonist!.HouseId) _fleetId = _fleetId == id ? null : id; _systemId = f.SystemId; _ = OnPicked.InvokeAsync(); } }
+        else if (kind == "fleet") { if (w.Fleets.TryGetValue(id, out var f)) { _look = false; if (f.OwnerId == w.Protagonist!.HouseId) _fleetId = _fleetId == id ? null : id; _systemId = f.SystemId; _ = OnPicked.InvokeAsync(); } }
         else if (_inSystem != null) { _body = -1; _world = false; }   // a click on nothing inside a system lets go of the world, not of the fleet
-        else { _fleetId = null; }
+        else PutDown();
         StateHasChanged();
     }
 
@@ -591,7 +599,7 @@
         return way.ToArray();
     }
     private static string[] Via(World w, MapFleet f) => f.IsPlayer && w.Fleets.TryGetValue(f.FleetId, out var x) && x.Moving && x.Waypoints.Count > 1 && x.Waypoints[0] == x.DestinationId ? x.Waypoints.Skip(1).ToArray() : Array.Empty<string>();
-    private void ClickFleet(MapFleet f) { if (f.IsPlayer) { _fleetId = _fleetId == f.FleetId ? null : f.FleetId; } _systemId = f.SystemId; }
+    private void ClickFleet(MapFleet f) { _look = false; if (f.IsPlayer) { _fleetId = _fleetId == f.FleetId ? null : f.FleetId; } _systemId = f.SystemId; }
     /// <summary>The next of your fleets (or the one before), picked and brought into view: the F key (docs/QOL_PLAYTEST.md, item 5).
     /// Your fleets in the order Military lists them; one beyond the Reach is passed over, as the map does not show it.</summary>
     public async Task CycleFleet(int step)
@@ -602,7 +610,7 @@
         int at = mine.FindIndex(f => f.Id == _fleetId);
         var next = mine[at < 0 ? (step > 0 ? 0 : mine.Count - 1) : ((at + step) % mine.Count + mine.Count) % mine.Count];
         if (_inSystem != null && _inSystem != next.SystemId) Leave();
-        _fleetId = next.Id; await Select(next.SystemId); StateHasChanged();
+        _look = false; _fleetId = next.Id; await Select(next.SystemId); StateHasChanged();
     }
     /// <summary>The picked fleet's main orders, opened from the order bar (docs/QOL_PLAYTEST.md, item 20): its stance, drill, lay up,
     /// merge with a fleet of yours lying with it, detach hulls as a guard, and a campaign on the picked world of an enemy's. The same
@@ -658,7 +666,7 @@
     public async Task PickFleet(string fleetId)
     {
         if (G.World?.Fleets.TryGetValue(fleetId, out var f) != true || f == null) return;
-        if (f.OwnerId == G.World.Protagonist?.HouseId) _fleetId = fleetId;
+        _look = false; if (f.OwnerId == G.World.Protagonist?.HouseId) _fleetId = fleetId;
         if (f.SystemId.Length > 0) await Select(f.SystemId);
         StateHasChanged();
     }

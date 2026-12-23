@@ -262,6 +262,7 @@ public static class Marks
     /// <summary>Marks whose words read badly as their id does.</summary>
     private static readonly Dictionary<string, string> Phrases = new(StringComparer.Ordinal)
     {
+        ["took_anvils_rest"] = "took Anvil's Rest from House Voss", ["sworn_against_harrow"] = "sworn against House Harrow",
         ["veyran_book_sent"] = "sent Ashmere the book", ["veyran_copy_sent"] = "sent Ashmere a short copy",
         ["karsk_name_given"] = "gave Karsk a name", ["karsk_file_returned"] = "handed Karsk its file back",
         ["tallow_lot_bought"] = "a citizen of Tallow, on paper", ["tallow_asked_price"] = "asked Tallow for a price",

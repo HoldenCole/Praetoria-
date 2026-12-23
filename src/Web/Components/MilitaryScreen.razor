@@ -260,7 +260,7 @@
                             @if (wr.Ended == 0) { <span class="mil-st bad">standing</span> }
                         </div>
                         @{ string pk = WarKey(wr); }
-                        <div class="mf-row"><button class="ui-link" data-war-open="@pk" @onclick="() => _warPage = pk">Its page: every battle, storm and siege, the hulls lost by name, and the score after each<Icon Name="chev" Size="11" Class="flat" /></button></div>
+                        <div class="mf-row"><button class="ui-link" data-war-open="@pk" @onclick="() => _warPage = pk" title="Every battle, storm and siege, the hulls lost by name, and the score after each">The war, battle by battle<Icon Name="chev" Size="11" Class="flat" /></button></div>
                         @if (years.Count == 0) { <div class="mw-year ui-mute">No year of it has turned yet: its first account is written when this year ends.</div> }
                         @foreach (var y in years) { <div class="mw-year" data-war-year="@y.Turn"><span class="yr">Year @y.Year</span><span>@WarLedger.Say(w, wr, y, house.Id, false)</span></div> }
                     </div>

@@ -28,7 +28,7 @@
   /** The map's mode as its camera makes it: from far off the realms, the houses in the middle distance, the systems close to. */
   function modeOf(g) { if (!g) return 'houses'; if (g.sys) return 'system'; if (g.overlay) return g.overlay; if (q('[data-map-window="reach"]')) return 'regions'; if (g.supply) return 'supply'; return g.distance > 1700 ? 'realms' : g.distance < 700 ? 'systems' : 'houses'; }
   /** The floating plates over the top of the free map (docs/QOL_PLAYTEST.md, bug 13): the aim at the top left, the alerts after it, the
-   *  picked fleet's order bar under both. Where there is no room for the alerts beside the aim (a narrow free map, a window open beside
+   *  picked fleet's order bar under both (only in the tutorial: outside it the bar stands at the foot of the map, measured below). Where there is no room for the alerts beside the aim (a narrow free map, a window open beside
    *  it) they go under the aim at the free map's full width, so no badge runs over the outliner; the order bar stands under whatever is
    *  lowest of them, so it is never drawn under the aim. Measured, as the plates change their height with what they hold. */
   function layout() {
@@ -66,6 +66,15 @@
       const top = crumbs.offsetParent ? crumbs.offsetParent.getBoundingClientRect().top : 0;
       if (low) { root.style.setProperty('--crumbs-top', Math.round(low + .5 * rem - top) + 'px'); crumbsLow = low + .5 * rem + cr.height; } else root.style.removeProperty('--crumbs-top');
     } else root.style.removeProperty('--crumbs-top');
+    if (!ob) root.classList.remove('ob-tight');
+    if (ob && !q('.gs-shell.game .aim-plate.coach')) {
+      const host = ob.offsetParent.getBoundingClientRect(), left = ob.getBoundingClientRect().left, dock = box(q('.gs-shell.game .endturn-dock')), con = box(q('.gs-shell.game .console'));
+      const right = row ? window.innerWidth - (parseFloat(getComputedStyle(row).right) || 0) : window.innerWidth; let w = (dock ? dock.left - 1.6 * rem : right) - left, b = .6 * rem;
+      const tight = !!dock && w < 25 * rem; root.classList.toggle('ob-tight', tight);
+      if (tight) { w = right - left - .8 * rem; b = host.bottom - Math.min(dock.top, con && con.left < left + w ? con.top : dock.top) + .8 * rem; }
+      const strip = box(q('.gs-shell.game .galaxy .world-strip')); if (strip && strip.left < left + Math.min(w, 40 * rem)) b = Math.max(b, host.bottom - strip.top + .8 * rem);
+      root.style.setProperty('--ob-w', Math.round(w) + 'px'); root.style.setProperty('--ob-b', Math.round(b) + 'px');
+    }
     if (ob) {
       // the aim counts only where it is over the bar: the tutorial's coach stands beside it (css/win/coach.css), and the bar keeps its place
       const obr = ob.getBoundingClientRect(), over = a && a.right > obr.left - 8 && a.left < obr.right + 8;
@@ -83,7 +92,7 @@
     } else root.style.removeProperty('--ob-max');
     // the key of an overlay (Pages/Index.razor) and the legend share the foot of the free map: where they would overlap, the key stands
     // over the legend, by its measured height, as the first years' hint wraps to two lines beside a window and covered the key's words
-    const key = q('.gs-shell.game .ov-key'), lg = box(q('.gs-shell.game .galaxy .legend'));
+    const key = q('.gs-shell.game .ov-key'), lg = box(q('.gs-shell.game .galaxy .legend')) || (q('.gs-shell.game .aim-plate.coach') ? null : box(ob));
     const kr = key && key.getBoundingClientRect();
     if (kr && lg && kr.left < lg.right + 8 && kr.right > lg.left - 8) {
       const foot = key.offsetParent ? key.offsetParent.getBoundingClientRect().bottom : window.innerHeight;

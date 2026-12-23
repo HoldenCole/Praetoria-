@@ -399,6 +399,8 @@ export class Galaxy {
       try { const kept = parseFloat(localStorage.getItem('praetoria.map.zoom.' + (model.key || ''))); if (kept > 150 && kept < 7000) d = kept; } catch { /* no storage: the opening distance */ }
       this.distance = Math.min(d, this.fitDistance()); this.vo = null;
       const t = this.clampTarget(this.seatAt.x, this.seatAt.y, this.distance); this.target.set(t.x, t.y, 0); this.homeSet = true; this.updateCamera(true);
+      // the aim's plate is drawn a moment after the map: once it stands, the seat is brought out from under it, unless you have moved the map
+      const at = t.x + ',' + t.y + ',' + this.distance; setTimeout(() => { if (this.sys || this.disposed || at !== this.target.x + ',' + this.target.y + ',' + this.distance) return; const u = this.clearOf(t); this.target.set(u.x, u.y, 0); this.updateCamera(); }, 900);
     }
     this.applyMode(); this.dirty = true; this.relabel = true;
   }
@@ -947,8 +949,21 @@ export class Galaxy {
     if (!this.sys) { const t = this.clampTarget(this.target.x, this.target.y, this.distance); this.target.x = t.x; this.target.y = t.y; }
     this.updateCamera(); this.keepZoom = performance.now();
   }
+  /** The target that keeps your seat out from under the aim's plate and the tutorial's: the map opened with it hidden behind them (the
+   *  price round of 23 December 2026: "map opens with my own seat hidden behind the aim panel"). */
+  clearOf(t) {
+    if (!this.seatAt || this.sys) return t; const p = this.principal(), host = this.renderer.domElement.getBoundingClientRect();
+    this.placeCam(this.probe, t.x, t.y, this.distance, p);
+    const v = new THREE.Vector3(this.seatAt.x, this.seatAt.y, 0).project(this.probe), sx = host.left + (v.x + 1) / 2 * host.width, sy = host.top + (1 - v.y) / 2 * host.height, f = this.freeRect();
+    for (const el of document.querySelectorAll('.gs-shell.game .aim-plate, .gs-shell.game .coach')) {
+      const r = el.getBoundingClientRect(); if (r.width < 1 || sx < r.left - 90 || sx > r.right + 90 || sy < r.top - 60 || sy > r.bottom + 60) continue;
+      const to = Math.min(r.right + 130, host.left + f.x1 - 90), px = this.distance * 2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) / host.height;
+      return { x: t.x - (to - sx) * px, y: t.y };
+    }
+    return t;
+  }
   /** Your seat, at the opening distance. */
-  home() { if (this.sys) { this.fit(); return; } if (!this.seatAt) return; this.distance = Math.min(HOME_D, this.fitDistance()); const t = this.clampTarget(this.seatAt.x, this.seatAt.y, this.distance); this.target.set(t.x, t.y, 0); this.updateCamera(); this.keepZoom = performance.now(); }
+  home() { if (this.sys) { this.fit(); return; } if (!this.seatAt) return; this.distance = Math.min(HOME_D, this.fitDistance()); const t = this.clearOf(this.clampTarget(this.seatAt.x, this.seatAt.y, this.distance)); this.target.set(t.x, t.y, 0); this.updateCamera(); this.keepZoom = performance.now(); }
   /** The whole map in the free part of the screen. */
   fit() { if (this.sys) { this.focused = null; this.sysFitD = this.sysFit(); return; } const b = this.terr?.box || this.bounds; if (!b) return; this.target.set((b.minX + b.maxX) / 2, this.midY(b), 0); this.distance = this.fitDistance(); this.updateCamera(); }
   focus(x, y) { this.distance = Math.min(this.distance, 1200); const t = this.clampTarget(x, -y, this.distance, 0.32); this.target.set(t.x, t.y, 0); this.updateCamera(); }

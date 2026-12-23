@@ -271,11 +271,13 @@
    that rose into them would be drawn under them */
 .gs-shell.game .galaxy .order-bar { top: max(calc(var(--top) + 4.4rem), var(--ob-top, 0px)); }
 .gs-shell.game .galaxy .crumbs ~ .order-bar { top: max(calc(var(--top) + 7.4rem), var(--ob-top, 0px)); }
-/* while a fleet is picked the aim keeps to its title, as when it is folded, so the bar has the room */
-.gs-shell.game:has(.galaxy .order-bar) .aim-plate:not(.folded):not(.coach) { width: auto; max-width: 19rem; padding: .4667rem .8rem .4667rem .5333rem; align-items: center; }
-.gs-shell.game:has(.galaxy .order-bar) .aim-plate:not(.coach) :is(.aim-steps, .aim-next, .aim-was, .aim-ways) { display: none; }
-.gs-shell.game:has(.galaxy .order-bar) .aim-plate:not(.coach) .aim-title { font-size: .9333rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gs-shell.game:has(.galaxy .order-bar):has(.aim-plate:not(.coach)) .alerts-row { left: calc(var(--free-l) + 20.4rem); }
+/* outside the tutorial the bar stands at the foot of the free map, opening upward, where the first years' hint stood: over the middle of
+   the map it covered the very world the fleet was to be sent to (the price round of 23 December 2026). js/shell.js measures the foot:
+   beside End Year while there is room for it there, above End Year where a window leaves none, and always over the picked world's strip */
+.gs-shell.game:not(:has(.aim-plate.coach)) .galaxy .order-bar { top: auto; bottom: var(--ob-b, var(--edge)); left: calc(var(--free-l) + .8rem); transform: none; width: min(40rem, var(--ob-w, 40rem)); }
+:root.ob-tight .gs-shell.game .aim-plate:not(.folded):not(.coach) { width: auto; max-width: 19rem; padding: .4667rem .8rem .4667rem .5333rem; align-items: center; }
+:root.ob-tight .gs-shell.game .aim-plate:not(.coach) :is(.aim-steps, .aim-next, .aim-was, .aim-ways) { display: none; }
+:root.ob-tight .gs-shell.game .aim-plate:not(.coach) .aim-title { font-size: .9333rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* the fleet's main orders, opened from the bar */
 .order-bar .ob-more { display: inline-flex; align-items: center; gap: .3rem; } .order-bar .ob-more.on { box-shadow: inset 0 2px 4px #000, inset 0 -2px 0 var(--brass); }
 .order-bar .ob-more .ob-more-chev { transform: rotate(90deg); transition: transform .15s; } .order-bar .ob-more.on .ob-more-chev { transform: rotate(-90deg); }
