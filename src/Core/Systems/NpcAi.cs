@@ -11,7 +11,7 @@ namespace Praetoria.Core.Systems;
 /// (characters processed in id order; RNG only breaks genuine ties), so a full turn — player
 /// choices + NPC actions — reproduces exactly from a seed (the Milestone-2 acceptance).
 /// </summary>
-public sealed class NpcAi
+public sealed partial class NpcAi
 {
     /// <summary>Each living non-protagonist takes at most one affordable action this turn. If a
     /// crisis engine is supplied, an ambitious NPC may also <em>author</em> a causable crisis
@@ -399,6 +399,7 @@ public sealed class NpcAi
         var seat = world.Holdings.Values.Where(h => h.OwnerId == playerHouse && h.SystemId != "")
                                         .OrderBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault()?.SystemId;
 
+        Neighbours(npcs, rules, executor, ctx);
         foreach (var house in world.Houses.Values.OrderBy(h => h.Id, StringComparer.Ordinal))
         {
             if (house.Id == playerHouse) continue;
@@ -587,6 +588,9 @@ public sealed class NpcAi
                 fleet.CaptainId = officer.Id;
                 world.Log($"{officer.Name} was made captain of {fleet.Name}.");
             }
+
+            // under the navy its worlds call for, it lays hulls first and buys what they lack (docs/MILITARY.md, "Rivals that fight back")
+            if (Arm(world, house, head, rules, executor, ctx)) continue;
 
             // otherwise, keep the yards busy when the treasury is comfortable: the heaviest class it can field
             var holding = world.HoldingsOf(house.Id).Where(h => h.SystemId != "").OrderBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();

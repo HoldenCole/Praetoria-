@@ -1662,3 +1662,29 @@ the taker is theirs: the house lays none for it before the peace. A venture foun
 warning that a war is coming says so where the house's ventures are not insured, while the premium is still the peace rate.
 The other houses do not insure. Tests: `VentureTests`, "Insured ventures sacked".
 
+
+## Rivals that fight back
+
+The price trend of 2026-12-23: "Harrow had 3 hulls and was finished after one battle; most houses have 0 to 2." Measured over thirty years with
+a passive player (`praetoria navies`), most of the twenty-six rival houses kept no more than three hulls, one to three wars were fought in a
+saga, and the houses sat on coin they could not turn into ships for want of materials. Now (`NpcAi.Arming`):
+
+- **A navy in keeping with its worlds.** A house wants two hulls, two more a world, its rank in hulls, and three more at war
+  (`NpcAi.NavyWanted`). Under that, it lays the heaviest hull it can pay for and buys the materials and metals it lacks at the Reach's
+  prices, by the player's own commands and from its own treasury. In peace it lays one every other year, out of what it holds above half
+  its reserve, and none while helium-3 stands at half again its usual price.
+- **It rebuilds.** At war, and for five years after losing half its hulls, it lays two a year and spends the whole treasury on them.
+- **Neighbours fall out.** At most every three years, and never with more than three such wars burning, a house of four hulls or more goes to war with one whose
+  seat lies within four lanes: for blood owed, for ill will, or, under a grasping head that outguns it by half, for a world it wants. A pact, a treaty or a truce
+  prevents it. The player's house is never the one chosen: its wars have causes of their own. None begins during the tutorial.
+
+| Thirty years, one saga a start | Before | After |
+|---|---|---|
+| Hulls of the greatest house | 6 to 9 | 12 to 14 |
+| Hulls of the twelfth house | 1 to 2 | 6 to 9 |
+| Wars begun | 1 to 3 | 10 to 17 |
+| Worlds that changed hands | 9 to 12 | 6 to 15 |
+| Houses in debt | none | none |
+| Buildings standing | 99 to 103 | 84 to 100 |
+
+RNG-free. Tested in `tests/RivalNavyTests.cs`.

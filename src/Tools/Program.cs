@@ -60,6 +60,7 @@ try
         "balance"  => Probes.Balance(opts),
         "econ"     => Probes.Econ(opts),
         "scale"    => ScaleProbe.Run(opts),
+        "navies"   => NavyProbe.Run(opts),
         "laws"     => LawsProbe.Run(opts),
         "edicts"   => EdictsProbe.Run(opts),
         "caesar"   => Probes.Caesar(opts),

@@ -14,6 +14,8 @@
   sound off and on.
 
 ### Changed
+- **Rival houses fight back** (docs/MILITARY.md, "Rivals that fight back"). They arm to match their worlds, rebuild after a beating, and go to war
+  with their neighbours, so the great houses sail ten hulls and more and the borders move without you.
 - **Building starts from three picture cards.** The steward's best three for a world stand first, with what each costs, clears and pays back; the full
   table is under them, and its buttons no longer run off the edge. The picked fleet's bar is never squeezed narrower than its Send button.
 - **The interface has a look of its own** (docs/VISUAL_SYSTEM.md 2.10). Windows are cut from porphyry in frames of green bronze, and each hangs a
