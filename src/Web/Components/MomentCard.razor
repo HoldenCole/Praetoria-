@@ -2,14 +2,14 @@
 @inject Sound Sfx
 @* A moment of the year (docs/VISUAL_SYSTEM.md, "The year's moments"), built from the succession screen's parts: the moment's painting
    full-bleed (SceneArt.ForMoment), darkened toward the middle where the type stands; the kicker with the year between laurel sprays;
-   the title in Cinzel over a gilt rule; the cast: the one it is about in the large plate (the dead in grey with the mourning ribbon,
+   the title in Grenze over a gilt rule; the cast: the one it is about in the large plate (the dead in grey with the mourning ribbon,
    the newborn, the one come of age, the head of the house that declares war), or the couple side by side with the moment's glyph
    between them, and the family around as smaller plates, each named with their tie to you; where the other side has no face, its
    arms; the words in Alegreya: why it happened (Moment.Why), the figures under it small (Moment.Text), and the closing line of the
    kind's pool (Moment.Close; docs/EVENTS.md, "The moments' words"); one gold plate. A rank risen sets the house's arms beside the head. Enter or Esc closes it too (Index.Key). The scripts know it by
    .overlay.mo-veil[data-moment], its plates by [data-face] and its plate's button by [data-moment-go]. *@
 @{
-    var w = G.World!; var m = Moment; var mine = w.Protagonist is { } p ? w.House(p.HouseId) : null; string accent = m.Accent.Length > 0 ? m.Accent : mine?.AccentColor ?? "#888";   // a bench's colours on its card (round 2, B-17)
+    var w = G.World!; var m = Moment; var mine = w.Protagonist is { } p ? w.House(p.HouseId) : null; string accent = m.Accent.Length > 0 ? m.Accent : mine?.AccentColor ?? "#888888";   // a bench's colours on its card (round 2, B-17)
     var lead = m.Lead.Select(f => (f, c: w.Char(f.Id))).Where(x => x.c != null).Select(x => (x.f, c: x.c!)).ToList();
     var around = m.Around.Select(f => (f, c: w.Char(f.Id))).Where(x => x.c != null).Select(x => (x.f, c: x.c!)).ToList();
     var left = around.Take((around.Count + 1) / 2).ToList(); var right = around.Skip(left.Count).ToList();
@@ -90,7 +90,7 @@
     {
         var h = G.World!.House(c.HouseId);
         <div class="mo-who @(lead ? "lead" : "side") @(c.Alive ? "" : "dead")" data-face="@c.Id" data-lead="@(lead ? "1" : null)" data-alive="@(c.Alive ? "1" : "0")">
-            <Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Alive="@c.Alive" Accent="@(h?.AccentColor ?? "#888")" Size="@(lead ? 220 : 100)" Height="@(lead ? 274 : 124)" />
+            <Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Alive="@c.Alive" Accent="@(h?.AccentColor ?? "#888888")" Size="@(lead ? 220 : 100)" Height="@(lead ? 274 : 124)" />
             <b class="mo-name">@c.Name</b>@if (f.Says.Length > 0) { <span class="mo-says">@Parts(f.Says)</span> }
         </div>
     };

@@ -8,20 +8,18 @@ Praetoria's code and writing are the project's own. The browser client uses thes
   The interface glyphs of docs/VISUAL_SYSTEM.md (the rail, stocks, skills, traits, alerts, map tools) are drawn from the same
   set's raw SVGs (github.com/game-icons/icons): by **Lorc** and **Delapouite**, CC BY 3.0. The marks for helium-3, rare earths
   and isotopes are drawn for the game.
-- **Fonts**: Cinzel (Natanael Gama, The Cinzel Project Authors), Alegreya roman and italic (Huerta Tipográfica, The Alegreya
-  Project Authors) and IBM Plex Sans (IBM Corp.), [SIL Open Font License 1.1](https://openfontlicense.org). Kept in the game, in
-  `src/Web/wwwroot/fonts/` and declared by `css/fonts.css`, so it draws in them offline: the latin files Google Fonts serves, taken
-  unchanged from the [Fontsource](https://fontsource.org) packages `@fontsource/alegreya`, `@fontsource-variable/alegreya`,
-  `@fontsource-variable/cinzel`, `@fontsource/ibm-plex-sans` and `@fontsource-variable/ibm-plex-sans` (5.3.0). Each family's
-  licence and copyright is beside its files (`OFL-Alegreya.txt`, `OFL-Cinzel.txt`, `OFL-IBMPlexSans.txt`), and
-  `fonts/README.md` lists each file. `IBMPlexSans-var.woff2` also draws the digits in Cinzel titles (`app.css`).
+- **Fonts**: Grenze (Omnibus-Type, The Grenze Project Authors), Alegreya roman and italic and Alegreya Sans (Huerta Tipográfica),
+  [SIL Open Font License 1.1](https://openfontlicense.org). Kept in the game, in `src/Web/wwwroot/fonts/` and declared by
+  `css/fonts.css`, so it draws in them offline: the latin files, unchanged, of the [Fontsource](https://fontsource.org) packages
+  `@fontsource/grenze`, `@fontsource/alegreya`, `@fontsource-variable/alegreya` and `@fontsource/alegreya-sans`. Each family's
+  licence and copyright is beside its files, and `fonts/README.md` lists each file.
 - **Scripts** (`src/Web/wwwroot/js/vendor/`): [three.js](https://threejs.org) r160 by the three.js authors, which draws the map
   and the rooms, from the npm package `three@0.160.0` (the module build and ten of its addons), MIT licence
   (`js/vendor/three/LICENSE`); [Floating UI](https://floating-ui.com) 1.8.0, which places the tooltips, MIT licence
   (`js/vendor/floating-ui.LICENSE.txt`). Both are kept in the game, not loaded from a CDN (`js/vendor/README.md`).
-- **Textures** (`src/Web/wwwroot/img/tex/`): `steel-brushed.jpg` from ambientCG Metal009 and `leather-dark.jpg` from ambientCG
-  Leather026 ([ambientCG](https://ambientcg.com), CC0 1.0), made seamless at 512 pixels, high-passed and tinted for the game.
-- **Frames** (`src/Web/wwwroot/img/ui/`): the window, medium and small brass frames are drawn for the game (SVG); the wax seal,
+- **Textures** (`src/Web/wwwroot/img/tex/`): the porphyry and the green bronze are made for the game in code, by
+  `tools/art/look/stone.py`.
+- **Frames** (`src/Web/wwwroot/img/ui/`): the window, medium and small bronze frames are drawn for the game (SVG); the wax seal,
   the arms, the standard, the laurel sprays (halves of Lorc's laurels, CC BY 3.0), globes and pips are drawn in SVG and CSS.
 - **The portraits** (`src/Web/wwwroot/img/portraits/`): made by `tools/art/heads/` with Blender from
   [MakeHuman](http://www.makehumancommunity.org/)'s head mesh, face targets, skins, eyes and brows (CC0). No image model.

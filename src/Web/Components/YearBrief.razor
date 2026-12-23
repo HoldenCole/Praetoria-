@@ -223,7 +223,7 @@
         <Row Class="@($"yb-line brief-line {l.Tone}" + (grave ? " grave" : "") + (l.Bold ? " bold" : ""))" Wrap="true" Name="@l.Text" Tip="Open the place this can be seen" OnClick="() => OnGo.InvokeAsync(go)" data-grave="@(grave ? l.Grave.ToString() : null)" data-subject="@(l.PersonId.Length > 0 ? l.PersonId : null)">
             <Picture>
                 <span class="yb-pic">
-                @if (c != null) { <Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Alive="@c.Alive" Accent="@(ch?.AccentColor ?? "#888")" Size="46" Height="56" Opens="false" Titled="false" /> }
+                @if (c != null) { <Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Alive="@c.Alive" Accent="@(ch?.AccentColor ?? "#888888")" Size="46" Height="56" Opens="false" Titled="false" /> }
                 else { <span class="yb-crop"><img src="img/scenes/@(SceneOf(kind, l)).webp" alt="" loading="eager" decoding="async" /></span> }
                 @* a gain or a loss: a small badge on the picture, never a lone glyph at the row's end (it would read as Add) *@
                 @if (l.Tone is "good" or "warn") { <span class="yb-badge @(l.Tone)" title="@(l.Tone == "good" ? "Good for the house" : "Bad for the house")"><Icon Name="@(l.Tone == "good" ? "plus" : "minus")" Tone="@(l.Tone == "good" ? "good" : "ember")" Size="12" Class="bl-mark" /></span> }
@@ -235,7 +235,7 @@
 
     /// <summary>The year's greatest moment as the banner at the head of the brief (docs/VISUAL_SYSTEM.md, "The year's moments"): its
     /// painting across the band, darkened to the left where the faces and type stand; the one it is about in a plate (or the other
-    /// side's arms), up to two of those around it smaller beside; the kicker in capitals, the title in Cinzel and its line of prose; a red
+    /// side's arms), up to two of those around it smaller beside; the kicker in capitals, the title in Grenze and its line of prose; a red
     /// rim under it for ill news. The whole of it opens where the moment can be seen, as its line does.</summary>
     private RenderFragment Banner(Moment m, int year) => __builder =>
     {
@@ -253,12 +253,12 @@
                 @foreach (var x in lead)
                 {
                     var h = w.House(x.c.HouseId);
-                    <span class="yb-ban-who lead" data-face="@x.c.Id"><Portrait Id="@x.c.Id" Name="@x.c.Name" Sex="@x.c.Sex" Age="@x.c.Age" Alive="@x.c.Alive" Accent="@(h?.AccentColor ?? "#888")" Size="64" Height="80" Opens="false" Titled="false" /></span>
+                    <span class="yb-ban-who lead" data-face="@x.c.Id"><Portrait Id="@x.c.Id" Name="@x.c.Name" Sex="@x.c.Sex" Age="@x.c.Age" Alive="@x.c.Alive" Accent="@(h?.AccentColor ?? "#888888")" Size="64" Height="80" Opens="false" Titled="false" /></span>
                 }
                 @foreach (var x in around)
                 {
                     var h = w.House(x.c.HouseId);
-                    <span class="yb-ban-who side" data-face="@x.c.Id"><Portrait Id="@x.c.Id" Name="@x.c.Name" Sex="@x.c.Sex" Age="@x.c.Age" Alive="@x.c.Alive" Accent="@(h?.AccentColor ?? "#888")" Size="40" Height="50" Opens="false" Titled="false" /></span>
+                    <span class="yb-ban-who side" data-face="@x.c.Id"><Portrait Id="@x.c.Id" Name="@x.c.Name" Sex="@x.c.Sex" Age="@x.c.Age" Alive="@x.c.Alive" Accent="@(h?.AccentColor ?? "#888888")" Size="40" Height="50" Opens="false" Titled="false" /></span>
                 }
             </span>
             <span class="yb-ban-txt">

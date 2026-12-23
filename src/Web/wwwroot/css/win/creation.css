@@ -41,14 +41,14 @@
 .fr-mi:hover::after, .fr-mi:focus-visible::after { opacity: 1; }
 .fr-mi.lit { color: var(--brass-hi); } .fr-mi.lit::before { opacity: 1; background: var(--brass); }
 .fr-mi.file { overflow: hidden; } .fr-mi.file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
-.fr-ver { margin: 1.4rem 0 0 1.6rem; font: 500 .8333rem/1 var(--f-ui); color: var(--ink-mute); letter-spacing: .04em; display: flex; align-items: center; gap: .5rem; text-shadow: 0 1px 2px #000000; }
+.fr-ver { margin: 1.4rem 0 0 1.6rem; font: 500 .8333rem/1 var(--f-ui); color: var(--ink-mute); display: flex; align-items: center; gap: .5rem; text-shadow: 0 1px 2px #000000; }
 .fr-ver i { width: .3333rem; height: .3333rem; transform: rotate(45deg); background: var(--brass-mid); }
 .fr-err { margin: .6rem 0 0 1.6rem; font: 500 .9333rem/1.35 var(--f-ui); }
 
 /* ---- the starts: framed portrait plates along the foot, the protagonist's age in large numerals ---- */
 .fr-starts { position: relative; z-index: 2; flex: none; margin: auto 3.4667rem 2.2rem; padding-top: 2.4rem; }
 .fr-starts-head { display: flex; align-items: center; gap: .8rem; margin-bottom: .9rem; }
-.fr-starts-head .ui-kick { font-size: .8667rem; letter-spacing: .16em; }
+.fr-starts-head .ui-kick { font-size: .8667rem; }
 .fr-hr { flex: 1; height: 1px; background: linear-gradient(90deg, #4c8e7a, rgba(108, 174, 153,.5) 40%, rgba(108, 174, 153,0)); }
 .fr-plates { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 1.0667rem; }
 .fr-plate { display: flex; flex-direction: column; align-items: stretch; gap: 0; min-width: 0; padding: 0; margin: 0; background: none; border: 0; text-align: left; cursor: pointer; color: var(--ink);
@@ -69,7 +69,7 @@
 .fr-age.any { font-size: 1.8667rem; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 .3rem; max-width: 80%; }
 .fr-age.any small { flex-basis: 100%; }
 .fr-age.any i { font: italic 400 1rem/1 var(--f-prose); -webkit-text-fill-color: var(--ink-dim); }
-.fr-plate .sc-name { display: block; margin-top: .6rem; font: 600 1rem/1.2 var(--f-display); color: #bae5d6; text-shadow: 0 1px 3px #000000; min-height: 2.4em; }
+.fr-plate .sc-name { display: block; margin-top: .6rem; font: 600 1rem/1.2 var(--f-display); color: #fff0da; text-shadow: 0 1px 3px #000000; min-height: 2.4em; }
 .fr-plate-sub { display: flex; flex-direction: column; gap: .2rem; margin-top: .2rem; font: 500 .8667rem/1.2 var(--f-ui); color: var(--ink-dim); text-shadow: 0 1px 2px #000000; }
 .fr-hard { font: 600 .8rem/1.1 var(--f-ui); color: var(--ink-dim); }
 .fr-hard.good { color: var(--good); } .fr-hard.warn { color: var(--warn); }
@@ -319,7 +319,7 @@
 .ws-namerow { display: flex; align-items: baseline; gap: .6667rem; margin: .5333rem var(--fr-gut-r, 1.6rem) .4rem var(--fr-gut-l, 1.8667rem); }
 .ws-title-pre { font: 600 1.4667rem/1 var(--f-display); color: var(--ink-dim); }
 .fr-in.ws-title-in { flex: 1; min-width: 0; height: auto; padding: .1333rem .2667rem; border: 0; border-bottom: 1px solid rgba(108, 174, 153,.35); background: transparent; box-shadow: none;
-  font: 600 1.6rem/1.2 var(--f-display); color: #c0ecdd; }
+  font: 600 1.6rem/1.2 var(--f-display); color: #fff0da; }
 .fr-in.ws-title-in:focus { outline: 0; border-bottom-color: var(--brass-hi); background: rgba(18, 4, 10,.4); }
 .fr-in.ws-title-in::placeholder { color: var(--ink-mute); font-style: normal; }
 .ws-ladder { display: flex; align-items: center; flex-wrap: wrap; gap: .2rem; }
@@ -489,11 +489,11 @@
   border: 1px solid #000000; border-radius: 2px; background: linear-gradient(180deg, rgba(255, 255, 255,.03), rgba(0, 0, 0,.16)), linear-gradient(90deg, rgba(108, 174, 153,.06), rgba(108, 174, 153,0) 60%); box-shadow: inset 0 1px 0 rgba(255, 255, 255,.05), 0 0 0 1px rgba(76, 142, 122,.18); }
 .ws-kin-main { display: flex; flex-direction: column; gap: .5333rem; min-width: 0; }
 .ws-kin-head { display: flex; align-items: center; flex-wrap: wrap; gap: .5333rem .8rem; }
-.ws-kin-card .ws-kin-what { min-width: 0; font: 600 1.0667rem/1.1 var(--f-display); color: #bce7d8; }
+.ws-kin-card .ws-kin-what { min-width: 0; font: 600 1.0667rem/1.1 var(--f-display); color: #fff0da; }
 .ws-kin-x { margin-left: auto; }
 .ws-kin-sex button { height: 1.7333rem; padding: 0 .6rem; }
 .fr-in.ws-kin-nm { width: 100%; max-width: 24rem; height: auto; padding: .1333rem .2667rem; border: 0; border-bottom: 1px solid rgba(108, 174, 153,.35); border-radius: 0; background: transparent; box-shadow: none;
-  font: 600 1.0667rem/1.2 var(--f-display); color: #c0ecdd; }
+  font: 600 1.0667rem/1.2 var(--f-display); color: #fff0da; }
 .fr-in.ws-kin-nm:focus { outline: 0; border-bottom-color: var(--brass-hi); background: rgba(18, 4, 10,.4); }
 .fr-in.ws-kin-nm::placeholder, .fr-in.cc-name-in::placeholder { font: italic 400 .9333rem/1.2 var(--f-ui); letter-spacing: 0; color: var(--ink-mute); }
 .ws-kin-card.dead { background: linear-gradient(180deg, rgba(255, 255, 255,.02), rgba(0, 0, 0,.2)); }
@@ -606,7 +606,7 @@
 .box.handbook .hb-term.on { color: var(--brass-hi); font-weight: 600; background: linear-gradient(90deg, rgba(108, 174, 153,.16), rgba(108, 174, 153,.02)); }
 .box.handbook .hb-term:hover::before, .box.handbook .hb-term.on::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--brass); }
 .box.handbook .hb-def { padding: 1.2rem 0 1rem 1.6rem; overflow-y: auto; }
-.box.handbook .hb-def-t { margin: .4rem 0 .6rem; font: 600 1.4667rem/1.15 var(--f-display); color: #c0ecdd; text-transform: none; }
+.box.handbook .hb-def-t { margin: .4rem 0 .6rem; font: 600 1.4667rem/1.15 var(--f-display); color: #fff0da; text-transform: none; }
 .box.handbook .hb-def-p { margin: 0 0 1rem; max-width: 34em; font: 400 1.1333rem/1.55 var(--f-prose); color: #e3d9c0; }
 .box.handbook .hb-go { gap: .4rem; }
 :where(.ui-w760) .box.handbook .hb-codex { grid-template-columns: minmax(0, 1fr); height: auto; } :where(.ui-w760) .box.handbook .hb-list { max-height: 40vh; }
@@ -661,7 +661,7 @@
 .ws-labels { position: absolute; inset: 0; pointer-events: none; }
 .ws-lbl { position: absolute; transform: translate(-50%, calc(-100% - .7rem)); padding: .1333rem .4rem .1333rem; font: 600 .8667rem/1.1 var(--f-ui); color: #ebe6d8; white-space: nowrap;
   background: rgba(17, 4, 9,.62); box-shadow: 0 0 6px 2px rgba(17, 4, 9,.55), inset 0 -2px 0 var(--hc, transparent); border-radius: 2px; text-shadow: 0 1px 2px #000000, 0 0 3px #000000; }
-.ws-lbl.mine { color: #afdacb; }
+.ws-lbl.mine { color: #eadccb; }
 .ws-lbl.here { z-index: 2; color: #ffffff; }
 
 /* ---- the persona loop, G-26. The points say their budget before the bar ("65 of 60 points"), and the bar keeps its fill inside it, so
@@ -669,7 +669,7 @@
 .ws-power .ws-of { color: var(--ink-mute); white-space: nowrap; }
 .ws-power .ws-bar { overflow: hidden; }
 .ws-power .ws-bar.over { box-shadow: inset 0 1px 2px #000000, 0 0 0 1px rgba(224, 85, 63,.55); }
-.fr-rule[data-setting="seed"] .ui-step input[type="number"] { width: 5.6rem; min-width: 5.6rem; padding: 0 .3333rem; letter-spacing: .02em; }
+.fr-rule[data-setting="seed"] .ui-step input[type="number"] { width: 5.6rem; min-width: 5.6rem; padding: 0 .3333rem; }
 .fr-rule[data-setting="seed"] .fr-rule-v { flex-wrap: nowrap; white-space: nowrap; }
 .fr-fact-hard .fr-fact-start { font-size: .8667rem; font-weight: 500; color: var(--ink-dim); }
 /* the points ceiling: the switch, then the size of the ceiling when it is on (docs/CHARACTER.md, "The points ceiling") */

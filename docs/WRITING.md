@@ -165,7 +165,7 @@ The Chronicle opens on **The book** (`ChronicleBook`, `BookPages.razor`); the fu
   ("the Reach's war with the Vashti Khanates, still being fought (from XVIII)": `LifePage.BeyondSays`, the playtest of 2026-12). The succession screen gives the old head's closing line and a link to it.
 - **The saga's close** (`Epilogue.Close`): the title, the opening, each chapter's title and arc with its head's closing line, the
   house's record, and the last word.
-- The year's numeral is a Roman one, in the margin, in Cinzel brass; the paragraph has a drop capital when it runs to three lines.
+- The year's numeral is a Roman one, in the margin, in Grenze red; the paragraph has a drop capital when it runs to three lines.
 
 ## Checking
 

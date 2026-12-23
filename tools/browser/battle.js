@@ -25,7 +25,7 @@ const ONCE = ['line', 'skirmish', 'boarding', 'torpedoes'];
 
   async function run() {
   browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--disable-gpu-rasterization'] });
-  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: +(process.env.PRAETORIA_SCALE || 1) }); page.setDefaultTimeout(180000);
+  const page = await browser.newPage({ viewport: { width: +(process.env.PRAETORIA_W || 1600), height: +(process.env.PRAETORIA_H || 1000) }, deviceScaleFactor: +(process.env.PRAETORIA_SCALE || 1) }); page.setDefaultTimeout(180000);
   page.on('pageerror', e => errors.push(e.message.slice(0, 300))); page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
   const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) fails.push(what); };
   const skip = what => console.log('skip ' + what);

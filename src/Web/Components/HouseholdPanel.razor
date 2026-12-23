@@ -24,7 +24,7 @@
         {
             var mh = w.House(mentor.HouseId);
             <Row Name="@mentor.Name" SubText="@($"of {mh?.Name} · {Rank(mentor)} · {Best(mentor)} · {Years(w.Turn - p.JoinedTurn)}")" data-mentor="@mentor.Id">
-                <Picture><Portrait Id="@mentor.Id" Name="@mentor.Name" Sex="@mentor.Sex" Age="@mentor.Age" Accent="@(mh?.AccentColor ?? "#888")" Size="46" Height="56" /></Picture>
+                <Picture><Portrait Id="@mentor.Id" Name="@mentor.Name" Sex="@mentor.Sex" Age="@mentor.Age" Accent="@(mh?.AccentColor ?? "#888888")" Size="46" Height="56" /></Picture>
                 <NameExtra><span class="hs-tag gold">@($"has you under {Pronoun.His(mentor)} wing")</span></NameExtra>
                 <Action><Plate Label="@($"Leave {Pronoun.Him(mentor)}")" Small="true" Tip="@($"You leave {Pronoun.His(mentor)} wing. {Pronoun.HeCap(mentor)} {Pronoun.Verb(mentor, "teach", "teaches")} you nothing more.")" OnClick="() => G.Execute(new MentorCommand(pid, string.Empty))" /></Action>
             </Row>
@@ -35,7 +35,7 @@
             {
                 string sid = sx.Id; var no = new MentorCommand(pid, sid).Refusal(G.Ctx); int reg = Opinion.Of(w, sx.Id, pid); var sh = w.House(sx.HouseId);
                 <Row Name="@sx.Name" SubText="@($"{Rank(sx)} · of {sh?.Name} · {Best(sx)}")">
-                    <Picture><Portrait Id="@sx.Id" Name="@sx.Name" Sex="@sx.Sex" Age="@sx.Age" Accent="@(sh?.AccentColor ?? "#888")" Size="46" Height="56" /></Picture>
+                    <Picture><Portrait Id="@sx.Id" Name="@sx.Name" Sex="@sx.Sex" Age="@sx.Age" Accent="@(sh?.AccentColor ?? "#888888")" Size="46" Height="56" /></Picture>
                     <Cells><span class="ui-cell @(reg > 20 ? "ui-up" : reg < -20 ? "ui-down" : "")" title="@RegardWhy.Card(w, sx.Id, pid, c)" data-regard="@reg">@Fig(reg)<small>&nbsp;regard</small></span></Cells>
                     <Action><Plate Label="@($"Ask {Pronoun.Him(sx)}")" Small="true" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="false" Need="@(no ?? "")" Tip="@($"[open-book] Ask {sx.Name} to take you under {Pronoun.His(sx)} wing\n{Pronoun.HeCap(sx)} would teach you what {Pronoun.He(sx)} {Pronoun.Is(sx)} best at: {Best(sx)}.")" OnClick="() => G.Execute(new MentorCommand(pid, sid))" /></Action>
                 </Row>
@@ -71,7 +71,7 @@
             var take = new HouseholdCommand(pid, HouseholdCommand.TakeIn, wid, kind).Refusal(G.Ctx); int waits = HouseholdSystem.PetitionYears - (w.Turn - pe.Since);
             string asks = kind == HouseholdSystem.Ward ? $"{wh?.Name} asks you to take {who.Name} as a ward" : $"{who.Name} of {wh?.Name} asks for a place in your household";
             <Row Class="incoming" Name="@who.Name" SubText="@($"{asks} · {who.Age}, {Rank(who)} · {Best(who)} · {(waits <= 1 ? $"this is the last year {Pronoun.He(who)} will wait" : $"{Pronoun.He(who)} will wait {waits} more years")}")" Tip="@asks" data-petition-person="@who.Id">
-                <Picture><Portrait Id="@who.Id" Name="@who.Name" Sex="@who.Sex" Age="@who.Age" Accent="@(wh?.AccentColor ?? "#888")" Size="46" Height="56" /></Picture>
+                <Picture><Portrait Id="@who.Id" Name="@who.Name" Sex="@who.Sex" Age="@who.Age" Accent="@(wh?.AccentColor ?? "#888888")" Size="46" Height="56" /></Picture>
                 <NameExtra><span class="hs-tag warn">asks</span></NameExtra>
                 <Action><span class="hs-acts">
                     <Plate Label="@($"Take {Pronoun.Him(who)} in")" Small="true" Primary="false" CostIcon="public-speaker" CostText="@HouseholdSystem.TakeInInfluence.ToString()" Locked="@(take != null)" Disabled="@(take != null)" ShowNeed="false" Need="@(take ?? "")" Tip="@asks" OnClick="() => G.Execute(new HouseholdCommand(pid, HouseholdCommand.TakeIn, wid, kind))" />
@@ -101,7 +101,7 @@
             {
                 var sh = w.House(sp!.HouseId); var mar = w.MarriageOf(ours.Id); int spRegard = Opinion.Of(w, sp.Id, pid);
                 <Row Name="@sp.Name" SubText="@($"{sp.Age} · of {sh?.Name ?? "another house"} · married to {(ours.Id == pid ? "you" : ours.Name)}{(mar != null ? $" {CourtshipSystem.WedSays(w, mar)} · {(mar.Warmth >= CourtshipSystem.WarmAt ? "a warm marriage" : mar.Warmth <= CourtshipSystem.ColdAt ? "a cold marriage" : "a settled marriage")}" : "")}")">
-                    <Picture><Portrait Id="@sp.Id" Name="@sp.Name" Sex="@sp.Sex" Age="@sp.Age" Accent="@(sh?.AccentColor ?? "#888")" Size="46" Height="56" /></Picture>
+                    <Picture><Portrait Id="@sp.Id" Name="@sp.Name" Sex="@sp.Sex" Age="@sp.Age" Accent="@(sh?.AccentColor ?? "#888888")" Size="46" Height="56" /></Picture>
                     <Cells>@if (sp.Id != pid) { <span class="ui-cell @(spRegard > 20 ? "ui-up" : spRegard < -20 ? "ui-down" : "")" title="@RegardWhy.Card(w, sp.Id, pid, c)" data-regard="@spRegard">@Fig(spRegard)</span> }</Cells>
                 </Row>
             }
@@ -137,7 +137,7 @@
                         {
                             var x = t.x; var xh = w.House(x.HouseId); string xid = x.Id; string kind = t.kind; var no = new HouseholdCommand(pid, HouseholdCommand.TakeIn, xid, kind).Refusal(G.Ctx);
                             <tr>
-                                <td title="@Best(x)"><span class="hs-td-who"><Portrait Id="@x.Id" Name="@x.Name" Sex="@x.Sex" Age="@x.Age" Accent="@(xh?.AccentColor ?? "#888")" Size="24" Height="28" />@x.Name <small>@x.Age</small></span></td>
+                                <td title="@Best(x)"><span class="hs-td-who"><Portrait Id="@x.Id" Name="@x.Name" Sex="@x.Sex" Age="@x.Age" Accent="@(xh?.AccentColor ?? "#888888")" Size="24" Height="28" />@x.Name <small>@x.Age</small></span></td>
                                 <td class="hs-td-l">@xh?.Name</td>
                                 <td class="hs-td-l">@HouseholdSystem.KindName(kind)</td>
                                 <td class="@(t.will.score >= HouseholdSystem.WillingAt ? "ui-up" : "ui-down")" title="@string.Join(" · ", t.will.why)">@t.will.score</td>

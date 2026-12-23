@@ -78,11 +78,11 @@ const scale = +(process.env.PRAETORIA_SCALE || 1);
     check(!list.some(f => f.status === 'error'), `${where}: no face failed to load` + (list.some(f => f.status === 'error') ? ': ' + list.filter(f => f.status === 'error').map(f => f.family + ' ' + f.weight).join(', ') : ''));
     const m = await page.evaluate(() => {
       const g = document.createElement('canvas').getContext('2d'), w = f => { g.font = f; return g.measureText('Year 11 of the Reach, Hagen Varro').width; };
-      return { cinzel: [w('600 40px Cinzel, monospace'), w('600 40px monospace')], alegreya: [w('italic 400 40px Alegreya, monospace'), w('italic 400 40px monospace')],
-        plex: [w('500 40px "IBM Plex Sans", monospace'), w('500 40px monospace')] };
+      return { grenze: [w('600 40px Grenze, monospace'), w('600 40px monospace')], alegreya: [w('italic 400 40px Alegreya, monospace'), w('italic 400 40px monospace')],
+        sans: [w('500 40px "Alegreya Sans", monospace'), w('500 40px monospace')] };
     });
-    check(Math.abs(m.cinzel[0] - m.cinzel[1]) > 4 && Math.abs(m.alegreya[0] - m.alegreya[1]) > 4 && Math.abs(m.plex[0] - m.plex[1]) > 4,
-      `${where}: a line in each face measures as that face, not the fallback (Cinzel ${m.cinzel.map(Math.round).join(' against ')}, Alegreya ${m.alegreya.map(Math.round).join(' against ')}, Plex ${m.plex.map(Math.round).join(' against ')})`);
+    check(Math.abs(m.grenze[0] - m.grenze[1]) > 4 && Math.abs(m.alegreya[0] - m.alegreya[1]) > 4 && Math.abs(m.sans[0] - m.sans[1]) > 4,
+      `${where}: a line in each face measures as that face, not the fallback (Grenze ${m.grenze.map(Math.round).join(' against ')}, Alegreya ${m.alegreya.map(Math.round).join(' against ')}, Alegreya Sans ${m.sans.map(Math.round).join(' against ')})`);
   }
 
   // ---- the title ----

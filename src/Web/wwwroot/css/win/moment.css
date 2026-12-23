@@ -15,9 +15,9 @@
 .mo-stage { position: relative; max-width: 74rem; width: calc(100% - 2rem); margin: 0 auto; padding: clamp(1rem, 4vh, 2.8rem) 1rem 1.2rem; min-height: 100%;
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; animation: rise .3s ease-out both;
   --lead: clamp(11.3333rem, 32vh, 18.2667rem); }
-.mo-title { margin: .6rem 0 0; font: 600 2.6667rem/1.08 var(--f-display); color: #c3efe0; text-transform: none; text-wrap: balance;
+.mo-title { margin: .6rem 0 0; font: 600 2.6667rem/1.08 var(--f-display); color: #fff0da; text-transform: none; text-wrap: balance;
   text-shadow: 0 -1px 0 rgba(0, 0, 0,.8), 0 1px 0 rgba(186, 229, 214,.16), 0 3px 14px #000000, 0 0 30px rgba(0, 0, 0,.8); }
-.mo-title.long { font-size: 2.1333rem; letter-spacing: .06em; }
+.mo-title.long { font-size: 2.1333rem; }
 .mo-rule { width: min(28rem, 90%); }
 
 /* the cast: the one it is about large in the middle column, the family around it in the side columns, all on one foot line */
@@ -35,8 +35,8 @@
 .mo-who.lead .portrait { width: calc(var(--lead) * .803) !important; height: var(--lead) !important; }
 .mo-stage.pair .mo-who.lead .portrait { width: calc(var(--lead) * .7) !important; height: calc(var(--lead) * .872) !important; }
 .mo-who.side .portrait { width: calc(var(--lead) * .4) !important; height: calc(var(--lead) * .498) !important; }
-.mo-who .mo-name { display: block; max-width: 100%; margin-top: .6rem; font: 600 1.0667rem/1.15 var(--f-display); color: #bee9da; text-shadow: 0 1px 4px #000000, 0 0 10px rgba(0, 0, 0,.8); }
-.mo-who.lead .mo-name { font-size: 1.4667rem; color: #c3efe0; white-space: nowrap; }
+.mo-who .mo-name { display: block; max-width: 100%; margin-top: .6rem; font: 600 1.0667rem/1.15 var(--f-display); color: #fff0da; text-shadow: 0 1px 4px #000000, 0 0 10px rgba(0, 0, 0,.8); }
+.mo-who.lead .mo-name { font-size: 1.4667rem; color: #fff0da; white-space: nowrap; }
 .mo-who .mo-says { display: block; margin-top: .3rem; font: 500 .9333rem/1.3 var(--f-ui); color: var(--ink-dim); text-shadow: 0 1px 3px #000000; }
 .mo-who.lead .mo-says { color: var(--brass-hi); }
 .mo-who .mo-says .mo-part { display: inline-block; max-width: 100%; }   /* a part goes whole to the next line, and breaks inside itself only when wider than the plate */
@@ -58,12 +58,12 @@
 /* the moment's figures as a small row, and its line behind an (i) (round 2, B-04) */
 .mo-words .mo-figs { margin-top: .45rem; display: flex; flex-wrap: wrap; gap: .25rem .9rem; align-items: baseline; justify-content: center; font: 400 .8667rem/1.4 var(--f-ui); color: #8acdb8; font-variant-numeric: tabular-nums lining-nums; }
 .mo-words .mo-figs b { font-weight: 600; color: #ece2c8; }
-.mo-words .mo-more > summary { list-style: none; cursor: pointer; display: inline-grid; place-items: center; width: 1.2rem; height: 1.2rem; border: 1px solid #438571; border-radius: 50%; font: italic 600 .8rem/1 var(--f-prose); color: #aed9ca; }
+.mo-words .mo-more > summary { list-style: none; cursor: pointer; display: inline-grid; place-items: center; width: 1.2rem; height: 1.2rem; border: 1px solid #438571; border-radius: 50%; font: italic 600 .8rem/1 var(--f-prose); color: #eadccb; }
 .mo-words .mo-more > summary::-webkit-details-marker { display: none; }
 .mo-words .mo-more[open] { flex-basis: 100%; }
 .mo-words .mo-more[open] > summary { margin-bottom: .2rem; }
 .mo-words .mo-more .mo-fig { display: block; margin-top: 0; }
-.mo-words .mo-close { margin-top: .5rem; font: italic 400 1.0667rem/1.4 var(--f-prose); color: #aed9ca; }
+.mo-words .mo-close { margin-top: .5rem; font: italic 400 1.0667rem/1.4 var(--f-prose); color: #eadccb; }
 /* an enemy gone is told in grey, and quieter */
 .mo-veil[data-moment="enemy"] .mo-art { filter: brightness(.9) contrast(1.04) saturate(.35); }
 .mo-veil[data-moment="enemy"] .mo-title { font-size: 2.1333rem; }
@@ -82,7 +82,7 @@
 .yb .yb-sub { margin: 0 1.0667rem .4rem 2.1333rem; padding: .4rem .6rem; border-left: 1px solid rgba(76, 142, 122,.35); }
 .yb .yb-ban-figs { display: flex; flex-wrap: wrap; gap: .15rem .8rem; font: 400 .8667rem/1.4 var(--f-ui); color: #8acdb8; font-variant-numeric: tabular-nums lining-nums; text-shadow: 0 1px 3px #000000; }
 .yb .yb-ban-figs b { font-weight: 600; color: #ece2c8; }
-.yb .yb-ban-now { font: 600 .8rem/1.3 var(--f-ui); letter-spacing: .04em; color: #aed9ca; text-shadow: 0 1px 3px #000000; }
+.yb .yb-ban-now { font: 600 .8rem/1.3 var(--f-ui); color: #eadccb; text-shadow: 0 1px 3px #000000; }
 .yb .yb-ban-fig { font: 400 .8667rem/1.4 var(--f-ui); color: #8acdb8; font-variant-numeric: tabular-nums lining-nums; text-shadow: 0 1px 3px #000000; }
 
 /* one gold plate, kept on the screen when the rest must scroll, and which of the year's cards this is */
@@ -125,7 +125,7 @@
 .yb .yb-ban-txt { display: flex; flex-direction: column; gap: .2667rem; min-width: 0; }
 .yb .yb-ban-kick { display: flex; align-items: center; gap: .4rem; font: 600 .7333rem/1 var(--f-ui); color: var(--brass-hi); text-shadow: 0 1px 3px #000000; }
 .yb .yb-ban-kick .icon { width: .9333rem; height: .9333rem; }
-.yb .yb-ban-title { font: 600 1.4667rem/1.12 var(--f-display); color: #c3efe0; text-wrap: balance; text-shadow: 0 -1px 0 rgba(0, 0, 0,.8), 0 2px 10px #000000; }
+.yb .yb-ban-title { font: 600 1.4667rem/1.12 var(--f-display); color: #fff0da; text-wrap: balance; text-shadow: 0 -1px 0 rgba(0, 0, 0,.8), 0 2px 10px #000000; }
 .yb .yb-ban-prose { font: 400 1rem/1.42 var(--f-prose); color: #ece2c8; font-variant-numeric: lining-nums; text-shadow: 0 1px 3px #000000; text-wrap: pretty; }
 .yb .yb-banner > .yb-open { position: absolute; right: .9333rem; top: 50%; margin-top: -.4rem; }
 .yb .yb-banner:hover > .yb-open { opacity: 1; }

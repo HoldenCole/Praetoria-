@@ -41,8 +41,8 @@
    sit on one line at the plate's width, and should a font run wider the year or the count goes whole to the next line, never split */
 .aim-kick { display: flex; flex-wrap: wrap; align-items: center; column-gap: .4rem; row-gap: .2rem; font: 600 .7333rem/1 var(--f-ui); color: var(--brass-ink); }
 .aim-kick > span { flex: none; white-space: nowrap; }
-.aim-count { margin-left: auto; letter-spacing: .04em; color: var(--ink-dim); }
-.aim-title { margin-top: .3333rem; font: 600 1.0667rem/1.18 var(--f-display); color: #c0ecdd; text-shadow: 0 1px 6px rgba(0, 0, 0,.9); }
+.aim-count { margin-left: auto; color: var(--ink-dim); }
+.aim-title { margin-top: .3333rem; font: 600 1.0667rem/1.18 var(--f-display); color: #fff0da; text-shadow: 0 1px 6px rgba(0, 0, 0,.9); }
 .aim-plate.folded .aim-title { font-size: .9333rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .aim-steps { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .3333rem; }
 .aim-steps li { display: flex; gap: .5333rem; align-items: flex-start; color: var(--ink-dim); }

@@ -264,7 +264,7 @@ export class Office {
 export function plaqueCanvas(name) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 56; const ctx = c.getContext('2d');
   ctx.fillStyle = '#1a1407'; ctx.fillRect(0, 0, 256, 56); ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 3; ctx.strokeRect(2, 2, 252, 52);
-  ctx.fillStyle = '#e6c77a'; ctx.font = '600 24px Cinzel, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(name.toUpperCase(), 128, 30, 236);
+  ctx.fillStyle = '#e6c77a'; ctx.font = '600 24px Grenze, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(name.toUpperCase(), 128, 30, 236);
   return c;
 }
 export function stripeCanvas(accent) {

@@ -9,7 +9,7 @@ competing designs; the mockups are in [docs/ui/](ui/)). It replaces this documen
 event-window rules, each marked below where it begins; the rest of this document (what the references do, the map, the rule for
 pictures of things, the art pipeline) still stands. In short: one metal, brass, everywhere, in every era and register; brushed
 steel at the screen's edges and a leather body inside one chamfered brass frame for every window; a painting at the head of
-every window; people as painted faces on portrait plates; Cinzel for titles, Alegreya for reading, IBM Plex Sans for figures and
+every window; people as painted faces on portrait plates; Grenze for titles, Alegreya for reading, Alegreya Sans for figures and
 controls (Cormorant is gone); gold means yours and red means danger, so no rival house wears either; every size in rem.
 
 ## What the references actually do

@@ -23,8 +23,8 @@
         <Right><span>@(epithet.Length > 0 ? Cap(epithet) + " · " : "")@Cap(LifeSystem.RenownName(renown, "your"))</span></Right>
         <ChildContent>
             <div class="you-meters">
-                <Meter Label="Health" Value="@p.Health" Max="100" Target="@cap" Color="@(p.Health < LifeSystem.Frail ? "#e0553f" : p.Health < LifeSystem.Sound ? "#e3a64a" : "#8cc47e")" Tip="@($"Health {p.Health}; at {p.Age} it can be no better than {cap} (the mark)")" />
-                <Meter Label="Renown" Value="@renown" Max="100" Color="#c9a24a" Tip="What you are apart from your house: how far you rose and what you did" />
+                <Meter Label="Health" Value="@p.Health" Max="100" Target="@cap" Color="@(p.Health < LifeSystem.Frail ? "#e0553f" : p.Health < LifeSystem.Sound ? "#fb9558" : "#8cc47e")" Tip="@($"Health {p.Health}; at {p.Age} it can be no better than {cap} (the mark)")" />
+                <Meter Label="Renown" Value="@renown" Max="100" Color="#e0c4a0" Tip="What you are apart from your house: how far you rose and what you did" />
             </div>
             <p class="you-note">You are <b class="@(p.Health < LifeSystem.Sound ? "ui-down" : "")">@LifeSystem.HealthName(p)</b>@(LifeSystem.IllBesides(p) ? ", and ill" : "")@(wounded ? ", and carrying a wound" : "")@(life is { Wounds: > 0 } ? $", wounded {Counted.Times(life.Wounds)} in your life" : ""). At @p.Age you can be no better than @cap.@(p.Health < LifeSystem.Frail ? " The frail lay their commands down, and do not live long." : "")</p>
             @if (w.Academy is { Graduated: true } year)
@@ -102,7 +102,7 @@
             {
                 var o = w.Char(kv.Key)!; var oh = w.House(o.HouseId);
                 <Row Wrap="true" Name="@o.Name" SubText="@TieSub(kv.Key, kv.Value, friend)" Class="@("you-person " + (friend ? "friend" : "enemy"))" Tip="@((friend ? "An old friend. " : "An old enemy. ") + TieRule)">
-                    <Picture><Portrait Id="@o.Id" Name="@o.Name" Sex="@o.Sex" Age="@o.Age" Accent="@(oh?.AccentColor ?? "#888")" Size="46" Height="56" /></Picture>
+                    <Picture><Portrait Id="@o.Id" Name="@o.Name" Sex="@o.Sex" Age="@o.Age" Accent="@(oh?.AccentColor ?? "#888888")" Size="46" Height="56" /></Picture>
                     <Cells><span class="ui-cell @(friend ? "ui-up" : "ui-down")"><Icon Name="@(friend ? "shaking-hands" : "crossed-sabres")" Tone="@(friend ? "good" : "ember")" Size="17" />@(friend ? "Friend" : "Enemy")</span></Cells>
                 </Row>
             }

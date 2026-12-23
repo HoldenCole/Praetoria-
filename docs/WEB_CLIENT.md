@@ -453,7 +453,7 @@ kept in the game, and the page asks nothing of any host but the one that serves 
   `./` addresses, which resolve against the page's `<base href>`, so the GitHub Pages build finds them too.
 - **The fonts** (SIL Open Font License 1.1) in `wwwroot/fonts/`, declared by `css/fonts.css`: byte for byte the latin
   files Google Fonts served for the old link, from the Fontsource packages on npm. A variable file where several weights are
-  asked for (Alegreya roman, Cinzel, IBM Plex Sans roman, the last the file the digits of Cinzel titles already came from), a
+  asked for (Alegreya roman; Grenze and Alegreya Sans are a file a weight), a
   fixed one where one is (the two italics), each weight declared on its own as Google declared it, so nothing on the screen
   changes. Only the latin subset: no letter in the game's text is outside it. `fonts/README.md` lists each file, its package
   and its hash; each licence is beside the files.
@@ -980,7 +980,7 @@ nothing is Earth; everything is rendered or drawn in-fiction at runtime (`src/We
   nose, lips, chin, jaw, neck), hair and beard shapes, a uniform collar and brass gorget in the house colour, relief
   shading, on a plate with the house's diagonal stripe; stable per character, greying and lined with age.
 - **Planet sprites** (`fx.js`, canvas): noise-shaded spheres with lighting, atmosphere, clouds, bands or rock scatter.
-- **Chrome**: smoked-glass panels with brass hairlines and corner brackets; Cinzel, Alegreya, IBM Plex Sans (kept in the game:
+- **Chrome**: porphyry windows in green bronze frames (docs/VISUAL_SYSTEM.md 2.10); Grenze, Alegreya, Alegreya Sans (kept in the game:
   see "Offline").
 
 Both WebGL scenes run at a frame budget (about 15–20 fps) and stop while the tab is hidden.

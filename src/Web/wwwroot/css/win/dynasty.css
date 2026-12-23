@@ -55,7 +55,7 @@
 /* ---- whoever is picked on the tree ---- */
 .dy-focus { display: flex; align-items: center; gap: 1rem; padding: .8rem var(--yg-r) .2rem var(--yg-l); }
 .dy-focus-who { min-width: 0; display: flex; flex-direction: column; gap: .2667rem; }
-.dy-focus-nm { display: flex; align-items: center; gap: .5333rem; } .dy-focus-nm b { font: 600 1.2rem/1.1 var(--f-display); color: #c0ecdd; } .dy-focus-nm b.brass { color: var(--brass-hi); }
+.dy-focus-nm { display: flex; align-items: center; gap: .5333rem; } .dy-focus-nm b { font: 600 1.2rem/1.1 var(--f-display); color: #fff0da; } .dy-focus-nm b.brass { color: var(--brass-hi); }
 .dy-focus-sub { font: 400 .9333rem/1.3 var(--f-ui); color: var(--ink-dim); }
 .dyn-win .dy-kv { min-height: 2.6667rem; }
 .dyn-win .dy-kv:first-of-type { margin-top: .4rem; }
@@ -134,7 +134,7 @@
 .dyn-win .ui-table td.ui-up { color: var(--good); } .dyn-win .ui-table td.ui-down { color: var(--bad); }
 .dy-unlikely { display: inline-flex; align-self: center; cursor: help; }
 .dyn-win .ui-table td, .game .win-body .dyn-win .ui-table th { padding: 0 .4rem; }
-.game .win-body .dyn-win .ui-table th { letter-spacing: .05em; }
+.game .win-body .dyn-win .ui-table th { }
 .dy-who { display: inline-flex; align-items: center; gap: .5333rem; } .dy-who > span { display: inline-flex; align-items: baseline; gap: .4rem; flex-wrap: nowrap; white-space: nowrap; }
 table.prospects td.dy-best { white-space: nowrap; } table.prospects td.dy-best .icon { vertical-align: -.2rem; margin-right: .2667rem; }
 .dy-who b { font-weight: 600; } .dy-who small { color: var(--ink-mute); font-size: .8333rem; } .dy-who .dy-tag { height: 1.2rem; font-size: .8rem; padding: 0 .2667rem; }

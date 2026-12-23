@@ -30,7 +30,7 @@
                         @onclick="() => { if (studied || room) G.Execute(new EducationCommand(pid, EducationCommand.Study, pid, studied ? string.Empty : skill)); }">
                     <Icon Name="@CharacterScreen.SkillIcon(r.skill)" Tone="@(studied ? "brass" : "ivory")" Size="17" />
                     <span class="nm">@CharacterScreen.Cap(r.skill)</span>
-                    <span class="ui-trk"><i class="ui-fill" style="width:@Pct(r.level * 10)%;--mc:#c9a24a"></i><i class="ui-fill nx" style="left:@Pct(r.level * 10)%;width:@Pct(Math.Max(0, fill - r.level * 10))%;--mc:#6f5a2e"></i><i class="ui-tick" style="left:@(r.top * 10)%"></i></span>
+                    <span class="ui-trk"><i class="ui-fill" style="width:@Pct(r.level * 10)%;--mc:#e0c4a0"></i><i class="ui-fill nx" style="left:@Pct(r.level * 10)%;width:@Pct(Math.Max(0, fill - r.level * 10))%;--mc:#7f5035"></i><i class="ui-tick" style="left:@(r.top * 10)%"></i></span>
                     <em>@r.level<small>/@r.top</small></em>
                 </button>
             }

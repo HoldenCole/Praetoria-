@@ -102,18 +102,18 @@ public class OfflineTests
             Assert.EndsWith(".woff2", src);
             declared.Add($"{family} {weight} {style}");
         }
-        // what the Google Fonts link this replaces asked for (docs/VISUAL_SYSTEM.md 2.3)
-        foreach (var want in new[] { "Alegreya 400 normal", "Alegreya 500 normal", "Alegreya 700 normal", "Alegreya 400 italic", "Cinzel 500 normal", "Cinzel 600 normal",
-                                     "Cinzel 700 normal", "IBM Plex Sans 400 normal", "IBM Plex Sans 500 normal", "IBM Plex Sans 600 normal", "IBM Plex Sans 400 italic" })
+        // the three faces and the weights the sheets use (docs/VISUAL_SYSTEM.md 2.3)
+        foreach (var want in new[] { "Alegreya 400 normal", "Alegreya 500 normal", "Alegreya 700 normal", "Alegreya 400 italic", "Grenze 500 normal", "Grenze 600 normal",
+                                     "Grenze 800 normal", "Alegreya Sans 400 normal", "Alegreya Sans 500 normal", "Alegreya Sans 600 normal", "Alegreya Sans 400 italic" })
             Assert.Contains(want, declared);
-        // the tokens name these three families first, and the digits of Cinzel come from a file that is there too (app.css)
+        // the tokens name these three families first
         var app = Read("css/app.css");
-        Assert.Matches("--f-display:\\s*'Cinzel Figures', 'Cinzel'", app);
+        Assert.Matches("--f-display:\\s*'Grenze'", app);
         Assert.Matches("--f-prose:\\s*'Alegreya'", app);
-        Assert.Matches("--f-ui:\\s*'IBM Plex Sans'", app);
+        Assert.Matches("--f-ui:\\s*'Alegreya Sans'", app);
         foreach (Match m in Regex.Matches(app, "url\\((\\.\\./fonts/[^)]+)\\)"))
             Assert.True(File.Exists(Path.GetFullPath(Path.Combine(www, "css", m.Groups[1].Value))), "app.css names " + m.Groups[1].Value + ", which is not there");
-        foreach (var licence in new[] { "OFL-Alegreya.txt", "OFL-Cinzel.txt", "OFL-IBMPlexSans.txt" })
+        foreach (var licence in new[] { "OFL-Alegreya.txt", "OFL-Grenze.txt", "OFL-AlegreyaSans.txt" })
             Assert.Contains("SIL OPEN FONT LICENSE Version 1.1", File.ReadAllText(Path.Combine(www, "fonts", licence)));
     }
 }

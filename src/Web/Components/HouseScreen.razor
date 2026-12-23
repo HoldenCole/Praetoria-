@@ -578,14 +578,14 @@
                     ri++;
                     <div class="hs-wl @(wl.Mine ? "mine" : "")" title="@(wl.Mine ? $"{wl.Name}: {Money.Exact(lg.WealthNow)} now, {wl.Tier}{WorthLines(lg)}" : $"{wl.Name}: about {Money.Show(wl.Wealth)} as the year opened, {wl.Tier}")">
                         <span class="hs-wl-n">@ri</span><Sigil HouseId="@wl.HouseId" Accent="@wl.Accent" Size="18" /><span class="hs-wl-nm">@wl.Name</span>
-                        <span class="ui-trk"><i class="ui-fill" style="width:@Pc(Math.Max(2, 100.0 * Math.Max(0, wl.Wealth) / Math.Max(1, lg.Table[0].Wealth)));--mc:@(wl.Mine ? "#e9b949" : Tone(wl.Accent))"></i></span>
+                        <span class="ui-trk"><i class="ui-fill" style="width:@Pc(Math.Max(2, 100.0 * Math.Max(0, wl.Wealth) / Math.Max(1, lg.Table[0].Wealth)));--mc:@(wl.Mine ? "#ffa05e" : Tone(wl.Accent))"></i></span>
                         <b class="hs-wl-v">@(wl.Mine ? Money.Exact(lg.WealthNow) : Money.Show(wl.Wealth))</b>
                     </div>
                 }
                 @if (lg.Rank > 8 && lg.Table.FirstOrDefault(x => x.Mine) is { } mine)
                 {
                     <div class="hs-wl mine"><span class="hs-wl-n">@lg.Rank</span><Sigil HouseId="@mine.HouseId" Accent="@mine.Accent" Size="18" /><span class="hs-wl-nm">@mine.Name</span>
-                        <span class="ui-trk"><i class="ui-fill" style="width:@Pc(Math.Max(2, 100.0 * Math.Max(0, mine.Wealth) / richest));--mc:#e9b949"></i></span><b class="hs-wl-v">@Money.Exact(lg.WealthNow)</b></div>
+                        <span class="ui-trk"><i class="ui-fill" style="width:@Pc(Math.Max(2, 100.0 * Math.Max(0, mine.Wealth) / richest));--mc:#ffa05e"></i></span><b class="hs-wl-v">@Money.Exact(lg.WealthNow)</b></div>
                 }
                 </div>
                 @{
@@ -679,11 +679,11 @@
                                 <div class="hs-meters" data-why="@h.Id">
                                     <Meter Label="Loyalty" Value="@(100 - h.Unrest)" Color="@(h.Unrest >= 50 ? "#e0553f" : "#8cc47e")" ValueClass="@(h.Unrest >= 50 ? "ui-down" : "")"
                                            Tip="@WhyTip("[shaking-hands] Loyalty", $"Loyalty is 100 less the world's unrest ({h.Unrest}). Each year unrest moves by what is below; a loss of loyalty is a rise in unrest.", uw.Select(x => (x.what, -x.by)).ToList(), "In all, a year")" />
-                                    <Meter Label="Prosperity" Value="@h.Prosperity" Target="@h.ProsperityTarget" Color="#c9a24a"
+                                    <Meter Label="Prosperity" Value="@h.Prosperity" Target="@h.ProsperityTarget" Color="#e0c4a0"
                                            Tip="@WhyTip("[sprout] Prosperity", $"Prosperity is {h.Prosperity} and settles at {h.ProsperityTarget}, a step nearer each year. It settles there because of what is below, held between 0 and 100.", pw.Select(x => (x.what, x.by)).ToList(), "It settles at")" />
                                     @if (h.MaxPopulation > 0)
                                     {
-                                        <Meter Label="@(h.Population >= h.MaxPopulation ? "Pop, full" : "Population")" Value="@h.Population" Max="@Math.Max(1, h.MaxPopulation)" Color="#8fa3bd" Text="@Short(cz)"
+                                        <Meter Label="@(h.Population >= h.MaxPopulation ? "Pop, full" : "Population")" Value="@h.Population" Max="@Math.Max(1, h.MaxPopulation)" Color="#6eb19c" Text="@Short(cz)"
                                                Tip="@($"[population] Population\n{Census.Say(cz)} citizens. {GalaxyMap.CitizensTip(G.World!, holding, h.MaxPopulation, G.Turn?.Economy)}\nOn the rules' scale: {h.Population} of {h.MaxPopulation}\n{(h.Population >= h.MaxPopulation ? "The world is full. Habitats, laid on the world from the map (its system, then the body), make room for more." : "Habitats laid on the world make room for more.")}")" />
                                     }
                                 </div>
@@ -1072,7 +1072,7 @@
         : n >= 1_000_000 ? (n / 1e6).ToString(n >= 10_000_000 ? "0" : "0.#", System.Globalization.CultureInfo.InvariantCulture) + " m" : n.ToString("#,0", System.Globalization.CultureInfo.InvariantCulture);
     private static string Pc(double v) => v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%";
     /// <summary>A rival's colour toned for a bar larger than a mark (docs/VISUAL_SYSTEM.md 2.2: saturation times 0.8, value times 0.88).</summary>
-    public static string Tone(string hex) => hex.Length == 7 ? $"color-mix(in srgb, {hex} 82%, #1b1e26)" : hex;
+    public static string Tone(string hex) => hex.Length == 7 ? $"color-mix(in srgb, {hex} 82%, #311823)" : hex;
     /// <summary>Numbers in a lede set in bold roman lining figures (docs/VISUAL_SYSTEM.md 4.5).</summary>
     public static MarkupString Bold(string s) => new(System.Text.RegularExpressions.Regex.Replace(System.Net.WebUtility.HtmlEncode(s.Replace(" -", " −")), @"(?<![\w&#])([+−-]?\d(?:[\d,.]*\d)?(?:st|nd|rd|th)?)(?![\w;])", "<b>$1</b>"));
 }

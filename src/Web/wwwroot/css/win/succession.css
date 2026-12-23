@@ -18,9 +18,9 @@
 .succ-kick { display: flex; justify-content: center; align-items: center; gap: .6667rem; font: 600 .8667rem/1 var(--f-ui); color: var(--brass-ink); text-shadow: 0 1px 3px #000000; }
 .succ-kick .ln { width: 3.2rem; height: 1px; background: linear-gradient(90deg, transparent, var(--brass)); } .succ-kick .ln.r { transform: scaleX(-1); }
 .succ-kick .succ-ls { width: .9333rem; height: 1.8667rem; stroke-width: 26px; } .succ-kick .succ-ls.flip { transform: scaleX(-1); }
-.epilogue.succession .succ-title { margin: .6rem 0 0; font: 600 2.6667rem/1.08 var(--f-display); color: #c3efe0; text-transform: none;
+.epilogue.succession .succ-title { margin: .6rem 0 0; font: 600 2.6667rem/1.08 var(--f-display); color: #fff0da; text-transform: none;
   text-shadow: 0 -1px 0 rgba(0, 0, 0,.8), 0 1px 0 rgba(186, 229, 214,.16), 0 3px 14px #000000, 0 0 30px rgba(0, 0, 0,.8); }
-.epilogue.succession .succ-title.long { font-size: 2.1333rem; letter-spacing: .06em; }
+.epilogue.succession .succ-title.long { font-size: 2.1333rem; }
 .succ-rule { position: relative; width: min(28rem, 90%); height: 1px; margin: 1rem auto 0; background: var(--gilt-rule); }
 .succ-rule::after { content: ""; position: absolute; left: 50%; top: -.2667rem; width: .5333rem; height: .5333rem; transform: translateX(-50%) rotate(45deg); background: linear-gradient(135deg, #b7e2d3, #5c9e8a 50%, #5e3a4a); box-shadow: 0 0 0 1px #000000; }
 
@@ -38,8 +38,8 @@
 .succ-who .portrait { filter: drop-shadow(0 10px 18px rgba(0, 0, 0,.7)); }
 .succ-who.old .portrait { width: calc(var(--heir) * .5106) !important; height: calc(var(--heir) * .635) !important; }
 .succ-who.heir .portrait { width: calc(var(--heir) * .803) !important; height: var(--heir) !important; }
-.succ-who b { display: block; margin-top: .6667rem; font: 600 1.2rem/1.15 var(--f-display); color: #bee9da; text-shadow: 0 1px 4px #000000, 0 0 10px rgba(0, 0, 0,.8); }
-.succ-who.heir b { font-size: 1.4667rem; color: #c3efe0; }
+.succ-who b { display: block; margin-top: .6667rem; font: 600 1.2rem/1.15 var(--f-display); color: #fff0da; text-shadow: 0 1px 4px #000000, 0 0 10px rgba(0, 0, 0,.8); }
+.succ-who.heir b { font-size: 1.4667rem; color: #fff0da; }
 .succ-who span { display: block; margin-top: .3rem; font: 500 .9333rem/1.3 var(--f-ui); color: var(--ink-dim); text-shadow: 0 1px 3px #000000; }
 .succ-who.heir span { color: var(--brass-hi); }
 .succ-arrow { align-self: center; display: flex; margin-bottom: 3.6rem; opacity: .9; } .succ-arrow .icon { width: 1.4667rem; height: 1.4667rem; margin-left: -.5333rem; filter: drop-shadow(0 1px 2px #000000); }
@@ -54,7 +54,7 @@
 .succ-fig:not(:first-child)::before { content: ""; position: absolute; left: -.1667rem; top: 50%; width: .3333rem; height: .3333rem; transform: translateY(-50%) rotate(45deg); background: var(--brass-mid); box-shadow: 0 0 0 1px #000000; }
 .succ-fig > .icon { width: 1.4667rem; height: 1.4667rem; flex: none; }
 .succ-fig > span { display: flex; flex-direction: column; gap: .2rem; }
-.succ-fig b { font: 600 1.2rem/1 var(--f-ui); font-variant-numeric: tabular-nums lining-nums; color: var(--ink); white-space: nowrap; } .succ-fig b.txt { font: 600 1rem/1 var(--f-display); color: #bee9da; }
+.succ-fig b { font: 600 1.2rem/1 var(--f-ui); font-variant-numeric: tabular-nums lining-nums; color: var(--ink); white-space: nowrap; } .succ-fig b.txt { font: 600 1rem/1 var(--f-display); color: #fff0da; }
 .succ-fig small { font: 500 .8333rem/1 var(--f-ui); color: var(--ink-dim); }
 
 /* what does not pass, and the rest: rows, the label in small capitals at the left */

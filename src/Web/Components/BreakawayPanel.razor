@@ -57,7 +57,7 @@
         <div class="ac-fact sn-peace">
             <Row Name="The peace of the Reach" SubText="@peace" Wrap="true" Class="sn-pr">
                 <Picture><span class="sn-ic @(near >= 50 ? "bad" : "")"><Icon Name="@(warOver ? "laurels" : near < 15 ? "dove" : "threat")" Tone="@(near >= 50 ? "ember" : near < 15 ? "good" : "brass")" Size="22" /></span></Picture>
-                <Cells>@if (!warOver && !greatWar) { <span class="sn-peacem"><Meter Label="Toward war" Value="@gClock" Max="@(Math.Max(1, gAt ?? gClock))" Text="@(gClock + (gAt != null ? $" / {gAt}" : ""))" Color="@(near < 15 ? "#a5813a" : near < 50 ? "#e3a64a" : "#b8452f")" Tip="@($"The clock toward a great war: {gc.ClockSays(w)}. {GreatCrisisSystem.ClockBookSays(w)}".TrimEnd())" /></span> }</Cells>
+                <Cells>@if (!warOver && !greatWar) { <span class="sn-peacem"><Meter Label="Toward war" Value="@gClock" Max="@(Math.Max(1, gAt ?? gClock))" Text="@(gClock + (gAt != null ? $" / {gAt}" : ""))" Color="@(near < 15 ? "#a98a76" : near < 50 ? "#fb9558" : "#b8452f")" Tip="@($"The clock toward a great war: {gc.ClockSays(w)}. {GreatCrisisSystem.ClockBookSays(w)}".TrimEnd())" /></span> }</Cells>
             </Row>
         </div>
     }
@@ -194,13 +194,13 @@
             @foreach (var o in others.Where(PolitySystem.IsFreeHold))
             {
                 var world = w.HoldingsOf(o.HeadHouseId).FirstOrDefault(h => h.IsPlanet); string was = world != null && w.House(world.FormerOwnerId) is { } old ? ", once " + old.Name + "'s" : "";
-                <div class="sn-hrow"><Sigil HouseId="@o.HeadHouseId" Accent="@(w.House(o.HeadHouseId)?.AccentColor ?? "#888")" Size="20" /><span class="sn-say">@(Cap(o.Name))@was, a free hold since year @o.Since: @(o.Recognised == 0 ? "sworn to no one, and named in no treaty yet" : w.Turn < o.TreatyUntil ? "named in a treaty that holds until year " + o.TreatyUntil : "its treaty run out"). Its old holder may buy it back or take it; the Senate does not go back for one world.</span></div>
+                <div class="sn-hrow"><Sigil HouseId="@o.HeadHouseId" Accent="@(w.House(o.HeadHouseId)?.AccentColor ?? "#888888")" Size="20" /><span class="sn-say">@(Cap(o.Name))@was, a free hold since year @o.Since: @(o.Recognised == 0 ? "sworn to no one, and named in no treaty yet" : w.Turn < o.TreatyUntil ? "named in a treaty that holds until year " + o.TreatyUntil : "its treaty run out"). Its old holder may buy it back or take it; the Senate does not go back for one world.</span></div>
             }
             @foreach (var o in others.Where(x => !PolitySystem.IsFreeHold(x)))
             {
                 string line = Cap(o.Name) + ", " + PolitySystem.FormName(o.Form) + " under " + (w.House(o.HeadHouseId)?.Name ?? o.HeadHouseId) + ", since year " + o.Since
                     + (o.Recognised == 0 ? ", still fighting for it" : w.Turn < o.TreatyUntil ? ", under treaty until year " + o.TreatyUntil : ", its treaty run out") + ". A motion to go back for it is moved on the Senate screen.";
-                <div class="sn-hrow"><Sigil HouseId="@o.HeadHouseId" Accent="@(w.House(o.HeadHouseId)?.AccentColor ?? "#888")" Size="20" /><span class="sn-say">@line</span>
+                <div class="sn-hrow"><Sigil HouseId="@o.HeadHouseId" Accent="@(w.House(o.HeadHouseId)?.AccentColor ?? "#888888")" Size="20" /><span class="sn-say">@line</span>
                 @if (own == null)
                 {
                     string oid = o.Id; string? noGo = new SecessionCommand(pid, SecessionCommand.Join, string.Empty, oid, ps).Refusal(G.Ctx); string goKey = "go>" + oid;

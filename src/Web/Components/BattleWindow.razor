@@ -35,15 +35,17 @@
     int staff = att ? b.Chance : 100 - b.Chance;
     var foeAdmiral = !them.Unled && them.LeadsNowId.Length > 0 ? w.Char(them.LeadsNowId) : null;
     if (_seenRounds != b.Rounds.Count + (live == null ? 100 : 0)) { _seenRounds = b.Rounds.Count + (live == null ? 100 : 0); _skip = false; }
-    <Box data-battle="@b.Id" data-battle-over="@(live == null ? "1" : "0")" BoxClass="battle-box" Glyph="crossed-sabres" Kicker="@kicker" Title="@("Battle at " + b.Place)" Width="min(58rem, calc(100vw - 2rem))" OnClose="Close">
+    <Box data-battle="@b.Id" data-battle-over="@(live == null ? "1" : "0")" BoxClass="battle-box" Glyph="crossed-sabres" Kicker="@kicker" Title="@("Battle at " + b.Place)" Width="min(112rem, calc(100vw - 2rem))" OnClose="Close">
         <ChildContent>
             @if (live != null) { <CoachHint In="battle" /> }
+            <div class="bt-stage">
             <div class="bt-sides">
                 @Side(us, true, rec)
                 <span class="bt-vs" aria-hidden="true">against</span>
                 @Side(them, false, rec)
             </div>
             @Field(b, us, them, att, last, rec)
+            </div>
             @if (b.Rounds.Count == 0)
             {
                 string place = BattleProse.Field(w, words, b.SystemId, b.Id);
@@ -165,8 +167,8 @@
         // the bar falls to what is left, the scattered too (the Paradox player's P-3: "Thalen's header bar still at '2 of 5'")
         int left = Math.Max(0, s.Left - (rec?.ScatteredBy(s.HouseId) ?? 0));
         <div class="bt-side @(ours ? "mine" : "theirs")" data-side="@(ours ? "ours" : "theirs")">
-            @if (c != null) { <Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Alive="@c.Alive" Accent="@(house?.AccentColor ?? "#888")" Size="72" Height="88" Opens="false" /> }
-            else if (s.CaptainName.Length > 0) { <Portrait Id="@("captain:" + s.CaptainName)" Name="@("Captain " + s.CaptainName)" Sex="@s.CaptainSex" Age="45" Career="military" Accent="@(house?.AccentColor ?? "#888")" Size="72" Height="88" Opens="false" /> }
+            @if (c != null) { <Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Alive="@c.Alive" Accent="@(house?.AccentColor ?? "#888888")" Size="72" Height="88" Opens="false" /> }
+            else if (s.CaptainName.Length > 0) { <Portrait Id="@("captain:" + s.CaptainName)" Name="@("Captain " + s.CaptainName)" Sex="@s.CaptainSex" Age="45" Career="military" Accent="@(house?.AccentColor ?? "#888888")" Size="72" Height="88" Opens="false" /> }
             else { <span class="bt-noface"><Icon Name="fleet" Tone="steel" Size="34" /></span> }
             <div class="bt-who">
                 <b>@(ours ? "Yours" : FleetSystem.NameOf(w, s))</b>
@@ -224,7 +226,7 @@
     private RenderFragment Field(JoinedBattle b, BattleSide us, BattleSide them, bool att, BattleRound? last, BattleRecord? rec) => __builder =>
     {
         var w = G.World!;
-        string accentUs = w.House(us.HouseId)?.AccentColor ?? "#c9a24a", accentThem = w.House(them.HouseId)?.AccentColor ?? "#b8452f";
+        string accentUs = w.House(us.HouseId)?.AccentColor ?? "#e88e59", accentThem = w.House(them.HouseId)?.AccentColor ?? "#b8452f";
         int n = b.Rounds.Count;
         var takenUs = BattleProse.TakenFrom(b.Rounds, att, rec?.PrizesBy(them.HouseId) ?? int.MaxValue);
         var takenThem = BattleProse.TakenFrom(b.Rounds, !att, rec?.PrizesBy(us.HouseId) ?? int.MaxValue);
@@ -241,12 +243,12 @@
             shots.AddRange(Fire($"{b.Id}:{n}:them", lay.Theirs, them.Hulls, them.Lost - lostThemNow, lay.Ours, us.Hulls, us.Lost - lostUsNow, lostUsNow, hitUs, blowThem,
                 edge < 0 ? "heavy" : edge > 0 ? "light" : "even", edge > 0 ? 0.4 : edge < 0 ? 0.05 : 0.2, up: false, "them"));
         }
-        string style = $"--us:{accentUs};--them:{accentThem};aspect-ratio:100 / {HullShapes.F(lay.Height)}";
+        string style = $"--us:{accentUs};--them:{accentThem};aspect-ratio:100 / {HullShapes.F(lay.Height)};--h:{HullShapes.F(lay.Height)}";
         <div class="bt-field @(_skip ? "skip" : "") @(last == null ? "calm" : "")" @key="@("field:" + n + (rec != null ? ":end" : ""))" @ref="_field" data-field="@n" data-scale="@HullShapes.F(lay.Scale)"
              title="@(last != null ? "Click to skip" : "")" @onclick="() => _skip = true" style="@style">
             <svg class="bt-defs" width="0" height="0" aria-hidden="true" focusable="false">
-                <defs><radialGradient id="bt-drive"><stop offset="0" stop-color="#eaf8ff" /><stop offset=".35" stop-color="#7cc8ff" stop-opacity=".8" /><stop offset="1" stop-color="#2a7cff" stop-opacity="0" /></radialGradient>
-                    <radialGradient id="bt-burn"><stop offset="0" stop-color="#fff0c4" /><stop offset=".3" stop-color="#ff9a3c" stop-opacity=".85" /><stop offset="1" stop-color="#c02a08" stop-opacity="0" /></radialGradient>
+                <defs><radialGradient id="bt-drive"><stop offset="0" stop-color="#e6fbf3" /><stop offset=".35" stop-color="#7cc8ff" stop-opacity=".8" /><stop offset="1" stop-color="#2a7cff" stop-opacity="0" /></radialGradient>
+                    <radialGradient id="bt-burn"><stop offset="0" stop-color="#ffe5c9" /><stop offset=".3" stop-color="#ff9a3c" stop-opacity=".85" /><stop offset="1" stop-color="#c02a08" stop-opacity="0" /></radialGradient>
                     @foreach (var m in Classes(us).Concat(Classes(them)).Select(HullShapes.Of).DistinctBy(x => x.Class))
                     {
                         @* which of a class's plates carry the house's colour (tools/art/sets/hulls.py) *@

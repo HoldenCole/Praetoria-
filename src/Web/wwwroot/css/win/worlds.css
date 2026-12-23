@@ -16,7 +16,7 @@
 .wl-head .ui-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wl-head .ui-facts { display: grid; grid-template-columns: repeat(2, max-content); gap: .2667rem 1.0667rem; max-width: 30rem; }
 .wl-head .ui-facts > span { white-space: nowrap; cursor: help; text-shadow: 0 1px 2px #000000, 0 0 6px rgba(0, 0, 0,.9), 0 0 12px rgba(0, 0, 0,.6); }
-.wl-head .ui-facts > .warn { color: #aed9ca; }
+.wl-head .ui-facts > .warn { color: #eadccb; }
 .wl-head .ui-plinth { justify-content: space-between; }
 .wl-head .ui-plinth .ui-fig + .ui-fig { margin-left: .6rem; padding-left: 1rem; }
 .wl-head .ui-fig { cursor: help; }

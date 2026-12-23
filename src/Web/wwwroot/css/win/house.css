@@ -13,7 +13,7 @@
 .banner .tail { position: absolute; left: -1px; right: -1px; bottom: -3em; height: 3em; background: inherit; clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .pdot { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; vertical-align: middle; margin-right: .2rem; }
 .hc-head .pdot { width: 1.2rem; height: 1.2rem; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(0, 0, 0,.6); }
-.pips { letter-spacing: .08em; color: var(--gold, #7abda8); font-size: .8em; white-space: nowrap; }
+.pips { color: var(--gold, #7abda8); font-size: .8em; white-space: nowrap; }
 details.borrow { display: block; margin-top: .4rem; }
 details.borrow .lender { border-top: 1px solid var(--line, rgba(255, 255, 255,.08)); padding: .35rem 0; }
 details.borrow .lender.off { opacity: .7; }
@@ -51,7 +51,7 @@ details.borrow .lender-amt { min-width: 2.4rem; text-align: center; font-variant
 
 /* the lede, and the notes: one line of plain words under a section, never under 14px */
 .hs-lede { margin-bottom: .2667rem; }
-.hs-lede.good b { color: var(--ink); } .hs-lede.warn { color: #b4dfd0; } .hs-lede.bad { color: #f6c9bd; }
+.hs-lede.good b { color: var(--ink); } .hs-lede.warn { color: #eadccb; } .hs-lede.bad { color: #f6c9bd; }
 .hs-note { margin: .4rem var(--hs-gut-r) .4rem var(--hs-gut-l); font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); }
 .hs-note b { color: var(--ink); font-weight: 600; }
 .hs-note .icon { width: 1rem; height: 1rem; margin-right: .4rem; vertical-align: -.2em; }
@@ -66,7 +66,7 @@ details.borrow .lender-amt { min-width: 2.4rem; text-align: center; font-variant
 .hs-win .ui-sec-r .ui-btn { height: 1.6rem; }
 
 /* small tags beside a name: a plain recessed label, warn or bad by their edge and ink, gold for what is yours */
-.hs-tag { display: inline-flex; align-items: center; height: 1.3333rem; padding: 0 .4667rem; margin-left: .5333rem; vertical-align: .1em; font: 600 .8rem/1 var(--f-ui); letter-spacing: .02em; color: var(--ink-dim);
+.hs-tag { display: inline-flex; align-items: center; height: 1.3333rem; padding: 0 .4667rem; margin-left: .5333rem; vertical-align: .1em; font: 600 .8rem/1 var(--f-ui); color: var(--ink-dim);
   background: #15060d; box-shadow: inset 0 1px 2px #000000, 0 0 0 1px rgba(255, 255, 255,.08); border-radius: 2px; white-space: nowrap; }
 .hs-tag.gold { color: var(--brass-hi); box-shadow: inset 0 1px 2px #000000, 0 0 0 1px rgba(108, 174, 153,.55); }
 .hs-tag.warn { color: var(--warn); box-shadow: inset 0 1px 2px #000000, 0 0 0 1px rgba(117, 184, 163,.5); }
@@ -203,7 +203,7 @@ details.borrow .lender-amt { min-width: 2.4rem; text-align: center; font-variant
 .hs-stores { padding: .2667rem var(--hs-gut-r) 0 var(--hs-gut-l); }
 .hs-stores .ui-table td:first-child { display: flex; align-items: center; gap: .4667rem; }
 .hs-stores .ui-table td:first-child .icon { margin-right: 0; }
-.hs-stores .hs-strat { margin-left: .4rem; font: 500 .8rem/1 var(--f-ui); color: var(--steel); letter-spacing: .04em; }
+.hs-stores .hs-strat { margin-left: .4rem; font: 500 .8rem/1 var(--f-ui); color: var(--steel); }
 .hs-stores .ui-table tbody tr { cursor: default; }
 .hs-stores .ui-table th:nth-child(2), .hs-stores .ui-table td:nth-child(2), .hs-stores .ui-table th:nth-child(3), .hs-stores .ui-table td:nth-child(3) { width: 8rem; }
 .hs-wealth { padding: .4rem var(--hs-gut-r) .2667rem var(--hs-gut-l); display: grid; gap: .3333rem; }
@@ -331,7 +331,7 @@ div.hs-buy { display: block; margin: 0; }   /* the WealthPanel's buy row only: t
 /* a part of a tab under its own heading (the Purse's Seat and estates): the title in Cinzel on a gilt rule, one figure at the right */
 .hs-part { position: relative; display: flex; align-items: baseline; gap: 1rem; margin: 2rem 1.6rem .2rem 1.8667rem; padding: 0 0 .5333rem; }
 .hs-part::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--gilt-rule); opacity: .8; }
-.game .win-body .hs-part h3.hs-part-t, .hs-part h3.hs-part-t { display: block; margin: 0; justify-content: flex-start; font: 600 1.3333rem/1.1 var(--f-display); text-transform: none; color: #c0ecdd; text-shadow: 0 1px 0 #000000; }
+.game .win-body .hs-part h3.hs-part-t, .hs-part h3.hs-part-t { display: block; margin: 0; justify-content: flex-start; font: 600 1.3333rem/1.1 var(--f-display); text-transform: none; color: #fff0da; text-shadow: 0 1px 0 #000000; }
 .game .win-body .hs-part h3.hs-part-t::before, .game .win-body .hs-part h3.hs-part-t::after { display: none !important; }
 .hs-part-r { margin-left: auto; display: inline-flex; align-items: center; gap: .3333rem; font: 500 .9333rem/1 var(--f-ui); color: var(--ink-dim); white-space: nowrap; } .hs-part-r b { color: var(--ink); font-weight: 600; }
 

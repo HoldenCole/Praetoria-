@@ -163,7 +163,7 @@
                         {
                             var k = KindOf(h.Text); var who = WhoIn(w, h.Text); var hs = who == null ? HouseIn(w, h.Text) : null;
                             <div class="chron-line cr-row @(Own(h) ? "own" : "") @(h.EventId != null ? "event" : "")" data-kind="@k">
-                                @if (who != null) { <span class="cr-pic face" title="@KindName(k)"><Portrait Id="@who.Id" Name="@who.Name" Sex="@who.Sex" Age="@who.Age" Alive="@who.Alive" Accent="@(w.House(who.HouseId)?.AccentColor ?? "#888")" Size="40" Height="48" /></span> }
+                                @if (who != null) { <span class="cr-pic face" title="@KindName(k)"><Portrait Id="@who.Id" Name="@who.Name" Sex="@who.Sex" Age="@who.Age" Alive="@who.Alive" Accent="@(w.House(who.HouseId)?.AccentColor ?? "#888888")" Size="40" Height="48" /></span> }
                                 else if (hs != null) { <span class="cr-pic arms" title="@hs.Name"><Sigil HouseId="@hs.Id" Accent="@hs.AccentColor" Size="24" /></span> }
                                 else { <span class="cr-pic cr-ic" title="@KindName(k)"><Icon Name="@KindIcon(k)" Tone="@(KindTone(k) == "steel" ? "ivory" : KindTone(k))" Size="17" /></span> }
                                 <span class="cr-t">@h.Text</span>

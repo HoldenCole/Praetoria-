@@ -88,7 +88,7 @@
                     <span class="thr-main"><b>@f.Name</b><small>@Counted.Hulls(f.Strength) · @(adm != null ? $"under {adm.Name} of {w.House(adm.HouseId)?.Name ?? "no house"}, tactics {adm.Skill("tactics")}" : "no admiral")</small></span>
                     <span class="thr-act">
                         <span class="thr-pick" title="@(picked != null ? RegardWhy.Card(w, picked.Id, pid, c) : "")"><Select Value="@pick" Placeholder="Nobody free" Tip="Whom to name the squadron's admiral"
-                            Options="@cands.Select(k => new Select.Option(k.Id, k.Name, $"{w.House(k.HouseId)?.Name} · tactics {k.Skill("tactics")} · thinks {Counted.Signed(Opinion.Of(w, k.Id, pid))} of you", k.Id, k.Sex, k.Age, w.House(k.HouseId)?.AccentColor ?? "#888")).ToList()" OnChange="v => _pick[fid] = v" /></span>
+                            Options="@cands.Select(k => new Select.Option(k.Id, k.Name, $"{w.House(k.HouseId)?.Name} · tactics {k.Skill("tactics")} · thinks {Counted.Signed(Opinion.Of(w, k.Id, pid))} of you", k.Id, k.Sex, k.Age, w.House(k.HouseId)?.AccentColor ?? "#888888")).ToList()" OnChange="v => _pick[fid] = v" /></span>
                         <Plate Label="Name admiral" Small="true" Icon="eagle-emblem" CostIcon="cowled" CostText="1" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="false" Need="@Cap(no ?? "")"
                                Tip="@("[eagle-emblem] Name the squadron's admiral\n" + (no != null ? Cap(no) : says))" OnClick='() => G.Ask("Name " + (picked?.Name ?? "an admiral") + " to " + f.Name + "?", says, "Name admiral", () => G.Execute(new ThroneAdmiralCommand(pid, fid, pick, c.Offices)), "Not now")' data-throne-admiral="@fid" />
                     </span>

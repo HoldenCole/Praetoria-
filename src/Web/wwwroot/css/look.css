@@ -115,3 +115,55 @@
 .fr-age { bottom: 2rem; background: none; color: #fff3df; -webkit-text-fill-color: #fff3df; filter: none; } .fr-age small { color: #eadccb; -webkit-text-fill-color: #eadccb; }
 .fr-plate:hover, .fr-plate:focus-visible { transform: none; } .fr-plate:hover .fr-plate-pic, .fr-plate:focus-visible .fr-plate-pic, .fr-plate.selected .fr-plate-pic { filter: none; } .fr-plate:is(:hover, :focus-visible) .fr-plate-pic { transform: translateY(6px); }
 .fr-plate .sc-name { color: #fff0da; font-size: 1.1333rem; min-height: 0; } .fr-plate:hover .sc-name, .fr-plate.selected .sc-name { color: #ffb48c; }
+
+/* ---- each office has its own dye; a window about a house, a person or a family keeps that house's ---- */
+[data-screen="senate"] .ui-head:has(.ui-medal) { --dye: #a8324a !important; } [data-screen="military"] .ui-head:has(.ui-medal) { --dye: #b5482a !important; }
+[data-screen="planets"] .ui-head:has(.ui-medal) { --dye: #3b74a8 !important; } [data-screen="exchange"] .ui-head:has(.ui-medal) { --dye: #2f8c74 !important; }
+[data-screen="laws"] .ui-head:has(.ui-medal) { --dye: #7a56a6 !important; } [data-screen="houses"] .ui-head:has(.ui-medal) { --dye: #b0567c !important; }
+[data-screen="chronicle"] .ui-head:has(.ui-medal) { --dye: #a89a84 !important; } .ui-head-mark .ui-medal .icon { fill: #fff0da; color: #fff0da; }
+.fr-plate:nth-child(9n+1) { --house: #b5482a !important; } .fr-plate:nth-child(9n+2) { --house: #3b74a8 !important; } .fr-plate:nth-child(9n+3) { --house: #a8324a !important; } .fr-plate:nth-child(9n+4) { --house: #7a56a6 !important; }
+.fr-plate:nth-child(9n+5) { --house: #2f8c74 !important; } .fr-plate:nth-child(9n+6) { --house: #8a8f4a !important; } .fr-plate:nth-child(9n+7) { --house: #d4a23e !important; } .fr-plate:nth-child(9n+8) { --house: #b0567c !important; }
+.fr-plate-bg { background: linear-gradient(rgba(0,0,0,.45) 0 6px, transparent 6px), var(--weave), color-mix(in oklab, var(--house) 72%, #2a1019); }
+
+/* the chronicle's leaf, the first years' hint, and small parts that kept rounded or lit edges */
+.cb-page, .cb-leaf { background: #1c0d14; border-radius: 0; box-shadow: inset 4px 0 0 var(--bronze); }
+.gs-shell.game:not(.legend-on) .galaxy .legend:has(.hint) { border-image: none; border: 0; background: #2a1620; box-shadow: inset 4px 0 0 var(--flame); padding: .6667rem .8rem .6667rem 1.2rem; min-height: 0; }
+.ui-chk, .pill, .chip, .kbd, kbd { border-radius: 0 !important; }
+/* the chronicle is the one thing in the game written on vellum */
+.cb-chapter, .cb-pages, .cb-life { --ink: #2c1219; --ink-dim: #59393c; --ink-mute: #6d4e4e; --brass-ink: #8f2f16; --brass: #8f2f16; --brass-hi: #6f1f0c; background: #dfcdb0; box-shadow: none; color: var(--ink); }
+.cb-chapter { background: #d3bd9b; } .cb-chapter .cb-title, .cb-num, .cb-pages *, .cb-life *, .cb-chapter * { text-shadow: none; }
+.cb-chapter .cb-prose, .cb-pages .cb-prose, .cb-life .cb-prose { color: #2c1219; } .cb-year { border-bottom-color: rgba(44,18,25,.2); } .cb-num { border-right-color: rgba(143,47,22,.5); font-size: 1.3333rem; line-height: 1.2; } .cb-rec-row { border-top-color: rgba(44,18,25,.15); }
+:is(.cb-chapter, .cb-pages, .cb-life) :is(.ui-link, .cb-log) { color: #1d5a4b; }
+.game .win-body h3.cb-title:not(.ui-sec h3) { display: block; justify-content: flex-start; font: 600 1.6rem/1.15 var(--f-display); color: #2c1219; margin: .2rem 0 .4rem; } .game .win-body h3.cb-title:not(.ui-sec h3)::before, .game .win-body h3.cb-title:not(.ui-sec h3)::after { display: none; }
+.game .win-body h3:not(.ui-sec h3, .cb-title) { justify-content: flex-start; font: 600 1.2rem/1.1 var(--f-display); color: #ffe9cf; } .game .win-body h3:not(.ui-sec h3, .cb-title)::before { display: none; } .game .win-body h3:not(.ui-sec h3)::after { background: rgba(124,195,174,.35); }
+.ev-prose.cap::first-letter { margin-right: .09em; } .ev-prose.cap.word::first-letter { margin-right: .34em; }
+.fr-starts-head { padding-bottom: .5333rem; }
+.rail .sock.on { width: 100%; max-width: none; }
+.gs-shell.game:not(:has(.aim-plate.coach)) .galaxy .order-bar { max-height: calc(100% - var(--top) - var(--ob-b, 1rem) - 5.6rem); overflow-y: auto; }
+
+/* ---- the battle: a stage the width of the screen, the two admirals standing over the field and the ships as large as it allows ---- */
+.battle-box .bt-stage { position: relative; margin: 0 -1.6rem; padding: .8rem 1.6rem 0; border-bottom: 3px solid var(--bronze); overflow: hidden;
+  background: radial-gradient(ellipse 80% 150% at 62% 232%, #2a1019 0 82%, rgba(255,150,96,.6) 82.9%, rgba(232,101,58,.2) 85%, transparent 92%), radial-gradient(1px 1px at 63% 22%, rgba(193, 237, 221,0.35), transparent), radial-gradient(1.5px 1.5px at 10% 5%, rgba(255, 255, 255,0.85), transparent), radial-gradient(1px 1px at 72% 40%, rgba(255, 255, 255,0.35), transparent), radial-gradient(1px 1px at 30% 69%, rgba(255, 232, 205,0.7), transparent),
+    radial-gradient(1.5px 1.5px at 29% 6%, rgba(255, 255, 255,0.7), transparent), radial-gradient(1px 1px at 36% 27%, rgba(193, 237, 221,0.5), transparent), radial-gradient(1px 1px at 41% 40%, rgba(255, 255, 255,0.7), transparent), radial-gradient(1.5px 1.5px at 13% 80%, rgba(255, 255, 255,0.7), transparent),
+    radial-gradient(1px 1px at 62% 38%, rgba(255, 232, 205,0.35), transparent), radial-gradient(1px 1px at 72% 41%, rgba(193, 237, 221,0.35), transparent), radial-gradient(1px 1px at 39% 76%, rgba(193, 237, 221,0.7), transparent), radial-gradient(1px 1px at 67% 27%, rgba(193, 237, 221,0.85), transparent),
+    radial-gradient(1px 1px at 22% 32%, rgba(255, 232, 205,0.7), transparent), radial-gradient(1.5px 1.5px at 35% 8%, rgba(255, 255, 255,0.35), transparent), radial-gradient(1px 1px at 7% 62%, rgba(255, 232, 205,0.7), transparent), radial-gradient(1px 1px at 68% 71%, rgba(255, 232, 205,0.85), transparent),
+    radial-gradient(1.5px 1.5px at 54% 28%, rgba(255, 255, 255,0.85), transparent), radial-gradient(1px 1px at 37% 26%, rgba(193, 237, 221,0.7), transparent), radial-gradient(1px 1px at 57% 78%, rgba(193, 237, 221,0.7), transparent), radial-gradient(1px 1px at 83% 74%, rgba(255, 255, 255,0.5), transparent),
+    radial-gradient(1.5px 1.5px at 37% 77%, rgba(255, 255, 255,0.5), transparent), radial-gradient(1px 1px at 17% 45%, rgba(255, 255, 255,0.5), transparent), radial-gradient(1px 1px at 39% 61%, rgba(255, 255, 255,0.35), transparent), radial-gradient(1px 1px at 7% 48%, rgba(193, 237, 221,0.35), transparent),
+    radial-gradient(1.5px 1.5px at 38% 44%, rgba(255, 255, 255,0.5), transparent), radial-gradient(1.5px 1.5px at 85% 55%, rgba(255, 255, 255,0.35), transparent), radial-gradient(1px 1px at 39% 82%, rgba(255, 255, 255,0.5), transparent), radial-gradient(1.5px 1.5px at 58% 40%, rgba(255, 255, 255,0.5), transparent),
+    radial-gradient(1.5px 1.5px at 75% 4%, rgba(255, 255, 255,0.7), transparent), radial-gradient(1px 1px at 7% 61%, rgba(255, 232, 205,0.5), transparent), radial-gradient(1px 1px at 48% 49%, rgba(193, 237, 221,0.7), transparent), radial-gradient(1.5px 1.5px at 75% 15%, rgba(255, 255, 255,0.85), transparent), linear-gradient(#0b0509, #1b0a14); }
+.battle-box .bt-stage .bt-field { background: none; box-shadow: none; width: min(100%, calc((100vh - 31rem) * 100 / var(--h))); margin: 0 auto; overflow: visible; }
+.battle-box .bt-sides { position: relative; z-index: 2; } .battle-box .bt-side { max-width: 30rem; } .battle-box .bt-side.theirs { justify-self: end; }
+.battle-box .bt-side.mine { padding-left: 0; } .battle-box .bt-who > b { font-size: 1.4667rem; color: #fff0da; } .battle-box .bt-who { flex: 0 1 22rem; color: #eadccb; } .battle-box .bt-stage .bt-vs { display: none; } .battle-box .bt-sides { grid-template-columns: 1fr 1fr; }
+.battle-box .box-body { padding-top: 0; } .battle-box .bt-hand { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+.battle-box .bt-card.ui-card { min-height: 6.2rem; border: 0; border-radius: 0; box-shadow: none; background: #44242f; clip-path: polygon(0 0, calc(100% - .8rem) 0, 100% .8rem, 100% 100%, 0 100%); } .battle-box .bt-card.ui-card:hover:not(.off) { background: var(--bronze); }
+.battle-box .bt-card .ui-card-t > b { font: 600 1.2rem/1 var(--f-display); color: #fff0da; }
+.battle-box .bt-round, .battle-box .bt-result { background: rgba(16,5,10,.5); box-shadow: inset 4px 0 0 var(--bronze); padding-left: 1.2rem; } .bt-face { box-shadow: none; } .bt-face.edge { outline: 0; background: var(--bronze); }
+
+/* a set of answers to pick one from: the one that stands is bronze, the rest are stone */
+.box .set-pick .opt, .box .set-pick .opt:hover:not(:disabled) { background: #3b232e; color: #d3c2b6; text-shadow: none; box-shadow: none; } .box .set-pick .opt:hover:not(:disabled) { background: #55313f; }
+.box .set-pick .opt.on, .box .set-pick .opt.on:hover:not(:disabled) { background: var(--tex-bronze) center / 300px; background-color: var(--bronze); color: #fff6e4; box-shadow: var(--sh-plate); }
+.box-head { background: #44242f; margin: 0; } .box-head .ui-medal.sm { border: 0; border-radius: 0; background: none; box-shadow: none; } .box-title { font-size: 1.8rem; line-height: 1; color: #fff0da; }
+
+.overlay[data-battle] { padding: calc(var(--bar, 3.7333rem) + .5333rem) .5333rem .5333rem !important; align-items: stretch; } .overlay[data-battle] > .battle-box { max-height: 100% !important; height: 100%; margin: 0 auto; }
+.battle-box .bt-stage .bt-field { width: min(100%, calc((100vh - 39rem) * 100 / var(--h))); } :where(.ui-h860) .battle-box .bt-stage .bt-field { width: min(100%, calc((100vh - 34rem) * 100 / var(--h))); }
+.battle-box .box-body > .bt-chance, .battle-box .box-body > .bt-read, .battle-box .box-body > .bt-scene { margin: 0; }

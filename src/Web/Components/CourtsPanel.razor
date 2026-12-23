@@ -100,7 +100,7 @@
                 string settleTip = noSettle ?? LadderSystem.TermsSays(w, s, house.Id);
                 string counterTip = noCounter ?? CounterSays(otherName, stake);
                 <div class="sn-ent suit court-suit @(forUs ? string.Empty : "warn")" data-suit="@eid" data-kind="@e.Kind">
-                    <span class="sn-pic"><Sigil HouseId="@e.OtherId" Accent="@(other?.AccentColor ?? "#888")" Size="34" /></span>
+                    <span class="sn-pic"><Sigil HouseId="@e.OtherId" Accent="@(other?.AccentColor ?? "#888888")" Size="34" /></span>
                     <div class="sn-ent-main">
                         <div class="sn-hd"><b class="sn-nm">@e.Title</b><span class="sn-fig @(odds >= 50 ? "up" : "down")" title="@("The odds as they stand: the praetor is " + oddsWhy + ".")" data-suit-odds="@odds"><Icon Name="scales" Tone="brass" Size="15" />@SchemeSystem.In100(odds)<i class="fw">your way</i></span><span class="sn-fig @(forUs ? "up" : "down")" title="What turns on it"><Icon Name="credits" Tone="@(forUs ? "good" : "ember")" Size="15" />@Money.Show(stake)<i class="fw">credits</i></span></div>
                         <div class="sn-sub2">over @e.Over · @Money.Credits(stake) turn on it · heard @e.Heard by @e.Judge@(e.JudgeIs.Length > 0 ? ", who is " + e.JudgeIs : string.Empty)</div>

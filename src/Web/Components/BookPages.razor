@@ -1,7 +1,7 @@
 @inject GameClient G
 @* The Chronicle's book (docs/WRITING.md, "The chronicle as a book"; docs/VISUAL_SYSTEM.md 5.3): the house's history as chapters, one a
    head of the house, each opened by its title, the head's face and its arc in two sentences; then its years as a book's pages, the year's
-   numeral in Cinzel brass in the margin, the paragraph in Alegreya with a drop capital, and the faces of those it names small at its foot,
+   numeral in Grenze brass in the margin, the paragraph in Alegreya with a drop capital, and the faces of those it names small at its foot,
    with the year's full log one click away. Core's ChronicleBook writes every word; this only lays it out. *@
 @{
     var w = G.World!; var book = ChronicleBook.Read(w, G.Content!);
@@ -25,7 +25,7 @@ else
         <header class="cb-chapter" data-chapter="@chapter.Number">
             @if (head != null)
             {
-                <span class="cb-head-face"><Portrait Id="@head.Id" Name="@head.Name" Sex="@head.Sex" Age="@head.Age" Alive="@head.Alive" Accent="@(w.House(head.HouseId)?.AccentColor ?? "#888")" Size="64" Height="76" /></span>
+                <span class="cb-head-face"><Portrait Id="@head.Id" Name="@head.Name" Sex="@head.Sex" Age="@head.Age" Alive="@head.Alive" Accent="@(w.House(head.HouseId)?.AccentColor ?? "#888888")" Size="64" Height="76" /></span>
             }
             <div class="cb-head-text">
                 <div class="cb-kicker">Chapter @ChronicleBook.Roman(chapter.Number)@(chapter.Current ? " · being written" : "")</div>
@@ -50,7 +50,7 @@ else
                             @foreach (var id in y.Faces.Take(5))
                             {
                                 if (w.Char(id) is not { } c) { continue; }
-                                <span class="cb-face"><Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Alive="@c.Alive" Accent="@(w.House(c.HouseId)?.AccentColor ?? "#888")" Size="28" Height="34" /></span>
+                                <span class="cb-face"><Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Alive="@c.Alive" Accent="@(w.House(c.HouseId)?.AccentColor ?? "#888888")" Size="28" Height="34" /></span>
                             }
                             <button class="ui-link cb-log" data-log="@year" @onclick="() => OnLog.InvokeAsync(year)" title="@($"Every line the Reach wrote in year {year}, under All")">The full log of year @year · @y.Written @(y.Written == 1 ? "line" : "lines")</button>
                         </div>

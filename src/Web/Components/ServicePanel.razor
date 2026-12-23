@@ -46,7 +46,7 @@
             {
                 var relieve = new RelieveServiceCommand(pid, s.FleetId); string? relieveNo = relieve.Refusal(G.Ctx); string fid = s.FleetId, fname = s.FleetName; var k = w.Char(s.CommanderId); string relieveSay = RelieveHelp(k);
                 <div class="sv-row" data-service-under="@s.FleetId">
-                    @Face(k, w.House(s.CommanderHouseId)?.AccentColor ?? "#888")
+                    @Face(k, w.House(s.CommanderHouseId)?.AccentColor ?? "#888888")
                     <span class="sv-t">@ServiceSystem.Says(w, s)</span>
                     <Plate Label="Relieve" Small="true" Locked="@(relieveNo != null)" Disabled="@(relieveNo != null)" ShowNeed="false" Need="@Cap(relieveNo ?? "")" data-relieve="@fid" Tip="@("[anticlockwise-rotation] Relieve the commander\n" + (relieveNo != null ? Cap(relieveNo) : relieveSay))" OnClick='() => G.AskDo("Relieve the commander of " + fname + "?", relieveSay, "Relieve " + Him(k), new RelieveServiceCommand(pid, fid))' />
                 </div>
@@ -89,7 +89,7 @@
                 ServiceSystem.SeekRefusal(w, c.Offices, seeker, tid, out var plan); string offerLabel = "Offer " + (sid == pid ? "your" : FirstName(seeker.Name) + "'s") + " service";
                 var tk = w.Char(tid); var tkh = tk != null ? w.House(tk.HouseId) : null;
                 <div class="sv-row" data-taker="@tid">
-                    @if (tk != null) { <Portrait Id="@tk.Id" Name="@tk.Name" Sex="@tk.Sex" Age="@tk.Age" Accent="@(tkh?.AccentColor ?? "#888")" Size="46" Height="56" /> }
+                    @if (tk != null) { <Portrait Id="@tk.Id" Name="@tk.Name" Sex="@tk.Sex" Age="@tk.Age" Accent="@(tkh?.AccentColor ?? "#888888")" Size="46" Height="56" /> }
                     else { <span class="sv-med"><Icon Name="podium" Tone="ivory" Size="20" /></span> }
                     <span class="sv-t"><b>@ServiceSystem.TakerName(w, c.Offices, tid)</b>@if (seekNo != null && sameNo == null) { <span class="ui-need"> · @Cap(seekNo)</span> }</span>
                     <Plate Label="@offerLabel" Small="true" Locked="@(seekNo != null)" Disabled="@(seekNo != null)" ShowNeed="false" Need="@Cap(seekNo ?? "")" data-seek-command="@tid" Tip="@("[rally-the-troops] Offer service\n" + (seekNo != null ? Cap(seekNo) : SeekHelp(plan, seeker, pid)))" OnClick="() => G.Execute(new SeekCommandCommand(pid, sid, tid, c.Offices))" />
@@ -109,7 +109,7 @@
             {
                 string kid = k.Id, bfid = borrowFleet.Id; var borrow = new BorrowOfficerCommand(pid, bfid, kid); string? borrowNo = borrow.Refusal(G.Ctx);
                 <div class="sv-row" data-borrow-who="@kid">
-                    @Face(k, w.House(k.HouseId)?.AccentColor ?? "#888")
+                    @Face(k, w.House(k.HouseId)?.AccentColor ?? "#888888")
                     <span class="sv-t"><b>@k.Name</b> of @(w.House(k.HouseId)?.Name) · tactics @k.Skill("tactics")@if (borrowNo != null) { <span class="ui-need"> · @Cap(borrowNo)</span> }</span>
                     <Plate Label="@($"Ask for {Him(k)}")" Small="true" Locked="@(borrowNo != null)" Disabled="@(borrowNo != null)" ShowNeed="false" Need="@Cap(borrowNo ?? "")" data-borrow="@kid" Tip="@($"[shaking-hands] Ask for {Him(k)}\n" + (borrowNo != null ? Cap(borrowNo) : BorrowHelp(k)))" OnClick="() => G.Execute(new BorrowOfficerCommand(pid, bfid, kid))" />
                 </div>

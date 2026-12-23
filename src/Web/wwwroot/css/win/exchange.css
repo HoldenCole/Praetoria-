@@ -35,7 +35,7 @@
 @supports (animation-timeline: scroll()) { .ex-win .ex-body { animation: ex-topfade linear both; animation-timeline: scroll(self); animation-range: 0 32px; } }
 @supports not (animation-timeline: scroll()) { .ex-win .ex-body { --ex-top: 18px; } }
 @keyframes ex-topfade { from { --ex-top: 0px; } to { --ex-top: 22px; } }
-.ex-lede { margin-bottom: .2667rem; } .ex-lede.warn { color: #b4dfd0; } .ex-lede.bad { color: #f6c9bd; }
+.ex-lede { margin-bottom: .2667rem; } .ex-lede.warn { color: #eadccb; } .ex-lede.bad { color: #f6c9bd; }
 .ex-win .ui-empty, .ex-win .ui-wstrip { margin-left: var(--hs-gut-l); margin-right: var(--hs-gut-r); }
 .ex-win .ui-empty { padding-left: 0; padding-right: 0; }
 .ex-win .ui-wstrip { margin-top: .5333rem; }

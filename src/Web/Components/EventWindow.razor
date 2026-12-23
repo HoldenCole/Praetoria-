@@ -2,7 +2,7 @@
 @inject Sound Sfx
 @* The event window (docs/VISUAL_SYSTEM.md 6; the mock is ui-mock/final/event.png). Over a flat dim of the map, 900px wide and as tall as
    its content: the painting by subject (SceneArt), brightened and darkening into the body at its foot; the cast standing in it as
-   framed plates, the other party at the left and you at the right; the kicker between laurel sprays, the title in Cinzel on the
+   framed plates, the other party at the left and you at the right; the kicker between laurel sprays, the title in Grenze on the
    painting's foot over a gilt rule; the prose in Alegreya with a drop capital, and what the game adds (the occasion's facts) in a quote
    block; then the choices, pinned while long prose scrolls: a gold disc with the digit that picks it (the keys 1 to 9), the label, and
    the stakes as chips drawn from Core's items (ChoiceCard.Items), each with the tooltip of every effect, its before and after and any
@@ -41,7 +41,7 @@
             {
                 var oh = w.House(o.HouseId);
                 <div class="ev-cast l @(o.Alive ? "" : "dead")">
-                    <Portrait Id="@o.Id" Name="@o.Name" Sex="@o.Sex" Age="@o.Age" Alive="@o.Alive" Accent="@(oh?.AccentColor ?? "#888")" Size="132" Height="164" />
+                    <Portrait Id="@o.Id" Name="@o.Name" Sex="@o.Sex" Age="@o.Age" Alive="@o.Alive" Accent="@(oh?.AccentColor ?? "#888888")" Size="132" Height="164" />
                     <div class="ev-plate"><b>@o.Name</b><span>@Plate(lead.role, oh, o)@(o.Alive ? "" : $" · died at {o.Age}")</span></div>
                 </div>
             }
@@ -49,7 +49,7 @@
             {
                 var mh = w.House(me.HouseId);
                 <div class="ev-cast r @(about ? "small" : "")">
-                    <Portrait Id="@me.Id" Name="@me.Name" Sex="@me.Sex" Age="@me.Age" Accent="@(mh?.AccentColor ?? "#888")" Size="@(about ? 100 : 132)" Height="@(about ? 124 : 164)" />
+                    <Portrait Id="@me.Id" Name="@me.Name" Sex="@me.Sex" Age="@me.Age" Accent="@(mh?.AccentColor ?? "#888888")" Size="@(about ? 100 : 132)" Height="@(about ? 124 : 164)" />
                     <div class="ev-plate"><b>@me.Name</b><span class="you">@(about ? "Yours to decide" : "You · yours to decide")</span></div>
                 </div>
             }
@@ -89,7 +89,7 @@
                         @foreach (var x in rest)
                         {
                             var xh = w.House(x.ch!.HouseId);
-                            <span class="who"><Portrait Id="@x.ch.Id" Name="@x.ch.Name" Sex="@x.ch.Sex" Age="@x.ch.Age" Alive="@x.ch.Alive" Accent="@(xh?.AccentColor ?? "#888")" Size="22" />
+                            <span class="who"><Portrait Id="@x.ch.Id" Name="@x.ch.Name" Sex="@x.ch.Sex" Age="@x.ch.Age" Alive="@x.ch.Alive" Accent="@(xh?.AccentColor ?? "#888888")" Size="22" />
                                 <b>@x.ch.Name</b><small>@Plate(x.role, xh, x.ch)</small></span>
                         }
                     </div>
@@ -173,7 +173,7 @@
                 <div class="fxl">
                     @if (it.PersonId.Length > 0 && w.Char(it.PersonId) is { } pc)
                     {
-                        <Portrait Id="@pc.Id" Name="@pc.Name" Sex="@pc.Sex" Age="@pc.Age" Alive="@pc.Alive" Accent="@(w.House(pc.HouseId)?.AccentColor ?? "#888")" Size="22" Opens="false" />
+                        <Portrait Id="@pc.Id" Name="@pc.Name" Sex="@pc.Sex" Age="@pc.Age" Alive="@pc.Alive" Accent="@(w.House(pc.HouseId)?.AccentColor ?? "#888888")" Size="22" Opens="false" />
                     }
                     else { <Icon Name="@it.Icon" Tone="@EffectChips.ToneOf(it)" Size="20" /> }
                     <span class="w">

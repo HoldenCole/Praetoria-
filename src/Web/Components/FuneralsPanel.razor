@@ -31,7 +31,7 @@
                 <Plate Label="Send physicians" Icon="caduceus" Small="true" CostIcon="credits" CostText="@Money.Show(LifeSystem.PhysicianCredits)" Locked="@(send != null)" Disabled="@(send != null)" Need="@LifePanel.Say(send)" ShowNeed="false"
                        Tip="[caduceus] Send your physicians\nTheir health +6, and an illness cured; from your own purse. They will remember who sent them." OnClick="() => G.Execute(new LifeCommand(p.Id, LifeCommand.Send, cid))" />
             }</div>
-            <Meter Value="@c.Health" Max="100" Text="@c.Health.ToString()" ValueClass="@hTone" Color="@(c.Health < LifeSystem.Frail ? "#e0553f" : c.Health < LifeSystem.Sound ? "#e3a64a" : "#8cc47e")" Tip="@($"Health {c.Health} of 100: {LifeSystem.HealthName(c)}")" Class="dy-hm" />
+            <Meter Value="@c.Health" Max="100" Text="@c.Health.ToString()" ValueClass="@hTone" Color="@(c.Health < LifeSystem.Frail ? "#e0553f" : c.Health < LifeSystem.Sound ? "#fb9558" : "#8cc47e")" Tip="@($"Health {c.Health} of 100: {LifeSystem.HealthName(c)}")" Class="dy-hm" />
         </div>
     }
     </Section>

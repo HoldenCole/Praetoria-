@@ -33,7 +33,7 @@
 .ev-cast.small { top: calc(clamp(.6667rem, calc(var(--art) - var(--ph) - 5.6rem), 2.2667rem) + var(--ph) - var(--ps)); }
 .ev-cast.small .portrait { width: calc(var(--ps) * .805) !important; height: var(--ps) !important; }
 .ev-plate { margin-top: .6rem; text-align: center; max-width: 100%; }
-.ev-plate b { display: block; font: 600 1.1333rem/1.1 var(--f-display); color: #bee9da; text-shadow: 0 1px 4px #000000, 0 0 10px rgba(0, 0, 0,.8); }
+.ev-plate b { display: block; font: 600 1.1333rem/1.1 var(--f-display); color: #fff0da; text-shadow: 0 1px 4px #000000, 0 0 10px rgba(0, 0, 0,.8); }
 .ev-plate span { display: block; margin-top: .2667rem; font: 500 .8667rem/1.25 var(--f-ui); color: var(--ink-dim); text-shadow: 0 1px 3px #000000, 0 0 8px rgba(0, 0, 0,.9); }
 .ev-plate span.you { color: var(--brass-hi); }
 .ev-cast.small .ev-plate b { font-size: 1rem; }
@@ -43,9 +43,9 @@
 .ev-kick { display: flex; justify-content: center; align-items: center; gap: .6667rem; font: 600 .8333rem/1 var(--f-ui); color: var(--brass-ink); text-shadow: 0 1px 3px #000000; white-space: nowrap; }
 .ev-kick .ln { flex: 0 1 2.6667rem; min-width: .8rem; height: 1px; background: linear-gradient(90deg, transparent, var(--brass)); } .ev-kick .ln.r { transform: scaleX(-1); }
 .ev-kick .ev-ls { width: .8rem; height: 1.6rem; stroke-width: 26px; flex: none; } .ev-kick .ev-ls.flip { transform: scaleX(-1); }
-.ev-title { margin: .6667rem 0 0; font: 600 2.5333rem/1.08 var(--f-display); color: #c3efe0; text-wrap: balance;
+.ev-title { margin: .6667rem 0 0; font: 600 2.5333rem/1.08 var(--f-display); color: #fff0da; text-wrap: balance;
   text-shadow: 0 -1px 0 rgba(0, 0, 0,.8), 0 1px 0 rgba(186, 229, 214,.16), 0 3px 14px #000000, 0 0 30px rgba(0, 0, 0,.8); }
-.ev-title.t2 { font-size: 2.1333rem; letter-spacing: .08em; } .ev-title.t3 { font-size: 1.8rem; letter-spacing: .06em; } .ev-title.t4 { font-size: 1.5rem; letter-spacing: .05em; }
+.ev-title.t2 { font-size: 2.1333rem; } .ev-title.t3 { font-size: 1.8rem; } .ev-title.t4 { font-size: 1.5rem; }
 .ev-rule { position: relative; width: min(25.3333rem, 100%); height: 1px; margin: .9333rem auto 0; background: var(--gilt-rule); }
 .ev-rule::after { content: ""; position: absolute; left: 50%; top: -.2667rem; width: .5333rem; height: .5333rem; transform: translateX(-50%) rotate(45deg);
   background: linear-gradient(135deg, #b7e2d3, #5c9e8a 50%, #5e3a4a); box-shadow: 0 0 0 1px #000000; }
@@ -84,7 +84,7 @@
 /* a locked answer clicked: the line that says what it needs flashes, ember on the plate, and settles back (docs/EVENTS.md, "Two answers open") */
 .ev-ch .req.flash { margin-left: -.4rem; margin-right: -.4rem; padding: .1333rem .4rem; border-radius: 2px; animation: ev-req-flash 1.1s ease-out 1; }
 @keyframes ev-req-flash {
-  0%, 30% { color: #bee9da; background: rgba(214, 104, 64,.42); box-shadow: 0 0 0 1px rgba(232, 140, 96,.9), 0 0 14px rgba(214, 104, 64,.45); }
+  0%, 30% { color: #fff0da; background: rgba(214, 104, 64,.42); box-shadow: 0 0 0 1px rgba(232, 140, 96,.9), 0 0 14px rgba(214, 104, 64,.45); }
   100% { color: var(--warn); background: transparent; box-shadow: 0 0 0 1px transparent; }
 }
 @media (prefers-reduced-motion: reduce) { .ev-ch .req.flash { animation: none; background: rgba(214, 104, 64,.3); box-shadow: 0 0 0 1px rgba(232, 140, 96,.9); } }

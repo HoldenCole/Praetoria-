@@ -61,7 +61,7 @@
                 {
                     var f = m.Fleets[i]; var note = notes[i];
                     <button class="ol-row rep fl @(note?.InBattle == true ? "battle" : "") @(note?.Besieging == true ? "siege" : "")" data-ol-fleet="@f.Id" data-arrives="@(note?.ArrivesYear ?? 0)" title="@($"Pick this fleet: the map goes to it, and a right-click on a world sends it there\n{note?.Tip ?? Counted.Hulls(f.Strength)}")" @onclick='() => OnGo.InvokeAsync("fleet:" + f.Id)'>
-                        <svg class="tok" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 L12 3 L21 20 L12 15 Z" fill="@m.HouseAccent" stroke="#000" stroke-width="1.4" stroke-linejoin="round" /><path d="M12 3 L12 15 L3 20 Z" fill="#fff" opacity=".22" /></svg>
+                        <svg class="tok" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 L12 3 L21 20 L12 15 Z" fill="@m.HouseAccent" stroke="#000000" stroke-width="1.4" stroke-linejoin="round" /><path d="M12 3 L12 15 L3 20 Z" fill="#ffffff" opacity=".22" /></svg>
                         <span class="nm"><span class="title">@f.Name</span>
                             <span class="k @(note?.InBattle == true ? "warn" : "")" data-fleet-line>@(note?.Line ?? (f.Moving ? "To " + f.Destination : "At " + f.Where))</span>
                             @if (note != null && !note.LaidUp && f.Away.Length == 0) { <span class="k2"><span class="@(note.ReadinessLow ? "warn" : "")">readiness @note.Readiness</span> · <span class="@(note.SupplyLow ? "bad" : !note.InSupply ? "warn" : "")">supply @note.Supply@(note.InSupply ? "" : ", falling")</span></span> }

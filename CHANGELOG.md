@@ -11,6 +11,10 @@
   sound off and on.
 
 ### Changed
+- **The interface has a look of its own** (docs/VISUAL_SYSTEM.md 2.10). Windows are cut from porphyry in frames of green bronze, and each hangs a
+  standard in its house's or its office's dye. Event cards stand the scene full height beside the words, the map fills every land with its
+  holder's colour, the chronicle is written on vellum, and new typefaces draw all of it. The slate, the thin grey lines, the gold buttons and the
+  carved capitals are gone.
 - **The tutorial, played by those who put the battle off.** The steward notices a battle left a year; the captains winning it as the year
   turns (or by the Options) still brings the captain's box and the last chapter; after a withdrawal it is the battle that is ticked off; and
   the raiders go by their own name on the map, in the alerts and in the odds, not as "The Lawless".

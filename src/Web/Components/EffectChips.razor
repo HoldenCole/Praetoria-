@@ -20,7 +20,7 @@
         string? tip = Tips ? Tip(it) : null;
         @if (it.PersonId.Length > 0 && w?.Char(it.PersonId) is { } pc)
         {
-            <span class="chip face" title="@tip" data-chip="@it.Kind" style="--ring:@(w.House(pc.HouseId)?.AccentColor ?? "#a5813a")"><Portrait Id="@pc.Id" Name="@pc.Name" Sex="@pc.Sex" Age="@pc.Age" Alive="@pc.Alive" Accent="@(w.House(pc.HouseId)?.AccentColor ?? "#888")" Size="22" Opens="false" Titled="false" /><i class="fn">@pc.Name</i><b class="@(it.Good ? "up" : "down")">@it.Figure</b>@Word(it)</span>
+            <span class="chip face" title="@tip" data-chip="@it.Kind" style="--ring:@(w.House(pc.HouseId)?.AccentColor ?? "#a98a76")"><Portrait Id="@pc.Id" Name="@pc.Name" Sex="@pc.Sex" Age="@pc.Age" Alive="@pc.Alive" Accent="@(w.House(pc.HouseId)?.AccentColor ?? "#888888")" Size="22" Opens="false" Titled="false" /><i class="fn">@pc.Name</i><b class="@(it.Good ? "up" : "down")">@it.Figure</b>@Word(it)</span>
         }
         else
         {

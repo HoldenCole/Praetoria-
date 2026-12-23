@@ -20,7 +20,7 @@
 .mil-head .ui-title { white-space: nowrap; }
 .mil-head .ui-facts { max-width: 30rem; }
 .mil-head .ui-facts > span { white-space: nowrap; text-shadow: 0 1px 2px #000000, 0 0 6px rgba(0, 0, 0,.9), 0 0 12px rgba(0, 0, 0,.6); cursor: help; }
-.mil-head .ui-facts > .good { color: #cfe6c6; } .mil-head .ui-facts > .warn { color: #aed9ca; } .mil-head .ui-facts > .bad { color: #f3b3a3; }
+.mil-head .ui-facts > .good { color: #cfe6c6; } .mil-head .ui-facts > .warn { color: #eadccb; } .mil-head .ui-facts > .bad { color: #f3b3a3; }
 .mil-head .ui-plinth { justify-content: space-between; }
 .mil-head .ui-plinth .ui-fig + .ui-fig { margin-left: .6rem; padding-left: 1rem; }
 .mil-head .ui-fig { cursor: help; }
@@ -43,7 +43,7 @@
 @supports not (animation-timeline: scroll()) { .mil-win .mil-body { --mil-top: 18px; } }
 @keyframes mil-topfade { from { --mil-top: 0px; } to { --mil-top: 22px; } }
 .mil-win .ui-lede.mil-lede, .mil-caesar .ui-lede.mil-lede, .mil-service .ui-lede.mil-lede { margin-bottom: .2667rem; }
-.mil-lede.bad b { color: #f3b3a3; } .mil-lede.warn b { color: #aed9ca; }
+.mil-lede.bad b { color: #f3b3a3; } .mil-lede.warn b { color: #eadccb; }
 /* each tab opens on one short line in plain type, the rest behind More (round 2, I-15) */
 .mil-win .ui-lede.mil-lede-one { font: 400 1.0667rem/1.45 var(--f-ui); color: var(--ink); }
 .mil-win .mil-more { margin-left: .5333rem; padding: 0 .4rem; border: 1px solid #633f4f; border-radius: 3px; background: none; color: #80c3ae; font: 600 .8rem/1.6 var(--f-ui); cursor: pointer; vertical-align: .0667rem; }
@@ -217,7 +217,7 @@
 .wp-yh .wp-sc { margin-left: auto; }
 .wp-ev { display: grid; grid-template-columns: 6.6667rem minmax(0, 1fr) 3.4667rem; gap: .6667rem; align-items: baseline; padding: .4rem 0 .4rem .5333rem; border-bottom: 1px solid rgba(255, 255, 255,.045); font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); }
 .wp-ev.good { box-shadow: inset 2px 0 0 var(--good); } .wp-ev.warn { box-shadow: inset 2px 0 0 var(--warn); }
-.wp-kind { font: 600 .8333rem/1.5 var(--f-ui); letter-spacing: .04em; color: var(--ink); }
+.wp-kind { font: 600 .8333rem/1.5 var(--f-ui); color: var(--ink); }
 .wp-sc { text-align: right; font: 600 .9333rem/1.4 var(--f-ui); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .wp-cost { color: var(--ink-mute); } .wp-cost .wp-kind { color: var(--ink-dim); }
 @container mil (max-width: 40rem) { .wp-ev { grid-template-columns: minmax(0, 1fr) auto; } .wp-ev .wp-kind { grid-column: 1 / -1; } }
@@ -671,7 +671,7 @@
 .battle-box .bt-card .ui-card-t > b { overflow-wrap: anywhere; }
 .battle-box .bt-card .ui-card-t > small { text-wrap: balance; }
 .battle-box .bt-card .ui-card-mark { position: absolute; z-index: 2; left: 50%; top: 1.9333rem; margin: 0; padding: .2rem .4667rem; transform: translate(-50%, -50%) rotate(-12deg);
-  font-size: .7333rem; letter-spacing: .16em; color: #acd7c8; background: rgba(24, 7, 15,.86); border: 1.5px solid rgba(172, 215, 200,.85); border-radius: 2px; box-shadow: 0 1px 3px rgba(0, 0, 0,.7); }
+  font-size: .7333rem; color: #eadccb; background: rgba(24, 7, 15,.86); border: 1.5px solid rgba(172, 215, 200,.85); border-radius: 2px; box-shadow: 0 1px 3px rgba(0, 0, 0,.7); }
 .battle-box .bt-card.spent { opacity: 1; }
 .battle-box .bt-card.spent .ui-card-ico, .battle-box .bt-card.spent .ui-card-t { opacity: .5; }
 .battle-box .bt-card.off:not(.spent) { filter: grayscale(1); background: linear-gradient(#25101a, #1c0a12); }
@@ -710,7 +710,6 @@
 @media (max-width: 640px) { .thr-powers .thr-row { grid-template-columns: 2rem minmax(0, 1fr); } .thr-powers .thr-act { grid-column: 2; justify-content: flex-start; } .thr-powers .thr-pick { min-width: 0; flex: 1 1 100%; } }
 /* the battle on a short screen (ui-h860: 1280 by 720): both commanders, the field and the cards stand in view together (the tutorial's proof, 14) */
 :where(.ui-h860) .battle-box .box-body { gap: .4rem; padding-top: .5333rem; }
-:where(.ui-h860) .battle-box .bt-field { width: 46%; margin: 0 auto; }
 :where(.ui-h860) .battle-box .bt-side > .portrait { width: 3.2rem !important; height: 3.8667rem !important; }
 :where(.ui-h860) .bt-side > .bt-noface { width: 3.2rem; height: 3.8667rem; }
 :where(.ui-h860) .bt-scene, :where(.ui-h860) .bt-read { margin: 0; line-height: 1.25; }

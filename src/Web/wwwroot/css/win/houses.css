@@ -80,7 +80,7 @@
 /* ---- a house's page ---- */
 .hu-id { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 1.0667rem; padding: 1.0667rem var(--yg-r) .6667rem var(--yg-l); background: linear-gradient(90deg, color-mix(in srgb, var(--hc, #6cae99) 14%, transparent), transparent 60%); box-shadow: inset 0 -1px 0 rgba(108, 174, 153,.35); }
 .hu-id > svg { filter: drop-shadow(0 3px 5px rgba(0, 0, 0,.8)); }
-.game .win-body .hu-win h3.hu-id-nm { display: block; margin: 0; font: 600 1.6rem/1.1 var(--f-display); text-transform: none; color: #c0ecdd; text-shadow: 0 1px 0 #000000; }
+.game .win-body .hu-win h3.hu-id-nm { display: block; margin: 0; font: 600 1.6rem/1.1 var(--f-display); text-transform: none; color: #fff0da; text-shadow: 0 1px 0 #000000; }
 .game .win-body .hu-win h3.hu-id-nm::before, .game .win-body .hu-win h3.hu-id-nm::after { display: none; }
 .hu-id-sub { font: 400 .9333rem/1.3 var(--f-ui); color: var(--ink-dim); margin-top: .2667rem; }
 .hu-id-r { display: flex; align-items: center; gap: .8rem; }
@@ -149,12 +149,12 @@ div.hu-good { padding: .5333rem var(--yg-r) .4rem var(--yg-l); border-bottom: 1p
   .hu-win { --yg-l: 1.4667rem; --yg-r: 1.2rem; }
   .hu-bar { display: none; }
   .hu-win .ui-table.standings td, .game .win-body .hu-win .ui-table th { padding: 0 .3333rem; }
-  .game .win-body .hu-win .ui-table th { letter-spacing: .04em; }
+  .game .win-body .hu-win .ui-table th { }
   /* with no bars the hulls, the seats and the feeling to you are figures of a few places under a short head: they give the wealth cell
      the room it took, so a name keeps to one line beside its arms (House Castellan and the YOU chip, 143px, at 1600 wide) */
   .hu-win .ui-table.standings .hu-c-n, .hu-win .ui-table.standings .hu-c-seats { width: 3.4rem; }
   .hu-win .ui-table.standings .hu-c-to { width: 3.8rem; }
-  .hu-win .hu-tier { letter-spacing: .04em; }
+  .hu-win .hu-tier { }
   .hu-head .ui-facts { grid-template-columns: max-content; gap: .2rem; }
   .hu-head .ui-facts > .hu-fx2 { display: none; }
   .hu-head .ui-plinth { padding: 0 1.2rem 0 1.3333rem; }

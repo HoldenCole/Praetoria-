@@ -10,8 +10,7 @@ ICONS = os.path.join(ROOT, 'src/Web/Services/Icons.cs')
 INDEX = os.path.join(ROOT, 'src/Web/wwwroot/index.html')
 
 # the six ramps of 2.1 (top, middle, foot), then the gold of the standard's finials and the dull brass of its pole
-RAMPS = [('brass', '#fbeab4', '#d6ae55', '#8f6a26'), ('ivory', '#fffaf0', '#e2d7bd', '#a39780'), ('ivory-hi', '#ffffff', '#efe6cf', '#b8ad95'),
-         ('steel', '#eef4fb', '#a9bad0', '#5d6e86'), ('ember', '#ffc3a6', '#ec6c4c', '#9b2d1a'), ('good', '#d8f2c8', '#8cc47e', '#43723a')]
+RAMPS = [('brass', '#cfeadf', '#8fc7b3', '#4c8e7a'), ('ivory', '#fff8ec', '#eadccb', '#b59d95'), ('ivory-hi', '#ffffff', '#efe6cf', '#cbb3a6'), ('steel', '#e3f3ec', '#a5d3c3', '#558f7e'), ('ember', '#ffc3a6', '#ec6c4c', '#9b2d1a'), ('good', '#d8f2c8', '#8cc47e', '#43723a')]
 
 def sprite():
     src = open(ICONS).read()
@@ -22,8 +21,8 @@ def sprite():
         seen.add(k); out.append((k, d))
     g = ''.join(f'<linearGradient id="g-{n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{a}"/><stop offset=".55" stop-color="{b}"/><stop offset="1" stop-color="{c}"/></linearGradient>'
                 for n, a, b, c in RAMPS)
-    g += ('<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7dc8e"/><stop offset=".5" stop-color="#d4a23e"/><stop offset="1" stop-color="#8b6420"/></linearGradient>'
-          '<linearGradient id="g-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3e1a8"/><stop offset=".5" stop-color="#a98436"/><stop offset="1" stop-color="#4f390f"/></linearGradient>')
+    g += ('<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2c4"/><stop offset=".5" stop-color="#d4a23e"/><stop offset="1" stop-color="#7c4728"/></linearGradient>'
+          '<linearGradient id="g-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cad9f1"/><stop offset=".5" stop-color="#798291"/><stop offset="1" stop-color="#353940"/></linearGradient>')
     syms = '\n'.join(f'<symbol id="i-{k}" viewBox="0 0 512 512"><path d="{d}"/></symbol>' for k, d in out)
     return ('<!-- icons:begin (written by tools/icons.py from src/Web/Services/Icons.cs; do not edit by hand) -->\n'
             '<svg class="sprite" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">'

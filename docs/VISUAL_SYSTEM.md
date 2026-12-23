@@ -304,6 +304,28 @@ worlds on the map.
 lightness, so a rule that names a brass still holds with the colour changed. The variables keep their old names (`--brass`, `--brass-mid`),
 since every sheet uses them; `:root` in `css/app.css` has the values.
 
+### 2.10 Porphyry and green bronze (2026-12-23): this overrules what stands above and below it
+
+The owner on the steel look: "too clean and look too much like AI generated slop". What made it so: slate panels, hairline grey
+frames, gold buttons, carved capitals set wide, a diamond on every rule. All of it is gone. `css/look.css`, last but for the motion
+sheet, gives the shared parts their shapes; where a section below says otherwise, look.css is right.
+
+- **Two materials.** Porphyry, the purple stone kept for rulers, for whatever is read (`--tex-steel`, `--tex-leather`, both
+  `img/tex/porphyry.webp`); bronze gone green for whatever is pressed (`--bronze`, `--tex-bronze`). Both are made by
+  `tools/art/look/stone.py`.
+- **One flame** (`--flame`, #e8653a), for the one thing chosen or next: the open window on the rail, End Year, a window's main plate.
+- **Dye.** A window hangs a swallow-tailed standard at its head and dyes the band behind its title: the house's colour when it is about a house, a
+  person or a family, the office's own when it is not (Senate madder, Military rust, Worlds blue, Exchange green, Laws violet,
+  Houses rose, Chronicle flax). The nine starts on the title hang as standards.
+- **Cuts, not curves.** Flat colour, corners cut on the slant, section heads as slabs with an end cut away. No sheen, glow,
+  rounded corner, gilt rule or diamond divider.
+- **Type.** Grenze, part Roman and part blackletter, for titles, in sentence case and never spaced; Alegreya for prose; Alegreya Sans for
+  figures and controls. Only the names of regions and realms on the map are spaced capitals.
+- **The event card.** The scene stands the card's full height at the left with its people in it; the title, the words and the answers
+  are at the right.
+- **The chronicle** is written on vellum, the one light surface in the game.
+- **The map** fills each holder's land in its own full colour, and hatches the land of other nations.
+
 ## 3. The shell
 
 ### 3.1 Top bar

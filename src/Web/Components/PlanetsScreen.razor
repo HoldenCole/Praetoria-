@@ -84,7 +84,7 @@
                         <div class="wr-meters">
                             @* one fixed column: unrest always (an empty track at none), the magistrates beneath it only where they are judged, in
                                the same place in every row *@
-                            <Meter Label="Unrest" Value="@r.Unrest" Text="@(r.Unrest == 0 ? "none" : r.Unrest.ToString())" Color="@(r.Unrest >= 50 ? "#c4472f" : "#c9a24a")" ValueClass="@(r.Unrest >= 50 ? "ui-down" : r.Unrest == 0 ? "ui-dim" : "")" Tip="@(r.Unrest == 0 ? "[dove] No unrest\nRegional unrest, 0 to 100" : "[threat] Regional unrest, 0 to 100")" />
+                            <Meter Label="Unrest" Value="@r.Unrest" Text="@(r.Unrest == 0 ? "none" : r.Unrest.ToString())" Color="@(r.Unrest >= 50 ? "#c4472f" : "#e0c4a0")" ValueClass="@(r.Unrest >= 50 ? "ui-down" : r.Unrest == 0 ? "ui-dim" : "")" Tip="@(r.Unrest == 0 ? "[dove] No unrest\nRegional unrest, 0 to 100" : "[threat] Regional unrest, 0 to 100")" />
                             @if (rt < 0) { <span class="wr-none" aria-hidden="true"></span> }
                             @if (rt >= 0) { <Meter Label="Magistrates" Value="@rt" Target="@LadderSystem.TrustLow" Text="@rt.ToString()" Color="@(rt < LadderSystem.TrustLow ? "#c4472f" : "#8cc47e")" Tip="@($"[scales] What this region thinks of the magistrates\nAgainst the Reach's {LadderSystem.Trust(w)}. Under {LadderSystem.TrustLow} (the tick) it holds a little less closely to the Reach each year; at {LadderSystem.TrustHigh} or more, a little closer.")" /> }
                         </div>

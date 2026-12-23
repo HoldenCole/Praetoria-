@@ -1,6 +1,6 @@
 @inject GameClient G
 @* The seat passes (docs/VISUAL_SYSTEM.md 10, "Succession"): the funeral painting full-bleed (a living head who yields, or a sworn house
-   taking up the banner, stands in the audience hall instead); "The seat passes" in Cinzel between laurel sprays; the old head at 140px
+   taking up the banner, stands in the audience hall instead); "The seat passes" in Grenze between laurel sprays; the old head at 140px
    (greyscale with the black ribbon when dead), the heir at 220px in the window frame; what passes with the name as an icon row; what
    does not, what the new head can do in a year, who they are, what changes on the screen, a minority, the friends and enemies handed
    down, as rows; what passes and what lapses as a checklist: each post of the house the death or the seat's passing emptied (a seat on
@@ -10,7 +10,7 @@
    .overlay, .epilogue.succession, the gold .btn.primary and the data-* attributes on its rows. *@
 @{
     var w = G.World!; var c = G.Content!; var r = Record; var heir = w.Char(r.HeirId); var old = r.DeceasedId.Length > 0 ? w.Char(r.DeceasedId) : null;
-    var house = heir != null ? w.House(heir.HouseId) : null; string accent = house?.AccentColor ?? "#888";
+    var house = heir != null ? w.House(heir.HouseId) : null; string accent = house?.AccentColor ?? "#888888";
     int worlds = house != null ? w.HoldingsOf(house.Id).Count(h => h.IsPlanet) : 0, hulls = house != null ? w.Fleets.Values.Where(f => f.OwnerId == house.Id).Sum(f => f.Strength) : 0;
     string heirRank = heir != null ? c.Careers.RankName(heir.CareerTrack, heir.CareerRank, G.World!.Era) ?? "" : "";
     string oldRank = old != null ? c.Careers.RankName(old.CareerTrack, old.CareerRank, G.World!.Era) ?? "" : "";
@@ -110,7 +110,7 @@
     {
         foreach (var p in ts.Select(t => G.World!.Char(t.FromId)).Where(p => p != null).DistinctBy(p => p!.Id).Take(3))
         {
-            <Portrait Id="@p!.Id" Name="@p.Name" Sex="@p.Sex" Age="@p.Age" Alive="@p.Alive" Accent="@(G.World!.House(p.HouseId)?.AccentColor ?? "#888")" Size="30" Height="36" Opens="false" />
+            <Portrait Id="@p!.Id" Name="@p.Name" Sex="@p.Sex" Age="@p.Age" Alive="@p.Alive" Accent="@(G.World!.House(p.HouseId)?.AccentColor ?? "#888888")" Size="30" Height="36" Opens="false" />
         }
     };
     /// <summary>Half of Lorc's laurels, the spray each side of the kicker.</summary>

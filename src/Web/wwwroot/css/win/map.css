@@ -25,9 +25,9 @@
    the holder's colour, and a 12px deposit mark after it */
 .sys-pin .sys-label { position: absolute; left: 0; top: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 3px; white-space: nowrap; padding: 1px 6px 2px;
   background: radial-gradient(ellipse 60% 70% at 50% 50%, rgba(15, 3, 8,.66), rgba(15, 3, 8,.3) 60%, rgba(15, 3, 8,0) 100%); }
-.sys-label .nm { font: 600 .8667rem/1.2 var(--f-ui); color: #ebe6d8; letter-spacing: .01em; padding-bottom: 1px; border-bottom: 2px solid var(--hc, transparent);
+.sys-label .nm { font: 600 .8667rem/1.2 var(--f-ui); color: #ebe6d8; padding-bottom: 1px; border-bottom: 2px solid var(--hc, transparent);
   text-shadow: 0 0 2px #000000, 0 0 3px #000000, 0 1px 2px #000000, 0 0 6px rgba(0, 0, 0,.7); }
-.sys-label.mine .nm { color: #afdacb; }
+.sys-label.mine .nm { color: #eadccb; }
 .sys-pin.up .sys-label { top: -36px; } .sys-pin.up.capital .sys-label { top: -50px; }
 .sys-label .dep { width: .8rem; height: .8rem; flex: none; margin-top: -2px; }
 /* what stands at a star: your seat's thin gold ring and faint streak, the capital's crown, a pick, a fleet's reach, a siege's clock,
@@ -50,7 +50,7 @@
 /* a station in orbit: a 12px glyph of the icon set in the steel ramp beside the star, with a count when there are more */
 .sys-pin .stn { position: absolute; right: 10px; top: -6px; display: flex; align-items: center; gap: 1px; pointer-events: auto; }
 .sys-pin .stn .icon { width: 12px; height: 12px; stroke-width: 30px; filter: drop-shadow(0 1px 1px #000000); }
-.sys-pin .stn b { font: 600 .8rem/1 var(--f-ui); color: #b3decf; text-shadow: 0 0 2px #000000, 0 1px 1px #000000; }
+.sys-pin .stn b { font: 600 .8rem/1 var(--f-ui); color: #eadccb; text-shadow: 0 0 2px #000000, 0 1px 1px #000000; }
 .sys-pin .cap { position: absolute; left: 0; top: -27px; transform: translateX(-50%); line-height: 0; filter: drop-shadow(0 1px 2px #000000); } .sys-pin .cap .icon { width: .9333rem; height: .9333rem; }
 @keyframes mk-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
 /* fleets (7.3): a 22px chevron in the owner's colour with a dark outline and a light facet, and a number plate, ivory for yours and
@@ -76,7 +76,7 @@
 /* how a nation stands toward the Reach, under its name on the whole map (docs/GALAXY.md, "The whole map") */
 .realm-label.reach.close .rn { font-size: 1.35rem; letter-spacing: .22em; padding-left: .22em; }
 .realm-label.wild .rn { font: italic 500 .8667rem/1.1 var(--f-ui); letter-spacing: .06em; padding-left: 0; text-transform: none; color: rgba(171, 214, 199,.62); }
-.realm-label .rs { font: 500 .8667rem/1.1 var(--f-ui); color: #a2cdbf; margin-top: .1rem; }
+.realm-label .rs { font: 500 .8667rem/1.1 var(--f-ui); color: #eadccb; margin-top: .1rem; }
 .realm-label .rs.war { color: #f08a72; font-weight: 600; } .realm-label .rs.warn { color: #f7a373; } .realm-label .rs.good { color: #9fcf9a; }
 .map-gtip .nat-chip { flex: none; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: radial-gradient(circle at 38% 32%, var(--rc), color-mix(in srgb, var(--rc) 30%, #12050a)); box-shadow: 0 0 0 1px #000000, 0 0 0 2px var(--rc); }
 .gl-labels:not(.tier-far) .realm-label, .gl-labels.tier-far .region-label { display: none; }
@@ -88,7 +88,7 @@
 /* the note on a system or a fleet (7.4): a small globe, the name in Cinzel, its kind and region, then who holds it and what is in it */
 .gtip.map-gtip { width: 21.2rem; max-width: 21.2rem; white-space: normal; pointer-events: none; z-index: 60; }
 .map-gtip .hd { display: flex; align-items: center; gap: .6667rem; margin-bottom: .6rem; }
-.map-gtip .hd .nm { font: 600 1.1333rem/1.1 var(--f-display); color: #bee9da; }
+.map-gtip .hd .nm { font: 600 1.1333rem/1.1 var(--f-display); color: #fff0da; }
 .map-gtip .hd .sb { font: 400 .8667rem/1.25 var(--f-ui); color: var(--ink-dim); margin-top: .2rem; }
 .map-gtip .kv { display: grid; grid-template-columns: 1.4667rem 6.1333rem 1fr; row-gap: .4667rem; align-items: center; font: 400 .9333rem/1.25 var(--f-ui); }
 .map-gtip .kv .icon { width: 1.1333rem; height: 1.1333rem; } .map-gtip .kv .k { color: var(--ink-dim); } .map-gtip .kv .v { color: var(--ink); } .map-gtip .kv .v b { font-weight: 600; }
@@ -102,18 +102,18 @@
 /* every name of the close map is anchored at what it names (a zero-sized point) and its box is placed round it by js/space.js
    (declutterSystem): outward from the sun, clear of every world's disc, the sun's core, the fleets, the other names and the interface
    (rule 5). Until it is placed it is not drawn; a name with no clear place drops its second lines (.lean), then is not drawn at all. */
-.sysv-label, .sysv-exit, .sysv-fleet, .sysv-prov { width: 0; height: 0; font-family: var(--f-ui); color: #d8eee6; white-space: nowrap; pointer-events: none; }
+.sysv-label, .sysv-exit, .sysv-fleet, .sysv-prov { width: 0; height: 0; font-family: var(--f-ui); color: #fff0da; white-space: nowrap; pointer-events: none; }
 .sysv-label > .in, .sysv-exit > .in, .sysv-fleet > .in, .sysv-prov > .in { position: absolute; left: 0; top: 0; width: max-content; }
 .unplaced > .in, .unplaced > .lead { visibility: hidden; }
 .lean .o, .lean .m, .lean .c { display: none; }
 /* a world's name: Plex 600 on a soft dark backing, its second lines dimmer; the system's own world in Cinzel and gold */
 .sysv-label .in { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 2px 6px 3px; font-size: .8667rem; text-shadow: 0 1px 2px #000000, 0 0 4px #000000;
   background: radial-gradient(ellipse 70% 80% at 50% 50%, rgba(15, 3, 8,.72), rgba(15, 3, 8,.38) 65%, rgba(15, 3, 8,0) 100%); }
-.sysv-label .n { font-family: var(--f-ui); font-weight: 600; letter-spacing: .02em; } .sysv-label.primary .n { font-family: var(--f-display); color: #ffc498; font-size: 1rem; }
+.sysv-label .n { font-family: var(--f-ui); font-weight: 600; } .sysv-label.primary .n { font-family: var(--f-display); color: #ffc498; font-size: 1rem; }
 .sysv-label .o { font-size: .8rem; opacity: .95; } .sysv-label .m { font-size: .8rem; color: #84c6b1; }
-.sysv-label.moon .in { font-size: .8rem; color: #a2cdbe; } .sysv-label.belt .n { color: #cfc4b0; } .sysv-label.comet .in { font-size: .8rem; color: #bfebdc; }
+.sysv-label.moon .in { font-size: .8rem; color: #eadccb; } .sysv-label.belt .n { color: #cfc4b0; } .sysv-label.comet .in { font-size: .8rem; color: #fff0da; }
 .sysv-exit .in { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 2px 6px; font-size: .8667rem; text-shadow: 0 1px 3px #000000, 0 0 8px #000000; }
-.sysv-exit .n { font-family: var(--f-display); font-weight: 600; font-size: .8667rem; color: #d6ece4; } .sysv-exit .o { font-size: .8rem; }
+.sysv-exit .n { font-family: var(--f-display); font-weight: 600; font-size: .8667rem; color: #fff0da; } .sysv-exit .o { font-size: .8rem; }
 /* a fleet's name beside its flagship: a small dark plate with a hairline, as the galaxy map's number plate */
 .sysv-fleet .in { font-size: .8rem; font-weight: 600; padding: 1px .4rem; background: rgba(18, 5, 10,.78); box-shadow: 0 0 0 1px rgba(0, 0, 0,.9), inset 0 0 0 1px rgba(255, 255, 255,.06); text-shadow: 0 1px 2px #000000; }
 /* a moon is named when the view is close, or when its world is the one looked at; from far off only the worlds are named */
@@ -126,10 +126,10 @@
   background: linear-gradient(180deg, rgba(46, 22, 33,.97), rgba(25, 8, 16,.97)); border: 12px solid transparent; border-image: url(../../img/ui/frame-md.svg) 16 / 12px stretch; border-image-outset: 3px; box-shadow: var(--sh-drop); }
 .sysv-prov .in:hover { box-shadow: var(--sh-drop), 0 0 10px rgba(158, 201, 186,.25); }
 .sysv-prov.left .in { align-items: flex-end; text-align: right; } .sysv-prov.right .in { align-items: flex-start; } .sysv-prov.mid .in { align-items: center; }
-.sysv-prov .n { font-family: var(--f-display); font-weight: 600; color: #afdacb; font-size: .9333rem; } .sysv-prov .c { color: #d6ece4; } .sysv-prov .o { font-size: .8rem; } .sysv-prov .m { font-size: .8rem; color: #a2cdbe; }
+.sysv-prov .n { font-family: var(--f-display); font-weight: 600; color: #eadccb; font-size: .9333rem; } .sysv-prov .c { color: #fff0da; } .sysv-prov .o { font-size: .8rem; } .sysv-prov .m { font-size: .8rem; color: #eadccb; }
 .sysv-prov .lead { position: absolute; left: 0; top: 0; height: 1px; transform-origin: 0 50%; background: linear-gradient(90deg, var(--pc), color-mix(in srgb, var(--pc) 55%, transparent)); box-shadow: 0 0 2px #000000; }
 .map-tip { background: linear-gradient(180deg, rgba(46, 22, 33,.97), rgba(25, 8, 16,.97)); box-shadow: 0 0 0 1px #000000, 0 0 0 2px rgba(76, 142, 122,.55), var(--sh-drop); padding: .45rem .7rem; font: 400 .8667rem/1.35 var(--f-ui); color: var(--ink-dim); white-space: nowrap; transform: translateY(-100%); }
-.map-tip b { color: #bee9da; font: 600 .9333rem/1.2 var(--f-display); }
+.map-tip b { color: #fff0da; font: 600 .9333rem/1.2 var(--f-display); }
 .map-tip:empty { display: none !important; }
 
 /* ==== the map's own window: a system picked, or the regions of the Reach (docs/VISUAL_SYSTEM.md 4, 10: the standard painted header
@@ -164,7 +164,7 @@
 .st-pic { display: grid; place-items: center; width: 3.6rem; height: 2.5333rem; background: radial-gradient(circle at 50% 55%, #341a26, #15060d 75%); box-shadow: 0 0 0 1px #000000, 0 0 0 2px rgba(76, 142, 122,.45); }
 .rg-pic { display: block; width: 3.6rem; height: 2.5333rem; background-color: #17070e; background-position: center; background-size: contain; background-repeat: no-repeat; box-shadow: 0 0 0 1px #000000, 0 0 0 2px rgba(76, 142, 122,.45), inset 0 1px 3px #000000; }
 .gl-labels.regions-on .region-label { color: rgba(195, 239, 224,.86); text-shadow: 0 0 6px rgba(0, 0, 0,.95), 0 1px 2px #000000; opacity: 1; }
-.region-row.free .ui-row-nm { color: #a9d4c5; }
+.region-row.free .ui-row-nm { color: #eadccb; }
 .ui-cell.warn { color: var(--warn); } .ui-cell.bad { color: var(--bad); } .ui-cell.bad b { margin-right: .2667rem; }
 
 /* ==== what floats over the free map: the picked fleet's order bar, the breadcrumb of the close map, the world strip, the legend ==== */
@@ -195,7 +195,7 @@
 .gs-shell.game .galaxy .world-strip { position: absolute; left: auto; right: calc(var(--edge, 8px) + var(--cs-w) + var(--ey-out, 0px) + 1rem); bottom: 1.2rem; transform: none; z-index: 24; width: max-content;
   max-width: min(46rem, calc(100vw - var(--free-l) - var(--cs-w) - var(--ey-out, 0px) - var(--edge, 8px) - 3rem)); padding: .7rem 1rem; background: linear-gradient(180deg, rgba(46, 22, 33,.97), rgba(25, 8, 16,.97));
   border: 16px solid transparent; border-image: url(../../img/ui/frame-md.svg) 16 / 16px stretch; border-image-outset: 6px; box-shadow: var(--sh-drop); }
-.world-strip .ws-name b { font: 600 1.2rem/1.1 var(--f-display); color: #bee9da; margin-right: .5rem; } .world-strip .ws-name .muted { color: var(--ink-dim); font-size: .9333rem; }
+.world-strip .ws-name b { font: 600 1.2rem/1.1 var(--f-display); color: #fff0da; margin-right: .5rem; } .world-strip .ws-name .muted { color: var(--ink-dim); font-size: .9333rem; }
 .world-strip .ws-facts { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: .45rem 0; font: 400 .9333rem/1.3 var(--f-ui); color: var(--ink); }
 .world-strip .ws-facts i { font-style: normal; color: var(--ink-mute); font: 600 .8rem/1 var(--f-ui); margin-right: .35rem; }
 .world-strip .ws-note { font: 400 .8667rem/1.35 var(--f-ui); color: var(--ink-dim); }
@@ -261,9 +261,9 @@
 /* ==== the map's quality of life (docs/QOL_PLAYTEST.md, items 4, 5, 20; bug 13) ==== */
 /* the holding's own name under the system's, where they differ: "The Lion's March" under Greywater */
 .sys-label.has-hn { flex-wrap: wrap; justify-content: center; row-gap: 0; }
-.sys-label .hn { flex: 0 0 100%; text-align: center; font: italic 400 .7333rem/1.15 var(--f-ui); color: #c9c0a8; letter-spacing: .01em;
+.sys-label .hn { flex: 0 0 100%; text-align: center; font: italic 400 .7333rem/1.15 var(--f-ui); color: #c9c0a8;
   text-shadow: 0 0 2px #000000, 0 0 3px #000000, 0 1px 2px #000000; }
-.sys-label.mine .hn { color: #a5d0c1; }
+.sys-label.mine .hn { color: #eadccb; }
 .sys-pin.up .sys-label.has-hn { top: -50px; } .sys-pin.up.capital .sys-label.has-hn { top: -64px; }
 .gl-labels.tier-far .sys-label .hn { display: none; }
 .gl-labels[data-overlay]:not([data-overlay=""]) .sys-label .dep { opacity: 1; }
@@ -276,7 +276,7 @@
    beside End Year while there is room for it there, above End Year where a window leaves none, and always over the picked world's strip */
 .gs-shell.game:not(:has(.aim-plate.coach)) .galaxy .order-bar { top: auto; bottom: var(--ob-b, var(--edge)); left: calc(var(--free-l) + .8rem); transform: none; width: min(40rem, var(--ob-w, 40rem)); }
 :root.ob-tight .gs-shell.game .aim-plate:not(.folded):not(.coach) { width: auto; max-width: 19rem; padding: .4667rem .8rem .4667rem .5333rem; align-items: center; }
-:root.ob-tight .gs-shell.game .aim-plate:not(.coach) :is(.aim-steps, .aim-next, .aim-was, .aim-ways) { display: none; }
+:root.ob-tight .gs-shell.game .aim-plate:not(.coach) :is(.aim-steps, .aim-next, .aim-was, .aim-ways, .aim-own) { display: none; }
 :root.ob-tight .gs-shell.game .aim-plate:not(.coach) .aim-title { font-size: .9333rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* the fleet's main orders, opened from the bar */
 .order-bar .ob-more { display: inline-flex; align-items: center; gap: .3rem; } .order-bar .ob-more.on { box-shadow: inset 0 2px 4px #000000, inset 0 -2px 0 var(--brass); }
@@ -334,8 +334,8 @@
   background: linear-gradient(180deg, rgba(32, 13, 22,.94), rgba(21, 6, 13,.94)); border: 1px solid var(--brass3, #206553); border-radius: 3px; box-shadow: 0 6px 22px rgba(0, 0, 0,.6), inset 0 1px 0 rgba(214, 235, 227,.08);
   font: 600 .8667rem/1 var(--f-ui); color: #ebe6d8; pointer-events: auto; animation: yp-in .35s ease-out; transition: opacity .35s, transform .35s; }
 .year-play.out { opacity: 0; transform: translate(-50%, 6px); }
-.year-play .yp-year { font-family: var(--f-display, var(--f-ui)); color: #afdacb; }
-.year-play .yp-season { min-width: 4.2rem; color: #b3decf; }
+.year-play .yp-year { font-family: var(--f-display, var(--f-ui)); color: #eadccb; }
+.year-play .yp-season { min-width: 4.2rem; color: #eadccb; }
 .year-play .yp-bar { position: relative; width: 7rem; height: 4px; background: rgba(255, 255, 255,.12); border-radius: 2px; overflow: hidden; }
 .year-play .yp-bar b { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #6cae99, #ffbf8e); }
 .year-play .yp-count { min-width: 7.5rem; font-weight: 500; color: var(--ink2, #80c2ad); white-space: nowrap; }

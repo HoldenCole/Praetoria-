@@ -114,7 +114,7 @@
                     <span class="mc-fig" title="@($"[laurels] Victories toward a triumph\nA triumph asks {CaesarSystem.TriumphLaurels} victories since the last. Battles won before the last triumph, or before the house's story began, count for the general's name but not toward the next triumph.")"><b>@laurels</b><small>@CaesarSystem.LaurelsSay(w, general)</small></span>
                 </div>
                 <div class="mc-meters">
-                    <Meter Label="Sway" Value="@sway" Target="@CaesarSystem.RecallSway" Text="@sway.ToString()" Color="@(sway >= CaesarSystem.FearedSway ? "#8cc47e" : "#c9a24a")" Tip="@($"[eagle-emblem] Sway\n{(swayWhy.Length > 0 ? swayWhy : "No victories yet")}. The tick is {CaesarSystem.RecallSway}, where the Senate may order the general home.")" />
+                    <Meter Label="Sway" Value="@sway" Target="@CaesarSystem.RecallSway" Text="@sway.ToString()" Color="@(sway >= CaesarSystem.FearedSway ? "#8cc47e" : "#e0c4a0")" Tip="@($"[eagle-emblem] Sway\n{(swayWhy.Length > 0 ? swayWhy : "No victories yet")}. The tick is {CaesarSystem.RecallSway}, where the Senate may order the general home.")" />
                 </div>
                 @{ int ofFleet = fleets.Sum(f => f.Strength); }
                 <div class="mc-crews-fig" title="@($"{crewsLine} {laurels}.")"><Icon Name="fleet" Tone="steel" Size="18" /><b>@hulls</b><span>of @Counted.Hulls(ofFleet) @(hulls == 1 ? "follows" : "follow") @(mineIsMe ? "you" : general?.Name ?? "the general") before the house</span></div>
@@ -173,9 +173,9 @@
                     string fid = f.Id; var adm = w.Char(f.AdmiralId); var no = new CaesarCommand(pid, CaesarCommand.Donative, fid, cz).Refusal(G.Ctx);
                     string admName = adm?.Id == pid ? "you" : adm?.Name ?? ""; string giftTip = no ?? "+" + CaesarSystem.DonativeDevotion + " to their regard for " + admName + ", and a little to the house";
                     <div class="crew-row mc-crew">
-                        <span class="mil-tok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20 L12 3 L21 20 L12 15 Z" fill="@house.AccentColor" stroke="#000" stroke-width="1.4" stroke-linejoin="round" /><path d="M12 3 L12 15 L3 20 Z" fill="#fff" opacity=".22" /></svg></span>
+                        <span class="mil-tok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20 L12 3 L21 20 L12 15 Z" fill="@house.AccentColor" stroke="#000000" stroke-width="1.4" stroke-linejoin="round" /><path d="M12 3 L12 15 L3 20 Z" fill="#ffffff" opacity=".22" /></svg></span>
                         <span class="mc-gt"><b>@f.Name</b><span class="mc-sub">@Counted.Hulls(f.Strength) · @admName</span></span>
-                        <Meter Value="@f.Devotion" Target="@CaesarSystem.DevotedAt" Text="@f.Devotion.ToString()" Color="@(f.Devotion >= CaesarSystem.DevotedAt ? "#8cc47e" : "#c9a24a")" Tip="@($"[shaking-hands] Devotion to the commander\nAt {CaesarSystem.DevotedAt} (the tick) they follow the commander before the house.")" />
+                        <Meter Value="@f.Devotion" Target="@CaesarSystem.DevotedAt" Text="@f.Devotion.ToString()" Color="@(f.Devotion >= CaesarSystem.DevotedAt ? "#8cc47e" : "#e0c4a0")" Tip="@($"[shaking-hands] Devotion to the commander\nAt {CaesarSystem.DevotedAt} (the tick) they follow the commander before the house.")" />
                         <Plate Label="Donative" Small="true" Icon="coins-pile" CostIcon="credits" CostText="@Money.Show(CaesarSystem.DonativeCost(f))" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="false" Need="@Cap(no ?? "")" Tip="@("[coins-pile] A donative of " + Money.Show(CaesarSystem.DonativeCost(f)) + " credits\n" + Cap(giftTip))" OnClick="() => G.Execute(new CaesarCommand(pid, CaesarCommand.Donative, fid, cz))" />
                     </div>
                 }

@@ -30,7 +30,7 @@ the aim waits for the tutorial to end.
   post, and the kicker "Part 2 of 5 · step 6 of 11". He speaks each step, in the game's voice (docs/WRITING.md), briefly and in character.
 - **The parts.** Five, a year each: taking stock, names and votes, the lanes, the battle, the reckoning. A row of diamonds, one for each
   step of the part, those behind filled, the one now lit, the part's name beside them.
-- **The step.** Its title in Cinzel, what the steward says in Alegreya, and the one thing to do on a band with a brass diamond. When the
+- **The step.** Its title in Grenze, what the steward says in Alegreya, and the one thing to do on a band with a brass diamond. When the
   step is done the band turns green with a tick and "Done". Where the steward has a word for how it was done (`after`), it takes the place
   of what he said, and the coach waits for Next; where he has none, the coach goes on by itself a moment later. A step found done already
   ("Done already") waits for Next.

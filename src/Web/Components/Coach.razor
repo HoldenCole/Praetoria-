@@ -158,7 +158,7 @@ else if (Model is { AtEnd: true } e)
     {
         var w = G.World; var head = w?.Protagonist; var house = head != null ? w!.House(head.HouseId) : null;
         string? blood = m.MentorAncestry.Length > 0 ? m.MentorAncestry : w != null && head != null && G.Content != null ? Lineage.Of(w, G.Content.Ancestries, head) : null;
-        <Portrait Id="tutorial_mentor" Name="@m.MentorName" Sex="@m.MentorSex" Age="@m.MentorAge" Career="@m.MentorCareer" Ancestry="@blood" Look="@m.MentorLook" Avoid="@head?.Id" Accent="@(house?.AccentColor ?? "#c9a24a")" Size="@size" Opens="false" Titled="false" />
+        <Portrait Id="tutorial_mentor" Name="@m.MentorName" Sex="@m.MentorSex" Age="@m.MentorAge" Career="@m.MentorCareer" Ancestry="@blood" Look="@m.MentorLook" Avoid="@head?.Id" Accent="@(house?.AccentColor ?? "#e88e59")" Size="@size" Opens="false" Titled="false" />
     };
     private static string Pct(int a, int of) => (of <= 0 ? 0 : Math.Clamp(100.0 * a / of, 0, 100)).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "%";
 }

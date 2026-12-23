@@ -9,11 +9,11 @@
         {
             var f = Math.Clamp(Math.Abs(Value) / Max, 0, 1) * 50; var neg = Value < 0;
             <i class="ui-mid"></i>
-            <i class="ui-fill" style="left:@(Pc(neg ? 50 - f : 50));width:@Pc(f);--mc:@(Color.Length > 0 ? Color : Kind == "signed" ? (neg ? "#b8452f" : "#c9a24a") : (neg ? "#c4472f" : "#8cc47e"))"></i>
+            <i class="ui-fill" style="left:@(Pc(neg ? 50 - f : 50));width:@Pc(f);--mc:@(Color.Length > 0 ? Color : Kind == "signed" ? (neg ? "#b8452f" : "#e0c4a0") : (neg ? "#c4472f" : "#8cc47e"))"></i>
         }
         else
         {
-            <i class="ui-fill" style="width:@Pc(Math.Clamp(Value / Max, 0, 1) * 100);--mc:@(Color.Length > 0 ? Color : "#c9a24a")"></i>
+            <i class="ui-fill" style="width:@Pc(Math.Clamp(Value / Max, 0, 1) * 100);--mc:@(Color.Length > 0 ? Color : "#e0c4a0")"></i>
             @if (Target is double t) { <i class="ui-tick" style="left:@Pc(Math.Clamp(t / Max, 0, 1) * 100)"></i> }
         }
     </span>

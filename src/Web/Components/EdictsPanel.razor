@@ -31,7 +31,7 @@
             string where = e.Domain.Length > 0 ? "on the worlds of " + (w.House(e.Domain)?.Name ?? e.Domain) : "the whole Reach";
             <div class="ui-row lw-ed" data-edict-in-force="@e.DefId" title="@($"[{Glyph(e.DefId, e.Issuer)}] {e.Name}{Named(e)}\n{says}.\n{Who(e)}, over {where}.\n{Model(e)}")">
                 <div>
-                    @if (by != null) { <Portrait Id="@by.Id" Name="@by.Name" Sex="@by.Sex" Age="@by.Age" Alive="@by.Alive" Accent="@(w.House(by.HouseId)?.AccentColor ?? "#888")" Size="40" Height="48" /> }
+                    @if (by != null) { <Portrait Id="@by.Id" Name="@by.Name" Sex="@by.Sex" Age="@by.Age" Alive="@by.Alive" Accent="@(w.House(by.HouseId)?.AccentColor ?? "#888888")" Size="40" Height="48" /> }
                     else { <span class="lw-edic"><Icon Name="@Glyph(e.DefId, e.Issuer)" Tone="brass" Size="22" /></span> }
                 </div>
                 <div style="min-width:0">

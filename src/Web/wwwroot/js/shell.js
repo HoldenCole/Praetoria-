@@ -70,7 +70,7 @@
     if (ob && !q('.gs-shell.game .aim-plate.coach')) {
       const host = ob.offsetParent.getBoundingClientRect(), left = ob.getBoundingClientRect().left, dock = box(q('.gs-shell.game .endturn-dock')), con = box(q('.gs-shell.game .console'));
       const right = row ? window.innerWidth - (parseFloat(getComputedStyle(row).right) || 0) : window.innerWidth; let w = (dock ? dock.left - 1.6 * rem : right) - left, b = .6 * rem;
-      const tight = !!dock && w < 25 * rem; root.classList.toggle('ob-tight', tight);
+      const tight = !!dock && w < 25 * rem; root.classList.add('ob-tight');   // the aim folds to its title while a fleet is picked, so the two never meet
       if (tight) { w = right - left - .8 * rem; b = host.bottom - Math.min(dock.top, con && con.left < left + w ? con.top : dock.top) + .8 * rem; }
       const strip = box(q('.gs-shell.game .galaxy .world-strip')); if (strip && strip.left < left + Math.min(w, 40 * rem)) b = Math.max(b, host.bottom - strip.top + .8 * rem);
       root.style.setProperty('--ob-w', Math.round(w) + 'px'); root.style.setProperty('--ob-b', Math.round(b) + 'px');

@@ -20,7 +20,7 @@
         {
             var c = t.Person.Length > 0 ? G.World?.Char(t.Person) : null; var ch = c != null ? G.World!.House(c.HouseId) : null; string go = t.Go;
             <button class="toast news @(t.Started != null && !Paused ? "run" : "")" data-toast="@t.Seq" title="@(t.Kicker + " · " + t.Text + "\nClick to open the place this can be seen. The line is kept in the Chronicle under This year.")" @onclick="() => Open(go)">
-                @if (c != null) { <Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Alive="@c.Alive" Accent="@(ch?.AccentColor ?? "#888")" Size="52" Height="62" Opens="false" /> }
+                @if (c != null) { <Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Alive="@c.Alive" Accent="@(ch?.AccentColor ?? "#888888")" Size="52" Height="62" Opens="false" /> }
                 else { <span class="crop"><img src="img/scenes/@(t.Scene).webp" alt="" /></span> }
                 <span class="tx"><span class="t">@t.Kicker</span><span class="p">@t.Text</span></span>
                 <i class="timer" aria-hidden="true"></i>

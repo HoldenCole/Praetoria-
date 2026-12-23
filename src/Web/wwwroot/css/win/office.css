@@ -52,7 +52,7 @@
 .or-visitor::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: -.4rem; height: .8rem; border-radius: 50%; background: radial-gradient(ellipse, rgba(0, 0, 0,.6), transparent 70%); z-index: -1; }
 .or-visitor .nm { position: relative; margin-top: .4rem; padding: .3rem .6667rem .2667rem; max-width: 100%; font: 600 .8667rem/1.1 var(--f-display); color: #25101a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   background: linear-gradient(#b4e0d1, #6cae99 55%, #377a66); box-shadow: 0 0 0 1px #000000, inset 0 1px 0 rgba(255, 255, 255,.55), 0 2px 4px rgba(0, 0, 0,.7); text-shadow: 0 1px 0 rgba(216, 237, 229,.45); }
-.or-visitor .biz { margin-top: .3333rem; max-width: 100%; padding: .1333rem .4rem; font: italic 400 .8667rem/1.2 var(--f-ui); color: #bce7d8; text-align: center; background: rgba(20, 5, 12,.62); text-shadow: 0 1px 2px #000000;
+.or-visitor .biz { margin-top: .3333rem; max-width: 100%; padding: .1333rem .4rem; font: italic 400 .8667rem/1.2 var(--f-ui); color: #fff0da; text-align: center; background: rgba(20, 5, 12,.62); text-shadow: 0 1px 2px #000000;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .or-visitor:hover, .or-visitor:focus-visible { outline: 0; transform: translateY(-4px); }
 .or-visitor:hover .portrait, .or-visitor:focus-visible .portrait { filter: drop-shadow(0 10px 14px rgba(0, 0, 0,.7)) drop-shadow(0 0 10px rgba(185, 228, 213,.55)); }
@@ -63,7 +63,7 @@
   background: linear-gradient(90deg, rgba(23, 7, 14,.86), rgba(23, 7, 14,.7) 75%, rgba(23, 7, 14,0)); }
 .or-place-t { min-width: 0; }
 .or-seat { display: flex; align-items: baseline; flex-wrap: wrap; gap: .2rem .6rem; margin-top: .3333rem; }
-.or-seat b { font: 600 1.2rem/1.1 var(--f-display); color: #c0ecdd; text-shadow: 0 1px 4px #000000; }
+.or-seat b { font: 600 1.2rem/1.1 var(--f-display); color: #fff0da; text-shadow: 0 1px 4px #000000; }
 .or-seat span { font: 500 .9333rem/1.2 var(--f-ui); color: var(--ink-dim); text-shadow: 0 1px 3px #000000; }
 
 /* ---- the room's panel: one framed part on its right (the medium frame over a leather body cut to its chamfer) ---- */
@@ -75,7 +75,7 @@
 .or-panel-frame { position: absolute; inset: 0; border: 16px solid transparent; border-image: url(../../img/ui/frame-md.svg) 16 / 16px stretch; pointer-events: none; }
 .or-who { display: flex; align-items: center; gap: .8rem; padding: 0 1.2rem 0 1.3333rem; }
 .or-who-t { min-width: 0; }
-.game .win-body .or-who h2, .or-who h2 { margin: 0; font: 600 1.3333rem/1.1 var(--f-display); color: #c0ecdd; text-transform: none; }
+.game .win-body .or-who h2, .or-who h2 { margin: 0; font: 600 1.3333rem/1.1 var(--f-display); color: #fff0da; text-transform: none; }
 .or-who .sub { margin-top: .3333rem; font: 400 .9333rem/1.35 var(--f-ui); color: var(--ink-dim); }
 .or-traits { display: flex; flex-wrap: wrap; gap: .3333rem; padding: .6667rem 1.2rem .3333rem 1.3333rem; }
 .or-traits .trait { display: inline-flex; align-items: center; height: 1.6rem; padding: 0 .5333rem 0 .6rem; font: 500 .8667rem/1 var(--f-ui); font-style: normal; color: var(--ink); background: rgba(16, 4, 9,.75);

@@ -31,7 +31,7 @@
     }
 </span>
 @code {
-    public sealed record Option(string Key, string Text, string Note = "", string PersonId = "", string Sex = "", int Age = 30, string Accent = "#d4a23e", string EmptyGlyph = "", string Group = "", string Icon = "");
+    public sealed record Option(string Key, string Text, string Note = "", string PersonId = "", string Sex = "", int Age = 30, string Accent = "#f28d51", string EmptyGlyph = "", string Group = "", string Icon = "");
     [Parameter] public IReadOnlyList<Option> Options { get; set; } = Array.Empty<Option>();
     [Parameter] public string Value { get; set; } = "";
     [Parameter] public string Placeholder { get; set; } = "Choose";

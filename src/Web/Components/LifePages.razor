@@ -23,7 +23,7 @@ else
                     var c = w.Char(l.PersonId); if (c == null) { continue; }
                     string id = l.PersonId;
                     <button class="cb-pick @(id == leaf.PersonId ? "on" : "")" role="listitem" data-life="@id" @onclick="() => OnPick.InvokeAsync(id)" title="@($"The life of {l.Name}")">
-                        <Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Alive="@c.Alive" Accent="@(w.House(c.HouseId)?.AccentColor ?? "#888")" Size="36" Height="44" Opens="false" Titled="false" />
+                        <Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Alive="@c.Alive" Accent="@(w.House(c.HouseId)?.AccentColor ?? "#888888")" Size="36" Height="44" Opens="false" Titled="false" />
                         <span class="cb-pick-t"><b>@l.Name</b><small>@(l.From == l.To ? ChronicleBook.Roman(l.From) : ChronicleBook.Roman(l.From) + " to " + ChronicleBook.Roman(l.To))@(l.Alive && l.Kicker.Contains("since") ? ", living" : "")</small></span>
                     </button>
                 }
@@ -31,7 +31,7 @@ else
         }
         <article class="cb-life" data-life-page="@leaf.PersonId">
             <header class="cb-life-head">
-                <span class="cb-life-face"><Portrait Id="@who.Id" Name="@who.Name" Sex="@who.Sex" Age="@who.Age" Alive="@who.Alive" Accent="@(w.House(who.HouseId)?.AccentColor ?? "#888")" Size="96" Height="116" /></span>
+                <span class="cb-life-face"><Portrait Id="@who.Id" Name="@who.Name" Sex="@who.Sex" Age="@who.Age" Alive="@who.Alive" Accent="@(w.House(who.HouseId)?.AccentColor ?? "#888888")" Size="96" Height="116" /></span>
                 <div>
                     <div class="cb-kicker">@leaf.Kicker</div>
                     <h3 class="cb-title">@leaf.Name</h3>
@@ -52,7 +52,7 @@ else
                                 <span class="cb-faces">
                                     @foreach (var f in faces.Take(more > 0 ? LifePage.FacesShown - 1 : faces.Count))
                                     {
-                                        <Portrait Id="@f.Id" Name="@f.Name" Sex="@f.Sex" Age="@f.Age" Alive="@f.Alive" Accent="@(w.House(f.HouseId)?.AccentColor ?? "#888")" Size="28" Height="34" />
+                                        <Portrait Id="@f.Id" Name="@f.Name" Sex="@f.Sex" Age="@f.Age" Alive="@f.Alive" Accent="@(w.House(f.HouseId)?.AccentColor ?? "#888888")" Size="28" Height="34" />
                                     }
                                     @if (more > 0) { <span class="cb-more" data-more="@(more + 1)" title="@string.Join(", ", faces.Skip(LifePage.FacesShown - 1).Select(f => f.Name))">+@(more + 1)</span> }
                                 </span>

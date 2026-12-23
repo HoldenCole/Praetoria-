@@ -611,7 +611,7 @@ export class Galaxy {
         if (k) { const s = any(k); const col = rgb01(k.startsWith('nation:') ? s.realmColor : s.accent);
           if (k.startsWith('nation:')) { kind = 3; fill = tone(col, .85, .8); line = tone(col, .8, .98); }
           else if (k === model.playerHouse) { kind = 2; fill = rgb01('#E9B949'); line = rgb01('#F0C661'); }
-          else { kind = 1; fill = tone(col, .95, .92); line = tone(col, .85, 1); } }
+          else { kind = 1; fill = tone(col, .8, .8); line = tone(col, .75, .95); } }
         c = this.holderCol[k] = { fill, line, kind };
       }
       pal.set([...c.fill, c.kind], (0 * PW + i) * 4); pal.set([...c.line, 1], (1 * PW + i) * 4);

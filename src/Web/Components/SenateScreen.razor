@@ -37,7 +37,7 @@
     var focusStance = watched?.Stances.FirstOrDefault(x => x.HouseId == _focus);
     int myWeight = senate.Weight(w, house.Id);
     // a seat is drawn in its bench's colour, so that the legend beside the chamber reads against it
-    var seatFill = ordered.GroupBy(x => x.h.Id).ToDictionary(g => g.Key, g => g.First().bench is { } sb ? (sb.Accent.Length > 0 ? sb.Accent : w.House(sb.LeaderHouseId)?.AccentColor ?? "#888") : "#7d8598");
+    var seatFill = ordered.GroupBy(x => x.h.Id).ToDictionary(g => g.Key, g => g.First().bench is { } sb ? (sb.Accent.Length > 0 ? sb.Accent : w.House(sb.LeaderHouseId)?.AccentColor ?? "#888888") : "#529480");
     // The picture (docs/DASHBOARDS.md): what is before the chamber and how it will go, whose the seats are, and when the next count is.
     int seatRank = 1 + seatHouses.Count(x => x.weight > myWeight); var topSeat = seatHouses.OrderByDescending(x => x.weight).ThenBy(x => x.h.Id, StringComparer.Ordinal).FirstOrDefault();
     var myBench = FactionSystem.Of(w, house.Id); int benchSeats = myBench?.Members.Sum(x => senate.Weight(w, x)) ?? 0; int majority = totalSeats / 2 + 1;
@@ -149,12 +149,12 @@
                 @{ int rows = Rows(totalSeats); double rf = R0 + (rows - 1) * DR + 26; string vb = F(500 - rf - 6) + " " + F(520 - rf - 6) + " " + F(2 * rf + 12) + " " + F(rf + 14); }
                 <svg class="hemicycle" viewBox="@vb" role="img" aria-label="the Senate's seats">
                     <defs>
-                        <radialGradient id="sn-floor" cx="50%" cy="100%" r="100%"><stop offset="0" stop-color="#1e2330" /><stop offset=".7" stop-color="#11141b" /><stop offset="1" stop-color="#0a0c11" /></radialGradient>
-                        <linearGradient id="sn-rim" x1="0" x2="1"><stop offset="0" stop-color="#4c515a" /><stop offset=".5" stop-color="#949fb1" /><stop offset="1" stop-color="#4c515a" /></linearGradient>
+                        <radialGradient id="sn-floor" cx="50%" cy="100%" r="100%"><stop offset="0" stop-color="#371c29" /><stop offset=".7" stop-color="#240f19" /><stop offset="1" stop-color="#190810" /></radialGradient>
+                        <linearGradient id="sn-rim" x1="0" x2="1"><stop offset="0" stop-color="#6c4757" /><stop offset=".5" stop-color="#6cae99" /><stop offset="1" stop-color="#6c4757" /></linearGradient>
                     </defs>
                     <path d="@($"M {F(500 - rf)} 520 A {F(rf)} {F(rf)} 0 0 1 {F(500 + rf)} 520 Z")" fill="url(#sn-floor)" stroke="url(#sn-rim)" stroke-width="2" />
-                    <path d="@($"M {F(500 - R0 + 34)} 520 A {F(R0 - 34)} {F(R0 - 34)} 0 0 1 {F(500 + R0 - 34)} 520")" fill="none" stroke="rgba(201,162,74,.22)" stroke-width="1" />
-                    <path d="M 440 520 A 60 60 0 0 1 560 520 Z" fill="#1d1a12" stroke="#77808e" stroke-width="1.5" />
+                    <path d="@($"M {F(500 - R0 + 34)} 520 A {F(R0 - 34)} {F(R0 - 34)} 0 0 1 {F(500 + R0 - 34)} 520")" fill="none" stroke="rgba(232, 142, 89,.22)" stroke-width="1" />
+                    <path d="M 440 520 A 60 60 0 0 1 560 520 Z" fill="#1d1a12" stroke="#4c8e7a" stroke-width="1.5" />
                     @foreach (var seat in seats)
                     {
                         int st = watched != null && stanceOf.TryGetValue(seat.houseId, out var sv) ? sv : 0;
@@ -168,7 +168,7 @@
                 <div class="sn-leg-h"><span>Benches</span><span title="@($"A motion carries with more seats for it than against, of the houses that vote: an abstention counts for neither side. {majority} of the {totalSeats} seats is more than half the whole chamber, a sure majority: a bench that holds it carries whatever it votes together.")">sure majority <b>@majority</b></span></div>
                 @foreach (var f in benches)
                 {
-                    int wt = f.Members.Sum(x => senate.Weight(w, x)); var lh = w.House(f.LeaderHouseId); string acc = f.Accent.Length > 0 ? f.Accent : lh?.AccentColor ?? "#888";
+                    int wt = f.Members.Sum(x => senate.Weight(w, x)); var lh = w.House(f.LeaderHouseId); string acc = f.Accent.Length > 0 ? f.Accent : lh?.AccentColor ?? "#888888";
                     <div class="sn-bench @(f.Members.Contains(house.Id) ? "mine" : "")" title="@($"{f.Name}\nLed by {lh?.Name ?? f.LeaderHouseId}\n{string.Join(", ", f.Members.Select(x => w.House(x)?.Name ?? x))}")">
                         <i class="sw" style="background:@acc"></i><span class="nm">@f.Name</span><span class="bar"><i style="width:@Pc(100.0 * wt / totalSeats);background:@acc"></i><i class="mj" style="left:@Pc(100.0 * majority / totalSeats)"></i></span><b>@wt</b>
                     </div>
@@ -756,7 +756,7 @@
                                         {
                                             var xh = w.House(x.HouseId);
                                             <div class="sn-roll-row sn-rc-row" data-bench-backer="@x.HouseId" data-backs="@(x.ForMine ? "you" : "rival")">
-                                                <Sigil HouseId="@x.HouseId" Accent="@(xh?.AccentColor ?? "#888")" Size="16" />
+                                                <Sigil HouseId="@x.HouseId" Accent="@(xh?.AccentColor ?? "#888888")" Size="16" />
                                                 <div class="sn-roll-nm"><span class="bn">@(xh?.Name ?? x.HouseId)</span><span class="bench-why">@Cap(x.Why)</span></div>
                                                 <span class="wt" title="@Counted.Seats(x.Seats)">@x.Seats</span>
                                                 <span class="stance @(x.ForMine ? "for" : "against")">@(x.ForMine ? "for you" : "for " + ShortHouse(rivalName))</span>
@@ -838,7 +838,7 @@
                                         {
                                             var xh = w.House(x.houseId);
                                             <div class="sn-roll-row sn-rc-row" data-lead-backer="@x.houseId" data-backs="@(x.forMine ? "you" : "leader")">
-                                                <Sigil HouseId="@x.houseId" Accent="@(xh?.AccentColor ?? "#888")" Size="16" />
+                                                <Sigil HouseId="@x.houseId" Accent="@(xh?.AccentColor ?? "#888888")" Size="16" />
                                                 <div class="sn-roll-nm"><span class="bn">@(xh?.Name ?? x.houseId)</span><span class="bench-why">@Cap(x.why)</span></div>
                                                 <span class="wt" title="@Counted.Seats(x.seats)">@x.seats</span>
                                                 <span class="stance @(x.forMine ? "for" : "against")">@(x.forMine ? "for you" : "for " + ShortHouse(fa.LeaderName))</span>
@@ -1320,7 +1320,7 @@
 
     /// <summary>A seat's fill: its bench colour toned down (VISUAL_SYSTEM.md 2.2), and greyed further while the seats show a lean, so
     /// the lean is read from the ring alone and a red bench's seat is not mistaken for a vote against.</summary>
-    private static string SeatFill(string hex, bool lean) => hex.Length != 7 ? hex : lean ? $"color-mix(in srgb, {hex} 38%, #2a2e38)" : HouseScreen.Tone(hex);
+    private static string SeatFill(string hex, bool lean) => hex.Length != 7 ? hex : lean ? $"color-mix(in srgb, {hex} 38%, #452634)" : HouseScreen.Tone(hex);
     /// <summary>The hemicycle (Lawgivers-style): every seat on concentric arcs, filled left to right in bench order so each bench holds a wedge;
     /// seat k of N sits at angle fraction (k + ½)/N and on row k mod R, with R the fewest rows whose arcs hold N seats at a readable spacing.</summary>
     private const double R0 = 150, DR = 40, Spacing = 23;
@@ -1366,7 +1366,7 @@
 
     // ---- shared by the Senate's panels ----
     /// <summary>A person's face for a row (46 by 56), or an empty post with the post's glyph when nobody holds it (docs/VISUAL_SYSTEM.md 4.15).</summary>
-    public static RenderFragment Face(World w, Character? x, string glyph, int size = 46, int height = 56) => @<text>@if (x == null) { <Portrait Size="size" Height="height" EmptyGlyph="@glyph" /> } else { <Portrait Id="@x.Id" Name="@x.Name" Sex="@x.Sex" Age="@x.Age" Alive="@x.Alive" Accent="@(w.House(x.HouseId)?.AccentColor ?? "#888")" Size="size" Height="height" /> }</text>;
+    public static RenderFragment Face(World w, Character? x, string glyph, int size = 46, int height = 56) => @<text>@if (x == null) { <Portrait Size="size" Height="height" EmptyGlyph="@glyph" /> } else { <Portrait Id="@x.Id" Name="@x.Name" Sex="@x.Sex" Age="@x.Age" Alive="@x.Alive" Accent="@(w.House(x.HouseId)?.AccentColor ?? "#888888")" Size="size" Height="height" /> }</text>;
     /// <summary>The glyph of a motion by its kind, on the docket and in the list of what may be moved.</summary>
     public static string KindIcon(string kind) => kind switch
     {
