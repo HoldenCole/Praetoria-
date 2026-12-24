@@ -240,7 +240,7 @@
    "casual": 4,
    "strategy": 3.5
   },
-  "state": "Built, not yet live"
+  "state": "Out"
  },
  {
   "what": "Fleets at war that share a star or a lane fight, or the report says why not; an order to hunt",
@@ -308,7 +308,7 @@
   "adds": {
    "story": 3
   },
-  "state": "Built, not yet live"
+  "state": "Out"
  },
  {
   "what": "One order for several fleets, with one arrival and the odds together",
@@ -340,7 +340,7 @@
   "adds": {
    "story": 2
   },
-  "state": "Built, not yet live"
+  "state": "Out"
  },
  {
   "what": "A war that pays: plunder, prize ships, money from allies",
@@ -348,7 +348,7 @@
   "adds": {
    "war": 2
   },
-  "state": "Partly built: wrecks and prizes pay; allied money to do"
+  "state": "Partly out: wrecks and prizes pay; allied money to do"
  },
  {
   "what": "The order panel agrees with the map",
