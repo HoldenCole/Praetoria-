@@ -25,6 +25,8 @@ public sealed class JoinedBattle
     public ulong Seed { get; set; }
     /// <summary>The house whose head plays it by hand, or "" for one the admirals fight.</summary>
     public string HandOf { get; set; } = "";
+    /// <summary>The ground it is fought on (LineOut): "giant", "belt", or "" for open space.</summary>
+    public string Ground { get; set; } = "";
     /// <summary>The attacker's chance before a shot was fired, in a hundred, by the staff's reckoning of the rounds.</summary>
     public int Chance { get; set; }
     /// <summary>The ground, the commanders and the crews, said once: as the battle report always said them.</summary>
@@ -81,6 +83,12 @@ public sealed class BattleSide
     /// <summary>It may board (the house has the manpower), and fire torpedoes (a fleet loaded with them, and an isotope in store).</summary>
     public bool CanBoard { get; set; }
     public bool CanTorpedo { get; set; }
+    /// <summary>A third of the line kept out of the opening ("held"), sent in ("sent"), or never kept back (""); whether it goes in this round;
+    /// what the line fires at ("" the hulls, "flagship", "guns"); and whether its own gun decks were hit in the round before (LineOut).</summary>
+    public string Reserve { get; set; } = "";
+    public bool SendNow { get; set; }
+    public string Aim { get; set; } = "";
+    public bool GunsHit { get; set; }
     /// <summary>The commander struck down in the battle, and whether killed (else wounded). Done to them when the battle ends.</summary>
     public string FallenId { get; set; } = "";
     /// <summary>The one who took the command when <see cref="FallenId"/> fell, "" for none (the playtest of 2026-12, W6: "Tiberius Calderon has
@@ -165,4 +173,15 @@ public sealed class BattleRound
     /// <summary>What a hull of each side weighed, the first that the round struck at: so the screen can say how the blow became losses.</summary>
     public double AttackerHullWeight { get; set; }
     public double DefenderHullWeight { get; set; }
+    /// <summary>What else bore on each side's fire, in words ("the reserve goes in ×1.35, the ground ×1.25"), and what each fired at; "" for nothing.</summary>
+    public string AttackerHow { get; set; } = "";
+    public string DefenderHow { get; set; } = "";
+    public string AttackerAim { get; set; } = "";
+    public string DefenderAim { get; set; } = "";
+    /// <summary>Whose commander fell in the round.</summary>
+    public bool AttackerFell { get; set; }
+    public bool DefenderFell { get; set; }
+    /// <summary>The reserve went in this round.</summary>
+    public bool AttackerSent { get; set; }
+    public bool DefenderSent { get; set; }
 }

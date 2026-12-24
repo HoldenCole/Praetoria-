@@ -50,16 +50,28 @@
             {
                 string place = BattleProse.Field(w, words, b.SystemId, b.Id);
                 @if (place.Length > 0) { <p class="bt-scene" data-scene="field">@place</p> }
+                @if (live != null && ShipLives.Oldest(w, mine, us.Names) is { } old) { <p class="bt-scene" data-scene="ship">The @old.Name is in the line. @ShipLives.Honours(old.Fights) @ShipLives.KnownFor(words, mine, old.Name)</p> }
             }
             @if (live != null)
             {
                 var span = fs.SpanOf(w, b, mine); string by = BattleProse.SpanBy(span, foeAdmiral);
+                var read = fs.ReadOf(w, b, mine);
+                string ground = LineOut.GroundSays(b.Ground, w.Galaxy?.System(b.SystemId)?.Bodies.FirstOrDefault(x => x.Class == "gas" && !x.IsPrimary)?.Name ?? "");
+                if (FleetSystem.AimRefusal(w, them, _aim) != null) _aim = "";
+                <div class="bt-says">
                 <p class="bt-chance" data-chance="@span.About">
                     <span>The staff gives you <b>about @span.About in 100</b> of holding the field@(by.Length > 0 ? ": " + by : "").</span>
                     <span class="ui-info" title="@string.Join("\n", FleetSystem.ChanceWorking(w, b, mine))" tabindex="0" aria-label="How the staff reckons it">i</span>
                 </p>
-                var read = fs.ReadOf(w, b, mine);
                 <p class="bt-read" data-read="@read.Tactic" data-read-in="@read.InTen"><Icon Name="spyglass" Tone="brass" Size="16" />@read.Says.<span class="ui-info" title="@string.Join("\n", read.Why.Select(x => x + "."))" tabindex="0" aria-label="Why">i</span></p>
+                </div>
+                @if (ground.Length > 0) { <p class="bt-ground" data-ground="@b.Ground"><Icon Name="@(b.Ground == LineOut.Giant ? "ringed-planet" : "position-marker")" Tone="steel" Size="16" /><span>@ground</span></p> }
+                @if (them.Reserve == LineOut.Held) { <p class="bt-ground" data-their-reserve="1"><Icon Name="fleet" Tone="steel" Size="16" /><span>A third of their line is hanging back. It will come in later, and all at once.</span></p> }
+                <div class="bt-orders" data-orders="1">
+                    @if (b.Rounds.Count == 0) { <span data-order="line"><Segmented Label="Your line" Value="@(us.Reserve == LineOut.Held ? "hold" : "all")" Options="LineWays" Refusal="@(k => k == "hold" ? Cap0(fs.ReserveRefusal(w, b, mine)) : null)" OnChange="@(k => G.DrawUp(BattleId, k == "hold"))" /></span> }
+                    else if (us.Reserve == LineOut.Held) { <span data-order="reserve"><Segmented Label="Your reserve" Value="@(_send ? "send" : "wait")" Options="ReserveWays" OnChange="@(k => _send = k == "send")" /></span> }
+                    <span data-order="aim"><Segmented Label="Fire on" Value="@_aim" Options="AimWays" Refusal="@(k => Cap0(FleetSystem.AimRefusal(w, them, k)))" OnChange="@(k => _aim = k)" /></span>
+                </div>
                 <div class="bt-hand">
                     @foreach (var card in BattleTactics.Cards)
                     {
@@ -90,6 +102,7 @@
                     @{ /* the record's own names, as the Wars tab gives them (the playtest of 2026-12, I25, I26 and I31) */
                        var sunkUs = rec.SunkNames(mine); var boardedUs = rec.TakenNames(mine); var sunkThem = rec.SunkNames(them.HouseId); var boardedThem = rec.TakenNames(them.HouseId); }
                     @if (sunkUs.Count > 0) { <p class="bt-names">Lost from your line: @BattleProse.Hulls(sunkUs).</p> }
+                    @if (ShipLives.Farewell(w, words, mine, sunkUs, rec.Turn) is { Length: > 0 } farewell) { <p class="bt-farewell" data-farewell="1">@farewell</p> }
                     @if (boardedUs.Count > 0) { <p class="bt-names">Taken by their prize crews: @BattleProse.Hulls(boardedUs).</p> }
                     @if (sunkThem.Count > 0) { <p class="bt-names">Sunk from theirs: @BattleProse.Hulls(sunkThem).</p> }
                     @if (boardedThem.Count > 0) { <p class="bt-names">Taken by your prize crews: @BattleProse.Hulls(boardedThem).</p> }
@@ -208,11 +221,13 @@
         <p class="bt-said">@BattleProse.EdgeSays(ours, theirs, edge)
             <span class="bt-lost"><span class="@(lostUs > 0 ? "bad" : "")">You lost @(lostUs == 0 ? "no hull" : Counted.Hulls(lostUs)).</span> <span class="@(lostThem > 0 ? "good" : "")">They lost @(lostThem == 0 ? "no hull" : Counted.Hulls(lostThem)).</span>@if (prizesUs > 0) { <span> Your prize crews took @Counted.Hulls(prizesUs) of theirs.</span> }@if (prizesThem > 0) { <span> Their prize crews took @Counted.Hulls(prizesThem) of yours.</span> }</span>
         </p>
+        @if (BattleProse.OrdersSay(r, att) is { Length: > 0 } orders) { <p class="bt-said" data-orders-said="@r.N">@orders</p> }
         @if (after.Length > 0) { <p class="bt-burning" data-burning-round="@r.N">@after</p> }
         @if (r.Fell.Length > 0) { <p class="bt-fell">@r.Fell</p> }
         <details class="bt-sums" open="@_sums" data-sums="@r.N">
             <summary>The sums</summary>
             <p>Dice: yours @Dice(att ? r.AttackerDice : r.DefenderDice), theirs @Dice(att ? r.DefenderDice : r.AttackerDice).</p>
+            @if (r.AttackerHow.Length + r.DefenderHow.Length > 0) { string hw = att ? r.AttackerHow : r.DefenderHow, ht = att ? r.DefenderHow : r.AttackerHow; <p data-how="1">@(hw.Length > 0 ? "Your fire: " + hw + "." : "")@(ht.Length > 0 ? (hw.Length > 0 ? " " : "") + "Theirs: " + ht + "." : "")</p> }
             <p class="bt-blows" data-blows="1">
                 <span>@BattleProse.Blow(true, att ? r.AttackerBlow : r.DefenderBlow, theirs, att ? r.DefenderStruck : r.AttackerStruck, carriedThem, lostThem, att ? r.DefenderHullWeight : r.AttackerHullWeight, att ? r.DefenderDamage : r.AttackerDamage)</span>
                 <span>@BattleProse.Blow(false, att ? r.DefenderBlow : r.AttackerBlow, ours, att ? r.AttackerStruck : r.DefenderStruck, carriedUs, lostUs, att ? r.AttackerHullWeight : r.DefenderHullWeight, att ? r.AttackerDamage : r.DefenderDamage)</span>
@@ -297,6 +312,7 @@
                 "scatter" => ": scattered after the battle", "hit" => ": hit, and still fighting", _ => scarred ? ": damaged, and still fighting" : "",
             };
             string title = (name.Length > 0 ? "The " + name : "A hull") + (cls.Length > 0 ? $", {Counted.Lower(cls)}" : "") + says;
+            if (ours && name.Length > 0 && ShipLives.Says(w, G.Turn!.Fleets.Classes.Words, s.HouseId, name, end ? rec!.Turn : int.MaxValue) is { Length: > 0 } life) title += ".\n" + life;
             string extra = state switch
             {
                 "taken" when k >= 0 && other.Hulls + k < otherSpots.Count => Toward(spot, otherSpots[other.Hulls + k]) + $";--to:{foe}",
@@ -304,7 +320,9 @@
                 _ => "",
             };
             if (state == "taken") { @Hull(cls, spot, lay, "gone", me, "", "", "", ghost: true) }
-            @Hull(cls, spot, lay, state + (scarred ? " scarred" : ""), me, extra, title, i.ToString(), ghost: false)
+            // the third kept back stands off behind the line until it goes in: the last of it to be lost
+            bool hangsBack = s.Reserve == LineOut.Held && state == "afloat" && i >= s.Hulls - Math.Max(1, s.Hulls / 3);
+            @Hull(cls, spot, lay, state + (scarred ? " scarred" : "") + (hangsBack ? " back" : "") + (ours ? "" : " up"), me, extra, title, i.ToString(), ghost: false)
         }
         for (int k = 0; k < takenThere.Count && s.Hulls + k < spots.Count; k++)
         {
@@ -378,11 +396,28 @@
     };
     private static string Dice(int hundredths) => "×" + (hundredths / 100.0).ToString("0.00");
 
+    /// <summary>The orders given with a card (docs/MILITARY.md, "The reserve, the target and the ground"): what the line fires at, and whether the
+    /// reserve goes in. Both are for one round.</summary>
+    private string _aim = "";
+    private bool _send;
+    private static string? Cap0(string? s) => s == null ? null : Cap(s);
+    private static readonly (string, string, string)[] LineWays =
+    {
+        ("all", "All of it forward", "Every ship in the line from the first shot."),
+        ("hold", "Keep a third back", "The line strikes more than a third softer and takes a sixth less, until you send the rest in. That round it strikes a third harder than a whole line does. Send it in on a round that you expect to win."),
+    };
+    private static readonly (string, string, string)[] ReserveWays = { ("wait", "Hold it back", "It waits behind the line another round."), ("send", "Send it in", "The third that you kept back goes in with the next card you play, and strikes hard.") };
+    private static readonly (string, string, string)[] AimWays =
+    {
+        ("", "The nearest ships", "All your fire, on whatever is in front of it."),
+        ("flagship", "Their flagship", "A fifth less harm to their line, and a far better chance that their commander falls."),
+        ("guns", "Their gun decks", "A quarter less harm to their line now. Next round they strike more than a quarter softer."),
+    };
     private void Play(string tactic, string? refusal)
     {
         if (refusal != null) return;
         _show = true;
-        if (G.PlayTactic(BattleId, tactic) != null) Heard();
+        if (G.PlayTactic(BattleId, tactic, _aim, _send) != null) { _aim = ""; _send = false; Heard(); }
     }
     private void Leave() { _show = true; if (G.LeaveToAdmiral(BattleId)) Heard(); }
     /// <summary>A round played is heard as the drums; the last one as its result, victory or defeat (a withdrawal keeps the drums).</summary>

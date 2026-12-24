@@ -147,6 +147,30 @@
           "says": "{holder.He} nods, as if you had told {holder.him} the time. “Then I'll go and tell them to spend everything,” {holder.he} says."
         }
       }
+    },
+    {
+      "id": "the_keys_of_the_house",
+      "title": "The Keys of the House",
+      "body": "The Senate has come to work. There seemed nothing else to do. They found your marines asleep on the steps, and went round them, and now they are in their places with their coats on, because the boilers are out.\nA clerk has brought you the keys on a cushion. There are forty keys, and one of them is for a cupboard. {fact:capital_sides|Most of the great houses had sent word to each other by noon.}\nAn old senator gets up without being asked. “We only want to know,” the senator says, “whether we should sit down.”",
+      "choices": {
+        "give_the_keys_back": "Give the keys back to the clerk, and take the guard off the doors.",
+        "hold_them_until_the_peace": "Tell them to sit. You will keep the keys until there is peace.",
+        "keep_the_capital": "Say that the capital has a new house over it, and it is yours."
+      },
+      "replies": {
+        "give_the_keys_back": {
+          "mood": "warm",
+          "says": "“Then I'll see about the boilers,” says the clerk, and gets as far as the door before having to stop and lean on it."
+        },
+        "hold_them_until_the_peace": {
+          "mood": "stern",
+          "says": "The old senator looks at the bench for a while and then sits on it, very straight. “I have noted the hour,” the senator says."
+        },
+        "keep_the_capital": {
+          "mood": "proud",
+          "says": "Nobody shouts. One by one they take their hats and go out past you, down the steps, round the marines, and home to their ships."
+        }
+      }
     }
   ]
 }

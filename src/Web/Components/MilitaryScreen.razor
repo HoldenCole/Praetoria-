@@ -749,6 +749,12 @@ The battle window opens: three rounds, a card each round" OnClick='() => OnGo.In
                             @if (f.Veterancy > 0) { <span class="mil-chip" title="Each step of veterancy is worth a share more in a fight"><Icon Name="medal" Tone="brass" Size="16" />Veterancy <b>@f.Veterancy</b></span> }
                         </div>
                     </div>
+                    @if (ShipLives.Aboard(w, fleet, fs.Composition(fleet).Select(x => (x.cls.Id, x.cls.Name, x.count))) is { Count: > 0 } aboard)
+                    {
+                        <div class="mf-names" data-ship-names="@f.Id"><span class="mf-names-l">@(aboard.Count == 1 ? "Her name" : "Their names")</span>
+                            @foreach (var ship in aboard) { <span class="mf-name" tabindex="0" data-ship="@ship.Name" data-fights="@ship.Fights" title="@($"The {ship.Name}, {Counted.Lower(ship.Class)}.\n{ShipLives.Says(w, fs.Classes.Words, fleet.OwnerId, ship.Name)}")">@ship.Name@if (ship.Fights > 0) { <small>@Counted.Of(ship.Fights, "battle")</small> }</span> }
+                        </div>
+                    }
                     @if (ReadinessBook.Read(w, fleet) != null) { <div class="mf-standing ui-dim" data-readiness-why="@f.Id"><Icon Name="heart-beats" Tone="steel" Size="14" /> @ReadinessBook.Says(w, fleet)</div> }
                     <div class="mf-people">
                         <div class="mf-who mf-admline">

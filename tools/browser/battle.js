@@ -173,16 +173,23 @@ const ONCE = ['line', 'skirmish', 'boarding', 'torpedoes'];
   await shot('battle-window');
 
   // ---- two rounds by hand, each with the card that beats the read ----
-  let readsTrue = 0, rounds = 0;
+  let readsTrue = 0, rounds = 0, heldBack = false;
   for (let r = 1; r <= 2 && s && !s.over; r++) {
     const want = COUNTER[s.read?.tactic]; const card = s.cards.find(c => c.id === want && !c.locked) ? want : 'press';
     const read = s.read?.tactic; const before = s.sides.map(x => x.hulls);
+    // the orders given with the cards (docs/MILITARY.md, "The reserve, the target and the ground"): a third kept back, the gun decks fired on, then the reserve
+    const press = (order, text) => page.evaluate(([o, t]) => { const b = [...document.querySelectorAll(`.box-veil[data-battle] [data-order="${o}"] button`)].find(x => x.textContent.includes(t)); if (!b || b.disabled) return b ? 'refused: ' + b.title : 'none'; b.click(); return 'ok'; }, [order, text]);
+    const ordered = r === 1 ? [await press('line', 'third back'), await press('aim', 'gun decks')] : [await press('reserve', 'Send it in')]; await page.waitForTimeout(500);
+    if (r === 1) { heldBack = ordered[0] === 'ok'; check(ordered[0] === 'ok' || /too short/.test(ordered[0]), `a third of the line kept back: ${ordered[0]}`); check(ordered[1] === 'ok', `the gun decks fired on: ${ordered[1]}`); await shot('battle-orders'); }
+    else if (heldBack) check(ordered[0] === 'ok', `the reserve sent in: ${ordered[0]}`);
     await page.$eval(`.box-veil[data-battle] [data-tactic="${card}"]`, b => b.click());
     await page.waitForFunction(r => document.querySelector('[data-round]')?.dataset.round == r || !!document.querySelector('[data-result]'), r).catch(() => {});
     if (r === 1) { await page.waitForTimeout(650); await shot('battle-fire'); }   // the round in play: the fire crossing, the hits flashing
     await page.waitForTimeout(1800);
     s = await st(); if (!s) { check(false, `the window stays open after round ${r}`); break; }
     check(s.field && Math.abs(s.field.h - fieldH) <= 1 && s.field.hulls.length >= s.sides.reduce((a, x) => a + x.of, 0), `round ${r}: the field keeps the height of round 0 (${fieldH}px, now ${s.field && s.field.h}px), every hull still drawn`);
+    const told = await page.evaluate(() => [...document.querySelectorAll('.box-veil[data-battle] [data-orders-said]')].map(x => x.textContent).join(' '));
+    check(r === 1 ? /gun decks/.test(told) : !heldBack || /reserve/i.test(told), `round ${r}: what the orders came to: "${told.slice(0, 160)}"`);
     rounds++;
     check(s.round && s.round.n === r && s.round.shown.length === 2 && s.round.shown[0] === card, `round ${r}: both cards turned over (${s.round && s.round.shown.join(' against ')})`);
     check(s.round && /The edge was (yours|theirs)|[Nn]either card beat the other/.test(s.round.text) && /Dice: yours ×\d\.\d\d, theirs ×\d\.\d\d/.test(s.round.text) && /You lost .+ They lost /.test(s.round.text), `round ${r}: the edge, the dice and the losses: "${s.round && s.round.text.slice(0, 220)}"`);

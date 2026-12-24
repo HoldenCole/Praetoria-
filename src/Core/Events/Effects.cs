@@ -472,6 +472,15 @@ public sealed class NoteEffect : IEffect
     }
 }
 
+/// <summary>What the taker of the capital tells the Senate (<see cref="Systems.CapitalFall"/>): "give", "hold" or "rule". JSON:
+/// { "type": "capitalTerms", "terms": "give" }.</summary>
+public sealed class CapitalTermsEffect : IEffect
+{
+    public string Terms { get; }
+    public CapitalTermsEffect(string terms) => Terms = terms;
+    public void Apply(EvalContext ctx) => Systems.CapitalFall.Answer(ctx.World, Terms);
+}
+
 /// <summary>Moves the clock of the siege the player's house presses hardest (<see cref="Systems.SiegeScenes.Pressed"/>) by years: on, or back. It
 /// never brings a world down by itself. JSON: { "type": "siegeClock", "delta": 1 }.</summary>
 public sealed class SiegeClockEffect : IEffect

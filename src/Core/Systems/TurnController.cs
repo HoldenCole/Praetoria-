@@ -358,6 +358,9 @@ public sealed class TurnController
                 if (!_briefing.Any(b => b.Fired.Def.Conditions.OfType<WorldFlagCondition>().Any(c => c.Value && c.Flag == turning))
                     && Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { turning }, _briefing.Select(b => b.Fired.Def.Id)) is { } turned)
                 { _briefing.Add(new BriefingItem(turned)); World.WorldCounters[Director.LullCounter] = 0; break; }
+            // the capital of the Republic taken by the house's own fleet is always answered for (CapitalFall)
+            if (World.HasFlag(CapitalFall.TakenFlag) && Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { CapitalFall.TakenFlag }, _briefing.Select(b => b.Fired.Def.Id)) is { } keys)
+            { _briefing.Add(new BriefingItem(keys)); World.WorldCounters[Director.LullCounter] = 0; }
             // a siege the house presses has a scene from under its walls every other year, whatever else the year holds (SiegeScenes; docs/MILITARY.md)
             if (SiegeScenes.Due(World) && Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { SiegeScenes.PressedFlag }, _briefing.Select(b => b.Fired.Def.Id)) is { } walls)
             { _briefing.Add(new BriefingItem(walls)); SiegeScenes.Told(World); World.WorldCounters[Director.LullCounter] = 0; }
@@ -533,6 +536,7 @@ public sealed class TurnController
         using (Perf.Time("end:ladder")) { LadderSystem.Tick(World, _content.Offices, _content.Policies); LadderSystem.CommandYear(World, _content.Careers); }   // seats lapse, magistrates are paid, the house's people put their names down (docs/LADDER.md) — RNG-free
         using (Perf.Time("end:opposition")) { Opposition.Tick(World, _senate, _content.Offices); HousePacts.Tick(World); }   // the houses that hate the player answer with the player's own tools, and the long reply; pacts lapse and are made (round 2, E-03, E-10, E-11); RNG-free
         using (Perf.Time("end:life")) { LifeSystem.Tick(World, _content); HeadSystem.Tick(World); }   // health, the record of each life, ties that have lasted (docs/LIFE.md) — RNG-free
+        CapitalFall.Tick(World, _fleets);   // the league against one who kept the capital (docs/MILITARY.md, "The capital taken")
         using (Perf.Time("end:throne")) { ThroneSystem.Tick(World, _content.Titles, _fleets); ThroneWar.Tick(World); }   // the hold on a throne, and a pretender when it fails (docs/THRONE.md) — RNG-free
         using (Perf.Time("end:emergency")) { EmergencySystem.Tick(World, _content.Offices); }   // emergency powers: due, laid down, kept or taken away (docs/EMERGENCY.md) — RNG-free
         using (Perf.Time("end:feud")) { FeudSystem.Tick(World); }   // blood between houses: asked for, answered, or let lie (docs/FEUD.md) — RNG-free

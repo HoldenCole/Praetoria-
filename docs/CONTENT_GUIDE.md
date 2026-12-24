@@ -238,6 +238,7 @@ that raised the report (`World.Facts`, `Said.Keep`), or read live from the world
 | `tie` (with `@role`) | who that person is to you, as a sentence of its own: "Oren is sworn to you.", "Oren is your cousin.", or the biggest recorded reason between you ("Marcus Vey called you a clerk's child, in year 4."); write the words for one you have never had to do with | live (Reasons.Sentence) |
 | `charge_small`, `charge_grave` (with `@role`) | what that person is charged with, small or grave ("with forging the seal on a lease of mining rights"), the same charge for the same person | live |
 | `besieged` | the house's world under siege, by name, with its comma ("Sorrow, the only world your house holds,") | live |
+| `capital_sides` | which houses sent word to yours the day the capital fell to you, and which to each other (two sentences) | kept by `CapitalFall` |
 | `siege_world` | the world the house is besieging, by name; of several, the one nearest its end | live |
 | `steward` | the house's steward by name, and who they are to you, with its comma ("Elara Thorne, your wife and your steward,") | live |
 | `fallen_house` | the last house to pass out of the rolls of the Reach | kept by HouseSystem |
@@ -432,6 +433,7 @@ Used in a choice's `effects` array. Applied in order when the choice is taken.
 | `addBond` | `from`, `to`, `bond: blood\|sworn\|marriage`, `strength`(default 50) | forge/upgrade a bond (strength 0..100; one bond per directed edge) |
 | `adjustSkill` | `role`, `skill`, `delta` | change a skill level |
 | `adjustStress` | `role`, `delta` | change stress (clamped 0..100) |
+| `capitalTerms` | `terms`: `give`, `hold` or `rule` | what the taker of the capital tells the Senate: the houses against them are eased, left as they are, or go to war at the year's end (`CapitalFall`) |
 | `siegeClock` | `delta` | move the clock of the siege the house presses, on or back, in years; it never brings the world down by itself. Read `siege_pressed` first; `holds_out_against_you` marks the one who holds the world |
 | `loadTorpedoes` | `role` (default `self`) | load torpedoes in every fleet of the role's house lying at a world of its own, as the fleet panel's loadout does; a chip says how many |
 | `adjustCounter` | `key`, `delta` | change a world counter (gate accumulator / clock). The choice's chips show it only for `estate_offset:<estate>` ("the Commons +4") and `public_trust` ("trust in the magistrates +1"); any other counter the player does not see, so say it in the choice's text |

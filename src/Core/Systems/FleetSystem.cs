@@ -1371,7 +1371,7 @@ public sealed partial class FleetSystem
                     var bt = Engage(w, systemId, a, b, (ulong)(rng.NextDouble() * 9007199254740992.0) ^ Hash(systemId));
                     if (HandBattles && player != null && bt.Involves(player))
                     {
-                        bt.HandOf = player; w.Joined.Add(bt);   // the player fights it, in the battle window, this year
+                        bt.HandOf = player; TheirReserve(bt); w.Joined.Add(bt);   // the player fights it, in the battle window, this year
                         MapMarks.Add(w, MapMarks.Battle, systemId, MapMarks.HalfOf(bt.Month), a, b, $"Battle joined at {bt.Place}: {NameOf(w, bt.Side(a))} and {Counted.Mid(NameOf(w, bt.Side(b)))}");
                         continue;
                     }
@@ -1935,6 +1935,7 @@ public sealed partial class FleetSystem
         bool scores = w.Wars.Any(x => x.Between(old, conqueror));
         if (conqueror == player) w.Tell("good", $"{h.Name} is taken from {w.House(old)?.Name ?? old}: it is yours. Its people take it badly (unrest {h.Unrest}){(scores ? ", and it counts three in the war's score" : "")}.{(h.IsPlanet && w.Char(oldGovernor) is { } og ? $" {og.Name} governs it no more: name a governor of your house." : h.IsPlanet ? " Name a governor of your house for it." : "")}", "galaxy:" + h.SystemId, h.Id);
         else if (old == player) w.Tell("warn", $"{h.Name} is lost: {w.House(conqueror)?.Name ?? conqueror} has taken it{(scores ? ", and it counts three for them in the war's score" : "")}.", WarLedger.Target, h.Id);
+        CapitalFall.Taken(w, h, conqueror, old);   // the capital of the Republic: the houses take sides (docs/MILITARY.md, "The capital taken")
         if (conqueror == player)
         {
             w.WorldCounters[ConquestsCounter] = w.Counter(ConquestsCounter) + 1;

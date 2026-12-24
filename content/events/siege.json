@@ -1,5 +1,5 @@
 {
-  "//": "Scenes under the walls (docs/MILITARY.md): the siege the house presses, SiegeScenes. Written by hand; see text/siege.json.",
+  "//": "Scenes under the walls (docs/MILITARY.md): the siege the house presses, SiegeScenes; and the capital taken, CapitalFall. Written by hand; see text/siege.json.",
   "events": [
     {
       "id": "an_hour_for_the_dead",
@@ -614,6 +614,107 @@
             {
               "type": "log",
               "text": "{self.name} would promise nothing to {holder.name} on the bridge at {fact:siege_world|the siege}, and it was heard on both walls."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_keys_of_the_house",
+      "scene": "senate-dome",
+      "tier": "situation",
+      "weight": 80,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "capital_taken_by_us",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "give_the_keys_back",
+          "effects": [
+            {
+              "type": "capitalTerms",
+              "terms": "give"
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": 4
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} took the capital in the morning, and gave the Senate back its keys before dinner."
+            }
+          ]
+        },
+        {
+          "id": "hold_them_until_the_peace",
+          "effects": [
+            {
+              "type": "capitalTerms",
+              "terms": "hold"
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "war_score_bonus",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} kept the keys of the Senate house until there should be peace, and told the Senate to sit. It sat."
+            }
+          ]
+        },
+        {
+          "id": "keep_the_capital",
+          "effects": [
+            {
+              "type": "capitalTerms",
+              "terms": "rule"
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": -4
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 20
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told the Senate whose city it was now. Half the great houses heard it before the ink was dry."
             }
           ]
         }

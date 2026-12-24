@@ -34,18 +34,26 @@ public static class BattleProse
         return string.Join(", ", n.Take(2)) + $" and {n.Count - 2} more";
     }
 
+    /// <summary>Where in the system a battle is fought: at its gas giant, in its belt, or over its first world (by its class). The ground of the
+    /// battle is the same (<see cref="FleetSystem.GroundOf"/>).</summary>
+    public static string FieldKey(World w, string systemId, string seed)
+    {
+        var s = w.Galaxy?.System(systemId); if (s == null) return "any";
+        var keys = new List<string>();
+        if (s.Bodies.Any(b => b.Class == "gas" && !b.IsPrimary)) keys.Add("giant");
+        if (s.Belt > 0 || s.Bodies.Any(b => b.Class == "belt")) keys.Add("belt");
+        keys.Add(s.Primary.Class);
+        return keys[(int)(Hash(seed + "|field") % (ulong)Math.Min(2, keys.Count))];   // the first two that fit: the giant or the belt, else the world
+    }
+
     /// <summary>The field before the first round: by the system's primary world, a gas giant there, or a belt.</summary>
     public static string Field(World w, BattleWords words, string systemId, string seed)
     {
         var s = w.Galaxy?.System(systemId); if (s == null) return "";
         var giant = s.Bodies.FirstOrDefault(b => b.Class == "gas" && !b.IsPrimary);
-        var keys = new List<string>();
-        if (giant != null) keys.Add("giant");
-        if (s.Belt > 0 || s.Bodies.Any(b => b.Class == "belt")) keys.Add("belt");
-        keys.Add(s.Primary.Class); keys.Add("any");
-        var have = keys.Where(k => words.Fields.TryGetValue(k, out var l) && l.Count > 0).ToList();
-        if (have.Count == 0) return "";
-        string key = have[(int)(Hash(seed + "|field") % (ulong)Math.Min(2, have.Count))];   // the first two that fit: the giant or the belt, else the world
+        string key = FieldKey(w, systemId, seed);
+        if (!words.Fields.TryGetValue(key, out var said) || said.Count == 0) key = "any";
+        if (!words.Fields.TryGetValue(key, out said) || said.Count == 0) return "";
         var lines = words.Fields[key];
         return lines[(int)(Hash(seed + "|" + key) % (ulong)lines.Count)].Replace("{place}", s.Name).Replace("{world}", s.Primary.Name).Replace("{giant}", giant?.Name ?? s.Name);
     }
@@ -58,6 +66,19 @@ public static class BattleProse
         if (lostMine != lostTheirs) return lostTheirs > lostMine ? 1 : -1;
         double onMine = viewerAttacks ? r.AttackerStruck : r.DefenderStruck, onTheirs = viewerAttacks ? r.DefenderStruck : r.AttackerStruck;
         return onTheirs > 1.25 * onMine + 0.05 ? 1 : onMine > 1.25 * onTheirs + 0.05 ? -1 : 0;
+    }
+
+    /// <summary>What the orders of a round came to besides its cards: the reserves that went in, and what each line's fire was kept for. "" for none.</summary>
+    public static string OrdersSay(BattleRound r, bool viewerAttacks)
+    {
+        var said = new List<string>(); bool us = viewerAttacks ? r.AttackerSent : r.DefenderSent, them = viewerAttacks ? r.DefenderSent : r.AttackerSent;
+        string aim = viewerAttacks ? r.AttackerAim : r.DefenderAim; string card = viewerAttacks ? r.AttackerTactic : r.DefenderTactic;
+        if (us && them) said.Add("Both reserves went in at the same moment, and met in the middle.");
+        else if (us) said.Add("Your reserve came out from behind the line and went in fresh.");
+        else if (them) said.Add("The ships that they had kept back came in, all together, with their guns cold and full racks.");
+        if (card != BattleTactics.Withdraw && aim == LineOut.Flagship) said.Add(r.Fell.Length > 0 && (viewerAttacks ? r.DefenderFell : r.AttackerFell) ? "Every gun that would bear was laid on their flagship, and it told." : "Every gun that would bear was laid on their flagship. It is still signalling.");
+        else if (card != BattleTactics.Withdraw && aim == LineOut.Guns) said.Add("Your gunners went for their gun decks. They will be slower to answer next time.");
+        return string.Join(" ", said);
     }
 
     /// <summary>The pool the round's first sentence is drawn from: the cards and the edge, where the round went as the edge would have it;

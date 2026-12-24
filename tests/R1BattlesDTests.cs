@@ -214,7 +214,7 @@ public class R1BattlesDTests
         var fall = typeof(FleetSystem).GetMethod("Fall", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
         var side = b.Side(mine.Id); var c = w.Char(side.CommanderId) ?? w.Protagonist!; side.CommanderId = c.Id; side.Style = ""; side.FallenId = ""; side.Left = 0;
         var said = new List<string>();
-        fall.Invoke(tc.Fleets, new object[] { w, b, side, side.Hulls, side.Hulls, 0.0, 0.0, said });
+        fall.Invoke(tc.Fleets, new object[] { w, b, side, side.Hulls, side.Hulls, 0.0, 0.0, said, false });
         var only = Assert.Single(said);
         Assert.Equal($"{c.Name} is killed as the last of the line is lost.", only); Assert.DoesNotContain("fight on", only);
     }

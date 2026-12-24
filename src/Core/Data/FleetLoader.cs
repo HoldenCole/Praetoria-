@@ -81,7 +81,7 @@ public static class FleetLoader
             try
             {
                 using var doc = JsonDocument.Parse(File.ReadAllText(file), DocOptions);
-                Lists(doc.RootElement, "hullNames", words.HullNames); Lists(doc.RootElement, "fields", words.Fields); Lists(doc.RootElement, "rounds", words.Rounds);
+                Lists(doc.RootElement, "hullNames", words.HullNames); Lists(doc.RootElement, "fields", words.Fields); Lists(doc.RootElement, "rounds", words.Rounds); Lists(doc.RootElement, "ships", words.Ships);
                 if (!doc.RootElement.TryGetProperty("classes", out var arr) || arr.ValueKind != JsonValueKind.Array) continue;
                 foreach (var el in arr.EnumerateArray())
                     defs.Add(new ShipClassDef

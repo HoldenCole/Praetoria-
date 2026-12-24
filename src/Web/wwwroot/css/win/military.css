@@ -64,6 +64,9 @@
 /* a small chip: a glyph and a figure (a class of hull, veterancy) */
 .mil-chip { display: inline-flex; align-items: center; gap: .3333rem; height: 1.7333rem; padding: 0 .5333rem 0 .4rem; font: 500 .8667rem/1 var(--f-ui); color: var(--ink-dim);
   background: #15060d; box-shadow: var(--sh-inset); white-space: nowrap; cursor: help; }
+.mf-names { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .9rem; padding: .1rem 0 .2rem; font: italic 400 1rem/1.4 var(--f-prose); color: var(--ink); }
+.mf-names-l { font: 400 .8667rem/1.4 var(--f-ui); color: var(--ink-mute); } .mf-name { cursor: default; border-bottom: 1px dotted rgba(140, 184, 170,.4); }
+.mf-name small { margin-left: .35rem; font: 400 .8rem/1 var(--f-ui); color: var(--ink-mute); }
 .mil-chip b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* the fleet's token: a chevron in the house colour in a recessed round well with a brass rim (the outliner's token, at row size) */
@@ -504,6 +507,13 @@
 .bt-said, .bt-lost, .bt-fell { margin: .4rem 0 0; font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); }
 .bt-lost .bad, .bt-fell { color: var(--bad); } .bt-lost .good { color: var(--good); }
 .bt-read { display: flex; align-items: center; gap: .4rem; margin: 0; font: italic 400 1rem/1.4 var(--f-prose); color: var(--ink); }
+.bt-farewell { margin: .2rem 0 .4rem; font: italic 400 1.0667rem/1.45 var(--f-prose); color: var(--ink); max-width: 72ch; }
+.bt-says { display: flex; flex-wrap: wrap; gap: .2rem 1.6rem; align-items: center; } .bt-says > p { margin: 0; }
+.bt-hull.back svg { transform: translateY(26%) scale(.74); opacity: .62; } .bt-hull.back.up svg { transform: translateY(-26%) scale(.74); }
+.bt-hull svg { transition: transform .6s ease, opacity .6s ease; }
+@media (prefers-reduced-motion: reduce) { .bt-hull svg { transition: none; } }
+.bt-ground { display: flex; align-items: center; gap: .4rem; margin: 0; font: 400 .9333rem/1.35 var(--f-ui); color: var(--ink-dim); }
+.bt-orders { display: flex; flex-wrap: wrap; gap: .5333rem 1.6rem; align-items: center; }
 .bt-hand { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .5333rem; }
 .bt-card.spent { opacity: .55; }
 .bt-note { margin: 0; font: italic 400 .8667rem/1.35 var(--f-ui); color: var(--ink-mute); }

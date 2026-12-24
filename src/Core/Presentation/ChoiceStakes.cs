@@ -190,6 +190,7 @@ public static class ChoiceStakes
                 }
                 case AdjustCounterEffect trust when trust.Delta != 0 && trust.Key == Systems.LadderSystem.TrustKey: parts.Add("trust in the magistrates " + Signed(trust.Delta)); break;
                 case AdjustCounterEffect score when score.Delta != 0 && score.Key == AdjustCounterEffect.WarScoreKey: parts.Add(WarScoreSays(ctx.World, player.HouseId, score.Delta)); break;
+                case CapitalTermsEffect cap when CapitalSays(ctx.World, cap.Terms) is { Length: > 0 } csays: parts.Add(csays); break;
                 case SiegeClockEffect sc when Systems.SiegeScenes.Moves(ctx.World, sc.Years) is not 0 and var sy: parts.Add(SiegeSays(ctx.World, sy)); break;
                 case LoadTorpedoesEffect tubes when Me(tubes.Role) && LoadTorpedoesEffect.Loads(ctx.World, player.HouseId).Count is > 0 and var n: parts.Add($"torpedoes loaded in {Counted.Fleets(n)}"); break;
                 case KillEffect kill when ctx.Actor(kill.Role) is { } dead && dead.Id != player.Id: parts.Add(dead.Name + " is killed"); break;
@@ -207,6 +208,12 @@ public static class ChoiceStakes
         return string.Join(" · ", money.Concat(parts));
     }
 
+    private static string CapitalSays(World w, string terms)
+    {
+        int n = Systems.CapitalFall.Against(w).Count; if (n == 0 || terms == Systems.CapitalFall.Hold) return "";
+        string houses = n == 1 ? "The house that spoke against you" : $"The {Counted.Word(n)} houses that spoke against you";
+        return terms == Systems.CapitalFall.Give ? $"{houses} {(n == 1 ? "thinks" : "think")} better of you (+{Systems.CapitalFall.GivenBack})" : $"{houses} {(n == 1 ? "thinks" : "think")} worse of you (−{Systems.CapitalFall.KeptLoses}), and the strongest may go to war at the year’s end";
+    }
     /// <summary>A siege's clock moved, as a chip: "−1 year", from 1 of 4 spent to 2 of 4.</summary>
     internal static StakeItem SiegeItem(World w, Siege s, int was, int now)
     {
@@ -301,6 +308,8 @@ public static class ChoiceStakes
                     other.Add(new StakeItem("trust", "tied-scroll", trust.Delta, Signed(trust.Delta), "Trust in the magistrates " + Signed(trust.Delta), trust.Delta > 0)); break;
                 case AdjustCounterEffect score when score.Delta != 0 && score.Key == AdjustCounterEffect.WarScoreKey:
                     other.Add(new StakeItem("war_score", "war", score.Delta, Signed(score.Delta), Cap(WarScoreSays(ctx.World, player.HouseId, score.Delta)), score.Delta > 0 && ctx.World.Wars.Any(x => x.Involves(player.HouseId)))); break;
+                case CapitalTermsEffect cap when CapitalSays(ctx.World, cap.Terms) is { Length: > 0 } csays:
+                    other.Add(new StakeItem("capital", cap.Terms == Systems.CapitalFall.Rule ? "war" : "shaking-hands", Systems.CapitalFall.Moves(cap.Terms), cap.Terms == Systems.CapitalFall.Rule ? "War" : Signed(Systems.CapitalFall.Moves(cap.Terms)), csays, cap.Terms != Systems.CapitalFall.Rule)); break;
                 case SiegeClockEffect sc when Systems.SiegeScenes.Moves(ctx.World, sc.Years) is not 0 and var sy && Systems.SiegeScenes.Pressed(ctx.World) is { } siege: other.Add(SiegeItem(ctx.World, siege, siege.Turns, siege.Turns + sy)); break;
                 case LoadTorpedoesEffect tubes when Me(tubes.Role) && LoadTorpedoesEffect.Loads(ctx.World, player.HouseId).Count is > 0 and var loaded:
                     other.Add(new StakeItem("torpedoes", "isotopes", loaded, "Torpedoes", $"Torpedoes loaded in {Counted.Fleets(loaded)}: {(loaded == 1 ? "it fights" : "they fight")} harder while the house has isotopes", true)); break;

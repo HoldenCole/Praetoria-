@@ -918,6 +918,39 @@ is fought in the new year and written under that year; its reports (the flags `b
 `hulls_captured`, `became_achilles` and the officers' marks) are held through the next turn of the year
 (`battle_marks_held`), so they come as the next year opens, as a battle's always did.
 
+### The reserve, the target and the ground
+Built 2026-12-24 (the war buyer: "I won nearly all by numbers. The card guess hardly mattered at 7 against 1"). Three orders on top of the
+cards, in `LineOut` (`FleetSystem.LineOut.cs`). A battle where nobody gives one, on open ground, is fought as it always was.
+
+| order | what it does | when |
+|---|---|---|
+| Keep a third back | the line strikes ×0.62 and takes ×0.84 until the reserve goes in; that round it strikes ×1.35, and after it as a whole line | drawn up before the first shot, from three hulls; sent in with any later card |
+| Fire on their flagship | ×0.8; their commander falls with a chance of 0.16 + 2.5 × the usual, hull lost or not | any round, unless nobody commands them, their commander has fallen, or fights from the flag |
+| Fire on their gun decks | ×0.75; next round they strike ×0.72 | any round |
+
+**The ground** is where the battle's opening words put it (`BattleProse.FieldKey`): close in to a gas giant the press strikes ×1.25 and
+torpedoes ×0.7; in a belt skirmish strikes ×1.35 and the line ×0.8; elsewhere it changes nothing. It is the same for both sides, and an
+admiral leans one point to the card it favours, so it moves the guessing and not the odds.
+
+An admiral with four or more in tactics, leading three hulls or more against a line fought by hand, keeps a third back half the time (by hash);
+the window says so before the first shot. Left to the admirals a reserve goes in at the second round. Measured in `LineOutTests`: a reserve
+left to the admiral moves an even fight by a few points at most; it is worth what its timing is worth.
+
+### The lives of ships
+Built 2026-12-24 (the war buyer: "nothing had told me who she was"). A ship keeps her name for life and every battle's record has the names of
+both lines, so `ShipLives` reads where she has fought back from the records; nothing new is kept. Each ship also has one line that her crew would
+tell you of her ("Her bell came off a river ferry, and nobody aboard will say how"), from `content/fleets/ship_lives.json`, by her name and house.
+Both are on the hover of a ship on the field, and in the Military window under her fleet. Before the first shot the window names the ship of
+yours that has fought the most. When ships are lost it says goodbye to one of them: the one with the most battles behind her.
+
+### The capital taken
+Built 2026-12-24 (the war buyer: "In D the fall of the capital was a small news box and the General page still said the Republic was sound").
+`CapitalFall`: when a house of the Reach takes the Republic's capital by its fleet, every other house takes a side that day. The heads who think
+of the taker at 25 or better stand with them (+4); the rest are set against them (−14). The General page counts it among the Republic's troubles
+for four years. If the taker is the player, the next year opens with `the_keys_of_the_house`, always: the keys given back (the houses against
+are eased by 12), held until the peace, or kept, and then the two strongest of the houses against go to war at the year's end. Taken again within
+four years, nobody chooses twice.
+
 ### Every other battle
 Battles between other houses, and the player's when left to the admirals, are fought at once as the year turns, on the same rounds,
 with the admirals' choice on both sides. The chronicle gives the rounds in a line ("The rounds at X: ..."), the battle's record keeps

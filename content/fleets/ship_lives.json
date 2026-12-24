@@ -1,0 +1,50 @@
+{
+  // What a crew would tell you about their ship, and what is said when one is lost (docs/MILITARY.md, "The lives of ships"). A ship keeps one
+  // line for life, by a hash of her name and house. "She" throughout; {ship} is her name, with no "the" before it.
+  "ships": {
+    "known_for": [
+      "Her bell came off a river ferry, and nobody aboard will say how.",
+      "Her galley makes the best bread in the fleet. Other ships find reasons to come alongside.",
+      "She pulls to port. Every pilot has reported it, and every yard has found nothing.",
+      "There is a cat aboard. It is on the books as a stoker, and has been paid twice.",
+      "Somebody has painted a door on the wall of the lower mess. New hands are sent through it.",
+      "Her crew touch the third rivet by the hatch as they come aboard. It has worn quite smooth.",
+      "She was launched in the rain, and has leaked ever since, though it never rains out there.",
+      "The gunners have named every gun after an aunt. You do not want to meet the big one.",
+      "She has a piano. It went in before the last bulkhead did, and it cannot come out.",
+      "Her clock is eleven minutes slow. The whole ship keeps by it, and is never late.",
+      "The same family has minded her engines since the keel was laid, and they do not get on.",
+      "She has never lost a cook. It is the crew's one superstition, and they guard the cook.",
+      "Three of her people have been married on the after deck, two of them to each other.",
+      "There is a plum tree in the hold. It gave four plums last year, and a list was kept of who had them.",
+      "Her last captain is buried ashore. Her first is still aboard, in a jar, and gets a salute.",
+      "She smells of oranges. It was one cargo, once, and it was a very long time ago.",
+      "Her library is nine books. All of them are the second volume.",
+      "She hums, a little above the note of any other ship. Her people cannot sleep without it.",
+      "The paint on her nose is new. The story of the old paint takes about an hour.",
+      "A bullet hole in the wardroom has a frame round it, and a small brass plate that says “Sorry”.",
+      "Her crew play cards for buttons. Half of them hold their coats shut with string.",
+      "Her nameplate has a letter missing. The crew have it, and will not say which of them.",
+      "The bunks were built for shorter people. Everyone who has served in her sleeps curled up, for life.",
+      "She was meant to be scrapped two years before she was finished.",
+      "There is a school aboard. It has one pupil, and she can already take a pump apart.",
+      "Her signal lamp has a stammer. The whole fleet knows her by it in the dark.",
+      "She has a second-best anchor. The best one is at the bottom of a harbour, and there was an inquiry.",
+      "Every hand who leaves her writes a name inside the locker door. It has been a good many hands.",
+      "Her doctor was a vet. The crew say that it makes no difference, and the doctor is not sure.",
+      "She has the only window in the fleet that opens. It must never be opened."
+    ],
+    "lost": [
+      "The {ship} went with her galley lights on. You could see them for some time.",
+      "The {ship} signalled “all well” twice after it was no longer so.",
+      "Forty of the {ship}'s people were picked up. They had her bell with them.",
+      "The {ship} turned to put herself between the guns and the hull behind her, and she did not turn again.",
+      "Nobody saw the {ship} go. She was there, and then her place in the line was empty, and the line closed up.",
+      "The last boat from the {ship} had one seat empty in it. Nobody aboard would say whose it was.",
+      "The {ship}'s gunners fired until the deck was too hot to stand on, and then stood on their coats.",
+      "They will be reading out the {ship}'s names at the yard gate this evening. It takes about ten minutes.",
+      "The {ship} was heard singing on the open channel. It was not a very good song, and everyone let it finish.",
+      "The {ship}'s clock was found the next day, still going."
+    ]
+  }
+}

@@ -37,6 +37,8 @@ public sealed class BattleWords
     public Dictionary<string, List<string>> HullNames { get; init; } = new();
     public Dictionary<string, List<string>> Fields { get; init; } = new();
     public Dictionary<string, List<string>> Rounds { get; init; } = new();
+    /// <summary>What crews say of their ships, and what is said of one lost (docs/MILITARY.md, "The lives of ships").</summary>
+    public Dictionary<string, List<string>> Ships { get; init; } = new();
     public static BattleWords Empty { get; } = new();
 }
 

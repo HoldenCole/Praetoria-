@@ -654,6 +654,7 @@ public sealed class CaesarSystem
     {
         var list = new List<string>(); if (w.IsImperium) return list;
         if (Within(w, GreatWarEndedKey, GreatWarMemory) || GreatWar(w)) list.Add("the War of the Reach is in living memory");
+        if (CapitalFall.Recent(w)) list.Add("the capital has been taken by force of arms");
         list.AddRange(Wrong(w));
         return list;
     }

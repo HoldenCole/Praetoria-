@@ -448,11 +448,11 @@ public sealed class GameClient
     public bool HandBattles { get => _handBattles; set { _handBattles = value; if (Turn != null) Turn.Fleets.HandBattles = value || InTutorial; } }
     /// <summary>Play a round of a joined battle by hand: the round fought, or null when it was refused. A round is final: Undo goes back no
     /// further than the year as it stands after it, so neither the round nor anything done before it this year can be taken back.</summary>
-    public BattleRound? PlayTactic(string battleId, string tactic)
+    public BattleRound? PlayTactic(string battleId, string tactic, string aim = "", bool send = false)
     {
         if (Turn == null || World == null) return null;
         Changing();
-        var cmd = new PlayTacticCommand(World.ProtagonistId, battleId, tactic, Turn.Fleets);
+        var cmd = new PlayTacticCommand(World.ProtagonistId, battleId, tactic, Turn.Fleets, aim, send);
         bool ok = Turn.Executor.TryExecute(cmd, new CommandContext(World, WorldBuilder.RngFor(World)));
         Turn.SyncRng();
         LastNotice = ok ? null : $"Could not: {cmd.Said(World)}.";
@@ -460,6 +460,8 @@ public sealed class GameClient
         Settled(); Notify();
         return ok ? cmd.Round : null;
     }
+    /// <summary>The line of a joined battle drawn up before the first shot: a third kept back, or all of it forward.</summary>
+    public void DrawUp(string battleId, bool hold) { if (Turn != null && World != null) Execute(new DrawUpCommand(World.ProtagonistId, battleId, hold, Turn.Fleets)); }
     /// <summary>"Leave it to the admiral": the rest of the battle fought at once. Final, as a round is.</summary>
     public bool LeaveToAdmiral(string battleId)
     {
