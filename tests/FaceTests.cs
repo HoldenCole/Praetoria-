@@ -11,13 +11,13 @@ namespace Praetoria.Tests;
 /// of docs/STEAM_REVIEW.md), read from the library the client ships: nobody alive but the player wears the player's face, at the start, after
 /// a face is chosen in the creator and after the seat passes; the people the player sees most each have a face of their own as far as the
 /// pool allows, and keep it from year to year; a grown person is never shown a child's picture nor a grown woman a girl's; an infant has the
-/// drawn stand-in; and the pictures the audit took out are out.</summary>
+/// drawn stand-in.</summary>
 public class FaceTests
 {
     private static readonly ContentDatabase Content = ContentLoader.LoadFromDirectory(ContentLocator.FindContentDir());
     private static AncestryCatalog Cat => Content.Ancestries;
-    private static readonly string Dir = Path.Combine(Root(), "src/Web/wwwroot/img/portraits");
-    private static readonly FaceBook Book = FaceBook.Parse(File.ReadAllText(Path.Combine(Dir, "manifest.json")));
+    private static readonly string Dir = Path.Combine(Root(), "src/Web/wwwroot/img/people");
+    private static readonly FaceBook Book = FaceBook.Parse(File.ReadAllText(Path.Combine(Dir, "people.json")));
     private static readonly string[] Starts = { "the_old_lion", "the_fallen_house", "the_circling_heir", "the_risen_officer", "the_imperial_court", "the_new_man", "the_academy", "the_institute" };
 
     private static string Root()
@@ -52,23 +52,23 @@ public class FaceTests
     // ---------------- the library ----------------
 
     [Fact]
-    public void TheLibrary_IsWhatItsManifestSays_AndThePicturesTakenOutAreOut()
+    public void TheLibrary_IsWhatItsManifestSays_AndEveryFaceHasEveryAge()
     {
-        var listed = Book.All.SelectMany(f => f.Ages.Select(f.Url)).Select(u => Path.GetFileName(u)).ToHashSet();
+        using var d = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(Dir, "people.json")));
+        var listed = d.RootElement.GetProperty("at").EnumerateObject().Select(p => p.Name + ".webp").ToHashSet();
         var files = Directory.GetFiles(Dir, "*.webp").Select(p => Path.GetFileName(p)!).ToHashSet();
-        Assert.Equal(listed.OrderBy(x => x, StringComparer.Ordinal), files.OrderBy(x => x, StringComparer.Ordinal));   // every picture listed is there, and nothing else is
-        Assert.Equal(listed.Count, Book.Count);
-        Assert.Null(Book.Named("fr04"));   // taken out in the audit of 2026-11-28; the faces chosen since are counted without it
+        Assert.Equal(listed.OrderBy(x => x, StringComparer.Ordinal), files.OrderBy(x => x, StringComparer.Ordinal));   // every part listed is there, and nothing else is
+        Assert.All(Book.All.SelectMany(f => f.Ages.Select(f.Url)), u => Assert.Contains(Path.GetFileName(u), files));
         // one set of genes at five ages (docs/ART_DIRECTION.md, "The modelled heads"): no face lacks an age, the Steppe's children included
         Assert.All(Book.All, f => Assert.True(FaceBook.Bands.All(f.Has), $"{f.Name} lacks an age"));
-        // every face of the Reach is painted grown, and every pool of the Reach has five faces of each sex at least
+        // every face of the Reach is painted grown, and every pool of the Reach has three faces of each sex at least, told apart further by their hair (Looks)
         foreach (var a in Cat.OfTheReach)
             foreach (var sex in new[] { "male", "female" })
             {
                 var pool = Book.Painted(sex, a.Id);
-                Assert.True(pool.Count >= 5, $"{sex} {a.Id}: {pool.Count} faces");
+                Assert.True(pool.Count >= 3, $"{sex} {a.Id}: {pool.Count} faces");
                 Assert.All(pool, f => Assert.True(new[] { "youth", "adult", "older", "elder" }.All(f.Has), $"{f.Name} lacks a grown age"));
-                Assert.True(pool.Count(f => f.Has("child")) >= 4, $"{sex} {a.Id}: too few children painted");
+                Assert.True(pool.Count(f => f.Has("child")) >= 3, $"{sex} {a.Id}: too few children painted");
             }
     }
 
@@ -113,7 +113,7 @@ public class FaceTests
     /// <summary>The library with an age taken from some of its faces.</summary>
     private static FaceBook Without(string band, Func<string, bool> faces)
     {
-        var d = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(Dir, "manifest.json")))!;
+        var d = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(Dir, "people.json")))!;
         foreach (var f in d["faces"]!.AsObject()) if (faces(f.Key)) { var ages = f.Value!["ages"]!.AsArray(); ages.Remove(ages.First(x => (string?)x == band)); }
         return FaceBook.Parse(d.ToJsonString());
     }
@@ -121,12 +121,12 @@ public class FaceTests
     [Fact]
     public void AFaceNotPaintedAtAnAge_LendsThatAgeAnotherOfItsPool_AndKeepsItsOwnPicturesAfter()
     {
-        var book = Without("child", f => f == "mr05"); var pool = book.Painted("male", "african");
-        string id = Enumerable.Range(0, 400).Select(i => "boy_" + i).First(x => FaceCast.Prefs(x, pool).First().Name == "mr05");
+        var book = Without("child", f => f == "maf2"); var pool = book.Painted("male", "african");
+        string id = Enumerable.Range(0, 400).Select(i => "boy_" + i).First(x => FaceCast.Prefs(x, pool).First().Name == "maf2");
         var child = FaceCast.Picture(null, null, book, id, "male", 8, "african");
-        Assert.NotNull(child); Assert.EndsWith("_child.webp", child); Assert.NotEqual("mr05", FaceCast.NameOf(child));
-        Assert.Equal("img/portraits/mr05_youth.webp", FaceCast.Picture(null, null, book, id, "male", 15, "african"));
-        Assert.Equal("img/portraits/mr05_adult.webp", FaceCast.Picture(null, null, book, id, "male", 30, "african"));
+        Assert.NotNull(child); Assert.EndsWith("_child.webp", child); Assert.NotEqual("maf2", FaceCast.NameOf(child));
+        Assert.Equal("img/people/maf2_youth.webp", FaceCast.Picture(null, null, book, id, "male", 15, "african"));
+        Assert.Equal("img/people/maf2_adult.webp", FaceCast.Picture(null, null, book, id, "male", 30, "african"));
     }
 
     // ---------------- the player's face ----------------
@@ -233,17 +233,16 @@ public class FaceTests
     }
 
     [Fact]
-    public void TheFacesOfTheFamily_Differ_InTheOldLion()
+    public void NobodyOfTheFamily_IsAnotherOfThemTwice_InTheOldLion()
     {
-        // Aurel and his house: four men and three women of the Mediterranean, six faces a sex; nobody's face is another's
+        // Aurel and his house: four men and three women of one people, three faces a sex; who shares a face wears their hair another way
         var (w, _) = Start("the_old_lion"); var me = w.Protagonist!;
-        var family = w.LivingCharacters().Where(c => c.HouseId == me.HouseId).ToList();
-        Assert.True(family.Count >= 6);
-        foreach (var sex in family.GroupBy(c => c.Sex)) Assert.Equal(sex.Count(), sex.Select(c => Worn(w, c)).Distinct().Count());
-        // the case the review saw: the dice of his id give Corvin, the son and heir, his father's face, which is the player's
-        var corvin = w.Char("corvin_castellan")!; var pool = Book.Pool(corvin.Sex, Lineage.Of(w, Cat, corvin), corvin.Id);
-        Assert.Equal(Worn(w, me), FaceCast.Prefs(corvin.Id, pool).First().Name);
-        Assert.NotEqual(Worn(w, me), Worn(w, corvin));
+        var family = w.LivingCharacters().Where(c => c.HouseId == me.HouseId && c.Age >= FaceCast.ChildUntil).ToList();
+        Assert.True(family.Count >= 5);
+        var seen = family.Select(c => Looks.Of(w, Cat, Book, c.Id, c.Sex, c.Age, Lineage.Of(w, Cat, c))!).ToList();
+        Assert.Equal(seen.Count, seen.Select(l => l.Face + "|" + l.Hair).Distinct().Count());
+        var corvin = w.Char("corvin_castellan")!;
+        Assert.NotEqual(Worn(w, me), Worn(w, corvin));   // the son and heir never wears his father's face
     }
 
     [Fact]

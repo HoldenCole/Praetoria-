@@ -41,7 +41,7 @@
 }
 <div class="workshop" data-ws-tab="@_tab">
     <WindowHeader Scene="@(c.Academy ? "audience" : c.Imperium ? "triumph" : "family")" Kicker="@("A character of your own · " + (c.Imperium ? "the Imperium" : "the Republic"))" Title="@previewName" Figures="figures" Class="fr-head ws-head">
-        <Who><Portrait Id="@CharacterWorkshop.SelfId" Name="@previewName" Sex="@c.Sex" Age="@age" Accent="@c.Accent" Size="150" Height="188" Look="@c.Face.Encode()" Ancestry="@FaceBlood" Unborn="true" Opens="false" /></Who>
+        <Who><Portrait Id="@CharacterWorkshop.SelfId" Name="@previewName" Sex="@c.Sex" Age="@age" Accent="@c.Accent" Size="150" Height="188" Look="@c.Face.Encode()" Ancestry="@FaceBlood" Career="@Self.Career" Rank="@Self.Rank" Head="@Self.Head" Unborn="true" Opens="false" /></Who>
         <Lede>@age · @(content.Careers.RankName(c.Track, c.Academy ? 0 : c.Rank, era) ?? c.Track) · @content.Titles.NameOf(c.Title, era)</Lede>
         <Facts>
             @* the points ceiling as a switch (docs/CHARACTER.md, "The points ceiling"): on, a budget of the size chosen; off, no budget and
@@ -100,7 +100,7 @@
                     {
                         string sv = sx; bool on = c.Sex == sx;
                         <button type="button" class="cc-sex @(on ? "on" : "")" role="radio" aria-checked="@(on ? "true" : "false")" data-sex="@sx" title="@word" @onclick="() => { if (!_nameTyped) c.Name = CharacterWorkshop.NameForSex(content, c, sv); c.Sex = sv; Changed(); }">
-                            <Portrait Id="@CharacterWorkshop.SelfId" Name="@previewName" Sex="@sx" Age="@age" Accent="@c.Accent" Size="58" Height="70" Look="@c.Face.Encode()" Ancestry="@FaceBlood" Unborn="true" Opens="false" />
+                            <Portrait Id="@CharacterWorkshop.SelfId" Name="@previewName" Sex="@sx" Age="@age" Accent="@c.Accent" Size="58" Height="70" Look="@c.Face.Encode()" Ancestry="@FaceBlood" Career="@Self.Career" Rank="@Self.Rank" Head="@Self.Head" Unborn="true" Opens="false" />
                             <span class="cc-sex-nm">@word</span>
                         </button>
                     }
@@ -276,45 +276,7 @@
     }
     else if (_tab == "face")
     {
-        @* Who you are to look at (docs/ART_DIRECTION.md, "Portraits"): the ancestry of your house, which your kin share; a face among
-           those painted for it; and that face across a life, because you will wear all five. *@
-        <Section Title="The ancestry of your house" Info="The old houses are known by the ship their forebears came into the Reach on, eleven hundred years ago. Your kin by blood share it. Whoever marries in keeps their own, and a child takes after one parent.">
-            <p class="fr-note hint">The old houses are known by the ship their forebears came into the Reach on. Your kin by blood share it. Whoever marries in keeps their own, and a child takes after one parent.</p>
-            <div class="chips fr-picks">
-                <button class="chip @(c.Ancestry.Length == 0 ? "on" : "")" @onclick='() => { c.Ancestry = ""; c.Face.Portrait = -1; Changed(); }'>As the dice fall</button>
-                @foreach (var a in G.Content!.Ancestries.OfTheReach) { var id = a.Id; <button class="chip @(c.Ancestry == id ? "on" : "")" title="@a.Note" @onclick="() => { c.Ancestry = id; c.Face.Portrait = -1; Changed(); }">@a.Name</button> }
-            </div>
-        </Section>
-        @* every face painted for the sex chosen, the ancestry chosen first and the rest after it, each group under its name: a face picked
-           from another group sets the house's ancestry with it, so the picture comes first and the ancestry follows it *@
-        @if (G.Portraits != null)
-        {
-            var groups = content.Ancestries.OfTheReach.Select(a => (a, faces: G.Portraits.Faces(c.Sex, a.Id, age))).Where(x => x.faces.Count > 0).OrderBy(x => x.a.Id == c.Ancestry ? 0 : 1).ToList();
-            <Section Title="Your face" Count="@groups.Sum(x => x.faces.Count).ToString()" Info="Every face for your sex, by the ancestry of the house. Each has up to five ages and grows old with you. A face from another ancestry makes it your house's.">
-                <Right><span>@(c.Ancestry.Length == 0 ? "left to the dice" : c.Face.Portrait < 0 ? content.Ancestries.Name(c.Ancestry) + " · a face by the dice" : content.Ancestries.Name(c.Ancestry) + " · face " + (c.Face.Portrait + 1))</span></Right>
-                <ChildContent>
-                <div class="face-pick">
-                    <button class="chip dice @(c.Face.Portrait < 0 ? "on" : "")" title="@(c.Ancestry.Length == 0 ? "Let the dice choose the ancestry and the face" : $"Let the dice choose among the {content.Ancestries.Name(c.Ancestry)}'s faces")" @onclick="() => { c.Face.Portrait = -1; Changed(); }"><Icon Name="rolling-dices" Tone="@(c.Face.Portrait < 0 ? "brass" : "ivory")" Size="28" /><span class="face-nm">Let the dice choose</span></button>
-                </div>
-                @foreach (var (anc, faces) in groups)
-                {
-                    var aid = anc.Id; bool mine = c.Ancestry == aid;
-                    <div class="face-group @(mine ? "on" : "")" data-ancestry="@aid">
-                        <div class="cc-k">@anc.Name<span>@($"{faces.Count} faces")@(mine ? " · your house" : "")</span></div>
-                        <div class="face-pick">
-                            @for (int i = 0; i < faces.Count; i++) { int k = i; bool on = mine && c.Face.Portrait == k; <button class="face @(on ? "on" : "")" @onclick="() => { c.Ancestry = aid; c.Face.Portrait = k; Changed(); }" title="@($"{anc.Name}, face {k + 1}\n{anc.Note}")"><span class="face-img"><img src="@faces[k]" alt="@($"{anc.Name}, face {k + 1}")" loading="lazy" decoding="async" /></span></button> }
-                        </div>
-                    </div>
-                }
-                </ChildContent>
-            </Section>
-            @if (c.Ancestry.Length > 0 && G.Portraits.Life(c.Sex, c.Ancestry, c.Face.Portrait) is { Count: > 0 } life)
-            {
-                <Section Title="Across a life" Count="@life.Count.ToString()" Info="The face you chose, as it will be at each age.">
-                    <div class="face-life">@foreach (var (when, url) in life) { <figure><img src="@url" alt="@when" loading="lazy" /><figcaption>@when</figcaption></figure> }</div>
-                </Section>
-            }
-        }
+        <FacePage C="c" Age="age" Blood="@FaceBlood" Station="@Self" Changed="Changed" />
     }
     else if (_tab == "house")
     {
@@ -737,10 +699,6 @@
     [Parameter] public RenderFragment? Foot { get; set; }
     private string _tab = "person"; private string? _fileError; private int _dice = 1; private bool _start;
     private async Task StartBlur() { await Task.Delay(200); if (_start) { _start = false; StateHasChanged(); } }
-    // the same lists js/portrait.js draws from, for the swatches
-    private static readonly string[] Skins = { "#f1d5bf", "#e6c2a3", "#d4a883", "#c08c67", "#a0694a", "#7a4a32", "#5a3524" };
-    private static readonly string[] Hairs = { "#1a1512", "#2e2118", "#4a2f1c", "#6b4a2a", "#8a6a3a", "#b08a4a", "#d2b06a", "#3a3a3f", "#7a2a1e" };
-
     /* the glyphs of the person's parts (docs/VISUAL_SYSTEM.md 8.4, 8.5), shared with the creator */
     public static string SkillIcon(string skill) => skill switch
     {
@@ -956,7 +914,9 @@
     private static string Sgn(int n) => (n > 0 ? "+" : "") + Counted.Figure(n);
     private static string BackgroundPrice(BackgroundDef b) { int pts = CharacterWorkshop.BackgroundCost(b); return pts > 0 ? $"It costs {pts} point{(pts == 1 ? "" : "s")}." : pts < 0 ? $"It gives {-pts} point{(pts == -1 ? "" : "s")} back." : "It costs nothing."; }
     /// <summary>The face being chosen, as the header shows it: the family shown beside it never wears it (docs/ART_DIRECTION.md, "Who wears which face").</summary>
-    private string? SelfFace => Portrait.PaintedUrl(G, CharacterWorkshop.SelfId, Spec.Sex, Spec.Academy ? CharacterWorkshop.AcademyAge : Spec.Age, Spec.Face.Encode(), FaceBlood, unborn: true);
+    private string? SelfFace => Portrait.AppearanceOf(G, CharacterWorkshop.SelfId, Spec.Sex, Spec.Academy ? CharacterWorkshop.AcademyAge : Spec.Age, Spec.Face.Encode(), FaceBlood, unborn: true)?.Face;
+    /// <summary>What the person will be when the saga opens, for their clothes: their service and rung, and the head of a house unless a cadet.</summary>
+    private Station Self => new(Spec.Academy ? "none" : Spec.Track, Spec.Academy ? 0 : Spec.Rank, !Spec.Academy);
     /// <summary>The ancestry the person is painted from: the one chosen, or the one the game's dice will give the house (newcomer W3).</summary>
     private string FaceBlood => CharacterWorkshop.FaceAncestry(Spec, G.BlankWorld(Spec.Imperium), G.Content!.Ancestries);
     /// <summary>Which relative's trait choices are open under their card ("pid:nature" or "pid:gift"), or none.</summary>
@@ -973,7 +933,7 @@
         var nat = traits.Nature.FirstOrDefault(t => t.Id == k.Nature); var gift = traits.Aptitude.FirstOrDefault(t => t.Id == k.Aptitude);
         string openNat = pid + ":nature", openGift = pid + ":gift"; string he = sex == "female" ? "she" : "he", his = sex == "female" ? "her" : "his";
         <div class="ws-kin-card" data-kin-detail="@what">
-            <div class="ws-kin-face"><Portrait Id="@pid" Name="@(k.Name.Length > 0 ? k.Name : label)" Sex="@sex" Age="@k.Age" Accent="@accent" Size="58" Height="70" Opens="false" Ancestry="@FaceBlood" Unborn="true" Avoid="@SelfFace" /></div>
+            <div class="ws-kin-face"><Portrait Id="@pid" Name="@(k.Name.Length > 0 ? k.Name : label)" Sex="@sex" Age="@k.Age" Accent="@accent" Size="58" Height="70" Opens="false" Ancestry="@FaceBlood" Unborn="true" Avoid="@SelfFace" Career="@(grown ? service : "none")" Rank="@(grown ? k.Rank : 0)" After="@(what == "child" ? (CharacterWorkshop.SelfId, FaceBlood, (string?)Spec.Face.Encode()) : null)" /></div>
             <div class="ws-kin-main">
                 <div class="ws-kin-head">
                     <b class="ws-kin-what">@label</b>@head
@@ -1031,7 +991,6 @@
         </div>
     };
     private void StartAtAcademy() { Spec.Academy = true; Spec.Spouse = null; Spec.Children.Clear(); }
-    private void RollFace() { _dice++; uint h = 2166136261; foreach (var ch in "face:" + _dice) h = (h ^ ch) * 16777619; Spec.Face.Skin = (int)(h % 7); Spec.Face.Hair = (int)(h / 7 % 9); Spec.Face.Style = (int)(h / 63 % 5); }
     private async Task SetMode(string mode) { Spec.Mode = mode; await SpecChanged.InvokeAsync(Spec); }
     private void SetEra(bool imperium) { Spec.Imperium = imperium; if (imperium) { Spec.Seat = false; Spec.PatronId = ""; } var w = G.BlankWorld(imperium); Spec.Worlds.RemoveAll(s => w.Galaxy!.System(s) == null); }
     private async Task UsePreset(string name) { _nameTyped = false; var spec = CharacterWorkshop.Presets(G.Content!).First(p => p.name == name).spec.Clone(); await SpecChanged.InvokeAsync(spec); }

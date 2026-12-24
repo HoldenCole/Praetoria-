@@ -1,15 +1,14 @@
-@inject IJSRuntime JS
 @inject GameClient G
 @* A portrait plate (docs/VISUAL_SYSTEM.md 4.15): a wall tinted by the house colour, the head, an inner vignette, a band in
    the house colour along the foot, and a frame by size: the window frame from 120px, the medium frame from 64px, the small frame
    below, a round face of 22px and under (a chip). The dead are greyscale with a black ribbon; a condition (an illness, a wound,
    prison) is a small ember badge at the top right; an empty post is a hatched well with the post's glyph (EmptyGlyph). Sizes are
    given in px at the normal text size and written in rem; Height makes a plate taller than wide (150 by 188, 46 by 56).
-   A portrait (docs/ART_DIRECTION.md, "Portraits" and "Who wears which face"): the painted face the person wears (FaceCast: their own,
-   never the player's unless they are the player) at the picture for their age; stable everywhere the person appears. Small ones are
-   the face drawn in, large ones the bust. Where no painted face fits (an infant; a child of a pool with no child painted; no library)
-   the <img> is filled after render by praetoriaBust.paint() with the drawn stand-in (js/portrait.js), which this component calls for
-   itself so any screen may place a portrait without a paint hook of its own. Clicking one opens that person's profile. *@
+   A portrait (docs/ART_DIRECTION.md, "People in parts" and "Who wears which face"): the person as Looks puts them together (their face,
+   never the player's unless they are the player, at the picture for their age; their hair, colouring and clothes), written on a <canvas>
+   as data-person, which js/people.js finds and draws at the size it is shown. Small ones are the head, large ones head and shoulders.
+   Where no face fits (an infant; no library) the same canvas holds the stand-in of js/portrait.js. Clicking one opens that person's
+   profile. *@
 @if (EmptyGlyph.Length > 0)
 {
     <span class="portrait pf-empty @Tier" style="width:@Rem(Size); height:@Rem(Height ?? Size)" title="@(Titled ? Name : null)"><Icon Name="@EmptyGlyph" Tone="ivory" Size="@(Math.Max(10, Size * 11 / 20))" /></span>
@@ -18,8 +17,7 @@ else
 {
 <span class="portrait @(Alive ? "" : "dead") @(Age >= 60 ? "elder" : "") @(CanOpen ? "opens" : "") @(Size <= CloseBelow ? "close" : "") @Tier" style="--ring:@Accent; width:@Rem(Size); height:@Rem(Height ?? Size)" title="@(!Titled ? null : CanOpen ? Name + " · open " + Whose + " profile" : Name)"
       data-who="@(Id.Length > 0 ? Id : null)" @onclick="Open" @onclick:stopPropagation="CanOpen">
-    @if (Painted is { } url) { <img @key="url" class="lib" src="@url" data-bust="@SpecNow" alt="@Name" width="@Size" height="@(Height ?? Size)" loading="eager" decoding="async" onerror="this.onerror=null;this.removeAttribute('src');this.classList.remove('lib');window.praetoriaBust&&praetoriaBust.paint()" /> }
-    else { <img @key="SpecNow" data-bust="@SpecNow" alt="@Name" width="@Size" height="@(Height ?? Size)" /> }
+    <canvas class="lib" data-person="@SpecNow" data-w="@Size" data-h="@(Height ?? Size)" role="img" aria-label="@Name"></canvas>
     @if (Size > 22) { <i class="pf-band"></i> }
     @if (!Alive && Size > 22) { <i class="pf-ribbon"></i> }
     @if (Condition.Length > 0 && Size >= 40) { <i class="pf-cond" title="@ConditionTip"><Icon Name="@Condition" Tone="ember" Size="12" /></i> }
@@ -60,40 +58,38 @@ else
     /// <summary>Someone no world holds yet (the person being made in the creator): painted as a new world will paint them, whatever saga is
     /// open behind the creator (newcomer W3: the creator showed one face and the game gave another).</summary>
     [Parameter] public bool Unborn { get; set; }
-    /// <summary>The painted picture of this person, if one fits.</summary>
-    private string? Painted => PaintedUrl(G, Id, Sex, Age, Look ?? (Unborn ? null : G.World?.Cosmetics.GetValueOrDefault("look:" + Id)), Ancestry, Alive, Avoid, Unborn);
-    public static string? PaintedUrl(GameClient g, string id, string sex, int age, string? look = null, string? ancestry = null, bool alive = true, string? avoid = null, bool unborn = false)
+    /// <summary>For someone the world does not hold: their rung in their service, whether they head a house, and a parent they take after.</summary>
+    [Parameter] public int Rank { get; set; }
+    [Parameter] public bool Head { get; set; }
+    [Parameter] public (string id, string ancestry, string? look)? After { get; set; }
+    private Appearance? Now => AppearanceOf(G, Id, Sex, Age, Look ?? (Unborn ? null : G.World?.Cosmetics.GetValueOrDefault("look:" + Id)), Ancestry, Alive, Avoid, Unborn, Career != null || Head ? new Station(Career ?? "none", Rank, Head) : null, After);
+    /// <summary>What this person is put together from, or null where no face fits them.</summary>
+    public static Appearance? AppearanceOf(GameClient g, string id, string sex, int age, string? look = null, string? ancestry = null, bool alive = true, string? avoid = null, bool unborn = false, Station? station = null, (string id, string ancestry, string? look)? after = null)
     {
         if (g.Portraits == null || sex.Length == 0) return null;
         var w = unborn ? null : g.World; var c = w?.Char(id); var cat = g.Content?.Ancestries;
-        // a house's people are painted from its ancestry; someone married in keeps their own; a child takes after a parent (Lineage)
+        // a house's people are of its ancestry; someone married in keeps their own; a child takes after a parent (Lineage)
         string blood = ancestry ?? (c != null && cat != null ? Lineage.Of(w!, cat, c) : "");
-        return FaceCast.Picture(w, cat, g.Portraits.Book, id, sex, age, blood, FaceCast.Chosen(look), c?.Alive ?? alive, avoid);
+        return Looks.Of(w, cat, g.Portraits.Book, id, sex, age, blood, look, c?.Alive ?? alive, avoid, station, after);
     }
     private bool CanOpen => Opens && G.World?.Char(Id) != null && G.ProfileId != Id;
     /// <summary>Whose profile the tooltip opens: "your" for the player, "his" or "her" by sex, "their" only when the sex is not known.</summary>
     private string Whose => G.World?.ProtagonistId == Id ? "your" : (G.World?.Char(Id) is { } who ? Pronoun.His(who) : Sex == "female" ? "her" : Sex == "male" ? "his" : "their");
     private void Open() { if (CanOpen) G.ShowProfile(Id); }
-    private string SpecNow => Spec(Unborn ? null : G.World, Id, Sex, Age, Accent, Alive, Look ?? (Unborn ? null : G.World?.Cosmetics.GetValueOrDefault("look:" + Id)), Size <= CloseBelow, Career);
+    private string SpecNow => Spec(Now, Id, Sex, Age, Accent, Alive, Size <= CloseBelow);
     /// <summary>At or under this many pixels a portrait is the head alone.</summary>
     public const int CloseBelow = 72;
-
-    public static string Spec(World? w, string id, string sex, int age, string accent, bool alive = true, string? look = null, bool close = false, string? career = null)
+    /// <summary>The person as js/people.js reads them. Without a face it says only what the stand-in needs.</summary>
+    public static string Spec(Appearance? p, string id, string sex, int age, string accent, bool alive = true, bool close = false)
     {
-        var spec = new Dictionary<string, object?> { ["id"] = id, ["sex"] = sex.Length > 0 ? sex : (Math.Abs(id.GetHashCode()) % 2 == 0 ? "male" : "female"), ["age"] = age, ["accent"] = accent, ["alive"] = alive };
-        if (close) spec["close"] = true;
-        if (career != null) spec["career"] = career;
-        if (w != null && ProfileProjection.Dress(w, id) is { } d)
+        var s = new Dictionary<string, object?>();
+        if (p == null) { s["id"] = id; s["sex"] = sex; s["age"] = age; s["accent"] = accent; s["alive"] = alive; }
+        else
         {
-            spec["career"] = d.Career; spec["rank"] = d.Rank; if (d.Mood != 0) spec["mood"] = d.Mood;
-            if (d.Head) spec["head"] = true; if (d.Laurel) spec["laurel"] = true; if (d.Scar) spec["scar"] = true; if (d.Foreign) spec["foreign"] = true;
+            s["face"] = p.Face; s["sex"] = p.Sex; s["band"] = p.Band; s["mood"] = p.Mood; s["tone"] = p.Tone; s["eyes"] = p.Eyes; s["hair"] = p.Hair; s["hue"] = p.Hue; s["brow"] = p.Brow; s["dress"] = p.Dress; s["trim"] = p.Trim; s["cloth"] = accent;
+            if (p.Grey > 0) s["grey"] = p.Grey; if (p.Beard.Length > 0) s["beard"] = p.Beard; if (p.Rank > 0) s["rank"] = p.Rank; if (p.Worn.Length > 0) s["worn"] = p.Worn; if (p.Ears.Length > 0) s["ears"] = p.Ears; if (p.Scar) s["scar"] = true;
         }
-        if (!string.IsNullOrEmpty(look))
-        {
-            var parts = look.Split(',').Select(x => x.Split('=')).Where(x => x.Length == 2 && int.TryParse(x[1], out _)).ToDictionary(x => x[0], x => int.Parse(x[1]));
-            spec["look"] = new { skin = parts.GetValueOrDefault("skin", -1), hair = parts.GetValueOrDefault("hair", -1), style = parts.GetValueOrDefault("style", -1), beard = parts.GetValueOrDefault("beard", -1), scar = parts.GetValueOrDefault("scar", 0) == 1 };
-        }
-        return System.Text.Json.JsonSerializer.Serialize(spec);
+        if (close) s["close"] = true;
+        return System.Text.Json.JsonSerializer.Serialize(s);
     }
-    protected override async Task OnAfterRenderAsync(bool first) { if (EmptyGlyph.Length > 0 || Painted != null) return; try { await JS.InvokeVoidAsync("praetoriaBust.paint"); } catch { } }
 }

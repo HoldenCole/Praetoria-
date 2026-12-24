@@ -28,7 +28,7 @@ const BIG = { width: 1600, height: 1000 }, SMALL = { width: 1366, height: 768 };
   const shot = async (name, el) => {
     for (const [vp, tag] of [[BIG, ''], [SMALL, '-1366']]) {
       await page.setViewportSize(vp); await wait(700);
-      await page.evaluate(() => window.praetoriaBust && praetoriaBust.paint()); await wait(400);
+      await page.evaluate(() => window.praetoriaPeople && praetoriaPeople.scan()); await wait(400);
       // the card rises as it opens: the picture is of it standing
       await page.waitForFunction(() => [...document.querySelectorAll('.mo-stage, .ev-win, .yb')].every(e => e.getAnimations().every(a => a.playState !== 'running') && getComputedStyle(e).opacity === '1'), null, { timeout: 15000 }).catch(() => {});
       // the map stops drawing while the picture is taken (js/space.js draws nothing while the page is hidden): on a busy machine one frame
@@ -47,7 +47,7 @@ const BIG = { width: 1600, height: 1000 }, SMALL = { width: 1366, height: 768 };
       title: (card.querySelector('.mo-title') || {}).innerText || '', kicker: (card.querySelector('.mo-kick') || {}).innerText || '', prose: (card.querySelector('.mo-prose') || {}).innerText || '',
       button: (card.querySelector('[data-moment-go]') || {}).innerText || '', scene: (card.querySelector('.mo-art') || {}).style?.backgroundImage || '',
       lead: [...card.querySelectorAll('.mo-who.lead')].map(e => ({ id: e.dataset.face || '', name: (e.querySelector('.mo-name') || {}).innerText || '', says: (e.querySelector('.mo-says') || {}).innerText || '',
-        alive: e.dataset.alive === '1', grey: !!e.querySelector('.portrait.dead'), ribbon: !!e.querySelector('.pf-ribbon'), bust: (e.querySelector('[data-bust]') || {}).dataset?.bust || '' })),
+        alive: e.dataset.alive === '1', grey: !!e.querySelector('.portrait.dead'), ribbon: !!e.querySelector('.pf-ribbon'), bust: e.querySelector('canvas[data-person]')?.dataset.person || '' })),
       around: [...card.querySelectorAll('.mo-who.side')].map(e => ({ id: e.dataset.face, name: (e.querySelector('.mo-name') || {}).innerText || '', says: (e.querySelector('.mo-says') || {}).innerText || '' })),
     } : null;
     return { succession: !!document.querySelector('.epilogue.succession'), card: c, brief: !!document.querySelector('[data-year-brief]'),

@@ -56,7 +56,7 @@
 .fr-plate-pic { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 5; --chamfer: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
   transition: filter .15s; filter: drop-shadow(0 6px 10px rgba(0, 0, 0,.7)); }
 .fr-plate-bg { position: absolute; inset: 0; clip-path: var(--chamfer); background: radial-gradient(circle at 32% 26%, color-mix(in srgb, var(--house) 40%, #6d4858), color-mix(in srgb, var(--house) 20%, #26101a) 92%); }
-.fr-plate-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 0; clip-path: var(--chamfer); transition: filter .15s; }
+.fr-plate-pic img, .fr-plate-pic canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 0; clip-path: var(--chamfer); transition: filter .15s; }
 .fr-plate-pic::before { content: ""; position: absolute; inset: 0; z-index: 1; clip-path: var(--chamfer); background: linear-gradient(180deg, rgba(18, 5, 10,0) 48%, rgba(18, 5, 10,.55) 70%, rgba(18, 5, 10,.92) 100%); box-shadow: inset 0 0 18px rgba(0, 0, 0,.7); }
 .fr-plate-pic::after { content: ""; position: absolute; inset: 0; z-index: 3; border: 16px solid transparent; border-image: url(../../img/ui/frame-md.svg) 16 / 16px stretch; pointer-events: none; }
 .fr-plate-pic.own .fr-plate-bg { background: radial-gradient(circle at 50% 35%, #321924, #14050c 80%); }
@@ -75,7 +75,7 @@
 .fr-hard.good { color: var(--good); } .fr-hard.warn { color: var(--warn); }
 .fr-plate:hover, .fr-plate:focus-visible { transform: translateY(-3px); outline: 0; }
 .fr-plate:hover .fr-plate-pic, .fr-plate:focus-visible .fr-plate-pic { filter: drop-shadow(0 8px 14px rgba(0, 0, 0,.75)) drop-shadow(0 0 1px var(--brass)); }
-.fr-plate:hover .fr-plate-pic img { filter: brightness(1.07); }
+.fr-plate:hover .fr-plate-pic :is(img, canvas) { filter: brightness(1.07); }
 .fr-plate.selected .fr-plate-pic { filter: drop-shadow(0 6px 10px rgba(0, 0, 0,.7)) drop-shadow(0 0 1.5px var(--brass-hi)) drop-shadow(0 0 10px rgba(185, 228, 213,.4)); }
 .fr-plate.selected .sc-name { color: var(--brass-hi); }
 
@@ -243,22 +243,8 @@
 @container fr (max-width: 900px) { .ws-skills { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 
-/* the face: the ancestry, the painted faces as framed plates, the face across a life */
-.face-pick { display: flex; flex-wrap: wrap; gap: .6rem; align-items: stretch; padding: .8rem 1.6rem 0 1.8667rem; }
-.face-pick .chip.dice { width: 5.0667rem; height: 6.2667rem; flex-direction: column; justify-content: center; gap: .4rem; font-size: .8667rem; }
-.face-pick .chip.dice .icon { width: 1.4667rem; height: 1.4667rem; }
-.face-pick .face { position: relative; width: 5.0667rem; height: 6.2667rem; padding: 0; border: 0; overflow: hidden; cursor: pointer; background: #1c0a12;
   clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px); }
-.face-pick .face::after { content: ""; position: absolute; inset: 0; border: 16px solid transparent; border-image: url(../../img/ui/frame-md.svg) 16 / 16px stretch; pointer-events: none; }
-.face-pick .face img { width: 100%; height: 100%; object-fit: cover; object-position: 42% 0; display: block; filter: brightness(.92); transition: filter .12s; }
-.face-pick .face:hover img { filter: brightness(1.05); }
-.face-pick .face.on { filter: drop-shadow(0 0 1.5px var(--brass-hi)) drop-shadow(0 0 8px rgba(185, 228, 213,.45)); }
-.face-pick .face.on img { filter: brightness(1.06); }
-.face-life { display: flex; flex-wrap: wrap; gap: .8rem; padding: .8rem 1.6rem 0 1.8667rem; }
-.face-life figure { margin: 0; width: 7.4667rem; text-align: center; }
-.face-life img { width: 7.4667rem; height: 9.3333rem; object-fit: cover; object-position: 42% 0; background: radial-gradient(circle at 32% 26%, #2a6e5b, #311824 92%); display: block; box-shadow: 0 0 0 1px #000000, 0 0 0 2px rgba(76, 142, 122,.6), 0 4px 8px rgba(0, 0, 0,.6);
   clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px); filter: contrast(1.04) saturate(.92) sepia(.06); }
-.face-life figcaption { margin-top: .4rem; font: 600 .8rem/1.2 var(--f-ui); color: var(--ink-dim); }
 .fr-win .swatch { width: 1.8667rem; height: 1.8667rem; padding: 0; border: 1px solid #000000; border-radius: 2px; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255, 255, 255,.28), inset 0 -2px 0 rgba(0, 0, 0,.25), 0 1px 2px #000000; }
 .fr-win .swatch:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255,.28), 0 0 0 1px var(--brass-mid); }
 .fr-win .swatch.on { box-shadow: inset 0 1px 0 rgba(255, 255, 255,.28), 0 0 0 2px var(--brass-hi), 0 0 10px rgba(185, 228, 213,.45); }
@@ -372,8 +358,6 @@
 .ws-patron-none { width: 1.7333rem; height: 1.7333rem; display: grid; place-items: center; border-radius: 50%; background: #18070f; box-shadow: inset 0 1px 3px #000000, 0 0 0 1px rgba(76, 142, 122,.3); }
 .ws-patron-sel .ui-select-btn { min-width: 17rem; }
 .ws-patron-sel .ui-menu { max-height: 22rem; overflow-y: auto; min-width: 22rem; }
-.face-pick .face { position: relative; }
-.face-pick .face.on { box-shadow: 0 0 0 2px var(--brass-hi), 0 0 10px rgba(185, 228, 213,.4); }
 /* the points meter: the rating, a gap, the track, the budget (4.10) */
 .ws-power, .ui-facts > .ws-power { display: inline-flex; align-items: center; gap: .5333rem; }   /* over the facts' inline-block, so the parts keep their gaps */
 .ws-power .ws-bar { flex: none; width: 8rem; margin: 0 .1333rem 0 .4rem; }
@@ -526,20 +510,6 @@
 .fr-boosts .boost:hover { background: linear-gradient(#4e2c3b, #321924); box-shadow: var(--sh-plate), 0 0 0 1px var(--brass-mid), 0 0 10px rgba(158, 201, 186,.16); }
 .fr-boosts .boost.on { background: linear-gradient(#371c28, #200c15); box-shadow: inset 0 1px 3px #000000, inset 0 0 0 1px rgba(108, 174, 153,.7), inset 0 -2px 0 var(--brass), 0 0 12px rgba(158, 201, 186,.18); }
 .fr-boosts .boost .ui-check-box { width: 1.4667rem; height: 1.4667rem; }
-/* the face: plates of 96 by 120 in a grid that fills the body, the name under the plate on a caption line, never over the picture */
-.face-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: .9333rem .8rem; }
-.face-pick .face, .face-pick .chip.dice { width: auto; height: auto; display: flex; flex-direction: column; align-items: center; gap: .4rem; padding: 0; background: none; overflow: visible; }
-.face-pick .face::after { content: none; }
-.face-pick .face-img { position: relative; display: block; width: 6.4rem; height: 8rem; overflow: hidden; background: radial-gradient(circle at 32% 26%, #2a6e5b, #311824 92%); box-shadow: 0 4px 10px rgba(0, 0, 0,.6); }
-.face-pick .face-img::after { content: ""; position: absolute; inset: 0; border: 16px solid transparent; border-image: url(../../img/ui/frame-md.svg) 16 / 16px stretch; pointer-events: none; }
-.face-pick .face-nm { position: static; display: block; max-width: 7.4667rem; padding: 0; background: none; font: 600 .8667rem/1.2 var(--f-ui); color: var(--ink-dim); text-align: center; white-space: normal; text-shadow: none; }
-.face-pick .face.on .face-nm { color: var(--brass-hi); } .face-pick .face.on .face-img { box-shadow: 0 0 0 2px var(--brass-hi), 0 0 12px rgba(185, 228, 213,.4); }
-.face-pick .chip.dice { justify-content: flex-start; border: 0; box-shadow: none; }
-.face-pick .chip.dice .icon { width: 6.4rem; height: 8rem; padding: 2.1333rem 1.6rem; box-sizing: border-box; background: radial-gradient(circle at 50% 40%, #402230, #1c0a12); box-shadow: inset 0 1px 3px #000000, 0 0 0 1px rgba(76, 142, 122,.45); }
-.face-pick .chip.dice.on .icon { box-shadow: inset 0 1px 3px #000000, 0 0 0 2px var(--brass-hi); }
-/* the ring of the chosen face is on its plate alone: the button itself stretches to the row (the dice' caption) and must not show */
-.face-pick .face { align-self: start; } .face-pick .face.on { box-shadow: none; filter: none; }
-.face-life figure img { width: 6.4rem; height: 8rem; }
 
 /* the start plates are sized by the height of the screen as well as its width, so their names and their era and hardness lines stand
    above the screen's foot at every text size */
@@ -702,10 +672,28 @@
 .ws-pips button.ceil.on { box-shadow: 0 0 0 1px #000000, 0 0 0 2px var(--brass-hi), 0 0 6px rgba(185, 228, 213,.5); }
 .ws-pips button.past:not(.on) { opacity: .35; }
 .ws-skill-v small { font: 500 .8rem/1 var(--f-ui); color: var(--ink-mute); margin-left: .1333rem; }
-/* every face by ancestry: each group under its name, the house's own first and lit */
-.face-group { margin-top: .8rem; }
-.face-group > .cc-k { padding: 0 1.6rem 0 1.8667rem; }
-.face-group .face-pick { padding-top: .4rem; }
-.face-group.on > .cc-k { color: var(--brass-hi); }
 .cc-block[data-traits="nat"] .ui-picks + .cc-k, .cc-block[data-traits="nat"] + .cc-block[data-traits="apt"] { margin-top: .8rem; }
 .cc-two.cc-one { grid-template-columns: minmax(0, 1fr); }
+
+/* the page of the face (FacePage.razor): the person large at the left and staying there, every part of them at the right as pictures of
+   themselves with that one thing changed. What is chosen is ringed in steel; what the dice gave is ringed faintly */
+.fp { display: grid; grid-template-columns: 23rem minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+.fp-left { position: sticky; top: .4rem; display: grid; gap: .7rem; padding: .8rem 0 1rem 1.4rem; }
+.fp-big { position: relative; aspect-ratio: 4 / 5; max-height: 56vh; width: 100%; background: radial-gradient(circle at 30% 24%, color-mix(in srgb, var(--ring) 40%, #6d4858), color-mix(in srgb, var(--ring) 20%, #26101a) 92%); box-shadow: 0 0 0 1px #000, 0 6px 18px rgba(0, 0, 0,.6); overflow: hidden; }
+.fp-big::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: .4rem; background: var(--ring); box-shadow: 0 -1px 0 #000; }
+.fp-big canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fp-ages { display: grid; grid-template-columns: repeat(5, 1fr); gap: .4rem; }
+.fp-age { padding: 0; border: 0; background: none; color: var(--ink-dim); font: 600 .74rem/1.15 var(--f-ui); cursor: pointer; display: grid; gap: .3rem; justify-items: center; align-content: start; }
+.fp-age canvas { width: 100%; aspect-ratio: 1; background: #311824; box-shadow: 0 0 0 1px #000; } .fp-age.on canvas { box-shadow: 0 0 0 2px var(--brass-hi); } .fp-age.on, .fp-age:hover { color: var(--ink); }
+.fp-acts { display: flex; flex-wrap: wrap; gap: .4rem; } .fp-acts .chip:disabled { opacity: .45; cursor: default; }
+.fp-right { min-width: 0; padding-bottom: 2rem; }
+.fp-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
+.fp-dots { display: flex; flex-wrap: wrap; gap: .55rem; padding: .7rem 1.4rem .2rem; } .fp-dots button { width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: 50%; cursor: pointer; box-shadow: inset 0 1px 2px rgba(255,255,255,.25), 0 0 0 1px #000; }
+.fp-dots button:hover { filter: brightness(1.15); } .fp-dots button.by-dice { box-shadow: 0 0 0 2px #1c0a12, 0 0 0 3px rgba(185, 228, 213,.45); } .fp-dots button.on { box-shadow: 0 0 0 2px #1c0a12, 0 0 0 4px var(--brass-hi); }
+.fp-nm { color: var(--ink); margin-right: .7rem; } .fp-dice { color: var(--ink-dim); font: inherit; background: none; border: 0; padding: 0; } button.fp-dice { cursor: pointer; text-decoration: underline; text-underline-offset: .18em; } button.fp-dice:hover { color: var(--ink); }
+.fp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.9rem, 1fr)); gap: .7rem .6rem; padding: .7rem 1.4rem .2rem; }
+.fp-grid .face { padding: 0; border: 0; background: none; cursor: pointer; display: grid; gap: .3rem; align-content: start; min-width: 0; }
+.fp-grid .face-img { display: block; aspect-ratio: 1 / 1.08; background: radial-gradient(circle at 32% 26%, #5a3a48, #26101a 92%); box-shadow: 0 0 0 1px #000, 0 3px 8px rgba(0, 0, 0,.5); overflow: hidden; } .fp-grid .face-img canvas { width: 100%; height: 100%; display: block; }
+.fp-grid .face-nm { font: 600 .8rem/1.2 var(--f-ui); color: var(--ink-dim); text-align: center; } .fp-grid .face:hover .face-nm { color: var(--ink); } .fp-grid .face:hover .face-img { filter: brightness(1.1); }
+.fp-grid .face.by-dice .face-img { box-shadow: 0 0 0 2px rgba(185, 228, 213,.4); } .fp-grid .face.on .face-img { box-shadow: 0 0 0 2px var(--brass-hi), 0 0 12px rgba(185, 228, 213,.35); } .fp-grid .face.on .face-nm { color: var(--brass-hi); }
+@media (max-width: 1000px) { .fp { grid-template-columns: 1fr; } .fp-left { position: static; padding: .8rem 1.4rem 0; } .fp-big { max-width: 20rem; } }

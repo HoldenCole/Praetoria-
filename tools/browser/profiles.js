@@ -14,7 +14,7 @@ const out = process.env.PRAETORIA_SHOTS || '/tmp/praetoria-shots'; const title =
   await page.click('.scenario:has-text("' + title + '")'); await page.click('button.begin'); await page.waitForSelector('.gs-shell', { timeout: 90000 });
   for (let i = 0; i < 10; i++) { const had = await page.evaluate(() => { const c = document.querySelector('.win-close') || document.querySelector('.overlay .btn.primary'); if (c) c.click(); return !!c; }); if (!had) break; await page.waitForTimeout(300); }
   const rail = async name => { await page.evaluate(n => { const el = [...document.querySelectorAll('.rail-btn')].find(e => new RegExp('^' + n + '$', 'i').test(e.innerText.trim())); if (el) el.click(); }, name); await page.waitForTimeout(1500); };
-  const painted = () => page.evaluate(() => [...document.querySelectorAll('.portrait img')].every(e => (e.getAttribute('src') || '').length > 10));
+  const painted = () => page.evaluate(() => { const all = [...document.querySelectorAll('.portrait canvas')]; return all.length > 0 && all.every(e => (e.dataset.person || '').length > 10) && praetoriaPeople.waiting() === 0; });
   await rail('you'); check(await painted(), 'a portrait on the You screen was not painted'); await page.screenshot({ path: out + '/you.png' });
   // your own portrait opens your own profile
   await page.click('[data-you-portrait] .portrait'); await page.waitForSelector('.profile', { timeout: 10000 }); await page.waitForTimeout(600);

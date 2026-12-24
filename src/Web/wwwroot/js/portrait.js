@@ -1,6 +1,6 @@
 // Praetoria — the portrait a person has when no painted face fits them (docs/VISUAL_SYSTEM.md 4.15 and 9: "the code-drawn faces are not
 // shown anywhere again"; docs/ART_DIRECTION.md, "Ageing": no picture is better than a wrong one). The cameo faces this file used to draw
-// are gone. Every portrait is a painting (img/portraits, FaceCast) where one fits; where none does the plate holds this instead, the way an
+// are gone. Every portrait is a person put together from parts (js/people.js, Looks) where a face fits; where none does the plate holds this instead, the way an
 // empty frame waits for its picture: the house colour as a backdrop and a dark shape against it, with no features.
 //   - an infant (under three; the youngest painted face is a child of about nine): a babe swaddled in a cloth of the house's colour;
 //   - a child of a pool with no child painted (the Steppe's), and anyone when the library failed to load or no sex is recorded: the
@@ -18,8 +18,11 @@ function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) *
 
 /** A data URL of the waiting plate for this person: spec is { id, sex, age, accent, alive, ... }; only the colour, the age band and
  *  whether they live change it. */
-export function render(spec) {
-  const accent = hex(spec && spec.accent), age = spec && spec.age != null ? spec.age : 30, alive = !spec || spec.alive !== false;
+export function render(spec) { return url(standIn(spec)); }
+const urls = new Map(); function url(c) { if (!urls.has(c)) urls.set(c, c.toDataURL('image/png')); return urls.get(c); }
+/** The same, as the canvas it is drawn on: js/people.js lays it down while a person's parts load, and where no face fits. */
+export function standIn(spec) {
+  const accent = hex(spec && (spec.accent || spec.cloth)), age = spec && spec.age != null ? spec.age : spec && spec.band === 'child' ? 8 : 30, alive = !spec || spec.alive !== false;
   const kind = age < INFANT ? 'i' : age < 13 ? 'c' : 'a', key = accent.join(',') + kind + (alive ? '' : 'd');
   if (cache.has(key)) return cache.get(key);
   const c = document.createElement('canvas'); c.width = c.height = SIZE; const ctx = c.getContext('2d'), S = SIZE, cx = S * .5;
@@ -40,7 +43,7 @@ export function render(spec) {
     // a rim of the house colour along the shape's edge, so it reads as a figure and not a hole
     ctx.strokeStyle = rgba(mix(base, [255, 240, 210], .25), .35); ctx.lineWidth = S / 128; ctx.beginPath(); ctx.ellipse(cx, hy, hr * .86, hr, 0, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
   }
-  const url = c.toDataURL('image/png'); cache.set(key, url); return url;
+  cache.set(key, c); return c;
 }
 
 /** A babe in swaddling, as the sign for one is drawn: the bundle a dark shape like every stand-in, a hood rising round the head and the

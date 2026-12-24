@@ -132,7 +132,7 @@ const scale = +(process.env.PRAETORIA_SCALE || 1);
   await page.waitForTimeout(600);
   // the protagonist's portrait in the window's head (a plate's face on the title sits in a button, which never drags)
   await clearFeel(); await unselect();
-  const pic = await page.$('[data-creator] .portrait img');
+  const pic = await page.$('[data-creator] .portrait canvas');
   if (pic) {
     const b = await pic.boundingBox();
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2 + 90, b.y + b.height / 2 + 70, { steps: 10 }); await page.mouse.up();

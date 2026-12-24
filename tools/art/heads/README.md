@@ -13,6 +13,12 @@ python3.13 -m venv kit/bv && kit/bv/bin/pip install bpy pillow      # Blender as
 MakeHuman releases the mesh, genes, skins and these assets under CC0 and claims nothing over pictures made from them.
 
 - `head.py`, `roman.py`, `gear.py`: the head, its age, hair, beards and cloth (first written for First Citizen, by the same owner)
-- `people.py OUT PART PARTS [name_age ...]`: one person from each name in `src/Web/wwwroot/img/portraits/manifest.json`, at each of that
-  face's ages, 760 pixels square and cut out. Run four at once; it skips what is made. About an hour and a half for all 395 on four cores.
-- `finish.py OUT ../../../src/Web/wwwroot/img/portraits` (needs numpy, pillow, opencv-python-headless): lays the brush on and packs them.
+- `wardrobe.py`: the clothes, cut from the shared body: coat, uniform, robe, mantle, cloak, the head of a house's, furs, armour, the gown; the
+  laurel, the circlet, earrings
+- `parts.py OUT_DIR [patterns]`: **what the game ships**. Every part in its own picture (faces at five ages in four moods, hair and its shadow, beards,
+  brows, clothes, rank bars), all on one shared skull so that any fits any. Run several at once on one OUT_DIR: they share the work by lock files and
+  skip what is made. Two to three hours for all of it on four cores
+- `partsheet.py OUT_DIR AGX.png ../../../src/Web/wwwroot/img/people` (numpy, pillow): cuts each part to what it holds, packs it as WebP and writes `people.json`,
+  the list the game reads. AGX.png is the tone curve as a 33 by 33 by 33 table, which `partstone.py AGX.png` draws
+- `cast.py`, `beauty.py`: the flesh, eyes, natures and light the parts share
+- `people.py`, `finish.py`, with `cast.json`: the whole pictures the game showed before the parts (December 2026), one per person and age. Kept as the way back

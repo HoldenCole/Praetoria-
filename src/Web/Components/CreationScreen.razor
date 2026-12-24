@@ -56,10 +56,10 @@
         <div class="scenario-list fr-tales">
             @foreach (var tale in G.Content!.Campaigns.All)
             {
-                var id = tale.Start; var sco = _scenarios[id]; var pro = sco.Protagonist; string? face = FaceOf(id);
+                var id = tale.Start; var sco = _scenarios[id]; var pro = sco.Protagonist; var face = FaceOf(id);
                 <button class="scenario fr-tale @(id == _scenario ? "selected" : "")" data-scenario="@id" title="@PlateTip(id, sco)" @onclick="() => Open(id)">
                     <i class="fr-tale-art" style="background-image:url('img/scenes/@(tale.Scene).webp')"></i>
-                    @if (face != null) { <img class="fr-tale-face" src="@face" alt="" loading="eager" decoding="async" /> }
+                    @if (face != null) { <Likeness Look="face" Accent="@Palette.Player" Class="fr-tale-face" W="120" H="150" /> }
                     <span class="fr-tale-t"><span class="sc-name">@tale.Name</span><span class="fr-tale-line">@tale.Line</span><small>@(pro?.Name), @sco.AgeAtStart · @Counted.Word(tale.Chapters.Count) chapters over @Counted.Word(tale.Chapters[^1].Year) years</small></span>
                 </button>
             }
@@ -70,10 +70,10 @@
         <div class="scenario-list fr-plates">
             @foreach (var id in G.ScenarioIds)
             {
-                var sco = _scenarios[id]; var pro = sco.Characters.FirstOrDefault(c => c.Id == sco.ProtagonistId); var hard = Hardness(id); string? face = FaceOf(id);
+                var sco = _scenarios[id]; var pro = sco.Characters.FirstOrDefault(c => c.Id == sco.ProtagonistId); var hard = Hardness(id); var face = FaceOf(id);
                 <button class="scenario fr-plate @(!_custom && id == _scenario ? "selected" : "")" data-scenario="@id" title="@PlateTip(id, sco)" @onclick="() => Open(id)">
                     <span class="fr-plate-pic"><i class="fr-plate-bg"></i>
-                        @if (face != null) { <img src="@face" alt="" loading="eager" decoding="async" /> } else { <Icon Name="stone-bust" Tone="ivory" Size="44" /> }
+                        @if (face != null) { <Likeness Look="face" Accent="@Palette.Player" W="120" H="150" /> } else { <Icon Name="stone-bust" Tone="ivory" Size="44" /> }
                         <i class="fr-plate-band"></i>
                         @if (pro != null) { <span class="fr-age" data-start-age="@sco.AgeAtStart"><small>Age</small>@sco.AgeAtStart</span> }
                     </span>
@@ -372,7 +372,7 @@
     /* a start's protagonist by blood, from the start as written: the same rule the game reads once the world is made, so the face on
        the plate is the face in play */
     private readonly Dictionary<string, string> _ancestry = new();
-    private readonly Dictionary<string, string?> _faces = new();
+    private readonly Dictionary<string, Appearance?> _faces = new();
     private string AncestryOf(string id)
     {
         if (_ancestry.TryGetValue(id, out var a)) return a;
@@ -384,11 +384,11 @@
         }
         return _ancestry[id] = blood;
     }
-    private string? FaceOf(string id)
+    private Appearance? FaceOf(string id)
     {
         if (_faces.TryGetValue(id, out var u)) return u;
         var sc = _scenarios[id]; var p = sc.Characters.FirstOrDefault(c => c.Id == sc.ProtagonistId);
-        string? url = p == null || G.Portraits == null ? null : Portrait.PaintedUrl(G, p.Id, p.Sex, sc.AgeAtStart, null, AncestryOf(id));
+        var url = p == null || G.Portraits == null ? null : Portrait.AppearanceOf(G, p.Id, p.Sex, sc.AgeAtStart, null, AncestryOf(id), unborn: true, station: new Station(p.CareerTrack.Length > 0 ? p.CareerTrack : "none", p.CareerRank, true));
         if (G.Portraits != null) _faces[id] = url;
         return url;
     }

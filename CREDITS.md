@@ -21,12 +21,13 @@ Praetoria's code and writing are the project's own. The browser client uses thes
   `tools/art/look/stone.py`.
 - **Frames** (`src/Web/wwwroot/img/ui/`): the window, medium and small bronze frames are drawn for the game (SVG); the wax seal,
   the arms, the standard, the laurel sprays (halves of Lorc's laurels, CC BY 3.0), globes and pips are drawn in SVG and CSS.
-- **The portraits** (`src/Web/wwwroot/img/portraits/`): made by `tools/art/heads/` with Blender from
-  [MakeHuman](http://www.makehumancommunity.org/)'s head mesh, face targets, skins, eyes and brows (CC0). No image model.
-  **Hair**, dyed and fitted to each head, from the community's [asset packs](https://static.makehumancommunity.org/assets/assetpacks.html):
-  by **Elvaerwyn** (50s updo, hazel, reverse french braid bun, Ashley May, lady hippy, daisy, grump) and **culturalibre** (hair 14),
-  Creative Commons Attribution; by culturalibre (hair 05) and MRT (curled under bob), CC0; short01, short02, short04, braid01 and
-  ponytail01 are MakeHuman's own, CC0. Left out: culturalibre hair 02, whose own file says AGPL though its pack says CC0.
+- **The people** (`src/Web/wwwroot/img/people/`): their faces, hair, beards and clothes are made by `tools/art/heads/` with Blender from
+  [MakeHuman](http://www.makehumancommunity.org/)'s head mesh, face targets, skins, eyes and brows (CC0), and put together by the game. No image model.
+  **Hair**, dyed and fitted to the head, from the community's [asset packs](https://static.makehumancommunity.org/assets/assetpacks.html):
+  by **Elvaerwyn** (50s updo, hazel, reverse french braid bun, braid bun, braided rows, Ashley May, island princess, Keylth, that 80s babe, short side do,
+  Maxwell, grump), Creative Commons Attribution; by culturalibre (hair 05 and 06), MRT (four bobs) and one unnamed author (faydaen hair 1), CC0; short01, short02,
+  short04, braid01, ponytail01 and long01 are MakeHuman's own, CC0. Every licence was read in the style's own file. Left out: styles whose own file
+  says AGPL though their pack says CC0 (culturalibre hair 01 and 02 among them). The clothes, beards, cropped hair and jewels are made here.
   The player reads the names under Credits on the title (`CreditsBox.razor`).
 - **The event scenes, the title, the Office's rooms and the pictures of buildings** (`src/Web/wwwroot/img/scenes/`, `rooms/`, `works/`): built and lit in
   code by `tools/art/sets/` with Blender; the people in them are MakeHuman's body, skins, eyes and hair (CC0). No image model.

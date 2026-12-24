@@ -9,17 +9,28 @@ namespace Praetoria.Core.Creation;
 /// <summary>A face, by choice. -1 leaves a feature to the dice of the person's id (js/portrait.js).</summary>
 public sealed class FaceSpec
 {
+    // each is a place in one of the lists of Presentation.Looks (Tones, Hues, Hair(sex), Beards ...), or -1 for what is left to the dice
     public int Skin { get; set; } = -1;
     public int Hair { get; set; } = -1;
     public int Style { get; set; } = -1;
-    /// <summary>-1 by the dice, 0 clean-shaven, 1 bearded.</summary>
     public int Beard { get; set; } = -1;
+    public int Eyes { get; set; } = -1;
+    public int Brow { get; set; } = -1;
+    /// <summary>The set of the face: calm, stern, warm or proud.</summary>
+    public int Mood { get; set; } = -1;
+    public int Dress { get; set; } = -1;
+    public int Ears { get; set; } = -1;
     public bool Scar { get; set; }
     /// <summary>A painted face chosen from the portrait library (docs/ART_DIRECTION.md, "Portraits"): its place among the faces of the
     /// person's sex; -1 leaves it to the dice. Where the client ships painted portraits this is the choice that shows.</summary>
     public int Portrait { get; set; } = -1;
-    public bool IsDefault => Skin < 0 && Hair < 0 && Style < 0 && Beard < 0 && !Scar && Portrait < 0;
-    public string Encode() => $"skin={Skin},hair={Hair},style={Style},beard={Beard},scar={(Scar ? 1 : 0)}" + (Portrait >= 0 ? $",face={Portrait}" : "");
+    public bool IsDefault => Skin < 0 && Hair < 0 && Style < 0 && Beard < 0 && Eyes < 0 && Brow < 0 && Mood < 0 && Dress < 0 && Ears < 0 && !Scar && Portrait < 0;
+    public string Encode()
+    {
+        string s = $"skin={Skin},hair={Hair},style={Style},beard={Beard},scar={(Scar ? 1 : 0)}";
+        foreach (var (k, v) in new[] { ("face", Portrait), ("eyes", Eyes), ("brow", Brow), ("mood", Mood), ("dress", Dress), ("ears", Ears) }) if (v >= 0) s += $",{k}={v}";
+        return s;
+    }
 }
 public sealed class KinSpec
 {

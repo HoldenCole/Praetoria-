@@ -211,8 +211,8 @@ gone. Star Dynasties is a second: reviewers found its simple portraits made peop
 > [VISUAL_SYSTEM.md](VISUAL_SYSTEM.md) disagree, VISUAL_SYSTEM.md holds.
 
 > **The painted faces are gone (2026-12-22).** The owner did not like the AI-made faces, compared four looks and chose the modelled one ("Def
-> modeled"). The pictures are now made by `tools/art/heads/`, as "The modelled heads" below says. The names, sexes, ancestries and ages are
-> the ones the painted library had, so everything here about who wears which face holds; what is said of a painting's faults is history.
+> modeled"). The pictures are now made by `tools/art/heads/`, as "The modelled heads" below says. Since 2026-12-24
+> they are put together from parts ("People in parts" below); what is said here of the library's size, the workshop's choices and a painting's faults is history.
 
 - A person is one **identity** — a face, a colouring, a way of dressing — painted at **five ages** from the same
   seed: child, youth, adult, older, elder. The game gives each character an identity by a hash of their id, among
@@ -319,7 +319,35 @@ modelled too (`tools/art/sets/works.py`), and the old script is gone.
 - **Shown larger** in the build list, at 3 to 2, which is their own shape.
 - The Retreat, the Singing Hall and the Comet Watch have pictures of their own in place of the stand-ins of 2026-12-05.
 
+#### People in parts (2026-12-24)
+
+The owner set our people beside Star Dynasties', whose creator puts a person together from pieces, and asked for the same way of working in the game's own
+look: "Build the full creator". A person is no longer a picture. They are **a face, hair, brows, a beard, clothes and jewels, drawn apart and put together in the
+browser** (`js/people.js`) from what the rules say of them (`Looks` in Core).
+
+- **42 faces**, three of each sex for each of the seven ancestries (one fine-boned, one sharp, one full), each at five ages and in four bearings: calm, stern, warm
+  and proud (a child is calm or warm).
+- **One skull for each sex, and one for children.** A face differs only inside the oval of eyes, nose and mouth, so hair, a beard or a collar drawn once sits
+  right on every face at every age. That is what makes parts possible, and it is why the faces share an outline.
+- **Colour is laid on last.** Hair, brows, beards and cloth are drawn in code colours under white light, and dyed as they are put together: nine hair colours
+  and the grey that comes with age, eight skins, eight eyes, and **cloth in the colour of the house**.
+- **Clothes say what someone is** (`Looks.Clothes`): the Navy's uniform with a bar at the collar for each step of rank and armour from the rank of Admiral, the Courts'
+  robe, the Administration's coat and then its mantle, the cloak and chain of a head of house, the Steppe's furs. This ends the rule that rank and office are
+  not in the picture.
+- **Relatives share features.** A child has the eyes and the hair colour of a parent and a skin between the two. In the player's circle, two people with the same face never
+  wear the same hair.
+- **Greying** begins between forty and fifty-three, by the person, and is half done twenty years on. Some old men's hair thins.
+- **What is chosen stays chosen** at every age it can: the look is one line of text written down with the saga, and a line from before the parts still reads.
+- **Drawn closer and brighter** than the whole pictures were.
+- An infant is still the drawn bundle.
+
+What the parts gave up: a face's own hairline and jaw. What came of it: 42 faces and some forty ways to wear hair where there were 79 pictures of people, and a creator that
+changes one thing at a time (`FacePage.razor`), where every choice is a picture of your own person with that one thing changed.
+
 #### Who wears which face (2026-11-28)
+
+*Since "People in parts" a pool is three faces, not six, so a family of seven does share: the rules below decide who shares, and `Looks.Settle` gives those who do
+different hair.*
 
 Review item 10 (docs/STEAM_REVIEW.md): with six faces for each ancestry and sex, the dice gave a first advisor or a
 rival the player's own face (in The Old Lion they gave it to Corvin, the son and heir), and a family of seven could show

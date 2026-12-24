@@ -22,11 +22,13 @@ const { chromium } = require('playwright');
 const want = process.argv[2] || 'Keel', starts = [process.argv[3] || 'The Old Lion', process.argv[4] || 'The Fallen House'], years = parseInt(process.argv[5] || '0', 10);
 const out = process.env.PRAETORIA_SHOTS || '/tmp/praetoria-shots', scale = parseFloat(process.env.PRAETORIA_SCALE || '2');
 const slug = s => s.toLowerCase().replace(/^the /, '').replace(/[^a-z]+/g, '-');
-const face = src => (src || '').includes('img/portraits/') ? src.replace(/^.*\//, '').replace(/_[a-z]+\.webp.*$/, '') : '';
+const face = src => (src || '').includes('img/people/') ? src.replace(/^.*\//, '').replace(/_[a-z]+\.webp.*$/, '') : '';
 (async () => {
   require('fs').mkdirSync(out, { recursive: true });
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] });
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: scale }); page.setDefaultTimeout(180000);
+  // a person is a canvas put together from parts (js/people.js): what it says of itself, as a picture's name, or data:image for the stand-in
+  await page.addInitScript(() => { window.srcOf = c => { let s = {}; try { s = JSON.parse(c?.dataset?.person || '{}'); } catch { } return !c ? '' : s.face ? `img/people/${s.face}_${s.band}.webp` : 'data:image'; }; });
   const errors = []; page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); }); page.on('pageerror', e => errors.push('PAGEERROR ' + e.message.slice(0, 200)));
   const fails = []; const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) fails.push(what); };
   const wait = ms => page.waitForTimeout(ms);
@@ -35,7 +37,8 @@ const face = src => (src || '').includes('img/portraits/') ? src.replace(/^.*\//
   // the map is held still while the picture is taken (its frame stays on the screen), then let go
   const still = on => page.evaluate(on => { for (const g of (window.praetoriaSpace?.galaxies?.values() || [])) { if (on) g.disposed = true; else if (g.disposed) { g.disposed = false; requestAnimationFrame(g.loop); } } }, on).catch(() => {});
   const shot = async name => {
-    await page.evaluate(() => window.praetoriaBust && praetoriaBust.paint()); await wait(500); await still(true); await wait(400);
+    await page.waitForFunction(() => !window.praetoriaPeople || praetoriaPeople.waiting() === 0, null, { timeout: 60000 }).catch(() => {});
+    await page.evaluate(() => window.praetoriaPeople && praetoriaPeople.scan()); await wait(500); await still(true); await wait(400);
     try {
       for (let attempt = 1; attempt <= 3; attempt++) {
         try { await page.screenshot({ path: `${out}/${name}.png`, timeout: 120000 }); console.log('     saved ' + name + '.png' + (attempt > 1 ? ` (taken ${attempt} times)` : '')); return; }
@@ -61,23 +64,23 @@ const face = src => (src || '').includes('img/portraits/') ? src.replace(/^.*\//
   const names = await page.evaluate(() => [...document.querySelectorAll('.workshop .chips .chip')].map(e => e.innerText.trim()));
   check(names.includes(want), 'an ancestry called ' + want + ' is offered (' + names.slice(0, 8).join(', ') + ')');
   // before an ancestry is chosen the picker offers every face of the sex, each ancestry's under its name (choosing a face chooses its ancestry)
-  const before = await page.evaluate(() => document.querySelectorAll('.face-pick .face-img img').length);
-  check(before >= 30, 'before an ancestry is chosen, the picker offers every face (' + before + ')');
+  const before = await page.evaluate(() => document.querySelectorAll('.fp-grid .face[data-ancestry]').length);
+  check(before >= 15, 'before an ancestry is chosen, the picker offers every face (' + before + ')');
   await click('.workshop .chips .chip', want); await wait(500);
-  const faces = await page.evaluate(() => document.querySelectorAll('.face-pick .face').length); check(faces >= 2, 'two faces or more to choose from for ' + want + ' (' + faces + ')');
-  await page.evaluate(() => { const f = document.querySelectorAll('.face-pick .face'); if (f.length) f[Math.min(1, f.length - 1)].click(); }); await wait(600);
-  const life = await page.evaluate(() => [...document.querySelectorAll('.face-life img')].map(e => e.getAttribute('src')));
+  const faces = await page.evaluate(() => document.querySelectorAll('.fp-grid .face[data-ancestry]').length); check(faces >= 2, 'two faces or more to choose from for ' + want + ' (' + faces + ')');
+  await page.evaluate(() => { const f = [...document.querySelectorAll('.fp-grid .face[data-ancestry]')].filter(e => e.innerText.trim() === document.querySelector('.fr-picks .chip.on')?.innerText.trim()); if (f.length) f[Math.min(1, f.length - 1)].click(); }); await wait(600);
+  const life = await page.evaluate(() => [...document.querySelectorAll('.fp-age canvas')].map(srcOf));
   check(life.length >= 4, 'the chosen face is shown across a life (' + life.length + ' ages)');
   check(new Set(life.map(face)).size === 1, 'the ages across a life are of one face');
   const chosen = face(life.find(s => /_adult\./.test(s)) || life[0]);
-  check(await page.evaluate(c => { const im = document.querySelector('.workshop .portrait img'); return !!im && (im.getAttribute('src') || '').includes('/' + c + '_'); }, chosen), 'the preview wears the chosen face (' + chosen + ')');
+  check(await page.evaluate(c => { return srcOf(document.querySelector('.workshop .portrait canvas')).includes('/' + c + '_'); }, chosen), 'the preview wears the chosen face (' + chosen + ')');
   await shot('faces-workshop');
   // the family beside the face being chosen: brothers, sisters and children, none of them wearing it
   await click('.ws-modes .chip', 'No limit'); await click('.workshop .ui-tab', 'The family'); await wait(500);
   for (let i = 0; i < 6; i++) { await click('.workshop .fr-add button', 'Add a brother or sister'); await wait(150); }
   for (let i = 0; i < 4; i++) { await click('.workshop .fr-add button', 'Add a child'); await wait(150); }
-  await wait(500); await page.evaluate(() => window.praetoriaBust && praetoriaBust.paint());
-  const kin = await page.evaluate(() => [...document.querySelectorAll('.ws-kin-card:not(.dead) .portrait img')].map(e => e.getAttribute('src') || ''));
+  await wait(500); await page.evaluate(() => window.praetoriaPeople && praetoriaPeople.scan());
+  const kin = await page.evaluate(() => [...document.querySelectorAll('.ws-kin-card:not(.dead) .portrait canvas')].map(srcOf));
   const wearing = kin.map(face).filter(f => f === chosen).length;
   check(kin.length >= 8 && wearing === 0, `none of the ${kin.length} relatives in the creator wears the face being chosen, ${chosen} (${wearing} do)`);
   await page.evaluate(() => document.querySelector('[data-kin-detail="sibling"]')?.scrollIntoView({ block: 'start' })); await wait(400);   // the brothers and sisters, grown, in view
@@ -87,10 +90,10 @@ const face = src => (src || '').includes('img/portraits/') ? src.replace(/^.*\//
   // who the player is: the plate in the top bar; a plate of anyone else showing that face is a failure, unless they are dead
   const audit = async (where, label) => {
     const r = await page.evaluate(() => {
-      const me = document.querySelector('.tb-ruler .portrait'); const pid = me && me.dataset.who; const mine = (me && me.querySelector('img') || {}).src || '';
+      const me = document.querySelector('.tb-ruler .portrait'); const pid = me && me.dataset.who; const mine = me ? srcOf(me.querySelector('canvas')) : '';
       const own = el => pid ? el.dataset.who === pid : !!el.closest('.tb-ruler, .tn.me, [data-you-portrait], .profile');
       const plates = [...document.querySelectorAll('.screen.window .portrait, .docked-win .portrait')].filter(e => !e.classList.contains('pf-empty'));
-      return { pid, mine, plates: plates.map(e => ({ who: e.dataset.who || '', own: own(e), dead: e.classList.contains('dead'), src: (e.querySelector('img') || {}).src || '', name: e.getAttribute('title') || (e.querySelector('img') || {}).alt || '' })) };
+      return { pid, mine, plates: plates.map(e => ({ who: e.dataset.who || '', own: own(e), dead: e.classList.contains('dead'), src: srcOf(e.querySelector('canvas')), name: e.getAttribute('title') || e.querySelector('canvas')?.getAttribute('aria-label') || '' })) };
     });
     const mine = face(r.mine), living = r.plates.filter(p => !p.dead && !p.own && face(p.src));
     const others = living.filter(p => face(p.src) === mine);
@@ -128,9 +131,9 @@ const face = src => (src || '').includes('img/portraits/') ? src.replace(/^.*\//
   }
 
   // ---- 3. the parts sheet: an infant has the drawn stand-in
-  await title('?parts'); await page.waitForSelector('.pfs', { timeout: 120000 }); await wait(1200); await page.evaluate(() => window.praetoriaBust && praetoriaBust.paint()); await wait(500);
-  const babe = await page.evaluate(() => { const p = [...document.querySelectorAll('.pfs .portrait')].find(e => /Livia/.test(e.getAttribute('title') || '')); const im = p && p.querySelector('img'); return p ? (im && im.getAttribute('src') || '') : null; });
-  if (babe === null) console.log('     the parts sheet has no infant (an older build)'); else check(babe.startsWith('data:image') && !babe.includes('img/portraits/'), 'an infant on the parts sheet has the drawn stand-in, not a painted face');
+  await title('?parts'); await page.waitForSelector('.pfs', { timeout: 120000 }); await wait(1200); await page.evaluate(() => window.praetoriaPeople && praetoriaPeople.scan()); await wait(500);
+  const babe = await page.evaluate(() => { const p = [...document.querySelectorAll('.pfs .portrait')].find(e => /Livia/.test(e.getAttribute('title') || '')); return p ? srcOf(p.querySelector('canvas')) : null; });
+  if (babe === null) console.log('     the parts sheet has no infant (an older build)'); else check(babe.startsWith('data:image') && !babe.includes('img/people/'), 'an infant on the parts sheet has the drawn stand-in, not a painted face');
   const sheet = await page.$('.pfs'); if (sheet) { await sheet.screenshot({ path: `${out}/faces-parts.png` }); console.log('     saved faces-parts.png'); }
 
   // ---- 4. an infant on the real screen
@@ -147,7 +150,7 @@ const face = src => (src || '').includes('img/portraits/') ? src.replace(/^.*\//
         const f = await page.evaluate(() => ({ succ: !!document.querySelector('.epilogue.succession'), card: (document.querySelector('.mo-veil[data-moment]') || {}).dataset?.moment || '', brief: !!document.querySelector('[data-year-brief]') }));
         if (f.card === 'birth' && !birth) {
           birth = true; await page.waitForFunction(() => [...document.querySelectorAll('.mo-stage')].every(e => e.getAnimations().every(a => a.playState !== 'running')), null, { timeout: 15000 }).catch(() => {});
-          const lead = await page.evaluate(() => { const im = document.querySelector('.mo-who.lead .portrait img'); return im ? im.getAttribute('src') || '' : ''; });
+          const lead = await page.evaluate(() => { return srcOf(document.querySelector('.mo-who.lead .portrait canvas')); });
           check(lead.startsWith('data:image'), `year ${await turn()}: the newborn on the birth card has the drawn stand-in, not a child's face`);
           await shot('faces-infant-birth');
         }
@@ -156,7 +159,7 @@ const face = src => (src || '').includes('img/portraits/') ? src.replace(/^.*\//
         break;
       }
       await closeAll(); await open('dynasty', 'tree');
-      const babes = await page.evaluate(() => [...document.querySelectorAll('.tn:not(.dead)')].filter(t => { const sub = (t.querySelector('.sub') || {}).innerText || ''; return /^[0-2]\b/.test(sub.trim()); }).map(t => (t.querySelector('.portrait img') || {}).getAttribute?.('src') || ''));
+      const babes = await page.evaluate(() => [...document.querySelectorAll('.tn:not(.dead)')].filter(t => { const sub = (t.querySelector('.sub') || {}).innerText || ''; return /^[0-2]\b/.test(sub.trim()); }).map(t => srcOf(t.querySelector('.portrait canvas'))));
       if (babes.length) {
         found = true; check(babes.every(s => s.startsWith('data:image')), `year ${await turn()}: ${babes.length} infant${babes.length > 1 ? 's' : ''} on the family tree, each drawn swaddled, not painted as an older child`);
         await shot('faces-infant-tree');

@@ -43,7 +43,7 @@ def paintskin(m,o,s,age,grey):
         k=np.clip(k,0,1); a=C[:,3]; t=a+k*(1-a); C[:,:3]=np.where(t[:,None]>0,(C[:,:3]*(a*(1-k))[:,None]+np.array(col)*k[:,None])/np.maximum(t,1e-6)[:,None],C[:,:3]); C[:,3]=t
     # the hair's own shade on the scalp, so no parting shows as a bald notch
     a,y=m.uvw(W); front=np.interp(np.degrees(a),[0,60,92,180],[.0,.0,.03,.0]); k=np.clip((y-line(a,0 if fem or age<45 else .5*s['bald'])-front+.02)/.12,0,1)*(W[:,2]>m.mouth[2]-1.0); skin_=(.10,.05,.03) if af else (.42,.27,.19)
-    h=np.array(s['hue'])*(1-grey)+np.array((.42,.39,.35))*grey; lay(k*(.88 if s.get('cover',1) else .4),h*.8+np.array(skin_)*.12)
+    h=np.array(s['hue'])*(1-grey)+np.array((.42,.39,.35))*grey; lay(k*(.88 if s.get('cover',1)==1 else .4 if s.get('cover',1)==0 else 0),h*.8+np.array(skin_)*.12)
     # cheeks: warm under the bone
     for sx in(-1,1):
         c=np.array([sx*.60,m.mouth[1]+.42,(m.mouth[2]+m.eye[2])/2+.10]); d=np.linalg.norm((W-c)*[1,.7,1.25],axis=1); lay((.08 if af else .16 if dark else .24 if fem else .15)*np.exp(-(d/.34)**2)*(1 if age<60 else .7),(.36,.09,.06) if af else (.66,.22,.17) if dark else (.86,.33,.27))
@@ -177,7 +177,7 @@ def person(out,name,man,band,size=760,samples=24):
     sc=bpy.context.scene; sc.render.film_transparent=True; sc.cycles.max_bounces=4; sc.render.threads_mode='FIXED'; sc.render.threads=1; sc.cycles.use_adaptive_sampling=True; sc.cycles.adaptive_threshold=.03; sc.render.image_settings.color_mode='RGBA'
     sc.view_settings.exposure={'african':.60}.get(s['a']['skin'],.10 if s['a']['tint'][0]<.75 else 0); shot(f'{out}/{name}_{band}.png')
 if __name__=='__main__':
-    out,part,parts,only=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4:]; os.makedirs(out,exist_ok=True); F=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../src/Web/wwwroot/img/portraits/manifest.json')))['faces']
+    out,part,parts,only=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4:]; os.makedirs(out,exist_ok=True); F=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'cast.json')))['faces']
     J=[(n,b) for b in('adult','elder','older','youth','child') for n in F if b in F[n]['ages'] if not only or f'{n}_{b}' in only]
     for i,(n,b) in enumerate(J):
         if i%parts!=part or os.path.exists(f'{out}/{n}_{b}.png'): continue

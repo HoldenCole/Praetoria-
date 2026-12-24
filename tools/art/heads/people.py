@@ -101,7 +101,7 @@ def person(out,name,man,band,size=760,samples=8):
     sc.view_settings.exposure={'african':.75}.get(s['a']['skin'],.10 if s['a']['tint'][0]<.75 else .05)-(.12 if AGE[band]>60 and s['a']['skin']!='african' else 0)   # a painter opens the light for a dark face
     shot(f'{out}/{name}_{band}.png')
 if __name__=='__main__':
-    out,part,parts,only=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4:]; os.makedirs(out,exist_ok=True); F=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../src/Web/wwwroot/img/portraits/manifest.json')))['faces']
+    out,part,parts,only=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4:]; os.makedirs(out,exist_ok=True); F=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'cast.json')))['faces']
     J=[(n,b) for b in('adult','elder','older','youth','child') for n in F if b in F[n]['ages'] if not only or f'{n}_{b}' in only]
     for i,(n,b) in enumerate(J):
         if i%parts!=part or os.path.exists(f'{out}/{n}_{b}.png'): continue

@@ -5,7 +5,7 @@ using Praetoria.Core.Systems;
 
 namespace Praetoria.Core.Presentation;
 
-/// <summary>The faces (docs/ART_DIRECTION.md, "Portraits"; src/Web/wwwroot/img/portraits/manifest.json, the pictures made by tools/art/heads).
+/// <summary>The faces (docs/ART_DIRECTION.md, "Portraits"; src/Web/wwwroot/img/people/people.json, the pictures made by tools/art/heads).
 /// A face is one identity painted at up to five ages; each is of one sex and one ancestry, and the faces of a sex and an ancestry are a pool.
 /// A face may lack an age (none of those shipped does): that age is lent by another of its pool. Read only: who wears which face is <see cref="FaceCast"/>.</summary>
 public sealed class FaceBook
@@ -17,7 +17,7 @@ public sealed class FaceBook
     public sealed record Face(string Name, string Sex, string Ancestry, IReadOnlySet<string> Ages)
     {
         public bool Has(string band) => Ages.Contains(band);
-        public string Url(string band) => $"img/portraits/{Name}_{band}.webp";
+        public string Url(string band) => $"img/people/{Name}_{band}.webp";
     }
 
     private readonly Dictionary<string, List<Face>> _pools = new(StringComparer.Ordinal);   // "male|northern" ...
@@ -98,7 +98,7 @@ public static class FaceCast
         if (look != null) foreach (var part in look.Split(',')) if (part.StartsWith("face=", StringComparison.Ordinal) && int.TryParse(part[5..], out int f) && f >= 0) return f;
         return -1;
     }
-    /// <summary>The face a picture shows, by its name: "img/portraits/fme01_adult.webp" is fme01. A name is returned as it is.</summary>
+    /// <summary>The face a picture shows, by its name: "img/people/fme1_adult.webp" is fme1. A name is returned as it is.</summary>
     public static string NameOf(string? picture)
     {
         if (string.IsNullOrEmpty(picture)) return "";
@@ -282,7 +282,7 @@ public static class FaceCast
             }
         }
         if (first) { w.Cosmetics[SettledKey] = "1"; wrote++; }
-        return wrote;
+        return wrote + Looks.Settle(w, cat, book);   // those who share a face wear their hair another way
     }
     /// <summary>Marks a saga whose faces have been settled once: after it, only infants, the commons sworn to the court and whoever wore the
     /// face that became the player's are given a face afresh.</summary>

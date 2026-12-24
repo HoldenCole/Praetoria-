@@ -1,0 +1,105 @@
+@inject GameClient G
+@* The creator's page of the face (docs/ART_DIRECTION.md, "People in parts"): the person large at the left, as the game will show them, with
+   the five ages they will wear under them; at the right every part of them as pictures of themselves with that one thing changed, so a
+   choice is seen before it is made. What is not chosen is left to the dice, and the one the dice give is ringed faintly. *@
+@if (Now is { } now)
+{
+    var face = C.Face; bool her = C.Sex == "female"; bool young = Age < FaceCast.ManGrown;
+    <div class="fp">
+        <div class="fp-left">
+            <div class="fp-big" style="--ring:@C.Accent"><Likeness @key='"big"' Look="@(At(_age) ?? now)" Accent="@C.Accent" W="340" H="425" Label="@($"{C.Name}, as the game will show them")" /></div>
+            <div class="fp-ages" role="group" aria-label="Across a life">
+                @foreach (var band in FaceBook.Bands) { var b = band; if (At(FaceCast.AgeOf(b)) is not { } then) continue; bool on = _age is { } a ? FaceCast.Band(a, C.Sex) == b : now.Band == b;
+                    <button type="button" class="fp-age @(on ? "on" : "")" aria-pressed="@(on ? "true" : "false")" title="@(now.Band == b ? "As you start" : "See yourself " + When(b))" @onclick="() => _age = now.Band == b ? null : FaceCast.AgeOf(b)"><Likeness Look="then" Accent="@C.Accent" Close="true" W="62" H="62" /><span>@When(b)</span></button> }
+            </div>
+            <div class="fp-acts">
+                <button type="button" class="chip" @onclick="RollAll"><Icon Name="rolling-dices" Tone="ivory" Size="18" />Someone new</button>
+                <button type="button" class="chip" @onclick="RollHair">New hair only</button>
+                <button type="button" class="chip" disabled="@(_past.Count == 0)" @onclick="Back">Undo</button>
+                <button type="button" class="chip" disabled="@(face.IsDefault && C.Ancestry.Length == 0)" title="Leave every part of the face to the dice" @onclick="() => Do(() => { C.Face = new FaceSpec(); C.Ancestry = string.Empty; })">Clear</button>
+            </div>
+        </div>
+        <div class="fp-right">
+            <Section Title="The ancestry of your house" Info="The old houses are known by the ship their forebears came into the Reach on, eleven hundred years ago. Your kin by blood share it. Whoever marries in keeps their own, and a child takes after one parent.">
+                <div class="chips fr-picks">
+                    <button type="button" class="chip @(C.Ancestry.Length == 0 ? "on" : "")" @onclick="() => Do(() => { C.Ancestry = string.Empty; C.Face.Portrait = -1; })">As the dice fall</button>
+                    @foreach (var a in G.Content!.Ancestries.OfTheReach) { var id = a.Id; <button type="button" class="chip @(C.Ancestry == id ? "on" : "")" title="@a.Note" @onclick="() => Do(() => { C.Ancestry = id; C.Face.Portrait = -1; })">@a.Name</button> }
+                </div>
+            </Section>
+            <Section Title="Your face" Info="Every face for your sex, by the ancestry of the house. Each grows old with you. A face from another ancestry makes it your house's.">
+                <Right>@Dice(face.Portrait < 0, () => { face.Portrait = -1; })</Right>
+                <ChildContent>
+                <div class="fp-grid">
+                    @foreach (var (anc, i, f) in Faces()) { var (aid, k) = (anc.Id, i); bool mine = f == now.Face;
+                        <button type="button" class="face @Mark(mine, face.Portrait >= 0)" data-ancestry="@aid" title="@($"{anc.Name}, face {k + 1}\n{anc.Note}")" @onclick="() => Do(() => { C.Ancestry = aid; C.Face.Portrait = k; })"><span class="face-img"><Likeness Look="@(now with { Face = f, Mood = "calm", Scar = false })" Accent="@C.Accent" Close="true" /></span><span class="face-nm">@anc.Name</span></button> }
+                </div>
+                </ChildContent>
+            </Section>
+            <div class="fp-two">
+                @Swatches("Skin", Looks.Tones, SkinInk, now.Tone, face.Skin, v => face.Skin = v)
+                @Swatches("Eyes", Looks.Eyes, EyeInk, At(Looks.Eyes, now.Eyes), face.Eyes, v => face.Eyes = v)
+                @Swatches("Hair colour", Looks.Hues, HairInk, At(Looks.Hues, now.Hue), face.Hair, v => face.Hair = v)
+            </div>
+            @if (now.Band != "child") { @Pictures("Hair", Looks.Hair(C.Sex), At(Looks.Hair(C.Sex), now.Hair), face.Style, v => face.Style = v, x => now with { Hair = x }) }
+            @if (!her && !young) { @Pictures("Beard", Looks.Beards, At(Looks.Beards, now.Beard), face.Beard, v => face.Beard = v, x => now with { Beard = x }) }
+            @Pictures("Bearing", Looks.Moods, At(Looks.Moods, now.Mood), face.Mood, v => face.Mood = v, x => now with { Mood = x }, "How your face is set when nobody has given you cause to change it.")
+            @Pictures("Brows", Looks.Brows, now.Brow - 1, face.Brow, v => face.Brow = v, x => now with { Brow = int.Parse(x) })
+            @if (now.Dress is not ("uniform" or "armour")) { @Pictures("Clothes", Looks.Dresses, At(Looks.Dresses, now.Dress), face.Dress, v => face.Dress = v, x => now with { Dress = x, Rank = 0 }, "Always in your house's colour. Left alone, you dress for your office: a head of house wears its chain, the Courts a robe, the Administration a coat with its rank at the collar.", false) }
+            else { <Section Title="Clothes"><p class="fr-note hint">The Navy wears its uniform, in your house's colour, with your rank at the collar.</p></Section> }
+            @if (her && now.Band != "child") { @Pictures("At the ears", Looks.Ears, At(Looks.Ears, now.Ears), face.Ears, v => face.Ears = v, x => now with { Ears = x, Hair = now.Hair is "tied" or "updo" or "knot" or "rows" or "crop" or "shaved" or "bald" ? now.Hair : "updo" }) }
+            <Section Title="An old scar">
+                <div class="chips fr-picks"><button type="button" class="chip @(face.Scar ? "" : "on")" @onclick="() => Do(() => face.Scar = false)">None</button><button type="button" class="chip @(face.Scar ? "on" : "")" @onclick="() => Do(() => face.Scar = true)">From brow to cheek</button></div>
+            </Section>
+        </div>
+    </div>
+}
+@code {
+    [Parameter, EditorRequired] public CustomCharacter C { get; set; } = null!;
+    /// <summary>The age they start at, and the ancestry the house will have if none is chosen.</summary>
+    [Parameter] public int Age { get; set; } = 30;
+    [Parameter] public string Blood { get; set; } = "";
+    [Parameter] public Station? Station { get; set; }
+    [Parameter] public EventCallback Changed { get; set; }
+    private int? _age;   // the age being looked at, when it is not the one they start at
+    private readonly Stack<string> _past = new(); private int _roll;
+    protected override void OnParametersSet() { if (_age is { } a && FaceCast.Band(a, C.Sex) == FaceCast.Band(Age, C.Sex)) _age = null; }
+    private Appearance? Now => At(Age);
+    private Appearance? At(int? age) => age is not { } a ? null : Portrait.AppearanceOf(G, CharacterWorkshop.SelfId, C.Sex, a, C.Face.Encode(), Blood, unborn: true, station: a < FaceCast.ChildUntil || a == 16 && Age > 17 ? null : Station);
+    private static int At(IReadOnlyList<Looks.Choice> list, string key) { for (int i = 0; i < list.Count; i++) if (list[i].Key == key) return i; return -1; }
+    private static string When(string band) => band switch { "child" => "a child", "youth" => "in youth", "adult" => "grown", "older" => "in middle age", _ => "in old age" };
+    private static string Mark(bool now, bool chosen) => now ? chosen ? "on" : "by-dice" : "";
+    private IEnumerable<(AncestryDef anc, int i, string face)> Faces() => G.Content!.Ancestries.OfTheReach.SelectMany(a => G.Portraits!.Book.Painted(C.Sex, a.Id).Select((f, i) => (a, i, f.Name)));
+    private async Task Do(Action change) { Keep(); change(); await Changed.InvokeAsync(); }
+    private void Keep() { _past.Push(System.Text.Json.JsonSerializer.Serialize((C.Ancestry, C.Face), Whole)); }
+    private static readonly System.Text.Json.JsonSerializerOptions Whole = new() { IncludeFields = true };
+    private async Task Back() { if (_past.Count == 0) return; (C.Ancestry, C.Face) = System.Text.Json.JsonSerializer.Deserialize<(string, FaceSpec)>(_past.Pop(), Whole); await Changed.InvokeAsync(); }
+    private int Roll(string what, int of) => (int)(FaceCast.Hash($"{what}|{_roll}|{C.Name}") % (uint)of);
+    /// <summary>A whole new person: a people and a face, and a way of wearing the hair and a colouring that suit them.</summary>
+    private Task RollAll() => Do(() =>
+    {
+        _roll++; var faces = Faces().ToList(); var (anc, i, _) = faces[Roll("face", faces.Count)]; C.Ancestry = anc.Id; string id = $"roll{_roll}{C.Name}";
+        var like = Looks.Of(null, null, G.Portraits!.Book, id, C.Sex, Age, anc.Id, $"face={i}")!;
+        C.Face = new FaceSpec { Portrait = i, Skin = like.Tone, Eyes = At(Looks.Eyes, like.Eyes), Hair = At(Looks.Hues, like.Hue), Style = At(Looks.Hair(C.Sex), like.Hair), Beard = At(Looks.Beards, like.Beard), Brow = like.Brow - 1, Mood = At(Looks.Moods, like.Mood), Ears = At(Looks.Ears, like.Ears), Scar = C.Face.Scar };
+    });
+    private Task RollHair() => Do(() => { _roll++; var ways = Looks.Ways(C.Sex, Blood, Age).Distinct().Where(x => x != Now?.Hair).ToList(); if (ways.Count > 0) C.Face.Style = At(Looks.Hair(C.Sex), ways[Roll("hair", ways.Count)]); });
+
+    private RenderFragment Dice(bool on, Action clear) => __builder =>
+    {
+        @if (on) { <span class="fp-dice">left to the dice</span> } else { <button type="button" class="fp-dice" @onclick="() => Do(clear)">Leave it to the dice</button> }
+    };
+    private RenderFragment Swatches(string title, Looks.Choice[] list, string[] ink, int now, int chosen, Action<int> set) => __builder =>
+    {
+        <Section Title="@title"><Right><span class="fp-nm">@(now >= 0 && now < list.Length ? list[now].Name : "")</span>@Dice(chosen < 0, () => set(-1))</Right>
+            <ChildContent><div class="fp-dots" role="group" aria-label="@title">@for (int i = 0; i < list.Length; i++) { int k = i; <button type="button" class="@Mark(k == now, chosen >= 0)" style="background:@ink[k]" title="@list[k].Name" aria-label="@list[k].Name" aria-pressed="@(k == now ? "true" : "false")" @onclick="() => Do(() => set(k))"></button> }</div></ChildContent>
+        </Section>
+    };
+    private RenderFragment Pictures(string title, IReadOnlyList<Looks.Choice> list, int now, int chosen, Action<int> set, Func<string, Appearance> with, string info = "", bool close = true) => __builder =>
+    {
+        <Section Title="@title" Info="@info"><Right>@Dice(chosen < 0, () => set(-1))</Right>
+            <ChildContent><div class="fp-grid">@for (int i = 0; i < list.Count; i++) { int k = i; <button type="button" class="face @Mark(k == now, chosen >= 0)" data-part="@list[k].Key" title="@list[k].Name" aria-pressed="@(k == now ? "true" : "false")" @onclick="() => Do(() => set(k))"><span class="face-img"><Likeness Look="with(list[k].Key)" Accent="@C.Accent" Close="close" /></span><span class="face-nm">@list[k].Name</span></button> }</div></ChildContent>
+        </Section>
+    };
+    private static readonly string[] SkinInk = { "#f3dcc9", "#ebcdb2", "#dcb491", "#c4946c", "#a87650", "#86583a", "#643f29", "#43291b" };
+    private static readonly string[] EyeInk = { "#5a3216", "#33200f", "#b0701c", "#8a6a2c", "#4f7f45", "#3f78a8", "#8d9a9c", "#9cc4dc" };
+    private static readonly string[] HairInk = { "#17120f", "#34241a", "#5a3c26", "#74412a", "#a8562c", "#b88c5c", "#dcbc8c", "#8c8a86", "#dcd8d2" };
+}

@@ -226,7 +226,7 @@ public sealed class GameClient
                 LoadedFiles++;
                 Notify();
             }
-            try { Portraits = PortraitLibrary.Parse(await _http.GetStringAsync("img/portraits/manifest.json")); } catch { Portraits = null; }   // none painted: portraits are drawn
+            try { Portraits = PortraitLibrary.Parse(await _http.GetStringAsync("img/people/people.json")); } catch { Portraits = null; }   // none painted: portraits are drawn
             try { using var wd = System.Text.Json.JsonDocument.Parse(await _http.GetStringAsync("img/works/manifest.json")); WorkArt = wd.RootElement.GetProperty("works").EnumerateArray().Select(x => x.GetString() ?? "").ToHashSet(); } catch { WorkArt = new(); }
             Content = ContentLoader.LoadFromDirectory(ContentRoot);
             ScenarioIds = Directory.EnumerateFiles(Path.Combine(ContentRoot, "scenarios"), "*.json")

@@ -24,7 +24,7 @@ def wig(n,hv,col,grey,sub=1):
     else: b.inputs['Base Color'].default_value=(*c,1)
     b.inputs['Roughness'].default_value=.42; b.inputs['Anisotropic'].default_value=.6; b.inputs['Specular IOR Level'].default_value=.45; b.inputs['Sheen Weight'].default_value=.15; return mesh('wig',x,Fa,uv,Fu,M,sub if len(Fa)<30000 else 0)
 
-FACES=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../src/Web/wwwroot/img/portraits/manifest.json')))['faces']
+FACES=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'cast.json')))['faces']
 HERS=['elvs_50s_updo','elvs_hazel_hair','elvs_reverse_french_braid_bun','elvs_ashley_may_hair','toigo_curled_under_bob','braid01','elvs_lady_hippy_hair','ponytail01','elvs_daisy_hair']
 HERS_OLD=['elvs_50s_updo','elvs_reverse_french_braid_bun','braid01','ponytail01']
 HIS=['culturalibre_hair_05','short04','culturalibre_hair_14','short01','short02','elvs_grump_hair']   # not culturalibre_hair_02: its own file says AGPL
