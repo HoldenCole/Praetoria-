@@ -19,6 +19,8 @@ public static class Replies
     /// <summary>From this much either way an answer is felt; from <see cref="Deep"/> it is felt deeply.</summary>
     public const int Felt = 3, Deep = 12;
     /// <summary>The key a said line is kept under: the reports' own bookkeeping, so it is no change the answer made (Changes.MarksOf).</summary>
+    /// <summary>A written reply's "by" for one the report does not know by name, in a report that has others who are.</summary>
+    public const string Nobody = "none";
     private const string SaidKey = "evt:reply:";
 
     /// <summary>The reply to an answer just given, or null. Marks a line of the common pool as said.</summary>
@@ -30,7 +32,7 @@ public static class Replies
             if (fired.Binding.TryGet(e.To, out var to) && to == me.Id && fired.Binding.TryGet(e.From, out var from)) moved[from] = moved.GetValueOrDefault(from) + e.Delta;
         if (content.Text(fired.Def.Id)?.ReplyOf(choiceId, fired.Version) is { } own)
         {
-            string role = own.By.Length > 0 ? own.By : fired.Def.Roles.Select(r => r.Name).FirstOrDefault() ?? "";
+            string role = own.By == Nobody ? "" : own.By.Length > 0 ? own.By : fired.Def.Roles.Select(r => r.Name).FirstOrDefault() ?? "";
             // nobody in the report by name: a foreman, a clerk, a child on a ladder. The words are told, with no face beside them
             if (role.Length == 0) return new Reply("", "calm", TextRenderer.Substitute(own.Says, new EvalContext(w, fired.Binding, null!, content)));
             if (!fired.Binding.TryGet(role, out var by) || w.Char(by) is not { Alive: true } who) return null;

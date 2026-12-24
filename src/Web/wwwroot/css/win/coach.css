@@ -83,7 +83,7 @@
    aside until the panel is closed) and keeps above the console and End Year (--ob-max, js/shell.js); its words scroll inside it and its
    orders stay in view, so the Send plate is never under End Year or off the foot of the screen */
 :root.coach-squeeze .gs-shell.game .outliner { visibility: hidden; }
-:root.coach-squeeze .gs-shell.game .galaxy .order-bar { left: calc(var(--free-l) + 1.2rem); transform: none; width: calc(100vw - var(--free-l) - var(--edge) - 2rem);
+:root.coach-squeeze .gs-shell.game .galaxy .order-bar { left: calc(var(--free-l) + 1.2rem); transform: none; width: min(46rem, calc(100vw - var(--free-l) - var(--edge) - 2rem));
   max-height: var(--ob-max, none); grid-template-rows: minmax(0, 1fr) auto; }
 :root.coach-squeeze .gs-shell.game .galaxy .order-bar .ob-text { min-height: 0; max-height: 100%; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #6cae99 #12040a; padding-right: .3rem; }
 :root.coach-squeeze .gs-shell.game .galaxy .order-bar .ob-chev { grid-row: 1; }

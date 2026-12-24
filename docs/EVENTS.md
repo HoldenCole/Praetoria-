@@ -451,7 +451,7 @@ back until the pool has gone by. A pool under five is too small for something th
 ### They answer (2026-12-24)
 
 The person in a report answers back, and their face is set by what you said (`src/Core/Presentation/Replies.cs`; asked for in the price trend).
-A text entry may carry `"replies"`, by choice: the words alone, or `{ "by": "castor", "mood": "warm", "says": "..." }`. `by` is a role of the
+A text entry may carry `"replies"`, by choice: the words alone, or `{ "by": "castor", "mood": "warm", "says": "..." }`. `by` is `"none"` for somebody the report does not know by name, or a role of the
 event (its first where none is named) and `mood` one of calm, warm, proud, stern; a version may carry its own. The words go through the same
 tokens as the body. Every scene of a start's plot that has somebody in it should have them. For any other report, whoever's opinion of you the
 answer moved by 3 or more says a line from the common pool, by their nature (proud, true, keen, hard, plain) and by how far it moved, and no

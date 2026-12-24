@@ -53,7 +53,7 @@ public class RepliesTests
                 foreach (var (choice, r) in t.Replies)
                 {
                     n++; Assert.NotNull(def.Choice(choice)); Assert.False(string.IsNullOrWhiteSpace(r.Says));
-                    Assert.True(r.By.Length == 0 || def.Roles.Any(x => x.Name == r.By), def.Id);
+                    Assert.True(r.By.Length == 0 || r.By == Replies.Nobody || def.Roles.Any(x => x.Name == r.By), def.Id);
                     Assert.Contains(r.Mood, new[] { "", "calm", "warm", "proud", "stern" });
                     Assert.DoesNotContain("—", r.Says);
                 }

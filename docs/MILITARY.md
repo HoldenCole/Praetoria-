@@ -567,6 +567,10 @@ The order is spent when the year turns: the next year is a blockade again unless
 world, the besieger, the year and the way, so a game reloaded agrees. A sack (a house raiding a nation's world) is a season's work
 and has no choice.
 
+**Scenes under the walls** (2026-12-24, `SiegeScenes`; `content/events/siege.json`). While the house presses a siege, the reports bring one of six
+scenes from under it at least every other year: a truce to bury the dead, bakers who come out for flour, a tunnel, an envoy with a price, the crews' winter, the one who
+holds the world asking for a word. They move the siege's clock a year on or back (`siegeClock`), never to its end.
+
 **Other houses** of the Reach choose by a rule from the same turn of the year a player's first order would (`FleetSystem.NpcSiegeWay`;
 a siege is counted its first year as it is laid, so the first choice falls at its second): they storm at 60 in 100
 or better with three hulls or more and the manpower in hand; else they buy the governor at 50 in 100 or better if the purse leaves

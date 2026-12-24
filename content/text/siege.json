@@ -1,0 +1,152 @@
+{
+  "texts": [
+    {
+      "id": "an_hour_for_the_dead",
+      "title": "An Hour for the Dead",
+      "body": "There is a white lamp on the north wall of {fact:siege_world|the besieged world}, and under it a very old officer with a very young drummer. They would like an hour. There are forty of theirs lying outside the gate, and nineteen of yours, and it has been warm.\nYour captain is against it. “They'll use the hour to mend the gate,” the captain says. “I would.” The drummer has been told to stand still and is doing it so hard that the drum is shaking. You can hear it from where you are.",
+      "choices": {
+        "grant_the_hour": "Grant the hour, and send your own people out to help.",
+        "use_the_hour": "Grant it, and move the guns up while they dig.",
+        "refuse_the_hour": "Refuse. They may bury them when the gate is open."
+      },
+      "replies": {
+        "grant_the_hour": {
+          "mood": "warm",
+          "says": "{holder.He} has written, on the back of a ration card. “They tell me that your people carried ours as well. I did not expect to have to thank you for anything.”"
+        },
+        "use_the_hour": {
+          "mood": "stern",
+          "says": "“I told them that they could trust you,” {holder.he} says. The line is very clear. “I went down and told them myself.”"
+        },
+        "refuse_the_hour": {
+          "mood": "proud",
+          "says": "“As you like,” {holder.he} says. “We'll leave the lamp lit, in case you think better of it. It's no trouble.”"
+        }
+      }
+    },
+    {
+      "id": "the_bakers_of_the_town",
+      "title": "The Bakers of the Town",
+      "body": "Nine bakers have walked out of {fact:siege_world|the besieged world} by the postern gate, with their hands up and their aprons on. They have come to buy flour. It has not occurred to them that this might be a strange thing to ask of the people who are starving them.\n“We don't bake for the garrison,” says the eldest. “The garrison's got biscuit. It's for the streets.” She has brought money. It is the right money, too, at the price from before the war. Your captain has gone outside, so as not to laugh in front of her.",
+      "choices": {
+        "sell_them_the_flour": "Sell them the flour, at the price from before the war.",
+        "let_the_streets_come_out": "Send nobody in. Let anyone who is hungry come out and be fed.",
+        "send_them_back_empty": "Send them back through the gate with nothing."
+      },
+      "replies": {
+        "sell_them_the_flour": {
+          "mood": "warm",
+          "says": "She counts out the money, and then puts a loaf on top of it. It is yesterday's. “So you'll know it's not wasted,” she says."
+        },
+        "let_the_streets_come_out": {
+          "mood": "calm",
+          "says": "“Then who'll mind the ovens?” she says. But she is looking back at the wall, and counting something on her fingers."
+        },
+        "send_them_back_empty": {
+          "mood": "calm",
+          "says": "They go in a line, in their aprons. The eldest stops at the gate to shut it after her."
+        }
+      }
+    },
+    {
+      "id": "under_the_north_wall",
+      "title": "Under the North Wall",
+      "body": "The engineers have been digging for eleven weeks and have not told you, because they wanted it to be a surprise. There is a tunnel. It goes under the north wall of {fact:siege_world|the besieged world} and stops, they think, below the armoury.\n“They think?” you say. The engineer has mud to the elbows and has not slept. There is singing down there, the engineer explains. You can hear it through the last yard of clay. It might be soldiers. It is nursery songs, mostly. “It's a cellar,” says the engineer. “We don't know whose.”",
+      "choices": {
+        "fire_the_mine": "Fire it tonight. A wall is a wall.",
+        "send_a_warning_first": "Give them a night's warning, and then fire it.",
+        "dig_the_last_yard": "Dig the last yard by hand, and see who is there."
+      },
+      "replies": {
+        "fire_the_mine": {
+          "by": "none",
+          "mood": "stern",
+          "says": "“Yes,” says the engineer, and goes on standing there for some time. In the morning there is no singing."
+        },
+        "send_a_warning_first": {
+          "mood": "calm",
+          "says": "{holder.He} has sent you a child's shoe that was left on the cellar step, with no letter. You take it to mean that the other one got out."
+        },
+        "dig_the_last_yard": {
+          "by": "none",
+          "mood": "warm",
+          "says": "It was thirty-one children and a schoolmaster. He gave the engineer a cup of tea. “I asked him the way to the armoury,” says the engineer, “and he told me. He was quite cross about it.”"
+        }
+      }
+    },
+    {
+      "id": "the_price_of_a_gate",
+      "title": "The Price of a Gate",
+      "body": "A lieutenant of the garrison would like to be somewhere else. He has thought about it carefully, and has written it down: the hour, the gate, and what he wants. It is eight hundred credits, a new name, and a farm. There is a drawing of the farm. It has a pond.\nHe does not want anybody hurt, he says. He has said it four times. He keeps the keys of {fact:siege_world|the besieged world} on a string round his neck, inside his shirt, and while he talks he holds on to them as if they might be taken off him.",
+      "choices": {
+        "buy_the_gate": "Give him the eight hundred, and the farm with the pond.",
+        "send_him_home": "Send him back before he is missed, and say nothing.",
+        "return_him_with_his_price": "Send him to his commander, with the drawing."
+      },
+      "replies": {
+        "buy_the_gate": {
+          "by": "none",
+          "mood": "calm",
+          "says": "“You'll look after it?” he says, and it takes you a moment to see that he means the gate."
+        },
+        "send_him_home": {
+          "by": "none",
+          "mood": "calm",
+          "says": "He folds up the farm very small. “I'd only have worried about the pond freezing,” he says."
+        },
+        "return_him_with_his_price": {
+          "mood": "warm",
+          "says": "{holder.He} has sent back a bottle. “I would have bought him, in your place,” {holder.he} writes. “I have been lying awake wondering why you didn't.”"
+        }
+      }
+    },
+    {
+      "id": "the_second_winter",
+      "title": "The Second Winter",
+      "body": "The crews over {fact:siege_world|the besieged world} have been given a word, and the word is “soon”. They have had it since the spring. Somebody has painted it on the mess deck, very large, with the date under it, and each week the date is crossed out and a new one put in.\nYour captain brings you this as a joke, and then does not laugh. “They'll stay,” says the captain. “They're good people. But I've a gunner whose daughter has learned to walk, and I have one who's learned to talk, and I am running out of things to say to them.”",
+      "choices": {
+        "send_half_home": "Send half of them home for a month, turn and turn about.",
+        "double_the_pay": "Double their pay until the gate opens.",
+        "tell_them_the_truth": "Go up there, and tell them that you do not know."
+      },
+      "replies": {
+        "send_half_home": {
+          "mood": "warm",
+          "says": "“They'll come back,” says the captain. “You'll see. You could have asked them for a year after that.”"
+        },
+        "double_the_pay": {
+          "mood": "warm",
+          "says": "The captain reads the figure out on the mess deck. Somebody crosses out “soon” and writes “rich”."
+        },
+        "tell_them_the_truth": {
+          "mood": "warm",
+          "says": "Nobody says anything. Then a gunner puts up her hand and asks whether you have eaten, and they find you a stool."
+        }
+      }
+    },
+    {
+      "id": "a_word_across_the_ditch",
+      "title": "A Word Across the Ditch",
+      "body": "{holder.name} has asked to speak to you, alone, on the plank bridge over the ditch at {fact:siege_world|the besieged world}. {holder.He} has come in a clean coat, with a good deal of plaster dust in {holder.his} hair. There are people on both walls, watching, and pretending that they are not.\n“I make it three weeks,” {holder.he} says. “I expect you make it two. I am going to hold it anyway, you understand. I only want to know what happens to them afterwards.” {holder.He} does not say what happens to {holder.himself}. {holder.He} seems to think that you know.",
+      "choices": {
+        "give_your_word": "Give {holder.him} your word: nobody touched, nothing taken.",
+        "offer_terms_for_the_gate": "Offer {holder.him} the honours of war, if the gate opens now.",
+        "promise_nothing": "Say that you make no promises to the losing side."
+      },
+      "replies": {
+        "give_your_word": {
+          "mood": "warm",
+          "says": "“Thank you,” {holder.he} says. {holder.He} looks down at the ditch. “I had hoped that I wouldn't like you.”"
+        },
+        "offer_terms_for_the_gate": {
+          "mood": "calm",
+          "says": "“With our flags?” {holder.he} says, and then, “I shall have to ask them. They'll say no. Then they will ask me what I think.”"
+        },
+        "promise_nothing": {
+          "mood": "stern",
+          "says": "{holder.He} nods, as if you had told {holder.him} the time. “Then I'll go and tell them to spend everything,” {holder.he} says."
+        }
+      }
+    }
+  ]
+}

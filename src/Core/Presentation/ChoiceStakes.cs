@@ -190,6 +190,7 @@ public static class ChoiceStakes
                 }
                 case AdjustCounterEffect trust when trust.Delta != 0 && trust.Key == Systems.LadderSystem.TrustKey: parts.Add("trust in the magistrates " + Signed(trust.Delta)); break;
                 case AdjustCounterEffect score when score.Delta != 0 && score.Key == AdjustCounterEffect.WarScoreKey: parts.Add(WarScoreSays(ctx.World, player.HouseId, score.Delta)); break;
+                case SiegeClockEffect sc when Systems.SiegeScenes.Moves(ctx.World, sc.Years) is not 0 and var sy: parts.Add(SiegeSays(ctx.World, sy)); break;
                 case LoadTorpedoesEffect tubes when Me(tubes.Role) && LoadTorpedoesEffect.Loads(ctx.World, player.HouseId).Count is > 0 and var n: parts.Add($"torpedoes loaded in {Counted.Fleets(n)}"); break;
                 case KillEffect kill when ctx.Actor(kill.Role) is { } dead && dead.Id != player.Id: parts.Add(dead.Name + " is killed"); break;
                 case CaughtEffect ce when ce.LeavePost && ctx.Actor(ce.Role) is { } gone && gone.Id != player.Id: parts.Add(gone.Name + " leaves your service"); break;
@@ -205,6 +206,14 @@ public static class ChoiceStakes
         if (stress != 0) money.Add("strain " + Capped(stress, player.Stress, 0, 100).figure);
         return string.Join(" · ", money.Concat(parts));
     }
+
+    /// <summary>A siege's clock moved, as a chip: "−1 year", from 1 of 4 spent to 2 of 4.</summary>
+    internal static StakeItem SiegeItem(World w, Siege s, int was, int now)
+    {
+        int d = now - was; string left = (d > 0 ? "−" : "+") + Math.Abs(d) + (Math.Abs(d) == 1 ? " year" : " years");
+        return new StakeItem("siege", "siege", d, left, SiegeSays(w, d), d > 0, $"{was} of {s.Required}", $"{now} of {s.Required}");
+    }
+    private static string SiegeSays(World w, int d) => $"The siege of {w.Holding(Systems.SiegeScenes.Pressed(w)?.HoldingId ?? "")?.Name ?? "the world"} will be {(d == 1 || d == -1 ? "a year" : Counted.Years(Math.Abs(d)))} {(d > 0 ? "shorter" : "longer")}";
 
     /// <summary>What the choice does to the player's house and person as items, one to a chip on the event window and a line in its
     /// tooltip (docs/VISUAL_SYSTEM.md 6, "What this needs from Core"): the same effects <see cref="Of"/> puts in words, each with its kind,
@@ -292,6 +301,7 @@ public static class ChoiceStakes
                     other.Add(new StakeItem("trust", "tied-scroll", trust.Delta, Signed(trust.Delta), "Trust in the magistrates " + Signed(trust.Delta), trust.Delta > 0)); break;
                 case AdjustCounterEffect score when score.Delta != 0 && score.Key == AdjustCounterEffect.WarScoreKey:
                     other.Add(new StakeItem("war_score", "war", score.Delta, Signed(score.Delta), Cap(WarScoreSays(ctx.World, player.HouseId, score.Delta)), score.Delta > 0 && ctx.World.Wars.Any(x => x.Involves(player.HouseId)))); break;
+                case SiegeClockEffect sc when Systems.SiegeScenes.Moves(ctx.World, sc.Years) is not 0 and var sy && Systems.SiegeScenes.Pressed(ctx.World) is { } siege: other.Add(SiegeItem(ctx.World, siege, siege.Turns, siege.Turns + sy)); break;
                 case LoadTorpedoesEffect tubes when Me(tubes.Role) && LoadTorpedoesEffect.Loads(ctx.World, player.HouseId).Count is > 0 and var loaded:
                     other.Add(new StakeItem("torpedoes", "isotopes", loaded, "Torpedoes", $"Torpedoes loaded in {Counted.Fleets(loaded)}: {(loaded == 1 ? "it fights" : "they fight")} harder while the house has isotopes", true)); break;
                 case KillEffect kill when ctx.Actor(kill.Role) is { } dead && dead.Id != player.Id:

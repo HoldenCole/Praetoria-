@@ -44,7 +44,9 @@
     const narrow = !!(co && side && olEl && olEl.getBoundingClientRect().left - side.right < 25.6 * rem);
     // But once the step is done and the steward has a word for how it was done, he is read in full: the strip has no room for it, nor for Next
     const telling = !!(co && co.querySelector('[data-coach-after]'));
-    const squeeze = narrow && !win && !!sysWin && !!ob && !telling, tight = narrow && !squeeze;
+    // the coach and the bar both have to fit in the free map: at 1440 by 810 the coach fitted and the bar went under the console (the price round)
+    const both = !!(co && sysWin && olEl) && olEl.getBoundingClientRect().left - sysWin.right < 52 * rem;
+    const squeeze = both && !win && !!ob && !telling, tight = narrow && !squeeze;
     root.classList.toggle('coach-tight', tight); root.classList.toggle('coach-squeeze', squeeze);
     if (co) {
       const top = co.getBoundingClientRect().top, con = tight ? box(q('.gs-shell.game .console')) : null;

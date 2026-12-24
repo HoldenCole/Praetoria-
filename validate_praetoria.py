@@ -16,7 +16,7 @@ engine's loader accepts. Exit code 0 = clean, 1 = errors. Run after every batch.
 import json, re, sys, glob, os
 
 COND={"sameHouse","office","ventures","topRank","origin","warLead","holding","rankYears","peaceTerm","price","academy","cohort","all","any","not","const","worldFlag","charFlag","relationship","bond","skill","trait","rank","turn","counter","resource","sphere","title","claim","age","track","era","fleetStrength","atWar","bloc","sex","eventFired","wealth","deposit","inLine","buried","outlived","parents"}
-EFF={"takeAim","sellAtMarket","sellVentures","returnTheft","lend","peaceTerms","setUpbringing","takeIn","caught","courtship","marriage","beginCourtship","setWorldFlag","setCharFlag","adjustRelationship","addBond","adjustSkill","adjustStress","loadTorpedoes","adjustCounter","addTrait","advanceCareer","adjustResource","grantClaim","revokeClaim","adjustLegitimacy","adjustNation","setTitle","succeed","kill","declareWar","makePeace","joinBloc","log","note"}
+EFF={"siegeClock","takeAim","sellAtMarket","sellVentures","returnTheft","lend","peaceTerms","setUpbringing","takeIn","caught","courtship","marriage","beginCourtship","setWorldFlag","setCharFlag","adjustRelationship","addBond","adjustSkill","adjustStress","loadTorpedoes","adjustCounter","addTrait","advanceCareer","adjustResource","grantClaim","revokeClaim","adjustLegitimacy","adjustNation","setTitle","succeed","kill","declareWar","makePeace","joinBloc","log","note"}
 TIERS={"ambient","situation","setpiece"}; POOLS={"influence","treasury","agents"}
 RES={"credits","materials","manpower","influence","exotics","helium3","rare_earths","isotopes"}; BONDS={"none","blood","sworn","marriage"}; ERAS={"fractured_stars","imperium"}
 SPHERES={"navy","treasury","senate"}; TITLES={"landless","knight","baron","count","duke","archduke","emperor"}
@@ -193,7 +193,7 @@ def validate_events(ev,tx):
             for cid,r in src.get("replies",{}).items():
                 r=r if isinstance(r,dict) else {"says":r}
                 if cid not in cids: errors.append(f"[{eid}] reply to unknown choice '{cid}'")
-                if r.get("by") and r["by"] not in rnames: errors.append(f"[{eid}] reply by unknown role '{r['by']}'")
+                if r.get("by") and r["by"]!="none" and r["by"] not in rnames: errors.append(f"[{eid}] reply by unknown role '{r['by']}'")
                 if not r.get("says","").strip(): errors.append(f"[{eid}] empty reply to '{cid}'")
                 if r.get("mood","") not in ("","calm","warm","proud","stern"): errors.append(f"[{eid}] reply to '{cid}': unknown mood '{r['mood']}'")
                 check_tokens(r.get("says",""),roles,f"{eid}/{cid}/reply")

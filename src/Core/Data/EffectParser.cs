@@ -48,6 +48,8 @@ public static class EffectParser
                 return new AdjustStressEffect(S(el, "role"), I(el, "delta", 0));
             case "adjustCounter":
                 return new AdjustCounterEffect(S(el, "key"), I(el, "delta", 0));
+            case "siegeClock":
+                return new SiegeClockEffect(I(el, "delta", 0));
             case "loadTorpedoes":
                 return new LoadTorpedoesEffect(ConditionParser.OptStr(el, "role", "self"));
             case "addTrait":

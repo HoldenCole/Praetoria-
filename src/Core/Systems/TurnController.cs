@@ -316,6 +316,7 @@ public sealed class TurnController
         _senate.OpenYear(World);   // the forecast of each motion to be counted this year, as the year opens: the count is set against it (C-02)
         VoteMarks.Leanings(World, _senate, World.Protagonist?.HouseId);   // who leans which way on the player's motion as the year opens, so a report that says so is right (docs/events/votes.md, "Promises")
         VoteMarks.Refresh(World, World.Protagonist?.HouseId);   // and the bargains and favours as they stand after the year's turn: a war or blood since the session closes a bargain with that house
+        SiegeScenes.Project(World);   // the siege the house presses, for its reports — RNG-free
         Presentation.Lore.Tick(World);   // the clock of the Reach's past: a report of it every five to seven years, in every start (round 2, B-13) — RNG-free
         using (Perf.Time("begin:events"))
         {
@@ -357,6 +358,9 @@ public sealed class TurnController
                 if (!_briefing.Any(b => b.Fired.Def.Conditions.OfType<WorldFlagCondition>().Any(c => c.Value && c.Flag == turning))
                     && Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { turning }, _briefing.Select(b => b.Fired.Def.Id)) is { } turned)
                 { _briefing.Add(new BriefingItem(turned)); World.WorldCounters[Director.LullCounter] = 0; break; }
+            // a siege the house presses has a scene from under its walls every other year, whatever else the year holds (SiegeScenes; docs/MILITARY.md)
+            if (SiegeScenes.Due(World) && Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { SiegeScenes.PressedFlag }, _briefing.Select(b => b.Fired.Def.Id)) is { } walls)
+            { _briefing.Add(new BriefingItem(walls)); SiegeScenes.Told(World); World.WorldCounters[Director.LullCounter] = 0; }
             // the Imperial court's report of the year, if it has one, is the year's report (ImperialCourt; round 2, F-01 and F-05)
             if (ImperialCourt.Check(World) is { } court)
             {

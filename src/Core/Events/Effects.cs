@@ -472,6 +472,16 @@ public sealed class NoteEffect : IEffect
     }
 }
 
+/// <summary>Moves the clock of the siege the player's house presses hardest (<see cref="Systems.SiegeScenes.Pressed"/>) by years: on, or back. It
+/// never brings a world down by itself. JSON: { "type": "siegeClock", "delta": 1 }.</summary>
+public sealed class SiegeClockEffect : IEffect
+{
+    public int Years { get; }
+    public SiegeClockEffect(int years) => Years = years;
+    public void Apply(EvalContext ctx) { if (Systems.SiegeScenes.Pressed(ctx.World) is { } s) s.Turns += Systems.SiegeScenes.Moves(ctx.World, Years); }
+}
+
+/// <summary>Writes a line in the chronicle. JSON: { "type": "log", "text": "..." }.</summary>
 public sealed class LogEffect : IEffect
 {
     public string Text { get; }
