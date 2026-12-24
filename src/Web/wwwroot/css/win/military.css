@@ -591,7 +591,7 @@
 /* a battle in wings has more to order and as much room: the ships come up between the two commanders, and on a low screen the cards lie flat, so all of it is in view */
 .battle-box .bt-stage.winged .bt-field { margin-top: -3.2rem; } .battle-box .bt-stage.winged .bt-sides { position: relative; z-index: 2; pointer-events: none; } .bt-stage.winged .bt-sides > * { pointer-events: auto; }
 @media (max-height: 950px) { .bt-lower.winged .ui-card.bt-card { flex-direction: row; justify-content: flex-start; align-items: center; gap: .6rem; min-height: 0; padding: .35rem .6rem; text-align: left; } .battle-box .bt-stage.winged .bt-field { width: 100%; height: 38vh; aspect-ratio: auto !important; } }
-@media (max-width: 1500px) { .bt-wings { gap: 0 .5rem; padding-left: .5rem; padding-right: .5rem; } .bt-wing-row { gap: .3rem .4rem; } .bt-wo { padding: .35rem .4rem; gap: .2rem; } .bt-flag { padding: .35rem .3rem; } }
+@media (max-width: 1500px) { .bt-wings { gap: 0 .5rem; padding-left: .5rem; padding-right: .5rem; } .bt-wing-row { gap: .3rem .4rem; } .bt-wo { padding: .35rem .4rem; gap: .2rem; } .bt-flag { padding: .35rem .3rem; } .bt-wing-row { flex-wrap: nowrap; } .bt-wing-row > b { line-height: 1.05; } .bt-wing-row > b small { display: block; } }
 .bt-intro { display: flex; flex-wrap: wrap; gap: .1rem 1.6rem; } .bt-intro > p { margin: 0; }
 .bt-wing { min-width: 0; display: flex; flex-direction: column; gap: .25rem; align-items: center; }
 .bt-sign { display: flex; align-items: center; justify-content: center; gap: .4rem; margin: 0; font: italic 400 1rem/1.3 var(--f-prose); color: var(--ink); }

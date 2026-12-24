@@ -62,7 +62,7 @@ $30, $28, $25 and $23: **$26.50** on average, and $31.50 as moved. The chances o
 | 6 | A long family thread for every start, three to five linked scenes that come back every year or two | Casual $4, Grand strategy $3.5 | $1.88 | Out |
 | 7 | Fleets at war that share a star or a lane fight, or the report says why not; an order to hunt | War gamer $5, Grand strategy $2 | $1.75 | Out |
 | 8 | Portraits that match the person: age, likeness, children, feeling | Story $1.5, Casual $4.5 | $1.50 | Out |
-| 9 | Bigger battles: allied houses in the line, 15 to 40 hulls in wings | War gamer $5 | $1.25 | Allies in the line are out; wings to do |
+| 9 | Bigger battles: allied houses in the line, 15 to 40 hulls in wings | War gamer $5 | $1.25 | Out |
 | 10 | Full-screen moments for wins, ranks, births and conquered worlds | Casual $3, Grand strategy $2 | $1.25 | Out |
 | 11 | The rules obey the story: nobody married to you or written into a chapter acts against it unanswered | Story $5 | $1.25 | Partly out; more to do |
 | 12 | Distinct faces inside a family, with real ages and expressions | Casual $2.5, Story $1.5 | $1.00 | Head shapes and ageing faces are out; more faces to do |
