@@ -339,7 +339,7 @@ browser** (`js/people.js`) from what the rules say of them (`Looks` in Core).
 - **Greying** begins between forty and fifty-three, by the person, and is half done twenty years on. Some old men's hair thins.
 - **What is chosen stays chosen** at every age it can: the look is one line of text written down with the saga, and a line from before the parts still reads.
 - **Drawn closer and brighter** than the whole pictures were.
-- An infant is still the drawn bundle.
+- **An infant** (under three) is a babe in undyed wool, one picture for each sex of each ancestry, and is given a face of their own at three.
 
 What the parts gave up: a face's own hairline and jaw. What came of it: 42 faces and some forty ways to wear hair where there were 79 pictures of people, and a creator that
 changes one thing at a time (`FacePage.razor`), where every choice is a picture of your own person with that one thing changed.

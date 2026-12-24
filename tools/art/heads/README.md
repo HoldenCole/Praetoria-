@@ -20,5 +20,6 @@ MakeHuman releases the mesh, genes, skins and these assets under CC0 and claims 
   skip what is made. Two to three hours for all of it on four cores
 - `partsheet.py OUT_DIR AGX.png ../../../src/Web/wwwroot/img/people` (numpy, pillow): cuts each part to what it holds, packs it as WebP and writes `people.json`,
   the list the game reads. AGX.png is the tone curve as a 33 by 33 by 33 table, which `partstone.py AGX.png` draws
+- `babe.py`: the swaddled child of under three, whole (`parts.py` draws the fourteen)
 - `cast.py`, `beauty.py`: the flesh, eyes, natures and light the parts share
 - `people.py`, `finish.py`, with `cast.json`: the whole pictures the game showed before the parts (December 2026), one per person and age. Kept as the way back

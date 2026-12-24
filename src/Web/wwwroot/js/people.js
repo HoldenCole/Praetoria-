@@ -3,7 +3,7 @@
 // face. Hair and cloth are drawn in code colours and dyed here: red is what takes the dye, the second channel the shine or the trim.
 //
 // Portrait.razor writes <canvas data-person='{...}'>; this file finds each as it comes into the page, draws the person at the size the
-// canvas is shown, and draws it again when what it says changes. While the parts load, and for an infant or where nothing fits, the
+// canvas is shown, and draws it again when what it says changes. While the parts load, and where nothing fits, the
 // canvas holds the stand-in of portrait.js.
 import { standIn } from './portrait.js';
 const DIR = 'img/people/', HI_N = 33;
@@ -11,7 +11,7 @@ const DIR = 'img/people/', HI_N = 33;
 const TONES = [1.22, 1.1, 1, .84, .68, .52, .38, .26];
 const IRIS = { brown: [.62, .31, .15], dark: [.26, .14, .085], amber: [1.15, .66, .22], hazel: [.88, .66, .31], green: [.66, .98, .56], blue: [.62, .95, 1.35], grey: [.92, 1.0, 1.07], pale: [.98, 1.32, 1.62] };
 // what part of the 760 square a plate shows: the head alone in a small one, head and shoulders in a large one
-const CLOSE = [.155, .075, .715], WIDE = [.07, .055, .945];
+const CLOSE = [.155, .075, .715], WIDE = [.055, .055, .93], NEAR = [.265, .225, .49];   // NEAR: the features alone, where the creator offers brows, a beard or a bearing
 let book = null, tone = null, ready = null;
 const lin = new Float32Array(256), files = new Map(), done = new Map();
 
@@ -42,6 +42,7 @@ function hairOf(s) { const h = book.hues, c = h[s.hue] || h.dark, g = s.grey || 
 /** What a person is made of, in the order it is laid down: [part, which piece of its picture, how it is laid]. */
 function layers(s) {
   const at = book.at, sk = s.band === 'child' ? 'child' : s.sex, f = s.face + '_' + s.band, m = s.mood && s.mood !== 'calm' && at[f + '_' + s.mood] ? f + '_' + s.mood : null, own = m || f, L = [[f, 0, 'skin']];
+  if (s.band === 'infant') return at[s.face] ? [[s.face, 0, 'eye']] : null;   // a babe is one picture, as it was drawn
   if (!at[f]) return null;
   const add = (n, how, i = 0) => { if (at[n]?.[i]) L.push([n, i, how]); };
   if (m) add(m, 'skin'); if (s.scar) add('scar_' + sk, 'mark');
@@ -91,7 +92,7 @@ async function compose(s, w, h, crop) {
 const jobs = new Set(); let busy = 0;
 function sizeOf(el) { const d = Math.min(window.devicePixelRatio || 1, 2.5), w = el.clientWidth || +el.dataset.w || 48, h = el.clientHeight || +el.dataset.h || w; return [Math.max(12, Math.round(w * d)), Math.max(12, Math.round(h * d))]; }
 function show(el, pic, key) { el.width = pic.width; el.height = pic.height; el.getContext('2d').putImageData(pic, 0, 0); el.dataset.drawn = key; }
-function cropOf(s, w, h) { const c = s.close ? CLOSE : WIDE, r = w / h; if (r >= .98) return c; const cw = c[2] * Math.max(r, .62); return [c[0] + (c[2] - cw) * .47, c[1], cw]; }   // a tall plate keeps its height and loses its sides
+function cropOf(s, w, h) { const c = s.near ? NEAR : s.close ? CLOSE : WIDE, r = w / h; if (r >= .98) return c; const cw = c[2] * Math.max(r, .62); return [c[0] + (c[2] - cw) * .47, c[1], cw]; }   // a tall plate keeps its height and loses its sides
 function ask(el) {
   if (!el.isConnected) return; const spec = el.dataset.person; if (!spec) return;
   const [w, h] = sizeOf(el), key = spec + '|' + w + 'x' + h; if (el.dataset.drawn === key) return;

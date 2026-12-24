@@ -68,12 +68,12 @@
         else
         {
         <div class="scenario-list fr-plates">
-            @foreach (var id in G.ScenarioIds)
+            @foreach (var (id, at) in G.ScenarioIds.Select((x, i) => (x, i)))
             {
                 var sco = _scenarios[id]; var pro = sco.Characters.FirstOrDefault(c => c.Id == sco.ProtagonistId); var hard = Hardness(id); var face = FaceOf(id);
                 <button class="scenario fr-plate @(!_custom && id == _scenario ? "selected" : "")" data-scenario="@id" title="@PlateTip(id, sco)" @onclick="() => Open(id)">
                     <span class="fr-plate-pic"><i class="fr-plate-bg"></i>
-                        @if (face != null) { <Likeness Look="face" Accent="@Palette.Player" W="120" H="150" /> } else { <Icon Name="stone-bust" Tone="ivory" Size="44" /> }
+                        @if (face != null) { <Likeness Look="face" Accent="@PlateHues[at % PlateHues.Length]" W="120" H="150" /> } else { <Icon Name="stone-bust" Tone="ivory" Size="44" /> }
                         <i class="fr-plate-band"></i>
                         @if (pro != null) { <span class="fr-age" data-start-age="@sco.AgeAtStart"><small>Age</small>@sco.AgeAtStart</span> }
                     </span>
@@ -372,6 +372,8 @@
     /* a start's protagonist by blood, from the start as written: the same rule the game reads once the world is made, so the face on
        the plate is the face in play */
     private readonly Dictionary<string, string> _ancestry = new();
+    /// <summary>The colour of each start's plate (look.css, .fr-plate:nth-child), which the person on it wears.</summary>
+    private static readonly string[] PlateHues = { "#b5482a", "#3b74a8", "#a8324a", "#7a56a6", "#2f8c74", "#8a8f4a", "#d4a23e", "#b0567c" };
     private readonly Dictionary<string, Appearance?> _faces = new();
     private string AncestryOf(string id)
     {

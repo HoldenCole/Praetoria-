@@ -160,7 +160,14 @@ public static class Looks
         return (Pick("clothes", id, Idle), own, 0);
     }
 
-    /// <summary>How someone looks, or null where no face fits them (an infant, or a sex not recorded): the plate draws the stand-in.</summary>
+    /// <summary>A child of under three: swaddled in undyed wool, one picture for each sex of each people. They are given a face of their own at three.</summary>
+    private static Appearance Babe(string id, string sex, string ancestry)
+    {
+        string people = Bloods.ContainsKey(ancestry) ? ancestry : Pick("babe", id, Bloods.Keys.OrderBy(k => k, StringComparer.Ordinal).ToList());
+        return new Appearance($"babe_{(sex == "female" ? "female" : "male")}_{people[..2]}", sex == "female" ? "female" : "male", "infant", "calm", 2, "", "", "", 0, 1, "", "", "", 0, "", "", false);
+    }
+
+    /// <summary>How someone looks, or null where no face fits them (a sex not recorded): the plate draws the stand-in.</summary>
     /// <param name="look">The look chosen for them; null reads the world's record.</param>
     /// <param name="station">For someone the world does not hold: what they do.</param>
     /// <param name="after">For someone the world does not hold: a parent they have their colouring from.</param>
@@ -168,6 +175,7 @@ public static class Looks
         (string id, string ancestry, string? look)? after = null)
     {
         look ??= w?.Cosmetics.GetValueOrDefault("look:" + id);
+        if (age < FaceCast.Infant && sex.Length > 0) return Babe(id, sex, ancestry);
         if (FaceCast.Picture(w, cat, book, id, sex, age, ancestry, FaceCast.Chosen(look), alive, avoid) is not { } picture || FaceCast.Band(age, sex) is not { } band) return null;
         var c = w?.Char(id); var d = (w != null ? ProfileProjection.Dress(w, id) : null) ?? new BustDress(station?.Career ?? "none", station?.Rank ?? 0, 0, station?.Head ?? false, false, false, false);
         bool her = sex == "female", child = band == "child", me = w != null && id == w.ProtagonistId; int ownHair = Chosen(look, "style"), beard = Chosen(look, "beard"), brow = Chosen(look, "brow"), ears = Chosen(look, "ears");

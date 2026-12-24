@@ -215,6 +215,7 @@
 .ws-head .ui-facts { gap: .5333rem 1.0667rem; }
 .ws-head .ws-modes { display: inline-flex; }
 .ws-power { display: inline-flex; align-items: center; gap: .4667rem; font: 500 .9333rem/1 var(--f-ui); color: var(--ink-dim); cursor: help; }
+.ui-facts > .ws-power { background: rgba(12, 4, 9,.78); padding: .5rem .8rem; box-shadow: 0 0 0 1px #000; }   /* over the header's picture: on its own ground */
 .ws-power b { color: var(--ink); font-weight: 600; }
 .ws-power .ws-rating { text-transform: capitalize; }
 .ws-power.able .ws-rating, .ws-power.modest .ws-rating { color: var(--good); }
@@ -677,18 +678,18 @@
 
 /* the page of the face (FacePage.razor): the person large at the left and staying there, every part of them at the right as pictures of
    themselves with that one thing changed. What is chosen is ringed in steel; what the dice gave is ringed faintly */
-.fp { display: grid; grid-template-columns: 23rem minmax(0, 1fr); gap: 1.2rem; align-items: start; }
-.fp-left { position: sticky; top: .4rem; display: grid; gap: .7rem; padding: .8rem 0 1rem 1.4rem; }
-.fp-big { position: relative; aspect-ratio: 4 / 5; max-height: 56vh; width: 100%; background: radial-gradient(circle at 30% 24%, color-mix(in srgb, var(--ring) 40%, #6d4858), color-mix(in srgb, var(--ring) 20%, #26101a) 92%); box-shadow: 0 0 0 1px #000, 0 6px 18px rgba(0, 0, 0,.6); overflow: hidden; }
+.fp { display: grid; grid-template-columns: 21rem minmax(0, 1fr); gap: 1rem; align-items: start; }
+.fp-left { position: sticky; top: .3rem; display: grid; gap: .6rem; padding: .5rem 0 0 1.2rem; }
+.fp-big { position: relative; height: clamp(13rem, calc(100vh - 43.6rem), 24rem); width: 100%; background: radial-gradient(circle at 30% 24%, color-mix(in srgb, var(--ring) 40%, #6d4858), color-mix(in srgb, var(--ring) 20%, #26101a) 92%); box-shadow: 0 0 0 1px #000, 0 6px 18px rgba(0, 0, 0,.6); overflow: hidden; }
 .fp-big::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: .4rem; background: var(--ring); box-shadow: 0 -1px 0 #000; }
-.fp-big canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fp-big canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .fp-ages { display: grid; grid-template-columns: repeat(5, 1fr); gap: .4rem; }
-.fp-age { padding: 0; border: 0; background: none; color: var(--ink-dim); font: 600 .74rem/1.15 var(--f-ui); cursor: pointer; display: grid; gap: .3rem; justify-items: center; align-content: start; }
+.fp-age { padding: 0; border: 0; background: none; color: var(--ink-dim); font: 600 .72rem/1.15 var(--f-ui); white-space: nowrap; cursor: pointer; display: grid; gap: .3rem; justify-items: center; align-content: start; }
 .fp-age canvas { width: 100%; aspect-ratio: 1; background: #311824; box-shadow: 0 0 0 1px #000; } .fp-age.on canvas { box-shadow: 0 0 0 2px var(--brass-hi); } .fp-age.on, .fp-age:hover { color: var(--ink); }
-.fp-acts { display: flex; flex-wrap: wrap; gap: .4rem; } .fp-acts .chip:disabled { opacity: .45; cursor: default; }
+.fp-acts { display: flex; flex-wrap: wrap; gap: .4rem; } .fp-acts .chip { padding: .35rem .7rem; } .fp-acts .chip:disabled { opacity: .45; cursor: default; }
 .fp-right { min-width: 0; padding-bottom: 2rem; }
-.fp-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
-.fp-dots { display: flex; flex-wrap: wrap; gap: .55rem; padding: .7rem 1.4rem .2rem; } .fp-dots button { width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: 50%; cursor: pointer; box-shadow: inset 0 1px 2px rgba(255,255,255,.25), 0 0 0 1px #000; }
+.fp-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; }
+.fp-dots { display: flex; flex-wrap: wrap; gap: .5rem; padding: .4rem .6rem .2rem 1.2rem; } .fp-dots button { width: 1.75rem; height: 1.75rem; padding: 0; border: 0; border-radius: 50%; cursor: pointer; box-shadow: inset 0 1px 2px rgba(255,255,255,.25), 0 0 0 1px #000; }
 .fp-dots button:hover { filter: brightness(1.15); } .fp-dots button.by-dice { box-shadow: 0 0 0 2px #1c0a12, 0 0 0 3px rgba(185, 228, 213,.45); } .fp-dots button.on { box-shadow: 0 0 0 2px #1c0a12, 0 0 0 4px var(--brass-hi); }
 .fp-nm { color: var(--ink); margin-right: .7rem; } .fp-dice { color: var(--ink-dim); font: inherit; background: none; border: 0; padding: 0; } button.fp-dice { cursor: pointer; text-decoration: underline; text-underline-offset: .18em; } button.fp-dice:hover { color: var(--ink); }
 .fp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.9rem, 1fr)); gap: .7rem .6rem; padding: .7rem 1.4rem .2rem; }

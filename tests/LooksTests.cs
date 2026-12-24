@@ -63,6 +63,7 @@ public class LooksTests
             void Try(string key, int of) { for (int i = 0; i < of; i++) Check(Looks.Of(null, null, Book, "p", sex, 60, blood, $"{key}={i}")!); }
             Try("style", Looks.Hair(sex).Count); Try("beard", Looks.Beards.Length); Try("mood", Looks.Moods.Length); Try("dress", Looks.Dresses.Length); Try("ears", Looks.Ears.Length); Try("scar", 2);
         }
+        foreach (var blood in Bloods.Append("")) foreach (var sex in new[] { "female", "male" }) foreach (int age in new[] { 0, 2 }) Need(Looks.Of(null, null, Book, "babe", sex, age, blood)!.Face);
         foreach (var sex in new[] { "female", "male" }) { Need($"worn_{sex}_laurel"); Need($"worn_{sex}_circlet"); Need($"dress_{sex}_furs"); }
         Assert.True(bad.Count == 0, $"{bad.Count}: {string.Join(", ", bad.OrderBy(x => x).Take(12))}");
     }

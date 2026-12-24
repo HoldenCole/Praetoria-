@@ -1,9 +1,11 @@
 @* A person drawn from parts and nothing round them (docs/ART_DIRECTION.md, "People in parts"): the creator's choices, the starts' plates. js/people.js draws it. *@
-<canvas class="@Class" data-person="@Portrait.Spec(Look, "", Look.Sex, 30, Accent, true, Close)" data-w="@W" data-h="@H" role="img" aria-label="@Label"></canvas>
+<canvas class="@Class" data-person="@(Near ? Portrait.Spec(Look, "", Look.Sex, 30, Accent, true, true)[..^1] + ",\"near\":true}" : Portrait.Spec(Look, "", Look.Sex, 30, Accent, true, Close))" data-w="@W" data-h="@H" role="img" aria-label="@Label"></canvas>
 @code {
     [Parameter, EditorRequired] public Appearance Look { get; set; } = null!;
     [Parameter] public string Accent { get; set; } = "#888888";
     [Parameter] public bool Close { get; set; }
+    /// <summary>Only the features, close to.</summary>
+    [Parameter] public bool Near { get; set; }
     [Parameter] public int W { get; set; } = 96;
     [Parameter] public int H { get; set; } = 120;
     [Parameter] public string Class { get; set; } = "lib";

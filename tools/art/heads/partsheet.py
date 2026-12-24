@@ -20,10 +20,13 @@ HI=4.
 def fill(rgb,a):
     """colour carried out past the edge, so neither the brush nor the packing leaves a dark rim"""
     c=rgb/np.maximum(a,1e-4); out=np.where(a>.6,c,0); w=(a>.6).astype(np.float32)[...,0]
-    for s in(1,2,4,8,16,32,64):
+    for s in(1,2,4,8,16):
         n=cv2.GaussianBlur(out*w[...,None],(0,0),s); d=cv2.GaussianBlur(w,(0,0),s)[...,None]; k=(w[...,None]<.5)&(d>1e-3); out=np.where(k,n/np.maximum(d,1e-6),out); w=np.maximum(w,k[...,0].astype(np.float32))
     return np.where(a>.04,np.where(a>.6,c,out*.6+c*.4),out)
 def code(rgb,a,brush=True):
+    """light and cover as the game reads them; worked only where there is something, for speed"""
+    y0,y1,x0,x1=box(a[...,0],1e-5,24); z=np.zeros(rgb.shape[:2]+(4,),np.float32); z[y0:y1,x0:x1]=code_(rgb[y0:y1,x0:x1],a[y0:y1,x0:x1],brush); return z
+def code_(rgb,a,brush):
     e=((np.clip(fill(rgb,a),0,HI)/HI)**(1/2.4)).astype(np.float32); e=e*.62+kuwahara(e,a,3.2)*.38 if brush else e; return np.concatenate([e,np.clip(a,0,1)],2)
 def box(a,t=.004,pad=1): ys,xs=np.where(a>t); return max(0,ys.min()-pad),min(a.shape[0],ys.max()+1+pad),max(0,xs.min()-pad),min(a.shape[1],xs.max()+1+pad)
 def save(im,f,q=86): Image.fromarray((np.clip(im,0,1)*255+.5).astype(np.uint8)).save(f,quality=q,alpha_quality=95,method=6,exact=True)

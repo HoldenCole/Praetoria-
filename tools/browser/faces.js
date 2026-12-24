@@ -28,7 +28,7 @@ const face = src => (src || '').includes('img/people/') ? src.replace(/^.*\//, '
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] });
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: scale }); page.setDefaultTimeout(180000);
   // a person is a canvas put together from parts (js/people.js): what it says of itself, as a picture's name, or data:image for the stand-in
-  await page.addInitScript(() => { window.srcOf = c => { let s = {}; try { s = JSON.parse(c?.dataset?.person || '{}'); } catch { } return !c ? '' : s.face ? `img/people/${s.face}_${s.band}.webp` : 'data:image'; }; });
+  await page.addInitScript(() => { window.srcOf = c => { let s = {}; try { s = JSON.parse(c?.dataset?.person || '{}'); } catch { } return !c ? '' : s.face ? `img/people/${s.face}${s.band === 'infant' ? '' : '_' + s.band}.webp` : 'data:image'; }; });
   const errors = []; page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); }); page.on('pageerror', e => errors.push('PAGEERROR ' + e.message.slice(0, 200)));
   const fails = []; const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) fails.push(what); };
   const wait = ms => page.waitForTimeout(ms);
@@ -133,7 +133,7 @@ const face = src => (src || '').includes('img/people/') ? src.replace(/^.*\//, '
   // ---- 3. the parts sheet: an infant has the drawn stand-in
   await title('?parts'); await page.waitForSelector('.pfs', { timeout: 120000 }); await wait(1200); await page.evaluate(() => window.praetoriaPeople && praetoriaPeople.scan()); await wait(500);
   const babe = await page.evaluate(() => { const p = [...document.querySelectorAll('.pfs .portrait')].find(e => /Livia/.test(e.getAttribute('title') || '')); return p ? srcOf(p.querySelector('canvas')) : null; });
-  if (babe === null) console.log('     the parts sheet has no infant (an older build)'); else check(babe.startsWith('data:image') && !babe.includes('img/people/'), 'an infant on the parts sheet has the drawn stand-in, not a painted face');
+  if (babe === null) console.log('     the parts sheet has no infant (an older build)'); else check(babe.includes('img/people/babe_'), 'an infant on the parts sheet is a babe in swaddling, not an older child');
   const sheet = await page.$('.pfs'); if (sheet) { await sheet.screenshot({ path: `${out}/faces-parts.png` }); console.log('     saved faces-parts.png'); }
 
   // ---- 4. an infant on the real screen
@@ -151,7 +151,7 @@ const face = src => (src || '').includes('img/people/') ? src.replace(/^.*\//, '
         if (f.card === 'birth' && !birth) {
           birth = true; await page.waitForFunction(() => [...document.querySelectorAll('.mo-stage')].every(e => e.getAnimations().every(a => a.playState !== 'running')), null, { timeout: 15000 }).catch(() => {});
           const lead = await page.evaluate(() => { return srcOf(document.querySelector('.mo-who.lead .portrait canvas')); });
-          check(lead.startsWith('data:image'), `year ${await turn()}: the newborn on the birth card has the drawn stand-in, not a child's face`);
+          check(lead.includes('img/people/babe_'), `year ${await turn()}: the newborn on the birth card is a babe in swaddling, not an older child`);
           await shot('faces-infant-birth');
         }
         if (f.succ || f.card) { await page.keyboard.press('Enter'); await wait(800); continue; }
@@ -161,7 +161,7 @@ const face = src => (src || '').includes('img/people/') ? src.replace(/^.*\//, '
       await closeAll(); await open('dynasty', 'tree');
       const babes = await page.evaluate(() => [...document.querySelectorAll('.tn:not(.dead)')].filter(t => { const sub = (t.querySelector('.sub') || {}).innerText || ''; return /^[0-2]\b/.test(sub.trim()); }).map(t => srcOf(t.querySelector('.portrait canvas'))));
       if (babes.length) {
-        found = true; check(babes.every(s => s.startsWith('data:image')), `year ${await turn()}: ${babes.length} infant${babes.length > 1 ? 's' : ''} on the family tree, each drawn swaddled, not painted as an older child`);
+        found = true; check(babes.every(s => s.includes('img/people/babe_')), `year ${await turn()}: ${babes.length} infant${babes.length > 1 ? 's' : ''} on the family tree, each swaddled, not an older child`);
         await shot('faces-infant-tree');
       }
     }

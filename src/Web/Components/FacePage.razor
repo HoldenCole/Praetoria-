@@ -7,10 +7,10 @@
     var face = C.Face; bool her = C.Sex == "female"; bool young = Age < FaceCast.ManGrown;
     <div class="fp">
         <div class="fp-left">
-            <div class="fp-big" style="--ring:@C.Accent"><Likeness @key='"big"' Look="@(At(_age) ?? now)" Accent="@C.Accent" W="340" H="425" Label="@($"{C.Name}, as the game will show them")" /></div>
+            <div class="fp-big" style="--ring:@C.Accent"><Likeness @key='"big"' Look="@(At(_age) ?? now)" Accent="@C.Accent" W="340" H="340" Label="@($"{C.Name}, as the game will show them")" /></div>
             <div class="fp-ages" role="group" aria-label="Across a life">
-                @foreach (var band in FaceBook.Bands) { var b = band; if (At(FaceCast.AgeOf(b)) is not { } then) continue; bool on = _age is { } a ? FaceCast.Band(a, C.Sex) == b : now.Band == b;
-                    <button type="button" class="fp-age @(on ? "on" : "")" aria-pressed="@(on ? "true" : "false")" title="@(now.Band == b ? "As you start" : "See yourself " + When(b))" @onclick="() => _age = now.Band == b ? null : FaceCast.AgeOf(b)"><Likeness Look="then" Accent="@C.Accent" Close="true" W="62" H="62" /><span>@When(b)</span></button> }
+                @foreach (var band in FaceBook.Bands) { var b = band; if (At(now.Band == b ? Age : FaceCast.AgeOf(b)) is not { } then) continue; bool on = _age is { } a ? FaceCast.Band(a, C.Sex) == b : now.Band == b;
+                    <button type="button" class="fp-age @(on ? "on" : "")" aria-pressed="@(on ? "true" : "false")" title="@(now.Band == b ? "As you start" : "See yourself then: " + When(b).ToLowerInvariant())" @onclick="() => _age = now.Band == b ? null : FaceCast.AgeOf(b)"><Likeness Look="then" Accent="@C.Accent" Close="true" W="62" H="62" /><span>@When(b)</span></button> }
             </div>
             <div class="fp-acts">
                 <button type="button" class="chip" @onclick="RollAll"><Icon Name="rolling-dices" Tone="ivory" Size="18" />Someone new</button>
@@ -41,10 +41,10 @@
                 @Swatches("Hair colour", Looks.Hues, HairInk, At(Looks.Hues, now.Hue), face.Hair, v => face.Hair = v)
             </div>
             @if (now.Band != "child") { @Pictures("Hair", Looks.Hair(C.Sex), At(Looks.Hair(C.Sex), now.Hair), face.Style, v => face.Style = v, x => now with { Hair = x }) }
-            @if (!her && !young) { @Pictures("Beard", Looks.Beards, At(Looks.Beards, now.Beard), face.Beard, v => face.Beard = v, x => now with { Beard = x }) }
-            @Pictures("Bearing", Looks.Moods, At(Looks.Moods, now.Mood), face.Mood, v => face.Mood = v, x => now with { Mood = x }, "How your face is set when nobody has given you cause to change it.")
-            @Pictures("Brows", Looks.Brows, now.Brow - 1, face.Brow, v => face.Brow = v, x => now with { Brow = int.Parse(x) })
-            @if (now.Dress is not ("uniform" or "armour")) { @Pictures("Clothes", Looks.Dresses, At(Looks.Dresses, now.Dress), face.Dress, v => face.Dress = v, x => now with { Dress = x, Rank = 0 }, "Always in your house's colour. Left alone, you dress for your office: a head of house wears its chain, the Courts a robe, the Administration a coat with its rank at the collar.", false) }
+            @if (!her && !young) { @Pictures("Beard", Looks.Beards, At(Looks.Beards, now.Beard), face.Beard, v => face.Beard = v, x => now with { Beard = x }, view: "near") }
+            @Pictures("Bearing", Looks.Moods, At(Looks.Moods, now.Mood), face.Mood, v => face.Mood = v, x => now with { Mood = x }, "How your face is set when nobody has given you cause to change it.", "near")
+            @Pictures("Brows", Looks.Brows, now.Brow - 1, face.Brow, v => face.Brow = v, x => now with { Brow = int.Parse(x) }, view: "near")
+            @if (now.Dress is not ("uniform" or "armour")) { @Pictures("Clothes", Looks.Dresses, At(Looks.Dresses, now.Dress), face.Dress, v => face.Dress = v, x => now with { Dress = x, Rank = 0 }, "Always in your house's colour. Left alone, you dress for your office: a head of house wears its chain, the Courts a robe, the Administration a coat with its rank at the collar.", "wide") }
             else { <Section Title="Clothes"><p class="fr-note hint">The Navy wears its uniform, in your house's colour, with your rank at the collar.</p></Section> }
             @if (her && now.Band != "child") { @Pictures("At the ears", Looks.Ears, At(Looks.Ears, now.Ears), face.Ears, v => face.Ears = v, x => now with { Ears = x, Hair = now.Hair is "tied" or "updo" or "knot" or "rows" or "crop" or "shaved" or "bald" ? now.Hair : "updo" }) }
             <Section Title="An old scar">
@@ -66,7 +66,7 @@
     private Appearance? Now => At(Age);
     private Appearance? At(int? age) => age is not { } a ? null : Portrait.AppearanceOf(G, CharacterWorkshop.SelfId, C.Sex, a, C.Face.Encode(), Blood, unborn: true, station: a < FaceCast.ChildUntil || a == 16 && Age > 17 ? null : Station);
     private static int At(IReadOnlyList<Looks.Choice> list, string key) { for (int i = 0; i < list.Count; i++) if (list[i].Key == key) return i; return -1; }
-    private static string When(string band) => band switch { "child" => "a child", "youth" => "in youth", "adult" => "grown", "older" => "in middle age", _ => "in old age" };
+    private static string When(string band) => band switch { "child" => "Child", "youth" => "Youth", "adult" => "Grown", "older" => "Middle age", _ => "Old age" };
     private static string Mark(bool now, bool chosen) => now ? chosen ? "on" : "by-dice" : "";
     private IEnumerable<(AncestryDef anc, int i, string face)> Faces() => G.Content!.Ancestries.OfTheReach.SelectMany(a => G.Portraits!.Book.Painted(C.Sex, a.Id).Select((f, i) => (a, i, f.Name)));
     private async Task Do(Action change) { Keep(); change(); await Changed.InvokeAsync(); }
@@ -93,10 +93,10 @@
             <ChildContent><div class="fp-dots" role="group" aria-label="@title">@for (int i = 0; i < list.Length; i++) { int k = i; <button type="button" class="@Mark(k == now, chosen >= 0)" style="background:@ink[k]" title="@list[k].Name" aria-label="@list[k].Name" aria-pressed="@(k == now ? "true" : "false")" @onclick="() => Do(() => set(k))"></button> }</div></ChildContent>
         </Section>
     };
-    private RenderFragment Pictures(string title, IReadOnlyList<Looks.Choice> list, int now, int chosen, Action<int> set, Func<string, Appearance> with, string info = "", bool close = true) => __builder =>
+    private RenderFragment Pictures(string title, IReadOnlyList<Looks.Choice> list, int now, int chosen, Action<int> set, Func<string, Appearance> with, string info = "", string view = "close") => __builder =>
     {
         <Section Title="@title" Info="@info"><Right>@Dice(chosen < 0, () => set(-1))</Right>
-            <ChildContent><div class="fp-grid">@for (int i = 0; i < list.Count; i++) { int k = i; <button type="button" class="face @Mark(k == now, chosen >= 0)" data-part="@list[k].Key" title="@list[k].Name" aria-pressed="@(k == now ? "true" : "false")" @onclick="() => Do(() => set(k))"><span class="face-img"><Likeness Look="with(list[k].Key)" Accent="@C.Accent" Close="close" /></span><span class="face-nm">@list[k].Name</span></button> }</div></ChildContent>
+            <ChildContent><div class="fp-grid">@for (int i = 0; i < list.Count; i++) { int k = i; <button type="button" class="face @Mark(k == now, chosen >= 0)" data-part="@list[k].Key" title="@list[k].Name" aria-pressed="@(k == now ? "true" : "false")" @onclick="() => Do(() => set(k))"><span class="face-img"><Likeness Look="with(list[k].Key)" Accent="@C.Accent" Close="@(view == "close")" Near="@(view == "near")" /></span><span class="face-nm">@list[k].Name</span></button> }</div></ChildContent>
         </Section>
     };
     private static readonly string[] SkinInk = { "#f3dcc9", "#ebcdb2", "#dcb491", "#c4946c", "#a87650", "#86583a", "#643f29", "#43291b" };

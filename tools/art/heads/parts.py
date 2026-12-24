@@ -124,11 +124,14 @@ def dress(d,sex,kind):
 def worn(d,sex,kind):
     """on the head or at the ears: drawn on the bare head"""
     m=start(sex,skull(sex)); flesh(m); (crown if kind in('circlet','laurel') else ears)(m,kind); out_(d,f'worn_{sex}_{kind}')
+def babe_(d,sex,kind):
+    """a child of under three, whole: swaddled in undyed wool, it needs no parts"""
+    import babe; n=int(os.environ.get('SIZE','760')); babe.babe(d,next(k for k in babe.KINDS if k[:2]==kind),int(sex=='female'),n,28,lambda:out_(d,f'babe_{sex}_{kind}'))
 GROWN=('female','male')
 JOBS=[('bare',s,'') for s in SKULL]+[('dress',s,k) for s in GROWN for k in GARB]+[('dress','child',k) for k in('coat','stole','mantle')]+[('worn',s,k) for s in GROWN for k in('circlet','laurel')]+[('worn','female',k) for k in('studs','drops','hoops')]+[('hair',s,h) for s in HAIR for h in HAIR[s]]+[('beard','male',b) for b in BEARDS]
 FACES_=[('face',p,b,f) for n in range(3) for f in MOODS for b in('adult','older','elder','youth','child') if b!='child' or f in KID for p in PEOPLE if p[-1]==str(n+1)]
-JOBS+=FACES_
-DO=dict(bare=bare,dress=dress,hair=hair_,beard=beard_,face=face,worn=worn)
+JOBS+=[('babe',s,k) for s in GROWN for k in('af','ea','le','me','no','so','st')]+FACES_
+DO=dict(bare=bare,dress=dress,hair=hair_,beard=beard_,face=face,worn=worn,babe=babe_)
 if __name__=='__main__':
     # run several at once with the same OUT_DIR: each takes the next job nobody has (OUT/name.lock)
     import fnmatch; d,only=sys.argv[1],sys.argv[2:]; os.makedirs(d,exist_ok=True)
