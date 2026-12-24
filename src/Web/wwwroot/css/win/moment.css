@@ -172,3 +172,4 @@
 .pro-who figcaption { margin-top: .6667rem; text-align: center; text-shadow: 0 1px 4px #000000; } .pro-who b { display: block; font: 600 1.2rem/1.2 var(--f-display); color: #fff0da; } .pro-who figcaption span { font: 500 .9333rem/1.4 var(--f-ui); color: #ddd6c8; }
 :where(.ui-w1100) .pro-stage { column-gap: 1.6rem; }
 @media (prefers-reduced-motion: reduce) { .pro-art, .pro-words, .pro-who { animation: none; } }
+.mo-words .mo-more > summary::before { content: none; display: none; }   /* no fold arrow over its i */

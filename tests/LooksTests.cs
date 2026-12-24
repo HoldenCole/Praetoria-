@@ -61,11 +61,24 @@ public class LooksTests
             for (int i = 0; i < 60; i++) for (int age = 3; age < 95; age += 4)
                 Check(Looks.Of(null, null, Book, $"p{i}{blood}", sex, age, blood, station: new Station(new[] { "none", "military", "law", "stewardship" }[i % 4], i % 7, i % 5 == 0))!);
             void Try(string key, int of) { for (int i = 0; i < of; i++) Check(Looks.Of(null, null, Book, "p", sex, 60, blood, $"{key}={i}")!); }
-            Try("style", Looks.Hair(sex).Count); Try("beard", Looks.Beards.Length); Try("mood", Looks.Moods.Length); Try("dress", Looks.Dresses.Length); Try("ears", Looks.Ears.Length); Try("scar", 2);
+            Try("style", Looks.Hair(sex).Count); Try("beard", Looks.Beards.Length); Try("mood", Looks.Moods.Length); Try("dress", Looks.Dresses.Length); Try("ears", Looks.Ears.Length); Try("scar", 2); Try("shape", Looks.Shapes.Length);
         }
         foreach (var blood in Bloods.Append("")) foreach (var sex in new[] { "female", "male" }) foreach (int age in new[] { 0, 2 }) Need(Looks.Of(null, null, Book, "babe", sex, age, blood)!.Face);
         foreach (var sex in new[] { "female", "male" }) { Need($"worn_{sex}_laurel"); Need($"worn_{sex}_circlet"); Need($"dress_{sex}_furs"); }
         Assert.True(bad.Count == 0, $"{bad.Count}: {string.Join(", ", bad.OrderBy(x => x).Take(12))}");
+    }
+
+    /// <summary>Two brothers of a start share a painted face at the worst (there are three to a people), and are still not the same person twice:
+    /// the Old Lion and Bastien (the price trend, 2026-12-24: "Aurel and Bastien are twins").</summary>
+    [Fact]
+    public void WhoSharesAFace_HasAHeadOfAnotherShape_OrOtherHair()
+    {
+        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), 7UL); var cat = ContentLoader.LoadFromDirectory(ContentLocator.FindContentDir()).Ancestries; FaceCast.Settle(w, cat, Book);
+        Appearance Of(string id) { var c = w.Char(id)!; return Looks.Of(w, cat, Book, c.Id, c.Sex, c.Age, Lineage.Of(w, cat, c))!; }
+        var (aurel, bastien) = (Of("aurel_castellan"), Of("bastien_castellan"));
+        Assert.True(aurel.Face != bastien.Face || aurel.Shape != bastien.Shape && aurel.Hair != bastien.Hair, $"{aurel} and {bastien}");
+        var seen = FaceCast.Circle(w, cat).Where(m => m.Age >= FaceCast.ChildUntil).Select(m => Of(m.Id)).ToList(); int twins = seen.GroupBy(a => (a.Face, a.Shape, a.Hair, a.Band)).Sum(g => g.Count() - 1);
+        Assert.True(twins * 20 <= seen.Count, $"{twins} of {seen.Count} are somebody else over again");
     }
 
     /// <summary>What the player chose is what is shown, at every age it can be: the hair is a grown person's, and a beard a man's.</summary>

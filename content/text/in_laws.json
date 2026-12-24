@@ -4,6 +4,10 @@
       "id": "a_death_in_their_family",
       "title": "A Letter Edged in Black",
       "body": "The letter is edged in black and addressed to {spouse.first}, not to you. {spouse.He} reads it at the window and folds it very small. {dead.name} is dead: {fact:mourned_kin@dead|one of the family}, and ill for less time than anyone knew. {spouse.first} does not cry in front of you. {spouse.He} asks when the next ship leaves, and then, more quietly, whether you will come.",
+      "replies": {
+        "go_with_them": {"by": "spouse", "mood": "warm", "says": "Everyone there says how like {dead.first} {spouse.first} is. {spouse.He} holds your hand under the table through all of it. “I'm not, am I?” {spouse.he} says on the ship. “I never could whistle.”"},
+        "keep_the_house": {"by": "spouse", "mood": "proud", "says": "“No. I see that,” says {spouse.first}. {spouse.He} takes the small bag, not the large one. {spouse.He} has left you a list of what the cook needs telling."}
+      },
       "choices": {
         "go_with_them": "Go with {spouse.first}, and let the house wait a week (1 clout).",
         "write_in_your_own_hand": "Write to the family in your own hand, and stay.",

@@ -268,7 +268,9 @@ public static class Alerts
         // victories for a triumph" beside "1 of 3 victories toward a triumph" on the General tab)
         else if (CaesarSystem.Laureate(w, house) is { } laurelled && CaesarSystem.Laurels(w, laurelled) >= CaesarSystem.TriumphLaurels && !w.IsImperium)
             Add(Military, Info, TriumphSays(w, house, m, laurelled), TriumphMovable(m) ? "senate:move" : "senate:chamber");
-        if (me.Health < LifeSystem.Sound) Add(Health, Danger, me.Health < LifeSystem.Frail ? "Your health is failing" : "You are ailing", Physicians);
+        // one who is only old has nothing a physician can treat, and the red alert that sent them to a locked button said there was (the price
+        // trend, 2026-12-24: "a permanent red alert with no cure")
+        if (me.Health < LifeSystem.Sound && !(me.Health >= LifeSystem.Cap(me) && !me.Flags.Contains(LifeSystem.IllChar))) Add(Health, Danger, me.Health < LifeSystem.Frail ? "Your health is failing" : "You are ailing", Physicians);
         if (me.Flags.Contains(LifeSystem.IllChar)) Add(Health, Danger, "You are ill", Physicians);
         if (w.HasFlag(WealthSystem.DebtFlag)) Add(Money, Danger, "One of the house is in debt", "house:purse");
         // with how long they wait: one who goes unanswered goes, and says so only then (round 4, veteran C13: "waited 2 years for an answer

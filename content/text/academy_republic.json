@@ -24,6 +24,10 @@
       "id": "the_study_circle",
       "title": "The Study Circle",
       "body": "{friend.name} of {friend.house} catches you on the cloister stair with a list in {friend.his} hand and three names on it already. “A study circle,” {friend.first} says. “Three nights a week, the law papers and the tactical problems, in my rooms, because mine have the good stove. Anyone who'll do the reading. I'm told you do the reading.” {friend.He} holds out a pencil. “There's tea. It's terrible tea, but there's a great deal of it.”",
+      "replies": {
+        "join_it": {"by": "friend", "mood": "warm", "says": "“Four!” says {friend.first}. “Four's a circle. Three was only a triangle.” {friend.He} is gone up the stairs before you can give the pencil back."},
+        "lead_it": {"by": "friend", "mood": "warm", "says": "“You've done a chart,” says {friend.first}, looking at the wall over {friend.his} own stove. “You've put yourself down for my chair. All right. But I'm still doing the tea.”"}
+      },
       "choices": {
         "join_it": "Take the pencil and put your name on the list.",
         "lead_it": "Join, and have the circle running to your own timetable within a fortnight.",
@@ -34,6 +38,10 @@
       "id": "the_house_question",
       "title": "What Does Your House Stand For?",
       "body": "Across the mess table, {other.name} of {other.house} puts down {other.his} spoon and asks it straight out. “What does {self.house} actually stand for? In the Senate, I mean. Not the motto.” At home nobody asks, because everyone knows. Here it is a fair question, from someone whose house may sit across the chamber from yours for the next forty years, and the end of the table has gone quiet to hear what you say.",
+      "replies": {
+        "answer_plainly": {"by": "other", "mood": "warm", "says": "“That's wrong,” says {other.first} at once, pulling {other.his} chair in, “and I can tell you why.” It goes on through the pudding. “Same time tomorrow?” {other.he} asks at the end."},
+        "make_a_joke_of_it": {"by": "other", "mood": "warm", "says": "“Ours too,” says {other.first}, taking the bread. “We've voted for it every year since the founding.” {other.He} still wants to know. You can see {other.him} putting it by for later."}
+      },
       "choices": {
         "answer_plainly": "Say it plainly, and be ready to be argued with.",
         "make_a_joke_of_it": "“Supper, mostly.” Make a joke of it, and pass the bread.",
@@ -44,6 +52,11 @@
       "id": "the_fencing_salle",
       "title": "The Fencing Salle",
       "body": "A friendly bout in the salle, buttons on the points, first to five touches. {rival.name} of {rival.house} is across the piste, settling {rival.his} mask, and half the year has found a reason to be along the wall, stretching. “Do go easy on me,” {rival.first} says, in the voice of someone who has no intention of returning the favour. The fencing master lifts a hand. “Masks down. On guard.” The salle goes very quiet.",
+      "replies": {
+        "win_gracefully": {"by": "rival", "mood": "warm", "says": "“I did ask you to go easy,” says {rival.first}, inside the mask. When it comes off {rival.he} is grinning, and very red. “I'd have hated it if you had.”"},
+        "lose_gracefully": {"by": "rival", "mood": "warm", "says": "“You had me worried at four,” {rival.first} says. {rival.He} has pulled off a glove to shake hands, which one doesn't, and holds up the palm. It is shaking. “Look at that. You did that.”"},
+        "demand_a_rematch": {"by": "rival", "mood": "proud", "says": "“You can't go home until you've won one, is that it?” says {rival.first}, rubbing {rival.his} wrist. “We'd have been here all night. I had to let somebody.”"}
+      },
       "choices": {
         "win_gracefully": "Fence to win, and offer your hand before your mask is off.",
         "lose_gracefully": "Fence fair. If {rival.first} is the better, salute and say so.",
@@ -54,6 +67,11 @@
       "id": "the_debating_society",
       "title": "The Debating Society",
       "body": "The debating society, in the old library, with a fire at one end and the benches packed. The motion this week is that the franchise of the Reach be widened. {rival.name} of {rival.house} is down to speak against it, and is going over {rival.his} notes with a pencil. The secretary looks along the front bench and finds you. “We're a speaker short from the floor,” the secretary says. “For or against, I don't mind which. Five minutes.” Nothing rides on it but the vote in the room. Everyone cares enormously.",
+      "replies": {
+        "speak_for_the_motion": {"by": "rival", "mood": "proud", "says": "{rival.first} has stopped making notes. “I've got nothing for the third one,” {rival.he} says to you as you sit down. “The one about your cook. That was a low trick. Is it true?”"},
+        "speak_against_it": {"by": "rival", "mood": "proud", "says": "“You've used it all up,” {rival.first} whispers, as you sit down beside {rival.him}, turning over {rival.his} pages one after another. “That was mine. And that was mine. I had a joke there.”"},
+        "second_your_rival": {"by": "rival", "mood": "warm", "says": "{rival.first} goes on looking at you until the secretary coughs. “I'm sorry,” {rival.he} tells the room, “I had a whole page here about what my opponent would say.”"}
+      },
       "choices": {
         "speak_for_the_motion": "Speak for the motion, and for a wider franchise, against {rival.first}.",
         "speak_against_it": "Speak against the motion as well, from {rival.first}'s own bench, and better than {rival.him}.",
@@ -64,6 +82,10 @@
       "id": "the_regatta",
       "title": "The Regatta",
       "body": "The year's pinnace race: round the outer marker and home, with the whole Academy at the gallery glass. Your boat is drawn beside {rival.name}'s on the line. At the outer marker there is room to cut inside, within the rules and only just, for anyone who wants it badly enough. {rival.first}'s voice comes over the open channel. “See you at the turn,” {rival.he} says. Your crew is looking at you. So is a cadet with no boat this year, who would give anything for your seat.",
+      "replies": {
+        "race_to_win": {"by": "rival", "mood": "proud", "says": "“That was my paint!” says {rival.first}, over the open channel, to the whole gallery. You have some of it on your bow. It is a rather nice blue."},
+        "race_fair_and_wide": {"by": "rival", "mood": "warm", "says": "There is a silence on the channel. “You left me room,” says {rival.first}. “Why did you leave me room?” And then, “Never mind. Row!”, although nobody has rowed one of these for nine hundred years."}
+      },
       "choices": {
         "race_to_win": "Cut inside {rival.first} at the turn. It is within the rules, just.",
         "race_fair_and_wide": "Give {rival.first}'s boat room at the turn, and race {rival.him} home fair.",
@@ -74,6 +96,10 @@
       "id": "the_prank",
       "title": "The Clock-Tower Roof",
       "body": "After lights, three cadets in stockinged feet come to your door with a plan and a coil of rope. Every stick of furniture in {target.name}'s study is to go up onto the clock-tower roof by morning, arranged exactly as it was, down to the inkwell. “Nobody gets hurt,” one of them whispers. “{target.first} gets furious, which is the point. We need one more pair of hands for the desk. It's oak.” Down the corridor, {target.first}'s door is shut and dark.",
+      "replies": {
+        "join_in": {"by": "target", "mood": "proud", "says": "In the morning {target.first} is up there, sitting at the desk, in {target.his} nightshirt, writing a letter. “I'd like it noted,” {target.he} calls down, “that the lamp was on the left.”"},
+        "talk_them_out_of_it": {"by": "target", "mood": "warm", "says": "{target.first}'s door opens, once they've gone, by about an inch. “I heard all that,” {target.he} says. “I'd got a chair against the handle.” The door shuts, and opens again. “Thank you.”"}
+      },
       "choices": {
         "join_in": "Take an end of the desk. It is oak, and the roof is high.",
         "talk_them_out_of_it": "Talk them out of it, quietly, before anyone touches the desk.",
@@ -95,6 +121,10 @@
       "id": "the_visiting_senator",
       "title": "The Visiting Senator",
       "body": "{senator.name} of {senator.house} has come to address the year: one of the people who actually run the Reach, in the flesh, in a good coat, with a clerk at {senator.his} elbow. {senator.He} speaks for half an hour without notes, then leans on the lectern. “I'm told I must take questions,” {senator.first} says. “I'm told there are ten minutes. Make them good ones. I remember the good ones, and I remember who asked them.” Hands go up all over the hall.",
+      "replies": {
+        "ask_about_the_fleets": {"by": "senator", "mood": "warm", "says": "“Because they cost money,” says {senator.first}, “and because each of us is afraid of the others having them.” The clerk has stopped writing. “No, put it down,” {senator.he} says. “They asked nicely.”"},
+        "ask_about_the_law": {"by": "senator", "mood": "warm", "says": "{senator.first} takes off {senator.his} spectacles. “There was one about bread,” {senator.he} says. “I voted for it. I was home for dinner by six.” {senator.He} asks your name afterwards, and has the clerk spell it."}
+      },
       "choices": {
         "ask_about_the_fleets": "Ask why the Reach keeps so few hulls, and wait for an honest answer.",
         "ask_about_the_law": "Ask which of its Acts the Senate most regrets passing.",
@@ -105,6 +135,11 @@
       "id": "the_borrowed_notes",
       "title": "The Borrowed Notes",
       "body": "A week before the papers, {friend.name} of {friend.house} is at your door with an empty satchel and the look of someone who has not slept. “I'm a term behind on the law reading,” {friend.first} says. “A whole term. I don't know how it happened. Actually, I do. Could I borrow your notes? I'd copy them tonight and have them back by breakfast.” {friend.He} is already looking past you at the shelf where they are kept.",
+      "replies": {
+        "lend_them": {"by": "friend", "mood": "warm", "says": "They come back at breakfast, as promised, with a jam stain on page nine and a correction on page forty. “You'd got the date wrong,” says {friend.first}, grey in the face. “I looked it up. It seemed the least that I could do.”"},
+        "study_together": {"by": "friend", "mood": "warm", "says": "At four in the morning {friend.first} sits up. “Oh,” {friend.he} says. “It's about who has to prove it. It was always about who has to prove it.” Then {friend.he} falls asleep on your floor."},
+        "refuse": {"by": "friend", "mood": "proud", "says": "“No. That's fair,” says {friend.first}, shutting the empty satchel. “It is your week.” {friend.He} tries the next door along. You can hear that {friend.he} says it all over again."}
+      },
       "choices": {
         "lend_them": "Hand over the notes, and do not ask for them back until after.",
         "study_together": "“Come at eight. Bring coffee.” Go through all of it together, twice.",
@@ -125,6 +160,11 @@
       "id": "the_rivals_hand",
       "title": "The Rival's Hand",
       "body": "The last evening of the year, and the hall is loud with leaving. {rival.name} of {rival.house}, who has spent the year trying to beat you at everything, and whom you have spent the year trying to beat, is crossing the floor towards you with a hand already out. “I'm told we shall be in the Senate together for forty years,” {rival.first} says. “I thought we might start now, and save time.” Around the two of you, the talk has stopped.",
+      "replies": {
+        "take_it": {"by": "rival", "mood": "warm", "says": "“That's a grip,” says {rival.first}, wincing, and does not let go. “I'd have been a good deal worse at all this, you know, if you'd been a bit worse at it too.”"},
+        "a_nod_will_do": {"by": "rival", "mood": "warm", "says": "The hand goes smoothly up and smooths {rival.his} hair instead. {rival.first} nods. “Yes,” {rival.he} says. “I should probably have started with that.”"},
+        "not_yet": {"by": "rival", "mood": "proud", "says": "{rival.first} laughs, and gets out a pocket book. “Ten years,” {rival.he} says, writing. “I'll have put on weight. You'll have to look for me.”"}
+      },
       "choices": {
         "take_it": "Take the hand, and mean it.",
         "a_nod_will_do": "Nod, and let {rival.first} nod back. That will do between you.",
@@ -135,6 +175,9 @@
       "id": "passing_out_eve",
       "title": "The Night Before",
       "body": "Tomorrow the year passes out and the world begins: the Senate, the fleets, the ledgers, all of it at once. Tonight there is nothing left to revise. The trunks are packed and stand along the corridor like a queue. {friend.name} of {friend.house} puts {friend.his} head round your door. “Some of us are going up on the clock-tower roof,” {friend.first} says. “No furniture this time. Just the view. Come up. It's the last chance.”",
+      "replies": {
+        "stand_with_friends": {"by": "friend", "mood": "warm", "says": "There are sixteen of you, and one blanket. “That's my house, that light,” says {friend.first}, pointing. Everybody tells {friend.him} that it's a ship. {friend.He} goes on waving to it all the same."}
+      },
       "choices": {
         "stand_with_friends": "Go up on the clock-tower roof with {friend.first} and the others.",
         "write_home": "Write home: the order of merit, the names worth knowing, and a coat.",
@@ -154,6 +197,9 @@
       "id": "the_mess_table",
       "title": "The Mess Table",
       "body": "Supper at the long table, and {friend.name} of {friend.house} across from you with a story about home that has improved since you last heard it. “And my uncle stands up in front of the whole household,” {friend.first} says, “and says: ‘Nobody leaves this room until the goat is found.’ And nobody did. For two days.” The table laughs. {friend.He} looks at you, eyebrows up, waiting for one of yours.",
+      "replies": {
+        "trade_stories": {"by": "friend", "mood": "warm", "says": "“That never happened,” says {friend.first}, wiping {friend.his} eyes. You say that yours is as true as the goat. “The goat is entirely true,” {friend.he} says. “It was in the piano.”"}
+      },
       "choices": {
         "trade_stories": "Tell one of yours, and improve on the truth at the same rate.",
         "listen": "Let {friend.first} talk, and learn how {friend.house} sees the Reach."

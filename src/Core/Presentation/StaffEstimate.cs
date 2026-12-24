@@ -70,7 +70,7 @@ public static class StaffEstimate
 
     /// <summary>The house's other fleets that may be sent with this one on the same course, in one order (docs/ALIVE_PLAN.md, item 3: "one
     /// action to send several fleets to one rally point"): lying still, each one's own order allowed but for the treasury action it costs,
-    /// which the head pays one by one as they sail.</summary>
+    /// which one order pays once for them all.</summary>
     public static List<Fleet> SendWith(World w, CommandContext ctx, FleetRules rules, string actorId, Fleet f, IReadOnlyList<string> route, string after = "")
     {
         if (route.Count == 0) return new();
@@ -80,6 +80,10 @@ public static class StaffEstimate
             .Where(x => new MoveFleetCommand(actorId, x.Id, route[0], rules, route.Skip(1).ToList(), after).Refusal(ctx) is not { } no || no == shortOfPool)
             .OrderByDescending(x => x.Strength).ThenBy(x => x.Id, StringComparer.Ordinal).ToList();
     }
+
+    /// <summary>The fleet and every other of the house's under way to the same system: they fight there together, so the map's order bar
+    /// counts them together (the price trend, 2026-12-24: "58 for one, 29 for the other to the same target, never the two").</summary>
+    public static List<Fleet> Together(World w, Fleet f, string systemId) => Bound(w, f, systemId).Prepend(f).ToList();
 
     /// <summary>The house's other fleets under way to a system, to fight there with the one being sent: not away, not laid up.</summary>
     public static List<Fleet> Bound(World w, Fleet f, string systemId) => w.Fleets.Values

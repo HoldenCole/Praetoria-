@@ -43,6 +43,11 @@
       "id": "the_fuel_contract",
       "title": "The Fuel Contract",
       "body": "A letter comes from {buyer.name} of {buyer.house}, written with the careful courtesy of someone whose fleet is nearly dry. “Four tanks of helium-3,” {buyer.he} writes, “at a fair price, between houses at peace. I would not ask if the Exchange had any to sell.” The house's tanks are full; the steward sounded them this morning. Your factor reads the letter twice and smiles at the second reading. “Fuel is the one thing a navy cannot bluff,” the factor says. “{buyer.first} will pay what we ask. The question is how much we want {buyer.him} to remember it.”",
+      "replies": {
+        "sell_four": {"by": "buyer", "mood": "warm", "says": "“They're running with the lights on tonight,” {buyer.first} writes. “I went up to look. It's a foolish waste of fuel. I thought that you'd like to know what it looked like.”"},
+        "sell_dear": {"by": "buyer", "mood": "proud", "says": "“I have paid it,” {buyer.first} writes. “I've had the bill hung in the wardroom, where the young ones can see what it is to run dry.”"},
+        "refuse": {"by": "buyer", "mood": "proud", "says": "“I quite understand,” {buyer.first} writes. “We shall row.”"}
+      },
       "choices": {
         "sell_four": "Sell four tanks at a fair price. Sixteen hundred credits and a kind word.",
         "sell_dear": "Name a price that will make {buyer.him} wince. Twenty-four hundred credits.",

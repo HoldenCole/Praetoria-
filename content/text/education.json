@@ -4,6 +4,11 @@
       "id": "not_made_for_it",
       "title": "Not Made for It",
       "body": "{child.name}'s tutor has asked for a word, and stands in your study turning a slate over in both hands. “The child is not slow,” the tutor says carefully. “Nor idle. But the course you set is not where {child.first}'s mind goes. Every lesson is a hill. Yesterday {child.he} hid in the stables until supper rather than come to the schoolroom.” The slate is covered in sums, half of them crossed out by a small, furious hand. “And {child.he} has started to say it is your doing.”",
+      "replies": {
+        "let_them_follow_their_bent": {"by": "child", "mood": "warm", "says": "“For ever?” says {child.first}. “I don't have to do hills ever?” {child.He} is out of the door, and then back again, out of breath. “There's a horse with a bad foot. I know what's wrong with it. Come and look!”"},
+        "they_will_learn_it": {"by": "child", "mood": "proud", "says": "{child.first} goes. {child.He} goes very slowly, touching every single post on the stair. The next slate that comes down to you has all its sums right, and has been snapped across the middle."},
+        "find_a_better_teacher": {"by": "child", "mood": "warm", "says": "“This one's got a frog,” {child.first} tells you at supper, as one might report on a new country. “We worked out how high it jumps. That's not lessons, though. She said that it was. It isn't.”"}
+      },
       "choices": {
         "let_them_follow_their_bent": "Let {child.first} put the books away and follow {child.his} own bent.",
         "they_will_learn_it": "“{child.He} will learn it all the same.” Send {child.him} back to the schoolroom.",
@@ -14,6 +19,11 @@
       "id": "far_ahead_of_their_years",
       "title": "Far Ahead of {child.His} Years",
       "body": "The tutor brings you a sheaf of {child.name}'s work and lays it on the desk as if it might go off. “I have nothing left to teach {child.him},” the tutor says. “I mean that exactly. This is work I set students twice {child.his} age, and {child.he} did it before breakfast and asked for more.” The hand is a child's, round and blotted. The working is not. People will hear of this soon enough. The tutor is waiting to hear what you mean to make of it first.",
+      "replies": {
+        "let_them_be_a_child": {"by": "child", "mood": "warm", "says": "{child.first} considers it. “Can I still do the sums?” {child.he} says. “If I do the pond first?” You settle on the pond first. {child.He} comes in at dusk soaked to the neck, and does the sums."},
+        "give_them_the_best": {"by": "child", "mood": "warm", "says": "“He got one wrong,” {child.first} tells you, in a whisper, of the great man in the schoolroom. {child.He} is shocked. “I didn't say so. I put a small dot by it, so that he can find it himself.”"},
+        "let_it_be_known": {"by": "child", "mood": "proud", "says": "{child.first} does it standing on a stool, and everybody claps. That night {child.he} asks you what would happen if {child.he} got one wrong. You ask {child.him} why. “I only wondered if they'd still come,” {child.he} says."}
+      },
       "choices": {
         "let_them_be_a_child": "Tell the tutor to ease off. {child.first} has a whole life to be remarkable in.",
         "give_them_the_best": "Send for the best teacher that money can bring to the house.",
@@ -34,6 +44,11 @@
       "id": "their_study_is_their_own",
       "title": "{kin.His} Study Is {kin.His} Own",
       "body": "You asked {kin.rel}, {kin.first}, to give {kin.his} time to something the house has need of. {kin.He} has come to give you the answer in person, which is a courtesy, and the answer is no. “What I study is my own affair,” {kin.he} says. “I'm grown, {self.first}. I never asked the head of the house what the head reads in the evenings.” There is a book under {kin.his} arm. It is not the one you suggested.",
+      "replies": {
+        "let_it_be": {"by": "kin", "mood": "warm", "says": "{kin.first} had more to say, and now has nowhere to put it. “Oh,” {kin.he} says. {kin.He} holds the book out, shyly, with the title towards you. “It's about bees.”"},
+        "say_what_the_house_needs": {"by": "kin", "mood": "calm", "says": "“I heard you,” says {kin.first}. “Ten years.” {kin.He} opens the book where {kin.he} stands, and turns a page. “I'll be quite good at this by then.”"},
+        "offer_to_pay_for_a_teacher": {"by": "kin", "mood": "warm", "says": "“You'd pay for it?” says {kin.first}. “But it's no use to anyone. That's what I like about it.” {kin.He} tells you about it for an hour, and at the end it does seem to be some use."}
+      },
       "choices": {
         "let_it_be": "“You're right.” Let it drop, and say that you have.",
         "say_what_the_house_needs": "Say once what the house will need of its people in ten years, and leave it.",
@@ -44,6 +59,11 @@
       "id": "brought_on_by_one_of_the_house",
       "title": "The Teacher in the House",
       "body": "At supper a younger one of the house answers a question about the lanes that would have stumped half the grown people at the table, and then, flushed, explains the answer as well. Everyone turns to {kin.rel}, {kin.first}, who looks at {kin.his} plate. “{kin.He} made me do it over until I could,” the pupil says. “Every evening, for years.” Nobody asked the head of the house for any of it. The work was done after {kin.first}'s own day's work was over.",
+      "replies": {
+        "thank_them_before_the_house": {"by": "kin", "mood": "warm", "says": "“It was only evenings,” says {kin.first} to the plate. The pupil has started everyone banging on the table. {kin.first} puts a hand over {kin.his} eyes. {kin.He} is smiling under it."},
+        "a_purse_for_their_trouble": {"by": "kin", "mood": "warm", "says": "{kin.first} spends all of it on books within the week. {kin.He} brings you the bill, to show you. Every one of them is for the same age."},
+        "take_it_as_their_duty": {"by": "kin", "mood": "calm", "says": "“Pass the greens,” says {kin.first} to the pupil, in the quiet. “You got the third part wrong, by the way.” They bend their heads together over it. Neither of them looks up the table."}
+      },
       "choices": {
         "thank_them_before_the_house": "Thank {kin.first} at table, by name, before the whole house.",
         "a_purse_for_their_trouble": "Send {kin.first} a purse, with a line saying what it is for.",

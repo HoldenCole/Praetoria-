@@ -148,7 +148,7 @@ public static partial class OwnAim
                 bool had = near >= 100 && !landless && !owes && !insolvent;
                 if (!had) near = Math.Min(near, 90);
                 string but = landless ? " But the house holds no world." : owes ? $" But the house owes {Money.Credits(house.Debt)}." : insolvent ? " But the treasury is below nought." : "";
-                return new Aim(wants, near, had, $"The house was worth {Money.Show(house.Wealth)} as the year opened; at {Money.Show(bar)} it is rich again, if it holds a world and owes nothing. {(bar > AmbitionSystem.RestoredAt ? $"That is the worth of the middle house of the Reach, which grows as every house does; never less than {Money.Show(AmbitionSystem.RestoredAt)}. " : "")}Its worth is its treasury, its stores, its worlds and its ventures, less what it owes.{but}",
+                return new Aim(wants, near, had, $"The house was worth {Money.Show(house.Wealth)} as the year opened; at {Money.Show(bar)} it is rich again, if it holds a world and owes nothing. {(bar > AmbitionSystem.RestoredAt ? "That would have made it one of the richer houses of the Reach as your story began, and the figure does not move. " : "")}Its worth is its treasury, its stores, its worlds and its ventures, less what it owes.{but}",
                     had ? "" : landless ? "Win back a world: by a grant petitioned for, by a marriage into a house with land, or by force." : owes ? "Clear the house's debt: what is owed is taken straight off its worth."
                     : insolvent ? "Bring the treasury back above nought." : "Found or enlarge a venture, or build on a world: what yields is counted in the house's worth.", landless ? "galaxy" : "house:ledger");
             }

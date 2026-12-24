@@ -66,6 +66,11 @@ A spread of about a tenth between buy and sell. Orders have weight: an order lar
 the price against you for that order and nudges next year's price. This is what stops a rich house emptying the market
 in one click, and it is what makes cornering a scarce good a real, visible, expensive act.
 
+Selling weighs more than buying (2026-12-24, `sellImpactPct` in content/market/goods.json): each unit sold in a year goes for a little less
+than the one before it, down to three-tenths of the quoted price, and an order split in ten fetches what it fetches whole
+(`MarketSystem.Fetched`). Before this a house sold a year's stores in two clicks for five times what its estate brought in, and three of the
+price trend's buyers stopped caring what anything cost.
+
 Since 2026-11-29 (docs/STEAM_REVIEW.md 8; docs/MONEY.md, "Which year a figure belongs to"): an order is paid to the single
 credit, every unit of the lot at one price (rounded up to buy, down to sell), so a lot is its unit's price times its count; and
 the price to buy is never below the price to sell. The tariff law and its edicts can take more off a purchase than half the
@@ -747,7 +752,8 @@ an embargo), and the claim's price came with no reason.
 
 Manpower is still not sold on the exchanges: the brokers hire men out (`HireOut`). They pay the market's price of manpower (held under any
 edict's ceiling), less their cut of 15, and less again for the men they still have on their hands across the Reach: a share of
-`Depth / (Depth + on hand)`, with `Depth` 60, so 60 men on their hands halve the price. Half of those on their hands are placed each year
+`Depth / (Depth + on hand)`, with `Depth` 40 (60 until 2026-12-24), so 40 men on their hands halve the price; the brokers pay 60 in the
+hundred of the market's price (85 until then: a buyer of the price trend made four years' income in half a minute). Half of those on their hands are placed each year
 (counters `hire_glut`, `hire_glut_year`). Men raised past the muster cap are priced as the year turns, before any of them weigh, and weigh
 from the next year. A house may also hire out men it holds now, from the Exchange's manpower row (`HireOutMenCommand`), to the single
 credit; the row says the rule and the price. Every payback that counts manpower values the men the worlds can still muster at the market's

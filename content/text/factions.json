@@ -4,6 +4,10 @@
       "id": "an_invitation_to_the_benches",
       "title": "An Invitation to the Benches",
       "body": "{whip.name} of {whip.house} asks you to dinner, and over the second course asks whether {self.house} has thought of sitting with a bench. “There are benches in the chamber now,” {whip.first} says. “Houses that vote together and are counted together. A house alone has a vote, which is a fine thing to have. A bench has a say.” The plates are cleared. {whip.first} turns {whip.his} glass slowly and waits, like someone who has asked this before and usually heard yes.",
+      "replies": {
+        "hear_them_out": {"by": "whip", "mood": "warm", "says": "“What's it worth?” {whip.first} says. {whip.He} puts the glass down, very pleased. “Nobody ever asks me that before the cheese. It depends on who thinks you'd never sell it.”"},
+        "my_vote_is_my_own": {"by": "whip", "mood": "proud", "says": "“Its own,” says {whip.first}. “Yes. They say that I snore, too, but nobody's ever done anything about it.” {whip.He} sees you to your coat {whip.himself}."}
+      },
       "choices": {
         "hear_them_out": "Hear {whip.first} out to the last course, and ask what a vote is worth.",
         "my_vote_is_my_own": "“{self.house}'s vote is its own.” Thank {whip.first} for the dinner."

@@ -321,7 +321,7 @@ public class R1FleetsJTests
         tc.Fleets.DeclareWar(w, house.Id, "marrow");
         tc.Fleets.MakePeace(w, house.Id, "oriel", terms: false);
         Assert.Equal("", c.HiredBy); Assert.False(w.Fleets.ContainsKey(FreeCompanySystem.FleetIdOf(d.Id)));
-        Assert.Contains(w.News, n => n.Text.Contains("The Iron Lanterns have left your service: the war it was hired for is over. Their pay stops"));
+        Assert.Contains(w.News, n => n.Text.Contains("The Iron Lanterns have left your service: the war they were hired for is over. Their pay stops"));
     }
 
     [Fact]
@@ -350,7 +350,7 @@ public class R1FleetsJTests
         Assert.Equal(before - c.Pay, house.Treasury.Credits);
         w.Turn += 1; FreeCompanySystem.Tick(w, Content.Companies);
         Assert.Equal("", c.HiredBy);
-        Assert.Contains(w.News, n => n.Text.Contains("its term of guard at Greywater is over"));
+        Assert.Contains(w.News, n => n.Text.Contains("their term of guard at Greywater is over"));
     }
 
     [Fact]

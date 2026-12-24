@@ -4,6 +4,11 @@
       "id": "the_petition",
       "title": "The Petition",
       "body": "{petitioner.Rel}, {petitioner.first}, comes before you in {petitioner.his} good coat, with a folder of papers {petitioner.he} has plainly sorted three times. {petitioner.He} seeks your recognition of {petitioner.his} claim to {era:a legateship|a county}: real lands, a real step up, and only you, as {era:Proconsul|Duke}, can grant it. “I am not asking for a favour,” {petitioner.he} says. “I am asking for what is due.” To raise {petitioner.him} is to bind {petitioner.him} and to arm {petitioner.him}, both at once. Blood remembers what it is given, and longer what it is refused.",
+      "replies": {
+        "recognize": {"by": "petitioner", "mood": "warm", "says": "{petitioner.first} has bowed before {petitioner.he} has understood you. {petitioner.He} straightens up. “You didn't look at the folder,” {petitioner.he} says. “I had it all in there. There's a map.”"},
+        "recognize_with_terms": {"by": "petitioner", "mood": "warm", "says": "“Yes, yes, anything,” says {petitioner.first}, signing. {petitioner.He} gets to the door, and slows down, and you can see {petitioner.him} begin to read."},
+        "refuse": {"by": "petitioner", "mood": "stern", "says": "{petitioner.first} bows. {petitioner.He} puts the papers back in the folder in their right order, all of them, while you wait. “Thank you for your time,” {petitioner.he} says. “I'll know what to do with mine.”"}
+      },
       "choices": {
         "recognize": "Recognise the claim. Buy a loyalty; create a rival. Eyes open.",
         "recognize_with_terms": "Grant it, with a few quiet conditions {petitioner.first} is too eager to read.",
@@ -14,6 +19,10 @@
       "id": "the_advantageous_match",
       "title": "An Advantageous Match",
       "body": "A marriage is proposed: {bride.name} of {bride.house}, a match the heralds will dress up as romance and both councils have already priced. It would raise your standing and, by the old laws of blood, carry a claim to lands that were never yours to want until the contract was drawn. The go-between has brought a portrait, a summary of holdings, and the claim set out on a single page. “The portrait flatters,” the go-between says. “The page does not.”",
+      "replies": {
+        "wed_for_love": {"by": "bride", "mood": "warm", "says": "“They gave me a page about you as well,” says {bride.first}. “It said that you were prudent.” {bride.He} looks at you with {bride.his} head on one side. “It's wrong, isn't it? Oh, I am glad.”"},
+        "decline_match": {"by": "bride", "mood": "proud", "says": "The portrait goes back. A note comes from {bride.first} to say that it arrived safely. “It does flatter,” {bride.he} has put at the bottom. “But I thought that you might have come and seen by how much.”"}
+      },
       "choices": {
         "wed_for_claim": "Wed {bride.first} for the alliance, and the claim that comes with it.",
         "wed_for_love": "Wed {bride.first} for the oldest reason, and let the claims fall where they will.",
@@ -24,6 +33,12 @@
       "id": "press_the_claim",
       "title": "Press the Claim",
       "body": "You hold a claim to {era:a legate's seat|a county} that {holder.name} of {holder.house} sits in now: a right that sleeps until you wake it. Your advocate has the old contracts out on the table, weighted at the corners with whatever came to hand. “It is good,” the advocate says. “Not perfect. Good. The courts would give it you in the end, if you can stand the end being a long way off.” How you take it will matter as much as whether you do.",
+      "replies": {
+        "claim_lawfully": {"by": "holder", "mood": "proud", "says": "“Every court there is?” {holder.first} says to your advocate. “I'll be old. I shall be a hundred.” {holder.He} has the door held open. “Do come in, then. We may as well have chairs.”"},
+        "take_by_force": {"by": "holder", "mood": "stern", "says": "“They came at breakfast,” {holder.first} is telling people. “There was an egg.” {holder.He} tells it everywhere, in just those words, and nobody laughs at the egg."},
+        "trade_the_claim": {"by": "holder", "mood": "warm", "says": "“That's all of them?” says {holder.first}, with the old contracts in both hands. {holder.He} pays, and then stands at your fire and feeds it, one page at a time. “My grandfather used to wake up shouting about these,” {holder.he} says."},
+        "press_it_plainly": {"by": "holder", "mood": "stern", "says": "“Transferred,” {holder.first} reads. “As if it had been a parcel.” {holder.He} takes {holder.his} own nameplate off the gate with a kitchen knife, and puts it in {holder.his} pocket."}
+      },
       "choices": {
         "claim_lawfully": "Press it through every court and form: slow, costly, and beyond argument.",
         "take_by_force": "Do not wait for the courts. Take {era:the seat|the county}, and leave a grievance behind.",
@@ -45,6 +60,10 @@
       "id": "the_rival_claimant",
       "title": "The Rival Claim",
       "body": "{claimant.name} of {claimant.house} has produced a claim to your own seat, the one you had thought secure. It came by courier, bound in good leather, with a covering note in {claimant.his} own hand. “I am sure we can settle this like people of sense,” {claimant.he} writes. The gap between your title and your standing invited it. A claim raised has to be answered, in law or in coin or otherwise, before it gathers others to it.",
+      "replies": {
+        "defend_in_law": {"by": "claimant", "mood": "proud", "says": "“You read it, then,” {claimant.first} says, as you go in. “I did wonder if anybody would.” By the third day {claimant.he} has stopped smiling at the clerks."},
+        "buy_them_off": {"by": "claimant", "mood": "warm", "says": "“I was sure that we were people of sense,” writes {claimant.first}. “I've told my brother how sensible you are. He has a claim too, I believe. I forget to what.”"}
+      },
       "choices": {
         "defend_in_law": "Meet it in the open, in law, before the Reach, and win the seat twice.",
         "eliminate_claimant": "See to it that {claimant.first} is not alive to press it.",
@@ -55,6 +74,10 @@
       "id": "the_abdication",
       "title": "The Handover",
       "body": "You have climbed high, and the question that ends every great life has begun to press: what becomes of all this when you are gone? {heir.Rel}, {heir.first}, is the one you would hand it to, and has been patient about it, mostly. This morning {heir.he} found you asleep over the accounts and put a blanket round your shoulders without waking you, and you have not yet decided how you feel about that. The houses that fare worst are the ones whose {era:senators|lords} die in their seats.",
+      "replies": {
+        "groom_then_yield": {"by": "heir", "mood": "warm", "says": "{heir.first} pulls up a chair, and you open the first ledger. “You snore, you know,” {heir.he} says, reading. “It's a comfort. I'm glad that it isn't quite yet.”"},
+        "hold_until_death": {"by": "heir", "mood": "stern", "says": "“Until your last breath,” {heir.first} says. {heir.He} takes the blanket off your chair, and folds it, and looks round for somewhere to put it. “I wasn't in a hurry, you know. I was only cold for you.”"}
+      },
       "choices": {
         "abdicate_to_heir": "Step down now, and pass {era:the province|the duchy} to {heir.first} in your lifetime.",
         "groom_then_yield": "Secure {heir.his} claim and begin teaching {heir.him}, but do not let go yet.",
@@ -65,6 +88,9 @@
       "id": "the_succession_dispute",
       "title": "The Succession Dispute",
       "body": "The question of who comes after you has soured into open dispute among your own blood, with {claimant.rel}, {claimant.first}, foremost. Nobody says it at table; everybody says it in the corridors. Yesterday two of them reached your door at the same moment. “After you,” said one. “No, after you,” said the other, and they kept it up for some time. An unsettled succession ends in a break, not a handover, unless you settle it before somebody settles it for you.",
+      "replies": {
+        "name_them_heir": {"by": "claimant", "mood": "warm", "says": "There is a silence, and then everybody starts to talk. {claimant.first} is the only one who doesn't. {claimant.He} comes and stands behind your chair. “After you,” {claimant.he} says, quite quietly. It takes you a moment to see that it's a joke."}
+      },
       "choices": {
         "name_them_heir": "Name {claimant.first} your heir, formally and finally, and end the question.",
         "play_them_against": "Name nobody. Let them watch each other, and keep the seat safe by their rivalry.",
@@ -75,6 +101,11 @@
       "id": "the_slighted_kinsman",
       "title": "A Slight in the Family",
       "body": "{kin.Rel}, {kin.first}, has not forgotten. Refused something {kin.he} believed was {kin.hers} by blood, {kin.he} has been correct and courteous and absent: missing from the table, present wherever your name is weighed. When you pass on the stair {kin.he} stands aside with great care. “Head of the house,” {kin.he} says, and nothing else, and it is worse than shouting. A grievance in family is a crack in the wall, and it is still, just, small enough to mend.",
+      "replies": {
+        "make_amends": {"by": "kin", "mood": "warm", "says": "{kin.first} keeps up the bow for as long as {kin.he} can. “I'd got so good at it,” {kin.he} says, in rather a wet voice. “The standing aside. I'd been practising on the cook.”"},
+        "bind_with_coin": {"by": "kin", "mood": "warm", "says": "“So that's what it comes to,” says {kin.first}, reading the figure. “I had wondered.” {kin.He} is at table that night. {kin.He} passes you things."},
+        "let_them_stew": {"by": "kin", "mood": "stern", "says": "“Head of the house,” {kin.first} says on the stair the next morning, and the next. {kin.He} has begun to say it to your chair when you're not in it."}
+      },
       "choices": {
         "make_amends": "Go to {kin.first} first, and mend it where the household can see.",
         "bind_with_coin": "Settle it with money, quietly spent, and turn the grievance into a debt.",

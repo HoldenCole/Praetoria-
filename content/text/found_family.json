@@ -14,6 +14,11 @@
       "id": "the_ward_comes_of_age",
       "title": "The Ward Comes of Age",
       "body": "{ward.name} is sixteen, and free to go home to {ward.house}. {ward.He} has come to your study in {ward.his} best coat to say, a little stiffly, that {ward.he} would rather stay, if there is a place for {ward.him} here. {ward.He} has clearly rehearsed it on the stairs. “I can be useful,” {ward.he} adds, when you do not answer at once. “I can do the accounts. Nearly.” {ward.He} is standing very still.",
+      "replies": {
+        "you_are_family": {"by": "ward", "mood": "warm", "says": "{ward.first} nods. {ward.He} goes on nodding. “I had some more,” {ward.he} says. “I'd got a whole part about the stables.” And then {ward.he} can't say anything, and you both look out of the window."},
+        "give_them_a_start": {"by": "ward", "mood": "warm", "says": "“That's more than I can count,” says {ward.first}. “I said nearly.” {ward.He} turns the paper round. “Does it mean that I go? Or does it mean that I can stay and have it?”"},
+        "say_little": {"by": "ward", "mood": "proud", "says": "“Yes. Sensible,” says {ward.first}. {ward.He} does up a button that's already done up. “That's what I thought. I'll be getting on, then.”"}
+      },
       "choices": {
         "you_are_family": "“You are family. There was never a question.”",
         "give_them_a_start": "Settle a sum on {ward.first} from the treasury, to begin a life with.",
@@ -24,6 +29,11 @@
       "id": "the_accounts_do_not_add_up",
       "title": "The Accounts Do Not Add Up",
       "body": "It is not much: {fact:skimmed@steward|a few hundred credits a year, for some years}, in a column that {steward.name} keeps and nobody else reads. You have read it now, twice. {steward.first} was given the house's purse on trust, and has been treating a little of it as {steward.his} own. When you call {steward.him} in, {steward.he} sees the ledger open on the desk and sits down without being asked. “Ah,” {steward.he} says. “That column.”",
+      "replies": {
+        "dismiss_them": {"by": "steward", "mood": "stern", "says": "{steward.first} is allowed one box. “The spring rents want doing,” {steward.he} says on the way out, since nobody else will know it. “They're in the green one. I never touched the green one.”"},
+        "make_them_repay_it": {"by": "steward", "mood": "proud", "says": "{steward.first} writes the sum down at the top of a clean page, and rules a line under it. “I'll put it in that column,” {steward.he} says. “It ought to go back the way it came.”"},
+        "look_away": {"by": "steward", "mood": "warm", "says": "“That column,” {steward.first} says again, looking at the shut ledger. {steward.He} gets up. {steward.He} seems a good deal older. “I'd have felt better, I think, if you'd thrown it at me.”"}
+      },
       "choices": {
         "dismiss_them": "Have {steward.first} out of the counting-room within the hour, and recover what you can.",
         "make_them_repay_it": "Name a sum and a date, and keep {steward.him} at the work.",
@@ -34,6 +44,11 @@
       "id": "a_place_at_the_table",
       "title": "A Place at the Table",
       "body": "There is a formal dinner, and a seating plan, and the chamberlain has brought it to you with one name circled in pencil. {member.name} is of the household but not of the blood. Where {member.he} sits tonight will tell the whole house what {member.he} is. “The aunts have views,” the chamberlain says. “The aunts always have views. I only need to know where to put the card.”",
+      "replies": {
+        "at_the_family_table": {"by": "member", "mood": "warm", "says": "“You're to have the wing,” the aunt tells {member.first}, passing it. “It's what they give people they've got used to.” {member.first} doesn't dare to look at you until the pudding."},
+        "below_the_family": {"by": "member", "mood": "proud", "says": "{member.first} finds the card, and sits behind it. {member.He} is very good company all evening. You can hear them laughing down there, and you can't make out at what."},
+        "let_them_choose": {"by": "member", "mood": "warm", "says": "{member.first} walks the whole length of the hall, looking at every chair, while the aunts hold on to theirs. Then {member.he} brings a stool, and puts it at the corner of yours. “There's a draught everywhere else,” {member.he} says."}
+      },
       "choices": {
         "at_the_family_table": "Put {member.first} with the family, between a cousin and an aunt.",
         "below_the_family": "Seat {member.him} with the household, below the family, as is correct.",
@@ -44,6 +59,10 @@
       "id": "the_protege_is_noticed",
       "title": "The Protégé Is Noticed",
       "body": "People have begun to mention {protege.name} to you without being asked: a piece of work well done, a good answer in a hard room. They say it as a compliment to you, who brought {protege.first} on, and watch to see how it is taken. Somebody old and important stops you on the steps. “Your young one. Sharp,” they say. “Sharper than you were at that age, I should think.” They smile, and wait for yours.",
+      "replies": {
+        "say_so_in_public": {"by": "protege", "mood": "warm", "says": "It gets back to {protege.first} before you do. “Further?” {protege.he} says. “Did you say how? I mean, do you know the way? I only do what you'd do, and then I check it.”"},
+        "push_them_harder": {"by": "protege", "mood": "proud", "says": "“Not good yet,” {protege.first} agrees, writing it down. {protege.He} is grey under the eyes. “Which part? I've done the first eleven twice.”"}
+      },
       "choices": {
         "say_so_in_public": "Say in company that {protege.first} will go further than you did.",
         "push_them_harder": "Tell {protege.him} that noticed is not the same as good, and double the work.",
@@ -64,6 +83,10 @@
       "id": "one_of_yours_finds_a_mentor",
       "title": "One of Yours Finds a Mentor",
       "body": "{kin.Rel}, {kin.first}, has found somebody senior in {kin.service} who will take {kin.him} in hand, and did it without a word to the head of the house. It is how such things are done. It also means there is now a person outside your gift whose good opinion {kin.he} is working for. {kin.first} mentions it at dinner, very casually, and watches you over {kin.his} cup. “They say I have promise,” {kin.he} says. “I thought you might like to know.”",
+      "replies": {
+        "be_glad_of_it": {"by": "kin", "mood": "warm", "says": "“You'd like to meet?” says {kin.first}, and puts the cup down on the edge of a plate. “You won't tell the one about the pond, will you? I've been so careful about the pond.”"},
+        "ask_who_this_person_is": {"by": "kin", "mood": "proud", "says": "“You could have asked me,” says {kin.first}, a week later. “I'd have told you everything that you've found out. I'd have told you about the cats as well.”"}
+      },
       "choices": {
         "be_glad_of_it": "Say it is well done, and ask to be introduced.",
         "ask_who_this_person_is": "Make a few careful enquiries about who this person is.",

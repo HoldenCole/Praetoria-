@@ -4,6 +4,12 @@
       "id": "out_of_the_line",
       "title": "Out of the Line",
       "body": "Your fleet has won the day, and every dispatch from the line says the same thing. {officer.Rel}, {officer.first}, did not wait for the signal. {officer.He} took {officer.his} ships out of the line and round the enemy's flank, and the enemy broke. Your flag captain lays the signal log on the table with the entry marked. “Won us the battle,” the captain says. “Also against orders, with the whole fleet watching. What the dispatch says now is what the Reach will read.”",
+      "replies": {
+        "name_them": {"by": "officer", "mood": "warm", "says": "{officer.first} has read it by the time you see {officer.him}. {officer.He} knows it by heart, and is pretending not to. “You spelt the flank right,” {officer.he} says. “It wasn't a plan, you know. I only saw a gap.”"},
+        "promote_them": {"by": "officer", "mood": "warm", "says": "“For that?” says {officer.first}. “I thought I was coming up here to hand over my sword. I'd cleaned it.”"},
+        "rebuke_them": {"by": "officer", "mood": "stern", "says": "“Luck,” says {officer.first}, to attention. “Yes. Understood.” In the passage outside somebody cheers {officer.him}, and you hear {officer.him} tell them to stop."},
+        "take_the_credit": {"by": "officer", "mood": "stern", "says": "{officer.first} brings the printed dispatch to your cabin, and lays it on the table, and points to the place. “I only wanted to know,” {officer.he} says, “if you had noticed that you'd done it.”"}
+      },
       "choices": {
         "name_them": "Write {officer.first}'s name into the dispatch, and what {officer.he} did.",
         "promote_them": "Promote {officer.name} for the day {officer.he} broke the line (1 clout).",
@@ -15,6 +21,11 @@
       "id": "ran_from_the_battle",
       "title": "The Officer Who Ran",
       "body": "The battle is lost, and the reports agree on one thing. Before the line broke, {officer.rel}, {officer.first}, pulled {officer.his} ships out of it and made for home. The line broke after. Whether it would have held with {officer.him} in it, nobody can say. “The crews say it would have,” your flag captain says. “They are saying it loudly, and the wardroom is waiting to hear what you say.” {officer.first} has asked to see you, and is standing outside the door.",
+      "replies": {
+        "strip_them": {"by": "officer", "mood": "stern", "says": "{officer.He} takes it with {officer.his} eyes on the rail. When it is over {officer.first} salutes, and the crews do not. “Forty-one people went home on my ships,” {officer.he} says. “I'd like that written down as well.”"},
+        "cover_for_them": {"by": "officer", "mood": "warm", "says": "{officer.first} reads it through. “I was never there,” {officer.he} says slowly. “I see.” {officer.He} gets as far as the door. “I shall be there next time. You won't have to write anything.”"},
+        "ask_them_why": {"by": "officer", "mood": "warm", "says": "“The Merrow had gone,” says {officer.first}. “My sister's boy was on her. I saw it go, and I put the helm over. I'd like to tell you that I thought about it first.”"}
+      },
       "choices": {
         "strip_them": "Dress {officer.first} down on the quarterdeck, in front of the crews.",
         "cover_for_them": "Write the report so the line broke somewhere {officer.he} was not.",
@@ -25,6 +36,11 @@
       "id": "a_laurel_at_the_peace",
       "title": "A Laurel at the Peace",
       "body": "The war is over, and the Senate is drawing up its list of those who served. Each house puts its own names forward, and the clerk of the list has sent round a blank sheet with a space for yours. {officer.Rel}, {officer.first}, is owed something for the war, and everyone in the house knows it. {officer.He} has been home a month and has not once mentioned the list. “{officer.He} will not ask,” your steward says. “{officer.He} will only notice.”",
+      "replies": {
+        "name_them_to_the_senate": {"by": "officer", "mood": "warm", "says": "{officer.first} finds out from the baker. {officer.He} comes in with the loaf still under {officer.his} arm. “They've put my middle name,” {officer.he} says. “Nobody knows my middle name. Did you give them that?”"},
+        "a_purse": {"by": "officer", "mood": "warm", "says": "“I'll split it with the gun crew,” says {officer.first}, weighing it in {officer.his} hand. “They'll drink it. No, that's all right. I'd like to help.”"},
+        "thank_them": {"by": "officer", "mood": "warm", "says": "“It was nothing,” {officer.first} says, and waits just a moment longer than {officer.he} needs to. “Well. Thank you. It's good to be thanked.”"}
+      },
       "choices": {
         "name_them_to_the_senate": "Put {officer.name}'s name on the Senate's list (1 clout).",
         "a_purse": "Give {officer.him} a purse from the house for the war (300 credits).",
@@ -35,6 +51,11 @@
       "id": "the_other_dispatch",
       "title": "The Other Dispatch",
       "body": "The war is over, and {officer.name} has written {officer.his} own account of the battle. It does not say what your dispatch said. A copy lies on your desk, cheaply bound, the pages already thumbed; your secretary bought it in the street. “It is being read in the wardrooms and in the Senate's corridors,” the secretary says. “People are asking which account is true. At present they are asking me. Soon they will be asking you.”",
+      "replies": {
+        "answer_it": {"by": "officer", "mood": "proud", "says": "“Point by point,” says {officer.first}, reading the record of it. “And they skipped the ninth. Does anyone want to know why they skipped the ninth?” Quite a few people do."},
+        "make_amends": {"by": "officer", "mood": "warm", "says": "{officer.first} hears you to the end. Then {officer.he} goes to the desk, where there are sixty copies tied up in string, and sits down on them. “It's a comfortable height,” {officer.he} says. “I'll keep them there.”"},
+        "pay_for_silence": {"by": "officer", "mood": "warm", "says": "“I didn't write it for the money,” says {officer.first}, taking it. “You might remember that. I shall try to.”"}
+      },
       "choices": {
         "answer_it": "Answer {officer.first}'s account in the Senate, point by point (1 clout).",
         "make_amends": "Go to {officer.first} in private and say the account is fair.",
@@ -46,6 +67,12 @@
       "id": "a_place_in_the_fleet",
       "title": "A Place in the Fleet",
       "body": "{kin.Rel}, {kin.first}, has come to your study with a list in {kin.his} own hand: the ships of the house's fleet, their captains, the berths, and which one {kin.he} would take. The war is all anyone in the house talks about. “I have it all worked out,” {kin.first} says. “I only need your word.” {kin.He} has worked out everything but what you will feel when the lists of the dead come in.",
+      "replies": {
+        "send_them": {"by": "kin", "mood": "warm", "says": "{kin.first} forgets the list on your table and has to come back for it. “I picked the one with the oldest captain,” {kin.he} says from the door. “I thought you'd like to know that. He's never lost a ship.”"},
+        "take_them_on_your_staff": {"by": "kin", "mood": "warm", "says": "“With you?” says {kin.first}. {kin.He} looks down at the list, where that was not one of the berths. “I didn't put that. I didn't think I was allowed to put that.”"},
+        "a_safe_post": {"by": "kin", "mood": "proud", "says": "“The yards,” says {kin.first}. {kin.He} folds the list along its old folds. “They'll be needing somebody to wave, I expect.”"},
+        "forbid_it": {"by": "kin", "mood": "stern", "says": "{kin.first} waits for the rest of it, and there isn't any. “I'm not asking you to like it,” {kin.he} says. {kin.He} leaves the list on the table, where you'll have to look at it."}
+      },
       "choices": {
         "send_them": "Find {kin.first} a berth in the fleet. A battle lost may cost {kin.him}.",
         "take_them_on_your_staff": "Take {kin.first} onto your own staff. A battle lost may cost {kin.him}.",
@@ -57,6 +84,10 @@
       "id": "blooded_in_battle",
       "title": "Blooded in Battle",
       "body": "The house's fleet has been in action, and {kin.rel}, {kin.first}, was in it. {kin.He} came through. {kin.His} letter came by the same courier as the dispatch, and is shorter. “We engaged at first light. I was at my station throughout. I am well. Do not send anyone.” It is in {kin.his} hand, and does not sound like {kin.him}. The dispatch says only that {kin.he} did well. The fleet will be in action again before the year is out.",
+      "replies": {
+        "a_step_up": {"by": "kin", "mood": "warm", "says": "“I have the step,” {kin.he} writes. “I had to sew it on myself, and it's crooked. Somebody else had it before. They got most of the stain out.”"},
+        "bring_them_home": {"by": "kin", "mood": "proud", "says": "“I had just got them to stop calling me the passenger,” writes {kin.first}. {kin.He} comes, since it is an order. {kin.He} brings {kin.his} own blanket, and sleeps on the floor."}
+      },
       "choices": {
         "a_step_up": "Ask the Admiralty to give {kin.first} a step. {kin.He} stays with the fleet.",
         "bring_them_home": "Bring {kin.first} home, now that {kin.he} has seen it.",
@@ -67,6 +98,10 @@
       "id": "wounded_aboard_the_fleet",
       "title": "Wounded Aboard the Fleet",
       "body": "The house's fleet has lost a battle, and {kin.rel}, {kin.first}, whom you sent to the front, is on the list of wounded. The dispatch gives it a single line: splinter wounds, left side, condition fair. The fleet's surgeon has added a note beneath. “{kin.first} asks to stay at {kin.his} post. I have more wounded than I have hands. I will not send {kin.him} off, and I cannot promise {kin.him} much of my time.”",
+      "replies": {
+        "bring_them_home_to_mend": {"by": "kin", "mood": "calm", "says": "“I can walk,” is the first thing that {kin.first} says, from the stretcher. The second, a good while later, is, “Is there any soup? Real soup?”"},
+        "send_the_house_physician": {"by": "kin", "mood": "warm", "says": "“Your doctor has thrown out my surgeon's saw,” {kin.first} writes, in very bad writing. “There was nearly a fight. He has done eight others since breakfast and he won't sit down. Can we keep him?”"}
+      },
       "choices": {
         "bring_them_home_to_mend": "Bring {kin.first} home to mend. {kin.He} will not thank you for it.",
         "send_the_house_physician": "Send the house's own physician out to {kin.him} (300 credits). {kin.He} stays with the fleet.",
@@ -77,6 +112,11 @@
       "id": "kin_home_from_the_war",
       "title": "Home From the War",
       "body": "The war is over, and {kin.rel}, {kin.first}, is home. {kin.He} went out young and eager, and has come back thinner and quieter, with a kit bag {kin.he} has not unpacked and the habit of waking for a watch bell that no longer rings. The house is glad to have {kin.him}. At dinner {kin.he} eats fast and says little. “It was a war,” is all {kin.he} will say when asked. What {kin.he} wants from you now, {kin.he} has not said.",
+      "replies": {
+        "a_feast_for_them": {"by": "kin", "mood": "warm", "says": "{kin.first} gets through all of it, and even through the speech. Afterwards you find {kin.him} in the kitchen with the pots. “It's quieter,” {kin.he} says. “It was nice. Tell them it was nice.”"},
+        "a_place_in_the_service": {"by": "kin", "mood": "warm", "says": "{kin.He} reads the letter from the Admiralty standing up. “I know how to do that,” says {kin.first}. {kin.He} sounds as if {kin.he} had found something down the back of a chair. “I do know how to do that.”"},
+        "let_them_be": {"by": "kin", "mood": "warm", "says": "On the eighth day the kit bag is empty, and there is a shirt on the line. “I slept through the bell,” {kin.first} says at breakfast. “There wasn't one, I know. But I slept through it.”"}
+      },
       "choices": {
         "a_feast_for_them": "Give a feast for {kin.his} homecoming (400 credits).",
         "a_place_in_the_service": "Ask the Admiralty to give {kin.him} a step (1 clout).",
@@ -88,6 +128,12 @@
       "id": "taken_in_battle",
       "title": "Taken in Battle",
       "body": "Among those pulled from the wrecks of {prisoner.house}'s line is {prisoner.name}, {prisoner.rankName}, who commanded one of its ships. {prisoner.He} is under guard in a cabin aboard your flagship, and has asked for paper, a clean shirt, and the name of the officer who took {prisoner.him}. The flag captain has allowed the paper. “{prisoner.house} will want {prisoner.him} back,” the captain says. “They will also remember how {prisoner.he} came home.”",
+      "replies": {
+        "ransom_them": {"by": "prisoner", "mood": "proud", "says": "“Four hundred,” says {prisoner.first}, putting on the clean shirt. “My uncle will say that you were robbed. I should like it in writing that you asked for more.”"},
+        "exchange_them": {"by": "prisoner", "mood": "warm", "says": "The boats pass each other between the two fleets. {prisoner.first} stands up in {prisoner.hers}, which is a foolish thing to do, and salutes yours."},
+        "parole_them": {"by": "prisoner", "mood": "warm", "says": "{prisoner.first} writes it out in full, and signs, and blots it. “You've not asked what I'd do if they order me to,” {prisoner.he} says. “Nobody's ever paid me that compliment by accident.”"},
+        "parade_them": {"by": "prisoner", "mood": "stern", "says": "{prisoner.first} walks it with {prisoner.his} chin up. At the corner by the fish market something is thrown. {prisoner.He} does not wipe it off. “I'm counting the streets,” {prisoner.he} says to the guard. “I'll want to know how many there were.”"}
+      },
       "choices": {
         "ransom_them": "Ransom {prisoner.name} back to {prisoner.house} for 400 credits.",
         "exchange_them": "Exchange {prisoner.him} for the crews of yours that {prisoner.house} holds.",
@@ -99,6 +145,10 @@
       "id": "the_parole_broken",
       "title": "The Parole Broken in the Line",
       "body": "{parolee.name} gave you {parolee.his} word not to fight you again in this war, and you let {parolee.him} go home on it. Your scouts have just sent in the enemy's order of battle. {parolee.first}'s name is on it, at the head of a fleet {parolee.house} has given {parolee.him}, in the line against yours. “I have the parole here, with {parolee.his} signature,” your secretary says. “Would you have it read to the Senate, or to {parolee.him}?”",
+      "replies": {
+        "denounce_them": {"by": "parolee", "mood": "stern", "says": "“I had a choice between my word and my house,” says the letter that comes back. “You would have made the same one. You would have been denounced better, I dare say.”"},
+        "send_a_herald": {"by": "parolee", "mood": "proud", "says": "The herald says that {parolee.first} heard all of it with {parolee.his} hat off. “{parolee.He} asked if it was the real one,” he says. “I said yes. Then {parolee.he} asked me to read the last line again.”"}
+      },
       "choices": {
         "denounce_them": "Denounce {parolee.first} in the Senate, and {parolee.house} with {parolee.him} (1 clout).",
         "send_a_herald": "Send a herald to read {parolee.him} the parole on {parolee.his} own quarterdeck.",
@@ -120,6 +170,12 @@
       "id": "a_parley_before_the_guns",
       "title": "A Parley Before the Fleets Meet",
       "body": "{foe.name} of {foe.house} has a fleet under way and coming, a year out from yours. {foe.His} herald came aboard your flagship this morning under a white pennant and gave the message standing. “My commander asks whether you will meet before the guns. An hour, between the fleets.” Your flag captain waits until the herald has gone. “Commanders have talked before battles for as long as there have been battles,” the captain says. “Sometimes there is no battle afterwards.”",
+      "replies": {
+        "offer_a_white_peace": {"by": "foe", "mood": "warm", "says": "“Nothing for anybody,” says {foe.first}. “I've lost two cousins for that.” {foe.He} looks past you, at the lamps of your line. “It's a better price than I came here with. I'll take it to them.”"},
+        "meet_under_a_truce": {"by": "foe", "mood": "warm", "says": "“To the ones who won't be here on the day,” says {foe.first}, and you both drink. {foe.He} turns the cup over and puts it in {foe.his} pocket. “I'll give it you back. One way or the other.”"},
+        "count_their_ships": {"by": "foe", "mood": "stern", "says": "{foe.first} stops halfway through a sentence. {foe.He} has seen your flag captain's lips move. “Did you get to the end of the row?” {foe.he} asks. “No, please. Take your time.”"},
+        "send_the_herald_back": {"by": "foe", "mood": "proud", "says": "The herald gives it as it was given to him. “{foe.first} says to tell you that there was no trick in it,” he says. “And that {foe.he} was going to bring the good brandy.”"}
+      },
       "choices": {
         "offer_a_white_peace": "Meet {foe.first}, and offer a white peace: nothing changes hands.",
         "meet_under_a_truce": "Meet under a flag of truce, drink to each other, and fight when the fleets close. The wardroom will not like it.",
@@ -131,6 +187,11 @@
       "id": "plunder_on_the_exchange",
       "title": "Plunder on the Exchange",
       "body": "{sacker.house}'s fleet is home from beyond the rim with its holds full. It sacked a world out there, and {sacker.name} is selling what it carried on the floor of the Exchange: ingots, stores, crates of worked things from a world that was never the Reach's. Plunder sells fast and cheap. {sacker.first}'s factor has brought you a list, and a letter. “We sail again within the year,” {sacker.first} writes. “There is room for a partner, and no questions asked of one.”",
+      "replies": {
+        "buy_from_the_plunder": {"by": "sacker", "mood": "warm", "says": "“A pleasure,” {sacker.first} writes at the foot of the bill. “One of the crates has a child's shoe in it. I'd throw that out. Buyers don't care for it.”"},
+        "put_money_into_the_next_raid": {"by": "sacker", "mood": "warm", "says": "“No questions,” writes {sacker.first}. “I like you already. I'll send your share by night. You needn't ask what's on it.”"},
+        "call_for_a_tax_on_plunder": {"by": "sacker", "mood": "stern", "says": "“A tax!” {sacker.first} says to you in the lobby, all teeth. “On what I went and fetched with my own hands. And what did you fetch the Reach this year? A motion?”"}
+      },
       "choices": {
         "buy_from_the_plunder": "Buy from the plunder (500 credits): 2 materials and 1 exotic, at half what the Exchange asks.",
         "put_money_into_the_next_raid": "Put money into {sacker.his} next raid, quietly, through a factor (300 credits).",
@@ -163,6 +224,11 @@
       "id": "the_victors_terms",
       "title": "The Victor's Terms",
       "body": "{envoy.name} of {envoy.house} comes to your house under a flag of truce and does not trouble to look humble. {envoy.house} is ahead in this war, and has been long enough that its own worlds grumble at the cost. {envoy.first} lays two papers on the table, side by side. “The tribute the score says you owe,” {envoy.he} says, “or a world. Either ends it today. Or you send me home, and we go on with a war you are losing.”",
+      "replies": {
+        "pay_tribute": {"by": "envoy", "mood": "warm", "says": "{envoy.first} picks up the other paper and tears it across. “I'd have taken the world,” {envoy.he} says. “But you'd have wanted it back, and I've a daughter getting married.”"},
+        "give_a_world": {"by": "envoy", "mood": "warm", "says": "“They'll be asking me what they're called,” says {envoy.first}, rolling up the paper. “The people on it. Is there a word for them? I ought to know it, if they're ours.”"},
+        "fight_on": {"by": "envoy", "mood": "proud", "says": "“That is what we'd have said,” {envoy.first} answers, gathering the papers. “It's what we did say, the last time. It cost us eleven thousand people. Good night.”"}
+      },
       "choices": {
         "pay_tribute": "Pay the tribute the score asks, and end it.",
         "give_a_world": "Give up a world, and keep the treasury.",

@@ -34,6 +34,11 @@
       "id": "one_of_yours_is_elected",
       "title": "One of Yours Is Elected",
       "body": "{kin.Rel}, {kin.first}, put {kin.his} own name down and did {kin.his} own asking, and the tellers have just read it out from the Senate steps. For five years one of your blood sits as a magistrate of the Reach. {kin.first} finds you in the crowd before the count is finished, flushed and trying not to look it. “I never asked the house for a thing,” {kin.he} says. “I want you to know that. Tomorrow I walk to the office for the first time. Come if you like. Or don't, and let it be mine.”",
+      "replies": {
+        "be_seen_to_be_proud": {"by": "kin", "mood": "warm", "says": "“You're walking too fast,” says {kin.first}. “I want them to see.” {kin.He} has got hold of your sleeve, as {kin.he} used to at crossings, and doesn't seem to know it."},
+        "remind_them_whose_name_they_carry": {"by": "kin", "mood": "proud", "says": "“I know my name,” {kin.first} says. “They've just shouted it.” {kin.He} goes back up the steps, where people are still shouting it."},
+        "leave_it_theirs": {"by": "kin", "mood": "warm", "says": "The note is still in {kin.his} pocket at dinner. You can see the corner. “I went the long way round,” says {kin.first}. “I didn't get lost. I only wanted it to take longer.”"}
+      },
       "choices": {
         "be_seen_to_be_proud": "Walk {kin.him} to the office through the open street, and be seen to be proud.",
         "remind_them_whose_name_they_carry": "Remind {kin.him}, kindly, that a magistrate of this house is still of this house.",
@@ -54,6 +59,11 @@
       "id": "the_one_you_did_not_speak_for",
       "title": "Not One Door",
       "body": "{kin.Rel}, {kin.first}, stood for office and lost, and has come straight from the count with the tally sheet crumpled in {kin.his} fist. {kin.He} smooths it out on your desk. “Every one of them had their house at their shoulder,” {kin.he} says. “Their heads went door to door with them. I had my name on a list, and a canvass paid out of my own purse.” {kin.He} does not sit. “The whole house knows you never went to a single door for me. I want to hear you say why.”",
+      "replies": {
+        "say_you_will_next_time": {"by": "kin", "mood": "warm", "says": "“Forty doors,” says {kin.first}. “I'll hold you to it. There's one on Lime Street with a goose behind it.” {kin.He} has sat down. “I'll let you do that one.”"},
+        "tell_them_an_office_is_earned": {"by": "kin", "mood": "proud", "says": "{kin.first} folds up the tally sheet along its creases. “I'd have earned it with you standing there,” {kin.he} says. “I'd only have been less lonely.”"},
+        "make_it_up_to_them": {"by": "kin", "mood": "warm", "says": "“That's more than it was,” says {kin.first}, counting. You say that it's for the shoes. {kin.He} looks at {kin.his} shoes, and all at once {kin.he} begins to laugh. “They were good shoes,” {kin.he} says."}
+      },
       "choices": {
         "say_you_will_next_time": "“Next time I will be at your shoulder.” Say it, and mean it.",
         "tell_them_an_office_is_earned": "Tell {kin.him} an office is earned, not carried in by the house.",
@@ -74,6 +84,11 @@
       "id": "one_of_yours_is_removed",
       "title": "One of Yours Is Removed",
       "body": "What {kin.rel}, {kin.first}, did in office has come out, and the Senate has voted the office away from {kin.him}. {kin.He} has not left {kin.his} rooms since; the tray outside the door comes back untouched. An old senator who has known the house for years stops you in the colonnade. “It was {kin.his} doing,” the senator says, “and it is your name on the benches' lips all the same. Tomorrow they will watch the doors, to see who walks in at {kin.his} side, and who does not.”",
+      "replies": {
+        "stand_beside_them": {"by": "kin", "mood": "warm", "says": "“You needn't hold my arm,” says {kin.first}, on the steps. You aren't. {kin.He} is holding yours. “Is it a lot of people?” {kin.he} asks. {kin.He} hasn't looked up."},
+        "say_it_was_theirs_alone": {"by": "kin", "mood": "stern", "says": "“It was,” says {kin.first}, when you tell {kin.him} what you said. The tray is by the door. “It was mine alone. I only thought that I'd be the one to say it.”"},
+        "pay_it_back_for_them": {"by": "kin", "mood": "warm", "says": "“Who asked you to?” {kin.first} says through the door. And then, after a while, “How much was it in the end? I never dared to add it up.” When you next go past, the tray is empty."}
+      },
       "choices": {
         "stand_beside_them": "Walk into the Senate tomorrow at {kin.his} side, where everyone can see.",
         "say_it_was_theirs_alone": "Tell the Senate it was {kin.hers} alone, and that the house condemns it.",
@@ -213,6 +228,10 @@
       "id": "one_of_yours_is_spoken_for",
       "title": "A Word in the Right Room",
       "body": "{kin.Rel}, {kin.first}, has gone up a step in {kin.service} sooner than {kin.his} years would have taken {kin.him}. Somebody above {kin.him}, who has watched {kin.his} work for a long while and owes this house nothing, said a word in the right room. {kin.first} comes to dinner with the new braid on {kin.his} sleeve and does not mention it until the second course. “You did not put a word in for me?” {kin.he} says at last. “I need to know it was mine.”",
+      "replies": {
+        "say_they_earned_it": {"by": "kin", "mood": "warm", "says": "“Nothing? To nobody?” says {kin.first}. {kin.He} makes you swear it on the salt. Then {kin.he} pushes back {kin.his} chair, and goes round the table, and shows everyone the braid."},
+        "write_to_the_one_who_spoke": {"by": "kin", "mood": "calm", "says": "“You wrote to them,” says {kin.first}. “What did you put?” You say that it was only thanks. “It had the seal on it,” {kin.he} says. “Now they'll think it was about the house.”"}
+      },
       "choices": {
         "say_they_earned_it": "“I said nothing to anyone. It was yours.” Tell {kin.him} {kin.he} earned it.",
         "write_to_the_one_who_spoke": "Write a civil line to the one who spoke for {kin.him}.",
@@ -273,6 +292,10 @@
       "id": "one_of_yours_is_taken_up",
       "title": "One of Yours Is Taken Up",
       "body": "{kin.Rel}, {kin.first}, tells you over breakfast, buttering the same piece of bread twice. A senior in {kin.service} has had three years' work of {kin.him}, found nothing to fault, and taken {kin.him} up. “I am theirs now,” {kin.he} says. “Wherever they are posted, I go, and when they rise, they take me along.” {kin.He} puts the knife down. “Nobody asked the house. I did it on my own. I would like that to be all right.”",
+      "replies": {
+        "be_glad_of_it": {"by": "kin", "mood": "warm", "says": "“Oh, good,” says {kin.first}, and eats the bread at last, in about two bites. “I've been awake since four. I'd got as far as thinking that I'd have to move out.”"},
+        "warn_them_whose_they_are": {"by": "kin", "mood": "proud", "says": "“That's what they said that you'd say,” says {kin.first}. {kin.He} finishes buttering, and then doesn't eat it."}
+      },
       "choices": {
         "be_glad_of_it": "“Well done.” Tell {kin.him} so, and mean it.",
         "warn_them_whose_they_are": "Remind {kin.him} whose name {kin.he} carries, and that a patron's quarrels are not the house's.",
@@ -283,6 +306,11 @@
       "id": "one_of_yours_falls_out",
       "title": "One of Yours Falls Out",
       "body": "{kin.Rel}, {kin.first}, comes home in the middle of the week with a travelling case and does not unpack it. {kin.He} and the senior above {kin.him} in {kin.service} are no longer speaking. The years of work that had been seen and remembered count for nothing now, and that senior will never be over {kin.him} again; if there was a patron, there is not one any more. “I was right,” {kin.he} says. “I know how that sounds. Will you at least hear it?”",
+      "replies": {
+        "hear_their_side": {"by": "kin", "mood": "warm", "says": "It takes until midnight, with a drawing. “So,” {kin.first} says at the end of it. {kin.He} looks at the drawing for a while. “I wasn't right about the second part, was I?”"},
+        "tell_them_to_mend_it": {"by": "kin", "mood": "proud", "says": "“Whoever was wrong,” {kin.first} repeats. {kin.He} picks up the case, which was never unpacked. “I thought there'd be one house where that mattered.”"},
+        "speak_to_someone_else_for_them": {"by": "kin", "mood": "warm", "says": "“Will they have me?” says {kin.first}. “What did you tell them?” You say that you told them {kin.he} was stubborn. “And?” That they were short of it. {kin.He} goes up and unpacks."}
+      },
       "choices": {
         "hear_their_side": "Sit down with {kin.him} and hear all of it, start to finish.",
         "tell_them_to_mend_it": "Tell {kin.him} to go back and mend it, whoever was in the wrong.",
@@ -293,6 +321,10 @@
       "id": "one_of_yours_is_taken_along",
       "title": "One of Yours Is Taken Along",
       "body": "{kin.Rel}, {kin.first}, leaves on the morning packet. {kin.His} patron has risen, and has taken {kin.him} along to the new post: nearer to where things are decided, a little better paid, with more to learn there than where {kin.he} was. {kin.His} cases are already at the gate, labelled in {kin.his} own hand. “It is further from home,” {kin.he} says, “and nearer to everything else. I will write. I don't know yet what I will be allowed to say.”",
+      "replies": {
+        "see_them_off": {"by": "kin", "mood": "warm", "says": "“Go in, it's freezing,” says {kin.first}, from the rail. You say you will in a minute. {kin.He} says it again each time that {kin.he} gets smaller."},
+        "ask_what_they_hear": {"by": "kin", "mood": "calm", "says": "“You want me to tell tales,” says {kin.first}. {kin.He} thinks about it on the way to the gate. “I'll write about the food,” {kin.he} says. “You'll have to work out what I mean.”"}
+      },
       "choices": {
         "see_them_off": "Go down to the packet before dawn, and see {kin.him} off.",
         "ask_what_they_hear": "Ask {kin.him} to write home about what is said in the new place.",

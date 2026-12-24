@@ -206,7 +206,7 @@ public class PlaythroughFixTests
         var fleet = w.Fleets.Values.First(f => f.OwnerId == house.Id); fleet.AdmiralId = me.Id; Assert.False(OwnAim.For(w, me)!.Had);
         w.WorldCounters[LadderSystem.SquadronYearsKey(me.Id)] = OwnAim.CommandYears; var has = OwnAim.For(w, me)!; Assert.Equal(100, has.Progress); Assert.Contains(fleet.Name, has.Stands);
         // the house rich again is the house's worth against the figure, and a debt is named as the first thing to clear
-        me.Ambition = "restore_house_fortunes"; house.Wealth = AmbitionSystem.RestoredAt / 3; house.Debt = 10;
+        me.Ambition = "restore_house_fortunes"; house.Wealth = (AmbitionSystem.RestoredBar(w) + 2) / 3; house.Debt = 10;
         var poor = OwnAim.For(w, me)!; Assert.Equal(33, poor.Progress); Assert.Contains("debt", poor.Next);
     }
 

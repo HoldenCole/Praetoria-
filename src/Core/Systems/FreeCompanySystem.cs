@@ -264,7 +264,7 @@ public static class FreeCompanySystem
         foreach (var c in w.FreeCompanies.Values.Where(c => c.HiredBy.Length > 0 && c.Term == 0).OrderBy(c => c.Id, StringComparer.Ordinal).ToList())
         {
             if (FleetOf(w, c) is { IsAway: true }) continue;   // abroad with its employer: it comes home first
-            if (w.House(c.HiredBy) == null || !AtWarFor(w, c)) LeaveNow(w, c, "the war it was hired for is over");
+            if (w.House(c.HiredBy) == null || !AtWarFor(w, c)) LeaveNow(w, c, "the war they were hired for is over");
         }
     }
 
@@ -340,13 +340,13 @@ public static class FreeCompanySystem
                 }
                 c.HullsKnown = now;
                 if (f.IsAway) continue;   // abroad with its employer: the reckoning waits
-                if (employer == null) { Leave(w, d, c, "the house that hired it is no more"); continue; }
+                if (employer == null) { Leave(w, d, c, "the house that hired them is no more"); continue; }
                 if (SenateActs.CompaniesForbidden(w, employer.Id)) { Leave(w, d, c, $"{SenateActs.LawName(w, SenateActs.CompanyBan)} forbids hired companies"); continue; }
-                if (c.Term > 0) { if (w.Turn >= c.Term) { Leave(w, d, c, $"its term of guard at {w.Galaxy?.System(c.Guards)?.Name ?? c.Guards} is over"); continue; } }
-                else if (!AtWarFor(w, c)) { Leave(w, d, c, "the war it was hired for is over"); continue; }
+                if (c.Term > 0) { if (w.Turn >= c.Term) { Leave(w, d, c, $"their term of guard at {w.Galaxy?.System(c.Guards)?.Name ?? c.Guards} is over"); continue; } }
+                else if (!AtWarFor(w, c)) { Leave(w, d, c, "the war they were hired for is over"); continue; }
                 if (w.Turn <= c.Since + 1) continue;   // the first year was paid when it was hired, and carries it through this turn (round 2, I-03: it was charged again at once, and a company hired with the last credits left unpaid)
                 if (employer.Id != mine && employer.Treasury.Credits < c.Pay * OthersKeepYears) { Leave(w, d, c, "there was not enough left in the treasury to pay them"); continue; }
-                if (employer.Treasury.Credits < c.Pay) { Leave(w, d, c, $"its pay of {Money.Credits(c.Pay)} was not found", spurned: true); continue; }
+                if (employer.Treasury.Credits < c.Pay) { Leave(w, d, c, $"their pay of {Money.Credits(c.Pay)} was not found", spurned: true); continue; }
                 using (Praetoria.Core.Diagnostics.Perf.Time("book:freepay")) employer.Treasury.Credits -= c.Pay;   // quiet: the pay is a line of the year's known outgoings (HouseAccounts.Keeps), booked with the fleets' keep
                 if (c.Term == 0) WarLedger.Wages(w, employer.Id, c.Pay, c.Against);   // and a cost of the war it was hired for
             }

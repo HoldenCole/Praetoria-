@@ -112,8 +112,8 @@ public static class HouseValue
     public static double SaleOf(World w, TradeRules t, string houseId, string good, double units)
     {
         if (units <= 0) return 0;
-        var g = MarketSystem.Of(w, t.Market).Goods[good]; double unit = MarketSystem.SellPrice(w, t, houseId, good), reference = Math.Max(4, g.StockRef);
-        return unit * Math.Max(0.3 * units, units - t.Market.Rules.ImpactPct / 100.0 * (units * units / 2.0) / (reference + units));
+        var g = MarketSystem.Of(w, t.Market).Goods[good]; double unit = MarketSystem.SellPrice(w, t, houseId, good);
+        return unit * MarketSystem.Fetched(t.Market.Rules, g.StockRef, units);
     }
 
     /// <summary>A thing that could be built or founded, at the price the house would get: its year's worth to the house, and its payback

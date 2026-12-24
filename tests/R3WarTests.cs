@@ -412,6 +412,9 @@ public class R3WarTests
         string says = StaffEstimate.Odds(w, fs, ours, FleetSystem.Plan(w, Content.Fleets, ours, far), with);
         Assert.StartsWith($"At {g.System(far)!.Name}, with {second.Name} bound there too: ", says);
         string razor = File.ReadAllText(Path.Combine(ContentLocator.FindContentDir(), "..", "src", "Web", "Components", "FleetMove.razor"));
+        // one order sends them all for one treasury action (the price trend, 2026-12-24: "three fleets sent are three actions, and that is the whole year")
+        w.PoolsFor(head.Id).Treasury = 1; var all = new Praetoria.Core.Commands.MoveFleetCommand(head.Id, ours.Id, far, Content.Fleets, null, "hold", with.Select(f => f.Id).ToList());
+        Assert.Null(all.Refusal(ctx)); all.Execute(ctx); Assert.True(ours.Moving && second.Moving && !idle.Moving); Assert.Equal(0, w.PoolsFor(head.Id).Treasury); Assert.Equal(("hold", far), (second.Then, second.DestinationId));
         Assert.Contains("StaffEstimate.SendWith(", razor); Assert.Contains("data-move-with-fleet", razor);
     }
 

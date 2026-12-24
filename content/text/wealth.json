@@ -4,6 +4,11 @@
       "id": "a_debt_in_the_family",
       "title": "Three Notes of Hand",
       "body": "The steward lays three notes of hand on your desk, face up. Each is signed by {debtor.name}, and each is owed to a lender on the Exchange stair who charges by the month. “It is not ruinous yet,” the steward says. “It is the kind that becomes ruinous. Those people are patient for exactly as long as the interest runs.” {debtor.first} has not come to you and has asked for nothing. The steward looks at the notes, not at you, and waits to be told whose trouble they are.",
+      "replies": {
+        "have_it_out_with_them": {"by": "debtor", "mood": "proud", "says": "By the third note {debtor.first} is answering before you've asked. “Cards. Cards. That one was a horse,” {debtor.he} says. “It was a very good horse. It just didn't see it that way.”"},
+        "say_the_house_stands_behind_its_own": {"by": "debtor", "mood": "warm", "says": "“You might have shouted,” says {debtor.first}. “I'd got ready for you to shout.” {debtor.He} stands there a moment. “I'll sell the boots. They were most of the second one.”"},
+        "it_is_their_affair": {"by": "debtor", "mood": "proud", "says": "The steward leaves the notes under {debtor.first}'s plate. {debtor.He} reads them, and puts them in a pocket, and asks for the salt."}
+      },
       "choices": {
         "have_it_out_with_them": "Send for {debtor.first} and go through every note, line by line.",
         "say_the_house_stands_behind_its_own": "Let the lenders know that {debtor.his} credit is the house's credit.",
@@ -14,6 +19,11 @@
       "id": "out_of_their_own_pocket",
       "title": "Out of {giver.His} Own Pocket",
       "body": "The quarter's accounts balance, which they had no business doing. The steward explains, with some reluctance: the shortfall was made good in coin, through the steward's own office, by {giver.name}, who asked that nothing be said. “{giver.He} was most particular,” the steward says. “Not a word at table. I was to enter it as rents.” The ledger lies open at the page, and there is the sum, in the steward's neat hand, under the wrong heading. {giver.first} has been careful all week not to catch your eye at dinner.",
+      "replies": {
+        "thank_them_before_the_family": {"by": "giver", "mood": "warm", "says": "“I said not a word at table!” {giver.first} says to the steward, down the whole length of it. {giver.He} is scarlet, and very pleased, and cannot find anywhere to put {giver.his} hands."},
+        "repay_it_when_you_can": {"by": "giver", "mood": "warm", "says": "“I don't want it back,” says {giver.first}. “All right. I do want it back. But I wanted you not to have to ask.”"},
+        "accept_it_as_owed": {"by": "giver", "mood": "proud", "says": "{giver.first} finds the page. {giver.He} must have gone looking for it. “Rents,” {giver.he} says. “Yes. I did say to put rents.”"}
+      },
       "choices": {
         "thank_them_before_the_family": "Thank {giver.first} at table tonight, by name and by sum.",
         "repay_it_when_you_can": "Have it entered as a debt the house owes {giver.him}, to be repaid.",
@@ -24,6 +34,11 @@
       "id": "a_mean_house",
       "title": "A Mean House",
       "body": "{kin.Rel}, {kin.first}, has waited an hour in the anteroom and comes in with the allowance book open at this quarter's page. The sum is last year's, and the year before's. “I am not asking for a fortune,” {kin.he} says. “I am asking for a coat that was not cut for somebody else. People say this house keeps its own shorter than houses half as rich, and I have stopped telling them they are wrong.” {kin.He} closes the book and holds it in both hands, and waits.",
+      "replies": {
+        "the_house_cannot_afford_more": {"by": "kin", "mood": "proud", "says": "{kin.first} reads down the page, and turns it, and reads that. “Is it as bad as this?” {kin.he} says. {kin.He} looks at the coat. “I dare say it'll turn. You might have shown us before.”"},
+        "something_from_your_own_purse": {"by": "kin", "mood": "warm", "says": "“That's yours,” says {kin.first}. “I was asking the house.” {kin.He} takes it. On Thursday there is a new coat at dinner, dark green, and {kin.he} stands up to pass things so that you'll see it."},
+        "they_may_earn_it": {"by": "kin", "mood": "proud", "says": "“No,” {kin.first} agrees. “Nobody's forbidden.” {kin.He} puts the book down on your desk, quite gently. “I'll tell them that, when they ask about the coat.”"}
+      },
       "choices": {
         "the_house_cannot_afford_more": "Open the ledger and show {kin.him}: the house cannot afford more.",
         "something_from_your_own_purse": "Give {kin.him} something from your purse now, and say the allowance will be looked at.",
@@ -34,6 +49,10 @@
       "id": "the_will_is_read",
       "title": "The Will Is Read",
       "body": "The advocate reads the will in the long room, standing, with the family seated in rows. The house is yours; nobody disputes that. Then the advocate turns a page and reads more slowly. “Of my own money, apart from the house's, the greater part to {legatee.name}, with my thanks.” Somewhere a chair creaks. The smaller bequests follow, and nobody hears them. When it is done the advocate rolls the will and ties the ribbon, and every face in the room turns to see what the head of the house will say.",
+      "replies": {
+        "honour_it": {"by": "legatee", "mood": "warm", "says": "{legatee.first} has been looking at {legatee.his} shoes. “I didn't know,” {legatee.he} says, to you and to nobody else. “I'd have told you. I only used to read to them in the evenings.”"},
+        "ask_them_to_give_it_up": {"by": "legatee", "mood": "stern", "says": "“With my thanks,” {legatee.first} says. “That was the part I liked. You can have an answer about the rest when I've finished being thanked.”"}
+      },
       "choices": {
         "honour_it": "Say before them all that the dead may do as they please with their own.",
         "ask_them_to_give_it_up": "Take {legatee.first} aside afterwards: a house's money belongs with the house.",
@@ -54,6 +73,10 @@
       "id": "the_loan_that_sits_between_you",
       "title": "A Note Folded Once",
       "body": "At dinner {kin.rel}, {kin.first}, passes you the bread and does not look up. Six years ago {kin.he} borrowed money from you. The note is still in your desk, a single sheet folded once, and neither of you has spoken of it in four years. It has sat at every table since. Later the steward stops at your shoulder with the lamp. “{kin.He} takes the long way round so as not to pass your study,” the steward says. “A debt that old stops being money. It becomes the way two people look at each other.”",
+      "replies": {
+        "say_it_is_forgotten": {"by": "kin", "mood": "warm", "says": "It takes longer to burn than either of you expects. “I had half of it, once,” says {kin.first}, watching. “I spent it on a present for you. I couldn't think how to explain where it came from.”"},
+        "speak_of_it_plainly": {"by": "kin", "mood": "proud", "says": "“Oh, thank goodness,” says {kin.first}, and then hears {kin.himself}. “I mean, I haven't got it. But at least it's in the room now.”"}
+      },
       "choices": {
         "say_it_is_forgotten": "Burn the note in front of {kin.him}. It is never to be mentioned again.",
         "speak_of_it_plainly": "Tell {kin.him}, without heat, that it is still owed and you have not forgotten.",
@@ -64,6 +87,11 @@
       "id": "what_you_owe_your_own",
       "title": "What You Owe Your Own",
       "body": "The accounts are read on the first day of the month at the long table, and for the third month running {kin.rel}, {kin.first}, has not come. Six years ago {kin.he} lent you money out of {kin.his} own purse, because the head of the house asked, and the head of the house is hard to refuse. It has not been paid. {kin.He} has never once asked for it. The steward reads out the debts of the house, one by one, and closes the book. “Those are all the debts in the book,” the steward says, and looks at the empty chair.",
+      "replies": {
+        "name_a_day": {"by": "kin", "mood": "warm", "says": "“You didn't have to do it in front of the cook,” says {kin.first}. The cook was the witness. {kin.He} writes the day down on {kin.his} hand. {kin.He} is at the long table on the first of the month."},
+        "say_the_house_has_had_it": {"by": "kin", "mood": "proud", "says": "“I did eat,” {kin.first} says, when somebody tells {kin.him}. “I had the soup, mostly.” {kin.He} still doesn't come to hear the accounts."},
+        "let_them_raise_it": {"by": "kin", "mood": "calm", "says": "{kin.first} meets you on the stairs, and stops, and seems about to. “Nice evening,” {kin.he} says. You both agree that it is."}
+      },
       "choices": {
         "name_a_day": "Name a day for the repayment, before {kin.first} and one other witness.",
         "say_the_house_has_had_it": "Say the money went where the house's money goes, and {kin.he} ate at its table.",
@@ -74,6 +102,10 @@
       "id": "one_of_them_lent_the_other",
       "title": "One of Them Lent the Other",
       "body": "The steward's clerk mentions it while you sign the month's warrants, as if it were the weather. Two of the house have settled a debt between themselves without a word to its head. One had creditors at the door; the other had money put by. It was done in an afternoon, with a note of hand and a glass of something. {kin.name} was one of the two. “Neither of them came to the house,” the clerk says, blotting your signature. “I thought you would want to know that more than the sum.”",
+      "replies": {
+        "make_it_good_yourself": {"by": "kin", "mood": "warm", "says": "“Who told you?” says {kin.first}. “It was the clerk. It's always the clerk.” {kin.He} looks at the money. “We'd rather have managed, you know. But I've got nothing against being managed.”"},
+        "say_it_was_well_done": {"by": "kin", "mood": "warm", "says": "{kin.first} had not known that you knew. {kin.He} goes on up the stairs quite fast, and you can hear {kin.him} telling somebody."}
+      },
       "choices": {
         "make_it_good_yourself": "Pay the sum from the house's money, so that nobody of the family owes anybody.",
         "say_it_was_well_done": "Tell {kin.first}, in passing, that it was well done.",
@@ -94,6 +126,11 @@
       "id": "a_standard_comes_home",
       "title": "A Standard Comes Home",
       "body": "The standard comes up from the landing field in a long case, with {kin.name} walking beside it. The cloth is scorched along one edge, and there is a hole through the device you could put a fist in. {kin.He} took it from the enemy's flagship, and half the fleet saw {kin.him} do it. “It is mine by the custom of the service,” {kin.first} says, “but I wanted the house to see it first.” The household has come out into the hall. Whatever the head of the house says now will be repeated in every wardroom of the fleet.",
+      "replies": {
+        "it_is_theirs": {"by": "kin", "mood": "warm", "says": "“From the main truck?” says {kin.first}. “They'll shoot at it.” {kin.He} puts {kin.his} own fist through the hole, to see, and grins. “Let them. They've missed most of it so far.”"},
+        "show_it_in_the_forum": {"by": "kin", "mood": "warm", "says": "{kin.first} carries it {kin.himself}, and gets a blister. “A boy asked me if it hurt,” {kin.he} says afterwards. “I said that it's a flag. He said no, the hole.”"},
+        "say_little_of_it": {"by": "kin", "mood": "proud", "says": "“Yes,” says {kin.first}, and shuts the case. The household moves out of the way to let {kin.him} by. Somebody at the back begins to clap, and thinks better of it."}
+      },
       "choices": {
         "it_is_theirs": "“You took it. Fly it from your flagship.”",
         "show_it_in_the_forum": "Pay for a procession, and have it carried through the forum first.",
@@ -104,6 +141,11 @@
       "id": "plate_for_the_wedding",
       "title": "Plate for the Wedding",
       "body": "The steward has had the crate opened in the hall and the plate laid out on the long table: a ewer, two basins and twelve dishes, with both houses' marks worked into every rim. {giver.name} sent it for the wedding. It belongs to the one who married, not to the house, but the answer is the house's to give. “It is better than it needed to be,” the steward says, turning a dish to the light. “Somebody in {giver.house} is waiting to see what it was worth to us.”",
+      "replies": {
+        "write_and_thank_them": {"by": "giver", "mood": "warm", "says": "“You said which dish you liked,” {giver.first} writes back. “Nobody ever says which dish. It was the one that I liked.”"},
+        "send_something_back": {"by": "giver", "mood": "warm", "says": "“Now I am behind again,” writes {giver.first}, plainly delighted. “I shall have to wait until one of you has a child. Do hurry them.”"},
+        "take_it_as_due": {"by": "giver", "mood": "proud", "says": "A month later {giver.first} asks after it, in passing, in front of a good many people. “It did arrive?” {giver.he} says. “I only wondered. One hears of such things going astray.”"}
+      },
       "choices": {
         "write_and_thank_them": "Write to {giver.first} in your own hand, and thank {giver.him}.",
         "send_something_back": "Send a gift back, worth a little more than the plate.",
@@ -114,6 +156,11 @@
       "id": "one_of_yours_buys_shares",
       "title": "Shares in {kin.His} Own Name",
       "body": "{kin.name} comes to your study with the broker's contract still in its envelope. Shares in a company of the Exchange, bought from {kin.his} own purse and in {kin.his} own name: what they pay is {kin.hers}, and they give the house no voice in the company. “I wanted you to hear it from me,” {kin.first} says, “before you hear it on the stair. It is a small holding. I mean to make it a larger one.” {kin.He} puts the contract on your desk and keeps a hand on it.",
+      "replies": {
+        "it_is_their_money": {"by": "kin", "mood": "warm", "says": "{kin.first} takes {kin.his} hand off the contract. “I'd got six reasons ready,” {kin.he} says. “Do you want to hear the reasons? They're quite good.”"},
+        "tell_them_what_you_know": {"by": "kin", "mood": "warm", "says": "{kin.first} has stopped smiling, and is listening with {kin.his} whole face. “Can I write that down?” {kin.he} says. “No. No, I see. I'll remember it.”"},
+        "the_house_comes_first": {"by": "kin", "mood": "proud", "says": "“How much of a share?” says {kin.first}. “For the name.” {kin.He} takes the contract back off your desk and looks for the name on it. “There aren't many letters in it. Shall we do it by the letter?”"}
+      },
       "choices": {
         "it_is_their_money": "“Your money, {kin.first}. Place it where you like.”",
         "tell_them_what_you_know": "Tell {kin.first} what the house hears of the Exchange before the Exchange does (1 clout).",
@@ -144,6 +191,9 @@
       "id": "they_ask_for_their_standard",
       "title": "A Standard Asked For",
       "body": "{asker.name} has written, in a careful hand and at some length, about the standard one of your house took from {asker.his} house in the war. “The war is over,” {asker.he} writes. “That cloth was carried by my house's ships for longer than either of us has been alive, and I should like it home. I name no figure. I would not insult you by guessing at one.” The standard belongs to the one who took it, but nobody in either house doubts that the answer is yours.",
+      "replies": {
+        "it_was_fairly_taken": {"by": "asker", "mood": "proud", "says": "“We took one of yours in my father's time,” {asker.first} writes, “and sent it back washed. I had thought that we were both past counting.”"}
+      },
       "choices": {
         "send_it_home": "Have it cased and sent home with an escort, and no bill.",
         "name_a_price": "Write back that {asker.first} may have it, for what it is worth to {asker.him}.",
@@ -154,6 +204,11 @@
       "id": "one_of_yours_has_a_thing_made",
       "title": "Made in {kin.His} Own Name",
       "body": "{kin.name} has had {fact:kin_made@kin|something} made for the house, with {kin.his} own money: saved, ordered and paid for without a word to you until it was finished. Every bill went to {kin.him}, not to the steward. The house's name is on it, and the deed is in {kin.first}'s. “It is for all of us,” {kin.he} says, showing you round, and then, a moment later: “But it is mine.” The household has come to look, and stands a few paces behind you, waiting for what the head of the house will say.",
+      "replies": {
+        "it_does_the_house_credit": {"by": "kin", "mood": "warm", "says": "“I know that the hinge is wrong,” says {kin.first} straight away, having waited all day to be praised. “I'm having it seen to. Did you see the hinge?”"},
+        "add_to_it": {"by": "kin", "mood": "warm", "says": "“Beside mine,” {kin.first} says. “Not over it.” You say beside. {kin.He} shakes your hand on it, like a merchant, and then doesn't seem to want to stop."},
+        "it_should_have_been_the_houses": {"by": "kin", "mood": "proud", "says": "“It would have been,” says {kin.first}, “if the house had thought of it.” {kin.He} takes the deed out of your hand, reads it over to see that it is all still there, and puts it away."}
+      },
       "choices": {
         "it_does_the_house_credit": "Say before the household that it does the house credit.",
         "add_to_it": "Put the house's money beside {kin.hers}, so that it is finished properly.",
@@ -164,6 +219,11 @@
       "id": "a_gift_to_mend_a_quarrel",
       "title": "A Gift, Unasked",
       "body": "A crate came to the gate this morning in the colours of {giver.house}, with a letter tied to the lid. The steward has not opened it, but a silversmith's mark is stamped on the side, and it takes two to lift. The letter is four lines long and mentions the weather, your health and nothing else. There has been ill feeling between you and {giver.name} for some time; this is how the head of a house says {giver.he} would rather there were not. “Whatever we do with it,” the steward says, “they will all know by the end of the week.”",
+      "replies": {
+        "take_it_as_it_is_meant": {"by": "giver", "mood": "warm", "says": "{giver.first} calls within the week, and sees the plate set out, and says nothing whatever about it. On the way out {giver.he} straightens a spoon."},
+        "answer_in_kind": {"by": "giver", "mood": "warm", "says": "“Four lines,” {giver.first} writes. “You sent me four lines back, and one was about the rain. I laughed out loud. Come to dinner.”"},
+        "send_it_back": {"by": "giver", "mood": "stern", "says": "It is carried in past {giver.his} guests. “Ah,” says {giver.first}, looking at the letter, and the knot that nobody has touched. “Well. One tries.” {giver.He} has it taken down to the cellar."}
+      },
       "choices": {
         "take_it_as_it_is_meant": "Open it, set the plate out for callers, and write that the matter is closed.",
         "answer_in_kind": "Send back a gift of the same worth, so that neither house owes the other.",
@@ -184,6 +244,11 @@
       "id": "a_gift_that_asks_a_favour",
       "title": "A Gift That Asks",
       "body": "{giver.name} has sent an orrery: brass and glass, the Reach in miniature, every world on its own fine wire. It is the work of a year. The card with it says only that {giver.first} hopes it gives you pleasure. There is also, as everyone knows, a motion of {giver.his} before the Senate. The steward sets the little worlds turning and watches them go round. “Keep it,” the steward says, “and the house will be expected to vote the right way. That is the price. It is very beautiful.”",
+      "replies": {
+        "keep_it_and_remember": {"by": "giver", "mood": "warm", "says": "“I'm so glad,” {giver.first} writes. “It gains a little on the outer worlds. You have to give it a push now and then. But I expect that you know how that is.”"},
+        "keep_it_and_promise_nothing": {"by": "giver", "mood": "proud", "says": "“A vote!” writes {giver.first}. “The idea had not crossed my mind. How quickly it crossed yours.”"},
+        "send_it_back": {"by": "giver", "mood": "proud", "says": "“It arrived with one world loose,” {giver.first} writes. “It was yours, oddly enough. I've had it glued.”"}
+      },
       "choices": {
         "keep_it_and_remember": "Set it up in the study, write your thanks, and remember what it is for.",
         "keep_it_and_promise_nothing": "Keep it, and write in the same letter that it buys no vote.",

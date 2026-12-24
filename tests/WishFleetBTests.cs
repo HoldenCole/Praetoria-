@@ -291,7 +291,7 @@ public class WishFleetBTests
         // until the next turn's reckoning, and longer)
         tc.Fleets.MakePeace(w, house.Id, foe.Id, terms: false);
         Assert.Equal("", c.HiredBy); Assert.False(w.Fleets.ContainsKey(f.Id)); Assert.Equal(d.Hulls, c.Ships.Values.Sum());
-        Assert.Contains(w.News, n => n.Text.Contains("have left your service: the war it was hired for is over"));
+        Assert.Contains(w.News, n => n.Text.Contains("have left your service: the war they were hired for is over"));
         credits = house.Treasury.Credits; w.Turn++; FreeCompanySystem.Tick(w, Content.Companies);
         Assert.Equal(credits, house.Treasury.Credits);   // and its pay stops
     }

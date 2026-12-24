@@ -3,7 +3,12 @@
     {
       "id": "your_war_on_my_family",
       "title": "Your War, My Family",
-      "body": "{speaker.Who} is waiting up for you, which {speaker.he} does not often do. The house is at war with {speaker.home}, and the news has had a day to reach every house in the city. “{kin_head.first} will have heard by now,” {speaker.first} says. “{kin_head.He} is mine, whatever else {kin_head.he} is, and I have known {kin_head.him} all my life. I need to know what to write to {kin_head.him}. Or whether I am to write at all.”",
+      "body": "{speaker.Who} is waiting up for you, which {speaker.he} does not often do. The house is at war with {speaker.home}, and the news has had a day to reach every house in the city. “{kin_head.first} will have heard by now,” {speaker.first} says. “{kin_head.He} is mine, whatever else {kin_head.he} is, and I know just how {kin_head.he} will look, reading it. I need to know what to write to {kin_head.him}. Or whether I am to write at all.”",
+      "replies": {
+        "promise_they_lose_nothing": {"by": "speaker", "mood": "warm", "says": "{speaker.first} takes both your hands, and looks at you hard, first one eye and then the other. “I'm going to write that down,” {speaker.he} says, “and send it. So you must mean it.”"},
+        "the_house_comes_first": {"by": "speaker", "mood": "proud", "says": "“I live here,” says {speaker.first}. “I know which house I'm in. I count the stairs in the dark.” {speaker.He} takes the lamp up. “I asked you what to write.”"},
+        "ask_them_to_write_home": {"by": "speaker", "mood": "warm", "says": "“You'll want to read mine as well, I suppose,” says {speaker.first}, finding a pen. “All right. But I shall say what I like about you, and you're not to correct it.”"}
+      },
       "choices": {
         "promise_they_lose_nothing": "Promise {speaker.first} that {speaker.home} will lose nothing in this war it cannot win back.",
         "the_house_comes_first": "Tell {speaker.him} plainly: this house comes first, and in this house so must {speaker.he}.",
@@ -19,6 +24,11 @@
       "id": "the_promise_broken",
       "title": "The Promise Broken",
       "body": "{speaker.Who} has the terms of the peace in {speaker.his} hand, and has marked in pencil everything that was {speaker.home}'s and is this house's now. “You told me they would lose nothing they could not win back,” {speaker.first} says. “I believed you. I wrote and told them so. I would like to know what I am to write now.”",
+      "replies": {
+        "own_it": {"by": "speaker", "mood": "stern", "says": "“Thank you,” {speaker.first} says. It is very quiet. “I had been telling myself that you hadn't known.” {speaker.He} puts the pencil down on the paper, exactly along one edge."},
+        "send_something_home": {"by": "speaker", "mood": "proud", "says": "“What shall I say that it's for?” {speaker.first} asks. {speaker.He} waits with the pen. “No. I'll put that you were sorry. Then at least one of us will have said it.”"},
+        "the_war_decided": {"by": "speaker", "mood": "proud", "says": "“The war,” says {speaker.first}. “I must have missed it signing. I only see your name here.”"}
+      },
       "choices": {
         "own_it": "Tell {speaker.first} the truth: you broke it, and the house is the stronger for it.",
         "send_something_home": "Give {speaker.first} a sum from the treasury to send home. It will not be what was taken.",
@@ -29,6 +39,10 @@
       "id": "the_promise_kept",
       "title": "The Promise Kept",
       "body": "The peace with {speaker.home} is signed, and {speaker.who} has read the terms twice. Nothing that was {speaker.home}'s is this house's now. “You said they would lose nothing they could not win back,” {speaker.first} says, “and they have not. I will be honest with you: I did not know, until today, whether you meant it.”",
+      "replies": {
+        "it_was_for_you": {"by": "speaker", "mood": "warm", "says": "{speaker.first} starts to laugh, and it goes wrong halfway. “You mustn't tell them that,” {speaker.he} says, into your shoulder. “They think you were frightened of my uncle.”"},
+        "a_word_is_a_word": {"by": "speaker", "mood": "warm", "says": "“That's just what I wrote to them,” says {speaker.first}. “I put, it won't be for my sake, so you needn't thank me. I was only half right, wasn't I?”"}
+      },
       "choices": {
         "it_was_for_you": "Tell {speaker.first} it was kept for {speaker.him}.",
         "a_word_is_a_word": "Say only that a word given is a word kept."
@@ -38,6 +52,11 @@
       "id": "the_house_they_came_from_falls",
       "title": "The House They Came From",
       "body": "{speaker.home} holds no world now. {taker.name} took the last of them, and the news came this morning by the ordinary post, between a bill and an invitation. {speaker.Who} read it at breakfast, put it down, and has not said a word since. The household is waiting to see what you will say.",
+      "replies": {
+        "this_house_is_yours": {"by": "speaker", "mood": "warm", "says": "{speaker.first} nods, a great many times. “There was a crack in the nursery ceiling,” {speaker.he} says. “It looked like a rabbit. Nobody there now will know that it's a rabbit.”"},
+        "a_word_against_the_taker": {"by": "speaker", "mood": "warm", "says": "“Say it again,” says {speaker.first}. {speaker.He} has some colour. “Say it a bit louder. The post hasn't gone yet.”"},
+        "let_them_grieve": {"by": "speaker", "mood": "warm", "says": "It is evening before {speaker.first} says anything. Then it is, “You sat there all day. Your tea's cold. You never even asked me to stop.”"}
+      },
       "choices": {
         "this_house_is_yours": "Tell {speaker.first}, in front of the household, that this house is {speaker.his} now.",
         "a_word_against_the_taker": "Say before the household what you think of {taker.name} for it.",
@@ -48,6 +67,11 @@
       "id": "we_took_their_last_world",
       "title": "The Last World of Their House",
       "body": "The last world of {speaker.home} is this house's now. Your fleets took it, on your orders, and {speaker.who} heard it from a servant before you could say it yourself. “I suppose I should congratulate you,” {speaker.first} says. “Everyone else will.”",
+      "replies": {
+        "sorry_it_was_them": {"by": "speaker", "mood": "proud", "says": "“It had to be someone,” says {speaker.first}. {speaker.He} tries it over. “Yes. I'll tell my mother that it had to be someone.”"},
+        "see_them_provided_for": {"by": "speaker", "mood": "calm", "says": "“There's a baker by the harbour gate,” {speaker.first} says, not looking at you. “With one arm. If you're making a list, I'd like him to be on it.”"},
+        "it_was_war": {"by": "speaker", "mood": "stern", "says": "“I did know,” says {speaker.first}. “I knew every morning, from the day I came. I just didn't think that you'd say it.”"}
+      },
       "choices": {
         "sorry_it_was_them": "Tell {speaker.first} you are sorry it was {speaker.home}, and that it had to be someone.",
         "see_them_provided_for": "See that the people of {speaker.home} are provided for, out of the treasury.",
@@ -58,6 +82,11 @@
       "id": "a_parent_lost_far_from_home",
       "title": "A Letter From Home",
       "body": "A letter has come for {speaker.who} from {speaker.home}: {dead.name} is dead, and {speaker.first} is {dead.his} child, under your roof and a long way from the funeral. {speaker.He} has packed nothing. {speaker.He} is waiting to be told whether {speaker.he} may go.",
+      "replies": {
+        "go_with_them": {"by": "speaker", "mood": "warm", "says": "{speaker.first} doesn't thank you until you are three days out. “You've never been there,” {speaker.he} says, watching the dark. “The kitchen door sticks. You have to lift it. I'd like to show you.”"},
+        "send_them_with_a_ship": {"by": "speaker", "mood": "warm", "says": "“An escort,” says {speaker.first}, and nearly smiles. “We always said that nobody would come to that funeral. I'll have to find chairs for them.”"},
+        "keep_them_here": {"by": "speaker", "mood": "proud", "says": "{speaker.first} goes up, and comes down again at dinner time, with {speaker.his} good clothes on. {speaker.He} has nowhere to wear them. {speaker.He} eats a little."}
+      },
       "choices": {
         "go_with_them": "Put the year's business aside, and go with {speaker.first} to the funeral.",
         "send_them_with_a_ship": "Send {speaker.first} home for it, with a ship and an escort.",
@@ -73,6 +102,11 @@
       "id": "passed_over_at_the_wedding",
       "title": "After the Wedding",
       "body": "The wedding of {sibling.who} is done, the guests have gone, and {speaker.who} has stayed behind in the empty hall among the chairs. {speaker.first} is the elder, and nobody has asked for {speaker.him} yet. “Everyone asked me when it would be my turn,” {speaker.first} says. “I did not know what to tell them. I thought you might.”",
+      "replies": {
+        "promise_a_match": {"by": "speaker", "mood": "warm", "says": "“Soon,” says {speaker.first}. {speaker.He} begins putting the chairs one on top of another. “Someone who can dance, if you're asking. Or who can't, and doesn't mind it.”"},
+        "let_them_choose": {"by": "speaker", "mood": "warm", "says": "“Anyone?” says {speaker.first}. {speaker.He} has stopped with a chair in {speaker.his} arms. “You don't know who I might bring home.” It is quite plain that {speaker.he} does."},
+        "the_house_decides": {"by": "speaker", "mood": "proud", "says": "“When the house is ready,” {speaker.first} says. {speaker.He} sits down on one of the chairs, with all the others empty round {speaker.him}. “I'll wait here, then.”"}
+      },
       "choices": {
         "promise_a_match": "Promise {speaker.first} a match of {speaker.his} own, and soon.",
         "let_them_choose": "Tell {speaker.first} to find one {speaker.himself}, and that you will not stand in the way.",
@@ -83,6 +117,11 @@
       "id": "the_match_never_made",
       "title": "The Match That Never Came",
       "body": "{speaker.Who} has not forgotten the match you promised at this table, after a younger brother or sister was married. It is some years now, and nobody has come. “I am not asking again,” {speaker.first} says. “I only wanted you to know that I remember.”",
+      "replies": {
+        "see_to_it_now": {"by": "speaker", "mood": "calm", "says": "“This year,” says {speaker.first}. {speaker.He} pats your arm, as one does with old people. “You do mean it. You meant it the last time.”"},
+        "none_were_good_enough": {"by": "speaker", "mood": "calm", "says": "“Were there any?” {speaker.first} asks. {speaker.He} watches you look for the answer. “No, don't. It was a kind thing to say.”"},
+        "the_house_had_other_needs": {"by": "speaker", "mood": "proud", "says": "“I know that it did,” says {speaker.first}. “I was here. I was one of the people doing without.”"}
+      },
       "choices": {
         "see_to_it_now": "Say you will see to it this year, and mean it.",
         "none_were_good_enough": "Say that nobody who asked was good enough for {speaker.him}.",
@@ -93,6 +132,11 @@
       "id": "the_war_at_table",
       "title": "The War at Table",
       "body": "Dinner is late, and quiet. The news of the war with {foe_head.house} has been round the city twice since noon, and {speaker.who} has heard it from everyone but you. “I would rather hear it from you,” {speaker.first} says. “Why {foe_head.house}? And why now?”",
+      "replies": {
+        "tell_them_everything": {"by": "speaker", "mood": "warm", "says": "The soup has a skin on it by the time you've finished. “And will it work?” {speaker.first} asks. That was the part you hadn't said. {speaker.He} takes your plate away, and brings it back hot."},
+        "not_for_the_table": {"by": "speaker", "mood": "proud", "says": "“Then we'll talk about the weather,” says {speaker.first}. {speaker.He} looks at the window. “It's dark. I believe that's all there is to say about it.”"},
+        "ask_what_they_would_do": {"by": "speaker", "mood": "warm", "says": "{speaker.first} moves the bread, and then the oil, and then your cup. “I'd not have started there,” {speaker.he} says, and it is some time before you can have your cup back."}
+      },
       "choices": {
         "tell_them_everything": "Tell {speaker.first} why, all of it: what {foe_head.house} has done, and what you mean to take.",
         "not_for_the_table": "Tell {speaker.him} the war is the house's business, and not for the table.",
@@ -108,6 +152,11 @@
       "id": "the_empty_chair",
       "title": "The Empty Chair",
       "body": "The funeral of {dead.name} is over, and the house has gone quiet the way a house does after one. {speaker.Who} is sitting in the dark of the long room, in the chair beside the one {dead.first} always took, and does not look up when you come in. “Sit with me a while,” {speaker.first} says. “Or don't. I don't know which I want.”",
+      "replies": {
+        "sit_with_them": {"by": "speaker", "mood": "warm", "says": "Neither of you says anything for an hour. “It still creaks,” says {speaker.first}, of the chair. “I put my hand on it, and it creaked. I thought for a moment.” {speaker.He} doesn't finish."},
+        "a_memorial": {"by": "speaker", "mood": "warm", "says": "“Not one of those with a wreath,” says {speaker.first}. “{dead.first} hated a wreath. Can it have a dog on it?” You say that it can have a dog on it."},
+        "back_to_work": {"by": "speaker", "mood": "proud", "says": "“Go on, then,” {speaker.first} says out of the dark, not unkindly. “I'll listen for your pen.”"}
+      },
       "choices": {
         "sit_with_them": "Sit down beside {speaker.first}, and stay as long as {speaker.he} wants.",
         "a_memorial": "Have a memorial to {dead.first} made for the hall, so the house does not forget.",
@@ -118,6 +167,11 @@
       "id": "something_between_you",
       "title": "Something Between You",
       "body": "{speaker.Who} has stopped coming down to dinner, and has stopped pretending there is any other reason. The household has noticed; the household always notices. When you go to find {speaker.him}, {speaker.he} does not make it easy, and it comes out in the end, as these things do. It is about {speaker.grievance}.",
+      "replies": {
+        "hear_them_out": {"by": "speaker", "mood": "warm", "says": "It takes until the lamps are lit. “You didn't say ‘but’,” says {speaker.first}, at the end of it. {speaker.He} sounds quite hoarse. “I kept waiting for the ‘but’.”"},
+        "make_amends": {"by": "speaker", "mood": "warm", "says": "{speaker.first} turns it over, and holds it up to the light. “It's lovely,” {speaker.he} says. “It isn't what I asked for. But I can see that you minded.” {speaker.He} comes down to dinner."},
+        "who_is_head": {"by": "speaker", "mood": "proud", "says": "“You are,” says {speaker.first}. “I'd never have guessed it was that you were worried about.” {speaker.He} has {speaker.his} dinner sent up."}
+      },
       "choices": {
         "hear_them_out": "Sit down, and hear all of it, without answering back.",
         "make_amends": "Make amends in the way this house makes them: with something that costs.",
@@ -160,6 +214,11 @@
       "id": "blood_between_your_houses",
       "title": "Blood Between Your Houses",
       "body": "{dead.name} is dead, and it was your house that did it. {speaker.Who} heard it from a servant before anyone thought to tell {speaker.him}, and has come to find you with the letter still in {speaker.his} hand. “I was born in that house,” {speaker.first} says. “I would like to hear you say what it was.”",
+      "replies": {
+        "it_was_war": {"by": "speaker", "mood": "proud", "says": "“Well, I asked you,” says {speaker.first}. {speaker.He} folds the letter. “I'll wear grey for it. You'll have to look at me in grey for a year. I'm sorry if that's awkward.”"},
+        "sit_with_them": {"by": "speaker", "mood": "warm", "says": "“Don't say it was quick,” says {speaker.first}. You don't. After a while {speaker.he} leans on you, all at once, with {speaker.his} whole weight."},
+        "write_to_their_house": {"by": "kin_head", "mood": "warm", "says": "“I read it standing at the grave,” {kin_head.first} writes back. “I had meant to burn it there. Tell {speaker.first} that I have put it away with the others instead.”"}
+      },
       "choices": {
         "it_was_war": "“It was war. I will not pretend to be sorry, and I would do it again.”",
         "sit_with_them": "Put the year's business aside, sit with {speaker.first}, and say you are sorry for it.",

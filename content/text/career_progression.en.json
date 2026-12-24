@@ -4,6 +4,11 @@
       "id": "first_command",
       "title": "Twenty Crew and a Cutter",
       "body": "The order comes down at the second watch: take the cutter and twenty crew across to the ore barge the raiders have boarded, and bring it back. Your first command. {officer.name} brings you the roll and stands at your shoulder while you read it. “They know your name and not much else,” {officer.he} says. “They'll watch where you stand when the hatch opens. After today they'll either follow you or only obey you, and you'll know which.” The hatch seals in twenty minutes.",
+      "replies": {
+        "lead_from_front": {"by": "officer", "mood": "warm", "says": "{officer.first} counts them back in, all twenty, and then you. “You're bleeding on the roll,” {officer.he} says. {officer.He} blots it with {officer.his} sleeve. “They were arguing over there about who'd get to stand next to you.”"},
+        "command_coldly": {"by": "officer", "mood": "proud", "says": "{officer.first} brings the roll back with six lines through it. “The barge is what counts,” {officer.he} says. {officer.He} has {officer.his} voice well under control. “Shall I write to the six, or will you?”"},
+        "share_the_glory": {"by": "officer", "mood": "warm", "says": "“There's a mistake in the report,” says {officer.first}, standing very straight. “It's got me first.” You say that it isn't a mistake. {officer.He} reads it again. “My father can't read,” {officer.he} says. “I'll have to do it for him. I'll have to do it slowly.”"}
+      },
       "choices": {
         "lead_from_front": "Go through the hatch first, and come back through it last.",
         "command_coldly": "Spend the crew as the plan requires. The barge is what counts.",
@@ -14,6 +19,11 @@
       "id": "the_contested_promotion",
       "title": "Two Names for One Post",
       "body": "The board sits at the end of the month to fill the post above you, and the list it has been sent carries two names. One is yours. The other is {competitor.who}, with a record nearly as good as yours and a face that has not smiled at you in a year. A clerk of the board catches you on the stair. “They'll read both files,” the clerk says, “and they'll ask around. Whatever anyone hears of either of you this month, the board will hear before the vote.”",
+      "replies": {
+        "win_on_merit": {"by": "competitor", "mood": "stern", "says": "“I read your file,” says {competitor.first} afterwards, on the stair. “They left it on the table. I'd have picked you.” {competitor.He} still does not smile. “I wanted you to know I looked for a reason not to.”"},
+        "undermine_rival": {"by": "competitor", "mood": "stern", "says": "“They asked me about the winter at the relay,” {competitor.first} says. “Nobody knew about that winter. I told one person.” {competitor.He} is trying to remember who was in the room."},
+        "defer_gracefully": {"by": "competitor", "mood": "warm", "says": "{competitor.first} finds you in the yard, and stands there. “What do you want?” {competitor.he} says. You tell {competitor.him} nothing. It seems to upset {competitor.him} a good deal. “Nobody does that,” {competitor.he} says. “I've been hating you for a year. I'd got rather good at it.”"}
+      },
       "choices": {
         "win_on_merit": "Let the files speak, and win it on your record alone.",
         "undermine_rival": "See that the board hears about {competitor.first}'s worst year before the vote.",
@@ -24,6 +34,10 @@
       "id": "the_loyalty_test",
       "title": "An Unsigned Order",
       "body": "{superior.Who} sends for you to the flag cabin and does not offer you a chair. The order is on a single sheet: take your ship to the relay station at the end of the lane and let no hull leave it, for a reason the sheet does not give. “You'll have questions,” {superior.he} says. “I'd rather you didn't ask them. There is a step up in this for an officer I can rely on.” The sheet is not signed. {superior.He} watches you notice.",
+      "replies": {
+        "obey": {"by": "superior", "mood": "warm", "says": "“Good,” says {superior.first}, when you come back and say that it is done. {superior.He} holds the sheet over the lamp until it takes. “There was never any order, then. I'll see about that step.”"},
+        "refuse_on_principle": {"by": "superior", "mood": "stern", "says": "{superior.first} takes the sheet and looks at the foot of it, as if to see whether a name had grown there. “No,” {superior.he} says. “It isn't signed. How observant. Send in whoever is next.”"}
+      },
       "choices": {
         "obey": "Carry the order out, and ask none of the questions.",
         "refuse_on_principle": "Hand the sheet back: you will not carry out an unsigned order.",
@@ -61,6 +75,10 @@
       "id": "the_admirals_shadow",
       "title": "The Admiral's Own Copy",
       "body": "{admiral.Who} has commanded fleets since before you were born, and wrote half the doctrine you were taught. This year {admiral.he} has had you to dine on the flagship three times and talked of nothing but the next war. Tonight, over the last of the wine, {admiral.he} slides a bound copy of {admiral.his} own standing orders across the table, annotated in a small, cramped hand. “Somebody has to carry this on,” {admiral.he} says. “I'd like it to be someone who understands it. Not someone who thinks they can improve on it.”",
+      "replies": {
+        "earn_their_trust": {"by": "admiral", "mood": "warm", "says": "“Page ninety,” says {admiral.first}, a month later. “What did you think?” You say that you thought it was wrong. {admiral.He} fills your glass to the top. “It is wrong. I left it in for thirty years, to see who would say so.”"},
+        "eclipse_them": {"by": "admiral", "mood": "stern", "says": "{admiral.first} reads the dispatch at dinner, with the closed book by {admiral.his} plate. “Very pretty,” {admiral.he} says. “It wouldn't have worked in fog.” {admiral.He} has the book taken back to the shelf."}
+      },
       "choices": {
         "earn_their_trust": "Take the book, and learn the doctrine as {admiral.first} would teach it.",
         "eclipse_them": "Leave the book closed, and win your next action your own way, in public."
@@ -89,6 +107,10 @@
       "id": "the_ministers_dilemma",
       "title": "Forty Pages of Figures",
       "body": "The ministry goes to whoever carries the debate on the levy, and {rival_minister.who} has spoken first. {rival_minister.He} wants the levy halved this year, and has the gallery with {rival_minister.him}. Your figures say the treasury cannot stand it: forty pages of them, every column footed, in the folder under your hand. The member on the bench beside you leans over as you rise. “Nobody up there can follow forty pages,” your neighbour says. “Give them something to cheer, or give them the arithmetic and lose them.”",
+      "replies": {
+        "sound_policy": {"by": "rival_minister", "mood": "proud", "says": "“Forty pages,” {rival_minister.first} says, passing your bench. “I counted them. I had two hundred people up there, and you put them to sleep, and you won.” {rival_minister.He} shakes {rival_minister.his} head. “I must try being dull.”"},
+        "lose_on_the_figures": {"by": "rival_minister", "mood": "warm", "says": "“You were right, you know,” says {rival_minister.first}, when the cheering has moved off down the steps. “I had it worked out too. I thought that I'd better not mention it.”"}
+      },
       "choices": {
         "sound_policy": "Give them the forty pages, column by column, and carry them on the figures.",
         "popular_policy": "Promise the gallery a lighter levy, and find the money for it.",
@@ -119,6 +141,10 @@
       "id": "the_great_trial",
       "title": "A Purse in the Robing Room",
       "body": "The gallery was full before the doors opened. The case you are to prosecute is against {accused.who}, charged {fact:charge_grave@accused|with abusing a great office}. {fact:tie@accused|You have never had to do with the accused before.} {accused.He} outranks you, and walked in this morning as though that settled it. At the recess a go-between in {accused.first}'s pay finds you in the robing room and sets a heavy purse on the bench. “Nobody is asking you to lie,” the go-between says. “Only to find your evidence thinner than you thought.”",
+      "replies": {
+        "convict_the_mighty": {"by": "accused", "mood": "stern", "says": "{accused.first} stands to hear it. {accused.He} looks up once at the gallery, where people are climbing on the seats. “You did want them to like you,” {accused.he} says. “I hope that they go on doing it.”"},
+        "prosecute_by_the_book": {"by": "accused", "mood": "stern", "says": "“You left me a door open,” {accused.first} says, going by between two guards. “I saw you do it. You needn't look for thanks. I shall go through it as fast as I can.”"}
+      },
       "choices": {
         "convict_the_mighty": "Press the evidence as hard as it will go, and convict {accused.him} before the gallery.",
         "accept_the_bribe": "Take the purse, and let the case fall apart in your hands.",
@@ -129,6 +155,10 @@
       "id": "the_praetors_robe",
       "title": "A Robe Over One Arm",
       "body": "A seat on the highest bench is empty, and {patron.who} has let it be known that {patron.he} can fill it. {patron.He} calls on you in person, with the robe of the office folded over one arm. “I have spoken to the people who matter,” {patron.he} says. “They will confirm you within the month, and you will remember who asked them to. Or you can stand before them on your record and owe me nothing. I expect you would pass. I would rather you owed me.” {patron.He} does not put the robe down.",
+      "replies": {
+        "take_robe_clean": {"by": "patron", "mood": "warm", "says": "{patron.first} hangs the robe over the back of a chair, where you'll have to walk round it. “It's cut for you already,” {patron.he} says. “I had your measure taken from your coat. I must say, I'm a little impressed.”"},
+        "take_robe_owed": {"by": "patron", "mood": "warm", "says": "“It suits you,” says {patron.first}, turning you round by the shoulders and settling the collar. {patron.He} gives it a small pat, just where it closes. “I thought that it would.”"}
+      },
       "choices": {
         "take_robe_clean": "Thank {patron.him}, and go before the bench on your record alone.",
         "take_robe_owed": "Take the robe from {patron.his} arm, and the debt along with it."
@@ -138,6 +168,11 @@
       "id": "the_passed_over_rival",
       "title": "A Glass Half Raised",
       "body": "{rival.Who} lost the post to you, and has served on since without a word of complaint, which is a kind of complaint of its own. At the year's end dinner {rival.he} raises a glass in your direction with the rest of the table, and drinks rather less of it than they do. An old hand beside you notices. “That one isn't your enemy yet,” the old hand says. “But {rival.first} is keeping count. You won. What you do now decides what goes in the count.”",
+      "replies": {
+        "offer_a_post": {"by": "rival", "mood": "warm", "says": "“Under you,” says {rival.first}. {rival.He} reads the post through to the end, looking for the insult. {rival.He} gets to the bottom. “There isn't one,” {rival.he} says, surprised. “When would I start?”"},
+        "watch_them": {"by": "rival", "mood": "proud", "says": "{rival.first}'s next letter home has a line at the foot that is not for home. “To whoever opens these,” it says. “You've got the seal on crooked again.”"},
+        "ignore_them": {"by": "rival", "mood": "proud", "says": "At the next dinner {rival.first} raises {rival.his} glass with the rest of the table. The old hand beside you has a look. “Less,” the old hand says."}
+      },
       "choices": {
         "offer_a_post": "Offer {rival.first} a post worth having, under your own command.",
         "watch_them": "Have {rival.first} watched, quietly, and every letter read before it goes.",
@@ -157,6 +192,10 @@
       "id": "the_old_mentor",
       "title": "The Teacher, Outgrown",
       "body": "{mentor.Who} taught you most of what you know, and is outranked now, by you among others. {mentor.He} keeps the old hours and wears the old coat, and the younger officers have begun calling {mentor.him} “the relic” where {mentor.he} can hear it. This week the post {mentor.he} has held longer than you have served comes up for review, and your name is on the list beside {mentor.his}. “Take it if they offer it,” {mentor.he} says, not looking at you. “I'd think less of you if you didn't.”",
+      "replies": {
+        "honor_them": {"by": "mentor", "mood": "warm", "says": "“I told you to take it,” says {mentor.first}. {mentor.He} is furious. {mentor.He} is also having some trouble with {mentor.his} spectacles. “Didn't I teach you to do as you're told? No. No, I suppose that I didn't.”"},
+        "surpass_them": {"by": "mentor", "mood": "proud", "says": "{mentor.first} clears the desk {mentor.himself}, and shows you which drawer sticks. “I meant it,” {mentor.he} says. “I only thought it'd take you a day or two longer.”"}
+      },
       "choices": {
         "honor_them": "Withdraw your name, and speak for {mentor.first} in front of the board.",
         "surpass_them": "Take the post, as {mentor.he} told you to."
@@ -183,6 +222,11 @@
       "id": "the_favor_called",
       "title": "A Name in Pencil",
       "body": "{debtor.Who} owes you a favour, and has owed it long enough that neither of you mentions it. Your secretary has not forgotten. The motions before the Senate this year are pinned to the board in your study, and beside one of them the secretary has pencilled {debtor.first}'s house, with a question mark. “{debtor.He} would bring {debtor.his} house's vote to us on this if you asked,” the secretary says. “Once. After that the debt is spent, and whatever warmth came with it.”",
+      "replies": {
+        "call_it_in": {"by": "debtor", "mood": "proud", "says": "“Ah,” {debtor.first} writes. “I had wondered what it would be. I hoped that it would be something harder. You have our vote. We are square.”"},
+        "forgive_it": {"by": "debtor", "mood": "warm", "says": "“Forgiven!” writes {debtor.first}. “I had got quite used to it. It was like a stone in the shoe. Now I shall have to do something for you because I like you, and I've no idea what.”"},
+        "let_it_ride": {"by": "debtor", "mood": "proud", "says": "{debtor.first} sees you across the lobby, and takes the other stair. {debtor.He} does it quite well. You might not have noticed, if it were the first time."}
+      },
       "choices": {
         "call_it_in": "Call the debt in: {debtor.his} house's vote, on a motion where you need it.",
         "forgive_it": "Write to {debtor.first} that the debt is forgiven, and nothing is asked.",

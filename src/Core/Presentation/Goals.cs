@@ -36,7 +36,7 @@ public sealed record Goal(string Kind, string Title, string Why, IReadOnlyList<G
 public static class Goals
 {
     /// <summary>World counters written when a saga begins: the rank and the worlds the player's house began with.</summary>
-    public const string StartRankKey = "start_rank", StartWorldsKey = "start_worlds";
+    public const string StartRankKey = "start_rank", StartWorldsKey = "start_worlds", StartWorthKey = "start_worth", RestoredBarKey = "restored_bar", FilledKey = "treasury_filled";
     /// <summary>The years a start's goal is framed in, and the years of money left that bring the warning.</summary>
     public const int Years = 10, RuinYears = 3;
     /// <summary>A regard that counts as favour (the Emperor's), and one that counts as being set against you (a relative's).</summary>
@@ -204,13 +204,13 @@ public static class Goals
                 // The house starts with an empty treasury and owes nothing (the scenario gives it no loan), so the first step is a treasury
                 // to fill, not a debt to clear (docs/PERSONA_PLAYTEST.md B11: the promise named debts the house did not have).
                 why = "One poor world, an empty treasury, and the contempt of those who rose past you. Fill the treasury, and make the house rich again.";
-                bool filled = house.Treasury.Credits >= FallenTreasury && house.Debt <= 0;
+                bool filled = house.Treasury.Credits >= FallenTreasury && house.Debt <= 0 || w.Counter(FilledKey) > 0;   // once a year has opened on it, done for good: spending it does not undo it
                 steps.Add(new GoalStep($"Fill the treasury to {Money.Credits(FallenTreasury)}, owing nothing", filled,
-                    $"The treasury holds {Money.HeldCredits(house.Treasury)}" + (house.Debt > 0 ? $", and the house owes {Money.Credits(house.Debt)}." : ", and the house owes nothing."), "house:ledger"));
+                    $"The treasury holds {Money.HeldCredits(house.Treasury)}" + (house.Debt > 0 ? $", and the house owes {Money.Credits(house.Debt)}." : ", and the house owes nothing.") + (w.Counter(FilledKey) > 0 ? " A year has opened with it full: what you spend now does not undo it." : ""), "house:ledger"));
                 int bar = AmbitionSystem.RestoredBar(w);
                 steps.Add(new GoalStep($"Raise the house's worth to {Money.Credits(bar)}", house.Wealth >= bar,
                     $"The house was worth {Money.Credits(house.Wealth)} as the year opened, the figure the aim is judged on as each year opens: its treasury, stores, worlds and ventures, less what it owes."
-                    + (bar > AmbitionSystem.RestoredAt ? $" {Money.Credits(bar)} is the worth of the middle house of the Reach, which rises as every house grows richer." : ""), "house:ledger"));
+                    + (bar > AmbitionSystem.RestoredAt ? $" {Money.Credits(bar)} would have made it one of the richer houses of the Reach as your story began. The figure does not move." : ""), "house:ledger"));
                 int worlds = WorldsHeld(w, house.Id), want = Math.Max(2, w.Counter(StartWorldsKey) + 1);
                 steps.Add(new GoalStep("Hold a second world", worlds >= want, $"The house holds {Counted.Worlds(worlds)}.", "galaxy"));
                 break;

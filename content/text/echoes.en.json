@@ -4,6 +4,10 @@
       "id": "the_crowns_due",
       "title": "{era:The Chair's Due|The Crown's Due}",
       "body": "What you owe {era:the chair|the crown} has not been forgotten. A clerk of {era:the chair's|the crown's} office brings the account in a sealed case, with a letter signed by {sovereign.name} of {sovereign.house}. It is not a threat; {era:the chair|the crown} does not threaten. “The house will wish to settle before the year is out,” the clerk says, “in whatever coin it has. Money, or a year of service. The letter does not mind which.” The clerk waits by your desk with a pen uncapped, ready to write down whatever answer you give.",
+      "replies": {
+        "pay_in_coin": {"by": "sovereign", "mood": "warm", "says": "The clerk counts it twice and writes a receipt. There is a line on it already, in {sovereign.first}'s own hand. “Thank you,” it says. “You've no idea how few of these come back.”"},
+        "defy_the_crown": {"by": "sovereign", "mood": "stern", "says": "“Unopened,” {sovereign.first} says, when the case is set down again. {sovereign.He} has a clerk fetch the book, and asks him to read out who else has ever done that. It is a very short list."}
+      },
       "choices": {
         "pay_in_coin": "Pay it in coin that was meant for other things. It will hurt, and be over.",
         "pay_in_service": "Pay in service: a year at {era:the chair's|the crown's} disposal, and standing after.",
@@ -24,6 +28,11 @@
       "id": "the_oath_remembered",
       "title": "The Old Words",
       "body": "Years ago, in the small hours at the academy, you and {comrade.name} of {comrade.house} swore the old words to each other over a stub of candle. Now a letter comes in {comrade.first}'s cramped hand, the hand that used to copy out your drill notes. “I would not write if I had another door,” {comrade.he} writes. “I find I need the oath this year, and I expect you may need it too. We were children when we said it. I am asking if it held.”",
+      "replies": {
+        "call_on_them": {"by": "comrade", "mood": "warm", "says": "“You first, then,” {comrade.first} writes. “You always did take the top bunk. All right. Tell me what it is. But then it's my turn, and mine is worse.”"},
+        "stand_for_them": {"by": "comrade", "mood": "warm", "says": "{comrade.first} comes and stands next to you on the steps, in front of everyone. {comrade.He} holds up {comrade.his} palm, a little, so that you can see it. The mark's still there. “It held, then,” {comrade.he} says."},
+        "let_it_lapse": {"by": "comrade", "mood": "stern", "says": "One more letter comes from {comrade.first}, in the spring. It has nothing in it but a very small knife."}
+      },
       "choices": {
         "call_on_them": "Call on the oath first, and ask {comrade.him} for what you need.",
         "stand_for_them": "Stand for {comrade.first} in public, whatever it costs you.",
@@ -34,6 +43,10 @@
       "id": "the_coalitions_remnant",
       "title": "The Remnant",
       "body": "The coalition that formed against you has broken, and {rival.name} of {rival.house}, who organised it, is left holding the pieces: fewer allies than last season, debts called in, a name for failure that {era:the Senate|the court} can smell. You pass {rival.first} on the steps this morning. “Congratulations,” {rival.he} says, without stopping. “Do enjoy it. I would.” A friend at your elbow waits until {rival.he} has gone. “A broken enemy,” your friend says, “is a decision you have not made yet.”",
+      "replies": {
+        "finish_them": {"by": "rival", "mood": "stern", "says": "{rival.first} is sitting on {rival.his} own front step when the last of the bailiffs goes by with a clock. “You were thorough,” {rival.he} says. “I'd have left the clock.”"},
+        "bring_them_in": {"by": "rival", "mood": "warm", "says": "“Your client,” says {rival.first}. {rival.He} laughs until {rival.he} has to hold on to the rail. “I had a song written about you. I'll have to have it unwritten. Yes. All right. Yes.”"}
+      },
       "choices": {
         "finish_them": "Finish it: peel away the allies that are left, and call every debt.",
         "bring_them_in": "Offer {rival.first} a place among your clients. Yesterday's enemy, today's client.",
@@ -44,6 +57,9 @@
       "id": "the_old_wound_healed",
       "title": "What the Quarrel Became",
       "body": "There was a time when {friend.name} of {friend.house} would have seen you ruined and called it justice. That time passed; you both saw to it. Now {friend.he} dines at your table twice a season and you at {friend.his}, and tonight, over the last of the wine, {friend.first} says it aloud. “We are very civil, you and I. Correct. Cordial. Careful. I keep wondering whether that is all it is.” {friend.He} turns the glass in {friend.his} fingers and does not look at you.",
+      "replies": {
+        "deepen_it": {"by": "friend", "mood": "warm", "says": "“I kept a drawer,” says {friend.first}. “Of things to use against you. It's a good big drawer.” {friend.He} puts down the glass. “I looked in it last week for some string, and I couldn't think why I'd been so cross.”"}
+      },
       "choices": {
         "deepen_it": "“It need not be.” Swear the old enemy a friend's oath.",
         "keep_it_civil": "“It is enough.” Leave it correct, cordial and careful."
@@ -62,6 +78,10 @@
       "id": "the_household",
       "title": "An Evening Unclaimed",
       "body": "The study door is open, and {spouse.name} is leaning in the doorway with two cups and a look you have not seen in a while. Letters are stacked on your desk: a dispatch from the capital unread, a speech half drafted, a steward's query about the roof. “{self.first},” {spouse.first} says. “The house will still be here in the morning. I asked the steward. I am going to sit by the fire. You may come, or not, but I have poured yours.”",
+      "replies": {
+        "tend_it": {"by": "spouse", "mood": "warm", "says": "“Nine,” says {spouse.first}, later on, with {spouse.his} feet in your lap. “That's how many times you've looked at the door. It's not a complaint. Last time it was thirty.”"},
+        "neglect_it": {"by": "spouse", "mood": "proud", "says": "When you do come up, the fire is out. {spouse.first} has drunk both cups. There is a rug laid over the arm of your chair, where you'd find it."}
+      },
       "choices": {
         "tend_it": "Leave the letters where they lie, and go and sit by the fire.",
         "neglect_it": "Work on through the evening. The house needs the hours."
@@ -81,6 +101,9 @@
       "id": "the_unfamiliar_sails",
       "title": "Unfamiliar Sails",
       "body": "A fleet in {intruder.house}'s colours has come into your sky and is holding station over your own worlds, close enough that the port towns can read the names on the hulls. It has not fired. It has not hailed. {intruder.name} has sent no word at all. Your admiral watches it on the plot with both hands flat on the table. “That is not a raid,” the admiral says. “A raid would be more honest. That is a question. If we do not answer it, they will take the silence home as our answer.”",
+      "replies": {
+        "protest": {"by": "intruder", "mood": "proud", "says": "{intruder.first}'s answer is read in four courts, with great regret. “A navigational exercise,” it says. “We had understood that the {self.house} worlds enjoyed a visit.”"}
+      },
       "choices": {
         "muster": "Crew every hull, arm every battery, and burn the port lights all night.",
         "protest": "Send a formal protest to every court that will receive one.",
@@ -130,6 +153,13 @@
       "id": "the_envoy_of_peace",
       "title": "The Envoy",
       "body": "{envoy.name} of {envoy.house} comes to your house under a white banner, which costs a house more than any battle, and stands in your hall without sitting down. “My house would like this war to end,” {envoy.first} says. {fact:envoy_can@envoy|“I am told to say that we can go on. We can. Not for long, and not well.”} Behind the courtesy is arithmetic: what the war has cost {envoy.house} so far, and what another year of it would. Behind the arithmetic is a question only you can answer: what was this war for, and do you have it yet?",
+      "replies": {
+        "accept_peace": {"by": "envoy", "mood": "warm", "says": "{envoy.first} sits then, on the nearest thing, which is a chest. “I had a second speech,” {envoy.he} says. “And a third. I'm sorry. Might I have some water? I've two boys out there.”"},
+        "demand_tribute": {"by": "envoy", "mood": "proud", "says": "“There's always a figure,” {envoy.first} says, and copies it down. {envoy.He} looks at it upside down, and then the right way up. “It's no better from that side. We'll pay it.”"},
+        "demand_world": {"by": "envoy", "mood": "stern", "says": "“I was born on that one,” says {envoy.first}. {envoy.He} signs. {envoy.He} is still holding the pen some time after there is nothing left to sign."},
+        "refuse_terms": {"by": "envoy", "mood": "stern", "says": "“Then I'll take the banner home,” says {envoy.first}. {envoy.He} rolls it up {envoy.himself}, on your floor, slowly, so as not to crease it. “We'll be needing it again. You will, too.”"},
+        "send_home": {"by": "envoy", "mood": "warm", "says": "“No terms?” says {envoy.first}. {envoy.He} looks almost offended. “What do I tell them?” You say that {envoy.he} might tell them you were civil. “They'll think it's a trick,” {envoy.he} says. “I'll say it anyway.”"}
+      },
       "choices": {
         "accept_peace": "Accept, and ask nothing more. Let both sides light their lamps.",
         "demand_tribute": "Name a price: the tribute the war's score says {envoy.house} owes.",
@@ -142,6 +172,10 @@
       "id": "the_great_work",
       "title": "The Great Work",
       "body": "It is finished, a thing on the scale the Reach keeps for its oldest houses, hanging in your sky where everyone can see it. The chief engineer hands you the last fitting, a brass plate with nothing yet engraved on it. “It wants a name and a day,” the engineer says. “Or it doesn't, and we just switch it on.” A note has come already from {envious.name} of {envious.house}, congratulating you in four careful lines. The Reach is deciding what you meant by it.",
+      "replies": {
+        "dedicate_it": {"by": "envious", "mood": "proud", "says": "{envious.first} comes, since not coming would be noticed. {envious.He} looks up at it for a good while with {envious.his} hat in {envious.his} hands. “How very large,” {envious.he} says."},
+        "open_it_to_all": {"by": "envious", "mood": "warm", "says": "“Toll-free?” says {envious.first}. {envious.He} has {envious.his} own ships through it by the end of the week, and by the end of the month {envious.he} is telling people that {envious.he} always liked it."}
+      },
       "choices": {
         "dedicate_it": "Dedicate it before every house that can be made to attend.",
         "open_it_to_all": "Open it to the whole Reach, toll-free, and pay the cost yourself.",
@@ -152,6 +186,10 @@
       "id": "the_proclamation",
       "title": "The Proclamation",
       "body": "It is done. The houses of the Reach have knelt, some gladly, some because the alternative was in orbit, and you hold a throne that did not exist a season ago, or that another house held. Your chancellor brings the first warrant of the reign with the name left blank. “{grandee.name} of {grandee.house} opposed you to the end,” the chancellor says. “Everyone is waiting to see what that costs. The first act of a reign is the one the chronicles remember.”",
+      "replies": {
+        "clemency": {"by": "grandee", "mood": "warm", "says": "{grandee.first} has come in travelling clothes, with one bag. It takes some time to make {grandee.him} understand that {grandee.he} can go home. “I'd said goodbye to the dogs,” {grandee.he} says."},
+        "convene_the_senate": {"by": "grandee", "mood": "warm", "says": "{grandee.first} stands up first, and speaks against you for an hour. At the end {grandee.he} looks about, as if {grandee.he} had expected somebody to come and stop {grandee.him}. “Well,” {grandee.he} says. “I'll go on, then.”"}
+      },
       "choices": {
         "clemency": "Clemency: let {grandee.first} keep lands, title and head. A throne that can afford mercy lasts.",
         "purge": "Write {grandee.first}'s name on the warrant, and let the Reach learn what this throne is.",
@@ -162,6 +200,9 @@
       "id": "the_wedding_feast",
       "title": "The Wedding Feast",
       "body": "A feast in your hall to mark the marriage, with every house of consequence at the long tables and {enemy.name} of {enemy.house} among them, under the oldest law there is: a feast is a truce, and a guest is safe. {kin.Rel}, {kin.first}, sits at your right hand, laughing at something. Your steward bends close as the cups are filled. “The doors are ours, if you want them,” the steward says. “And someone in {enemy.first}'s party has a blade under the cloth. I cannot see whose.”",
+      "replies": {
+        "make_peace_at_the_table": {"by": "enemy", "mood": "warm", "says": "Nobody breathes. Then {enemy.first} gets up, and says something short to the one beside {enemy.him}, and a knife is put down on the cloth where all can see it. {enemy.He} lifts {enemy.his} cup. “To the two of them,” {enemy.he} says. “I nearly did something dreadful to your carpet.”"}
+      },
       "choices": {
         "spring_the_trap": "Close the doors on {enemy.first}'s party, and end the feud before the toast.",
         "survive_the_ambush": "Let the toast come, and live through it. Not everyone at your table will.",

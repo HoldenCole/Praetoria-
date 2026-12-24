@@ -5,6 +5,10 @@
       "id": "your_suit_is_upheld",
       "title": "Your Suit Is Upheld",
       "body": "The praetor has found for the house in the suit you brought against {defendant.name} of {defendant.house}. Your advocate brings the judgment home in a red case and lays it open on your table, the seal uppermost. “Nobody made you go to law,” the advocate says. “You chose it, and the choice was sound. The whole Reach has seen who was made to answer for it.” A pause. “So has {defendant.first}. I expect {defendant.he} is reading the same judgment tonight, rather more slowly.”",
+      "replies": {
+        "send_part_of_it_back": {"by": "defendant", "mood": "warm", "says": "“I've read it four times,” {defendant.first} writes, “looking for the joke. My advocate says that there isn't one. I am keeping the letter, and he's keeping the three hundred.”"},
+        "have_the_judgment_read": {"by": "defendant", "mood": "proud", "says": "“Page two, now,” {defendant.first} is heard to say in the forum, to the reader, who has lost his place. “I'm the one in the wrong on page two. Do put some feeling into it.”"}
+      },
       "choices": {
         "take_what_the_court_gave": "Take what the court gave, and say nothing more about it.",
         "send_part_of_it_back": "Send 300 credits of it back to {defendant.first}, with a civil letter.",
@@ -15,6 +19,11 @@
       "id": "your_suit_is_thrown_out",
       "title": "Your Suit Is Thrown Out",
       "body": "The praetor has found against the house in the suit you brought against {defendant.name} of {defendant.house}, and the filing fee is lost with it. Your advocate does not try to soften it, and buckles the case of papers shut. “A house that is sued and loses is unlucky,” the advocate says. “A house that sues and loses chose to. The benches will be watching how you take it, and so will {defendant.first}, who has been expecting a great deal of noise.”",
+      "replies": {
+        "pay_and_let_it_lie": {"by": "defendant", "mood": "warm", "says": "“No noise?” {defendant.first} says to your advocate, on the steps. {defendant.He} looks behind {defendant.him}. “None at all? I've stopped my ears for nothing.”"},
+        "go_and_say_it_is_ended": {"by": "defendant", "mood": "warm", "says": "{defendant.first} lets you say all of it, standing on the mat. “I had a brass band hired,” {defendant.he} says then. “For if I won. I sent them home when I saw your lamp at the gate. Come in. There's a great deal of cake.”"},
+        "say_it_will_be_brought_again": {"by": "defendant", "mood": "proud", "says": "“I do hope so,” says {defendant.first}. “I've only just learned where they keep the good chairs.”"}
+      },
       "choices": {
         "pay_and_let_it_lie": "Accept the ruling, and let the matter lie.",
         "go_and_say_it_is_ended": "Call on {defendant.first} in person, and say the house was wrong to go to law.",
@@ -25,6 +34,11 @@
       "id": "a_charge_admitted",
       "title": "A Charge Admitted",
       "body": "The charge against {admitted.name} will not be heard. You admitted it for the house and paid the fine, and the accuser has nothing left to bring; the receipt from the praetor's clerk lies on your desk, stamped. {admitted.first} was not asked whether {admitted.he} would rather have stood in court and answered it. {admitted.He} has seen the receipt now. “So I am guilty,” {admitted.he} says, “and I never said a word. I suppose I am meant to thank you.”",
+      "replies": {
+        "stand_beside_them": {"by": "admitted", "mood": "warm", "says": "No one else sits near. “You needn't look so fierce,” {admitted.first} says, out of the side of {admitted.his} mouth. “They'll think it was you.” After a while {admitted.he} says, “Thank you.”"},
+        "let_them_carry_it": {"by": "admitted", "mood": "proud", "says": "“Can I have the receipt, then?” says {admitted.first}. “If it's mine.” {admitted.He} takes it with {admitted.him}. {admitted.He} takes it, you notice, by one corner."},
+        "tell_them_what_it_cost": {"by": "admitted", "mood": "proud", "says": "{admitted.first} listens to it all, down to the clerk's fee. “You've told me what it cost you,” {admitted.he} says. “I just wondered if you'd ask me whether I did it.”"}
+      },
       "choices": {
         "stand_beside_them": "Walk into the Senate beside {admitted.first}, and sit by {admitted.him} there.",
         "let_them_carry_it": "“The house has paid. The rest is yours to carry.”",

@@ -446,6 +446,8 @@ public sealed class GameClient
     /// <summary>The player's battles are joined and fought by hand (Options, "Your battles"; <see cref="ClientSettings.HandBattles"/>), or
     /// fought at once by the admirals: set on the run's fleets, from the next year's battles.</summary>
     public bool HandBattles { get => _handBattles; set { _handBattles = value; if (Turn != null) Turn.Fleets.HandBattles = value || InTutorial; } }
+    /// <summary>"What an answer will do", in Options: true when only its cost shows until it is given.</summary>
+    public bool HideStakes { get; set; }
     private bool _stewardKeeps;
     /// <summary>The accounts are kept for the player (docs/HOUSEHOLD.md, "Kept by your steward"): written on the world, so the year turns by it.</summary>
     public bool StewardKeeps { get => _stewardKeeps; set { _stewardKeeps = value; if (World is { } w) w.StewardKeeps = value; } }

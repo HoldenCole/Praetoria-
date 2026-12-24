@@ -86,7 +86,7 @@ screen, does not scroll, and lies over nothing of the shell.
 75 words at most), the one thing to do (`do`), what finishes it (`done`), where Show me goes (`show`), the ring's path (`ring`), and, for a
 step done in a box, which box (`in`: event, brief, battle) and the steward's word there (`hint`). A step may also have `after` (his word once it is
 done), `sayIf`, `doIf` (other words where a condition holds; the first that holds is used, and `after` takes the same list) and `needs` (a condition without which the step is
-passed over: no motion against the house, no box found). The conditions beside the acts: `motion:carried`, `motion:failed`, `struck`
+passed over: no motion against the house, no box found). The conditions beside the acts: `motion:carried`, `motion:failed`, `motion:safe` (three to one or more, either way), `struck`
 (a motion carried against the house; `struck:recall` says which), `sent` (a fleet of the house is bound for the raiders or lies by them), `heir:law`
 (the heir is the one the law gives), `heir:kin` (it is the brother), `raiders`, `battle`, `won`, `kin`, `rival:there`.
 

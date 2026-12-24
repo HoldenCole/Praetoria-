@@ -93,6 +93,7 @@ public static class SceneArt
         YearMoments.Marriage => "feast",
         YearMoments.War or YearMoments.Battle or YearMoments.Siege or YearMoments.WarLost => "battle",
         YearMoments.WorldLost => "world",
+        YearMoments.WorldWon => "victory-2",
         YearMoments.SeatLost => "unrest",
         YearMoments.RankLost or YearMoments.Election or YearMoments.Act => "senate-dome",
         YearMoments.WarOver => "treaty-room",

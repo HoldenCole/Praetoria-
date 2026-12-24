@@ -258,7 +258,7 @@ public class WishMomentsFTests
         NextYear(w);
         var m = Assert.Single(YearMoments.For(w, Content), x => x.Kind == YearMoments.WarWon);
         Assert.Equal($"The war with {foe.Name} is won", m.Title); Assert.Equal("Victory", m.Kicker); Assert.Equal(YearMoments.WarEnded, m.Weight);
-        Assert.Equal("triumph", m.Scene); Assert.Equal(foeHead.Id, m.Lead[0].Id);
+        Assert.Equal("triumph", m.Scene); Assert.Equal(me.Id, m.Lead[0].Id); Assert.Equal(foeHead.Id, m.Around[0].Id);   // the winner in the large plate
         Assert.StartsWith("The houses made peace in year 1", m.Text); Assert.Contains("In all: ", m.Text); Assert.Contains("The score stood 5 to 1.", m.Text);
         Assert.Contains(YearMoments.Cards(w, Content), c => c.Key == m.Key);
         Plain(m);

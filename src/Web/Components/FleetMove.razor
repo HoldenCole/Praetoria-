@@ -104,13 +104,13 @@
                 @foreach (var x in sendWith)
                 {
                     string xid = x.Id; bool on = _with.Contains(xid);
-                    <button class="mf-tg @(on ? "on" : "")" data-move-with-fleet="@xid" aria-pressed="@(on ? "true" : "false")" title="@($"{x.Name}, {Counted.Hulls(x.Strength)} at {w.Galaxy.System(x.SystemId)?.Name ?? x.SystemId}: sails the same course in the same order, for a treasury action of its own")" @onclick="() => { if (!_with.Remove(xid)) _with.Add(xid); }">@x.Name</button>
+                    <button class="mf-tg @(on ? "on" : "")" data-move-with-fleet="@xid" aria-pressed="@(on ? "true" : "false")" title="@($"{x.Name}, {Counted.Hulls(x.Strength)} at {w.Galaxy.System(x.SystemId)?.Name ?? x.SystemId}: sails the same course in the same order, in the same order")" @onclick="() => { if (!_with.Remove(xid)) _with.Add(xid); }">@x.Name</button>
                 }
             </div>
         }
         <div class="mf-row">
-            <Plate Label="@(chosen.Count > 0 ? $"Send all {Counted.Word(chosen.Count + 1)}" : under ? "Change course" : route.Count > 1 ? "Send it by this route" : "Send it")" Small="true" Primary="true" Icon="compass" CostIcon="treasury_pool" CostText="@((1 + chosen.Count).ToString())" Locked="@(order == null || no != null)" Disabled="@(order == null || no != null)" ShowNeed="false" Need="@Cap(no ?? (order == null ? "choose where it sails" : ""))" data-move-send="@fleet.Id"
-                   Tip="@((chosen.Count > 0 ? $"[compass] Send {fleet.Name} and {SenateSystem.AndList(chosen.Select(x => x.Name).ToList())}\n{Cap(Counted.Word(chosen.Count + 1))} treasury actions, one a fleet: they sail the same course, each at its own pace. " : $"[compass] Send {fleet.Name}\nOne treasury action. ") + (route.Count > 1 ? "It sails on from each stop to the next; a stop where it finds the enemy, dry tanks or no way on is where it stops, and the chronicle says why." : "It can be called back on the way, and coming back takes as long as it has sailed."))"
+            <Plate Label="@(chosen.Count > 0 ? $"Send all {Counted.Word(chosen.Count + 1)}" : under ? "Change course" : route.Count > 1 ? "Send it by this route" : "Send it")" Small="true" Primary="true" Icon="compass" CostIcon="treasury_pool" CostText="1" Locked="@(order == null || no != null)" Disabled="@(order == null || no != null)" ShowNeed="false" Need="@Cap(no ?? (order == null ? "choose where it sails" : ""))" data-move-send="@fleet.Id"
+                   Tip="@((chosen.Count > 0 ? $"[compass] Send {fleet.Name} and {SenateSystem.AndList(chosen.Select(x => x.Name).ToList())}\nOne order and one treasury action for them all: they sail the same course, each at its own pace. " : $"[compass] Send {fleet.Name}\nOne treasury action. ") + (route.Count > 1 ? "It sails on from each stop to the next; a stop where it finds the enemy, dry tanks or no way on is where it stops, and the chronicle says why." : "It can be called back on the way, and coming back takes as long as it has sailed."))"
                    OnClick="() => Send(order!, chosen.Select(x => x.Id).ToList(), route, after)" />
             @if (_stops.Count > 0) { <button class="ui-link" @onclick="() => { _stops.Clear(); _dest = string.Empty; }">Clear the route</button> }
         </div>
@@ -151,16 +151,15 @@
     public void Dispose() => G.Changed -= Redraw;
     [Parameter, EditorRequired] public string FleetId { get; set; } = "";
     [Parameter] public EventCallback<string> OnGo { get; set; }
-    private string _dest = "", _target = "", _then = "";
+    private string _dest = "", _target = "", _then = "hold";   // it holds where it comes unless told otherwise: an enemy passing through is stopped and fought (the price trend, 2026-12-24)
     private readonly List<string> _stops = new();
     private void AddStop() { if (_dest.Length > 0) { _stops.Add(_dest); _dest = ""; } }
     private readonly HashSet<string> _with = new();
-    /// <summary>Send the fleet, and each chosen to sail with it on the same course, one treasury action each, as far as the actions go.</summary>
+    /// <summary>Send the fleet, and each chosen to sail with it on the same course, in one order.</summary>
     private void Send(MoveFleetCommand order, List<string> with, List<string> route, string after)
     {
-        if (G.Execute(order) && route.Count > 0 && G.World is { } w && G.Content is { } c)
-            foreach (var id in with) G.Execute(new MoveFleetCommand(w.ProtagonistId, id, route[0], c.Fleets, route.Skip(1).ToList(), after));
-        _stops.Clear(); _dest = ""; _then = ""; _with.Clear();
+        G.Execute(with.Count > 0 && route.Count > 0 && G.World is { } w && G.Content is { } c ? new MoveFleetCommand(w.ProtagonistId, FleetId, route[0], c.Fleets, route.Skip(1).ToList(), after, with) : order);
+        _stops.Clear(); _dest = ""; _then = "hold"; _with.Clear();
     }
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 }

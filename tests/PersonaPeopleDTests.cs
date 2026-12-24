@@ -87,7 +87,7 @@ public class PersonaPeopleDTests
     public void D3_a_house_with_no_world_is_not_rich_again_however_its_worth_is_reckoned()
     {
         var tc = Start("the_fallen_house"); var w = tc.World; var me = w.Protagonist!; var house = w.House(me.HouseId)!;
-        me.Ambition = "restore_house_fortunes"; house.Wealth = AmbitionSystem.RestoredAt * 2; house.Debt = 0; house.Treasury.Credits = 100;
+        me.Ambition = "restore_house_fortunes"; house.Wealth = AmbitionSystem.RestoredBar(w) * 2; house.Debt = 0; house.Treasury.Credits = 100;
         Assert.True(OwnAim.For(w, me)!.Had);
         var other = w.Houses.Values.First(h => h.Id != house.Id && !World.Outsider(h.Id));
         foreach (var h in w.HoldingsOf(house.Id).ToList()) h.OwnerId = other.Id;

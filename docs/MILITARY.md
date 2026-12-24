@@ -1401,7 +1401,9 @@ A fleet under way may be given a new course: it finishes the jump it is making, 
 route runs from that next stop (`FleetSystem.Redirect`, `PlansFrom`). Any course may also say what the fleet does when it comes
 there (`Fleet.Then`, `FleetSystem.ThenSays`): hold that system; sail home to the house's seat (`HomeOf`); patrol between there and
 another system, a season at each end, holding each (`Fleet.Patrol`, `PatrolHold`); or sail on to meet a known enemy fleet under
-way. A new order, a recall or a beating clears it. A course given keeps its promised season (`Fleet.Promised`); when something
+way. A new order, a recall or a beating clears it. A course given on
+the map or in the Move drawer says "hold" unless the player picks another (2026-12-24): a buyer of the price trend had seven hulls lie a
+year in one system with three of the enemy's passing through, and no battle. A course given keeps its promised season (`Fleet.Promised`); when something
 named moves it (worn readiness, short supply, an enemy or lawless space on the way) the card says so (`FleetSystem.DelaySays`,
 "Delayed: there in the summer of year 9, not the spring of year 9 as first given"). The houses of the Reach do not turn a fleet
 under way.
@@ -1673,8 +1675,10 @@ house with one fleet sails it as before.
 
 The move dialog (FleetMove.razor) offers, once a course is chosen, "Send with it": the house's other fleets lying still, in
 commission, not a levy or a hired company, whose own order on the same course would be allowed but for the treasury action
-(`StaffEstimate.SendWith`). Those chosen sail in the same order ("Send all three"), one treasury action each, as far as the actions
-go; the staff's odds where the course comes to count them with it.
+(`StaffEstimate.SendWith`). Those chosen sail in the same order ("Send all three"), for one treasury action, however many
+sail (one each until 2026-12-24: three fleets were the whole year's actions); the staff's odds where the course comes to count them with it.
+The map's order bar offers the same, "Send all three · 84 in 100", with every fleet that could go. The other houses' fleets sail by the
+same rule (`NpcAi.SailAll`).
 
 ## A war said before it comes (2026-12-16)
 

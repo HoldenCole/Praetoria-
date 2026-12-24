@@ -8,7 +8,7 @@ namespace Praetoria.Core.Presentation;
 /// it (js/people.js). Hair is "" for a child too young or a head with none; Grey is 0 for the colour they were born with, 1 for grey and 2
 /// for white; Tone is a step of <see cref="Looks.Tones"/>, over the face as it was drawn.</summary>
 public sealed record Appearance(string Face, string Sex, string Band, string Mood, int Tone, string Eyes, string Hair, string Hue, double Grey, int Brow, string Beard,
-    string Dress, string Trim, int Rank, string Worn, string Ears, bool Scar);
+    string Dress, string Trim, int Rank, string Worn, string Ears, bool Scar, string Shape = "even");
 
 /// <summary>What someone wears and does, for whom the world has no record yet (the creator): their service, their rung in it, whether they head a house.</summary>
 public sealed record Station(string Career, int Rank, bool Head);
@@ -33,6 +33,9 @@ public static class Looks
     public static readonly Choice[] Eyes = List("brown", "Brown", "dark", "Dark", "amber", "Amber", "hazel", "Hazel", "green", "Green", "blue", "Blue", "grey", "Grey", "pale", "Pale blue");
     public static readonly Choice[] Beards = List("", "None", "short", "Short", "stubble", "Stubble", "tash", "Moustache", "full", "Full", "long", "Long");
     public static readonly Choice[] Moods = List("calm", "Calm", "stern", "Stern", "warm", "Warm", "proud", "Proud");
+    /// <summary>The shape of the head: the client draws the whole picture to it, hair, beard and collar with the face (js/people.js, SHAPES), so two who share
+    /// a painted face are not the same person twice (the price trend, 2026-12-24: "Aurel and Bastien are twins").</summary>
+    public static readonly Choice[] Shapes = List("even", "Even", "narrow", "Narrow", "broad", "Broad", "long", "Long", "round", "Round", "square", "Square");
     public static readonly Choice[] Brows = List("1", "Fine", "2", "Strong");
     public static readonly Choice[] Dresses = List("coat", "Quilted coat", "robe", "Open robe", "mantle", "Mantle", "cloak", "Cloak", "stole", "Banded gown");
     public static readonly Choice[] Ears = List("", "None", "studs", "Studs", "drops", "Drops", "hoops", "Hoops");
@@ -199,23 +202,32 @@ public static class Looks
         return new Appearance(FaceCast.NameOf(picture), her ? "female" : "male", band, MoodBy(id, look, age, me ? 0 : d.Mood), tone, eyes, hair, hue, hue is "steel" or "white" ? 0 : GreyAt(id, age),
             brow is 0 or 1 ? brow + 1 : 1 + (int)(Roll("brow", id) % 2), her || age < FaceCast.ManGrown ? "" : From(Beards, beard) ?? BeardBy(id, ancestry, age),
             dress, trim, studs, d.Laurel ? "laurel" : c != null && ImperialCourt.IsMonarch(w!, c) ? "circlet" : "", !her || child ? "" : From(Ears, ears) ?? (age < FaceCast.WomanGrown ? "" : Pick("ears", id, new[] { "", "", "", "studs", "studs", "drops", "hoops" })),
-            !child && (d.Scar || Chosen(look, "scar") == 1));
+            !child && (d.Scar || Chosen(look, "scar") == 1), From(Shapes, Chosen(look, "shape")) ?? ShapeBy(w, id));
     }
+
+    /// <summary>Where a head's shape is written down: w.Cosmetics[ShapeKey + id].</summary>
+    public const string ShapeKey = "shape:";
+    private static string ShapeBy(World? w, string id) => w?.Cosmetics.GetValueOrDefault(ShapeKey + id) is { } kept && Shapes.Any(s => s.Key == kept) ? kept : Pick("shape", id, Shapes.Select(s => s.Key).ToList());
 
     /// <summary>Where a way of wearing the hair is written down: w.Cosmetics[HairKey + id].</summary>
     public const string HairKey = "hair:";
     /// <summary>So that no two of the people the player sees most are the same person twice: of those who share a face (a house of one people has few),
-    /// each after the first is given a way of wearing the hair the others with that face do not have, as far as the ways go, and it is
+    /// each after the first is given a head of another shape and a way of wearing the hair the others with that face do not have, as far as the ways go, and it is
     /// written down. A way once written is kept. Returns how many it wrote.</summary>
     public static int Settle(World w, AncestryCatalog cat, FaceBook book)
     {
-        int wrote = 0; var worn = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        int wrote = 0; var worn = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal); var shaped = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
         foreach (var m in FaceCast.Circle(w, cat))
         {
             if (m.Age < FaceCast.ChildUntil) continue;
             string? look = w.Cosmetics.GetValueOrDefault("look:" + m.Id);
             if (FaceCast.FaceOf(w, cat, book, m.Id, m.Sex, m.Ancestry, FaceCast.Chosen(look)) is not { } face) continue;
             string blood = m.Ancestry.Length > 0 ? m.Ancestry : face.Ancestry, now = From(Hair(m.Sex), Chosen(look, "style")) ?? HairBy(w, m.Id, m.Sex, m.Ancestry, m.Age);
+            // and a head of another shape, as far as the shapes go
+            if (!shaped.TryGetValue(face.Name, out var shapes)) shaped[face.Name] = shapes = new(StringComparer.Ordinal);
+            if (!shapes.Add(From(Shapes, Chosen(look, "shape")) ?? ShapeBy(w, m.Id)) && Chosen(look, "shape") < 0 && !w.Cosmetics.ContainsKey(ShapeKey + m.Id)
+                && Shapes.Select(s => s.Key).Where(s => !shapes.Contains(s)).ToList() is { Count: > 0 } others)
+            { string other = Pick("another shape", m.Id, others); shapes.Add(other); w.Cosmetics[ShapeKey + m.Id] = other; wrote++; }
             if (!worn.TryGetValue(face.Name, out var had)) worn[face.Name] = had = new(StringComparer.Ordinal);
             if (had.Add(now) || Chosen(look, "style") >= 0 || w.Cosmetics.ContainsKey(HairKey + m.Id)) continue;
             var free = Ways(m.Sex, m.Ancestry, m.Age).Distinct().Where(x => !had.Contains(x)).ToList(); if (free.Count == 0) continue;

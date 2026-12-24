@@ -56,6 +56,14 @@
                 <button class="opt inline @(_stewardKeeps ? "on" : "")" data-accounts="steward" aria-pressed="@_stewardKeeps" title="Your steward builds and buys, and tells you once a year" @onclick="() => Set(nameof(_stewardKeeps), true)">Leave them to your steward</button>
             </div>
         </div>
+        @* what an answer will do, told before or after it is given (docs/WEB_CLIENT.md, "Settings") *@
+        <div class="set-row" data-set-answers="@(_hideStakes ? "after" : "shown")">
+            <Icon Name="scales" Tone="brass" Size="20" /><b>What an answer will do</b><span class="ui-info" title="Shown: each answer in a report says what it will move, in figures. After you answer: it says only what it costs you, and the rest once it is given, for a saga played as a story." tabindex="0" aria-label="What it does">i</span>
+            <div class="set-pick" data-set="answers">
+                <button class="opt inline @(_hideStakes ? "" : "on")" data-answers="shown" aria-pressed="@(!_hideStakes)" title="Each answer says what it will move" @onclick="() => Set(nameof(_hideStakes), false)">Shown</button>
+                <button class="opt inline @(_hideStakes ? "on" : "")" data-answers="after" aria-pressed="@_hideStakes" title="Each answer says only what it costs" @onclick="() => Set(nameof(_hideStakes), true)">After you answer</button>
+            </div>
+        </div>
         @* the player's battles (docs/MILITARY.md, "A battle in three rounds"): fought by hand in the battle window, or by the admirals at once *@
         <div class="set-row" data-set-battles="@(_handBattles ? "hand" : "admirals")">
             <Icon Name="crossed-sabres" Tone="brass" Size="20" /><b>Your battles</b><span class="ui-info" title="Fight them yourself: a battle your fleets join waits for you, and you play its three rounds in the battle window, or leave it to the admiral there. Leave them to your admirals: your battles are fought at once as the year turns, as every other house's are. From the next battle joined." tabindex="0" aria-label="What it does">i</span>
@@ -135,7 +143,7 @@
     [Parameter] public EventCallback OnClose { get; set; }
     /// <summary>A setting changed: whoever reads the settings should read them again.</summary>
     [Parameter] public EventCallback OnChanged { get; set; }
-    private string _text = "normal"; private bool _enterEnds = true, _numberKeys = true, _brief = true, _railLabels, _guided = true, _handBattles = true, _stewardKeeps;
+    private string _text = "normal"; private bool _enterEnds = true, _numberKeys = true, _brief = true, _railLabels, _guided = true, _handBattles = true, _stewardKeeps, _hideStakes;
     /// <summary>The kinds of alert set to Quiet and to Stop (Core's AlertLevels); every other kind is an Alert.</summary>
     private HashSet<string> _hide = new(), _stop = new();
     /// <summary>The rail's labels are on by themselves, a first game's first years, and the player has not chosen.</summary>
@@ -214,7 +222,7 @@
     private void Read(string json)
     {
         var s = Praetoria.Web.Services.ClientSettings.Parse(json);
-        _text = s.Text; _enterEnds = s.EnterEnds; _numberKeys = s.NumberKeys; _guided = s.Guided; _handBattles = s.HandBattles; _stewardKeeps = s.StewardKeeps; _railLabels = s.RailLabelsChosen ?? true;
+        _text = s.Text; _enterEnds = s.EnterEnds; _numberKeys = s.NumberKeys; _guided = s.Guided; _handBattles = s.HandBattles; _stewardKeeps = s.StewardKeeps; _hideStakes = s.HideStakes; _railLabels = s.RailLabelsChosen ?? true;
         _railAuto = s.RailLabelsChosen == null; _hide = s.HiddenAlerts; _stop = s.StoppingAlerts;
     }
     private const string AlertsTip = "Each kind of alert at one of three levels. Stop: a box at the start of the year that must be closed, and the badge under the top bar. Alert: the badge under the top bar, as before. Quiet: the chronicle only, under This year in the Chronicle window. A right-click on a badge puts its kind away for the year only.";
@@ -230,7 +238,7 @@
     }
     private async Task Set(string field, object value)
     {
-        string key = field switch { nameof(_text) => "text", nameof(_enterEnds) => "enterEnds", nameof(_railLabels) => "railLabels", nameof(_guided) => "guided", nameof(_handBattles) => "handBattles", nameof(_stewardKeeps) => "stewardKeeps", _ => "numberKeys" };
+        string key = field switch { nameof(_text) => "text", nameof(_enterEnds) => "enterEnds", nameof(_railLabels) => "railLabels", nameof(_guided) => "guided", nameof(_handBattles) => "handBattles", nameof(_stewardKeeps) => "stewardKeeps", nameof(_hideStakes) => "hideStakes", _ => "numberKeys" };
         try { Read(await JS.InvokeAsync<string>("praetoriaSettings.set", key, value)); } catch { }
         await OnChanged.InvokeAsync();
     }

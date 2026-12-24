@@ -61,7 +61,7 @@ public static class Soundscape
         YearMoments.Birth or YearMoments.Marriage or YearMoments.OfAge => Chime,
         YearMoments.War or YearMoments.PeaceBroken => Horn,
         YearMoments.Battle or YearMoments.Siege => Drum,
-        YearMoments.WarWon or YearMoments.RankWon or YearMoments.Consul or YearMoments.Ambition or YearMoments.BenchLed or YearMoments.Promoted => Victory,
+        YearMoments.WarWon or YearMoments.WorldWon or YearMoments.RankWon or YearMoments.Consul or YearMoments.Ambition or YearMoments.BenchLed or YearMoments.Promoted => Victory,
         YearMoments.WarLost or YearMoments.SeatLost or YearMoments.WorldLost or YearMoments.RankLost => Defeat,
         YearMoments.WarOver or YearMoments.Reign => Seal,
         YearMoments.Act or YearMoments.Election or YearMoments.Verdict or YearMoments.Suit => bad ? Lost : Carried,

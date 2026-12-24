@@ -220,6 +220,8 @@
     covered, layout,
     /** Bring an element into view within its scrolling box, as little as will show it (the battle window's field when a card is played). */
     show(el) { try { if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } catch (e) { } },
+    /** The same for the first element a selector finds (a card or a list that opened under what was clicked). */
+    showAt(sel) { this.show(document.querySelector(sel)); },
     /** Bring the first element a selector finds to the top of its scrolling box (the Senate's Crises, from an alert about a crisis). */
     reveal(sel) { try { const el = document.querySelector(sel); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } catch (e) { } },
     /** Let go of the focus (the console's search, after a place is found), so the keys go back to the map. */

@@ -14,8 +14,9 @@ namespace Praetoria.Web.Services;
 /// name), and the kinds set to Stop, kept as "stopAlerts"; each a list of Core's Alerts.Kinds, here joined by commas so that two settings
 /// alike are equal. A kind in neither is an Alert, the default. <see cref="HandBattles"/> is "Your battles" (docs/MILITARY.md, "A battle in
 /// three rounds"): on, the player's battles wait to be fought by hand in the battle window; off, the admirals fight them at once. <see cref="StewardKeeps"/>
-/// is "The accounts" (docs/HOUSEHOLD.md, "Kept by your steward"): on, a steward builds and buys for the house; off, the player does.</summary>
-public sealed record ClientSettings(string Text, bool EnterEnds, bool NumberKeys, bool RailLabels = false, bool? RailLabelsChosen = null, bool Guided = true, string? Motion = null, string HideAlerts = "", string StopAlerts = "", bool HandBattles = true, bool StewardKeeps = false)
+/// is "The accounts" (docs/HOUSEHOLD.md, "Kept by your steward"): on, a steward builds and buys for the house; off, the player does. <see cref="HideStakes"/> is "What an answer will do"
+/// (docs/WEB_CLIENT.md, "Settings"; the price trend of 2026-12-24): on, an answer shows only what it costs before it is given; off, all it will move.</summary>
+public sealed record ClientSettings(string Text, bool EnterEnds, bool NumberKeys, bool RailLabels = false, bool? RailLabelsChosen = null, bool Guided = true, string? Motion = null, string HideAlerts = "", string StopAlerts = "", bool HandBattles = true, bool StewardKeeps = false, bool HideStakes = false)
 {
     /// <summary>The kinds of alert set to Quiet: the chronicle only.</summary>
     public HashSet<string> HiddenAlerts => HideAlerts.Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
@@ -38,7 +39,7 @@ public sealed record ClientSettings(string Text, bool EnterEnds, bool NumberKeys
             string? motion = r.TryGetProperty("motion", out var mo) && mo.ValueKind == JsonValueKind.String && mo.GetString() is "full" or "reduced" ? mo.GetString() : null;
             string Kinds(string name) => r.TryGetProperty(name, out var ha) && ha.ValueKind == JsonValueKind.Array
                 ? string.Join(",", ha.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()!).Where(k => k.Length > 0 && !k.Contains(',')).Distinct().OrderBy(k => k, StringComparer.Ordinal)) : "";
-            return new ClientSettings(text, B("enterEnds"), B("numberKeys"), chosen ?? true, chosen, B("guided"), motion, Kinds("hideAlerts"), Kinds("stopAlerts"), B("handBattles"), r.TryGetProperty("stewardKeeps", out var sk) && sk.ValueKind == JsonValueKind.True);
+            return new ClientSettings(text, B("enterEnds"), B("numberKeys"), chosen ?? true, chosen, B("guided"), motion, Kinds("hideAlerts"), Kinds("stopAlerts"), B("handBattles"), r.TryGetProperty("stewardKeeps", out var sk) && sk.ValueKind == JsonValueKind.True, r.TryGetProperty("hideStakes", out var hs) && hs.ValueKind == JsonValueKind.True);
         }
         catch { return Default; }
     }

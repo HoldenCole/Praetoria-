@@ -78,7 +78,7 @@ public static class TutorialSystem
 
     /// <summary>Whether the saga stands as a line or a step of the tutorial asks: alternatives split by "|", each a set of words that must
     /// all hold, "!" before one that must not. "did:x" (an act, "did:vote:for", "did:answer:choice"), "report:event" (drawn, and answered or
-    /// still to be answered this year), "drawn:event", "motion" (the tutorial's, still open), "motion:carried", "motion:failed", "threat" (a
+    /// still to be answered this year), "drawn:event", "motion" (the tutorial's, still open), "motion:carried", "motion:failed", "motion:safe" (three to one or more, either way), "threat" (a
     /// motion against the house), "raiders", "battle" (joined, the player's to fight), "waited" (that battle was left a year already), "won", "rival:there" (the rival's fleet lies by the
     /// raiders), "sent" (a fleet of the house is bound for the raiders, or lies by them), "struck" and "struck:recall" (a motion carried against
     /// the house), "heir:law" (the heir is the one the law gives), "heir:kin" (it is the one who helped the raiders), "kin" (the one of the house who helped is alive and in it), "year:n".</summary>
@@ -88,7 +88,7 @@ public static class TutorialSystem
         return condition.Split('|', StringSplitOptions.TrimEntries).Any(all => all.Split(' ', StringSplitOptions.RemoveEmptyEntries).All(x => x[0] == '!' ? !One(w, x[1..]) : One(w, x)));
     }
     /// <summary>The words <see cref="Holds(World, string)"/> reads, for the content's check: those that stand alone, and those with a name after a colon.</summary>
-    public static readonly string[] Words = { "motion", "motion:carried", "motion:failed", "threat", "raiders", "battle", "waited", "won", "rival:there", "kin", "sent", "poor", "struck", "heir:law", "heir:kin" }, Named = { "struck:", "did:", "report:", "drawn:", "year:" };
+    public static readonly string[] Words = { "motion", "motion:carried", "motion:failed", "motion:safe", "threat", "raiders", "battle", "waited", "won", "rival:there", "kin", "sent", "poor", "struck", "heir:law", "heir:kin" }, Named = { "struck:", "did:", "report:", "drawn:", "year:" };
     private static bool One(World w, string x)
     {
         if (w.Tutorial is not { } t) return false;
@@ -103,6 +103,8 @@ public static class TutorialSystem
             "motion" => motion is { Open: true },
             "motion:carried" => t.Outcome > 0 || motion is { Resolved: true, Passed: true },
             "motion:failed" => t.Outcome < 0 || motion is { Resolved: true, Passed: false },
+            "motion:safe" => motion is { Open: true } sure && Math.Max(sure.ForecastFor, sure.ForecastAgainst) >= 3 * Math.Max(1, Math.Min(sure.ForecastFor, sure.ForecastAgainst))
+                || motion is { Resolved: true } done && Math.Max(done.ForWeight, done.AgainstWeight) >= 3 * Math.Max(1, Math.Min(done.ForWeight, done.AgainstWeight)),
             "threat" => Threat(w) != null,
             "raiders" => HeldRaiders(w) != null,
             "battle" => w.Joined.Any(b => b.HandOf == mine),

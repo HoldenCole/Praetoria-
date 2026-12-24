@@ -448,7 +448,10 @@ div.hs-buy { display: block; margin: 0; }   /* the WealthPanel's buy row only: t
 .hs-bt-cost .hs-bt-worth { display: block; font-weight: 400; color: var(--ink-mute); white-space: nowrap; }   /* all in at this year's prices, under the bundle (docs/ECONOMY.md, "The scale of things") */
 .hs-bt-year .hs-bt-market, .hs-bt-lift .hs-bt-market { display: block; font-size: .7333rem; font-weight: 400; }
 .hs-bt-lift { white-space: nowrap; }
-.hs-bt-acts { display: inline-flex; gap: .3333rem; align-items: center; justify-content: flex-end; }
+.hs-bt-acts { display: inline-flex; flex-direction: column; gap: .2rem; align-items: flex-end; }
+/* on a narrow screen the keep and the lift give way (both are in the row's hover, and the year's figure is after the keep), so the button's
+   column never lies over what the building does (the price trend, 2026-12-24) */
+.ui-w1500 .hs-build-table th:nth-child(4), .ui-w1500 .hs-build-table td.hs-bt-keep, .ui-w1500 .hs-build-table th:nth-child(6), .ui-w1500 .hs-build-table td.hs-bt-lift { display: none; }
 .hs-build-table tr.locked .hs-bt-nm { color: var(--ink-dim); }
 .ui-btn.warn { box-shadow: inset 0 0 0 1px var(--ember, #e0553f); }
 .hs-share-note .icon { vertical-align: -2px; }

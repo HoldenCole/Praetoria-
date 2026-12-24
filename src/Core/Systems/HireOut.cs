@@ -17,7 +17,7 @@ public static class HireOut
     public const int Pct = Economy.HirePct;
     /// <summary>How many men the brokers can place in a year before the price they pay falls by half: what the free companies and the
     /// houses take on.</summary>
-    public const int Depth = 60;
+    public const int Depth = 40;
     /// <summary>The men on the brokers' hands as the year opened (half of last year's, and those hired out in it), and those hired out
     /// since, across the Reach.</summary>
     public const string GlutKey = "hire_glut", YearKey = "hire_glut_year";

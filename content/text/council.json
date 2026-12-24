@@ -5,6 +5,9 @@
       "id": "the_spymasters_report",
       "title": "Nothing Written Down",
       "body": "{spymaster.name} does not write things down. The report on {watched.who} is given standing at the window, in a low voice: what {watched.he} has under sail, what {watched.he} has banked, who dines at {watched.his} table. Then one thing more: who in {watched.his} own household is talking, and to whom. “{watched.first} would give a good deal to know that,” {spymaster.first} says. “Other people would give more to know it first. Or it goes in the drawer with the rest. It keeps.”",
+      "replies": {
+        "tell_them": {"by": "watched", "mood": "warm", "says": "{watched.first} hears the name and sits quite still. “They do my hair,” {watched.he} says. And then, “How is it that you know? No. I'd better not ask that until I've finished being grateful.”"}
+      },
       "choices": {
         "keep_it": "Put it in the drawer with the others, for the day it is needed.",
         "sell_it": "Sell it, quietly, to whoever will pay most for it.",
@@ -15,6 +18,11 @@
       "id": "the_informer_found",
       "title": "A Clerk Found Out",
       "body": "The informer was a clerk in the household of {watched.who}, and for some years had also been {spymaster.name}'s. The clerk has been found out and put on the next ship home, with nothing but the clothes they stood in. {watched.first} has said nothing in public and sent no word, which is its own kind of word. {spymaster.first} brings you the news without apology. “It happens,” {spymaster.he} says. “It is the price of the work. The question is what you say to {watched.first}, and what you say to me.”",
+      "replies": {
+        "deny_it": {"by": "watched", "mood": "proud", "says": "“Naturally not,” {watched.first} says, to the friend who brings {watched.him} your denial. “I expect the poor thing did it for exercise.”"},
+        "send_a_gift": {"by": "watched", "mood": "warm", "says": "“It's a lock,” writes {watched.first}. “A very good one. I laughed for some time. Come and dine, and I'll have the silver counted before and after.”"},
+        "stand_by_your_man": {"by": "spymaster", "mood": "warm", "says": "“There's another there already,” says {spymaster.first}. {spymaster.He} is nearly smiling. “I wanted to see whether you'd say it before I told you.”"}
+      },
       "choices": {
         "deny_it": "Let it be known the clerk was never anything to do with the house.",
         "send_a_gift": "Send {watched.first} a gift, and a short letter that admits nothing.",
@@ -25,6 +33,10 @@
       "id": "the_envoys_friend",
       "title": "A Friend at Another Table",
       "body": "{our_envoy.name} has been calling on {host.who} long enough that the calls are no longer announced. {our_envoy.His} letter this year is short. “{host.first} sent the servants out after dinner and poured the wine {host.himself},” {our_envoy.he} writes. “Then {host.he} asked me, as one asks a friend, what our house wanted from {host.him}. I said I would ask you. In all the years I have done this work nobody has asked me that, and I may not be asked it twice.”",
+      "replies": {
+        "ask_for_a_vote": {"by": "host", "mood": "proud", "says": "“Ah,” says {host.first}. {host.He} fills {our_envoy.first}'s glass, but not {host.his} own. “I did ask. You shall have it. Do you know, I'd hoped that it would be something for yourself?”"},
+        "leave_it_warm": {"by": "host", "mood": "warm", "says": "“Nothing!” {host.first} says, when {our_envoy.first} reads it out. {host.He} has the servants come back in to hear it. “Read that again. No, wait. Get my brother.”"}
+      },
       "choices": {
         "ask_for_a_vote": "Ask {host.first} for {host.his} house's vote, when a motion of yours needs it.",
         "talk_trade": "Have {our_envoy.first} turn the talk at that table to cargoes.",
@@ -35,6 +47,11 @@
       "id": "the_envoy_turned_away",
       "title": "An Afternoon in the Outer Hall",
       "body": "{our_envoy.name} was kept in the outer hall of {host.house} for the length of an afternoon, on a bench under a portrait of somebody's grandfather, and then told that {host.name} was not at home. The gifts were taken in. The envoy was not. {our_envoy.He} tells it without colour, standing very straight. “I could hear {host.first} laughing in the next room,” {our_envoy.he} says. “I thought you should know that too.” {our_envoy.He} is waiting to learn whether the house minds.",
+      "replies": {
+        "go_yourself": {"by": "host", "mood": "warm", "says": "It is {host.first} who opens the door, with a napkin still tucked in {host.his} collar. “You came yourself,” {host.he} says. {host.He} looks behind {host.him} at the bench under the portrait. “Oh dear. Not there. Come through, come through.”"},
+        "send_them_again": {"by": "our_envoy", "mood": "warm", "says": "“The same gifts,” says {our_envoy.first}. You can see {our_envoy.him} begin to enjoy it. “I'll bring a cushion.”"},
+        "let_it_lie": {"by": "our_envoy", "mood": "proud", "says": "“Yes,” says {our_envoy.first}. “I thought I'd tell you, all the same.” {our_envoy.He} brushes at the back of {our_envoy.his} coat, where the bench was."}
+      },
       "choices": {
         "go_yourself": "Go to {host.first}'s door yourself. A head of a house has to be seen.",
         "send_them_again": "Send {our_envoy.first} back next season with the same gifts, and no remark.",
@@ -45,6 +62,11 @@
       "id": "the_advocates_day",
       "title": "Found for the House",
       "body": "The praetor found for the house this morning. {advocate.name} pleaded the case, and by every account pleaded it well; the other side's counsel was seen afterwards on the court steps, reading the judgment a second time. Your secretary has the gossip of the benches already. “They're saying it was a brilliant choice of ground,” the secretary says. “They haven't settled yet whose choice it was. {advocate.first} is downstairs, if you want to thank {advocate.him}.”",
+      "replies": {
+        "reward_them": {"by": "advocate", "mood": "warm", "says": "“A full fee?” {advocate.first} says. “From you?” {advocate.He} makes out a bill, since {advocate.he} has never been able to do a thing by halves, and signs it, and hands it to you, and takes the money. “I shall frame the bill,” {advocate.he} says."},
+        "take_the_credit": {"by": "advocate", "mood": "proud", "says": "“A brilliant choice of ground,” {advocate.first} says, reading it in the sheet. {advocate.He} turns the page over to see if there's any more. “I found that in a footnote. At three in the morning. I must have forgotten that you were there.”"},
+        "say_nothing": {"by": "advocate", "mood": "calm", "says": "{advocate.first} nods back. {advocate.He} goes home by the court steps, though it's not the way, and is seen to jump the last two."}
+      },
       "choices": {
         "reward_them": "Pay {advocate.first} a full fee, as a stranger would have been paid.",
         "take_the_credit": "Let the benches believe the choice of ground was yours.",
@@ -55,6 +77,10 @@
       "id": "the_advocate_loses",
       "title": "Found Against the House",
       "body": "The praetor found against the house. {advocate.name} pleaded the case, came home without a word, and has been in the library since, with the door shut and the lamp burning into the small hours. A clerk who sat through it says it was lost on a point of procedure the other side had been saving. “Anyone might have missed it,” the clerk says, and then, more honestly: “Not anyone. But plenty would have.” The judgment is on your desk, with the point marked in the margin.",
+      "replies": {
+        "stand_by_them": {"by": "advocate", "mood": "warm", "says": "“You're very kind,” says {advocate.first}. {advocate.He} has fourteen books open on the floor. “It was on page four, though. I've found it in all of them. It's always on page four.”"},
+        "say_what_you_think": {"by": "advocate", "mood": "stern", "says": "{advocate.first} hears all of it, in the doorway, with a finger keeping {advocate.his} place. “Yes,” {advocate.he} says. “That's what I've been in here saying. You left out the bit where I sat down too soon.”"}
+      },
       "choices": {
         "stand_by_them": "Tell {advocate.first} cases are lost on the law as often as by the pleader.",
         "pay_for_teaching": "Pay for {advocate.first} to read a year under a better lawyer.",
@@ -65,6 +91,11 @@
       "id": "the_chancellors_voice",
       "title": "The Fourth Line",
       "body": "{chancellor.name} declared the house on the year's business in the Senate, as you left {chancellor.him} to, and has sent up the list: every motion, and beside each the way the house went. You stop at the fourth line. The house went the other way from where anyone expected it, and the benches have noticed. A senator you know stops you in the corridor. “Interesting vote,” the senator says. “Was it yours? Or does your chancellor have views of {chancellor.his} own now?”",
+      "replies": {
+        "let_it_stand": {"by": "chancellor", "mood": "warm", "says": "“You saw the fourth line,” says {chancellor.first}. You say that you did. “I've been sitting here waiting to be sent for,” {chancellor.he} says. “I was right, you know. I'll show you why in about a year.”"},
+        "make_it_yours": {"by": "chancellor", "mood": "proud", "says": "{chancellor.first} hears you out from the bench with {chancellor.his} hands folded. “Clearly said,” {chancellor.he} tells you afterwards. “I wonder if you'd like to do the other thirty yourself.”"},
+        "ask_to_be_asked": {"by": "chancellor", "mood": "proud", "says": "“Every doubtful one?” says {chancellor.first}. {chancellor.He} lays seven on your desk before supper. “You did say.”"}
+      },
       "choices": {
         "let_it_stand": "Let the vote stand, and change nothing on the list.",
         "make_it_yours": "Rise in the chamber and say the house's votes are yours, whoever spoke them.",

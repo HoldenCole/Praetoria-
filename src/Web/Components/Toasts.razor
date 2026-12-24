@@ -19,7 +19,7 @@
         @foreach (var t in _shown)
         {
             var c = t.Person.Length > 0 ? G.World?.Char(t.Person) : null; var ch = c != null ? G.World!.House(c.HouseId) : null; string go = t.Go;
-            <button class="toast news @(t.Started != null && !Paused ? "run" : "")" data-toast="@t.Seq" title="@(t.Kicker + " · " + t.Text + "\nClick to open the place this can be seen. The line is kept in the Chronicle under This year.")" @onclick="() => Open(go)">
+            <button class="toast news @(t.Started != null && !Paused ? "run" : "")" data-toast="@t.Seq" title="@(t.Kicker + " · " + t.Text + "\n" + (t.Go == "brief" ? "The top bar opens it as well, at any time." : "Click to open the place this can be seen. The line is kept in the Chronicle under This year."))" @onclick="() => Open(go)">
                 @if (c != null) { <Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Alive="@c.Alive" Accent="@(ch?.AccentColor ?? "#888888")" Size="52" Height="62" Opens="false" /> }
                 else { <span class="crop"><img src="img/scenes/@(t.Scene).webp" alt="" /></span> }
                 <span class="tx"><span class="t">@t.Kicker</span><span class="p">@t.Text</span></span>
@@ -38,6 +38,9 @@
     /// <summary>The year in brief stands in front: the toasts wait out of sight, so the same news is not told twice at once, and show when it closes.</summary>
     [Parameter] public bool Hidden { get; set; }
     [Parameter] public EventCallback<string> OnGo { get; set; }
+    /// <summary>The year in brief has something to tell and did not open by itself: one small notice, the last of the year's, opens it (the
+    /// price trend, 2026-12-24: four buyers found it by accident or never; docs/WEB_CLIENT.md, "Quiet by default").</summary>
+    [Parameter] public bool OfferBrief { get; set; }
     /// <summary>How many news toasts stand at once.</summary>
     [Parameter] public int Most { get; set; } = 2;
 
@@ -60,6 +63,7 @@
             if (all.Count > 0) _seenSeq = all.Max(n => n.Seq);
             var news = G.Content is { } content ? all.Where(n => Notices.Of(w, content, n) == Notices.OnToast).ToList() : all;
             foreach (var n in news.OrderByDescending(n => Weight(w, n, mine)).ThenBy(n => n.Seq).Take(4)) _waiting.Enqueue(Make(w, n, mine));
+            if (OfferBrief && w.Turn > 1) _waiting.Enqueue(new Shown { Seq = -1, Kicker = "The year in brief", Text = $"Year {w.Turn - 1} is written up. Click to read what it brought and what it cost.", Scene = "dispatch", Go = "brief" });
         }
         Fill();
     }

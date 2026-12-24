@@ -14,6 +14,10 @@
       "id": "the_blocs_form",
       "title": "The Blocs Form",
       "body": "There are two Reaches now. {hegemon.who} stands over one: the strongest fleets, and a plan to put the rest in order. The other has drawn together against {hegemon.him} out of fear, principle or arithmetic. Every house must be in one, and none may be in neither. Yours has been counted already, by both: two envoys are waiting in two anterooms of your house, and neither knows the other is there. “They each have us on their list,” your chamberlain says. “Only one of the lists is right.”",
+      "replies": {
+        "stand_with_the_hegemon": {"by": "hegemon", "mood": "warm", "says": "“Good,” says {hegemon.first}, and nothing else. Then, when {hegemon.he} thinks you've gone, {hegemon.he} says to somebody, “That's one who came by the front door.”"},
+        "stand_with_the_alliance": {"by": "hegemon", "mood": "stern", "says": "The envoy in the first anteroom puts {hegemon.first}'s letter back in his case. “I'm to tell you, if you said no,” he says, “that {hegemon.he} is sorry. {hegemon.He} did like you. {hegemon.He} said to be sure to use the past tense.”"}
+      },
       "choices": {
         "stand_with_the_hegemon": "Declare for {hegemon.first}, and the order {hegemon.he} means to impose.",
         "stand_with_the_alliance": "Declare against {hegemon.first}, with the houses that will not kneel.",

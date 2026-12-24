@@ -157,8 +157,8 @@
                                 @if (!ch.Available) { <span class="req @(_flash == ch.Id ? "flash" : "")" data-why="@ch.Id" @key="@(ch.Id + ":" + (_flash == ch.Id ? _flashes : 0))"><Icon Name="padlock" Tone="ember" Size="14" />@Cap(ch.Reason ?? "")</span> }
                                 @if (ch.Warn != null) { <span class="req" data-warn="@ch.Id"><Icon Name="threat" Tone="ember" Size="14" />@Cap(ch.Warn)</span> }
                             </span>
-                            @if (ch.Items.Count > 0) { <EffectChips Items="@(chapter != null ? ChipLines.Untold(w, ch.Items) : ch.Items)" Max="4" data-stakes="@ch.Id" /> }
-                            else if (ch.Stakes.Length > 0) { <span class="fx ev-fx" data-stakes="@ch.Id"><span class="chip words">@ch.Stakes</span></span> }
+                            @if (Shown(chapter != null, w, ch.Items).Count > 0) { <EffectChips Items="@Shown(chapter != null, w, ch.Items)" Max="4" data-stakes="@ch.Id" /> }
+                            else if (ch.Stakes.Length > 0 && !G.HideStakes) { <span class="fx ev-fx" data-stakes="@ch.Id"><span class="chip words">@ch.Stakes</span></span> }
                         </button>
                     }
                 }
@@ -200,8 +200,9 @@
         var ch = b.Choices[_tip]; int n = _tip + 1;
         <div class="ev-tip" role="tooltip" style="position-anchor:--evc@(_tip)">
             @{ string head = Short(ch.Label); }<div class="th @(head.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length > 4 ? "long" : "")"><span class="n @(ch.Available ? "" : "off")">@(n <= 9 ? n.ToString() : "")</span>@head</div>
-            @if (ch.Items.Count == 0 && ch.Stakes.Length > 0) { <div class="line">@Cap(ch.Stakes)</div> }
-            @foreach (var it in chapter != null ? ChipLines.Untold(w, ch.Items) : ch.Items)
+            @if (ch.Items.Count == 0 && ch.Stakes.Length > 0 && !G.HideStakes) { <div class="line">@Cap(ch.Stakes)</div> }
+            @if (G.HideStakes && ch.Available) { <div class="line">What more it does, you will see when you have answered.</div> }
+            @foreach (var it in Shown(chapter != null, w, ch.Items))
             {
                 <div class="fxl">
                     @if (it.PersonId.Length > 0 && w.Char(it.PersonId) is { } pc)
@@ -233,6 +234,8 @@
 @code {
     [Parameter, EditorRequired] public BriefingCard Card { get; set; } = default!;
     [Parameter] public EventCallback OnClose { get; set; }
+    /// <summary>What of an answer's effects is shown before it is given: all of them, or only what it costs (Options, "What an answer will do").</summary>
+    private IReadOnlyList<StakeItem> Shown(bool story, World w, IReadOnlyList<StakeItem> items) => G.HideStakes ? ChipLines.Costs(items) : story ? ChipLines.Untold(w, items) : items;
     [Parameter] public EventCallback<(BriefingCard card, string choiceId)> OnChoose { get; set; }
     /// <summary>The way on from an answered report: the next unanswered one (its title, or "" on the last), and where you go back to.</summary>
     [Parameter] public string NextTitle { get; set; } = "";
@@ -337,6 +340,8 @@
         // "your rival" only of a rival the game has made (the house chosen at the start, an enemy, blood between the houses, a rival suitor);
         // anyone else cast as one is only of their house (round 2, E-12)
         if (role == "rival" && who != null && !FeudSystem.IsRival(w, w.Protagonist, who)) return "";
+        // a part that is only their own name or their house's says nothing ("House Harrow · harrow", the price trend, 2026-12-24)
+        if (who != null && (who.Id.Contains(role, StringComparison.OrdinalIgnoreCase) || who.Name.Contains(role, StringComparison.OrdinalIgnoreCase) || who.HouseId.Contains(role, StringComparison.OrdinalIgnoreCase))) return "";
         string r = role.Replace('_', ' ');
         return Yours.Contains(role) ? "your " + r : r;
     }

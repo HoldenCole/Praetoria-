@@ -81,7 +81,7 @@ Built first (2026-12-16):
   too: ...".
 - A house at war with two fleets or more keeps the least of those at its seat there (`NpcAi.SeatGuard`): no enemy capital lies open
   with every fleet out.
-- One order sends several fleets to one rally point: the move dialog offers "Send with it", the house's other fleets lying still that
+- One order (one treasury action, since 2026-12-24) sends several fleets to one rally point: the move dialog offers "Send with it", the house's other fleets lying still that
   may sail the same course (`StaffEstimate.SendWith`), each a treasury action, and the staff's odds count the ones chosen.
 - Warning that a war is coming: a house that outguns you and whose head thinks within 15 of the regard where houses go to war is an
   alert ("House Corwin is near to war with you"), and "ready for" once it is past it, by the rule the houses keep (`NpcAi.WarNear`).

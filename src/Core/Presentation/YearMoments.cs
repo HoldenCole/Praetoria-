@@ -63,9 +63,9 @@ public static partial class YearMoments
 {
     public const string Succession = "succession", Death = "death", Birth = "birth", Marriage = "marriage", OfAge = "of_age",
         War = "war", Battle = "battle", Siege = "siege", WorldLost = "world_lost", SeatLost = "seat_lost", RankLost = "rank_lost", Suit = "suit",
-        PeaceBroken = "peace_broken";
+        PeaceBroken = "peace_broken", WorldWon = "world_won", HouseAim = "house_aim";
     /// <summary>Every kind, in the order a tie in weight is broken (the big moments of YearMoments.Big.cs among them).</summary>
-    public static readonly string[] Kinds = { Succession, Death, Mourned, Reign, Knife, War, PeaceBroken, WarLost, WarWon, WarOver, Battle, SeatLost, Fallen, Consul, RankWon, BenchLed, Promoted, Act, Marriage, Enemy, Ambition,
+    public static readonly string[] Kinds = { Succession, Death, Mourned, Reign, Knife, War, PeaceBroken, WarLost, WarWon, WarOver, Battle, SeatLost, WorldWon, Fallen, Consul, RankWon, BenchLed, Promoted, Act, Marriage, Enemy, Ambition,
         Birth, RankLost, WorldLost, Friend, Election, Verdict, Siege, Suit, OfAge };
     /// <summary>At most this many moments of a year are opened as cards; the rest stay lines in the year in brief.</summary>
     public const int MaxCards = 3;
@@ -74,7 +74,7 @@ public static partial class YearMoments
     /// of your own is a card, as your own wedding is (the persona round, the strategy veteran: "I opened the Dynasty tree and found I have a
     /// SON ... born in year 4, and nothing told me"); a grandchild stays a notice and a line in the year in brief.</summary>
     public const int HeadDies = 100, SpouseDies = 96, HeirDies = 95, ChildDies = 94, ParentDies = 92, SiblingDies = 88,
-        WarDeclared = 84, GreatSeatLost = 82, LastWorldLost = 82, ChildBorn = 82, RankFalls = 78, WorldTaken = 76, HeadWeds = 82,
+        WarDeclared = 84, GreatSeatLost = 82, LastWorldLost = 82, ChildBorn = 82, RankFalls = 78, WorldTaken = 76, HeadWeds = 82, WorldGained = 86, StationGained = 74,
         GrandchildBorn = 72, BattleLost = 70, ProvinceLost = 68, ChildWeds = 66, Besieged = 64, BattleWon = 62, HeadCharged = 60, Sued = 58,
         HeadOfAge = 56, HeirOfAge = 54, ChildOfAge = 50;
 
@@ -94,6 +94,7 @@ public static partial class YearMoments
         Battles(w, head, house, list);
         Sieges(w, head, house, list);
         Losses(w, head, house, list);
+        Gains(w, head, house, list);
         Rank(w, content, head, house, year, list);
         Courts(w, head, house, year, list);
         Big(w, content, head, house, year, list);   // the knives, a friend lost, the count, the verdicts, a war ended (YearMoments.Big.cs)
@@ -447,6 +448,26 @@ public static partial class YearMoments
                 Lead(lead, admiral != null ? "admiral of " + foeName : "head of " + foeName), around, s.BesiegerId,
                 h.Id, YearInBrief.War, "warn", $"{Cap(foeName)} laid siege to {h.Name}: {clock}", "galaxy:" + h.SystemId));
         }
+    }
+
+    /// <summary>A world won in a war: by siege or at the peace, or won back (the price trend, 2026-12-24: "Anvil's Rest is mine again ... but NO
+    /// full screen moment, only a corner toast; the biggest missed beat"). The card says whose it was, how it fell, and what it had been to the
+    /// house. More than one in a year is one card, the seat of its house first, and the others are named on it.</summary>
+    private static void Gains(World w, Character head, House house, List<Moment> list)
+    {
+        var won = w.Wars.Concat(w.PastWars).SelectMany(x => x.Years.Where(y => y.Turn == w.Turn)).SelectMany(y => y.Changed)
+            .Where(c => c.ToId == house.Id && c.World && w.Holding(c.HoldingId) is { IsPlanet: true } h && h.OwnerId == house.Id)
+            .GroupBy(c => c.HoldingId).Select(g => g.Last()).OrderByDescending(c => c.Seat).ThenByDescending(c => w.Holding(c.HoldingId)!.Population).ThenBy(c => c.HoldingId, StringComparer.Ordinal).ToList();
+        if (won.Count == 0) return;
+        var c0 = won[0]; var world = w.Holding(c0.HoldingId)!; var foe = w.House(c0.FromId); string foeName = foe?.Name ?? "its old masters"; var foeHead = foe != null ? Economy.HeadOf(w, foe) : null;
+        var admiral = w.Fleets.Values.Where(f => f.OwnerId == house.Id && f.SystemId == world.SystemId && f.AdmiralId.Length > 0 && f.AdmiralId != head.Id).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).Select(f => w.Char(f.AdmiralId)).FirstOrDefault(a => a is { Alive: true });
+        var around = new List<MomentFace>(); if (admiral != null) around.Add(new MomentFace(admiral.Id, "took it for you")); if (foeHead is { Alive: true }) around.Add(new MomentFace(foeHead.Id, "head of " + foeName));
+        string how = c0.How == "ceded" ? $"{foeName} gave up {c0.Name} at the peace." : $"{c0.Name} is taken from {foeName}.", more = won.Count > 1 ? $" So {(won.Count == 2 ? "is" : "are")} {Systems.ImperialCourt.And(won.Skip(1).Select(x => x.Name).ToList())}." : "";
+        long people = Census.Citizens(w, world);
+        list.Add(new Moment(WorldWon, "world_won:" + world.Id, WorldGained, "A world won", $"{c0.Name} is yours",
+            $"{how}{more} {(people > 0 ? $"{Census.Say(people)} citizens, and unrest at {world.Unrest}." : "Nobody lives there yet.")}", "Send for a governor", "ringed-planet",
+            new[] { new MomentFace(head.Id, "you") }, around, c0.FromId, world.Id, YearInBrief.War, "good", how, "galaxy:" + world.SystemId)
+        { Why = MomentWords.WorldWonWhy(w, head, house, world, c0, foe, foeHead) + more });
     }
 
     private static void Losses(World w, Character head, House house, List<Moment> list)

@@ -20,6 +20,8 @@ public static class AimPayoff
     public static readonly string[] Great = { Realm, Fortune, Feared, Law, Blood };
     /// <summary>The flag the scene reads, the flag of what was met (its words), and those of what is offered (its choices).</summary>
     public const string Flag = "aim_met", MetPrefix = "aim_met:", OfferPrefix = "aim_offer:", KinFlag = "aim_kin", FoeFlag = "aim_foe";
+    /// <summary>After an aim's own flag, and alone after <see cref="MetPrefix"/>: the one at the door is an enemy in the field.</summary>
+    public const string AtWar = ":at_war";
     /// <summary>The ledger's kind for what an honour brings.</summary>
     public const string Kind = "honour";
     /// <summary>The standing a great aim met brings at once, beside its yearly gain.</summary>
@@ -109,6 +111,8 @@ public static class AimPayoff
     {
         Lower(w); var head = w.Protagonist!; var aim = w.Aim!;
         w.WorldFlags.Add(Flag); w.WorldFlags.Add(MetPrefix + aim.Untold);
+        // an enemy in the field sends no clerks and pays no calls (the price trend, 2026-12-24: "four secretaries", in the second year of a war)
+        if (w.AtWar(foe.HouseId, head.HouseId)) { w.WorldFlags.Add(MetPrefix + aim.Untold + AtWar); w.WorldFlags.Add(MetPrefix + AtWar[1..]); }
         foreach (string id in Offers(w, content, head, w.House(head.HouseId)!, aim.Untold, aim.Done)) w.WorldFlags.Add(OfferPrefix + id);
         kin.Flags.Add(KinFlag); foe.Flags.Add(FoeFlag);
     }

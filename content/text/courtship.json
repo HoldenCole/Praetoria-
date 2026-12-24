@@ -14,6 +14,10 @@
       "id": "a_rival_for_the_hand",
       "title": "A Rival for the Hand",
       "body": "{rival.Who} has begun calling on {beloved.name}, on the same afternoons you do. The family receives you both with exactly the same courtesy, which tells you nothing, and serves you both the same thin cake. On the stairs {rival.first} stops you, all good manners. “I expect one of us will be disappointed,” {rival.he} says. “I only hope it is done nicely.” {rival.He} has a name and prospects, and no reason at all to step aside.",
+      "replies": {
+        "meet_them_openly": {"by": "rival", "mood": "warm", "says": "“Oh, well done,” says {rival.first}, and shakes your hand hard. “I'd been trying to work out how to say that. I got as far as the cake.” {rival.He} holds the door for you, and then beats you up the stairs."},
+        "a_quiet_word_in_the_right_ear": {"by": "rival", "mood": "stern", "says": "“They know about the lake,” says {rival.first}, on the stairs. {rival.He} has been crying, or is about to. “I told four people. I trusted all four. I've been going round asking them, one at a time. You're the only one who hasn't said how sorry they are.”"}
+      },
       "choices": {
         "outshine_them": "Be better company than {rival.first}, and see that {beloved.first} notices.",
         "meet_them_openly": "Tell {rival.first} plainly that you want the same thing, and may the better one win.",
@@ -86,6 +90,9 @@
       "id": "a_marriage_of_two_minds",
       "title": "A Marriage of Two Minds",
       "body": "It is noticed, by people who notice such things, that you and {spouse.rel}, {spouse.first}, are happy. You finish each other's arguments. {spouse.first} knows what you are going to decide before you do, and is usually right about whether it is wise. Tonight {spouse.he} takes the papers out of your hands and puts them face down on the table. “You have read that one three times,” {spouse.he} says. “Tell me instead.”",
+      "replies": {
+        "go_away_together": {"by": "spouse", "mood": "warm", "says": "“Nobody?” says {spouse.first}. “Not even the steward?” {spouse.He} has already packed. It turns out that {spouse.he} packed yesterday. “I told you,” {spouse.he} says. “I'm usually right.”"}
+      },
       "choices": {
         "ask_what_they_think": "Make a habit of it: talk the day over with {spouse.first} every night.",
         "share_the_weight": "Tell {spouse.him} what the year has really been like, all of it.",
@@ -106,6 +113,9 @@
       "id": "the_in_laws_ask_a_favour",
       "title": "The In-Laws Ask a Favour",
       "body": "{in_law.Who}, head of {spouse.first}'s family, is short this season, and has asked through {spouse.him} whether your house could see its way to a loan of fifteen hundred credits. {spouse.first} puts it to you over breakfast without looking up. “They would never ask if it were not bad,” {spouse.he} says. “Well. Some of them would. Not {in_law.first}.” {spouse.He} does not say that your two houses are family. {spouse.He} does not need to.",
+      "replies": {
+        "lend_it": {"by": "spouse", "mood": "warm", "says": "{spouse.first} gets up, and comes round the table, and butters your bread for you, all the way to the edges. {spouse.He} doesn't say anything about it, and neither do you."}
+      },
       "choices": {
         "lend_it": "Lend it, and never mention it again: a gift in all but name.",
         "lend_it_on_terms": "Lend it on proper terms: repaid with interest, year by year, in writing.",
@@ -126,6 +136,11 @@
       "id": "married_without_your_leave",
       "title": "Married Without Your Leave",
       "body": "{kin.Who} is married. You hear it from a clerk, who had it from the registry, where it was entered three days ago. Nobody of either family was asked. {kin.first} knew what the answer would be and decided not to need it. Now there is a note in {kin.his} hand: “We are back within the week. We would like to come to dinner. Please let us.” Underneath, in a hand you do not know: “Please.”",
+      "replies": {
+        "welcome_them_home": {"by": "kin", "mood": "warm", "says": "“This is the hand that wrote ‘please’,” says {kin.first}, bringing somebody forward by it. {kin.His} own is shaking. The whole house is on its feet. “I told you,” {kin.first} says, sideways. “I told you they would.”"},
+        "receive_them_coldly": {"by": "kin", "mood": "proud", "says": "They stand very close together. “We've eaten, thank you,” {kin.first} says, though nobody had asked. It is snowing a little. You can see from the window that they've only one pair of gloves, and are sharing it."},
+        "it_is_their_life": {"by": "kin", "mood": "warm", "says": "“{self.first} says it's my life,” you hear {kin.first} read out, down in the hall. There's a pause. “Is that good? I think that it might be good.”"}
+      },
       "choices": {
         "welcome_them_home": "Have them both to dinner, and let the whole house see it.",
         "receive_them_coldly": "Receive them standing, say what a head must say, and let them go.",

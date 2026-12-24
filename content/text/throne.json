@@ -24,6 +24,9 @@
       "id": "a_standard_against_you",
       "title": "A Standard Against You",
       "body": "{pretender.name} of {pretender.house} has had a proclamation read in every forum that would let it be read: you hold the throne by no right, and {pretender.he} will take it from you. Your admiral reads it twice and hands it back. “Words,” the admiral says. “To sit where you sit, {pretender.first} has to be winning the war, outgun our fleet and bring ships over the capital. If the war turns, or the fleet is spent, or eight years go by, the rising breaks, and you come out of it the firmer.”",
+      "replies": {
+        "name_them_traitor": {"by": "pretender", "mood": "proud", "says": "“Forty-one forums,” {pretender.first} says, when the count is brought to {pretender.him}. “I only managed nineteen. They are doing my work for me. Do let them go on.”"}
+      },
       "choices": {
         "call_the_houses": "Call the houses to the capital to renew their oaths, and count who comes.",
         "name_them_traitor": "Have {pretender.first} proclaimed a traitor, forum by forum.",
@@ -34,6 +37,9 @@
       "id": "the_pretender_is_broken",
       "title": "The Pretender Is Broken",
       "body": "The rising of {broken.name} of {broken.house} is over. The house loses its standing and whatever claim it had, the houses that went over with it are written down at the capital, and the throne holds. In the anterooms the first jokes about {broken.first} are already going round. People are watching to see whether you laugh.",
+      "replies": {
+        "be_seen_to_be_glad": {"by": "broken", "mood": "proud", "says": "One of those standing near you laughs a little late. It is {broken.first}'s cousin. {broken.first} will have it by tonight, word for word, wherever it is that {broken.he} is having supper."}
+      },
       "choices": {
         "be_seen_to_be_glad": "Laugh where it will be seen, and say how glad the house is.",
         "say_little": "Say little. Broken houses mend, and remember who laughed."

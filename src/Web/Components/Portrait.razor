@@ -90,7 +90,7 @@ else
         else
         {
             s["face"] = p.Face; s["sex"] = p.Sex; s["band"] = p.Band; s["mood"] = p.Mood; s["tone"] = p.Tone; s["eyes"] = p.Eyes; s["hair"] = p.Hair; s["hue"] = p.Hue; s["brow"] = p.Brow; s["dress"] = p.Dress; s["trim"] = p.Trim; s["cloth"] = accent;
-            if (p.Grey > 0) s["grey"] = p.Grey; if (p.Beard.Length > 0) s["beard"] = p.Beard; if (p.Rank > 0) s["rank"] = p.Rank; if (p.Worn.Length > 0) s["worn"] = p.Worn; if (p.Ears.Length > 0) s["ears"] = p.Ears; if (p.Scar) s["scar"] = true;
+            if (p.Grey > 0) s["grey"] = p.Grey; if (p.Beard.Length > 0) s["beard"] = p.Beard; if (p.Rank > 0) s["rank"] = p.Rank; if (p.Worn.Length > 0) s["worn"] = p.Worn; if (p.Ears.Length > 0) s["ears"] = p.Ears; if (p.Scar) s["scar"] = true; if (p.Shape != "even" && p.Band != "infant") s["shape"] = p.Shape;
         }
         if (close) s["close"] = true;
         return System.Text.Json.JsonSerializer.Serialize(s);

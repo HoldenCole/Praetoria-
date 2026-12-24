@@ -15,9 +15,10 @@ public static class StartPlot
     public const string Prefix = "plot:", DealtKey = "plot_step_turn";
     public const int Every = 2;
     /// <summary>The starts with a plot, and the year it begins: the Fallen House's fall has a first act of its own (content/events/fallen.json),
-    /// and the Old Lion's first years are the tutorial's.</summary>
-    private static readonly Dictionary<string, int> From = new(StringComparer.Ordinal) { ["the_fallen_house"] = 6, ["the_old_lion"] = 6, ["the_circling_heir"] = 3, ["the_new_man"] = 4, ["the_risen_officer"] = 4,
-        ["the_academy"] = 4, ["the_institute"] = 4, ["the_imperial_court"] = 3 };
+    /// and the Old Lion's first years are the tutorial's. The rest begin in the second year (the third and fourth until 2026-12-24): a player
+    /// decides about a game in its first hours, and the story is what the price trend's buyers went on for.</summary>
+    private static readonly Dictionary<string, int> From = new(StringComparer.Ordinal) { ["the_fallen_house"] = 6, ["the_old_lion"] = 4, ["the_circling_heir"] = 2, ["the_new_man"] = 2, ["the_risen_officer"] = 2,
+        ["the_academy"] = 3, ["the_institute"] = 3, ["the_imperial_court"] = 2 };
 
     /// <summary>What each plot is called, over its scenes.</summary>
     private static readonly Dictionary<string, string> Names = new(StringComparer.Ordinal)

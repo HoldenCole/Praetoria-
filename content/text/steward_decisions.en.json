@@ -4,6 +4,9 @@
       "id": "the_lean_season",
       "title": "A Figure Underlined Twice",
       "body": "{fact:steward|Your steward} sets the year's accounts on your desk, open at the last page, with the figure at the foot underlined twice. “That is what we have,” the steward says. “It will not see out the year. I can find more, but every way of finding it costs something we will miss.” Beside the ledger lies a letter, already opened: {lender.who} writes that {lender.he} would be glad to see a house of your standing through a thin season, on terms between friends.",
+      "replies": {
+        "take_the_loan": {"by": "lender", "mood": "warm", "says": "“Between friends,” {lender.first} writes. “I have had my clerk leave the last page blank, for whatever I may have forgotten. I'm sure you won't mind.”"}
+      },
       "choices": {
         "raise_the_tithe": "Raise the dues on the field-towns by a third, and let them grumble.",
         "sell_a_holding": "Sell off a holding, stores and all, to balance the books.",
@@ -15,6 +18,11 @@
       "id": "the_debt_called",
       "title": "Your Own Signature",
       "body": "{creditor.Who} does not send a clerk. {creditor.He} comes in person, takes the chair you offer, and lays your own signature on the table between you: the loan that carried the house through its lean season, with the interest written in beneath it in a neat, patient hand. “I would like it settled this year,” {creditor.he} says. “In coin, if you have it. If you haven't, there are other things a house can pay with. Its vote, for one.” {creditor.He} smiles as though this were a kindness.",
+      "replies": {
+        "pay_in_full": {"by": "creditor", "mood": "warm", "says": "{creditor.first} counts, and stops, and counts again. “It's all here,” {creditor.he} says. {creditor.He} gives you your signature back, and seems sorry to see it go. “I'd got quite fond of having that.”"},
+        "pay_with_favor": {"by": "creditor", "mood": "warm", "says": "“Splendid,” says {creditor.first}. {creditor.He} puts the paper back into {creditor.his} coat, next to some others. “I never press people. You'll simply hear a little cough.”"},
+        "refuse_to_pay": {"by": "creditor", "mood": "stern", "says": "“How odd,” says {creditor.first}, to the magistrate. “I had it in this pocket.” {creditor.He} goes on looking at you while {creditor.he} turns the pocket out. “It's no matter. I've a very good memory for hands.”"}
+      },
       "choices": {
         "pay_in_full": "Pay every credit owed, with the interest, and see {creditor.first} to the door.",
         "pay_with_favor": "Pay in favour: your house will owe {creditor.house} a vote on its next motion.",
@@ -35,6 +43,10 @@
       "id": "the_skimming_steward",
       "title": "Two Sets of Books",
       "body": "A junior clerk of the household asks to see you alone, and puts two ledgers on your desk. They cover the same years. They do not agree. The difference is {fact:skimmed@steward|a little every year}, and every page of the second book is in the hand of {steward.who}, who has kept the house's accounts for years. “I checked it three times,” the clerk says. “I didn't want it to be true. Nobody else knows yet.” The clerk waits to learn what that will come to mean.",
+      "replies": {
+        "make_example": {"by": "steward", "mood": "stern", "says": "{steward.first} stands in the hall with the maids on one side and the grooms on the other. “I taught half of you to count,” {steward.he} says. Nobody will look up."},
+        "quiet_dismissal": {"by": "steward", "mood": "warm", "says": "{steward.first} brings you both books, tied together. “The second one's the better work,” {steward.he} says. “I've never been able to show anyone. That's a dreadful thing to be proud of, isn't it?”"}
+      },
       "choices": {
         "make_example": "Have {steward.first} charged before the whole household, and the money taken back.",
         "quiet_dismissal": "Let {steward.first} pay it back and resign quietly, with {steward.his} name intact.",
@@ -113,6 +125,9 @@
       "id": "the_influence_broker",
       "title": "A Small Consideration",
       "body": "{broker.Who} comes to supper, and over the second glass brings out a proposition {broker.he} has plainly made at other tables. Your house is owed a good many favours, and favours keep badly. {broker.He} knows of a shipping contract that could be steered your way and a rival's tender that could quietly fail, and wants only a word from you in the right ears to arrange both. “Standing is money that hasn't made up its mind,” {broker.he} says. “I help it decide. For a small consideration, naturally.”",
+      "replies": {
+        "spend_influence": {"by": "broker", "mood": "warm", "says": "“You did that very naturally,” {broker.first} says, when it is done, helping {broker.himself} to more. “Most people go red. You'd be surprised who goes red.”"}
+      },
       "choices": {
         "spend_influence": "Say the word in the right ears, and let {broker.first} turn it into credits.",
         "hoard_influence": "Decline. Let the favours sit, and keep them for a larger day.",
@@ -123,6 +138,11 @@
       "id": "the_inherited_debt",
       "title": "The Seal at the Foot",
       "body": "{claimant.Who} lays a sheet of old paper on your table and smooths it flat. The ink has gone brown. It is a note of debt, signed in your grandparents' day by the head of your house and never paid, and the seal at its foot is the seal you use now. “I don't doubt you could argue it away,” {claimant.he} says. “Old paper, dead witnesses. But that is your house's name on it, and I should like to know what the name is worth.”",
+      "replies": {
+        "honor_it": {"by": "claimant", "mood": "warm", "says": "{claimant.first} watches you count it, and at the end {claimant.he} takes the old note and tears it down the middle, and gives you the half with the seal on it. “My mother said that you'd laugh at me,” {claimant.he} says. “I had a bet with her.”"},
+        "dispute_it": {"by": "claimant", "mood": "stern", "says": "“That's an answer,” says {claimant.first}, folding the paper along lines a good deal older than either of you. “I asked what the name was worth, and you've sent for a lawyer.”"},
+        "repudiate_it": {"by": "claimant", "mood": "stern", "says": "“A dead hand,” says {claimant.first}. {claimant.He} looks at the seal on your own finger for as long as it takes. “It's got a very good likeness on it, for a dead one.”"}
+      },
       "choices": {
         "honor_it": "Pay it, every credit, and keep the house's name good.",
         "dispute_it": "Take it to the magistrates: the hand that signed it is dead, and answers for nothing.",

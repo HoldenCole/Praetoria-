@@ -4,6 +4,10 @@
       "id": "the_navy_grows",
       "title": "The Fleet Grows",
       "body": "The commission is on your desk under the navy's seal: more hulls, a wider mandate, and the great yards building for your house first. The yard master who brought it is pleased with the work and uneasy about the rest. “Every yard that builds for you is one that does not build for {rival_house.who},” the yard master says. “That house keeps the count as carefully as you do. Everyone can count ships, and nobody likes this sum.”",
+      "replies": {
+        "press_advantage": {"by": "rival_house", "mood": "proud", "says": "{rival_house.first} is at the yard gate on the first morning, on a folding stool, with a pencil. “Don't mind me,” {rival_house.he} calls to your yard master. “That's nine, is it? Or is that one a shed?”"},
+        "share_the_yards": {"by": "rival_house", "mood": "warm", "says": "“You're giving me slipways,” says {rival_house.first}. {rival_house.He} reads it from the bottom up, which is where such things usually are. “I had a speech written about your hulls. It was on for the third. I'll have to say something about drains.”"}
+      },
       "choices": {
         "press_advantage": "Take the commission, the hulls and the mandate. Let {rival_house.first} count.",
         "share_the_yards": "Let {rival_house.house} into the contract. Rise slower, and buy calm.",
@@ -14,6 +18,9 @@
       "id": "the_treasury_tightens",
       "title": "The Threads of Money",
       "body": "A fund to administer, a debt to hold, a payment that waits on your signature: the Reach's money runs a little more through your hands this season. The papers are stacked on your desk, each one flagged for your seal. Control of money is quieter than control of ships, and no less feared. “{rival_house.name} came to the counting-house today to ask after a payment,” your treasurer says. “I said it was waiting on you. I have never seen anyone so polite about anything.”",
+      "replies": {
+        "loosen_purse": {"by": "rival_house", "mood": "warm", "says": "“It came,” says {rival_house.first}, stopping you in the arcade. {rival_house.He} sounds as if the floor had spoken. “The day it was due. I had borrowed against its being late.”"}
+      },
       "choices": {
         "tighten_grip": "Take the fund and the debt, and let every payment wait on your seal.",
         "loosen_purse": "Let the money go out more freely than you need to, and buy goodwill."
@@ -23,6 +30,9 @@
       "id": "the_senate_listens",
       "title": "The Growing Bloc",
       "body": "Another senator is ready to come over to your side. The terms are on a folded card left at your place in the chamber: their house's vote for the next motion you move, whichever way it would lean, unless the motion strikes at it. The bloc grows the way blocs grow, one quiet promise at a time. {rival_house.who} has noticed. “You can nearly carry a motion alone now,” {rival_house.he} said to you in the lobby this morning, smiling. “Do be careful with it.”",
+      "replies": {
+        "build_bloc": {"by": "rival_house", "mood": "proud", "says": "{rival_house.first} makes a show of counting them, with a finger, as you come in. “You've run out of my hands,” {rival_house.he} says as you go past. “I shall have to take off a shoe.”"}
+      },
       "choices": {
         "build_bloc": "Bring the senator over openly, and let {rival_house.first} count the heads.",
         "spread_credit": "Bring the senator over, and let others wear the credit for your motions."
@@ -32,6 +42,9 @@
       "id": "the_whisper_of_fear",
       "title": "A Word in the Dark",
       "body": "{informant.who} comes to you late, by the garden door, with news worth more than flattery. {fact:who_fears|Your name is being spoken in rooms you are not in, and in lowered voices}. “Nobody is doing anything yet,” {informant.first} says. “They are only finding out who else is afraid of you. When they have finished counting, they will do something.” {informant.He} waits to see whether you want to hear the rest.",
+      "replies": {
+        "heed_it": {"by": "informant", "mood": "warm", "says": "“Six names,” says {informant.first}, and gives you them, on {informant.his} fingers. {informant.He} has {informant.his} hood half up again. “I'd be the seventh, if anyone asks you. I did sit there. I did have the soup.”"}
+      },
       "choices": {
         "heed_it": "Hear all of it, and thank {informant.first} for coming.",
         "dismiss_it": "Thank {informant.first}, and let them whisper."
@@ -41,6 +54,12 @@
       "id": "the_coalition_moves",
       "title": "The Coalition Moves",
       "body": "The fearful have found each other. {coalition_head.who} stands at the head of a bloc of houses that each feared you alone and together have decided they need not. Their demand came this morning with a column of seals at the foot of it, dressed in the language of balance and the common good. {coalition_head.first} brought it in person. “Nobody in that room wishes your house harm,” {coalition_head.he} says. “We wish it smaller. We have agreed that it will be, one way or another.”",
+      "replies": {
+        "face_them_down": {"by": "coalition_head", "mood": "stern", "says": "“I told them that you'd say it,” says {coalition_head.first}. {coalition_head.He} leaves the paper with the seals where it lies. “Keep that. There are thirteen names on it, and I'd like you to know that not one of them was hard to get.”"},
+        "divide_them": {"by": "coalition_head", "mood": "stern", "says": "“Somebody has been to see my neighbour,” {coalition_head.first} says, two weeks on, in the lobby. “He won't look at me. He's bought a boat.” {coalition_head.He} shakes {coalition_head.his} head at you. “A boat!”"},
+        "appease_them": {"by": "coalition_head", "mood": "warm", "says": "“Thank you,” says {coalition_head.first}. {coalition_head.He} is the only one who can't quite meet your eye. “It might have been any of us, you know. It was only that you were next.”"},
+        "bend_then_strike": {"by": "coalition_head", "mood": "warm", "says": "{coalition_head.first} helps you up {coalition_head.himself}. “No hard feelings,” {coalition_head.he} says, and means it, and goes home and sleeps very well. {coalition_head.He} is still sleeping well when it starts."}
+      },
       "choices": {
         "face_them_down": "Yield nothing. If they want the house smaller, let them try to break it.",
         "divide_them": "Break the bloc from inside: a private word here, a richer offer there.",
@@ -52,6 +71,9 @@
       "id": "the_coalition_holds",
       "title": "The Coalition Holds",
       "body": "You faced them down, and they did not scatter. {coalition_head.who} still holds the bloc together, and its members still dine at {coalition_head.his} table on the first of every month. A friend who dines there too has sent you the guest list. “It is not a fright any more,” your friend writes. “It is part of the map. A thing like that has to be taken apart, or waited out, or fought.” The next dinner is on the first, and every name on the list has accepted.",
+      "replies": {
+        "open_war": {"by": "coalition_head", "mood": "stern", "says": "The dinner on the first is given all the same. {coalition_head.first} has a place laid for you, and tells them why. “So that we all remember,” {coalition_head.he} says, “who it was that couldn't sit down.”"}
+      },
       "choices": {
         "peel_off_weakest": "Go to the bloc's weakest member, and offer more than {coalition_head.first} does.",
         "outlast_them": "Give a little ground, give them nothing to strike at, and wait them out.",
@@ -62,6 +84,9 @@
       "id": "the_humbled_house",
       "title": "After the Kneeling",
       "body": "You gave ground, and the coalition went home satisfied, and the house is smaller than it was. The fear has cooled. At a reception this week {rival_house.who} raised a glass to you across the room, and a few people laughed, not unkindly. “{rival_house.first} thinks the matter settled,” your secretary says on the way home. “{rival_house.He} thinks you settled.” What you do with that belief decides whether the kneeling was an ending or only a pause.",
+      "replies": {
+        "accept_the_lesson": {"by": "rival_house", "mood": "warm", "says": "{rival_house.first} comes across the room this time, to say it to your face. “I'd have gone mad,” {rival_house.he} says. “Shrinking like that, with everybody watching. How did you stand it?” It seems to be a real question."}
+      },
       "choices": {
         "rebuild_quietly": "Rebuild beneath notice. Let them go on believing you broken.",
         "swear_vengeance": "Keep the humbling like a banked coal, and repay {rival_house.first} in time.",
@@ -73,6 +98,10 @@
       "id": "the_crowns_eye",
       "title": "{era:The Chair's Eye|The Crown's Eye}",
       "body": "You have grown past the reach of coalitions; the only power left to question yours {era:sits in the chair itself|sits on the throne itself}. {sovereign.who} has sent for you, and the audience is short. {sovereign.He} asks after your health and your fleets in the same breath, and then sets down the cup. “I have one question,” {sovereign.he} says, “and I shall ask it once. Is the strength of your house {era:the Republic's|the throne's}, or its own?” There is no answer that is neither.",
+      "replies": {
+        "pledge_fealty": {"by": "sovereign", "mood": "warm", "says": "{sovereign.first} lets out {sovereign.his} breath. “You might have taken longer over it,” {sovereign.he} says. “Or less long. I'd have worried either way.” {sovereign.He} pours you a cup {sovereign.himself}, and spills some."},
+        "remain_independent": {"by": "sovereign", "mood": "stern", "says": "“That is an answer,” says {sovereign.first}. {sovereign.He} picks up the cup and finds it empty. “I said that I'd only ask it once. I wish now that I had not promised that.”"}
+      },
       "choices": {
         "pledge_fealty": "{era:Swear to the Republic|Kneel to the throne}, and mean it. Bind the house's strength to it.",
         "remain_independent": "Give every courtesy, and no oath. The house answers to its own head."

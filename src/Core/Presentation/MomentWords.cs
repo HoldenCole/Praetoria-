@@ -405,12 +405,21 @@ public static class MomentWords
         },
         [YearMoments.Ambition] = new[]
         {
-            "What you wanted for years is yours. It is quieter than you thought.",
+            "It is quieter than you thought it would be.",
             "The thing is done. The wanting takes longer to go.",
             "Nobody else marks the day. You do.",
             "The next morning there is an hour you do not know what to do with.",
             "You wanted it, you worked for it, and now you have it. Few can say as much.",
             "The house will remember the head who did this.",
+        },
+        [YearMoments.HouseAim] = new[]
+        {
+            "The lamps burn late in the hall. For once nobody counts what they cost.",
+            "The steward asks whether to write it in the house's book. You say that you will write it.",
+            "Somebody opens the good bottle. Somebody else admits that it was opened last year.",
+            "The servants know before you tell them. They have been counting too.",
+            "Tomorrow there will be petitions. Tonight there is cake.",
+            "You go round the house once before bed, and touch the doors.",
         },
         [YearMoments.Knife] = new[]
         {
@@ -420,6 +429,15 @@ public static class MomentWords
             "The household locks doors it used to leave open.",
             "A taster is hired for the kitchens. Nobody mentions it at dinner.",
             "Somewhere a purse is paid out in a back room, in coin that cannot be traced.",
+        },
+        [YearMoments.WorldWon] = new[]
+        {
+            "The old flags come down before breakfast. Somebody has kept one.",
+            "The keys come up on a tray. There are a great many of them, and none is labelled.",
+            "Its people watch from the windows, to see what sort of people you are.",
+            "The clerks start a new page, and rule the lines with care.",
+            "By evening there are nine petitions. The first is about a drain.",
+            "Taking it was the short part.",
         },
         [YearMoments.WorldLost] = new[]
         {
@@ -575,6 +593,58 @@ public static class MomentWords
         string letter = foeHead != null ? " " + RivalWords.Say(w, foeHead, RivalWords.War, named: !war.Why.StartsWith(foeHead.Name, StringComparison.Ordinal)) : "";
         return $"{Cap(war.Why)}. {foe.Name} declares war.{letter}";
     }
+
+    /// <summary>Who stands beside the head on the day the house's aim is met: a husband or wife, and one more of the blood who was there from the start.</summary>
+    public static IReadOnlyList<Character> AimBeside(World w, Character head)
+    {
+        var spouse = DynastySystem.Spouse(w, head); var kin = AmbitionSystem.Members(w, w.House(head.HouseId)!).Where(c => c.Id != head.Id && c.Id != spouse?.Id && c.Age >= 12 && Kinship.Of(w, head, c).Length > 0)
+            .OrderByDescending(c => Opinion.Of(w, c.Id, head.Id)).ThenBy(c => c.Id, StringComparer.Ordinal).Take(spouse == null ? 2 : 1);
+        return (spouse is { Alive: true } ? new[] { spouse } : Array.Empty<Character>()).Concat(kin).ToList();
+    }
+    /// <summary>The start's own aim met, in the words of the start: the place, the people and the wound it opened on (the price trend,
+    /// 2026-12-24: "generic: no Anvil's Rest, no father, no two hundred names"). Only for the head who set out on it; empty for any other aim.</summary>
+    public static string StartAimWhy(World w, Data.ContentDatabase content, Character head, House house, string title)
+    {
+        if (w.Counter("generation") > 0 || Goals.Start(w, content, head, house)?.Title != title) return "";
+        string Alive(string id, string said) => w.Char(id) is { Alive: true } c && c.HouseId == house.Id ? " " + said : "";
+        return w.Start switch
+        {
+            "the_fallen_house" => (w.Holding("harrow_forge")?.OwnerId == house.Id ? "The forges at Anvil's Rest are lit, and they are yours. " : "Anvil's Rest is still in other hands, and the house stands without it. ")
+                + "In the bottom drawer of your father's desk there is a list in his small hand, two hundred names. You read it through from the top, as he must have done the winter that he died. Then you tell the empty chair what the ledger says."
+                + Alive("voss_mira", "Mira has already checked the figure twice. She lets you say it anyway."),
+            "the_new_man" => "They read the roll of the Senate, and near the end, after houses that were old before your trade had a name, the clerk says Crane. It takes the clerk two tries. You signed for a bank once, at a high desk, on a stool with a short leg."
+                + Alive("crane_livia", "“You stood up too early,” says Livia, who was watching from the gallery. “It was perfect.”"),
+            "the_risen_officer" => "There is a flag over a world of your own tonight, and nobody gave it to you. You signed on at fifteen with one bag. The bag is still in the bottom of the locker, because you never quite believed that you would not need it."
+                + " The lower decks have sent up a present: a hatch bolt from Drydock Nine, polished, on a bit of good wood.",
+            "the_circling_heir" => "Your father's chair in the hall at Highmarch was too deep for you at fourteen, and somebody found you a cushion for your back. It is still there. You have your kin at your table, an heir named and an office of your own, and tonight you have the cushion taken away."
+                + Alive("serval_aunt_vera", "Vera watches it go. “I had that made,” she says."),
+            "the_imperial_court" => "The usher calls the next name, and it is yours, and the room turns round. For six years you stood at the back with your papers against your chest and learned the order of these mornings. Your father came here once in his life, in a borrowed coat."
+                + Alive("elara_thorne", "Elara has kept the coat."),
+            "the_academy" or "academy_crucible" => "A first command, and a rank to go with it. The old steward at Tessaly has had your father's sea chest brought up from the cellar, and has oiled the lock. Aulus Vega's name is on the lid in white paint. There is room under it for another.",
+            "the_institute" => "The clerk who wrote your name on the rolls, when you still had a mourning band on your sleeve, comes across the court to shake your hand. “I put you down as one who would go home,” the clerk says, and blots nothing this time.",
+            _ => "",
+        };
+    }
+
+    /// <summary>A world won, in written words: what it had been to the house where the house had lost it, whose it was, and how it fell.</summary>
+    public static string WorldWonWhy(World w, Character head, House house, Holding world, WarChange c, House? foe, Character? foeHead)
+    {
+        string foeName = foe?.Name ?? "its old masters", foeFirst = foeHead != null ? Events.TextRenderer.First(foeHead.Name) : "";
+        // the wound the start opens on: the forge world Drusus Harrow took for a debt (content/scenarios/the_fallen_house.json)
+        if (w.Start == "the_fallen_house" && world.Id == "harrow_forge" && house.Id == "voss")
+            return "Anvil's Rest is ours again. The forge doors still open to the left, as they always did, and there is a mark on the wall at the height of a child, with your name against it in your father's writing. " +
+                (c.FromId == "harrow" ? "House Harrow had it painted over. The paint was cheap, and it has not lasted." : "Nobody had thought to paint it out.");
+        string whose = world.FormerOwnerId.Length > 0 && WonBefore(w, house, world) ? $"{c.Name} was yours, and it was taken, and now it is yours again."
+            : c.Seat ? $"{c.Name} was the seat of {foeName}. {(foeHead != null ? $"{foeHead.Name} left by the kitchens, and left the lamps lit." : "The lamps were still lit.")}"
+            : c.How == "ceded" ? $"It is done with a pen, in the end. {(foeHead != null ? foeHead.Name : foeName)} signs for {c.Name}, and blots it, and signs again."
+            : $"{c.Name} has opened its gates.";
+        string last = c.Last ? $" It was the last world {foeName} held." : "";
+        string says = foeHead is { Alive: true } && !c.Seat ? $" “I should like it kept as it was,” {foeFirst} writes. “I know that you will not.”" : "";
+        return whose + last + says;
+    }
+    /// <summary>Whether the house held the world before, and lost it in a war of this saga.</summary>
+    private static bool WonBefore(World w, House house, Holding world) =>
+        w.Wars.Concat(w.PastWars).SelectMany(x => x.Years).Any(y => y.Turn < w.Turn && y.Changed.Any(c => c.HoldingId == world.Id && c.FromId == house.Id));
 
     /// <summary>A wedding of the house in written words (B-09): a love match as one, a match of houses as what it binds; and one thread
     /// the game made between them, said aloud (B-18).</summary>

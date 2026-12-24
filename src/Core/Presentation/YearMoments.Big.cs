@@ -361,7 +361,8 @@ public static partial class YearMoments
             string line = $"The war with {foeName} is over: {(kind == WarWon ? "won" : kind == WarLost ? "lost" : "neither side won it")}, {war.Score(house.Id)} to {war.Score(foeId)}.";
             list.Add(new Moment(kind, "war_over:" + foeId + ":" + war.Since, fought ? WarEnded : WarUnfought, kind == WarWon ? "Victory" : kind == WarLost ? "Defeat" : "Peace",
                 title, sum, kind == WarWon ? "Raise a glass" : kind == WarLost ? "Bear it" : "Peace, then", kind == WarWon ? "trophy" : kind == WarLost ? "crossed-sabres" : "dove",
-                Lead(foeHead, "head of " + foeName), new[] { new MomentFace(head.Id, "you") }, foe?.Id ?? "",
+                // a war won is the winner's card: the beaten head stands at the side (the price trend, 2026-12-24)
+                kind == WarWon ? new[] { new MomentFace(head.Id, "you") } : Lead(foeHead, "head of " + foeName), kind == WarWon ? Lead(foeHead, "head of " + foeName) : new[] { new MomentFace(head.Id, "you") }, foe?.Id ?? "",
                 foeId, YearInBrief.War, kind == WarWon ? "good" : kind == WarLost ? "warn" : "info", line, WarLedger.Target)
             {
                 Why = (foe != null ? MomentWords.PeaceWhy(w, war, house, foe, foeHead, kind) : "") + (foe != null ? HeadNowSays(w, foe) : ""),

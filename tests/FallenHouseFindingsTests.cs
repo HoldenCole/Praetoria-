@@ -96,9 +96,11 @@ public class FallenHouseFindingsTests
         var others = w.Houses.Values.Where(h => h.Id != house.Id && !World.Outsider(h.Id) && PolitySystem.InReach(w, h.Id)).ToList();
         house.Wealth = AmbitionSystem.RestoredAt + 10;
         foreach (var h in others) h.Wealth = AmbitionSystem.RestoredAt * 2;
+        int kept = AmbitionSystem.RestoredBar(w); w.WorldCounters.Remove(Goals.RestoredBarKey); w.WorldCounters.Remove(Goals.StartWorthKey);   // the figure is set as the saga begins; here it is reckoned again
+        Assert.True(kept >= AmbitionSystem.RestoredAt);
         var aim = OwnAim.For(w, me)!;
         Assert.False(aim.Had);
-        Assert.Contains("middle house of the Reach", aim.Stands);
+        Assert.Contains("the figure does not move", aim.Stands);
         Assert.Equal(AmbitionSystem.RestoredAt * 2, AmbitionSystem.RestoredBar(w));
         // a Reach poorer than the figure: the figure stands
         foreach (var h in others) h.Wealth = AmbitionSystem.RestoredAt / 2;

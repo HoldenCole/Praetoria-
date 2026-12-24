@@ -24,6 +24,10 @@
       "id": "an_old_friend",
       "title": "An Old Friend",
       "body": "{friend.name} of {friend.house} is in the city and has sent word the way {friend.he} always does: no title, no business, a time and a place, and at the bottom, “Bring nothing. I mean it this time.” You have known each other longer than either of you has held any office. There are not many people you can say that of, and fewer every year.",
+      "replies": {
+        "an_evening_of_it": {"by": "friend", "mood": "warm", "says": "“I said nothing,” says {friend.first}, looking at the bottle, and gets out the two glasses that {friend.he} had ready. “You're older,” {friend.he} says. “Did you know? I'm not. It's only you.”"},
+        "ask_a_favour": {"by": "friend", "mood": "proud", "says": "“Of course,” says {friend.first}, before you've got to the end. {friend.He} looks at the bottom of {friend.his} glass. “I did say to bring nothing.”"}
+      },
       "choices": {
         "an_evening_of_it": "Go, bring a bottle anyway, and sit up until the lamps fail.",
         "ask_what_they_hear": "Ask {friend.first} what is being said in {friend.house}, and hear all of it.",
@@ -74,6 +78,10 @@
       "id": "the_elder_at_the_table",
       "title": "The Elder at the Table",
       "body": "{elder.Rel}, {elder.first}, laid the house down, and has not quite laid it down. At dinner {elder.he} has an opinion on the matter before you, and the household has turned to hear it before you have spoken. “Of course, in my day,” {elder.he} begins, and the youngest cousin mouths the rest of the sentence along with {elder.him}. {elder.first} ran this house for a long time, and is not wrong as often as the cousins would like.",
+      "replies": {
+        "ask_their_counsel": {"by": "elder", "mood": "warm", "says": "It takes from the soup to the nuts. “Of course, I was wrong,” {elder.first} says, at the very end. “It was a disaster. Didn't I say that? I'd do the opposite.” The youngest cousin has stopped mouthing."},
+        "decide_it_yourself": {"by": "elder", "mood": "proud", "says": "“Quite right. Quite right,” says {elder.first}, and picks up a spoon. “You sounded just like me,” {elder.he} adds, some time afterwards, in a tone that you can't make out."}
+      },
       "choices": {
         "ask_their_counsel": "Ask {elder.first} what {elder.he} would have done, and hear all of it.",
         "decide_it_yourself": "Thank {elder.him} for the thought, and decide the matter yourself.",
@@ -84,6 +92,11 @@
       "id": "the_elder_makes_peace",
       "title": "The Elder Makes Peace",
       "body": "Two of the house had not spoken civilly in a year: {kin.who} and {other.who}. {elder.Who}, who gave the house up and kept the chair by the window, had them both up one afternoon and shut the door. Nobody knows what was said. There was no shouting, which the household found more alarming than shouting. They came down to dinner together, and {kin.first} passed {other.first} the salt without being asked.",
+      "replies": {
+        "thank_the_elder": {"by": "elder", "mood": "calm", "says": "“I told them that I was dying,” says {elder.first}, perfectly well, by the window. “It worked on you as well, when you were ten. Pass me that rug.”"},
+        "ask_what_was_said": {"by": "kin", "mood": "calm", "says": "{kin.first} looks at {other.first}, and {other.first} looks at the ceiling. “We promised,” says {kin.first}. “It was about a hat. I'm not to say any more than that.”"},
+        "say_it_was_yours_to_settle": {"by": "kin", "mood": "proud", "says": "“You had a year,” says {kin.first}."}
+      },
       "choices": {
         "thank_the_elder": "Thank {elder.first} for it, and mean it.",
         "ask_what_was_said": "Ask {kin.first} what was said in that room.",

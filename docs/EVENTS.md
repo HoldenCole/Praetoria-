@@ -146,6 +146,8 @@ at the head of the brief as its banner (`YearInBrief.Greatest`; docs/WEB_CLIENT.
 | A knife at the wife, the heir, a child, a parent or a sibling that missed | the same | 86 | yes |
 | The head's own knife that killed: the dead, the widow, the new head, "you · gave the order"; traced ("Blood") or not | the same | 85 | yes |
 | The head's own knife that missed, and was traced home | the same | 83 | yes |
+| A world taken in the year (2026-12-24): what it was, who took it for you, and whose it had been, several worlds in one card (`MomentWords.WorldWonWhy`) | the year's record of what the house holds | 86 | yes |
+| The aim the start set the house, met: in the start's own words, with the place and the people it opened on (`MomentWords.StartAimWhy`), and the family beside the head | `Goals.Start` | as an aim met | yes |
 | A war of the house that was fought, ended: won, lost or neither, with its whole account (battles, hulls, worlds, score, cost) | `PastWars`, `WarLedger.Over` | 83 | yes |
 | A rank won | the house's rank as each year opened | 79 | no |
 | The head elected; not elected; one of the main line elected | `World.Counts` | 77, 69, 65 | no |
@@ -474,11 +476,11 @@ alone. A knife has its own card. What the plot did is done by the time the scene
 ## A plot for each start (2026-12-23)
 
 Every start tells a story of its own beside whatever the years bring (src/Core/Systems/StartPlot.cs): the Fallen House
-(`fallen_truth.json`, from year 6), the Old Lion (`plot_old_lion.json`, from year 6), the Circling Heir (`plot_circling_heir.json`, from year 3),
-the New Man (`plot_new_man.json`, "The Name Under the Paint", from year 4) the Risen Officer (`plot_risen_officer.json`, "The Third Hull", from year 4), and since 2026-12-24 the Academy (`plot_academy.json`,
-"The Tessaly Problem", from year 4: the staff school's problem with no answer is the last fight of your father), the Institute
-(`plot_institute.json`, "The Second Book", from year 4: a line on each cadet, and who bought them) and the Imperial Court
-(`plot_imperial_court.json`, "The Washing", from year 3: your wife is the last of a proscribed house).
+(`fallen_truth.json`, from year 6), the Old Lion (`plot_old_lion.json`, from year 4), the Circling Heir (`plot_circling_heir.json`, from year 2),
+the New Man (`plot_new_man.json`, "The Name Under the Paint", from year 2) the Risen Officer (`plot_risen_officer.json`, "The Third Hull", from year 2), and since 2026-12-24 the Academy (`plot_academy.json`,
+"The Tessaly Problem", from year 3: the staff school's problem with no answer is the last fight of your father), the Institute
+(`plot_institute.json`, "The Second Book", from year 3: a line on each cadet, and who bought them) and the Imperial Court
+(`plot_imperial_court.json`, "The Washing", from year 2: your wife is the last of a proscribed house).
 
 - Every scene is a `"moment": true` report, once a game, gated on the world flag `plot:<start>` and on the steps before it.
   At most one is dealt in two years, as the year opens, whatever else the year holds.

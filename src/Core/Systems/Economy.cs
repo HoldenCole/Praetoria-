@@ -531,7 +531,7 @@ public sealed class Economy
     public const int StandDownShare = 4;
     /// <summary>The most manpower a house can hold: one for each of the people of its worlds, and never less than
     /// <see cref="MusterFloor"/>. One world does not keep a hundred million under arms.</summary>
-    public const string HireKind = "hire"; public const int HirePct = 85;
+    public const string HireKind = "hire"; public const int HirePct = 60;
     /// <summary>The ledger's line for the men raised past the cap and hired out, said for what it is (round 4, the veteran, W34: "the hire
     /// of 22 men raised past the muster cap last year", the house's largest line, and nothing said what it was).</summary>
     public static string HireLine(int men) => $"the hire of {(men == 1 ? "1 man" : $"{men} men")} raised last year past the muster cap, hired out to the brokers";
@@ -806,6 +806,9 @@ public sealed class Economy
     public void Reckon(World world)
     {
         foreach (var h in world.Houses.Values) h.Wealth = Wealth.Of(world, h, _catalog, _ventures, this);
+        // what the player's house was worth as the saga began, the first time it is reckoned (AmbitionSystem.RestoredBar)
+        if (world.Turn <= 1 && !world.WorldCounters.ContainsKey(Presentation.Goals.StartWorthKey) && world.Protagonist is { } first && world.House(first.HouseId) is { } began) { world.WorldCounters[Presentation.Goals.StartWorthKey] = began.Wealth; AmbitionSystem.SetRestoredBar(world); }
+        if (world.Start == "the_fallen_house" && world.Turn > 1 && world.Protagonist is { } filler && world.House(filler.HouseId) is { Debt: <= 0 } full && full.Treasury.Credits >= Presentation.Goals.FallenTreasury) world.WorldCounters.TryAdd(Presentation.Goals.FilledKey, world.Turn);
         var ranked = Wealth.Ranked(world);
         foreach (var f in world.WorldFlags.Where(f => f.StartsWith("richest:") || f.StartsWith("business:") || f == "in_debt" || f == "claim_holder").ToList()) world.WorldFlags.Remove(f);
         if (ranked.Count > 0) world.WorldFlags.Add("richest:" + ranked[0].house.Id);

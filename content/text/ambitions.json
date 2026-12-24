@@ -4,6 +4,11 @@
       "id": "what_they_wanted",
       "title": "What {kin.He} Wanted",
       "body": "{kin.name} has what {kin.he} has wanted for years: {fact:wants@kin|the thing itself}. {kin.He} has come to tell you {kin.himself}, still in travelling clothes, and is trying hard not to look as pleased as {kin.he} is. “I always said it was only a matter of time,” {kin.first} says. It was not. It was a matter of work, years of it, and the whole household watched it done. Now the household is listening at the door to hear what the head of the house will say.",
+      "replies": {
+        "be_glad_for_them": {"by": "kin", "mood": "warm", "says": "“You're the first one I've told,” says {kin.first}. “I didn't stop to wash.” {kin.He} gives up trying not to look pleased. It is like someone putting down two heavy bags."},
+        "remind_them_who_helped": {"by": "kin", "mood": "proud", "says": "“Yes,” says {kin.first}. “I was going to say that.” {kin.He} has begun unbuttoning the travelling coat. “I had it as the second thing. I wanted to have the first thing first.”"},
+        "ask_what_they_want_next": {"by": "kin", "mood": "warm", "says": "“Next?” says {kin.first}. It has plainly not crossed {kin.his} mind. {kin.He} looks rather frightened. “Lunch,” {kin.he} says."}
+      },
       "choices": {
         "be_glad_for_them": "Tell {kin.him} it was earned, and mean every word of it.",
         "remind_them_who_helped": "Remind {kin.him} whose house stood behind {kin.him} all those years.",
@@ -14,6 +19,11 @@
       "id": "no_nearer_it",
       "title": "No Nearer It",
       "body": "It is ten years since {kin.name} first said what {kin.he} wanted from life: {kin.want}. {kin.He} is no nearer it. {kin.He} does not complain to you; {kin.he} has stopped mentioning it at all, which is worse. The household knows that you were asked for help more than once, and what the answer was. Tonight at table somebody asks {kin.first}, kindly, how it goes. “It goes,” {kin.first} says, and looks at you, and passes the dish along.",
+      "replies": {
+        "help_them_now": {"by": "kin", "mood": "warm", "says": "“Now?” says {kin.first}. {kin.He} puts down {kin.his} fork, and picks it up, and puts it down. “I'd just got used to it. You're a terrible person. Do you mean it?”"},
+        "tell_them_to_want_something_else": {"by": "kin", "mood": "proud", "says": "“What have you got?” says {kin.first}. The table goes quiet. {kin.He} seems to be waiting for an answer. “No, go on. What would you suggest?”"},
+        "say_it_will_come": {"by": "kin", "mood": "calm", "says": "“They do take time,” {kin.first} agrees. “Ten years so far.” {kin.He} passes the next dish along as well, without taking any."}
+      },
       "choices": {
         "help_them_now": "Take {kin.his} part now, late as it is, and spend what it costs.",
         "tell_them_to_want_something_else": "Tell {kin.him} it is time to want something that can be had.",
@@ -24,6 +34,10 @@
       "id": "a_venture_of_their_own",
       "title": "A Venture of {kin.His} Own",
       "body": "{kin.name} {fact:venture_how@kin|has founded something: found the site, struck the bargain, put up the money, all of it without a word to anyone until it was done}. Now {kin.he} has brought you its first book of accounts, bound in new leather, and opens it on your desk at the first page, every line in {kin.his} own hand. “It carries the house's name,” {kin.first} says, “as everything does. But I should like it understood whose it is.” {kin.He} keeps one hand flat on the book while you read.",
+      "replies": {
+        "wish_them_luck": {"by": "kin", "mood": "warm", "says": "{kin.first} takes {kin.his} hand off the book. “It's got a smell,” {kin.he} says. “I ought to warn you. You do stop noticing it. I love it, actually.”"},
+        "send_the_stewards_eye": {"by": "kin", "mood": "proud", "says": "{kin.first} shuts the book, not quite on the steward's fingers. “Line by line,” {kin.he} says. “He'll find twelve credits for biscuits. I'd like it noted that I told you about the biscuits.”"}
+      },
       "choices": {
         "wish_them_luck": "Wish {kin.him} luck, and ask to be shown the place when it is running.",
         "send_the_stewards_eye": "Send the steward to go over {kin.his} arrangements, line by line.",
@@ -44,6 +58,11 @@
       "id": "two_of_yours_want_one_thing",
       "title": "Two of Yours Want One Thing",
       "body": "{first.Rel}, {first.first}, and {second.rel}, {second.first}, have set their hearts on the same prize, and there is only one of it. They have stopped speaking to each other. At dinner {first.first} turns to the steward. “Would you ask whether it would trouble {second.first} to pass the salt?” {first.he} says. {second.first} passes it, without a word, to the steward. The rest of the house is watching the head of the table, waiting to see which of the two you will be seen to favour.",
+      "replies": {
+        "stand_behind_the_first": {"by": "second", "mood": "proud", "says": "{second.first} asks the steward to ask {first.first} for the salt back. Then {second.he} says, to no one, “It doesn't matter,” and leaves the rest of the fish."},
+        "stand_behind_the_second": {"by": "first", "mood": "proud", "says": "“Would you tell the head of the house,” {first.first} says to the steward, “that I quite understand?” You are sitting next to {first.him}."},
+        "tell_them_both_it_stops": {"by": "first", "mood": "proud", "says": "“{second.He} started it,” says {first.first}. “I did not!” It is the first thing that they've said to each other in a month. They both notice at the same time, and neither can stop a smile."}
+      },
       "choices": {
         "stand_behind_the_first": "Let it be seen that {first.first} has the head of the house behind {first.him}.",
         "stand_behind_the_second": "Let it be seen that {second.first} has the head of the house behind {second.him}.",
@@ -55,6 +74,10 @@
       "id": "one_of_yours_fails",
       "title": "One of Yours Fails",
       "body": "{kin.Rel}, {kin.first}, tried for something in {kin.his} own name, an office or a command, and did not get it. It will be written against {kin.him} wherever such things are written. {kin.He} came home last night and went straight upstairs, and this morning sits in the garden with a book {kin.he} is not reading. The steward brings back {kin.his} breakfast tray, untouched. “{kin.He} has said four words since {kin.he} came in,” the steward says. “What you say now will be remembered longer than the failure.”",
+      "replies": {
+        "go_and_sit_with_them": {"by": "kin", "mood": "warm", "says": "After about an hour {kin.first} turns the book the right way up. “Did you know that I had it upside down?” {kin.he} says. You did. “You might have said.” {kin.He} leans on your shoulder."},
+        "say_what_went_wrong": {"by": "kin", "mood": "proud", "says": "“The third answer,” {kin.first} says. “Yes. I got as far as that myself, at about four this morning.” It is the most that {kin.he} has said all day. {kin.He} goes back to the book."}
+      },
       "choices": {
         "go_and_sit_with_them": "Go and sit with {kin.him}, and do not say what should have been done.",
         "say_what_went_wrong": "Tell {kin.him}, plainly and accurately, where it was lost and why.",

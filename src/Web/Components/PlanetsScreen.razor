@@ -131,7 +131,7 @@
                 @foreach (var st in sites.Take(10))
                 {
                     string sid = st.SystemId; var send = new FoundColonyCommand(me.Id, sid, c.Holdings);
-                    var move = st.FleetId != null && st.FleetLanes > 0 ? new MoveFleetCommand(me.Id, st.FleetId, sid, c.Fleets) : null; string? moveNo = move?.Refusal(G.Ctx);
+                    var move = st.FleetId != null && st.FleetLanes > 0 ? new MoveFleetCommand(me.Id, st.FleetId, sid, c.Fleets, null, "hold") : null; string? moveNo = move?.Refusal(G.Ctx);
                     <div class="wl-site" data-colony-site="@sid">
                         <span class="wl-pic">@if (st.Class.Length > 0) { <Globe Class="@st.Class" Size="36" Ringed="false" /> } else { <span class="wl-void"></span> }</span>
                         <div class="wc-t">

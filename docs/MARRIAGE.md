@@ -344,4 +344,8 @@ Time together (a courtship of your own) and tending your marriage each open a sc
   regard, for each point. The report says what they are like, and not which reply is worth what.
 - **They bring it up again.** The next evening with them opens on what you last said, in their words.
 - Every third year of a marriage made in play, your husband or wife comes to you unasked.
+- **Evenings with your own** (2026-12-24; src/Core/Presentation/Evenings.Own.cs): thirty more scenes, with a brother or sister (7), a grown child
+  (7), a parent (5), a friend (6: regard 30 or a sworn bond) and a rival of another house (5: regard −20 or worse, and no war between you).
+  "Spend an evening together" on their page asks for one, one a year, free. When there has been none for two years, one of your own
+  comes to you unasked. Each point of a reply's worth is 3 of regard. Nobody hears a scene twice, whoever it was with.
 - Only between grown people (18 and over). Kept in world flags (`evening:person:scene:reply:year`), so a save and an undo carry it. No dice.

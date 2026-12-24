@@ -5,6 +5,9 @@
       "id": "the_physicians_cure",
       "title": "Through the Bad Nights",
       "body": "The house's physician has brought {patient.who} through the worst of it, after a month in which nobody in the household would have laid money on the outcome. The physician comes to you afterwards with sleeves still rolled and the instruments packed in a worn leather roll. “I did nothing clever,” the physician says. “I sat up through the bad nights and kept the fever honest. Half the people at your gate could do with the same, and have nobody to sit up with them.” The household is waiting to see what thanks look like here.",
+      "replies": {
+        "thank_the_physician": {"by": "patient", "mood": "warm", "says": "“Did I say anything?” {patient.first} asks, very thin, from the pillows. “In the night?” The physician says that it was mostly about a goose. {patient.first} shuts {patient.his} eyes. “It was a good goose,” {patient.he} says."}
+      },
       "choices": {
         "thank_the_physician": "Thank the physician before the whole household, and send a purse with it.",
         "take_it_as_owed": "Nod. It is what a physician is kept for.",
@@ -45,6 +48,11 @@
       "id": "the_duel_masters_pupil",
       "title": "Not a Duellist",
       "body": "The duel master has had {pupil.who} in the yard at first light every morning for a year, and comes to you with the year's verdict, wiping the practice blade on a sleeve. “Not a duellist,” the duel master says. “I won't pretend so. But somebody who will not die of surprise, now, and that is more than most of the young of good houses can say.” Down in the yard the pupil is still at it alone, working the same parry over and over, and looking up at your window between passes.",
+      "replies": {
+        "praise_them": {"by": "pupil", "mood": "warm", "says": "“Did you see the last one?” says {pupil.first}. {pupil.He} is scarlet, and has lost a glove. “Did you see it, or were you just being nice? No, stay there. I'll do it again.”"},
+        "ask_for_more": {"by": "pupil", "mood": "proud", "says": "From your window you can see {pupil.first} being told. {pupil.He} looks up. {pupil.He} doesn't look up again after that."},
+        "leave_them_to_it": {"by": "pupil", "mood": "calm", "says": "“I knew you weren't there,” says {pupil.first} at supper, with a bruise on {pupil.his} chin. “So I did it properly.”"}
+      },
       "choices": {
         "praise_them": "Go down to the yard, watch the drill, and say it is well done.",
         "ask_for_more": "Tell the duel master {pupil.first} is being let off too lightly.",

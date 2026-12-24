@@ -40,6 +40,14 @@
       },
       "versions": [
         {
+          "if": "aim_met:the_old_lion:at_war",
+          "body": "The chair with the lions on it has been moved. Not far: a hand's breadth nearer the window, because you like the light. Nobody asked leave of anyone, and that is how {kin.name} knew it was over. The seat passed, and every world passed with it, in the middle of a war. {foe.name} had told {foe.his} captains that the house would come apart by itself, and to wait. They waited. “I was waiting too,” says {kin.first}. “I never said so.” The fighting is a long way off tonight, and the house is quiet from the gate to the roof. {kin.first} looks at the chair, and then at you. “It was kept for you. What will you do with it?”"
+        },
+        {
+          "if": "aim_met:at_war",
+          "body": "One of your gunners came home today, exchanged, with a message from {foe.name} learned by heart. {foe.He} would not put it on paper. The gunner stands in the hall, cap in hand, and says it to the wall. “Tell them I heard about it. Tell them it makes no difference.” {kin.name} finds the gunner some supper, and comes back smiling. You said that the house would do this, and it has, with {foe.his} ships in the field against you. “Nobody sends a message that far,” says {kin.first}, “about a thing that makes no difference.” {kin.He} sits down beside you. “So {foe.he} is afraid of what comes next. What does come next?”"
+        },
+        {
           "if": "aim_met:line",
           "body": "{kin.name} counts them at supper, out loud, the way the house used to count silver. There is an heir, and the heir is married. There is one behind the heir. For years {foe.name} asked after your family at every reception, so gently that it took you a while to hear what was being asked. This morning {foe.he} asked again, and you told {foe.him}, and {foe.he} changed the subject. “I would have paid to see it,” says {kin.first}. Down the table they are arguing over a name for a child nobody has had yet. “They have stopped waiting for us to die out. What shall we do with the time?”"
         },

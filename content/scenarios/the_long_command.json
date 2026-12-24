@@ -373,6 +373,7 @@
    "id": "fleet_nine",
    "name": "The Nine",
    "owner": "orrel",
+   "admiral": "orrel_sabine",
    "system": "lanternfall",
    "strength": 9
   },

@@ -36,6 +36,9 @@ public sealed class MarketRules
     public int SpreadPct { get; init; } = 10;
     public int CaravanSpreadPct { get; init; } = 30;
     public int ImpactPct { get; init; } = 100;
+    /// <summary>The same for a sale: a lot thrown on the exchanges falls faster than a lot bought rises (the price trend, 2026-12-24: "I sold 5
+    /// helium-3 and 10 men for about 3,800 credits in half a minute, against 700 a year from the estate").</summary>
+    public int SellImpactPct { get; init; } = 100;
     public int DepthPct { get; init; } = 100;
     public int DeficitPct { get; init; } = 100;
     public int FloorPct { get; init; } = 50;
@@ -67,7 +70,7 @@ public sealed class MarketCatalog
             {
                 SharePct = ConditionParser.Int(r, "sharePct", 25), CoverYears = D(r, "coverYears", 3), RelaxPct = ConditionParser.Int(r, "relaxPct", 20), ExcessRelaxPct = ConditionParser.Int(r, "excessRelaxPct", ConditionParser.Int(r, "relaxPct", 20)), ShortPct = ConditionParser.Int(r, "shortPct", 50),
                 LongPct = ConditionParser.Int(r, "longPct", 8), EasePct = ConditionParser.Int(r, "easePct", 50), SpreadPct = ConditionParser.Int(r, "spreadPct", 10), CaravanSpreadPct = ConditionParser.Int(r, "caravanSpreadPct", 30),
-                ImpactPct = ConditionParser.Int(r, "impactPct", 100), DepthPct = ConditionParser.Int(r, "depthPct", 100), DeficitPct = ConditionParser.Int(r, "deficitPct", 100), FloorPct = ConditionParser.Int(r, "floorPct", 50),
+                ImpactPct = ConditionParser.Int(r, "impactPct", 100), SellImpactPct = ConditionParser.Int(r, "sellImpactPct", ConditionParser.Int(r, "impactPct", 100)), DepthPct = ConditionParser.Int(r, "depthPct", 100), DeficitPct = ConditionParser.Int(r, "deficitPct", 100), FloorPct = ConditionParser.Int(r, "floorPct", 50),
                 CapPct = ConditionParser.Int(r, "capPct", 300), HistoryKept = ConditionParser.Int(r, "historyKept", 12), SpikePct = ConditionParser.Int(r, "spikePct", 150), SlumpPct = ConditionParser.Int(r, "slumpPct", 70)
             };
         var goods = new List<GoodDef>();

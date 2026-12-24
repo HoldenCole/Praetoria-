@@ -97,6 +97,8 @@ public class DeeperCardsTests
     public void A_request_opens_on_a_scene_and_says_what_it_is_for_and_how_you_answered_before()
     {
         var (tc, w, c) = Asker(new Pursuit { Goal = "amass_a_fortune", Request = AmbitionSystem.Stake, RequestArg = "20" });
+        w.Turn = Math.Max(w.Turn, 5); c.Pursuit!.Since = 1;   // a wish older than the story is not dated from its first year
+        Assert.Contains("It is a step toward what she has wanted for as long as anyone here can remember: a fortune of her own.", Body(tc, c));
         c.Pursuit!.Since = w.Turn - 3;
         string body = Body(tc, c);
         Assert.StartsWith("Iris ", body);

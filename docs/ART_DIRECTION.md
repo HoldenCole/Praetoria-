@@ -351,7 +351,8 @@ changes one thing at a time (`FacePage.razor`), where every choice is a picture 
 #### Who wears which face (2026-11-28)
 
 *Since "People in parts" a pool is three faces, not six, so a family of seven does share: the rules below decide who shares, and `Looks.Settle` gives those who do
-different hair.*
+different hair, and a head of another shape (2026-12-24: even, narrow, broad, long, round or square; `Looks.Shapes`). The shape is drawn in the browser, a line at a
+time, over the whole picture (`SHAPES` in js/people.js), so hair, beard and collar go with the face and no part is painted twice; the creator offers it.*
 
 Review item 10 (docs/STEAM_REVIEW.md): with six faces for each ancestry and sex, the dice gave a first advisor or a
 rival the player's own face (in The Old Lion they gave it to Corvin, the son and heir), and a family of seven could show

@@ -167,6 +167,19 @@ public sealed class NameChildCommand : ICommand
     public void Execute(CommandContext ctx) => NamingSystem.Name(ctx.World, _childId, _given, _whose);
 }
 
+/// <summary>An evening asked of one of the head's own, a friend or a rival (Presentation.Evenings): one a year, and it costs nothing.</summary>
+public sealed class AskEveningCommand : ICommand
+{
+    private readonly string _with;
+    public AskEveningCommand(string actorId, string with) { ActorId = actorId; _with = with; }
+    public string ActorId { get; }
+    public string Describe() => $"an evening with {_with}";
+    public string Said(World w) => $"the evening with {w.Char(_with)?.Name}";
+    public string? Refusal(CommandContext ctx) => ActorId != ctx.World.ProtagonistId || ctx.World.Char(_with) is not { } c ? "" : Presentation.Evenings.AskRefusal(ctx.World, c);
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) => Presentation.Evenings.Ask(ctx.World, ctx.World.Char(_with)!);
+}
+
 /// <summary>What the head says on an evening with the one they court or married (Presentation.Evenings): one of three replies.</summary>
 public sealed class EveningCommand : ICommand
 {

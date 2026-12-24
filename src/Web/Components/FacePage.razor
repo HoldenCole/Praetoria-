@@ -40,6 +40,7 @@
                 @Swatches("Eyes", Looks.Eyes, EyeInk, At(Looks.Eyes, now.Eyes), face.Eyes, v => face.Eyes = v)
                 @Swatches("Hair colour", Looks.Hues, HairInk, At(Looks.Hues, now.Hue), face.Hair, v => face.Hair = v)
             </div>
+            @Pictures("Shape of the head", Looks.Shapes, At(Looks.Shapes, now.Shape), face.Shape, v => face.Shape = v, x => now with { Shape = x }, view: "close")
             @if (now.Band != "child") { @Pictures("Hair", Looks.Hair(C.Sex), At(Looks.Hair(C.Sex), now.Hair), face.Style, v => face.Style = v, x => now with { Hair = x }) }
             @if (!her && !young) { @Pictures("Beard", Looks.Beards, At(Looks.Beards, now.Beard), face.Beard, v => face.Beard = v, x => now with { Beard = x }, view: "near") }
             @Pictures("Bearing", Looks.Moods, At(Looks.Moods, now.Mood), face.Mood, v => face.Mood = v, x => now with { Mood = x }, "How your face is set when nobody has given you cause to change it.", "near")
@@ -79,7 +80,7 @@
     {
         _roll++; var faces = Faces().ToList(); var (anc, i, _) = faces[Roll("face", faces.Count)]; C.Ancestry = anc.Id; string id = $"roll{_roll}{C.Name}";
         var like = Looks.Of(null, null, G.Portraits!.Book, id, C.Sex, Age, anc.Id, $"face={i}")!;
-        C.Face = new FaceSpec { Portrait = i, Skin = like.Tone, Eyes = At(Looks.Eyes, like.Eyes), Hair = At(Looks.Hues, like.Hue), Style = At(Looks.Hair(C.Sex), like.Hair), Beard = At(Looks.Beards, like.Beard), Brow = like.Brow - 1, Mood = At(Looks.Moods, like.Mood), Ears = At(Looks.Ears, like.Ears), Scar = C.Face.Scar };
+        C.Face = new FaceSpec { Portrait = i, Skin = like.Tone, Eyes = At(Looks.Eyes, like.Eyes), Hair = At(Looks.Hues, like.Hue), Style = At(Looks.Hair(C.Sex), like.Hair), Beard = At(Looks.Beards, like.Beard), Brow = like.Brow - 1, Mood = At(Looks.Moods, like.Mood), Ears = At(Looks.Ears, like.Ears), Scar = C.Face.Scar, Shape = At(Looks.Shapes, like.Shape) };
     });
     private Task RollHair() => Do(() => { _roll++; var ways = Looks.Ways(C.Sex, Blood, Age).Distinct().Where(x => x != Now?.Hair).ToList(); if (ways.Count > 0) C.Face.Style = At(Looks.Hair(C.Sex), ways[Roll("hair", ways.Count)]); });
 

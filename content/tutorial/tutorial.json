@@ -379,6 +379,12 @@
       "part": "names",
       "title": "Whip a house",
       "say": "A vote can be moved. Open the benches under the motion and whip a house: it costs one influence, and that house's head leans your way. The figure beside each Whip says how far the count would move. Whip where it moves most.",
+      "sayIf": [
+        {
+          "if": "motion:safe",
+          "say": "This one is settled already; a child could read that count. So it is a good one to learn on. Open the benches under the motion and whip a house: it costs one influence, and that house's head leans your way. The figure beside each Whip says how far the count would move. The day will come when you need to know."
+        }
+      ],
       "do": "Whip one house on the motion.",
       "done": "did:whip",
       "show": "senate:chamber",

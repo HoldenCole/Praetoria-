@@ -1,4 +1,5 @@
 @inject GameClient G
+@inject IJSRuntime JS
 @{
     var w = G.World!; var c = G.Content!; var pid = w.ProtagonistId; var p = w.Protagonist!; var house = w.House(p.HouseId)!;
     var kin = w.Characters.Values.Where(x => x.HouseId == house.Id && !Praetoria.Core.Systems.HouseholdSystem.IsFound(x)).ToList();   // the blood; those taken in are on the House screen
@@ -106,7 +107,7 @@
                     {
                         var tc = w.Char(n.Id); string nid = n.Id; bool isHeir = heirs.Count > 0 && heirs[0].Id == n.Id;
                         <button class="tn @(n.Me ? "me" : "") @(n.Alive ? "" : "dead") @(n.Id == _focus ? "focus" : "") @(isHeir ? "heir" : "") @(n.InHouse ? "" : "wed")" style="left:@Pc((n.X - x0) / treeW * 100);top:calc(@FamilyTree.Row(n.Y) * 9.3333rem)"
-                                title="@($"{n.Name}{(n.Alive ? $", {tc?.Age}" : ", remembered")}{(n.InHouse ? "" : " · " + n.House)}{(n.Me ? " · you" : isHeir ? " · your heir" : "")}\nClick for who {(n.Me ? "you are" : tc != null ? Pronoun.He(tc) + " " + Pronoun.Is(tc) : "they are")}")" @onclick="() => _focus = nid">
+                                title="@($"{n.Name}{(n.Alive ? $", {tc?.Age}" : ", remembered")}{(n.InHouse ? "" : " · " + n.House)}{(n.Me ? " · you" : isHeir ? " · your heir" : "")}\nClick for who {(n.Me ? "you are" : tc != null ? Pronoun.He(tc) + " " + Pronoun.Is(tc) : "they are")}")" @onclick="() => { _focus = nid; _bring = true; }">
                             @if (tc != null) { <Portrait Id="@tc.Id" Name="@tc.Name" Sex="@tc.Sex" Age="@tc.Age" Alive="@tc.Alive" Accent="@n.Accent" Size="58" Height="70" Opens="false" /> }
                             <b class="nm">@First(n.Name)</b><span class="sub">@n.Sub</span>
                         </button>
@@ -238,6 +239,14 @@
     private const string FinderTip = "[spyglass] Find a person\nAcross the Reach: by age, sex, house, unmarried, a skill, a trait, what they think of you and the post they hold.";
     [Parameter, EditorRequired] public CourtModel Model { get; set; } = default!;
     private string? _focus;
+    /// <summary>A face clicked on the tree opens its card under the tree: it is brought into view (the price trend, 2026-12-24: "nothing seems to
+    /// happen, the person opens below the fold").</summary>
+    private bool _bring;
+    protected override async Task OnAfterRenderAsync(bool first)
+    {
+        if (!_bring) return; _bring = false;
+        try { await JS.InvokeVoidAsync("praetoriaShell.showAt", ".dy-focus"); } catch { }
+    }
     private string _tab = "tree";
     private void Pick(string k) => _tab = k;
     // an alert opens this window on its subject (docs/PLAYTHROUGH.md 15): "window:tab", or "window:tab:person"

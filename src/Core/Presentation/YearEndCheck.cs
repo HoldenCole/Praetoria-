@@ -59,7 +59,8 @@ public static class YearEndCheck
         // a site that stalls pays nothing, so its share is not taken from where the treasury will stand (the price trend, 2026-12-23: warned
         // of 600 below nought, the year opened on 700, for the site had paid nothing)
         long net = ahead.Exact + stalls.Sum(s => s.Unpaid), end = house.Treasury.Total + net; bool broke = end < 0 && house.Treasury.Total >= 0;
-        var unpaid = Unpaid(w, house, end);
+        long fleets = -ahead.Ledger.Lines.Where(l => l.Kind == "fleet").Sum(l => (long)l.Delta.Credits * Money.PerUnit + l.Delta.Coin);
+        var unpaid = Unpaid(w, house, end, Math.Max(0, fleets));
         if (!broke && stalls.Count == 0 && unpaid.Count == 0) return null;
         var says = new List<string>();
         if (broke)
@@ -91,10 +92,15 @@ public static class YearEndCheck
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 
     /// <summary>The free companies of the house whose pay falls due as the year turns and will not be found (round 2, I-03: "warn me before
-    /// they leave"): the pay is charged after the year's income and outgoings, so a company leaves unpaid when the treasury the year ends
-    /// with, its pay already counted out, is below nought.</summary>
-    public static IReadOnlyList<(string Name, int Pay)> Unpaid(World w, House house, long end) =>
-        end >= 0 ? Array.Empty<(string, int)>()
-            : w.FreeCompanies.Where(x => x.Value.HiredBy == house.Id && FreeCompanySystem.PayDue(w, x.Value)).OrderBy(x => x.Key, StringComparer.Ordinal)
-                .Select(x => (w.Fleets.TryGetValue(x.Value.FleetId, out var f) ? f.Name : x.Key, x.Value.Pay)).ToList();
+    /// they leave"). The pay is charged after the year's income and before the fleets' keep, one company after another, so a company leaves
+    /// unpaid when what is left as its turn comes does not hold its pay (the price trend, 2026-12-24: warned twice that both would go, for a
+    /// shortfall that was the fleets', and both stayed).</summary>
+    public static IReadOnlyList<(string Name, int Pay)> Unpaid(World w, House house, long end, long fleetKeep = 0)
+    {
+        var due = w.FreeCompanies.Where(x => x.Value.HiredBy == house.Id && FreeCompanySystem.PayDue(w, x.Value)).OrderBy(x => x.Key, StringComparer.Ordinal).ToList();
+        long have = end + fleetKeep + due.Sum(x => (long)x.Value.Pay * Money.PerUnit); var left = new List<(string, int)>();
+        foreach (var (id, c) in due)
+            if (have < (long)c.Pay * Money.PerUnit) left.Add((w.Fleets.TryGetValue(c.FleetId, out var f) ? f.Name : id, c.Pay)); else have -= (long)c.Pay * Money.PerUnit;
+        return left;
+    }
 }

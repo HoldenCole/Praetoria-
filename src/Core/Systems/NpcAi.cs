@@ -207,7 +207,7 @@ public sealed partial class NpcAi
                 .Select(h => h.SystemId).Distinct().OrderBy(x => g.Hops(sys, x)).ThenBy(x => x, StringComparer.Ordinal).FirstOrDefault();
             if (to == null) continue;
             bool went = false;
-            foreach (var f in mine) went |= Sail(executor, ctx, head, f, to, rules, $"to fall back on {g.System(to)?.Name ?? to} before {world.House(coming[0].OwnerId)?.Name ?? coming[0].OwnerId}");
+            went |= SailAll(executor, ctx, head, mine, to, rules, $"to fall back on {g.System(to)?.Name ?? to} before {world.House(coming[0].OwnerId)?.Name ?? coming[0].OwnerId}");
             if (went) world.WorldCounters[FellBackCounter] = world.Counter(FellBackCounter) + 1;
         }
     }
@@ -260,6 +260,17 @@ public sealed partial class NpcAi
         if (f.Moving) return false;   // the other houses let a course run out: a fleet under way may be turned now (round 2, I-06), but they do not
         if (!executor.TryExecute(new MoveFleetCommand(head.Id, f.Id, to, rules), ctx)) return false;
         f.Errand = errand; return true;
+    }
+
+    /// <summary>The same for several fleets bound to one place: one order and one treasury action, as the player's are (docs/MILITARY.md, "Send with it").
+    /// A fleet that may not sail is left behind, and the rest go.</summary>
+    private static bool SailAll(CommandExecutor executor, CommandContext ctx, Character head, IEnumerable<Fleet> fleets, string to, FleetRules rules, string errand)
+    {
+        string? spent = ctx.PoolsOf(head.Id).Short(new Dictionary<string, int> { [Pool.Treasury] = rules.MovePoolCost }); if (spent != null) return false;
+        var able = fleets.Where(f => !f.Moving && !FleetSystem.HoldsToFight(ctx.World, f) && new MoveFleetCommand(head.Id, f.Id, to, rules).Refusal(ctx) == null).ToList(); if (able.Count == 0) return false;
+        if (!executor.TryExecute(new MoveFleetCommand(head.Id, able[0].Id, to, rules, with: able.Skip(1).Select(f => f.Id).ToList()), ctx)) return false;
+        foreach (var f in able) f.Errand = errand;
+        return true;
     }
 
     private void Posture(World world, House house, Character head, FleetRules rules, CommandExecutor executor, CommandContext ctx)
@@ -535,8 +546,8 @@ public sealed partial class NpcAi
                     // at war it seeks a battle it can win and might lose, not one it cannot lose or cannot win (round 2, G-02); a fleet holding a siege stays at it (H-10)
                     var (go, gather, at) = Muster(world, house.Id, head, ready.Where(f => !f.IsAway).ToList(), seat);
                     bool sailed = false;
-                    foreach (var f in go) sailed |= Sail(executor, ctx, head, f, seat, rules, "to make war on your seat");
-                    foreach (var f in gather) sailed |= Sail(executor, ctx, head, f, at, rules, $"to gather at {world.Galaxy?.System(at)?.Name ?? at} for a blow at your seat");
+                    sailed |= SailAll(executor, ctx, head, go, seat, rules, "to make war on your seat");
+                    sailed |= SailAll(executor, ctx, head, gather, at, rules, $"to gather at {world.Galaxy?.System(at)?.Name ?? at} for a blow at your seat");
                     if (sailed) continue;
                 }
             }

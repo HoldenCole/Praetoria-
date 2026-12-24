@@ -419,6 +419,16 @@ public sealed class MarketSystem
         return new TradeQuote(credits, cost / units, house.Treasury.Total < exact ? $"needs {Money.Exact(exact)} credits" : null) { Unit = each, Exact = exact };
     }
 
+    /// <summary>The least a unit is taken for, however many went before it: this share of the quoted price.</summary>
+    public const double SaleFloor = 0.3;
+    /// <summary>What the first <paramref name="units"/> sold in a year fetch together, counted in units at the quoted price: each goes for a
+    /// little less than the one before it (by the rules' sellImpactPct of its share of the stock), down to <see cref="SaleFloor"/>. A lot is
+    /// the difference of two of these, so an order split in ten fetches what it fetches whole.</summary>
+    public static double Fetched(MarketRules rules, double stock, double units)
+    {
+        double k = Math.Max(0.01, rules.SellImpactPct / 100.0) / Math.Max(4, stock), full = Math.Min(units, Math.Log(1 / SaleFloor) / k);
+        return (1 - Math.Exp(-k * full)) / k + (units - full) * SaleFloor;
+    }
     /// <summary>What selling <paramref name="units"/> would fetch: each unit cheaper than the last by the order's weight; never less than
     /// three-tenths of the quoted price.</summary>
     public static TradeQuote QuoteSell(World w, TradeRules t, string houseId, string good, int units)
@@ -430,8 +440,8 @@ public sealed class MarketSystem
         if (SenateSystem.Embargoed(w, houseId)) return new TradeQuote(0, 0, "the Senate's embargo closes the exchanges to you");
         if (house.Treasury.Get(good) < units) return new TradeQuote(0, 0, $"you hold only {house.Treasury.Get(good)}");
         var g = Of(w, t.Market).Goods[d.Id];
-        double unit = SellPrice(w, t, houseId, good); double reference = Math.Max(4, g.StockRef) + Math.Max(0, g.Sold - g.Bought); double already = Math.Max(0, g.Sold - g.Bought);
-        double fetched = unit * Math.Max(0.3 * units, units - t.Market.Rules.ImpactPct / 100.0 * (units * already + units * units / 2.0) / (reference + units));
+        double unit = SellPrice(w, t, houseId, good); double already = Math.Max(0, g.Sold - g.Bought);
+        double fetched = unit * (Fetched(t.Market.Rules, g.StockRef, already + units) - Fetched(t.Market.Rules, g.StockRef, already));
         // every unit at the same price, to the single credit and rounded down: the lot is that price times the count
         int each = Math.Max(0, (int)Math.Floor(fetched * Money.PerUnit / units + 1e-6)); long exact = (long)each * units;
         return new TradeQuote((int)(exact / Money.PerUnit), fetched / units, null) { Unit = each, Exact = exact };

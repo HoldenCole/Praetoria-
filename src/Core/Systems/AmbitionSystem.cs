@@ -29,10 +29,24 @@ public sealed class AmbitionSystem
     /// <summary>The worth at which a house is rich again: <see cref="RestoredAt"/>, or the worth of the middle house of the Reach as the year
     /// opened, whichever is the more. Every house grows richer as the years go on, so a figure alone was reached by waiting (the Fallen House
     /// run: "rich again" in year 5, the house 23rd of 31 in worth and below the middle of the Reach).</summary>
+    /// <remarks>The figure is set once, the first time the house's worth is reckoned (<see cref="SetRestoredBar"/>): half as much again as that,
+    /// in round thousands. It moved every year before, and two of the price trend's buyers gave the aim up for it
+    /// (2026-12-24: "goalposts move while I climb. I do not care about this number").</remarks>
     public static int RestoredBar(World w)
     {
+        int kept = w.Counter(Presentation.Goals.RestoredBarKey); if (kept > 0) return kept;
         var worths = w.Houses.Values.Where(h => !World.Outsider(h.Id) && PolitySystem.InReach(w, h.Id)).Select(h => h.Wealth).OrderBy(x => x).ToList();
-        return worths.Count == 0 ? RestoredAt : Math.Max(RestoredAt, worths[worths.Count / 2]);
+        int bar = worths.Count == 0 ? RestoredAt : Math.Max(RestoredAt, worths[worths.Count / 2]);
+        // a house already worth that as the saga began has more to win back: half as much again as it began with (the price trend, 2026-12-24:
+        // "your ambition is won" on the first day, beside a warning of ruin in three years)
+        int began = w.Counter(Presentation.Goals.StartWorthKey); return began >= RestoredAt ? Math.Max(bar, began + began / 2) : bar;
+    }
+    public static void SetRestoredBar(World w)
+    {
+        if (w.WorldCounters.ContainsKey(Presentation.Goals.RestoredBarKey) || w.Turn > 1) return;
+        int began = w.Counter(Presentation.Goals.StartWorthKey); w.WorldCounters.Remove(Presentation.Goals.StartWorthKey); int bar = Math.Max(RestoredBar(w), began);
+        if (began > 0) w.WorldCounters[Presentation.Goals.StartWorthKey] = began; bar += bar / 2;
+        w.WorldCounters[Presentation.Goals.RestoredBarKey] = (bar + 9) / 10 * 10;
     }
     public const int SideBy = 10, SideRegard = 2;
     /// <summary>Who of the house stands behind which of two who quarrel: each of the others, the head apart, who thinks better of
@@ -346,6 +360,7 @@ public sealed class AmbitionSystem
             case Season:
                 ctx.PoolsOf(head.Id).Spend(new Dictionary<string, int> { [Pool.Influence] = SeasonInfluence });
                 if (w.MarriageOf(who.Id) is { } season) season.Warmth = Math.Min(100, season.Warmth + SeasonWarmth);
+                Presentation.Evenings.Season(w);   // and one evening of it, as a scene
                 w.Log($"{head.Name} kept a season at home with {who.Name}, away from the Senate. It did the marriage good."); break;
             case Love:
                 // the suit is their own, begun with the head's leave: the one they love is warmer to it for that (docs/ALIVE_PLAN.md, item 1)
@@ -539,7 +554,7 @@ public sealed class AmbitionSystem
         {
             "command_a_fleet" or "earn_a_command" when house != null && Held(w, c, house) is { } held =>
                 $"Only time: leave {him} in command of {held.Name}. {Pronoun.HeCap(c)} {Pronoun.Verb(c, "count", "counts")} it {his} own after {Counted.MoreYears(Math.Max(1, (100 - u.Progress + HeldYearly - 1) / HeldYearly))} in it.",
-            "command_a_fleet" or "earn_a_command" => $"A fleet to command: under Military, a fleet's Command. A rank in the navy and skill at tactics bring {him} nearer without one.",
+            "command_a_fleet" or "earn_a_command" => $"A fleet to command: under Military, open a fleet, press Admiral and choose {him}. A rank in the navy and skill at tactics bring {him} nearer without one.",
             "amass_a_fortune" => $"It is {his} own purse that counts: {Money.Show(c.Purse)} of the {Money.Show(FortuneAt)} {he} {Pronoun.Verb(c, "call", "calls")} a fortune. An allowance or a gift, under Purses and the will, or a venture settled on {him}.",
             "restore_house_fortunes" => $"It is reckoned by what {he} {Pronoun.Verb(c, "have", "has")} put into the house {Pronoun.Himself(c)}: {Money.Show(u.Given)} of {Money.Show(GivenAt)}. A fuller purse of {his} own lets {him} give more.",
             "master_the_senate" => $"An office, or a rise in {his} service: back {him} when {he} {Pronoun.Verb(c, "stand", "stands")} (Senate, the ladder), or speak for {his} promotion when {he} {Pronoun.Verb(c, "ask", "asks")}.",
@@ -664,11 +679,15 @@ public sealed class AmbitionSystem
         if (open.Count == 0) return null;
         var kinds = w.Businesses.Values.Where(b => b.OwnerId == house.Id).Select(b => b.Kind).ToHashSet(StringComparer.Ordinal);
         var fresh = open.Where(o => !kinds.Contains(o.def.Id)).ToList(); if (fresh.Count > 0) open = fresh;
-        if (Ventures is { } vs) { var earning = open.Where(o => vs.Prospectus(w, house.Id, o.def, o.sys).perYear > 0).ToList(); if (earning.Count > 0) open = earning; }
+        if (Ventures is { } vs) { var earning = open.Where(o => vs.Prospectus(w, house.Id, o.def, o.sys).perYear > 0).ToList(); if (earning.Count > 0) open = earning; var sound = open.Where(o => Sound(w, house.Id, o.def, o.sys)).ToList(); if (sound.Count > 0) open = sound; }
         ulong h = 14695981039346656037UL; foreach (var ch in actor.Id) h = (h ^ ch) * 1099511628211UL;
         var (pick, at) = open[(int)(h % (ulong)open.Count)];
         return (pick, at, pick.Cost.Credits);
     }
+    /// <summary>A venture nobody is laughed at for asking for: it pays its cost back within <see cref="SoundYears"/> years at this year's prices
+    /// (the price trend, 2026-12-24: "pay back its whole cost of 3,850 in 52 years", asked for twice).</summary>
+    public const int SoundYears = 15;
+    private bool Sound(World w, string houseId, BusinessDef def, string systemId) => Ventures is not { } vs || vs.Prospectus(w, houseId, def, systemId).paybackYears <= SoundYears;
     public int CheapestVenture() => _ventures.Defs.Where(d => !d.Lender && d.Cost.Credits > 0).Select(d => d.Cost.Credits).DefaultIfEmpty(0).Min();
 
     /// <summary>A venture begun as a work, whose founding is told once it stands; and the year its stake was asked for.</summary>
@@ -864,7 +883,7 @@ public sealed class AmbitionSystem
                     u.Progress = restore ? Math.Min(100, u.Given * 100 / GivenAt) : Math.Clamp(c.Purse * 100 / FortuneAt, 0, 100);
                     bool hasVenture = w.Founders.Values.Contains(c.Id) || w.Businesses.Values.Any(b => b.FounderId == c.Id);
                     if (!hasVenture && cheapest > 0 && c.Purse >= cheapest + 3 && Found(w, house, c, executor, ctx, fromPurse: true)) break;
-                    if (!hasVenture && mayAsk && cheapest > 0 && c.Purse < cheapest + 3 && house.Treasury.Credits >= cheapest + 20 && Opening(w, house, c, ctx, cheapest * 2) is { } open) Ask(w, c, Stake, open.cost.ToString());
+                    if (!hasVenture && mayAsk && cheapest > 0 && c.Purse < cheapest + 3 && house.Treasury.Credits >= cheapest + 20 && Opening(w, house, c, ctx, cheapest * 2) is { } open && Sound(w, house.Id, open.def, open.systemId)) Ask(w, c, Stake, open.cost.ToString());
                     else if (u.Note.Length == 0) u.Note = hasVenture ? $"Minds what {Pronoun.He(c)} founded." : $"Saves what {Pronoun.He(c)} can.";
                     break;
                 }

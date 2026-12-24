@@ -62,6 +62,11 @@ public static partial class YearInBrief
                 // (the playtest of 2026-12, newcomer I25: "as declared before the veto" of a vote never declared)
                 says.Add(m.Vetoed ? (m.Declared.ContainsKey(mine) ? "You had declared your house " : "Your house was counted ") + (vote > 0 ? "for it" : vote < 0 ? "against it" : "standing aside") + " before the veto."
                     : (vote > 0 ? "Your house voted for it" : vote < 0 ? "Your house voted against it" : "Your house stood aside") + (m.Declared.ContainsKey(mine) ? ", as you declared" : "") + ".");
+            // a vote nobody declared that settled the matter is said in so many words (the price trend, 2026-12-24: "my inaction decided a law
+            // without telling me at year end")
+            bool settled = !ours && !m.Vetoed && m.Withdrawn.Length == 0 && !m.Declared.ContainsKey(mine) && m.Votes.TryGetValue(mine, out int silent) && silent != 0 && (silent > 0) == m.Passed
+                && w.House(mine) != null && (m.Passed ? m.ForWeight - senate.Weight(w, mine) <= m.AgainstWeight : m.AgainstWeight - senate.Weight(w, mine) < m.ForWeight);
+            if (settled) says.Add($"You had said nothing, so it voted as it leaned, and without it the motion would have {(m.Passed ? "failed" : "carried")}.");
             says.AddRange(Whips(w, m, mine));
             if (m.Swing.Length > 0 && !m.Vetoed) says.Add(char.ToUpperInvariant(m.Swing[0]) + m.Swing[1..] + ".");   // a count far from the year's forecast: who moved, and why (C-02)
             if (!m.Vetoed && m.Withdrawn.Length == 0 && Speeches.AtTheCount(w, m, mine) is { Length: > 0 } speech) says.Add(speech);   // what a speech of yours did (C-15)

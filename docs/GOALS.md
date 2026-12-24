@@ -194,6 +194,8 @@ loads. `tests/FirstStepsTests.cs`: The New Man's first years tell him to spend n
 
 **Rich again is reckoned against the Reach (2026-12-16).** Every house grows richer as the years go on: in a twelve-year Fallen House
 run the middle house of the Reach went from 9,400 to 33,500 credits of worth. A fixed figure of 15,000 was reached by waiting, and the
-house was "rich again" in year 5 while 23rd of 31. The bar is now 15,000 or the worth of the middle house of the Reach as the year
-opened, whichever is more (`AmbitionSystem.RestoredBar`), for the head's own aim and for the start's promise. Checked in
+house was "rich again" in year 5 while 23rd of 31. The bar became 15,000 or the worth of the middle house of the Reach as the year
+opened, whichever was more. **It no longer moves (2026-12-24):** two buyers of the price trend gave the aim up because the figure rose
+every year. It is set once, the first time the house's worth is reckoned: half as much again as 15,000 or the middle house then, whichever
+is more, and never less than half as much again as the player's own house began with (`AmbitionSystem.SetRestoredBar`). Checked in
 `tests/FallenHouseFindingsTests.cs`.

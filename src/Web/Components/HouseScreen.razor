@@ -661,7 +661,7 @@
                             <div class="hs-wacts">
                                 <Plate Label="Build" Icon="build" CostText="@($"{ready} ready")" data-can-begin="@ready" Class="@(_build == hid ? "down" : "")"
                                        Tip="@($"[build] Build on {h.Name}\n{(free <= 0 && holding.IsPlanet ? "Every slot is taken. Development, rank and cleared ground open more." : $"{ready} can be begun now.")} The system's own panel says what each thing lacks.\nkey: Click to {(_build == hid ? "close the list" : "see what can be built")}")"
-                                       OnClick="() => _build = _build == hid ? null : hid" />
+                                       OnClick="() => { _build = _build == hid ? null : hid; _showList = _build; }" />
                                 @if (h.Invest != null && h.Kind != "claim")
                                 {
                                     int ic = c.Businesses.Finance.InvestCredits, ip = c.Businesses.Finance.InvestProsperity;
@@ -807,13 +807,13 @@
                                                     <td><span class="hs-bt-nm">@if (!can) { <Icon Name="padlock" Tone="ivory" Size="14" /> } else { <Icon Name="build" Tone="brass" Size="14" /> }@Cap(bo.Name)</span>@if (besides.Length > 0) { <small class="hs-bt-also">+ @besides</small> }</td>
                                                     <td class="hs-bt-cost" title="@($"About {Money.Show(y.CostWorth)} credits in all at this year's prices: {CourtProjection.Bundle(bo.Cost)}")"><Mini R="bo.Cost" /><small class="hs-bt-worth" data-cost-all-in="@Money.Show(y.CostWorth)">about @Money.Show(y.CostWorth)@(bo.BuildTurns > 1 ? $" · {bo.BuildTurns} yrs" : "")</small></td>
                                                     <td><Mini R="y.Yield" Plus="true" /></td>
-                                                    <td><Mini R="y.Upkeep" /></td>
+                                                    <td class="hs-bt-keep"><Mini R="y.Upkeep" /></td>
                                                     <td class="hs-bt-year @(y.PerYearExact > 0 ? "ui-up" : y.PerYearExact < 0 ? "ui-down" : "ui-mute")" data-yield-exact="@y.PerYearExact" data-market-year="@y.MarketPerYear">@Money.SignedExact(y.PerYearExact)@if (y.MarketPerYearExact != y.PerYearExact) { <small class="ui-mute hs-bt-market" title="At the market's price, before your spread and your own weight on it">market @Money.SignedExact(y.MarketPerYearExact)</small> }@if (y.Flood.Length > 0) { <small class="ui-warn-t hs-bt-market" title="@y.Flood">floods</small> }</td>
                                                     <td class="hs-bt-lift @(y.LiftExact > 0 ? "ui-up" : "ui-mute")" data-lift="@y.LiftExact" title="@(lifts.Length > 0 ? lifts + "." : "It adds no prosperity to the world.")">@(y.Lifts ? Money.SignedExact(y.LiftExact) : "·")@if (y.Lifts) { <small class="ui-mute hs-bt-market">prosperity @y.LiftFrom to @y.LiftTo</small> }</td>
                                                     <td class="@(y.Pays ? "" : "ui-mute")">@y.PaysBack</td>
                                                     <td class="hs-bt-act"><span class="hs-bt-acts">
                                                         <Plate Label="@(bo.BuildTurns > 1 ? "Begin" : "Build")" Icon="build" Small="true" Locked="@(!can)" Disabled="@(!can)" ShowNeed="false" Need="@(bo.Refusal ?? "")" Class="@(share != null ? "warn" : "")" data-share-warn="@(share != null ? "1" : null)"
-                                                               CostIcon="@(share != null && bo.Cost.Credits > 0 ? "credits" : "")" CostText="@(share != null ? CourtProjection.InAll(bo.Cost) : "")"
+                                                               CostIcon="" CostText=""
                                                                Tip="@($"[build] {(bo.BuildTurns > 1 ? "Begin" : "Build")} {bo.Name}\nCost: {CourtProjection.Bundle(bo.Cost)}{(bo.BuildTurns > 1 ? $" in all: {CourtProjection.SharesSaid(bo.Cost, bo.BuildTurns)}" : "")}\nClears {Money.SignedExact(y.PerYearExact)} a year at the price your house would get ({Money.SignedExact(y.MarketPerYearExact)} at the market's){(y.Lifts ? $", and lifts the world by {Money.SignedExact(y.LiftExact)} more" : "")}; {(y.Pays ? $"pays back in {y.PaysBack}" : "never pays back at these prices")}{(share != null ? $"\n[alert] {share}" : "")}")"
                                                                OnClick="() => G.Execute(act)" />
                                                         @if (!can) { <ShortfallBuy Cost="@Shortfall.Now(bo.Cost, bo.BuildTurns)" Refusal="@bo.Refusal" What="@bo.Name.ToLowerInvariant()" /> }</span>
@@ -1045,9 +1045,11 @@
         if (parts.Length > 1 && t == "estate" && parts[1].Length > 0) { _appoint = parts[1]; _scrollTo = parts[1]; }
     }
     /// <summary>A world to bring into view once the estate has drawn it.</summary>
-    private string? _scrollTo;
+    private string? _scrollTo, _showList;
     protected override async Task OnAfterRenderAsync(bool first)
     {
+        // the build list opens under its world, often below the panel's foot: it is brought into view (the price trend, 2026-12-24)
+        if (_showList is { } opened) { _showList = null; try { await JS.InvokeVoidAsync("praetoriaShell.showAt", $"[data-build-list=\"{opened}\"]"); } catch { } }
         if (_scrollTo is not { } id) return; _scrollTo = null;
         try { await JS.InvokeVoidAsync("praetoria.scrollInto", $"[data-world=\"{id}\"]"); } catch { }
     }

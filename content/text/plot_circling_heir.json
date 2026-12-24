@@ -149,6 +149,11 @@
       "id": "who_pours",
       "title": "Who Pours",
       "body": "It is the same table, and nobody has said so. {castor.name} is on your left, {vera.name} is across from you with her hands in her lap, and {oren.name} has been made to sit down for once and is hating it. The page who drank the cup is a tall young man now, and is standing by the sideboard with the jug. He is waiting to be told. The talk goes on around it, about grain and the weather on the lanes, and stops a little at a time, from the far end, until the whole room is listening to you not saying who should pour the wine.",
+      "replies": {
+        "vera_pours": {"by": "vera", "mood": "warm", "says": "{vera.first} doesn't move for a moment. Then she gets up, and goes all the way round, and her hand is quite steady. When she has done yours she fills her own to the brim, and drinks it off, standing, in front of everybody."},
+        "castor_pours": {"by": "castor", "mood": "warm", "says": "{castor.first} takes the jug by the handle and then by the neck, as if it might go off. “I'll spill it,” he says. He does. Nobody in the room has ever been so glad to see wine on a cloth."},
+        "pour_it_yourself": {"by": "oren", "mood": "warm", "says": "“You've given me too much,” says {oren.first}. He's still sitting as though the chair were hot. “You were always a terrible pourer.” He looks down into it, and round the table, and drinks."}
+      },
       "choices": {
         "vera_pours": "Send the jug across the table to {vera.first}.",
         "castor_pours": "Hand it to {castor.first}, who has waited longest to be trusted.",

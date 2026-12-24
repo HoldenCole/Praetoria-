@@ -190,11 +190,12 @@
         int left = Math.Max(0, s.Left - (rec?.ScatteredBy(s.HouseId) ?? 0));
         <div class="bt-side @(ours ? "mine" : "theirs")" data-side="@(ours ? "ours" : "theirs")">
             @if (c != null) { <Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Alive="@c.Alive" Accent="@(house?.AccentColor ?? "#888888")" Size="72" Height="88" Opens="false" /> }
+            else if (fallen != null) { <Portrait Id="@fallen.Id" Name="@fallen.Name" Sex="@fallen.Sex" Age="@fallen.Age" Alive="@fallen.Alive" Accent="@(house?.AccentColor ?? "#888888")" Size="72" Height="88" Opens="false" /> }
             else if (s.CaptainName.Length > 0) { <Portrait Id="@("captain:" + s.CaptainName)" Name="@("Captain " + s.CaptainName)" Sex="@s.CaptainSex" Age="45" Career="military" Accent="@(house?.AccentColor ?? "#888888")" Size="72" Height="88" Opens="false" /> }
             else { <span class="bt-noface"><Icon Name="fleet" Tone="steel" Size="34" /></span> }
             <div class="bt-who">
                 <b>@(ours ? "Yours" : FleetSystem.NameOf(w, s))</b>
-                <span title="@(c != null ? CommandLives.Says(w, c, c.Id == w.ProtagonistId) : "")">@(c != null ? c.Name + (CommandLives.ByName(c) is { Length: > 0 } called ? $", “{called}”" : "") : s.CaptainName.Length > 0 ? "Captain " + s.CaptainName + ", the company's captain" : s.HouseId == PirateSystem.HouseId ? "Raiders, under no flag" : "No admiral aboard")@(c != null || s.CaptainName.Length > 0 ? ", tactics " + s.Tactics : "")</span>
+                <span title="@(c != null ? CommandLives.Says(w, c, c.Id == w.ProtagonistId) : "")">@(c != null ? c.Name + (CommandLives.ByName(c) is { Length: > 0 } called ? $", “{called}”" : "") : s.CaptainName.Length > 0 ? "Captain " + s.CaptainName + ", the company's captain" : s.HouseId == PirateSystem.HouseId ? "Raiders, under no flag" : fallen != null ? (ours ? "Your captains fight on alone" : "Their captains fight on alone") : "No admiral aboard")@(c != null || s.CaptainName.Length > 0 ? ", tactics " + s.Tactics : "")</span>
                 @* the biggest reason between their admiral and you, in words (round 2, B-08: "the woman who called me a clerk's child; the game
                    does not say so") *@
                 @if (!ours && c != null && w.Protagonist is { } you && Reasons.Clause(w, c, you, G.Content) is { Length: > 0 } why) { <span class="bt-reason" data-reason>@why</span> }

@@ -403,14 +403,18 @@ public static class Questions
     {
         if (Evenings.Waiting(w) is not { } e) return;
         string first = First(e.With); int temper = Evenings.TemperOf(e.With);
+        bool own = e.Suit == null && e.Match == null;
+        string Whose() => e.Scene.When switch { Evenings.Friend => "a friend of yours", Evenings.Rival => "no friend of yours", Evenings.Child => e.With.Sex == "female" ? "your daughter" : "your son", Evenings.Parent => e.With.Sex == "female" ? "your mother" : "your father", _ => e.With.Sex == "female" ? "your sister" : "your brother" };
         string like = temper == Evenings.Warm ? "warm-hearted, and would rather be joined than admired" : temper == Evenings.Sharp ? "proud and quick, and would rather be matched than soothed" : "quiet, and would rather be noticed than questioned";
         QuestionAnswer Reply(int n) { var cmd = new EveningCommand(me.Id, n); return new QuestionAnswer("reply_" + n, Evenings.Says(e.Scene.Replies[n], e.With), cmd, cmd.Refusal(ctx), Array.Empty<StakeItem>(), $"{first} is {like}."); }
         list.Add(new Question
         {
             Key = $"{Evening}:{e.With.Id}:{w.Turn}", Kind = Evening, Scene = e.Scene.Art, Due = w.Turn, Title = Evenings.Title(e.Scene, e.With), Body = Evenings.Body(w, e.Scene, e.With),
-            Facts = e.Suit != null ? $"{first}'s favour stands at {e.Suit.Favour} of 100. {first} is {like}." : $"The marriage's warmth stands at {e.Match!.Warmth} of 100. {first} is {like}.",
+            Facts = e.Suit != null ? $"{first}'s favour stands at {e.Suit.Favour} of 100. {first} is {like}." : e.Match != null ? $"The marriage's warmth stands at {e.Match.Warmth} of 100. {first} is {like}."
+                : $"{e.With.Name} is {Whose()}. {first} is {like}.",
             Lapse = "Left unanswered, the evening passes, and nothing more is said of it.",
-            Cast = Roles((e.Match != null ? "spouse" : "beloved", e.With.Id)), Go = "dynasty:marriages", GoSays = "See your marriages",
+            Cast = Roles((e.Match != null ? "spouse" : e.Suit != null ? "beloved" : e.Scene.When == Evenings.Friend ? "friend" : e.Scene.When == Evenings.Rival ? "rival" : "kin", e.With.Id)),
+            Go = own ? "person:" + e.With.Id : "dynasty:marriages", GoSays = own ? $"See {first}'s page" : "See your marriages",
             Answers = new[] { Reply(0), Reply(1), Reply(2) },
         });
     }
@@ -1243,7 +1247,8 @@ public static class Questions
         if (u.Request != AmbitionSystem.Season && u.Goal.Length > 0 && wants != AmbitionSystem.Wants(""))
         {
             int years = w.Turn - u.Since; toward = true;
-            parts.Add(years >= 2 ? $"It is a step toward what {He(c)} has wanted these {Counted.Word(years)} years: {wants}." : $"It is a step toward what {He(c)} wants most: {wants}.");
+            parts.Add(u.Since <= 1 && years >= 1 ? $"It is a step toward what {He(c)} has wanted for as long as anyone here can remember: {wants}."   // a wish older than the story is not dated from its first year (the price trend, 2026-12-24: "these two years", of sixty)
+                : years >= 2 ? $"It is a step toward what {He(c)} has wanted these {Counted.Word(years)} years: {wants}." : $"It is a step toward what {He(c)} wants most: {wants}.");
             if (u.Setbacks > 0) parts.Add($"{Cap(He(c))} has tried for it {Counted.Often(u.Setbacks)} already, and failed.");
         }
         string answered = AmbitionSystem.AnsweredSays(u);

@@ -4,6 +4,10 @@
       "id": "emergency_powers_voted",
       "title": "Emergency Powers",
       "body": "The count was taken by hand and aloud, as always, and it took all afternoon. The Senate has voted {holder.name} of {holder.house} its emergency powers. An old senator on the bench beside you counts them off on thin fingers as the clerk reads. “Three years. The other consul's veto set aside. No election held. The Senate leaning to whatever {holder.first} moves. Money levied from every house, without a vote.” The hand comes down. “All lawful, because the Reach is in danger. Everyone here knows how such things have ended elsewhere.”",
+      "replies": {
+        "stand_with_them": {"by": "holder", "mood": "warm", "says": "{holder.first} finds you in the crush on the stairs. “You're the only one who said it was heavy,” {holder.he} says. “They've all been telling me what an honour it is.”"},
+        "warn_the_senate": {"by": "holder", "mood": "proud", "says": "“I listened to that,” says {holder.first}. “I'd have said it myself, last year.” {holder.He} is already walking, with six people walking after {holder.him}. “Say it again next year, will you? If I still let you.”"}
+      },
       "choices": {
         "stand_with_them": "Rise and say {holder.first} has been given a hard thing to carry, and should be helped.",
         "warn_the_senate": "Rise and say what three years has a way of becoming.",
@@ -41,6 +45,10 @@
       "id": "the_levy_without_a_vote",
       "title": "A Levy Without a Vote",
       "body": "{holder.name} of {holder.house} has levied on every house of the Reach by the emergency powers, for the fleets. No vote was taken. The collectors came to your house this morning with a warrant in {holder.first}'s own hand, counted the strongroom with great politeness, and left a receipt. Your steward has pinned it to the ledger. “It is lawful,” the steward says. “The powers allow it. I only wanted you to see whose signature it bears.”",
+      "replies": {
+        "pay_and_say_so": {"by": "holder", "mood": "warm", "says": "“Gladly?” {holder.first} says to you, at the Senate doors. “That'll be the first time in history.” But {holder.he} looks as if {holder.he} had needed one."},
+        "pay_and_protest": {"by": "holder", "mood": "proud", "says": "“It's a good protest,” {holder.first} tells you. “I've read it. I've had it put with the others, in the room where we keep the coal.”"}
+      },
       "choices": {
         "pay_and_say_so": "Let it be known that the house paid, and paid gladly.",
         "pay_and_protest": "Pay, and enter a protest in the Senate's record."
@@ -50,6 +58,9 @@
       "id": "the_powers_laid_down",
       "title": "The Powers Laid Down",
       "body": "{holder.name} of {holder.house} has laid down the emergency powers and come down to the Senate floor to take a consul's chair again, one of two. The clerk reads the return of the powers into the record. For a moment nobody moves. Then, along the benches, a few senators begin to rise. Your neighbour on the bench glances at you. “The Republic lent it and has it back,” the neighbour says. “That does not happen every century.”",
+      "replies": {
+        "honour_them": {"by": "holder", "mood": "warm", "says": "{holder.first} sits down, too hard, like somebody whose legs have gone. {holder.He} looks along the row, and finds you standing there. “I slept last night,” {holder.he} says to you as the noise dies. “All night. Like a dog.”"}
+      },
       "choices": {
         "honour_them": "Rise with the others, and let {holder.first} see you do it.",
         "note_it": "Stay in your seat, and note that it can be done."

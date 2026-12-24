@@ -14,6 +14,11 @@
       "id": "a_kinsmans_triumph",
       "title": "A Triumph in the House",
       "body": "The Senate has voted a triumph to {kin.who}. Tomorrow it is {kin.his} victories the city honours and {kin.his} name the crowd will shout, and the crews who march behind know exactly whom they followed. The house is raised by it. The master of the procession has sent over the order of march: {kin.first} first, then the captured standards, then the crews, then the family. A note is pinned to it. “Where the head of the house walks,” it reads, “is for the head of the house to say.”",
+      "replies": {
+        "walk_behind_them": {"by": "kin", "mood": "warm", "says": "{kin.first} looks back for you at every corner. {kin.He} isn't supposed to. At the last one {kin.he} pulls a face, for you and not for the crowd, that you last saw when {kin.he} was nine."},
+        "remind_the_city_whose_house": {"by": "kin", "mood": "proud", "says": "“I couldn't see for flags,” {kin.first} says afterwards, taking off the wreath. “I hope that they could see the house. I expect that they could. It was in front.”"},
+        "let_them_have_the_day": {"by": "kin", "mood": "warm", "says": "As {kin.he} comes by, {kin.first} finds the window, and holds up the baton. The crowd takes it for them, and goes mad."}
+      },
       "choices": {
         "walk_behind_them": "Walk in the procession with the rest of the house, a few steps behind.",
         "remind_the_city_whose_house": "Have the house's colours carried ahead of {kin.first}'s standards.",
@@ -44,6 +49,11 @@
       "id": "a_kinsman_recalled",
       "title": "One of Yours Is Recalled",
       "body": "The Senate has ordered {kin.who} to lay down the command and come home. {kin.first} has sent the order on to you with a note of three lines. “I have read it,” {kin.he} writes. “The crews have not, yet. I will do what the house says.” The crews are {kin.hers}; the fleets are the house's. Whatever you answer, the capital will take it as the house's answer and not {kin.his}. The courier who brought the note is waiting to carry yours back.",
+      "replies": {
+        "counsel_obedience": {"by": "kin", "mood": "proud", "says": "“As the house says,” {kin.first} writes. “I've told them. Some of them cried, which I wasn't ready for. I'm bringing the ship's cat. She isn't on the list, so nobody can recall her.”"},
+        "say_the_house_is_behind_them": {"by": "kin", "mood": "warm", "says": "“I read it out to the crews,” {kin.first} writes, “and I had to stop, for the noise. You'd better mean it now. I don't think that I could make them be quiet twice.”"},
+        "say_it_is_theirs_to_weigh": {"by": "kin", "mood": "warm", "says": "Two weeks later there is one line. “You asked me,” {kin.first} writes. “I've been in command for years, and I believe that's the first time anybody has.”"}
+      },
       "choices": {
         "counsel_obedience": "Write back that the house keeps the law. A command can be taken up again.",
         "say_the_house_is_behind_them": "Tell {kin.first} the house will not leave its general to face the Senate alone.",
@@ -114,6 +124,10 @@
       "id": "the_crews_are_theirs",
       "title": "The Crews Are {kin.Hers}",
       "body": "It is said aboard the house's fleets, and now ashore as well, that the crews under {kin.who} would follow {kin.him} anywhere. They are paid by {self.house} and sail under its colours. The story going round the docks is of a gunner in a tavern, asked whose ship it was. “{kin.first}'s,” the gunner said, and then, after a moment, “and the house's, I suppose.” {kin.first} has heard the story too, and is waiting to see how you take it.",
+      "replies": {
+        "be_glad_of_it": {"by": "kin", "mood": "warm", "says": "“They only follow me because I know where the food is,” says {kin.first}. {kin.He} has gone red to the neck. “Three? You said that I was worth three?”"},
+        "give_them_more_to_do": {"by": "kin", "mood": "warm", "says": "“How free?” says {kin.first}. {kin.He} has a chart half unrolled already. You see that it was in {kin.his} coat. “Because there's a thing I've been wanting to try, and you'd have said no.”"}
+      },
       "choices": {
         "be_glad_of_it": "Tell {kin.first} a commander the crews will follow is worth three.",
         "keep_an_eye_on_it": "Have a quiet word with two of {kin.his} captains about how things stand aboard.",
@@ -134,6 +148,10 @@
       "id": "a_name_on_every_lip",
       "title": "A Name on Every Lip",
       "body": "{general.who} has won too often for it to be luck, has been voted a triumph, and is liked: by the crews, who would follow {general.him}, and by people who have never met a general in their lives. A print-seller by the forum cannot keep {general.his} likeness in stock. “The Reach has many good commanders,” an old admiral says to you on the chamber steps. “It very rarely has one of these. If the Senate is ever in real trouble, it is {general.first} they will send for. Or {general.first} they will have to stop.”",
+      "replies": {
+        "make_a_friend_of_them": {"by": "general", "mood": "warm", "says": "“Everyone sends me wreaths,” says {general.first}. “You sent me somebody who can mend a stove.” {general.He} seems tired, and younger than on the prints. “Come and get warm.”"},
+        "warn_the_senate": {"by": "general", "mood": "stern", "says": "{general.first} is in the gallery for it. No one had told you. “You might be right,” {general.he} says, on the way out, and quite loudly, so that others stop. “I'd watch me too. I only wish you'd said it to me first.”"}
+      },
       "choices": {
         "make_a_friend_of_them": "Spend a little to be of use to {general.first}: a contract, an introduction.",
         "warn_the_senate": "Tell the chamber plainly what such a commander becomes if nobody watches.",

@@ -4,6 +4,11 @@
       "id": "the_whip",
       "title": "The Whip",
       "body": "{whip.name} of {whip.house} finds you in the gallery before the session and sets a purse on the rail between you, as if putting down a glove. {whip.house} has a motion before the Senate, {fact:whip_motion@whip|one of its own}, and wants {self.house}'s vote for it. “Six hundred credits,” {whip.he} says. “Count it if you like. Nobody thinks it strange; everybody counts.” {whip.He} smiles. “There are other purses on the benches today. This one is yours, if you want it.”",
+      "replies": {
+        "take_the_coin": {"by": "whip", "mood": "warm", "says": "{whip.first} doesn't let go of it straight away. “You didn't count it,” {whip.he} says. “They always say that they won't, and then they do. I shall have to put you on a different list.”"},
+        "name_your_price": {"by": "whip", "mood": "warm", "says": "“Later,” says {whip.first}, and makes the purse vanish. {whip.He} looks a good deal less comfortable. “I'd sooner have paid, you know. I always know where I am with six hundred.”"},
+        "show_them_the_door": {"by": "whip", "mood": "proud", "says": "“No?” says {whip.first}. {whip.He} weighs the purse, and then you. “Well, somebody has to be the one who didn't. It makes such a good story, until the count.”"}
+      },
       "choices": {
         "take_the_coin": "Take the purse and promise {whip.house} your vote. Six hundred credits.",
         "name_your_price": "“No coin.” Promise your vote for a favour, to be named later.",

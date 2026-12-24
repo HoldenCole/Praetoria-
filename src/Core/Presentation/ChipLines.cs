@@ -46,6 +46,9 @@ public static class ChipLines
 
     /// <summary>What one person makes of an answer, in a chapter of a written story: only that they will remember it.</summary>
     public const string Remembered = "remembered";
+    /// <summary>What an answer shows before it is given where Options hides the rest ("What an answer will do"): what it takes from the stores,
+    /// a war it begins, and a death.</summary>
+    public static IReadOnlyList<StakeItem> Costs(IReadOnlyList<StakeItem> items) => items.Where(i => i.Kind.StartsWith("resource:", StringComparison.Ordinal) && i.Amount < 0 || i.Kind is "war" or "death").ToList();
     /// <summary>The chips of a chapter's answers: money, strain and law are said as ever, but not what the people in the room will think of
     /// you for it, which is what the chapter asks (the price trend, 2026-12-24: "telling the truth is +25 regard, always the obvious best. The
     /// numbers defuse the danger"). What came of the answer shows the figures once it is given.</summary>

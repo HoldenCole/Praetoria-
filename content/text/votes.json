@@ -4,6 +4,11 @@
       "id": "a_vote_for_a_vote",
       "title": "A Vote for a Vote",
       "body": "{senator.name} of {senator.house} catches you in the lobby with the order paper rolled in one hand, counting heads for {senator.his} motion. {senator.He} does not offer money. “A vote for a vote,” {senator.he} says. “Give me your word on mine, and my house owes yours one: we vote for the next motion you move, whichever way we lean, unless it strikes at us. Your vote stays yours to change until the Senate sits. But a word broken is written down, and then my house takes no word of yours for eight years.”",
+      "replies": {
+        "give_your_word": {"by": "senator", "mood": "warm", "says": "{senator.first} makes a mark on the order paper, and a mark on {senator.his} cuff. “The cuff is for me,” {senator.he} says. “The laundry has seen some very good promises.”"},
+        "name_a_price": {"by": "senator", "mood": "calm", "says": "“Oh, I see. That sort of vote.” {senator.first} looks you up and down, and gets out a purse. “It's quicker, I'll say that for it.”"},
+        "keep_your_vote": {"by": "senator", "mood": "proud", "says": "“Not for trade,” {senator.first} repeats, and rolls the paper up tighter. “You'll be the only thing in this lobby that isn't.”"}
+      },
       "choices": {
         "give_your_word": "“You have my word.” Take {senator.hers}, and keep yours when the vote comes.",
         "name_a_price": "“A vote costs more than a vote.” Sell {senator.him} yours for coin.",
@@ -14,6 +19,11 @@
       "id": "a_bought_vote_called_in",
       "title": "A Bought Vote Called In",
       "body": "{buyer.name} of {buyer.house} calls at your house with another motion before the Senate and nothing in {buyer.his} hands this time. {buyer.He} paid for your vote once. {buyer.He} sits down without being asked. “A house that sells its vote once has told the chamber what it is,” {buyer.he} says pleasantly. “I am sure you would not want the chamber reminded. I am not paying twice. The vote is cast in the chamber, as always, and I will be in my seat, watching how you cast it.”",
+      "replies": {
+        "vote_as_they_ask": {"by": "buyer", "mood": "warm", "says": "“There,” says {buyer.first}. “It hardly hurts at all, the second time.” {buyer.He} pats the arm of your chair as {buyer.he} gets up, as though it were {buyer.his}."},
+        "give_back_the_coin": {"by": "buyer", "mood": "calm", "says": "{buyer.first} watches it being counted out in front of the notary. “I'd rather have had the vote,” {buyer.he} says. “You're cheaper as a friend than as an honest neighbour.”"},
+        "show_them_the_door": {"by": "buyer", "mood": "proud", "says": "“I know the way,” says {buyer.first}. In the doorway {buyer.he} stops to put on {buyer.his} gloves. “I shall want the chamber quiet tomorrow. I've something to remind it of.”"}
+      },
       "choices": {
         "vote_as_they_ask": "Say you will vote for it, unpaid. Vote otherwise, and {buyer.he} will remember.",
         "give_back_the_coin": "Send back what {buyer.he} paid, and more, before witnesses, and be done with {buyer.him}.",
@@ -24,6 +34,11 @@
       "id": "the_vote_still_undecided",
       "title": "The Vote Still Undecided",
       "body": "Your motion comes to the vote at the end of the session. Your clerk's tally sheet has a mark for every house but one. Beside {doubter.name} of {doubter.house} there is only a question mark, gone over twice in pencil. “Not a word either way,” the clerk says. “In a count this close, that is the vote that decides it. {doubter.He} thinks fairly well of you already. A little better, and {doubter.he} leans your way.” The clerk holds the pencil over the question mark and waits.",
+      "replies": {
+        "make_your_case": {"by": "doubter", "mood": "warm", "says": "“You came yourself,” says {doubter.first}. “The other side sent a very good letter.” {doubter.He} moves a heap of papers off a chair for you, which is a start."},
+        "have_them_to_dinner": {"by": "doubter", "mood": "warm", "says": "Over the pears {doubter.first} puts down the knife. “You haven't mentioned it once,” {doubter.he} says. “I've been sitting here for three hours with my answer ready.”"},
+        "speak_from_the_floor": {"by": "doubter", "mood": "warm", "says": "{doubter.first} is in {doubter.his} seat, with {doubter.his} arms folded. By the end they are not folded. Your clerk rubs something out, and holds up the sheet for you to see."}
+      },
       "choices": {
         "make_your_case": "Go and make your case to {doubter.him} in person (1 influence).",
         "have_them_to_dinner": "Have {doubter.him} to dinner, and talk of anything but the motion (400 credits).",
@@ -35,6 +50,12 @@
       "id": "the_empty_seat_on_the_bench",
       "title": "The Empty Seat on the Bench",
       "body": "When the vote was called, your whole bench stood to be counted but your house, which sat. {leader.name} of {leader.house}, who leads the bench, voted, and then looked along the row to see who had not. The next morning a note comes in {leader.first}'s own hand, three lines long. “I counted the bench yesterday and came up one short. I should like to hear why from you, before the rest of the bench starts telling me.”",
+      "replies": {
+        "it_was_conscience": {"by": "leader", "mood": "calm", "says": "“Conscience,” {leader.first} writes back. “I have seven of those on my bench. I only ask to be told before they have to be counted.”"},
+        "say_it_will_not_happen_again": {"by": "leader", "mood": "warm", "says": "The note comes back with one word added at the foot, in {leader.first}'s small square hand. “Good.”"},
+        "send_a_gift": {"by": "leader", "mood": "warm", "says": "“How kind,” {leader.first} says to you in the lobby, in front of three of the bench. “And no letter with it. I looked in the wrapping.” But {leader.he} is smiling."},
+        "your_vote_is_your_own": {"by": "leader", "mood": "proud", "says": "“So it is,” {leader.first} writes. “So is mine, when you next want it.” It is the shortest letter that {leader.he} has ever sent you."}
+      },
       "choices": {
         "it_was_conscience": "Write back that you could not vote for it, and would not vote against your friends.",
         "say_it_will_not_happen_again": "“It will not happen again.” Promise the house will stand at the next vote.",
@@ -46,6 +67,11 @@
       "id": "a_feast_for_the_ayes",
       "title": "A Feast for the Ayes",
       "body": "Your motion carried, and the houses that carried it expect to be thanked. In the Reach that is done at a table, and late. {ally.name} of {ally.house}, who voted with you from the first reading, catches your sleeve on the Senate steps. “Somebody has to feed them tonight,” {ally.he} says. “Whoever does, the city will say it was their motion. My cook is waiting to hear whether to light the ovens.”",
+      "replies": {
+        "your_table": {"by": "ally", "mood": "warm", "says": "{ally.first} sits down on your right and looks along the faces. “You've put them in the order they came over,” {ally.he} says. “Does anyone else know that you've done that?”"},
+        "their_table": {"by": "ally", "mood": "warm", "says": "“To the mover!” cries {ally.first}, on {ally.his} feet, in {ally.his} own hall, under {ally.his} own lamps. {ally.He} is having a wonderful night. By morning it will be {ally.his} motion."},
+        "a_letter": {"by": "ally", "mood": "calm", "says": "“I got your letter,” {ally.first} says a week later. “It was a good one. My cook read it too. He'd plucked forty birds.”"}
+      },
       "choices": {
         "your_table": "Give the dinner yourself, and seat {ally.first} at your right hand.",
         "their_table": "“Light the ovens.” Go as {ally.his} guest, and let {ally.him} have the evening.",
@@ -56,6 +82,11 @@
       "id": "those_who_voted_against_you",
       "title": "The House That Voted Against You",
       "body": "Your motion carried. {loser.name} of {loser.house} voted against it to the last and lost in front of the whole chamber, and when the benches empty {loser.he} is still in {loser.his} seat, squaring a stack of papers that are already square. A friend from the benches stops beside you to watch. “{loser.house} keeps a list,” your friend says. “You have just gone on it, unless you give them a reason to cross you off.”",
+      "replies": {
+        "offer_them_something": {"by": "loser", "mood": "warm", "says": "{loser.first} hears you out with {loser.his} hand flat on the papers. “You came across,” {loser.he} says. “In front of people.” {loser.He} moves along, so that you can sit."},
+        "let_them_lose": {"by": "loser", "mood": "proud", "says": "In the end {loser.first} puts the papers under {loser.his} arm and goes. As {loser.he} passes your bench {loser.he} says, “Until the next one,” quite politely."},
+        "remind_the_chamber": {"by": "loser", "mood": "proud", "says": "There is laughter, some of it from {loser.first}'s own side. {loser.He} waits for it to be done. “I hope,” {loser.he} says, “that somebody took that down. I shall want the date.”"}
+      },
       "choices": {
         "offer_them_something": "Go across to {loser.him} now, and offer something for {loser.his} trouble.",
         "let_them_lose": "Let {loser.him} lose. It is what a vote is for.",
@@ -66,6 +97,10 @@
       "id": "an_old_grudge_on_the_docket",
       "title": "An Old Grudge Moves a Motion",
       "body": "The clerk reads the docket for the session in a voice that never changes, and near the end of it is a motion against your house, moved by {rival.name} of {rival.house}. Nobody on the benches looks surprised. {rival.He} has held a grudge since the chamber last saw {rival.him} come off worse against you, and {rival.he} has been waiting. Across the floor, {rival.first} inclines {rival.his} head to you. “I did say,” {rival.he} says, just loud enough, “that I would see you here.”",
+      "replies": {
+        "answer_them_on_the_floor": {"by": "rival", "mood": "proud", "says": "“There it is,” says {rival.first} to the benches, spreading {rival.his} hands. “I never mentioned it. You'll all bear me out that I never said a word.”"},
+        "make_your_peace": {"by": "rival", "mood": "warm", "says": "{rival.first} walks all round the gift before {rival.he} speaks. “The motion stands,” {rival.he} says. “One has one's pride. But I think I shall be losing my voice on the day.”"}
+      },
       "choices": {
         "answer_them_on_the_floor": "Answer {rival.him} on the floor, and name the old quarrel out loud.",
         "make_your_peace": "Go to {rival.him} with a handsome gift and make your peace. This motion still stands.",
@@ -76,6 +111,11 @@
       "id": "an_old_grudge_against_your_motion",
       "title": "An Old Grudge Against Your Motion",
       "body": "Your motion comes to the vote this session, and {rival.name} of {rival.house} is speaking against it in every corridor of the Senate, to anyone who will stand still. It is not the motion {rival.he} minds. {rival.He} has held a grudge since the chamber last saw {rival.him} come off worse against you, and this is {rival.his} first chance to make you pay for it. “A head who thinks that ill of you leans against whatever you move,” your clerk says. “And {rival.first} does. The question is what it costs you.”",
+      "replies": {
+        "buy_them_off": {"by": "rival", "mood": "warm", "says": "“Six hundred,” says {rival.first}. “I'd wondered what it was worth. I'd have said more, but I've been carrying it for years, and it's heavy.”"},
+        "answer_them_on_the_floor": {"by": "rival", "mood": "proud", "says": "“Yes, I hold a grudge,” says {rival.first}, up on {rival.his} feet at once. “I hold it very well. I've had a great deal of practice.” Not everybody laughs."},
+        "let_it_cost_you": {"by": "rival", "mood": "proud", "says": "{rival.first} stops you after the count. “You never said one word back,” {rival.he} says. “I had the whole of the second half ready for when you did.”"}
+      },
       "choices": {
         "buy_them_off": "Send {rival.him} something to let the old quarrel go (600 credits).",
         "answer_them_on_the_floor": "Name the quarrel on the floor. {rival.He} still votes against; the chamber thinks better of you.",
@@ -86,6 +126,11 @@
       "id": "the_senates_act_falls_on_a_friend",
       "title": "An Act Falls on a Friend",
       "body": "An Act of the Senate has carried against the votes of {friend.house}, and it falls hardest there. {friend.name} fought it to the last, and has written to you: two pages, the second crossed out and written again. “Not to complain,” {friend.he} writes, “but because a friend should hear it from me first. You know an Act is only undone the way it was made, by another Act, moved in the Senate. I would like to know what you mean to do.”",
+      "replies": {
+        "promise_the_repeal": {"by": "friend", "mood": "warm", "says": "“Then I'll keep this copy of the Act,” {friend.first} writes, “so that I have something to burn on the day.”"},
+        "help_them_through": {"by": "friend", "mood": "warm", "says": "{friend.first} does not write. {friend.He} comes, with the crossed-out page in {friend.his} hand. “This is what I'd put, and then took out,” {friend.he} says. “I'd put that I was frightened.”"},
+        "the_law_is_the_law": {"by": "friend", "mood": "proud", "says": "“Quite so,” says the answer. It has no name at the top, and the seal has been pressed very hard. “I shall remember that you know what an Act is.”"}
+      },
       "choices": {
         "promise_the_repeal": "Write back that you will move its repeal when the chamber will hear it.",
         "help_them_through": "Send {friend.first} enough to carry the Act's cost through the year, and ask nothing.",
@@ -96,6 +141,11 @@
       "id": "a_purse_on_the_senate_floor",
       "title": "A Purse on the Senate Floor",
       "body": "A purse was held up on the Senate floor this afternoon, your house's purse, with your house's knot still on the string, and the clerk read out what it had paid {bought.house} for. The vote is struck, and the chamber thinks the less of your house. {bought.name} had to walk out past every bench with nobody meeting {bought.his} eye. {bought.He} is in your anteroom now, still in {bought.his} robe. “Well,” {bought.he} says. “What are you going to tell them?”",
+      "replies": {
+        "take_it_on_yourself": {"by": "bought", "mood": "warm", "says": "{bought.first} hears it from the back of the gallery. Afterwards {bought.he} waits for you on the steps. “I'd got my story all ready,” {bought.he} says. “It had you in it. I'm sorry.”"},
+        "make_it_good": {"by": "bought", "mood": "warm", "says": "“It's a strange thing to be paid twice for,” says {bought.first}, but {bought.he} puts it away. {bought.He} takes off the robe at last, and folds it, and sits holding it."},
+        "say_they_named_the_price": {"by": "bought", "mood": "stern", "says": "“I named it,” {bought.first} says slowly. “Yes. I suppose you'll have that in writing by tonight.” {bought.He} goes out by the front, where there are people."}
+      },
       "choices": {
         "take_it_on_yourself": "Stand up in the Senate and say it was your doing, not {bought.hers}.",
         "make_it_good": "Pay {bought.him} for what this has cost {bought.him} on the floor.",
@@ -106,6 +156,11 @@
       "id": "one_of_yours_stands_for_office",
       "title": "One of Yours Stands for Office",
       "body": "{kin.Rel}, {kin.first}, has put {kin.his} name down for office at the coming count, and tells you so at the door, with the Senate clerk's receipt still in {kin.his} hand. {kin.He} has not asked your leave, and does not need it. “I know the house can speak for me at the count, or pay for a canvass, as it would for anyone of ours,” {kin.he} says. “That is not what I came to ask. I came to ask what you will do. You.”",
+      "replies": {
+        "walk_the_wards": {"by": "kin", "mood": "warm", "says": "By the fourth ward {kin.first} has stopped looking round to see if you're still there. By the sixth {kin.he} takes your arm. “My feet,” {kin.he} says happily. “Oh, my feet.”"},
+        "teach_them_the_floor": {"by": "kin", "mood": "warm", "says": "“Say it to the one at the back,” {kin.first} repeats, up on your dining table, to a hat on a chair. “He isn't listening.” You tell {kin.him} that they never are."},
+        "let_them_win_it": {"by": "kin", "mood": "proud", "says": "“Right,” says {kin.first}. {kin.He} folds the receipt very small. “I did ask. At least I'll know whose it is, if I get it.”"}
+      },
       "choices": {
         "walk_the_wards": "Walk the wards at {kin.his} side, so the city sees the house behind {kin.him}.",
         "teach_them_the_floor": "Teach {kin.him} how a crowd is won, and how it is lost.",
@@ -116,6 +171,9 @@
       "id": "a_smear_after_the_election",
       "title": "A Smear After the Election",
       "body": "A sheet was pasted to your gate in the night, and to every gate in the street: the count was bought, it says, and it names your house, and names a price, which is wrong. {accuser.name} of {accuser.house}, who lost at the count to one of yours, has been saying the same in every square since. Your secretary peels the sheet away. “It was not bought,” the secretary says. “Or no more than any count is. But the squares like to hear it.”",
+      "replies": {
+        "answer_in_kind": {"by": "accuser", "mood": "proud", "says": "{accuser.first} reads the first one aloud in the square {accuser.himself}, doing the voices. “They've spelt my name properly,” {accuser.he} tells the crowd. “Somebody has been paid.”"}
+      },
       "choices": {
         "open_the_accounts": "Open the house's accounts to the praetors, and let them look.",
         "answer_in_kind": "Pay a pamphleteer to say what is known of {accuser.his} own canvass.",
@@ -126,6 +184,10 @@
       "id": "the_pamphlet_scandal",
       "title": "The Pamphlet Scandal",
       "body": "Your pamphleteer and the one {accuser.name} of {accuser.house} pays have been at it all year, a sheet a week each, and the squares have read every one. Nobody believes either side now, which is to say both houses are believed to have bought whatever votes they could. This morning's sheet has a drawing of you counting coins. With it comes a note in {accuser.first}'s hand: “I will call mine off if you call off yours. Somebody has to go first.”",
+      "replies": {
+        "call_off_your_writer": {"by": "accuser", "mood": "warm", "says": "The next week there is no sheet at all. “I miss them, rather,” writes {accuser.first}. “The one of me as a goose was very like. My children have it on the wall.”"},
+        "before_a_praetor": {"by": "accuser", "mood": "stern", "says": "“A praetor!” {accuser.first} says, and does not laugh. “I offered you a way out, in my own hand. I hope you've kept the note. I shall be asking for it to be read.”"}
+      },
       "choices": {
         "call_off_your_writer": "Call off your writer first. The squares will say your house blinked.",
         "before_a_praetor": "Have {accuser.his} pamphlets brought before a praetor instead.",
@@ -136,6 +198,11 @@
       "id": "the_one_who_won_the_office",
       "title": "The One Who Won the Office",
       "body": "The count is nailed to the Senate doors, and the name at the top of it is {victor.name} of {victor.house}, not {kin.rel}, {kin.first}. {kin.first} has read it three times and has come to find you, white about the mouth. “Ask for it to be read again,” {kin.he} says. “Everyone is watching to see whether the house fights for me. {victor.first} is on the steps now, being congratulated. Are you going down there?”",
+      "replies": {
+        "congratulate_them": {"by": "victor", "mood": "warm", "says": "{victor.first} grips your hand hard. “That can't have been easy with them watching,” {victor.he} says, not moving {victor.his} lips. “It'll be remembered. So will {kin.first}'s face. Go home.”"},
+        "demand_a_recount": {"by": "kin", "mood": "warm", "says": "“You went down there,” says {kin.first}. “In front of everybody.” It hardly seems to matter to {kin.him} now what they find. {kin.He} has some colour again."},
+        "say_nothing": {"by": "kin", "mood": "calm", "says": "“Right,” says {kin.first} after a while. {kin.He} goes back out to read the list again, as if it might have been thinking it over."}
+      },
       "choices": {
         "congratulate_them": "Go down and congratulate {victor.first} where the city can see. {kin.first} will see too.",
         "demand_a_recount": "Demand the count be read again for {kin.first}, and let the squares doubt it.",
@@ -157,6 +224,12 @@
       "id": "the_consul_elects_feast",
       "title": "The Consul-Elect's Feast",
       "body": "The count is done, and {grandee.name} of {grandee.house} is Senior Consul for ten years. The invitation comes before supper: a card edged in {grandee.his} house's colours, for tonight. An old friend from the benches reads it over your shoulder. “Ten years,” your friend says. “{grandee.He} presides, speaks from the chair, breaks a tied Senate, and once in the term strikes a motion dead with a veto. Everyone who wants anything of the consuls will be at that table tonight. Everyone will see who is not.”",
+      "replies": {
+        "go_and_be_seen": {"by": "grandee", "mood": "warm", "says": "{grandee.first} sees you over a great many heads and lifts one finger off {grandee.his} cup. It is a very small thing. Thirteen people turn round to see who it was for."},
+        "send_a_gift_ahead": {"by": "grandee", "mood": "warm", "says": "“So this is the one who sent it!” says {grandee.first}, when you come in. The thing is standing in the middle of the table, and people have to talk round it."},
+        "ask_for_your_bench": {"by": "grandee", "mood": "proud", "says": "The talk stops. “Let me sit in the chair first,” says {grandee.first}, smiling. “Then I'll be able to see from there how much you want it.”"},
+        "stay_away": {"by": "grandee", "mood": "proud", "says": "“You were missed,” {grandee.first} says to you on the Senate steps the next day. “I mean that you were counted.”"}
+      },
       "choices": {
         "go_and_be_seen": "Go, and be seen to go. A consul remembers who came to {grandee.his} table.",
         "send_a_gift_ahead": "Send a gift ahead of you that the whole table will talk about.",
@@ -168,6 +241,10 @@
       "id": "your_colleague_the_consul",
       "title": "Your Colleague, the Consul",
       "body": "You and {grandee.name} of {grandee.house} hold the two chairs of the consulship, and {grandee.he} has asked to see you before the first session, in the small room behind the chairs where the consuls robe. Each of you can strike the other's business with a veto: once in the term, {grandee.first} will strike the first motion of yours that strikes at {grandee.his} house, {grandee.his} bench's leader or {grandee.his} bench's line. {grandee.He} pours two cups and pushes one across. “The chamber is waiting to see which of us tries it first,” {grandee.he} says. “I would rather it waited for ever.”",
+      "replies": {
+        "divide_the_year": {"by": "grandee", "mood": "warm", "says": "“You take the fleet and the odd months,” says {grandee.first}. {grandee.He} drinks to it, and pulls a face. “I ought to have brought better wine. I thought we'd be shouting by now.”"},
+        "the_senior_chair_leads": {"by": "grandee", "mood": "proud", "says": "{grandee.first} looks at the cup, and then drinks that one as well. “There are two chairs,” {grandee.he} says. “I've measured them. Yours is not the taller.”"}
+      },
       "choices": {
         "divide_the_year": "Divide the consulship's business between you: neither strikes the other's.",
         "the_senior_chair_leads": "Push the cup back. “The senior chair leads, Consul.”",

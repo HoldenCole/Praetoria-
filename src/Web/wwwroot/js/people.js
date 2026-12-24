@@ -12,6 +12,26 @@ const TONES = [1.22, 1.1, 1, .84, .68, .52, .38, .26];
 const IRIS = { brown: [.62, .31, .15], dark: [.26, .14, .085], amber: [1.15, .66, .22], hazel: [.88, .66, .31], green: [.66, .98, .56], blue: [.62, .95, 1.35], grey: [.92, 1.0, 1.07], pale: [.98, 1.32, 1.62] };
 // what part of the 760 square a plate shows: the head alone in a small one, head and shoulders in a large one
 const CLOSE = [.155, .075, .715], WIDE = [.055, .055, .93], NEAR = [.265, .225, .49];   // NEAR: the features alone, where the creator offers brows, a beard or a bearing
+// The shape of a head: how wide it is at the brow and at the jaw, and how long from the brow to the chin. The whole picture is drawn to it,
+// so the hair, the beard and the collar go with the face. All in parts of the square the people were drawn on.
+const SHAPES = { narrow: [.95, .865, 1.01], broad: [1.075, 1.09, .975], long: [.97, .94, 1.115], round: [1.06, 1.11, .90], square: [1.0, 1.145, .985] }, BROW = .39, JAW = .625, CHIN = .70, MID = .475;
+const smooth = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+/** The picture drawn to the shape of a head, a line at a time: each line is taken from its own height and set to its own width. */
+function shaped(pic, s, crop) {
+  const k = SHAPES[s.shape]; if (!k) return pic;
+  const w = pic.width, h = pic.height, S = w / crop[2], soft = s.band === 'child' ? .5 : 1, [brow, jaw, long] = k.map(v => 1 + (v - 1) * soft);
+  const from = new OffscreenCanvas(w, h); from.getContext('2d').putImageData(pic, 0, 0);
+  const to = new OffscreenCanvas(w, h), g = to.getContext('2d', { willReadFrequently: true }), chin = BROW + (CHIN - BROW) * long, xc = (MID - crop[0]) * S; g.imageSmoothingQuality = 'high';
+  for (let y = 0; y < h; y++) {
+    const v = crop[1] + (y + .5) / S;
+    // above the brow as it was; from the brow to the chin longer or shorter; under the chin the difference runs out over the shoulders
+    const at = v <= BROW ? v : v <= chin ? BROW + (v - BROW) / long : v - (chin - CHIN) * (1 - smooth((v - chin) / (.985 - chin)));
+    const wide = at <= BROW ? brow : at <= JAW ? brow + (jaw - brow) * smooth((at - BROW) / (JAW - BROW)) : jaw + (1 - jaw) * smooth((at - JAW) / .15);
+    const sy = Math.min(h - 1, Math.max(0, (at - crop[1]) * S - .5));
+    g.drawImage(from, 0, sy, w, 1, xc - xc * wide, y, w * wide, 1);
+  }
+  return g.getImageData(0, 0, w, h);
+}
 let book = null, tone = null, ready = null;
 const lin = new Float32Array(256), files = new Map(), done = new Map();
 
@@ -85,7 +105,7 @@ async function compose(s, w, h, crop) {
     for (let c = 0; c < 3; c++) { let v = 0; for (let z = 0; z < 8; z++) { const b0 = z & 1, b1 = z >> 1 & 1, b2 = z >> 2; v += (b0 ? f0 : 1 - f0) * (b1 ? f1 : 1 - f1) * (b2 ? f2 : 1 - f2) * tone[(((i2 + b2) * n + i1 + b1) * n + i0 + b0) * 4 + c]; } O[q * 4 + c] = 255 * (Math.min(1, Math.max(0, (v / 255 - .02) * 1.12)) ** .86 * M[c] + P[c]); }
     O[q * 4 + 3] = 255 * a;
   }
-  return out;
+  return shaped(out, s, crop);
 }
 
 // ---- the canvases of the page ----

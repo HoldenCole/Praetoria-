@@ -380,14 +380,14 @@ public static partial class YearMoments
     {
         if (year < 1 || w.Aim is not { } aim || aim.HeadId != head.Id || w.Successions.Any(s => s.Turn == year)) return;
         string title = aim.MetTurn == year && aim.MetTitle.Length > 0 ? aim.MetTitle
-            : aim.Since == year && aim.Done.Count == 0 && Goals.Start(w, content, head, house) is { Reached: true } start ? start.Title : "";
+            : aim.Since == year && aim.Done.Count == 0 && !AimPayoff.IsGreat(aim.Id) && Goals.Start(w, content, head, house) is { Reached: true } start ? start.Title : "";
         if (title.Length == 0) return;
         string what = char.ToLowerInvariant(title[0]) + title[1..]; var known = w.Honours.LastOrDefault(h => h.HouseId == house.Id && h.Turn == year);
         list.Add(new Moment(Ambition, "aim:" + house.Id + ":" + year, AmbitionWon, "The house's aim", "What the house set out to do",
             known == null ? $"{title}: it is done." : $"{title}: it is done. It brings the house {AimPayoff.GainSays(known.Aim)} every year from now on.", "Mark the day", "laurels",
-            new[] { new MomentFace(head.Id, "you · " + house.Name) }, Array.Empty<MomentFace>(), "",
+            new[] { new MomentFace(head.Id, "you · " + house.Name) }, MomentWords.AimBeside(w, head).Select(c => new MomentFace(c.Id, Kinship.Of(w, head, c))).ToList(), "",
             head.Id, YearInBrief.Family, "good", $"The house's aim is met: {what}.", "house")
-        { Why = known == null ? $"The house set out to {what}, and it has. The aim's plate names what it sets out to do next."
+        { CloseFrom = YearMoments.HouseAim, Why = MomentWords.StartAimWhy(w, content, head, house, title) is { Length: > 0 } told ? told + (known == null ? "" : $" From now on the house is {AimPayoff.KnownFor(known.Aim)}.") : known == null ? $"The house set out to {what}, and it has. The aim's plate names what it sets out to do next."
             : $"The house set out to {what}, and it has. From now on it is {AimPayoff.KnownFor(known.Aim)}, whoever heads it. What it sets out to do next is yours to say as the year opens." });
     }
 

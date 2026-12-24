@@ -33,6 +33,10 @@ public static class PersonActs
         list.Add(new PersonAct("visit", $"{(regard < 0 ? "Make amends" : "Pay a visit")}: +{worth}", "kind",
             $"{them.Name} thinks {worth} the better of you, and you of {him}{(visitWhy.Length > 0 ? ": " + visitWhy : "")}. Each visit within {Counted.Years(RegardDeeds.VisitSpan)} of the last is worth less ({string.Join(", ", RegardDeeds.VisitWorths.Select(v => "+" + v))}), and the whole again after {Counted.Years(RegardDeeds.VisitSpan)} with none.{(atHome ? " The first visit of the year to one of your own house asks no influence." : "")}",
             visit.CanExecute(ctx) ? null : "needs 1 influence", visit, atHome ? "" : "1 influence"));
+        // an evening: one a year, free, with one of your own, a friend or a rival (Evenings; the price trend of 2026-12-24)
+        var evening = new AskEveningCommand(pid, them.Id);
+        if (evening.Refusal(ctx) is not "" and var spent)
+            list.Insert(0, new PersonAct("evening", "Spend an evening together", "kind", $"An evening with {them.Name}, as a scene: {Pronoun.He(them)} has something to say, you choose what to say back, and {Pronoun.He(them)} will bring it up again. One a year, and it costs nothing.", spent, evening, "", Go: "evening"));
         if (ours)
         {
             var gift = new WealthCommand(pid, WealthCommand.Gift, them.Id, PurseSum.ToString());

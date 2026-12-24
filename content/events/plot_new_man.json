@@ -41,7 +41,7 @@
         {
           "type": "turn",
           "op": "gte",
-          "value": 4
+          "value": 2
         }
       ],
       "choices": [

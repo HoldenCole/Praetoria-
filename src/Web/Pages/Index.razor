@@ -28,7 +28,7 @@ else if (_parts)
 }
 else if (G.Turn == null)
 {
-    <CreationScreen HasAutosave="@_hasAutosave" SaveLabel="@_saveLabel" KeptSaves="@_keptSaves" OnContinue="ContinueAutosave" OnLoadJson="LoadFromJson" OnSaves="() => _saves = true" OnCredits="() => _credits = true" OnSettings="() => _settings = true" OnHandbook="() => _primer = true" Guided="@_set.Guided" OnGuided="SetGuided" StewardKeeps="@_set.StewardKeeps" OnStewardKeeps="SetStewardKeeps" OnTutorial="StartTutorial" />
+    <CreationScreen HasAutosave="@_hasAutosave" SaveLabel="@_saveLabel" KeptSaves="@_keptSaves" OnContinue="ContinueAutosave" OnLoadJson="LoadFromJson" OnSaves="() => _saves = true" OnCredits="() => _credits = true" OnSettings="() => _settings = true" OnHandbook="() => _primer = true" Guided="@_set.Guided" OnGuided="SetGuided" StewardKeeps="@_set.StewardKeeps" OnStewardKeeps="SetStewardKeeps" HideStakes="@_set.HideStakes" OnHideStakes="SetHideStakes" OnTutorial="StartTutorial" />
     @if (_saves) { <SavesBox InGame="false" OnClose="() => _saves = false" OnLoad="LoadSave" OnChanged="ReadSaves" /> }
     @if (_settings) { <SettingsBox OnClose="() => _settings = false" OnChanged="ReadSettings" /> }
     @if (_primer) { <Primer OnClose="() => _primer = false" Start="glossary" /> }
@@ -157,7 +157,7 @@ else
            coach stands in the aim's place, on the map and beside a window alike, and the aim waits for it (docs/TUTORIAL.md) *@
         @if (G.Coach() is { } coach) { <Coach Model="coach" OnGo="Go" OnFinished="TutorialDone" /> }
         else if (_screen == "galaxy") { <GoalPlate Goal="@(_set.Guided ? G.Goal() : Goals.Unguided(G.Goal()))" Year="@G.World!.Turn" Ask="@(_set.Guided ? SmallAsks.For(G.World!, G.Content!) : null)" Accent="@(G.World!.House(G.World.Protagonist?.HouseId ?? "")?.AccentColor ?? "#888888")" OnGo="Go" OnPutAway="PutAimAway" /> }
-        <Toasts Notes="Notes()" Paused="front" Hidden="@(_brief && G.World is { InAcademy: false, IsDynastyDead: false })" OnGo="Go" />
+        <Toasts Notes="Notes()" Paused="front" Hidden="@(_brief && G.World is { InAcademy: false, IsDynastyDead: false })" OfferBrief="@(!_briefEvery && !G.InTutorial)" OnGo="Go" />
         <Outliner Model="m" OnOpenReport="OpenReport" OnGo="Go" Folded="@(_screen != "galaxy" || _narrow || _clear)" Waiting="@(_cards.Count > 0 ? _cards[0] : null)" OnMoment="ShowMoment" />
         @* the console (3.8): the map tools, the map modes as joined sockets, the legend; the minimap and its caption (the mode, and the
            system nearest the middle of the view); End Year beside its lower-left corner, clear of the minimap (3.9), with the count of unanswered reports *@
@@ -632,6 +632,7 @@ else
         }
         // a post a death emptied (docs/HOUSEHOLD.md, "Posts a death empties"): its window opens, and the best to take it is offered there
         if (id == EmptyPosts.All) { _box = "fill"; return; }   // every empty post at once (the persona playtest, round 1, I-15)
+        if (id == "brief") { _brief = G.World is { InAcademy: false, IsDynastyDead: false, Turn: > 1 }; return; }
         if (id == "finder") { _box = "finder"; return; }   // find a person across the Reach (I-17)
         if (id.StartsWith(EmptyPosts.Go, StringComparison.Ordinal))
         {
@@ -820,7 +821,7 @@ else
     private async Task ReadSettings()
     {
         try { _set = ClientSettings.Parse(await JS.InvokeAsync<string>("praetoriaSettings.get")); _briefEvery = await JS.InvokeAsync<string?>("localStorage.getItem", "praetoria.brief.every") == "1"; _briefAsked = true; } catch { }
-        G.Guided = _set.Guided; G.HandBattles = _set.HandBattles; G.StewardKeeps = _set.StewardKeeps;
+        G.Guided = _set.Guided; G.HandBattles = _set.HandBattles; G.StewardKeeps = _set.StewardKeeps; G.HideStakes = _set.HideStakes;
         StateHasChanged();
     }
     /// <summary>The guidance (docs/GOALS.md, "Guided or sandbox"), chosen on the new-saga screen or by the aim's close on the map; Options
@@ -834,6 +835,12 @@ else
     private async Task SetStewardKeeps(bool kept)
     {
         try { await JS.InvokeAsync<string>("praetoriaSettings.set", "stewardKeeps", kept); } catch { }
+        await ReadSettings();
+    }
+    /// <summary>Whether an answer shows what it will do before it is given, chosen on the new-saga screen; Options sets it in its own row.</summary>
+    private async Task SetHideStakes(bool hide)
+    {
+        try { await JS.InvokeAsync<string>("praetoriaSettings.set", "hideStakes", hide); } catch { }
         await ReadSettings();
     }
     /// <summary>The aim's close: the map is left to the player, and a note says how to have the aim back.</summary>

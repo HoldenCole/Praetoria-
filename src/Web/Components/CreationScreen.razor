@@ -297,6 +297,8 @@
     /// <summary>Who keeps the house's accounts (docs/HOUSEHOLD.md, "Kept by your steward"), kept in this browser like the guidance.</summary>
     [Parameter] public bool StewardKeeps { get; set; }
     [Parameter] public EventCallback<bool> OnStewardKeeps { get; set; }
+    [Parameter] public bool HideStakes { get; set; }
+    [Parameter] public EventCallback<bool> OnHideStakes { get; set; }
     /// <summary>Learn to play: the tutorial's saga begins (docs/TUTORIAL.md).</summary>
     [Parameter] public EventCallback OnTutorial { get; set; }
     /// <summary>No saga is kept in this browser: Learn to play stands first on the title, lit.</summary>
@@ -533,6 +535,8 @@
                 @(Rule("accounts", "money-stack", "ivory", "The accounts", "Who runs the house's money. You: every building, purchase and refit is yours to order. Your steward: one work a year is begun on your worlds, the fuel is bought and the fleets refitted, and you are told once a year. Everything stays open to you, and a steward or marshal you name yourself does the work instead.", StewardKeeps ? "steward" : "you", v => _ = OnStewardKeeps.InvokeAsync(v == "steward"),
                     ("you", "You", "You: every building and purchase is yours to order"), ("steward", "Your steward", "Your steward: builds, buys fuel and refits for you, and leaves you the people")))
                 <p class="fr-guide-says" data-accounts-says><Icon Name="@(StewardKeeps ? "three-friends" : "money-stack")" Tone="ivory" Size="18" /><span>@(StewardKeeps ? "Play the people. Your steward builds, buys the fuel and tells you once a year what was done." : "Every building and purchase is yours to order.")</span></p>
+                @(Rule("answers", "scales", "ivory", "What an answer will do", "Whether a report tells you what each answer will move before you give it. Shown: every figure, on the answer. After you answer: only what it costs you, and the rest when it is done, for a saga played as a story.", HideStakes ? "after" : "shown", v => _ = OnHideStakes.InvokeAsync(v == "after"),
+                    ("shown", "Shown", "Shown: each answer says what it will move"), ("after", "After you answer", "After you answer: each answer says only what it costs")))
             </div>
         </Section>
         <Section Title="The world" Info="The rules this saga is played by. Hover a choice for what it does. None of them can be changed once the saga begins.">

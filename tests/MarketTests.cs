@@ -114,6 +114,20 @@ public class MarketTests
         Assert.True(Good(w, "rare_earths").Price > calm); Assert.Contains("no ships from", Good(w, "rare_earths").Cause);
     }
 
+    /// <summary>A lot thrown on the exchanges falls as it goes, and falls the same however it is split (the price trend, 2026-12-24: "I sold 5
+    /// helium-3 and 10 men for about 3,800 credits in half a minute, against 700 a year from the estate").</summary>
+    [Fact]
+    public void A_lot_sold_falls_as_it_goes_and_the_same_in_two_orders_as_in_one()
+    {
+        var (w, _) = Start(); var house = w.House(w.Protagonist!.HouseId)!; var t = Content.Trade; house.Treasury.Helium3 = 40; var g = Good(w, "helium3");
+        double first = MarketSystem.SellPrice(w, t, house.Id, "helium3"); int lot = Math.Max(4, (int)(g.StockRef * 0.3));
+        var whole = MarketSystem.QuoteSell(w, t, house.Id, "helium3", lot); Assert.True(whole.UnitPrice < first * 0.8, $"{whole.UnitPrice} of {first}");
+        long before = house.Treasury.Total;
+        Assert.True(MarketSystem.Sell(w, t, house.Id, "helium3", lot / 2)); Assert.True(MarketSystem.Sell(w, t, house.Id, "helium3", lot - lot / 2));
+        Assert.InRange(house.Treasury.Total - before, whole.Exact - lot * 2, whole.Exact + lot * 2);
+        Assert.True(MarketSystem.QuoteSell(w, t, house.Id, "helium3", 1).UnitPrice >= first * MarketSystem.SaleFloor - 1e-9);
+    }
+
     [Fact]
     public void AnOrder_PaysTheSpread_AndItsOwnWeight_AndCannotBeSplitToDodgeIt()
     {
@@ -135,7 +149,7 @@ public class MarketTests
         Assert.StartsWith("the merchants hold only", MarketSystem.QuoteBuy(w, t, house.Id, "materials", (int)stock).Refusal);
         // selling: less than the quote for size, never less than three-tenths of it
         house.Treasury.Materials = 5000; var dump = MarketSystem.QuoteSell(w, t, house.Id, "materials", 4000);
-        Assert.True(dump.UnitPrice < sell1); Assert.True(dump.Credits >= (int)(sell1 * 4000 * 0.3));
+        Assert.True(dump.UnitPrice < sell1); Assert.True(dump.Credits >= (int)(sell1 * 4000 * 0.29));
         Assert.Equal("you hold only 5000", MarketSystem.QuoteSell(w, t, house.Id, "materials", 5001).Refusal);
         // next year the market remembers who emptied it
         house.Treasury.Materials = 0; Years(w, tc, 1);

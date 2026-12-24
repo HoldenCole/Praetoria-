@@ -20,15 +20,17 @@ public sealed class FaceSpec
     public int Mood { get; set; } = -1;
     public int Dress { get; set; } = -1;
     public int Ears { get; set; } = -1;
+    /// <summary>The shape of the head.</summary>
+    public int Shape { get; set; } = -1;
     public bool Scar { get; set; }
     /// <summary>A painted face chosen from the portrait library (docs/ART_DIRECTION.md, "Portraits"): its place among the faces of the
     /// person's sex; -1 leaves it to the dice. Where the client ships painted portraits this is the choice that shows.</summary>
     public int Portrait { get; set; } = -1;
-    public bool IsDefault => Skin < 0 && Hair < 0 && Style < 0 && Beard < 0 && Eyes < 0 && Brow < 0 && Mood < 0 && Dress < 0 && Ears < 0 && !Scar && Portrait < 0;
+    public bool IsDefault => Skin < 0 && Hair < 0 && Style < 0 && Beard < 0 && Eyes < 0 && Brow < 0 && Mood < 0 && Dress < 0 && Ears < 0 && Shape < 0 && !Scar && Portrait < 0;
     public string Encode()
     {
         string s = $"skin={Skin},hair={Hair},style={Style},beard={Beard},scar={(Scar ? 1 : 0)}";
-        foreach (var (k, v) in new[] { ("face", Portrait), ("eyes", Eyes), ("brow", Brow), ("mood", Mood), ("dress", Dress), ("ears", Ears) }) if (v >= 0) s += $",{k}={v}";
+        foreach (var (k, v) in new[] { ("face", Portrait), ("eyes", Eyes), ("brow", Brow), ("mood", Mood), ("dress", Dress), ("ears", Ears), ("shape", Shape) }) if (v >= 0) s += $",{k}={v}";
         return s;
     }
 }

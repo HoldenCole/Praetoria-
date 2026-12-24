@@ -16,22 +16,24 @@ public sealed class MoveFleetCommand : ICommand
 {
     private readonly string _fleetId, _targetSystemId, _after;
     private readonly FleetRules _rules;
-    private readonly IReadOnlyList<string> _then;
+    private readonly IReadOnlyList<string> _then, _with;
 
     /// <param name="then">The stops after <paramref name="targetSystemId"/> (docs/MILITARY.md, "Orders and waypoints"): on arriving at
     /// each the fleet sails on to the next, if it may.</param>
     /// <param name="after">What it does at the end of the course: "" (nothing more), "hold", "home", "patrol:&lt;system&gt;" or
     /// "intercept:&lt;fleet&gt;".</param>
-    public MoveFleetCommand(string actorId, string fleetId, string targetSystemId, FleetRules rules, IReadOnlyList<string>? then = null, string after = "")
+    /// <param name="with">The house's other fleets that sail the same course in the same order: one order, one treasury action, however many
+    /// sail (the price trend, 2026-12-24: "three fleets sent are three actions, and that is the whole year").</param>
+    public MoveFleetCommand(string actorId, string fleetId, string targetSystemId, FleetRules rules, IReadOnlyList<string>? then = null, string after = "", IReadOnlyList<string>? with = null)
     {
-        ActorId = actorId; _fleetId = fleetId; _targetSystemId = targetSystemId; _rules = rules; _then = then ?? Array.Empty<string>(); _after = after ?? "";
+        _with = with?.Where(x => x != fleetId).Distinct().ToList() ?? new List<string>(); ActorId = actorId; _fleetId = fleetId; _targetSystemId = targetSystemId; _rules = rules; _then = then ?? Array.Empty<string>(); _after = after ?? "";
     }
 
     public string ActorId { get; }
     public string Describe() => $"move {_fleetId} → {_targetSystemId}" + string.Concat(_then.Select(s => " → " + s)) + (_after.Length > 0 ? " then " + _after : "");
-    public string Said(World w) => $"send {(w.Fleets.TryGetValue(_fleetId, out var f) ? f.Name : _fleetId)} to {w.Galaxy?.System(_targetSystemId)?.Name ?? _targetSystemId}"
+    public string Said(World w) => $"send {SenateSystem.AndList(new[] { _fleetId }.Concat(_with).Select(x => w.Fleets.TryGetValue(x, out var g) ? g.Name : x).ToList())} to {w.Galaxy?.System(_targetSystemId)?.Name ?? _targetSystemId}"
         + (_then.Count == 0 ? "" : ", then " + string.Join(", then ", _then.Select(s => w.Galaxy?.System(s)?.Name ?? s)))
-        + (FleetSystem.ThenSays(w, _after, Last, f) is { Length: > 0 } next ? ", " + next : "");
+        + (FleetSystem.ThenSays(w, _after, Last, w.Fleets.GetValueOrDefault(_fleetId)) is { Length: > 0 } next ? ", " + next : "");
 
     /// <summary>The last stop of the course: where its order of what comes after is carried out.</summary>
     private string Last => _then.Count > 0 ? _then[^1] : _targetSystemId;
@@ -84,8 +86,12 @@ public sealed class MoveFleetCommand : ICommand
         if (f.Loyalty < _rules.LoyaltyRefuse) return "the crews will not sail: loyalty " + f.Loyalty;   // (docs/MILITARY.md loyalty)
         if (BrokenLeg(w) is { } broken) return $"no lane runs on to {w.Galaxy.System(broken)?.Name ?? broken} from the stop before it";
         if (AfterRefusal(w, f) is { } after) return after;
-        return ctx.PoolsOf(ActorId).Short(new Dictionary<string, int> { [Pool.Treasury] = _rules.MovePoolCost });
+        string? spent = ctx.PoolsOf(ActorId).Short(new Dictionary<string, int> { [Pool.Treasury] = _rules.MovePoolCost });
+        foreach (var id in _with)
+            if (Alone(id).Refusal(ctx) is { } no && no != spent) return $"{(w.Fleets.TryGetValue(id, out var g) ? g.Name : id)} cannot sail with it: {no}";
+        return spent;
     }
+    private MoveFleetCommand Alone(string fleetId) => new(ActorId, fleetId, _targetSystemId, _rules, _then, _after);
 
     /// <summary>A chokepoint whose world is held by a house at war with the mover, with that house's fleet sitting there, cannot be
     /// passed through (GDD §19 chokepoints): the route must go round, or there is no route.</summary>
@@ -97,6 +103,10 @@ public sealed class MoveFleetCommand : ICommand
     {
         var w = ctx.World;
         ctx.PoolsOf(ActorId).Spend(new Dictionary<string, int> { [Pool.Treasury] = _rules.MovePoolCost });
+        Sail(w); foreach (var id in _with) Alone(id).Sail(w);
+    }
+    private void Sail(World w)
+    {
         var f = w.Fleets[_fleetId]; bool under = f.Moving;
         FleetSystem.ClearPlans(f);
         if (under) FleetSystem.Redirect(w, f, _targetSystemId, _rules);   // under way: it finishes the jump it is making and sails on from there (round 2, I-06)

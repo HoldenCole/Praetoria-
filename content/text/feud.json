@@ -24,6 +24,9 @@
       "id": "the_price_asked",
       "title": "The Price of Blood",
       "body": "{asker.name} of {asker.house} has come in person about {asker.his} dead, and will not sit down. {asker.He} does not ask for blood. {asker.He} names a sum, written on a card in {asker.his} own hand, as {asker.his} grandparents would have done it. “Pay it, and there is an end,” {asker.he} says. “Nobody of mine will come for anybody of yours. But you will have paid, and everyone will know what paying means.” The card lies face up between you.",
+      "replies": {
+        "refuse_it": {"by": "asker", "mood": "proud", "says": "{asker.first} takes the card, and turns it over, and writes something else on the back. {asker.He} leaves that one. It has no sum on it. It has a name, and how old they were."}
+      },
       "choices": {
         "pay_it": "Pay the sum on the card, and have an end of it.",
         "refuse_it": "Push the card back. To pay is to say whose doing it was."
@@ -33,6 +36,9 @@
       "id": "the_price_offered",
       "title": "An Offer for the Dead",
       "body": "{asker.name} of {asker.house} has sent a clerk with a strongbox and a letter. The letter is short and properly done. “Nothing I send will bring your dead back,” {asker.first} writes, “and I do not pretend it will. Take this, and let the matter end here, between our houses, for good.” The clerk has opened the box and stands beside it with eyes lowered. The dead one's kin are in the doorway, watching to see whether you take it.",
+      "replies": {
+        "spurn_it": {"by": "asker", "mood": "proud", "says": "“They sent it back shut,” the clerk has to tell {asker.first}. {asker.He} nods. “I would have,” {asker.he} says. “Tell the gate to keep a light on.”"}
+      },
       "choices": {
         "take_it": "Take the money, and let the matter end here.",
         "spurn_it": "Close the box. “This house does not sell its dead.”"
@@ -51,6 +57,10 @@
       "id": "the_dead_unanswered",
       "title": "The Dead Unanswered",
       "body": "{kin.Rel}, {kin.first}, has come to you about the dead again. It has been years. “They walk about as if nothing had happened,” {kin.he} says. “People have begun to say we are a house that can be struck and will not strike back. I hear it at dinners, {self.first}. I heard it from a clerk.” {kin.He} has not sat down. {kin.He} is waiting to hear, again, what is being done.",
+      "replies": {
+        "promise_it": {"by": "kin", "mood": "warm", "says": "{kin.first} sits down, then. {kin.He} seems not to know what to do with {kin.his} hands, now they're not in fists. “When?” {kin.he} says. And after that, “No. I'm sorry. You said it. That'll do.”"},
+        "times_change": {"by": "kin", "mood": "proud", "says": "“Nobody left,” {kin.first} says. “We've made a start on that.” {kin.He} goes out by the hall, where the pictures are."}
+      },
       "choices": {
         "promise_it": "Give {kin.first} your word that the dead will be answered.",
         "times_change": "Tell {kin.first} that houses which answer every death end with nobody left."
