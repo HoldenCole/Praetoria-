@@ -230,6 +230,8 @@ is either grave or the answer to something the player has just done. So:
 - **Only the grave stands in front** after End Year (`YearMoments.CardAt`): a death in the close family, war declared on the
   house, the great seat or the last world lost. A birth, a wedding, coming of age, a battle, a siege, a charge or a suit is a
   notice in the corner (the year's news) and a line in the year in brief.
+- The steward's own spending is told by a small notice in the corner, never by a card. Where the year would end with the treasury short, the
+  question that says so offers to pay the shortfall from the player's own purse.
 - **The year in brief opens only for one who asks for it**: it waits on the date plate, and its own "every year" box (kept in
   the browser as `praetoria.brief.every` = "1") brings it back each year.
 - The answers the game waits on (docs/EVENTS.md, "Answers the game waits on") stand in the year's list with their deadline and

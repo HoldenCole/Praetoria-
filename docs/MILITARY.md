@@ -936,6 +936,11 @@ An admiral with four or more in tactics, leading three hulls or more against a l
 the window says so before the first shot. Left to the admirals a reserve goes in at the second round. Measured in `LineOutTests`: a reserve
 left to the admiral moves an even fight by a few points at most; it is worth what its timing is worth.
 
+### What became of the commander
+
+The result of a battle ends with a line on the other side's commander: got away, wounded, taken or killed, and what is known of them besides
+(`CommandLives.After`, content/fleets/command_lives.json).
+
 ### Allies in the line
 Built 2026-12-24 (the war buyer: "with allied houses' ships in the line"). A house that is in a war for another's sake, by a pact or for its
 gold (`War.ForAlly`), stands in the other's line where their ships lie together, as every house of the Reach already did against a power from

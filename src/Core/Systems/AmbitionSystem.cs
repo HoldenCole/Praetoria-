@@ -309,15 +309,16 @@ public sealed class AmbitionSystem
         if (head?.Alive != true || who?.Alive != true || who.HouseId != head.HouseId || who.Pursuit is not { Request.Length: > 0 } u) return who != null ? $"{Pronoun.He(who)} {Pronoun.Verb(who, "have", "has")} asked for nothing" : "they have asked for nothing";
         if (!grant) return null;
         var house = w.House(head.HouseId)!;
+        string Short(int asks) => $"it takes {asks} influence, and you have {pools?.Influence ?? 0} left this year";
         return u.Request switch
         {
             Command => ChargeSystem.NoCommandSays(w, who) ?? (CaesarSystem.Barred(w, who) ? $"the Senate had {who.Name} lay a command down" : null)   // an exile, or one a court or the Senate barred (docs/LADDER.md)
                 ?? (w.Fleets.TryGetValue(u.RequestArg, out var f) && f.OwnerId == house.Id ? null : "the fleet is gone"),
             Stake => house.Treasury.Credits >= int.Parse(u.RequestArg) ? null : "the treasury does not hold it",
-            Word => (pools?.Influence ?? 0) >= WordInfluence ? (who.CareerRank < (_careers.ById(who.CareerTrack)?.MaxRank ?? 0) ? null : $"{Pronoun.He(who)} {Pronoun.Is(who)} at the top of {Pronoun.His(who)} service") : "no influence",
+            Word => (pools?.Influence ?? 0) >= WordInfluence ? (who.CareerRank < (_careers.ById(who.CareerTrack)?.MaxRank ?? 0) ? null : $"{Pronoun.He(who)} {Pronoun.Is(who)} at the top of {Pronoun.His(who)} service") : Short(WordInfluence),
             Heir => NameHeirRefusal(w, head, who),   // one struck from the line asks, and cannot be granted it (docs/HOUSEHOLD.md)
             Love => CourtshipSystem.BeginRefusal(w, head, who, w.Char(u.RequestArg)),
-            Season => w.MarriageOf(who.Id) is not { } sm || !sm.Has(head.Id) ? "you are not wed to " + Pronoun.Him(who) : (pools?.Influence ?? 0) >= SeasonInfluence ? null : "no influence",
+            Season => w.MarriageOf(who.Id) is not { } sm || !sm.Has(head.Id) ? "you are not wed to " + Pronoun.Him(who) : (pools?.Influence ?? 0) >= SeasonInfluence ? null : Short(SeasonInfluence),
             _ => null
         };
     }

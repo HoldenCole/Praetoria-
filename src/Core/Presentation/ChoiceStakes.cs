@@ -506,6 +506,16 @@ public static class ChoiceStakes
             case DepositCondition dp: return want == dp.Present ? "needs " + Resource.A(dp.ResourceKey) + " deposit on a world of the house" : "";
             case SphereCondition sp: return want ? $"needs standing {Op(sp.Op)} {sp.Value} with {sp.SphereKey.Replace('_', ' ')}" : "";
             case BlocCondition bl: return want == bl.Present ? "needs a seat with " + bl.Bloc.Replace('_', ' ') : "not for one of " + bl.Bloc.Replace('_', ' ');
+            // every answer that may be greyed says why (LockedAnswerTests)
+            case HoldingCondition hc when want && hc.Role == Binding.Self && hc.Op == CompareOp.Gte: return hc.Spec.Length > 0 ? "your house holds no world of that kind" : hc.Value > 1 ? $"needs {Counted.Word(hc.Value)} worlds of your own" : "your house holds no world";
+            case WarLeadCondition wl when want && wl.Value > 0: return $"only the side ahead in the war may ask it, and you are not ahead ({Systems.WarLedger.ScoreRule})";
+            case WarLeadCondition wl when want: return "only the side behind in the war is asked it";
+            case CharFlagCondition { Flag: "office:consul_senior" } when want: return "yours is the junior chair: the consul with the more votes has the senior one";
+            case WorldFlagCondition { Flag: "no_seat", Value: false } when want: return "your house has no seat in the Senate to move it from";
+            case WorldFlagCondition { Flag: "in_faction", Value: true } when want: return "you sit on no bench: join a faction first";
+            case WorldFlagCondition { Flag: "is_client", Value: true } when want: return "your house is under nobody's protection";
+            case WorldFlagCondition { Flag: "great_crisis:player_won", Value: true } when want: return "only for the side that won the war";
+            case WorldFlagCondition { Flag: "great_crisis:player_lost", Value: true } when want: return "only for the side that lost the war";
             case CharFlagCondition cf when cf.Flag == Systems.VoteMarks.BargainBarredChar: return BarredWhy(ctx, cf.Role);
             case CharFlagCondition cf when cf.Flag == Systems.VoteMarks.VoteWantedChar && want == cf.Value: return WantedWhy(ctx, cf.Role);
             case WorldFlagCondition wf when wf.Flag == Systems.VoteMarks.FavoursToCallFlag: return want == wf.Value ? "needs a house that owes yours a favour and can vote against the motion: not the house that moved it, nor one at war with yours" : "";

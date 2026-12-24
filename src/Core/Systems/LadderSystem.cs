@@ -520,7 +520,7 @@ public static partial class LadderSystem
         for (int i = 0; i < houses.Count; i++) for (int j = i + 1; j < houses.Count; j++)
         {
             int heat = Heat(w, houses[i], houses[j]);
-            if (heat >= QuarrelHeat && !last.Contains(houses[i].Id + "|" + houses[j].Id)) pairs.Add((houses[i], houses[j], heat));
+            if (heat >= QuarrelHeat && !last.Contains(houses[i].Id + "|" + houses[j].Id) && !CampaignSystem.StoryWar(w, houses[i].Id, houses[j].Id)) pairs.Add((houses[i], houses[j], heat));
         }
         return (houses, pairs.OrderByDescending(x => x.heat).ThenBy(x => x.a.Id, StringComparer.Ordinal).ThenBy(x => x.b.Id, StringComparer.Ordinal).ToList());
     }

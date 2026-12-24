@@ -69,7 +69,8 @@ public class CampaignTests
             {
                 t.BeginTurn();
                 Assert.Equal("wray", w.Holding("wray_seat")!.OwnerId); Assert.True(w.AtWar("wray", "stroud"), $"year {y}"); Assert.False(w.Sieges.ContainsKey("wray_seat"));
-                Assert.DoesNotContain(t.Briefing, b => b.Fired.Def.Id is "the_envoy_of_peace" or "the_victors_terms" && b.Fired.Binding.All.Values.Any(id => id.StartsWith("stroud", StringComparison.Ordinal)));
+                Assert.DoesNotContain(t.Briefing, b => (b.Fired.Def.Id is "the_envoy_of_peace" or "the_victors_terms") && b.Fired.Binding.All.Values.Any(id => id.StartsWith("stroud", StringComparison.Ordinal)));
+                Assert.DoesNotContain(w.OfficeWork, b => b.Kind == LadderSystem.Case && (b.HouseA is "wray" or "stroud") && (b.HouseB is "wray" or "stroud"));
                 Assert.DoesNotContain(w.Courtships, c => c.SuitorId is "amory_evander" or "stroud_emeric" || c.TargetId is "wray_davin");
                 foreach (var i in t.Briefing.Where(i => !i.Resolved).ToList()) { var open = t.Offer(i).FirstOrDefault(o => o.Available); if (open != null) t.Resolve(i, open.Choice.Id); }
                 t.EndTurn();

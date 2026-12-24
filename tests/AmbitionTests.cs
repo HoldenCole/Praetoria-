@@ -96,7 +96,7 @@ public class AmbitionTests
     {
         var (tc, w, me, mine, ctx) = Start(); var c = Kin(w, mine, me, "clerk", "master_the_senate"); c.CareerTrack = "law"; c.CareerRank = 1;
         Years(tc, w, ctx, 2); w.PoolsFor(me.Id).Influence = 0;
-        Assert.Equal("no influence", new AmbitionCommand(me.Id, AmbitionCommand.Grant, c.Id, tc.Ambitions).Refusal(ctx));
+        Assert.StartsWith("it takes ", new AmbitionCommand(me.Id, AmbitionCommand.Grant, c.Id, tc.Ambitions).Refusal(ctx));
         w.PoolsFor(me.Id).Influence = 3; Assert.True(Do(tc, w, ctx, new AmbitionCommand(me.Id, AmbitionCommand.Grant, c.Id, tc.Ambitions)));
         Assert.Equal(2, c.CareerRank); Assert.Equal(1, w.PoolsFor(me.Id).Influence);
     }
