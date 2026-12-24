@@ -27,3 +27,7 @@ A building's picture is shown small, so it has one bold subject that fills the f
 Two at once (`--part 0 2` and `--part 1 2`) on four cores take about a minute and a half a pair. A finished picture is skipped, so a stopped run can
 be started again. The names are the ones `SceneArt.cs` chooses from: keep them. The subject should sit at about two fifths of the height, since
 a window's header shows only a strip there. No columns in rows, nothing religious, no landmark of Earth.
+
+## The ground battle (docs/GROUND.md)
+- `fields.py RAW [name ...] [--quick]`, then `finish.py`: four battlefields from one camera, the five posts in the same places. It prints where they fall; `GroundWindow.razor` holds those numbers, so change both together. Kept in `img/ground/field-<world>.webp`.
+- `companies.py RAW`, then `companies.py RAW --webp DIR`: line, assault and guns at three strengths, facing up or down the picture, each with a mask (`-m`) that the window fills with the side's colour.

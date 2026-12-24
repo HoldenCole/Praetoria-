@@ -578,6 +578,20 @@ def validate_prologue():
                 for ef in c["effects"]:
                     if ef["type"] not in EFF: errors.append(f"[{at}] unknown effect '{ef['type']}'")
 
+def validate_ground():
+    """content/ground/ground.json: the battles on the ground (docs/GROUND.md)"""
+    if BUNDLE: return
+    p=os.path.join(os.path.dirname(os.path.abspath(__file__)),"content","ground","ground.json")
+    if not os.path.exists(p): return
+    err=errors.append
+    for b in json.loads(re.sub(r"^\s*//.*$","",open(p,encoding="utf-8").read(),flags=re.M))["battles"]:
+        w=f"[ground {b.get('id')}]"
+        if b.get('world') not in ('forge','farm','ice','city'): err(f"{w}: no such kind of world: {b.get('world')}")
+        if len(set(b.get('posts',[])))!=5: err(f"{w}: a battle has five posts, each with its own name")
+        for s in ('attacker','defender'):
+            for k,n in b[s]['companies']:
+                if k not in ('line','assault','guns'): err(f"{w}: {n} is of no kind of company: {k}")
+
 def validate_asks():
     """One small thing a year (content/asks.json): each kind has what it comes to, four ways of asking or more and three of thanks, and only the tokens the game fills."""
     if BUNDLE: return
@@ -598,6 +612,7 @@ def main():
     validate_tutorial(ev,sc)
     validate_prologue()
     validate_asks()
+    validate_ground()
     if not BUNDLE: validate_creation()
     specs,builds=validate_holdings(sp,bd)
     nbiz=validate_businesses(set(specs)|EXIST_SPECS) if not BUNDLE else 0

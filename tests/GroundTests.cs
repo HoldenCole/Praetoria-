@@ -1,0 +1,120 @@
+using Praetoria.Core.Data;
+using Praetoria.Core.Presentation;
+using Praetoria.Core.Rng;
+using Praetoria.Core.State;
+using Xunit;
+using Xunit.Abstractions;
+using GS = Praetoria.Core.Systems.GroundSystem;
+
+namespace Praetoria.Tests;
+
+/// <summary>The battle on the ground (docs/GROUND.md): what the rules do, and that no side and no habit has it won before it begins.</summary>
+public class GroundTests
+{
+    private readonly ITestOutputHelper _out; public GroundTests(ITestOutputHelper o) => _out = o;
+    private static readonly string[] Six = { "line", "assault", "line", "assault", "line", "guns" }, SixD = { "line", "line", "assault", "line", "guns", "assault" };
+    private delegate GroundPlan Player(GroundBattle b, int side, IRng rng);
+    private static readonly Player Captain = (b, s, _) => GS.TheirPlan(b, s), Still = (_, _, _) => GroundPlan.Nothing;
+    private static readonly GroundCatalog Cat = GroundCatalog.LoadFromDirectory(ContentLocator.FindContentDir());
+
+    /// <summary>A fixed habit: everyone who can goes for one post after another, whatever is there.</summary>
+    private static Player Rush(params int[] road) => (b, s, _) =>
+    {
+        int goal = road.Append(road[^1]).First(q => b.Holder[q] != s || q == road[^1]); var orders = new List<GroundOrder>();
+        foreach (var c in b.Companies.Where(c => c.Alive && c.Side == s && c.Kind != GS.Guns))
+        {
+            int to = GS.Beside(c.At, goal) ? goal : GS.Roads[c.At].Where(q => GS.Beside(q, goal)).Append(-1).First(); if (to < 0 || c.At == goal) continue;
+            orders.Add(new(c.Id, GS.Go, to)); if (GS.PlanRefusal(b, s, new GroundPlan(orders)) != null) orders.RemoveAt(orders.Count - 1);
+        }
+        return new GroundPlan(orders);
+    };
+    private static GroundBattle New(int k, bool sky = true, int ta = 4, int td = 4) => GS.Draw("t" + k, (ulong)(k * 7919 + 11), "city", Six, SixD, new GroundSide { Tactics = ta, SkyStrike = sky }, new GroundSide { Tactics = td });
+    private static (double Won, double Rounds) Fight(int n, Func<int, GroundBattle> make, Player a, Player d)
+    {
+        int won = 0, rounds = 0;
+        for (int k = 0; k < n; k++) { var b = make(k); var ra = new SplitMix64Rng((ulong)k + 1); var rd = new SplitMix64Rng((ulong)k + 100001); while (!b.Over) GS.Play(b, a(b, 0, ra), d(b, 1, rd)); if (b.Winner == 0) won++; rounds += b.Rounds.Count; }
+        return (won / (double)n, rounds / (double)n);
+    }
+
+    [Fact]
+    public void TheWrittenBattles_AreOpen_WhicheverSideIsTaken()
+    {
+        Assert.True(Cat.Battles.Count >= 4); var open = new List<(string Id, double Won, int Said, double Rounds)>();
+        foreach (var d in Cat.Battles)
+        {
+            var (won, rounds) = Fight(240, k => { var b = d.Start(0, (ulong)(k * 104729 + 3)); return b; }, Captain, Captain); 
+            _out.WriteLine($"{d.Id}: attacker {won:0.00}, {rounds:0.0} rounds, said {d.Chance}"); open.Add((d.Id, won, d.Chance, rounds));
+            Assert.Equal(5, d.Posts.Count); Assert.Equal(5, d.Posts.Distinct().Count());
+            foreach (var s in new[] { d.Attacker, d.Defender }) { Assert.All(s.Companies, c => Assert.Contains(c.Kind, new[] { "line", "assault", "guns" })); Assert.Contains(s.Sex, new[] { "male", "female" }); }
+            Assert.Equal(d.Attacker.Companies.Count + d.Defender.Companies.Count, d.Attacker.Companies.Concat(d.Defender.Companies).Select(c => c.Name).Distinct().Count());
+        }
+        Assert.All(open, x => { Assert.InRange(x.Won, 0.3, 0.7); Assert.InRange(x.Said / 100.0, x.Won - 0.1, x.Won + 0.1); Assert.InRange(x.Rounds, 4, 7); });
+    }
+
+    [Fact]
+    public void TheSkyHelps_SkillHelps_AndNoHabitWins()
+    {
+        double Say(string what, (double Won, double Rounds) x) { _out.WriteLine($"{what}: attacker {x.Won:0.00}, {x.Rounds:0.0} rounds"); return x.Won; }
+        double plain = Say("no sky", Fight(120, k => New(k, false), Captain, Captain)), sky = Say("the sky", Fight(120, k => New(k), Captain, Captain));
+        Assert.InRange(plain, 0.35, 0.65); Assert.InRange(sky, plain + 0.05, 0.88);
+        Assert.True(Say("skill 8 on 2", Fight(80, k => New(k, false, 8, 2), Captain, Captain)) > 0.7); Assert.True(Say("skill 2 on 8", Fight(80, k => New(k, false, 2, 8), Captain, Captain)) < 0.35);
+        Assert.True(Say("rush the left", Fight(80, k => New(k), Rush(1, 3, 4, 2), Captain)) < 0.35); Assert.True(Say("rush the middle", Fight(80, k => New(k), Rush(1, 2, 3, 4), Captain)) < 0.35);
+        Assert.True(Say("the defender only holds", Fight(80, k => New(k, false), Captain, Still)) > 0.8); Assert.True(Say("the defender rushes the field", Fight(80, k => New(k, false), Captain, Rush(1, 2, 0))) > 0.7);
+    }
+
+    [Fact]
+    public void TheSameOrders_GiveTheSameBattle_AndTheirPlanMayBeAskedTwice()
+    {
+        string Run() { var b = New(5); while (!b.Over) { var t = GS.TheirPlan(b, 1); Assert.Equal(t.Orders, GS.TheirPlan(b, 1).Orders); GS.SignsOf(b, 0); GS.Play(b, GS.TheirPlan(b, 0), t); } return string.Join(";", b.Rounds.SelectMany(r => r.Acts).Select(a => $"{a.What}{a.Side}{a.Post}{a.CostA}/{a.CostD}")) + b.Winner; }
+        Assert.Equal(Run(), Run());
+    }
+
+    [Fact]
+    public void OrdersThatCannotBeGiven_AreRefused()
+    {
+        var b = New(1); string? No(params GroundOrder[] o) => GS.PlanRefusal(b, 0, new GroundPlan(o.ToList()));
+        Assert.Null(No(new GroundOrder("a0", GS.Go, 1))); Assert.NotNull(No(new GroundOrder("a0", GS.Go, 3))); Assert.NotNull(No(new GroundOrder("d0", GS.Go, 0))); Assert.NotNull(No(new GroundOrder("a0", GS.Strike, 1))); Assert.Null(No(new GroundOrder("a5", GS.Strike, 1)));
+        Assert.NotNull(No(new("a0", GS.Go, 1), new("a1", GS.Go, 1), new("a2", GS.Go, 2), new("a3", GS.Go, 2))); Assert.NotNull(No(new("a0", GS.Go, 1), new("a0", GS.Go, 2)));
+        Assert.NotNull(GS.PlanRefusal(b, 0, new GroundPlan(new List<GroundOrder>(), 3))); Assert.NotNull(GS.PlanRefusal(b, 1, new GroundPlan(new List<GroundOrder>(), -1, 0)));
+    }
+
+    [Fact]
+    public void TwoWhoMeetOnARoad_FightThere_AndOneGoesHome()
+    {
+        var b = New(3, false); GS.Play(b, new GroundPlan(new() { new("a0", GS.Go, 1), new("a1", GS.Go, 1), new("a2", GS.Go, 1) }), new GroundPlan(new() { new("d0", GS.Go, 0) }));
+        var meet = Assert.Single(b.Rounds[0].Acts, a => a.What == "meet"); Assert.Equal(0, meet.Side); Assert.Equal(0, b.Holder[1]); Assert.Equal(1, b.Companies.First(c => c.Id == "a0").At);
+    }
+
+    [Fact]
+    public void ACompanyWithNoRoadLeft_LaysDownItsArms_AndTheGroundWearsTheWill()
+    {
+        var b = New(4, false); foreach (var c in b.Companies.Where(c => c.Side == 1 && c.Id != "d0")) c.Men = 0;
+        b.Holder = new[] { 0, 1, 0, 0, 0 }; b.Companies.First(c => c.Id == "a3").At = 3; b.Companies.First(c => c.Id == "a4").At = 2;
+        GS.Play(b, new GroundPlan(new() { new("a0", GS.Go, 1), new("a1", GS.Go, 1), new("a2", GS.Go, 1) }), GroundPlan.Nothing);
+        Assert.Contains(b.Rounds[0].Acts, a => a.What == "lost" && a.Side == 1); Assert.Equal(0, b.Winner); Assert.Equal("none", b.Ended); Assert.Equal(18, b.Rounds[0].WillForGround[1]);
+    }
+
+    [Fact]
+    public void TheChanceShown_IsTheChanceThereIs()
+    {
+        var plan = new GroundPlan(new() { new("a0", GS.Go, 1) }); int odds = GS.OddsAt(New(1, false), 0, plan, 1)!.Value, two = GS.OddsAt(New(1, false), 0, new GroundPlan(new() { new("a0", GS.Go, 1), new("a1", GS.Go, 1) }), 1)!.Value;
+        int won = Enumerable.Range(0, 400).Count(k => { var b = New(k, false); GS.Play(b, new GroundPlan(new() { new("a0", GS.Go, 1), new("a1", GS.Go, 1) }), GroundPlan.Nothing); return b.Holder[1] == 0; });
+        _out.WriteLine($"one {odds}, two {two}, won {won / 4.0}"); Assert.True(two > odds); Assert.InRange(won / 4.0, two - 8, two + 8);
+    }
+
+    [Fact]
+    public void EveryRound_IsToldInPlainWords_FromBothSides()
+    {
+        foreach (var d in Cat.Battles) foreach (int me in new[] { 0, 1 }) for (int k = 0; k < 12; k++)
+        {
+            var b = d.Start(me, (ulong)(k * 31 + 5)); int[] before = { 100, 100 };
+            while (!b.Over)
+            {
+                var r = GS.Play(b, GS.TheirPlan(b, 0), GS.TheirPlan(b, 1)); var lines = r.Acts.Select(a => GroundProse.Line(b, a, d.Posts, r.Acts)).Append(GroundProse.Will(b, r, before)).Where(l => l.Length > 0).ToList(); before = r.Will;
+                Assert.All(lines, l => { Assert.True(char.IsUpper(l[0]), l); Assert.EndsWith(".", l); Assert.DoesNotContain("  ", l); Assert.DoesNotContain("—", l); Assert.DoesNotContain(" the The ", l); });
+                if (k == 0 && me == 0 && d == Cat.Battles[0]) foreach (var l in lines) _out.WriteLine(l);
+            }
+            var end = GroundProse.Ending(b, d.Posts); Assert.EndsWith(".", end); if (k < 2) _out.WriteLine(end);
+        }
+    }
+}

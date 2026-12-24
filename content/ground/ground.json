@@ -1,0 +1,63 @@
+{
+  // Battles on the ground, fought by themselves from the title page (docs/GROUND.md). "world" is the kind of world and its picture
+  // (img/ground/field-<world>.webp); posts run: the landing field, near left, near right, far left, far right. A company is [kind, name].
+  // "chance" is the attacker's, in a hundred, as measured between two good captains (tests/GroundTests.cs keeps it true).
+  "battles": [
+    {
+      "id": "anvils_rest",
+      "world": "forge",
+      "name": "The Yard at Anvil's Rest",
+      "when": "The war the courts fought instead",
+      "line": "House Voss lost its forge world to a debt and a verdict. Its captains always said that they would have held it.",
+      "opening": "The praetors have ruled and the bailiffs have been turned back at the gate. House Harrow lands at first shift to take what it has bought. The furnaces are still lit: nobody would agree to put them out.",
+      "posts": ["The ore field", "The rolling mill", "The slag bridge", "The crane hall", "The foundry gate"],
+      "sky": 0, "chance": 57,
+      "attacker": { "house": "House Harrow", "colour": "#8f4bb0", "captain": "Corin Dace", "sex": "male", "age": 47, "tactics": 4, "blood": "northern",
+        "companies": [["line", "The Harrow Foot"], ["line", "The Second Harrow"], ["assault", "Dace's Own"], ["assault", "The Bailiffs"], ["line", "The Cope Street Company"], ["guns", "The Long Battery"]] },
+      "defender": { "house": "House Voss", "colour": "#d9962a", "captain": "Marta Quill", "sex": "female", "age": 52, "tactics": 4, "blood": "northern",
+        "companies": [["line", "The Mill Hands"], ["line", "The Greywater Foot"], ["line", "The Slag Guard"], ["guns", "The Yard Battery"], ["assault", "The Night Shift"], ["line", "The Old Household"], ["line", "The Pay Office"]] }
+    },
+    {
+      "id": "terraces",
+      "world": "farm",
+      "name": "The Granaries at Low Terrace",
+      "when": "About four hundred years ago, the year the Crown came back",
+      "line": "The fleets broke each other in the belts. Below, two armies that nobody could now supply met over the last full granary.",
+      "opening": "Both fleets are burning, and no ship is coming for anyone. Whoever holds the granaries eats this winter. The Crown's companies march up from the field at noon, in step, because nobody has told them that the war is over.",
+      "posts": ["The mowing field", "The dues barns", "The three silos", "The upper farm", "The orchard wall"],
+      "sky": -1, "chance": 48,
+      "attacker": { "house": "The Crown", "colour": "#b23a35", "captain": "Irene Tzanis", "sex": "female", "age": 44, "tactics": 5, "blood": "levantine",
+        "companies": [["line", "The Ninth of the Line"], ["line", "The Eleventh of the Line"], ["assault", "The Autokrator's Hundred"], ["line", "The Garrison Foot"], ["assault", "The Red Sleeves"], ["guns", "The Court Battery"]] },
+      "defender": { "house": "The Senate's houses", "colour": "#3f86c4", "captain": "Osric Vale", "sex": "male", "age": 58, "tactics": 4, "blood": "northern",
+        "companies": [["line", "The Terrace Men"], ["line", "The Reapers"], ["guns", "The Silo Guns"], ["assault", "The Marchers"], ["line", "The House Levies"], ["line", "The Orchard Company"], ["line", "The Threshers"]] }
+    },
+    {
+      "id": "cold_dock",
+      "world": "ice",
+      "name": "The Cold Dock",
+      "when": "About a thousand years ago, when the ships' people quarrelled",
+      "line": "The Keel's people were first. The Tally's people had the count of the stores, and had begun to charge for them.",
+      "opening": "The dock is the only warm place on the moon, and there is not room in it for both. The Tally's people come across the ice in their landing boats with six days of air. The Keel's people have shut the inner doors.",
+      "posts": ["The boat ice", "The air house", "The ore domes", "The sleeping hall", "The heat plant"],
+      "sky": 0, "chance": 49,
+      "attacker": { "house": "The Tally's people", "colour": "#2f9a86", "captain": "Sabina Roe", "sex": "female", "age": 39, "tactics": 5, "blood": "levantine",
+        "companies": [["line", "The Purser's Company"], ["assault", "The Lamp Crew"], ["line", "The Second Watch"], ["assault", "The Cutters"], ["guns", "The Boat Guns"], ["line", "The Weighers"]] },
+      "defender": { "house": "The Keel's people", "colour": "#d0673a", "captain": "Amadi Kester", "sex": "male", "age": 61, "tactics": 5, "blood": "african",
+        "companies": [["line", "The First Watch"], ["line", "The Door Wardens"], ["guns", "The Dock Guns"], ["line", "The Keel Yard"], ["assault", "The Stokers"], ["line", "The Elders' Company"], ["line", "The Air Crew"]] }
+    },
+    {
+      "id": "generals_road",
+      "world": "city",
+      "name": "The Road to the Senate",
+      "when": "The year the general came home",
+      "line": "The Senate voted the throne rather than fight. This is the morning on which it came within one vote of fighting.",
+      "opening": "The general's transports are down on the parade field, and the crowd that came to cheer has gone indoors. Between them and the Senate stand seven companies who swore to it and have not been paid since spring. The fleet has sent word that it will not fire on the city.",
+      "posts": ["The parade field", "The fountain square", "The founder's statue", "The dome market", "The clock tower"],
+      "sky": -1, "chance": 55,
+      "attacker": { "house": "House Aurelian", "colour": "#d9962a", "captain": "Livia Sarn", "sex": "female", "age": 41, "tactics": 6, "blood": "levantine",
+        "companies": [["assault", "The Homecoming"], ["line", "The Third Marches"], ["line", "The Belt Veterans"], ["assault", "The General's Guard"], ["guns", "The Triumph Battery"], ["line", "The Paid Company"]] },
+      "defender": { "house": "The Senate", "colour": "#7a5cc0", "captain": "Decimus Orr", "sex": "male", "age": 55, "tactics": 6, "blood": "african",
+        "companies": [["line", "The Rostrum Guard"], ["line", "The City Watch"], ["line", "The Quaestor's Foot"], ["guns", "The Tower Guns"], ["line", "The Sworn Clerks"], ["assault", "The Senators' Sons"], ["line", "The Bridge Wardens"]] }
+    }
+  ]
+}
