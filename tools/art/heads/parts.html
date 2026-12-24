@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>People in parts</title>
+<meta name="claude:search" content="A working trial of a character creator for a science fiction dynasty game. A person picks a face, age, skin, hair, hair colour, eyes, beard, clothes, house colours and rank, and one large painted portrait is put together from those parts. Dark, with teal edges and portrait buttons. Like the face page of a role-playing or grand strategy game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Grenze;src:url(grenze-latin-600-normal.woff2)}
+@font-face{font-family:Alegreya Sans;font-weight:500;src:url(alegreya-sans-latin-500-normal.woff2)}
+@font-face{font-family:Alegreya Sans;font-weight:700;src:url(alegreya-sans-latin-700-normal.woff2)}
+:root{color-scheme:dark;--bg:#170b14;--deep:#0f070d;--plate:#2a1522;--band:#432330;--ink:#f3e8dc;--soft:#c9b6ae;--teal:#59b79f;--fire:#e8673a;--house:#7a2f16}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 'Alegreya Sans',Candara,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:20px 16px 40px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+h1{font:600 40px/1.05 Grenze,Georgia,serif;margin:0 0 4px}h2{font:600 22px/1.1 Grenze,Georgia,serif;margin:0}
+p{margin:0 0 12px;color:var(--soft);max-width:62ch}
+.left{position:sticky;top:16px}
+.frame{border:2px solid var(--teal);background:var(--house);clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 18px,100% calc(100% - 18px),calc(100% - 18px) 100%,18px 100%,0 calc(100% - 18px),0 18px)}
+#big{display:block;width:100%;aspect-ratio:1}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;color:var(--ink);cursor:pointer;border:1px solid #000;background:var(--plate);padding:0 14px;min-height:44px}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.go{background:var(--fire);color:#1d0b05;font-weight:700}
+section{margin-bottom:16px}
+section header{display:flex;justify-content:space-between;gap:12px;align-items:baseline;background:var(--band);padding:8px 14px;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+header span{color:var(--soft);padding-right:12px}
+.pics,.dots{display:flex;align-items:flex-start;flex-wrap:wrap;gap:8px;padding:10px 0 0}
+.pics button{padding:0;width:92px;background:var(--deep);border:2px solid #4a3040}
+.pics canvas{display:block;width:100%;aspect-ratio:1}
+.pics span{display:block;font-size:14px;line-height:1.15;padding:5px 3px 6px}
+.dots button{width:46px;height:46px;padding:0;border:2px solid #000;box-shadow:inset 0 6px 10px #fff2,inset 0 -8px 10px #0004}
+.pics [aria-pressed=true]{border-color:var(--teal);background:#1d4a42}
+.dots [aria-pressed=true]{outline:3px solid var(--teal);outline-offset:2px}
+.words button[aria-pressed=true]{background:#1d6a5a}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+.kin{max-width:1240px;margin:auto;padding:0 16px 48px}
+.kin div{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-top:10px}
+.kin canvas{width:100%;aspect-ratio:1;display:block;border:2px solid var(--teal)}
+#wait{padding:40% 10%;text-align:center}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}main{gap:10px}.left{display:contents}.left p{margin:0}.frame{position:sticky;top:6px;z-index:2;width:min(100%,38vh);justify-self:center}.row{margin-top:0}.two{grid-template-columns:minmax(0,1fr)}.kin div{grid-template-columns:repeat(4,minmax(0,1fr))}h1{font-size:32px}.pics button{width:calc(25% - 6px)}}
+</style></head><body>
+<main><div class="left"><h1>People in parts</h1><p id="say">Pick any part and the portrait is put together as you watch.</p>
+<div class="frame"><canvas id="big" width="760" height="760" hidden></canvas><div id="wait">Fetching the parts</div></div>
+<div class="row"><button class="go" id="dice">Let the dice choose</button><button id="hair-dice">New hair only</button><button id="back">Undo</button></div></div>
+<div id="opts"></div></main>
+<div class="kin"><h2>The same parts, across one house</h2><p>Eight people in the colours you chose. Nobody here was drawn as a whole person.</p><div id="kin"></div></div>
+<script>
+{
+const $=i=>document.getElementById(i),pick=a=>a[Math.random()*a.length|0];
+const FACES={f1:'female',f2:'female',m1:'male',m2:'male'};
+const HAIR={female:{elvs_hazel_hair:'Long, swept',elvs_50s_updo:'Pinned up',toigo_curled_under_bob:'Straight',elvs_lady_hippy_hair:'Over one eye',braid01:'Swept bob',curls:'Short curls','':'Shaved'},
+ male:{culturalibre_hair_05:'Loose waves',short04:'Short',short01:'Cropped',short02:'Slicked back',elvs_grump_hair:'Side sweep',curls:'Tight curls','':'Shaved'}};
+const BEARD={'':'None',stubble:'Stubble',short:'Short',full:'Full'},DRESS={coat:'Coat',mantle:'Mantle',cloak:'Cloak'},AGE={young:'Twenties',middle:'Fifties',old:'Seventies'};
+const SKIN=[1.25,1.1,1,.68,.40,.22],EYES={brown:'#5a3216',hazel:'#8a6a2c',green:'#4f7f45',blue:'#3f78a8',grey:'#8d9a9c'};
+let K,D,L,st={face:'f1',band:'young',skin:2,hair:{female:'elvs_hazel_hair',male:'short04'},hue:'chestnut',eyes:'green',brow:1,beard:'short',dress:'coat',cloth:'teal',trim:'bronze',rank:2},past=[];
+const lin=new Float32Array(256),cache={};
+const srgb=c=>'rgb('+c.map(v=>Math.round(255*Math.min(1,(v*1.5))**(1/2.2)))+')';
+async function img(n){const t=atob(D.pics[n]),u=Uint8Array.from(t,c=>c.charCodeAt(0));return createImageBitmap(new Blob([u],{type:n.endsWith('png')?'image/png':'image/webp'}),{premultiplyAlpha:'none',colorSpaceConversion:'none'})}
+function px(b,w,h){const c=new OffscreenCanvas(w,h),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(b,0,0,w,h);return x.getImageData(0,0,w,h).data}
+async function part(n,S){const k=n+S;if(k in cache)return cache[k];return cache[k]=(async()=>{const at=D.at[n];if(!at)return null;const b=await(cache['b'+n]??=img(n+'.webp')),f=S/D.size;
+ if(n.startsWith('shade'))return{x:0,y:0,w:S,h:S,d:px(b,S,S)};
+ const x=Math.floor(at[0]*f),y=Math.floor(at[1]*f),w=Math.max(1,Math.ceil((at[0]+b.width)*f)-x),h=Math.max(1,Math.ceil((at[1]+b.height)*f)-y);
+ if(f===1)return{x,y,w,h,d:px(b,w,h)};
+ const c=new OffscreenCanvas(w,h),g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(b,at[0]*f-x,at[1]*f-y,b.width*f,b.height*f);return{x,y,w,h,d:g.getImageData(0,0,w,h).data}})()}
+async function draw(cv,s,S){
+ const sex=FACES[s.face],hair=s.hair[sex],id=(cv.job=(cv.job||0)+1),names=[['face_'+s.face+'_'+s.band,0],[`eyes_${s.face}_${s.band}_${s.eyes}`,4],[`brow_${s.face}_${s.band}_${s.brow}`,1],[`dress_${sex}_${s.dress}`,2]];
+ if(s.rank&&s.dress==='coat')names.push([`rank_${sex}_${s.rank}`,2]);if(sex==='male'&&s.beard)names.push(['beard_'+s.beard,3]);if(hair)names.push([`shade_${sex}_${hair}`,5],[`hair_${sex}_${hair}`,3]);
+ const P=await Promise.all(names.map(n=>part(n[0],S)));if(cv.job!==id)return;
+ const Y=new Float32Array(S*S*3),A=new Float32Array(S*S),H=D.hues[s.hue],HB=H.map((v,i)=>Math.min(v*.55,.1)*[1.1,.86,.7][i]),C=D.house[s.cloth],T=D.trim[s.trim],W=D.warm,k=SKIN[s.skin],sk=[k**.8,k,k**1.12];
+ P.forEach((p,i)=>{if(!p)return;const m=names[i][1],d=p.d;
+  for(let y=Math.max(0,-p.y);y<p.h&&y+p.y<S;y++)for(let x=Math.max(0,-p.x);x<p.w&&x+p.x<S;x++){const j=(y*p.w+x)*4,q=(y+p.y)*S+x+p.x,o=q*3;
+   if(m===5){const v=d[j]/255;Y[o]*=v;Y[o+1]*=v;Y[o+2]*=v;continue}
+   let a=d[j+3]/255;if(!a)continue;const r=lin[d[j]],g=lin[d[j+1]],b=lin[d[j+2]];let R,G,B;
+   if(m===0){R=r*sk[0];G=g*sk[1];B=b*sk[2]}else if(m===4){R=r;G=g;B=b}
+   else if(m===2){const u=Math.max(r-b,0)*2,t=Math.max(g-b,0)*2;R=(u*C[0]+t*T[0]+b)*W[0];G=(u*C[1]+t*T[1]+b)*W[1];B=(u*C[2]+t*T[2]+b)*W[2]}
+   else{const c=m===1?HB:H,u=Math.max(r-g,0)*2,z=g*.62;if(m===1)a=Math.min(1,a*1.3);R=(u*c[0]+z)*W[0];G=(u*c[1]+z)*W[1];B=(u*c[2]+z)*W[2]}
+   const e=1-a;Y[o]=Y[o]*e+R*a;Y[o+1]=Y[o+1]*e+G*a;Y[o+2]=Y[o+2]*e+B*a;A[q]=A[q]*e+a}});
+ // the wall in the house's colour, then the tone of the whole picture
+ const out=new ImageData(S,S),O=out.data,wall=C.map(v=>255*Math.min(1,v*.62+.012)**(1/2.2)),tr=T.map(v=>255*Math.min(1,v*.7)**(1/2.2)),ev=2**.25,t=[0,0,0],n=33;
+ for(let y=0;y<S;y++)for(let x=0;x<S;x++){const q=y*S+x,o=q*3,j=q*4,a=A[q],u=x/S,v=y/S,fade=1.22-.92*Math.hypot(u-.26,v-.30)+.05*Math.sin(y*760/S*.9+Math.sin(x/S*9)*2)*Math.sin(x/S*5+y/S*31);let bg=wall;const bar=v>.982;if(bar)bg=tr;
+  if(a>.003){for(let c=0;c<3;c++)t[c]=Math.min(1,Math.max(0,(Math.log2(Y[o+c]/a*ev+2**-11)+11)/15))*(n-1);
+   const i0=Math.min(n-2,t[0]|0),i1=Math.min(n-2,t[1]|0),i2=Math.min(n-2,t[2]|0),f0=t[0]-i0,f1=t[1]-i1,f2=t[2]-i2;
+   for(let c=0;c<3;c++){let s=0;for(let z=0;z<8;z++){const b0=z&1,b1=z>>1&1,b2=z>>2;s+=(b0?f0:1-f0)*(b1?f1:1-f1)*(b2?f2:1-f2)*L[(((i2+b2)*n+i1+b1)*n+i0+b0)*4+c]}
+    let e=Math.min(1,Math.max(0,(s/255-.02)*1.12))**.86*[1,.985,.95][c]+[.012,.014,.02][c];O[j+c]=255*e*a+bg[c]*(bar?1:fade)*(1-a)}}
+  else for(let c=0;c<3;c++)O[j+c]=bg[c]*(bar?1:fade);O[j+3]=255}
+ cv.width=cv.height=S;cv.getContext('2d').putImageData(out,0,0)}
+const sex=()=>FACES[st.face],set=(k,v)=>{past.push(JSON.stringify(st));if(past.length>60)past.shift();if(k==='hair')st.hair[sex()]=v;else st[k]=v;show()};
+const G=[['Face','face',()=>Object.fromEntries(Object.keys(FACES).map((f,i)=>[f,['Woman 1','Woman 2','Man 1','Man 2'][i]])),1],['Age','band',()=>AGE,1],['Hair','hair',()=>HAIR[sex()],1],['Beard','beard',()=>BEARD,1],['Brows','brow',()=>({1:sex()==='male'?'Straight':'Fine',2:sex()==='male'?'Heavy':'Strong'}),1],['Clothes','dress',()=>DRESS,1]];
+function group(t,now,body,cls='pics'){return `<section><header><h2>${t}</h2><span>${now}</span></header><div class="${cls}">${body}</div></section>`}
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+function show(){const s=sex(),foc=document.activeElement?.dataset?.k?[document.activeElement.dataset.k,document.activeElement.dataset.v]:null;let h='';
+ const dots=(t,k,o)=>group(t,cap(String(o.find(x=>String(x[0])===String(st[k]))?.[2]||'')),o.map(x=>`<button data-k="${k}" data-v="${x[0]}" aria-label="${x[2]}" title="${x[2]}" aria-pressed="${String(x[0])===String(st[k])}" style="background:${x[1]}"></button>`).join(''),'dots');
+ const pics=g=>{const o=g[2](),cur=g[1]==='hair'?st.hair[s]:st[g[1]];return group(g[0],o[cur]||'',Object.entries(o).map(([v,n])=>`<button data-k="${g[1]}" data-v="${v}" aria-pressed="${String(cur)===v}"><canvas width="150" height="150"></canvas><span>${n}</span></button>`).join(''))};
+ h+=pics(G[0])+pics(G[2])+`<div class="two">${dots('Hair colour','hue',Object.entries(D.hues).map(([k,c])=>[k,srgb(c),cap(k)]))}${dots('Skin','skin',SKIN.map((v,i)=>[i,srgb(s==='male'&&st.face==='m2'?[.16*v,.075*v,.04*v]:[.55*v,.33*v**1.2,.22*v**1.3]),['Palest','Pale','As drawn','Tan','Brown','Deep'][i]]))}${dots('Eyes','eyes',Object.entries(EYES).map(([k,c])=>[k,c,cap(k)]))}${pics(G[4])}</div>`;
+ if(s==='male')h+=pics(G[3]);h+=pics(G[1])+pics(G[5])+`<div class="two">${dots('House colour','cloth',Object.entries(D.house).map(([k,c])=>[k,srgb(c),cap(k)]))}${dots('Trim','trim',Object.entries(D.trim).map(([k,c])=>[k,srgb(c),cap(k)]))}</div>`;
+ h+=group('Rank, shown on the coat’s collar',['No studs','One stud','Two studs','Three studs'][st.rank],[0,1,2,3].map(i=>`<button data-k="rank" data-v="${i}" aria-pressed="${st.rank===i}">${['None','One','Two','Three'][i]}</button>`).join(''),'row words');
+ $('opts').innerHTML=h;document.documentElement.style.setProperty('--house',srgb(D.house[st.cloth].map(v=>v*.5)));$('back').disabled=!past.length;
+ if(foc)document.querySelector(`[data-k="${foc[0]}"][data-v="${foc[1]}"]`)?.focus();
+ draw($('big'),st,760);document.querySelectorAll('.pics button').forEach(b=>{const k=b.dataset.k,v=b.dataset.v,o=structuredClone(st);if(k==='hair')o.hair[s]=v;else o[k]=k==='brow'?+v:v;draw(b.querySelector('canvas'),o,150)});kin()}
+let folk;function kin(){if(!folk){folk=[];for(let i=0;i<8;i++)folk.push(any(Object.keys(FACES)[i%4],i))}const e=$('kin');if(!e.children.length)e.innerHTML='<canvas></canvas>'.repeat(8);folk.forEach((f,i)=>draw(e.children[i],{...f,cloth:st.cloth,trim:st.trim},190))}
+function any(face,i){const s=FACES[face],band=i==null?pick(['young','young','middle','old']):['young','middle','middle','young','old','young','young','old'][i],q=pick(face==='m2'?['black','black','dark']:face==='f2'?['black','dark','brown']:Object.keys(D.hues).slice(0,7));
+ return{face,band,skin:pick([1,2,2,3]),hair:{...st.hair,[s]:pick(Object.keys(HAIR[s]).filter(h=>h||s==='male'))},hue:band==='old'?pick(['white','steel']):band==='middle'&&Math.random()<.4?'steel':q,eyes:pick(Object.keys(EYES)),brow:pick([1,2]),beard:pick(Object.keys(BEARD)),dress:pick(Object.keys(DRESS)),cloth:st.cloth,trim:st.trim,rank:pick([0,1,2,3])}}
+$('opts').onclick=e=>{const b=e.target.closest('button');if(b)set(b.dataset.k,/^(brow|rank|skin)$/.test(b.dataset.k)?+b.dataset.v:b.dataset.v)};
+$('dice').onclick=()=>{past.push(JSON.stringify(st));st=any(pick(Object.keys(FACES)));st.cloth=pick(Object.keys(D.house));st.trim=pick(Object.keys(D.trim));folk=null;show()};
+$('hair-dice').onclick=()=>{const o=Object.keys(HAIR[sex()]).filter(h=>h!==st.hair[sex()]);past.push(JSON.stringify(st));st.hair[sex()]=pick(o);st.hue=pick(Object.keys(D.hues));show()};
+$('back').onclick=()=>{if(past.length){st=JSON.parse(past.pop());show()}};
+window.claude?.hot?.snapshot?.(()=>({st}));
+async function start(d){if(d?.st)st=d.st;try{D=await(await fetch('parts.json')).json();for(let i=0;i<256;i++)lin[i]=(i/255)**2.4*D.hi;const t=await img('tone.png');L=px(t,t.width,t.height);show();$('big').hidden=false;$('wait').remove()}catch(e){$('wait').textContent='The parts did not load. Refresh the page to try again.';console.error(e)}}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script></body></html>
