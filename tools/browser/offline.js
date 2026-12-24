@@ -240,7 +240,7 @@ const scale = +(process.env.PRAETORIA_SCALE || 1);
   await unselect(); await page.keyboard.press('Control+a'); await settle();
   const shellSel = await selected(); if (shellSel > 0) await shot('offline-ctrl-a-game.png');
   check(shellSel === 0, `Ctrl+A in the game selects nothing (${shellSel} characters)`);
-  const face = await page.$('.topbar img');
+  const face = await page.$('.topbar .portrait canvas');
   if (face) {
     await clearFeel(); const b = await face.boundingBox();
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2 + 90, b.y + b.height / 2 + 90, { steps: 10 }); await page.mouse.up(); await page.waitForTimeout(300);
