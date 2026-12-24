@@ -81,6 +81,25 @@ public static class BattleProse
         return string.Join(" ", said);
     }
 
+    /// <summary>What the wings did in a round, a sentence each for those that had orders: "On the left you drew back as they came on, and had the
+    /// better of it: 2 of theirs were lost there."</summary>
+    public static List<string> WingsSay(BattleRound r, bool viewerAttacks)
+    {
+        var said = new List<string>();
+        for (int l = 0; l < r.WingWon.Count; l++)
+        {
+            string mine = r.OrderOf(viewerAttacks, l), theirs = r.OrderOf(!viewerAttacks, l); bool Idle(string o) => o is Lanes.Keep or Lanes.Shaken or Lanes.Gone; if (Idle(mine) && Idle(theirs)) continue;
+            int won = viewerAttacks ? r.WingWon[l] : -r.WingWon[l]; var lostUs = viewerAttacks ? r.AttackerWingLost : r.DefenderWingLost; var lostThem = viewerAttacks ? r.DefenderWingLost : r.AttackerWingLost;
+            static string Did(string o) => o switch { Lanes.On => "came on", Lanes.Back => "drew back", Lanes.Across => "cut across", Lanes.Shaken => "were shaken still", _ => "kept station" };
+            string where = l == Lanes.Centre ? "In the centre" : "On the " + Lanes.Name(l), what = theirs == Lanes.Gone ? $"you {Did(mine)}, with none of theirs left to stop it" : mine == Lanes.Gone ? $"they {Did(theirs)}, with none of yours left to stop it" : mine == theirs ? $"both sides {Did(mine)}" : $"you {Did(mine)} as they {Did(theirs)}";
+            int u = l < lostUs.Count ? lostUs[l] : 0, t = l < lostThem.Count ? lostThem[l] : 0;
+            string cost = u + t == 0 ? "" : (won > 0 && u > t || won < 0 && t > u ? ", though " : ": ") + (t == 0 ? $"you lost {Counted.Hulls(u)} there" : u == 0 ? $"they lost {Counted.Hulls(t)} there" : $"{Counted.Hulls(t)} of theirs and {u} of yours were lost there");
+            bool empty = mine == Lanes.Gone || theirs == Lanes.Gone;
+            said.Add($"{where} {what}{(empty ? "" : won > 0 ? ", and yours had the better of it" : won < 0 ? ", and theirs had the better of it" : ", and neither gave way")}{cost}.");
+        }
+        return said;
+    }
+
     /// <summary>The pool the round's first sentence is drawn from: the cards and the edge, where the round went as the edge would have it;
     /// "edge_lost" where the viewer had the edge and the other side had the better of the round, "edge_beaten" the other way about (round 2,
     /// G-04: the sentence said their press broke on the line, and the line lost two hulls to none). With neither edge, the cards' line,

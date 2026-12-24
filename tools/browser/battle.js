@@ -151,7 +151,7 @@ const ONCE = ['line', 'skirmish', 'boarding', 'torpedoes'];
       field: q('[data-field]') ? { h: Math.round(q('[data-field]').getBoundingClientRect().height), hulls: [...v.querySelectorAll('[data-hull]')].map(e => ({ row: e.closest('[data-row]')?.dataset.row, state: e.dataset.state, drawn: !!e.querySelector('image.hi') })) } : null,
       tally: q('[data-tally]') ? q('[data-tally]').closest('h3').textContent.replace(/\s+/g, ' ').trim() : '',
       note: [...v.querySelectorAll('.bt-note')].map(e => e.textContent).join(' '),
-      result: q('[data-result]') ? { r: q('[data-result]').dataset.result, text: q('[data-result]').innerText.replace(/\s+/g, ' '), log: v.querySelectorAll('.bt-log li').length } : null,
+      result: q('[data-result]') ? { r: q('[data-result]').dataset.result, text: q('[data-result]').innerText.replace(/\s+/g, ' '), log: v.querySelectorAll('.bt-log > li').length } : null,
       leave: !!q('[data-battle-leave]'),
     };
   });
@@ -172,6 +172,15 @@ const ONCE = ['line', 'skirmish', 'boarding', 'torpedoes'];
   check(s.leave, 'it offers "Leave it to the admiral"');
   await shot('battle-window');
 
+  // ---- the wings (docs/MILITARY.md, "The wings"): a sign of each of theirs, three orders for each of ours, a flagship to place ----
+  const wings = () => page.evaluate(() => [...document.querySelectorAll('.box-veil[data-battle] [data-wing-lane]')].map(e => ({ sign: e.querySelector('[data-sign]').dataset.sign, says: e.querySelector('[data-sign]').innerText.trim(), orders: [...e.querySelectorAll('[data-wing-order]')].map(b => ({ id: b.dataset.wingOrder, on: b.classList.contains('on'), off: b.disabled })), flag: !!e.querySelector('[data-wing-flag].on') })));
+  const ANSWER = { on: 'back', across: 'on', back: 'across', shaken: 'on' };
+  const inWings = s.sides.every(x => x.of >= 3);
+  { const v = await wings(); check(v.length === (inWings ? 3 : 0), `${v.length} wings, with ${s.sides.map(x => x.of).join(' and ')} hulls`);
+    if (inWings) { check(v.every(x => x.orders.length === 3 && x.says.length > 10), `what each of theirs is about: ${v.map(x => x.says).join(' / ')}`); check(v.filter(x => x.flag).length <= 1, 'the flagship is in one wing at most'); }
+    const fold = await page.evaluate(() => { const c = [...document.querySelectorAll('.box-veil[data-battle] [data-tactic]')].pop().getBoundingClientRect(), f = document.querySelector('.box-veil[data-battle] [data-battle-leave]').getBoundingClientRect(); return Math.round(f.top - c.bottom); });
+    check(fold >= 0, `the cards are in view without scrolling (${fold}px to spare)`); }
+
   // ---- two rounds by hand, each with the card that beats the read ----
   let readsTrue = 0, rounds = 0, heldBack = false;
   for (let r = 1; r <= 2 && s && !s.over; r++) {
@@ -182,6 +191,12 @@ const ONCE = ['line', 'skirmish', 'boarding', 'torpedoes'];
     const ordered = r === 1 ? [await press('line', 'third back'), await press('aim', 'gun decks')] : [await press('reserve', 'Send it in')]; await page.waitForTimeout(500);
     if (r === 1) { heldBack = ordered[0] === 'ok'; check(ordered[0] === 'ok' || /too short/.test(ordered[0]), `a third of the line kept back: ${ordered[0]}`); check(ordered[1] === 'ok', `the gun decks fired on: ${ordered[1]}`); await shot('battle-orders'); }
     else if (heldBack) check(ordered[0] === 'ok', `the reserve sent in: ${ordered[0]}`);
+    let given = 0;
+    if (inWings) {
+      const v = await wings(), most = await page.$eval('.box-veil[data-battle] [data-wings]', e => +e.dataset.wings);
+      for (let l = 0; l < 3 && given < most; l++) { const o = ANSWER[v[l].sign] || 'across'; if (v[l].orders.find(x => x.id === o).off) continue; await page.$eval(`.box-veil[data-battle] [data-wing-lane="${l}"] [data-wing-order="${o}"]`, b => b.click()); given++; }
+      await page.waitForTimeout(1200); const n = (await wings()).filter(x => x.orders.some(o => o.on)).length; check(n === given, `round ${r}: ${given} of ${most} signals given`); await shot('battle-wings-' + r);
+    }
     await page.$eval(`.box-veil[data-battle] [data-tactic="${card}"]`, b => b.click());
     await page.waitForFunction(r => document.querySelector('[data-round]')?.dataset.round == r || !!document.querySelector('[data-result]'), r).catch(() => {});
     if (r === 1) { await page.waitForTimeout(1500); await shot('battle-fire'); }   // the round in play: the fire crossing, the hits flashing
@@ -190,6 +205,7 @@ const ONCE = ['line', 'skirmish', 'boarding', 'torpedoes'];
     check(s.field && Math.abs(s.field.h - fieldH) <= 1 && s.field.hulls.length >= s.sides.reduce((a, x) => a + x.of, 0), `round ${r}: the field keeps the height of round 0 (${fieldH}px, now ${s.field && s.field.h}px), every hull still drawn`);
     const told = await page.evaluate(() => [...document.querySelectorAll('.box-veil[data-battle] [data-orders-said]')].map(x => x.textContent).join(' '));
     check(r === 1 ? /gun decks/.test(told) : !heldBack || /reserve/i.test(told), `round ${r}: what the orders came to: "${told.slice(0, 160)}"`);
+    if (given) { const w = await page.evaluate(() => [...document.querySelectorAll('.box-veil[data-battle] [data-wings-said]')].pop()?.innerText.replace(/\s+/g, ' ') || ''); check(/better of it|neither gave way/.test(w), `round ${r}: what the wings did: "${w.slice(0, 300)}"`); }
     rounds++;
     check(s.round && s.round.n === r && s.round.shown.length === 2 && s.round.shown[0] === card, `round ${r}: both cards turned over (${s.round && s.round.shown.join(' against ')})`);
     check(s.round && /The edge was (yours|theirs)|[Nn]either card beat the other/.test(s.round.text) && /Dice: yours ×\d\.\d\d, theirs ×\d\.\d\d/.test(s.round.text) && /You lost .+ They lost /.test(s.round.text), `round ${r}: the edge, the dice and the losses: "${s.round && s.round.text.slice(0, 220)}"`);

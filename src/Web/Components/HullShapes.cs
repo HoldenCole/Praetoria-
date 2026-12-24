@@ -129,6 +129,67 @@ public sealed class FieldLayout
         Place(Ours, ours.Concat(ourPrizes).ToList(), mirror: false, line => BandBottom + (line + 0.5) * lh);
     }
 
+    public const double WingGap = 3, WingsMaxHeight = 27;
+    /// <summary>Whether the field is drawn in three wings, each a column over the wing it faces.</summary>
+    public bool InWings { get; private set; }
+    /// <summary>The field of a battle in three wings (docs/MILITARY.md, "The wings"): each row in three columns, a hull in its wing's, in the order
+    /// it was drawn up in, whatever order the hulls are lost in. A prize stands with the wings in turn.</summary>
+    /// <param name="ours">Our hulls in the order they are lost: the class, the wing, the place in the row.</param>
+    public FieldLayout(IReadOnlyList<(string Class, int Wing, int Place)> ours, IReadOnlyList<(string Class, int Wing, int Place)> theirs, IReadOnlyList<string> ourPrizes, IReadOnlyList<string> theirPrizes, IReadOnlyList<string>? ourWing = null, IReadOnlyList<string>? theirWing = null)
+    {
+        InWings = true;
+        double Len(string c) => HullShapes.Of(c).Length;
+        var wo = ourWing ?? Array.Empty<string>(); var wt = theirWing ?? Array.Empty<string>();
+        double Allies(IReadOnlyList<string> wing, double s) => wing.Count == 0 ? 0 : Lines(wing.Select(Len).ToList(), s * WingScale) * (wing.Max(c => HullShapes.Of(c).Height) * s * WingScale + LinePad);
+        double room = (100 - 2 * Side - 2 * WingGap) / 3;
+        // the hulls of each wing, by their places, then its prizes: what stands in it, as (index in the row, class)
+        List<(int I, string C)>[] Cols(IReadOnlyList<(string Class, int Wing, int Place)> row, IReadOnlyList<string> prizes) => Enumerable.Range(0, 3).Select(l =>
+            row.Select((h, i) => (h, i)).Where(x => x.h.Wing == l).OrderBy(x => x.h.Place).Select(x => (x.i, x.h.Class)).Concat(prizes.Select((c, k) => (I: row.Count + k, C: c, K: k)).Where(x => 2 - x.K % 3 == l).Select(x => (x.I, x.C))).ToList()).ToArray();
+        var co = Cols(ours, ourPrizes); var ct = Cols(theirs, theirPrizes);
+        List<List<(int I, string C)>> Rows(List<(int I, string C)> col, double s)
+        {
+            var rows = new List<List<(int, string)>>(); double used = 0;
+            foreach (var h in col) { double l = Len(h.C) * s; if (rows.Count == 0 || used + Gap(s) + l > room) { rows.Add(new()); used = -Gap(s); } rows[^1].Add(h); used += Gap(s) + l; }
+            return rows;
+        }
+        int Deep(List<(int I, string C)>[] cols, double s) => Math.Max(1, cols.Max(c => Rows(c, s).Count));
+        // room for a line of prizes is not kept: a prize comes in where there is room, and the hulls are drawn a little smaller for it
+        double maxH = ours.Concat(theirs).Select(h => HullShapes.Of(h.Class).Height).DefaultIfEmpty(15).Max(), longest = ours.Concat(theirs).Select(h => Len(h.Class)).Concat(ourPrizes.Concat(theirPrizes).Select(Len)).DefaultIfEmpty(52).Max();
+        double best = 0.01;
+        for (double s = Math.Min(MaxScale, room / longest); s > 0.01; s *= 0.98)
+        {
+            double tall = 2 * Pad + Band + (Deep(co, s) + Deep(ct, s)) * (maxH * s + LinePad) + Allies(wo, s) + Allies(wt, s);
+            if (tall <= WingsMaxHeight) { best = s; break; }
+        }
+        Scale = best; OurLines = Deep(co, best); TheirLines = Deep(ct, best);
+        double lh = maxH * best + LinePad, allyT = Allies(wt, best), allyO = Allies(wo, best), lines = (OurLines + TheirLines) * lh, spare = WingsMaxHeight - (2 * Pad + Band + lines + allyT + allyO);
+        Height = WingsMaxHeight;   // one height whatever is lost or taken: nothing moves when a round is fought
+        double pad = Pad + spare * 0.25;
+        BandTop = pad + allyT + TheirLines * lh; BandBottom = Height - pad - allyO - OurLines * lh;
+        if (wt.Count > 0) { int n = Lines(wt.Select(Len).ToList(), best * WingScale); Place(TheirWing, wt.ToList(), mirror: true, line => pad + allyT - (line + 0.5) * allyT / n, best * WingScale); }
+        if (wo.Count > 0) { int n = Lines(wo.Select(Len).ToList(), best * WingScale); Place(OurWing, wo.ToList(), mirror: false, line => Height - pad - allyO + (line + 0.5) * allyO / n, best * WingScale); }
+        void Set(List<Spot> into, List<(int I, string C)>[] cols, bool mirror, int count)
+        {
+            var spots = new Spot[count];
+            for (int l = 0; l < 3; l++)
+            {
+                double mid = Side + room / 2 + l * (room + WingGap); var rows = Rows(cols[l], best);
+                for (int n = 0; n < rows.Count; n++)
+                {
+                    double width = rows[n].Sum(h => Len(h.C) * best) + Gap(best) * (rows[n].Count - 1), front = mirror ? mid - width / 2 : mid + width / 2;
+                    foreach (var (i, c) in rows[n])
+                    {
+                        var sh = HullShapes.Of(c); double w = sh.Length * best, h = sh.Height * best;
+                        spots[i] = new Spot(mirror ? front + w / 2 : front - w / 2, mirror ? BandTop - (n + 0.5) * lh : BandBottom + (n + 0.5) * lh, w, h, mirror, n);
+                        front += (mirror ? 1 : -1) * (w + Gap(best));
+                    }
+                }
+            }
+            into.AddRange(spots);
+        }
+        Set(Theirs, ct, true, theirs.Count + theirPrizes.Count); Set(Ours, co, false, ours.Count + ourPrizes.Count);
+    }
+
     /// <summary>A row's hulls placed: each line centred on what stands in it, the first of the line at its front (the right for ours, which
     /// faces right; the left for theirs).</summary>
     private void Place(List<Spot> into, List<string> row, bool mirror, Func<int, double> lineY, double at = 0)

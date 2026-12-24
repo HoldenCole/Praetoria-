@@ -1,4 +1,4 @@
-# Conquest: a war by itself (a plan, nothing built)
+# Conquest: a war by itself (a plan; the space battle is built)
 
 The owner, 2026-12-24: "Look at the first citizen conquest mode and see what we could plan for that."
 Read from First Citizen's `docs/CONQUEST.md`, `src/engine/conquest` and `src/data/conquest`, and from its built game: the menu, one
@@ -122,15 +122,17 @@ Single battles from either side; a war of your own with a code; two players on o
 
 ## The order of work
 
-1. **The ground battle alone.** One world, five posts, an enemy, its picture. It is the new idea and the largest risk, so it comes first, playable from
-   the title page as a single battle. *Stop here if it is not fun.*
-2. **One war.** The map, the turn, supply and gates, the enemy on the map, sky then ground, and the teaching war. Then *The Crown Comes Back* from both
+The owner set the order on 2026-12-24: "Let's flesh out the command in the sky then start to work on ground battles".
+
+1. **The space battle grows.** Built: three wings with orders, signs, a flagship to place, and "which round won it" (docs/MILITARY.md, "The wings").
+2. **The ground battle alone.** One world, five posts, an enemy, its picture. It is the new idea and the largest risk, playable from the title page
+   as a single battle. *Stop here if it is not fun.*
+3. **One war.** The map, the turn, supply and gates, the enemy on the map, sky then ground, and the teaching war. Then *The Crown Comes Back* from both
    sides. Measured: how often each side wins, the spread of odds, fixed habits, how long a war takes.
-3. **The battle in space grows.** Wings (on the buyers' list, worth about $1.25) and "which round won it" after both kinds of battle.
 4. **The saga gets the ground battle:** "storm" at a siege can be fought by hand.
 5. **War after war**, then the other four wars with three levels, then a war of your own with a code.
 
-A price round with the same four buyers follows stage 2 and stage 5. If the war gamer and the casual buyer do not move after stage 2, the rest waits.
+A price round with the same four buyers follows stage 3 and stage 5. If the war gamer and the casual buyer do not move after stage 3, the rest waits.
 
 ## What is not taken over
 

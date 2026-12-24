@@ -98,6 +98,13 @@ public sealed class BattleSide
     public bool SendNow { get; set; }
     public string Aim { get; set; } = "";
     public bool GunsHit { get; set; }
+    /// <summary>The wing each hull is in and the place it stands in its row, beside <see cref="Worth"/> (Systems.Lanes): empty in a save from before.
+    /// The orders given to the wings this round, the wing the flagship is in, and the wings beaten in the round before.</summary>
+    public List<int> LaneOf { get; set; } = new();
+    public List<int> Places { get; set; } = new();
+    public List<string> Orders { get; set; } = new();
+    public int FlagLane { get; set; } = 1;
+    public List<int> Shaken { get; set; } = new();
     /// <summary>The commander struck down in the battle, and whether killed (else wounded). Done to them when the battle ends.</summary>
     public string FallenId { get; set; } = "";
     /// <summary>The one who took the command when <see cref="FallenId"/> fell, "" for none (the playtest of 2026-12, W6: "Tiberius Calderon has
@@ -193,4 +200,14 @@ public sealed class BattleRound
     /// <summary>The reserve went in this round.</summary>
     public bool AttackerSent { get; set; }
     public bool DefenderSent { get; set; }
+    /// <summary>The order each side's wings had, left to right as the player sees them ("on", "back", "across", ""), who had the better of each
+    /// (+1 the attacker, -1 the defender), the wing each flagship was in (-1 for none), and the hulls each wing lost. Empty for a round fought with no order to a wing.</summary>
+    public List<string> AttackerOrders { get; set; } = new();
+    public List<string> DefenderOrders { get; set; } = new();
+    public List<int> WingWon { get; set; } = new();
+    public int AttackerFlag { get; set; } = -1;
+    public int DefenderFlag { get; set; } = -1;
+    public List<int> AttackerWingLost { get; set; } = new();
+    public List<int> DefenderWingLost { get; set; } = new();
+    public string OrderOf(bool attacker, int lane) { var o = attacker ? AttackerOrders : DefenderOrders; return lane >= 0 && lane < o.Count ? o[lane] : ""; }
 }

@@ -49,7 +49,7 @@ class Show {
     const f = this.field.getBoundingClientRect(); this.ships = { us: [], them: [] };
     for (const e of this.field.querySelectorAll('.bt-hull[data-hull], .bt-hull[data-wing]')) {
       const b = e.getBoundingClientRect(), side = e.closest('.bt-row').dataset.row === 'ours' ? 'us' : 'them';
-      this.ships[side].push({ e, side, state: e.dataset.state, scarred: e.classList.contains('scarred'), x: b.left - f.left + b.width / 2, y: b.top - f.top + b.height / 2, w: b.width, h: b.height, t: parseFloat(getComputedStyle(e).getPropertyValue('--t')) || 0 });
+      this.ships[side].push({ e, side, state: e.dataset.state, scarred: e.classList.contains('scarred'), lane: e.dataset.lane, x: b.left - f.left + b.width / 2, y: b.top - f.top + b.height / 2, w: b.width, h: b.height, t: parseFloat(getComputedStyle(e).getPropertyValue('--t')) || 0 });
     }
   }
   spot(ship) { const f = this.field.getBoundingClientRect(), b = ship.e.getBoundingClientRect(); ship.x = b.left - f.left + b.width / 2; ship.y = b.top - f.top + b.height / 2; return ship; }
@@ -73,7 +73,10 @@ class Show {
   }
   gun(a) { const s = this.spot(a); return { x: s.x + (this.r() - .5) * s.w * .62, y: s.y + (a.side === 'us' ? -.16 : .16) * s.h }; }
   aim(o) { const s = this.spot(o); return { x: s.x + (this.r() - .5) * s.w * .6, y: s.y + (this.r() - .5) * s.h * .3 }; }
-  fire(a, o, kind, rgb, v, size) { const f = this.gun(a), t = this.aim(o), len = Math.hypot(t.x - f.x, t.y - f.y); this.shots.push({ ...f, fx: f.x, fy: f.y, tx: t.x, ty: t.y, kind, rgb, size, at: this.now, len, dur: len / (v * this.h), bend: 0, o }); this.flash(f.x, f.y, size * 5, rgb, .16); }
+  fire(a, o, kind, rgb, v, size) {
+    // in wings, a ship fires for the most part on the wing it faces
+    if (a.lane && o.lane !== a.lane && this.r() < .72) { const near = this.ships[o.side].filter(s => s.lane === a.lane && !['wreck', 'gone'].includes(s.state)); if (near.length) o = near[Math.floor(this.r() * near.length)]; }
+    const f = this.gun(a), t = this.aim(o), len = Math.hypot(t.x - f.x, t.y - f.y); this.shots.push({ ...f, fx: f.x, fy: f.y, tx: t.x, ty: t.y, kind, rgb, size, at: this.now, len, dur: len / (v * this.h), bend: 0, o }); this.flash(f.x, f.y, size * 5, rgb, .16); }
   /** Broadsides: the whole line at once, three times. */
   line(from, pick, rgb, much, lead) {
     for (let v = 0; v < 3; v++) { this.on(.4 + lead + v * 1.05, () => sound('volley')); from.forEach((a, i) => { const n = Math.max(1, Math.round((from.length > 12 ? 1 : from.length > 5 ? 2 : 4) * much)); for (let k = 0; k < n; k++) this.on(.4 + lead + v * 1.05 + k * .05 + this.r() * .05, () => this.fire(a, pick(i + k), 'beam', rgb, 5.5, 4)); }); }

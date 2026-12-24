@@ -1416,7 +1416,7 @@ public sealed partial class FleetSystem
                     var bt = Engage(w, systemId, a, b, (ulong)(rng.NextDouble() * 9007199254740992.0) ^ Hash(systemId));
                     if (HandBattles && player != null && bt.Involves(player))
                     {
-                        bt.HandOf = player; TheirReserve(bt); w.Joined.Add(bt);   // the player fights it, in the battle window, this year
+                        bt.HandOf = player; TheirReserve(bt); PlaceTheirFlag(bt); w.Joined.Add(bt);   // the player fights it, in the battle window, this year
                         MapMarks.Add(w, MapMarks.Battle, systemId, MapMarks.HalfOf(bt.Month), a, b, $"Battle joined at {bt.Place}: {NameOf(w, bt.Side(a))} and {Counted.Mid(NameOf(w, bt.Side(b)))}");
                         continue;
                     }

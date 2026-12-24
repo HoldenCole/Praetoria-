@@ -7,8 +7,8 @@ namespace Praetoria.Core.Commands;
 /// other admiral playing theirs. A round is final: the client sets it beyond the reach of Undo.</summary>
 public sealed class PlayTacticCommand : ICommand
 {
-    private readonly string _battleId, _tactic, _aim; private readonly bool _send; private readonly FleetSystem _fleets;
-    public PlayTacticCommand(string actorId, string battleId, string tactic, FleetSystem fleets, string aim = "", bool send = false) { ActorId = actorId; _battleId = battleId; _tactic = tactic; _fleets = fleets; _aim = aim; _send = send; }
+    private readonly string _battleId, _tactic, _aim; private readonly bool _send; private readonly IReadOnlyList<string> _orders; private readonly int _flag; private readonly FleetSystem _fleets;
+    public PlayTacticCommand(string actorId, string battleId, string tactic, FleetSystem fleets, string aim = "", bool send = false, IReadOnlyList<string>? orders = null, int flag = -1) { ActorId = actorId; _battleId = battleId; _tactic = tactic; _fleets = fleets; _aim = aim; _send = send; _orders = orders ?? Array.Empty<string>(); _flag = flag; }
     public string ActorId { get; }
     public string Describe() => $"play {_tactic} in {_battleId}";
     public string Said(World w) => $"play {BattleTactics.Card(_tactic).Favours} at {FleetSystem.Joined(w, _battleId)?.Place ?? "the battle"}";
@@ -21,13 +21,14 @@ public sealed class PlayTacticCommand : ICommand
         if (actor?.Alive != true) return "no one to give the order";
         if (actor.Id != w.ProtagonistId) return "the order is the head's to give";
         if (FleetSystem.Joined(w, _battleId) is not { } b) return "there is no such battle joined";
-        return _fleets.PlayRefusal(w, b, actor.HouseId, _tactic) ?? FleetSystem.AimRefusal(w, b.Other(actor.HouseId), _aim) ?? (_send && b.Side(actor.HouseId).Reserve != LineOut.Held ? "there is no reserve to send in" : null);
+        return _fleets.PlayRefusal(w, b, actor.HouseId, _tactic) ?? FleetSystem.AimRefusal(w, b.Other(actor.HouseId), _aim) ?? (_send && b.Side(actor.HouseId).Reserve != LineOut.Held ? "there is no reserve to send in" : null)
+            ?? FleetSystem.OrdersRefusal(b, actor.HouseId, _orders, _flag);
     }
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
     public void Execute(CommandContext ctx)
     {
         var w = ctx.World; var actor = w.Char(ActorId)!;
-        if (FleetSystem.Joined(w, _battleId) is { } b) Round = _fleets.PlayRound(w, b, actor.HouseId, _tactic, _aim, _send);
+        if (FleetSystem.Joined(w, _battleId) is { } b) Round = _fleets.PlayRound(w, b, actor.HouseId, _tactic, _aim, _send, _orders, _flag);
     }
 }
 

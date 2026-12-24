@@ -139,6 +139,7 @@ public sealed partial class FleetSystem
         // the Paradox player's P-4: "99 in 100 for 15.9 against 12.2, my tactics 1 against their 7")
         bt.Chance = ChanceWith(bt.Attacker.Weight(), bt.Attacker.Tactics, bt.Defender.Weight(), bt.Defender.Tactics);
         bt.DrawnNotes = bt.Notes.Count; bt.Notes.AddRange(kept);
+        Lanes.Form(bt.Attacker); Lanes.Form(bt.Defender); PlaceTheirFlag(bt);
         TheirReserve(bt); if (back == LineOut.Held && bt.Side(bt.HandOf) is { } mine && mine.Hulls >= LineOut.ReserveFrom) mine.Reserve = back;
     }
 
@@ -291,13 +292,14 @@ public sealed partial class FleetSystem
                 if (!gone.Contains(s.Fleets[i])) continue;
                 if (i == s.Lost) s.Damage = 0;   // the damaged hull went with its fleet
                 s.Worth.RemoveAt(i); s.Fleets.RemoveAt(i); if (i < s.Classes.Count) s.Classes.RemoveAt(i); if (i < s.Names.Count) s.Names.RemoveAt(i);
+                if (i < s.LaneOf.Count) s.LaneOf.RemoveAt(i); if (i < s.Places.Count) s.Places.RemoveAt(i);
                 removed++;
             }
             s.Hulls -= removed; s.Left -= removed;
             if (come.Count == 0) continue;
             var line = LineOf(w, s.HouseId, b.SystemId, come, defending: s == b.Defender && TerritoryOwner(w, b.SystemId) == s.HouseId);
             s.Worth.AddRange(line.Worth); s.Classes.AddRange(line.Classes); s.Names.AddRange(line.Names); s.Fleets.AddRange(line.Fleets);
-            s.Hulls += line.Worth.Count; s.Left += line.Worth.Count;
+            s.Hulls += line.Worth.Count; s.Left += line.Worth.Count; Lanes.Form(s);
             foreach (var f in come) s.Joined.Add($"{f.Name}, {Counted.Hulls(f.Strength)}, {when}");
             s.Makeup.AddRange(line.Makeup.Where(m => !m.StartsWith("×", StringComparison.Ordinal)).Select(m => $"{m} (joined {when}: not in the opening odds)"));
         }
@@ -691,6 +693,17 @@ public sealed partial class FleetSystem
         double da = DiceLow + (DiceHigh - DiceLow) * u[UDiceA], dd = DiceLow + (DiceHigh - DiceLow) * u[UDiceD];
         var howA = new List<string>(); var howD = new List<string>();
         double outA = LineOut.Strikes(A, b.Ground, ta, howA), outD = LineOut.Strikes(D, b.Ground, td, howD);
+        // the wings: a round nobody gave a wing an order in is fought as it was before there were any
+        foreach (var (s, t) in new[] { (A, ta), (D, td) }) if (t == BattleTactics.Withdraw) s.Orders = new();
+        bool winged = A.Orders.Concat(D.Orders).Any(o => o.Length > 0); int flagA = Lanes.FlagIn(A), flagD = Lanes.FlagIn(D);
+        List<string> stoodA = Lanes.Stood(A), stoodD = Lanes.Stood(D);
+        var (wingA, wingD, wingWon) = WingsFight(b, ta, td);
+        if (winged)
+        {
+            outA *= wingA; outD *= wingD; if (Math.Abs(wingA - 1) > 0.005) howA.Add($"the wings ×{wingA:0.00}"); if (Math.Abs(wingD - 1) > 0.005) howD.Add($"the wings ×{wingD:0.00}");
+            // the fire falls hardest on a wing that is beaten: its hulls go first
+            for (int l = Lanes.Count - 1; l >= 0; l--) { if (wingWon[l] > 0) Lanes.Expose(D, l); else if (wingWon[l] < 0) Lanes.Expose(A, l); }
+        }
         double blowA = A.Power() * ca.Strike * outA * (1 + RoundEdge * edge) * (1 + SkillPerPoint * Math.Max(0, A.Tactics - D.Tactics)) * da;
         double blowD = D.Power() * cd.Strike * outD * (1 - RoundEdge * edge) * (1 + SkillPerPoint * Math.Max(0, D.Tactics - A.Tactics)) * dd;
         int beforeA = A.Left, beforeD = D.Left;
@@ -698,13 +711,16 @@ public sealed partial class FleetSystem
         // on the next (the war gamer's W-4: "ten times the blow and an even trade"; it was a roll on the fraction)
         double homeA = blowD * ca.Takes * LineOut.Takes(A), homeD = blowA * cd.Takes * LineOut.Takes(D);
         int lostA = Struck(A, homeA, out double weightA, edge < 0), lostD = Struck(D, homeD, out double weightD, edge > 0);
+        var wingLostA = new int[Lanes.Count]; var wingLostD = new int[Lanes.Count];
+        for (int i = 0; i < lostA; i++) wingLostA[Lanes.Of(A, A.Lost + i)]++;
+        for (int i = 0; i < lostD; i++) wingLostD[Lanes.Of(D, D.Lost + i)]++;
         A.Left -= lostA; D.Left -= lostD;
         int prizes = 0, prizesA = 0, prizesD = 0;
         if (ta == BattleTactics.Boarding) { int p = Fraction(lostD / (double)Math.Max(1, _rules.BoardingCapturePer), u[UPrizeA]); A.Prizes += p; prizes += p; prizesA = p; }
         if (td == BattleTactics.Boarding) { int p = Fraction(lostA / (double)Math.Max(1, _rules.BoardingCapturePer), u[UPrizeD]); D.Prizes += p; prizes += p; prizesD = p; }
         var fell = new List<string>();
         string wasA = A.FallenId, wasD = D.FallenId;
-        if (w != null) { Fall(w, b, A, lostA, beforeA, u[UHitA], u[UKillA], fell, D.Aim == LineOut.Flagship); Fall(w, b, D, lostD, beforeD, u[UHitD], u[UKillD], fell, A.Aim == LineOut.Flagship); }
+        if (w != null) { Fall(w, b, A, lostA, beforeA, u[UHitA], u[UKillA], fell, D.Aim == LineOut.Flagship, winged && flagA >= 0 && wingWon[flagA] < 0); Fall(w, b, D, lostD, beforeD, u[UHitD], u[UKillD], fell, A.Aim == LineOut.Flagship, winged && flagD >= 0 && wingWon[flagD] > 0); }
         if (ta == BattleTactics.Withdraw) b.Withdrew = "attacker"; else if (td == BattleTactics.Withdraw) b.Withdrew = "defender";   // both: the attacker draws off, and the holder keeps the field
         var r = new BattleRound
         {
@@ -715,6 +731,13 @@ public sealed partial class FleetSystem
             AttackerHullWeight = Math.Round(weightA, 2), DefenderHullWeight = Math.Round(weightD, 2),
         };
         r.AttackerHow = string.Join(", ", howA); r.DefenderHow = string.Join(", ", howD); r.AttackerAim = A.Aim; r.DefenderAim = D.Aim; r.AttackerFell = A.FallenId != wasA; r.DefenderFell = D.FallenId != wasD;
+        if (winged)
+        {
+            r.AttackerOrders = stoodA; r.DefenderOrders = stoodD; r.WingWon = wingWon.ToList(); r.AttackerFlag = flagA; r.DefenderFlag = flagD; r.AttackerWingLost = wingLostA.ToList(); r.DefenderWingLost = wingLostD.ToList();
+        }
+        // a wing that is beaten is shaken for the next round; one that was shaken already steadies, whatever befell it
+        A.Shaken = Enumerable.Range(0, Lanes.Count).Where(l => wingWon[l] < 0 && !A.Shaken.Contains(l)).ToList(); D.Shaken = Enumerable.Range(0, Lanes.Count).Where(l => wingWon[l] > 0 && !D.Shaken.Contains(l)).ToList();
+        A.Orders = new(); D.Orders = new();
         // the reserve that went in is in the line from now on; gun decks hit are slow in the next round, and no longer; a target is picked a round at a time
         A.GunsHit = D.Aim == LineOut.Guns && td != BattleTactics.Withdraw; D.GunsHit = A.Aim == LineOut.Guns && ta != BattleTactics.Withdraw;
         foreach (var s in new[] { A, D }) { if (s.Reserve == LineOut.Held && s.SendNow) { s.Reserve = LineOut.Sent; if (s == A) r.AttackerSent = true; else r.DefenderSent = true; } s.SendNow = false; s.Aim = ""; }
@@ -751,10 +774,11 @@ public sealed partial class FleetSystem
 
     /// <summary>A commander in the line may fall in a round, the likelier the harder the side was hit, and twice as likely at the front; one
     /// commanding from the flag is not in the line. The one who takes over is the best commander left in the line (<see cref="Lead"/>), or none; the side fights the rest at what they are worth against the fallen.</summary>
-    private void Fall(World w, JoinedBattle b, BattleSide s, int lost, int before, double uHit, double uKill, List<string> said, bool aimedAt = false)
+    private void Fall(World w, JoinedBattle b, BattleSide s, int lost, int before, double uHit, double uKill, List<string> said, bool aimedAt = false, bool beaten = false)
     {
         if ((lost <= 0 && !aimedAt) || before <= 0 || s.FallenId.Length > 0 || s.CommanderId.Length == 0 || s.Style == "flag") return;
         double chance = Math.Min(FallMax, HitPerLoss * lost / before * (s.Style == "front" ? _rules.FrontDeathMult : 1.0));
+        if (beaten) chance = Math.Min(FallMax, chance * Lanes.FallMult);   // their own wing was beaten
         if (aimedAt) chance = Math.Min(FallMax, LineOut.FlagshipBase + LineOut.FlagshipMult * chance);
         if (uHit >= chance || w.Char(s.CommanderId) is not { Alive: true } c) return;
         s.FallenId = c.Id; s.Killed = uKill < KilledShare && !CampaignSystem.SparedInBattle(w, c);
@@ -814,7 +838,7 @@ public sealed partial class FleetSystem
 
     /// <summary>A round played by hand: the house plays its tactic, the other admiral theirs, by the same draw the read was made from. The round
     /// is final. When it ends the battle, the battle is concluded, as it would have been as the year turned.</summary>
-    public BattleRound? PlayRound(World w, JoinedBattle b, string houseId, string tactic, string aim = "", bool send = false)
+    public BattleRound? PlayRound(World w, JoinedBattle b, string houseId, string tactic, string aim = "", bool send = false, IReadOnlyList<string>? orders = null, int flag = -1)
     {
         Muster(w, b);   // a fleet that came or went since the last round is in the line, or out of it, before this one (docs/MILITARY.md, "Reinforcements")
         if (b.Over && w.Joined.Contains(b)) { Finish(w, b); return null; }
@@ -822,10 +846,15 @@ public sealed partial class FleetSystem
         var u = Draws(b.Seed, b.Rounds.Count + 1);
         bool att = b.Attacker.HouseId == houseId;
         string other = Pick(Leanings(w, b, attacker: !att), u[att ? UDef : UAtt]);
-        AdmiralsSend(b); var us = b.Side(houseId);
+        AdmiralsSend(b); var us = b.Side(houseId); Lanes.Form(b.Attacker); Lanes.Form(b.Defender);
+        if (InWings(b))
+        {
+            b.Other(houseId).Orders = TheirOrders(w, b, b.Other(houseId));   // by the wings as they stand, before the player's flagship moves: what the signs were read from
+            if (OrdersRefusal(b, houseId, orders ?? Array.Empty<string>(), flag) == null) { if (flag >= 0) us.FlagLane = flag; us.Orders = (orders ?? Array.Empty<string>()).ToList(); }
+        }
         us.SendNow = send && us.Reserve == LineOut.Held; us.Aim = AimRefusal(w, b.Other(houseId), aim) == null ? aim : "";
         var r = att ? Fight(w, b, tactic, other, u) : Fight(w, b, other, tactic, u);
-        if (b.Over) Finish(w, b);
+        if (b.Over) Finish(w, b); else PlaceTheirFlag(b);
         return r;
     }
 
@@ -1213,13 +1242,13 @@ public sealed partial class FleetSystem
 
     /// <summary>A battle's rounds fought out by the admirals on both sides, and nothing after them: no hull is struck from a fleet and no one
     /// dies (the staff's reckoning, and the measures). With no world, no treasury is spent and no commander falls.</summary>
-    public void FightOutAlone(JoinedBattle b, World? w = null)
+    public void FightOutAlone(JoinedBattle b, World? w = null, Action<JoinedBattle>? before = null)
     {
         while (!b.Over)
         {
             var u = Draws(b.Seed, b.Rounds.Count + 1);
             string ta = Pick(Leanings(w, b, attacker: true), u[UAtt]), td = Pick(Leanings(w, b, attacker: false), u[UDef]);
-            AdmiralsSend(b); Fight(w, b, ta, td, u);
+            AdmiralsSend(b); before?.Invoke(b); Fight(w, b, ta, td, u);
         }
     }
 

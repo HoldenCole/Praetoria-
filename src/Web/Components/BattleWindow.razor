@@ -34,21 +34,27 @@
     string kicker = live != null ? $"Round {b.Rounds.Count + 1} of {JoinedBattle.RoundCount}" : "The result";
     int staff = att ? b.Chance : 100 - b.Chance;
     var foeAdmiral = !them.Unled && them.LeadsNowId.Length > 0 ? w.Char(them.LeadsNowId) : null;
-    if (_seenRounds != b.Rounds.Count + (live == null ? 100 : 0)) { _seenRounds = b.Rounds.Count + (live == null ? 100 : 0); _skip = false; }
+    if (_seenRounds != b.Rounds.Count + (live == null ? 100 : 0)) { _seenRounds = b.Rounds.Count + (live == null ? 100 : 0); _skip = false; if (b.Rounds.Count > 0) Playing(); }
+    bool winged = FleetSystem.InWings(b);
+    var signs = live != null && winged ? fs.SignsOf(w, b, mine) : new();
     <Box data-battle="@b.Id" data-battle-over="@(live == null ? "1" : "0")" BoxClass="battle-box" Glyph="crossed-sabres" Kicker="@kicker" Title="@("Battle at " + b.Place)" Width="min(112rem, calc(100vw - 2rem))" OnClose="Close">
         <ChildContent>
             @if (live != null) { <CoachHint In="battle" /> }
-            <div class="bt-stage">
+            <div class="bt-stage @(winged ? "winged" : "")">
             <div class="bt-sides">
                 @Side(us, true, rec)
                 <span class="bt-vs" aria-hidden="true">against</span>
                 @Side(them, false, rec)
             </div>
-            @Field(b, us, them, att, last, rec)
+            @Field(b, us, them, att, last, rec, signs)
+            @if (winged && live != null) { @WingStrip(b, us, them, mine, signs) }
             </div>
+            <div class="bt-lower @(winged ? "winged" : "") @(live != null && last != null ? "two" : "")">
+            <div class="bt-main">
             @if (b.Rounds.Count == 0)
             {
                 string place = BattleProse.Field(w, words, b.SystemId, b.Id);
+                <div class="bt-intro">
                 @if (place.Length > 0) { <p class="bt-scene" data-scene="field">@place</p> }
                 @* the other commander's word across, before the first shot; it knows whether the two have met (docs/MILITARY.md, "The lives of commanders") *@
                 @if (live != null && CommandLives.Word(w, words, live, mine) is { Length: > 0 } across)
@@ -57,6 +63,7 @@
                     <p class="bt-word" data-word="1"><span>“@across”</span> <small>@from, across the lines.@(CommandLives.Met(w, us.CommanderId, them.CommanderId) is { Length: > 0 } met ? " " + met : "")</small></p>
                 }
                 @if (live != null && ShipLives.Oldest(w, mine, us.Names) is { } old) { <p class="bt-scene" data-scene="ship">The @old.Name is in the line. @ShipLives.Honours(old.Fights) @ShipLives.KnownFor(words, mine, old.Name)</p> }
+                </div>
             }
             @if (live != null)
             {
@@ -77,6 +84,7 @@
                     @if (b.Rounds.Count == 0) { <span data-order="line"><Segmented Label="Your line" Value="@(us.Reserve == LineOut.Held ? "hold" : "all")" Options="LineWays" Refusal="@(k => k == "hold" ? Cap0(fs.ReserveRefusal(w, b, mine)) : null)" OnChange="@(k => G.DrawUp(BattleId, k == "hold"))" /></span> }
                     else if (us.Reserve == LineOut.Held) { <span data-order="reserve"><Segmented Label="Your reserve" Value="@(_send ? "send" : "wait")" Options="ReserveWays" OnChange="@(k => _send = k == "send")" /></span> }
                     <span data-order="aim"><Segmented Label="Fire on" Value="@_aim" Options="AimWays" Refusal="@(k => Cap0(FleetSystem.AimRefusal(w, them, k)))" OnChange="@(k => _aim = k)" /></span>
+                    @if (winged) { int most = Lanes.Signals(us), given = _orders.Count(o => o.Length > 0); <span class="bt-signals" data-signals="@given" title="@($"An admiral with tactics {Lanes.AllAt} or more can signal all three wings in a round, a lesser one two, and captains with nobody over them one. A wing with no order keeps its station.")">Signals to the wings: @given of @most</span> }
                 </div>
                 <div class="bt-hand">
                     @foreach (var card in BattleTactics.Cards)
@@ -87,7 +95,11 @@
                     }
                 </div>
                 @foreach (var n in b.Notes.Where(n => n.Contains("'s line before a shot was fired", StringComparison.Ordinal) || n.Contains("'s line after round", StringComparison.Ordinal) || n.Contains(" changed sides ", StringComparison.Ordinal))) { <p class="bt-note" data-muster="1">@(n).</p> }
-                <p class="bt-note">A round played is final: Undo does not take it back, nor what was done before it this year. A fleet of yours that comes to @b.Place while the battle stands joins your line and fights in every round after it; a free company hired away before a shot is fired leaves the other line for yours.</p>
+                <p class="bt-note" title="@($"A fleet of yours that comes to {b.Place} while the battle stands joins your line and fights in every round after it; a free company hired away before a shot is fired leaves the other line for yours.")">A round played is final: Undo does not take it back, nor what was done before it this year.</p>
+            }
+            </div>
+            @if (live != null)
+            {
                 @if (last != null)
                 {
                     <div class="bt-round bt-late" @key="@("round:" + last.N)" data-round="@last.N">
@@ -96,12 +108,14 @@
                     </div>
                 }
             }
-            else if (rec != null)
+            </div>
+            @if (live == null && rec != null)
             {
                 string result = rec.ResultFor(mine); bool won = result == "won";
                 string back = BattleProse.FallBack(rec, mine), burning = BattleProse.Burning(rec, mine);
                 <div class="bt-late bt-result @(won ? "good" : result == "withdrew" ? "even" : "bad")" data-result="@result">
                     <h3 class="bt-head">@BattleProse.Head(rec, mine)<span class="bt-tally" data-tally="1" data-lost-ours="@rec.LostBy(mine)" data-lost-theirs="@rec.LostBy(them.HouseId)">: @BattleProse.Tally(rec, mine).</span></h3>
+                    @if (FleetSystem.TurnedIn(rec, mine) is { Length: > 0 } turned) { <p class="bt-turning" data-turned-in="1">@turned</p> }
                     @if (burning.Length > 0) { <p class="bt-burning">@burning</p> }
                     @if (back.Length > 0) { <p class="bt-back" data-fell-back="@(rec.FellBackTo.Length > 0 ? rec.FellBackTo : rec.Sheltered.Length > 0 ? "shelter" : "scattered")">@back</p> }
                     @foreach (var n in rec.Notes.Where(n => n.StartsWith("The weaker side won", StringComparison.Ordinal) || n.StartsWith("The battle waited", StringComparison.Ordinal))) { <p class="bt-note">@(n).</p> }
@@ -234,6 +248,7 @@
             <span class="bt-lost"><span class="@(lostUs > 0 ? "bad" : "")">You lost @(lostUs == 0 ? "no hull" : Counted.Hulls(lostUs)).</span> <span class="@(lostThem > 0 ? "good" : "")">They lost @(lostThem == 0 ? "no hull" : Counted.Hulls(lostThem)).</span>@if (prizesUs > 0) { <span> Your prize crews took @Counted.Hulls(prizesUs) of theirs.</span> }@if (prizesThem > 0) { <span> Their prize crews took @Counted.Hulls(prizesThem) of yours.</span> }</span>
         </p>
         @if (BattleProse.OrdersSay(r, att) is { Length: > 0 } orders) { <p class="bt-said" data-orders-said="@r.N">@orders</p> }
+        @if (BattleProse.WingsSay(r, att) is { Count: > 0 } wings) { <ul class="bt-wings-said" data-wings-said="@r.N">@foreach (var l in wings) { <li>@l</li> }</ul> }
         @if (after.Length > 0) { <p class="bt-burning" data-burning-round="@r.N">@after</p> }
         @if (r.Fell.Length > 0) { <p class="bt-fell">@r.Fell</p> }
         <details class="bt-sums" open="@_sums" data-sums="@r.N">
@@ -250,14 +265,20 @@
 
     /// <summary>The field (G-01): the two lines facing each other, theirs above and yours below, one silhouette a hull in the order they are
     /// lost (the first to go at the front of its line), laid out by <see cref="FieldLayout"/>, and the last round played out between them.</summary>
-    private RenderFragment Field(JoinedBattle b, BattleSide us, BattleSide them, bool att, BattleRound? last, BattleRecord? rec) => __builder =>
+    private RenderFragment Field(JoinedBattle b, BattleSide us, BattleSide them, bool att, BattleRound? last, BattleRecord? rec, List<FleetSystem.WingSign> signs) => __builder =>
     {
         var w = G.World!;
         string accentUs = w.House(us.HouseId)?.AccentColor ?? "#e88e59", accentThem = w.House(them.HouseId)?.AccentColor ?? "#b8452f";
         int n = b.Rounds.Count;
         var takenUs = BattleProse.TakenFrom(b.Rounds, att, rec?.PrizesBy(them.HouseId) ?? int.MaxValue);
         var takenThem = BattleProse.TakenFrom(b.Rounds, !att, rec?.PrizesBy(us.HouseId) ?? int.MaxValue);
-        var lay = new FieldLayout(Classes(us), Classes(them), takenThem.Select(them.ClassAt).ToList(), takenUs.Select(us.ClassAt).ToList(), us.CanBoard ? 1 : 0, them.CanBoard ? 1 : 0, us.Wings.SelectMany(x => x.Classes).ToList(), them.Wings.SelectMany(x => x.Classes).ToList());
+        bool winged = FleetSystem.InWings(b); bool play = last != null && _playing && !_skip;
+        var allies = us.Wings.SelectMany(x => x.Classes).ToList(); var theirAllies = them.Wings.SelectMany(x => x.Classes).ToList();
+        List<(string, int, int)> Wing(BattleSide s) => Enumerable.Range(0, s.Hulls).Select(i => (s.ClassAt(i), Lanes.Of(s, i), Lanes.Place(s, i))).ToList();
+        var lay = winged ? new FieldLayout(Wing(us), Wing(them), takenThem.Select(them.ClassAt).ToList(), takenUs.Select(us.ClassAt).ToList(), allies, theirAllies)
+            : new FieldLayout(Classes(us), Classes(them), takenThem.Select(them.ClassAt).ToList(), takenUs.Select(us.ClassAt).ToList(), us.CanBoard ? 1 : 0, them.CanBoard ? 1 : 0, allies, theirAllies);
+        // how each wing stands: as it was ordered while the round is played out, then as it is ordered now, and as theirs seem to be about
+        _go = Enumerable.Range(0, 6).Select(k => !winged || rec != null && !play ? "" : play ? last!.OrderOf(k < 3 == att, k % 3) : k < 3 ? _orders[k] : signs.ElementAtOrDefault(k - 3)?.Order ?? "").ToArray();
         int lostUsNow = last == null ? 0 : att ? last.AttackerLost : last.DefenderLost, lostThemNow = last == null ? 0 : att ? last.DefenderLost : last.AttackerLost;
         bool hitUs = last != null && (att ? last.AttackerDamage : last.DefenderDamage) > 0, hitThem = last != null && (att ? last.DefenderDamage : last.AttackerDamage) > 0;
         int edge = last == null ? 0 : att ? last.Edge : -last.Edge;
@@ -281,6 +302,16 @@
                     }
                 </defs>
             </svg>
+            @if (winged)
+            {
+                <span class="bt-lane-line" style="left:33.9%" aria-hidden="true"></span><span class="bt-lane-line" style="left:66.1%" aria-hidden="true"></span>
+                @if (rec == null)
+                {
+                    int fu = _flag >= 0 ? _flag : Lanes.FlagIn(us), ft = Lanes.FlagIn(them);
+                    @if (fu >= 0) { <span class="bt-pennant mine" style="top:@(HullShapes.F((lay.BandBottom - 1.3) / lay.Height * 100))%;left:@(HullShapes.F(17.5 + 32.5 * fu))%;color:@accentUs" title="Your flagship is in this wing"><Icon Name="flying-flag" Size="18" /></span> }
+                    @if (ft >= 0) { <span class="bt-pennant" style="top:@(HullShapes.F((lay.BandTop + 1.3) / lay.Height * 100))%;left:@(HullShapes.F(17.5 + 32.5 * ft))%;color:@accentThem" title="Their flagship is in this wing"><Icon Name="flying-flag" Size="18" /></span> }
+                }
+            }
             <div class="bt-row theirs" data-row="theirs">@Hulls(them, us, false, lay, takenThem, takenUs, lostThemNow, lostUsNow, hitThem, rec)@Wings(them, lay.TheirWing, lay, false)</div>
             <div class="bt-row mine" data-row="ours">@Hulls(us, them, true, lay, takenUs, takenThem, lostUsNow, lostThemNow, hitUs, rec)@Wings(us, lay.OurWing, lay, true)</div>
             @* the round played out over the ships: js/battle.js reads which card each side played and how hard, and where the hulls stand *@
@@ -327,8 +358,8 @@
             };
             if (state == "taken") { @Hull(cls, spot, lay, "gone", me, "", "", "", ghost: true) }
             // the third kept back stands off behind the line until it goes in: the last of it to be lost
-            bool hangsBack = s.Reserve == LineOut.Held && state == "afloat" && i >= s.Hulls - Math.Max(1, s.Hulls / 3);
-            @Hull(cls, spot, lay, state + (scarred ? " scarred" : "") + (hangsBack ? " back" : "") + (ours ? "" : " up"), me, extra, title, i.ToString(), ghost: false)
+            bool hangsBack = s.Reserve == LineOut.Held && state == "afloat" && Lanes.Place(s, i) >= s.Hulls - Math.Max(1, s.Hulls / 3);
+            @Hull(cls, spot, lay, state + (scarred ? " scarred" : "") + (hangsBack ? " back" : "") + (ours ? "" : " up") + (state is "afloat" or "hit" && _go[(ours ? 0 : 3) + Lanes.Of(s, i)] is { Length: > 0 } go ? " go-" + go : ""), me, extra, title, i.ToString(), ghost: false, lane: lay.InWings ? Lanes.Of(s, i) : -1)
         }
         for (int k = 0; k < takenThere.Count && s.Hulls + k < spots.Count; k++)
         {
@@ -370,7 +401,7 @@
 
     /// <summary>One hull: its ship in its box, mirrored in the upper row, with the drive's glow at the stern, the house's colour over its
     /// painted plates and the fire of a hit; the burst it makes when it goes is js/battle.js's.</summary>
-    private RenderFragment Hull(string cls, FieldLayout.Spot spot, FieldLayout lay, string state, string colour, string extra, string title, string id, bool ghost) => __builder =>
+    private RenderFragment Hull(string cls, FieldLayout.Spot spot, FieldLayout lay, string state, string colour, string extra, string title, string id, bool ghost, int lane = -1) => __builder =>
     {
         var sh = HullShapes.Of(cls); string F(double x) => HullShapes.F(x);
         string style = $"left:{F(spot.X - spot.W / 2)}%;top:{F((spot.Y - spot.H / 2) / lay.Height * 100)}%;width:{F(spot.W)}%;height:{F(spot.H / lay.Height * 100)}%;--c:{colour}{extra}";
@@ -381,7 +412,7 @@
         }
         else
         {
-            <span class="bt-hull @state" data-hull="@(id.StartsWith("wing:") ? null : id)" data-wing="@(id.StartsWith("wing:") ? id : null)" data-state="@(state.Split(' ')[0])" data-class="@sh.Class" title="@title" style="@style">
+            <span class="bt-hull @state" data-hull="@(id.StartsWith("wing:") ? null : id)" data-wing="@(id.StartsWith("wing:") ? id : null)" data-state="@(state.Split(' ')[0])" data-class="@sh.Class" data-lane="@(lane >= 0 ? lane : null)" title="@title" style="@style">
                 <svg viewBox="0 0 @F(sh.Length) @F(sh.Height)" aria-hidden="true" focusable="false">
                     <g transform="@flip">
                         <ellipse class="glow" cx="@F(sh.GlowX - 0.6)" cy="@F(sh.GlowY)" rx="3.2" ry="@F(sh.GlowR)" />
@@ -416,6 +447,69 @@
     /// <summary>The orders given with a card (docs/MILITARY.md, "The reserve, the target and the ground"): what the line fires at, and whether the
     /// reserve goes in. Both are for one round.</summary>
     private string _aim = "";
+    /// <summary>The orders to the wings for this round, left to right, and the wing the flagship goes to (-1: it stays).</summary>
+    private readonly string[] _orders = { "", "", "" };
+    private int _flag = -1;
+    private string[] _go = { "", "", "", "", "", "" };
+    /// <summary>The round is being played out over the field: the wings stand as they were ordered in it, then as they are ordered now.</summary>
+    private bool _playing;
+    private int _playedNo;
+    private async void Playing() { int no = ++_playedNo; _playing = true; await Task.Delay(5200); if (no == _playedNo) { _playing = false; await InvokeAsync(StateHasChanged); } }
+
+    private static readonly (string Id, string Label, string Tip)[] WingWays =
+    {
+        (Lanes.On, "Come on", "The wing closes with the ships opposite. It catches a wing that is cutting across, and runs into the fire of one that draws back. It goes further with the press, or with boarders."),
+        (Lanes.Back, "Draw back", "The wing gives ground, and lets them follow into the fire of the whole line. It beats a wing that comes on, and is cut off by one that cuts across. It goes further with the line."),
+        (Lanes.Across, "Cut across", "The wing turns over the path of the ships opposite. It cuts off a wing that draws back, and shows its side to one that comes on. It goes further with skirmish, or with torpedoes."),
+    };
+    /// <summary>The arrow of an order: towards the other line, away from it, or over its path. Theirs is the same, turned about.</summary>
+    private static MarkupString Arrow(string order, bool theirs = false) => new($"<svg class=\"bt-arrow{(theirs ? " down" : "")}\" viewBox=\"0 0 20 20\" width=\"18\" height=\"18\" aria-hidden=\"true\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" d=\"{order switch { Lanes.On => "M10 17V4M4.5 9.5L10 4l5.5 5.5", Lanes.Back => "M10 3v13M4.5 10.5L10 16l5.5-5.5", Lanes.Across => "M3 16C4 8 9 6 16 6M11.5 2L16 6l-4.5 4.5", _ => "M4 10h12" }}\"/></svg>");
+
+    private static string SignSays(FleetSystem.WingSign s) => s.Gone ? "Nobody is left here"
+        : s.Shaken ? "Beaten last round, and shaken"
+        : (s.Order switch { Lanes.On => "They look set to come on", Lanes.Back => "They look set to draw back", Lanes.Across => "They look set to cut across", _ => "They look set to keep station" }) + $", about {s.InTen} in 10";
+
+    /// <summary>Under the field, a column a wing: what the ships opposite seem to be about, and the wing's orders (docs/MILITARY.md, "The wings").</summary>
+    private RenderFragment WingStrip(JoinedBattle b, BattleSide us, BattleSide them, string mine, List<FleetSystem.WingSign> signs) => __builder =>
+    {
+        int flag = Lanes.FlagIn(us), stands = _flag >= 0 ? _flag : flag, most = Lanes.Signals(us);
+        <div class="bt-wings" data-wings="@most">
+            @for (int k = 0; k < Lanes.Count; k++)
+            {
+                int l = k; var sign = signs[l]; string name = l == Lanes.Centre ? "Your centre" : l == Lanes.Left ? "Your left wing" : "Your right wing"; int afloat = Lanes.Afloat(us, l);
+                bool shaken = us.Shaken.Contains(l) && stands != l;
+                <div class="bt-wing @(shaken ? "shaken" : "")" data-wing-lane="@l">
+                    <p class="bt-sign @(sign.Shaken || sign.Gone ? "open" : "")" data-sign="@(sign.Gone ? "gone" : sign.Shaken ? "shaken" : sign.Order)" data-sign-in="@sign.InTen" title="@(sign.Shaken ? "A wing of yours that comes on or cuts across here has the better of it for certain. A round steadies them, or their flagship." : "What your officers make of the wing opposite. It is as good as their read of the other admiral.")">@if (!sign.Shaken && !sign.Gone) { @Arrow(sign.Order, theirs: true) }<span>@SignSays(sign)</span></p>
+                    <div class="bt-wing-row">
+                        <b>@name <small>@(afloat == 0 ? "gone" : shaken ? "shaken" : Counted.Hulls(afloat))</small></b>
+                        <span class="bt-wo-set" role="group" aria-label="@name">
+                            @foreach (var way in WingWays)
+                            {
+                                bool on = _orders[l] == way.Id; string? no = afloat == 0 ? "There is no ship left in that wing" : shaken ? "Beaten last round, it will not answer: it steadies in a round, or at once if your flagship goes to it" : null;
+                                <button type="button" class="bt-wo @(on ? "on" : "")" data-wing-order="@way.Id" aria-pressed="@(on ? "true" : "false")" disabled="@(no != null)" title="@(no != null ? no + "." : way.Tip)" @onclick="() => Order(l, way.Id, most)">@Arrow(way.Id)<span>@way.Label</span></button>
+                            }
+                        </span>
+                        @if (flag >= 0) { <button type="button" class="bt-flag @(stands == l ? "on" : "")" data-wing-flag="@l" aria-pressed="@(stands == l ? "true" : "false")" disabled="@(afloat == 0)" aria-label="@("Your flagship in " + name.ToLowerInvariant())" title="@(stands == l ? "Your flagship is here. What this wing wins or loses counts for two fifths more, and it answers even when it has been beaten. If it is beaten, its commander is in the more danger." : "Send your flagship here. What the wing wins or loses then counts for two fifths more, and a shaken wing answers again.")" @onclick="() => Flag(l, flag)"><Icon Name="flying-flag" Size="17" /></button> }
+                    </div>
+                </div>
+            }
+        </div>
+    };
+    private void Order(int lane, string order, int most)
+    {
+        if (_orders[lane] == order) { _orders[lane] = ""; return; }
+        _orders[lane] = order;
+        // more wings than can be signalled: the oldest of the others gives up its order
+        _asked.Remove(lane); _asked.Add(lane); _asked.RemoveAll(l => _orders[l].Length == 0);
+        while (_asked.Count > most) { _orders[_asked[0]] = ""; _asked.RemoveAt(0); }
+    }
+    private readonly List<int> _asked = new();
+    private void Flag(int lane, int now)
+    {
+        _flag = lane == now ? -1 : lane;
+        var us = _b!.Side(G.World!.Protagonist!.HouseId); int stands = _flag >= 0 ? _flag : now;
+        for (int l = 0; l < Lanes.Count; l++) if (us.Shaken.Contains(l) && stands != l) _orders[l] = "";
+    }
     private bool _send;
     private static string? Cap0(string? s) => s == null ? null : Cap(s);
     private static readonly (string, string, string)[] LineWays =
@@ -434,7 +528,7 @@
     {
         if (refusal != null) return;
         _show = true;
-        if (G.PlayTactic(BattleId, tactic, _aim, _send) != null) { _aim = ""; _send = false; Heard(); }
+        if (G.PlayTactic(BattleId, tactic, _aim, _send, _orders.ToArray(), _flag) != null) { _aim = ""; _send = false; _flag = -1; Array.Fill(_orders, ""); _asked.Clear(); Heard(); }
     }
     private void Leave() { _show = true; if (G.LeaveToAdmiral(BattleId)) Heard(); }
     /// <summary>A round played is heard as the drums; the last one as its result, victory or defeat (a withdrawal keeps the drums).</summary>

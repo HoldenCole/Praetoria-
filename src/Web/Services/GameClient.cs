@@ -458,11 +458,11 @@ public sealed class GameClient
     public bool StewardKeeps { get => _stewardKeeps; set { _stewardKeeps = value; if (World is { } w) w.StewardKeeps = value; } }
     /// <summary>Play a round of a joined battle by hand: the round fought, or null when it was refused. A round is final: Undo goes back no
     /// further than the year as it stands after it, so neither the round nor anything done before it this year can be taken back.</summary>
-    public BattleRound? PlayTactic(string battleId, string tactic, string aim = "", bool send = false)
+    public BattleRound? PlayTactic(string battleId, string tactic, string aim = "", bool send = false, IReadOnlyList<string>? orders = null, int flag = -1)
     {
         if (Turn == null || World == null) return null;
         Changing();
-        var cmd = new PlayTacticCommand(World.ProtagonistId, battleId, tactic, Turn.Fleets, aim, send);
+        var cmd = new PlayTacticCommand(World.ProtagonistId, battleId, tactic, Turn.Fleets, aim, send, orders, flag);
         bool ok = Turn.Executor.TryExecute(cmd, new CommandContext(World, WorldBuilder.RngFor(World)));
         Turn.SyncRng();
         LastNotice = ok ? null : $"Could not: {cmd.Said(World)}.";

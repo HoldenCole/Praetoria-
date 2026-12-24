@@ -580,6 +580,36 @@
 .bt-hull.taken svg { animation: bt-cross .9s ease-in-out 3.3s both; }
 .bt-hull.prize-new svg { animation: bt-in .4s ease-out 4.1s both; }
 .bt-hull.scatter svg { animation: bt-flee 1.2s ease-in 4.5s both; }
+/* the wings (docs/MILITARY.md, "The wings"): three columns, and a wing stands towards the other line, away from it or aslant, as it is ordered or seems to be about */
+.bt-hull { transition: transform .9s cubic-bezier(.3, .1, .2, 1); }
+.bt-hull.go-on { transform: translateY(-34%); } .bt-hull.up.go-on { transform: translateY(34%); }
+.bt-hull.go-back { transform: translateY(26%) scale(.93); } .bt-hull.up.go-back { transform: translateY(-26%) scale(.93); }
+.bt-hull.go-across { transform: translate(7%, -12%) rotate(-11deg); } .bt-hull.up.go-across { transform: translate(-7%, 12%) rotate(-11deg); }
+.bt-lane-line { position: absolute; top: 24%; bottom: 8%; width: 1px; background: linear-gradient(transparent, rgba(116, 183, 162, .22) 20% 80%, transparent); pointer-events: none; }
+.bt-pennant { position: absolute; top: 44%; translate: -50% -50%; filter: drop-shadow(0 1px 2px #000) brightness(1.35); z-index: 1; }
+.bt-wings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1.2rem; padding: .4rem 1.6rem .55rem; background: rgba(14, 4, 9, .62); position: relative; }
+/* a battle in wings has more to order and as much room: the ships come up between the two commanders, and on a low screen the cards lie flat, so all of it is in view */
+.battle-box .bt-stage.winged .bt-field { margin-top: -3.2rem; } .battle-box .bt-stage.winged .bt-sides { position: relative; z-index: 2; pointer-events: none; } .bt-stage.winged .bt-sides > * { pointer-events: auto; }
+@media (max-height: 950px) { .bt-lower.winged .ui-card.bt-card { flex-direction: row; justify-content: flex-start; align-items: center; gap: .6rem; min-height: 0; padding: .35rem .6rem; text-align: left; } .battle-box .bt-stage.winged .bt-field { max-height: 38vh; } }
+.bt-intro { display: flex; flex-wrap: wrap; gap: .1rem 1.6rem; } .bt-intro > p { margin: 0; }
+.bt-wing { min-width: 0; display: flex; flex-direction: column; gap: .25rem; align-items: center; }
+.bt-sign { display: flex; align-items: center; justify-content: center; gap: .4rem; margin: 0; font: italic 400 1rem/1.3 var(--f-prose); color: var(--ink); }
+.bt-sign.open { color: var(--good); }
+.bt-arrow { flex: none; } .bt-arrow.down { transform: rotate(180deg); }
+.bt-wing-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .3rem .6rem; font: 400 .9333rem/1.2 var(--f-ui); color: var(--ink-dim); }
+.bt-wing-row > b { color: var(--ink); font-weight: 600; } .bt-wing-row > b small { color: var(--ink-dim); font-weight: 400; } .bt-wing.shaken > .bt-wing-row > b small { color: var(--bad); }
+.bt-wo-set { display: inline-flex; }
+.bt-wo, .bt-flag { display: inline-flex; align-items: center; gap: .3rem; padding: .35rem .6rem; border: 0; margin: 0; background: var(--plate); box-shadow: var(--sh-plate); color: var(--ink-dim); font: 600 .8667rem/1 var(--f-ui); cursor: pointer; }
+.bt-wo + .bt-wo { margin-left: 1px; } .bt-flag { padding: .35rem .45rem; }
+.bt-wo:hover:not(:disabled), .bt-flag:hover:not(:disabled) { color: var(--ink); filter: brightness(1.2); }
+.bt-wo.on, .bt-flag.on { background: #2a6e5e; color: #fff; } .bt-wo:disabled, .bt-flag:disabled { opacity: .45; cursor: default; }
+.bt-signals { font: 400 .9333rem/1.3 var(--f-ui); color: var(--ink-dim); }
+.bt-lower { display: flex; flex-direction: column; } .bt-main { display: flex; flex-direction: column; gap: .7rem; min-width: 0; }
+.bt-lower.two { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(20rem, 1fr); gap: 1.2rem; align-items: start; }
+.bt-wings-said { margin: .4rem 0 0; padding-left: 1.1rem; font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); }
+.bt-turning { font-weight: 600; }
+@media (max-width: 70rem) { .bt-lower.two { grid-template-columns: minmax(0, 1fr); } .bt-wo > span { display: none; } }
+@media (prefers-reduced-motion: reduce) { .bt-hull { transition: none; } }
 .bt-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 /* the lines slide past each other and each ship rides a little, so the field is never a still picture */
 .bt-row { animation: bt-slide 24s ease-in-out infinite alternate; } .bt-row.theirs { --sl: -1; }
