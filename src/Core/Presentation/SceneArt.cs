@@ -26,7 +26,7 @@ public static class SceneArt
         // where an evening for two is spent (Evenings): nobody is drawn in them, since anyone may be there
         "garden-fountain", "moth-room", "rain-window", "two-chairs", "city-roof", "theatre-box",
         // the campaign Nine Days at the Gallows: the wall and the army before it, two chairs between the lines, and what grew there
-        "dead-ground", "folding-chairs", "apple-tree", "crate-ship", "bed-row", "light-across", "light-out",
+        "dead-ground", "folding-chairs", "apple-tree", "crate-ship", "bed-row", "light-across", "light-out", "light-asks",
     };
 
     /// <summary>The painting a report opens on when nothing in it chooses one: the hall with a great window on a ringed world.</summary>

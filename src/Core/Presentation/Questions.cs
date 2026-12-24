@@ -346,7 +346,7 @@ public static class Questions
         var ask = Do(SlightSystem.Ask); var joke = Do(SlightSystem.Joke);
         var question = new Question
         {
-            Key = Slight + ":" + by.Id + ":" + to.Id, Kind = Slight, Scene = Way("intrigue", "gallery-moon", "theatre-box", "treaty-room", "hall-ring"), Due = sl.Turn + 1,
+            Key = Slight + ":" + by.Id + ":" + to.Id, Kind = Slight, Scene = sl.Deed.Contains("theatre") ? "theatre-box" : Way("intrigue", "gallery-moon", "treaty-room", "hall-ring"), Due = sl.Turn + 1,
             Title = family ? $"A Slight to {to.Name}" : $"A Slight from {by.Name}",
             Body = SlightSystem.Yours(w, sl.Deed) + "\n" + SlightTold(w, me, by, to, sl) + "\n" + SlightUnder(w, me, house, by, bh, sl),
             Facts = $"{by.Name} of {bh.Name}{(Ties.Closest(w, me, by) is { Length: > 0 } t ? ", " + t + "," : "")} thinks {Counted.Figure(Opinion.Of(w, by, me))} of you. "

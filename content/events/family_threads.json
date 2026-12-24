@@ -2031,7 +2031,7 @@
     },
     {
       "id": "what_do_you_do_all_night",
-      "scene": "light-across",
+      "scene": "light-asks",
       "tier": "setpiece",
       "weight": 70,
       "repeatable": false,

@@ -233,6 +233,7 @@ else
             StateHasChanged(); for (int t = 0; t < ms && !_skip; t += 60) await Task.Delay(60);
             if (_gone) return;
         }
+        if (_log.Count == 0) { _log.Add(_say = r.Acts.Count == 0 ? "Both sides held where they stood, and watched each other." : "The companies changed their ground, and nobody met."); _hurt = new(); _burst = -1; StateHasChanged(); for (int t = 0; t < 1600 && !_skip; t += 60) await Task.Delay(60); if (_gone) return; }
         if (_b != b) return;
         _log.Add(GroundProse.Will(b, r, before)); _playing = false; Settle();
     }
