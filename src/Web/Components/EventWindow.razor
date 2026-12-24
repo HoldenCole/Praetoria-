@@ -42,7 +42,7 @@
             {
                 var oh = w.House(o.HouseId);
                 <div class="ev-cast l @(o.Alive ? "" : "dead")">
-                    <Portrait Id="@o.Id" Name="@o.Name" Sex="@o.Sex" Age="@o.Age" Alive="@o.Alive" Accent="@(oh?.AccentColor ?? "#888888")" Size="132" Height="164" />
+                    <Portrait Id="@o.Id" Name="@o.Name" Sex="@o.Sex" Age="@o.Age" Alive="@o.Alive" Accent="@(oh?.AccentColor ?? "#888888")" Mood="@(outcome && b.Item.Reply is { } heard && heard.Id == o.Id ? heard.Mood : "")" Size="132" Height="164" />
                     <div class="ev-plate"><b>@o.Name</b><span>@Plate(lead.role, oh, o)@(o.Alive ? "" : $" · died at {o.Age}")</span></div>
                 </div>
             }
@@ -64,6 +64,16 @@
                 @* what came of the answer: the answer given, what it did as chips with the real figures, and what the chronicle wrote *@
                 <div class="ev-mid ev-out" data-outcome="1">
                     <div class="ev-said" data-answer="1"><Icon Name="check" Tone="good" Size="18" /><span class="k">You answered</span>@{ string chose = b.Answer.Length > 0 ? b.Answer : told!.Chose; }<q class="@(chose.Contains('“') ? "bare" : "")">@chose</q></div>
+                    @* the person answers back, their face set by what you said (docs/EVENTS.md, "They answer") *@
+                    @if (b.Item.Reply is { } reply && w.Char(reply.Id) is { } sayer)
+                    {
+                        var sh = w.House(sayer.HouseId);
+                        <div class="ev-reply @reply.Mood" data-reply="@reply.Mood">
+                            <Portrait Id="@sayer.Id" Name="@sayer.Name" Sex="@sayer.Sex" Age="@sayer.Age" Alive="@sayer.Alive" Accent="@(sh?.AccentColor ?? "#888888")" Mood="@reply.Mood" Size="104" Height="128" />
+                            <div><b>@sayer.Name</b><p>@reply.Says</p></div>
+                        </div>
+                    }
+                    else if (b.Item.Reply is { Id: "" } unnamed) { <div class="ev-reply lone" data-reply="told"><p>@unnamed.Says</p></div> }
                     <div class="ev-came" data-came="@told!.Items.Count">
                         <div class="qh">What came of it</div>
                         @if (told.Items.Count > 0) { <EffectChips Items="told.Items" Tips="true" Max="14" Class="ev-fx-out" data-outcome-chips="1" /> }

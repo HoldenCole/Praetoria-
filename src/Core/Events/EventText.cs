@@ -21,6 +21,12 @@ public sealed class EventText
     /// <summary>How many versions of its words the card has: its own, and each in <see cref="Versions"/>.</summary>
     public int VersionCount => 1 + Versions.Count;
 
+    /// <summary>What somebody says to each answer (JSON "replies", by choice), where the text has it (<see cref="Presentation.Replies"/>).</summary>
+    public IReadOnlyDictionary<string, WrittenReply> Replies { get; init; } = new Dictionary<string, WrittenReply>();
+    /// <summary>The reply to a choice in the version named, else the text's own; null when none is written.</summary>
+    public WrittenReply? ReplyOf(string choiceId, int version) =>
+        Of(version) is { } v && v.Replies.TryGetValue(choiceId, out var own) ? own : Replies.TryGetValue(choiceId, out var r) ? r : null;
+
     private TextVersion? Of(int version) => version >= 1 && version <= Versions.Count ? Versions[version - 1] : null;
 
     /// <summary>The title in the version named (the text's own where that version has none).</summary>
@@ -42,4 +48,9 @@ public sealed class TextVersion
     public string? Title { get; init; }
     public string Body { get; init; } = "";
     public IReadOnlyDictionary<string, string> Choices { get; init; } = new Dictionary<string, string>();
+    public IReadOnlyDictionary<string, WrittenReply> Replies { get; init; } = new Dictionary<string, WrittenReply>();
 }
+
+/// <summary>A reply written for one answer: the role that speaks (the report's first where none is named), the set of the face ("" for the one
+/// their change of heart gives), and the words. JSON: "text", or { "by": "castor", "mood": "warm", "says": "text" }.</summary>
+public sealed record WrittenReply(string By, string Mood, string Says);

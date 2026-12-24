@@ -20,6 +20,8 @@ public sealed class BriefingItem
     public bool Resolved { get; internal set; }
     /// <summary>The choice that was taken, so a report opened again says how it was answered (docs/PLAYTHROUGH.md, reports).</summary>
     public string ChosenId { get; internal set; } = "";
+    /// <summary>What somebody in the report said to the answer, and how their face was set (<see cref="Presentation.Replies"/>); null when nobody spoke.</summary>
+    public Presentation.Reply? Reply { get; internal set; }
     /// <summary>The question, for one the game is waiting on; null for a report drawn from the deck. Its words are as the world stands now,
     /// and once it is answered, as they stood when it was.</summary>
     public Presentation.Question? Question { get; internal set; }
@@ -406,7 +408,7 @@ public sealed class TurnController
         if (Phase != TurnPhase.Action) return SaveSystem.Serialize(World);
         World.MidYear = new MidYear
         {
-            Reports = _briefing.Select(b => new PendingReport { EventId = b.Fired.Def.Id, Roles = new Dictionary<string, string>(b.Fired.Binding.All), Resolved = b.Resolved, ChosenId = b.ChosenId, Version = b.Fired.Version }).ToList(),
+            Reports = _briefing.Select(b => new PendingReport { EventId = b.Fired.Def.Id, Roles = new Dictionary<string, string>(b.Fired.Binding.All), Resolved = b.Resolved, ChosenId = b.ChosenId, Version = b.Fired.Version, Reply = b.Reply }).ToList(),
             // the questions in their order: one still standing is gathered again from the world; one answered keeps what it said
             Questions = Questions.Select(q => PendingQuestion.Of(q.Question!, q.Resolved, q.ChosenId)).ToList()
         };
@@ -425,7 +427,7 @@ public sealed class TurnController
         foreach (var r in mid.Reports)
         {
             if (_content.Event(r.EventId) is not { } def) continue;
-            _briefing.Add(new BriefingItem(new FiredEvent(def, Binding.From(r.Roles), r.Version)) { Resolved = r.Resolved, ChosenId = r.ChosenId });
+            _briefing.Add(new BriefingItem(new FiredEvent(def, Binding.From(r.Roles), r.Version)) { Resolved = r.Resolved, ChosenId = r.ChosenId, Reply = r.Reply });
         }
         NoteMoments();   // what was marked this year before the save has had its reports drawn already
         Phase = TurnPhase.Action;
@@ -477,7 +479,7 @@ public sealed class TurnController
 
         var cmd = new ResolveChoiceCommand(Engine, item.Fired, choiceId, World.ProtagonistId);
         bool ok = Executor.TryExecute(cmd, Context());
-        if (ok) { item.Resolved = true; item.ChosenId = choiceId; }
+        if (ok) { item.Resolved = true; item.ChosenId = choiceId; item.Reply = Presentation.Replies.To(World, _content, item.Fired, choiceId); }
         SyncRng();
         return ok;
     }

@@ -8,6 +8,20 @@
         "look_it_up": "Go back to the bank's books and look for the name.",
         "paint_over_it": "Have it painted over before the shop opens (100 credits).",
         "leave_it_showing": "Leave both names up, and see who stops to read them."
+      },
+      "replies": {
+        "look_it_up": {
+          "mood": "calm",
+          "says": "“I'll come and hold the lamp,” says {livia.first}. {livia.He} has gone rather quiet. “You went white, you know. Up there on the pavement. What was it that you remembered?”"
+        },
+        "paint_over_it": {
+          "mood": "proud",
+          "says": "“As you like,” {livia.he} says. {livia.He} looks at {livia.his} thumbnail, and wipes it clean on the doorpost, where you will see the mark every morning."
+        },
+        "leave_it_showing": {
+          "mood": "warm",
+          "says": "“Good,” says {livia.first}. “Somebody's bound to stop. I should like to see who it is.” {livia.He} moves {livia.his} chair to the window that afternoon, and does the accounts from there."
+        }
       }
     },
     {
@@ -18,6 +32,20 @@
         "say_you_never_looked": "“No. I signed what was put in front of me. All of it.”",
         "say_you_saw_it": "“Yes. I saw it, and I turned the page.”",
         "ask_whose_side": "Ask {livia.him} who has been paying for the law books."
+      },
+      "replies": {
+        "say_you_never_looked": {
+          "mood": "calm",
+          "says": "“All of it,” {livia.he} says after you. “Four hundred.” {livia.He} does not pick the papers up. “I think I'd almost rather that you'd seen it. Then there would only be the one.”"
+        },
+        "say_you_saw_it": {
+          "mood": "warm",
+          "says": "{livia.first} lets out a breath. “I knew,” {livia.he} says. “There's a dent in it, from a thumb.” {livia.He} looks at you for some time. “You're the first person at that bank who has ever told me the truth. It would have to be about this.”"
+        },
+        "ask_whose_side": {
+          "mood": "stern",
+          "says": "“Yours,” {livia.he} says at once. “I have been on your side since I could walk. That's why I am asking you, and not the judge.” {livia.He} has left the law books on the counter when you look round."
+        }
       },
       "versions": [
         {
@@ -34,6 +62,20 @@
         "give_her_a_third": "Tell her that a third of it is hers, and write it down (1,200 credits).",
         "show_her_the_receipt": "Show her the receipt, and tell her whose hand that is.",
         "pay_her_and_wish_her_well": "Pay her what she is owed, and wish her well."
+      },
+      "replies": {
+        "give_her_a_third": {
+          "mood": "warm",
+          "says": "She reads it twice and folds it small. “A third,” she says. “Father always said that I'd have the shop.” She takes the apron down off the nail, and puts it on again. “We open at eight. You're generally late.”"
+        },
+        "show_her_the_receipt": {
+          "mood": "calm",
+          "says": "“I know,” she says. “I've known since the second week. You sign for the flour.” She holds the receipt up to the light. “I only wanted to see whether you'd ever show me.”"
+        },
+        "pay_her_and_wish_her_well": {
+          "mood": "calm",
+          "says": "She counts it, because she counts everything, and gives you back one credit too many. “You do that every month,” she says. “I never liked to mention it.”"
+        }
       }
     },
     {
@@ -44,6 +86,20 @@
         "you_were_wrong": "“You were. Here is your money, and you'll never have the votes.” (1,500 credits)",
         "you_were_right": "“You weren't. But it will cost you more than it used to.”",
         "ask_for_the_other_five": "Ask her what became of the five who came running."
+      },
+      "replies": {
+        "you_were_wrong": {
+          "mood": "stern",
+          "says": "She moves the money about with one finger, as if there might be something under it. “What a pity,” she says. “I had you down for Treasurer.” She does not ask you to stay for the other half of the glass."
+        },
+        "you_were_right": {
+          "mood": "warm",
+          "says": "“Oh, good,” says {octavia.first}, and does fill your glass. “I was afraid that you had come here to be sorry. It wastes such a lot of time.”"
+        },
+        "ask_for_the_other_five": {
+          "mood": "proud",
+          "says": "“They were let go in the spring,” she says. “One of them keeps bees.” For a moment she seems to be looking at something behind you. “I buy the honey. It's very good. I couldn't tell you why I do that.”"
+        }
       },
       "versions": [
         {
@@ -65,6 +121,20 @@
         "win_without_it": "“Win without it, then. I know that you can.”",
         "pay_the_families": "Pay the nineteen families yourself, before it comes to court (3,000 credits)."
       },
+      "replies": {
+        "let_it_be_entered": {
+          "mood": "warm",
+          "says": "{livia.He} does not say anything clever. {livia.He} puts the bag down, and comes round the counter, and holds on to you hard enough to hurt. “I'll go easy on you,” says {livia.first} into your coat. “No. I shan't. You know that I can't.”"
+        },
+        "win_without_it": {
+          "mood": "calm",
+          "says": "“I can,” says {livia.first}. “I said so.” {livia.He} takes the page out of the bag and gives it to you. “You had better have this, then. I don't want to be the one who loses it.”"
+        },
+        "pay_the_families": {
+          "mood": "proud",
+          "says": "“So they'll have their money,” {livia.he} says slowly, “and nobody will ever have to say why.” {livia.He} looks at you with real admiration, and you find that you do not care for it. “That is exactly what she'd have done.”"
+        }
+      },
       "versions": [
         {
           "if": "octavia_broken",
@@ -84,6 +154,20 @@
         "both_names": "“Orrell and Crane. In that order.”",
         "your_own_name": "“Crane. And use the thick paint this time.”",
         "leave_it_bare": "Have it oiled and put back, with nothing on it at all."
+      },
+      "replies": {
+        "both_names": {
+          "mood": "warm",
+          "says": "“That's eleven letters and an ‘and’,” says the painter. {livia.first} is counting out the coins already, and will not let you see {livia.his} face."
+        },
+        "your_own_name": {
+          "mood": "calm",
+          "says": "“It's a good name,” says {livia.first}, watching the brush. “It will look well.” After a while {livia.he} adds, “They'll both be under there now.”"
+        },
+        "leave_it_bare": {
+          "mood": "warm",
+          "says": "“They'll never find us,” says {livia.first}. {livia.He} runs a hand along the clean wood. “No, they will, won't they? It'll be the only one in the street that doesn't say anything.”"
+        }
       },
       "versions": [
         {
@@ -108,6 +192,20 @@
         "lift_the_corner": "Put your hand flat on the page, and lift the corner.",
         "read_them_all_yourself": "Send the clerk to bed, and read all of them yourself.",
         "go_back_to_bed": "Take your lamp, and go back upstairs."
+      },
+      "replies": {
+        "lift_the_corner": {
+          "mood": "warm",
+          "says": "“You're not supposed to,” the clerk says, and stops. You both look at the receipt. “It's been paid,” says the clerk. “It's been paid, look.” And then, going back through the pile with inky fingers, faster and faster: “Oh, no. Oh, no.”"
+        },
+        "read_them_all_yourself": {
+          "mood": "warm",
+          "says": "“All of them?” says the clerk. “It'll take you until morning.” You say that you know how long it takes."
+        },
+        "go_back_to_bed": {
+          "mood": "calm",
+          "says": "“Good night,” the clerk says, without looking up. Behind you, on the stairs, you can hear the pen."
+        }
       },
       "versions": [
         {

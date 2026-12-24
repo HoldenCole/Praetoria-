@@ -8,6 +8,20 @@
         "work_it_tonight": "Clear the desk, and work the problem yourself tonight.",
         "ask_who_wrote_it": "Write back, and ask her who sets the problem.",
         "tell_her_the_name": "Tell her the captain's name, and let the class have it."
+      },
+      "replies": {
+        "work_it_tonight": {
+          "mood": "calm",
+          "says": "Her answer comes by return. “Eleven? I managed four. I notice that you didn't write down what they all have in common. He's dead in every one, isn't he? I'm so sorry. I should have come myself.”"
+        },
+        "ask_who_wrote_it": {
+          "mood": "warm",
+          "says": "“I asked,” she writes. “They all looked at their boots. An instructor told me that it was older than he was, and to get on with my work. So I have written to Ren. Ren can find anything.”"
+        },
+        "tell_her_the_name": {
+          "mood": "warm",
+          "says": "“I put it on the board,” she writes. “Nobody said a word. Then the whole row at the back stood up. I had to pretend I was looking for the chalk.”"
+        }
       }
     },
     {
@@ -18,6 +32,20 @@
         "whose_hand_is_it": "Ask her whose hand is in the margin.",
         "take_the_page": "Take the page with you. She did not see you do it.",
         "leave_it_and_thank_her": "Put it back where it was, and thank her for telling you."
+      },
+      "replies": {
+        "whose_hand_is_it": {
+          "mood": "calm",
+          "says": "“You won't like it,” she says, when it has got dark. She turns the lamp. “I've seen this capital V before. It's on the plaque in the dining hall. It is old Legate Corwin's.”"
+        },
+        "take_the_page": {
+          "mood": "stern",
+          "says": "Her letter is one line long. “I would have copied it for you, if you had asked.”"
+        },
+        "leave_it_and_thank_her": {
+          "mood": "warm",
+          "says": "She puts it back in the box very exactly, and squares the edges. “I'll tell you whose hand it is,” she says. “Not today. Go home and have something to eat. It has waited this long.”"
+        }
       },
       "versions": [
         {
@@ -34,6 +62,20 @@
         "make_him_sit_down": "Make him sit down, and pour him something.",
         "ask_him_to_say_it_in_hall": "Tell him he said it in front of a hall, so he may unsay it there.",
         "shut_the_door": "Say that you heard him the first time, and shut the door."
+      },
+      "replies": {
+        "make_him_sit_down": {
+          "mood": "warm",
+          "says": "He sits on the edge of the chair as if it might be taken back. “I practised for you shutting the door,” he says, after a while. “I haven't got anything for this.”"
+        },
+        "ask_him_to_say_it_in_hall": {
+          "mood": "proud",
+          "says": "He goes red, and then nods. “They'll laugh,” he says. “No. They won't. That will be worse.” At the door he turns round. “You might come. I should like to have one face to say it to.”"
+        },
+        "shut_the_door": {
+          "mood": "stern",
+          "says": "Through the door you hear him stand there. “I would have done the same,” he says, to the wood. Then you hear his boots go down the steps, quite slowly."
+        }
       }
     },
     {

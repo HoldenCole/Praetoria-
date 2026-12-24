@@ -187,6 +187,16 @@ def validate_events(ev,tx):
         if "cooldown" in e and (not isinstance(e["cooldown"],int) or isinstance(e["cooldown"],bool) or e["cooldown"]<0): errors.append(f"[{eid}] cooldown must be a whole number of years, 0 or more")
         orphan=set(t.get("choices",{}))-cids
         if orphan: errors.append(f"[{eid}] orphan choice text {orphan}")
+        # what somebody says to each answer (docs/EVENTS.md, "They answer"): only the event's own choices, and only its own roles
+        rnames=[r["name"] for r in e.get("roles",[])]
+        for src in [t]+t.get("versions",[]):
+            for cid,r in src.get("replies",{}).items():
+                r=r if isinstance(r,dict) else {"says":r}
+                if cid not in cids: errors.append(f"[{eid}] reply to unknown choice '{cid}'")
+                if r.get("by") and r["by"] not in rnames: errors.append(f"[{eid}] reply by unknown role '{r['by']}'")
+                if not r.get("says","").strip(): errors.append(f"[{eid}] empty reply to '{cid}'")
+                if r.get("mood","") not in ("","calm","warm","proud","stern"): errors.append(f"[{eid}] reply to '{cid}': unknown mood '{r['mood']}'")
+                check_tokens(r.get("says",""),roles,f"{eid}/{cid}/reply")
         # the other versions of the words (docs/EVENTS.md, "Versions"): a body each, and only the event's own choices
         for vi,ver in enumerate(t.get("versions",[]),start=2):
             if not ver.get("body"): errors.append(f"[{eid}] version {vi} has no body")

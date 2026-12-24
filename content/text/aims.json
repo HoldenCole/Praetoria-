@@ -12,6 +12,32 @@
         "leave_a_sure_line": "Raise a line so sure that no one death can end it.",
         "see_to_what_is_needed": "Rest a little, and see to whatever the house needs next."
       },
+      "replies": {
+        "build_a_realm": {
+          "mood": "warm",
+          "says": "“More worlds.” {kin.first} looks at the map for some time. “All right. But you learn the names of the places. I won't live in a realm that nobody can find their way home in.”"
+        },
+        "make_the_fortune": {
+          "mood": "warm",
+          "says": "“So that no bad year can touch us.” {kin.first} says it over again. “I'd like that. I'd like to stop listening for the post.”"
+        },
+        "be_feared": {
+          "mood": "proud",
+          "says": "{kin.first} does not answer for a moment. “Then be sure who you want frightened,” {kin.he} says, “because it never is only the ones you meant.”"
+        },
+        "write_the_law": {
+          "mood": "warm",
+          "says": "“You will be out every night until it passes,” says {kin.first}, “and you'll practise on me at breakfast. Go on, then. Which law?”"
+        },
+        "leave_a_sure_line": {
+          "mood": "warm",
+          "says": "{kin.first} says nothing at all, and takes your hand, and does not give it back until the lamps are being put out."
+        },
+        "see_to_what_is_needed": {
+          "mood": "warm",
+          "says": "“Thank goodness,” says {kin.first}. “I was so afraid that you'd say something splendid.”"
+        }
+      },
       "versions": [
         {
           "if": "aim_met:line",

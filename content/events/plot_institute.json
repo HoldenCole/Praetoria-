@@ -568,6 +568,123 @@
       ]
     },
     {
+      "id": "left_to_you",
+      "scene": "own",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_institute",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "the_knights_orphan",
+          "value": true
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "eventFired",
+              "event": "the_boy_on_the_ice",
+              "value": true,
+              "years": 3
+            },
+            {
+              "type": "eventFired",
+              "event": "the_line_on_a_dead_man",
+              "value": true,
+              "years": 3
+            }
+          ]
+        },
+        {
+          "type": "eventFired",
+          "event": "the_man_who_asked_for_it",
+          "value": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "burn_the_book",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "book_on_the_fire",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} burned a book that an Emperor had left {self.him}. It took an hour."
+            }
+          ]
+        },
+        {
+          "id": "post_the_pages",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "pages_sent",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "Nine hundred plain covers went out from House Thorne, and for a week the whole court was very quiet and very polite."
+            }
+          ]
+        },
+        {
+          "id": "keep_the_book",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "book_kept",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "It was given out that the Institute's grey book was at Lesser Marrow. Several people of rank went to the country for their health."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "your_page_again",
       "scene": "intrigue",
       "tier": "setpiece",
@@ -587,10 +704,21 @@
           "value": true
         },
         {
-          "type": "eventFired",
-          "event": "the_man_who_asked_for_it",
-          "value": true,
-          "years": 2
+          "type": "any",
+          "of": [
+            {
+              "type": "eventFired",
+              "event": "the_man_who_asked_for_it",
+              "value": true,
+              "years": 2
+            },
+            {
+              "type": "eventFired",
+              "event": "left_to_you",
+              "value": true,
+              "years": 2
+            }
+          ]
         }
       ],
       "choices": [

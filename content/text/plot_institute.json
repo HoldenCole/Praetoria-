@@ -13,11 +13,25 @@
     {
       "id": "the_pages_she_offers",
       "title": "Half the Court, by Name",
-      "body": "{livia.name} receives you with her shoes off and a grey account book open on her knees. “Thirty years of cadets,” she says. “Half the court, and most of the fleet, at sixteen, in one line each. I have not slept.” She turns it to show you a duke. She turns it to show you a judge. “You were there last. You know which of these lines are true. I would like you to read it with me, one evening a week, and tell me who has changed.” She has her thumb on a page, and has left it there a little too long. “In return,” she says, “you may choose any three and take them home.”",
+      "body": "{livia.name} receives you with her shoes off and a grey account book open on her knees. “Thirty years of cadets,” she says. “Half the court, and most of the fleet, at sixteen, in one line each. I have not slept.” She turns it to show you an admiral. She turns it to show you a judge. “You were there last. You know which of these lines are true. I would like you to read it with me, one evening a week, and tell me who has changed.” She has her thumb on a page, and has left it there a little too long. “In return,” she says, “you may choose any three and take them home.”",
       "choices": {
         "read_it_with_her": "Sit down, and read it with her.",
         "ask_about_her_thumb": "Ask her whose page is under her thumb.",
         "shut_the_book": "Close it on her knees, and tell her what you think of it."
+      },
+      "replies": {
+        "read_it_with_her": {
+          "mood": "warm",
+          "says": "She moves over to make room. “Oh, good,” she says. “Begin with the judge. I have to dine with him on Thursday, and I would like to know what he's frightened of.”"
+        },
+        "ask_about_her_thumb": {
+          "mood": "proud",
+          "says": "She lifts it. It is her own. Livia: will not wait. She reads it out in the clerk's voice, and laughs, and shuts the book on her finger. “Well,” she says. “Was that worth an admiral?”"
+        },
+        "shut_the_book": {
+          "mood": "stern",
+          "says": "“Children,” she repeats. “Yes. They grow up, though, and they vote.” She opens it again before you have reached the door."
+        }
       }
     },
     {
@@ -27,7 +41,21 @@
       "choices": {
         "tell_him_you_never_knew": "Tell him your father never said a word of it to you either.",
         "ask_for_the_boys_name": "Ask him the name of the cadet who did not come back.",
-        "name_a_price": "Tell him that Lesser Marrow has been one fief for long enough."
+        "name_a_price": "Tell him that Lesser Marrow has been one world for long enough."
+      },
+      "replies": {
+        "tell_him_you_never_knew": {
+          "mood": "warm",
+          "says": "He puts his cup down with great care. “Never,” he says. “Not even to you. Thirty years.” It seems to be the worst thing that you could have told him. “What sort of a man does that?”"
+        },
+        "ask_for_the_boys_name": {
+          "mood": "calm",
+          "says": "It takes him a long time, though he has plainly not forgotten it. “Perrin,” he says. “He was called Perrin. He was the only one of them who asked me whether I was sure.”"
+        },
+        "name_a_price": {
+          "mood": "stern",
+          "says": "His face closes like a shop. “There,” he says, almost with relief. “I knew that there would be one of you in the end who was like the rest of us.”"
+        }
       }
     },
     {
@@ -48,12 +76,36 @@
         "send_them_their_pages": "Tell him to send every page to the one it was written about.",
         "keep_it_and_say_so": "Tell him to keep it, and let everybody know that it is kept."
       },
+      "replies": {
+        "put_it_on_the_fire": {
+          "mood": "warm",
+          "says": "“You knew what I wanted to hear,” he says, when there is only the spine left. “Your page was right. One could owe you.” He holds his hands out to the warmth. “Thank you.”"
+        },
+        "send_them_their_pages": {
+          "mood": "calm",
+          "says": "“Nine hundred of them,” he says. “They will hate me.” He thinks about it, and appears to grow a little younger. “Yes. They ought to have the chance. See that mine goes to my heir.”"
+        },
+        "keep_it_and_say_so": {
+          "mood": "proud",
+          "says": "“That is what I would have said,” he answers, “at your age.” He does not look at you again, and does not seem to be angry. He looks like someone who has lost a small bet."
+        }
+      },
       "versions": [
         {
           "if": "book_read",
           "body": "{octavian.name} sends for you, and there are only the two of you and a fire. “It was mine,” he says. “The second book. I hear that you have been helping my daughter to read it.” He lets that lie for a while. “I had charge of the Institute then, and there was no throne yet. I thought, if we know them young enough, nobody need ever be surprised.” The grey book is on the arm of his chair. “It is thirty years of frightened children being told that somebody had noticed.” His hands are not steady. “You have had the use of it, and you are in it. So you can tell me. What should I do?”"
         }
       ]
+    },
+    {
+      "id": "left_to_you",
+      "title": "Left to You",
+      "body": "Octavian Aurelian left the Imperium to his heir, and his horses to his groom, and one parcel to you. It takes two men to bring it up. It is the grey book. There is a note under the string in a hand that has begun to wander. It was mine, he has written. The second book. I had charge of the Institute at your age, more or less, and there was no throne yet. I thought, if we know them young enough, then nobody need ever be surprised. I have read it all again. It is thirty years of frightened children being told that somebody had noticed. You are in it, so I think that it is yours to say.",
+      "choices": {
+        "burn_the_book": "Put it on the fire, and stay until it is done.",
+        "post_the_pages": "Send every page to the one it was written about.",
+        "keep_the_book": "Lock it away, and let it be known that you have it."
+      }
     },
     {
       "id": "your_page_again",
@@ -67,7 +119,7 @@
       "versions": [
         {
           "if": "book_kept",
-          "body": "At a reception somebody you were at the Institute with takes you by the sleeve. They led the Standard next to yours, and once held your head under in a horse trough. They have had a good deal of wine, and they are keeping their voice down. “They say you told him to keep it,” they say. “So there is a line about me in the palace. I know what it is, too. Will do anything to be liked. I was sixteen.” They let go of your sleeve and smooth it flat. “I did not come to shout at you. I would, but you see I should like you to like me.” Then: “What does yours say?”"
+          "body": "At a reception somebody you were at the Institute with takes you by the sleeve. They led the Standard next to yours, and once held your head under in a horse trough. They have had a good deal of wine, and they are keeping their voice down. “They say you had it kept,” they say. “So there is a line about me in the palace. I know what it is, too. Will do anything to be liked. I was sixteen.” They let go of your sleeve and smooth it flat. “I did not come to shout at you. I would, but you see I should like you to like me.” Then: “What does yours say?”"
         }
       ]
     },

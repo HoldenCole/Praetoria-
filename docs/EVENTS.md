@@ -412,6 +412,16 @@ leave, a suit and a charge with their answers, and the alert that opens the char
 command; and six starts played ten years, every
 question plainly worded, not past its deadline, and every open answer a command that can be carried out.
 
+### They answer (2026-12-24)
+
+The person in a report answers back, and their face is set by what you said (`src/Core/Presentation/Replies.cs`; asked for in the price trend).
+A text entry may carry `"replies"`, by choice: the words alone, or `{ "by": "castor", "mood": "warm", "says": "..." }`. `by` is a role of the
+event (its first where none is named) and `mood` one of calm, warm, proud, stern; a version may carry its own. The words go through the same
+tokens as the body. Every scene of a start's plot that has somebody in it should have them. For any other report, whoever's opinion of you the
+answer moved by 3 or more says a line from the common pool, by their nature (proud, true, keen, hard, plain) and by how far it moved, and no
+line is said twice in a saga. Where the answer moved nobody, nobody speaks: a reply to nothing is noise. The checker refuses a reply to a choice
+the event does not have, or by a role it does not have.
+
 ## A plot for each start (2026-12-23)
 
 Every start tells a story of its own beside whatever the years bring (src/Core/Systems/StartPlot.cs): the Fallen House
@@ -426,7 +436,7 @@ the New Man (`plot_new_man.json`, "The Name Under the Paint", from year 4) the R
 - A `sameHouse` condition keeps a relative at your table only while they are of your house. Waits are written with `eventFired` and `years`.
 - The people a plot cannot begin without are spared illness and old age for nine years from its start. A deed or a battle may still
   take them, so each plot has a scene for the empty place: *The Book He Kept*, *The Empty Place*,
-  *The Ink Still Wet*, *The Glass You Fill*.
+  *The Ink Still Wet*, *The Glass You Fill*, *In the Old Legate's Hand*, *A Line on a Dead Man*, *Left to You*, *How Old Was She*, *Nobody to Read It To*.
 - Later scenes remember earlier answers: a version of the words for the flag the choice set (`"if"`, docs/CONTENT_GUIDE.md, "Versions"). In the
   Name Under the Paint the bank's head has heard what you did for the storekeeper, and the street has heard what you said in court.
 - It is not a campaign (docs/CAMPAIGNS.md): nothing else in the saga is scripted.

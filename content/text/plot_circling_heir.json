@@ -8,6 +8,23 @@
         "say_whose_cup_it_was": "Tell the household whose cup it was, and watch their faces.",
         "let_them_think_it": "Let them go on thinking it was {castor.first}. It may be useful.",
         "ask_vera_to_look_into_it": "Ask {vera.name} to find out quietly who poured it."
+      },
+      "replies": {
+        "say_whose_cup_it_was": {
+          "by": "castor",
+          "mood": "warm",
+          "says": "He waits until they have all gone back to their breakfast. “You might have let them hang me,” he says quietly. “I would have, in your place. I'd like you to know that I've noticed.”"
+        },
+        "let_them_think_it": {
+          "by": "castor",
+          "mood": "stern",
+          "says": "“I see,” he says. That is all, and he bows, and he goes up to his room between two rows of people who used to say good morning."
+        },
+        "ask_vera_to_look_into_it": {
+          "by": "vera",
+          "mood": "calm",
+          "says": "“Of course, my dear,” she says. “Leave it with me.” She is folding a napkin while she says it. She folds it again, and then once more."
+        }
       }
     },
     {
@@ -18,6 +35,20 @@
         "ask_her_yourself": "Go to {vera.first} now, alone, and ask.",
         "have_him_swear_it": "Have {oren.first} swear to it before an advocate, and seal the paper.",
         "tell_him_he_was_twelve": "Tell him he was twelve, and that it was never his to carry."
+      },
+      "replies": {
+        "ask_her_yourself": {
+          "mood": "calm",
+          "says": "“Shall I come?” he says. You shake your head. “I'll be at the bottom of the stairs, then,” he says. “I'll not listen. But I'll be there.”"
+        },
+        "have_him_swear_it": {
+          "mood": "calm",
+          "says": "He makes his mark, and then, because he has been learning, he writes his name under it as well. “Does that make it lighter?” he asks. “I thought that it might.”"
+        },
+        "tell_him_he_was_twelve": {
+          "mood": "warm",
+          "says": "He goes on standing up straight for about as long as it takes to breathe in. Then he sits down on your floor with his back to the door, and puts his arms over his head."
+        }
       },
       "versions": [
         {
@@ -34,6 +65,20 @@
         "give_her_back_the_keys": "Close her fingers over the keys, and never speak of it again.",
         "take_the_keys": "Take the keys. She may keep her rooms, and nothing else.",
         "tell_the_household": "Tell the household the truth, both halves of it."
+      },
+      "replies": {
+        "give_her_back_the_keys": {
+          "mood": "warm",
+          "says": "Her hand is quite cold. She looks at it as though somebody else had put it there. “You always were a generous child,” she says. “I used to worry about it.”"
+        },
+        "take_the_keys": {
+          "mood": "calm",
+          "says": "“Quite right,” says Vera. “The brass one sticks. You have to lift it.” She gets as far as the door. “I should have done the same. I'd have counted the spoons, too.”"
+        },
+        "tell_the_household": {
+          "mood": "proud",
+          "says": "“Both halves,” she says. “Well. That's more than your father would have done.” And she puts on her good shawl, to come down and hear it."
+        }
       },
       "versions": [
         {
@@ -55,6 +100,20 @@
         "buy_the_bill": "Offer him a fair price for the bill (800 credits).",
         "tell_him_to_take_it": "Tell {castor.him} to take it to the praetors. You will go too."
       },
+      "replies": {
+        "because_youre_family": {
+          "mood": "warm",
+          "says": "“That is a terrible reason,” says {castor.name}. He takes his finger off the bill. He sits. “It's an absolutely terrible reason. Is there any wine?”"
+        },
+        "buy_the_bill": {
+          "mood": "proud",
+          "says": "He counts it twice. “I'd have taken five hundred,” he says at the door. And then, less pleasantly: “I would have taken nothing, if you'd thought of that.”"
+        },
+        "tell_him_to_take_it": {
+          "mood": "calm",
+          "says": "He looks at you for a long time. “You would, too,” he says. He folds the paper along its old lines, and puts it back in his coat. “I'll think about it. I find that I don't want to, much.”"
+        }
+      },
       "versions": [
         {
           "if": "cup_kept",
@@ -70,6 +129,20 @@
         "pay_back_the_third": "Pay back the third, to the credit, and see {rowena.him} to the door (1,500 credits).",
         "read_it_to_the_market": "Go down and read it aloud in the market, every word.",
         "ask_who_signed_for_you": "Ask her which living hand signed for you."
+      },
+      "replies": {
+        "pay_back_the_third": {
+          "mood": "proud",
+          "says": "She does not count it. “Your father would have asked for time,” she says, drawing her glove on. “I liked him, you know. It was a mistake that I could afford.”"
+        },
+        "read_it_to_the_market": {
+          "mood": "stern",
+          "says": "She listens from her own chair, at the top of the steps, right to the end. “I have been read out in better markets,” she says. But she leaves without the chair."
+        },
+        "ask_who_signed_for_you": {
+          "mood": "calm",
+          "says": "She looks down at the paper, and it is the first time that she has not seemed to be enjoying it. “No,” she says slowly. “Nobody did, did they? You would have been fourteen.”"
+        }
       }
     },
     {

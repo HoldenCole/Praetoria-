@@ -8,6 +8,20 @@
         "read_the_names": "Go down to them, take the list, and read every name yourself.",
         "a_pension_for_each": "Send down word of a pension for every family (600 credits).",
         "stay_at_the_window": "Stay at the window until they have finished and gone."
+      },
+      "replies": {
+        "read_the_names": {
+          "mood": "warm",
+          "says": "Nobody claps when you have finished. The old rigger takes the list back and folds it. “You said Marrick wrong,” the rigger tells you. “It's all right. Everyone does. He'd have liked it that you tried.”"
+        },
+        "a_pension_for_each": {
+          "mood": "calm",
+          "says": "The rigger listens to the figure and looks round at the others. “It'll be useful,” the rigger says. “There's some will need it. You might have come down and said it, that's all.”"
+        },
+        "stay_at_the_window": {
+          "mood": "calm",
+          "says": "They finish, and put their hats on. At the gate the old rigger looks back up, straight at your window, and nods, as you would to a neighbour."
+        }
       }
     },
     {
@@ -18,6 +32,20 @@
         "bring_them_in": "Send your own launch for the clerk, by night, and tell nobody (1 clout).",
         "tell_harrow_where": "Let {harrow.first} buy the name of the pier (+1,500 credits).",
         "let_them_be": "Leave the clerk to the tally desk. Some things are finished."
+      },
+      "replies": {
+        "bring_them_in": {
+          "mood": "proud",
+          "says": "{harrow.first} hears of the empty desk within the week. “A launch,” says {harrow.he}, to somebody who will repeat it. “By night. Whatever did they want with a clerk?”"
+        },
+        "tell_harrow_where": {
+          "mood": "calm",
+          "says": "The money arrives before the ink is dry. “How sensible,” {harrow.he} writes. “I was sure that you would want the poor creature looked after.”"
+        },
+        "let_them_be": {
+          "mood": "proud",
+          "says": "“No matter,” {harrow.first} writes back, very pleasantly. “I have people who are good at piers.”"
+        }
       }
     },
     {
@@ -28,6 +56,20 @@
         "tell_all_of_it": "Lay both letters before the Senate, Harrow's and your own.",
         "tell_half_of_it": "Lay Harrow's letter before the Senate. Say nothing of the other.",
         "tell_none_of_it": "Put both letters away, and give the clerk a bed."
+      },
+      "replies": {
+        "tell_all_of_it": {
+          "mood": "stern",
+          "says": "{harrow.first} does not look at {harrow.his} own letter at all. {harrow.He} is reading yours. “You did not have to show them that,” {harrow.he} says, as you pass. It is the first thing {harrow.he} has ever said to you that sounded like a question."
+        },
+        "tell_half_of_it": {
+          "mood": "stern",
+          "says": "“Was there only the one?” {harrow.first} asks across the floor, quite gently. {harrow.He} waits for as long as it takes everyone to notice that you have not answered."
+        },
+        "tell_none_of_it": {
+          "mood": "calm",
+          "says": "Nobody hears of it. {harrow.first} bows to you in the corridor that week as {harrow.he} always does. {harrow.He} has no idea, and you find that this is no comfort whatever."
+        }
       }
     },
     {
@@ -38,6 +80,20 @@
         "say_it_to_the_gallery": "Turn from the Senate to the gallery, and tell them it is true.",
         "call_it_forged": "Call it a forgery, as Harrow once called yours.",
         "both_houses_pay": "Offer it there and then: both houses pay the families, half each (1,000 credits)."
+      },
+      "replies": {
+        "say_it_to_the_gallery": {
+          "mood": "calm",
+          "says": "{harrow.first} sits down. {harrow.He} had three more pages, and puts them away. “Well,” {harrow.he} says to nobody, “that was mine to tell.” In the gallery an old rigger has taken off a cap."
+        },
+        "call_it_forged": {
+          "mood": "proud",
+          "says": "{harrow.first} smiles for the first time that day. “A forgery,” {harrow.he} says. “Yes. I remember how that goes. Do let me know if you'd like the name of my advocate.”"
+        },
+        "both_houses_pay": {
+          "mood": "stern",
+          "says": "The gallery begins to stamp its feet. {harrow.first} looks up at it, and then at you, and you watch {harrow.him} work out the price of saying no. “Half each,” {harrow.he} says. “You will be the ruin of us both.”"
+        }
       }
     },
     {
@@ -48,6 +104,20 @@
         "lay_both_before_them": "Lay both letters before the Senate, and the note with them.",
         "burn_the_parcel": "Burn the parcel, and the note first.",
         "find_the_clerks_kin": "Keep the letters. Find the clerk's people, and see them housed (400 credits)."
+      },
+      "replies": {
+        "lay_both_before_them": {
+          "mood": "stern",
+          "says": "“I would have paid you for that,” {harrow.first} says, on the steps outside. “I would have paid you a very great deal. I want you to think about it, on the bad nights.”"
+        },
+        "burn_the_parcel": {
+          "mood": "calm",
+          "says": "{harrow.first} never learns that there was a parcel. {harrow.He} is civil to you all winter, as one is to a house that has nothing."
+        },
+        "find_the_clerks_kin": {
+          "mood": "proud",
+          "says": "“I hear that you have taken in some pier people,” says {harrow.first}. “How like your family. You always did pay for things at the wrong end.”"
+        }
       }
     },
     {
@@ -68,6 +138,20 @@
         "sign_for_the_yard": "Agree with Harrow: you sign the yard's orders, and share its work (+1,500 credits).",
         "one_of_their_own": "Tell them to choose one of their own to sign, and make Harrow agree (1 clout).",
         "let_harrow_sweat": "Send no answer, and let the slips stand empty."
+      },
+      "replies": {
+        "sign_for_the_yard": {
+          "mood": "proud",
+          "says": "“My yard,” says {harrow.first}, “with your name at the bottom of it.” {harrow.He} signs. “Do you know, I believe your grandfather would have laughed until he was sick.”"
+        },
+        "one_of_their_own": {
+          "mood": "stern",
+          "says": "“A plater,” {harrow.first} says. “You want me to take my orders from a plater.” On the line behind {harrow.him} you can hear nine thousand people being quiet. “Very well. Tell them that it was my idea.”"
+        },
+        "let_harrow_sweat": {
+          "mood": "stern",
+          "says": "“I asked you politely,” writes {harrow.first}. It is the whole of the second letter."
+        }
       }
     },
     {
@@ -78,6 +162,20 @@
         "the_two_hundred": "Write “The Two Hundred”, and stand back so they can all see.",
         "ask_for_grans_name": "Ask what her gran was called, and write that.",
         "give_her_the_ladder": "Hold the ladder, and let her write what she likes."
+      },
+      "replies": {
+        "the_two_hundred": {
+          "mood": "warm",
+          "says": "The girl spells it out under her breath, all of it, and counts on her fingers. “That's everybody,” she says. “Gran and everybody.” Then she asks if she can do the dot."
+        },
+        "ask_for_grans_name": {
+          "mood": "warm",
+          "says": "“Gran,” she says, surprised. Then she thinks. “Teodra. But nobody called her that.” So it says Teodra on the bow, and under it, in much smaller letters, GRAN."
+        },
+        "give_her_the_ladder": {
+          "mood": "warm",
+          "says": "It takes her nearly an hour, and she puts out her tongue to do it. It says BERTIE. “That's the cat,” she calls down. Nobody at Anvil's Rest will hear a word against it."
+        }
       }
     }
   ]

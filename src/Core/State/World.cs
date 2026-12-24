@@ -590,4 +590,6 @@ public sealed class PendingReport
     public string ChosenId { get; set; } = "";
     /// <summary>The version of the report's words it was drawn in (0 is the text's own body), so it reads the same when the game is opened again.</summary>
     public int Version { get; set; }
+    /// <summary>What was said to the answer (<see cref="Presentation.Replies"/>), so a report opened again after a save has it still.</summary>
+    public Presentation.Reply? Reply { get; set; }
 }

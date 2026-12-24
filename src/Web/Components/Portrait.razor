@@ -60,9 +60,12 @@ else
     [Parameter] public bool Unborn { get; set; }
     /// <summary>For someone the world does not hold: their rung in their service, whether they head a house, and a parent they take after.</summary>
     [Parameter] public int Rank { get; set; }
+    /// <summary>How the face is set, where something said now sets it (a reply): one of Looks.Moods; "" for how they are toward you.</summary>
+    [Parameter] public string Mood { get; set; } = "";
     [Parameter] public bool Head { get; set; }
     [Parameter] public (string id, string ancestry, string? look)? After { get; set; }
-    private Appearance? Now => AppearanceOf(G, Id, Sex, Age, Look ?? (Unborn ? null : G.World?.Cosmetics.GetValueOrDefault("look:" + Id)), Ancestry, Alive, Avoid, Unborn, Career != null || Head ? new Station(Career ?? "none", Rank, Head) : null, After);
+    private Appearance? Now => Mood.Length > 0 && Plain is { } a ? a with { Mood = a.Band == "child" && Mood != "warm" ? "calm" : a.Band == "infant" ? a.Mood : Mood } : Plain;
+    private Appearance? Plain => AppearanceOf(G, Id, Sex, Age, Look ?? (Unborn ? null : G.World?.Cosmetics.GetValueOrDefault("look:" + Id)), Ancestry, Alive, Avoid, Unborn, Career != null || Head ? new Station(Career ?? "none", Rank, Head) : null, After);
     /// <summary>What this person is put together from, or null where no face fits them.</summary>
     public static Appearance? AppearanceOf(GameClient g, string id, string sex, int age, string? look = null, string? ancestry = null, bool alive = true, string? avoid = null, bool unborn = false, Station? station = null, (string id, string ancestry, string? look)? after = null)
     {

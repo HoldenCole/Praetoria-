@@ -134,6 +134,12 @@
 .ev-said .k { font: 600 .8rem/1 var(--f-ui); color: var(--brass-ink); }
 .ev-said q { font: italic 400 1.2333rem/1.4 var(--f-prose); color: #f1e8cf; quotes: "\201C" "\201D"; text-wrap: balance; }
 .ev-said q.bare { quotes: "" ""; }   /* an answer with speech in it carries its own marks */
+/* the person answers back: the face as it is now, and the words beside it */
+.ev-reply { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.0667rem; align-items: center; }
+.ev-reply.lone { grid-template-columns: minmax(0, 1fr); }
+.ev-reply.lone p { margin-top: 0; }
+.ev-reply b { font: 600 .9333rem/1.2 var(--f-ui); color: var(--brass-ink); }
+.ev-reply p { margin: .4rem 0 0; font: 400 1.2667rem/1.5 var(--f-prose); color: #f1e8cf; text-wrap: pretty; }
 .ev-came { display: flex; flex-direction: column; align-items: center; gap: .6667rem; }
 .ev-came .qh, .ev-wrote .qh { font: 600 .8rem/1 var(--f-ui); color: var(--brass-ink); }
 .fx.ev-fx-out { display: flex; flex-wrap: wrap; justify-content: center; gap: .5333rem; max-width: 46rem; }

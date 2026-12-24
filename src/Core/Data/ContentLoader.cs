@@ -197,7 +197,7 @@ public static class ContentLoader
                             If = ConditionParser.OptStr(v, "if", ""),
                             Title = ConditionParser.OptStrOrNull(v, "title"),
                             Body = ConditionParser.OptStr(v, "body", ""),
-                            Choices = ChoiceTexts(v)
+                            Choices = ChoiceTexts(v), Replies = ReplyTexts(v)
                         });
 
                 list.Add(new EventText
@@ -205,7 +205,7 @@ public static class ContentLoader
                     Id = ConditionParser.Str(el, "id"),
                     Title = ConditionParser.OptStrOrNull(el, "title"),
                     Body = ConditionParser.OptStr(el, "body", ""),
-                    Choices = ChoiceTexts(el),
+                    Choices = ChoiceTexts(el), Replies = ReplyTexts(el),
                     Versions = versions
                 });
             }
@@ -215,6 +215,17 @@ public static class ContentLoader
         {
             throw new ContentException($"Invalid JSON in '{path}': {ex.Message}", ex);
         }
+    }
+
+    private static Dictionary<string, WrittenReply> ReplyTexts(JsonElement el)
+    {
+        var replies = new Dictionary<string, WrittenReply>();
+        if (el.TryGetProperty("replies", out var rs) && rs.ValueKind == JsonValueKind.Object)
+            foreach (var p in rs.EnumerateObject())
+                replies[p.Name] = p.Value.ValueKind == JsonValueKind.Object
+                    ? new WrittenReply(ConditionParser.OptStr(p.Value, "by", ""), ConditionParser.OptStr(p.Value, "mood", ""), ConditionParser.OptStr(p.Value, "says", ""))
+                    : new WrittenReply("", "", p.Value.GetString() ?? "");
+        return replies;
     }
 
     private static Dictionary<string, string> ChoiceTexts(JsonElement el)

@@ -162,7 +162,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} and {elara.name} were up very late over the fief's accounts. The books were found in the morning, still open, under two glasses."
+              "text": "{self.name} and {elara.name} were up very late over the household accounts. The books were found in the morning, still open, under two glasses."
             }
           ]
         },
@@ -212,7 +212,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} closed the fief's accounts for the year, and passed every line of them without a question."
+              "text": "{self.name} closed the household accounts for the year, and passed every line of them without a question."
             }
           ]
         }
@@ -484,6 +484,123 @@
       ]
     },
     {
+      "id": "an_enemy_at_four",
+      "scene": "court",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_imperial_court",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "the_advocate_thorne",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "what_valmont_knows",
+          "value": true,
+          "years": 3
+        },
+        {
+          "type": "eventFired",
+          "event": "the_age_of_an_enemy",
+          "value": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "plead_the_basket",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "plead_child",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told the throne's bench a story about some washing. It was the only plea entered. There was no answer to it."
+            }
+          ]
+        },
+        {
+          "id": "plead_the_statute",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "plead_law",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "law",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} spoke for two hours on whether an infant may be an enemy of the throne. It is still set as an exercise."
+            }
+          ]
+        },
+        {
+          "id": "plead_the_new_reign",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "plead_father",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told a new reign what it would be remembered for. It took the hint inside the week."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "the_second_sentence",
       "scene": "family",
       "tier": "setpiece",
@@ -521,10 +638,21 @@
           "value": true
         },
         {
-          "type": "eventFired",
-          "event": "the_age_of_an_enemy",
-          "value": true,
-          "years": 1
+          "type": "any",
+          "of": [
+            {
+              "type": "eventFired",
+              "event": "the_age_of_an_enemy",
+              "value": true,
+              "years": 1
+            },
+            {
+              "type": "eventFired",
+              "event": "an_enemy_at_four",
+              "value": true,
+              "years": 1
+            }
+          ]
         }
       ],
       "choices": [
@@ -635,10 +763,21 @@
           "value": true
         },
         {
-          "type": "eventFired",
-          "event": "the_age_of_an_enemy",
-          "value": true,
-          "years": 3
+          "type": "any",
+          "of": [
+            {
+              "type": "eventFired",
+              "event": "the_age_of_an_enemy",
+              "value": true,
+              "years": 3
+            },
+            {
+              "type": "eventFired",
+              "event": "an_enemy_at_four",
+              "value": true,
+              "years": 3
+            }
+          ]
         },
         {
           "type": "eventFired",

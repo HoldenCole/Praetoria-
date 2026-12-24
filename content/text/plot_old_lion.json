@@ -8,6 +8,20 @@
         "take_it_to_bastien": "Take it down the corridor to {bastien.first}, tonight, before you can think.",
         "lock_it_away": "Lock it away, and pay the carver well for the chair (100 credits).",
         "feed_it_to_the_lamp": "Hold it to the lamp until there is nothing left to read."
+      },
+      "replies": {
+        "take_it_to_bastien": {
+          "mood": "calm",
+          "says": "He reads it standing, and then reads it again with his spectacles on. “I see,” he says. “Thank you.” He does not ask you to sit down. As you reach the stairs you hear the key turn in his door, which it never has."
+        },
+        "lock_it_away": {
+          "mood": "calm",
+          "says": "“You're having the chair mended,” {bastien.first} remarks at dinner. “About time. Did the fellow find anything? They do, you know, in old chairs. My brother once found a mouse.” He helps himself to salt, and does not look up."
+        },
+        "feed_it_to_the_lamp": {
+          "mood": "proud",
+          "says": "“There's a smell of burning,” says {bastien.first}, from the doorway. He has his dressing gown on. He looks at the lamp, and at your hands, and at the lion with its mouth open. “I expect it is only the wick,” he says, and wishes you good night."
+        }
       }
     },
     {
@@ -18,6 +32,23 @@
         "buy_the_desk": "Buy the desk, and everything that was in it (2,000 credits).",
         "get_to_bastien_first": "Get to {bastien.first} before her next letter does.",
         "tell_her_to_print_it": "Write back that she may print it, and be damned."
+      },
+      "replies": {
+        "buy_the_desk": {
+          "by": "maren",
+          "mood": "warm",
+          "says": "“You will find that the second drawer sticks,” she writes, with the receipt. “So did my father. I am glad that it has gone to somebody who will understand it.”"
+        },
+        "get_to_bastien_first": {
+          "by": "bastien",
+          "mood": "calm",
+          "says": "He has his hand up before you have shut the door. “Is it about a desk?” he says. “Sit down. You look dreadful. Take your time over it. I've nowhere to be.”"
+        },
+        "tell_her_to_print_it": {
+          "by": "maren",
+          "mood": "proud",
+          "says": "“How very like the Castellans,” she writes back. “I had forgotten that you have to be asked twice.”"
+        }
       },
       "versions": [
         {
@@ -34,6 +65,20 @@
         "tell_him_now": "Tell him all of it, from the carver on.",
         "ask_what_he_wants": "Ask him what he wants for it.",
         "say_you_were_ashamed": "Say that you were ashamed, and that you still are."
+      },
+      "replies": {
+        "tell_him_now": {
+          "mood": "warm",
+          "says": "He does not interrupt you once. “Two years,” he says, at the end of it. He gets up off the desk, and dusts the place where he sat. “You tell it very badly. I'd like to hear it again tomorrow.”"
+        },
+        "ask_what_he_wants": {
+          "mood": "proud",
+          "says": "“There,” he says. “That's my father all over. Somebody comes to you with his heart in his hand, and you ask him what he'll take for it.” He goes as far as the door. “I'll let you know.”"
+        },
+        "say_you_were_ashamed": {
+          "mood": "warm",
+          "says": "“Yes,” he says. “So was I. I did think of selling you, you know, for about a week.” He gives you his handkerchief, and looks tactfully at the desk."
+        }
       }
     },
     {
@@ -44,6 +89,20 @@
         "say_it_at_the_table": "Stand up at dinner and say it, with every face turned to you.",
         "give_him_the_books": "Give him the house's books to keep, and say it privately.",
         "ask_him_to_let_it_lie": "Ask him, for the children's sake, to let it lie."
+      },
+      "replies": {
+        "say_it_at_the_table": {
+          "mood": "warm",
+          "says": "Nobody drops a spoon. He has gone very pink. “Thank you,” he says to his plate. “That will do. That's all I wanted.” Then he says, quite crossly, that the soup is getting cold, and that it is good soup."
+        },
+        "give_him_the_books": {
+          "mood": "warm",
+          "says": "“The books,” he says. He takes them on his knee, one on top of the other, and lays his hand flat on them. “You know that they're in a shocking state? The third column hasn't been right since the wedding.” He is happier than you have ever seen him."
+        },
+        "ask_him_to_let_it_lie": {
+          "mood": "stern",
+          "says": "He shuts the leather case. It has a very good clasp. “For the children's sake,” he repeats. “Yes. That's just what I was told the last time.”"
+        }
       }
     },
     {
@@ -54,6 +113,20 @@
         "have_the_praetors_rule": "Put both wills before the praetors, and have it settled for good (2 clout).",
         "have_it_signed_away": "Draw up a paper for both sides of the family to sign.",
         "say_what_a_seat_is": "“You say that you sat in it, every day, and did the work.”"
+      },
+      "replies": {
+        "have_the_praetors_rule": {
+          "mood": "calm",
+          "says": "“And if they say it was his?” says {heir.first}. You say that then it was his. {heir.He} thinks about it, and unfolds the page, and for once it lies flat. “All right,” {heir.he} says. “I'd rather know.”"
+        },
+        "have_it_signed_away": {
+          "mood": "warm",
+          "says": "“Uncle will want to correct the spelling,” {heir.he} says. {heir.He} has begun to laugh, mostly out of relief. “He'll sign it, though, won't he? If you let him correct the spelling.”"
+        },
+        "say_what_a_seat_is": {
+          "mood": "calm",
+          "says": "“Every day,” says {heir.first}. {heir.He} looks at the page of notes, and tears it across, once, and puts both halves in a pocket. “You might have told me that before I paid the advocate.”"
+        }
       },
       "versions": [
         {
@@ -74,6 +147,20 @@
         "better_at_some_of_it": "“Better than any of us at some of it. The money. The waiting.”",
         "no_and_you_were_spared": "“No. You'd have been miserable, and so would we. I'm sorry.”",
         "take_the_low_stool": "Say nothing. Pull up the low stool, and sit at his feet."
+      },
+      "replies": {
+        "better_at_some_of_it": {
+          "mood": "warm",
+          "says": "“The waiting,” he says. “Yes. I would have been superb at the waiting.” He laughs, and has to wipe his eyes. “Go to bed. I'll put the fire out. I shan't be long.”"
+        },
+        "no_and_you_were_spared": {
+          "mood": "calm",
+          "says": "He says nothing for so long that you think he has fallen asleep. “Thank you,” he says. “Sixty years, and you're the first one who would tell me.” He gets up, and pats the lion twice between the ears."
+        },
+        "take_the_low_stool": {
+          "mood": "warm",
+          "says": "You feel his hand come down on the top of your head, and stay there. “I used to sit just where you are,” he says. “And he sat here. I couldn't see his face from there, either.”"
+        }
       },
       "versions": [
         {
