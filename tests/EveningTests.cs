@@ -17,8 +17,8 @@ public class EveningTests
     public void Every_scene_is_whole_and_leaves_no_placeholder()
     {
         var w = Begin("the_circling_heir"); var her = w.Protagonist!; var him = w.Char("edric_thalen")!;
-        Assert.Equal(24, Evenings.Scenes.Select(s => s.Id).Distinct().Count());
-        for (int when = 0; when < 2; when++) for (int temper = 0; temper < 3; temper++) Assert.Equal(4, Evenings.Scenes.Count(s => s.When == when && s.Temper == temper));
+        Assert.Equal(36, Evenings.Scenes.Select(s => s.Id).Distinct().Count());
+        for (int when = 0; when < 2; when++) for (int temper = 0; temper < 3; temper++) Assert.Equal(when == 0 ? 4 : 8, Evenings.Scenes.Count(s => s.When == when && s.Temper == temper));
         foreach (var s in Evenings.Scenes) foreach (var c in new[] { her, him })
         {
             Assert.DoesNotContain("{", Evenings.Title(s, c) + Evenings.Body(w, s, c));

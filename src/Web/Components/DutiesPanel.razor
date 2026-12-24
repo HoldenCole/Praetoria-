@@ -235,7 +235,7 @@
             : duty != null ? $"On: \"{Label(kept)}\" is done at the year's end unless you choose otherwise."
             : $"On: \"{Label(kept)}\" is kept.";
         <div class="sn-acts suit-acts sn-standing" data-standing="@kind" data-kept="@(kept ?? "")">
-            <Check Class="sn-sw" Value="@(kept != null)" Label="Every year as last year" Tip="@(no != null ? Cap(no) + "." : "Keep the choice you make: each year it is made again at the year's end if you do not choose otherwise, and nothing asks you. A choice that cannot be done one year waits on you that year. It stays until you turn it off.")"
+            <Check Class="sn-switch" Value="@(kept != null)" Label="Every year as last year" Tip="@(no != null ? Cap(no) + "." : "Keep the choice you make: each year it is made again at the year's end if you do not choose otherwise, and nothing asks you. A choice that cannot be done one year waits on you that year. It stays until you turn it off.")"
                    OnChange="on => { if (no == null) G.Execute(new StandingDutyCommand(me.Id, kind, on)); }" />
             <span class="sn-say ui-mute">@says</span>
         </div>

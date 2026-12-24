@@ -135,4 +135,75 @@ public class BuyersFaultsTests
         CourtshipSystem.Wed(w, me, w.Char("marrow_isaura")!, CourtshipSystem.Love); Assert.Null(new MarriageCommand(me.Id, me.Id, MarriageCommand.Tend).Refusal(ctx));
         w.Turn++; Assert.True(visit.CanExecute(ctx));
     }
+
+    private static World Borrowed() => WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(Root(), "the_borrowed_name"), 3);
+
+    [Fact]
+    public void Nobody_commands_the_fleet_of_a_house_at_war_with_the_house_they_married_into()
+    {
+        var w = Borrowed(); var me = w.Protagonist!; var isaura = w.Char("marrow_isaura")!; CourtshipSystem.Wed(w, me, isaura, CourtshipSystem.Love); isaura.HouseId = "marrow";
+        var fleet = w.Fleets.Values.First(f => f.OwnerId == "marrow"); fleet.AdmiralId = isaura.Id;
+        FleetSystem.StandDownTheMarried(w); Assert.Equal(isaura.Id, fleet.AdmiralId);   // at peace there is nothing to stand down from
+        new FleetSystem(Content.Fleets).DeclareWar(w, "marrow", me.HouseId, Economy.HeadOf(w, w.House("marrow")!)?.Id);
+        FleetSystem.StandDownTheMarried(w); Assert.NotEqual(isaura.Id, fleet.AdmiralId);
+        Assert.Contains(w.History, h => h.Text.StartsWith("Isaura") && h.Text.Contains("laid down the command"));
+    }
+
+    [Fact]
+    public void Whoever_was_in_the_room_when_war_was_chosen_does_not_ask_about_it_at_table()
+    {
+        var w = Borrowed(); var me = w.Protagonist!; var head = Economy.HeadOf(w, w.House("marrow")!)!; var isaura = w.Char("marrow_isaura")!;
+        var b = Binding.From(new Dictionary<string, string> { ["self"] = me.Id, ["foe"] = head.Id, ["beside"] = isaura.Id });
+        new DeclareWarEffect("foe").Apply(new EvalContext(w, b, WorldBuilder.RngFor(w), Content));
+        var war = w.Wars.Single(x => x.Between(me.HouseId, "marrow")); string mark = TableSystem.WarSpokenOf("marrow", war.Since);
+        Assert.Contains(mark, isaura.Flags); Assert.DoesNotContain(mark, head.Flags); Assert.DoesNotContain(mark, me.Flags);
+    }
+
+    [Fact]
+    public void A_suit_offers_the_houses_Advocate_first_and_says_nobody_knows_the_law_who_does_not()
+    {
+        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(Root(), "the_old_lion"), 5); var me = w.Protagonist!; var house = w.House(me.HouseId)!;
+        var kin = w.LivingCharacters().Where(c => c.HouseId == house.Id && c.Id != me.Id && c.Age >= 16).ToList(); var advocate = kin.OrderBy(LadderSystem.Craft).First();
+        foreach (var c in kin) c.Skills["law"] = 0;
+        house.Duties.Add(new Duty { Role = HouseholdSystem.Advocate, HolderId = advocate.Id });
+        var tc = new TurnController(w, Content); tc.BeginTurn();
+        var others = w.Houses.Values.Where(h => h.Id != house.Id && Economy.HeadOf(w, h) != null).Take(2).ToList(); var judge = Economy.HeadOf(w, others[1])!;
+        w.Magistrates.Clear(); w.OfficeWork.Clear(); w.Indictments.Clear();
+        w.Magistrates.Add(new OfficeHolding { OfficeId = LadderSystem.Praetor, HouseId = judge.HouseId, CharacterId = judge.Id, SinceTurn = w.Turn });
+        w.OfficeWork.Add(new OfficeBusiness { Id = "case_t", RungId = LadderSystem.Praetor, HolderId = judge.Id, Kind = LadderSystem.Case, Turn = w.Turn - 1, HouseA = others[0].Id, HouseB = house.Id,
+            RightId = others[0].Id, Matter = "debt", Weight = LadderSystem.Arguable, Stake = 10, Held = true, PlaintiffId = others[0].Id });
+        var suit = tc.QuestionOf("suit:case_t")!; Assert.NotNull(suit);
+        var pleads = suit.Question!.Answers.Where(a => a.Id.StartsWith("plead:")).ToList();
+        Assert.Equal("plead:" + advocate.Id, pleads[0].Id); Assert.All(pleads, a => Assert.DoesNotContain("knows the law", a.Label));
+    }
+
+    /// <summary>Three fleets were sent to a report a year old, the enemy's mark still stood beside them for two years, and nobody said why there
+    /// was no battle (the war gamer, 2026-12-24).</summary>
+    [Fact]
+    public void An_enemy_gone_before_you_came_is_struck_off_the_map_and_said_to_have_gone()
+    {
+        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), 5UL); var c = ContentLoader.LoadFromDirectory(ContentLocator.FindContentDir());
+        string me = w.Protagonist!.HouseId; var mine = w.Fleets.Values.First(f => f.OwnerId == me); var foe = w.Fleets.Values.First(f => f.OwnerId != me && !World.Outsider(f.OwnerId) && w.House(f.OwnerId) != null);
+        w.Wars.Add(new War { HouseA = me, HouseB = foe.OwnerId, Since = w.Turn }); foe.DestinationId = ""; foe.Eta = 0;
+        var far = w.Galaxy!.Systems.Keys.OrderByDescending(s => w.Galaxy.Hops(mine.SystemId, s)).ThenBy(s => s, StringComparer.Ordinal).First(); string near = foe.SystemId == far ? w.Galaxy.Neighbors(far).First() : foe.SystemId;
+        w.Intel[foe.Id] = new FleetIntel { FleetId = foe.Id, SystemId = near, Strength = foe.Strength, Confidence = 60, TurnObserved = w.Turn - 1 };
+        foe.SystemId = far; mine.SystemId = near; mine.DestinationId = ""; mine.Eta = 0; mine.ArrivedTurn = w.Turn;
+        new FleetSystem(c.Fleets).UpdateIntel(w);
+        Assert.NotEqual(near, w.Intel.GetValueOrDefault(foe.Id)?.SystemId);
+        Assert.Single(w.News, n => n.Text.Contains("before you came, so there was no battle"));
+        new FleetSystem(c.Fleets).UpdateIntel(w); Assert.Single(w.News, n => n.Text.Contains("before you came, so there was no battle"));   // said once
+    }
+
+    [Fact]
+    public void Ending_the_year_says_what_is_still_waiting()
+    {
+        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), 5UL); string me = w.Protagonist!.HouseId, foe = w.Houses.Keys.First(h => h != me);
+        var none = new List<(string, string)>();
+        Assert.Null(YearEndCheck.Left(w, me, none, 0));
+        Assert.EndsWith("is unanswered, and will be set aside.", YearEndCheck.Left(w, me, none, 1)!.Value.Body);
+        var b = new JoinedBattle { Id = "b1", HandOf = me, Place = "Greywater", SystemId = "greywater" }; b.Attacker.HouseId = me; b.Attacker.Hulls = b.Attacker.Left = 3; b.Defender.HouseId = foe; b.Defender.Hulls = b.Defender.Left = 3; w.Joined.Add(b);
+        var left = YearEndCheck.Left(w, me, new List<(string, string)> { ("The Envoy", "She goes home without an answer.") }, 0)!.Value;
+        Assert.Equal("A battle is waiting", left.Title); Assert.Contains("The battle at Greywater has not been fought. End the year, and it waits", left.Body); Assert.Contains("The Envoy: She goes home", left.Body);
+        b.Carried = true; Assert.Contains("your admiral fights it without you", YearEndCheck.Left(w, me, none, 0)!.Value.Body);
+    }
 }

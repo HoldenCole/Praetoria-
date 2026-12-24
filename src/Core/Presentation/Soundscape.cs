@@ -22,13 +22,13 @@ public static class Soundscape
     public const string Carried = "carried", Lost = "lost", Seal = "seal";
     /// <summary>The year and a life: the low bell of End Year, the toll for a death, the brighter chime for a birth or a wedding.</summary>
     public const string Year = "year", Toll = "toll", Chime = "chime";
-    /// <summary>War: the horn for a war declared, the drums for a battle, and the stings of victory and defeat.</summary>
-    public const string Horn = "horn", Drum = "drum", Victory = "victory", Defeat = "defeat";
+    /// <summary>War: the horn for a war declared, the drums for a battle, a volley and a ship lost in it (js/battle.js), and the stings of victory and defeat.</summary>
+    public const string Horn = "horn", Drum = "drum", Volley = "volley", Burst = "burst", Victory = "victory", Defeat = "defeat";
     /// <summary>A notice in the corner (a toast).</summary>
     public const string Notify = "notify";
 
     /// <summary>Every cue, as js/sound.js names them.</summary>
-    public static readonly string[] Cues = { Press, Tab, Open, Close, Deny, Report, Answer, CoinSpent, CoinEarned, Carried, Lost, Seal, Year, Toll, Chime, Horn, Drum, Victory, Defeat, Notify };
+    public static readonly string[] Cues = { Press, Tab, Open, Close, Deny, Report, Answer, CoinSpent, CoinEarned, Carried, Lost, Seal, Year, Toll, Chime, Horn, Drum, Volley, Burst, Victory, Defeat, Notify };
 
     /// <summary>The music's moods: the title's (and the Academy's), peace, war (lower, with a pulse) and grief (after a death).</summary>
     public const string Title = "title", Peace = "peace", War = "war", Grief = "grief";

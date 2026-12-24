@@ -46,6 +46,7 @@
     // what is wrong, if anything: the strain, the body, or the strain telling; said once, as a strip at the head of A life
     string? alarm = null; bool alarmBad = false;
     if (m.Character.Broken) { alarm = $"The strain has broken you ({p.Stress} of 100). Until it eases you decide worse and are worse company; a season away is the cure."; alarmBad = true; }
+    else if (p.Health < LifeSystem.Sound && !ill && !wounded && p.Health >= cap) { alarm = $"You are {healthName}: health {p.Health}, which is all a body of {p.Age} can have. No physician mends years. A lighter year, now and then, spares what there is."; }
     else if (p.Health < LifeSystem.Sound || ill || wounded) { alarm = $"You are {healthName}{(LifeSystem.IllBesides(p) ? ", and ill" : "")}{(wounded ? ", and carrying a wound" : "")}: health {p.Health} of the {cap} a body of {p.Age} can have. Rest or the physicians come before anything else."; alarmBad = p.Health < LifeSystem.Frail; }
     else if (p.Stress >= 70) alarm = $"The strain is telling: {p.Stress} of 100. A season away eases it; left alone it breaks you.";
     // the one-line lede of the header: the station and the state, then the ambition

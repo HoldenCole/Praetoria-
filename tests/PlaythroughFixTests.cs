@@ -200,10 +200,11 @@ public class PlaythroughFixTests
         me.Ambition = "amass_a_fortune"; me.Purse = 0; house.Treasury.Credits = 900; Assert.Equal(0, OwnAim.For(w, me)!.Progress);
         me.Purse = AmbitionSystem.FortuneAt / 2; Assert.Equal(50, OwnAim.For(w, me)!.Progress);
         me.Purse = AmbitionSystem.FortuneAt; var rich = OwnAim.For(w, me)!; Assert.Equal(100, rich.Progress); Assert.True(rich.Had); Assert.Equal("", rich.Next);
-        // a command is a command: having one is the whole of it
+        // a flag hoisted this spring is on the way to a command; two years with it are the command (the price trend, 2026-12-24)
         me.Ambition = "command_a_fleet"; foreach (var f in w.Fleets.Values) if (f.AdmiralId == me.Id) f.AdmiralId = "";
         var none = OwnAim.For(w, me)!; Assert.True(none.Progress <= 60); Assert.False(none.Had);
-        var fleet = w.Fleets.Values.First(f => f.OwnerId == house.Id); fleet.AdmiralId = me.Id; var has = OwnAim.For(w, me)!; Assert.Equal(100, has.Progress); Assert.Contains(fleet.Name, has.Stands);
+        var fleet = w.Fleets.Values.First(f => f.OwnerId == house.Id); fleet.AdmiralId = me.Id; Assert.False(OwnAim.For(w, me)!.Had);
+        w.WorldCounters[LadderSystem.SquadronYearsKey(me.Id)] = OwnAim.CommandYears; var has = OwnAim.For(w, me)!; Assert.Equal(100, has.Progress); Assert.Contains(fleet.Name, has.Stands);
         // the house rich again is the house's worth against the figure, and a debt is named as the first thing to clear
         me.Ambition = "restore_house_fortunes"; house.Wealth = AmbitionSystem.RestoredAt / 3; house.Debt = 10;
         var poor = OwnAim.For(w, me)!; Assert.Equal(33, poor.Progress); Assert.Contains("debt", poor.Next);

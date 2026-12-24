@@ -118,7 +118,7 @@ public sealed class DynastySystem
     private void AdvanceRivalCareers(World world)
     {
         var tracks = Content is { Careers.IsEmpty: false } ? Content.Careers : null;
-        foreach (var c in world.Characters.Values.Where(c => c.Alive && c.Id != world.ProtagonistId && c.Age >= CareerStartAge && c.CareerTrack.Length > 0).OrderBy(c => c.Id, StringComparer.Ordinal))
+        foreach (var c in world.Characters.Values.Where(c => c.Alive && c.Id != world.ProtagonistId && c.Age >= CareerStartAge && c.CareerTrack.Length > 0 && !c.Flags.Contains(LifeSystem.RetiredChar)).OrderBy(c => c.Id, StringComparer.Ordinal))
         {
             int top = tracks?.ById(c.CareerTrack)?.Ranks.Count - 1 ?? 4; if (c.CareerRank >= top) continue;
             if (c.CareerRank >= (c.Age - AgeOfMajority) / YearsPerRank + (AcademySystem.Laurels(c) >= 2 ? 1 : 0)) continue;   // no admirals at twenty-two; the best of a year are a rung ahead of it

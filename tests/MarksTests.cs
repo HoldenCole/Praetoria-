@@ -50,4 +50,23 @@ public class MarksTests
         Assert.Contains("silver tongue", Marks.Tip("honor:silver_tongue"));
         Assert.StartsWith("Struck out of the line", Marks.Tip("struck_from_the_line"));
     }
+
+    /// <summary>No tag of the engine's reaches a page as words made of itself ("tutorial rival" beside a senator's name, the price trend of
+    /// 2026-12-24): after years of play, every mark anybody carries that is shown has a sentence somebody wrote.</summary>
+    [Theory]
+    [InlineData("the_old_lion")]
+    [InlineData("the_fallen_house")]
+    [InlineData("the_borrowed_name")]
+    public void Every_mark_shown_after_years_of_play_has_words_of_its_own(string start)
+    {
+        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), start), 11UL); var c = ContentLoader.LoadFromDirectory(ContentLocator.FindContentDir());
+        var tc = new Praetoria.Core.Systems.TurnController(w, c); var bare = new SortedSet<string>(StringComparer.Ordinal);
+        for (int year = 0; year < 12 && !w.IsDynastyDead; year++)
+        {
+            foreach (var item in tc.BeginTurn().ToList()) if (tc.Offer(item).FirstOrDefault(o => o.Available) is { } pick) tc.Resolve(item, pick.Choice.Id);
+            foreach (var p in w.Characters.Values) foreach (string f in Marks.Of(p.Flags)) if (!Marks.HasSentence(f)) bare.Add(f);
+            tc.EndTurn();
+        }
+        Assert.Empty(bare);
+    }
 }

@@ -664,7 +664,7 @@ public sealed class VentureSystem
             bool insured = Underwriters.Pay(w, b) > 0;   // insured: the underwriters pay its sum now, and the bill against the taker is theirs (docs/ALIVE_PLAN.md, item 3)
             if (owner != null && !insured) Bump(w, ClaimKey(owner.Id, conquerorId), SackClaimALevel * Math.Max(1, b.Level));   // written down, to be laid before whoever makes the peace
             var founder = b.FounderId.Length > 0 ? w.Char(b.FounderId) : null; bool theirs = founder is { Alive: true } && owner != null && founder.HouseId == owner.Id;
-            if (theirs) { AmbitionSystem.Setback(w, founder!, $"The {b.Name}, which {Pronoun.He(founder!)} founded, was sacked when its world fell."); w.WorldCounters[FailedFounderKey(founder!.Id)] = w.Turn; }
+            if (theirs) { AmbitionSystem.Setback(w, founder!, $"Saw the {b.Name}, which {Pronoun.He(founder!)} had founded, sacked when its world fell."); w.WorldCounters[FailedFounderKey(founder!.Id)] = w.Turn; }
             if (owner?.Id == mine) { w.WorldFlags.Add(SackedFlag); w.Log($"The {b.Name} was sacked as its world fell to {taker?.Name ?? "the enemy"}.{(insured ? " The underwriters paid what it was insured for." : " Nothing of it came back.")}"); }
             else if (conquerorId == mine) w.Log($"The people of {w.House(mine)?.Name ?? "the conqueror"} sack the {b.Name} of {owner?.Name}: {Money.Credits(SackPlunder * Math.Max(1, b.Level))} were carried off.");
         }
@@ -683,7 +683,7 @@ public sealed class VentureSystem
         w.WorldCounters[FailedCounter] = w.Counter(FailedCounter) + 1;
         var founder = b.FounderId.Length > 0 ? w.Char(b.FounderId) : null;
         bool theirs = founder is { Alive: true } && founder.HouseId == owner.Id;
-        if (theirs) { AmbitionSystem.Setback(w, founder!, $"The {b.Name}, which {Pronoun.He(founder!)} founded, failed and was wound up."); w.WorldCounters[FailedFounderKey(founder!.Id)] = w.Turn; }
+        if (theirs) { AmbitionSystem.Setback(w, founder!, $"Saw the {b.Name}, which {Pronoun.He(founder!)} had founded, fail and be wound up."); w.WorldCounters[FailedFounderKey(founder!.Id)] = w.Turn; }
         if (owner.Id == mine)
         {
             w.WorldFlags.Add(FailedFlag); if (theirs && founder!.Id != w.ProtagonistId) founder.Flags.Add(FounderFailedChar);

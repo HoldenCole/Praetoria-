@@ -1118,7 +1118,13 @@ int n) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.Abs(n);
     private static (double x0, double y0, double x1, double y1) FleetBox(double x, double y) => (x - 14, y - 14, x + 14, y + 31);
     /// <summary>A lede with its figures in bold roman lining numerals (docs/VISUAL_SYSTEM.md 4.5).</summary>
     public static MarkupString Bold(string s) => new(System.Text.RegularExpressions.Regex.Replace(System.Net.WebUtility.HtmlEncode(Minus(s)), @"(?<![\w&#])([+−-]?\d[\d,.]*)(?![\w;])", "<b>$1</b>"));
-    private void MoveWar(string nationId) => G.Execute(new ProposeMotionCommand(G.World!.ProtagonistId, "foreign_war", nationId, G.Turn!.Senate));
+    /// <summary>War on a nation is asked about first, with its strength beside the house's (the price trend, 2026-12-24: moved with one click).</summary>
+    private void MoveWar(string nationId)
+    {
+        var w = G.World!; var n = G.Court().Military!.Nations!.First(x => x.Id == nationId); int ours = w.Fleets.Values.Where(f => f.OwnerId == w.Protagonist!.HouseId).Sum(f => f.Strength);
+        G.Ask($"Ask the Senate for war on {n.Name}?", $"{n.Name} can put {Counted.Hulls(n.Strength)} in the field. Your house has {ours}. The Senate votes on it as the year ends, in your name, and if it carries, the whole Reach is at war until there is a peace. Moving it costs 3 influence.",
+            "Move for war", () => G.Execute(new ProposeMotionCommand(w.ProtagonistId, "foreign_war", nationId, G.Turn!.Senate)));
+    }
     /// <summary>An order's label split at its colon: what holds now ("Your fleets take and hold"), and the order that changes it.</summary>
     private static (string state, string verb) SplitOrder(string label)
     {

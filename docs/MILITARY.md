@@ -1376,7 +1376,7 @@ four jumps took a year; and helium-3 cost more than twice its base in a long war
 - **Its pay** (I-03, I-04). The hire pays the first year, which carries the company through the turn of the year it is hired in;
   the next year's pay falls due at the turn after (`FreeCompanySystem.PayDue`, read by the charge, the year's known outgoings and
   the check before the year ends). A hire to guard at peace runs its whole term. The check warns by name before a company would
-  leave unpaid ("will leave your service as the year turns"). A company that leaves at the peace may be hired again; one left
+  leave unpaid ("may leave your service as the year turns"). A company that leaves at the peace may be hired again; one left
   unpaid never serves the house again.
 - **Its arrival** (I-05). The hire box says how long the voyage is ("two months' sail if hired now"), never a year that drifts.
 

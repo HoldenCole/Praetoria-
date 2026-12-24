@@ -178,20 +178,22 @@
 
   // an open list (Ui/Select.razor) stands over its window and is never cut by the window's foot (the price trend, 2026-12-23: the council's
   // Appoint list was): it opens down where there is room and up where there is more, and is no taller than the room it has
+  // (and so do the menus of the houses' page: Patronage, at the foot of the panel, opened below the page, the price trend of 2026-12-24)
+  const MENU = '.ui-select.open > .ui-menu, .hu-mp.open > .ui-menu';
   function placeMenus() {
-    document.querySelectorAll('.ui-select.open > .ui-menu').forEach(menu => {
-      const btn = menu.parentElement.querySelector('.ui-select-btn'); if (!btn) return;
+    document.querySelectorAll(MENU).forEach(menu => {
+      const btn = menu.parentElement.querySelector('.ui-select-btn, .hu-mp-btn'); if (!btn) return;
       const b = btn.getBoundingClientRect(), H = window.innerHeight, W = window.innerWidth, gap = 6;
       if (b.bottom < 0 || b.top > H) { menu.style.visibility = 'hidden'; return; }
       menu.style.visibility = ''; menu.style.position = 'fixed'; menu.style.right = 'auto'; menu.style.left = '0px'; menu.style.top = '0px'; menu.style.maxHeight = '';
       const at = menu.getBoundingClientRect(), below = H - b.bottom - gap * 2, above = b.top - gap * 2, want = Math.min(at.height, H * 0.62), up = want > below && above > below;
       const h = Math.min(want, up ? above : below); menu.style.maxHeight = h + 'px';
-      const right = menu.closest('.hs-appoint') ? b.right - at.width : b.left;   // the Appoint plate stands at the right of its row, and its list under it
+      const right = menu.closest('.hs-appoint, .hu-mp') ? b.right - at.width : b.left;   // the Appoint plate stands at the right of its row, and its list under it
       menu.style.left = Math.max(gap, Math.min(right, W - at.width - gap)) - at.left + 'px'; menu.style.top = (up ? b.top - gap - h : b.bottom + gap) - at.top + 'px';
     });
   }
   let menuWas = null;
-  new MutationObserver(() => { const m = document.querySelector('.ui-select.open > .ui-menu'); if (m !== menuWas) { menuWas = m; if (m) placeMenus(); } }).observe(document.documentElement, { childList: true, subtree: true });
+  new MutationObserver(() => { const m = document.querySelector(MENU); if (m !== menuWas) { menuWas = m; if (m) placeMenus(); } }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   window.addEventListener('scroll', e => { if (menuWas && !(e.target instanceof Element && e.target.closest('.ui-menu'))) placeMenus(); }, true);
   window.addEventListener('resize', () => { if (menuWas) placeMenus(); });
 

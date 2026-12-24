@@ -258,6 +258,7 @@ public static class ContentValidator
                 bool ok = d == "next" ? s.Done == "next"
                     : d == "report" || (d.StartsWith("did:", StringComparison.Ordinal) && TutorialActs.Contains(d[4..]))
                     || (d.StartsWith("seen:", StringComparison.Ordinal) && TutorialPlaces.Contains(d[5..].Split(':')[0]))
+                    || (d.StartsWith("poor:", StringComparison.Ordinal) && TutorialPlaces.Contains(d[5..].Split(':')[0]))   // looked at, with nothing left this year to do it with
                     || (d.StartsWith("year:", StringComparison.Ordinal) && int.TryParse(d[5..], out var y) && y >= 2)
                     || (d.StartsWith("past:", StringComparison.Ordinal) && answers.ContainsKey(d[5..]))
                     || (d.StartsWith("did:answered:", StringComparison.Ordinal) && answers.ContainsKey(d[13..]));

@@ -663,10 +663,18 @@ public static class Questions
     }
 
     // ---------------- a suit or a charge awaiting a plea ----------------
+    /// <summary>Why this one is sent to plead: the house's Advocate because it is their work, one who knows the law for that, a good speaker for
+    /// that, and anyone else for want of better (a buyer, 2026-12-24: "knows the law" said of someone with no law at all).</summary>
+    private static string PleaderIs(House house, Character a) =>
+        house.Duties.Any(d => d.HolderId == a.Id && d.Role == HouseholdSystem.Advocate) ? $"“This is what {First(a)} is Advocate for. Send {Him(a)}.”"
+        : a.Skill("law") >= 3 ? $"“{First(a)} knows the law. Let {Him(a)} speak for the house.”"
+        : a.Skill("oratory") >= 3 ? $"“{First(a)} is no lawyer, but can hold a room. Send {Him(a)}.”"
+        : $"“{First(a)} is no advocate, but nobody shouts {Him(a)} down. Send {Him(a)}.”";
+
     private static void Docket(World w, ContentDatabase content, CommandContext ctx, Character me, House house, List<Question> list)
     {
         var offices = content.Offices; if (!LadderSystem.Active(w, offices)) return;
-        var pleaders = w.LivingCharacters().Where(x => x.HouseId == house.Id && x.Age >= DynastySystem.AgeOfMajority).OrderByDescending(LadderSystem.Craft).ThenByDescending(x => house.Duties.Any(d => d.HolderId == x.Id && d.Role == HouseholdSystem.Advocate)).ThenBy(x => x.Id, StringComparer.Ordinal).Take(2).ToList();
+        var pleaders = w.LivingCharacters().Where(x => x.HouseId == house.Id && x.Age >= DynastySystem.AgeOfMajority).OrderByDescending(x => house.Duties.Any(d => d.HolderId == x.Id && d.Role == HouseholdSystem.Advocate)).ThenByDescending(LadderSystem.Craft).ThenBy(x => x.Id, StringComparer.Ordinal).Take(2).ToList();
         foreach (var e in Presentation.Docket.Of(w, offices, house.Id))
         {
             if (e.Kind == Presentation.Docket.Against && e.Pleader.Length == 0 && w.OfficeWork.FirstOrDefault(x => x.Id == e.Id) is { } b)
@@ -676,7 +684,7 @@ public static class Questions
                 foreach (var a in pleaders)
                 {
                     var plead = new SuitCommand(me.Id, SuitCommand.Plead, b.Id, a.Id); string? no = plead.Refusal(ctx);
-                    answers.Add(new QuestionAnswer("plead:" + a.Id, a.Id == me.Id ? "“I will answer it myself, before the praetor.” Plead it yourself." : Voiced(LadderSystem.Craft(a) >= 3 ? $"“{First(a)} knows the law. Let {Him(a)} speak for the house.”" : $"“{First(a)} is no advocate, but nobody shouts {Him(a)} down. Send {Him(a)}.”", "Send " + a.Name + " to plead."), plead, no, new[] { PoolCost(w, me, Pool.Influence, LadderSystem.PleadInfluence) },
+                    answers.Add(new QuestionAnswer("plead:" + a.Id, a.Id == me.Id ? "“I will answer it myself, before the praetor.” Plead it yourself." : Voiced(PleaderIs(house, a), "Send " + a.Name + " to plead."), plead, no, new[] { PoolCost(w, me, Pool.Influence, LadderSystem.PleadInfluence) },
                         (a.Id == me.Id ? "Your " : a.Name + "'s ") + LadderSystem.PleadSays(w, b, a) + "."));
                 }
                 var settle = new SuitCommand(me.Id, SuitCommand.Settle, b.Id); string? noTerms = settle.Refusal(ctx);
@@ -1024,7 +1032,6 @@ public static class Questions
             // a venture whose earnings move with war and peace says so, or a year of war reads as its every year (the Imperial Court playthrough:
             // an Insurance House that "would earn nothing a year and never pay back", in a year of war, when peace pays it 400 a year more)
             string swing = sys.StakeOpening(w, c, ctx) is { } swung ? CourtProjection.SwingSaid(swung.def) : "";
-            string founds = prospect != null ? $" It founds {prospect.Says}.{(swing.Length > 0 ? $" What it earns moves with the times: {swing}." : "")}" : "";
             // the word asked for, said for what it is: the rank it would make them, in their own service, and in their own words, by the
             // year (round 4, the family player, R10: "asks you to speak for his promotion" a dozen times, never saying to what)
             string rises = "", asks = "";
@@ -1166,7 +1173,7 @@ public static class Questions
             // each answer said to the one who asks, in the head's voice, then the act (the owner's playtest of 2026-12-17: five bare verbs)
             string Says(string id) => RequestVoice.Label(w, me, c, id, loser);
             string leaves = RequestVoice.NoLeaves(w, content, c, loser);
-            var answers = new List<QuestionAnswer> { new("grant", Says("grant"), grant, grant.Refusal(ctx), stakes, "It costs " + costs + "." + founds + rises) };
+            var answers = new List<QuestionAnswer> { new("grant", Says("grant"), grant, grant.Refusal(ctx), stakes, "It costs " + costs + "." + rises) };
             if (later.Refusal(ctx) == null) answers.Add(new QuestionAnswer("later", Says("later"), later, null, new[] { Regard(w, c, me, -AmbitionSystem.DeferRegard) }, $"The request stands, and {First(c)} waits {Counted.Years(AmbitionSystem.RequestYears)} more for an answer. It can be said once."));
             answers.Add(new QuestionAnswer("refuse", Says("refuse"), no, no.Refusal(ctx), new[] { Regard(w, c, me, heir ? -15 : -8) }, leaves));
             // a standing no (docs/QOL_PLAYTEST.md, item 16): the game keeps it, and they ask for nothing until it lapses or you lift it in Dynasty
@@ -1176,8 +1183,8 @@ public static class Questions
             list.Add(new Question
             {
                 Key = Request + ":" + c.Id, Kind = Request, Title = First(c) + " Asks Something of You", Scene = "family", Due = due,
-                Body = $"{RequestScene(w, me, c, u)} {Cap(Kinship.Said(w, c))} {AmbitionSystem.RequestSays(w, c)}.{asks}" + (prospect != null ? $" It would be {prospect.Says}.{(swing.Length > 0 ? $" What it earns moves with the times: {swing}." : "")}" : "") + (loser != null ? $" Granted, {First(c)} stands before {loser.Name}, {Kinship.Said(w, loser)}, who {(house.NamedHeirId == loser.Id ? "is your named heir now" : "stands first by the law of the house now")}." : heir ? $" Nobody stands before {First(c)} now: granted, it is written down." : "") + " " + RequestPast(w, c, u),
-                Facts = $"{First(c)} {Presentation.Regard.Thinks(Opinion.Of(w, c.Id, me.Id))} ({Presentation.Regard.Signed(Opinion.Of(w, c.Id, me.Id))}){Traits(w, content, c)}. Granting it costs " + costs + ".",
+                Body = $"{RequestScene(w, me, c, u)} {Cap(Kinship.Said(w, c))} {AmbitionSystem.RequestSays(w, c)}.{asks}" + (prospect != null ? $" It would be {Counted.A(prospect.Name)} at {prospect.SystemName}." : "") + (loser != null ? $" Granted, {First(c)} stands before {loser.Name}, {Kinship.Said(w, loser)}, who {(house.NamedHeirId == loser.Id ? "is your named heir now" : "stands first by the law of the house now")}." : heir ? $" Nobody stands before {First(c)} now: granted, it is written down." : "") + " " + RequestPast(w, c, u),
+                Facts = $"{First(c)} {Presentation.Regard.Thinks(Opinion.Of(w, c.Id, me.Id))} ({Presentation.Regard.Signed(Opinion.Of(w, c.Id, me.Id))}){Traits(w, content, c)}. Granting it costs " + costs + "." + (prospect != null ? $"\nThe venture: {prospect.Says}.{(swing.Length > 0 ? $" What it earns moves with the times: {swing}." : "")}" : ""),
                 Lapse = $"Left unanswered by the end of {YearSays(due, w.Turn)}, {First(c)} takes your silence for a no.",
                 Cast = Roles(("kin", c.Id)), Answers = answers, Go = "dynasty:ambitions", GoSays = "See what each of the house is after, in Dynasty",
             });

@@ -329,6 +329,15 @@ public static class MomentWords
             "Nobody paid for this marriage, which is why some will say it was dear.",
             "The house gives its name and nothing else. It is enough, this time.",
         },
+        [WeddingPartDowry] = new[]
+        {
+            "Part of the dowry was on the table. The rest was a promise, and everyone was careful to call it one.",
+            "The dowry came short, with a letter about when the rest would come. The letter was very well written.",
+            "Some of what was agreed was paid. Nobody said so until the second bottle.",
+            "They counted what there was of the dowry twice, as if it might have grown.",
+            "What was still owing was mentioned once, by an uncle, who was then asked to dance.",
+            "The treasurer had a word to say about the sum. The treasurer was given cake.",
+        },
         [WeddingSmallDowry] = new[]
         {
             "The customary dowry was counted out and signed for, and nobody could say either house was cheated.",
@@ -483,7 +492,7 @@ public static class MomentWords
     public const string WarWonCostly = "war_won_costly", WarWonDear = "war_won_dear", WarWonCheap = "war_won_cheap", CivilCrowned = "civil_crowned", CivilSaved = "civil_saved",
         GreatVoteCarried = "great_vote_carried", GreatVoteHeld = "great_vote_held",
         ActCensure = "act_censure", ActCommission = "act_commission", ActTriumph = "act_triumph", ActRecognition = "act_recognition", ActPetition = "act_petition", ActPeace = "act_peace", ActWar = "act_war",
-        WeddingNoDowry = "wedding_no_dowry", WeddingSmallDowry = "wedding_small_dowry", WeddingLavishDowry = "wedding_lavish_dowry";
+        WeddingNoDowry = "wedding_no_dowry", WeddingSmallDowry = "wedding_small_dowry", WeddingPartDowry = "wedding_part_dowry", WeddingLavishDowry = "wedding_lavish_dowry";
 
     /// <summary>The pool of a motion carried, by its kind (B-07): an Act of law takes the Act's own.</summary>
     public static string ActPool(string motionKind) => motionKind switch
@@ -500,7 +509,7 @@ public static class MomentWords
 
     /// <summary>The pool of a wedding by its dowry (B-07): none, small (the customary terms), lavish (the rich ones).</summary>
     public static string WeddingPool(Marriage m) =>
-        m.DowryLevel == "rich" ? WeddingLavishDowry : m.DowryLevel == "none" || m.Dowry <= 0 && m.DowryAgreed <= 0 ? WeddingNoDowry : WeddingSmallDowry;
+        m.DowryAgreed > 0 && m.Dowry > 0 && m.Dowry < m.DowryAgreed ? WeddingPartDowry : m.DowryLevel == "rich" ? WeddingLavishDowry : m.DowryLevel == "none" || m.Dowry <= 0 && m.DowryAgreed <= 0 ? WeddingNoDowry : WeddingSmallDowry;
 
     /// <summary>The kinds told like another, for their closing line.</summary>
     private static string PoolOf(string kind) => kind switch

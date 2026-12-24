@@ -115,7 +115,7 @@ public static class HouseAims
                 why = house.Debt > 0 ? "The house is in debt, and a house in debt answers to its lenders before its own needs." : "The treasury is thin. A thin treasury cannot meet a bad year, a war or a suit.";
                 int want = Math.Max(ShortAt * 2, Base("treasury") * 2), worth = Math.Max(Base("wealth") * 5 / 4, Base("wealth") + 20);
                 steps.Add(new GoalStep("Clear the house's debts", house.Debt <= 0, house.Debt > 0 ? $"The house owes {Money.Credits(house.Debt)}." : "The house owes nothing.", "house:purse"));
-                steps.Add(new GoalStep($"Raise the treasury to {Money.Credits(want)}", house.Treasury.Credits >= want, $"The treasury holds {Money.HeldCredits(house.Treasury)}.", "house:ledger"));
+                steps.Add(new GoalStep($"Hold {Money.Credits(want)} in the treasury", house.Treasury.Credits >= want, $"The treasury holds {Money.HeldCredits(house.Treasury)}.", "house:ledger"));
                 steps.Add(new GoalStep($"Raise the house's worth to {Money.Credits(worth)}", house.Wealth >= worth, $"The house was worth {Money.Credits(house.Wealth)} as the year opened, the figure the aim is judged on.", "house:ledger"));
                 break;
             }

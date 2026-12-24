@@ -73,7 +73,7 @@ public static class AimPayoff
         if (w.Aim is { } aim) aim.Untold = id;
     }
 
-    /// <summary>The two or three great aims offered, those nearest what was met first; none this head has met, and none the house already
+    /// <summary>The great aims offered, those nearest what was met first; none this head has met, and none the house already
     /// answers to.</summary>
     public static List<string> Offers(World w, Data.ContentDatabase content, Character p, House house, string met, ICollection<string> done)
     {
@@ -86,7 +86,7 @@ public static class AimPayoff
             HouseAims.Line or "the_old_lion" or "the_circling_heir" => new[] { Blood, Law, Realm, Feared, Fortune },
             _ => new[] { Realm, Fortune, Law, Blood, Feared }
         };
-        return order.Where(id => !done.Contains(id) && HouseAims.For(w, content, p, house, HouseAims.Fresh(w, p, house, id)) is { Reached: false }).Take(3).ToList();
+        return order.Where(id => !done.Contains(id) && HouseAims.For(w, content, p, house, HouseAims.Fresh(w, p, house, id)) is { Reached: false }).ToList();   // all of them: "Make the house feared" was shut to a house with seventeen hulls, and nothing said why (the price trend, 2026-12-24)
     }
 
     /// <summary>The scene the year opens on, if an aim was met as the last one closed: who stands by the head, and who is at the door. Null

@@ -69,8 +69,23 @@ public static class YearEndCheck
             says.Add((stalls.Count == 1 ? "A building site will stall when the year comes to it, for the stores will not meet its share: " : "Building sites will stall when the year comes to them, for the stores will not meet their shares: ")
                 + string.Join("; ", stalls.Select(s => s.Says)) + ". A stalled site pays nothing this year and is a year later finishing. Buy what it lacks on the Exchange, or pause it.");
         if (unpaid.Count > 0)
-            says.Add(string.Join(" ", unpaid.Select(u => $"{u.Name} will leave your service as the year turns: their pay of {Money.Credits(u.Pay)} falls due then, and the treasury will not hold it. A company left unpaid never serves your house again.")));
-        string title = broke ? "The year will end " + Money.Coin(-end) + " short" : unpaid.Count > 0 ? $"{unpaid[0].Name} will leave unpaid" : stalls.Count == 1 ? $"{Cap(stalls[0].Site)} will stall" : $"{Counted.Of(stalls.Count, "building site")} will stall";
+            says.Add(string.Join(" ", unpaid.Select(u => $"{u.Name} may leave your service as the year turns: their pay of {Money.Credits(u.Pay)} falls due then, and the treasury may not hold it. A company left unpaid never serves your house again.")));
+        string title = broke ? "The year will end " + Money.Coin(-end) + " short" : unpaid.Count > 0 ? $"{unpaid[0].Name} may leave unpaid" : stalls.Count == 1 ? $"{Cap(stalls[0].Site)} will stall" : $"{Counted.Of(stalls.Count, "building site")} will stall";
+        return (title, string.Join(" ", says));
+    }
+    /// <summary>What is still waiting for the head as the year is ended, or null: a battle of the house's not fought, the questions that lapse with
+    /// the year and what comes of each, and how many reports are not read (the price trend, 2026-12-24: "End Year runs past an unfought
+    /// battle", "no stop for reports unanswered").</summary>
+    public static (string Title, string Body)? Left(World w, string houseId, IReadOnlyList<(string Title, string Lapse)> due, int reports)
+    {
+        var battles = w.Joined.Where(b => b.HandOf == houseId && b.Involves(houseId) && !b.Over).OrderBy(b => b.Id, StringComparer.Ordinal).ToList();
+        if (battles.Count == 0 && due.Count == 0 && reports <= 0) return null;
+        var says = new List<string>();
+        foreach (var b in battles)
+            says.Add($"The battle at {b.Place} has not been fought. " + (b.Carried ? "It has waited a year already: end this one, and your admiral fights it without you." : "End the year, and it waits until the next one opens."));
+        foreach (var d in due) says.Add($"{d.Title}: {d.Lapse}");
+        if (reports > 0) says.Add($"{Cap(Counted.Reports(reports))} {(reports == 1 ? "is" : "are")} unanswered, and will be set aside.");
+        string title = battles.Count > 0 ? "A battle is waiting" : due.Count + reports == 1 ? "One matter is still waiting" : "Some matters are still waiting";
         return (title, string.Join(" ", says));
     }
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];

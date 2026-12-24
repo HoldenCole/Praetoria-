@@ -323,7 +323,11 @@ div.hs-buy { display: block; margin: 0; }   /* the WealthPanel's buy row only: t
 /* the council's and the court's posts: one row each, the one action an Appoint select whose options carry faces */
 .hs-appoint .ui-select-btn { min-width: 8.5333rem; justify-content: space-between; }
 .hs-appoint .ui-menu { right: 0; left: auto; min-width: 22rem; max-width: 30rem; }
-.hs-appoint .ui-menu button small { white-space: normal; }
+/* the face, then the name and skill on one line and what they are good at under it, so a long note never lies over the name */
+.hs-appoint .ui-menu button { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .6rem; align-items: center; padding-top: .4rem; padding-bottom: .4rem; }
+.hs-appoint .ui-menu button > * { grid-row: 1 / span 2; }
+.hs-appoint .ui-menu button > .ui-opt, .hs-appoint .ui-menu button > small { grid-column: 2; grid-row: auto; }
+.hs-appoint .ui-menu button small { white-space: normal; margin-left: 0; padding-left: 0; line-height: 1.3; }
 /* the strategic goods bought at once from their own row: "Buy 3", the good's icon, the cost after the hairline */
 .hs-stores .ui-table td.hs-buycol { width: 1%; white-space: nowrap; text-align: right; }
 :where(.ui-w1500) .hs-head .ui-facts .hs-culture { display: none; }   /* the least useful fact steps out, so the facts keep to one line (under 1500 of the interface's pixels) */

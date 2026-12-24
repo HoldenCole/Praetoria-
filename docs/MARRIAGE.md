@@ -338,7 +338,7 @@ The price trend's story buyer asked for "courtship and marriage as written scene
 Time together (a courtship of your own) and tending your marriage each open a scene at once: a question of the kind `evening`
 (src/Core/Presentation/Evenings.cs, the words in Evenings.Text.cs), which waits until the year ends.
 
-- **Twenty-four scenes**: four courting and four married for each of three tempers, warm, sharp and quiet, read from the person's nature
+- **Thirty-six scenes**: four courting and eight married for each of three tempers, warm, sharp and quiet, read from the person's nature
   traits (`TemperOf`). Nobody has the same evening twice; when a person's four are had, the act goes back to being the act alone.
 - **Three things to say.** They answer it, and the chronicle keeps the answer. Each is worth −1 to 2 to them: 3 of favour or warmth, and 2 of
   regard, for each point. The report says what they are like, and not which reply is worth what.

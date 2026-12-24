@@ -73,7 +73,7 @@
         },
         {
           "if": "aim_met:the_old_lion",
-          "body": "The chair with the lions on it has been moved. Not far: a hand's breadth nearer the window, because you like the light. Nobody asked leave of anyone, and that is how {kin.name} knew it was over. The seat passed, every world with it, and no one drew a blade. {foe.name} had come to see the seat handed on, with four secretaries and an empty document case. It went home empty. “{foe.He} was so kind to me,” says {kin.first}. “I have never been so frightened.” The old Lion's house is yours. It is quiet tonight from the gate to the roof. {kin.first} looks at the chair, and then at you. “It was kept for you. What will you do with it?”"
+          "body": "The chair with the lions on it has been moved. Not far: a hand's breadth nearer the window, because you like the light. Nobody asked leave of anyone, and that is how {kin.name} knew it was over. The seat passed, and every world passed with it. {foe.name} had sent four secretaries to see it handed on, with an empty document case, in case anything should fall into it. It went home empty. “{foe.He} was so kind to me,” says {kin.first}. “I have never been so frightened.” The old Lion's house is yours. It is quiet tonight from the gate to the roof. {kin.first} looks at the chair, and then at you. “It was kept for you. What will you do with it?”"
         },
         {
           "if": "aim_met:the_circling_heir",

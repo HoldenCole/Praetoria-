@@ -128,6 +128,7 @@ public static partial class ChronicleBook
     private static readonly Regex Triumph = R(@"^(?<who>.+?) of (?<h>.+?) (?:rides|rode) in triumph through the capital\.");
     private static readonly Regex Invades = R(@"^(?<n>.+?) (?:invades|invaded) the Reach ");
     private static readonly Regex Beaten = R(@"^The invasion of (?<n>.+?) (?:is|was) beaten: ");
+    private static readonly Regex Declared = R(@"^.+ declared war on (?:the )?House [^.,]+\.$");
     private static readonly Regex YouWord = R(@"\b[Yy]ou(?:r|rs|rself)?\b");
 
     /// <summary>Whether a text speaks to the player ("you", "your"): the book is third person, and leaves such a line out.</summary>
@@ -170,6 +171,7 @@ public static partial class ChronicleBook
 
     private static IEnumerable<Fact> Read(Ctx x, int year, string t, int order)
     {
+        if (Declared.IsMatch(t)) yield break;   // the war itself is the line (Wars): "The house declared war on House Marrow. Ilan Corvane declared war on House Marrow."
         var w = x.W; Match m;
         if ((m = Dies.Match(t)).Success)
         {

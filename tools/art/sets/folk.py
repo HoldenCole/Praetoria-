@@ -102,7 +102,7 @@ def skinmat(race, sex, old):
         bs.inputs['Roughness'].default_value = .5; bs.inputs['Specular IOR Level'].default_value = .35; _skin[k] = m
     return _skin[k]
 _hair = {}
-HAIRS = {'male': ['short02', 'short03', 'short04', 'short01'], 'female': ['bob01', 'ponytail01', 'bob02']}
+HAIRS = {'male': ['short02', 'short02', 'short04', 'short01'], 'female': ['bob01', 'ponytail01', 'bob02']}   # short03's fringe hides the eyes
 def hairmat(kind, col):
     k = (kind, col)
     if k not in _hair:

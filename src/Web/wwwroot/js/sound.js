@@ -310,6 +310,13 @@
       for (const [at, g, d] of [[0, .4, .8], [.42, .26, .6], [.62, .34, .7], [1.05, .5, 1.2]]) end = Math.max(end, I.drum(k, out, t + at, f, { gain: g, decay: d, skin: 1300 }));
       return Math.max(end, I.brass(k, out, t + 1.05, mtof(45), .35, { gain: .06, bright: .65, a: .05, r: .5, vib: 0 }));
     },
+    // a volley across the field: three low guns close together, more felt than heard (js/battle.js)
+    volley(k, out, t) { let end = t; for (const at of [0, .07, .16]) end = Math.max(end, I.drum(k, out, t + at, mtof(31 + rnd(-1, 2)), { gain: .13, decay: .55, skin: 420 })); return end; },
+    // a ship going: a long low burst, and the plates after it
+    burst(k, out, t) {
+      const lp = k.filter('lowpass', 520, .5, out), g = k.gain(0, lp), e = strike(g.gain, t, .5, .006, 1.9); lp.frequency.setValueAtTime(900, t); lp.frequency.exponentialRampToValueAtTime(90, t + 1.4); k.noise(t, e, g);
+      I.drum(k, out, t, mtof(28), { gain: .42, decay: 1.6, skin: 380 }); return e;
+    },
     // victory: the horns climb D, A, D over a major chord, the timpani, a bell above
     victory(k, out, t) {
       I.brass(k, out, t, mtof(62), .12, { gain: .07, bright: 1, a: .04, r: .12, vib: 0 });
@@ -335,7 +342,7 @@
     },
   };
   // the share of each cue sent to the room: the small ones dry and near, the bells and the brass far into it
-  const WET = { press: .04, tab: .08, deny: .06, 'coin-spent': .14, 'coin-earned': .16, open: .22, close: .2, notify: .3, answer: .28, report: .3, seal: .3, carried: .32, lost: .32, chime: .42, year: .45, toll: .5, horn: .35, drum: .3, victory: .4, defeat: .45 };
+  const WET = { press: .04, tab: .08, deny: .06, 'coin-spent': .14, 'coin-earned': .16, open: .22, close: .2, notify: .3, answer: .28, report: .3, seal: .3, carried: .32, lost: .32, chime: .42, year: .45, toll: .5, horn: .35, drum: .3, volley: .25, burst: .4, victory: .4, defeat: .45 };
 
   // ---------------------------------------------------------------------------------------------------------------- the music
   // Modes as steps above the tonic; each mood's chords are degrees of its mode, with the degrees each may move to, weighted.

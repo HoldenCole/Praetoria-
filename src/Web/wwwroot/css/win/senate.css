@@ -600,15 +600,15 @@ p.sn-say { margin: .2667rem 0; }
 .panel.duties .sn-duty-ch.locked .say { color: var(--ink-mute); }
 .panel.duties .sn-duty-ch.kept { box-shadow: var(--sh-plate), 0 0 0 1px var(--brass) !important; }
 /* "Every year as last year" as the game's switches (the Settings box's .set-sw): a plate with a lamp, lit gold when on */
-.ui-check.sn-sw { gap: .5333rem; height: 1.8667rem; padding: 0 .8rem 0 .6rem; font: 600 .8667rem/1 var(--f-ui); color: #eae2cc;
+.ui-check.sn-switch { gap: .5333rem; height: 1.8667rem; padding: 0 .8rem 0 .6rem; font: 600 .8667rem/1 var(--f-ui); color: #eae2cc;
   background: linear-gradient(#432432, #2b141f); border: 1px solid #000000; border-radius: 2px; box-shadow: inset 0 1px 0 rgba(255, 255, 255,.06), 0 1px 2px rgba(0, 0, 0,.5); }
-.ui-check.sn-sw:hover { background: linear-gradient(#4f2d3c, #331a25); }
-.ui-check.sn-sw .ui-check-box { width: .6rem; height: .6rem; border-radius: 50%; background: #462735; box-shadow: 0 0 0 1px #000000, inset 0 1px 1px rgba(255, 255, 255,.1); }
-.ui-check.sn-sw .ui-check-box .icon { display: none; }
-.ui-check.sn-sw:has(input:checked) { color: var(--brass-hi); background: #1c0a12; box-shadow: inset 0 2px 4px #000000, inset 0 -2px 0 var(--brass); }
-.ui-check.sn-sw:has(input:checked) .ui-check-box { background: radial-gradient(circle at 40% 35%, #d7ece4, #77baa5 60%, #357865); box-shadow: 0 0 0 1px #000000, 0 0 6px rgba(185, 228, 213,.55); }
-.ui-check.sn-sw:has(input:focus-visible) { outline: 2px solid var(--brass); outline-offset: 2px; }
-.ui-check.sn-sw input:focus-visible + .ui-check-box { outline: 0; }
+.ui-check.sn-switch:hover { background: linear-gradient(#4f2d3c, #331a25); }
+.ui-check.sn-switch .ui-check-box { width: .6rem; height: .6rem; border-radius: 50%; background: #462735; box-shadow: 0 0 0 1px #000000, inset 0 1px 1px rgba(255, 255, 255,.1); }
+.ui-check.sn-switch .ui-check-box .icon { display: none; }
+.ui-check.sn-switch:has(input:checked) { color: var(--brass-hi); background: #1c0a12; box-shadow: inset 0 2px 4px #000000, inset 0 -2px 0 var(--brass); }
+.ui-check.sn-switch:has(input:checked) .ui-check-box { background: radial-gradient(circle at 40% 35%, #d7ece4, #77baa5 60%, #357865); box-shadow: 0 0 0 1px #000000, 0 0 6px rgba(185, 228, 213,.55); }
+.ui-check.sn-switch:has(input:focus-visible) { outline: 2px solid var(--brass); outline-offset: 2px; }
+.ui-check.sn-switch input:focus-visible + .ui-check-box { outline: 0; }
 /* ---- the persona loop, G-11: a seat's lean in colours no bench is given (the benches are red, green, blue and grey, so a red ring on a
    red seat was lost). For: a white ring. Against: a black ring with a light rim round it. Your own seats keep their gold ring, dashed
    when they lean; the house picked out glows gold, so it is never taken for a lean. ---- */

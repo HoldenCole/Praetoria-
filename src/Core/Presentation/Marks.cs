@@ -208,6 +208,8 @@ public static class Marks
         ["in_the_battle"] = "Stood in the line of a battle the house fought this year.",
         ["in_a_won_battle"] = "Stood in a battle the house won this year.",
         ["in_a_lost_battle"] = "Stood in a battle the house lost this year.",
+        ["the_lions_brother"] = "The old Lion's brother, who has thought for most of his life that the seat should have been his.",
+        ["the_marchs_heir"] = "{His} father lost the March to the old Lion, and {he} {were|was} brought up on the story.",
         ["taken_prisoner"] = "Taken prisoner in battle. {He} {go|goes} home when the two houses are at peace.",
         ["held_to_the_peace"] = "A prisoner your house keeps until the peace.",
         ["on_parole"] = "A prisoner released on {his} word.",
@@ -234,11 +236,11 @@ public static class Marks
     private static readonly HashSet<string> Bookkeeping = new(StringComparer.Ordinal)
     {
         Systems.FleetSystem.AdmiralFlag, "foreign", "nation_ruler", "nation_commander", "came_of_age", "heard_at_the_will", "heard_left_behind", "standing_heard",
-        "spouse_ambition_heard", "ships_counted", "mourned", "canvassed_every_door", "canvassed_with_coin", "had_a_grandchild", "named_a_child", "against_you_at_the_capital", "holds_out_against_you", Systems.SchemeEnds.TargetChar, Systems.SchemeEnds.DoerChar,
+        "spouse_ambition_heard", "ships_counted", "mourned", "canvassed_every_door", "canvassed_with_coin", "had_a_grandchild", "named_a_child", "against_you_at_the_capital", "holds_out_against_you", Systems.SchemeEnds.TargetChar, Systems.SchemeEnds.DoerChar, Systems.NamingSystem.ToName,
         Systems.RegardDeeds.PlainWedding,   // what kind of wedding it was, for the slights of the capital
         Systems.DynastySystem.MarriedInChar, Systems.DynastySystem.SwornInChar,   // where one stands in the line, said by the line and the tree
     };
-    private static readonly string[] BookkeepingPrefixes = { "background:", "office:", "command:", "feud_asks_", "valour:", "long_reply_of:", "court:", Systems.CampaignSystem.CastPrefix };   // cast_: who somebody is in a written story ("Of note: Cast bess", the price trend of 2026-12-24)   // court: the Imperial court's marks on the people of its reports (ImperialCourt)   // whose long reply an heir took up (round 2, E-10) is said in the reply itself
+    private static readonly string[] BookkeepingPrefixes = { "background:", "office:", "command:", "feud_asks_", "valour:", "long_reply_of:", "court:", "table_", "tutorial_", "aim_", Systems.CampaignSystem.CastPrefix };   // cast_: who somebody is in a written story ("Of note: Cast bess", the price trend of 2026-12-24)   // court: the Imperial court's marks on the people of its reports (ImperialCourt)   // whose long reply an heir took up (round 2, E-10) is said in the reply itself
 
     /// <summary>Whether a mark is shown on a page at all.</summary>
     public static bool Shown(string flag) => !Bookkeeping.Contains(flag) && !BookkeepingPrefixes.Any(p => flag.StartsWith(p, StringComparison.Ordinal));
@@ -263,6 +265,7 @@ public static class Marks
     /// <summary>Marks whose words read badly as their id does.</summary>
     private static readonly Dictionary<string, string> Phrases = new(StringComparer.Ordinal)
     {
+        ["the_lions_brother"] = "the Lion's brother", ["the_marchs_heir"] = "their father lost the March",
         ["took_anvils_rest"] = "took Anvil's Rest from House Voss", ["sworn_against_harrow"] = "sworn against House Harrow",
         ["veyran_book_sent"] = "sent Ashmere the book", ["veyran_copy_sent"] = "sent Ashmere a short copy",
         ["karsk_name_given"] = "gave Karsk a name", ["karsk_file_returned"] = "handed Karsk its file back",

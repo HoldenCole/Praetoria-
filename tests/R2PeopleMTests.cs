@@ -194,8 +194,7 @@ public class R2PeopleMTests
         // the request shows the venture's yield and payback beside its cost, as the venture table reckons them
         var open = tc.Ambitions.StakeOpening(w, mira, ctx); Assert.NotNull(open);
         var prospect = VentureProspect.Of(tc, Content, mine, open!.Value.def, open.Value.systemId)!;
-        Assert.Contains(prospect.Says, q!.Question!.Body); Assert.Contains("a year at the price your house would get", q.Question.Body);
-        Assert.Contains("It founds " + prospect.Says, q.Question.Answers.Single(a => a.Id == "grant").Says);
+        Assert.Contains(prospect.Says, q!.Question!.Facts); Assert.Contains("a year at the price your house would get", q.Question.Facts); Assert.DoesNotContain("credits a year", q.Question.Body);   // the sum stands with the facts, not in the scene (the price trend, 2026-12-24)
         var row = CourtProjection.Build(tc, Content).Ventures!.Single(v => v.DefId == open.Value.def.Id && v.SystemId == open.Value.systemId);
         Assert.Equal(row.EarnsExact, prospect.EarnsExact); Assert.Equal(row.MarketExact, prospect.MarketExact); Assert.Equal(row.PaybackYears, prospect.PaybackYears);
         Assert.True(tc.Answer(q!, "refuse_ten"));

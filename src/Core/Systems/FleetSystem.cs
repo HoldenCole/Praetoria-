@@ -1171,9 +1171,24 @@ public sealed partial class FleetSystem
         if (house == null) return;
         var ownSystems = w.Holdings.Values.Where(h => h.OwnerId == house).Select(h => h.SystemId).ToHashSet();
         var watched = Watched(w);
+        // where the house itself stands it can see who is not there: an old report of a fleet that has gone is struck out, and an enemy the
+        // house sailed to meet is said to have slipped away, and where to (the price trend, 2026-12-24: three fleets sent to a report a year old,
+        // the mark still beside them, and "no battle was fought")
+        var here = w.Fleets.Values.Where(f => f.OwnerId == house && !f.Moving && !f.IsAway).Select(f => f.SystemId).Concat(ownSystems).ToHashSet();
+        var came = w.Fleets.Values.Where(f => f.OwnerId == house && !f.Moving && !f.IsAway && f.ArrivedTurn == w.Turn).Select(f => f.SystemId).ToHashSet();
         foreach (var f in w.Fleets.Values.OrderBy(f => f.Id, StringComparer.Ordinal))
         {
             if (f.OwnerId == house) continue;
+            if (w.Intel.TryGetValue(f.Id, out var last) && last.SystemId.Length > 0 && last.SystemId != f.SystemId && here.Contains(last.SystemId))
+            {
+                if (came.Contains(last.SystemId) && !World.Outsider(f.OwnerId) && w.AtWar(f.OwnerId, house))
+                {
+                    string Place(string id) => w.Galaxy?.System(id)?.Name ?? id; bool sighted = watched.Contains(f.SystemId);
+                    w.Tell("warn", $"{NameOf(w, f)} had gone from {Place(last.SystemId)} before you came, so there was no battle. " +
+                        (sighted ? $"It is at {Place(f.SystemId)} now{(f.Moving ? $", bound for {Place(f.DestinationId)}" : "")}." : last.BoundFor.Length > 0 && last.BoundFor != last.SystemId ? $"It was bound for {Place(last.BoundFor)} when it was last seen." : "Nobody there saw which way it went."), "military:near", f.Id);
+                }
+                w.Intel.Remove(f.Id);
+            }
             bool seen = watched.Contains(f.SystemId) || (f.Moving && watched.Contains(f.DestinationId)) || World.Outsider(f.OwnerId);   // raiders are talked about on every lane
             if (seen)
                 w.Intel[f.Id] = new FleetIntel { FleetId = f.Id, SystemId = f.SystemId, Strength = f.Strength,

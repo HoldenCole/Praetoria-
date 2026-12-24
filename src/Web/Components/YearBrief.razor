@@ -109,7 +109,7 @@
                     {
                         @* the self-check (E-03), the same line the House window's ledger gives; the purse's only when it does not close, since
                            the purse's own line below says the same sum part by part (the Fallen House run: the purse's year said twice) *@
-                        if (bk == null || YearInBrief.PurseSaidAlready(w, bk)) continue;
+                        if (bk == null || bk.Closes || YearInBrief.PurseSaidAlready(w, bk)) continue;   // sums that come out right are for the ledger; only a fault is news
                         <p class="yb-ahead @(bk.Closes ? "" : "ui-warn-t")" data-brief-closes="@(bk.Closes ? 1 : 0)" data-book-account="@bk.Account"><Icon Name="@(bk.Closes ? "checked-shield" : "alert")" Tone="@(bk.Closes ? "brass" : "ember")" Size="15" />@bk.Says(Roman(bk.Year), Roman(bk.Year + 1))</p>
                     }
                     @if (YearInBrief.AheadAtOpening(w) is { } kept)

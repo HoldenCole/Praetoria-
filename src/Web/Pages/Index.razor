@@ -729,9 +729,14 @@ else
         {
             // the year ahead, as the top bar has it, to the single credit as the year books it (docs/MONEY.md, "One ledger"), and every
             // building site the stores will not meet, named (the persona loop, round 2, J-07)
-            if (YearEndCheck.Warning(w, G.Content!.Holdings, house, head, ahead) is { } warn)
+            // and what is still waiting for an answer: a battle, a question that lapses, a report not read (YearEndCheck.Left)
+            var brief = G.Court().Briefing.Where(b => !b.Resolved).ToList();
+            var left = YearEndCheck.Left(w, house.Id, brief.Where(b => b.Waiting && b.Item.Question!.Due <= w.Turn).Select(b => (b.Title, b.Lapse)).ToList(), brief.Count(b => !b.Waiting));
+            var money = YearEndCheck.Warning(w, G.Content!.Holdings, house, head, ahead);
+            if (left != null || money != null)
             {
-                G.Ask(warn.Title, warn.Body, "End the year anyway", () => _ = InvokeAsync(EndTurnNow), "Go back");
+                var warn = money == null ? left!.Value : left == null ? money.Value : (left.Value.Title, left.Value.Body + " " + money.Value.Body);
+                G.Ask(warn.Item1, warn.Item2, "End the year anyway", () => _ = InvokeAsync(EndTurnNow), "Go back");
                 return;
             }
         }

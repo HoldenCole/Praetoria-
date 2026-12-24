@@ -76,7 +76,7 @@ head's aim is met:
 - **The next year opens on a scene of it**, beside the year's other reports and not in place of one: the head's spouse, or the one
   of the house nearest to them, and the head of the house that likes them least. It is told in words of its own for each aim and
   each start's goal (nineteen tellings).
-- **Its answer takes up a harder aim**, one of the three nearest to what was met, which stands until it is met or the head is
+- **Its answer takes up a harder aim**, any of the five not yet reached, those nearest to what was met first, which stands until it is met or the head is
   gone; or the head rests, and the next aim is the one that fits the house, as before. An aim not offered is not on the card.
 
 | Great aim | Steps | Every year, once met |

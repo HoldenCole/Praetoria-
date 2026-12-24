@@ -33,7 +33,7 @@ public class AimPayoffTests
     }
 
     [Fact]
-    public void TheYearAfter_OpensOnTheScene_WithTwoOrThreeHarderAims_AndTheAnswerTakesOneUp()
+    public void TheYearAfter_OpensOnTheScene_WithTheHarderAims_AndTheAnswerTakesOneUp()
     {
         var (tc, w, p, house) = Met();
         w.Aim!.Since = w.Turn; tc.EndTurn(); tc.BeginTurn();
@@ -42,7 +42,7 @@ public class AimPayoffTests
         Assert.False(w.HasFlag(AimPayoff.Flag)); Assert.Equal("", w.Aim!.Untold);
         Assert.DoesNotContain(w.Characters.Values, c => c.Flags.Contains(AimPayoff.KinFlag) || c.Flags.Contains(AimPayoff.FoeFlag));
         var offered = tc.Engine.OfferChoices(item.Fired, w);
-        Assert.InRange(offered.Count, 3, 4);   // two or three, and the rest
+        Assert.InRange(offered.Count, 3, 6);   // every harder aim not yet reached, and the rest
         Assert.All(offered, o => Assert.True(o.Available));
         Assert.Contains(offered, o => o.Choice.Id == "make_the_fortune");   // nearest what was met
         Assert.True(tc.Resolve(item, "make_the_fortune"));

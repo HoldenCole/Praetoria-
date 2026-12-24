@@ -302,7 +302,7 @@ public class VentureTests
         Assert.True(w.HasFlag(VentureSystem.FailedFlag)); Assert.False(w.HasFlag(VentureSystem.FailingFlag));
         // whoever of the house founded it has failed at something of their own, and it is written of them
         Assert.Contains(VentureSystem.FounderFailedChar, kin.Flags); Assert.True(w.HasFlag(AmbitionSystem.FailedFlag));
-        Assert.Contains(kin.Life!.Deeds, d => d.Text.Contains("failed and was wound up"));
+        Assert.Contains(kin.Life!.Deeds, d => d.Text.Contains("fail and be wound up"));
         Assert.Contains(w.History, h => h.Text.Contains("was wound up") && h.Text.Contains("Test Kin"));
         Fires(w, "a_venture_fails");
         // the news is a year's

@@ -263,14 +263,14 @@
     {
         "the_academy" => ("tutorial", "good", "Four terms at the Academy before the map: the lectures teach the screens one at a time, then you take a first posting with a house behind you. To go straight to the map, take The Old Lion."),
         "the_institute" => ("tutorial", "good", "The tutorial of the Imperium: a year at the Institute under an Emperor, then a first posting."),   // one word, as the Academy's: the era is on the line above it (G-25)
-        "the_old_lion" => ("gentle", "good", "The first game on the map: a great house, rich and of high rank, with worlds and a fleet. The danger is the head's age: the first succession comes early."),
-        "the_circling_heir" => ("moderate", "", "Wealth and a name, and relatives who want both."),
-        "the_imperial_court" => ("moderate", "", "A minor house inside a standing empire: there is a ladder to climb and an Emperor watching."),
+        "the_old_lion" => ("gentle", "good", "A good place to begin. The house is great and rich, and the head of it is sixty-eight. Everybody at the table knows it, and nobody has said so."),
+        "the_circling_heir" => ("moderate", "", "You have wealth and a name, and relatives who want both."),
+        "the_imperial_court" => ("moderate", "", "A small house under a living Emperor. There is a ladder to climb, and he likes to watch."),
         "the_fallen_house" => ("hard", "warn", "One poor world, an empty treasury, and the contempt of those who rose past you."),
-        "the_new_man" => ("hard", "warn", "No land, no rank and no seat: one trading company and a head for figures."),
+        "the_new_man" => ("hard", "warn", "No land, no rank and no seat. You have one trading company and a head for figures."),
         "the_borrowed_name" => ("moderate", "", "One farming world, three hulls, and a rich neighbour you will have to answer."),
         "the_long_command" => ("moderate", "", "Nine hulls and a war on the first day, against a commander who taught you."),
-        "the_risen_officer" => ("hard", "warn", "No name and no land, only talent: almost no house wealth to fall back on."),
+        "the_risen_officer" => ("hard", "warn", "No name and no land, and hardly a coin behind you. You were good at it, and they had to promote somebody."),
         _ => null
     };
     /// <summary>The painting a start opens on, by its subject (docs/VISUAL_SYSTEM.md 4.2).</summary>
@@ -421,7 +421,7 @@
         var hard = Hardness(_scenario);
         if (TaleOf(_scenario) is { } tale) return tale.Pitch;
         if (sc.Academy) return $"{(hard is { } ha ? ha.why + " " : "")}Enters {G.Content!.Academy.Register(sc.Era == "imperium" ? "imperium" : "republic").Name}: a year of four terms apart from the world, then a commission and the first turn.";
-        return $"{(hard is { } h ? h.why + " " : "")}{Counted.Holdings(sc.Holdings.Count)}, {Counted.Fleets(sc.Fleets.Count)} in play.";
+        return hard is { } h ? h.why : "";
     }
     private static string KickerOf(Scenario sc) => sc.Campaign ? "A written story · the Republic" : sc.Academy ? (sc.Era == "imperium" ? "A new saga · begins at the Institute" : "A new saga · begins at the Academy") : "A new saga · " + (sc.Era == "imperium" ? "the Imperium" : "the Republic");
     /// <summary>The header's line: the protagonist as the choices so far make them (their name, their rank in the service they rise in).</summary>
