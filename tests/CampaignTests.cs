@@ -43,6 +43,7 @@ public class CampaignTests
     [Theory]
     [InlineData("the_borrowed_name", 0, "end_true_name")] [InlineData("the_borrowed_name", 1, "end_kept_name")] [InlineData("the_borrowed_name", 2, "end_rising")]
     [InlineData("the_long_command", 0, "end_chair")] [InlineData("the_long_command", 1, "end_home")] [InlineData("the_long_command", 2, "end_charter")]
+    [InlineData("the_loving_cup", 0, "end_told")] [InlineData("the_loving_cup", 1, "end_cup")] [InlineData("the_loving_cup", 2, "end_debt")]
     public void A_story_is_told_to_each_of_its_endings(string start, int answer, string ending)
     {
         var story = Content.Campaigns.OfStart(start)!; int full = 0;

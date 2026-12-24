@@ -68,6 +68,19 @@ public static class StaffEstimate
         return "";
     }
 
+    /// <summary>The enemy's fleet a course to this system is given against (docs/MILITARY.md, "The hunt"): of those the house has word of there, or bound
+    /// there, the strongest; null for none.</summary>
+    public static Fleet? QuarryAt(World w, string houseId, string systemId) => systemId.Length == 0 ? null
+        : w.Fleets.Values.Where(f => f.OwnerId != houseId && f.Strength > 0 && !f.IsAway && w.AtWar(f.OwnerId, houseId) && Commands.InterceptFleetCommand.Known(w, houseId, f)
+                && (w.Intel.TryGetValue(f.Id, out var seen) ? seen.SystemId == systemId && seen.BoundFor.Length == 0 || seen.BoundFor == systemId : f.SystemId == systemId && !f.Moving))
+            .OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
+    /// <summary>Whether a fleet sent there follows the enemy on if it slips away, unless told otherwise: not where the enemy holds the world, which is
+    /// what the fleet was sent for.</summary>
+    public static bool HuntsByRule(World w, string houseId, string systemId) => !(w.PlanetHolder(systemId) is { Length: > 0 } holder && w.AtWar(holder, houseId));
+    /// <summary>What a fleet sent there does when it comes, as the order says it: hunts the enemy's fleet, or holds.</summary>
+    public static string AfterFor(World w, string houseId, string systemId, bool? follow = null) =>
+        QuarryAt(w, houseId, systemId) is { } q && (follow ?? HuntsByRule(w, houseId, systemId)) ? FleetSystem.Hunt + q.Id : "hold";
+
     /// <summary>The house's other fleets that may be sent with this one on the same course, in one order (docs/ALIVE_PLAN.md, item 3: "one
     /// action to send several fleets to one rally point"): lying still, each one's own order allowed but for the treasury action it costs,
     /// which one order pays once for them all.</summary>

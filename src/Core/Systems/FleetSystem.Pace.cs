@@ -261,7 +261,7 @@ public sealed partial class FleetSystem
         foreach (var f in w.Fleets.Values) { f.Jumps = 0; f.CameMonth = -1; f.Track.Clear(); if (!f.Moving && f.Route.Count > 0) { f.Route.Clear(); f.Months = 0; } }
         var movers = w.Fleets.Values.Where(f => f.Moving && !f.IsAway && f.Route.Count > 0).OrderBy(f => f.Id, StringComparer.Ordinal).ToList();
         foreach (var f in movers.Where(f => f.Route[^1] != f.DestinationId || f.Route[0] == f.SystemId).ToList()) { f.Route.Clear(); f.Months = 0; movers.Remove(f); }   // a route the fleet was taken off by hand: the old reckoning
-        if (movers.Count == 0 && !w.Fleets.Values.Any(f => f.Patrol.Length > 0)) return;
+        if (movers.Count == 0 && !w.Fleets.Values.Any(f => f.Patrol.Length > 0 || f.Hunts.Length > 0)) return;
         for (int t = 0; t < 24; t++)   // half a month at a time (round 2, I-07)
         {
             int m = t / 2;
@@ -279,6 +279,7 @@ public sealed partial class FleetSystem
                 f.PatrolWait = PatrolHold;   // counted down again once it lies at the other end
                 if (!movers.Contains(f)) movers.Add(f);
             }
+            foreach (var f in w.Fleets.Values.Where(f => f.Hunts.Length > 0).OrderBy(f => f.Id, StringComparer.Ordinal).ToList()) if (HuntOn(w, f) && !movers.Contains(f)) movers.Add(f);
             MeetOnTheLane(w, movers, ViewOf, m);
             foreach (var f in movers)
             {
@@ -349,7 +350,46 @@ public sealed partial class FleetSystem
     public const int PatrolHold = 6;
 
     /// <summary>A fleet's order of what comes after its course, and its patrol, struck out: any new order to sail or hold does this.</summary>
-    public static void ClearPlans(Fleet f) { f.Then = ""; f.Patrol = ""; f.PatrolWait = 0; }
+    public static void ClearPlans(Fleet f) { f.Then = ""; f.Patrol = ""; f.PatrolWait = 0; f.Hunts = ""; }
+
+    /// <summary>The order to hunt an enemy's fleet, before its id (<see cref="Fleet.Hunts"/>).</summary>
+    public const string Hunt = "hunt:";
+    /// <summary>How far a hunter sees for itself what its house has no word of: the jumps round it.</summary>
+    public const int HuntSees = 2;
+    /// <summary>A fleet on the hunt, a half-month at a time (docs/MILITARY.md, "The hunt"; the price trend's war gamer, 2026-12-24: "Grey Wake chased:
+    /// they slip off each year to the next system ... no battle was fought ... turn wasted"): it sails for where its quarry lies or is bound, turns
+    /// after it when it moves, and holds where it has come up with it. It gives up when the quarry is gone, at peace, or out of all knowledge.
+    /// True when it has set out from where it lay.</summary>
+    private bool HuntOn(World w, Fleet f)
+    {
+        if (f.Hunts.Length == 0 || f.IsAway || f.Strength <= 0 || w.Galaxy == null) return false;
+        string N(string id) => w.Galaxy.System(id)?.Name ?? id; bool ours = f.OwnerId == w.Protagonist?.HouseId;
+        void GiveUp(string why)
+        {
+            f.Hunts = ""; if (!f.Moving) f.Orders = "hold"; string text = $"{f.Name} gave up the hunt{(f.Moving ? "" : " at " + N(f.SystemId))}: {why}.";
+            w.Log(text); if (ours) w.Tell("info", text, "military:near", f.Id);
+        }
+        if (!w.Fleets.TryGetValue(f.Hunts, out var t) || t.Strength <= 0 || t.IsAway) { GiveUp("the fleet it was after is no more"); return false; }
+        if (!w.AtWar(t.OwnerId, f.OwnerId)) { GiveUp($"the war with {w.House(t.OwnerId)?.Name ?? t.OwnerId} was over"); return false; }
+        if (!f.Moving && !t.Moving && t.SystemId == f.SystemId) { f.Orders = "hold"; return false; }   // come up with it: they fight at the year's end
+        string goal = t.Moving && t.DestinationId.Length > 0 ? t.DestinationId : t.SystemId;
+        if (f.Moving && f.Waypoints.Count > 0 && f.Waypoints[^1] == goal) return false;   // on its way there by the stops it was given
+        if (f.Moving ? f.DestinationId == goal : f.SystemId == goal) { if (!f.Moving) f.Orders = "hold"; return false; }
+        if (!Commands.InterceptFleetCommand.Known(w, f.OwnerId, t) && w.Galaxy.Hops(f.SystemId, t.SystemId) is var far && (far < 0 || far > HuntSees))
+        {
+            if (!f.Moving) GiveUp($"nobody there knew where {t.Name} had gone");
+            return false;   // under way, it sails on for the last place it had word of
+        }
+        if (!f.Moving && Unfuelled(w, f.OwnerId) && Burns(f)) { GiveUp("its tanks were dry"); return false; }
+        string was = f.Moving ? f.DestinationId : f.SystemId; bool rested = !f.Moving;
+        if (!(rested ? SetCourse(w, f, goal, _rules) : Redirect(w, f, goal, _rules))) { if (rested) GiveUp($"no way lay open to {N(goal)}, where {t.Name} had gone"); return false; }
+        f.Waypoints.Clear();
+        string turned = $"{f.Name} {(rested ? $"found {t.Name} gone from {N(was)}, and went after it" : $"heard that {t.Name} had moved, and turned after it")}: to {N(goal)}.";
+        w.Log(turned); if (ours) w.Tell("info", turned, "military:near", f.Id);
+        return rested;
+    }
+    /// <summary>A fleet on the hunt, in words: "hunting The Grey Wake".</summary>
+    public static string HuntSays(World w, Fleet f) => f.Hunts.Length > 0 && w.Fleets.TryGetValue(f.Hunts, out var t) ? "hunting " + t.Name : "";
 
     private static void EndPatrol(World w, Fleet f, string why)
     {
@@ -375,6 +415,7 @@ public sealed partial class FleetSystem
         if (then == "hold") return $"then holds {N(at)}";
         if (then == "home") return f != null && HomeOf(w, f) is { } home ? $"then sails home to {N(home)}" : "then sails home";
         if (then.StartsWith("patrol:", StringComparison.Ordinal)) return $"then patrols between {N(at)} and {N(then["patrol:".Length..])}, a season at each";
+        if (then.StartsWith(Hunt, StringComparison.Ordinal)) return w.Fleets.TryGetValue(then[Hunt.Length..], out var q) ? $"and hunts {q.Name} on from there if it has gone" : "";
         if (then.StartsWith("intercept:", StringComparison.Ordinal)) return $"then sails to meet {(w.Fleets.TryGetValue(then["intercept:".Length..], out var t) ? t.Name : "the enemy")}";
         return "";
     }

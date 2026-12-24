@@ -63,6 +63,11 @@
             if (all.Count > 0) _seenSeq = all.Max(n => n.Seq);
             var news = G.Content is { } content ? all.Where(n => Notices.Of(w, content, n) == Notices.OnToast).ToList() : all;
             foreach (var n in news.OrderByDescending(n => Weight(w, n, mine)).ThenBy(n => n.Seq).Take(4)) _waiting.Enqueue(Make(w, n, mine));
+            // what the steward means to spend this year is said as the year opens, not found in the forecast (the price trend, 2026-12-24: "the forecast
+            // jumped to −1,300 a year without a word")
+            if (w.Protagonist is { } me && w.House(me.HouseId) is { } own && G.YearAhead()?.Works is { } works && Praetoria.Core.Systems.HouseholdSystem.StewardSays(works, null).says is { Count: > 0 } says
+                && own.Duty(Praetoria.Core.Systems.HouseholdSystem.Steward) is { } duty && w.Char(duty.HolderId) is { Alive: true } st && st.Id != me.Id)
+                _waiting.Enqueue(new Shown { Seq = -2, Kicker = "Your steward this year", Text = says[0] + (says.Count > 1 ? $", and {Counted.Word(says.Count - 1)} more" : "") + $". Click to say what {st.Name.Split(' ')[0]} should favour, or to have {Pronoun.Him(st)} hold.", Person = st.Id, Go = "house:council" });
             if (OfferBrief && w.Turn > 1) _waiting.Enqueue(new Shown { Seq = -1, Kicker = "The year in brief", Text = $"Year {w.Turn - 1} is written up. Click to read what it brought and what it cost.", Scene = "dispatch", Go = "brief" });
         }
         Fill();

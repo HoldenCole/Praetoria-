@@ -1,0 +1,381 @@
+{
+ "id": "the_loving_cup",
+ "campaign": true,
+ "protagonist": "lathom_ansel",
+ "era": "fractured_stars",
+ "galaxy": "the_reach",
+ "came": "For sixty-one years your house and House Ostrey have killed one another over the beacon at Midwater, which lights the lane between you and takes a due from everything that passes. This spring the two old men agreed to sit down together. They drank to it out of one silver cup, as the custom is, and both were dead before the soup. You were twenty-three, and in bed with a cold. The Senate buried them side by side, which neither would have forgiven, and gave their children five weeks to be married.",
+ "houses": [
+  {
+   "id": "lathom",
+   "name": "House Lathom",
+   "accent": "#6E8F6A",
+   "treasury": {
+    "credits": 30,
+    "materials": 12,
+    "manpower": 10,
+    "influence": 6,
+    "exotics": 0
+   },
+   "title": "knight",
+   "legitimacy": 34
+  },
+  {
+   "id": "ostrey",
+   "name": "House Ostrey",
+   "accent": "#A65E4E",
+   "treasury": {
+    "credits": 26,
+    "materials": 14,
+    "manpower": 14,
+    "influence": 5,
+    "exotics": 0
+   },
+   "title": "knight",
+   "legitimacy": 36
+  }
+ ],
+ "characters": [
+  {
+   "id": "lathom_ansel",
+   "name": "Ansel Lathom",
+   "house": "lathom",
+   "age": 23,
+   "sex": "male",
+   "careerTrack": "law",
+   "careerRank": 1,
+   "nature": [
+    "Just",
+    "Loyal"
+   ],
+   "aptitude": [
+    "Diplomat"
+   ],
+   "skills": {
+    "diplomacy": 2,
+    "charisma": 2,
+    "administration": 1
+   },
+   "ambition": "restore_house_fortunes",
+   "flags": [
+    "cast_lead",
+    "wed"
+   ],
+   "parentage": "only child of the late Gervase Lathom",
+   "headSince": 1
+  },
+  {
+   "id": "lathom_ysmay",
+   "name": "Ysmay Ostrey",
+   "house": "lathom",
+   "age": 24,
+   "sex": "female",
+   "careerTrack": "stewardship",
+   "careerRank": 1,
+   "nature": [
+    "Proud",
+    "Just"
+   ],
+   "aptitude": [
+    "Brilliant"
+   ],
+   "skills": {
+    "administration": 3,
+    "economics": 2,
+    "charisma": 1
+   },
+   "ambition": "win_a_great_love",
+   "flags": [
+    "cast_ysmay",
+    "wed"
+   ],
+   "parentage": "daughter of the late Edric Ostrey, and Rafe Ostrey's sister"
+  },
+  {
+   "id": "lathom_perpetua",
+   "name": "Perpetua Lathom",
+   "house": "lathom",
+   "age": 74,
+   "sex": "female",
+   "careerTrack": "stewardship",
+   "careerRank": 3,
+   "nature": [
+    "Loyal",
+    "Honorable"
+   ],
+   "aptitude": [
+    "Administrator"
+   ],
+   "skills": {
+    "administration": 3,
+    "diplomacy": 2
+   },
+   "ambition": "restore_house_fortunes",
+   "flags": [
+    "cast_perpetua"
+   ],
+   "parentage": "the late Gervase Lathom's aunt, who brought up Ansel"
+  },
+  {
+   "id": "lathom_obed",
+   "name": "Obed Wicker",
+   "house": "lathom",
+   "age": 66,
+   "sex": "male",
+   "careerTrack": "stewardship",
+   "careerRank": 1,
+   "nature": [
+    "Loyal"
+   ],
+   "aptitude": [
+    "Administrator"
+   ],
+   "skills": {
+    "administration": 1
+   },
+   "ambition": "restore_house_fortunes",
+   "flags": [
+    "cast_obed"
+   ],
+   "parentage": "butler at Saltmere for forty years, sworn to the house"
+  },
+  {
+   "id": "lathom_marcus",
+   "name": "Marcus Lathom",
+   "house": "lathom",
+   "age": 31,
+   "sex": "male",
+   "careerTrack": "military",
+   "careerRank": 2,
+   "nature": [
+    "Proud"
+   ],
+   "aptitude": [
+    "Strategist"
+   ],
+   "skills": {
+    "tactics": 2,
+    "discipline": 2,
+    "leadership": 1
+   },
+   "ambition": "earn_a_command",
+   "flags": [],
+   "parentage": "Ansel Lathom's cousin, who has the ships"
+  },
+  {
+   "id": "ostrey_rafe",
+   "name": "Rafe Ostrey",
+   "house": "ostrey",
+   "age": 29,
+   "sex": "male",
+   "careerTrack": "military",
+   "careerRank": 3,
+   "nature": [
+    "Proud",
+    "Honorable"
+   ],
+   "aptitude": [
+    "Strategist"
+   ],
+   "skills": {
+    "tactics": 3,
+    "leadership": 2,
+    "discipline": 2
+   },
+   "ambition": "restore_house_fortunes",
+   "flags": [
+    "cast_rafe"
+   ],
+   "parentage": "son of the late Edric Ostrey"
+  },
+  {
+   "id": "ostrey_linnet",
+   "name": "Linnet Ostrey",
+   "house": "ostrey",
+   "age": 55,
+   "sex": "female",
+   "careerTrack": "law",
+   "careerRank": 2,
+   "nature": [
+    "Just"
+   ],
+   "aptitude": [
+    "Diplomat"
+   ],
+   "skills": {
+    "diplomacy": 2,
+    "administration": 1
+   },
+   "ambition": "restore_house_fortunes",
+   "flags": [],
+   "parentage": "Edric Ostrey's widow, mother of Rafe and Ysmay"
+  }
+ ],
+ "relationships": [
+  {
+   "from": "lathom_ansel",
+   "to": "lathom_ysmay",
+   "disposition": 10,
+   "bond": "marriage",
+   "strength": 40,
+   "why": "You were married this morning. You had met once, at the funeral."
+  },
+  {
+   "from": "lathom_ysmay",
+   "to": "lathom_ansel",
+   "disposition": 5,
+   "bond": "marriage",
+   "strength": 40,
+   "why": "The Senate gave her five weeks to get used to the idea."
+  },
+  {
+   "from": "lathom_ansel",
+   "to": "lathom_perpetua",
+   "disposition": 60,
+   "bond": "none",
+   "strength": 0,
+   "why": "Your great-aunt, who brought you up and taught you to cut bread."
+  },
+  {
+   "from": "lathom_perpetua",
+   "to": "lathom_ansel",
+   "disposition": 70,
+   "bond": "none",
+   "strength": 0,
+   "why": "The only child left in the house after the feud had finished with it."
+  },
+  {
+   "from": "lathom_ansel",
+   "to": "lathom_obed",
+   "disposition": 35,
+   "bond": "none",
+   "strength": 0,
+   "why": "The butler. He has polished everything you ever ate from."
+  },
+  {
+   "from": "lathom_obed",
+   "to": "lathom_ansel",
+   "disposition": 50,
+   "bond": "none",
+   "strength": 0,
+   "why": "He carried you up to bed on the night your mother died."
+  },
+  {
+   "from": "lathom_marcus",
+   "to": "lathom_ansel",
+   "disposition": 15,
+   "bond": "none",
+   "strength": 0,
+   "why": "His cousin has the chair, and he has the ships."
+  },
+  {
+   "from": "lathom_perpetua",
+   "to": "lathom_ysmay",
+   "disposition": 30,
+   "bond": "none",
+   "strength": 0,
+   "why": "She likes the girl. She has not said why she watches her so."
+  },
+  {
+   "from": "lathom_ysmay",
+   "to": "lathom_perpetua",
+   "disposition": 15,
+   "bond": "none",
+   "strength": 0,
+   "why": "The one person at Saltmere who was civil on the first day."
+  },
+  {
+   "from": "lathom_ysmay",
+   "to": "ostrey_rafe",
+   "disposition": 45,
+   "bond": "none",
+   "strength": 0,
+   "why": "Her brother. He sewed the buttons on her coat when she was small."
+  },
+  {
+   "from": "ostrey_rafe",
+   "to": "lathom_ysmay",
+   "disposition": 55,
+   "bond": "none",
+   "strength": 0,
+   "why": "His sister, whom the Senate took."
+  },
+  {
+   "from": "ostrey_rafe",
+   "to": "lathom_ansel",
+   "disposition": -30,
+   "bond": "none",
+   "strength": 0,
+   "why": "His father went to dine with your house, and was carried home."
+  },
+  {
+   "from": "lathom_ansel",
+   "to": "ostrey_rafe",
+   "disposition": -10,
+   "bond": "none",
+   "strength": 0,
+   "why": "He stood across a grave from you and would not take your hand."
+  },
+  {
+   "from": "ostrey_linnet",
+   "to": "lathom_ysmay",
+   "disposition": 60,
+   "bond": "none",
+   "strength": 0,
+   "why": "Her daughter, in that house."
+  },
+  {
+   "from": "lathom_ysmay",
+   "to": "ostrey_linnet",
+   "disposition": 45,
+   "bond": "none",
+   "strength": 0,
+   "why": "Her mother, who gave her the knife."
+  }
+ ],
+ "holdings": [
+  {
+   "id": "lathom_seat",
+   "owner": "lathom",
+   "name": "Saltmere Quay",
+   "specialization": "agri_world",
+   "system": "saltmere",
+   "population": 26,
+   "unrest": 0,
+   "buildings": [
+    "power_plant"
+   ]
+  },
+  {
+   "id": "ostrey_seat",
+   "owner": "ostrey",
+   "name": "Harrow Deep Station",
+   "specialization": "fortress",
+   "system": "harrow_deep",
+   "population": 26,
+   "unrest": 0,
+   "buildings": [
+    "power_plant"
+   ]
+  }
+ ],
+ "fleets": [
+  {
+   "id": "fleet_lathom",
+   "name": "The Saltmere Squadron",
+   "owner": "lathom",
+   "admiral": "lathom_marcus",
+   "system": "saltmere",
+   "strength": 4
+  },
+  {
+   "id": "fleet_ostrey",
+   "name": "The Harrow Squadron",
+   "owner": "ostrey",
+   "admiral": "ostrey_rafe",
+   "system": "harrow_deep",
+   "strength": 4
+  }
+ ],
+ "//": "A campaign's start (docs/CAMPAIGNS.md): offered among the campaigns on the title, not among the open starts."
+}

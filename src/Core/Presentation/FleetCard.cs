@@ -63,7 +63,7 @@ public sealed record FleetCard
             : $"Its fuel: {Counted.Of(shares, "share")} of the house's {all}, which come to {Counted.Of(bill, "unit")} of helium-3 a year, one for every {content.Fleets.FuelHullsPerUnit}.";
         card = card with { Keep = keep, KeepSays = keepSays, FuelShares = shares, FuelSays = fuelSays };
         if (f.Moving) card = card with { Delay = FleetSystem.DelaySays(w, content.Fleets, f) };
-        card = card with { Then = f.Patrol.Length > 0 ? FleetSystem.PatrolSays(w, f) : f.Moving ? FleetSystem.ThenSays(w, f) : "" };
+        card = card with { Then = f.Hunts.Length > 0 ? FleetSystem.HuntSays(w, f) : f.Patrol.Length > 0 ? FleetSystem.PatrolSays(w, f) : f.Moving ? FleetSystem.ThenSays(w, f) : "" };
         if (f.AdmiralId.Length > 0 && f.Company.Length == 0 && f.LevyOf.Length == 0)
         {
             var captain = FleetSystem.CaptainOf(w, f);

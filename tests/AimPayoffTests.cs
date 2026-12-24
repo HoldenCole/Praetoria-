@@ -54,6 +54,20 @@ public class AimPayoffTests
         Assert.Equal(AimPayoff.Fortune, w.Aim!.Id);   // it stands until it is met
     }
 
+    /// <summary>An enemy in the field sends no clerks and pays no calls (the price trend, 2026-12-24).</summary>
+    [Theory]
+    [InlineData(HouseAims.Mend, "exchanged, with a message")]
+    [InlineData("the_old_lion", "in the middle of a war")]
+    public void MetInAWarWithTheOneWhoLikesYouLeast_TheSceneKnowsOfTheWar(string met, string says)
+    {
+        var (_, w, p, house) = Met(); w.Aim!.Untold = met;
+        var (kin, foe) = AimPayoff.Due(w, Content)!.Value;
+        string Told() { AimPayoff.Raise(w, Content, kin, foe); return Content.Text("the_aim_is_met")!.Versions.First(v => w.HasFlag(v.If)).Body; }
+        Assert.DoesNotContain(says, Told());
+        w.Wars.Add(new War { HouseA = house.Id, HouseB = foe.HouseId, Since = w.Turn });
+        Assert.Contains(says, Told());
+    }
+
     [Fact]
     public void EveryGreatAim_IsSaidInSteps_AndEveryAimHasItsOwnWords()
     {

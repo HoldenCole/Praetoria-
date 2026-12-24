@@ -120,6 +120,28 @@ public class R1FleetsJTests
         foreach (var f in new[] { ours, theirs }.Where(f => w.Fleets.ContainsKey(f.Id))) Assert.False(f.Moving);
     }
 
+    /// <summary>"Grey Wake chased: they slip off each year to the next system ... no battle was fought ... turn wasted" (the price trend, 2026-12-24).</summary>
+    [Fact]
+    public void A_fleet_sent_to_hunt_goes_after_its_quarry_until_they_have_fought()
+    {
+        var w = Rings(); var fs = Fleets(); var ctx = new CommandContext(w, TestContent.Rng()); var r = Content.Fleets;
+        w.Turn = 3; fs.DeclareWar(w, "vega", "aurelian"); w.Turn = 4;
+        var ours = At(w, "ours", "vega", "tessaly", 6); var prey = At(w, "prey", "aurelian", "mid1", 2);
+        w.Intel[prey.Id] = new FleetIntel { FleetId = prey.Id, SystemId = "mid1", Strength = 2, Confidence = 90, TurnObserved = w.Turn };
+        Assert.Same(prey, StaffEstimate.QuarryAt(w, "vega", "mid1")); Assert.Null(StaffEstimate.QuarryAt(w, "vega", "empty"));
+        var order = new MoveFleetCommand("self", ours.Id, "mid1", r, null, FleetSystem.Hunt + prey.Id);
+        Assert.Null(order.Refusal(ctx)); order.Execute(ctx);
+        Assert.Equal(prey.Id, ours.Hunts); Assert.Contains("hunting", FleetSystem.HuntSays(w, ours));
+        // it slips away before the hunter comes: the hunter does not lie where it was, but goes where it went
+        prey.SystemId = "prime"; w.Turn++; fs.Tick(w);
+        Assert.Contains(w.History, h => h.Text.Contains("turned after it") || h.Text.Contains("and went after it"));
+        fs.ResolveBattles(w, TestContent.Rng()); for (int i = 0; i < 3 && ours.Hunts.Length > 0; i++) { w.Turn++; fs.Tick(w); fs.ResolveBattles(w, TestContent.Rng()); }
+        Assert.Equal("", ours.Hunts); Assert.Contains(fs.LastBattles, b => b.SystemId == "prime");   // brought to battle, and the hunt is done
+        // one hunted fleet that is no more, or at peace, is not looked for
+        if (!w.Fleets.ContainsKey(ours.Id)) return;
+        ours.Hunts = "gone"; w.Turn++; fs.Tick(w); Assert.Equal("", ours.Hunts);
+    }
+
     [Fact]
     public void J03_A_fleet_that_holds_a_system_stops_an_enemy_passing_through_and_they_fight_there()
     {

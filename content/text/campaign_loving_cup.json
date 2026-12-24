@@ -1,0 +1,337 @@
+{
+ "texts": [
+  {
+   "id": "the_wedding_knives",
+   "title": "Something for the Table",
+   "body": "Your father and hers drank from one cup at the peace table, and both were dead before the soup. That was five weeks ago. The Senate offered the two houses a wedding or a war, and so {ysmay.name} is sitting across the wedding breakfast from you in a grey dress. She has eaten nothing. Now she takes a knife out of her sleeve, a thin one, and lays it beside the butter. “I was told to bring that,” she says. “I was told what for, too. I thought that you had better know where it was.”",
+   "choices": {
+    "put_yours_beside_it": "Take the one out of your own boot, and lay it beside hers.",
+    "let_her_keep_it": "Tell her to keep it, since she does not know you yet.",
+    "have_it_locked_away": "Have it locked in the plate chest, and ask her to eat something."
+   },
+   "replies": {
+    "put_yours_beside_it": {
+     "by": "ysmay",
+     "mood": "warm",
+     "says": "She looks at the two of them, side by side. “Yours is bigger,” says {ysmay.first}. It is the first thing she has said today that nobody told her to say. After a moment she moves the butter, so that they lie straight."
+    },
+    "let_her_keep_it": {
+     "by": "ysmay",
+     "mood": "calm",
+     "says": "“That isn't what you are supposed to say,” she says. She puts it back up her sleeve, slowly, in case you should change your mind. Then she takes a piece of bread."
+    },
+    "have_it_locked_away": {
+     "by": "ysmay",
+     "mood": "proud",
+     "says": "“In with the spoons,” she says. She listens to the key turn. “I could have it out of there with a hairpin. I am only telling you.” But she does eat, a little, and she watches you do it first."
+    }
+   }
+  },
+  {
+   "id": "the_salt_line",
+   "title": "The Salt Line",
+   "body": "It runs down the middle of the long gallery from one door to the other, a hand wide and dead straight, and it is made of salt. Nobody will say who poured it. Her people came with her, forty of them, and they have that side, and their own way of doing eggs. Yours have this one. There have been two broken noses, and some trouble about a goose. “At home,” says {ysmay.name}, looking down at it, “they used to say that you people salted our fields.” {perpetua.name} is going by on her stick. She steps over the line without a glance. “We did, dear,” she says.",
+   "choices": {
+    "sweep_it_up": "Fetch a broom, and sweep it up yourself with everybody watching.",
+    "move_into_her_half": "Take your pillow under your arm, and move into her half.",
+    "leave_it_there": "Leave the salt alone, and have dinner laid at one table for everybody."
+   },
+   "replies": {
+    "sweep_it_up": {
+     "by": "ysmay",
+     "mood": "warm",
+     "says": "It takes longer than you would think. Salt gets into everything. About halfway along there is a second broom beside yours. “You're only pushing it about,” says {ysmay.first}. “Let me.”"
+    },
+    "move_into_her_half": {
+     "by": "ysmay",
+     "mood": "warm",
+     "says": "“You can't have that one, it's Nan's,” she says. “That's the linen. That one has the goose in it.” In the end there is only one door left. She stands in front of it for a moment, and then she does not."
+    },
+    "leave_it_there": {
+     "by": "perpetua",
+     "mood": "calm",
+     "says": "“One table,” says {perpetua.first}. “Yes. Let them hate one another with their mouths full. It's how we have always managed in this family.”"
+    }
+   }
+  },
+  {
+   "id": "the_cup_comes_home",
+   "title": "Wiped Dry",
+   "body": "The examiners have finished with the cup, and sent it home in a box with a ticket on it. It is silver, and has two handles, so that nobody can drink and draw at once. {ysmay.name} has read their paper twice. Each of the old men had brought his own wine to that table, and his own man to pour it, for fear of the other. Both jugs were clean. “So it was never in the wine,” she says. “It was in the cup. It was there already, before anybody poured.” She turns it round under the lamp. “Who cleans your silver?”",
+   "choices": {
+    "ask_with_her": "Go down to the pantry together, and ask.",
+    "ask_alone": "Say that you will find out, and go down by yourself.",
+    "let_the_dead_lie": "Put the lid back on the box, and ask her to let it be."
+   },
+   "replies": {
+    "ask_with_her": {
+     "by": "ysmay",
+     "mood": "calm",
+     "says": "The pantry is very clean, and there is nobody in it. “He's gone to his sister's,” says the girl at the sink. “He went as soon as that box came.” {ysmay.first} looks along the empty hooks. “Has he got a sister?” she says."
+    },
+    "ask_alone": {
+     "by": "ysmay",
+     "mood": "stern",
+     "says": "She is still up when you come back. “Well?” says {ysmay.first}. You say that the butler was out. She waits, to see if there is any more. “You have gone a funny colour,” she says, and turns down the lamp."
+    },
+    "let_the_dead_lie": {
+     "by": "ysmay",
+     "mood": "calm",
+     "says": "“All right,” says {ysmay.first}. She takes her hands off it. “He was a horrible old man, and he taught me to swim.” She goes on looking at the box. “I only wanted somebody to ask.”"
+    }
+   }
+  },
+  {
+   "id": "her_brother_at_the_gate",
+   "title": "Her Brother at the Gate",
+   "body": "{rafe.name} has come with his ships, and come down from them by himself, and is standing in the road outside your gate in the rain. He says that his sister was sold. He says that somebody in this house killed his father, and that he has waited three years for you to say who. He will have her back, and a name, or he will have the beacon at Midwater and your harbour and everything between. “Is that his good hat?” says {ysmay.name}, beside you at the window. “Then he means it.” She has already put on her boots.",
+   "choices": {
+    "let_her_answer_him": "Have the gate opened, and let her go out and answer him.",
+    "go_out_to_him": "Go out in the rain by yourself, and tell him what you know.",
+    "keep_the_gate_shut": "Keep the gate shut, and send for your captains."
+   },
+   "replies": {
+    "let_her_answer_him": {
+     "by": "ysmay",
+     "mood": "proud",
+     "says": "You cannot hear what she says. It is not long. He takes off his hat, and puts it on again, and goes back up the road. “I told him that nobody sold me,” says {ysmay.first}, dripping on the mat. “I said that I'd have asked for more. So it's a war, I'm afraid.”"
+    },
+    "go_out_to_him": {
+     "by": "rafe",
+     "mood": "calm",
+     "says": "“In the cup,” says {rafe.first}. The rain is running off his hat. “I know that it was in the cup. I can read a ticket. Whose hand?” You do not know. “No,” he says. “Well. You came out, anyway. I'll tell them that you came out.”"
+    },
+    "keep_the_gate_shut": {
+     "by": "ysmay",
+     "mood": "stern",
+     "says": "“He'll stand there until it's dark,” says {ysmay.first}. He does. When the lamps are lit he puts something down on the gatepost, and goes away. It is her winter coat, brushed, with the buttons sewn on."
+    }
+   }
+  },
+  {
+   "id": "the_reading_of_the_names",
+   "title": "The Reading of the Names",
+   "body": "Every year, on the day it began, your house reads out its dead. That was sixty-five years ago, and the list takes an hour. The hall is full. The reader is at the lectern, clearing his throat, when {ysmay.name} comes down the middle of the room with a paper of her own. She stops. She seems to see for the first time how many of you there are. “Ours is today as well,” she says. “It's the same day. Well, it would have to be, wouldn't it?” Nobody makes room for her. The ink on her last few names is new, and so it is on yours.",
+   "choices": {
+    "read_them_turn_about": "Have the two lists read turn about, one of yours and one of hers.",
+    "let_her_read_first": "Give her the lectern, and let her read hers first.",
+    "send_everyone_home": "Fold your own list up, and send everybody home."
+   },
+   "replies": {
+    "read_them_turn_about": {
+     "by": "ysmay",
+     "mood": "calm",
+     "says": "Near the end there is one of yours and then one of hers with the same day, and the same place, and the same age, which is nineteen. The reader stops. It is so quiet that you hear him swallow. “Go on,” says {ysmay.first}. “They did.”"
+    },
+    "let_her_read_first": {
+     "by": "perpetua",
+     "mood": "calm",
+     "says": "She reads badly, too fast, and loses her place. When she has done nobody says a word. Then {perpetua.first}, in the front row, who has not got out of a chair without help since the winter, gets out of her chair without help."
+    },
+    "send_everyone_home": {
+     "by": "ysmay",
+     "mood": "calm",
+     "says": "“What, none of them?” says {ysmay.first}. The hall empties slowly. People keep looking back at the lectern. “They'll only read it to the children,” she says. “At bedtime. It's worse at bedtime.”"
+    }
+   }
+  },
+  {
+   "id": "what_obed_carried",
+   "title": "What Obed Carried",
+   "body": "{obed.name} has taken to his bed, and sent for you, and asked for the door to be shut. He has been butler here for forty years, and he wants to tell you how to keep the silver. Never with salt, he says; and then for some time he says nothing. “I put the cup out,” he says. “I always put it out. Somebody had wiped it round with something, and I was told not to rinse it. It was to make them sleepy, I was told, so that they'd sign.” His hands go along the edge of the sheet as if it wanted polishing. “I'd never have asked, you see. You don't ask Miss {perpetua.first}.”",
+   "choices": {
+    "tell_ysmay_tonight": "Go upstairs, wake {ysmay.first}, and tell her tonight.",
+    "go_to_perpetua_first": "Say nothing to anybody until you have seen {perpetua.first}.",
+    "say_he_dreamed_it": "Hold his hand, and tell him that he dreamed it."
+   },
+   "replies": {
+    "tell_ysmay_tonight": {
+     "by": "ysmay",
+     "mood": "calm",
+     "says": "She is not asleep. She listens to all of it sitting up, with her arms round her knees. “The one who does the flowers,” says {ysmay.first}, in the end. Then, after a long time: “She knitted me a hat.”"
+    },
+    "go_to_perpetua_first": {
+     "by": "obed",
+     "mood": "calm",
+     "says": "“You'll be kind to her,” says {obed.first}. It is not quite a question. You say that you do not know what you will be. He thinks that over. “She has never once rung for me after ten,” he says."
+    },
+    "say_he_dreamed_it": {
+     "by": "obed",
+     "mood": "warm",
+     "says": "“Did I?” he says. He looks so much better at once that you are ashamed. “It was very clear,” says {obed.first}. “I could see the pattern on the handles.” He is asleep before you have got to the door."
+    }
+   }
+  },
+  {
+   "id": "miss_perpetua_does_the_flowers",
+   "title": "Miss Perpetua Does the Flowers",
+   "body": "“They had not come to sign,” says {perpetua.name}. She is doing the flowers for the hall, and she does not stop. “I went up on the roof the night before, and there were ships lying dark behind the moon. Ours. So I looked the other way, and there were theirs. Two old men, each with a pen in his pocket and a fleet up his sleeve.” She snips a stem. “I have buried four brothers and both my boys. I had one cup, my dear. And they were so pleased to be asked to drink.” She holds up two roses, a white one and a red. “Which, do you think?”",
+   "choices": {
+    "say_the_white_one": "Tell her the white one, and never speak of it again.",
+    "bring_ysmay_to_her": "Send for {ysmay.first}, and have her told it in the same words.",
+    "send_her_to_the_beacon": "Send her to live at the beacon, where there are no flowers to do."
+   },
+   "replies": {
+    "say_the_white_one": {
+     "by": "perpetua",
+     "mood": "calm",
+     "says": "“The white,” says {perpetua.first}. “Yes. I think so too.” She puts it in, and stands back, and her hand is shaking so that the water jumps in the vase. “I did taste it first,” she says. “I thought that was only fair. It turns out that I am very strong.”"
+    },
+    "bring_ysmay_to_her": {
+     "by": "ysmay",
+     "mood": "stern",
+     "says": "She says it again, all of it. {ysmay.first} does not sit down. “Did he say anything?” she asks. “He said that it was a good wine,” says {perpetua.first}. “Yes,” says {ysmay.first}, after a while. “He would.”"
+    },
+    "send_her_to_the_beacon": {
+     "by": "perpetua",
+     "mood": "proud",
+     "says": "“Quite right,” says {perpetua.first}. She wipes the scissors. “I shall want my thick stockings, and something to read.” From the boat she looks back once, at the windows of the hall. “Somebody will have to change the water,” she calls."
+    }
+   },
+   "versions": [
+    {
+     "body": "“They had not come to sign,” says {perpetua.name}. She is doing the flowers for the hall, and she does not stop, though {ysmay.name} is standing beside you. “I went up on the roof the night before, and there were ships lying dark behind the moon. Ours. So I looked the other way, and there were theirs. Two old men, each with a pen in his pocket and a fleet up his sleeve.” She snips a stem. “I have buried four brothers and both my boys. I had one cup, my dears. And they were so pleased to be asked to drink.” She holds up two roses, a white one and a red. “Which, do you think?”",
+     "choices": {
+      "say_the_white_one": "Look at {ysmay.first}, and say the white one, and leave it there.",
+      "bring_ysmay_to_her": "Stand aside, and let {ysmay.first} ask her whatever she wants."
+     }
+    },
+    {
+     "body": "You told an old man that he had dreamed it, and you have not slept well since. “He didn't, you know,” says {perpetua.name}. She is doing the flowers, and she does not stop. “They had not come to sign. I went up on the roof the night before, and there were ships lying dark behind the moon. Ours. So I looked the other way, and there were theirs.” She snips a stem. “I have buried four brothers and both my boys. I had one cup, my dear. And they were so pleased to be asked to drink.” She holds up two roses, a white one and a red. “Which, do you think?”"
+    }
+   ]
+  },
+  {
+   "id": "the_first_to_be_told",
+   "title": "The First to Be Told",
+   "body": "“You sent an old woman to live on a rock,” says {ysmay.name}. “You carried her bag yourself. Then you didn't eat for two days, and nobody in this house will tell me what she did, and they all look at my hands.” She has put the silver cup on the table between you. She must have had it out of the plate chest with a hairpin. “I'm not a fool,” she says. “I have been married to you for seven years. I only want to hear you say it. Then I shall know who it is that I've been married to.”",
+   "choices": {
+    "say_it_plainly": "Say it plainly, the whole of it, and do not ask for anything.",
+    "give_her_the_knife": "Fetch the knife that she came to her wedding with, and hand it to her.",
+    "ask_what_she_wants": "Ask her what she would like done, and promise to do it."
+   },
+   "replies": {
+    "say_it_plainly": {
+     "by": "ysmay",
+     "mood": "calm",
+     "says": "It takes four minutes. She watches your face and not your hands. “Thank you,” says {ysmay.first}, and takes the lamp, and goes. You sit there in the dark for some time. Then the door opens again. “Well, come on,” she says. “I can't sleep with you sitting down here.”"
+    },
+    "give_her_the_knife": {
+     "by": "ysmay",
+     "mood": "warm",
+     "says": "Somebody has kept it sharp. “I was to do it on the first night,” says {ysmay.first}. “I had it all worked out. And then you passed me the bread.” She begins, to her own surprise, to laugh, and after a while it is not laughing."
+    },
+    "ask_what_she_wants": {
+     "by": "ysmay",
+     "mood": "calm",
+     "says": "“I should like it not to have happened,” says {ysmay.first}. “Can you do that one?” She turns the cup over, and sets it down on its rim. “No. Then I should like to be told things. That's all. I'd like to be the first person you tell.”"
+    }
+   },
+   "versions": [
+    {
+     "body": "“I have been trying for a year to hate her,” says {ysmay.name}. “I'm quite good at it, as a rule. I was brought up to it. And what I keep coming to is that he had ships behind the moon. He kissed me goodnight, and told me it was going to be peace, and he had ships behind the moon.” The silver cup is on the table between you. She must have had it out of the plate chest with a hairpin. “There is one thing I'd like to know,” she says. “If you could have thought of any way not to tell me, would you have?”",
+     "choices": {
+      "say_it_plainly": "Say plainly that you did think of it, and do not ask for anything."
+     }
+    },
+    {
+     "body": "“{obed.first} tells everybody now,” says {ysmay.name}. “He told the girl who brings the coal. He told me. He thought that I was you.” She has put the silver cup on the table between you. She must have had it out of the plate chest with a hairpin. “You've known since the spring before last. You let me sit there and hold her wool.” She is not shouting. You had always thought that she would shout. “I have been married to you for seven years,” she says. “I only want to hear you say it. Then I shall know who it is that I've been married to.”"
+    }
+   ]
+  },
+  {
+   "id": "one_name",
+   "title": "One Name",
+   "body": "“I'm tired,” says {rafe.name}. “Did you know that you could get tired of it? My father never said.” There is a truce for three days, and he has spent one of them asleep in your best chair with his boots on. He puts a paper on the table. It is a peace, a real one, with the beacon at Midwater kept by both houses, turn about. At the foot there is a gap. “One name,” he says. “Whoever it was. I'll hang one person, and go home, and never come up your road again.” Then he sees {ysmay.name}, who is looking at the floor. “You know,” says her brother slowly. “You do. You know.”",
+   "choices": {
+    "write_your_own_name": "Pick up the pen, and write your own name in the gap.",
+    "offer_him_the_table": "Tell him that he shall have it at the table, before both houses.",
+    "say_there_is_no_name": "Hand the paper back, and tell him that there is no name."
+   },
+   "replies": {
+    "write_your_own_name": {
+     "by": "rafe",
+     "mood": "calm",
+     "says": "He gets out his spectacles, and reads it twice. “You were in bed,” says {rafe.first}. “With a cold. I had you looked into.” He tears the strip off the foot of the paper, quite gently. “Who is it?” he says. “Who is it that you're so fond of?”"
+    },
+    "offer_him_the_table": {
+     "by": "rafe",
+     "mood": "proud",
+     "says": "“The same table?” says {rafe.first}. You tell him that it is the only one long enough. He thinks about it for some time. “I'm bringing my own cup,” he says."
+    },
+    "say_there_is_no_name": {
+     "by": "ysmay",
+     "mood": "stern",
+     "says": "“There is,” says {ysmay.first}. Neither of you had expected it. “There is a name, {rafe.first}, and I'm not going to tell you, and you'll have to put up with it, because I'm your sister.” He looks at her for a long while. Then he picks up his hat."
+    }
+   }
+  },
+  {
+   "id": "the_same_table",
+   "title": "The Same Table",
+   "body": "It is the same table, and the same two houses down the sides of it, and this time everybody has been searched. The cup is in the middle. It has been washed eleven times. {perpetua.name} is in her old place, very straight, in grey. {rafe.name} has his hands flat on the cloth, and the paper is in front of him with the gap still in it. Nobody has touched the bread. “Well,” says {ysmay.name}, so low that only you can hear. “You are the head of it. Somebody has to say something, or we shall all be here until we die.”",
+   "choices": {
+    "tell_them_all": "Stand up, say who it was and why, and sit down beside her.",
+    "drink_from_the_cup": "Drink half of what is in the cup, and hold the rest out to {rafe.first}.",
+    "give_him_perpetua": "Write {perpetua.first}'s name in the gap, and push the paper across."
+   },
+   "replies": {
+    "tell_them_all": {
+     "by": "perpetua",
+     "mood": "proud",
+     "says": "You can hear the lamps. “I counted nine ships behind that moon,” says {perpetua.first}, to the table at large. “If anybody here had a boy aboard one, I should be glad if they would say so.” Nobody moves. Then a chair goes back, on the far side; and then one on yours."
+    },
+    "drink_from_the_cup": {
+     "by": "rafe",
+     "mood": "warm",
+     "says": "He looks into it for a long time. “If you drop dead,” says {rafe.first}, “I am going to look a perfect fool.” You do not drop dead. He shuts his eyes, and drinks it to the bottom; and all down the table people begin to reach for the bread."
+    },
+    "give_him_perpetua": {
+     "by": "perpetua",
+     "mood": "calm",
+     "says": "He reads it, and looks up the table, and there she is. She is eighty-four. She has brought her knitting. “That's her?” says {rafe.first}. “That is all it was?” {perpetua.first} is winding up her wool. “I'm quite ready, young man,” she says. “I packed this morning.”"
+    }
+   },
+   "versions": [
+    {
+     "body": "It is the same table, and the same two houses down the sides of it, and this time everybody has been searched. The cup is in the middle. It has been washed eleven times. {perpetua.name} came over from the beacon in the mail boat, and is in her old place, very straight and very brown. {rafe.name} has his hands flat on the cloth, and the paper is in front of him with the gap still in it. Nobody has touched the bread. “Well,” says {ysmay.name}, so low that only you can hear. “You are the head of it. Somebody has to say something, or we shall all be here until we die.”"
+    }
+   ]
+  },
+  {
+   "id": "the_bread_knife",
+   "title": "The Bread Knife",
+   "body": "The beacon at Midwater is lit. It is your keeper's month, and next month it will be one of theirs, and they leave each other notes about the stove. {ysmay.name} is cutting a loaf to send out on the boat. “I keep thinking that I ought to tell somebody,” she says. “And then I think, who? There's only you, and you were there.” It is a thin knife for the work, and she is doing it badly. She laid it beside your butter once, eleven years ago. “You never did say what you thought,” says {ysmay.first}. “That morning.”",
+   "choices": {
+    "say_what_you_thought": "Tell her that you thought she had beautiful manners.",
+    "ask_what_she_thought": "Ask her what she thought, since it was she who spoke first.",
+    "take_the_loaf": "Take the loaf and the knife from her, and cut it properly."
+   },
+   "replies": {
+    "say_what_you_thought": {
+     "by": "ysmay",
+     "mood": "warm",
+     "says": "“I had not,” says {ysmay.first}. “I'd been sick in a hat on the way there. Twice.” She thinks about it. “I had that thing up my sleeve the wrong way round. I bled on the lace all through the speeches.” You had noticed, you tell her. You had not liked to say."
+    },
+    "ask_what_she_thought": {
+     "by": "ysmay",
+     "mood": "warm",
+     "says": "“I thought, he has got jam on his cuff,” says {ysmay.first}. “All my life they had told me about you people. And you'd got jam on your cuff.” She puts the knife away in the drawer, with the others. “And then I couldn't, you see.”"
+    },
+    "take_the_loaf": {
+     "by": "ysmay",
+     "mood": "warm",
+     "says": "“Oh, that's much better,” says {ysmay.first}, watching. “Who taught you that?” You tell her that it was {perpetua.first}. Neither of you says anything for a little. Then she passes you the butter."
+    }
+   },
+   "versions": [
+    {
+     "body": "They know all of it now, in both houses. The keepers at Midwater argue about it on the long nights, one of yours and one of theirs, and in a year nobody has been able to say what she ought to have done instead. A woman at Harrow Deep sends {perpetua.name} a card at midwinter. She had a boy aboard. {ysmay.name} is cutting a loaf to send out on the boat. It is a thin knife for the work, and she is doing it badly. She laid it beside your butter once, eleven years ago. “You never did say what you thought,” says {ysmay.first}. “That morning.”"
+    },
+    {
+     "body": "{rafe.name} sent her home in the spring. He had put her in a room with a window on the water, and a guard; and in four months she had reorganised the linen, and won the guard's watch from him at cards. “I consider it paid,” says his note. “Please take her back. She has spoken to my cook about the eggs.” {perpetua.name} is asleep by the fire. {ysmay.name} is cutting a loaf to send out to the beacon. It is a thin knife for the work, and she is doing it badly. She laid it beside your butter once, eleven years ago. “You never did say what you thought,” says {ysmay.first}. “That morning.”"
+    }
+   ]
+  }
+ ]
+}

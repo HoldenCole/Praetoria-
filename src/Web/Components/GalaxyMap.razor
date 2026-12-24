@@ -41,14 +41,17 @@
             var here = pos.TryGetValue(selectedFleet.SystemId, out var hn) ? hn.Name : selectedFleet.SystemId;
             // the route: the stops planned with "Stop there and go on", then the picked world (docs/MILITARY.md, "Orders and waypoints")
             var stops = StopsFor(selectedFleet); var route = RouteTo(selectedFleet, sel?.SystemId);
-            var move = route.Count > 0 ? new MoveFleetCommand(pid, selectedFleet.Id, route[0], c.Fleets, route.Skip(1).ToList(), "hold") : null;
+            // sent at an enemy's fleet, it goes after it if it slips away (docs/MILITARY.md, "The hunt"), unless the player says to hold there
+            string aimedAt = route.Count > 0 ? route[^1] : ""; var quarry = StaffEstimate.QuarryAt(w, playerHouse, aimedAt); if (_followAt != aimedAt) { _followAt = aimedAt; _follow = null; }
+            bool follow = quarry != null && (_follow ?? StaffEstimate.HuntsByRule(w, playerHouse, aimedAt)); string then = follow ? Praetoria.Core.Systems.FleetSystem.Hunt + quarry!.Id : "hold";
+            var move = route.Count > 0 ? new MoveFleetCommand(pid, selectedFleet.Id, route[0], c.Fleets, route.Skip(1).ToList(), then) : null;
             string? no = move?.Refusal(ctx); int jumps = move != null && no == null ? StaffEstimate.Years(w, selectedFleet, route[0], route.Skip(1).ToList()) : 0;
             string last = route.Count > 0 ? route[^1] : "", lastName = pos.TryGetValue(last, out var lnode) ? lnode.Name : last;
             string by = route.Count > 1 ? " by " + string.Join(", ", route.Take(route.Count - 1).Select(x => pos.TryGetValue(x, out var xn) ? xn.Name : x)) : "";
             var odds = move != null && no == null ? G.Turn!.Fleets.OddsAt(w, playerHouse, StaffEstimate.Together(w, selectedFleet, last), last) : null;
             _coachOdds = odds != null;
             // the house's other fleets that could sail the same course in the same order, and the day with all of them (the price trend, 2026-12-24)
-            var others = move != null && no == null ? StaffEstimate.SendWith(w, ctx, c.Fleets, pid, selectedFleet, route, "hold") : new List<Fleet>();
+            var others = move != null && no == null ? StaffEstimate.SendWith(w, ctx, c.Fleets, pid, selectedFleet, route, then) : new List<Fleet>();
             var allOdds = others.Count > 0 && odds != null ? G.Turn!.Fleets.OddsAt(w, playerHouse, StaffEstimate.Together(w, selectedFleet, last).Concat(others).ToList(), last) : null;
             if (_barFleet != selectedFleet.Id) { _barFleet = selectedFleet.Id; _barAt = sel?.SystemId; }   // the world already picked when the fleet was: nobody asked to send it there
             // under way: the odds and the supply where it is bound stay in the bar, so a fleet sent by a right-click still says what it sails into
@@ -74,6 +77,7 @@
                 <div class="order-row">
                     @if (move != null && no == null) { var sendRoute = route.ToList(); <Plate Label="@(route.Count > 1 ? "Send it by this route" : $"Send it to {lastName}")" Icon="compass" Primary="true" Small="true" CostIcon="treasury_pool" CostText="1" Tip="@($"Order {selectedFleet.Name} to {lastName}{by}. It costs one treasury action. A right-click on a world does the same." + (route.Count > 1 ? " It sails on from each stop to the next; a stop where it finds the enemy, dry tanks or no way on is where it stops, and the chronicle says why." : ""))" OnClick="() => Send(selectedFleet.Id, sendRoute, jumps)" data-send="1" />
                         @if (others.Count > 0) { var ids = others.Select(x => x.Id).ToList(); <Plate Label="@($"Send all {Counted.Word(others.Count + 1)}" + (allOdds != null ? $" · {allOdds.Chance} in 100" : ""))" Icon="fleet" Small="true" CostIcon="treasury_pool" CostText="1" Tip="@($"[fleet] Send {SenateSystem.AndList(others.Prepend(selectedFleet).Select(x => x.Name).ToList())} to {lastName}\nOne order and one treasury action for them all. Each sails at its own pace from where it lies, and those that come there fight together." + (allOdds != null ? " " + Praetoria.Core.Systems.FleetSystem.Say(allOdds) : ""))" OnClick="() => Send(selectedFleet.Id, sendRoute, jumps, ids)" data-send-all="1" /> }
+                        @if (quarry != null) { bool on = follow; <button class="ui-btn sm @(on ? "on" : "")" data-follow="@quarry.Id" aria-pressed="@(on ? "true" : "false")" title="@(on ? $"If {quarry.Name} has gone when it comes there, it goes after it, from system to system, until they have fought. Press to have it hold {lastName} instead." : $"It holds {lastName} whether {quarry.Name} is there or not. Press to have it go after {quarry.Name} if it slips away.")" @onclick="() => _follow = !on"><Icon Name="@(on ? "check" : "target-arrows")" Tone="ivory" Size="13" />@(on ? "Hunts it if it runs" : "Hunt it if it runs")</button> }
                         @if (sel != null && last == sel.SystemId) { string stopId = sel.SystemId; <Plate Label="Stop there and go on" Small="true" Tip="@($"Make {sel.Name} a stop on the way: then pick or right-click the world it sails on to from there. The route is drawn on the map.")" OnClick="() => _stops.Add(stopId)" data-stop="1" /> } }
                     @if (stops.Count > 0 && !selectedFleet.Moving) { <Plate Label="Clear the route" Small="true" Tip="Strike out the stops planned for it" OnClick="() => _stops.Clear()" data-clear-route="1" /> }
                     @if (selectedFleet.Moving && !selectedFleet.IsAway) { var rc = new RecallFleetCommand(pid, selectedFleet.Id); var why = rc.Refusal(ctx); bool left = RecallFleetCommand.HasLeft(selectedFleet);
@@ -529,7 +533,7 @@
             _systemId = id; _ = OnPicked.InvokeAsync();
             if (_fleetId != null && w.Fleets.TryGetValue(_fleetId, out var sf2) && sf2.OwnerId == w.Protagonist!.HouseId && RouteTo(sf2, id) is { Count: > 0 } legs)
             {
-                var cmd = new MoveFleetCommand(w.ProtagonistId, sf2.Id, legs[0], G.Content!.Fleets, legs.Skip(1).ToList(), "hold");
+                var cmd = new MoveFleetCommand(w.ProtagonistId, sf2.Id, legs[0], G.Content!.Fleets, legs.Skip(1).ToList(), StaffEstimate.AfterFor(w, sf2.OwnerId, legs[^1], _followAt == legs[^1] ? _follow : null));
                 if (cmd.Refusal(G.Ctx) == null) Send(sf2.Id, legs, StaffEstimate.Years(w, sf2, legs[0], legs.Skip(1).ToList()));
             }
         }
@@ -571,7 +575,7 @@
        the question carries the staff's estimate: its readiness when it comes there and what the voyage burns (docs/MILITARY.md, "Readiness and its causes") */
     private void Send(string fleetId, IReadOnlyList<string> route, int years = 0, IReadOnlyList<string>? with = null)
     {
-        var w = G.World!; var then = route.Skip(1).ToList(); var cmd = new MoveFleetCommand(w.ProtagonistId, fleetId, route[0], G.Content!.Fleets, then, "hold", with);
+        var w = G.World!; var then = route.Skip(1).ToList(); var cmd = new MoveFleetCommand(w.ProtagonistId, fleetId, route[0], G.Content!.Fleets, then, StaffEstimate.AfterFor(w, w.Protagonist!.HouseId, route[^1], _followAt == route[^1] ? _follow : null), with);
         void Go() { G.Execute(cmd); _stops.Clear(); if (!_hintDone) _ = HintDone(); }   // a fleet sent: the hint that says how has done its work (G-08)
         // a fleet that would lift its own siege by sailing is asked about, however short the voyage (the persona round, the Paradox player)
         string lifts = w.Fleets.TryGetValue(fleetId, out var leaving) ? string.Join(" ", (with ?? Array.Empty<string>()).Select(x => w.Fleets.GetValueOrDefault(x)).Where(x => x != null).Select(x => x!).Prepend(leaving).Select(x => StaffEstimate.SiegeLeft(w, x)).Where(x => x.Length > 0).Distinct()) : "";
@@ -584,6 +588,8 @@
     /// <summary>The stops planned on the map for the picked fleet before it is sent (docs/MILITARY.md, "Orders and waypoints"): kept for one
     /// fleet at a time, and let go once it sails.</summary>
     private readonly List<string> _stops = new(); private string _stopsFor = "";
+    /// <summary>Whether a fleet sent to the picked world goes after the enemy there if it slips away: the rule's answer until the player gives one, for that world.</summary>
+    private bool? _follow; private string _followAt = "";
     private List<string> StopsFor(Fleet f) { if (_stopsFor != f.Id || f.Moving) { _stops.Clear(); _stopsFor = f.Id; } return _stops; }
     /// <summary>The route to a world: the planned stops, then the world unless it is the last of them (or where the fleet lies).</summary>
     private List<string> RouteTo(Fleet f, string? systemId)

@@ -38,6 +38,7 @@
         {
             thenOptions.Add(new("patrol:" + n, $"Patrol to {w.Galaxy.System(n)?.Name ?? n} and back", $"Between {lastName} and {w.Galaxy.System(n)?.Name ?? n}, a season at each, holding each it lies at"));
         }
+        if (StaffEstimate.QuarryAt(w, fleet.OwnerId, last) is { } quarry) thenOptions.Add(new(FleetSystem.Hunt + quarry.Id, "Hunt " + quarry.Name, $"{w.House(quarry.OwnerId)?.Name ?? quarry.OwnerId} · {Counted.Hulls(quarry.Strength)} · if it has gone, go after it until they have fought"));
         foreach (var t in foesUnder) { thenOptions.Add(new("intercept:" + t.Id, "Sail on to meet " + t.Name, $"{w.House(t.OwnerId)?.Name ?? t.OwnerId} · {Counted.Hulls(t.Strength)} · bound for {w.Galaxy.System(t.DestinationId)?.Name ?? t.DestinationId}")); }
     }
     string after = thenOptions.Any(o => o.Key == _then) ? _then : "";

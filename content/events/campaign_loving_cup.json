@@ -1,0 +1,1463 @@
+{
+ "events": [
+  {
+   "id": "the_wedding_knives",
+   "scene": "wedding-2",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "ysmay",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "ysmay",
+       "flag": "cast_ysmay",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:the_wedding_knives",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "put_yours_beside_it",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "knives_out",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "ysmay",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -3
+      },
+      {
+       "type": "log",
+       "text": "At the wedding breakfast of {self.name} and {ysmay.name} there were two knives beside the butter, and nobody used either of them."
+      }
+     ]
+    },
+    {
+     "id": "let_her_keep_it",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "knife_kept",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "ysmay",
+       "to": "self",
+       "delta": 25
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "log",
+       "text": "{ysmay.name} came to her wedding armed, told {self.name} so, and was asked to keep it."
+      }
+     ]
+    },
+    {
+     "id": "have_it_locked_away",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "knife_locked",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "ysmay",
+       "to": "self",
+       "delta": 5
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "log",
+       "text": "A knife was locked in the plate chest at Saltmere on the day {self.name} was married. It was nobody's business whose."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_salt_line",
+   "scene": "family",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "ysmay",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "ysmay",
+       "flag": "cast_ysmay",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "perpetua",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "perpetua",
+       "flag": "cast_perpetua",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:the_salt_line",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "sweep_it_up",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "line_swept",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "ysmay",
+       "to": "self",
+       "delta": 15
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -1
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -2
+      },
+      {
+       "type": "log",
+       "text": "{self.name} swept the long gallery at Saltmere with {self.his} own hands. The servants of two houses stood and watched, and by the end some of them were holding dustpans."
+      }
+     ]
+    },
+    {
+     "id": "move_into_her_half",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "line_crossed",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "ysmay",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "perpetua",
+       "to": "self",
+       "delta": 5
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -2
+      },
+      {
+       "type": "log",
+       "text": "{self.name} moved across the house at Saltmere with a pillow under {self.his} arm, and did not move back."
+      }
+     ]
+    },
+    {
+     "id": "leave_it_there",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "line_left",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "ysmay",
+       "to": "self",
+       "delta": 5
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "perpetua",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "log",
+       "text": "{self.name} had dinner laid at one long table for the people of two houses. The salt was left where it was until somebody wanted it for the soup."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_cup_comes_home",
+   "scene": "intrigue",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "ysmay",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "ysmay",
+       "flag": "cast_ysmay",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:the_cup_comes_home",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "ask_with_her",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "asked_together",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "ysmay",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "log",
+       "text": "{self.name} and {ysmay.name} went down to the pantry one night with a silver cup and one question. The butler was not there to be asked."
+      }
+     ]
+    },
+    {
+     "id": "ask_alone",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "asked_alone",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "ysmay",
+       "to": "self",
+       "delta": -10
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "log",
+       "text": "{self.name} went down to the pantry alone, one night, and was a long time coming up."
+      }
+     ]
+    },
+    {
+     "id": "let_the_dead_lie",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "asked_nobody",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "ysmay",
+       "to": "self",
+       "delta": -5
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -3
+      },
+      {
+       "type": "log",
+       "text": "A box with a ticket on it was put away on a high shelf at Saltmere. {ysmay.name} had been asked to let it be, and did, for the time."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "her_brother_at_the_gate",
+   "scene": "broken-peace",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "ysmay",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "ysmay",
+       "flag": "cast_ysmay",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "rafe",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "rafe",
+       "flag": "cast_rafe",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:her_brother_at_the_gate",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "let_her_answer_him",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "gate_ysmay",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "ysmay",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "rafe",
+       "to": "self",
+       "delta": 5
+      },
+      {
+       "type": "log",
+       "text": "{ysmay.name} went out in the rain to her brother and told him that nobody had sold her. {rafe.house} went to war all the same."
+      }
+     ]
+    },
+    {
+     "id": "go_out_to_him",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "gate_alone",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "rafe",
+       "to": "self",
+       "delta": 15
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "log",
+       "text": "{self.name} went out alone to {rafe.name} in the road at Saltmere, and told him that the poison had been in the cup and not the wine. It was not enough to stop a war."
+      }
+     ]
+    },
+    {
+     "id": "keep_the_gate_shut",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "gate_shut",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "rafe",
+       "to": "self",
+       "delta": -15
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "ysmay",
+       "to": "self",
+       "delta": -10
+      },
+      {
+       "type": "adjustResource",
+       "resource": "manpower",
+       "delta": 4
+      },
+      {
+       "type": "log",
+       "text": "The gate at Saltmere stayed shut, and {rafe.name} stood in the road until dark. Then {rafe.house} went to war."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_reading_of_the_names",
+   "scene": "funeral-2",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "ysmay",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "ysmay",
+       "flag": "cast_ysmay",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "perpetua",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "perpetua",
+       "flag": "cast_perpetua",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:the_reading_of_the_names",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "read_them_turn_about",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "lists_joined",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "ysmay",
+       "to": "self",
+       "delta": 25
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "log",
+       "text": "At Saltmere the dead of two houses were read out together, turn about. It took two hours and ten minutes, and nobody left."
+      }
+     ]
+    },
+    {
+     "id": "let_her_read_first",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "lists_hers",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "ysmay",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "perpetua",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -2
+      },
+      {
+       "type": "log",
+       "text": "{ysmay.name} read the dead of her father's house aloud in the hall of the people who had killed them. {perpetua.name} stood up for it."
+      }
+     ]
+    },
+    {
+     "id": "send_everyone_home",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "lists_stopped",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "ysmay",
+       "to": "self",
+       "delta": 5
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -3
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -4
+      },
+      {
+       "type": "log",
+       "text": "{self.name} folded up the list of {self.his} house's dead, and would not have it read. It was read all over Saltmere that night, at home."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "what_obed_carried",
+   "scene": "night-door",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "obed",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "obed",
+       "flag": "cast_obed",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "perpetua",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "perpetua",
+       "flag": "cast_perpetua",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "ysmay",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "ysmay",
+       "flag": "cast_ysmay",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:what_obed_carried",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "tell_ysmay_tonight",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "obed_told_ysmay",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "ysmay",
+       "to": "self",
+       "delta": 25
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "log",
+       "text": "{self.name} woke {ysmay.name} in the middle of the night to tell her something, and the lamp in their window burned until it was light."
+      }
+     ]
+    },
+    {
+     "id": "go_to_perpetua_first",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "obed_to_aunt",
+       "value": true
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "obed",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "log",
+       "text": "{obed.name} told {self.name} how to keep the silver. It took an hour, with the door shut."
+      }
+     ]
+    },
+    {
+     "id": "say_he_dreamed_it",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "obed_silenced",
+       "value": true
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 8
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "obed",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "log",
+       "text": "{obed.name} was very ill at Saltmere, and told {self.name} a dream he had had. He was better in the morning."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "miss_perpetua_does_the_flowers",
+   "scene": "moth-room",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "perpetua",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "perpetua",
+       "flag": "cast_perpetua",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "ysmay",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "ysmay",
+       "flag": "cast_ysmay",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:miss_perpetua_does_the_flowers",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "say_the_white_one",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "aunt_kept",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "perpetua",
+       "to": "self",
+       "delta": 25
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 8
+      },
+      {
+       "type": "log",
+       "text": "{self.name} helped {perpetua.name} with the flowers for the hall. They were white that year."
+      }
+     ]
+    },
+    {
+     "id": "bring_ysmay_to_her",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "aunt_told",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "ysmay",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "perpetua",
+       "to": "self",
+       "delta": -5
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "log",
+       "text": "{perpetua.name} told {ysmay.name} something over the flowers at Saltmere. Neither of them raised her voice."
+      }
+     ]
+    },
+    {
+     "id": "send_her_to_the_beacon",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "aunt_sent",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "perpetua",
+       "to": "self",
+       "delta": -20
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 1
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "log",
+       "text": "{perpetua.name} went to live at the beacon at Midwater, at eighty, for her health. {self.name} carried the bag down to the boat."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_first_to_be_told",
+   "scene": "rain-window",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "ysmay",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "ysmay",
+       "flag": "cast_ysmay",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "perpetua",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "perpetua",
+       "flag": "cast_perpetua",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "obed",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "obed",
+       "flag": "cast_obed",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:the_first_to_be_told",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "say_it_plainly",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "ysmay_plain",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "ysmay",
+       "to": "self",
+       "delta": 25
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -6
+      },
+      {
+       "type": "log",
+       "text": "{self.name} told {ysmay.name} the whole of something, one wet night at Saltmere, and did not ask to be forgiven."
+      }
+     ]
+    },
+    {
+     "id": "give_her_the_knife",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "ysmay_knife",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "ysmay",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "log",
+       "text": "{self.name} gave {ysmay.name} back a knife that she had brought to Saltmere seven years before. She has kept it in a kitchen drawer since."
+      }
+     ]
+    },
+    {
+     "id": "ask_what_she_wants",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "ysmay_asked",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "ysmay",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 1
+      },
+      {
+       "type": "log",
+       "text": "{self.name} made {ysmay.name} a promise that year, and asked nobody's leave for it."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "one_name",
+   "scene": "treaty-room",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "rafe",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "rafe",
+       "flag": "cast_rafe",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "ysmay",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "ysmay",
+       "flag": "cast_ysmay",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:one_name",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "write_your_own_name",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "name_yours",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "rafe",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "ysmay",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 5
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "log",
+       "text": "{self.name} offered {rafe.name} a name to hang. It was {self.his} own, and it was not taken."
+      }
+     ]
+    },
+    {
+     "id": "offer_him_the_table",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "name_promised",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "rafe",
+       "to": "self",
+       "delta": 15
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "log",
+       "text": "{self.name} promised {rafe.name} an answer, at the table where the question had been asked."
+      }
+     ]
+    },
+    {
+     "id": "say_there_is_no_name",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "name_denied",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "rafe",
+       "to": "self",
+       "delta": -10
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "ysmay",
+       "to": "self",
+       "delta": 5
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "log",
+       "text": "{self.name} told {rafe.name} that there was no name to give. {ysmay.name} told him that there was, and that he would not have it."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_same_table",
+   "scene": "feast",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "perpetua",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "perpetua",
+       "flag": "cast_perpetua",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "rafe",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "rafe",
+       "flag": "cast_rafe",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "ysmay",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "ysmay",
+       "flag": "cast_ysmay",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:the_same_table",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "tell_them_all",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "end_told",
+       "value": true
+      },
+      {
+       "type": "makePeace",
+       "role": "rafe"
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "rafe",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "ysmay",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "perpetua",
+       "to": "self",
+       "delta": 15
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -6
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": -3
+      },
+      {
+       "type": "log",
+       "text": "{self.name} stood up at the table where two old men had died, and told both houses who had killed them, and what for. Then {self.he} sat down beside her. The peace was signed that night."
+      }
+     ]
+    },
+    {
+     "id": "drink_from_the_cup",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "end_cup",
+       "value": true
+      },
+      {
+       "type": "makePeace",
+       "role": "rafe"
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "rafe",
+       "to": "self",
+       "delta": 25
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "ysmay",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "perpetua",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 4
+      },
+      {
+       "type": "log",
+       "text": "{self.name} drank from the cup that had killed {self.his} father, and {rafe.name} finished it. No name was asked for after that, and none was given."
+      }
+     ]
+    },
+    {
+     "id": "give_him_perpetua",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "end_debt",
+       "value": true
+      },
+      {
+       "type": "makePeace",
+       "role": "rafe"
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -2
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "rafe",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "ysmay",
+       "to": "self",
+       "delta": 5
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "perpetua",
+       "to": "self",
+       "delta": -15
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 10
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": 10
+      },
+      {
+       "type": "log",
+       "text": "{self.name} wrote one name on a paper and pushed it across the table to {rafe.name}. {perpetua.name} had already packed."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_bread_knife",
+   "scene": "two-chairs",
+   "tier": "setpiece",
+   "weight": 80,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "ysmay",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "ysmay",
+       "flag": "cast_ysmay",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "perpetua",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "perpetua",
+       "flag": "cast_perpetua",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "rafe",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "rafe",
+       "flag": "cast_rafe",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "campaign:the_bread_knife",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "say_what_you_thought",
+     "effects": [
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -12
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "ysmay",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "loving_cup_told",
+       "value": true
+      },
+      {
+       "type": "log",
+       "text": "{self.name} told {ysmay.name} at last what {self.he} had thought of her on the morning they were married."
+      }
+     ]
+    },
+    {
+     "id": "ask_what_she_thought",
+     "effects": [
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -10
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "ysmay",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 1
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "loving_cup_told",
+       "value": true
+      },
+      {
+       "type": "log",
+       "text": "{ysmay.name} told {self.name} why she had put a knife down beside the butter. It had to do with jam."
+      }
+     ]
+    },
+    {
+     "id": "take_the_loaf",
+     "effects": [
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -10
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "ysmay",
+       "to": "self",
+       "delta": 15
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 2
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "loving_cup_told",
+       "value": true
+      },
+      {
+       "type": "log",
+       "text": "The bread went out to the beacon at Midwater in good time, cut thin, and {self.name} had cut it."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

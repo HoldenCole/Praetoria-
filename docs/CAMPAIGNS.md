@@ -13,8 +13,9 @@ else in the game runs as it always does, and the saga goes on after the last cha
 |---|---|---|---|
 | The Borrowed Name | Ilan Corvane, a plater's child sitting in a dead heir's chair | 11 over 13 years | the true name told, the name kept, the rising led |
 | The Long Command | Sabine Orrel, the lieutenant who brought nine ships of forty-one home | 11 over 12 years, at war from the first day | the chair, home, the charter |
+| The Loving Cup | Ansel Lathom, married to the daughter of the man who died with his father | 11 over 12 years, at war from the fourth | the truth told at the table, the cup drunk, the debt paid |
 
-Both are original: no person, place, name or turn of plot is taken from another work.
+All are original: no person, place, name or turn of plot is taken from another work.
 
 **Files.** `content/campaigns/<id>.json` names the start, the scene and the chapters; the start is in `content/scenarios` with
 `"campaign": true` (which keeps it off the open starts) and may open with `"wars": [{"by","on"}]`; the chapters are `moment` events with
@@ -32,4 +33,4 @@ report's versions.
 - An answer's chips say what it costs, and who will remember it, but not how: the figure is shown once the answer is given (`ChipLines.Untold`).
 - An open start is never given a chapter.
 
-Tested in `tests/CampaignTests.cs`, which plays both stories to all six endings.
+Tested in `tests/CampaignTests.cs`, which plays each story to each of its three endings.

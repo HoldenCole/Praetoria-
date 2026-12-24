@@ -1764,3 +1764,15 @@ RNG-free. Tested in `tests/RivalNavyTests.cs`.
 A round won by the better card sinks at least one hull of the side caught out, where the damage on its next hull comes to three tenths of the
 hull's weight (`FleetSystem.RightCallSinks`). Until now two right calls in a fight of two hulls against three could leave the other line whole
 ("guessed right twice, sank nothing"). In large battles the blow sinks more than one hull anyway and nothing changes. It holds for both sides.
+
+## The hunt (2026-12-24)
+The price trend's war gamer sent thirteen hulls after five for three years, and each year the five had moved to the next system: "no battle was
+fought ... turn wasted. Worst moment." The rivals judge a coming battle and fall back from one they would lose (`NpcAi.FallBack`), which is right,
+and the player had no answer to it.
+
+A fleet sent where the house has word of an enemy's fleet (`StaffEstimate.QuarryAt`) goes after it if it has gone: `Fleet.Hunts` keeps the quarry's
+id, and through the year (`FleetSystem.HuntOn`, a half-month at a time) the hunter turns for wherever the quarry lies or is bound, until it comes up
+with it. The order costs what any order to sail costs, once. The hunt is done when they have fought; it is given up, and said, when the quarry is
+no more, the war is over, the tanks are dry, or nobody within two jumps knows where it went. The order bar's button says which it will do ("Hunts it
+if it runs"), on by default but where the enemy holds the world itself: there the fleet was sent for the world, and holds. "Hunt The Grey Wake" is
+among the choices of what a fleet does when it comes, in the Move dialog. The other houses do not hunt.

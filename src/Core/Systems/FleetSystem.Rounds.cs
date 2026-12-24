@@ -857,6 +857,7 @@ public sealed partial class FleetSystem
         string systemId = b.SystemId, attacker = b.Attacker.HouseId, defender = b.Defender.HouseId, sys = b.Place;
         string winner = WinnerOf(b); bool attackerWins = winner == attacker; string loser = attackerWins ? defender : attacker;
         var W = b.Side(winner); var L = b.Side(loser);
+        foreach (var f in w.Fleets.Values) if (f.Hunts.Length > 0 && !f.Moving && f.SystemId == systemId && (!w.Fleets.TryGetValue(f.Hunts, out var q) || q.SystemId == systemId)) f.Hunts = "";   // brought to battle: the hunt is done
         string Mid(string h) => Counted.Mid(Nm(h));
         string Nm(string h) => b.Involves(h) ? NameOf(w, b.Side(h)) : w.House(h)?.Name ?? h;
         var notes = new List<string>(b.Notes);

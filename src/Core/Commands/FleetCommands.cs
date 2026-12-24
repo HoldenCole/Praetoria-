@@ -20,8 +20,8 @@ public sealed class MoveFleetCommand : ICommand
 
     /// <param name="then">The stops after <paramref name="targetSystemId"/> (docs/MILITARY.md, "Orders and waypoints"): on arriving at
     /// each the fleet sails on to the next, if it may.</param>
-    /// <param name="after">What it does at the end of the course: "" (nothing more), "hold", "home", "patrol:&lt;system&gt;" or
-    /// "intercept:&lt;fleet&gt;".</param>
+    /// <param name="after">What it does at the end of the course: "" (nothing more), "hold", "home", "patrol:&lt;system&gt;",
+    /// "intercept:&lt;fleet&gt;" or "hunt:&lt;fleet&gt;".</param>
     /// <param name="with">The house's other fleets that sail the same course in the same order: one order, one treasury action, however many
     /// sail (the price trend, 2026-12-24: "three fleets sent are three actions, and that is the whole year").</param>
     public MoveFleetCommand(string actorId, string fleetId, string targetSystemId, FleetRules rules, IReadOnlyList<string>? then = null, string after = "", IReadOnlyList<string>? with = null)
@@ -57,9 +57,9 @@ public sealed class MoveFleetCommand : ICommand
             if (other == Last || w.Galaxy.Hops(Last, other) <= 0) return $"no lane runs from {w.Galaxy.System(Last)?.Name ?? Last} to {w.Galaxy.System(other)?.Name ?? other} to patrol";
             return null;
         }
-        if (_after.StartsWith("intercept:", StringComparison.Ordinal))
+        if (_after.StartsWith("intercept:", StringComparison.Ordinal) || _after.StartsWith(FleetSystem.Hunt, StringComparison.Ordinal))
         {
-            if (!w.Fleets.TryGetValue(_after["intercept:".Length..], out var t) || !InterceptFleetCommand.Known(w, f.OwnerId, t)) return "no word of where the fleet it is to meet is";
+            if (!w.Fleets.TryGetValue(_after[(_after.IndexOf(':') + 1)..], out var t) || !InterceptFleetCommand.Known(w, f.OwnerId, t)) return "no word of where the fleet it is to meet is";
             if (!w.AtWar(t.OwnerId, f.OwnerId)) return $"you are not at war with {w.House(t.OwnerId)?.Name ?? t.OwnerId}";
             return null;
         }
@@ -111,9 +111,9 @@ public sealed class MoveFleetCommand : ICommand
         FleetSystem.ClearPlans(f);
         if (under) FleetSystem.Redirect(w, f, _targetSystemId, _rules);   // under way: it finishes the jump it is making and sails on from there (round 2, I-06)
         else FleetSystem.SetCourse(w, f, _targetSystemId, _rules);   // several jumps a year, by the lanes' pace (docs/MILITARY.md, "Several jumps a year")
-        f.Errand = ""; f.Then = _after;
+        f.Errand = ""; bool hunts = _after.StartsWith(FleetSystem.Hunt, StringComparison.Ordinal); f.Then = hunts ? "" : _after; f.Hunts = hunts ? _after[FleetSystem.Hunt.Length..] : "";
         f.Waypoints = _then.Count == 0 ? new() : new List<string> { _targetSystemId }.Concat(_then).ToList();   // the route, the leg now sailed first
-        string next = FleetSystem.ThenSays(w, f);
+        string next = hunts ? FleetSystem.HuntSays(w, f) : FleetSystem.ThenSays(w, f);
         w.Log($"{f.Name} {(under ? "changed course" : "set course")} for {w.Galaxy!.System(_targetSystemId)?.Name ?? _targetSystemId} ({Counted.Jumps(f.Route.Count)}, {(f.DestinationId == _targetSystemId && FleetSystem.ThereIn(w, f, _rules) is { Length: > 0 } when ? "arriving in " + when : FleetSystem.ArrivalSays(w, f, _rules))})"   // the place named once (round 3)
             + (_then.Count == 0 ? "" : ", then " + string.Join(", then ", _then.Select(s => w.Galaxy.System(s)?.Name ?? s))) + (next.Length > 0 ? ", " + next : "") + ".");
     }

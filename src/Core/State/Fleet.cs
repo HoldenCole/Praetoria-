@@ -123,6 +123,8 @@ public sealed class Fleet
     /// half-months it has still to hold the end it lies at.</summary>
     public string Patrol { get; set; } = "";
     public int PatrolWait { get; set; }
+    /// <summary>The enemy's fleet it hunts, by id, or "" (docs/MILITARY.md, "The hunt"): it goes where that fleet goes until they have fought.</summary>
+    public string Hunts { get; set; } = "";
     /// <summary>Where the leg now sailed began: what a recall turns back to.</summary>
     public string From { get; set; } = "";
     /// <summary>The jumps it made at the last turn of the year, and the month (0 to 11) it came to where it lies (-1 when it lay there
