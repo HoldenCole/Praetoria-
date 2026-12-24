@@ -243,6 +243,9 @@ public sealed class GameClient
     /// saga begun (World.SeenBefore).</summary>
     public HashSet<string> SeenBefore { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>A saga has just been begun from a written start, and its opening scenes have not been offered yet (Index.CheckPrologue).</summary>
+    public bool Opening { get; set; }
+
     /// <summary>Start a run: build the world, apply character creation, open the first turn's briefing.</summary>
     public void Start(string scenarioId, ulong seed, CreationOptions creation, string mode, double difficulty, string intensity, double autonomy, string beyond = "default", string aggression = "default", string size = "small", string shape = Praetoria.Core.Galaxy.GalaxyLayout.Any, string ease = "standard", IEnumerable<string>? boosts = null, bool tutorial = false)
     {
@@ -262,7 +265,7 @@ public sealed class GameClient
         Turn.SyncRng();
         _base = null; _done.Clear(); _answered.Clear();
         Turn.BeginTurn();
-        LastNotice = null; Begun = true;
+        LastNotice = null; Begun = true; Opening = !tutorial;
         Settled(); Notify();
     }
 

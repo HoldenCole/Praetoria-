@@ -412,6 +412,21 @@ leave, a suit and a charge with their answers, and the alert that opens the char
 command; and six starts played ten years, every
 question plainly worded, not past its deadline, and every open answer a command that can be carried out.
 
+### How you came here (2026-12-24)
+
+Each of the eight open starts begins with three scenes before its first year (`content/prologue.json`, `PrologueCatalog`, `PrologueCommand`,
+`PrologueStage.razor`): the day it went wrong or began, one from the years between, and the first day of the game with one question. The answer
+is given back in a line or two by whoever is in the scene, does something small, sets the world flag `came:<answer>`, and adds its line to "How you
+came here" on the You window. Skip, or Escape, leaves at once and does nothing. The tutorial has none, nor have the written stories (their first
+chapter does this work), nor a character of your own. A script at the browser is not shown them unless it sets `praetoria.prologue` to "on".
+Written for any name and either sex: the player is only ever "you". 70 to 125 words a scene.
+
+### Lines for what comes back (2026-12-24)
+
+What kin ask, how a slight is heard of, an admiral's signal and a request for leave to marry come back every few years, so each has a pool of
+five to sixteen ways of saying it (`Questions.Told`). The pool is walked by the year from a place the saga chooses, so the same words do not come
+back until the pool has gone by. A pool under five is too small for something that can happen every year.
+
 ### They answer (2026-12-24)
 
 The person in a report answers back, and their face is set by what you said (`src/Core/Presentation/Replies.cs`; asked for in the price trend).
@@ -421,6 +436,11 @@ tokens as the body. Every scene of a start's plot that has somebody in it should
 answer moved by 3 or more says a line from the common pool, by their nature (proud, true, keen, hard, plain) and by how far it moved, and no
 line is said twice in a saga. Where the answer moved nobody, nobody speaks: a reply to nothing is noise. The checker refuses a reply to a choice
 the event does not have, or by a role it does not have.
+
+### Before a war is ended (2026-12-24)
+
+An answer that ends a war is asked about before it is given (`src/Core/Presentation/PeaceAsk.cs`): what the peace is, how the war stands, and
+the siege it would lift with the years it had left. The buyers' complaint was a world a year from falling, lost to one key.
 
 ## A plot for each start (2026-12-23)
 

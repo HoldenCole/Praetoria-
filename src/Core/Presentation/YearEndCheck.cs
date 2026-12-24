@@ -14,8 +14,9 @@ namespace Praetoria.Core.Presentation;
 /// </summary>
 public static class YearEndCheck
 {
-    /// <summary>A site that will stall, and what it will lack: each good and by how much (credits to the single credit, a good in units).</summary>
-    public sealed record Stall(string Site, IReadOnlyList<(string Resource, long Short)> Shorts)
+    /// <summary>A site that will stall, and what it will lack: each good and by how much (credits to the single credit, a good in units); and the
+    /// credits of its share, which the year ahead counts and a stalled site does not pay.</summary>
+    public sealed record Stall(string Site, IReadOnlyList<(string Resource, long Short)> Shorts, long Unpaid = 0)
     {
         /// <summary>"3 materials and 200 credits short".</summary>
         public string ShortSays => string.Join(" and ", Shorts.Select(s => s.Resource == Resource.Credits ? $"{Money.Exact(s.Short)} credits" : Money.Of(s.Resource, (int)s.Short) + " " + Resource.Label(s.Resource).ToLowerInvariant())) + " short";
@@ -43,7 +44,7 @@ public static class YearEndCheck
                 if (Resource.All.All(r => have[r] >= Need(sped, r))) due = sped;
             }
             var shorts = Resource.All.Where(r => Need(due, r) > have[r]).Select(r => (r, Need(due, r) - have[r])).ToList();
-            if (shorts.Count > 0) { stalls.Add(new Stall(p.Name, shorts)); continue; }   // it pays nothing, and the stores stay for the next
+            if (shorts.Count > 0) { stalls.Add(new Stall(p.Name, shorts, Need(due, Resource.Credits))); continue; }   // it pays nothing, and the stores stay for the next
             foreach (var r in Resource.All) have[r] -= Need(due, r);
         }
         return stalls;
@@ -54,13 +55,15 @@ public static class YearEndCheck
     /// first and then each site that stalls. The purse is named where it could cover the treasury.</summary>
     public static (string Title, string Body)? Warning(World w, HoldingCatalog cat, House house, Character head, YearAhead ahead)
     {
-        long end = house.Treasury.Total + ahead.Exact; bool broke = end < 0 && house.Treasury.Total >= 0;
         var stalls = Stalls(w, cat, house, ahead);
+        // a site that stalls pays nothing, so its share is not taken from where the treasury will stand (the price trend, 2026-12-23: warned
+        // of 600 below nought, the year opened on 700, for the site had paid nothing)
+        long net = ahead.Exact + stalls.Sum(s => s.Unpaid), end = house.Treasury.Total + net; bool broke = end < 0 && house.Treasury.Total >= 0;
         var unpaid = Unpaid(w, house, end);
         if (!broke && stalls.Count == 0 && unpaid.Count == 0) return null;
         var says = new List<string>();
         if (broke)
-            says.Add("With what the house takes in and what it has promised to pay this year (the year ahead, " + Money.SignedExact(ahead.Exact) + "), the treasury will stand at " + Money.Exact(end) + ". A house below nought is insolvent: unrest climbs on its worlds, unpaid crews desert, and building stops."
+            says.Add("With what the house takes in and what it has promised to pay this year (the year ahead, " + Money.SignedExact(net) + (net != ahead.Exact ? ", with nothing paid to a site that stalls" : "") + "), the treasury will stand at " + Money.Exact(end) + ". A house below nought is insolvent: unrest climbs on its worlds, unpaid crews desert, and building stops."
                 + (head.Purse > 0 ? " Your own purse holds " + Money.Credits(head.Purse) + (head.Purse * (long)Money.PerUnit >= -end ? ", enough to clear it" : "") + ": it can be put into the treasury in House, under Purses and the will." : ""));
         if (stalls.Count > 0)
             says.Add((stalls.Count == 1 ? "A building site will stall when the year comes to it, for the stores will not meet its share: " : "Building sites will stall when the year comes to them, for the stores will not meet their shares: ")

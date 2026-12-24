@@ -1,0 +1,670 @@
+{
+  "//": "How each start came here, told in three scenes with one choice before the first year (docs/EVENTS.md, \"How you came here\").",
+  "openings": [
+    {
+      "start": "the_fallen_house",
+      "scenes": [
+        {
+          "title": "The Hull From Your Father's Yard",
+          "scene": "bridge",
+          "text": "You are twenty-one and a lieutenant on the Lanes, and you have the watch. A new hull is coming out of Anvil's Rest. Your name is on her plate, so somebody has sent for you to see her go by. She is very handsome. She takes the lane at a quarter to four.\nFor some time after that nobody on the bridge says anything. Then the signals officer, who is younger than you are, turns round. “They are asking whose she was,” the signals officer says."
+        },
+        {
+          "title": "An Order Nobody Signed",
+          "scene": "court",
+          "who": "harrow_drusus",
+          "age": 28,
+          "text": "The trial takes nine days. An engine gave the order to launch, and nobody signed it, and in the Reach an order that nobody signed belongs to the head of the house. There were two hundred aboard. Your father answers every question in the same level voice, and Drusus Harrow, who brought the charge, sits in the gallery to hear him do it.\nThe fines take the fleet, and then the treasury, and then Anvil's Rest. On the steps he stops to do up his collar, and cannot manage the button. You do it for him. He does not see another spring."
+        },
+        {
+          "title": "It Balances",
+          "scene": "own",
+          "who": "voss_mira",
+          "text": "The hall at Greywater is cold, because heat costs money. {who.name} puts the ledger in front of you and squares it to the edge of the table. “It balances,” she says. “It is easy to balance nothing.”\nThere is one good lamp, and Senna has lit it. Beyond the window the berths where the fleet used to lie are empty, and somebody has hung out washing in them. They are both looking at you. You are the head of House Voss, and it seems that you are going to have to say something.",
+          "choices": [
+            {
+              "id": "take_it_back",
+              "label": "“We will have Anvil's Rest back. All of it.”",
+              "mood": "proud",
+              "says": "“All of it,” says {who.first}. She turns to a clean page and writes that down, as if it were a sum. “Then I shall need more ink.”",
+              "came": "The first thing you said as head of the house was that you would have Anvil's Rest back.",
+              "effects": [
+                {
+                  "type": "adjustRelationship",
+                  "from": "who",
+                  "to": "self",
+                  "delta": 10
+                },
+                {
+                  "type": "adjustResource",
+                  "resource": "influence",
+                  "delta": 1
+                }
+              ]
+            },
+            {
+              "id": "the_two_hundred_first",
+              "label": "“There are two hundred families. We will begin with them.”",
+              "mood": "warm",
+              "says": "“I have their names,” says {who.first}. “I copied them out. I did not know whether you would want them.” She goes to get the list, and is gone a little longer than it takes.",
+              "came": "The first thing you said as head of the house was that the two hundred families came first.",
+              "effects": [
+                {
+                  "type": "adjustRelationship",
+                  "from": "who",
+                  "to": "self",
+                  "delta": 10
+                },
+                {
+                  "type": "adjustLegitimacy",
+                  "role": "self",
+                  "delta": 2
+                }
+              ]
+            },
+            {
+              "id": "something_hot",
+              "label": "“Has either of you eaten? Then we will start with that.”",
+              "mood": "warm",
+              "says": "{who.first} laughs, and is so surprised by it that she puts her hand over her mouth. Nobody has laughed in that hall for a year. There is soup. It is not at all good soup.",
+              "came": "The first thing you did as head of the house was to make everyone eat.",
+              "effects": [
+                {
+                  "type": "adjustRelationship",
+                  "from": "who",
+                  "to": "self",
+                  "delta": 12
+                },
+                {
+                  "type": "adjustStress",
+                  "role": "self",
+                  "delta": -5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "start": "the_old_lion",
+      "scenes": [
+        {
+          "title": "The Lion on the Arm",
+          "scene": "own",
+          "text": "You are eight years old, and your feet do not reach the floor. Your father has put you in his chair, before the whole household, and has said that it is to be yours. There is a lion on the arm of it, with a rough stone tongue. You put your thumb there.\nYour brother Bastien is four. He is standing with his nurse, in his best collar, and he is looking at the chair with great attention, like someone counting. “When is it my turn?” he says. Everybody laughs."
+        },
+        {
+          "title": "The Lion's March",
+          "scene": "senate",
+          "who": "maren_oriel",
+          "age": 17,
+          "text": "You are forty, and you have just won the Lion's March by eleven votes. The benches on your side are roaring. Across the floor old Oriel gathers up his papers. He is in no hurry. His family held that world for two hundred years, and it has taken you an afternoon.\nHe stops when he comes to your seat. His daughter is with him, and has hold of his sleeve. “I hope that it makes you happy, Castellan,” he says. He does not seem to mean anything by it. You have thought of it at least once a week since then."
+        },
+        {
+          "title": "How You Looked",
+          "scene": "feast",
+          "who": "helene_castellan",
+          "text": "They have all come to dinner. You are sixty-eight, and you have held the seat for forty-six years, and the lion's tongue has been worn quite smooth. You told the story about the storm, and they laughed in the right places, and they watched your hands.\nNow the last of the lamps are going down the drive. “They came to see how you looked,” says {who.name}. She takes the pins from her hair one at a time and lays them in a row. “Every one of them. Well, my dear? How do you look?”",
+          "choices": [
+            {
+              "id": "like_a_lion",
+              "label": "“Like somebody who means to bury the lot of them.”",
+              "mood": "warm",
+              "says": "“Yes,” says {who.first}. “I thought so too. I was watching young Marrow, and he had stopped eating.” She puts out the lamp. “Do try not to do it all in the one year.”",
+              "came": "On the night they all came to see how you looked, you told Helene that you meant to bury the lot of them.",
+              "effects": [
+                {
+                  "type": "adjustRelationship",
+                  "from": "who",
+                  "to": "self",
+                  "delta": 8
+                },
+                {
+                  "type": "adjustResource",
+                  "resource": "influence",
+                  "delta": 1
+                }
+              ]
+            },
+            {
+              "id": "tired",
+              "label": "“Tired. I would only ever say so to you.”",
+              "mood": "warm",
+              "says": "She does not tell you that it is nonsense. She comes and sits on the arm of the chair, on the lion, as she has not done for years. “Then we had better decide who is to be told,” she says, “and in what order.”",
+              "came": "On the night they all came to see how you looked, you told Helene that you were tired, and nobody else.",
+              "effects": [
+                {
+                  "type": "adjustRelationship",
+                  "from": "who",
+                  "to": "self",
+                  "delta": 12
+                },
+                {
+                  "type": "adjustStress",
+                  "role": "self",
+                  "delta": -5
+                }
+              ]
+            },
+            {
+              "id": "ask_her",
+              "label": "“You were watching me too. You tell me.”",
+              "mood": "calm",
+              "says": "{who.first} considers it. “Old,” she says. “Rather splendid. You told the one about the storm twice.” She sees your face. “Nobody minded. Only Bastien was counting.”",
+              "came": "On the night they all came to see how you looked, Helene told you the truth.",
+              "effects": [
+                {
+                  "type": "adjustRelationship",
+                  "from": "who",
+                  "to": "self",
+                  "delta": 10
+                },
+                {
+                  "type": "adjustLegitimacy",
+                  "role": "self",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "start": "the_circling_heir",
+      "scenes": [
+        {
+          "title": "Fourteen",
+          "scene": "funeral",
+          "who": "serval_castor",
+          "age": 19,
+          "text": "They have put you at the front, in a black coat that was made for somebody taller. All the money in Highmarch is standing behind you in the rain. Your father has left the seat to you.\nYour cousin Castor is nineteen, and was sure that it would be his. He is holding the umbrella. He has been very kind all day. “You mustn't worry about any of it,” he says, bending down so that the rain runs off onto your shoulder. “We'll look after everything. You won't have to do a thing.” Behind him people have begun to nod."
+        },
+        {
+          "title": "The Boy at the Door",
+          "scene": "market",
+          "who": "serval_oren",
+          "age": 13,
+          "text": "You are fifteen, and you cannot sleep, because the market under your windows never does. When you open the door there is a boy sitting on the floor outside it with his back against the wall. It is Oren, who came to the house with nothing and has been given a bed in the kitchens.\n“I thought that somebody should,” he says. He is thirteen. He has a bread knife. You ask him how long he has been doing this. He has to think about it. “Since the funeral,” he says."
+        },
+        {
+          "title": "Who He Passes the Wine To",
+          "scene": "feast",
+          "who": "serval_aunt_vera",
+          "text": "You are twenty-two, and you came of age a year ago, and your aunt still sits at the end of the table that is nearest the door. She has buttered your roll. She has done it every evening for eight years.\n“He will smile at you all through dinner,” says {who.name}, without moving her lips very much. “Never mind that. Watch who he passes the wine to.” Down the table Castor lifts his glass to you, and smiles. He passes the wine to the left. Everybody who wanted this house when you were a child is here tonight.",
+          "choices": [
+            {
+              "id": "smile_back",
+              "label": "Smile back at him, and ask him to pass it to you.",
+              "mood": "proud",
+              "says": "The whole table has to put its forks down while the bottle comes up. “Oh, very good,” your aunt says into her napkin. Castor has to get up from his chair to hand it to you.",
+              "came": "At your first dinner as head of the house you made Castor carry the wine to you.",
+              "effects": [
+                {
+                  "type": "adjustRelationship",
+                  "from": "who",
+                  "to": "self",
+                  "delta": 8
+                },
+                {
+                  "type": "adjustResource",
+                  "resource": "influence",
+                  "delta": 1
+                }
+              ]
+            },
+            {
+              "id": "butter_your_own",
+              "label": "Butter your own roll, and hand hers back to her.",
+              "mood": "stern",
+              "says": "{who.first} looks at the roll. “Of course,” she says. “How silly. You're quite grown up.” She eats it herself, in very small pieces, and says nothing more until the fruit.",
+              "came": "At your first dinner as head of the house you began to butter your own bread.",
+              "effects": [
+                {
+                  "type": "adjustRelationship",
+                  "from": "who",
+                  "to": "self",
+                  "delta": -6
+                },
+                {
+                  "type": "adjustLegitimacy",
+                  "role": "self",
+                  "delta": 2
+                }
+              ]
+            },
+            {
+              "id": "ask_who",
+              "label": "“To the left. Tell me about everyone on the left.”",
+              "mood": "warm",
+              "says": "“Good,” she says. “I was wondering when you would ask.” She does it in order of seating, with what each of them owes, and it lasts until the cheese. You find that you have learned more than in a year of lessons. You also find that she has not said who sits on the right.",
+              "came": "At your first dinner as head of the house your aunt told you what everyone on the left of the table owed.",
+              "effects": [
+                {
+                  "type": "adjustRelationship",
+                  "from": "who",
+                  "to": "self",
+                  "delta": 10
+                },
+                {
+                  "type": "adjustStress",
+                  "role": "self",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "start": "the_new_man",
+      "scenes": [
+        {
+          "title": "Four Hundred Pages",
+          "scene": "market",
+          "text": "You are nineteen, and it is the night on which the bank calls in its bad loans. There are four hundred of them. No engine may decide a thing like that, so somebody has to sign, and tonight it is you.\nThe other clerks have gone home. At about three you stop reading the names. By five you have found that if you hold the pen a little lower it does not hurt so much. When it is light you blot the last page, and square the pile, and go home to bed. You sleep extremely well. It is a thing that you remember later."
+        },
+        {
+          "title": "Someone I Can Lend To",
+          "scene": "audience",
+          "who": "lucent_head",
+          "text": "{who.name} does not get up, but she has had a chair put out, and nobody that you know has ever been offered the chair. “I've been reading your signature,” she says. “It doesn't change. All the way down, and it doesn't change. Do you know how rare that is?”\nShe has the papers ready. It is enough for a trading company, at a rate that nobody else on the Concourse would have given you. You look for the catch, and she watches you look. “When you have votes,” she says, “I will expect them.”"
+        },
+        {
+          "title": "The Paint Is Not Yet Dry",
+          "scene": "dock-office",
+          "who": "crane_livia",
+          "text": "Your name is over a door on Aurelia Prime. The painter wanted to know whether you would like a flourish under it, and you said no, and have been sorry ever since. The keys came this morning in an envelope.\n{who.name} has carried in both chairs and all of her law books. She stands in the middle of the floor and turns right round. Through the window you can see the old houses going by to the Senate. Not one of them has looked in. “Well,” your sister says. “It's ours. What's the first thing we do?”",
+          "choices": [
+            {
+              "id": "open_the_door",
+              "label": "Prop the door open, and put the kettle on.",
+              "mood": "warm",
+              "says": "The first customer comes in to ask the way to somewhere else, and stays for an hour. “You see?” says {who.first} afterwards. “They'll come in if they can smell something.” She has sold them a crate of lamp oil.",
+              "came": "The first thing you did in your own shop was to prop the door open.",
+              "effects": [
+                {
+                  "type": "adjustRelationship",
+                  "from": "who",
+                  "to": "self",
+                  "delta": 8
+                },
+                {
+                  "type": "adjustStress",
+                  "role": "self",
+                  "delta": -4
+                }
+              ]
+            },
+            {
+              "id": "watch_the_houses",
+              "label": "Stand at the window, and learn every face that goes by.",
+              "mood": "calm",
+              "says": "“That one's Aurelian,” says {who.first}, at your shoulder. “He didn't look. That one didn't either.” She has got out a pencil. By noon there is a list of forty. “What shall I write at the top?” she says.",
+              "came": "The first thing you did in your own shop was to write down everyone who did not look in.",
+              "effects": [
+                {
+                  "type": "adjustRelationship",
+                  "from": "who",
+                  "to": "self",
+                  "delta": 6
+                },
+                {
+                  "type": "adjustResource",
+                  "resource": "influence",
+                  "delta": 1
+                }
+              ]
+            },
+            {
+              "id": "the_flourish",
+              "label": "Call the painter back, and have the flourish after all.",
+              "mood": "warm",
+              "says": "{who.first} laughs until she has to sit down on the law books. It costs four credits. It is a very small flourish. For the rest of the day each of you finds some reason to go outside and look up.",
+              "came": "The first thing you bought for your own shop was a flourish under the name.",
+              "effects": [
+                {
+                  "type": "adjustRelationship",
+                  "from": "who",
+                  "to": "self",
+                  "delta": 12
+                },
+                {
+                  "type": "adjustStress",
+                  "role": "self",
+                  "delta": -3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "start": "the_risen_officer",
+      "scenes": [
+        {
+          "title": "Rating Vane",
+          "scene": "dock-office",
+          "who": "vane_dorn",
+          "age": 24,
+          "text": "You are fifteen. You have signed your name where the clerk is pointing, and now you belong to the Navy, or it belongs to you, and nobody has said which. They have given you boots. The boots are not a pair.\nOn the lower deck a big man with a burnt sleeve looks at your feet, and then at you. He does not say anything. He goes along the row of bunks looking at everybody's boots until he finds the other one, and there is some shouting. “Dorn,” he says, giving it to you. “Don't lose it. They charge.”"
+        },
+        {
+          "title": "Hold the Line",
+          "scene": "battle",
+          "who": "calderon_duke",
+          "age": 39,
+          "text": "You are twenty-one, and a junior lieutenant, and there are raiders in the yard at Drydock Nine. From here you can see the lights of the berths going out, deck by deck. There are people behind every one of them.\nThe order from the flag is perfectly clear. Admiral Calderon is going to hold his line. You read it, and you read it again, and then you put it in your pocket. “Take her in,” you say. Your voice comes out quite ordinary. On the scope behind you there is a second light, and then, for a time, you believe that there is a third."
+        },
+        {
+          "title": "That Was His Message",
+          "scene": "shipyard",
+          "who": "vane_dorn",
+          "text": "Drydock Nine smells of coolant and hot metal, and every bolt of it is now your problem. The board gave you the yard to hold. A holding needs a house, so you have founded one, and as you only had the one name, you have used it.\nIt is painted up over the gate, a little crooked. {who.name} has taken it too, and has been seen to stop and look at it. “I sent word to the admiral when we raised it,” he says. “He sent back nothing. That was his message.” Four hundred hands are waiting on the slip to hear what you are going to be like.",
+          "choices": [
+            {
+              "id": "tell_them_the_truth",
+              "label": "“I don't know how to run a yard. You do. Shall we start?”",
+              "mood": "warm",
+              "says": "There is a silence, and then somebody at the back says, “Well, that's a change,” and it goes round the slip like a wind. {who.first} is looking hard at his boots. “They'll follow that,” he says. “They would follow that anywhere.”",
+              "came": "The first thing you told the yard was that you did not know how to run one.",
+              "effects": [
+                {
+                  "type": "adjustRelationship",
+                  "from": "who",
+                  "to": "self",
+                  "delta": 8
+                },
+                {
+                  "type": "adjustLegitimacy",
+                  "role": "self",
+                  "delta": 2
+                }
+              ]
+            },
+            {
+              "id": "send_him_word",
+              "label": "Send the admiral a bill for the paint.",
+              "mood": "proud",
+              "says": "“You never,” says {who.first}. He writes it out himself, in his best hand, two pots and a brush. It is on the wall of every wardroom in the fleet inside a month. The admiral does not pay it.",
+              "came": "The first thing you did as head of a house was to send Admiral Calderon a bill for the paint.",
+              "effects": [
+                {
+                  "type": "adjustRelationship",
+                  "from": "who",
+                  "to": "self",
+                  "delta": 12
+                },
+                {
+                  "type": "adjustResource",
+                  "resource": "influence",
+                  "delta": 1
+                }
+              ]
+            },
+            {
+              "id": "fix_the_sign",
+              "label": "Fetch a ladder, and put the sign straight.",
+              "mood": "warm",
+              "says": "{who.first} holds the ladder. Nobody goes back to work. “Left a bit,” someone calls, and then forty of them are calling it. It is still not straight. You find that they like it better.",
+              "came": "The first thing you did as head of a house was to get up a ladder and mend the sign.",
+              "effects": [
+                {
+                  "type": "adjustRelationship",
+                  "from": "who",
+                  "to": "self",
+                  "delta": 10
+                },
+                {
+                  "type": "adjustStress",
+                  "role": "self",
+                  "delta": -4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "start": "the_academy",
+      "scenes": [
+        {
+          "title": "The Tessaly Lanes",
+          "scene": "dispatch",
+          "text": "You are nine, and you have been allowed to stay up, because your father's ship is due. The steward keeps coming to look at the clock, and going away. Your mother has put on the blue dress.\nWhen the knock comes it is a naval officer with his hat beneath his arm. He speaks to your mother, and he speaks very well. He tells her that Captain Vega was lost with all hands on the Tessaly lanes. Then he catches sight of you on the stairs, and he forgets the rest of it. “I'm sorry,” he says. “Nobody told me that there was a child.”"
+        },
+        {
+          "title": "What the House Had",
+          "scene": "own",
+          "text": "House Vega is one world and one old steward, and you are all of the family that is left. You are sixteen. He has laid out on the table what the house had to spend, in piles, and pushed the largest across to you.\n“That's the Academy,” he says. “Four terms, and your boots. The great houses send their heirs there to be trained. People like us send ours to be seen.” He begins to put the smaller piles back in the box. There are not many. “I'll have the keys for you, the day you pass out,” he says. “Do try to be seen. No. I beg your pardon. Do try to be good.”"
+        },
+        {
+          "title": "The Roll",
+          "scene": "honours",
+          "who": "drake_sela",
+          "text": "The clerk reads the roll by house, the greatest first, and it is a long while before anyone says Vega. By then the hall is restless. “A Prefect's child,” says Lucan Corwin, two years older and not troubling to lower his voice. “I didn't know that they still let them in.” There is laughter, and it goes on for some time.\n{who.name} sat beside you on the ship out, and has the next place in the line. She does not laugh. She is watching to see what you will do. “Vega,” says the clerk again. “Is there a Vega?”",
+          "choices": [
+            {
+              "id": "say_present",
+              "label": "“Present.” And look at nobody but the clerk.",
+              "mood": "calm",
+              "says": "“Vega, present,” says the clerk, and makes a mark. That is all. But {who.first} has moved half a step nearer, so that the line is quite straight again. “Good,” she says, very quietly. “Don't give him anything.”",
+              "came": "On the first day you answered your name, and looked at nobody.",
+              "effects": [
+                {
+                  "type": "adjustRelationship",
+                  "from": "who",
+                  "to": "self",
+                  "delta": 8
+                },
+                {
+                  "type": "adjustLegitimacy",
+                  "role": "self",
+                  "delta": 1
+                }
+              ]
+            },
+            {
+              "id": "two_of_them",
+              "label": "“There used to be more of us. The Navy has the rest.”",
+              "mood": "warm",
+              "says": "The laughter stops as though somebody had shut a door on it. An old instructor at the back has taken his cap off. “Four terms,” says the clerk, after a moment, in quite another voice. {who.first} finds something to look at in the roof.",
+              "came": "On the first day you told the hall where the rest of your family was.",
+              "effects": [
+                {
+                  "type": "adjustRelationship",
+                  "from": "who",
+                  "to": "self",
+                  "delta": 10
+                },
+                {
+                  "type": "adjustResource",
+                  "resource": "influence",
+                  "delta": 1
+                }
+              ]
+            },
+            {
+              "id": "laugh_too",
+              "label": "Laugh as well, louder than Corwin, and step forward.",
+              "mood": "warm",
+              "says": "Nobody is ready for it, Corwin least of all. He stops first. “Oh, I like you,” says {who.first} out of the side of her mouth. “You're going to be such a lot of trouble.”",
+              "came": "On the first day you laughed louder than Lucan Corwin did.",
+              "effects": [
+                {
+                  "type": "adjustRelationship",
+                  "from": "who",
+                  "to": "self",
+                  "delta": 12
+                },
+                {
+                  "type": "adjustStress",
+                  "role": "self",
+                  "delta": -4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "start": "the_institute",
+      "scenes": [
+        {
+          "title": "Lesser Marrow",
+          "scene": "funeral",
+          "text": "Your father had one fief, and everyone who lives in it has come. They stand about in the wet grass in their working boots. You are sixteen, and the mourning band has been sewn on by somebody in a hurry, and it scratches.\nMarius Valmont has sent a wreath. It is much too large. The card that came with it says that he always thought your father a remarkable man, for what he was. Your steward reads it, and tears it up, and then sees that you have been watching. “A knight's family,” he says, “with ideas above it. That's what he means. Your father used to say, what other kind are there?”"
+        },
+        {
+          "title": "The Emperor Knew Him a Little",
+          "scene": "audience",
+          "who": "octavian_aurelian",
+          "text": "They have taken you to the palace, to be looked at. {who.name} is older than he is on the coins. He is eating an orange, and offers you half of it, and waits until you have taken it.\n“I knew your father a little,” he says. “He once told me that I was wrong. I was, as it happens, but it was very brave of him, there were people there.” He wipes his fingers. “I'm sending you to the Institute. It is a year. They'll put you out in the cold and see what you do.” He looks at you a moment longer. “I was in charge of it once. I still like to know.”"
+        },
+        {
+          "title": "A Year of War Between the Standards",
+          "scene": "dispatch",
+          "text": "The clerk writes your name on the rolls of the Institute and blots it. “A year of war between the Standards,” the clerk says, “and then the court.” It is starting to snow. Out in the yard two hundred others are pretending not to be cold.\nYour steward has carried your bag as far as the gate, which is as far as he is allowed. He has served three of your family, and he is not a tall man. He holds on to the handle a little longer than he needs to. “Is there anything you want me to tell them,” he says, “at home?”",
+          "choices": [
+            {
+              "id": "tell_them_ill_win",
+              "label": "“Tell them that I shall win it.”",
+              "mood": "proud",
+              "says": "“I'll tell them,” he says. “They'll have it all over the valley by dark.” He gives you the bag. “I'd have told them that anyway.”",
+              "came": "At the Institute's gate you sent word home that you would win it.",
+              "effects": [
+                {
+                  "type": "adjustResource",
+                  "resource": "influence",
+                  "delta": 1
+                },
+                {
+                  "type": "adjustStress",
+                  "role": "self",
+                  "delta": 2
+                }
+              ]
+            },
+            {
+              "id": "tell_them_the_roof",
+              "label": "“Tell them to mend the mill roof. We talked about it.”",
+              "mood": "warm",
+              "says": "He has to look at the snow for a while. “The mill roof,” he says. “Yes. You're his, all right.” He goes away down the road quite briskly, and only looks back once.",
+              "came": "At the Institute's gate you sent word home to mend the mill roof.",
+              "effects": [
+                {
+                  "type": "adjustLegitimacy",
+                  "role": "self",
+                  "delta": 3
+                }
+              ]
+            },
+            {
+              "id": "ask_him_to_stay",
+              "label": "“Only wait until I'm inside. Then go.”",
+              "mood": "warm",
+              "says": "He waits. When you have crossed the yard, and they have found you a bunk, you go to the window and wipe the glass. He is still there, with snow on his hat. You both put up a hand.",
+              "came": "At the Institute's gate you asked your steward to wait until you were inside.",
+              "effects": [
+                {
+                  "type": "adjustStress",
+                  "role": "self",
+                  "delta": -5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "start": "the_imperial_court",
+      "scenes": [
+        {
+          "title": "The Fleet That Would Not Disband",
+          "scene": "triumph",
+          "text": "The throne you plead before is only twenty years old, and you can remember it arriving. You were seven. Your father had put you up on his shoulders to see the lights, and there were hundreds of them, very high up, and none of them moved.\n“Is it for us?” you asked him. A general had come home from the rim with a fleet, and had been told to send it away, and had not. By the end of the week the Senate had voted him Emperor. It seemed to them the polite thing to do. “No,” your father said. He was holding on to your ankles rather hard. “No, I don't think so.”"
+        },
+        {
+          "title": "A Lawyer's Tongue",
+          "scene": "court",
+          "who": "marius_valmont",
+          "text": "You have been pleading at the Imperial bench for six years, and last year you beat House Valmont. It was about a mill. There were three days of it, and at the end of the third the Emperor, who had seemed to be asleep, opened one eye and asked for your name.\n{who.name} was waiting on the stairs. He is a handsome man, and he spoke so that the whole staircase could enjoy it. “A knight's whelp,” he said, “with a lawyer's tongue.” Everybody laughed. You went home and told your wife, and she did not laugh. She asked you to tell her exactly how he had looked."
+        },
+        {
+          "title": "The Order of Its Mornings",
+          "scene": "own",
+          "who": "elara_thorne",
+          "text": "The usher calls the next case, and it is not yours. You know the order of these mornings by heart: the petitions, and then the taxes, and then the people who have come a long way. {who.name} has come up from Lesser Marrow with the accounts, and is waiting for you by the pillar.\nShe has ink on her cuff. She married you two years ago, for no reason that anyone at court could discover. “I've been watching them,” she says. “They all look at the throne. Nobody ever looks at the door.” She takes your arm. “What do you want out of this place? I have never asked you.”",
+          "choices": [
+            {
+              "id": "to_be_heard",
+              "label": "“To say a true thing in there, once, and have it matter.”",
+              "mood": "warm",
+              "says": "“That's worse than wanting to be rich,” says {who.first}. But she does not let go of your arm the whole way down the stairs, and at the bottom she says, “I'll help. Don't ask me why just yet.”",
+              "came": "You told your wife that you wanted to say one true thing in that hall, and have it matter.",
+              "effects": [
+                {
+                  "type": "adjustRelationship",
+                  "from": "who",
+                  "to": "self",
+                  "delta": 10
+                },
+                {
+                  "type": "adjustLegitimacy",
+                  "role": "self",
+                  "delta": 2
+                }
+              ]
+            },
+            {
+              "id": "valmonts_chair",
+              "label": "“Valmont's chair. I would like him to have to call me by my name.”",
+              "mood": "proud",
+              "says": "{who.first} turns to look at him, across the whole length of the hall, for longer than is quite safe. “So would I,” she says. You have never heard her use that voice.",
+              "came": "You told your wife that you wanted Marius Valmont to have to call you by your name.",
+              "effects": [
+                {
+                  "type": "adjustRelationship",
+                  "from": "who",
+                  "to": "self",
+                  "delta": 8
+                },
+                {
+                  "type": "adjustResource",
+                  "resource": "influence",
+                  "delta": 1
+                }
+              ]
+            },
+            {
+              "id": "to_go_home",
+              "label": "“An orchard, and you in it, and nobody at the gate.”",
+              "mood": "warm",
+              "says": "She does not say anything for a moment. “Nobody at the gate,” she repeats. Then she laughs, and wipes her eyes with the inky cuff, and leaves a mark. “You do say the oddest things to a person.”",
+              "came": "You told your wife that you wanted an orchard, and nobody at the gate.",
+              "effects": [
+                {
+                  "type": "adjustRelationship",
+                  "from": "who",
+                  "to": "self",
+                  "delta": 12
+                },
+                {
+                  "type": "adjustStress",
+                  "role": "self",
+                  "delta": -5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -130,15 +130,17 @@ public static class Questions
         string them = their != null ? $"{their.Name} commands them." : theirs.HouseId == PirateSystem.HouseId ? "They fly no flag at all." : "Nobody can make out whose flag they fly.";
         bool more = theirs.Left > mine.Left, even = theirs.Left == mine.Left;
         string count = even ? "line for line with ours" : more ? $"{Counted.Word(theirs.Left - mine.Left)} more than we have" : $"{Counted.Word(mine.Left - theirs.Left)} fewer than we have";
-        uint h = FaceCast.Hash(b.Id + ":signal");
         if (ours == null)
             return $"Your captains are drawn up at {b.Place}, and {Counted.Mid(Counted.Whose(foe))} ships are in sight: {Counted.Hulls(theirs.Left)}, {(even ? "line for line with yours" : more ? $"{Counted.Word(theirs.Left - mine.Left)} more than yours" : $"{Counted.Word(mine.Left - theirs.Left)} fewer than yours")}. {them} Every bridge in the line is waiting on your word.";
-        string said = (h % 3) switch
-        {
-            0 => $"“Enemy in sight. {Cap(Counted.Hulls(theirs.Left))}, {count}. I can engage at your word, or on my own judgement.”",
-            1 => $"“They have come out to fight. {Cap(Counted.Hulls(theirs.Left))}, {count}. Say how you want it done, and it will be.”",
-            _ => $"“We have them in sight, and they have us. {Cap(Counted.Hulls(theirs.Left))}, {count}. Your orders.”",
-        };
+        string said = Told(w, "signal", b.Id,
+            $"“Enemy in sight. {Cap(Counted.Hulls(theirs.Left))}, {count}. I can engage at your word, or on my own judgement.”",
+            $"“They have come out to fight. {Cap(Counted.Hulls(theirs.Left))}, {count}. Say how you want it done, and it will be.”",
+            $"“We have them in sight, and they have us. {Cap(Counted.Hulls(theirs.Left))}, {count}. Your orders.”",
+            $"“{Cap(Counted.Hulls(theirs.Left))}, {count}. I counted them twice. The crews have been fed, and I have told them the truth.”",
+            $"“They are forming line. {Cap(Counted.Hulls(theirs.Left))}, {count}. I would not leave it long.”",
+            $"“{Cap(Counted.Hulls(theirs.Left))}, {count}. It is very quiet here. Somebody on the lower deck is singing, and I have not stopped them.”",
+            $"“They have seen us, and have not turned away. {Cap(Counted.Hulls(theirs.Left))}, {count}. I take that to be an answer.”",
+            $"“{Cap(Counted.Hulls(theirs.Left))}, {count}. I know their second ship. I served on her. I should like you to tell me what to do.”");
         return $"A runner brings {Counted.Whose(ours.Name)} signal from {b.Place}, where your fleet and {Counted.Mid(Counted.Whose(foe))} are joined. {said} {them}";
     }
 
@@ -348,26 +350,42 @@ public static class Questions
     private static string Voiced(string said, string act, string shorter) => Fits(said + " " + act) ? said + " " + act : Fits(said + " " + shorter) ? said + " " + shorter : act.TrimEnd('.');
     private static bool Fits(string label) => label.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length <= RequestVoice.LabelWords;
 
+    /// <summary>One of the ways of saying a thing that comes back (docs/EVENTS.md, "Lines for what comes back"): the pool is walked by the year,
+    /// so what is asked this year is not asked in the same words again until the whole of it has gone by; two who ask in one year stand a
+    /// place or two apart, and each saga begins at a different place.</summary>
+    internal static string Told(World w, string pool, string who, params string[] lines)
+    {
+        int n = lines.Length, step = n % 3 != 0 ? 3 : n % 2 != 0 ? 2 : 5;
+        long at = (FaceCast.Hash(pool) & 0xffff) + (MomentWords.Salt(w) & 0x7fffffff) + (long)w.Turn * step + FaceCast.Hash(who) % 3;
+        return lines[(int)(at % n)];
+    }
+
     /// <summary>How the head comes to hear of the slight, and what came before it, in a sentence or two: the one slighted, where it is one of
     /// the family, or the capital; and how many times the slighter has done it, or whether the houses are at war.</summary>
     private static string SlightTold(World w, Character me, Character by, Character to, SlightDealt sl)
     {
-        uint h = FaceCast.Hash(by.Id + ">" + to.Id + ":" + sl.Turn + ":slight");
         string first = to.Name.Split(' ')[0];
-        string[] says = to.Id == me.Id
-            ? new[]
-            {
-                "It was all over the Concourse by the next morning.",
-                "Your secretary had it from three people before noon, each telling it a little worse.",
-                "Half the Senate had heard of it before you had.",
-            }
-            : new[]
-            {
-                $"{first} tells you of it at supper, and does not ask what you mean to do about it.",
-                $"{first} says nothing of it. You have it from a steward, who thought you should know.",
-                $"{first} laughs it off at supper, and does not quite manage it.",
-            };
-        string told = says[(int)(h % (uint)says.Length)];
+        string told = to.Id == me.Id
+            ? Told(w, "slight", by.Id + sl.Turn,
+                    $"It was all over the Concourse by the next morning.",
+                    $"Your secretary had it from three people before noon, each telling it a little worse.",
+                    $"Half the Senate had heard of it before you had.",
+                    $"You laughed at the time. It was on the way home that you stopped.",
+                    $"Somebody has already made a song of it. It scans rather well.",
+                    $"Nobody has mentioned it to you, and everybody has been a little too polite.",
+                    $"Your steward brought it up last, after the drains, and looked at the ceiling while saying it.",
+                    $"An old friend wrote to say how sorry they were, which was the first that you knew of it.",
+                    $"It was said quietly, and in a room with very good echoes.",
+                    $"By evening it was being told as a joke, and by the next day it was being told as a fact.")
+            : Told(w, "slight-kin", by.Id + sl.Turn,
+                    $"{first} tells you of it at supper, and does not ask what you mean to do about it.",
+                    $"{first} says nothing of it. You have it from a steward, who thought you should know.",
+                    $"{first} laughs it off at supper, and does not quite manage it.",
+                    $"{first} came home early that night, and went straight up, and the lamp was still lit at two.",
+                    $"{first} has told it four times now, and each time {first} comes out of it a little better. You notice that.",
+                    $"“It is nothing,” says {first}, before you have asked what it is.",
+                    $"{first} wants you to do nothing about it, and has said so twice, and is watching you.",
+                    $"{first} did not mean you to hear. The little ones were playing at it on the stairs.");
         var note = RegardBook.Notes(w, by.Id, to.Id).FirstOrDefault(n => n.Cause == RegardBook.Slight && n.Detail == by.Id);   // kept on the slighter's side, of one of the house
         string more = "";
         if (w.Wars.Any(x => x.Ended == 0 && x.Involves(me.HouseId) && x.Other(me.HouseId) == by.HouseId))
@@ -874,36 +892,40 @@ public static class Questions
     /// what custom asked, and the one asking never spoke): one of a few, by the suit, and warmer the further it has gone.</summary>
     private static string LeaveSaid(World w, Courtship s, Character kin, Character t)
     {
-        string f = First(kin), tf = First(t); uint h = FaceCast.Hash(s.Id + ":leave:" + w.Turn);
+        string f = First(kin), tf = First(t);
         // refused before by the other family, and asked again: said as asked again, in words that move on each year
         if (s.AskedTurn >= 0 && s.AskedTurn < w.Turn)
-            return (h % 3) switch
-            {
-                0 => $"“They said no last time,” {f} says. “Ask them again. People change their minds; I have watched you change yours.”",
-                1 => $"“I know what they said,” {f} says. “I am asking you to ask again.”",
-                _ => $"“One more year,” {f} says. “If they say no again, I will stop asking you.”",
-            };
+            return Told(w, "leave-again", kin.Id,
+                $"“They said no last time,” {f} says. “Ask them again. People change their minds; I have watched you change yours.”",
+                $"“I know what they said,” {f} says. “I am asking you to ask again.”",
+                $"“One more year,” {f} says. “If they say no again, I will stop asking you.”",
+                $"“{tf} wrote to me,” {f} says. “I am not going to tell you what it said. Ask them again.”",
+                $"“You taught me that a no is where you start,” {f} says. “I did not think that I would have to remind you.”");
         // told to wait, and back: a different telling each year, so the second year is not the first again word for word
         if (s.ToldToWait)
-            return (h % 3) switch
-            {
-                0 => $"“I have waited, as you asked,” {f} says. “It is still {tf}.”",
-                1 => $"“A year,” {f} says. “You said a year. It has been a year, and nothing has changed but the date.”",
-                _ => $"“You told me to wait and see whether it would pass,” {f} says. “It has not passed.”",
-            };
+            return Told(w, "leave-waited", kin.Id,
+                $"“I have waited, as you asked,” {f} says. “It is still {tf}.”",
+                $"“A year,” {f} says. “You said a year. It has been a year, and nothing has changed but the date.”",
+                $"“You told me to wait and see whether it would pass,” {f} says. “It has not passed.”",
+                $"“I thought I might forget,” {f} says. “I expect that you thought so too. Well, I did try.”",
+                $"“I have been very good about it,” {f} says. “I have been so good that people have asked me whether I am ill.”");
         return s.Favour >= CourtshipSystem.LoveAt
-            ? (h % 3) switch
-            {
-                0 => $"“I am not asking you to like the match,” {f} says. “Only to let me make it.”",
-                1 => $"“{tf} would have me,” {f} says, “and I would have {Him(t)}. That is the whole of it.”",
-                _ => $"“I have thought about it longer than you would believe,” {f} says. “I have not thought of anything else.”",
-            }
-            : (h % 3) switch
-            {
-                0 => $"“It is a good house, and I like {Him(t)},” {f} says. “I think that will do to begin with.”",
-                1 => $"“I would rather choose than be chosen for,” {f} says. “I have chosen.”",
-                _ => $"“Ask {Counted.Whose(w.House(t.HouseId)?.Name ?? "their house")} terms, at least,” {f} says. “Then say no, if you must.”",
-            };
+            ? Told(w, "leave-love", kin.Id,
+                $"“I am not asking you to like the match,” {f} says. “Only to let me make it.”",
+                $"“{tf} would have me,” {f} says, “and I would have {Him(t)}. That is the whole of it.”",
+                $"“I have thought about it longer than you would believe,” {f} says. “I have not thought of anything else.”",
+                $"“I know all that is wrong with {Him(t)},” {f} says. “I could give you a list. I have it by heart.”",
+                $"“You are going to ask me what the house gets by it,” {f} says. “It gets me, in a good temper, for the rest of my life.”",
+                $"“I am happy,” {f} says, as though owning up to something. “I thought that you ought to be told.”",
+                $"“I would marry {Him(t)} in a shed,” {f} says. “I would only rather that you came.”")
+            : Told(w, "leave-like", kin.Id,
+                $"“It is a good house, and I like {Him(t)},” {f} says. “I think that will do to begin with.”",
+                $"“I would rather choose than be chosen for,” {f} says. “I have chosen.”",
+                $"“Ask {Counted.Whose(w.House(t.HouseId)?.Name ?? "their house")} terms, at least,” {f} says. “Then say no, if you must.”",
+                $"“We talked for an hour, and neither of us looked at the door,” {f} says. “I have been to a great many dinners. I know what that is worth.”",
+                $"“{tf} is kind to people who bring the plates,” {f} says. “I have been watching for that.”",
+                $"“I do not say that it is a great love,” {f} says. “I say that I would not mind who heard us quarrel.”",
+                $"“You will want to know if I am sure,” {f} says. “I am as sure as I have ever been of anything that was not arithmetic.”");
     }
 
     // ---------------- what kin ask of you ----------------
@@ -938,21 +960,36 @@ public static class Questions
             {
                 string service = content.Careers.ById(c.CareerTrack)?.NameIn(w.Era) ?? "service", now = content.Careers.RankName(c.CareerTrack, c.CareerRank, w.Era) ?? "";
                 rises = $" {First(c)} rises to {nextRank}.";
-                uint said = 2166136261; foreach (char ch in c.Id + ":word:" + w.Turn) said = (said ^ ch) * 16777619;
                 // and how long they have stood where they are (dynast R4: "He has been Commander for four years")
                 int years = DynastySystem.YearsInRank(w, c);
                 string stood = now.Length == 0 ? $"{Pronoun.Verb(c, "are", "is")} of no rank in {service}" : $"{Pronoun.Verb(c, "have", "has")} been {Counted.A(now)} in {service} " + (years <= 0 ? "since this year" : $"for {Counted.Years(years)}");
                 // the rank named once: the request already says it ("asks you to speak for his promotion to Lieutenant"), so not again here
                 bool named = AmbitionSystem.RequestSays(w, c).EndsWith(" to " + nextRank, StringComparison.Ordinal);
-                asks = $" {Cap(He(c))} {stood}{(named ? "" : $", and would be {Counted.A(nextRank)}")}. " + (u.Deferred ? 4 : said % 4) switch
-                {
-                    0 => $"“I have done the work,” {First(c)} says. “I would like it to be seen.”",
-                    1 => $"“Others with less to show have risen on a word,” {First(c)} says. “I only ask for the same.”",
-                    2 => $"“It need only be a line in a letter,” {First(c)} says, “so long as it is from you.”",
-                    3 => $"“I would not ask if the work spoke for itself,” {First(c)} says. “Here it does not.”",
+                asks = $" {Cap(He(c))} {stood}{(named ? "" : $", and would be {Counted.A(nextRank)}")}. " + (u.Deferred
                     // asked again after a not yet, said as asked again (the Old Lion playthrough, 2026-12-18: an ask word for word a year apart)
-                    _ => $"“I have had the year you asked me to have,” {First(c)} says. “Here is what I did with it.”",
-                };
+                    ? Told(w, "promote-again", c.Id,
+                        $"“I have had the year you asked me to have,” {First(c)} says. “Here is what I did with it.”",
+                        $"“You said not yet,” {First(c)} says. “I wrote down the date.”",
+                        $"“It is about the same thing,” {First(c)} says. “I expect you had guessed that.”",
+                        $"“I did what you told me, and waited,” {First(c)} says. “I found that I am not very good at it.”",
+                        $"“You wanted to see another year of it,” {First(c)} says. “Well, there it is. I am rather proud of it.”")
+                    : Told(w, "promote", c.Id,
+                        $"“I have done the work,” {First(c)} says. “I would like it to be seen.”",
+                        $"“Others with less to show have risen on a word,” {First(c)} says. “I only ask for the same.”",
+                        $"“It need only be a line in a letter,” {First(c)} says, “so long as it is from you.”",
+                        $"“I would not ask if the work spoke for itself,” {First(c)} says. “Here it does not.”",
+                        $"“I trained the last two they put over me,” {First(c)} says. “I should like not to train a third.”",
+                        $"“They read the name before they read the record,” {First(c)} says. “It is your name too. That is why I have come.”",
+                        $"“I have not asked you for much,” {First(c)} says. “I went back and counted. It was a horse, and I was nine.”",
+                        $"“If you say no, I shall go on as I am,” {First(c)} says. “I only want to have asked.”",
+                        $"“There is one place, and there are five of us,” {First(c)} says. “I know what the other four are doing tonight. They are at dinner with somebody.”",
+                        $"“I wrote this out,” {First(c)} says, and looks at the paper, and puts it away. “I am good at it. That is all it said.”",
+                        $"“You always told us that nothing was owed to us,” {First(c)} says. “I have taken care that this one is.”",
+                        $"“My chief has said that I am ready,” {First(c)} says. “My chief has also said that being ready has nothing to do with it.”",
+                        $"“Do not do it if you think I am not fit for it,” {First(c)} says. “I mean that. But I think I am.”",
+                        $"“I am tired of being told that I am promising,” {First(c)} says.",
+                        $"“They will tell you I am too young,” {First(c)} says. “They told the last one the same, and now they salute.”",
+                        $"“I could wait,” {First(c)} says. “Everybody who ever waited is still there. I can show you their desks.”"));
             }
             // a command asked for, with what it is and who has it, and in their own words (the Old Lion playthrough: "Your daughter and heir
             // asks for the command of The Lion's Fleet.", and nothing else, the flat line the appeal card was rewritten for)
@@ -963,18 +1000,26 @@ public static class Questions
                 string ships = $"{Cap(Counted.Mid(wanted.Name))} is {Counted.Hulls(wanted.Strength)}";
                 string who = adm == null ? $"{ships}, and nobody commands it." : adm.Id == me.Id ? $"{ships}, and you command it yourself." : $"{ships}, and {adm.Name} commands it.";
                 string measure = adm == null || adm.Id == me.Id ? $" {First(c)} has {theirs} in tactics." : $" {First(c)} has {theirs} in tactics to {First(adm)}'s {held}.";
-                uint said = 2166136261; foreach (char ch in c.Id + ":command:" + wanted.Id) said = (said ^ ch) * 16777619;
-                asks = $" {who}{measure} " + (u.Deferred ? 4 : said % 4) switch
-                {
-                    0 => $"“I have read every report it sent home,” {First(c)} says. “I could have written better ones from the bridge.”",
-                    1 => $"“A house's ships are not its ornaments,” {First(c)} says. “Let one of the house sail them.”",
-                    2 => $"“Give me the ships and a year,” {First(c)} says, “and judge me by the year.”",
-                    3 => adm == null ? $"“Ships with nobody to answer for them drift,” {First(c)} says. “I will answer for these.”"
-                        : adm.Id == me.Id ? $"“You have the Senate,” {First(c)} says. “Let me have the ships.”"
-                        : $"“{First(adm)} is a sound officer,” {First(c)} says. “I am a better one, and {He(adm)} knows it.”",
+                asks = $" {who}{measure} " + (u.Deferred
                     // asked again after a not yet (the Old Lion playthrough, 2026-12-18: the same words in years 10 and 11)
-                    _ => $"“You told me to wait,” {First(c)} says. “I have waited, and the ships have not got any better without me.”",
-                };
+                    ? Told(w, "command-again", c.Id,
+                        $"“You told me to wait,” {First(c)} says. “I have waited, and the ships have not got any better without me.”",
+                        $"“I went and stood on the dock,” {First(c)} says. “I do that most weeks now. I thought you should know.”",
+                        $"“You said that I should ask you again,” {First(c)} says. “So this is me, asking you again.”",
+                        $"“I have spent the year on every ship that would have me,” {First(c)} says. “I have scrubbed a good deal of deck. Now may I have it?”")
+                    : Told(w, "command", c.Id,
+                        $"“I have read every report it sent home,” {First(c)} says. “I could have written better ones from the bridge.”",
+                        $"“A house's ships are not its ornaments,” {First(c)} says. “Let one of the house sail them.”",
+                        $"“Give me the ships and a year,” {First(c)} says, “and judge me by the year.”",
+                        adm == null ? $"“Ships with nobody to answer for them drift,” {First(c)} says. “I will answer for these.”"
+                            : adm.Id == me.Id ? $"“You have the Senate,” {First(c)} says. “Let me have the ships.”"
+                            : $"“{First(adm)} is a sound officer,” {First(c)} says. “I am a better one, and {He(adm)} knows it.”",
+                        $"“I know the crews,” {First(c)} says. “I know which of them write home. Ask whoever has it now whether they do.”",
+                        $"“I have been careful all my life,” {First(c)} says. “I should be careful with your ships. I should not be careful with the enemy.”",
+                        $"“If it goes badly, I would be on board,” {First(c)} says. “You could not say that of everyone who has asked you.”",
+                        $"“I used to line them up on your floor,” {First(c)} says. “You trod on the flagship. You never said that you were sorry.”",
+                        $"“I do not want it because it is grand,” {First(c)} says. “It leaks, and the food is dreadful. I want it because I would be good at it.”",
+                        $"“People follow the name for a week,” {First(c)} says. “After that they have to follow somebody. I think that they would follow me.”"));
                 rises = $" {First(c)} commands {Counted.Mid(wanted.Name)}{(adm != null && adm.Id != me.Id ? $", over {adm.Name}" : "")}.";
             }
             // a stake and the seat asked for, in their own words too, as every other ask is (the Old Lion playthrough: the asks that were only a line)
@@ -982,62 +1027,68 @@ public static class Questions
             {
                 // asked again, it is said as asked again, and never in the words of the time before (the Imperial Court playthrough,
                 // 2026-12-17: "I have done the sums three times" in years 15, 16 and 19): each asking moves the words on by one or two
-                uint said = 2166136261; foreach (char ch in c.Id + ":stake") said = (said ^ ch) * 16777619;
                 int asked = u.Refused * 2 + (u.Deferred ? 1 : 0);
                 asks = " " + (u.Deferred ? $"“You said not yet,” {First(c)} says. “It is a year later. Is it yet?”"
-                    : asked == 0 ? ((said + (uint)asked) % 3) switch
-                    {
-                        0 => $"“I have done the sums three times,” {First(c)} says. “They come out the same every time.”",
-                        1 => $"“Every house worth the name was built on something somebody thought foolish,” {First(c)} says.",
-                        _ => $"“Put it in my hands,” {First(c)} says, “and let the books say whether you were right to.”",
-                    }
-                    : ((said + (uint)asked) % 3) switch
-                    {
-                        0 => $"“I have asked before,” {First(c)} says. “I am asking again because the sums have not changed.”",
-                        1 => $"“You said no the last time,” {First(c)} says. “Hear the figures once more, and say it again if you must.”",
-                        _ => $"“I have not stopped thinking about it,” {First(c)} says, “and I do not think you have either.”",
-                    });
+                    : asked == 0 ? Told(w, "stake", c.Id,
+                        $"“I have done the sums three times,” {First(c)} says. “They come out the same every time.”",
+                        $"“Every house worth the name was built on something somebody thought foolish,” {First(c)} says.",
+                        $"“Put it in my hands,” {First(c)} says, “and let the books say whether you were right to.”",
+                        $"“It might not work,” {First(c)} says. “I would sooner you heard that from me, and now.”",
+                        $"“I have found the place, the people, and the haulers,” {First(c)} says. “There is only one thing that I have not got.”",
+                        $"“You could give it me, or you could leave it to me,” {First(c)} says. “I should so much rather have it while you are here to see.”",
+                        $"“I do not want an allowance,” {First(c)} says. “I want to be able to stop having one.”",
+                        $"“Somebody is going to do this,” {First(c)} says, “and in ten years you will be buying it from them.”")
+                    : Told(w, "stake-again", c.Id,
+                        $"“I have asked before,” {First(c)} says. “I am asking again because the sums have not changed.”",
+                        $"“You said no the last time,” {First(c)} says. “Hear the figures once more, and say it again if you must.”",
+                        $"“I have not stopped thinking about it,” {First(c)} says, “and I do not think you have either.”",
+                        $"“I took out the part you did not like,” {First(c)} says. “It is better without it. I was cross for a month.”",
+                        $"“You asked me what would happen if it failed,” {First(c)} says. “I went away and found out. I can tell you now.”"));
             }
             if (heir)
             {
-                uint said = 2166136261; foreach (char ch in c.Id + ":heir:" + w.Turn) said = (said ^ ch) * 16777619;
-                asks = " " + (said % 3) switch
-                {
-                    0 => $"“I am not asking you to love me best,” {First(c)} says. “I am asking you to choose well.”",
-                    1 => $"“The law counts years,” {First(c)} says. “I should like the house to count something else.”",
-                    _ => $"“Write it down,” {First(c)} says. “Then let them say what they like.”",
-                };
+                asks = " " + Told(w, "heir", c.Id,
+                    $"“I am not asking you to love me best,” {First(c)} says. “I am asking you to choose well.”",
+                    $"“The law counts years,” {First(c)} says. “I should like the house to count something else.”",
+                    $"“Write it down,” {First(c)} says. “Then let them say what they like.”",
+                    $"“I would look after them all,” {First(c)} says. “Even the ones who will hate you for it. I would look after those first.”",
+                    $"“I do not want you to die,” {First(c)} says. “I know how it sounds. I want to stop wondering what happens the day after.”",
+                    $"“You have been teaching me to do this since I was seven,” {First(c)} says. “I do not think that you noticed.”",
+                    $"“If it is not to be me, then tell me so,” {First(c)} says, “and tell me yourself, and tell me this year.”");
             }
             // leave to court the one they love, asked in their own words (docs/ALIVE_PLAN.md, item 1, "Wants that are asked, not filed")
             if (u.Request == AmbitionSystem.Love && w.Char(u.RequestArg) is { } beloved)
             {
                 stakes.Add(new StakeItem("suit", "marriage", 1, "Courts", $"{First(c)} courts {beloved.Name}, with your leave", true, PersonId: beloved.Id));
-                uint said = 2166136261; foreach (char ch in c.Id + ":love:" + beloved.Id) said = (said ^ ch) * 16777619;
                 var bh = w.House(beloved.HouseId);
-                asks = $" {First(beloved)} is {beloved.Age}{(bh != null ? $", and the head of {bh.Name} thinks {(Opinion.HouseOfYou(w, bh) is var hy && hy == 0 ? "neither well nor ill" : Counted.Figure(hy))} of you" : "")}. " + (said % 4) switch
-                {
-                    0 => $"“I know what a match is for,” {First(c)} says. “I am asking for this one anyway.”",
-                    1 => $"“You need not find me anyone,” {First(c)} says. “I have found {Him(beloved)}.”",
-                    2 => $"“It would cost the house nothing,” {First(c)} says, “and it would be everything to me.”",
-                    _ => $"“I will not ask you for anything else,” {First(c)} says, and plainly means it.",
-                };
+                asks = $" {First(beloved)} is {beloved.Age}{(bh != null ? $", and the head of {bh.Name} thinks {(Opinion.HouseOfYou(w, bh) is var hy && hy == 0 ? "neither well nor ill" : Counted.Figure(hy))} of you" : "")}. " + Told(w, "love", c.Id,
+                    $"“I know what a match is for,” {First(c)} says. “I am asking for this one anyway.”",
+                    $"“You need not find me anyone,” {First(c)} says. “I have found {Him(beloved)}.”",
+                    $"“It would cost the house nothing,” {First(c)} says, “and it would be everything to me.”",
+                    $"“I will not ask you for anything else,” {First(c)} says, and plainly means it.",
+                    $"“I had a list of reasons,” {First(c)} says. “They are quite good reasons. They are not why.”",
+                    $"“{First(beloved)} laughs at me,” {First(c)} says. “Nobody in this house ever has. You all look concerned.”",
+                    $"“I have tried being sensible about it,” {First(c)} says. “I tried for the whole of the spring.”",
+                    $"“{First(beloved)} does not know that I am asking you,” {First(c)} says. “So if it is to be no, I should like it to be no in here.”");
                 rises = $" {First(c)} begins to pay court to {beloved.Name}, and the match, if it comes, is a match for love.";
             }
             if (u.Request == AmbitionSystem.Season && w.MarriageOf(c.Id) is { } sm)
             {
                 stakes.Add(PoolCost(w, me, Pool.Influence, AmbitionSystem.SeasonInfluence));
                 stakes.Add(new StakeItem("warmth", "marriage", AmbitionSystem.SeasonWarmth, "+" + Math.Min(AmbitionSystem.SeasonWarmth, 100 - sm.Warmth), "The warmth of your marriage", true, sm.Warmth.ToString(CultureInfo.InvariantCulture), Math.Min(100, sm.Warmth + AmbitionSystem.SeasonWarmth).ToString(CultureInfo.InvariantCulture)));
-                uint said = 2166136261; foreach (char ch in c.Id + ":season:" + w.Turn) said = (said ^ ch) * 16777619;
-                asks = " " + (said % 3) switch
-                {
+                asks = " " + Told(w, "season", c.Id,
                     // the Senate is blamed only if it had the head (the Fallen House playthrough, 2026-12-17: said in year 3, and in year
                     // 5 the clerk found the house's line blank for three years)
-                    0 => w.WorldCounters.TryGetValue(LadderSystem.SeatUsedKey(me.HouseId), out int sat) && sat >= w.Turn - 1 || LadderSystem.Seat(w, me.Id) != null || w.Offices.Any(o => o.CharacterId == me.Id)
+                    w.WorldCounters.TryGetValue(LadderSystem.SeatUsedKey(me.HouseId), out int sat) && sat >= w.Turn - 1 || LadderSystem.Seat(w, me.Id) != null || w.Offices.Any(o => o.CharacterId == me.Id)
                         ? $"“The Senate had you all last year,” {First(c)} says. “I would like a season of my own.”"
                         : $"“The house has had you every day of the year,” {First(c)} says. “I would like a season of my own.”",
-                    1 => $"“We were matched by our houses,” {First(c)} says. “I would like us to be married by something else.”",
-                    _ => $"“Stay home a while,” {First(c)} says. “The Reach will keep.”",
-                };
+                    $"“We were matched by our houses,” {First(c)} says. “I would like us to be married by something else.”",
+                    $"“Stay home a while,” {First(c)} says. “The Reach will keep.”",
+                    $"“I have begun to tell the steward my jokes,” {First(c)} says. “The steward is very kind about it. Come away with me.”",
+                    $"“There is a house by some water,” {First(c)} says. “I have written to them already. I said that there would be two of us.”",
+                    $"“I had to look at your picture to remember which side you part your hair,” {First(c)} says. “It was not a good moment.”",
+                    $"“You need not say anything interesting,” {First(c)} says. “I only want to have breakfast with somebody who stays until the end of it.”",
+                    $"“We used to be friends,” {First(c)} says. “Do you remember? I would like to see whether we still are.”");
                 rises = sm.Warmth + AmbitionSystem.SeasonWarmth >= AmbitionSystem.LoveWarmth ? $" Warm enough, and {First(c)} comes to count it a match for love." : "";
             }
             // each answer said to the one who asks, in the head's voice, then the act (the owner's playtest of 2026-12-17: five bare verbs)

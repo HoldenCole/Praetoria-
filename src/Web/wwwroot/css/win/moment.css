@@ -142,3 +142,33 @@
 .alert-stop .as-ic.danger { box-shadow: 0 0 0 1px #000000, 0 0 0 2px rgba(224, 85, 63,.7); }
 /* the alerts set to quiet, on the Chronicle's This year */
 .cr-quiet .ui-row .ui-row-sub { color: var(--ink-dim); }
+
+/* How you came here (PrologueStage.razor; docs/EVENTS.md): a start's opening scenes. The painting fills the screen and moves very slowly; the
+   words stand low on the left over its shaded side, and whoever is in the scene stands beside them. */
+.overlay.pro-veil { z-index: 60; display: block; overflow: hidden auto; padding: 0; background: #12040a; }
+.pro-art { position: fixed; inset: -3%; background: center / cover no-repeat; animation: pro-in 1.1s ease-out both, pro-drift 40s linear both; }
+.pro-art::after { content: ""; position: absolute; inset: 0; background:
+  linear-gradient(90deg, rgba(18, 4, 10,.9), rgba(18, 4, 10,.66) 38%, rgba(18, 4, 10,.12) 72%, rgba(18, 4, 10,.3)),
+  linear-gradient(0deg, rgba(18, 4, 10,.82), rgba(18, 4, 10,0) 55%); }
+@keyframes pro-in { from { opacity: 0; } }
+@keyframes pro-drift { from { transform: scale(1); } to { transform: scale(1.06) translateX(-.8%); } }
+.pro-skip { position: fixed; top: 1.4rem; right: 1.8rem; z-index: 2; padding: .5333rem .8rem; border: 0; background: none; color: #ddd6c8; font: 500 .9333rem/1 var(--f-ui); cursor: pointer; text-shadow: 0 1px 4px #000000; }
+.pro-skip:hover, .pro-skip:focus-visible { color: #ffffff; text-decoration: underline; text-underline-offset: .3em; }
+.pro-stage { position: relative; box-sizing: border-box; min-height: 100%; width: min(84rem, 100%); padding: clamp(1.6rem, 7vh, 5rem) clamp(1.6rem, 6vw, 6rem);
+  display: grid; grid-template-columns: minmax(0, 41rem) auto; column-gap: clamp(1.6rem, 5vw, 5rem); align-items: end; align-content: end; }
+.pro-words { animation: pro-up .5s .15s ease-out both; }
+@keyframes pro-up { from { opacity: 0; transform: translateY(.6rem); } }
+.pro-title { margin: 0 0 1.0667rem; font: 600 clamp(2.1333rem, 4.6vh, 3.2rem)/1.06 var(--f-display); color: #fff0da; text-wrap: balance; text-shadow: 0 2px 14px #000000; }
+.pro-p { margin: 0 0 .9333rem; font: 400 clamp(1.2rem, 2.35vh, 1.4667rem)/1.5 var(--f-prose); color: #f1e8cf; text-wrap: pretty; text-shadow: 0 1px 4px #000000; }
+.pro-chose { margin: 0 0 .9333rem; font: italic 400 clamp(1.1333rem, 2.2vh, 1.3333rem)/1.45 var(--f-prose); color: #8acdb8; text-shadow: 0 1px 4px #000000; }
+.pro-foot { display: flex; align-items: center; gap: 1.6rem; margin-top: 1.4667rem; }
+.pro-at { display: inline-flex; gap: .5333rem; } .pro-at i { width: 1.6rem; height: 3px; background: rgba(241, 232, 207,.28); } .pro-at i.on { background: #8acdb8; }
+.pro-choices { display: grid; gap: .5333rem; margin-top: 1.3333rem; }
+.pro-choice { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .9333rem; align-items: baseline; padding: .8rem 1.0667rem; border: 1px solid rgba(138, 205, 184,.34); background: rgba(23, 7, 14,.72);
+  color: #fff0da; font: 400 1.2667rem/1.35 var(--f-prose); text-align: left; cursor: pointer; transition: background .12s, border-color .12s; }
+.pro-choice:hover, .pro-choice:focus-visible { background: rgba(58, 26, 40,.92); border-color: #8acdb8; outline: 0; }
+.pro-choice kbd { font: 600 .8667rem/1 var(--f-ui); color: #8acdb8; background: none; border: 0; padding: 0; }
+.pro-who { margin: 0; display: flex; flex-direction: column; align-items: center; animation: pro-up .6s .3s ease-out both; }
+.pro-who figcaption { margin-top: .6667rem; text-align: center; text-shadow: 0 1px 4px #000000; } .pro-who b { display: block; font: 600 1.2rem/1.2 var(--f-display); color: #fff0da; } .pro-who figcaption span { font: 500 .9333rem/1.4 var(--f-ui); color: #ddd6c8; }
+:where(.ui-w1100) .pro-stage { column-gap: 1.6rem; }
+@media (prefers-reduced-motion: reduce) { .pro-art, .pro-words, .pro-who { animation: none; } }

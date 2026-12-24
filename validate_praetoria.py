@@ -551,12 +551,39 @@ def validate_tutorial(ev,sc):
     if not su.get("title") or not su.get("say") or not su.get("aims"): errors.append(f"[{where}] the closing card needs a title, words and aims")
     for a in [su.get("say","")]+[l.get("say","") for y in su.get("story",[]) for l in y.get("lines",[])]+su.get("aims",[])+[su.get("sign","")]: words("summary",a)
 
+def validate_prologue():
+    """How you came here (content/prologue.json): every start is a scenario, every face is in it or on the map, every painting is there, only the
+    last scene asks, and every effect is one the game knows."""
+    if BUNDLE: return
+    root=os.path.dirname(os.path.abspath(__file__)); p=os.path.join(root,"content","prologue.json")
+    if not os.path.exists(p): return
+    galaxy=open(os.path.join(root,"content","galaxy","the_reach_houses.json"),encoding="utf-8").read(); seen=set()
+    for o in json.load(open(p,encoding="utf-8"))["openings"]:
+        sid=o["start"]; f=os.path.join(root,"content","scenarios",sid+".json")
+        if not os.path.exists(f): errors.append(f"[prologue] no scenario '{sid}'"); continue
+        people=open(f,encoding="utf-8").read()+galaxy
+        for n,s in enumerate(o["scenes"]):
+            at=f"prologue {sid} {n+1}"; last=n==len(o["scenes"])-1
+            if not os.path.exists(os.path.join(root,"src","Web","wwwroot","img","scenes",s["scene"]+".webp")): errors.append(f"[{at}] no painting '{s['scene']}'")
+            if s.get("who") and f'"id": "{s["who"]}"' not in people: errors.append(f"[{at}] nobody is '{s['who']}'")
+            words=len(s["text"].split())
+            if not 60<=words<=125: errors.append(f"[{at}] {words} words: 60 to 125")
+            roles={"self","who"} if s.get("who") else {"self"}; check_tokens(json.dumps(s),roles,at)
+            if bool(s.get("choices"))!=last: errors.append(f"[{at}] the last scene asks, and only the last")
+            for c in s.get("choices",[]):
+                if c["id"] in seen: errors.append(f"[{at}] answer '{c['id']}' is used twice")
+                seen.add(c["id"])
+                if c["mood"] not in ("calm","warm","proud","stern"): errors.append(f"[{at}] unknown mood '{c['mood']}'")
+                for ef in c["effects"]:
+                    if ef["type"] not in EFF: errors.append(f"[{at}] unknown effect '{ef['type']}'")
+
 def main():
     ev,tx,sp,bd,sc=load_corpus()
     validate_no_em_dash()
     validate_start_ages(sc)
     validate_events(ev,tx)
     validate_tutorial(ev,sc)
+    validate_prologue()
     if not BUNDLE: validate_creation()
     specs,builds=validate_holdings(sp,bd)
     nbiz=validate_businesses(set(specs)|EXIST_SPECS) if not BUNDLE else 0

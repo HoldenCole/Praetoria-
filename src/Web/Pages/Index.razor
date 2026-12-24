@@ -313,6 +313,8 @@ else
         }
     </div>
 }
+@* a start's opening scenes stand over everything, before its first year (docs/EVENTS.md, "How you came here") *@
+@if (_prologue is { Count: > 0 } opening && G.World != null) { <PrologueStage @ref="_opening" Scenes="opening" OnDone="PrologueDone" /> }
 <ConfirmBox />
 
 @code {
@@ -419,7 +421,19 @@ else
     }
     /* Enter is not heard for half a second after a box in front closes (docs/QOL_PLAYTEST.md, item 24) */
     private bool _frontWas; private long _frontShut = long.MinValue;
-    private bool InFront() => G.World == null ? false : _openReport != null || _battle != null || _succession != null || _primer || _saves || _settings || _yard != null || _box != null || _stops.Count > 0 || _menu || _brief || G.ProfileId != null || _passingOut || _cards.Count > 0 || G.Asking != null || G.Told != null;
+    private IReadOnlyList<Praetoria.Core.Data.PrologueScene>? _prologue; private PrologueStage? _opening;
+    /// <summary>A new saga opens on its start's scenes, once: not the tutorial, whose steward begins at once, and not a script at the browser
+    /// (navigator.webdriver), which would find them over the desk it came to check, unless it asks for them (praetoria.prologue = "on").</summary>
+    private async Task CheckPrologue()
+    {
+        if (!G.Opening || G.World is not { } w || G.Content == null) return;
+        G.Opening = false; if (G.InTutorial) return;   // asked once for a saga just begun: not on a load, and not when an act is taken back
+        var due = PrologueCommand.Due(w, G.Content); if (due.Count == 0) return;
+        try { if (await JS.InvokeAsync<bool>("praetoriaShell.scripted")) return; } catch { }
+        _prologue = due; StateHasChanged();
+    }
+    private async Task PrologueDone() { _prologue = null; await CheckPrimer(); StateHasChanged(); }
+    private bool InFront() => G.World == null ? false : _prologue != null || _openReport != null || _battle != null || _succession != null || _primer || _saves || _settings || _yard != null || _box != null || _stops.Count > 0 || _menu || _brief || G.ProfileId != null || _passingOut || _cards.Count > 0 || G.Asking != null || G.Told != null;
     private void NoteFront() { bool f = InFront(); if (_frontWas && !f) _frontShut = Environment.TickCount64; _frontWas = f; }
     /* The sound of what comes to the front and what goes (docs/WEB_CLIENT.md, "Sound and music"): read after each render from what stands,
        so that every way a window, a box or a report opens is heard alike, and one cue a render, the gravest of what changed. A press on a
@@ -489,7 +503,7 @@ else
     {
         if (_mini.Id != null && _mini.Id != _miniId) { _miniId = _mini.Id; try { await JS.InvokeVoidAsync("praetoriaShell.watch", _self, _mini); } catch { } }
         if (_perfRender != 0) { Console.WriteLine($"PERF render after the turn: {System.Diagnostics.Stopwatch.GetElapsedTime(_perfRender).TotalMilliseconds:F0} ms"); _perfRender = 0; }
-        if (G.Turn != null) await CheckPrimer();
+        if (G.Turn != null) { await CheckPrologue(); if (_prologue == null) await CheckPrimer(); }
         await FirstYearsCheck();
         NoteFront(); Hear();
         if (_findFocus) { _findFocus = false; try { await _findBox.FocusAsync(); } catch { } }
@@ -512,6 +526,7 @@ else
         // a box over everything (ConfirmBox.razor) holds the keys, so none reaches the desk behind it and ends the year there: the question
         // takes Escape for its "no" (its "yes" wants a click, as it cannot be taken back), and what came of an answer takes Enter or Escape
         if (G.Asking != null) { if (key == "Escape") G.Answer(false); return; }
+        if (_prologue != null) { if (_opening != null) await _opening.Press(key); StateHasChanged(); return; }
         if (G.Told != null) { if (key is "Enter" or "Escape") G.Dismiss(); return; }
         // so do the cards that stand in front of a year: the passing-out card takes Enter or Escape for "To the desk", and the saga's
         // turning takes them for "Play on" (the end of the line has no year after it, so no key acts behind it)
@@ -659,6 +674,13 @@ else
     private void OpenReport(BriefingCard card) => _openReport = card;
     /// <summary>An answer is given: the report stays open in its window, which now says what came of it (docs/WEB_CLIENT.md, "What came of an answer").</summary>
     private void Choose((BriefingCard card, string choiceId) pick)
+    {
+        // an answer that ends a war is asked about first, with what it gives up (PeaceAsk)
+        if (pick.card.Item.Question == null && G.World is { } w && Praetoria.Core.Presentation.PeaceAsk.For(w, pick.card.Item.Fired, pick.choiceId) is { } ask)
+            G.Ask(ask.Title, ask.Text, ask.Yes, () => Answer(pick), "Not yet");
+        else Answer(pick);
+    }
+    private void Answer((BriefingCard card, string choiceId) pick)
     {
         if (G.Resolve(pick.card.Item, pick.choiceId, pick.card.Title, pick.card.Choices.FirstOrDefault(c => c.Id == pick.choiceId)?.Label ?? "")) Sfx.Play(Soundscape.Answer);
     }

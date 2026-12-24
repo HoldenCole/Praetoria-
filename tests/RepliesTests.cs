@@ -78,4 +78,18 @@ public class RepliesTests
         }
         Assert.Fail("nobody answered in twelve years");
     }
+
+    [Fact]
+    public void APeaceIsAskedAbout_WithTheSiegeItWouldLift()
+    {
+        var w = New(); var me = w.Protagonist!; var foe = w.Characters.Values.First(c => c.Alive && c.HouseId != me.HouseId && w.House(c.HouseId) is { } h && Economy.HeadOf(w, h)?.Id == c.Id && w.HoldingsOf(h.Id).Any());
+        var def = Content.Event("the_envoy_of_peace")!; var fired = new FiredEvent(def, new Binding(me.Id).With("envoy", foe.Id));
+        Assert.Null(PeaceAsk.For(w, fired, "accept_peace"));   // no war, nothing to ask
+        w.Wars.Add(new War { HouseA = me.HouseId, HouseB = foe.HouseId, ScoreA = 5, ScoreB = 2 });
+        var world = w.HoldingsOf(foe.HouseId).First();
+        w.Sieges[world.Id] = new Siege { HoldingId = world.Id, BesiegerId = me.HouseId, Turns = 1, Required = 2 };
+        var ask = PeaceAsk.For(w, fired, "accept_peace")!.Value;
+        Assert.Contains("5 to 2", ask.Text); Assert.Contains(world.Name, ask.Text); Assert.Contains("1 more year", ask.Text);
+        Assert.Null(PeaceAsk.For(w, fired, "refuse_terms"));
+    }
 }

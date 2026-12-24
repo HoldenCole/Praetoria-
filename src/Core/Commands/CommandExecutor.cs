@@ -21,7 +21,7 @@ public sealed class CommandExecutor
     public bool TryExecute(ICommand command, CommandContext ctx)
     {
         // the Academy is apart from the world (docs/ACADEMY.md): a cadet answers the Academy's events and does the Academy's business, nothing else
-        if (ctx.World.InAcademy && command is not (IAcademyCommand or ResolveChoiceCommand)) return false;
+        if (ctx.World.InAcademy && command is not (IAcademyCommand or ResolveChoiceCommand or PrologueCommand)) return false;
         if (!command.CanExecute(ctx)) return false;
         command.Execute(ctx);
         Systems.LadderSystem.TookCommand(ctx.World);   // an officer given a fleet is no longer ashore: the year's posting is struck (round 4)

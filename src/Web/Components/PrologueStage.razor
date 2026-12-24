@@ -1,0 +1,68 @@
+@inject GameClient G
+@* How you came here (docs/EVENTS.md): a start's opening scenes, before its first year. The painting fills the screen and drifts slowly; the
+   title and the words stand low on the left, the face of whoever is in the scene beside them; one way on, and on the last scene the answers,
+   each with its digit. The one spoken to answers back, their face set by what you said, and then the year begins. "Skip" leaves at once, and
+   leaving unanswered does nothing. Keys come from Index.Key: Enter goes on, 1 to 3 answer, Escape skips. The scripts know it by
+   .pro-stage[data-prologue], its plates by [data-pro-next], [data-pro-choice] and [data-pro-skip]. *@
+@{
+    var w = G.World!; var s = Scenes[_at]; var ec = PrologueCommand.Context(w, G.Content!, s, new Praetoria.Core.Rng.SplitMix64Rng(1));
+    string Say(string t) => Praetoria.Core.Events.TextRenderer.Substitute(t, ec);
+    var who = s.Who.Length > 0 ? w.Char(s.Who) : null; var wh = who != null ? w.House(who.HouseId) : null; var me = w.Protagonist;
+    string tie = who != null && me != null ? Ties.Closest(w, me, who) : "";
+}
+<div class="overlay pro-veil" data-prologue="@w.Start" data-prologue-at="@(_at + 1)">
+    <div class="pro-art" @key="_at" style="background-image:url('img/scenes/@(s.Scene).webp')" aria-hidden="true"></div>
+    <button class="pro-skip" data-pro-skip="1" title="Go straight to the first year&#10;key: [Esc]" @onclick="OnDone">Skip</button>
+    <section class="pro-stage @(who != null ? "faced" : "")" role="dialog" aria-modal="true" aria-label="@s.Title">
+        <div class="pro-words" @key='_at + (_said != null ? "r" : "")'>
+            <h2 class="pro-title">@s.Title</h2>
+            @if (_said is { } c)
+            {
+                <p class="pro-chose">@Say(c.Label)</p>
+                <p class="pro-p">@Say(c.Says)</p>
+                <div class="pro-foot"><button class="btn primary ui-btn pro-next" data-pro-next="begin" @onclick="OnDone">Begin the first year</button></div>
+            }
+            else
+            {
+                @foreach (var para in Say(s.Text).Split('\n', StringSplitOptions.RemoveEmptyEntries)) { <p class="pro-p">@para</p> }
+                @if (s.Choices.Count > 0)
+                {
+                    <div class="pro-choices">
+                        @for (int i = 0; i < s.Choices.Count; i++) { var ch = s.Choices[i]; int n = i; <button class="pro-choice" data-pro-choice="@ch.Id" @onclick="() => Choose(n)"><kbd>@(n + 1)</kbd><span>@Say(ch.Label)</span></button> }
+                    </div>
+                }
+                else
+                {
+                    <div class="pro-foot"><button class="btn primary ui-btn pro-next" data-pro-next="on" @onclick="Next">Go on</button><span class="pro-at" aria-label="@($"{_at + 1} of {Scenes.Count}")">@for (int i = 0; i < Scenes.Count; i++) { <i class="@(i <= _at ? "on" : "")"></i> }</span></div>
+                }
+            }
+        </div>
+        @if (who != null)
+        {
+            <figure class="pro-who" @key='who.Id + (_said != null ? "r" : "")'>
+                <Portrait Id="@who.Id" Name="@who.Name" Sex="@who.Sex" Age="@(s.Age > 0 ? s.Age : who.Age)" Accent="@(wh?.AccentColor ?? "#888888")" Mood="@(_said?.Mood ?? "")" Opens="false" Size="230" Height="286" />
+                <figcaption><b>@who.Name</b>@if (s.Age > 0) { <span>@("At " + Counted.Word(s.Age))</span> } else if (tie.Length > 0) { <span>@(char.ToUpperInvariant(tie[0]) + tie[1..])</span> } else if (wh != null) { <span>@wh.Name</span> }</figcaption>
+            </figure>
+        }
+    </section>
+</div>
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<Praetoria.Core.Data.PrologueScene> Scenes { get; set; } = default!;
+    [Parameter] public EventCallback OnDone { get; set; }
+    private int _at; private Praetoria.Core.Data.PrologueChoice? _said;
+    private void Next() { if (_at < Scenes.Count - 1) _at++; }
+    private void Choose(int i)
+    {
+        var s = Scenes[_at]; if (_said != null || i < 0 || i >= s.Choices.Count) return;
+        var c = s.Choices[i];
+        if (G.Execute(new PrologueCommand(G.World!.ProtagonistId, G.Content!, c.Id))) _said = c;
+    }
+    /// <summary>A key from the page (Index.Key).</summary>
+    public async Task Press(string key)
+    {
+        if (key == "Escape") await OnDone.InvokeAsync();
+        else if (key == "Enter") { if (_said != null) await OnDone.InvokeAsync(); else if (Scenes[_at].Choices.Count == 0) Next(); }
+        else if (key.Length == 1 && key[0] is >= '1' and <= '9') Choose(key[0] - '1');
+        StateHasChanged();
+    }
+}

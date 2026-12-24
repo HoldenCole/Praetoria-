@@ -208,6 +208,7 @@ public class R2LedgerJTests
         Assert.StartsWith("The J-07 refinery stalls: ", stall.Says);
         var warn = YearEndCheck.Warning(w, Content.Holdings, house, w.Protagonist!, ahead);
         Assert.NotNull(warn); Assert.Equal("The J-07 refinery will stall", warn!.Value.Title); Assert.Contains("materials short", warn.Value.Body);
+        Assert.Equal(10 * Money.PerUnit, stall.Unpaid);   // its share of the year is not taken from where the treasury will stand
 
         tc.EndTurn(); tc.BeginTurn();
         Assert.True(p.Stalled);

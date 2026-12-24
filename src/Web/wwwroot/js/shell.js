@@ -205,6 +205,8 @@
   window.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') askFrom(document.activeElement); }, true);
 
   window.praetoriaShell = {
+    // a script drives the browser and has not asked for the opening scenes (docs/WEB_CLIENT.md, "Scripts at the browser")
+    scripted: () => { try { return navigator.webdriver === true && localStorage.getItem('praetoria.prologue') !== 'on'; } catch { return false; } },
     /** Begin watching: the page's .NET side (for the mode and the width) and the console's minimap canvas. */
     watch(dotnet, canvas) { ref = dotnet; mini = canvas; mode = ''; narrow = null; last = ''; if (!timer) timer = setInterval(tick, 350); tick(); },
     covered, layout,
