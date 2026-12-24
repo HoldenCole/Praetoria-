@@ -4,6 +4,12 @@ The owner, 2026-12-24: "Look at the first citizen conquest mode and see what we 
 Read from First Citizen's `docs/CONQUEST.md`, `src/engine/conquest` and `src/data/conquest`, and from its built game: the menu, one
 war's map, its levy page, the maker of wars, war after war, and one great battle's opening. No war was played to its end.
 
+The owner, the same day, on this plan: "I like how battle from two the old one did it with the map and wars. Ground and space. We can do that kind of.
+That was the original inspiration." Read as Star Wars Battlefront II (2005) and its Galactic Conquest: a turn-based map of planets, one fleet moved
+a turn, a battle in space when fleets meet and a battle on the ground for the planet, credits spent between battles on bonuses for the next one.
+(Web pages on it gave only the outline; how it plays beyond that is from memory.) So the shape of the war comes from there, and the turn, the enemy
+and war after war from First Citizen.
+
 ## What First Citizen has
 
 Conquest stands on the title page beside the life. It has its own rules and its own save, and a life never reads it.
@@ -31,21 +37,40 @@ round is run on it.
 
 ## What ours would be
 
-**Conquest** on the title page: a war for a stretch of the Reach, fought by fleets, 45 to 60 minutes, with no reports and no Senate business.
+**Conquest** on the title page: a war for a stretch of the Reach, 45 to 60 minutes, with no reports and no Senate business. **Every world is won twice:
+first the sky, then the ground.**
 
 ### The map
-Twelve to sixteen systems joined by lanes. **Gates** are what First Citizen's map has no match for: a gate is the only way between two halves of a
+Ten to twelve systems joined by lanes, fewer than First Citizen's, because a world may take two battles. **Gates** are what First Citizen's map has no match for: a gate is the only way between two halves of a
 map, and whoever holds it chooses where the war is fought. Three kinds of place: an open world, which falls to whoever arrives; a fortress, which
 must be stormed or starved; a seat, whose fall can end the war.
 
 ### The turn
 A season a turn, sixteen to twenty-four turns.
-1. **Move** each fleet one lane. A lane into a fight shows the odds.
-2. **Fight** what is met, in the battle window the game has, or leave it to the admiral.
-3. **Spend** one coin, **supply**, on one page: hulls, repairs, a captain, works at a world, one stratagem.
-4. **End the turn**, and watch the other side move by the same rules.
+1. **Move one fleet**, one lane. One move a turn makes it a choice, and keeps a turn short. A lane into a fight shows the odds.
+2. **The sky.** An enemy fleet there is fought in the battle window the game has, or left to the admiral.
+3. **The ground.** With the sky won, land the companies the fleet carries. An open world with nobody on it falls at once.
+4. **Spend** one coin, **supply**, on one page: hulls, companies, a captain, works at a world, and one **advantage** for the next battle.
+5. **End the turn**, and watch the other side move by the same rules.
+
+A fleet carries both hulls and companies, up to a cap for the two together. More companies means fewer guns in the sky: that is the main choice of the
+levy page. Each world held pays supply, and some give more: a yard, a barracks, a fuel depot.
 
 A fleet cut off from its seat by an enemy at a gate gets no supply and wears away. That one rule makes the gates matter.
+
+### The ground
+New to the game: a siege in a saga today is one roll. It is commanded from above, by orders, like the battle in space. It is not a shooter.
+
+- **Five posts** on a picture of the world: the landing field, two in the middle, two beside the citadel. Lines join them, so an attack goes by way
+  of the posts held.
+- **A round:** each side gives its companies orders unseen, then both are played out on the picture. Three kinds of company: **line** holds,
+  **assault** takes, **guns** strike a neighbouring post from where they stand. Orders are few: hold, take, strike, fall back.
+- **Will.** Each side has a number that falls with companies lost and, every round, for each post the other holds over its own half. At nothing, it
+  gives way. So a battle is won by holding ground, not only by killing, and it ends in five to seven rounds.
+- **The sky matters below.** Who holds it may strike one post from orbit once, and chooses where to land. If a relief fleet wins the sky back, the
+  companies on the ground are cut off.
+- **The world matters.** A forge world's posts are halls and cranes, a farm world's are open, an ice world wears down both sides.
+- **People.** A captain leads each side, may be wounded or taken, and a company that has won twice earns a name.
 
 ### The wars
 From our own past (docs/LORE.md), each playable from both sides:
@@ -75,7 +100,8 @@ Single battles from either side; a war of your own with a code; two players on o
 |---|---|
 | The battle: rounds, cards, reserve, target, ground, the read, the staff's odds, the film | Built. The window asks the saga for few things, so a war can hand it a small world of two houses and their fleets |
 | Allies in the line; wrecks sold; captains; ship lives | Built |
-| Sieges | Built for a saga, in years. A war needs a shorter rule |
+| Sieges | Built for a saga, in years, as a roll. No use here |
+| The ground battle: posts, companies, orders, will, its picture and its film | **To build**, and the largest piece. The rendered buildings and figures of the event scenes give it parts to start from |
 | The laid-out map: shapes, gates, territory colours | Built for a galaxy. A war needs a small map of its own, drawn with the same parts |
 | An enemy who plays to win a small war | **To build.** The saga's houses think a year at a time and have other business |
 | The war's own state, turn, save, title page entry and end page | **To build** |
@@ -87,19 +113,24 @@ Single battles from either side; a war of your own with a code; two players on o
   bands) and the odds the player meets must be measured: at least half of a war's battles between 30 and 70.
 - **One trick that always wins.** First Citizen plays fixed habits against its enemy in its tests, and fails them when a habit beats the shown odds by
   about fifteen points. Ours needs the same test from the first day.
-- **Its size.** Conquest there is a game of its own, with dozens of rule files. Ours must be good with two wars before it has six.
+- **The ground battle is a second battle game.** It has to be good by itself, and a war with two fights for each world can drag. Either can be left to
+  its commander, and small ones should take two minutes.
+- **Its likeness.** The idea of a map with battles in the sky and on the ground is free to use. Names, ships, looks and words of Star Wars are not, and
+  nothing in ours should look like them.
+- **Its size.** Conquest there is a game of its own, with dozens of rule files. Ours must be good with one war before it has six.
 - **It takes time from the saga**, which is what the grand strategy buyer ($41) and the story buyer ($31) pay for.
 
 ## The order of work
 
-1. **One good war.** The state, the turn, supply and gates, the enemy, the teaching war and *The Crown Comes Back* from both sides, one level, saves,
-   the end page. Measured: how often each side wins, the spread of odds, fixed habits. *Stop here if it is not fun.*
-2. **The battle grows.** Wings (already on the buyers' list, worth about $1.25) and "which round won it" after each battle. The saga gets both.
-3. **War after war**, with the commander, the ship and the Chronicle of the road.
-4. **The other four wars**, three levels, an enemy with several plans.
-5. **Single battles, and a war of your own with a code.**
+1. **The ground battle alone.** One world, five posts, an enemy, its picture. It is the new idea and the largest risk, so it comes first, playable from
+   the title page as a single battle. *Stop here if it is not fun.*
+2. **One war.** The map, the turn, supply and gates, the enemy on the map, sky then ground, and the teaching war. Then *The Crown Comes Back* from both
+   sides. Measured: how often each side wins, the spread of odds, fixed habits, how long a war takes.
+3. **The battle in space grows.** Wings (on the buyers' list, worth about $1.25) and "which round won it" after both kinds of battle.
+4. **The saga gets the ground battle:** "storm" at a siege can be fought by hand.
+5. **War after war**, then the other four wars with three levels, then a war of your own with a code.
 
-A price round with the same four buyers follows stage 1 and stage 3. If the war gamer and the casual buyer do not move after stage 1, the rest waits.
+A price round with the same four buyers follows stage 2 and stage 5. If the war gamer and the casual buyer do not move after stage 2, the rest waits.
 
 ## What is not taken over
 
