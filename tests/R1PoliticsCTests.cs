@@ -188,6 +188,26 @@ public class R1PoliticsCTests
         Assert.StartsWith("A motion against your house is before the Senate", said.text); Assert.Contains($"moved by {o[0].Name}", said.text); Assert.Equal(Alerts.Danger, said.severity);
     }
 
+    [Fact]
+    public void A_vote_that_would_hurt_a_friend_is_asked_for()
+    {
+        int asked = 0;
+        foreach (var kind in new[] { "censure", "embargo", "breakup", "enact_law" }) for (int target = 1; target < 6; target++)
+        {
+            var g = Start(); var o = Others(g); var me = g.W.Protagonist!; if (target >= o.Count) break; var friend = Economy.HeadOf(g.W, o[target])!; var mover = Economy.HeadOf(g.W, o[0])!;
+            void Think(string a, string b, int n) { g.W.Relationships.RemoveAll(r => r.FromId == a && r.ToId == b); g.W.Relationships.Add(new Relationship { FromId = a, ToId = b, Disposition = n }); }
+            foreach (var h in o) { Think(Economy.HeadOf(g.W, h)!.Id, me.Id, 0); }   // no other friends
+            Think(me.Id, mover.Id, 100); Think(me.Id, friend.Id, Alerts.FriendAt); Think(friend.Id, me.Id, 40);
+            var m = g.Senate.Add(g.W, o[0].Id, kind, kind == "enact_law" ? "" : o[target].Id); if (m == null) continue;
+            var card = CourtProjection.Build(g.Tc, Content).Senate!.Docket.Single(c => c.Id == m.Id);
+            List<string> Said() => Alerts.VotesToDeclare(g.W, g.Mine, CourtProjection.Build(g.Tc, Content)).Select(x => x.text).Where(x => x.StartsWith("Your house is about to vote against a friend")).ToList();
+            if (card.Default <= 0 || kind == "enact_law") { if (kind != "enact_law") Assert.Empty(Said()); continue; }   // it stands with them already
+            asked++; Assert.Contains(friend.Name, Assert.Single(Said()));
+            m.Votes[g.Mine.Id] = -1; Assert.Empty(Said());   // declared: nothing more to ask
+        }
+        Assert.True(asked > 0, "no motion was found on which the house leans against its friend");
+    }
+
     // ------------------------------------------------------------------ C-10: a form not yet filled in
 
     [Fact]

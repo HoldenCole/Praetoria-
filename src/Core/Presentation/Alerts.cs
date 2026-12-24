@@ -320,6 +320,22 @@ public static class Alerts
         return $"Fuel runs short: {(o.Years == 0 ? "the tanks are dry within the year" : $"the tanks are dry in {Counted.Years(o.Years)}")}, with {o.InTanks} helium-3 in them, {(o.BroughtUp > 0 ? $"{o.BroughtUp} coming up" : "none coming up")}{(o.ByOrders < 0 ? $", {-o.ByOrders} sold by your standing order" : "")} and {o.Burned} burned a year. Buy it on the Exchange, or build a skimmer";
     }
 
+    /// <summary>The friend a vote nobody asked you about would hurt: a head who thinks well of you, and you of them, at whose house the motion
+    /// strikes or whose house stands against an Act, where your house, left alone, votes for it. Null when there is none
+    /// (the price trend, 2026-12-24: "my house voted for a law that hurt my friend, and nobody asked me").</summary>
+    private static Character? HurtFriend(World w, House house, Motion x, MotionCard? card)
+    {
+        if (card is not { Default: > 0 } || x.Votes.ContainsKey(house.Id) || w.Protagonist is not { } me || x.ProposerHouseId == house.Id) return null;
+        Character? Friend(string houseId) => houseId != house.Id && w.House(houseId) is { } h && Economy.HeadOf(w, h) is { Alive: true } head
+            && w.MarriageOf(me.Id)?.Has(head.Id) != true
+            && (w.GetRelationship(head.Id, me.Id)?.Disposition ?? 0) >= FriendAt && (w.GetRelationship(me.Id, head.Id)?.Disposition ?? 0) >= FriendAt ? head : null;
+        if (SenateSystem.StrikesKinds.Contains(x.Kind)) return Friend(x.TargetId);
+        return x.LawId.Length == 0 ? null : card.Stances.Where(s => s.Stance < 0).Select(s => Friend(s.HouseId)).Where(h => h != null)
+            .OrderByDescending(h => w.GetRelationship(h!.Id, me.Id)!.Disposition).ThenBy(h => h!.Id, StringComparer.Ordinal).FirstOrDefault();
+    }
+    /// <summary>How well two heads must think of each other for a vote to be against a friend: what "The Senate's Act Falls on a Friend" asks.</summary>
+    public const int FriendAt = 20;
+
     /// <summary>The motions that want your own vote, one line each: one aimed at your house, one your chancellor brought to you, or a close one
     /// nobody will declare for you. The rest are declared for you as the house leans or as the chancellor is told (SenateSystem.DefaultVote),
     /// and the chamber shows how.</summary>
@@ -337,7 +353,8 @@ public static class Alerts
             if (x.Votes.ContainsKey(house.Id) && !strikes) continue;
             bool close = card is { Close: true } && card.DefaultBy != SenateSystem.ByChancellor;
             bool takes = card is { TakesOffice.Length: > 0 };   // a motion that would put the house out of an office (round 3)
-            if (!aimed && !upstairs && !close && !takes) continue;
+            var hurt = HurtFriend(w, house, x, card);
+            if (!aimed && !upstairs && !close && !takes && hurt == null) continue;
             string name = card?.KindName ?? x.Kind, when = x.ProposedTurn < w.Turn ? "counted at this year's end" : "counted next year";
             string left = card == null ? "" : x.Votes.TryGetValue(house.Id, out int cast) ? $"; {(x.Declared.ContainsKey(house.Id) ? "you have" : "your chancellor has")} declared your house {(cast > 0 ? "for it" : cast < 0 ? "against it" : "standing aside")}"
                 : $"; left alone, your house {(card.Default > 0 ? "votes for it" : card.Default < 0 ? "votes against it" : "stands aside")}{(card.DefaultBy == SenateSystem.ByChancellor ? ", as your chancellor is told" : ", as it leans")}";
@@ -347,6 +364,7 @@ public static class Alerts
             string what = card == null ? name : FirstSentence(card.Text);
             string text = takes && !(aimed && hostile) ? $"A motion would put your house out of an office: {name}, moved by {card!.ProposerName}, {when}. {card.TakesOffice.TrimEnd('.')}{left}"
                 : aimed ? (hostile ? $"A motion against your house is before the Senate: {name}{RecallOf(w, x, house)}, moved by {card?.ProposerName ?? x.ProposerHouseId}, {when}{(card != null ? $", {card.ForWeight} to {card.AgainstWeight} as the houses lean now" : "")}{left}" : $"A motion on your house is before the Senate: {what}, {when}{left}")
+                : hurt != null ? $"Your house is about to vote against a friend: {name}, {when}. {hurt.Name}, who thinks well of you, {(x.TargetId == hurt.HouseId ? "is the one it is aimed at" : "stands against it")}{left}"
                 : upstairs ? $"Your chancellor brings you the vote on {name}, {when}{left}"
                 : $"{(card!.Narrow ? "A close vote in the Senate" : "A vote your house could turn in the Senate")}: {name}, {card.ForWeight} to {card.AgainstWeight}, {when}{left}";   // a wide count is not called close (persona playtest E8)
             yield return (aimed && hostile || takes ? Danger : Decision, text);

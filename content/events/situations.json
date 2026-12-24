@@ -501,7 +501,7 @@
     },
     {
       "id": "the_merchants_gift",
-      "scene": "market",
+      "scene": "coin-piles",
       "tier": "situation",
       "weight": 7,
       "repeatable": true,

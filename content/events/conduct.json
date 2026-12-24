@@ -469,7 +469,7 @@
     },
     {
       "id": "called_greedy",
-      "scene": "market",
+      "scene": "hall-ring",
       "tier": "situation",
       "weight": 60,
       "repeatable": true,

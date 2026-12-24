@@ -729,7 +729,7 @@
     },
     {
       "id": "the_yard_downs_tools",
-      "scene": "market",
+      "scene": "shipyard",
       "tier": "setpiece",
       "weight": 70,
       "repeatable": false,

@@ -197,7 +197,8 @@ public static class Opposition
     {
         // a rival's suit waits out the player's house's rest from the courts as the bench's does: the courts panel says "no other house's
         // suit before year 13" (the playtest of 2026-12, politician I18, a suit that same year; D8: "suits are a yearly tax")
-        if (!LadderSystem.Rested(w, target.Id) || CampaignSystem.StoryWar(w, h.Id, target.Id)) return null;
+        if (!LadderSystem.Rested(w, target.Id)) return null;
+        if (CampaignSystem.StoryWar(w, h.Id, target.Id)) return null;   // a story's war is not taken to court
         var g = LadderSystem.Grounds(w, h, target).Where(x => LadderSystem.Fresh(w, h.Id, target.Id, x.Matter)).OrderByDescending(x => x.Stake).ThenBy(x => x.Matter, StringComparer.Ordinal).FirstOrDefault(x => LadderSystem.BringRefusal(w, head, target, x.Matter) == null);
         if (g == null) return null;
         var b = LadderSystem.Bring(w, head, target, g.Matter);

@@ -328,7 +328,7 @@
     },
     {
       "id": "marked_as_lamp_oil",
-      "scene": "market",
+      "scene": "coin-piles",
       "tier": "situation",
       "weight": 40,
       "repeatable": false,
@@ -523,7 +523,7 @@
     },
     {
       "id": "as_far_as_the_barber",
-      "scene": "market",
+      "scene": "intrigue",
       "tier": "situation",
       "weight": 40,
       "repeatable": false,

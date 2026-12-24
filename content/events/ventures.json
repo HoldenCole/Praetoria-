@@ -138,7 +138,7 @@
     },
     {
       "id": "richest_in_the_reach",
-      "scene": "market",
+      "scene": "audience",
       "tier": "ambient",
       "weight": 6,
       "repeatable": false,

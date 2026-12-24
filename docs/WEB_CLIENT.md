@@ -234,6 +234,7 @@ is either grave or the answer to something the player has just done. So:
   question that says so offers to pay the shortfall from the player's own purse.
 - **The year in brief opens only for one who asks for it**: it waits on the date plate, and its own "every year" box (kept in
   the browser as `praetoria.brief.every` = "1") brings it back each year.
+- A motion on which the house, left alone, would vote against a friend of its head is an alert of its own (`Alerts.HurtFriend`), until the vote is declared.
 - The answers the game waits on (docs/EVENTS.md, "Answers the game waits on") stand in the year's list with their deadline and
   their alert, and open only when the player opens them.
 - **What a newcomer never finds is pointed at once** (the persona loop, round 4, newcomer C11, C16, D16; `YearInBrief.Pointers.cs`):

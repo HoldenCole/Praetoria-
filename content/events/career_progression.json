@@ -1058,7 +1058,7 @@
     },
     {
       "id": "the_treasury_audit",
-      "scene": "market",
+      "scene": "coin-piles",
       "tier": "situation",
       "weight": 3,
       "repeatable": false,

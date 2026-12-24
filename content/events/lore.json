@@ -3,7 +3,7 @@
   "events": [
     {
       "id": "the_unsigned_ledger",
-      "scene": "market",
+      "scene": "ambition",
       "tier": "situation",
       "weight": 5,
       "repeatable": false,

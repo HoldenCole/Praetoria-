@@ -487,7 +487,7 @@
             },
             {
               "type": "log",
-              "text": "At dinner at Castellan Keep {self.name} stood and told the household that Teodor's last will had left the seat to {bastien.name}. {bastien.first} said thank you, and asked for the salt."
+              "text": "At dinner at Castellan Keep {self.name} stood and told the household that Teodor's last will had left the seat to {bastien.name}. {bastien.first} thanked the table, and asked for the salt."
             }
           ]
         },

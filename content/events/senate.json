@@ -53,7 +53,7 @@
       ]
     },
     {
-      "id": "the_levy_falls_due", "scene": "market", "tier": "situation", "weight": 10, "repeatable": true,
+      "id": "the_levy_falls_due", "scene": "dispatch", "tier": "situation", "weight": 10, "repeatable": true,
       "when": [ { "type": "worldFlag", "flag": "levied" } ],
       "choices": [
         { "id": "pay_with_grace", "effects": [ { "type": "adjustLegitimacy", "role": "self", "delta": 1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 1 },

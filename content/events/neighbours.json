@@ -627,7 +627,7 @@
     },
     {
       "id": "a_share_in_a_state",
-      "scene": "market",
+      "scene": "ambition",
       "tier": "situation",
       "weight": 11,
       "repeatable": false,

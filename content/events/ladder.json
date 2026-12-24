@@ -1071,7 +1071,7 @@
     },
     {
       "id": "the_levy_is_forgiven",
-      "scene": "market",
+      "scene": "petition",
       "tier": "situation",
       "weight": 35,
       "repeatable": true,

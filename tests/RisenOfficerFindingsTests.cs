@@ -24,6 +24,7 @@ public class RisenOfficerFindingsTests
         var by = w.LivingCharacters().First(c => c.HouseId != me.HouseId && c.HouseId.Length > 0);
         w.Marriages.RemoveAll(m => m.Has(me.Id));
         var other = w.LivingCharacters().First(c => c.Id != me.Id && c.Id != by.Id && w.MarriageOf(c.Id) == null);
+        w.Turn = 3;   // a marriage that stood before the saga began is no wedding to come back from
         w.Marriages.Add(new Marriage { A = me.Id, B = other.Id, Since = w.Turn, Kind = "love" });
 
         Assert.True(RegardDeeds.Happened(w, RegardDeeds.Feasted, by, me));

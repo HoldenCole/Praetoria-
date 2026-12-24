@@ -35,7 +35,7 @@
       ]
     },
     {
-      "id": "the_treasurers_books", "scene": "market", "tier": "situation", "weight": 7, "repeatable": true,
+      "id": "the_treasurers_books", "scene": "ambition", "tier": "situation", "weight": 7, "repeatable": true,
       "when": [ { "type": "worldFlag", "flag": "holds_office:treasurer" }, { "type": "turn", "op": "gte", "value": 3 } ],
       "choices": [
         { "id": "keep_them_honest", "effects": [ { "type": "adjustLegitimacy", "role": "self", "delta": 1 }, { "type": "adjustCounter", "key": "legitimacy", "delta": 1 }, { "type": "adjustCounter", "key": "treasury_influence", "delta": 1 },

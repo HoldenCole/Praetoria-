@@ -3,7 +3,7 @@
   "events": [
     {
       "id": "the_name_under_the_paint",
-      "scene": "market",
+      "scene": "honours-2",
       "tier": "setpiece",
       "weight": 70,
       "repeatable": false,
@@ -261,7 +261,7 @@
     },
     {
       "id": "the_nail_by_the_door",
-      "scene": "market",
+      "scene": "rain-window",
       "tier": "setpiece",
       "weight": 70,
       "repeatable": false,
@@ -680,7 +680,7 @@
     },
     {
       "id": "what_goes_on_the_board",
-      "scene": "market",
+      "scene": "honours-2",
       "tier": "setpiece",
       "weight": 70,
       "repeatable": false,

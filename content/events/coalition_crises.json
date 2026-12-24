@@ -135,7 +135,7 @@
     },
     {
       "id": "the_treasury_tightens",
-      "scene": "market",
+      "scene": "ambition",
       "tier": "situation",
       "weight": 4,
       "repeatable": true,

@@ -715,7 +715,9 @@ public sealed class DynastySystem
         foreach (var c in world.Characters.Values.Where(c => c.Id != world.ProtagonistId && c.HouseId.Length > 0 && c.BornHouseId.Length == 0).ToList())
         {
             bool OfHouse(string id) => world.Char(id) is { } k && k.HouseId == c.HouseId && k.Id != c.Id;
-            if (world.Relationships.Any(r => r.FromId == c.Id && r.Bond == BondType.Sworn && OfHouse(r.ToId))
+            // the start's own words say it too: "a rigger's son from Drydock Nine, sworn to the house" (a surgeon was "your kinsman", 2026-12-24)
+            if ((world.Relationships.Any(r => r.FromId == c.Id && r.Bond == BondType.Sworn && OfHouse(r.ToId))
+                    || world.Parentage.TryGetValue(c.Id, out var said) && said.EndsWith("sworn to the house", StringComparison.Ordinal))
                 && !world.Relationships.Any(r => (r.FromId == c.Id && OfHouse(r.ToId) || r.ToId == c.Id && OfHouse(r.FromId)) && r.Bond == BondType.Blood)
                 && !new[] { c.MotherId, c.FatherId }.Any(OfHouse))
                 c.Flags.Add(SwornInChar);

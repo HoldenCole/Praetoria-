@@ -101,7 +101,7 @@
     },
     {
       "id": "the_merchants_delegation",
-      "scene": "market",
+      "scene": "petition",
       "tier": "situation",
       "weight": 8,
       "repeatable": true,

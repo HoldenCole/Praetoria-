@@ -117,7 +117,7 @@
     },
     {
       "id": "the_bakers_of_the_town",
-      "scene": "market",
+      "scene": "dead-ground",
       "tier": "situation",
       "weight": 30,
       "repeatable": false,

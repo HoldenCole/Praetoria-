@@ -727,7 +727,7 @@
     },
     {
       "id": "the_auditors_visit",
-      "scene": "market",
+      "scene": "coin-piles",
       "tier": "setpiece",
       "weight": 3,
       "repeatable": false,

@@ -1385,7 +1385,7 @@
     },
     {
       "id": "the_cities_are_hiring",
-      "scene": "market",
+      "scene": "dock-office",
       "tier": "situation",
       "weight": 35,
       "repeatable": true,
@@ -1435,7 +1435,7 @@
     },
     {
       "id": "the_cities_offer_a_ransom",
-      "scene": "market",
+      "scene": "treaty-room",
       "tier": "setpiece",
       "weight": 90,
       "repeatable": true,
@@ -1525,7 +1525,7 @@
     },
     {
       "id": "the_cities_stop_paying",
-      "scene": "market",
+      "scene": "dock-office",
       "tier": "situation",
       "weight": 45,
       "repeatable": true,

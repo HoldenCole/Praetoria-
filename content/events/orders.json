@@ -2,7 +2,7 @@
   "events": [
     {
       "id": "a_seat_by_the_purse",
-      "scene": "market",
+      "scene": "dispatch",
       "tier": "situation",
       "weight": 4,
       "repeatable": true,
