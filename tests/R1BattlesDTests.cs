@@ -175,6 +175,17 @@ public class R1BattlesDTests
         Assert.Equal("fleets", TurnStages.PartOf("end:battles"));   // the books of the battles are the fleets' part of the turn, not "the turn besides"
     }
 
+    // The price trend, 2026-12-24: "a war that pays". The wrecks of a beaten house are sold by whoever holds the field.
+    [Fact]
+    public void TheWinnerOfABattleBetweenHouses_SellsTheWrecks()
+    {
+        var (w, tc, mine, foe, _, _) = JoinedAtSea(hand: true, ourHulls: 8, theirHulls: 4); int before = mine.Treasury.Credits;
+        tc.Fleets.LeaveToAdmiral(w, w.Joined.Single()); var rec = w.Battles.Last(x => x.Involves(mine.Id)); Assert.Equal(mine.Id, rec.WinnerId);
+        int wrecks = rec.LostBy(foe.Id) - rec.TakenFrom(foe.Id); Assert.True(wrecks > 0);
+        Assert.Equal(wrecks * FleetSystem.SalvagePerHull, rec.Plunder); Assert.Equal(before + rec.Plunder, mine.Treasury.Credits);
+        Assert.Contains("Plunder from the wreck", ReportFacts.Spoils(rec, mine.Id));
+    }
+
     // ---------------- D-07, D-08: the battle as a scene ----------------
 
     [Fact]

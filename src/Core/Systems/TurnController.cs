@@ -355,7 +355,7 @@ public sealed class TurnController
             { _briefing.Add(new BriefingItem(step)); StartPlot.Dealt(World); World.WorldCounters[Director.LullCounter] = 0; }
             // and in the years between, a scene of the household's own long stories (FamilyThread; docs/EVENTS.md, "Family threads")
             else if (FamilyThread.Open(World, Engine, CampaignSystem.Running(World, _content.Campaigns) != null, _briefing.Select(b => b.Fired.Def.Id).ToList()) is { } home)
-            { _briefing.Add(new BriefingItem(home)); World.WorldCounters[Director.LullCounter] = 0; }
+                { _briefing.Add(new BriefingItem(home)); told++; }   // beside the year's own reports, never in place of one: the lull is not over for it
             // an aim met as the last year closed: the scene of it, with what to set out for next (Presentation.AimPayoff)
             if (!EventEngine.BurialWaiting(World) && Presentation.AimPayoff.Due(World, _content) is { } met)   // never ahead of a funeral: it waits a year
             {

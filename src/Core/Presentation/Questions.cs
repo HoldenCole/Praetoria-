@@ -391,7 +391,7 @@ public static class Questions
             var cmd = new NameChildCommand(me.Id, child.Id, o.Given, o.Id); if (o.Says.Length > 0) says.Add(string.Format(CultureInfo.InvariantCulture, o.Says, f));
             answers.Add(o.Id switch
             {
-                "theirs" => new QuestionAnswer("theirs", $"“{o.Given}. {f} is right, it holds.” Give {them} the name {f} wants.", cmd, cmd.Refusal(ctx), new[] { Regard(w, other!, me, NamingSystem.Pleased) }, $"{o.Given} {Surname(child)}, and {f} will remember that you did not argue."),
+                "theirs" => new QuestionAnswer("theirs", $"“{o.Given}. {f} is right, it suits {them}.” Give {them} the name {f} wants.", cmd, cmd.Refusal(ctx), new[] { Regard(w, other!, me, NamingSystem.Pleased) }, $"{o.Given} {Surname(child)}, and {f} will remember that you did not argue."),
                 "ours" => new QuestionAnswer("ours", $"“{o.Given}. The house has a place kept for one.” Take the name from the house.", cmd, cmd.Refusal(ctx), new[] { Legitimacy(house, NamingSystem.BookLegitimacy) }, $"{o.Given} {Surname(child)}. The old families notice an old name."),
                 _ => new QuestionAnswer("keep", $"“{o.Given}. {Cap(she)} answers to it already.” Let the nurse's name stand.", cmd, cmd.Refusal(ctx), Array.Empty<StakeItem>(), $"{o.Given} {Surname(child)}, as the nurse has it."),
             });

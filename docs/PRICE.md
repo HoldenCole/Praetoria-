@@ -54,43 +54,43 @@ $30, $28, $25 and $23: **$26.50** on average, and $31.50 as moved. The chances o
 <!-- raises -->
 | # | Fix or feature | Who asked, and what it adds to their price | On the average | Where it stands |
 |---|---|---|---|---|
-| 1 | More full written stories on the title screen, each with a lead of its own, chapters and several endings | Story $5, War gamer $4, Casual $3 | $3.00 | Two out, a third built; more to do |
+| 1 | More full written stories on the title screen, each with a lead of its own, chapters and several endings | Story $5, War gamer $4, Casual $3 | $3.00 | Four out; more to do |
 | 2 | A battle that nearly fills the screen, with ships that show their damage | War gamer $5, Grand strategy $3, Casual $3 | $2.75 | Out |
 | 3 | A written plot for every start, 8 to 12 linked scenes with endings set by your choices | Story $5, Casual $4 | $2.25 | Out |
-| 4 | Battles you can watch: guns, hits, boarders and wrecks moving in each round | Grand strategy $4, War gamer $3, Casual $2 | $2.25 | Built, not yet live |
+| 4 | Battles you can watch: guns, hits, boarders and wrecks moving in each round | Grand strategy $4, War gamer $3, Casual $2 | $2.25 | Out |
 | 5 | Rivals that fight back: they gather fleets, relieve sieges, call allies and rebuild | Grand strategy $5, War gamer $3 | $2.00 | Out |
-| 6 | A long family thread for every start, three to five linked scenes that come back every year or two | Casual $4, Grand strategy $3.5 | $1.88 | To do |
-| 7 | Fleets at war that share a star or a lane fight, or the report says why not; an order to hunt | War gamer $5, Grand strategy $2 | $1.75 | Built, not yet live |
+| 6 | A long family thread for every start, three to five linked scenes that come back every year or two | Casual $4, Grand strategy $3.5 | $1.88 | Built, not yet live |
+| 7 | Fleets at war that share a star or a lane fight, or the report says why not; an order to hunt | War gamer $5, Grand strategy $2 | $1.75 | Out |
 | 8 | Portraits that match the person: age, likeness, children, feeling | Story $1.5, Casual $4.5 | $1.50 | Out |
-| 9 | Bigger battles: allied houses in the line, 15 to 40 hulls in wings | War gamer $5 | $1.25 | Allies in the line are built; wings to do |
-| 10 | Full-screen moments for wins, ranks, births and conquered worlds | Casual $3, Grand strategy $2 | $1.25 | Built, not yet live |
-| 11 | The rules obey the story: nobody married to you or written into a chapter acts against it unanswered | Story $5 | $1.25 | Partly built |
-| 12 | Distinct faces inside a family, with real ages and expressions | Casual $2.5, Story $1.5 | $1.00 | Head shapes are built; more faces to do |
+| 9 | Bigger battles: allied houses in the line, 15 to 40 hulls in wings | War gamer $5 | $1.25 | Allies in the line are out; wings to do |
+| 10 | Full-screen moments for wins, ranks, births and conquered worlds | Casual $3, Grand strategy $2 | $1.25 | Out |
+| 11 | The rules obey the story: nobody married to you or written into a chapter acts against it unanswered | Story $5 | $1.25 | Partly out; more to do |
+| 12 | Distinct faces inside a family, with real ages and expressions | Casual $2.5, Story $1.5 | $1.00 | Head shapes and ageing faces are out; more faces to do |
 | 13 | Courtship and marriage as written scenes | Story $3.5 | $0.88 | Out |
 | 14 | Different opening events in every saga | Grand strategy $3.5 | $0.88 | Out |
 | 15 | Positions, reserves, targets and ground that matter in battle | War gamer $3.5 | $0.88 | Out |
-| 16 | Replies that answer what you said; more kinds of slight and request, with real trade-offs | Casual $2, Grand strategy $1.5 | $0.88 | Replies are built; more kinds to do |
+| 16 | Replies that answer what you said; more kinds of slight and request, with real trade-offs | Casual $2, Grand strategy $1.5 | $0.88 | Replies are out; more kinds are built |
 | 17 | A map kept clear while you give orders | Grand strategy $1.5, War gamer $1.5 | $0.75 | Out |
-| 18 | A personal scene in every year, which follows up an earlier answer | Story $3 | $0.75 | To do |
-| 19 | Evenings with anyone close to you, written and remembering, one free each year | Story $3 | $0.75 | Built, not yet live |
-| 20 | One order for several fleets, with one arrival and the odds together | War gamer $3 | $0.75 | Built, not yet live |
+| 18 | A personal scene in every year, which follows up an earlier answer | Story $3 | $0.75 | Built, not yet live |
+| 19 | Evenings with anyone close to you, written and remembering, one free each year | Story $3 | $0.75 | Out |
+| 20 | One order for several fleets, with one arrival and the odds together | War gamer $3 | $0.75 | Out |
 | 21 | A pay-off when an aim is met, then a choice of harder aims | Grand strategy $2.5 | $0.62 | Out |
 | 22 | Bigger wars early: a start already at war, with allies and several fronts | War gamer $2.5 | $0.62 | Out, as a story |
 | 23 | People answer back after a choice, and quote it later | Story $2.5 | $0.62 | Out |
-| 24 | Selling stock on the Exchange is not free money | Grand strategy $2.5 | $0.62 | Built, not yet live |
+| 24 | Selling stock on the Exchange is not free money | Grand strategy $2.5 | $0.62 | Out |
 | 25 | A clear map in wartime, and a page each year of every fleet's moves | War gamer $2 | $0.50 | To do |
 | 26 | A simple Senate: one card a motion, with "win this vote" and its price | Casual $2 | $0.50 | To do |
-| 27 | A story mode, where the steward runs the accounts | Story $2 | $0.50 | Built, not yet live |
-| 28 | A war that pays: plunder, prize ships, money from allies | War gamer $2 | $0.50 | To do |
+| 27 | A story mode, where the steward runs the accounts | Story $2 | $0.50 | Out |
+| 28 | A war that pays: plunder, prize ships, money from allies | War gamer $2 | $0.50 | Partly built: wrecks and prizes pay; allied money to do |
 | 29 | Every order button in plain sight: the fleet bar, its Send button and the build buttons | Casual $2 | $0.50 | Out |
 | 30 | Family turning points always come as scenes, never as a line in the log | Story $2 | $0.50 | Out |
 | 31 | Four times the words for events that repeat | Story $2 | $0.50 | Mostly out |
 | 32 | More a poor house can afford in its first year | Grand strategy $2 | $0.50 | Out |
 | 33 | Sieges as decisions: blockade, bombard or storm | War gamer $2 | $0.50 | Out |
-| 34 | The order panel agrees with the map | War gamer $2 | $0.50 | Built, not yet live |
-| 35 | War told through people: named captains and crew, and a scene for the dead | Story $2 | $0.50 | The enemy commander's fate is built; the crew to do |
-| 36 | Your answers change what you are, and open choices your deeds have earned | Story $2 | $0.50 | Built, not yet live |
-| 37 | A building list whose buttons cover nothing | Grand strategy $1.5 | $0.38 | Built, not yet live |
+| 34 | The order panel agrees with the map | War gamer $2 | $0.50 | Out |
+| 35 | War told through people: named captains and crew, and a scene for the dead | Story $2 | $0.50 | Built, not yet live |
+| 36 | Your answers change what you are, and open choices your deeds have earned | Story $2 | $0.50 | Out |
+| 37 | A building list whose buttons cover nothing | Grand strategy $1.5 | $0.38 | Out |
 | 38 | A start near a death, so that you can play a succession early | Grand strategy $1.5 | $0.38 | To do |
 | 39 | Each saga opens by playing how you came here | Story $1.5 | $0.38 | Out |
 | 40 | Fewer figures in the first years, and a year in brief about people | Casual $1.5 | $0.38 | Out |
@@ -98,7 +98,7 @@ $30, $28, $25 and $23: **$26.50** on average, and $31.50 as moved. The chances o
 | 42 | Ships and captains with histories and honours | War gamer $1.5 | $0.38 | Out |
 | 43 | Taking the capital or breaking a house shakes the Republic | War gamer $1.5 | $0.38 | Out |
 | 44 | Three to five picture cards for building, in place of the wide table | Casual $1.5 | $0.38 | Out |
-| 45 | A picture that matches the letter for small events | Casual $1 | $0.25 | To do |
+| 45 | A picture that matches the letter for small events | Casual $1 | $0.25 | Partly out; more to do |
 | 46 | Ask before a peace is accepted, and show how every plot ends | Grand strategy $1 | $0.25 | Out |
 | 47 | One small win within reach every year | Casual $1 | $0.25 | Out |
 | 48 | Reports never cut short above their answers | Casual $1 | $0.25 | Out |

@@ -163,7 +163,7 @@
   "adds": {
    "story": 2
   },
-  "state": "Built, not yet live"
+  "state": "Out"
  },
  {
   "what": "Ask before a peace is accepted, and show how every plot ends",
@@ -221,7 +221,7 @@
    "war": 4,
    "casual": 3
   },
-  "state": "Two out, a third built; more to do"
+  "state": "Four out; more to do"
  },
  {
   "what": "Battles you can watch: guns, hits, boarders and wrecks moving in each round",
@@ -231,7 +231,7 @@
    "war": 3,
    "casual": 2
   },
-  "state": "Built, not yet live"
+  "state": "Out"
  },
  {
   "what": "A long family thread for every start, three to five linked scenes that come back every year or two",
@@ -240,7 +240,7 @@
    "casual": 4,
    "strategy": 3.5
   },
-  "state": "To do"
+  "state": "Built, not yet live"
  },
  {
   "what": "Fleets at war that share a star or a lane fight, or the report says why not; an order to hunt",
@@ -249,7 +249,7 @@
    "war": 5,
    "strategy": 2
   },
-  "state": "Built, not yet live"
+  "state": "Out"
  },
  {
   "what": "Bigger battles: allied houses in the line, 15 to 40 hulls in wings",
@@ -257,7 +257,7 @@
   "adds": {
    "war": 5
   },
-  "state": "Allies in the line are built; wings to do"
+  "state": "Allies in the line are out; wings to do"
  },
  {
   "what": "The rules obey the story: nobody married to you or written into a chapter acts against it unanswered",
@@ -265,7 +265,7 @@
   "adds": {
    "story": 5
   },
-  "state": "Partly built"
+  "state": "Partly out; more to do"
  },
  {
   "what": "Full-screen moments for wins, ranks, births and conquered worlds",
@@ -274,7 +274,7 @@
    "casual": 3,
    "strategy": 2
   },
-  "state": "Built, not yet live"
+  "state": "Out"
  },
  {
   "what": "Distinct faces inside a family, with real ages and expressions",
@@ -283,7 +283,7 @@
    "casual": 2.5,
    "story": 1.5
   },
-  "state": "Head shapes are built; more faces to do"
+  "state": "Head shapes and ageing faces are out; more faces to do"
  },
  {
   "what": "Replies that answer what you said; more kinds of slight and request, with real trade-offs",
@@ -292,7 +292,7 @@
    "casual": 2,
    "strategy": 1.5
   },
-  "state": "Replies are built; more kinds to do"
+  "state": "Replies are out; more kinds are built"
  },
  {
   "what": "Evenings with anyone close to you, written and remembering, one free each year",
@@ -300,7 +300,7 @@
   "adds": {
    "story": 3
   },
-  "state": "Built, not yet live"
+  "state": "Out"
  },
  {
   "what": "A personal scene in every year, which follows up an earlier answer",
@@ -308,7 +308,7 @@
   "adds": {
    "story": 3
   },
-  "state": "To do"
+  "state": "Built, not yet live"
  },
  {
   "what": "One order for several fleets, with one arrival and the odds together",
@@ -316,7 +316,7 @@
   "adds": {
    "war": 3
   },
-  "state": "Built, not yet live"
+  "state": "Out"
  },
  {
   "what": "Selling stock on the Exchange is not free money",
@@ -324,7 +324,7 @@
   "adds": {
    "strategy": 2.5
   },
-  "state": "Built, not yet live"
+  "state": "Out"
  },
  {
   "what": "Your answers change what you are, and open choices your deeds have earned",
@@ -332,7 +332,7 @@
   "adds": {
    "story": 2
   },
-  "state": "Built, not yet live"
+  "state": "Out"
  },
  {
   "what": "War told through people: named captains and crew, and a scene for the dead",
@@ -340,7 +340,7 @@
   "adds": {
    "story": 2
   },
-  "state": "The enemy commander's fate is built; the crew to do"
+  "state": "Built, not yet live"
  },
  {
   "what": "A war that pays: plunder, prize ships, money from allies",
@@ -348,7 +348,7 @@
   "adds": {
    "war": 2
   },
-  "state": "To do"
+  "state": "Partly built: wrecks and prizes pay; allied money to do"
  },
  {
   "what": "The order panel agrees with the map",
@@ -356,7 +356,7 @@
   "adds": {
    "war": 2
   },
-  "state": "Built, not yet live"
+  "state": "Out"
  },
  {
   "what": "A clear map in wartime, and a page each year of every fleet's moves",
@@ -380,7 +380,7 @@
   "adds": {
    "strategy": 1.5
   },
-  "state": "Built, not yet live"
+  "state": "Out"
  },
  {
   "what": "A start near a death, so that you can play a succession early",
@@ -396,6 +396,6 @@
   "adds": {
    "casual": 1
   },
-  "state": "To do"
+  "state": "Partly out; more to do"
  }
 ]

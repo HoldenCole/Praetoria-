@@ -60,6 +60,8 @@ public sealed partial class FleetSystem
     public const double CommandFloor = 0.75;
     /// <summary>The turn at which a battle fought by hand in the year that ended keeps its marks through the year's turn, for its reports.</summary>
     public const string BattleMarksHeldKey = "battle_marks_held";
+    /// <summary>What the breakers pay the winner of a battle between houses for each wreck, and the most wrecks they buy.</summary>
+    public const int SalvagePerHull = 1, SalvageMost = 12;
     private static readonly string[] HeldFlags = { "battle_won", "battle_lost", "fought_at_the_front", "hulls_captured", "became_achilles" };
     /// <summary>A commander who goes at things, by nature; and one who weighs them first. It moves what they pick in a battle, and what they say before one.</summary>
     public static bool Bold(Character? c) => c != null && BoldNature.Any(c.NatureTraits.Contains);
@@ -947,6 +949,10 @@ public sealed partial class FleetSystem
         int scattered = back.Scattered;
         // and if it was fought against a nation, it counts in that war by the hulls beaten, and pays its plunder (docs/BEYOND.md)
         int plunder = NationSystem.BattleOnMap(w, winner, loser, sys, loserLosses + scattered);
+        // a house beaten in a battle pays too, by its wrecks (the price trend, 2026-12-24: "a war that pays"): sold to the breakers by whoever holds the field
+        if (plunder == 0 && w.NationOfHouse(loser) == null && w.NationOfHouse(winner) == null && !World.Outsider(winner) && !World.Outsider(loser) && w.House(winner) is { } field
+            && Math.Min(SalvageMost, loserLosses + scattered - prizesTaken.GetValueOrDefault(winner)) is > 0 and var wrecks)
+        { plunder = wrecks * SalvagePerHull; field.Treasury.Credits += plunder; Presentation.TurnStages.Note(w, field, $"Wrecks sold after the battle of {sys}", plunder); }
         if (scattered > 0) notes.Add($"{Nm(loser)} had no port to run to: the {Counted.Hulls(scattered)} left to it scattered and {(scattered == 1 ? "was" : "were")} lost");
         if (back.To.Length > 0) notes.Add($"{Nm(loser)} fell back to {back.Place}, {Counted.Jumps(back.Jumps)}: there in {back.When}");
         else if (back.Shelter.Length > 0) notes.Add($"{Nm(loser)} sheltered under the guns of {back.Shelter}: no other port of its own was near enough");

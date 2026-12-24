@@ -492,6 +492,14 @@ the New Man (`plot_new_man.json`, "The Name Under the Paint", from year 2) the R
   Name Under the Paint the bank's head has heard what you did for the storekeeper, and the street has heard what you said in court.
 - It is not a campaign (docs/CAMPAIGNS.md): nothing else in the saga is scripted.
 
+## The people of the line (2026-12-24)
+
+The buyers asked for a war "told through people: named captains and crew, and a scene for the dead", and for "a war that pays". Five reports
+(`content/events/war_people.json`) follow a battle of the house's own: Perrin Lusk the cook, who laid a gun; Odile Marsh the purser, who writes
+to the families; Renn the stoker, after a defeat; and a girl off the enemy's wreck, who comes back two years on. Each comes once in a saga. And
+the winner of a battle between houses sells the wrecks: 100 credits for each hull sunk or scattered, at most twelve
+(`FleetSystem.SalvagePerHull`), in the accounts as "Wrecks sold after the battle of …" and in the record as plunder.
+
 ## Family threads (2026-12-24)
 
 The buyers asked for "a long family thread for every start" and "a personal scene every year that follows up an earlier answer". A start's own
@@ -508,6 +516,8 @@ house that has somebody to play them, and a fifth in a house that has nobody (`s
 
 - A scene is dealt as the year opens, from the third year (the sixth for the Old Lion), never in a year that has a scene of the start's plot, and
   not on the eve of a burial: one in two years while a plot is being told, one a year after it. At most two threads run at once.
+- It comes beside the year's own reports, never in place of one, with dice of its own, so it moves nothing else. A thread the player had in a
+  saga before waits until the ninth year, behind those they have not had.
 - Each scene after a thread's first has a version of its words for each answer to the one before.
 - The person is chosen without dice and marked (`thread_<id>`, not shown); nobody with a part in the start's plot is chosen. A thread belongs to the
   head it began under, and falls silent when either is gone. Written stories (docs/CAMPAIGNS.md) have none while they are being told.

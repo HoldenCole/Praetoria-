@@ -131,6 +131,9 @@ public sealed class EventEngine
     public List<FiredEvent> SelectBriefing(World world, int count)
     {
         var pool = GatherEligible(world);
+        // the household's long stories are dealt by FamilyThread alone, and a year that has a scene of one has none of the start's own plot
+        bool home = world.Counter(Systems.FamilyThread.DealtKey) is > 0 and var dealt && dealt == world.Turn;
+        pool.RemoveAll(x => Systems.FamilyThread.NameOf(x.def) != null || home && Systems.StartPlot.NameOf(x.def) != null);
         // while a card the house has not had, or news of this year or last, can come, the year's reports are of those: a card the house
         // has had comes again only in a year with nothing new to tell, and then alone (docs/EVENTS.md, "Waiting times")
         var had = Director.HadByTheHouse(world);
@@ -178,11 +181,11 @@ public sealed class EventEngine
     /// <summary>A moment of the year (docs/EVENTS.md, "Moments in the year"): the head's own act has just raised the world flags in
     /// <paramref name="fresh"/>. Draws, from the reports that say they answer a moment and read one of those flags, one to add to the year's
     /// reports at once; none of those already in the year's reports. Null when none is eligible.</summary>
-    public FiredEvent? DrawMoment(World world, IReadOnlySet<string> fresh, IEnumerable<string> already)
+    public FiredEvent? DrawMoment(World world, IReadOnlySet<string> fresh, IEnumerable<string> already, IRng? dice = null)
     {
         var skip = already.ToHashSet(StringComparer.Ordinal);
         var pool = GatherEligible(world, def => def.Moment && !skip.Contains(def.Id) && def.Conditions.OfType<WorldFlagCondition>().Any(c => c.Value && fresh.Contains(c.Flag)));
-        if (_director.Select(pool, world, Rng) is not { } p) return null;
+        if (_director.Select(pool, world, dice ?? Rng) is not { } p) return null;   // a scene dealt with dice of its own moves none of the saga's
         int version = PickVersion(p.def, world);
         Remember(p.def, p.binding, world, version);
         MarkFired(p.def, world);

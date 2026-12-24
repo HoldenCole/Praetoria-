@@ -1,0 +1,422 @@
+{
+  "//": "The people of the line (docs/EVENTS.md): what a battle was for those who served the guns, the fires and the soup.",
+  "events": [
+    {
+      "id": "a_share_for_the_cook",
+      "scene": "feast",
+      "tier": "situation",
+      "weight": 12,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "battle_won",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "a_gunners_share",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} ruled, at a mess table, that a cook who lays a gun draws a gunner's share."
+            }
+          ]
+        },
+        {
+          "id": "what_did_he_hit",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "leadership",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sat in the galley of the flagship until midnight, with a cook who had laid a gun."
+            }
+          ]
+        },
+        {
+          "id": "the_widows_box",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "role": "self",
+              "resource": "credits",
+              "delta": -1
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "The cook's share of the prize money went to the widows of the line, and {self.name} doubled it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_same_letter_forty_times",
+      "scene": "dispatch",
+      "tier": "situation",
+      "weight": 12,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "battle_fought",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "our_hulls_lost",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "ask_the_stokehold",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 1
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "leadership",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} went down to the stokehold to ask what anybody knew of a stoker who had been nine days aboard."
+            }
+          ]
+        },
+        {
+          "id": "write_it_yourself",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} wrote to the family of Stoker Pell, and said that nobody had been given time to know him, and that it was a pity."
+            }
+          ]
+        },
+        {
+          "id": "sign_them",
+          "effects": [
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "administration",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} signed forty letters to the families of the dead, and they went by the evening boat."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "somebody_peeling_onions",
+      "scene": "cold-hall",
+      "tier": "situation",
+      "weight": 12,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "battle_won",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "only_onions",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "onion_girl_kept",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "The count of prisoners after the battle was ten, and {self.name} signed for ten."
+            }
+          ]
+        },
+        {
+          "id": "send_her_home",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "onion_girl_sent",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent a child taken off a wreck back to the other side, under a white flag, in a new coat."
+            }
+          ]
+        },
+        {
+          "id": "which_ship",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "onion_girl_asked",
+              "value": true
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "diplomacy",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} learned the name of a ship from a child with an onion, and had the wreck searched again. Two more came out of it alive."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "she_has_a_name_now",
+      "scene": "audience",
+      "tier": "situation",
+      "weight": 12,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "eventFired",
+          "event": "somebody_peeling_onions",
+          "value": true,
+          "years": 2
+        },
+        {
+          "type": "not",
+          "of": {
+            "type": "worldFlag",
+            "flag": "onion_girl_sent",
+            "value": true
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "tell_them_anything",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} let a ship's cook of fourteen go over to the other side with a head full of the flagship's guns, and she came back in the spring."
+            }
+          ]
+        },
+        {
+          "id": "bring_the_mother_here",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "role": "self",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "A trader brought a cook across the line, for {self.name}, and nobody was told what the fare had been."
+            }
+          ]
+        },
+        {
+          "id": "not_yet",
+          "effects": [
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "discipline",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} refused a ship's cook of fourteen leave to go and see her mother."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "it_was_not_the_engines",
+      "scene": "bridge",
+      "tier": "situation",
+      "weight": 12,
+      "repeatable": false,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "battle_lost",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "bind_the_log",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "The stokers' own log of the lost battle was bound in with the official one, by order of {self.name}, in pencil as it stood."
+            }
+          ]
+        },
+        {
+          "id": "it_was_me",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -6
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told the stokers of the flagship whose fault the battle was, and it was not theirs."
+            }
+          ]
+        },
+        {
+          "id": "one_more_hour",
+          "effects": [
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "tactics",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} fought the lost battle again on a chart, with a stoker, and lost it by less."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

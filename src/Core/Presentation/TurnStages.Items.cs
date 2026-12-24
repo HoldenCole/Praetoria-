@@ -76,7 +76,7 @@ public static partial class TurnStages
         foreach (var l in besides)
         {
             if (l.Parts.Count > 0) { foreach (var p in l.Parts.Where(p => p.What == UnnamedSays && Math.Abs(p.By) > Loose)) yield return ($"{l.What}: {p.What}", p.By); continue; }
-            bool catchAll = l.What == RestSays || Parts.Any(p => l.What == p.says || l.What == p.says + ", besides the lines named") || Parts.Take(Foretold).Any(p => l.What == DiffSays(p.key, l.By));
+            bool catchAll = l.What == RestSays || Parts.Any(p => l.What == p.says || l.What == p.says + ", besides the lines named") || Parts.Take(Foretold).Any(p => p.key != "holders" && l.What == DiffSays(p.key, l.By))   /* what a relative's venture was paid says whose and why in its own words */;
             if (catchAll && Math.Abs(l.By) > Loose) yield return (l.What, l.By);
         }
     }

@@ -101,7 +101,7 @@ public class BuyerFixesTests
             foreach (var g in w.Fleets.Values.Where(f => !f.Moving && !f.IsAway).GroupBy(f => f.SystemId))
                 foreach (var a in g) foreach (var b in g)
                     if (string.CompareOrdinal(a.OwnerId, b.OwnerId) < 0 && w.AtWar(a.OwnerId, b.OwnerId) && FleetSystem.BattleAt(w, g.Key) == null && FleetSystem.StrengthAt(w, a.OwnerId, g.Key) > 0 && FleetSystem.StrengthAt(w, b.OwnerId, g.Key) > 0 && (a.OwnerId == me || b.OwnerId == me))
-                        idle.Add($"year {w.Turn}: {a.Name} ({a.OwnerId}, {a.Strength}, {a.Orders}) by {b.Name} ({b.OwnerId}, {b.Strength}, {b.Orders}) at {g.Key}");
+                        idle.Add($"year {w.Turn}: {a.Name} ({a.OwnerId}, {a.Strength}, {a.Orders}) by {b.Name} ({b.OwnerId}, {b.Strength}, {b.Orders}) at {g.Key}; last: {(w.Battles.LastOrDefault(x => x.SystemId == g.Key) is { } l ? $"turn {l.Turn}, won by {l.WinnerId}, withdrew '{l.Withdrew}', sheltered '{l.Sheltered}', back to '{l.FellBackPlace}'" : "none")}");
             foreach (var b in w.Joined.Where(b => b.HandOf == me).ToList()) { fought++; if (y % 3 != 2) while (w.Joined.Contains(b) && t.Fleets.PlayRound(w, b, me, y % 2 == 0 ? BattleTactics.Withdraw : BattleTactics.Line) != null) { } }
             var foe = w.Fleets.Values.Where(f => f.OwnerId != me && !World.Outsider(f.OwnerId) && !f.Moving && !f.IsAway && f.SystemId.Length > 0).OrderByDescending(f => w.AtWar(me, f.OwnerId)).ThenBy(f => f.Strength).FirstOrDefault(); if (foe == null) continue;
             if (!w.AtWar(me, foe.OwnerId)) w.Wars.Add(new War { HouseA = me, HouseB = foe.OwnerId, Since = w.Turn });

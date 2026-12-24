@@ -19,7 +19,7 @@ public static class FamilyThread
     private const string HeadKey = "thread_head:", LastKey = "thread_last:";
     /// <summary>The first year a thread may begin; how long after one scene the next may come while a start's plot is being told, and after it;
     /// and how many threads run at once.</summary>
-    public const int FromTurn = 3, Every = 2, EveryAlone = 1, AtOnce = 2;
+    public const int FromTurn = 3, AgainFrom = 9, Every = 2, EveryAlone = 1, AtOnce = 2;
     /// <summary>Each thread, what it is called over its scenes, and its scenes in order.</summary>
     public static readonly IReadOnlyList<(string Id, string Name, string[] Scenes)> All = new (string, string, string[])[]
     {
@@ -44,7 +44,9 @@ public static class FamilyThread
         foreach (var t in running.OrderBy(t => w.Counter(LastKey + t.Id)).ThenBy(t => t.Id, StringComparer.Ordinal))
             if (Deal(w, engine, t.Id, already) is { } next) return next;
         if (running.Count >= AtOnce) return null;
-        foreach (var t in All.Where(t => !w.HasFlag(Prefix + t.Id)))
+        // one the player had in a saga before comes after those they have not had, and not in the first years (World.SeenBefore)
+        bool Had((string Id, string Name, string[] Scenes) t) => w.SeenBefore.Contains(t.Scenes[0]);
+        foreach (var t in All.Where(t => !w.HasFlag(Prefix + t.Id) && (!Had(t) || w.Turn >= AgainFrom)).OrderBy(Had))
         {
             if (Find(w, t.Id, me) is not { } who) continue;
             who.Flags.Add(CastPrefix + t.Id); w.WorldFlags.Add(Prefix + t.Id); w.WorldFlags.Add(HeadKey + t.Id + ":" + me.Id);
@@ -56,7 +58,7 @@ public static class FamilyThread
 
     private static FiredEvent? Deal(World w, EventEngine engine, string thread, IReadOnlyCollection<string> already)
     {
-        if (engine.DrawMoment(w, new HashSet<string>(StringComparer.Ordinal) { Prefix + thread }, already) is not { } step) return null;
+        if (engine.DrawMoment(w, new HashSet<string>(StringComparer.Ordinal) { Prefix + thread }, already, new Rng.SplitMix64Rng((ulong)w.Turn)) is not { } step) return null;
         w.WorldCounters[DealtKey] = w.Turn; w.WorldCounters[LastKey + thread] = w.Turn; return step;
     }
 
