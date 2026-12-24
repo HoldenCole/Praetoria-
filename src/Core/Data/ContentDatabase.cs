@@ -48,6 +48,8 @@ public sealed class ContentDatabase
     /// <summary>How each start came here, in scenes before its first year (docs/EVENTS.md, "How you came here").</summary>
     /// <summary>The words of the small things asked for, one a year (docs/GOALS.md).</summary>
     public AskCatalog Asks { get; set; } = AskCatalog.Empty;
+    /// <summary>Which answers show which nature (content/conduct.json).</summary>
+    public ConductCatalog Conduct { get; set; } = ConductCatalog.Empty;
     public PrologueCatalog Prologue { get; set; } = PrologueCatalog.Empty;
     /// <summary>The written stories (docs/CAMPAIGNS.md).</summary>
     public CampaignCatalog Campaigns { get; set; } = CampaignCatalog.Empty;

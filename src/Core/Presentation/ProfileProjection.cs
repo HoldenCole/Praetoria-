@@ -147,7 +147,7 @@ public static class ProfileProjection
         if (DynastySystem.Spouse(w, me)?.Id == c.Id) why.Add("your spouse");
         if (c.Life?.Friends.ContainsKey(me.Id) == true) why.Add($"an old friend, since year {c.Life.Friends[me.Id]}");
         if (c.Life?.Enemies.ContainsKey(me.Id) == true) why.Add($"an old enemy, since year {c.Life.Enemies[me.Id]}");
-        if (c.PatronId == me.Id) why.Add("your client"); else if (me.PatronId == c.Id) why.Add("your patron");
+        if (c.PatronId == me.Id) why.Add("in your service, taken up by you"); else if (me.PatronId == c.Id) why.Add("took you up in your service");   // a patron in the service, not the patron of the house
         if (c.MentorId == me.Id) why.Add($"you are {Pronoun.His(c)} mentor"); else if (me.MentorId == c.Id) why.Add("your mentor");
         if (theirHouse != null && theirHouse.Id != me.HouseId)
         {

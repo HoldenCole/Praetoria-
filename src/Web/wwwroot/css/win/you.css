@@ -253,6 +253,8 @@ button.learn-row.full { cursor: default; }
 .you-came-p { margin: 0; padding: .5333rem var(--yg-r) .8rem var(--yg-l); font: 400 .9333rem/1.55 var(--f-ui); color: var(--ink-dim); text-wrap: pretty; max-width: 62em; }
 /* gifts of birth beside the traits, a rose band; an ill one in ash; and the six attributes as a line of brass-ringed figures under the
    traits, a raised one in brass and a low one dimmed (docs/CHARACTER.md, "Mind and body") */
+/* what your answers have begun to say of you: not yet a nature, so drawn dim, the bar under it filling */
+.you-tile.way { opacity: .62; } .you-tile.way::after { background: linear-gradient(90deg, #c9b06a var(--k, 0%), #2a2426 var(--k, 0%)); } .you-trait.way > span:last-child { font-style: italic; }
 .you-tile.gift { --tb: #d08ab8; } .you-tile.gift.ill { --tb: #7d7468; filter: saturate(.6); }
 .you-attrs { display: flex; flex-wrap: nowrap; gap: .4rem; margin-top: .5333rem; }
 .you-attr { display: inline-flex; align-items: center; gap: .3333rem; padding: .2rem .5333rem .2rem .3333rem; cursor: help;

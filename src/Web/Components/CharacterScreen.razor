@@ -116,6 +116,8 @@
                     @foreach (var t in m.Character.Aptitude) { <div class="you-trait" title="@($"[{TraitIcon(t)}] {TraitName(t)}\n{TraitDesc(t)}")"><span class="you-tile apt"><Icon Name="@TraitIcon(t)" Tone="ivory" Size="27" /></span><span>@TraitName(t)</span></div> }
                     @* gifts of birth (docs/CHARACTER.md, "Mind and body"): what this person was born with, good or ill *@
                     @foreach (var g in p.Gifts.OrderBy(x => x, StringComparer.Ordinal)) { var gd = G.Content!.Traits.Gifts.FirstOrDefault(x => x.Id == g); <div class="you-trait" data-gift="@g" title="@($"[{TraitIcon(g)}] {gd?.Name ?? g}, a gift of birth\n{gd?.Description}")"><span class="you-tile gift @((gd?.Cost ?? 0) < 0 ? "ill" : "")"><Icon Name="@TraitIcon(g)" Tone="ivory" Size="27" /></span><span>@(gd?.Name ?? g)</span></div> }
+                    @* what your answers have begun to say of you (docs/EVENTS.md, "What they say of you") *@
+                    @foreach (var (way, count, of, says) in Conduct.Toward(G.Content!, p).Take(3)) { <div class="you-trait way" data-way="@way" title="@WayTip(way, count, of, says)"><span class="you-tile way" style="@($"--k:{100 * count / of}%")"><Icon Name="@TraitIcon(way)" Tone="steel" Size="27" /></span><span>@TraitName(way)?</span></div> }
                     @if (ambition != null)
                     {
                         <i class="you-tsep" aria-hidden="true"></i>
@@ -337,6 +339,8 @@
     private static string Ordinal(int n) => n % 100 is 11 or 12 or 13 ? $"{n}th" : (n % 10) switch { 1 => $"{n}st", 2 => $"{n}nd", 3 => $"{n}rd", _ => $"{n}th" };
     private static string Pc(double v) => v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
     public static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+    private string WayTip(string way, int count, int of, string says) =>
+        $"[{TraitIcon(way)}] {TraitName(way)}, {count} of {of}\n{says} Your answers have shown it {(count == 1 ? "once" : count == 2 ? "twice" : count + " times")} lately. At {of}, people will call you so.";
     private string TraitName(string id) => G.Content!.Traits.Nature.Concat(G.Content.Traits.Temperament).Concat(G.Content.Traits.Aptitude).FirstOrDefault(t => t.Id == id)?.Name ?? id;
     private string TraitDesc(string id) => G.Content!.Traits.Nature.Concat(G.Content.Traits.Temperament).Concat(G.Content.Traits.Aptitude).FirstOrDefault(t => t.Id == id)?.Description ?? "";
     private static string Signed(int v) => v > 0 ? "+" + v : v < 0 ? "\u2212" + (-v) : "unchanged";

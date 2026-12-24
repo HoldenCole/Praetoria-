@@ -1196,7 +1196,7 @@ public static class Questions
     /// No speech here: the asking's own words are the quote that follows.</summary>
     private static string RequestScene(World w, Character me, Character c, Pursuit u)
     {
-        int op = Opinion.Of(w, c.Id, me.Id); uint h = FaceCast.Hash(c.Id + ":asks:" + w.Turn);
+        int op = Opinion.Of(w, c.Id, me.Id);
         string f = First(c), he = He(c);
         // asked again after a not yet, the scene is the coming back (the Old Lion playthrough, 2026-12-18: the same scene, word for word,
         // in years 10 and 11, and "the last time she asked" told at the end as an afterthought)
@@ -1209,18 +1209,30 @@ public static class Questions
             $"{f} finds you in the garden after supper, and walks a turn with you before {he} comes to it.",
             $"{f} brings two cups up to your study late in the evening, and sits down as one who means to stay.",
             $"{f} waits until the house has gone up to bed, and catches you on the stair.",
+            $"{f} takes the chair by your desk that nobody else is allowed, and moves your papers to do it.",
+            $"{f} rides back from the landing field with you, and has the driver go round by the long road.",
+            $"{f} is at the kitchen table when you come down for bread at midnight, and has cut enough for two.",
         } : op >= 0 ? new[]
         {
             $"{f} asks your secretary for an hour, and comes to it with notes.",
             $"{f} raises it at breakfast, lightly, as if it had only now come to mind. It has not.",
             $"{f} has rehearsed this: you can tell by the way {he} begins in the middle.",
+            $"{f} waits for the steward to finish with you, and is through the door before it has closed.",
+            $"{f} falls in beside you on the way to the gate, and has forty paces to say it in.",
+            $"{f} sends a note up first, so that you will have had time to think. The note says only that {he} would like to talk.",
         } : new[]
         {
             $"{f} asks to see you formally, through your secretary, and does not sit down.",
             $"{f} puts it to you in the hall, before the stewards, where it cannot easily be put off.",
             $"{f} comes to your study, shuts the door, and stands with {His(c)} back to it.",
+            $"{f} has put it in writing, and stands there while you read it.",
+            $"{f} comes when you have company, and says that it will only take a moment. The company looks at its cups.",
+            $"{f} speaks to you for the first time in some weeks, and it is to ask for something.",
         };
-        return lines[(int)(h % (uint)lines.Length)];
+        // each year its own opening, so that two of the house who ask a year apart do not both come by the stair (the price trend, 2026-12-24)
+        int asked = u.RequestSince >= 0 ? u.RequestSince : w.Turn;
+        int same = w.LivingCharacters().Where(x => x.HouseId == c.HouseId && x.Pursuit is { Request.Length: > 0 } p && p.RequestSince == u.RequestSince && string.CompareOrdinal(x.Id, c.Id) < 0).Count();
+        return lines[(int)((FaceCast.Hash(c.HouseId + ":asks") + (uint)(asked + same * 2)) % (uint)lines.Length)];
     }
 
     /// <summary>What the asking is for, and what came before it: the step toward what they want most, and how long they have wanted it; the

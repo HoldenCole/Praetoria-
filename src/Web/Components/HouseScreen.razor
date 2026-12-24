@@ -758,8 +758,8 @@
                                         (r, k) => k switch { "name" => r.bo.Name, "cost" => Economy.WorthOf(w, r.bo.Cost), "yield" => Economy.WorthOf(w, r.y.Yield), "keep" => Economy.WorthOf(w, r.y.Upkeep), "net" => r.y.Worth, "lift" => r.y.Lift, "pays" => r.y.Pays ? r.y.Payback : null, "years" => r.bo.BuildTurns, _ => null }).ToList();
                                     var ahead = ya;
                                     @* the three the steward would build first, as cards (the price trend's casual buyer): the soonest to pay back, one of a kind, and
-                                       none that would take the year below nothing; the whole table stands under them *@
-                                    var best = rows.Where(r => r.bo.Refusal == null && r.y.Pays && MoneyTrap.Shares(w, house, ahead, r.bo.Cost, r.bo.BuildTurns) == null).OrderBy(r => r.y.Payback).ThenBy(r => r.bo.Id, StringComparer.Ordinal).GroupBy(r => r.kind).Select(g => g.First()).Take(3).ToList();
+                                       none that would take the year below nothing or cost more than half of what the house holds; the whole table stands under them *@
+                                    var best = rows.Where(r => r.bo.Refusal == null && r.y.Pays && ProjectSystem.Split(r.bo.Cost, r.bo.BuildTurns).First.Credits * 2 <= house.Treasury.Credits && MoneyTrap.Shares(w, house, ahead, r.bo.Cost, r.bo.BuildTurns) == null).OrderBy(r => r.y.Payback).ThenBy(r => r.bo.Id, StringComparer.Ordinal).GroupBy(r => r.kind).Select(g => g.First()).Take(3).ToList();
                                     @if (best.Count > 0)
                                     {
                                         <div class="hs-sub-hd">What the steward would build first</div>

@@ -129,6 +129,7 @@ public sealed class TraitCondition : ICondition
             "aptitude" => c.AptitudeTraits.Contains(Trait),
             _ => c.NatureTraits.Contains(Trait) || c.AptitudeTraits.Contains(Trait)
         };
+        if (!has && Present && Presentation.Conduct.Opens(ctx.Content, ctx.World, c, Trait)) return true;   // one who has acted it is taken for it
         return has == Present;
     }
 }

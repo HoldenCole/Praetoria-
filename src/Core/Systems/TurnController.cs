@@ -322,6 +322,7 @@ public sealed class TurnController
         _senate.OpenYear(World);   // the forecast of each motion to be counted this year, as the year opens: the count is set against it (C-02)
         VoteMarks.Leanings(World, _senate, World.Protagonist?.HouseId);   // who leans which way on the player's motion as the year opens, so a report that says so is right (docs/events/votes.md, "Promises")
         VoteMarks.Refresh(World, World.Protagonist?.HouseId);   // and the bargains and favours as they stand after the year's turn: a war or blood since the session closes a bargain with that house
+        Presentation.Conduct.Settle(World, _content);   // what a dead head was to be called is not said to the heir — RNG-free
         SiegeScenes.Project(World);   // the siege the house presses, for its reports — RNG-free
         Presentation.Lore.Tick(World);   // the clock of the Reach's past: a report of it every five to seven years, in every start (round 2, B-13) — RNG-free
         using (Perf.Time("begin:events"))
@@ -504,7 +505,7 @@ public sealed class TurnController
 
         var cmd = new ResolveChoiceCommand(Engine, item.Fired, choiceId, World.ProtagonistId);
         bool ok = Executor.TryExecute(cmd, Context());
-        if (ok) { Presentation.Recollection.Told(World, _content, item.Fired); Presentation.Recollection.Keep(World, _content, item.Fired, choiceId); item.Resolved = true; item.ChosenId = choiceId; item.Reply = Presentation.Replies.To(World, _content, item.Fired, choiceId); }
+        if (ok) { Presentation.Recollection.Told(World, _content, item.Fired); Presentation.Recollection.Keep(World, _content, item.Fired, choiceId); item.Resolved = true; item.ChosenId = choiceId; item.Reply = Presentation.Replies.To(World, _content, item.Fired, choiceId); if (Presentation.Conduct.Given(World, _content, item.Fired, choiceId)) AfterAct(cmd); }
         SyncRng();
         return ok;
     }

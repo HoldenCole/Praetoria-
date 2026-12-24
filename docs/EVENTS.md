@@ -810,3 +810,17 @@ section and the detail at each report.
   id, whose "scandal" opens it on the intrigue painting, which suits a servant telling the city; no report was added on
   `supply_low` (the state before `out_of_supply`, which *The Long Supply Line* answers with the same choices), `campaign_open` (a
   lasting state the campaign reports bracket) or `laurels_earned` (the Caesar road's).
+
+## What they say of you
+
+The price trend's story player, 2026-12-24: "the only answer I want is locked: 'needs one who is Honourable', though in year 1 I signed every order my father had not. The game does not notice who I have been."
+
+`content/conduct.json` names the answers that show a nature: eight ways (Honourable, Just, Loyal, Proud, Ruthless, Vengeful, and the callings of a Schemer and the Greedy), some 450 answers. An answer kept for a nature counts for it without being named there. `Conduct` (src/Core/Presentation/Conduct.cs) keeps each one with the head who gave it.
+
+- **Two of a kind** (`opens`): an answer kept for that nature is open to the head, and until then the refusal says how near they stand ("or who has acted so twice: you have once").
+- **Four of a kind** (`known`): the card `called_<way>` comes at once. To wear the name makes it their nature, for good; every nature it is the opposite of ends. The other two answers live most of it down.
+- An answer of a way named in `against` takes one back.
+- The answer's chip says what it is taken for, and the head's page shows what is being said so far, with a question mark.
+- An heir begins with nothing said of them.
+
+To add an answer: put `event:choice` in its way's list. An answer should be there only if somebody who saw it would use the word.

@@ -184,8 +184,8 @@ const ONCE = ['line', 'skirmish', 'boarding', 'torpedoes'];
     else if (heldBack) check(ordered[0] === 'ok', `the reserve sent in: ${ordered[0]}`);
     await page.$eval(`.box-veil[data-battle] [data-tactic="${card}"]`, b => b.click());
     await page.waitForFunction(r => document.querySelector('[data-round]')?.dataset.round == r || !!document.querySelector('[data-result]'), r).catch(() => {});
-    if (r === 1) { await page.waitForTimeout(650); await shot('battle-fire'); }   // the round in play: the fire crossing, the hits flashing
-    await page.waitForTimeout(1800);
+    if (r === 1) { await page.waitForTimeout(1500); await shot('battle-fire'); }   // the round in play: the fire crossing, the hits flashing
+    await page.waitForTimeout(4600);
     s = await st(); if (!s) { check(false, `the window stays open after round ${r}`); break; }
     check(s.field && Math.abs(s.field.h - fieldH) <= 1 && s.field.hulls.length >= s.sides.reduce((a, x) => a + x.of, 0), `round ${r}: the field keeps the height of round 0 (${fieldH}px, now ${s.field && s.field.h}px), every hull still drawn`);
     const told = await page.evaluate(() => [...document.querySelectorAll('.box-veil[data-battle] [data-orders-said]')].map(x => x.textContent).join(' '));

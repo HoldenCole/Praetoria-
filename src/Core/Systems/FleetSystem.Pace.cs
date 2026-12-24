@@ -279,6 +279,7 @@ public sealed partial class FleetSystem
                 f.PatrolWait = PatrolHold;   // counted down again once it lies at the other end
                 if (!movers.Contains(f)) movers.Add(f);
             }
+            MeetOnTheLane(w, movers, ViewOf, m);
             foreach (var f in movers)
             {
                 if (!f.Moving || f.Route.Count == 0 || !w.Fleets.ContainsKey(f.Id)) continue;
@@ -312,6 +313,36 @@ public sealed partial class FleetSystem
             }
         }
         foreach (var f in movers.Where(f => f.Moving && w.Fleets.ContainsKey(f.Id))) Reckon(w, _rules, f);
+    }
+
+    /// <summary>Two fleets at war on one lane, each sailing for where the other left, meet on it, and fight at the end nearer to where they met
+    /// (the price trend's war gamer, 2026-12-24: "my 4 passed the Concord's 21 on the same single lane going the other way, no meeting").</summary>
+    private static void MeetOnTheLane(World w, List<Fleet> movers, Func<string, PaceView> viewOf, int month)
+    {
+        bool Under(Fleet f) => f.Moving && f.Route.Count > 0 && w.Fleets.ContainsKey(f.Id);
+        foreach (var a in movers)
+        {
+            if (!Under(a)) continue;
+            var b = movers.Where(x => string.CompareOrdinal(x.Id, a.Id) > 0 && Under(x) && x.SystemId == a.Route[0] && x.Route[0] == a.SystemId && w.AtWar(a.OwnerId, x.OwnerId))
+                .OrderByDescending(x => x.Strength).ThenBy(x => x.Id, StringComparer.Ordinal).FirstOrDefault();
+            if (b == null) continue;
+            double ca = (a.Months + 1.0) / Math.Max(1, viewOf(a.OwnerId).Halves(a, a.SystemId, a.Route[0])), cb = (b.Months + 1.0) / Math.Max(1, viewOf(b.OwnerId).Halves(b, b.SystemId, b.Route[0]));
+            if (ca + cb < 1) continue;   // the lane is still long between them
+            string from = a.SystemId, to = a.Route[0], at = ca >= cb ? to : from;
+            string Named(string id) => w.Galaxy?.System(id)?.Name ?? id; string Of(Fleet f) => $"{f.Name} of {w.House(f.OwnerId)?.Name ?? f.OwnerId}";
+            foreach (var f in new[] { a, b })
+            {
+                if (f.SystemId != at) { MapMarks.Step(f, f.SystemId, at, month * 2 + 1); f.SystemId = at; f.Jumps++; }
+                f.DestinationId = ""; f.Route.Clear(); f.Waypoints.Clear(); f.Months = 0; f.Eta = 0; f.Voyage = 0; f.From = ""; f.Orders = ""; f.CameMonth = month; f.ArrivedTurn = w.Turn;
+            }
+            w.Log($"{Of(a)} and {Of(b)} met on the lane between {Named(from)} and {Named(to)} in the {Season(month)}, each bound for where the other had come from. They fought at {Named(at)}.");
+            if (w.Protagonist?.HouseId is { } mine && (a.OwnerId == mine || b.OwnerId == mine))
+            {
+                var (ours, theirs) = a.OwnerId == mine ? (a, b) : (b, a);
+                w.Tell("warn", $"{ours.Name} met {Of(theirs)}, {Counted.Hulls(theirs.Strength)}, head on in the lane between {Named(from)} and {Named(to)} in the {Season(month)}. Neither could pass the other. They fight at {Named(at)}.", "military:near", ours.Id);
+            }
+            w.WorldCounters[InterceptedCounter] = w.Counter(InterceptedCounter) + 1;
+        }
     }
 
     /// <summary>The half-months a fleet on patrol holds each end of its beat before it sails for the other: a season.</summary>

@@ -997,9 +997,9 @@ Above the cards the battle window draws **the field**: the two lines facing each
 in the order the wrecks are counted (the first to go at the front), sized by its class (a corvette or frigate small, a cruiser
 larger, a ship of the line, carrier or battleship larger still), in each house's colour. When a round is fought, fire crosses
 between the lines (a shot for each hull firing, more for a heavier blow), each hull lost bursts and stays struck out, a hull hit and
-still in the line flashes, and at the end what scattered slides off the edge. It takes under two seconds; a click on the field
+still in the line flashes, and at the end what scattered draws off. It takes about five seconds; a click on the field
 skips it, and with reduced motion asked for it is still. The marks are SVG and CSS (`BattleWindow.razor`, `css/win/military.css`).
-Round 2 drew the hulls as ships and kept the rows' height: "The battle to look at".
+Round 2 drew the hulls as ships and kept the rows' height: "The battle to look at"; the fight itself is "A round fought out".
 
 Every hull has **a name** (since round 2 kept for life: "Names kept for life") (`content/fleets/battle_words.json`, `hullNames` by class): the k-th hull of a class in a fleet takes the
 k-th name of its class's list, shuffled for the fleet by a hash, and past the list's end the names come round with a number
@@ -1332,7 +1332,7 @@ reads well and the field stays under a third of its width tall: one against one 
 or three lines of the same scale. **The rows keep the height of round 0 to the end**: a hull lost stays where it lay as a dark wreck,
 smaller and greyed, and room for a prize is kept at the rear of a side that can board.
 
-**A round plays out in about two seconds**: the fire from the side whose card won comes first and heavier (more lines, broader), the
+**A round plays out in about five seconds** ("A round fought out"): the fire from the side whose card won comes first and heavier (more lines, broader), the
 other's lighter; the hull hit flashes; a hull sunk bursts and fades to a wreck; a hull taken by prize crews turns to its captor's colour
 and crosses to the captor's row, where it stands with a broken line under it; at the end a hull left burning goes and what scattered sails off
 the field. A click on the field skips it; with reduced motion asked for, the end stands at once. **Why the war gamer never saw it
@@ -1340,6 +1340,22 @@ play**: the window's body is a column that scrolls, and the field (which hides i
 account grew under it (`.battle-box .box-body > * { flex: none }` now); and the field sat above the fold while the cards were clicked
 (the hand now stands under the field, the round's account under the hand, and a card played brings the field into view:
 `praetoriaShell.show`).
+
+### A round fought out
+
+The price trend, 2026-12-24: "little sprites in a postage-stamp window; no spectacle", "volleys: never saw one". `js/battle.js` draws the
+fight on a canvas over the two lines; `BattleWindow.razor` hands it the card each side played, the edge and the colours (`data-show`), and
+it reads where the ships stand from the page. It decides nothing.
+
+- **Each card fights its own way.** The line fires broadsides, three of them, all together. The press is quick guns at close quarters.
+  Skirmishers send thin darts from far off, never two together. Torpedoes drop clear, turn, and run in on their smoke. Boarding boats
+  cross under the guns. A fleet drawing off fires over its stern. The side whose card won fires first and heavier.
+- **A ship that goes** takes two hits, then goes in one flash with a ring, burning gas and plates thrown off, and breaks in two along a torn
+  line; the halves stay in the line as the wreck. Ships lost in one round go one after another. The picture shakes, briefly.
+- **What was hurt smokes** until the window closes, and the lines slide a little past each other the whole time.
+- **The words wait**: the round's account, and the result's, come in when the ships have done (`.bt-late`).
+- **Two sounds**: `volley`, felt more than heard, and `burst`. The sting of victory or defeat waits for the end.
+- A click ends the round's play at once; with reduced motion the canvas is never drawn on. At rest it draws half the frames.
 
 **The result**: the final strip (survivors bright, wrecks dark, prizes in their captor's row), and under it one line: "You hold the
 field: 3 of theirs sunk, 1 taken; none of yours lost" (`BattleProse.Summary`, `Head`, `Tally`: sunk, taken and scattered add up to the

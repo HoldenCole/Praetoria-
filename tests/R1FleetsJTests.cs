@@ -104,6 +104,23 @@ public class R1FleetsJTests
     // ---------------- J-03: hold and intercept ----------------
 
     [Fact]
+    public void Two_fleets_at_war_on_one_lane_each_bound_for_where_the_other_left_meet_on_it()
+    {
+        var w = Rings(); var fs = Fleets(); var r = Content.Fleets;
+        w.Turn = 3; fs.DeclareWar(w, "vega", "aurelian"); w.Turn = 4;
+        var ours = At(w, "ours", "vega", "mid1", 4); var theirs = At(w, "theirs", "aurelian", "prime", 3);
+        if (!w.Galaxy!.Neighbors("mid1").Contains("prime")) theirs.SystemId = w.Galaxy.Neighbors("mid1").OrderBy(x => x, StringComparer.Ordinal).First();
+        string end = theirs.SystemId;
+        Assert.True(FleetSystem.SetCourse(w, ours, end, r)); Assert.True(FleetSystem.SetCourse(w, theirs, "mid1", r));
+
+        w.Turn++; fs.Tick(w);
+        Assert.Contains(w.History, h => h.Text.Contains("met on the lane between") && h.Text.Contains("each bound for where the other had come from"));
+        Assert.Contains(w.News, n => n.Text.Contains("head on in the lane between"));
+        Assert.Equal(1, w.Counter(FleetSystem.InterceptedCounter));
+        foreach (var f in new[] { ours, theirs }.Where(f => w.Fleets.ContainsKey(f.Id))) Assert.False(f.Moving);
+    }
+
+    [Fact]
     public void J03_A_fleet_that_holds_a_system_stops_an_enemy_passing_through_and_they_fight_there()
     {
         var w = Rings(); var fs = Fleets(); var ctx = new CommandContext(w, TestContent.Rng()); var r = Content.Fleets;

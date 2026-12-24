@@ -62,6 +62,9 @@ public sealed class Character
     /// <summary>What this person has done, who has been their friend and their enemy. Kept for the people of the player's house.</summary>
     public Life? Life { get; set; }
 
+    /// <summary>The answers of the head's that showed a nature, oldest first (docs/EVENTS.md, "What they say of you").</summary>
+    public List<Acted> Conduct { get; set; } = new();
+
     /// <summary>What this person is doing about their ambition (docs/AMBITIONS.md). Kept for the people of the player's house.</summary>
     public Pursuit? Pursuit { get; set; }
 
@@ -106,6 +109,14 @@ public sealed class Character
     public int JoinedTurn { get; set; }
 
     public int Skill(string key) => Skills.TryGetValue(key, out var v) ? v : 0;
+}
+
+/// <summary>An answer that showed a nature: when, which, and to which report.</summary>
+public sealed class Acted
+{
+    public int Turn { get; set; }
+    public string Way { get; set; } = "";
+    public string Event { get; set; } = "";
 }
 
 /// <summary>An answer of the head's that somebody keeps: when, in which report, how far it moved them, what the chronicle wrote of it, the line

@@ -82,7 +82,10 @@ public static class ChoiceStakes
                 && w.Char(f == player.Id ? to : f) is { } other:
                 return new StakeItem("bond", "shaking-hands", 0, "Sworn", $"A sworn bond with {other.Name}, for life", true, PersonId: other.Id);
             case AddTraitEffect tr when ctx.Actor(tr.Role) is { } who && who.Id == player.Id && !who.NatureTraits.Contains(tr.Trait) && !who.AptitudeTraits.Contains(tr.Trait):
-                return new StakeItem("trait", "sigil", 0, tr.Trait, $"You become {Counted.Lower(tr.Trait)}, and stay so", !IllTraits.Contains(tr.Trait));
+            {
+                string called = ctx.Content == null ? tr.Trait : Conduct.Name(ctx.Content, tr.Trait);
+                return new StakeItem("trait", "sigil", 0, called, $"You become {(tr.Trait == "Schemer" ? "a schemer" : Counted.Lower(called))}, and stay so", !IllTraits.Contains(tr.Trait));
+            }
         }
         return null;
     }
@@ -362,6 +365,7 @@ public static class ChoiceStakes
         if (legit != 0) { int now = house?.Legitimacy ?? 0; var (by, fig) = Capped(legit, now, 0, 100); items.Add(new StakeItem("legitimacy", "legitimacy", by, by == 0 ? "0" : Signed(by), "Legitimacy " + fig, legit > 0, now.ToString(), (now + by).ToString())); }
         if (stress != 0) { var (by, fig) = Capped(stress, player.Stress, 0, 100); items.Add(new StakeItem("stress", "brain", by, by == 0 ? "0" : Signed(by), by == 0 && stress < 0 ? "Eases strain, but you carry none now" : "Strain " + fig, stress < 0, player.Stress.ToString(), (player.Stress + by).ToString())); }
         items.AddRange(skills); items.AddRange(other); items.AddRange(regard);
+        if (Conduct.Chip(ctx.Content, ctx.World, choice, player) is { } shows) items.Add(shows);
         return items;
     }
 
@@ -453,7 +457,8 @@ public static class ChoiceStakes
                 var ts = any.Of.Cast<TraitCondition>().ToList(); var who = ctx.Actor(ts[0].Role);
                 var words = ts.Select(t => TraitWord(ctx, t.Trait)).Distinct().ToList();
                 string yours = who != null && who.Id == ctx.World.ProtagonistId ? Traits(ctx, who) : "";
-                return "needs one who is " + (words.Count == 1 ? words[0] : string.Join(", ", words.Take(words.Count - 1)) + " or " + words[^1]) + (yours.Length > 0 ? $" (you are {yours})" : "");
+                return "needs one who is " + (words.Count == 1 ? words[0] : string.Join(", ", words.Take(words.Count - 1)) + " or " + words[^1]) + (yours.Length > 0 ? $" (you are {yours})" : "")
+                    + (who != null && ts.Where(t => ctx.Content?.Conduct.Way(t.Trait) != null).OrderByDescending(t => Conduct.Count(who, t.Trait)).FirstOrDefault() is { } near ? Conduct.OpensSays(ctx.Content, ctx.World, who, near.Trait) : "");
             }
             case AnyCondition any: return want ? "one of: " + string.Join(", or ", any.Of.Select(x => Say(x, ctx, true)).Where(x => x.Length > 0)) : string.Join("; ", any.Of.Where(x => x.Evaluate(ctx)).Select(x => Say(x, ctx, false)).Where(x => x.Length > 0));
             case NotCondition not: return Say(not.Of, ctx, !want, met);
@@ -463,7 +468,7 @@ public static class ChoiceStakes
             {
                 string trait = TraitWord(ctx, t.Trait); var who = ctx.Actor(t.Role);
                 string yours = !met && who != null && who.Id == ctx.World.ProtagonistId ? Traits(ctx, who) : "";
-                return (want == t.Present ? "needs one who is " : "not for one who is ") + trait + (yours.Length > 0 ? $" (you are {yours})" : "");
+                return (want == t.Present ? "needs one who is " : "not for one who is ") + trait + (yours.Length > 0 ? $" (you are {yours})" : "") + (want && t.Present && !met && who != null ? Conduct.OpensSays(ctx.Content, ctx.World, who, t.Trait) : "");
             }
             case RankCondition k:
             {
