@@ -42,6 +42,8 @@ public sealed class Character
     /// <summary>Gifts of birth, good or ill: Genius, Strong, Sickly and the rest (content/traits, "gifts").</summary>
     public HashSet<string> Gifts { get; set; } = new();
 
+    /// <summary>What the head did that they have not forgotten, and will bring up (docs/EVENTS.md, "They remember").</summary>
+    public List<Recalled> Recalls { get; set; } = new();
     public int Stress { get; set; }
     public string Ambition { get; set; } = "";
 
@@ -104,4 +106,16 @@ public sealed class Character
     public int JoinedTurn { get; set; }
 
     public int Skill(string key) => Skills.TryGetValue(key, out var v) ? v : 0;
+}
+
+/// <summary>An answer of the head's that somebody keeps: when, in which report, how far it moved them, what the chronicle wrote of it, the line
+/// they will bring it up with, and the report and year they did ("" for not yet).</summary>
+public sealed class Recalled
+{
+    public int Turn { get; set; }
+    public string Event { get; set; } = "";
+    public int By { get; set; }
+    public string Line { get; set; } = "";
+    public string Says { get; set; } = "";
+    public string Told { get; set; } = "";
 }

@@ -1,0 +1,974 @@
+{
+  "//": "What a poor house can do (docs/EVENTS.md): plays that a house with little in the treasury can afford from its second year, each with something that comes of it. Written by hand; see text/poor.json.",
+  "events": [
+    {
+      "id": "the_empty_berth",
+      "scene": "shipyard",
+      "tier": "situation",
+      "weight": 26,
+      "repeatable": false,
+      "when": [
+        {
+          "type": "resource",
+          "resource": "credits",
+          "op": "lte",
+          "value": 12
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 2
+        },
+        {
+          "type": "resource",
+          "resource": "credits",
+          "op": "gte",
+          "value": 3
+        }
+      ],
+      "choices": [
+        {
+          "id": "put_in_three_hundred",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "poor_berth_share",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{self.name} put 300 credits into a workshop in an empty berth, for a third share of whatever it came to."
+            }
+          ]
+        },
+        {
+          "id": "rent_it_by_the_month",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 2
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "poor_berth_rent",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{self.house} let an empty berth to a fitter by the month."
+            }
+          ]
+        },
+        {
+          "id": "keep_the_berth",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} kept an empty berth clear, for a ship that the house did not have."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what_they_made_in_the_berth",
+      "scene": "market",
+      "tier": "situation",
+      "weight": 40,
+      "repeatable": false,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "poor_berth_share",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "the_empty_berth",
+          "value": true,
+          "years": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "take_the_box",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 10
+            },
+            {
+              "type": "log",
+              "text": "The workshop in the empty berth paid {self.house} its third, in a box."
+            }
+          ]
+        },
+        {
+          "id": "leave_it_in",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 5
+            },
+            {
+              "type": "adjustResource",
+              "resource": "materials",
+              "delta": 4
+            },
+            {
+              "type": "adjustResource",
+              "resource": "manpower",
+              "delta": 2
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "economics",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} left half the share in the workshop. By the year's end it was making four hundred valves a month, and there was a night shift."
+            }
+          ]
+        },
+        {
+          "id": "put_their_name_over_it",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 6
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "The sign over the old berth said DELL, in letters that could be read from the lane. Nobody at {self.house} had been asked to stand in front of it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_crate_with_no_name",
+      "scene": "dock-office",
+      "tier": "situation",
+      "weight": 26,
+      "repeatable": false,
+      "when": [
+        {
+          "type": "resource",
+          "resource": "credits",
+          "op": "lte",
+          "value": 12
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "put_the_seal_on",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 5
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "corruption",
+              "delta": 1
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "poor_crate_sealed",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "A crate went through the gate under the seal of {self.house}. No one at the house could say afterwards what had been in it."
+            }
+          ]
+        },
+        {
+          "id": "have_it_opened",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 1
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "poor_crate_opened",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{self.name} had a smuggler's crate opened on the dock. It was full of children's shoes, on which the dues had not been paid."
+            }
+          ]
+        },
+        {
+          "id": "show_the_captain_out",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} was offered 500 credits for the use of the house's seal, and gave them back."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_question_about_a_seal",
+      "scene": "audience",
+      "tier": "situation",
+      "weight": 60,
+      "repeatable": false,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "poor_crate_sealed",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "a_crate_with_no_name",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "say_it_was_stolen",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustCounter",
+              "key": "corruption",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told the customs that the seal had been stolen, and had a new one cut. The old one was in a drawer."
+            }
+          ]
+        },
+        {
+          "id": "say_you_sealed_it",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -4
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told the customs who had put the seal on the crate, and paid the fine on the spot."
+            }
+          ]
+        },
+        {
+          "id": "give_them_the_captain",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": -1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "The customs had the captain's name from {self.house}, and paid the usual reward for it. The small freighters stopped calling."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "an_old_toll",
+      "scene": "own",
+      "tier": "situation",
+      "weight": 26,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "debtor",
+          "when": [
+            {
+              "type": "office",
+              "role": "debtor",
+              "office": "head",
+              "present": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "debtor",
+              "value": false
+            },
+            {
+              "type": "resource",
+              "role": "debtor",
+              "resource": "credits",
+              "op": "gte",
+              "value": 10
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "resource",
+          "resource": "credits",
+          "op": "lte",
+          "value": 12
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "send_the_whole_bill",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 9
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -9,
+              "role": "debtor"
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "debtor",
+              "to": "self",
+              "delta": -14
+            },
+            {
+              "type": "log",
+              "text": "{self.house} sent {debtor.name} a bill for a toll twenty-six years old, and it was paid to the last credit."
+            }
+          ]
+        },
+        {
+          "id": "ask_for_the_toll_alone",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 4
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -4,
+              "role": "debtor"
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "debtor",
+              "to": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} asked {debtor.name} for an old toll without the interest, and had it by return."
+            }
+          ]
+        },
+        {
+          "id": "send_the_letter_as_a_gift",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "debtor",
+              "to": "self",
+              "delta": 14
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} found an old debt of {debtor.name}'s house, and made {debtor.him} a present of the proof."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "an_escort_for_a_barge",
+      "scene": "bridge",
+      "tier": "situation",
+      "weight": 26,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "patron",
+          "when": [
+            {
+              "type": "office",
+              "role": "patron",
+              "office": "head",
+              "present": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "patron",
+              "value": false
+            },
+            {
+              "type": "wealth",
+              "role": "patron",
+              "op": "gte",
+              "tier": "rich"
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "resource",
+          "resource": "credits",
+          "op": "lte",
+          "value": 12
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 2
+        },
+        {
+          "type": "fleetStrength",
+          "role": "self",
+          "op": "gte",
+          "value": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "take_the_six_hundred",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 6
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "patron",
+              "to": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "A ship of {self.house} went in front of {patron.name}'s wedding barge, for a fee, and stood off when the pictures were taken."
+            }
+          ]
+        },
+        {
+          "id": "go_as_a_guest",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "patron",
+              "to": "self",
+              "delta": 12
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} would not be paid to escort {patron.name}'s barge, and went to the wedding instead."
+            }
+          ]
+        },
+        {
+          "id": "double_and_in_the_pictures",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 10
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "patron",
+              "to": "self",
+              "delta": -6
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "In every picture of the wedding there was a ship of {self.house}, very close, with all her lights on. It had cost {patron.name} 1,000 credits."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what_they_would_pay_to_know",
+      "scene": "intrigue",
+      "tier": "situation",
+      "weight": 26,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "asker",
+          "when": [
+            {
+              "type": "office",
+              "role": "asker",
+              "office": "head",
+              "present": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "asker",
+              "value": false
+            },
+            {
+              "type": "resource",
+              "role": "asker",
+              "resource": "credits",
+              "op": "gte",
+              "value": 10
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "resource",
+          "resource": "credits",
+          "op": "lte",
+          "value": 12
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "tell_all_three",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 7
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "asker",
+              "to": "self",
+              "delta": 6
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustCounter",
+              "key": "goodwill",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told {asker.name} what had been said at other people's tables. There were fewer dinners after that."
+            }
+          ]
+        },
+        {
+          "id": "tell_three_wrong_things",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 7
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "intrigue",
+              "delta": 1
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "poor_sold_a_lie",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{asker.name} paid {self.house} 700 credits for three secrets. None of them was true."
+            }
+          ]
+        },
+        {
+          "id": "say_you_were_a_guest",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "asker",
+              "to": "self",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} was offered 700 credits for what was said at other people's tables, and would not sell it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_second_was_underlined",
+      "scene": "senate-dome",
+      "tier": "situation",
+      "weight": 60,
+      "repeatable": false,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "poor_sold_a_lie",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "what_they_would_pay_to_know",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "send_back_the_money",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -7
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.house} sent back 700 credits, with no letter. It was understood to be an apology."
+            }
+          ]
+        },
+        {
+          "id": "offer_the_lesson",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "intrigue",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} gave a lesson in keeping a straight face, and was given dinner for it. It was remarked how much the two of them laughed."
+            }
+          ]
+        },
+        {
+          "id": "say_you_believed_it",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustCounter",
+              "key": "corruption",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} was astonished to hear that the three houses had voted as they did, and said so in writing."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_good_silver",
+      "scene": "feast",
+      "tier": "situation",
+      "weight": 26,
+      "repeatable": false,
+      "when": [
+        {
+          "type": "resource",
+          "resource": "credits",
+          "op": "lte",
+          "value": 8
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "sell_it_at_four",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 6
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "The silver of {self.house} was sold by weight at four in the afternoon. The house kept a fish slice."
+            }
+          ]
+        },
+        {
+          "id": "pawn_it_for_three_years",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 4
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "poor_silver_pawned",
+              "value": true
+            },
+            {
+              "type": "log",
+              "text": "{self.house} pawned the silver for 400 credits and three years."
+            }
+          ]
+        },
+        {
+          "id": "lay_the_table",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent the silver dealer away, and {self.house} dined off all forty places. There were five at the table."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "three_years_in_a_box",
+      "scene": "market",
+      "tier": "situation",
+      "weight": 60,
+      "repeatable": false,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "poor_silver_pawned",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "the_good_silver",
+          "value": true,
+          "years": 3
+        }
+      ],
+      "choices": [
+        {
+          "id": "buy_it_back",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -5
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "{self.house} bought back the silver. It was laid the same night, all forty places."
+            }
+          ]
+        },
+        {
+          "id": "take_the_spoon",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "The silver of {self.house} was sold after all. {self.name} kept a spoon."
+            }
+          ]
+        },
+        {
+          "id": "ask_for_another_year",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} paid a year's interest on the silver, and left it where it was."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

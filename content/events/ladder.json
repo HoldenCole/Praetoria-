@@ -521,7 +521,7 @@
     },
     {
       "id": "your_name_in_the_scandal",
-      "tier": "situation",
+      "moment": true, "tier": "situation",
       "weight": 40,
       "repeatable": true,
       "when": [
@@ -611,7 +611,7 @@
     },
     {
       "id": "one_of_yours_is_removed",
-      "scene": "senate",
+      "moment": true, "scene": "senate",
       "tier": "situation",
       "weight": 40,
       "repeatable": true,

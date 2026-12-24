@@ -352,6 +352,11 @@ public sealed class TurnController
                 if (Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { Presentation.AimPayoff.Flag }, _briefing.Select(b => b.Fired.Def.Id)) is { } done) { _briefing.Add(new BriefingItem(done)); told++; World.WorldCounters[Director.LullCounter] = 0; }
                 Presentation.AimPayoff.Dealt(World);
             }
+            // a turning point in the family is always a scene, and does not wait on the draw (FamilySystem.Turnings; docs/EVENTS.md)
+            foreach (var turning in FamilySystem.Turnings.Where(World.HasFlag))
+                if (!_briefing.Any(b => b.Fired.Def.Conditions.OfType<WorldFlagCondition>().Any(c => c.Value && c.Flag == turning))
+                    && Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { turning }, _briefing.Select(b => b.Fired.Def.Id)) is { } turned)
+                { _briefing.Add(new BriefingItem(turned)); World.WorldCounters[Director.LullCounter] = 0; break; }
             // the Imperial court's report of the year, if it has one, is the year's report (ImperialCourt; round 2, F-01 and F-05)
             if (ImperialCourt.Check(World) is { } court)
             {
@@ -479,7 +484,7 @@ public sealed class TurnController
 
         var cmd = new ResolveChoiceCommand(Engine, item.Fired, choiceId, World.ProtagonistId);
         bool ok = Executor.TryExecute(cmd, Context());
-        if (ok) { item.Resolved = true; item.ChosenId = choiceId; item.Reply = Presentation.Replies.To(World, _content, item.Fired, choiceId); }
+        if (ok) { Presentation.Recollection.Told(World, _content, item.Fired); Presentation.Recollection.Keep(World, _content, item.Fired, choiceId); item.Resolved = true; item.ChosenId = choiceId; item.Reply = Presentation.Replies.To(World, _content, item.Fired, choiceId); }
         SyncRng();
         return ok;
     }

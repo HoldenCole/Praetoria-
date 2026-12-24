@@ -92,4 +92,60 @@ public class RepliesTests
         Assert.Contains("5 to 2", ask.Text); Assert.Contains(world.Name, ask.Text); Assert.Contains("1 more year", ask.Text);
         Assert.Null(PeaceAsk.For(w, fired, "refuse_terms"));
     }
+
+    [Fact]
+    public void WhatYouDid_IsBroughtUpOnce_WhenYouMeetAgain()
+    {
+        var w = New(); var me = w.Protagonist!; var foe = Other(w); foe.Age = Math.Max(foe.Age, 30);
+        FiredEvent Of(string id, string role) => new(Content.Event(id)!, new Binding(me.Id).With(role, foe.Id));
+        // the first report whose answer moves its one person far, and whose chronicle line names them
+        var def = Content.Events.First(e => e.Roles.Count == 1 && StartPlot.NameOf(e) == null && e.Choices.Any(Deep));
+        var pick = def.Choices.First(Deep); string role = def.Roles[0].Name;
+        bool Deep(Choice c) => c.Effects.OfType<AdjustRelationshipEffect>().Any(r => r.To == "self" && r.From != "self" && Math.Abs(r.Delta) >= Recollection.Deep) && c.Effects.OfType<LogEffect>().Any(l => l.Text.Contains(".name}") && !l.Text.StartsWith("{self"));
+        Recollection.Keep(w, Content, Of(def.Id, role), pick.Id);
+        var kept = Assert.Single(foe.Recalls); Assert.DoesNotContain("{", kept.Line);
+        var next = Content.Events.First(e => e.Id != def.Id && e.Roles.Count == 1 && StartPlot.NameOf(e) == null && Content.Campaigns.ChapterOf(e.Id) == null);
+        var met = Of(next.Id, next.Roles[0].Name);
+        Assert.Null(Recollection.For(w, Content, met));                  // too soon
+        w.Turn += Recollection.After;
+        Assert.Same(kept, Recollection.For(w, Content, met)!.Value.What);
+        Recollection.Told(w, Content, met);
+        Assert.Same(kept, Recollection.For(w, Content, met)!.Value.What);   // still there when the report is read again
+        w.Turn++; Assert.Null(Recollection.For(w, Content, met));
+        var back = SaveSystem.Deserialize(SaveSystem.Serialize(w)); Assert.Equal(kept.Line, back.Char(foe.Id)!.Recalls.Single().Line);
+    }
+
+    [Fact]
+    public void InAFewGames_SomebodyBringsSomethingUp()
+    {
+        int said = 0, years = 0;
+        foreach (var start in new[] { "the_circling_heir", "the_new_man" })
+        {
+            var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(Root, start), 11); var tc = new TurnController(w, Content); tc.BeginTurn();
+            for (int y = 0; y < 15; y++, years++)
+            {
+                foreach (var b in tc.Briefing.Where(b => !b.Resolved).ToList())
+                {
+                    if (Recollection.For(w, Content, b.Fired) != null) said++;
+                    foreach (var o in tc.Offer(b).Where(o => o.Available)) if (tc.Resolve(b, o.Choice.Id)) break;
+                }
+                tc.EndTurn(); tc.BeginTurn();
+            }
+        }
+        Assert.InRange(said, 2, years);
+    }
+
+    [Fact]
+    public void AKinsmanGoneOver_IsAlwaysAScene_TheYearAfter()
+    {
+        for (ulong seed = 1; seed <= 3; seed++)
+        {
+            var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(Root, "the_circling_heir"), seed); var tc = new TurnController(w, Content); tc.BeginTurn();
+            var me = w.Protagonist!; var kin = w.Characters.Values.First(c => c.Alive && c.HouseId == me.HouseId && c.Id != me.Id && c.Age >= 18);
+            var to = w.Characters.Values.First(c => c.Alive && c.HouseId != me.HouseId && w.House(c.HouseId) != null);
+            FamilySystem.Defect(w, kin, to, w.House(me.HouseId)!);
+            tc.EndTurn(); tc.BeginTurn();
+            Assert.Contains(tc.Briefing, b => b.Fired.Def.Id == "the_kin_who_left" && b.Fired.Binding.All.Values.Contains(kin.Id));
+        }
+    }
 }

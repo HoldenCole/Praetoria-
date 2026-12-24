@@ -93,6 +93,11 @@
                 {
                     <p class="ev-prose @(i == 0 && dropCap ? "cap" : "") @(i == 0 && paras[i].Length > 1 && paras[i][1] == ' ' ? "word" : "")">@(i == 0 ? Prose(paras[i]) : paras[i])</p>
                 }
+                @* what they have not forgotten (docs/EVENTS.md, "They remember") *@
+                @if (b.Item.Question == null && lead.ch != null && Recollection.For(w, G.Content!, b.Item.Fired) is { } past && past.Who.Id == lead.ch.Id)
+                {
+                    <div class="ev-quote ev-past @(past.What.By > 0 ? "well" : "ill")" data-recalled="@past.What.Turn"><p class="says">@past.What.Says</p><p class="was"><b>Year @past.What.Turn</b> @past.What.Line</p></div>
+                }
                 @if (rest.Count > 0)
                 {
                     <div class="ev-also">

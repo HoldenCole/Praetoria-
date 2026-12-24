@@ -68,6 +68,9 @@
 /* what the game adds (the occasion's facts): a quote block on a darker band with a brass rule and a small-capital head */
 .ev-quote { margin-top: .9333rem; padding: .6rem .9333rem .6667rem; font: 400 .9333rem/1.45 var(--f-ui); color: var(--ink); white-space: pre-line;
   background: linear-gradient(90deg, rgba(0, 0, 0,.42), rgba(0, 0, 0,.18)); box-shadow: inset 2px 0 0 var(--brass); }
+/* what they have not forgotten (EventWindow, data-recalled): their line, then what the chronicle wrote with its year */
+.ev-past { white-space: normal; border-left: 3px solid var(--good); } .ev-past.ill { border-left-color: var(--bad); }
+.ev-past p { margin: 0; } .ev-past .says { font: 400 1.1333rem/1.4 var(--f-prose); } .ev-past .was { margin-top: .3333rem; color: var(--ink-dim); } .ev-past .was b { font-weight: 600; color: var(--ink); margin-right: .4rem; }
 .ev-quote .qh { font: 600 .8rem/1 var(--f-ui); color: var(--brass-ink); margin-bottom: .4rem; }
 
 /* ---- the choices: full-width plates, a gold disc with the digit, the label, the stakes as chips ---- */

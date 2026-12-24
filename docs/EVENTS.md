@@ -412,6 +412,27 @@ leave, a suit and a charge with their answers, and the alert that opens the char
 command; and six starts played ten years, every
 question plainly worded, not past its deadline, and every open answer a command that can be carried out.
 
+### A family's turning points (2026-12-24)
+
+One of the house gone over to another, one of them or you put out of office, an attempt on the family, a plot of yours come out: each is always a
+scene in the reports of the year after (`FamilySystem.Turnings`; the reports carry `"moment": true`), at most one a year, and is not left to the
+draw. A kinsman put out of office speaks of it the next time they come to you (`Recollection.Shame`).
+
+### What a poor house can do (2026-12-24)
+
+Six plays a house with little in the treasury can afford from its second year, and four reports on what comes of them (`content/events/poor.json`;
+the strategy buyer asked for "three or four affordable plays"): a third share in a fitter's workshop, a crate that wants a seal, an old toll,
+an escort for a wedding barge, what was said at other people's tables, the good silver. They ask for 1,200 credits or less in the treasury, weigh
+26 against a common report's 5 to 8, and each happens once.
+
+### They remember (2026-12-24)
+
+An answer that moves somebody's opinion of the head by 10 or more, and that the chronicle writes a line about naming them, is kept with that
+person (`Character.Recalls`, four at most; `src/Core/Presentation/Recollection.cs`). The next time they stand first in a report, two years on or
+later, they bring it up: a line in their own voice, one of eight for kin or for others, for good or for ill, and under it what the chronicle
+wrote, with its year. Each is brought up once. A plot's scenes and a written story's bring nothing up, since they already speak of the ones
+before. A new report needs nothing for this but the `log` line it should have anyway, with the person's name in it.
+
 ### How you came here (2026-12-24)
 
 Each of the eight open starts begins with three scenes before its first year (`content/prologue.json`, `PrologueCatalog`, `PrologueCommand`,

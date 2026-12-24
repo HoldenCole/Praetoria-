@@ -405,9 +405,9 @@
     },
     {
       "id": "the_knife_turned",
-      "scene": "intrigue",
+      "moment": true, "scene": "intrigue",
       "tier": "setpiece",
-      "weight": 6,
+      "weight": 40,
       "repeatable": true,
       "roles": [
         {
@@ -547,8 +547,8 @@
     },
     {
       "id": "the_plot_exposed",
-      "tier": "setpiece",
-      "weight": 6,
+      "moment": true, "tier": "setpiece",
+      "weight": 40,
       "repeatable": true,
       "roles": [],
       "when": [
@@ -797,8 +797,8 @@
     },
     {
       "id": "the_kin_who_left",
-      "tier": "setpiece",
-      "weight": 6,
+      "moment": true, "tier": "setpiece",
+      "weight": 40,
       "repeatable": true,
       "roles": [
         {

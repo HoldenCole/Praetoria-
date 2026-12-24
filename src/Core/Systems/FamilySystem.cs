@@ -17,6 +17,10 @@ public sealed class FamilySystem
     public const string KinDefectedFlag = "kin_defected", LeftYourHouseChar = "left_your_house";
     public const int DefyBelow = -20;
     public const int DefectBelow = -60;
+    /// <summary>What is always told as a scene the year after it happens, one a year, the first of them first: one of the house gone over to
+    /// another, a kinsman or the head put out of office, an attempt on the family, a plot of the head's own come out (the price trend,
+    /// 2026-12-23: "in A he deserted to our enemy and I found out from a log").</summary>
+    internal static readonly string[] Turnings = { KinDefectedFlag, LadderSystem.KinExposedFlag, LadderSystem.ExposedFlag, "knife_turned", "plot_exposed" };
 
     public void Tick(World w)
     {
@@ -87,7 +91,7 @@ public sealed class FamilySystem
     /// new house as one taken in, under their own name, outside its line. The head is told in order, among the family's news (the persona
     /// playtest, round 2, M-07: "Your cousin Castor Serval has left House Serval for House Thalen, your enemy's house. Rowena Thalen has
     /// taken him in.").</summary>
-    internal static void Defect(World w, Character kin, Character patron, House from)
+    public static void Defect(World w, Character kin, Character patron, House from)
     {
         var to = w.House(patron.HouseId);
         if (to == null) return;

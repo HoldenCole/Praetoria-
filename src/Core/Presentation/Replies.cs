@@ -63,10 +63,10 @@ public static class Replies
     }
     private static uint Hash(string s) { uint h = 2166136261; foreach (char ch in s) h = (h ^ ch) * 16777619; return h; }
 
-    /// <summary>How somebody speaks, from the first of their natures that has a voice of its own.</summary>
+    /// <summary>How somebody speaks, from the first of their natures, by name, that has a voice of its own.</summary>
     public static string TemperOf(Character c)
     {
-        foreach (string t in c.NatureTraits)
+        foreach (string t in c.NatureTraits.OrderBy(t => t, StringComparer.Ordinal))   // a set's own order is not kept by a save
             switch (t)
             {
                 case "Proud" or "Arrogant": return "proud";
