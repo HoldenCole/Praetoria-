@@ -1,0 +1,808 @@
+{
+  "//": "THE IMPERIAL COURT'S PLOT, 'The Washing': Elara is the last of House Ilvane, proscribed when the throne was new, and was carried out at four years old in a basket of washing. Her nurse comes to Cassian with a deed; Valmont holds what was theirs; and the Emperor's father signed the decree. StartPlot deals it a step every other year (docs/EVENTS.md, 'A plot for each start'). Written by hand.",
+  "events": [
+    {
+      "id": "a_client_with_no_name",
+      "scene": "audience",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_imperial_court",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "the_advocate_thorne",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 3
+        }
+      ],
+      "choices": [
+        {
+          "id": "take_her_case",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "nurse_taken",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} took a client who would not give a name. The clerk entered her in the book as “the lady with the basket”."
+            }
+          ]
+        },
+        {
+          "id": "ask_who_sent_her",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "nurse_asked",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} read a deed aloud to an old woman, twice, and asked her a question that she would not answer."
+            }
+          ]
+        },
+        {
+          "id": "send_her_home_safe",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "nurse_sent",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} paid an old woman's passage home. She thanked {self.him}, and did not go."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what_elara_paid_for",
+      "scene": "family",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "elara",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "elara",
+              "flag": "carried_out_in_a_basket",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "elara",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_imperial_court",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "the_advocate_thorne",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "a_client_with_no_name",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "say_which_name",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "elara_named",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "elara",
+              "to": "self",
+              "delta": 30
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} and {elara.name} were up very late over the fief's accounts. The books were found in the morning, still open, under two glasses."
+            }
+          ]
+        },
+        {
+          "id": "say_you_should_have_known",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "elara_hurt",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "elara",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 8
+            },
+            {
+              "type": "log",
+              "text": "There was a silence in {self.name}'s house that lasted nine days. The household went about on tiptoe until it was over."
+            }
+          ]
+        },
+        {
+          "id": "close_the_book",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "elara_kept",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "elara",
+              "to": "self",
+              "delta": 18
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} closed the fief's accounts for the year, and passed every line of them without a question."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what_valmont_knows",
+      "scene": "intrigue",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "marius",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "marius",
+              "flag": "who_holds_what_was_theirs",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_imperial_court",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "the_advocate_thorne",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "what_elara_paid_for",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "drop_the_case",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "case_dropped",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "marius",
+              "to": "self",
+              "delta": 12
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "{self.name} let a small case go by without pleading it, and was seen to take tea with {marius.name}."
+            }
+          ]
+        },
+        {
+          "id": "tell_him_shes_well",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "case_filed",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "marius",
+              "to": "self",
+              "delta": -15
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} entered a suit for one house and an orchard against {marius.name}, and the whole bar came to look at the paper."
+            }
+          ]
+        },
+        {
+          "id": "ask_what_three_cost",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "case_bribes",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "marius",
+              "to": "self",
+              "delta": -10
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 2
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "Three advocates of the Imperial bar left it within the month, for their health. {self.name} was said to know something about it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_age_of_an_enemy",
+      "scene": "court",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "octavian",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "octavian",
+              "flag": "whose_father_signed_it",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_imperial_court",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "the_advocate_thorne",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "what_valmont_knows",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "plead_the_washing",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "plead_child",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "octavian",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told the Emperor's bench a story about some washing. It was the only plea entered. There was no answer to it."
+            }
+          ]
+        },
+        {
+          "id": "plead_the_law",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "plead_law",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "octavian",
+              "to": "self",
+              "delta": 8
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "law",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} spoke for two hours on whether an infant may be an enemy of the throne. It is still set as an exercise."
+            }
+          ]
+        },
+        {
+          "id": "plead_his_father",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "plead_father",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "octavian",
+              "to": "self",
+              "delta": 20
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 8
+            },
+            {
+              "type": "log",
+              "text": "{self.name} asked the Emperor a question in open court. He did not answer it for so long that the ushers looked at one another."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_second_sentence",
+      "scene": "family",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "elara",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "elara",
+              "flag": "carried_out_in_a_basket",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "elara",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_imperial_court",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "the_advocate_thorne",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "the_age_of_an_enemy",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "both_names_on_the_gate",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "gate_both",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "elara",
+              "to": "self",
+              "delta": 25
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "A mason cut a second name over the gate at Lesser Marrow. People came out from the town to see how it was spelled."
+            }
+          ]
+        },
+        {
+          "id": "whichever_you_answer_to",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "gate_hers",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "elara",
+              "to": "self",
+              "delta": 20
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -6
+            },
+            {
+              "type": "log",
+              "text": "{elara.name} signed a letter with a name that had not been written in twenty years, and then found that she had nobody to send it to, and sent it to {self.name}."
+            }
+          ]
+        },
+        {
+          "id": "ask_for_the_orchard",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "gate_orchard",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "elara",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 8
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "House Valmont gave up one house, an orchard and eight hundred credits in back rents, and was said to have got off lightly."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_second_sentence_unread",
+      "scene": "audience",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_imperial_court",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "the_advocate_thorne",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "the_age_of_an_enemy",
+          "value": true,
+          "years": 3
+        },
+        {
+          "type": "eventFired",
+          "event": "the_second_sentence",
+          "value": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "hang_the_basket_up",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "gate_both",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "A washing basket hangs in the hall at Lesser Marrow. Visitors who ask about it are told."
+            }
+          ]
+        },
+        {
+          "id": "give_the_nurse_a_room",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "gate_hers",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -6
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} took an old nurse into the house, and spent that winter's evenings listening."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thirty_at_the_gate",
+      "scene": "family",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_imperial_court",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "the_advocate_thorne",
+          "value": true
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "eventFired",
+              "event": "the_second_sentence",
+              "value": true,
+              "years": 2
+            },
+            {
+              "type": "eventFired",
+              "event": "the_second_sentence_unread",
+              "value": true,
+              "years": 2
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "lay_the_long_table",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -8
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "There is a dinner at Lesser Marrow every spring for people who were carried out in things. There has been a coal sack, a violin case, and the inside of a clock."
+            }
+          ]
+        },
+        {
+          "id": "find_them_places",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "House Thorne took nine new people into its service in one morning. It was remarked at court how many of them had the same nose."
+            }
+          ]
+        },
+        {
+          "id": "write_their_names_down",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -6
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} had nine names entered on the rolls that had not been written in twenty years. The clerk asked how each was spelled. Two of them had to think."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

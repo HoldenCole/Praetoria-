@@ -34,6 +34,8 @@ public static class EffectParser
         {
             case "setWorldFlag":
                 return new SetWorldFlagEffect(S(el, "flag"), B(el, "value", true));
+            case "takeAim":
+                return new Presentation.TakeAimEffect(S(el, "aim"));
             case "setCharFlag":
                 return new SetCharFlagEffect(S(el, "role"), S(el, "flag"), B(el, "value", true));
             case "adjustRelationship":

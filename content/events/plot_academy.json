@@ -1,0 +1,769 @@
+{
+  "//": "THE ACADEMY'S PLOT, 'The Tessaly Problem': the staff school's oldest problem, the one with no answer, is the last fight of Marcus's father, whose record says he left his station. He did not: he ordered the relief to stay away, and the relief, Lucan's father, could not bear to say so. StartPlot deals it a step every other year (docs/EVENTS.md, 'A plot for each start'). Written by hand.",
+  "events": [
+    {
+      "id": "the_tessaly_problem",
+      "scene": "dispatch",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "sela",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "sela",
+              "flag": "sat_beside_you",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_academy",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "the_captains_son",
+          "value": true
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 4
+        }
+      ],
+      "choices": [
+        {
+          "id": "work_it_tonight",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "tessaly_worked",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "tactics",
+              "delta": 1
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "sela",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sat up all night over a problem from the staff school. In the morning there were eleven answers on the floor, and none of them saved the ship."
+            }
+          ]
+        },
+        {
+          "id": "ask_who_wrote_it",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "tessaly_asked",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "sela",
+              "to": "self",
+              "delta": 8
+            },
+            {
+              "type": "log",
+              "text": "{self.name} wrote to {sela.name} to ask who had first set the staff school's oldest problem."
+            }
+          ]
+        },
+        {
+          "id": "tell_her_the_name",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "tessaly_named",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "sela",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told {sela.name} whose ship was in the staff school's problem. She wrote it on the board, and nobody rubbed it out."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lost_his_station",
+      "scene": "dock-office",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "ren",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "ren",
+              "flag": "the_archive_friend",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_academy",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "the_captains_son",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "the_tessaly_problem",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "whose_hand_is_it",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "margin_asked",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "ren",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} spent an afternoon among the fleet's old papers with {ren.name}, looking for a man by his handwriting."
+            }
+          ]
+        },
+        {
+          "id": "take_the_page",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "page_taken",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "ren",
+              "to": "self",
+              "delta": -8
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "A page went missing from the fleet's old papers. {ren.name} reported it, as she had to, and did not say who had been there."
+            }
+          ]
+        },
+        {
+          "id": "leave_it_and_thank_her",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "page_left",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 7
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "ren",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "log",
+              "text": "{self.name} read a report two floors under the Academy, put it back in its place, and walked home by the long way."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_hand_in_the_margin",
+      "scene": "audience",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "lucan",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "lucan",
+              "flag": "the_legates_son",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_academy",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "the_captains_son",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "lost_his_station",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "make_him_sit_down",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "lucan_let_in",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "lucan",
+              "to": "self",
+              "delta": 25
+            },
+            {
+              "type": "log",
+              "text": "{lucan.name} called on {self.name} and stayed until two in the morning. Neither house could remember such a thing."
+            }
+          ]
+        },
+        {
+          "id": "ask_him_to_say_it_in_hall",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "lucan_unsaid",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "lucan",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{lucan.name} stood up at the Academy's dinner and took back something he had said there as a boy. Most of those present had to have it explained."
+            }
+          ]
+        },
+        {
+          "id": "shut_the_door",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "lucan_shut_out",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "lucan",
+              "to": "self",
+              "delta": -20
+            },
+            {
+              "type": "log",
+              "text": "{lucan.name} came to {self.name}'s house, and was a quarter of an hour in the hall, and went away again."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_letter_from_the_corwins",
+      "scene": "dispatch",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_academy",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "the_captains_son",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "lost_his_station",
+          "value": true,
+          "years": 3
+        },
+        {
+          "type": "eventFired",
+          "event": "the_hand_in_the_margin",
+          "value": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "write_and_ask",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "lucan_let_in",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} wrote to House Corwin about an old report. The answer was four pages long, and civil."
+            }
+          ]
+        },
+        {
+          "id": "wear_the_badge",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "lucan_shut_out",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} began to wear an old cap badge that was not of any ship on the list."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_buoy",
+      "scene": "shipyard",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_academy",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "the_captains_son",
+          "value": true
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "eventFired",
+              "event": "the_hand_in_the_margin",
+              "value": true,
+              "years": 1
+            },
+            {
+              "type": "eventFired",
+              "event": "a_letter_from_the_corwins",
+              "value": true,
+              "years": 1
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "hear_it_alone",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -5
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "buoy_alone",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 8
+            },
+            {
+              "type": "log",
+              "text": "{self.name} bought a log buoy from a salvager on the Tessaly lanes, shut the door, and did not come down to supper."
+            }
+          ]
+        },
+        {
+          "id": "hear_it_with_the_house",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -10
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "buoy_shared",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} played the last log of Captain Aulus Vega to everyone at Tessaly, down to the kitchen. The old steward asked to hear the joke again."
+            }
+          ]
+        },
+        {
+          "id": "send_it_to_the_archive",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -5
+            },
+            {
+              "type": "setWorldFlag",
+              "flag": "buoy_sent",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} bought a log buoy from a salvager and sent it to the fleet's archive with the seal still on. The archive played it, and then played it again to an admiral."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "do_not_come",
+      "scene": "hall-ring",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_academy",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "the_captains_son",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "the_buoy",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "strike_the_words",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "tessaly_cleared",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "The log of Captain Aulus Vega was read in the Academy's hall, and three words were struck from an old report. The roll is still called by house, the greatest first. They stood up for Vega."
+            }
+          ]
+        },
+        {
+          "id": "spare_the_legate",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "tessaly_spared",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "Captain Aulus Vega's record was put right. {self.name} asked that nobody should be blamed for the mistake, and would not say whose it had been."
+            }
+          ]
+        },
+        {
+          "id": "leave_the_problem",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "tessaly_kept",
+              "value": true
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "leadership",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "The staff school's oldest problem was given a name, the Tessaly Problem, and for the first time it was given an answer."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "full_marks",
+      "scene": "dock-office",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "plot:the_academy",
+          "value": true
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "the_captains_son",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "do_not_come",
+          "value": true,
+          "years": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "give_full_marks",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -6
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} marked a cadet's paper for the Academy, and gave the first full marks the Tessaly Problem has ever had."
+            }
+          ]
+        },
+        {
+          "id": "go_out_and_sit_down",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -8
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "leadership",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} spent an hour on a bench at the Academy with a first-term cadet. Neither would say what about. The cadet's house has since been found on the roll."
+            }
+          ]
+        },
+        {
+          "id": "offer_a_ship",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} promised a place in the house's service to a cadet with four terms still to serve."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

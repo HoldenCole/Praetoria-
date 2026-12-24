@@ -75,11 +75,12 @@
         "law": 1
       },
       "ambition": "master_the_senate",
-      "flags": [],
+      "flags": ["the_knights_orphan"],
       "//": "The knight's heir at sixteen: nothing yet but a name the great houses do not use."
     },
     {
       "id": "octavian_aurelian",
+      "flags": ["who_had_the_book_begun"],
       "name": "Octavian Aurelian",
       "house": "aurelian",
       "age": 63,
@@ -104,6 +105,7 @@
     },
     {
       "id": "livia_aurelian",
+      "flags": ["who_bought_the_book"],
       "name": "Livia Aurelian",
       "house": "aurelian",
       "age": 26,
@@ -128,6 +130,7 @@
     },
     {
       "id": "marius_valmont",
+      "flags": ["my_father_kept_quiet_for"],
       "name": "Marius Valmont",
       "house": "valmont",
       "age": 47,

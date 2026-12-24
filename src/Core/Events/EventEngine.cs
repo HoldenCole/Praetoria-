@@ -236,7 +236,11 @@ public sealed class EventEngine
         var ctx = new EvalContext(world, fired.Binding, Rng, _content);
         var list = new List<OfferedChoice>(fired.Def.Choices.Count);
         foreach (var choice in fired.Def.Choices)
+        {
+            // an aim not offered this time is no choice that is locked: it is not on the card (docs/GOALS.md, "When an aim is met")
+            if (choice.Requirements.OfType<WorldFlagCondition>().Any(c => c.Value && c.Flag.StartsWith(Presentation.AimPayoff.OfferPrefix, StringComparison.Ordinal) && !world.HasFlag(c.Flag))) continue;
             list.Add(new OfferedChoice(choice, Binder.AllHold(choice.Requirements, ctx)));
+        }
         return list;
     }
 

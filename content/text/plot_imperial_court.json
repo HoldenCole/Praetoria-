@@ -1,0 +1,85 @@
+{
+  "texts": [
+    {
+      "id": "a_client_with_no_name",
+      "title": "A Client With No Name",
+      "body": "She has waited through eleven other people, with a basket on her knees, and when it is her turn she will not give your clerk a name. She wants a deed read. It is for one house and an orchard, on a world that was House Ilvane's until the throne was new. The house is hers, she says. She nursed in it. The name of the giver is Ilvane, and it has not been lawful to write that name on a deed for twenty years. Any other advocate would have shown her the stairs, and she knows it, because three have. “I was told you would read it,” she says. “I was told you read everything.”",
+      "choices": {
+        "take_her_case": "Take the deed, and tell her that you will plead it.",
+        "ask_who_sent_her": "Read it to her, and ask her who told her to come.",
+        "send_her_home_safe": "Tell her to burn it, and pay her passage home (200 credits)."
+      }
+    },
+    {
+      "id": "what_elara_paid_for",
+      "title": "Twenty Credits a Month",
+      "body": "It is in the fief's own books, in the neat hand you married. Twenty credits a month, to a nurse, ever since the wedding. There is no nurse in this house. {elara.name} sees which page you have open and puts down what she is carrying. “I was four,” she says. “She told the soldiers that I was the washing. She walked out through the gate with the basket on her hip, and one of them held it for her.” She sits. “I am Elara Ilvane. If you had known it when you married me, the law would have had your fief. So I did not tell you. Then I could not think how to.”",
+      "choices": {
+        "say_which_name": "Ask her which name she would like you to use.",
+        "say_you_should_have_known": "Tell her that you had a right to know, and then stay.",
+        "close_the_book": "Shut the ledger, and say that she has always been good at sums."
+      }
+    },
+    {
+      "id": "what_valmont_knows",
+      "title": "Valmont's Orchard",
+      "body": "{marius.name} has a great house's manners when he wants something. He has ordered tea. The orchard is on a world of his. It was given to his house the month after the Ilvanes ran, along with the mines and the plate. “An old woman has been to four advocates with a deed,” he says. “Three of them came to me. You did not.” He turns his cup so that the handle points at you. “I do not mind about an orchard. But I do ask myself why a clever person would touch that name with a pole. Drop it, and I shall stop asking.” He smiles. “How is your wife?”",
+      "choices": {
+        "drop_the_case": "Tell him the case was only ever about apples, and drop it.",
+        "tell_him_shes_well": "Tell him she is well, and that you will see him before the bench.",
+        "ask_what_three_cost": "Ask what he paid the other three, and write it down."
+      }
+    },
+    {
+      "id": "the_age_of_an_enemy",
+      "title": "How Old Is an Enemy",
+      "body": "It has come up to the Emperor's bench, as everything does with that name in it. {octavian.name} has had the decree brought in, the thing itself, in its case. It is his father's, and it is one sentence long. All of the blood of Sabran and of Ilvane, wherever found. He reads it aloud and lays it down. “It does not say how old,” he remarks. Nobody in the hall is breathing much. He looks at you over the paper. He knew your name once before for a thing you said in this room. “You had something to say about an orchard,” he says. “I do not think that it is about an orchard. Do you?”",
+      "choices": {
+        "plead_the_washing": "Tell him about a soldier who once held a basket of washing.",
+        "plead_the_law": "Argue that no court has ever found a child of four an enemy.",
+        "plead_his_father": "Ask him what he said to his father, the night it was signed."
+      },
+      "versions": [
+        {
+          "if": "case_dropped",
+          "body": "You had let it go, and it has come up all the same. The old woman has walked into the Emperor's hall with her basket and asked for him by his first name, which she used when he was a boy and ate her employers' apples. {octavian.name} has had the decree brought in. It is his father's, and one sentence long. All of the blood of Sabran and of Ilvane, wherever found. “It does not say how old,” he remarks, and lays it down. Nobody in the hall is breathing much. “She tells me there was an advocate,” he says. “She says you stopped. I wonder whether you would like to begin again.”"
+        }
+      ]
+    },
+    {
+      "id": "the_second_sentence",
+      "title": "The Second Sentence",
+      "body": "The decree has two sentences now. The Emperor wrote the second himself, under his father's, and the ink has been let dry in public so that nobody can say it was slipped in. Save those who were children. It is in every hall in the Imperium by the end of the week. {elara.name} has read it standing up, in her coat, and then sat down on the stairs. She is lawful. She could sign her name to a letter tonight and nobody could come for it. There are perhaps thirty others, that she has ever heard of, all grown, all somebody else. “I have been so many people on paper,” she says. “I'm rather good at Thorne. What do you think?”",
+      "choices": {
+        "both_names_on_the_gate": "Have both names cut over the gate, hers above yours.",
+        "whichever_you_answer_to": "Tell her: the one you turn round for.",
+        "ask_for_the_orchard": "Say that you will ask Valmont for the orchard, for a start."
+      },
+      "versions": [
+        {
+          "if": "elara_hurt",
+          "body": "The decree has two sentences now. The Emperor wrote the second himself, under his father's, and let the ink dry in public. Save those who were children. {elara.name} has read it standing up, in her coat, and then sat down on the stairs. There were nine days, once, when you did not speak. Neither of you mentions them. She is lawful now. She could sign her name to a letter tonight, and nobody could come for it. “You said that you had a right to know,” she says, “and you had. So I am asking you first this time. Which of me would you like to be married to?”"
+        }
+      ]
+    },
+    {
+      "id": "the_second_sentence_unread",
+      "title": "Nobody to Read It To",
+      "body": "The decree has two sentences now. The Emperor wrote the second himself, under his father's, and let the ink dry in public. Save those who were children. Your clerk has brought up a fair copy, and stands there, because the person it was for is not in the house. The old nurse has come as well. She has put the basket down in the middle of your floor. It is only a basket. There is a mend in the side where a child once kicked through it. “I thought that you should have it,” she says. “She was no trouble, you know. She never made a sound.” Down in the street somebody is asking the way to your door.",
+      "choices": {
+        "hang_the_basket_up": "Hang the basket in the hall, where everyone must pass it.",
+        "give_the_nurse_a_room": "Give the nurse a room, and ask her to tell you all of it."
+      }
+    },
+    {
+      "id": "thirty_at_the_gate",
+      "title": "Somebody Else's Children",
+      "body": "They have been coming since the thaw, one and two at a time. A pilot. A cook. Two brothers who each thought that he was the only one. They were all under ten when the soldiers came, and carried out by somebody, in something, and they have had other names ever since. Now it is lawful, and there is one house where nobody will ask them to spell it. There are nine in your hall this morning. They do not know each other. They are standing about with their hats in their hands, looking at each other's ears and noses. The cook has started to laugh, or something like it. They all turn round when you come down.",
+      "choices": {
+        "lay_the_long_table": "Have the long table laid, and ask each of them what they were carried out in.",
+        "find_them_places": "Find each of them a place in the house's service.",
+        "write_their_names_down": "Send for the roll of the house, and write their names in it."
+      }
+    }
+  ]
+}

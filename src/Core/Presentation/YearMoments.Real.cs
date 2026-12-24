@@ -343,12 +343,13 @@ public static partial class YearMoments
         string title = aim.MetTurn == year && aim.MetTitle.Length > 0 ? aim.MetTitle
             : aim.Since == year && aim.Done.Count == 0 && Goals.Start(w, content, head, house) is { Reached: true } start ? start.Title : "";
         if (title.Length == 0) return;
-        string what = char.ToLowerInvariant(title[0]) + title[1..];
+        string what = char.ToLowerInvariant(title[0]) + title[1..]; var known = w.Honours.LastOrDefault(h => h.HouseId == house.Id && h.Turn == year);
         list.Add(new Moment(Ambition, "aim:" + house.Id + ":" + year, AmbitionWon, "The house's aim", "What the house set out to do",
-            $"{title}: it is done.", "Mark the day", "laurels",
+            known == null ? $"{title}: it is done." : $"{title}: it is done. It brings the house {AimPayoff.GainSays(known.Aim)} every year from now on.", "Mark the day", "laurels",
             new[] { new MomentFace(head.Id, "you · " + house.Name) }, Array.Empty<MomentFace>(), "",
             head.Id, YearInBrief.Family, "good", $"The house's aim is met: {what}.", "house")
-        { Why = $"The house set out to {what}, and it has. The aim's plate names what it sets out to do next." });
+        { Why = known == null ? $"The house set out to {what}, and it has. The aim's plate names what it sets out to do next."
+            : $"The house set out to {what}, and it has. From now on it is {AimPayoff.KnownFor(known.Aim)}, whoever heads it. What it sets out to do next is yours to say as the year opens." });
     }
 
     // ---------------- dressing the year's moments ----------------

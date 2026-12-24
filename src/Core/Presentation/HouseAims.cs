@@ -34,27 +34,35 @@ public static class HouseAims
         if (aim != null && aim.HeadId == p.Id)
         {
             if (For(w, content, p, house, aim) is not { Reached: true } g) return;   // under way
-            aim.Done.Add(aim.Id); aim.MetTurn = w.Turn; aim.MetTitle = g.Title;
+            string met = aim.Id; aim.Done.Add(met); aim.MetTurn = w.Turn; aim.MetTitle = g.Title;
             w.Log($"{p.Name} had done what {Pronoun.He(p)} set out to do for {house.Name}: {char.ToLowerInvariant(g.Title[0])}{g.Title[1..]}.");
             var next = Choose(w, p, house, aim.Done);
             next.Done = aim.Done; next.MetTurn = aim.MetTurn; next.MetTitle = aim.MetTitle; w.Aim = next;
+            AimPayoff.Pay(w, house, p, met, g.Title);   // what the house is known for from now on, and the scene the next year opens on
             return;
         }
-        w.Aim = Choose(w, p, house, Array.Empty<string>());
+        bool first = w.Aim == null; w.Aim = Choose(w, p, house, Array.Empty<string>());
+        if (first && start is { Reached: true }) AimPayoff.Pay(w, house, p, w.Start, start.Title);   // the start's own goal, met
     }
 
     /// <summary>The aim that fits the house as it stands, the ones named left out, with what the house stands at now.</summary>
     public static HouseAim Choose(World w, Character p, House house, IEnumerable<string> notThese)
     {
         var skip = notThese.ToHashSet();
-        string id = Order.FirstOrDefault(a => !skip.Contains(a) && Fits(w, p, house, a)) ?? Grow;
+        return Fresh(w, p, house, Order.FirstOrDefault(a => !skip.Contains(a) && Fits(w, p, house, a)) ?? Grow);
+    }
+
+    /// <summary>An aim begun now, with what the house stands at.</summary>
+    public static HouseAim Fresh(World w, Character p, House house, string id)
+    {
         return new HouseAim
         {
             Id = id, HeadId = p.Id, Since = w.Turn,
             Base = new Dictionary<string, int>
             {
                 ["worlds"] = Goals.WorldsHeld(w, house.Id), ["rank"] = Title.RankOf(house.Title), ["wealth"] = house.Wealth, ["legitimacy"] = house.Legitimacy,
-                ["treasury"] = house.Treasury.Credits, ["career"] = p.CareerRank
+                ["treasury"] = house.Treasury.Credits, ["career"] = p.CareerRank,
+                ["hulls"] = AimPayoff.HullsOf(w, house), ["victories"] = AimPayoff.VictoriesOf(w, house), ["ventures"] = w.BusinessesOf(house.Id).Count()
             }
         };
     }
@@ -85,6 +93,8 @@ public static class HouseAims
         int worlds = Goals.WorldsHeld(w, house.Id);
         switch (aim.Id)
         {
+            case AimPayoff.Realm or AimPayoff.Fortune or AimPayoff.Feared or AimPayoff.Law or AimPayoff.Blood:
+                (title, why, steps) = AimPayoff.Steps(w, content, p, house, aim); break;
             case Line:
             {
                 title = "Secure the line";
@@ -166,7 +176,7 @@ public static class HouseAims
             }
         }
         bool reached = steps.All(s => s.Done);
-        return new Goal("aim", title, why, steps, steps.Count == 0 ? 0 : steps.Count(s => s.Done) * 100 / steps.Count, reached, reached ? $"{title}: done." : "", null)
+        return new Goal("aim", title, $"{why} Met, it brings the house {AimPayoff.GainSays(aim.Id)} every year.", steps, steps.Count == 0 ? 0 : steps.Count(s => s.Done) * 100 / steps.Count, reached, reached ? $"{title}: done." : "", null)
             { AimYear = Math.Max(1, w.Turn - aim.Since) };   // chosen as a year ends: the year after is its first
     }
 

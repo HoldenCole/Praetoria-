@@ -77,7 +77,7 @@
         "intrigue": 1
       },
       "ambition": "master_the_senate",
-      "flags": [
+      "flags": ["the_advocate_thorne",
         "wed"
       ],
       "//": "An advocate at the Imperial court, the Merit path incarnate: climb by serving brilliantly, be ennobled. Honorable so the clean options are open; Ambitious so the dirty ones tempt."
@@ -102,13 +102,14 @@
         "charisma": 1
       },
       "ambition": "restore_house_fortunes",
-      "flags": [
+      "flags": ["carried_out_in_a_basket",
         "wed"
       ],
       "//": "His wife and his steward. The marriage makes heirs possible from turn 1; her ledger keeps the fief solvent."
     },
     {
       "id": "octavian_aurelian",
+      "flags": ["whose_father_signed_it"],
       "name": "Octavian Aurelian",
       "house": "aurelian",
       "age": 63,
@@ -157,6 +158,7 @@
     },
     {
       "id": "marius_valmont",
+      "flags": ["who_holds_what_was_theirs"],
       "name": "Marius Valmont",
       "house": "valmont",
       "age": 47,

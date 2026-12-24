@@ -63,6 +63,32 @@ What the house stood at when the aim was chosen is kept with it (`World.Aim`, a 
 years and a saved game keeps them. Choosing is the one write, once a year at the year's end (`HouseAims.Tick`, after the deaths);
 the rest reads. Nothing in the rules reads the aim.
 
+### When an aim is met (`AimPayoff`, `content/events/aims.json`)
+
+Added 2026-12-24, from the buyers (docs/PRICE.md: "a pay-off when an aim is met: a full moment with family and enemy reacting, a
+lasting bonus, then a choice of two or three harder aims that carry to the end of the reign"). When a start's own goal or a
+head's aim is met:
+
+- **The house is known for it.** `World.Honours` keeps one line for each aim a head has met, and each is a line of the house's
+  ledger every year from then on, whoever heads it: 300 credits for money mended or a house left greater; 100 credits and 1 clout
+  for a line secured, a voice won or a rank gained; 100 credits and 2 men for land or a name in arms. The card at the year's end
+  says what it brings.
+- **The next year opens on a scene of it**, beside the year's other reports and not in place of one: the head's spouse, or the one
+  of the house nearest to them, and the head of the house that likes them least. It is told in words of its own for each aim and
+  each start's goal (nineteen tellings).
+- **Its answer takes up a harder aim**, one of the three nearest to what was met, which stands until it is met or the head is
+  gone; or the head rests, and the next aim is the one that fits the house, as before. An aim not offered is not on the card.
+
+| Great aim | Steps | Every year, once met |
+|---|---|---|
+| Build a realm of the house's own | two worlds more (three at least); a governor on every one; unrest under 40 on every one | 400 credits, 3 men |
+| Make the house's fortune | the house's worth doubled; the treasury doubled (10,000 at least) with nothing owed; three ventures | 700 credits |
+| Make the house feared | half as many hulls again (ten at least); three battles won by the house; a war won | 200 credits, 6 men |
+| Write the law of the Reach | a voice in the Senate; an Act of the house's standing ten years; the consulship (an office or a place at court under a throne) | 200 credits, 3 clout |
+| Leave a line nobody can break | four in the line; the heir's own child; the heir at rank 4 or in office; no grown relative at −25 or colder | 200 credits, 3 clout |
+
+A great aim met brings 10 legitimacy as well, and a scene of its own with the ones still left.
+
 ### One list
 
 The first years, the aim and the ambition used to pull three ways: The New Man's first years told him to buy goods or found a

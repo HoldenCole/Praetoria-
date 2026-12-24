@@ -126,6 +126,7 @@
   "characters": [
     {
       "id": "vega_marcus",
+      "flags": ["the_captains_son"],
       "parentage": "the only child of the late Aulus and Livia Vega",
       "sex": "male",
       "name": "Marcus Vega",
@@ -149,6 +150,7 @@
     },
     {
       "id": "corwin_lucan",
+      "flags": ["the_legates_son"],
       "sex": "male",
       "name": "Lucan Corwin",
       "house": "corwin",
@@ -170,6 +172,7 @@
     },
     {
       "id": "drake_sela",
+      "flags": ["sat_beside_you"],
       "sex": "female",
       "name": "Sela Drake",
       "house": "drake",
@@ -191,6 +194,7 @@
     },
     {
       "id": "sato_ren",
+      "flags": ["the_archive_friend"],
       "sex": "female",
       "name": "Ren Sato",
       "house": "sato",

@@ -1,0 +1,99 @@
+{
+  "texts": [
+    {
+      "id": "the_aim_is_met",
+      "title": "The Thing You Said You Would Do",
+      "body": "{kin.name} has laid the table for three, and the third place is for the letter. It came an hour ago from {foe.name}, who has never once written to you to say anything pleasant. {foe.He} congratulates the house. It is four lines long and must have hurt. “Read it again,” says {kin.first}, “the part where {foe.he} says {foe.he} never doubted it.” You said the house would do this, and it has. {kin.first} folds the letter and puts it under the lamp, where visitors will see it. “So. You cannot stop now. They have started to expect things of us.”",
+      "choices": {
+        "build_a_realm": "Take worlds until nobody asks what the house was before.",
+        "make_the_fortune": "Make money enough that no bad year can touch you.",
+        "be_feared": "Build ships until every house thinks twice about crossing you.",
+        "write_the_law": "Put the house's name to a law that will outlive you.",
+        "leave_a_sure_line": "Raise a line so sure that no one death can end it.",
+        "see_to_what_is_needed": "Rest a little, and see to whatever the house needs next."
+      },
+      "versions": [
+        {
+          "if": "aim_met:line",
+          "body": "{kin.name} counts them at supper, out loud, the way the house used to count silver. There is an heir, and the heir is married. There is one behind the heir. For years {foe.name} asked after your family at every reception, so gently that it took you a while to hear what was being asked. This morning {foe.he} asked again, and you told {foe.him}, and {foe.he} changed the subject. “I would have paid to see it,” says {kin.first}. Down the table they are arguing over a name for a child nobody has had yet. “They have stopped waiting for us to die out. What shall we do with the time?”"
+        },
+        {
+          "if": "aim_met:money",
+          "body": "The last creditor's clerk has gone, with a receipt and a glass of the good wine, which he did not expect. {kin.name} shuts the ledger and rests a hand on it as if it might open again. “I used to hide that book when people came,” {kin.first} says. Word has already reached {foe.name}, who had been telling the exchanges that your notes were worth less than the paper. {foe.He} has stopped. Someone saw {foe.him} at the brokers' this morning, quietly buying one. The house pays what it owes, and now it is known to. {kin.first} looks at you over the lamp. “We can afford to want something, then. What is it?”"
+        },
+        {
+          "if": "aim_met:land",
+          "body": "{kin.name} has brought you a stone. It is an ordinary grey one, from beside the landing field, and it sits on the table between the cups. “Ours,” says {kin.first}. “I asked the governor whose it was, and was told ours, and had it in my pocket before anyone could think.” {foe.name} used to call you people with luggage. {foe.He} said it at dinners, and it was a good line, and it was true. {foe.He} did not say it last night. The house stands on its own ground now, and has more than one world of it. {kin.first} turns the stone over. “How far does it go, do you think?”"
+        },
+        {
+          "if": "aim_met:seat",
+          "body": "The clerk of the Senate read your house's name wrong, and had to be told, and read it again. {kin.name} was in the gallery and has been telling the story all evening, with the voices. “That is the last time anyone does that.” {foe.name} did not turn round. {foe.He} has spent years saying that some houses are there to vote and some are there to speak, and {foe.he} sat through your whole first speech with {foe.his} eyes on the ceiling. Afterwards two members came to ask what you thought. Nobody has asked you that before. {kin.first} pours. “They are listening. What are you going to say?”"
+        },
+        {
+          "if": "aim_met:rank",
+          "body": "The new seal has come. It is heavier than the old one, and {kin.name} has been pressing it into candle wax for an hour, on nothing, to see it come up clean. A rank higher. At the reading {foe.name} had to stand while your house went past, because that is the rule, and {foe.he} is a great one for rules. {foe.He} stood very straight. “{foe.He} counted the steps,” says {kin.first}. “I watched {foe.him} do it.” There are eleven little wax seals along the edge of the table by now. {kin.first} sets down the twelfth. “It goes higher, you know. Or it could go somewhere else altogether. Which?”"
+        },
+        {
+          "if": "aim_met:arms",
+          "body": "They have hung your name in the officers' mess, on the short board, under people who are mostly dead. {kin.name} went to look at it and came back quiet. “It is spelled right,” {kin.first} says at last. {foe.name} used to say that anyone can command a fleet that has not been shot at. {foe.He} has had to find something else to say. A lieutenant you have never met stood up when you came into the room today, and then the whole table did. {kin.first} watches you across the supper things. “You always said you would do it, and I always said you would come home. That is both of us right. What now?”"
+        },
+        {
+          "if": "aim_met:grow",
+          "body": "You had forgotten that you ever wrote it down. {kin.name} has not. It is a half sheet in your hand, from the year you set out: what the house was worth, how many worlds it held, how it stood with the others. Beside each figure {kin.first} has written this year's, neatly, in red. Every one is larger. {foe.name} asked to see the house's books last month, for a joint venture, {foe.he} said. {foe.He} read them twice, and there has been no more talk of a venture. “{foe.He} thought we were smaller,” says {kin.first}, and turns the sheet over. The back is empty. {kin.first} puts a pen on it."
+        },
+        {
+          "if": "aim_met:the_new_man",
+          "body": "Your father's sign had one word on it, and the word was his name. Tonight a clerk of the Senate wrote the same name on the roll of houses that may speak, blotted it, and went home to supper. {kin.name} had asked for it to be written large. {foe.name} was in the lobby. {foe.He} looked at your coat, then at the roll, and said that the Reach was changing. “It is,” said {kin.first}, before you could. Now it is late, the lamps are low, and nobody in the house can sleep. A house that bought and sold is heard in the Senate. “So that is done,” says {kin.first}. “What did you want it for?”"
+        },
+        {
+          "if": "aim_met:the_old_lion",
+          "body": "The chair with the lions on it has been moved. Not far: a hand's breadth nearer the window, because you like the light. Nobody asked leave of anyone, and that is how {kin.name} knew it was over. The seat passed, every world with it, and no one drew a blade. {foe.name} had come to see the seat handed on, with four secretaries and an empty document case. It went home empty. “{foe.He} was so kind to me,” says {kin.first}. “I have never been so frightened.” The old Lion's house is yours. It is quiet tonight from the gate to the roof. {kin.first} looks at the chair, and then at you. “It was kept for you. What will you do with it?”"
+        },
+        {
+          "if": "aim_met:the_circling_heir",
+          "body": "They all came to dinner. That is the news. Every grown relation the house has, at one table, with the knives out for nothing worse than the roast. {kin.name} seated them, and did not have to keep anyone from anyone. A year or two ago half of them were counting the days. {foe.name} had been writing to three of them, that you know of. {foe.He} has had no answer this month. “I found the letters in the kitchen,” says {kin.first}. “They were lighting the stove with them.” The house holds, and it holds behind you. Along the table someone laughs. {kin.first} leans over. “They will follow you now. Where are we going?”"
+        },
+        {
+          "if": "aim_met:the_fallen_house",
+          "body": "The lamps over the gate are lit. Oil costs what it costs, and for years the house did without. {kin.name} lit them, both, and stood in the road to look. The debts are paid. There is a second world on the books, and a treasury that rings when it is knocked. {foe.name} drove past at dusk and had the car stop. {foe.He} did not get out. {foe.He} sat and looked at two lamps for as long as it takes to remember who used to live here, and what became of them, and who was glad. “I waved,” says {kin.first}. Then, after a while: “We have it back. All of it. What do we do with a house that is not falling?”"
+        },
+        {
+          "if": "aim_met:the_risen_officer",
+          "body": "The box for your epaulettes was made for smaller ones. {kin.name} has been trying to close it. Somewhere below, the crews are drinking to a battle that already has a name, and it is your name. {foe.name} told the Admiralty once that small houses make very good lieutenants. It is in the minutes. Somebody has sent you the page, unsigned, and by the paper it came from {foe.his} own office. A command, a victory, a world with your flag on it. {kin.first} gives up on the box and leaves it open. “They cannot say you were lucky. Not any more. What will you make them say?”"
+        },
+        {
+          "if": "aim_met:the_imperial_court",
+          "body": "Your chair has moved. At court that is the whole of the news on any day, and today it is yours: four places up, near enough to the throne to hear what is said there and be blamed for it. {kin.name} saw it from the gallery and had to sit down. {foe.name} is where you used to be. {foe.He} bowed, because the page was watching, and {foe.his} eyes went along the row and counted. “You are in favour,” says {kin.first}, back in your rooms with the door shut. “I would like to know what we are going to do with it, before someone else is.” {kin.He} is still wearing {kin.his} gloves."
+        },
+        {
+          "if": "aim_met:the_academy",
+          "body": "There is a photograph of your year at the Academy, all in rows. {kin.name} found it at the bottom of a trunk and has gone along the back with a pencil. This one left the service. This one died at a place with a number for a name. This one is a clerk. You have a command, and a victory, and people salute the door you have just gone through. {foe.name} asked at dinner who your people were. It went rather quiet, and an old captain answered for you. {foe.He} has not asked since. {kin.first} props the photograph against the lamp. “You did what you said you would. They look so young. What would they tell you to do now?”"
+        },
+        {
+          "if": "aim_met:the_institute",
+          "body": "There is a photograph of your year at the Institute, all in rows. {kin.name} found it at the bottom of a trunk and has gone along the back with a pencil. This one left the service. This one died at a place with a number for a name. This one is a clerk. You have a command, and a victory, and people salute the door you have just gone through. {foe.name} asked at dinner who your people were. It went rather quiet, and an old captain answered for you. {foe.He} has not asked since. {kin.first} props the photograph against the lamp. “You did what you said you would. They look so young. What would they tell you to do now?”"
+        },
+        {
+          "if": "aim_met:realm",
+          "body": "{kin.name} has had the map redrawn. The old one showed the house as a dot with a label. This one has a colour, and the colour has edges, and the edges touch other people's. Every world on it has a governor with a name {kin.first} can tell you, and a quiet harbour. {foe.name} has sent a surveyor to ask, with great politeness, exactly where the line runs. {foe.He} has never needed to know before. “I said to stop at the first of our flags,” says {kin.first}. You set out to build a realm, and people are walking round the outside of it. {kin.first} rolls up the old map. “Now. What is it for?”"
+        },
+        {
+          "if": "aim_met:fortune",
+          "body": "The treasurer asked to see you privately, shut the door, and confessed to having run out of places to put it. {kin.name} has been laughing about it since noon. Nothing is owed. The ventures pay, and the ventures they bought pay too. {foe.name} came at three to ask whether the house might lend. {foe.He} said it to the window. You remember being on the other side of a desk like that, and so does {kin.first}, who sent for the good cups and gave {foe.him} the chair with the short leg. “We are rich,” {kin.first} says now, trying the word. “It is a bit quiet, isn't it? What do people do next?”"
+        },
+        {
+          "if": "aim_met:feared",
+          "body": "A war was going to start last week, and did not. You heard of it from {kin.name}, who had it from a purser. {foe.name} had the hulls fuelled and the demand written out, and somebody at the table asked whose friends those people were. They were yours. The demand went into the fire, and the fuel back into the tanks at a loss. “{foe.He} told them it was the price of helium,” says {kin.first}. You won your battles, and the war ended as you said it would. Now the house wins them by being mentioned. {kin.first} is not altogether smiling. “They are afraid of us. I have been wondering what we want from them, now that they are.”"
+        },
+        {
+          "if": "aim_met:law",
+          "body": "A child in the street outside was told off this morning for something, and the reason given was your law. {kin.name} heard it from the window and ran the length of the house to tell you. Nobody named you. They said “it's the law”, the way people say it is raining. {foe.name} spoke against it for two days when it was moved, and {foe.his} own stewards keep it to the letter. {foe.He} has stopped calling it yours. That is how you know it will last. “They will not remember who wrote it,” says {kin.first}. “Does it trouble you?” Then, when you do not answer at once: “No. You are thinking of the next thing.”"
+        },
+        {
+          "if": "aim_met:blood",
+          "body": "The painter wanted everyone in one picture, and there is not a wall in the house long enough. {kin.name} has put them on the stairs instead, by age, down to the one who cannot stand yet and is being held up by the back of the shirt. Heir, and heir's child, and the ones behind them. {foe.name} sent a gift for the smallest. It is a handsome one. {foe.He} will have worked out how many of you there are, and stopped halfway. “Look at them,” says {kin.first}. “Something could happen to any one of us tomorrow, and there would still be a house.” {kin.He} says it lightly. It took you half a life. “What would you like to give them?”"
+        }
+      ]
+    }
+  ]
+}

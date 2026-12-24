@@ -179,6 +179,7 @@ public static class ChoiceStakes
                     else parts.Add(lead > 0 && pt.Kind == Systems.HousePeace.White ? "peace, nothing asked: " + them + " will remember it" : "peace, each side keeping what it holds");
                     break;
                 }
+                case TakeAimEffect ta: parts.Add($"your aim until it is met: {char.ToLowerInvariant(AimPayoff.TitleOf(ta.Aim)[0])}{AimPayoff.TitleOf(ta.Aim)[1..]}, for {AimPayoff.GainSays(ta.Aim)} every year"); break;
                 case GrantClaimEffect g when Mine(g.Role): parts.Add("a claim to a higher rank"); break;
                 // what an estate thinks of the player's house, and the Reach's trust in its magistrates: counters, but ones the player
                 // watches on the Laws screen and the ladder's panel, so a choice that moves them says so (docs/events/war.md and votes.md)
@@ -276,6 +277,7 @@ public static class ChoiceStakes
                     other.Add(new StakeItem("peace", "peace", 0, "Peace", words, true));
                     break;
                 }
+                case TakeAimEffect ta: other.Add(new StakeItem("aim", "laurels", 0, AimPayoff.TitleOf(ta.Aim), $"Your aim until it is met, or your reign ends. Met, it brings the house {AimPayoff.GainSays(ta.Aim)} every year, and {AimPayoff.GreatLegitimacy} legitimacy.", true)); break;
                 case GrantClaimEffect g when Mine(g.Role): other.Add(new StakeItem("claim", "claim", 0, "Claim", "A claim to a higher rank", true)); break;
                 // the same three Of says in words: an estate's regard for the house, the Reach's trust in its magistrates, a death
                 case AdjustCounterEffect cnt when cnt.Delta != 0 && cnt.Key.StartsWith(EstatePrefix, StringComparison.Ordinal):

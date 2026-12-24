@@ -132,9 +132,12 @@ public class BuyerFixesTests
     [InlineData("the_new_man", 0, "the_name_under_the_paint", 22)] [InlineData("the_new_man", 1, "the_name_under_the_paint", 22)] [InlineData("the_new_man", 2, "the_name_under_the_paint", 22)]
     [InlineData("the_risen_officer", 0, "three_glasses", 22)] [InlineData("the_risen_officer", 1, "three_glasses", 22)] [InlineData("the_risen_officer", 2, "three_glasses", 22)]
     [InlineData("the_circling_heir", 0, "the_wrong_cup", 20)] [InlineData("the_circling_heir", 1, "the_wrong_cup", 20)] [InlineData("the_circling_heir", 2, "the_wrong_cup", 20)]
+    [InlineData("the_academy", 0, "the_tessaly_problem", 22)] [InlineData("the_academy", 1, "the_tessaly_problem", 22)] [InlineData("the_academy", 2, "the_tessaly_problem", 22)]
+    [InlineData("the_institute", 0, "the_second_book", 24)] [InlineData("the_institute", 1, "the_second_book", 24)] [InlineData("the_institute", 2, "the_second_book", 24)]
+    [InlineData("the_imperial_court", 0, "a_client_with_no_name", 22)] [InlineData("the_imperial_court", 1, "a_client_with_no_name", 22)] [InlineData("the_imperial_court", 2, "a_client_with_no_name", 22)]
     public void A_starts_plot_is_told_to_an_end(string start, int pick, string first, int years)
     {
-        var w = Begin(start); var t = new TurnController(w, Content); var seen = new List<string>(); var ends = new[] { "would_i_have_been_good", "the_brothers_ledger", "who_pours", "an_empty_place", "what_goes_on_the_board", "still_wet", "a_name_for_the_bow", "the_glass_you_fill" }; int last = 0;
+        var w = Begin(start); var t = new TurnController(w, Content); var seen = new List<string>(); var ends = new[] { "would_i_have_been_good", "the_brothers_ledger", "who_pours", "an_empty_place", "what_goes_on_the_board", "still_wet", "a_name_for_the_bow", "the_glass_you_fill", "full_marks", "an_empty_drawer", "thirty_at_the_gate" }; int last = 0;
         for (int y = 0; y < years && !w.IsDynastyDead && !seen.Any(s => ends.Contains(s.Split(' ')[0])); y++)
         {
             foreach (var i in t.BeginTurn())

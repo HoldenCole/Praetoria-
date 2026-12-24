@@ -16,13 +16,15 @@ public static class StartPlot
     public const int Every = 2;
     /// <summary>The starts with a plot, and the year it begins: the Fallen House's fall has a first act of its own (content/events/fallen.json),
     /// and the Old Lion's first years are the tutorial's.</summary>
-    private static readonly Dictionary<string, int> From = new(StringComparer.Ordinal) { ["the_fallen_house"] = 6, ["the_old_lion"] = 6, ["the_circling_heir"] = 3, ["the_new_man"] = 4, ["the_risen_officer"] = 4 };
+    private static readonly Dictionary<string, int> From = new(StringComparer.Ordinal) { ["the_fallen_house"] = 6, ["the_old_lion"] = 6, ["the_circling_heir"] = 3, ["the_new_man"] = 4, ["the_risen_officer"] = 4,
+        ["the_academy"] = 4, ["the_institute"] = 4, ["the_imperial_court"] = 3 };
 
     /// <summary>What each plot is called, over its scenes.</summary>
     private static readonly Dictionary<string, string> Names = new(StringComparer.Ordinal)
     {
         ["the_fallen_house"] = "The hull from Anvil's Rest", ["the_old_lion"] = "The other will", ["the_circling_heir"] = "The cup",
         ["the_new_man"] = "The board over the door", ["the_risen_officer"] = "The third hull",
+        ["the_academy"] = "The Tessaly problem", ["the_institute"] = "The second book", ["the_imperial_court"] = "The washing",
     };
     /// <summary>The name of the plot a report is a scene of, or null.</summary>
     public static string? NameOf(EventDef def) => def.Conditions.OfType<WorldFlagCondition>().FirstOrDefault(c => c.Value && c.Flag.StartsWith(Prefix, StringComparison.Ordinal)) is { } on
@@ -42,6 +44,8 @@ public static class StartPlot
     {
         ["the_old_lion"] = new[] { "the_lions_brother" }, ["the_circling_heir"] = new[] { "the_passed_over_cousin", "the_regent_aunt", "the_sworn_boy", "who_wants_highmarch" },
         ["the_new_man"] = new[] { "the_reading_sister", "who_lent_the_money" }, ["the_risen_officer"] = new[] { "the_deckhands_son", "the_admirals_niece", "who_held_his_line" },
+        ["the_academy"] = new[] { "the_legates_son", "sat_beside_you", "the_archive_friend" }, ["the_institute"] = new[] { "who_had_the_book_begun", "who_bought_the_book", "my_father_kept_quiet_for" },
+        ["the_imperial_court"] = new[] { "carried_out_in_a_basket", "whose_father_signed_it", "who_holds_what_was_theirs" },
     };
     public const int SparedFor = 9;
     /// <summary>People of a plot who are written in the Reach's own houses, not in the start: marked as the saga opens, so that the mark is on nobody

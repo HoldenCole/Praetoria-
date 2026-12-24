@@ -414,9 +414,12 @@ question plainly worded, not past its deadline, and every open answer a command 
 
 ## A plot for each start (2026-12-23)
 
-Five starts tell a story of their own beside whatever the years bring (src/Core/Systems/StartPlot.cs): the Fallen House
+Every start tells a story of its own beside whatever the years bring (src/Core/Systems/StartPlot.cs): the Fallen House
 (`fallen_truth.json`, from year 6), the Old Lion (`plot_old_lion.json`, from year 6), the Circling Heir (`plot_circling_heir.json`, from year 3),
-the New Man (`plot_new_man.json`, "The Name Under the Paint", from year 4) and the Risen Officer (`plot_risen_officer.json`, "The Third Hull", from year 4).
+the New Man (`plot_new_man.json`, "The Name Under the Paint", from year 4) the Risen Officer (`plot_risen_officer.json`, "The Third Hull", from year 4), and since 2026-12-24 the Academy (`plot_academy.json`,
+"The Tessaly Problem", from year 4: the staff school's problem with no answer is the last fight of your father), the Institute
+(`plot_institute.json`, "The Second Book", from year 4: a line on each cadet, and who bought them) and the Imperial Court
+(`plot_imperial_court.json`, "The Washing", from year 3: your wife is the last of a proscribed house).
 
 - Every scene is a `"moment": true` report, once a game, gated on the world flag `plot:<start>` and on the steps before it.
   At most one is dealt in two years, as the year opens, whatever else the year holds.

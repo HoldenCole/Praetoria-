@@ -1084,7 +1084,7 @@
     public static string LineIcon(string kind) => kind switch
     {
         "world" => "planet", "station" or "claim" or "work" => "station", "fleet" or "escort" => "fleet", "loan" or "interest" => "treasury_pool", "province" => "rolled-cloth",
-        "venture" or "charter" or Economy.CharterPaidKind => "factory", "dividend" => "coins-pile", "court" => "throne-king", "clients" => "three-friends", "fuel" => "helium3", "tolls" => "trade",
+        "venture" or "charter" or Economy.CharterPaidKind => "factory", "dividend" => "coins-pile", "court" => "throne-king", "clients" => "three-friends", Praetoria.Core.Presentation.AimPayoff.Kind => "laurels", "fuel" => "helium3", "tolls" => "trade",
         YearAhead.OnceKind => "hourglass", YearAhead.KeepKind => "three-friends", YearAhead.MusterKind => "manpower", _ => "trade_hub"
     };
     /// <summary>Citizens short enough for a meter's value: "3.8 bn", "742 m", the rest whole.</summary>

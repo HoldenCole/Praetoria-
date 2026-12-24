@@ -304,7 +304,7 @@ public sealed class TurnController
 
         World.Turning = false;
         Phase = TurnPhase.Briefing;
-        _briefing.Clear();
+        _briefing.Clear(); Presentation.AimPayoff.Lower(World);   // last year's offer of an aim is over
         DynastySystem.MarkRanks(World);   // how long each has held the rank they hold, before the year's reports are chosen
         AmbitionSystem.Outgrow(World, _content.Careers);   // and what each wants, where they have outgrown it: no Admiral still wants to earn a command (docs/AMBITIONS.md)
         AmbitionSystem.RichAgain(World);   // and no one of the house still wants to see it rich again once it is (docs/AMBITIONS.md, "Outgrown")
@@ -343,6 +343,13 @@ public sealed class TurnController
             // the start's own plot, a step every other year whatever else the year holds (StartPlot; docs/EVENTS.md, "A plot for each start")
             if (StartPlot.Due(World) is { } plot && Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { plot }, _briefing.Select(b => b.Fired.Def.Id)) is { } step)
             { _briefing.Add(new BriefingItem(step)); StartPlot.Dealt(World); World.WorldCounters[Director.LullCounter] = 0; }
+            // an aim met as the last year closed: the scene of it, with what to set out for next (Presentation.AimPayoff)
+            if (Presentation.AimPayoff.Due(World, _content) is { } met)
+            {
+                Presentation.AimPayoff.Raise(World, _content, met.Kin, met.Foe);
+                if (Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { Presentation.AimPayoff.Flag }, _briefing.Select(b => b.Fired.Def.Id)) is { } done) { _briefing.Add(new BriefingItem(done)); told++; World.WorldCounters[Director.LullCounter] = 0; }
+                Presentation.AimPayoff.Dealt(World);
+            }
             // the Imperial court's report of the year, if it has one, is the year's report (ImperialCourt; round 2, F-01 and F-05)
             if (ImperialCourt.Check(World) is { } court)
             {

@@ -269,6 +269,7 @@ public sealed class Economy
         }
         // standing trade deals between houses (docs/WEALTH.md, "Trade between houses"): the year's goods one way, the credits the other
         foreach (var (source, delta) in HouseTradeSystem.LedgerLines(world, houseId, _deliveries)) ledger.Add(source, HouseTradeSystem.LedgerKind, delta);
+        foreach (var (source, delta) in Presentation.AimPayoff.Lines(world, houseId)) ledger.Add(source, Presentation.AimPayoff.Kind, delta);   // what the house is known for since its aims were met (docs/GOALS.md)
         foreach (var (source, delta) in Patronage.Lines(world, _catalog, houseId)) ledger.Add(source, "province", delta);   // a world held under the house that gave it, on a province's terms (L-10)
         foreach (var (source, kind, delta) in GreatWorks.Lines(world, _catalog, houseId)) ledger.Add(source, kind, delta);   // a bank's interest, an exchange's fee, a hub's trade (docs/BUILDINGS.md)
 

@@ -21,6 +21,8 @@ public sealed class HouseAim
     /// <summary>The year the last aim was met, and what it was called, for the plate's line "done" in the year after.</summary>
     public int MetTurn { get; set; } = -1;
     public string MetTitle { get; set; } = "";
+    /// <summary>The aim just met whose scene has not yet been told (<see cref="Presentation.AimPayoff"/>): it opens the next year. "" else.</summary>
+    public string Untold { get; set; } = "";
 }
 
 /// <summary>A post of the player's house that a death or a succession emptied (docs/HOUSEHOLD.md, "Posts a death empties"): a seat of the
@@ -35,4 +37,17 @@ public sealed class Vacancy
     public string LeftById { get; set; } = "";
     /// <summary>"death", or "seat" when the holder became head of the house.</summary>
     public string Why { get; set; } = "death";
+}
+
+/// <summary>What a house is known for since an aim was met (docs/GOALS.md, "When an aim is met"): it brings the house something every year
+/// (<see cref="Presentation.AimPayoff.Gain"/>), whoever heads it.</summary>
+public sealed class HouseHonour
+{
+    public string HouseId { get; set; } = "";
+    /// <summary>The head who met it, and the year.</summary>
+    public string HeadId { get; set; } = "";
+    public int Turn { get; set; }
+    /// <summary>Which aim (or the start whose own goal it was), and what it was called.</summary>
+    public string Aim { get; set; } = "";
+    public string Title { get; set; } = "";
 }
