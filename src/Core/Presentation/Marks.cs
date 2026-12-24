@@ -240,7 +240,7 @@ public static class Marks
         Systems.RegardDeeds.PlainWedding,   // what kind of wedding it was, for the slights of the capital
         Systems.DynastySystem.MarriedInChar, Systems.DynastySystem.SwornInChar,   // where one stands in the line, said by the line and the tree
     };
-    private static readonly string[] BookkeepingPrefixes = { "background:", "office:", "command:", "feud_asks_", "valour:", "long_reply_of:", "court:", "table_", "tutorial_", "aim_", Systems.CampaignSystem.CastPrefix };   // cast_: who somebody is in a written story ("Of note: Cast bess", the price trend of 2026-12-24)   // court: the Imperial court's marks on the people of its reports (ImperialCourt)   // whose long reply an heir took up (round 2, E-10) is said in the reply itself
+    private static readonly string[] BookkeepingPrefixes = { "background:", "office:", "command:", "feud_asks_", "valour:", "long_reply_of:", "court:", "table_", "tutorial_", "aim_", Systems.FamilyThread.CastPrefix, Systems.CampaignSystem.CastPrefix };   // cast_: who somebody is in a written story ("Of note: Cast bess", the price trend of 2026-12-24)   // court: the Imperial court's marks on the people of its reports (ImperialCourt)   // whose long reply an heir took up (round 2, E-10) is said in the reply itself
 
     /// <summary>Whether a mark is shown on a page at all.</summary>
     public static bool Shown(string flag) => !Bookkeeping.Contains(flag) && !BookkeepingPrefixes.Any(p => flag.StartsWith(p, StringComparison.Ordinal));

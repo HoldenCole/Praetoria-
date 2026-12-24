@@ -95,6 +95,8 @@ public sealed class AnswerSlightCommand : ICommand
             Systems.SlightSystem.InKind => $"Answer {by}'s slight in kind",
             Systems.SlightSystem.Senate => $"Lay {by}'s slight before the Senate",
             Systems.SlightSystem.Gift => $"Answer {by}'s slight with a gift",
+            Systems.SlightSystem.Ask => $"Ask {by} what the slight was for",
+            Systems.SlightSystem.Joke => $"Tell {by}'s slight as your own story",
             _ => $"Let {by}'s slight go",
         };
     }

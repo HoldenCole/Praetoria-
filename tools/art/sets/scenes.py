@@ -599,6 +599,91 @@ def before_the_gallows(tree):
     boxes([((x, y, .06 + h / 2), (.006, .004, h)) for x, y, h in ((cx + r.normal(0, .13), cy + r.normal(0, .13), r.uniform(.05, .24)) for cx, cy in ((r.uniform(-9, 9), r.uniform(-1.4, 16)) for _ in range(620)) for _ in range(22))], plain('grass', (.20, .19, .075), .9), 'grass'); [box((x, y, .10), (r.uniform(.2, .6), r.uniform(.2, .5), r.uniform(.12, .34)), stone((.20, .17, .15), .85), r.uniform(0, 90), .05) for x, y in ((-3.4, 3.2), (-4.6, 5), (4.6, 4.4), (5.6, 2.2), (-2.6, 7), (3.6, 8))]
     area((-5, -7, 5), (.5, 2, 1), 520, 4, (.90, .84, .90)); return dict(haze=(.0024, (.52, .32, .22)), bloom=1.1)
 
+# ------------------------------------------------------------------ the family threads (docs/EVENTS.md, "Family threads"): nobody is drawn in them, since anyone may be there
+def crate(at, size, m, turn=0, slats=4, t=.022, open_=True):
+    """A slatted wooden crate, open at the top."""
+    w, d, h = size; c, q = math.cos(math.radians(turn)), math.sin(math.radians(turn)); X = lambda x, y, z: (at[0] + x * c - y * q, at[1] + x * q + y * c, at[2] + z); g = h / slats; r = np.random.default_rng(int(abs(at[0]) * 100 + abs(at[1]) * 10))
+    for k in range(slats):
+        z = g * (k + .5); e = r.uniform(-.8, .8)
+        box(X(0, -d / 2, z), (w, t, g * .82), m, turn + e); box(X(0, d / 2, z), (w, t, g * .82), m, turn - e); box(X(-w / 2, 0, z), (t, d, g * .82), m, turn); box(X(w / 2, 0, z), (t, d, g * .82), m, turn)
+    [box(X(sx * (w / 2 - .03), sy * (d / 2 - .03), h / 2), (.06, .06, h), m, turn) for sx in (-1, 1) for sy in (-1, 1)]; box(X(0, 0, .03), (w, d, .03), m, turn)
+@scene
+def crate_ship():
+    look((-2.15, -3.1, 1.30), (.42, 2.4, 1.16), 27); sky((.07, .09, .24), (.72, .36, .26), 1.15, clouds=.5, glow_=1.0, az=74, glowcol=(1, .46, .24), stars=.6, seed=21); planet((760, 3000, 1080), 250, 'gas', 7, tilt=(20, 12), air=(.9, .6, .6)); r = np.random.default_rng(5)
+    soil = stone((.060, .040, .028), .97, 0, .5); path = stone((.20, .18, .16), .6, 0, 1, (.7, .7)); floor(60, 60, path, (0, 20, -.03)); box((1.4, 3.6, -.04), (9.4, 8.6, .16), soil, bevel=.05); leaf = cloth((.075, .165, .055), .85); pale = cloth((.42, .40, .26), .8)
+    for row in range(9):
+        y = -.1 + row * .86; box((1.4, y, .05), (9.0, .40, .14), soil, bevel=.06)
+        for x in np.arange(-2.9, 5.8, .27):
+            if (x - .75) ** 2 / 3.6 + (y - 2.5) ** 2 / 1.9 < 1: continue                                            # the hole the ship is berthed in
+            x_ = x + r.uniform(-.04, .04); ball((x_, y, .12), .035, pale, 10); [rod((x_, y, .13), (x_ + r.uniform(-.09, .09), y + r.uniform(-.08, .08), .13 + r.uniform(.20, .34)), .006, leaf, 5) for _ in range(4)]
+    w1, w2 = wood((.23, .125, .060), .8), wood((.30, .175, .085), .85); crate((-.10, 2.35, .02), (1.35, 1.0, .62), w1, 4); crate((1.42, 2.52, .02), (1.45, 1.06, .74), w2, 9)
+    door = wood((.045, .105, .115), .6); box((2.42, 2.72, .62), (.92, .055, 1.25), door, 62, .01, (0, 24)); [box((-.98, 2.24 + q * .16, .36), (.62, .03, .50), w2, 90 - q * 52 + 4) for q in (-1, 1)]                                  # the bow: a door behind, two boards before
+    L0, L1 = (1.02, 2.46, .10), (1.10, 2.56, 3.05); [rod((L0[0] + q, L0[1], L0[2]), (L1[0] + q * .86, L1[1], L1[2]), .028, w2, 8) for q in (-.19, .19)]; [rod((L0[0] - .19 + .08 * t, L0[1] + .10 * t, L0[2] + 2.95 * t), (L0[0] + .19 + .06 * t, L0[1] + .10 * t, L0[2] + 2.95 * t), .018, w2, 8) for t in np.linspace(.08, .97, 10)]
+    rod((.02, 2.40, 2.72), (2.10, 2.60, 2.80), .022, w1, 8); sheet((1.06, 2.44, 2.72), 1.86, 1.34, cloth((.56, .53, .47), .9), 5, .09, 3, seed=4); [box((.62 + .5 * k, 2.36, 1.9 - .24 * k), (.22, .012, .24), cloth(c, .9), 5 + 6 * k) for k, c in enumerate(((.26, .06, .05), (.07, .12, .22)))]                # a bed sheet, patched
+    sheet((1.42, 2.56, 3.16), .52, .22, cloth((.42, .07, .05), .9), 8, .05, 3, seed=6); rod((1.10, 2.56, 3.0), (1.12, 2.56, 3.24), .012, w1, 6); rope = plain('rope', (.36, .28, .17), .95); [rod(a, b, .009, rope, 6) for a, b in (((1.10, 2.54, 2.98), (-.92, 2.26, .62)), ((1.12, 2.58, 2.98), (2.62, 2.80, 1.20)))]
+    st = steel((.62, .62, .64), .28); lathe((-.42, 1.88, .66), [(0, 0), (.105, 0), (.115, .012), (.118, .125), (.124, .130), (.110, .128), (.104, .014), (0, .014)], st, 40); rod((-.31, 1.86, .775), (-.06, 1.78, .80), .012, plain('grip', (.03, .03, .03), .5), 8)   # the saucepan
+    wy = 1.965; [rod((1.18 + .20 * math.cos(a), wy, .92 + .20 * math.sin(a)), (1.18 + .20 * math.cos(b), wy, .92 + .20 * math.sin(b)), .014, w1, 6) for a, b in zip(np.linspace(0, math.tau, 13)[:-1], np.linspace(0, math.tau, 13)[1:])]; [rod((1.18, wy, .92), (1.18 + .26 * math.cos(a), wy, .92 + .26 * math.sin(a)), .010, w1, 6) for a in np.linspace(0, math.tau, 7)[:-1]]
+    box((-.06, 1.825, .44), (1.02, .02, .20), wood((.40, .27, .15), .85), 4); red = plain('paint', (.52, .035, .02), .5)                                                                                       # the name, in letters that start out large and run short of room
+    X = lambda u, v: (-.06 + u, 1.812 + u * .07, .44 + v); [rod(X(a, b), X(c, d), .008, red, 5) for a, b, c, d in ((-.45, -.083, -.45, .083), (-.45, .083, -.346, .05), (-.346, .05, -.45, .003), (-.45, .003, -.32, -.036), (-.32, -.036, -.45, -.083), (-.27, -.077, -.27, .077), (-.27, .077, -.153, .039), (-.153, .039, -.27, -.008), (-.244, -.008, -.14, -.077), (-.09, -.072, -.02, .072), (-.02, .072, .05, -.072), (-.062, -.014, .022, -.014), (.1, .062, .16, -.062), (.16, -.062, .22, .062), (.27, -.05, .27, .05), (.27, .05, .34, .05), (.27, .0, .326, .0), (.27, -.05, .34, -.05))]
+    lathe((-1.62, 1.16, .02), [(0, 0), (.09, 0), (.09, .03), (.055, .05), (.055, .20), (.085, .22), (.03, .29), (0, .30)], steel((.10, .09, .08), .5), 24); ball((-1.62, 1.16, .15), .045, glow((1, .66, .30), 26), 16); lamp((-1.62, 1.10, .34), 34, (1, .62, .30), .06)
+    box((-1.30, 1.42, .10), (.34, .22, .10), w1, 24); [rod((-1.36 + .05 * k, 1.30 + .03 * k, .16), (-1.33 + .05 * k, 1.36 + .02 * k, .165), .004, st, 5) for k in range(5)]; rod((-1.02, 1.30, .05), (-.80, 1.44, .06), .014, w2, 6); box((-.78, 1.455, .065), (.05, .11, .045), st, 32)                       # nails, and a hammer
+    hs = stone((.215, .185, .165), .6, 0, .6, (1.6, .8)); box((3, 17, 3.4), (34, 5, 6.8), hs, bevel=.06); box((3, 14.4, 6.9), (34.6, .7, .5), hs); [box((3 + x, 14.45, 2.0), (1.5, .12, 1.7), glow((1, .66, .34), 3.2 if k != 2 else .15), bevel=0) for k, x in enumerate((-9.6, -5.8, -2.0, 1.8, 5.6, 9.4))]; [box((3 + x, 14.4, 2.0), (.07, .16, 1.7), hs) for x in (-9.6, -5.8, -2.0, 1.8, 5.6, 9.4)]
+    [box((3 + x, 14.45, 5.2), (1.1, .12, 1.3), glow((1, .70, .42), 1.6 if k % 2 else .1), bevel=0) for k, x in enumerate((-9.6, -5.8, -2.0, 1.8, 5.6, 9.4))]; [hedge((x, 11.8, .75), (5.0, 1.0, 1.5), 40 + int(x)) for x in (-7.5, 9.0)]; hedge((-5.6, 4.5, .8), (1.0, 12, 1.6), 47)
+    area((-5, -4, 5), (.6, 2.6, .8), 520, 4, (.56, .60, .98)); area((7.5, 6, 5), (.8, 2.4, 1.2), 620, 3.4, (1, .50, .30)); lamp((2.2, 13.2, 2.2), 420, (1, .64, .34), .4); return dict(haze=(.012, (.26, .17, .20)))
+@scene
+def bed_row():
+    look((-.55, -3.6, 1.62), (.25, 6, 1.05), 26); space(33, (.12, .15, .34), (.30, .16, .18), .9, .9, .01); white = stone((.50, .48, .45), .8, 0, .35, (.52, .16)); fl = wood((.105, .058, .034), .5); floor(6.4, 26, fl, (0, 6, 0)); r = np.random.default_rng(12)
+    [box((sx * 3.1, 6, 1.7), (.25, 24, 3.4), white, bevel=0) for sx in (-1, 1)]; wallhole(16.2, 6.4, 4.6, -1.15, 1.15, .95, 2.85, white); window((0, 16.1, .95), 2.3, 1.9, 3, 2); beam = wood((.055, .030, .018), .6); [box((0, y, 3.22), (6.4, .24, .26), beam) for y in np.arange(-1.4, 16, 2.2)]; box((0, 6, 3.52), (6.4, 24, .2), wood((.09, .05, .03), .7), bevel=0)
+    iron = steel((.055, .06, .07), .45); linen = cloth((.54, .52, .48), .92); grey = [(.17, .185, .215), (.215, .19, .165), (.145, .17, .165), (.20, .165, .16)]; planet((-120, 3000, 260), 420, 'gas', 3, air=(.6, .6, .9))
+    def bed(x, y, sx, k, turned=False):
+        """An iron bedstead with its head to the wall: sx is the side of the room."""
+        hx = x + sx * .92; fx = x - sx * .92; [rod((q, y + e * .42, 0), (q, y + e * .42, h), .020, iron, 8) for q, h in ((hx, 1.12), (fx, .82)) for e in (-1, 1)]; [rod((q, y - .42, z), (q, y + .42, z), .016, iron, 8) for q, z in ((hx, 1.10), (hx, .74), (fx, .80), (fx, .42), (hx, .42))]; [rod((q, y + e, .42), (q, y + e, zt), .009, iron, 6) for q, zt in ((hx, 1.10), (fx, .80)) for e in (-.21, 0, .21)]
+        box((x, y, .47), (1.80, .84, .16), linen, bevel=.05); c = cloth(grey[k % 4], .97); box((x - sx * (.20 if turned else .14), y, .545), (1.38 if turned else 1.52, .90, .10), c, bevel=.04); sheet((x - sx * .12, y - .455, .56), 1.46, .28, c, 0, .02, 5, seed=k); box((x + sx * (.42 if turned else .60), y, .600), (.26 if turned else .12, .88, .028), linen, 0, .012); box((x + sx * .74, y, .615), (.34, .60, .12), linen, r.uniform(-4, 4), .055)
+    for k, y in enumerate((.35, 2.35, 4.35, 6.35, 8.35, 10.35, 12.35)):
+        bed(-1.95, y, -1, k); bed(1.95, y, 1, k + 2, turned=(k == 0))
+        if k % 2 == 0: box((-1.2, y + .72, .15), (.46, .30, .30), wood((.12, .07, .04), .7), r.uniform(-8, 8))                                                                                                       # a sea chest
+        else: lathe((1.12, y + .70, 0), [(0, 0), (.15, 0), (.17, .10), (.165, .42), (.10, .52), (.05, .56), (0, .56)], cloth(((.12, .13, .10), (.20, .16, .11))[k % 2], .95), 20)                                              # a kit bag
+        [lathe((-.93 + .15 * q, y - .30, 0), [(0, 0), (.052, 0), (.055, .05), (.046, .12), (.05, .26), (.042, .26), (0, .10)], plain('boot', (.028, .022, .018), .35), 18) for q in (0, 1)] if k % 3 != 1 else None
+        for sx in (-1, 1): rod((sx * 2.96, y, 1.72), (sx * 2.80, y, 1.72), .012, iron, 6); (sheet((sx * 2.82, y, 1.70), .46, .78, cloth(((.05, .06, .09), (.11, .09, .06), (.09, .045, .04))[(k + sx) % 3], .95), 90, .05, 3, seed=k * 3 + sx) if (k + sx) % 3 else None)
+    S = (.0, 7.4); lathe((*S, .16), [(0, 0), (.30, 0), (.33, .04), (.33, .10), (.28, .14), (.29, .62), (.34, .68), (.34, .74), (.22, .80), (.10, .82), (.10, 3.0), (0, 3.0)], steel((.05, .05, .055), .42), 40); [rod((S[0] + a * .2, S[1] + b * .2, 0), (S[0] + a * .2, S[1] + b * .2, .18), .022, iron, 6) for a in (-1, 1) for b in (-1, 1)]; box((S[0], S[1] - .295, .50), (.24, .03, .22), glow((1, .36, .10), 9), bevel=0); [box((S[0] + q, S[1] - .315, .50), (.018, .02, .24), iron) for q in (-.08, 0, .08)]
+    lamp((S[0], S[1] - .75, .55), 110, (1, .44, .16), .15); lathe((S[0] + .06, S[1] - .02, .97), [(0, 0), (.11, 0), (.13, .06), (.10, .15), (.04, .18), (0, .19)], steel((.32, .16, .09), .3), 28)                                         # a kettle
+    [(rod((0, y, 3.1), (0, y, 2.66), .008, iron, 6), lathe((0, y, 2.50), [(.16, 0), (.05, .13), (.03, .16), (0, .16)], steel((.12, .20, .19), .5), 28), ball((0, y, 2.52), .045, glow((1, .72, .42), 24), 14), lamp((0, y, 2.40), 105, (1, .70, .42), .08)) for y in (1.4, 5.4, 9.6, 13.4)]
+    area((0, 15.4, 1.9), (0, 8, .8), 150, 1.8, (.55, .64, 1)); area((-1.2, -3.2, 3.0), (.8, 2, .5), 170, 2, (.80, .84, 1)); return dict(haze=(.010, (.20, .17, .16)))
+
+def across(lit):
+    """Your own window at night, and the court: one light over there, or none."""
+    look((-.50, -2.0, 1.60), (.70, 8, 1.30), 42); space(41, (.10, .13, .32), (.24, .14, .18), .8, .8, .01); wl = stone((.13, .12, .12), .7, 0, .6, (1.2, .6)); fr = wood((.075, .036, .020), .4); wallhole(1.2, 8, 4.6, -1.35, 1.55, .92, 2.75, wl, .45)
+    [box((x, 1.06, 1.835), (.07, .10, 1.83), fr) for x in (-1.32, .62, 1.52)]; [box((.10, 1.06, z), (2.9, .10, .07), fr) for z in (.955, 2.715)]; [box((.10, 1.06, 2.16), (2.86, .06, .035), fr)]; box((.10, .86, .90), (3.3, .62, .06), fr); [sheet((sx * 1.62 + .10, .90, 3.05), .62, 2.7, cloth((.16, .045, .040), .95), sx * 6, .22, 4, seed=5 + sx) for sx in (-1, 1)]
+    box((.0, .05, .76), (3.4, 1.0, .06), wood((.10, .048, .025), .3)); desklamp((.52, .34, .79), 12); pp = plain('paper', (.55, .51, .43), .9); r = np.random.default_rng(7); [box((-.10 + r.uniform(-.55, .62), .02 + r.uniform(-.22, .22), .793 + k * .003), (.21, .30, .002), pp, r.uniform(-24, 24), 0) for k in range(14)]
+    [box((-.98, .16, .81 + k * .045), (.24, .32, .04), cloth(c, .8), 6 - 7 * k) for k, c in enumerate(((.20, .05, .04), (.05, .09, .16), (.16, .12, .05)))]; sl = plain('slate', (.030, .034, .040), .8); wf = wood((.30, .17, .08), .7); ch = plain('chalk', (.72, .72, .70), .95)
+    def slate(at, w, h, words=(), lay=False, turn=0):
+        x, y, z = at
+        if lay: box(at, (w, h, .012), sl, turn); [box((x + math.cos(math.radians(turn)) * sx * w / 2, y + math.sin(math.radians(turn)) * sx * w / 2, z + .002), (.025, h + .025, .018), wf, turn) for sx in (-1, 1)]; [box((x - math.sin(math.radians(turn)) * sy * h / 2, y + math.cos(math.radians(turn)) * sy * h / 2, z + .002), (w + .025, .025, .018), wf, turn) for sy in (-1, 1)]; return
+        box(at, (w, .02, h), sl); [box((x + sx * w / 2, y - .004, z), (.03, .03, h + .03), wf) for sx in (-1, 1)]; [box((x, y - .004, z + sz * h / 2), (w + .03, .03, .03), wf) for sz in (-1, 1)]
+        G = dict(G=[(1, .9, .2, 1), (.2, 1, 0, .5), (0, .5, .2, 0), (.2, 0, 1, .1), (1, .1, 1, .5), (1, .5, .55, .5)], O=[(.5, 1, 0, .5), (0, .5, .5, 0), (.5, 0, 1, .5), (1, .5, .5, 1)], T=[(0, 1, 1, 1), (.5, 1, .5, 0)], B=[(0, 0, 0, 1), (0, 1, .8, .8), (.8, .8, 0, .52), (0, .52, 1, .28), (1, .28, 0, 0)], E=[(0, 0, 0, 1), (0, 1, 1, 1), (0, .5, .8, .5), (0, 0, 1, 0)], D=[(0, 0, 0, 1), (0, 1, 1, .6), (1, .6, 1, .4), (1, .4, 0, 0)])
+        for row, word in enumerate(words):
+            n = len(word); cw = w * .82 / max(n, 4); lh = h * .30; x0 = x - n * cw / 2; z0 = z + h * (.09 - .42 * row)
+            [rod((x0 + (k + .14 + a * .66) * cw, y - .016, z0 + b * lh), (x0 + (k + .14 + c * .66) * cw, y - .016, z0 + d * lh), .008, ch, 5) for k, l in enumerate(word) if l != ' ' for a, b, c, d in G[l]]
+    slate((-.50, -.10, .812), .30, .22, lay=True, turn=-16); rod((-.30, -.24, .802), (-.24, -.21, .802), .006, ch, 6)
+    FY = 8.2; hs = stone((.105, .095, .095), .65, 0, .8, (1.3, .65)); wx, wz = .78, 1.02; W_ = 1.30; H_ = 1.62; cols, rows = [k * 2.35 + wx for k in range(-4, 5)], [-5.2, -2.1, 1.02, 4.15]
+    xs = [-14] + sum(([c - W_ / 2, c + W_ / 2] for c in cols), []) + [16]; [box(((a + b) / 2, FY + .25, 0), (b - a, .5, 16), hs, bevel=0) for a, b in zip(xs[::2], xs[1::2])]; zs = [-8] + sum(([q, q + H_] for q in rows), []) + [8]
+    [box((c, FY + .25, (a + b) / 2), (W_, .5, b - a), hs, bevel=0) for c in cols for a, b in zip(zs[::2], zs[1::2])]; [box((1, FY - .10, q - .62), (30, .22, .14), hs) for q in rows]; [box((c, FY - .05, q - .06), (W_ + .3, .3, .12), hs) for c in cols for q in rows]; dark = plain('pane', (.012, .014, .022), .75)
+    for i, c in enumerate(cols):
+        for j, q in enumerate(rows):
+            me = abs(c - wx) < .01 and j == 2; [box((c + k * W_ / 2, FY + .12, q + H_ / 2), (.06, .08, H_), fr) for k in (-1, 0, 1)] if not me else [box((c + k * W_ / 2, FY + .12, q + H_ / 2), (.06, .08, H_), fr) for k in (-1, 1)]; box((c, FY + .12, q + H_ - .03), (W_, .08, .06), fr)
+            if not (me and lit): box((c, FY + .22, q + H_ / 2), (W_, .02, H_), dark, bevel=0)
+    if lit:
+        rm = plain('room', (.50, .36, .22), .95); box((wx, FY + 3.0, 1.9), (3.4, .1, 3.4), rm, bevel=0); [box((wx + sx * 1.6, FY + 1.7, 1.9), (.1, 2.6, 3.4), rm, bevel=0) for sx in (-1, 1)]; box((wx, FY + 1.7, 3.1), (3.4, 2.6, .1), rm, bevel=0); lamp((wx - .42, FY + .95, 2.15), 120, (1, .66, .34), .12); desklamp((wx - .46, FY + .62, 1.02), 10)
+        [box((wx + 1.2, FY + 2.7, .9 + k * .34), (.7, .3, .26), cloth(c, .9)) for k, c in enumerate(((.12, .04, .03), (.04, .06, .10), (.10, .08, .04), (.05, .08, .05), (.12, .05, .04)))]; [box((wx + .44, FY + .52, 1.03 + k * .05), (.26, .34, .05), pp, 9 * k - 12) for k in range(5)]
+        person((wx + .04, FY + .78, .30), 0, {**arms(((.16, -.62, -.62), (-.16, -.80, .42)), ((-.16, -.62, -.62), (.16, -.80, .42))), 'head': (4, 0, 0)}, 'female', 80, 'light', 'coat', (.16, .10, .12), hcol=(.86, .85, .82), seed=31); slate((wx + .06, FY + .30, 1.36), .74, .52, ('GO TO', 'BED')); lamp((wx + .1, FY - .5, 1.9), 12, (1, .82, .60), .2)
+    else:
+        glass = plain('rain', (.55, .62, .78), .05, 0, .3); r = np.random.default_rng(3); [rod((x, 1.02, z), (x + r.uniform(-.012, .012), 1.02, z - h), r.uniform(.0010, .0022), glass, 5) for x, z, h in ((r.uniform(-1.28, 1.48), r.uniform(1.0, 2.68), r.uniform(.01, .11)) for _ in range(330))]; [ball((r.uniform(-1.28, 1.48), 1.02, r.uniform(1.0, 2.68)), r.uniform(.002, .0055), glass, 8) for _ in range(260)]
+    area((4, 3.5, 7), (.6, FY, .5), 700, 4, (.46, .56, 1)); area((-6, 3, 5), (0, FY, 0), 260, 3, (.44, .54, 1)); area((-1.5, -2.2, 2.8), (.2, .6, .9), 26, 1.2, (.55, .62, 1)); return dict(haze=(.012, (.10, .11, .17)))
+@scene
+def light_across(): return across(True)
+@scene
+def light_out(): return across(False)
+
 # ------------------------------------------------------------------ the Office's four rooms: 1280 x 1056. What a scene stands on is in room.json
 def office(f): f.size = (1280, 1056); return scene(f)
 def ocam(): return look((0, -6.4, 1.95), (0, 2, 1.90), 27)

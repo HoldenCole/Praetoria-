@@ -99,12 +99,12 @@ public class RepliesTests
         var w = New(); var me = w.Protagonist!; var foe = Other(w); foe.Age = Math.Max(foe.Age, 30);
         FiredEvent Of(string id, string role) => new(Content.Event(id)!, new Binding(me.Id).With(role, foe.Id));
         // the first report whose answer moves its one person far, and whose chronicle line names them
-        var def = Content.Events.First(e => e.Roles.Count == 1 && StartPlot.NameOf(e) == null && e.Choices.Any(Deep));
+        var def = Content.Events.First(e => e.Roles.Count == 1 && StartPlot.NameOf(e) == null && FamilyThread.NameOf(e) == null && e.Choices.Any(Deep));
         var pick = def.Choices.First(Deep); string role = def.Roles[0].Name;
         bool Deep(Choice c) => c.Effects.OfType<AdjustRelationshipEffect>().Any(r => r.To == "self" && r.From != "self" && Math.Abs(r.Delta) >= Recollection.Deep) && c.Effects.OfType<LogEffect>().Any(l => l.Text.Contains(".name}") && !l.Text.StartsWith("{self"));
         Recollection.Keep(w, Content, Of(def.Id, role), pick.Id);
         var kept = Assert.Single(foe.Recalls); Assert.DoesNotContain("{", kept.Line);
-        var next = Content.Events.First(e => e.Id != def.Id && e.Roles.Count == 1 && StartPlot.NameOf(e) == null && Content.Campaigns.ChapterOf(e.Id) == null);
+        var next = Content.Events.First(e => e.Id != def.Id && e.Roles.Count == 1 && StartPlot.NameOf(e) == null && FamilyThread.NameOf(e) == null && Content.Campaigns.ChapterOf(e.Id) == null);
         var met = Of(next.Id, next.Roles[0].Name);
         Assert.Null(Recollection.For(w, Content, met));                  // too soon
         w.Turn += Recollection.After;

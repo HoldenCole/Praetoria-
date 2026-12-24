@@ -32,7 +32,7 @@ public sealed class Question
     public string Lapse { get; init; } = "";
     /// <summary>Who it is about, by the part they play, the other party first: the event window stands them in the painting.</summary>
     public IReadOnlyDictionary<string, string> Cast { get; init; } = new Dictionary<string, string>();
-    public IReadOnlyList<QuestionAnswer> Answers { get; init; } = Array.Empty<QuestionAnswer>();
+    public IReadOnlyList<QuestionAnswer> Answers { get; set; } = Array.Empty<QuestionAnswer>();
     /// <summary>Where it is answered in full ("dynasty:marriages"), and how a link there is worded.</summary>
     public string Go { get; init; } = "";
     public string GoSays { get; init; } = "";
@@ -342,9 +342,11 @@ public static class Questions
         int cost = RegardDeeds.NeedleCost(w, me.Id, by.Id);
         var (friends, foes) = SlightSystem.Watchers(w, by);
         StakeItem[] Stood(params StakeItem[] items) => family ? items.Append(Regard(w, to, me, SlightSystem.StoodRegard)).ToArray() : items;
-        list.Add(new Question
+        int nth = w.Counter(SlightSystem.AnsweredKey); string Way(params string[] lines) => lines[nth % lines.Length];
+        var ask = Do(SlightSystem.Ask); var joke = Do(SlightSystem.Joke);
+        var question = new Question
         {
-            Key = Slight + ":" + by.Id + ":" + to.Id, Kind = Slight, Scene = "intrigue", Due = sl.Turn + 1,
+            Key = Slight + ":" + by.Id + ":" + to.Id, Kind = Slight, Scene = Way("intrigue", "gallery-moon", "theatre-box", "treaty-room", "hall-ring"), Due = sl.Turn + 1,
             Title = family ? $"A Slight to {to.Name}" : $"A Slight from {by.Name}",
             Body = SlightSystem.Yours(w, sl.Deed) + "\n" + SlightTold(w, me, by, to, sl) + "\n" + SlightUnder(w, me, house, by, bh, sl),
             Facts = $"{by.Name} of {bh.Name}{(Ties.Closest(w, me, by) is { Length: > 0 } t ? ", " + t + "," : "")} thinks {Counted.Figure(Opinion.Of(w, by, me))} of you. "
@@ -354,16 +356,21 @@ public static class Questions
             Cast = Roles(("rival", by.Id), ("slighted", family ? to.Id : null)), Go = "person:" + by.Id, GoSays = "See " + by.Name,
             Answers = new[]
             {
-                new QuestionAnswer("kind", Voiced("“Two can play at that.”", $"Answer {him} in kind, before the same people."), kind, kind.Refusal(ctx), Stood(PoolCost(w, me, Pool.Influence, 1), Regard(w, by, me, -NeedleRivalCommand.TheyThink)),
+                new QuestionAnswer("kind", Voiced(Way("“Two can play at that.”", $"“I know a story about {first}, too.”", "“They began it. We shall finish it.”"), $"Answer {him} in kind, before the same people."), kind, kind.Refusal(ctx), Stood(PoolCost(w, me, Pool.Influence, 1), Regard(w, by, me, -NeedleRivalCommand.TheyThink)),
                     $"A slight of your own, and the capital will know whose. {by.Name} thinks {NeedleRivalCommand.TheyThink} the worse of you{(cost > 0 ? $", and you {cost} the worse of {him}" : "")}. {SlightSystem.ReadSays(w, by, SlightSystem.InKind)}".TrimEnd()),
-                new QuestionAnswer("senate", Voiced("“Let the Senate hear it, word for word.”", $"Lay it before the Senate, and let {bh.Name} answer for it.", "Lay it before the Senate."), senate, senate.Refusal(ctx), Stood(PoolCost(w, me, Pool.Influence, SlightSystem.SenateInfluence), TheirLegitimacy(bh, -SlightSystem.SenateTheirs), Legitimacy(house, SlightSystem.SenateOurs), Regard(w, by, me, SlightSystem.SenateRegard)),
+                new QuestionAnswer("senate", Voiced(Way("“Let the Senate hear it, word for word.”", "“Read it into the record. All of it.”"), $"Lay it before the Senate, and let {bh.Name} answer for it.", "Lay it before the Senate."), senate, senate.Refusal(ctx), Stood(PoolCost(w, me, Pool.Influence, SlightSystem.SenateInfluence), TheirLegitimacy(bh, -SlightSystem.SenateTheirs), Legitimacy(house, SlightSystem.SenateOurs), Regard(w, by, me, SlightSystem.SenateRegard)),
                     $"{bh.Name} loses {SlightSystem.SenateTheirs} legitimacy and your house gains {SlightSystem.SenateOurs}, and {by.Name} will not forgive it soon. {SlightSystem.ReadSays(w, by, SlightSystem.Senate)}".TrimEnd()),
-                new QuestionAnswer("gift", Voiced("“Send something lovely, and let the city compare.”", $"Send {him} a handsome gift, before witnesses, as if nothing had happened.", $"Send {him} a handsome gift, before witnesses."), gift, gift.Refusal(ctx), Stood(Credits(house, -SlightSystem.GiftCredits), Regard(w, by, me, SlightSystem.GiftRegard), TheirLegitimacy(bh, -SlightSystem.GiftTheirs)),
+                new QuestionAnswer("gift", Voiced(Way("“Send something lovely, and let the city compare.”", "“Send flowers. Far too many flowers.”"), $"Send {him} a handsome gift, before witnesses, as if nothing had happened.", $"Send {him} a handsome gift, before witnesses."), gift, gift.Refusal(ctx), Stood(Credits(house, -SlightSystem.GiftCredits), Regard(w, by, me, SlightSystem.GiftRegard), TheirLegitimacy(bh, -SlightSystem.GiftTheirs)),
                     $"{by.Name} cannot send it back, and the capital sees who behaved the better. {bh.Name} loses {SlightSystem.GiftTheirs} legitimacy by the comparison. {SlightSystem.ReadSays(w, by, SlightSystem.Gift)}".TrimEnd()),
-                new QuestionAnswer("let", Voiced(family ? $"“{First(to)} has borne worse. It is beneath answering.”" : "“It is beneath answering.”", "Let it go, and say nothing."), let, let.Refusal(ctx), family ? new[] { Regard(w, to, me, SlightSystem.LeftRegard) } : Array.Empty<StakeItem>(),
+                new QuestionAnswer("ask", Voiced("“I'd sooner hear it from the front.”", $"Go to {Pronoun.His(by)} door alone, and ask what you did.", "Go and ask what you did."), ask, ask.Refusal(ctx), Stood(PoolCost(w, me, Pool.Influence, 1), Regard(w, by, me, SlightSystem.AskRegard)),
+                    $"No clerk, no witnesses. {by.Name} did not expect it, and thinks {SlightSystem.AskRegard} the better of you. {SlightSystem.ReadSays(w, by, SlightSystem.Ask)}".TrimEnd()),
+                new QuestionAnswer("joke", Voiced("“It's a good story. I tell it better.”", "Tell it yourself, at every table, before they can.", "Tell it yourself."), joke, joke.Refusal(ctx), Stood(Clout(house, SlightSystem.JokeClout), Regard(w, by, me, SlightSystem.JokeRegard)),
+                    $"The capital laughs with you, and not at you. {by.Name} thinks {-SlightSystem.JokeRegard} the worse of you for it. {SlightSystem.ReadSays(w, by, SlightSystem.Joke)}".TrimEnd()),
+                new QuestionAnswer("let", Voiced(family ? $"“{First(to)} has borne worse. It is beneath answering.”" : Way("“It is beneath answering.”", "“I have had worse from the cook.”", "“Ask me again in a month, if anyone remembers.”"), "Let it go, and say nothing."), let, let.Refusal(ctx), family ? new[] { Regard(w, to, me, SlightSystem.LeftRegard) } : Array.Empty<StakeItem>(),
                     (family ? $"{to.Name} will notice that you said nothing. " : "") + $"{first} has the last word. {SlightSystem.ReadSays(w, by, SlightSystem.Let)}".TrimEnd()),
             },
-        });
+        };
+        var offered = SlightSystem.Offered(w); question.Answers = question.Answers.Where(a => offered.Contains(a.Id)).ToArray(); list.Add(question);
     }
 
     /// <summary>An evening with the one the head courts, or is married to (Evenings): what they say, and three things to say back. What each is

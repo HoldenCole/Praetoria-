@@ -41,6 +41,35 @@ public class SlightAnswerTests
         w.Characters[c.Id] = c; mine.Members.Add(c.Id); return c;
     }
 
+    // The price trend, 2026-12-24: "the second Slight has the same four answers and the same picture".
+    [Fact]
+    public void The_next_slights_are_not_the_first_card_again()
+    {
+        var cards = new List<Question>();
+        for (int n = 0; n < 4; n++)
+        {
+            var (tc, w, me, mine, ctx) = Start(); var by = Economy.HeadOf(w, Others(w, mine)[0])!; w.WorldCounters[SlightSystem.AnsweredKey] = n; Slighted(tc, w, by, me, ctx);
+            var q = Assert.Single(Questions.Of(tc, Content), x => x.Kind == Questions.Slight); cards.Add(q);
+            Assert.Equal(4, q.Answers.Count); Assert.Equal(SlightSystem.InKind, q.Answers[0].Id); Assert.Equal(SlightSystem.Let, q.Answers[3].Id);
+            Assert.All(q.Answers, a => { Assert.StartsWith("“", a.Label); Assert.InRange(a.Label.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length, 5, RequestVoice.LabelWords); });
+        }
+        Assert.Equal(4, cards.Select(c => c.Scene).Distinct().Count()); Assert.Equal(4, cards.Select(c => string.Join(",", c.Answers.Select(a => a.Id))).Distinct().Count());
+    }
+
+    [Fact]
+    public void Asking_at_the_door_mends_a_little_unless_the_door_is_shut_and_a_story_told_better_wins_clout()
+    {
+        var (tc, w, me, mine, ctx) = Start(); var by = Economy.HeadOf(w, Others(w, mine)[0])!; Slighted(tc, w, by, me, ctx);
+        int before = Regard(w, by, me), influence = w.PoolsFor(me.Id).Influence;
+        Assert.True(tc.Executor.TryExecute(new AnswerSlightCommand(me.Id, by.Id, me.Id, SlightSystem.Ask), ctx));
+        Assert.Equal(SlightSystem.AskRegard, Regard(w, by, me) - before); Assert.Equal(influence - 1, w.PoolsFor(me.Id).Influence); Assert.Equal(1, w.Counter(SlightSystem.AnsweredKey));
+        var (tc2, w2, me2, mine2, ctx2) = Start(); var by2 = Economy.HeadOf(w2, Others(w2, mine2)[0])!; Slighted(tc2, w2, by2, me2, ctx2);
+        RegardBook.Move(w2, by2.Id, me2.Id, -100, RegardBook.Answered, me2.Id, "Hates."); int clout = mine2.Treasury.Influence;
+        Assert.Equal($"{by2.Name} would not open the door to you", new AnswerSlightCommand(me2.Id, by2.Id, me2.Id, SlightSystem.Ask).Refusal(ctx2));
+        Assert.True(tc2.Executor.TryExecute(new AnswerSlightCommand(me2.Id, by2.Id, me2.Id, SlightSystem.Joke), ctx2)); Assert.Equal(clout + SlightSystem.JokeClout, mine2.Treasury.Influence);
+        foreach (var lines in new[] { Enumerable.Range(1, 12).Select(t => SlightSystem.AskSays(me, by, t)), Enumerable.Range(1, 12).Select(t => SlightSystem.JokeSays(me, by, t)) }) Assert.Equal(3, lines.Distinct().Count());
+    }
+
     [Fact]
     public void A_slight_from_another_house_waits_a_year_as_a_question_with_four_answers()
     {

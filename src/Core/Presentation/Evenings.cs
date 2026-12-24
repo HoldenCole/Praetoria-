@@ -65,8 +65,10 @@ public static partial class Evenings
         if (me.MotherId == c.Id || me.FatherId == c.Id) return Parent;
         if (Same(me.MotherId, c.MotherId) || Same(me.FatherId, c.FatherId)) return Sibling;
         if (me.Age < Grown) return Any;
+        // nobody walks home across the bridges with the one whose army is outside the gate (the Nine Days playthrough, 2026-12-24)
+        if (c.HouseId != me.HouseId && w.Wars.Any(x => x.Involves(me.HouseId) && x.Involves(c.HouseId))) return Any;
         int thinks = Opinion.Of(w, c.Id, me.Id);
-        return thinks >= FriendAt || w.Relationship(c.Id, me.Id)?.Bond == BondType.Sworn ? Friend : thinks <= RivalAt && c.HouseId != me.HouseId && !w.Wars.Any(x => x.Involves(me.HouseId) && x.Involves(c.HouseId)) ? Rival : Any;
+        return thinks >= FriendAt || w.Relationship(c.Id, me.Id)?.Bond == BondType.Sworn ? Friend : thinks <= RivalAt && c.HouseId != me.HouseId ? Rival : Any;
         static bool Same(string? a, string? b) => !string.IsNullOrEmpty(a) && a == b;
     }
 

@@ -492,6 +492,26 @@ the New Man (`plot_new_man.json`, "The Name Under the Paint", from year 2) the R
   Name Under the Paint the bank's head has heard what you did for the storekeeper, and the street has heard what you said in court.
 - It is not a campaign (docs/CAMPAIGNS.md): nothing else in the saga is scripted.
 
+## Family threads (2026-12-24)
+
+The buyers asked for "a long family thread for every start" and "a personal scene every year that follows up an earlier answer". A start's own
+plot fills every other year and ends about year fifteen; a character of your own had none. Four threads of four scenes each now run in any
+house that has somebody to play them, and a fifth in a house that has nobody (`src/Core/Systems/FamilyThread.cs`, `content/events/family_threads.json`):
+
+| Thread | Who plays it | What it is about |
+|---|---|---|
+| Forty credits | a grown one of the blood, 18 to 48 | what they want forty credits for, and the bed at the top of the house |
+| The ship in the garden | a child of the head's, 5 to 10 at its start | a ship made of two crates, its crew, and the board with its name |
+| The viol | the one the head married, two years on | something they were told at seven, and what it was worth |
+| The story of the flood | an old one of the house, 62 or more | a story told at every dinner, as the one who tells it forgets |
+| The light across the court | the head, alone | a stranger in a lit window, who writes on a slate |
+
+- A scene is dealt as the year opens, from the third year (the sixth for the Old Lion), never in a year that has a scene of the start's plot, and
+  not on the eve of a burial: one in two years while a plot is being told, one a year after it. At most two threads run at once.
+- Each scene after a thread's first has a version of its words for each answer to the one before.
+- The person is chosen without dice and marked (`thread_<id>`, not shown); nobody with a part in the start's plot is chosen. A thread belongs to the
+  head it began under, and falls silent when either is gone. Written stories (docs/CAMPAIGNS.md) have none while they are being told.
+
 ## No two openings alike (2026-12-23)
 
 The strategy buyer of the price trend had "the same illness, the same suit" in three sagas of four. Measured over twelve seeds of five years:

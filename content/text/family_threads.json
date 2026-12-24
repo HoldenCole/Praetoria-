@@ -1,0 +1,695 @@
+{
+  "//": "The words of the family threads (docs/EVENTS.md).",
+  "texts": [
+    {
+      "id": "a_ship_in_the_onions",
+      "title": "A Ship in the Onions",
+      "body": "There is a hole in the vegetable bed, and beside it a ship. It is made of two crates, a door, and most of a ladder that the kitchen has been looking for. {child.name} is sitting in it with a saucepan on {child.his} head. “She's not finished,” {child.he} says. “She's got a name, but she hasn't got an engine, and I've run out of nails.” {child.He} looks at your good coat, and then at your hands. “Do you know how to do nails?”",
+      "choices": {
+        "take_off_the_coat": "Take off the coat, and show {child.him} how to do nails.",
+        "send_a_carpenter": "Send a carpenter down from the yard, with proper nails (100 credits).",
+        "ask_about_the_onions": "Ask {child.him} whose onions those were."
+      },
+      "replies": {
+        "take_off_the_coat": {
+          "mood": "warm",
+          "says": "It takes until dark. You hit your thumb twice, and {child.first} learns a word. When you go in, {child.he} stays to say good night to it."
+        },
+        "send_a_carpenter": {
+          "mood": "calm",
+          "says": "The carpenter is very good. By evening the ship has a rail, and a wheel that turns. “It's better than mine,” {child.first} says, and walks round it once more, to be sure."
+        },
+        "ask_about_the_onions": {
+          "mood": "calm",
+          "says": "{child.first} takes the saucepan off. “Cook's,” {child.he} says. {child.He} puts every one of them back before supper, in rows, and asks nobody for nails."
+        }
+      }
+    },
+    {
+      "id": "she_has_a_crew",
+      "title": "She Has a Crew",
+      "body": "The ship in the garden has a crew now. There are six of them, from the kitchens and the gatehouse. The smallest is four, and is the anchor. {child.name} has come to see you about it after breakfast, by appointment. There has been a mutiny. The cook's boy wants to be captain, since he brought the rope. “I told him it's my ship,” {child.first} says. “It says so on the side.” {child.He} sits down in the chair that senators use, and {child.his} feet do not reach the floor. “You're the head of a house. What do you do, when they've got the rope?”",
+      "choices": {
+        "captain_on_even_days": "“You let him be captain on the even days.”",
+        "get_your_own_rope": "“You get your own rope. Then you ask what he wants.”",
+        "ask_where_he_would_sail": "“You ask him where he would sail her.”"
+      },
+      "replies": {
+        "captain_on_even_days": {
+          "mood": "calm",
+          "says": "“Even days,” says {child.first}, and thinks. “There's thirty-one in some months.” {child.He} has found the extra day before you have. {child.He} goes away to offer it."
+        },
+        "get_your_own_rope": {
+          "mood": "proud",
+          "says": "{child.first} has not thought of that. By noon {child.he} has forty feet of it, new, and the cook's boy is first officer, and nobody can say quite how it was done."
+        },
+        "ask_where_he_would_sail": {
+          "mood": "warm",
+          "says": "It takes two days. “He'd go and find his dad,” {child.he} tells you, from the door. “So I said that he could be captain until they got there.”"
+        }
+      },
+      "versions": [
+        {
+          "if": "boat_nails",
+          "body": "The ship in the garden has a crew now. There are six of them, from the kitchens and the gatehouse. The smallest is four, and is the anchor. {child.name} has come to see you about it after breakfast, by appointment. There is still a scar on your thumb. There has been a mutiny. The cook's boy wants to be captain, since he brought the rope. “I told him it's my ship,” {child.first} says. “It says so on the side.” {child.He} sits down in the chair that senators use, and {child.his} feet do not reach the floor. “You're the head of a house. What do you do, when they've got the rope?”"
+        },
+        {
+          "if": "boat_carpenter",
+          "body": "The ship in the garden has a crew now. There are six of them, from the kitchens and the gatehouse. The smallest is four, and is the anchor. {child.name} has come to see you about it after breakfast, by appointment. The carpenter's wheel has come off, and they like it better. There has been a mutiny. The cook's boy wants to be captain, since he brought the rope. “I told him it's my ship,” {child.first} says. “It says so on the side.” {child.He} sits down in the chair that senators use, and {child.his} feet do not reach the floor. “You're the head of a house. What do you do, when they've got the rope?”"
+        },
+        {
+          "if": "boat_onions",
+          "body": "The ship in the garden has a crew now. There are six of them, from the kitchens and the gatehouse. The smallest is four, and is the anchor. {child.name} has come to see you about it after breakfast, by appointment. The onions, {child.he} says, are doing well. There has been a mutiny. The cook's boy wants to be captain, since he brought the rope. “I told him it's my ship,” {child.first} says. “It says so on the side.” {child.He} sits down in the chair that senators use, and {child.his} feet do not reach the floor. “You're the head of a house. What do you do, when they've got the rope?”"
+        }
+      ]
+    },
+    {
+      "id": "was_it_finished",
+      "title": "Was It Finished?",
+      "body": "It has rained for a week, and the ship was left out in it. The door has come off, and one of the crates has given up being a crate. {child.name} walks round it with {child.his} hands in {child.his} pockets. {child.He} has not been aboard since the spring. The smallest of the crew has. She was found in it this morning, in the wet, with the saucepan on, waiting for the others. “I told her that it was only a game,” {child.first} says. “She said she knew. She said, was it finished?” {child.He} is asking you.",
+      "choices": {
+        "mend_it_for_her": "“Then we mend it for her. I will hold the lamp.”",
+        "things_finish": "“Things do finish. Go and tell her so yourself.”",
+        "sounds_like_a_captain": "“It sounds to me as though she is the captain.”"
+      },
+      "replies": {
+        "mend_it_for_her": {
+          "mood": "warm",
+          "says": "You hold the lamp. {child.He} does not need to be shown how to do nails. The smallest one watches from the kitchen step, and tells you both where you have gone wrong."
+        },
+        "things_finish": {
+          "mood": "calm",
+          "says": "{child.first} goes. You see them from the window, sitting on the wall. It takes a long time. When {child.he} comes in, {child.he} has given her the saucepan."
+        },
+        "sounds_like_a_captain": {
+          "mood": "proud",
+          "says": "{child.first} looks at the ship, and then at her. {child.He} walks over the wet onions, stands up very straight, and salutes. She lets {child.him} wait before she returns it."
+        }
+      },
+      "versions": [
+        {
+          "if": "crew_shared",
+          "body": "It has rained for a week, and the ship was left out in it. The door has come off, and one of the crates has given up being a crate. {child.name} walks round it with {child.his} hands in {child.his} pockets. {child.He} has not been aboard since the spring. The smallest of the crew has. She was found in it this morning, in the wet, with the saucepan on, waiting for the others. It was not even her day. “I told her that it was only a game,” {child.first} says. “She said she knew. She said, was it finished?” {child.He} is asking you."
+        },
+        {
+          "if": "crew_rope",
+          "body": "It has rained for a week, and the ship was left out in it. The door has come off, and one of the crates has given up being a crate. {child.name} walks round it with {child.his} hands in {child.his} pockets. {child.He} has not been aboard since the spring. The smallest of the crew has. She was found in it this morning, in the wet, with the saucepan on, waiting for the others. She had coiled the rope. “I told her that it was only a game,” {child.first} says. “She said she knew. She said, was it finished?” {child.He} is asking you."
+        },
+        {
+          "if": "crew_asked",
+          "body": "It has rained for a week, and the ship was left out in it. The door has come off, and one of the crates has given up being a crate. {child.name} walks round it with {child.his} hands in {child.his} pockets. {child.He} has not been aboard since the spring. The smallest of the crew has. She was found in it this morning, in the wet, with the saucepan on, waiting for the others. The cook's boy's father came home in the winter, and he has not needed a ship since. “I told her that it was only a game,” {child.first} says. “She said she knew. She said, was it finished?” {child.He} is asking you."
+        }
+      ]
+    },
+    {
+      "id": "the_board_with_the_name",
+      "title": "The Board with the Name",
+      "body": "{child.name} leaves in the morning, for the first post of {child.his} own. The trunk is in the hall. You find {child.him} in the garden after supper, kneeling in the onions with a lamp and a screwdriver. A board comes away from the last of the crates with a noise like a cough. There is a name on it in red, in letters that start out large and run short of room. “I was only going to look at it,” {child.first} says. {child.He} holds it up to the light, and watches to see whether you will laugh.",
+      "choices": {
+        "wrap_it_for_the_trunk": "Fetch the good paper, and wrap it for the trunk.",
+        "ask_to_keep_it": "Ask whether you might keep it, on your own desk.",
+        "put_it_back_up": "Say that it should go back up, for whoever is next."
+      },
+      "replies": {
+        "wrap_it_for_the_trunk": {
+          "mood": "warm",
+          "says": "You wrap it together, on the kitchen table, with too much string. {child.He} puts it in under the uniform. “If anybody asks,” {child.he} says, “it's part of a ship.”"
+        },
+        "ask_to_keep_it": {
+          "mood": "warm",
+          "says": "{child.first} does not say anything. {child.He} wipes the mud off it with {child.his} sleeve, both sides, and gives it to you with both hands."
+        },
+        "put_it_back_up": {
+          "mood": "calm",
+          "says": "{child.He} screws it back on, a little straighter than before. In the morning, when the car has gone, somebody very small is sitting in the crate, learning to read it."
+        }
+      },
+      "versions": [
+        {
+          "if": "boat_mended",
+          "body": "{child.name} leaves in the morning, for the first post of {child.his} own. The trunk is in the hall. You find {child.him} in the garden after supper, kneeling in the onions with a lamp and a screwdriver. The mended side has lasted better than the rest. A board comes away from the last of the crates with a noise like a cough. There is a name on it in red, in letters that start out large and run short of room. “I was only going to look at it,” {child.first} says. {child.He} holds it up to the light, and watches to see whether you will laugh."
+        },
+        {
+          "if": "boat_ended",
+          "body": "{child.name} leaves in the morning, for the first post of {child.his} own. The trunk is in the hall. You find {child.him} in the garden after supper, kneeling in the onions with a lamp and a screwdriver. Nobody has played here for years. A board comes away from the last of the crates with a noise like a cough. There is a name on it in red, in letters that start out large and run short of room. “I was only going to look at it,” {child.first} says. {child.He} holds it up to the light, and watches to see whether you will laugh."
+        },
+        {
+          "if": "boat_given",
+          "body": "{child.name} leaves in the morning, for the first post of {child.his} own. The trunk is in the hall. You find {child.him} in the garden after supper, kneeling in the onions with a lamp and a screwdriver. Its captain is ten now, and has given permission. A board comes away from the last of the crates with a noise like a cough. There is a name on it in red, in letters that start out large and run short of room. “I was only going to look at it,” {child.first} says. {child.He} holds it up to the light, and watches to see whether you will laugh."
+        }
+      ]
+    },
+    {
+      "id": "three_in_the_boat",
+      "title": "Three in the Boat",
+      "body": "{elder.name} tells the story of the flood at every long dinner, and nobody minds, because it is a good one. There is a rowing boat in it, and a pig, and a bridge that they do not quite get under. Tonight the boat has three people in it. It has always had four, and the fourth is the one with the last line. {elder.first} gets to the end, and waits for the laugh. Nobody laughs. {elder.He} looks along the table, and you can see {elder.him} counting. “I've left somebody out,” {elder.he} says. “Haven't I?”",
+      "choices": {
+        "say_who_it_was": "Say who it was, as lightly as you can.",
+        "laugh_and_let_it_stand": "Laugh, and let it stand the way {elder.he} told it.",
+        "tell_the_end_yourself": "Tell the last line yourself, exactly as {elder.he} always does."
+      },
+      "replies": {
+        "say_who_it_was": {
+          "mood": "calm",
+          "says": "“Of course,” says {elder.first}. “Of course it was.” {elder.He} laughs then, a little after everyone else. For the rest of the evening {elder.he} says the name over, under {elder.his} breath."
+        },
+        "laugh_and_let_it_stand": {
+          "mood": "warm",
+          "says": "You laugh, and so the table laughs, and {elder.he} is pleased. Later {elder.he} stops beside your chair. “That was kindly done,” {elder.he} says. “Who was it?”"
+        },
+        "tell_the_end_yourself": {
+          "mood": "warm",
+          "says": "You do the voice, and the hands. {elder.first} comes in on the last word, out of habit, and the table roars. “You've been listening,” {elder.he} says. “All these years.”"
+        }
+      }
+    },
+    {
+      "id": "slips_of_paper",
+      "title": "Slips of Paper",
+      "body": "There are slips of paper in {elder.name}'s rooms, pinned up in {elder.his} own small, neat hand. “This window sticks.” “Not your coat.” The one on the door says “Supper is at seven. You have had it.” {elder.first} finds you reading that one. “It's only so that I needn't bother people,” {elder.he} says. {elder.He} has another in {elder.his} hand, not yet put up. It has your name on it, and under the name, underlined, the word “kind”. {elder.He} is looking about for somewhere to pin it.",
+      "choices": {
+        "hold_still": "Hold still, and let {elder.him} pin it on you.",
+        "somebody_to_sit_with": "Find somebody to sit with {elder.him}, days and nights (200 credits).",
+        "write_out_the_rest": "Sit down, and help {elder.him} write out the rest."
+      },
+      "replies": {
+        "hold_still": {
+          "mood": "warm",
+          "says": "{elder.He} pins it to your lapel, quite straight, and steps back. “There,” {elder.he} says. You wear it to a meeting with two bankers. Neither of them likes to mention it."
+        },
+        "somebody_to_sit_with": {
+          "mood": "calm",
+          "says": "They are good people, and they play cards. {elder.first} is polite to them. A new slip goes up by the bed that night. “Two strangers,” it says. “They are paid. Be nice.”"
+        },
+        "write_out_the_rest": {
+          "mood": "warm",
+          "says": "You do the whole household, a slip for each. Some of them take two. It is past midnight when {elder.he} reads back what {elder.he} has put for {elder.his} own. “Tells the one about the flood.”"
+        }
+      },
+      "versions": [
+        {
+          "if": "flood_told",
+          "body": "There are slips of paper in {elder.name}'s rooms, pinned up in {elder.his} own small, neat hand. “This window sticks.” “Not your coat.” The one on the door says “Supper is at seven. You have had it.” {elder.first} finds you reading that one. “It's only so that I needn't bother people,” {elder.he} says. {elder.He} has another in {elder.his} hand, not yet put up. On the shelf there is a slip with four names on it, and a drawing of a boat. It has your name on it, and under the name, underlined, the word “kind”. {elder.He} is looking about for somewhere to pin it."
+        },
+        {
+          "if": "flood_laughed",
+          "body": "There are slips of paper in {elder.name}'s rooms, pinned up in {elder.his} own small, neat hand. “This window sticks.” “Not your coat.” The one on the door says “Supper is at seven. You have had it.” {elder.first} finds you reading that one. “It's only so that I needn't bother people,” {elder.he} says. {elder.He} has another in {elder.his} hand, not yet put up. One on the shelf says “How many in the boat? Ask.” It has your name on it, and under the name, underlined, the word “kind”. {elder.He} is looking about for somewhere to pin it."
+        },
+        {
+          "if": "flood_shared",
+          "body": "There are slips of paper in {elder.name}'s rooms, pinned up in {elder.his} own small, neat hand. “This window sticks.” “Not your coat.” The one on the door says “Supper is at seven. You have had it.” {elder.first} finds you reading that one. “It's only so that I needn't bother people,” {elder.he} says. {elder.He} has another in {elder.his} hand, not yet put up. The one over the shelf has the whole of the flood on it, very small, in two hands: {elder.his} and one like yours. It has your name on it, and under the name, underlined, the word “kind”. {elder.He} is looking about for somewhere to pin it."
+        }
+      ]
+    },
+    {
+      "id": "waiting_for_the_ferry",
+      "title": "Waiting for the Ferry",
+      "body": "The gate sends up to say that {elder.name} is there, in a good coat, with a bag, waiting for the ferry. No ferry has called at that gate for fifty years. {elder.He} is not upset. {elder.He} has a ticket, {elder.he} says, and is only worried about being late, since {elder.his} mother will have put the supper on. The guard has found {elder.him} a chair. It is getting dark, and cold with it. “You've a kind face,” {elder.first} says, when you come up. “Are you going over too?”",
+      "choices": {
+        "wait_with_them": "“Yes, I am. May I wait with you?”",
+        "tell_the_truth": "“It is me. Come home now. It is late.”",
+        "running_late": "“It is running late. They have asked us to wait indoors.”"
+      },
+      "replies": {
+        "wait_with_them": {
+          "mood": "warm",
+          "says": "You wait an hour, and share the bag, which has bread in it. {elder.first} tells you all about {elder.his} mother. Then {elder.he} yawns. “It isn't coming, is it?” {elder.he} says. “Never mind. I liked the company.”"
+        },
+        "tell_the_truth": {
+          "mood": "calm",
+          "says": "{elder.He} looks at you, and you watch it come back to {elder.him}, all of it, and all at once. “Oh,” {elder.first} says. “She's dead, isn't she?” {elder.He} lets you carry the bag."
+        },
+        "running_late": {
+          "mood": "calm",
+          "says": "“They might have said,” says {elder.he}, and gets up at once. You have the ticket off {elder.him} at the door, to show the ferryman. It is for a play, and it is older than you are."
+        }
+      },
+      "versions": [
+        {
+          "if": "slips_worn",
+          "body": "The gate sends up to say that {elder.name} is there, in a good coat, with a bag, waiting for the ferry. No ferry has called at that gate for fifty years. {elder.He} is not upset. {elder.He} has a ticket, {elder.he} says, and is only worried about being late, since {elder.his} mother will have put the supper on. The guard has found {elder.him} a chair. The slip of paper with your name on it is still in your coat. It is getting dark, and cold with it. “You've a kind face,” {elder.first} says, when you come up. “Are you going over too?”"
+        },
+        {
+          "if": "slips_nurse",
+          "body": "The gate sends up to say that {elder.name} is there, in a good coat, with a bag, waiting for the ferry. No ferry has called at that gate for fifty years. {elder.He} is not upset. {elder.He} has a ticket, {elder.he} says, and is only worried about being late, since {elder.his} mother will have put the supper on. The guard has found {elder.him} a chair. The night nurse is in tears, and nobody has blamed her. It is getting dark, and cold with it. “You've a kind face,” {elder.first} says, when you come up. “Are you going over too?”"
+        },
+        {
+          "if": "slips_written",
+          "body": "The gate sends up to say that {elder.name} is there, in a good coat, with a bag, waiting for the ferry. No ferry has called at that gate for fifty years. {elder.He} is not upset. {elder.He} has a ticket, {elder.he} says, and is only worried about being late, since {elder.his} mother will have put the supper on. The guard has found {elder.him} a chair. There is a slip pinned to the bag. “Home,” it says, and your name. It is getting dark, and cold with it. “You've a kind face,” {elder.first} says, when you come up. “Are you going over too?”"
+        }
+      ]
+    },
+    {
+      "id": "two_sugars",
+      "title": "Two Sugars",
+      "body": "{elder.name} does not know whose house this is, and has decided that it must be yours, since you seem to have the run of it. {elder.He} is very civil about it. This morning {elder.he} was up before anyone. {elder.He} found the kitchen, all by {elder.himself}, and has made you a cup of tea. It is cold, and there is salt in it. {elder.first} sits down across from you to see you drink it. “Two sugars,” {elder.he} says. {elder.He} is frowning. “I don't know how I know that. Do I know you?”",
+      "choices": {
+        "drink_it": "Drink it, and say that it is just as you like it.",
+        "say_who_you_are": "Tell {elder.him} who you are, from the beginning.",
+        "ask_about_the_flood": "Ask whether {elder.he} knows a story about a flood."
+      },
+      "replies": {
+        "drink_it": {
+          "mood": "warm",
+          "says": "“I thought so,” {elder.first} says. {elder.He} is so pleased that {elder.he} does it again the next morning, and the next. You get quite used to the salt."
+        },
+        "say_who_you_are": {
+          "mood": "calm",
+          "says": "It takes all morning. {elder.He} listens as if it were a play, and asks good questions. “What a nice life,” {elder.he} says at the end of it. “I should like to have been there.”"
+        },
+        "ask_about_the_flood": {
+          "mood": "warm",
+          "says": "“A flood,” says {elder.first}. {elder.He} puts down the spoon. {elder.His} hands begin to row before {elder.he} does. “Well, now. There were four of us in the boat,” {elder.he} says. “And a pig.”"
+        }
+      },
+      "versions": [
+        {
+          "if": "ferry_waited",
+          "body": "{elder.name} does not know whose house this is, and has decided that it must be yours, since you seem to have the run of it. {elder.He} is very civil about it. {elder.He} has told the household that you met on a ferry. This morning {elder.he} was up before anyone. {elder.He} found the kitchen, all by {elder.himself}, and has made you a cup of tea. It is cold, and there is salt in it. {elder.first} sits down across from you to see you drink it. “Two sugars,” {elder.he} says. {elder.He} is frowning. “I don't know how I know that. Do I know you?”"
+        },
+        {
+          "if": "ferry_truth",
+          "body": "{elder.name} does not know whose house this is, and has decided that it must be yours, since you seem to have the run of it. {elder.He} is very civil about it. {elder.He} asks each morning whether anyone has died. This morning {elder.he} was up before anyone. {elder.He} found the kitchen, all by {elder.himself}, and has made you a cup of tea. It is cold, and there is salt in it. {elder.first} sits down across from you to see you drink it. “Two sugars,” {elder.he} says. {elder.He} is frowning. “I don't know how I know that. Do I know you?”"
+        },
+        {
+          "if": "ferry_indoors",
+          "body": "{elder.name} does not know whose house this is, and has decided that it must be yours, since you seem to have the run of it. {elder.He} is very civil about it. Now and then {elder.he} asks you for news of the ferry. This morning {elder.he} was up before anyone. {elder.He} found the kitchen, all by {elder.himself}, and has made you a cup of tea. It is cold, and there is salt in it. {elder.first} sits down across from you to see you drink it. “Two sugars,” {elder.he} says. {elder.He} is frowning. “I don't know how I know that. Do I know you?”"
+        }
+      ]
+    },
+    {
+      "id": "a_noise_in_the_night",
+      "title": "A Noise in the Night",
+      "body": "There is something wrong in the old nursery. The night watch heard it first. They drew lots, and the loser has come to wake you. It is a long, low, unhappy sound, and it stops when you touch the door. {spouse.name} is sitting on a toy chest in a dressing gown, with a viol between {spouse.his} knees, and has gone red to the ears. “I was told when I was seven that I hadn't the ear for it,” {spouse.he} says. “I've wondered ever since if they were right.” {spouse.He} looks at the bow. “How bad was it?”",
+      "choices": {
+        "bad_do_it_again": "“Bad. Do it again.”",
+        "sit_on_the_floor": "Shut the door behind you, and sit down on the floor.",
+        "i_brought_a_guard": "“I took it for an animal. I have brought a guard.”"
+      },
+      "replies": {
+        "bad_do_it_again": {
+          "mood": "warm",
+          "says": "{spouse.He} laughs so hard that {spouse.he} has to put the thing down. Then {spouse.he} does it again. It is no better. You stay until the lamp gives out."
+        },
+        "sit_on_the_floor": {
+          "mood": "warm",
+          "says": "“You're not going to say anything,” says {spouse.first}, after a time. You are not. {spouse.He} turns {spouse.his} back, so as to be able to go on, and goes on."
+        },
+        "i_brought_a_guard": {
+          "mood": "calm",
+          "says": "The guard looks at the ceiling. “Thank you,” {spouse.first} tells him. “It's quite dead now.” {spouse.He} lets you laugh first. It is a month before you hear it again."
+        }
+      }
+    },
+    {
+      "id": "an_honest_opinion",
+      "title": "An Honest Opinion",
+      "body": "A master of the viol, from the theatre, has been to hear {spouse.name} play, and has given an opinion in the hall while pulling on a pair of gloves. He is paid to be honest. There is no gift there, he says. There is a great deal of work. In ten years it might be mistaken for one. {spouse.first} heard it all through the door. {spouse.He} is at the window, with the case shut across {spouse.his} knees. “Well,” {spouse.he} says, “now I know.” {spouse.He} does not sound as though {spouse.he} knows anything at all.",
+      "choices": {
+        "ten_years": "“Ten years. What else had you planned to do with them?”",
+        "he_is_wrong": "“He is wrong, and I shall say so to everyone I meet.”",
+        "play_for_yourself": "“Then play it for yourself, and never mind the gift.”"
+      },
+      "replies": {
+        "ten_years": {
+          "mood": "calm",
+          "says": "{spouse.He} looks at you for a while. “I'd planned to be good at it at once,” {spouse.he} says. {spouse.He} opens the case. “Nine years and some months,” {spouse.he} says, “if I start now.”"
+        },
+        "he_is_wrong": {
+          "mood": "warm",
+          "says": "“You can't tell one end of it from the other,” says {spouse.first}. But {spouse.he} takes your hand. You say so to everyone you meet. It is thought very odd of you, on the whole."
+        },
+        "play_for_yourself": {
+          "mood": "calm",
+          "says": "“For myself,” says {spouse.he}, as if it were a word in another language. The case stays shut that night. It is open the next, and the door of the nursery is open too."
+        }
+      },
+      "versions": [
+        {
+          "if": "viol_again",
+          "body": "A master of the viol, from the theatre, has been to hear {spouse.name} play, and has given an opinion in the hall while pulling on a pair of gloves. He is paid to be honest. There is no gift there, he says. There is a great deal of work. In ten years it might be mistaken for one. {spouse.first} heard it all through the door. You had told {spouse.him} as much yourself, and made {spouse.him} laugh. {spouse.He} is at the window, with the case shut across {spouse.his} knees. “Well,” {spouse.he} says, “now I know.” {spouse.He} does not sound as though {spouse.he} knows anything at all."
+        },
+        {
+          "if": "viol_floor",
+          "body": "A master of the viol, from the theatre, has been to hear {spouse.name} play, and has given an opinion in the hall while pulling on a pair of gloves. He is paid to be honest. There is no gift there, he says. There is a great deal of work. In ten years it might be mistaken for one. {spouse.first} heard it all through the door. So did you, from the floor, where you have sat through most of it. {spouse.He} is at the window, with the case shut across {spouse.his} knees. “Well,” {spouse.he} says, “now I know.” {spouse.He} does not sound as though {spouse.he} knows anything at all."
+        },
+        {
+          "if": "viol_guard",
+          "body": "A master of the viol, from the theatre, has been to hear {spouse.name} play, and has given an opinion in the hall while pulling on a pair of gloves. He is paid to be honest. There is no gift there, he says. There is a great deal of work. In ten years it might be mistaken for one. {spouse.first} heard it all through the door. So did the guard, who has grown fond of it, and was angry. {spouse.He} is at the window, with the case shut across {spouse.his} knees. “Well,” {spouse.he} says, “now I know.” {spouse.He} does not sound as though {spouse.he} knows anything at all."
+        }
+      ]
+    },
+    {
+      "id": "nearly_to_the_end",
+      "title": "Nearly to the End",
+      "body": "There are forty guests in the hall, and no music. The barge that was bringing the players has a broken pump. The soup has gone out, and in the quiet somebody at the far end has begun to talk about taxes. {spouse.name} puts down {spouse.his} napkin. “I know one piece,” {spouse.he} says to you, very low. “I know it nearly to the end.” {spouse.He} has gone the colour of the tablecloth. Half the great names of the capital are in this room, and none of them has ever been heard to say a kind thing about anybody.",
+      "choices": {
+        "nearly_will_do": "“Then play it nearly to the end.”",
+        "turn_the_pages": "“I will turn the pages for you.”",
+        "not_these_people": "“Not tonight. Not in front of these people.”"
+      },
+      "replies": {
+        "nearly_will_do": {
+          "mood": "proud",
+          "says": "It stops eleven bars short, on a note that sounds as though it had always meant to. There is a silence. Then an old general, who has buried two sons, asks very politely whether they might have it again."
+        },
+        "turn_the_pages": {
+          "mood": "warm",
+          "says": "You cannot read a note of it. {spouse.He} nods when you are to turn, and twice you turn too soon, and the whole room is so busy watching you that nobody hears the end go missing."
+        },
+        "not_these_people": {
+          "mood": "stern",
+          "says": "“No,” says {spouse.first}. “I expect that you're right.” {spouse.He} picks the napkin up. They talk about taxes until midnight. {spouse.He} is a charming host, and does not look at you once."
+        }
+      },
+      "versions": [
+        {
+          "if": "viol_ten",
+          "body": "There are forty guests in the hall, and no music. The barge that was bringing the players has a broken pump. The soup has gone out, and in the quiet somebody at the far end has begun to talk about taxes. {spouse.name} puts down {spouse.his} napkin. “Two years,” {spouse.he} says. “I had hoped for ten.” “I know one piece,” {spouse.he} says to you, very low. “I know it nearly to the end.” {spouse.He} has gone the colour of the tablecloth. Half the great names of the capital are in this room, and none of them has ever been heard to say a kind thing about anybody."
+        },
+        {
+          "if": "viol_wrong",
+          "body": "There are forty guests in the hall, and no music. The barge that was bringing the players has a broken pump. The soup has gone out, and in the quiet somebody at the far end has begun to talk about taxes. {spouse.name} puts down {spouse.his} napkin. Thanks to you, every one of them has heard that {spouse.he} plays. “I know one piece,” {spouse.he} says to you, very low. “I know it nearly to the end.” {spouse.He} has gone the colour of the tablecloth. Half the great names of the capital are in this room, and none of them has ever been heard to say a kind thing about anybody."
+        },
+        {
+          "if": "viol_self",
+          "body": "There are forty guests in the hall, and no music. The barge that was bringing the players has a broken pump. The soup has gone out, and in the quiet somebody at the far end has begun to talk about taxes. {spouse.name} puts down {spouse.his} napkin. “I know what I said,” {spouse.he} says. “For myself. I know.” “I know one piece,” {spouse.he} says to you, very low. “I know it nearly to the end.” {spouse.He} has gone the colour of the tablecloth. Half the great names of the capital are in this room, and none of them has ever been heard to say a kind thing about anybody."
+        }
+      ]
+    },
+    {
+      "id": "with_the_mistake_in",
+      "title": "With the Mistake In",
+      "body": "The piece goes all the way to the end now. There is one wrong note in the second part, which has been there for so long that you would miss it. {spouse.name} has played it tonight in the old nursery, on the same toy chest, to you and a lamp. {spouse.He} loosens the bow. “I went to see her,” {spouse.he} says. “The one who told me that I hadn't the ear. She's ninety. She doesn't remember saying it.” {spouse.He} wipes down the strings, one after another. “I've carried that about for my whole life,” {spouse.he} says, “and she'd put it down the same afternoon.”",
+      "choices": {
+        "what_did_you_play_her": "“And what did you play her?”",
+        "again_with_the_mistake": "“Play it again, with the mistake in.”",
+        "into_the_fountain": "“I would have had her put in the fountain.”"
+      },
+      "replies": {
+        "what_did_you_play_her": {
+          "mood": "warm",
+          "says": "{spouse.first} looks up, and begins to smile. “How did you know that I'd taken it with me?” {spouse.he} says. “All of it. She said that it was very nice, and was there any more soup.”"
+        },
+        "again_with_the_mistake": {
+          "mood": "warm",
+          "says": "“What mistake?” says {spouse.he}. You hum it. {spouse.He} has never once heard it, in all these years. {spouse.He} plays the piece again, and gets to the place, and looks at you, and leaves it in."
+        },
+        "into_the_fountain": {
+          "mood": "warm",
+          "says": "“She'd have told you how to do it properly,” says {spouse.first}. But {spouse.he} is laughing, and it has gone from {spouse.his} shoulders, whatever it was. {spouse.He} shuts the case without locking it."
+        }
+      },
+      "versions": [
+        {
+          "if": "viol_played",
+          "body": "The piece goes all the way to the end now. There is one wrong note in the second part, which has been there for so long that you would miss it. {spouse.name} has played it tonight in the old nursery, on the same toy chest, to you and a lamp. The old general has been back to hear it twice. {spouse.He} loosens the bow. “I went to see her,” {spouse.he} says. “The one who told me that I hadn't the ear. She's ninety. She doesn't remember saying it.” {spouse.He} wipes down the strings, one after another. “I've carried that about for my whole life,” {spouse.he} says, “and she'd put it down the same afternoon.”"
+        },
+        {
+          "if": "viol_pages",
+          "body": "The piece goes all the way to the end now. There is one wrong note in the second part, which has been there for so long that you would miss it. {spouse.name} has played it tonight in the old nursery, on the same toy chest, to you and a lamp. You turn the pages in the right places, most nights. {spouse.He} loosens the bow. “I went to see her,” {spouse.he} says. “The one who told me that I hadn't the ear. She's ninety. She doesn't remember saying it.” {spouse.He} wipes down the strings, one after another. “I've carried that about for my whole life,” {spouse.he} says, “and she'd put it down the same afternoon.”"
+        },
+        {
+          "if": "viol_kept",
+          "body": "The piece goes all the way to the end now. There is one wrong note in the second part, which has been there for so long that you would miss it. {spouse.name} has played it tonight in the old nursery, on the same toy chest, to you and a lamp. {spouse.He} has never offered to play for company again, and you have never asked. {spouse.He} loosens the bow. “I went to see her,” {spouse.he} says. “The one who told me that I hadn't the ear. She's ninety. She doesn't remember saying it.” {spouse.He} wipes down the strings, one after another. “I've carried that about for my whole life,” {spouse.he} says, “and she'd put it down the same afternoon.”"
+        }
+      ]
+    },
+    {
+      "id": "forty_credits",
+      "title": "Forty Credits",
+      "body": "{kin.name} would like to borrow forty credits. {kin.He} has an allowance and a very good coat, and has never in {kin.his} life asked you for less than a thousand. {kin.He} has asked for it standing up, with {kin.his} gloves on. “I'll pay it back,” {kin.he} says. “I'd rather you didn't ask what it's for. It isn't what you think.” You had not been thinking anything. You are now.",
+      "choices": {
+        "give_and_ask_nothing": "Give {kin.him} the forty out of your pocket, and ask nothing.",
+        "give_and_ask": "Give {kin.him} the forty, and ask what it is for.",
+        "not_until_you_say": "Say no, until you have heard what it is for."
+      },
+      "replies": {
+        "give_and_ask_nothing": {
+          "mood": "warm",
+          "says": "“Nothing at all?” says {kin.first}. {kin.He} counts it, which {kin.he} has never done before either, and buttons it away. “That's worse, you know,” {kin.he} says. “Now I shall have to deserve it.”"
+        },
+        "give_and_ask": {
+          "mood": "calm",
+          "says": "“Whitewash,” {kin.first} says. {kin.He} has the look of somebody who has told the truth and does not expect to be believed. {kin.He} goes out by the back stairs, quite fast."
+        },
+        "not_until_you_say": {
+          "mood": "stern",
+          "says": "“Quite right,” says {kin.first}, very pleasantly, and wishes you good day. You see {kin.him} from the window, crossing the court in the rain. {kin.He} is not wearing the coat when {kin.he} comes home."
+        }
+      }
+    },
+    {
+      "id": "in_small_coin",
+      "title": "In Small Coin",
+      "body": "{kin.name} sets a flour bag down on your desk. It holds forty credits, in the smallest coins there are. {kin.He} will not sit. {kin.His} knuckles are skinned, and there is whitewash in {kin.his} hair. “You can count it,” {kin.he} says. “I earned it. I'd like that written down somewhere, please. I carried bricks.” You say that you are glad to hear it. {kin.He} looks at the bag, and at the window, and at the bag again. “The thing is,” {kin.he} says, “can I have it back?”",
+      "choices": {
+        "push_it_back": "Push the bag back across the desk.",
+        "what_are_you_building": "“What is it that you are building?”",
+        "bricks_for_this_house": "“Carry bricks for this house. I pay better.”"
+      },
+      "replies": {
+        "push_it_back": {
+          "mood": "warm",
+          "says": "“Same terms,” says {kin.first}, and picks it up with both arms. At the door {kin.he} turns round. “It's the first money I ever had,” {kin.he} says. “It's much heavier than the other sort.”"
+        },
+        "what_are_you_building": {
+          "mood": "proud",
+          "says": "“A wall,” {kin.first} says. {kin.He} holds {kin.his} hands apart, to show you how much of one. “It leans, a bit. There's a man who stands there and tells me it leans.” {kin.He} takes the bag."
+        },
+        "bricks_for_this_house": {
+          "mood": "calm",
+          "says": "“I'm sure that you do,” says {kin.first}. {kin.He} thinks it over, so as not to be rude. “Only they've already got somebody to carry them, haven't they? These haven't.” {kin.He} leaves you the bag."
+        }
+      },
+      "versions": [
+        {
+          "if": "forty_trusted",
+          "body": "You had forgotten all about it. {kin.name} sets a flour bag down on your desk. It holds forty credits, in the smallest coins there are. {kin.He} will not sit. {kin.His} knuckles are skinned, and there is whitewash in {kin.his} hair. “You can count it,” {kin.he} says. “I earned it. I'd like that written down somewhere, please. I carried bricks.” You say that you are glad to hear it. {kin.He} looks at the bag, and at the window, and at the bag again. “The thing is,” {kin.he} says, “can I have it back?”"
+        },
+        {
+          "if": "forty_asked",
+          "body": "It was whitewash, then. {kin.name} sets a flour bag down on your desk. It holds forty credits, in the smallest coins there are. {kin.He} will not sit. {kin.His} knuckles are skinned, and there is whitewash in {kin.his} hair. “You can count it,” {kin.he} says. “I earned it. I'd like that written down somewhere, please. I carried bricks.” You say that you are glad to hear it. {kin.He} looks at the bag, and at the window, and at the bag again. “The thing is,” {kin.he} says, “can I have it back?”"
+        },
+        {
+          "if": "forty_refused",
+          "body": "You never lent it, so you cannot think what this is. {kin.name} sets a flour bag down on your desk. It holds forty credits, in the smallest coins there are. {kin.He} will not sit. {kin.His} knuckles are skinned, and there is whitewash in {kin.his} hair. “You can count it,” {kin.he} says. “I earned it. I'd like that written down somewhere, please. I carried bricks.” You say that you are glad to hear it. {kin.He} looks at the bag, and at the window, and at the bag again. “The thing is,” {kin.he} says, “can I have it back?”"
+        }
+      ]
+    },
+    {
+      "id": "eleven_beds",
+      "title": "Eleven Beds",
+      "body": "You had the address in the end from the man who sells {kin.him} the whitewash. It is a narrow house, in a street behind the ropewalk. {kin.name} is on the step eating bread, and moves up to make room. Inside, there are eleven beds. The men in them came off ships that were paid off after the last war, and have not found another. “I met one under a cart,” says {kin.first}. “He wouldn't take any money. He asked if I knew of a bed.” {kin.He} brushes off the crumbs. “I didn't. I've been in every great house in the Reach, and I didn't know of one bed.”",
+      "choices": {
+        "put_the_house_behind_it": "Put the house's name to it, and its purse (400 credits).",
+        "ask_what_is_needed": "Ask what is needed, and send exactly that (100 credits).",
+        "come_home": "Ask {kin.him} to come home. This is not {kin.his} work."
+      },
+      "replies": {
+        "put_the_house_behind_it": {
+          "mood": "proud",
+          "says": "“You'll want a plate on the door,” {kin.first} says. {kin.He} is pleased, and a little sorry too. “Could it be a small one? They don't like to feel visited.”"
+        },
+        "ask_what_is_needed": {
+          "mood": "warm",
+          "says": "Nobody has asked {kin.him} that before. {kin.He} has the list by heart: a stove, nine pairs of boots, soap. It all comes within the week. {kin.He} writes to say that the boots were the right sizes."
+        },
+        "come_home": {
+          "mood": "stern",
+          "says": "“No,” says {kin.first}, quite gently. “I looked, you know, for years. I don't think I had any.” {kin.He} holds out the other half of the bread. “Mind the step. It's my own, and it's crooked.”"
+        }
+      },
+      "versions": [
+        {
+          "if": "coin_back",
+          "body": "You had the address in the end from the man who sells {kin.him} the whitewash. It is a narrow house, in a street behind the ropewalk. {kin.name} is on the step eating bread, and moves up to make room. “That's your forty, in the hinges,” {kin.he} says. Inside, there are eleven beds. The men in them came off ships that were paid off after the last war, and have not found another. “I met one under a cart,” says {kin.first}. “He wouldn't take any money. He asked if I knew of a bed.” {kin.He} brushes off the crumbs. “I didn't. I've been in every great house in the Reach, and I didn't know of one bed.”"
+        },
+        {
+          "if": "coin_asked",
+          "body": "You had the address in the end from the man who sells {kin.him} the whitewash. It is a narrow house, in a street behind the ropewalk. {kin.name} is on the step eating bread, and moves up to make room. The wall leans, as you were told. Inside, there are eleven beds. The men in them came off ships that were paid off after the last war, and have not found another. “I met one under a cart,” says {kin.first}. “He wouldn't take any money. He asked if I knew of a bed.” {kin.He} brushes off the crumbs. “I didn't. I've been in every great house in the Reach, and I didn't know of one bed.”"
+        },
+        {
+          "if": "coin_offer",
+          "body": "You had the address in the end from the man who sells {kin.him} the whitewash. It is a narrow house, in a street behind the ropewalk. {kin.name} is on the step eating bread, and moves up to make room. {kin.He} does not seem surprised to see you. Inside, there are eleven beds. The men in them came off ships that were paid off after the last war, and have not found another. “I met one under a cart,” says {kin.first}. “He wouldn't take any money. He asked if I knew of a bed.” {kin.He} brushes off the crumbs. “I didn't. I've been in every great house in the Reach, and I didn't know of one bed.”"
+        }
+      ]
+    },
+    {
+      "id": "a_bed_for_nobody",
+      "title": "A Bed for Nobody",
+      "body": "There are thirty beds now in the house behind the ropewalk, and a stove out of a warship. The men have put up a plate by the door, cut from a shell case, with the name of {kin.name} on it, spelled wrong. Nobody may put it right. {kin.first} takes you up to a small room at the top, with a window. There is one bed in it, made up, with the corner turned down. “This one's not for anybody,” {kin.he} says. “I keep it ready. It's yours, if it ever comes to that.” {kin.He} says it the way that one offers a chair.",
+      "choices": {
+        "sit_down_on_it": "Sit down on it, and say that it will do very well.",
+        "shake_hands_on_it": "Say that you hope never to need it, and shake hands on it.",
+        "pay_for_thirty_more": "Pay for thirty beds more, and ask {kin.him} to keep this one (600 credits)."
+      },
+      "replies": {
+        "sit_down_on_it": {
+          "mood": "warm",
+          "says": "“The window sticks,” says {kin.first}, and sits down too, so that it creaks. You can see the ropewalk from here, and all the ships. Neither of you is in any hurry to go down."
+        },
+        "shake_hands_on_it": {
+          "mood": "warm",
+          "says": "“So did all of them,” {kin.first} says. {kin.His} hand is as hard as a rigger's. {kin.He} straightens the blanket, though you have not touched it, and shuts the door on the room as if somebody were asleep there."
+        },
+        "pay_for_thirty_more": {
+          "mood": "proud",
+          "says": "“Thirty,” says {kin.first}. {kin.He} is already looking at the wall, and through it, at the house next door. Then {kin.he} looks at you. “I was always going to keep that one,” {kin.he} says."
+        }
+      },
+      "versions": [
+        {
+          "if": "beds_house",
+          "body": "There are thirty beds now in the house behind the ropewalk, and a stove out of a warship. The house's own plate has been moved round to the side. The men have put up a plate by the door, cut from a shell case, with the name of {kin.name} on it, spelled wrong. Nobody may put it right. {kin.first} takes you up to a small room at the top, with a window. There is one bed in it, made up, with the corner turned down. “This one's not for anybody,” {kin.he} says. “I keep it ready. It's yours, if it ever comes to that.” {kin.He} says it the way that one offers a chair."
+        },
+        {
+          "if": "beds_list",
+          "body": "There are thirty beds now in the house behind the ropewalk, and a stove out of a warship. You know the stove. You sent it. The men have put up a plate by the door, cut from a shell case, with the name of {kin.name} on it, spelled wrong. Nobody may put it right. {kin.first} takes you up to a small room at the top, with a window. There is one bed in it, made up, with the corner turned down. “This one's not for anybody,” {kin.he} says. “I keep it ready. It's yours, if it ever comes to that.” {kin.He} says it the way that one offers a chair."
+        },
+        {
+          "if": "beds_alone",
+          "body": "There are thirty beds now in the house behind the ropewalk, and a stove out of a warship. You were not asked for any of it, and you have never been reproached. The men have put up a plate by the door, cut from a shell case, with the name of {kin.name} on it, spelled wrong. Nobody may put it right. {kin.first} takes you up to a small room at the top, with a window. There is one bed in it, made up, with the corner turned down. “This one's not for anybody,” {kin.he} says. “I keep it ready. It's yours, if it ever comes to that.” {kin.He} says it the way that one offers a chair."
+        }
+      ]
+    },
+    {
+      "id": "the_light_across_the_court",
+      "title": "The Light Across the Court",
+      "body": "It is past two, and there is one other light. It is across the court, on the fourth floor, and it has been there every night this winter. You can see a lamp, a great many papers, and a head of white hair. Nobody in your own house knows who lives there. Tonight the white head comes up, and looks over at your window for some time. Then it goes away, and comes back, and something is held up against the glass. It is a child's slate, with chalk letters on it, very large. GO TO BED, it says.",
+      "choices": {
+        "you_first": "Find something to write on, and hold it up: YOU FIRST.",
+        "do_as_told": "Do as you are told, and put out the lamp.",
+        "draw_the_curtain": "Draw the curtain, and finish the page."
+      },
+      "replies": {
+        "you_first": {
+          "mood": "warm",
+          "says": "The white head goes back, as if it had been laughing. Then the lamp goes out, quite suddenly, on the fourth floor. You sit there a while, holding up two words to nobody, and then you put out yours."
+        },
+        "do_as_told": {
+          "mood": "calm",
+          "says": "You sleep until eight, which has not happened since you came here. The letters are all still there in the morning. Two of them turn out to have answered themselves."
+        },
+        "draw_the_curtain": {
+          "mood": "stern",
+          "says": "You finish the page at four. There is a line of light round the edge of the curtain, from the other side of the court. It is still there when you go up."
+        }
+      }
+    },
+    {
+      "id": "what_do_you_do_all_night",
+      "title": "What Do You Do All Night?",
+      "body": "It has become a habit of the small hours. The slate gives you the weather, and its opinion of your curtains. Once it beat you at noughts and crosses, across forty feet of dark, and drew a small crown on itself. Tonight there is more to say than will go on one slate, and it comes in two. WHAT DO YOU DO, says the first. The white head bobs down for the chalk. ALL NIGHT? You look at your desk. There are eleven letters on it, and every one of them wants something.",
+      "choices": {
+        "tell_the_truth": "Write the truth on it: TRY NOT TO GET IT WRONG.",
+        "only_sums": "Write that it is only sums, and ask: AND YOU?",
+        "the_house_runs_me": "Write: I RUN A HOUSE. IT RUNS ME."
+      },
+      "replies": {
+        "tell_the_truth": {
+          "mood": "warm",
+          "says": "The slate is a long time coming. SAME, it says. Then the chalk has to be hunted for again. SOMEBODY SHOULD."
+        },
+        "only_sums": {
+          "mood": "calm",
+          "says": "READING, says the slate. You wait, but that is all. The white head has gone down again, and one finger is moving along a line, very slowly, as though the ink were wet."
+        },
+        "the_house_runs_me": {
+          "mood": "warm",
+          "says": "SACK IT, says the slate, almost before yours is down. You laugh out loud, alone, at two in the morning. Somebody on the stair stops to listen, and then goes quietly on."
+        }
+      },
+      "versions": [
+        {
+          "if": "slate_answered",
+          "body": "YOU FIRST, you told it once, and it went, and it has never let you forget it. It has become a habit of the small hours. The slate gives you the weather, and its opinion of your curtains. Once it beat you at noughts and crosses, across forty feet of dark, and drew a small crown on itself. Tonight there is more to say than will go on one slate, and it comes in two. WHAT DO YOU DO, says the first. The white head bobs down for the chalk. ALL NIGHT? You look at your desk. There are eleven letters on it, and every one of them wants something."
+        },
+        {
+          "if": "slate_obeyed",
+          "body": "You did as you were told, that first night, and it has thought well of you since. It has become a habit of the small hours. The slate gives you the weather, and its opinion of your curtains. Once it beat you at noughts and crosses, across forty feet of dark, and drew a small crown on itself. Tonight there is more to say than will go on one slate, and it comes in two. WHAT DO YOU DO, says the first. The white head bobs down for the chalk. ALL NIGHT? You look at your desk. There are eleven letters on it, and every one of them wants something."
+        },
+        {
+          "if": "slate_curtain",
+          "body": "You drew the curtain on it, that first winter. In the spring you opened it, and it had waited. It has become a habit of the small hours. The slate gives you the weather, and its opinion of your curtains. Once it beat you at noughts and crosses, across forty feet of dark, and drew a small crown on itself. Tonight there is more to say than will go on one slate, and it comes in two. WHAT DO YOU DO, says the first. The white head bobs down for the chalk. ALL NIGHT? You look at your desk. There are eleven letters on it, and every one of them wants something."
+        }
+      ]
+    },
+    {
+      "id": "no_light",
+      "title": "No Light",
+      "body": "For three nights there has been no light across the court. You have told yourself that people go away; they have sisters. On the fourth you hold the slate up to the glass anyway, and see nobody in it but yourself. The porter on that stair says that the fourth floor pays on the day, and has no callers. There was somebody with a bag at the start of the week, a doctor or a piano tuner. It is raining. It is two in the morning, and there are forty feet of wet stone between your door and that one.",
+      "choices": {
+        "go_across": "Go across now, in your coat, and knock.",
+        "send_the_physician": "Send your own physician over, and a can of soup (100 credits).",
+        "lamp_in_the_window": "Put your own lamp in the window, and leave it lit."
+      },
+      "replies": {
+        "go_across": {
+          "mood": "warm",
+          "says": "It is on the latch. She is in bed in two shawls, with a cold like a gun deck. “You're shorter than I thought,” she says; and then, since you are there, “Page ninety. Read it to me. Slowly, please, and only the names.”"
+        },
+        "send_the_physician": {
+          "mood": "calm",
+          "says": "The physician is back within the hour. It is a cold, and a temper, and she will live. The can is empty. There is a slate to go with it, for you. TOO MUCH SALT."
+        },
+        "lamp_in_the_window": {
+          "mood": "calm",
+          "says": "It burns for five nights, and the maids are told to leave it. On the sixth there is a light across the court, and a hand, not very steady, holding up one word. SAW."
+        }
+      },
+      "versions": [
+        {
+          "if": "slate_truth",
+          "body": "For three nights there has been no light across the court. You have told yourself that people go away; they have sisters. SOMEBODY SHOULD, it told you, and you have thought about that. On the fourth you hold the slate up to the glass anyway, and see nobody in it but yourself. The porter on that stair says that the fourth floor pays on the day, and has no callers. There was somebody with a bag at the start of the week, a doctor or a piano tuner. It is raining. It is two in the morning, and there are forty feet of wet stone between your door and that one."
+        },
+        {
+          "if": "slate_sums",
+          "body": "For three nights there has been no light across the court. You have told yourself that people go away; they have sisters. You never did ask what it was that they read. On the fourth you hold the slate up to the glass anyway, and see nobody in it but yourself. The porter on that stair says that the fourth floor pays on the day, and has no callers. There was somebody with a bag at the start of the week, a doctor or a piano tuner. It is raining. It is two in the morning, and there are forty feet of wet stone between your door and that one."
+        },
+        {
+          "if": "slate_house",
+          "body": "For three nights there has been no light across the court. You have told yourself that people go away; they have sisters. You have still not sacked the house. On the fourth you hold the slate up to the glass anyway, and see nobody in it but yourself. The porter on that stair says that the fourth floor pays on the day, and has no callers. There was somebody with a bag at the start of the week, a doctor or a piano tuner. It is raining. It is two in the morning, and there are forty feet of wet stone between your door and that one."
+        }
+      ]
+    },
+    {
+      "id": "only_the_names",
+      "title": "Only the Names",
+      "body": "Her name is Hanne Orrick, and she has come across the court on a stick, to see your window from the wrong side. She has brought you a parcel. It is the printer's proof of the lists: every sailor lost in the Reach since the last one, in small type. “They set them, and nobody looks,” she says. “So I look. I had a boy in there once, and they'd spelled him with a K.” She is eighty, and her eyes are going. “It only wants reading through,” says Hanne, “by somebody who minds.”",
+      "choices": {
+        "take_half": "Take half of the pages, and read them at your own window.",
+        "pay_four_readers": "Pay four readers for it, and put Hanne over them (300 credits).",
+        "read_them_out": "Have the names read out at your gate, all of them, every year."
+      },
+      "replies": {
+        "take_half": {
+          "mood": "warm",
+          "says": "There are nine hundred names in your half, and two mistakes. At a quarter past two you hold up the slate: DONE. Across the court the white head nods, and bends for the chalk. GO TO BED, it says."
+        },
+        "pay_four_readers": {
+          "mood": "proud",
+          "says": "“Four,” says Hanne. “With good eyes, and no opinions.” She has them at a long table by the end of the month, and nobody talks. She has kept the letter K for herself."
+        },
+        "read_them_out": {
+          "mood": "calm",
+          "says": "It takes an hour and ten minutes. Some people stop, and some stay. Hanne sits by the porter's fire, and follows with one finger. At one name, spelled right, the finger stops; and then it goes on."
+        }
+      },
+      "versions": [
+        {
+          "if": "slate_went",
+          "body": "Her name is Hanne Orrick, and she has come across the court on a stick, to see your window from the wrong side. She is still wearing your coat. She has brought you a parcel. It is the printer's proof of the lists: every sailor lost in the Reach since the last one, in small type. “They set them, and nobody looks,” she says. “So I look. I had a boy in there once, and they'd spelled him with a K.” She is eighty, and her eyes are going. “It only wants reading through,” says Hanne, “by somebody who minds.”"
+        },
+        {
+          "if": "slate_soup",
+          "body": "Her name is Hanne Orrick, and she has come across the court on a stick, to see your window from the wrong side. She has brought back the soup can, washed. She has brought you a parcel. It is the printer's proof of the lists: every sailor lost in the Reach since the last one, in small type. “They set them, and nobody looks,” she says. “So I look. I had a boy in there once, and they'd spelled him with a K.” She is eighty, and her eyes are going. “It only wants reading through,” says Hanne, “by somebody who minds.”"
+        },
+        {
+          "if": "slate_lamp",
+          "body": "Her name is Hanne Orrick, and she has come across the court on a stick, to see your window from the wrong side. She looks at your lamp for some time, as if they had been introduced. She has brought you a parcel. It is the printer's proof of the lists: every sailor lost in the Reach since the last one, in small type. “They set them, and nobody looks,” she says. “So I look. I had a boy in there once, and they'd spelled him with a K.” She is eighty, and her eyes are going. “It only wants reading through,” says Hanne, “by somebody who minds.”"
+        }
+      ]
+    }
+  ]
+}

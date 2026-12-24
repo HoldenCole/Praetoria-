@@ -57,5 +57,7 @@ public static class StartPlot
         if (!w.InAcademy && Cast.TryGetValue(w.Start, out var cast)) foreach (var (id, flag) in cast) w.Char(id)?.Flags.Add(flag);
     }
     public static bool Spared(World w, Character c) => !w.InAcademy && w.Turn >= 1 && From.TryGetValue(w.Start, out int from) && w.Turn < from + SparedFor && People.TryGetValue(w.Start, out var needed) && needed.Any(c.Flags.Contains);
+    /// <summary>Whether someone has a part in the plot of the start being played.</summary>
+    public static bool InPlot(World w, Character c) => People.TryGetValue(w.Start, out var needed) && needed.Any(c.Flags.Contains);
     public static void Dealt(World w) => w.WorldCounters[DealtKey] = w.Turn;
 }

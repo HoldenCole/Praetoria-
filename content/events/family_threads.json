@@ -1,0 +1,2324 @@
+{
+  "//": "Family threads (docs/EVENTS.md): five long stories of the household, four scenes each, cast and dealt by src/Core/Systems/FamilyThread.cs.",
+  "events": [
+    {
+      "id": "a_ship_in_the_onions",
+      "scene": "crate-ship",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "child",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "child",
+              "flag": "thread_boat",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "child",
+              "value": true
+            },
+            {
+              "type": "age",
+              "role": "child",
+              "op": "gte",
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:boat",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "take_off_the_coat",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "boat_nails",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "child",
+              "to": "self",
+              "delta": 12
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -6
+            },
+            {
+              "type": "adjustSkill",
+              "role": "child",
+              "skill": "engineering",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} and {child.name} built a ship out of two crates and a door, and were late for supper."
+            }
+          ]
+        },
+        {
+          "id": "send_a_carpenter",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "boat_carpenter",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "role": "self",
+              "resource": "credits",
+              "delta": -1
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "child",
+              "to": "self",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "A yard carpenter was sent to finish a ship in the kitchen garden, for {child.name}. He took a pride in it."
+            }
+          ]
+        },
+        {
+          "id": "ask_about_the_onions",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "boat_onions",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "child",
+              "to": "self",
+              "delta": -4
+            },
+            {
+              "type": "adjustSkill",
+              "role": "child",
+              "skill": "administration",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{child.name} dug up a row of onions to berth a ship, and planted every one of them again."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "she_has_a_crew",
+      "scene": "crate-ship",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "child",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "child",
+              "flag": "thread_boat",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "child",
+              "value": true
+            },
+            {
+              "type": "age",
+              "role": "child",
+              "op": "gte",
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:boat",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "a_ship_in_the_onions",
+          "value": true,
+          "years": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "captain_on_even_days",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "crew_shared",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "child",
+              "to": "self",
+              "delta": 8
+            },
+            {
+              "type": "adjustSkill",
+              "role": "child",
+              "skill": "diplomacy",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{child.name} settled a mutiny in the kitchen garden by giving away half the command."
+            }
+          ]
+        },
+        {
+          "id": "get_your_own_rope",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "crew_rope",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "child",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustSkill",
+              "role": "child",
+              "skill": "logistics",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{child.name} went to the stores at Ropewalk Gate, and came home with forty feet of {child.his} own."
+            }
+          ]
+        },
+        {
+          "id": "ask_where_he_would_sail",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "crew_asked",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "child",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "adjustSkill",
+              "role": "child",
+              "skill": "leadership",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "{child.name} asked the cook's boy where he would take the ship, and made him its captain."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "was_it_finished",
+      "scene": "crate-ship",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "child",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "child",
+              "flag": "thread_boat",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "child",
+              "value": true
+            },
+            {
+              "type": "age",
+              "role": "child",
+              "op": "gte",
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:boat",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "she_has_a_crew",
+          "value": true,
+          "years": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "mend_it_for_her",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "boat_mended",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "child",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "adjustSkill",
+              "role": "child",
+              "skill": "engineering",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} and {child.name} mended the ship in the kitchen garden by lamplight, for somebody smaller."
+            }
+          ]
+        },
+        {
+          "id": "things_finish",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "boat_ended",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "child",
+              "to": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustSkill",
+              "role": "child",
+              "skill": "discipline",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{child.name} told the smallest of the crew that the voyage was over, and gave her the saucepan."
+            }
+          ]
+        },
+        {
+          "id": "sounds_like_a_captain",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "boat_given",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "child",
+              "to": "self",
+              "delta": 7
+            },
+            {
+              "type": "adjustSkill",
+              "role": "child",
+              "skill": "leadership",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{child.name} handed over the command of a ship made of crates, with a salute."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_board_with_the_name",
+      "scene": "crate-ship",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "child",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "child",
+              "flag": "thread_boat",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "child",
+              "value": true
+            },
+            {
+              "type": "age",
+              "role": "child",
+              "op": "gte",
+              "value": 15
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:boat",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "was_it_finished",
+          "value": true,
+          "years": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "wrap_it_for_the_trunk",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "board_went",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "child",
+              "to": "self",
+              "delta": 12
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -6
+            },
+            {
+              "type": "log",
+              "text": "{child.name} left home for a first post, with a board from an old crate at the bottom of the trunk."
+            }
+          ]
+        },
+        {
+          "id": "ask_to_keep_it",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "board_kept",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "child",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "Callers on {self.name} began to ask about the old painted board on the desk, and were told that it was part of a ship."
+            }
+          ]
+        },
+        {
+          "id": "put_it_back_up",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "board_up",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "child",
+              "to": "self",
+              "delta": 8
+            },
+            {
+              "type": "adjustSkill",
+              "role": "child",
+              "skill": "leadership",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{child.name} screwed the name back on the ship in the kitchen garden on {child.his} last night at home."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "three_in_the_boat",
+      "scene": "family",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "elder",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "elder",
+              "flag": "thread_flood",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "elder",
+              "value": true
+            },
+            {
+              "type": "age",
+              "role": "elder",
+              "op": "gte",
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:flood",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "say_who_it_was",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "flood_told",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "elder",
+              "to": "self",
+              "delta": 6
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{elder.name} told the story of the flood at dinner, and had to be reminded who else was in the boat."
+            }
+          ]
+        },
+        {
+          "id": "laugh_and_let_it_stand",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "flood_laughed",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "elder",
+              "to": "self",
+              "delta": 8
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{elder.name} told the story of the flood at dinner with a different ending. The whole table laughed."
+            }
+          ]
+        },
+        {
+          "id": "tell_the_end_yourself",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "flood_shared",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "elder",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "oratory",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} and {elder.name} told the story of the flood together at dinner, a line each."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "slips_of_paper",
+      "scene": "two-chairs",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "elder",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "elder",
+              "flag": "thread_flood",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "elder",
+              "value": true
+            },
+            {
+              "type": "age",
+              "role": "elder",
+              "op": "gte",
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:flood",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "three_in_the_boat",
+          "value": true,
+          "years": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "hold_still",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "slips_worn",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "elder",
+              "to": "self",
+              "delta": 12
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} went about the house for a day with a slip of paper pinned to one lapel, and would not say why."
+            }
+          ]
+        },
+        {
+          "id": "somebody_to_sit_with",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "slips_nurse",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "role": "self",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "elder",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} engaged two people to sit with {elder.name}, one for the days and one for the nights."
+            }
+          ]
+        },
+        {
+          "id": "write_out_the_rest",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "slips_written",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "elder",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "administration",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} and {elder.name} spent an evening writing the names of the household on slips of paper."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "waiting_for_the_ferry",
+      "scene": "night-door",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "elder",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "elder",
+              "flag": "thread_flood",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "elder",
+              "value": true
+            },
+            {
+              "type": "age",
+              "role": "elder",
+              "op": "gte",
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:flood",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "slips_of_paper",
+          "value": true,
+          "years": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "wait_with_them",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "ferry_waited",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "elder",
+              "to": "self",
+              "delta": 12
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sat at the old gate with {elder.name} until long after dark, waiting for a ferry."
+            }
+          ]
+        },
+        {
+          "id": "tell_the_truth",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "ferry_truth",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "elder",
+              "to": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 6
+            },
+            {
+              "type": "log",
+              "text": "{self.name} fetched {elder.name} home from the old gate, where no ferry had called for fifty years."
+            }
+          ]
+        },
+        {
+          "id": "running_late",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "ferry_indoors",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "elder",
+              "to": "self",
+              "delta": 8
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "charisma",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{elder.name} was brought in from the gate one cold evening, and told that the ferry was late."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two_sugars",
+      "scene": "rain-window",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "elder",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "elder",
+              "flag": "thread_flood",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "elder",
+              "value": true
+            },
+            {
+              "type": "age",
+              "role": "elder",
+              "op": "gte",
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:flood",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "waiting_for_the_ferry",
+          "value": true,
+          "years": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "drink_it",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "elder",
+              "to": "self",
+              "delta": 12
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -8
+            },
+            {
+              "type": "log",
+              "text": "{elder.name} made {self.name} a cup of tea every morning that year, and got it wrong, and it was always drunk."
+            }
+          ]
+        },
+        {
+          "id": "say_who_you_are",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "elder",
+              "to": "self",
+              "delta": 8
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "oratory",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told {elder.name} the whole of their life together, one morning over a cold cup of tea."
+            }
+          ]
+        },
+        {
+          "id": "ask_about_the_flood",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "elder",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "{elder.name}, who had forgotten nearly everything else, told {self.name} the story of the flood, with four in the boat."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_noise_in_the_night",
+      "scene": "night-door",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "spouse",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "spouse",
+              "flag": "thread_viol",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "spouse",
+              "value": true
+            },
+            {
+              "type": "age",
+              "role": "spouse",
+              "op": "gte",
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:viol",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "bad_do_it_again",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "viol_again",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "spouse",
+              "to": "self",
+              "delta": 12
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "{spouse.name} took up the viol, at night, in the old nursery, and {self.name} was the first to hear it."
+            }
+          ]
+        },
+        {
+          "id": "sit_on_the_floor",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "viol_floor",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "spouse",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} was seen coming out of the old nursery at dawn, with one leg asleep, and would not explain."
+            }
+          ]
+        },
+        {
+          "id": "i_brought_a_guard",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "viol_guard",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "spouse",
+              "to": "self",
+              "delta": -4
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "The night watch was called to the old nursery, and found {spouse.name} there with a viol."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "an_honest_opinion",
+      "scene": "rain-window",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "spouse",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "spouse",
+              "flag": "thread_viol",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "spouse",
+              "value": true
+            },
+            {
+              "type": "age",
+              "role": "spouse",
+              "op": "gte",
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:viol",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "a_noise_in_the_night",
+          "value": true,
+          "years": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "ten_years",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "viol_ten",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "spouse",
+              "to": "self",
+              "delta": 12
+            },
+            {
+              "type": "adjustSkill",
+              "role": "spouse",
+              "skill": "discipline",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{spouse.name} was told that it would take ten years to play the viol well, and began the same evening."
+            }
+          ]
+        },
+        {
+          "id": "he_is_wrong",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "viol_wrong",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "spouse",
+              "to": "self",
+              "delta": 7
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told half the capital that a master of the viol was deaf, on account of something he had said of {spouse.name}."
+            }
+          ]
+        },
+        {
+          "id": "play_for_yourself",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "viol_self",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "spouse",
+              "to": "self",
+              "delta": 9
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{spouse.name} sent the master of the viol away, and went on without him."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nearly_to_the_end",
+      "scene": "feast",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "spouse",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "spouse",
+              "flag": "thread_viol",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "spouse",
+              "value": true
+            },
+            {
+              "type": "age",
+              "role": "spouse",
+              "op": "gte",
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:viol",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "an_honest_opinion",
+          "value": true,
+          "years": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "nearly_will_do",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "viol_played",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "spouse",
+              "to": "self",
+              "delta": 12
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustSkill",
+              "role": "spouse",
+              "skill": "charisma",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{spouse.name} played the viol before forty guests, nearly to the end of the piece, and was asked for it again."
+            }
+          ]
+        },
+        {
+          "id": "turn_the_pages",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "viol_pages",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "spouse",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{spouse.name} played the viol before forty guests, with {self.name} turning the pages, in the wrong places."
+            }
+          ]
+        },
+        {
+          "id": "not_these_people",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "viol_kept",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "spouse",
+              "to": "self",
+              "delta": -6
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "A dinner of forty at {self.name}'s table went by without music, and was remembered for the talk of taxes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "with_the_mistake_in",
+      "scene": "two-chairs",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "spouse",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "spouse",
+              "flag": "thread_viol",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "spouse",
+              "value": true
+            },
+            {
+              "type": "age",
+              "role": "spouse",
+              "op": "gte",
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:viol",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "nearly_to_the_end",
+          "value": true,
+          "years": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "what_did_you_play_her",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "spouse",
+              "to": "self",
+              "delta": 12
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -8
+            },
+            {
+              "type": "log",
+              "text": "{spouse.name} played the viol for the woman who had once said that it could not be done."
+            }
+          ]
+        },
+        {
+          "id": "again_with_the_mistake",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "spouse",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "{spouse.name} still played the viol in the old nursery at night. The night watch had learned to tell the hour by it."
+            }
+          ]
+        },
+        {
+          "id": "into_the_fountain",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "spouse",
+              "to": "self",
+              "delta": 8
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} was heard to say that a music teacher of ninety ought to be put in a fountain."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forty_credits",
+      "scene": "dispatch",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "kin",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "kin",
+              "flag": "thread_forty",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "kin",
+              "value": true
+            },
+            {
+              "type": "age",
+              "role": "kin",
+              "op": "gte",
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:forty",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "give_and_ask_nothing",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "forty_trusted",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "kin",
+              "to": "self",
+              "delta": 12
+            },
+            {
+              "type": "log",
+              "text": "{kin.name} borrowed forty credits from {self.name}, and nothing was asked."
+            }
+          ]
+        },
+        {
+          "id": "give_and_ask",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "forty_asked",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "kin",
+              "to": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{kin.name} borrowed forty credits from {self.name}, and would not say what they were for."
+            }
+          ]
+        },
+        {
+          "id": "not_until_you_say",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "forty_refused",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "kin",
+              "to": "self",
+              "delta": -8
+            },
+            {
+              "type": "log",
+              "text": "{kin.name} asked {self.name} for forty credits, was refused, and sold a coat."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "in_small_coin",
+      "scene": "coin-piles",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "kin",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "kin",
+              "flag": "thread_forty",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "kin",
+              "value": true
+            },
+            {
+              "type": "age",
+              "role": "kin",
+              "op": "gte",
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:forty",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "forty_credits",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "push_it_back",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "coin_back",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "kin",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{kin.name} paid {self.name} forty credits in small coin, and had it back inside a minute."
+            }
+          ]
+        },
+        {
+          "id": "what_are_you_building",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "coin_asked",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "kin",
+              "to": "self",
+              "delta": 6
+            },
+            {
+              "type": "adjustSkill",
+              "role": "kin",
+              "skill": "engineering",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{kin.name} told {self.name} that there was a wall in it, and that it was nearly straight."
+            }
+          ]
+        },
+        {
+          "id": "bricks_for_this_house",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "coin_offer",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "kin",
+              "to": "self",
+              "delta": -3
+            },
+            {
+              "type": "adjustSkill",
+              "role": "kin",
+              "skill": "logistics",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} offered {kin.name} a place with the house's own builders, and was thanked for it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eleven_beds",
+      "scene": "bed-row",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "kin",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "kin",
+              "flag": "thread_forty",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "kin",
+              "value": true
+            },
+            {
+              "type": "age",
+              "role": "kin",
+              "op": "gte",
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:forty",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "in_small_coin",
+          "value": true,
+          "years": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "put_the_house_behind_it",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "beds_house",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "role": "self",
+              "resource": "credits",
+              "delta": -4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "kin",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{kin.name} was found to be keeping a house for sailors without a ship, and {self.house} put its name over the door."
+            }
+          ]
+        },
+        {
+          "id": "ask_what_is_needed",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "beds_list",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "role": "self",
+              "resource": "credits",
+              "delta": -1
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "kin",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent a stove, nine pairs of boots and a barrel of soap to a narrow house behind the ropewalk, and no letter with them."
+            }
+          ]
+        },
+        {
+          "id": "come_home",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "beds_alone",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "kin",
+              "to": "self",
+              "delta": -10
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustSkill",
+              "role": "kin",
+              "skill": "discipline",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} asked {kin.name} to give up a house for sailors behind the ropewalk. The house stayed open."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_bed_for_nobody",
+      "scene": "bed-row",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [
+        {
+          "name": "kin",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "kin",
+              "flag": "thread_forty",
+              "value": true
+            },
+            {
+              "type": "sameHouse",
+              "role": "kin",
+              "value": true
+            },
+            {
+              "type": "age",
+              "role": "kin",
+              "op": "gte",
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:forty",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "eleven_beds",
+          "value": true,
+          "years": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "sit_down_on_it",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "kin",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "{kin.name} kept a bed made up at the top of the house behind the ropewalk, for {self.name}, in case."
+            }
+          ]
+        },
+        {
+          "id": "shake_hands_on_it",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "kin",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "adjustSkill",
+              "role": "kin",
+              "skill": "leadership",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} and {kin.name} shook hands, at the top of a narrow house, on something that neither of them would explain."
+            }
+          ]
+        },
+        {
+          "id": "pay_for_thirty_more",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "role": "self",
+              "resource": "credits",
+              "delta": -6
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "kin",
+              "to": "self",
+              "delta": 12
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "The house behind the ropewalk took the building next door, with {self.name}'s money and {kin.name}'s wall, which leaned."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_light_across_the_court",
+      "scene": "light-across",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:slate",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "you_first",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "slate_answered",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -6
+            },
+            {
+              "type": "log",
+              "text": "{self.name} was told to go to bed by a stranger across the court, on a slate, and wrote back."
+            }
+          ]
+        },
+        {
+          "id": "do_as_told",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "slate_obeyed",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -10
+            },
+            {
+              "type": "log",
+              "text": "A stranger across the court told {self.name} to go to bed, on a slate. It was done."
+            }
+          ]
+        },
+        {
+          "id": "draw_the_curtain",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "slate_curtain",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "administration",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} drew the curtain on a stranger's good advice, and worked until it was light."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what_do_you_do_all_night",
+      "scene": "light-across",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:slate",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "the_light_across_the_court",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "tell_the_truth",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "slate_truth",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -8
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told a stranger across the court something that nobody in the house had been told."
+            }
+          ]
+        },
+        {
+          "id": "only_sums",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "slate_sums",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "administration",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} asked the light across the court what it did all night. It said that it was reading."
+            }
+          ]
+        },
+        {
+          "id": "the_house_runs_me",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "slate_house",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "diplomacy",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} complained of the house to a stranger, on a slate, and was advised to dismiss it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no_light",
+      "scene": "light-out",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:slate",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "what_do_you_do_all_night",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "go_across",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "slate_went",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -6
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "leadership",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} crossed the court at two in the morning, in the rain, to knock at the door of somebody whose name was not known."
+            }
+          ]
+        },
+        {
+          "id": "send_the_physician",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "slate_soup",
+              "value": true
+            },
+            {
+              "type": "adjustResource",
+              "role": "self",
+              "resource": "credits",
+              "delta": -1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent a physician and a can of soup across the court, to somebody whose name was not known."
+            }
+          ]
+        },
+        {
+          "id": "lamp_in_the_window",
+          "effects": [
+            {
+              "type": "setWorldFlag",
+              "flag": "slate_lamp",
+              "value": true
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "discipline",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} kept a lamp in the window for five nights, and would not say who it was for."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "only_the_names",
+      "scene": "light-across",
+      "tier": "setpiece",
+      "weight": 70,
+      "repeatable": false,
+      "moment": true,
+      "roles": [],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "thread:slate",
+          "value": true
+        },
+        {
+          "type": "eventFired",
+          "event": "no_light",
+          "value": true,
+          "years": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "take_half",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -10
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "discipline",
+              "delta": 1
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} and Hanne Orrick read the lists of the lost between them, at two windows, and put right what was wrong."
+            }
+          ]
+        },
+        {
+          "id": "pay_four_readers",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "role": "self",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} paid for four readers to check the lists of the lost, and Hanne Orrick was put over them."
+            }
+          ]
+        },
+        {
+          "id": "read_them_out",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "leadership",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "The names of the lost were read out at the gate of {self.house}, all of them, and it took an hour and ten minutes."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

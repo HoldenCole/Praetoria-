@@ -551,6 +551,11 @@ their close family died in it; or the two houses are at war. One of these comes 
 twenty years, so a wounded head is sent a silver-topped walking stick, and a house at war has its colours flown upside down over a rival's
 launch. The pool is now eighty-four lines. `RegardDeeds.Happened` decides each; checked in `SlightsThatKnowTests`.
 
+From 2026-12-24 there are six answers, four offered at a time (`SlightSystem.Offered`): in kind and let go always, and two of the Senate, the
+gift, **their own door** (1 influence: the slighter thinks 8 the better of the head; shut to one who thinks 50 or more ill of them) and **a story
+told better than they told it** (1 clout, and 5 the worse with the slighter). Which two goes by how many slights the head has answered, as do the
+words of each and the picture, so the second card is not the first again.
+
 ## A name for them (2026-12-24)
 
 A child of the head's own is named by the head (`NamingSystem`; `Questions.ANaming`). The dice still give a name, and the nurse uses it. In the

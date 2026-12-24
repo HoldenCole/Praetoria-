@@ -6,14 +6,29 @@ namespace Praetoria.Core.Systems;
 /// <summary>
 /// Answering a rival (docs/ALIVE_PLAN.md, item 1; the persona playtest, round 5: "the slights are a line in the brief, and then nothing").
 /// A slight dealt to the head, or to one of the head's close family in the house, by one of another house waits a year on the answer, as a
-/// question of the year: answered in kind, laid before the Senate, answered with a gift that shames, or let go. Each is read by the rest of
+/// question of the year: answered in kind, laid before the Senate, answered with a gift that shames, at their own door, or as a story told better than they told it, or let go. Each is read by the rest of
 /// the Reach: the heads who think well of the slighter, and those who think ill of them, each think a little better or worse of the head for
 /// it, and the one slighted, where it was not the head, thinks better of the head who stood up for them and worse of one who let it pass.
 /// One slight is asked a year, the head's own first, and none more once it is answered; the rest go by unanswered, as they always did.
 /// </summary>
 public static class SlightSystem
 {
-    public const string InKind = "kind", Senate = "senate", Gift = "gift", Let = "let", Lapsed = "lapsed";
+    public const string InKind = "kind", Senate = "senate", Gift = "gift", Let = "let", Lapsed = "lapsed", Ask = "ask", Joke = "joke";
+    /// <summary>The answers offered this time (the price trend, 2026-12-24: "the second Slight has the same four answers and the same picture"):
+    /// in kind and let go always, and two of the other four, by how many slights the head has answered; the first time, the Senate and the gift.</summary>
+    public static IReadOnlyList<string> Offered(World w) => (w.Counter(AnsweredKey) % 4) switch
+    {
+        1 => new[] { InKind, Ask, Joke, Let },
+        2 => new[] { InKind, Senate, Ask, Let },
+        3 => new[] { InKind, Joke, Gift, Let },
+        _ => new[] { InKind, Senate, Gift, Let },
+    };
+    /// <summary>How many slights the head has answered.</summary>
+    public const string AnsweredKey = "slights_answered";
+    /// <summary>What going to their door and asking is worth with the slighter, and how ill they may think of the head and still open it.</summary>
+    public const int AskRegard = 8, DoorShutAt = -50;
+    /// <summary>What telling it oneself, better than they told it, wins in clout, and costs with the slighter.</summary>
+    public const int JokeClout = 1, JokeRegard = -5;
     /// <summary>A slight dealt in a year the head has answered one already: it is dealt and felt, and not asked. The capital's talk has a
     /// season, so a slight comes to the head every other year at most (the New Man playthrough, 2026-12-16: a slight to answer eleven years
     /// running, from three houses). It is no answer: the next from the same one is asked as if it had not come.</summary>
@@ -69,7 +84,7 @@ public static class SlightSystem
     /// the Old Lion playthrough of 2026-12-17: Livia Harker's five slights in thirteen years, two of them after a handsome gift "as if nothing
     /// had happened"). One answered in kind or before the Senate asks again: a feud goes on as long as both keep it up.</summary>
     public static bool Resting(World w, SlightDealt s) => w.SlightsDealt.Any(o => o != s && o.ById == s.ById && o.ToId == s.ToId && o.Turn < s.Turn
-        && o.Turn >= s.Turn - RestYears && (o.Answer is Let or Lapsed or Gift || (o.Answer.Length == 0 && o.Turn < w.Turn - 1)));
+        && o.Turn >= s.Turn - RestYears && (o.Answer is Let or Lapsed or Gift or Ask || (o.Answer.Length == 0 && o.Turn < w.Turn - 1)));
     /// <summary>How long a slight let go keeps the next from the same one from being asked.</summary>
     public const int RestYears = 3;
 
@@ -105,6 +120,8 @@ public static class SlightSystem
         InKind => (-3, 3),
         Senate => (-4, 4),
         Gift => (2, 2),
+        Ask => (2, -1),
+        Joke => (0, 3),
         Let => (0, -2),
         _ => (0, 0),
     };
@@ -119,6 +136,8 @@ public static class SlightSystem
             InKind => ChargeSystem.Abroad(w, by) ? $"{by.Name} is abroad" : pools.Short(new Dictionary<string, int> { [Pool.Influence] = 1 }),
             Senate => pools.Short(new Dictionary<string, int> { [Pool.Influence] = SenateInfluence }),
             Gift => (w.House(me.HouseId)?.Treasury.Credits ?? 0) < GiftCredits ? $"{Money.Credits(GiftCredits)} in the treasury" : null,
+            Ask => ChargeSystem.Abroad(w, by) ? $"{by.Name} is abroad" : Opinion.Of(w, by.Id, me.Id) <= DoorShutAt ? $"{by.Name} would not open the door to you" : pools.Short(new Dictionary<string, int> { [Pool.Influence] = 1 }),
+            Joke => null,
             Let => null,
             _ => "no such answer",
         };
@@ -142,6 +161,21 @@ public static class SlightSystem
         0 => $"{me.Name} answered {by.Name}'s slight with a handsome gift, before witnesses, and the capital talked of nothing else for a week.",
         1 => $"{me.Name} sent {by.Name} a gift too fine to refuse, carried in before witnesses, and {Pronoun.He(by)} had to write a letter of thanks the whole capital read.",
         _ => $"{me.Name} answered {by.Name}'s slight with a gift, before witnesses, and let the capital decide which of the two houses it made look small.",
+    };
+
+    /// <summary>A slight answered at the slighter's own door, in the chronicle, in one of a few ways.</summary>
+    public static string AskSays(Character me, Character by, int turn) => (Presentation.FaceCast.Hash($"{by.Id}:{turn}:ask") % 3) switch
+    {
+        0 => $"{me.Name} called on {by.Name} alone, over a slight, and asked what had been done to earn it. The answer took until dark, and most of it was about something else.",
+        1 => $"{me.Name} went to {by.Name}'s door about a slight, without a clerk or a carriage. {Pronoun.HeCap(by)} had an answer ready for a letter, and none for that.",
+        _ => $"{me.Name} asked {by.Name} to {Pronoun.His(by)} face what the slight had been for. Neither of them has said what {by.Name.Split(' ')[0]} replied, but there was no more of it that year.",
+    };
+    /// <summary>A slight the head told about themselves, in the chronicle, in one of a few ways.</summary>
+    public static string JokeSays(Character me, Character by, int turn) => (Presentation.FaceCast.Hash($"{by.Id}:{turn}:joke") % 3) switch
+    {
+        0 => $"{me.Name} told {by.Name}'s slight at four dinners running, and did the voice. By the fourth it was the only version anyone knew.",
+        1 => $"{me.Name} got to the capital's tables first with {by.Name}'s slight, and told it better. {by.Name.Split(' ')[0]} had to sit through it twice.",
+        _ => $"{me.Name} made a story of {by.Name}'s slight, with a pause in the middle, and people asked for it by name.",
     };
 
     /// <summary>A slight let go, in the chronicle (the owner's playtest of 2026-12-17: letting it go wrote nothing, and the card said only
@@ -184,6 +218,16 @@ public static class SlightSystem
                 RegardBook.Move(w, by.Id, me.Id, GiftRegard, RegardBook.Answered, me.Id, $"You answered {by.Name}'s slight with a handsome gift, in year {w.Turn}, before witnesses.");
                 w.Log(GiftSays(me, by, w.Turn));
                 break;
+            case Ask:
+                ctx.PoolsOf(me.Id).Spend(new Dictionary<string, int> { [Pool.Influence] = 1 });
+                RegardBook.Move(w, by.Id, me.Id, AskRegard, RegardBook.Answered, me.Id, $"You went to {Pronoun.His(by)} door over a slight, in year {w.Turn}, and asked what you had done.");
+                w.Log(AskSays(me, by, w.Turn));
+                break;
+            case Joke:
+                if (mine != null) mine.Treasury.Influence += JokeClout;
+                RegardBook.Move(w, by.Id, me.Id, JokeRegard, RegardBook.Answered, me.Id, $"You told {by.Name}'s slight against {(family ? to.Name : "yourself")} at every table in the capital, in year {w.Turn}, and told it better.");
+                w.Log(JokeSays(me, by, w.Turn));
+                break;
             case Let:
                 w.Log(LetSays(me, by, family ? to : null, w.Turn));
                 break;
@@ -201,11 +245,13 @@ public static class SlightSystem
             InKind => $"How you answered {by.Name}'s slight of {(family ? to.Name : "you")} in kind, in year {w.Turn}.",
             Senate => $"How you laid {by.Name}'s slight before the Senate, in year {w.Turn}.",
             Gift => $"How you answered {by.Name}'s slight with a gift, in year {w.Turn}.",
+            Ask => $"How you went to {by.Name}'s door over a slight, in year {w.Turn}.",
+            Joke => $"How you told {by.Name}'s slight yourself, in year {w.Turn}.",
             _ => $"How you let {by.Name}'s slight of {(family ? to.Name : "you")} go, in year {w.Turn}.",
         };
         if (fr != 0) foreach (var f in friends) RegardBook.Move(w, f.Id, me.Id, fr, RegardBook.Answered, by.Id, said);
         if (fo != 0) foreach (var f in foes) RegardBook.Move(w, f.Id, me.Id, fo, RegardBook.Answered, by.Id, said);
-        s.Answer = how; s.AnsweredIn = w.Turn;
+        s.Answer = how; s.AnsweredIn = w.Turn; w.WorldCounters[AnsweredKey] = w.Counter(AnsweredKey) + 1;
     }
 
     /// <summary>Whether the head has answered a slight this year: then no other is asked until the next.</summary>

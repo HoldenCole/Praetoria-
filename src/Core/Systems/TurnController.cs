@@ -353,6 +353,9 @@ public sealed class TurnController
             // the start's own plot, a step every other year whatever else the year holds (StartPlot; docs/EVENTS.md, "A plot for each start")
             if (StartPlot.Due(World) is { } plot && Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { plot }, _briefing.Select(b => b.Fired.Def.Id)) is { } step)
             { _briefing.Add(new BriefingItem(step)); StartPlot.Dealt(World); World.WorldCounters[Director.LullCounter] = 0; }
+            // and in the years between, a scene of the household's own long stories (FamilyThread; docs/EVENTS.md, "Family threads")
+            else if (FamilyThread.Open(World, Engine, CampaignSystem.Running(World, _content.Campaigns) != null, _briefing.Select(b => b.Fired.Def.Id).ToList()) is { } home)
+            { _briefing.Add(new BriefingItem(home)); World.WorldCounters[Director.LullCounter] = 0; }
             // an aim met as the last year closed: the scene of it, with what to set out for next (Presentation.AimPayoff)
             if (!EventEngine.BurialWaiting(World) && Presentation.AimPayoff.Due(World, _content) is { } met)   // never ahead of a funeral: it waits a year
             {
