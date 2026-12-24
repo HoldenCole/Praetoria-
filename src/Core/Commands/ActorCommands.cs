@@ -58,6 +58,8 @@ public sealed class NeedleRivalCommand : ICommand
     /// <summary>The most slights the Reach deals one person in a year. Past it the others hold their tongues till next year (round 3: after a
     /// seizure, twenty houses each slighted the new Emperor in one year, and the chronicle was a page of insults).</summary>
     public const int MostAYear = 3;
+    /// <summary>Done before people: an answer in kind, "before the same people", is never a letter sent back (the price trend of 2026-12-24).</summary>
+    public bool InCompany { get; init; }
     private const string SlightedKey = "slighted_this_year:";
     /// <summary>How many slights have been dealt to this person this year.</summary>
     public static int SlightedThisYear(World w, string id) => w.Counter(SlightedKey + id) is var v && v / 100 == w.Turn ? v % 100 : 0;
@@ -67,7 +69,7 @@ public sealed class NeedleRivalCommand : ICommand
         ctx.PoolsOf(ActorId).Spend(CostMap);
         var w = ctx.World; var by = w.Char(ActorId)!; var to = w.Char(_targetId)!;
         w.WorldCounters[SlightedKey + _targetId] = w.Turn * 100 + SlightedThisYear(w, _targetId) + 1;
-        var (deed, record) = Systems.RegardDeeds.SlightTold(w, by, to);   // kept with "you"; the chronicle's in the third person
+        var (deed, record) = Systems.RegardDeeds.SlightTold(w, by, to, InCompany);   // kept with "you"; the chronicle's in the third person
         Systems.RegardBook.Move(w, _targetId, ActorId, -TheyThink, Systems.RegardBook.Slight, ActorId, deed);
         Systems.RegardBook.Move(w, ActorId, _targetId, -Systems.RegardDeeds.NeedleCost(w, ActorId, _targetId), Systems.RegardBook.Slight, ActorId, deed);   // the less for each lately
         Systems.RegardDeeds.Needled(w, ActorId, _targetId);
@@ -123,15 +125,23 @@ public sealed class SeekAllyCommand : ICommand
     public string ActorId { get; }
     public string Describe() => $"seek ally {_targetId}";
 
+    /// <summary>The head's one visit a year to someone of their own house asks no influence (the price trend, 2026-12-24: "influence starves
+    /// the people part"). The year it was last paid.</summary>
+    public const string AtHomeKey = "visited_at_home";
+    /// <summary>Whether this visit would be the year's free one.</summary>
+    public static bool Free(World w, string actorId, string targetId) => actorId == w.ProtagonistId && w.Counter(AtHomeKey) != Math.Max(1, w.Turn)
+        && w.Char(actorId) is { } by && w.Char(targetId) is { } to && by.Id != to.Id && by.HouseId == to.HouseId;
+
     public bool CanExecute(CommandContext ctx) =>
         ctx.World.Char(ActorId)?.Alive == true &&
         ctx.World.Char(_targetId)?.Alive == true &&
-        ctx.PoolsOf(ActorId).CanAfford(CostMap);
+        (Free(ctx.World, ActorId, _targetId) || ctx.PoolsOf(ActorId).CanAfford(CostMap));
 
     public void Execute(CommandContext ctx)
     {
-        ctx.PoolsOf(ActorId).Spend(CostMap);
-        var w = ctx.World; var by = w.Char(ActorId)!; var to = w.Char(_targetId)!;
+        var w = ctx.World;
+        if (Free(w, ActorId, _targetId)) w.WorldCounters[AtHomeKey] = Math.Max(1, w.Turn); else ctx.PoolsOf(ActorId).Spend(CostMap);
+        var by = w.Char(ActorId)!; var to = w.Char(_targetId)!;
         int worth = Systems.RegardDeeds.VisitWorth(w, ActorId, _targetId);
         string deed = Systems.RegardDeeds.Visit(w, by, to, amends: Systems.Opinion.Of(w, _targetId, ActorId) < 0);
         foreach (var (a, b) in new[] { (ActorId, _targetId), (_targetId, ActorId) })

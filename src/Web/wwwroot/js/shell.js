@@ -105,13 +105,14 @@
    *  fit it first tightens (the class tb-tight on <html>: smaller gaps, glyphs and figures), then goes to two rows (tb-two: the house
    *  and the date above, the three wells below, the bar taller), and only past that folds the strategic three and the pools into one
    *  plate (tb-fold), which a screen too narrow for even two rows needs. A screen under 1500 of the interface's pixels (ui-w1500)
-   *  starts tight. Measured afresh from the first stage whenever the figures or the width change, all in one go, so nothing flickers. */
+   *  starts tight. Measured again whenever the figures or the width change, all in one go, so nothing flickers; it never goes back a stage
+   *  while the width is the same. */
   const BAR = ['', 'tb-tight', 'tb-two', 'tb-fold'];
-  let barKey = '';
+  let barKey = '', barRoom = '', barLeast = 0;
   function fold() {
     const root = document.documentElement, bar = q('.gs-shell.game .topbar');
     const set = i => { for (let k = 1; k < BAR.length; k++) root.classList.toggle(BAR[k], k === i || (k === 1 && i >= 1)); };   // tight holds in every later stage
-    if (!bar) { set(0); barKey = ''; return; }
+    if (!bar) { set(0); barKey = ''; barRoom = ''; return; }
     // what overflows is measured on the bar's own rows: the portrait hangs below the bar on purpose (absolutely placed, taller than
     // the bar), and counting it in the bar's scroll height folded the bar on every screen
     const over = () => {
@@ -122,9 +123,12 @@
     const key = bar.textContent + '|' + window.innerWidth + '|' + root.classList.contains('ui-w1500') + '|' + root.style.fontSize;
     if (key === barKey && !over()) return;
     barKey = key;
-    let i = root.classList.contains('ui-w1500') ? 1 : 0;
+    // a stage once needed in this width is kept: back and forth between one row and two moved the whole screen by 42 pixels each time a
+    // figure gained or lost a digit (the price trend, 2026-12-24)
+    const room = window.innerWidth + '|' + root.style.fontSize; if (room !== barRoom) { barRoom = room; barLeast = 0; }
+    let i = Math.max(barLeast, root.classList.contains('ui-w1500') ? 1 : 0);
     for (; i < BAR.length - 1; i++) { set(i); if (!over()) break; }
-    set(i);
+    set(i); barLeast = i;
   }
   /** The system nearest the middle of the view (inside a system, that system). */
   function nearest(g) {

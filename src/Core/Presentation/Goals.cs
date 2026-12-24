@@ -267,6 +267,10 @@ public static class Goals
             : $"{heir.Name} stands first in the line by law, but nobody is named. Confirm {Pronoun.Him(heir)} under Dynasty, Ambitions: it costs nothing, and the line holds whatever comes.", "dynasty:ambitions");
     }
 
+    /// <summary>Whether the head's house is at war with anyone: "Win a battle" points at the fleets then, and at the other houses in peace,
+    /// where a war is declared (it used to open a window that said "at peace").</summary>
+    public static bool AtWarNow(World w, Character p) => w.Houses.Values.Any(h => h.Id != p.HouseId && h.Id != "pirates" && w.AtWar(h.Id, p.HouseId));
+    public static string NoBattleYet(World w, Character p) => AtWarNow(w, p) ? "You have won no battle yet." : "You have won no battle yet, and the house is at peace. A war is declared from another house's card, under Houses. Pirates on your lanes will do as well.";
     /// <summary>The steps of an officer's goal: a command, a victory and a rank.</summary>
     private static void AddService(World w, ContentDatabase content, Character p, List<GoalStep> steps, Func<int, string> rank, int rankWanted)
     {
@@ -274,7 +278,7 @@ public static class Goals
         bool command = fleet != null || w.Service.Any(s => s.CommanderId == p.Id);
         steps.Add(command ? new GoalStep("Command a fleet", true, fleet != null ? $"You command {fleet.Name}." : "You hold a command by service.", "military") : CommandStep(w, content, p));
         int won = p.Life?.Deeds.Count(d => d.Kind == "victory") ?? 0;
-        steps.Add(new GoalStep("Win a battle", won > 0, won > 0 ? $"You have won {Counted.Of(won, "battle")}." : "You have won no battle yet.", "military"));
+        steps.Add(new GoalStep("Win a battle", won > 0, won > 0 ? $"You have won {Counted.Of(won, "battle")}." : NoBattleYet(w, p), AtWarNow(w, p) ? "military" : "houses"));
         steps.Add(new GoalStep($"Rise to {rank(rankWanted)}", p.CareerRank >= rankWanted, $"You are {rank(p.CareerRank)}.", "character"));
     }
 

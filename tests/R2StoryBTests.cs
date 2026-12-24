@@ -431,7 +431,10 @@ public class R2StoryBTests
         var one = OwnAim.For(w, me)!;
         Assert.False(one.Had); Assert.Contains("not yet a squadron", one.Stands); Assert.Contains("a squadron of at least four hulls", one.Stands);
         frigate.Strength = OwnAim.SquadronAt;
-        var four = OwnAim.For(w, me)!; Assert.True(four.Had); Assert.Equal($"You command {frigate.Name}, a squadron of 4 hulls.", four.Stands);
+        // the world changed (the price trend, 2026-12-24): four hulls are a command after two years under the flag, not the day it is hoisted
+        var hoisted = OwnAim.For(w, me)!; Assert.False(hoisted.Had); Assert.Contains("since this year", hoisted.Stands); Assert.Contains("2 more years", hoisted.Next);
+        LadderSystem.CommandYear(w, null); Assert.False(OwnAim.For(w, me)!.Had); LadderSystem.CommandYear(w, null);
+        var four = OwnAim.For(w, me)!; Assert.True(four.Had); Assert.Equal($"You command {frigate.Name}, a squadron of 4 hulls, and have done for 2 years.", four.Stands);
         frigate.Strength = 1; frigate.AdmiralId = "";
         me.Life ??= new Life();
         LifeSystem.Note(w, me, "victory", $"Won a battle in command of {frigate.Name}.");

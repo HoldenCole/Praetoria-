@@ -29,10 +29,10 @@ public static class PersonActs
 
         // a visit, or amends
         // a visit is worth less each time it is paid again soon, and half to one who hates you (RegardDeeds.VisitWorth): the figure is on the button
-        var visit = new SeekAllyCommand(pid, them.Id); int worth = RegardDeeds.VisitWorth(w, pid, them.Id); string visitWhy = RegardDeeds.VisitWhy(w, pid, them.Id);
+        var visit = new SeekAllyCommand(pid, them.Id); int worth = RegardDeeds.VisitWorth(w, pid, them.Id); string visitWhy = RegardDeeds.VisitWhy(w, pid, them.Id); bool atHome = SeekAllyCommand.Free(w, pid, them.Id);
         list.Add(new PersonAct("visit", $"{(regard < 0 ? "Make amends" : "Pay a visit")}: +{worth}", "kind",
-            $"{them.Name} thinks {worth} the better of you, and you of {him}{(visitWhy.Length > 0 ? ": " + visitWhy : "")}. Each visit within {Counted.Years(RegardDeeds.VisitSpan)} of the last is worth less ({string.Join(", ", RegardDeeds.VisitWorths.Select(v => "+" + v))}), and the whole again after {Counted.Years(RegardDeeds.VisitSpan)} with none.",
-            visit.CanExecute(ctx) ? null : "needs 1 influence", visit, "1 influence"));
+            $"{them.Name} thinks {worth} the better of you, and you of {him}{(visitWhy.Length > 0 ? ": " + visitWhy : "")}. Each visit within {Counted.Years(RegardDeeds.VisitSpan)} of the last is worth less ({string.Join(", ", RegardDeeds.VisitWorths.Select(v => "+" + v))}), and the whole again after {Counted.Years(RegardDeeds.VisitSpan)} with none.{(atHome ? " The first visit of the year to one of your own house asks no influence." : "")}",
+            visit.CanExecute(ctx) ? null : "needs 1 influence", visit, atHome ? "" : "1 influence"));
         if (ours)
         {
             var gift = new WealthCommand(pid, WealthCommand.Gift, them.Id, PurseSum.ToString());

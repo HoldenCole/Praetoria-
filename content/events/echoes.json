@@ -1571,7 +1571,7 @@
             {
               "type": "adjustCounter",
               "key": "standing",
-              "delta": 1
+              "delta": 3
             },
             {
               "type": "adjustStress",
@@ -1592,6 +1592,17 @@
               "role": "envoy",
               "flag": "suing_for_peace",
               "value": false
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "envoy",
+              "to": "self",
+              "delta": 4
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": -2
             },
             {
               "type": "log",

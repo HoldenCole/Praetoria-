@@ -91,14 +91,17 @@ async function compose(s, w, h, crop) {
 // ---- the canvases of the page ----
 const jobs = new Set(); let busy = 0;
 function sizeOf(el) { const d = Math.min(window.devicePixelRatio || 1, 2.5), w = el.clientWidth || +el.dataset.w || 48, h = el.clientHeight || +el.dataset.h || w; return [Math.max(12, Math.round(w * d)), Math.max(12, Math.round(h * d))]; }
-function show(el, pic, key) { el.width = pic.width; el.height = pic.height; el.getContext('2d').putImageData(pic, 0, 0); el.dataset.drawn = key; }
+function show(el, pic, key) { el.width = pic.width; el.height = pic.height; el.getContext('2d').putImageData(pic, 0, 0); el.dataset.drawn = key; el.dataset.shows = faceOf(key); }
+// whose face a canvas holds: the page gives a canvas from one person to another, and the one before must not stand under the new name while
+// the new one is drawn (the price trend, 2026-12-24: a man of fifty-two shown grey on one plate and dark on the next)
+const faceOf = spec => /"face":"([^"]*)"/.exec(spec)?.[1] ?? '';
 function cropOf(s, w, h) { const c = s.near ? NEAR : s.close ? CLOSE : WIDE, r = w / h; if (r >= .98) return c; const cw = c[2] * Math.max(r, .62); return [c[0] + (c[2] - cw) * .47, c[1], cw]; }   // a tall plate keeps its height and loses its sides
 function ask(el) {
   if (!el.isConnected) return; const spec = el.dataset.person; if (!spec) return;
   const [w, h] = sizeOf(el), key = spec + '|' + w + 'x' + h; if (el.dataset.drawn === key) return;
   const had = done.get(key); if (had) { done.delete(key); done.set(key, had); show(el, had, key); return; }
   let s; try { s = JSON.parse(spec); } catch { return; }
-  if (!el.dataset.drawn || !s.face) { const c = standIn(s), g = (el.width = w, el.height = h, el.getContext('2d')), z = Math.max(w, h); g.drawImage(c, (w - z) / 2, 0, z, z); if (!s.face) { el.dataset.drawn = key; return; } }
+  if (!el.dataset.drawn || !s.face || el.dataset.shows !== faceOf(spec)) { const c = standIn(s), g = (el.width = w, el.height = h, el.getContext('2d')), z = Math.max(w, h); g.drawImage(c, (w - z) / 2, 0, z, z); if (!s.face) { el.dataset.drawn = key; return; } }
   jobs.add(el); pump();
 }
 async function pump() {
@@ -115,5 +118,7 @@ export function scan(root = document) { root.querySelectorAll?.('canvas[data-per
 new MutationObserver(list => { for (const m of list) { if (m.type === 'attributes') ask(m.target); else for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches('canvas[data-person]')) ask(n); else scan(n); } } }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-person'] });
 let later = 0; addEventListener('resize', () => { clearTimeout(later); later = setTimeout(() => scan(), 250); });
 scan(); start();
+// the people on the first page, fetched while the game itself is still coming down (tools/browser/firstfaces.js writes the list)
+fetch(DIR + 'first.json').then(r => r.ok ? r.json() : []).then(l => l.forEach(file)).catch(() => {});
 /** How many are still to be drawn: for the checks in tools/browser, which wait for none before they take a picture. */
-window.praetoriaPeople = { scan, compose, waiting: () => jobs.size + busy, book: () => book, start };
+window.praetoriaPeople = { scan, compose, waiting: () => jobs.size + busy, book: () => book, start, parts: () => [...files.keys()] };

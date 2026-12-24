@@ -1,157 +1,315 @@
 {
- "texts": [
-  {
-   "id": "nine_hulls",
-   "title": "Nine Hulls",
-   "body": "Forty-one ships went in at Cinder Gate and nine came out, and you brought them. By noon that day everyone senior to you was dead. You were a gunnery lieutenant with a cracked rib, and you said “Follow me” on an open channel because nobody else was saying anything. The court of inquiry has taken three days to reach its one question. “On whose order,” asks the president, “did the fleet of the Republic leave the field?” Behind you {dario.name}, who flew the last ship out, has begun to get to his feet.",
-   "choices": {
-    "the_order_was_mine": "Say the order was yours, and that you would give it again.",
-    "the_admiral_gave_it": "Say that the dead admiral gave it, and leave him the credit.",
-    "which_would_you_send_back": "Ask the court which of the nine ships it would like sent back."
-   }
-  },
-  {
-   "id": "the_senators_fish",
-   "title": "The Senator's Fish",
-   "body": "{maxima.name} serves the fish herself and has sent the servants out. The Senate wants an old man for the war, she says; she has told it that old men have already cost thirty-two ships. She can have the command put in your name by the end of the week. In return you will take the officers she sends you, beginning with her nephew {titus.name}, and you will come home when she writes. “You are twenty-two, and nobody in particular,” she says pleasantly. “I am not buying you. I am renting.” She has given you the better half of the fish.",
-   "choices": {
-    "take_the_whole_bargain": "Take the command, the nephew and the terms, and finish the fish.",
-    "take_it_without_titus": "Take the command, and tell her that you choose your own officers.",
-    "ask_the_senate_instead": "Thank her for dinner, and go and ask the Senate for it yourself."
-   }
-  },
-  {
-   "id": "a_letter_across_the_line",
-   "title": "Marked in Red",
-   "body": "The letter comes over under a truce flag, with a jar of the black tea he used to brew in the lecture room. {casimir.name} taught you fleet handling for two years at the school, and went home to {casimir.house} when it broke with the Republic. He has enclosed your battle at Cinder Gate, minute by minute, marked in red ink. “You turned late here,” he has written at the twelfth. “You were looking at the burning ship. So was I.” At the foot he has given it a mark, a good one, and then: “Do not reply. Mine read everything.”",
-   "choices": {
-    "send_back_his_marks": "Reply anyway: mark his side of the battle in red, and send it back.",
-    "keep_the_letter": "Drink the tea, keep the letter, and tell nobody.",
-    "hand_it_to_the_senate": "Hand the letter to the Senate's readers, seal and all."
-   }
-  },
-  {
-   "id": "the_blank_line_in_the_report",
-   "title": "The Blank Line",
-   "body": "{titus.name} broke the line to chase three freighters. He caught one. It was carrying seed. The gap he left behind him cost two ships and six hundred people, and there is a line in the action report for the cause of loss, and it is blank. He is standing on the other side of your desk with his cap under his arm; he has not slept, and he is four years older than you. Pinned to the report is a note from {maxima.name}, in that beautiful hand. “He is young,” it says. “Be kind.”",
-   "choices": {
-    "write_it_as_it_was": "Write the cause down as it was, with his name in it.",
-    "write_that_it_was_yours": "Write that the order was yours, and send him back to his ship.",
-    "have_him_tell_the_families": "Leave the line blank, and send him to tell the six hundred families."
-   }
-  },
-  {
-   "id": "eleven_days_of_air",
-   "title": "Eleven Days of Air",
-   "body": "You have four thousand prisoners from House Thalen's ships, eleven days of air, and nine days to the nearest port. That is for the fleet. For the fleet and the prisoners it is seven. The quartermaster has written both sums on the wall of the chart room and gone to stand outside. {dario.name} looks at them for a while. “There is a third way to write it,” he says. “Nobody has put it up, and I think that is because everybody has thought of it.” On the hulks the prisoners have begun to sing, to keep the children calm. Nobody had told you there were children.",
-   "choices": {
-    "share_the_air": "Share the air, throw the guns overboard, and run for port together (1,200 credits).",
-    "send_them_home": "Send them home across the line in their own hulks, on their word.",
-    "leave_them_a_beacon": "Leave them on the hulks with a beacon lit, and take the fleet home."
-   }
-  },
-  {
-   "id": "they_say_your_name",
-   "title": "They Say Your Name",
-   "body": "Twenty thousand crew are drawn up in the great dock at Castrum for the review. By custom they shout for the Republic three times when the senators come out. The senators come out. There is a breath, the kind you hear before a broadside, and then twenty thousand people shout your name. They do it three times. {maxima.name} goes on smiling with her mouth. She leans across, so that only you will hear. “Do be careful what you do with your hands,” she says. Everyone in the dock is looking at your hands.",
-   "choices": {
-    "raise_your_hand": "Raise your hand to them, and let them shout it again.",
-    "have_them_name_the_dead": "Stop them, and have the names of the dead read out instead.",
-    "salute_the_senators": "Turn your back to the crews, and salute the senators."
-   }
-  },
-  {
-   "id": "an_order_to_stand_down",
-   "title": "An Order to Stand Down",
-   "body": "In two days House Thalen's last fleet will be shut in at Cinder Gate with no way out, and the war will be over. The courier has come from {maxima.name}. The Senate thanks you. You are to stand down at once, hand your baton to {titus.name}, and come home to be honoured. She has not underlined “at once”. {dario.name} reads it over your shoulder and then reads the signal log, where the courier's arrival has not yet been written down. “We have had a good deal of trouble with that receiver,” he says, to nobody in particular.",
-   "versions": [
+  "texts": [
     {
-     "body": "In two days House Thalen's last fleet will be shut in at Cinder Gate with no way out, and the war will be over. The courier has come from {maxima.name}. The Senate thanks you. You are to stand down at once and hand your baton to {titus.name}. It is Titus himself who has brought it to your cabin. “I have not opened this,” he says. It has been opened. “I thought it might be a day or two finding you.” {dario.name}, at the chart table, begins to take a great interest in the chart. You wrote one line for that young man once, in an action report."
+      "id": "nine_hulls",
+      "title": "Nine Hulls",
+      "body": "Forty-one ships went in at Cinder Gate and nine came out, and you brought them. By noon that day everyone senior to you was dead. You were a gunnery lieutenant with a cracked rib, and you said “Follow me” on an open channel because nobody else was saying anything. The court of inquiry has taken three days to reach its one question. “On whose order,” asks the president, “did the fleet of the Republic leave the field?” Behind you {dario.name}, who flew the last ship out, has begun to get to his feet.",
+      "choices": {
+        "the_order_was_mine": "Say the order was yours, and that you would give it again.",
+        "the_admiral_gave_it": "Say that the dead admiral gave it, and leave him the credit.",
+        "which_would_you_send_back": "Ask the court which of the nine ships it would like sent back."
+      },
+      "replies": {
+        "the_order_was_mine": {
+          "mood": "warm",
+          "says": "“And mine,” says {dario.first}, out loud, from behind you. A chair goes back. “And mine,” says somebody else. The president is still asking for silence when the ninth of them gets up."
+        },
+        "the_admiral_gave_it": {
+          "mood": "calm",
+          "says": "The president writes it down. He looks relieved. On the way out {dario.first} walks beside you without speaking as far as the stairs. “He'd have liked that,” he says then. “He never thought of it, though, did he? He just burned.”"
+        },
+        "which_would_you_send_back": {
+          "mood": "proud",
+          "says": "There is a pause in which you can hear the stenographer catch up. “Not mine, please,” {dario.first} says, to the ceiling. “I've only just got the smell out.”"
+        }
+      }
     },
     {
-     "body": "In two days House Thalen's last fleet will be shut in at Cinder Gate with no way out, and the war will be over. The courier has come from {maxima.name}. The Senate thanks you. You are to stand down at once and hand your baton to {titus.name}. He is already in the doorway, in new gloves, with two marines who will not look at you. “There was a line in a report,” he says. “I expect you remember it. I have it by heart.” {dario.name} has stood up from the chart table and is not saying anything at all."
+      "id": "the_senators_fish",
+      "title": "The Senator's Fish",
+      "body": "{maxima.name} serves the fish herself and has sent the servants out. The Senate wants an old man for the war, she says; she has told it that old men have already cost thirty-two ships. She can have the command put in your name by the end of the week. In return you will take the officers she sends you, beginning with her nephew {titus.name}, and you will come home when she writes. “You are twenty-two, and nobody in particular,” she says pleasantly. “I am not buying you. I am renting.” She has given you the better half of the fish.",
+      "choices": {
+        "take_the_whole_bargain": "Take the command, the nephew and the terms, and finish the fish.",
+        "take_it_without_titus": "Take the command, and tell her that you choose your own officers.",
+        "ask_the_senate_instead": "Thank her for dinner, and go and ask the Senate for it yourself."
+      },
+      "replies": {
+        "take_the_whole_bargain": {
+          "mood": "warm",
+          "says": "“How quickly you eat,” says {maxima.first}. She takes your plate away herself. “{titus.first} will write to me every week, of course. Don't trouble to read them first. He'd be so ashamed of the spelling.”"
+        },
+        "take_it_without_titus": {
+          "mood": "proud",
+          "says": "“Do you?” she says. “How nice. I never have.” She thinks about it over the rim of her glass. “Then I shall simply have to be told things by somebody you like.”"
+        },
+        "ask_the_senate_instead": {
+          "mood": "stern",
+          "says": "She does not get up. “They will ask me what I think of you,” says {maxima.first}. “They always do. What shall I tell them?” Your half of the fish is still on the plate, and it was the better half."
+        }
+      }
+    },
+    {
+      "id": "a_letter_across_the_line",
+      "title": "Marked in Red",
+      "body": "The letter comes over under a truce flag, with a jar of the black tea he used to brew in the lecture room. {casimir.name} taught you fleet handling for two years at the school, and went home to {casimir.house} when it broke with the Republic. He has enclosed your battle at Cinder Gate, minute by minute, marked in red ink. “You turned late here,” he has written at the twelfth. “You were looking at the burning ship. So was I.” At the foot he has given it a mark, a good one, and then: “Do not reply. Mine read everything.”",
+      "choices": {
+        "send_back_his_marks": "Reply anyway: mark his side of the battle in red, and send it back.",
+        "keep_the_letter": "Drink the tea, keep the letter, and tell nobody.",
+        "hand_it_to_the_senate": "Hand the letter to the Senate's readers, seal and all."
+      },
+      "replies": {
+        "send_back_his_marks": {
+          "mood": "warm",
+          "says": "It comes back to you eleven weeks later, by way of a seed merchant. He has corrected your corrections. “Better,” it says, next to the ninth minute. And under that, much smaller: “I told you not to reply.”"
+        },
+        "keep_the_letter": {
+          "mood": "calm",
+          "says": "Nothing more comes, and you did not expect it to. The tea lasts until the autumn. When you get to the bottom of the jar there is a slip of paper there, with one word on it in red: “Rinse.”"
+        },
+        "hand_it_to_the_senate": {
+          "by": "none",
+          "mood": "proud",
+          "says": "The reader has a cold, and gloves on. “Is it a code?” he asks, when he comes to the twelfth minute. You tell him that it is a mark. “Seventeen out of twenty,” he reads. “And what would that mean?”"
+        }
+      }
+    },
+    {
+      "id": "the_blank_line_in_the_report",
+      "title": "The Blank Line",
+      "body": "{titus.name} broke the line to chase three freighters. He caught one. It was carrying seed. The gap he left behind him cost two ships and six hundred people, and there is a line in the action report for the cause of loss, and it is blank. He is standing on the other side of your desk with his cap under his arm; he has not slept, and he is four years older than you. Pinned to the report is a note from {maxima.name}, in that beautiful hand. “He is young,” it says. “Be kind.”",
+      "choices": {
+        "write_it_as_it_was": "Write the cause down as it was, with his name in it.",
+        "write_that_it_was_yours": "Write that the order was yours, and send him back to his ship.",
+        "have_him_tell_the_families": "Leave the line blank, and send him to tell the six hundred families."
+      },
+      "replies": {
+        "write_it_as_it_was": {
+          "mood": "calm",
+          "says": "He reads it upside down as you write it. “Thank you,” says {titus.first}. His voice is not steady. “I thought that you'd be kind. I have been standing here for an hour being afraid that you were going to be kind.”"
+        },
+        "write_that_it_was_yours": {
+          "mood": "stern",
+          "says": "“But it wasn't,” {titus.first} says. You tell him that he is dismissed. He gets as far as the door. “They'll know,” he says. “All of them. They were there.” He puts his cap on wrong, and goes to find his ship."
+        },
+        "have_him_tell_the_families": {
+          "mood": "calm",
+          "says": "“All of them?” he says. You tell him six hundred. He comes back in the spring, and he has got old. He puts a box on your desk. “They gave me photographs,” says {titus.first}. “I didn't know how to say no.”"
+        }
+      }
+    },
+    {
+      "id": "eleven_days_of_air",
+      "title": "Eleven Days of Air",
+      "body": "You have four thousand prisoners from House Thalen's ships, eleven days of air, and nine days to the nearest port. That is for the fleet. For the fleet and the prisoners it is seven. The quartermaster has written both sums on the wall of the chart room and gone to stand outside. {dario.name} looks at them for a while. “There is a third way to write it,” he says. “Nobody has put it up, and I think that is because everybody has thought of it.” On the hulks the prisoners have begun to sing, to keep the children calm. Nobody had told you there were children.",
+      "choices": {
+        "share_the_air": "Share the air, throw the guns overboard, and run for port together (1,200 credits).",
+        "send_them_home": "Send them home across the line in their own hulks, on their word.",
+        "leave_them_a_beacon": "Leave them on the hulks with a beacon lit, and take the fleet home."
+      },
+      "replies": {
+        "share_the_air": {
+          "mood": "warm",
+          "says": "“Seven days of air,” says {dario.first}, “and nine days to port.” He is already taking off his coat. “All right. Everybody lies down, nobody sings. Well. The children can sing.”"
+        },
+        "send_them_home": {
+          "mood": "warm",
+          "says": "Their senior officer is a woman with one shoe. She looks at the paper, and at you. “You're taking our word?” she says. “All right,” says {dario.first}, when the hatch has closed. “So that's what we're like. I did wonder.”"
+        },
+        "leave_them_a_beacon": {
+          "mood": "stern",
+          "says": "{dario.first} does not say anything. He lights it himself. He stays at the stern port for a long time, and when somebody comes to relieve him he says, “I can still see it,” and they go away again."
+        }
+      }
+    },
+    {
+      "id": "they_say_your_name",
+      "title": "They Say Your Name",
+      "body": "Twenty thousand crew are drawn up in the great dock at Castrum for the review. By custom they shout for the Republic three times when the senators come out. The senators come out. There is a breath, the kind you hear before a broadside, and then twenty thousand people shout your name. They do it three times. {maxima.name} goes on smiling with her mouth. She leans across, so that only you will hear. “Do be careful what you do with your hands,” she says. Everyone in the dock is looking at your hands.",
+      "choices": {
+        "raise_your_hand": "Raise your hand to them, and let them shout it again.",
+        "have_them_name_the_dead": "Stop them, and have the names of the dead read out instead.",
+        "salute_the_senators": "Turn your back to the crews, and salute the senators."
+      },
+      "replies": {
+        "raise_your_hand": {
+          "mood": "stern",
+          "says": "She waits until it has died away. “Well,” says {maxima.first}, still with the smile, still looking straight in front of her. “Now we both know what it sounds like.”"
+        },
+        "have_them_name_the_dead": {
+          "mood": "warm",
+          "says": "It takes two hours, and it rains. Nobody moves. About halfway down the list {maxima.first} takes her gloves off, and stands holding them. “My brother,” she says, a few names later. That is all that she says."
+        },
+        "salute_the_senators": {
+          "mood": "proud",
+          "says": "“How correct,” {maxima.first} murmurs, as your hand comes down. Behind you twenty thousand people have gone completely quiet. “I do not think that they liked it at all,” she says. “I wonder if you did.”"
+        }
+      }
+    },
+    {
+      "id": "an_order_to_stand_down",
+      "title": "An Order to Stand Down",
+      "body": "In two days House Thalen's last fleet will be shut in at Cinder Gate with no way out, and the war will be over. The courier has come from {maxima.name}. The Senate thanks you. You are to stand down at once, hand your baton to {titus.name}, and come home to be honoured. She has not underlined “at once”. {dario.name} reads it over your shoulder and then reads the signal log, where the courier's arrival has not yet been written down. “We have had a good deal of trouble with that receiver,” he says, to nobody in particular.",
+      "choices": {
+        "hand_over_the_baton": "Hand over the baton, and go home to be honoured.",
+        "the_order_was_never_received": "Have the receiver found broken, and finish the battle first.",
+        "send_one_word_back": "Send the order back with one word written across it: no."
+      },
+      "replies": {
+        "hand_over_the_baton": {
+          "by": "dario",
+          "mood": "calm",
+          "says": "“Right,” says {dario.first}. He folds the order along its creases, and then folds it again. “Two days,” he says to the wall. He takes your bag from the steward and carries it to the launch himself."
+        },
+        "the_order_was_never_received": {
+          "by": "dario",
+          "mood": "proud",
+          "says": "“Terrible thing, that receiver,” says {dario.first}. There is a crash from the signal room. He listens to it with his head on one side. “We ought to have had it seen to months ago.”"
+        },
+        "send_one_word_back": {
+          "by": "dario",
+          "mood": "warm",
+          "says": "He looks at the word for some time. “You might have put a please,” says {dario.first}. The courier is twenty, and has gone quite white, and wants to know whether there is an envelope."
+        }
+      },
+      "versions": [
+        {
+          "body": "In two days House Thalen's last fleet will be shut in at Cinder Gate with no way out, and the war will be over. The courier has come from {maxima.name}. The Senate thanks you. You are to stand down at once and hand your baton to {titus.name}. It is Titus himself who has brought it to your cabin. “I have not opened this,” he says. It has been opened. “I thought it might be a day or two finding you.” {dario.name}, at the chart table, begins to take a great interest in the chart. You wrote one line for that young man once, in an action report."
+        },
+        {
+          "body": "In two days House Thalen's last fleet will be shut in at Cinder Gate with no way out, and the war will be over. The courier has come from {maxima.name}. The Senate thanks you. You are to stand down at once and hand your baton to {titus.name}. He is already in the doorway, in new gloves, with two marines who will not look at you. “There was a line in a report,” he says. “I expect you remember it. I have it by heart.” {dario.name} has stood up from the chart table and is not saying anything at all."
+        }
+      ]
+    },
+    {
+      "id": "the_date_left_out",
+      "title": "The Date Left Out",
+      "body": "{dario.name} comes in after the watch has changed and puts a paper on your desk. It is his resignation, signed, with a gap where the date should be. “If you ever take the fleet to Aurelia,” he says, “I will fly your ship there, because I told you at Cinder Gate that I would follow you. And then I will hand you that, and go home.” He has gone rather red. “I wanted you to have it now, while there is nothing to use it for. So that it is not a threat. It is only the date I have left out.”",
+      "choices": {
+        "tear_it_up": "Tear it up, and give him your word that he will never need it.",
+        "keep_it_in_the_desk": "Lock it in your desk, and thank him for it.",
+        "make_him_your_second": "Make him your second in command, with leave to tell you no."
+      },
+      "replies": {
+        "tear_it_up": {
+          "mood": "warm",
+          "says": "He watches the pieces go into the basket. “I've got another one,” he says. “I made a copy. I thought that you might do that.” He is redder than ever. “I'll burn it, if you like. I would like to burn it.”"
+        },
+        "keep_it_in_the_desk": {
+          "mood": "calm",
+          "says": "“Good,” he says, when he hears the key. “That's what it's for.” At the door he turns round. “I hope that you lose the key,” says {dario.first}."
+        },
+        "make_him_your_second": {
+          "mood": "warm",
+          "says": "“No,” says {dario.first}. You wait. “I'm only trying it out,” he says. “To see whether you meant it.” He begins to smile. “Yes, then. Yes. No. Yes.”"
+        }
+      },
+      "versions": [
+        {
+          "body": "The Senate honoured you for eleven weeks and then sent the baton back. House Thalen had got out of the trap while its new keeper was still unpacking. {dario.name} brings it to your cabin wrapped in a towel, and under it is a paper: his resignation, signed, with a gap where the date should be. “If you ever take the fleet to Aurelia,” he says, “I will fly your ship there, because I said that I would follow you. And then I will hand you that, and go home. I wanted you to have it now, so that it is not a threat. It is only the date I have left out.”"
+        },
+        {
+          "body": "{dario.name} comes in after the watch has changed and puts a paper on your desk. It is his resignation, signed, with a gap where the date should be. “I liked your one word,” he says. “I have it over my bunk. But I keep wondering what the next one is.” He has gone rather red. “If you ever take the fleet to Aurelia, I will fly your ship there, because I said that I would follow you. And then I will hand you that, and go home. I wanted you to have it now, so that it is not a threat. It is only the date I have left out.”"
+        },
+        {
+          "body": "{dario.name} comes in after the watch has changed and puts a paper on your desk. It is his resignation, signed, with a gap where the date should be. “I wrote it the night we left the beacon,” he says. “I did not give it to you because I was not sure I would have done better.” He has gone rather red. “If you ever take the fleet to Aurelia, I will fly your ship there, and then I will hand you that, and go home. I wanted you to have it now, so that it is not a threat. It is only the date I have left out.”"
+        }
+      ]
+    },
+    {
+      "id": "the_last_lesson",
+      "title": "The Last Lesson",
+      "body": "He comes over in a launch, alone, with a kettle. {casimir.name} has grown thin, and his collar has been turned. He looks round your cabin as he used to look round a lecture room, to see who had done the reading. Then he makes the tea, because it is his tea, and sets out what he has come for: his crews go home, and nobody is tried for having followed him. For himself he asks nothing. “You had me at the twelfth minute,” he says. “You did not look at the burning ship. I was so proud, and then I thought, oh dear.”",
+      "choices": {
+        "send_them_all_home": "Give him what he asks, and drink the tea.",
+        "take_the_ships": "Give him his crews, and keep his ships as the price (+1,500 credits).",
+        "ask_him_to_teach": "Give him what he asks, and ask him to come back and teach."
+      },
+      "replies": {
+        "send_them_all_home": {
+          "mood": "warm",
+          "says": "“Then there is nothing more on my list,” he says, and seems not to know what to do about it. He rinses the cups. He dries them. “You were never the best of them, you know,” says {casimir.first}. “You were only the one who always came back to ask why.”"
+        },
+        "take_the_ships": {
+          "mood": "proud",
+          "says": "“Yes,” he says. “I would have marked you down if you had left them to me.” He looks out of the port at them all the same, one after another, and you see that he is saying the names."
+        },
+        "ask_him_to_teach": {
+          "mood": "warm",
+          "says": "He looks for his handkerchief in one pocket and then in the other. “They would never let me have the big room,” says {casimir.first}. You tell him that it is empty. “With the window?” he says. “It used to get the sun at four.”"
+        }
+      },
+      "versions": [
+        {
+          "body": "He comes over in a launch, alone, with a kettle. {casimir.name} has grown thin, and his collar has been turned. He makes the tea, because it is his tea. “You sent me four thousand people on their word,” he says. “I had the devil of a time. Not one of them would fight you. I had to put them to growing cabbages.” Then he sets out what he has come for: his crews go home, and nobody is tried for having followed him. For himself he asks nothing. He looks at you as he did across a lecture room, when somebody had done the reading."
+        },
+        {
+          "body": "He comes over in a launch, alone, with a kettle. {casimir.name} has grown thin, and his collar has been turned. He makes the tea, but he does not pour it. First he takes a list out of his coat and lays it on your chart. There are two hundred and twelve names on it, and some of them have ages beside them. “The beacon was very bright,” he says. “We saw it from a long way off.” Then he sets out what he has come for: his crews go home, and nobody is tried for having followed him. For himself he asks nothing at all."
+        }
+      ]
+    },
+    {
+      "id": "the_fleet_over_aurelia",
+      "title": "The Fleet over Aurelia",
+      "body": "The Senate has voted you a triumph and shut its doors. It will not vote the crews their back pay, which is three years owing, and it has let it be known that a commander with no war is a private person. Your ships are over the capital for the parade. Sixty thousand people have been cheering since dawn. {maxima.name} is on the steps, very upright, all alone in front of the doors, with her hands folded. {dario.name} is beside you with your helmet. He has not said anything since the ship came to rest. It is forty steps to the top, and nobody in the city could stop you.",
+      "choices": {
+        "take_the_chair": "Climb the steps, have the doors opened, and sit down in the chair.",
+        "lay_down_the_baton": "Lay the baton on the bottom step, and go home.",
+        "wait_for_the_back_pay": "Sit down on the steps, and wait there until the crews are paid."
+      },
+      "replies": {
+        "take_the_chair": {
+          "mood": "stern",
+          "says": "Forty steps. She does not move aside until you are on the last. “I did say renting,” says {maxima.first}. {dario.first} has stopped at the bottom, with your helmet. When you look back for him there is only the helmet, on the first step, set down with great care."
+        },
+        "lay_down_the_baton": {
+          "mood": "warm",
+          "says": "She comes down all forty of them to pick it up. It takes her some time. “I had a speech,” says {maxima.first}. “I was going to be so brave.” She holds the baton as if it were hot. “Have you anywhere to go?”"
+        },
+        "wait_for_the_back_pay": {
+          "mood": "warm",
+          "says": "On the second night she comes out with a cushion. She does not say who it is for. She sits down on the step beside you, in all her pearls, and puts it behind her own back. “They're still counting,” says {maxima.first}. “I made them start again. Somebody had left out the cooks.”"
+        }
+      },
+      "versions": [
+        {
+          "body": "The Senate has voted you a triumph and shut its doors. It will not vote the crews their back pay, which is three years owing, and it has let it be known that a commander with no war is a private person. Your ships are over the capital for the parade. Sixty thousand people have been cheering since dawn. {maxima.name} is on the steps, very upright, all alone in front of the doors. {dario.name} is beside you with your helmet. “You gave me your word about this,” he says. He says it very gently. It is forty steps to the top, and nobody in the city could stop you."
+        },
+        {
+          "body": "The Senate has voted you a triumph and shut its doors. It will not vote the crews their back pay, which is three years owing, and it has let it be known that a commander with no war is a private person. Your ships are over the capital for the parade. Sixty thousand people have been cheering since dawn. {maxima.name} is on the steps, very upright, all alone in front of the doors. {dario.name} is beside you with your helmet. “You gave me leave to say it,” he says, “so I am saying it. No.” It is forty steps to the top, and nobody else in the city could stop you."
+        }
+      ]
+    },
+    {
+      "id": "nine_hulls_again",
+      "title": "The Wall at Cinder Gate",
+      "body": "They have built a wall at Cinder Gate with thirty-two ships carved in it, and somebody has to say a few words. The crews were paid. It took three days and a sore back, and the clerks have a name for it now; they call it sitting for something. {dario.name} has flown you out in the same old ship, the last of the nine, which was to have been scrapped. A child in the front row wants to know which one is yours. You begin to say that none of them is. Then you look at the wall for a moment, and find that you cannot.",
+      "choices": {
+        "say_the_open_channel_words": "Say the two words you said on the open channel, and nothing else.",
+        "read_the_thirty_two": "Read out the thirty-two ships, one after another, and stop there.",
+        "show_the_child_the_ship": "Take the child by the hand, and go and look for it together."
+      },
+      "replies": {
+        "say_the_open_channel_words": {
+          "mood": "warm",
+          "says": "It is so quiet that you can hear the flags. Then, from somewhere at the back, on no signal at all, an old gunner answers as you were answered then: “Following.” And then another. {dario.first} is looking very hard at his own boots."
+        },
+        "read_the_thirty_two": {
+          "mood": "calm",
+          "says": "You do not need the paper. Around the twentieth your voice goes, and there is a gap, and {dario.first} says the next one for you, and then you go on. Nobody claps when you have done. They take off their hats."
+        },
+        "show_the_child_the_ship": {
+          "mood": "warm",
+          "says": "It is in the third row, low down, about the right height for somebody of seven. “It's only little,” says the child. You say that they all looked very big at the time. “Did it hurt?” says the child. {dario.first} has walked off a little way, to look at the sky."
+        }
+      },
+      "versions": [
+        {
+          "body": "They have built a wall at Cinder Gate with thirty-two ships carved in it, and the one who holds the chair is expected to say a few words. There are guards along the wall, and guards in front of the guards. This morning you opened a drawer and found the key still in it, and a paper, signed by {dario.name}, with the date filled in. He had flown you up to Aurelia as he said he would. A child in the front row wants to know which of the ships is yours. An officer has already begun to move towards the child."
+        },
+        {
+          "body": "They have built a wall at Cinder Gate with thirty-two ships carved in it, and they have asked you to say a few words, as a private person. You came by the mail boat. {dario.name} met you at the dock with a bag of plums from his mother's tree and has talked about plums ever since, for which you are grateful. The Senate sent a wreath, with a card in a beautiful hand. A child in the front row wants to know which of the ships is yours. It is a fair question. You have been trying to answer it for twelve years."
+        }
+      ]
     }
-   ],
-   "choices": {
-    "hand_over_the_baton": "Hand over the baton, and go home to be honoured.",
-    "the_order_was_never_received": "Have the receiver found broken, and finish the battle first.",
-    "send_one_word_back": "Send the order back with one word written across it: no."
-   }
-  },
-  {
-   "id": "the_date_left_out",
-   "title": "The Date Left Out",
-   "body": "{dario.name} comes in after the watch has changed and puts a paper on your desk. It is his resignation, signed, with a gap where the date should be. “If you ever take the fleet to Aurelia,” he says, “I will fly your ship there, because I told you at Cinder Gate that I would follow you. And then I will hand you that, and go home.” He has gone rather red. “I wanted you to have it now, while there is nothing to use it for. So that it is not a threat. It is only the date I have left out.”",
-   "versions": [
-    {
-     "body": "The Senate honoured you for eleven weeks and then sent the baton back. House Thalen had got out of the trap while its new keeper was still unpacking. {dario.name} brings it to your cabin wrapped in a towel, and under it is a paper: his resignation, signed, with a gap where the date should be. “If you ever take the fleet to Aurelia,” he says, “I will fly your ship there, because I said that I would follow you. And then I will hand you that, and go home. I wanted you to have it now, so that it is not a threat. It is only the date I have left out.”"
-    },
-    {
-     "body": "{dario.name} comes in after the watch has changed and puts a paper on your desk. It is his resignation, signed, with a gap where the date should be. “I liked your one word,” he says. “I have it over my bunk. But I keep wondering what the next one is.” He has gone rather red. “If you ever take the fleet to Aurelia, I will fly your ship there, because I said that I would follow you. And then I will hand you that, and go home. I wanted you to have it now, so that it is not a threat. It is only the date I have left out.”"
-    },
-    {
-     "body": "{dario.name} comes in after the watch has changed and puts a paper on your desk. It is his resignation, signed, with a gap where the date should be. “I wrote it the night we left the beacon,” he says. “I did not give it to you because I was not sure I would have done better.” He has gone rather red. “If you ever take the fleet to Aurelia, I will fly your ship there, and then I will hand you that, and go home. I wanted you to have it now, so that it is not a threat. It is only the date I have left out.”"
-    }
-   ],
-   "choices": {
-    "tear_it_up": "Tear it up, and give him your word that he will never need it.",
-    "keep_it_in_the_desk": "Lock it in your desk, and thank him for it.",
-    "make_him_your_second": "Make him your second in command, with leave to tell you no."
-   }
-  },
-  {
-   "id": "the_last_lesson",
-   "title": "The Last Lesson",
-   "body": "He comes over in a launch, alone, with a kettle. {casimir.name} has grown thin, and his collar has been turned. He looks round your cabin as he used to look round a lecture room, to see who had done the reading. Then he makes the tea, because it is his tea, and sets out what he has come for: his crews go home, and nobody is tried for having followed him. For himself he asks nothing. “You had me at the twelfth minute,” he says. “You did not look at the burning ship. I was so proud, and then I thought, oh dear.”",
-   "versions": [
-    {
-     "body": "He comes over in a launch, alone, with a kettle. {casimir.name} has grown thin, and his collar has been turned. He makes the tea, because it is his tea. “You sent me four thousand people on their word,” he says. “I had the devil of a time. Not one of them would fight you. I had to put them to growing cabbages.” Then he sets out what he has come for: his crews go home, and nobody is tried for having followed him. For himself he asks nothing. He looks at you as he did across a lecture room, when somebody had done the reading."
-    },
-    {
-     "body": "He comes over in a launch, alone, with a kettle. {casimir.name} has grown thin, and his collar has been turned. He makes the tea, but he does not pour it. First he takes a list out of his coat and lays it on your chart. There are two hundred and twelve names on it, and some of them have ages beside them. “The beacon was very bright,” he says. “We saw it from a long way off.” Then he sets out what he has come for: his crews go home, and nobody is tried for having followed him. For himself he asks nothing at all."
-    }
-   ],
-   "choices": {
-    "send_them_all_home": "Give him what he asks, and drink the tea.",
-    "take_the_ships": "Give him his crews, and keep his ships as the price (+1,500 credits).",
-    "ask_him_to_teach": "Give him what he asks, and ask him to come back and teach."
-   }
-  },
-  {
-   "id": "the_fleet_over_aurelia",
-   "title": "The Fleet over Aurelia",
-   "body": "The Senate has voted you a triumph and shut its doors. It will not vote the crews their back pay, which is three years owing, and it has let it be known that a commander with no war is a private person. Your ships are over the capital for the parade. Sixty thousand people have been cheering since dawn. {maxima.name} is on the steps, very upright, all alone in front of the doors, with her hands folded. {dario.name} is beside you with your helmet. He has not said anything since the ship came to rest. It is forty steps to the top, and nobody in the city could stop you.",
-   "versions": [
-    {
-     "body": "The Senate has voted you a triumph and shut its doors. It will not vote the crews their back pay, which is three years owing, and it has let it be known that a commander with no war is a private person. Your ships are over the capital for the parade. Sixty thousand people have been cheering since dawn. {maxima.name} is on the steps, very upright, all alone in front of the doors. {dario.name} is beside you with your helmet. “You gave me your word about this,” he says. He says it very gently. It is forty steps to the top, and nobody in the city could stop you."
-    },
-    {
-     "body": "The Senate has voted you a triumph and shut its doors. It will not vote the crews their back pay, which is three years owing, and it has let it be known that a commander with no war is a private person. Your ships are over the capital for the parade. Sixty thousand people have been cheering since dawn. {maxima.name} is on the steps, very upright, all alone in front of the doors. {dario.name} is beside you with your helmet. “You gave me leave to say it,” he says, “so I am saying it. No.” It is forty steps to the top, and nobody else in the city could stop you."
-    }
-   ],
-   "choices": {
-    "take_the_chair": "Climb the steps, have the doors opened, and sit down in the chair.",
-    "lay_down_the_baton": "Lay the baton on the bottom step, and go home.",
-    "wait_for_the_back_pay": "Sit down on the steps, and wait there until the crews are paid."
-   }
-  },
-  {
-   "id": "nine_hulls_again",
-   "title": "The Wall at Cinder Gate",
-   "body": "They have built a wall at Cinder Gate with thirty-two ships carved in it, and somebody has to say a few words. The crews were paid. It took three days and a sore back, and the clerks have a name for it now; they call it sitting for something. {dario.name} has flown you out in the same old ship, the last of the nine, which was to have been scrapped. A child in the front row wants to know which one is yours. You begin to say that none of them is. Then you look at the wall for a moment, and find that you cannot.",
-   "versions": [
-    {
-     "body": "They have built a wall at Cinder Gate with thirty-two ships carved in it, and the one who holds the chair is expected to say a few words. There are guards along the wall, and guards in front of the guards. This morning you opened a drawer and found the key still in it, and a paper, signed by {dario.name}, with the date filled in. He had flown you up to Aurelia as he said he would. A child in the front row wants to know which of the ships is yours. An officer has already begun to move towards the child."
-    },
-    {
-     "body": "They have built a wall at Cinder Gate with thirty-two ships carved in it, and they have asked you to say a few words, as a private person. You came by the mail boat. {dario.name} met you at the dock with a bag of plums from his mother's tree and has talked about plums ever since, for which you are grateful. The Senate sent a wreath, with a card in a beautiful hand. A child in the front row wants to know which of the ships is yours. It is a fair question. You have been trying to answer it for twelve years."
-    }
-   ],
-   "choices": {
-    "say_the_open_channel_words": "Say the two words you said on the open channel, and nothing else.",
-    "read_the_thirty_two": "Read out the thirty-two ships, one after another, and stop there.",
-    "show_the_child_the_ship": "Take the child by the hand, and go and look for it together."
-   }
-  }
- ]
+  ]
 }

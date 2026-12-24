@@ -463,6 +463,14 @@ the event does not have, or by a role it does not have.
 An answer that ends a war is asked about before it is given (`src/Core/Presentation/PeaceAsk.cs`): what the peace is, how the war stands, and
 the siege it would lift with the years it had left. The buyers' complaint was a world a year from falling, lost to one key.
 
+### How a plot ends (2026-12-24)
+The strategy buyer asked for "a pop-up result for every plot the player orders". A scheme of the head's that ends (`SchemeSystem`) raises
+`scheme_end` and `scheme_end:<how>` (`SchemeEnds`), and the next year opens on the scene of it, drawn as a moment of the year beside the year's
+own reports: a friend won, a secret in a tin, a crate marked as lamp oil, a letter from a new under-cook, a story that has reached the barber, a
+bill for eleven weeks at an inn, or the one it was set on at your door with your agent. Of several in one year the weightiest is told, a plot
+traced first. Each of the eleven reports (`content/events/scheme_ends.json`) comes once in a game; after that the line in the year's news stands
+alone. A knife has its own card. What the plot did is done by the time the scene comes: its choices are about how you live with it.
+
 ## A plot for each start (2026-12-23)
 
 Every start tells a story of its own beside whatever the years bring (src/Core/Systems/StartPlot.cs): the Fallen House

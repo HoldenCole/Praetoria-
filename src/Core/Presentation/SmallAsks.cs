@@ -98,7 +98,7 @@ public static class SmallAsks
         {
             Company => $"What {First(by)} thinks of you stands at {Now(a.ById)}: {a.Want} or more by the year's end.",
             Amends or Friend => w.Char(a.AboutId) is { Alive: true } x ? $"What {First(x)} thinks of you stands at {Now(x.Id)}: {a.Want} or more by the year's end." : "They are gone.",
-            Save => $"The treasury holds {Money.Credits(w.House(head.HouseId)?.Treasury.Credits ?? 0)}.",
+            Save => $"The treasury holds {(w.House(head.HouseId) is { } hold ? Money.HeldCredits(hold.Treasury) : "nothing")}.",
             _ => "Not yet done."
         };
         string go = a.Kind switch { Company => "person:" + a.ById, Amends or Friend => "person:" + a.AboutId, Save => "house:ledger", Post => EmptyPosts.Go + a.Key, _ => "planets" };

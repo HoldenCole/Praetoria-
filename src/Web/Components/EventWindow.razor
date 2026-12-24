@@ -136,6 +136,15 @@
                             <span class="n"><Icon Name="crossed-sabres" Tone="brass" Size="16" /></span><span class="ev-ch-t"><span class="label">Fight it yourself, round by round.</span></span>
                         </button>
                     }
+                    @if (b.Item.Question?.Kind == Questions.Naming)
+                    {
+                        @* the player's own name for the child (docs/LIFE.md, "A name for them") *@
+                        <div class="choice ev-ch ev-own" data-own-name>
+                            <span class="n"><Icon Name="scroll-quill" Tone="brass" Size="16" /></span>
+                            <label class="ev-ch-t"><span class="label">Write a name of your own:</span><input type="text" maxlength="@NamingSystem.Longest" @bind="_own" @bind:event="oninput" @onkeydown="OwnKey" @onkeydown:stopPropagation="true" aria-label="A name of your own" autocomplete="off" spellcheck="false" /></label>
+                            <button class="ui-btn sm" disabled="@(NamingSystem.Tidy(_own).Length == 0)" @onclick="GiveOwn">@(NamingSystem.Tidy(_own) is { Length: > 0 } given ? $"Name the child {given}" : "Name the child")</button>
+                        </div>
+                    }
                     @for (int i = 0; i < b.Choices.Count; i++)
                     {
                         var ch = b.Choices[i]; int n = i + 1; int at = i;
@@ -148,7 +157,7 @@
                                 @if (!ch.Available) { <span class="req @(_flash == ch.Id ? "flash" : "")" data-why="@ch.Id" @key="@(ch.Id + ":" + (_flash == ch.Id ? _flashes : 0))"><Icon Name="padlock" Tone="ember" Size="14" />@Cap(ch.Reason ?? "")</span> }
                                 @if (ch.Warn != null) { <span class="req" data-warn="@ch.Id"><Icon Name="threat" Tone="ember" Size="14" />@Cap(ch.Warn)</span> }
                             </span>
-                            @if (ch.Items.Count > 0) { <EffectChips Items="ch.Items" Max="4" data-stakes="@ch.Id" /> }
+                            @if (ch.Items.Count > 0) { <EffectChips Items="@(chapter != null ? ChipLines.Untold(w, ch.Items) : ch.Items)" Max="4" data-stakes="@ch.Id" /> }
                             else if (ch.Stakes.Length > 0) { <span class="fx ev-fx" data-stakes="@ch.Id"><span class="chip words">@ch.Stakes</span></span> }
                         </button>
                     }
@@ -192,7 +201,7 @@
         <div class="ev-tip" role="tooltip" style="position-anchor:--evc@(_tip)">
             @{ string head = Short(ch.Label); }<div class="th @(head.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length > 4 ? "long" : "")"><span class="n @(ch.Available ? "" : "off")">@(n <= 9 ? n.ToString() : "")</span>@head</div>
             @if (ch.Items.Count == 0 && ch.Stakes.Length > 0) { <div class="line">@Cap(ch.Stakes)</div> }
-            @foreach (var it in ch.Items)
+            @foreach (var it in chapter != null ? ChipLines.Untold(w, ch.Items) : ch.Items)
             {
                 <div class="fxl">
                     @if (it.PersonId.Length > 0 && w.Char(it.PersonId) is { } pc)
@@ -201,7 +210,8 @@
                     }
                     else { <Icon Name="@it.Icon" Tone="@EffectChips.ToneOf(it)" Size="20" /> }
                     <span class="w">
-                        @if (it.Kind == "regard") { <b class="@(it.Good ? "up" : "down")">@it.Figure</b>@(" " + it.Words) }
+                        @if (it.Kind == ChipLines.Remembered) { @it.Words }
+                        else if (it.Kind == "regard") { <b class="@(it.Good ? "up" : "down")">@it.Figure</b>@(" " + it.Words) }
                         else { <b class="@(it.Good ? "up" : "down")">@EffectChips.Head(it)</b> }
                         @if (EffectChips.Change(it) is { Length: > 0 } c) { <small>@c</small> }
                     </span>
@@ -246,6 +256,9 @@
         await OnChoose.InvokeAsync((Card, ch.Id));
         if (_keep && st.Length > 0 && me != null) G.Execute(new Praetoria.Core.Commands.StandingDutyCommand(me.Id, st, true));
     }
+    private string _own = "";
+    private async Task GiveOwn() { if (!Card.Resolved && NamingSystem.Tidy(_own) is { Length: > 0 } given) { await OnChoose.InvokeAsync((Card, Questions.OwnName + given)); _own = ""; } }
+    private async Task OwnKey(KeyboardEventArgs e) { if (e.Key == "Enter") await GiveOwn(); }
     private Task Choose(ChoiceCard ch)
     {
         if (Card.Resolved) return Task.CompletedTask;

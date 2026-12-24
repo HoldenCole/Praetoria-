@@ -542,7 +542,8 @@ def validate_tutorial(ev,sc):
         for d in st.get("done","").split("|"):
             ok=(d=="next" and st.get("done")=="next") or d=="report" or (d.startswith("did:") and d[4:] in TUTORIAL_ACTS) \
                or (d.startswith("did:answered:") and d[13:] in reports) or (d.startswith("past:") and d[5:] in reports) \
-               or (d.startswith("seen:") and d[5:].split(":")[0] in TUTORIAL_PLACES) or (d.startswith("year:") and d[5:].isdigit())
+               or (d.startswith("seen:") and d[5:].split(":")[0] in TUTORIAL_PLACES) or (d.startswith("year:") and d[5:].isdigit()) \
+               or (d.startswith("poor:") and d[5:].split(":")[0] in TUTORIAL_PLACES)
             if not ok: errors.append(f"[{where}/{sid}] its end '{d}' is not one the engine reads")
         if st.get("in","") not in ("","event","brief","battle"): errors.append(f"[{where}/{sid}] is done in '{st.get('in')}', not event, brief or battle")
         if st.get("in") and not st.get("hint"): errors.append(f"[{where}/{sid}] is done in a box and has no hint for it")

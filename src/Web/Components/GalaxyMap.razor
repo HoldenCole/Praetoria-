@@ -47,6 +47,7 @@
             string by = route.Count > 1 ? " by " + string.Join(", ", route.Take(route.Count - 1).Select(x => pos.TryGetValue(x, out var xn) ? xn.Name : x)) : "";
             var odds = move != null && no == null ? G.Turn!.Fleets.OddsAt(w, playerHouse, new[] { selectedFleet }, last) : null;
             _coachOdds = odds != null;
+            if (_barFleet != selectedFleet.Id) { _barFleet = selectedFleet.Id; _barAt = sel?.SystemId; }   // the world already picked when the fleet was: nobody asked to send it there
             // under way: the odds and the supply where it is bound stay in the bar, so a fleet sent by a right-click still says what it sails into
             var bound = selectedFleet.Moving && !selectedFleet.IsAway ? selectedFleet.DestinationId : null;
             var boundOdds = bound != null ? G.Turn!.Fleets.OddsAt(w, playerHouse, new[] { selectedFleet }, bound) : null;
@@ -57,12 +58,12 @@
                 <span class="ob-chev" aria-hidden="true"><svg viewBox="0 0 22 22"><path d="M11 2.2 L20 19 L11 14.6 L2 19 Z" /></svg></span>
                 <div class="ob-text"><div class="ob-name"><b>@selectedFleet.Name</b> is picked: @Counted.Hulls(selectedFleet.Strength) @(selectedFleet.Moving ? "under way" : "at " + here).</div>
                     <div class="ob-line">
-                    @if (bound != null) { <span>It is bound for @(pos.TryGetValue(bound, out var dn) ? dn.Name : bound), there in @(Praetoria.Core.Systems.FleetSystem.ThereIn(w, selectedFleet, G.Content!.Fleets) is { Length: > 0 } tin ? tin : "year " + (w.Turn + Math.Max(1, selectedFleet.Eta) - 1)). @(boundOdds != null ? Praetoria.Core.Systems.FleetSystem.Say(boundOdds) : "No enemy fleet is known to be there.")</span>
+                    @if (bound != null) { <span>It is bound for @(pos.TryGetValue(bound, out var dn) ? dn.Name : bound), there in @(Praetoria.Core.Systems.FleetSystem.ThereIn(w, selectedFleet, G.Content!.Fleets) is { Length: > 0 } tin ? tin : "year " + (w.Turn + Math.Max(1, selectedFleet.Eta) - 1)). @(boundOdds != null ? Praetoria.Core.Systems.FleetSystem.Say(boundOdds) : Praetoria.Core.Systems.FleetSystem.NoneThere(w, playerHouse!, bound))</span>
                         <span class="@(fsys.Fed(w, selectedFleet, bound) ? "muted" : "warn")" data-supply-forecast="1">@(" " + fsys.SupplySays(w, selectedFleet, bound))</span> }
                     else if (selectedFleet.Moving) { <span>It is beyond the Reach.</span> }
-                    else if (move == null) { <span class="muted">Right-click a world to send it there, or click one to see the way first@(inside != null ? "; inside a system, right-click anywhere in it" : "").</span> }
+                    else if (move == null || (no != null && stops.Count == 0 && sel?.SystemId == _barAt)) { <span class="muted">Right-click a world to send it there, or click one to see the way first@(inside != null ? "; inside a system, right-click anywhere in it" : "").</span> }
                     else if (no != null) { <span class="bad">It cannot be sent to @lastName@by: @no.</span> }
-                    else { <span>To @lastName@by: @Counted.Jumps(jumps), there in @Counted.Years(jumps). @(odds != null ? Praetoria.Core.Systems.FleetSystem.Say(odds) : "No enemy fleet is known to be there.")</span>
+                    else { <span>To @lastName@by: @Counted.Jumps(jumps), there in @Counted.Years(jumps). @(odds != null ? Praetoria.Core.Systems.FleetSystem.Say(odds) : Praetoria.Core.Systems.FleetSystem.NoneThere(w, playerHouse!, last))</span>
                         <span class="@(fsys.Fed(w, selectedFleet, last) ? "muted" : "warn")" data-supply-forecast="1">@(" " + fsys.SupplySays(w, selectedFleet, last))</span>
                         <div class="ob-est" data-move-estimate="1">@StaffEstimate.Move(w, c.Fleets, selectedFleet, route[0], route.Skip(1).ToList())</div> }
                     </div>
@@ -432,7 +433,8 @@
     private bool Aiming => _fleetId != null && !_look && _inSystem == null && !G.InTutorial && G.World?.Fleets.TryGetValue(_fleetId, out var af) == true && af.OwnerId == G.World.Protagonist?.HouseId;
     private bool _look;   // the picked world's window asked for from the order bar
     /// <summary>The fleet is put down: nothing is ordered, and the world it was aimed at is let go with it.</summary>
-    private void PutDown() { if (Aiming) _systemId = null; _fleetId = null; _look = false; _stops.Clear(); }
+    private string? _barFleet, _barAt;
+    private void PutDown() { _barFleet = null; if (Aiming) _systemId = null; _fleetId = null; _look = false; _stops.Clear(); }
     /// <summary>How far off a fleet under way is, said by the season it comes: "there in the summer of year 9".</summary>
     private string Off(MapFleet f) => G.World!.Fleets.TryGetValue(f.FleetId, out var x) && Praetoria.Core.Systems.FleetSystem.ThereIn(G.World!, x, G.Content!.Fleets) is { Length: > 0 } t ? "there in " + t : Counted.Years(f.Eta) + " off";
     /// <summary>All the player's fleets, wherever they are (docs/VISUAL_SYSTEM.md 5.3, fleets as rows with the fleet token): click one to pick it.</summary>

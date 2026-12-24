@@ -517,8 +517,8 @@ public sealed partial class HouseholdSystem
     /// the two cannot part. <paramref name="asIfLeave"/> reckons it as though the head had given leave to draw on the purse.</summary>
     public (string? next, Resources? cost, int acts, string says, int draw) StewardPlan(World w, House house, CommandContext ctx, bool asIfLeave = false)
     {
-        var d = house.Duty(Steward); var holder = d != null ? w.Char(d.HolderId) : null; if (d == null || holder == null) return (null, null, 0, "Nobody holds the post.", 0);
-        int acts = StewardActsThisYear(w, holder);
+        var (d, holder) = StewardOf(w, house); if (d == null || holder == null) return (null, null, 0, "Nobody holds the post.", 0);
+        int acts = ActsOf(w, house, holder, d);
         if (d.Favour == FavourHold) return (null, null, acts, "Told to begin nothing new, and will not.", 0);
         if (acts == 0) return (null, null, 0, "Will do nothing this year: one with no skill for the work idles one year in two.", 0);
         int purse = asIfLeave && Economy.HeadOf(w, house) is { Alive: true } head ? Math.Max(0, head.Purse) : PurseOpen(w, house);
@@ -572,9 +572,9 @@ public sealed partial class HouseholdSystem
     public IReadOnlyList<(string what, Resources cost)> StewardAhead(World w, House house, Resources? before = null, List<(string what, int draw)>? draws = null)
     {
         var list = new List<(string what, Resources cost)>();
-        var d = house.Duty(Steward); var holder = d != null ? w.Char(d.HolderId) : null;
-        if (d == null || holder?.Alive != true || d.Favour == FavourHold || holder.Id == Economy.HeadOf(w, house)?.Id) return list;
-        int acts = StewardActsThisYear(w, holder); if (acts == 0) return list;
+        var (d, holder) = StewardOf(w, house);
+        if (d == null || holder?.Alive != true || d.Favour == FavourHold || (!ReferenceEquals(d, house.Kept) && holder.Id == Economy.HeadOf(w, house)?.Id)) return list;
+        int acts = ActsOf(w, house, holder, d); if (acts == 0) return list;
         var ctx = new CommandContext(w, new Praetoria.Core.Rng.SplitMix64Rng(0));
         var shift = new Resources(); if (before != null) foreach (var r in Resource.All) shift.Set(r, before.Get(r));
         int purse = PurseOpen(w, house); var done = new HashSet<string>(StringComparer.Ordinal);
@@ -617,11 +617,11 @@ public sealed partial class HouseholdSystem
     /// draw on the head's purse, which the head has not given, the line that says so; null otherwise.</summary>
     public string? PurseWouldHelp(World w, House house, CommandContext ctx)
     {
-        var d = house.Duty(Steward); var holder = d != null ? w.Char(d.HolderId) : null; var head = Economy.HeadOf(w, house);
+        var (d, holder) = StewardOf(w, house); var head = Economy.HeadOf(w, house);
         if (d == null || holder == null || head == null || head.Purse <= 0 || house.PurseLeaveOf == head.Id || d.Favour == FavourHold) return null;
         if (StewardPlan(w, house, ctx).next != null) return null;
         var with = StewardPlan(w, house, ctx, asIfLeave: true); if (with.next == null || with.draw <= 0) return null;
-        return $"The treasury holds {Money.Held(house.Treasury)}, too little to begin anything and keep the steward's reserve of {Money.Show(d.Reserve)}, so {holder.Name} begins nothing. "
+        return $"The treasury holds {Money.Held(house.Treasury)}, too little to begin anything and keep the steward's reserve of {Money.Show(d.Reserve)}, so {(ReferenceEquals(d, house.Kept) ? "your steward" : holder.Name)} begins nothing. "
              + $"Your own purse holds {Money.Show(head.Purse)}. With leave to draw on it, {Pronoun.He(holder)} would {NextVerb(with.next)}, drawing {Money.Show(with.draw)} from it.";
     }
     /// <summary>How the second share of a work the steward begins is named among the year's outgoings: with the building sites
@@ -662,7 +662,7 @@ public sealed partial class HouseholdSystem
 
     private void StewardActs(World w, House house, Character holder, Duty d, CommandExecutor executor, CommandContext ctx)
     {
-        var done = new List<string>(); int acts = StewardActsThisYear(w, holder), drawn = 0; string? spent = null; bool standing = house.PurseLeaveFor.Length == 0;
+        var done = new List<string>(); int acts = ActsOf(w, house, holder, d), drawn = 0; string? spent = null; bool standing = house.PurseLeaveFor.Length == 0;
         // what the steward begins is foretold in the year ahead (StewardAhead) and booked as their own part of the turn, each thing named
         // with what it took (the economic player's E-13: "the steward finished the Public Granary, which I do not remember choosing")
         using (Praetoria.Core.Diagnostics.Perf.Time("book:steward"))
@@ -684,7 +684,7 @@ public sealed partial class HouseholdSystem
                     // credits now, of 10,000 in all", and the year took 10,000)
                     var goods = Resource.All.Where(r => r != Resource.Credits && had.Get(r) > house.Treasury.Get(r)).Select(r => $"{Money.Of(r, had.Get(r) - house.Treasury.Get(r))} {Resource.Label(r)}").ToList();
                     done.Add(said + StewardTook(took, goods, first, cost));
-                    Presentation.TurnStages.Did(w, house, Presentation.TurnStages.StewardPart, $"{holder.Name} {said}{(goods.Count > 0 ? $", with {SenateSystem.AndList(goods)} from the stores" : "")}", -took);
+                    Presentation.TurnStages.Did(w, house, Presentation.TurnStages.StewardPart, $"{(ReferenceEquals(d, house.Kept) ? "Your steward" : holder.Name)} {said}{(goods.Count > 0 ? $", with {SenateSystem.AndList(goods)} from the stores" : "")}", -took);
                     drawn += draw; did = true;
                     if (draw > 0 && Economy.HeadOf(w, house) is { } drawnFrom) Booked(w, house, drawnFrom, draw);
                     if (draw > 0 && house.PurseLeaveFor == said) { house.PurseLeaveOf = ""; house.PurseLeaveFor = ""; spent = Work(said); }   // a leave given for this work is spent on it
@@ -698,10 +698,10 @@ public sealed partial class HouseholdSystem
         {
             done.Add(spent != null ? $"drew {Money.Show(drawn)} from your purse toward it, with the leave you gave for {spent}, which is spent"
                 : standing ? $"drew {Money.Show(drawn)} from your purse toward it, with your standing leave, which you may take back on the Purse tab" : $"drew {Money.Show(drawn)} from your purse toward it, with your leave");
-            w.Log($"{holder.Name}, steward of {house.Name}, draws {Money.Credits(drawn)} from the head's own purse, with leave, to keep the reserve.");
+            w.Log($"{(ReferenceEquals(d, house.Kept) ? "The" : holder.Name + ",")} steward of {house.Name}{(ReferenceEquals(d, house.Kept) ? "" : ",")} draws {Money.Credits(drawn)} from the head's own purse, with leave, to keep the reserve.");
         }
         // a steward who is greedy and owes the head nothing helps themselves
-        if (holder.AptitudeTraits.Contains("Greedy") && !holder.NatureTraits.Contains("Honorable") && !holder.NatureTraits.Contains("Loyal") && (w.GetRelationship(holder.Id, w.ProtagonistId)?.Disposition ?? 0) < 10 && house.Treasury.Credits >= 6)
+        if (!ReferenceEquals(d, house.Kept) && holder.AptitudeTraits.Contains("Greedy") && !holder.NatureTraits.Contains("Honorable") && !holder.NatureTraits.Contains("Loyal") && (w.GetRelationship(holder.Id, w.ProtagonistId)?.Disposition ?? 0) < 10 && house.Treasury.Credits >= 6)
         {
             // taken from the treasury, and said in the year's book as it is taken, without a name: a careful head sees it before anyone
             // reports it (the persona loop, round 2, J-12)
@@ -828,6 +828,8 @@ public sealed partial class HouseholdSystem
                     w.Tell("info", $"{(asker.kind == Ward ? $"{w.House(asker.c.HouseId)?.Name} asks whether your house would take {asker.c.Name} as a ward" : $"{asker.c.Name} of {w.House(asker.c.HouseId)?.Name} asks for a place in your household")}, and will wait for an answer to the end of year {w.Turn + PetitionYears}.", "house:household", asker.c.Id);
             }
         }
+
+        KeepAccounts(w, house, p, executor, ctx);
 
         // the duties the head has handed out. Whoever holds one carries its mark, so that what is written for a post can find them
         foreach (var c in w.Characters.Values) if (c.HouseId == house.Id) foreach (var role in Roles) c.Flags.Remove(PostFlag(role));

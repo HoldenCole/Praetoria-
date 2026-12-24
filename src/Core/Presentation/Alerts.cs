@@ -287,7 +287,10 @@ public static class Alerts
         // sign of a deadline was a line in the list of reports (tools/browser/answers.js, 2026-12-23)
         foreach (var q in m.Briefing.Where(b => !b.Resolved).Select(b => b.Item.Question).OfType<Question>())
             if (!list.Any(x => x.Go == Report + q.Key))
-                Add(q.Kind == Questions.Battle ? Military : q.Kind == Questions.Evening ? Family : q.Kind is Questions.Slight or Questions.Pact or Questions.Scheme ? Houses : Duty, Decision, $"{q.Title}: it waits on your answer", Report + q.Key);
+                Add(q.Kind == Questions.Battle ? Military : q.Kind is Questions.Evening or Questions.Naming ? Family : q.Kind is Questions.Slight or Questions.Favour or Questions.Pact or Questions.Scheme ? Houses : Duty, Decision, $"{q.Title}: it waits on your answer", Report + q.Key);
+        // with the accounts kept for the player, the market's news and next year's fuel are the steward's to read (docs/HOUSEHOLD.md, "Kept by your
+        // steward"): what still shows is what is lost, and what only the head can answer
+        if (HouseholdSystem.KeptFor(w, house)) list.RemoveAll(a => (a.Kind == Exchange && a.Severity is Info or Good) || (a.Go == Fuel && !FleetSystem.DryTanks(w, house.Id)));
         return list.Select((a, i) => (a, i)).OrderBy(x => Rank(x.a.Severity)).ThenBy(x => x.i).Select(x => x.a).ToList();
     }
 

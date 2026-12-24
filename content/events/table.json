@@ -1206,16 +1206,11 @@
               "type": "adjustRelationship",
               "from": "speaker",
               "to": "self",
-              "delta": 4
-            },
-            {
-              "type": "adjustStress",
-              "role": "self",
-              "delta": -3
+              "delta": 6
             },
             {
               "type": "log",
-              "text": "{self.name} and {speaker.name} said to each other, one evening, what is not often said in a great house."
+              "text": "{self.name} and {speaker.name} told each other plainly, that year, whose side they were on. It had come down to {speaker.gratitude}."
             }
           ]
         },
@@ -1226,12 +1221,12 @@
               "type": "adjustRelationship",
               "from": "speaker",
               "to": "self",
-              "delta": 2
+              "delta": 1
             },
             {
               "type": "adjustStress",
               "role": "self",
-              "delta": -5
+              "delta": -6
             },
             {
               "type": "note",
@@ -1241,7 +1236,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} asked {speaker.name} to carry more of the weight of the house, and {speaker.first} took it up."
+              "text": "{self.name} asked {speaker.name} to carry more of the weight of the house, and {speaker.first} took it up. {speaker.He} had come to speak of {speaker.gratitude}."
             }
           ]
         },
@@ -1253,6 +1248,11 @@
               "from": "speaker",
               "to": "self",
               "delta": -2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "standing",
+              "delta": 2
             },
             {
               "type": "log",

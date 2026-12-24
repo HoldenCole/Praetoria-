@@ -73,6 +73,11 @@ public sealed class World
     /// that is played. Set only by the measuring tool (docs/ECONOMY_REVIEW.md, "Salaries on trial").</summary>
     public string Payroll { get; set; } = "";
 
+    /// <summary>The house's accounts are kept for the player (docs/HOUSEHOLD.md, "Kept by your steward"): a steward who is nobody's kin
+    /// builds, buys the year's fuel and sees to the refits while the council's posts for it stand empty, and says once a year what was done.
+    /// Set from Options and the start screen, and changed at any time.</summary>
+    public bool StewardKeeps { get; set; }
+
     /// <summary>How easy money is in this game (<see cref="Systems.MoneySettings"/>): "lean", "standard", "generous" or "lavish". It scales
     /// what everything that is built costs, for every house.</summary>
     public string MoneyEase { get; set; } = "standard";

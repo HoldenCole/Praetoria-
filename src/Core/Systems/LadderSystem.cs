@@ -65,7 +65,7 @@ public static partial class LadderSystem
         // where it stands (60) and not from nought: the count read again cost the squares their whole trust in a game where nothing had moved it yet
         w.WorldCounters.TryAdd(TrustKey, TrustStart);
         if (w.Counter("cursus_seeded") != 0) return; w.WorldCounters["cursus_seeded"] = 1;
-        foreach (var c in w.Characters.Values.Where(c => c.Cursus.Count == 0 && c.CareerRank >= 1))
+        foreach (var c in w.Characters.Values.Where(c => c.Cursus.Count == 0 && c.CareerRank >= 1 && !c.Flags.Contains(DynastySystem.SwornInChar)))   // a rigger sworn to the house has held no office ("Bess Arrow, quaestor before your story began")
         {
             if (c.Age >= 28) c.Cursus.Add(Quaestor);
             if (c.Age >= 36 && c.CareerRank >= 2) c.Cursus.Add(Praetor);

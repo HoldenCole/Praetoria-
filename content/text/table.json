@@ -3,7 +3,7 @@
     {
       "id": "your_war_on_my_family",
       "title": "Your War, My Family",
-      "body": "{speaker.Who} is waiting up for you, which {speaker.he} does not often do. The house is at war with {speaker.home}, and the news has had a day to reach every house in the city. “{kin_head.first} will have heard by now,” {speaker.first} says. “{kin_head.He} is the head of my family, and I have known {kin_head.him} all my life. I need to know what to write to {kin_head.him}. Or whether I am to write at all.”",
+      "body": "{speaker.Who} is waiting up for you, which {speaker.he} does not often do. The house is at war with {speaker.home}, and the news has had a day to reach every house in the city. “{kin_head.first} will have heard by now,” {speaker.first} says. “{kin_head.He} is mine, whatever else {kin_head.he} is, and I have known {kin_head.him} all my life. I need to know what to write to {kin_head.him}. Or whether I am to write at all.”",
       "choices": {
         "promise_they_lose_nothing": "Promise {speaker.first} that {speaker.home} will lose nothing in this war it cannot win back.",
         "the_house_comes_first": "Tell {speaker.him} plainly: this house comes first, and in this house so must {speaker.he}.",
@@ -136,7 +136,12 @@
       "choices": {
         "say_it_back": "Tell {speaker.first} that you are with {speaker.him} too, whatever comes.",
         "ask_them_to_carry_more": "Ask {speaker.first} to carry more of the house's weight.",
-        "thank_them_formally": "Thank {speaker.him} formally, as the head of a house thanks one of it."
+        "thank_them_formally": "Thank {speaker.him} before the household, in the old form, as the head of a house does."
+      },
+      "replies": {
+        "say_it_back": { "mood": "warm", "says": "“Good. Then neither of us has to be brave about it.”" },
+        "ask_them_to_carry_more": { "mood": "calm", "says": "“I wondered when you would ask. Give me the part of it that keeps you awake.”" },
+        "thank_them_formally": { "mood": "proud", "says": "“That was very handsome. I had only meant to tell you.”" }
       },
       "//": "The Fallen House and Circling Heir playthroughs of 2026-12-18: the card came every third year, word for word.",
       "versions": [

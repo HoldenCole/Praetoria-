@@ -55,7 +55,7 @@ One act a year for each suit:
 
 | Act | Cost | Does |
 |---|---|---|
-| Time together | 1 influence | Favour up, more for a suitor with charisma |
+| Time together | Nothing but the year's one act | Favour up, more for a suitor with charisma |
 | A gift | 1,200 credits | Favour up a little, the family up a little |
 | Put the case to the family | 2 influence | The family up, more for a head with oratory or diplomacy |
 | Put word about against a rival | 1 agent | Sets the rival back, more with intrigue. It may be traced to you, which costs you with the family |
@@ -132,7 +132,7 @@ Every marriage, however made, has a **warmth** from 0 to 100.
 
 Warmth drifts 2 a year toward a level set by what there is between the two, how the match was made, their natures and
 their children, and falls when either is under great strain. The head can give their own marriage the quiet months
-(1 influence, once a year) for +6 and more.
+(free, once a year) for +6 and more.
 
 **Divorce** ends it. The house loses 4 legitimacy (8 under a throne, 2 less if they already lived apart), their head
 takes it as an insult, a dowry received goes back, and the children stay where they are.

@@ -47,7 +47,7 @@
                 <div class="dy-blk-sub">They are <b class="@(m.Estranged || m.Warmth <= CourtshipSystem.ColdAt ? "ui-down" : m.Warmth >= CourtshipSystem.WarmAt ? "ui-up" : "")">@CourtshipSystem.WarmthName(m)</b>.
                     @(m.Estranged ? "No children will come of it until they are reconciled." : m.Warmth >= CourtshipSystem.WarmAt ? "Children come more readily" + (m.Has(pid) ? ", and the marriage eases you." : ".") : m.Warmth <= 20 && m.Has(pid) ? "It wears on you." : "")</div>
                 <div class="you-acts dy-acts suit-acts">
-                    @if (m.Has(pid)) { <Plate Label="Tend the marriage" Icon="charm" Small="true" CostIcon="public-speaker" CostText="1" Locked="@(tend != null)" Disabled="@(tend != null)" Need="@LifePanel.Say(tend)" ShowNeed="false" Tip="@TendTip" OnClick="() => Spend(new MarriageCommand(pid, mid, MarriageCommand.Tend))" /> }
+                    @if (m.Has(pid)) { <Plate Label="Tend the marriage" Icon="charm" Small="true" Locked="@(tend != null)" Disabled="@(tend != null)" Need="@LifePanel.Say(tend)" ShowNeed="false" Tip="@TendTip" OnClick="() => Spend(new MarriageCommand(pid, mid, MarriageCommand.Tend))" /> }
                     @if (!m.Has(pid)) { <span class="you-lbl">Their marriage is their own.</span> }
                     else if (_confirm == DivKey + mid) { <Plate Label="Yes, end the marriage" Small="true" Class="dy-veto" Tip="The marriage ends" OnClick="() => { _confirm = null; G.Execute(new MarriageCommand(pid, mid, MarriageCommand.Divorce)); }" /> <Plate Label="No" Small="true" Tip="Keep the marriage" OnClick="() => _confirm = null" /> }
                     else { <Plate Label="Divorce" Small="true" Tip="@DivorceTip(w, m, sh, house)" OnClick="() => Ask(DivKey, mid)" /> }
@@ -298,7 +298,7 @@
     /// <summary>The acts of a courtship's year: your own words, then the words for helping a relative with theirs; the glyph and the cost.</summary>
     private static readonly (string id, string label, string help, string icon, string costIcon, string cost)[] Acts =
     {
-        (CourtshipSystem.ActTime, "Time together", "", "charm", "public-speaker", "1"),
+        (CourtshipSystem.ActTime, "Time together", "", "charm", "", ""),
         (CourtshipSystem.ActGift, "A gift", "Send a gift", "coins-pile", "credits", Money.Show(CourtshipSystem.GiftCredits)),
         (CourtshipSystem.ActFamily, "Put the case", "Speak for {him}", "public-speaker", "public-speaker", "2"),
         (CourtshipSystem.ActRival, "Undercut the rival", "Undercut {his} rival", "cowled", "cowled", "1"),
@@ -307,7 +307,7 @@
     private static string Help(string help, Character who) => help.Replace("{him}", Pronoun.Him(who)).Replace("{his}", Pronoun.His(who));
     private string ForbidTip(Character who, Courtship s) =>
         $"{First(who.Name)} will hold it against you{(who.NatureTraits.Contains("Loyal") ? ", a little" : "")}.{(CourtshipSystem.Wilful(who) && s.Favour >= CourtshipSystem.ElopeAt ? $" {Pronoun.HeCap(who)} {Pronoun.Is(who)} wilful and it has gone far: {Pronoun.He(who)} may marry anyway." : "")}";
-    private const string TendTip = "[charm] Give it the quiet months\nA season of your attention: the marriage warms. It costs 1 influence.";
+    private const string TendTip = "[charm] Give it the quiet months\nA season of your attention: the marriage warms, and some evenings are remembered. It costs nothing but the evening.";
     private const string DivKey = "div:", BrkKey = "brk:";
     private void Ask(string what, string id) => _confirm = what + id;
     private static string First(string name) => name.Split(' ')[0];

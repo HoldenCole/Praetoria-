@@ -217,7 +217,8 @@ public static class SchemeSystem
             bool traced = Draw(s, w.Turn, "traced") < Traced(w, owner, t, failed: !works);
             if (works) Work(w, s, owner, t, traced);
             if (traced) FoundOut(w, s, owner, t, atTheEnd: true, worked: works);
-            else if (!works && owner.Id == w.ProtagonistId) w.Tell("info", $"Your scheme to {Verb(s.Kind)} {t.Name} came to nothing, and nobody knows it was yours", "person:" + t.Id, t.Id);
+            else if (!works && owner.Id == w.ProtagonistId) SchemeEnds.Raise(w, SchemeEnds.Lost, t);
+            if (!traced && !works && owner.Id == w.ProtagonistId) w.Tell("info", $"Your scheme to {Verb(s.Kind)} {t.Name} came to nothing, and nobody knows it was yours", "person:" + t.Id, t.Id);
             if (!s.Held) w.Schemes.Remove(s);
         }
     }
@@ -225,6 +226,7 @@ public static class SchemeSystem
     private static void Work(World w, Scheme s, Character owner, Character t, bool traced = false)
     {
         var th = w.House(t.HouseId); bool mine = owner.Id == w.ProtagonistId; bool atMe = t.HouseId == w.Protagonist?.HouseId;
+        if (mine && s.Kind is (Discredit or Befriend or Spy)) SchemeEnds.Raise(w, s.Kind, t);   // the scene of it, as the next year opens (SchemeEnds)
         switch (s.Kind)
         {
             case Discredit:
@@ -244,7 +246,7 @@ public static class SchemeSystem
                 // "I was charged for acts I never took ... if the house's people did these things, the charge should say who")
                 var (doer, says, done) = SecretOf(w, s, t);
                 var found = new OfficeDeed { Id = "deed_" + s.Id, CharacterId = doer.Id, HouseId = doer.HouseId, RungId = "", Turn = w.Turn, What = SecretDeed, AgainstId = "", Answered = false, Done = done, Says = says };
-                w.OfficeRecord.Add(found);
+                w.OfficeRecord.Add(found); if (mine) SchemeEnds.Raise(w, Secret, t, doer, deed: Misdeed(found));
                 string when = done > 0 && done != w.Turn ? $" in year {done}" : "";
                 // the misdeed itself is said, so no two of these read alike (the soak read one sentence back eighteen times)
                 // a deed of the house found is a fact; a story with nothing behind it is a rumour, and said as one (round 4, politician W9)
@@ -285,6 +287,7 @@ public static class SchemeSystem
         }
         w.WorldCounters["schemes_stolen"] = w.Counter("schemes_stolen") + 1;
         w.Log($"{th.Name}'s treasury was the lighter by {what}, and nobody could say how.");
+        if (mine) SchemeEnds.Raise(w, Steal, t, loot: what);
         if (mine) w.Tell("good", $"Your agents took {what} from {th.Name}'s treasury", "houses", th.Id);
         else if (th.Id == w.Protagonist?.HouseId) w.Tell("warn", $"{what} is gone from your treasury, and nobody can say how", "houses", t.Id);
     }
@@ -345,6 +348,7 @@ public static class SchemeSystem
         // a scheme against the player's house found out waits a year on the player's answer (E-04)
         if (t.HouseId == w.Protagonist?.HouseId && owner.HouseId != t.HouseId && owner.Id != w.ProtagonistId && !w.SchemesFound.Any(f => f.Id == "found_" + s.Id))
             w.SchemesFound.Add(new SchemeFound { Id = "found_" + s.Id, OwnerId = owner.Id, OwnerHouseId = owner.HouseId, TargetId = t.Id, Kind = s.Kind, Turn = w.Turn, Worked = atTheEnd && worked, DeedId = s.Kind == Secret && atTheEnd && worked ? "deed_" + s.Id : "" });
+        if (owner.Id == w.ProtagonistId) SchemeEnds.Raise(w, courted ? SchemeEnds.FoundFriend : SchemeEnds.Traced, t);
         if (owner.Id == w.ProtagonistId)
             w.Tell("warn", atTheEnd ? $"Your scheme to {Verb(s.Kind)} {t.Name} {(worked ? "worked, but" : "failed, and")} was traced to you. {t.Name} holds it against you" : $"Your scheme to {Verb(s.Kind)} {t.Name} was found out before it was done. {t.Name} holds it against you", "person:" + t.Id, t.Id);
         else if (t.HouseId == w.Protagonist?.HouseId)

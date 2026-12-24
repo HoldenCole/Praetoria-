@@ -65,7 +65,7 @@ public static partial class YearMoments
         War = "war", Battle = "battle", Siege = "siege", WorldLost = "world_lost", SeatLost = "seat_lost", RankLost = "rank_lost", Suit = "suit",
         PeaceBroken = "peace_broken";
     /// <summary>Every kind, in the order a tie in weight is broken (the big moments of YearMoments.Big.cs among them).</summary>
-    public static readonly string[] Kinds = { Succession, Death, Mourned, Reign, Knife, War, PeaceBroken, WarLost, WarWon, WarOver, Battle, SeatLost, Fallen, Consul, RankWon, BenchLed, Act, Marriage, Enemy, Ambition,
+    public static readonly string[] Kinds = { Succession, Death, Mourned, Reign, Knife, War, PeaceBroken, WarLost, WarWon, WarOver, Battle, SeatLost, Fallen, Consul, RankWon, BenchLed, Promoted, Act, Marriage, Enemy, Ambition,
         Birth, RankLost, WorldLost, Friend, Election, Verdict, Siege, Suit, OfAge };
     /// <summary>At most this many moments of a year are opened as cards; the rest stay lines in the year in brief.</summary>
     public const int MaxCards = 3;

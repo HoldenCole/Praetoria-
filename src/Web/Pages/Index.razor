@@ -28,7 +28,7 @@ else if (_parts)
 }
 else if (G.Turn == null)
 {
-    <CreationScreen HasAutosave="@_hasAutosave" SaveLabel="@_saveLabel" KeptSaves="@_keptSaves" OnContinue="ContinueAutosave" OnLoadJson="LoadFromJson" OnSaves="() => _saves = true" OnCredits="() => _credits = true" OnSettings="() => _settings = true" OnHandbook="() => _primer = true" Guided="@_set.Guided" OnGuided="SetGuided" OnTutorial="StartTutorial" />
+    <CreationScreen HasAutosave="@_hasAutosave" SaveLabel="@_saveLabel" KeptSaves="@_keptSaves" OnContinue="ContinueAutosave" OnLoadJson="LoadFromJson" OnSaves="() => _saves = true" OnCredits="() => _credits = true" OnSettings="() => _settings = true" OnHandbook="() => _primer = true" Guided="@_set.Guided" OnGuided="SetGuided" StewardKeeps="@_set.StewardKeeps" OnStewardKeeps="SetStewardKeeps" OnTutorial="StartTutorial" />
     @if (_saves) { <SavesBox InGame="false" OnClose="() => _saves = false" OnLoad="LoadSave" OnChanged="ReadSaves" /> }
     @if (_settings) { <SettingsBox OnClose="() => _settings = false" OnChanged="ReadSettings" /> }
     @if (_primer) { <Primer OnClose="() => _primer = false" Start="glossary" /> }
@@ -522,7 +522,7 @@ else
     [JSInvokable]
     public async Task Key(string key)
     {
-        if (G.Turn == null) return;
+        if (G.Turn == null) { if (key is "Escape" or "?" && _primer) { _primer = false; StateHasChanged(); } return; }   // the handbook open over the title page
         // Ctrl+S (Cmd+S) saves the saga as the Save in the game menu does; the browser's own save of the page is refused (js/handling.js)
         if (key == "save") { if (G.World is { IsDynastyDead: false } && G.Asking == null) await SaveLocal(); return; }
         // a box over everything (ConfirmBox.razor) holds the keys, so none reaches the desk behind it and ends the year there: the question
@@ -686,7 +686,7 @@ else
     {
         // a battle left to the admiral shows how it went, in the battle's own window (the price trend, 2026-12-23: "no result shown at all")
         var fought = pick.card.Item.Question is { Kind: Questions.Battle } q && G.World is { } w ? FleetSystem.Joined(w, q.Key[(Questions.Battle.Length + 1)..]) : null;
-        if (G.Resolve(pick.card.Item, pick.choiceId, pick.card.Title, pick.card.Choices.FirstOrDefault(c => c.Id == pick.choiceId)?.Label ?? ""))
+        if (G.Resolve(pick.card.Item, pick.choiceId, pick.card.Title, pick.card.Choices.FirstOrDefault(c => c.Id == pick.choiceId)?.Label ?? (pick.choiceId.StartsWith(Questions.OwnName, StringComparison.Ordinal) ? "“" + pick.choiceId[Questions.OwnName.Length..] + ".” Write it on the line." : "")))
         {
             Sfx.Play(Soundscape.Answer);
             if (fought != null && FleetSystem.Joined(G.World!, fought.Id) == null) { _openReport = null; _left = fought; _battle = fought.Id; }
@@ -792,7 +792,7 @@ else
         // the last card closes onto the year in brief, which tells the rest of the year (the persona playtest, B-06); it never ends the year
         // (round 4, newcomer B1). A report the moments were brought over comes back after them only while it waits on an answer: one
         // answered is done with, and does not come back to the front (round 4, politician C6)
-        bool had = _cardsOf > 0; _cardsOf = 0; _brief = (_briefAfter || had) && G.World is { InAcademy: false, IsDynastyDead: false }; _briefAfter = false;
+        bool had = _cardsOf > 0; _cardsOf = 0; _brief = (_briefAfter || had) && G.World is { InAcademy: false, IsDynastyDead: false, Turn: > 1 }; _briefAfter = false;
         _openReport = _visitorAfter != null && G.Court().Briefing.FirstOrDefault(b => ReferenceEquals(b.Item, _visitorAfter.Item)) is { Resolved: false } still ? still : null; _visitorAfter = null;
     }
     /// <summary>The banner's moment, opened again over the year in brief.</summary>
@@ -815,7 +815,7 @@ else
     private async Task ReadSettings()
     {
         try { _set = ClientSettings.Parse(await JS.InvokeAsync<string>("praetoriaSettings.get")); _briefEvery = await JS.InvokeAsync<string?>("localStorage.getItem", "praetoria.brief.every") == "1"; _briefAsked = true; } catch { }
-        G.Guided = _set.Guided; G.HandBattles = _set.HandBattles;
+        G.Guided = _set.Guided; G.HandBattles = _set.HandBattles; G.StewardKeeps = _set.StewardKeeps;
         StateHasChanged();
     }
     /// <summary>The guidance (docs/GOALS.md, "Guided or sandbox"), chosen on the new-saga screen or by the aim's close on the map; Options
@@ -823,6 +823,12 @@ else
     private async Task SetGuided(bool guided)
     {
         try { await JS.InvokeAsync<string>("praetoriaSettings.set", "guided", guided); } catch { }
+        await ReadSettings();
+    }
+    /// <summary>Who keeps the accounts (docs/HOUSEHOLD.md, "Kept by your steward"), chosen on the new-saga screen; Options sets it in its own row.</summary>
+    private async Task SetStewardKeeps(bool kept)
+    {
+        try { await JS.InvokeAsync<string>("praetoriaSettings.set", "stewardKeeps", kept); } catch { }
         await ReadSettings();
     }
     /// <summary>The aim's close: the map is left to the player, and a note says how to have the aim back.</summary>

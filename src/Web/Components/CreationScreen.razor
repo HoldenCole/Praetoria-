@@ -294,6 +294,9 @@
     /// <summary>The guidance this browser keeps (docs/GOALS.md, "Guided or sandbox"), and the way to change it from here.</summary>
     [Parameter] public bool Guided { get; set; } = true;
     [Parameter] public EventCallback<bool> OnGuided { get; set; }
+    /// <summary>Who keeps the house's accounts (docs/HOUSEHOLD.md, "Kept by your steward"), kept in this browser like the guidance.</summary>
+    [Parameter] public bool StewardKeeps { get; set; }
+    [Parameter] public EventCallback<bool> OnStewardKeeps { get; set; }
     /// <summary>Learn to play: the tutorial's saga begins (docs/TUTORIAL.md).</summary>
     [Parameter] public EventCallback OnTutorial { get; set; }
     /// <summary>No saga is kept in this browser: Learn to play stands first on the title, lit.</summary>
@@ -527,6 +530,9 @@
                 @(Rule("guidance", "laurels", "brass", "Your aim", "Guided: a goal for your first ten years under the top bar, with its steps and Go there, then your ambition; in a first game, the first steps as well. Sandbox: no aim and no first steps, and the map is yours to read. A warning shows either way when the money will run out within three years.", Guided ? "guided" : "sandbox", v => _ = OnGuided.InvokeAsync(v == "guided"),
                     ("guided", "Guided", "Guided: an aim and its steps on the map, for a first game or a new start"), ("sandbox", "Sandbox", "Sandbox: no aim and no first steps; the map is yours to read")))
                 <p class="fr-guide-says" data-guidance-says><Icon Name="@(Guided ? "flag-objective" : "world")" Tone="brass" Size="18" /><span>@(Guided ? "A goal for your first ten years under the top bar, with its steps, then your ambition." : "No aim and no first steps: the map is yours to read. A warning still shows before ruin.")</span></p>
+                @(Rule("accounts", "money-stack", "ivory", "The accounts", "Who runs the house's money. You: every building, purchase and refit is yours to order. Your steward: one work a year is begun on your worlds, the fuel is bought and the fleets refitted, and you are told once a year. Everything stays open to you, and a steward or marshal you name yourself does the work instead.", StewardKeeps ? "steward" : "you", v => _ = OnStewardKeeps.InvokeAsync(v == "steward"),
+                    ("you", "You", "You: every building and purchase is yours to order"), ("steward", "Your steward", "Your steward: builds, buys fuel and refits for you, and leaves you the people")))
+                <p class="fr-guide-says" data-accounts-says><Icon Name="@(StewardKeeps ? "three-friends" : "money-stack")" Tone="ivory" Size="18" /><span>@(StewardKeeps ? "Play the people. Your steward builds, buys the fuel and tells you once a year what was done." : "Every building and purchase is yours to order.")</span></p>
             </div>
         </Section>
         <Section Title="The world" Info="The rules this saga is played by. Hover a choice for what it does. None of them can be changed once the saga begins.">
@@ -546,6 +552,12 @@
                     Praetoria.Core.Galaxy.GalaxyLayout.Choices.Select(sh => (sh, Praetoria.Core.Galaxy.GalaxyLayout.Name(sh), $"{Praetoria.Core.Galaxy.GalaxyLayout.Name(sh)}: {Praetoria.Core.Galaxy.GalaxyLayout.Note(sh)}")).ToArray()))
                 @(Rule("size", "ringed-planet", "ivory", "The size of the map", "The Reach and every nation beyond it grow together: more systems, more houses, larger neighbours. A larger map makes for longer turns.", _size, v => _size = v,
                     GrowthCatalog.Sizes.Select(sz => (sz, GrowthCatalog.SizeName(sz), $"{GrowthCatalog.SizeName(sz)}: {SizeNote(sz)}")).ToArray()))
+            </div>
+            @* the setup was "six screens of dials" to a buyer (the price trend, 2026-12-24): the rest stand as written until they are asked for *@
+            <button class="ui-btn sm fr-more" data-more-rules aria-expanded="@(_moreRules ? "true" : "false")" title="How easy money is, the powers beyond, the Great Crisis, your relatives' wills, and what your house begins with" @onclick="() => _moreRules = !_moreRules">@(_moreRules ? "Fewer rules" : "More rules")</button>
+            @if (!_moreRules && RulesChanged > 0) { <span class="fr-more-n">@Counted.Of(RulesChanged, "rule") changed from how the game is written</span> }
+            @if (_moreRules) {
+            <div class="fr-rules">
                 @(Rule("money", "money-stack", "brass", "Making money", $"How much everything that is built costs, and so what it returns, for every house. At Standard a thing returns what its kind is meant to: a market 7% a year, a mine 10%, the dear goods 15%.\nNow: {MoneySettings.Does(_ease)}", _ease, v => _ease = v,
                     MoneySettings.Levels.Select(lv => (lv, MoneySettings.Name(lv), $"{MoneySettings.Name(lv)}: returns {(MoneySettings.ReturnPct(lv) == 100 ? "as priced" : "×" + (MoneySettings.ReturnPct(lv) / 100.0).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))}")).ToArray()))
                 @(Rule("beyond", "spaceship", "steel", "The powers beyond", "The nations that border the Reach: ten of them, from the Ardent Concord to the Selkath Moot. Each has fleets and worlds of its own on the map, raids when it thinks ill of the Reach, and can be fought, bought off or subdued. This sets how strong their fleets are.", _beyond, v => _beyond = v,
@@ -556,8 +568,9 @@
                     ("off", "Off", "Off: no Great Crisis"), ("low", "Low", "Low: a slow-burning century"), ("default", "Default", "Default"), ("dominant", "Dominant", "Dominant: the war comes fast")))
                 @(Rule("autonomy", "three-friends", "ivory", "Family autonomy", "How far your relatives go their own way. Deferential: they pursue nothing of their own, never stand for office unasked, never defy you and never elope. Wills of their own: they have ambitions, stand for office, marry for love if forbidden, and one who thinks ill enough of you defies you or goes over to a rival. A nest of schemers: the same, at half the provocation.", _autonomy, v => _autonomy = v,
                     ("0", "Deferential", "Deferential kin"), ("1", "Wills", "Wills of their own"), ("2", "Schemers", "A nest of schemers")))
-            </div>
+            </div> }
         </Section>
+        @if (_moreRules) {
         <Section Title="Begin with" Count="@($"{_boosts.Count} of {MoneySettings.Boosts.Length}")" Info="For your house alone, given once when the game begins. A game begun with any of these says so in its chronicle and on the House window.">
             <Right><span>None are on unless you tick them</span></Right>
             <ChildContent>
@@ -573,8 +586,12 @@
                     }
                 </div>
             </ChildContent>
-        </Section>
+        </Section> }
     </div>;
+
+    private bool _moreRules;
+    /// <summary>How many of the folded rules stand otherwise than as the game is written.</summary>
+    private int RulesChanged => (_ease != "standard" ? 1 : 0) + (_beyond != "default" ? 1 : 0) + (_aggression != "default" ? 1 : 0) + (_intensity != "default" ? 1 : 0) + (_autonomy != "1" ? 1 : 0) + _boosts.Count;
 
     /// <summary>One rule of the world as a row: its glyph, its name (its rule in the tooltip) and its choices as joined plates.</summary>
     private RenderFragment Rule(string key, string icon, string tone, string name, string tip, string value, Action<string> set, params (string v, string text, string tip)[] options) => __builder =>

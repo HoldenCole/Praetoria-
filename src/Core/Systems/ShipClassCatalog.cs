@@ -39,6 +39,8 @@ public sealed class BattleWords
     public Dictionary<string, List<string>> Rounds { get; init; } = new();
     /// <summary>What crews say of their ships, and what is said of one lost (docs/MILITARY.md, "The lives of ships").</summary>
     public Dictionary<string, List<string>> Ships { get; init; } = new();
+    /// <summary>What the crews come to call those who lead them, and what the other commander says before the first shot (docs/MILITARY.md, "The lives of commanders").</summary>
+    public Dictionary<string, List<string>> Commanders { get; init; } = new();
     public static BattleWords Empty { get; } = new();
 }
 

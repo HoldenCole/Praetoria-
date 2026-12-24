@@ -252,7 +252,7 @@ public sealed class GameClient
         var content = Content ?? throw new InvalidOperationException("Content not loaded.");
         Changing();
         var world = WorldBuilder.FromScenario(Scenario(scenarioId), seed);
-        world.Mode = mode; world.Difficulty = difficulty; world.CrisisIntensity = intensity; world.FamilyAutonomy = autonomy; world.Beyond = beyond; world.BeyondAggression = aggression;
+        world.Mode = mode; world.Difficulty = difficulty; world.CrisisIntensity = intensity; world.FamilyAutonomy = autonomy; world.Beyond = beyond; world.BeyondAggression = aggression; world.StewardKeeps = StewardKeeps;
         world.MoneyEase = ease; foreach (var ch in boosts ?? Array.Empty<string>()) world.Boosts.Add(ch);   // how easy money is, and what the game is begun with (docs/MONEY.md, "Settings")
         Praetoria.Core.Galaxy.GalaxyGrowth.Grow(world, content, size, tutorial ? (content.Tutorial.Shape.Length > 0 ? content.Tutorial.Shape : Praetoria.Core.Galaxy.GalaxyLayout.Written) : shape);   // a larger map, if one was asked for (docs/GALAXY_SIZE.md)
         if (!creation.IsEmpty) CharacterCreation.Apply(world, content, creation);
@@ -286,7 +286,7 @@ public sealed class GameClient
         var content = Content ?? throw new InvalidOperationException("Content not loaded.");
         Changing();
         var world = WorldBuilder.FromScenario(Scenario(CharacterWorkshop.BaseFor(spec)), seed);
-        world.Mode = mode; world.Difficulty = difficulty; world.CrisisIntensity = intensity; world.FamilyAutonomy = autonomy; world.Beyond = beyond; world.BeyondAggression = aggression;
+        world.Mode = mode; world.Difficulty = difficulty; world.CrisisIntensity = intensity; world.FamilyAutonomy = autonomy; world.Beyond = beyond; world.BeyondAggression = aggression; world.StewardKeeps = StewardKeeps;
         world.MoneyEase = ease; foreach (var ch in boosts ?? Array.Empty<string>()) world.Boosts.Add(ch);   // how easy money is, and what the game is begun with (docs/MONEY.md, "Settings")
         Praetoria.Core.Galaxy.GalaxyGrowth.Grow(world, content, size, shape);   // a larger map, if one was asked for (docs/GALAXY_SIZE.md)
         CharacterWorkshop.Apply(world, content, spec);
@@ -446,6 +446,9 @@ public sealed class GameClient
     /// <summary>The player's battles are joined and fought by hand (Options, "Your battles"; <see cref="ClientSettings.HandBattles"/>), or
     /// fought at once by the admirals: set on the run's fleets, from the next year's battles.</summary>
     public bool HandBattles { get => _handBattles; set { _handBattles = value; if (Turn != null) Turn.Fleets.HandBattles = value || InTutorial; } }
+    private bool _stewardKeeps;
+    /// <summary>The accounts are kept for the player (docs/HOUSEHOLD.md, "Kept by your steward"): written on the world, so the year turns by it.</summary>
+    public bool StewardKeeps { get => _stewardKeeps; set { _stewardKeeps = value; if (World is { } w) w.StewardKeeps = value; } }
     /// <summary>Play a round of a joined battle by hand: the round fought, or null when it was refused. A round is final: Undo goes back no
     /// further than the year as it stands after it, so neither the round nor anything done before it this year can be taken back.</summary>
     public BattleRound? PlayTactic(string battleId, string tactic, string aim = "", bool send = false)
@@ -618,7 +621,7 @@ public sealed class GameClient
     public void LoadJson(string json)
     {
         Changing();
-        var world = SaveSystem.Deserialize(json);
+        var world = SaveSystem.Deserialize(json); world.StewardKeeps = StewardKeeps;
         _base = json; _done.Clear(); ActedThisYear = world.MidYear != null; Begun = false;
         Turn = new TurnController(world, Content!, briefingBudget: ReportsAYear); Turn.Fleets.HandBattles = HandBattles || TutorialSystem.Running(world);   // the tutorial's battle is fought by hand
         ScenarioId = "(saved game)"; Seed = world.RngState;

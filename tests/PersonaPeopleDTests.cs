@@ -149,7 +149,7 @@ public class PersonaPeopleDTests
         var tc = Start("the_risen_officer"); var w = tc.World; var me = w.Protagonist!;
         me.Ambition = "command_a_fleet";
         var fleet = w.Fleets.Values.FirstOrDefault(f => f.OwnerId == me.HouseId) ?? w.Fleets.Values.OrderBy(f => f.Id, StringComparer.Ordinal).First();
-        fleet.AdmiralId = me.Id; fleet.Ships.Clear(); fleet.Strength = OwnAim.SquadronAt;   // a squadron, not one frigate (round 2, B-20)
+        fleet.AdmiralId = me.Id; fleet.Ships.Clear(); fleet.Strength = OwnAim.SquadronAt; w.WorldCounters[LadderSystem.SquadronYearsKey(me.Id)] = OwnAim.CommandYears;   // a squadron, not one frigate (round 2, B-20), and two years at its head
         var own = Goals.Own(w, me, w.Start)!;
         Assert.True(own.Done);
         Assert.Equal("For yourself: you command a fleet of your own", own.Text);

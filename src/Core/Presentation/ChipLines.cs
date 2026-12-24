@@ -44,6 +44,15 @@ public static class ChipLines
     /// <summary>The chips as they are drawn: those that change nothing left out, then many of one house folded (<see cref="Grouped"/>).</summary>
     public static List<StakeItem> Shown(World? w, IReadOnlyList<StakeItem> items) => Grouped(w, items.Where(i => !Nothing(i)).ToList());
 
+    /// <summary>What one person makes of an answer, in a chapter of a written story: only that they will remember it.</summary>
+    public const string Remembered = "remembered";
+    /// <summary>The chips of a chapter's answers: money, strain and law are said as ever, but not what the people in the room will think of
+    /// you for it, which is what the chapter asks (the price trend, 2026-12-24: "telling the truth is +25 regard, always the obvious best. The
+    /// numbers defuse the danger"). What came of the answer shows the figures once it is given.</summary>
+    public static IReadOnlyList<StakeItem> Untold(World? w, IReadOnlyList<StakeItem> items) => items.Select(i =>
+        i.Kind != "regard" || i.PersonId.Length == 0 || Nothing(i) ? i
+        : i with { Kind = Remembered, Figure = "will remember", Words = $"{w?.Char(i.PersonId)?.Name ?? "They"} will remember it. How, you will find out.", Good = true, Before = "", After = "" }).ToList();
+
     /// <summary>The overflow chip's words for the chips it stands for: "3 more", never "+3", which reads as three of something.</summary>
     public static string More(int count) => count + " more";
 

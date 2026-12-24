@@ -55,7 +55,7 @@ public static class LifePage
         var pen = new ChronicleBook.Pen(w, new[] { p.Id });
 
         // who they were: the years in the seat and the rank they rose to; their nature and their gifts; how far their name went
-        int years = Math.Max(1, to - from + 1);
+        int years = DynastySystem.SeatedBefore(p) is { } took ? Math.Max(1, to - took - (living ? 1 : 0)) : Math.Max(1, to - from + 1);   // those before the story count: a man buried after fifty years had "four" in his life (the price trend, 2026-12-24)
         string rank = c.Careers.RankName(p.CareerTrack, p.CareerRank, w.Era) ?? "";
         string service = c.Careers.ById(p.CareerTrack)?.NameIn(w.Era) ?? "";
         string rose = rank.Length > 0 && p.CareerRank > 0 ? $"{Counted.A(rank)}{(service.Length > 0 ? " of " + service : "")}" : "";

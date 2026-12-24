@@ -79,8 +79,10 @@ public static partial class OwnAim
     /// a command in the Reach's service (the admiralty, an office's fleet, or a fleet commanded by service), or a battle won in command.</summary>
     public static string? Command(World w, Character p)
     {
-        if (w.Fleets.Values.Where(f => f.AdmiralId == p.Id && f.Strength >= SquadronAt).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault() is { } squadron)
-            return $"You command {squadron.Name}, a squadron of {Counted.Hulls(squadron.Strength)}.";
+        // a flag hoisted this spring is not yet a command: two years at the head of a squadron make it one (the price trend, 2026-12-24:
+        // "What you wanted for years is yours. I'd wanted it for ten minutes")
+        if (LadderSystem.OwnSquadron(w, p) is { } squadron && w.Counter(LadderSystem.SquadronYearsKey(p.Id)) >= CommandYears)
+            return $"You command {squadron.Name}, a squadron of {Counted.Hulls(squadron.Strength)}, and have done for {Counted.Years(w.Counter(LadderSystem.SquadronYearsKey(p.Id)))}.";
         if (w.Offices.Any(o => o.CharacterId == p.Id && o.OfficeId == AdmiralOffice)) return "You hold a command in the Reach's service: you are Admiral of the Reach.";
         if (w.Fleets.Values.Where(f => f.Office && f.AdmiralId == p.Id).OrderBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault() is { } office)
             return $"You hold a command in the Reach's service: {office.Name}.";
@@ -89,6 +91,8 @@ public static partial class OwnAim
         if (won > 0) return won == 1 ? "You have won a battle in command." : $"You have won {Counted.Word(won)} battles in command.";
         return null;
     }
+    /// <summary>The years a squadron must be under the head's own flag before it is a command they have earned.</summary>
+    public const int CommandYears = 2;
     /// <summary>The office of the Reach that commands its fleets (content/senate/offices.json).</summary>
     public const string AdmiralOffice = "admiral";
     /// <summary>The battles a person has won in command, from the record of the life: a fleet's victory, as admiral or captain, and raiders
@@ -103,7 +107,7 @@ public static partial class OwnAim
             case "command_a_fleet":
             case "earn_a_command":
             {
-                const string rule = "A command is any one of three: a squadron of at least four hulls under your own flag, a command in the Reach's service, or a battle won in command.";
+                const string rule = "A command is any one of three: two years with a squadron of at least four hulls under your own flag, a command in the Reach's service, or a battle won in command.";
                 if (Command(w, p) is { } held) return new Aim(wants, 100, true, held, "", "military");
                 var small = w.Fleets.Values.Where(f => f.AdmiralId == p.Id).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
                 int near = Math.Min(60, p.CareerRank * 12 + p.Skill("tactics") * 4); if (small != null) near = Math.Max(near, Math.Min(90, 50 + small.Strength * 10));
@@ -111,6 +115,12 @@ public static partial class OwnAim
                 // what keeps the head from a command, said where the step is, and Go there opening the list of who may be given a fleet,
                 // the head on it (the playtest of 2026-12, C18: "Go there" led to the Military window, and no reason was given)
                 string? barred = ChargeSystem.NoCommandSays(w, p, true) ?? TriumphSystem.HomeRefusal(w, p) ?? (CaesarSystem.Barred(w, p) ? "the Senate had you lay a command down" : null);
+                if (small != null && small.Strength >= SquadronAt)
+                {
+                    int served = w.Counter(LadderSystem.SquadronYearsKey(p.Id));
+                    return new Aim(wants, Math.Max(near, 60 + served * 20), false, $"You command {small.Name}, a squadron of {Counted.Hulls(small.Strength)}, {(served == 0 ? "since this year" : "for " + Counted.Years(served))}. {rule}",
+                        $"Keep your flag on {small.Name} for {Counted.MoreYears(CommandYears - served)}, or win a battle in command of it.", "military");
+                }
                 if (small != null)
                     return new Aim(wants, near, false, $"You command {small.Name}, of {Counted.Hulls(small.Strength)}: not yet a squadron. {rule}",
                         $"Raise {Counted.Hulls(SquadronAt - small.Strength)} more for {small.Name} at a world with a shipyard, or win a battle in command of it.", "military");

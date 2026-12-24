@@ -133,6 +133,9 @@ public sealed class House
     /// <summary>Each post's standing orders, by role, kept with the post and not with whoever holds it: a death, a new holder or an empty
     /// year does not lose them (docs/HOUSEHOLD.md, "Posts a death empties").</summary>
     public Dictionary<string, PostOrder> PostOrders { get; set; } = new();
+    /// <summary>The steward who keeps the player's accounts when they have asked for it and named nobody (<see cref="World.StewardKeeps"/>):
+    /// a post without a person, so it is not one of <see cref="Duties"/>. Null otherwise.</summary>
+    public Duty? Kept { get; set; }
     /// <summary>The house's own court (docs/COURT.md): the small positions of the household, which follow the house and not any rank it holds.</summary>
     public List<Retainer> Court { get; set; } = new();
     public Retainer? Position(string role) => Court.FirstOrDefault(r => r.Role == role);

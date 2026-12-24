@@ -59,6 +59,7 @@ public sealed class DynastySystem
     public void Tick(World world, IRng rng)
     {
         foreach (var f in DeedFlags) if (world.WorldFlags.Contains(f) && world.Counter("mark:" + f) < world.Turn - 1) { world.WorldFlags.Remove(f); world.WorldCounters.Remove("mark:" + f); }
+        foreach (var c in world.Characters.Values) c.Flags.Remove(NamingSystem.ToName);   // a name nobody changed in the year is theirs
         if (!world.WorldFlags.Contains(BornFlag)) foreach (var c in world.Characters.Values) c.Flags.Remove(GrandchildChar);
         string ours = world.Protagonist?.HouseId ?? "";
         foreach (var c in world.Characters.Values.OrderBy(c => c.Id, StringComparer.Ordinal))
@@ -441,6 +442,7 @@ public sealed class DynastySystem
             BornHouseId = HouseholdSystem.IsFound(lineParent) ? lineParent.BornHouseId : ""   // born into the household, not into the blood
         };
         world.Characters[child.Id] = child; CourtSystem.Born(world, child);
+        if (child.HouseId == world.Protagonist?.HouseId && (mother.Id == world.ProtagonistId || father.Id == world.ProtagonistId)) child.Flags.Add(NamingSystem.ToName);   // the head is asked for a name (docs/LIFE.md)
         if (world.Protagonist is { } grand && new[] { mother, father }.Any(x => x.Id != grand.Id && (x.MotherId == grand.Id || x.FatherId == grand.Id || x.AdoptedById == grand.Id)))
         {
             // a head with a grandchild already is not told of "Your First Grandchild" at the fourth (the tutorial's proof, finding 3)

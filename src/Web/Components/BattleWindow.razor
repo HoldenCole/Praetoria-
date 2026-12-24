@@ -50,6 +50,12 @@
             {
                 string place = BattleProse.Field(w, words, b.SystemId, b.Id);
                 @if (place.Length > 0) { <p class="bt-scene" data-scene="field">@place</p> }
+                @* the other commander's word across, before the first shot; it knows whether the two have met (docs/MILITARY.md, "The lives of commanders") *@
+                @if (live != null && CommandLives.Word(w, words, live, mine) is { Length: > 0 } across)
+                {
+                    string from = foeAdmiral?.Name ?? (them.CaptainName.Length > 0 ? "Captain " + them.CaptainName : "their flagship");
+                    <p class="bt-word" data-word="1"><span>“@across”</span> <small>@from, across the lines.@(CommandLives.Met(w, us.CommanderId, them.CommanderId) is { Length: > 0 } met ? " " + met : "")</small></p>
+                }
                 @if (live != null && ShipLives.Oldest(w, mine, us.Names) is { } old) { <p class="bt-scene" data-scene="ship">The @old.Name is in the line. @ShipLives.Honours(old.Fights) @ShipLives.KnownFor(words, mine, old.Name)</p> }
             }
             @if (live != null)
@@ -103,6 +109,7 @@
                        var sunkUs = rec.SunkNames(mine); var boardedUs = rec.TakenNames(mine); var sunkThem = rec.SunkNames(them.HouseId); var boardedThem = rec.TakenNames(them.HouseId); }
                     @if (sunkUs.Count > 0) { <p class="bt-names">Lost from your line: @BattleProse.Hulls(sunkUs).</p> }
                     @if (ShipLives.Farewell(w, words, mine, sunkUs, rec.Turn) is { Length: > 0 } farewell) { <p class="bt-farewell" data-farewell="1">@farewell</p> }
+                    @if (CommandLives.Given(w, rec) is { Length: > 0 } given) { <p class="bt-farewell" data-byname="1">@given</p> }
                     @if (boardedUs.Count > 0) { <p class="bt-names">Taken by their prize crews: @BattleProse.Hulls(boardedUs).</p> }
                     @if (sunkThem.Count > 0) { <p class="bt-names">Sunk from theirs: @BattleProse.Hulls(sunkThem).</p> }
                     @if (boardedThem.Count > 0) { <p class="bt-names">Taken by your prize crews: @BattleProse.Hulls(boardedThem).</p> }
@@ -187,7 +194,7 @@
             else { <span class="bt-noface"><Icon Name="fleet" Tone="steel" Size="34" /></span> }
             <div class="bt-who">
                 <b>@(ours ? "Yours" : FleetSystem.NameOf(w, s))</b>
-                <span>@(c != null ? c.Name : s.CaptainName.Length > 0 ? "Captain " + s.CaptainName + ", the company's captain" : s.HouseId == PirateSystem.HouseId ? "Raiders, under no flag" : "No admiral aboard")@(c != null || s.CaptainName.Length > 0 ? ", tactics " + s.Tactics : "")</span>
+                <span title="@(c != null ? CommandLives.Says(w, c, c.Id == w.ProtagonistId) : "")">@(c != null ? c.Name + (CommandLives.ByName(c) is { Length: > 0 } called ? $", “{called}”" : "") : s.CaptainName.Length > 0 ? "Captain " + s.CaptainName + ", the company's captain" : s.HouseId == PirateSystem.HouseId ? "Raiders, under no flag" : "No admiral aboard")@(c != null || s.CaptainName.Length > 0 ? ", tactics " + s.Tactics : "")</span>
                 @* the biggest reason between their admiral and you, in words (round 2, B-08: "the woman who called me a clerk's child; the game
                    does not say so") *@
                 @if (!ours && c != null && w.Protagonist is { } you && Reasons.Clause(w, c, you, G.Content) is { Length: > 0 } why) { <span class="bt-reason" data-reason>@why</span> }

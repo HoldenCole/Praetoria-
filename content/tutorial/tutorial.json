@@ -553,7 +553,7 @@
       "title": "A law of your own",
       "say": "Now for the law. The laws you may set yourself are the dues, the levies, the tariffs and others. The marks on each option show which estates, the great bodies of people, would like it and which would not. Few options please everyone. A change costs influence and stands for years, so choose who you would rather have cross with you.",
       "do": "Open Laws, then Your laws, and change one.",
-      "done": "did:law",
+      "done": "did:law|poor:laws:yours",
       "show": "laws:yours",
       "ring": [
         "rail:laws",
@@ -561,8 +561,18 @@
         ".screen.window [data-law] .lw-cell:not(.on) .lw-pl:not([disabled])",
         ".confirm-box [data-confirm=\"yes\"]"
       ],
-      "after": "Enacted. The estates it pleased will be a little easier to govern and the ones it did not will be a little harder, and both will be so next year and the year after. The Estates tab beside it shows each one's mood, and what is feeding it.",
+      "doIf": [
+        { "if": "poor", "say": "Open Laws, then Your laws, and read what each option would do." }
+      ],
+      "after": [
+        { "if": "did:law", "say": "Enacted. The estates it pleased will be a little easier to govern and the ones it did not will be a little harder, and both will be so next year and the year after. The Estates tab beside it shows each one's mood, and what is feeding it." },
+        { "if": "", "say": "That is all of them, and none of them is free. The Estates tab beside it shows each one's mood, and what is feeding it. When you have influence again, come back and choose." }
+      ],
       "sayIf": [
+        {
+          "if": "poor",
+          "say": "While we wait, the law. The laws you may set yourself are the dues, the levies, the tariffs and others. The marks on each option show which estates, the great bodies of people, would like it and which would not. Few options please everyone. A change costs influence, and you have spent this year's, so today we only read. When the year turns there will be more, and the first thing you do with it should be something you have already thought about."
+        },
         {
           "if": "sent",
           "say": "While they sail. The laws you may set yourself are the dues, the levies, the tariffs and others. The marks on each option show which estates, the great bodies of people, would like it and which would not. Few options please everyone. A change costs influence and stands for years, so choose who you would rather have cross with you."

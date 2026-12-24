@@ -108,12 +108,30 @@ public static class ProfileProjection
         if (DynastySystem.Spouse(w, c) is { } spouse) kin.Add(new ProfileKin(spouse.Id, spouse.Name, spouse.Sex == "female" ? "wife" : spouse.Sex == "male" ? "husband" : "spouse", spouse.Age, spouse.Alive));
         foreach (var k in w.Characters.Values.Where(k => k.Id != c.Id && (k.FatherId == c.Id || k.MotherId == c.Id)).OrderByDescending(k => k.Age).ThenBy(k => k.Id, StringComparer.Ordinal))
             kin.Add(new ProfileKin(k.Id, k.Name, k.Sex == "female" ? "daughter" : k.Sex == "male" ? "son" : "child", k.Age, k.Alive));
+        // brothers and sisters, and whoever the start's own words make kin where it wrote no parents: a brother of the head's had "no kin the
+        // record knows" (the price trend, 2026-12-24)
+        foreach (var k in w.Characters.Values.Where(k => k.Id != c.Id && kin.All(x => x.Id != k.Id)).Select(k => (k, word: Relation(w, c, k))).Where(x => x.word.Length > 0).OrderByDescending(x => x.k.Alive).ThenByDescending(x => x.k.Age).ThenBy(x => x.k.Id, StringComparer.Ordinal))
+            kin.Add(new ProfileKin(k.k.Id, k.k.Name, k.word, k.k.Age, k.k.Alive));
 
         var deeds = LifeSystem.Newest(c.Life).Take(DeedsShown).Select(d => new ProfileDeed(d.Turn, d.Age, d.Kind, d.Text)).ToList();
 
         return new PersonProfile(c.Id, c.Name, LifeSystem.Epithet(c, w), c.Sex, c.Age, c.Alive, c.HouseId, nd?.Name ?? house?.Name ?? c.HouseId, house?.AccentColor ?? "#888888",
             you, head, foreign, station, offices, story, theirs, yours, nature, aptitude, marks, skills, c.Health, LifeSystem.HealthName(c), renown, renownName, c.Stress,
             content.Traits.AmbitionOf(c.Ambition) is { } named ? AmbitionSystem.NameIn(w, named.Id, named.Name) : "", kin, deeds, c.CareerTrack == "military" ? CaesarSystem.Sway(w, c) : 0, content.Ancestries.Name(Lineage.Of(w, content.Ancestries, c)));
+    }
+
+    /// <summary>What <paramref name="k"/> is to <paramref name="c"/> by blood beyond parent and child ("brother", "half-sister" is "sister"), or
+    /// by the start's own words, read from either side; "" for nobody of theirs.</summary>
+    private static string Relation(World w, Character c, Character k)
+    {
+        bool woman = k.Sex == "female"; string Both(string man, string wom) => woman ? wom : man;
+        if ((c.FatherId.Length > 0 && c.FatherId == k.FatherId) || (c.MotherId.Length > 0 && c.MotherId == k.MotherId)) return Both("brother", "sister");
+        if (Kinship.StartSays(w, c, k) is { Length: > 0 } said) return said;
+        return Kinship.StartSays(w, k, c) switch
+        {
+            { } b when b.EndsWith("brother", StringComparison.Ordinal) || b.EndsWith("sister", StringComparison.Ordinal) => Both("brother", "sister"),
+            "cousin" => "cousin", "uncle" or "aunt" => Both("nephew", "niece"), _ => "",
+        };
     }
 
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];

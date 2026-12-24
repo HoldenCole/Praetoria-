@@ -3,7 +3,8 @@ const { chromium } = require('playwright'); const http = require('http'), fs = r
 const [port, url, dir] = process.argv.slice(2); fs.mkdirSync(dir, { recursive: true });
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] });
-  const page = await b.newPage({ viewport: { width: 1440, height: 810 } }); page.setDefaultTimeout(20000); await page.goto(url, { waitUntil: 'networkidle', timeout: 120000 });
+  const page = await b.newPage({ viewport: { width: 1440, height: 810 } }); page.setDefaultTimeout(20000); await page.addInitScript(() => { try { localStorage.setItem('praetoria.prologue', 'on'); } catch { } });   // a buyer sees the opening scenes, which the game keeps from scripts
+  await page.goto(url, { waitUntil: 'networkidle', timeout: 120000 });
   const wait = ms => page.waitForTimeout(ms), shot = async n => { const f = `${dir}/${n}.png`; await page.screenshot({ path: f, timeout: 60000 }); return f; };
   const text = () => page.evaluate(() => document.body.innerText.replace(/\n{2,}/g, '\n').slice(0, 9000));
   // click the topmost visible thing whose words hold the label

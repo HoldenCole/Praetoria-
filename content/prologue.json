@@ -18,7 +18,7 @@
         },
         {
           "title": "It Balances",
-          "scene": "own",
+          "scene": "cold-hall",
           "who": "voss_mira",
           "text": "The hall at Greywater is cold, because heat costs money. {who.name} puts the ledger in front of you and squares it to the edge of the table. “It balances,” she says. “It is easy to balance nothing.”\nThere is one good lamp, and Senna has lit it. Beyond the window the berths where the fleet used to lie are empty, and somebody has hung out washing in them. They are both looking at you. You are the head of House Voss, and it seems that you are going to have to say something.",
           "choices": [
@@ -91,7 +91,7 @@
       "scenes": [
         {
           "title": "The Lion on the Arm",
-          "scene": "own",
+          "scene": "first-chair",
           "text": "You are eight years old, and your feet do not reach the floor. Your father has put you in his chair, before the whole household, and has said that it is to be yours. There is a lion on the arm of it, with a rough stone tongue. You put your thumb there.\nYour brother Bastien is four. He is standing with his nurse, in his best collar, and he is looking at the chair with great attention, like someone counting. “When is it my turn?” he says. Everybody laughs."
         },
         {
@@ -183,7 +183,7 @@
         },
         {
           "title": "The Boy at the Door",
-          "scene": "market",
+          "scene": "night-door",
           "who": "serval_oren",
           "age": 13,
           "text": "You are fifteen, and you cannot sleep, because the market under your windows never does. When you open the door there is a boy sitting on the floor outside it with his back against the wall. It is Oren, who came to the house with nothing and has been given a bed in the kitchens.\n“I thought that somebody should,” he says. He is thirteen. He has a bread knife. You ask him how long he has been doing this. He has to think about it. “Since the funeral,” he says."
@@ -439,7 +439,7 @@
         },
         {
           "title": "What the House Had",
-          "scene": "own",
+          "scene": "coin-piles",
           "text": "House Vega is one world and one old steward, and you are all of the family that is left. You are sixteen. He has laid out on the table what the house had to spend, in piles, and pushed the largest across to you.\n“That's the Academy,” he says. “Four terms, and your boots. The great houses send their heirs there to be trained. People like us send ours to be seen.” He begins to put the smaller piles back in the box. There are not many. “I'll have the keys for you, the day you pass out,” he says. “Do try to be seen. No. I beg your pardon. Do try to be good.”"
         },
         {
@@ -598,7 +598,7 @@
         },
         {
           "title": "The Order of Its Mornings",
-          "scene": "own",
+          "scene": "petition",
           "who": "elara_thorne",
           "text": "The usher calls the next case, and it is not yours. You know the order of these mornings by heart: the petitions, and then the taxes, and then the people who have come a long way. {who.name} has come up from Lesser Marrow with the accounts, and is waiting for you by the pillar.\nShe has ink on her cuff. She married you two years ago, for no reason that anyone at court could discover. “I've been watching them,” she says. “They all look at the throne. Nobody ever looks at the door.” She takes your arm. “What do you want out of this place? I have never asked you.”",
           "choices": [

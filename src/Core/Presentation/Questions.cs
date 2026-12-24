@@ -53,9 +53,11 @@ public static class Questions
 {
     public const string Seat = "seat", Suitor = "suitor", Leave = "leave", Suit = "suit", Charge = "charge", Door = "door", Request = "request", Triumph = "triumph", Peace = "peace", Venture = "venture",
         Bench = "bench", Office = "office", Recall = "recall", Powerful = "powerful", CivilWar = "civil_war", PeaceSay = "peace_say", Battle = "battle",
-        Pact = "pact", Scheme = "scheme", Slight = "slight", Advice = "throne_advice", Evening = "evening";
+        Pact = "pact", Scheme = "scheme", Slight = "slight", Advice = "throne_advice", Evening = "evening", Favour = "favour", Naming = "naming";
+    /// <summary>What an answer's id begins with when it is a child's name the player wrote.</summary>
+    public const string OwnName = "own:";
     /// <summary>The kinds, in the order the year's list shows them: what is war first.</summary>
-    public static readonly string[] Kinds = { Battle, CivilWar, Recall, Pact, Powerful, Seat, Suit, Charge, Scheme, Slight, Bench, Office, Suitor, Evening, Leave, Request, Door, Triumph, Advice, PeaceSay, Peace, Venture };
+    public static readonly string[] Kinds = { Battle, CivilWar, Recall, Pact, Powerful, Seat, Suit, Charge, Scheme, Slight, Favour, Bench, Office, Naming, Suitor, Evening, Leave, Request, Door, Triumph, Advice, PeaceSay, Peace, Venture };
     /// <summary>The answer that lets a thing lie with no command (an offer let pass).</summary>
     public const string LetItLie = "let_it_lie";
     private static readonly IRng NoRng = new SplitMix64Rng(0);
@@ -76,8 +78,10 @@ public static class Questions
         Docket(w, content, ctx, me, house, list);
         SchemesFound(w, ctx, me, house, list);   // another house's agents found out against yours (round 2, E-04)
         Slights(w, ctx, me, house, list);   // a slight from another house, to be answered (docs/ALIVE_PLAN.md, item 1)
+        FavoursCalled(w, tc, ctx, me, house, list);   // a favour you owe, called in for coin
         Benches(w, content, ctx, me, list);
         Suitors(w, ctx, me, house, list);
+        ANaming(w, content, ctx, me, house, list);   // a child of yours, and no name yet that you chose (NamingSystem)
         AnEvening(w, ctx, me, list);   // time spent with the one you court or married, as a scene (Evenings; docs/MARRIAGE.md)
         Leaves(w, ctx, me, house, list);
         Requests(w, tc, content, ctx, me, house, list);
@@ -258,6 +262,43 @@ public static class Questions
     public static string FoundSays(World w, int turn) => turn < w.Turn ? $"at the end of year {turn}" : $"in year {turn}";
 
     // ---------------- a scheme of another house found out against yours (docs/LIFE.md, "Schemes"; round 2, E-04) ----------------
+    // ---------------- a favour you owe, called in for coin (docs/WEALTH.md) ----------------
+    /// <summary>A house you owe asks for it back in coin. It stood only as a line on the house's page, and the year's end took the silence for a
+    /// refusal ("asked 1,500 credits for the favour you owed it, and had no answer. I never saw a question": the price trend, 2026-12-24).</summary>
+    private static void FavoursCalled(World w, TurnController tc, CommandContext ctx, Character me, House house, List<Question> list)
+    {
+        foreach (var theirs in WealthSystem.IOwe(w, house.Id).Where(h => DealingsSystem.Called(w, house.Id, h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal).Take(2))
+        {
+            if (Economy.HeadOf(w, theirs) is not { Alive: true } head) continue;
+            int sum = WealthSystem.CoinCall(w, house.Id, theirs.Id), op = Opinion.Of(w, head.Id, me.Id); string f = First(head), he = He(head), coin = Money.Credits(sum);
+            uint h = FaceCast.Hash(theirs.Id + ":calls:" + w.Turn);
+            string Pick(params string[] lines) => lines[h % (uint)lines.Length];
+            var pay = new DealingsCommand(me.Id, DealingsCommand.Honour, theirs.Id, tc.Dealings); var no = new DealingsCommand(me.Id, DealingsCommand.Break, theirs.Id, tc.Dealings);
+            string scene = op >= 25 ? Pick($"{head.Name} comes in person, which is how you know it is bad. {Cap(he)} talks about the harvest for a quarter of an hour, and turns {His(head)} glove over and over on {His(head)} knee.",
+                    $"{head.Name} asks for ten minutes and takes an hour over the first nine. The tea goes cold. {Cap(he)} has never been good at this, and you have never seen {Him(head)} have to be.")
+                : op >= -10 ? Pick($"{head.Name} sends a man of business with a flat grey case, and then, when the man has bowed and opened it, walks in behind him after all.",
+                    $"The note is one line long and asks for a meeting. {head.Name} arrives on the hour with the old agreement folded in {His(head)} sleeve, the crease worn almost through.")
+                : Pick($"{head.Name} does not sit down. {Cap(he)} puts a copy of the old agreement on your table, turns it round so that you can read it, and squares the edges with one finger.",
+                    $"{head.Name} has chosen the hour when your hall is full, and {His(head)} voice carries. The petitioners along the wall find something to look at in their hats.");
+            string speech = op >= 25 ? Pick($"“I said I would never ask,” {he} says. “I have been saying it to the mirror all week.”", "“You would do me a kindness to say yes quickly,” " + he + " says. “I have practised for no.”")
+                : op >= -10 ? Pick($"“We helped when you needed it,” {he} says. “I need it now. I would rather not dress it up.”", $"“My yards want paying by the end of the season,” {he} says, “and you are the only one who owes me anything I can spend.”")
+                : Pick($"“You took it quickly enough,” {he} says. “Let us see how quickly it comes back.”", $"“I have told my people you will find a reason,” {he} says. “Do surprise them.”");
+            list.Add(new Question
+            {
+                Key = Favour + ":" + theirs.Id, Kind = Favour, Title = "A Favour Called In", Scene = "market", Due = w.Turn,
+                Body = $"{scene} {theirs.Name} is short of money, and your house owes it a favour from year {w.Counter(WealthSystem.FavourKey(house.Id, theirs.Id))}. {Cap(he)} asks {coin}{WealthSystem.CoinCallWhy(w, house.Id, theirs.Id, owerIsYou: true)}. {speech}",
+                Facts = $"{head.Name} thinks {Counted.Figure(op)} of you. Your treasury holds {Money.Held(house.Treasury)}.",
+                Lapse = $"Left unanswered by the end of the year, it is taken as refused, and {f} thinks {WealthSystem.FavourBroken} the worse of you.",
+                Cast = Roles(("creditor", head.Id)), Go = "person:" + head.Id, GoSays = "See " + head.Name,
+                Answers = new[]
+                {
+                    new QuestionAnswer("pay", Voiced("“You were there when it mattered.”", $"Pay {coin}, and the account is even."), pay, pay.Refusal(ctx), new[] { Credits(house, -sum), Regard(w, head, me, WealthSystem.FavourKept) }, $"The account between the houses is even. {f} remembers that you did not make {Him(head)} ask twice."),
+                    new QuestionAnswer("refuse", Voiced("“I cannot spare it.”", $"Tell {f} no, and let the favour be broken."), no, no.Refusal(ctx), new[] { Regard(w, head, me, -WealthSystem.FavourBroken) }, $"The favour is broken, and it is on the record between the houses. You keep the money, and {f} tells people why."),
+                },
+            });
+        }
+    }
+
     private static void SchemesFound(World w, CommandContext ctx, Character me, House house, List<Question> list)
     {
         foreach (var f in SchemeSystem.Waiting(w).Take(2))
@@ -327,6 +368,37 @@ public static class Questions
 
     /// <summary>An evening with the one the head courts, or is married to (Evenings): what they say, and three things to say back. What each is
     /// worth to them is not told beforehand; what they are like is.</summary>
+    // ---------------- a child to be named (docs/LIFE.md, "A name for them") ----------------
+    private static void ANaming(World w, ContentDatabase content, CommandContext ctx, Character me, House house, List<Question> list)
+    {
+        if (NamingSystem.Waiting(w) is not { } child) return;
+        var other = NamingSystem.Other(w, child); bool there = other is { Alive: true }, girl = child.Sex == "female"; string f = there ? First(other!) : "", he = there ? He(other!) : "", given = NamingSystem.Given(child), them = girl ? "her" : "him", she = girl ? "she" : "he";
+        uint h = FaceCast.Hash(child.Id + ":asks"); int warm = other != null && w.MarriageOf(me.Id) is { } m && m.Has(other.Id) ? m.Warmth : 40, before = w.Characters.Values.Count(c => c.Id != child.Id && (c.MotherId == me.Id || c.FatherId == me.Id));
+        string scene = !there ? $"The nurse brings the child to your study because there is nobody else to bring {them} to. {Cap(she)} weighs less than the dispatches. {(girl ? "Her" : "His")} hand closes on your finger and does not appear to have any plan to let go."
+            : warm < 25 ? $"{f} has the cradle on {His(other!)} side of the room. {Cap(he)} has been civil since the birth, and careful, the way one is with a guest who may be staying. But {he} moves the chair so that you can sit, and that is new."
+            : before > 0 ? (h % 2 == 0 ? $"It is three in the morning, and {f} is walking the floor with the child on {His(other!)} shoulder, in your coat. “This one shouts,” {he} says. “I like it. The house has been too polite.”" : $"The nursery is warm and smells of milk and ironing. {f} has not slept, and does not seem to have noticed. “I had forgotten how small they come,” {he} says.")
+            : h % 2 == 0 ? $"{f} is sitting up with every lamp in the room lit, because {he} wants to see. The child is asleep. “Look at the ears,” {he} says. “Whose are those? Nobody in my family would own to them.”" : $"The room has been full of people for two days, and now there is nobody in it but the three of you. {f} holds the child out to you as if handing over something that might go off. “Go on,” {he} says. “You will not break {them}.”";
+        var offers = NamingSystem.Offers(w, content.Names, child); var answers = new List<QuestionAnswer>(); var says = new List<string>();
+        foreach (var o in offers)
+        {
+            var cmd = new NameChildCommand(me.Id, child.Id, o.Given, o.Id); if (o.Says.Length > 0) says.Add(string.Format(CultureInfo.InvariantCulture, o.Says, f));
+            answers.Add(o.Id switch
+            {
+                "theirs" => new QuestionAnswer("theirs", $"“{o.Given}. {f} is right, it holds.” Give {them} the name {f} wants.", cmd, cmd.Refusal(ctx), new[] { Regard(w, other!, me, NamingSystem.Pleased) }, $"{o.Given} {Surname(child)}, and {f} will remember that you did not argue."),
+                "ours" => new QuestionAnswer("ours", $"“{o.Given}. The house has a place kept for one.” Take the name from the house.", cmd, cmd.Refusal(ctx), new[] { Legitimacy(house, NamingSystem.BookLegitimacy) }, $"{o.Given} {Surname(child)}. The old families notice an old name."),
+                _ => new QuestionAnswer("keep", $"“{o.Given}. {Cap(she)} answers to it already.” Let the nurse's name stand.", cmd, cmd.Refusal(ctx), Array.Empty<StakeItem>(), $"{o.Given} {Surname(child)}, as the nurse has it."),
+            });
+        }
+        list.Add(new Question
+        {
+            Key = Naming + ":" + child.Id, Kind = Naming, Title = girl ? "A Name for Her" : "A Name for Him", Scene = "birth-3", Due = w.Turn,
+            Body = $"{scene} The nurse has been calling {them} {given}, because one has to call {them} something. {string.Join(" ", says)} The registrar's form is on the table, with the one line empty.",
+            Facts = $"{(girl ? "A daughter" : "A son")} of yours{(other != null ? $" and {Counted.Whose(other.Name)}" : "")}. You can write a name of your own on the line as well.",
+            Lapse = $"Left unanswered, {she} stays {given}.", Cast = there ? Roles(("spouse", other!.Id), ("child", child.Id)) : Roles(("child", child.Id)), Go = "dynasty", GoSays = "See the family, in Dynasty", Answers = answers,
+        });
+    }
+    private static string Surname(Character c) => c.Name.Contains(' ') ? c.Name[(c.Name.IndexOf(' ') + 1)..] : "";
+
     private static void AnEvening(World w, CommandContext ctx, Character me, List<Question> list)
     {
         if (Evenings.Waiting(w) is not { } e) return;
@@ -594,7 +666,7 @@ public static class Questions
     private static void Docket(World w, ContentDatabase content, CommandContext ctx, Character me, House house, List<Question> list)
     {
         var offices = content.Offices; if (!LadderSystem.Active(w, offices)) return;
-        var pleaders = w.LivingCharacters().Where(x => x.HouseId == house.Id && x.Age >= DynastySystem.AgeOfMajority).OrderByDescending(LadderSystem.Craft).ThenBy(x => x.Id, StringComparer.Ordinal).Take(2).ToList();
+        var pleaders = w.LivingCharacters().Where(x => x.HouseId == house.Id && x.Age >= DynastySystem.AgeOfMajority).OrderByDescending(LadderSystem.Craft).ThenByDescending(x => house.Duties.Any(d => d.HolderId == x.Id && d.Role == HouseholdSystem.Advocate)).ThenBy(x => x.Id, StringComparer.Ordinal).Take(2).ToList();
         foreach (var e in Presentation.Docket.Of(w, offices, house.Id))
         {
             if (e.Kind == Presentation.Docket.Against && e.Pleader.Length == 0 && w.OfficeWork.FirstOrDefault(x => x.Id == e.Id) is { } b)
@@ -604,7 +676,7 @@ public static class Questions
                 foreach (var a in pleaders)
                 {
                     var plead = new SuitCommand(me.Id, SuitCommand.Plead, b.Id, a.Id); string? no = plead.Refusal(ctx);
-                    answers.Add(new QuestionAnswer("plead:" + a.Id, a.Id == me.Id ? "“I will answer it myself, before the praetor.” Plead it yourself." : Voiced($"“{First(a)} knows the law. Let {Him(a)} speak for the house.”", "Send " + a.Name + " to plead."), plead, no, new[] { PoolCost(w, me, Pool.Influence, LadderSystem.PleadInfluence) },
+                    answers.Add(new QuestionAnswer("plead:" + a.Id, a.Id == me.Id ? "“I will answer it myself, before the praetor.” Plead it yourself." : Voiced(LadderSystem.Craft(a) >= 3 ? $"“{First(a)} knows the law. Let {Him(a)} speak for the house.”" : $"“{First(a)} is no advocate, but nobody shouts {Him(a)} down. Send {Him(a)}.”", "Send " + a.Name + " to plead."), plead, no, new[] { PoolCost(w, me, Pool.Influence, LadderSystem.PleadInfluence) },
                         (a.Id == me.Id ? "Your " : a.Name + "'s ") + LadderSystem.PleadSays(w, b, a) + "."));
                 }
                 var settle = new SuitCommand(me.Id, SuitCommand.Settle, b.Id); string? noTerms = settle.Refusal(ctx);
@@ -1035,7 +1107,7 @@ public static class Questions
                         $"“Put it in my hands,” {First(c)} says, “and let the books say whether you were right to.”",
                         $"“It might not work,” {First(c)} says. “I would sooner you heard that from me, and now.”",
                         $"“I have found the place, the people, and the haulers,” {First(c)} says. “There is only one thing that I have not got.”",
-                        $"“You could give it me, or you could leave it to me,” {First(c)} says. “I should so much rather have it while you are here to see.”",
+                        $"“I could save up for it,” {First(c)} says. “I worked it out. I should be a hundred and nine.”",
                         $"“I do not want an allowance,” {First(c)} says. “I want to be able to stop having one.”",
                         $"“Somebody is going to do this,” {First(c)} says, “and in ten years you will be buying it from them.”")
                     : Told(w, "stake-again", c.Id,

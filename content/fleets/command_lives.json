@@ -1,0 +1,89 @@
+{
+  // Those who lead fleets, as the crews know them (docs/MILITARY.md, "The lives of commanders").
+  //
+  // by_name.<deed>: what the crews come to call somebody who has led a line in battle, once in a life, the first time one of the deeds is done.
+  //   Said in quotation marks after "whom the crews call". {place} is where they won twice.
+  // word.<case>: what the other commander sends across before the first shot, in their own voice, to whoever leads your line. {place} is where the
+  //   two of them last met: only in the cases beat_you and lost_to_you. One line a battle, by its place and year.
+  "commanders": {
+    "by_name.against_odds": [ "Short-Handed", "Half-a-Line", "Not-Enough", "Thin-on-the-Ground", "Make-Do" ],
+    "by_name.came_back": [ "Once-More", "Come-Again", "The-Second-Time", "Still-Here" ],
+    "by_name.all_home": [ "Count-Them-Twice", "All-Home", "Nobody-Missing", "The-Careful-One" ],
+    "by_name.dear": [ "Dear-Bought", "The-Long-List", "Empty-Bunks", "Letters-Home" ],
+    "by_name.beaten": [ "Home-Early", "The-Wrong-Way", "Last-Boat", "Next-Time" ],
+    "by_name.unbeaten": [ "Hold-Fast", "Stays-Put", "Not-an-Inch", "The-Doorstop" ],
+    "by_name.same_ground": [ "Old {place}", "The {place} Fixture" ],
+    "word.first": [
+      "We have not met. I would have preferred dinner.",
+      "You will see that we have kept good order. I should like that noted, whatever comes next.",
+      "I have your name on a card here. My officers wanted to know how to say it.",
+      "One of your ships is showing a light on the wrong side. Somebody should see to it before we begin.",
+      "My cook wishes you to know that there will be soup for your boats, afterwards. He always does this.",
+      "I was told a good deal about you. I expect you were told a good deal about me. Shall we find out?"
+    ],
+    "word.bold": [
+      "I am not going to talk for long. I never do.",
+      "Come in closer. I can't see your faces from there.",
+      "My captains have a bet on how long you stay. I would like to win it.",
+      "I have been sitting at anchor for months. You have no idea how pleased I am to see you.",
+      "You may start. I would only feel bad about it afterwards."
+    ],
+    "word.careful": [
+      "I have counted you twice. I expect that you have done the same, and that one of us is wrong.",
+      "If you go now, nobody will be chased. I have put that in writing.",
+      "I have read everything that is written about you. There was less than I had hoped.",
+      "I would sooner have sent a letter. I did draft one.",
+      "I do not like this ground, and I do not think that you do either. Here we both are."
+    ],
+    "word.fewer": [
+      "Yes, I can count. We are staying.",
+      "There are more of you than I was told. I shall have a word with somebody about that.",
+      "You will win this, I think. I mean you to remember what it cost.",
+      "I asked whether anyone here would like to strike. Nobody put a hand up.",
+      "It will not look like much in the books. Be so good as to spell our names right."
+    ],
+    "word.more": [
+      "You have seen how many we are. Nobody would think the less of you.",
+      "I take no pleasure in sums like these. The road behind you is open.",
+      "Go home. Somebody there would be glad of it.",
+      "I'll wait while you count.",
+      "They said that you were brave. I had hoped they meant sensible."
+    ],
+    "word.lost_to_you": [
+      "You will remember me from {place}. I have thought about it a good deal.",
+      "At {place} I was in too much of a hurry. I have all day.",
+      "They asked whether I wanted another command, after {place}. I said it depended who was coming.",
+      "I still have the list of names from {place}. I read it again this morning."
+    ],
+    "word.beat_you": [
+      "I know those ships. Some of them are newer than when we met at {place}.",
+      "I did wonder whether they would send you again. I am glad that you came through {place}.",
+      "You were slow to turn at {place}. I say it as a friend, or near enough.",
+      "We have done this before, at {place}. I have not thought of anything new. I did not need to."
+    ],
+    "word.feud": [
+      "I have nothing to say to your house. My gunners have.",
+      "You know what is owed. I have come for it.",
+      "There is an empty chair at our table. You know who used to sit in it.",
+      "I promised people at home that I would not speak to you. So that is all."
+    ],
+    "word.kin": [
+      "This will make the next family dinner a very quiet one.",
+      "Your people and mine danced at the same wedding. I have been trying not to think of it.",
+      "If I am asked, I shall say that you fought well. I would be glad of the same.",
+      "There is a family that belongs to both of us. Let us keep our guns off the boats."
+    ],
+    "word.hired": [
+      "There is nothing against you in this. We are paid to the end of the year.",
+      "If your purse is longer than theirs, you have left it late.",
+      "We shall do what we took money for, and not a great deal more. I thought that you might like to know.",
+      "I have fought for people like you before. The pay was about the same."
+    ],
+    "word.raiders": [
+      "Leave the cargo and keep the ships. That is the whole of the offer.",
+      "You will be the ones they have sent to make an example of us. We have met a few.",
+      "You have a house to go home to. We have this.",
+      "Nobody on this side has a pension. Think about that."
+    ]
+  }
+}

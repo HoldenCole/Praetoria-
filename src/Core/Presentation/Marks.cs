@@ -234,18 +234,18 @@ public static class Marks
     private static readonly HashSet<string> Bookkeeping = new(StringComparer.Ordinal)
     {
         Systems.FleetSystem.AdmiralFlag, "foreign", "nation_ruler", "nation_commander", "came_of_age", "heard_at_the_will", "heard_left_behind", "standing_heard",
-        "spouse_ambition_heard", "ships_counted", "mourned", "canvassed_every_door", "canvassed_with_coin", "had_a_grandchild", "named_a_child", "against_you_at_the_capital", "holds_out_against_you",
+        "spouse_ambition_heard", "ships_counted", "mourned", "canvassed_every_door", "canvassed_with_coin", "had_a_grandchild", "named_a_child", "against_you_at_the_capital", "holds_out_against_you", Systems.SchemeEnds.TargetChar, Systems.SchemeEnds.DoerChar,
         Systems.RegardDeeds.PlainWedding,   // what kind of wedding it was, for the slights of the capital
         Systems.DynastySystem.MarriedInChar, Systems.DynastySystem.SwornInChar,   // where one stands in the line, said by the line and the tree
     };
-    private static readonly string[] BookkeepingPrefixes = { "background:", "office:", "command:", "feud_asks_", "valour:", "long_reply_of:", "court:" };   // court: the Imperial court's marks on the people of its reports (ImperialCourt)   // whose long reply an heir took up (round 2, E-10) is said in the reply itself
+    private static readonly string[] BookkeepingPrefixes = { "background:", "office:", "command:", "feud_asks_", "valour:", "long_reply_of:", "court:", Systems.CampaignSystem.CastPrefix };   // cast_: who somebody is in a written story ("Of note: Cast bess", the price trend of 2026-12-24)   // court: the Imperial court's marks on the people of its reports (ImperialCourt)   // whose long reply an heir took up (round 2, E-10) is said in the reply itself
 
     /// <summary>Whether a mark is shown on a page at all.</summary>
     public static bool Shown(string flag) => !Bookkeeping.Contains(flag) && !BookkeepingPrefixes.Any(p => flag.StartsWith(p, StringComparison.Ordinal));
     /// <summary>The marks a page shows, in order.</summary>
     public static List<string> Of(IEnumerable<string> flags) => flags.Where(Shown).OrderBy(f => f, StringComparer.Ordinal).ToList();
     /// <summary>Whether a mark has a sentence of its own.</summary>
-    public static bool HasSentence(string flag) => Known.ContainsKey(flag) || flag.StartsWith("honor:", StringComparison.Ordinal) || flag.StartsWith(Systems.AmbitionSystem.HeldPrefix, StringComparison.Ordinal);
+    public static bool HasSentence(string flag) => Known.ContainsKey(flag) || flag.StartsWith("honor:", StringComparison.Ordinal) || flag.StartsWith(Systems.AmbitionSystem.HeldPrefix, StringComparison.Ordinal) || flag.StartsWith(CommandLives.Prefix, StringComparison.Ordinal);
 
     public static string Label(string flag) => Label(flag, null);
     /// <summary>The mark in a few words, said of this person ("blood on his hands"), or of the player (<paramref name="you"/>: "blood on
@@ -255,6 +255,7 @@ public static class Marks
     {
         string words = flag.StartsWith("honor:", StringComparison.Ordinal) ? "honour: " + Words(flag["honor:".Length..])
             : flag.StartsWith(Systems.AmbitionSystem.HeldPrefix, StringComparison.Ordinal) ? "has held " + HeldOffice(flag[Systems.AmbitionSystem.HeldPrefix.Length..])
+            : flag.StartsWith(CommandLives.Prefix, StringComparison.Ordinal) ? "“" + flag[CommandLives.Prefix.Length..] + "”"
             : flag == "wed" && c != null && w != null && Systems.DynastySystem.Spouse(w, c) is { } spouse ? "wed to " + spouse.Name
             : Phrases.TryGetValue(flag, out var phrase) ? phrase : Words(flag);
         return c == null && !you ? words : Regex.Replace(words, @"\b(themselves|theirs|their|they|them)\b", m => Say(m.Value, c, you));
@@ -283,6 +284,7 @@ public static class Marks
     /// <summary>What the mark means, said of this person ("Has what he wanted from life."), or of the player (<paramref name="you"/>);
     /// "they" when there is nobody in particular.</summary>
     public static string Tip(string flag, Character? c, bool you = false) => Fill(Known.TryGetValue(flag, out var s) ? s
+        : flag.StartsWith(CommandLives.Prefix, StringComparison.Ordinal) ? "What the crews call {him}, for how {he} {have|has} led them in battle."
         : flag.StartsWith("honor:", StringComparison.Ordinal) ? $"Invested with an honour for what {{he}} {{have|has}} done: the {Words(flag["honor:".Length..])}."
         : flag.StartsWith(Systems.AmbitionSystem.HeldPrefix, StringComparison.Ordinal) ? $"Has held {HeldOffice(flag[Systems.AmbitionSystem.HeldPrefix.Length..])}. It counts toward an ambition that asks for it, though the office is gone."
         : "A mark that something done or suffered has left. Later reports read it: it can open a choice, close one, or bring what was owed.", c, you);

@@ -21,6 +21,10 @@ public static class SceneArt
         // rooms that look out on space (the persona loop, round 2, N-15): a hall on a ringed world, the Senate under a dome of stars, an
         // office over a dock, a treaty room over a planet's limb, a gallery on a moon
         "hall-ring", "senate-dome", "dock-office", "treaty-room", "gallery-moon",
+        // the openings' own (content/prologue.json): a chair too large, an audience, a boy's coins, a hall with everything sold, a guard at a door
+        "first-chair", "petition", "coin-piles", "cold-hall", "night-door",
+        // where an evening for two is spent (Evenings): nobody is drawn in them, since anyone may be there
+        "garden-fountain", "moth-room", "rain-window", "two-chairs", "city-roof", "theatre-box",
     };
 
     /// <summary>The painting a report opens on when nothing in it chooses one: the hall with a great window on a ringed world.</summary>
@@ -102,6 +106,7 @@ public static class SceneArt
         YearMoments.Fallen => "funeral-2",   // a death that changes your world (round 2, B-01)
         YearMoments.BenchLed => "senate-dome",   // the lead of a bench won (round 2, B-17)
         YearMoments.Ambition => "ambition",
+        YearMoments.Promoted => "honours-2",
         YearMoments.Reign => "audience",
         _ => "dispatch",
     };
@@ -127,6 +132,7 @@ public static class SceneArt
         YearMoments.Enemy => new[] { "funeral-3", "gallery-moon", "funeral-2" },
         YearMoments.Fallen => new[] { "funeral-2", "gallery-moon", "funeral-3" },
         YearMoments.BenchLed => new[] { "senate-dome", "election-2", "hall-ring" },
+        YearMoments.Promoted => new[] { "honours-2", "honours", "gallery-moon" },
         YearMoments.Ambition => new[] { "ambition", "gallery-moon", "honours-2" },
         _ => new[] { ForMoment(kind) },
     };

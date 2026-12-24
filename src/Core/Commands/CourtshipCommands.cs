@@ -34,7 +34,7 @@ public sealed class SeekMatchCommand : ICommand
     }
 }
 
-/// <summary>The year's one act for a courtship: time together (1 influence), a gift (credits), the case put to the family
+/// <summary>The year's one act for a courtship: time together (free: an evening is nobody's business but yours), a gift (credits), the case put to the family
 /// (2 influence), or word put about against a rival (1 agent).</summary>
 public sealed class WooCommand : ICommand
 {
@@ -55,7 +55,6 @@ public sealed class WooCommand : ICommand
     }
     public static IReadOnlyDictionary<string, int> Cost(string act) => act switch
     {
-        CourtshipSystem.ActTime => new Dictionary<string, int> { [Pool.Influence] = 1 },
         CourtshipSystem.ActFamily => new Dictionary<string, int> { [Pool.Influence] = 2 },
         CourtshipSystem.ActRival => new Dictionary<string, int> { [Pool.Agents] = 1 },
         _ => new Dictionary<string, int>()
@@ -128,12 +127,11 @@ public sealed class SettleSuitCommand : ICommand
     }
 }
 
-/// <summary>Give your own marriage a season's attention (1 influence, once a year), or end it. The marriages of the rest of the
+/// <summary>Give your own marriage a season's attention (free, once a year), or end it. The marriages of the rest of the
 /// house are theirs.</summary>
 public sealed class MarriageCommand : ICommand
 {
     public const string Tend = "tend", Divorce = "divorce";
-    private static readonly Dictionary<string, int> TendCost = new() { [Pool.Influence] = 1 };
     private readonly string _whoId, _what;
     public MarriageCommand(string actorId, string whoId, string what) { ActorId = actorId; _whoId = whoId; _what = what; }
     public string ActorId { get; }
@@ -145,15 +143,28 @@ public sealed class MarriageCommand : ICommand
         if (who.Id != head.Id && DynastySystem.Spouse(w, head)?.Id == who.Id) who = head;   /* the head's own marriage, named by the spouse who now lives in the house */
         if (who.Id != head.Id) return "their marriage is their own";
         if (_what == Divorce) return CourtshipSystem.DivorceRefusal(w, head, who);
-        return CourtshipSystem.TendRefusal(w, who) ?? (ctx.PoolsOf(ActorId).Short(TendCost));
+        return CourtshipSystem.TendRefusal(w, who);
     }
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
     public void Execute(CommandContext ctx)
     {
         var w = ctx.World; var who = w.Char(_whoId)!; if (w.Char(ActorId) is { } head && who.Id != head.Id && DynastySystem.Spouse(w, head)?.Id == who.Id) who = head;
         if (_what == Divorce) CourtshipSystem.Divorce(w, who);
-        else { ctx.PoolsOf(ActorId).Spend(TendCost); CourtshipSystem.Tend(w, who); }
+        else CourtshipSystem.Tend(w, who);
     }
+}
+
+/// <summary>The head names a child of theirs born as the last year turned (Systems.NamingSystem).</summary>
+public sealed class NameChildCommand : ICommand
+{
+    private readonly string _childId, _given, _whose;
+    public NameChildCommand(string actorId, string childId, string given, string whose) { ActorId = actorId; _childId = childId; _given = given; _whose = whose; }
+    public string ActorId { get; }
+    public string Describe() => $"name {_childId} {_given}";
+    public string Said(World w) => "the name you gave";
+    public string? Refusal(CommandContext ctx) => ActorId != ctx.World.ProtagonistId ? "it is for the parent to say" : NamingSystem.Refusal(ctx.World, _childId, _given);
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) => NamingSystem.Name(ctx.World, _childId, _given, _whose);
 }
 
 /// <summary>What the head says on an evening with the one they court or married (Presentation.Evenings): one of three replies.</summary>

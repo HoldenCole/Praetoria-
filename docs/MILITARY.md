@@ -943,6 +943,19 @@ tell you of her ("Her bell came off a river ferry, and nobody aboard will say ho
 Both are on the hover of a ship on the field, and in the Military window under her fleet. Before the first shot the window names the ship of
 yours that has fought the most. When ships are lost it says goodbye to one of them: the one with the most battles behind her.
 
+### The lives of commanders
+Built 2026-12-24 (the price trend: "ships and captains with histories and honours"). Every battle's record says who led each line, so `CommandLives`
+reads back where somebody has led, whether they held the field and whom they met there. Nothing in it moves the fight.
+- **The word across.** Before the first shot the other commander sends a line over, from `word.*` in `content/fleets/command_lives.json`. The case
+  is the first that fits: raiders; a hired captain; the two have met before (they lost to you, or beat you, and they name the place); a blood feud;
+  a marriage between the houses; they are two to your three or fewer; three to your two or more; bold or careful by nature; anyone else. Under it
+  the window says how the two stand if they have met.
+- **The by-name.** Once in a life the crews come to call a commander something, for the first of these: a field held with two hulls to every three
+  of theirs or fewer; a second win at one place; a win after two defeats; two wins that each cost half the line; three wins and no defeat; three
+  defeats and no win. It is kept as a mark (`byname:`), since only the last sixty battles are, is written in the chronicle when the player's house
+  was in the battle, and is said under the battle's result.
+- **The record.** Both are on the hover of a commander's name in the battle window, and under the admiral in the Military window.
+
 ### The capital taken
 Built 2026-12-24 (the war buyer: "In D the fall of the capital was a small news box and the General page still said the Republic was sound").
 `CapitalFall`: when a house of the Reach takes the Republic's capital by its fleet, every other house takes a side that day. The heads who think
@@ -1725,3 +1738,9 @@ saga, and the houses sat on coin they could not turn into ships for want of mate
 | Buildings standing | 99 to 103 | 84 to 100 |
 
 RNG-free. Tested in `tests/RivalNavyTests.cs`.
+
+## The right call sinks something (2026-12-24)
+
+A round won by the better card sinks at least one hull of the side caught out, where the damage on its next hull comes to three tenths of the
+hull's weight (`FleetSystem.RightCallSinks`). Until now two right calls in a fight of two hulls against three could leave the other line whole
+("guessed right twice, sank nothing"). In large battles the blow sinks more than one hull anyway and nothing changes. It holds for both sides.

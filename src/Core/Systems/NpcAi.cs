@@ -570,7 +570,7 @@ public sealed partial class NpcAi
             foreach (var fleet in world.Fleets.Values.Where(f => f.OwnerId == house.Id && f.AdmiralId == "" && f.LevyOf.Length == 0 && !TriumphSystem.Held(world, f)).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal))   // a levy keeps the officers its own house gave it (C9)
             {
                 var taken = world.Fleets.Values.Select(f => f.AdmiralId).ToHashSet();
-                var best = npcs.Where(c => c.HouseId == house.Id && !taken.Contains(c.Id) && !CaesarSystem.Barred(world, c) && !TriumphSystem.StandingHome(world, c) && !FleetSystem.Captive(c))   // nor one come home to stand for office (docs/LADDER.md), nor a prisoner of war (docs/events/war.md)
+                var best = npcs.Where(c => c.HouseId == house.Id && !taken.Contains(c.Id) && !CaesarSystem.Barred(world, c) && !TriumphSystem.StandingHome(world, c) && !FleetSystem.Captive(c) && !FleetSystem.MarriedToTheEnemy(world, c))   // nor one come home to stand for office (docs/LADDER.md), nor a prisoner of war (docs/events/war.md)
                                .OrderByDescending(c => c.Skill("tactics") * 5 + c.Skill("gunnery") * 3 + c.Skill("leadership") * 2 + (c.CareerTrack == "military" ? 5 : 0))
                                .ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
                 if (best == null) break;
@@ -582,7 +582,7 @@ public sealed partial class NpcAi
             foreach (var fleet in world.Fleets.Values.Where(f => f.OwnerId == house.Id && f.CaptainId == "" && f.LevyOf.Length == 0).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal))
             {
                 var posted = world.Fleets.Values.Select(f => f.CaptainId).Where(id => id.Length > 0).ToHashSet();
-                var officer = npcs.Where(c => c.HouseId == house.Id && !posted.Contains(c.Id) && FleetSystem.CaptainRefusal(world, fleet, c) == null)
+                var officer = npcs.Where(c => c.HouseId == house.Id && !posted.Contains(c.Id) && FleetSystem.CaptainRefusal(world, fleet, c) == null && !FleetSystem.MarriedToTheEnemy(world, c))
                                   .OrderByDescending(c => c.Skill("discipline") * 2 + c.Skill("gunnery") + c.CareerRank).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
                 if (officer == null) break;
                 fleet.CaptainId = officer.Id;

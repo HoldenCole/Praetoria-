@@ -239,6 +239,8 @@ that raised the report (`World.Facts`, `Said.Keep`), or read live from the world
 | `charge_small`, `charge_grave` (with `@role`) | what that person is charged with, small or grave ("with forging the seal on a lease of mining rights"), the same charge for the same person | live |
 | `besieged` | the house's world under siege, by name, with its comma ("Sorrow, the only world your house holds,") | live |
 | `capital_sides` | which houses sent word to yours the day the capital fell to you, and which to each other (two sentences) | kept by `CapitalFall` |
+| `scheme_loot` | what the head's agents took from another house's strongroom, "900 credits" (`SchemeEnds`) | kept |
+| `scheme_deed` | the misdeed in a secret the head's agents dug up, in the past tense, "forged a seal on a grant of land" (`SchemeEnds`) | kept |
 | `siege_world` | the world the house is besieging, by name; of several, the one nearest its end | live |
 | `steward` | the house's steward by name, and who they are to you, with its comma ("Elara Thorne, your wife and your steward,") | live |
 | `fallen_house` | the last house to pass out of the rolls of the Reach | kept by HouseSystem |

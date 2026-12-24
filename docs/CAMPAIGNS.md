@@ -29,6 +29,7 @@ report's versions.
 - One chapter a year at most, in order.
 - The cast do not die of age while the story is being told. A battle wounds them and does not kill them. They can still die by a blade; a chapter that needs someone gone is passed over.
 - The story ends if its lead is no longer the player.
+- An answer's chips say what it costs, and who will remember it, but not how: the figure is shown once the answer is given (`ChipLines.Untold`).
 - An open start is never given a chapter.
 
 Tested in `tests/CampaignTests.cs`, which plays both stories to all six endings.

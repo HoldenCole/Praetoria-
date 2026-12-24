@@ -35,10 +35,17 @@ public static partial class LadderSystem
     /// <summary>A victory won in command, written down for the player's next step (called by the fleets when a battle is won).</summary>
     public static void WonInCommand(World w, Character c) { if (c.Id == w.ProtagonistId) w.WorldCounters[WonInCommandKey(c.Id)] = w.Counter(WonInCommandKey(c.Id)) + 1; }
 
+    /// <summary>The years' ends the head has seen with a squadron under their own flag, without a break.</summary>
+    public static string SquadronYearsKey(string characterId) => "squadron_years:" + characterId;
+    /// <summary>The largest fleet under this person's own flag that counts as a squadron, or null.</summary>
+    public static Fleet? OwnSquadron(World w, Character c) =>
+        w.Fleets.Values.Where(f => f.AdmiralId == c.Id && f.Strength >= Presentation.OwnAim.SquadronAt).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
     /// <summary>The player's year in command, at the year's end: a victory raises them a step, one rung ahead of their years at most, and
     /// a year in command counts as a year's work at the rank (<see cref="ServedYears"/> of them and the years allowing, a step).</summary>
     public static void CommandYear(World w, CareerCatalog? careers)
     {
+        // the years the head has had a squadron under their own flag, whatever their career: a command is theirs after some of them (OwnAim.Command)
+        if (w.Protagonist is { Alive: true } head) { bool own = OwnSquadron(w, head) != null; if (own) w.WorldCounters[SquadronYearsKey(head.Id)] = w.Counter(SquadronYearsKey(head.Id)) + 1; else w.WorldCounters.Remove(SquadronYearsKey(head.Id)); }
         var p = w.Protagonist; if (p is not { Alive: true } || p.CareerTrack != "military" || p.Flags.Contains(LifeSystem.RetiredChar)) return;
         int top = careers?.ById(p.CareerTrack)?.MaxRank ?? int.MaxValue; if (p.CareerRank >= top) return;
         string Rank(int r) => careers?.RankName(p.CareerTrack, r, w.Era) ?? $"rank {r}";

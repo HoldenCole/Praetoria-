@@ -1286,7 +1286,7 @@ public static class CourtshipSystem
             {
                 int chance = (int)((k.Ambition == "win_a_great_love" ? 45 : 22) * w.FamilyAutonomy);
                 if (Hash(k.Id + ":heart:" + w.Turn) % 100 >= chance) continue;
-                var pick = Free(w, k)
+                var pick = Free(w, k).Where(t => !w.Courtships.Any(c => c.SuitorId == p.Id && c.TargetId == t.Id))   // not whoever the head is courting: that would be a story, and nobody would tell it (the price trend, 2026-12-24)
                     .Select(t => (t, liking: StartFavour(w, t, k), liked: StartFavour(w, k, t))).Where(x => x.liking >= 40 && x.liked >= 30)
                     .OrderByDescending(x => x.liking + x.liked).ThenBy(x => x.t.Id, StringComparer.Ordinal).Select(x => x.t).FirstOrDefault();
                 if (pick != null) Begin(w, k, pick, own: true);

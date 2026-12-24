@@ -106,7 +106,7 @@ public static class TableSystem
         {
             string home = HomeId(w, head, c);
             if (w.Wars.FirstOrDefault(x => x.Between(ours.Id, home) && x.Ended == 0) is not { } war) continue;
-            string mark = $"table_war:{home}:{war.Since}";
+            string mark = WarSpokenOf(home, war.Since);
             if (c.Flags.Contains(mark)) continue;
             string about = AboutOf(w, home, c);
             if (about.Length > 0) list.Add(new Scene(WarOnTheirs, c.Id, about, "", mark));
@@ -277,6 +277,18 @@ public static class TableSystem
         return list;
     }
 
+    /// <summary>The mark of one who has spoken with the head of a war on their own family, or was there when it was made.</summary>
+    public static string WarSpokenOf(string home, int since) => $"table_war:{home}:{since}";
+
+    /// <summary>A match held against the head: by name, where the head married the one they had courted ("coy: never names Isaura").</summary>
+    private static string MatchSays(World w, string fromId, string toId)
+    {
+        if (w.Char(fromId) is { } from && w.Char(toId) is { } head && DynastySystem.Spouse(w, head) is { } s && s.Id != fromId
+            && w.History.Any(h => h.Text.Contains(from.Name, StringComparison.Ordinal) && h.Text.Contains(s.Name, StringComparison.Ordinal) && h.Text.Contains("court", StringComparison.Ordinal)))
+            return $"{s.Name.Split(' ')[0]}, and which of you {Pronoun.He(s)} married";
+        return "a match, and how it was made";
+    }
+
     /// <summary>What one of the household holds to the head's credit from before the story began, said for what they are to the head.</summary>
     private static string Before(World w, string fromId, string toId)
     {
@@ -289,6 +301,8 @@ public static class TableSystem
         // one sworn to the house: the oath, and the service that came before it (the Risen Officer playthrough of 2026-12-17: Dorn, who came
         // up from the decks with Kessa, stood by her for "the years before you were head")
         if (from.Flags.Contains(DynastySystem.SwornInChar)) return $"the oath {Pronoun.He(from)} swore to your name after years of service at your side";
+        // the head of the Borrowed Name is of nobody's blood there, and some of them know it (the price trend of 2026-12-24)
+        if (head.Flags.Contains(CampaignSystem.LeadFlag) && w.Protagonist?.Id == "corvane_ilan" && from.HouseId == head.HouseId) return "the years since you came in out of the snow, and what you have made of the house in them";
         // kin the record has no parents for, by the start's own words (the Fallen House and Circling Heir playthroughs, 2026-12-18: a younger
         // sister and a kinswoman stood by the head for "the years before you were head", which said nothing)
         string kin = Presentation.Kinship.Of(w, head, from), he = Pronoun.He(from);
@@ -323,7 +337,7 @@ public static class TableSystem
             RegardBook.Family => against ? "old quarrels in the family" : "the family, and how you have kept it together",
             RegardBook.Office => "posts given and taken away",
             RegardBook.Marriage => "the marriage",
-            RegardBook.Courtship => "a match, and how it was made",
+            RegardBook.Courtship => against ? MatchSays(w, fromId, toId) : "a match, and how it was made",
             RegardBook.Disowned => "who was struck from the line",
             RegardBook.Report => against ? "things you said and did, this year and before" : "things you said and did, when it mattered",
             RegardBook.Schooling => "schooling, and how it was settled",

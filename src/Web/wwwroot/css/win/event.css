@@ -231,3 +231,9 @@
   /* the marks of an answer stand on one line where there is room, so a short screen keeps the report's last words (the tutorial's proof, 14) */
   .ev-ch .fx { max-width: 28rem; }
 }
+
+/* the line on the registrar's form: a child's name in the player's own words */
+.ev-ch.ev-own { cursor: default; display: flex; align-items: center; gap: .8rem; }
+.ev-own label { display: flex; align-items: center; gap: .8rem; flex: 1; min-width: 0; }
+.ev-own input { flex: 1; min-width: 6rem; max-width: 16rem; background: transparent; border: 0; border-bottom: 1px solid var(--ink-dim); color: var(--ink); font: 500 1.0667rem/1.4 var(--f-ui); padding: .1rem .2rem; }
+.ev-own input:focus-visible { outline: none; border-bottom-color: var(--ink); }

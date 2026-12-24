@@ -301,6 +301,10 @@ chooses one has changed.
 
 - **People stand in them**: petitioners before the house's head, three judges over one accused, the clerks at a count, a family at table. They
   are MakeHuman's body, posed, in the Reach's coat, gown or cloak.
+- **Fifty-one now (2026-12-24).** Five were built for the openings (`first-chair`, `petition`, `coin-piles`, `cold-hall`, `night-door`), so no
+  opening borrows a picture the game shows again later; and six for the evenings two people spend together (`garden-fountain`, `moth-room`,
+  `rain-window`, `two-chairs`, `city-roof`, `theatre-box`), because a buyer met one dark colonnade three times in two years under words about a
+  fountain. Those six have nobody in them: two chairs, a coat on a bench, two glasses on a wall.
 - **One Reach**: the same square piers with a seam of steel, the same banners, ships and spired capital from picture to picture.
 - **A subject at about two fifths of the height**, since a window's header shows only a strip there.
 - **Larger**: 1600 by 734 (the title 2240 by 1028), so a full-screen card is sharp.
@@ -400,7 +404,7 @@ who chose the fourth, fifth or sixth face in the creator wears another.
 > **Replaced (2026-11-27).** The event window is VISUAL_SYSTEM.md 6: a flat dim, the painting with the cast standing in it, the title on its foot between laurel sprays, Alegreya prose with a drop capital, and choice plates with their stakes as chips. The text below is kept as the history of the look; where it and
 > [VISUAL_SYSTEM.md](VISUAL_SYSTEM.md) disagree, VISUAL_SYSTEM.md holds.
 
-A picture across the top (sixteen occasions at first; `tools/art/sets/scenes.py` now builds forty: an audience, the Senate, a ship's bridge,
+A picture across the top (sixteen occasions at first; `tools/art/sets/scenes.py` now builds fifty-one: an audience, the Senate, a ship's bridge,
 a battle, the Exchange, a family hall, a funeral, a court, unrest, a hall beyond the rim, a dispatch, a feast, an
 intrigue, a world, a shipyard, a triumph), chosen by what the event is about (`SceneArt.For`). The title sits over
 the foot of the painting in capitals. The people involved are shown at bust size in brass frames. The prose is

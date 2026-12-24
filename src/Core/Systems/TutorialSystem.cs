@@ -88,7 +88,7 @@ public static class TutorialSystem
         return condition.Split('|', StringSplitOptions.TrimEntries).Any(all => all.Split(' ', StringSplitOptions.RemoveEmptyEntries).All(x => x[0] == '!' ? !One(w, x[1..]) : One(w, x)));
     }
     /// <summary>The words <see cref="Holds(World, string)"/> reads, for the content's check: those that stand alone, and those with a name after a colon.</summary>
-    public static readonly string[] Words = { "motion", "motion:carried", "motion:failed", "threat", "raiders", "battle", "waited", "won", "rival:there", "kin", "sent", "struck", "heir:law", "heir:kin" }, Named = { "struck:", "did:", "report:", "drawn:", "year:" };
+    public static readonly string[] Words = { "motion", "motion:carried", "motion:failed", "threat", "raiders", "battle", "waited", "won", "rival:there", "kin", "sent", "poor", "struck", "heir:law", "heir:kin" }, Named = { "struck:", "did:", "report:", "drawn:", "year:" };
     private static bool One(World w, string x)
     {
         if (w.Tutorial is not { } t) return false;
@@ -108,6 +108,7 @@ public static class TutorialSystem
             "battle" => w.Joined.Any(b => b.HandOf == mine),
             "waited" => w.Joined.Any(b => b.HandOf == mine && b.Carried),
             "won" => Won(w),
+            "poor" => Poor(w),
             "rival:there" => HeldRaiders(w) is { } band && w.Fleets.Values.Any(f => f.SystemId == band.SystemId && !f.Moving && f.OwnerId.Length > 0 && f.OwnerId == t.Rival),
             "struck" => t.Struck.Length > 0,
             "sent" => HeldRaiders(w) is { } prey && w.Fleets.Values.Any(f => f.OwnerId == mine && f.Strength > 0 && (f.DestinationId == prey.SystemId || f.Waypoints.Contains(prey.SystemId) || (!f.Moving && f.SystemId == prey.SystemId))),
@@ -154,11 +155,15 @@ public static class TutorialSystem
             if (d == FirstStepsSystem.Report ? t.Did.Contains(FirstStepsSystem.Report)
                 : d.StartsWith("did:", StringComparison.Ordinal) ? t.Did.Contains(d[4..])
                 : d.StartsWith("seen:", StringComparison.Ordinal) ? t.Seen.Contains(d[5..])
+                : d.StartsWith("poor:", StringComparison.Ordinal) ? Poor(w) && t.Seen.Contains(d[5..])   // looked at, with nothing left this year to do it with
                 : d.StartsWith("past:", StringComparison.Ordinal) ? t.Drawn.TryGetValue(d[5..], out int came) && w.Turn > came
                 : d.StartsWith("year:", StringComparison.Ordinal) && int.TryParse(d[5..], out var y) && w.Turn >= y) return true;
         }
         return false;
     }
+
+    /// <summary>The head has no influence left this year ("change a law" asked for what the lessons before it had spent: the price trend, 2026-12-24).</summary>
+    private static bool Poor(World w) => w.Protagonist is { } me && w.PoolsFor(me.Id).Influence < 1;
 
     /// <summary>Whether the coach may go on from the step it is on: a step that is only read, or one whose ask is done.</summary>
     public static bool CanGoOn(World w, TutorialCatalog cat) => Current(w, cat) is { } s && (Reading(s) || IsDone(w, s));

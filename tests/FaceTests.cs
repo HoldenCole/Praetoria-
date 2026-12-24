@@ -290,4 +290,28 @@ public class FaceTests
             }
         }
     }
+
+    /// <summary>In the written stories, whoever the player has seen keeps their face and their colouring: only the grey, how the hair is worn and the picture
+    /// of their age change, and the grey only ever comes in (the price trend, 2026-12-24: a man grey in year 2 and dark in year 4).</summary>
+    [Theory]
+    [InlineData("the_borrowed_name")] [InlineData("the_long_command")]
+    public void Nobody_in_a_story_changes_their_face_or_grows_younger(string start)
+    {
+        var (w, tc) = Start(start); var before = new Dictionary<string, Appearance>(StringComparer.Ordinal); var wrong = new List<string>();
+        for (int y = 0; y < 5; y++)
+        {
+            foreach (var c in w.LivingCharacters().Where(c => c.Age >= FaceCast.ManGrown && c.Flags.Any(f => f.StartsWith(CampaignSystem.CastPrefix, StringComparison.Ordinal))).OrderBy(c => c.Id, StringComparer.Ordinal))
+            {
+                var now = Looks.Of(w, Cat, Book, c.Id, c.Sex, c.Age, Lineage.Of(w, Cat, c)); if (now == null) continue;
+                if (before.TryGetValue(c.Id, out var was) && (was.Face != now.Face || was.Hue != now.Hue || was.Tone != now.Tone || now.Grey < was.Grey))
+                    wrong.Add($"{c.Name}, {c.Age}, year {w.Turn}: {was.Face} {was.Hue} {was.Tone} {was.Hair} {was.Grey} -> {now.Face} {now.Hue} {now.Tone} {now.Hair} {now.Grey}");
+                before[c.Id] = now;
+            }
+            // in year 2 the lead marries the daughter of the other house, as the buyer's did
+            if (y == 1 && start == "the_borrowed_name") CourtshipSystem.Wed(w, w.Protagonist!, w.Char("marrow_isaura")!, CourtshipSystem.Love);
+            foreach (var item in tc.Briefing.ToList()) if (!item.Resolved && tc.Offer(item).FirstOrDefault(o => o.Available) is { } open) tc.Resolve(item, open.Choice.Id);
+            tc.EndTurn(); tc.BeginTurn(); FaceCast.Settle(w, Cat, Book);
+        }
+        Assert.True(wrong.Count == 0, string.Join("\n", wrong));
+    }
 }

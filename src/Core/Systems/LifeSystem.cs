@@ -338,7 +338,12 @@ public static class LifeSystem
                 if (ours && c.Id != p!.Id)
                 {
                     foreach (var d in house!.Duties.Where(d => d.HolderId == c.Id).ToList()) { house.Duties.Remove(d); laidDown = true; }
-                    foreach (var h in w.Holdings.Values.Where(h => h.OwnerId == house.Id && h.GovernorId == c.Id)) { h.GovernorId = ""; laidDown = true; }
+                    foreach (var h in w.Holdings.Values.Where(h => h.OwnerId == house.Id && h.GovernorId == c.Id))
+                    {
+                        h.GovernorId = ""; laidDown = true;
+                        // a seat is not let go without a word (the price trend, 2026-12-24: "seat vacated silently, no word why")
+                        w.Tell("info", $"{c.Name} has given up the government of {h.Name}, {(frail ? $"{Pronoun.His(c)} health gone" : "full of years")}. It has no governor until you name one", "planets", c.Id);
+                    }
                     if (laidDown || !frail) { if (c.Flags.Add(RetiredChar)) { Note(w, c, "retired", frail ? $"Laid down {Pronoun.His(c)} work, {Pronoun.His(c)} health gone." : $"Laid down {Pronoun.His(c)} work, full of years."); w.Log($"{c.Name} laid down {Pronoun.His(c)} work."); } }
                 }
             }

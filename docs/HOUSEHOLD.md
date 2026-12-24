@@ -89,6 +89,19 @@ anything is built; or begin nothing new. `HouseholdSystem.StewardPlan` says what
 and what it costs, or why nothing. The plan and the year's turn read the same list (`StewardChoices`), so what is shown
 is what is done unless the treasury changes in between.
 
+### Kept by your steward (2026-12-24)
+
+The story buyer of the price trend: "I came for the people, and every year I am handed a ledger." **The accounts**, on the start screen and in
+Options, asks who runs the house's money: *you*, or *your steward*.
+
+- With the steward, and while the council's posts of steward and marshal stand empty, a steward who is nobody's kin does the year's work: buys
+  the fuel, refits what is in port, and begins one building or enlarges one venture. They always leave a year's outgoings and 2,500 credits
+  more in the treasury (`HouseholdSystem.KeptOver`), and never touch your purse without leave.
+- You are told once a year, in the year in brief, in a line and with their own sign-off.
+- Name a steward or a marshal of your own and that person does the work instead. What the year ahead foretells is still what is done.
+- The alerts leave out the market's news and next year's fuel. What is lost still shows, and so does what only you can answer.
+- It is a setting of this browser, like the guidance, and can be changed at any time: it is written on the world, so the year turns by it.
+
 ## The house's court
 
 Seven small positions (tutor, wet nurse, physician, captain of the guard, duel master, shipwright, master of

@@ -13,7 +13,7 @@ namespace Praetoria.Core.Presentation;
 /// </summary>
 public static partial class YearMoments
 {
-    public const string Consul = "consul", Act = "act", Enemy = "enemy", Ambition = "ambition";
+    public const string Consul = "consul", Act = "act", Enemy = "enemy", Ambition = "ambition", Promoted = "promoted";
 
     /// <summary>What the real moments weigh: from <see cref="CardAt"/> up, so each is a card; above a birth, so the banner goes to them
     /// before a birth in the same year (B-05). A rank risen and the consulship tie with a war ended; a motion carried, the head's wedding,
@@ -27,6 +27,9 @@ public static partial class YearMoments
     /// <summary>The key under which the head's chief enemy's death is kept, with the turn it came (LifeSystem.Died).</summary>
     public const string ChiefFoeDiedPrefix = "chief_foe_died:";
 
+    /// <summary>From this step of a service (a captain, and what the other services call one) a promotion of the head's is a card; below it, a line.</summary>
+    public const int PromotedCard = 4;
+
     private static void Real(World w, ContentDatabase content, Character head, House house, int year, List<Moment> list)
     {
         Consulship(w, content, head, house, year, list);
@@ -35,7 +38,43 @@ public static partial class YearMoments
         GreatVotes(w, content, head, house, year, list);
         EnemyDead(w, head, year, list);
         AmbitionDone(w, head, house, year, list);
+        Promotion(w, content, head, house, year, list);
         AimMet(w, content, head, house, year, list);
+    }
+
+    // ---------------- a step up in the service ----------------
+
+    /// <summary>The head promoted in their own service ("I rose to Fleet Admiral and Grand Admiral and nobody told me": the price trend,
+    /// 2026-12-24): the rank, how long they had served and who is passed on the way up.</summary>
+    private static void Promotion(World w, ContentDatabase content, Character head, House house, int year, List<Moment> list)
+    {
+        if (head.CareerTrack.Length == 0 || head.Life?.Deeds.LastOrDefault(d => d.Kind == "rank" && d.Turn == year && d.Text.StartsWith("Rose to ", StringComparison.Ordinal)) is not { } deed) return;
+        string rank = content.Careers.RankName(head.CareerTrack, head.CareerRank, w.Era) ?? ""; if (rank.Length == 0 || deed.Text != $"Rose to {rank}.") return;
+        bool top = content.Careers.RankName(head.CareerTrack, head.CareerRank + 1, w.Era) is var up && (string.IsNullOrEmpty(up) || up == rank); uint h = FaceCast.Hash(head.Id + ":" + rank + ":" + w.Turn);
+        string was = head.CareerRank > 0 ? content.Careers.RankName(head.CareerTrack, head.CareerRank - 1, w.Era) ?? "" : "";
+        // one who served in the same service and stood no higher, and thinks something of it: the face beside yours
+        var beside = w.LivingCharacters().Where(c => c.Id != head.Id && c.CareerTrack == head.CareerTrack && c.HouseId != head.HouseId && !World.Outsider(c.HouseId) && c.CareerRank is var r && r < head.CareerRank && r >= head.CareerRank - 2)
+            .OrderByDescending(c => c.CareerRank).ThenByDescending(c => Math.Abs(Opinion.Of(w, c.Id, head.Id))).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
+        string service = head.CareerTrack switch { "stewardship" => "administration", "law" => "courts", _ => "navy" };
+        string scene = service switch
+        {
+            "navy" => (h % 3) switch
+            {
+                0 => "The commission comes in a flat grey box, with the new shoulder boards lying in it like two small doors. Your steward has already sent the coat out to be altered.",
+                1 => "The flag lieutenant reads the order aloud on the quarterdeck, gets your name right and the date wrong, and four hundred people pretend not to have heard.",
+                _ => "They pipe you aboard as something you were not when you went ashore. The bosun has practised it. You can tell, because the bosun does not look at you.",
+            },
+            "administration" => (h % 2) == 0 ? "The letter is two lines long. The desk that goes with it has eleven drawers, and your predecessor has left a key in only ten."
+                : "The clerks stand up when you come in. Yesterday the same clerks did not. Nobody says anything about it, and somebody has filled the inkwell.",
+            _ => (h % 2) == 0 ? "They read the appointment in open court, between a boundary suit and a stolen goat, and the usher gives you the better chair without being told."
+                : "Your new robe has another person's name sewn in the collar. The usher says that they will unpick it. You say to leave it a day or two.",
+        };
+        string envy = beside == null ? "" : Opinion.Of(w, beside.Id, head.Id) >= 20 ? $" {beside.Name} of {w.House(beside.HouseId)?.Name} is the first to write, and means it." : Opinion.Of(w, beside.Id, head.Id) <= -20 ? $" {beside.Name} of {w.House(beside.HouseId)?.Name} wanted it too, and has sent no word." : $" {beside.Name} of {w.House(beside.HouseId)?.Name}, who served beside you, will be calling you by it from tomorrow.";
+        list.Add(new Moment(Promoted, "promoted:" + head.CareerTrack + ":" + head.CareerRank, head.CareerRank >= PromotedCard ? AmbitionWon : ChildWeds, "A step up", $"You are {rank}",
+            $"{scene}{envy}{(top ? " There is no higher step in the service." : "")}", "Put it on", "laurels",
+            new[] { new MomentFace(head.Id, "you · " + rank) }, beside != null ? new[] { new MomentFace(beside.Id, Join(w.House(beside.HouseId)?.Name ?? "", content.Careers.RankName(beside.CareerTrack, beside.CareerRank, w.Era) ?? "")) } : Array.Empty<MomentFace>(), "",
+            head.Id, YearInBrief.Family, "good", $"You rose to {rank}.", "person:" + head.Id)
+        { Why = was.Length > 0 && was != rank ? $"You began the year {Counted.A(was)}. The rank is yours for as long as you serve." : "The rank is yours for as long as you serve." });
     }
 
     // ---------------- the consulship ----------------

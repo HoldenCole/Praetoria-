@@ -46,6 +46,9 @@ public sealed partial class FleetSystem
     /// since round 2 (it was 0.3): with the dice at 0.5 to 1.5 it puts an even fight on its own ground at about 69 in 100, not 83, and leaves
     /// the weaker side of two to one about one battle in sixteen (the war gamer's W-W2: "a card duel is tense only between 35 and 65").</summary>
     public const double RoundEdge = 0.5;
+    /// <summary>A round won by the right call sinks at least one hull where the damage on it comes to this share of its weight ("guessed right
+    /// twice, sank nothing": the war gamer, 2026-12-24). It tells in small battles; in large ones the blow sinks more than one anyway.</summary>
+    public const double RightCallSinks = 0.3;
     /// <summary>What each point of tactics an admiral has over the other adds to the blow.</summary>
     public const double SkillPerPoint = 0.03;
     /// <summary>The dice on a blow (0.8 to 1.2 until round 2).</summary>
@@ -58,6 +61,9 @@ public sealed partial class FleetSystem
     /// <summary>The turn at which a battle fought by hand in the year that ended keeps its marks through the year's turn, for its reports.</summary>
     public const string BattleMarksHeldKey = "battle_marks_held";
     private static readonly string[] HeldFlags = { "battle_won", "battle_lost", "fought_at_the_front", "hulls_captured", "became_achilles" };
+    /// <summary>A commander who goes at things, by nature; and one who weighs them first. It moves what they pick in a battle, and what they say before one.</summary>
+    public static bool Bold(Character? c) => c != null && BoldNature.Any(c.NatureTraits.Contains);
+    public static bool Careful(Character? c) => c != null && !Bold(c) && (c.AptitudeTraits.Contains("Paranoid") || c.AptitudeTraits.Contains("Strategist"));
     private static readonly string[] BoldNature = { "Ambitious", "Arrogant", "Cruel", "Proud", "Ruthless", "Vengeful" };
 
     /// <summary>The player's battles are joined and wait for the player to fight them by hand (the Options: "Your battles"). Off for a game
@@ -498,8 +504,7 @@ public sealed partial class FleetSystem
         var me = attacker ? b.Attacker : b.Defender; var them = attacker ? b.Defender : b.Attacker;
         var hand = Hand(w, me);
         var c = me.CommanderId.Length > 0 ? w?.Char(me.CommanderId) : null;
-        bool bold = c != null && BoldNature.Any(c.NatureTraits.Contains);
-        bool careful = c != null && !bold && (c.AptitudeTraits.Contains("Paranoid") || c.AptitudeTraits.Contains("Strategist"));
+        bool bold = Bold(c), careful = Careful(c);
         int n = b.Rounds.Count + 1;
         double ratio = me.Power() / Math.Max(1e-9, them.Power());
         var lean = hand.ToDictionary(t => t, t => t == BattleTactics.Withdraw ? 0.0 : 1.0);
@@ -670,7 +675,7 @@ public sealed partial class FleetSystem
         // what struck home: the other's blow × what this side's own tactic takes of it; hulls sunk from it whole, the rest carried as damage
         // on the next (the war gamer's W-4: "ten times the blow and an even trade"; it was a roll on the fraction)
         double homeA = blowD * ca.Takes * LineOut.Takes(A), homeD = blowA * cd.Takes * LineOut.Takes(D);
-        int lostA = Struck(A, homeA, out double weightA), lostD = Struck(D, homeD, out double weightD);
+        int lostA = Struck(A, homeA, out double weightA, edge < 0), lostD = Struck(D, homeD, out double weightD, edge > 0);
         A.Left -= lostA; D.Left -= lostD;
         int prizes = 0, prizesA = 0, prizesD = 0;
         if (ta == BattleTactics.Boarding) { int p = Fraction(lostD / (double)Math.Max(1, _rules.BoardingCapturePer), u[UPrizeA]); A.Prizes += p; prizes += p; prizesA = p; }
@@ -684,7 +689,7 @@ public sealed partial class FleetSystem
             N = n, AttackerTactic = ta, DefenderTactic = td, Edge = edge, AttackerDice = (int)Math.Round(100 * da), DefenderDice = (int)Math.Round(100 * dd),
             AttackerBlow = Math.Round(blowA, 2), DefenderBlow = Math.Round(blowD, 2), AttackerLost = lostA, DefenderLost = lostD, AttackerLeft = A.Left, DefenderLeft = D.Left,
             Fell = string.Join(" ", fell), Prizes = prizes, AttackerPrizes = prizesA, DefenderPrizes = prizesD,
-            AttackerStruck = Math.Round(homeA, 2), DefenderStruck = Math.Round(homeD, 2), AttackerDamage = Math.Round(A.Damage, 2), DefenderDamage = Math.Round(D.Damage, 2),
+            AttackerStruck = Math.Round(homeA, 2), DefenderStruck = Math.Round(homeD, 2), AttackerDamage = Math.Round(Math.Max(0, A.Damage), 2), DefenderDamage = Math.Round(Math.Max(0, D.Damage), 2),
             AttackerHullWeight = Math.Round(weightA, 2), DefenderHullWeight = Math.Round(weightD, 2),
         };
         r.AttackerHow = string.Join(", ", howA); r.DefenderHow = string.Join(", ", howD); r.AttackerAim = A.Aim; r.DefenderAim = D.Aim; r.AttackerFell = A.FallenId != wasA; r.DefenderFell = D.FallenId != wasD;
@@ -708,13 +713,16 @@ public sealed partial class FleetSystem
     /// order they are lost; what is left over is carried as damage on the next hull, for the next blow to finish. No dice here: a side that
     /// lands several times the blows sinks several times the hulls, and three rounds of small blows add up. <paramref name="hullWeight"/> is
     /// the weight of the first hull it struck at.</summary>
-    public static int Struck(BattleSide s, double blow, out double hullWeight)
+    public static int Struck(BattleSide s, double blow, out double hullWeight, bool outplayed = false)
     {
         int k = 0, i = s.Hulls - s.Left;
         hullWeight = i < s.Worth.Count ? s.Worth[i] : 0;
         double d = s.Damage + Math.Max(0, blow);
         while (i < s.Worth.Count && d >= s.Worth[i] - 1e-9) { d -= s.Worth[i]; i++; k++; }
-        s.Damage = i < s.Worth.Count ? Math.Max(0, d) : 0;
+        // caught out of place by the right call: the first hull hit goes down where the damage on it covers this share of its weight. What it had
+        // left to give is owed on the next (the damage goes below nothing), so the harm done to a line, and the odds, are what they were
+        if (outplayed && k == 0 && i < s.Worth.Count && d >= RightCallSinks * s.Worth[i]) { d -= s.Worth[i]; i++; k++; s.Damage = i < s.Worth.Count ? d : 0; return k; }
+        s.Damage = i < s.Worth.Count ? (s.Damage < 0 ? d : Math.Max(0, d)) : 0;
         return k;
     }
     private static int Fraction(double x, double u) { int k = (int)Math.Floor(x); return k + (u < x - k ? 1 : 0); }
@@ -947,7 +955,7 @@ public sealed partial class FleetSystem
             // past tense, so a plural name takes the same verb as a house
             : $"Battle of {sys}: {Nm(winner)}, {(winner == attacker ? "attacking" : "holding")}, defeated {Mid(loser)}. {LossesSaid(rec, Nm(loser), loser, Nm(winner), winner)}");
         w.Log(RoundsSaid(w, b));   // the chronicle names both houses: it is written in the third person (round 3)
-        w.Battles.Add(rec);
+        w.Battles.Add(rec); Presentation.CommandLives.Earn(w, Classes.Words, rec);   // the crews name a commander for what was done (docs/MILITARY.md, "The lives of commanders")
         // where it was fought, for the map's playback of the year (docs/GALAXY.md, "The year played back")
         MapMarks.Add(w, MapMarks.Battle, systemId, MapMarks.HalfOf(b.Month), winner, loser, rec.DrewOff(loser)
             ? $"Battle of {sys}: {Nm(loser)} drew off from {Mid(winner)}"

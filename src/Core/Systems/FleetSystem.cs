@@ -546,7 +546,7 @@ public sealed partial class FleetSystem
                 if (houseId == mine) w.Tell("info", $"{place} is yours, and the campaign on it is done: its supply and its +{Math.Round(100 * _rules.CampaignBonus)}% end. Another of the enemy's worlds may be named the war's object on the Military window, Wars.", "military:wars", "");
                 continue;
             }
-            w.Log(atPeace || itsWarOver ? $"The war{(foe.Length > 0 ? " with " + foe : "")} was over, and with it the campaign of {w.House(houseId)?.Name ?? houseId}{(place.Length > 0 ? " on " + place : "")}; its fleets were recalled to their stations." : $"The campaign of {w.House(houseId)?.Name ?? houseId} was over; its fleets were recalled to their stations.");
+            w.Log(atPeace || itsWarOver ? $"The war{(foe.Length == 0 ? "" : foeId == mine && foeId.Length > 0 ? $" between {w.House(houseId)?.Name ?? houseId} and {foe}" : " with " + foe)} was over, and with it the campaign of {w.House(houseId)?.Name ?? houseId}{(place.Length > 0 ? " on " + place : "")}; its fleets were recalled to their stations." : $"The campaign of {w.House(houseId)?.Name ?? houseId} was over; its fleets were recalled to their stations.");
             if (houseId == mine && (atPeace || itsWarOver))
                 w.Tell("info", $"The war{(foe.Length > 0 ? " with " + foe : "")} is over, and with it your campaign{(place.Length > 0 ? " on " + place : "")}: its supply ends, and its fleets are recalled to their stations.", "military", foeId);
         }
@@ -952,6 +952,7 @@ public sealed partial class FleetSystem
         {
             if (admirals.Contains(c.Id) && c.Alive) c.Flags.Add(AdmiralFlag); else c.Flags.Remove(AdmiralFlag);
         }
+        StandDownTheMarried(w);
         foreach (var f in w.Fleets.Values.OrderBy(f => f.Id, StringComparer.Ordinal)) if (f.AdmiralId.Length > 0 && w.Char(f.AdmiralId) is not { Alive: true }) Succeed(w, f);
         // captains: a dead one leaves the post, one made an admiral has left it, and nobody is captain of two fleets or of another house's
         var flags = w.Fleets.Values.Select(f => f.AdmiralId).Where(a => a.Length > 0).ToHashSet(); var captains = new HashSet<string>();
@@ -959,6 +960,25 @@ public sealed partial class FleetSystem
         {
             var c = w.Char(f.CaptainId);
             if (c is not { Alive: true } || flags.Contains(c.Id) || (c.HouseId != f.OwnerId && c.HouseId != f.HiredFrom && !ServiceSystem.CommandedBy(w, f, c.HouseId)) || !captains.Add(c.Id)) f.CaptainId = "";
+        }
+    }
+
+    /// <summary>Someone married into the house their own is at war with takes no command against it ("my wife is the enemy admiral, and nobody
+    /// says a word": the price trend, 2026-12-24). The head of a house is spared nothing.</summary>
+    public static bool MarriedToTheEnemy(World w, Character c) =>
+        DynastySystem.Spouse(w, c) is { Alive: true } s && s.HouseId != c.HouseId && w.Wars.Any(x => x.Ended == 0 && x.Between(c.HouseId, s.HouseId)) && w.House(c.HouseId) is { } h && Economy.HeadOf(w, h)?.Id != c.Id;
+
+    /// <summary>Those who hold a command of the other houses' fleets and are married to the enemy lay it down, before any battle is joined.</summary>
+    public static void StandDownTheMarried(World w)
+    {
+        foreach (var f in w.Fleets.Values.Where(f => f.OwnerId != w.Protagonist?.HouseId).OrderBy(f => f.Id, StringComparer.Ordinal))
+        {
+            if (AdmiralOf(w, f) is { } a && MarriedToTheEnemy(w, a))
+            {
+                f.AdmiralId = ""; a.Flags.Remove(AdmiralFlag); var with = DynastySystem.Spouse(w, a)!;
+                w.Log($"{a.Name} laid down the command of {f.Name}. {Pronoun.HeCap(a)} would not fight the house of {with.Name}, {Pronoun.His(a)} {(with.Sex == "female" ? "wife" : "husband")}.");
+            }
+            if (CaptainOf(w, f) is { } cap && MarriedToTheEnemy(w, cap)) f.CaptainId = "";
         }
     }
 
@@ -1521,6 +1541,18 @@ public sealed partial class FleetSystem
         return new Odds(ChanceWith(pm, tm, pt, tt), mine.Sum(f => f.Strength), there.Sum(f => f.Strength),
             string.Join(" and ", there.Select((f, i) => i == 0 ? NameOf(w, f) : Counted.Mid(NameOf(w, f))).Distinct(StringComparer.OrdinalIgnoreCase)), ground, (int)Math.Round(100 * bonus), sighted, year);
     }
+    /// <summary>What is said of a world where nothing is counted to be fought: never that no enemy is known of there while the map's own tag
+    /// says "about 3" (the price trend, 2026-12-24). A report of an enemy fleet there is given with its year, and where it was bound.</summary>
+    public static string NoneThere(World w, string houseId, string systemId)
+    {
+        var seen = w.Intel.Values.Where(i => i.SystemId == systemId && i.Confidence > 0 && w.Fleets.TryGetValue(i.FleetId, out var f) && !f.IsAway && f.OwnerId != houseId && w.AtWar(f.OwnerId, houseId))
+            .OrderByDescending(i => i.TurnObserved).ThenBy(i => i.FleetId, StringComparer.Ordinal).ToList();
+        if (seen.Count == 0) return "No enemy fleet is known to be there.";
+        var last = seen[0]; string name = NameOf(w, w.Fleets[last.FleetId]);
+        string bound = last.BoundFor.Length > 0 ? $", bound for {w.Galaxy?.System(last.BoundFor)?.Name ?? last.BoundFor}" : "";
+        return $"{name}, about {Counted.Hulls(last.Strength)}, was last seen there in year {last.TurnObserved}{bound}. It is not known to be there now.";
+    }
+
     /// <summary>The odds in a sentence, for a screen.</summary>
     public static string Say(Odds o) => $"{o.Enemies} {(o.Enemies.Contains(" and ") || Counted.Was(o.Enemies) == "were" ? "have" : "has")} {Counted.Hulls(o.TheirHulls)} there{(o.Sighted ? "" : $" by the last report (year {o.ReportYear})")}" +
         (o.TheyHoldTheGround ? $", on their own ground (+{o.GroundPercent}% to them)" : "") + $". With {Counted.Hulls(o.MyHulls)} of yours the staff gives you {o.Chance} in 100" +

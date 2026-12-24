@@ -90,7 +90,9 @@ public static class Looks
     {
         if (age < FaceCast.ManGrown) return "";
         uint r = Roll("beard", id) % 20; bool light = Of(ancestry).Hair == "straight";
-        if (age < 25) return r < 5 ? "stubble" : "";
+        // a beard comes in by stages: nobody goes to bed clean-shaven and gets up on their birthday with a full one (the price trend, 2026-12-24)
+        bool will = light ? r >= 16 : r >= 8;
+        if (age < 27) return age < 21 ? "" : age < 25 ? (will || r < 3 ? "stubble" : "") : !will ? "" : light && r < 18 || !light && r < 11 ? "stubble" : !light && r is 15 or 16 ? "tash" : "short";
         if (light) return r < 13 ? "" : r < 16 ? "tash" : r < 18 ? "stubble" : age >= 50 ? "long" : "short";
         return r < 8 ? "" : r < 11 ? "stubble" : r < 15 ? "short" : r < 17 ? "tash" : age >= 55 && r == 19 ? "long" : "full";
     }
@@ -103,6 +105,18 @@ public static class Looks
         return -1;
     }
     private static string? From(IReadOnlyList<Choice> list, int at) => at >= 0 && at < list.Count ? list[at].Key : null;
+
+    /// <summary>How many steps of skin a people's faces were drawn darker than the lightest: a step on one face is not the same skin as that step on
+    /// another.</summary>
+    private static int Drawn(string ancestry) => ancestry switch { "african" => 4, "south_asian" => 2, "steppe" => 1, _ => 0 };
+    /// <summary>The step of a child of two parents: where their faces were drawn as dark as each other, the parent's they take after; else between
+    /// the two, a shade to one side or the other by their own dice ("one fully dark, one paper-pale, no blend": the price trend, 2026-12-24).</summary>
+    private static int Between(string id, string own, (int tone, string people) a, (int tone, string people) b)
+    {
+        int da = Drawn(a.people) + a.tone, db = Drawn(b.people) + b.tone; if (Drawn(a.people) == Drawn(b.people)) return a.tone;
+        int mid = da + db, lean = (int)(Roll("between", id) % 3) - 1;   // twice the middle, and a half step to either side
+        return Math.Clamp((mid + lean + (mid + lean >= 0 ? 1 : 0)) / 2 - Drawn(own), 0, Tones.Length - 1);
+    }
 
     /// <summary>Skin, eyes and hair colour: what was chosen; else, for the child of someone on record, the parent's they take after, though one
     /// in four has the eyes or the hair of the other; else by their people and their own dice.</summary>
@@ -120,7 +134,7 @@ public static class Looks
             {
                 (int tone, string eyes, string hue) By(Character p) => Colouring(w, cat, p.Id, Lineage.Of(w!, cat, p), w!.Cosmetics.GetValueOrDefault("look:" + p.Id), depth + 1);
                 var a = By(first); var b = other != null ? By(other) : a;
-                return (tone >= 0 ? tone : a.tone, eyes ?? (Roll("whose eyes", id) % 4 == 0 ? b.eyes : a.eyes), hue ?? (Roll("whose hair", id) % 4 == 0 ? b.hue : a.hue));
+                return (tone >= 0 ? tone : other == null ? a.tone : Between(id, ancestry, (a.tone, Lineage.Of(w!, cat, first)), (b.tone, Lineage.Of(w!, cat, other))), eyes ?? (Roll("whose eyes", id) % 4 == 0 ? b.eyes : a.eyes), hue ?? (Roll("whose hair", id) % 4 == 0 ? b.hue : a.hue));
             }
         }
         if (after is { } parent)

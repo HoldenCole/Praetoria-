@@ -94,7 +94,7 @@ public static class BattleProse
     /// <summary>Whose card beat whose in a round, from the viewer's side. With neither, it says what decided the round instead, so it does not
     /// read against the round's own line (the playtest of 2026-12, W6: "The round went your way ... Neither had the edge").</summary>
     public static string EdgeSays(string ours, string theirs, int edge) =>
-        edge > 0 ? $"The edge was yours: {BattleTactics.Card(ours).Favours} beats {BattleTactics.Card(theirs).Favours}."
+        edge > 0 ? $"The edge was yours: {BattleTactics.Card(ours).Favours} beats {BattleTactics.Card(theirs).Favours}, and a ship caught out of place is easily lost."
         : edge < 0 ? $"The edge was theirs: {BattleTactics.Card(theirs).Favours} beats {BattleTactics.Card(ours).Favours}."
         : ours == theirs ? $"Both played {BattleTactics.Card(ours).Favours}, and neither card beat the other: the round went by the dice and the weight of fire."
         : $"Neither card beat the other: {BattleTactics.Card(ours).Favours} against {BattleTactics.Card(theirs).Favours} went by the dice and the weight of fire.";

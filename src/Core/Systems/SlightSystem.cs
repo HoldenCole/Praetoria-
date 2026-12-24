@@ -169,7 +169,7 @@ public static class SlightSystem
         {
             case InKind:
                 // a slight of the head's own, out of the same pool, kept and told as any slight is
-                new NeedleRivalCommand(me.Id, by.Id).Execute(ctx);
+                new NeedleRivalCommand(me.Id, by.Id) { InCompany = true }.Execute(ctx);
                 break;
             case Senate:
                 ctx.PoolsOf(me.Id).Spend(new Dictionary<string, int> { [Pool.Influence] = SenateInfluence });

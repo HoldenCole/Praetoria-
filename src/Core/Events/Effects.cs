@@ -418,6 +418,10 @@ public sealed class DeclareWarEffect : IEffect
         if (self == null || other == null) return;
         if (self.HouseId != ctx.World.Protagonist?.HouseId && Systems.FleetSystem.TruceBinds(ctx.World, self.HouseId, other.HouseId)) return;   // a truce binds it (round 4, W12)
         new Systems.FleetSystem(ctx.Content?.Fleets ?? Systems.FleetRules.Default).DeclareWar(ctx.World, self.HouseId, other.HouseId, self.Id);
+        // whoever was in the room when it was decided does not ask at table, a year on, what it was about (the price trend, 2026-12-24)
+        if (self.Id == ctx.World.ProtagonistId && ctx.World.Wars.LastOrDefault(x => x.Between(self.HouseId, other.HouseId) && x.Ended == 0) is { } war)
+            foreach (var there in ctx.Binding.BoundCharIds.Select(ctx.World.Char).OfType<Character>().Where(c => c.Id != self.Id && c.Id != other.Id))
+                there.Flags.Add(Systems.TableSystem.WarSpokenOf(other.HouseId, war.Since));
     }
 }
 

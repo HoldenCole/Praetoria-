@@ -759,7 +759,7 @@ The battle window opens: three rounds, a card each round" OnClick='() => OnGo.In
                     <div class="mf-people">
                         <div class="mf-who mf-admline">
                             <span class="k">Admiral</span>
-                            <span class="mw-sub">@if (f.AdmiralName != null) { <b>@f.AdmiralName</b> <text>@admSays</text>@if (f.Achilles) { <span class="ui-warn-t"> · a name the Reach speaks</span> } } else if (f.Card.CompanyCaptain.Length > 0) { <text>@f.Card.CompanyCaptainSays</text> } else { <text>@NoAdmiralSays(f)</text> }</span>
+                            <span class="mw-sub">@if (f.AdmiralName != null) { <b>@f.AdmiralName</b> <text>@admSays</text>@if (f.Achilles) { <span class="ui-warn-t"> · a name the Reach speaks</span> } @if (adm != null && CommandLives.Says(w, adm, adm.Id == pid) is { Length: > 0 } life) { <span class="mf-life" data-life="@adm.Id">@life</span> } } else if (f.Card.CompanyCaptain.Length > 0) { <text>@f.Card.CompanyCaptainSays</text> } else { <text>@NoAdmiralSays(f)</text> }</span>
                         </div>
                         <div class="mf-who" title="@CaptainHelp">
                             @if (capt != null) { <Portrait Id="@capt.Id" Name="@capt.Name" Sex="@capt.Sex" Age="@capt.Age" Alive="@capt.Alive" Accent="@(w.House(capt.HouseId)?.AccentColor ?? m.HouseAccent)" Size="40" Height="48" /> } else { <Portrait Size="40" Height="48" EmptyGlyph="checked-shield" Name="No captain" /> }

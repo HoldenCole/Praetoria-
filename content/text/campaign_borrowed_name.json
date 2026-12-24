@@ -1,140 +1,306 @@
 {
- "texts": [
-  {
-   "id": "the_two_in_the_lifeboat",
-   "title": "The Two in the Lifeboat",
-   "body": "Six years ago a lifeboat drifted nineteen days with two sixteen-year-olds in it. One was {self.name}, heir to this house, who talked the whole time about Highmarch and its long table. The voice stopped on the sixteenth day. The other was Tam Reck, a plater's child from Drydock Nine, who had listened. When the hatch was cut, somebody asked the one still breathing for a name. Tonight {honora.name} gives you the head's chair, in front of everyone. “You were always going to sit here,” she says. On the arms of it, your hands are a plater's hands.",
-   "choices": {
-    "earn_the_chair": "Sit down, and swear to yourself that you will earn it.",
-    "remember_the_yards": "Sit down, and think of the yards you came here for.",
-    "the_chair_can_wait": "Say that the chair can wait a night, and sit beside her."
-   }
-  },
-  {
-   "id": "word_from_the_decks",
-   "title": "Ninety Names in Plate",
-   "body": "{bess.name} shuts the study door and lays a strip of hull plate on your desk. Ninety names are punched in it, small and even. They worked deck six at Drydock Nine. Five winters ago they struck for clean filters, and the deck was opened on them; {marrow.house} called it a fault in the valves. The ones who still count the dead call themselves the Tally, and it was they who told you to keep the name. “We need money for a strike fund,” she says, “and the hours of the yard guard. You dine with {marrow.name}. Ask something useful.”",
-   "choices": {
-    "send_the_strike_fund": "Send the strike fund its money, out of the house's purse (800 credits).",
-    "get_the_guards_hours": "Get them the guard's hours over dinner, and write nothing down.",
-    "the_house_comes_first": "Tell her the house comes first this year, and the Tally must wait."
-   }
-  },
-  {
-   "id": "what_the_old_woman_knew",
-   "title": "What the Old Woman Knew",
-   "body": "{honora.name} has not seen a face clearly in four years, and Highmarch has been careful not to mention it. Tonight she sends the maid out and asks for your left hand. She turns it over and runs her thumb along the burns, the small round ones that hot rivets leave. “My grandchild was afraid of fire,” she says. “Would not light a lamp.” The clock goes on for a while. “I knew the first night. You cut up my meat before I asked you to. In sixteen years that child never once did that.” She has not let go of the hand.",
-   "choices": {
-    "tell_her_everything": "Tell her everything: the lifeboat, the sixteenth day, and your own name.",
-    "tell_her_how_it_ended": "Tell her how her grandchild died, and nothing about the Tally.",
-    "ask_why_the_chair": "Ask her why, if she knew, she gave you the chair."
-   }
-  },
-  {
-   "id": "dinner_at_drydock_nine",
-   "title": "Ninety Breaths",
-   "body": "Once a year every hammer at Drydock Nine stops for ninety breaths. Tonight it stops while {marrow.name} is carving. “They do this every winter,” he tells the table. “I have it taken out of their hour.” People laugh. {isaura.name}, his daughter, does not. You grew up under this room. You know that the pipe behind his chair runs straight down to deck six, and that sound goes along it both ways, and that they are all standing in the quiet down there listening to the laughter. He holds a plate out to you and waits for you to say something.",
-   "choices": {
-    "take_the_plate": "Laugh, and take the plate from him.",
-    "keep_the_ninety_breaths": "Put down your knife, and keep the ninety breaths with them.",
-    "ask_about_the_valves": "Ask what it cost {marrow.first} to have the valves on deck six mended."
-   }
-  },
-  {
-   "id": "the_orchard_wall",
-   "title": "The Orchard Wall",
-   "body": "{lucan.name} has been through the old physician's books. He brings one to your study, open, and stays on his feet. At nine years old the heir of Highmarch fell from the orchard wall and broke the left arm in two places. It never set straight. He looks at your left arm, which is straight. “I was on the wall,” he says. “I was the one who pushed. I have been sorry about it since I was fifteen.” He shuts the book carefully, as if something were asleep in it. “So you can see that I would know.”",
-   "choices": {
-    "tell_lucan_the_truth": "Tell him who you are, and ask him to keep it.",
-    "give_lucan_an_income": "Give him an income and a seat at the house's councils (1,000 credits).",
-    "burn_the_book": "Burn the book in front of him, and ask who else has read it."
-   }
-  },
-  {
-   "id": "the_one_who_sold_the_count",
-   "title": "Eleven Bunks",
-   "body": "Eleven of the Tally were taken at Drydock Nine in one night, out of eleven different bunks. {bess.name} has worked out who knew all eleven, and it takes her a long time to say. {joss.name} shared a berth with you from the age of seven. He came to Highmarch as your guard and has slept across your door ever since. The yard has his mother on a closed ward, and lets her write to him once a month. “He never gave them you,” she says. “I want you to know that I looked for it.” His shadow is under the door now.",
-   "choices": {
-    "get_his_mother_out": "Get his mother off that ward first, and ask him afterwards (1,000 credits).",
-    "take_him_off_the_door": "Take him off your door tonight, and never tell him why.",
-    "feed_marrow_through_him": "Leave him at the door, and let Marrow hear what you choose."
-   }
-  },
-  {
-   "id": "deck_six_again",
-   "title": "Deck Six Again",
-   "body": "Drydock Nine has struck again, eleven thousand of them, on every deck. {isaura.name} comes up the back stairs at midnight with frost on her coat and lays a paper on your desk. It is an order for the valves on deck six, to be opened at the morning watch. It is signed: under the Signed Hand somebody has to, and {marrow.name} has put his name to it as if it were for a crate of bolts. “He thinks you will vote with him afterwards,” she says. “I thought somebody ought to ask you before.” There are five hours.",
-   "versions": [
+  "texts": [
     {
-     "body": "Drydock Nine has struck again, eleven thousand of them, on every deck. {isaura.name} comes up the back stairs at midnight with frost on her coat; your old guard's mother, who knows every ladder in the yard, told her which way to come. She lays an order on your desk for the valves on deck six, to be opened at the morning watch. It is signed: under the Signed Hand somebody has to, and {marrow.name} has put his name to it as if it were for a crate of bolts. “He thinks you will vote with him afterwards,” she says. “I thought somebody ought to ask you before.” There are five hours."
-    }
-   ],
-   "choices": {
-    "stand_ships_over_the_yard": "Stand your ships over the yard, and dare him to do it (war with Marrow).",
-    "read_the_order_aloud": "Wake the consuls, and have the order read aloud in the Senate (3 clout).",
-    "ring_deck_six": "Ring deck six yourself, and tell them to get out."
-   }
-  },
-  {
-   "id": "the_examiner_at_the_door",
-   "title": "A Page to Be Signed",
-   "body": "The praetors' examiner is small, polite and wet through. The lifeboat has been found, she says, in a breaker's yard. She lays its log on the breakfast table. Two people wrote their names in it on the first day, in two different hands. After the sixteenth day there is one hand. She puts a clean sheet beside it, and a pen. “I would like you to write your name for me,” she says. {lucan.name} has stopped eating. He looks at the sheet, and then at you, and he waits with everyone else to see which hand you will use.",
-   "versions": [
-    {
-     "body": "The praetors' examiner is small, polite and wet through. The lifeboat has been found, she says, in a breaker's yard. She lays its log on the breakfast table. Two people wrote their names in it on the first day, in two different hands. After the sixteenth day there is one hand. She puts a clean sheet beside it, and a pen. “That one, I think, is mine,” says {lucan.name}, and turns the log round. “I taught my cousin to write. We both made our sevens like that.” It is a lie from end to end. He passes you the pen as he would the salt."
+      "id": "the_two_in_the_lifeboat",
+      "title": "The Two in the Lifeboat",
+      "body": "Six years ago a lifeboat drifted nineteen days with two sixteen-year-olds in it. One was {self.name}, heir to this house, who talked the whole time about Highmarch and its long table. The voice stopped on the sixteenth day. The other was Tam Reck, a plater's child from Drydock Nine, who had listened. When the hatch was cut, somebody asked the one still breathing for a name. Tonight {honora.name} gives you the head's chair, in front of everyone. “You were always going to sit here,” she says. On the arms of it, your hands are a plater's hands.",
+      "choices": {
+        "earn_the_chair": "Sit down, and swear to yourself that you will earn it.",
+        "remember_the_yards": "Sit down, and think of the yards you came here for.",
+        "the_chair_can_wait": "Say that the chair can wait a night, and sit beside her."
+      },
+      "replies": {
+        "earn_the_chair": {
+          "mood": "warm",
+          "says": "She cannot see you sit, but she hears the chair take your weight. “There,” says {honora.first}. “It always did creak on the left.” Everybody breathes out."
+        },
+        "remember_the_yards": {
+          "mood": "calm",
+          "says": "“You have gone a long way off,” {honora.first} says, under the clapping. You say that you are here. “Yes,” she says. “I expect that you are.”"
+        },
+        "the_chair_can_wait": {
+          "mood": "warm",
+          "says": "She feels for the arm of her own chair, and then for your sleeve. “It has waited six years,” she says. “It can have one more night. Tell me who is here, and what they're wearing.”"
+        }
+      }
     },
     {
-     "body": "The praetors' examiner is small, polite and wet through. The lifeboat has been found, she says, in a breaker's yard. She lays its log on the breakfast table. Two people wrote their names in it on the first day, in two different hands. After the sixteenth day there is one hand. She puts a clean sheet beside it, and a pen. “There was a physician's book that would have settled this,” says {lucan.name}, buttering his bread. “I wonder what became of it.” He goes on buttering for some time after the bread is covered."
-    }
-   ],
-   "choices": {
-    "write_the_borrowed_name": "Write the name you have lived under, in the hand you have now.",
-    "say_grief_changed_it": "Say that nineteen days in a lifeboat would change anyone's hand.",
-    "write_tam_reck": "Write “Tam Reck”, and turn the sheet round to face her."
-   }
-  },
-  {
-   "id": "honoras_last_letter",
-   "title": "Honora's Last Letter",
-   "body": "{honora.name} will not see the spring, and has told the physician to stop pretending. She has had a letter written, and wants it read back to her before she signs. It says that the head of {self.house} is her own grandchild. It says that she is blind, and old, and in her right mind, and that nobody knows a grandchild better. “It is only true,” she says. “I had one, and I lost one, and I was sent one. I should like it in writing.” Her hand is moving on the blanket, looking for the pen.",
-   "versions": [
-    {
-     "body": "{honora.name} will not see the spring, and has told the physician to stop pretending. She has had a letter written, and wants it read back to her before she signs. It says that the head of {self.house} is her own grandchild, and that nobody knows a grandchild better. “It is only true,” she says. “I had one, and I lost one, and you sat with that one to the end and then came and sat with me.” For the first time she calls you Tam. She says it quietly, as she might try a chair. Her hand is on the blanket, looking for the pen."
-    }
-   ],
-   "choices": {
-    "let_her_sign": "Put the pen in her hand, and let her sign it.",
-    "ask_for_your_own_name": "Ask her to have your own name put in it beside the other.",
-    "burn_it_and_stay": "Put the letter in the fire, and hold her hand instead."
-   }
-  },
-  {
-   "id": "the_name_you_answer_to",
-   "title": "The Name You Answer To",
-   "body": "The Yards Bill would open every yard's books, and every yard's valves, to the Senate's inspectors. It is three votes short, and the closing speech is yours. The gallery is full of platers in clean collars. {bess.name} is in the front row with a strip of hull plate in her lap. Below her {marrow.name} is counting benches, and has begun to smile. You know what would carry it: the word of somebody who was on deck six. There is one person in this chamber who was, and the president has just called on them by the wrong name.",
-   "choices": {
-    "say_your_own_name": "Tell the Senate that your name is Tam Reck, and what you saw.",
-    "speak_as_the_heir": "Speak as {self.name}, and buy the three votes (1,500 credits).",
-    "give_the_decks_the_signal": "Sit down without a word, and give the gallery the signal."
-   }
-  },
-  {
-   "id": "the_long_table",
-   "title": "The Long Table at Highmarch",
-   "body": "There is a new brass plate to go up over the hall door at Highmarch, and the smith wants to know what to cut in it. The bill passed. The inspectors have been through eleven yards and shut two. {bess.name} has written once since the vote, four lines about filters and none about you. At the long table they drink your health by the name you sit under, and you have noticed that you turn your head to it now before you have time to think. The smith is still waiting. He has very good hands.",
-   "versions": [
-    {
-     "body": "There is a new brass plate to go up over the hall door at Highmarch, and the smith wants to know what to cut in it. The praetors have let the house stand: a dead woman's letter, a cousin's oath, and forty votes that nobody cared to count again. Half the Reach will not dine with you. The other half has never dined anywhere so well, since you asked deck six. {bess.name} is at the end of the long table, telling the physician how filters work. “So which is it to be?” says the smith. “I can fit two, if they are short.”"
+      "id": "word_from_the_decks",
+      "title": "Ninety Names in Plate",
+      "body": "{bess.name} shuts the study door and lays a strip of hull plate on your desk. Ninety names are punched in it, small and even. They worked deck six at Drydock Nine. Five winters ago they struck for clean filters, and the deck was opened on them; {marrow.house} called it a fault in the valves. The ones who still count the dead call themselves the Tally, and it was they who told you to keep the name. “We need money for a strike fund,” she says, “and the hours of the yard guard. You dine with {marrow.name}. Ask something useful.”",
+      "choices": {
+        "send_the_strike_fund": "Send the strike fund its money, out of the house's purse (800 credits).",
+        "get_the_guards_hours": "Get them the guard's hours over dinner, and write nothing down.",
+        "the_house_comes_first": "Tell her the house comes first this year, and the Tally must wait."
+      },
+      "replies": {
+        "send_the_strike_fund": {
+          "mood": "warm",
+          "says": "“Eight hundred,” she says. “That's bread for a deck, until the thaw.” She folds the draft very small, the way you both learned to fold things. “I'll put it down as a roof.”"
+        },
+        "get_the_guards_hours": {
+          "mood": "proud",
+          "says": "“You'll be good at it,” says {bess.first}. “You always could listen to people who thought that you weren't there.” She does not say it unkindly. She takes the plate back with her."
+        },
+        "the_house_comes_first": {
+          "mood": "stern",
+          "says": "“The house,” she repeats. She looks round the study at the curtains and the good lamp. She leaves the plate on your desk when she goes, with the names uppermost."
+        }
+      }
     },
     {
-     "body": "There is a new brass plate to go up over the hall door at Highmarch, and the smith wants to know what to cut in it. Drydock Nine has a council now, and the valves are kept by the people who sleep under them. It cost two hundred lives, which {bess.name} has punched into plate herself, small and even, and hung beside the first ninety. She came to dinner tonight for the first time and did not know which fork. You showed her. You could not have said, just then, who had taught you."
+      "id": "what_the_old_woman_knew",
+      "title": "What the Old Woman Knew",
+      "body": "{honora.name} has not seen a face clearly in four years, and Highmarch has been careful not to mention it. Tonight she sends the maid out and asks for your left hand. She turns it over and runs her thumb along the burns, the small round ones that hot rivets leave. “My grandchild was afraid of fire,” she says. “Would not light a lamp.” The clock goes on for a while. “I knew the first night. You cut up my meat before I asked you to. In sixteen years that child never once did that.” She has not let go of the hand.",
+      "choices": {
+        "tell_her_everything": "Tell her everything: the lifeboat, the sixteenth day, and your own name.",
+        "tell_her_how_it_ended": "Tell her how her grandchild died, and nothing about the Tally.",
+        "ask_why_the_chair": "Ask her why, if she knew, she gave you the chair."
+      },
+      "replies": {
+        "tell_her_everything": {
+          "mood": "warm",
+          "says": "It takes until morning. She stops you only once, to have you say it again: Tam. “Tam,” she tries. “Well. That's a good short name. Put another log on, Tam, and then you had better go back to being the other one.”"
+        },
+        "tell_her_how_it_ended": {
+          "mood": "calm",
+          "says": "“Was it quick?” she asks. You say that it was quiet. She turns that over for a long time. “What was the last thing?” The long table, you tell her. Who sat where. “Oh,” says {honora.first}. “Oh, my dear.”"
+        },
+        "ask_why_the_chair": {
+          "mood": "proud",
+          "says": "“Lucan would have sold the orchard,” she says at once. Then she does not say anything for a while. “And you came in out of the snow, and you were so polite to the cook.”"
+        }
+      }
+    },
+    {
+      "id": "dinner_at_drydock_nine",
+      "title": "Ninety Breaths",
+      "body": "Once a year every hammer at Drydock Nine stops for ninety breaths. Tonight it stops while {marrow.name} is carving. “They do this every winter,” he tells the table. “I have it taken out of their hour.” People laugh. {isaura.name}, his daughter, does not. You grew up under this room. You know that the pipe behind his chair runs straight down to deck six, and that sound goes along it both ways, and that they are all standing in the quiet down there listening to the laughter. He holds a plate out to you and waits for you to say something.",
+      "choices": {
+        "take_the_plate": "Laugh, and take the plate from him.",
+        "keep_the_ninety_breaths": "Put down your knife, and keep the ninety breaths with them.",
+        "ask_about_the_valves": "Ask what it cost {marrow.first} to have the valves on deck six mended."
+      },
+      "replies": {
+        "take_the_plate": {
+          "by": "marrow",
+          "mood": "proud",
+          "says": "“That's right,” says {marrow.first}. “You'll find that it does no good to mind.” He gives you the best of the meat. Down the pipe behind him the hammers start again, all together."
+        },
+        "keep_the_ninety_breaths": {
+          "by": "isaura",
+          "mood": "warm",
+          "says": "Somewhere about the fortieth breath another knife goes down. It is his daughter's. She does not look at you, and she does not look at him. He finishes carving, and it is very loud."
+        },
+        "ask_about_the_valves": {
+          "by": "marrow",
+          "mood": "stern",
+          "says": "“Mended?” says {marrow.first}. He looks at you for just a little longer than he needs to. “What a curious question. I don't believe that anybody has ever sent me the bill.”"
+        }
+      }
+    },
+    {
+      "id": "the_orchard_wall",
+      "title": "The Orchard Wall",
+      "body": "{lucan.name} has been through the old physician's books. He brings one to your study, open, and stays on his feet. At nine years old the heir of Highmarch fell from the orchard wall and broke the left arm in two places. It never set straight. He looks at your left arm, which is straight. “I was on the wall,” he says. “I was the one who pushed. I have been sorry about it since I was fifteen.” He shuts the book carefully, as if something were asleep in it. “So you can see that I would know.”",
+      "choices": {
+        "tell_lucan_the_truth": "Tell him who you are, and ask him to keep it.",
+        "give_lucan_an_income": "Give him an income and a seat at the house's councils (1,000 credits).",
+        "burn_the_book": "Burn the book in front of him, and ask who else has read it."
+      },
+      "replies": {
+        "tell_lucan_the_truth": {
+          "mood": "calm",
+          "says": "He sits down, at last, on the floor, with his back to the bookcase. “I was going to say sorry,” he says. “I'd got it ready. I have been getting it ready for fourteen years.” After a time: “Did they ever say? About the wall?”"
+        },
+        "give_lucan_an_income": {
+          "mood": "proud",
+          "says": "He reads the figure, and something goes out in his face. “I didn't come here for that,” says {lucan.first}. But he takes it. He takes it, and he does not sit down."
+        },
+        "burn_the_book": {
+          "mood": "stern",
+          "says": "He watches it all the way to the spine. “Nobody else,” he says. “I thought that you might at least pretend to be surprised.” He leaves the door open behind him."
+        }
+      }
+    },
+    {
+      "id": "the_one_who_sold_the_count",
+      "title": "Eleven Bunks",
+      "body": "Eleven of the Tally were taken at Drydock Nine in one night, out of eleven different bunks. {bess.name} has worked out who knew all eleven, and it takes her a long time to say. {joss.name} shared a berth with you from the age of seven. He came to Highmarch as your guard and has slept across your door ever since. The yard has his mother on a closed ward, and lets her write to him once a month. “He never gave them you,” she says. “I want you to know that I looked for it.” His shadow is under the door now.",
+      "choices": {
+        "get_his_mother_out": "Get his mother off that ward first, and ask him afterwards (1,000 credits).",
+        "take_him_off_the_door": "Take him off your door tonight, and never tell him why.",
+        "feed_marrow_through_him": "Leave him at the door, and let Marrow hear what you choose."
+      },
+      "replies": {
+        "get_his_mother_out": {
+          "by": "joss",
+          "mood": "warm",
+          "says": "He comes in when he is called, and sees her sitting by the fire with a rug round her. He does not make any sound at all. “I'll tell you all of it,” says {joss.first}. “You needn't ask. I'll write it down. Only let me hold her hand first.”"
+        },
+        "take_him_off_the_door": {
+          "by": "joss",
+          "mood": "calm",
+          "says": "“Was I snoring?” says {joss.first}. You tell him that you wanted a change. He nods, and rolls up his blanket. He rolls it as you were both taught to, tight, with the ends tucked in. “I'd have liked to be asked,” he says."
+        },
+        "feed_marrow_through_him": {
+          "mood": "calm",
+          "says": "“Every night?” says {bess.first}. “You'll say good night to him, every night, and he'll say it back?” She puts on her gloves. “I knew that you'd learned to be one of them. I thought it was the manners.”"
+        }
+      }
+    },
+    {
+      "id": "deck_six_again",
+      "title": "Deck Six Again",
+      "body": "Drydock Nine has struck again, eleven thousand of them, on every deck. {isaura.name} comes up the back stairs at midnight with frost on her coat and lays a paper on your desk. It is an order for the valves on deck six, to be opened at the morning watch. It is signed: under the Signed Hand somebody has to, and {marrow.name} has put his name to it as if it were for a crate of bolts. “He thinks you will vote with him afterwards,” she says. “I thought somebody ought to ask you before.” There are five hours.",
+      "choices": {
+        "stand_ships_over_the_yard": "Stand your ships over the yard, and dare him to do it (war with Marrow).",
+        "read_the_order_aloud": "Wake the consuls, and have the order read aloud in the Senate (3 clout).",
+        "ring_deck_six": "Ring deck six yourself, and tell them to get out."
+      },
+      "replies": {
+        "stand_ships_over_the_yard": {
+          "by": "isaura",
+          "mood": "warm",
+          "says": "“He'll never forgive you,” says {isaura.first}. “Or me.” She is holding on to the edge of the desk. “May I stay until it's light? I don't think that I should like to be told about it afterwards.”"
+        },
+        "read_the_order_aloud": {
+          "by": "isaura",
+          "mood": "calm",
+          "says": "She takes the paper back for a moment and looks at the name on it. “He taught me to write with that pen,” she says. Then she gives it to you, the right way round for reading."
+        },
+        "ring_deck_six": {
+          "by": "none",
+          "mood": "calm",
+          "says": "It rings eleven times. “Six,” says a voice, with the whole deck behind it. You say it in the way that you used to talk. There is a silence. “Who's that?” says the voice. “Who is that? You sound just like a kid I used to know.”"
+        }
+      },
+      "versions": [
+        {
+          "body": "Drydock Nine has struck again, eleven thousand of them, on every deck. {isaura.name} comes up the back stairs at midnight with frost on her coat; your old guard's mother, who knows every ladder in the yard, told her which way to come. She lays an order on your desk for the valves on deck six, to be opened at the morning watch. It is signed: under the Signed Hand somebody has to, and {marrow.name} has put his name to it as if it were for a crate of bolts. “He thinks you will vote with him afterwards,” she says. “I thought somebody ought to ask you before.” There are five hours."
+        }
+      ]
+    },
+    {
+      "id": "the_examiner_at_the_door",
+      "title": "A Page to Be Signed",
+      "body": "The praetors' examiner is small, polite and wet through. The lifeboat has been found, she says, in a breaker's yard. She lays its log on the breakfast table. Two people wrote their names in it on the first day, in two different hands. After the sixteenth day there is one hand. She puts a clean sheet beside it, and a pen. “I would like you to write your name for me,” she says. {lucan.name} has stopped eating. He looks at the sheet, and then at you, and he waits with everyone else to see which hand you will use.",
+      "choices": {
+        "write_the_borrowed_name": "Write the name you have lived under, in the hand you have now.",
+        "say_grief_changed_it": "Say that nineteen days in a lifeboat would change anyone's hand.",
+        "write_tam_reck": "Write “Tam Reck”, and turn the sheet round to face her."
+      },
+      "replies": {
+        "write_the_borrowed_name": {
+          "mood": "proud",
+          "says": "The examiner lays the two sheets side by side for a long while. “Thank you,” she says. {lucan.first} picks up his fork again. He eats an entire egg without once looking at it."
+        },
+        "say_grief_changed_it": {
+          "mood": "calm",
+          "says": "“I dare say that it would,” says the examiner. She does not put the pen away. “It is a strange thing, though. It has changed into such a good one.” Under the table, {lucan.first} has got hold of his own left arm."
+        },
+        "write_tam_reck": {
+          "mood": "warm",
+          "says": "She reads it upside down before you have turned it. She puts the cap back on the pen. “I came out here in the rain to catch somebody,” she says, “and I find I would rather have had the egg.” {lucan.first} has begun, very quietly, to laugh."
+        }
+      },
+      "versions": [
+        {
+          "body": "The praetors' examiner is small, polite and wet through. The lifeboat has been found, she says, in a breaker's yard. She lays its log on the breakfast table. Two people wrote their names in it on the first day, in two different hands. After the sixteenth day there is one hand. She puts a clean sheet beside it, and a pen. “That one, I think, is mine,” says {lucan.name}, and turns the log round. “I taught my cousin to write. We both made our sevens like that.” It is a lie from end to end. He passes you the pen as he would the salt."
+        },
+        {
+          "body": "The praetors' examiner is small, polite and wet through. The lifeboat has been found, she says, in a breaker's yard. She lays its log on the breakfast table. Two people wrote their names in it on the first day, in two different hands. After the sixteenth day there is one hand. She puts a clean sheet beside it, and a pen. “There was a physician's book that would have settled this,” says {lucan.name}, buttering his bread. “I wonder what became of it.” He goes on buttering for some time after the bread is covered."
+        }
+      ]
+    },
+    {
+      "id": "honoras_last_letter",
+      "title": "Honora's Last Letter",
+      "body": "{honora.name} will not see the spring, and has told the physician to stop pretending. She has had a letter written, and wants it read back to her before she signs. It says that the head of {self.house} is her own grandchild. It says that she is blind, and old, and in her right mind, and that nobody knows a grandchild better. “It is only true,” she says. “I had one, and I lost one, and I was sent one. I should like it in writing.” Her hand is moving on the blanket, looking for the pen.",
+      "choices": {
+        "let_her_sign": "Put the pen in her hand, and let her sign it.",
+        "ask_for_your_own_name": "Ask her to have your own name put in it beside the other.",
+        "burn_it_and_stay": "Put the letter in the fire, and hold her hand instead."
+      },
+      "replies": {
+        "let_her_sign": {
+          "mood": "warm",
+          "says": "It goes uphill, and off the edge of the paper, and there is a good deal of it on the blanket. “Is it straight?” says {honora.first}. You tell her that it is perfectly straight."
+        },
+        "ask_for_your_own_name": {
+          "mood": "warm",
+          "says": "“I wondered when you'd ask,” says {honora.first}. “Spell it for me. No, I know how it goes, I've been saying it to the ceiling.” She has them put it first."
+        },
+        "burn_it_and_stay": {
+          "mood": "calm",
+          "says": "“That was a good letter,” she says, when she hears it catch. Her hand is very light, and quite dry. “Whose hand is this?” she says after a time. It is some while before you see that she is teasing you."
+        }
+      },
+      "versions": [
+        {
+          "body": "{honora.name} will not see the spring, and has told the physician to stop pretending. She has had a letter written, and wants it read back to her before she signs. It says that the head of {self.house} is her own grandchild, and that nobody knows a grandchild better. “It is only true,” she says. “I had one, and I lost one, and you sat with that one to the end and then came and sat with me.” For the first time she calls you Tam. She says it quietly, as she might try a chair. Her hand is on the blanket, looking for the pen."
+        }
+      ]
+    },
+    {
+      "id": "the_name_you_answer_to",
+      "title": "The Name You Answer To",
+      "body": "The Yards Bill would open every yard's books, and every yard's valves, to the Senate's inspectors. It is three votes short, and the closing speech is yours. The gallery is full of platers in clean collars. {bess.name} is in the front row with a strip of hull plate in her lap. Below her {marrow.name} is counting benches, and has begun to smile. You know what would carry it: the word of somebody who was on deck six. There is one person in this chamber who was, and the president has just called on them by the wrong name.",
+      "choices": {
+        "say_your_own_name": "Tell the Senate that your name is Tam Reck, and what you saw.",
+        "speak_as_the_heir": "Speak as {self.name}, and buy the three votes (1,500 credits).",
+        "give_the_decks_the_signal": "Sit down without a word, and give the gallery the signal."
+      },
+      "replies": {
+        "say_your_own_name": {
+          "mood": "warm",
+          "says": "Nobody in that chamber makes a sound. Up in the gallery {bess.first} has got to her feet, with the plate held against her chest. “Say it again,” she calls down. “They'll not have heard it at the back.”"
+        },
+        "speak_as_the_heir": {
+          "by": "marrow",
+          "mood": "proud",
+          "says": "“Very moving,” {marrow.first} says, as the benches empty. “You might almost have been there.” He is putting on his gloves. He stops with one finger half in."
+        },
+        "give_the_decks_the_signal": {
+          "mood": "stern",
+          "says": "{bess.first} looks at you once, to be sure. Then she turns the plate over in her lap, so that the names are to the front, and three hundred people in clean collars get up together."
+        }
+      }
+    },
+    {
+      "id": "the_long_table",
+      "title": "The Long Table at Highmarch",
+      "body": "There is a new brass plate to go up over the hall door at Highmarch, and the smith wants to know what to cut in it. The bill passed. The inspectors have been through eleven yards and shut two. {bess.name} has written once since the vote, four lines about filters and none about you. At the long table they drink your health by the name you sit under, and you have noticed that you turn your head to it now before you have time to think. The smith is still waiting. He has very good hands.",
+      "choices": {
+        "cut_both_names": "Have him cut both names, the one you were given and the one you had.",
+        "cut_the_house_only": "Have him cut the name of the house, and nobody else's.",
+        "cut_the_ninety": "Have him cut the ninety, and leave yourself out of it."
+      },
+      "replies": {
+        "cut_both_names": {
+          "by": "none",
+          "mood": "warm",
+          "says": "“Both,” says the smith, and writes it on his cuff. “Which one first?” You find that you have no idea. He waits. “I could cut them side by side,” he says. “There's room, if I don't show off.”"
+        },
+        "cut_the_house_only": {
+          "by": "none",
+          "mood": "calm",
+          "says": "“Just the house,” says the smith. He sounds a little let down. “It'll be here longer than anyone, I suppose.” He measures the place twice, and does not ask you anything else."
+        },
+        "cut_the_ninety": {
+          "by": "none",
+          "mood": "warm",
+          "says": "“Ninety,” says the smith, and looks up at the lintel, and does the sum. “They'll have to be small.” You tell him small and even. He looks at you then, and at your hands. “My dad was a plater,” he says."
+        }
+      },
+      "versions": [
+        {
+          "body": "There is a new brass plate to go up over the hall door at Highmarch, and the smith wants to know what to cut in it. The praetors have let the house stand: a dead woman's letter, a cousin's oath, and forty votes that nobody cared to count again. Half the Reach will not dine with you. The other half has never dined anywhere so well, since you asked deck six. {bess.name} is at the end of the long table, telling the physician how filters work. “So which is it to be?” says the smith. “I can fit two, if they are short.”"
+        },
+        {
+          "body": "There is a new brass plate to go up over the hall door at Highmarch, and the smith wants to know what to cut in it. Drydock Nine has a council now, and the valves are kept by the people who sleep under them. It cost two hundred lives, which {bess.name} has punched into plate herself, small and even, and hung beside the first ninety. She came to dinner tonight for the first time and did not know which fork. You showed her. You could not have said, just then, who had taught you."
+        }
+      ]
     }
-   ],
-   "choices": {
-    "cut_both_names": "Have him cut both names, the one you were given and the one you had.",
-    "cut_the_house_only": "Have him cut the name of the house, and nobody else's.",
-    "cut_the_ninety": "Have him cut the ninety, and leave yourself out of it."
-   }
-  }
- ]
+  ]
 }

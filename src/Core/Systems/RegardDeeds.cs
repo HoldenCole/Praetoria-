@@ -132,6 +132,9 @@ public static class RegardDeeds
         return d.TrimEnd().TrimEnd('.', ':', ';', ',');
     }
 
+    /// <summary>What marks a deed of the pool as done to somebody's face, with others there to see it.</summary>
+    private static readonly string[] InCompany = { "laughed aloud at", "below the salt", "a clerk's child", "turned away from", "toasted everyone", "dead at the games", "loudly, as one asks after", "in front of a committee", "talked over", "aloud at dinner", "own table", "fell asleep", "left a dinner the moment" };
+
     /// <summary>The worth of a visit, by how many were paid to the same person in the years before: the first is worth
     /// <see cref="VisitWorths"/>[0], the next less, and so on; after <see cref="VisitSpan"/> years with no visit it is worth the whole again.</summary>
     public static readonly int[] VisitWorths = { 10, 6, 3, 1 };
@@ -232,13 +235,14 @@ public static class RegardDeeds
     /// "word of your debts" with a full treasury). A slight that touches the player's house is one the house has not read in
     /// <see cref="SlightRestYears"/> years, by anybody against anybody, while the pool has one, and else the one it read longest ago; the
     /// second time a house reads a deed it comes with its other saying (round 4: "13 slights in 7 years, at least 4 reused word for word").</summary>
-    public static (string Deed, string Record) SlightTold(World w, Character by, Character to)
+    public static (string Deed, string Record) SlightTold(World w, Character by, Character to, bool inCompany = false)
     {
         int told = w.Counter(ToldKey); w.WorldCounters[ToldKey] = told + 1;
         uint h = 2166136261; foreach (char ch in by.Id + ">" + to.Id + ":" + w.Turn + ":" + told) h = (h ^ ch) * 16777619;
         bool ours = Ours(w, by, to);
         var fits = Enumerable.Range(0, Pool.Length).Where(i => Fits(w, i, by, to)).ToList();
         if (fits.Count == 0) fits = Enumerable.Range(0, Pool.Length).ToList();
+        if (inCompany) fits = fits.Where(i => InCompany.Any(Pool[i].Deed.Contains)).ToList() is { Count: > 0 } seen ? seen : Enumerable.Range(0, Pool.Length).Where(i => InCompany.Any(Pool[i].Deed.Contains)).ToList();
         int Rest(int i) => w.WorldCounters.TryGetValue(ReadKey + i, out int y) ? w.Turn - y : int.MaxValue;
         // one that knows what has happened comes first, while the house has not read it lately (docs/ALIVE_PLAN.md, item 1)
         var knows = fits.Where(i => Pool[i].When.Length > 0 && (!ours || Rest(i) >= SlightRestYears)).ToList();
@@ -300,9 +304,9 @@ public static class RegardDeeds
         switch (when)
         {
             case Wounded: return to.Flags.Contains(LifeSystem.WoundedChar);
-            case Wed: return w.MarriageOf(to.Id) is { } m && m.Since >= since;
+            case Wed: return w.MarriageOf(to.Id) is { } m && m.Since >= Math.Max(1, since);
             case Upstart: return w.House(to.HouseId) is { } th && (th.Origin == "new" || th.Origin.Length == 0 && Praetoria.Core.Progression.Title.RankOf(th.Title) < 2);
-            case Feasted: return w.MarriageOf(to.Id) is { } f && f.Since >= since && !to.Flags.Contains(PlainWedding);
+            case Feasted: return w.MarriageOf(to.Id) is { } f && f.Since >= Math.Max(1, since) && !to.Flags.Contains(PlainWedding);
             case Born: return w.Characters.Values.Any(c => c.Alive && c.Age <= 1 && (c.FatherId == to.Id || c.MotherId == to.Id));
             case Mourning: return w.DiedIn.Any(d => d.Value >= since && w.Char(d.Key) is { } dead && dead.Id != to.Id && CloseKin(w, to, dead));
             case AtWar: return by.HouseId.Length > 0 && to.HouseId.Length > 0 && w.AtWar(by.HouseId, to.HouseId);

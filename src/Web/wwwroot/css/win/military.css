@@ -507,6 +507,10 @@
 .bt-said, .bt-lost, .bt-fell { margin: .4rem 0 0; font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); }
 .bt-lost .bad, .bt-fell { color: var(--bad); } .bt-lost .good { color: var(--good); }
 .bt-read { display: flex; align-items: center; gap: .4rem; margin: 0; font: italic 400 1rem/1.4 var(--f-prose); color: var(--ink); }
+/* the other commander's word across the lines, before the first shot */
+.bt-word { margin: .35rem 0 0; font: italic 500 1.0667rem/1.4 var(--f-prose); color: var(--ink); }
+.bt-word small { font: 400 .8667rem/1.4 var(--f-ui, inherit); font-style: normal; color: var(--ink-dim); }
+.mf-life { display: block; margin-top: .15rem; font-style: italic; color: var(--ink-dim); }
 .bt-farewell { margin: .2rem 0 .4rem; font: italic 400 1.0667rem/1.45 var(--f-prose); color: var(--ink); max-width: 72ch; }
 .bt-says { display: flex; flex-wrap: wrap; gap: .2rem 1.6rem; align-items: center; } .bt-says > p { margin: 0; }
 .bt-hull.back svg { transform: translateY(26%) scale(.74); opacity: .62; } .bt-hull.back.up svg { transform: translateY(-26%) scale(.74); }

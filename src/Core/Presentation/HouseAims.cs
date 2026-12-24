@@ -149,7 +149,7 @@ public static class HouseAims
                 bool command = fleet != null || w.Service.Any(s => s.CommanderId == p.Id);
                 steps.Add(command ? new GoalStep("Command a fleet", true, fleet != null ? $"You command {fleet.Name}." : "You hold a command by service.", "military") : Goals.CommandStep(w, content, p));
                 int won = p.Life?.Deeds.Count(d => d.Kind == "victory") ?? 0;
-                steps.Add(new GoalStep("Win a battle", won > 0, won > 0 ? $"You have won {Counted.Of(won, "battle")}." : "You have won no battle yet.", "military"));
+                steps.Add(new GoalStep("Win a battle", won > 0, won > 0 ? $"You have won {Counted.Of(won, "battle")}." : Goals.NoBattleYet(w, p), Goals.AtWarNow(w, p) ? "military" : "houses"));
                 steps.Add(new GoalStep($"Rise to {Rank(want)}", p.CareerRank >= want, $"You are {Rank(p.CareerRank)}.", "character"));
                 break;
             }

@@ -550,3 +550,17 @@ house lost the year's battles, or a world, in the last year or two, or won them;
 their close family died in it; or the two houses are at war. One of these comes ahead of the rest while the house has not read it in
 twenty years, so a wounded head is sent a silver-topped walking stick, and a house at war has its colours flown upside down over a rival's
 launch. The pool is now eighty-four lines. `RegardDeeds.Happened` decides each; checked in `SlightsThatKnowTests`.
+
+## A name for them (2026-12-24)
+
+A child of the head's own is named by the head (`NamingSystem`; `Questions.ANaming`). The dice still give a name, and the nurse uses it. In the
+year after the birth a report asks for one: the scene at the cradle by how the marriage stands and whether there are children already, then
+
+- the nurse's name, which costs nothing and pleases nobody;
+- the one the other parent wants, with what it means to them (+8 regard);
+- one of the house's own: its dead, where the record has a father, a grandmother or a brother of the right sort, else a line in the house's
+  book (+1 legitimacy);
+- or a name the player writes on the line (letters, sixteen at most).
+
+The record of the birth is written again with the name, so nothing in it speaks of a child called something else. Left unanswered, the nurse's
+name stands. A child of parents of two peoples has a skin between theirs (`Looks.Between`).

@@ -366,6 +366,15 @@ public static class MomentWords
             "Your name is first on the bench's roll now. So is your blame.",
             "The chamber counts your bench as yours, and so do its enemies.",
         },
+        [YearMoments.Promoted] = new[]
+        {
+            "The ones who served with you will tell the story of it better than it was.",
+            "It weighs what the last one weighed. Everyone else thinks it weighs more.",
+            "Somewhere a captain you once overtook is reading the same list.",
+            "There will be a dinner. You will be asked to say a few words, and nobody will remember them.",
+            "The first order you give in it will be looked at very closely.",
+            "Your old rank goes in a drawer, with the others.",
+        },
         [YearMoments.Enemy] = new[]
         {
             "You will not be at the funeral. Nobody expects you to be.",
@@ -756,8 +765,11 @@ public static class MomentWords
             var (won, lost) = j.WinnerId == hb.Id ? (hb, ha) : (ha, hb);
             // terms are said as terms, with the house that paid them, and a ruling overturned as overturned: one story of a suit wherever it
             // is told (the persona loop, round 3: terms House Harrow paid were said as "House Harrow won")
-            if (LadderSystem.OnTerms(j))
+            if (LadderSystem.OnTerms(j) && (about.Length == 0 || courtBefore != int.MaxValue))
                 return courtBefore != int.MaxValue ? $"Before this, in year {j.Turn}, {lost.Name} came to terms in court and paid {won.Name}." : $"When they last met in court, in year {j.Turn}, {lost.Name} came to terms and paid {won.Name}.";   // each named once
+            // at a wedding it is what the two families do not say to each other over the fruit (the price trend, 2026-12-24: the wedding card
+            // ended "when they last met in court, in year 2, House Marrow came to terms and paid")
+            if (about.Length > 0 && courtBefore == int.MaxValue) return $"The two houses were last in a room together in year {j.Turn}, before a praetor, and {won.Name} had the better of it. Nobody at the table mentions that.";
             string over = j.Overturned > 0 ? $", until the ruling was overturned on appeal in year {j.Overturned}" : "";
             return courtBefore != int.MaxValue ? $"Before this, {won.Name} had the better of {lost.Name} in court, in year {j.Turn}{over}." : $"{won.Name} had the better of {lost.Name} when they last met in court, in year {j.Turn}{over}.";
         }

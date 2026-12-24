@@ -117,6 +117,12 @@ public sealed class TurnController
         if (Phase != TurnPhase.Action || item.Question is not { } asked || item.Resolved) return false;
         var fresh = Presentation.Questions.Of(this, _content).FirstOrDefault(q => q.Key == asked.Key);
         var answer = fresh?.Answers.FirstOrDefault(a => a.Id == answerId);
+        // a child's name written by the player's own hand (docs/LIFE.md, "A name for them")
+        if (fresh is { Kind: Presentation.Questions.Naming } && answer == null && answerId.StartsWith(Presentation.Questions.OwnName, StringComparison.Ordinal) && World.Protagonist is { } parent)
+        {
+            var named = new Commands.NameChildCommand(parent.Id, fresh.Key[(Presentation.Questions.Naming.Length + 1)..], answerId[Presentation.Questions.OwnName.Length..], "own");
+            answer = new Presentation.QuestionAnswer(answerId, "", named, named.Refusal(new CommandContext(World, WorldBuilder.RngFor(World))), Array.Empty<Presentation.StakeItem>());
+        }
         if (fresh == null || answer == null || answer.Refusal != null) return false;
         bool ok = answer.Command == null || Executor.TryExecute(answer.Command, new CommandContext(World, WorldBuilder.RngFor(World)));
         if (ok) { item.Question = fresh; item.Resolved = true; item.ChosenId = answerId; }
@@ -358,6 +364,13 @@ public sealed class TurnController
                 if (!_briefing.Any(b => b.Fired.Def.Conditions.OfType<WorldFlagCondition>().Any(c => c.Value && c.Flag == turning))
                     && Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { turning }, _briefing.Select(b => b.Fired.Def.Id)) is { } turned)
                 { _briefing.Add(new BriefingItem(turned)); World.WorldCounters[Director.LullCounter] = 0; break; }
+            // how a plot of the head's ended last year (SchemeEnds; docs/EVENTS.md, "How a plot ends"); it does not come ahead of a funeral
+            if (World.HasFlag(SchemeEnds.Flag))
+            {
+                if (!EventEngine.BurialWaiting(World) && Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { SchemeEnds.Flag }, _briefing.Select(b => b.Fired.Def.Id)) is { } ended)
+                { _briefing.Add(new BriefingItem(ended)); told++; World.WorldCounters[Director.LullCounter] = 0; }
+                SchemeEnds.Lower(World);
+            }
             // the capital of the Republic taken by the house's own fleet is always answered for (CapitalFall)
             if (World.HasFlag(CapitalFall.TakenFlag) && Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { CapitalFall.TakenFlag }, _briefing.Select(b => b.Fired.Def.Id)) is { } keys)
             { _briefing.Add(new BriefingItem(keys)); World.WorldCounters[Director.LullCounter] = 0; }

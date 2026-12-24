@@ -696,3 +696,7 @@
 .fp-grid .face-nm { font: 600 .8rem/1.2 var(--f-ui); color: var(--ink-dim); text-align: center; } .fp-grid .face:hover .face-nm { color: var(--ink); } .fp-grid .face:hover .face-img { filter: brightness(1.1); }
 .fp-grid .face.by-dice .face-img { box-shadow: 0 0 0 2px rgba(185, 228, 213,.4); } .fp-grid .face.on .face-img { box-shadow: 0 0 0 2px var(--brass-hi), 0 0 12px rgba(185, 228, 213,.35); } .fp-grid .face.on .face-nm { color: var(--brass-hi); }
 @media (max-width: 1000px) { .fp { grid-template-columns: 1fr; } .fp-left { position: static; padding: .8rem 1.4rem 0; } .fp-big { max-width: 20rem; } }
+
+/* the rules that stand as written until they are asked for */
+.fr-more { margin: .6rem 0 .2rem 1.8667rem; }
+.fr-more-n { margin-left: .8rem; color: var(--ink-dim); font-size: .9333rem; }
