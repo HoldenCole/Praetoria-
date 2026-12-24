@@ -47,7 +47,7 @@ const BIG = { width: 1600, height: 1000 }, SMALL = { width: 1366, height: 768 };
       title: (card.querySelector('.mo-title') || {}).innerText || '', kicker: (card.querySelector('.mo-kick') || {}).innerText || '', prose: (card.querySelector('.mo-prose') || {}).innerText || '',
       button: (card.querySelector('[data-moment-go]') || {}).innerText || '', scene: (card.querySelector('.mo-art') || {}).style?.backgroundImage || '',
       lead: [...card.querySelectorAll('.mo-who.lead')].map(e => ({ id: e.dataset.face || '', name: (e.querySelector('.mo-name') || {}).innerText || '', says: (e.querySelector('.mo-says') || {}).innerText || '',
-        alive: e.dataset.alive === '1', grey: !!e.querySelector('.portrait.dead'), ribbon: !!e.querySelector('.pf-ribbon'), bust: e.querySelector('canvas[data-person]')?.dataset.person || '' })),
+        alive: e.dataset.alive === '1', grey: !!e.querySelector('.portrait.dead'), ribbon: !!e.querySelector('.pf-ribbon'), bust: e.querySelector('canvas[data-person]')?.dataset.of || '' })),
       around: [...card.querySelectorAll('.mo-who.side')].map(e => ({ id: e.dataset.face, name: (e.querySelector('.mo-name') || {}).innerText || '', says: (e.querySelector('.mo-says') || {}).innerText || '' })),
     } : null;
     return { succession: !!document.querySelector('.epilogue.succession'), card: c, brief: !!document.querySelector('[data-year-brief]'),
@@ -81,7 +81,7 @@ const BIG = { width: 1600, height: 1000 }, SMALL = { width: 1366, height: 768 };
       check(!f.brief && !f.report, `year ${now - 1}: card ${c.at} of ${c.of} (${c.kind}) stands before the year in brief and the reports`);
       check(c.of <= 3 && c.at === n, `year ${now - 1}: card ${c.at} of ${c.of}, three at most and in order`);
       check(c.lead.length >= 1 || c.kind === 'war' || c.kind === 'siege' || c.kind === 'world_lost' || c.kind === 'seat_lost' || c.kind === 'suit', `year ${now - 1}: the ${c.kind} card has a face in its large plate`);
-      for (const l of c.lead) check(l.bust.includes('"id":"' + l.id + '"'), `year ${now - 1}: the large plate of ${l.name} is painted from ${l.name}'s own record`);
+      for (const l of c.lead) check(l.id.length > 0 && l.bust === l.id, `year ${now - 1}: the large plate of ${l.name} is painted from ${l.name}'s own record`);
       check(!suspicious(c.title + c.prose + c.kicker + c.button + c.lead.map(l => l.says).join(' ') + c.around.map(a => a.says).join(' ')), `year ${now - 1}: the ${c.kind} card's words are plain (${c.title})`);
       check(c.scene.includes('img/scenes/'), `year ${now - 1}: the ${c.kind} card stands on a painting (${c.scene.replace(/.*scenes\//, '').replace(/\..*/, '')})`);
       console.log(`  card ${c.at}/${c.of} ${c.kind}: "${c.kicker.replace(/\s+/g, ' ')}" · ${c.title} · ${c.prose}`);

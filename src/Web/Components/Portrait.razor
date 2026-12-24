@@ -17,7 +17,7 @@ else
 {
 <span class="portrait @(Alive ? "" : "dead") @(Age >= 60 ? "elder" : "") @(CanOpen ? "opens" : "") @(Size <= CloseBelow ? "close" : "") @Tier" style="--ring:@Accent; width:@Rem(Size); height:@Rem(Height ?? Size)" title="@(!Titled ? null : CanOpen ? Name + " · open " + Whose + " profile" : Name)"
       data-who="@(Id.Length > 0 ? Id : null)" @onclick="Open" @onclick:stopPropagation="CanOpen">
-    <canvas class="lib" data-person="@SpecNow" data-w="@Size" data-h="@(Height ?? Size)" role="img" aria-label="@Name"></canvas>
+    <canvas class="lib" data-of="@Id" data-person="@SpecNow" data-w="@Size" data-h="@(Height ?? Size)" role="img" aria-label="@Name"></canvas>
     @if (Size > 22) { <i class="pf-band"></i> }
     @if (!Alive && Size > 22) { <i class="pf-ribbon"></i> }
     @if (Condition.Length > 0 && Size >= 40) { <i class="pf-cond" title="@ConditionTip"><Icon Name="@Condition" Tone="ember" Size="12" /></i> }

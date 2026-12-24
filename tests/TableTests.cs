@@ -120,6 +120,7 @@ public class TableTests
         Assert.Null(Table(next, taken ? "the_promise_kept" : "the_promise_broken"));
         Assert.Equal(spouse.Id, settled!.Fired.Binding.All["speaker"]);
         Assert.DoesNotContain(TableSystem.PromisedFlag, spouse.Flags);   // settled: it does not come again
+        Assert.True(taken || Regard(w, spouse, me) > 80, $"{Regard(w, spouse, me)}"); w.Relationship(spouse.Id, me.Id).Disposition = 40;   // a promise kept can bring a regard to its height, where nothing more shows
         int now = Regard(w, spouse, me);
         Assert.True(tc.Resolve(settled, taken ? "own_it" : "it_was_for_you"));
         Assert.True(taken ? Regard(w, spouse, me) < now : Regard(w, spouse, me) > now);

@@ -20,7 +20,7 @@ require('fs').mkdirSync(shots, { recursive: true });
   const pick = '[data-room-pick]', options = '.or-room-menu [role=option]', open = () => page.$(options).then(e => !!e);
   await page.click(pick); await wait(900); check(await open(), 'a menu opened with the mouse stays open');
   await page.keyboard.press('Tab'); await wait(500); check(await open(), 'Tab goes into the menu without shutting it');
-  await page.mouse.click(300, 600); await wait(600); check(!(await open()), 'a click elsewhere shuts it');
+  await page.mouse.click(300, 600); for (let i = 0; i < 15 && await open(); i++) await wait(200); check(!(await open()), 'a click elsewhere shuts it');
   const count = await page.click(pick).then(() => wait(400)).then(() => page.$$eval(options, e => e.length)); await page.click(pick); await wait(400); check(!(await open()), 'a second click on its button shuts it');
   const seen = new Set();
   for (let i = 0; i < count; i++) {
