@@ -46,6 +46,8 @@ public sealed class ContentDatabase
     /// <summary>The tutorial: its start, mentor, steps and closing card, and what it sets up (content/tutorial/tutorial.json; docs/TUTORIAL.md).</summary>
     public TutorialCatalog Tutorial { get; set; } = TutorialCatalog.Empty;
     /// <summary>How each start came here, in scenes before its first year (docs/EVENTS.md, "How you came here").</summary>
+    /// <summary>The words of the small things asked for, one a year (docs/GOALS.md).</summary>
+    public AskCatalog Asks { get; set; } = AskCatalog.Empty;
     public PrologueCatalog Prologue { get; set; } = PrologueCatalog.Empty;
     /// <summary>The written stories (docs/CAMPAIGNS.md).</summary>
     public CampaignCatalog Campaigns { get; set; } = CampaignCatalog.Empty;

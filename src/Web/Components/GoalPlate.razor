@@ -47,7 +47,21 @@
                     </div>
                 }
                 @* the head's own ambition, the last line of the same list (docs/GOALS.md, "One list"): it waits when it would pull against the aim *@
-                @if (g.Own is { } own) { <div class="aim-own @(own.Done ? "done" : "")" data-aim-own="@(own.Done ? "done" : "open")" title="@own.Stands"><span>@own.Text</span>@if (!own.Done) { <span class="aim-stands">@own.Stands</span> }</div> }
+                @if (g.Own is { } own) { <div class="aim-own @(own.Done ? "done" : "")" data-aim-own="@(own.Done ? "done" : "open")" title="@own.Stands"><span>@own.Text</span>@if (!own.Done && Ask == null) { <span class="aim-stands">@own.Stands</span> }</div> }
+                @* one small thing a year, asked by somebody at the table (docs/GOALS.md, "One small thing a year") *@
+                @if (Ask is { } ask)
+                {
+                    <div class="aim-ask @(ask.Done ? "done" : "")" data-aim-ask="@(ask.By == null ? "thanks" : ask.Done ? "done" : "open")">
+                        @if (ask.Thanks.Length > 0 && ask.ThanksBy is { } tb) { <p class="aa-thanks" data-ask-thanks="1">“@ask.Thanks” <b>@tb.Name</b></p> }
+                        @if (ask.By is { } by)
+                        {
+                            <div class="aa-row"><Portrait Id="@by.Id" Name="@by.Name" Sex="@by.Sex" Age="@by.Age" Accent="@Accent" Size="40" />
+                                <p class="aa-says">“@ask.Says” <b>@by.Name</b></p></div>
+                            <div class="aa-do" title="@ask.Stands"><span>@ask.Do</span>
+                                @if (ask.Done) { <span class="aa-ok"><Icon Name="check" Tone="good" Size="14" />Done</span> } else { <button class="ui-btn sm" data-ask-go title="@ask.Stands" @onclick="() => OnGo.InvokeAsync(ask.Target)">Go there</button> }</div>
+                        }
+                    </div>
+                }
                 @if (g.Was.Length > 0) { <div class="aim-was">@g.Was</div> }
             }
             @if (g.Ruin is { } r)
@@ -72,6 +86,9 @@
 
 @code {
     [Parameter] public Goal? Goal { get; set; }
+    /// <summary>The small thing asked for this year, and the house's colour for the face of whoever asks.</summary>
+    [Parameter] public AskShown? Ask { get; set; }
+    [Parameter] public string Accent { get; set; } = "#888888";
     /// <summary>The year of the saga, for "year 3 of 10".</summary>
     [Parameter] public int Year { get; set; }
     [Parameter] public EventCallback<string> OnGo { get; set; }

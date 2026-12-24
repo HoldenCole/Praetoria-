@@ -330,6 +330,8 @@ public sealed class World
     /// <summary>The house's aim once the start's own goal is over (docs/GOALS.md, "An aim for each head"): chosen for each head from the
     /// house as it stands, and a new one when it is met. Null until the start's goal ends; it changes nothing the rules read.</summary>
     public HouseAim? Aim { get; set; }
+    /// <summary>The small thing asked for this year at the head's table, or null (Presentation.SmallAsks).</summary>
+    public SmallAsk? Ask { get; set; }
     /// <summary>What the player's house is known for, one for each aim it has met, each a line of its ledger (Presentation.AimPayoff).</summary>
     public List<HouseHonour> Honours { get; set; } = new();
     /// <summary>Posts of the player's house a death or a succession has emptied (docs/HOUSEHOLD.md, "Posts a death empties"): each is an

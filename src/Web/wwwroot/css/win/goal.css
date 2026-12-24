@@ -57,6 +57,13 @@
 .aim-was { margin-top: .4667rem; color: var(--good); font-size: .8rem; }
 /* the head's own ambition: the last line of the same list, under the house's steps */
 .aim-own { display: grid; gap: .2rem; margin-top: .5333rem; padding-top: .4667rem; border-top: 1px dashed rgba(108, 174, 153,.22); color: var(--ink-dim); font-size: .8667rem; }
+/* one small thing a year: who asks, in their words, and what it comes to */
+.aim-ask { display: grid; gap: .4rem; margin-top: .5333rem; padding-top: .5333rem; border-top: 1px dashed rgba(108, 174, 153,.22); }
+.aim-ask p { margin: 0; } .aa-row { display: grid; grid-template-columns: auto 1fr; gap: .6rem; align-items: start; }
+.aa-says, .aa-thanks { font: italic 400 .9333rem/1.35 var(--f-prose); color: var(--ink); } .aa-thanks { color: var(--ink-dim); }
+.aim-ask p b { font: 500 .8rem/1 var(--f-ui); color: var(--ink-mute); white-space: nowrap; }
+.aa-do { display: flex; align-items: center; justify-content: space-between; gap: .6rem; font-size: .8667rem; color: var(--ink-dim); } .aa-do .ui-btn { flex: none; }
+.aa-ok { display: inline-flex; align-items: center; gap: .25rem; color: var(--good, #8cc47e); flex: none; } .aim-ask.done .aa-do > span:first-child { text-decoration: line-through; color: var(--ink-mute); }
 .aim-own.done span:first-child { color: var(--ink-mute); text-decoration: line-through; text-decoration-color: rgba(108, 174, 153,.55); }
 .aim-own .aim-stands { font-size: .8rem; color: var(--ink-mute); }
 .aim-ruin { margin-top: .6667rem; padding: .4667rem .6rem; border-left: 3px solid var(--ember); background: linear-gradient(90deg, rgba(150, 38, 22,.42), rgba(150, 38, 22,.08)); color: #f1d8cb; font-size: .8rem; }

@@ -1,0 +1,99 @@
+{
+  // One small thing a year, asked by somebody at your table (docs/GOALS.md, "One small thing a year"). "says" is how it is asked, "do" what it
+  // comes to in plain words, "thanks" what they say once it is done. {about} is the person it is about, by first name; {post} an empty post;
+  // {sum} an amount in credits. Asked in turn, a line not used lately first.
+  "asks": {
+    "company": {
+      "do": "Think of something to do for {who}, and do it this year.",
+      "says": [
+        "I see you at dinner. I do not think that you see me. Come and find me, one day this year, when nobody wants anything signed.",
+        "You asked me last month how I was, and you had left the room before I said. I am all right. Ask me again some time, sitting down.",
+        "I counted. We have had four talks this year, and three of them were about the drains.",
+        "They say in the kitchen that you like me. I said I would need to see some evidence.",
+        "I am not complaining. I am only saying that the dog knows your step better than I do.",
+        "There was a time when you told me things. I miss it. Even the dull ones."
+      ],
+      "thanks": [
+        "That was a good day. I have written it down, so that you cannot say it did not happen.",
+        "Well. I take back about half of what I said to the cook.",
+        "You did remember, then. I had a whole speech ready for if you did not.",
+        "I slept well after that. I thought that you should know."
+      ]
+    },
+    "amends": {
+      "do": "Do something kind for {about}, who thinks little of you just now.",
+      "says": [
+        "{about} leaves the room when you come into it. You may not have noticed. Everyone else has. Would you try, this year?",
+        "I do not know what is wrong between you and {about}, and I am not asking. I would just like one supper where nobody studies the wallpaper.",
+        "{about} will not say it, so I will. You were hard, and it stuck. A small thing would do. It would not take a statue.",
+        "Somebody has to go first, with {about}. I have looked at the two of you, and I am afraid it is you.",
+        "I sat between you and {about} for a whole hour and learned a great deal about the soup. Mend it, please."
+      ],
+      "thanks": [
+        "{about} laughed at supper. The whole table stopped to look.",
+        "I do not know what you said to {about}. Do not tell me. It worked.",
+        "{about} asked me how you were. You had better sit down.",
+        "It is not mended all the way, you and {about}, but the door is open. Thank you."
+      ]
+    },
+    "friend": {
+      "do": "Do {about} a good turn, so that they think better of you by the year's end.",
+      "says": [
+        "We have a great many people who are not our enemies, and hardly any who would lend us a ladder. Start with {about}.",
+        "I met {about} once, on a landing stage, in the rain. They gave me half of their umbrella. That is somebody to know.",
+        "{about} is asked to everything and trusts nobody there. A kind word this year would be the only one in the post.",
+        "When it goes wrong, and it does, who comes? I made a list. It was short. I would like to see {about} on it.",
+        "You could do worse than {about}. You have done worse. I was at the dinners."
+      ],
+      "thanks": [
+        "{about} has written, and it is not about money. I have read it twice to make sure.",
+        "{about} spoke up for us, I hear, at somebody else's table. That is how it starts.",
+        "They tell me {about} asked after the children by name. Well done.",
+        "I have put {about} on the list. In pencil, but it is there."
+      ]
+    },
+    "save": {
+      "do": "End the year with {sum} in the treasury, or more.",
+      "says": [
+        "I would like to open the strongbox once this year and not hear an echo. {sum} by the year's end. That is all I ask.",
+        "My mother kept a jar on a high shelf for the bad year, and the bad year always came. Could we have {sum} in ours?",
+        "The steward goes pale when I ask about money, and it is spreading to the rest of the staff. {sum}, by the end of the year. For their health.",
+        "We buy as if the roof cannot leak. Put {sum} by this year, and I will stop looking at the ceiling."
+      ],
+      "thanks": [
+        "I went down and looked at it. Then I shut the lid again. It was lovely.",
+        "The steward was humming this morning. I did not know that the steward could.",
+        "It is on the high shelf, so to speak. Now let the roof leak.",
+        "I shall sleep now, and so will half of the household."
+      ]
+    },
+    "post": {
+      "do": "Find somebody for {post}.",
+      "says": [
+        "There is still nobody for {post}. People keep bringing the questions to me, and I have started making up the answers.",
+        "{Post} has been empty a while. Somebody has begun leaving hats there. Do find us a person.",
+        "I do not mind who it is. I mind that it is nobody. Fill {post}, before the year is out.",
+        "Three letters came this week about {post}, or the lack of anyone in it. I put them on the empty desk with the others."
+      ],
+      "thanks": [
+        "The hats have gone. You would be surprised how much better that feels.",
+        "They started on the letters at once. I could hear the sighing from the hall.",
+        "Good. Now, when people ask me, I can point."
+      ]
+    },
+    "build": {
+      "do": "Begin one building this year, on any of your worlds.",
+      "says": [
+        "Nobody has put one brick upon another here in an age. Build something this year. I do not much care what.",
+        "People ask what we have done for them, and I say that we are thinking about it. Could we begin something? With a hole, and a rope round it?",
+        "The masons have all gone abroad for work. They send cards. Give them a reason to come home.",
+        "Your name is on a good many papers and on no doors. I would like to see one door."
+      ],
+      "thanks": [
+        "I went and looked at the hole. There was a crowd. Somebody was selling buns.",
+        "They let me lay a brick. It is the crooked one. You will know it.",
+        "It is a very fine hole. I have told everyone that it is ours."
+      ]
+    }
+  }
+}

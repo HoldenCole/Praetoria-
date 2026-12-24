@@ -25,7 +25,7 @@
    "story": 5,
    "casual": 4
   },
-  "state": "Two stories and three starts are out; two more built, three to write"
+  "state": "Built for all eight starts; the last three are not out yet"
  },
  {
   "what": "Different opening events in every saga",
@@ -33,7 +33,7 @@
   "adds": {
    "strategy": 3.5
   },
-  "state": "Built, not out yet"
+  "state": "Out"
  },
  {
   "what": "Positions, reserves, targets and ground that matter in battle",
@@ -41,7 +41,7 @@
   "adds": {
    "war": 3.5
   },
-  "state": "To do"
+  "state": "Built, not out yet"
  },
  {
   "what": "Courtship and marriage as written scenes",
@@ -57,7 +57,7 @@
   "adds": {
    "story": 2.5
   },
-  "state": "Begun: courtship and marriage are out"
+  "state": "Built, not out yet"
  },
  {
   "what": "Bigger wars early: a start already at war, with allies and several fronts",
@@ -73,7 +73,7 @@
   "adds": {
    "strategy": 2.5
   },
-  "state": "To do"
+  "state": "Built, not out yet"
  },
  {
   "what": "A map kept clear while you give orders",
@@ -90,7 +90,7 @@
   "adds": {
    "story": 2
   },
-  "state": "To do"
+  "state": "Built, not out yet"
  },
  {
   "what": "Four times the words for events that repeat",
@@ -98,7 +98,7 @@
   "adds": {
    "story": 2
   },
-  "state": "To do"
+  "state": "Mostly built, not out yet"
  },
  {
   "what": "Sieges as decisions: blockade, bombard or storm",
@@ -106,7 +106,7 @@
   "adds": {
    "war": 2
   },
-  "state": "To do"
+  "state": "Built, not out yet"
  },
  {
   "what": "More a poor house can afford in its first year",
@@ -114,7 +114,7 @@
   "adds": {
    "strategy": 2
   },
-  "state": "To do"
+  "state": "Built, not out yet"
  },
  {
   "what": "Forecasts that count everything that will happen",
@@ -122,7 +122,7 @@
   "adds": {
    "strategy": 1.5
   },
-  "state": "To do"
+  "state": "Built, not out yet"
  },
  {
   "what": "Taking the capital or breaking a house shakes the Republic",
@@ -130,7 +130,7 @@
   "adds": {
    "war": 1.5
   },
-  "state": "To do"
+  "state": "Built, not out yet"
  },
  {
   "what": "Portraits that match the person: age, likeness, children, feeling",
@@ -139,7 +139,7 @@
    "story": 1.5,
    "casual": 4.5
   },
-  "state": "To do"
+  "state": "Being drawn"
  },
  {
   "what": "Each saga opens by playing how you came here",
@@ -147,7 +147,7 @@
   "adds": {
    "story": 1.5
   },
-  "state": "Next: campaigns"
+  "state": "Built, not out yet"
  },
  {
   "what": "Ships and captains with histories and honours",
@@ -155,7 +155,7 @@
   "adds": {
    "war": 1.5
   },
-  "state": "To do"
+  "state": "Ships are built, not out yet; captains to do"
  },
  {
   "what": "A story mode, where the steward runs the accounts",
@@ -171,7 +171,7 @@
   "adds": {
    "strategy": 1
   },
-  "state": "To do"
+  "state": "The question is built, not out yet; plot endings to do"
  },
  {
   "what": "Every order button in plain sight: the fleet bar, its Send button and the build buttons",
@@ -195,7 +195,7 @@
   "adds": {
    "casual": 1.5
   },
-  "state": "To do"
+  "state": "Out"
  },
  {
   "what": "Reports never cut short above their answers",
@@ -203,7 +203,7 @@
   "adds": {
    "casual": 1
   },
-  "state": "To do"
+  "state": "Out"
  },
  {
   "what": "One small win within reach every year",
@@ -211,6 +211,6 @@
   "adds": {
    "casual": 1
   },
-  "state": "To do"
+  "state": "Built, not out yet"
  }
 ]

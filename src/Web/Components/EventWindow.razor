@@ -28,6 +28,7 @@
     string scene = others.Any(o => o.role == "superior") ? "bridge" : SceneArt.For(b.Item.Fired.Def, b.Title);
     var paras = (b.Body ?? "").Replace("\r", "").Split("\n", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
     bool dropCap = (b.Body ?? "").Length > 200;
+    bool fight = !b.Resolved && b.Go.Length > 0 && b.Item.Question?.Kind == Questions.Battle;
     string tier = b.Resolved ? "Answered" : b.Waiting ? "Waiting on your answer" : b.Setpiece ? "A turning point" : b.Tier == "AMBIENT" ? "In passing" : "A situation";
     var told = b.Resolved ? G.AnsweredOf(b.Item) : null; bool outcome = told != null && !_reread;
     var chapter = G.Content!.Campaigns.ChapterOf(b.Item.Fired.Def.Id);   // a written story's own report says which chapter it is (docs/CAMPAIGNS.md)
@@ -128,6 +129,13 @@
                 }
                 else
                 {
+                    @if (fight)
+                    {
+                        @* a battle is yours to fight: that is the first plate, and handing it to another the second (the price trend, 2026-12-23: "Fight it yourself is a small link, the big button gives it away") *@
+                        <button class="choice ev-ch ev-fight" data-question-go="@b.Go" @onclick="() => OnGo.InvokeAsync(b.Go)">
+                            <span class="n"><Icon Name="crossed-sabres" Tone="brass" Size="16" /></span><span class="ev-ch-t"><span class="label">Fight it yourself, round by round.</span></span>
+                        </button>
+                    }
                     @for (int i = 0; i < b.Choices.Count; i++)
                     {
                         var ch = b.Choices[i]; int n = i + 1; int at = i;
@@ -155,7 +163,7 @@
                     <button class="ev-later" title="@("It waits in the list at the right. " + b.Lapse)" @onclick="OnClose">Set it aside for now</button>
                     <i class="dot"></i>
                     <span title="@b.Lapse"><Icon Name="hourglass" Tone="brass" Size="15" />@b.Due</span>
-                    @if (b.Go.Length > 0) { <i class="dot"></i><button class="ev-later ev-go" data-question-go="@b.Go" @onclick="() => OnGo.InvokeAsync(b.Go)">@b.GoSays</button> }
+                    @if (b.Go.Length > 0 && !fight) { <i class="dot"></i><button class="ev-later ev-go" data-question-go="@b.Go" @onclick="() => OnGo.InvokeAsync(b.Go)">@b.GoSays</button> }
                     @* a yearly chore may be kept: the answer given now is given every year after, while the case is routine (persona playtest round 1, H-03) *@
                     @if (b.Item.Question?.Standing is { Length: > 0 } st && me != null && Praetoria.Core.Systems.LadderSystem.StandingRefusal(w, me, st) == null)
                     {

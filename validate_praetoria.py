@@ -577,6 +577,18 @@ def validate_prologue():
                 for ef in c["effects"]:
                     if ef["type"] not in EFF: errors.append(f"[{at}] unknown effect '{ef['type']}'")
 
+def validate_asks():
+    """One small thing a year (content/asks.json): each kind has what it comes to, four ways of asking or more and three of thanks, and only the tokens the game fills."""
+    if BUNDLE: return
+    p=os.path.join(os.path.dirname(os.path.abspath(__file__)),"content","asks.json")
+    if not os.path.exists(p): return
+    d=json.loads(re.sub(r"^\s*//.*$","",open(p,encoding="utf-8").read(),flags=re.M))["asks"]
+    for k,a in d.items():
+        if len(a["says"])<4 or len(a["thanks"])<3: errors.append(f"[asks {k}] needs 4 ways of asking and 3 of thanks")
+        for s in [a["do"]]+a["says"]+a["thanks"]:
+            for t in re.findall(r"\{(\w+)\}",s):
+                if t not in ("who","about","sum","post","Post"): errors.append(f"[asks {k}] unknown token '{t}'")
+
 def main():
     ev,tx,sp,bd,sc=load_corpus()
     validate_no_em_dash()
@@ -584,6 +596,7 @@ def main():
     validate_events(ev,tx)
     validate_tutorial(ev,sc)
     validate_prologue()
+    validate_asks()
     if not BUNDLE: validate_creation()
     specs,builds=validate_holdings(sp,bd)
     nbiz=validate_businesses(set(specs)|EXIST_SPECS) if not BUNDLE else 0

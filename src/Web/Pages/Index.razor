@@ -156,7 +156,7 @@ else
         @* the goal under the top bar (docs/GOALS.md): on the map only, so it never sits under a docked window. While the tutorial runs its
            coach stands in the aim's place, on the map and beside a window alike, and the aim waits for it (docs/TUTORIAL.md) *@
         @if (G.Coach() is { } coach) { <Coach Model="coach" OnGo="Go" OnFinished="TutorialDone" /> }
-        else if (_screen == "galaxy") { <GoalPlate Goal="@(_set.Guided ? G.Goal() : Goals.Unguided(G.Goal()))" Year="@G.World!.Turn" OnGo="Go" OnPutAway="PutAimAway" /> }
+        else if (_screen == "galaxy") { <GoalPlate Goal="@(_set.Guided ? G.Goal() : Goals.Unguided(G.Goal()))" Year="@G.World!.Turn" Ask="@(_set.Guided ? SmallAsks.For(G.World!, G.Content!) : null)" Accent="@(G.World!.House(G.World.Protagonist?.HouseId ?? "")?.AccentColor ?? "#888888")" OnGo="Go" OnPutAway="PutAimAway" /> }
         <Toasts Notes="Notes()" Paused="front" Hidden="@(_brief && G.World is { InAcademy: false, IsDynastyDead: false })" OnGo="Go" />
         <Outliner Model="m" OnOpenReport="OpenReport" OnGo="Go" Folded="@(_screen != "galaxy" || _narrow || _clear)" Waiting="@(_cards.Count > 0 ? _cards[0] : null)" OnMoment="ShowMoment" />
         @* the console (3.8): the map tools, the map modes as joined sockets, the legend; the minimap and its caption (the mode, and the
@@ -292,7 +292,7 @@ else
         {
             <SettingsBox OnClose="() => _settings = false" OnChanged="ReadSettings" />
         }
-        @if (_battle != null && G.World != null) { <BattleWindow BattleId="@_battle" OnClose="() => _battle = null" /> }
+        @if (_battle != null && G.World != null) { <BattleWindow BattleId="@_battle" Left="@(_left?.Id == _battle ? _left : null)" OnClose="() => _battle = null" /> }
         @if (_yard != null) { <ShipyardBox SystemId="@_yard" OnClose="() => _yard = null" OnGo="to => { _yard = null; Go(to); }" /> }
         @if (_box == "fill") { <FillPostsBox OnClose="() => _box = null" /> } else if (_box == "finder") { <FinderBox OnClose="() => _box = null" OnGo="to => { _box = null; Go(to); }" /> }
         <ProfileCard OnGo="Go" />
@@ -363,6 +363,8 @@ else
     private BriefingCard? _openReport;
     /// <summary>The battle whose window is open ("battle:&lt;turn&gt;:&lt;system&gt;"), or null.</summary>
     private string? _battle;
+    /// <summary>A battle just left to the admiral: the window shows its result, though it is no longer joined.</summary>
+    private JoinedBattle? _left;
     /// <summary>The event window in front, so a digit on a locked answer can flash what it needs.</summary>
     private EventWindow? _eventWin;
     /// <summary>The reports Enter has already put in front this year: Enter opens each unanswered one once, then ends the year.</summary>
@@ -682,7 +684,13 @@ else
     }
     private void Answer((BriefingCard card, string choiceId) pick)
     {
-        if (G.Resolve(pick.card.Item, pick.choiceId, pick.card.Title, pick.card.Choices.FirstOrDefault(c => c.Id == pick.choiceId)?.Label ?? "")) Sfx.Play(Soundscape.Answer);
+        // a battle left to the admiral shows how it went, in the battle's own window (the price trend, 2026-12-23: "no result shown at all")
+        var fought = pick.card.Item.Question is { Kind: Questions.Battle } q && G.World is { } w ? FleetSystem.Joined(w, q.Key[(Questions.Battle.Length + 1)..]) : null;
+        if (G.Resolve(pick.card.Item, pick.choiceId, pick.card.Title, pick.card.Choices.FirstOrDefault(c => c.Id == pick.choiceId)?.Label ?? ""))
+        {
+            Sfx.Play(Soundscape.Answer);
+            if (fought != null && FleetSystem.Joined(G.World!, fought.Id) == null) { _openReport = null; _left = fought; _battle = fought.Id; }
+        }
     }
     /// <summary>The report open in the event window, as the world now has it.</summary>
     private BriefingCard? OpenCard() => _openReport == null ? null : G.Court().Briefing.FirstOrDefault(b => ReferenceEquals(b.Item, _openReport.Item));

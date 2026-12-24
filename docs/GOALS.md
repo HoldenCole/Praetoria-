@@ -89,6 +89,15 @@ head's aim is met:
 
 A great aim met brings 10 legitimacy as well, and a scene of its own with the ones still left.
 
+### One small thing a year (`SmallAsks`, `content/asks.json`)
+Built 2026-12-24 (the casual buyer: "one small win within reach every year"). From the second year, as each year opens, somebody at the head's
+table asks for one thing that can be done in it, in their own words, with their face: an hour of the head's company, peace with one of the
+family who thinks little of the head, a friend made in another house, a sum put by (a little over what the year would bring), an empty post
+filled, or a building begun. It stands on the aim's plate under the head's own ambition, with Go there. Nothing is lost if it is not done and
+nobody mentions it. Done, it is weighed as the year ends: the one who asked thinks 6 better of the head, the house gains 1 legitimacy, and the
+plate has their thanks for a year. Which thing, by whom and in which words go by a hash of the year; none of the last three comes again. It is
+part of the guidance, so a sandbox does not show it (it still counts if it is done).
+
 ### One list
 
 The first years, the aim and the ambition used to pull three ways: The New Man's first years told him to buy goods or found a

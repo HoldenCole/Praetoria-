@@ -521,3 +521,6 @@ Said by more than one player, unprompted:
 `tools/browser/driver.js` keeps one browser open on one game and answers over HTTP: the screen as text, every control
 with its tooltip, a click, an end of turn. `tools/browser/PLAYING.md` says how. A playthrough of twenty-five years takes
 about an hour.
+
+The opening scenes ("How you came here") are not shown to a scripted browser, so that the checks begin where they always did. A script that
+should see them sets `praetoria.prologue` to `on` in the browser's storage before the saga begins; `driver.js` does.

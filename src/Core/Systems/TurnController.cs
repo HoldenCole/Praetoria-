@@ -548,7 +548,7 @@ public sealed class TurnController
         using (Perf.Time("end:disown")) { DisownSystem.Tick(World); ElectionWatches.Warn(World, _content.Offices); }   // struck from the line, cast out, and the undutiful will (docs/HOUSEHOLD.md); then, after the year's deaths, the warning before a count: the living who may stand (docs/QOL_PLAYTEST.md, item 14) — RNG-free
         using (Perf.Time("end:houses")) { HouseSystem.Tick(World); }      // names that have lost everything pass out of the rolls (GDD §13) — RNG-free
         FallenHouse.Tick(World);   // the player's house: its last world lost, for the aim (docs/GOALS.md) — RNG-free
-        Vacancies.Sweep(World); Presentation.HouseAims.Tick(World, _content);   // empty posts filled or long empty are let go; a head's aim, chosen or the next given (docs/GOALS.md, "An aim for each head") — RNG-free
+        Vacancies.Sweep(World); Presentation.HouseAims.Tick(World, _content); Presentation.SmallAsks.Tick(this, _content);   // empty posts filled or long empty are let go; a head's aim, chosen or the next given (docs/GOALS.md, "An aim for each head") — RNG-free
         EdictSystem.EndWithIssuers(World);   // an edict whose issuer has left the position this year (an election, a seat, the powers, a death) ends with it (docs/EDICTS.md); RNG-free
         LegitimacyBook.CloseYear(World);   // what moved each house's legitimacy this year is entered, and adds up (docs/TITLES.md) — RNG-free
         RegardBook.CloseYear(World);   // the causes of what the dead thought, or what was thought of them, are let go

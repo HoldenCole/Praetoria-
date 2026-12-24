@@ -22,7 +22,7 @@
 @{
     var w = G.World!; var fs = G.Turn!.Fleets; string mine = w.Protagonist?.HouseId ?? "";
     var live = FleetSystem.Joined(w, BattleId);
-    if (live != null) _b = live;
+    if (live != null) _b = live; else _b ??= Left;
 }
 @if (_b is { } b && b.Involves(mine))
 {
@@ -152,6 +152,8 @@
     /// while the cards were clicked, G-01).</summary>
     private ElementReference _field;
     private bool _show;
+    /// <summary>A battle fought before the window opened (left to the admiral from its question), for its result.</summary>
+    [Parameter] public JoinedBattle? Left { get; set; }
 
     protected override async Task OnAfterRenderAsync(bool first)
     {

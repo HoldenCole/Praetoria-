@@ -276,7 +276,7 @@
    beside End Year while there is room for it there, above End Year where a window leaves none, and always over the picked world's strip */
 .gs-shell.game:not(:has(.aim-plate.coach)) .galaxy .order-bar { top: auto; bottom: var(--ob-b, var(--edge)); left: calc(var(--free-l) + .8rem); transform: none; width: min(40rem, var(--ob-w, 40rem)); }
 :root.ob-tight .gs-shell.game .aim-plate:not(.folded):not(.coach) { width: auto; max-width: 19rem; padding: .4667rem .8rem .4667rem .5333rem; align-items: center; }
-:root.ob-tight .gs-shell.game .aim-plate:not(.coach) :is(.aim-steps, .aim-next, .aim-was, .aim-ways, .aim-own) { display: none; }
+:root.ob-tight .gs-shell.game .aim-plate:not(.coach) :is(.aim-steps, .aim-next, .aim-was, .aim-ways, .aim-own, .aim-ask) { display: none; }
 :root.ob-tight .gs-shell.game .aim-plate:not(.coach) .aim-title { font-size: .9333rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* the fleet's main orders, opened from the bar */
 .order-bar .ob-more { display: inline-flex; align-items: center; gap: .3rem; } .order-bar .ob-more.on { box-shadow: inset 0 2px 4px #000000, inset 0 -2px 0 var(--brass); }
