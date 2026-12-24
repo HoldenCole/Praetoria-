@@ -13,7 +13,7 @@ public static class SceneArt
     /// <summary>The paintings there are (img/scenes/&lt;name&gt;.webp).</summary>
     public static readonly IReadOnlyList<string> Scenes = new[]
     {
-        "audience", "battle", "bridge", "court", "dispatch", "family", "feast", "funeral", "intrigue", "market", "senate",
+        "audience", "battle", "bridge", "own", "court", "dispatch", "family", "feast", "funeral", "intrigue", "market", "senate",
         "shipyard", "steppe", "triumph", "unrest", "world",
         // the moments' own (SceneArt.Variants): no kind of moment shows the same painting twice running
         "battle-2", "battle-3", "broken-peace", "victory-2", "victory-3", "birth-2", "birth-3", "funeral-2", "funeral-3",

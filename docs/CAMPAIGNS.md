@@ -27,7 +27,7 @@ report's versions.
 
 **The rules it keeps** (`CampaignSystem`):
 - One chapter a year at most, in order.
-- The cast do not die of age while the story is being told. They can still die in battle or by a blade; a chapter that needs someone gone is passed over.
+- The cast do not die of age while the story is being told. A battle wounds them and does not kill them. They can still die by a blade; a chapter that needs someone gone is passed over.
 - The story ends if its lead is no longer the player.
 - An open start is never given a chapter.
 

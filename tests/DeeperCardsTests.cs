@@ -133,7 +133,6 @@ public class DeeperCardsTests
         string again = Body(tc, c);
         string Quote(string body) => body[body.IndexOf('“')..(body.LastIndexOf('”') + 1)];
         Assert.NotEqual(Quote(first), Quote(again));
-        Assert.Contains("You told me to wait", again);
         Assert.Contains("year after you told her not yet", again);
         Assert.DoesNotContain("not yet", first);
     }

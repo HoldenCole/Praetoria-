@@ -46,9 +46,10 @@ public static class SmallAsks
     {
         var w = tc.World; var table = TableSystem.Household(w, head).Where(c => Opinion.Of(w, c.Id, head.Id) > -40).ToList(); if (table.Count == 0) return;
         ulong h = Hash($"{head.Id}|{ask.Turn}"); int from = (int)(h % (ulong)Kinds.Length);
-        for (int i = 0; i < Kinds.Length; i++)
+        // none of the last few; or, in a house where little else fits, only not the last
+        for (int i = 0; i < Kinds.Length * 2; i++)
         {
-            string kind = Kinds[(from + i) % Kinds.Length]; if (ask.Before.Any(b => b.StartsWith(kind + ":", StringComparison.Ordinal)) || content.Asks.Of(kind) is not { } words) continue;
+            string kind = Kinds[(from + i) % Kinds.Length]; if (ask.Before.Skip(i < Kinds.Length ? 0 : ask.Before.Count - 1).Any(b => b.StartsWith(kind + ":", StringComparison.Ordinal)) || content.Asks.Of(kind) is not { } words) continue;
             var by = table[(int)(h / 7 % (ulong)table.Count)]; ask.AboutId = ""; ask.Key = ""; ask.Base = ask.Want = 0;
             switch (kind)
             {

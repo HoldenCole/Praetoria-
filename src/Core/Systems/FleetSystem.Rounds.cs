@@ -727,7 +727,7 @@ public sealed partial class FleetSystem
         double chance = Math.Min(FallMax, HitPerLoss * lost / before * (s.Style == "front" ? _rules.FrontDeathMult : 1.0));
         if (aimedAt) chance = Math.Min(FallMax, LineOut.FlagshipBase + LineOut.FlagshipMult * chance);
         if (uHit >= chance || w.Char(s.CommanderId) is not { Alive: true } c) return;
-        s.FallenId = c.Id; s.Killed = uKill < KilledShare;
+        s.FallenId = c.Id; s.Killed = uKill < KilledShare && !CampaignSystem.SparedInBattle(w, c);
         var here = LineFleets(w, b, s);
         Character? next = Lead(w, here, except: c.Id).C;   // the best commander left in the line takes over (round 3: one rule for who leads)
         if (next != null && (next.Id == c.Id || Captive(next))) next = null;

@@ -347,7 +347,7 @@ public sealed class TurnController
             if (StartPlot.Due(World) is { } plot && Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { plot }, _briefing.Select(b => b.Fired.Def.Id)) is { } step)
             { _briefing.Add(new BriefingItem(step)); StartPlot.Dealt(World); World.WorldCounters[Director.LullCounter] = 0; }
             // an aim met as the last year closed: the scene of it, with what to set out for next (Presentation.AimPayoff)
-            if (Presentation.AimPayoff.Due(World, _content) is { } met)
+            if (!EventEngine.BurialWaiting(World) && Presentation.AimPayoff.Due(World, _content) is { } met)   // never ahead of a funeral: it waits a year
             {
                 Presentation.AimPayoff.Raise(World, _content, met.Kin, met.Foe);
                 if (Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { Presentation.AimPayoff.Flag }, _briefing.Select(b => b.Fired.Def.Id)) is { } done) { _briefing.Add(new BriefingItem(done)); told++; World.WorldCounters[Director.LullCounter] = 0; }
@@ -363,7 +363,7 @@ public sealed class TurnController
             { _briefing.Add(new BriefingItem(keys)); World.WorldCounters[Director.LullCounter] = 0; }
             // a siege the house presses has a scene from under its walls every other year, whatever else the year holds (SiegeScenes; docs/MILITARY.md)
             if (SiegeScenes.Due(World) && Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { SiegeScenes.PressedFlag }, _briefing.Select(b => b.Fired.Def.Id)) is { } walls)
-            { _briefing.Add(new BriefingItem(walls)); SiegeScenes.Told(World); World.WorldCounters[Director.LullCounter] = 0; }
+            { _briefing.Add(new BriefingItem(walls)); told++; SiegeScenes.Told(World); World.WorldCounters[Director.LullCounter] = 0; }
             // the Imperial court's report of the year, if it has one, is the year's report (ImperialCourt; round 2, F-01 and F-05)
             if (ImperialCourt.Check(World) is { } court)
             {

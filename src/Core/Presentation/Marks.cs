@@ -234,7 +234,7 @@ public static class Marks
     private static readonly HashSet<string> Bookkeeping = new(StringComparer.Ordinal)
     {
         Systems.FleetSystem.AdmiralFlag, "foreign", "nation_ruler", "nation_commander", "came_of_age", "heard_at_the_will", "heard_left_behind", "standing_heard",
-        "spouse_ambition_heard", "ships_counted", "mourned", "canvassed_every_door", "canvassed_with_coin", "had_a_grandchild", "named_a_child",
+        "spouse_ambition_heard", "ships_counted", "mourned", "canvassed_every_door", "canvassed_with_coin", "had_a_grandchild", "named_a_child", "against_you_at_the_capital", "holds_out_against_you",
         Systems.RegardDeeds.PlainWedding,   // what kind of wedding it was, for the slights of the capital
         Systems.DynastySystem.MarriedInChar, Systems.DynastySystem.SwornInChar,   // where one stands in the line, said by the line and the tree
     };

@@ -1406,7 +1406,7 @@ public sealed partial class FleetSystem
         {
             if (c.Flags.Contains(FlagFlag)) { c.Stress = Math.Min(100, c.Stress + 6); AmbitionSystem.Setback(w, c, "Lost a battle in command of a fleet."); continue; }   // the flag is not in the line
             double death = _rules.AdmiralDeathChance * (c.Flags.Contains(FrontFlag) ? _rules.FrontDeathMult : 1.0);
-            if (rng.NextDouble() < death)
+            if (rng.NextDouble() < death && !CampaignSystem.SparedInBattle(w, c))
             {
                 w.Log($"{c.Name} went down with the line.");
                 // war is forgotten at the peace, but not the death of a head or of a head's near blood (docs/FEUD.md)

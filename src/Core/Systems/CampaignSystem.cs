@@ -52,6 +52,9 @@ public static class CampaignSystem
     /// <summary>The people of a story still being told do not die of age before it is done with them. The dice are thrown all the same.</summary>
     public static bool Spared(World w, Character c) =>
         w.HasFlag("campaign_telling") && c.Flags.Any(f => f.StartsWith(CastPrefix, StringComparison.Ordinal)) && w.Protagonist is { } p && p.Flags.Contains(LeadFlag);
+    /// <summary>One of a story's people, the player aside: while it is being told a battle wounds them and does not kill them. The story of the
+    /// Long Command lost five of its eleven chapters to one lucky shot in year four (the suite of 2026-12-24).</summary>
+    public static bool SparedInBattle(World w, Character c) => c.Id != w.ProtagonistId && Spared(w, c);
     /// <summary>Whether the story is still being told, kept as a flag for what has no catalogue to hand.</summary>
     public static void Mark(World w, CampaignCatalog cat)
     { if (Running(w, cat) != null) w.WorldFlags.Add("campaign_telling"); else w.WorldFlags.Remove("campaign_telling"); }
