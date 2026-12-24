@@ -58,6 +58,25 @@ public class CampaignTests
         Assert.True(full >= 2, $"told whole in {full} of 3");
     }
 
+    /// <summary>Nine Days at the Gallows is told about one fortress: nobody of the Reach takes it, sues over it or courts its people meanwhile.</summary>
+    [Fact]
+    public void The_world_a_story_keeps_is_not_lost_and_its_war_is_the_storys()
+    {
+        for (ulong seed = 1; seed <= 2; seed++)
+        {
+            var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(Root(), "nine_days_at_the_gallows"), seed); var t = new TurnController(w, Content); t.SyncRng();
+            for (int y = 1; y <= 10; y++)
+            {
+                t.BeginTurn();
+                Assert.Equal("wray", w.Holding("wray_seat")!.OwnerId); Assert.True(w.AtWar("wray", "stroud"), $"year {y}"); Assert.False(w.Sieges.ContainsKey("wray_seat"));
+                Assert.DoesNotContain(t.Briefing, b => b.Fired.Def.Id is "the_envoy_of_peace" or "the_victors_terms" && b.Fired.Binding.All.Values.Any(id => id.StartsWith("stroud", StringComparison.Ordinal)));
+                Assert.DoesNotContain(w.Courtships, c => c.SuitorId is "amory_evander" or "stroud_emeric" || c.TargetId is "wray_davin");
+                foreach (var i in t.Briefing.Where(i => !i.Resolved).ToList()) { var open = t.Offer(i).FirstOrDefault(o => o.Available); if (open != null) t.Resolve(i, open.Choice.Id); }
+                t.EndTurn();
+            }
+        }
+    }
+
     [Fact]
     public void The_long_command_opens_at_war()
     {

@@ -133,7 +133,7 @@
   },
   {
    "id": "forty_pounds_of_onions",
-   "scene": "dispatch",
+   "scene": "dead-ground",
    "tier": "setpiece",
    "weight": 80,
    "repeatable": false,
@@ -404,7 +404,7 @@
   },
   {
    "id": "somebodys_boy",
-   "scene": "gallery-moon",
+   "scene": "night-door",
    "tier": "setpiece",
    "weight": 80,
    "repeatable": false,
@@ -846,7 +846,7 @@
   },
   {
    "id": "two_folding_chairs",
-   "scene": "two-chairs",
+   "scene": "folding-chairs",
    "tier": "setpiece",
    "weight": 80,
    "repeatable": false,
@@ -966,7 +966,7 @@
   },
   {
    "id": "boots_with_tassels",
-   "scene": "broken-peace",
+   "scene": "dead-ground",
    "tier": "setpiece",
    "weight": 80,
    "repeatable": false,
@@ -1110,7 +1110,7 @@
   },
   {
    "id": "what_a_tree_is_for",
-   "scene": "garden-fountain",
+   "scene": "gallery-moon",
    "tier": "setpiece",
    "weight": 80,
    "repeatable": false,
@@ -1438,7 +1438,7 @@
   },
   {
    "id": "the_tenth_day",
-   "scene": "world",
+   "scene": "apple-tree",
    "tier": "setpiece",
    "weight": 80,
    "repeatable": false,

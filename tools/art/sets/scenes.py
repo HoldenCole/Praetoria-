@@ -552,6 +552,53 @@ def two_chairs():
     goblet((.36, 1.42, .54)); goblet((.90, 1.46, .54)); sheet((-1.02, 1.62, .66), .5, .52, cloth((.20, .06, .05), .9), 28, .05, 4, seed=2); [candle((X + x, 3.55, 2.08), h, 9) for x, h in ((-1.0, .20), (-.85, .13), (1.0, .17))]; picture_ = box((X, 3.68, 2.95), (1.0, .05, 1.15), wd); box((X, 3.65, 2.95), (.86, .04, 1.0), plain('canvas', (.05, .055, .07), .7))
     [shelves((sx, 3.72, 0), 1.35, 2.9, 0, 6, 8 + int(sx), wd) for sx in (-1.75, 2.85)]; lamp((X, 3.1, .7), 120, (1, .46, .18), .25); area((-3, -2.6, 3.2), (.6, 1.8, .4), 70, 2, (.52, .62, 1)); area((2.6, -1.5, 3.2), (.8, 1.8, .5), 40, 1.6, (1, .78, .56)); return dict(haze=(.024, (.20, .11, .07)))
 
+# ------------------------------------------------------------------ the Gallows and the ground before it (the campaign Nine Days at the Gallows)
+def trench(y, x0, x1, n, z=0, seed=0):
+    """an army's line at night: a bank of earth, and lamps along it, nicely spaced"""
+    e = stone((.10, .075, .05), .95, 0, .5); r = np.random.default_rng(seed)
+    boxes([((x, y + r.uniform(-.4, .4), z + .3), (r.uniform(2, 4), 1.6, r.uniform(.9, 1.5))) for x in np.arange(x0, x1, 2.2)], e, 'bank')
+    for x in np.linspace(x0, x1, n): rod((x, y - .6, z), (x, y - .6, z + 2.1), .05, wood(), 6); ball((x, y - .6, z + 2.2), .17, glow((1, .62, .28), 26), 12); halo((x, y - .8, z + 2.2), 3.0, (1, .55, .24), .5); lamp((x, y - 1.2, z + 2.0), 150, (1, .58, .26), .2)
+def tent(at, s, turn=0, lit=1.0, col=(.30, .27, .21)):
+    x, y, z = at; a = math.radians(turn); T = lambda u, v, h: (x + u * math.cos(a) - v * math.sin(a), y + u * math.sin(a) + v * math.cos(a), z + h); q = s
+    v = [T(-q, -q * 1.3, 0), T(q, -q * 1.3, 0), T(0, -q * 1.3, q * 1.35), T(-q, q * 1.3, 0), T(q, q * 1.3, 0), T(0, q * 1.3, q * 1.35)]; mesh('tent', v, [(0, 2, 5, 3), (1, 4, 5, 2), (3, 5, 4)], cloth(col, .95))
+    if lit: mesh('tentlit', v[:3], [(0, 1, 2)], glow((1, .52, .20), .8 * lit)); lamp(T(0, -q * 1.8, q * .5), 70 * q, (1, .52, .22), .3)
+def crane(at, h, turn=1, m=None):
+    """a ship-crane on the roof: a post, an arm and a rope, which against the light look like something else"""
+    x, y, z = at; m = m or steel((.10, .10, .11), .6); w = h * .05; box((x, y, z + h / 2), (w * 1.5, w * 1.5, h), m); box((x + turn * h * .30, y, z + h), (h * .82, w * 1.2, w * 1.2), m); rod((x + turn * .03 * h, y, z + h * .66), (x + turn * h * .30, y, z + h * .98), w * .4, m, 8); rod((x + turn * h * .66, y, z + h), (x + turn * h * .66, y, z + h * .56), w * .16, m, 6); box((x + turn * h * .66, y, z + h * .54), (w * 1.2, w * .8, w * 1.4), m)
+@scene
+def dead_ground():
+    look((-1.3, -4.9, 3.0), (1.7, 30, -5.2), 27); sky((.03, .045, .13), (.26, .15, .19), .8, clouds=.8, glow_=.9, az=75, glowcol=(1, .46, .22), stars=1.3, seed=21); sunlight((-.5, -.6, -.5), 1.5, (.60, .70, 1), 2); planet((-1250, 5200, 520), 560, 'moon', 11, air=(.5, .6, .8), power=.35)
+    st = stone((.17, .155, .145), .8, .1, 1, (1.1, .55)); box((0, 2.2, -5), (60, 1.6, 11.2), st, bevel=.03); [box((x, 2.2, .82), (1.05, 1.5, .75), st, bevel=.05) for x in (-12.6, -9.8, -7.0, -4.3, -.35, 2.25, 6.0, 8.6, 11.2)]; floor(60, 9, stone((.13, .12, .115), .7, 0, 1, (1.2, 1.2)), (0, -2.8, .02))
+    g = stone((.095, .075, .058), .95, 0, .25); land(320, 300, 3.2, 14, g, (0, 150, -12), base=4); land(9000, 5000, 700, 15, stone((.07, .06, .06), .95, 0, .004), (0, 4300, -160)); r = np.random.default_rng(5)
+    [lathe((x, y, -11.6), [(q, 0), (q * 1.25, .5), (q * 1.05, .75), (q * .6, .1), (0, -.3)], g, 26) for x, y, q in ((-7, 24, 2.6), (5, 31, 2.0), (13, 22, 3.0), (-15, 38, 3.2), (1, 44, 2.4), (21, 40, 2.8), (9, 49, 1.8))]
+    trench(46, -34, 40, 13, -11.2, 3); trench(68, -50, 58, 13, -10.8, 4); [tent((x, y, -10.6), q, t) for x, y, q, t in ((-24, 84, 2.6, 12), (-13, 90, 3.0, -8), (-3, 82, 2.6, 6), (9, 91, 3.0, -14), (20, 84, 2.7, 10), (-37, 92, 2.8, 4), (32, 93, 3, 0), (-19, 108, 3, 9), (2, 110, 3, -6), (15, 112, 3, 5), (43, 110, 3, -10), (-32, 118, 3, 0))]
+    mt = steel((.13, .13, .14), .45); gx, gy = 3.5, 1.0; rod((gx, gy - 1.9, 1.02), (gx + .5, gy + 4.4, 1.55), .20, mt, 28); rod((gx - .02, gy - 2.1, 1.0), (gx + .13, gy - .2, 1.16), .33, mt, 28); rod((gx + .47, gy + 4.1, 1.52), (gx + .5, gy + 4.45, 1.56), .26, mt, 28); [lathe((gx + sx * .62, gy - 1.0, .62), [(0, -.06), (.62, -.06), (.62, .06), (0, .06)], wood(), 30).__setattr__('rotation_euler', (0, math.pi / 2, 0)) for sx in (-1, 1)]; box((gx, gy - 1.0, .62), (1.1, .5, .5), wood())
+    rod((-7.4, 1.0, 0), (-7.4, 1.0, 2.7), .05, wood(), 8); rod((.4, 1.2, 0), (.4, 1.2, 2.7), .05, wood(), 8); rod((-7.4, 1.0, 2.62), (.4, 1.2, 2.62), .012, plain('rope', (.3, .26, .2)), 5); [sheet((x, 1.12, 2.6), w, h, cloth(c, .95), 0, .05, 2, seed=i) for i, (x, w, h, c) in enumerate(((-6.7, .7, .62, (.34, .32, .28)), (-5.8, .5, .7, (.24, .07, .06)), (-5.1, .55, .5, (.30, .29, .26)), (-4.45, .34, .5, (.10, .16, .24)), (-3.8, .6, .66, (.36, .33, .27)), (-.75, .3, .34, (.40, .36, .30)), (-.3, .3, .34, (.24, .07, .06))))]
+    person((-2.0, .95, 0), 168, BEHIND, sex='female', age=34, wear='coat', col=(.16, .13, .06), trim=(.42, .30, .16), hcol=(.17, .05, .02), seed=4); person((1.0, .8, 0), 160, STAND, sex='male', age=55, wear='coat', col=(.13, .11, .05), trim=(.36, .27, .15), hcol=GREY, seed=6, size=1.03)
+    lathe((2.45, .55, 0), [(0, 0), (.13, 0), (.13, .22), (.03, .26), (0, .26)], BRASS(), 20); lamp((2.4, .1, .5), 26, (1, .60, .28), .06); lamp((-3.0, -1.6, 1.9), 60, (1, .62, .32), .12); area((-5, -7, 6), (0, 2, 1), 260, 4, (.60, .70, 1)); return dict(haze=(.0036, (.13, .10, .13)), bloom=1.6)
+@scene
+def apple_tree(): return before_the_gallows(True)
+@scene
+def folding_chairs(): return before_the_gallows(False)
+def before_the_gallows(tree):
+    """the ground between the lines, with two folding chairs in the middle of it, and in the end a tree"""
+    look((-.5, -5.6, 1.45), (.75, 6, 1.95), 27); sky((.10, .15, .32), (.98, .58, .34), 1.05, clouds=.75, glow_=1.8, az=82, glowcol=(1, .56, .26), stars=.4, seed=9); sunlight((.55, .8, -.42), 3.4, (1, .70, .44), 2); planet((1900, 5400, 1500), 330, 'moon', 5, air=None)
+    g = stone((.15, .115, .065), .95, 0, .3); land(240, 220, 1.5, 8, g, (0, 100, -.05), flat=(0, 0, 8, 26, 0)); land(9000, 5000, 620, 9, stone((.10, .08, .075), .95, 0, .004), (0, 4600, -140)); r = np.random.default_rng(8)
+    fs = stone((.115, .10, .10), .8, .1, .3, (4, 2)); F = 95; box((-14, 96 + F, 11), (74, 24, 26), fs, bevel=.2); [box((x - 10, 84.5 + F, 25.0), (3.4, 2, 3.0), fs) for x in np.arange(-39, 34, 6.2)]; [lathe((x, 86 + F, -2), [(7.5, 0), (7, 30), (7.8, 31), (7.8, 34), (0, 34)], fs, 30) for x in (-51, 23)]; crane((-36, 92 + F, 24), 30, 1); crane((6, 92 + F, 24), 30, -1); boxes([((x - 10, 83.9 + F, z), (.7, .2, 1.3)) for x in np.arange(-36, 28, 4.1) for z in (6, 12, 18) if r.random() < .5], glow((1, .60, .28), 5)); box((-14, 83.7 + F, 4.5), (8, .8, 11), wood(), bevel=.05); trench(120, -70, 80, 12, 0, 6)
+    if tree:
+        bk = plain('bark', (.13, .085, .055), .9); X, Y = 2.35, 2.6; pts = [(X, Y, -.1), (X + .04, Y, .55), (X - .05, Y + .02, 1.15), (X + .03, Y, 1.7)]; [rod(pts[i], pts[i + 1], .075 - i * .015, bk, 12) for i in range(3)]; tips = []
+        for i in range(11):
+            an = i * 2.4; z = .95 + i * .075; q = .92 - i * .035; b = (X + q * math.cos(an), Y + q * math.sin(an), z + .55 + r.uniform(0, .25)); rod((X, Y, z), b, .024, bk, 7); tips.append(b); c = (b[0] + r.uniform(-.3, .3), b[1] + r.uniform(-.3, .3), b[2] + .35); rod(b, c, .012, bk, 6); tips.append(c); tips.append(tuple((np.array((X, Y, z)) + np.array(b)) / 2))
+        for k, c in enumerate(((.10, .19, .045), (.16, .24, .06), (.07, .14, .04))): boxes([((t[0] + r.normal(0, .19), t[1] + r.normal(0, .19), t[2] + r.normal(0, .16)), (.052, .008, .036)) for t in tips for _ in range(74)], plain('leaf%d' % k, c, .6), 'leaves%d' % k)
+        [ball((X + x, Y - .62, z), .066, plain('apple', (.50, .045, .03), .3), 20, (1, 1, .92)) for x, z in ((-.46, 1.36), (.22, 1.62), (.52, 1.28))]
+    def folding(x, y, t, c):
+        a = math.radians(t); T = lambda u, v, z: (x + u * math.cos(a) - v * math.sin(a), y + u * math.sin(a) + v * math.cos(a), z); w = wood((.16, .09, .045), .5); m = cloth(c, .95)
+        for sx in (-.24, .24): rod(T(sx, -.24, 0), T(sx, .22, .92), .016, w, 8); rod(T(sx, .24, 0), T(sx, -.22, .47), .016, w, 8)
+        [rod(T(-.24, v, z), T(.24, v, z), .014, w, 8) for v, z in ((-.24, .02), (.24, .02), (.22, .92), (-.22, .47))]; box(T(0, 0, .46), (.46, .44, .02), m, t, .004); box(T(0, .19, .80), (.46, .02, .20), m, t, .004, (-14, 0))
+    folding(-1.25, 1.35, 62, (.16, .13, .06)); folding(.45, 1.55, -58, (.11, .16, .22)); lathe((-.40, 1.05, 0), [(0, 0), (.16, 0), (.16, .34), (.18, .36), (0, .36)], wood(), 24); lathe((-.44, 1.02, .36), [(0, 0), (.035, 0), (.035, .11), (.014, .135), (.014, .16), (0, .16)], STEEL(), 18); [goblet((x, y, .36)) for x, y in ((-.34, 1.10), (-.50, 1.10))]
+    boxes([((x, y, .06 + h / 2), (.006, .004, h)) for x, y, h in ((cx + r.normal(0, .13), cy + r.normal(0, .13), r.uniform(.05, .24)) for cx, cy in ((r.uniform(-9, 9), r.uniform(-1.4, 16)) for _ in range(620)) for _ in range(22))], plain('grass', (.20, .19, .075), .9), 'grass'); [box((x, y, .10), (r.uniform(.2, .6), r.uniform(.2, .5), r.uniform(.12, .34)), stone((.20, .17, .15), .85), r.uniform(0, 90), .05) for x, y in ((-3.4, 3.2), (-4.6, 5), (4.6, 4.4), (5.6, 2.2), (-2.6, 7), (3.6, 8))]
+    area((-5, -7, 5), (.5, 2, 1), 520, 4, (.90, .84, .90)); return dict(haze=(.0024, (.52, .32, .22)), bloom=1.1)
+
 # ------------------------------------------------------------------ the Office's four rooms: 1280 x 1056. What a scene stands on is in room.json
 def office(f): f.size = (1280, 1056); return scene(f)
 def ocam(): return look((0, -6.4, 1.95), (0, 2, 1.90), 27)

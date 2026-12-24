@@ -471,6 +471,7 @@ public sealed partial class NpcAi
                     if (executor.TryExecute(new DeclareWarCommand(head.Id, playerHouse, rules), ctx))
                     { atWar = true; world.WorldCounters[FleetSystem.CovetedKey] = world.Turn; world.WorldCounters["wars_of_covetousness"] = world.Counter("wars_of_covetousness") + 1; }
                 }
+                else if (atWar && CampaignSystem.StoryWar(world, house.Id, playerHouse)) { }   // a story's war ends when the story ends it: no envoy comes who has not read it
                 else if (atWar && (FleetSystem.StrengthOf(world, house.Id) * 2 < FleetSystem.StrengthOf(world, playerHouse) || (weary && ourWar!.Lead(house.Id) <= 0) || FleetSystem.Beaten(world, house.Id)
                     || FleetSystem.Losing(world, ourWar!, house.Id)))   // beaten (no world, no hull): it sues at once (D-22); losing, it sues sooner (round 2, H-10)
                 { if (executor.TryExecute(new SueForPeaceCommand(head.Id, playerHouse, rules), ctx)) continue; }
@@ -695,7 +696,7 @@ public sealed partial class NpcAi
             }
 
             // marriage: an unmarried adult of the house courts the best-disposed eligible match anywhere
-            var suitor = npcs.Where(c => c.HouseId == house.Id && c.Age >= DynastySystem.AgeOfMajority && c.Sex != "" && !ProposeMarriageCommand.IsMarried(world, c.Id))
+            var suitor = npcs.Where(c => c.HouseId == house.Id && c.Age >= DynastySystem.AgeOfMajority && c.Sex != "" && !ProposeMarriageCommand.IsMarried(world, c.Id) && !CampaignSystem.InCast(world, c))
                              .OrderBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
             if (suitor == null) continue;
             // a house does not marry off everyone it has in the first spring: it looks for a match about one year in three, so
@@ -720,7 +721,7 @@ public sealed partial class NpcAi
             }
             var match = world.LivingCharacters()
                 .Where(c => c.HouseId != house.Id && c.Sex != "" && c.Sex != suitor.Sex && c.Age >= DynastySystem.AgeOfMajority && !ProposeMarriageCommand.IsMarried(world, c.Id)
-                            && !c.Flags.Contains(ProposeMarriageCommand.SuitorFlag) && !DynastySystem.AreKin(world, c, suitor) && Fit(c))
+                            && !c.Flags.Contains(ProposeMarriageCommand.SuitorFlag) && !DynastySystem.AreKin(world, c, suitor) && Fit(c) && !CampaignSystem.InCast(world, c))
                 .OrderByDescending(Score).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
             if (match != null) executor.TryExecute(new ProposeMarriageCommand(head.Id, suitor.Id, match.Id, Titles), ctx);
         }

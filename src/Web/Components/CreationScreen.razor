@@ -373,7 +373,7 @@
         _protagonistName = sc.Characters.FirstOrDefault(c => c.Id == sc.ProtagonistId)?.Name ?? "";
     }
 
-    private static string Title(string id) => string.Join(' ', id.Split('_').Select(w => w.Length == 0 ? w : char.ToUpperInvariant(w[0]) + w[1..]));
+    private static string Title(string id) => string.Join(' ', id.Split('_').Select((w, i) => w.Length == 0 || i > 0 && w is ("at" or "the" or "of" or "in" or "and" or "a") ? w : char.ToUpperInvariant(w[0]) + w[1..]));
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 
     /* a start's protagonist by blood, from the start as written: the same rule the game reads once the world is made, so the face on

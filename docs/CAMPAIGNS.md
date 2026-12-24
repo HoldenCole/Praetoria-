@@ -31,6 +31,8 @@ report's versions.
 - One chapter a year at most, in order.
 - The cast do not die of age while the story is being told. A battle wounds them and does not kill them. They can still die by a blade; a chapter that needs someone gone is passed over.
 - A world that a story names in `"keep"` is not lost while it is being told: no house of the Reach sails against it, and a siege that would have ended it begins again. The player may sail out.
+- The war over such a world is the story's: no envoy or terms come from the other side, and no suit at law. The other houses make no
+  matches for the people of a story while it is being told.
 - The story ends if its lead is no longer the player.
 - An answer's chips say what it costs, and who will remember it, but not how: the figure is shown once the answer is given (`ChipLines.Untold`).
 - An open start is never given a chapter.

@@ -4,7 +4,7 @@
  "line": "You were told to hold the door for nine days. Nobody ever came back to tell you to stop.",
  "pitch": "Three hundred people, forty guns, and a baby born in the ammunition hoist on the last evening of the order. The enemy's general sends over onions, and will not say why he has not taken the place. You command the fortress and its ships. A siege from the inside, in eleven chapters over twelve years, with three endings.",
  "start": "nine_days_at_the_gallows",
- "scene": "cold-hall",
+ "scene": "dead-ground",
  "keep": [
   "wray_seat"
  ],

@@ -72,17 +72,34 @@ function layers(s) {
   if (s.hair && s.hair !== 'bald') { add(`shade_${sk}_${s.hair}`, 'shade'); add(`hair_${sk}_${s.hair}`, 'hair'); }
   if (s.worn) add(`worn_${sk}_${s.worn}`, 'laurel'); return L;
 }
+// The flesh of the old was drawn with its lines, but the soft light of the drawing half hides them at the size of a plate: what stands out from
+// its surroundings is brought out more, darks more than lights. The surroundings are the same picture made very small and large again.
+const LINES = { older: 1.1, elder: 1.5 };
+function deepen(c, d, w, h, reach, by) {
+  const sw = Math.max(2, Math.round(w / reach)), sh = Math.max(2, Math.round(h / reach)), a = new OffscreenCanvas(sw, sh), b = new OffscreenCanvas(w, h), g = a.getContext('2d'), k = b.getContext('2d', { willReadFrequently: true });
+  g.imageSmoothingQuality = k.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, sw, sh); k.drawImage(a, 0, 0, w, h); const e = k.getImageData(0, 0, w, h).data;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 250 || e[i + 3] < 250) continue;   // not at the edge of the head, where the surroundings are the empty ground
+    const v = (d[i] - e[i] + d[i + 1] - e[i + 1] + d[i + 2] - e[i + 2]) / 3, m = Math.max(-19, Math.min(12, v * (v < 0 ? by : by * .5)));
+    d[i] = Math.max(0, Math.min(255, d[i] + m * .85)); d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + m)); d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + m));
+  }
+}
+
 /** Draws a person: w by h pixels, showing the square's part [x, y, width]. Returns the picture. */
 async function compose(s, w, h, crop) {
   const Ls = layers(s); if (!Ls) return null;
   const pics = await Promise.all(Ls.map(l => file(l[0]))), S = w / crop[2], f = S / book.size, X0 = crop[0] * S, Y0 = crop[1] * S;
-  const Y = new Float32Array(w * h * 3), A = new Float32Array(w * h), W = book.warm, H = hairOf(s), HB = H.map((v, i) => Math.min(v * .55, .10) * [1.1, .86, .70][i]), C = cloth(s.cloth), T = book.trim[s.trim] || book.trim.bronze, GILT = book.trim.gold, k = TONES[s.tone ?? 2] ?? 1, I = IRIS[s.eyes] || IRIS.brown, SK = [k ** .8, k, k ** 1.12];
+  const Y = new Float32Array(w * h * 3), A = new Float32Array(w * h), W = book.warm, H = hairOf(s), 
+    // a beard greys before the head does, and its hairs lie closer than the hair's, so it is dyed lighter to match (dark beards under grey hair looked painted on)
+    HC = s.grey > 0 ? hairOf({ ...s, grey: Math.min(2, s.grey * 1.35 + .15) }).map(v => v * (1.3 + Math.min(1, s.grey) * .6)) : H.map(v => v * 1.3),
+    HB = H.map((v, i) => Math.min(v * .55, .10) * [1.1, .86, .70][i]), C = cloth(s.cloth), T = book.trim[s.trim] || book.trim.bronze, GILT = book.trim.gold, k = TONES[s.tone ?? 2] ?? 1, I = IRIS[s.eyes] || IRIS.brown, SK = [k ** .8, k, k ** 1.12];
   for (let n = 0; n < Ls.length; n++) {
     const b = pics[n]; if (!b) continue;
     const [name, i, how] = Ls[n], [px, py, pw, ph, down] = book.at[name][i], sc = how === 'shade' ? .5 : 1;
     const x0 = Math.max(0, Math.floor(px * f - X0)), y0 = Math.max(0, Math.floor(py * f - Y0)), x1 = Math.min(w, Math.ceil((px + pw) * f - X0)), y1 = Math.min(h, Math.ceil((py + ph) * f - Y0)), dw = x1 - x0, dh = y1 - y0; if (dw < 1 || dh < 1) continue;
     const c = new OffscreenCanvas(dw, dh), g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(b, 0, down * sc, pw * sc, ph * sc, px * f - X0 - x0, py * f - Y0 - y0, pw * f, ph * f); const d = g.getImageData(0, 0, dw, dh).data;
-    const kk = how === 'laurel' || how === 'metal' ? GILT : T, hc = how === 'brow' ? HB : H;
+    if (how === 'skin' && LINES[s.band]) deepen(c, d, dw, dh, w * .035 / crop[2] * .72, LINES[s.band]);
+    const kk = how === 'laurel' || how === 'metal' ? GILT : T, hc = how === 'brow' ? HB : name.startsWith('beard_') ? HC : H;
     for (let y = 0; y < dh; y++) for (let x = 0, j = y * dw * 4, q = (y + y0) * w + x0, o = q * 3; x < dw; x++, j += 4, q++, o += 3) {
       let a = d[j + 3] / 255; if (!a) continue;
       if (how === 'shade') { const v = 1 - a + a * d[j] / 255; Y[o] *= v; Y[o + 1] *= v; Y[o + 2] *= v; continue; }

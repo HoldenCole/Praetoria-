@@ -68,5 +68,12 @@ public static class CampaignSystem
     /// they come no nearer. The player may sail out to them.</summary>
     public static bool LeftAlone(World w, string houseId, string systemId) =>
         w.HasFlag("campaign_telling") && w.Holdings.Values.Any(h => h.SystemId == systemId && Kept(w, h) && w.AtWar(h.OwnerId, houseId));
+    /// <summary>A war between two houses over a world that the story keeps: the story ends it, so neither side sues for peace or goes to law
+    /// about it meanwhile. (The forgotten captain of the Gallows had a writ and an envoy from the army that was besieging her.)</summary>
+    public static bool StoryWar(World w, string a, string b) =>
+        w.HasFlag("campaign_telling") && w.AtWar(a, b) && w.Holdings.Values.Any(h => (h.OwnerId == a || h.OwnerId == b) && Kept(w, h));
+    /// <summary>One of the people of a story still being told, the player aside: nobody makes a match for them behind the story's back (the
+    /// lord who had not written for five years came courting in the second).</summary>
+    public static bool InCast(World w, Character c) => c.Id != w.ProtagonistId && Spared(w, c);
     public static bool Kept(World w, Holding h) => w.HasFlag(KeepFlag + h.Id);
 }
