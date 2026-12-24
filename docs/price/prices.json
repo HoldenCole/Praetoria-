@@ -220,5 +220,54 @@
    "buy_at_30": 6,
    "refund": 21
   }
+ },
+ {
+  "build": "24 Dec",
+  "note": "rivals who hunt and besiege, two written stories, evenings, ships with lives",
+  "commit": "b70825b",
+  "given": {
+   "strategy": 30,
+   "story": 28,
+   "war": 25,
+   "casual": 23
+  },
+  "yardstick": {
+   "strategy": 22,
+   "story": 18,
+   "war": 16,
+   "casual": 16
+  },
+  "strategy": {
+   "pay": 41,
+   "buy_at_10": 89,
+   "buy_at_15": 81,
+   "buy_at_20": 69,
+   "buy_at_30": 33,
+   "refund": 12
+  },
+  "story": {
+   "pay": 31,
+   "buy_at_10": 93,
+   "buy_at_15": 87,
+   "buy_at_20": 74,
+   "buy_at_30": 36,
+   "refund": 9
+  },
+  "war": {
+   "pay": 28,
+   "buy_at_10": 85,
+   "buy_at_15": 74,
+   "buy_at_20": 55,
+   "buy_at_30": 20,
+   "refund": 15
+  },
+  "casual": {
+   "pay": 26,
+   "buy_at_10": 82,
+   "buy_at_15": 71,
+   "buy_at_20": 55,
+   "buy_at_30": 20,
+   "refund": 12
+  }
  }
 ]

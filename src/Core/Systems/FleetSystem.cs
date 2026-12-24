@@ -1962,6 +1962,12 @@ public sealed partial class FleetSystem
         if (siege.Turns < siege.Required && (sack || !SiegeYear(w, h, siege, player))) return;   // storm, starve or bribe (FleetSystem.Siege.cs)
 
         w.Sieges.Remove(h.Id); w.WorldCounters.Remove(BrokenKey(h.Id));
+        if (!sack && CampaignSystem.Kept(w, h))   // the world a written story is told in is not lost out from under it (docs/CAMPAIGNS.md)
+        {
+            string by = w.House(besieger)?.Name ?? besieger; w.Log($"{h.Name} should have fallen to {by} that year, and did not. The guns stopped on the last night, and nobody inside could say why.");
+            if (h.OwnerId == player) w.Tell("good", $"{h.Name} should have fallen to {by} this year, and did not. Its guns stopped on the last night, and nobody can say why. The siege begins again", "galaxy:" + h.SystemId, h.Id);
+            return;
+        }
         string way = siege.Turns >= siege.Required ? "starved out" : _fellBy;
         if (sack) NationSystem.Sack(w, h, besieger); else Conquer(w, h, besieger, player, way);
     }

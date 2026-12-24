@@ -509,7 +509,7 @@ public static partial class ChronicleBook
         {
             string foe = Nm(war, war.Other(mine));
             if (war.SinceYear == year && !war.Great)   // the great war's wars are written as the great war, once (GreatCrisisSystem's own lines)
-                list.Add(new Fact(WarKind, WarW, war.HouseA == mine ? (war.ForAlly.Length > 0 ? "the house kept its pact with " + Nm(war, war.ForAlly) + ", and went to war with " + foe : "the house declared war on " + foe)
+                list.Add(new Fact(WarKind, WarW, war.HouseA == mine ? (war.Paid ? "the house took gold from " + Nm(war, war.ForAlly) + ", and went to war with " + foe : war.ForAlly.Length > 0 ? "the house kept its pact with " + Nm(war, war.ForAlly) + ", and went to war with " + foe : "the house declared war on " + foe)
                     : foe + " declared war on the house", Array.Empty<string>(), true, ++order, "war:" + war.Since + ":" + war.Other(mine)));
             var y = war.Years.FirstOrDefault(v => v.Year == year);
             if (y != null)

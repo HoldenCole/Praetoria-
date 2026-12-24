@@ -155,15 +155,15 @@
   "adds": {
    "war": 1.5
   },
-  "state": "Ships are out; captains to do"
+  "state": "Out"
  },
  {
   "what": "A story mode, where the steward runs the accounts",
   "kind": "feature",
   "adds": {
-   "story": 1
+   "story": 2
   },
-  "state": "To do"
+  "state": "Built, not yet live"
  },
  {
   "what": "Ask before a peace is accepted, and show how every plot ends",
@@ -171,7 +171,7 @@
   "adds": {
    "strategy": 1
   },
-  "state": "The question is out; plot endings to do"
+  "state": "Out"
  },
  {
   "what": "Every order button in plain sight: the fleet bar, its Send button and the build buttons",
@@ -212,5 +212,190 @@
    "casual": 1
   },
   "state": "Out"
+ },
+ {
+  "what": "More full written stories on the title screen, each with a lead of its own, chapters and several endings",
+  "kind": "feature",
+  "adds": {
+   "story": 5,
+   "war": 4,
+   "casual": 3
+  },
+  "state": "Two out, a third built; more to do"
+ },
+ {
+  "what": "Battles you can watch: guns, hits, boarders and wrecks moving in each round",
+  "kind": "feature",
+  "adds": {
+   "strategy": 4,
+   "war": 3,
+   "casual": 2
+  },
+  "state": "Built, not yet live"
+ },
+ {
+  "what": "A long family thread for every start, three to five linked scenes that come back every year or two",
+  "kind": "feature",
+  "adds": {
+   "casual": 4,
+   "strategy": 3.5
+  },
+  "state": "To do"
+ },
+ {
+  "what": "Fleets at war that share a star or a lane fight, or the report says why not; an order to hunt",
+  "kind": "fix",
+  "adds": {
+   "war": 5,
+   "strategy": 2
+  },
+  "state": "Built, not yet live"
+ },
+ {
+  "what": "Bigger battles: allied houses in the line, 15 to 40 hulls in wings",
+  "kind": "feature",
+  "adds": {
+   "war": 5
+  },
+  "state": "Allies in the line are built; wings to do"
+ },
+ {
+  "what": "The rules obey the story: nobody married to you or written into a chapter acts against it unanswered",
+  "kind": "fix",
+  "adds": {
+   "story": 5
+  },
+  "state": "Partly built"
+ },
+ {
+  "what": "Full-screen moments for wins, ranks, births and conquered worlds",
+  "kind": "feature",
+  "adds": {
+   "casual": 3,
+   "strategy": 2
+  },
+  "state": "Built, not yet live"
+ },
+ {
+  "what": "Distinct faces inside a family, with real ages and expressions",
+  "kind": "fix",
+  "adds": {
+   "casual": 2.5,
+   "story": 1.5
+  },
+  "state": "Head shapes are built; more faces to do"
+ },
+ {
+  "what": "Replies that answer what you said; more kinds of slight and request, with real trade-offs",
+  "kind": "fix",
+  "adds": {
+   "casual": 2,
+   "strategy": 1.5
+  },
+  "state": "Replies are built; more kinds to do"
+ },
+ {
+  "what": "Evenings with anyone close to you, written and remembering, one free each year",
+  "kind": "feature",
+  "adds": {
+   "story": 3
+  },
+  "state": "Built, not yet live"
+ },
+ {
+  "what": "A personal scene in every year, which follows up an earlier answer",
+  "kind": "feature",
+  "adds": {
+   "story": 3
+  },
+  "state": "To do"
+ },
+ {
+  "what": "One order for several fleets, with one arrival and the odds together",
+  "kind": "feature",
+  "adds": {
+   "war": 3
+  },
+  "state": "Built, not yet live"
+ },
+ {
+  "what": "Selling stock on the Exchange is not free money",
+  "kind": "fix",
+  "adds": {
+   "strategy": 2.5
+  },
+  "state": "Built, not yet live"
+ },
+ {
+  "what": "Your answers change what you are, and open choices your deeds have earned",
+  "kind": "fix",
+  "adds": {
+   "story": 2
+  },
+  "state": "Built, not yet live"
+ },
+ {
+  "what": "War told through people: named captains and crew, and a scene for the dead",
+  "kind": "feature",
+  "adds": {
+   "story": 2
+  },
+  "state": "The enemy commander's fate is built; the crew to do"
+ },
+ {
+  "what": "A war that pays: plunder, prize ships, money from allies",
+  "kind": "feature",
+  "adds": {
+   "war": 2
+  },
+  "state": "To do"
+ },
+ {
+  "what": "The order panel agrees with the map",
+  "kind": "fix",
+  "adds": {
+   "war": 2
+  },
+  "state": "Built, not yet live"
+ },
+ {
+  "what": "A clear map in wartime, and a page each year of every fleet's moves",
+  "kind": "fix",
+  "adds": {
+   "war": 2
+  },
+  "state": "To do"
+ },
+ {
+  "what": "A simple Senate: one card a motion, with \"win this vote\" and its price",
+  "kind": "fix",
+  "adds": {
+   "casual": 2
+  },
+  "state": "To do"
+ },
+ {
+  "what": "A building list whose buttons cover nothing",
+  "kind": "fix",
+  "adds": {
+   "strategy": 1.5
+  },
+  "state": "Built, not yet live"
+ },
+ {
+  "what": "A start near a death, so that you can play a succession early",
+  "kind": "feature",
+  "adds": {
+   "strategy": 1.5
+  },
+  "state": "To do"
+ },
+ {
+  "what": "A picture that matches the letter for small events",
+  "kind": "fix",
+  "adds": {
+   "casual": 1
+  },
+  "state": "To do"
  }
 ]

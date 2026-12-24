@@ -14,6 +14,7 @@ else in the game runs as it always does, and the saga goes on after the last cha
 | The Borrowed Name | Ilan Corvane, a plater's child sitting in a dead heir's chair | 11 over 13 years | the true name told, the name kept, the rising led |
 | The Long Command | Sabine Orrel, the lieutenant who brought nine ships of forty-one home | 11 over 12 years, at war from the first day | the chair, home, the charter |
 | The Loving Cup | Ansel Lathom, married to the daughter of the man who died with his father | 11 over 12 years, at war from the fourth | the truth told at the table, the cup drunk, the debt paid |
+| Nine Days at the Gallows | Ottoline Wray, engineer, left to hold a fortress for nine days and never told to stop | 11 over 12 years, at war from the first day | the keys handed over, the door shut on both houses, the order handed back |
 
 All are original: no person, place, name or turn of plot is taken from another work.
 
@@ -29,6 +30,7 @@ report's versions.
 **The rules it keeps** (`CampaignSystem`):
 - One chapter a year at most, in order.
 - The cast do not die of age while the story is being told. A battle wounds them and does not kill them. They can still die by a blade; a chapter that needs someone gone is passed over.
+- A world that a story names in `"keep"` is not lost while it is being told: no house of the Reach sails against it, and a siege that would have ended it begins again. The player may sail out.
 - The story ends if its lead is no longer the player.
 - An answer's chips say what it costs, and who will remember it, but not how: the figure is shown once the answer is given (`ChipLines.Untold`).
 - An open start is never given a chapter.

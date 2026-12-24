@@ -30,7 +30,7 @@ public class BuyersFaultsTests
     [Fact]
     public void The_lead_of_a_story_does_not_begin_with_the_ambition_won()
     {
-        foreach (var start in new[] { "the_borrowed_name", "the_long_command", "the_loving_cup" })
+        foreach (var start in new[] { "the_borrowed_name", "the_long_command", "the_loving_cup", "nine_days_at_the_gallows" })
         {
             var w = New(start); var tc = new TurnController(w, Content); tc.BeginTurn();
             Assert.False(OwnAim.For(w, w.Protagonist!)!.Had, start);

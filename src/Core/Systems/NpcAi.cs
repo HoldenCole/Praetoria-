@@ -278,6 +278,7 @@ public sealed partial class NpcAi
     /// A fleet that may not sail is left behind, and the rest go.</summary>
     private static bool SailAll(CommandExecutor executor, CommandContext ctx, Character head, IEnumerable<Fleet> fleets, string to, FleetRules rules, string errand)
     {
+        if (CampaignSystem.LeftAlone(ctx.World, head.HouseId, to)) return false;
         string? spent = ctx.PoolsOf(head.Id).Short(new Dictionary<string, int> { [Pool.Treasury] = rules.MovePoolCost }); if (spent != null) return false;
         var able = fleets.Where(f => !f.Moving && !FleetSystem.HoldsToFight(ctx.World, f) && new MoveFleetCommand(head.Id, f.Id, to, rules).Refusal(ctx) == null).ToList(); if (able.Count == 0) return false;
         if (!executor.TryExecute(new MoveFleetCommand(head.Id, able[0].Id, to, rules, with: able.Skip(1).Select(f => f.Id).ToList()), ctx)) return false;

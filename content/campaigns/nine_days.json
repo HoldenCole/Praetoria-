@@ -1,0 +1,94 @@
+{
+ "id": "nine_days",
+ "name": "Nine Days at the Gallows",
+ "line": "You were told to hold the door for nine days. Nobody ever came back to tell you to stop.",
+ "pitch": "Three hundred people, forty guns, and a baby born in the ammunition hoist on the last evening of the order. The enemy's general sends over onions, and will not say why he has not taken the place. You command the fortress and its ships. A siege from the inside, in eleven chapters over twelve years, with three endings.",
+ "start": "nine_days_at_the_gallows",
+ "scene": "cold-hall",
+ "keep": [
+  "wray_seat"
+ ],
+ "chapters": [
+  {
+   "event": "the_ninth_day",
+   "year": 1
+  },
+  {
+   "event": "forty_pounds_of_onions",
+   "year": 2,
+   "war": [
+    "stroud",
+    "wray"
+   ]
+  },
+  {
+   "event": "the_north_wall",
+   "year": 3,
+   "war": [
+    "stroud",
+    "wray"
+   ]
+  },
+  {
+   "event": "somebodys_boy",
+   "year": 4
+  },
+  {
+   "event": "three_hundred_medals",
+   "year": 5,
+   "war": [
+    "stroud",
+    "wray"
+   ]
+  },
+  {
+   "event": "the_late_war",
+   "year": 6
+  },
+  {
+   "event": "two_folding_chairs",
+   "year": 7,
+   "tellings": [
+    {
+     "if": "truth_burned"
+    }
+   ],
+   "war": [
+    "stroud",
+    "wray"
+   ]
+  },
+  {
+   "event": "boots_with_tassels",
+   "year": 8,
+   "war": [
+    "stroud",
+    "wray"
+   ]
+  },
+  {
+   "event": "what_a_tree_is_for",
+   "year": 9
+  },
+  {
+   "event": "he_comes_back_for_you",
+   "year": 11,
+   "war": [
+    "stroud",
+    "wray"
+   ]
+  },
+  {
+   "event": "the_tenth_day",
+   "year": 12,
+   "tellings": [
+    {
+     "if": "end_keys"
+    },
+    {
+     "if": "end_nine"
+    }
+   ]
+  }
+ ]
+}

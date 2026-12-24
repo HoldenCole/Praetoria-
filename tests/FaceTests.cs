@@ -294,7 +294,7 @@ public class FaceTests
     /// <summary>In the written stories, whoever the player has seen keeps their face and their colouring: only the grey, how the hair is worn and the picture
     /// of their age change, and the grey only ever comes in (the price trend, 2026-12-24: a man grey in year 2 and dark in year 4).</summary>
     [Theory]
-    [InlineData("the_borrowed_name")] [InlineData("the_long_command")] [InlineData("the_loving_cup")]
+    [InlineData("the_borrowed_name")] [InlineData("the_long_command")] [InlineData("the_loving_cup")] [InlineData("nine_days_at_the_gallows")]
     public void Nobody_in_a_story_changes_their_face_or_grows_younger(string start)
     {
         var (w, tc) = Start(start); var before = new Dictionary<string, Appearance>(StringComparer.Ordinal); var wrong = new List<string>();

@@ -59,4 +59,18 @@ public class AlliesInLineTests
         }
         Assert.True(sailed > 0);
     }
+
+    [Fact]
+    public void AHouseTakesTheSideItThinksBetterOf_WhenThatSideIsNoStronger_AndStopsWhenItsFriendHasPeace()
+    {
+        var (w, t, me, friend, _) = Set(); w.Tutorial = null; w.Wars.RemoveAll(x => x.HouseA == friend); w.Wars.Single().Since = w.Turn - 1;
+        foreach (var h in w.Houses.Values.Where(h => h.Id != me && h.Id != "oriel" && h.Id != friend)) foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == h.Id)) f.Strength = 0;
+        foreach (var f in w.Fleets.Values.Where(f => f.OwnerId is "oriel")) f.Strength = 9; foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == friend)) f.Strength = 6;
+        string head = Economy.HeadOf(w, w.House(friend)!)!.Id, foe = Economy.HeadOf(w, w.House("oriel")!)!.Id;
+        RegardBook.Move(w, head, foe, -80, RegardBook.War, "", "test"); RegardBook.Move(w, head, w.ProtagonistId, 60, RegardBook.Gift, "", "test");
+        Assert.Contains(WarSides.Would(w, me, "oriel"), x => x.house == friend); Assert.Empty(WarSides.Would(w, "oriel", me));
+        for (int i = 0; i < 4 && !w.AtWar(friend, "oriel"); i++) { WarSides.Tick(w, t.Fleets, Content.ShipClasses.Words); w.Turn++; }
+        var war = w.Wars.Single(x => x.HouseA == friend); Assert.True(war.Side); Assert.Equal(me, war.ForAlly); Assert.Contains(w.News, n => n.Text.Contains("takes your side") && n.Text.Contains("writes: “") && !n.Text.Contains("{"));
+        t.Fleets.MakePeace(w, me, "oriel", false); WarSides.Tick(w, t.Fleets, Content.ShipClasses.Words); Assert.False(w.AtWar(friend, "oriel"));
+    }
 }

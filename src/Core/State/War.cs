@@ -26,6 +26,8 @@ public sealed class War
     public string ForAlly { get; set; } = "";
     /// <summary>The first house took the war up for <see cref="ForAlly"/>'s gold, not by a pact (docs/MILITARY.md, "A sword bought").</summary>
     public bool Paid { get; set; }
+    /// <summary>The first house took <see cref="ForAlly"/>'s side of its own choice: its war ends with that one's (docs/MILITARY.md, "A war draws others in").</summary>
+    public bool Side { get; set; }
     /// <summary>The last turn a battle was fought in this war (0 = none yet): a war with no battle for long is exhaustion, not war.</summary>
     public int LastBattleTurn { get; set; }
     /// <summary>The account of the war by year (docs/MILITARY.md, "Commanding a navy"), oldest first: one entry for each year's turn

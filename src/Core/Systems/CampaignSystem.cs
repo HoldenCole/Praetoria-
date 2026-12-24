@@ -57,5 +57,16 @@ public static class CampaignSystem
     public static bool SparedInBattle(World w, Character c) => c.Id != w.ProtagonistId && Spared(w, c);
     /// <summary>Whether the story is still being told, kept as a flag for what has no catalogue to hand.</summary>
     public static void Mark(World w, CampaignCatalog cat)
-    { if (Running(w, cat) != null) w.WorldFlags.Add("campaign_telling"); else w.WorldFlags.Remove("campaign_telling"); }
+    {
+        var c = Running(w, cat); if (c != null) w.WorldFlags.Add("campaign_telling"); else w.WorldFlags.Remove("campaign_telling");
+        foreach (var id in cat.OfStart(w.Start)?.Keep ?? Array.Empty<string>()) if (c != null) w.WorldFlags.Add(KeepFlag + id); else w.WorldFlags.Remove(KeepFlag + id);
+    }
+    /// <summary>A world that the story is told in (a campaign's "keep"): while it is being told no siege takes it. The siege that would have
+    /// is drawn back, to begin again.</summary>
+    public const string KeepFlag = "campaign_keep:";
+    /// <summary>A house at war with the one that holds such a world does not sail against it: the story says who stands before it, and why
+    /// they come no nearer. The player may sail out to them.</summary>
+    public static bool LeftAlone(World w, string houseId, string systemId) =>
+        w.HasFlag("campaign_telling") && w.Holdings.Values.Any(h => h.SystemId == systemId && Kept(w, h) && w.AtWar(h.OwnerId, houseId));
+    public static bool Kept(World w, Holding h) => w.HasFlag(KeepFlag + h.Id);
 }

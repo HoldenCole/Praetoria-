@@ -948,6 +948,13 @@ happen to have the same enemy do not stand together.
 to the world of the foe's that the friend lies at, else to the friend's seat if the foe is there (`NpcAi.JoinsAt`), unless it judges the day
 lost. The player is told when it sails, whichever side it is for.
 
+### A war draws others in
+Built 2026-12-24 (`WarSides`). In six games of 25 years, one war in 68 had a third house in it. Now a war between two houses of the Reach that has
+stood a year may draw in a house at peace that thinks ill of one side (−5 or worse) and 20 better of the other, with at least a third of the foe's
+hulls and no truce, pact or marriage with it. It joins only a side that is not much the stronger (125 hulls to 100 at the most), so that the strong find the
+rest of the Reach in their road and the days are fought nearer to even. One house a year to a war, two on a side. Its head writes to the
+player to say why, on whichever side it is. It lays down its arms when the house it fought for has peace (`War.Side`). Not while the tutorial runs.
+
 ### The lives of ships
 Built 2026-12-24 (the war buyer: "nothing had told me who she was"). A ship keeps her name for life and every battle's record has the names of
 both lines, so `ShipLives` reads where she has fought back from the records; nothing new is kept. Each ship also has one line that her crew would

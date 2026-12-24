@@ -1064,7 +1064,7 @@ The battle window opens: three rounds, a card each round" OnClick='() => OnGo.In
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     /// <summary>A third house in the war by a defensive pact, on either side (round 2, E-11): " · for House Lyle, by your pact".</summary>
     private static string SidesSays(World w, War wr, string mine) =>
-        wr.ForAlly.Length == 0 ? "" : wr.HouseA == mine ? $" · for {w.House(wr.ForAlly)?.Name ?? "an ally"}, by your pact" : $" · {w.House(wr.HouseA)?.Name ?? "it"} fights for {(wr.ForAlly == mine ? "your house" : w.House(wr.ForAlly)?.Name ?? "an ally")}, by a pact";
+        wr.ForAlly.Length == 0 ? "" : wr.HouseA == mine ? $" · for {w.House(wr.ForAlly)?.Name ?? "an ally"}, by your pact" : $" · {w.House(wr.HouseA)?.Name ?? "it"} fights for {(wr.ForAlly == mine ? "your house" : w.House(wr.ForAlly)?.Name ?? "an ally")}, {(wr.Paid ? "for gold" : wr.Side ? "by its own choice" : "by a pact")}";
     private static string Signed(
 int n) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.Abs(n);
     public static string Minus(string s) => System.Text.RegularExpressions.Regex.Replace(s, @"(?<![\w−-])-(?=\d)", "−");

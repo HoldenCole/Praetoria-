@@ -7,6 +7,23 @@
   //   two of them last met: only in the cases beat_you and lost_to_you. One line a battle, by its place and year.
   // after.<case>: what became of the one who led the other line, said with the result (killed, hurt, away with ships left, adrift with none; won, where they beat you).
   "commanders": {
+    // side.with / side.against: the head of a house that takes a side in the player's war, in a letter ({foe} the enemy, {side} the one it joins).
+    "side.with": [
+      "I have waited nine years for somebody else to start on {foe}. You will not have to finish it alone.",
+      "My captains have been asking since spring why you should have all of it. I ran out of reasons.",
+      "{foe} once made me stand in a passage for an hour. Send me word of where you want my ships.",
+      "I do not do this for love of you. I do it because after you it would have been me.",
+      "My ships are fuelled and my son is angry. Tell us where to stand.",
+      "You will hear that I was paid for this. I was not. I would have paid."
+    ],
+    "side.against": [
+      "You have had your own way for too long. I thought somebody should tell you before the guns do.",
+      "I have nothing against your people. I have a good deal against you, and {side} asked at the right time.",
+      "Nobody here wanted a war. Then they counted your ships and thought about next year.",
+      "When you have finished with {side} you will look about for the next one. I would sooner be there now.",
+      "You did not answer my last two letters. I expect you will answer this one.",
+      "My mother said never to come late to a quarrel. So here I am, in good time."
+    ],
     "after.killed": [
       "{c} went down with the line. Your boats looked for {him} until their lamps gave out.",
       "{c} was on the bridge when it went. The boat that should have taken {him} off had already been sent back for somebody else.",

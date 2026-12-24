@@ -67,7 +67,7 @@ public class CommandLivesTests
     public void TheWords_AreInTheHouseStyle_AndEveryCaseHasSome()
     {
         var d = Words.Commanders; foreach (var k in new[] { "against_odds", "came_back", "all_home", "dear", "beaten", "unbeaten" }) Assert.True(d["by_name." + k].Count >= 4, k);
-        foreach (var k in new[] { "killed", "hurt", "away", "adrift", "won" }) Assert.True(d["after." + k].Count >= 6, k);
+        foreach (var k in new[] { "killed", "hurt", "away", "adrift", "won" }) Assert.True(d["after." + k].Count >= 6, k); Assert.True(d["side.with"].Count >= 6 && d["side.against"].Count >= 6);
         foreach (var k in new[] { "first", "bold", "careful", "fewer", "more", "lost_to_you", "beat_you", "feud", "kin", "hired", "raiders" }) Assert.True(d["word." + k].Count >= 4, k);
         foreach (var (k, l) in d) foreach (var x in l) { Assert.DoesNotContain("—", x); Assert.DoesNotContain("–", x); if (k.StartsWith("word.")) { Assert.Matches("[.?]$", x); Assert.Equal(k is "word.lost_to_you" or "word.beat_you", x.Contains("{place}")); } }
         Assert.Equal(d.Values.Sum(x => x.Count), d.Values.SelectMany(x => x).Distinct().Count());

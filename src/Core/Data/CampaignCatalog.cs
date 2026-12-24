@@ -16,7 +16,7 @@ public sealed record CampaignChapter(string Event, int Year, string If, IReadOnl
 
 /// <summary>A written story, chosen on the title before a game begins (docs/CAMPAIGNS.md): its start (a scenario marked with the campaign's
 /// id, not offered among the open starts), the words on its plate, and its chapters in order.</summary>
-public sealed record Campaign(string Id, string Name, string Line, string Pitch, string Start, string Scene, IReadOnlyList<CampaignChapter> Chapters);
+public sealed record Campaign(string Id, string Name, string Line, string Pitch, string Start, string Scene, IReadOnlyList<CampaignChapter> Chapters, IReadOnlyList<string> Keep);
 
 /// <summary>The campaigns (content/campaigns/*.json).</summary>
 public sealed class CampaignCatalog
@@ -45,7 +45,7 @@ public sealed class CampaignCatalog
                     Items(c, "tellings").Select(t => new CampaignTelling(ConditionParser.OptStr(t, "if", ""))).ToList(),
                     Items(c, "war").Select(x => x.GetString() ?? "").ToList()));
             all.Add(new Campaign(ConditionParser.Str(root, "id"), ConditionParser.Str(root, "name"), ConditionParser.OptStr(root, "line", ""), ConditionParser.OptStr(root, "pitch", ""),
-                ConditionParser.Str(root, "start"), ConditionParser.OptStr(root, "scene", "title"), chapters));
+                ConditionParser.Str(root, "start"), ConditionParser.OptStr(root, "scene", "title"), chapters, Items(root, "keep").Select(x => x.GetString() ?? "").ToList()));
         }
         return new CampaignCatalog { All = all };
     }

@@ -78,6 +78,6 @@ public static class Subsidy
     /// pact)", "House Voss (for your gold)".</summary>
     public static List<string> AlliesAgainst(World w, string mineId, string enemyId) =>
         w.Wars.Where(x => x.ForAlly == mineId && x.Involves(enemyId) && !x.Involves(mineId))
-              .Select(x => $"{w.House(x.HouseA == enemyId ? x.HouseB : x.HouseA)?.Name ?? "a house"} ({(x.Paid ? "for your gold" : "by its pact")})")
+              .Select(x => $"{w.House(x.HouseA == enemyId ? x.HouseB : x.HouseA)?.Name ?? "a house"} ({(x.Paid ? "for your gold" : x.Side ? "by its own choice" : "by its pact")})")
               .OrderBy(s => s, StringComparer.Ordinal).ToList();
 }
