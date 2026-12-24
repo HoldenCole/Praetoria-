@@ -262,6 +262,18 @@ public sealed partial class NpcAi
         f.Errand = errand; return true;
     }
 
+    /// <summary>Where a house fights a foe, for a friend to come to: a system where its ships and the foe's lie or are bound together, the most hulls
+    /// first; else a world of the foe's that it lies at or is bound for; else its own seat, where the foe is or is coming. Null where nothing is happening.</summary>
+    private static string? JoinsAt(World world, string friend, string foe)
+    {
+        string At(Fleet f) => f.Moving ? f.DestinationId : f.SystemId;
+        var ours = world.Fleets.Values.Where(f => f.OwnerId == friend && !f.IsAway && f.Strength > 0).GroupBy(At).ToDictionary(g => g.Key, g => g.Sum(f => f.Strength), StringComparer.Ordinal);
+        var theirs = world.Fleets.Values.Where(f => f.OwnerId == foe && !f.IsAway && f.Strength > 0).Select(At).ToHashSet(StringComparer.Ordinal);
+        string? Most(IEnumerable<string> of) => of.OrderByDescending(s => ours.GetValueOrDefault(s)).ThenBy(s => s, StringComparer.Ordinal).FirstOrDefault();
+        return Most(ours.Keys.Where(theirs.Contains)) ?? Most(ours.Keys.Where(s => world.PlanetHolder(s) == foe))
+            ?? Most(world.HoldingsOf(friend).Where(h => h.SystemId.Length > 0).Select(h => h.SystemId).Where(theirs.Contains));
+    }
+
     /// <summary>The same for several fleets bound to one place: one order and one treasury action, as the player's are (docs/MILITARY.md, "Send with it").
     /// A fleet that may not sail is left behind, and the rest go.</summary>
     private static bool SailAll(CommandExecutor executor, CommandContext ctx, Character head, IEnumerable<Fleet> fleets, string to, FleetRules rules, string errand)
@@ -560,6 +572,20 @@ public sealed partial class NpcAi
             if (enemy != null && home != null)
             {
                 var strike = world.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving && f.Readiness >= 70 && f.Strength >= 2 && !Pinned(world, f) && f != guard).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
+                // in a war for a friend's sake it goes where the friend is fighting, and stands in the friend's line (docs/MILITARY.md, "Allies in
+                // the line"; the war buyer, 2026-12-24: "with allied houses' ships in the line")
+                if (world.Wars.FirstOrDefault(x => x.HouseA == house.Id && x.HouseB == enemy) is { ForAlly.Length: > 0 } cause && JoinsAt(world, cause.ForAlly, enemy) is { } beside)
+                {
+                    if (world.Fleets.Values.Any(f => f.OwnerId == house.Id && !f.IsAway && f.Strength >= 2 && (f.Moving ? f.DestinationId == beside : f.SystemId == beside))) continue;
+                    if (strike != null && (Staff?.OddsAt(world, house.Id, new[] { strike }, beside, seeAll: true) is not { } day || Reckoned(world, head, strike, day.Chance) >= AvoidBelow)
+                        && Sail(executor, ctx, head, strike, beside, rules, $"to stand in the line of {world.House(cause.ForAlly)?.Name}"))
+                    {
+                        world.WorldCounters["allies_sailed"] = world.Counter("allies_sailed") + 1; string at = world.Galaxy!.System(beside)?.Name ?? beside;
+                        if (cause.ForAlly == playerHouse) world.Tell("good", $"{house.Name} is sending {strike.Name}, {Counted.Hulls(strike.Strength)}, to stand in your line at {at}", "military:near", house.Id);
+                        else if (enemy == playerHouse) world.Tell("warn", $"{house.Name} is sending {strike.Name}, {Counted.Hulls(strike.Strength)}, to stand with {world.House(cause.ForAlly)?.Name} at {at}", "military:near", house.Id);
+                        continue;
+                    }
+                }
                 if (strike != null)
                 {
                     var theirSeat = world.HoldingsOf(enemy).Where(h => h.SystemId.Length > 0).OrderByDescending(h => h.Population).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault()?.SystemId;

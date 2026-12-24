@@ -47,6 +47,7 @@
               </div>
                 <div class="confirm-row">
                     <button class="btn ghost" data-confirm="no" @onclick="() => G.Answer(false)">@(stale != null ? "Close" : a.No)</button>
+                    @if (a.Also is { } also && stale == null) { <button class="btn" data-confirm="also" @onclick="G.AnswerAlso">@also.Label</button> }
                     <button class="btn primary" data-confirm="yes" disabled="@(stale != null)" title="@(stale ?? "")" @onclick="() => G.Answer(true)">@a.Yes</button>
                 </div>
             </div>

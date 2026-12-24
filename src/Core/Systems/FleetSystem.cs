@@ -1403,6 +1403,16 @@ public sealed partial class FleetSystem
                         string lead = houses.Where(h => h != them && w.AtWar(h, them) && StrengthAt(w, h, systemId) > 0).OrderByDescending(h => StrengthAt(w, h, systemId)).ThenBy(h => h, StringComparer.Ordinal).First();
                         if (string.CompareOrdinal(lead, them) < 0) { a = lead; b = them; } else { a = them; b = lead; }
                     }
+                    else
+                    {
+                        // allies in a war of the Reach stand in one line, and it is one battle: the player's house leads its own, else the
+                        // first to come to it, with the others' ships behind (docs/MILITARY.md, "Allies in the line")
+                        if (met.Contains($"{systemId}|{a}|{b}")) continue;
+                        if (player != null && a != player && b != player && StrengthAt(w, player, systemId) > 0
+                            && (StandsWith(w, player, a, b) || StandsWith(w, player, b, a))) continue;
+                        foreach (var h in Beside(w, a, b, systemId)) { met.Add($"{systemId}|{h}|{b}"); met.Add($"{systemId}|{b}|{h}"); }
+                        foreach (var h in Beside(w, b, a, systemId)) { met.Add($"{systemId}|{h}|{a}"); met.Add($"{systemId}|{a}|{h}"); }
+                    }
                     var bt = Engage(w, systemId, a, b, (ulong)(rng.NextDouble() * 9007199254740992.0) ^ Hash(systemId));
                     if (HandBattles && player != null && bt.Involves(player))
                     {
@@ -1539,9 +1549,9 @@ public sealed partial class FleetSystem
         int ReadyAt(Fleet f) => sailing.Contains(f) && Hops(f) > 0 ? ReadinessOnArrival(w, f, systemId) : Rested(w, f, voyage);
         // the orders of battle are not counted: in a battle in rounds they are the tactics played, and the staff's chance is the rounds'
         double pm = PowerWith(w, houseId, systemId, mine, defending: owner == houseId, ReadyAt, tactics: false), pt = 0; bool ground = false; double bonus = 0;
-        if (there.Any(f => w.Foreign(f.OwnerId)))   // the guns of the Reach behind it against a power from outside: there, or bound there, for the player's staff as for the AI's (the lead, round 3: the map and the battle gave two figures)
+        if (there.Any(t => w.Foreign(t.OwnerId) || w.Wars.Any(x => x.ForAlly.Length > 0 && x.Involves(t.OwnerId))))   // the guns of the Reach behind it against a power from outside: there, or bound there, for the player's staff as for the AI's (the lead, round 3: the map and the battle gave two figures)
             foreach (var ally in w.Fleets.Values.Where(f => !f.IsAway && f.OwnerId != houseId && !w.Foreign(f.OwnerId) && !sailing.Contains(f) && (f.Moving ? f.DestinationId == systemId : f.SystemId == systemId)
-                         && there.Any(t => w.AtWar(f.OwnerId, t.OwnerId))).GroupBy(f => f.OwnerId).OrderBy(g => g.Key, StringComparer.Ordinal))
+                         && there.Any(t => StandsWith(w, f.OwnerId, houseId, t.OwnerId))).GroupBy(f => f.OwnerId).OrderBy(g => g.Key, StringComparer.Ordinal))
                 pm += PowerWith(w, ally.Key, systemId, ally, defending: false, ReadyAt, tactics: false);
         foreach (var enemy in there.Select(f => f.OwnerId).Distinct().OrderBy(h => h, StringComparer.Ordinal))
         {

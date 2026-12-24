@@ -346,6 +346,7 @@ public static class TableSystem
             RegardBook.Life => "a life shared",
             RegardBook.OldFriend => "an old friendship",
             RegardBook.Kin => "the family by marriage",
+            RegardBook.Duty => against ? "something you did in office, and who paid for it" : "something you did in office, and who it helped",   // "it comes down to the duties of office" said nothing (the price trend, 2026-12-24)
             _ => Counted.Lower(RegardBook.CauseName(note.Cause)),
         };
     }

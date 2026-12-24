@@ -1,3 +1,4 @@
+using Praetoria.Core;
 using Praetoria.Core.Data;
 using Praetoria.Core.Presentation;
 using Praetoria.Core.State;
@@ -39,6 +40,17 @@ public class CommandLivesTests
     }
 
     [Fact]
+    public void WhatBecameOfTheOtherCommander_IsSaidWithTheResult()
+    {
+        var w = Lion(); var foe = Foe(w); string me = w.Protagonist!.HouseId;
+        string Said(string l) => l.Replace("{c}", foe.Name).Replace("{he}", Pronoun.He(foe)).Replace("{He}", Pronoun.HeCap(foe)).Replace("{him}", Pronoun.Him(foe)).Replace("{his}", Pronoun.His(foe)).Replace("{His}", char.ToUpperInvariant(Pronoun.His(foe)[0]) + Pronoun.His(foe)[1..]);
+        void Is(string pool, BattleRecord r) { string x = CommandLives.After(w, Words, r, me); Assert.DoesNotContain("{", x); Assert.Contains(x, Words.Commanders["after." + pool].Select(Said)); }
+        Is("away", At(w, foe, "Sorrow", 4, true)); Is("won", At(w, foe, "Sorrow", 4, false)); Is("adrift", At(w, foe, "Sorrow", 4, true, 5, 2));
+        foreach (var (how, pool) in new[] { ("wounded", "hurt"), ("killed", "killed") })
+        { var hit = At(w, foe, "Sorrow", 4, true); hit.Rounds.Add(new BattleRound { N = 1, Fell = $"{foe.Name} is {how}, and the captains fight on without a commander." }); Is(pool, hit); }
+    }
+
+    [Fact]
     public void AByName_IsGivenOnce_ForTheFirstDeed()
     {
         var w = Lion(); var me = w.Protagonist!; var foe = Foe(w);
@@ -55,6 +67,7 @@ public class CommandLivesTests
     public void TheWords_AreInTheHouseStyle_AndEveryCaseHasSome()
     {
         var d = Words.Commanders; foreach (var k in new[] { "against_odds", "came_back", "all_home", "dear", "beaten", "unbeaten" }) Assert.True(d["by_name." + k].Count >= 4, k);
+        foreach (var k in new[] { "killed", "hurt", "away", "adrift", "won" }) Assert.True(d["after." + k].Count >= 6, k);
         foreach (var k in new[] { "first", "bold", "careful", "fewer", "more", "lost_to_you", "beat_you", "feud", "kin", "hired", "raiders" }) Assert.True(d["word." + k].Count >= 4, k);
         foreach (var (k, l) in d) foreach (var x in l) { Assert.DoesNotContain("—", x); Assert.DoesNotContain("–", x); if (k.StartsWith("word.")) { Assert.Matches("[.?]$", x); Assert.Equal(k is "word.lost_to_you" or "word.beat_you", x.Contains("{place}")); } }
         Assert.Equal(d.Values.Sum(x => x.Count), d.Values.SelectMany(x => x).Distinct().Count());

@@ -107,6 +107,7 @@
                     @foreach (var n in rec.Notes.Where(n => n.StartsWith("The weaker side won", StringComparison.Ordinal) || n.StartsWith("The battle waited", StringComparison.Ordinal))) { <p class="bt-note">@(n).</p> }
                     @{ /* the record's own names, as the Wars tab gives them (the playtest of 2026-12, I25, I26 and I31) */
                        var sunkUs = rec.SunkNames(mine); var boardedUs = rec.TakenNames(mine); var sunkThem = rec.SunkNames(them.HouseId); var boardedThem = rec.TakenNames(them.HouseId); }
+                    @if (CommandLives.After(w, words, rec, mine) is { Length: > 0 } theirs) { <p class="bt-farewell" data-their-commander="1">@theirs</p> }
                     @if (sunkUs.Count > 0) { <p class="bt-names">Lost from your line: @BattleProse.Hulls(sunkUs).</p> }
                     @if (ShipLives.Farewell(w, words, mine, sunkUs, rec.Turn) is { Length: > 0 } farewell) { <p class="bt-farewell" data-farewell="1">@farewell</p> }
                     @if (CommandLives.Given(w, rec) is { Length: > 0 } given) { <p class="bt-farewell" data-byname="1">@given</p> }
@@ -199,6 +200,7 @@
                 @* the biggest reason between their admiral and you, in words (round 2, B-08: "the woman who called me a clerk's child; the game
                    does not say so") *@
                 @if (!ours && c != null && w.Protagonist is { } you && Reasons.Clause(w, c, you, G.Content) is { Length: > 0 } why) { <span class="bt-reason" data-reason>@why</span> }
+                @if (s.Wings.Count > 0) { <span class="bt-allies" data-allies="@s.Wings.Sum(x => x.Classes.Count)">With @FleetSystem.WingsSay(w, s)</span> }
                 @if (fallen != null) { <span class="bt-fallen">@fallen.Name @(s.Killed ? "is killed" : "is wounded")</span> }
                 <span class="bt-bar" data-hulls="@left" data-of="@s.Hulls"><Meter Label="Hulls" Value="@left" Max="@Math.Max(1, s.Hulls)" Text="@($"{left} of {s.Hulls}")" Color="@(ours ? "" : "#b8452f")" Tip="@($"{Counted.Hulls(left)} left of the {s.Hulls} that joined the battle")" /></span>
             </div>
@@ -255,7 +257,7 @@
         int n = b.Rounds.Count;
         var takenUs = BattleProse.TakenFrom(b.Rounds, att, rec?.PrizesBy(them.HouseId) ?? int.MaxValue);
         var takenThem = BattleProse.TakenFrom(b.Rounds, !att, rec?.PrizesBy(us.HouseId) ?? int.MaxValue);
-        var lay = new FieldLayout(Classes(us), Classes(them), takenThem.Select(them.ClassAt).ToList(), takenUs.Select(us.ClassAt).ToList(), us.CanBoard ? 1 : 0, them.CanBoard ? 1 : 0);
+        var lay = new FieldLayout(Classes(us), Classes(them), takenThem.Select(them.ClassAt).ToList(), takenUs.Select(us.ClassAt).ToList(), us.CanBoard ? 1 : 0, them.CanBoard ? 1 : 0, us.Wings.SelectMany(x => x.Classes).ToList(), them.Wings.SelectMany(x => x.Classes).ToList());
         int lostUsNow = last == null ? 0 : att ? last.AttackerLost : last.DefenderLost, lostThemNow = last == null ? 0 : att ? last.DefenderLost : last.AttackerLost;
         bool hitUs = last != null && (att ? last.AttackerDamage : last.DefenderDamage) > 0, hitThem = last != null && (att ? last.DefenderDamage : last.AttackerDamage) > 0;
         int edge = last == null ? 0 : att ? last.Edge : -last.Edge;
@@ -271,7 +273,7 @@
             <svg class="bt-defs" width="0" height="0" aria-hidden="true" focusable="false">
                 <defs><radialGradient id="bt-drive"><stop offset="0" stop-color="#e6fbf3" /><stop offset=".35" stop-color="#7cc8ff" stop-opacity=".8" /><stop offset="1" stop-color="#2a7cff" stop-opacity="0" /></radialGradient>
                     <radialGradient id="bt-burn"><stop offset="0" stop-color="#ffe5c9" /><stop offset=".3" stop-color="#ff9a3c" stop-opacity=".85" /><stop offset="1" stop-color="#c02a08" stop-opacity="0" /></radialGradient>
-                    @foreach (var m in Classes(us).Concat(Classes(them)).Select(HullShapes.Of).DistinctBy(x => x.Class))
+                    @foreach (var m in Classes(us).Concat(Classes(them)).Concat(us.Wings.Concat(them.Wings).SelectMany(x => x.Classes)).Select(HullShapes.Of).DistinctBy(x => x.Class))
                     {
                         @* which of a class's plates carry the house's colour (tools/art/sets/hulls.py) *@
                         <clipPath id="@("bt-f-" + m.Class)"><polygon points="@Break(m, fore: true)" /></clipPath><clipPath id="@("bt-a-" + m.Class)"><polygon points="@Break(m, fore: false)" /></clipPath>
@@ -279,8 +281,8 @@
                     }
                 </defs>
             </svg>
-            <div class="bt-row theirs" data-row="theirs">@Hulls(them, us, false, lay, takenThem, takenUs, lostThemNow, lostUsNow, hitThem, rec)</div>
-            <div class="bt-row mine" data-row="ours">@Hulls(us, them, true, lay, takenUs, takenThem, lostUsNow, lostThemNow, hitUs, rec)</div>
+            <div class="bt-row theirs" data-row="theirs">@Hulls(them, us, false, lay, takenThem, takenUs, lostThemNow, lostUsNow, hitThem, rec)@Wings(them, lay.TheirWing, lay, false)</div>
+            <div class="bt-row mine" data-row="ours">@Hulls(us, them, true, lay, takenUs, takenThem, lostUsNow, lostThemNow, hitUs, rec)@Wings(us, lay.OurWing, lay, true)</div>
             @* the round played out over the ships: js/battle.js reads which card each side played and how hard, and where the hulls stand *@
             <canvas class="bt-fx" data-show="@show" aria-hidden="true"></canvas>
         </div>
@@ -296,7 +298,7 @@
     {
         var w = G.World!;
         var spots = ours ? lay.Ours : lay.Theirs; var otherSpots = ours ? lay.Theirs : lay.Ours;
-        bool end = rec != null; int scattered = rec?.ScatteredBy(s.HouseId) ?? 0, lostBefore = s.Lost - lostNow, otherBefore = other.Lost - otherLostNow;
+        bool end = rec != null; int scattered = rec?.ScatteredBy(s.HouseId) ?? 0, left = end ? s.Abandoned : 0, lostBefore = s.Lost - left - lostNow, otherBefore = other.Lost - (end ? other.Abandoned : 0) - otherLostNow;   // the hull left burning is counted in the lost already: one wreck too many was drawn (the price trend, 2026-12-24)
         string me = ours ? "var(--us)" : "var(--them)", foe = ours ? "var(--them)" : "var(--us)";
         string otherName = FleetSystem.NameOf(w, other);
         for (int i = 0; i < s.Hulls && i < spots.Count; i++)
@@ -304,9 +306,9 @@
             string cls = s.ClassAt(i), name = s.NameAt(i); var spot = spots[i];
             int k = takenHere.IndexOf(i);
             string state = k >= 0 ? (i < lostBefore ? "gone" : "taken")
-                : i < lostBefore ? "wreck" : i < s.Lost ? "sinks"
-                : end && s.Abandoned > 0 && i == s.Lost ? "burning"
-                : end && scattered > 0 && i >= s.Lost + s.Abandoned && i < s.Lost + s.Abandoned + scattered ? "scatter"
+                : i < lostBefore ? "wreck" : i < s.Lost - left ? "sinks"
+                : i < s.Lost ? "burning"
+                : end && scattered > 0 && i >= s.Lost && i < s.Lost + scattered ? "scatter"
                 : hitNow && i == s.Lost ? "hit" : "afloat";
             bool scarred = s.Damage > 0.005 && i == s.Lost && state is "afloat" or "hit";
             string says = state switch
@@ -337,6 +339,22 @@
         }
     };
 
+    /// <summary>The allies' ships in a line, each in its own house's colour, behind the ships whose battle it is.</summary>
+    private RenderFragment Wings(BattleSide s, List<FieldLayout.Spot> spots, FieldLayout lay, bool ours) => __builder =>
+    {
+        int i = 0;
+        foreach (var wing in s.Wings)
+        {
+            var house = G.World!.House(wing.HouseId);
+            foreach (string cls in wing.Classes)
+            {
+                if (i >= spots.Count) break;
+                @Hull(cls, spots[i], lay, "afloat ally" + (ours ? "" : " up"), house?.AccentColor ?? "#888888", "", $"{(cls.Length > 0 ? Cap(Counted.Lower(cls)) : "A hull")} of {house?.Name ?? "an ally"}, in {(ours ? "your" : "their")} line", "wing:" + i, ghost: false)
+                i++;
+            }
+        }
+    };
+
     /// <summary>The fore or the after part of a ship, parted along a torn line a little abaft the middle.</summary>
     private static string Break(HullShapes.Shape m, bool fore)
     {
@@ -363,7 +381,7 @@
         }
         else
         {
-            <span class="bt-hull @state" data-hull="@id" data-state="@(state.Split(' ')[0])" data-class="@sh.Class" title="@title" style="@style">
+            <span class="bt-hull @state" data-hull="@(id.StartsWith("wing:") ? null : id)" data-wing="@(id.StartsWith("wing:") ? id : null)" data-state="@(state.Split(' ')[0])" data-class="@sh.Class" title="@title" style="@style">
                 <svg viewBox="0 0 @F(sh.Length) @F(sh.Height)" aria-hidden="true" focusable="false">
                     <g transform="@flip">
                         <ellipse class="glow" cx="@F(sh.GlowX - 0.6)" cy="@F(sh.GlowY)" rx="3.2" ry="@F(sh.GlowR)" />

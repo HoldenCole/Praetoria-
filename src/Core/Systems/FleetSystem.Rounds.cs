@@ -109,7 +109,9 @@ public sealed partial class FleetSystem
         NameHulls(w, attacker); NameHulls(w, defender);   // every hull in the line has its name, kept for life (round 2, G-05)
         var bt = new JoinedBattle { Id = $"battle:{w.Turn}:{systemId}", Turn = w.Turn, Month = MetMonth(w, systemId), SystemId = systemId, Place = w.Galaxy?.System(systemId)?.Name ?? systemId, Seed = seed, Ground = GroundOf(w, systemId, $"battle:{w.Turn}:{systemId}") };
         Draw(w, bt, attacker, defender, ground);
-        if (bt.Attacker.Support + bt.Defender.Support > 0) w.Log($"At {bt.Place} the fleets of the Reach stood together behind {w.House(bt.Attacker.Support > 0 ? attacker : defender)?.Name}.");
+        foreach (var s in new[] { bt.Attacker, bt.Defender }.Where(s => s.Support > 0))
+            w.Log(w.Foreign(bt.Other(s.HouseId).HouseId) ? $"At {bt.Place} the fleets of the Reach stood together behind {w.House(s.HouseId)?.Name}."
+                : $"At {bt.Place} {WingsSay(w, s)} stood in the line of {w.House(s.HouseId)?.Name}.");
         return bt;
     }
 
@@ -144,7 +146,7 @@ public sealed partial class FleetSystem
     private bool Restaffed(World w, JoinedBattle b, BattleSide s, bool defending)
     {
         var now = SideOf(w, s.HouseId, b.Other(s.HouseId).HouseId, b.SystemId, defending);
-        return now.CommanderId != s.CommanderId || now.Tactics != s.Tactics || now.Style != s.Style || now.CaptainName != s.CaptainName || !now.Makeup.SequenceEqual(s.Makeup);
+        return now.CommanderId != s.CommanderId || now.Tactics != s.Tactics || now.Style != s.Style || now.CaptainName != s.CaptainName || !now.Makeup.SequenceEqual(s.Makeup) || Math.Abs(now.Support - s.Support) > 0.01;
     }
 
     /// <summary>Who leads a line, and who commands under them, in words: "led by Bryn Ashe (tactics 6), with Kessa Vane (tactics 4) and
@@ -346,10 +348,10 @@ public sealed partial class FleetSystem
         // what the staff reckoned with before a shot was fired: a commander's fall or a late arrival does not rewrite it (round 3, the war gamer's 6)
         var lines = new List<string> { $"Your side brings strength {me.WeightAtOpen():0.0}:" };   // "strength" for what a side brings, "damage" for what it takes (round 2, G-07)
         lines.AddRange(me.Makeup.Select(x => "  " + x));
-        if (me.Support > 0) lines.Add($"  and {me.Support:0.0} of the guns of the Reach behind you");
+        if (me.Support > 0) lines.Add(me.Wings.Count > 0 ? $"  and {me.Support:0.0} from {WingsSay(w, me)}, in your line" : $"  and {me.Support:0.0} of the guns of the Reach behind you");
         lines.Add($"{foe} brings {them.WeightAtOpen():0.0}:");
         lines.AddRange(them.Makeup.Select(x => "  " + x));
-        if (them.Support > 0) lines.Add($"  and {them.Support:0.0} of the guns of the Reach behind them");
+        if (them.Support > 0) lines.Add(them.Wings.Count > 0 ? $"  and {them.Support:0.0} from {WingsSay(w, them)}, in their line" : $"  and {them.Support:0.0} of the guns of the Reach behind them");
         double ka = TacticsEdge(me.TacticsAtOpen, them.TacticsAtOpen), kt = TacticsEdge(them.TacticsAtOpen, me.TacticsAtOpen);
         string Who(BattleSide s) => s.UnledAtOpen ? "no admiral" : $"tactics {s.TacticsAtOpen}";
         lines.Add(ka > 1 ? $"Admirals: yours {Who(me)}, theirs {Who(them)}: your blows strike {Math.Round(100 * (ka - 1))}% harder ({Math.Round(100 * SkillPerPoint)}% a point over theirs)"
@@ -363,6 +365,22 @@ public sealed partial class FleetSystem
         return lines;
     }
 
+    /// <summary>Whether a house's ships stand in another's line against a foe (docs/MILITARY.md, "Allies in the line"): both at war with it and
+    /// not with each other; and the foe is a power from outside the Reach, or one of the two is in the war for the other's sake, by a pact or for
+    /// gold, or both are in it for the same third.</summary>
+    public static bool StandsWith(World w, string other, string house, string foe)
+    {
+        if (other == house || other == foe || w.Foreign(other) || w.Foreign(house) || !w.AtWar(other, foe) || !w.AtWar(house, foe) || w.AtWar(other, house)) return false;
+        if (w.Foreign(foe)) return true;
+        string For(string h) => w.Wars.FirstOrDefault(x => x.Between(h, foe)) is { ForAlly.Length: > 0 } x && x.HouseA == h ? x.ForAlly : "";
+        string a = For(other), b = For(house); return a == house || b == other || (a.Length > 0 && a == b);
+    }
+    /// <summary>The houses whose ships lie in a system and would stand in a house's line there against a foe.</summary>
+    public static List<string> Beside(World w, string house, string foe, string systemId) =>
+        w.Fleets.Values.Where(f => !f.Moving && !f.IsAway && f.SystemId == systemId && f.Strength > 0).Select(f => f.OwnerId).Distinct().Where(h => StandsWith(w, h, house, foe)).OrderBy(h => h, StringComparer.Ordinal).ToList();
+    /// <summary>"4 hulls of House Voss and 2 of House Brandt": the allies in a line, in words; "" for none.</summary>
+    public static string WingsSay(World w, BattleSide s) => s.Wings.Count == 0 ? "" : SenateSystem.AndList(s.Wings.Select(x => $"{Counted.Hulls(x.Classes.Count)} of {w.House(x.HouseId)?.Name ?? x.HouseId}").ToList());
+
     private BattleSide SideOf(World w, string house, string foe, string systemId, bool defending)
     {
         var here = Here(w, house, systemId);
@@ -370,12 +388,14 @@ public sealed partial class FleetSystem
         var lead = led ?? here.OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
         var t = w.House(house)?.Treasury;
         // the other houses of the Reach in the system lend their guns against a power from outside; the losses are the leader's
-        double behind = !w.Foreign(foe) ? 0 : w.Fleets.Values.Where(f => !f.Moving && !f.IsAway && f.SystemId == systemId && f.OwnerId != house && w.AtWar(f.OwnerId, foe))
-            .Select(f => f.OwnerId).Distinct().OrderBy(h => h, StringComparer.Ordinal).Sum(h => Power(w, h, systemId, defending: false, tactics: false));
+        // so does a house in a war of the Reach for the sake of the one whose line it is, or for whose sake that one is in it (StandsWith)
+        var wings = Beside(w, house, foe, systemId);
+        double behind = wings.Sum(h => Power(w, h, systemId, defending: false, tactics: false));
         var line = LineOf(w, house, systemId, here, defending);
         var s = new BattleSide
         {
-            HouseId = house, Called = house == PirateSystem.HouseId && lead != null ? Banded(lead.Name) : "", Worth = line.Worth, Classes = line.Classes, Names = line.Names, Fleets = line.Fleets, Makeup = line.Makeup, Support = behind, Unled = c == null && hired == null,
+            HouseId = house, Called = house == PirateSystem.HouseId && lead != null ? Banded(lead.Name) : "", Worth = line.Worth, Classes = line.Classes, Names = line.Names, Fleets = line.Fleets, Makeup = line.Makeup, Support = behind,
+            Wings = wings.Select(h => new AllyWing { HouseId = h, Classes = Here(w, h, systemId).SelectMany(f => Composition(f).SelectMany(k => Enumerable.Repeat(k.cls.Id, k.count))).ToList() }).ToList(), Unled = c == null && hired == null,
             CommanderId = c?.Id ?? "", Tactics = c?.Skill("tactics") ?? hired?.CaptainTactics ?? 0, CaptainName = hired?.CaptainName ?? "", CaptainSex = hired?.CaptainSex ?? "",
             Style = c == null ? "" : c.Flags.Contains(FrontFlag) ? "front" : c.Flags.Contains(FlagFlag) ? "flag" : "",
             Doctrine = lead?.Stance is { Length: > 0 } st && BattleTactics.Known(st) ? st : BattleTactics.Line,

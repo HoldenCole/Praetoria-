@@ -74,6 +74,13 @@ public static class YearEndCheck
         string title = broke ? "The year will end " + Money.Coin(-end) + " short" : unpaid.Count > 0 ? $"{unpaid[0].Name} may leave unpaid" : stalls.Count == 1 ? $"{Cap(stalls[0].Site)} will stall" : $"{Counted.Of(stalls.Count, "building site")} will stall";
         return (title, string.Join(" ", says));
     }
+    /// <summary>What the head's own purse would have to put into the treasury for the year to end at nought or better; null where the year ends
+    /// well enough, or the purse does not hold it.</summary>
+    public static int? FromPurse(World w, HoldingCatalog cat, House house, Character head, YearAhead ahead)
+    {
+        long end = house.Treasury.Total + ahead.Exact + Stalls(w, cat, house, ahead).Sum(s => s.Unpaid); if (end >= 0 || house.Treasury.Total < 0) return null;
+        int sum = (int)((-end + Money.PerUnit - 1) / Money.PerUnit); return head.Purse >= sum ? sum : null;
+    }
     /// <summary>What is still waiting for the head as the year is ended, or null: a battle of the house's not fought, the questions that lapse with
     /// the year and what comes of each, and how many reports are not read (the price trend, 2026-12-24: "End Year runs past an unfought
     /// battle", "no stop for reports unanswered").</summary>

@@ -115,6 +115,17 @@ public static class CommandLives
     public static string Given(World w, BattleRecord rec) =>
         w.History.LastOrDefault(h => h.Turn == rec.Turn && h.Text.StartsWith("The crews have begun to call ", StringComparison.Ordinal) && h.Text.Contains(", after " + Counted.Mid(rec.Place) + ":", StringComparison.Ordinal))?.Text ?? "";
 
+    /// <summary>What became of the one who led the other line, said with the result (the price trend, 2026-12-24: "sank four of her four ... the
+    /// win ends in a plain box: no word of what became of Maren, who was aboard"). "" where nobody known led it, or you withdrew.</summary>
+    public static string After(World w, BattleWords words, BattleRecord rec, string viewer)
+    {
+        string them = rec.AttackerId == viewer ? rec.DefenderId : rec.AttackerId; if (w.Char(rec.CommanderOf(them)) is not { } c || rec.ResultFor(viewer) == "withdrew") return "";
+        string fell = string.Join(" ", rec.Rounds.Select(r => r.Fell)); int left = (rec.AttackerId == them ? rec.AttackerHulls : rec.DefenderHulls) - rec.LostBy(them);
+        bool killed = fell.Contains(c.Name + " is killed", StringComparison.Ordinal), hurt = fell.Contains(c.Name + " is wounded", StringComparison.Ordinal);
+        string key = killed ? "killed" : rec.WinnerId == them ? (hurt ? "" : "won") : hurt ? "hurt" : left <= 0 ? "adrift" : "away";
+        return key.Length == 0 ? "" : Pick(words, "after." + key, $"{rec.SystemId}|{rec.Turn}|{c.Id}").Replace("{c}", c.Name).Replace("{he}", Pronoun.He(c)).Replace("{He}", Pronoun.HeCap(c)).Replace("{him}", Pronoun.Him(c)).Replace("{his}", Pronoun.His(c)).Replace("{His}", Cap(Pronoun.His(c)));
+    }
+
     /// <summary>A commander in a tooltip or on a card: the by-name, then the record.</summary>
     public static string Says(World w, Character c, bool you = false)
     {

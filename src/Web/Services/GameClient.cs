@@ -75,6 +75,9 @@ public sealed class GameClient
         /// is pressed, and greys with why when the deed was done another way meanwhile (the persona loop, round 2, N-09: "'Name Mira Voss?'
         /// stayed open after I appointed her from the House window. It then failed").</summary>
         public ICommand? Command { get; init; }
+        /// <summary>A third answer that sees to what the question warns of and then goes on (the price trend, 2026-12-24: "your own purse holds
+        /// enough to clear it", with no way there to do it).</summary>
+        public (string Label, Action Do)? Also { get; init; }
         /// <summary>A table under the text, where a list of many would be a wall of words (the persona loop, round 2, N-08: the bench's
         /// houses, each with its seats, its side and why).</summary>
         public ConfirmTable? Table { get; init; }
@@ -92,7 +95,9 @@ public sealed class GameClient
     /// <summary>Ask before something is done. With the command a yes carries out, the box checks it can still be done (<see cref="AskStale"/>).</summary>
     // a new question puts away what came of the last act (round 4, dynast B3 and newcomer W22: an outcome box hidden under a question
     // came back over another window once the question was answered, minutes after the act it told of).
-    public void Ask(string title, string text, string yes, Action onYes, string no = "Leave it", ICommand? command = null) { Told = null; Asking = new ConfirmAsk(title, text, yes, onYes, no) { Command = command }; Notify(); }
+    public void Ask(string title, string text, string yes, Action onYes, string no = "Leave it", ICommand? command = null, (string Label, Action Do)? also = null) { Told = null; Asking = new ConfirmAsk(title, text, yes, onYes, no) { Command = command, Also = also }; Notify(); }
+    /// <summary>The third answer, where the question has one.</summary>
+    public void AnswerAlso() { var also = Asking?.Also; Asking = null; also?.Do(); Notify(); }
     /// <summary>Ask, and on yes carry out one command: for the things that cannot be taken back (docs/PLAYTHROUGH.md, "Confirm before what cannot be undone").</summary>
     public void AskDo(string title, string text, string yes, ICommand command) => Ask(title, text, yes, () => Execute(command), command: command);
     public void Answer(bool yes)

@@ -936,6 +936,18 @@ An admiral with four or more in tactics, leading three hulls or more against a l
 the window says so before the first shot. Left to the admirals a reserve goes in at the second round. Measured in `LineOutTests`: a reserve
 left to the admiral moves an even fight by a few points at most; it is worth what its timing is worth.
 
+### Allies in the line
+Built 2026-12-24 (the war buyer: "with allied houses' ships in the line"). A house that is in a war for another's sake, by a pact or for its
+gold (`War.ForAlly`), stands in the other's line where their ships lie together, as every house of the Reach already did against a power from
+outside (`FleetSystem.StandsWith`, `Beside`). Its guns are the side's `Support`, counted in the odds of a voyage, the staff's chance and every
+blow; its hulls are kept on the side (`BattleSide.Wings`) and drawn behind the line in their own colour, and they fire with it
+(`BattleWindow.Wings`, `FieldLayout`). It is one battle: the player's house leads its own, and the losses are the leader's. Two houses that only
+happen to have the same enemy do not stand together.
+
+**An ally comes.** A house of the Reach in a war for a friend's sake sails its best rested fleet to where the friend's ships meet the foe's, else
+to the world of the foe's that the friend lies at, else to the friend's seat if the foe is there (`NpcAi.JoinsAt`), unless it judges the day
+lost. The player is told when it sails, whichever side it is for.
+
 ### The lives of ships
 Built 2026-12-24 (the war buyer: "nothing had told me who she was"). A ship keeps her name for life and every battle's record has the names of
 both lines, so `ShipLives` reads where she has fought back from the records; nothing new is kept. Each ship also has one line that her crew would

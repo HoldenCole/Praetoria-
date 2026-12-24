@@ -51,6 +51,13 @@ public sealed class JoinedBattle
 
 /// <summary>One side of a battle in three rounds: its house, its hulls and what each is worth in the order they are lost (the most
 /// numerous, cheapest class of its largest fleet first, as the wrecks are counted), who leads it, and its hand.</summary>
+/// <summary>An ally's ships in somebody else's line: whose, and the class of each hull.</summary>
+public sealed class AllyWing
+{
+    public string HouseId { get; set; } = "";
+    public List<string> Classes { get; set; } = new();
+}
+
 public sealed class BattleSide
 {
     public string HouseId { get; set; } = "";
@@ -65,6 +72,8 @@ public sealed class BattleSide
     /// <summary>The guns of other houses of the Reach behind it, against a power from outside: their weight fights, and their hulls are
     /// not lost here.</summary>
     public double Support { get; set; }
+    /// <summary>The houses whose guns those are, and the class of each hull they stand with (docs/MILITARY.md, "Allies in the line").</summary>
+    public List<AllyWing> Wings { get; set; } = new();
     /// <summary>What is left of the side's command: 1, until its commander falls; then what the one who takes over is worth against them.</summary>
     public double Command { get; set; } = 1.0;
     /// <summary>Who leads the side: the commander of its largest fleet ("" for none), their tactics, and how they command.</summary>

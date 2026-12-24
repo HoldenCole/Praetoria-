@@ -5,7 +5,48 @@
   //   Said in quotation marks after "whom the crews call". {place} is where they won twice.
   // word.<case>: what the other commander sends across before the first shot, in their own voice, to whoever leads your line. {place} is where the
   //   two of them last met: only in the cases beat_you and lost_to_you. One line a battle, by its place and year.
+  // after.<case>: what became of the one who led the other line, said with the result (killed, hurt, away with ships left, adrift with none; won, where they beat you).
   "commanders": {
+    "after.killed": [
+      "{c} went down with the line. Your boats looked for {him} until their lamps gave out.",
+      "{c} was on the bridge when it went. The boat that should have taken {him} off had already been sent back for somebody else.",
+      "{c} is dead. The signalman sent it in clear, to everybody, and after a minute sent it again.",
+      "{c} did not come off. Your gunners had been cheering, and one after another they left off.",
+      "Your people brought {c} out of the wreck, and washed {his} face, and sent {him} home under a flag that was not yours.",
+      "They found {c} at the rail, with one glove on. {He} had been waving the last boat away."
+    ],
+    "after.hurt": [
+      "{c} was carried off the bridge, giving orders about who was to carry {him}.",
+      "{c} was hit, and got away. The surgeon says that {he} asked for the tally first, and the surgeon second.",
+      "{c} will live, they say. {He} will not salute with that arm again.",
+      "One of their boats went by with {c} in it, wrapped in a coat. Your gunners had the range, and nobody gave the word.",
+      "{c} was wounded, and went home on a door. {He} is said to have complained about the door.",
+      "They got {c} into a boat with a hole in {him}. {He} looked back at your ships the whole way."
+    ],
+    "after.away": [
+      "{c} was the last to turn, and put {his} lamps out one by one as {he} went.",
+      "{c} got clear. Before {he} passed out of range {he} sent your flagship one word by lamp: “Next.”",
+      "{c} got off with what was left. Nobody has seen {him} come out of {his} cabin since.",
+      "{c} broke off in good order, which is the hardest thing there is. Your own captains said so.",
+      "{c} got away. {His} ships went out past the wrecks slowly, all of them, with the lamps down.",
+      "{c} got away, and wrote to you before the year was out. It was two lines, and quite polite."
+    ],
+    "after.adrift": [
+      "{c} was picked up by a trader nine days later, sharing out the last of the water.",
+      "{c} had no ship left to go home in, and went home as a passenger.",
+      "An ore tug brought {c} in. {He} had lost both boots, and thanked the skipper by name.",
+      "{c} was in the last boat. It was made for eight, and there were nineteen in it.",
+      "For a month nobody knew where {c} was. Then {he} walked in at {his} own gate, and asked what there was to eat.",
+      "{c} got home at last in a borrowed coat, and went round to every family before {he} went to bed."
+    ],
+    "after.won": [
+      "{c} had {his} crews stand up straight while your boats went by.",
+      "{c} sent your wounded back with blankets, and has asked for the blankets.",
+      "“Tell them that they fought well,” said {c}. And then: “No. Tell them to stop.”",
+      "{c} had lamps lit for your dead as well as for {his} own. There were not enough lamps.",
+      "{c} has hung your pennant in {his} hall, beside a picture of {his} mother.",
+      "{c} asked who had commanded your line, and had the name written down."
+    ],
     "by_name.against_odds": [ "Short-Handed", "Half-a-Line", "Not-Enough", "Thin-on-the-Ground", "Make-Do" ],
     "by_name.came_back": [ "Once-More", "Come-Again", "The-Second-Time", "Still-Here" ],
     "by_name.all_home": [ "Count-Them-Twice", "All-Home", "Nobody-Missing", "The-Careful-One" ],

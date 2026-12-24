@@ -47,7 +47,7 @@ class Show {
   /** Where every ship is now, in the field's own pixels, and how it fares. */
   look() {
     const f = this.field.getBoundingClientRect(); this.ships = { us: [], them: [] };
-    for (const e of this.field.querySelectorAll('.bt-hull[data-hull]')) {
+    for (const e of this.field.querySelectorAll('.bt-hull[data-hull], .bt-hull[data-wing]')) {
       const b = e.getBoundingClientRect(), side = e.closest('.bt-row').dataset.row === 'ours' ? 'us' : 'them';
       this.ships[side].push({ e, side, state: e.dataset.state, scarred: e.classList.contains('scarred'), x: b.left - f.left + b.width / 2, y: b.top - f.top + b.height / 2, w: b.width, h: b.height, t: parseFloat(getComputedStyle(e).getPropertyValue('--t')) || 0 });
     }

@@ -60,6 +60,10 @@ public sealed class FieldLayout
     /// <summary>Each row's hulls in their line order (the order they are lost), then its prizes.</summary>
     public List<Spot> Ours { get; } = new();
     public List<Spot> Theirs { get; } = new();
+    /// <summary>The allies' ships, smaller, on the far side of the line they stand in (docs/MILITARY.md, "Allies in the line").</summary>
+    public List<Spot> OurWing { get; } = new();
+    public List<Spot> TheirWing { get; } = new();
+    public const double WingScale = 0.62;
     /// <summary>The line between the rows, where the fire crosses: its top and bottom.</summary>
     public double BandTop { get; private set; }
     public double BandBottom { get; private set; }
@@ -85,9 +89,12 @@ public sealed class FieldLayout
     /// <param name="theirs">Theirs.</param>
     /// <param name="ourPrizes">The classes of the hulls our crews have taken so far.</param>
     /// <param name="ourRoom">Room kept at the rear of our row for prizes, in hulls (one where we can board), whatever is taken.</param>
-    public FieldLayout(IReadOnlyList<string> ours, IReadOnlyList<string> theirs, IReadOnlyList<string> ourPrizes, IReadOnlyList<string> theirPrizes, int ourRoom, int theirRoom)
+    public FieldLayout(IReadOnlyList<string> ours, IReadOnlyList<string> theirs, IReadOnlyList<string> ourPrizes, IReadOnlyList<string> theirPrizes, int ourRoom, int theirRoom, IReadOnlyList<string>? ourWing = null, IReadOnlyList<string>? theirWing = null)
     {
         double Len(string c) => HullShapes.Of(c).Length;
+        var wo = ourWing ?? Array.Empty<string>(); var wt = theirWing ?? Array.Empty<string>();
+        // the wings' lines at a scale of the field: what they stand taller by
+        double Wing(IReadOnlyList<string> wing, double s) => wing.Count == 0 ? 0 : Lines(wing.Select(Len).ToList(), s * WingScale) * (wing.Max(c => HullShapes.Of(c).Height) * s * WingScale + LinePad);
         double maxH = ours.Concat(theirs).Select(c => HullShapes.Of(c).Height).DefaultIfEmpty(15).Max();
         double maxTheirs = theirs.Select(Len).DefaultIfEmpty(52).Max(), maxOurs = ours.Select(Len).DefaultIfEmpty(52).Max();
         // the rows as they are measured: the hulls, then the room kept for prizes (the larger of the room and what is taken), each the
@@ -105,15 +112,18 @@ public sealed class FieldLayout
             else for (int k = 0; k < 30; k++) { double mid = (lo + hi) / 2; if (Lines(mo, mid) <= n && Lines(mt, mid) <= n) lo = mid; else hi = mid; }
             double s = lo;
             int lines = Lines(mo, s) + Lines(mt, s);
-            double tall = 2 * Pad + Band + lines * (maxH * s + LinePad);
-            if (tall > MaxHeight) s = Math.Max(0.01, (MaxHeight - 2 * Pad - Band - lines * LinePad) / (lines * maxH));
+            double wings = Wing(wo, s) + Wing(wt, s), tall = 2 * Pad + Band + lines * (maxH * s + LinePad);
+            if (tall + wings > MaxHeight) s = Math.Max(0.01, (MaxHeight - wings - 2 * Pad - Band - lines * LinePad) / (lines * maxH));
             if (s > best * 1.06) { best = s; bestN = n; }   // more lines only where they draw the hulls clearly larger
         }
         Scale = best;
         OurLines = Lines(mo, best); TheirLines = Lines(mt, best);
         double lh = maxH * best + LinePad;
-        BandTop = Pad + TheirLines * lh; BandBottom = BandTop + Band;
-        Height = BandBottom + OurLines * lh + Pad;
+        double wingT = Wing(wt, best), wingO = Wing(wo, best);
+        BandTop = Pad + wingT + TheirLines * lh; BandBottom = BandTop + Band;
+        Height = BandBottom + OurLines * lh + wingO + Pad;
+        if (wt.Count > 0) { int n = Lines(wt.Select(Len).ToList(), best * WingScale); Place(TheirWing, wt.ToList(), mirror: true, line => Pad + wingT - (line + 0.5) * wingT / n, best * WingScale); }
+        if (wo.Count > 0) { int n = Lines(wo.Select(Len).ToList(), best * WingScale); Place(OurWing, wo.ToList(), mirror: false, line => Height - Pad - wingO + (line + 0.5) * wingO / n, best * WingScale); }
 
         Place(Theirs, theirs.Concat(theirPrizes).ToList(), mirror: true, line => BandTop - (line + 0.5) * lh);
         Place(Ours, ours.Concat(ourPrizes).ToList(), mirror: false, line => BandBottom + (line + 0.5) * lh);
@@ -121,9 +131,9 @@ public sealed class FieldLayout
 
     /// <summary>A row's hulls placed: each line centred on what stands in it, the first of the line at its front (the right for ours, which
     /// faces right; the left for theirs).</summary>
-    private void Place(List<Spot> into, List<string> row, bool mirror, Func<int, double> lineY)
+    private void Place(List<Spot> into, List<string> row, bool mirror, Func<int, double> lineY, double at = 0)
     {
-        double s = Scale, g = Gap(s);
+        double s = at > 0 ? at : Scale, g = Gap(s);
         var lineOf = Break(row.Select(c => HullShapes.Of(c).Length).ToList(), s);
         var spots = new Spot[row.Count];
         foreach (var line in lineOf.Distinct())

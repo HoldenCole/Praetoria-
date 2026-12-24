@@ -737,7 +737,10 @@ else
             if (left != null || money != null)
             {
                 var warn = money == null ? left!.Value : left == null ? money.Value : (left.Value.Title, left.Value.Body + " " + money.Value.Body);
-                G.Ask(warn.Item1, warn.Item2, "End the year anyway", () => _ = InvokeAsync(EndTurnNow), "Go back");
+                // where the head's purse would cover it, it can be paid from here (the price trend, 2026-12-24)
+                (string, Action)? also = YearEndCheck.FromPurse(w, G.Content!.Holdings, house, head, ahead) is { } sum && new WealthCommand(head.Id, WealthCommand.Move, string.Empty, sum.ToString()) is var pay && pay.Refusal(G.Ctx) == null
+                    ? ($"Pay {Praetoria.Core.Money.Credits(sum)} from your purse, and end the year", () => { G.Execute(pay); _ = InvokeAsync(EndTurnNow); }) : null;
+                G.Ask(warn.Item1, warn.Item2, "End the year anyway", () => _ = InvokeAsync(EndTurnNow), "Go back", also: also);
                 return;
             }
         }
