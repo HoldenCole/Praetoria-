@@ -10,10 +10,10 @@ public static class GroundProse
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     private static string Low(string s) => s.StartsWith("The ") ? "the " + s[4..] : s;
     private static string Name(GroundBattle b, string id) => b.Of(id) is { } c ? Low(c.Name) : "";
-    /// <summary>Where that was, as the people there would say it: "by the seed tower", or nothing if it was near nothing.</summary>
+    /// <summary>Where that was, as the people there would say it: "near the seed tower", or nothing if it was near nothing.</summary>
     public static string Where(IReadOnlyList<GroundPlace> places, double x, double y)
     {
-        var p = places.OrderBy(p => new GroundPoint(p.X, p.Y).To(new(x, y))).FirstOrDefault(); return p == null || new GroundPoint(p.X, p.Y).To(new(x, y)) > 42 ? "" : " by " + p.Name;
+        var p = places.OrderBy(p => new GroundPoint(p.X, p.Y).To(new(x, y))).FirstOrDefault(); return p == null || new GroundPoint(p.X, p.Y).To(new(x, y)) > 42 ? "" : " near " + p.Name;
     }
 
     /// <summary>One line for an event, or "" for one that is seen and need not be told.</summary>

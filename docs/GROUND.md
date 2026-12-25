@@ -10,7 +10,7 @@ Nothing on the field is worth points. The front is wherever the men are.
 
 ## The field
 Four kinds of ground (`content/ground/grounds.json`, written by `tools/art/sets/fields.py` from the models themselves; `GroundField.cs`). A house, a tank or a ridge of ice **stops a man and hides what is behind it**. Woods, hedges, rubble and
-low walls let a man through and **shelter** him. A company finds its own way round what stands between (`GroundField.Way`). `places` in `ground.json` are what the people there call parts of it, so that a line can say "by the seed tower"; they have no edge and no use.
+low walls let a man through and **shelter** him. A company finds its own way round what stands between (`GroundField.Way`). `places` in `ground.json` are what the people there call parts of it, so that a line can say "near the seed tower"; they have no edge and no use.
 
 ## Time
 `GroundSystem.Tick` is a tenth of a second for everybody at once. The same seed and the same orders give the same battle. It may be stopped at any moment, and orders given while it is.
@@ -51,9 +51,10 @@ In `content/ground/ground.json`, from our own past (docs/LORE.md) with new place
 `chance` is the attacker's as measured between the two written captains, and `GroundTests` fails if it is more than eleven off.
 
 ## What was measured (`GroundTests`, between captains who think)
-- The four battles: the attacker wins 54, 51, 54 and 36 in 100, in four to five minutes. A third or so end at the gate, a third with the attacker's will gone, and between one in ten and three in ten at dark.
-- Habits lose. Low Terrace and the Senate road together, where the written attacker wins 39: everybody straight for the gate, 10; each at whoever is nearest, 28. A defender who gives no orders loses 75 times in 100, and one who rushes out 67.
-- Tactics 9 on 2: 62. Tactics 2 on 9: 21.
+- The four battles: the attacker wins about 54, 50, 54 and 35 in 100, in four to five minutes. A third or so end at the gate, a third with the attacker's will gone, and between one in ten and three in ten at dark.
+- Habits lose. Low Terrace and the Senate road together, where the written attacker wins 38: everybody straight for the gate, 8; each at whoever is nearest, 31 (42 against 44 on the open farmland, 20 against 33 in the city). A defender who
+  gives no orders loses 78 times in 100, and one who rushes out 71.
+- Tactics 9 on 2: 55. Tactics 2 on 9: 18.
 - In a battle about four companies break and rally or not, six or seven are lost for good, and one captain in two falls.
 
 # What was said of the versions before

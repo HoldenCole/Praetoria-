@@ -53,7 +53,7 @@ else
         @if (_leaving) { <div class="gd-ask" role="alertdialog" aria-label="Leave the battle?"><p>Leave the battle? It is not kept, and would begin again from the start.</p><button class="plate-btn" data-ground-stay="1" @onclick="() => _leaving = false">Stay and fight</button><button class="gd-btn" data-ground-leave="1" @onclick="Leave">Leave it</button></div> }
         @if (!_begun)
         {
-            <section class="gd-brief" data-ground-brief="1">
+            <section class="gd-brief @(b.Field.Land < 0 ? "right" : "")" data-ground-brief="1">
                 <p class="gd-open">@_def.Opening</p><p>@GroundProse.World(b.Kind) The staff gives you @(me == 0 ? b.Chance : 100 - b.Chance) in 100.</p>
                 <p>@(me == 0 ? "You win at the citadel's gate, if you stand there ten seconds with nobody to stop you, or when they have no will left. You must do it before dark." : "Keep them from the citadel's gate until dark, or fight until they have no will left.")</p>
                 <ul class="gd-how-to"><li><b>Drag</b> from a company to draw the way it is to go. Or pick companies, then press the ground, or an enemy.</li><li><b>Drag</b> over open ground to pick several. The wheel comes nearer, and W, A, S and D look about.</li><li><b>Space</b> stops time, and orders can be given while it is stopped. @(b.Sides[me].SkyStrike ? "Your ships hold the sky, and can strike once." : b.Sides[1 - me].SkyStrike ? "Their ships hold the sky, and can strike once." : "")</li></ul>
