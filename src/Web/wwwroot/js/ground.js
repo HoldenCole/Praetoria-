@@ -214,7 +214,7 @@
     const lift = c => { const [r, a, b] = hex(c).map(v => Math.round(255 * (v * .55 + .45))); return `rgba(${r},${a},${b},.95)`; };
     G = { root, net, cv, cv2, gl: g, u: { s: g.getUniformLocation(pr, 's'), v: g.getUniformLocation(pr, 'v') }, cx2: cv2.getContext('2d'), kind: s.kind, me: s.me, col: s.colours.map(hex), css: s.colours, ray: s.colours.map(lift), places: s.places, solid, soft: s.soft, co: {}, list: [], caps: [0, 1].map(i => ({ x: 0, y: 0, tx: 0, ty: 0, sx: 0, sy: 0, h: i ? -1.57 : 1.57 })), picked: new Set(), captain: false, capPath: [], keys: {}, fallen: [], marks: [], air: [], fire: [], flash: [], shells: new Map(), landed: new Set(), shake: 0, time: 0, speed: 1, running: false, cx: PW / 2, cy: PH / 2, k: 0, fit: 0, still: matchMedia('(prefers-reduced-motion: reduce)').matches,
       tex: { fire: soft('255,214,140', 1), glow: soft('255,170,80', .8), smoke: soft('92,84,82', .8), dust: soft(DUST[s.kind], .8) } };
-    for (const c of s.companies) { const at = places(c.kind, c.no), co = { ...c, full: at.length, men: 100, spirit: 100, path: [], who: at.map(p => ({ at: p, x: 0, y: 0, h: 0, vh: 0, walk: rnd(0, 4), off: rnd(-.14, .14), quick: rnd(.88, 1.2) })) }; G.co[c.id] = co; G.list.push(co); }
+    for (const c of s.companies) { const at = places(c.kind, c.no), co = { ...c, full: at.length, men: c.men ?? 100, spirit: 100, path: [], who: at.map(p => ({ at: p, x: 0, y: 0, h: 0, vh: 0, walk: rnd(0, 4), off: rnd(-.14, .14), quick: rnd(.88, 1.2) })) }; G.co[c.id] = co; G.list.push(co); }
     G.ro = new ResizeObserver(size); G.ro.observe(root); size(); input(); if (my.gone) return false; state(s.now, true); G.raf = requestAnimationFrame(frame); return true;
   }
   /** What Core says is so, ten times a second. */

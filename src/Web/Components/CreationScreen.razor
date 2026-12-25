@@ -28,6 +28,7 @@
             }
             <button class="fr-mi" data-title-new="1" title="Choose a start, the character and the rules of the world, then begin" @onclick="NewSaga"><span class="fr-mi-t">New saga</span></button>
             @if (!Newcomer) { @Learn(false) }
+            @if (G.Content?.Conquest.Wars.Count > 0) { <button class="fr-mi" data-title-conquest="1" title="A whole war in an evening: ten worlds, each won in the sky and then on the ground, and no saga needed" @onclick="OnConquest"><span class="fr-mi-t">Conquest</span></button> }
             @if (G.Content?.Ground.Battles.Count > 0) { <button class="fr-mi" data-title-ground="1" title="One battle for one world, fought on the ground: ten minutes, and no saga needed" @onclick="OnGround"><span class="fr-mi-t">Ground battle</span></button> }
             @if (HasAutosave || KeptSaves > 0)
             {
@@ -292,6 +293,7 @@
     [Parameter] public EventCallback OnSettings { get; set; }
     [Parameter] public EventCallback OnHandbook { get; set; }
     [Parameter] public EventCallback OnCredits { get; set; }
+    [Parameter] public EventCallback OnConquest { get; set; }
     [Parameter] public EventCallback OnGround { get; set; }
     [Parameter] public EventCallback OnContinue { get; set; }
     [Parameter] public EventCallback<string> OnLoadJson { get; set; }

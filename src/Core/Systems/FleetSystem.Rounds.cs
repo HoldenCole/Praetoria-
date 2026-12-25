@@ -1182,8 +1182,6 @@ public sealed partial class FleetSystem
 
     // ---------------- the staff's chance ----------------
 
-    private static double[]? _chances;
-    private static readonly object ChanceLock = new();
     /// <summary>The ratios of power the staff's table is reckoned at; between them it is read along the line, beyond the last it holds.</summary>
     private static readonly double[] ChanceRatios = { 1.0, 1.05, 1.1, 1.15, 1.2, 1.25, 1.3, 1.4, 1.5, 1.65, 1.8, 2.0, 2.5, 3.0, 4.0 };
     public const int ChanceHulls = 8, ChanceTrials = 2000;
@@ -1195,7 +1193,7 @@ public sealed partial class FleetSystem
     {
         if (pa <= 0 && pd <= 0) return 50; if (pd <= 0) return 99; if (pa <= 0) return 1;
         double hi = Math.Max(pa, pd), lo = Math.Min(pa, pd), r = hi / lo;
-        var t = ChanceTable(); double p;
+        var t = ChanceTable; double p;
         if (r >= ChanceRatios[^1]) p = t[^1];
         else
         {
@@ -1207,29 +1205,27 @@ public sealed partial class FleetSystem
         return pa >= pd ? c : 100 - c;
     }
 
-    private static double[] ChanceTable()
+    /// <summary>The table as the battles below come out: written down, since working it out takes a browser three seconds and more (tests/ConquestTests.cs, TheStaffsTable, says when it has to be written down again).</summary>
+    public static readonly double[] ChanceTable = { 0.5, 0.563, 0.584, 0.6145, 0.6875, 0.6875, 0.7195, 0.7525, 0.8015, 0.8435, 0.904, 0.92, 0.9735, 0.9955, 0.9995 };
+    public static double[] ReckonChances()
     {
-        lock (ChanceLock)
+        var fs = new FleetSystem(FleetRules.Default);
+        var rng = new SplitMix64Rng(0x5EED0BA77EUL);
+        string[] docs = { BattleTactics.Line, BattleTactics.Press, BattleTactics.Skirmish };
+        var t = new double[ChanceRatios.Length]; t[0] = 0.5;
+        for (int i = 1; i < ChanceRatios.Length; i++)
         {
-            if (_chances != null) return _chances;
-            var fs = new FleetSystem(FleetRules.Default);
-            var rng = new SplitMix64Rng(0x5EED0BA77EUL);
-            string[] docs = { BattleTactics.Line, BattleTactics.Press, BattleTactics.Skirmish };
-            var t = new double[ChanceRatios.Length]; t[0] = 0.5;
-            for (int i = 1; i < ChanceRatios.Length; i++)
+            double wins = 0;
+            for (int k = 0; k < ChanceTrials; k++)
             {
-                double wins = 0;
-                for (int k = 0; k < ChanceTrials; k++)
-                {
-                    var b = fs.Sample(ChanceHulls, ChanceRatios[i], ChanceHulls, 1.0, docs[rng.NextInt(0, 3)], docs[rng.NextInt(0, 3)], (ulong)(rng.NextDouble() * 9007199254740992.0));
-                    fs.FightOutAlone(b);
-                    bool tie = b.Withdrew.Length == 0 && (b.Attacker.Left <= 0) == (b.Defender.Left <= 0) && Math.Abs(HarmTaken(b.Attacker) - HarmTaken(b.Defender)) < 1e-9;
-                    wins += tie ? 0.5 : WinnerOf(b) == b.Attacker.HouseId ? 1 : 0;
-                }
-                t[i] = Math.Max(t[i - 1], wins / ChanceTrials);
+                var b = fs.Sample(ChanceHulls, ChanceRatios[i], ChanceHulls, 1.0, docs[rng.NextInt(0, 3)], docs[rng.NextInt(0, 3)], (ulong)(rng.NextDouble() * 9007199254740992.0));
+                fs.FightOutAlone(b);
+                bool tie = b.Withdrew.Length == 0 && (b.Attacker.Left <= 0) == (b.Defender.Left <= 0) && Math.Abs(HarmTaken(b.Attacker) - HarmTaken(b.Defender)) < 1e-9;
+                wins += tie ? 0.5 : WinnerOf(b) == b.Attacker.HouseId ? 1 : 0;
             }
-            return _chances = t;
+            t[i] = Math.Max(t[i - 1], wins / ChanceTrials);
         }
+        return t;
     }
 
     /// <summary>A battle of plain hulls, for the staff's reckoning and for the measures (tests): each side's hulls of one weight, no commander,

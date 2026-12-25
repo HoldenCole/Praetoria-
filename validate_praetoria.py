@@ -595,6 +595,49 @@ def validate_ground():
             v=b[s].get('voice') or {}
             if len(v.get('took',[]))<2 or len(v.get('lost',[]))<2 or not all(v.get(x) for x in ('low','won','fell','last')): err(f"{w}: {b[s].get('captain')} needs two lines for an enemy company broken (took), two for one of their own (lost), and one each for low, won, fell and last")
 
+def validate_conquest():
+    """content/conquest/*.json: the wars by themselves (docs/CONQUEST.md)"""
+    if BUNDLE: return
+    root=os.path.join(os.path.dirname(os.path.abspath(__file__)),"content","conquest")
+    if not os.path.isdir(root): return
+    err=errors.append; hulls=("battleship","carrier","cruiser","frigate","corvette"); kinds=("line","assault","guns")
+    for fn in sorted(x for x in os.listdir(root) if x.endswith(".json")):
+        d=json.loads(re.sub(r"^\s*//.*$","",open(os.path.join(root,fn),encoding="utf-8").read(),flags=re.M)); w=f"[conquest {d.get('id')}]"
+        worlds={x["id"]:x for x in d["worlds"]}; people={x["id"]:x for x in d["people"]}
+        if len(worlds)!=len(d["worlds"]) or len(people)!=len(d["people"]): err(f"{w}: an id is used twice")
+        for a,b in d["lanes"]:
+            if a not in worlds or b not in worlds: err(f"{w}: a lane between {a} and {b}, and one of them is no world")
+        seen,todo=set(),[next(iter(worlds))]
+        while todo:
+            x=todo.pop()
+            if x in seen: continue
+            seen.add(x); todo+=[b if a==x else a for a,b in d["lanes"] if x in (a,b)]
+        if seen!=set(worlds): err(f"{w}: no lane reaches {', '.join(sorted(set(worlds)-seen))}")
+        if d.get("prize") and d["prize"] not in worlds: err(f"{w}: the prize is no world: {d['prize']}")
+        if not d.get("prize") and not d.get("need"): err(f"{w}: with no prize it must say how many worlds win it (need)")
+        for x in d["worlds"]:
+            if x["ground"] not in ("forge","farm","ice","city"): err(f"{w}: {x['name']} has no such ground: {x['ground']}")
+            if x["kind"] not in ("open","fort","seat"): err(f"{w}: {x['name']} is of no kind: {x['kind']}")
+            if not x.get("line"): err(f"{w}: nothing is said of {x['name']}")
+            if x["owner"]<0 and x["garrison"]: err(f"{w}: {x['name']} is nobody's, and has a garrison")
+            if x.get("warden") and people.get(x["warden"],{}).get("side")!=x["owner"]: err(f"{w}: {x['name']} is kept by {x['warden']}, who is not of its side")
+            if len(x["garrison"])>6 or any(k not in kinds for k,_ in x["garrison"]): err(f"{w}: the garrison of {x['name']} is too large, or has a company of no kind")
+        names=[n for s in d["sides"] for f in s["fleets"] for _,n in f["ships"]+f["companies"]]+[n for s in d["sides"] for n in s["ships"]+s["companies"]]+[n for x in d["worlds"] for _,n in x["garrison"]]
+        for n in sorted({n for n in names if names.count(n)>1}): err(f"{w}: two are called {n}")
+        for i,s in enumerate(d["sides"]):
+            if worlds.get(s["seat"],{}).get("owner")!=i or worlds[s["seat"]]["kind"]!="seat": err(f"{w}: {s['house']} does not hold its seat")
+            if not all(s.get(k) for k in ("opening","aim","won","lost")): err(f"{w}: {s['house']} needs an opening, an aim, and an ending for each way it can go")
+            for f in s["fleets"]:
+                if worlds.get(f["at"],{}).get("owner")!=i: err(f"{w}: {f['name']} does not begin at a world of its own")
+                for role in ("admiral","captain"):
+                    p=people.get(f[role],{})
+                    if p.get("side")!=i or p.get("role")!=role: err(f"{w}: {f['name']} has no such {role}: {f[role]}")
+                if len(f["ships"])>8 or len(f["companies"])>6 or any(k not in hulls for k,_ in f["ships"]) or any(k not in kinds for k,_ in f["companies"]): err(f"{w}: {f['name']} is too large, or has a ship or a company of no kind")
+        for p in d["people"]:
+            v=p.get("voice") or {}
+            if p["role"]=="captain" and (len(v.get("took",[]))<2 or len(v.get("lost",[]))<2 or not all(v.get(x) for x in ("low","won","fell","last"))): err(f"{w}: {p['name']} needs two lines for an enemy company broken, two for one lost, and low, won, fell and last")
+            if p["role"]=="admiral" and not (p.get("won") and p.get("lost")): err(f"{w}: {p['name']} needs a word on what became of them, won and lost")
+
 def validate_asks():
     """One small thing a year (content/asks.json): each kind has what it comes to, four ways of asking or more and three of thanks, and only the tokens the game fills."""
     if BUNDLE: return
@@ -616,6 +659,7 @@ def main():
     validate_prologue()
     validate_asks()
     validate_ground()
+    validate_conquest()
     if not BUNDLE: validate_creation()
     specs,builds=validate_holdings(sp,bd)
     nbiz=validate_businesses(set(specs)|EXIST_SPECS) if not BUNDLE else 0

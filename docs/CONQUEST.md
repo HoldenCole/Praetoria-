@@ -1,4 +1,4 @@
-# Conquest: a war by itself (a plan; the space battle and the ground battle are built)
+# Conquest: a war by itself (one war at a time is built; war after war is a plan)
 
 The owner, 2026-12-24: "Look at the first citizen conquest mode and see what we could plan for that."
 Read from First Citizen's `docs/CONQUEST.md`, `src/engine/conquest` and `src/data/conquest`, and from its built game: the menu, one
@@ -9,6 +9,28 @@ That was the original inspiration." Read as Star Wars Battlefront II (2005) and 
 a turn, a battle in space when fleets meet and a battle on the ground for the planet, credits spent between battles on bonuses for the next one.
 (Web pages on it gave only the outline; how it plays beyond that is from memory.) So the shape of the war comes from there, and the turn, the enemy
 and war after war from First Citizen.
+
+## What is built (2026-12-25)
+
+**Conquest** on the title page: two wars, each from either side, about an hour each. The content is `content/conquest/*.json`, one file a war, and a war needs no code of its
+own unless its rule is new. `State/ConquestWar.cs` is the war, `Systems/ConquestSystem.cs` the rules, `ConquestMind.cs` the enemy, `SkyStage.cs` the small world a battle in
+the sky is fought in, `Presentation/ConquestProse.cs` the telling; the screen is `ConquestWindow.razor`, `js/conquest.js` and `css/win/conquest.css`.
+
+- **A season**: one move of one fleet by one lane, any buying, then the other side. Worlds a picked fleet can reach show the odds.
+- **A world** with a fleet over it is fought for in the sky, then on the ground. Either is fought by hand in the windows the game has, or left to the admiral or the captain.
+  A fleet does not wait for a fight it has 12 in 100 of winning or less; a garrison goes out of a world at 7 in 100 or less.
+- **Supply** comes from worlds joined to the seat. It buys ships (eight to a fleet), companies (six), and one of each advantage for the next battle: torpedoes, boarders, a strike
+  from orbit, surgeons.
+- **People carry over.** Admirals and captains are hurt, killed or taken and others step up; companies keep their losses, their victories and the places on their flags; ships
+  keep their battles. The last page says what became of each.
+- **Anvil's Rest**: Harrow must hold the yard when the twelfth season ends, or take Greywater; Voss the reverse. The yard launches a frigate every third season for its holder.
+- **The Crown Comes Back**: the Crown must take Aurelia Prime or hold nine of twelve worlds at once in fourteen seasons. Its engines strike a ship from its largest fleet every third season.
+
+Measured (`tests/ConquestTests.cs`, wars fought by the enemy's own mind on both sides): the first side wins 41 in 100 of Anvil's Rest and 57 of the Crown; 69 and 63 in 100 of the
+battles are between 30 and 70; there are about 8 and 5 battles in a war. Sitting still loses. Rushing the prize does no better than thinking. The staff's odds on the ground are what happens.
+`validate_praetoria.py` checks a war's file: lanes that join, seats held, fleets at home, captains with lines, no name used twice.
+
+The staff's table of odds in the sky is written down in `FleetSystem.ChanceTable`; working it out held a browser for 3.5 seconds at the first battle. A test says when it must be written down again.
 
 ## What First Citizen has
 
@@ -103,8 +125,8 @@ Single battles from either side; a war of your own with a code; two players on o
 | Sieges | Built for a saga, in years, as a roll. No use here |
 | The ground battle: open ground, companies, orders, will, its picture | Built (docs/GROUND.md). The rendered buildings and figures of the event scenes give it parts to start from |
 | The laid-out map: shapes, gates, territory colours | Built for a galaxy. A war needs a small map of its own, drawn with the same parts |
-| An enemy who plays to win a small war | **To build.** The saga's houses think a year at a time and have other business |
-| The war's own state, turn, save, title page entry and end page | **To build** |
+| An enemy who plays to win a small war | The saga's houses think a year at a time and have other business. Built (`ConquestMind.cs`) |
+| The war's own state, turn, save, title page entry and end page | Built |
 
 ## What could go wrong
 
@@ -127,7 +149,7 @@ The owner set the order on 2026-12-24: "Let's flesh out the command in the sky t
 1. **The space battle grows.** Built: three wings with orders, signs, a flagship to place, and "which round won it" (docs/MILITARY.md, "The wings").
 2. **The ground battle alone.** Built, for the owner to play (docs/GROUND.md; **Ground battle** on the title page). One world, open ground, an enemy, running time. It is the new idea and the largest risk, playable from the title page
    as a single battle. *Stop here if it is not fun.*
-3. **One war.** The map, the turn, supply and gates, the enemy on the map, sky then ground, and the teaching war. Then *The Crown Comes Back* from both
+3. **One war.** Built, with *The Crown Comes Back* after it (see "What is built"). The map, the turn, supply and gates, the enemy on the map, sky then ground, and the teaching war. Then *The Crown Comes Back* from both
    sides. Measured: how often each side wins, the spread of odds, fixed habits, how long a war takes.
 4. **The saga gets the ground battle:** "storm" at a siege can be fought by hand.
 5. **War after war**, then the other four wars with three levels, then a war of your own with a code.

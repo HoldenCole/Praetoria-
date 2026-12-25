@@ -6,6 +6,8 @@ namespace Praetoria.Core.Data;
 public sealed record WarDef(string Id, string Name, string When, string Line, int Seasons, int First, string Prize, int Need, WarRule Rule, IReadOnlyList<WarSideDef> Sides, IReadOnlyList<WarWorldDef> Worlds, IReadOnlyList<(string A, string B)> Lanes, IReadOnlyList<WarPersonDef> People)
 {
     public WarWorldDef World(string id) => Worlds.First(w => w.Id == id);
+    /// <summary>The blood a person's face is painted from: their own, or their side's.</summary>
+    public string Blood(string person) => Person(person) is { } p ? p.Blood.Length > 0 ? p.Blood : Sides[p.Side].Blood : "";
     public WarPersonDef? Person(string id) => People.FirstOrDefault(p => p.Id == id);
     private Dictionary<string, List<string>>? _next;
     /// <summary>The worlds a lane away.</summary>
@@ -25,7 +27,7 @@ public sealed record WarFleetDef(string Id, string Name, string At, string Admir
 
 /// <summary>A world of the war. Kind: "open" (falls to whoever comes, unless somebody is left to hold it), "fort" or "seat". Planet: the look of it. Ground: the field it is fought over on.</summary>
 public sealed record WarWorldDef(string Id, string Name, double X, double Y, string Planet, string Ground, string Kind, int Worth, int Owner, int Belt, bool Giant, string Line, string Warden, IReadOnlyList<(string Kind, string Name)> Garrison);
-public sealed record WarPersonDef(string Id, int Side, string Role, string Name, string Sex, int Age, int Tactics, string Line, GroundVoice? Voice);
+public sealed record WarPersonDef(string Id, int Side, string Role, string Name, string Sex, int Age, int Tactics, string Line, GroundVoice? Voice, string Won, string Lost, string Blood = "");
 
 public sealed class ConquestCatalog
 {
@@ -52,6 +54,6 @@ public sealed class ConquestCatalog
             A(r, "sides").Select(s => new WarSideDef(S(s, "house"), S(s, "short"), S(s, "colour"), S(s, "blood"), S(s, "seat"), I(s, "supply"), S(s, "opening"), S(s, "aim"), S(s, "won"), S(s, "lost"),
                 A(s, "fleets").Select(f => new WarFleetDef(S(f, "id"), S(f, "name"), S(f, "at"), S(f, "admiral"), S(f, "captain"), P(f, "ships"), P(f, "companies"))).ToList(), L(s, "ships"), L(s, "companies"))).ToList(),
             A(r, "worlds").Select(w => new WarWorldDef(S(w, "id"), S(w, "name"), w.GetProperty("x").GetDouble(), w.GetProperty("y").GetDouble(), S(w, "planet"), S(w, "ground"), S(w, "kind"), I(w, "worth"), I(w, "owner", -1), I(w, "belt"), w.TryGetProperty("giant", out var g) && g.GetBoolean(), S(w, "line"), S(w, "warden"), P(w, "garrison"))).ToList(),
-            P(r, "lanes"), A(r, "people").Select(p => new WarPersonDef(S(p, "id"), I(p, "side"), S(p, "role"), S(p, "name"), S(p, "sex"), I(p, "age"), I(p, "tactics"), S(p, "line"), V(p))).ToList()));
+            P(r, "lanes"), A(r, "people").Select(p => new WarPersonDef(S(p, "id"), I(p, "side"), S(p, "role"), S(p, "name"), S(p, "sex"), I(p, "age"), I(p, "tactics"), S(p, "line"), V(p), S(p, "won") is { Length: > 0 } a ? a : V(p)?.Won ?? "", S(p, "lost") is { Length: > 0 } b ? b : V(p)?.Fell ?? "", S(p, "blood"))).ToList()));
     }
 }

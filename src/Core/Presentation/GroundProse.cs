@@ -62,9 +62,9 @@ public static class GroundProse
     public static string Best(GroundBattle b)
     {
         var c = b.Companies.Where(c => c.Side == b.Player && c.Won >= 1).OrderByDescending(c => c.Won).ThenByDescending(c => c.Men).FirstOrDefault(); if (c == null) return ""; int men = (int)Math.Round(c.Men);
-        return $"{c.Name} broke {(c.Won == 1 ? "a company" : Counted.Word(c.Won) + " companies")} of theirs{(c.Lost || men < 1 ? ", and did not come back" : $", with {men} of a hundred still standing")}.";
+        return $"{c.Name} broke {(c.Won == 1 ? "a company" : Counted.Word(c.Won) + " companies")} of theirs{(c.Lost || men < 1 ? ", and did not come back" : $", with {men} of {(c.Began >= 100 ? "a hundred" : ((int)Math.Round(c.Began)).ToString())} still standing")}.";
     }
-    public static int Fell(GroundBattle b, int side) => (int)Math.Round(b.Companies.Where(c => c.Side == side).Sum(c => 100 - c.Men));
+    public static int Fell(GroundBattle b, int side) => (int)Math.Round(b.Companies.Where(c => c.Side == side).Sum(c => c.Began - c.Men));
 
     /// <summary>How it ended, and what turned it: the three quarters of a minute in which the most went wrong for the side that lost.</summary>
     public static string Ending(GroundBattle b, IReadOnlyList<GroundPlace> places)

@@ -20,7 +20,7 @@
    The scripts know it by .overlay[data-battle], its cards by [data-tactic], the bars by [data-hulls], the read by [data-read], the last
    round by [data-round], the field by [data-field], each hull by [data-hull], the chance by [data-chance] and the end by [data-result]. *@
 @{
-    var w = G.World!; var fs = G.Turn!.Fleets; string mine = w.Protagonist?.HouseId ?? "";
+    var w = W; var fs = Fs; string mine = w.Protagonist?.HouseId ?? "";
     var live = FleetSystem.Joined(w, BattleId);
     if (live != null) _b = live; else _b ??= Left;
 }
@@ -39,7 +39,7 @@
     var signs = live != null && winged ? fs.SignsOf(w, b, mine) : new();
     <Box data-battle="@b.Id" data-battle-over="@(live == null ? "1" : "0")" BoxClass="battle-box" Glyph="crossed-sabres" Kicker="@kicker" Title="@("Battle at " + b.Place)" Width="min(112rem, calc(100vw - 2rem))" OnClose="Close">
         <ChildContent>
-            @if (live != null) { <CoachHint In="battle" /> }
+            @if (live != null) { if (Stage == null) { <CoachHint In="battle" /> } }
             <div class="bt-stage @(winged ? "winged" : "")">
             <div class="bt-sides">
                 @Side(us, true, rec)
@@ -81,7 +81,7 @@
                 @if (ground.Length > 0) { <p class="bt-ground" data-ground="@b.Ground"><Icon Name="@(b.Ground == LineOut.Giant ? "ringed-planet" : "position-marker")" Tone="steel" Size="16" /><span>@ground</span></p> }
                 @if (them.Reserve == LineOut.Held) { <p class="bt-ground" data-their-reserve="1"><Icon Name="fleet" Tone="steel" Size="16" /><span>A third of their line is hanging back. It will come in later, and all at once.</span></p> }
                 <div class="bt-orders" data-orders="1">
-                    @if (b.Rounds.Count == 0) { <span data-order="line"><Segmented Label="Your line" Value="@(us.Reserve == LineOut.Held ? "hold" : "all")" Options="LineWays" Refusal="@(k => k == "hold" ? Cap0(fs.ReserveRefusal(w, b, mine)) : null)" OnChange="@(k => G.DrawUp(BattleId, k == "hold"))" /></span> }
+                    @if (b.Rounds.Count == 0) { <span data-order="line"><Segmented Label="Your line" Value="@(us.Reserve == LineOut.Held ? "hold" : "all")" Options="LineWays" Refusal="@(k => k == "hold" ? Cap0(fs.ReserveRefusal(w, b, mine)) : null)" OnChange="@DrawUp" /></span> }
                     else if (us.Reserve == LineOut.Held) { <span data-order="reserve"><Segmented Label="Your reserve" Value="@(_send ? "send" : "wait")" Options="ReserveWays" OnChange="@(k => _send = k == "send")" /></span> }
                     <span data-order="aim"><Segmented Label="Fire on" Value="@_aim" Options="AimWays" Refusal="@(k => Cap0(FleetSystem.AimRefusal(w, them, k)))" OnChange="@(k => _aim = k)" /></span>
                     @if (winged) { int most = Lanes.Signals(us), given = _orders.Count(o => o.Length > 0); <span class="bt-signals" data-signals="@given" title="@($"An admiral with tactics {Lanes.AllAt} or more can signal all three wings in a round, a lesser one two, and captains with nobody over them one. A wing with no order keeps its station.")">Signals to the wings: @given of @most</span> }
@@ -149,7 +149,7 @@
         <Foot>
             <Check Class="bt-sums-all" Label="Show the sums" Value="@_sums" Tip="Open the working under every round: the dice, each side's fire and the damage it did. Remembered." OnChange="SetSums" />
             @if (live != null) { <button class="btn" data-battle-leave="1" title="@(Cap(Questions.LeaveTo(w, us)) + (Questions.Led(w, us) ? " fights" : " fight") + " the rounds that are left, at once")" @onclick="Leave">Leave it to @Questions.LeaveTo(w, us)</button> }
-            <button class="btn @(live != null ? "" : "primary")" data-battle-close="1" title="@(live != null ? Later(b, mine) : "")" @onclick="Close">@(live != null ? "Fight on later" : "Close")</button>
+            <button class="btn @(live != null ? "" : "primary")" data-battle-close="1" title="@(live == null ? "" : Stage != null ? "Back to the map. The battle waits where it is." : Later(b, mine))" @onclick="Close">@(live != null ? Stage != null ? "Back to the map" : "Fight on later" : Stage != null ? "Go on with the war" : "Close")</button>
         </Foot>
     </Box>
 }
@@ -161,6 +161,9 @@
     private void Redraw() => InvokeAsync(StateHasChanged);
     public void Dispose() => G.Changed -= Redraw;
     [Parameter] public string BattleId { get; set; } = "";
+    /// <summary>A battle of a war by itself (docs/CONQUEST.md), in a small world of its own; null for one of the saga's.</summary>
+    [Parameter] public SkyStage? Stage { get; set; }
+    private World W => Stage?.World ?? G.World!; private FleetSystem Fs => Stage?.Fleets ?? G.Turn!.Fleets;
     [Parameter] public EventCallback OnClose { get; set; }
     /// <summary>The battle as last seen: when the last round ends it, the window still shows its sides beside the result.</summary>
     private JoinedBattle? _b;
@@ -180,7 +183,7 @@
     protected override async Task OnAfterRenderAsync(bool first)
     {
         if (first) { try { if (await JS.InvokeAsync<string?>("localStorage.getItem", SumsKey) == "1") { _sums = true; StateHasChanged(); } } catch { } }
-        if (_show) { _show = false; try { if (_b != null && FleetSystem.Joined(G.World!, _b.Id) == null) await JS.InvokeVoidAsync("praetoriaShell.reveal", ".battle-box .bt-sides"); else await JS.InvokeVoidAsync("praetoriaShell.show", _field); } catch { } /* the result is read from the top */ }
+        if (_show) { _show = false; try { if (_b != null && FleetSystem.Joined(W, _b.Id) == null) await JS.InvokeVoidAsync("praetoriaShell.reveal", ".battle-box .bt-sides"); else await JS.InvokeVoidAsync("praetoriaShell.show", _field); } catch { } /* the result is read from the top */ }
     }
     private async Task SetSums(bool on)
     {
@@ -194,18 +197,18 @@
         b.Carried ? "The battle waits. It has waited a year already: left unfought again, " + Fights(b, mine) + " it as this year ends."
         : b.HandOf == mine ? "The battle waits. Left unfought, it waits through the turn of the year, the fleets holding where they lie; left a second year, " + Fights(b, mine) + " it."
         : "The battle waits. Left unfought, " + Fights(b, mine) + " it as the year ends.";
-    private string Fights(JoinedBattle b, string mine) => Questions.LeaveTo(G.World!, b.Side(mine)) + (Questions.Led(G.World!, b.Side(mine)) ? " fights" : " fight");
+    private string Fights(JoinedBattle b, string mine) => Questions.LeaveTo(W, b.Side(mine)) + (Questions.Led(W, b.Side(mine)) ? " fights" : " fight");
 
     private RenderFragment Side(BattleSide s, bool ours, BattleRecord? rec) => __builder =>
     {
         // who commands it now: the one who took over when its commander fell (the playtest of 2026-12, W6)
-        var w = G.World!; var c = s.LeadsNowId.Length > 0 ? w.Char(s.LeadsNowId) : null; var house = w.House(s.HouseId);
+        var w = W; var c = s.LeadsNowId.Length > 0 ? w.Char(s.LeadsNowId) : null; var house = w.House(s.HouseId);
         var fallen = s.FallenId.Length > 0 ? w.Char(s.FallenId) : null;
         // the bar falls to what is left, the scattered too (the Paradox player's P-3: "Thalen's header bar still at '2 of 5'")
         int left = Math.Max(0, s.Left - (rec?.ScatteredBy(s.HouseId) ?? 0));
         <div class="bt-side @(ours ? "mine" : "theirs")" data-side="@(ours ? "ours" : "theirs")">
-            @if (c != null) { <Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Alive="@c.Alive" Accent="@(house?.AccentColor ?? "#888888")" Size="72" Height="88" Opens="false" /> }
-            else if (fallen != null) { <Portrait Id="@fallen.Id" Name="@fallen.Name" Sex="@fallen.Sex" Age="@fallen.Age" Alive="@fallen.Alive" Accent="@(house?.AccentColor ?? "#888888")" Size="72" Height="88" Opens="false" /> }
+            @if (c != null) { <Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Alive="@c.Alive" Accent="@(house?.AccentColor ?? "#888888")" Size="72" Height="88" Opens="false" Unborn="@(Stage != null)" Ancestry="@(Stage?.Blood(c.Id))" Career="@(Stage != null ? "naval" : null)" /> }
+            else if (fallen != null) { <Portrait Id="@fallen.Id" Name="@fallen.Name" Sex="@fallen.Sex" Age="@fallen.Age" Alive="@fallen.Alive" Accent="@(house?.AccentColor ?? "#888888")" Size="72" Height="88" Opens="false" Unborn="@(Stage != null)" Ancestry="@(Stage?.Blood(fallen.Id))" Career="@(Stage != null ? "naval" : null)" /> }
             else if (s.CaptainName.Length > 0) { <Portrait Id="@("captain:" + s.CaptainName)" Name="@("Captain " + s.CaptainName)" Sex="@s.CaptainSex" Age="45" Career="military" Accent="@(house?.AccentColor ?? "#888888")" Size="72" Height="88" Opens="false" /> }
             else { <span class="bt-noface"><Icon Name="fleet" Tone="steel" Size="34" /></span> }
             <div class="bt-who">
@@ -213,7 +216,7 @@
                 <span title="@(c != null ? CommandLives.Says(w, c, c.Id == w.ProtagonistId) : "")">@(c != null ? c.Name + (CommandLives.ByName(c) is { Length: > 0 } called ? $", “{called}”" : "") : s.CaptainName.Length > 0 ? "Captain " + s.CaptainName + ", the company's captain" : s.HouseId == PirateSystem.HouseId ? "Raiders, under no flag" : fallen != null ? (ours ? "Your captains fight on alone" : "Their captains fight on alone") : "No admiral aboard")@(c != null || s.CaptainName.Length > 0 ? ", tactics " + s.Tactics : "")</span>
                 @* the biggest reason between their admiral and you, in words (round 2, B-08: "the woman who called me a clerk's child; the game
                    does not say so") *@
-                @if (!ours && c != null && w.Protagonist is { } you && Reasons.Clause(w, c, you, G.Content) is { Length: > 0 } why) { <span class="bt-reason" data-reason>@why</span> }
+                @if (Stage == null && !ours && c != null && w.Protagonist is { } you && Reasons.Clause(w, c, you, G.Content) is { Length: > 0 } why) { <span class="bt-reason" data-reason>@why</span> }
                 @if (s.Wings.Count > 0) { <span class="bt-allies" data-allies="@s.Wings.Sum(x => x.Classes.Count)">With @FleetSystem.WingsSay(w, s)</span> }
                 @if (fallen != null) { <span class="bt-fallen">@fallen.Name @(s.Killed ? "is killed" : "is wounded")</span> }
                 <span class="bt-bar" data-hulls="@left" data-of="@s.Hulls"><Meter Label="Hulls" Value="@left" Max="@Math.Max(1, s.Hulls)" Text="@($"{left} of {s.Hulls}")" Color="@(ours ? "" : "#b8452f")" Tip="@($"{Counted.Hulls(left)} left of the {s.Hulls} that joined the battle")" /></span>
@@ -267,7 +270,7 @@
     /// lost (the first to go at the front of its line), laid out by <see cref="FieldLayout"/>, and the last round played out between them.</summary>
     private RenderFragment Field(JoinedBattle b, BattleSide us, BattleSide them, bool att, BattleRound? last, BattleRecord? rec, List<FleetSystem.WingSign> signs) => __builder =>
     {
-        var w = G.World!;
+        var w = W;
         string accentUs = w.House(us.HouseId)?.AccentColor ?? "#e88e59", accentThem = w.House(them.HouseId)?.AccentColor ?? "#b8452f";
         int n = b.Rounds.Count;
         var takenUs = BattleProse.TakenFrom(b.Rounds, att, rec?.PrizesBy(them.HouseId) ?? int.MaxValue);
@@ -327,7 +330,7 @@
     /// side's crews took, at the rear of its row, in its colour with a broken rim.</summary>
     private RenderFragment Hulls(BattleSide s, BattleSide other, bool ours, FieldLayout lay, List<int> takenHere, List<int> takenThere, int lostNow, int otherLostNow, bool hitNow, BattleRecord? rec) => __builder =>
     {
-        var w = G.World!;
+        var w = W;
         var spots = ours ? lay.Ours : lay.Theirs; var otherSpots = ours ? lay.Theirs : lay.Ours;
         bool end = rec != null; int scattered = rec?.ScatteredBy(s.HouseId) ?? 0, left = end ? s.Abandoned : 0, lostBefore = s.Lost - left - lostNow, otherBefore = other.Lost - (end ? other.Abandoned : 0) - otherLostNow;   // the hull left burning is counted in the lost already: one wreck too many was drawn (the price trend, 2026-12-24)
         string me = ours ? "var(--us)" : "var(--them)", foe = ours ? "var(--them)" : "var(--us)";
@@ -348,7 +351,7 @@
                 "scatter" => ": scattered after the battle", "hit" => ": hit, and still fighting", _ => scarred ? ": damaged, and still fighting" : "",
             };
             string title = (name.Length > 0 ? "The " + name : "A hull") + (cls.Length > 0 ? $", {Counted.Lower(cls)}" : "") + says;
-            if (ours && name.Length > 0 && ShipLives.Says(w, G.Turn!.Fleets.Classes.Words, s.HouseId, name, end ? rec!.Turn : int.MaxValue) is { Length: > 0 } life) title += ".\n" + life;
+            if (ours && name.Length > 0 && ShipLives.Says(w, Fs.Classes.Words, s.HouseId, name, end ? rec!.Turn : int.MaxValue) is { Length: > 0 } life) title += ".\n" + life;
             string extra = state switch
             {
                 "taken" when k >= 0 && other.Hulls + k < otherSpots.Count => Toward(spot, otherSpots[other.Hulls + k]) + $";--to:{foe}",
@@ -376,7 +379,7 @@
         int i = 0;
         foreach (var wing in s.Wings)
         {
-            var house = G.World!.House(wing.HouseId);
+            var house = W.House(wing.HouseId);
             foreach (string cls in wing.Classes)
             {
                 if (i >= spots.Count) break;
@@ -507,7 +510,7 @@
     private void Flag(int lane, int now)
     {
         _flag = lane == now ? -1 : lane;
-        var us = _b!.Side(G.World!.Protagonist!.HouseId); int stands = _flag >= 0 ? _flag : now;
+        var us = _b!.Side(W.Protagonist!.HouseId); int stands = _flag >= 0 ? _flag : now;
         for (int l = 0; l < Lanes.Count; l++) if (us.Shaken.Contains(l) && stands != l) _orders[l] = "";
     }
     private bool _send;
@@ -528,13 +531,14 @@
     {
         if (refusal != null) return;
         _show = true;
-        if (G.PlayTactic(BattleId, tactic, _aim, _send, _orders.ToArray(), _flag) != null) { _aim = ""; _send = false; _flag = -1; Array.Fill(_orders, ""); _asked.Clear(); Heard(); }
+        if (Stage != null ? Stage.Play(tactic, _aim, _send, _orders.ToArray(), _flag) : G.PlayTactic(BattleId, tactic, _aim, _send, _orders.ToArray(), _flag) != null) { _aim = ""; _send = false; _flag = -1; Array.Fill(_orders, ""); _asked.Clear(); Heard(); }
     }
-    private void Leave() { _show = true; if (G.LeaveToAdmiral(BattleId)) Heard(); }
+    private void DrawUp(string k) { if (Stage != null) { Stage.DrawUp(k == "hold"); StateHasChanged(); } else G.DrawUp(BattleId, k == "hold"); }
+    private void Leave() { _show = true; if (Stage != null) { Stage.Leave(); Heard(); StateHasChanged(); } else if (G.LeaveToAdmiral(BattleId)) Heard(); }
     /// <summary>A round played is heard as the drums; the last one as its result, victory or defeat (a withdrawal keeps the drums).</summary>
     private void Heard()
     {
-        if (G.World is not { } w || _b == null) return;
+        if (W is not { } w || _b == null) return;
         string mine = w.Protagonist?.HouseId ?? "";
         if (FleetSystem.Joined(w, BattleId) != null) { Sfx.Play(Soundscape.Drum); return; }
         var rec = w.Battles.LastOrDefault(r => r.SystemId == _b.SystemId && r.Involves(mine) && r.Turn >= _b.Turn + 1);

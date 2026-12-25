@@ -43,6 +43,7 @@ public sealed class ConquestMind
     private double Score(Board b)
     {
         double v = 0; foreach (var (id, o) in b.Own) if (o >= 0) v += (o == _me ? 1 : -1) * _worth[id];
+        if (_r.Def.Need > 0) { int n = b.Own.Values.Count(o => o == 0) - _r.Def.Need; v += (_me == 0 ? 1 : -1) * (n >= 0 ? 45 : n == -1 ? 12 : n == -2 ? 4 : 0); }
         foreach (var p in b.Fleets) v += (p.F.Side == _me ? 1 : -1) * (5 + p.F.Ships.Count * 1.8 * p.Sky + p.F.Companies.Count * 1.3 * p.Land);
         // what each could do next: the other side moves first
         for (int s = 0; s < 2; s++)
@@ -82,11 +83,13 @@ public sealed class ConquestMind
         if (_c.FleetAt(to, 1 - _me) is { Ships.Count: > 0 } foe && _r.SkyChance(_c, f, foe, to) is > 25 and < 75) _r.Buy(_c, _me, _rng.NextDouble() < .5 ? "torpedoes" : "boarders", null);
         if (_c.World(to).Owner != _me && _c.World(to).Garrison.Count > 2 && _r.GroundChance(_c, f, to) is > 30 and < 75) _r.Buy(_c, _me, _rng.NextDouble() < .6 ? "strike" : "surgeons", null);
     }
+    /// <summary>It has been come upon: something for the battle that is about to be fought, if the odds are such that it would tell.</summary>
+    public void Brace() { if (_c.Fight is not { } x) return; int p = x.By == _me ? x.Chance : 100 - x.Chance; if (p is < 22 or > 74) return; _r.Buy(_c, _me, x.Stage == "sky" ? _rng.NextDouble() < .5 ? "torpedoes" : "boarders" : "surgeons", null); }
     private bool Near(string id, int jumps) { var at = new HashSet<string> { id }; for (int i = 0; i <= jumps; i++) { if (_c.Fleets.Any(f => f.Side != _me && f.At.Length > 0 && at.Contains(f.At))) return true; foreach (var x in at.ToList()) at.UnionWith(_r.Def.Next(x)); } return false; }
     private void Garrison()
     {
         // a world worth keeping, with an enemy near and nobody on it, is left a company by a fleet that can spare one
-        foreach (var f in _c.Fleets.Where(f => f.Side == _me && f.At.Length > 0 && f.Companies.Count > 3)) { var w = _c.World(f.At); if (w.Owner != _me || w.Garrison.Count >= (w.Id == _r.Def.Prize ? 3 : 1) || !Near(w.Id, 1)) continue; _r.Post(_c, f, f.Companies.OrderBy(x => x.Kind == "line" ? 0 : 1).ThenBy(x => x.Men).First(), true); if (w.Id == _r.Def.Prize && f.Companies.Count > 3) _r.Post(_c, f, f.Companies.OrderBy(x => x.Kind == "line" ? 0 : 1).ThenBy(x => x.Men).First(), true); }
+        foreach (var f in _c.Fleets.Where(f => f.Side == _me && f.At.Length > 0 && f.Companies.Count > 3)) { var w = _c.World(f.At); if (w.Owner != _me || w.Garrison.Count >= (w.Id == _r.Def.Prize ? 3 : f.Companies.Count > 4 ? 2 : 1) || !Near(w.Id, 1)) continue; _r.Post(_c, f, f.Companies.OrderBy(x => x.Kind == "line" ? 0 : 1).ThenBy(x => x.Men).First(), true); if (w.Id == _r.Def.Prize && f.Companies.Count > 3) _r.Post(_c, f, f.Companies.OrderBy(x => x.Kind == "line" ? 0 : 1).ThenBy(x => x.Men).First(), true); }
     }
     private void Spend(bool before)
     {

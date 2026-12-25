@@ -11,10 +11,10 @@ public sealed class SkyStage
     public World World { get; }
     public FleetSystem Fleets { get; }
     public JoinedBattle Battle { get; }
-    private readonly string[] _fleet;
+    private readonly string[] _fleet; private readonly WarDef _def;
     public static string House(int side) => "side" + side;
 
-    private SkyStage(World w, FleetSystem fs, JoinedBattle b, string[] fleet) { World = w; Fleets = fs; Battle = b; _fleet = fleet; }
+    private SkyStage(World w, FleetSystem fs, JoinedBattle b, string[] fleet, WarDef d) { _def = d; World = w; Fleets = fs; Battle = b; _fleet = fleet; }
 
     public static SkyStage Of(ContentDatabase content, ConquestWar c, WarDef d, WarFleet came, WarFleet there, string at, ulong seed, int player)
     {
@@ -40,10 +40,16 @@ public sealed class SkyStage
         if (player >= 0 && w.ProtagonistId.Length == 0) { w.ProtagonistId = "nobody"; w.Characters["nobody"] = new Character { Id = "nobody", Name = "The senior captain", Sex = "male", Age = 45, HouseId = House(player) }; }
         w.Wars.Add(new War { HouseA = House(0), HouseB = House(1), Since = 1 });
         var fs = new FleetSystem(content.Fleets, content.Holdings, content.ShipClasses) { HandBattles = true }; var j = fs.Engage(w, at, House(came.Side), House(there.Side), seed); if (player >= 0) j.HandOf = House(player); w.Joined.Add(j);
-        return new(w, fs, j, new[] { came.Side == 0 ? came.Id : there.Id, came.Side == 1 ? came.Id : there.Id });
+        return new(w, fs, j, new[] { came.Side == 0 ? came.Id : there.Id, came.Side == 1 ? came.Id : there.Id }, d);
     }
 
+    /// <summary>The blood a commander's face is painted from.</summary>
+    public string Blood(string person) => _def.Blood(person);
     public bool Done => !World.Joined.Contains(Battle);
+    private string Mine => World.Protagonist?.HouseId ?? "";
+    /// <summary>A round played by hand.</summary>
+    public bool Play(string tactic, string aim = "", bool send = false, IReadOnlyList<string>? orders = null, int flag = -1) => Fleets.PlayRound(World, Battle, Mine, tactic, aim, send, orders, flag) != null;
+    public void DrawUp(bool hold) => Fleets.DrawUp(World, Battle, Mine, hold);
     /// <summary>The admirals fight out what is left of it.</summary>
     public void Leave() { if (!Done) Fleets.LeaveToAdmiral(World, Battle); }
     /// <summary>What came of it, once it is done.</summary>

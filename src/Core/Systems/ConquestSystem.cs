@@ -41,6 +41,7 @@ public sealed class ConquestSystem
     public static string In(string name) => name.StartsWith("The ", StringComparison.Ordinal) ? "the " + name[4..] : name;
     public string World(string id) => Def.World(id).Name;
     public string House(int s) => Def.Sides[s].House;
+    private string InH(int s) => In(House(s));
     public string Name(string person) => Def.Person(person)?.Name ?? "";
     public static bool Fit(ConquestWar c, string id) => c.Person(id) is { Fate: "" } p && p.Until <= c.Season;
     /// <summary>Worlds of a side joined to its seat by worlds it holds and no enemy lies over.</summary>
@@ -104,27 +105,33 @@ public sealed class ConquestSystem
         if (MoveRefusal(c, f, to) != null) return false; c.Moved = true; f.Sailed = true; var w = c.World(to);
         if (f.At == to) { Landing(c, f, to); return true; }
         f.Came = f.At; f.At = to; f.Ready = Math.Max(0, f.Ready - 4); var foe = c.FleetAt(to, 1 - f.Side);
+        if (foe != null && foe.Ships.Count > 0 && SkyChance(c, f, foe, to) >= Flees) { Say(c, "move", $"{foe.Name} saw what was coming for it at {In(World(to))}, and did not wait.", to, f.Side); FallBack(c, foe, to, ""); foe = null; }
         if (foe != null && foe.Ships.Count > 0) { c.Fight = new WarFight { Stage = "sky", World = to, By = f.Side, Fleet = f.Id, Other = foe.Id, Seed = Roll(c), Chance = SkyChance(c, f, foe, to) }; return true; }
         if (w.Owner != f.Side) Over(c, f, w); return true;
     }
+    /// <summary>The odds at which a fleet does not wait to be fought.</summary>
+    public const int Flees = 88;
     /// <summary>A fleet has the sky over a world that is not its own.</summary>
     private void Over(ConquestWar c, WarFleet f, WarWorld w)
     {
-        if (w.Garrison.Count == 0) { Take(c, f, w, "took"); return; } if (f.Companies.Count == 0 || LandRefusal(c, f, w.Id) != null) { Say(c, "move", $"{f.Name} lay over {World(w.Id)}.", w.Id); return; }
+        if (w.Garrison.Count == 0) { Take(c, f, w, "took"); return; } if (f.Companies.Count == 0 || LandRefusal(c, f, w.Id) != null) { Say(c, "move", $"{f.Name} lay over {In(World(w.Id))}.", w.Id); return; }
         if (GroundChance(c, f, w.Id) >= Yields) { Yield(c, f, w); return; }
         c.Fight = new WarFight { Stage = "land", World = w.Id, By = f.Side, Fleet = f.Id, Seed = Roll(c), Chance = GroundChance(c, f, w.Id) };
     }
     /// <summary>Hold off, and lie over the world: nothing it makes gets out while the fleet is there, and the companies can land another season.</summary>
     public bool HoldOff(ConquestWar c)
     {
-        if (c.Fight is not { Stage: "land" } x || c.Fleet(x.Fleet) is not { } f) return false; c.Fight = null; Say(c, "move", $"{f.Name} lay over {World(x.World)}, and landed nobody.", x.World); return true;
+        if (c.Fight is not { Stage: "land" } x || c.Fleet(x.Fleet) is not { } f) return false; c.Fight = null; Say(c, "move", $"{f.Name} lay over {In(World(x.World))}, and landed nobody.", x.World); return true;
     }
     public bool Land(ConquestWar c) { if (c.Fight is not { Stage: "land" } x || c.Fleet(x.Fleet) is not { } f) return false; Landing(c, f, x.World); return true; }
     /// <summary>The odds at which those who hold a world march out of it and do not fight.</summary>
     public const int Yields = 93;
-    private void Yield(ConquestWar c, WarFleet f, WarWorld w)
+    private void Yield(ConquestWar c, WarFleet f, WarWorld w) => Take(c, f, w, "yield");
+    /// <summary>How those who would not fight for a world went out of it: a few words, not the same ones each time.</summary>
+    private string WentOut(ConquestWar c, WarWorld w)
     {
-        int n = w.Garrison.Count; Say(c, "took", $"Nobody held {World(w.Id)} but {(n == 1 ? In(w.Garrison[0].Name) : Words(n) + " companies")}. They marched out with their flags, and nobody was hurt.", w.Id, f.Side); Take(c, f, w, "yield");
+        int n = w.Garrison.Count, k = (c.Log.Count(e => e.Kind == "took") + (int)(c.Seed % 4)) % 4; string who = n == 1 ? w.Garrison[0].Name : $"The {Words(n)} companies there";
+        return k switch { 0 => $"{who} asked for terms, and got them.", 1 => n == 1 ? $"{who} had been left there alone, and marched out unhurt." : $"{who} could count, and marched out unhurt.", 2 => $"{who} went out by the back road with every flag they had.", _ => $"{who} would not fight at those odds, and nobody blamed them." };
     }
     private void Landing(ConquestWar c, WarFleet f, string at)
     {
@@ -133,8 +140,8 @@ public sealed class ConquestSystem
     }
     private void Take(ConquestWar c, WarFleet f, WarWorld w, string how)
     {
-        int was = w.Owner; w.Owner = f.Side; w.Taken = c.Season; w.Garrison.Clear(); if (c.Person(w.Warden)?.Side != f.Side) w.Warden = "";
-        Say(c, how == "yield" ? "took" : how, how is "ground" or "yield" ? $"{House(f.Side)} took {World(w.Id)}{(was >= 0 ? " from " + Def.Sides[was].House : "")}." : was < 0 ? $"{World(w.Id)} opened its port to {f.Name}." : $"{World(w.Id)} was held by nobody, and {In(f.Name)} took it.", w.Id, f.Side);
+        string went = how == "yield" ? " " + WentOut(c, w) : ""; int was = w.Owner; w.Owner = f.Side; w.Taken = c.Season; w.Garrison.Clear(); if (c.Person(w.Warden)?.Side != f.Side) w.Warden = "";
+        Say(c, how == "yield" ? "took" : how, how is "ground" or "yield" ? $"{House(f.Side)} took {In(World(w.Id))}{(was >= 0 ? " from " + In(Def.Sides[was].House) : "")}." + went : was < 0 ? $"{World(w.Id)} let {In(f.Name)} in." : $"Nobody was holding {In(World(w.Id))}, and {In(f.Name)} took it.", w.Id, f.Side);
         if (w.Id == Def.Sides[1 - f.Side].Seat) Finish(c, f.Side, "seat"); else if (Def.Need > 0 && c.Held(f.Side) >= Def.Need && f.Side == 0) Finish(c, f.Side, "worlds");
     }
 
@@ -173,23 +180,24 @@ public sealed class ConquestSystem
         if (r.Kind == "yard" && c.World(r.World).Owner is >= 0 and var o && c.FleetAt(r.World, 1 - o) == null)
         {
             var f = c.FleetAt(r.World, o) ?? c.Fleets.Where(f => f.Side == o && f.At.Length > 0 && f.Ships.Count < MostShips).OrderBy(f => f.Ships.Count).FirstOrDefault(); if (f == null || f.Ships.Count >= MostShips) return;
-            var ship = Launch(c, o, r.Class); f.Ships.Add(ship); Say(c, "rule", r.Says.Replace("{ship}", ship.Name).Replace("{house}", House(o)) + $" It joined {In(f.Name)}.", r.World, o);
+            var ship = Launch(c, o, r.Class); f.Ships.Add(ship); Say(c, "rule", r.Says.Replace("{ship}", ship.Name).Replace("{house}", InH(o)) + $" It joined {In(f.Name)}.", r.World, o);
         }
         if (r.Kind == "engines")
         {
             var f = c.Fleets.Where(f => f.Side == r.Side && f.Ships.Count > 1).OrderByDescending(f => f.Ships.Count).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault(); if (f == null) return;
-            var ship = f.Ships.OrderBy(x => Price.GetValueOrDefault(x.Class)).ThenByDescending(x => x.Fights).First(); f.Ships.Remove(ship); Say(c, "rule", r.Says.Replace("{ship}", ship.Name).Replace("{house}", House(r.Side)).Replace("{fleet}", In(f.Name)), f.At, 1 - r.Side);
+            var ship = f.Ships.OrderBy(x => Price.GetValueOrDefault(x.Class)).ThenByDescending(x => x.Fights).First(); f.Ships.Remove(ship); Say(c, "rule", r.Says.Replace("{ship}", ship.Name).Replace("{house}", InH(r.Side)).Replace("{fleet}", In(f.Name)), f.At, 1 - r.Side);
         }
     }
 
     // --- spending -----------------------------------------------------------------------------------------------------------------------------
-    private WarShip Launch(ConquestWar c, int s, string cls) { var L = Def.Sides[s].Ships; int n = c.Sides[s].Ships++; return new WarShip { Class = cls, Name = L[n % L.Count] + (n >= L.Count ? " " + Roman(n / L.Count + 1) : "") }; }
-    private WarCompany Raise(ConquestWar c, int s, string kind) { var L = Def.Sides[s].Companies; int n = c.Sides[s].Companies++; return new WarCompany { Kind = kind, Name = L[n % L.Count] + (n >= L.Count ? " " + Roman(n / L.Count + 1) : "") }; }
-    private static string Roman(int n) => n switch { 2 => "II", 3 => "III", 4 => "IV", _ => "V" };
+    private WarShip Launch(ConquestWar c, int s, string cls) { var L = Def.Sides[s].Ships; int n = c.Sides[s].Ships++; return new WarShip { Class = cls, Name = Again(L[n % L.Count], n / L.Count) }; }
+    private WarCompany Raise(ConquestWar c, int s, string kind) { var L = Def.Sides[s].Companies; int n = c.Sides[s].Companies++; return new WarCompany { Kind = kind, Name = Again(L[n % L.Count], n / L.Count) }; }
+    /// <summary>A name used before: the new one of that name, and after that a number.</summary>
+    private static string Again(string name, int n) => n == 0 ? name : (name.StartsWith("The ", StringComparison.Ordinal) ? "The New " + name[4..] : "New " + name) + (n > 1 ? $" {n}" : "");
     /// <summary>Why a side cannot buy a thing now, or null. A ship or a company goes to a fleet at a world supply can reach; a company may be raised to hold such a world.</summary>
     public string? BuyRefusal(ConquestWar c, int s, string what, WarFleet? f, string world = "")
     {
-        if (c.Over) return "the war is over"; if (c.Turn != s) return "it is not your turn"; if (c.Fight != null) return "there is a battle to be fought first"; if (!Price.TryGetValue(what, out int cost)) return "nobody sells it"; if (Edges.Contains(what)) { if (c.Sides[s].Edges.Contains(what)) return "you have them already"; }
+        if (c.Over) return "the war is over"; if (!Edges.Contains(what)) { if (c.Turn != s) return "it is not your turn"; if (c.Fight != null) return "there is a battle to be fought first"; } if (!Price.TryGetValue(what, out int cost)) return "nobody sells it"; if (Edges.Contains(what)) { if (c.Sides[s].Edges.Contains(what)) return "you have them already"; }
         else if (f != null) { if (!AtHome(c, f)) return "the fleet must lie at a world of yours that supply can reach"; if (Hulls.Contains(what) ? f.Ships.Count >= MostShips : f.Companies.Count >= MostCompanies) return Hulls.Contains(what) ? "a fleet is eight ships at most" : "a fleet carries six companies at most"; }
         else if (Hulls.Contains(what)) return "a ship must join a fleet"; else if (!Supplied(c, s).Contains(world)) return "supply does not reach that world"; else if (c.World(world).Garrison.Count >= MostGarrison) return "there is no room for more than six companies there";
         return c.Sides[s].Supply < cost ? $"it costs {cost} supply, and you have {c.Sides[s].Supply}" : null;
@@ -221,7 +229,7 @@ public sealed class ConquestSystem
     /// <summary>The sky was fought for: ships are gone, somebody holds the field, and the beaten fall back.</summary>
     public void SkyDone(ConquestWar c, SkyResult r)
     {
-        var x = c.Fight!; c.Fight = null; var f = c.Fleet(x.Fleet)!; var o = c.Fleet(x.Other)!; var win = r.Winner == f.Side ? f : o; var beaten = win == f ? o : f; string at = World(x.World);
+        var x = c.Fight!; c.Fight = null; var f = c.Fleet(x.Fleet)!; var o = c.Fleet(x.Other)!; var win = r.Winner == f.Side ? f : o; var beaten = win == f ? o : f; string at = In(World(x.World));
         foreach (var fl in new[] { f, o })
         {
             foreach (var name in r.Lost[fl.Side]) if (fl.Ships.FirstOrDefault(s => s.Name == name) is { } gone) fl.Ships.Remove(gone); foreach (var s in fl.Ships) s.Fights++;
@@ -229,7 +237,7 @@ public sealed class ConquestSystem
             // companies go down with the ships that carry them
             int drown = beaten == fl && fl.Ships.Count == 0 ? fl.Companies.Count : 0; if (drown > 0) fl.Companies.Clear(); Credit(c, fl.Admiral, fl == win, $"{(fl == win ? "Won" : "Lost")} the sky over {at}");
         }
-        int l0 = r.Lost[win.Side].Count, l1 = r.Lost[beaten.Side].Count; Say(c, "sky", $"{win.Name} beat {In(beaten.Name)} over {at}. It lost {Ships(l0)}, and sank {Ships(l1)}.", x.World, win.Side);
+        int l0 = r.Lost[win.Side].Count, l1 = r.Lost[beaten.Side].Count; Say(c, "sky", $"{win.Name} beat {In(beaten.Name)} over {at}. It lost {Ships(l0)}, and sank {(l1 == 0 ? "none" : l1 == 1 && l0 != 1 ? "one" : l1 == 1 ? "another" : Words(l1))}.", x.World, win.Side);
         for (int s = 0; s < 2; s++) if (r.Fell[s].Length > 0) Fell(c, r.Fell[s], r.Killed[s] ? "killed" : "hit", "over " + at);
         FallBack(c, beaten, x.World, beaten == f ? f.Came : ""); if (win == f && c.World(x.World).Owner != f.Side) Over(c, f, c.World(x.World));
     }
@@ -239,7 +247,7 @@ public sealed class ConquestSystem
     {
         if (f.Ships.Count == 0) { f.At = ""; Say(c, "sky", $"{f.Name} was lost with every ship.", from, 1 - f.Side); return; }
         bool Free(string id) => c.FleetAt(id, f.Side) == null && c.FleetAt(id, 1 - f.Side) == null; if (came.Length > 0 && came != from && Free(came)) { f.At = came; return; }
-        var seen = new HashSet<string> { from }; var q = new Queue<string>(); q.Enqueue(from); while (q.TryDequeue(out var at)) foreach (var n in Def.Next(at).OrderBy(n => c.World(n).Owner == f.Side ? 0 : 1).ThenBy(n => n, StringComparer.Ordinal)) if (seen.Add(n)) { if (c.World(n).Owner == f.Side && Free(n)) { f.At = f.Came = n; Say(c, "move", $"{f.Name} fell back to {World(n)}.", n); return; } if (c.World(n).Owner != 1 - f.Side && c.FleetAt(n, 1 - f.Side) == null) q.Enqueue(n); }
+        var seen = new HashSet<string> { from }; var q = new Queue<string>(); q.Enqueue(from); while (q.TryDequeue(out var at)) foreach (var n in Def.Next(at).OrderBy(n => c.World(n).Owner == f.Side ? 0 : 1).ThenBy(n => n, StringComparer.Ordinal)) if (seen.Add(n)) { if (c.World(n).Owner == f.Side && Free(n)) { f.At = f.Came = n; Say(c, "move", $"{f.Name} fell back to {In(World(n))}.", n); return; } if (c.World(n).Owner != 1 - f.Side && c.FleetAt(n, 1 - f.Side) == null) q.Enqueue(n); }
         var open = Def.Next(from).FirstOrDefault(n => Free(n) && c.World(n).Owner != 1 - f.Side); if (open != null) { f.At = f.Came = open; return; }
         Say(c, "sky", $"{f.Name} had nowhere left to go. Its crews opened the valves and took to the boats.", from, 1 - f.Side); f.Ships.Clear(); f.Companies.Clear(); f.At = "";
     }
@@ -258,7 +266,7 @@ public sealed class ConquestSystem
     /// <summary>The ground was fought for. Of the fallen some are only hurt, and come back: more of them to those who hold the field, and more again where there are surgeons.</summary>
     public void GroundDone(ConquestWar c, GroundBattle b)
     {
-        var x = c.Fight!; c.Fight = null; var f = c.Fleet(x.Fleet)!; var w = c.World(x.World); int by = f.Side, won = b.Winner == 0 ? by : 1 - by; string at = World(x.World); int fell0 = 0, fell1 = 0;
+        var x = c.Fight!; c.Fight = null; var f = c.Fleet(x.Fleet)!; var w = c.World(x.World); int by = f.Side, won = b.Winner == 0 ? by : 1 - by; string at = In(World(x.World)); int fell0 = 0, fell1 = 0;
         for (int side = 0; side < 2; side++)
         {
             int s = side == 0 ? by : 1 - by; var L = side == 0 ? f.Companies : w.Garrison; var had = b.Companies.Where(k => k.Side == side).ToList(); bool good = s == won, help = c.Sides[s].Edges.Remove("surgeons"); if (side == 0) c.Sides[s].Edges.Remove("strike"); var gone = new List<WarCompany>();
@@ -283,7 +291,7 @@ public sealed class ConquestSystem
         p.Deeds.Add(fate == "hit" ? "Was hurt " + where : fate == "killed" ? "Was killed " + where : "Was taken " + where); Say(c, "person", fate == "hit" ? $"{n} was hurt {where}, and will be a season or two getting over it." : fate == "killed" ? $"{n} was killed {where}." : $"{n} was taken {where}.", "", 1 - p.Side);
         foreach (var w in c.Worlds.Where(w => w.Warden == id && fate != "hit")) w.Warden = "";
     }
-    private void Finish(ConquestWar c, int side, string how) { c.Winner = side; c.Ended = how; c.Fight = null; Say(c, "end", how switch { "seat" => $"{World(Def.Sides[1 - side].Seat)} fell, and the war with it.", "worlds" => $"{House(side)} held {c.Held(side)} worlds, and the rest sent to ask for terms.", "prize" => $"The time ran out with {World(Def.Prize)} in the hands of {House(side)}.", _ => $"The time ran out, and {House(side)} was still standing." }, "", side); }
+    private void Finish(ConquestWar c, int side, string how) { c.Winner = side; c.Ended = how; c.Fight = null; Say(c, "end", how switch { "seat" => $"{World(Def.Sides[1 - side].Seat)} fell, and the war with it.", "worlds" => $"{House(side)} held {c.Held(side)} worlds, and the rest sent to ask for terms.", "prize" => $"The time ran out with {World(Def.Prize)} in the hands of {In(House(side))}.", _ => $"The time ran out, and {In(House(side))} was still standing." }, "", side); }
 
     public static ulong Roll(ConquestWar c) { c.Draws++; return new SplitMix64Rng(c.Seed ^ ((ulong)c.Draws * 0x9E3779B97F4A7C15UL)).State ^ (c.Seed * 31 + (ulong)c.Draws * 0xD1B54A32D192ED03UL); }
     private static void Say(ConquestWar c, string kind, string text, string world = "", int good = -1) => c.Log.Add(new(c.Season, kind, text, world, good));

@@ -1,4 +1,5 @@
 using Praetoria.Core.Data;
+using Praetoria.Core.Presentation;
 using Praetoria.Core.State;
 using Praetoria.Core.Systems;
 using Xunit;
@@ -42,6 +43,13 @@ public class ConquestTests
         return L.ToList();
     }
 
+    /// <summary>The staff's odds in the sky are read off a table that is written down: working it out where the game runs held the first battle up for three seconds and more.</summary>
+    [Fact]
+    public void TheStaffsTable_IsWhatTheBattlesGive()
+    {
+        var t = FleetSystem.ReckonChances(); Assert.True(t.SequenceEqual(FleetSystem.ChanceTable), "the rules of a battle have changed: write down " + string.Join(", ", t.Select(x => x.ToString(System.Globalization.CultureInfo.InvariantCulture))));
+    }
+
     [Fact]
     public void TheStaffIsRight_OnTheGround()
     {
@@ -58,12 +66,13 @@ public class ConquestTests
         foreach (var g in L.GroupBy(g => g.Ground)) { double said = g.Average(x => x.Said) / 100, won = g.Average(x => x.Won ? 1.0 : 0); _out.WriteLine($"{g.Key}: said {said:0.00}, won {won:0.00}"); Assert.InRange(won, said - .1, said + .1); }
     }
 
+    /// <summary>On the Crown's wide map two minds meet five times or so in a war; round Anvil's Rest, eight or nine.</summary>
     [Fact]
     public void EveryWar_IsOpenFromBothSides_AndSoAreItsBattles()
     {
         foreach (var d in Content.Conquest.Wars)
         {
-            var L = Many(d.Id, "two minds", 120); double won = L.Average(t => t.War.Winner == 0 ? 1.0 : 0); var f = L.SelectMany(t => t.Fights).ToList(); Assert.InRange(won, .33, .67); Assert.True(f.Average(x => x.Chance is >= 30 and <= 70 ? 1.0 : 0) >= .5); Assert.InRange(f.Count / (double)L.Count, 6, 26);
+            var L = Many(d.Id, "two minds", 120); double won = L.Average(t => t.War.Winner == 0 ? 1.0 : 0); var f = L.SelectMany(t => t.Fights).ToList(); Assert.InRange(won, .33, .67); Assert.True(f.Average(x => x.Chance is >= 30 and <= 70 ? 1.0 : 0) >= .5); Assert.InRange(f.Count / (double)L.Count, 4.5, 26);
         }
     }
 
@@ -80,13 +89,30 @@ public class ConquestTests
     };
     private static int Far(CS r, string a, string b) { var seen = new Dictionary<string, int> { [a] = 0 }; var q = new Queue<string>(); q.Enqueue(a); while (q.TryDequeue(out var x)) { if (x == b) return seen[x]; foreach (var n in r.Def.Next(x)) if (seen.TryAdd(n, seen[x] + 1)) q.Enqueue(n); } return 99; }
 
+    /// <summary>Eighty wars of each leave a share uncertain by some eight in a hundred, and a rush is allowed that much and no more.</summary>
     [Fact]
     public void NoHabitWinsAWar()
     {
         foreach (var d in Content.Conquest.Wars)
         {
             double Won(string what, int side, Habit? h) => Many(d.Id, what, 80, side, h).Average(t => t.War.Winner == 0 ? 1.0 : 0); double fair = Won("two minds", -1, null);
-            Assert.True(Won("0 sits", 0, Sits) < fair + .02); Assert.True(1 - Won("1 sits", 1, Sits) < 1 - fair + .02); Assert.True(Won("0 rushes", 0, Rushes) < fair + .13); Assert.True(1 - Won("1 rushes", 1, Rushes) < 1 - fair + .05);
+            Assert.True(Won("0 sits", 0, Sits) < fair + .02); Assert.True(1 - Won("1 sits", 1, Sits) < 1 - fair + .02); Assert.True(Won("0 rushes", 0, Rushes) < fair + .08); Assert.True(1 - Won("1 rushes", 1, Rushes) < 1 - fair + .08);
+        }
+    }
+
+    /// <summary>A war put away and taken up again goes on as it would have done.</summary>
+    [Fact]
+    public void AWarIsKept_WithEverythingInIt()
+    {
+        foreach (var d in Content.Conquest.Wars)
+        {
+            var r = Of(d.Id); static string S(ConquestWar w) => System.Text.Json.JsonSerializer.Serialize(w); var a = r.Begin(0, 42); var b = r.Begin(0, 42);
+            for (int guard = 0; !a.Over && guard < 300; guard++)
+            {
+                foreach (var c in new[] { a, b }) { if (c.Fight is { Stage: "sky" or "ground" }) r.LeaveIt(c); else if (new ConquestMind(r, c, c.Turn).Act() && c.Fight == null) r.EndTurn(c); }
+                Assert.Equal(S(a), S(b)); b = System.Text.Json.JsonSerializer.Deserialize<ConquestWar>(S(b))!;
+            }
+            Assert.True(a.Over); Assert.NotEmpty(ConquestProse.Decided(d, a)); _out.WriteLine(ConquestProse.Decided(d, a));
         }
     }
 
