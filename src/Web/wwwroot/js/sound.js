@@ -543,6 +543,22 @@
       sound(ctx, G, name, t); played++; entry.played = true; return true;
     } catch (e) { return false; }
   }
+  // ------------------------------------------------------------------------------------------------------- the battle on the ground (js/ground.js)
+  const FIELD = { fire: .05, gun: .22, shell: .3, sky: 0, order: .1 }, fieldAt = {};
+  /** What is heard over the field: "fire" (a few shots), "gun", "shell" (it lands), "sky" (the strike) or "order"; from the left (-1) to the right (1). */
+  function ground(what, side) {
+    try {
+      if (!(what in FIELD) || !usable() || set.muted || set.effects <= 0 || set.master <= 0 || ctx.state !== 'running') return false;
+      const t = ctx.currentTime + .005; if (t - (fieldAt[what] || -9) < FIELD[what]) return false; fieldAt[what] = t; const k = new Kit(ctx), dry = k.gain(1, G.sfx), wet = k.gain(what === 'fire' ? .14 : .4, G.sfxRoom), pan = ctx.createStereoPanner(), out = k.gain(1, pan); pan.pan.value = clamp((side || 0) * .8, -1, 1); pan.connect(dry); pan.connect(wet);
+      const crack = (at, hz, q, a, len) => { const f = k.filter('bandpass', hz, q, out), g = k.gain(0, f); strike(g.gain, at, a, .001, len); k.noise(at, at + len + .05, g); }, thud = (at, hz, a, len) => { const g = k.gain(0, out), e = strike(g.gain, at, a, .004, len); k.osc('sine', hz, at, e, g); k.osc('sine', hz * .52, at, e, g); };
+      if (what === 'fire') { const n = 2 + (Math.random() * 4 | 0), far = .45 + Math.random() * .55, hz = 1100 + Math.random() * 1700; for (let i = 0; i < n; i++) crack(t + i * (.055 + Math.random() * .03), hz * (.94 + Math.random() * .12), .9, .085 * far, .05); }
+      else if (what === 'gun') { thud(t, 92, .3, .3); crack(t, 420, .6, .2, .16); }
+      else if (what === 'shell') { thud(t, 58, .5, .7); crack(t, 260, .4, .42, .55); crack(t + .03, 1300, .5, .1, .25); }
+      else if (what === 'sky') { for (let i = 0; i < 6; i++) { thud(t + i * .11, 48 + i * 3, .5, 1.1); crack(t + i * .11, 220, .35, .4, .8); } }
+      else { crack(t, 2100, 3, .035, .03); crack(t + .07, 2500, 3, .03, .03); }
+      k.done(); played++; return true;
+    } catch (e) { return false; }
+  }
   /** The music's mood: "title", "peace", "war" or "grief". */
   function mood(name) { want = MOODS[name] ? name : null; try { music(); } catch (e) { } return want || ''; }
 
@@ -604,7 +620,7 @@
   }
 
   window.praetoriaSound = {
-    play, mood, render,
+    play, mood, render, ground,
     get: () => JSON.stringify(set),
     set: setOne, toggle,
     /** The page's .NET side, told when the sound is turned off or on by its key. */

@@ -587,13 +587,13 @@ def validate_ground():
     for b in json.loads(re.sub(r"^\s*//.*$","",open(p,encoding="utf-8").read(),flags=re.M))["battles"]:
         w=f"[ground {b.get('id')}]"
         if b.get('world') not in ('forge','farm','ice','city'): err(f"{w}: no such kind of world: {b.get('world')}")
-        n={'forge':6,'farm':7,'ice':5,'city':7}.get(b.get('world'))
-        if len(b.get('posts',[]))!=n or len(set(b['posts']))!=n: err(f"{w}: its world has {n} posts, each with its own name")
+        pl=b.get('places',[])
+        if len(pl)<6 or len({x[0] for x in pl})!=len(pl) or any(len(x)!=3 for x in pl): err(f"{w}: name at least six parts of the field, [name, x, y], each its own")
         for s in ('attacker','defender'):
             for k,n in b[s]['companies']:
                 if k not in ('line','assault','guns'): err(f"{w}: {n} is of no kind of company: {k}")
             v=b[s].get('voice') or {}
-            if len(v.get('took',[]))<2 or len(v.get('lost',[]))<2 or not all(v.get(x) for x in ('low','won','fell','last')): err(f"{w}: {b[s].get('captain')} needs two lines for ground taken, two for ground lost, and one each for low, won, fell and last")
+            if len(v.get('took',[]))<2 or len(v.get('lost',[]))<2 or not all(v.get(x) for x in ('low','won','fell','last')): err(f"{w}: {b[s].get('captain')} needs two lines for an enemy company broken (took), two for one of their own (lost), and one each for low, won, fell and last")
 
 def validate_asks():
     """One small thing a year (content/asks.json): each kind has what it comes to, four ways of asking or more and three of thanks, and only the tokens the game fills."""

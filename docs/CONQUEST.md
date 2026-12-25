@@ -61,15 +61,15 @@ A fleet cut off from its seat by an enemy at a gate gets no supply and wears awa
 ### The ground
 New to the game: a siege in a saga today is one roll. It is commanded from above, by orders, like the battle in space. It is not a shooter.
 
-- **Five posts** on a picture of the world: the landing field, two in the middle, two beside the citadel. Lines join them, so an attack goes by way
-  of the posts held.
-- **A round:** each side gives its companies orders unseen, then both are played out on the picture. Three kinds of company: **line** holds,
-  **assault** takes, **guns** strike a neighbouring post from where they stand. Orders are few: hold, take, strike, fall back.
-- **Will.** Each side has a number that falls with companies lost and, every round, for each post the other holds over its own half. At nothing, it
-  gives way. So a battle is won by holding ground, not only by killing, and it ends in five to seven rounds.
-- **The sky matters below.** Who holds it may strike one post from orbit once, and chooses where to land. If a relief fleet wins the sky back, the
+(Built, and no longer a board of posts: the owner did not like "set paths and zones". docs/GROUND.md says how it is.)
+
+- **Open ground**, painted, with houses, woods and ridges that stop a man, hide him or shelter him. Companies go wherever they are sent.
+- **Running time**, which can be stopped to give orders. Three kinds of company: **line** holds and shoots far, **storm troops** are quick and deadly close to,
+  **guns** shell whoever they can see. A company shot at from the side or behind breaks far sooner.
+- **Will.** Each side has a number that falls with men, companies and captains lost. At nothing, it gives way. The attacker also wins at the citadel's gate, and the defender at dark.
+- **The sky matters below.** Who holds it may strike once from orbit, and chooses where to land. If a relief fleet wins the sky back, the
   companies on the ground are cut off.
-- **The world matters.** A forge world's posts are halls and cranes, a farm world's are open, an ice world wears down both sides.
+- **The world matters.** A forge world is halls and tanks, a farm world is open, an ice world wears down both sides.
 - **People.** A captain leads each side, may be wounded or taken, and a company that has won twice earns a name.
 
 ### The wars
@@ -101,7 +101,7 @@ Single battles from either side; a war of your own with a code; two players on o
 | The battle: rounds, cards, reserve, target, ground, the read, the staff's odds, the film | Built. The window asks the saga for few things, so a war can hand it a small world of two houses and their fleets |
 | Allies in the line; wrecks sold; captains; ship lives | Built |
 | Sieges | Built for a saga, in years, as a roll. No use here |
-| The ground battle: posts, companies, orders, will, its picture and its film | **To build**, and the largest piece. The rendered buildings and figures of the event scenes give it parts to start from |
+| The ground battle: open ground, companies, orders, will, its picture | Built (docs/GROUND.md). The rendered buildings and figures of the event scenes give it parts to start from |
 | The laid-out map: shapes, gates, territory colours | Built for a galaxy. A war needs a small map of its own, drawn with the same parts |
 | An enemy who plays to win a small war | **To build.** The saga's houses think a year at a time and have other business |
 | The war's own state, turn, save, title page entry and end page | **To build** |
@@ -125,7 +125,7 @@ Single battles from either side; a war of your own with a code; two players on o
 The owner set the order on 2026-12-24: "Let's flesh out the command in the sky then start to work on ground battles".
 
 1. **The space battle grows.** Built: three wings with orders, signs, a flagship to place, and "which round won it" (docs/MILITARY.md, "The wings").
-2. **The ground battle alone.** Built, for the owner to play (docs/GROUND.md; **Ground battle** on the title page). One world, five posts, an enemy, its picture. It is the new idea and the largest risk, playable from the title page
+2. **The ground battle alone.** Built, for the owner to play (docs/GROUND.md; **Ground battle** on the title page). One world, open ground, an enemy, running time. It is the new idea and the largest risk, playable from the title page
    as a single battle. *Stop here if it is not fun.*
 3. **One war.** The map, the turn, supply and gates, the enemy on the map, sky then ground, and the teaching war. Then *The Crown Comes Back* from both
    sides. Measured: how often each side wins, the spread of odds, fixed habits, how long a war takes.

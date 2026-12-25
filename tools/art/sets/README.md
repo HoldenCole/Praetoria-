@@ -29,5 +29,7 @@ be started again. The names are the ones `SceneArt.cs` chooses from: keep them. 
 a window's header shows only a strip there. No columns in rows, nothing religious, no landmark of Earth.
 
 ## The ground battle (docs/GROUND.md)
-- `fields.py RAW [name ...] [--quick]`, then `finish.py`: four battlefields from one camera, the five posts in the same places. It prints where they fall; `GroundWindow.razor` holds those numbers, so change both together. Kept in `img/ground/field-<world>.webp`.
-- `companies.py RAW`, then `companies.py RAW --webp DIR`: line, assault and guns at three strengths, facing up or down the picture, each with a mask (`-m`) that the window fills with the side's colour.
+- `fields.py RAW [name ...] [--quick]`, then `finish.py RAW OUT`, then `fields.py RAW --rules`: four battlefields from one camera, open ground with nothing marked on it. The game's pictures are made with `FIELD_SCALE=1.5` and saved as
+  `img/ground/field-<world>.webp`. `--rules` writes what was built to `content/ground/grounds.json` (what nobody can walk through, what shelters a man) and `field-<world>-front.png`, in which every point is as bright as what is
+  seen there is far up the field, so that the window can draw a man behind a house. A change to a field is a change to the rules: run all three, then `GroundTests`.
+- `companies.py RAW [--webp DIR]`: one sheet with everybody on it, a soldier of the line and a storm trooper in eight headings (aiming, two steps, fallen), a carrier and a gun in sixteen, and a mask for the house's colour.

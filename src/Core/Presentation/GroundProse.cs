@@ -4,106 +4,82 @@ using Praetoria.Core.Systems;
 
 namespace Praetoria.Core.Presentation;
 
-/// <summary>What a round on the ground is told as (docs/GROUND.md): a line for each thing that happened, from the side the player commands.</summary>
+/// <summary>What is told of a battle on the ground (docs/GROUND.md): a line for a thing worth telling, from the side the player commands, and how it ended.</summary>
 public static class GroundProse
 {
-    private static string Join(IReadOnlyList<string> xs) => xs.Count switch { 0 => "", 1 => xs[0], _ => string.Join(", ", xs.Take(xs.Count - 1)) + " and " + xs[^1] };
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     private static string Low(string s) => s.StartsWith("The ") ? "the " + s[4..] : s;
-    public static string Names(GroundBattle b, IEnumerable<string> ids, int side) => Join(b.Companies.Where(c => c.Side == side && ids.Contains(c.Id)).Select(c => Low(c.Name)).ToList());
-
-    private static string Fewer(GroundBattle b, GroundAct a) => a.Side == b.Player ? " Only two of your orders will reach the companies in a round now." : " Only two of their orders will reach a company in a round now.";
-    /// <summary>One line for an act, or "" for one that needs none (a march with nothing met is seen and not told).</summary>
-    public static string Line(GroundBattle b, GroundAct a, IReadOnlyList<string> posts, IReadOnlyList<GroundAct>? round = null)
+    private static string Name(GroundBattle b, string id) => b.Of(id) is { } c ? Low(c.Name) : "";
+    /// <summary>Where that was, as the people there would say it: "by the seed tower", or nothing if it was near nothing.</summary>
+    public static string Where(IReadOnlyList<GroundPlace> places, double x, double y)
     {
-        int me = b.Player; bool mine = a.Side == me; string at = a.Post >= 0 ? Low(posts[a.Post]) : ""; int ours = me == 0 ? a.CostA : a.CostD, theirs = me == 0 ? a.CostD : a.CostA;
-        string cost = $"{(ours == 0 ? "None of yours fell" : $"You lost {ours} men")}, they lost {(theirs == 0 ? "nobody" : theirs.ToString())}.";
-        switch (a.What)
-        {
-            case "sky": return a.CostA + a.CostD == 0 ? $"{(mine ? "Your" : "Their")} strike from the sky fell on {at}, and nobody was there." : mine ? $"Your ships struck {at} from the sky: {theirs} of theirs fell, and their works are gone." : $"Their ships struck {at} from the sky: {ours} of yours fell, and your works are gone.";
-            case "strike": return $"{Cap(Names(b, a.Companies, a.Side))} fired on {at}: {(mine ? theirs : ours)} of {(mine ? "theirs" : "yours")} fell.";
-            case "meet": return $"{Cap(Names(b, a.Companies, me))} met {Names(b, a.Companies, 1 - me)} on the road between {Low(posts[a.From])} and {at}, and {(mine ? "drove them back" : "were driven back")}. {cost}";
-            case "fight":
-                string us = Cap(Names(b, a.Companies, me)); bool all = b.Companies.Where(c => c.Side == me && a.Companies.Contains(c.Id)).All(c => a.Left.TryGetValue(c.Id, out int n) && n == 0); bool one = b.Companies.Count(c => c.Side == me && a.Companies.Contains(c.Id)) == 1 && !us.EndsWith('s');
-                return (mine ? a.Yes ? $"{us} took {at}." : $"{us} went for {at} and {(one ? "was" : "were")} thrown back." : a.Yes ? $"{us} lost {at}." : all ? $"{us} held {at} to the last of them." : $"{us} held {at}.") + " " + cost;
-            case "lost": return a.Yes ? $"{Cap(Names(b, a.Companies, a.Side))} had nowhere to fall back to, and laid down their arms." : mine ? $"You have lost {Names(b, a.Companies, a.Side)}." : $"{Cap(Names(b, a.Companies, a.Side))} {(a.Companies.Count == 1 && !b.Companies.First(c => c.Id == a.Companies[0]).Name.EndsWith('s') ? "is" : "are")} no more.";
-            case "idle": return !mine ? "" : a.Yes ? $"{Cap(Names(b, a.Companies, a.Side))} had the enemy among them, and could not fire." : $"{Cap(Names(b, a.Companies, a.Side))} found nobody at {at} to fire on.";
-            case "taken": return $"{b.Sides[a.Side].Captain} stood alone at {at}, and was taken.{Fewer(b, a)}";
-            case "away": return $"{b.Sides[a.Side].Captain} stood alone at {Low(posts[a.From])}, and got away to {at}.";
-            case "captain": return a.Yes ? $"{b.Sides[a.Side].Captain} was killed at {at}.{Fewer(b, a)}" : $"{b.Sides[a.Side].Captain} was hit at {at}, and carried from the field.{Fewer(b, a)}";
-            case "take": return round != null && round.Any(x => x.What == "fight" && x.Post == a.Post) ? "" : mine ? $"You hold {at} now. Nobody disputed it." : $"They hold {at} now. Nobody disputed it.";
-            default: return "";
-        }
+        var p = places.OrderBy(p => new GroundPoint(p.X, p.Y).To(new(x, y))).FirstOrDefault(); return p == null || new GroundPoint(p.X, p.Y).To(new(x, y)) > 42 ? "" : " by " + p.Name;
     }
 
-    /// <summary>What the round did to both sides' will, and why.</summary>
-    public static string Will(GroundBattle b, GroundRound r, int[] before)
+    /// <summary>One line for an event, or "" for one that is seen and need not be told.</summary>
+    public static string Line(GroundBattle b, GroundEvent e, IReadOnlyList<GroundPlace> places)
     {
-        int me = b.Player, cold = GroundSystem.Of(b.Kind).Wears;
-        string One(int s, string who, string whose)
+        bool mine = e.Side == b.Player; string who = Name(b, e.Company), at = Where(places, e.X, e.Y), by = e.By.Length > 0 && b.Of(e.By) is { } f && f.Side != e.Side ? Low(f.Name) : "", captain = b.Sides[e.Side].Captain;
+        return e.What switch
         {
-            int d = before[s] - r.Will[s], ground = r.WillForGround[s], men = d - ground - cold; if (r.Will[s] == 0) return $"{who} is gone"; if (d == 0) return $"{who} is unshaken";
-            var why = new List<string>(); if (men > 0) why.Add($"{men} for those lost"); if (ground > 0) why.Add($"{ground} for the ground {whose}"); if (cold > 0) why.Add($"{cold} for the cold");
-            return $"{who} fell by {d}" + (why.Count == 1 ? ", " + why[0][(why[0].IndexOf(' ') + 1)..] : ": " + Join(why));
-        }
-        return One(me, "Your will", "they hold") + ". " + One(1 - me, "Theirs", "you hold") + ".";
+            "broke" => $"{Cap(who)} broke{at}{(by.Length > 0 ? " under the fire of " + by : "")}.{(mine ? " They may rally if they are let alone." : "")}",
+            "lost" => $"{Cap(who)} broke{at}, and will not be back.",
+            "rally" => mine ? $"{Cap(who)} rallied and wait for orders." : $"{Cap(who)} rallied{at}.",
+            "flank" => mine ? $"{Cap(who)} are taken in the flank{at}." : by.Length > 0 ? $"{Cap(by)} have {who} in the flank{at}." : "",
+            "captain" => b.Sides[e.Side].Fate switch { "killed" => $"{captain} was killed{at}.", "taken" => $"{captain} was caught alone{at}, and taken.", _ => $"{captain} was hit{at}, and carried from the field." },
+            "sky" => e.Men < 1 ? $"{(mine ? "Your" : "Their")} ships struck{(at.Length > 0 ? at : " the open ground")}, and nobody was there." : $"{(mine ? "Your" : "Their")} ships struck{(at.Length > 0 ? at : " the open ground")}. {e.Men} men fell.",
+            "gate" => b.Player == 0 ? "Your men are at the citadel's gate. Hold it ten seconds." : "They are at the citadel's gate. Get somebody to it.",
+            "off" => b.Player == 0 ? "The gate is held against you again." : "The gate is safe again.",
+            _ => ""
+        };
     }
 
     /// <summary>What a world does to a battle on it, in a line.</summary>
     public static string World(string kind) => kind switch
     {
-        "forge" => "There are two ways in: by the mill, or over the cooling floor and round by the bridge. Works stand better here, and guns do less to them.",
-        "farm" => "Three lanes climb from the field, and only the seed tower joins them. There is little cover, and guns do a quarter more.",
-        "ice" => "No road joins the two near posts. The cold takes 4 will from both sides each round.",
-        _ => "There are three ways off the field and a street from nearly every post to the next, so nothing here is safe for long."
+        "forge" => "Sheds and tanks hide what is behind them. Slag and plate stop more than they do elsewhere, and guns do a little less.",
+        "farm" => "Open fields, with woods and hedges between them. Whoever crosses in the open will be seen, and guns do a fifth more.",
+        "ice" => "Ridges of broken ice that nobody can climb, and little else to hide behind. The cold wears both sides alike.",
+        _ => "Short streets and burnt houses. Nobody sees far, and a company can be on your flank before you hear it."
     };
 
-    /// <summary>What one of the captains says at a round's end, and which: the first time their will runs low, or of a post taken or lost. The two take turns,
-    /// nothing is said twice, and one struck down says nothing.</summary>
-    public static (int Side, string Says)? Voice(GroundBattle b, GroundRound r, IReadOnlyList<GroundVoice> voices, ISet<string> said)
+    /// <summary>What one of the captains says to an event, and which: the first time their will runs low, or of a company broken. Nothing is said twice, and one struck down says nothing.</summary>
+    public static (int Side, string Says)? Voice(GroundBattle b, GroundEvent e, IReadOnlyList<GroundVoice> voices, ISet<string> said)
     {
-        int first = r.N % 2 == 1 ? b.Player : 1 - b.Player; if (b.Over) return null;
-        foreach (int s in new[] { first, 1 - first }) if (!b.Sides[s].Fallen && b.Sides[s].Will < 40 && said.Add(voices[s].Low)) return (s, voices[s].Low);
-        foreach (int s in new[] { first, 1 - first })
-        {
-            if (b.Sides[s].Fallen) continue; var fights = r.Acts.Where(a => a.What == "fight" && a.Yes).ToList();
-            foreach (var x in fights.Any(a => a.Side == s) ? voices[s].Took : fights.Any(a => a.Side != s) ? voices[s].Lost : Array.Empty<string>()) if (said.Add(x)) return (s, x);
-        }
+        if (b.Over || e.What is not ("broke" or "lost")) return null;
+        foreach (int s in new[] { b.Player, 1 - b.Player }) if (!b.Sides[s].Fallen && b.Sides[s].Will < 40 && said.Add(voices[s].Low)) return (s, voices[s].Low);
+        foreach (int s in new[] { 1 - e.Side, e.Side }) if (!b.Sides[s].Fallen) foreach (var x in s == e.Side ? voices[s].Lost : voices[s].Took) if (said.Add(x)) return (s, x);
         return null;
     }
 
-    /// <summary>What became of a captain, and of the company of the player's that won the most.</summary>
+    /// <summary>What became of a captain.</summary>
     public static string After(GroundBattle b, int side, GroundVoice v) => b.Sides[side].Fate switch
     {
         "killed" => $"{b.Sides[side].Captain} did not live to see it.", "hit" => $"{b.Sides[side].Captain} was told of it on a stretcher.", "taken" => $"{b.Sides[side].Captain} was a prisoner by then, and heard it through a door.",
         _ => b.Winner == side ? v.Won : v.Fell
     };
+    /// <summary>The company of the player's that did the most.</summary>
     public static string Best(GroundBattle b)
     {
-        var c = b.Companies.Where(c => c.Side == b.Player && c.Won >= 2).OrderByDescending(c => c.Won).ThenByDescending(c => c.Men).FirstOrDefault();
-        return c == null ? "" : $"{c.Name} won {Counted.Word(c.Won)} fights{(c.Alive ? $", with {c.Men} of a hundred still standing" : ", and none of them came back")}.";
+        var c = b.Companies.Where(c => c.Side == b.Player && c.Won >= 1).OrderByDescending(c => c.Won).ThenByDescending(c => c.Men).FirstOrDefault(); if (c == null) return ""; int men = (int)Math.Round(c.Men);
+        return $"{c.Name} broke {(c.Won == 1 ? "a company" : Counted.Word(c.Won) + " companies")} of theirs{(c.Lost || men < 1 ? ", and did not come back" : $", with {men} of a hundred still standing")}.";
     }
+    public static int Fell(GroundBattle b, int side) => (int)Math.Round(b.Companies.Where(c => c.Side == side).Sum(c => 100 - c.Men));
 
-    /// <summary>How it ended, and which round turned it: the one in which the two wills moved furthest toward the winner.</summary>
-    public static string Ending(GroundBattle b, IReadOnlyList<string> posts)
+    /// <summary>How it ended, and what turned it: the three quarters of a minute in which the most went wrong for the side that lost.</summary>
+    public static string Ending(GroundBattle b, IReadOnlyList<GroundPlace> places)
     {
-        bool won = b.Winner == b.Player; int w = b.Winner; string them = b.Sides[1 - b.Player].Name;
+        bool won = b.Winner == b.Player; int l = 1 - b.Winner; string them = Low(b.Sides[1 - b.Player].Name);
         string how = b.Ended switch
         {
-            "will" when b.Sides[w].Will <= 1 => won ? "Both sides broke in the same hour, and yours held out a moment the longer." : "Both sides broke in the same hour, and theirs held out a moment the longer.",
-            "will" => won ? $"{Cap(them)} had no heart left for it, and their captains asked for terms." : "Your companies had no heart left for it, and the officers came to say so.",
-            "citadel" => won ? "Both posts before the citadel were yours, and it opened its gates." : "Both posts before the citadel were theirs, and it opened its gates.",
-            "none" => won ? "They have no company left on the field." : "You have no company left on the field.",
-            _ => won ? "It grew dark with the field yours: their will had gone further than your own." : "It grew dark with the field theirs: your will had gone further than their own."
+            "citadel" => won ? "Your men stood at the gate with nobody left to stop them, and it was opened." : "They stood at the gate with nobody left to stop them, and it was opened.",
+            "dark" => won ? "It grew dark, and the citadel was still yours." : "It grew dark, and you had not reached the gate.",
+            _ => won ? $"{Cap(them)} had no heart left for it, and their captains asked for terms." : "Your companies had no heart left for it, and the officers came to say so."
         };
-        int[] will = { 100, 100 }; int best = 0, top = int.MinValue; string why = "";
-        foreach (var r in b.Rounds)
-        {
-            int swing = (will[1 - w] - r.Will[1 - w]) - (will[w] - r.Will[w]); will = r.Will;
-            if (swing <= top) continue;
-            top = swing; best = r.N; var fight = r.Acts.Where(a => a.What == "fight" && (a.Yes ? a.Side == w : a.Side != w)).OrderByDescending(a => a.CostA + a.CostD).FirstOrDefault();
-            why = fight == null ? r.WillForGround[1 - w] > 0 ? "for the ground alone" : "" : fight.Yes ? $"when {(won ? "you" : "they")} took {Low(posts[fight.Post])}" : $"when {(won ? "they" : "you")} broke on {Low(posts[fight.Post])}";
-        }
-        return how + (best > 0 && top > 0 ? $" It was {(won ? "won" : "lost")} in round {best}{(why.Length > 0 ? ", " + why : "")}." : "");
+        double Weight(GroundEvent e) => e.Side != l ? 0 : e.What switch { "lost" => 8, "captain" => 9, "broke" => 4, _ => 0 };
+        var heavy = b.Events.Where(e => Weight(e) > 0).ToList(); if (heavy.Count == 0) return how;
+        var start = heavy.OrderByDescending(e => heavy.Where(x => x.Time >= e.Time && x.Time < e.Time + 45).Sum(Weight)).ThenBy(e => e.Time).First(); var turn = heavy.Where(x => x.Time >= start.Time && x.Time < start.Time + 45).OrderByDescending(Weight).ThenBy(e => e.Time).First();
+        string what = turn.What == "captain" ? $"{b.Sides[l].Captain} was {(b.Sides[l].Fate == "taken" ? "taken" : "struck down")}" : $"{Name(b, turn.Company)} broke"; return $"{how} It turned in the {Nth((int)(turn.Time / 60) + 1)} minute, when {what}{Where(places, turn.X, turn.Y)}.";
     }
+    private static string Nth(int n) => n switch { 1 => "first", 2 => "second", 3 => "third", 4 => "fourth", 5 => "fifth", 6 => "sixth", 7 => "seventh", _ => "eighth" };
 }
