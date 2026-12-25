@@ -73,6 +73,8 @@ public static class GroundCommand
         }
         var main = us.Where(c => m.Main.Contains(c.Id)).ToList(); var rest = us.Where(c => !m.Main.Contains(c.Id) && c.Kind != Guns).ToList();
         foreach (var g in us.Where(c => c.Kind == Guns)) Lay(b, g, m, foes, us, rng);
+        // they have come out to meet us: nobody marches on past them to where they were
+        var near = foes.Where(f => f.Kind != Guns && us.Any(u => u.At.To(f.At) < 62)).ToList(); bool out_ = near.Sum(Power) > foes.Sum(Power) * .4 && near.Average(f => f.Y) < 22; if (out_) m.Gone = true;
         if (!m.Gone)
         {
             if (main.Count == 0 || main.Count(c => c.At.To(m.Stage) < 40) >= main.Count * .7 || b.Time > 36 + rng.NextDouble() * 14) m.Gone = true;
@@ -89,6 +91,16 @@ public static class GroundCommand
         if (!m.Gone) return;
         double left = GroundSystem.Dark - b.Time; var mid = main.Count > 0 ? new GroundPoint(main.Average(c => c.X), main.Average(c => c.Y)) : m.Stage;
         double Prize(GroundCompany f, GroundPoint from) => -from.To(f.At) / 34 - Power(f) * 1.1 + (f.Kind == Guns ? .5 : 0) - f.At.To(GroundField.Gate) / 130 - b.Field.Cover(f.X, f.Y) * 1.2 + (GroundSystem.Bared(f, from) - 1);
+        if (out_)
+        {
+            foreach (var c in main)
+            {
+                var t = near.OrderBy(f => f.At.To(c.At) + Power(f) * 14 - (f.Firing != null && f.Firing != c.Id ? 8 : 0)).First();
+                if (c.Kind == Assault && c.At.To(t.At) > 30 && t.Calm > 3) { if (c.Path.Count > 0) GroundSystem.Halt(b, new[] { c.Id }); continue; }   // let them come
+                if (c.At.To(t.At) < 60 && c.Kind != Assault && b.Field.Sees(c.At, t.At)) { if (c.Path.Count > 0) GroundSystem.Halt(b, new[] { c.Id }); } else Engage(b, c, t, foes, us, skill, rng);
+            }
+            return;
+        }
         var mark = foes.OrderByDescending(f => Prize(f, mid)).FirstOrDefault(); bool open = !foes.Any(f => f.At.To(GroundField.Gate) < 48);
         foreach (var c in main)
         {
@@ -122,7 +134,10 @@ public static class GroundCommand
         var threat = foes.Where(f => f.At.To(GroundField.Gate) < 62).OrderBy(f => f.At.To(GroundField.Gate)).FirstOrDefault();
         if (threat != null && Near(GroundField.Gate, us, 48) < Near(GroundField.Gate, foes, 62) * 1.15)
             foreach (var c in free.Where(c => c.At.To(GroundField.Gate) > 30 && c.Target == null).OrderBy(c => c.At.To(GroundField.Gate)).Take(2)) { if (c.At.To(threat.At) < 40 && b.Field.Sees(c.At, threat.At)) continue; GroundSystem.March(b, new[] { c.Id }, new[] { new GroundPoint((rng.NextDouble() - .5) * 26, 80) }); }
-        foreach (var c in free)
+        // nor does anybody go so far from it that an enemy could be there first
+        var first = foes.OrderBy(f => f.At.To(GroundField.Gate)).First(); double race = first.At.To(GroundField.Gate); bool kept = us.Any(c => c.At.To(GroundField.Gate) < Math.Max(30, race * .8 - 8)); string? goes = null;
+        if (!kept && race < 120 && free.OrderBy(c => c.At.To(GroundField.Gate)).FirstOrDefault() is { } back) { goes = back.Id; if (back.Path.Count == 0 || back.Path[^1].To(GroundField.Gate) > 24) GroundSystem.March(b, new[] { back.Id }, new[] { new GroundPoint((rng.NextDouble() - .5) * 22, 80) }); }
+        foreach (var c in free.Where(c => c.Id != goes))
         {
             var close = foes.OrderBy(f => f.At.To(c.At)).First(); double d = close.At.To(c.At);
             // a flank offered, an enemy alone, one that is nearly done: the storm troops do not wait to be asked, nor does anybody the better led they are

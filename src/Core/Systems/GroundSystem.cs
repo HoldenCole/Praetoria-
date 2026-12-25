@@ -9,9 +9,11 @@ namespace Praetoria.Core.Systems;
 public static class GroundSystem
 {
     public const string Line = "line", Assault = "assault", Guns = "guns";
-    public const double Step = 0.1, Dark = 480, GateTime = 10, Contact = 9;
+    public const double Step = 0.1, Dark = 480, GateTime = 15, Contact = 9;
     /// <summary>Will lost for each man, for a company that breaks, for one that will not be back, and for a captain.</summary>
     public const double WillMan = .085, WillBreak = 3, WillLost = 5, WillCaptain = 10;
+    /// <summary>What each grade of a company that has been through it before is worth: it shoots that much better, and bears that much more (docs/CONQUEST.md).</summary>
+    public const double GradeFire = .06, GradeBear = .07;
     public const double SkyRadius = 15, SkyDelay = 3.5, ShellRadius = 9, CaptainNear = 38;
 
     /// <summary>How far each kind shoots, its pace, the men it fells in a second at its best, and the share of hurt it takes.</summary>
@@ -63,7 +65,7 @@ public static class GroundSystem
     {
         double d = c.At.To(t.At); var k = Of(c.Kind); double range = c.Kind == Guns ? 30 : k.Range; if (d > range || !b.Field.Sees(c.At, t.At)) return 0;
         double near = c.Kind == Assault ? Math.Clamp(1.25 - d / range * .55, .7, 1.25) : Math.Clamp(1.15 - d / range * .5, .65, 1.15);
-        double cap = (Led(b, c) ? 1.15 : 1) * (1 + (b.Sides[c.Side].Tactics - 5) * .018); return k.Fire * near * Math.Pow(c.Men / 100, .8) * (c.Moving ? c.Kind == Assault ? .65 : .3 : 1) * (1 - Shelter(b, t)) * Bared(t, c.At) * cap * Of(t.Kind).Takes * (c.Kind == Line && c.Still > 8 ? 1.1 : 1);
+        double cap = (Led(b, c) ? 1.15 : 1) * (1 + (b.Sides[c.Side].Tactics - 5) * .018) * (1 + c.Grade * GradeFire); return k.Fire * near * Math.Pow(c.Men / 100, .8) * (c.Moving ? c.Kind == Assault ? .65 : .3 : 1) * (1 - Shelter(b, t)) * Bared(t, c.At) * cap * Of(t.Kind).Takes * (c.Kind == Line && c.Still > 8 ? 1.1 : 1);
     }
     /// <summary>The captain is near enough to be seen.</summary>
     public static bool Led(GroundBattle b, GroundCompany c) => !b.Sides[c.Side].Fallen && c.At.To(new(b.Sides[c.Side].X, b.Sides[c.Side].Y)) < CaptainNear;
@@ -118,7 +120,13 @@ public static class GroundSystem
         if (c.Path.Count == 0) { c.Still += Step; Aim(b, c); if ((c.Broken || c.Lost) && c.Lost) c.Off = true; return; }
         var p = c.Path[0]; double left = c.At.To(p), go = Pace(b, c) * Step * (c.Broken || c.Lost ? 1.5 : 1) * Math.Clamp(.75 + c.Men / 400, .75, 1), way = Angle(c.At, p);
         var foe = c.Fights ? on.Where(e => e.Side != c.Side && e.Fights).OrderBy(e => e.At.To(c.At)).FirstOrDefault() : null; double near = foe == null ? 999 : foe.At.To(c.At);
-        if (foe != null && near < Contact && Math.Abs(Turn(Angle(c.At, foe.At) - way)) < 1.2) { c.Still += Step; Aim(b, c); return; }   // nobody walks through an enemy
+        if (foe != null && near < Contact && Math.Abs(Turn(Angle(c.At, foe.At) - way)) < 1.2)   // nobody walks through an enemy
+        {
+            var end = c.Path[^1]; if (c.Target != null || end.To(foe.At) < 14) { c.Still += Step; Aim(b, c); return; }
+            // told to go somewhere else, they edge round them, with a side open to their fire all the while
+            double at = Angle(c.At, foe.At), slip = at + (Turn(way - at) >= 0 ? 1.75 : -1.75), sx = c.X + Math.Cos(slip) * go * .5, sy = c.Y + Math.Sin(slip) * go * .5; if (!b.Field.Open(sx, sy)) { slip = at + Math.PI; sx = c.X + Math.Cos(slip) * go * .5; sy = c.Y + Math.Sin(slip) * go * .5; }
+            c.Moving = true; c.Still = 0; if (b.Field.Open(sx, sy)) { c.X = sx; c.Y = sy; if (!b.Field.Clear(c.At, p)) c.Path = b.Field.Way(c.At, end); } Face(c, slip, 1.2); return;
+        }
         bool back = foe != null && near < 55 && Math.Abs(Turn(Angle(c.At, foe.At) - way)) > 1.9 && c.Kind != Guns; if (back) go *= .6;                    // giving ground with their faces to the enemy
         double want = back ? Angle(c.At, foe!.At) : way; Face(c, want, back ? 2.2 : 3.4); c.Moving = true; c.Still = 0;
         if (left <= go) { c.X = p.X; c.Y = p.Y; c.Path.RemoveAt(0); } else { c.X += Math.Cos(way) * go; c.Y += Math.Sin(way) * go; }
@@ -164,7 +172,8 @@ public static class GroundSystem
         if (h.Men > 0)
         {
             c.Calm = 0; double before = c.Men; c.Men = Math.Max(0, c.Men - h.Men); double flank = h.Side / h.Men; c.Flanked = Math.Min(1, c.Flanked + flank * Step * .5); if (was < .8 && c.Flanked >= .8 && !c.Broken && !b.Events.Any(e => e.What == "flank" && e.Company == c.Id && e.Time > b.Time - 45)) b.Events.Add(new(b.Time, "flank", c.Side, c.Id, h.By ?? "", c.X, c.Y));
-            c.Spirit -= h.Men * 1.55 * (1 + flank * .9) * (Led(b, c) ? .82 : 1) * (1.12 - s.Tactics * .024) * (!c.Moving && b.Field.Cover(c.X, c.Y) >= .2 ? .8 : 1);   // men bear more behind something s.Will -= (before - c.Men) * WillMan;
+            c.Spirit -= h.Men * 1.55 * (1 + flank * .9) * (Led(b, c) ? .82 : 1) * (1.12 - s.Tactics * .024) * (1 - c.Grade * GradeBear) * s.Heart * (!c.Moving && b.Field.Cover(c.X, c.Y) >= .2 ? .8 : 1);   // men bear more behind something
+            s.Will -= (before - c.Men) * WillMan;
         }
         else if (c.Calm > 3) c.Spirit = Math.Min(25 + c.Men * .75, c.Spirit + Step * (Led(b, c) ? 3.4 : 2) * (c.Moving ? .6 : 1));
         if (!c.Broken && !c.Lost && (c.Spirit <= 0 || c.Men < 12))

@@ -50,6 +50,8 @@ public sealed class GroundSide
     public bool Fallen { get; set; }
     /// <summary>What became of a captain struck down: "killed", "hit" or "taken".</summary>
     public string Fate { get; set; } = "";
+    /// <summary>How hard they are to frighten: 1 as a rule, less for people with a wall or a home behind them, more for the many against the few.</summary>
+    public double Heart { get; set; } = 1;
     public double Will { get; set; } = 100;
     /// <summary>The side holds the sky and has not yet used its one strike from it.</summary>
     public bool SkyStrike { get; set; }
@@ -71,6 +73,9 @@ public sealed class GroundCompany
     public int Side { get; set; }
     /// <summary>Men still fighting, of a hundred.</summary>
     public double Men { get; set; } = 100;
+    /// <summary>Men they came with, and what they have been through: 0 raw, 1 seasoned, 2 old soldiers (docs/CONQUEST.md).</summary>
+    public double Began { get; set; } = 100;
+    public int Grade { get; set; }
     /// <summary>How much more they will bear, of a hundred. At nothing they run.</summary>
     public double Spirit { get; set; } = 100;
     public double X { get; set; }

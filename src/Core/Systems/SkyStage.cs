@@ -1,0 +1,59 @@
+using Praetoria.Core.Data;
+using Praetoria.Core.Galaxy;
+using Praetoria.Core.State;
+
+namespace Praetoria.Core.Systems;
+
+/// <summary>A battle in the sky for a war by itself (docs/CONQUEST.md): a small world made for the one battle, with two houses, their admirals and their named ships in it, and the
+/// saga's own rules for the fight. Nothing in it is kept but what came of it.</summary>
+public sealed class SkyStage
+{
+    public World World { get; }
+    public FleetSystem Fleets { get; }
+    public JoinedBattle Battle { get; }
+    private readonly string[] _fleet;
+    public static string House(int side) => "side" + side;
+
+    private SkyStage(World w, FleetSystem fs, JoinedBattle b, string[] fleet) { World = w; Fleets = fs; Battle = b; _fleet = fleet; }
+
+    public static SkyStage Of(ContentDatabase content, ConquestWar c, WarDef d, WarFleet came, WarFleet there, string at, ulong seed, int player)
+    {
+        var w = new World { Turn = c.Season + 1 }; var g = new Galaxy.Galaxy { Id = d.Id, Name = d.Name };
+        foreach (var x in d.Worlds)
+        {
+            var s = new StarSystem { Id = x.Id, Name = x.Name, X = x.X, Y = x.Y, PlanetClass = x.Planet, Belt = x.Belt }; s.Bodies.Add(new Body { Name = x.Name, Class = x.Planet, Size = 3, IsPrimary = true }); if (x.Giant && x.Planet != "gas") s.Bodies.Add(new Body { Name = x.Name + " Major", Class = "gas", Size = 3 }); g.Systems[x.Id] = s;
+            int o = c.World(x.Id).Owner; if (o >= 0) w.Holdings[x.Id] = new Holding { Id = x.Id, Name = x.Name, OwnerId = House(o), SystemId = x.Id, Specialization = "forge_world", Population = 5 };
+        }
+        foreach (var (a, b) in d.Lanes) g.Lanes.Add(new Hyperlane { A = a, B = b }); w.Galaxy = g;
+        for (int s = 0; s < 2; s++) w.Houses[House(s)] = new House { Id = House(s), Name = d.Sides[s].House, AccentColor = d.Sides[s].Colour, Ancestry = d.Sides[s].Blood };
+        foreach (var f in new[] { came, there })
+        {
+            string h = House(f.Side); var house = w.Houses[h]; var edges = c.Sides[f.Side].Edges; house.Treasury.Manpower = edges.Contains("boarders") ? 40 : 0; house.Treasury.Isotopes = edges.Contains("torpedoes") ? 1 : 0;
+            if (d.Person(f.Admiral) is { } p && c.Person(p.Id) is { } now)
+            {
+                w.Characters[p.Id] = new Character { Id = p.Id, Name = p.Name, Sex = p.Sex, Age = p.Age, HouseId = h, CareerTrack = "naval", CareerRank = 5, Skills = new() { ["tactics"] = now.Tactics, ["gunnery"] = 3, ["leadership"] = 3 } }; house.Members.Add(p.Id); house.HeadId = p.Id; if (f.Side == player) w.ProtagonistId = p.Id;
+            }
+            var fl = new Fleet { Id = f.Id, Name = f.Name, OwnerId = h, SystemId = at, Readiness = f.Ready, Veterancy = f.Veterans, AdmiralId = w.Characters.ContainsKey(f.Admiral) ? f.Admiral : "", Loadout = edges.Contains("torpedoes") ? "torpedoes" : "guns", ArrivedTurn = f == came ? c.Season + 1 : 0, Ships = f.Ships.GroupBy(x => x.Class).ToDictionary(k => k.Key, k => k.Count()) };
+            fl.Recount(); w.Fleets[f.Id] = fl; w.HullRolls[f.Id] = new HullRoll { Owner = h, Names = f.Ships.GroupBy(x => x.Class).ToDictionary(k => k.Key, k => k.Select(x => x.Name).ToList()) };
+        }
+        // a line with nobody left to command it is still somebody's: the window looks for its house by the one who plays it
+        if (player >= 0 && w.ProtagonistId.Length == 0) { w.ProtagonistId = "nobody"; w.Characters["nobody"] = new Character { Id = "nobody", Name = "The senior captain", Sex = "male", Age = 45, HouseId = House(player) }; }
+        w.Wars.Add(new War { HouseA = House(0), HouseB = House(1), Since = 1 });
+        var fs = new FleetSystem(content.Fleets, content.Holdings, content.ShipClasses) { HandBattles = true }; var j = fs.Engage(w, at, House(came.Side), House(there.Side), seed); if (player >= 0) j.HandOf = House(player); w.Joined.Add(j);
+        return new(w, fs, j, new[] { came.Side == 0 ? came.Id : there.Id, came.Side == 1 ? came.Id : there.Id });
+    }
+
+    public bool Done => !World.Joined.Contains(Battle);
+    /// <summary>The admirals fight out what is left of it.</summary>
+    public void Leave() { if (!Done) Fleets.LeaveToAdmiral(World, Battle); }
+    /// <summary>What came of it, once it is done.</summary>
+    public SkyResult Result()
+    {
+        var rec = World.Battles[^1]; int won = rec.WinnerId == House(0) ? 0 : 1; var lost = new List<string>[2]; var fell = new string[2]; var killed = new bool[2];
+        for (int s = 0; s < 2; s++) { var x = Battle.Side(House(s)); lost[s] = x.Names.Take(x.Lost).ToList(); fell[s] = x.FallenId; killed[s] = x.Killed; }
+        return new(won, lost, fell, killed, Battle.Side(House(1 - won)).Prizes, Battle.Withdrew.Length > 0, Battle.Chance);
+    }
+}
+
+/// <summary>What came of a battle in the sky: who held the field, the ships each lost by name, who fell and whether it killed them, and the attacker's chance beforehand.</summary>
+public sealed record SkyResult(int Winner, List<string>[] Lost, string[] Fell, bool[] Killed, int PrizesOfBeaten, bool Withdrew, int Chance);

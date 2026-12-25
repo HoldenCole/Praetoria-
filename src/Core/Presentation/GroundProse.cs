@@ -28,7 +28,7 @@ public static class GroundProse
             "flank" => mine ? $"{Cap(who)} are taken in the flank{at}." : by.Length > 0 ? $"{Cap(by)} have {who} in the flank{at}." : "",
             "captain" => b.Sides[e.Side].Fate switch { "killed" => $"{captain} was killed{at}.", "taken" => $"{captain} was caught alone{at}, and taken.", _ => $"{captain} was hit{at}, and carried from the field." },
             "sky" => e.Men < 1 ? $"{(mine ? "Your" : "Their")} ships struck{(at.Length > 0 ? at : " the open ground")}, and nobody was there." : $"{(mine ? "Your" : "Their")} ships struck{(at.Length > 0 ? at : " the open ground")}. {e.Men} men fell.",
-            "gate" => b.Player == 0 ? "Your men are at the citadel's gate. Hold it ten seconds." : "They are at the citadel's gate. Get somebody to it.",
+            "gate" => b.Player == 0 ? "Your men are at the citadel's gate. Hold it fifteen seconds." : "They are at the citadel's gate. Get somebody to it.",
             "off" => b.Player == 0 ? "The gate is held against you again." : "The gate is safe again.",
             _ => ""
         };

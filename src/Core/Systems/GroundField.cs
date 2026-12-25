@@ -45,7 +45,7 @@ public sealed class GroundField
         double d = a.To(b); int n = (int)(d / 2.5); for (int i = 1; i < n; i++) { double t = (double)i / n; int k = At(a.X + (b.X - a.X) * t, a.Y + (b.Y - a.Y) * t); if (k >= 0 && _dark[k]) return false; }
         return true;
     }
-    private bool Clear(GroundPoint a, GroundPoint b)
+    public bool Clear(GroundPoint a, GroundPoint b)
     {
         double d = a.To(b); int n = Math.Max(1, (int)(d / 1.5)); for (int i = 1; i <= n; i++) { double t = (double)i / n; if (!Open(a.X + (b.X - a.X) * t, a.Y + (b.Y - a.Y) * t)) return false; }
         return true;

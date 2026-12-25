@@ -30,7 +30,7 @@ low walls let a man through and **shelter** him. A company finds its own way rou
 - **The sky**, for a side that holds it: one strike on any point of the ground, four seconds after it is asked for, on whoever is there.
 - **Will** begins at 100 and goes with every man (8.5 for a hundred), every company that breaks (3) or is lost (5), and the captain (10). On the ice the cold takes 3.5 a minute from both.
 
-The attacker wins by standing **ten seconds at the citadel's gate** with nobody near to stop it, or when the other side's will is gone. After eight minutes it is dark, and the defender has held.
+The attacker wins by standing **fifteen seconds at the citadel's gate** with nobody near to stop it, or when the other side's will is gone. After eight minutes it is dark, and the defender has held.
 
 ## The other captain
 `GroundCommand.cs`. They see what the player sees, give only the orders the player can give, and think every three to five seconds, sooner with more tactics. An attacker sets the guns where they can see most, and either gathers on the side where the fewest are and

@@ -55,7 +55,7 @@ else
         {
             <section class="gd-brief @(b.Field.Land < 0 ? "right" : "")" data-ground-brief="1">
                 <p class="gd-open">@_def.Opening</p><p>@GroundProse.World(b.Kind) The staff gives you @(me == 0 ? b.Chance : 100 - b.Chance) in 100.</p>
-                <p>@(me == 0 ? "You win at the citadel's gate, if you stand there ten seconds with nobody to stop you, or when they have no will left. You must do it before dark." : "Keep them from the citadel's gate until dark, or fight until they have no will left.")</p>
+                <p>@(me == 0 ? "You win at the citadel's gate, if you stand there fifteen seconds with nobody to stop you, or when they have no will left. You must do it before dark." : "Keep them from the citadel's gate until dark, or fight until they have no will left.")</p>
                 <ul class="gd-how-to"><li><b>Drag</b> from a company to draw the way it is to go. Or pick companies, then press the ground, or an enemy.</li><li><b>Drag</b> over open ground to pick several. The wheel comes nearer, and W, A, S and D look about.</li><li><b>Space</b> stops time, and orders can be given while it is stopped. @(b.Sides[me].SkyStrike ? "Your ships hold the sky, and can strike once." : b.Sides[1 - me].SkyStrike ? "Their ships hold the sky, and can strike once." : "")</li></ul>
                 <button class="plate-btn" data-ground-begin="1" @onclick="Start">Begin the battle</button>
             </section>
@@ -180,7 +180,7 @@ else
     private void Tellpage() { _focus = true; _ = Js.InvokeVoidAsync("praetoriaGround.pick", _picked.ToArray(), _captain); }
     private void AimSky() { _sky = !_sky; _focus = true; _ = Js.InvokeVoidAsync("praetoriaGround.sky", _sky); }
 
-    private string Does(GroundCompany c) => c.Lost || c.Off ? "Gone from the field" : c.Broken ? "Running" : c.Flanked > .4 ? "Taken in the flank" : c.Target != null && _b!.Of(c.Target) is { } t ? "Going for " + (t.Name.StartsWith("The ") ? "the " + t.Name[4..] : t.Name) : c.Moving ? c.Firing != null ? "Moving, firing badly" : "On the march" : c.Firing != null ? _b!.Field.Cover(c.X, c.Y) >= .2 ? "Firing from cover" : "Firing in the open" : c.Kind == "guns" && c.Calm > 3 ? "No target in sight" : _b!.Field.Cover(c.X, c.Y) >= .2 ? "Waiting in cover" : "Waiting";
+    private string Does(GroundCompany c) => c.Lost || c.Off ? "Gone from the field" : c.Broken ? "Running" : c.Flanked > .4 ? "Taken in the flank" : c.Target != null && _b!.Of(c.Target) is { } t ? "Going for " + (t.Name.StartsWith("The ") ? "the " + t.Name[4..] : t.Name) : c.Moving || c.Path.Count > 0 && _b!.Time < .2 ? c.Firing != null ? "Moving, firing badly" : "On the march" : c.Firing != null ? _b!.Field.Cover(c.X, c.Y) >= .2 ? "Firing from cover" : "Firing in the open" : c.Kind == "guns" && c.Calm > 3 ? "No target in sight" : _b!.Field.Cover(c.X, c.Y) >= .2 ? "Waiting in cover" : "Waiting";
     private static string Tip(GroundCompany c) => $"{c.Name}. " + c.Kind switch { "assault" => "Storm troops are quick and deadly close to, and cannot shoot far.", "guns" => "Guns shell whoever they can see from a long way off. They cannot fire on the move, and are helpless close to.", _ => "Line companies shoot far and straight when they stand still, and badly on the move." } + " The lower bar is their spirit: when it is gone they run, and may rally if they are let alone.";
     private RenderFragment Side(int s) => __builder =>
     {

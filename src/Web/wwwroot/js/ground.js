@@ -136,7 +136,7 @@
   const cover = (x, y) => { let c = 0; for (const s of G.soft) if (Math.hypot(s[0] - x, s[1] - y) < s[2] + 1.5) c = Math.max(c, s[3]); for (const b of G.solid) if (b[4] >= 4) { const dx = x - b[0], dy = y - b[1], u = Math.max(0, Math.abs(dx * b[7] + dy * b[8]) - b[2] / 2), v = Math.max(0, Math.abs(-dx * b[8] + dy * b[7]) - b[3] / 2); if (Math.hypot(u, v) < 7) c = Math.max(c, .25); } return c; };
   function tip() {
     const [wx, wy] = world(...G.mouse); if (G.sky) return 'Strike here: everybody within the ring, yours as well'; const o = G.over && G.co[G.over], L = [...G.picked].map(i => G.co[i]).filter(Boolean);
-    if (o && o.side !== G.me) { if (!L.length) return `${o.name}: ${Math.round(o.men)} of 100, ${mood(o)}`; const m = L[0], a = Math.abs(turn(Math.atan2(m.y - o.y, m.x - o.x) - o.face)); return `Go for ${o.name.replace(/^The /, 'the ')}, ${mood(o)}` + (a > 2.15 ? ': you are behind them' : a > 1.1 ? ': you are on their flank' : ': they are facing you'); }
+    const their = L.length && theirs(...G.mouse); if (their) return 'Their captain: close with them, away from their men, and they may be taken'; if (o && o.side !== G.me) { if (!L.length) return `${o.name}: ${Math.round(o.men)} of 100, ${mood(o)}`; const m = L[0], a = Math.abs(turn(Math.atan2(m.y - o.y, m.x - o.x) - o.face)); return `Go for ${o.name.replace(/^The /, 'the ')}, ${mood(o)}` + (m.kind === 'guns' && L.length === 1 && Math.hypot(m.x - o.x, m.y - o.y) > 95 ? ': the guns will have to move up' : a > 2.15 ? ': you are behind them' : a > 1.1 ? ': you are on their flank' : ': they are facing you'); }
     if (o) return G.picked.has(o.id) ? null : `${o.name}: ${Math.round(o.men)} of 100, ${mood(o)}`; if (!L.length && !G.draw) return null; if (inside(wx, wy, 3)) return 'They cannot stand there'; const c = cover(wx, wy); return c >= .4 ? 'Good cover' : c >= .2 ? 'Some cover' : 'In the open';
   }
   const mood = c => c.lost ? 'done for' : c.broken ? 'running' : c.spirit > 70 ? 'steady' : c.spirit > 40 ? 'shaken' : 'close to breaking';
@@ -160,8 +160,11 @@
   // --- orders -----------------------------------------------------------------------------------------------------------------------------
   const call = (m, ...a) => G && G.net.invokeMethodAsync(m, ...a).catch(() => 0);
   function find(sx, sy, own) {
-    let best = null, top = 1e9; for (const co of G.list) { if (co.off || co.men < 1 || own != null && (co.side === G.me) !== own) continue; const f = co.flag; if (f && sx >= f[0] && sx <= f[0] + f[2] && sy >= f[1] && sy <= f[1] + f[3]) { const d = Math.hypot(sx - f[0] - f[2] / 2, sy - f[1] - f[3] / 2) * .3; if (d < top) { top = d; best = co; } } const [px, py, s] = at(co.sx, co.sy, 1), d = Math.hypot((sx - px) / 1.25, (sy - py)) ; if (d < 8 * s && d < top) { top = d; best = co; } } return best;
+    let best = null, top = 1e9; for (const co of G.list) { if (co.off || co.lost || co.men < 1 || own != null && (co.side === G.me) !== own) continue; const f = co.flag; if (f && sx >= f[0] && sx <= f[0] + f[2] && sy >= f[1] && sy <= f[1] + f[3]) { const d = Math.hypot(sx - f[0] - f[2] / 2, sy - f[1] - f[3] / 2) * .3; if (d < top) { top = d; best = co; } } const [px, py, s] = at(co.sx, co.sy, 1), d = Math.hypot((sx - px) / 1.25, (sy - py)) ; if (d < 8 * s && d < top) { top = d; best = co; } } return best;
   }
+  /** What a click here means: with companies picked an enemy under the pointer is a mark, else it is one of one's own that is picked up. */
+  function under(p, more) { const any = find(...p, null); if (any && any.side !== G.me && G.picked.size && !more) return any; const own = find(...p, true); return own && !own.broken ? own : any; }
+  const theirs = (sx, sy) => { const k = G.caps[1 - G.me], f = k.flag; return !k.down && f && sx >= f[0] && sx <= f[0] + f[2] && sy >= f[1] && sy <= f[1] + f[3] ? k : null; };
   const onCap = (sx, sy) => { const k = G.caps[G.me], f = k.flag; return !k.down && f && sx >= f[0] && sx <= f[0] + f[2] && sy >= f[1] && sy <= f[1] + f[3]; };
   function pick(ids, cap) { G.picked = new Set(ids); G.captain = !!cap; call('Picked', [...G.picked], G.captain); }
   function order(way, foe) {
@@ -174,10 +177,10 @@
       if (G.done) return; G.root.parentElement.closest('.gd')?.focus({ preventScroll: true }); el.setPointerCapture(e.pointerId); const p = pos(e); G.mouse = p; if (e.button === 1) { G.pan = [p, G.cx, G.cy]; e.preventDefault(); return; }
       if (e.button === 2) { if (G.sky) { sky(false); return; } const foe = find(...p, false); order([world(...p)], foe); return; } if (e.button) return;
       if (G.sky) { const w = world(...p); sky(false); call('Strike', w[0], w[1]); return; }
-      const cap = onCap(...p), co = cap ? null : find(...p, true); down = { p, co, cap, foe: co || cap ? null : find(...p, false), more: e.shiftKey }; if (cap) { pick([], true); G.draw = { way: [[G.caps[G.me].x, G.caps[G.me].y]] }; } else if (co) { if (down.more) { const s = new Set(G.picked); s.has(co.id) ? s.delete(co.id) : s.add(co.id); pick(s); } else if (!G.picked.has(co.id)) pick([co.id]); G.draw = { way: [[co.x, co.y]] }; }
+      const cap = onCap(...p), hit = cap ? null : under(p, e.shiftKey), co = hit && hit.side === G.me && !hit.broken ? hit : null; down = { p, co, cap, foe: hit && hit.side !== G.me ? hit : null, more: e.shiftKey }; if (cap) { pick([], true); G.draw = { way: [[G.caps[G.me].x, G.caps[G.me].y]] }; } else if (co) { if (down.more) { const s = new Set(G.picked); s.has(co.id) ? s.delete(co.id) : s.add(co.id); pick(s); } else if (!G.picked.has(co.id)) pick([co.id]); G.draw = { way: [[co.x, co.y]] }; }
     });
     el.addEventListener('pointermove', e => {
-      const p = pos(e); G.mouse = p; if (G.pan) { G.cx = G.pan[1] - (p[0] - G.pan[0][0]) / G.k; G.cy = G.pan[2] - (p[1] - G.pan[0][1]) / G.k; bound(); return; } const o = find(...p, null); G.over = o ? o.id : null; el.style.cursor = G.sky ? 'crosshair' : o || onCap(...p) ? 'pointer' : 'default'; if (!down) return; const far = Math.hypot(p[0] - down.p[0], p[1] - down.p[1]);
+      const p = pos(e); G.mouse = p; if (G.pan) { G.cx = G.pan[1] - (p[0] - G.pan[0][0]) / G.k; G.cy = G.pan[2] - (p[1] - G.pan[0][1]) / G.k; bound(); return; } const o = under(p, e.shiftKey); G.over = o ? o.id : null; el.style.cursor = G.sky ? 'crosshair' : o || onCap(...p) ? 'pointer' : 'default'; if (!down) return; const far = Math.hypot(p[0] - down.p[0], p[1] - down.p[1]);
       if (G.draw && (down.moved || far > 9)) { down.moved = true; const w = world(...p), l = G.draw.way[G.draw.way.length - 1]; if (Math.hypot(w[0] - l[0], w[1] - l[1]) > 3) G.draw.way.push(w); } else if (!G.draw && far > 9) { down.moved = true; G.box = [Math.min(p[0], down.p[0]), Math.min(p[1], down.p[1]), Math.max(p[0], down.p[0]), Math.max(p[1], down.p[1])]; }
     });
     const up = e => {
@@ -185,7 +188,7 @@
       if (G.box) { const b = G.box; G.box = null; pick(G.list.filter(c => { if (c.side !== G.me || c.off || c.broken || c.lost || c.men < 1) return false; const [x, y] = at(c.x, c.y, 1); return x > b[0] && x < b[2] && y > b[1] && y < b[3]; }).map(c => c.id)); return; }
       if (d.moved && way && way.length > 1) { const foe = d.cap ? null : find(...p, false), end = way[way.length - 1]; let L = thin(way.slice(1)); if (foe && L.length < 3) order(L, foe); else order(L.length ? L : [end], null); return; }
       if (d.co || d.cap) { if (d.co && !d.more && G.picked.size > 1) pick([d.co.id]); return; }
-      if (d.foe && G.picked.size) { order([], d.foe); return; } if (G.picked.size || G.captain) order([world(...p)], null);
+      const cap = G.picked.size && theirs(...p); if (cap) { order([[cap.x, cap.y]], null); return; } if (d.foe && G.picked.size) { order([], d.foe); return; } if (G.picked.size || G.captain) order([world(...p)], null);
     };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('pointerleave', () => { if (!down) { G.mouse = null; G.over = null; } });
     el.addEventListener('wheel', e => { e.preventDefault(); const p = pos(e), wx = (p[0] - G.W / 2) / G.k + G.cx, wy = (p[1] - G.H / 2) / G.k + G.cy; G.k *= Math.exp(-Math.sign(e.deltaY) * .13); bound(); G.cx = wx - (p[0] - G.W / 2) / G.k; G.cy = wy - (p[1] - G.H / 2) / G.k; bound(); }, { passive: false });
