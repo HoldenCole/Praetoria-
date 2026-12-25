@@ -28,7 +28,7 @@ else if (_parts)
 }
 else if (G.Turn == null)
 {
-    <CreationScreen HasAutosave="@_hasAutosave" SaveLabel="@_saveLabel" KeptSaves="@_keptSaves" OnContinue="ContinueAutosave" OnLoadJson="LoadFromJson" OnSaves="() => _saves = true" OnGround="() => _ground = true" OnCredits="() => _credits = true" OnSettings="() => _settings = true" OnHandbook="() => _primer = true" Guided="@_set.Guided" OnGuided="SetGuided" StewardKeeps="@_set.StewardKeeps" OnStewardKeeps="SetStewardKeeps" HideStakes="@_set.HideStakes" OnHideStakes="SetHideStakes" OnTutorial="StartTutorial" />
+    <div style="display:contents" inert="@_ground"><CreationScreen HasAutosave="@_hasAutosave" SaveLabel="@_saveLabel" KeptSaves="@_keptSaves" OnContinue="ContinueAutosave" OnLoadJson="LoadFromJson" OnSaves="() => _saves = true" OnGround="() => _ground = true" OnCredits="() => _credits = true" OnSettings="() => _settings = true" OnHandbook="() => _primer = true" Guided="@_set.Guided" OnGuided="SetGuided" StewardKeeps="@_set.StewardKeeps" OnStewardKeeps="SetStewardKeeps" HideStakes="@_set.HideStakes" OnHideStakes="SetHideStakes" OnTutorial="StartTutorial" /></div>
     @if (_saves) { <SavesBox InGame="false" OnClose="() => _saves = false" OnLoad="LoadSave" OnChanged="ReadSaves" /> }
     @if (_settings) { <SettingsBox OnClose="() => _settings = false" OnChanged="ReadSettings" /> }
     @if (_primer) { <Primer OnClose="() => _primer = false" Start="glossary" /> }

@@ -24,7 +24,7 @@ public sealed class GroundBattle
     public int Chance { get; set; } = 50;
     /// <summary>−1 while it is fought; then the side that won.</summary>
     public int Winner { get; set; } = -1;
-    /// <summary>How it ended: "will" (a side gave way), "dark" (the last round was fought), "none" (a side has no company left).</summary>
+    /// <summary>How it ended: "will" (a side gave way), "dark" (the last round was fought), "none" (a side has no company left), "citadel" (the attacker holds both posts before it).</summary>
     public string Ended { get; set; } = "";
     [JsonIgnore] public bool Over => Winner >= 0;
     [JsonIgnore] public int Round => Rounds.Count + 1;
@@ -42,6 +42,8 @@ public sealed class GroundSide
     /// <summary>The post the captain stands at; whether they have been struck down.</summary>
     public int CaptainAt { get; set; }
     public bool Fallen { get; set; }
+    /// <summary>What became of a captain struck down: "killed", "hit" or "taken".</summary>
+    public string Fate { get; set; } = "";
     public int Will { get; set; } = 100;
     /// <summary>The side holds the sky and has not yet used its one strike from it.</summary>
     public bool SkyStrike { get; set; }
@@ -76,7 +78,8 @@ public sealed record GroundPlan(List<GroundOrder> Orders, int Captain = -1, int 
 }
 
 /// <summary>One thing that happened in a round, in the order it is shown: "sky", "strike", "meet" (on a road), "walk", "fight", "back" (fell back),
-/// "lost" (a company is gone), "take" (a post changed hands), "captain" (one was struck down).</summary>
+/// "lost" (a company is gone), "take" (a post changed hands), "captain" (one was struck down), "taken" and "away" (one who stood alone was caught, or got away), "idle" (guns that
+/// could not fire: Yes if their own post was attacked, else nobody was there).</summary>
 public sealed class GroundAct
 {
     public string What { get; set; } = "";

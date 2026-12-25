@@ -6,20 +6,20 @@ the sky then start to work on ground battles". This is stage 2 of docs/CONQUEST.
 
 ## The field
 Five posts, joined by roads: the **landing field** (0); two **near** posts (1 left, 2 right); two **far** posts (3, 4) before the citadel.
-The roads: 0–1, 0–2, 1–2, 1–3, 2–4, 3–4. The attacker begins on the landing field. The defender has a company at each near post and the rest at the
+The roads: 0–1, 0–2, 1–2, 1–3, 2–4, 3–4 in a city; a forge world has no road 2–4, a farm none 3–4, and the ice none 1–2 (`RoadsOf`, and `ROADS` in fields.py: keep the two alike). The attacker begins on the landing field. The defender has a company at each near post and the rest at the
 far ones, dug in. A post has room for three companies of a side to be sent to (the landing field is where all of the attacker's begin).
 
 ## A round
-Each side orders **three** companies (four for a captain with six or more in tactics, two once the captain has been struck down), unseen by the other, and may move its captain
+Each side orders **three** companies (four for a captain with six or more in tactics, two once the captain has been struck down or taken), unseen by the other, and may move its captain
 to any post it holds. A company with no order holds. Then, in this order (`GroundSystem.Play`):
 
 1. **The sky.** The side that holds it may once strike a post: about 16 men of every company there, and their works are gone.
 2. **On the road.** Companies who set out along one road from its two ends meet on it. The weaker body goes home, and the other walks on.
 3. **They walk.**
-4. **The guns** fire on whoever now stands at the post they are laid on (24 men, more for a crowd), unless an enemy has come to their own. They go on striking it until told otherwise.
-5. **The fights**, at each post with both sides in it. Each side's worth is its men × its kind × what helps it × a die from 0.8 to 1.2. Each loses 0.34 of
-   the other's worth in men. The side with the less leaves: back the way it came, or to a post of its own beside this one. With no such road it lays down its arms.
-6. **Who holds what.** A post belongs to the last side that stood in it alone.
+4. **The guns** fire on whoever now stands at the post they are laid on (24 men, more for a crowd), unless an enemy has come to their own. They go on striking it until told otherwise, or until nobody is there; guns that could not fire say why.
+5. **The fights**, at each post with both sides in it. Each side's worth is its men × its kind × what helps it × a die from 0.7 to 1.3. Each loses 0.34 of
+   the other's worth in men. The side with the less leaves: back the way it came, or to a post of its own beside this one. With no such road it lays down its arms. The landing field always has room for those who fall back on it.
+6. **Who holds what.** A post belongs to the last side that stood in it alone. A captain left alone at a post that falls is taken one time in two, and otherwise gets away.
 7. **Will.**
 
 | Company | coming on | standing | |
@@ -29,23 +29,24 @@ to any post it holds. A company with no order holds. Then, in this order (`Groun
 | guns | 0.35 | 0.45 | strike the post beside theirs |
 
 What helps: **dug in** (stood still the round before) ×1.2; coming **by two roads** at once ×1.2; the **captain** there ×1.15, who may be struck down (0.3
-if the fight is lost, 0.06 if it is won); 3 in 100 for each point of tactics over the other captain.
+if the fight is lost, 0.06 if it is won); 4.5 in 100 for each point of tactics over the other captain.
 
 **Will** begins at 100. A side loses 9 for a hundred men, 5 for a company gone, 8 for its captain, and each round **6 for every post the other holds beyond two**. At nothing it
-gives way. After the seventh round it is dark, and the side with the more will has the field (the defender, if they are even).
+gives way. **An attacker who holds both far posts has the citadel**, whatever the will. After the seventh round it is dark, and the side with the more will has the field (the defender, if they are even).
 
 **The world:** on a forge world works stand better (×1.12) and guns do less (×0.8); on a farm there is little cover (×0.9) and guns do more (×1.25); on ice both sides lose 4 will a
 round; in a city works stand a little better (×1.05).
 
 ## The other captain
-`TheirPlan` thinks of 5 plans and two more for each point of tactics, plays each out against four that the player might give, and takes the one that stands best.
+`TheirPlan` thinks of 5 plans and two more for each point of tactics, plays each out against seven that the player might give, and takes the one that stands best.
 It sees no more than the player does, and the player's orders are not shown to it. The same battle asked twice gives the same plan. The **signs** over their posts ("On the move, about 8 in 10") come
 from that plan and are true 75 times in 100.
 
 ## What is shown
 `GroundWindow.razor`, `css/win/ground.css`. Press a company, then a post; a move is an arrow in the side's colour and a strike a dashed arc. Over a post that is attacked stands the **chance** of taking it if
-they stay as they are (`OddsAt`, by the same sum as the fight). The round is then shown thing by thing, with a line for each (`GroundProse`), and can be skipped. The end says
-which round turned it. The pictures are ours: `tools/art/sets/fields.py` (four worlds with the posts in the same places, which it prints for the window) and
+they stay as they are (`OddsAt`, by the same sum as the fight), with how likely they are to move. The round is then shown thing by thing, with a line for each (`GroundProse`), and can be skipped: first the thing itself (the shells, the
+firing between the rows, those who meet standing on the road), then what came of it. A captain may say one line after a round (`voice` in the content; none is said twice). The end says
+which round turned it, who did best, and what became of both captains. Leaving in the middle asks first. The pictures are ours: `tools/art/sets/fields.py` (four worlds with the posts in the same places, which it prints for the window) and
 `companies.py` (three kinds, three strengths, two ways of facing, with a mask for the colour).
 
 ## The battles
@@ -53,11 +54,20 @@ In `content/ground/ground.json`, from our own past (docs/LORE.md) with new place
 `chance` is the attacker's as measured between two good captains, and `GroundTests` fails if it is more than ten off.
 
 ## What was measured (`GroundTests`, between captains who plan)
-- The four battles: the attacker wins 57, 48, 49 and 55 in 100, in five to six rounds.
-- Six against six, alike in skill: 58 with nobody holding the sky, 76 with it. The sky is worth about a company.
-- Tactics 8 on 2: 85. Tactics 2 on 8: 13.
-- Fixed habits lose: everyone at the left, 16; through the middle, 1; a defender who only holds is beaten every time, and one who rushes the field 95 times in 100.
+- The four battles: the attacker wins 51, 52, 43 and 53 in 100, in six to seven rounds. How they end differs with the world: the road to the Senate by the citadel one time in four, the yard by the dark
+  one time in two, the dock nearly always by will.
+- Six against seven, alike in skill: 38 with nobody holding the sky, 50 with it. The sky is worth about a company.
+- Tactics 8 on 2: 55. Tactics 2 on 8: 4 (both without the sky, against 38 between equals).
+- Fixed habits lose: everyone at the left, 25; through the middle, 1; a defender who only holds is beaten every time, and one who rushes the field 85 times in 100.
 - The rules' first numbers gave the attacker 96 with the sky and 58 without; its strike was more than halved.
+
+## What four players said of the first version (2026-12-25)
+Agents playing as a newcomer, a grand-strategy player, a war gamer and a Battlefront player fought 13 battles through the browser with a mouse, and won 6. Fun out of ten, first battle to last: 6 to 5, 6 to 7, 7 to 8,
+7 to 7.5. All would play one more; none wanted a war of twenty.
+- **Keep:** press a company, then a post; the arrow and the chance changing at once; both sides moving together; the names; the line that names the round which decided it.
+- **Changed since:** the dead lay over the living and took the mouse (all four met it); the result was written before the fight was seen; the end was a line of text; every world had the same roads; the citadel did
+  nothing; the captains had no words and no fate; the reasons for will were not given; chances were too steep; the cross left the battle without asking; Escape did nothing.
+- **Not yet:** the banners on the citadel are red whoever holds it; the ground has no sounds of its own; companies do not carry their names to another battle (that is the war's).
 
 ## Next
 Played by the owner first: *stop here if it is not fun* (docs/CONQUEST.md). Then the war round it: what a fleet carries down, what a won sky is worth, a company that wins twice keeping its

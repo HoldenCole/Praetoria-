@@ -271,7 +271,7 @@
           // a button pressed with the mouse lets go of the focus, so a later Enter belongs to the game and does not press that button
           // again (a click on End Year, then Enter to close the brief, ended a second year)
           // (a button that is opening a menu keeps it: to lose it is how a menu knows the player has gone elsewhere, and it would shut)
-          window.addEventListener('click', e => { if (e.detail > 0) { const b = e.target && e.target.closest && e.target.closest('button'); if (b && b === document.activeElement && !(b.hasAttribute('aria-haspopup') && b.getAttribute('aria-expanded') === 'false')) b.blur(); } }, true);
+          window.addEventListener('click', e => { if (e.detail > 0) { const b = e.target && e.target.closest && e.target.closest('button'); if (b && b === document.activeElement && !(b.hasAttribute('aria-haspopup') && b.getAttribute('aria-expanded') === 'false')) { b.blur(); const w = b.closest('[data-keeps-keys]'); if (w) w.focus({ preventScroll: true }); } } }, true);
           // the focus passing from a menu's button to one of its options, or between two, is not the player leaving the menu
           window.addEventListener('focusout', e => { const m = e.target && e.target.closest && e.target.closest('.ui-select, .or-room, .ws-start'); if (m && e.relatedTarget && m.contains(e.relatedTarget)) e.stopPropagation(); }, true);
           window.addEventListener('keydown', e => {
