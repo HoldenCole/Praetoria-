@@ -37,6 +37,8 @@ else
     <div class="gd-field" data-round="@b.Round" data-playing="@_playing">
         <i class="gd-far" style="background-image:url('img/ground/field-@(b.Kind).webp')" aria-hidden="true"></i>
         <div class="gd-pic" style="background-image:url('img/ground/field-@(b.Kind).webp')" @onclick="Clear">
+            @{ string cloth = Of2(_holder[Map.Gates.Left] == 0 && _holder[Map.Gates.Right] == 0 ? 0 : 1); }
+            <svg class="gd-lines gd-cloth" viewBox="0 0 1920 1000" preserveAspectRatio="none" aria-hidden="true"><rect x="911" y="215" width="20" height="48" fill="@cloth" /><rect x="990" y="215" width="20" height="48" fill="@cloth" /></svg>
             @{ var fr = GroundFront.Draw(Map, _sway); }
             <svg class="gd-lines gd-lands" viewBox="0 0 1920 1000" preserveAspectRatio="none" aria-hidden="true">
                 <clipPath id="gd-land-0"><path d="@fr.Attacker" /></clipPath><clipPath id="gd-land-1"><path d="@fr.Defender" /></clipPath>

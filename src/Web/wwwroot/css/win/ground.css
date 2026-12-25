@@ -75,3 +75,5 @@
 .gd-post:focus-visible { outline: none; } .gd-road { fill: none; } .gd-co { width: calc(8.7% * var(--s)); } .gd-name { bottom: -27%; } .gd-post[data-post="0"] .gd-name { bottom: -17%; } .gd-open { font-size: .98rem; }
 .gd-odds, .gd-sign { top: -11%; } .gd-over[style*="top:84"] > * { top: -19%; }
 @media (max-height: 800px) { .gd-odds, .gd-sign { font-size: .76rem; padding: 2px 6px; top: -15%; } }
+/* the citadel flies the colour of whoever holds it: the paintings have its two banners in the same place on every world */
+.gd-cloth { z-index: 1; mix-blend-mode: color; } .gd-cloth rect { transition: fill 1s; }

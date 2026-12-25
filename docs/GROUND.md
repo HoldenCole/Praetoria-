@@ -68,7 +68,7 @@ Agents playing as a newcomer, a grand-strategy player, a war gamer and a Battlef
 - **Keep:** press a company, then a post; the arrow and the chance changing at once; both sides moving together; the names; the line that names the round which decided it.
 - **Changed since:** the dead lay over the living and took the mouse (all four met it); the result was written before the fight was seen; the end was a line of text; every world had the same roads; the citadel did
   nothing; the captains had no words and no fate; the reasons for will were not given; chances were too steep; the cross left the battle without asking; Escape did nothing.
-- **Not yet:** the banners on the citadel are red whoever holds it; the ground has no sounds of its own; companies do not carry their names to another battle (that is the war's).
+- **Not yet:** the ground has no sounds of its own; companies do not carry their names to another battle (that is the war's).
 
 ## What two of them said of the second version (the same day)
 New agents, a newcomer and a grand-strategy player, fought seven battles and won two. Fun, first battle to last: 8 to 8 (it was 6 to 5) and 6 to 8 (it was 6 to 7). Both would start another at once; both would play a whole war **if captains
@@ -80,8 +80,9 @@ and companies carried over from battle to battle**, and not otherwise. What they
 ## The ground itself (the fourth version)
 The owner, 2026-12-25: "Not sure I like how the five grid looks. Should be more fluid than that." Five ovals in the same places on every world read as a board. So:
 - each world has its own number and placing of posts, on open ground of no fixed shape, with roads that bend;
-- the rings are gone. A **front line** (`GroundFront.cs`) runs between the two sides, with each side's light on its own ground; it is worked out from who holds what, and moves over about half a second when a post changes hands;
+- the rings are gone. A **front line** (`GroundFront.cs`) runs between the two sides, with each side's light on its own ground; it is worked out from who holds what, and moves over about a second when a post changes hands;
 - arrows and the roads lit for a company follow the bends, and those who meet fight where the road is halfway;
+- the citadel's banners are dyed in the colour of whoever holds it (the paintings hang them in one place on every world);
 - companies stand in a line that leans to face the enemy, not in a square row.
 The staff's own captains fighting each other (240 battles each) win for the attacker: Anvil's Rest 58, Cold Dock 61, the Senate road 51, Low Terrace 53 in 100. Anvil's Rest gained a sixth company for the attacker, who won 25 in 100 there without it, and four in five of its battles still go on until dark.
 
