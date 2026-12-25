@@ -131,7 +131,7 @@ else
     private GroundCompany Of(string id) => _b!.Companies.First(c => c.Id == id);
     private static (int, int) Px(int q) => ((int)(At[q].X * 19.2), (int)(At[q].Y * 10));
     private static string Pic(GroundCompany c, int men) => $"{c.Kind}-{(men >= 67 ? 3 : men >= 34 ? 2 : 1)}-{(c.Side == 0 ? "up" : "down")}";
-    private static string Mask(GroundCompany c, int men) { string u = $"url('img/ground/{Pic(c, men)}-m.webp') center / 100% 100% no-repeat"; return $"-webkit-mask:{u};mask:{u}"; }
+    private static string Mask(GroundCompany c, int men) { string u = $"url('img/ground/{Pic(c, men)}-m.webp') 50% / 100% 100% no-repeat"; return $"-webkit-mask:{u};mask:{u}"; }
     private int Left(int s) => _b!.Companies.Where(c => c.Side == s).Sum(c => c.Men); private int Whole(int s) => 100 * _b!.Companies.Count(c => c.Side == s);
 
     private void Begin(GroundBattleDef d, int side) { _def = d; _b = d.Start(side, (ulong)Random.Shared.NextInt64()); _log = new(); _playing = false; Settle(); }
