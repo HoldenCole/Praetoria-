@@ -587,7 +587,8 @@ def validate_ground():
     for b in json.loads(re.sub(r"^\s*//.*$","",open(p,encoding="utf-8").read(),flags=re.M))["battles"]:
         w=f"[ground {b.get('id')}]"
         if b.get('world') not in ('forge','farm','ice','city'): err(f"{w}: no such kind of world: {b.get('world')}")
-        if len(set(b.get('posts',[])))!=5: err(f"{w}: a battle has five posts, each with its own name")
+        n={'forge':6,'farm':7,'ice':5,'city':7}.get(b.get('world'))
+        if len(b.get('posts',[]))!=n or len(set(b['posts']))!=n: err(f"{w}: its world has {n} posts, each with its own name")
         for s in ('attacker','defender'):
             for k,n in b[s]['companies']:
                 if k not in ('line','assault','guns'): err(f"{w}: {n} is of no kind of company: {k}")

@@ -52,10 +52,10 @@ public static class GroundProse
     /// <summary>What a world does to a battle on it, in a line.</summary>
     public static string World(string kind) => kind switch
     {
-        "forge" => "The road from the bridge to the far gate is down. Works stand better here, and guns do less to them.",
-        "farm" => "No road joins the two posts before the citadel. There is little cover, and guns do a quarter more.",
+        "forge" => "There are two ways in: by the mill, or over the cooling floor and round by the bridge. Works stand better here, and guns do less to them.",
+        "farm" => "Three lanes climb from the field, and only the seed tower joins them. There is little cover, and guns do a quarter more.",
         "ice" => "No road joins the two near posts. The cold takes 4 will from both sides each round.",
-        _ => "Every post has a road to the next, so nothing here is safe for long."
+        _ => "There are three ways off the field and a street from nearly every post to the next, so nothing here is safe for long."
     };
 
     /// <summary>What one of the captains says at a round's end, and which: the first time their will runs low, or of a post taken or lost. The two take turns,

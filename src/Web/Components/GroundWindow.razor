@@ -37,9 +37,15 @@ else
     <div class="gd-field" data-round="@b.Round" data-playing="@_playing">
         <i class="gd-far" style="background-image:url('img/ground/field-@(b.Kind).webp')" aria-hidden="true"></i>
         <div class="gd-pic" style="background-image:url('img/ground/field-@(b.Kind).webp')" @onclick="Clear">
+            @{ var fr = GroundFront.Draw(Map, _sway); }
+            <svg class="gd-lines gd-lands" viewBox="0 0 1920 1000" preserveAspectRatio="none" aria-hidden="true">
+                <clipPath id="gd-land-0"><path d="@fr.Attacker" /></clipPath><clipPath id="gd-land-1"><path d="@fr.Defender" /></clipPath>
+                @foreach (int s in new[] { 0, 1 }) { <g clip-path="url(#gd-land-@s)" class="gd-land" stroke="@Of2(s)">@foreach (int w in new[] { 250, 214, 180, 148, 118, 90, 64, 40, 18 }) { <path d="@fr.Line" stroke-width="@w" /> }</g> }
+                <path class="gd-front" d="@fr.Line" />
+            </svg>
             <svg class="gd-lines" viewBox="0 0 1920 1000" preserveAspectRatio="none" aria-hidden="true">
                 <defs>@foreach (var (k, c) in new[] { ("go", Us), ("hit", "#ffcf7a") }) { <marker id="gd-@k" viewBox="0 0 10 10" refX="7" refY="5" markerUnits="userSpaceOnUse" markerWidth="58" markerHeight="58" orient="auto"><path d="M0 0 10 5 0 10z" fill="@c" /></marker> }</defs>
-                @if (_picked.Length > 0) { @foreach (int q in GS.RoadsOf(b.Kind)[Of(_picked).At]) { var (x1, y1) = Px(Of(_picked).At); var (x2, y2) = Px(q); <line class="gd-road" x1="@x1" y1="@y1" x2="@x2" y2="@y2" /> } }
+                @if (_picked.Length > 0) { @foreach (int q in GS.RoadsOf(b.Kind)[Of(_picked).At]) { <path class="gd-road" d="@Way(Of(_picked).At, q, .12, .88)" /> } }
                 @if (can)
                 {
                     @foreach (var g in _orders.GroupBy(o => (Of(o.Company).At, o.Post, o.Act)))
@@ -52,21 +58,21 @@ else
                 @if (_fire is { } fi) { @for (int i = 0; i < 26; i++) { int j = i; var (fx1, fy1, fx2, fy2) = Tracer(fi, j); <line class="gd-tracer" @key="@($"t{_step}-{j}")" x1="@fx1" y1="@fy1" x2="@fx2" y2="@fy2" pathLength="100" style="stroke:@(j % 2 == 0 ? Of2(0) : Of2(1));animation-delay:-@(j * 71 % 340)ms" /> } }
                 @if (_shot is { } sh) { <path class="gd-shell" @key="_step" d="@Arrow(sh.From, sh.To, true)" pathLength="100" /> }
             </svg>
-            @for (int i = 0; i < GS.Posts; i++)
+            @for (int i = 0; i < GS.Posts(b); i++)
             {
                 int q = i; var (x, y) = At[q]; bool aim = Reaches(q); int h = _holder[q]; var sign = can ? _signs.FirstOrDefault(s => s.Post == q) : null; int? odds = can ? GS.OddsAt(b, me, plan, q) : null;
-                <button class="gd-post @(aim ? "aim" : "") @(h == me ? "ours" : h < 0 ? "free" : "theirs") @(plan.Sky == q ? "sky" : "") @(_turned == q ? "turned" : "")" style="left:@F(x)%;top:@F(y)%;--s:@F(Scale[q])" data-post="@q" data-holder="@h" disabled="@(!can)" title="@PostTip(q)" @onclick="() => Post(q)" @onclick:stopPropagation="true">
+                <button class="gd-post @(aim ? "aim" : "") @(h == me ? "ours" : h < 0 ? "free" : "theirs") @(plan.Sky == q ? "sky" : "") @(_turned == q ? "turned" : "")" style="left:@F(x)%;top:@F(y)%;--s:@F(Size(q))" data-post="@q" data-holder="@h" disabled="@(!can)" title="@PostTip(q)" @onclick="() => Post(q)" @onclick:stopPropagation="true">
                     <i class="gd-ring"></i>
                     <span class="gd-name"><Icon Name="flying-flag" Size="14" /> @_def.Posts[q]</span>
                 </button>
             }
-            @if (can) { @for (int i = 0; i < GS.Posts; i++)
+            @if (can) { @for (int i = 0; i < GS.Posts(b); i++)
             {
                 // over the arrows and the companies, for this is the number the player decides by
                 int q = i; var (x, y) = At[q]; var sign = _signs.FirstOrDefault(s => s.Post == q); int? odds = plan.Orders.Any(z => z.Act == GS.Go && z.Post == q) ? GS.OddsAt(b, me, plan, q) : null;
                 int? hold = odds == null ? GS.HoldAt(b, me, plan, q) : null; if (hold >= 90) hold = null;   // said only where there is something to fear
                 if (odds == null && hold == null && sign is not { Stirring: true }) continue;
-                <span class="gd-post gd-over" style="left:@F(x)%;top:@F(y)%;--s:@F(Scale[q])">
+                <span class="gd-post gd-over" style="left:@F(x)%;top:@F(y)%;--s:@F(Size(q))">
                     @if (odds is { } o) { <span class="gd-odds @(o >= 60 ? "good" : o < 40 ? "bad" : "")" data-odds="@o">@o in 100 <small>@(sign == null ? "if they stay" : $"if they stay; {sign.InTen} in 10 that they leave")</small></span> }
                     else if (hold is { } ho) { <span class="gd-sign gd-hold @(ho < 40 ? "bad" : "")" data-hold="@ho">Holds <b>@ho in 100</b> if they come in strength</span> }
                     else { <span class="gd-sign" data-sign="@q">Looks ready to leave, @sign!.InTen in 10</span> }
@@ -75,7 +81,7 @@ else
             @foreach (var c in b.Companies.Where(c => _playing || _men[c.Id] > 0))
             {
                 var (x, y, z) = Place(c); int men = _men[c.Id]; bool ours = c.Side == me; var o = _orders.FirstOrDefault(p => p.Company == c.Id);
-                <button @key="c.Id" class="gd-co @c.Kind @(ours ? "ours" : "theirs") @(men <= 0 ? "gone" : "") @(_picked == c.Id ? "picked" : "") @(o != null ? "told" : "") @(_hurt.Contains(c.Id) ? "hurt" : "") @(Rear(c) ? "rear" : "")" style="left:@F(x)%;top:@F(y)%;z-index:@z;--s:@F(Scale[_at[c.Id]]);--c:@(ours ? Us : Them)" data-company="@c.Id" data-men="@men" data-at="@_at[c.Id]" disabled="@(men <= 0 || !can)" title="@CompanyTip(c)" @onclick="() => Pick(c)" @onclick:stopPropagation="true">
+                <button @key="c.Id" class="gd-co @c.Kind @(ours ? "ours" : "theirs") @(men <= 0 ? "gone" : "") @(_picked == c.Id ? "picked" : "") @(o != null ? "told" : "") @(_hurt.Contains(c.Id) ? "hurt" : "") @(Rear(c) ? "rear" : "")" style="left:@F(x)%;top:@F(y)%;z-index:@z;--s:@F(Size(_at[c.Id]));--c:@(ours ? Us : Them)" data-company="@c.Id" data-men="@men" data-at="@_at[c.Id]" disabled="@(men <= 0 || !can)" title="@CompanyTip(c)" @onclick="() => Pick(c)" @onclick:stopPropagation="true">
                     <span class="gd-fig"><img src="img/ground/@(Pic(c, men)).webp" alt="" draggable="false" /><i style="@Mask(c, men)"></i></span><span class="gd-hit"></span>
                     <span class="gd-men"><i style="width:@(men)%"></i></span>
                 </button>
@@ -83,7 +89,7 @@ else
             @for (int s = 0; s < 2; s++)
             {
                 int k = s; var side = b.Sides[k]; if (_down[k]) { continue; } var (x, y) = At[_cap[k]]; bool mine = k == me;
-                <button class="gd-cap @(mine ? "ours" : "theirs") @(_captain ? "picked" : "")" style="left:@F(x + CapSide(k) * Scale[_cap[k]])%;top:@F(y - 3.2)%;--c:@(mine ? Us : Them)" data-captain="@k" disabled="@(!mine || !can)" title="@($"{side.Captain}, tactics {side.Tactics}. The companies in the fight where the captain stands strike a seventh harder, and the captain may be hit there.{(mine ? " Press, then press a post you hold: it costs no order." : "")}")" @onclick="PickCaptain" @onclick:stopPropagation="true">
+                <button class="gd-cap @(mine ? "ours" : "theirs") @(_captain ? "picked" : "")" style="left:@F(x + CapSide(k) * Size(_cap[k]))%;top:@F(y - 3.2)%;--c:@(mine ? Us : Them)" data-captain="@k" disabled="@(!mine || !can)" title="@($"{side.Captain}, tactics {side.Tactics}. The companies in the fight where the captain stands strike a seventh harder, and the captain may be hit there.{(mine ? " Press, then press a post you hold: it costs no order." : "")}")" @onclick="PickCaptain" @onclick:stopPropagation="true">
                     <Portrait Id="@($"ground:{_def.Id}:{k}")" Name="@side.Captain" Sex="@side.Sex" Age="@side.Age" Ancestry="@_def.Side(k).Blood" Accent="@side.Colour" Size="42" Unborn="true" Opens="false" Titled="false" Career="military" Rank="3" />
                 </button>
             }
@@ -134,8 +140,9 @@ else
 @code {
     [Parameter] public EventCallback OnClose { get; set; }
     /// <summary>Where the five posts fall in the picture, in hundredths of it, as tools/art/sets/fields.py prints them.</summary>
-    private static readonly (double X, double Y)[] At = { (50, 84.6), (24.3, 58), (75.7, 58), (34.5, 35.2), (65.5, 35.2) };
-    private static readonly double[] Scale = { 1, .92, .92, .8, .8 };
+    private GroundMap Map => GroundMaps.Of(_b!.Kind); private (double X, double Y)[] At => Map.At;
+    /// <summary>Nearer is larger; and a ground with many posts has everything a little smaller.</summary>
+    private double Size(int q) => (.66 + .004 * Map.At[q].Y) * (Map.Posts > 5 ? .92 : 1);
     private GroundBattleDef? _def; private GroundBattle? _b;
     private List<GroundOrder> _orders = new(); private int _captainTo = -1, _strikeAt = -1; private string _picked = ""; private bool _sky, _captain;
     private List<GS.GroundSign> _signs = new(); private List<string> _log = new();
@@ -146,11 +153,13 @@ else
     private ElementReference _root; private bool _leaving; private int? _lastWords; private string _willed = ""; private (int Side, string Says)? _voice; private HashSet<string> _said = new();
     private int _turned = -1; private (int A, int B)? _fire; private (int A, int B, HashSet<string> Who)? _road;   // the post that has just changed hands; where they are firing; and a fight on a road
     private string Of2(int s) => s == _b!.Player ? Us : Them;
+    private double[] _sway = Array.Empty<double>();   // whose each post is, from 1 (the attacker's) to −1, on its way from the one to the other
+    private bool Drift() { bool moved = false; for (int q = 0; q < _sway.Length; q++) { double to = _holder[q] == 0 ? 1 : _holder[q] == 1 ? -1 : 0, d = to - _sway[q]; if (Math.Abs(d) < .02) { _sway[q] = to; continue; } _sway[q] += Math.Sign(d) * Math.Min(Math.Abs(d), .12); moved = true; } return moved; }
     private string Us => _b?.Sides[_b.Player].Colour ?? "#d9962a"; private string Them => _b?.Sides[1 - _b.Player].Colour ?? "#8f4bb0";
     private static string F(double v) => v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
     private GroundPlan Plan => new(_orders, _captainTo, _strikeAt);
     private GroundCompany Of(string id) => _b!.Companies.First(c => c.Id == id);
-    private static (int, int) Px(int q) => ((int)(At[q].X * 19.2), (int)(At[q].Y * 10));
+    private (int, int) Px(int q) => ((int)(At[q].X * 19.2), (int)(At[q].Y * 10));
     private static string Pic(GroundCompany c, int men) => $"{c.Kind}-{(men >= 67 ? 3 : men >= 34 ? 2 : 1)}-{(c.Side == 0 ? "up" : "down")}";
     private static string Mask(GroundCompany c, int men) { string u = $"url('img/ground/{Pic(c, men)}-m.webp') 50% / 100% 100% no-repeat"; return $"-webkit-mask:{u};mask:{u}"; }
     private int Left(int s) => _b!.Companies.Where(c => c.Side == s).Sum(c => c.Men); private int Whole(int s) => 100 * _b!.Companies.Count(c => c.Side == s);
@@ -162,7 +171,7 @@ else
     private void Leave() { _leaving = false; _skip = true; _b = null; _def = null; _gone = false; }
     private void Settle()
     {
-        var b = _b!; _at = b.Companies.ToDictionary(c => c.Id, c => c.At); _men = b.Companies.ToDictionary(c => c.Id, c => c.Men); _holder = b.Holder.ToArray(); _cap = b.Sides.Select(s => s.CaptainAt).ToArray(); _down = b.Sides.Select(s => s.Fallen).ToArray(); _will = b.Sides.Select(s => s.Will).ToArray();
+        var b = _b!; _at = b.Companies.ToDictionary(c => c.Id, c => c.At); _men = b.Companies.ToDictionary(c => c.Id, c => c.Men); _holder = b.Holder.ToArray(); _sway = _holder.Select(h => h == 0 ? 1.0 : h == 1 ? -1 : 0).ToArray(); _cap = b.Sides.Select(s => s.CaptainAt).ToArray(); _down = b.Sides.Select(s => s.Fallen).ToArray(); _will = b.Sides.Select(s => s.Will).ToArray();
         _orders = new(); _captainTo = _strikeAt = _burst = _turned = -1; _fire = null; _road = null; _picked = ""; _sky = _captain = false; _hurt = new(); _shot = null; _fight = new(); _lastWords = null; _signs = GS.SignsOf(b, b.Player);
     }
     private void Undo() { _why = ""; _orders = new(); _strikeAt = _captainTo = -1; _cap[_b!.Player] = _b.Sides[_b.Player].CaptainAt; _picked = ""; _sky = _captain = false; }
@@ -174,31 +183,51 @@ else
     /// <summary>Where a company is drawn: beside the others of its side at the post, and in a fight nearer its own end of it.</summary>
     /// <summary>In the back of two rows, where the men in front would hide the bar under the feet: it stands over the heads instead.</summary>
     private bool Rear(GroundCompany c) { if (_road != null) return false; var m = _b!.Companies.Where(o => o.Side == c.Side && _at[o.Id] == _at[c.Id] && (_men[o.Id] > 0 || o.Id == c.Id)).ToList(); return m.Count > 3 && m.IndexOf(c) < (m.Count > 4 ? 3 : 2); }
+    /// <summary>How steeply a side's line at a post leans, so as to lie across the way to the enemy nearest it.</summary>
+    private double Lean(int q, int side)
+    {
+        var foes = Map.Roads[q].Where(z => _holder[z] == 1 - side).ToList(); if (foes.Count == 0) return 0; double vx = foes.Average(z => At[z].X - At[q].X) * 19.2, vy = foes.Average(z => At[z].Y - At[q].Y) * 17;
+        if (side == 0 ? vy > 0 : vy < 0) vy = -vy * .4; return Math.Clamp(-vx / (Math.Abs(vy) + 160) * Math.Sign(vy == 0 ? 1 : vy) * .22, -.2, .2);
+    }
     /// <summary>The captain stands clear of the widest row of their own companies, so that none is hidden behind the picture.</summary>
-    private double CapSide(int k) { int n = _b!.Companies.Count(o => o.Side == k && _at[o.Id] == _cap[k] && _men[o.Id] > 0); return n is 3 or > 4 ? 15.4 : 10.6; }
+    private double CapSide(int k) { int n = _b!.Companies.Count(o => o.Side == k && _at[o.Id] == _cap[k] && _men[o.Id] > 0); return n is 3 or > 4 ? 13.8 : 9.6; }
     private (double X, double Y, int Z) Place(GroundCompany c)
     {
         int q = _at[c.Id]; var (x, y) = At[q];
-        if (_road is { } rd && rd.Who.Contains(c.Id)) { x = (At[rd.A].X + At[rd.B].X) / 2; y = (At[rd.A].Y + At[rd.B].Y) / 2 + (c.Side == 0 ? 5 : -5); var on = _b!.Companies.Where(o => o.Side == c.Side && rd.Who.Contains(o.Id)).ToList(); x += (on.IndexOf(c) - (on.Count - 1) / 2.0) * 7.5; return (x, y, (int)(y * 10)); }
+        if (_road is { } rd && rd.Who.Contains(c.Id)) { (x, y) = Halfway(rd.A, rd.B); y += c.Side == 0 ? 5 : -5; var on = _b!.Companies.Where(o => o.Side == c.Side && rd.Who.Contains(o.Id)).ToList(); x += (on.IndexOf(c) - (on.Count - 1) / 2.0) * 7.5; return (x, y, (int)(y * 10)); }
         var mates = _b!.Companies.Where(o => o.Side == c.Side && _at[o.Id] == q && (_men[o.Id] > 0 || o.Id == c.Id)).ToList(); int i = mates.IndexOf(c), n = mates.Count, wide = n > 4 ? 3 : n == 4 ? 2 : n;
-        int row = i / wide, inRow = Math.Min(wide, n - row * wide); double s = Scale[q], dx = (i % wide - (inRow - 1) / 2.0) * 8.8 * s, dy = (row - (Math.Ceiling(n / (double)wide) - 1) / 2.0) * 7.8 * s;
+        int row = i / wide, inRow = Math.Min(wide, n - row * wide); double s = Size(q), dx = (i % wide - (inRow - 1) / 2.0) * 7.5 * s, dy = (row - (Math.Ceiling(n / (double)wide) - 1) / 2.0) * 7.4 * s;
+        // no parade: the line leans to face the enemy, its middle stands forward, and nobody is quite in step
+        double lean = Lean(q, c.Side), wild = ((c.Id[1] * 37 + c.Id[0] * 11 + q * 23) % 17 / 16.0 - .5) * 1.5; dy += dx * 1.92 * lean + Math.Abs(dx) * .13 * (c.Side == 0 ? 1 : -1) + wild; dx += wild * .3;
         if (_fight.Contains(q)) dy += c.Side == 0 ? 4.6 * s : -4.2 * s;
         return (x + dx, y + dy, (int)((y + dy) * 10));
     }
+    /// <summary>The part of a road between two shares of its length, as it bends in the picture.</summary>
+    private string Way(int a, int z, double t0, double t1)
+    {
+        var (p, c, q) = Bend(a, z); (double X, double Y) L((double X, double Y) u, (double X, double Y) v, double t) => (u.X + (v.X - u.X) * t, u.Y + (v.Y - u.Y) * t);
+        (double X, double Y) B(double u, double v) => L(L(p, c, u), L(c, q, u), v); var (m, k, e) = (B(t0, t0), B(t0, t1), B(t1, t1));
+        return $"M{F(m.X * 19.2)} {F(m.Y * 10)} Q{F(k.X * 19.2)} {F(k.Y * 10)} {F(e.X * 19.2)} {F(e.Y * 10)}";
+    }
+    private ((double X, double Y) P, (double X, double Y) C, (double X, double Y) Q) Bend(int a, int z)
+    { var w = Map.Ways.FirstOrDefault(w => w.A == a && w.B == z || w.A == z && w.B == a); var (p, q) = (At[a], At[z]); return (p, w == null ? ((p.X + q.X) / 2, (p.Y + q.Y) / 2) : (w.X, w.Y), q); }
+    /// <summary>Halfway along the road, or the post itself.</summary>
+    private (double X, double Y) Halfway(int a, int z) { var (p, c, q) = Bend(a, z); return a == z ? p : ((p.X + 2 * c.X + q.X) / 4, (p.Y + 2 * c.Y + q.Y) / 4); }
     private string Arrow(int a, int z, bool arc)
     {
+        if (!arc) return Way(a, z, .2, .8);
         var (x1, y1) = Px(a); var (x2, y2) = Px(z); double dx = x2 - x1, dy = y2 - y1, l = Math.Sqrt(dx * dx + dy * dy); double ax = x1 + dx / l * 105, ay = y1 + dy / l * 70, bx = x2 - dx / l * 120, by = y2 - dy / l * 80;
-        return arc ? $"M{F(ax)} {F(ay)} Q{F((ax + bx) / 2)} {F((ay + by) / 2 - 130)} {F(bx)} {F(by - 20)}" : $"M{F(ax)} {F(ay)} L{F(bx)} {F(by)}";
+        return $"M{F(ax)} {F(ay)} Q{F((ax + bx) / 2)} {F((ay + by) / 2 - 130)} {F(bx)} {F(by - 20)}";
     }
-    private (double X, double Y) BurstAt => _burst == Gate ? (50, 19) : _road is { } r ? ((At[r.A].X + At[r.B].X) / 2, (At[r.A].Y + At[r.B].Y) / 2) : At[_burst];
+    private (double X, double Y) BurstAt => _burst == Gate ? (50, 19) : _road is { } r ? Halfway(r.A, r.B) : At[_burst];
     private const int Gate = 9;
     /// <summary>One line of fire between the two rows of a fight, by turns up and down it.</summary>
     private (int, int, int, int) Tracer((int A, int B) at, int i)
     {
-        double x = (At[at.A].X + At[at.B].X) / 2 * 19.2, y = (At[at.A].Y + At[at.B].Y) / 2 * 10, s = at.A == at.B ? Scale[at.A] : .9; double a = (i * 37 % 23 / 22.0 - .5) * 330 * s, z = (i * 53 % 29 / 28.0 - .5) * 330 * s;
+        var (hx, hy) = Halfway(at.A, at.B); double x = hx * 19.2, y = hy * 10, s = at.A == at.B ? Size(at.A) : .9; double a = (i * 37 % 23 / 22.0 - .5) * 330 * s, z = (i * 53 % 29 / 28.0 - .5) * 330 * s;
         var low = ((int)(x + a), (int)(y + 34 * s)); var high = ((int)(x + z), (int)(y - 62 * s)); return i % 2 == 0 ? (low.Item1, low.Item2, high.Item1, high.Item2) : (high.Item1, high.Item2, low.Item1, low.Item2);
     }
-    private (int, int) Mid(int a, int z, bool arc) { var (x1, y1) = Px(a); var (x2, y2) = Px(z); return ((x1 + x2) / 2, (y1 + y2) / 2 + (arc ? -62 : 8)); }
+    private (int, int) Mid(int a, int z, bool arc) { if (arc) { var (x1, y1) = Px(a); var (x2, y2) = Px(z); return ((x1 + x2) / 2, (y1 + y2) / 2 - 62); } var (x, y) = Halfway(a, z); return ((int)(x * 19.2), (int)(y * 10) + 12); }
     private bool Reaches(int q) => _b != null && !_playing && !_b.Over && (_sky || _captain && _b.Holder[q] == _b.Player || _picked.Length > 0 && GS.Beside(_b, Of(_picked).At, q));
 
     private void Pick(GroundCompany c)
@@ -232,7 +261,7 @@ else
         if (_orders.Count >= GS.OrdersA(b.Sides[me])) return "Every order is given.";
         if (_orders.Count > 0) return "Give another order, or play the round. Companies that come at a post by two roads together strike a fifth harder.";
         // a post held only by those who hold badly, with an enemy beside it
-        for (int q = 0; q < GS.Posts; q++) { var here = GS.At(b, q, me).ToList(); if (here.Count > 0 && here.All(c => c.Kind != GS.Line) && GS.RoadsOf(b.Kind)[q].Any(z => GS.At(b, z, 1 - me).Any(c => c.Kind != GS.Guns))) return $"Only {(here.Any(c => c.Kind == GS.Assault) ? "assault companies" : "guns")} stand at {Low(_def!.Posts[q])}, and they hold badly. A line company there would hold it better."; }
+        for (int q = 0; q < GS.Posts(b); q++) { var here = GS.At(b, q, me).ToList(); if (here.Count > 0 && here.All(c => c.Kind != GS.Line) && GS.RoadsOf(b.Kind)[q].Any(z => GS.At(b, z, 1 - me).Any(c => c.Kind != GS.Guns))) return $"Only {(here.Any(c => c.Kind == GS.Assault) ? "assault companies" : "guns")} stand at {Low(_def!.Posts[q])}, and they hold badly. A line company there would hold it better."; }
         var laid = b.Companies.FirstOrDefault(c => c.Alive && c.Side == me && c.Laid >= 0);
         return b.Round switch
         {
@@ -240,7 +269,7 @@ else
             1 => "Press one of your companies, then the post it should go to. The other side gives its orders at the same time, and both are carried out together.",
             2 when laid != null && !GS.At(b, laid.Laid, 1 - me).Any() => $"{laid.Name} will cover {Low(_def!.Posts[laid.Laid])}, and fire on any who come there, until you tell them otherwise.",
             2 when laid != null => $"{laid.Name} will go on firing at {Low(_def!.Posts[laid.Laid])}, along the pale arrow, until you tell them otherwise.",
-            2 => "No more than three companies can be sent to a post, and guns and ships hit every one that stands there. Every post they hold beyond two wears your will, and yours wears theirs.",
+            2 => $"No more than three companies can be sent to a post, and guns and ships hit every one that stands there. Every post they hold beyond {GS.Map(b).Fair} wears your will, and yours wears theirs.",
             3 when !b.Sides[me].Fallen => $"Press {b.Sides[me].Captain}'s picture to move them. Companies strike a seventh harder beside their captain, who may be hit there, or taken if left alone.",
             _ => me == 0 ? "Take both posts before the citadel and it opens its gates, whatever their will." : "If they take both posts before the citadel, it opens its gates, whatever your will."
         };
@@ -266,7 +295,7 @@ else
         var r = b.Player == 0 ? GS.Play(b, plan, theirs) : GS.Play(b, theirs, plan);
         _playing = true; _skip = false; _picked = ""; _signs = new(); _log = new(); _say = "";
         foreach (var p in new[] { 0, 1 }) if (r.Plans[p].Captain >= 0) _cap[p] = r.Plans[p].Captain;
-        async Task Beat(int ms) { if (_skip) return; StateHasChanged(); for (int t = 0; t < ms && !_skip; t += 60) await Task.Delay(60); }
+        async Task Beat(int ms) { if (_skip) return; StateHasChanged(); for (int t = 0; t < ms && !_skip; t += 60) { await Task.Delay(60); if (_b == b && Drift()) StateHasChanged(); } }
         _willed = ""; _voice = null; int first = 0;
         foreach (var a in r.Acts)
         {
@@ -318,7 +347,7 @@ else
         <div class="gd-who @(mine ? "ours" : "theirs") @(_down[s] ? "down" : "")" style="--c:@(mine ? Us : Them)" data-will="@w">
             <Portrait Id="@($"ground:{_def!.Id}:{s}")" Name="@x.Captain" Sex="@x.Sex" Age="@x.Age" Ancestry="@_def.Side(s).Blood" Accent="@x.Colour" Size="76" Unborn="true" Opens="false" Career="military" Rank="3" />
             <div><b>@x.Name</b><small>@x.Captain@(_down[s] ? ", struck down" : $", tactics {x.Tactics}")</small>
-                <span class="gd-will" title="Will: how much more a side will bear. It falls with men and companies lost, with its captain, and each round by six for every post the other side holds beyond two. At nothing, the side gives way."><i style="width:@(w)%"></i><em>Will @w</em></span></div>
+                <span class="gd-will" title="Will: how much more a side will bear. It falls with men and companies lost, with its captain, and each round for every post the other side holds beyond half of them. At nothing, the side gives way."><i style="width:@(w)%"></i><em>Will @w</em></span></div>
         </div>
     };
 }

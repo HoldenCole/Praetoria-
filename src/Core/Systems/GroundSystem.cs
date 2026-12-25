@@ -6,15 +6,14 @@ namespace Praetoria.Core.Systems;
 /// <summary>The rules of a battle on the ground (docs/GROUND.md). Pure: a battle and two plans go in, the battle a round older comes out.</summary>
 public static class GroundSystem
 {
-    public const int Posts = 5, Landing = 0, NearLeft = 1, NearRight = 2, FarLeft = 3, FarRight = 4;
-    /// <summary>The roads: the landing field to both near posts, the near posts to each other and each to the far one behind it, and the far ones, either side of the citadel, to each other.</summary>
-    public static readonly int[][] Roads = { new[] { 1, 2 }, new[] { 0, 2, 3 }, new[] { 0, 1, 4 }, new[] { 1, 4 }, new[] { 2, 3 } };
-    /// <summary>A world's own roads: each kind but the city lacks one of the six (tools/art/sets/fields.py draws the same). On a forge world the bridge
-    /// road to the far right post is down; on a farm the two far posts are not joined; on ice the two near ones are not.</summary>
-    public static int[][] RoadsOf(string kind) => kind switch { "forge" => Forge, "farm" => Farm, "ice" => Ice, _ => Roads };
-    private static readonly int[][] Forge = Without(2, 4), Farm = Without(3, 4), Ice = Without(1, 2);
-    private static int[][] Without(int a, int b) => Roads.Select((r, i) => r.Where(q => !(i == a && q == b || i == b && q == a)).ToArray()).ToArray();
-    public static bool Beside(GroundBattle b, int a, int q) => a >= 0 && a < Posts && RoadsOf(b.Kind)[a].Contains(q);
+    public const int Landing = 0;
+    /// <summary>A world's own ground: its posts and roads.</summary>
+    public static GroundMap Map(GroundBattle b) => GroundMaps.Of(b.Kind);
+    public static int[][] RoadsOf(string kind) => GroundMaps.Of(kind).Roads;
+    public static int Posts(GroundBattle b) => Map(b).Posts;
+    /// <summary>What a post held beyond a side's fair half takes from the other's will each round: the more posts there are, the less each is worth.</summary>
+    public static int Wear(GroundBattle b) => WillForGround / Map(b).Fair;
+    public static bool Beside(GroundBattle b, int a, int q) => a >= 0 && a < Posts(b) && RoadsOf(b.Kind)[a].Contains(q);
 
     public const string Line = "line", Assault = "assault", Guns = "guns", Go = "go", Strike = "strike", Hold = "hold";
     /// <summary>Companies of one side that a post has room for, and rounds until dark.</summary>
@@ -23,8 +22,8 @@ public static class GroundSystem
     public static double Coming(string kind) => kind switch { Assault => 1.45, Guns => 0.35, _ => 1.0 };
     public static double Standing(string kind) => kind switch { Assault => 1.0, Guns => 0.45, _ => 1.7 };
     public const double Dug = 1.2, TwoRoads = 1.2, CaptainAdds = 1.15, SkillPerPoint = 0.045, Cost = 0.34, StrikeMen = 24, SkyMen = 16, DiceLow = 0.7, DiceHigh = 1.3;
-    /// <summary>Will lost for a hundred men, for a company gone, for a captain, and each round for each post the other holds beyond two.</summary>
-    public const double WillForMen = 9, WillForCompany = 5, WillForCaptain = 8, WillForPost = 6;
+    /// <summary>Will lost for a hundred men, for a company gone, for a captain, and each round for the ground the other holds beyond its half (shared out among the posts by Wear).</summary>
+    public const double WillForMen = 9, WillForCompany = 5, WillForCaptain = 8; public const int WillForGround = 12;
     /// <summary>The chance that a captain is taken who stood alone at a post the other side walks into.</summary>
     public const double Caught = 0.5;
 
@@ -55,8 +54,8 @@ public static class GroundSystem
         if (p.Orders.Select(o => o.Company).Distinct().Count() < p.Orders.Count) return "a company can be given one order";
         foreach (var o in p.Orders) if (Refusal(b, side, o) is { } no) return no;
         foreach (int q in p.Orders.Where(o => o.Act == Go).Select(o => o.Post).Distinct()) if (After(b, side, p, q) > Room) return $"no more than {Room} companies can be at a post you send one to, counting those already there";
-        if (p.Captain >= 0 && (s.Fallen || p.Captain >= Posts || b.Holder[p.Captain] != side)) return "the captain cannot go there";
-        if (p.Sky >= 0 && (!s.SkyStrike || p.Sky >= Posts)) return "there is no strike from the sky to be had";
+        if (p.Captain >= 0 && (s.Fallen || p.Captain >= Posts(b) || b.Holder[p.Captain] != side)) return "the captain cannot go there";
+        if (p.Sky >= 0 && (!s.SkyStrike || p.Sky >= Posts(b))) return "there is no strike from the sky to be had";
         return null;
     }
     /// <summary>How many of a side's companies would stand at a post if all its orders were carried out.</summary>
@@ -123,7 +122,7 @@ public static class GroundSystem
             Do(new GroundAct { What = "strike", Side = c.Side, From = c.At, Post = c.Laid, Companies = { c.Id } }, a => Hurt(hit, StrikeMen * Math.Sqrt(hit.Count) * c.Men / 100.0 * gunsAre * Skill(c.Side) * Die(), a));
         }
         // 5. the fights
-        for (int q = 0; q < Posts; q++)
+        for (int q = 0; q < Posts(b); q++)
         {
             var a = At(b, q, 0).ToList(); var d = At(b, q, 1).ToList(); if (a.Count == 0 || d.Count == 0) continue;
             double pa = Power(b, q, a, c => moved.Contains(c.Id) ? from[c.Id] : -1, b.Sides[0].CaptainAt) * Die(), pd = Power(b, q, d, c => moved.Contains(c.Id) ? from[c.Id] : -1, b.Sides[1].CaptainAt) * Die(); int came = a.All(c => moved.Contains(c.Id)) ? 0 : 1; bool aWins = pa > pd;
@@ -152,7 +151,7 @@ public static class GroundSystem
             }
         }
         // 6. who holds what
-        for (int q = 0; q < Posts; q++)
+        for (int q = 0; q < Posts(b); q++)
         {
             int now = At(b, q, 0).Any() ? 0 : At(b, q, 1).Any() ? 1 : b.Holder[q];
             if (now != b.Holder[q]) { b.Holder[q] = now; r.Acts.Add(new GroundAct { What = "take", Side = now, Post = q }); }
@@ -168,11 +167,11 @@ public static class GroundSystem
             if (alone) r.Acts.Add(new GroundAct { What = "away", Side = s, From = was, Post = b.Sides[s].CaptainAt });
         }
         // 7. will. If both give way in the same round, the one that would have gone the less far below nothing holds out by a hair (the defender, if they are even)
-        var raw = new int[2]; for (int s = 0; s < 2; s++) raw[s] = b.Sides[s].Will - (int)Math.Round(s == 0 ? will0 : will1) - (int)(WillForPost * Math.Max(0, Held(b, 1 - s) - 2)) - wears;
+        var raw = new int[2]; for (int s = 0; s < 2; s++) raw[s] = b.Sides[s].Will - (int)Math.Round(s == 0 ? will0 : will1) - (int)(Wear(b) * Math.Max(0, Held(b, 1 - s) - Map(b).Fair)) - wears;
         int hair = raw[0] <= 0 && raw[1] <= 0 ? raw[0] > raw[1] ? 0 : 1 : -1;
         for (int s = 0; s < 2; s++)
         {
-            int ground = (int)(WillForPost * Math.Max(0, Held(b, 1 - s) - 2)); r.WillForGround[s] = ground;
+            int ground = (int)(Wear(b) * Math.Max(0, Held(b, 1 - s) - Map(b).Fair)); r.WillForGround[s] = ground;
             b.Sides[s].Will = Math.Max(s == hair ? 1 : 0, raw[s]);
             r.Will[s] = b.Sides[s].Will;
         }
@@ -228,7 +227,7 @@ public static class GroundSystem
     {
         bool goneA = !b.Companies.Any(c => c.Alive && c.Side == 0), goneD = !b.Companies.Any(c => c.Alive && c.Side == 1); int wa = b.Sides[0].Will, wd = b.Sides[1].Will;
         if (goneA || goneD) { b.Winner = goneA ? 1 : 0; b.Ended = "none"; }
-        else if (b.Holder[FarLeft] == 0 && b.Holder[FarRight] == 0) { b.Winner = 0; b.Ended = "citadel"; }   // both posts before the citadel are the attacker's: it opens its gates
+        else if (b.Holder[Map(b).Gates.Left] == 0 && b.Holder[Map(b).Gates.Right] == 0) { b.Winner = 0; b.Ended = "citadel"; }   // both posts before the citadel are the attacker's: it opens its gates
         else if (wa <= 0 || wd <= 0) { b.Winner = wa > wd ? 0 : 1; b.Ended = "will"; }
         else if (b.Rounds.Count >= Rounds) { b.Winner = wa > wd ? 0 : 1; b.Ended = "dark"; }   // at dark the one with the more will left has the field; the defender on a tie
     }
@@ -262,8 +261,8 @@ public static class GroundSystem
             orders.Add(new(c.Id, Go, to)); if (PlanRefusal(b, side, new GroundPlan(orders)) != null) orders.RemoveAt(orders.Count - 1);
         }
         int sky = -1;
-        if (s.SkyStrike) { int q = Enumerable.Range(0, Posts).OrderByDescending(q => At(b, q, 1 - side).Count()).First(); if (At(b, q, 1 - side).Count() >= 2 && rng.NextDouble() < 0.5) sky = q; }
-        int cap = s.Fallen ? -1 : Enumerable.Range(0, Posts).Where(q => b.Holder[q] == side).OrderByDescending(q => After(b, side, new GroundPlan(orders), q) + rng.NextDouble()).Cast<int?>().FirstOrDefault() ?? -1;
+        if (s.SkyStrike) { int q = Enumerable.Range(0, Posts(b)).OrderByDescending(q => At(b, q, 1 - side).Count()).First(); if (At(b, q, 1 - side).Count() >= 2 && rng.NextDouble() < 0.5) sky = q; }
+        int cap = s.Fallen ? -1 : Enumerable.Range(0, Posts(b)).Where(q => b.Holder[q] == side).OrderByDescending(q => After(b, side, new GroundPlan(orders), q) + rng.NextDouble()).Cast<int?>().FirstOrDefault() ?? -1;
         var plan = new GroundPlan(orders, cap, sky); return PlanRefusal(b, side, plan) == null ? plan : new GroundPlan(orders);
     }
 
@@ -272,7 +271,7 @@ public static class GroundSystem
     {
         if (b.Over) return b.Winner == side ? 200 : -200;
         double men = b.Companies.Where(c => c.Alive).Sum(c => (c.Side == side ? 1 : -1) * c.Men) / 100.0;
-        double gates = (b.Holder[FarLeft] == 0 ? 3 : 0) + (b.Holder[FarRight] == 0 ? 3 : 0);   // on the way to the citadel
+        double gates = (b.Holder[Map(b).Gates.Left] == 0 ? 3 : 0) + (b.Holder[Map(b).Gates.Right] == 0 ? 3 : 0);   // on the way to the citadel
         return b.Sides[side].Will - b.Sides[1 - side].Will + 7 * men + 7 * (Held(b, side) - Held(b, 1 - side)) + (side == 0 ? gates : -gates);
     }
 
@@ -301,7 +300,7 @@ public static class GroundSystem
     public static List<GroundSign> SignsOf(GroundBattle b, int viewer)
     {
         int foe = 1 - viewer; var signs = new List<GroundSign>(); if (b.Over) return signs; var plan = TheirPlan(b, foe);
-        for (int q = 0; q < Posts; q++)
+        for (int q = 0; q < Posts(b); q++)
         {
             var here = At(b, q, foe).ToList(); if (here.Count == 0) continue;
             bool truth = plan.Orders.Any(o => o.Act == Go && here.Any(c => c.Id == o.Company)); var u = new SplitMix64Rng(b.Seed ^ (ulong)(b.Round * 6151 + q * 389 + 5)).NextDouble();
@@ -324,8 +323,9 @@ public static class GroundSystem
     {
         var b = new GroundBattle { Id = id, Seed = seed, Kind = kind, Sides = new[] { attacker, defender } };
         for (int i = 0; i < attackers.Count; i++) b.Companies.Add(new GroundCompany { Id = "a" + i, Kind = attackers[i], Side = 0, At = Landing });
-        for (int i = 0; i < defenders.Count; i++) b.Companies.Add(new GroundCompany { Id = "d" + i, Kind = defenders[i], Side = 1, At = i switch { 0 => NearLeft, 1 => NearRight, _ => i % 2 == 0 ? FarLeft : FarRight }, DugIn = true });
-        b.Holder = new[] { 0, 1, 1, 1, 1 }; attacker.CaptainAt = Landing; defender.CaptainAt = FarLeft;
+        var map = Map(b); var front = map.Front; var (left, right) = map.Gates;   // one company at each post beside the landing, and the rest before the citadel
+        for (int i = 0; i < defenders.Count; i++) b.Companies.Add(new GroundCompany { Id = "d" + i, Kind = defenders[i], Side = 1, At = i < front.Length ? front[i] : (i - front.Length) % 2 == 0 ? left : right, DugIn = true });
+        b.Holder = Enumerable.Range(0, map.Posts).Select(q => q == Landing ? 0 : 1).ToArray(); attacker.CaptainAt = Landing; defender.CaptainAt = left;
         return b;
     }
 }

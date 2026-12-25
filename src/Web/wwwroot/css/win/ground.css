@@ -66,3 +66,12 @@
 .gd-post[data-post="0"] .gd-name { bottom: -11%; }
 .gd-log.long { font-size: .87rem; line-height: 1.24; max-height: 7.6rem; }
 .gd-hold { color: #f3e6d6; font-style: normal; } .gd-hold.bad b { color: #ff9a80; }
+/* no rings on the ground: whose a place is shows in the front line, the light on the ground and the flag on its name */
+.gd-land path { fill: none; stroke-linecap: round; opacity: .075; } .gd-lands { z-index: 2; } .gd-front { fill: none; stroke: #fff1d6; stroke-width: 4; stroke-linecap: round; opacity: .8; filter: drop-shadow(0 0 5px rgba(0,0,0,.9)); }
+.gd-ring { inset: -4% -6%; border: 0 !important; background: none !important; transition: opacity .4s; }
+.gd-post.aim .gd-ring { box-shadow: none; background: radial-gradient(closest-side, rgba(255,240,205,.5), rgba(255,240,205,.2) 58%, rgba(255,240,205,0)) !important; } .gd-post.aim:hover .gd-ring, .gd-post:focus-visible .gd-ring { background: radial-gradient(closest-side, rgba(255,240,205,.78), rgba(255,240,205,.32) 62%, rgba(255,240,205,0)) !important; }
+.gd-post.sky .gd-ring { background: radial-gradient(closest-side, rgba(255,110,50,.7), rgba(255,110,50,.28) 62%, rgba(255,110,50,0)) !important; }
+.gd-post.turned .gd-ring { background: radial-gradient(closest-side, #fff3d8, rgba(255,240,205,.3) 60%, rgba(255,240,205,0)) !important; animation: gd-lit 1s ease-out both; } @keyframes gd-lit { from { opacity: 1; } to { opacity: 0; } }
+.gd-post:focus-visible { outline: none; } .gd-road { fill: none; } .gd-co { width: calc(8.7% * var(--s)); } .gd-name { bottom: -27%; } .gd-post[data-post="0"] .gd-name { bottom: -17%; } .gd-open { font-size: .98rem; }
+.gd-odds, .gd-sign { top: -11%; } .gd-over[style*="top:84"] > * { top: -19%; }
+@media (max-height: 800px) { .gd-odds, .gd-sign { font-size: .76rem; padding: 2px 6px; top: -15%; } }

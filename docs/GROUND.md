@@ -5,9 +5,9 @@ the sky then start to work on ground battles". This is stage 2 of docs/CONQUEST.
 (**Ground battle**), before there is a war round it. It is commanded from above, by orders. It reads nothing of a saga and writes nothing to one.
 
 ## The field
-Five posts, joined by roads: the **landing field** (0); two **near** posts (1 left, 2 right); two **far** posts (3, 4) before the citadel.
-The roads: 0–1, 0–2, 1–2, 1–3, 2–4, 3–4 in a city; a forge world has no road 2–4, a farm none 3–4, and the ice none 1–2 (`RoadsOf`, and `ROADS` in fields.py: keep the two alike). The attacker begins on the landing field. The defender has a company at each near post and the rest at the
-far ones, dug in. A post has room for three companies of a side to be sent to (the landing field is where all of the attacker's begin).
+Every world has its own ground (`src/Core/Systems/GroundMaps.cs`): a city seven posts and eleven roads, a forge six and seven, a farm seven and nine, the ice five and six. Post 0 is the **landing field** and the last two stand
+**before the citadel**. `tools/art/sets/fields.py` draws the same places and prints their numbers: change both together (its landing field prints at 87.5; the game puts it at 84.5, clear of the footer). The attacker begins on the landing field. The defender has a
+company at each post beside it and the rest before the citadel, dug in. A post has room for three companies of a side to be sent to (the landing field is where all of the attacker's begin).
 
 ## A round
 Each side orders **three** companies (four for a captain with six or more in tactics, two once the captain has been struck down or taken), unseen by the other, and may move its captain
@@ -31,8 +31,8 @@ to any post it holds. A company with no order holds. Then, in this order (`Groun
 What helps: **dug in** (stood still the round before) ×1.2; coming **by two roads** at once ×1.2; the **captain** there ×1.15, who may be struck down (0.3
 if the fight is lost, 0.06 if it is won); 4.5 in 100 for each point of tactics over the other captain.
 
-**Will** begins at 100. A side loses 9 for a hundred men, 5 for a company gone, 8 for its captain, and each round **6 for every post the other holds beyond two**. At nothing it
-gives way. **An attacker who holds both far posts has the citadel**, whatever the will. After the seventh round it is dark, and the side with the more will has the field (the defender, if they are even). If both give way in the same round, the one that went the less far below nothing holds out with a will of 1.
+**Will** begins at 100. A side loses 9 for a hundred men, 5 for a company gone, 8 for its captain, and each round **for every post the other holds beyond half of them** (12 shared by that half: 4 a post in a city or on a farm or a forge, 6 on the ice). At nothing it
+gives way. **An attacker who holds both posts before the citadel has it**, whatever the will. After the seventh round it is dark, and the side with the more will has the field (the defender, if they are even). If both give way in the same round, the one that went the less far below nothing holds out with a will of 1.
 
 **The world:** on a forge world works stand better (×1.12) and guns do less (×0.8); on a farm there is little cover (×0.9) and guns do more (×1.25); on ice both sides lose 4 will a
 round; in a city works stand a little better (×1.05).
@@ -47,7 +47,7 @@ post the player attacks, sign or no sign, and `GroundTests` holds it to what hap
 `GroundWindow.razor`, `css/win/ground.css`. Press a company, then a post; a move is an arrow in the side's colour and a strike a dashed arc. Over a post that is attacked stands the **chance** of taking it if
 they stay as they are (`OddsAt`, by the same sum as the fight), with how likely they are to move. Over a post of one's own that may be attacked stands the chance of **holding** it against the most that could come (`HoldAt`), when that is under 90. The round is then shown thing by thing, with a line for each (`GroundProse`), and can be skipped: first the thing itself (the shells, the
 firing between the rows, those who meet standing on the road), then what came of it. When a captain falls the battle stops for their last words, and the report puts those lost at its top. A captain may say one line after a round (`voice` in the content; none is said twice). The end says
-which round turned it, who did best, and what became of both captains. Leaving in the middle asks first. The pictures are ours: `tools/art/sets/fields.py` (four worlds with the posts in the same places, which it prints for the window) and
+which round turned it, who did best, and what became of both captains. Leaving in the middle asks first. The pictures are ours: `tools/art/sets/fields.py` (four worlds, each with its own places) and
 `companies.py` (three kinds, three strengths, two ways of facing, with a mask for the colour).
 
 ## The battles
@@ -76,6 +76,14 @@ and companies carried over from battle to battle**, and not otherwise. What they
 - **Changed since (the third version):** the signs were not honest (see above); a dead garrison "threw back" the living; a captain got away by a road that was not there; at nought to nought the attacker had lost however little it fell short; the arrow
   lay over the chance; the report cut off its own worst news; a captain's fall was one flat line; a defender had no odds to go by, and was not told how a battle is won; guns could not be told to cover a post.
 - **Not yet:** the opening is always the same (two assault companies and the guns at one near post); the other captain still feeds worn companies into a full post now and then.
+
+## The ground itself (the fourth version)
+The owner, 2026-12-25: "Not sure I like how the five grid looks. Should be more fluid than that." Five ovals in the same places on every world read as a board. So:
+- each world has its own number and placing of posts, on open ground of no fixed shape, with roads that bend;
+- the rings are gone. A **front line** (`GroundFront.cs`) runs between the two sides, with each side's light on its own ground; it is worked out from who holds what, and moves over about half a second when a post changes hands;
+- arrows and the roads lit for a company follow the bends, and those who meet fight where the road is halfway;
+- companies stand in a line that leans to face the enemy, not in a square row.
+The staff's own captains fighting each other (240 battles each) win for the attacker: Anvil's Rest 58, Cold Dock 61, the Senate road 51, Low Terrace 53 in 100. Anvil's Rest gained a sixth company for the attacker, who won 25 in 100 there without it, and four in five of its battles still go on until dark.
 
 ## Next
 Played by the owner first: *stop here if it is not fun* (docs/CONQUEST.md). Then the war round it: what a fleet carries down, what a won sky is worth, a company that wins twice keeping its
