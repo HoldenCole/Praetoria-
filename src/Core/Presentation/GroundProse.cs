@@ -12,6 +12,7 @@ public static class GroundProse
     private static string Low(string s) => s.StartsWith("The ") ? "the " + s[4..] : s;
     public static string Names(GroundBattle b, IEnumerable<string> ids, int side) => Join(b.Companies.Where(c => c.Side == side && ids.Contains(c.Id)).Select(c => Low(c.Name)).ToList());
 
+    private static string Fewer(GroundBattle b, GroundAct a) => a.Side == b.Player ? " Only two of your orders will reach the companies in a round now." : " Only two of their orders will reach a company in a round now.";
     /// <summary>One line for an act, or "" for one that needs none (a march with nothing met is seen and not told).</summary>
     public static string Line(GroundBattle b, GroundAct a, IReadOnlyList<string> posts, IReadOnlyList<GroundAct>? round = null)
     {
@@ -27,9 +28,9 @@ public static class GroundProse
                 return (mine ? a.Yes ? $"{us} took {at}." : $"{us} went for {at} and {(one ? "was" : "were")} thrown back." : a.Yes ? $"{us} lost {at}." : all ? $"{us} held {at} to the last of them." : $"{us} held {at}.") + " " + cost;
             case "lost": return a.Yes ? $"{Cap(Names(b, a.Companies, a.Side))} had nowhere to fall back to, and laid down their arms." : mine ? $"You have lost {Names(b, a.Companies, a.Side)}." : $"{Cap(Names(b, a.Companies, a.Side))} {(a.Companies.Count == 1 && !b.Companies.First(c => c.Id == a.Companies[0]).Name.EndsWith('s') ? "is" : "are")} no more.";
             case "idle": return !mine ? "" : a.Yes ? $"{Cap(Names(b, a.Companies, a.Side))} had the enemy among them, and could not fire." : $"{Cap(Names(b, a.Companies, a.Side))} found nobody at {at} to fire on.";
-            case "taken": return $"{b.Sides[a.Side].Captain} stood alone at {at}, and was taken.";
+            case "taken": return $"{b.Sides[a.Side].Captain} stood alone at {at}, and was taken.{Fewer(b, a)}";
             case "away": return $"{b.Sides[a.Side].Captain} stood alone at {Low(posts[a.From])}, and got away to {at}.";
-            case "captain": return a.Yes ? $"{b.Sides[a.Side].Captain} was killed at {at}." : $"{b.Sides[a.Side].Captain} was hit at {at}, and carried from the field.";
+            case "captain": return a.Yes ? $"{b.Sides[a.Side].Captain} was killed at {at}.{Fewer(b, a)}" : $"{b.Sides[a.Side].Captain} was hit at {at}, and carried from the field.{Fewer(b, a)}";
             case "take": return round != null && round.Any(x => x.What == "fight" && x.Post == a.Post) ? "" : mine ? $"You hold {at} now. Nobody disputed it." : $"They hold {at} now. Nobody disputed it.";
             default: return "";
         }
@@ -80,7 +81,7 @@ public static class GroundProse
     public static string Best(GroundBattle b)
     {
         var c = b.Companies.Where(c => c.Side == b.Player && c.Won >= 2).OrderByDescending(c => c.Won).ThenByDescending(c => c.Men).FirstOrDefault();
-        return c == null ? "" : $"{c.Name} won {Counted.Word(c.Won)} fights{(c.Alive ? $", with {c.Men} of a hundred still standing" : ", and nobody of it is left")}.";
+        return c == null ? "" : $"{c.Name} won {Counted.Word(c.Won)} fights{(c.Alive ? $", with {c.Men} of a hundred still standing" : ", and none of them came back")}.";
     }
 
     /// <summary>How it ended, and which round turned it: the one in which the two wills moved furthest toward the winner.</summary>
@@ -89,6 +90,7 @@ public static class GroundProse
         bool won = b.Winner == b.Player; int w = b.Winner; string them = b.Sides[1 - b.Player].Name;
         string how = b.Ended switch
         {
+            "will" when b.Sides[w].Will <= 1 => won ? "Both sides broke in the same hour, and yours held out a moment the longer." : "Both sides broke in the same hour, and theirs held out a moment the longer.",
             "will" => won ? $"{Cap(them)} had no heart left for it, and their captains asked for terms." : "Your companies had no heart left for it, and the officers came to say so.",
             "citadel" => won ? "Both posts before the citadel were yours, and it opened its gates." : "Both posts before the citadel were theirs, and it opened its gates.",
             "none" => won ? "They have no company left on the field." : "You have no company left on the field.",

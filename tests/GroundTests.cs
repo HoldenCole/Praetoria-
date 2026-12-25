@@ -123,6 +123,52 @@ public class GroundTests
     }
 
     [Fact]
+    public void TheChanceOfHolding_IsTheChanceThereIs()
+    {
+        double said = 0, held = 0; int n = 0;
+        for (int k = 0; k < 60; k++)
+        {
+            var b = New(k, false); b.Companies.First(c => c.Id == "d2").At = 1; if (GS.HoldAt(b, 1, GroundPlan.Nothing, 1) is not { } p) continue;
+            for (int t = 0; t < 20; t++) { var c = GS.Copy(b, (ulong)(k * 100 + t)); var r = GS.Play(c, GS.WorstAt(b, 1, 1), GroundPlan.Nothing); said += p; held += c.Holder[1] == 1 ? 100 : 0; n++; }
+        }
+        _out.WriteLine($"holding: said {said / n:0}, held {held / n:0} of {n}"); Assert.True(n > 600); Assert.InRange(held / n, said / n - 8, said / n + 8);
+    }
+
+    [Fact]
+    public void NobodyIsThrownBackByTheDead_AndACaptainNeedsARoad()
+    {
+        var (c1, c2) = (0, 0);
+        for (int k = 0; k < 160; k++)
+        {
+            var b = New(k, false); while (!b.Over)
+            {
+                var was = b.Sides.Select(s => s.CaptainAt).ToArray(); var plans = new[] { GS.TheirPlan(b, 0), GS.TheirPlan(b, 1) }; var r = GS.Play(b, plans[0], plans[1]);
+                foreach (var f in r.Acts.Where(a => a.What == "fight")) { int won = f.Yes ? f.Side : 1 - f.Side; bool Lives(int s) => f.Left.Any(x => f.Companies.Contains(x.Key) && b.Companies.First(c => c.Id == x.Key).Side == s && x.Value > 0); if (Lives(1 - won)) { c1++; Assert.True(Lives(won)); } }
+                for (int s = 0; s < 2; s++) if (plans[s].Captain < 0 && !b.Sides[s].Fallen && b.Sides[s].CaptainAt != was[s]) { c2++; Assert.True(GS.Beside(b, was[s], b.Sides[s].CaptainAt)); }
+            }
+        }
+        Assert.True(c1 > 50 && c2 > 5, $"{c1} {c2}");
+    }
+
+    [Fact]
+    public void EveryCaptainHasWords_AndLastWords()
+    {
+        foreach (var v in Cat.Battles.SelectMany(b => new[] { b.Attacker.Voice, b.Defender.Voice })) { Assert.True(v.Took.Count >= 2 && v.Lost.Count >= 2); Assert.All(v.Took.Concat(v.Lost).Concat(new[] { v.Low, v.Won, v.Fell, v.Last }), l => Assert.True(l.Length > 10)); }
+    }
+
+    [Fact]
+    public void WhatTheScoutsSay_IsWorthWhatItSays()
+    {
+        foreach (int viewer in new[] { 0, 1 })
+        {
+            var said = new Dictionary<int, (int N, int Left)>();
+            Parallel.For(0, 100, k => { var b = New(k, false); while (!b.Over) { var foe = GS.TheirPlan(b, 1 - viewer); foreach (var s in GS.SignsOf(b, viewer)) { bool left = foe.Orders.Any(x => x.Act == GS.Go && b.Companies.First(c => c.Id == x.Company).At == s.Post); lock (said) { var (n, l) = said.GetValueOrDefault(s.InTen); said[s.InTen] = (n + 1, l + (left ? 1 : 0)); } }
+                var mine = GS.TheirPlan(b, viewer); GS.Play(b, viewer == 0 ? mine : foe, viewer == 0 ? foe : mine); } });
+            foreach (var (ten, (n, l)) in said) { _out.WriteLine($"seen by {viewer}: said {ten} in 10, and {l * 100 / n} in 100 of {n} left"); Assert.InRange(l / (double)n, ten / 10.0 - 0.13, ten / 10.0 + 0.13); }
+        }
+    }
+
+    [Fact]
     public void TheChanceShown_IsTheChanceThereIs()
     {
         var plan = new GroundPlan(new() { new("a0", GS.Go, 1) }); int odds = GS.OddsAt(New(1, false), 0, plan, 1)!.Value, two = GS.OddsAt(New(1, false), 0, new GroundPlan(new() { new("a0", GS.Go, 1), new("a1", GS.Go, 1) }), 1)!.Value;

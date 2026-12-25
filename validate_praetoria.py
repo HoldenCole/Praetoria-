@@ -592,7 +592,7 @@ def validate_ground():
             for k,n in b[s]['companies']:
                 if k not in ('line','assault','guns'): err(f"{w}: {n} is of no kind of company: {k}")
             v=b[s].get('voice') or {}
-            if len(v.get('took',[]))<2 or len(v.get('lost',[]))<2 or not all(v.get(x) for x in ('low','won','fell')): err(f"{w}: {b[s].get('captain')} needs two lines for ground taken, two for ground lost, and one each for low, won and fell")
+            if len(v.get('took',[]))<2 or len(v.get('lost',[]))<2 or not all(v.get(x) for x in ('low','won','fell','last')): err(f"{w}: {b[s].get('captain')} needs two lines for ground taken, two for ground lost, and one each for low, won, fell and last")
 
 def validate_asks():
     """One small thing a year (content/asks.json): each kind has what it comes to, four ways of asking or more and three of thanks, and only the tokens the game fills."""

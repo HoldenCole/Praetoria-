@@ -58,14 +58,24 @@ else
                 <button class="gd-post @(aim ? "aim" : "") @(h == me ? "ours" : h < 0 ? "free" : "theirs") @(plan.Sky == q ? "sky" : "") @(_turned == q ? "turned" : "")" style="left:@F(x)%;top:@F(y)%;--s:@F(Scale[q])" data-post="@q" data-holder="@h" disabled="@(!can)" title="@PostTip(q)" @onclick="() => Post(q)" @onclick:stopPropagation="true">
                     <i class="gd-ring"></i>
                     <span class="gd-name"><Icon Name="flying-flag" Size="14" /> @_def.Posts[q]</span>
-                    @if (odds is { } o && (plan.Orders.Any(z => z.Act == GS.Go && z.Post == q))) { <span class="gd-odds @(o >= 60 ? "good" : o < 40 ? "bad" : "")" data-odds="@o">@o in 100 <small>@(sign is { Stirring: true } ? $"if they stay; {sign.InTen} in 10 to move" : "if they stay")</small></span> }
-                    else if (sign is { Stirring: true }) { <span class="gd-sign" data-sign="@q">On the move, about @sign.InTen in 10</span> }
                 </button>
             }
+            @if (can) { @for (int i = 0; i < GS.Posts; i++)
+            {
+                // over the arrows and the companies, for this is the number the player decides by
+                int q = i; var (x, y) = At[q]; var sign = _signs.FirstOrDefault(s => s.Post == q); int? odds = plan.Orders.Any(z => z.Act == GS.Go && z.Post == q) ? GS.OddsAt(b, me, plan, q) : null;
+                int? hold = odds == null ? GS.HoldAt(b, me, plan, q) : null; if (hold >= 90) hold = null;   // said only where there is something to fear
+                if (odds == null && hold == null && sign is not { Stirring: true }) continue;
+                <span class="gd-post gd-over" style="left:@F(x)%;top:@F(y)%;--s:@F(Scale[q])">
+                    @if (odds is { } o) { <span class="gd-odds @(o >= 60 ? "good" : o < 40 ? "bad" : "")" data-odds="@o">@o in 100 <small>@(sign == null ? "if they stay" : $"if they stay; {sign.InTen} in 10 that they leave")</small></span> }
+                    else if (hold is { } ho) { <span class="gd-sign gd-hold @(ho < 40 ? "bad" : "")" data-hold="@ho">Holds <b>@ho in 100</b> if they come in strength</span> }
+                    else { <span class="gd-sign" data-sign="@q">Looks ready to leave, @sign!.InTen in 10</span> }
+                </span>
+            } }
             @foreach (var c in b.Companies.Where(c => _playing || _men[c.Id] > 0))
             {
                 var (x, y, z) = Place(c); int men = _men[c.Id]; bool ours = c.Side == me; var o = _orders.FirstOrDefault(p => p.Company == c.Id);
-                <button @key="c.Id" class="gd-co @c.Kind @(ours ? "ours" : "theirs") @(men <= 0 ? "gone" : "") @(_picked == c.Id ? "picked" : "") @(o != null ? "told" : "") @(_hurt.Contains(c.Id) ? "hurt" : "")" style="left:@F(x)%;top:@F(y)%;z-index:@z;--s:@F(Scale[_at[c.Id]]);--c:@(ours ? Us : Them)" data-company="@c.Id" data-men="@men" data-at="@_at[c.Id]" disabled="@(men <= 0 || !can)" title="@CompanyTip(c)" @onclick="() => Pick(c)" @onclick:stopPropagation="true">
+                <button @key="c.Id" class="gd-co @c.Kind @(ours ? "ours" : "theirs") @(men <= 0 ? "gone" : "") @(_picked == c.Id ? "picked" : "") @(o != null ? "told" : "") @(_hurt.Contains(c.Id) ? "hurt" : "") @(Rear(c) ? "rear" : "")" style="left:@F(x)%;top:@F(y)%;z-index:@z;--s:@F(Scale[_at[c.Id]]);--c:@(ours ? Us : Them)" data-company="@c.Id" data-men="@men" data-at="@_at[c.Id]" disabled="@(men <= 0 || !can)" title="@CompanyTip(c)" @onclick="() => Pick(c)" @onclick:stopPropagation="true">
                     <span class="gd-fig"><img src="img/ground/@(Pic(c, men)).webp" alt="" draggable="false" /><i style="@Mask(c, men)"></i></span><span class="gd-hit"></span>
                     <span class="gd-men"><i style="width:@(men)%"></i></span>
                 </button>
@@ -86,6 +96,7 @@ else
             @Side(1 - me)
         </header>
 
+        @if (_lastWords is { } fw && _playing) { var f = b.Sides[fw]; var fd = _def.Side(fw); <div class="gd-last" data-ground-last="@fw" style="--c:@(fw == me ? Us : Them)"><Portrait Id="@($"ground:{_def.Id}:{fw}")" Name="@f.Captain" Sex="@f.Sex" Age="@f.Age" Ancestry="@fd.Blood" Accent="@f.Colour" Size="132" Unborn="true" Opens="false" Titled="false" Career="military" Rank="3" /><div><h2>@f.Captain</h2><p>“@fd.Voice.Last”</p></div></div> }
         @if (b.Over && !_playing) { <div class="gd-verdict @(b.Winner == me ? "won" : "lost")"><h2>@(b.Winner == me ? "The field is yours" : "The field is lost")</h2></div> }
         @if (_leaving) { <div class="gd-ask" role="alertdialog" aria-label="Leave the battle?"><p>Leave the battle? It is not kept, and would begin again from the first round.</p><button class="plate-btn" data-ground-stay="1" @onclick="() => _leaving = false">Stay and fight</button><button class="gd-btn" data-ground-leave="1" @onclick="Leave">Leave it</button></div> }
         <footer class="gd-foot">
@@ -101,16 +112,17 @@ else
             else
             {
                 <div class="gd-told">
-                    @if (_log.Count > 0) { <ul class="gd-log" data-ground-log="1">@foreach (var l in _log) { <li>@l</li> }</ul><p class="gd-willed">@_willed</p> @if (_voice is { } v) { <p class="gd-voice">“@v.Says” <small>@b.Sides[v.Side].Captain</small></p> } }
-                    else { <p class="gd-open">@_def.Opening</p><p class="gd-dim">@GroundProse.World(b.Kind) The staff gives you @(me == 0 ? b.Chance : 100 - b.Chance) in 100.</p> }
+                    @if (_log.Count > 0) { <ul class="gd-log @(_log.Count > 4 ? "long" : "")" data-ground-log="1">@foreach (var l in _log) { <li>@l</li> }</ul><p class="gd-willed">@_willed</p> }
+                    else { <p class="gd-open">@_def.Opening</p><p class="gd-dim">@GroundProse.World(b.Kind) The staff gives you @(me == 0 ? b.Chance : 100 - b.Chance) in 100.</p><p class="gd-dim">@(me == 0 ? "You win when their will is gone, or when you hold both posts before the citadel." : "You win when their will is gone. Never let them hold both posts before the citadel.") If it is still undecided after round @GS.Rounds, it is dark, and the side with the more will has the field: the defender, if they are even.</p> }
                 </div>
                 <div class="gd-now">
+                    @if (_voice is { } v && _log.Count > 0) { <p class="gd-voice">“@v.Says” <small>@b.Sides[v.Side].Captain</small></p> }
                     <p class="gd-hint" data-hint="1">@Hint()</p>
                     <div class="gd-row">
                         <span class="gd-orders" title="How many companies you can give an order to in a round. The others hold where they stand, dug in, and guns go on striking what they were laid on.">Orders @_orders.Count of @GS.OrdersA(b.Sides[me])</span>
-                        @if (b.Sides[me].SkyStrike) { <button class="gd-btn @(_sky || _strikeAt >= 0 ? "on" : "")" data-ground-sky="1" title="Your ships hold the sky. Once in the battle they can strike a post: a sixth of every company there falls, and its works are gone. Press, then press the post." @onclick="PickSky"><Icon Name="fleet" Size="15" /> Strike from the sky</button> }
-                        <button class="gd-btn" data-ground-undo="1" disabled="@(_orders.Count == 0 && _strikeAt < 0)" @onclick="Undo">Take the orders back</button>
-                        <button class="plate-btn" data-ground-play="1" disabled="@(bad != null)" title="@(bad != null ? $"Not yet: {bad}." : "Both sides' orders are carried out together")" @onclick="PlayRound">@(_orders.Count == 0 && _strikeAt < 0 ? "Hold everywhere" : "Give the orders")</button>
+                        @if (b.Sides[me].SkyStrike) { <button class="gd-btn @(_sky || _strikeAt >= 0 ? "on" : "")" data-ground-sky="1" title="Your ships hold the sky. Once in the battle they can strike a post: about a sixth of every company there falls, and its works are gone. Press, then press the post." @onclick="PickSky"><Icon Name="fleet" Size="15" /> Strike from the sky</button> }
+                        <button class="gd-btn" data-ground-undo="1" disabled="@(_orders.Count == 0 && _strikeAt < 0 && _captainTo < 0)" @onclick="Undo">Take the orders back</button>
+                        <button class="plate-btn" data-ground-play="1" disabled="@(bad != null)" title="@(bad != null ? $"Not yet: {bad}." : "Both sides' orders are carried out together")" @onclick="PlayRound">@(_orders.Count == 0 && _strikeAt < 0 && _captainTo < 0 ? "Hold everywhere" : "Give the orders")</button>
                     </div>
                 </div>
             }
@@ -131,7 +143,7 @@ else
     private Dictionary<string, int> _at = new(), _men = new(); private int[] _holder = new int[5], _cap = new int[2], _will = { 100, 100 }; private bool[] _down = new bool[2]; private HashSet<string> _hurt = new();
     private bool _playing, _skip, _gone, _big; private string _say = ""; private int _step, _burst = -1; private (int From, int To)? _shot; private HashSet<int> _fight = new();
     private GroundVoice[] Voices => new[] { _def!.Attacker.Voice, _def.Defender.Voice };
-    private ElementReference _root; private bool _leaving; private string _willed = ""; private (int Side, string Says)? _voice; private HashSet<string> _said = new();
+    private ElementReference _root; private bool _leaving; private int? _lastWords; private string _willed = ""; private (int Side, string Says)? _voice; private HashSet<string> _said = new();
     private int _turned = -1; private (int A, int B)? _fire; private (int A, int B, HashSet<string> Who)? _road;   // the post that has just changed hands; where they are firing; and a fight on a road
     private string Of2(int s) => s == _b!.Player ? Us : Them;
     private string Us => _b?.Sides[_b.Player].Colour ?? "#d9962a"; private string Them => _b?.Sides[1 - _b.Player].Colour ?? "#8f4bb0";
@@ -151,15 +163,17 @@ else
     private void Settle()
     {
         var b = _b!; _at = b.Companies.ToDictionary(c => c.Id, c => c.At); _men = b.Companies.ToDictionary(c => c.Id, c => c.Men); _holder = b.Holder.ToArray(); _cap = b.Sides.Select(s => s.CaptainAt).ToArray(); _down = b.Sides.Select(s => s.Fallen).ToArray(); _will = b.Sides.Select(s => s.Will).ToArray();
-        _orders = new(); _captainTo = _strikeAt = _burst = _turned = -1; _fire = null; _road = null; _picked = ""; _sky = _captain = false; _hurt = new(); _shot = null; _fight = new(); _signs = GS.SignsOf(b, b.Player);
+        _orders = new(); _captainTo = _strikeAt = _burst = _turned = -1; _fire = null; _road = null; _picked = ""; _sky = _captain = false; _hurt = new(); _shot = null; _fight = new(); _lastWords = null; _signs = GS.SignsOf(b, b.Player);
     }
-    private void Undo() { _why = ""; _orders = new(); _strikeAt = -1; _picked = ""; _sky = _captain = false; }
+    private void Undo() { _why = ""; _orders = new(); _strikeAt = _captainTo = -1; _cap[_b!.Player] = _b.Sides[_b.Player].CaptainAt; _picked = ""; _sky = _captain = false; }
     private void PickCaptain() { _captain = !_captain; _picked = ""; _sky = false; }
     private void PickSky() { _sky = !_sky; _strikeAt = -1; _picked = ""; _captain = false; }
     private void Clear() { _why = ""; _picked = ""; _sky = _captain = false; }
     private void Key(KeyboardEventArgs e) { if (e.Key == "Escape") { if (_leaving) _leaving = false; else if (_strikeAt >= 0 && _picked.Length == 0 && !_sky && !_captain) _strikeAt = -1; else Clear(); } }
 
     /// <summary>Where a company is drawn: beside the others of its side at the post, and in a fight nearer its own end of it.</summary>
+    /// <summary>In the back of two rows, where the men in front would hide the bar under the feet: it stands over the heads instead.</summary>
+    private bool Rear(GroundCompany c) { if (_road != null) return false; var m = _b!.Companies.Where(o => o.Side == c.Side && _at[o.Id] == _at[c.Id] && (_men[o.Id] > 0 || o.Id == c.Id)).ToList(); return m.Count > 3 && m.IndexOf(c) < (m.Count > 4 ? 3 : 2); }
     /// <summary>The captain stands clear of the widest row of their own companies, so that none is hidden behind the picture.</summary>
     private double CapSide(int k) { int n = _b!.Companies.Count(o => o.Side == k && _at[o.Id] == _cap[k] && _men[o.Id] > 0); return n is 3 or > 4 ? 15.4 : 10.6; }
     private (double X, double Y, int Z) Place(GroundCompany c)
@@ -201,7 +215,7 @@ else
         if (_captain) { if (b.Holder[q] == me) { _captainTo = q == b.Sides[me].CaptainAt ? -1 : q; _cap[me] = q; _captain = false; } return; }
         if (_picked.Length == 0) { _why = GS.At(b, q, me).Any() ? "" : "press one of your own companies first, then the post it should go to"; return; }
         var c = Of(_picked); if (c.At == q) { _picked = ""; return; } if (!GS.Beside(b, c.At, q)) { _why = "no road goes there from where they stand"; return; }
-        bool strike = c.Kind == GS.Guns && GS.At(b, q, 1 - me).Any(); var next = _orders.Where(o => o.Company != c.Id).Append(new GroundOrder(c.Id, strike ? GS.Strike : GS.Go, q)).ToList();
+        bool again = _orders.Any(o => o.Company == c.Id && o.Act == GS.Go && o.Post == q), strike = c.Kind == GS.Guns && (GS.At(b, q, 1 - me).Any() || again); var next = _orders.Where(o => o.Company != c.Id).Append(new GroundOrder(c.Id, strike ? GS.Strike : GS.Go, q)).ToList();
         if (GS.PlanRefusal(b, me, new GroundPlan(next, _captainTo, _strikeAt)) is { } no) { _why = no; return; }
         _why = ""; _orders = next; _picked = "";
     }
@@ -214,6 +228,7 @@ else
         if (_sky) return "Press the post your ships should strike.";
         if (_captain) return "Press a post you hold, and your captain will stand there.";
         if (_picked.Length > 0) { var c = Of(_picked); return c.Kind == GS.Guns ? $"{c.Name}: press a post beside them. They fire on one with an enemy in it, and move to one without." : $"{c.Name}: press the post they should go to. The roads they can take are lit."; }
+        if (_orders.Count > 0 && _orders[^1] is var latest && Of(latest.Company) is { Kind: GS.Guns } gun && !GS.At(b, latest.Post, 1 - me).Any()) return latest.Act == GS.Go ? $"{gun.Name} will march to {Low(_def!.Posts[latest.Post])}. Press them and that post again, and they will stay and cover it instead." : $"{gun.Name} will stay, and fire on any who come to {Low(_def!.Posts[latest.Post])}.";
         if (_orders.Count >= GS.OrdersA(b.Sides[me])) return "Every order is given.";
         if (_orders.Count > 0) return "Give another order, or play the round. Companies that come at a post by two roads together strike a fifth harder.";
         // a post held only by those who hold badly, with an enemy beside it
@@ -223,8 +238,9 @@ else
         {
             1 when me == 1 => (b.Sides[0].SkyStrike ? "Their ships hold the sky, and will strike one of your posts once. " : "") + "Press a company, then a post. One that stays where it is digs in, and is worth twice what it is on the march.",
             1 => "Press one of your companies, then the post it should go to. The other side gives its orders at the same time, and both are carried out together.",
+            2 when laid != null && !GS.At(b, laid.Laid, 1 - me).Any() => $"{laid.Name} will cover {Low(_def!.Posts[laid.Laid])}, and fire on any who come there, until you tell them otherwise.",
             2 when laid != null => $"{laid.Name} will go on firing at {Low(_def!.Posts[laid.Laid])}, along the pale arrow, until you tell them otherwise.",
-            2 => "No more than three of your companies can be sent to a post. Every post they hold beyond two wears your will, and yours wears theirs.",
+            2 => "No more than three companies can be sent to a post, and guns and ships hit every one that stands there. Every post they hold beyond two wears your will, and yours wears theirs.",
             3 when !b.Sides[me].Fallen => $"Press {b.Sides[me].Captain}'s picture to move them. Companies strike a seventh harder beside their captain, who may be hit there, or taken if left alone.",
             _ => me == 0 ? "Take both posts before the citadel and it opens its gates, whatever their will." : "If they take both posts before the citadel, it opens its gates, whatever your will."
         };
@@ -240,7 +256,7 @@ else
     {
         var b = _b!; int h = b.Holder[q]; var here = b.Companies.Where(c => c.Alive && c.At == q).ToList(); var sign = _signs.FirstOrDefault(s => s.Post == q);
         string whose = h < 0 ? "held by nobody" : h == b.Player ? "yours" : "theirs", who = here.Count == 0 ? (h < 0 ? "" : ", with nobody in it") : ", " + string.Join(", ", here.Select(c => c.Name + " (" + c.Men + ")"));
-        string sees = sign == null ? "" : " They look set to " + (sign.Stirring ? "move from here" : "stay") + ", about " + sign.InTen + " in 10.";
+        string sees = sign == null ? "" : " They look set to " + (sign.Stirring ? "move from here" : "stay") + ", about " + (sign.Stirring ? sign.InTen : 10 - sign.InTen) + " in 10.";
         return _def!.Posts[q] + ": " + whose + who + "." + sees;
     }
 
@@ -251,7 +267,7 @@ else
         _playing = true; _skip = false; _picked = ""; _signs = new(); _log = new(); _say = "";
         foreach (var p in new[] { 0, 1 }) if (r.Plans[p].Captain >= 0) _cap[p] = r.Plans[p].Captain;
         async Task Beat(int ms) { if (_skip) return; StateHasChanged(); for (int t = 0; t < ms && !_skip; t += 60) await Task.Delay(60); }
-        _willed = ""; _voice = null;
+        _willed = ""; _voice = null; int first = 0;
         foreach (var a in r.Acts)
         {
             if (_b != b || _gone) return;
@@ -266,7 +282,8 @@ else
                 case "fight": _fight.Add(a.Post); _fire = (a.Post, a.Post); _burst = a.Post; _big = false; _say = $"They are fighting for {at}…"; await Beat(1300); _step++; _fire = null; _burst = -1; break;
             }
             if (_b != b || _gone) return;
-            if (line.Length > 0) { _say = line; _log.Add(line); }
+            // the worst of it stands at the top of the report
+            if (line.Length > 0) { _say = line; if (a.What is "captain" or "taken" || a.What == "lost" && a.Side == b.Player) _log.Insert(first++, line); else _log.Add(line); }
             foreach (var (id, men) in a.Left) { if (men < _men[id]) _hurt.Add(id); _men[id] = men; }
             switch (a.What)
             {
@@ -274,7 +291,7 @@ else
                 case "fight": if (a.Yes && b.Companies.Any(c => c.Side == a.Side && a.Companies.Contains(c.Id) && _men[c.Id] > 0)) { _holder[a.Post] = a.Side; _turned = a.Post; } break;
                 case "back": foreach (var id in a.Companies) _at[id] = a.Post; ms = 400; break;
                 case "take": if (_holder[a.Post] != a.Side) { _holder[a.Post] = a.Side; _turned = a.Post; } _fight.Remove(a.Post); break;
-                case "captain" or "taken": _down[a.Side] = true; break;
+                case "captain" or "taken": _down[a.Side] = true; _lastWords = a.Side; await Beat(3600); _lastWords = null; ms = 300; break;
                 case "away": _cap[a.Side] = a.Post; break;
                 case "lost": foreach (var id in a.Companies) _men[id] = 0; break;
             }
@@ -298,7 +315,7 @@ else
     private RenderFragment Side(int s) => __builder =>
     {
         var x = _b!.Sides[s]; bool mine = s == _b.Player; int w = _will[s];
-        <div class="gd-who @(mine ? "ours" : "theirs")" style="--c:@(mine ? Us : Them)" data-will="@w">
+        <div class="gd-who @(mine ? "ours" : "theirs") @(_down[s] ? "down" : "")" style="--c:@(mine ? Us : Them)" data-will="@w">
             <Portrait Id="@($"ground:{_def!.Id}:{s}")" Name="@x.Captain" Sex="@x.Sex" Age="@x.Age" Ancestry="@_def.Side(s).Blood" Accent="@x.Colour" Size="76" Unborn="true" Opens="false" Career="military" Rank="3" />
             <div><b>@x.Name</b><small>@x.Captain@(_down[s] ? ", struck down" : $", tactics {x.Tactics}")</small>
                 <span class="gd-will" title="Will: how much more a side will bear. It falls with men and companies lost, with its captain, and each round by six for every post the other side holds beyond two. At nothing, the side gives way."><i style="width:@(w)%"></i><em>Will @w</em></span></div>

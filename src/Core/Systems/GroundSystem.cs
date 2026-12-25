@@ -54,7 +54,7 @@ public static class GroundSystem
         if (p.Orders.Count > OrdersA(s)) return $"{OrdersA(s)} orders can reach the companies in a round";
         if (p.Orders.Select(o => o.Company).Distinct().Count() < p.Orders.Count) return "a company can be given one order";
         foreach (var o in p.Orders) if (Refusal(b, side, o) is { } no) return no;
-        foreach (int q in p.Orders.Where(o => o.Act == Go).Select(o => o.Post).Distinct()) if (After(b, side, p, q) > Room) return $"a post has room for {Room} companies";
+        foreach (int q in p.Orders.Where(o => o.Act == Go).Select(o => o.Post).Distinct()) if (After(b, side, p, q) > Room) return $"no more than {Room} companies can be at a post you send one to, counting those already there";
         if (p.Captain >= 0 && (s.Fallen || p.Captain >= Posts || b.Holder[p.Captain] != side)) return "the captain cannot go there";
         if (p.Sky >= 0 && (!s.SkyStrike || p.Sky >= Posts)) return "there is no strike from the sky to be had";
         return null;
@@ -130,6 +130,8 @@ public static class GroundSystem
             Do(new GroundAct { What = "fight", Side = came, Post = q, Yes = aWins == (came == 0), Companies = a.Concat(d).Select(c => c.Id).ToList() }, act =>
             {
                 Hurt(a, pd * Cost, act); Hurt(d, pa * Cost, act);
+                // nobody is thrown back by the dead: if one side has nobody left standing, the other has the post
+                if (a.Any(c => c.Alive) != d.Any(c => c.Alive)) { aWins = a.Any(c => c.Alive); act.Yes = aWins == (came == 0); }
             });
             // the side that had the worse of it leaves: back the way it came, or to a post of its own beside this one with room; if there is none, it lays down its arms
             var out_ = aWins ? d : a; var stay = aWins ? a : d;
@@ -159,15 +161,19 @@ public static class GroundSystem
         for (int s = 0; s < 2; s++) if (!b.Sides[s].Fallen && b.Holder[b.Sides[s].CaptainAt] != s)   // the captain goes with the companies; one who stood alone may be caught
         {
             int was = b.Sides[s].CaptainAt; bool alone = !r.Acts.Any(a => a.What == "fight" && a.Post == was);
-            if (alone && rng.NextDouble() < Caught) { b.Sides[s].Fallen = true; b.Sides[s].Fate = "taken"; Will(s, WillForCaptain); r.Acts.Add(new GroundAct { What = "taken", Side = s, Post = was }); continue; }
-            b.Sides[s].CaptainAt = Enumerable.Range(0, Posts).Where(q => b.Holder[q] == s).OrderByDescending(q => At(b, q, s).Count()).ThenBy(q => q).Cast<int?>().FirstOrDefault() ?? b.Sides[s].CaptainAt;
-            if (alone && b.Sides[s].CaptainAt != was) r.Acts.Add(new GroundAct { What = "away", Side = s, From = was, Post = b.Sides[s].CaptainAt });
+            // by a road there is, to ground of their own; with no such road they are taken
+            int to = RoadsOf(b.Kind)[was].Where(q => b.Holder[q] == s).OrderByDescending(q => At(b, q, s).Count()).ThenBy(q => q).Cast<int?>().FirstOrDefault() ?? -1;
+            if (to < 0 || alone && rng.NextDouble() < Caught) { b.Sides[s].Fallen = true; b.Sides[s].Fate = "taken"; Will(s, WillForCaptain); r.Acts.Add(new GroundAct { What = "taken", Side = s, Post = was }); continue; }
+            b.Sides[s].CaptainAt = to;
+            if (alone) r.Acts.Add(new GroundAct { What = "away", Side = s, From = was, Post = b.Sides[s].CaptainAt });
         }
-        // 7. will
+        // 7. will. If both give way in the same round, the one that would have gone the less far below nothing holds out by a hair (the defender, if they are even)
+        var raw = new int[2]; for (int s = 0; s < 2; s++) raw[s] = b.Sides[s].Will - (int)Math.Round(s == 0 ? will0 : will1) - (int)(WillForPost * Math.Max(0, Held(b, 1 - s) - 2)) - wears;
+        int hair = raw[0] <= 0 && raw[1] <= 0 ? raw[0] > raw[1] ? 0 : 1 : -1;
         for (int s = 0; s < 2; s++)
         {
             int ground = (int)(WillForPost * Math.Max(0, Held(b, 1 - s) - 2)); r.WillForGround[s] = ground;
-            b.Sides[s].Will = Math.Max(0, b.Sides[s].Will - (int)Math.Round(s == 0 ? will0 : will1) - ground - wears);
+            b.Sides[s].Will = Math.Max(s == hair ? 1 : 0, raw[s]);
             r.Will[s] = b.Sides[s].Will;
         }
         r.Holder = b.Holder.ToArray(); b.Rounds.Add(r);
@@ -196,6 +202,24 @@ public static class GroundSystem
         foreach (var g in b.Companies.Where(c => c.Alive && c.Side == side && c.Kind == Guns && !goes.ContainsKey(c.Id) && (plan.Orders.FirstOrDefault(o => o.Company == c.Id) is { } o ? o.Act == Strike ? o.Post : -1 : c.Laid) == post)) Toll(StrikeMen * Math.Sqrt(theirs.Count) * g.Men / 100.0 * Of(b.Kind).Guns);
         theirs = theirs.Where(c => c.Men >= 10).ToList(); if (theirs.Count == 0) return 99;
         double p = Power(b, post, mine, c => goes.ContainsKey(c.Id) ? c.At : -1, plan.Captain >= 0 ? plan.Captain : b.Sides[side].CaptainAt), q = Power(b, post, theirs, _ => -1, b.Sides[1 - side].CaptainAt);
+        return Chance(p, q);
+    }
+
+    /// <summary>The most that could come at a post of one side's this round: the three strongest who stand beside it, as far as their orders go.</summary>
+    public static GroundPlan WorstAt(GroundBattle b, int side, int post)
+    {
+        var come = b.Companies.Where(c => c.Alive && c.Side != side && c.Kind != Guns && Beside(b, c.At, post)).OrderByDescending(c => c.Men * Coming(c.Kind)).ThenBy(c => c.Id).Take(Math.Min(Room, OrdersA(b.Sides[1 - side])));
+        return new GroundPlan(come.Select(c => new GroundOrder(c.Id, Go, post)).ToList());
+    }
+    /// <summary>The chance, in a hundred, that a post is held against that; null where nobody can come, or where none of this side's would be standing.</summary>
+    public static int? HoldAt(GroundBattle b, int side, GroundPlan plan, int post)
+    {
+        var goes = plan.Orders.Where(o => o.Act == Go).ToDictionary(o => o.Company, o => o.Post); var mine = b.Companies.Where(c => c.Alive && c.Side == side && goes.GetValueOrDefault(c.Id, c.At) == post).ToList();
+        var come = WorstAt(b, side, post).Orders.Select(o => b.Companies.First(c => c.Id == o.Company)).ToList(); if (mine.Count == 0 || come.Count == 0 || At(b, post, 1 - side).Any()) return null;
+        return Chance(Power(b, post, mine, c => goes.ContainsKey(c.Id) ? c.At : -1, plan.Captain >= 0 ? plan.Captain : b.Sides[side].CaptainAt), Power(b, post, come, c => c.At, b.Sides[1 - side].CaptainAt));
+    }
+    private static int Chance(double p, double q)
+    {
         int won = 0; const int n = 40; for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) if (p * (DiceLow + (DiceHigh - DiceLow) * (i + .5) / n) > q * (DiceLow + (DiceHigh - DiceLow) * (j + .5) / n)) won++;
         return Math.Clamp((int)Math.Round(100.0 * won / (n * n)), 1, 99);
     }
@@ -273,7 +297,7 @@ public static class GroundSystem
     /// <summary>What is seen of a post the other side holds companies at: whether they look set to leave it, and how likely that is, in ten.</summary>
     public sealed record GroundSign(int Post, bool Stirring, int InTen);
     private const int Hopeless = 12;
-    public const double SignTrue = 0.75;
+    public const double SignTrue = 0.85;
     public static List<GroundSign> SignsOf(GroundBattle b, int viewer)
     {
         int foe = 1 - viewer; var signs = new List<GroundSign>(); if (b.Over) return signs; var plan = TheirPlan(b, foe);
@@ -281,7 +305,8 @@ public static class GroundSystem
         {
             var here = At(b, q, foe).ToList(); if (here.Count == 0) continue;
             bool truth = plan.Orders.Any(o => o.Act == Go && here.Any(c => c.Id == o.Company)); var u = new SplitMix64Rng(b.Seed ^ (ulong)(b.Round * 6151 + q * 389 + 5)).NextDouble();
-            signs.Add(new(q, u < SignTrue ? truth : !truth, (int)Math.Round(10 * SignTrue)));
+            bool says = u < SignTrue ? truth : !truth; double before = foe == 0 ? 0.52 : 0.40, yes = before * (says ? SignTrue : 1 - SignTrue), no = (1 - before) * (says ? 1 - SignTrue : SignTrue);
+            signs.Add(new(q, says, (int)Math.Round(10 * yes / (yes + no))));   // what the sign is worth, given how often a side of that kind leaves a post at all (measured; GroundTests holds it to that)
         }
         return signs;
     }
