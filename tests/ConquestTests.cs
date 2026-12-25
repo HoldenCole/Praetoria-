@@ -89,6 +89,31 @@ public class ConquestTests
     };
     private static int Far(CS r, string a, string b) { var seen = new Dictionary<string, int> { [a] = 0 }; var q = new Queue<string>(); q.Enqueue(a); while (q.TryDequeue(out var x)) { if (x == b) return seen[x]; foreach (var n in r.Def.Next(x)) if (seen.TryAdd(n, seen[x] + 1)) q.Enqueue(n); } return 99; }
 
+    /// <summary>The odds in the sky are the one who comes': the larger fleet has the better of it whichever side it is on, wherever they meet, and whichever of the two came.</summary>
+    [Fact]
+    public void TheSkyIsTheLargerFleets_WhoeverComes()
+    {
+        foreach (var d in Content.Conquest.Wars) for (int big = 0; big < 2; big++) foreach (var at in d.Worlds)
+        {
+            var r = Of(d.Id); var c = r.Begin(-1, 3); var f = c.Fleets.First(x => x.Side == big); var o = c.Fleets.First(x => x.Side != big); o.Ships.RemoveRange(3, o.Ships.Count - 3);
+            foreach (int ready in new[] { 100, 60 }) { f.Ready = ready; int come = r.SkyChance(c, f, o, at.Id), wait = 100 - r.SkyChance(c, o, f, at.Id); _out.WriteLine($"{d.Id} {at.Id} side {big} ready {ready}: comes {come}, waits {wait}"); Assert.True(come > 52 && wait > 52, $"{at.Name}, side {big}, ready {ready}: {come} coming, {wait} waiting"); }
+        }
+    }
+
+    /// <summary>A field turned about is the same field: as open, as sheltered, and as good to attack.</summary>
+    [Fact]
+    public void AMirroredField_IsTheSameField()
+    {
+        foreach (var f in Content.Ground.Fields.Values) { var m = f.Mirror(); Assert.True(m.Mirrored); for (double x = -150; x <= 150; x += 6) for (double y = -84; y <= 90; y += 6) { Assert.Equal(f.Open(x, y), m.Open(-x, y)); Assert.Equal(f.Cover(x, y), m.Cover(-x, y), 3); } }
+    }
+    /// <summary>The player's own fleet and garrison do not run unless they are told to.</summary>
+    [Fact]
+    public void ThePlayersOwn_AreAskedFirst()
+    {
+        var r = Of("crown"); var c = r.Begin(1, 9); c.Turn = 0; var f = c.Fleets.First(x => x.Side == 0); var o = c.Fleets.First(x => x.Side == 1); f.At = "belts"; f.Came = "vigil"; o.At = "tern"; o.Ships.RemoveRange(1, o.Ships.Count - 1); f.Companies.ForEach(k => k.Men = 100); c.World("tern").Garrison.RemoveRange(2, c.World("tern").Garrison.Count - 2);
+        c.World("belts").Owner = 0; c.World("vigil").Owner = 0; Assert.True(r.Move(c, f, "tern")); Assert.Equal("sky", c.Fight?.Stage); Assert.True(r.Withdraw(c)); Assert.NotEqual("tern", o.At); Assert.NotEmpty(o.At); Assert.Equal("land", c.Fight?.Stage); Assert.True(r.Land(c)); Assert.Equal("ground", c.Fight?.Stage); Assert.True(r.GiveUp(c)); Assert.Equal(0, c.World("tern").Owner); Assert.Null(c.Fight);
+    }
+
     /// <summary>Eighty wars of each leave a share uncertain by some eight in a hundred, and a rush is allowed that much and no more.</summary>
     [Fact]
     public void NoHabitWinsAWar()

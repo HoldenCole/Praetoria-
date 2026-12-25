@@ -30,6 +30,10 @@ public sealed class GroundField
             _cover[k] = c;
         }
     }
+    /// <summary>True for a field that is the painted one the other way about.</summary>
+    public bool Mirrored { get; private init; } private GroundField? _mirror;
+    /// <summary>The same field with its left and right changed over, for a second world of the kind.</summary>
+    public GroundField Mirror() => _mirror ??= new(Kind, -Land, Solid.Select(b => b with { X = -b.X, Turn = -b.Turn }).ToList(), Soft.Select(s => s with { X = -s.X }).ToList()) { Mirrored = true };
     private static double Away(Block b, double x, double y)
     {
         double t = b.Turn * Math.PI / 180, c = Math.Cos(t), s = Math.Sin(t), u = Math.Abs((x - b.X) * c + (y - b.Y) * s) - b.W / 2, v = Math.Abs(-(x - b.X) * s + (y - b.Y) * c) - b.D / 2;

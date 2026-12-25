@@ -18,16 +18,19 @@ the sky is fought in, `Presentation/ConquestProse.cs` the telling; the screen is
 
 - **A season**: one move of one fleet by one lane, any buying, then the other side. Worlds a picked fleet can reach show the odds.
 - **A world** with a fleet over it is fought for in the sky, then on the ground. Either is fought by hand in the windows the game has, or left to the admiral or the captain.
-  A fleet does not wait for a fight it has 12 in 100 of winning or less; a garrison goes out of a world at 7 in 100 or less.
+  An enemy fleet does not wait for a fight it has 15 in 100 of winning or less, unless it is cornered; a garrison goes out of a world at 7 in 100 or less. The player's own fleet, and
+  a garrison of two companies or more, never leave unless they are told to: the sheet has a button for it.
+- **A seat** ends the war. Where a war has no prize to be taken first, nobody can land on a seat before two of the worlds beside it are theirs.
+- **Six painted fields, more worlds.** A second world of a kind has its field the other way about, and the places on it have the names its own people use (`mirror`, `places`).
 - **Supply** comes from worlds joined to the seat. It buys ships (eight to a fleet), companies (six), and one of each advantage for the next battle: torpedoes, boarders, a strike
   from orbit, surgeons.
 - **People carry over.** Admirals and captains are hurt, killed or taken and others step up; companies keep their losses, their victories and the places on their flags; ships
-  keep their battles. The last page says what became of each.
+  keep their battles, and the ones that boarders take join the winner. Commanders who have met before are said to have. The last page also has the three who did most against you. The last page says what became of each.
 - **Anvil's Rest**: Harrow must hold the yard when the twelfth season ends, or take Greywater; Voss the reverse. The yard launches a frigate every third season for its holder.
 - **The Crown Comes Back**: the Crown must take Aurelia Prime or hold nine of twelve worlds at once in fourteen seasons. Its engines strike a ship from its largest fleet every third season.
 
-Measured (`tests/ConquestTests.cs`, wars fought by the enemy's own mind on both sides): the first side wins 41 in 100 of Anvil's Rest and 57 of the Crown; 69 and 63 in 100 of the
-battles are between 30 and 70; there are about 8 and 5 battles in a war. Sitting still loses. Rushing the prize does no better than thinking. The staff's odds on the ground are what happens.
+Measured (`tests/ConquestTests.cs`, wars fought by the enemy's own mind on both sides): the first side wins 44 in 100 of Anvil's Rest and 46 of the Crown; 63 and 57 in 100 of the
+battles are between 30 and 70; there are about 8 and 6 battles in a war. Sitting still loses. Rushing the prize does no better than thinking. The staff's odds on the ground are what happens.
 `validate_praetoria.py` checks a war's file: lanes that join, seats held, fleets at home, captains with lines, no name used twice.
 
 The staff's table of odds in the sky is written down in `FleetSystem.ChanceTable`; working it out held a browser for 3.5 seconds at the first battle. A test says when it must be written down again.

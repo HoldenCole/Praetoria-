@@ -29,7 +29,7 @@ public sealed class SkyStage
         foreach (var f in new[] { came, there })
         {
             string h = House(f.Side); var house = w.Houses[h]; var edges = c.Sides[f.Side].Edges; house.Treasury.Manpower = edges.Contains("boarders") ? 40 : 0; house.Treasury.Isotopes = edges.Contains("torpedoes") ? 1 : 0;
-            if (d.Person(f.Admiral) is { } p && c.Person(p.Id) is { } now)
+            if (d.Person(f.Admiral) is { } p && c.Person(p.Id) is { Fate: "" } now && now.Until <= c.Season)
             {
                 w.Characters[p.Id] = new Character { Id = p.Id, Name = p.Name, Sex = p.Sex, Age = p.Age, HouseId = h, CareerTrack = "naval", CareerRank = 5, Skills = new() { ["tactics"] = now.Tactics, ["gunnery"] = 3, ["leadership"] = 3 } }; house.Members.Add(p.Id); house.HeadId = p.Id; if (f.Side == player) w.ProtagonistId = p.Id;
             }
@@ -45,6 +45,8 @@ public sealed class SkyStage
 
     /// <summary>The blood a commander's face is painted from.</summary>
     public string Blood(string person) => _def.Blood(person);
+    /// <summary>The chance of the side that came, in a hundred. The battle calls the one whose world it is the defender, so a fleet that comes back to a world of its own is that.</summary>
+    public int Chance(int came) => Battle.Attacker.HouseId == House(came) ? Battle.Chance : 100 - Battle.Chance;
     public bool Done => !World.Joined.Contains(Battle);
     private string Mine => World.Protagonist?.HouseId ?? "";
     /// <summary>A round played by hand.</summary>
@@ -57,9 +59,9 @@ public sealed class SkyStage
     {
         var rec = World.Battles[^1]; int won = rec.WinnerId == House(0) ? 0 : 1; var lost = new List<string>[2]; var fell = new string[2]; var killed = new bool[2];
         for (int s = 0; s < 2; s++) { var x = Battle.Side(House(s)); lost[s] = x.Names.Take(x.Lost).ToList(); fell[s] = x.FallenId; killed[s] = x.Killed; }
-        return new(won, lost, fell, killed, Battle.Side(House(1 - won)).Prizes, Battle.Withdrew.Length > 0, Battle.Chance);
+        return new(won, lost, fell, killed, Battle.Side(House(1 - won)).Prizes, Battle.Withdrew.Length > 0, rec.TakenNames(House(1 - won)));
     }
 }
 
-/// <summary>What came of a battle in the sky: who held the field, the ships each lost by name, who fell and whether it killed them, and the attacker's chance beforehand.</summary>
-public sealed record SkyResult(int Winner, List<string>[] Lost, string[] Fell, bool[] Killed, int PrizesOfBeaten, bool Withdrew, int Chance);
+/// <summary>What came of a battle in the sky: who held the field, the ships each lost by name, who fell and whether it killed them, and which of the beaten side's ships the winner took and did not sink.</summary>
+public sealed record SkyResult(int Winner, List<string>[] Lost, string[] Fell, bool[] Killed, int PrizesOfBeaten, bool Withdrew, List<string> Taken);

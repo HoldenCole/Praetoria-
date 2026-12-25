@@ -178,7 +178,7 @@ public static class GroundSystem
         else if (c.Calm > 3) c.Spirit = Math.Min(25 + c.Men * .75, c.Spirit + Step * (Led(b, c) ? 3.4 : 2) * (c.Moving ? .6 : 1));
         if (!c.Broken && !c.Lost && (c.Spirit <= 0 || c.Men < 12))
         {
-            c.Broken = true; c.Breaks++; c.Spirit = 0; c.Target = null; c.Firing = null; c.Path = b.Field.Way(c.At, Home(b, c.Side)); s.Will -= WillBreak; var by = h.By != null ? b.Of(h.By) : null; if (by != null) by.Won++;
+            c.Broken = true; c.Breaks++; c.Spirit = 0; c.Target = null; c.Firing = null; c.Path = b.Field.Way(c.At, Home(b, c.Side)); s.Will -= WillBreak; var by = h.By != null ? b.Of(h.By) : null; if (by != null && c.Breaks == 1) by.Won++;
             if (c.Men < 28 || c.Breaks > 2) { c.Lost = true; s.Will -= WillLost; b.Events.Add(new(b.Time, "lost", c.Side, c.Id, h.By ?? "", c.X, c.Y)); } else b.Events.Add(new(b.Time, "broke", c.Side, c.Id, h.By ?? "", c.X, c.Y));
             foreach (var o in b.Companies.Where(o => o.Side == c.Side && o != c && o.Fights && o.At.To(c.At) < 34)) o.Spirit -= 9;   // those who see them go
             foreach (var o in b.Companies.Where(o => o.Side != c.Side && o.Fights && o.At.To(c.At) < 50)) o.Spirit = Math.Min(100, o.Spirit + 8);

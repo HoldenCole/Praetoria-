@@ -141,7 +141,7 @@ else
         if (first || _focus) { _focus = false; try { await _root.FocusAsync(true); } catch (Exception) { } }
         if (_fresh && _b is { } b)
         {
-            _fresh = false; var f = b.Field; var setup = new { kind = b.Kind, me = b.Player, colours = b.Sides.Select(s => s.Colour).ToArray(), places = _def!.Places.Select(p => new object[] { p.Name, p.X, p.Y }).ToArray(), solid = f.Solid.Select(s => new[] { s.X, s.Y, s.W, s.D, s.H, s.Turn }).ToArray(), soft = f.Soft.Select(s => new[] { s.X, s.Y, s.R, s.Stops }).ToArray(),
+            _fresh = false; var f = b.Field; var setup = new { kind = b.Kind, me = b.Player, colours = b.Sides.Select(s => s.Colour).ToArray(), places = _def!.Places.Select(p => new object[] { p.Name, p.X, p.Y }).ToArray(), solid = f.Solid.Select(s => new[] { s.X, s.Y, s.W, s.D, s.H, s.Turn }).ToArray(), flip = f.Mirrored, soft = f.Soft.Select(s => new[] { s.X, s.Y, s.R, s.Stops }).ToArray(),
                 companies = b.Companies.Select((c, i) => new { id = c.Id, name = c.Name, kind = c.Kind, side = c.Side, no = i, men = R(c.Men) }).ToArray(), now = Now(b) };
             try { _open = await Js.InvokeAsync<bool>("praetoriaGround.open", _stage, _self, System.Text.Json.JsonSerializer.Serialize(setup)); _fault = !_open && _b == b; } catch (JSException) { _fault = true; }
             if (_fault) StateHasChanged();
@@ -203,7 +203,7 @@ else
         var x = _b!.Sides[s]; bool mine = s == _b.Player; int w = (int)Math.Ceiling(x.Will);
         <div class="gd-who @(mine ? "ours" : "theirs") @(x.Fallen ? "down" : "")" style="--c:@(mine ? Us : Them)" data-will="@w">
             <Portrait Id="@(Face(s))" Name="@x.Captain" Sex="@x.Sex" Age="@x.Age" Ancestry="@_def.Side(s).Blood" Accent="@x.Colour" Size="76" Unborn="true" Opens="false" Career="military" Rank="3" />
-            <div><b>@x.Name</b><small>@x.Captain@(x.Fallen ? ", struck down" : $", tactics {x.Tactics}")</small>
+            <div><b>@x.Name</b><small>@x.Captain@(x.Fallen ? x.Fate == "taken" ? ", taken" : ", struck down" : $", tactics {x.Tactics}")</small>
                 <span class="gd-will" title="Will: how much more a side will bear. It falls with every man, with every company that breaks and with the captain. At nothing, the side gives way."><i style="width:@(w)%"></i><em>Will @w</em></span></div>
         </div>
     };

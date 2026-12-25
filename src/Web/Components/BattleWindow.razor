@@ -89,13 +89,13 @@
                 <div class="bt-hand">
                     @foreach (var card in BattleTactics.Cards)
                     {
-                        string id = card.Id; bool spent = us.Spent.Contains(id); string? no = fs.TacticRefusal(w, us, id);
+                        string id = card.Id; bool spent = us.Spent.Contains(id); string? no = fs.TacticRefusal(w, us, id); if (Stage != null && no != null && !spent && id is BattleTactics.Boarding or BattleTactics.Torpedoes) no = no != null && Stage != null && !spent ? (id == BattleTactics.Boarding ? "none were bought for this battle, or the lines are not close enough yet" : "none were bought for this battle") : no;
                         <PickCard Icon="@Glyph(id)" Label="@card.Name" Sub="@(card.Once ? "Once a battle" : "Any round")" Locked="@(no != null)" Mark="@(spent ? "played" : "")"
                                   Tip="@(card.Says + (no != null && !spent ? " Not now: " + no + "." : ""))" Class="@("bt-card" + (spent ? " spent" : ""))" data-tactic="@id" data-spent="@(spent ? "1" : "0")" OnClick="() => Play(id, no)" />
                     }
                 </div>
                 @foreach (var n in b.Notes.Where(n => n.Contains("'s line before a shot was fired", StringComparison.Ordinal) || n.Contains("'s line after round", StringComparison.Ordinal) || n.Contains(" changed sides ", StringComparison.Ordinal))) { <p class="bt-note" data-muster="1">@(n).</p> }
-                <p class="bt-note" title="@($"A fleet of yours that comes to {b.Place} while the battle stands joins your line and fights in every round after it; a free company hired away before a shot is fired leaves the other line for yours.")">A round played is final: Undo does not take it back, nor what was done before it this year.</p>
+                @if (Stage == null) { <p class="bt-note" title="@($"A fleet of yours that comes to {b.Place} while the battle stands joins your line and fights in every round after it; a free company hired away before a shot is fired leaves the other line for yours.")">A round played is final: Undo does not take it back, nor what was done before it this year.</p> }
             }
             </div>
             @if (live != null)
@@ -117,7 +117,7 @@
                     <h3 class="bt-head">@BattleProse.Head(rec, mine)<span class="bt-tally" data-tally="1" data-lost-ours="@rec.LostBy(mine)" data-lost-theirs="@rec.LostBy(them.HouseId)">: @BattleProse.Tally(rec, mine).</span></h3>
                     @if (FleetSystem.TurnedIn(rec, mine) is { Length: > 0 } turned) { <p class="bt-turning" data-turned-in="1">@turned</p> }
                     @if (burning.Length > 0) { <p class="bt-burning">@burning</p> }
-                    @if (back.Length > 0) { <p class="bt-back" data-fell-back="@(rec.FellBackTo.Length > 0 ? rec.FellBackTo : rec.Sheltered.Length > 0 ? "shelter" : "scattered")">@back</p> }
+                    @if (back.Length > 0 && Stage == null) { <p class="bt-back" data-fell-back="@(rec.FellBackTo.Length > 0 ? rec.FellBackTo : rec.Sheltered.Length > 0 ? "shelter" : "scattered")">@back</p> }
                     @foreach (var n in rec.Notes.Where(n => n.StartsWith("The weaker side won", StringComparison.Ordinal) || n.StartsWith("The battle waited", StringComparison.Ordinal))) { <p class="bt-note">@(n).</p> }
                     @{ /* the record's own names, as the Wars tab gives them (the playtest of 2026-12, I25, I26 and I31) */
                        var sunkUs = rec.SunkNames(mine); var boardedUs = rec.TakenNames(mine); var sunkThem = rec.SunkNames(them.HouseId); var boardedThem = rec.TakenNames(them.HouseId); }
@@ -128,7 +128,7 @@
                     @if (boardedUs.Count > 0) { <p class="bt-names">Taken by their prize crews: @BattleProse.Hulls(boardedUs).</p> }
                     @if (sunkThem.Count > 0) { <p class="bt-names">Sunk from theirs: @BattleProse.Hulls(sunkThem).</p> }
                     @if (boardedThem.Count > 0) { <p class="bt-names">Taken by your prize crews: @BattleProse.Hulls(boardedThem).</p> }
-                    @if (won && rec.Plunder > 0) { <p class="bt-spoils" data-spoils="1">Plunder from the wreck: @Money.Credits(rec.Plunder).</p> }
+                    @if (won && rec.Plunder > 0 && Stage == null) { <p class="bt-spoils" data-spoils="1">Plunder from the wreck: @Money.Credits(rec.Plunder).</p> }
                     <ol class="bt-log">
                         @for (int k = 0; k < rec.Rounds.Count; k++)
                         {

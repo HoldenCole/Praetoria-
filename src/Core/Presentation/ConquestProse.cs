@@ -17,12 +17,28 @@ public static class ConquestProse
         var x = c.Fight!; var w = d.World(x.World); int by = x.By; GroundSideDef Of(int side)
         {
             int s = side == 0 ? by : 1 - by; var p = d.Person(x.Leads[s]); var g = b.Sides[side];
-            return new(g.Name, g.Colour, g.Captain, g.Sex, g.Age, g.Tactics, p != null ? d.Blood(p.Id) : d.Sides[s].Blood, Array.Empty<(string, string)>(), p?.Voice ?? Nobody);
+            return new(g.Name, g.Colour, g.Captain, g.Sex, g.Age, g.Tactics, p != null ? d.Blood(p.Id) : d.Sides[s].Blood, Array.Empty<(string, string)>(), With(p, x.Seed, side));
         }
         string open = c.Player == by ? $"The companies are down, and {w.Name} is in front of you. {w.Line}" : $"They came down out of the smoke, and you have {w.Name} to hold. {w.Line}";
-        return new("war:" + x.World, w.Ground, w.Name, "", w.Line, open, ground.Battles.FirstOrDefault(g => g.World == w.Ground)?.Places ?? Array.Empty<GroundPlace>(), b.Sides[0].SkyStrike ? 0 : -1, b.Chance, Of(0), Of(1));
+        return new("war:" + x.World, w.Ground, w.Name, "", w.Line, open, Places(w, ground), b.Sides[0].SkyStrike ? 0 : -1, b.Chance, Of(0), Of(1));
     }
 
+    /// <summary>What a person says in a battle of a war, with a closing word for the battle and not for the war: what became of them is told once, on the last page.</summary>
+    private static GroundVoice With(WarPersonDef? p, ulong seed, int side)
+    {
+        var v = p?.Voice ?? Nobody; string n = p?.Name ?? "The officer in command"; int k = (int)((seed >> 7) % 4) + side;
+        return v with
+        {
+            Won = (k % 5) switch { 0 => $"{n} went round the companies before eating anything.", 1 => $"{n} had the names of the dead written down that night, while people still knew them.", 2 => $"{n} slept for four hours, and was asked for orders in three of them.", 3 => $"{n} sent one line to the fleet, and it was a list of what was needed.", _ => $"{n} walked back over the ground by daylight, and said very little." },
+            Fell = (k % 5) switch { 0 => $"{n} was the last to come away.", 1 => $"{n} counted those who had come back, and then counted again.", 2 => $"{n} wrote it up in half a page and blamed nobody in it.", 3 => $"{n} asked for the wounded to be let through, and they were.", _ => $"{n} would not talk about it, and was not asked twice." }
+        };
+    }
+    private static IReadOnlyList<GroundPlace> Places(WarWorldDef w, GroundCatalog ground)
+    {
+        var L = ground.Battles.FirstOrDefault(g => g.World == w.Ground)?.Places ?? Array.Empty<GroundPlace>(); return L.Select((p, i) => new GroundPlace(i < w.Places.Count ? w.Places[i] : p.Name, w.Mirror ? -p.X : p.X, p.Y)).ToList();
+    }
+    /// <summary>What two commanders have to do with one another already, or "".</summary>
+    public static string Before(ConquestWar c, WarDef d, string mine, string foe) => c.Person(mine)?.Met.GetValueOrDefault(foe) is { } m && d.Person(mine) is { } a && d.Person(foe) is { } b ? m.Won ? $"{b.Name} lost to {a.Name} {m.Place}, and has not forgotten it." : $"{b.Name} had the better of {a.Name} {m.Place}." : "";
     public static string Season(int n) => Counted.Nth(n);
     private static string Cap(string s) => char.ToUpperInvariant(s[0]) + s[1..];
 
@@ -32,7 +48,7 @@ public static class ConquestProse
         int won = c.Winner; if (won < 0) return ""; string name(int s) => d.Sides[s].House; var parts = new List<string>();
         if (c.Ended == "seat")
         {
-            var seat = d.World(d.Sides[1 - won].Seat); parts.Add($"{seat.Name} fell in the {Season(c.Season)} season, and a house without its seat has nobody to send supply and nobody to ask for it.");
+            var seat = d.World(d.Sides[1 - won].Seat); parts.Add($"{seat.Name} fell in the {Season(c.Season)} season, and after that there was nobody to send supply and nobody to ask for it.");
         }
         else if (d.Prize.Length > 0)
         {
@@ -48,11 +64,11 @@ public static class ConquestProse
     /// <summary>What a person did in the war, in one line.</summary>
     public static string Did(WarPerson p)
     {
-        if (p.Deeds.Count == 0) return "Was never called on."; var L = p.Deeds.TakeLast(4).ToList(); string s = string.Join(". ", L) + "."; return p.Deeds.Count > 4 ? $"{Cap(Counted.Word(p.Deeds.Count - 4))} other {(p.Deeds.Count == 5 ? "entry" : "entries")}, and then: {char.ToLowerInvariant(s[0]) + s[1..]}" : s;
+        if (p.Deeds.Count == 0) return "Was never called on."; var L = p.Deeds.TakeLast(4).ToList(); string s = string.Join(". ", L) + "."; int n = p.Deeds.SkipLast(4).Count(x => !x.StartsWith("Was ", StringComparison.Ordinal)); return n > 0 ? $"{Cap(Counted.Word(n))} other {(n == 1 ? "battle" : "battles")}, and then: {char.ToLowerInvariant(s[0]) + s[1..]}" : s;
     }
     /// <summary>What became of them afterwards, for those who have it written.</summary>
     public static string After(WarDef d, ConquestWar c, WarPerson p) => p.Fate == "killed" ? "" : p.Fate == "taken" ? c.Winner == p.Side ? "Came home when the prisoners were exchanged." : "Was sent home in the spring, on foot from the port." : d.Person(p.Id) is { } w ? c.Winner == p.Side ? w.Won : w.Lost : "";
-    public static string Grade(WarCompany k) => k.Grade == 0 ? "raw" : k.Grade == 1 ? "seasoned" : "old soldiers";
+    public static string Grade(WarCompany k) => k.Grade == 0 ? "untried" : k.Grade == 1 ? "seasoned" : "old soldiers";
     public static string Kind(string k) => k switch { "assault" => "Storm troops", "guns" => "Guns", _ => "Line" };
     /// <summary>A company's story, for its hover.</summary>
     public static string Life(WarCompany k) => $"{k.Name}, {Kind(k.Kind).ToLowerInvariant()}, {k.Men} men, {Grade(k)}.{(k.Honour.Length > 0 ? $" {k.Honour} is on its flag." : "")}{(k.Deeds.Count > 0 ? "\n" + string.Join("\n", k.Deeds) : "\nIt has not fought yet.")}";

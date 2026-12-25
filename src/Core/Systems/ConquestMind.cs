@@ -39,7 +39,7 @@ public sealed class ConquestMind
     private double Ground(Board b, Piece a, string at) { if (b.Hold[at] <= 0) return 1; int s = a.F.Side; return ConquestSystem.GroundChance(ConquestSystem.Strength(a.F.Companies) * a.Land, b.Hold[at], _r.Tactics(_c, _r.Leader(_c, s, at, a.F)), _r.Tactics(_c, _r.Leader(_c, 1 - s, at, null)), _r.Def.World(at).Ground, _r.Def.World(at).Kind, false) / 100.0; }
 
     /// <summary>The chance that a fleet takes a world, coming to it now.</summary>
-    private double Takes(Board b, Piece a, string to) { double p = 1; if (b.Own[to] == 1 - a.F.Side && b.Hold[to] > 0 && (!_r.Def.Next(to).Any(n => b.Own[n] == a.F.Side) || _r.Def.World(to).Kind == ConquestSystem.Seat && _r.Def.Prize.Length > 0 && b.Own[_r.Def.Prize] != a.F.Side)) return 0; var foe = b.Fleets.FirstOrDefault(x => x.At == to && x.F.Side != a.F.Side); if (foe != null) p *= Sky(a, foe, to); if (b.Own[to] != a.F.Side) p *= a.F.Companies.Count == 0 && b.Hold[to] > 0 ? 0 : Ground(b, a, to); return p; }
+    private double Takes(Board b, Piece a, string to) { double p = 1; if (b.Own[to] == 1 - a.F.Side && b.Hold[to] > 0 && (!_r.Def.Next(to).Any(n => b.Own[n] == a.F.Side) || _r.Def.World(to).Kind == ConquestSystem.Seat && _r.Def.Prize.Length > 0 && b.Own[_r.Def.Prize] != a.F.Side || _r.SeatShut(to, id => b.Own[id], a.F.Side))) return 0; var foe = b.Fleets.FirstOrDefault(x => x.At == to && x.F.Side != a.F.Side); if (foe != null) p *= Sky(a, foe, to); if (b.Own[to] != a.F.Side) p *= a.F.Companies.Count == 0 && b.Hold[to] > 0 ? 0 : Ground(b, a, to); return p; }
     private double Score(Board b)
     {
         double v = 0; foreach (var (id, o) in b.Own) if (o >= 0) v += (o == _me ? 1 : -1) * _worth[id];

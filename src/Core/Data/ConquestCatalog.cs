@@ -25,8 +25,8 @@ public sealed record WarRule(string Kind, int Side, string World, int Every, str
 public sealed record WarSideDef(string House, string Short, string Colour, string Blood, string Seat, int Supply, string Opening, string Aim, string Won, string Lost, IReadOnlyList<WarFleetDef> Fleets, IReadOnlyList<string> Ships, IReadOnlyList<string> Companies);
 public sealed record WarFleetDef(string Id, string Name, string At, string Admiral, string Captain, IReadOnlyList<(string Class, string Name)> Ships, IReadOnlyList<(string Kind, string Name)> Companies);
 
-/// <summary>A world of the war. Kind: "open" (falls to whoever comes, unless somebody is left to hold it), "fort" or "seat". Planet: the look of it. Ground: the field it is fought over on.</summary>
-public sealed record WarWorldDef(string Id, string Name, double X, double Y, string Planet, string Ground, string Kind, int Worth, int Owner, int Belt, bool Giant, string Line, string Warden, IReadOnlyList<(string Kind, string Name)> Garrison);
+/// <summary>A world of the war. Mirror: its field is the painted one the other way about. Places: what its own people call the parts of it, in the order of ground.json. Opens: how it took it when the first fleet came, while it was nobody's. Kind: "open" (falls to whoever comes, unless somebody is left to hold it), "fort" or "seat". Planet: the look of it. Ground: the field it is fought over on.</summary>
+public sealed record WarWorldDef(string Id, string Name, double X, double Y, string Planet, string Ground, string Kind, int Worth, int Owner, int Belt, bool Giant, string Line, string Warden, IReadOnlyList<(string Kind, string Name)> Garrison, bool Mirror, string Opens, IReadOnlyList<string> Places);
 public sealed record WarPersonDef(string Id, int Side, string Role, string Name, string Sex, int Age, int Tactics, string Line, GroundVoice? Voice, string Won, string Lost, string Blood = "");
 
 public sealed class ConquestCatalog
@@ -53,7 +53,7 @@ public sealed class ConquestCatalog
         return (I(r, "order"), new WarDef(S(r, "id"), S(r, "name"), S(r, "when"), S(r, "line"), I(r, "seasons"), I(r, "first"), S(r, "prize"), I(r, "need"), new(S(u, "kind"), I(u, "side", -1), S(u, "world"), I(u, "every", 2), S(u, "class"), S(u, "text"), S(u, "says")),
             A(r, "sides").Select(s => new WarSideDef(S(s, "house"), S(s, "short"), S(s, "colour"), S(s, "blood"), S(s, "seat"), I(s, "supply"), S(s, "opening"), S(s, "aim"), S(s, "won"), S(s, "lost"),
                 A(s, "fleets").Select(f => new WarFleetDef(S(f, "id"), S(f, "name"), S(f, "at"), S(f, "admiral"), S(f, "captain"), P(f, "ships"), P(f, "companies"))).ToList(), L(s, "ships"), L(s, "companies"))).ToList(),
-            A(r, "worlds").Select(w => new WarWorldDef(S(w, "id"), S(w, "name"), w.GetProperty("x").GetDouble(), w.GetProperty("y").GetDouble(), S(w, "planet"), S(w, "ground"), S(w, "kind"), I(w, "worth"), I(w, "owner", -1), I(w, "belt"), w.TryGetProperty("giant", out var g) && g.GetBoolean(), S(w, "line"), S(w, "warden"), P(w, "garrison"))).ToList(),
+            A(r, "worlds").Select(w => new WarWorldDef(S(w, "id"), S(w, "name"), w.GetProperty("x").GetDouble(), w.GetProperty("y").GetDouble(), S(w, "planet"), S(w, "ground"), S(w, "kind"), I(w, "worth"), I(w, "owner", -1), I(w, "belt"), w.TryGetProperty("giant", out var g) && g.GetBoolean(), S(w, "line"), S(w, "warden"), P(w, "garrison"), w.TryGetProperty("mirror", out var m) && m.GetBoolean(), S(w, "opens"), L(w, "places"))).ToList(),
             P(r, "lanes"), A(r, "people").Select(p => new WarPersonDef(S(p, "id"), I(p, "side"), S(p, "role"), S(p, "name"), S(p, "sex"), I(p, "age"), I(p, "tactics"), S(p, "line"), V(p), S(p, "won") is { Length: > 0 } a ? a : V(p)?.Won ?? "", S(p, "lost") is { Length: > 0 } b ? b : V(p)?.Fell ?? "", S(p, "blood"))).ToList()));
     }
 }

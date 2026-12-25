@@ -58,7 +58,7 @@ else
                 var now = c.World(w.Id); bool can = Ways.TryGetValue(w.Id, out var way); var over = c.FleetAt(w.Id, 1 - Math.Max(0, now.Owner));
                 <button class="cq-world @w.Kind @(now.Owner < 0 ? "free" : "held") @(can ? "can" : "") @(_world == w.Id && _picked == null ? "on" : "") @(_marks.Contains(w.Id) ? "news" : "") @(w.Id == _def.Prize ? "prize" : "")" style="left:@F(w.X)%;top:@F(Y(w) / .6)%;--c:@Col(now.Owner)" data-world="@w.Id" data-owner="@now.Owner" data-can="@(can ? way!.Text : null)" title="@Tip(w, now)" @onclick="() => World(w.Id)" @onclick:stopPropagation="true">
                     <span class="cq-globe"><img alt="" data-planet="@(w.Planet)|@(w.Id)|256" draggable="false" />@if (w.Kind != CS.Open) { @Works(w.Kind) }</span>
-                    <span class="cq-name"><b>@w.Name</b><small>@(now.Garrison.Count > 0 ? $"{Counted.Word(now.Garrison.Count)} {(now.Garrison.Count == 1 ? "company" : "companies")}" : now.Owner < 0 ? "nobody's" : "nobody holding it")@(now.Garrison.Count > 0 && over != null && now.Owner >= 0 ? ", cut off" : "")</small></span>
+                    <span class="cq-name"><b>@w.Name</b><small>@(now.Garrison.Count > 0 ? $"{Counted.Word(now.Garrison.Count)} {(now.Garrison.Count == 1 ? "company" : "companies")}" : now.Owner < 0 ? "nobody's" : "no garrison")@(now.Garrison.Count > 0 && over != null && now.Owner >= 0 ? ", cut off" : "")</small></span>
                     @if (can) { <span class="cq-way @(way!.Odds >= 0 ? way.Odds >= 60 ? "good" : way.Odds >= 40 ? "even" : "bad" : "free")">@way.Text</span> }
                 </button>
             }
@@ -88,7 +88,7 @@ else
                     var a = _def.Person(f.Admiral);
                     <button class="cq-card @(_picked == f ? "on" : "")" style="--c:@Col(me)" data-fleet-card="@f.Id" disabled="@(f.At.Length == 0)" @onclick="() => Pick(f)">
                         @if (a != null) { @Face(a, _def.Sides[me], 74) } else { <span class="cq-noface"><Icon Name="fleet" Tone="steel" Size="32" /></span> }
-                        <span><b>@f.Name</b><small>@(f.At.Length == 0 ? "Lost. It can be raised again at the seat." : $"{(a?.Name ?? "Nobody")}, at {_def.World(f.At).Name}")</small><small>@Counted.Of(f.Ships.Count, "ship"), @(f.Companies.Count == 1 ? "1 company" : f.Companies.Count + " companies"), ready @f.Ready%</small></span>
+                        <span><b>@f.Name</b><small>@(f.At.Length == 0 ? "Lost. It can be raised again at the seat." : $"{(a?.Name ?? "Nobody")}, at {_def.World(f.At).Name}")</small>@if (f.At.Length > 0) { <small>@Counted.Of(f.Ships.Count, "ship"), @(f.Companies.Count == 1 ? "1 company" : f.Companies.Count + " companies"), ready @f.Ready%</small> }</span>
                     </button>
                 }
             </div>
@@ -110,6 +110,7 @@ else
                 <ul>
                     <li><b>A season, one move.</b> Pick a fleet, then a world one lane away. Worlds that it can reach show your chance of taking them.</li>
                     <li><b>The sky, then the ground.</b> A fleet must be beaten before anybody can land. A world with no company on it opens to whoever comes.</li>
+                    @if (_def.Prize.Length == 0) { <li><b>A seat</b> can end the war. Nobody can land on one before two of the worlds beside it are theirs.</li> }
                     <li><b>Supply</b> comes from worlds joined to your seat. Spend it on ships, on companies, and on something extra for the next battle.</li>
                     <li><b>@(_def.Rule.World.Length > 0 ? _def.World(_def.Rule.World).Name : _def.Sides[Math.Max(0, _def.Rule.Side)].House).</b> @_def.Rule.Text</li>
                 </ul>
@@ -136,7 +137,7 @@ else
     private const string Store = "praetoria.conquest";
     private ConquestWar? _war; private readonly Dictionary<string, ConquestWar> _kept = new(); private string _show = "";
     /// <summary>The worlds a side holds, and how many it needs, where that would win it the war.</summary>
-    private string HeldBy(int s) => _def!.Need > 0 && s == 0 ? $"{_war!.Held(s)} worlds of the {Counted.Word(_def.Need)} it needs" : Counted.Worlds(_war!.Held(s));
+    private string HeldBy(int s) => _def!.Need > 0 && s == 0 ? $"{Counted.Worlds(_war!.Held(s))} of the {Counted.Word(_def.Need)} it needs" : Counted.Worlds(_war!.Held(s));
     private WarDef? Shown => G.Content!.Conquest.Def(_show) ?? G.Content!.Conquest.Wars.FirstOrDefault(); private WarDef? _def; private ConquestSystem? _rules; private ElementReference _root, _paint;
     private WarFleet? _picked; private string? _world; private bool _busy, _brief, _focus, _gone; private string _painted = "";
     private SkyStage? _sky; private GroundBattle? _ground; private GroundBattleDef? _written; private string[]? _faces;
@@ -182,11 +183,11 @@ else
         foreach (var id in _def!.Next(f.At).Append(f.At))
         {
             if (_rules!.MoveRefusal(c, f, id) != null) continue; var w = c.World(id); var foe = c.FleetAt(id, 1 - c.Player);
-            if (id != f.At && foe is { Ships.Count: > 0 }) { int k = _rules.SkyChance(c, f, foe, id); Ways[id] = new($"Sky {k} in 100", k); }
+            if (id != f.At && foe is { Ships.Count: > 0 }) { if (_rules.Runs(c, f, foe, id)) { Ways[id] = new("They would not wait", -1); continue; } int k = _rules.SkyChance(c, f, foe, id); string then = w.Owner == c.Player || w.Garrison.Count == 0 ? "" : f.Companies.Count == 0 || _rules.LandRefusal(c, f, id) != null ? ", then no landing" : $", then ground {Math.Min(99, _rules.GroundChance(c, f, id))}"; Ways[id] = new($"Sky {k}{(then.Length > 0 ? then : " in 100")}", k); }
             else if (w.Owner == c.Player) Ways[id] = new("Go here", -1);
             else if (w.Garrison.Count == 0) Ways[id] = new("Take it", -1);
             else if (f.Companies.Count == 0 || _rules.LandRefusal(c, f, id) != null) Ways[id] = new("Lie over it", -1);
-            else { int k = _rules.GroundChance(c, f, id); Ways[id] = k >= CS.Yields ? new("They would yield", -1) : new($"Ground {k} in 100", k); }
+            else { int k = _rules.GroundChance(c, f, id); Ways[id] = _rules.Yielding(c, f, w) ? new("They would give it up", -1) : new($"Ground {k} in 100", k); }
         }
     }
     private void World(string id)
@@ -217,6 +218,8 @@ else
     private void SkyClosed() { var s = _sky!; if (!s.Done) { _sky = null; _focus = true; return; } _sky = null; After(() => _rules!.SkyDone(_war!, s.Result()), false, "sky"); }
     private void LeaveSky() => After(() => { var s = _rules!.Stage(_war!, -1); s.Leave(); _rules.SkyDone(_war!, s.Result()); }, true, "sky");
     private void LandNow(bool myself) { var c = _war!; int n = c.Log.Count; _rules!.Land(c); if (c.Fight is { Stage: "ground" }) { Meets(); if (myself) TakeGround(); else LeaveGround(); } else { Mark(n); Save(); if (c.Over) Finish(); } }
+    private void Withdraw() { int n = _war!.Log.Count; _rules!.Withdraw(_war); Mark(n); _focus = true; Save(); Onward(); }
+    private void GiveUp() { int n = _war!.Log.Count; _rules!.GiveUp(_war); Mark(n); _focus = true; Save(); Onward(); }
     private void Off() { int n = _war!.Log.Count; _rules!.HoldOff(_war); Mark(n); Save(); }
     private void TakeGround() { var c = _war!; _ground = _rules!.Draw(c, c.Player); _written = CP.Written(_def!, c, _ground, G.Content!.Ground); _faces = c.Fight!.By == 0 ? c.Fight.Leads : new[] { c.Fight.Leads[1], c.Fight.Leads[0] }; Save(); }
     private void LeaveGround() => After(() => _rules!.LeaveIt(_war!), true, "ground");
@@ -259,7 +262,7 @@ else
     private RenderFragment PersonLine(string id, int side, string role) => __builder =>
     {
         var p = _def!.Person(id); var n = _war!.Person(id);
-        if (p != null && n != null) { <div class="cq-person" title="@(p.Line + (n.Deeds.Count > 0 ? "\n" + string.Join("\n", n.Deeds) : ""))">@Face(p, _def.Sides[side], 78)<span><b>@p.Name</b><small>@role, tactics @n.Tactics</small><em>@(n.Deeds.Count > 0 ? n.Deeds[^1] + "." : p.Line)</em></span></div> }
+        if (p != null && n != null) { <div class="cq-person" title="@((n.Deeds.Count > 0 ? "\n" + string.Join("\n", n.Deeds) : ""))">@Face(p, _def.Sides[side], 78)<span><b>@p.Name</b><small>@role, tactics @n.Tactics</small><em>@p.Line</em>@if (n.Deeds.Count > 0) { <em class="cq-deed">@(string.Join(". ", n.Deeds.TakeLast(2))).</em> }</span></div> }
         else { <p class="cq-dim">No @(role == "Admiral" ? "admiral" : "captain") is fit to lead. The senior officer does what they can.</p> }
     };
     private RenderFragment FleetPanel(WarFleet f, HashSet<string> home) => __builder =>
@@ -271,7 +274,7 @@ else
                 @if (ours) { <p class="cq-do">@(c.Moved ? "One fleet has had its orders this season." : Ways.Count > 0 ? "Press a world that shows its odds, and the fleet will go there." : "There is nowhere for it to go this season.")@(at ? "" : _rules!.Reached(c, f) ? " Supply reaches it, but it can take on ships and companies only at a world of yours that is joined to your seat." : " It is cut off from supply, and wears away until it is not.")</p> }
                 <div class="cq-two">@PersonLine(f.Admiral, f.Side, "Admiral")@PersonLine(f.Captain, f.Side, "Captain")</div>
                 <h3>Ships <small>@f.Ships.Count of @CS.MostShips</small></h3>
-                <ul class="cq-ships">@foreach (var s in f.Ships.OrderByDescending(x => CS.Price[x.Class])) { <li title="@ShipTip(s)">@Hull(s.Class)<b>@s.Name</b><small>@s.Class@(s.Fights > 0 ? $", {(s.Fights == 1 ? "1 battle" : s.Fights + " battles")}" : "")</small>@if (ours && at && turn && other != null && f.Ships.Count > 1 && _rules!.AtHome(c, other) && other.Ships.Count < CS.MostShips && _def.Next(f.At).Contains(other.At)) { <button class="cq-mini" title="@($"Send it to {CS.In(other.Name)}, a lane away")" @onclick="() => Pass(f, other, s)">Send over</button> }</li> }</ul>
+                <ul class="cq-ships">@foreach (var s in f.Ships.OrderByDescending(x => CS.Price[x.Class])) { <li title="@ShipTip(s)">@Hull(s.Class)<b>@s.Name</b><small>@s.Class@(s.Fights > 0 ? $", {(s.Fights == 1 ? "1 battle" : s.Fights + " battles")}" : "")</small>@if (ours && at && turn && other != null && f.Ships.Count > 1 && _rules!.AtHome(c, other) && other.Ships.Count < CS.MostShips && _def.Next(f.At).Contains(other.At)) { <button class="cq-mini" title="@($"Send it to {CS.In(other.Name)}, a lane away")" @onclick="() => Pass(f, other, s)">@("To " + CS.In(other.Name))</button> }</li> }</ul>
                 @if (ours && at) { @Shop(CS.Hulls, f, "") }
                 <h3>Companies aboard <small>@f.Companies.Count of @CS.MostCompanies</small></h3>
                 <ul class="cq-cos">@foreach (var k in f.Companies) { @Company(k, ours && turn && here.Owner == f.Side && here.Garrison.Count < CS.MostGarrison ? Do("Ashore", $"Leave it to hold {_def.World(f.At).Name}", () => Post(f, k, true)) : null) }</ul>
@@ -286,7 +289,7 @@ else
     {
         var c = _war!; bool ours = now.Owner == c.Player, turn = c.Turn == c.Player && !_busy; string lead = now.Owner >= 0 && now.Garrison.Count > 0 ? _rules!.Leader(c, now.Owner, w.Id, null) : "";
         <aside class="cq-side-panel" data-panel="world" style="--c:@Col(now.Owner)">
-            <div class="cq-view" style="background-image:url('img/ground/field-@(w.Ground).webp')"></div>
+            <div class="cq-view" style="background-image:url('img/ground/field-@(w.Ground).webp')@(w.Mirror ? ";transform:scaleX(-1)" : "")"></div>
             <header><h2>@w.Name</h2><p>@(now.Owner < 0 ? "Nobody's" : ours ? "Yours" : _def!.Sides[now.Owner].House). It sends @w.Worth supply a season@(ours && !home.Contains(w.Id) ? ", when it can: it is cut off from your seat" : "").</p></header>
             <div class="cq-scroll">
                 <p class="cq-line">@w.Line</p><p class="cq-dim">@KindOf(w.Kind)</p>
@@ -306,24 +309,25 @@ else
         var c = _war!; int me = c.Player; bool by = x.By == me; var w = _def!.World(x.World); var f = c.Fleet(x.Fleet)!;
         if (x.Stage == "sky")
         {
-            var o = c.Fleet(x.Other)!; var mine = by ? f : o; var foe = by ? o : f; int k = _rules!.Stage(c, -1).Battle.Chance; int odds = by ? k : 100 - k; var a = _def.Person(mine.Admiral);
+            var o = c.Fleet(x.Other)!; var mine = by ? f : o; var foe = by ? o : f; int k = _rules!.Stage(c, -1).Chance(x.By); int odds = by ? k : 100 - k; var a = CS.Fit(c, mine.Admiral) ? _def!.Person(mine.Admiral) : null;
             <section class="cq-sheet cq-fight" data-fight="sky" data-odds="@odds" style="--c:@Col(me);--e:@Col(1 - me)">
-                <h2>The sky over @CS.In(w.Name)</h2><p>@(by ? $"{mine.Name} has found {CS.In(foe.Name)} waiting there." : $"{foe.Name} has come for {CS.In(mine.Name)}.") Whoever wins has the world under their guns.</p>
+                <h2>The sky over @CS.In(w.Name)</h2><p>@(by ? $"{mine.Name} has found {CS.In(foe.Name)} waiting there." : $"{foe.Name} has come for {CS.In(mine.Name)}.") Whoever wins has the world under their guns. @CP.Before(c, _def, mine.Admiral, foe.Admiral)</p>
                 <div class="cq-meet">@Line(mine, true)<div class="cq-odds"><b>@odds</b><small>in 100, says the staff</small></div>@Line(foe, false)</div>
                 @Extras("torpedoes", "boarders")
-                <div class="cq-acts"><button class="plate-btn" data-fight-take="1" @onclick="TakeSky">Take command</button><button class="gd-btn" data-fight-leave="1" @onclick="LeaveSky">Leave it to @(a?.Name ?? "the senior captain")</button></div>
+                <div class="cq-acts"><button class="plate-btn" data-fight-take="1" @onclick="TakeSky">Take command</button><button class="gd-btn" data-fight-leave="1" @onclick="LeaveSky">Leave it to @(a?.Name ?? "the senior captain")</button>@if (!by) { <button class="gd-btn" data-fight-back="1" title="Your fleet goes to the nearest world of yours that is free, and whoever has come has the sky here." @onclick="Withdraw">Fall back, and do not fight</button> }</div>
             </section>
         }
         else
         {
             var g = c.World(x.World); int k = _rules!.GroundChance(c, f, x.World); int odds = by ? k : 100 - k; string lead = by ? _rules.Leader(c, me, x.World, f) : _rules.Leader(c, me, x.World, null); string foe = _rules.Leader(c, 1 - me, x.World, by ? null : f); string name = _def.Person(lead)?.Name ?? "the senior officer"; bool land = x.Stage == "land";
             <section class="cq-sheet cq-fight" data-fight="@x.Stage" data-odds="@odds" style="--c:@Col(me);--e:@Col(1 - me)">
-                <div class="cq-view" style="background-image:url('img/ground/field-@(w.Ground).webp')"></div>
-                <h2>@(land ? $"The sky over {CS.In(w.Name)} is yours" : by ? $"The landing at {CS.In(w.Name)}" : $"They are landing at {CS.In(w.Name)}")</h2><p>@(land ? "The companies can go down now, or the fleet can lie here and let nothing in or out. Those on the ground lose men in each season that they are shut in." : by ? "The boats are away." : "The gate is shut, and everybody who can hold a gun has been given one.")</p>
+                <div class="cq-view" style="background-image:url('img/ground/field-@(w.Ground).webp')@(w.Mirror ? ";transform:scaleX(-1)" : "")"></div>
+                <h2>@(land ? $"The sky over {CS.In(w.Name)} is yours" : by ? $"The landing at {CS.In(w.Name)}" : $"They are landing at {CS.In(w.Name)}")</h2><p>@(land ? "The companies can go down now, or the fleet can lie here and let nothing in or out. Those on the ground lose men in each season that they are shut in." : by ? "The boats are away." : "The gate is shut, and everybody who can hold a gun has been given one.") @CP.Before(c, _def, lead, foe)</p>
                 <div class="cq-meet">@Army(by ? f.Companies : g.Garrison, lead, me)<div class="cq-odds"><b>@odds</b><small>in 100, says the staff</small></div>@Army(by ? g.Garrison : f.Companies, foe, 1 - me)</div>
                 @if (by) { @Extras("strike", "surgeons") } else { @Extras("surgeons") }
                 <div class="cq-acts">
                     <button class="plate-btn" data-fight-take="1" @onclick="() => { if (land) LandNow(true); else TakeGround(); }">@(land ? "Land, and take command" : "Take command")</button><button class="gd-btn" data-fight-leave="1" @onclick="() => { if (land) LandNow(false); else LeaveGround(); }">@(land ? "Land, and leave it to" : "Leave it to") @name</button>
+                    @if (!land && !by) { <button class="gd-btn" data-fight-yield="1" title="The companies are lost to you, but nobody is hurt, and the world is theirs." @onclick="GiveUp">March out, and save the men</button> }
                     @if (land) { <button class="gd-btn" data-fight-off="1" title="Nothing the world makes gets out while the fleet is here, its garrison loses men each season, and you can land in another season." @onclick="Off">Hold off, and shut them in</button> }
                 </div>
             </section>
@@ -336,11 +340,11 @@ else
     };
     private RenderFragment Line(WarFleet f, bool ours) => __builder =>
     {
-        var a = _def!.Person(f.Admiral); <div class="cq-line-up @(ours ? "" : "foe")">@if (a != null) { @Face(a, _def.Sides[f.Side], 104) }<div><b>@f.Name</b><small>@(a != null ? $"{a.Name}, tactics {_rules!.Tactics(_war!, a.Id)}" : "No admiral")</small><div class="cq-row">@foreach (var s in f.Ships.OrderByDescending(x => CS.Price[x.Class])) { <span title="@($"{s.Name}, {s.Class}")">@Hull(s.Class)</span> }</div></div></div>
+        var a = CS.Fit(_war!, f.Admiral) ? _def!.Person(f.Admiral) : null; <div class="cq-line-up @(ours ? "" : "foe")">@if (a != null) { @Face(a, _def!.Sides[f.Side], 104) }<div><b>@f.Name</b><small>@(a != null ? $"{a.Name}, tactics {_rules!.Tactics(_war!, a.Id)}" : "No admiral")</small><div class="cq-row">@foreach (var s in f.Ships.OrderByDescending(x => CS.Price[x.Class])) { <span title="@($"{s.Name}, {s.Class}")">@Hull(s.Class)</span> }</div></div></div>
     };
     private RenderFragment Army(List<WarCompany> L, string lead, int side) => __builder =>
     {
-        var a = _def!.Person(lead); <div class="cq-line-up @(side == _war!.Player ? "" : "foe")">@if (a != null) { @Face(a, _def.Sides[side], 104) }<div><b>@_def.Sides[side].House</b><small>@(a != null ? $"{a.Name}, tactics {_rules!.Tactics(_war, a.Id)}" : "The senior officer")</small><ul class="cq-roll">@foreach (var k in L) { <li title="@CP.Life(k)"><span>@k.Name</span><small>@CP.Kind(k.Kind)</small><b>@k.Men</b></li> }</ul></div></div>
+        var a = _def!.Person(lead); <div class="cq-line-up @(side == _war!.Player ? "" : "foe")">@if (a != null) { @Face(a, _def!.Sides[side], 104) }<div><b>@_def.Sides[side].House</b><small>@(a != null ? $"{a.Name}, tactics {_rules!.Tactics(_war, a.Id)}" : "The senior officer")</small><ul class="cq-roll">@foreach (var k in L) { <li title="@CP.Life(k)"><span>@k.Name</span><small>@CP.Kind(k.Kind)</small><b>@k.Men</b></li> }</ul></div></div>
     };
 
     /// <summary>The war is over: how, what it turned on, and what became of those who were in it.</summary>
@@ -349,9 +353,11 @@ else
         var c = _war!; int me = c.Player; bool won = c.Winner == me; var s = _def!.Sides[me];
         <section class="cq-sheet cq-ending" data-war-end="@(won ? "won" : "lost")" style="--c:@Col(c.Winner)">
             <h2>@(won ? "The war is won" : "The war is lost")</h2><p class="cq-open">@(won ? s.Won : s.Lost)</p><p class="cq-decided">@CP.Decided(_def, c)</p>
-            <div class="cq-fates">@foreach (var p in c.People.Where(p => p.Side == me && p.Deeds.Count > 0).OrderByDescending(p => p.Deeds.Count)) { var d = _def.Person(p.Id)!; <div class="@(p.Fate == "killed" ? "dead" : "")">@Face(d, s, 92)<p><b>@d.Name@(p.Fate == "killed" ? ", killed" : p.Fate == "taken" ? ", taken" : "")</b><small>@CP.Did(p)</small>@if (CP.After(_def, c, p) is { Length: > 0 } then) { <em>@then</em> }</p></div> }</div>
+            <div class="cq-fates">@foreach (var p in c.People.Where(p => p.Side == me).OrderByDescending(p => p.Deeds.Count)) { var d = _def.Person(p.Id)!; <div class="@(p.Fate == "killed" ? "dead" : "")">@Face(d, s, 92)<p><b>@d.Name@(p.Fate == "killed" ? ", killed" : p.Fate == "taken" ? ", taken" : "")</b><small>@CP.Did(p)</small>@if (CP.After(_def, c, p) is { Length: > 0 } then) { <em>@then</em> }</p></div> }</div>
+            @{ var foes = c.People.Where(p => p.Side != me && p.Deeds.Count > 1).OrderByDescending(p => p.Won).ThenByDescending(p => p.Deeds.Count).Take(3).ToList(); }
+            @if (foes.Count > 0) { <h3 class="cq-against">Against you</h3> <div class="cq-fates">@foreach (var p in foes) { var d = _def.Person(p.Id)!; <div class="@(p.Fate == "killed" ? "dead" : "")">@Face(d, _def.Sides[1 - me], 64)<p><b>@d.Name@(p.Fate == "killed" ? ", killed" : p.Fate == "taken" ? ", taken" : "")</b><small>@CP.Did(p)</small></p></div> }</div> }
             @{ var best = c.Fleets.Where(f => f.Side == me).SelectMany(f => f.Companies).Concat(c.Worlds.Where(w => w.Owner == me).SelectMany(w => w.Garrison)).Where(k => k.Broke > 0).OrderByDescending(k => k.Broke).Take(3).ToList(); var ship = c.Fleets.Where(f => f.Side == me).SelectMany(f => f.Ships).OrderByDescending(x => x.Fights).FirstOrDefault(x => x.Fights > 1); }
-            @if (best.Count > 0 || ship != null) { <p class="cq-dim">@foreach (var k in best) { <text>@k.Name broke @(k.Broke == 1 ? "one company" : Counted.Word(k.Broke) + " companies")@(k.Honour.Length > 0 ? $", and has {k.Honour} on its flag" : ""). </text> }@if (ship != null) { <text>The @CS.In(ship.Name) came through @Counted.Word(ship.Fights) battles, more than any other ship of yours.</text> }</p> }
+            @if (best.Count > 0 || ship != null) { <p class="cq-dim">@foreach (var k in best) { <text>@k.Name broke @(k.Broke == 1 ? "one company" : Counted.Word(k.Broke) + " companies")@(k.Honour.Length > 0 ? $", and put {k.Honour} on its flag" : ""). </text> }@if (ship != null) { <text>The @CS.In(ship.Name) came through @Counted.Word(ship.Fights) battles, more than any other ship of yours.</text> }</p> }
             <div class="cq-acts"><button class="plate-btn" data-war-other="1" @onclick="() => Begin(_def!, 1 - me)">Fight it from the other side</button><button class="gd-btn" data-war-again="1" @onclick="() => Begin(_def!, me)">Fight it again</button><button class="gd-btn" @onclick="Leave">Back</button></div>
         </section>
     };

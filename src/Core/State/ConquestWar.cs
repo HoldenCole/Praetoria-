@@ -115,8 +115,13 @@ public sealed class WarPerson
     public int Until { get; set; }
     /// <summary>"", "killed" or "taken".</summary>
     public string Fate { get; set; } = "";
+    /// <summary>Those of the other side it has fought: where the last time was, and whether it won.</summary>
+    public Dictionary<string, WarMeeting> Met { get; set; } = new();
     public List<string> Deeds { get; set; } = new();
 }
+
+/// <summary>The last time two commanders met: where, and whether this one had the better of it.</summary>
+public sealed record WarMeeting(string Place, bool Won);
 
 /// <summary>A fight that waits: "sky" (two fleets at one world), "land" (the sky is won: land, or hold off?) or "ground".</summary>
 public sealed class WarFight
