@@ -159,7 +159,7 @@ public static class HousePeace
             .Where(c => { string foe = c.HiredBy == asker ? other : asker; var still = c.Against.Count == 0 ? w.EnemiesOf(c.HiredBy).ToList() : c.Against.Where(e => w.AtWar(c.HiredBy, e)).ToList(); return still.Count > 0 && still.All(e => e == foe); })
             .OrderBy(c => c.Id, StringComparer.Ordinal)
             .Select(c => $"{w.Fleets[c.FleetId].Name} ({(c.HiredBy == mine ? "yours" : (w.House(c.HiredBy)?.Name ?? c.HiredBy) + "'s")})").ToList();
-        return names.Count == 0 ? "" : names.Count == 1 ? $" {names[0]} leaves at the peace, its war over." : $" The free companies hired for this war leave at the peace: {SenateSystem.AndList(names)}.";
+        return names.Count == 0 ? "" : names.Count == 1 ? names[0].Contains("s (", StringComparison.Ordinal) ? $" {names[0]} leave at the peace, their war over." : $" {names[0]} leaves at the peace, its war over." : $" The free companies hired for this war leave at the peace: {SenateSystem.AndList(names)}.";
     }
 
     /// <summary>One payment a peace makes: who pays whom, in credits and goods, and what for ("tribute", "ventures sacked", "a blockade

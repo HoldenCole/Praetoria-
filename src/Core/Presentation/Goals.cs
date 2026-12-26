@@ -270,7 +270,7 @@ public static class Goals
     /// <summary>Whether the head's house is at war with anyone: "Win a battle" points at the fleets then, and at the other houses in peace,
     /// where a war is declared (it used to open a window that said "at peace").</summary>
     public static bool AtWarNow(World w, Character p) => w.Houses.Values.Any(h => h.Id != p.HouseId && h.Id != "pirates" && w.AtWar(h.Id, p.HouseId));
-    public static string NoBattleYet(World w, Character p) => AtWarNow(w, p) ? "You have won no battle yet." : "You have won no battle yet, and the house is at peace. A war is declared from another house's card, under Houses. Pirates on your lanes will do as well.";
+    public static string NoBattleYet(World w, Character p) => AtWarNow(w, p) ? "You have not won a battle in command yet." : "You have not won a battle in command yet, and the house is at peace. A war is declared from another house's card, under Houses. Pirates on your lanes will do as well.";
     /// <summary>The steps of an officer's goal: a command, a victory and a rank.</summary>
     private static void AddService(World w, ContentDatabase content, Character p, List<GoalStep> steps, Func<int, string> rank, int rankWanted)
     {
