@@ -43,10 +43,10 @@ public sealed class SkyStage
         return new(w, fs, j, new[] { came.Side == 0 ? came.Id : there.Id, came.Side == 1 ? came.Id : there.Id }, d);
     }
 
-    /// <summary>A fleet battle by itself (docs/MILITARY.md, "A battle by itself"): the first side attacks, the second holds. <paramref name="player"/> -1: the admirals fight it.</summary>
+    /// <summary>A fleet battle by itself (docs/MILITARY.md, "A battle by itself"): the first side attacks, the second holds. <paramref name="player"/> -1: the admirals fight it. The year is made up from the seed: the captains' lines are walked by it, and one line must not open every battle.</summary>
     public static SkyStage By(ContentDatabase content, SkyBattleDef d, ulong seed, int player)
     {
-        var w = new World { Turn = 2 }; var g = new Galaxy.Galaxy { Id = d.Id, Name = d.Name }; var s = new StarSystem { Id = "field", Name = d.Place, PlanetClass = d.Planet, Belt = d.Belt ? 1 : 0 }; s.Bodies.Add(new Body { Name = d.Place, Class = d.Planet, Size = 3, IsPrimary = true });
+        var w = new World { Turn = 2 + (int)(seed % 60) }; var g = new Galaxy.Galaxy { Id = d.Id, Name = d.Name }; var s = new StarSystem { Id = "field", Name = d.Place, PlanetClass = d.Planet, Belt = d.Belt ? 1 : 0 }; s.Bodies.Add(new Body { Name = d.Place, Class = d.Planet, Size = 3, IsPrimary = true });
         if (d.Planet == "gas") s.Bodies.Add(new Body { Name = d.Place, Class = "gas", Size = 4 }); g.Systems["field"] = s; w.Galaxy = g; var bloods = new Dictionary<string, string>();
         for (int k = 0; k < 2; k++)
         {

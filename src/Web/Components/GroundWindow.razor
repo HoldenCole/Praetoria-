@@ -193,7 +193,7 @@ else
     [JSInvokable] public void Aiming(bool on) { _sky = on; StateHasChanged(); }
     [JSInvokable] public void Escape() { if (_leaving) _leaving = false; else AskLeave(); StateHasChanged(); }
 
-    private void Choose(string id, bool more) { if (!more) { bool only = _picked.Count == 1 && _picked.Contains(id); _picked = only ? new() : new() { id }; } else if (!_picked.Remove(id)) _picked.Add(id); _captain = false; Tellpage(); }
+    private void Choose(string id, bool more) { if (!more) _picked = new() { id }; else if (!_picked.Remove(id)) _picked.Add(id); _captain = false; Tellpage(); }
     private void PickCaptain() { _captain = !_captain; _picked = new(); Tellpage(); }
     private void Tellpage() { _focus = true; _ = Js.InvokeVoidAsync("praetoriaGround.pick", _picked.ToArray(), _captain); }
     private void AimSky() { _sky = !_sky; _focus = true; _ = Js.InvokeVoidAsync("praetoriaGround.sky", _sky); }
@@ -205,7 +205,7 @@ else
         var x = _b!.Sides[s]; bool mine = s == _b.Player; int w = (int)Math.Ceiling(x.Will);
         <div class="gd-who @(mine ? "ours" : "theirs") @(x.Fallen ? "down" : "")" style="--c:@(mine ? Us : Them)" data-will="@w">
             <Portrait Id="@(Face(s))" Name="@x.Captain" Sex="@x.Sex" Age="@x.Age" Ancestry="@_def.Side(s).Blood" Accent="@x.Colour" Size="76" Unborn="@(!Known(s))" Opens="false" Career="military" Rank="3" />
-            <div><b>@x.Name</b><small>@x.Captain@(x.Fallen ? x.Fate == "taken" ? ", taken" : ", struck down" : $", tactics {x.Tactics}")</small>
+            <div><b>@x.Name</b><small style="white-space:nowrap">@x.Captain@(x.Fallen ? x.Fate == "taken" ? ", taken" : ", struck down" : $", tactics {x.Tactics}")</small>
                 <span class="gd-will" title="Will: how much more a side will bear. It falls with every man, with every company that breaks and with the captain. At nothing, the side gives way."><i style="width:@(w)%"></i><em>Will @w</em></span></div>
         </div>
     };
