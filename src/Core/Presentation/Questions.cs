@@ -365,7 +365,7 @@ public static class Questions
             if (y.Credits > 0) items.Add(Credits(house, -y.Credits)); if (y.Influence > 0) items.Add(new("influence", "podium", -y.Influence, "−" + y.Influence, "Influence", false)); if (y.Strain != 0) items.Add(new("stress", "brain", -y.Strain, (y.Strain > 0 ? "+" : "−") + Math.Abs(y.Strain), "Strain", y.Strain < 0));
             return new(y.Id, y.Says, c, c.Refusal(ctx), items.ToArray(), "");
         }
-        list.Add(new Question { Key = Agent + ":" + s.Id, Kind = Agent, Scene = scene, Due = w.Turn, Title = letter.Title, Body = letter.Body, Facts = $"{SchemeSystem.Name(s.Kind)}: {t.Name}, since year {s.Since}. It is {s.Progress} of the way in 100, with {Counted.Years(left)} to go, and would work {works} times in 100.", Lapse = "Left unanswered, your agent goes on as before.",
+        list.Add(new Question { Key = Agent + ":" + s.Id, Kind = Agent, Scene = scene, Due = w.Turn, Title = letter.Title, Body = letter.Body, Facts = $"{SchemeSystem.Name(s.Kind)}: {t.Name}, since year {s.Since}. It is {s.Progress} in 100 of the way, with {Counted.Years(left)} to go, and would work {works} times in 100.", Lapse = "Left unanswered, your agent goes on as before.",
             Cast = Roles(("target", t.Id)), Go = "person:" + t.Id, GoSays = "See " + t.Name, Answers = letter.Ways.Select(Answer).ToArray() });
     }
 

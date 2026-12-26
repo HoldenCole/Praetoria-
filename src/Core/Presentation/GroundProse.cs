@@ -88,7 +88,7 @@ public static class GroundProse
     {
         var f = b.Sides[1 - b.Player]; return (Systems.DuelSystem.SeedOf(b.Id + (int)b.Time) / 7 % 3) switch
         {
-            0 => $"The firing slows, and then stops, a company at a time. {f.Captain} is walking out across the broken ground, and has left {Pronoun.His(f.Sex)} helmet open so that you can see who it is.", 1 => $"Somebody on their side is waving a shirt on a pole. Behind it comes {f.Captain}, on foot, testing the edge of a blade on one thumb.",
+            0 => $"The firing slows, and then stops, a company at a time. {f.Captain} is walking out across the broken ground, not hurrying, and pulling on a glove.", 1 => $"Somebody on their side is waving a shirt on a pole. Behind it comes {f.Captain}, on foot, testing the edge of a blade on one thumb.",
             _ => $"For a while nothing happens, and your people begin to jeer. Then the smoke in the gateway moves, and {f.Captain} steps out of it."
         };
     }
