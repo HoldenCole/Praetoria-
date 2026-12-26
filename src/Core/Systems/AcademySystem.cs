@@ -67,7 +67,7 @@ public sealed partial class AcademySystem
             for (int i = 0; i < all.Count; i++) a.StandardOf[all[i]] = _cat.Standards[(int)((Hash($"sort:{a.Salt}:{all[i]}") / 7 + (uint)i) % (uint)_cat.Standards.Count)].Id;
             a.Standard = a.StandardOf[p.Id];
             foreach (var s in _cat.Standards) a.StandardStrength[s.Id] = a.StandardOf.Values.Count(x => x == s.Id) * 2;
-            w.Log($"The Lyceum drew its cadets into the crews of {_cat.Standards.Count} old ships. {p.Name} drew {_cat.Standard(a.Standard)?.Name ?? a.Standard}.");
+            w.Log($"{p.Name} put a hand into the bosun's bucket at the Lyceum, and drew a brass tag for {_cat.Standard(a.Standard)?.Name ?? a.Standard}.");
         }
         else w.Log($"{p.Name} of {w.House(p.HouseId)?.Name} matriculated at {_cat.Register(a.Register).Name}, one of {a.Cohort.Count + 1} cadets of the year.");
     }
@@ -193,7 +193,7 @@ public sealed partial class AcademySystem
                 .OrderBy(c => a.Scores.GetValueOrDefault(c!.Id)).ThenBy(c => c!.Id, StringComparer.Ordinal).FirstOrDefault();
             if (lost != null)
             {
-                w.Log($"{lost.Name} of {w.House(lost.HouseId)?.Name} did not come back from the night exercise. The Lyceum posted the name and held the next drill at dawn.");
+                w.Log($"{lost.Name} of {w.House(lost.HouseId)?.Name} was lost on the ice in the night exercise. The Lyceum posted the name, and nobody worked on the ships that day.");
                 w.WorldCounters["institute_dead"] = w.Counter("institute_dead") + 1;
                 DynastySystem.Die(w, lost.Id);
             }

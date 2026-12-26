@@ -291,7 +291,7 @@
                                 <Portrait Id="@k.Id" Name="@k.Name" Sex="@k.Sex" Age="@k.Age" Alive="@k.Alive" Accent="@k.Accent" Size="64" Height="78" Opens="false" />
                                 <div class="sc-body">
                                     <div class="sc-name"><b>@k.Name</b> <span class="ui-dim">of @k.HouseName · @k.Age</span></div>
-                                    <div>a @k.HouseStyle's house@(k.StandardName != null ? $" · {k.StandardName}" : "")@(k.Alive ? "" : " · did not come back")</div>
+                                    <div>a @k.HouseStyle's house@(k.StandardName != null ? $" · {k.StandardName}" : "")@(k.Alive ? "" : k.StandardName != null ? " · lost on the ice" : " · died in the school")</div>
                                     @if (!k.You) { <div><b class="@(k.Disposition < -20 ? "ui-down" : k.Disposition > 20 ? "ui-up" : "")" title="@RegardWhy.Card(w, k.Id, pid, c)">@Signed(k.Disposition) toward you</b>@(k.Bond.Length > 0 ? $" · {k.Bond}" : "")</div> }
                                     <div class="ui-dim">@(k.BestAt.Length > 0 ? "best at " + k.BestAt : "untried")</div>
                                     <div class="ui-dim">@(k.You ? "You." : "You will sit beside this house in the Senate for the rest of your life.")</div>

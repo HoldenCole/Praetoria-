@@ -216,7 +216,7 @@ public class AcademyTests
             Assert.Equal(w.Counter("institute_dead"), a.Reports.Sum(r => r.Lost.Count));
             foreach (var (r, card) in cards)
             {
-                foreach (var id in r.Lost) { lost++; Assert.Contains(card.Moved, l => l.Kind == "lost" && l.Text == $"{w.Char(id)!.Name} of {w.House(w.Char(id)!.HouseId)!.Name} did not come back from the night exercise."); }
+                foreach (var id in r.Lost) { lost++; Assert.Contains(card.Moved, l => l.Kind == "lost" && l.Text == $"{w.Char(id)!.Name} of {w.House(w.Char(id)!.HouseId)!.Name} was lost on the ice in the night exercise."); }
                 if (r.BannerOurs) { ours++; Assert.Contains(card.Moved, l => l.Kind == "banner" && l.Text.EndsWith(", your own.")); Assert.False(r.BannerYours); }
             }
         }

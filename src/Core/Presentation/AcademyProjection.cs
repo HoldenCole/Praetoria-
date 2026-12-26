@@ -257,7 +257,7 @@ public static class AcademyProjection
         // from 12 to 11 and the card said nothing of why)
         foreach (var id in r.Lost)
             if (w.Char(id) is { } gone)
-                lines.Add(new("lost", a.IsImperium ? $"{gone.Name} of {w.House(gone.HouseId)?.Name ?? "another house"} did not come back from the night exercise."
+                lines.Add(new("lost", a.IsImperium ? $"{gone.Name} of {w.House(gone.HouseId)?.Name ?? "another house"} was lost on the ice in the night exercise."
                     : $"{gone.Name} of {w.House(gone.HouseId)?.Name ?? "another house"} died this term."));
 
         // the one tip: the first of these that fits the term
