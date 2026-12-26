@@ -138,7 +138,7 @@
   z-index: 20; padding: 0; overflow: visible; border: 0; background: none; box-shadow: none; animation: win-in .16s ease-out; }
 .gs-shell.game.in-window .galaxy .ui-win.sys-win { display: none; }
 .gs-shell.game.on-map:has(.galaxy .ui-win.sys-win) { --free-l: calc(var(--rail) + 2px + var(--win-w)); }
-.sys-win .ui-head-text { right: 4.4rem; }
+.sys-win .ui-head-text { right: 4.4rem; top: 1.0667rem; } .sys-win .ui-facts { margin-top: .4rem; }
 .sys-win .ui-facts .great-city { color: var(--brass-ink); }
 /* "Go into the system" sits in the header's action slot, under the close roundel */
 .sys-win .ui-head-act { right: 1.0667rem; top: 3.7333rem; }

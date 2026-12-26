@@ -167,7 +167,7 @@ public sealed class AmbitionSystem
     /// The head's own aim is reckoned apart (Presentation.OwnAim). RNG-free.</summary>
     public static void RichAgain(World w)
     {
-        var p = w.Protagonist; if (p == null || w.House(p.HouseId) is not { } house || house.Treasury.Credits < RestoredAt) return;
+        var p = w.Protagonist; if (p == null || w.House(p.HouseId) is not { } house || house.Treasury.Credits < RestoredAt && w.Houses.Values.Any(h => h.Id != house.Id && h.Wealth > house.Wealth)) return;   // or it is the richest of them all, whatever lies in the treasury
         foreach (var c in w.LivingCharacters().Where(c => c.HouseId == house.Id && c.Id != p.Id && c.Ambition == "restore_house_fortunes" && c.Pursuit is not { Fulfilled: true }).OrderBy(c => c.Id, StringComparer.Ordinal).ToList())
         {
             c.Ambition = "amass_a_fortune";

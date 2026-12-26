@@ -37,6 +37,7 @@
 /* a narrow header: the facts in one column, two of them and "and N more" with the rest in its tooltip, so none runs under the frame */
 @container lw (max-width: 44rem) {
   .laws-win .ui-facts { grid-template-columns: max-content; gap: .2rem; }
+  .laws-win .ui-head-text { top: 1rem; } .laws-win .ui-facts { margin-top: .4rem; }
   .laws-win .ui-facts > .lw-fx2, .laws-win .ui-facts > .lw-fmore4 { display: none; }
   .laws-win .ui-facts > .lw-fmore2 { display: inline-flex; color: var(--ink-dim); }
 }
