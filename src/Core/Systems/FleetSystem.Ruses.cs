@@ -10,6 +10,9 @@ public sealed partial class FleetSystem
     /// <summary>The landing of the player's that waits at this world, or null.</summary>
     private static Landing? OurLanding(World w, string holdingId) => LandingAt(w, holdingId) is { } l && l.BesiegerId == w.Protagonist?.HouseId ? l : null;
 
+    /// <summary>Why a feigned retreat would be thrown away this round: the one card that beats a line that comes on cannot be played now. "" when it can.</summary>
+    public string LureWasted(World w, Ruse r) => r.Kind == Ruses.Feint && w.Protagonist is { } p && BattleWith(w, r.FoeId) is { } b && TacticRefusal(w, b.Side(p.HouseId), BattleTactics.Line) is { } no ? $"you cannot play it this round: {no}" : "";
+
     /// <summary>Why a ruse cannot be sprung now, or null.</summary>
     public string? RuseRefusal(World w, Ruse? r)
     {
@@ -51,7 +54,7 @@ public sealed partial class FleetSystem
                 if (BattleWith(w, r.FoeId) is { } sb) { r.Where = sb.Place; if (works) { sb.Side(mine).Book = true; did.Add("For the rest of the battle you know the card that they will play, and they cannot read yours."); } else did.Add("Their flags mean something else this month. The battle goes on as it was."); }
                 break;
             case Ruses.Feint:
-                if (BattleWith(w, r.FoeId) is { } fb) { r.Where = fb.Place; if (works) { fb.Other(mine).Lured = fb.Rounds.Count + 1; did.Add($"They will press this round, whatever they had meant to do. {BattleTactics.Card(BattleTactics.Line).Name} beats it."); } else did.Add("They are holding where they are. The battle goes on as it was."); }
+                if (BattleWith(w, r.FoeId) is { } fb) { r.Where = fb.Place; if (works) { fb.Other(mine).Lured = fb.Rounds.Count + 1; did.Add($"They will press this round, whatever they had meant to do. {BattleTactics.Card(BattleTactics.Line).Name} beats it{(LureWasted(w, r) is { Length: > 0 } late ? ", but " + late : "")}."); } else did.Add("They are holding where they are. The battle goes on as it was."); }
                 break;
             case Ruses.Gate:
                 if (!works) { did.Add("The gate is shut, and they are looking for whoever had the key."); break; }

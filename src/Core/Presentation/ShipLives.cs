@@ -57,7 +57,7 @@ public static class ShipLives
     {
         if (lost.Count == 0) return "";
         var old = Oldest(w, houseId, lost, turn); string name = old?.Name ?? lost[0]; if (name.Length == 0) return "";
-        string went = Line(words, "lost", "", turn).Replace("{ship}", name); if (went.Length == 0) return "";
+        string went = Line(words, "lost", "", CommandLives.Walk(w, turn)).Replace("{ship}", name); if (went.Length == 0) return "";
         return old is { } o ? went + " " + Honours(o.Fights).Replace("She has fought", "She had fought") : went;
     }
 

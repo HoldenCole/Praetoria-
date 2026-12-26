@@ -59,7 +59,7 @@ public static class MomentWords
         {
             "Every hull came home. The house's credit did not.",
             "It was won with the purse as much as the guns, and the purse is lighter for it.",
-            "The fleet comes home whole. The accounts will take longer to mend.",
+            "The fleet comes home. The accounts will take longer to mend.",
             "The ledger, not the fleet, carries the scars of this one.",
             "The house won the war and paid for every year of it.",
             "The house hangs out its colours, and the bill comes after.",

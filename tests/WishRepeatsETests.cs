@@ -200,7 +200,7 @@ public class WishRepeatsETests
         foreach (var o in w.Characters.Values.Where(o => o.HouseId == mine.Id && o.Id != c.Id)) w.WorldCounters[AmbitionSystem.HushKey(o.Id)] = int.MaxValue;
         int from = w.History.Count;
         for (int i = 0; i < 2 + AmbitionSystem.AskEvery + 1; i++) { w.Turn++; tc.Ambitions.Tick(w, tc.Executor, ctx); }
-        var asks = Said(w, from, "Test officer asks");
+        var asks = Said(w, from, "Test officer asked");
         Assert.True(asks.Count >= 2, string.Join("\n", asks));
         Assert.DoesNotContain("again", asks[0]);
         Assert.EndsWith(" again: the second time of asking.", asks[1]);

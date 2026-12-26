@@ -119,7 +119,7 @@ public class FleetTests
         back.DestinationId = ""; back.Eta = 0; back.Route.Clear(); back.SystemId = fresh.SystemId; int whole = back.Strength + fresh.Strength;
         sys.Tick(w);
         Assert.Equal("fleet_vega", Assert.Single(w.Fleets.Values, f => f.OwnerId == "vega").Id); Assert.Equal(whole, back.Strength);
-        Assert.Contains(w.News, n => n.Text.Contains("new hull at") && n.Text.Contains("join " + back.Name));
+        Assert.Contains(w.News, n => n.Text.Contains("new hull at") && n.Text.Contains("joins " + back.Name));
 
         Assert.False(new RaiseFleetCommand(w.ProtagonistId, "corwin_forge", content.Fleets).CanExecute(ctx));   // not our holding
     }

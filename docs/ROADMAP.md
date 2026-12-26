@@ -1,11 +1,59 @@
 # Praetoria roadmap
 
-As of 2026-11-17 (counts and the list below checked by the full QA of 2026-11-16, docs/QA.md). This page is the summary: what is built, what is missing, what comes next, and ideas for later.
+As of 2026-12-26. This page is the summary: what is built, what is missing, what comes next, and ideas for later.
 The dated log of every pass, with measurements, is `docs/GAP_ANALYSIS.md`. Each system has its own design doc, linked
 below. Update this page at the end of every cycle.
 
-This is a personal project. Nothing is for sale and there will be no paid DLC. What the design document once called
-the DLC slate is part of this one roadmap: the near work is in section 4 and the later chapters are in section 6.
+**Development has stopped, and the work now is clean-up only** (the owner, 2026-12-26): bugs, quirks and general fixes to
+what is already here. Nothing new is added until the owner says so. Sections 4 to 6 are kept as a store of ideas, not as a
+plan being worked through.
+
+The owner expects to list the game at about $20 in 2027. There is no paid DLC planned: what the design document once called
+the DLC slate is part of this one roadmap, in section 6.
+
+## The space-saga reader's verdict (2026-12-26)
+
+One more player was asked to play it: a devoted reader of angry, bloody space sagas about caste and revolt (an AI player acting the
+part, as in docs/PRICE.md). They played eight years of The Risen Officer, the three war saves, three seasons of Conquest, and
+a single battle of each kind. They saw only the opening of the Imperium's school and none of the four written stories.
+
+| | |
+|---|---|
+| Rating | 7.5 out of 10 |
+| How near it comes to the feeling of the books they love | 48 out of 100 |
+| The most they would pay | $25 (a bargain at $17, dear at $30, too dear at $40) |
+| Would buy at $10 / $15 / $20 / $30 / $40 | 92% / 84% / 70% / 32% / 10% |
+| Would ask for a refund | 14% |
+
+**What brought it near:** the enemies (70), the outsider's climb (68), schemes and ruses (66), the houses and their politics (62),
+what war costs (60), friendship (58). **What kept it away:** ground war (45), the look (38), space war (35), the voice (35, "I would
+not change it"), caste and class (30).
+
+**Best:** the landing at Cinderfall led by hand, won with one battery and 15 seconds of light; the enemy who asks for the names of
+the dead and is ashamed to know only thirty-eight; the failed ruse posted back with a false moustache and a receipt.
+
+**Too close to a book.** The Imperium's school read as another author's: four beasts, castles in a valley, banners taken, the
+beaten made to serve. That is gone. The Lyceum's year is now four old ships frozen in at their moorings and the crews
+who race to get them out (docs/ACADEMY.md). Its cadet has a new name, and "storm troops" are assault companies. Nothing in the
+people or plots of the sagas they played came near.
+
+**Ten wishes, most wanted first.** The dollars are what each would add to this one player's price. *Fix* means it belongs to the
+clean-up; *later* means it is a new thing, kept here and not being built.
+
+| | Wish | Adds | |
+|---|---|---|---|
+| 1 | Fight in person: duels and boarding actions, with wounds and death possible | $6 | Later |
+| 2 | Space battles commanded live, as the ground battles are, with the ruses inside them | $5 | Later |
+| 3 | A close friend who may betray you, or whom you betray, with signs that could have been read | $4 | Later |
+| 4 | Birth and class you can see, and a rising from below that you can lead or suffer | $4 | Later |
+| 5 | The story remembers who is dead and who did what | $3 | Fix. The two cases found are mended |
+| 6 | No showpiece line twice | $3 | Fix. In hand |
+| 7 | The drop from orbit as something you play, with losses and choices on the way down | $3 | Later |
+| 8 | More to do each year early on, and a warning when a trap cannot be closed | $3 | The warning is a fix; the rest later |
+| 9 | Companies and ships that stay yours by name, gather a history and are mourned | $2 | Later |
+| 10 | Faces and dress that show rank and feeling | $2 | Later |
+
+They nearly stopped in years 3 to 6: no fuel, one agent a year, and little to do but answer letters. "The letters kept me."
 
 ## 1. Where the game is
 
@@ -15,15 +63,15 @@ deterministic and saves and loads.
 
 | | Now |
 |---|---|
-| Automated tests | 1,390 |
-| Events with text | 454 in 38 files |
-| Open gaps (docs/GAPS.md) | 204: 60 small, 123 a cycle, 21 several cycles, as `./tools/gaps.sh` counts them on 2026-11-26 (Y1 to Y10 mapped with local law, edicts and the new Acts of the Senate; docs/LAWS_REVIEW.md, section 6; then Y1 closed and Y11 mapped, docs/BREAKAWAY.md; then Q15a, R1a and R18a closed by the first three ideas from docs/IDEAS_FROM_MODS.md, with Q15, R1 and R18 left open for what remains; and M11 mapped, found by the browser check; then Q15, C7a, L11a and N11a closed by three ideas from docs/IDEAS_FROM_IMPERATOR.md, with C10, C11, L14 and N31 mapped). 122 closed so far |
-| Starts | 8 on the title screen and a character of your own; 3 hidden (a test fixture, two blank bases) |
-| Galaxy | 50 systems, 69 lanes, 10 regions of the Reach and five beyond the rim (the Vashti Steppe, the Thessaran Shore, the Ardent Concord, the Outer Compact, the Hollow Crown), 31 standing houses and five nations on the map |
+| Automated tests | 3,803 |
+| Events with text | 784 in 72 files |
+| Open gaps (docs/GAPS.md) | 204: 60 small, 123 a cycle, 21 several cycles, as `./tools/gaps.sh` counts them. 122 closed so far |
+| Starts | 12 on the title screen, four of them written stories, and a character of your own; 3 hidden (a test fixture, two blank bases) |
+| Galaxy | 134 systems in 24 regions, 10 of the Reach and 14 beyond the rim, laid out afresh for each saga; 30 standing houses and 10 nations |
 | Laws / estates / parties | 22 / 6 / 4 |
 | Senate motions / offices | 22 / 5 |
 | Ventures / goods | 14 / 6 |
-| Nations beyond the Reach | 5 |
+| Other ways to play | Conquest (a war by seasons), and a single battle in space or on the ground |
 | Academy lessons | 9 |
 
 ## 2. What is done
@@ -84,10 +132,9 @@ Ranked within each group by how much they hurt play. The list of what the 2026-1
    pretender when its hold fails (docs/THRONE.md, stage 1); a succession fought over is stage 2.
 
 **The world**
-1. All five nations are on the map, and the owner's answers on the map and on war are built (docs/BEYOND.md, "Whose
+1. The nations are on the map, and the owner's answers on the map and on war are built (docs/BEYOND.md, "Whose
    war"). What is left is N1 to N25 in docs/GAPS.md: what is taken is not governed, a nation's rulers cannot be dealt
-   with as people, a negotiated peace is a ladder of terms and not a bargain, and the map is one screen where the owner wants a far larger one
-   (N20). Decisions 8 to 15 and 20 are the owner's.
+   with as people, and a negotiated peace is a ladder of terms and not a bargain. Decisions 8 to 15 and 20 are the owner's.
 2. Anomalies, archaeology and a source of exotics are designed but not built.
 3. 92 of 382 events never fire under the soak's four players: one random, three with an end in view (docs/QA.md; it was 132 under the random one alone). Checked: every flag they wait for is one the engine
    can raise, so none is dead; they need a player who gets into those situations (a triumph, a takeover, a revolt).
@@ -108,14 +155,10 @@ Ranked within each group by how much they hurt play. The list of what the 2026-1
 1. *The Lyceum* is lethal by design: the line ends in about 1 to 3 of 10 unattended runs. Every other start is 0 or 1.
 
 **Presentation**
-1. No sound.
-2. Portraits all wear the same uniform, whatever the person's service, rank or era.
-3. The character sheet is thin next to the house and Senate screens.
-4. The Exchange is dense: no view of one company.
-5. The Office is a 3D room that a machine with no graphics card draws at about one frame a second. It now drops its
-   bloom, then its shadows, then its frame rate when it cannot keep up, which is not enough on such a machine. A flat
-   fallback for the room would be.
-6. The phone layout works (one column, a swipeable rail) but was laid out by rule, not designed.
+1. The Office is a 3D room that a machine with no graphics card draws slowly. It drops its bloom, its shadows and then its
+   frame rate when it cannot keep up; a flat fallback for the room would be surer.
+2. A phone is not a target (the owner, 2026-12). The layout for one exists but is not looked after.
+3. Dress says little about rank or service, people's faces do not move, and a very young child looks older than it is.
 
 **Housekeeping**
 1. The Godot desktop shell compiles and has never been run. Keep it or retire it.
@@ -188,14 +231,12 @@ the only real constraint on sequence. Each line is roughly one cycle of work (bu
 | Work | What it delivers | Ties to |
 |---|---|---|
 | **Nations on the map, stages 3 and 4** | The five are on the map with territory, borders and fronts (built). Left: governing what is taken, and their courts as people (docs/BEYOND.md). | Needed before *The Threat From Beyond* (section 6). |
-| **A far larger map** | The owner's: a map that fills the screen and is scrolled across, with room in every nation's space to be conquered world by world (N20). | Wants a plan first: every system is drawn by hand today. |
-| **Sound, balance, content** | Audio, a balance pass across sixty-year runs, and events for whatever the soak shows never fires. | Best done after the person-and-family group, which will add many events. |
+| **Balance, content** | A balance pass across sixty-year runs, and events for whatever the soak shows never fires. | Best done after the person-and-family group, which will add many events. |
 
 **Presentation and the first hour**
 
 | Work | What it delivers | Ties to |
 |---|---|---|
-| **Look and feel pass** | Section 5. Planned, not started. | The custom character (the face editor). A life of one's own (the character sheet). |
 | **Starts and first hour** | The title screen grouped by road (born to a name, by arms, by commerce, the Academy). The orders, courtship and education in the Academy's lessons. | Marriage (an early match for the New Man). |
 
 **Later chapters** (section 6): *Courts of Intrigue*, *The Frontier*, *The Threat From Beyond*, *AI Ascendant*, *Wrath
@@ -245,33 +286,10 @@ The sketches for love and marriage and for education have been built: see docs/M
   state. Five pieces, most of them a cycle each. It leans on a civil war with sides (the Caesar road) and on a second
   state on the map (nations on the map), so those two are best built first.
 
-## 5. Look and feel pass: the plan
+## 5. Look and feel pass
 
-Planned only. Nothing in this section has been started.
-
-**Screens**
-
-| Screen | What is wrong now | What to do |
-|---|---|---|
-| Senate | The orders panel is squeezed into the side column and its heading wraps. The screen is long. | Give standing, sway and patronage their own tab beside the chamber. Keep the hemicycle and docket as the first view. |
-| Exchange | Four tabs of dense tables. Inactive tabs are hard to read. No picture of one company. | A company page: a large price line, earnings and dividends by year, who holds it. Larger tab labels. A one-line summary above each table. |
-| Houses | The standings table is wide and the focused house's panel is one long list. | Group the panel into sections (standing, ties, people, holdings). Let the order badges sort and filter. |
-| You (character) | Short. It lists the person and their bonds and little else. | See "Characters" below. |
-| House | Carries the ledger, the worlds and a summary of ventures. | Show where the year's credits came from and went as a simple bar by source. |
-| Title screen | Eight starts in a row with a line each. | Group by road and say in a sentence what each start is like to play. |
-| Galaxy map | Not reviewed this cycle. | Review for readability at a glance: whose space, where the war is, where the fuel is. |
-| All | Layout unchecked on a phone. No sound. | Check at phone width and fix what breaks. Decide on sound in cycle 9. |
-
-**Characters**
-
-| Now | Plan |
-|---|---|
-| Every portrait is a profile bust in the same collar and gorget. The face comes from the person's id; hair greys with age. | Dress by service and rank: Navy uniform with rank marks, a magistrate's robe, a factor's coat. Republic and Imperium dress differ. |
-| Children do not look like their parents. | Family resemblance: a child's face takes features from both parents. |
-| A face never changes except by greying. | Scars from battles and duels, strain when stress is high, mourning after a death. |
-| Portraits are small everywhere. | A large portrait on the character sheet and for whoever is speaking in an event. |
-| The character sheet shows skills and bonds as lists. | A life line of what the person has done, skills as bars, each trait with what it does, the next rung of their career and what it needs, and what the Reach knows them for. |
-| Houses are a sigil and a colour. | A line of description per house drawn from its calling, age and record: "an old senatorial name, twice consul". |
+Built since this plan was written: sound, modelled people, rooms and buildings, the character editor,
+the window headers, the larger map. What was decided is in `VISUAL_SYSTEM`, `ART_DIRECTION`, `CHARACTER` and `GALAXY_SHAPES`.
 
 ## 6. Later chapters and ideas
 
@@ -299,7 +317,7 @@ of the look and feel pass and the custom character: a line of history for every 
 6. ~~*Priesthoods and omens*~~: dropped. The game has no religion (the owner, 2026-12-05): no priesthood, faith, church or god, here or anywhere.
 7. *Trade routes*: prices by region, convoys, insurance, and piracy as a business.
 8. *The saga as a book*: export a finished run as a readable chronicle.
-9. *Other galaxies*: a generated map, or an editor. The content is already data.
+9. *Other galaxies*: an editor. (Each saga's map is laid out afresh already.)
 
 ## 7. Keeping this page honest
 

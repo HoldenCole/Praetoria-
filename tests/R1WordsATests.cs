@@ -212,7 +212,7 @@ public class R1WordsATests
         var them = Economy.HeadOf(w, foe)!;
         void Hate(string a, string b) { var r = w.GetRelationship(a, b); if (r == null) { r = new Relationship { FromId = a, ToId = b }; w.Relationships.Add(r); } r.Disposition = -100; }
         Hate(me.Id, them.Id); Hate(them.Id, me.Id);
-        var fight = new BattleRecord { Turn = 9, Place = "Ember Shoal", AttackerId = mine.Id, DefenderId = foe.Id, WinnerId = mine.Id };   // fought as year 8 turned into 9
+        var fight = new BattleRecord { Turn = 9, Place = "Ember Shoal", AttackerId = mine.Id, DefenderId = foe.Id, WinnerId = mine.Id, DefenderLost = 1 };   // fought as year 8 turned into 9; a wreck to go to law over
         w.Battles.Add(fight);
         var g = LadderSystem.Grounds(w, mine, foe).FirstOrDefault(x => x.Matter == "salvage");
         Assert.NotNull(g); Assert.Equal("the battle of Ember Shoal in year 8", g!.Record); Assert.Equal(8, fight.Year);
