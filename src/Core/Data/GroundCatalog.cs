@@ -5,7 +5,7 @@ using Praetoria.Core.Systems;
 namespace Praetoria.Core.Data;
 
 /// <summary>One side of a written battle: whose it is, its captain, and its companies as (kind, name).</summary>
-public sealed record GroundSideDef(string House, string Colour, string Captain, string Sex, int Age, int Tactics, string Blood, IReadOnlyList<(string Kind, string Name)> Companies, GroundVoice Voice);
+public sealed record GroundSideDef(string House, string Colour, string Captain, string Sex, int Age, int Tactics, string Blood, IReadOnlyList<(string Kind, string Name)> Companies, GroundVoice Voice, string Person = "");
 
 /// <summary>What a captain says when a company of the enemy's breaks, or one of their own, and when will runs low; and what became of them if their side won or fell.</summary>
 public sealed record GroundVoice(IReadOnlyList<string> Took, IReadOnlyList<string> Lost, string Low, string Won, string Fell, string Last);
@@ -48,7 +48,7 @@ public sealed class GroundCatalog
             o.Value.GetProperty("solid").EnumerateArray().Select(a => new GroundField.Block(D(a, 0), D(a, 1), D(a, 2), D(a, 3), D(a, 4), D(a, 5))).ToList(), o.Value.GetProperty("soft").EnumerateArray().Select(a => new GroundField.Shelter(D(a, 0), D(a, 1), D(a, 2), D(a, 3))).ToList()));
         static string S(JsonElement e, string k) => e.GetProperty(k).GetString() ?? ""; static int I(JsonElement e, string k) => e.GetProperty(k).GetInt32();
         static GroundSideDef Side(JsonElement e) => new(S(e, "house"), S(e, "colour"), S(e, "captain"), S(e, "sex"), I(e, "age"), I(e, "tactics"), S(e, "blood"),
-            e.GetProperty("companies").EnumerateArray().Select(c => (c[0].GetString() ?? "", c[1].GetString() ?? "")).ToList(), Voice(e.GetProperty("voice")));
+            e.GetProperty("companies").EnumerateArray().Select(c => (c[0].GetString() ?? "", c[1].GetString() ?? "")).ToList(), Voice(e.GetProperty("voice")), e.TryGetProperty("person", out var who) ? who.GetString() ?? "" : "");
         static List<string> L(JsonElement e, string k) => e.GetProperty(k).EnumerateArray().Select(x => x.GetString() ?? "").ToList();
         static GroundVoice Voice(JsonElement e) => new(L(e, "took"), L(e, "lost"), S(e, "low"), S(e, "won"), S(e, "fell"), S(e, "last"));
         return new GroundCatalog(doc.RootElement.GetProperty("battles").EnumerateArray().Select(e => new GroundBattleDef(S(e, "id"), S(e, "world"), S(e, "name"), S(e, "when"), S(e, "line"), S(e, "opening"),

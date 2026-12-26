@@ -60,7 +60,7 @@ public static class CommandLives
         double odds = them.Hulls / (double)Math.Max(1, us.Hulls);
         string key = raiders ? "raiders" : c == null ? "hired" : met != null ? (met.Won ? "lost_to_you" : "beat_you") : FeudSystem.Between(w, them.HouseId, viewer) ? "feud" : Wed(w, them.HouseId, viewer) ? "kin"
             : odds <= .67 ? "fewer" : odds >= 1.5 ? "more" : FleetSystem.Bold(c) ? "bold" : FleetSystem.Careful(c) ? "careful" : "first";
-        return Pick(words, "word." + key, $"{b.SystemId}|{b.Turn}|{them.HouseId}").Replace("{place}", met?.Place ?? "");
+        return Pick(words, "word." + key, $"{b.SystemId}|{b.Turn}|{them.HouseId}", b.Turn).Replace("{place}", met?.Place ?? "");
     }
 
     /// <summary>Somebody living of one house is married to somebody living who was born to the other.</summary>
@@ -123,7 +123,7 @@ public static class CommandLives
         string fell = string.Join(" ", rec.Rounds.Select(r => r.Fell)); int left = (rec.AttackerId == them ? rec.AttackerHulls : rec.DefenderHulls) - rec.LostBy(them);
         bool killed = fell.Contains(c.Name + " is killed", StringComparison.Ordinal), hurt = fell.Contains(c.Name + " is wounded", StringComparison.Ordinal);
         string key = killed ? "killed" : rec.WinnerId == them ? (hurt ? "" : "won") : hurt ? "hurt" : left <= 0 ? "adrift" : "away";
-        return key.Length == 0 ? "" : Pick(words, "after." + key, $"{rec.SystemId}|{rec.Turn}|{c.Id}").Replace("{c}", c.Name).Replace("{he}", Pronoun.He(c)).Replace("{He}", Pronoun.HeCap(c)).Replace("{him}", Pronoun.Him(c)).Replace("{his}", Pronoun.His(c)).Replace("{His}", Cap(Pronoun.His(c)));
+        return key.Length == 0 ? "" : Pick(words, "after." + key, $"{rec.SystemId}|{rec.Turn}|{c.Id}", rec.Turn).Replace("{c}", c.Name).Replace("{he}", Pronoun.He(c)).Replace("{He}", Pronoun.HeCap(c)).Replace("{him}", Pronoun.Him(c)).Replace("{his}", Pronoun.His(c)).Replace("{His}", Cap(Pronoun.His(c)));
     }
 
     /// <summary>A commander in a tooltip or on a card: the by-name, then the record.</summary>
@@ -133,7 +133,8 @@ public static class CommandLives
         return (n.Length > 0 ? $"The crews call {(you ? "you" : Pronoun.Him(c))} “{n}”. " : "") + r;
     }
 
-    private static string Pick(BattleWords words, string pool, string key) => words.Commanders.TryGetValue(pool, out var l) && l.Count > 0 ? l[(int)(Hash(key) % (ulong)l.Count)] : "";
+    private static string Pick(BattleWords words, string pool, string key, int turn = -1) => turn >= 0 && words.Commanders.TryGetValue(pool, out var w) && w.Count > 0 ? w[(int)((Hash(pool) % 97 + (ulong)turn) % (ulong)w.Count)] :   /* the pool is walked by the year, so that a line comes back only when the rest have been said */
+         words.Commanders.TryGetValue(pool, out var l) && l.Count > 0 ? l[(int)(Hash(key) % (ulong)l.Count)] : "";
     private static string Times(int n) => n switch { 1 => "once", 2 => "twice", _ => Counted.Word(n) + " times" };
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     private static ulong Hash(string key) { ulong h = 14695981039346656037UL; foreach (var ch in key) h = (h ^ ch) * 1099511628211UL; return h; }

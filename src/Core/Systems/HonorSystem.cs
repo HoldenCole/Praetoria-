@@ -37,7 +37,7 @@ public sealed class HonorSystem
             var conferred = new EvalContext(w, new Binding(p.Id), rng) { Standing = (LegitimacyBook.Titles, "An honour conferred: " + h.Name) };   // what it does for the house's standing is entered under its name
             foreach (var e in h.Effects) e.Apply(conferred);
             w.WorldCounters["honors"] = w.Counter("honors") + 1;
-            w.Log($"{p.Name} was invested as {h.Name}.");
+            w.Log(h.Name.StartsWith("Order ", StringComparison.Ordinal) ? $"{p.Name} was given the {h.Name}." : h.Name.StartsWith("The ", StringComparison.Ordinal) ? $"{p.Name} was given the {h.Name[4..]}." : $"{p.Name} was made {h.Name}.");
         }
     }
 

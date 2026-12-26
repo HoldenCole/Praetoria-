@@ -3,7 +3,7 @@
   "events": [
     {
       "id": "three_glasses",
-      "scene": "feast",
+      "scene": "two-chairs",
       "tier": "setpiece",
       "weight": 70,
       "repeatable": false,

@@ -185,7 +185,7 @@ public static class ProjectSystem
         foreach (var r in Resource.All)
         {
             long need = r == Resource.Credits ? (long)due.Credits * Money.PerUnit + due.Coin : due.Get(r), held = r == Resource.Credits ? house.Treasury.Total : house.Treasury.Get(r);
-            if (need > held) parts.Add(r == Resource.Credits ? $"{Money.Exact(need - held)} credits" : $"{Money.Of(r, (int)(need - held))} {Resource.Label(r).ToLowerInvariant()}");
+            if (need > held) parts.Add(r == Resource.Credits ? $"{Money.Exact(need - held)} credits" : r == Resource.Materials && need - held == 1 ? "1 unit of materials" : $"{Money.Of(r, (int)(need - held))} {Resource.Label(r).ToLowerInvariant()}");
         }
         return parts.Count == 0 ? "short" : string.Join(" and ", parts) + " short";
     }

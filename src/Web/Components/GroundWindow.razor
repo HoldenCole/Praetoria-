@@ -7,7 +7,7 @@
 @using GS = Praetoria.Core.Systems.GroundSystem
 @* A battle on the ground (docs/GROUND.md), opened from the title page: first the four battles and the side to take, then the field. Time runs there, in Core's GroundSystem a tenth of a second at
    a time, and may be stopped; js/ground.js draws the field and every man on it, and takes the orders that are given on it with the mouse. This window has what is round it. *@
-<div class="gd" data-ground="@(_b == null ? "choose" : _b.Over ? "over" : "field")" style="--us:@Us;--them:@Them" data-keeps-keys="1" tabindex="-1" @ref="_root">
+<div class="gd" data-ground="@(_b == null ? "choose" : _b.Over ? "over" : "field")" style="--us:@Us;--them:@Them" data-keeps-keys="1" tabindex="-1" @ref="_root" @onkeydown="@(e => e.Key == "Escape" && (_def == null || _b == null) ? OnClose.InvokeAsync() : Task.CompletedTask)">
 @if (_def == null || _b == null)
 {
     <header class="gd-top"><h1>Battles on the ground</h1><p>One world, two armies, and eight minutes until dark. Take either side. Send your companies wherever you like: a company shot at from the side or from behind breaks far sooner than one that is facing you.</p><button class="ui-round ui-close" title="Back to the title" aria-label="Back to the title" @onclick="OnClose"><Icon Name="close" Tone="ivory" Size="13" /></button></header>
@@ -22,7 +22,7 @@
                     {
                         var x = d.Side(s);
                         <button class="gd-side" style="--c:@x.Colour" data-ground-side="@s" @onclick="() => Begin(d, s)" title="@($"Command {x.House}. {x.Captain} leads its companies, tactics {x.Tactics}.{(d.Sky == s ? " It holds the sky: one strike from orbit." : "")}")">
-                            <Portrait Id="@($"ground:{d.Id}:{s}")" Name="@x.Captain" Sex="@x.Sex" Age="@x.Age" Ancestry="@x.Blood" Accent="@x.Colour" Size="60" Unborn="true" Opens="false" Career="military" Rank="3" />
+                            <Portrait Id="@(x.Person.Length > 0 ? x.Person : $"ground:{d.Id}:{s}")" Name="@x.Captain" Sex="@x.Sex" Age="@x.Age" Ancestry="@x.Blood" Accent="@x.Colour" Size="60" Unborn="true" Opens="false" Career="military" Rank="3" />
                             <span><small>@(s == 0 ? "Attack with" : "Defend with")</small><b>@x.House</b><small>@x.Captain</small></span>
                         </button>
                     }
@@ -106,7 +106,7 @@ else
     [Parameter] public GroundBattleDef? Written { get; set; }
     [Parameter] public string[]? Faces { get; set; }
     [Parameter] public EventCallback<GroundBattle> OnDone { get; set; }
-    private string Face(int s) => Faces is { } f && f[s].Length > 0 ? f[s] : $"ground:{_def!.Id}:{s}";
+    private string Face(int s) => Faces is { } f && f[s].Length > 0 ? f[s] : _def!.Side(s).Person is { Length: > 0 } person ? person : $"ground:{_def.Id}:{s}";
     /// <summary>The captain is somebody in the saga: their face and their looks are the ones they have there.</summary>
     private bool Known(int s) => Ready != null && Faces is { } f && f[s].Length > 0 && G.World?.Char(f[s]) != null;
     protected override void OnInitialized() { if (Ready != null && Written != null) Open(Written, Ready); }

@@ -245,8 +245,10 @@ public static class Marks
     };
     private static readonly string[] BookkeepingPrefixes = { "background:", "office:", "command:", "feud_asks_", "valour:", "long_reply_of:", "court:", "table_", "tutorial_", "aim_", Systems.FamilyThread.CastPrefix, Systems.CampaignSystem.CastPrefix };   // cast_: who somebody is in a written story ("Of note: Cast bess", the price trend of 2026-12-24)   // court: the Imperial court's marks on the people of its reports (ImperialCourt)   // whose long reply an heir took up (round 2, E-10) is said in the reply itself
 
+    /// <summary>How a start names the people its letters are about ("the_admirals_niece"): for the binder, and nothing to a reader.</summary>
+    private static readonly string[] CastBy = { "the_", "who_", "whose_", "sat_beside_", "my_father_", "signed_for_", "took_two_", "heir_of_", "house_fell", "leave_to_stand", "carried_out_" };
     /// <summary>Whether a mark is shown on a page at all.</summary>
-    public static bool Shown(string flag) => !Bookkeeping.Contains(flag) && !BookkeepingPrefixes.Any(p => flag.StartsWith(p, StringComparison.Ordinal));
+    public static bool Shown(string flag) => !Bookkeeping.Contains(flag) && (HasSentence(flag) || !CastBy.Any(p => flag.StartsWith(p, StringComparison.Ordinal))) && !BookkeepingPrefixes.Any(p => flag.StartsWith(p, StringComparison.Ordinal));
     /// <summary>The marks a page shows, in order.</summary>
     public static List<string> Of(IEnumerable<string> flags) => flags.Where(Shown).OrderBy(f => f, StringComparer.Ordinal).ToList();
     /// <summary>Whether a mark has a sentence of its own.</summary>

@@ -102,7 +102,7 @@ public static class Alerts
         foreach (var bt in w.Battles.Where(b => b.Turn == w.Turn && b.Involves(me.HouseId)).Take(3))
         {
             bool att = bt.AttackerId == me.HouseId;
-            Add(War, bt.WinnerId == me.HouseId ? Good : Danger, $"{(bt.WinnerId == me.HouseId ? "Won" : "Lost")}: the battle of {bt.Place} (your {Counted.Hulls(att ? bt.AttackerHulls : bt.DefenderHulls)} against {(att ? bt.DefenderHulls : bt.AttackerHulls)})", "military:battles");
+            Add(War, bt.WinnerId == me.HouseId ? Good : Danger, $"{(bt.WinnerId == me.HouseId ? "Won" : bt.DrewOff(me.HouseId) ? "Drew off" : "Lost")}: the battle of {bt.Place} (your {Counted.Hulls(att ? bt.AttackerHulls : bt.DefenderHulls)} against {(att ? bt.DefenderHulls : bt.AttackerHulls)})", "military:battles");
         }
         // a battle joined this year waits on the head: the alert opens the battle window (docs/MILITARY.md, "A battle in three rounds")
         foreach (var jb in w.Joined.Where(b => b.HandOf == me.HouseId).OrderBy(b => b.Id, StringComparer.Ordinal))

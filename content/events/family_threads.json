@@ -1544,7 +1544,7 @@
             },
             {
               "type": "log",
-              "text": "{kin.name} borrowed forty credits from {self.name}, and would not say what they were for."
+              "text": "{kin.name} borrowed forty credits from {self.name}, and said that they were for whitewash."
             }
           ]
         },

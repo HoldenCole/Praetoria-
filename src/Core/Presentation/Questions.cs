@@ -149,7 +149,7 @@ public static class Questions
     private static string BattleSignal(World w, Character me, JoinedBattle b, BattleSide mine, BattleSide theirs, string foe)
     {
         var ours = w.Char(mine.CommanderId) is { Alive: true } o && o.Id != me.Id ? o : null; var their = w.Char(theirs.CommanderId) is { Alive: true } t ? t : null;
-        string them = their != null ? $"{their.Name} commands them." : theirs.HouseId == PirateSystem.HouseId ? "They fly no flag at all." : "Nobody can make out whose flag they fly.";
+        string them = their != null ? $"{their.Name} commands them." : theirs.HouseId == PirateSystem.HouseId ? "They fly no flag at all." : "Nobody has told us who commands them.";
         bool more = theirs.Left > mine.Left, even = theirs.Left == mine.Left;
         string count = even ? "line for line with ours" : more ? $"{Counted.Word(theirs.Left - mine.Left)} more than we have" : $"{Counted.Word(mine.Left - theirs.Left)} fewer than we have";
         if (ours == null)

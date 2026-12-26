@@ -113,7 +113,7 @@ public static partial class ChronicleBook
     private static readonly Regex StruckOut = R(@"^(?<head>.+?) (?:strikes|struck) (?<who>.+?) out of the line of (?<h>[^:]+): ");
     private static readonly Regex Governs = R(@"^(?<who>.+?) (?:has|had) taken up the governing of (?<w>.+?), which had no governor\.$");
     private static readonly Regex Commands = R(@"^(?<who>.+?) (?:has|had) taken command of (?<f>.+?), which had no admiral\.$");
-    private static readonly Regex Invested = R(@"^(?<who>.+?) (?:is|was) invested as (?<h>.+?)\.$");
+    private static readonly Regex Invested = R(@"^(?<who>.+?) (?:is invested as|was invested as|was given the(?= Order of the Burning Lance| Grand Admiralty)|was made(?= Keeper of| Voice of| Shield of| Peacemaker of| Protector of)) (?<h>.+?)\.$");
     private static readonly Regex Absent = R(@"^(?<who>.+?) (?:has|had) (?:still )?not been seen in the Senate");
     private static readonly Regex Rolls = R(@"^The name of (?<h>.+?) (?:passes|passed) out of the rolls of the Reach");
     private static readonly Regex Crosses = R(@"^(?<who>.+?) of (?<h>.+?) (?:CROSSES|CROSSED) THE LINE\.");
@@ -364,7 +364,7 @@ public static partial class ChronicleBook
         {
             var c = x.Who(m.Groups["who"].Value); if (!x.Mine(c)) yield break;
             string honour = m.Groups["h"].Value;
-            yield return new Fact(MinorKind, 48, "{0} was invested " + (honour.StartsWith("The ", StringComparison.Ordinal) ? "with " + Counted.Mid(honour) : "as " + honour), new[] { c!.Id }, true, order, "honour:" + c.Id);
+            yield return new Fact(MinorKind, 48, "{0} was " + (honour.StartsWith("The ", StringComparison.Ordinal) ? "given " + Counted.Mid(honour) : honour.StartsWith("Order ", StringComparison.Ordinal) || honour == "Grand Admiralty" ? "given the " + honour : "made " + honour), new[] { c!.Id }, true, order, "honour:" + c.Id);
             yield break;
         }
         if ((m = Ill.Match(t)).Success) { var c = x.Who(m.Groups["who"].Value); if (x.Mine(c)) yield return new Fact(MinorKind, 9, "{0} fell ill", new[] { c!.Id }, true, order, "ill:" + c.Id); yield break; }

@@ -1129,6 +1129,7 @@ public static class CourtshipSystem
     /// so a marriage of "13 years" had a daughter of 21.</summary>
     public static int WedBefore(World w, Character a, Character b)
     {
+        if (w.Start == "the_loving_cup" && (a.HouseId == w.Protagonist?.HouseId && a.Id == w.ProtagonistId || b.Id == w.ProtagonistId)) return 0;   // that story opens on the wedding morning
         var eldest = w.Characters.Values.Where(k => (k.MotherId == a.Id && k.FatherId == b.Id) || (k.MotherId == b.Id && k.FatherId == a.Id)).Select(k => k.Age).DefaultIfEmpty(-1).Max();
         return eldest >= 0 ? eldest + 1 : Math.Max(0, Math.Min(a.Age, b.Age) - DynastySystem.AgeOfMajority);
     }

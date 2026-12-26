@@ -55,8 +55,8 @@ public static class NamingSystem
         if (dead != null) list.Add(new Offer("ours", Given(dead), $"{Given(dead)} was the name of {Kinship.Of(w, me, dead)}, and nobody has been called to supper by it since."));
         else if (Free(w.House(me.HouseId)?.Culture ?? "reach", h / 7 + 3) is { Length: > 0 } book)
             list.Add(new Offer("ours", book, Pick(h / 3, girl
-                ? new[] { $"The house's book has a {book}, five lives back: one line, “kept the accounts and the peace.”", $"The house's book has a {book} who held the north dock for nine days with a crew of cooks.", $"There is a {book} in the house's book with no dates and no husband, only: “She would not sell.”" }
-                : new[] { $"The house's book has a {book}, five lives back: one line, “mended what he broke.”", $"The house's book has a {book} who held the north dock for nine days with a crew of cooks.", $"There is a {book} in the house's book with no dates and no office, only: “He would not sell.”" })));
+                ? new[] { $"The house's book has {Counted.A(book)}, five lives back: one line, “kept the accounts and the peace.”", $"The house's book has {Counted.A(book)} who held the north dock for nine days with a crew of cooks.", $"There is {Counted.A(book)} in the house's book with no dates and no husband, only: “She would not sell.”" }
+                : new[] { $"The house's book has {Counted.A(book)}, five lives back: one line, “mended what he broke.”", $"The house's book has {Counted.A(book)} who held the north dock for nine days with a crew of cooks.", $"There is {Counted.A(book)} in the house's book with no dates and no office, only: “He would not sell.”" })));
         return list;
     }
     private static string Pick(uint h, string[] lines) => lines[h % (uint)lines.Length];

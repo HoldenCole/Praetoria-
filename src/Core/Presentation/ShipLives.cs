@@ -21,7 +21,7 @@ public static class ShipLives
 
     /// <summary>What her crew would tell you of her; "" where there are no words for it.</summary>
     public static string KnownFor(BattleWords words, string houseId, string name) => Line(words, "known_for", houseId + "|" + name);
-    private static string Line(BattleWords words, string pool, string key) => words.Ships.TryGetValue(pool, out var l) && l.Count > 0 ? l[(int)(Hash(key) % (ulong)l.Count)] : "";
+    private static string Line(BattleWords words, string pool, string key, int turn = 0) => words.Ships.TryGetValue(pool, out var l) && l.Count > 0 ? l[(int)((Hash(turn > 0 ? pool : key) % 9973 + (ulong)turn) % (ulong)l.Count)] : "";   // with a year given the pool is walked by it, and no line comes back until all have been said
 
     /// <summary>"She fought at Cinder Gate in year 2, and twice at Oriel." "" for one that has not been in a battle.</summary>
     public static string Honours(IReadOnlyList<Fight> f)
@@ -57,7 +57,7 @@ public static class ShipLives
     {
         if (lost.Count == 0) return "";
         var old = Oldest(w, houseId, lost, turn); string name = old?.Name ?? lost[0]; if (name.Length == 0) return "";
-        string went = Line(words, "lost", $"{houseId}|{name}|{turn}").Replace("{ship}", name); if (went.Length == 0) return "";
+        string went = Line(words, "lost", "", turn).Replace("{ship}", name); if (went.Length == 0) return "";
         return old is { } o ? went + " " + Honours(o.Fights).Replace("She has fought", "She had fought") : went;
     }
 

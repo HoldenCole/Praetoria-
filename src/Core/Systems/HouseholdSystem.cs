@@ -744,7 +744,7 @@ public sealed partial class HouseholdSystem
         if (refits > 0) done.Add(refits == 1 ? "put a fleet into refit" : $"put {Counted.Fleets(refits)} into refit");
         if (unrefitted > 0) held.Add($"left {(unrefitted == 1 ? "a fleet" : $"{Counted.Fleets(unrefitted)}")} unrefitted: {why}");
         var said = done.Concat(held).ToList();
-        d.LastReport = said.Count > 0 ? Cap(string.Join("; ", said)) + "." : hulls == 0 ? "The house keeps no ships." : "The fleets wanted nothing this year.";
+        d.LastReport = said.Count > 0 ? Cap(string.Join("; ", said)) + "." : hulls == 0 ? "There were no ships of the house to keep last year." : "The fleets wanted nothing this year.";
     }
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 

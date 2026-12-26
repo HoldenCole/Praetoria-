@@ -75,6 +75,7 @@ public static partial class Evenings
     /// <summary>The next scene of the kind; nobody hears the same one twice, whoever it was with.</summary>
     private static Scene? NextOwn(World w, Character me, Character c) => KindOf(w, me, c) is var kind && kind < 0 ? null
         : Own.Where(s => s.When == kind && (s.Id != "the_rival_friend" || !w.IsImperium && c.HouseId != me.HouseId) && !w.WorldFlags.Any(f => f.StartsWith(Flag, StringComparison.Ordinal) && f.Contains(":" + s.Id + ":", StringComparison.Ordinal)))
+            .Where(s => s.Id != "same_story" || c.HouseId != me.HouseId)   // "how you two met" is not asked of one of the house
             .OrderBy(s => Hash(c.Id + s.Id)).FirstOrDefault();
 
     /// <summary>Who comes to the head unasked this year: one of their own or a friend, the least lately seen, when there has been no such evening

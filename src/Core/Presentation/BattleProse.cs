@@ -55,7 +55,8 @@ public static class BattleProse
         if (!words.Fields.TryGetValue(key, out var said) || said.Count == 0) key = "any";
         if (!words.Fields.TryGetValue(key, out said) || said.Count == 0) return "";
         var lines = words.Fields[key];
-        return lines[(int)(Hash(seed + "|" + key) % (ulong)lines.Count)].Replace("{place}", s.Name).Replace("{world}", s.Primary.Name).Replace("{giant}", giant?.Name ?? s.Name);
+        string line = lines[(int)(Hash(seed + "|" + key) % (ulong)lines.Count)]; if (s.Name == s.Primary.Name) line = line.Replace(", at {place}.", ".");   // "High over the green of Aurelia Prime, at Aurelia Prime"
+        return line.Replace("{place}", s.Name).Replace("{world}", s.Primary.Name).Replace("{giant}", giant?.Name ?? s.Name);
     }
 
     /// <summary>Who had the better of a round, from the viewer's side: +1 the viewer, −1 the other, 0 neither. By the hulls each lost in it; with
@@ -90,10 +91,11 @@ public static class BattleProse
         {
             string mine = r.OrderOf(viewerAttacks, l), theirs = r.OrderOf(!viewerAttacks, l); bool Idle(string o) => o is Lanes.Keep or Lanes.Shaken or Lanes.Gone; if (Idle(mine) && Idle(theirs)) continue;
             int won = viewerAttacks ? r.WingWon[l] : -r.WingWon[l]; var lostUs = viewerAttacks ? r.AttackerWingLost : r.DefenderWingLost; var lostThem = viewerAttacks ? r.DefenderWingLost : r.AttackerWingLost;
+            static bool Lone(string a, string b) => a == Lanes.Gone || b == Lanes.Gone;
             static string Did(string o) => o switch { Lanes.On => "came on", Lanes.Back => "drew back", Lanes.Across => "cut across", Lanes.Shaken => "were shaken still", _ => "kept station" };
             string where = l == Lanes.Centre ? "In the centre" : "On the " + Lanes.Name(l), what = theirs == Lanes.Gone ? $"you {Did(mine)}, with none of theirs left to stop it" : mine == Lanes.Gone ? $"they {Did(theirs)}, with none of yours left to stop it" : mine == theirs ? $"both sides {Did(mine)}" : $"you {Did(mine)} as they {Did(theirs)}";
             int u = l < lostUs.Count ? lostUs[l] : 0, t = l < lostThem.Count ? lostThem[l] : 0;
-            string cost = u + t == 0 ? "" : (won > 0 && u > t || won < 0 && t > u ? ", though " : ": ") + (t == 0 ? $"you lost {Counted.Hulls(u)} there" : u == 0 ? $"they lost {Counted.Hulls(t)} there" : $"{Counted.Hulls(t)} of theirs and {u} of yours were lost there");
+            string cost = u + t == 0 ? "" : (won > 0 && u > t || won < 0 && t > u || won == 0 && !Lone(mine, theirs) ? ", though " : ": ") + (t == 0 ? $"you lost {Counted.Hulls(u)} there" : u == 0 ? $"they lost {Counted.Hulls(t)} there" : $"{Counted.Hulls(t)} of theirs and {u} of yours were lost there");
             bool empty = mine == Lanes.Gone || theirs == Lanes.Gone;
             said.Add($"{where} {what}{(empty ? "" : won > 0 ? ", and yours had the better of it" : won < 0 ? ", and theirs had the better of it" : ", and neither gave way")}{cost}.");
         }

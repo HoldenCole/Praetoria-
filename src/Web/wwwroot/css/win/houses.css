@@ -242,6 +242,8 @@ button.hu-fig { cursor: pointer; } button.hu-fig:hover { background: linear-grad
 .hu-mp.open .hu-mp-btn .hu-mp-chev { transform: rotate(-90deg); }
 .hu-mp-btn.bare { padding: 0 .5333rem; min-width: 0; }
 .hu-mp-btn.bare .hu-mp-chev { margin-left: 0; }
+/* on a person's row the menu hangs from the row, not from its button: a docked window is narrower than what the agents' offers say */
+.hu-person { position: relative; } .hu-person .hu-mp { position: static; } .hu-person .hu-mp-menu { left: auto; right: .5rem; min-width: 0; width: max-content; max-width: calc(100% - 1rem); } .hu-person .hu-mp-menu button { white-space: normal; } .hu-person:has(.hu-mp.open) { z-index: 62; }
 .hu-mp-menu { display: none; min-width: 15rem; left: auto; right: 0; }
 .hu-mp.open .hu-mp-menu { display: block; }
 .hu-mp-menu button { height: 2.2667rem; }

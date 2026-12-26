@@ -877,7 +877,7 @@ public sealed partial class FleetSystem
             if (into == null) continue;
             int hulls = fresh.Strength; string place = w.Galaxy?.System(where)?.Name ?? where;
             Commands.MergeFleetsCommand.Fold(w, fresh, into); w.WorldFlags.Remove(flag);
-            if (into.OwnerId == w.Protagonist?.HouseId) w.Tell("info", $"The {(hulls == 1 ? "new hull" : $"{Counted.Word(hulls)} new hulls")} at {place} join {into.Name}, now {Counted.Hulls(into.Strength)}.", "military", "");
+            if (into.OwnerId == w.Protagonist?.HouseId) w.Tell("info", $"The {(hulls == 1 ? "new hull" : $"{Counted.Word(hulls)} new hulls")} at {place} {(hulls == 1 ? "joins" : "join")} {into.Name}, now {Counted.Hulls(into.Strength)}.", "military", "");
         }
     }
 
