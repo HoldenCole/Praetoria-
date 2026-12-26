@@ -73,7 +73,7 @@ public static partial class LadderSystem
 
     /// <summary>The praetor who hears a waiting suit: the one it was given to while they still sit as praetor, of neither house; else
     /// another of neither house who sits (<see cref="Bench"/>). A praetor whose seat has ended hears nothing (persona playtest E2: a
-    /// suit "heard by Octavia Lucent", who was no longer on the bench).</summary>
+    /// suit "heard by Lavinia Lucent", who was no longer on the bench).</summary>
     public static Character? JudgeOf(World w, OfficeBusiness b) =>
         w.Char(b.HolderId) is { Alive: true } j && Seat(w, j.Id)?.OfficeId == Praetor && j.HouseId != b.HouseA && j.HouseId != b.HouseB ? j : Bench(w, b.HouseA, b.HouseB);
 

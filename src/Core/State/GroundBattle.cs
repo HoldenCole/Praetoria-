@@ -52,6 +52,8 @@ public sealed class GroundSide
     public bool Fallen { get; set; }
     /// <summary>What became of a captain struck down: "killed", "hit" or "taken".</summary>
     public string Fate { get; set; } = "";
+    /// <summary>Taken by giving up the blade to the other captain, between the lines, and not caught alone.</summary>
+    public bool Yielded { get; set; }
     /// <summary>How hard they are to frighten: 1 as a rule, less for people with a wall or a home behind them, more for the many against the few.</summary>
     public double Heart { get; set; } = 1;
     public double Will { get; set; } = 100;

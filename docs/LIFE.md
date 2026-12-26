@@ -82,7 +82,7 @@ their nature or their renown. The last twelve are kept and shown on the Dynasty 
 When your spouse's parent, brother, sister or grandparent dies (round 3, the family: "kin deaths as moments for the spouse"), it is
 the spouse's loss, told in the spouse's terms and never as a change in a regard figure:
 
-- **The news, at once** (`LifeSystem.Died`, `Ties.Grief`): "Octavia Lucent, your wife's mother, is dead at 71. Valeria has lost her
+- **The news, at once** (`LifeSystem.Died`, `Ties.Grief`): "Lavinia Lucent, your wife's mother, is dead at 71. Valeria has lost her
   mother. She keeps the last letter from her mother on the desk, unanswered, and nobody moves it." It is about the one who died, and
   opens your spouse on the family tree; the year in brief has it under the Family heading. A head of a house who dies is told the
   same way, and the line about the new head names who both of them are to you.

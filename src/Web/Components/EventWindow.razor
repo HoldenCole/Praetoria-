@@ -133,7 +133,7 @@
                     {
                         @* a battle is yours to fight: that is the first plate, and handing it to another the second (the price trend, 2026-12-23: "Fight it yourself is a small link, the big button gives it away") *@
                         <button class="choice ev-ch ev-fight" data-question-go="@b.Go" @onclick="() => OnGo.InvokeAsync(b.Go)">
-                            <span class="n"><Icon Name="crossed-sabres" Tone="brass" Size="16" /></span><span class="ev-ch-t"><span class="label">@(b.Item.Question!.Kind == Questions.Landing ? "Go down and lead it yourself." : "Fight it yourself, round by round.")</span></span>
+                            <span class="n"><Icon Name="crossed-sabres" Tone="brass" Size="16" /></span><span class="ev-ch-t"><span class="label">@(b.Item.Question!.Kind == Questions.Landing ? "Take the field, and give the orders yourself." : "Fight it yourself, round by round.")</span></span>
                         </button>
                     }
                     @if (b.Item.Question?.Kind == Questions.Naming)

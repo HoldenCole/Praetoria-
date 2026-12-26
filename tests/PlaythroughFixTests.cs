@@ -356,10 +356,10 @@ public class PlaythroughFixTests
         Assert.Equal("you convicted him", YearMoments.DeedTo("whom you convicted", foe));
         Assert.Equal("", YearMoments.DeedTo("who called you a clerk's child", foe));
         // a grudge that tells the deed already is not followed by it again (the Fallen House playthrough)
-        Assert.True(YearMoments.SaysDeed("You slighted Octavia Lucent in year 10.", "whom you slighted in year 10"));
+        Assert.True(YearMoments.SaysDeed("You slighted Lavinia Lucent in year 10.", "whom you slighted in year 10"));
         Assert.True(YearMoments.SaysDeed("Claudian Orlov never forgot that you prosecuted him in year 6.", "whom you prosecuted in year 6"));
         Assert.False(YearMoments.SaysDeed("Claudian Orlov never forgot how you answered a matter between you in year 6.", "whom you prosecuted in year 6"));
-        Assert.False(YearMoments.SaysDeed("You slighted Octavia Lucent in year 4.", "whom you slighted in year 10"));
+        Assert.False(YearMoments.SaysDeed("You slighted Lavinia Lucent in year 4.", "whom you slighted in year 10"));
     }
 
     [Fact]

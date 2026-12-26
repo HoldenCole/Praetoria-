@@ -138,7 +138,7 @@
       "versions": [
         {
           "if": "octavia_broken",
-          "body": "{livia.name} has taken a case, and has come to tell you before you hear it from the clerks. “You gave Octavia Lucent her money back,” {livia.he} says. “Somebody should see about the rest of it. Orrell against the bank. There are nineteen families so far, and they all had receipts.” {livia.He} has your page in the bag, and has not entered it yet. “It's the best thing we have. It's also you. Every house that looks through us now will be reading it aloud at dinner for a year.” {livia.He} does up the buckle, and undoes it again. “I could win without it, I think,” {livia.he} says. “I do think so.”"
+          "body": "{livia.name} has taken a case, and has come to tell you before you hear it from the clerks. “You gave Lavinia Lucent her money back,” {livia.he} says. “Somebody should see about the rest of it. Orrell against the bank. There are nineteen families so far, and they all had receipts.” {livia.He} has your page in the bag, and has not entered it yet. “It's the best thing we have. It's also you. Every house that looks through us now will be reading it aloud at dinner for a year.” {livia.He} does up the buckle, and undoes it again. “I could win without it, I think,” {livia.he} says. “I do think so.”"
         },
         {
           "if": "octavia_held",

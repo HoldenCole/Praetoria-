@@ -100,5 +100,5 @@ public static class SkyFightProse
     /// <summary>What became of a commander, for the end of it; "" where nothing did.</summary>
     public static string After(SkyFight b, int side) => b.Sides[side] is { Captain.Length: > 0, Fate.Length: > 0 } x ? x.Fate switch { "killed" => $"{x.Captain} was killed.", "taken" => $"{x.Captain} was taken with the ship.", _ => $"{x.Captain} was carried below, hurt, and heard the end of it from there." } : "";
     /// <summary>The ship that did most.</summary>
-    public static string Best(SkyFight b) => b.Ships.Where(s => s.Side == b.Player && !s.Friend && s.Harm > 0).OrderByDescending(s => s.Kills * 3 + s.Harm).FirstOrDefault() is { } s ? $"{Cap(The(s))} did the most of it{(s.Kills > 0 ? $", with {Counted.Of(s.Kills, "ship")} to her name" : "")}{(s.Sunk ? ", and did not come home" : "")}." : "";
+    public static string Best(SkyFight b) => b.Ships.Count(s => s.Side == b.Player && !s.Friend) < 2 ? "" : b.Ships.Where(s => s.Side == b.Player && !s.Friend && s.Harm > 0).OrderByDescending(s => s.Kills * 3 + s.Harm).FirstOrDefault() is { } s ? $"{Cap(The(s))} did the most of it{(s.Kills > 0 ? $", with {Counted.Of(s.Kills, "ship")} to her name" : "")}{(s.Sunk ? ", and did not come home" : "")}." : "";
 }

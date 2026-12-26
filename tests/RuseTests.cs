@@ -40,6 +40,21 @@ public class RuseTests
     }
 
     [Fact]
+    public void AGateIsNotOpened_ForATownThatFallsAnyway()
+    {
+        var (w, fleets) = War(); var h = w.HoldingsOf("corwin").First(x => x.IsPlanet); var r = Ready(w, Ruses.Gate, h.Id, true);
+        w.Sieges[h.Id] = new Siege { HoldingId = h.Id, BesiegerId = "vega", Turns = 6, Required = 6 }; Assert.Contains("falls to the blockade", fleets.RuseRefusal(w, r));
+    }
+
+    [Fact]
+    public void OneOfOurs_IsHeldWhileTheWarLasts_OrUntilPrisonersAreExchanged()
+    {
+        var (w, fleets) = War(); var c = new Character { Id = "taken_one", Name = "Vibia Test", HouseId = "vega", Age = 30, Sex = "female", Health = 90 }; w.Characters[c.Id] = c; w.House("vega")!.Members.Add(c.Id); Assert.Contains(c, Ruses.Leads(w, "vega")); FleetSystem.Hold(w, c, "corwin"); int from = w.Turn; Assert.DoesNotContain(c, Ruses.Leads(w, "vega"));
+        fleets.Tick(w); Assert.True(FleetSystem.Captive(c)); w.Turn = from + FleetSystem.HeldYears; fleets.Tick(w); Assert.False(FleetSystem.Captive(c)); Assert.Contains(w.News, n => n.Text.Contains(c.Name + " is home"));
+        FleetSystem.Hold(w, c, "corwin"); fleets.MakePeace(w, "vega", "corwin"); fleets.Tick(w); Assert.False(FleetSystem.Captive(c)); Assert.DoesNotContain(c.Flags, f => f.StartsWith(FleetSystem.HeldByChar));
+    }
+
+    [Fact]
     public void ThePeace_TakesItUpAgain()
     {
         var (w, fleets) = War(); var r = Ruses.Lay(w, "vega", Ruses.Colours, "corwin", "", Ruses.Blamed(w, "corwin")[0].Id, ""); fleets.MakePeace(w, "vega", "corwin"); w.Turn++; Ruses.Tick(w); Assert.Equal(Ruses.Dropped, r.End); Assert.Equal("", w.RuseTold);

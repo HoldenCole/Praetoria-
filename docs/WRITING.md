@@ -110,7 +110,7 @@ chips, exactly as they were.
   the wedding's line remembers the suit ("three years after Marcus Vega first asked, over Tavish Thalen's suit"), and still says who
   pays the dowry to whom.
 - **The death of a spouse's parent, sibling or grandparent** (`Ties.Grief`): told as the spouse takes it, before the house's new head
-  and the figures: "Octavia Lucent, your wife's mother, is dead at 71. Valeria has lost her mother. She keeps the last letter from
+  and the figures: "Lavinia Lucent, your wife's mother, is dead at 71. Valeria has lost her mother. She keeps the last letter from
   her mother on the desk, unanswered, and nobody moves it."
 
 **The closest true tie** (`Presentation/Ties.cs`): given two people, the nearest thing between them in words, "your wife", "your

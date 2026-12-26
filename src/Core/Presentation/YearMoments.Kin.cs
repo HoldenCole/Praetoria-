@@ -4,7 +4,7 @@ using Praetoria.Core.Systems;
 namespace Praetoria.Core.Presentation;
 
 /// <summary>
-/// A death in the spouse's family, as the spouse takes it (the persona loop, round 3, the reader of science fiction: "Octavia Lucent, Valeria's
+/// A death in the spouse's family, as the spouse takes it (the persona loop, round 3, the reader of science fiction: "Lavinia Lucent, Valeria's
 /// mother, the old head who poured two glasses and asked what I had to offer, died, and got this: 'You stand at 0 with Lucius Lucent'. A death
 /// as a change in a regard figure. Nothing for Valeria."; "What would make it a 10", 5: "kin deaths as moments for the spouse"). As the
 /// spouse's parent, sibling or grandparent dies, the family's news says it in the spouse's terms (<see cref="Ties.Grief"/>, LifeSystem.Died),

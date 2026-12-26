@@ -27,7 +27,7 @@ public static class GroundProse
             "rally" => mine ? $"{Cap(who)} rallied and wait for orders." : $"{Cap(who)} rallied{at}.",
             "flank" => mine ? $"{Cap(who)} are taken in the flank{at}." : by.Length > 0 ? $"{Cap(by)} have {who} in the flank{at}." : "",
             "shy" => $"{captain} was called out in front of both armies, and would not come.",
-            "captain" => b.Sides[e.Side].Fate switch { "killed" => $"{captain} was killed{at}.", "taken" => $"{captain} was caught alone{at}, and taken.", _ => $"{captain} was hit{at}, and carried from the field." },
+            "captain" => b.Sides[e.Side].Fate switch { "killed" => $"{captain} was killed{at}.", "taken" when b.Sides[e.Side].Yielded => $"{captain} gave up the blade to {b.Sides[1 - e.Side].Captain} in front of both armies, and is a prisoner.", "taken" => $"{captain} was caught alone{at}, and taken.", _ => $"{captain} was hit{at}, and carried from the field." },
             "sky" => e.Men < 1 ? $"{(mine ? "Your" : "Their")} ships struck{(at.Length > 0 ? at : " the open ground")}, and nobody was there." : $"{(mine ? "Your" : "Their")} ships struck{(at.Length > 0 ? at : " the open ground")}. {e.Men} men fell.",
             "gate" => b.Player == 0 ? "Your men are at the citadel's gate. Hold it fifteen seconds." : "They are at the citadel's gate. Get somebody to it.",
             "off" => b.Player == 0 ? "The gate is held against you again." : "The gate is safe again.",
@@ -56,7 +56,7 @@ public static class GroundProse
     /// <summary>What became of a captain.</summary>
     public static string After(GroundBattle b, int side, GroundVoice v) => b.Sides[side].Fate switch
     {
-        "killed" => $"{b.Sides[side].Captain} did not live to see it.", "hit" => $"{b.Sides[side].Captain} was told of it on a stretcher.", "taken" => $"{b.Sides[side].Captain} was a prisoner by then, and heard it through a door.",
+        "killed" => $"{b.Sides[side].Captain} did not live to see it.", "hit" => $"{b.Sides[side].Captain} was told of it on a stretcher.", "taken" => (Systems.DuelSystem.SeedOf(b.Id + b.Seed + b.Sides[side].Captain) / 7 % 3) switch { 0 => $"{b.Sides[side].Captain} was a prisoner by then, and heard it through a door.", 1 => $"{b.Sides[side].Captain} was in a tent behind the other lines by then, and had to ask the sentry who had won.", _ => $"{b.Sides[side].Captain} was given a chair and a cup of something hot by the people who had taken {Pronoun.Him(b.Sides[side].Sex)}, and listened to the end of it from there." },
         _ => b.Winner == side ? v.Won : v.Fell
     };
     /// <summary>The company of the player's that did the most.</summary>

@@ -301,11 +301,11 @@ public class R3GeneratedWordsTests
     {
         var lines = new List<HistoryEntry>
         {
-            new() { Turn = 18, Text = "Octavia Lucent dies at 71." },
+            new() { Turn = 18, Text = "Lavinia Lucent dies at 71." },
             new() { Turn = 18, Text = "Knowing a thing and being known to know it are different kinds of wealth.", EventId = "the_work_of_years" },
             new() { Turn = 18, Text = "Marcus Vega finds for House Orlov." },
         };
-        Assert.Equal("Octavia Lucent dies at 71.", ChronicleNotable.Headline(lines)!.Text);
+        Assert.Equal("Lavinia Lucent dies at 71.", ChronicleNotable.Headline(lines)!.Text);
         lines.RemoveAt(0);
         Assert.Equal("Knowing a thing and being known to know it are different kinds of wealth.", ChronicleNotable.Headline(lines)!.Text);   // a report's line over a routine verdict
         Assert.True(ChronicleNotable.Weight("House Vey declares war on House Harrow.") > ChronicleNotable.Weight("Marcus Vega weds Valeria Lucent of House Lucent."));

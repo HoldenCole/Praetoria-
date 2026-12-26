@@ -142,6 +142,7 @@ public static class Ruses
     public static bool Caught(World w, Ruse r)
     {
         if (w.Char(r.LeadId) is not { Alive: true } c || !Roll(r, "taken", TakenOneIn)) return false;
-        c.Flags.Add(FleetSystem.PrisonerChar); c.Flags.Remove(FleetSystem.ParoleChar); w.Log($"{c.Name} was taken by {w.House(r.FoeId)?.Name ?? "the enemy"} in a coat that did not belong to {Pronoun.Him(c)}, and was held until the house paid or the war ended."); return true;
+        foreach (var f in w.Fleets.Values) { if (f.CaptainId == c.Id) f.CaptainId = ""; if (f.AdmiralId == c.Id) f.AdmiralId = ""; }
+        FleetSystem.Hold(w, c, r.FoeId); w.Log($"{c.Name} was taken by {w.House(r.FoeId)?.Name ?? "the enemy"} in a coat that did not belong to {Pronoun.Him(c)}, and was held."); return true;
     }
 }

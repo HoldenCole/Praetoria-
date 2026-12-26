@@ -96,7 +96,7 @@
         "done": "seen:senate:orders", "show": "senate", "ring": ["tab:orders", "rail:senate"] },
       { "id": "coin", "title": "Look over the Exchange", "text": "Ventures, companies and shares all raise the house's standing in commerce. Spend nothing yet that the census fee will want: the treasury must reach 6,000 credits.",
         "done": "seen:exchange", "show": "", "ring": ["rail:exchange"] },
-      { "id": "vote", "title": "Declare your vote", "text": "Your house has one seat: it votes, but may not move a motion of its own yet. Open the Senate and vote for or against one; Octavia Lucent notes how you vote on what touches her house.",
+      { "id": "vote", "title": "Declare your vote", "text": "Your house has one seat: it votes, but may not move a motion of its own yet. Open the Senate and vote for or against one; Lavinia Lucent notes how you vote on what touches her house.",
         "done": "did:vote", "show": "senate:chamber", "ring": ["rail:senate", "vote"] }
     ],
     "the_academy": [

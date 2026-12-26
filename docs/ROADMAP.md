@@ -55,6 +55,46 @@ clean-up; *later* means it is a new thing, kept here and not being built.
 
 They nearly stopped in years 3 to 6: no fuel, one agent a year, and little to do but answer letters. "The letters kept me."
 
+### The same reader, asked again (2026-12-26)
+
+A fresh reader of the same kind, told nothing of the first or of what had changed, after the fleet in hand, the duels, the boardings and
+the busier early years. They played fourteen years of The Borrowed Name (all its chapters), the three war saves, three seasons of
+Conquest and a single battle of each kind. A different start from the first reader's, and one reader each time: read the change as a
+direction and not as a measurement.
+
+| | First | Again |
+|---|---|---|
+| Rating | 7.5 | 8 |
+| How near it comes to the books they love | 48 | 63 |
+| The most they would pay | $25 | $32 |
+| Would buy at $20 / $30 / $40 | 70% / 32% / 10% | 85% / 58% / 22% |
+| Would ask for a refund | 14% | 14% |
+| War in space / on the ground / the look | 35 / 45 / 38 | 62 / 66 / 55 |
+
+**Best:** saying their true name in the Senate; leading the boarders through the hole; the friend whose sock they had mended, who did
+not come home from a ruse. **Nearly stopped them:** arithmetic in the first years (the primer, vote sums, the causes of a price).
+
+**Too close:** the start called The Institute (now The Lyceum), a house's head called Octavia (now Lavinia), a line of rain and metal in
+the landings (gone). The outline of The Borrowed Name (a worker's child in a dead heir's place, and a workers' movement behind it) is a
+common one, with its own people and cause: kept, and never the line the game is sold on.
+
+| | Wish | Adds | |
+|---|---|---|---|
+| 1 | Duels that look like these two people: faces, wounds that show, onlookers, the real place | $5 | Later: the next thing to build |
+| 2 | A written story that ends: the name changed everywhere, the houses take sides, last scenes | $5 | Later |
+| 3 | A betrayal by somebody close, with signs that could have been read | $4 | In part: "Nine keys", which they did not meet |
+| 4 | Hard academy years that make friends and enemies for life | $4 | Later. The Lyceum does some of it, and they did not play it |
+| 5 | A rising of the lower orders to lead, and class on the map and in the laws | $3 | Later |
+| 6 | The drop from orbit, played | $3 | Later |
+| 7 | Friends and enemies who speak of what you have just done to them | $3 | Later |
+| 8 | Fleet battles seen close, with weight | $2 | Later |
+| 9 | A setting that puts the story first and the sums away | $2 | Later |
+| 10 | Evenings that can turn into wars | $2 | Later |
+
+**Mended from their list:** mercy in a duel is always mercy; one of yours who is taken stays taken until the war ends or prisoners are
+exchanged, and the house is told when they come home; "the last world" only when it is; a gate is not opened for a town that falls
+anyway; a slight remembers a duel; wrong pictures on two ruses; a captain who yields is not "caught alone".
+
 ## 1. Where the game is
 
 Praetoria is playable start to finish in the browser. The simulation is complete for a human-only game: you run a

@@ -130,7 +130,7 @@ public static class DuelSystem
     /// <summary>The player asks for quarter: it is over, and lost. To the death it may be refused.</summary>
     public static void Yield(DuelFight d) { if (d.Winner >= 0) return; d.Asks = 0; d.Winner = 1; d.End = d.Terms == "death" && Next(d) < .5 ? "killed" : "spared"; }
     /// <summary>What the player does with the one who has lost: "kill", or let them live.</summary>
-    public static void Decide(DuelFight d, bool kill) { if (!d.Mercy) return; d.Mercy = false; d.End = kill || d.End == "down" && d.Foe.Blood < -22 ? "killed" : "spared"; }
+    public static void Decide(DuelFight d, bool kill) { if (!d.Mercy) return; d.Mercy = false; d.End = kill ? "killed" : "spared"; }
 
     /// <summary>The rest of it, fought without anybody's hand on it.</summary>
     public static void Finish(DuelFight d, bool kills = false) { while (d.Winner < 0) Play(d, Own(d)); if (d.Mercy) Decide(d, kills); }

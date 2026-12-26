@@ -13,6 +13,13 @@ public class DuelFightTests
         return (won * 100.0 / n, beats / (double)n, killed * 100.0 / Math.Max(1, n - won), blood / n);
     }
 
+    [Fact]
+    public void Mercy_IsMercy_HoweverHurtTheyAre()
+    {
+        var d = new DuelFight { Winner = 0, Mercy = true, End = "down" }; d.Foe.Blood = -60; DuelSystem.Decide(d, false); Assert.Equal("spared", d.End);
+        d = new DuelFight { Winner = 0, Mercy = true, End = "yield" }; DuelSystem.Decide(d, true); Assert.Equal("killed", d.End);
+    }
+
     [Fact] public void TheBetterHand_WinsOftener_AndSoDoesTheCarefulPlayer()
     {
         var even = Many(6, 6, false); var good = Many(11, 6, false); var poor = Many(2, 8, false); var well = Many(6, 6, true); var up = Many(3, 9, true); var first = Many(6, 6, true, "blood");

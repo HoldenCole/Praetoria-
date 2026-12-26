@@ -559,6 +559,9 @@ public static class Questions
                 SlightSystem.InKind => $"The last time, you answered {him} in kind.",
                 SlightSystem.Senate => $"The last time, you laid it before the Senate, and {he} {Pronoun.Verb(by, "have", "has")} not forgotten it.",
                 SlightSystem.Gift => $"The last time, you sent {him} a gift, as if nothing had happened.",
+                SlightSystem.Field => $"The last time, you called {him} out over it.",
+                SlightSystem.Ask => $"The last time, you went to {Pronoun.His(by)} door and asked what you had done.",
+                SlightSystem.Joke => "The last time, you told it better than it had been told against you, at every table in the capital.",
                 _ => "The last time, you let it pass.",
             });
         // how the houses stand, in one of two tellings each (the Imperial Court playthrough, 2026-12-18: "can afford the sport" four slights running)

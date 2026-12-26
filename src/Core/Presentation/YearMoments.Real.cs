@@ -320,7 +320,7 @@ public static partial class YearMoments
     }
 
     /// <summary>Whether a line already tells the deed of a "whom you" reason, by its verb and its year, whatever name or pronoun it uses
-    /// (the Fallen House playthrough, 2026-12-17: "You slighted Octavia Lucent in year 10. You slighted her in year 10.").</summary>
+    /// (the Fallen House playthrough, 2026-12-17: "You slighted Lavinia Lucent in year 10. You slighted her in year 10.").</summary>
     public static bool SaysDeed(string line, string reason)
     {
         if (!reason.StartsWith("whom you ", StringComparison.Ordinal)) return false;

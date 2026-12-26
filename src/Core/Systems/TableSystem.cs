@@ -62,10 +62,10 @@ public static class TableSystem
     public static List<Character> FromElsewhere(World w, Character head, int minAge = DynastySystem.AgeOfMajority)
     {
         var list = new List<Character>();
-        if (DynastySystem.Spouse(w, head) is { Alive: true } spouse && HomeId(w, head, spouse).Length > 0) list.Add(spouse);
+        if (DynastySystem.Spouse(w, head) is { Alive: true } spouse && HomeId(w, head, spouse).Length > 0 && !FleetSystem.Captive(spouse)) list.Add(spouse);
         if (w.House(head.HouseId) is { } house)
             list.AddRange(house.Members.Select(w.Char).OfType<Character>()
-                .Where(c => c.Alive && c.Id != head.Id && HouseholdSystem.IsFound(c) && c.Age >= minAge && !list.Contains(c))
+                .Where(c => c.Alive && !FleetSystem.Captive(c) && c.Id != head.Id && HouseholdSystem.IsFound(c) && c.Age >= minAge && !list.Contains(c))
                 .OrderBy(c => c.Id, StringComparer.Ordinal));
         return list;
     }
@@ -270,9 +270,9 @@ public static class TableSystem
     public static List<Character> Household(World w, Character head)
     {
         var list = new List<Character>();
-        if (DynastySystem.Spouse(w, head) is { Alive: true } spouse) list.Add(spouse);
+        if (DynastySystem.Spouse(w, head) is { Alive: true } spouse && !FleetSystem.Captive(spouse)) list.Add(spouse);
         if (w.House(head.HouseId) is { } house)
-            list.AddRange(house.Members.Select(w.Char).OfType<Character>().Where(c => c.Alive && c.Id != head.Id && c.Age >= DynastySystem.AgeOfMajority && !list.Contains(c))
+            list.AddRange(house.Members.Select(w.Char).OfType<Character>().Where(c => c.Alive && !FleetSystem.Captive(c) && c.Id != head.Id && c.Age >= DynastySystem.AgeOfMajority && !list.Contains(c))
                 .OrderBy(c => c.Id, StringComparer.Ordinal));
         return list;
     }

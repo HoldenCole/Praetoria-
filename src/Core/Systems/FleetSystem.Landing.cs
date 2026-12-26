@@ -169,7 +169,7 @@ public sealed partial class FleetSystem
         // the manpower a landing takes comes home with the men who do
         if (w.House(l.BesiegerId) is { } besieger) besieger.Treasury.Manpower += (int)Math.Round(l.Manpower * (double)back[0] / Math.Max(1, went[0]));
         int mine = l.Mine, fell = went[mine] - back[mine], theirs = went[1 - mine] - back[1 - mine];
-        l.Told.Insert(0, $"Of the {went[mine]:N0} you had on the ground, {(back[mine] == went[mine] ? "every one" : back[mine] == 0 ? "nobody" : back[mine].ToString("N0", System.Globalization.CultureInfo.InvariantCulture))} came back to the colours. They lost {theirs:N0}.");
+        l.Told.Insert(0, $"Of the {went[mine]:N0} you had on the ground, {(back[mine] == went[mine] ? "every one" : back[mine] == 0 ? "nobody" : back[mine].ToString("N0", System.Globalization.CultureInfo.InvariantCulture))} came back to the colours, the walking wounded with them. They lost {theirs:N0}.");
         w.Log($"The fight for {l.Place} cost {w.House(l.BesiegerId)?.Name ?? l.BesiegerId} {went[0] - back[0]:N0} men and {w.House(l.HolderId)?.Name ?? l.HolderId} {went[1] - back[1]:N0}.");
         Fates(w, l, b, carried);
         if (!b.Sides[0].SkyStrike) Scar(w, l, h);
@@ -216,7 +216,7 @@ public sealed partial class FleetSystem
             if (fate == "taken")
             {
                 foreach (var f in w.Fleets.Values.Where(f => f.CaptainId == c.Id)) f.CaptainId = ""; foreach (var f in w.Fleets.Values.Where(f => f.AdmiralId == c.Id)) f.AdmiralId = "";
-                c.Flags.Add(PrisonerChar); c.Flags.Remove(ParoleChar); c.Flags.Remove(AdmiralFlag); w.Log($"{c.Name} was taken on the ground at {l.Place}."); l.Told.Add($"{c.Name} was taken, and {(w.House(foe)?.Name ?? foe)} holds {Pronoun.Him(c)} until the house pays or the war ends.");
+                if (c.HouseId == w.Protagonist?.HouseId) Hold(w, c, foe); else { c.Flags.Add(PrisonerChar); c.Flags.Remove(ParoleChar); } c.Flags.Remove(AdmiralFlag); w.Log($"{c.Name} was taken on the ground at {l.Place}."); l.Told.Add($"{c.Name} was taken, and {(w.House(foe)?.Name ?? foe)} holds {Pronoun.Him(c)} until the war ends, or until prisoners are exchanged.");
             }
             else if (won) { Learn(w, c, credited: true, from: carried ? "the landing at " + l.Place : "the defence of " + l.Place); }
             else { c.Stress = Math.Min(100, c.Stress + 6); AmbitionSystem.Setback(w, c, carried ? $"Lost {l.Place} to a storm." : $"Was thrown back from {l.Place}."); }

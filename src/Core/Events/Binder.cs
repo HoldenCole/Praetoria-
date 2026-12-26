@@ -72,6 +72,7 @@ public static class Binder
             {
                 if (used.Contains(c.Id)) continue;
                 if (c.Flags.Contains(Systems.DynastySystem.HiddenFlag)) continue;   // fostered away — unreachable (GDD §14 scatter the seed)
+                if (c.HouseId == protagonistHouse && Systems.FleetSystem.Captive(c)) continue;   // one of yours in an enemy's hands is at nobody's table
                 if (!bindsChildren && c.Age < Systems.DynastySystem.AgeOfMajority) continue;
                 if (OutsideParts.Contains(role.Name) && c.HouseId == protagonistHouse) continue;
                 // a match the year brings for you is of another house and not of your blood: an aunt or a cousin is never one (dynast W18)

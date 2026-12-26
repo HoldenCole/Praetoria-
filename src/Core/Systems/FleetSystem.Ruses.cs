@@ -18,6 +18,7 @@ public sealed partial class FleetSystem
     {
         if (r == null || r.Over > 0) return "it is over and done with"; if (!w.AtWar(w.Protagonist?.HouseId ?? "", r.FoeId)) return "the war is over"; if (r.Ready == 0) return $"it will be ready in year {r.Since + 1}";
         if (Ruses.InBattle(r.Kind)) { if (BattleWith(w, r.FoeId) is not { } b) return "it is for a battle with them, and none is joined"; return r.Kind == Ruses.Feint && b.Other(b.HandOf).Unled && b.Other(b.HandOf).Left < 2 ? "there is nobody left to follow you" : null; }
+        if (r.Kind == Ruses.Gate && OurLanding(w, r.TargetId) == null && w.Sieges.TryGetValue(r.TargetId, out var spent) && WallsLeft(spent) <= 0) return $"{Ruses.Place(w, r)} falls to the blockade when the year turns, gate or no gate";
         if (r.Kind == Ruses.Gate) return OurLanding(w, r.TargetId) != null || w.Sieges.TryGetValue(r.TargetId, out var s) && s.BesiegerId == w.Protagonist?.HouseId && LandingAt(w, r.TargetId) == null ? null : $"your fleets must be laying siege to {Ruses.Place(w, r)}";
         if (r.Kind == Ruses.Lanterns) return Weakest(w, r.FoeId) == null ? "none of their fleets is standing anywhere it could be frightened from" : null;
         if (r.Kind == Ruses.Colours) return Ruses.Blamed(w, r.FoeId).Any(h => h.Id == r.BlameId) ? null : $"{w.House(r.BlameId)?.Name ?? "the house you meant to blame"} could not be blamed for it now";
@@ -69,7 +70,7 @@ public sealed partial class FleetSystem
                 int lose = Math.Clamp((f.Strength + 2) / 4, 1, 3); lose = Math.Min(lose, Math.Max(0, f.Strength - 1)); string place = w.Galaxy?.System(f.SystemId)?.Name ?? "its berth"; var names = new List<string>();
                 for (int k = 0; k < lose; k++) names.AddRange(LoseOne(w, f)); f.Readiness = Math.Max(10, f.Readiness - Ruses.YardReady);
                 w.Log($"A fire at {place} burned for two nights among the ships of {foe.Name}.{(names.Count > 0 ? $" {SenateSystem.AndList(names.Select(n => "the " + n).ToList())} {(names.Count == 1 ? "was" : "were")} lost." : "")}");
-                did.Add($"{(lose == 0 ? f.Name + " lost no hull" : $"{f.Name} lost {Counted.Hulls(lose)}{(names.Count > 0 ? ": " + SenateSystem.AndList(names.Select(n => "the " + n).ToList()) : "")}")}, and is {Ruses.YardReady} the less ready to fight.");
+                did.Add($"{(lose == 0 ? f.Name + " lost no hull" : $"{f.Name} lost {Counted.Hulls(lose)}{(names.Count == 0 ? "" : (names.Count < lose ? ", among them " : ": ") + SenateSystem.AndList(names.Select(n => "the " + n).ToList()))}")}, and is {Ruses.YardReady} the less ready to fight.");
                 break;
             case Ruses.Orders when f != null: if (works) SendOff(w, f, did); else did.Add($"{f.Name} is where it was, and its captains are asking each other for the countersign."); break;
             case Ruses.Lanterns:
@@ -104,7 +105,7 @@ public sealed partial class FleetSystem
         {
             if (Ruses.RollTraced(w, r)) { r.Known = true; Ruses.Blame(w, r); if (RuseTexts.Def(r.Kind) is { } t) did.Add(Presentation.RuseProse.Fill(w, r, t.Traced)); did.Add($"It is known whose work it was: {(r.BlameId.Length > 0 ? $"{w.House(r.BlameId)?.Name} thinks {2 * Ruses.TracedRegard} worse of you, " : "")}{foe.Name} thinks {Ruses.TracedRegard} worse, and your legitimacy is {Ruses.TracedLegitimacy} the less."); }
             else did.Add("Nobody can put your name to it.");
-            if (!works && r.Kind != Ruses.Purse && w.Char(r.LeadId) is { } lead) did.Add(Ruses.Caught(w, r) ? $"{lead.Name} did not come home. {foe.Name} holds {Pronoun.Him(lead)} until you pay, or until the war ends." : $"{lead.Name} came home by the long way round, and has not wanted to talk about it.");
+            if (!works && r.Kind != Ruses.Purse && w.Char(r.LeadId) is { } lead) did.Add(Ruses.Caught(w, r) ? $"{lead.Name} did not come home. {foe.Name} holds {Pronoun.Him(lead)} until the war ends, or until prisoners are exchanged." : $"{lead.Name} came home by the long way round, and has not wanted to talk about it.");
         }
         r.Told = new List<string> { scene }; r.Told.AddRange(did); w.WorldCounters["ruses_sprung"] = w.Counter("ruses_sprung") + 1; if (works) w.WorldCounters["ruses_worked"] = w.Counter("ruses_worked") + 1; UpdateIntel(w);
     }

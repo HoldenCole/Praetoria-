@@ -54,7 +54,7 @@ public static class DuelProse
             string score = $"That is {Counted.Word(d.Me.Hits)} to you and {(d.Foe.Hits == 0 ? "none" : Counted.Word(d.Foe.Hits))} to {{him}}.";
             return Fill((b.HurtA > 0 && b.HurtB > 0 ? S("tb", "A touch each, in the same breath, and you both claim it.", "You ring on {him} and {he} rings on you.") : b.HurtB > 0 ? S("ta", $"A touch, on {Where(b.WhereB)}. {{He}} says a word you did not know {{he}} knew.", $"Clean, on {Where(b.WhereB)}. Somebody on the steps claps.", $"You rap {{him}} on {Where(b.WhereB)}, and {{he}} lifts a hand to own it.") : S("tf", $"{{He}} has you on {Where(b.WhereA)}. It will be blue by supper.", $"A touch to {{him}}, on {Where(b.WhereA)}. {{He}} is kind enough not to smile.", $"You feel that one, on {Where(b.WhereA)}.")) + " " + score, d.Foe);
         }
-        if (b.HurtB > 0 && b.HurtA > 0) L.Add(S("both", $"You both go through at once. You have {{him}} in {Where(b.WhereB)}, and {{he}} has you in {Where(b.WhereA)}.", $"Neither of you gives way, and both blades come back red. {{His}} is the {(b.HurtB >= b.HurtA ? "worse" : "lesser")} wound."));
+        if (b.HurtB > 0 && b.HurtA > 0) L.Add(S("both", $"You both go through at once. You have {{him}} in {Where(b.WhereB)}, and {{he}} has you in {Where(b.WhereA)}.", $"Neither of you gives way, and both blades come back red. The {(b.HurtB >= b.HurtA ? "worse" : "lesser")} wound is {(d.Foe.Sex == "female" ? "hers" : "his")}."));
         else if (b.HurtB > 0) L.Add(b.A switch
         {
             Blow.Thrust => S("thr", $"You go in over the hand and take {{him}} in {Where(b.WhereB)}.", $"{(b.B == Blow.Close ? "{He} runs on to your point" : "Your point gets there first")}. It goes into {Where(b.WhereB)}.", $"All your weight is behind it, and it finds {Where(b.WhereB)}.", $"In and out before {{he}} knows. {{He}} puts a hand to {Where(b.WhereB)}."),
@@ -110,11 +110,11 @@ public static class DuelProse
         };
         if (d.Scene == "gate") return (won, d.End) switch
         {
-            (true, "killed") => S("{He} falls in the gateway. Nobody on the wall makes a sound.", "{He} is dead before {he} reaches the ground, and the whole wall has seen it."),
-            (true, "parted") => "Neither of you can lift an arm. But it is {he} who goes back in through the gate, and everybody sees it.".Replace("{he}", Pronoun.He(f.Sex)),
-            (true, _) => S("{He} kneels in the gateway, in front of {his} own walls, and gives you the blade.", "You step back and let {him} up. {He} walks in through the gate without {his} sword, and they have to watch {him} do it."),
-            (false, "killed") => "You are looking at the sky over the gate. It is full of sparks, going up.",
-            _ => S("You are carried back to your own line on a door. From the wall, they are singing.", "{He} lets you go. You walk back across all that open ground, and it is a long way.")
+            (true, "killed") => S("{He} goes down between the two lines, and does not get up. Nobody on either side makes a sound.", "{He} is dead before {he} reaches the ground, and two armies have seen it."),
+            (true, "parted") => "Neither of you can lift an arm. But it is {he} who turns and walks back first, and everybody sees it.".Replace("{he}", Pronoun.He(f.Sex)),
+            (true, _) => S("{He} kneels on the open ground, in front of {his} own people, and gives you the blade.", "You step back and let {him} up. {He} walks to your lines without {his} sword, and {his} own people have to watch {him} do it."),
+            (false, "killed") => "You are looking at the sky. It is full of sparks, going up.",
+            _ => S("You are carried back to your own line on a door. Behind you, they are singing.", "{He} lets you go. You walk back across all that open ground, and it is a long way.")
         };
         return d.End switch
         {

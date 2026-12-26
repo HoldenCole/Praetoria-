@@ -151,6 +151,10 @@ public sealed partial class FleetSystem
     /// are at peace. <see cref="HeldChar"/>: one the house has said it keeps to the peace (the report about them is answered).
     /// <see cref="ParoleChar"/>: one let go on their word not to fight the house again in this war, cleared with the war.</summary>
     public const string PrisonerChar = "taken_prisoner", HeldChar = "held_to_the_peace", ParoleChar = "on_parole";
+    /// <summary>Whose prisoner one of the player's house is, and since when ("held_by:HOUSE@YEAR"): held until that war ends, or until prisoners are exchanged after <see cref="HeldYears"/>.</summary>
+    public const string HeldByChar = "held_by:"; public const int HeldYears = 2;
+    /// <summary>One of the player's house is taken by an enemy.</summary>
+    public static void Hold(World w, Character c, string captor) { c.Flags.Add(PrisonerChar); c.Flags.Remove(ParoleChar); c.Flags.RemoveWhere(f => f.StartsWith(HeldByChar, StringComparison.Ordinal)); c.Flags.Add($"{HeldByChar}{captor}@{w.Turn}"); }
     public const int PrisonerLosses = 2;
     /// <summary>An enemy fleet a year out from a system where a fleet of the player's lies, under way to it: its commander carries
     /// <see cref="BearsDownChar"/> and the world <see cref="BearsDownFlag"/> for the year (the parley before the battle).</summary>
@@ -307,6 +311,13 @@ public sealed partial class FleetSystem
             c.Flags.Remove(ShipsKnownChar); if (c.Flags.Remove(ShipsCountedChar)) c.Flags.Add(ShipsKnownChar);
             if (!c.Flags.Contains(PrisonerChar) && !c.Flags.Contains(ParoleChar)) continue;
             if (c.Alive && mine != null && c.HouseId != mine && w.AtWar(c.HouseId, mine)) continue;
+            if (c.Alive && mine != null && c.HouseId == mine && c.Flags.FirstOrDefault(f => f.StartsWith(HeldByChar, StringComparison.Ordinal)) is { } by)
+            {
+                var at = by[HeldByChar.Length..].Split('@'); string captor = at[0]; int since = at.Length > 1 && int.TryParse(at[1], out int t) ? t : 0;
+                if (w.AtWar(captor, mine) && w.Turn - since < HeldYears) continue;
+                c.Flags.Remove(by); if (w.AtWar(captor, mine)) { c.Flags.Remove(PrisonerChar); w.Log($"{c.Name} came home from {w.House(captor)?.Name ?? captor} in an exchange of prisoners."); w.Tell("good", $"{c.Name} is home. {w.House(captor)?.Name ?? captor} has exchanged its prisoners, though not its quarrel.", "house", c.Id); continue; }
+                w.Tell("good", $"{c.Name} is home from {w.House(captor)?.Name ?? captor}, now that the war is over.", "house", c.Id);
+            }
             bool held = c.Flags.Contains(PrisonerChar);
             c.Flags.Remove(PrisonerChar); c.Flags.Remove(HeldChar); c.Flags.Remove(ParoleChar);
             if (held && c.Alive) w.Log($"{c.Name} went home to {w.House(c.HouseId)?.Name ?? c.HouseId}: the war in which {c.Name} was taken was over.");

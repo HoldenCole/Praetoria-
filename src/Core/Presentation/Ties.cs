@@ -183,8 +183,8 @@ public static class Ties
         return "";
     }
 
-    /// <summary>The death of the spouse's parent, sibling or grandparent, as the spouse takes it (round 3: "Octavia Lucent's death is 'You
-    /// stand at 0 with Lucius Lucent', a death as a change in a regard figure. Nothing for Valeria."): "Octavia Lucent, your wife's mother,
+    /// <summary>The death of the spouse's parent, sibling or grandparent, as the spouse takes it (round 3: "Lavinia Lucent's death is 'You
+    /// stand at 0 with Lucius Lucent', a death as a change in a regard figure. Nothing for Valeria."): "Lavinia Lucent, your wife's mother,
     /// is dead at 71. Valeria has lost her mother. She had the news before you did, and has hardly spoken since the courier left." A
     /// sentence of the spouse's, by a hash of the dead; "" where the dead is none of these, or the head has no living spouse.</summary>
     public static string Grief(World w, Character me, Character dead)

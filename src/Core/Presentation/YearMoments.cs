@@ -481,7 +481,7 @@ public static partial class YearMoments
             var foe = w.House(c.ToId); string foeName = foe?.Name ?? "another house"; var foeHead = foe != null ? Economy.HeadOf(w, foe) : null;
             if (c.World)
                 list.Add(new Moment(WorldLost, "world_lost:" + h.Id, c.Seat ? LastWorldLost : WorldTaken, "World lost", $"{c.Name} is lost",
-                    (c.How == "ceded" ? $"{c.Name} was given up to {foeName} at the peace." : $"{(foeHead != null ? foeHead.Name + " of " + foeName : Cap(foeName))} has taken {c.Name} from your house.") + (c.Seat ? " It was the last world your house held." : ""), "Bear it", "ringed-planet",
+                    (c.How == "ceded" ? $"{c.Name} was given up to {foeName} at the peace." : $"{(foeHead != null ? foeHead.Name + " of " + foeName : Cap(foeName))} has taken {c.Name} from your house.") + (c.Last ? " It was the last world your house held." : c.Seat ? " It was the seat of your house." : ""), "Bear it", "ringed-planet",
                     Lead(foeHead, "head of " + foeName), new[] { new MomentFace(head.Id, "you") }, c.ToId,
                     h.Id, YearInBrief.War, "warn", c.How == "ceded" ? $"{c.Name} was given up to {foeName} at the peace." : $"{c.Name} is lost: {foeName} has taken it.", WarLedger.Target));
             else if (h.IsPlanet && c.Name != h.Name)
