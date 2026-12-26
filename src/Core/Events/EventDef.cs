@@ -23,6 +23,8 @@ public sealed class RoleDef
     /// <summary>A life event about one person's milestone (a birth, a naming, a coming of age): the role binds each person at most once
     /// for this event, ever (JSON "once": true on the role). Kept in <see cref="State.World.CardsMet"/>.</summary>
     public bool Once { get; init; }
+    /// <summary>The role may be somebody who fills another of the event's roles already (JSON "also": true): the one who paid for it may be one of the two at the table.</summary>
+    public bool Also { get; init; }
 }
 
 /// <summary>

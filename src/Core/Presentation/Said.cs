@@ -32,7 +32,9 @@ public static class Said
         HullStruck = "hull_struck", AppealStruck = "appeal_struck", AppealRepaid = "appeal_repaid", VentureWoundUp = "venture_wound_up", VentureRest = "venture_rest",
         Jilted = "jilted", Capital = "capital", GreatWarSide = "great_war_side",
         // what an envoy who sues says of going on, by the two houses' hulls (with @role, the envoy)
-        EnvoyCan = "envoy_can";
+        EnvoyCan = "envoy_can",
+        // the great turns (Systems.Upheaval): the sign of what is behind one, the world it happens to, why somebody of the house did it
+        UpSign = Systems.Upheaval.SignFact, UpWorld = Systems.Upheaval.WorldFact, UpWhy = Systems.Upheaval.WhyFact, UpSaved = Systems.Upheaval.SavedFact;
     /// <summary>What one who has died was to the player's spouse, in a word: "mother", "brother", "grandfather" (with @role, the dead; the
     /// persona loop, round 3: a death in the spouse's family, a_death_in_their_family).</summary>
     public const string MournedKin = "mourned_kin";
@@ -50,7 +52,7 @@ public static class Said
         { ChargeProved, ChargeProvedWho, ChargeProvedHouse, KinMade, Wants, WhipMotion, Corner, CornerUse, Skimmer, Crash, SeatedFriend, WhoFears, HullsLeft, Skimmed, DamagesPaid,
           Tie, ChargeSmall, ChargeGrave, Besieged, Steward, FallenHouse, ActFell, EnemyDead, VentureHow, CrashOurs, CourtPleader, CededWorld, OurWorld, SiegeWorld, RusePlace, RuseFoe, CapitalSides, SchemeLoot, SchemeDeed,
           CourtConsort, CourtRegard, CourtPlace, CourtNext, CourtRival, CourtList, CourtTie, CourtRose, CourtOffer, CourtBearer, CourtWait, MournedKin,
-          HullStruck, AppealStruck, AppealRepaid, VentureWoundUp, VentureRest, Jilted, Capital, GreatWarSide, EnvoyCan };
+          HullStruck, AppealStruck, AppealRepaid, VentureWoundUp, VentureRest, Jilted, Capital, GreatWarSide, EnvoyCan, UpSign, UpWorld, UpWhy, UpSaved };
 
     /// <summary>The charges a magistrate hears, small and grave (B-10: "it never says what he is accused of"), one chosen for the accused by a
     /// hash of who they are, so the same person is always charged with the same thing.</summary>
@@ -85,6 +87,7 @@ public static class Said
             return m == null ? "" : $"“{YearMoments.MotionTitle(ctx.World, ctx.Content, YearMoments.SenateFor(ctx.Content), m)}”";
         },
         [Corner] = (ctx, _) => CornerOf(ctx.World) is { Length: > 0 } r ? Resource.Label(r) : "",
+        [UpSign] = (ctx, _) => Systems.Upheaval.Sign(ctx.World, ctx.EventId ?? ""), [UpWhy] = (ctx, _) => Systems.Upheaval.Why(ctx.World), [UpSaved] = (ctx, _) => Systems.Upheaval.Saved(ctx.World),
         // one of the house's worlds, by name: the only one, or one chosen by the report, so the same report always names the same world
         [OurWorld] = (ctx, _) =>
         {

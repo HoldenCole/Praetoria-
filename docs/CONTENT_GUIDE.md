@@ -68,7 +68,7 @@ File names don't matter to the engine (it loads every `*.json` in each dir); gro
     "cooldown": 9,                       // optional, repeatable cards: years before it can come again to the same head (default 9; 0 = no wait)
     "moment": false,                     // optional: drawn at once when the head's own act in the year raises a flag its `when` reads
     "roles": [                           // optional. "self" (the protagonist) is ALWAYS pre-bound.
-      { "name": "rival",                 // a role may say "once": true: it binds each person once for this event, ever
+      { "name": "rival",                 // a role may say "once": true: it binds each person once for this event, ever; "also": true: it may be somebody who fills another role already
         "when": [                        // this role binds to any character satisfying ALL of these
           { "type": "relationship", "from": "self", "to": "rival", "op": "lte", "value": 0 }
         ] }
@@ -1043,3 +1043,21 @@ LIFECYCLE  generation · dynasty_births · breakdowns · adoptions counters · d
 CRISES     crisis:<id>:active · crisis:<id>:spent flags            (system-written, §16)
 RULE       every event keeps at least one choice with no `requires`
 ```
+
+## The effect `upheaval` (the great turns, docs/EVENTS.md)
+`{ "type": "upheaval", "act": "calm", "n": -10 }`, with `role` and `with` for the acts that are about somebody. It belongs to `content/events/upheavals.json`.
+
+| Act | What it does |
+|---|---|
+| `then` (`flag`) | Sets a world flag and draws the scene that waits on it, at once |
+| `end` | The turn is over, and three quiet years begin |
+| `calm`, `reach` | `n` unrest on the player's worlds, or on every world of the Reach |
+| `heads` | `n` regard for the player from every head of a house |
+| `shame` | The house of `role` loses `n` legitimacy |
+| `feud`, `mend` | War, or peace, between the houses of `role` and `with` |
+| `seat` | `role` becomes the head of their house |
+| `exodus` | The people who got away settle on the player's largest world: `n` in a hundred of them |
+| `muster` | The Seventh Fleet joins the player, `n` hulls |
+| `restore` | The world whose sun did not fail gets back what the fear of it cost |
+
+A `versions` entry may ask for one of the turns' truths by its flag (`"if": "seventh_ours"`). The facts are `up_sign`, `up_why`, `up_world` and `up_saved`.

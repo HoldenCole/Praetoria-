@@ -133,7 +133,7 @@ public sealed class EventEngine
         var pool = GatherEligible(world);
         // the household's long stories are dealt by FamilyThread alone, and a year that has a scene of one has none of the start's own plot
         bool home = world.Counter(Systems.FamilyThread.DealtKey) is > 0 and var dealt && dealt == world.Turn;
-        pool.RemoveAll(x => Systems.FamilyThread.NameOf(x.def) != null || home && Systems.StartPlot.NameOf(x.def) != null);
+        pool.RemoveAll(x => Systems.FamilyThread.NameOf(x.def) != null || Systems.Upheaval.NameOf(x.def) != null || home && Systems.StartPlot.NameOf(x.def) != null);
         // while a card the house has not had, or news of this year or last, can come, the year's reports are of those: a card the house
         // has had comes again only in a year with nothing new to tell, and then alone (docs/EVENTS.md, "Waiting times")
         var had = Director.HadByTheHouse(world);

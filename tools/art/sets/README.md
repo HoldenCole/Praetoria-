@@ -36,5 +36,5 @@ a window's header shows only a strip there. No columns in rows, nothing religiou
 
 ## Ships and fighters that move (docs/MILITARY.md, "The fleet in hand" and "Blade to blade")
 - `shipmesh.py`: the hulls of the battle between fleets, as meshes the browser can turn.
-- `fighter.py`: the two duellists, a man and a woman in plate, with bones, written to `src/Web/wwwroot/img/duel/{male,female}.bin`. The poses are in `js/duel.js`.
-- `arenas.py`: the deck, the gate and the yard they fight in, from the one camera `js/duel.js` uses (`REF`). Move that camera and all three must be made again.
+- `fighter.py`: the two duellists, a man and a woman in plate, with bones, and three helmets, three shoulders and two skirts to choose from, written to `src/Web/wwwroot/img/duel/{male,female}.bin`. The poses are in `js/duel.js`.
+- `arenas.py`: the deck, the yard and the four fields (`field-city`, `field-farm`, `field-forge`, `field-ice`) they fight in, and `guests`, the row of people who watch, cut out with alpha (save that one as webp yourself: `finish.py` drops the alpha), from the one camera `js/duel.js` uses (`REF`). Move that camera and all of them must be made again.

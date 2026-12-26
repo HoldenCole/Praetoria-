@@ -504,6 +504,21 @@ public sealed class ReadinessEffect : IEffect
     public void Apply(EvalContext ctx) { if (ctx.Actor(Role) is { } c) foreach (var f in Of(ctx.World, c.HouseId)) f.Readiness = Math.Clamp(f.Readiness + Delta, 10, 100); }
 }
 
+/// <summary>One act of a great turn on the world (<see cref="Systems.Upheaval.Act"/>): unrest, a house shamed, a war between two others, people taken in, the next scene at once, the end of it.
+/// JSON: { "type": "upheaval", "act": "calm", "n": -10 } ; { "type": "upheaval", "act": "feud", "role": "left", "with": "right" } ; { "type": "upheaval", "act": "then", "flag": "letters_accused" }.</summary>
+public sealed class UpheavalEffect : IEffect
+{
+    public string Act { get; }
+    public int N { get; }
+    public string Role { get; }
+    public string With { get; }
+    public string Flag { get; }
+    public UpheavalEffect(string act, int n, string role, string with, string flag) { Act = act; N = n; Role = role; With = with; Flag = flag; }
+    public Character? Who(EvalContext ctx) => Role.Length > 0 ? ctx.Actor(Role) : null;
+    public Character? Other(EvalContext ctx) => With.Length > 0 ? ctx.Actor(With) : null;
+    public void Apply(EvalContext ctx) => Systems.Upheaval.Act(ctx.World, ctx.Content?.Fleets ?? Systems.FleetRules.Default, Act, N, Who(ctx), Other(ctx), Flag);
+}
+
 /// <summary>One of the smallest ships of the role's house leaves its largest fleet for the player's largest. Nothing where either has none, or the fleet has only the one. JSON: { "type": "hullComesOver", "role": "foe" }.</summary>
 public sealed class HullComesOverEffect : IEffect
 {

@@ -37,5 +37,12 @@ public class DuelFightTests
         var d = New(1, 5, 5); DuelSystem.Yield(d); Assert.True(d.Over); Assert.Equal(1, d.Winner); Assert.Equal("spared", d.End);
         for (int i = 0; i < 40; i++) { d = New(i, 14, 2); DuelSystem.Play(d, DuelSystem.Best(d)); while (d.Winner < 0) DuelSystem.Play(d, DuelSystem.Best(d)); if (d.Winner != 0) continue; Assert.True(d.Mercy); Assert.False(d.Over); DuelSystem.Decide(d, true); Assert.Equal("killed", d.End); Assert.True(d.Over); }
     }
+    // nobody gives up a fight on a beat in which nothing touched them: it is a wound that asks for quarter
+    [Fact] public void TheyAskForQuarter_OnlyWhenTheyHaveJustBeenHit()
+    {
+        int asked = 0;
+        for (int i = 0; i < 300; i++) { var d = New(i, 12, 4); while (d.Winner < 0) DuelSystem.Play(d, DuelSystem.Best(d)); if (d.Winner == 0 && d.Asks == 1) { asked++; Assert.True(d.Beats[^1].HurtB > 0); } }
+        Assert.True(asked > 40, asked.ToString());
+    }
     [Fact] public void NoGroundBehind_IsNoStepBack() { var d = New(3, 6, 6); d.Me.Ground = 0; Assert.NotNull(DuelSystem.Cannot(d, 0, Blow.Back)); d.Me.Breath = 2; Assert.NotNull(DuelSystem.Cannot(d, 0, Blow.Cut)); Assert.Null(DuelSystem.Cannot(d, 0, Blow.Guard)); }
 }

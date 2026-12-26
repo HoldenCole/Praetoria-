@@ -80,16 +80,16 @@ common one, with its own people and cause: kept, and never the line the game is 
 
 | | Wish | Adds | |
 |---|---|---|---|
-| 1 | Duels that look like these two people: faces, wounds that show, onlookers, the real place | $5 | Later: the next thing to build |
+| 1 | Duels that look like these two people: faces, wounds that show, onlookers, the real place | $5 | Done, 2026-12-26, but for the faces: the owner chose to keep the helmets |
 | 2 | A written story that ends: the name changed everywhere, the houses take sides, last scenes | $5 | Later |
-| 3 | A betrayal by somebody close, with signs that could have been read | $4 | In part: "Nine keys", which they did not meet |
+| 3 | A betrayal by somebody close, with signs that could have been read | $4 | "Nine keys", and since 2026-12-26 "Three people knew" (docs/EVENTS.md, "Great turns") |
 | 4 | Hard academy years that make friends and enemies for life | $4 | Later. The Lyceum does some of it, and they did not play it |
-| 5 | A rising of the lower orders to lead, and class on the map and in the laws | $3 | Later |
+| 5 | A rising of the lower orders to lead, and class on the map and in the laws | $3 | Part done, 2026-12-26: "Signed, Nobody", one of the great turns (docs/EVENTS.md). Class on the map and in the laws is still to come |
 | 6 | The drop from orbit, played | $3 | Later |
 | 7 | Friends and enemies who speak of what you have just done to them | $3 | Later |
 | 8 | Fleet battles seen close, with weight | $2 | Later |
 | 9 | A setting that puts the story first and the sums away | $2 | Later |
-| 10 | Evenings that can turn into wars | $2 | Later |
+| 10 | Evenings that can turn into wars | $2 | Done, 2026-12-26: "A table long enough", one of the great turns |
 
 **Mended from their list:** mercy in a duel is always mercy; one of yours who is taken stays taken until the war ends or prisoners are
 exchanged, and the house is told when they come home; "the last world" only when it is; a gate is not opened for a town that falls

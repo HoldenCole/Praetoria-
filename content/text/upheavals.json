@@ -1,0 +1,974 @@
+{
+ "texts": [
+  {
+   "id": "signed_nobody",
+   "title": "Signed, Nobody",
+   "body": "At noon every crane over {fact:our_world|your yards} stops where it is. Nobody shouts. Eleven thousand people in work coats stand beside their tools for nine minutes, and then go back to work. The same small notice is on every wall. “We pay air money in the dock rings: one day's wage in five, for breathing. We would like to stop. Signed, Nobody.” Your foreman has peeled one off and brought it to you still wet. {fact:up_sign|The hand is a neat one.} “I asked who put them up,” the foreman says. “Eleven thousand people told me. They were very polite about it, and they all gave the same name.”",
+   "choices": {
+    "ask_the_wall": "Write under it on the same wall: “What else would Nobody like?”",
+    "wash_the_walls": "Have the walls washed by morning, and double the watch on the docks.",
+    "stop_the_air_money": "“Stop the air money on our worlds. It was always a mean little tax.”"
+   },
+   "replies": {
+    "ask_the_wall": {
+     "mood": "calm",
+     "says": "There is an answer by morning, under yours, in the same neat hand. “To be asked,” it says. “That was very nearly all of it.”"
+    },
+    "wash_the_walls": {
+     "mood": "stern",
+     "says": "The walls are clean by dawn. By noon somebody has written on the clean place, quite small: “Thank you. It was getting hard to read.”"
+    },
+    "stop_the_air_money": {
+     "mood": "warm",
+     "says": "Your steward shows you what it brought in, and then what it will cost, and then puts both papers away. “I have been hoping for eleven years that somebody would say that,” the steward says."
+    }
+   }
+  },
+  {
+   "id": "nine_hours",
+   "title": "Nine Hours",
+   "body": "It was nine minutes last year. This year it was nine hours, on thirty worlds, and the capital ate its supper cold. {breaker.who} has asked five heads of houses to a small room. There is a plan of the dock rings on the table, with a red pin in each place where the air comes in. “They pay for air because air costs money,” {breaker.he} says. “Let them find out how much. One ring, one hour, with the doors shut. Nobody need be hurt.” {breaker.first} looks round to see who has understood. “In fact Nobody is just who I should like to hurt.” {fact:up_sign|Nobody laughs.} They are all waiting for you.",
+   "choices": {
+    "pocket_the_pins": "Take the pins out one by one, and put them in your pocket.",
+    "warn_the_rings": "Say nothing at all in the room. Warn the dock rings tonight.",
+    "one_ring_one_hour": "“One ring, one hour. And I will not have it written down.”"
+   },
+   "replies": {
+    "pocket_the_pins": {
+     "mood": "stern",
+     "says": "It takes some time, since there are fourteen of them. Nobody helps, and nobody stops you. “I have more pins,” {breaker.first} says, when you have got to the door.",
+     "by": "breaker"
+    },
+    "warn_the_rings": {
+     "mood": "calm",
+     "says": "You send it by the laundry, which goes everywhere and is never searched. There is no answer. But next day somebody has folded your shirts very well."
+    },
+    "one_ring_one_hour": {
+     "mood": "stern",
+     "says": "“Of course not,” {breaker.first} says, and hands you a pin to put in for yourself. It is a very ordinary pin. It takes you a moment to choose the place.",
+     "by": "breaker"
+    }
+   },
+   "versions": [
+    {
+     "if": "nobody_heard",
+     "body": "It was nine minutes last year. This year it was nine hours, on thirty worlds, and people still talk about the answer that you wrote on a wall. {breaker.who} has asked five heads of houses to a small room. There is a plan of the dock rings on the table, with a red pin in each place where the air comes in. “They pay for air because air costs money,” {breaker.he} says. “Let them find out how much. One ring, one hour, with the doors shut. Nobody need be hurt.” {breaker.first} looks round to see who has understood. “In fact Nobody is just who I should like to hurt.” {fact:up_sign|Nobody laughs.} They are all waiting for you."
+    },
+    {
+     "if": "nobody_freed",
+     "body": "It was nine minutes last year. This year it was nine hours, on thirty worlds, and in every one of them they shouted the name of your house, which has made you no friends here. {breaker.who} has asked five heads of houses to a small room. There is a plan of the dock rings on the table, with a red pin in each place where the air comes in. “They pay for air because air costs money,” {breaker.he} says. “Let them find out how much. One ring, one hour, with the doors shut. Nobody need be hurt.” {breaker.first} looks round to see who has understood. “In fact Nobody is just who I should like to hurt.” {fact:up_sign|Nobody laughs.} They are all waiting for you."
+    }
+   ]
+  },
+  {
+   "id": "the_doors_on_ring_four",
+   "title": "The Doors on Ring Four",
+   "body": "They have done it without you. Somebody shut the doors on Ring Four, with the air off, and it was to be for one hour. The lock was old and it stuck. It was four hours before they could cut it, and there were four hundred and eleven people inside, on the night shift. The officer with the key had been told that nobody was in there, and took it to mean what it generally means. By dark there are fires on forty worlds. Your steward has the count, written out in words, because it did not look right in figures. “They want to know what we are going to do,” the steward says.",
+   "choices": {
+    "open_the_docks": "Open your own docks to everyone off the rings, and feed them.",
+    "hold_the_docks": "Put your companies on the docks before it spreads to your own.",
+    "empty_your_pocket": "Stand up in the Senate, and empty your pocket of pins on the table."
+   },
+   "replies": {
+    "open_the_docks": {
+     "mood": "warm",
+     "says": "They come for nine days. They sleep in the grain sheds in rows, and sweep up after themselves. When the last ship has gone, somebody has mended a crane that you did not know was broken."
+    },
+    "hold_the_docks": {
+     "mood": "stern",
+     "says": "It does not spread to yours. Your soldiers stand on the quays for a month, looking at people they grew up with. Eleven of them do not come back from leave."
+    },
+    "empty_your_pocket": {
+     "mood": "proud",
+     "says": "Fourteen pins make very little noise. You say whose table they came from. Then you sit down, and it is so quiet that everybody hears {breaker.first} get up and leave."
+    }
+   },
+   "versions": [
+    {
+     "if": "nobody_warned",
+     "body": "It was to be one ring, for one hour. Somebody shut the doors on Ring Four and turned off the air, and the lock stuck. It was four hours before they could cut it. There should have been four hundred people inside. There were three, who had gone back for a cat. On the inside of the door, in chalk, at about the height of a child, it says: “Nobody home.” By dark there are fires on forty worlds. Your steward has the count, written out in words, because it did not look right in figures. “They want to know what we are going to do,” the steward says."
+    },
+    {
+     "if": "nobody_shut",
+     "body": "One ring, for one hour. You chose the place yourself. The lock on Ring Four was old, and it stuck. It was four hours before they could cut it, and there were four hundred and eleven people inside, on the night shift. The officer with the key had been told that nobody was in there, and took it to mean what it generally means. You have not been able to find out what you did with the pin. By dark there are fires on forty worlds. Your steward has the count, written out in words, because it did not look right in figures. “They want to know what we are going to do,” the steward says."
+    }
+   ]
+  },
+  {
+   "id": "nobody_comes_home",
+   "title": "Nobody Comes Home",
+   "body": "{nobody.name} comes in by the kitchen door after midnight, with dock paint to the elbows, and sits down in {nobody.his} own chair. You have had breakfast across from {nobody.him} for years. “It's me,” {nobody.first} says. “I wrote the first one on a page out of the steward's book. I thought that forty people might read it.” {nobody.He} puts a key on the cloth, between the salt and the bread. “They'll stop for that name, on every dock there is. They'd open the gates of the capital for it. And I don't know any more if I ought to say it.” {nobody.He} has not slept. “You always know what to do. So tell me.”",
+   "choices": {
+    "say_it_and_walk": "“Say it. And when they march, I will be walking next to you.”",
+    "ask_for_the_air": "“Not the gates. Ask for the air, and for nothing else at all.”",
+    "take_the_key": "Take the key, and have {nobody.his} door locked from the outside."
+   },
+   "replies": {
+    "say_it_and_walk": {
+     "mood": "proud",
+     "says": "{nobody.He} laughs, and then finds that {nobody.he} has to put {nobody.his} head down on the table for a while. The next night, on every wall in the Reach, there is a time, and a place, and the same name."
+    },
+    "ask_for_the_air": {
+     "mood": "calm",
+     "says": "“Only the air,” {nobody.he} says, trying how it sounds. You write it between you, at the kitchen table, and it comes to nineteen words. The cook reads it over your shoulder and takes out two."
+    },
+    "take_the_key": {
+     "mood": "stern",
+     "says": "{nobody.He} does not shout. {nobody.He} listens to the lock go round, and then says through the door, quite kindly, “It's the same kind of lock, you know.”"
+    }
+   }
+  },
+  {
+   "id": "nobody_has_a_banker",
+   "title": "Nobody Has a Banker",
+   "body": "A clerk from the dock rings has brought you a cash box, with both arms round it. In it are the bills for the paper, and the ink, and for eleven thousand small notices. Every one was paid by {breaker.who}. “{breaker.He} started us off,” the clerk says. “We never knew. We thought that somebody had to be Nobody.” It was to frighten the houses, and then {breaker.he} would be the one to calm them, and be thanked for it with the docks. The clerk has turned over the last paper. “This is for a lock on Ring Four. It says there, to be sure that it sticks.”",
+   "choices": {
+    "bills_on_the_walls": "Have every bill copied, and pasted up where the notices were.",
+    "take_the_name": "“Then the name is going spare. I will take it.”",
+    "price_of_a_cash_box": "Lock the box in your desk, and send {breaker.first} a note."
+   },
+   "replies": {
+    "bills_on_the_walls": {
+     "mood": "stern",
+     "says": "By the end of the week there is not a wall in the Reach without one. People read them standing quite still. {breaker.first} has gone to a small house on a small moon, and has had the locks changed."
+    },
+    "take_the_name": {
+     "mood": "proud",
+     "says": "The clerk looks at you for some time. “You'd have to mean it,” the clerk says. “They'd know.” The next night, on every wall in the Reach, there is a time, and a place, and the same name."
+    },
+    "price_of_a_cash_box": {
+     "mood": "calm",
+     "says": "The money comes the same day, and is more than you had thought of asking. The clerk is found a place, a long way off. The box is heavier than it looks, and you cannot find a drawer where it does not rattle."
+    }
+   }
+  },
+  {
+   "id": "nobody_at_all",
+   "title": "Nobody at All",
+   "body": "They ask you to come alone, to a wash house behind Ring Six, and you do. There are four of them on folding chairs. “I am Nobody this week,” says {nobody.name}, who looks after a hatch. “Last week it was a cook. He is your cook, in fact. You like his soup.” There was never one of them for you to find. The name goes round with the tea money. “You could take the four of us, and it would be somebody else by next week,” {nobody.first} says. “So it's no use to be angry, and we thought that we might as well ask. What would you do, if it was your week?”",
+   "choices": {
+    "read_it_in_my_name": "“Write down what Nobody wants. I will read it with my name on.”",
+    "my_week": "Ask them whether you might be Nobody, for one week.",
+    "take_all_four": "Have the four of them taken as they leave, and see."
+   },
+   "replies": {
+    "read_it_in_my_name": {
+     "mood": "calm",
+     "says": "It takes the four of them an hour, and there is an argument about a comma. {nobody.first} gives you the paper, and then holds on to the other end of it. “Read it slowly,” {nobody.he} says."
+    },
+    "my_week": {
+     "mood": "proud",
+     "says": "They talk it over behind the mangle. “You'd have to put into the tea money,” {nobody.first} says. You put in. The next night, on every wall in the Reach, there is a time, and a place, and the same name."
+    },
+    "take_all_four": {
+     "mood": "stern",
+     "says": "They go very quietly. It is somebody else by next week. The cook has given notice, and nobody in the kitchens will say why, or make the soup."
+    }
+   }
+  },
+  {
+   "id": "what_the_air_costs",
+   "title": "What the Air Costs",
+   "body": "You read it out yourself, all nineteen words. It takes less time than sitting down. “No one in the Reach shall be made to pay for the air. Let the houses find it, as they find the light.” Then they talk for eleven hours. In the gallery there are four hundred people in work coats, who have been told not to make a noise, and do not. The count is so close that it is taken twice. It is carried by three. For a moment nothing happens at all, and then you hear it, all along the gallery: four hundred people breathing in, to find out if it is any different.",
+   "choices": {
+    "give_them_the_day": "Go up to the gallery, and shake every hand in it.",
+    "name_it_for_them": "Ask that it be entered in the book as Nobody's Act.",
+    "send_the_bill": "Sit still, and let the other houses thank you or not."
+   },
+   "replies": {
+    "give_them_the_day": {
+     "mood": "warm",
+     "says": "It takes until dark. Most of them do not know what to say, so they tell you what they do. By the end you know how to mend a crane, more or less, and your hand is blue with dock paint."
+    },
+    "name_it_for_them": {
+     "mood": "proud",
+     "says": "The clerk writes it down, stops, and looks at it. “They will ask me whose it was,” the clerk says. It has been a joke with every clerk of the Senate since, and it is the only law that every child in the Reach can say by heart."
+    },
+    "send_the_bill": {
+     "mood": "calm",
+     "says": "Mostly it is not. It will cost them a great deal, and they know who read it out. But the clerks all stand when you go past, which they do not have to, and one of them is whistling."
+    }
+   }
+  },
+  {
+   "id": "nobody_on_the_steps",
+   "title": "Two Hundred Thousand on the Steps",
+   "body": "They come up the long avenue from the port, two hundred thousand of them, in work coats, and you are walking in front. Nobody has a weapon. Nobody is singing either, and you had not thought how that would sound. The Guard at the top of the steps have their orders, and their hands are shaking. Between you and them is one old {era:Consul|Chancellor}, in slippers, who has come out in a hurry. “I am told to ask who leads you,” the old one says. It carries a long way. Behind you two hundred thousand people have stopped, and are waiting to hear it too.",
+   "choices": {
+    "nobody_does": "“Nobody does.” And sit down, there on the steps.",
+    "i_do": "“I do. Open the doors, and let us talk about more than air.”",
+    "send_them_home": "Turn round, and send them home while they will still go."
+   },
+   "replies": {
+    "nobody_does": {
+     "mood": "calm",
+     "says": "It begins at the front and goes back down the avenue like wind over a field, until they are all sitting. After a while the old {era:Consul|Chancellor} sits down as well. The doors are opened before supper, and the air is free by the morning."
+    },
+    "i_do": {
+     "mood": "proud",
+     "says": "The Guard look at you, and then past you, and stand aside. You come out of there with the air, and the docks, and the keys of things that nobody has ever been given. Two hundred thousand people cheer. A few near the front do not."
+    },
+    "send_them_home": {
+     "mood": "stern",
+     "says": "They go. It takes all night, and it is very orderly, and nobody looks at you. The air is made cheaper in the spring, by a little. The Senate calls it a great kindness, and thanks you for your good sense."
+    }
+   }
+  },
+  {
+   "id": "a_wall_with_nothing_on_it",
+   "title": "A Wall with Nothing on It",
+   "body": "There has not been a notice for a year. The walls are clean, the cranes go round, and your foreman has come to say that there is something wrong. “They come in on time,” the foreman says. “They do what they are told. They do exactly what they are told.” Last month a hull was riveted shut with the tools inside, since nobody had said to take them out. On your way through the yard you pass the wall where it began. Somebody has framed a piece of it with four neat strips of tin. There is nothing in the frame. Everyone who goes by touches a cap to it.",
+   "choices": {
+    "write_in_the_frame": "Write in the frame yourself: “I was wrong. Come and tell me.”",
+    "leave_the_frame": "Touch your own hat to it, and say nothing about it.",
+    "pull_down_the_wall": "Have that wall pulled down, and a new one built."
+   },
+   "replies": {
+    "write_in_the_frame": {
+     "mood": "warm",
+     "says": "Nobody comes for eight days. On the ninth there is a queue. It goes twice round the yard, and it has brought its own chairs, and a list."
+    },
+    "leave_the_frame": {
+     "mood": "calm",
+     "says": "The foreman sees you do it, and so by the evening everybody has. Next week somebody asks if the tools ought to come out before the hull is shut. It is not much. It is something."
+    },
+    "pull_down_the_wall": {
+     "mood": "stern",
+     "says": "It is done in a day. They do it just as they are told, and they number every brick. You hear later that you can buy one, if you know whom to ask, and that there are already more of them than there ever were in the wall."
+    }
+   }
+  },
+  {
+   "id": "word_for_word",
+   "title": "Word for Word",
+   "body": "{reader.who} crosses the whole length of a room to be kind to you. “I do hope that it goes well, about the second dock,” {reader.he} says. “A bold thought. ‘Let them count the cranes, and we will count the money.’ I laughed out loud.” You laugh too. It takes you as far as the stairs to go cold. You have told nobody about the second dock. That is to say you have told two people, across your own table, with the door shut: {first.name} and {second.name}. The joke about the cranes was yours. You had been rather pleased with it, and you only made it the once.",
+   "choices": {
+    "two_stories": "Tell each of them something different, and neither of them true.",
+    "ask_them_both": "Ask the two of them, together, and to their faces.",
+    "change_the_locks": "Say nothing to anyone. Change the locks, and count the pens."
+   },
+   "replies": {
+    "two_stories": {
+     "mood": "calm",
+     "says": "It is horribly easy. You give {first.first} one day and {second.first} another, for a thing that will never happen, and each of them wishes you luck. Then there is nothing to do but wait for one of the days to come back."
+    },
+    "ask_them_both": {
+     "mood": "stern",
+     "says": "There is a long silence. “Which of us would you like it to be?” {second.first} says at last. {first.first} is looking at the tablecloth. Nobody has any pudding."
+    },
+    "change_the_locks": {
+     "mood": "calm",
+     "says": "The locksmith asks who the new keys are for. You say that there is only the one. At supper {first.first} remarks that the door to the paper room sticks. “It is new,” you say, and everyone goes on eating."
+    }
+   }
+  },
+  {
+   "id": "a_joke_comes_back",
+   "title": "A Joke Comes Back",
+   "body": "It has happened again. This time it is a note, in a good hand, with a box of fruit. “So sorry to hear about your difficulty,” writes {reader.who}. {fact:up_sign|There is no doubt that it came from your own table.} It is the kind of thing that you would once have read out at breakfast, to make {first.name} and {second.first} laugh. They are both in the next room now. You can hear them; one of them is winding a clock, and the other is telling them that it is wrong. You put the fruit out of the window. It is time that you made up your mind.",
+   "choices": {
+    "it_is_the_first": "Send for {first.first}, and shut the door behind {first.him}.",
+    "it_is_the_second": "Send for {second.first}, and shut the door behind {second.him}.",
+    "it_is_neither": "“Not one of mine. Somebody would very much like me to think so.”"
+   },
+   "replies": {
+    "it_is_the_first": {
+     "mood": "stern",
+     "says": "{first.He} comes in still smiling at something, and sees your face, and then sees that there is only the one chair."
+    },
+    "it_is_the_second": {
+     "mood": "stern",
+     "says": "{second.He} comes at once. {second.He} has the key of the clock still in {second.his} hand, and looks round for a place to put it down."
+    },
+    "it_is_neither": {
+     "mood": "warm",
+     "says": "You go into the next room and tell them all of it, from the second dock onward. Nobody speaks. Then {first.first} says a word that you did not know {first.he} knew, and {second.first} gets out a sheet of paper."
+    }
+   }
+  },
+  {
+   "id": "it_was_you",
+   "title": "You Need Not Finish",
+   "body": "“Yes,” {t.name} says, before you have got to the end of the sentence. {t.He} looks nearly glad. It began with nothing at all: what you liked for dinner, and whether you slept. By the time that it was something, {t.he} had already been thanked for it. {fact:up_why|“I kept meaning to stop,” {t.he} says.} There is a bundle of letters under a board in the linen room, and {t.he} fetches it for you without being asked. They are all from {reader.who}, and they are very friendly. “I put in the joke because it was good,” {t.first} says. “I wanted somebody to know that you were funny.”",
+   "choices": {
+    "go_on_writing": "“Then go on writing to them. I will tell you what to say.”",
+    "tonight_and_for_good": "“Tonight. Take what you can carry, and leave the clock.”",
+    "burn_the_bundle": "Put the whole bundle on the fire, and ring for supper."
+   },
+   "replies": {
+    "go_on_writing": {
+     "mood": "calm",
+     "says": "{t.He} sits down where you point, and takes up a pen, and {t.his} hand is quite steady. “How do you want me to start?” {t.he} asks. “I generally say that you are well.”"
+    },
+    "tonight_and_for_good": {
+     "mood": "stern",
+     "says": "{t.He} takes very little. In the morning you find that {t.he} has made the bed. It is a week before anyone thinks to wind the clock."
+    },
+    "burn_the_bundle": {
+     "mood": "warm",
+     "says": "It is a poor sort of supper. Neither of you can think of anything to say, and you both say it. But {t.he} passes you the salt before you have looked for it, as {t.he} has done for years, and then has to go out of the room."
+    }
+   }
+  },
+  {
+   "id": "the_wrong_chair",
+   "title": "The Wrong Chair",
+   "body": "{w.name} hears you out to the end, and does not interrupt. You had expected shouting. You go through it all: the dock, the joke, the box of fruit. It sounded better when you said it over to yourself. “How long have you thought so?” {w.first} asks. You tell {w.him}. {w.He} counts on {w.his} fingers. “So you thought so at the feast,” {w.he} says. “You gave me the good chair.” {w.He} puts {w.his} house key on your desk, quite gently, and squares it up against the edge. You see, a little too late, that {w.he} never once asked who had told you.",
+   "choices": {
+    "sit_down_please": "“Pick it up. Please. I have got this wrong.”",
+    "a_house_by_the_water": "Send {w.him} to the far house, until you can be sure.",
+    "turn_out_the_room": "Have {w.his} room turned out, down to the boards."
+   },
+   "replies": {
+    "sit_down_please": {
+     "mood": "warm",
+     "says": "{w.He} does pick it up. {w.He} stands there turning it over. “It'll be a while,” {w.first} says, “before I leave my door open.” Then {w.he} does up the button that you have got into the wrong hole."
+    },
+    "a_house_by_the_water": {
+     "mood": "stern",
+     "says": "It is a pleasant house. There are boats. {w.He} writes to you once a month to say that the roof is sound, and signs it with {w.his} whole name."
+    },
+    "turn_out_the_room": {
+     "mood": "stern",
+     "says": "They find forty-one letters, tied up in a ribbon. They are from you. They go back to when {w.he} was at school, or you were, and somebody has mended the folds."
+    }
+   }
+  },
+  {
+   "id": "the_door_from_inside",
+   "title": "A Bolt on the Inside",
+   "body": "It is your own feast day, and there are forty at the table. The lamps go out all together. Somebody laughs, and then nobody does. There is a side door behind the hangings that bolts only from within, and you feel the cold come in through it, and hear soft shoes: six people, or eight. Then somebody finds a lamp. It is {t.name}, standing at the open door with the bolt still in {t.his} hand. “They said it was only for the papers,” {t.he} says. {t.He} is looking at the knives. They are between the door and your own family. “They said that nobody would be here.”",
+   "choices": {
+    "get_behind_me": "“{t.first}. Put it down, and come and stand behind me.”",
+    "everyone_down": "Throw the table over, and get your family down behind it.",
+    "bolt_it_again": "Go straight past {t.him}, and bolt that door again, with them inside."
+   },
+   "replies": {
+    "get_behind_me": {
+     "mood": "proud",
+     "says": "{t.He} puts it down. Then {t.he} picks it up again, and goes at the nearest of them with it, and it is the last thing they had expected. {t.He} will always have that scar. {t.He} says that {t.he} would not know what to do without it."
+    },
+    "everyone_down": {
+     "mood": "stern",
+     "says": "You have never cared for that table. It takes four strokes of an axe, and holds. By the time that the watch comes they have gone, with the papers, and so has {t.first}, and there is gravy on the ceiling."
+    },
+    "bolt_it_again": {
+     "mood": "proud",
+     "says": "Forty guests look at eight people with knives. Then your aunt's old friend the general takes off his spectacles and folds them up. It is remembered as one of the better parties."
+    }
+   }
+  },
+  {
+   "id": "a_lamp_at_the_gate",
+   "title": "A Lamp at the Gate",
+   "body": "It is past one in the morning, and raining, and {w.name} is at the gate with a lamp and no hat. You had not thought that {w.he} would come here again for anything. “It wasn't me, and it wasn't the other one either,” {w.first} says. {w.He} has been three weeks finding out. There is a man who tunes instruments. He comes to you twice a year, and to half the great houses, and sits an hour under the table with his tools; and he is deaf, everybody knows that. {w.He} holds up a page of neat writing, with the ink run. “He's paid by {reader.first}. He isn't deaf.” {w.He} is wet through. “I thought that you would want to know.”",
+   "choices": {
+    "in_by_the_fire": "“Come in by the fire.” And say the other thing as well.",
+    "send_for_the_tuner": "Take the page, and send for the man to come and tune."
+   },
+   "replies": {
+    "in_by_the_fire": {
+     "mood": "warm",
+     "says": "You say it badly, and twice. {w.He} lets you get to the end of it both times. “I know,” {w.first} says. “I had the whole road to be angry in, and I used it.” {w.He} has your coat on, with the sleeves turned back."
+    },
+    "send_for_the_tuner": {
+     "mood": "calm",
+     "says": "He comes on the usual day. You tell a joke at table, over his head, a good one, with a wrong date in it. You see one of his hands stop. {w.first} watches from the door, and does not smile, but stays to supper."
+    }
+   }
+  },
+  {
+   "id": "a_word_you_never_use",
+   "title": "A Word You Never Use",
+   "body": "They have been at it for a year, the two of them, with every note laid out on the billiard table. {first.name} finds it, and {second.name} has to be fetched out of the bath. “There. ‘Fetching.’ It says that you called the plan fetching.” You have never said fetching in your life. But there is a man who tunes instruments. He sits under your table for an hour, twice a year, and he is deaf, everybody knows it; and he says it about everything. “He puts in what he didn't quite catch,” {second.first} says, dripping. “And {reader.first} pays him by the page.” They look at you, very tired, and extremely pleased.",
+   "choices": {
+    "fetching": "“Fetching,” you tell them. “You are both quite fetching.”",
+    "let_him_tune": "Have him come on the usual day, and tell him a great deal."
+   },
+   "replies": {
+    "fetching": {
+     "mood": "warm",
+     "says": "It is a word in your house from then on. Strangers never know why it is that the three of you cannot hear it with a straight face, and you never tell them."
+    },
+    "let_him_tune": {
+     "mood": "calm",
+     "says": "You have never enjoyed an evening so much. {first.first} invents a mine. {second.first} invents a cousin to own it. By the spring {reader.first} has lent money to both of them."
+    }
+   }
+  },
+  {
+   "id": "they_came_anyway",
+   "title": "They Came Anyway",
+   "body": "It is your own feast day, and there are forty at the table. The lamps go out all together. There is a side door that bolts only from within, and since a year ago nobody in this house would open it, so they have taken it off its hinges. You hear soft shoes: six people, or eight. “{reader.first} must have run out of letters,” somebody says in the dark, quite calmly. Then a light is struck, and there you all are, looking at one another over the soup. The one at the front has a knife, and a list, and has plainly been told that you would be asleep.",
+   "choices": {
+    "sit_them_down": "“You have come a long way. Sit down, and tell me who sent you.”",
+    "put_out_the_light": "Blow out the light again. It is your house, and they do not know it."
+   },
+   "replies": {
+    "sit_them_down": {
+     "mood": "proud",
+     "says": "Two of them do. After that it is hard for the rest to know where to look. By the cheese you have the name, and the price, and where it was paid, and one of them has asked if there is any work going."
+    },
+    "put_out_the_light": {
+     "mood": "stern",
+     "says": "There is a step down by the sideboard that has had every guest of yours for years. It has two of them in the first minute. The rest is short, and you would sooner that your aunt had not enjoyed it."
+    }
+   },
+   "versions": [
+    {
+     "if": "letters_turned",
+     "body": "It is your own feast day, and there are forty at the table. You wrote the letter yourself: the hour, the side door, how they would all be drunk. The lamps go out just when you had said that they would. You hear soft shoes: six people, or eight. Then somebody on your side strikes a light, and there are the forty, on their feet, not at all drunk, with a magistrate among them, and your watch behind each of the hangings. The one at the front has a knife, and a list, and your own letter. “It said that you would be asleep,” they say, as if there had been some mistake."
+    },
+    {
+     "if": "letters_out",
+     "body": "It is your own feast day, and there are forty at the table. An hour ago a child brought a scrap of paper to the kitchen, from the one that you sent away. “Tonight. The side door. I'm sorry. Wind the clock.” So the lamps go out all together, and it is no surprise to you at all. You hear soft shoes: six people, or eight. Then a light is struck, and there you all are, looking at one another over the soup. The one at the front has a knife, and a list, and has plainly been told that you would be asleep."
+    }
+   ]
+  },
+  {
+   "id": "the_readers_bill",
+   "title": "The Bill for It",
+   "body": "You have all of it now. There are the letters, and what was paid, and who carried it, tied up in tape in the order that it happened; it makes a pile about as high as a cup. {reader.who} has come to see you, alone, by the garden. Neither of you offers the other a chair. “I should have done the same to anyone,” {reader.he} says. “You have better jokes, that's all.” Then {reader.he} looks at the pile, and you see {reader.him} guess how high it is. “It would finish me, I expect. So I have come to ask what you want for it.”",
+   "choices": {
+    "on_the_senate_table": "“I want them to hear it. All of it, and the jokes as well.”",
+    "a_price_every_year": "“Money. Every year, on the day that you sent me the fruit.”",
+    "across_the_table": "Push the pile across to {reader.him}. “Now you owe me a joke.”",
+    "answer_with_ships": "“I want you to know what it's like when somebody opens your door.”"
+   },
+   "replies": {
+    "on_the_senate_table": {
+     "mood": "stern",
+     "says": "It takes two days to read. They do laugh at the jokes. After each one there is a small silence, and everybody in the chamber tries to remember what they have said at dinner, and who was under the table.",
+     "by": "reader"
+    },
+    "a_price_every_year": {
+     "mood": "calm",
+     "says": "It comes to the day, in a plain box, with no note. You are never quite sure what to say to the messenger. {reader.first} has stopped giving dinners.",
+     "by": "reader"
+    },
+    "across_the_table": {
+     "mood": "warm",
+     "says": "{reader.He} does not touch it for some time. “You are either a fool,” {reader.he} says, “or I have been.” {reader.He} is out of practice at being grateful, and does it very stiffly; but you have never had a better friend in a vote.",
+     "by": "reader"
+    },
+    "answer_with_ships": {
+     "mood": "stern",
+     "says": "{reader.He} goes a little white, and bows, and goes out by the garden. There is a light on in every one of your shipyards by the time that {reader.he} has got to the gate.",
+     "by": "reader"
+    }
+   }
+  },
+  {
+   "id": "running_lights",
+   "title": "Running Lights",
+   "body": "The watch at the rim beacon counts them in twice, since nobody believes the first count. There are forty-one ships, in a pattern of lights that has been out of the signal book for eighty years. They answer the challenge with the right word, for the wrong century. It is the Seventh Fleet. It went out to break a siege in your great-grandparents' time, and was lost with all hands; there is a wall in the capital with the names. “We have been twenty-six months on a bad lane,” says the voice. “This is {admiral.name}, commanding. We are short of water. And we would be glad if somebody could tell us who won.”",
+   "choices": {
+    "you_did_come_in": "“You did. Come in. There is water, and there is room.”",
+    "hold_them_at_the_beacon": "Hold them at the beacon. Send water, and somebody who would know.",
+    "let_the_capital_say": "“That is not for me to say. You shall have an escort to the capital.”"
+   },
+   "replies": {
+    "you_did_come_in": {
+     "mood": "warm",
+     "says": "Nobody answers at first. Then you hear it go back from ship to ship, forty-one times, each a little fainter: we won. {admiral.first} comes on again, and has to try it twice. “Thank you,” {admiral.he} says. “We had wondered.”"
+    },
+    "hold_them_at_the_beacon": {
+     "mood": "calm",
+     "says": "There is one old man left who had a brother in the Seventh. He is ninety, and he goes out in his good coat. He comes back holding hands with a boy of twenty, and will not let go of him to sign the paper."
+    },
+    "let_the_capital_say": {
+     "mood": "stern",
+     "says": "“Quite right,” says {admiral.first}, and thanks you, and falls in behind your corvettes without another word. One of your captains says afterwards that they had never been so ashamed of a good pair of engines."
+    }
+   }
+  },
+  {
+   "id": "the_names_on_the_wall",
+   "title": "The Names on the Wall",
+   "body": "Nine thousand people have come back from the dead, and nobody knows where to put them. Their houses have been sold. A girl of seven that somebody kissed goodbye is eighty-seven now, and has come to the landing field on two sticks. Their pay for eighty years comes to more than the Reach will raise in one. “Twenty-six months,” says the paymaster. “By their own clocks.” {fact:up_sign|Nobody can find the order that sent them.} {admiral.name} has been standing in front of the wall since the morning, reading it. “They have spelled mine wrong,” {admiral.he} says, and then, not turning round, “What do they mean to do with us?”",
+   "choices": {
+    "eighty_years_pay": "“Pay them. All of it. I will put down the first of it now.”",
+    "land_for_the_seventh": "“Money is no good to them. Give them land, all in one place.”",
+    "by_their_own_clocks": "“Twenty-six months, then. It is the law, and the law is a clock.”"
+   },
+   "replies": {
+    "eighty_years_pay": {
+     "mood": "proud",
+     "says": "Three houses follow you, and then eleven, chiefly out of embarrassment. It is paid out at trestle tables, in coin. A gunner asks what a loaf costs these days, and is told, and laughs until somebody finds him a chair."
+    },
+    "land_for_the_seventh": {
+     "mood": "calm",
+     "says": "They go and look at it together, nine thousand of them, walking about in a field in the wind. Someone puts a boot in the ground to mark a corner. You had forgotten that people used to do that."
+    },
+    "by_their_own_clocks": {
+     "mood": "stern",
+     "says": "It is quite correct. {admiral.first} signs for it, for all nine thousand, in a hand that they used to teach in schools. “We were told that you would be grateful,” {admiral.he} says. “It was in the song.”"
+    }
+   }
+  },
+  {
+   "id": "the_wrong_song",
+   "title": "He Sings It Right",
+   "body": "The widow who went home early has come to see you. She has a photograph, and it is him; she does not say that it is not. “But there was a song that he used to do, shaving,” she says. “He always went wrong in the same place. This one sings it right.” You send for the ships' logs, and read them all night. The Seventh died eighty years ago, at its posts, of cold. Somebody found it. They were raiders, on their last tank of air, and there were forty-one good ships, and a letter from home in every bunk. {admiral.name} is outside your door. “We learned them,” {admiral.he} says. “All nine thousand. We thought that somebody ought to come home.”",
+   "choices": {
+    "take_off_that_coat": "“Take off that coat. You will do it in front of the wall.”",
+    "then_be_the_seventh": "“Then be the Seventh. You have come a long way to do it.”",
+    "where_are_they_now": "“What did you do with them? The ones whose names you have.”"
+   },
+   "replies": {
+    "take_off_that_coat": {
+     "mood": "stern",
+     "says": "{admiral.He} takes it off, and folds it the way that they used to fold them. “It was the best thing I ever was,” {admiral.he} says. By the morning the landing field is empty, and all forty-one of the ships have gone."
+    },
+    "then_be_the_seventh": {
+     "mood": "proud",
+     "says": "The widow has had her eyes on {admiral.him} the whole time. “He'd have to learn to get it wrong,” she says. “I can show him the place.” {admiral.first} sits down on your floor, coat and all, and cries like a child."
+    },
+    "where_are_they_now": {
+     "mood": "calm",
+     "says": "They buried them. It took two years. There is a moon with nine thousand stones on it, in ranks, by ship, with the right name on each; and somebody has gone round and cut the flowers they were fond of, out of tin. {admiral.first} gives you the chart. “We never took a ring,” {admiral.he} says."
+    }
+   }
+  },
+  {
+   "id": "an_order_in_your_hand",
+   "title": "An Order in Your Own Hand",
+   "body": "{admiral.name} lays a paper down on your desk, and takes {admiral.his} hand off it slowly. It is the order that sent out the Seventh. It has a note on the back, in a hand that you know, since there is a book of it in your own library. “The beacon on that lane is dark, and has been for a month. They need not be told. H'm. It will look very fine if they get there.” It is signed by the head of your house. That is your great-grandmother; there is a statue. “I have had it in my coat since we landed,” {admiral.first} says. “I didn't know who to give it to. You had been so kind.”",
+   "choices": {
+    "read_out_the_back": "Read it aloud on the Senate floor, back as well as front.",
+    "what_would_you_have": "“It is yours. What would you have me do with it?”",
+    "it_burns_very_well": "Hold it in the lamp until there is nothing left of it."
+   },
+   "replies": {
+    "read_out_the_back": {
+     "mood": "proud",
+     "says": "Nobody says a word. You can hear the paper. Afterwards {admiral.first} is waiting at the foot of the stairs, with four hundred of the Seventh, in line. They have never been told how to salute one of your house. They do it anyway."
+    },
+    "what_would_you_have": {
+     "mood": "calm",
+     "says": "{admiral.He} thinks for a good while. “Take down the statue,” {admiral.he} says. “Not in the daytime. I shouldn't want a fuss.” You go out and do it with {admiral.him} that same night, with ropes, and it takes the two of you until four in the morning."
+    },
+    "it_burns_very_well": {
+     "mood": "stern",
+     "says": "{admiral.He} watches it go, right down to your fingers. “There was another copy,” {admiral.he} says, at the door. “There always is. She taught us that as well.”"
+    }
+   }
+  },
+  {
+   "id": "an_order_in_their_hand",
+   "title": "A Friend's Name on It",
+   "body": "{admiral.name} lays a paper down on your desk, and takes {admiral.his} hand off it slowly. It is the order that sent out the Seventh. There is a note on the back. “The beacon on that lane is dark, and has been for a month. They need not be told. It will look very fine if they get there.” It is signed by the head of {signer.house}, eighty years ago. {signer.name} has that ring on now. {signer.He} dined with you last week, and asked twice about the Seventh, and dropped a glass. “You know them, I think,” {admiral.first} says. “I don't know anyone. So I have come to ask you what sort of people they are.”",
+   "choices": {
+    "tell_them_what_sort": "Tell {admiral.him}, and let {admiral.him} do as {admiral.he} thinks right.",
+    "bring_them_together": "Send for {signer.first}, and leave the two of them alone with it.",
+    "keep_it_in_the_desk": "“Leave it with me.” And tell {signer.first} that you have it."
+   },
+   "replies": {
+    "tell_them_what_sort": {
+     "mood": "stern",
+     "says": "{admiral.He} listens to it all, and thanks you, and puts on {admiral.his} gloves. By the next night there are forty-one ships over the capital. They are not doing anything. They are only there."
+    },
+    "bring_them_together": {
+     "mood": "warm",
+     "says": "You walk about in the garden for three hours. When you go in, {signer.first} is on the floor among the papers with {signer.his} shoes off, writing down names. {signer.He} is going to see every family. {admiral.first} has gone to sleep in your chair."
+    },
+    "keep_it_in_the_desk": {
+     "mood": "calm",
+     "says": "{signer.He} votes with you now. {signer.He} would vote with you if you proposed to sell the moon. {admiral.first} asks from time to time if there is any news, and you say that these things are slow."
+    }
+   }
+  },
+  {
+   "id": "guns_over_the_dome",
+   "title": "Guns over the Dome",
+   "body": "They have been over the capital for six days: forty-one ships, in a pattern of lights out of an old picture. The guns are eighty years out of date. Your master gunner says that this will be a comfort to nobody, if they go off. On the first night {admiral.name} sent down a list with nine thousand names. “These were yours,” it said. “We would like somebody to say so.” Since then nothing has come down at all. The Senate has sat for six days on the question of who ought to answer it. In the streets people are carrying their chairs indoors. Someone has looked at your house, and then everyone has.",
+   "choices": {
+    "up_alone": "Go up alone, in a tender, and read the list aloud to them.",
+    "between_them": "Put your own ships between the guns and the city.",
+    "stand_with_them": "Bring your ships up on their side, and lend them your signal."
+   },
+   "replies": {
+    "up_alone": {
+     "mood": "proud",
+     "says": "It takes eleven hours. After the first hundred somebody on one of the ships begins to answer, for each: here. Then they are all doing it. When you get to the end your voice has gone, and {admiral.first} gives you some water, and turns the fleet for home."
+    },
+    "between_them": {
+     "mood": "stern",
+     "says": "Nobody fires. You lie there gun to gun for a day and a night, near enough to see faces at the ports. They look very young. In the morning they go, one ship at a time, with their lights out; and they are not seen in the Reach again."
+    },
+    "stand_with_them": {
+     "mood": "stern",
+     "says": "“That's a surprise,” says {admiral.first}. The Senate finds, at a quarter to midnight, that it can answer after all. The names are read. The pay is found. A good many people have looked at where your ships were, and have written it down."
+    }
+   },
+   "versions": [
+    {
+     "if": "seventh_exposed",
+     "body": "They have been over the capital for six days: forty-one ships, in a pattern of lights out of an old picture. The guns are eighty years out of date. Your master gunner says that this will be a comfort to nobody, if they go off. On the first night the one who called {admiral.himself} {admiral.name} sent down a list with nine thousand names. “We were not them,” it said. “But you were glad to see them. We would like somebody to say so.” The Senate has sat for six days on the question of who ought to answer it. In the streets people are carrying their chairs indoors. Someone has looked at your house, and then everyone has."
+    }
+   ]
+  },
+  {
+   "id": "forty_one_ships",
+   "title": "Forty-one Ships",
+   "body": "{admiral.name} has asked you to come on board, and to mind your head, because they built them lower then. All the captains are there, in coats that you have only seen in paintings. They have had a talk, {admiral.he} says. It is a strange thing to come home to people who know the song about you. Most of the Seventh will go and live in it. “But there are some of us who only know how to do this,” {admiral.first} says, and puts a hand on the rail, which is worn. “And you have been straight with us, near enough. So we thought that we would ask. Is there any use for us?”",
+   "choices": {
+    "under_my_colours": "“There is. Under my own colours, for as long as you like.”",
+    "for_the_reach": "“The Reach lost you. I think that the Reach should have you back.”",
+    "your_grandfathers_chair": "“Your own house has a worse head than you. I would back you.”"
+   },
+   "replies": {
+    "under_my_colours": {
+     "mood": "proud",
+     "says": "They paint out the old number themselves, and leave it so that you can still read it when the light is low. By the summer every house in the Reach has counted your ships again, and has sent you a friendly letter."
+    },
+    "for_the_reach": {
+     "mood": "calm",
+     "says": "There is a Seventh in the signal book again. They have given it the rim beacon to look after, and the first thing that {admiral.first} did was to change the lamp; and now you can see that light from nine worlds."
+    },
+    "your_grandfathers_chair": {
+     "mood": "stern",
+     "says": "{admiral.first} laughs, and then sees that you mean it. {admiral.He} was born to that house before any of them. {admiral.He} walks into its hall in the old coat, with four hundred at {admiral.his} back; and it turns out that the chair is just the right height."
+    }
+   }
+  },
+  {
+   "id": "the_last_muster",
+   "title": "The Last Muster",
+   "body": "They are going to break up the ships. {admiral.name} wants it done properly, so all of them have come out to the landing field in the wind, nine thousand, by ship and by watch. You have been given a place at the front. There is a good deal of coughing. Some of them have babies. The woman of eighty-seven is there, on her two sticks, beside a young man with the same nose; she has been teaching him to use a lamp switch. {admiral.first} has the roll in {admiral.his} hand, and is not opening it. “I find that I can't,” {admiral.he} says to you, quite low. “I wonder if you would mind.”",
+   "choices": {
+    "read_the_roll": "Take the roll, and read it, and do not hurry.",
+    "hold_the_other_side": "Hold one side of it. “We will do it by turns.”"
+   },
+   "replies": {
+    "read_the_roll": {
+     "mood": "warm",
+     "says": "They answer, one after another, all down the wind. When you have got to the end there is nothing more to say, and nobody knows who ought to move first. Then somebody's baby laughs, and they all go home."
+    },
+    "hold_the_other_side": {
+     "mood": "warm",
+     "says": "{admiral.He} manages the first name, which is {admiral.his} own cook's; and after that it is easier. You take the gunners. You get one wrong, and are put right by about six hundred people."
+    }
+   }
+  },
+  {
+   "id": "a_table_long_enough",
+   "title": "A Table Long Enough",
+   "body": "Two letters have come in the same hour, by two couriers, who are now sitting at opposite ends of your hall and not looking at each other. {left.who} would like to make peace. So would {right.who}. It began over a ferry, in their grandparents' day, and since then it has cost each of them two brothers. Neither will set foot in the other's house. “It must be under a roof that neither of us could wish to burn,” {left.first} writes. {right.first} puts it more shortly: “You have a long table, and I am told that you are fair.” They are asking you to have them both to dinner.",
+   "choices": {
+    "come_to_dinner": "“Tell them both yes. Tell them that there will be soup.”",
+    "blades_in_the_bucket": "“Yes. But every blade goes into the bucket at my gate.”",
+    "find_another_roof": "“Find another roof. I am fond of this one.”"
+   },
+   "replies": {
+    "come_to_dinner": {
+     "mood": "warm",
+     "says": "Both the couriers get up at once, and meet in the doorway, and each of them stands back for the other. They are there for some time. You think that it might really be done."
+    },
+    "blades_in_the_bucket": {
+     "mood": "calm",
+     "says": "It is a good big bucket. It has “COAL” on it. {right.first} writes back that {right.he} has not been told to leave {right.his} knife at a door since {right.he} was nine, and that {right.he} will come."
+    },
+    "find_another_roof": {
+     "mood": "stern",
+     "says": "The couriers go off by the same road, one after the other. By the autumn there are ships out. Somebody tells you that the ferry stopped running forty years ago."
+    }
+   }
+  },
+  {
+   "id": "salt_and_candles",
+   "title": "Salt and Candles",
+   "body": "It has begun rather well. {left.name} has sent {left.his} compliments on the soup. {right.name} has said something about the weather, straight across the table, to a person whose uncle killed {right.his} brother; and got an answer. There are sixty people here, and you can feel each one of them being careful. {fact:up_sign|Something about the room is not quite right.} You have noticed it, and put it to one side, and here it is again. Your steward is at your shoulder. “They are ready for you to say something,” the steward says, very low. “After that it is the fish, and after that they will sign.”",
+   "choices": {
+    "give_me_a_hand": "Ask the one who does not fit to help you with a heavy dish.",
+    "a_word_with_the_watch": "Drop your napkin. Tell the steward to double the watch, and smile.",
+    "to_the_ferry": "You are being foolish. Stand up, and lift your glass to them."
+   },
+   "replies": {
+    "give_me_a_hand": {
+     "mood": "calm",
+     "says": "They come with you, since there is no way to say no to it. In the passage you put down the dish and shut the door behind you. They look at the door, and then at the size of the two people who were waiting there."
+    },
+    "a_word_with_the_watch": {
+     "mood": "calm",
+     "says": "The steward picks up the napkin, and goes out with it, not hurrying. You get up and talk about ferries. They laugh in the right places. You are listening the whole time for boots in the passage, and there they are."
+    },
+    "to_the_ferry": {
+     "mood": "warm",
+     "says": "“To the ferry,” you say; and after a dreadful moment {left.first} begins to laugh, and then {right.first} does. They are both holding up their glasses. It is the nicest thing that has happened in either house for sixty years."
+    }
+   }
+  },
+  {
+   "id": "the_third_course",
+   "title": "The Third Course",
+   "body": "They have just brought in the fish when the lamps go. You hear a chair fall over, and a great many knives come out from places where there were not supposed to be any. When someone finds a light there is a ring of people round {target.name}, facing inward, and {target.he} has got a fish fork in {target.his} hand. They are not in anyone's colours. “We are sorry about your table,” one of them says to you. It is said quite politely. “It had to be a house that people trusted.” Sixty guests are looking at you, and you can see each of them wonder whether you knew.",
+   "choices": {
+    "step_into_the_ring": "Go into the ring, and stand back to back with {target.him}.",
+    "out_by_the_kitchen": "Bring down the hangings on them, and get {target.him} out by the kitchen.",
+    "bar_the_doors": "“Bar every door. Nobody goes home until I know whose they are.”"
+   },
+   "replies": {
+    "step_into_the_ring": {
+     "mood": "proud",
+     "says": "You have a soup ladle. It is a good heavy one. You do not remember a great deal of it later, but {target.first} does, and tells it at every dinner for years: how you kept on apologising, all the way to the door."
+    },
+    "out_by_the_kitchen": {
+     "mood": "calm",
+     "says": "There are eleven yards of very old cloth on that wall, and it had wanted cleaning. {target.first} goes out past the ovens with your cook ahead of {target.him}, swinging a pan. When the hangings are pulled off there are four people under them. There had been nine."
+    },
+    "bar_the_doors": {
+     "mood": "stern",
+     "says": "So nobody does. {target.first} has a bad cut, and there are three of the guests who will not get up again. But it is a long night, and sixty people are a great many to keep a secret; and by the morning you know."
+    }
+   },
+   "versions": [
+    {
+     "if": "table_guard",
+     "body": "They have just brought in the fish when the lamps go. You hear a chair fall over, and a great many knives come out from places where there were not supposed to be any. When someone finds a light there is a ring of people round {target.name}, facing inward; and round them there is another ring, which is your watch, breathing hard. Nobody can move at all. “We are sorry about your table,” one of the inner ones says to you, quite politely. “It had to be a house that people trusted.” Sixty guests are looking at you, and you can see each of them wonder whether you knew."
+    }
+   ]
+  },
+  {
+   "id": "what_was_in_the_case",
+   "title": "Not a Thing to Play",
+   "body": "It does not take long. There is a short blade, and a drawing of your own hall with the lamps marked on it, and a cross on the back of one of the chairs. It is {target.name}'s chair. They were to wait for the fish. “It isn't anything against you,” they tell you, sitting on a crate of wine, with their hands on their knees. “It had to be a house that people trusted.” And then, since you go on waiting, they tell you who has paid. It was {hand.name}. Through the door you can hear sixty people laughing at something. “They'll be wondering where you have got to with that dish,” says the steward.",
+   "choices": {
+    "on_with_the_fish": "Tie them up. Put out the other lamps they marked, and go on with dinner.",
+    "bring_them_in_on_a_plate": "Bring them in with the fish, and the blade on the dish."
+   },
+   "replies": {
+    "on_with_the_fish": {
+     "mood": "calm",
+     "says": "You go back with the dish. “It was heavier than I thought,” you say. They have the fish. They sign, on the tablecloth, since nobody can find the paper; and one person there signs very slowly, and keeps on looking at the lamps."
+    },
+    "bring_them_in_on_a_plate": {
+     "mood": "stern",
+     "says": "You put it down in the very middle of the table, among the candles. Nobody asks what it is. One after another, sixty people look at the plan, and at the cross on it, and then round at {hand.first}."
+    }
+   }
+  },
+  {
+   "id": "whose_hall_was_it",
+   "title": "Whose Hall Was It?",
+   "body": "It is what they ask you, wherever you go. They do not say that you did it. They say: “It was your hall, wasn't it?” There has been an inquiry, with a clerk, and it has sat for months, and today it wants to hear you. The nine all had the same new boots. It has taken a year, but your own people have found the shop, and who paid the bill. It was {hand.name}. {hand.He} is here, in the second row, and has brought {hand.his} own cushion. “We shall have to put down a name,” the clerk tells you, with the pen ready. “It is only that, if we don't, they will all put down yours.”",
+   "choices": {
+    "put_down_that_name": "“{hand.first}. And here is what {hand.he} gave for the boots.”",
+    "put_down_mine": "“Put down mine. It was my table, and I asked them to it.”",
+    "a_word_in_the_corridor": "Say that you do not know. Then sit down next to {hand.him}."
+   },
+   "replies": {
+    "put_down_that_name": {
+     "mood": "stern",
+     "says": "The pen goes on scratching for a long time after you have finished. Nobody looks at the second row. When they do there is only the cushion. {target.first} has gone too, without {target.his} coat, and you can hear {target.him} on the stairs, shouting for ships."
+    },
+    "put_down_mine": {
+     "mood": "proud",
+     "says": "The clerk does not write anything. “I don't think that I can,” the clerk says. Nobody has ever done that before. People come up to you afterwards, one at a time, and shake your hand, and go off without saying what for. The last is {hand.first}, and {hand.his} hand is wet."
+    },
+    "a_word_in_the_corridor": {
+     "mood": "calm",
+     "says": "“It is a good cushion,” you say. {hand.He} says nothing until the clerk has gone out. Then {hand.he} asks you, looking straight ahead, how much. It is a great deal of money. It has your name on it, all the same, in the book."
+    }
+   },
+   "versions": [
+    {
+     "if": "table_third",
+     "body": "It is what they ask you, wherever you go. They do not say that you did it. They say: “It was your hall, wasn't it?” {left.first} thinks that it was {right.first}, and {right.first} thinks that it was {left.first}, and there are ships out already. The nine all had the same new boots. It has taken a year, but your own people have found the shop, and who paid the bill. It was neither of them. It was {hand.name}, who sold a great deal of powder to both houses this spring, and is here, in the second row, with a cushion. “We shall have to put down a name,” the clerk tells you. “If we don't, they will all put down yours.”"
+    }
+   ]
+  },
+  {
+   "id": "ten_years_of_quiet",
+   "title": "The Ferry Is Running",
+   "body": "They have started up the ferry again. It is quite a small one. {left.name} and {right.name} have asked you to come and be on it, the first time over, and it takes about nine minutes. There is a band. The two of them have been arguing since the landing stage about who is to pay for the paint, and it is some time before you see that they are enjoying it. “I keep on thinking,” {left.first} says to you, at the rail, “about that lamp. The one that went out, behind the chairs.” Of course {left.he} had noticed. {right.first} has stopped talking as well. “There was somebody, wasn't there?” {right.he} says. “You never said.”",
+   "choices": {
+    "it_was_the_wind": "“It was the wind. You should look at the river.”",
+    "give_them_the_name": "Tell the two of them, there at the rail, who it was."
+   },
+   "replies": {
+    "it_was_the_wind": {
+     "mood": "warm",
+     "says": "They look at you, and they look at each other. “Well,” says {right.first}. “It is a good river.” They have both written it down, you find, in case it should ever be needed; and neither of them has ever shown it to anyone."
+    },
+    "give_them_the_name": {
+     "mood": "stern",
+     "says": "Neither of them says a word for the rest of the way over. They get off first, together, and you see them walk up the hill with their heads close. It is the first thing that their houses have ever done side by side."
+    }
+   }
+  },
+  {
+   "id": "a_war_with_manners",
+   "title": "The Dish Is Sent Back",
+   "body": "Your dish has come back. {target.name} sends it with a note, from the front, to say that it has been washed. The war with {hand.house} is not a year old, and it is a very ugly one. All the Reach tells the story of the blade among the candles; they tell it to children. “I am winning, I think,” {target.first} has written. “I should like you to know that I have not forgotten the soup.” There is another letter under it, in the same bag, and that is from {hand.name}. It is much shorter. “You could stop this,” it says. “They would listen to you. You are the only one that they would all sit down with.”",
+   "choices": {
+    "lay_the_table_again": "Have the long table laid again, for the three of you.",
+    "send_the_dish_to_the_front": "Fill the dish with something hot, and send it back to {target.him}."
+   },
+   "replies": {
+    "lay_the_table_again": {
+     "mood": "proud",
+     "says": "Nobody eats very much. The bucket is at the gate, and it is full. It takes four nights. On the last of them somebody asks if there is any of that fish, and then you know that it is over."
+    },
+    "send_the_dish_to_the_front": {
+     "mood": "warm",
+     "says": "It gets there still warm, by relays, which is spoken of as the best piece of staff work in the war. {target.first} eats it standing up. You do not answer the other letter, and in time that is taken for an answer."
+    }
+   }
+  },
+  {
+   "id": "eleven_plates_of_glass",
+   "title": "Eleven Plates of Glass",
+   "body": "{watcher.name} has been to nine great houses, and at the ninth they set a dog on {watcher.him}. {watcher.He} has a box under one arm, and will not put it down. In it are eleven plates of glass, one for each year. {watcher.He} holds them up to your window, one after another, and in each of them is the sun over {fact:up_world|a world of the Reach}. “Now this one,” {watcher.first} says. You cannot see that it is any different. “No,” {watcher.he} says. “Nor could they. It will go in three years. Not out: up. It will be about noon.” “I am not a very good speaker,” {watcher.he} says. “I have been told that it's a pity.”",
+   "choices": {
+    "pay_for_a_second_look": "“Sit down. What would you need, to be sure of it?”",
+    "how_very_interesting": "“How very interesting.” And see that {watcher.he} has a new coat.",
+    "laugh_and_tell_it": "Tell it that night at dinner. It makes a very good story."
+   },
+   "replies": {
+    "pay_for_a_second_look": {
+     "mood": "warm",
+     "says": "{watcher.He} needs a bigger glass, and somebody to argue with. {watcher.He} sits down, box and all, and eats everything on the tray. “I had got to the end of my list,” {watcher.he} says. “You weren't on it. I just saw the light.”"
+    },
+    "how_very_interesting": {
+     "mood": "calm",
+     "says": "It is a good coat. {watcher.He} thanks you for it, and gives you one of the plates, to keep. You stand it on the sill. Once or twice that winter you find that you have picked it up."
+    },
+    "laugh_and_tell_it": {
+     "mood": "stern",
+     "says": "It does. By the end of the week they are telling it back to you, with a second dog. {watcher.first} hears it from a cab driver. {watcher.He} goes on to the eleventh house."
+    }
+   }
+  },
+  {
+   "id": "land_at_half_price",
+   "title": "Land at Half Price",
+   "body": "Everybody has heard about it by now, and nobody believes it, and land on {fact:up_world|that world} has gone to half price. {buyer.who} is buying. {buyer.He} has bought two valleys and a port, and wears a pair of dark glasses at parties, as a joke. {lord.name}, who has the ruling of the place, is not laughing. “It is a whole world of people, and I cannot sell them a rumour,” {lord.first} says. “If I tell them to go, and it's nothing, I am finished. If I say nothing...” {lord.He} does not finish it. {fact:up_sign|There is nothing more in the reports.} “You had the plates in your hand,” {lord.first} says. “What do you say?”",
+   "choices": {
+    "send_the_ships_now": "“Get them off. I am sending every ship that will hold air.”",
+    "who_paid_for_the_glass": "“I say that somebody ought to ask who paid for the glass.”",
+    "a_valley_for_yourself": "Say that you cannot tell. Then buy a valley, at half price."
+   },
+   "replies": {
+    "send_the_ships_now": {
+     "mood": "proud",
+     "says": "They go grumbling, with their hens. There are songs about you, and they are not nice ones. By the end of the year four in ten of them are living in tents, on worlds where they do not like the bread; and the sun over their old roofs has never looked better."
+    },
+    "who_paid_for_the_glass": {
+     "mood": "calm",
+     "says": "It is a reasonable question, and no one has thought of it. You put two clerks on it, and a woman who grinds lenses. {lord.first} sends you a melon, from there, and it is a very good melon."
+    },
+    "a_valley_for_yourself": {
+     "mood": "stern",
+     "says": "It is a lovely valley. There is a stream in it. Your agent has sent you a jar of the water, for some reason, and you do not know where one puts such a thing."
+    }
+   }
+  },
+  {
+   "id": "first_on_the_ramp",
+   "title": "First on the Ramp",
+   "body": "It is the third year, and one morning they all believe it at once. Nobody can say why. It may have been the birds. There is one port on {fact:up_world|that world}, and the road to it has not moved since yesterday. {lord.name} is on the roof of the customs house, with a speaking trumpet that has stopped working, and one shoe. “There is a man down there selling places,” {lord.first} says. “He has sold eleven hundred. There are seats for two.” There are ships here in your own colours. From up here the ramp is very small. “They will do as you say,” {lord.he} tells you. “They have stopped doing as I do.”",
+   "choices": {
+    "everyone_under_twelve": "“Children first. Then whoever is carrying one.”",
+    "last_off_the_field": "Go down and stand on the ramp. Say you will be on the last ship.",
+    "seats_for_a_price": "Have the man brought up here, and sell the seats properly."
+   },
+   "replies": {
+    "everyone_under_twelve": {
+     "mood": "warm",
+     "says": "It is surprising how fast a crowd can sort itself, when it wants to. They go up the ramp in strings, holding on to one another's coats. By the evening there are strangers with four, and five, who have promised somebody at the bottom of the ramp."
+    },
+    "last_off_the_field": {
+     "mood": "proud",
+     "says": "It works better than guards. Nobody pushes past somebody who is not going. You are there for sixteen days. You eat what they give you, and learn to say “mind the step” in four kinds of accent; and it is always noon before you remember to be afraid."
+    },
+    "seats_for_a_price": {
+     "mood": "stern",
+     "says": "It is done with tickets, and is very orderly, and pays for the fuel three times over. {lord.first} has gone and sat down behind the chimney. At night you can see the lamps on the road, all the way back to the hills, not moving."
+    }
+   }
+  },
+  {
+   "id": "the_long_noon",
+   "title": "The Long Noon",
+   "body": "They have hung blankets over the ports of the ship, and it comes through the blankets. You can see the bones of your own hand. It lasts about as long as it takes to boil an egg; and then somebody pulls down a corner, and there is a sky with nothing in the middle of it. {watcher.name} has a plate of glass in {watcher.his} lap. “Noon,” {watcher.he} says. “I had rather hoped to be wrong.” By the reckoning of the port, {fact:up_saved|some} of them had got away. There are thirty ships drifting here in the dark, with people standing up in the holds, and every one of the captains is calling you. They would like to know where they are to go.",
+   "choices": {
+    "home_with_you": "“Home. With me. All thirty of them.”",
+    "ask_every_house": "Send to every house in the Reach: “How many will you take?”",
+    "one_more_ferry": "Go back in with one ship, on the dark side, and look."
+   },
+   "replies": {
+    "home_with_you": {
+     "mood": "warm",
+     "says": "There is nowhere to put them, and so they are put everywhere. There are families in your ballroom, behind sheets. A boy has kept a hen. You come down one morning and there is an egg on your desk, with a note, to say that it is for the rent."
+    },
+    "ask_every_house": {
+     "mood": "calm",
+     "says": "You have it read out in the Senate, house by house, with a pause after each. It is a very long pause for one or two. By the end of it there are more beds than people, and some heads of houses who will always be a little ashamed."
+    },
+    "one_more_ferry": {
+     "mood": "proud",
+     "says": "There is a mine there, eleven miles deep, that nobody had put on any list. You find it by the tapping. It takes nine days to bring them up. There are six hundred of them, and a pit pony, and not one had known that anything was the matter."
+    }
+   },
+   "versions": [
+    {
+     "if": "sun_sold",
+     "body": "They have hung blankets over the ports of the ship, and it comes through the blankets. You can see the bones of your own hand. It lasts about as long as it takes to boil an egg; and then somebody pulls down a corner, and there is a sky with nothing in the middle of it. {watcher.name} has a plate of glass in {watcher.his} lap. “Noon,” {watcher.he} says. “I had rather hoped to be wrong.” By the reckoning of the port, {fact:up_saved|some} of them had got away. They had tickets. There are thirty ships drifting here in the dark, with people standing up in the holds, and every one of the captains is calling you. They would like to know where they are to go."
+    },
+    {
+     "if": "sun_ships",
+     "body": "They have hung blankets over the ports of the ship, and it comes through the blankets. You can see the bones of your own hand. It lasts about as long as it takes to boil an egg; and then somebody pulls down a corner, and there is a sky with nothing in the middle of it. {watcher.name} has a plate of glass in {watcher.his} lap. “Noon,” {watcher.he} says. “I had rather hoped to be wrong.” But your ships had been going back and forth since the year before. By the reckoning of the port, {fact:up_saved|most} of them had got away, grumbling, with their hens. There are thirty ships drifting here in the dark, with people standing up in the holds, and every one of the captains is calling you. They would like to know where they are to go."
+    }
+   ]
+  },
+  {
+   "id": "nothing_happens_at_noon",
+   "title": "Nothing Happens at Noon",
+   "body": "Nothing happens at noon. It is a very nice day. All along the road there are people with their hands over their eyes; and one after another they take them down. There is a hen walking about on the ramp. In the whole sky there is one ship going the wrong way, and that is {buyer.name}'s, coming in to look over {buyer.his} new valleys. {watcher.name} has not moved. {watcher.He} gives you a plate of glass, and shows you the scratch. “I knew by the spring,” {watcher.he} says. “{buyer.He} had paid for the glass. By then I'd told so many people. And they had been kind to me.” The crowd has begun to look round for somebody to ask.",
+   "choices": {
+    "tell_them_who_bought": "Take the trumpet, and tell them who has been buying the land.",
+    "take_the_blame_for_it": "“It was a mistake, and I made it as well. Everybody go home.”",
+    "a_share_in_the_valleys": "Go and meet {buyer.him} at the ramp, and ask what half would be."
+   },
+   "replies": {
+    "tell_them_who_bought": {
+     "mood": "stern",
+     "says": "It works after all. It works very well. {buyer.first}'s ship does not stay to land. By night somebody has been round to all of the valleys and pulled up the pegs, and they have used them to cook with."
+    },
+    "take_the_blame_for_it": {
+     "mood": "warm",
+     "says": "They are too happy to be angry, mostly. They go home, and find their doors open and their dinners cold. {watcher.first} walks a long way behind. {watcher.He} teaches at a school there now. The children say that {watcher.he} is very good on clouds."
+    },
+    "a_share_in_the_valleys": {
+     "mood": "calm",
+     "says": "“I did wonder about you,” {buyer.first} says, and takes off the dark glasses, and gives them to you. Half is a great deal. People there still call the place that you own Noon, and spit when they say it."
+    }
+   }
+  },
+  {
+   "id": "a_new_name_for_it",
+   "title": "What Shall We Call It?",
+   "body": "The tents have got doors now, and one or two have chimneys. There is a street, more or less, and at the end of it is somebody selling the wrong kind of bread, made right. They have sent for you because they are stuck. It is a town, they suppose, and there is a sign to paint; and they have been up half the night over it. Some of them want the old name. Some of them cannot bear to hear it. “We thought that somebody else had better say,” an old woman tells you, and hands you the brush. {watcher.name} is there, up a ladder, mending a lamp. {watcher.He} has not looked at the sky, they say, since {watcher.he} came.",
+   "choices": {
+    "the_old_name": "Paint the old name, as well as you can, and quite large.",
+    "half_past_twelve": "Paint “Half Past Twelve”. It is what comes after.",
+    "give_the_brush_to_the_ladder": "Hold the brush up to the one on the ladder."
+   },
+   "replies": {
+    "the_old_name": {
+     "mood": "warm",
+     "says": "It is dead quiet while you do it. You run out of board, and the last letter has to go in small. Nobody will ever hear of having it done again. They touch it when they go by, on the way to work."
+    },
+    "half_past_twelve": {
+     "mood": "proud",
+     "says": "Somebody laughs, and puts a hand over their mouth. Then the old woman does. It is on all the maps now; and strangers always ask, and there is always somebody who will put down what they were carrying, and tell them."
+    },
+    "give_the_brush_to_the_ladder": {
+     "mood": "calm",
+     "says": "{watcher.He} looks at it, and then, for the first time since that day, straight up. It is a perfectly ordinary evening. {watcher.first} paints for some time, with {watcher.his} tongue between {watcher.his} teeth. The town is called Mind the Step."
+    }
+   }
+  }
+ ]
+}

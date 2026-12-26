@@ -52,6 +52,8 @@ public static class EffectParser
                 return new AdjustCounterEffect(S(el, "key"), I(el, "delta", 0));
             case "capitalTerms":
                 return new CapitalTermsEffect(S(el, "terms"));
+            case "upheaval":
+                return new UpheavalEffect(Systems.Upheaval.Acts.Contains(S(el, "act")) ? S(el, "act") : throw new System.IO.InvalidDataException("upheaval: no such act as " + S(el, "act")), I(el, "n", 0), ConditionParser.OptStr(el, "role", ""), ConditionParser.OptStr(el, "with", ""), ConditionParser.OptStr(el, "flag", ""));
             case "ruse":
                 return new RuseEffect(I(el, "works", 0), I(el, "traced", 0), el.TryGetProperty("drop", out var drop) && drop.ValueKind == System.Text.Json.JsonValueKind.True);
             case "readiness":

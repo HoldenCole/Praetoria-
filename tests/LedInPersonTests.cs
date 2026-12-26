@@ -46,7 +46,7 @@ public class LedInPersonTests
         {
             var b = cat.Start(def, side, 77); Assert.NotNull(GroundDuel.Refusal(b)); GroundSystem.Run(b, 26); if (b.Sides[0].Fallen || b.Sides[1].Fallen) continue; Assert.Null(GroundDuel.Refusal(b)); double theirs = b.Sides[1 - side].Will, ours = b.Sides[side].Will; var d = GroundDuel.Call(b); Assert.NotNull(GroundDuel.Refusal(b));
             if (d == null) { shy = true; Assert.True(b.Sides[1 - side].Will < theirs); Assert.Equal("shy", b.Events[^1].What); Assert.NotEmpty(GroundProse.Line(b, b.Events[^1], def.Places)); continue; }
-            came = true; Assert.Equal("gate", d.Scene); Assert.NotEmpty(GroundProse.BetweenTheLines(b)); GroundDuel.Settle(b, Fought(d, win, false)); Assert.True(b.Sides[win ? 1 - side : side].Fallen); Assert.False(b.Sides[win ? side : 1 - side].Fallen); Assert.True(win ? b.Sides[1 - side].Will < theirs - 10 : b.Sides[side].Will < ours - 10);
+            came = true; Assert.Equal("gate", d.Scene); Assert.False(string.IsNullOrEmpty(d.Ground)); Assert.Equal(b.Kind, d.Ground); Assert.NotEmpty(GroundProse.BetweenTheLines(b)); GroundDuel.Settle(b, Fought(d, win, false)); Assert.True(b.Sides[win ? 1 - side : side].Fallen); Assert.False(b.Sides[win ? side : 1 - side].Fallen); Assert.True(win ? b.Sides[1 - side].Will < theirs - 10 : b.Sides[side].Will < ours - 10);
         }
         Assert.True(came); Assert.True(shy);
     }

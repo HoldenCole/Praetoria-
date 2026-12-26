@@ -62,6 +62,10 @@ public static class FamilyThread
         return null;
     }
 
+    /// <summary>A thread that has begun, and has waited longer than it should for its next scene: it is told even in a year that has a great turn.</summary>
+    public static bool Overdue(World w) => w.Counter(DealtKey) is var last && last > 0 && w.Turn - last >= Waited;
+    private const int Waited = 3;
+
     private static FiredEvent? Deal(World w, EventEngine engine, string thread, IReadOnlyCollection<string> already)
     {
         if (engine.DrawMoment(w, new HashSet<string>(StringComparer.Ordinal) { Prefix + thread }, already, new Rng.SplitMix64Rng((ulong)w.Turn)) is not { } step) return null;

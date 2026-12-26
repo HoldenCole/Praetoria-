@@ -70,7 +70,7 @@ public static class Binder
             bool bindsChildren = role.Constraints.Any(k => k is AgeCondition a && a.Role == role.Name);
             foreach (var c in world.LivingCharacters())
             {
-                if (used.Contains(c.Id)) continue;
+                if (used.Contains(c.Id) && !(role.Also && c.Id != world.ProtagonistId)) continue;
                 if (c.Flags.Contains(Systems.DynastySystem.HiddenFlag)) continue;   // fostered away — unreachable (GDD §14 scatter the seed)
                 if (c.HouseId == protagonistHouse && Systems.FleetSystem.Captive(c)) continue;   // one of yours in an enemy's hands is at nobody's table
                 if (!bindsChildren && c.Age < Systems.DynastySystem.AgeOfMajority) continue;

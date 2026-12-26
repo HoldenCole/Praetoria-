@@ -58,31 +58,31 @@ public static class DuelProse
         else if (b.HurtB > 0) L.Add(b.A switch
         {
             Blow.Thrust => S("thr", $"You go in over the hand and take {{him}} in {Where(b.WhereB)}.", $"{(b.B == Blow.Close ? "{He} runs on to your point" : "Your point gets there first")}. It goes into {Where(b.WhereB)}.", $"All your weight is behind it, and it finds {Where(b.WhereB)}.", $"In and out before {{he}} knows. {{He}} puts a hand to {Where(b.WhereB)}."),
-            Blow.Close => S("clo", "You are inside {his} blade, and you hit {him} with the hilt, twice.", $"Shoulder, hilt, elbow. {{He}} goes back holding {Where(b.WhereB)}.", "You put {him} into the wall, and the pommel after {him}."),
-            Blow.Feint => S("fei", $"{{He}} goes for the blow that was not there, and you nick {Where(b.WhereB)} on the way past."),
+            Blow.Close => S("clo", "You are inside {his} blade, and you hit {him} with the hilt, twice.", $"Shoulder, hilt, elbow. {{He}} goes back holding {Where(b.WhereB)}.", "You put {him} back on {his} heels, and the pommel after {him}.", $"There is no room for a blade. You use your forehead, and then your knee, and {{he}} folds over {Where(b.WhereB)}."),
+            Blow.Feint => S("fei", $"{{He}} goes for the blow that was not there, and you nick {Where(b.WhereB)} on the way past.", $"It was only meant to frighten {{him}}. {{He}} walks {Where(b.WhereB)} straight on to it.", $"Your wrist turns over at the last moment, and the lie becomes a cut, along {Where(b.WhereB)}."),
             _ => S("cut", $"Your edge opens {Where(b.WhereB)}.", $"You bring it down across {Where(b.WhereB)}, and feel it land all the way to the elbow.", $"The guard is a hand's breadth out, and that is enough. You have {{him}} in {Where(b.WhereB)}.", $"You hit {{him}} in {Where(b.WhereB)}. The plate rings, and gives.")
         });
         else if (b.HurtA > 0) L.Add(b.B switch
         {
             Blow.Thrust => S("ethr", $"{{His}} point is through your guard and into {Where(b.WhereA)}.", $"You see it coming, and it comes anyway. It takes you in {Where(b.WhereA)}.", $"{{He}} is longer in the arm than {{he}} looks. {Cap(Where(b.WhereA))} is suddenly very cold."),
-            Blow.Close => S("eclo", $"{{He}} is on top of you, and the hilt catches you in {Where(b.WhereA)}.", "{He} hits you like a door. For a moment you cannot find the floor."),
-            Blow.Feint => S("efei", $"You go for a blow that is not there, and pay for it in {Where(b.WhereA)}."),
+            Blow.Close => S("eclo", $"{{He}} is on top of you, and the hilt catches you in {Where(b.WhereA)}.", "{He} hits you like a door. For a moment you cannot find the floor.", $"All of {{him}} arrives at once. Something hard goes into {Where(b.WhereA)}, and then again."),
+            Blow.Feint => S("efei", $"You go for a blow that is not there, and pay for it in {Where(b.WhereA)}.", $"The false one was not altogether false. It leaves a line of red on {Where(b.WhereA)}."),
             _ => S("ecut", $"{{His}} edge gets through, across {Where(b.WhereA)}.", $"You are late by the width of a hand. {{He}} cuts you in {Where(b.WhereA)}.", $"It comes round under your guard and bites into {Where(b.WhereA)}.")
         });
         else L.Add((b.A, b.B) switch
         {
             (Blow.Guard, Blow.Cut or Blow.Thrust) => S("turn", "You turn it. {His} arm goes past you, and the whole of {his} side with it.", "Steel on steel, and it slides away past your shoulder. {He} is off balance.", "You take it on the strong of the blade and throw it wide.", "Your wrist knows what to do before you do. {He} is left with {his} arm out."),
-            (Blow.Guard, Blow.Close) => S("shoved", "{He} comes through your guard with a shoulder. You keep your feet, just."),
+            (Blow.Guard, Blow.Close) => S("shoved", "{He} comes through your guard with a shoulder. You keep your feet, just.", "Your guard is a fine thing, and {he} runs straight through it. You are shoved three steps.", "Your blade is up, and it does not matter. {He} has got both hands on you, and heaves."),
             (Blow.Guard, Blow.Feint) => S("fooled", "You go to meet it, and it is not there. You are wide open.", "{He} never meant it. Your blade is a long way from where you need it."),
             (Blow.Guard, _) => S("rest", "Nobody moves. You hear {him} breathing, and {he} hears you.", "You circle. The breath comes back a little.", "A moment, with nothing in it but looking."),
             (Blow.Feint, Blow.Guard) => S("drew", "{He} goes to meet it, and there is nothing there. {His} whole side is open.", "It works. {His} blade has gone to the wrong place, and {he} knows it."),
-            (Blow.Back, Blow.Close) => S("stumble", "{He} charges the place where you were, and stumbles."),
-            (Blow.Back, Blow.Cut or Blow.Thrust) => S("short", "You let it fall short. The wind of it is on your face.", "One step, and {his} point stops a finger's width from you."),
-            (Blow.Back, _) => S("room", "You make some room, and get a breath or two for it."),
+            (Blow.Back, Blow.Close) => S("stumble", "{He} charges the place where you were, and stumbles.", "{He} goes by with {his} head down, like a bull past a gate, and has to put a hand to the ground.", "You are not there. {He} takes four steps to stop."),
+            (Blow.Back, Blow.Cut or Blow.Thrust) => S("short", "You let it fall short. The wind of it is on your face.", "One step, and {his} point stops a finger's width from you.", "{He} is a foot short of you, and all {his} weight is on that foot."),
+            (Blow.Back, _) => S("room", "You make some room, and get a breath or two for it.", "You let some ground go, and {he} does not follow.", "A step, and another. The people behind you have to shuffle back.", "You give {him} the ground, and use the time to get your grip dry."),
             (_, Blow.Guard) => S("stopped", "{He} turns it, and for a moment you are all elbow and no guard.", "It rings off {his} blade. You have left yourself open.", "{He} had that covered before you started. Get your arm back."),
-            (_, Blow.Back) => S("air", "{He} is not there any more. You have cut a good deal of air.", "{He} gives a step and lets you miss."),
-            (Blow.Feint, _) => S("nofe", "{He} pays the feint no attention. You get clear, with luck."),
-            (Blow.Close, _) => S("push", "You are breast to breast, and shoving. Neither of you can use a blade. You break apart."),
+            (_, Blow.Back) => S("air", "{He} is not there any more. You have cut a good deal of air.", "{He} gives a step and lets you miss.", "{He} sways back from the hips, and it goes by under {his} chin."),
+            (Blow.Feint, _) => S("nofe", "{He} pays the feint no attention. You get clear, with luck.", "It was a good lie, and {he} was not listening.", "{He} does not so much as blink at it. That was a breath thrown away."),
+            (Blow.Close, _) => S("push", "You are breast to breast, and shoving. Neither of you can use a blade. You break apart.", "The two of you meet like carts in a lane. There is a good deal of grunting, and then there is space again.", "Visor to visor. You can hear what {he} thinks of you. Then you shove, and you are apart."),
             _ => S("clash", "The blades meet in the middle, and both of you feel it in the teeth.", "Both of you miss, and both of you know how near it was.", "Steel, sparks, and nothing to show for it.")
         });
         return string.Join(" ", L);
@@ -92,14 +92,21 @@ public static class DuelProse
     /// <summary>How somebody is, in a few words, for beside their name.</summary>
     public static string State(Duellist d)
     {
-        var L = new List<string>(); if (d.Down) return "Down"; if (d.Open > 0) L.Add(d.Open > 1 ? "wide open" : "off balance"); if (d.Breath < 25) L.Add("spent"); else if (d.Breath < 50) L.Add("winded"); if (d.Arm > 0) L.Add(d.Arm > 1 ? "sword arm nearly useless" : "sword arm cut"); if (d.Leg > 0) L.Add(d.Leg > 1 ? "lame" : "leg cut"); if (d.Body > 0) L.Add(d.Body > 1 ? "badly run through" : "wounded in the body"); if (d.Face > 0) L.Add("blood in the eyes"); if (d.Ground == 0) L.Add("against the wall"); return L.Count == 0 ? "Unhurt" : Cap(string.Join(", ", L));
+        var L = new List<string>(); if (d.Down) return "Down"; if (d.Open > 0) L.Add(d.Open > 1 ? "wide open" : "off balance"); if (d.Breath < 25) L.Add("spent"); else if (d.Breath < 50) L.Add("winded"); if (d.Arm > 0) L.Add(d.Arm > 1 ? "sword arm nearly useless" : "sword arm cut"); if (d.Leg > 0) L.Add(d.Leg > 1 ? "lame" : "leg cut"); if (d.Body > 0) L.Add(d.Body > 1 ? "badly run through" : "wounded in the body"); if (d.Face > 0) L.Add("blood in the eyes"); if (d.Ground == 0) L.Add("no ground left"); return L.Count == 0 ? "Unhurt" : Cap(string.Join(", ", L));
     }
+    /// <summary>How somebody gives up: with {his} blade on the ground, as the picture has it, and each in their own way.</summary>
+    private static readonly string[] Quarter =
+    {
+        "{He} opens {his} hand, and the blade falls out of it. “Enough,” {he} says. “I should like to be alive tomorrow.”", "{His} blade rings on the ground. {He} is on one knee, with a hand pressed to {his} side. “Yours,” {he} says.", "“Stop,” {he} says. “Stop. I have a house to go home to.”",
+        "{He} looks at the blood on {his} glove as if it were somebody else's. Then {he} lets the blade go. “That will do,” {he} says.", "{He} goes down on one knee, and laughs, and it hurts {him} to. “They told me you were slow.”", "The blade drops. {He} says nothing at all. {He} only turns {his} head aside, and shows you {his} neck, and waits.",
+        "“I am done,” {he} says. “Tell them I stood as long as I could.” It is true, and you may tell them so.", "{He} throws the blade down between you, hard, like somebody paying a bill."
+    };
     /// <summary>What it came to, when it is over.</summary>
     public static string Ending(DuelFight d)
     {
         var f = d.Foe; if (d.Winner < 0) return ""; bool won = d.Winner == 0; string S(params string[] x) => Fill(x[(int)(DuelSystem.SeedOf(d.Id + ":end") % (ulong)x.Length)], f);
-        if (d.Mercy) return d.End == "yield" ? S("{He} goes down on one knee and holds the blade out to you, hilt first. “Enough,” {he} says. “It was well done.”", "{His} blade rings on the floor. {He} is on one knee, with a hand pressed to {his} side. “Yours,” {he} says.", "“Stop,” says {him}. “I have a house to go home to.”".Replace("says {him}", "{he} says")) : S("{He} is down, and trying to reach a blade that is not where {he} left it.", "{He} falls, and does not get up. {He} is looking at you, and breathing.");
-        if (d.End == "touches") return won ? S("{He} pulls off {his} helmet. “Again tomorrow,” {he} says. “I had the sun in my eyes.” There is no sun.", "{He} bows, and holds the bow a little too long, because {he} has no breath to get up again.") : S("“You drop your shoulder,” {he} says, not unkindly. “Everybody can see it from the street.”", "{He} salutes. “Better,” {he} says. “Last time you never got near me.”");
+        if (d.Mercy) return d.End == "yield" ? S(Quarter) : S("{He} is down, and trying to reach a blade that is no longer there.", "{He} falls to {his} knees, and cannot get up from them. {He} is looking at you, and breathing.", "{His} leg goes, and then the rest of {him}. The blade skids away across the ground, and you both watch it go.", "{He} tries to stand, twice. Then {he} stays where {he} is, and waits to see what you are.", "It is a while before either of you understands that {he} is not going to get up.");
+        if (d.End == "touches") return won ? S("“Again tomorrow,” {he} says, out of breath. “I had the sun in my eyes.” There is no sun.", "{He} bows, and holds the bow a little too long, because {he} has no breath to get up again.") : S("“You drop your shoulder,” {he} says, not unkindly. “Everybody can see it from the street.”", "{He} salutes. “Better,” {he} says. “Last time you never got near me.”");
         if (d.Scene == "deck") return (won, d.End) switch
         {
             (true, "killed") => S("{He} goes down across the threshold, and does not move. Behind {him} the deck goes quiet, one blade at a time.", "It is over between one breath and the next. Somebody at the back of their line lays a rifle down, very carefully."),

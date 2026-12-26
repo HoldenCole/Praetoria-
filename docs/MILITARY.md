@@ -1881,6 +1881,8 @@ Tests: `tests/SkyFightTests.cs`. In the browser: `tools/browser/skyfight.js`.
 
 A duel is fought blow by blow, by the player, with their own character (`State/DuelFight.cs`, `Systems/DuelSystem.cs`, `Presentation/DuelProse.cs`, `DuelWindow.razor`, `js/duel.js`). Two modelled fighters in a painted room.
 
+**How it looks (rebuilt 2026-12-26: "Keep helmets but fix the duels").** No two fighters are dressed alike: three helmets, three shoulders, two skirts, four finishes of plate and three cuts of cape, chosen from who they are, and the second is never given what the first has. Wounds stay on the body that took them, and on the floor. In the yard there are guests who watch; between the lines there are soldiers of both houses, and the ground is the one that the battle is on (`DuelFight.Ground`: city, farm, forge or ice). One who is beaten kneels, or falls and lies there. Nobody asks for quarter on a beat in which nothing touched them.
+
 - Each beat the other gives something away: a shoulder, a foot, a look. It is what they are about to do, or what they would like you to think. How often it can be trusted is said.
 - The answer is one of six: cut, thrust, feint, guard, step back, close in. Each shows its chance of touching them and of your being touched. One who is off balance is easy to hit, so make them miss first.
 - Blood and breath are on the screen. Wounds stay: a cut sword arm is a slower one. There is ground behind each of them, and then a wall.

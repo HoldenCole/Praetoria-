@@ -36,7 +36,7 @@ public static class DuelSystem
     }
 
     /// <summary>Why a blow cannot be chosen now, or null.</summary>
-    public static string? Cannot(DuelFight d, int side, string move) => move == Blow.Back && d.Sides[side].Ground <= 0 ? "There is nothing behind you but the wall." : move != Blow.Guard && move != Blow.Back && d.Sides[side].Breath < 8 ? "You have no breath left for it." : null;
+    public static string? Cannot(DuelFight d, int side, string move) => move == Blow.Back && d.Sides[side].Ground <= 0 ? "There is no more ground behind you to give." : move != Blow.Guard && move != Blow.Back && d.Sides[side].Breath < 8 ? "You have no breath left for it." : null;
 
     private static bool Strikes(string m) => m is Blow.Cut or Blow.Thrust or Blow.Close;
     /// <summary>The chance that <paramref name="a"/>, doing one thing, touches <paramref name="b"/>, doing another.</summary>
@@ -118,7 +118,7 @@ public static class DuelSystem
         if (a.Down || b.Down) { d.Winner = b.Down && (!a.Down || b.Blood < a.Blood) ? 0 : 1; if (d.Sides[d.Winner].Down) d.Sides[d.Winner].Blood = 4; Ended(d, "down"); return; }
         if (d.Terms == "blood" && (a.Blood <= DeepAt || b.Blood <= DeepAt)) { d.Winner = b.Blood <= a.Blood ? 0 : 1; d.End = "blood"; return; }
         if (d.Beats.Count >= MaxBeats) { d.Winner = b.Blood <= a.Blood ? 0 : 1; d.End = "parted"; return; }
-        if (d.Terms != "death" && b.Blood < 34 && b.Blood < a.Blood && d.Asks < 0 && b.Nature != "hot" && Next(d) < .5) { d.Asks = 1; d.Winner = 0; Ended(d, "yield"); }
+        if (d.Terms != "death" && last.HurtB > 0 && b.Blood < 40 && b.Blood < a.Blood && d.Asks < 0 && b.Nature != "hot" && Next(d) < .6) { d.Asks = 1; d.Winner = 0; Ended(d, "yield"); }
     }
     /// <summary>The loser lies at the winner's feet. The player says what becomes of theirs; of the player, the other's nature says it.</summary>
     private static void Ended(DuelFight d, string how)

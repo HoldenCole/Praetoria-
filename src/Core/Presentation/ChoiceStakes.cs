@@ -195,6 +195,7 @@ public static class ChoiceStakes
                 case AdjustCounterEffect score when score.Delta != 0 && score.Key == AdjustCounterEffect.WarScoreKey: parts.Add(WarScoreSays(ctx.World, player.HouseId, score.Delta)); break;
                 case CapitalTermsEffect cap when CapitalSays(ctx.World, cap.Terms) is { Length: > 0 } csays: parts.Add(csays); break;
                 case ReadinessEffect rd when ctx.Actor(rd.Role) is { } whose && ReadinessEffect.Of(ctx.World, whose.HouseId).Count > 0: parts.Add(ReadySays(ctx.World, whose, rd.Delta)); break;
+                case UpheavalEffect up when Systems.Upheaval.Says(ctx.World, up.Act, up.N, up.Who(ctx), up.Other(ctx)) is { } us: parts.Add(us.Words[..1].ToLowerInvariant() + us.Words[1..]); break;
                 case HullComesOverEffect hc when ctx.Actor(hc.Role) is { } from && HullComesOverEffect.Way(ctx.World, from.HouseId) is { } way: parts.Add($"a ship joins {way.To.Name}"); break;
                 case RuseEffect re when Systems.Ruses.Told(ctx.World) is { Over: 0 }: parts.Add(re.Drop ? "the ruse is given up" : RuseSays(re)); break;
                 case SiegeClockEffect sc when Systems.SiegeScenes.Moves(ctx.World, sc.Years) is not 0 and var sy: parts.Add(SiegeSays(ctx.World, sy)); break;
@@ -320,6 +321,7 @@ public static class ChoiceStakes
                 case CapitalTermsEffect cap when CapitalSays(ctx.World, cap.Terms) is { Length: > 0 } csays:
                     other.Add(new StakeItem("capital", cap.Terms == Systems.CapitalFall.Rule ? "war" : "shaking-hands", Systems.CapitalFall.Moves(cap.Terms), cap.Terms == Systems.CapitalFall.Rule ? "War" : Signed(Systems.CapitalFall.Moves(cap.Terms)), csays, cap.Terms != Systems.CapitalFall.Rule)); break;
                 case ReadinessEffect rd when ctx.Actor(rd.Role) is { } whose && ReadinessEffect.Of(ctx.World, whose.HouseId).Count > 0: other.Add(new StakeItem("readiness", "fleet", rd.Delta, Signed(rd.Delta), Cap(ReadySays(ctx.World, whose, rd.Delta)), rd.Delta > 0 == (whose.HouseId == player.HouseId))); break;
+                case UpheavalEffect up when Systems.Upheaval.Says(ctx.World, up.Act, up.N, up.Who(ctx), up.Other(ctx)) is { } us: other.Add(new StakeItem("up_" + up.Act, us.Icon, us.Delta, us.Delta != 0 ? Signed(us.Delta) : "", us.Words, us.Good)); break;
                 case HullComesOverEffect hc when ctx.Actor(hc.Role) is { } from && HullComesOverEffect.Way(ctx.World, from.HouseId) is { } way: other.Add(new StakeItem("hull", "fleet", 1, "+1", $"A ship leaves {way.From.Name} and joins {way.To.Name}", true)); break;
                 case RuseEffect re when Systems.Ruses.Told(ctx.World) is { Over: 0 }: other.Add(new StakeItem("ruse", "cowled", re.Drop ? -1 : re.Works - re.Traced, re.Drop ? "Given up" : re.Works != 0 ? Signed(re.Works) : Signed(re.Traced), Cap(re.Drop ? "the ruse is given up" : RuseSays(re)), !re.Drop && re.Works - re.Traced > 0)); break;
                 case SiegeClockEffect sc when Systems.SiegeScenes.Moves(ctx.World, sc.Years) is not 0 and var sy && Systems.SiegeScenes.Pressed(ctx.World) is { } siege: other.Add(SiegeItem(ctx.World, siege, siege.Turns, siege.Turns + sy)); break;
@@ -520,6 +522,7 @@ public static class ChoiceStakes
             case WarLeadCondition wl when want && wl.Value > 0: return $"only the side ahead in the war may ask it, and you are not ahead ({Systems.WarLedger.ScoreRule})";
             case WarLeadCondition wl when want: return "only the side behind in the war is asked it";
             case CharFlagCondition { Flag: "office:consul_senior" } when want: return "yours is the junior chair: the consul with the more votes has the senior one";
+            case WorldFlagCondition { Flag: "nobody_pins", Value: true } when want: return "you did not take the pins off the plan when you had the chance";
             case WorldFlagCondition { Flag: "no_seat", Value: false } when want: return "your house has no seat in the Senate to move it from";
             case WorldFlagCondition { Flag: "in_faction", Value: true } when want: return "you sit on no bench: join a faction first";
             case WorldFlagCondition { Flag: "is_client", Value: true } when want: return "your house is under nobody's protection";

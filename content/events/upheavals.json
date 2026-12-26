@@ -1,0 +1,5734 @@
+{
+ "events": [
+  {
+   "id": "signed_nobody",
+   "scene": "quiet-yard",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "breaker",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "breaker",
+       "flag": "upheaval_breaker",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:nobody",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "ask_the_wall",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "nobody_heard",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": -1
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 4
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "breaker",
+       "to": "self",
+       "delta": -4
+      },
+      {
+       "type": "log",
+       "text": "Notices signed Nobody went up in the yards of {self.house}. {self.name} wrote an answer under one of them, and was answered."
+      }
+     ]
+    },
+    {
+     "id": "wash_the_walls",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "nobody_stripped",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -2
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": -6
+      },
+      {
+       "type": "upheaval",
+       "act": "calm",
+       "n": 8
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "breaker",
+       "to": "self",
+       "delta": 6
+      },
+      {
+       "type": "log",
+       "text": "{self.house} washed the notices signed Nobody off its walls, and doubled the watch. They were back within the day."
+      }
+     ]
+    },
+    {
+     "id": "stop_the_air_money",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "nobody_freed",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -9
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 10
+      },
+      {
+       "type": "upheaval",
+       "act": "calm",
+       "n": -12
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "breaker",
+       "to": "self",
+       "delta": -10
+      },
+      {
+       "type": "log",
+       "text": "{self.house} stopped the charge for air on its own worlds. The other houses were asked, by their own people, why they had not."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nine_hours",
+   "scene": "intrigue",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "breaker",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "breaker",
+       "flag": "upheaval_breaker",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:nobody",
+     "value": true
+    },
+    {
+     "type": "eventFired",
+     "event": "signed_nobody",
+     "value": true,
+     "years": 1
+    }
+   ],
+   "choices": [
+    {
+     "id": "pocket_the_pins",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "nobody_pins",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "breaker",
+       "to": "self",
+       "delta": -25
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 4
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": -1
+      },
+      {
+       "type": "log",
+       "text": "{breaker.name} proposed to shut off the air of a dock ring for an hour. {self.name} took the pins out of the plan, and went home with them."
+      }
+     ]
+    },
+    {
+     "id": "warn_the_rings",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "nobody_warned",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": -2
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "log",
+       "text": "Five heads of houses met about the stoppages. Somebody in the room warned the dock rings that same night."
+      }
+     ]
+    },
+    {
+     "id": "one_ring_one_hour",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "nobody_shut",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "breaker",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 8
+      },
+      {
+       "type": "log",
+       "text": "Five heads of houses agreed on one ring, for one hour. {self.name} was one of the five."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_doors_on_ring_four",
+   "scene": "unrest",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "breaker",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "breaker",
+       "flag": "upheaval_breaker",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:nobody",
+     "value": true
+    },
+    {
+     "type": "eventFired",
+     "event": "nine_hours",
+     "value": true,
+     "years": 1
+    }
+   ],
+   "choices": [
+    {
+     "id": "open_the_docks",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "nobody_sheltered",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -10
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 12
+      },
+      {
+       "type": "upheaval",
+       "act": "calm",
+       "n": -10
+      },
+      {
+       "type": "upheaval",
+       "act": "reach",
+       "n": 8
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "breaker",
+       "to": "self",
+       "delta": -10
+      },
+      {
+       "type": "log",
+       "text": "Four hundred and eleven people died behind a shut door on Ring Four. {self.house} opened its docks to everyone off the rings."
+      }
+     ]
+    },
+    {
+     "id": "hold_the_docks",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "nobody_held",
+       "value": true
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": -12
+      },
+      {
+       "type": "adjustResource",
+       "resource": "manpower",
+       "delta": -2
+      },
+      {
+       "type": "upheaval",
+       "act": "calm",
+       "n": -14
+      },
+      {
+       "type": "upheaval",
+       "act": "reach",
+       "n": 12
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "breaker",
+       "to": "self",
+       "delta": 8
+      },
+      {
+       "type": "log",
+       "text": "Four hundred and eleven people died behind a shut door on Ring Four. {self.house} put soldiers on its docks, and its docks stayed quiet."
+      }
+     ]
+    },
+    {
+     "id": "empty_your_pocket",
+     "requires": [
+      {
+       "type": "worldFlag",
+       "flag": "nobody_pins",
+       "value": true
+      }
+     ],
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "nobody_named",
+       "value": true
+      },
+      {
+       "type": "upheaval",
+       "act": "shame",
+       "n": 12,
+       "role": "breaker"
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "breaker",
+       "to": "self",
+       "delta": -45
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "upheaval",
+       "act": "reach",
+       "n": 8
+      },
+      {
+       "type": "log",
+       "text": "{self.name} told the Senate who had shut the doors on Ring Four, and put {breaker.name}'s own pins on the table."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nobody_comes_home",
+   "scene": "night-door",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "nobody",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "nobody",
+       "flag": "upheaval_nobody",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:nobody",
+     "value": true
+    },
+    {
+     "type": "eventFired",
+     "event": "the_doors_on_ring_four",
+     "value": true,
+     "years": 1
+    },
+    {
+     "type": "worldFlag",
+     "flag": "nobody_is_kin",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "say_it_and_walk",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "nobody_led",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "nobody",
+       "to": "self",
+       "delta": 35
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "log",
+       "text": "Nobody was {nobody.name}, of {self.house}. {self.name} did not hide {nobody.him}, and said that they would march together."
+      }
+     ]
+    },
+    {
+     "id": "ask_for_the_air",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "nobody_law",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "nobody",
+       "to": "self",
+       "delta": 25
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": -2
+      },
+      {
+       "type": "log",
+       "text": "Nobody was {nobody.name}, of {self.house}. {self.name} sat up with {nobody.him}, and between them they wrote down what Nobody wanted."
+      }
+     ]
+    },
+    {
+     "id": "take_the_key",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "nobody_broken",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "nobody",
+       "to": "self",
+       "delta": -60
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 10
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -2
+      },
+      {
+       "type": "log",
+       "text": "Nobody was {nobody.name}, of {self.house}. {self.name} took the key away, and had {nobody.him} locked in."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nobody_has_a_banker",
+   "scene": "coin-piles",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "breaker",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "breaker",
+       "flag": "upheaval_breaker",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:nobody",
+     "value": true
+    },
+    {
+     "type": "eventFired",
+     "event": "the_doors_on_ring_four",
+     "value": true,
+     "years": 1
+    },
+    {
+     "type": "worldFlag",
+     "flag": "nobody_is_paid",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "bills_on_the_walls",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "nobody_law",
+       "value": true
+      },
+      {
+       "type": "upheaval",
+       "act": "shame",
+       "n": 20,
+       "role": "breaker"
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "breaker",
+       "to": "self",
+       "delta": -70
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 8
+      },
+      {
+       "type": "log",
+       "text": "The notices signed Nobody had been paid for by {breaker.name}, and so had the lock on Ring Four. {self.name} had the bills pasted up on the walls."
+      }
+     ]
+    },
+    {
+     "id": "take_the_name",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "nobody_led",
+       "value": true
+      },
+      {
+       "type": "upheaval",
+       "act": "shame",
+       "n": 8,
+       "role": "breaker"
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 6
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -3
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "breaker",
+       "to": "self",
+       "delta": -35
+      },
+      {
+       "type": "log",
+       "text": "Nobody had been a trick of {breaker.name}'s. {self.name} took up the name, and meant it."
+      }
+     ]
+    },
+    {
+     "id": "price_of_a_cash_box",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "nobody_broken",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": 16
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -6
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 9
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "breaker",
+       "to": "self",
+       "delta": -12
+      },
+      {
+       "type": "log",
+       "text": "A cash box from the dock rings came into the hands of {self.house}, and was not spoken of again."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nobody_at_all",
+   "scene": "folding-chairs",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "nobody",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "nobody",
+       "flag": "upheaval_nobody",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:nobody",
+     "value": true
+    },
+    {
+     "type": "eventFired",
+     "event": "the_doors_on_ring_four",
+     "value": true,
+     "years": 1
+    },
+    {
+     "type": "worldFlag",
+     "flag": "nobody_is_real",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "read_it_in_my_name",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "nobody_law",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": -2
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 8
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "log",
+       "text": "{self.name} went alone to meet Nobody, and found four people on folding chairs. {self.name} came back with a paper to read to the Senate."
+      }
+     ]
+    },
+    {
+     "id": "my_week",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "nobody_led",
+       "value": true
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 12
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -4
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "log",
+       "text": "{self.name} went alone to meet Nobody, and asked for a turn. They let {self.him} have a week."
+      }
+     ]
+    },
+    {
+     "id": "take_all_four",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "nobody_broken",
+       "value": true
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": -14
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 8
+      },
+      {
+       "type": "upheaval",
+       "act": "calm",
+       "n": 6
+      },
+      {
+       "type": "log",
+       "text": "Four people were taken behind Ring Six for being Nobody. The notices went on, in a new hand."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "what_the_air_costs",
+   "scene": "senate",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:nobody",
+     "value": true
+    },
+    {
+     "type": "any",
+     "of": [
+      {
+       "type": "eventFired",
+       "event": "nobody_comes_home",
+       "value": true,
+       "years": 1
+      },
+      {
+       "type": "eventFired",
+       "event": "nobody_has_a_banker",
+       "value": true,
+       "years": 1
+      },
+      {
+       "type": "eventFired",
+       "event": "nobody_at_all",
+       "value": true,
+       "years": 1
+      }
+     ]
+    },
+    {
+     "type": "worldFlag",
+     "flag": "nobody_law",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "give_them_the_day",
+     "effects": [
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 12
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -10
+      },
+      {
+       "type": "upheaval",
+       "act": "calm",
+       "n": -20
+      },
+      {
+       "type": "upheaval",
+       "act": "reach",
+       "n": -15
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -4
+      },
+      {
+       "type": "log",
+       "text": "The Senate of the Reach made the air free, by three votes. {self.name} had read them the words."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "nobody"
+      }
+     ]
+    },
+    {
+     "id": "name_it_for_them",
+     "effects": [
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 8
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 9
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 2
+      },
+      {
+       "type": "upheaval",
+       "act": "calm",
+       "n": -16
+      },
+      {
+       "type": "upheaval",
+       "act": "reach",
+       "n": -15
+      },
+      {
+       "type": "log",
+       "text": "The air of the Reach was made free by Nobody's Act, which is the name it has in the book. {self.name} had asked for it."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "nobody"
+      }
+     ]
+    },
+    {
+     "id": "send_the_bill",
+     "effects": [
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 5
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 4
+      },
+      {
+       "type": "upheaval",
+       "act": "heads",
+       "n": -4
+      },
+      {
+       "type": "upheaval",
+       "act": "calm",
+       "n": -16
+      },
+      {
+       "type": "upheaval",
+       "act": "reach",
+       "n": -12
+      },
+      {
+       "type": "log",
+       "text": "The Senate made the air free, by three votes, on the reading of {self.name}. The great houses paid for it, and remembered who had read."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "nobody"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nobody_on_the_steps",
+   "scene": "triumph",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:nobody",
+     "value": true
+    },
+    {
+     "type": "any",
+     "of": [
+      {
+       "type": "eventFired",
+       "event": "nobody_comes_home",
+       "value": true,
+       "years": 1
+      },
+      {
+       "type": "eventFired",
+       "event": "nobody_has_a_banker",
+       "value": true,
+       "years": 1
+      },
+      {
+       "type": "eventFired",
+       "event": "nobody_at_all",
+       "value": true,
+       "years": 1
+      }
+     ]
+    },
+    {
+     "type": "worldFlag",
+     "flag": "nobody_led",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "nobody_does",
+     "effects": [
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 18
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -6
+      },
+      {
+       "type": "upheaval",
+       "act": "calm",
+       "n": -22
+      },
+      {
+       "type": "upheaval",
+       "act": "reach",
+       "n": -18
+      },
+      {
+       "type": "upheaval",
+       "act": "heads",
+       "n": -6
+      },
+      {
+       "type": "log",
+       "text": "Two hundred thousand people came to the steps of the Senate behind {self.name}, and sat down. The air was free by the morning."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "nobody"
+      }
+     ]
+    },
+    {
+     "id": "i_do",
+     "effects": [
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 12
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 8
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 4
+      },
+      {
+       "type": "upheaval",
+       "act": "heads",
+       "n": -16
+      },
+      {
+       "type": "upheaval",
+       "act": "calm",
+       "n": -14
+      },
+      {
+       "type": "upheaval",
+       "act": "reach",
+       "n": 10
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 10
+      },
+      {
+       "type": "log",
+       "text": "{self.name} came to the steps of the Senate with two hundred thousand behind {self.him}, and went in alone, and did not come out empty handed."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "nobody"
+      }
+     ]
+    },
+    {
+     "id": "send_them_home",
+     "effects": [
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": -14
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 3
+      },
+      {
+       "type": "upheaval",
+       "act": "heads",
+       "n": 10
+      },
+      {
+       "type": "upheaval",
+       "act": "calm",
+       "n": -6
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 8
+      },
+      {
+       "type": "log",
+       "text": "{self.name} led two hundred thousand people to the steps of the Senate, and then sent them home. The price of air was lowered, by a little."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "nobody"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_wall_with_nothing_on_it",
+   "scene": "dock-office",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:nobody",
+     "value": true
+    },
+    {
+     "type": "any",
+     "of": [
+      {
+       "type": "eventFired",
+       "event": "nobody_comes_home",
+       "value": true,
+       "years": 1
+      },
+      {
+       "type": "eventFired",
+       "event": "nobody_has_a_banker",
+       "value": true,
+       "years": 1
+      },
+      {
+       "type": "eventFired",
+       "event": "nobody_at_all",
+       "value": true,
+       "years": 1
+      }
+     ]
+    },
+    {
+     "type": "worldFlag",
+     "flag": "nobody_broken",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "write_in_the_frame",
+     "effects": [
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -8
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 14
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -2
+      },
+      {
+       "type": "upheaval",
+       "act": "calm",
+       "n": -16
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -4
+      },
+      {
+       "type": "log",
+       "text": "{self.name} wrote an apology on the wall where the notices of Nobody had been. It was a year late, and it was read by everyone in the yards."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "nobody"
+      }
+     ]
+    },
+    {
+     "id": "leave_the_frame",
+     "effects": [
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 5
+      },
+      {
+       "type": "upheaval",
+       "act": "calm",
+       "n": -6
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "log",
+       "text": "There was an empty frame on a wall in the yards of {self.house}, and everybody touched a cap to it, and so did {self.name}."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "nobody"
+      }
+     ]
+    },
+    {
+     "id": "pull_down_the_wall",
+     "effects": [
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -3
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": -12
+      },
+      {
+       "type": "upheaval",
+       "act": "calm",
+       "n": 10
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -3
+      },
+      {
+       "type": "log",
+       "text": "{self.house} pulled down the wall where the notices of Nobody had been. Pieces of it were kept in a great many houses."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "nobody"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "word_for_word",
+   "scene": "audience",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "first",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "first",
+       "flag": "upheaval_first",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "second",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "second",
+       "flag": "upheaval_second",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "reader",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "reader",
+       "flag": "upheaval_reader",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:letters",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "two_stories",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "letters_test",
+       "value": true
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "log",
+       "text": "Something said at the table of {self.house} was repeated by {reader.name}, word for word. {self.name} told nobody at the table that {self.he} knew."
+      }
+     ]
+    },
+    {
+     "id": "ask_them_both",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "letters_asked",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "first",
+       "to": "self",
+       "delta": -6
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "second",
+       "to": "self",
+       "delta": -6
+      },
+      {
+       "type": "log",
+       "text": "Something said at the table of {self.house} was repeated by {reader.name}, word for word. {self.name} asked the two who had heard it."
+      }
+     ]
+    },
+    {
+     "id": "change_the_locks",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "letters_quiet",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -1
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "log",
+       "text": "Something said at the table of {self.house} was repeated by {reader.name}, word for word. {self.name} had the locks changed, and gave no reason."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_joke_comes_back",
+   "scene": "moth-room",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "first",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "first",
+       "flag": "upheaval_first",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "second",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "second",
+       "flag": "upheaval_second",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "reader",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "reader",
+       "flag": "upheaval_reader",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:letters",
+     "value": true
+    },
+    {
+     "type": "eventFired",
+     "event": "word_for_word",
+     "value": true,
+     "years": 1
+    }
+   ],
+   "choices": [
+    {
+     "id": "it_is_the_first",
+     "effects": [
+      {
+       "type": "setCharFlag",
+       "role": "first",
+       "flag": "upheaval_accused",
+       "value": true
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "letters_accused",
+       "value": true
+      },
+      {
+       "type": "upheaval",
+       "act": "then",
+       "flag": "letters_accused"
+      },
+      {
+       "type": "log",
+       "text": "A second secret of {self.house} came home in a box of fruit. {self.name} sent for {first.name}."
+      }
+     ]
+    },
+    {
+     "id": "it_is_the_second",
+     "effects": [
+      {
+       "type": "setCharFlag",
+       "role": "second",
+       "flag": "upheaval_accused",
+       "value": true
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "letters_accused",
+       "value": true
+      },
+      {
+       "type": "upheaval",
+       "act": "then",
+       "flag": "letters_accused"
+      },
+      {
+       "type": "log",
+       "text": "A second secret of {self.house} came home in a box of fruit. {self.name} sent for {second.name}."
+      }
+     ]
+    },
+    {
+     "id": "it_is_neither",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "letters_neither",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "first",
+       "to": "self",
+       "delta": 8
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "second",
+       "to": "self",
+       "delta": 8
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -2
+      },
+      {
+       "type": "log",
+       "text": "A second secret of {self.house} came home in a box of fruit. {self.name} would not believe it of either of the two who knew."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "it_was_you",
+   "scene": "two-chairs",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "t",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "t",
+       "flag": "upheaval_traitor",
+       "value": true
+      },
+      {
+       "type": "charFlag",
+       "role": "t",
+       "flag": "upheaval_accused",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "reader",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "reader",
+       "flag": "upheaval_reader",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:letters",
+     "value": true
+    },
+    {
+     "type": "worldFlag",
+     "flag": "letters_accused",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "go_on_writing",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "letters_turned",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "t",
+       "to": "self",
+       "delta": 12
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 2
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "log",
+       "text": "It was {t.name} who had written to {reader.name}. {self.name} had {t.him} go on writing, and chose the words."
+      }
+     ]
+    },
+    {
+     "id": "tonight_and_for_good",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "letters_out",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "t",
+       "to": "self",
+       "delta": -50
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "leaveHouse",
+       "role": "t"
+      },
+      {
+       "type": "log",
+       "text": "It was {t.name} who had written to {reader.name}. {t.He} was gone from {self.house} by the morning."
+      }
+     ]
+    },
+    {
+     "id": "burn_the_bundle",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "letters_kept",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "t",
+       "to": "self",
+       "delta": 35
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -1
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -3
+      },
+      {
+       "type": "log",
+       "text": "It was {t.name} who had written to {reader.name}. {self.name} burned the letters and never spoke of it, and nor did anybody else."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_wrong_chair",
+   "scene": "two-chairs",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "w",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "w",
+       "flag": "upheaval_accused",
+       "value": true
+      },
+      {
+       "type": "charFlag",
+       "role": "w",
+       "flag": "upheaval_traitor",
+       "value": false
+      }
+     ]
+    },
+    {
+     "name": "reader",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "reader",
+       "flag": "upheaval_reader",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:letters",
+     "value": true
+    },
+    {
+     "type": "worldFlag",
+     "flag": "letters_accused",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "sit_down_please",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "letters_sorry",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "w",
+       "to": "self",
+       "delta": -8
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "log",
+       "text": "{self.name} accused {w.name} of writing to {reader.name}, and saw {w.his} face, and took it back."
+      }
+     ]
+    },
+    {
+     "id": "a_house_by_the_water",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "letters_wronged",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "w",
+       "to": "self",
+       "delta": -35
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "log",
+       "text": "{self.name} accused {w.name} of writing to {reader.name}, and sent {w.him} away. {w.He} did not argue."
+      }
+     ]
+    },
+    {
+     "id": "turn_out_the_room",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "letters_wronged",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "w",
+       "to": "self",
+       "delta": -55
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 10
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -1
+      },
+      {
+       "type": "log",
+       "text": "{self.name} accused {w.name} of writing to {reader.name}, and had {w.his} room searched. Nothing was found that anybody cared to speak of."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_door_from_inside",
+   "scene": "dark-table",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "t",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "t",
+       "flag": "upheaval_traitor",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "reader",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "reader",
+       "flag": "upheaval_reader",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:letters",
+     "value": true
+    },
+    {
+     "type": "eventFired",
+     "event": "a_joke_comes_back",
+     "value": true,
+     "years": 1
+    },
+    {
+     "type": "worldFlag",
+     "flag": "letters_one",
+     "value": true
+    },
+    {
+     "type": "not",
+     "of": {
+      "type": "any",
+      "of": [
+       {
+        "type": "worldFlag",
+        "flag": "letters_turned",
+        "value": true
+       },
+       {
+        "type": "worldFlag",
+        "flag": "letters_out",
+        "value": true
+       },
+       {
+        "type": "worldFlag",
+        "flag": "letters_kept",
+        "value": true
+       }
+      ]
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "get_behind_me",
+     "effects": [
+      {
+       "type": "adjustRelationship",
+       "from": "t",
+       "to": "self",
+       "delta": 40
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 8
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -3
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "letters_forgiven",
+       "value": true
+      },
+      {
+       "type": "log",
+       "text": "Armed people came into the hall of {self.house} on a feast day, by a door that {t.name} had unbolted. It was {t.he} who drove them back out of it."
+      }
+     ]
+    },
+    {
+     "id": "everyone_down",
+     "effects": [
+      {
+       "type": "adjustRelationship",
+       "from": "t",
+       "to": "self",
+       "delta": -30
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 5
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -6
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "letters_robbed",
+       "value": true
+      },
+      {
+       "type": "leaveHouse",
+       "role": "t"
+      },
+      {
+       "type": "log",
+       "text": "Armed people came into the hall of {self.house} on a feast day, by a door that {t.name} had unbolted. They left with the papers of the house, and with {t.him}."
+      }
+     ]
+    },
+    {
+     "id": "bolt_it_again",
+     "effects": [
+      {
+       "type": "adjustRelationship",
+       "from": "t",
+       "to": "self",
+       "delta": -15
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 10
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "letters_bolted",
+       "value": true
+      },
+      {
+       "type": "log",
+       "text": "Armed people came into the hall of {self.house} on a feast day, by a door that {t.name} had unbolted. {self.name} went and bolted it behind them."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_lamp_at_the_gate",
+   "scene": "rain-window",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "w",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "w",
+       "flag": "upheaval_accused",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "reader",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "reader",
+       "flag": "upheaval_reader",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:letters",
+     "value": true
+    },
+    {
+     "type": "eventFired",
+     "event": "a_joke_comes_back",
+     "value": true,
+     "years": 1
+    },
+    {
+     "type": "worldFlag",
+     "flag": "letters_forged",
+     "value": true
+    },
+    {
+     "type": "worldFlag",
+     "flag": "letters_accused",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "in_by_the_fire",
+     "effects": [
+      {
+       "type": "adjustRelationship",
+       "from": "w",
+       "to": "self",
+       "delta": 45
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -8
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "letters_forgiven",
+       "value": true
+      },
+      {
+       "type": "log",
+       "text": "{w.name} came back through the rain to {self.house}, which had wronged {w.him}, with the name of the one who had really done it."
+      }
+     ]
+    },
+    {
+     "id": "send_for_the_tuner",
+     "effects": [
+      {
+       "type": "adjustRelationship",
+       "from": "w",
+       "to": "self",
+       "delta": 22
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 3
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "letters_fooled",
+       "value": true
+      },
+      {
+       "type": "log",
+       "text": "{w.name} brought {self.house} the name of the one who had listened under its table. {self.name} let the listener go on, and chose what he heard."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_word_you_never_use",
+   "scene": "family",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "first",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "first",
+       "flag": "upheaval_first",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "second",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "second",
+       "flag": "upheaval_second",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "reader",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "reader",
+       "flag": "upheaval_reader",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:letters",
+     "value": true
+    },
+    {
+     "type": "eventFired",
+     "event": "a_joke_comes_back",
+     "value": true,
+     "years": 1
+    },
+    {
+     "type": "worldFlag",
+     "flag": "letters_forged",
+     "value": true
+    },
+    {
+     "type": "worldFlag",
+     "flag": "letters_neither",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "fetching",
+     "effects": [
+      {
+       "type": "adjustRelationship",
+       "from": "first",
+       "to": "self",
+       "delta": 25
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "second",
+       "to": "self",
+       "delta": 25
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -10
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "letters_forgiven",
+       "value": true
+      },
+      {
+       "type": "log",
+       "text": "It was a tuner of instruments who had listened under the table of {self.house}. {first.name} and {second.name} found him out, by one word."
+      }
+     ]
+    },
+    {
+     "id": "let_him_tune",
+     "effects": [
+      {
+       "type": "adjustRelationship",
+       "from": "first",
+       "to": "self",
+       "delta": 18
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "second",
+       "to": "self",
+       "delta": 18
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": 5
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 2
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "letters_fooled",
+       "value": true
+      },
+      {
+       "type": "log",
+       "text": "It was a tuner of instruments who had listened under the table of {self.house}. He was let go on listening, and was told about a mine."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "they_came_anyway",
+   "scene": "dark-table",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "reader",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "reader",
+       "flag": "upheaval_reader",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:letters",
+     "value": true
+    },
+    {
+     "type": "eventFired",
+     "event": "it_was_you",
+     "value": true,
+     "years": 1
+    },
+    {
+     "type": "any",
+     "of": [
+      {
+       "type": "worldFlag",
+       "flag": "letters_turned",
+       "value": true
+      },
+      {
+       "type": "worldFlag",
+       "flag": "letters_out",
+       "value": true
+      },
+      {
+       "type": "worldFlag",
+       "flag": "letters_kept",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "choices": [
+    {
+     "id": "sit_them_down",
+     "effects": [
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 5
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -2
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "letters_forgiven",
+       "value": true
+      },
+      {
+       "type": "log",
+       "text": "Armed people broke into the hall of {self.house} on a feast day. {self.name} asked them to sit down, and some of them did."
+      }
+     ]
+    },
+    {
+     "id": "put_out_the_light",
+     "effects": [
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 8
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "letters_bolted",
+       "value": true
+      },
+      {
+       "type": "log",
+       "text": "Armed people broke into the hall of {self.house} on a feast day, and were beaten in the dark, by people who knew where the step was."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_readers_bill",
+   "scene": "treaty-room",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "reader",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "reader",
+       "flag": "upheaval_reader",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:letters",
+     "value": true
+    },
+    {
+     "type": "any",
+     "of": [
+      {
+       "type": "eventFired",
+       "event": "the_door_from_inside",
+       "value": true,
+       "years": 1
+      },
+      {
+       "type": "eventFired",
+       "event": "a_lamp_at_the_gate",
+       "value": true,
+       "years": 1
+      },
+      {
+       "type": "eventFired",
+       "event": "a_word_you_never_use",
+       "value": true,
+       "years": 1
+      },
+      {
+       "type": "eventFired",
+       "event": "they_came_anyway",
+       "value": true,
+       "years": 1
+      }
+     ]
+    }
+   ],
+   "choices": [
+    {
+     "id": "on_the_senate_table",
+     "effects": [
+      {
+       "type": "upheaval",
+       "act": "shame",
+       "n": 22,
+       "role": "reader"
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "reader",
+       "to": "self",
+       "delta": -60
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "log",
+       "text": "{self.name} had the letters of {reader.name} read aloud in the Senate. It took two days."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "letters"
+      }
+     ]
+    },
+    {
+     "id": "a_price_every_year",
+     "effects": [
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": 18
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 3
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "reader",
+       "to": "self",
+       "delta": -20
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -2
+      },
+      {
+       "type": "log",
+       "text": "{reader.name} came to {self.house} by the garden, and went away again. Money came from {reader.house} each year after that, and nobody said what for."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "letters"
+      }
+     ]
+    },
+    {
+     "id": "across_the_table",
+     "effects": [
+      {
+       "type": "adjustRelationship",
+       "from": "reader",
+       "to": "self",
+       "delta": 70
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 1
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -6
+      },
+      {
+       "type": "log",
+       "text": "{self.name} had {reader.name} ruined, in a pile as high as a cup, and gave it back across the table."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "letters"
+      }
+     ]
+    },
+    {
+     "id": "answer_with_ships",
+     "effects": [
+      {
+       "type": "declareWar",
+       "role": "reader"
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "log",
+       "text": "{reader.name} had set a listener on {self.house}, and people with knives. {self.name} answered with ships."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "letters"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "running_lights",
+   "scene": "lost-fleet",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "admiral",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "admiral",
+       "flag": "upheaval_admiral",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:seventh",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "you_did_come_in",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "seventh_home",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -6
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "admiral",
+       "to": "self",
+       "delta": 30
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 4
+      },
+      {
+       "type": "log",
+       "text": "The Seventh Fleet came home, eighty years after it was lost. {self.name} told them that they had won."
+      }
+     ]
+    },
+    {
+     "id": "hold_them_at_the_beacon",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "seventh_held",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -2
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "admiral",
+       "to": "self",
+       "delta": 8
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 1
+      },
+      {
+       "type": "log",
+       "text": "The Seventh Fleet came home, eighty years after it was lost. {self.house} held it at the beacon, and sent out water, and an old man to look at the faces."
+      }
+     ]
+    },
+    {
+     "id": "let_the_capital_say",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "seventh_passed",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 2
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "admiral",
+       "to": "self",
+       "delta": -6
+      },
+      {
+       "type": "log",
+       "text": "The Seventh Fleet came home, eighty years after it was lost. {self.house} sent it on to the capital, under escort."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_names_on_the_wall",
+   "scene": "funeral-2",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "admiral",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "admiral",
+       "flag": "upheaval_admiral",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:seventh",
+     "value": true
+    },
+    {
+     "type": "eventFired",
+     "event": "running_lights",
+     "value": true,
+     "years": 1
+    }
+   ],
+   "choices": [
+    {
+     "id": "eighty_years_pay",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "seventh_paid",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -14
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "admiral",
+       "to": "self",
+       "delta": 30
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 8
+      },
+      {
+       "type": "log",
+       "text": "The Reach owed the Seventh Fleet eighty years' pay. {self.name} put down the first of it."
+      }
+     ]
+    },
+    {
+     "id": "land_for_the_seventh",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "seventh_land",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -5
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": -2
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "admiral",
+       "to": "self",
+       "delta": 22
+      },
+      {
+       "type": "upheaval",
+       "act": "calm",
+       "n": 4
+      },
+      {
+       "type": "log",
+       "text": "The Seventh Fleet was given land to live on, all in one place, on the motion of {self.name}."
+      }
+     ]
+    },
+    {
+     "id": "by_their_own_clocks",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "seventh_short",
+       "value": true
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "seventh_angry",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 2
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -4
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "admiral",
+       "to": "self",
+       "delta": -35
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": -8
+      },
+      {
+       "type": "log",
+       "text": "The Seventh Fleet was paid for twenty-six months, by its own clocks. {self.name} had said that it was the law."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_wrong_song",
+   "scene": "moth-room",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "admiral",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "admiral",
+       "flag": "upheaval_admiral",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:seventh",
+     "value": true
+    },
+    {
+     "type": "eventFired",
+     "event": "the_names_on_the_wall",
+     "value": true,
+     "years": 1
+    },
+    {
+     "type": "worldFlag",
+     "flag": "seventh_false",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "take_off_that_coat",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "seventh_angry",
+       "value": true
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "seventh_exposed",
+       "value": true
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "admiral",
+       "to": "self",
+       "delta": -50
+      },
+      {
+       "type": "log",
+       "text": "They were never the Seventh Fleet. They were raiders who had found the ships, and the dead, and learned their names. {self.name} said so, in front of the wall."
+      }
+     ]
+    },
+    {
+     "id": "then_be_the_seventh",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "seventh_yours",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "admiral",
+       "to": "self",
+       "delta": 60
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 5
+      },
+      {
+       "type": "log",
+       "text": "Something was found out about the Seventh Fleet, by {self.name}, in a widow's kitchen and a ship's log. It was not told to anybody."
+      }
+     ]
+    },
+    {
+     "id": "where_are_they_now",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "seventh_settled",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "admiral",
+       "to": "self",
+       "delta": 35
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 5
+      },
+      {
+       "type": "log",
+       "text": "{self.name} was given the chart to a moon with nine thousand stones on it. The Seventh Fleet had been found after all, and buried by the strangers who came home in its place."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "an_order_in_your_hand",
+   "scene": "intrigue",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "admiral",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "admiral",
+       "flag": "upheaval_admiral",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:seventh",
+     "value": true
+    },
+    {
+     "type": "eventFired",
+     "event": "the_names_on_the_wall",
+     "value": true,
+     "years": 1
+    },
+    {
+     "type": "worldFlag",
+     "flag": "seventh_ours",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "read_out_the_back",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "seventh_yours",
+       "value": true
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -9
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "admiral",
+       "to": "self",
+       "delta": 60
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 8
+      },
+      {
+       "type": "upheaval",
+       "act": "heads",
+       "n": 4
+      },
+      {
+       "type": "log",
+       "text": "The Seventh Fleet had been sent out to die by the head of {self.house}, eighty years ago. {self.name} read out the order in the Senate, front and back."
+      }
+     ]
+    },
+    {
+     "id": "what_would_you_have",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "seventh_settled",
+       "value": true
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -3
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -3
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -2
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "admiral",
+       "to": "self",
+       "delta": 40
+      },
+      {
+       "type": "log",
+       "text": "A statue was taken down one night in the garden of {self.house}. {self.name} and the admiral of the Seventh had hold of the ropes."
+      }
+     ]
+    },
+    {
+     "id": "it_burns_very_well",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "seventh_angry",
+       "value": true
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 8
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "admiral",
+       "to": "self",
+       "delta": -60
+      },
+      {
+       "type": "log",
+       "text": "The admiral of the Seventh Fleet came out of {self.house} without a paper that {admiral.he} had gone in with."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "an_order_in_their_hand",
+   "scene": "intrigue",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "admiral",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "admiral",
+       "flag": "upheaval_admiral",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "signer",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "signer",
+       "flag": "upheaval_signer",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:seventh",
+     "value": true
+    },
+    {
+     "type": "eventFired",
+     "event": "the_names_on_the_wall",
+     "value": true,
+     "years": 1
+    },
+    {
+     "type": "worldFlag",
+     "flag": "seventh_theirs",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "tell_them_what_sort",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "seventh_angry",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "admiral",
+       "to": "self",
+       "delta": 25
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "signer",
+       "to": "self",
+       "delta": -50
+      },
+      {
+       "type": "upheaval",
+       "act": "shame",
+       "n": 10,
+       "role": "signer"
+      },
+      {
+       "type": "log",
+       "text": "The Seventh Fleet had been sent out to die by {signer.house}, eighty years ago. {self.name} told its admiral what sort of house that was."
+      }
+     ]
+    },
+    {
+     "id": "bring_them_together",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "seventh_settled",
+       "value": true
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "signer",
+       "to": "self",
+       "delta": 15
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "admiral",
+       "to": "self",
+       "delta": 30
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "signer",
+       "to": "admiral",
+       "delta": 25
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -3
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 2
+      },
+      {
+       "type": "log",
+       "text": "The Seventh Fleet had been sent out to die by {signer.house}, eighty years ago. {signer.name} went to see the families, every one, with the list in {signer.his} own hand."
+      }
+     ]
+    },
+    {
+     "id": "keep_it_in_the_desk",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "seventh_yours",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 6
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "signer",
+       "to": "self",
+       "delta": -25
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "admiral",
+       "to": "self",
+       "delta": 5
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -2
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "log",
+       "text": "There was a paper about the Seventh Fleet in a desk of {self.house}, and {signer.name} knew that it was there."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "guns_over_the_dome",
+   "scene": "lost-fleet",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "admiral",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "admiral",
+       "flag": "upheaval_admiral",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:seventh",
+     "value": true
+    },
+    {
+     "type": "any",
+     "of": [
+      {
+       "type": "eventFired",
+       "event": "the_wrong_song",
+       "value": true,
+       "years": 1
+      },
+      {
+       "type": "eventFired",
+       "event": "an_order_in_your_hand",
+       "value": true,
+       "years": 1
+      },
+      {
+       "type": "eventFired",
+       "event": "an_order_in_their_hand",
+       "value": true,
+       "years": 1
+      }
+     ]
+    },
+    {
+     "type": "worldFlag",
+     "flag": "seventh_angry",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "up_alone",
+     "effects": [
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 12
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 8
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 10
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "admiral",
+       "to": "self",
+       "delta": 60
+      },
+      {
+       "type": "upheaval",
+       "act": "heads",
+       "n": 8
+      },
+      {
+       "type": "log",
+       "text": "The Seventh Fleet stood over the capital for six days. {self.name} went up to it alone, with the list, and read out nine thousand names."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "seventh"
+      }
+     ]
+    },
+    {
+     "id": "between_them",
+     "effects": [
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 8
+      },
+      {
+       "type": "readiness",
+       "role": "self",
+       "delta": -15
+      },
+      {
+       "type": "upheaval",
+       "act": "heads",
+       "n": 10
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "admiral",
+       "to": "self",
+       "delta": -20
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "log",
+       "text": "The Seventh Fleet stood over the capital for six days. {self.house} put its own ships between, and nobody fired."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "seventh"
+      }
+     ]
+    },
+    {
+     "id": "stand_with_them",
+     "effects": [
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 16
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "admiral",
+       "to": "self",
+       "delta": 70
+      },
+      {
+       "type": "upheaval",
+       "act": "heads",
+       "n": -14
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -5
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 4
+      },
+      {
+       "type": "log",
+       "text": "The Seventh Fleet stood over the capital for six days, and on the last of them {self.house} stood beside it. The Senate gave way before midnight."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "seventh"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "forty_one_ships",
+   "scene": "bridge",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "admiral",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "admiral",
+       "flag": "upheaval_admiral",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:seventh",
+     "value": true
+    },
+    {
+     "type": "any",
+     "of": [
+      {
+       "type": "eventFired",
+       "event": "the_wrong_song",
+       "value": true,
+       "years": 1
+      },
+      {
+       "type": "eventFired",
+       "event": "an_order_in_your_hand",
+       "value": true,
+       "years": 1
+      },
+      {
+       "type": "eventFired",
+       "event": "an_order_in_their_hand",
+       "value": true,
+       "years": 1
+      }
+     ]
+    },
+    {
+     "type": "worldFlag",
+     "flag": "seventh_yours",
+     "value": true
+    },
+    {
+     "type": "worldFlag",
+     "flag": "seventh_angry",
+     "value": false
+    }
+   ],
+   "choices": [
+    {
+     "id": "under_my_colours",
+     "effects": [
+      {
+       "type": "upheaval",
+       "act": "muster",
+       "n": 5,
+       "role": "admiral"
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "admiral",
+       "to": "self",
+       "delta": 30
+      },
+      {
+       "type": "upheaval",
+       "act": "heads",
+       "n": -7
+      },
+      {
+       "type": "log",
+       "text": "What was left of the Seventh Fleet took the colours of {self.house}, with {admiral.name} still on the bridge."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "seventh"
+      }
+     ]
+    },
+    {
+     "id": "for_the_reach",
+     "effects": [
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 9
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 5
+      },
+      {
+       "type": "upheaval",
+       "act": "heads",
+       "n": 6
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 5
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "admiral",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "log",
+       "text": "The Seventh Fleet was given back to the Reach, on the word of {self.name}, and set to keep the light on the rim beacon."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "seventh"
+      }
+     ]
+    },
+    {
+     "id": "your_grandfathers_chair",
+     "effects": [
+      {
+       "type": "upheaval",
+       "act": "seat",
+       "role": "admiral"
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "admiral",
+       "to": "self",
+       "delta": 40
+      },
+      {
+       "type": "upheaval",
+       "act": "heads",
+       "n": -5
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 2
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "log",
+       "text": "{admiral.name} of the Seventh Fleet went back to the house {admiral.he} had been born to, with {self.house} behind {admiral.him}, and sat down at the head of the table."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "seventh"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_last_muster",
+   "scene": "steppe",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "admiral",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "admiral",
+       "flag": "upheaval_admiral",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:seventh",
+     "value": true
+    },
+    {
+     "type": "any",
+     "of": [
+      {
+       "type": "eventFired",
+       "event": "the_wrong_song",
+       "value": true,
+       "years": 1
+      },
+      {
+       "type": "eventFired",
+       "event": "an_order_in_your_hand",
+       "value": true,
+       "years": 1
+      },
+      {
+       "type": "eventFired",
+       "event": "an_order_in_their_hand",
+       "value": true,
+       "years": 1
+      }
+     ]
+    },
+    {
+     "type": "worldFlag",
+     "flag": "seventh_settled",
+     "value": true
+    },
+    {
+     "type": "worldFlag",
+     "flag": "seventh_angry",
+     "value": false
+    }
+   ],
+   "choices": [
+    {
+     "id": "read_the_roll",
+     "effects": [
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 5
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 10
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -10
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "admiral",
+       "to": "self",
+       "delta": 40
+      },
+      {
+       "type": "log",
+       "text": "The Seventh Fleet mustered for the last time, on a landing field, in the wind. {self.name} read the roll, and nine thousand answered."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "seventh"
+      }
+     ]
+    },
+    {
+     "id": "hold_the_other_side",
+     "effects": [
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 8
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -8
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "admiral",
+       "to": "self",
+       "delta": 60
+      },
+      {
+       "type": "takeIn",
+       "role": "admiral",
+       "as": "companion"
+      },
+      {
+       "type": "log",
+       "text": "The Seventh Fleet mustered for the last time. {admiral.name} and {self.name} read the roll between them, by turns."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "seventh"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_table_long_enough",
+   "scene": "dispatch",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "left",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "left",
+       "flag": "upheaval_left",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "right",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "right",
+       "flag": "upheaval_right",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:table",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "come_to_dinner",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "table_open",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -3
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "left",
+       "to": "self",
+       "delta": 8
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "right",
+       "to": "self",
+       "delta": 8
+      },
+      {
+       "type": "log",
+       "text": "{left.name} and {right.name} each asked {self.house} for a table to make peace at, and were both told yes."
+      }
+     ]
+    },
+    {
+     "id": "blades_in_the_bucket",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "table_bucket",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -3
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "left",
+       "to": "self",
+       "delta": 4
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "right",
+       "to": "self",
+       "delta": 4
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 1
+      },
+      {
+       "type": "log",
+       "text": "{left.name} and {right.name} each asked {self.house} for a table to make peace at. {self.name} said yes, and that they would leave their knives at the gate."
+      }
+     ]
+    },
+    {
+     "id": "find_another_roof",
+     "effects": [
+      {
+       "type": "adjustRelationship",
+       "from": "left",
+       "to": "self",
+       "delta": -12
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "right",
+       "to": "self",
+       "delta": -12
+      },
+      {
+       "type": "upheaval",
+       "act": "feud",
+       "role": "left",
+       "with": "right"
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "table_refused",
+       "value": true
+      },
+      {
+       "type": "log",
+       "text": "{left.name} and {right.name} each asked {self.house} for a table to make peace at, and were refused. They went to war instead."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "table"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "salt_and_candles",
+   "scene": "feast",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "left",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "left",
+       "flag": "upheaval_left",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "right",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "right",
+       "flag": "upheaval_right",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:table",
+     "value": true
+    },
+    {
+     "type": "eventFired",
+     "event": "a_table_long_enough",
+     "value": true,
+     "years": 1
+    },
+    {
+     "type": "worldFlag",
+     "flag": "table_refused",
+     "value": false
+    }
+   ],
+   "choices": [
+    {
+     "id": "give_me_a_hand",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "table_looked",
+       "value": true
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "table_begun",
+       "value": true
+      },
+      {
+       "type": "upheaval",
+       "act": "then",
+       "flag": "table_begun"
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "log",
+       "text": "There was a dinner for peace at the house of {self.name}. Between the soup and the fish {self.he} asked somebody to help {self.him} with a dish."
+      }
+     ]
+    },
+    {
+     "id": "a_word_with_the_watch",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "table_guard",
+       "value": true
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "table_begun",
+       "value": true
+      },
+      {
+       "type": "upheaval",
+       "act": "then",
+       "flag": "table_begun"
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -1
+      },
+      {
+       "type": "log",
+       "text": "There was a dinner for peace at the house of {self.name}, who told the watch to stand nearer to the door."
+      }
+     ]
+    },
+    {
+     "id": "to_the_ferry",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "table_blind",
+       "value": true
+      },
+      {
+       "type": "setWorldFlag",
+       "flag": "table_begun",
+       "value": true
+      },
+      {
+       "type": "upheaval",
+       "act": "then",
+       "flag": "table_begun"
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "left",
+       "to": "self",
+       "delta": 5
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "right",
+       "to": "self",
+       "delta": 5
+      },
+      {
+       "type": "log",
+       "text": "There was a dinner for peace at the house of {self.name}, and the two of them laughed at the same thing."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_third_course",
+   "scene": "dark-table",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "target",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "target",
+       "flag": "upheaval_target",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "left",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "left",
+       "flag": "upheaval_left",
+       "value": true
+      }
+     ],
+     "also": true
+    },
+    {
+     "name": "right",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "right",
+       "flag": "upheaval_right",
+       "value": true
+      }
+     ],
+     "also": true
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:table",
+     "value": true
+    },
+    {
+     "type": "worldFlag",
+     "flag": "table_begun",
+     "value": true
+    },
+    {
+     "type": "worldFlag",
+     "flag": "table_looked",
+     "value": false
+    }
+   ],
+   "choices": [
+    {
+     "id": "step_into_the_ring",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "table_saved",
+       "value": true
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 12
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "target",
+       "to": "self",
+       "delta": 60
+      },
+      {
+       "type": "log",
+       "text": "The lamps went out at the dinner for peace. {self.name} stood back to back with {target.name}, with a soup ladle, until the watch came."
+      }
+     ]
+    },
+    {
+     "id": "out_by_the_kitchen",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "table_saved",
+       "value": true
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -2
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "target",
+       "to": "self",
+       "delta": 35
+      },
+      {
+       "type": "log",
+       "text": "The lamps went out at the dinner for peace. {self.name} pulled down the hangings, and got {target.name} away by the kitchen."
+      }
+     ]
+    },
+    {
+     "id": "bar_the_doors",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "table_shut",
+       "value": true
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 9
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -4
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "target",
+       "to": "self",
+       "delta": -10
+      },
+      {
+       "type": "upheaval",
+       "act": "heads",
+       "n": -3
+      },
+      {
+       "type": "log",
+       "text": "The lamps went out at the dinner for peace. {self.name} had the doors barred, and three people died, and nobody left until it was known who had done it."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "what_was_in_the_case",
+   "scene": "cold-hall",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "target",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "target",
+       "flag": "upheaval_target",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "hand",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "hand",
+       "flag": "upheaval_hand",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "left",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "left",
+       "flag": "upheaval_left",
+       "value": true
+      }
+     ],
+     "also": true
+    },
+    {
+     "name": "right",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "right",
+       "flag": "upheaval_right",
+       "value": true
+      }
+     ],
+     "also": true
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:table",
+     "value": true
+    },
+    {
+     "type": "worldFlag",
+     "flag": "table_begun",
+     "value": true
+    },
+    {
+     "type": "worldFlag",
+     "flag": "table_looked",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "on_with_the_fish",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "table_held",
+       "value": true
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 8
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 5
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "left",
+       "to": "right",
+       "delta": 30
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "right",
+       "to": "left",
+       "delta": 30
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "hand",
+       "to": "self",
+       "delta": -10
+      },
+      {
+       "type": "log",
+       "text": "Somebody was found with a blade at the dinner for peace, between the soup and the fish. {self.name} said nothing, and the peace was signed on the tablecloth."
+      }
+     ]
+    },
+    {
+     "id": "bring_them_in_on_a_plate",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "table_named",
+       "value": true
+      },
+      {
+       "type": "upheaval",
+       "act": "shame",
+       "n": 18,
+       "role": "hand"
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "hand",
+       "to": "self",
+       "delta": -60
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "target",
+       "to": "self",
+       "delta": 50
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "upheaval",
+       "act": "feud",
+       "role": "target",
+       "with": "hand"
+      },
+      {
+       "type": "log",
+       "text": "Somebody was found with a blade at the dinner for peace. {self.name} had it brought in on a dish, and said that {hand.name} had paid for it."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "whose_hall_was_it",
+   "scene": "court",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "hand",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "hand",
+       "flag": "upheaval_hand",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "target",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "target",
+       "flag": "upheaval_target",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "left",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "left",
+       "flag": "upheaval_left",
+       "value": true
+      }
+     ],
+     "also": true
+    },
+    {
+     "name": "right",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "right",
+       "flag": "upheaval_right",
+       "value": true
+      }
+     ],
+     "also": true
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:table",
+     "value": true
+    },
+    {
+     "type": "eventFired",
+     "event": "the_third_course",
+     "value": true,
+     "years": 1
+    }
+   ],
+   "choices": [
+    {
+     "id": "put_down_that_name",
+     "effects": [
+      {
+       "type": "upheaval",
+       "act": "shame",
+       "n": 18,
+       "role": "hand"
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "hand",
+       "to": "self",
+       "delta": -60
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "target",
+       "to": "self",
+       "delta": 30
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "upheaval",
+       "act": "mend",
+       "role": "left",
+       "with": "right"
+      },
+      {
+       "type": "upheaval",
+       "act": "feud",
+       "role": "target",
+       "with": "hand"
+      },
+      {
+       "type": "log",
+       "text": "{self.name} told the inquiry that it was {hand.name} who had paid for the knives at the dinner for peace. By night there was a war."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "table"
+      }
+     ]
+    },
+    {
+     "id": "put_down_mine",
+     "effects": [
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 5
+      },
+      {
+       "type": "upheaval",
+       "act": "heads",
+       "n": 8
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "hand",
+       "to": "self",
+       "delta": 25
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "target",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "log",
+       "text": "The inquiry asked {self.name} whose hall it had been, and whose name should go down. {self.He} said that they should put down {self.his}."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "table"
+      }
+     ]
+    },
+    {
+     "id": "a_word_in_the_corridor",
+     "effects": [
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": 20
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 3
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -7
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 8
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "hand",
+       "to": "self",
+       "delta": -30
+      },
+      {
+       "type": "log",
+       "text": "The inquiry into the dinner for peace could not find who had paid for the knives. It noted that it had been the hall of {self.house}."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "table"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ten_years_of_quiet",
+   "scene": "garden-fountain",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "left",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "left",
+       "flag": "upheaval_left",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "right",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "right",
+       "flag": "upheaval_right",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "hand",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "hand",
+       "flag": "upheaval_hand",
+       "value": true
+      }
+     ],
+     "also": true
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:table",
+     "value": true
+    },
+    {
+     "type": "eventFired",
+     "event": "what_was_in_the_case",
+     "value": true,
+     "years": 1
+    },
+    {
+     "type": "worldFlag",
+     "flag": "table_held",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "it_was_the_wind",
+     "effects": [
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 4
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -10
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "left",
+       "to": "self",
+       "delta": 30
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "right",
+       "to": "self",
+       "delta": 30
+      },
+      {
+       "type": "log",
+       "text": "The ferry ran again between {left.house} and {right.house}. They asked {self.name} about a lamp that had gone out, and were told that it was the wind."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "table"
+      }
+     ]
+    },
+    {
+     "id": "give_them_the_name",
+     "effects": [
+      {
+       "type": "upheaval",
+       "act": "shame",
+       "n": 14,
+       "role": "hand"
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "left",
+       "to": "self",
+       "delta": 25
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "right",
+       "to": "self",
+       "delta": 25
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "hand",
+       "to": "self",
+       "delta": -50
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "log",
+       "text": "The ferry ran again between {left.house} and {right.house}. {self.name} told them there who had paid to have the peace broken. It was {hand.name}."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "table"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_war_with_manners",
+   "scene": "broken-peace",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "target",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "target",
+       "flag": "upheaval_target",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "hand",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "hand",
+       "flag": "upheaval_hand",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:table",
+     "value": true
+    },
+    {
+     "type": "eventFired",
+     "event": "what_was_in_the_case",
+     "value": true,
+     "years": 1
+    },
+    {
+     "type": "worldFlag",
+     "flag": "table_named",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "lay_the_table_again",
+     "effects": [
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -5
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 8
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 3
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "hand",
+       "to": "self",
+       "delta": 25
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "target",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "upheaval",
+       "act": "heads",
+       "n": 5
+      },
+      {
+       "type": "log",
+       "text": "{self.name} laid the long table again, for {target.name} and {hand.name}, and kept them at it for four nights."
+      },
+      {
+       "type": "upheaval",
+       "act": "mend",
+       "role": "target",
+       "with": "hand"
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "table"
+      }
+     ]
+    },
+    {
+     "id": "send_the_dish_to_the_front",
+     "effects": [
+      {
+       "type": "adjustRelationship",
+       "from": "target",
+       "to": "self",
+       "delta": 30
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "hand",
+       "to": "self",
+       "delta": -20
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -2
+      },
+      {
+       "type": "log",
+       "text": "{self.name} sent a hot dish to {target.name} at the front, and no answer at all to {hand.name}."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "table"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "eleven_plates_of_glass",
+   "scene": "gallery-moon",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "watcher",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "watcher",
+       "flag": "upheaval_watcher",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:sun",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "pay_for_a_second_look",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "sun_believed",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -5
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "watcher",
+       "to": "self",
+       "delta": 40
+      },
+      {
+       "type": "log",
+       "text": "{watcher.name} told nine great houses that the sun over {fact:up_world|a world of the Reach} would fail in three years. The tenth, which was {self.house}, asked what was needed to be sure."
+      }
+     ]
+    },
+    {
+     "id": "how_very_interesting",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "sun_doubted",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -1
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "watcher",
+       "to": "self",
+       "delta": 4
+      },
+      {
+       "type": "log",
+       "text": "{watcher.name} told ten great houses that the sun over {fact:up_world|a world of the Reach} would fail in three years, and was given a coat."
+      }
+     ]
+    },
+    {
+     "id": "laugh_and_tell_it",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "sun_mocked",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 2
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "watcher",
+       "to": "self",
+       "delta": -25
+      },
+      {
+       "type": "log",
+       "text": "{watcher.name} told ten great houses that the sun over {fact:up_world|a world of the Reach} would fail in three years. At {self.house} it made a good story."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "land_at_half_price",
+   "scene": "market",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "buyer",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "buyer",
+       "flag": "upheaval_buyer",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "lord",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "lord",
+       "flag": "upheaval_lord",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "watcher",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "watcher",
+       "flag": "upheaval_watcher",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:sun",
+     "value": true
+    },
+    {
+     "type": "eventFired",
+     "event": "eleven_plates_of_glass",
+     "value": true,
+     "years": 1
+    }
+   ],
+   "choices": [
+    {
+     "id": "send_the_ships_now",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "sun_ships",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -14
+      },
+      {
+       "type": "adjustResource",
+       "resource": "manpower",
+       "delta": -1
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lord",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -2
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "log",
+       "text": "{self.house} sent ships to {fact:up_world|the world under the failing sun}, and began to carry people off it, whether they believed it or not."
+      }
+     ]
+    },
+    {
+     "id": "who_paid_for_the_glass",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "sun_asked",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": -2
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lord",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "watcher",
+       "to": "self",
+       "delta": -10
+      },
+      {
+       "type": "log",
+       "text": "{self.name} asked who had paid for the plates of glass that showed the sun over {fact:up_world|that world} failing. Nobody had thought to."
+      }
+     ]
+    },
+    {
+     "id": "a_valley_for_yourself",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "sun_bought",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -6
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lord",
+       "to": "self",
+       "delta": -15
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "buyer",
+       "to": "self",
+       "delta": 6
+      },
+      {
+       "type": "log",
+       "text": "Land on {fact:up_world|the world under the failing sun} went to half price. {self.house} bought a valley."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "first_on_the_ramp",
+   "scene": "ramp",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "lord",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "lord",
+       "flag": "upheaval_lord",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:sun",
+     "value": true
+    },
+    {
+     "type": "eventFired",
+     "event": "land_at_half_price",
+     "value": true,
+     "years": 1
+    }
+   ],
+   "choices": [
+    {
+     "id": "everyone_under_twelve",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "sun_children",
+       "value": true
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lord",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 6
+      },
+      {
+       "type": "log",
+       "text": "There was one port on {fact:up_world|the world under the failing sun}, and everybody was on the road to it. {self.name} sent the children first."
+      }
+     ]
+    },
+    {
+     "id": "last_off_the_field",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "sun_stayed",
+       "value": true
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 14
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lord",
+       "to": "self",
+       "delta": 35
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 9
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 8
+      },
+      {
+       "type": "log",
+       "text": "{self.name} went down to the port on {fact:up_world|the world under the failing sun}, and stood on the ramp for sixteen days, and said that {self.he} would go on the last ship."
+      }
+     ]
+    },
+    {
+     "id": "seats_for_a_price",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "sun_sold",
+       "value": true
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": 16
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -9
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": -14
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 8
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lord",
+       "to": "self",
+       "delta": -30
+      },
+      {
+       "type": "log",
+       "text": "There was one port on {fact:up_world|the world under the failing sun}, and everybody was on the road to it. {self.house} sold the places."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the_long_noon",
+   "scene": "white-noon",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "watcher",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "watcher",
+       "flag": "upheaval_watcher",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:sun",
+     "value": true
+    },
+    {
+     "type": "eventFired",
+     "event": "first_on_the_ramp",
+     "value": true,
+     "years": 1
+    },
+    {
+     "type": "worldFlag",
+     "flag": "sun_true",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "home_with_you",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "sun_home",
+       "value": true
+      },
+      {
+       "type": "upheaval",
+       "act": "exodus",
+       "n": 100
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -9
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 10
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 5
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "watcher",
+       "to": "self",
+       "delta": 20
+      },
+      {
+       "type": "log",
+       "text": "The people who had got away from {fact:up_world|the lost world} were taken in by {self.house}, all thirty ships of them."
+      }
+     ]
+    },
+    {
+     "id": "ask_every_house",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "sun_shared",
+       "value": true
+      },
+      {
+       "type": "upheaval",
+       "act": "exodus",
+       "n": 35
+      },
+      {
+       "type": "adjustResource",
+       "resource": "influence",
+       "delta": 3
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "upheaval",
+       "act": "heads",
+       "n": 3
+      },
+      {
+       "type": "log",
+       "text": "{self.name} asked every house in the Reach how many it would take in from {fact:up_world|the lost world}, and had the answers read aloud."
+      }
+     ]
+    },
+    {
+     "id": "one_more_ferry",
+     "effects": [
+      {
+       "type": "setWorldFlag",
+       "flag": "sun_home",
+       "value": true
+      },
+      {
+       "type": "upheaval",
+       "act": "exodus",
+       "n": 70
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 10
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 8
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 8
+      },
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": -5
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "watcher",
+       "to": "self",
+       "delta": 30
+      },
+      {
+       "type": "log",
+       "text": "{self.name} went back to {fact:up_world|the lost world} with one ship, on its dark side, and brought six hundred people up out of a mine."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nothing_happens_at_noon",
+   "scene": "world",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "watcher",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "watcher",
+       "flag": "upheaval_watcher",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "buyer",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "buyer",
+       "flag": "upheaval_buyer",
+       "value": true
+      }
+     ]
+    },
+    {
+     "name": "lord",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "lord",
+       "flag": "upheaval_lord",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:sun",
+     "value": true
+    },
+    {
+     "type": "eventFired",
+     "event": "first_on_the_ramp",
+     "value": true,
+     "years": 1
+    },
+    {
+     "type": "worldFlag",
+     "flag": "sun_false",
+     "value": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "tell_them_who_bought",
+     "effects": [
+      {
+       "type": "upheaval",
+       "act": "shame",
+       "n": 20,
+       "role": "buyer"
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "buyer",
+       "to": "self",
+       "delta": -60
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lord",
+       "to": "self",
+       "delta": 40
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 7
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 8
+      },
+      {
+       "type": "log",
+       "text": "The sun over {fact:up_world|that world} did not fail. {buyer.name} had paid for the plates, and bought the land at half price. {self.name} told the crowd so."
+      },
+      {
+       "type": "upheaval",
+       "act": "restore",
+       "n": 100
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "sun"
+      }
+     ]
+    },
+    {
+     "id": "take_the_blame_for_it",
+     "effects": [
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -3
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 10
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -8
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "watcher",
+       "to": "self",
+       "delta": 70
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lord",
+       "to": "self",
+       "delta": 10
+      },
+      {
+       "type": "upheaval",
+       "act": "restore",
+       "n": 100
+      },
+      {
+       "type": "log",
+       "text": "The sun over {fact:up_world|that world} did not fail. {self.name} told the crowd that it was a mistake, and did not say whose."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "sun"
+      }
+     ]
+    },
+    {
+     "id": "a_share_in_the_valleys",
+     "effects": [
+      {
+       "type": "adjustResource",
+       "resource": "credits",
+       "delta": 24
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "buyer",
+       "to": "self",
+       "delta": 25
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": -8
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": -10
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": 6
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "lord",
+       "to": "self",
+       "delta": -30
+      },
+      {
+       "type": "log",
+       "text": "The sun over {fact:up_world|that world} did not fail. Afterwards {self.house} was found to own a good deal of it."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "sun"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_new_name_for_it",
+   "scene": "apple-tree",
+   "tier": "setpiece",
+   "weight": 70,
+   "repeatable": false,
+   "moment": true,
+   "roles": [
+    {
+     "name": "watcher",
+     "when": [
+      {
+       "type": "charFlag",
+       "role": "watcher",
+       "flag": "upheaval_watcher",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "type": "worldFlag",
+     "flag": "up:sun",
+     "value": true
+    },
+    {
+     "type": "eventFired",
+     "event": "the_long_noon",
+     "value": true,
+     "years": 1
+    }
+   ],
+   "choices": [
+    {
+     "id": "the_old_name",
+     "effects": [
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 4
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 6
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -6
+      },
+      {
+       "type": "log",
+       "text": "The people of {fact:up_world|the lost world} built a town, on a world that was not theirs, and {self.name} painted the old name on the sign."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "sun"
+      }
+     ]
+    },
+    {
+     "id": "half_past_twelve",
+     "effects": [
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 5
+      },
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 8
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -8
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "watcher",
+       "to": "self",
+       "delta": 25
+      },
+      {
+       "type": "log",
+       "text": "The people of {fact:up_world|the lost world} built a town, and could not think what to call it. It is called Half Past Twelve."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "sun"
+      }
+     ]
+    },
+    {
+     "id": "give_the_brush_to_the_ladder",
+     "effects": [
+      {
+       "type": "adjustCounter",
+       "key": "estate_offset:commons",
+       "delta": 5
+      },
+      {
+       "type": "adjustStress",
+       "role": "self",
+       "delta": -8
+      },
+      {
+       "type": "adjustRelationship",
+       "from": "watcher",
+       "to": "self",
+       "delta": 50
+      },
+      {
+       "type": "adjustLegitimacy",
+       "role": "self",
+       "delta": 3
+      },
+      {
+       "type": "log",
+       "text": "The people of {fact:up_world|the lost world} built a town, and {watcher.name}, who had seen it coming, was given the brush."
+      },
+      {
+       "type": "upheaval",
+       "act": "end",
+       "flag": "sun"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

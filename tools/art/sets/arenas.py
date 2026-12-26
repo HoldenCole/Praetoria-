@@ -1,9 +1,11 @@
-"""The three places people fight in js/duel.js: a boarding deck, a gate that has been forced, and a house's yard at night. Nobody stands in the middle: the game puts them there, and lays the picture back over
+"""The places people fight in js/duel.js: a boarding deck, a house's yard at night, and open ground between two armies on each kind of world. Nobody stands in the middle: the game puts them there, and lays the picture back over
 the floor (y from -4 to 6, z 0) and the far wall (y 6) as this camera saw it, so the camera here must be the one in js/duel.js (REF).
-   PYTHONHASHSEED=0 PORTRAIT_KIT=... python arenas.py RAW [deck gate yard] [--quick], then finish.py RAW ../../../src/Web/wwwroot/img/duel"""
+   PYTHONHASHSEED=0 PORTRAIT_KIT=... python arenas.py RAW [deck yard field-city field-farm field-forge field-ice guests] [--quick], then finish.py RAW ../../../src/Web/wwwroot/img/duel"""
 import scenes
+import fields
 from scenes import *
-ALL.clear()
+from yards import terrain, asteroid, iron
+FIELDS = dict(ALL); ALL.clear()
 def arena(f): f.size = (1920, 1080); f.samples = 48; return scene(f)
 def scatter(at, n, spread, size, m, seed=0):
     r = np.random.default_rng(seed)
@@ -11,7 +13,7 @@ def scatter(at, n, spread, size, m, seed=0):
 def eye(): look((0, -6.5, 1.30), (0, 5, 1.30), 33.15)
 @arena
 def deck():
-    eye(); space(7, (.08, .14, .30), (.24, .10, .10), .8, 1.1); dk = deckhouse((.10, .108, .12)); dd = steel((.055, .058, .065), .5, (1.2, .8)); floor(26, 14, steel((.085, .088, .095), .36, (1.25, 1.25)), (0, 1, 0)); rd = plain('red', (.35, .04, .02), .5)
+    eye(); space(7, (.08, .14, .30), (.24, .10, .10), .8, 1.1); dk = steel((.13, .14, .155), .38, (9, 9), .1); dd = steel((.075, .082, .095), .42, (2.3, 2.6), .1); floor(26, 14, steel((.085, .088, .095), .36, (2.6, 1.3)), (0, 1, 0)); rd = plain('red', (.35, .04, .02), .5)
     # the far wall: ribs, with plating between them, and the hole they came in by
     for x in np.arange(-13.0, 13.1, 2.6):
         if abs(x - .0) > .1: fin((x, 5.7, 0), 5.2, dk, .42, .9)
@@ -32,20 +34,6 @@ def deck():
     for x, y, w, t in ((-6.1, 4.3, 1.0, 12), (-5.0, 4.6, .8, -20), (-6.0, 4.4, .7, 40), (5.6, 4.2, 1.1, 24), (6.8, 4.6, .8, -8)): box((x, y, w * .36 + (.75 if t == 40 else 0)), (w, w * .7, w * .7), dk if w < 1 else rd, t, .04)
     scatter((1.2, 5.2, .05), 70, (2.6, .9, .02), .10, dd, 5); [box((r.uniform(-7, 7), r.uniform(2.6, 5), .02), (.3, .16, .03), dd, r.uniform(0, 180), .01) for _ in range(26)]; area((-7, -4, 5), (0, 1, .5), 260, 4, (.55, .68, 1)); area((7, -3, 4), (0, 1, .5), 200, 4, (1, .62, .40)); return dict(haze=(.012, (.10, .10, .13)))
 @arena
-def gate():
-    eye(); sky((.030, .035, .07), (.42, .18, .09), .9, clouds=.8, glow_=1.2, az=95, glowcol=(1, .38, .12), stars=.5, seed=8); st = stone((.23, .20, .175), .75, 0, .5, (1.9, .95)); sd = stone((.15, .13, .12), .8, 0, .5, (1.9, .95)); ir = steel((.10, .10, .11), .5, (1.1, .6)); floor(34, 14, stone((.17, .155, .14), .62, 0, 1, (1.3, .9)), (0, 1, 0)); r = np.random.default_rng(6)
-    # the wall and its gatehouse, a door of iron hanging and one down
-    for sx in (-1, 1):
-        box((sx * 9.5, 6.6, 3.0), (13, 1.2, 6.0), st, bevel=.05); [box((sx * (3.9 + i * 1.7), 6.6, 6.35), (.95, 1.2, .7), st, bevel=.05) for i in range(8)]; box((sx * 2.75, 6.0, 3.9), (1.5, 1.9, 7.8), sd, bevel=.08); box((sx * 2.75, 5.9, 7.95), (1.9, 2.2, .4), st, bevel=.05); [box((sx * 2.75, 5.02, z), (.22, .05, .95), glow((1, .55, .22), 3.2), bevel=0) for z in (5.4,)]
-        brazier((sx * 4.7, 4.6, 0), 340, 3 + sx, 1.25)
-    box((0, 6.4, 6.3), (4.2, 1.2, 2.2), sd, bevel=.05); box((0, 5.75, 5.0), (4.4, .3, .35), ir)
-    box((-1.62, 5.6, 2.25), (.9, .16, 4.5), ir, -58, .03, (0, 4)); box((1.0, 4.6, .16), (1.9, 3.2, .16), ir, 14, .03, (5, 0)); [box((-1.62 + .02, 5.45, z), (.8, .10, .12), ir, -58) for z in (.8, 2.2, 3.6)]
-    # what is burning inside, and the hill of the town behind
-    box((0, 22, 3), (18, .5, 6), sd); [box((x, 21.6, z), (.9, .1, 1.3), glow((1, .50, .18), r.uniform(.3, 4)), bevel=0) for x in np.arange(-7, 7.1, 2.0) for z in (1.8, 4.4)]; [fire((x, y, 0), h, 7, 340, i) for i, (x, y, h) in enumerate(((-.9, 13, 1.9), (1.4, 15, 2.6), (.2, 11, .9)))]; halo((0, 12, 1.8), 7, (1, .42, .14), .7); [smoke((x, y, z), s, (.10, .06, .045), i, .9, .9) for i, (x, y, z, s) in enumerate(((.4, 16, 6, 7), (-2.4, 17, 9, 9), (3, 18, 11, 10), (-1.2, 7.5, .6, 2.6), (1.7, 7.2, .8, 2.2)))]
-    scatter((0, 5.0, .06), 160, (6.5, 1.0, .05), .24, sd, 3); scatter((2.2, 5.3, .2), 40, (1.0, .5, .2), .42, st, 9)
-    for sx, h in ((-1, (.16, .03, .03)), (1, (.16, .03, .03))): banner((sx * 6.6, 5.85, 5.4), 1.35, 3.6, h, 0, seed=5 + sx, sign=False)
-    area((-8, -5, 7), (0, 2, .5), 900, 5, (.42, .52, .95)); area((8, -3, 5), (0, 2, .5), 420, 5, (1, .55, .28)); return dict(haze=(.010, (.22, .12, .08)))
-@arena
 def yard():
     eye(); sky((.012, .018, .05), (.10, .12, .24), .8, clouds=.35, stars=1.6, seed=12, az=70, glow_=.2); planet((-1500, 3600, 1500), 420, 'rock', 6, tilt=(10, 20), air=(.4, .5, .8)); st = stone((.27, .265, .26), .5, .06, .8, (1.6, .8)); fl = stone((.15, .155, .17), .26, .04, 1, (1.25, 1.25)); floor(34, 14, fl, (0, 1, 0)); wl = stone((.20, .195, .195), .6, 0, .6, (1.8, .9))
     # an arcade of columns with lamps in it, a storey over that with lit windows
@@ -62,4 +50,50 @@ def yard():
     for x in (-2.9, 2.6): lathe((x, 5.0, 0), [(0, 0), (.30, 0), (.38, .52), (.42, .58), (.36, .60), (.33, .5), (0, .5)], stone((.24, .14, .09), .8), 32); hedge((x, 5.0, 1.15), (.85, .85, 1.25), int(x * 3) + 40)
     [sheet((r.uniform(-7, 7), r.uniform(1.8, 5.2), .010), .06, .06, cloth((.26, .12, .05), .9), r.uniform(0, 360), .02, 2, hang=False, nx=4, nz=4) for _ in range(46)]
     area((-7, -4, 8), (0, 2, .5), 1100, 4, (.52, .64, 1)); area((8, 0, 5), (0, 3, .5), 260, 4, (1, .66, .40)); return dict(haze=(.007, (.08, .10, .17)))
+# open ground between two armies, for a captain who has been called out: the battlefields of fields.py, seen from where a man stands
+def open_(name, x, y, turn, near):
+    air = FIELDS[name](); c = bpy.context.scene.camera
+    # the whole field is moved until the place is under the camera that js/duel.js has, and turned to look the way it should
+    top = bpy.data.objects.new('field', None); bpy.context.collection.objects.link(top)
+    for o in list(bpy.context.scene.objects):
+        if o.parent is None and o is not top and o is not c: o.parent = top
+    t = math.radians(turn); top.rotation_euler = (0, 0, t); top.location = (-(x * math.cos(t) - y * math.sin(t)), -(x * math.sin(t) + y * math.cos(t)), 0); bpy.data.objects.remove(c); eye(); [bpy.data.objects.remove(o) for o in list(bpy.context.scene.objects) if o.type == 'MESH' and abs(o.dimensions.x - .8) + abs(o.dimensions.y - .8) + abs(o.dimensions.z - .9) < .02]; near(np.random.default_rng(len(name)))
+    [smoke((x_, y_, z_), s_, (.13, .12, .12), i, .8, .7) for i, (x_, y_, z_, s_) in enumerate(((-24, 62, 6, 15), (-21, 66, 17, 20), (30, 80, 8, 18), (34, 84, 22, 24)))]; return dict(air, haze=(max(.0022, air['haze'][0] * 1.6), air['haze'][1]))
+def mud(col, m, n=420, deep=1.0):
+    """ground that has been marched over and shot at, near enough to see"""
+    g = 260; e = (fbm(g, g, 8, 5, 9, .60) - .5); terrain(lambda X, Y: e * .16 * deep * np.clip((np.abs(Y + .5) - 1.8) / 3, .16, 1) - .02 - .10 * np.clip((Y - 11) / 5, 0, 1), 46, 26, (0, 4, 0), stone(col, .95, 0, .035), g, True); q = np.random.default_rng(3)
+    S = [asteroid((0, 0, -90), 1, 60 + i, m, (1, .8, .6), n=12, craters=0) for i in range(3)]
+    for i in range(n): y = q.uniform(-3, 13); k = q.uniform(.015, .055) * (1 + .5 * (y > 4)); again(S[i % 3], (q.uniform(-13, 13), y, k * .2), q.uniform(0, 360), k)
+def wreck(at, m, seed, s=1.0):
+    r = np.random.default_rng(seed); [box((at[0] + r.normal(0, .7) * s, at[1] + r.normal(0, .5) * s, r.uniform(.1, .7) * s), (r.uniform(.5, 2.2) * s, r.uniform(.1, .5) * s, r.uniform(.05, .4) * s), m, r.uniform(0, 180), .02, (r.uniform(-40, 40), r.uniform(-30, 30))) for _ in range(9)]
+@arena
+def field_city():
+    def near(r): br = stone((.36, .30, .24), .9, 0, .4, (.4, .2)); mud((.25, .22, .18), br); [wreck((x, y, 0), br, i, s) for i, (x, y, s) in enumerate(((-8, 8, 1.2), (9.5, 9, 1.5), (3, 15, 1.2)))]
+    return open_('field_city', 26, -80, 6, near)
+@arena
+def field_forge():
+    def near(r): sl = stone((.13, .12, .12), .95, 0, .4); mud((.15, .14, .135), sl); [wreck((x, y, 0), iron((.20, .15, .12)), i, s) for i, (x, y, s) in enumerate(((-8, 7, 1.2), (7.5, 8, 1.3)))]
+    return open_('field_forge', -44, -80, -8, near)
+@arena
+def field_farm():
+    def near(r):
+        mud((.20, .17, .09), stone((.24, .18, .10), .95, 0, .3), 420, 1.4); lf = plain('blade', (.14, .20, .05), .8); L = []
+        for _ in range(5200):
+            x, y = r.uniform(-15, 15), r.uniform(3.0, 14)
+            if r.random() < min(1, (y - 2.6) / 3): L.append(((x, y, .07), (.012, .012, r.uniform(.08, .26))))
+        boxes(L, lf)
+    return open_('field_farm', 38, -78, 8, near)
+@arena
+def field_ice():
+    def near(r): mud((.60, .66, .73), stone((.66, .75, .84), .3, .1, .1), 300)
+    return open_('field_ice', -14, -70, -4, near)
+# those who came to watch a meeting in the yard: ten people in a row, cut out, for js/duel.js to stand about the arcade
+def guests():
+    look((0, -9, 1.05), (0, 0, 1.05), 52); w = bpy.data.worlds.new('dark'); bpy.context.scene.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.12, .15, .22, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .5
+    from folk import CLASP, BEHIND, STAND, SPEAK, HOLD, BOW, DARK, BROWN, GREY, FAIR
+    L = [('male', 58, 'caucasian', 'cloak', (.10, .11, .14), BEHIND, GREY, -20), ('female', 34, 'brown', 'gown', (.24, .06, .06), CLASP, DARK, 14), ('male', 30, 'african', 'coat', (.07, .09, .13), CLASP, DARK, 25), ('female', 61, 'caucasian', 'cloak', (.20, .19, .17), CLASP, GREY, -12), ('male', 44, 'light', 'gown', (.09, .13, .10), BEHIND, BROWN, 10),
+         ('female', 27, 'caucasian', 'coat', (.13, .10, .17), STAND, FAIR, -24), ('male', 66, 'brown', 'gown', (.22, .20, .17), CLASP, GREY, 20), ('female', 45, 'african', 'cloak', (.05, .10, .16), BEHIND, DARK, -8), ('male', 25, 'caucasian', 'suit', (.12, .12, .14), BEHIND, FAIR, 18), ('female', 38, 'light', 'gown', (.17, .14, .06), CLASP, BROWN, -16)]
+    for i, (sex, age, race, wear, col, pose, hair, turn) in enumerate(L): person(((i - 4.5) * .6, 0, 0), turn, pose, sex, age, race, wear, col, hcol=hair, seed=i + 3)
+    area((-4, -5, 5), (0, 0, 1), 420, 3, (.62, .72, 1)); area((4, -3, 3), (0, 0, 1), 190, 2, (1, .72, .46)); area((0, 4, 4), (0, 0, 1.4), 260, 3, (1, .78, .5)); bpy.context.scene.render.film_transparent = True; return {}
+guests.size, guests.samples = (2560, 1080), 48; ALL['guests'] = guests
 if __name__ == '__main__': run(sys.argv[1:])

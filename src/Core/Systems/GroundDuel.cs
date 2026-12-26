@@ -18,7 +18,7 @@ public static class GroundDuel
     {
         if (Refusal(b) != null) return null; int me = b.Player; b.Called = true; var a = b.Sides[me]; var f = b.Sides[1 - me]; if (!Comes(b)) { f.Will -= WillShy; b.Events.Add(new(b.Time, "shy", 1 - me, X: f.X, Y: f.Y)); return null; }
         Duellist As(GroundSide s, string id) => new() { Id = id, Name = s.Captain, Sex = s.Sex == "female" ? "female" : "male", Age = s.Age, Colour = s.Colour, Skill = s.Hand };
-        var foe = As(f, theirId); foe.Nature = nature; return DuelSystem.Draw($"{b.Id}:{(int)b.Time}", "gate", "", "yield", "ground", As(a, myId), foe);
+        var foe = As(f, theirId); foe.Nature = nature; var d = DuelSystem.Draw($"{b.Id}:{(int)b.Time}", "gate", "", "yield", "ground", As(a, myId), foe); d.Ground = b.Kind; return d;
     }
     public static void Settle(GroundBattle b, DuelFight d) { if (!d.Over || b.Over) return; int lost = d.Winner == 0 ? 1 - b.Player : b.Player; b.Sides[lost].Yielded = d.Winner == 0 && d.End != "killed"; GroundSystem.Met(b, lost, d.End == "killed" ? "killed" : lost == b.Player ? "hit" : "taken", WillLost); }
 }

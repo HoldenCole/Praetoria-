@@ -33,6 +33,8 @@ public sealed record DuelBeat(int N, string A, string B, int HurtA, int HurtB, s
 public sealed class DuelFight
 {
     public string Id = "", Place = "", Cause = "";
+    /// <summary>For a meeting between two armies, the kind of world it is on ("city", "farm", "forge", "ice"): the picture is of that ground.</summary>
+    public string Ground = "";
     /// <summary>Where: "deck", "gate" or "yard"; and to what: "blood" (the first wound that counts), "yield" or "death".</summary>
     public string Scene = "yard", Terms = "yield";
     public Duellist[] Sides = { new(), new() };

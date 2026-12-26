@@ -32,7 +32,7 @@
     string tier = b.Resolved ? "Answered" : b.Waiting ? "Waiting on your answer" : b.Setpiece ? "A turning point" : b.Tier == "AMBIENT" ? "In passing" : "A situation";
     var told = b.Resolved ? G.AnsweredOf(b.Item) : null; bool outcome = told != null && !_reread;
     var chapter = G.Content!.Campaigns.ChapterOf(b.Item.Fired.Def.Id);   // a written story's own report says which chapter it is (docs/CAMPAIGNS.md)
-    string voice = b.Item.Question?.Kind == Questions.Evening ? "An evening" : (StartPlot.NameOf(b.Item.Fired.Def) ?? FamilyThread.NameOf(b.Item.Fired.Def)) is { } plot ? plot : Voice(RoleTheme.Kicker(RoleTheme.Of(w)));
+    string voice = b.Item.Question?.Kind == Questions.Evening ? "An evening" : (StartPlot.NameOf(b.Item.Fired.Def) ?? FamilyThread.NameOf(b.Item.Fired.Def) ?? Upheaval.NameOf(b.Item.Fired.Def)) is { } plot ? plot : Voice(RoleTheme.Kicker(RoleTheme.Of(w)));
     string titleSize = b.Title.Length <= 14 ? "t1" : b.Title.Length <= 20 ? "t2" : b.Title.Length <= 28 ? "t3" : "t4";
 }
 <div class="ev-veil" @onclick="OnClose">
@@ -359,7 +359,7 @@
     /// <summary>A role that is only the person's own name ("harrow" for Drusus Harrow) says nothing beside it.</summary>
     private static bool Named(string word, Character? who) => who != null && who.Name.Split(' ').Any(n => string.Equals(n, word, StringComparison.OrdinalIgnoreCase));
     private static readonly HashSet<string> Unsaid = new()
-    {
+    { "breaker", "nobody", "reader", "traitor", "accused", "signer", "second", "left", "right", "hand", "lord", "buyer", "watcher", "t", "w",   // the great turns' own handles
         "best", "other", "target", "fallen", "speaker", "holder", "giver", "keeper", "asker", "watched", "subject", "young", "sitter", "sacker",
         "taker", "spared", "risen", "other_guest", "leaver", "bought", "broken", "admitted", "first", "member", "helper", "loser", "winner",
         "victor", "envious", "whisperer", "intruder", "sender", "blamed", "doubter", "parolee", "patient", "rival_house", "kin_head", "foe_head"

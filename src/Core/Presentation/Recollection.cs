@@ -38,7 +38,7 @@ public static class Recollection
     /// written story's bring nothing up, since each already speaks of the ones before it.</summary>
     public static (Character Who, Recalled What)? For(World w, ContentDatabase content, FiredEvent fired)
     {
-        if (w.Protagonist is not { } me || StartPlot.NameOf(fired.Def) != null || FamilyThread.NameOf(fired.Def) != null || content.Campaigns.ChapterOf(fired.Def.Id) != null) return null;
+        if (w.Protagonist is not { } me || StartPlot.NameOf(fired.Def) != null || FamilyThread.NameOf(fired.Def) != null || Upheaval.NameOf(fired.Def) != null || content.Campaigns.ChapterOf(fired.Def.Id) != null) return null;
         var c = fired.Binding.All.Where(kv => kv.Key != "self").Select(kv => w.Char(kv.Value)).FirstOrDefault(x => x != null && x.Id != me.Id);
         if (c is not { Alive: true }) return null;
         string key = Key(w, fired);

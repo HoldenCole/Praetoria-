@@ -121,7 +121,7 @@ public static class ContentLoader
                 Constraints = r.TryGetProperty("when", out var w)
                     ? ConditionParser.ParseList(w)
                     : Array.Empty<ICondition>(),
-                Once = ConditionParser.Bool(r, "once", false)
+                Once = ConditionParser.Bool(r, "once", false), Also = ConditionParser.Bool(r, "also", false)
             });
         }
         return list;

@@ -750,4 +750,62 @@ def run(A):
         if os.path.exists(os.path.join(out, n + '.json')) and not quick: continue
         try: render(n, out, quick)
         except Exception as e: import traceback; traceback.print_exc(); print('FAIL', n, repr(e)[:200], flush=True)
+# ------------------------------------------------------------------ the great turns (docs/EVENTS.md, "Great turns")
+def crane(x, y, h=34, turn=0, st=None, lit=True):
+    """a dock crane with its arm out, stopped"""
+    st = st or steel((.30, .17, .05), .55, (5, 3)); P_ = [box((dx, dy, h * .42), (1.1, 1.1, h * .84), st, bevel=0) for dx in (-4, 4) for dy in (-4, 4)]
+    for z in np.linspace(5, h * .8, 5): P_ += [box((0, dy, z), (8, .5, .5), st, bevel=0) for dy in (-4, 4)] + [box((dx, 0, z), (.5, 8, .5), st, bevel=0) for dx in (-4, 4)]
+    P_ += [box((0, -9, h * .9), (3.0, 46, 1.6), st, bevel=0), box((0, 0, h * .9 + 2.5), (6, 8, 4.5), st, bevel=.1), rod((0, 0, h + 9), (0, -30, h * .9 + 1), .25, st, 6), rod((0, 0, h + 9), (0, 12, h * .9 + 1), .25, st, 6), box((0, 0, h * .95 + 5), (1, 1, 10), st, bevel=0), rod((0, -27, h * .9), (0, -27, h * .45), .10, st, 6), box((0, -27, h * .45), (2.4, 2.4, 1.4), st, bevel=.1)]
+    if lit: P_.append(box((0, -4.1, h * .9 + 2.8), (4, .1, 1.6), glow((1, .68, .34), 5), bevel=0))
+    o = fuse(P_, 'crane'); o.location = (x, y, 0); o.rotation_euler = (0, 0, math.radians(turn)); return o
+@scene
+def quiet_yard():
+    look((-1.4, -7.6, 2.15), (1.6, 16, 5.6), 25); sky((.24, .29, .36), (.62, .50, .36), 1.15, clouds=.8, glow_=.9, az=64, glowcol=(1, .74, .46), seed=12); sunlight((-.75, .45, -.42), 2.8, (1, .82, .60), 2); floor(160, 160, stone((.13, .125, .12), .28, .1, 1, (1.2, .8)), (0, 60, 0)); st = steel((.24, .24, .25), .5, (6, 3))
+    [crane(x, y, h, t) for x, y, h, t in ((-26, 44, 32, 24), (19, 52, 38, -14), (52, 80, 40, -30), (-62, 92, 42, 30))]; a = ship(150, 6, accent=RED, engines=False, lights=(1, .7, .4)); fly(a, (10, 118, 20), (160, 118, 20)); [box((x, 104, 9), (4, 30, 18), st, bevel=0) for x in range(-60, 90, 18)]
+    co = cast_(14, 31, (STAND, CLASP, BEHIND, STAND), ('coat', 'coat', 'suit'), ((.13, .11, .09), (.08, .09, .10), (.16, .13, .10), (.10, .10, .08), (.07, .075, .09), (.19, .16, .12)), (17, 64)); r = np.random.default_rng(8); crowd(co, [(x, y) for x, y in grid(-17, 18, -1.6, 27, .98, 1.15) if r.random() < .80 and not (abs(x + 1.4 - (y + 7.6) * .11) < .8 and y < 3)], (-6, 60), 9, .2)
+    m = plain('bill', (.62, .58, .48), .9); w = stone((.20, .19, .18), .7, 0, .8, (1.6, .8)); box((-6.6, 1.5, 2.2), (.4, 13, 4.4), w, bevel=0); [box((-6.38, y, 1.75 + (i % 3) * .16), (.02, .34, .46), m, bevel=0) for i, y in enumerate(np.arange(-3.6, 7.6, .72))]
+    [smoke((x, y, z), s, (.10, .095, .09), i, 1, .5) for i, (x, y, z, s) in enumerate(((-40, 120, 40, 50), (46, 130, 48, 60)))]; area((-4, -9, 8), (2, 6, 1), 520, 6, (.72, .80, 1)); return dict(haze=(.010, (.42, .37, .30)))
+@scene
+def lost_fleet():
+    look((-60, -700, 235), (70, 500, 40), 32); space(43, (.03, .09, .16), (.05, .13, .12), .75, 1.1, .01, 60); sunlight((.55, .75, -.35), 2.0, (.80, .90, 1)); sun((-.3, 1, .1), .5, (.45, .7, .8)); st = steel((.24, .23, .21), .6, (6, 3)); L = 250; F = [ship(L, 51, (.26, .23, .18), (1, .82, .36), (.95, .62, .25)), ship(L * 1.2, 52, (.24, .22, .18), (1, .82, .36), (.95, .62, .25), 'heavy')]
+    r = np.random.default_rng(6); n = 0
+    for row in range(8):
+        for k in range(-row, row + 1, 2 if row > 1 else 1):   # an old wedge, each with the same three lamps
+            p = Vector((k * 118 + r.normal(0, 9), row * 235 + r.normal(0, 14) - 60, 40 + row * 17 + r.normal(0, 8))); o = again(F[n % 3 == 0], (0, 0, 0)); o.modifiers.new('e', 'EDGE_SPLIT'); fly(o, tuple(p), tuple(p + Vector((14, -100, -3))), r.normal(0, 2)); n += 1
+            for dz, dx, c in ((48, 0, (.35, 1, .62)), (12, -34, (1, .80, .30)), (12, 34, (1, .80, .30))): q = p + Vector((dx, -118, dz)); halo(tuple(q), 34, c, 4.0, 2.6); ball(tuple(q), 2.6, glow(c, 40), 10)
+    hide(F); planet((-2600, 9000, -2600), 2500, 'moon', 5, tilt=(30, 20), air=None, night=True)
+    b = fuse([lathe((0, 0, 0), [(0, -150), (10, -150), (16, -40), (30, -30), (30, 0), (12, 14), (9, 62), (0, 66)], st, 28, False)] + [box((26 * math.cos(t), 26 * math.sin(t), -15), (34, 3, 3), st, math.degrees(t), 0) for t in np.arange(0, 6.2, math.pi / 3)], 'beacon'); b.location = (-190, -330, 150); ball((-190, -330, 220), 4, glow((1, .95, .82), 60), 14); halo((-190, -332, 220), 90, (1, .90, .70), 2.2, 2.6); lamp((-190, -332, 216), 9e5, (1, .9, .7), 6)
+    return dict(haze=None, bloom=1.4)
+@scene
+def dark_table():
+    look((.5, -6.2, 2.0), (-.25, 5, 1.55), 28); floor(20, 30, stone((.10, .085, .075), .12, .3, 1, (1.4, 1.4))); wl = stone((.12, .10, .09), .55, 0, .8, (1.8, .9)); walls(12, 22, 7, wl); side(5.7, (-4, 0, 4, 8), 7, m=wl); ceiling(12, 22, 7, m=wood((.04, .022, .014)))
+    m = cloth((.42, .39, .35), .9); box((0, 1.6, .74), (1.5, 8.6, .05), m, bevel=.01); box((0, 1.6, .55), (1.46, 8.56, .40), m, bevel=.02)
+    for i, y in enumerate(np.arange(-2.2, 5.6, .86)): [plate((sx * .5, y, .765)) for sx in (-1, 1)]; [goblet((sx * .34, y + .22, .765)) for sx in (-1, 1)]; rod((-.05 + .1 * (i % 2), y, .78), (.16, y + .22, .78), .022, plain('wax2', (.6, .55, .45), .5), 10)
+    [chair((x, y, 0), t) for x, y, t in ((1.6, -.9, 60), (-1.7, .6, -100), (1.75, 3.0, 120))]; o = chair((-1.9, 2.6, 0), 30); o = o or None
+    up = with_(arms(r=((-.30, -.80, -.10), (-.05, -.55, .85)))); hold = person((.15, 7.3, 0), 6, up, 'female', 34, 'brown', 'gown', (.17, .03, .035), hair='bob01', seed=5); lamp((-.42, 6.55, 1.95), 260, (1, .62, .28), .12); fire((-.42, 6.55, 1.86), .24, 14, 12, 2)
+    co = cast_(10, 44, (STAND, POINT, CLASP), ('cloak', 'gown', 'coat'), ((.05, .07, .12), (.15, .03, .03), (.10, .09, .07), (.07, .10, .06)), (22, 66)); [again(co[i % 10], (x, y, 0), t) for i, (x, y, t) in enumerate(((-1.75, -1.4, 160), (-2.1, 1.7, 175), (-1.6, 4.1, 170), (2.0, .6, 190), (1.7, 4.6, 185), (2.5, 2.2, 200), (-2.7, 3.2, 165), (2.9, -1.6, 205)))]
+    dk = (.016, .017, .021); [person((x, y, 0), t, with_(arms(r=((-.12, -.75, -.60), (-.05, -.95, .05)))), 'male', 30 + i * 6, RACES[i % 5], 'coat', dk, hood=True, seed=60 + i) for i, (x, y, t) in enumerate(((-3.6, 5.9, 20), (3.5, 6.3, -25), (-3.9, 7.8, 10)))]
+    box((-5.66, 6.6, 1.35), (.3, 1.7, 2.7), glow((.16, .24, .42), .9), bevel=0); area((-5.2, 6.6, 2.2), (0, 4, .6), 300, 1.6, (.42, .58, 1), 2.6, 80); area((3, -6, 5), (0, 3, .8), 70, 4, (.45, .56, .9)); area((0, 2, 6.4), (0, 2, 0), 60, 5, (.50, .60, .9)); return dict(haze=(.014, (.10, .09, .10)), bloom=1.2)
+@scene
+def white_noon():
+    look((-.6, -6.4, 1.62), (.3, 6, 2.1), 26); dk = deckhouse((.10, .105, .12)); floor(14, 24, steel((.05, .052, .06), .30, (1.2, 1.2))); walls(11, 20, 5.4, dk, back=False); box((0, 0, 5.5), (11, 20, .3), dk, bevel=0); wallhole(7, 14, 5.6, -4.3, 4.3, 1.05, 4.5, dk, .5)
+    box((0, 7.5, 2.8), (9.6, .1, 4.4), glow((1, .985, .95), 34), bevel=0); [box((-3.45 + i * 1.74, 6.72, 2.9 - (i % 2) * .12), (1.70, .05, 3.7), cloth(c, .95), (i % 3 - 1) * 2, 0) for i, c in enumerate(((.20, .05, .04), (.09, .10, .13), (.17, .14, .10), (.06, .09, .08), (.15, .06, .06)))]; [box((x, 6.8, 2.8), (.10, .1, 3.6), glow((1, .98, .94), 60), bevel=0) for x in (-4.28, -2.58, -.84, .90, 2.64, 4.28)]; box((0, 6.8, 1.02), (8.6, .1, .08), glow((1, .98, .94), 40), bevel=0)
+    co = cast_(12, 71, (CLASP, STAND, LEAN if False else CLASP, STAND), ('coat', 'gown', 'cloak'), ((.12, .10, .08), (.07, .08, .10), (.15, .07, .05), (.10, .10, .07)), (8, 74)); r = np.random.default_rng(4); crowd(co, [(x, y) for x, y in grid(-4.9, 5.0, -2.4, 5.6, .92, 1.05) if r.random() < .74 and not (abs(x + .1) < 1.15 and y < 3.2)], (0, 60), 5, .2)
+    seat((.55, 1.7, .45), 168, pose=LEAN, sex='female', age=58, race='light', wear='coat', col=(.12, .10, .08), hcol=GREY, seed=14); box((.55, 1.85, .22), (.7, .6, .44), wood()); box((.50, 1.22, .88), (.34, .26, .015), glow((.9, .95, 1), 1.5), 8, 0); person((-1.35, 2.3, 0), 150, HOLD, 'male', 33, 'african', 'coat', (.09, .08, .07), seed=17); person((-1.0, 1.5, 0), 165, STAND, 'female', 9, 'african', 'gown', (.18, .12, .05), seed=18)
+    for x in (-3.4, -1.7, 0, 1.7, 3.4): area((x, 6.4, 3.0), (x * .4, -4, -.6), 700, .5, (1, .98, .93), 2.2, 34)
+    area((0, -6, 4.6), (0, 3, 1), 26, 4, (.5, .6, .9)); return dict(haze=(.030, (.75, .73, .68)), bloom=2.0)
+@scene
+def ramp():
+    look((-6.4, -9.5, 2.3), (4.5, 20, 7.8), 24); sky((.36, .20, .11), (1.0, .56, .22), 1.3, clouds=.7, glow_=2.0, az=-18, glowcol=(1, .74, .40), seed=18); sunlight((.30, -.85, -.30), 3.4, (1, .66, .36), 3); floor(200, 200, stone((.17, .145, .125), .5, 0, 1, (1.1, .8)), (0, 80, 0)); st = steel((.22, .21, .21), .45, (5, 3)); a = ship(190, 14, (.26, .25, .25), accent=(.05, .10, .26), kind='heavy'); fly(a, (16, 66, 25), (140, 62, 25)); [box((x, 56, 6), (3, 5, 14), st, bevel=.1) for x in (-34, -6, 24, 54)]
+    A = Vector((3.2, 9, 0)); B = Vector((11, 40, 13)); d = (B - A); k = 22; w = 5.4; s = d.cross(Vector((0, 0, 1))).normalized()
+    for i in range(k): p = A + d * ((i + .5) / k); box((p.x, p.y, p.z / 1 - .25), (w, d.length / k * 1.02, .3), st, -math.degrees(math.atan2(d.x, d.y)), 0)
+    for sx in (-1, 1):
+        for i in range(k): p = A + d * (i / k) + s * sx * w * .5; rod(tuple(p), tuple(p + Vector((0, 0, 1.1))), .05, st, 6)
+        rod(tuple(A + s * sx * w * .5 + Vector((0, 0, 1.1))), tuple(B + s * sx * w * .5 + Vector((0, 0, 1.1))), .06, st, 6)
+    box((11.6, 42.5, 16), (8, 2, 7), glow((1, .84, .60), 6), bevel=0); lamp((11, 39, 17), 9000, (1, .8, .5), 2)
+    co = cast_(14, 91, (WALK, STAND, WALK, CLASP), ('coat', 'gown', 'cloak', 'coat'), ((.16, .13, .10), (.09, .10, .13), (.20, .08, .05), (.13, .13, .09), (.24, .20, .14)), (6, 76)); r = np.random.default_rng(3); T = math.degrees(math.atan2(-d.x, d.y))
+    for i in range(96): q = A + d * r.uniform(.02, .98) + s * r.uniform(-.42, .42) * w; again(co[int(r.integers(14))], (q.x, q.y, q.z - .08), 180 + T + r.normal(0, 9))
+    crowd(co, [(x, y) for x, y in grid(-15, 19, -3.4, 19, 1.0, 1.1) if r.random() < .82 and not (abs(x + 6.4 - (y + 9.5) * .30) < 1.1 and y < 1.5) and not (y > 8.5 and x > -1)], (4, 22), 7, .2); wd = wood((.10, .06, .03)); [box((x, y, h / 2), (.8, .55, h), wd, t) for x, y, h, t in ((-3.2, -2.6, .5, 20), (-2.5, -2.9, .35, -10), (2.6, -2.2, .55, 8))]
+    b = ship(120, 15, kind='swift'); fly(b, (-120, 420, 120), (-260, 380, 190), 10); wake(b, 120, .1, (1, .7, .4)); c = ship(120, 16, kind='swift'); fly(c, (90, 700, 230), (150, 720, 330), 0); wake(c, 120, .1, (1, .7, .4)); [smoke((x, y, z), sz, (.16, .10, .07), i, 1, .6) for i, (x, y, z, sz) in enumerate(((-60, 150, 14, 60), (80, 170, 18, 70)))]; area((-9, -8, 7), (0, 6, 1), 420, 5, (1, .78, .58)); return dict(haze=(.0085, (.62, .38, .20)), bloom=1.2)
+
 if __name__ == '__main__': run(sys.argv[1:])

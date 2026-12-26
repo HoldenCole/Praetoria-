@@ -62,7 +62,7 @@
     protected override async Task OnAfterRenderAsync(bool first)
     {
         if (!first) return; try { await _root.FocusAsync(true); } catch (Exception) { } _self = DotNetObjectReference.Create(this);
-        try { _open = await Js.InvokeAsync<bool>("praetoriaDuel.open", _stage, _self, System.Text.Json.JsonSerializer.Serialize(new { scene = _d.Scene, sides = _d.Sides.Select(s => new { sex = s.Sex, colour = s.Colour }).ToArray(), tell = Told() })); _fault = !_open && !_gone; } catch (JSException) { _fault = true; }
+        try { _open = await Js.InvokeAsync<bool>("praetoriaDuel.open", _stage, _self, System.Text.Json.JsonSerializer.Serialize(new { scene = _d.Ground.Length > 0 ? "field-" + _d.Ground : _d.Scene, sides = _d.Sides.Select(s => new { sex = s.Sex, colour = s.Colour, name = s.Name, age = s.Age, blood = s.Blood }).ToArray(), tell = Told() })); _fault = !_open && !_gone; } catch (JSException) { _fault = true; }
         if (_fault) StateHasChanged();
     }
     private object Told() => new { a = _d.Tell, b = _d.Doubt, sure = _d.Sure, doubt = _d.Doubt.Length > 0 };
@@ -70,7 +70,7 @@
     private async Task Show(DuelBeat b)
     {
         if (!_open) return; string end = _d.Winner >= 0 ? _d.End : "";
-        try { await Js.InvokeVoidAsync("praetoriaDuel.beat", System.Text.Json.JsonSerializer.Serialize(new { did = new[] { b.A, b.B }, hurt = new[] { b.HurtA, b.HurtB }, where = new[] { b.WhereA, b.WhereB }, open = new[] { b.OpenA, b.OpenB }, breath = _d.Sides.Select(s => s.Breath / 100).ToArray(), ground = _d.Sides.Select(s => s.Ground).ToArray(), tell = Told(), end, winner = _d.Winner })); } catch (JSException) { }
+        try { await Js.InvokeVoidAsync("praetoriaDuel.beat", System.Text.Json.JsonSerializer.Serialize(new { did = new[] { b.A, b.B }, hurt = new[] { b.HurtA, b.HurtB }, where = new[] { b.WhereA, b.WhereB }, open = new[] { b.OpenA, b.OpenB }, breath = _d.Sides.Select(s => s.Breath / 100).ToArray(), ground = _d.Sides.Select(s => s.Ground).ToArray(), blood = _d.Sides.Select(s => Math.Max(0, s.Blood)).ToArray(), blunt = _d.Terms == "touch", tell = Told(), end, winner = _d.Winner })); } catch (JSException) { }
     }
     private async Task Strike(string m)
     {

@@ -524,6 +524,30 @@ somebody to play them, two of them for a head alone (`src/Core/Systems/FamilyThr
 - The person is chosen without dice and marked (`thread_<id>`, not shown); nobody with a part in the start's plot is chosen. A thread belongs to the
   head it began under, and falls silent when either is gone. Written stories (docs/CAMPAIGNS.md) have none while they are being told.
 
+## Great turns (2026-12-26)
+
+The owner asked for "big story events unfolding. Doesn't have to be a set story per say just big events and twists". A great turn (`Systems/Upheaval.cs`,
+`content/events/upheavals.json`) is something large that happens to the whole Reach, in three to five scenes a year or so apart, with a twist in the middle
+of it. It is no written story: its people are heads of houses and kin already in the saga, and what is true under it is settled by the saga's own seed when
+it begins, so the same turn has a different answer another time.
+
+| Turn | What happens | What may be true |
+|---|---|---|
+| Signed, Nobody | Every crane stops for nine minutes. The notices on the walls are signed by Nobody | Nobody is one of your own; is paid for by the house that wants the rings shut; is a cook |
+| Three people knew | Another house repeats a joke that you told to two people | One of the two wrote it down; or neither did |
+| The fleet that was lost | Forty-one ships come home eighty years late | Your house sent them to die; the house of your best friend did; they are not the Seventh at all |
+| A table long enough | Two enemies ask to make peace at your dinner | One of the two has paid for knives; or somebody whom nobody asked |
+| Eleven plates of glass | A person with eleven photographs says that a sun will go | It will; or the one who is buying the land paid for the glass |
+
+- **When.** From year 4 (6 in The Old Lion), one at a time, with three quiet years between two. Never beside a written story, in the Academy, or with a burial waiting. One that the player has not had in an earlier saga comes first.
+- **What it takes the place of.** One of the year's ordinary reports. A family thread waits for it, for three years at the most (`FamilyThread.Overdue`).
+- **The truth** is a world flag (`Upheaval.Truths`) that nobody is told. The scenes give fair clues to it (`{fact:up_sign}`), and the player can be wrong: to accuse the wrong one of your own is a story too.
+- **What it leaves.** A world with nobody on it, its people on yours, a fleet eighty years out of date in your service, a war or a peace between two houses, a new head of a house, unrest or quiet in every dock. All of it is the state's own, by the effect `upheaval` (docs/CONTENT_GUIDE.md).
+- **A start that cannot hold one** is not given it: Signed, Nobody needs a world with people on it, and Three people knew needs two grown kin.
+- **Tests.** `UpheavalTests`: nine starts of 24 years, each truth played to its end three ways, and what the effects do.
+
+Five paintings were made for it: `quiet-yard`, `lost-fleet`, `dark-table`, `ramp`, `white-noon` (tools/art/sets/scenes.py).
+
 ## No two openings alike (2026-12-23)
 
 The strategy buyer of the price trend had "the same illness, the same suit" in three sagas of four. Measured over twelve seeds of five years:

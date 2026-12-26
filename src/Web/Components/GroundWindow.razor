@@ -97,7 +97,7 @@ else
                 </div>
             }
         </footer>
-        @if (_duel != null) { <DuelWindow Fight="@_duel" Title="Between the lines" Brief="@GroundProse.BetweenTheLines(b)" SpareSays="They are your prisoner." KillSays="They die here, in front of their own walls." Blood="@BloodOf" Saga="@(Known(me) && Known(1 - me))" OnDone="Met" /> }
+        @if (_duel != null) { <DuelWindow Fight="@_duel" Title="Between the lines" Brief="@GroundProse.BetweenTheLines(b)" SpareSays="They are your prisoner." KillSays="They die here, in front of both armies." Blood="@BloodOf" Saga="@(Known(me) && Known(1 - me))" OnDone="Met" /> }
         <button class="ui-round ui-close" title="Leave the battle" aria-label="Leave the battle" @onclick="AskLeave"><Icon Name="close" Tone="ivory" Size="13" /></button>
     </div>
 }
