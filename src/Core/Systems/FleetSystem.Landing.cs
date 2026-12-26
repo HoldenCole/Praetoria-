@@ -173,8 +173,8 @@ public sealed partial class FleetSystem
         w.Log($"The fight for {l.Place} cost {w.House(l.BesiegerId)?.Name ?? l.BesiegerId} {went[0] - back[0]:N0} men and {w.House(l.HolderId)?.Name ?? l.HolderId} {went[1] - back[1]:N0}.");
         Fates(w, l, b, carried);
         if (!b.Sides[0].SkyStrike) Scar(w, l, h);
-        string? told = StormEnds(w, h, s, player, carried, l.Chance, l.Walls, l.Hulls, l.Manpower, l.Changed);
-        if (carried) { Falls(w, h, s, player, "stormed"); l.Told.Add(l.Mine == 0 ? $"{l.Place} is yours." : $"{l.Place} is lost."); }
+        string? told = StormEnds(w, h, s, player, carried, l.Chance, l.Walls, l.Hulls, l.Manpower, l.Changed, went[0] - back[0]);
+        if (carried) { Falls(w, h, s, player, "stormed"); if (l.Leads[0].Length > 0) w.WorldFlags.Add($"{LedPrefix}{h.Id}:{l.Leads[0]}"); l.Told.Add(l.Mine == 0 ? $"{l.Place} is yours." : $"{l.Place} is lost."); }
         else
         {
             if (l.Mine == 1) { h.Unrest = Math.Max(0, h.Unrest - 5); l.Told.Add($"{l.Place} is still yours, and proud of it: its unrest falls by 5. The siege goes on."); } else l.Told.Add($"The siege of {l.Place} goes on, and its years are kept.");
@@ -230,4 +230,9 @@ public sealed partial class FleetSystem
         l.Told.Add($"The strike from orbit fell on houses as well: the prosperity of {l.Place} is down by {ScarProsperity}{(up != null ? ", and one of its works must be built up again" : "")}."); w.Log($"The strike from orbit left {l.Place} the poorer.");
     }
     public const int ScarProsperity = 6;
+
+    /// <summary>Who led the landing that carried a world, kept until the world changes hands again: the year's card names them, and not whoever has the
+    /// fleet over it (the fan's play of 26 December: a landing the head led was "took it for you", of a stranger).</summary>
+    public static string LandingLed(World w, string holdingId) => w.WorldFlags.FirstOrDefault(f => f.StartsWith(LedPrefix + holdingId + ":", StringComparison.Ordinal)) is { } f ? f[(LedPrefix.Length + holdingId.Length + 1)..] : "";
+    private const string LedPrefix = "landing_led:";
 }

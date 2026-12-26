@@ -1993,7 +1993,7 @@ public sealed partial class FleetSystem
             w.Log(freedFor == conqueror ? $"{w.House(conqueror)?.Name ?? conqueror} took {h.Name} back from {w.House(old)?.Name ?? old}." : $"{w.House(conqueror)?.Name ?? conqueror} freed {h.Name} from {w.House(old)?.Name ?? old}; it was {w.House(freedFor)?.Name ?? freedFor}'s again.");
             return;
         }
-        h.OwnerId = conqueror; h.FormerOwnerId = old;
+        h.OwnerId = conqueror; h.FormerOwnerId = old; w.WorldFlags.RemoveWhere(f => f.StartsWith(LedPrefix + h.Id + ":", StringComparison.Ordinal));
         string oldGovernor = h.GovernorId; Vacancies.Taken(w, h, oldGovernor);   // the house it was taken from governs it no more (round 1, D-27)
         if (h.IsPlanet) { WealthSystem.Plunder(w, old, conqueror, h, Admirals(w, conqueror, h.SystemId)); VentureSystem.Sack(w, h.SystemId, conqueror); }   // some of the enemy's ventures there do not survive the storming (docs/ECONOMY_MARKET.md)
         h.Unrest = Math.Clamp(h.Unrest + _rules.ConquestUnrest, 0, 100);

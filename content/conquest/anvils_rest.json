@@ -14,7 +14,7 @@
       "opening": "The praetors have found for Harrow, and Voss has turned the bailiffs back at the gate. The verdict is good for twelve seasons. After that it must be argued again, before a Senate that has had time to be ashamed. So there are twelve seasons to take what the court says is already yours.",
       "aim": "Hold Anvil's Rest when the twelfth season ends, or take Greywater.",
       "won": "Drusus Harrow had the verdict framed and hung in the pay office at Anvil's Rest. The mill hands hung their coats on it.",
-      "lost": "The verdict ran out at midnight with the yard still in other hands. It was argued again in the spring. The Senate had had time to be ashamed.",
+      "lost": "The yard at Anvil's Rest stayed in other hands, and the verdict ran out unserved. It was argued again in the spring. The Senate had had time to be ashamed.",
       "fleets": [
         { "id": "h1", "name": "The Verdict Fleet", "at": "ledger_gate", "admiral": "sorrel", "captain": "dace",
           "ships": [["battleship", "Paid in Full"], ["cruiser", "Good Title"], ["cruiser", "Second Reading"], ["frigate", "Writ"], ["frigate", "Summons"], ["frigate", "Lien"]],
@@ -27,7 +27,7 @@
     { "house": "House Voss", "short": "Voss", "colour": "#d9962a", "blood": "northern", "seat": "greywater", "supply": 8,
       "opening": "The praetors have found for Harrow. Your father read the verdict standing up, folded it, and told the gatekeeper at Anvil's Rest that he had never seen it. It is good for twelve seasons. Keep the yard until it runs out, and the Senate must hear the case again with your side of it told.",
       "aim": "Keep Anvil's Rest until the twelfth season ends, or take Harrowmere.",
-      "won": "The verdict ran out at midnight. Nobody at Anvil's Rest cheered, because it was the middle of a shift.",
+      "won": "The verdict ran out unserved. Nobody at Anvil's Rest cheered, because it was the middle of a shift.",
       "lost": "House Voss lost the yard and the case. It kept the list of who had stood for it, and that turned out to be worth something.",
       "fleets": [
         { "id": "v1", "name": "The Forge Fleet", "at": "anvils_rest", "admiral": "ansa", "captain": "teck",

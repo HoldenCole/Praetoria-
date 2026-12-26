@@ -461,12 +461,13 @@ public static partial class YearMoments
         if (won.Count == 0) return;
         var c0 = won[0]; var world = w.Holding(c0.HoldingId)!; var foe = w.House(c0.FromId); string foeName = foe?.Name ?? "its old masters"; var foeHead = foe != null ? Economy.HeadOf(w, foe) : null;
         var admiral = w.Fleets.Values.Where(f => f.OwnerId == house.Id && f.SystemId == world.SystemId && f.AdmiralId.Length > 0 && f.AdmiralId != head.Id).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).Select(f => w.Char(f.AdmiralId)).FirstOrDefault(a => a is { Alive: true });
+        string ledBy = Systems.FleetSystem.LandingLed(w, world.Id); bool byHead = ledBy == head.Id; if (byHead) admiral = null; else if (ledBy.Length > 0) admiral = w.Char(ledBy) is { Alive: true } led ? led : null;   // the one who led the landing took it
         var around = new List<MomentFace>(); if (admiral != null) around.Add(new MomentFace(admiral.Id, "took it for you")); if (foeHead is { Alive: true }) around.Add(new MomentFace(foeHead.Id, "head of " + foeName));
         string how = c0.How == "ceded" ? $"{foeName} gave up {c0.Name} at the peace." : $"{c0.Name} is taken from {foeName}.", more = won.Count > 1 ? $" So {(won.Count == 2 ? "is" : "are")} {Systems.ImperialCourt.And(won.Skip(1).Select(x => x.Name).ToList())}." : "";
         long people = Census.Citizens(w, world);
         list.Add(new Moment(WorldWon, "world_won:" + world.Id, WorldGained, "A world won", $"{c0.Name} is yours",
             $"{how}{more} {(people > 0 ? $"{Census.Say(people)} citizens, and unrest at {world.Unrest}." : "Nobody lives there yet.")}", "Send for a governor", "ringed-planet",
-            new[] { new MomentFace(head.Id, "you") }, around, c0.FromId, world.Id, YearInBrief.War, "good", how, "galaxy:" + world.SystemId)
+            new[] { new MomentFace(head.Id, byHead ? "you, who led the landing" : "you") }, around, c0.FromId, world.Id, YearInBrief.War, "good", how, "galaxy:" + world.SystemId)
         { Why = MomentWords.WorldWonWhy(w, head, house, world, c0, foe, foeHead) + more });
     }
 

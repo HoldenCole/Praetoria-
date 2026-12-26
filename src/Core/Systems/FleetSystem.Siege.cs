@@ -273,7 +273,7 @@ public sealed partial class FleetSystem
 
     /// <summary>What a storm leaves, whoever fought it: the hulls lost under the walls, the readiness it took, its line in the war's account and its news. What the besieger is told of one
     /// thrown back is given back, to be told with what the blockade did after it.</summary>
-    private string? StormEnds(World w, Holding h, Siege s, string? player, bool carried, int chance, int walls, int hulls, int men, string changed)
+    private string? StormEnds(World w, Holding h, Siege s, string? player, bool carried, int chance, int walls, int hulls, int men, string changed, int fell = -1)
     {
         string bn = w.House(s.BesiegerId)?.Name ?? s.BesiegerId; bool mine = s.BesiegerId == player, theirs = h.OwnerId == player;
         int loss = StormLoss(walls, carried, hulls); var names = LoseHulls(w, s.BesiegerId, h.SystemId, loss);
@@ -283,7 +283,7 @@ public sealed partial class FleetSystem
         if (carried)
         {
             w.Log($"{bn} stormed {h.Name} and carried it, for {men} manpower and {Counted.HullsLost(loss)}.");
-            if (mine) w.Tell("good", $"{h.Name} is stormed and carried, at {chance} in 100{changed}: it cost {men} manpower and {Counted.HullsLost(loss)}.", "galaxy:" + h.SystemId, h.Id);
+            if (mine) w.Tell("good", fell >= 0 ? $"The landing at {h.Name} is carried: it cost {(fell == 0 ? "no men" : fell == 1 ? "one man" : $"{fell:N0} men")} and {Counted.HullsLost(loss)}." : $"{h.Name} is stormed and carried, at {chance} in 100{changed}: it cost {men} manpower and {Counted.HullsLost(loss)}.", "galaxy:" + h.SystemId, h.Id);
             else if (theirs) w.Tell("warn", $"{bn} has stormed {h.Name} and carried it.", "galaxy:" + h.SystemId, h.Id);
             return null;
         }
@@ -291,7 +291,7 @@ public sealed partial class FleetSystem
         s.LastStormTurn = w.Turn; s.LastStormChance = chance; s.LastStormHulls = hulls; s.LastStormLost = loss;   // what the sums say after it (D-25)
         w.Log($"{bn} stormed {h.Name} and was thrown back from its walls, with {Counted.Hulls(loss)} lost. The blockade went on.");
         if (theirs) w.Tell("good", $"{bn} stormed {h.Name}, and was thrown back from its walls with {Counted.Hulls(loss)} lost. The siege goes on.", "galaxy:" + h.SystemId, h.Id);
-        return mine ? $"The storm of {h.Name} is thrown back, at {chance} in 100{changed}: it cost {men} manpower and {Counted.Hulls(loss)}, and the rest are {StormReadiness} the less ready." : null;
+        return mine && fell >= 0 ? $"The landing at {h.Name} is thrown back: it cost {(fell == 0 ? "no men" : fell == 1 ? "one man" : $"{fell:N0} men")} and {Counted.Hulls(loss)}, and the rest are {StormReadiness} the less ready." : mine ? $"The storm of {h.Name} is thrown back, at {chance} in 100{changed}: it cost {men} manpower and {Counted.Hulls(loss)}, and the rest are {StormReadiness} the less ready." : null;
     }
 
     /// <summary>What the blockade does by itself at the year's turn: the world may yield before the clock runs out. True if it does; else the besieger is told what the order came to.</summary>

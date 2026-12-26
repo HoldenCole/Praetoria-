@@ -60,7 +60,7 @@ public class LandingTests
         {
             var (w, fleets, h, s) = Besieging(5, turn: turn); fleets.ResolveConquests(w); var l = Assert.Single(w.Landings); int before = l.Attack.Sum(c => c.Men);
             Assert.True(new CommandExecutor().TryExecute(new LeaveLandingCommand(w.ProtagonistId, l.Id, fleets), Ctx(w))); Assert.Empty(w.Landings); Assert.True(l.Fought); Assert.NotEmpty(l.Told);
-            if (l.Carried) { won++; Assert.Equal("vega", h.OwnerId); Assert.False(w.Sieges.ContainsKey(h.Id)); } else { lost++; Assert.Equal(1, s.StormsFailed); }
+            if (l.Carried) { won++; Assert.Equal("vega", h.OwnerId); Assert.Equal(l.Leads[0], FleetSystem.LandingLed(w, h.Id)); Assert.False(w.Sieges.ContainsKey(h.Id)); } else { lost++; Assert.Equal(1, s.StormsFailed); }
             Assert.True(l.Attack.Sum(c => c.Men) < before); Assert.All(w.LandCompanies, c => Assert.Equal(1, c.Fights));
             Assert.DoesNotContain("—", string.Join(" ", l.Told)); Assert.DoesNotContain("{", string.Join(" ", l.Told));
         }

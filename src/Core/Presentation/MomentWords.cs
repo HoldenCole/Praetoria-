@@ -629,7 +629,7 @@ public static class MomentWords
     /// <summary>How the seat was found when it fell: another line for each seat, so two wars do not end in the same kitchen.</summary>
     private static string LeftBy(World w, Holding seat, Character? head)
     {
-        int n = Math.Max(0, w.Counter("seizures")) % 4;
+        int n = (Math.Max(0, w.Counter("seizures")) + seat.Id.Sum(ch => ch)) % 4;   // and another to begin with in another place
         if (head == null) return n switch { 0 => "The lamps were still lit.", 1 => "Dinner was on the table, for forty.", 2 => "Every clock in it had been stopped.", _ => "Somebody had swept it first." };
         return n switch
         {
