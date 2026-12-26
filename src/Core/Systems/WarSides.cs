@@ -33,6 +33,14 @@ public static class WarSides
         }
     }
 
+    /// <summary>The houses whose wars with yours end with this one, because they took a side in it and for no other reason; "" for none. (A buyer hired
+    /// ships against a house that had only taken another's part, and its war was over the same winter with no word of why.)</summary>
+    public static string EndToo(World w, string me, string foe)
+    {
+        var names = w.Wars.Where(x => x.Side && x.ForAlly == foe && x.Involves(me)).Select(x => w.House(x.Other(me))?.Name ?? "").Where(n => n.Length > 0).OrderBy(n => n, StringComparer.Ordinal).ToList();
+        return names.Count == 0 ? "" : $"{(names.Count == 1 ? names[0] : string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1])} took {w.House(foe)?.Name}'s side, and will lay down {(names.Count == 1 ? "its" : "their")} arms when this war ends.";
+    }
+
     /// <summary>The houses that would take a side in a war now, and by how much each thinks the better of it.</summary>
     public static List<(string house, int margin)> Would(World w, string side, string foe)
     {

@@ -56,6 +56,7 @@ public static class BattleProse
         if (!words.Fields.TryGetValue(key, out said) || said.Count == 0) return "";
         var lines = words.Fields[key];
         string line = lines[(int)(Hash(seed + "|" + key) % (ulong)lines.Count)]; if (s.Name == s.Primary.Name) line = line.Replace(", at {place}.", ".");   // "High over the green of Aurelia Prime, at Aurelia Prime"
+        if (s.Primary.Name.EndsWith(s.Name, StringComparison.OrdinalIgnoreCase) || s.Name.EndsWith(s.Primary.Name, StringComparison.OrdinalIgnoreCase)) line = line.Replace("{world}, at {place}", "{world}");   // "in the bands of Kettle Deep, at Kettle Deep"
         return line.Replace("{place}", s.Name).Replace("{world}", s.Primary.Name).Replace("{giant}", giant?.Name ?? s.Name);
     }
 

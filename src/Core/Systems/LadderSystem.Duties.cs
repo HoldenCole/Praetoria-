@@ -12,7 +12,7 @@ public static partial class LadderSystem
     public const string Hearing = "hearing", Appeal = "appeal", SeatKind = "seat";
     public const string ForHouse = "for_house", ForEstate = "for_estate", Overturn = "overturn", Uphold = "uphold", SendBack = "send_back", Audit = "audit", SpeakRegion = "region", Whip = "whip";
     public const string BenchFlag = "bench_business", SeatFlag = "seat_business", AuditFoundFlag = "audit_found", OverturnedForUsFlag = "ruling_overturned_for_us", AbsentFlag = "not_seen_in_the_senate";
-    public const string AbsentKey = "senate_absent_years", AbsentRunKey = "senate_absent_run", Estate = "estate";
+    public const string AbsentKey = "senate_absent_years", AbsentRunKey = "senate_absent_run", ChargeIdleKey = "charge_idle:", Estate = "estate";
     public const int JudgeRank = 2, JusticeRank = 3, AbsentYears = 3;
 
     // the charge of an office of the Reach: a consul's year, the Treasurer's budget, the Speaker's order of business
@@ -882,7 +882,9 @@ public static partial class LadderSystem
                 MoveTrust(w, -1);
                 if (house != null && p != null && b.HolderId == p.Id)
                 {
-                    LegitimacyBook.Move(w, house, -ChargeLeftLegitimacy, LegitimacyBook.Offices, "A great office held and nothing done with it"); w.Log($"{p.Name} held a great office of the Reach last year and did nothing with it. It was noticed, and said.");
+                    LegitimacyBook.Move(w, house, -ChargeLeftLegitimacy, LegitimacyBook.Offices, "A great office held and nothing done with it"); int idle = w.WorldCounters[ChargeIdleKey + b.RungId] = w.Counter(ChargeIdleKey + b.RungId) + 1; string post = offices.Def(b.RungId)?.Name.ToLowerInvariant() ?? "officer";   // said once as news, then as a count (it stood seven times over, word for word)
+                    w.Log(idle == 1 ? $"{p.Name} held a great office of the Reach last year and did nothing with it. It was noticed, and said."
+                        : $"{p.Name} left the work of the {post} undone again, for the {Counted.Nth(idle)} year.");
                     // told to the house, for the brief, with why it was not done as last year (round 4, the newcomer, B3)
                     string office = offices.Def(b.RungId)?.Name ?? "an office of the Reach";
                     w.Tell("warn", $"Your charge as {office} went undone last year, and the house lost {ChargeLeftLegitimacy} legitimacy for it. A charge is decided each year: \u201cEvery year as last year\u201d does not carry it.", "senate:duties", p.Id);

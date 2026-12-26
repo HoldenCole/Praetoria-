@@ -3,7 +3,7 @@
    why one would be refused in warn colour beside a locked plate (docs/VISUAL_SYSTEM.md 4.11). Shown under a war on the Military window's
    Fleets tab and on the Houses window. Styles in css/win/military.css. *@
 <div class="peace-terms" data-peace="@War.EnemyHouseId">
-    <div class="pt-lead"><Icon Name="dove" Tone="ivory" Size="16" /><span>@Standing()</span></div>
+    <div class="pt-lead"><Icon Name="dove" Tone="ivory" Size="16" /><span>@Standing()@(G.World is { Protagonist: { } sp } ew && WarSides.EndToo(ew, sp.HouseId, War.EnemyHouseId) is { Length: > 0 } too ? " " + too : "")</span></div>
     @if (G.World is { Protagonist: { } hp } sw && sw.Wars.FirstOrDefault(x => x.Between(hp.HouseId, War.EnemyHouseId)) is { } war)
     {
         string me = hp.HouseId;

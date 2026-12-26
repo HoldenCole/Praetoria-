@@ -430,7 +430,9 @@ public static class Questions
         string first = First(e.With); int temper = Evenings.TemperOf(e.With);
         bool own = e.Suit == null && e.Match == null;
         string Whose() => e.Scene.When switch { Evenings.Friend => "a friend of yours", Evenings.Rival => "no friend of yours", Evenings.Child => e.With.Sex == "female" ? "your daughter" : "your son", Evenings.Parent => e.With.Sex == "female" ? "your mother" : "your father", _ => e.With.Sex == "female" ? "your sister" : "your brother" };
-        string like = temper == Evenings.Warm ? "warm-hearted, and would rather be joined than admired" : temper == Evenings.Sharp ? "proud and quick, and would rather be matched than soothed" : "quiet, and would rather be noticed than questioned";
+        string like = (temper == Evenings.Warm ? new[] { "warm-hearted, and would rather be joined than admired", "easily pleased, and likes company better than praise", "kind, and happiest when somebody comes along" }
+            : temper == Evenings.Sharp ? new[] { "proud and quick, and would rather be matched than soothed", "sharp, and thinks better of an answer than of an apology", "quick to take offence, and quicker to forgive a good reply" }
+            : new[] { "quiet, and would rather be noticed than questioned", "slow to speak, and does not like to be asked twice", "private, and pleased when small things are seen" })[w.Turn % 3];   // the same words every evening (the price rounds)
         QuestionAnswer Reply(int n) { var cmd = new EveningCommand(me.Id, n); return new QuestionAnswer("reply_" + n, Evenings.Says(e.Scene.Replies[n], e.With), cmd, cmd.Refusal(ctx), Array.Empty<StakeItem>(), $"{first} is {like}."); }
         list.Add(new Question
         {
