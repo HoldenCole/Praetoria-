@@ -453,7 +453,7 @@
 
 /* the three ways to press a siege your house lays (SiegeWays.razor; docs/MILITARY.md, "Storm, starve or bribe"): on the world's card and the fleet card */
 .siege-ways { margin: .5333rem 1.6rem 0 1.8667rem; display: grid; gap: .4rem; }
-.mil-fleet .siege-ways, .mil-line + .siege-ways { margin: .4rem 0 .2667rem; }
+.mil-fleet .siege-ways { margin: .4rem 0 .2667rem; } .mil-line + .siege-ways { margin: .4rem 1.6rem .2667rem 1.8667rem; }
 .siege-ways-now, .siege-ways-sum { margin: 0; font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); }
 .siege-ways-now { color: var(--ink); }
 .siege-ways-row { display: flex; flex-wrap: wrap; gap: .4rem .5333rem; align-items: center; }

@@ -210,6 +210,11 @@ public sealed class GameClient
     public HashSet<string> WorkArt { get; private set; } = new();
     public string? WorkPicture(string id) => WorkArt.Contains(id) ? $"img/works/{id}.webp" : null;
     public void ShowProfile(string id) { if (World?.Char(id) == null || ProfileId == id) return; ProfileId = id; Notify(); }
+    /// <summary>What came of a ruse of war, told over the whole page by the shell: a docked window would cut it at its edge (the playtest of 2026-12-26).</summary>
+    public Praetoria.Core.State.Ruse? RuseTold { get; private set; }
+    private Func<Task>? _ruseThen;
+    public void TellRuse(Praetoria.Core.State.Ruse? r, Func<Task>? then = null) { if (r == null) return; RuseTold = r; _ruseThen = then; Notify(); }
+    public async Task CloseRuse() { if (RuseTold == null) return; RuseTold = null; var then = _ruseThen; _ruseThen = null; if (then != null) await then(); Notify(); }
     public void CloseProfile() { if (ProfileId == null) return; ProfileId = null; Notify(); }
 
     public bool Ready => Content != null;

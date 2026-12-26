@@ -51,7 +51,7 @@ public static class LifePage
         bool living = p.Alive && end == null;   // the head now, whose page is not finished
         string epithet = LifeSystem.Epithet(p, w);
         string span = from == to ? ChronicleBook.Roman(from) : ChronicleBook.Roman(from) + " to " + ChronicleBook.Roman(to);
-        string kicker = living ? $"Head of {houseName} since {ChronicleBook.Roman(from)}" : $"Head of {houseName}, {span}";
+        string kicker = living ? DynastySystem.SeatedBefore(p) != null ? $"Head of {houseName}" : $"Head of {houseName} since {ChronicleBook.Roman(from)}" : $"Head of {houseName}, {span}";
         var pen = new ChronicleBook.Pen(w, new[] { p.Id });
 
         // who they were: the years in the seat and the rank they rose to; their nature and their gifts; how far their name went

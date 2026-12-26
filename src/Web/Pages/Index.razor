@@ -297,6 +297,7 @@ else
         }
         @if (_battle != null && G.World != null) { <BattleWindow BattleId="@_battle" Left="@(_left?.Id == _battle ? _left : null)" OnClose="() => _battle = null" /> }
         @if (_landing != null && G.World != null) { <LandingWindow @ref="_landWin" @key="_landing" LandingId="@_landing" Left="@(_ashore?.Id == _landing ? _ashore : null)" OnClose="() => { _landing = null; _ashore = null; }" /> }
+        @if (G.RuseTold is { } ruse && G.World != null) { <RuseWindow Ruse="@ruse" OnClose="() => G.CloseRuse()" /> }   @* over a battle or a landing it was sprung in *@
         @if (_yard != null) { <ShipyardBox SystemId="@_yard" OnClose="() => _yard = null" OnGo="to => { _yard = null; Go(to); }" /> }
         @if (_box == "fill") { <FillPostsBox OnClose="() => _box = null" /> } else if (_box == "finder") { <FinderBox OnClose="() => _box = null" OnGo="to => { _box = null; Go(to); }" /> }
         <ProfileCard OnGo="Go" />
@@ -536,6 +537,7 @@ else
         if (G.Asking != null) { if (key == "Escape") G.Answer(false); return; }
         if (_prologue != null) { if (_opening != null) await _opening.Press(key); StateHasChanged(); return; }
         if (G.Told != null) { if (key is "Enter" or "Escape") G.Dismiss(); return; }
+        if (G.RuseTold != null) { if (key is "Enter" or "Escape") { await G.CloseRuse(); StateHasChanged(); } return; }
         // so do the cards that stand in front of a year: the passing-out card takes Enter or Escape for "To the desk", and the saga's
         // turning takes them for "Play on" (the end of the line has no year after it, so no key acts behind it)
         if (_passingOut && G.Academy() is { Graduated: true }) { if (key is "Enter" or "Escape") { _passingOut = false; StateHasChanged(); } return; }

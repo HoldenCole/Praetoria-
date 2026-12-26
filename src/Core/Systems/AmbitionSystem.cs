@@ -239,7 +239,7 @@ public sealed class AmbitionSystem
     {
         var u = c.Pursuit; if (u == null || u.Request.Length == 0) return "";
         string head = chronicle && w.Protagonist is { } p ? p.Name : "you", heads = chronicle && w.Protagonist is { } q ? q.Name + "'s" : "your";
-        return u.Request switch
+        string says = u.Request switch
         {
             Command => $"asks for the command of {(w.Fleets.TryGetValue(u.RequestArg, out var f) ? Counted.Mid(f.Name) : "a fleet")}",
             Stake => $"asks the house to stake {Pronoun.Him(c)} {(int.TryParse(u.RequestArg, out int staked) ? Money.Credits(staked) : u.RequestArg + " credits")} to found a venture",
@@ -249,6 +249,7 @@ public sealed class AmbitionSystem
             Love => w.Char(u.RequestArg) is { } t ? $"asks {head} for leave to court {t.Name} of {w.House(t.HouseId)?.Name ?? "another house"}" : "asks for leave to court someone of another house",
             _ => ""
         };
+        return chronicle && says.StartsWith("asks ", StringComparison.Ordinal) ? "asked " + says[5..] : says;   // the record is told in the past
     }
     /// <summary>The step a request for the head's word asks for, kept with it ("3:Captain"): its rank and its name; null for one asked before it
     /// was kept (dynast R4: the same words in year 8 as in year 4, though the step of year 4 had been won).</summary>

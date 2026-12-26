@@ -8,13 +8,10 @@
     string id = r.Id; var d = G.Content!.Ruses.Def(r.Kind)!;
     <button class="rz-call" data-ruse-call="@r.Kind" title="@($"{d.What}\n{RuseProse.Odds(w, r)} It is done at once, and cannot be taken back.")" @onclick="() => Spring(id)"><Icon Name="@d.Icon" Tone="ivory" Size="16" />@d.Name<small>@Ruses.WorksAt(w, r) in 100</small></button>
 }
-@if (_shown != null) { <RuseWindow Ruse="_shown" OnClose="Shut" /> }
 @code {
     [Parameter] public string[] Kinds { get; set; } = Array.Empty<string>();
     [Parameter] public string Foe { get; set; } = "";
     [Parameter] public string Target { get; set; } = "";
     [Parameter] public EventCallback OnSprung { get; set; }
-    private Praetoria.Core.State.Ruse? _shown;
-    private async Task Shut() { _shown = null; await OnSprung.InvokeAsync(); }
-    private void Spring(string id) { if (G.Settle(new SpringRuseCommand(G.World!.ProtagonistId, id, G.Turn!.Fleets))) { _shown = Ruses.Of(G.World!, id); Sfx.Play(_shown?.End == Ruses.Worked ? Soundscape.Victory : Soundscape.Defeat); } }
+    private void Spring(string id) { if (G.Settle(new SpringRuseCommand(G.World!.ProtagonistId, id, G.Turn!.Fleets))) { var told = Ruses.Of(G.World!, id); G.TellRuse(told, () => OnSprung.InvokeAsync()); Sfx.Play(told?.End == Ruses.Worked ? Soundscape.Victory : Soundscape.Defeat); } }
 }

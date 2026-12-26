@@ -67,16 +67,15 @@
             </div>
         </Section>
     }
-    @if (over.Count > 0) { <Section Title="How the old ones went" Count="@over.Count.ToString()">@foreach (var r in over) { var one = r; <button class="rz-old" data-ruse-old="@r.Kind" disabled="@(r.Told.Count == 0)" @onclick="() => _shown = one"><b>@texts.Def(r.Kind)?.Name</b><span>Year @r.Over, against @(w.House(r.FoeId)?.Name ?? "a house that is gone"). @(r.End == Ruses.Worked ? "It worked" : r.End == Ruses.Found ? "It was found out before it was ready" : "It did not work")@(r.Known && r.End != Ruses.Found ? ", and it is known whose it was" : "").</span></button> }</Section> }
+    @if (over.Count > 0) { <Section Title="How the old ones went" Count="@over.Count.ToString()">@foreach (var r in over) { var one = r; <button class="rz-old" data-ruse-old="@r.Kind" disabled="@(r.Told.Count == 0)" @onclick="() => G.TellRuse(one)"><b>@texts.Def(r.Kind)?.Name</b><span>Year @r.Over, against @(w.House(r.FoeId)?.Name ?? "a house that is gone"). @(r.End == Ruses.Worked ? "It worked" : r.End == Ruses.Found ? "It was found out before it was ready" : "It did not work")@(r.Known && r.End != Ruses.Found ? ", and it is known whose it was" : "").</span></button> }</Section> }
 </div>
-@if (_shown != null) { <RuseWindow Ruse="_shown" OnClose="() => _shown = null" /> }
 @code {
     [Parameter] public EventCallback<string> OnGo { get; set; }
-    private const string Hired = "hired"; private string _kind = "", _foe = "", _target = "", _blame = "", _lead = ""; private Praetoria.Core.State.Ruse? _shown;
+    private const string Hired = "hired"; private string _kind = "", _foe = "", _target = "", _blame = "", _lead = "";
     protected override void OnInitialized() => G.Changed += Redraw;
     private void Redraw() => InvokeAsync(StateHasChanged);
     public void Dispose() => G.Changed -= Redraw;
     private async Task Lay(LayRuseCommand cmd) { if (G.Execute(cmd)) { _kind = ""; Sfx.Play(Soundscape.Seal); await Top(); } }
     private async Task Top() { StateHasChanged(); try { await JS.InvokeVoidAsync("praetoria.scrollInto", ".rz .mil-lede"); } catch { } }
-    private void Spring(string id) { if (G.Settle(new SpringRuseCommand(G.World!.ProtagonistId, id, G.Turn!.Fleets))) { _shown = Ruses.Of(G.World!, id); Sfx.Play(_shown?.End == Ruses.Worked ? Soundscape.Victory : Soundscape.Defeat); } }
+    private void Spring(string id) { if (G.Settle(new SpringRuseCommand(G.World!.ProtagonistId, id, G.Turn!.Fleets))) { var told = Ruses.Of(G.World!, id); G.TellRuse(told); Sfx.Play(told?.End == Ruses.Worked ? Soundscape.Victory : Soundscape.Defeat); } }
 }

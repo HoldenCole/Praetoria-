@@ -69,7 +69,7 @@ public static class SmallAsks
                     if (EmptyPosts.Of(w, content).FirstOrDefault(p => p.Best != null) is not { } post) continue; ask.Key = post.Key; break;
                 case Build: if (house.Treasury.Credits < 12 || w.HoldingsOf(house.Id).Count() == 0) continue; ask.Base = Built(w, house.Id); ask.Want = ask.Base + 1; break;
             }
-            ask.Kind = kind; ask.ById = by.Id; ask.Line = (int)(h / 101 % (ulong)words.Says.Count);
+            ask.Kind = kind; ask.ById = by.Id; ask.Line = (int)((Hash(head.Id + "|" + kind) % 9973 + (ulong)w.Counter("ask_said:" + kind)) % (ulong)words.Says.Count); w.WorldCounters["ask_said:" + kind] = w.Counter("ask_said:" + kind) + 1;   // each kind goes through all its words before any comes back (the playtest of 2026-12-26: the umbrella, twice in three years)
             ask.Before.Add(kind + ":" + ask.Line); if (ask.Before.Count > Kept) ask.Before.RemoveRange(0, ask.Before.Count - Kept); return;
         }
     }
