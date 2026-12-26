@@ -1042,6 +1042,22 @@ public class PlaythroughFixTests
         w.Fleets["theirs"].ArrivedTurn = w.Turn; Assert.Equal(house.Id, fleets.Besieger(w, target));
     }
     [Fact]
+    public void TwoEnvoysInOneYear_EachSpeakOfTheirOwnWar()
+    {
+        var (w, tc, house, _, _) = Start(); tc.BeginTurn(); w.Wars.Clear();
+        var foes = w.Houses.Values.Where(h => h.Id != house.Id && !World.Outsider(h.Id) && Economy.HeadOf(w, h) != null).Take(2).ToList(); Assert.Equal(2, foes.Count);
+        foreach (var foe in foes) { tc.Fleets.DeclareWar(w, foe.Id, house.Id); Economy.HeadOf(w, foe)!.Flags.Add(FleetSystem.SuingForPeaceFlag); }
+        foreach (string id in new[] { Praetoria.Core.Presentation.ReportFacts.EnvoyReport, Praetoria.Core.Presentation.ReportFacts.VictorReport })
+        {
+            var def = Content.Events.First(e => e.Id == id); Assert.Contains(def.Roles, r => r.Name == "envoy");
+            foreach (var foe in foes)
+            {
+                var binding = Praetoria.Core.Events.Binding.From(new Dictionary<string, string> { ["self"] = w.Protagonist!.Id, ["envoy"] = Economy.HeadOf(w, foe)!.Id });
+                Assert.StartsWith($"The war with {foe.Name},", Praetoria.Core.Presentation.ReportFacts.For(w, def, Content, binding));
+            }
+        }
+    }
+    [Fact]
     public void AnEnvoysPeace_IsReckonedByTheWar_AndTheCardSaysHowItStands()
     {
         // docs/PLAYTHROUGH.md, Medium, War and peace: an envoy whose terms can be read and accepted

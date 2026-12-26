@@ -36,7 +36,8 @@ public static class ReportFacts
             /* an envoy's peace: how the war stands and what each answer would bring, by the terms the Military window lists; the victor's
                envoy says what its house will take, the envoy who sues what may be asked of it */
             bool victor = def.Id == VictorReport; string flag = victor ? FleetSystem.OfferingTermsFlag : FleetSystem.SuingForPeaceFlag;
-            var envoy = w.LivingCharacters().FirstOrDefault(c => c.Flags.Contains(flag) && w.AtWar(mine, c.HouseId)); if (envoy == null) return "";
+            // two enemies may sue in one year: the terms are those of the envoy who is speaking, not of the first one found (price round, 26 Dec)
+            var envoy = binding != null && binding.TryGet("envoy", out var speaking) ? w.Char(speaking) : w.LivingCharacters().FirstOrDefault(c => c.Flags.Contains(flag) && w.AtWar(mine, c.HouseId)); if (envoy == null) return "";
             var war = w.Wars.FirstOrDefault(x => x.Between(mine, envoy.HouseId)); if (war == null) return "";
             var rules = content.Fleets; var terms = HousePeace.Terms(w, new FleetSystem(rules), rules, mine, envoy.HouseId);
             int lead = war.Lead(mine);
