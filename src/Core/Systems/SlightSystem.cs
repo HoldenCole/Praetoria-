@@ -13,21 +13,23 @@ namespace Praetoria.Core.Systems;
 /// </summary>
 public static class SlightSystem
 {
-    public const string InKind = "kind", Senate = "senate", Gift = "gift", Let = "let", Lapsed = "lapsed", Ask = "ask", Joke = "joke";
+    public const string InKind = "kind", Senate = "senate", Gift = "gift", Let = "let", Lapsed = "lapsed", Ask = "ask", Joke = "joke", Field = "field";
     /// <summary>The answers offered this time (the price trend, 2026-12-24: "the second Slight has the same four answers and the same picture"):
-    /// in kind and let go always, and two of the other four, by how many slights the head has answered; the first time, the Senate and the gift.</summary>
+    /// call them out, in kind and let go always, and two of the other four, by how many slights the head has answered; the first time, the Senate and the gift.</summary>
     public static IReadOnlyList<string> Offered(World w) => (w.Counter(AnsweredKey) % 4) switch
     {
-        1 => new[] { InKind, Ask, Joke, Let },
-        2 => new[] { InKind, Senate, Ask, Let },
-        3 => new[] { InKind, Joke, Gift, Let },
-        _ => new[] { InKind, Senate, Gift, Let },
+        1 => new[] { Field, InKind, Ask, Joke, Let },
+        2 => new[] { Field, InKind, Senate, Ask, Let },
+        3 => new[] { Field, InKind, Joke, Gift, Let },
+        _ => new[] { Field, InKind, Senate, Gift, Let },
     };
     /// <summary>How many slights the head has answered.</summary>
     public const string AnsweredKey = "slights_answered";
     /// <summary>What going to their door and asking is worth with the slighter, and how ill they may think of the head and still open it.</summary>
     public const int AskRegard = 8, DoorShutAt = -50;
     /// <summary>What telling it oneself, better than they told it, wins in clout, and costs with the slighter.</summary>
+    /// <summary>What a house loses when one of its own is called out over a slight, and does not come.</summary>
+    public const int FieldRefused = 2;
     public const int JokeClout = 1, JokeRegard = -5;
     /// <summary>A slight dealt in a year the head has answered one already: it is dealt and felt, and not asked. The capital's talk has a
     /// season, so a slight comes to the head every other year at most (the New Man playthrough, 2026-12-16: a slight to answer eleven years
@@ -122,6 +124,7 @@ public static class SlightSystem
         Gift => (2, 2),
         Ask => (2, -1),
         Joke => (0, 3),
+        Field => (-2, 3),
         Let => (0, -2),
         _ => (0, 0),
     };
@@ -138,6 +141,7 @@ public static class SlightSystem
             Gift => (w.House(me.HouseId)?.Treasury.Credits ?? 0) < GiftCredits ? $"{Money.Credits(GiftCredits)} in the treasury" : null,
             Ask => ChargeSystem.Abroad(w, by) ? $"{by.Name} is abroad" : Opinion.Of(w, by.Id, me.Id) <= DoorShutAt ? $"{by.Name} would not open the door to you" : pools.Short(new Dictionary<string, int> { [Pool.Influence] = 1 }),
             Joke => null,
+            Field => ChargeSystem.Abroad(w, by) ? $"{by.Name} is abroad" : !DuelCalls.Fit(me) ? "you are in no state to take the field" : !DuelCalls.Fit(by) ? $"{by.Name} is in no state to take the field" : null,
             Let => null,
             _ => "no such answer",
         };
@@ -228,6 +232,14 @@ public static class SlightSystem
                 RegardBook.Move(w, by.Id, me.Id, JokeRegard, RegardBook.Answered, me.Id, $"You told {by.Name}'s slight against {(family ? to.Name : "yourself")} at every table in the capital, in year {w.Turn}, and told it better.");
                 w.Log(JokeSays(me, by, w.Turn));
                 break;
+            case Field:
+                if (FeudSystem.TakesTheField(by)) { w.WorldFlags.Add(DuelCalls.Agreed + "slight:" + by.Id); w.Log($"{me.Name} called {by.Name} out over a slight, and {Pronoun.He(by)} came."); }
+                else
+                {
+                    LegitimacyBook.Move(w, theirs, -FieldRefused, LegitimacyBook.Family, $"{by.Name} was called out over a slight, and did not come"); LegitimacyBook.Move(w, mine, 1, LegitimacyBook.Family, $"Called {by.Name} out, who did not come"); RegardBook.Move(w, by.Id, me.Id, -6, RegardBook.Answered, me.Id, $"You called {Pronoun.Him(by)} out over a slight, in year {w.Turn}, and {Pronoun.He(by)} did not come.");
+                    w.Log($"{me.Name} called {by.Name} out over a slight, and stood in the yard with {Pronoun.His(me)} seconds for an hour. {by.Name.Split(' ')[0]} sent a note about a cold.");
+                }
+                break;
             case Let:
                 w.Log(LetSays(me, by, family ? to : null, w.Turn));
                 break;
@@ -246,6 +258,7 @@ public static class SlightSystem
             Senate => $"How you laid {by.Name}'s slight before the Senate, in year {w.Turn}.",
             Gift => $"How you answered {by.Name}'s slight with a gift, in year {w.Turn}.",
             Ask => $"How you went to {by.Name}'s door over a slight, in year {w.Turn}.",
+            Field => $"How you called {by.Name} out over a slight, in year {w.Turn}.",
             Joke => $"How you told {by.Name}'s slight yourself, in year {w.Turn}.",
             _ => $"How you let {by.Name}'s slight of {(family ? to.Name : "you")} go, in year {w.Turn}.",
         };

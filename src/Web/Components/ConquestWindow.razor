@@ -129,7 +129,7 @@ else
         else if (c.Fight is { } x && !_busy) { @Fight(x) }
         else if (c.Over) { @Ending() }
     </div>
-    @if (_sky != null) { <div class="cq-over"><BattleWindow BattleId="@_sky.Battle.Id" Stage="_sky" OnClose="SkyClosed" /></div> }
+    @if (_sky != null) { <div class="cq-over"><BattleWindow BattleId="@_sky.Battle.Id" Stage="_sky" InHand="true" OnClose="SkyClosed" /></div> }
     @if (_ground != null) { <GroundWindow Ready="_ground" Written="_written" Faces="_faces" OnClose="() => { _ground = null; _focus = true; }" OnDone="GroundOver" /> }
 }
 </div>

@@ -53,11 +53,11 @@ public static class Questions
 {
     public const string Seat = "seat", Suitor = "suitor", Leave = "leave", Suit = "suit", Charge = "charge", Door = "door", Request = "request", Triumph = "triumph", Peace = "peace", Venture = "venture",
         Bench = "bench", Office = "office", Recall = "recall", Powerful = "powerful", CivilWar = "civil_war", PeaceSay = "peace_say", Battle = "battle", Landing = "landing",
-        Pact = "pact", Scheme = "scheme", Slight = "slight", Advice = "throne_advice", Evening = "evening", Favour = "favour", Naming = "naming";
+        Pact = "pact", Scheme = "scheme", Slight = "slight", Advice = "throne_advice", Evening = "evening", Favour = "favour", Naming = "naming", CalledOut = "called_out";
     /// <summary>What an answer's id begins with when it is a child's name the player wrote.</summary>
     public const string OwnName = "own:";
     /// <summary>The kinds, in the order the year's list shows them: what is war first.</summary>
-    public static readonly string[] Kinds = { Battle, Landing, CivilWar, Recall, Pact, Powerful, Seat, Suit, Charge, Scheme, Slight, Favour, Bench, Office, Naming, Suitor, Evening, Leave, Request, Door, Triumph, Advice, PeaceSay, Peace, Venture };
+    public static readonly string[] Kinds = { Battle, Landing, CivilWar, Recall, Pact, Powerful, Seat, Suit, Charge, Scheme, CalledOut, Slight, Favour, Bench, Office, Naming, Suitor, Evening, Leave, Request, Door, Triumph, Advice, PeaceSay, Peace, Venture };
     /// <summary>The answer that lets a thing lie with no command (an offer let pass).</summary>
     public const string LetItLie = "let_it_lie";
     private static readonly IRng NoRng = new SplitMix64Rng(0);
@@ -78,6 +78,7 @@ public static class Questions
         Seats(w, tc, content, ctx, me, house, list);
         Docket(w, content, ctx, me, house, list);
         SchemesFound(w, ctx, me, house, list);   // another house's agents found out against yours (round 2, E-04)
+        ACall(w, ctx, me, house, list);   // somebody has called you out (DuelCalls; docs/MILITARY.md, "Blade to blade")
         Slights(w, ctx, me, house, list);   // a slight from another house, to be answered (docs/ALIVE_PLAN.md, item 1)
         FavoursCalled(w, tc, ctx, me, house, list);   // a favour you owe, called in for coin
         Benches(w, content, ctx, me, list);
@@ -350,6 +351,30 @@ public static class Questions
         }
     }
 
+    // ---------------- called out (docs/MILITARY.md, "Blade to blade") ----------------
+    private static void ACall(World w, CommandContext ctx, Character me, House house, List<Question> list)
+    {
+        if (DuelCalls.Caller(w) is not { } by || w.House(by.HouseId) is not { } bh) return; string first = First(by), him = Pronoun.Him(by), he = Pronoun.He(by), his = Pronoun.His(by), He = Cap(he); uint h = FaceCast.Hash(by.Id + ":" + w.Turn + ":call");
+        string why = TableSystem.Why(w, by.Id, me.Id, against: true), root = why.Length == 0 || why is "slights" ? $"Asked why, {he} said that you would know, and that if you did not, that was why." : $"Asked why, {he} said it was {why}, and that {he} was tired of being polite about it.";
+        string scene = (h % 4) switch
+        {
+            0 => $"It is done at the foot of the Senate steps, at the hour when everybody is leaving. {by.Name} takes off one glove, finger by finger, and lays it on the wall beside your hand. “I should like that back,” {he} says. “Come and bring it to me.” People who had been going home find that they are in no hurry.",
+            1 => $"The letter is one line long, and it is not sealed, so your steward has read it, and so has whoever carried it. {by.Name} will be in the yard behind the old arsenal at first light on any day you like. “{He} said to say any day this year,” says the boy who brought it. “{He} said you were busy.”",
+            2 => $"At dinner {by.Name} waits until the plates have gone. Then {he} stands, and says it across the table, in a voice you could hear from the kitchens: {he} will meet you, with a blade, whenever you can find the time. Somebody laughs, and stops. Your host studies the salt.",
+            _ => $"Two friends of {by.Name} are in your hall, in their best coats, being very correct. They have been sent to ask whether you will meet {him}, and where. One of them has brought a list of places. The other looks at the pictures, and will not sit down."
+        };
+        var meet = new AnswerCallCommand(me.Id, AnswerCallCommand.Meet); var send = new AnswerCallCommand(me.Id, AnswerCallCommand.Champion); var mend = new AnswerCallCommand(me.Id, AnswerCallCommand.Amends); var no = new AnswerCallCommand(me.Id, AnswerCallCommand.No);
+        var ch = DuelCalls.Champion(w); int odds = FeudSystem.DuelOdds(me, by); bool hard = DuelCalls.As(w, by).Nature == "hot";
+        var answers = new List<QuestionAnswer> { new("meet", Voiced("“First light. I'll be the one who isn't yawning.”", $"Meet {him} yourself, one against one.", $"Meet {him} yourself."), meet, meet.Refusal(ctx), new[] { new StakeItem("duel", "crossed-sabres", odds, "win " + SchemeSystem.In100(odds), $"About how often a hand like yours beats one like {his}", true), Legitimacy(house, DuelCalls.WonStanding) },
+            $"You fight it yourself, blow by blow. {(hard ? $"{first} will not stop at a wound. You may yield, and most who yield are let live." : "It ends at the first deep wound.")} Win, and the house gains {DuelCalls.WonStanding} legitimacy; lose, and it is {DuelCalls.LostStanding}.") };
+        if (ch != null) answers.Add(new("champion", Voiced($"“{First(ch)} will stand for the house.”", $"Send {ch.Name} to the field in your place.", $"Send {First(ch)} instead."), send, send.Refusal(ctx), new[] { new StakeItem("duel", "crossed-sabres", FeudSystem.DuelOdds(ch, by), "win " + SchemeSystem.In100(FeudSystem.DuelOdds(ch, by)), $"That {ch.Name} wins", true) }, $"Whoever loses is wounded, and lives. The house gains 1 legitimacy or loses 1, and {First(ch)} will remember being sent."));
+        answers.Add(new("amends", Voiced("“What did I do, and what would mend it?”", $"Go to {him} without a blade, and ask.", "Go and ask."), mend, mend.Refusal(ctx), new[] { Legitimacy(house, -DuelCalls.AmendsStanding), Regard(w, by, me, DuelCalls.AmendsRegard) }, $"Some will say you were afraid. {first} will think {DuelCalls.AmendsRegard} the better of you."));
+        answers.Add(new("no", Voiced("“I have a province to run. Good morning.”", "Say no, and let them talk."), no, no.Refusal(ctx), new[] { Legitimacy(house, -DuelCalls.RefusedStanding) }, $"The house loses {DuelCalls.RefusedStanding} legitimacy, and {first} gets to tell the story."));
+        list.Add(new Question { Key = CalledOut + ":" + by.Id, Kind = CalledOut, Scene = h % 4 == 2 ? "hall-ring" : h % 4 == 0 ? "treaty-room" : "intrigue", Due = w.Turn, Title = by.Name + " Calls You Out", Body = scene + " " + root,
+            Facts = $"{by.Name} of {bh.Name} thinks {Counted.Figure(Opinion.Of(w, by, me))} of you. {He} is {by.Age}, and {(FeudSystem.Prowess(by) - FeudSystem.Prowess(me) >= 3 ? "better with a blade than you are" : FeudSystem.Prowess(me) - FeudSystem.Prowess(by) >= 3 ? "not so good with a blade as you are" : "about as good with a blade as you are")}.", Lapse = $"Left unanswered, it is a refusal: the house loses {DuelCalls.RefusedStanding} legitimacy.",
+            Cast = Roles(("rival", by.Id)), Go = "person:" + by.Id, GoSays = "See " + by.Name, Answers = answers.ToArray() });
+    }
+
     // ---------------- a slight from another house, answered (docs/ALIVE_PLAN.md, item 1, "Answering a rival") ----------------
     private static void Slights(World w, CommandContext ctx, Character me, House house, List<Question> list)
     {
@@ -361,7 +386,7 @@ public static class Questions
         var (friends, foes) = SlightSystem.Watchers(w, by);
         StakeItem[] Stood(params StakeItem[] items) => family ? items.Append(Regard(w, to, me, SlightSystem.StoodRegard)).ToArray() : items;
         int nth = w.Counter(SlightSystem.AnsweredKey); string Way(params string[] lines) => lines[nth % lines.Length];
-        var ask = Do(SlightSystem.Ask); var joke = Do(SlightSystem.Joke);
+        var field = Do(SlightSystem.Field); var ask = Do(SlightSystem.Ask); var joke = Do(SlightSystem.Joke);
         var question = new Question
         {
             Key = Slight + ":" + by.Id + ":" + to.Id, Kind = Slight, Scene = sl.Deed.Contains("theatre") ? "theatre-box" : Way("intrigue", "gallery-moon", "treaty-room", "hall-ring"), Due = sl.Turn + 1,
@@ -374,6 +399,8 @@ public static class Questions
             Cast = Roles(("rival", by.Id), ("slighted", family ? to.Id : null)), Go = "person:" + by.Id, GoSays = "See " + by.Name,
             Answers = new[]
             {
+                new QuestionAnswer("field", Voiced(Way("“Let {0} say it with a blade in {1} hand.”".Replace("{0}", Pronoun.Him(by)).Replace("{1}", Pronoun.His(by)), "“I am in the yard at first light. Tell them.”", "“Enough talk. Bring me my sword.”"), $"Call {him} out, one against one.", $"Call {him} out."), field, field.Refusal(ctx), Stood(new StakeItem("duel", "crossed-sabres", FeudSystem.DuelOdds(me, by), "win " + SchemeSystem.In100(FeudSystem.DuelOdds(me, by)), $"About how often a hand like yours beats one like {Pronoun.His(by)}", true)),
+                    $"To the first deep wound, and you fight it yourself, blow by blow. Win, and your house gains {DuelCalls.WonStanding} legitimacy; lose, and it is {DuelCalls.LostStanding} and a scar. If {first} will not come, {Counted.Mid(bh.Name)} loses {SlightSystem.FieldRefused}. {SlightSystem.ReadSays(w, by, SlightSystem.Field)}".TrimEnd()),
                 new QuestionAnswer("kind", Voiced(Way("“Two can play at that.”", $"“I know a story about {first}, too.”", "“They began it. We shall finish it.”"), $"Answer {him} in kind, before the same people."), kind, kind.Refusal(ctx), Stood(PoolCost(w, me, Pool.Influence, 1), Regard(w, by, me, -NeedleRivalCommand.TheyThink)),
                     $"A slight of your own, and the capital will know whose. {by.Name} thinks {NeedleRivalCommand.TheyThink} the worse of you{(cost > 0 ? $", and you {cost} the worse of {him}" : "")}. {SlightSystem.ReadSays(w, by, SlightSystem.InKind)}".TrimEnd()),
                 new QuestionAnswer("senate", Voiced(Way("“Let the Senate hear it, word for word.”", "“Read it into the record. All of it.”"), $"Lay it before the Senate, and let {bh.Name} answer for it.", "Lay it before the Senate."), senate, senate.Refusal(ctx), Stood(PoolCost(w, me, Pool.Influence, SlightSystem.SenateInfluence), TheirLegitimacy(bh, -SlightSystem.SenateTheirs), Legitimacy(house, SlightSystem.SenateOurs), Regard(w, by, me, SlightSystem.SenateRegard)),

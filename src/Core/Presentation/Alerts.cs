@@ -292,7 +292,8 @@ public static class Alerts
         // sign of a deadline was a line in the list of reports (tools/browser/answers.js, 2026-12-23)
         foreach (var q in m.Briefing.Where(b => !b.Resolved).Select(b => b.Item.Question).OfType<Question>())
             if (!list.Any(x => x.Go == Report + q.Key || q.Go.Length > 0 && x.Go == q.Go))
-                Add(q.Kind is Questions.Battle or Questions.Landing ? Military : q.Kind is Questions.Evening or Questions.Naming ? Family : q.Kind is Questions.Slight or Questions.Favour or Questions.Pact or Questions.Scheme ? Houses : Duty, Decision, $"{q.Title}: it waits on your answer", Report + q.Key);
+                Add(q.Kind is Questions.Battle or Questions.Landing ? Military : q.Kind is Questions.Evening or Questions.Naming ? Family : q.Kind is Questions.Slight or Questions.CalledOut or Questions.Favour or Questions.Pact or Questions.Scheme ? Houses : Duty, Decision, $"{q.Title}: it waits on your answer", Report + q.Key);
+        if (DuelCalls.Owed(w) is { } owed && DuelCalls.Foe(w, owed) is { } across) Add(Duty, Decision, $"You have agreed to meet {across.Name} on the field: go, before the year is out", Duel + owed);
         // with the accounts kept for the player, the market's news and next year's fuel are the steward's to read (docs/HOUSEHOLD.md, "Kept by your
         // steward"): what still shows is what is lost, and what only the head can answer
         if (HouseholdSystem.KeptFor(w, house)) list.RemoveAll(a => (a.Kind == Exchange && a.Severity is Info or Good) || (a.Go == Fuel && !FleetSystem.DryTanks(w, house.Id)));
@@ -301,6 +302,8 @@ public static class Alerts
 
     /// <summary>Where an alert for a question the game is waiting on goes: "report:" and the question's key opens its report.</summary>
     public const string Report = "report:";
+    /// <summary>Where an alert about a meeting agreed to goes: "duel:" and its key (DuelCalls) opens the field.</summary>
+    public const string Duel = "duel:";
     /// <summary>Where the alerts that answer a thing go (docs/QOL_PLAYTEST.md, item 3: each alert opens the control that answers it): the
     /// physicians (You, A life); the governor's chair of a world, open, on House, Estate ("house:estate:" and the world's id); the wars and
     /// their terms (Military, Wars); helium-3 on the Exchange.</summary>

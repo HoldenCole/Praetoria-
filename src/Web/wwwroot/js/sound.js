@@ -544,7 +544,7 @@
     } catch (e) { return false; }
   }
   // ------------------------------------------------------------------------------------------------------- the battle on the ground (js/ground.js)
-  const FIELD = { fire: .05, gun: .22, shell: .3, sky: 0, order: .1 }, fieldAt = {};
+  const FIELD = { fire: .05, gun: .22, shell: .3, sky: 0, order: .1, blade: .05, flesh: .1 }, fieldAt = {};
   /** What is heard over the field: "fire" (a few shots), "gun", "shell" (it lands), "sky" (the strike) or "order"; from the left (-1) to the right (1). */
   function ground(what, side) {
     try {
@@ -553,6 +553,8 @@
       const crack = (at, hz, q, a, len) => { const f = k.filter('bandpass', hz, q, out), g = k.gain(0, f); strike(g.gain, at, a, .001, len); k.noise(at, at + len + .05, g); }, thud = (at, hz, a, len) => { const g = k.gain(0, out), e = strike(g.gain, at, a, .004, len); k.osc('sine', hz, at, e, g); k.osc('sine', hz * .52, at, e, g); };
       if (what === 'fire') { const n = 2 + (Math.random() * 4 | 0), far = .45 + Math.random() * .55, hz = 1100 + Math.random() * 1700; for (let i = 0; i < n; i++) crack(t + i * (.055 + Math.random() * .03), hz * (.94 + Math.random() * .12), .9, .085 * far, .05); }
       else if (what === 'gun') { thud(t, 92, .3, .3); crack(t, 420, .6, .2, .16); }
+      else if (what === 'blade') { const hz = 2300 + Math.random() * 900; crack(t, hz, 14, .5, .5); crack(t, hz * 1.52, 18, .3, .35); crack(t, hz * 2.31, 20, .16, .22); crack(t, 5200, 1, .12, .03); }
+      else if (what === 'flesh') { thud(t, 120, .32, .12); crack(t, 700, .8, .2, .07); }
       else if (what === 'shell') { thud(t, 58, .5, .7); crack(t, 260, .4, .42, .55); crack(t + .03, 1300, .5, .1, .25); }
       else if (what === 'sky') { for (let i = 0; i < 6; i++) { thud(t + i * .11, 48 + i * 3, .5, 1.1); crack(t + i * .11, 220, .35, .4, .8); } }
       else { crack(t, 2100, 3, .035, .03); crack(t + .07, 2500, 3, .03, .03); }

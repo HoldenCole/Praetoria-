@@ -1,0 +1,97 @@
+@inject Sound Sfx
+@implements IDisposable
+@using Microsoft.JSInterop
+@using Praetoria.Core.State
+@using Praetoria.Core.Presentation
+@using DS = Praetoria.Core.Systems.DuelSystem
+@* Two people with blades (docs/MILITARY.md, "Blade to blade"), a beat at a time: the other's body gives away what is coming, the player answers it, and js/duel.js shows what came of it. The rules are Core's DuelSystem.
+   What the end of it means is for whoever opened the window. *@
+<div class="du" data-duel="@(_d.Over ? "over" : _d.Mercy ? "mercy" : _on ? "fight" : "brief")" data-beat="@_d.Beats.Count" data-tell="@_d.Tell" data-busy="@_busy" data-keeps-keys="1" tabindex="-1" @ref="_root" @onkeydown="Key" style="--us:@_d.Me.Colour;--them:@_d.Foe.Colour">
+    <div class="du-stage" @ref="_stage"></div>
+    <header class="du-head">@Side(0)<div class="du-title"><h1>@Title</h1><p>@(_d.Terms == "touch" ? "Blunted blades, first to three touches" : _d.Terms == "blood" ? "To the first deep wound" : _d.Terms == "death" ? "To the death" : "Until one of you yields")</p></div>@Side(1)</header>
+    <div class="du-foot">
+        @if (!_on)
+        {
+            <div class="du-say"><p>@Brief</p><p class="du-dim">Watch what they are about to do, and answer it. The figures on each blow are the chance in a hundred that it touches them, and that you are touched. Whoever is off balance is easy to hit, so make them miss first.</p></div>
+            <div class="du-acts"><button class="plate-btn" data-duel-begin="1" @onclick="Begin">Draw</button>@if (OnClose.HasDelegate) { <button class="gd-btn" data-duel-back="1" @onclick="OnClose">Not yet</button> }</div>
+        }
+        else if (_d.Over)
+        {
+            <div class="du-say" data-duel-end="@_d.End" data-duel-won="@(_d.Winner == 0 ? 1 : 0)"><h2>@(_d.Winner == 0 ? "You have won" : _d.End == "killed" ? "You are killed" : "You have lost")</h2><p>@_last @DuelProse.Ending(_d)</p></div><div class="du-acts"><button class="plate-btn" data-duel-done="1" @onclick="() => OnDone.InvokeAsync(_d)">Go on</button></div>
+        }
+        else if (_d.Mercy)
+        {
+            <div class="du-say" data-duel-mercy="1"><p>@_last @DuelProse.Ending(_d)</p></div>
+            <div class="du-acts"><button class="plate-btn" data-duel-spare="1" title="@SpareSays" @onclick="() => Decide(false)">Let @Him live</button><button class="gd-btn" data-duel-kill="1" title="@KillSays" @onclick="() => Decide(true)">Finish it</button></div>
+        }
+        else
+        {
+            <div class="du-say" aria-live="polite">@if (_last.Length > 0) { <p class="du-dim">@_last</p> }<p class="du-tell" data-duel-tell="1">@(_busy ? "" : _tell)</p></div>
+            <div class="du-moves">
+                @for (int i = 0; i < Blow.All.Length; i++)
+                {
+                    string m = Blow.All[i]; var o = DS.Odds(_d, m); string? no = DS.Cannot(_d, 0, m); int key = i + 1;
+                    <button class="du-move" data-blow="@m" data-touch="@o.Touch" data-touched="@o.Touched" disabled="@(_busy || no != null)" title="@(no ?? $"{DuelProse.Good(m)} (key {key})")" @onclick="() => Strike(m)">
+                        <b>@DuelProse.Name(m)</b>
+                        <span class="du-odds"><i class="hit" style="--v:@o.Touch%"></i><em>@(o.Touch > 0 ? $"touch {o.Touch}" : "no touch")</em></span>
+                        <span class="du-odds"><i class="hurt" style="--v:@o.Touched%"></i><em>@(o.Touched > 0 ? $"touched {o.Touched}" : "safe")</em></span>
+                        <small>@(o.Opens ? "throws them off balance" : o.Opened ? "leaves you open" : m == Blow.Guard && !(_d.Tell is Blow.Cut or Blow.Thrust or Blow.Close) ? "gets your breath back" : "")</small>
+                    </button>
+                }
+            </div>
+            <div class="du-acts small"><button class="gd-btn" data-duel-yield="1" disabled="@_busy" title="@(_d.Terms == "death" ? "Ask for quarter. To the death, it may not be given." : "Ask for quarter. You lose, and you live.")" @onclick="Yield">Yield</button><button class="gd-btn" data-duel-leave="1" disabled="@_busy" title="See the end of it without choosing each blow. You fight as well as your hand is, and no better." @onclick="Rest">Fight it out</button></div>
+        }
+    </div>
+    @if (_fault) { <p class="gd-fault">This is drawn with WebGL, and the browser would not start it. The fight can still be fought by its words.</p> }
+</div>
+@code {
+    [Parameter, EditorRequired] public DuelFight Fight { get; set; } = default!;
+    [Parameter] public string Title { get; set; } = "Blade to blade";
+    [Parameter] public string Brief { get; set; } = "";
+    [Parameter] public string SpareSays { get; set; } = "They will be wounded, and will remember who let them go.";
+    [Parameter] public string KillSays { get; set; } = "They die here.";
+    /// <summary>The blood the faces are painted from, for people who are not of the saga; and whether they are of it.</summary>
+    [Parameter] public Func<string, string>? Blood { get; set; }
+    [Parameter] public bool Saga { get; set; } = true;
+    [Parameter] public EventCallback<DuelFight> OnDone { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Inject] private IJSRuntime Js { get; set; } = default!;
+    private DuelFight _d = default!; private ElementReference _root, _stage; private DotNetObjectReference<DuelWindow>? _self; private bool _on, _busy, _open, _fault, _gone; private string _tell = "", _last = ""; private readonly HashSet<string> _said = new();
+    private string Him => _d.Foe.Sex == "female" ? "her" : "him";
+    protected override void OnInitialized() => _d = Fight;
+    protected override async Task OnAfterRenderAsync(bool first)
+    {
+        if (!first) return; try { await _root.FocusAsync(true); } catch (Exception) { } _self = DotNetObjectReference.Create(this);
+        try { _open = await Js.InvokeAsync<bool>("praetoriaDuel.open", _stage, _self, System.Text.Json.JsonSerializer.Serialize(new { scene = _d.Scene, sides = _d.Sides.Select(s => new { sex = s.Sex, colour = s.Colour }).ToArray(), tell = Told() })); _fault = !_open && !_gone; } catch (JSException) { _fault = true; }
+        if (_fault) StateHasChanged();
+    }
+    private object Told() => new { a = _d.Tell, b = _d.Doubt, sure = _d.Sure, doubt = _d.Doubt.Length > 0 };
+    private void Begin() { _on = true; _tell = DuelProse.Tell(_d, _said); Sfx.Mood(Soundscape.War); _ = _root.FocusAsync(true).AsTask(); }
+    private async Task Show(DuelBeat b)
+    {
+        if (!_open) return; string end = _d.Winner >= 0 ? _d.End : "";
+        try { await Js.InvokeVoidAsync("praetoriaDuel.beat", System.Text.Json.JsonSerializer.Serialize(new { did = new[] { b.A, b.B }, hurt = new[] { b.HurtA, b.HurtB }, where = new[] { b.WhereA, b.WhereB }, open = new[] { b.OpenA, b.OpenB }, breath = _d.Sides.Select(s => s.Breath / 100).ToArray(), ground = _d.Sides.Select(s => s.Ground).ToArray(), tell = Told(), end, winner = _d.Winner })); } catch (JSException) { }
+    }
+    private async Task Strike(string m)
+    {
+        if (_busy || !_on || _d.Winner >= 0 || DS.Cannot(_d, 0, m) != null) return; _busy = true; var b = DS.Play(_d, m); await Show(b); if (_gone) return; _last = DuelProse.Beat(_d, b, _said); if (_d.Winner < 0) _tell = DuelProse.Tell(_d, _said); else Over(); _busy = false; StateHasChanged(); try { await _root.FocusAsync(true); } catch (Exception) { }
+    }
+    private void Over() { if (_d.Over) Sfx.Play(_d.Winner == 0 ? Soundscape.Victory : Soundscape.Defeat); }
+    private async Task Yield() { if (_busy || _d.Winner >= 0) return; _busy = true; DS.Yield(_d); _last = ""; await Show(new(_d.Beats.Count + 1, Blow.Guard, Blow.Guard, 0, 0, "", "", 0, 0, "")); _busy = false; Over(); }
+    private async Task Rest() { if (_busy) return; while (_d.Winner < 0 && !_gone) await Strike(DS.Own(_d)); }
+    private async Task Decide(bool kill) { if (!_d.Mercy) return; DS.Decide(_d, kill); _last = ""; Over(); if (_open) try { await Js.InvokeVoidAsync("praetoriaDuel.end", _d.End); } catch (JSException) { } }
+    private Task Key(KeyboardEventArgs e) { if (!_on) { if (e.Key == "Enter") Begin(); return Task.CompletedTask; } return e.Key.Length == 1 && e.Key[0] is >= '1' and <= '6' ? Strike(Blow.All[e.Key[0] - '1']) : Task.CompletedTask; }
+    [JSInvokable] public void Sound(string what, double pan) { _ = Js.InvokeVoidAsync("praetoriaSound.ground", what == "hit" ? "flesh" : "blade", pan, 1); }
+    private RenderFragment Side(int s) => __builder =>
+    {
+        var x = _d.Sides[s];
+        <div class="du-who @(s == 0 ? "ours" : "theirs") @(x.Down ? "down" : "")" data-blood="@((int)Math.Max(0, x.Blood))" data-breath="@((int)x.Breath)" data-open="@x.Open" style="--c:@x.Colour">
+            <Portrait Id="@(x.Id.Length > 0 ? x.Id : "captain:" + x.Name)" Name="@x.Name" Sex="@x.Sex" Age="@x.Age" Ancestry="@(Saga ? null : Blood?.Invoke(x.Id))" Accent="@x.Colour" Size="84" Unborn="@(!Saga)" Opens="false" Titled="false" Career="naval" Rank="3" />
+            <div><b>@x.Name</b>
+                <span class="du-bar blood" title="Blood. At nothing, they are down."><i style="width:@((int)Math.Max(0, x.Blood))%"></i></span>
+                <span class="du-bar breath" title="Breath. Every blow costs some. Out of breath, a hand is slow and easy to read."><i style="width:@((int)x.Breath)%"></i></span>
+                <small>@(_d.Terms == "touch" ? $"{x.Hits} of {DS.Touches} touches" : DuelProse.State(x))</small></div>
+        </div>
+    };
+    public void Dispose() { _gone = true; _ = Js.InvokeVoidAsync("praetoriaDuel.close"); _self?.Dispose(); }
+}

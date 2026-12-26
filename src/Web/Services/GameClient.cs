@@ -211,6 +211,14 @@ public sealed class GameClient
     public string? WorkPicture(string id) => WorkArt.Contains(id) ? $"img/works/{id}.webp" : null;
     public void ShowProfile(string id) { if (World?.Char(id) == null || ProfileId == id) return; ProfileId = id; Notify(); }
     /// <summary>What came of a ruse of war, told over the whole page by the shell: a docked window would cut it at its edge (the playtest of 2026-12-26).</summary>
+    // ---- the head's own duels (docs/MILITARY.md, "Blade to blade") ----
+    private string _duel = "", _duelPut = "";
+    /// <summary>The meeting whose window stands open, by its key (DuelCalls), or null: one that was opened, or one agreed to and not put off.</summary>
+    public string? DuelKey => World == null || Turn == null ? null : _duel.Length > 0 ? _duel : Praetoria.Core.Systems.DuelCalls.Owed(World) is { } k && _duelPut != k + ":" + World.Turn ? k : null;
+    public void OpenDuel(string key) { _duel = key; _duelPut = ""; Notify(); }
+    /// <summary>The window closed with nothing fought: a meeting agreed to waits until the year's end.</summary>
+    public void PutOffDuel() { _duelPut = DuelKey + ":" + (World?.Turn ?? 0); _duel = ""; Notify(); }
+    public void DuelFought(Praetoria.Core.State.DuelFight d) { string? key = DuelKey; _duel = ""; if (key != null && World != null) Settle(new FoughtDuelCommand(World.ProtagonistId, key, d)); }
     public Praetoria.Core.State.Ruse? RuseTold { get; private set; }
     private Func<Task>? _ruseThen;
     public void TellRuse(Praetoria.Core.State.Ruse? r, Func<Task>? then = null) { if (r == null) return; RuseTold = r; _ruseThen = then; Notify(); }

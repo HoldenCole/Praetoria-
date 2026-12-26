@@ -156,6 +156,7 @@
             if (a.Command != null && G.Execute(a.Command) && G.Turn!.Questions.FirstOrDefault(q => !q.Resolved && q.Question!.Kind == Questions.Evening) is { } evening) { G.CloseProfile(); OnGo.InvokeAsync(Alerts.Report + evening.Question!.Key); }
             return;
         }
+        if (a.Go.StartsWith("bout:", StringComparison.Ordinal)) { G.CloseProfile(); G.OpenDuel(a.Go); return; }   // the yard, and blunted blades (Core's DuelCalls)
         if (a.Go.Length > 0) { G.CloseProfile(); OnGo.InvokeAsync(a.Go); return; }
         if (a.Command == null) return;
         if (a.Ask == "treaty") G.AskTreatyMarriage(a.AskBody, a.Command);

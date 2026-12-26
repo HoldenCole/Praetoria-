@@ -1,3 +1,4 @@
+using Praetoria.Core.State;
 using Praetoria.Core.Systems;
 
 namespace Praetoria.Core.Commands;
@@ -26,4 +27,31 @@ public sealed class FeudCommand : ICommand
         var w = ctx.World;
         FeudSystem.Act(w, w.Char(ActorId)!, w.Feuds.First(f => f.Id == _feudId), _what, _championId.Length > 0 ? w.Char(_championId) : null, ctx.Rng);
     }
+}
+
+/// <summary>What the head says to somebody who has called them out (DuelCalls): meet them, send somebody of the house, ask what would mend it, or say no.</summary>
+public sealed class AnswerCallCommand : ICommand
+{
+    public const string Meet = "meet", Champion = "champion", Amends = "amends", No = "no";
+    private readonly string _how;
+    public AnswerCallCommand(string actorId, string how) { ActorId = actorId; _how = how; }
+    public string ActorId { get; }
+    public string Describe() => "answer the call: " + _how;
+    public string Said(World w) => _how switch { Meet => "Take the field", Champion => "Send somebody to the field in your place", Amends => "Ask what would mend it", _ => "Refuse the field" };
+    public string? Refusal(CommandContext ctx) => ctx.World.ProtagonistId != ActorId ? "no one to answer" : DuelCalls.AnswerRefusal(ctx.World, _how);
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) => DuelCalls.Answer(ctx.World, _how);
+}
+
+/// <summary>A duel the head has fought with their own hand (DuelCalls.Settle). Final: nobody takes back a blow.</summary>
+public sealed class FoughtDuelCommand : ICommand
+{
+    private readonly string _key; private readonly DuelFight _fight;
+    public FoughtDuelCommand(string actorId, string key, DuelFight fight) { ActorId = actorId; _key = key; _fight = fight; }
+    public string ActorId { get; }
+    public string Describe() => "fought " + _key;
+    public string Said(World w) => _key.StartsWith("bout:", StringComparison.Ordinal) ? $"Cross blades with {DuelCalls.Foe(w, _key)?.Name}" : $"Fight {DuelCalls.Foe(w, _key)?.Name}";
+    public string? Refusal(CommandContext ctx) => !_fight.Over ? "it is not over" : ctx.World.ProtagonistId != ActorId || DuelCalls.Foe(ctx.World, _key) == null ? "there is nobody to fight" : _key.StartsWith("bout:", StringComparison.Ordinal) ? DuelCalls.BoutRefusal(ctx.World, ctx.World.Protagonist, DuelCalls.Foe(ctx.World, _key)) : null;
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) => DuelCalls.Settle(ctx.World, _key, _fight);
 }

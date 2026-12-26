@@ -14,6 +14,7 @@
     string Name(string houseId) => w.House(houseId)?.Name ?? houseId;
     string? No(BloodFeud f, string what, Character? champion = null) => FeudSystem.ActRefusal(w, p, f, what, champion);
     void Do(BloodFeud f, string what, string champion = "") => G.Execute(new FeudCommand(pid, f.Id, what, champion));
+    void Meet(BloodFeud f) { if (FeudSystem.Blamed(w, f) is { } b && FeudSystem.TakesTheField(b)) G.OpenDuel("feud:" + f.Id); else Do(f, FeudCommand.Challenge); }
     var champions = w.LivingCharacters().Where(c => c.HouseId == house.Id && c.Id != pid && c.Age >= DynastySystem.AgeOfMajority && FeudSystem.TakesTheField(c)).OrderByDescending(FeudSystem.Prowess).ThenBy(c => c.Id, StringComparer.Ordinal).Take(2).ToList();
 }
 @* Blood between houses (docs/FEUD.md) on the You window: each debt of blood one entry, its arms and what it has cost, and what can be
@@ -47,7 +48,7 @@
                 {
                     <div class="you-acts">
                         <Plate Label="Call them out" Icon="crossed-sabres" Small="true" CostText="@(blamed != null && challenge == null ? $"{odds} in 100" : "")" Locked="@(challenge != null)" Disabled="@(challenge != null)" Need="@LifePanel.Say(challenge)" ShowNeed="false"
-                               Tip="@CallTip(odds)" OnClick="() => Do(f, FeudCommand.Challenge)" />
+                               Tip="@CallTip(odds)" OnClick="() => Meet(f)" />
                         @foreach (var c in champions)
                         {
                             var who = c; string? no = No(f, FeudCommand.Challenge, who); int o = blamed != null ? FeudSystem.DuelOdds(who, blamed) : 0;
@@ -81,7 +82,7 @@
                 {
                     int o = 100 - FeudSystem.DuelOdds(asker, p);
                     <div class="you-acts"><span class="you-lbl"><b>@asker.Name</b> has called you out.</span>
-                        <Plate Label="Take the field" Icon="crossed-sabres" Small="true" CostText="@($"{o} in 100")" Locked="@(No(f, FeudCommand.Fight) != null)" Disabled="@(No(f, FeudCommand.Fight) != null)" Need="@LifePanel.Say(No(f, FeudCommand.Fight))" ShowNeed="false" Tip="@($"[crossed-sabres] Take the field\nYou would win about {o} times in a hundred. The loser dies four times in ten. It ends there whoever falls.")" OnClick="() => Do(f, FeudCommand.Fight)" />
+                        <Plate Label="Take the field" Icon="crossed-sabres" Small="true" CostText="@($"{o} in 100")" Locked="@(No(f, FeudCommand.Fight) != null)" Disabled="@(No(f, FeudCommand.Fight) != null)" Need="@LifePanel.Say(No(f, FeudCommand.Fight))" ShowNeed="false" Tip="@($"[crossed-sabres] Take the field\nA hand like yours beats one like theirs about {o} times in a hundred, and you fight it yourself, blow by blow. It ends there whoever falls.")" OnClick="@(() => G.OpenDuel("feud:" + f.Id))" />
                         <Plate Label="Do not come" Small="true" Tip="@($"Your house loses {FeudSystem.FieldRefusedStanding} standing, it is remembered of you, and what they do next is on you.")" OnClick="() => Do(f, FeudCommand.Decline)" /></div>
                 }
                 else
@@ -100,7 +101,7 @@
     private static readonly string Rule = "A death laid at a house's door is a debt of blood. Unanswered past " + FeudSystem.GraceYears + " years it costs the house standing; after " + FeudSystem.LetLieYears + " years it is let lie whether you say so or not. A house in your debt votes against what you move and will not marry yours.";
     private static string FirstName(string name) => name.Split(' ')[0];
     private const string TakeTip = "[credits] Take the price\nThe money comes to the house and the debt is ended. The dead person's near kin think the less of you for it.";
-    private static string CallTip(int odds) => "[crossed-sabres] Call them out\nMeet them yourself, one against one. You would win about " + odds + " times in a hundred. The loser dies four times in ten and is otherwise wounded. However it falls, it ends there, and a death in it is nobody's to avenge. If they will not come, their house loses " + FeudSystem.FieldRefusedStanding + " standing.";
+    private static string CallTip(int odds) => "[crossed-sabres] Call them out\nMeet them yourself, one against one. A hand like yours beats one like theirs about " + odds + " times in a hundred, and you fight it yourself, blow by blow. However it falls, it ends there, and a death in it is nobody's to avenge. If they will not come, their house loses " + FeudSystem.FieldRefusedStanding + " standing.";
     private static string LieTip(BloodFeud f) => "Let it lie\nSay that it is let lie. It costs the house " + Math.Max(0, FeudSystem.LetLieStanding - f.Shame) + " standing, the dead person's near kin take it hard, and the other house had not expected it.";
     protected override void OnInitialized() => G.Changed += OnChanged;
     private void OnChanged() => InvokeAsync(StateHasChanged);

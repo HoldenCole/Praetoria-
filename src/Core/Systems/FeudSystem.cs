@@ -62,7 +62,8 @@ public static class FeudSystem
 
     /// <summary>How a person fights, one against one: what they know of fighting, their service, their health and their years.</summary>
     public static int Prowess(Character c) =>
-        c.Skill("tactics") + c.Skill("gunnery") + (c.CareerTrack == "military" ? c.CareerRank : 0) + (c.Health >= 80 ? 1 : c.Health < LifeSystem.Sound ? -2 : 0) - Math.Max(0, c.Age - 45) / 5;
+        c.Skill("tactics") + c.Skill("gunnery") + (c.CareerTrack == "military" ? c.CareerRank : 0) + (c.Health >= 80 ? 1 : c.Health < LifeSystem.Sound ? -2 : 0) - Math.Max(0, c.Age - 45) / 5
+        + (c.AptitudeTraits.Contains("Duelist") ? 3 : 0) + (c.Flags.Contains(DuelCalls.PractisedChar + "1") ? 1 : 0) + (c.Flags.Contains(DuelCalls.PractisedChar + "2") ? 1 : 0) + (c.Flags.Contains(DuelCalls.PractisedChar + "3") ? 1 : 0);
     /// <summary>The chance in a hundred that the challenger wins.</summary>
     public static int DuelOdds(Character challenger, Character other) => Math.Clamp(50 + (Prowess(challenger) - Prowess(other)) * DuelPerPoint, DuelFloor, DuelCeiling);
 
@@ -129,7 +130,7 @@ public static class FeudSystem
     {
         f.Ended = how; f.EndedTurn = w.Turn; if (w.Char(f.AskerId) is { } asker) asker.Flags.Remove(AsksChar + f.Asked); f.Asked = ""; f.AskerId = "";
         if (w.Char(f.BlamedId) is { } b && !w.Feuds.Any(o => o.Open && o.BlamedId == b.Id)) b.Flags.Remove(BlamedChar);
-        Standing(w);
+        Standing(w); DuelCalls.Tick(w);
     }
 
     /// <summary>Keep the two standing flags true to what the player's house is owed and owes.</summary>
@@ -203,12 +204,19 @@ public static class FeudSystem
     /// nobody's to avenge.</summary>
     public static Character Duel(World w, BloodFeud f, Character challenger, Character blamed, int roll, int fate)
     {
-        bool won = roll < DuelOdds(challenger, blamed); var winner = won ? challenger : blamed; var loser = won ? blamed : challenger;
+        bool won = roll < DuelOdds(challenger, blamed); var winner = won ? challenger : blamed;
+        Settled(w, f, challenger, blamed, winner, fate < DuelDeathPct, true, (fate * 7 + roll) % 100 < DuelWinnerWoundPct); return winner;
+    }
+
+    /// <summary>What a meeting over a death leaves behind it, however it was decided: by the odds, or by the head's own hand (DuelCalls).</summary>
+    public static void Settled(World w, BloodFeud f, Character challenger, Character blamed, Character winner, bool killed, bool loserHurt, bool winnerHurt)
+    {
+        var loser = winner.Id == challenger.Id ? blamed : challenger;
         Bump(w, DuelsKey); winner.Flags.Add(WonDuelChar);
         LifeSystem.Note(w, winner, "victory", $"Met {loser.Name} over the death of {f.VictimName}, and won.");
         if (challenger.Id == w.ProtagonistId || blamed.Id == w.ProtagonistId || Mine(w, challenger.HouseId) || Mine(w, blamed.HouseId)) Mark(w, DuelFoughtFlag);
         End(w, f, "duel"); Bump(w, DuelKey);
-        if (fate < DuelDeathPct)
+        if (killed)
         {
             w.Log($"{challenger.Name} of {w.House(challenger.HouseId)?.Name} and {blamed.Name} of {w.House(blamed.HouseId)?.Name} met over the death of {f.VictimName}. {loser.Name} was killed. It was done in the open, and it ended there.");
             foreach (var kin in w.LivingCharacters().Where(c => c.HouseId == loser.HouseId && c.Id != loser.Id).ToList()) Regard(w, kin, winner, DuelKinRegard);
@@ -217,11 +225,12 @@ public static class FeudSystem
         else
         {
             w.Log($"{challenger.Name} of {w.House(challenger.HouseId)?.Name} and {blamed.Name} of {w.House(blamed.HouseId)?.Name} met over the death of {f.VictimName}. {loser.Name} was cut down and yielded. It ended there.");
-            LifeSystem.Wound(w, loser, $"in a duel with {winner.Name}");
+            if (loserHurt) LifeSystem.Wound(w, loser, $"in a duel with {winner.Name}");
         }
-        if (winner.Alive && (fate * 7 + roll) % 100 < DuelWinnerWoundPct) LifeSystem.Wound(w, winner, $"in a duel with {loser.Name}");
-        return winner;
+        if (winner.Alive && winnerHurt) LifeSystem.Wound(w, winner, $"in a duel with {loser.Name}");
     }
+    /// <summary>What was asked over a debt has been answered: the asker waits no longer.</summary>
+    public static void Unask(World w, BloodFeud f) { if (f.Asked.Length == 0) return; w.Char(f.AskerId)?.Flags.Remove(AsksChar + f.Asked); f.Asked = ""; f.AskerId = ""; }
 
     /// <summary>The best of a house to send to the field: an adult, sound, who would go.</summary>
     public static Character? Champion(World w, string houseId) =>

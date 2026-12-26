@@ -298,6 +298,10 @@ else
         @if (_battle != null && G.World != null) { <BattleWindow BattleId="@_battle" Left="@(_left?.Id == _battle ? _left : null)" OnClose="() => _battle = null" /> }
         @if (_landing != null && G.World != null) { <LandingWindow @ref="_landWin" @key="_landing" LandingId="@_landing" Left="@(_ashore?.Id == _landing ? _ashore : null)" OnClose="() => { _landing = null; _ashore = null; }" /> }
         @if (G.RuseTold is { } ruse && G.World != null) { <RuseWindow Ruse="@ruse" OnClose="() => G.CloseRuse()" /> }   @* over a battle or a landing it was sprung in *@
+        @if (G.DuelKey is { } duelKey && G.World is { } dw && Praetoria.Core.Systems.DuelCalls.Build(dw, duelKey) is { } duel)
+        {
+            <DuelWindow @key="@(duelKey + ":" + dw.Turn)" Fight="@duel" Title="@Praetoria.Core.Systems.DuelCalls.Title(dw, duelKey)" Brief="@Praetoria.Core.Systems.DuelCalls.Brief(dw, duelKey)" SpareSays="@Praetoria.Core.Systems.DuelCalls.Spare(dw, duelKey)" KillSays="@Praetoria.Core.Systems.DuelCalls.Kill(dw, duelKey)" OnDone="d => G.DuelFought(d)" OnClose="() => G.PutOffDuel()" />
+        }
         @if (_yard != null) { <ShipyardBox SystemId="@_yard" OnClose="() => _yard = null" OnGo="to => { _yard = null; Go(to); }" /> }
         @if (_box == "fill") { <FillPostsBox OnClose="() => _box = null" /> } else if (_box == "finder") { <FinderBox OnClose="() => _box = null" OnGo="to => { _box = null; Go(to); }" /> }
         <ProfileCard OnGo="Go" />
@@ -632,6 +636,8 @@ else
     private void Go(string id)
     {
         // an alert for a question the game is waiting on opens its report (docs/EVENTS.md, "Answers the game waits on")
+        if (id.StartsWith(Alerts.Duel, StringComparison.Ordinal)) { G.OpenDuel(id[Alerts.Duel.Length..]); return; }
+        if (id.StartsWith("bout:", StringComparison.Ordinal)) { G.OpenDuel(id); return; }
         if (id.StartsWith(Alerts.Report, StringComparison.Ordinal))
         {
             string key = id[Alerts.Report.Length..];

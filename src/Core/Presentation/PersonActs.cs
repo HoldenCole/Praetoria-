@@ -37,6 +37,9 @@ public static class PersonActs
         var evening = new AskEveningCommand(pid, them.Id);
         if (evening.Refusal(ctx) is not "" and var spent)
             list.Insert(0, new PersonAct("evening", "Spend an evening together", "kind", $"An evening with {them.Name}, as a scene: {Pronoun.He(them)} has something to say, you choose what to say back, and {Pronoun.He(them)} will bring it up again. One a year, and it costs nothing.", spent, evening, "", Go: "evening"));
+        // a bout in the yard, with one of the house or a friend (DuelCalls)
+        if (grown && (ours || regard >= 20) && DuelCalls.BoutRefusal(w, me, them) is var boutNo)
+            list.Add(new PersonAct("bout", "Cross blades in the yard", "kind", $"Blunted blades, first to {Counted.Word(DuelSystem.Touches)} touches, and you fight it yourself. {them.Name} thinks {DuelCalls.BoutRegard} the better of you, and your strain falls by {DuelCalls.BoutStrain}, whoever wins. Every {Counted.Word(DuelCalls.BoutsAStep)} bouts make you a little better with a blade, up to {Counted.Word(DuelCalls.BoutSteps * DuelCalls.BoutsAStep)} of them. One a year.", boutNo, null, "", Go: "bout:" + them.Id));
         if (ours)
         {
             var gift = new WealthCommand(pid, WealthCommand.Gift, them.Id, PurseSum.ToString());
