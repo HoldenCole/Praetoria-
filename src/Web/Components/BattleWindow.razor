@@ -34,9 +34,10 @@
     string kicker = live != null ? $"Round {b.Rounds.Count + 1} of {b.Length}" : "The result";
     int staff = att ? b.Chance : 100 - b.Chance;
     var foeAdmiral = !them.Unled && them.LeadsNowId.Length > 0 ? w.Char(them.LeadsNowId) : null;
-    if (_seenRounds != b.Rounds.Count + (live == null ? 100 : 0)) { _seenRounds = b.Rounds.Count + (live == null ? 100 : 0); _skip = false; if (b.Rounds.Count > 0) Playing(); }
+    if (_seenRounds != b.Rounds.Count + (live == null ? 100 : 0)) { _seenRounds = b.Rounds.Count + (live == null ? 100 : 0); _skip = b.Rounds is [{ Live: true }]; if (b.Rounds.Count > 0 && !_skip) Playing(); }
     bool winged = FleetSystem.InWings(b);
     var signs = live != null && winged ? fs.SignsOf(w, b, mine) : new();
+    @if (_fight != null) { <FleetWindow Fight="_fight" Faces="@(new[] { b.Attacker.LeadsNowId, b.Defender.LeadsNowId })" Blood="@(Stage == null ? null : Stage.Blood)" Saga="@(Stage == null)" OnClose="() => { _fight = null; }" OnDone="Fought" /> return; }
     <Box data-battle="@b.Id" data-battle-over="@(live == null ? "1" : "0")" BoxClass="battle-box" Glyph="crossed-sabres" Kicker="@kicker" Title="@("Battle at " + b.Place)" Width="min(112rem, calc(100vw - 2rem))" OnClose="Close">
         <ChildContent>
             @if (live != null) { if (Stage == null) { <CoachHint In="battle" /> } }
@@ -149,6 +150,7 @@
         </ChildContent>
         <Foot>
             <Check Class="bt-sums-all" Label="Show the sums" Value="@_sums" Tip="Open the working under every round: the dice, each side's fire and the damage it did. Remembered." OnChange="SetSums" />
+            @if (live != null && fs.FightRefusal(w, b, mine) == null) { <button class="btn primary" data-battle-fight="1" title="Fight it ship by ship, as it happens: draw their courses, get behind the enemy, board and burn. It takes about four minutes, and time can be stopped. Or play it here in rounds, a card at a time." @onclick="TakeHand">Command the fleet yourself</button> }
             @if (live != null) { <button class="btn" data-battle-leave="1" title="@(Cap(Questions.LeaveTo(w, us)) + (Questions.Led(w, us) ? " fights" : " fight") + " the rounds that are left, at once")" @onclick="Leave">Leave it to @Questions.LeaveTo(w, us)</button> }
             @if (live == null && OnAgain.HasDelegate) { <button class="btn" data-battle-again="1" @onclick="OnAgain">Fight it again</button> }
             @if (live != null) { var off = BattleTactics.Card(BattleTactics.Withdraw); <button class="btn bt-off" data-tactic="withdraw" title="@off.Says" @onclick="() => Play(BattleTactics.Withdraw, fs.TacticRefusal(w, us, BattleTactics.Withdraw))">Withdraw</button> }
@@ -160,7 +162,7 @@
     /* redrawn whenever the game changes, wherever the act was done (a confirm box, Undo, a report): a part with no changing parameter is
        otherwise left as it was drawn (the persona loop, round 3, paradox 32: the Ledger's gifts stood stale after the library) */
     private static string Cap(string s) => char.ToUpperInvariant(s[0]) + s[1..];
-    protected override void OnInitialized() => G.Changed += Redraw;
+    protected override void OnInitialized() { G.Changed += Redraw; if (InHand && Stage != null) { _b = Stage.Battle; TakeHand(); } }
     private void Redraw() => InvokeAsync(StateHasChanged);
     public void Dispose() => G.Changed -= Redraw;
     [Parameter] public string BattleId { get; set; } = "";
@@ -184,6 +186,8 @@
     private bool _show;
     /// <summary>A battle fought before the window opened (left to the admiral from its question), for its result.</summary>
     [Parameter] public JoinedBattle? Left { get; set; }
+    /// <summary>Open with the fleet in hand, ship by ship; the cards are behind it.</summary>
+    [Parameter] public bool InHand { get; set; }
 
     protected override async Task OnAfterRenderAsync(bool first)
     {
@@ -244,6 +248,7 @@
     /// side's fire and the damage it did (G-09). With <paramref name="head"/>, a line naming the round and the cards first (the result's log).</summary>
     private RenderFragment Account(string battleId, IReadOnlyList<BattleRound> rounds, int k, bool att, IReadOnlyList<string> myNames, IReadOnlyList<string> theirNames, BattleWords words, bool head = false, string after = "") => __builder =>
     {
+        if (rounds[k].Live) { <div class="bt-told">@foreach (var t in rounds[k].Told) { <p class="bt-scene">@t</p> }</div> return; }
         var r = rounds[k]; var prev = k > 0 ? rounds[k - 1] : null;
         string ours = att ? r.AttackerTactic : r.DefenderTactic, theirs = att ? r.DefenderTactic : r.AttackerTactic;
         int edge = att ? r.Edge : -r.Edge; int lostUs = att ? r.AttackerLost : r.DefenderLost, lostThem = att ? r.DefenderLost : r.AttackerLost;
@@ -539,6 +544,10 @@
         _show = true;
         if (Stage != null ? Stage.Play(tactic, _aim, _send, _orders.ToArray(), _flag) : G.PlayTactic(BattleId, tactic, _aim, _send, _orders.ToArray(), _flag) != null) { _aim = ""; _send = false; _flag = -1; Array.Fill(_orders, ""); _asked.Clear(); Heard(); }
     }
+    /// <summary>The battle fought ship by ship (FleetWindow), while it is.</summary>
+    private SkyFight? _fight;
+    private void TakeHand() { if (_b != null) { _fight = Fs.DrawFight(W, _b, W.Protagonist?.HouseId ?? ""); StateHasChanged(); } }
+    private void Fought(SkyFight f) { _fight = null; _show = true; if (Stage != null) Stage.Fleets.EndFight(Stage.World, Stage.Battle, f); else G.Settle(new FoughtBattleCommand(G.World!.ProtagonistId, f, G.Turn!.Fleets)); StateHasChanged(); }
     private void DrawUp(string k) { if (Stage != null) { Stage.DrawUp(k == "hold"); StateHasChanged(); } else G.DrawUp(BattleId, k == "hold"); }
     private void Leave() { _show = true; if (Stage != null) { Stage.Leave(); Heard(); StateHasChanged(); } else if (G.LeaveToAdmiral(BattleId)) Heard(); }
     /// <summary>A round played is heard as the drums; the last one as its result, victory or defeat (a withdrawal keeps the drums).</summary>

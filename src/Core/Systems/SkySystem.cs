@@ -148,7 +148,7 @@ public static class SkySystem
         var (way, go) = Wants(b, s, k); double px = Math.Cos(way), py = Math.Sin(way);
         foreach (var o in on)
         {
-            if (o == s || s.Board && o.Id == s.Target) continue; double dx = s.X - o.X, dy = s.Y - o.Y, room = (k.Length + Of(o.Class).Length) * .5 + 3, d2 = dx * dx + dy * dy; if (d2 > room * room) continue; double d = Math.Sqrt(d2) + .01, w = (room - d) / room * 2.4; px += dx / d * w; py += dy / d * w;
+            if (o == s || s.Board && o.Id == s.Target) continue; double dx = s.X - o.X, dy = s.Y - o.Y, room = (k.Length + Of(o.Class).Length) * .68 + 4, d2 = dx * dx + dy * dy; if (d2 > room * room) continue; double d = Math.Sqrt(d2) + .01, w = (room - d) / room * 2.4; px += dx / d * w; py += dy / d * w;
             double push = (room * .62 - d) * .05; if (push > 0) { s.X += dx / d * push; s.Y += dy / d * push; }
         }
         foreach (var r in b.Rocks)

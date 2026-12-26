@@ -36,6 +36,7 @@ def build(n):
         return memo[k]
     for p, q, s, h in T:
         c = (p[0] + p[1] + p[2]) / 3
+        if s not in (3, 4) and sees(c, -q) > sees(c, q) + .02: q = -q   # a plate built inside out: Blender does not mind, and the game would light it from within
         for v in p: a = 1 if s in (3, 4) else sees(v.lerp(c, .06), q); out += struct.pack('<hhhBBbbbB', *(max(-32000, min(32000, round(x * 100))) for x in v), round(a * 255), s, *(round(x * 127) for x in q), h)
     print(n, len(T), 'triangles', len(out) // 1024, 'KB', {k: sum(1 for t in T if t[2] == k) for k in range(5)}, flush=True); return struct.pack('<16sI', n.encode(), len(T) * 3) + bytes(out)
 if __name__ == '__main__': 

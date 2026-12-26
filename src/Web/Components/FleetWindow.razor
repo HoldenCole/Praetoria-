@@ -1,0 +1,185 @@
+@inject GameClient G
+@inject Sound Sfx
+@implements IDisposable
+@using Microsoft.JSInterop
+@using Praetoria.Core.State
+@using Praetoria.Core.Presentation
+@using SS = Praetoria.Core.Systems.SkySystem
+@* A battle between fleets, fought ship by ship (docs/MILITARY.md, "The fleet in hand"), opened from the battle window. Time runs in Core's SkySystem a tenth of a second at a time, and may be
+   stopped; js/skyfight.js draws the ships and takes the orders given on the field with the mouse. This window has what is round it. It wears the ground battle's look (css/win/ground.css). *@
+<div class="gd sf" data-fleet="@(_b.Over ? "over" : "field")" style="--us:@Us;--them:@Them" data-keeps-keys="1" tabindex="-1" @ref="_root">
+    @{ var b = _b; int me = b.Player; var us = b.Sides[me]; var picked = _picked.Select(b.Of).Where(s => s is { Fights: true }).Select(s => s!).ToList(); bool sel = picked.Count > 0; }
+    <div class="gd-field" data-running="@_run" data-time="@F(b.Time)">
+        <div class="gd-canvas" @ref="_stage" data-fleet-canvas="1"></div>
+        @if (_fault) { <p class="gd-fault">This battle is drawn with WebGL, and the browser would not start it. Turn on hardware acceleration in its settings, or go back and fight it in rounds.</p> }
+        <header class="gd-head">
+            @Side(me)
+            <div class="gd-title"><h1>The battle at @b.Place</h1>@if (!b.Over && _begun) { <p>@((int)b.Time / 60):@(((int)b.Time % 60).ToString("00"))</p> }</div>
+            @Side(1 - me)
+        </header>
+        @if (_begun && !b.Over) {
+            <div class="gd-news" data-fleet-log="1" aria-live="polite">
+                @foreach (var l in _log.Where(l => _wall - l.At < 10).TakeLast(4)) { <p @key="l.No" class="@(l.Good ? "good" : "bad")">@l.Text</p> }
+                @if (_voice is { } v && _wall - _voiceAt < 8) { <p class="gd-voice" @key="v.Says">@Face(v.Side, 46)<span>“@v.Says”</span></p> }
+            </div>
+        }
+        @if (_aim.Length > 0) { <p class="gd-paused sf-aim" data-fleet-aim="@_aim">@(_aim == "board" ? "Press the ship they are to take" : "Press the ship to aim at")</p> }
+        else if (_begun && !_run && !b.Over && !_leaving) { <p class="gd-paused" data-fleet-paused="1">Paused. Orders can still be given.</p> }
+        @if (_leaving) { <div class="gd-ask" role="alertdialog" aria-label="Leave the battle?"><p>Leave the rest of it to @(us.Captain.Length > 0 && us.Captain != _you ? us.Captain : "your captains")? What you have done stands, and the battle is fought to its end without you.</p><button class="plate-btn" data-fleet-stay="1" @onclick="() => _leaving = false">Stay and fight</button><button class="gd-btn" data-fleet-leave="1" @onclick="Leave">Leave it to them</button></div> }
+        @if (!_begun)
+        {
+            <section class="gd-brief @(me == 0 ? "right" : "")" data-fleet-brief="1">
+                <p class="gd-open">@(us.Captain.Length > 0 ? $"{Count(me)} against {Count(1 - me)}. {(us.Captain == _you ? "You are" : us.Captain + " is")} aboard {SkyFightProse.The(b.Of(us.Flag))}." : $"{Count(me)} against {Count(1 - me)}, and nobody over your captains but you.") The staff gives you @(me == 0 ? b.Chance : 100 - b.Chance) in 100.</p>
+                @if (SkyFightProse.Ground(b.Ground) is { Length: > 0 } g) { <p>@g</p> }
+                <p>A ship is worst hurt from behind, and least from ahead. Great ships have their guns along their sides, small ones in the bow. So turn a line's side to whoever comes at it, and get your quick ships behind their slow ones.</p>
+                <ul class="gd-how-to"><li><b>Drag</b> from a ship to draw her course. Or pick ships, then press open space to sail there, or an enemy to go for it.</li><li><b>Drag</b> over open space to pick several, and press one twice for all of her class. The wheel comes nearer. The right button, or W, A, S and D, looks about.</li><li><b>Space</b> stops time, and orders can be given while it is stopped.@(b.Sides[me].Book ? " Their signal book is open on your bridge: stop time to see where every ship of theirs has been told to go." : "")@(b.Sides[1 - me].Lured > 0 ? " Your feint has worked: for a while they will go at whatever is in front of them." : "")</li></ul>
+                <div class="gd-acts"><button class="plate-btn" data-fleet-begin="1" @onclick="Start">Begin the battle</button><button class="gd-btn" data-fleet-back="1" @onclick="OnClose">Back</button></div>
+            </section>
+        }
+        <footer class="gd-foot">
+            @if (b.Over)
+            {
+                bool won = b.Winner == me;
+                <div class="gd-end @(won ? "won" : "lost")" data-fleet-end="@(won ? "won" : "lost")"><h2>@(won ? "The field is yours" : "The field is lost")</h2><p class="gd-how">@SkyFightProse.Ending(b)</p>
+                    <p>@SkyFightProse.After(b, me) @SkyFightProse.After(b, 1 - me) @SkyFightProse.Best(b)</p>
+                    <p class="gd-dim">The staff gave you @(me == 0 ? b.Chance : 100 - b.Chance) in 100 before the first shot. You lost @Gone(me) of @Whole(me), and they lost @Gone(1 - me) of @Whole(1 - me).</p></div>
+                <div class="gd-acts"><button class="plate-btn" data-fleet-done="1" @onclick="GoOn">What it cost</button></div>
+            }
+            else
+            {
+                <div class="sf-ships @(_mine.Count > 16 ? "many" : _mine.Count > 9 ? "some" : "")">
+                    @foreach (var s in _mine)
+                    {
+                        <button class="sf-ship @(_picked.Contains(s.Id) ? "on" : "") @(!s.Fights ? "gone" : s.Raked > .5 ? "flank" : "")" data-ship="@s.Id" data-class="@s.Class" disabled="@(!s.Fights)" title="@Tip(s)" @onclick="e => Choose(s.Id, e.ShiftKey || e.CtrlKey)" @ondblclick="() => Find(s.Id)">
+                            <img src="@HullShapes.Of(s.Class).Picture" alt="" style="width:@HullShapes.F(HullShapes.Of(s.Class).Length / 88 * 100)%" />
+                            <span class="gd-cn">@if (us.Flag == s.Id) { <Icon Name="flag-objective" Size="12" /> }@s.Name</span>
+                            <span class="gd-bar spirit @(s.Hull > .55 ? "" : s.Hull > .3 ? "mid" : "low")" style="--v:@F(s.Fights ? s.Hull * 100 : 0)%"></span>
+                            <span class="gd-does">@Does(s)</span>
+                        </button>
+                    }
+                </div>
+                <div class="gd-now">
+                    <div class="gd-row gd-time">
+                        <button class="gd-btn" data-fleet-pause="1" title="Space" @onclick="Pause">@(_run ? "Stop time" : "Let time run")</button>
+                        @foreach (int k in new[] { 1, 2, 4 }) { <button class="gd-btn gd-x @(_speed == k ? "on" : "")" data-fleet-speed="@k" title="@($"{(k == 1 ? "As it happens" : k == 2 ? "Twice as fast" : "Four times as fast")} (key {(k == 4 ? 3 : k)})")" @onclick="() => Speed(k)">×@k</button> }
+                    </div>
+                    <div class="gd-row sf-orders">
+                        <button class="gd-btn @(_aim == "board" ? "on" : "")" data-fleet-board="1" disabled="@(!sel || us.Parties == 0)" title="Send a ship alongside an enemy to take her (B). The fight on the decks turns on the crews left aboard: go for one that is badly hurt. She who grapples cannot shoot, and can be thrown back." @onclick="@(() => Aim("board"))">Board <small>@us.Parties</small></button>
+                        <button class="gd-btn @(_aim == "spread" ? "on" : "")" data-fleet-spread="1" disabled="@(!sel || us.Spreads == 0)" title="@($"Let go six torpedoes at an enemy (T). They run straight for the most part, hit whatever they meet, and are shot down by small ships. They reach {SS.TorpedoReach:0} lengths of open space: close first.")" @onclick="@(() => Aim("spread"))">Torpedoes <small>@us.Spreads</small></button>
+                        <button class="gd-btn" data-fleet-hold="1" disabled="@(!sel)" title="Stop, and turn as the guns ask (H)." @onclick="() => Hold(_picked.ToArray())">Hold</button>
+                        <button class="gd-btn" data-fleet-home="1" disabled="@(!sel || us.Off >= 0)" title="Send these ships home out of the battle. They are saved, they fight no more today, and the rest will not like it." @onclick="SendHome">Send home</button>
+                        <button class="gd-btn" data-fleet-off="1" disabled="@(!_begun || us.Off >= 0)" title="Every ship breaks off and makes for home. The field is lost, and what gets away is saved." @onclick="BreakOff">@(us.Off >= 0 ? "Breaking off" : "Break off")</button>
+                    </div>
+                </div>
+            }
+        </footer>
+        <button class="ui-round ui-close" title="Leave the battle" aria-label="Leave the battle" @onclick="AskLeave"><Icon Name="close" Tone="ivory" Size="13" /></button>
+    </div>
+</div>
+@code {
+    /// <summary>The battle, drawn up already; the characters who lead it (attacker, defender) and the blood their faces are painted from; and whether they are people of the saga, with the looks they have there.</summary>
+    [Parameter, EditorRequired] public SkyFight Fight { get; set; } = default!;
+    [Parameter] public string[] Faces { get; set; } = { "", "" };
+    [Parameter] public Func<string, string>? Blood { get; set; }
+    [Parameter] public bool Saga { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback<SkyFight> OnDone { get; set; }
+    [Inject] private IJSRuntime Js { get; set; } = default!;
+    private SkyFight _b = default!; private List<SkyShip> _mine = new(); private ElementReference _root, _stage; private DotNetObjectReference<FleetWindow>? _self;
+    private bool _run, _begun, _leaving, _open, _focus = true, _gone, _fault; private int _speed = 1, _told, _sent, _no, _lap; private double _wall, _voiceAt; private string _aim = ""; private HashSet<string> _picked = new(); private readonly HashSet<string> _said = new();
+    private readonly List<(int No, string Text, bool Good, double At)> _log = new(); private (int Side, string Says)? _voice;
+    private string Us => _b.Sides[_b.Player].Colour; private string Them => _b.Sides[1 - _b.Player].Colour;
+    private string _you => Saga ? G.World?.Protagonist?.Name ?? "" : "";
+    private static string F(double v) => v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture); private static double R(double v) => Math.Round(v, 2);
+    private int Whole(int s) => _b.Ships.Count(x => x.Side == s && !x.Friend); private int Gone(int s) => _b.Ships.Count(x => x.Side == s && !x.Friend && (x.Sunk || x.Taken));
+    private string Count(int s) => Counted.Hulls(_b.Ships.Count(x => x.Side == s));
+    protected override void OnInitialized()
+    {
+        _b = Fight; string[] order = { "battleship", "carrier", "cruiser", "frigate", "corvette" }; _mine = _b.Ships.Where(s => s.Side == _b.Player && !s.Friend).OrderBy(s => s.Id == _b.Sides[_b.Player].Flag ? 0 : 1).ThenBy(s => Array.IndexOf(order, s.Class)).ToList();
+    }
+    protected override async Task OnAfterRenderAsync(bool first)
+    {
+        if (_focus) { _focus = false; try { await _root.FocusAsync(true); } catch (Exception) { } } if (!first) return; _self = DotNetObjectReference.Create(this); var b = _b;
+        var setup = new { id = b.Id, me = b.Player, colours = b.Sides.Select(s => s.Colour).ToArray(), planet = b.Planet, ground = b.Ground, book = b.Sides[b.Player].Book, rocks = b.Rocks.Select(r => new[] { R(r.X), R(r.Y), R(r.R) }).ToArray(), ships = b.Ships.Select(s => new object[] { s.Id, s.Class, s.Name, s.Side, s.Friend ? 1 : 0 }).ToArray(), now = Now(b) };
+        try { _open = await Js.InvokeAsync<bool>("praetoriaSky.open", _stage, _self, System.Text.Json.JsonSerializer.Serialize(setup)); _fault = !_open && !_gone; } catch (JSException) { _fault = true; }
+        if (_fault) StateHasChanged(); _ = Clock();
+    }
+    private object Now(SkyFight b)
+    {
+        bool book = b.Sides[b.Player].Book; int from = _sent; _sent = b.Events.Count; return new
+        {
+            run = _run && !b.Over ? _speed : 0, done = b.Over,
+            c = b.Ships.Select(s => { bool known = s.Side == b.Player || book; return new object?[] { s.Id, R(s.X), R(s.Y), R(s.Face), R(s.Speed), R(s.Hull), R(s.Fire), (s.Sunk ? 1 : 0) + (s.Taken ? 2 : 0) + (s.Away ? 4 : 0) + (b.Sides[s.Side].Flag == s.Id ? 8 : 0) + (s.Boarding ? 16 : 0) + (s.Board ? 32 : 0), s.Firing, known ? s.Target : null, s.Held, R(s.Decks), known && s.Path.Count > 0 ? s.Path.Select(p => new[] { R(p.X), R(p.Y) }).ToArray() : null }; }).ToArray(),
+            s = b.Shots.Select(s => new object[] { s.Id, s.Kind, R(s.X), R(s.Y), R(s.Face), s.Side, s.Target }).ToArray(), e = b.Events.Skip(from).Select(e => new object[] { e.What, R(e.X), R(e.Y) }).ToArray()
+        };
+    }
+    private async Task Send() { if (!_open) return; string now = System.Text.Json.JsonSerializer.Serialize(Now(_b)); try { await Js.InvokeVoidAsync("praetoriaSky.state", now); } catch (JSException) { } }
+    private void Start() { Sfx.Mood(Soundscape.War); Sfx.Play(Soundscape.Horn); _begun = _run = _focus = true; _ = Send(); }
+    private void AskLeave() { if (!_begun) { _ = OnClose.InvokeAsync(); return; } if (_b.Over) { _ = GoOn(); return; } _leaving = true; _run = false; _ = Send(); }
+    private void Leave() { _leaving = _run = false; SS.Finish(_b); _picked = new(); _aim = ""; _ = Send(); }
+    private Task GoOn() { _run = _open = false; _ = Js.InvokeVoidAsync("praetoriaSky.close"); return OnDone.InvokeAsync(_b); }
+
+    /// <summary>The clock: a tenth of a second at a time, as many times over as the player has asked for.</summary>
+    private async Task Clock()
+    {
+        var watch = System.Diagnostics.Stopwatch.StartNew(); double was = 0, owed = 0; var b = _b;
+        while (!_gone)
+        {
+            await Task.Delay(50); double now = watch.Elapsed.TotalSeconds, by = Math.Min(.3, now - was); was = now; if (!_open || !_run || b.Over) { owed = 0; continue; } _wall += by; owed += by; if (owed < .1) continue; int n = (int)(owed / .1); owed -= n * .1;
+            for (int i = 0; i < n * _speed && !b.Over; i++) SS.Tick(b); Tell(b); if (_picked.RemoveWhere(i => b.Of(i) is not { Fights: true }) > 0 && _picked.Count == 0) _aim = "";
+            if (b.Over) { Sfx.Play(b.Winner == b.Player ? Soundscape.Victory : Soundscape.Defeat); _run = false; _picked = new(); _aim = ""; await Send(); StateHasChanged(); } else { await Send(); if (++_lap % 3 == 0) StateHasChanged(); }
+        }
+    }
+    private void Tell(SkyFight b)
+    {
+        for (; _told < b.Events.Count; _told++)
+        {
+            var e = b.Events[_told]; string s = SkyFightProse.Line(b, e); bool good = e.What is "grapple" or "spread" ? e.Side == b.Player : e.Side != b.Player;
+            if (s.Length > 0) _log.Add((_no++, s, good, _wall)); if (_wall - _voiceAt > 5 && SkyFightProse.Voice(b, e, _said) is { } v) { _voice = v; _voiceAt = _wall; }
+        }
+    }
+
+    // what is done on the field, from js/skyfight.js
+    private IReadOnlyList<string> Mine(string[] ids) => ids.Where(i => _b.Of(i) is { Friend: false } s && s.Side == _b.Player).ToList();
+    private Task Done() { StateHasChanged(); return Send(); }
+    [JSInvokable] public Task Sail(string[] ids, double[] way, bool add) { var L = new List<SkyPoint>(); for (int i = 0; i + 1 < way.Length; i += 2) L.Add(new(way[i], way[i + 1])); if (!_b.Over) SS.Sail(_b, Mine(ids), L, add); return Done(); }
+    [JSInvokable] public Task Go(string[] ids, string foe) { if (!_b.Over) SS.Go(_b, Mine(ids), foe); return Done(); }
+    [JSInvokable] public Task Board(string[] ids, string foe) { _aim = ""; if (!_b.Over) Say(SS.BoardHer(_b, Mine(ids), foe) is { } s ? $"{SkyFightProse.The(s)} is going alongside {SkyFightProse.The(_b.Of(foe))}. The odds on her decks are {Odds(SS.Chance(_b, s, _b.Of(foe)!))}." : "None of those can board her.", true); return Done(); }
+    [JSInvokable] public Task Spread(string[] ids, string foe)
+    {
+        _aim = ""; if (_b.Over || _b.Of(foe) is not { } t) return Done(); var from = Mine(ids).Select(i => _b.Of(i)!).Where(s => s is { Fights: true, Held: null }).OrderBy(s => s.At.To(t.At)).FirstOrDefault(); if (from == null || !SS.Spread(_b, from.Id, foe)) Say($"{SkyFightProse.The(t)} is too far off for torpedoes. Close first.", false); return Done();
+    }
+    [JSInvokable] public Task Hold(string[] ids) { if (!_b.Over) SS.Hold(_b, Mine(ids)); return Done(); }
+    [JSInvokable] public Task Pause() { if (!_b.Over && _open && !_leaving) { if (!_begun) Start(); else _run = !_run; } return Done(); }
+    [JSInvokable] public Task Speed(int k) { _speed = k; return Done(); }
+    [JSInvokable] public void Picked(string[] ids) { _picked = ids.ToHashSet(); if (_picked.Count == 0) _aim = ""; StateHasChanged(); }
+    [JSInvokable] public void Aiming(string what) { _aim = what; StateHasChanged(); }
+    [JSInvokable] public void Aim(string what) { var x = _b.Sides[_b.Player]; if (_b.Over || _picked.Count == 0 || (what == "board" ? x.Parties : x.Spreads) == 0) return; _aim = _aim == what ? "" : what; _focus = true; _ = Js.InvokeVoidAsync("praetoriaSky.aim", _aim); StateHasChanged(); }
+    [JSInvokable] public void Escape() { if (_leaving) _leaving = false; else AskLeave(); StateHasChanged(); }
+    private void Say(string s, bool good) => _log.Add((_no++, char.ToUpperInvariant(s[0]) + s[1..], good, _wall));
+    private static string Odds(double x) => x > 1.6 ? "good" : x > 1.05 ? "a little better than even" : x > .8 ? "about even" : "poor";
+    private void SendHome() { SS.Leave(_b, _picked.ToList()); _picked = new(); _ = Js.InvokeVoidAsync("praetoriaSky.pick", Array.Empty<string>()); _ = Send(); }
+    private void BreakOff() { SS.BreakOff(_b, _b.Player); if (!_run) _run = true; _ = Send(); }
+    private void Choose(string id, bool more) { if (!more) _picked = new() { id }; else if (!_picked.Remove(id)) _picked.Add(id); _focus = true; _ = Js.InvokeVoidAsync("praetoriaSky.pick", _picked.ToArray()); }
+    private void Find(string id) => _ = Js.InvokeVoidAsync("praetoriaSky.look", id);
+
+    private string Does(SkyShip s) => s.Sunk ? "Lost" : s.Taken ? "Taken" : s.Away ? "On her way home" : s.Held != null ? s.Boarding ? "Boarding" : "Boarded" : s.Home ? "Leaving" : s.Fire > .3 ? "On fire" : s.Raked > .5 ? "Raked from astern" : s.Target != null && _b.Of(s.Target) is { } t ? (s.Board ? "To board " : "After ") + (t.Name.Length > 0 ? "the " + t.Name : "her") : s.Path.Count > 0 ? "Under way" : s.Firing != null ? "Firing" : "Holding";
+    private static string Tip(SkyShip s)
+    {
+        var k = SS.Of(s.Class); return $"{(s.Name.Length > 0 ? "The " + s.Name + ", a " + s.Class : "A " + s.Class)}. " + (s.Class == "carrier" ? "Her craft reach far. Keep her out of it, behind the others." : k.Broad ? $"Her guns are along her sides and reach {k.Range:0}. She is slow to turn: do not let anything get behind her." : $"Her guns are in the bow and reach {k.Range:0}. She is quick: send her round behind something slow.") + (s.Fights ? $" {s.Hull * 100:0} in 100 of her is left." : "");
+    }
+    private RenderFragment Face(int s, int size) => __builder =>
+    {
+        var x = _b.Sides[s]; if (x.Captain.Length > 0) { <Portrait Id="@(Faces[s].Length > 0 ? Faces[s] : "captain:" + x.Captain)" Name="@x.Captain" Sex="@x.Sex" Age="@x.Age" Ancestry="@(Saga ? null : Blood?.Invoke(Faces[s]))" Accent="@x.Colour" Size="@size" Unborn="@(!Saga)" Opens="false" Titled="false" Career="naval" Rank="3" /> }
+    };
+    private RenderFragment Side(int s) => __builder =>
+    {
+        var x = _b.Sides[s]; bool mine = s == _b.Player, down = x.Fate.Length > 0; int w = (int)Math.Ceiling(x.Will);
+        <div class="gd-who @(mine ? "ours" : "theirs") @(down ? "down" : "")" style="--c:@(mine ? Us : Them)" data-will="@w" data-left="@(Whole(s) - Gone(s))">
+            @Face(s, 76)
+            <div><b>@x.Name</b><small>@(x.Captain.Length > 0 ? x.Captain + (down ? x.Fate == "taken" ? ", taken" : ", struck down" : $", tactics {x.Tactics}") : "Every captain for themselves")</small>
+                <span class="gd-will" title="Will: how much more a side will bear. It falls with every ship it loses, and with its commander. At nothing, its line gives way."><i style="width:@(w)%"></i><em>Will @w, @(Whole(s) - Gone(s)) of @Whole(s) left</em></span></div>
+        </div>
+    };
+    public void Dispose() { _gone = true; _ = Js.InvokeVoidAsync("praetoriaSky.close"); _self?.Dispose(); }
+}

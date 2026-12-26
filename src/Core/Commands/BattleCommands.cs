@@ -79,3 +79,21 @@ public sealed class LeaveToAdmiralCommand : ICommand
         if (FleetSystem.Joined(w, _battleId) is { } b) _fleets.LeaveToAdmiral(w, b);
     }
 }
+
+/// <summary>A battle the head has fought ship by ship (docs/MILITARY.md, "The fleet in hand") is settled: what was lost, taken and burnt there is so. It is final, as a round is.</summary>
+public sealed class FoughtBattleCommand : ICommand
+{
+    private readonly SkyFight _fight; private readonly FleetSystem _fleets;
+    public FoughtBattleCommand(string actorId, SkyFight fight, FleetSystem fleets) { ActorId = actorId; _fight = fight; _fleets = fleets; }
+    public string ActorId { get; }
+    public string Describe() => $"fought {_fight.Id}";
+    public string Said(World w) => $"fight the battle at {_fight.Place}";
+    public BattleReport? Report { get; private set; }
+    public string? Refusal(CommandContext ctx)
+    {
+        var w = ctx.World; var actor = w.Char(ActorId); if (actor?.Alive != true) return "no one to give the order"; if (actor.Id != w.ProtagonistId) return "the order is the head's to give";
+        if (FleetSystem.Joined(w, _fight.Id) is not { } b) return "there is no such battle joined"; return _fleets.FightRefusal(w, b, actor.HouseId) ?? (_fight.Over ? null : "it is not over");
+    }
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) { if (FleetSystem.Joined(ctx.World, _fight.Id) is { } b) Report = _fleets.EndFight(ctx.World, b, _fight); }
+}

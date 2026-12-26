@@ -4,11 +4,11 @@
 @using Praetoria.Core.Systems
 @* Fleet battles by themselves (docs/MILITARY.md, "A battle by itself"), opened from the title page: the battles and the side to take, then the battle window over a small world made for the one
    battle (SkyStage.By). Nothing is kept. The list wears the ground battles' look (css/win/ground.css). *@
-@if (_stage != null) { <div class="cq-over" @onkeydown="@(e => { if (e.Key == "Escape") _stage = null; })"><BattleWindow @key="_stage" BattleId="@_stage.Battle.Id" Stage="_stage" OnClose="() => _stage = null" OnAgain="() => Begin(_d!, _side)" /></div> }
+@if (_stage != null) { <div class="cq-over" ><BattleWindow @key="_stage" BattleId="@_stage.Battle.Id" Stage="_stage" InHand="true" OnClose="() => _stage = null" OnAgain="() => Begin(_d!, _side)" /></div> }
 else
 {
     <div class="gd" data-sky="choose" data-keeps-keys="1" tabindex="-1" @ref="_root" @onkeydown="@(e => e.Key == "Escape" ? OnClose.InvokeAsync() : Task.CompletedTask)">
-        <header class="gd-top"><h1>Battles between fleets</h1><p>Each round you play a card, and signal your wings. What wins depends on the ships you have: small ones skirmish, and torpedoes run wide of them, cruisers press, battleships stand in the line, and carriers kill from far off. Long lines fight for four rounds, or five.</p><button class="ui-round ui-close" title="Back to the title" aria-label="Back to the title" @onclick="OnClose"><Icon Name="close" Tone="ivory" Size="13" /></button></header>
+        <header class="gd-top"><h1>Battles between fleets</h1><p>Command every ship as it happens. Corvettes and frigates are quick and their guns point ahead: send them round behind something slow. Cruisers and battleships strike from the side. Carriers kill from far off, and die if anything reaches them. Step back from the field, and the same battle can be played in rounds, a card at a time.</p><button class="ui-round ui-close" title="Back to the title" aria-label="Back to the title" @onclick="OnClose"><Icon Name="close" Tone="ivory" Size="13" /></button></header>
         <div class="gd-list">
             @foreach (var d in G.Content!.Sky.Battles)
             {

@@ -28,7 +28,7 @@ public static class SkyFightProse
             "flag" => side.Fate switch { "killed" => $"{side.Captain} was killed aboard {The(s)}.", "taken" => $"{side.Captain} was taken with {The(s)}.", _ => $"{side.Captain} was hit aboard {The(s)}, and carried below." },
             "gone" => s is { Friend: true } ? $"{who} has drawn out of it." : mine ? $"{who} is clear, and on her way home." : $"{who} has left the battle.",
             "off" => mine ? "You have broken off. Every ship is making for home." : $"{side.Name} is breaking off.",
-            "spread" => mine ? $"{who} has let go a spread at {The(o)}." : $"Torpedoes in the water: {The(s)} has let go a spread at {The(o)}. Turn towards them, or away.",
+            "spread" => mine ? $"{who} has let go a spread at {The(o)}." : $"Torpedoes running: {The(s)} has let go a spread at {The(o)}. Turn towards them, or away.",
             _ => ""
         };
     }
@@ -60,4 +60,31 @@ public static class SkyFightProse
         bool won = b.Winner == b.Player; string them = b.Sides[1 - b.Player].Name;
         return b.Ended switch { "none" => won ? "There is nothing left of them to fight." : "There is nothing left to fight with.", "off" => won ? $"{them} broke off, and left you the field." : "You broke off, and brought away what you could.", "time" => won ? "Neither side would give way, but they had the worst of it, and have drawn back." : "Neither side would give way, and the field stays theirs.", _ => won ? $"The line of {Counted.Mid(them)} has given way. They are running." : "Your captains would bear no more. The line has given way." };
     }
+
+    // --- what they say to one another ----------------------------------------------------------------------------------------------------------
+    // a commander who goes in front talks one way, and one who stands behind the line another. Nothing is said twice in a battle.
+    private static readonly Dictionary<string, (string[] Bold, string[] Plain)> Says = new()
+    {
+        ["took"] = (new[] { "That's one. Who's next to her?", "Don't stop to look at her. On to the next.", "She was a good ship. She was in my way.", "Now they know we came to work." },
+                    new[] { "One down. Keep your distance from what's left of her.", "Good. Log her name, somebody. They'll want it at home.", "That opens a gap. Use it before they close it.", "Pass the word to the gun decks that I saw that." }),
+        ["lost"] = (new[] { "They'll pay for her with two.", "I knew her captain. Give me their flagship.", "Close up. Close up! Nobody looks back.", "Hit them until I tell you to stop." },
+                    new[] { "How many were aboard her? No. Tell me afterwards.", "Boats away, as soon as anybody can get near her.", "Close the gap. Slowly, and keep your sides to them.", "I put her there. Write that down as well." }),
+        ["low"] = (new[] { "They're asking whether we go home. Tell them it's that way, through the enemy.", "I've had worse mornings. Not many." },
+                   new[] { "We can't take much more of this. Neither can they, I hope.", "Every captain is looking at my signal lamps. Keep them lit." }),
+        ["low2"] = (new[] { "I can see your captains counting the way home. Let them go!", "You're bleeding. Strike your colours and I'll send my surgeons." },
+                    new[] { "You've done what honour asks. Break off, and I won't follow.", "This is finished. Don't make me sink the rest of them." }),
+        ["board"] = (new[] { "Over the side with you! I want her in one piece.", "Take her bridge and hold the door." }, new[] { "Boarders away. Bring back as many as I sent.", "Cut her engines first. Then ask for her sword." }),
+        ["boarded"] = (new[] { "Let them come aboard. Fewer to shoot at later.", "Arm the cooks!" }, new[] { "Seal the forward doors, and give the stokers rifles.", "They're through the hull. Everybody who can stand, to the main passage." }),
+    };
+    /// <summary>What one of the two commanders says to a thing that has happened, and which; null for nothing.</summary>
+    public static (int Side, string Says)? Voice(SkyFight b, SkyEvent e, ISet<string> said)
+    {
+        if (b.Over || b.Player < 0) return null; (int, string)? Try(int side, string what) { var x = b.Sides[side]; if (x.Captain.Length == 0 || x.Fate.Length > 0) return null; var L = x.Bold ? Says[what].Bold : Says[what].Plain; int from = (int)(Hash(b.Id + what + side) % (ulong)L.Length); for (int i = 0; i < L.Length; i++) { string t = L[(from + i) % L.Length]; if (said.Add(t)) return (side, t); } return null; }
+        if (e.What is "sunk" or "taken") { foreach (int s in new[] { b.Player, 1 - b.Player }) if (b.Sides[s].Will < 38 && said.Add("low" + s)) return Try(s, "low") ; if (b.Sides[1 - b.Player].Will < 25 && said.Add("low2")) return Try(b.Player, "low2"); return b.Events.Count(x => x.What == e.What && x.Side == e.Side) % 2 == 1 ? Try(e.Side, "lost") ?? Try(1 - e.Side, "took") : Try(1 - e.Side, "took"); }
+        return e.What == "grapple" ? Try(e.Side == b.Player ? b.Player : e.Side, "board") ?? Try(1 - e.Side, "boarded") : null;
+    }
+    /// <summary>What became of a commander, for the end of it; "" where nothing did.</summary>
+    public static string After(SkyFight b, int side) => b.Sides[side] is { Captain.Length: > 0, Fate.Length: > 0 } x ? x.Fate switch { "killed" => $"{x.Captain} was killed.", "taken" => $"{x.Captain} was taken with the ship.", _ => $"{x.Captain} was carried below, hurt, and heard the end of it from there." } : "";
+    /// <summary>The ship that did most.</summary>
+    public static string Best(SkyFight b) => b.Ships.Where(s => s.Side == b.Player && !s.Friend && s.Harm > 0).OrderByDescending(s => s.Kills * 3 + s.Harm).FirstOrDefault() is { } s ? $"{Cap(The(s))} did the most of it{(s.Kills > 0 ? $", with {Counted.Of(s.Kills, "ship")} to her name" : "")}{(s.Sunk ? ", and did not come home" : "")}." : "";
 }

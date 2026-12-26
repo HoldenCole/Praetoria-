@@ -299,7 +299,8 @@
                                 <span><b>@b.NameOf(w, b.AttackerId)</b> attacking: @Counted.Hulls(b.AttackerHulls), lost @b.LostSays(b.AttackerId), weight @b.AttackerPower.ToString("0.#")</span>
                                 <span><b>@b.NameOf(w, b.DefenderId)</b> holding: @Counted.Hulls(b.DefenderHulls), lost @b.LostSays(b.DefenderId), weight @b.DefenderPower.ToString("0.#")</span>
                             </div>
-                            @if (b.Rounds.Count > 0)
+                            @if (b.Rounds is [{ Live: true } whole]) { <div class="bt-told" data-rounds="1">@foreach (var t in whole.Told) { <p class="mb-note">@t</p> }</div> }
+                            else if (b.Rounds.Count > 0)
                             {
                                 <ol class="mb-rounds" data-rounds="@b.Rounds.Count">
                                     @foreach (var r in b.Rounds)
