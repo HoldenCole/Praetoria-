@@ -17,7 +17,7 @@
         <Section Title="In hand" Count="@standing.Count.ToString()">
             @foreach (var r in standing)
             {
-                var d = texts.Def(r.Kind)!; var lead = w.Char(r.LeadId); string rid = r.Id; string? no = new SpringRuseCommand(me.Id, rid, G.Turn!.Fleets).Refusal(G.Ctx);
+                var d = texts.Def(r.Kind)!; var lead = w.Char(r.LeadId); string rid = r.Id; string readyId = "ruse_ready_" + r.Kind; string? no = G.Turn!.Briefing.Any(b => !b.Resolved && b.Fired.Def.Id == readyId) ? "the report on it waits for your answer, and still speaks of it as to come" : new SpringRuseCommand(me.Id, rid, G.Turn!.Fleets).Refusal(G.Ctx);
                 <div class="rz-hand @(r.Ready > 0 ? "ready" : "")" data-ruse="@r.Kind" data-ruse-ready="@(r.Ready > 0 ? "1" : "0")" style="--pic:url('../../img/scenes/@(d.Scene).webp')">
                     @if (lead != null) { <Portrait Id="@lead.Id" Name="@lead.Name" Sex="@lead.Sex" Age="@lead.Age" Accent="@house.AccentColor" Size="58" Height="68" /> }
                     <div><h3>@d.Name</h3><p>Against @(w.House(r.FoeId)?.Name)@(Ruses.Place(w, r) is { Length: > 0 } pl && pl != w.House(r.FoeId)?.Name ? $": {pl}" : "")@(r.BlameId.Length > 0 ? $", with {w.House(r.BlameId)?.Name} to be blamed" : ""). @(lead != null ? $"{lead.Name} is seeing to it." : "A hired hand is seeing to it.")</p><p class="rz-odds">@RuseProse.Says(w, r)</p>@if (r.Ready > 0 && no != null) { <p class="rz-no">Not yet: @(no).</p> }</div>

@@ -417,6 +417,7 @@ public static partial class YearMoments
             int nth = w.Counter(BeforeKey(m.Kind)) + seen.GetValueOrDefault(m.Kind); seen[m.Kind] = seen.GetValueOrDefault(m.Kind) + 1;
             var variants = SceneArt.Variants(m.Kind); string scene = variants[nth % variants.Count];
             if (scene == last && variants.Count > 1) scene = variants[(nth + 1) % variants.Count];
+            if (m.Kind == Marriage && m.Lead.All(f => w.Char(f.Id)?.Flags.Contains("plain_wedding") == true)) scene = "wedding-2";   // two families and nobody else: not the hall of a hundred
             last = scene;
             dressed.Add(m with { Nth = nth, Scene = scene, Close = MomentWords.Close(m.CloseFrom.Length > 0 ? m.CloseFrom : m.Kind, nth, salt) });
         }
