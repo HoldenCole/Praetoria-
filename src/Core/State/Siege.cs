@@ -10,6 +10,8 @@ public sealed class Siege
     public string BesiegerId { get; set; } = "";
     public int Turns { get; set; }
     public int Required { get; set; }
+    /// <summary>Somebody inside will open a gate to the next storm of the player's (Systems.Ruses).</summary>
+    public bool Gate { get; set; }
     /// <summary>What the besieger has ordered for the turn of the year: "" or "starve" (the blockade), "storm", or "bribe". A storm or a
     /// bribe is tried once, at the next turn of the year, and the order goes back to the blockade.</summary>
     public string Way { get; set; } = "";

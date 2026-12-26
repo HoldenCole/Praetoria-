@@ -24,7 +24,7 @@ public static class Said
         CourtPleader = "court_pleader",
         // round 3 (persona, paradox 40, reports that do not name their subject): the world ceded at a peace, kept; one of the house's
         // worlds, by name, read live ("on one of your worlds" when the house had one)
-        CededWorld = "ceded_world", OurWorld = "our_world", SiegeWorld = "siege_world", CapitalSides = Systems.CapitalFall.SidesFact,
+        CededWorld = "ceded_world", OurWorld = "our_world", SiegeWorld = "siege_world", RusePlace = Systems.Ruses.PlaceFact, RuseFoe = Systems.Ruses.FoeFact, CapitalSides = Systems.CapitalFall.SidesFact,
         SchemeLoot = Systems.SchemeEnds.LootFact, SchemeDeed = Systems.SchemeEnds.DeedFact,
         // round 4 (the events audit: reports raised by a happening that named nothing of it): the hull a nation struck from its lists; the
         // appeal won, who struck the ruling and what came back; the venture wound up and what was left of it; the match the house lost and to
@@ -48,7 +48,7 @@ public static class Said
     /// <summary>Every key a report may name: the kept and the live. The content validator reads it.</summary>
     public static readonly HashSet<string> Keys = new(StringComparer.Ordinal)
         { ChargeProved, ChargeProvedWho, ChargeProvedHouse, KinMade, Wants, WhipMotion, Corner, CornerUse, Skimmer, Crash, SeatedFriend, WhoFears, HullsLeft, Skimmed, DamagesPaid,
-          Tie, ChargeSmall, ChargeGrave, Besieged, Steward, FallenHouse, ActFell, EnemyDead, VentureHow, CrashOurs, CourtPleader, CededWorld, OurWorld, SiegeWorld, CapitalSides, SchemeLoot, SchemeDeed,
+          Tie, ChargeSmall, ChargeGrave, Besieged, Steward, FallenHouse, ActFell, EnemyDead, VentureHow, CrashOurs, CourtPleader, CededWorld, OurWorld, SiegeWorld, RusePlace, RuseFoe, CapitalSides, SchemeLoot, SchemeDeed,
           CourtConsort, CourtRegard, CourtPlace, CourtNext, CourtRival, CourtList, CourtTie, CourtRose, CourtOffer, CourtBearer, CourtWait, MournedKin,
           HullStruck, AppealStruck, AppealRepaid, VentureWoundUp, VentureRest, Jilted, Capital, GreatWarSide, EnvoyCan };
 
@@ -158,6 +158,8 @@ public static class Said
         [ChargeGrave] = (_, c) => c != null ? ChargeOf(c, GraveCharges) : "",
         // the house's world under siege, by name: "Sorrow, the only world your house holds," (B-10: "my only world, unnamed")
         // the world the player's house is besieging, the nearest its end of them (SiegeScenes)
+        [RusePlace] = (ctx, _) => Systems.Ruses.Told(ctx.World) is { } r ? Systems.Ruses.Place(ctx.World, r) : "",
+        [RuseFoe] = (ctx, _) => Systems.Ruses.Told(ctx.World) is { } r ? ctx.World.House(r.FoeId)?.Name ?? "" : "",
         [SiegeWorld] = (ctx, _) => Systems.SiegeScenes.Pressed(ctx.World) is { } s ? ctx.World.Holding(s.HoldingId)?.Name ?? "" : "",
         [Besieged] = (ctx, _) =>
         {

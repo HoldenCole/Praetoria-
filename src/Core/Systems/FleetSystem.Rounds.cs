@@ -11,7 +11,7 @@ public sealed record TacticCard(string Id, string Name, string Favours, double S
 /// skirmish beats the line; boarding fights as the press; skirmish beats torpedoes (the skirmishers scatter before the spread).</summary>
 public static class BattleTactics
 {
-    public const string Press = "press", Line = "line", Skirmish = "skirmish", Boarding = "boarding", Torpedoes = "torpedoes", Withdraw = "withdraw";
+    public const string Press = "press", Line = "line", Skirmish = "skirmish", Boarding = "boarding", Torpedoes = "torpedoes", Dress = "dress", Withdraw = "withdraw";
 
     public static readonly IReadOnlyList<TacticCard> Cards = new[]
     {
@@ -20,6 +20,7 @@ public static class BattleTactics
         new TacticCard(Skirmish, "Skirmish", "skirmish", 0.10, 0.7, true, "Stand off and harry: give less and take less. Beats the line and torpedoes; the press beats it. Once a battle."),
         new TacticCard(Boarding, "Boarding", "boarding", 0.17, 1.2, true, "Fights as the press, and prize crews take some of the hulls the enemy loses. Costs manpower. Once a battle."),
         new TacticCard(Torpedoes, "Torpedoes", "torpedoes", 0.25, 1.0, true, "A heavy blow, for an isotope. Skirmish beats it: the skirmishers scatter before the spread. Once a battle."),
+        new TacticCard(Dress, "Dress the line", "dressing the line", 0.06, 0.75, true, "Fall back into order: wings that were shaken steady, the damaged hull is patched, silenced gun decks fire again, and the line and skirmish are ready to be played again. The press catches a line that is dressing. Once a battle, in a battle of four rounds or more."),
         new TacticCard(Withdraw, "Withdraw", "withdrawing", 0.05, 0.5, false, "Break off after this round: take a parting blow, lose the battle, keep the hulls left. Any round."),
     };
 
@@ -30,12 +31,13 @@ public static class BattleTactics
     public static int Edge(string a, string b)
     {
         if (a == Withdraw || b == Withdraw) return 0;
+        if (a == Dress || b == Dress) return a == b ? 0 : a is Press or Boarding ? 1 : b is Press or Boarding ? -1 : 0;
         if (a == Torpedoes || b == Torpedoes) return a == Skirmish ? 1 : b == Skirmish ? -1 : 0;
         return FleetSystem.StanceEdgeOf(a, b);
     }
 
     /// <summary>The tactic that has the edge on this one, or "".</summary>
-    public static string Counter(string t) => t switch { Press or Boarding => Line, Line => Skirmish, Skirmish => Press, Torpedoes => Skirmish, _ => "" };
+    public static string Counter(string t) => t switch { Press or Boarding => Line, Line => Skirmish, Skirmish => Press, Torpedoes => Skirmish, Dress => Press, _ => "" };
 }
 
 public sealed partial class FleetSystem
@@ -125,8 +127,10 @@ public sealed partial class FleetSystem
     {
         string systemId = bt.SystemId;
         string back = bt.HandOf.Length > 0 && bt.Involves(bt.HandOf) ? bt.Side(bt.HandOf).Reserve : "";   // how the player drew the line up stands when it is drawn again
+        bool book = bt.HandOf.Length > 0 && bt.Involves(bt.HandOf) && bt.Side(bt.HandOf).Book; int lured = bt.HandOf.Length > 0 && bt.Involves(bt.HandOf) ? bt.Other(bt.HandOf).Lured : 0;   // and so does what a ruse has won (Systems.Ruses)
         bt.Attacker = SideOf(w, attacker, defender, systemId, defending: false);
         bt.Defender = SideOf(w, defender, attacker, systemId, defending: ground);
+        if (bt.HandOf.Length > 0 && bt.Involves(bt.HandOf)) { bt.Side(bt.HandOf).Book = book; bt.Other(bt.HandOf).Lured = lured; }
         var kept = bt.DrawnNotes >= 0 && bt.DrawnNotes <= bt.Notes.Count ? bt.Notes.Skip(bt.DrawnNotes).ToList() : new List<string>();   // what was noted since the lines were last drawn
         bt.Notes.Clear();
         if (ground) bt.Notes.Add($"{NameOf(w, bt.Defender)} fought on {GroundSays(w, systemId, defender)}");
@@ -141,6 +145,7 @@ public sealed partial class FleetSystem
         // the Paradox player's P-4: "99 in 100 for 15.9 against 12.2, my tactics 1 against their 7")
         bt.Chance = ChanceWith(bt.Attacker.Weight(), bt.Attacker.Tactics, bt.Defender.Weight(), bt.Defender.Tactics);
         bt.DrawnNotes = bt.Notes.Count; bt.Notes.AddRange(kept);
+        bt.Length = JoinedBattle.LengthFor(bt.Attacker.Hulls, bt.Defender.Hulls); foreach (var s in new[] { bt.Attacker, bt.Defender }) s.CanDress = bt.Length > JoinedBattle.RoundCount;
         Lanes.Form(bt.Attacker); Lanes.Form(bt.Defender); PlaceTheirFlag(bt);
         TheirReserve(bt); if (back == LineOut.Held && bt.Side(bt.HandOf) is { } mine && mine.Hulls >= LineOut.ReserveFrom) mine.Reserve = back;
     }
@@ -503,6 +508,7 @@ public sealed partial class FleetSystem
         if (!s.Spent.Contains(BattleTactics.Skirmish)) hand.Add(BattleTactics.Skirmish);
         if (s.CanBoard && !s.Spent.Contains(BattleTactics.Boarding) && (w == null || (t?.Manpower ?? 0) >= _rules.BoardingManpower)) hand.Add(BattleTactics.Boarding);
         if (s.CanTorpedo && !s.Spent.Contains(BattleTactics.Torpedoes) && (w == null || (t?.Isotopes ?? 0) > 0)) hand.Add(BattleTactics.Torpedoes);
+        if (s.CanDress && !s.Spent.Contains(BattleTactics.Dress)) hand.Add(BattleTactics.Dress);
         hand.Add(BattleTactics.Withdraw);
         return hand;
     }
@@ -512,11 +518,13 @@ public sealed partial class FleetSystem
     {
         if (!BattleTactics.Known(tactic)) return "no such tactic";
         if (Hand(w, s).Contains(tactic)) return null;
+        if (s.Spent.Contains(tactic) && s.CanDress && tactic is BattleTactics.Line or BattleTactics.Skirmish) return $"{BattleTactics.Card(tactic).Name} has been played: the ships are ready for it again after two more rounds, or as soon as the line is dressed";
         if (s.Spent.Contains(tactic)) return $"{BattleTactics.Card(tactic).Name} is played once a battle, and it has been played";
         return tactic switch
         {
             BattleTactics.Boarding => $"boarding takes {_rules.BoardingManpower} manpower, and the house has {w.House(s.HouseId)?.Treasury.Manpower ?? 0}",
             BattleTactics.Torpedoes => s.CanTorpedo ? "there is no isotope in store for the torpedoes" : "no fleet here is loaded with torpedoes, with an isotope in store",
+            BattleTactics.Dress => "a battle of three rounds leaves no time for it",
             _ => "it is not in the hand",
         };
     }
@@ -527,6 +535,7 @@ public sealed partial class FleetSystem
     /// (tactics 4 or more, or a Tactician) plays against what the other side most likely plays; and a beaten side withdraws.</summary>
     public List<(string Tactic, double Weight)> Leanings(World? w, JoinedBattle b, bool attacker, bool lookAhead = true)
     {
+        if ((attacker ? b.Attacker : b.Defender).Lured == b.Rounds.Count + 1) return new() { (BattleTactics.Press, 1) };   // led on by a feigned retreat (Systems.Ruses)
         var me = attacker ? b.Attacker : b.Defender; var them = attacker ? b.Defender : b.Attacker;
         var hand = Hand(w, me);
         var c = me.CommanderId.Length > 0 ? w?.Char(me.CommanderId) : null;
@@ -551,6 +560,9 @@ public sealed partial class FleetSystem
         // one whose card has been caught by the right answer this battle knows that they are being read, and stops keeping to their habits (26 December 2026: a player
         // who answered every read won 87 even battles in 100)
         if (b.Rounds.Any(r => r.Edge == (attacker ? -1 : 1))) foreach (var t in hand) if (t != BattleTactics.Withdraw) lean[t] = 1 + (lean[t] - 1) * CaughtKeeps;
+        // an admiral plays to the ships they have; and dresses a line that needs it, and hardly one that does not
+        foreach (var t in hand) if (t != BattleTactics.Withdraw) lean[t] *= Math.Pow(ShipRoles.Of(me, t), 3);
+        if (lean.ContainsKey(BattleTactics.Dress)) lean[BattleTactics.Dress] = n == 1 || n == b.Length ? 0 : 0.25 + (me.Shaken.Count > 0 ? 0.8 : 0) + (me.GunsHit ? 0.8 : 0) + (me.Spent.Count >= 2 ? 0.5 : 0);
         double breakAt = bold ? 0.25 : careful ? 0.5 : 0.35;
         if (n >= 2 && ratio < breakAt) lean[BattleTactics.Withdraw] = 3;
         return hand.Select(t => (t, lean[t])).ToList();
@@ -575,7 +587,9 @@ public sealed partial class FleetSystem
     {
         public const int SettledAt = 4;
         public bool Settled => Likeliest && InTen >= SettledAt;
-        public string Says => Settled
+        public string Says => Reliability >= 1
+            ? $"You know what is coming: {(Led ? "their admiral will play" : "their captains will play")} {BattleTactics.Card(Tactic).Favours}"
+            : Settled
             ? $"Their {(Led ? "admiral favours" : "captains favour")} {BattleTactics.Card(Tactic).Favours} (about {InTen} in 10)"
             : InTen >= SettledAt + 1   // a likely card that is not their habit is said as this round's, not as a habit they have not (the price trend, 2026-12-23: "no settled habit: perhaps skirmish, about 8 in 10")
             ? $"Their {(Led ? "admiral looks" : "captains look")} set on {BattleTactics.Card(Tactic).Favours} this round (about {InTen} in 10), though it is not their habit"
@@ -589,7 +603,7 @@ public sealed partial class FleetSystem
         double r = Reliability(w, b, viewer, why);
         var lean = Leanings(w, b, attacker: !att);
         var (shown, inTen, _) = Read(lean, r, b.Seed, b.Rounds.Count + 1, att);
-        double top = lean.Max(x => x.Weight), seen = SeesYou(b.Other(viewer)); inTen = Math.Max(1, (int)Math.Round(inTen * (1 - seen)));
+        double top = lean.Max(x => x.Weight), seen = b.Side(viewer).Book || b.Other(viewer).Lured == b.Rounds.Count + 1 ? 0 : SeesYou(b.Other(viewer)); inTen = r >= 1 ? 10 : Math.Max(1, (int)Math.Round(inTen * (1 - seen)));
         if (seen >= 0.1) why.Add($"Their admiral is reading you as well: about {Math.Round(seen * 10):0} times in 10 they see the card you mean to play, and answer it if they can");
         return new BattleRead(shown, inTen, r, why, !b.Other(viewer).Unled, lean.First(x => x.Tactic == shown).Weight >= top - 1e-9);
     }
@@ -614,7 +628,7 @@ public sealed partial class FleetSystem
     public ChanceSpan SpanOf(World w, JoinedBattle b, string viewer)
     {
         bool att = b.Attacker.HouseId == viewer;
-        string key = $"{b.Id}|{viewer}|{b.Seed}|{b.Rounds.Count}|{b.Attacker.Left}|{b.Defender.Left}|{b.Attacker.Reserve}|{b.Defender.Reserve}";
+        string key = $"{b.Id}|{viewer}|{b.Seed}|{b.Rounds.Count}|{b.Attacker.Left}|{b.Defender.Left}|{b.Attacker.Reserve}|{b.Defender.Reserve}|{b.Attacker.Lured}|{b.Defender.Lured}|{b.Attacker.Book}|{b.Defender.Book}";
         if (_spans.TryGetValue(key, out var kept)) return kept;
         if (_spans.Count > 64) _spans.Clear();
         var theirs = Leanings(w, b, attacker: !att);
@@ -635,7 +649,7 @@ public sealed partial class FleetSystem
             raw.Add((t, won / (double)SpanTrials, weight));
         }
         double avg = raw.Count == 0 ? 0.5 : raw.Sum(x => x.P * x.Weight) / raw.Sum(x => x.Weight);
-        int about = b.Rounds.Count == 0 ? (att ? b.Chance : 100 - b.Chance) : Math.Clamp((int)Math.Round(100 * avg), 1, 99);
+        int about = b.Rounds.Count == 0 && !b.Side(viewer).Book && b.Other(viewer).Lured != 1 ? (att ? b.Chance : 100 - b.Chance) : Math.Clamp((int)Math.Round(100 * avg), 1, 99);
         var span = new ChanceSpan(about, raw.Select(x => (x.Tactic, Math.Clamp((int)Math.Round(about + 100 * (x.P - avg)), 1, 99), x.Weight)).ToList());
         _spans[key] = span;
         return span;
@@ -648,9 +662,9 @@ public sealed partial class FleetSystem
         static BattleSide Side(BattleSide s) => new()
         {
             HouseId = s.HouseId, Hulls = s.Hulls, Left = s.Left, Worth = s.Worth, Support = s.Support, Command = s.Command, CommanderId = s.CommanderId, Tactics = s.Tactics, CaptainName = s.CaptainName, CaptainSex = s.CaptainSex,
-            Style = s.Style, Doctrine = s.Doctrine, Spent = s.Spent.ToList(), CanBoard = s.CanBoard, CanTorpedo = s.CanTorpedo, Damage = s.Damage, Unled = s.Unled, Prizes = s.Prizes, Reserve = s.Reserve, GunsHit = s.GunsHit,
+            Style = s.Style, Doctrine = s.Doctrine, Spent = s.Spent.ToList(), CanBoard = s.CanBoard, CanTorpedo = s.CanTorpedo, Damage = s.Damage, Unled = s.Unled, Prizes = s.Prizes, Reserve = s.Reserve, GunsHit = s.GunsHit, CanDress = s.CanDress, Classes = s.Classes, Shaken = s.Shaken.ToList(), Book = s.Book,
         };
-        return new JoinedBattle { Id = b.Id, Turn = b.Turn, SystemId = b.SystemId, Seed = seed, Chance = b.Chance, Ground = b.Ground, HandOf = b.HandOf, Attacker = Side(b.Attacker), Defender = Side(b.Defender), Rounds = b.Rounds.ToList(), Withdrew = b.Withdrew };
+        return new JoinedBattle { Id = b.Id, Turn = b.Turn, SystemId = b.SystemId, Length = b.Length, Seed = seed, Chance = b.Chance, Ground = b.Ground, HandOf = b.HandOf, Attacker = Side(b.Attacker), Defender = Side(b.Defender), Rounds = b.Rounds.ToList(), Withdrew = b.Withdrew };
     }
 
     /// <summary>The read's arithmetic, by the round's draws: the other admiral's true pick from their leanings, what the read names (the true
@@ -676,12 +690,13 @@ public sealed partial class FleetSystem
         var foe = them.CommanderId.Length > 0 ? w.Char(them.CommanderId) : null;
         bool counted = foe?.Flags.Contains(ShipsKnownChar) == true;
         int edge = me.Tactics - them.Tactics;
-        double r = Math.Clamp(0.10 + 0.30 * conf / 100.0 + 0.06 * edge + (counted ? 0.25 : 0), 0.05, 0.9);
+        double r = Math.Clamp(0.10 + 0.30 * conf / 100.0 + 0.06 * edge + (counted ? 0.25 : 0), 0.05, 0.9); if (me.Book || them.Lured == b.Rounds.Count + 1) r = 1;
         if (why != null)
         {
             why.Add(conf >= _rules.ConfidenceInTerritory ? $"In your own space the house sees their line whole (intelligence {conf})" : $"Beyond your own space the house sees less of their line (intelligence {conf})");
             why.Add(edge == 0 ? $"Your admiral's tactics match theirs ({me.Tactics})" : $"Your admiral's tactics ({me.Tactics}) against theirs ({them.Tactics}): {(edge > 0 ? "a truer read" : "a poorer read")}");
             if (them.Unled) why.Add("They have no admiral: their captains fight by their order of battle");
+            if (me.Book) why.Add("Their signal book is open on your bridge");
             if (counted) why.Add("Their order of battle was counted at a parley");
         }
         return r;
@@ -710,6 +725,11 @@ public sealed partial class FleetSystem
             // the fire falls hardest on a wing that is beaten: its hulls go first
             for (int l = Lanes.Count - 1; l >= 0; l--) { if (wingWon[l] > 0) Lanes.Expose(D, l); else if (wingWon[l] < 0) Lanes.Expose(A, l); }
         }
+        // the ships themselves: each class has cards it is made for and cards it is not, and small ships screen a line from torpedoes
+        double shipsA = ShipRoles.Of(A, ta), shipsD = ShipRoles.Of(D, td); outA *= shipsA * b.Pace; outD *= shipsD * b.Pace;
+        if (Math.Abs(shipsA - 1) > 0.005) howA.Add($"the ships it was played with ×{shipsA:0.00}"); if (Math.Abs(shipsD - 1) > 0.005) howD.Add($"the ships it was played with ×{shipsD:0.00}");
+        if (ta == BattleTactics.Torpedoes && ShipRoles.Screen(D) is < 0.995 and var sd) { outA *= sd; howA.Add($"their screen of small ships ×{sd:0.00}"); }
+        if (td == BattleTactics.Torpedoes && ShipRoles.Screen(A) is < 0.995 and var sa) { outD *= sa; howD.Add($"their screen of small ships ×{sa:0.00}"); }
         double blowA = A.Power() * ca.Strike * outA * (1 + RoundEdge * edge) * (1 + SkillPerPoint * Math.Max(0, A.Tactics - D.Tactics)) * da;
         double blowD = D.Power() * cd.Strike * outD * (1 - RoundEdge * edge) * (1 + SkillPerPoint * Math.Max(0, D.Tactics - A.Tactics)) * dd;
         int beforeA = A.Left, beforeD = D.Left;
@@ -744,10 +764,16 @@ public sealed partial class FleetSystem
         // a wing that is beaten is shaken for the next round; one that was shaken already steadies, whatever befell it
         A.Shaken = Enumerable.Range(0, Lanes.Count).Where(l => wingWon[l] < 0 && !A.Shaken.Contains(l)).ToList(); D.Shaken = Enumerable.Range(0, Lanes.Count).Where(l => wingWon[l] > 0 && !D.Shaken.Contains(l)).ToList();
         A.Orders = new(); D.Orders = new();
+        b.Rounds.Add(r);
         // the reserve that went in is in the line from now on; gun decks hit are slow in the next round, and no longer; a target is picked a round at a time
         A.GunsHit = D.Aim == LineOut.Guns && td != BattleTactics.Withdraw; D.GunsHit = A.Aim == LineOut.Guns && ta != BattleTactics.Withdraw;
         foreach (var s in new[] { A, D }) { if (s.Reserve == LineOut.Held && s.SendNow) { s.Reserve = LineOut.Sent; if (s == A) r.AttackerSent = true; else r.DefenderSent = true; } s.SendNow = false; s.Aim = ""; }
-        b.Rounds.Add(r);
+        foreach (var (s, t) in new[] { (A, ta), (D, td) })
+        {
+            if (t == BattleTactics.Dress) { s.Shaken = new(); s.GunsHit = false; s.Damage *= 0.25; s.Spent.Remove(BattleTactics.Line); s.Spent.Remove(BattleTactics.Skirmish); }
+            // in a long battle the line and skirmish are ready again two rounds after they were played
+            else if (s.CanDress) foreach (string card in new[] { BattleTactics.Line, BattleTactics.Skirmish }) if (s.Spent.Contains(card) && b.Rounds.Where(x => (s == A ? x.AttackerTactic : x.DefenderTactic) == card).Select(x => x.N).DefaultIfEmpty(n).Max() <= n - 2) s.Spent.Remove(card);
+        }
         return r;
     }
 
@@ -830,6 +856,7 @@ public sealed partial class FleetSystem
         var u = Draws(b.Seed, b.Rounds.Count + 1);
         AdmiralsSend(b);
         string ta = Pick(Leanings(w, b, attacker: true), u[UAtt]), td = Pick(Leanings(w, b, attacker: false), u[UDef]);
+        if (b.Attacker.Book && BattleTactics.Counter(td) is { Length: > 0 } ca && Hand(w, b.Attacker).Contains(ca)) ta = ca; else if (b.Defender.Book && BattleTactics.Counter(ta) is { Length: > 0 } cd && Hand(w, b.Defender).Contains(cd)) td = cd;   // whoever has the other's signal book answers what is coming
         return Fight(w, b, ta, td, u);
     }
 
@@ -857,7 +884,7 @@ public sealed partial class FleetSystem
         var u = Draws(b.Seed, b.Rounds.Count + 1);
         bool att = b.Attacker.HouseId == houseId;
         string other = Pick(Leanings(w, b, attacker: !att), u[att ? UDef : UAtt]), answer = BattleTactics.Counter(tactic);
-        if (other != BattleTactics.Withdraw && answer.Length > 0 && new SplitMix64Rng(Hash($"{b.Id}|{b.Seed}|seen|{b.Rounds.Count}")).NextDouble() < SeesYou(b.Other(houseId)) && Hand(w, b.Other(houseId)).Contains(answer)) other = answer;
+        if (!b.Side(houseId).Book && b.Other(houseId).Lured != b.Rounds.Count + 1 && other != BattleTactics.Withdraw && answer.Length > 0 && new SplitMix64Rng(Hash($"{b.Id}|{b.Seed}|seen|{b.Rounds.Count}")).NextDouble() < SeesYou(b.Other(houseId)) && Hand(w, b.Other(houseId)).Contains(answer)) other = answer;
         AdmiralsSend(b); var us = b.Side(houseId); Lanes.Form(b.Attacker); Lanes.Form(b.Defender);
         if (InWings(b))
         {
@@ -1218,7 +1245,7 @@ public sealed partial class FleetSystem
     }
 
     /// <summary>The table as the battles below come out: written down, since working it out takes a browser three seconds and more (tests/ConquestTests.cs, TheStaffsTable, says when it has to be written down again).</summary>
-    public static readonly double[] ChanceTable = { 0.5, 0.5545, 0.571, 0.618, 0.6815, 0.687, 0.719, 0.753, 0.8055, 0.8465, 0.898, 0.921, 0.9735, 0.9945, 0.9995 };
+    public static readonly double[] ChanceTable = { 0.5, 0.5615, 0.5855, 0.6465, 0.6825, 0.709, 0.735, 0.7815, 0.843, 0.874, 0.9125, 0.939, 0.9865, 0.999, 0.9995 };
     public static double[] ReckonChances()
     {
         var fs = new FleetSystem(FleetRules.Default);
@@ -1244,8 +1271,8 @@ public sealed partial class FleetSystem
     /// the order of battle given, no boarding or torpedoes unless asked for.</summary>
     public JoinedBattle Sample(int hullsA, double worthA, int hullsD, double worthD, string doctrineA, string doctrineD, ulong seed, bool boardA = false, bool boardD = false, bool torpA = false, bool torpD = false)
     {
-        BattleSide Side(string id, int n, double q, string doc, bool board, bool torp) => new() { HouseId = id, Hulls = n, Left = n, Worth = Enumerable.Repeat(q, n).ToList(), Doctrine = doc, CanBoard = board, CanTorpedo = torp };
-        return new JoinedBattle { Id = "sample", Seed = seed, Attacker = Side("a", hullsA, worthA, doctrineA, boardA, torpA), Defender = Side("d", hullsD, worthD, doctrineD, boardD, torpD) };
+        BattleSide Side(string id, int n, double q, string doc, bool board, bool torp) => new() { HouseId = id, Hulls = n, Left = n, Worth = Enumerable.Repeat(q, n).ToList(), Doctrine = doc, CanBoard = board, CanTorpedo = torp, CanDress = JoinedBattle.LengthFor(hullsA, hullsD) > JoinedBattle.RoundCount };
+        return new JoinedBattle { Id = "sample", Length = JoinedBattle.LengthFor(hullsA, hullsD), Seed = seed, Attacker = Side("a", hullsA, worthA, doctrineA, boardA, torpA), Defender = Side("d", hullsD, worthD, doctrineD, boardD, torpD) };
     }
 
     /// <summary>A battle's rounds fought out by the admirals on both sides, and nothing after them: no hull is struck from a fleet and no one

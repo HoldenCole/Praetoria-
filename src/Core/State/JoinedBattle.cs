@@ -9,8 +9,14 @@ namespace Praetoria.Core.State;
 /// </summary>
 public sealed class JoinedBattle
 {
-    /// <summary>A battle is three rounds, unless a side withdraws or has no hull left first.</summary>
+    /// <summary>A battle is three rounds, four where both lines have six hulls or more and five where both have ten, unless a side withdraws or has no hull left first (docs/MILITARY.md, "Long battles").</summary>
     public const int RoundCount = 3;
+    public const int FourFrom = 6, FiveFrom = 10;
+    public static int LengthFor(int a, int d) => Math.Min(a, d) >= FiveFrom ? 5 : Math.Min(a, d) >= FourFrom ? 4 : RoundCount;
+    /// <summary>How many rounds this one is, settled as the lines are drawn up. Three in a save from before.</summary>
+    public int Length { get; set; } = RoundCount;
+    /// <summary>What a round of a longer battle does, against one of three: each is lighter, and all of them together are heavier.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public double Pace => Length >= 5 ? 0.74 : Length == 4 ? 0.85 : 1.0;
     /// <summary>"battle:&lt;turn&gt;:&lt;system&gt;": one battle a system a year.</summary>
     public string Id { get; set; } = "";
     /// <summary>The turn it was joined, as the year turned: its record is dated so (<see cref="BattleRecord.Turn"/>).</summary>
@@ -45,8 +51,8 @@ public sealed class JoinedBattle
     public BattleSide Side(string houseId) => Attacker.HouseId == houseId ? Attacker : Defender;
     public BattleSide Other(string houseId) => Attacker.HouseId == houseId ? Defender : Attacker;
     public bool Involves(string houseId) => Attacker.HouseId == houseId || Defender.HouseId == houseId;
-    /// <summary>The battle is over: three rounds fought, a side withdrawn, or a side with no hull left.</summary>
-    [System.Text.Json.Serialization.JsonIgnore] public bool Over => Rounds.Count >= RoundCount || Withdrew.Length > 0 || Attacker.Left <= 0 || Defender.Left <= 0;
+    /// <summary>The battle is over: its rounds fought, a side withdrawn, or a side with no hull left.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public bool Over => Rounds.Count >= Length || Withdrew.Length > 0 || Attacker.Left <= 0 || Defender.Left <= 0;
 }
 
 /// <summary>One side of a battle in three rounds: its house, its hulls and what each is worth in the order they are lost (the most
@@ -92,6 +98,11 @@ public sealed class BattleSide
     /// <summary>It may board (the house has the manpower), and fire torpedoes (a fleet loaded with them, and an isotope in store).</summary>
     public bool CanBoard { get; set; }
     public bool CanTorpedo { get; set; }
+    /// <summary>Their signal book is open on this side's bridge: it knows the other's card, and hides its own (Systems.Ruses). And the round in which this side will press, having been led on; 0 for none.</summary>
+    public bool Book { get; set; }
+    public int Lured { get; set; }
+    /// <summary>The battle is long enough to fall back into order in (BattleTactics.Dress).</summary>
+    public bool CanDress { get; set; }
     /// <summary>A third of the line kept out of the opening ("held"), sent in ("sent"), or never kept back (""); whether it goes in this round;
     /// what the line fires at ("" the hulls, "flagship", "guns"); and whether its own gun decks were hit in the round before (LineOut).</summary>
     public string Reserve { get; set; } = "";

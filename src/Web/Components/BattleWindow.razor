@@ -31,7 +31,7 @@
     var rec = live == null ? w.Battles.LastOrDefault(r => r.SystemId == b.SystemId && r.Involves(mine) && r.Turn >= b.Turn + 1) : null;
     var last = b.Rounds.LastOrDefault();
     var words = fs.Classes.Words;
-    string kicker = live != null ? $"Round {b.Rounds.Count + 1} of {JoinedBattle.RoundCount}" : "The result";
+    string kicker = live != null ? $"Round {b.Rounds.Count + 1} of {b.Length}" : "The result";
     int staff = att ? b.Chance : 100 - b.Chance;
     var foeAdmiral = !them.Unled && them.LeadsNowId.Length > 0 ? w.Char(them.LeadsNowId) : null;
     if (_seenRounds != b.Rounds.Count + (live == null ? 100 : 0)) { _seenRounds = b.Rounds.Count + (live == null ? 100 : 0); _skip = false; if (b.Rounds.Count > 0) Playing(); }
@@ -76,22 +76,23 @@
                     <span>The staff gives you <b>about @span.About in 100</b> of holding the field@(by.Length > 0 ? ": " + by : "").</span>
                     <span class="ui-info" title="@string.Join("\n", FleetSystem.ChanceWorking(w, b, mine))" tabindex="0" aria-label="How the staff reckons it">i</span>
                 </p>
+                @if (ground.Length > 0) { <p class="bt-ground" data-ground="@b.Ground" title="@ground" tabindex="0"><Icon Name="@(b.Ground == LineOut.Giant ? "ringed-planet" : "position-marker")" Tone="steel" Size="16" /><span>@(b.Ground == LineOut.Giant ? "In the giant's haze: the press strikes harder" : "Among the rocks: skirmish strikes harder")</span></p> }
                 <p class="bt-read" data-read="@read.Tactic" data-read-in="@read.InTen"><Icon Name="spyglass" Tone="brass" Size="16" />@read.Says.<span class="ui-info" title="@string.Join("\n", read.Why.Select(x => x + "."))" tabindex="0" aria-label="Why">i</span></p>
                 </div>
-                @if (ground.Length > 0) { <p class="bt-ground" data-ground="@b.Ground"><Icon Name="@(b.Ground == LineOut.Giant ? "ringed-planet" : "position-marker")" Tone="steel" Size="16" /><span>@ground</span></p> }
                 @if (them.Reserve == LineOut.Held) { <p class="bt-ground" data-their-reserve="1"><Icon Name="fleet" Tone="steel" Size="16" /><span>A third of their line is hanging back. It will come in later, and all at once.</span></p> }
                 <div class="bt-orders" data-orders="1">
                     @if (b.Rounds.Count == 0) { <span data-order="line"><Segmented Label="Your line" Value="@(us.Reserve == LineOut.Held ? "hold" : "all")" Options="LineWays" Refusal="@(k => k == "hold" ? Cap0(fs.ReserveRefusal(w, b, mine)) : null)" OnChange="@DrawUp" /></span> }
                     else if (us.Reserve == LineOut.Held) { <span data-order="reserve"><Segmented Label="Your reserve" Value="@(_send ? "send" : "wait")" Options="ReserveWays" OnChange="@(k => _send = k == "send")" /></span> }
                     <span data-order="aim"><Segmented Label="Fire on" Value="@_aim" Options="AimWays" Refusal="@(k => Cap0(FleetSystem.AimRefusal(w, them, k)))" OnChange="@(k => _aim = k)" /></span>
+                    @if (Stage == null) { <RuseCalls Kinds="@(b.Rounds.Count == 0 ? new[] { Ruses.Signals, Ruses.Feint, Ruses.Purse } : new[] { Ruses.Signals, Ruses.Feint })" Foe="@them.HouseId" /> }
                     @if (winged) { int most = Lanes.Signals(us), given = _orders.Count(o => o.Length > 0); <span class="bt-signals" data-signals="@given" title="@($"An admiral with tactics {Lanes.AllAt} or more can signal all three wings in a round, a lesser one two, and captains with nobody over them one. A wing with no order keeps its station.")">Signals to the wings: @given of @most</span> }
                 </div>
                 <div class="bt-hand">
-                    @foreach (var card in BattleTactics.Cards)
+                    @foreach (var card in BattleTactics.Cards.Where(c => c.Id != BattleTactics.Withdraw && (c.Id != BattleTactics.Dress || us.CanDress)))
                     {
                         string id = card.Id; bool spent = us.Spent.Contains(id); string? no = fs.TacticRefusal(w, us, id); if (Stage != null && no != null && !spent && id is BattleTactics.Boarding or BattleTactics.Torpedoes) no = no != null && Stage != null && !spent ? (id == BattleTactics.Boarding ? "none were bought for this battle, or the lines are not close enough yet" : "none were bought for this battle") : no;
-                        <PickCard Icon="@Glyph(id)" Label="@card.Name" Sub="@(card.Once ? "Once a battle" : "Any round")" Locked="@(no != null)" Mark="@(spent ? "played" : "")"
-                                  Tip="@(card.Says + (no != null && !spent ? " Not now: " + no + "." : ""))" Class="@("bt-card" + (spent ? " spent" : ""))" data-tip-at="top-start" data-tip-anchor="[data-battle]" data-tip-over=".bt-wings" data-tactic="@id" data-spent="@(spent ? "1" : "0")" OnClick="() => Play(id, no)" />
+                        <PickCard Icon="@Glyph(id)" Label="@card.Name" Sub="@(id is BattleTactics.Line or BattleTactics.Skirmish && us.CanDress ? "One round in three" : card.Once ? "Once a battle" : "Any round")" Locked="@(no != null)" Mark="@(spent ? "played" : "")"
+                                  Tip="@(card.Says + (ShipRoles.CardSays(us, id) is { Length: > 0 } made ? " " + made : "") + (no != null && !spent ? " Not now: " + no + "." : ""))" Class="@("bt-card" + (spent ? " spent" : ""))" data-tip-at="top-start" data-tip-anchor="[data-battle]" data-tip-over=".bt-wings" data-tactic="@id" data-spent="@(spent ? "1" : "0")" OnClick="() => Play(id, no)" />
                     }
                 </div>
                 @foreach (var n in b.Notes.Where(n => n.Contains("'s line before a shot was fired", StringComparison.Ordinal) || n.Contains("'s line after round", StringComparison.Ordinal) || n.Contains(" changed sides ", StringComparison.Ordinal))) { <p class="bt-note" data-muster="1">@(n).</p> }
@@ -149,7 +150,9 @@
         <Foot>
             <Check Class="bt-sums-all" Label="Show the sums" Value="@_sums" Tip="Open the working under every round: the dice, each side's fire and the damage it did. Remembered." OnChange="SetSums" />
             @if (live != null) { <button class="btn" data-battle-leave="1" title="@(Cap(Questions.LeaveTo(w, us)) + (Questions.Led(w, us) ? " fights" : " fight") + " the rounds that are left, at once")" @onclick="Leave">Leave it to @Questions.LeaveTo(w, us)</button> }
-            <button class="btn @(live != null ? "" : "primary")" data-battle-close="1" title="@(live == null ? "" : Stage != null ? "Back to the map. The battle waits where it is." : Later(b, mine))" @onclick="Close">@(live != null ? Stage != null ? "Back to the map" : "Fight on later" : Stage != null ? "Go on with the war" : "Close")</button>
+            @if (live == null && OnAgain.HasDelegate) { <button class="btn" data-battle-again="1" @onclick="OnAgain">Fight it again</button> }
+            @if (live != null) { var off = BattleTactics.Card(BattleTactics.Withdraw); <button class="btn bt-off" data-tactic="withdraw" title="@off.Says" @onclick="() => Play(BattleTactics.Withdraw, fs.TacticRefusal(w, us, BattleTactics.Withdraw))">Withdraw</button> }
+            <button class="btn @(live != null ? "" : "primary")" data-battle-close="1" title="@(live == null ? "" : Stage is { Alone: true } ? "The battle is not kept, and would begin again from the start." : Stage != null ? "Back to the map. The battle waits where it is." : Later(b, mine))" @onclick="Close">@(Stage is { Alone: true } ? "Back to the battles" : live != null ? Stage != null ? "Back to the map" : "Fight on later" : Stage != null ? "Go on with the war" : "Close")</button>
         </Foot>
     </Box>
 }
@@ -165,6 +168,8 @@
     [Parameter] public SkyStage? Stage { get; set; }
     private World W => Stage?.World ?? G.World!; private FleetSystem Fs => Stage?.Fleets ?? G.Turn!.Fleets;
     [Parameter] public EventCallback OnClose { get; set; }
+    /// <summary>A battle by itself may be fought again from its end.</summary>
+    [Parameter] public EventCallback OnAgain { get; set; }
     /// <summary>The battle as last seen: when the last round ends it, the window still shows its sides beside the result.</summary>
     private JoinedBattle? _b;
     /// <summary>The round the field last played out, and whether the player skipped its play (a click on the field).</summary>
@@ -351,6 +356,7 @@
                 "scatter" => ": scattered after the battle", "hit" => ": hit, and still fighting", _ => scarred ? ": damaged, and still fighting" : "",
             };
             string title = (name.Length > 0 ? "The " + name : "A hull") + (cls.Length > 0 ? $", {Counted.Lower(cls)}" : "") + says;
+            if (ShipRoles.Says(cls) is { Length: > 0 } made && state is "afloat" or "hit") title += ".\n" + made;
             if (ours && name.Length > 0 && ShipLives.Says(w, Fs.Classes.Words, s.HouseId, name, end ? rec!.Turn : int.MaxValue) is { Length: > 0 } life) title += ".\n" + life;
             string extra = state switch
             {
@@ -443,7 +449,7 @@
     private static string Glyph(string tactic) => tactic switch
     {
         BattleTactics.Press => "crossed-sabres", BattleTactics.Line => "checked-shield", BattleTactics.Skirmish => "target-arrows",
-        BattleTactics.Boarding => "plain-dagger", BattleTactics.Torpedoes => "cannon", _ => "anticlockwise-rotation",
+        BattleTactics.Boarding => "plain-dagger", BattleTactics.Dress => "fleet", BattleTactics.Torpedoes => "cannon", _ => "anticlockwise-rotation",
     };
     private static string Dice(int hundredths) => "×" + (hundredths / 100.0).ToString("0.00");
 
@@ -488,8 +494,8 @@
                         <span class="bt-wo-set" role="group" aria-label="@name">
                             @foreach (var way in WingWays)
                             {
-                                bool on = _orders[l] == way.Id; string? no = afloat == 0 ? "There is no ship left in that wing" : shaken ? "Beaten last round, it will not answer: it steadies in a round, or at once if your flagship goes to it" : null;
-                                <button type="button" data-tip-at="top-start" data-tip-anchor="[data-battle]" data-tip-over=".bt-wings" class="bt-wo @(on ? "on" : "")" data-wing-order="@way.Id" aria-pressed="@(on ? "true" : "false")" disabled="@(no != null)" title="@(no != null ? no + "." : way.Tip)" @onclick="() => Order(l, way.Id, most)">@Arrow(way.Id)<span>@way.Label</span></button>
+                                bool on = _orders[l] == way.Id, made = ShipRoles.Order(ShipRoles.Most(us, l)) == way.Id; string? no = afloat == 0 ? "There is no ship left in that wing" : shaken ? "Beaten last round, it will not answer: it steadies in a round, or at once if your flagship goes to it" : null;
+                                <button type="button" data-tip-at="top-start" data-tip-anchor="[data-battle]" data-tip-over=".bt-wings" class="bt-wo @(on ? "on" : "") @(made ? "made" : "")" data-made="@(made ? "1" : null)" data-wing-order="@way.Id" aria-pressed="@(on ? "true" : "false")" disabled="@(no != null)" title="@(no != null ? no + "." : way.Tip + (made ? " The ships in this wing are made for it: it goes further still." : ""))" @onclick="() => Order(l, way.Id, most)">@Arrow(way.Id)<span>@way.Label</span></button>
                             }
                         </span>
                         @if (flag >= 0) { <button type="button" data-tip-at="top-start" data-tip-anchor="[data-battle]" data-tip-over=".bt-wings" class="bt-flag @(stands == l ? "on" : "")" data-wing-flag="@l" aria-pressed="@(stands == l ? "true" : "false")" disabled="@(afloat == 0)" aria-label="@("Your flagship in " + name.ToLowerInvariant())" title="@(stands == l ? "Your flagship is here. What this wing wins or loses counts for two fifths more, and it answers even when it has been beaten. If it is beaten, its commander is in the more danger." : "Send your flagship here. What the wing wins or loses then counts for two fifths more, and a shaken wing answers again.")" @onclick="() => Flag(l, flag)"><Icon Name="flying-flag" Size="17" /></button> }

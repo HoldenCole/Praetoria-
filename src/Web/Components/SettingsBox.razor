@@ -66,7 +66,7 @@
         </div>
         @* the player's battles (docs/MILITARY.md, "A battle in three rounds"): fought by hand in the battle window, or by the admirals at once *@
         <div class="set-row" data-set-battles="@(_handBattles ? "hand" : "admirals")">
-            <Icon Name="crossed-sabres" Tone="brass" Size="20" /><b>Your battles</b><span class="ui-info" title="Fight them yourself: a battle your fleets join waits for you, and you play its three rounds in the battle window, or leave it to the admiral there. Leave them to your admirals: your battles are fought at once as the year turns, as every other house's are. From the next battle joined." tabindex="0" aria-label="What it does">i</span>
+            <Icon Name="crossed-sabres" Tone="brass" Size="20" /><b>Your battles</b><span class="ui-info" title="Fight them yourself: a battle your fleets join waits for you, and you play its rounds in the battle window, or leave it to the admiral there. Leave them to your admirals: your battles are fought at once as the year turns, as every other house's are. From the next battle joined." tabindex="0" aria-label="What it does">i</span>
             <div class="set-pick" data-set="battles">
                 <button class="opt inline @(_handBattles ? "on" : "")" data-battles="hand" aria-pressed="@_handBattles" title="Each battle waits for you, in the battle window" @onclick="() => Set(nameof(_handBattles), true)">Fight them yourself</button>
                 <button class="opt inline @(_handBattles ? "" : "on")" data-battles="admirals" aria-pressed="@(!_handBattles)" title="Your admirals fight them at once" @onclick="() => Set(nameof(_handBattles), false)">Leave them to your admirals</button>

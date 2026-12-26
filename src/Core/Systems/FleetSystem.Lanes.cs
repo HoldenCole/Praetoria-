@@ -12,10 +12,10 @@ public static class Lanes
     public const int Count = 3, Left = 0, Centre = 1, Right = 2;
     public const string Keep = "", On = "on", Back = "back", Across = "across";
     public static readonly string[] Orders = { On, Back, Across };
-    /// <summary>A side fights in wings when both lines joined the battle with this many hulls.</summary>
-    public const int From = 3;
+    /// <summary>A battle is one of wings when the longer line joined it with this many hulls and the shorter with <see cref="Least"/>.</summary>
+    public const int From = 3, Least = 2;
     /// <summary>What winning a wing's fight does to each side's fire there; what a flagship in the wing makes of it; what the card that suits the order adds.</summary>
-    public const double WonStrikes = 0.28, LostStrikes = -0.18, FlagMult = 1.4, CardAdds = 0.10, FreeStrikes = 0.30, FreeLost = -0.10;
+    public const double WonStrikes = 0.28, LostStrikes = -0.18, FlagMult = 1.4, CardAdds = 0.10, ShipsAdd = 0.10, FreeStrikes = 0.30, FreeLost = -0.10;
     /// <summary>A commander whose wing is beaten is this much likelier to fall in the round.</summary>
     public const double FallMult = 1.6;
     /// <summary>An admiral of this skill can signal all three wings in a round; a lesser one two; a line with nobody to command it one.</summary>
@@ -95,7 +95,7 @@ public static class Lanes
 public sealed partial class FleetSystem
 {
     /// <summary>The battle is one of wings: both lines were long enough to form three.</summary>
-    public static bool InWings(JoinedBattle b) => b.HandOf.Length > 0 && b.Attacker.Hulls >= Lanes.From && b.Defender.Hulls >= Lanes.From;
+    public static bool InWings(JoinedBattle b) => b.HandOf.Length > 0 && Math.Max(b.Attacker.Hulls, b.Defender.Hulls) >= Lanes.From && Math.Min(b.Attacker.Hulls, b.Defender.Hulls) >= Lanes.Least;
 
     /// <summary>Why a wing may not be given an order now, or null.</summary>
     public static string? WingRefusal(JoinedBattle b, string houseId, int lane)
@@ -217,7 +217,7 @@ public sealed partial class FleetSystem
                 else
                 {
                     double k = fa == l || fd == l ? Lanes.FlagMult : 1; bool aw = won[l] > 0;
-                    double win = (Lanes.WonStrikes + (Lanes.Suits(aw ? ta : td) == (aw ? a : d) ? Lanes.CardAdds : 0)) * k, lose = Lanes.LostStrikes * k;
+                    double win = (Lanes.WonStrikes + (Lanes.Suits(aw ? ta : td) == (aw ? a : d) ? Lanes.CardAdds : 0) + (ShipRoles.Order(ShipRoles.Most(aw ? A : D, l)) == (aw ? a : d) ? Lanes.ShipsAdd : 0)) * k, lose = Lanes.LostStrikes * k;
                     (oa, od) = aw ? (win, lose) : (lose, win);
                 }
             }

@@ -1,0 +1,82 @@
+@inject GameClient G
+@inject Sound Sfx
+@inject IJSRuntime JS
+@implements IDisposable
+@using Praetoria.Core.Systems
+@* Ruses of war (docs/MILITARY.md, "Ruses of war"): those in hand, with the word to spring them; those that may be laid, each with its picture and what it does; and, once one is picked, against whom and
+   what, who is blamed, and who goes to see to it. What came of the old ones is under them. Styles in css/win/ruses.css. *@
+@{
+    var w = G.World!; var me = w.Protagonist!; var house = w.House(me.HouseId)!; var foes = Ruses.Foes(w, house.Id); var texts = G.Content!.Ruses;
+    if (!foes.Contains(_foe)) _foe = foes.FirstOrDefault() ?? "";
+    var standing = Ruses.Standing(w).ToList(); var over = w.Ruses.Where(r => r.Over > 0 && r.End != Ruses.Dropped).OrderByDescending(r => r.Over).Take(6).ToList();
+}
+<div class="rz" data-ruses="1">
+    <p class="ui-lede mil-lede">A ruse takes an agent, a little money and a year to lay, and somebody of the house to see to it. Then it waits, and you say when. No more than @(Ruses.AtOnce) can be kept secret at once.</p>
+    @if (standing.Count > 0)
+    {
+        <Section Title="In hand" Count="@standing.Count.ToString()">
+            @foreach (var r in standing)
+            {
+                var d = texts.Def(r.Kind)!; var lead = w.Char(r.LeadId); string rid = r.Id; string? no = new SpringRuseCommand(me.Id, rid, G.Turn!.Fleets).Refusal(G.Ctx);
+                <div class="rz-hand @(r.Ready > 0 ? "ready" : "")" data-ruse="@r.Kind" data-ruse-ready="@(r.Ready > 0 ? "1" : "0")" style="--pic:url('../../img/scenes/@(d.Scene).webp')">
+                    @if (lead != null) { <Portrait Id="@lead.Id" Name="@lead.Name" Sex="@lead.Sex" Age="@lead.Age" Accent="@house.AccentColor" Size="58" Height="68" /> }
+                    <div><h3>@d.Name</h3><p>Against @(w.House(r.FoeId)?.Name)@(Ruses.Place(w, r) is { Length: > 0 } pl && pl != w.House(r.FoeId)?.Name ? $": {pl}" : "")@(r.BlameId.Length > 0 ? $", with {w.House(r.BlameId)?.Name} to be blamed" : ""). @(lead != null ? $"{lead.Name} is seeing to it." : "A hired hand is seeing to it.")</p><p class="rz-odds">@RuseProse.Says(w, r)</p>@if (r.Ready > 0 && no != null) { <p class="rz-no">Not yet: @(no).</p> }</div>
+                    <div class="rz-do">
+                        @if (r.Ready > 0 && !Ruses.InBattle(r.Kind)) { <button class="btn primary" data-spring="@r.Kind" disabled="@(no != null)" title="@(no != null ? "Not yet: " + no + "." : "It is done at once, and cannot be taken back.")" @onclick="() => Spring(rid)">Give the word</button> }
+                        else if (r.Ready > 0 && no == null && FleetSystem.BattleWith(w, r.FoeId) is { } bt) { <button class="btn primary" data-spring-at="@bt.Id" @onclick='() => OnGo.InvokeAsync("battle:" + bt.Id)'>To the battle</button> }
+                        <button class="gd-btn" data-drop="@r.Kind" title="What it cost is spent. Nobody will know." @onclick="() => G.Execute(new DropRuseCommand(me.Id, rid))">Give it up</button>
+                    </div>
+                </div>
+            }
+        </Section>
+    }
+    @if (foes.Count == 0) { <p class="mil-line">You are at war with no house of the Reach, and nobody is worth deceiving.</p> }
+    else if (_kind.Length > 0 && texts.Def(_kind) is { } k)
+    {
+        var targets = Ruses.Targets(w, _kind, _foe); if (targets.All(t => t.Id != _target)) _target = targets.FirstOrDefault().Id ?? "";
+        var blamed = _kind == Ruses.Colours ? Ruses.Blamed(w, _foe) : new(); if (blamed.All(h => h.Id != _blame)) _blame = blamed.FirstOrDefault()?.Id ?? "";
+        var leads = Ruses.Leads(w, house.Id).Take(8).ToList(); if (_lead != Hired && leads.All(c => c.Id != _lead)) _lead = leads.FirstOrDefault()?.Id ?? Hired; string goes = _lead == Hired ? "" : _lead;
+        var cmd = new LayRuseCommand(me.Id, _kind, _foe, _target, _blame, goes); string? no = cmd.Refusal(G.Ctx); int traced = Ruses.TracedAt(w, _kind, _foe, goes);
+        <section class="rz-plan" data-ruse-plan="@_kind">
+            <div class="rz-plan-pic" style="background-image:url('img/scenes/@(k.Scene).webp')"><h3>@k.Name</h3></div>
+            <div class="rz-plan-t"><p>@k.What</p><p class="rz-when">@k.When</p>
+                @if (foes.Count > 1) { <h4>Against whom</h4><div class="rz-chips">@foreach (var f in foes) { string id = f; <button class="rz-chip @(id == _foe ? "on" : "")" aria-pressed="@(id == _foe ? "true" : "false")" data-ruse-foe="@id" @onclick="() => _foe = id">@w.House(id)?.Name</button> }</div> }
+                @if (targets.Count > 0 && targets[0].Id.Length > 0) { <h4>@(_kind == Ruses.Lamp ? "Who is asked" : _kind == Ruses.Gate ? "Which world" : _kind == Ruses.Purse ? "Which company" : "Which fleet")</h4><div class="rz-chips">@foreach (var t in targets.Take(8)) { string id = t.Id; <button class="rz-chip @(id == _target ? "on" : "")" aria-pressed="@(id == _target ? "true" : "false")" data-ruse-target="@id" @onclick="() => _target = id">@t.Name</button> }</div> }
+                @if (blamed.Count > 0) { <h4>Whose paint</h4><div class="rz-chips">@foreach (var h in blamed.Take(8)) { string id = h.Id; <button class="rz-chip @(id == _blame ? "on" : "")" style="--c:@h.AccentColor" aria-pressed="@(id == _blame ? "true" : "false")" data-ruse-blame="@id" title="@($"{Counted.Hulls(FleetSystem.StrengthOf(w, h.Id))} in commission. {Economy.HeadOf(w, h)?.Name} thinks {Counted.Figure(Opinion.HouseOfYou(w, h))} of you now.")" @onclick="() => _blame = id"><i></i>@h.Name</button> }</div> }
+                <h4>Who goes</h4>
+                <div class="rz-faces">
+                    @foreach (var c in leads) { string id = c.Id; <button class="land-face @(id == _lead ? "on" : "")" data-ruse-lead="@id" aria-pressed="@(id == _lead ? "true" : "false")" title="@($"{c.Name}, {c.Age}, intrigue {c.Skill("intrigue")}: {Ruses.WorksAt(w, _kind, _foe, _target, id)} in 100 that it works. If it goes wrong they may be taken.")" @onclick="() => _lead = id"><Portrait Id="@id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Accent="@house.AccentColor" Size="58" Height="68" Opens="false" /><span>@TextRenderer.First(c.Name)</span><small>@Ruses.WorksAt(w, _kind, _foe, _target, id) in 100</small></button> }
+                    <button class="land-face rz-hired @(_lead == Hired ? "on" : "")" data-ruse-lead="hired" aria-pressed="@(_lead == Hired ? "true" : "false")" title="Nobody of the house is put at risk, and it is done less well." @onclick="() => _lead = Hired"><Icon Name="cowled" Tone="ivory" Size="40" /><span>Hired hand</span><small>@Ruses.WorksAt(w, _kind, _foe, _target, "") in 100</small></button>
+                </div>
+                <p class="rz-odds">@Ruses.WorksAt(w, _kind, _foe, _target, goes) in 100 that it works when it is sprung.@(_kind == Ruses.Lamp ? " Everybody will know." : traced > 0 ? $" {traced} in 100 that it is traced to you." : "") @Ruses.FoundAt(w, _foe) in 100 that they find it before it is ready.@(_kind == Ruses.Lamp ? $" Every house will think {Ruses.LampRegard} worse of you, and your legitimacy will fall by {Ruses.LampLegitimacy}, whether it works or not." : "")</p>
+                <div class="rz-do"><button class="btn primary" data-ruse-lay="1" disabled="@(no != null)" @onclick="() => Lay(cmd)">Lay it (@Money.Credits(Ruses.Cost(_kind)), 1 agent)</button><button class="gd-btn" @onclick='() => _kind = ""'>Think of something else</button>@if (no != null) { <span class="rz-no">Not now: @(no).</span> }</div>
+            </div>
+        </section>
+    }
+    else
+    {
+        <Section Title="What might be tried">
+            <div class="rz-grid">
+                @foreach (var d in texts.Defs)
+                {
+                    string id = d.Id; string? shut = standing.Count >= Ruses.AtOnce ? $"{Ruses.AtOnce} are in hand already" : foes.Select(f => Ruses.LayRefusal(w, house.Id, id, f, Ruses.Targets(w, id, f).FirstOrDefault().Id ?? "", id == Ruses.Colours ? Ruses.Blamed(w, f).FirstOrDefault()?.Id ?? "" : "", "")).OrderBy(x => x == null ? 0 : 1).First();
+                    <button class="rz-card" data-ruse-kind="@id" disabled="@(shut != null)" title="@(shut != null ? "Not now: " + shut + "." : d.When)" @onclick="async () => { _kind = id; _target = string.Empty; await Top(); }">
+                        <span class="rz-pic" style="background-image:url('img/scenes/@(d.Scene).webp')"></span><b><Icon Name="@d.Icon" Tone="ivory" Size="18" />@d.Name</b><span>@d.What</span>@if (shut != null) { <small>Not now: @(shut).</small> }
+                    </button>
+                }
+            </div>
+        </Section>
+    }
+    @if (over.Count > 0) { <Section Title="How the old ones went" Count="@over.Count.ToString()">@foreach (var r in over) { var one = r; <button class="rz-old" data-ruse-old="@r.Kind" disabled="@(r.Told.Count == 0)" @onclick="() => _shown = one"><b>@texts.Def(r.Kind)?.Name</b><span>Year @r.Over, against @(w.House(r.FoeId)?.Name ?? "a house that is gone"). @(r.End == Ruses.Worked ? "It worked" : r.End == Ruses.Found ? "It was found out before it was ready" : "It did not work")@(r.Known && r.End != Ruses.Found ? ", and it is known whose it was" : "").</span></button> }</Section> }
+</div>
+@if (_shown != null) { <RuseWindow Ruse="_shown" OnClose="() => _shown = null" /> }
+@code {
+    [Parameter] public EventCallback<string> OnGo { get; set; }
+    private const string Hired = "hired"; private string _kind = "", _foe = "", _target = "", _blame = "", _lead = ""; private Praetoria.Core.State.Ruse? _shown;
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
+    private async Task Lay(LayRuseCommand cmd) { if (G.Execute(cmd)) { _kind = ""; Sfx.Play(Soundscape.Seal); await Top(); } }
+    private async Task Top() { StateHasChanged(); try { await JS.InvokeVoidAsync("praetoria.scrollInto", ".rz .mil-lede"); } catch { } }
+    private void Spring(string id) { if (G.Settle(new SpringRuseCommand(G.World!.ProtagonistId, id, G.Turn!.Fleets))) { _shown = Ruses.Of(G.World!, id); Sfx.Play(_shown?.End == Ruses.Worked ? Soundscape.Victory : Soundscape.Defeat); } }
+}

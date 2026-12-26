@@ -494,6 +494,45 @@ public sealed class SiegeClockEffect : IEffect
     public void Apply(EvalContext ctx) { if (Systems.SiegeScenes.Pressed(ctx.World) is { } s) s.Turns += Systems.SiegeScenes.Moves(ctx.World, Years); }
 }
 
+/// <summary>The readiness of every fleet of the role's house moved. JSON: { "type": "readiness", "role": "foe", "delta": -10 }.</summary>
+public sealed class ReadinessEffect : IEffect
+{
+    public string Role { get; }
+    public int Delta { get; }
+    public ReadinessEffect(string role, int delta) { Role = role; Delta = delta; }
+    public static List<Fleet> Of(World w, string houseId) => w.Fleets.Values.Where(f => f.OwnerId == houseId && f.Strength > 0 && !f.IsAway && !f.LaidUp).ToList();
+    public void Apply(EvalContext ctx) { if (ctx.Actor(Role) is { } c) foreach (var f in Of(ctx.World, c.HouseId)) f.Readiness = Math.Clamp(f.Readiness + Delta, 10, 100); }
+}
+
+/// <summary>One of the smallest ships of the role's house leaves its largest fleet for the player's largest. Nothing where either has none, or the fleet has only the one. JSON: { "type": "hullComesOver", "role": "foe" }.</summary>
+public sealed class HullComesOverEffect : IEffect
+{
+    public string Role { get; }
+    public HullComesOverEffect(string role) => Role = role;
+    /// <summary>The fleet it leaves and the fleet it joins, or null.</summary>
+    public static (Fleet From, Fleet To)? Way(World w, string houseId)
+    {
+        Fleet? Big(string h) => w.Fleets.Values.Where(f => f.OwnerId == h && f.Strength > 1 && !f.IsAway && f.Company.Length == 0 && f.Ships.Count > 0).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
+        return Big(houseId) is { } a && w.Protagonist is { } me && Big(me.HouseId) is { } b ? (a, b) : null;
+    }
+    public void Apply(EvalContext ctx)
+    {
+        if (ctx.Actor(Role) is not { } c || Way(ctx.World, c.HouseId) is not { } way) return; var cls = new[] { "corvette", "frigate", "cruiser" }.FirstOrDefault(k => way.From.Ships.GetValueOrDefault(k) > 0) ?? way.From.Ships.First(p => p.Value > 0).Key;
+        if (--way.From.Ships[cls] <= 0) way.From.Ships.Remove(cls); way.To.Ships[cls] = way.To.Ships.GetValueOrDefault(cls) + 1; way.From.Recount(); way.To.Recount();
+    }
+}
+
+/// <summary>What the player makes of a ruse of war that is in place (<see cref="Systems.Ruses.Told"/>): the chance that it works and the chance that it is traced moved, in hundredths, or the whole of it given up.
+/// JSON: { "type": "ruse", "works": 10, "traced": -5 } or { "type": "ruse", "drop": true }.</summary>
+public sealed class RuseEffect : IEffect
+{
+    public int Works { get; }
+    public int Traced { get; }
+    public bool Drop { get; }
+    public RuseEffect(int works, int traced, bool drop) { Works = works; Traced = traced; Drop = drop; }
+    public void Apply(EvalContext ctx) { if (Systems.Ruses.Told(ctx.World) is { Over: 0 } r) { r.Works += Works; r.Traced += Traced; if (Drop) Systems.Ruses.End(ctx.World, r, Systems.Ruses.Dropped); } }
+}
+
 /// <summary>Writes a line in the chronicle. JSON: { "type": "log", "text": "..." }.</summary>
 public sealed class LogEffect : IEffect
 {

@@ -53,3 +53,5 @@
 .land-told { display: grid; gap: .5rem; font: 400 1.18rem/1.45 var(--f-prose); max-width: 72ch; } .land-told p { margin: 0; }
 .land-box .box-foot { display: flex; flex-wrap: wrap; gap: .6rem; } .land-box .box-foot > .btn.primary { margin-left: auto; }
 @media (max-width: 900px) { .land-sides { grid-template-columns: 1fr; } }
+/* the ships of a side in the list of fleet battles */
+.gd[data-sky] .gd-side { flex-wrap: wrap; } .gd-side .sky-ships { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: .25rem .8rem; align-items: center; margin-top: .3rem; } .sky-ships i { font-style: normal; display: inline-flex; align-items: center; gap: .3rem; font-size: .93rem; }

@@ -1836,3 +1836,30 @@ with it. The order costs what any order to sail costs, once. The hunt is done wh
 no more, the war is over, the tanks are dry, or nobody within two jumps knows where it went. The order bar's button says which it will do ("Hunts it
 if it runs"), on by default but where the enemy holds the world itself: there the fleet was sent for the world, and holds. "Hunt The Grey Wake" is
 among the choices of what a fleet does when it comes, in the Move dialog. The other houses do not hunt.
+
+## Long battles, and what each ship is for (2026-12-26)
+A battle lasts by the hulls in it: three rounds for a skirmish, up to five for two great lines (`JoinedBattle.LengthFor`). `ShipRoles` says what each class is for and `FleetSystem.Lanes` gives each wing its order (come on, draw back, cut across). **Dress the line** is a card for the long ones: a round spent mending what is broken and bringing back the cards that may be played again. The staff's figure is measured by class and length (`ChanceTable`), and `SkyBattleTests` holds it to within 22 points of what the admirals fight it to.
+
+### A battle by itself
+"Battles between fleets" on the title page: five written battles (`content/sky/battles.json`, `SkyCatalog`, `SkyStage`), either side, in the same window as the war's, with nothing kept afterwards. `node tools/browser/sky.js [battle] [side]`.
+
+## Ruses of war (2026-12-26)
+Things the player devises against a house of the Reach they are at war with, and springs when they choose. `State/Ruse.cs`, `Systems/Ruses.cs` (laying, waiting, being found), `FleetSystem.Ruses.cs` (springing), `Commands/RuseCommands.cs`; the words are in `content/war/ruses.json`.
+
+- **Laid** on the Ruses page of the Military window: which ruse, against whom, on what, and who of the house goes (or a hired hand). An agent and some money; at most two in hand. The next year it is ready, or it has been found out. It keeps for some years, and goes with the war.
+- **Ready** is a letter (`ruse_ready_<kind>` in `content/events/ruses.json`): the one who was sent comes back with a complication, and the answer moves the chance that it works and that it is traced (effect `ruse`).
+- **Sprung** in the battle window, the landing window, the siege's card or the Ruses page. It cannot be undone. The result is a scene and a line for each thing it did.
+
+| Ruse | What it does |
+|---|---|
+| Their signal book | for the rest of a battle you know their card, and they cannot read yours |
+| A feigned retreat | they press this round, whatever they had planned |
+| A friend inside the gate | +25 to a storm's chance, or a garrison a fifth weaker in the landing that waits |
+| A fire at the moorings | one to three hulls and 25 readiness of a fleet at rest |
+| Forged orders | a fleet sails to its farthest world, and any siege it kept is lifted |
+| Somebody else's flag | a convoy robbed, and another house blamed: regard −45, and sometimes war between them |
+| Lanterns in the dark | the fleet over your worlds draws off |
+| A purse in the night | a hired company goes home |
+| A white lamp | an enemy commander taken at a parley. Once in a life; every house thinks 12 worse of you, and legitimacy falls by 8 |
+
+Flags for content: `ruse_ready`, `ruse_ready:<kind>`, `ruse_ended`, `ruse_ended:<kind>`, `ruse_ended:worked|failed|found`, `ruse_ended:known`; on people `ruse_lead`, `ruse_mark` (the enemy's head) and `ruse_blamed`. The same file has six letters that come unasked in a war of the house's own (the keeper of the light, the piano tuner, the ship with a goat, their white lamp, the hospital ship, the grocer). Tests: `RuseTests`; in the page: `node tools/browser/ruses.js war.json` on a save from `warsave --shape storm|sky`.

@@ -437,6 +437,9 @@ Used in a choice's `effects` array. Applied in order when the choice is taken.
 | `adjustStress` | `role`, `delta` | change stress (clamped 0..100) |
 | `capitalTerms` | `terms`: `give`, `hold` or `rule` | what the taker of the capital tells the Senate: the houses against them are eased, left as they are, or go to war at the year's end (`CapitalFall`) |
 | `siegeClock` | `delta` | move the clock of the siege the house presses, on or back, in years; it never brings the world down by itself. Read `siege_pressed` first; `holds_out_against_you` marks the one who holds the world |
+| `ruse` | `works`, `traced`, `drop` | move the chance that the ruse just told of works, or is traced, in points; `drop: true` gives it up (docs/MILITARY.md, "Ruses of war"). Facts in text: `{fact:ruse_place\|…}`, `{fact:ruse_foe\|…}` |
+| `readiness` | `role`, `delta` | the readiness of every fleet of the role's house |
+| `hullComesOver` | `role` | one of the smallest ships of the role's house leaves its largest fleet for the player's |
 | `loadTorpedoes` | `role` (default `self`) | load torpedoes in every fleet of the role's house lying at a world of its own, as the fleet panel's loadout does; a chip says how many |
 | `adjustCounter` | `key`, `delta` | change a world counter (gate accumulator / clock). The choice's chips show it only for `estate_offset:<estate>` ("the Commons +4") and `public_trust` ("trust in the magistrates +1"); any other counter the player does not see, so say it in the choice's text |
 | `addTrait` | `role`, `trait`, `kind: nature\|aptitude`(default aptitude) | grant a trait |

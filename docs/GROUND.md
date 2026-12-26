@@ -82,6 +82,9 @@ The owner, 2026-12-25: "Not sure I like how the five grid looks. Should be more 
 - companies stand in a line that leans to face the enemy, not in a square row.
 The staff's own captains fighting each other (240 battles each) win for the attacker: Anvil's Rest 58, Cold Dock 61, the Senate road 51, Low Terrace 53 in 100. Anvil's Rest gained a sixth company for the attacker, who won 25 in 100 there without it, and four in five of its battles still go on until dark.
 
+## A landing in the war (2026-12-26)
+In the saga a siege of the player's that is ordered to storm, or an enemy storm of a world of theirs, becomes a landing (`State/Landing.cs`, `FleetSystem.Landing.cs`) that waits for the player until the year ends: lead it on the ground in this window, or leave it to whoever is ashore, who fight it by the staff's odds. Nobody has to fight one: a landing left alone is settled at the year's end, and the setting for battles by hand turns them off. Words: `content/ground/landings.json`. `node tools/browser/landing.js war.json [--leave]`.
+
 ## Next
 Played by the owner first: *stop here if it is not fun* (docs/CONQUEST.md). Then the war round it: what a fleet carries down, what a won sky is worth, a company that wins twice keeping its
 name from world to world. In a saga, "storm" at a siege.

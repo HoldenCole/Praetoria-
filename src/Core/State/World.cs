@@ -202,6 +202,9 @@ public sealed class World
     public List<Landing> Landings { get; set; } = new();
     /// <summary>The companies the player's house lands with its fleets: they keep their names, and what they have done, from one landing to the next.</summary>
     public List<WarCompany> LandCompanies { get; set; } = new();
+    /// <summary>The ruses of war the player's house has laid, those that are over among them, and the one this year's letters are about (docs/MILITARY.md, "Ruses of war").</summary>
+    public List<Ruse> Ruses { get; set; } = new();
+    public string RuseTold { get; set; } = "";
     /// <summary>The names of every fleet's hulls, by fleet (round 2, G-05: a hull keeps its name for life, and no two afloat share one), and
     /// the names lost in battle (not given again for twenty years, and never by the house that lost them). Systems/HullBook keeps both.</summary>
     public Dictionary<string, HullRoll> HullRolls { get; set; } = new();

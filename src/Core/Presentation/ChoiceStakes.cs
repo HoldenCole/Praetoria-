@@ -194,6 +194,9 @@ public static class ChoiceStakes
                 case AdjustCounterEffect trust when trust.Delta != 0 && trust.Key == Systems.LadderSystem.TrustKey: parts.Add("trust in the magistrates " + Signed(trust.Delta)); break;
                 case AdjustCounterEffect score when score.Delta != 0 && score.Key == AdjustCounterEffect.WarScoreKey: parts.Add(WarScoreSays(ctx.World, player.HouseId, score.Delta)); break;
                 case CapitalTermsEffect cap when CapitalSays(ctx.World, cap.Terms) is { Length: > 0 } csays: parts.Add(csays); break;
+                case ReadinessEffect rd when ctx.Actor(rd.Role) is { } whose && ReadinessEffect.Of(ctx.World, whose.HouseId).Count > 0: parts.Add(ReadySays(ctx.World, whose, rd.Delta)); break;
+                case HullComesOverEffect hc when ctx.Actor(hc.Role) is { } from && HullComesOverEffect.Way(ctx.World, from.HouseId) is { } way: parts.Add($"a ship joins {way.To.Name}"); break;
+                case RuseEffect re when Systems.Ruses.Told(ctx.World) is { Over: 0 }: parts.Add(re.Drop ? "the ruse is given up" : RuseSays(re)); break;
                 case SiegeClockEffect sc when Systems.SiegeScenes.Moves(ctx.World, sc.Years) is not 0 and var sy: parts.Add(SiegeSays(ctx.World, sy)); break;
                 case LoadTorpedoesEffect tubes when Me(tubes.Role) && LoadTorpedoesEffect.Loads(ctx.World, player.HouseId).Count is > 0 and var n: parts.Add($"torpedoes loaded in {Counted.Fleets(n)}"); break;
                 case KillEffect kill when ctx.Actor(kill.Role) is { } dead && dead.Id != player.Id: parts.Add(dead.Name + " is killed"); break;
@@ -223,6 +226,8 @@ public static class ChoiceStakes
         int d = now - was; string left = (d > 0 ? "−" : "+") + Math.Abs(d) + (Math.Abs(d) == 1 ? " year" : " years");
         return new StakeItem("siege", "siege", d, left, SiegeSays(w, d), d > 0, $"{was} of {s.Required}", $"{now} of {s.Required}");
     }
+    private static string ReadySays(World w, Character whose, int d) => $"the readiness of {(whose.HouseId == w.Protagonist?.HouseId ? "your fleets" : w.House(whose.HouseId)?.Name ?? "their fleets")} {Signed(d)}";
+    private static string RuseSays(RuseEffect r) => string.Join(", ", new[] { r.Works != 0 ? $"the chance that the ruse works {Signed(r.Works)} in 100" : "", r.Traced != 0 ? $"that it is traced to you {Signed(r.Traced)} in 100" : "" }.Where(x => x.Length > 0));
     private static string SiegeSays(World w, int d) => $"The siege of {w.Holding(Systems.SiegeScenes.Pressed(w)?.HoldingId ?? "")?.Name ?? "the world"} will be {(d == 1 || d == -1 ? "a year" : Counted.Years(Math.Abs(d)))} {(d > 0 ? "shorter" : "longer")}";
 
     /// <summary>What the choice does to the player's house and person as items, one to a chip on the event window and a line in its
@@ -313,6 +318,9 @@ public static class ChoiceStakes
                     other.Add(new StakeItem("war_score", "war", score.Delta, Signed(score.Delta), Cap(WarScoreSays(ctx.World, player.HouseId, score.Delta)), score.Delta > 0 && ctx.World.Wars.Any(x => x.Involves(player.HouseId)))); break;
                 case CapitalTermsEffect cap when CapitalSays(ctx.World, cap.Terms) is { Length: > 0 } csays:
                     other.Add(new StakeItem("capital", cap.Terms == Systems.CapitalFall.Rule ? "war" : "shaking-hands", Systems.CapitalFall.Moves(cap.Terms), cap.Terms == Systems.CapitalFall.Rule ? "War" : Signed(Systems.CapitalFall.Moves(cap.Terms)), csays, cap.Terms != Systems.CapitalFall.Rule)); break;
+                case ReadinessEffect rd when ctx.Actor(rd.Role) is { } whose && ReadinessEffect.Of(ctx.World, whose.HouseId).Count > 0: other.Add(new StakeItem("readiness", "fleet", rd.Delta, Signed(rd.Delta), Cap(ReadySays(ctx.World, whose, rd.Delta)), rd.Delta > 0 == (whose.HouseId == player.HouseId))); break;
+                case HullComesOverEffect hc when ctx.Actor(hc.Role) is { } from && HullComesOverEffect.Way(ctx.World, from.HouseId) is { } way: other.Add(new StakeItem("hull", "fleet", 1, "+1", $"A ship leaves {way.From.Name} and joins {way.To.Name}", true)); break;
+                case RuseEffect re when Systems.Ruses.Told(ctx.World) is { Over: 0 }: other.Add(new StakeItem("ruse", "cowled", re.Drop ? -1 : re.Works - re.Traced, re.Drop ? "Given up" : re.Works != 0 ? Signed(re.Works) : Signed(re.Traced), Cap(re.Drop ? "the ruse is given up" : RuseSays(re)), !re.Drop && re.Works - re.Traced > 0)); break;
                 case SiegeClockEffect sc when Systems.SiegeScenes.Moves(ctx.World, sc.Years) is not 0 and var sy && Systems.SiegeScenes.Pressed(ctx.World) is { } siege: other.Add(SiegeItem(ctx.World, siege, siege.Turns, siege.Turns + sy)); break;
                 case LoadTorpedoesEffect tubes when Me(tubes.Role) && LoadTorpedoesEffect.Loads(ctx.World, player.HouseId).Count is > 0 and var loaded:
                     other.Add(new StakeItem("torpedoes", "isotopes", loaded, "Torpedoes", $"Torpedoes loaded in {Counted.Fleets(loaded)}: {(loaded == 1 ? "it fights" : "they fight")} harder while the house has isotopes", true)); break;

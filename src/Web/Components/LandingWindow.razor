@@ -48,6 +48,7 @@ else if (_l is { } l && G.World is { } w)
             {
                 bool other = w.Char(l.Leads[me]) is { } c0 && c0.Id != w.ProtagonistId;
                 @if (!l.Edges.Contains("surgeons")) { var send = new LandingSurgeonsCommand(w.ProtagonistId, l.Id, G.Turn!.Fleets); string? no = send.Refusal(G.Ctx); <button class="gd-btn" data-landing-surgeons="1" disabled="@(no != null)" title="@("More of those who fall are only hurt, and come back to their companies." + (no != null ? $" Not now: {no}." : ""))" @onclick="() => G.Execute(send)">Send surgeons, @Money.Credits(FS.SurgeonsCost)</button> }
+                @if (me == 0) { <RuseCalls Kinds="@(new[] { Praetoria.Core.Systems.Ruses.Gate })" Target="@l.HoldingId" /> }
                 @if (me == 0) { <button class="gd-btn" data-landing-off="1" title="@($"The companies go back aboard, and their {l.Manpower} manpower with them. The siege goes on.")" @onclick="Off">Call it off</button> }
                 <button class="gd-btn" data-landing-leave="1" title="It is fought at once, and you are told what came of it." @onclick="Leave">Leave it to @(LP.LeaveTo(w, l))</button>
                 <button class="btn primary" data-landing-fight="1" @onclick="Fight">@(me == 0 ? "Lead the landing" : "Hold the walls yourself")</button>

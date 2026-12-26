@@ -11,10 +11,10 @@ public sealed class SkyStage
     public World World { get; }
     public FleetSystem Fleets { get; }
     public JoinedBattle Battle { get; }
-    private readonly string[] _fleet; private readonly WarDef _def;
+    private readonly string[] _fleet; private readonly WarDef? _def; private readonly Dictionary<string, string> _bloods = new();
     public static string House(int side) => "side" + side;
 
-    private SkyStage(World w, FleetSystem fs, JoinedBattle b, string[] fleet, WarDef d) { _def = d; World = w; Fleets = fs; Battle = b; _fleet = fleet; }
+    private SkyStage(World w, FleetSystem fs, JoinedBattle b, string[] fleet, WarDef? d) { _def = d; World = w; Fleets = fs; Battle = b; _fleet = fleet; }
 
     public static SkyStage Of(ContentDatabase content, ConquestWar c, WarDef d, WarFleet came, WarFleet there, string at, ulong seed, int player)
     {
@@ -43,8 +43,27 @@ public sealed class SkyStage
         return new(w, fs, j, new[] { came.Side == 0 ? came.Id : there.Id, came.Side == 1 ? came.Id : there.Id }, d);
     }
 
+    /// <summary>A fleet battle by itself (docs/MILITARY.md, "A battle by itself"): the first side attacks, the second holds. <paramref name="player"/> -1: the admirals fight it.</summary>
+    public static SkyStage By(ContentDatabase content, SkyBattleDef d, ulong seed, int player)
+    {
+        var w = new World { Turn = 2 }; var g = new Galaxy.Galaxy { Id = d.Id, Name = d.Name }; var s = new StarSystem { Id = "field", Name = d.Place, PlanetClass = d.Planet, Belt = d.Belt ? 1 : 0 }; s.Bodies.Add(new Body { Name = d.Place, Class = d.Planet, Size = 3, IsPrimary = true });
+        if (d.Planet == "gas") s.Bodies.Add(new Body { Name = d.Place, Class = "gas", Size = 4 }); g.Systems["field"] = s; w.Galaxy = g; var bloods = new Dictionary<string, string>();
+        for (int k = 0; k < 2; k++)
+        {
+            var x = d.Sides[k]; string h = House(k), id = $"sky:{d.Id}:{k}"; bloods[id] = x.Blood;
+            var house = w.Houses[h] = new House { Id = h, Name = x.House, AccentColor = x.Colour, Ancestry = x.Blood, HeadId = id }; house.Members.Add(id); house.Treasury.Manpower = x.Edges.Contains("boarders") ? 40 : 0; house.Treasury.Isotopes = x.Edges.Contains("torpedoes") ? 1 : 0;
+            w.Characters[id] = new Character { Id = id, Name = x.Admiral, Sex = x.Sex, Age = x.Age, HouseId = h, CareerTrack = "naval", CareerRank = 5, Skills = new() { ["tactics"] = x.Tactics, ["gunnery"] = 3, ["leadership"] = 6 } }; if (x.Nature.Length > 0) w.Characters[id].NatureTraits.Add(x.Nature);
+            var f = new Fleet { Id = "fleet" + k, Name = x.Fleet, OwnerId = h, SystemId = "field", Readiness = 95, AdmiralId = id, Loadout = x.Edges.Contains("torpedoes") ? "torpedoes" : "guns", ArrivedTurn = k == 0 ? 2 : 0, Ships = x.Ships.ToDictionary(p => p.Key, p => p.Value) }; f.Recount(); w.Fleets[f.Id] = f;
+        }
+        if (player >= 0) w.ProtagonistId = $"sky:{d.Id}:{player}"; w.Wars.Add(new War { HouseA = House(0), HouseB = House(1), Since = 1 });
+        var fs = new FleetSystem(content.Fleets, content.Holdings, content.ShipClasses) { HandBattles = true }; var j = fs.Engage(w, "field", House(0), House(1), seed); j.Ground = d.Planet == "gas" ? LineOut.Giant : d.Belt ? LineOut.Belt : LineOut.Open; if (player >= 0) j.HandOf = House(player); w.Joined.Add(j);
+        var st = new SkyStage(w, fs, j, new[] { "fleet0", "fleet1" }, null); foreach (var (k, v) in bloods) st._bloods[k] = v; return st;
+    }
+
     /// <summary>The blood a commander's face is painted from.</summary>
-    public string Blood(string person) => _def.Blood(person);
+    public string Blood(string person) => _def?.Blood(person) ?? _bloods.GetValueOrDefault(person, "");
+    /// <summary>A battle by itself, not one of a war: chosen from the title page.</summary>
+    public bool Alone => _def == null;
     /// <summary>The chance of the side that came, in a hundred. The battle calls the one whose world it is the defender, so a fleet that comes back to a world of its own is that.</summary>
     public int Chance(int came) => Battle.Attacker.HouseId == House(came) ? Battle.Chance : 100 - Battle.Chance;
     public bool Done => !World.Joined.Contains(Battle);

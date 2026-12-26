@@ -107,6 +107,7 @@ public static class Alerts
         // a battle joined this year waits on the head: the alert opens the battle window (docs/MILITARY.md, "A battle in three rounds")
         foreach (var jb in w.Joined.Where(b => b.HandOf == me.HouseId).OrderBy(b => b.Id, StringComparer.Ordinal))
             Add(War, Decision, $"Battle at {jb.Place}: your {(w.Fleets.Values.Count(f => f.OwnerId == me.HouseId && !f.Moving && f.SystemId == jb.SystemId) > 1 ? "fleets" : "fleet")} and {Counted.Mid(Counted.Whose(FleetSystem.NameOf(w, jb.Other(me.HouseId))))} are joined", "battle:" + jb.Id);
+        foreach (var r in Ruses.Standing(w).Where(r => r.Ready > 0)) Add(War, Info, $"A ruse is ready against {w.House(r.FoeId)?.Name}: {content.Ruses.Def(r.Kind)?.Name ?? "it"}, at {Ruses.WorksAt(w, r)} in 100", "military:ruses");   // docs/MILITARY.md, "Ruses of war"
         foreach (var l in w.Landings.Where(l => l.HandOf == me.HouseId).OrderBy(l => l.Id, StringComparer.Ordinal))   // a storm drawn up on the ground, to be led or left (docs/GROUND.md)
             Add(War, l.Mine == 0 ? Decision : Danger, l.Mine == 0 ? $"Your companies are ashore on {l.Place}: lead them, or leave them to {LandingProse.LeaveTo(w, l)}" : $"{l.Place} is being stormed: hold it yourself, or leave it to {LandingProse.LeaveTo(w, l)}", "landing:" + l.Id);
         foreach (var ask in ServiceSystem.Standing(w).Take(2)) Add(Military, Decision, ServiceSystem.AskSays(w, ask).TrimEnd('.'), "military:service");   /* a command by service, asked of the head (docs/MILITARY.md) */

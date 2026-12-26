@@ -582,15 +582,15 @@
 .bt-hull.scatter svg { animation: bt-flee 1.2s ease-in 4.5s both; }
 /* the wings (docs/MILITARY.md, "The wings"): three columns, and a wing stands towards the other line, away from it or aslant, as it is ordered or seems to be about */
 .bt-hull { transition: transform .9s cubic-bezier(.3, .1, .2, 1); }
-.bt-hull.go-on { transform: translateY(-34%); } .bt-hull.up.go-on { transform: translateY(34%); }
-.bt-hull.go-back { transform: translateY(26%) scale(.93); } .bt-hull.up.go-back { transform: translateY(-26%) scale(.93); }
-.bt-hull.go-across { transform: translate(7%, -12%) rotate(-11deg); } .bt-hull.up.go-across { transform: translate(-7%, 12%) rotate(-11deg); }
+.bt-hull.go-on { transform: translateY(-62%) scale(1.06); z-index: 2; } .bt-hull.up.go-on { transform: translateY(62%) scale(1.06); }
+.bt-hull.go-back { transform: translate(-9%, 40%) scale(.86); } .bt-hull.up.go-back { transform: translate(9%, -40%) scale(.86); }
+.bt-hull.go-across { transform: translate(24%, -42%) rotate(-17deg); z-index: 2; } .bt-hull.up.go-across { transform: translate(-24%, 42%) rotate(-17deg); }
 .bt-lane-line { position: absolute; top: 24%; bottom: 8%; width: 1px; background: linear-gradient(transparent, rgba(116, 183, 162, .22) 20% 80%, transparent); pointer-events: none; }
 .bt-pennant { position: absolute; top: 44%; translate: -50% -50%; filter: drop-shadow(0 1px 2px #000) brightness(1.35); z-index: 1; }
 .bt-wings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1.2rem; padding: .4rem 1.6rem .55rem; background: rgba(14, 4, 9, .62); position: relative; }
 /* a battle in wings has more to order and as much room: the ships come up between the two commanders, and on a low screen the cards lie flat, so all of it is in view */
-.battle-box .bt-stage.winged .bt-field { margin-top: -3.2rem; } .battle-box .bt-stage.winged .bt-sides { position: relative; z-index: 2; pointer-events: none; } .bt-stage.winged .bt-sides > * { pointer-events: auto; }
-@media (max-height: 950px) { .bt-lower.winged .ui-card.bt-card { flex-direction: row; justify-content: flex-start; align-items: center; gap: .6rem; min-height: 0; padding: .35rem .6rem; text-align: left; } .battle-box .bt-stage.winged .bt-field { width: 100%; height: 38vh; aspect-ratio: auto !important; } }
+.battle-box .bt-stage.winged .bt-field { margin-top: -2.3rem; } .battle-box .bt-stage.winged .bt-sides { position: relative; z-index: 2; pointer-events: none; } .bt-stage.winged .bt-sides > * { pointer-events: auto; }
+@media (max-height: 950px) { .bt-lower.winged .ui-card.bt-card { flex-direction: row; justify-content: flex-start; align-items: center; gap: .6rem; min-height: 0; padding: .35rem .6rem; text-align: left; } .battle-box .bt-stage.winged .bt-field { width: 100%; height: 35.5vh; aspect-ratio: auto !important; } }
 @media (max-width: 1500px) { .bt-wings { gap: 0 .5rem; padding-left: .5rem; padding-right: .5rem; } .bt-wing-row { gap: .3rem .4rem; } .bt-wo { padding: .35rem .4rem; gap: .2rem; } .bt-flag { padding: .35rem .3rem; } .bt-wing-row { flex-wrap: nowrap; } .bt-wing-row > b { line-height: 1.05; } .bt-wing-row > b small { display: block; } }
 .bt-intro { display: flex; flex-wrap: wrap; gap: .1rem 1.6rem; } .bt-intro > p { margin: 0; }
 .bt-wing { min-width: 0; display: flex; flex-direction: column; gap: .25rem; align-items: center; }
@@ -767,3 +767,9 @@
 :where(.ui-h860) .bt-side > .bt-noface { width: 3.2rem; height: 3.8667rem; }
 :where(.ui-h860) .bt-scene, :where(.ui-h860) .bt-read { margin: 0; line-height: 1.25; }
 :where(.ui-h860) .battle-box .bt-note { font-size: .8rem; line-height: 1.25; }
+/* everything a round needs on one screen: the hand in two short rows beside what the last round did, and Withdraw always at the foot (26 December 2026) */
+.battle-box .bt-lower.two .bt-hand { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.battle-box .bt-lower:not(.two) .bt-hand { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+.battle-box .bt-says .bt-ground { margin: 0; cursor: help; } .battle-box .bt-off { box-shadow: inset 0 0 0 1px var(--bad, #b8452f); background: transparent; }
+.bt-wo.made::after { content: ""; width: .42rem; height: .42rem; border-radius: 50%; background: var(--brass-ink, #ecd9a4); }
+.battle-box .bt-lower.two > .bt-round { max-height: 32vh; overflow: auto; }

@@ -28,11 +28,12 @@ else if (_parts)
 }
 else if (G.Turn == null)
 {
-    <div style="display:contents" inert="@(_ground || _conquest)"><CreationScreen HasAutosave="@_hasAutosave" SaveLabel="@_saveLabel" KeptSaves="@_keptSaves" OnContinue="ContinueAutosave" OnLoadJson="LoadFromJson" OnSaves="() => _saves = true" OnGround="() => _ground = true" OnConquest="() => _conquest = true" OnCredits="() => _credits = true" OnSettings="() => _settings = true" OnHandbook="() => _primer = true" Guided="@_set.Guided" OnGuided="SetGuided" StewardKeeps="@_set.StewardKeeps" OnStewardKeeps="SetStewardKeeps" HideStakes="@_set.HideStakes" OnHideStakes="SetHideStakes" OnTutorial="StartTutorial" /></div>
+    <div style="display:contents" inert="@(_ground || _conquest || _skies)"><CreationScreen HasAutosave="@_hasAutosave" SaveLabel="@_saveLabel" KeptSaves="@_keptSaves" OnContinue="ContinueAutosave" OnLoadJson="LoadFromJson" OnSaves="() => _saves = true" OnGround="() => _ground = true" OnSky="() => _skies = true" OnConquest="() => _conquest = true" OnCredits="() => _credits = true" OnSettings="() => _settings = true" OnHandbook="() => _primer = true" Guided="@_set.Guided" OnGuided="SetGuided" StewardKeeps="@_set.StewardKeeps" OnStewardKeeps="SetStewardKeeps" HideStakes="@_set.HideStakes" OnHideStakes="SetHideStakes" OnTutorial="StartTutorial" /></div>
     @if (_saves) { <SavesBox InGame="false" OnClose="() => _saves = false" OnLoad="LoadSave" OnChanged="ReadSaves" /> }
     @if (_settings) { <SettingsBox OnClose="() => _settings = false" OnChanged="ReadSettings" /> }
     @if (_primer) { <Primer OnClose="() => _primer = false" Start="glossary" /> }
     @if (_conquest) { <ConquestWindow OnClose="() => _conquest = false" /> }
+    @if (_skies) { <SkyWindow OnClose="() => _skies = false" /> }
     @if (_ground) { <GroundWindow OnClose="() => _ground = false" /> }
     @if (_credits) { <CreditsBox OnClose="() => _credits = false" /> }
     @* its questions (Begin a new saga?) are asked by the one ConfirmBox at the foot of the page, over every screen: a second here drew
@@ -321,7 +322,7 @@ else
 <ConfirmBox />
 
 @code {
-    bool _credits, _ground, _conquest;
+    bool _credits, _ground, _conquest, _skies;
     private bool _parts;
     /// <summary>The windows: their id, their glyph (docs/VISUAL_SYSTEM.md 8.2) and their name. The Galaxy is the map itself, with no socket.</summary>
     private static readonly (string id, string glyph, string label)[] Screens =

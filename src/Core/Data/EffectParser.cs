@@ -50,6 +50,12 @@ public static class EffectParser
                 return new AdjustCounterEffect(S(el, "key"), I(el, "delta", 0));
             case "capitalTerms":
                 return new CapitalTermsEffect(S(el, "terms"));
+            case "ruse":
+                return new RuseEffect(I(el, "works", 0), I(el, "traced", 0), el.TryGetProperty("drop", out var drop) && drop.ValueKind == System.Text.Json.JsonValueKind.True);
+            case "readiness":
+                return new ReadinessEffect(ConditionParser.OptStr(el, "role", "self"), I(el, "delta", 0));
+            case "hullComesOver":
+                return new HullComesOverEffect(ConditionParser.OptStr(el, "role", "foe"));
             case "siegeClock":
                 return new SiegeClockEffect(I(el, "delta", 0));
             case "loadTorpedoes":

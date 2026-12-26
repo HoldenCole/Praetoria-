@@ -103,7 +103,7 @@ public static class Questions
             var mine = b.Side(house.Id); var theirs = b.Other(house.Id); string foe = Systems.FleetSystem.NameOf(w, theirs), who = LeaveTo(w, mine); bool led = Led(w, mine);
             int chance = mine == b.Attacker ? b.Chance : 100 - b.Chance;
             var leave = new LeaveToAdmiralCommand(me.Id, b.Id, tc.Fleets);
-            string fought = b.Rounds.Count == 0 ? "" : $" {Cap(Counted.Word(b.Rounds.Count))} of the three rounds {(b.Rounds.Count == 1 ? "is" : "are")} fought.";
+            string fought = b.Rounds.Count == 0 ? "" : $" {Cap(Counted.Word(b.Rounds.Count))} of the {Counted.Word(b.Length)} rounds {(b.Rounds.Count == 1 ? "is" : "are")} fought.";
             list.Add(new Question
             {
                 Key = Battle + ":" + b.Id, Kind = Battle, Title = "Battle at " + b.Place, Scene = "battle", Due = w.Turn,

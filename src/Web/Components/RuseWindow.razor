@@ -1,0 +1,15 @@
+@inject GameClient G
+@* What came of a ruse of war (docs/MILITARY.md, "Ruses of war"): the scene of it, over its picture, and under it what it did, a line each. Styles in css/win/ruses.css. *@
+@{ var d = G.Content!.Ruses.Def(Ruse.Kind); bool good = Ruse.End == Praetoria.Core.Systems.Ruses.Worked; }
+<Box data-ruse-told="@Ruse.Kind" data-ruse-end="@Ruse.End" BoxClass="rz-box" Glyph="@(d?.Icon ?? "cowled")" Kicker="@(good ? "It worked" : "It did not work")" Title="@(d?.Name ?? "A ruse")" OnClose="OnClose">
+    <ChildContent>
+        <div class="rz-scene" style="background-image:url('img/scenes/@(d?.Scene ?? "intrigue").webp')"></div>
+        @foreach (var p in (Ruse.Told.FirstOrDefault() ?? "").Split('\n')) { <p class="rz-prose">@p</p> }
+        <ul class="rz-did">@foreach (var t in Ruse.Told.Skip(1)) { <li>@t</li> }</ul>
+    </ChildContent>
+    <Foot><button class="btn primary" data-ruse-close="1" @onclick="OnClose">@(Praetoria.Core.Systems.Ruses.InBattle(Ruse.Kind) ? "Back to the battle" : "Go on")</button></Foot>
+</Box>
+@code {
+    [Parameter, EditorRequired] public Praetoria.Core.State.Ruse Ruse { get; set; } = null!;
+    [Parameter] public EventCallback OnClose { get; set; }
+}

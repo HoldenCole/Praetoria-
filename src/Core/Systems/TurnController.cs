@@ -185,7 +185,7 @@ public sealed class TurnController
         _crises = content.Crises.Count == 0 ? null : new CrisisEngine(content.Crises, content.Recovery);
         _spheres = content.Spheres.IsEmpty ? null : new SphereSystem(content.Spheres, world.Difficulty, content.Offices);
         _progression = content.Titles.IsEmpty ? null : new ProgressionSystem(content.Titles);
-        _fleets = new FleetSystem(content.Fleets, content.Holdings, content.ShipClasses, content.Friction) { Landings = content.Landings }; _fleets.Bind(world); FreeCompanySystem.Ensure(world, content.Companies);
+        _fleets = new FleetSystem(content.Fleets, content.Holdings, content.ShipClasses, content.Friction) { Landings = content.Landings, RuseTexts = content.Ruses }; _fleets.Bind(world); FreeCompanySystem.Ensure(world, content.Companies);
         _senate = new SenateSystem(content.Motions, content.Titles, _fleets, content.Offices) { Policies = content.Policies, Nations = content.Nations, Parties = content.Parties };
         if (world.Galaxy != null) { Praetoria.Core.Galaxy.SystemBodies.Furnish(world.Galaxy, content.Holdings); SystemWorks.Migrate(world, content.Holdings); }   // every system its sun, moons and features, once (docs/SYSTEMS.md): a save from before them gets them here
         _nations = new NationSystem(content.Nations, _fleets); if (world.Turn == 0) NationSystem.Seed(world, content.Nations); SystemWorks.SeedDevelopment(world, content.Holdings); ProvinceSystem.Seed(world, content.Holdings);   // the nations beyond the Reach (docs/FOREIGN_NATIONS.md)
@@ -324,6 +324,7 @@ public sealed class TurnController
         VoteMarks.Leanings(World, _senate, World.Protagonist?.HouseId);   // who leans which way on the player's motion as the year opens, so a report that says so is right (docs/events/votes.md, "Promises")
         VoteMarks.Refresh(World, World.Protagonist?.HouseId);   // and the bargains and favours as they stand after the year's turn: a war or blood since the session closes a bargain with that house
         Presentation.Conduct.Settle(World, _content);   // what a dead head was to be called is not said to the heir — RNG-free
+        Ruses.Tick(World);   // the ruses of war: ready, or found out — RNG-free
         SiegeScenes.Project(World);   // the siege the house presses, for its reports — RNG-free
         Presentation.Lore.Tick(World);   // the clock of the Reach's past: a report of it every five to seven years, in every start (round 2, B-13) — RNG-free
         using (Perf.Time("begin:events"))
@@ -376,6 +377,10 @@ public sealed class TurnController
                 { _briefing.Add(new BriefingItem(ended)); told++; World.WorldCounters[Director.LullCounter] = 0; }
                 SchemeEnds.Lower(World);
             }
+            // a ruse of war in place, or how the last one ended (Ruses; docs/MILITARY.md, "Ruses of war"); it does not come ahead of a funeral
+            if (World.RuseTold.Length > 0 && !EventEngine.BurialWaiting(World))
+                foreach (var flag in new[] { Ruses.ReadyFlag, Ruses.EndFlag }.Where(World.HasFlag))
+                    if (Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { flag }, _briefing.Select(b => b.Fired.Def.Id)) is { } ruse) { _briefing.Add(new BriefingItem(ruse)); told++; World.WorldCounters[Director.LullCounter] = 0; break; }
             // the capital of the Republic taken by the house's own fleet is always answered for (CapitalFall)
             if (World.HasFlag(CapitalFall.TakenFlag) && Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { CapitalFall.TakenFlag }, _briefing.Select(b => b.Fired.Def.Id)) is { } keys)
             { _briefing.Add(new BriefingItem(keys)); World.WorldCounters[Director.LullCounter] = 0; }

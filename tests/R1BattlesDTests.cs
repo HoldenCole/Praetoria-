@@ -62,7 +62,7 @@ public class R1BattlesDTests
         var (w, tc, mine, foe, _, _) = JoinedAtSea(hand: false, ourHulls: 8, theirHulls: 4);
         var rec = w.Battles.Last(x => x.Involves(mine.Id)); string foeId = rec.AttackerId == mine.Id ? rec.DefenderId : rec.AttackerId;
         Assert.Equal(rec.SunkBy(mine.Id) + rec.ScatteredBy(mine.Id), rec.LostBy(mine.Id));
-        Assert.Equal(rec.Rounds.Sum(r => rec.AttackerId == foeId ? r.AttackerLost : r.DefenderLost), rec.SunkBy(foeId));
+        Assert.Equal(rec.Rounds.Sum(r => rec.AttackerId == foeId ? r.AttackerLost : r.DefenderLost), rec.RoundsLostBy(foeId));
         // the chronicle
         var line = w.History.Last(h => h.Text.StartsWith($"Battle of {rec.Place}:")).Text;
         if (rec.LostBy(rec.WinnerId) > 0) Assert.Contains(rec.LostSays(rec.WinnerId), line);

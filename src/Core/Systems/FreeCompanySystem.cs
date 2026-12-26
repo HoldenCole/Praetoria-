@@ -268,6 +268,9 @@ public static class FreeCompanySystem
         }
     }
 
+    /// <summary>A company bought out of its employer's service by the other side: it goes home at once.</summary>
+    public static void BoughtOff(World w, Fleet f, string why) { if (w.FreeCompanies.TryGetValue(f.Company, out var c)) LeaveNow(w, c, why); }
+
     /// <summary>The company leaves its employer at once (what <see cref="Leave"/> does, from what its state keeps).</summary>
     private static void LeaveNow(World w, FreeCompany c, string why)
     {

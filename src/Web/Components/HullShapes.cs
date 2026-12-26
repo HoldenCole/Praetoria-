@@ -129,7 +129,7 @@ public sealed class FieldLayout
         Place(Ours, ours.Concat(ourPrizes).ToList(), mirror: false, line => BandBottom + (line + 0.5) * lh);
     }
 
-    public const double WingGap = 3, WingsMaxHeight = 27;
+    public const double WingGap = 1.5, WingsMaxHeight = 27, Lap = 0.72, Tall = 1.45, WingPad = 0.9, WingBand = 6, WingEdge = 1.4;
     /// <summary>Whether the field is drawn in three wings, each a column over the wing it faces.</summary>
     public bool InWings { get; private set; }
     /// <summary>The field of a battle in three wings (docs/MILITARY.md, "The wings"): each row in three columns, a hull in its wing's, in the order
@@ -149,7 +149,8 @@ public sealed class FieldLayout
         List<List<(int I, string C)>> Rows(List<(int I, string C)> col, double s)
         {
             var rows = new List<List<(int, string)>>(); double used = 0;
-            foreach (var h in col) { double l = Len(h.C) * s; if (rows.Count == 0 || used + Gap(s) + l > room) { rows.Add(new()); used = -Gap(s); } rows[^1].Add(h); used += Gap(s) + l; }
+            // the ships of a wing lap one another, one up and one down, so they are drawn as large as the room allows (26 December 2026: "tiny ships in an empty field")
+            foreach (var h in col) { double l = Len(h.C) * s; if (rows.Count == 0 || used + l * Lap > room) { rows.Add(new()); used = l * (1 - Lap); } rows[^1].Add(h); used += l * Lap; }
             return rows;
         }
         int Deep(List<(int I, string C)>[] cols, double s) => Math.Max(1, cols.Max(c => Rows(c, s).Count));
@@ -158,13 +159,13 @@ public sealed class FieldLayout
         double best = 0.01;
         for (double s = Math.Min(MaxScale, room / longest); s > 0.01; s *= 0.98)
         {
-            double tall = 2 * Pad + Band + (Deep(co, s) + Deep(ct, s)) * (maxH * s + LinePad) + Allies(wo, s) + Allies(wt, s);
+            double tall = 2 * WingEdge + WingBand + (Deep(co, s) + Deep(ct, s)) * (maxH * s * Tall + WingPad) + Allies(wo, s) + Allies(wt, s);
             if (tall <= WingsMaxHeight) { best = s; break; }
         }
         Scale = best; OurLines = Deep(co, best); TheirLines = Deep(ct, best);
-        double lh = maxH * best + LinePad, allyT = Allies(wt, best), allyO = Allies(wo, best), lines = (OurLines + TheirLines) * lh, spare = WingsMaxHeight - (2 * Pad + Band + lines + allyT + allyO);
+        double lh = maxH * best * Tall + WingPad, allyT = Allies(wt, best), allyO = Allies(wo, best), lines = (OurLines + TheirLines) * lh, spare = WingsMaxHeight - (2 * WingEdge + WingBand + lines + allyT + allyO);
         Height = WingsMaxHeight;   // one height whatever is lost or taken: nothing moves when a round is fought
-        double pad = Pad + spare * 0.25;
+        double pad = WingEdge + spare * 0.2;
         BandTop = pad + allyT + TheirLines * lh; BandBottom = Height - pad - allyO - OurLines * lh;
         if (wt.Count > 0) { int n = Lines(wt.Select(Len).ToList(), best * WingScale); Place(TheirWing, wt.ToList(), mirror: true, line => pad + allyT - (line + 0.5) * allyT / n, best * WingScale); }
         if (wo.Count > 0) { int n = Lines(wo.Select(Len).ToList(), best * WingScale); Place(OurWing, wo.ToList(), mirror: false, line => Height - pad - allyO + (line + 0.5) * allyO / n, best * WingScale); }
@@ -176,12 +177,14 @@ public sealed class FieldLayout
                 double mid = Side + room / 2 + l * (room + WingGap); var rows = Rows(cols[l], best);
                 for (int n = 0; n < rows.Count; n++)
                 {
-                    double width = rows[n].Sum(h => Len(h.C) * best) + Gap(best) * (rows[n].Count - 1), front = mirror ? mid - width / 2 : mid + width / 2;
+                    double width = rows[n].Sum(h => Len(h.C) * best * Lap) + Len(rows[n][^1].C) * best * (1 - Lap), front = mirror ? mid - width / 2 : mid + width / 2;
+                    int k = 0;
                     foreach (var (i, c) in rows[n])
                     {
+                        double step = rows[n].Count < 2 ? 0 : (k++ % 2 == 0 ? 1 : -1) * maxH * best * (Tall - 1) / 2;
                         var sh = HullShapes.Of(c); double w = sh.Length * best, h = sh.Height * best;
-                        spots[i] = new Spot(mirror ? front + w / 2 : front - w / 2, mirror ? BandTop - (n + 0.5) * lh : BandBottom + (n + 0.5) * lh, w, h, mirror, n);
-                        front += (mirror ? 1 : -1) * (w + Gap(best));
+                        spots[i] = new Spot(mirror ? front + w / 2 : front - w / 2, (mirror ? BandTop - (n + 0.5) * lh : BandBottom + (n + 0.5) * lh) + (mirror ? step : -step), w, h, mirror, n);
+                        front += (mirror ? 1 : -1) * w * Lap;
                     }
                 }
             }

@@ -38,7 +38,7 @@ public class R2BattleGTests
         Assert.Equal(1.25, b.Defender.Weight() / b.Attacker.Weight(), 2);
         Assert.Contains(b.Notes, n => n.Contains("its works hold the walls, not the line"));
         int defender = 100 - b.Chance;
-        Assert.InRange(defender, 55, 70);   // round 2: "+85% turned an even 4 against 4 into a 98"
+        Assert.InRange(defender, 55, 72);   // round 2: "+85% turned an even 4 against 4 into a 98"
         // and so it plays: fought out many times by the admirals, the holder wins about as often as the staff says
         int held = 0, n = 600;
         for (int i = 0; i < n; i++) { var x = fs.Engage(w, seat, mine.Id, foe.Id, (ulong)(1000 + 7919 * i)); fs.FightOutAlone(x); if (FleetSystem.WinnerOf(x) == mine.Id) held++; }

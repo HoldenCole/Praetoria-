@@ -15,9 +15,9 @@ public static class BattleProse
     /// "strength" for what a side brings, "damage" for what it takes, on every screen).</summary>
     public const string Rule = "A side's fire is its strength now × its card's strike × the edge (half again for the card that beats the other's, half less for the card beaten) "
         + "× its admiral's tactics over the other's (3% a point) × the dice (0.5 to 1.5). "
-        + "The damage it does is that fire × what the other side's card lets through: the press and boarding add a fifth (×1.2), the line and torpedoes take it all (×1), skirmish lets 0.7 of it through, withdrawing half. "
+        + "The damage it does is that fire × what the other side's card lets through: the press and boarding add a fifth (×1.2), the line and torpedoes take it all (×1), skirmish lets 0.7 of it through, dressing the line three quarters, withdrawing half. A battle of four rounds or five is fought at a lighter pace a round. "
         + "Hulls go whole, in the order they are lost, while the damage and what was already carried cover their strength; what is left over is carried on the next hull, for the next fire to finish. "
-        + "Where both lines stand after the third round, the side that took the more damage gives way, whichever was the stronger, and a hull of it already burning cannot get away and is lost.";
+        + "Where both lines stand after the last round, the side that took the more damage gives way, whichever was the stronger, and a hull of it already burning cannot get away and is lost.";
 
     private static ulong Hash(string key) { ulong h = 14695981039346656037UL; foreach (var ch in key) h = (h ^ ch) * 1099511628211UL; return h; }
     private static string Pick(BattleWords words, string key, string seed) =>
@@ -133,6 +133,7 @@ public static class BattleProse
         bool withdrew = mine == BattleTactics.Withdraw || theirs == BattleTactics.Withdraw;
         if (said.Length == 0 && edge == 0 && mine == BattleTactics.Torpedoes) said = Pick(words, "torpedoes=any", seed);
         if (said.Length == 0 && edge == 0 && theirs == BattleTactics.Torpedoes) said = Pick(words, "any=torpedoes", seed);
+        if (said.Length == 0 && mine == BattleTactics.Dress) said = Pick(words, "dress=any", seed); if (said.Length == 0 && theirs == BattleTactics.Dress) said = Pick(words, "any=dress", seed);
         string result = Pick(words, outcome > 0 ? "win" : outcome < 0 ? "lose" : "even", seed);
         var parts = new List<string> { said };
         if (!withdrew && (said.Length == 0 || edge == 0)) parts.Add(result);   // the cards' line says nothing of who had the better of it: the result does
@@ -231,7 +232,7 @@ public static class BattleProse
         string does = tactic switch
         {
             BattleTactics.Line => V("keep", "keeps") + " the line", BattleTactics.Press => V("press", "presses"), BattleTactics.Skirmish => V("skirmish", "skirmishes"),
-            BattleTactics.Boarding => V("board", "boards"), BattleTactics.Torpedoes => V("fire", "fires") + " torpedoes", BattleTactics.Withdraw => V("withdraw", "withdraws"),
+            BattleTactics.Boarding => V("board", "boards"), BattleTactics.Torpedoes => V("fire", "fires") + " torpedoes", BattleTactics.Withdraw => V("withdraw", "withdraws"), BattleTactics.Dress => V("dress", "dresses") + " the line",
             _ => V("play", "plays") + " " + BattleTactics.Card(tactic).Favours,
         };
         return who + " " + does;

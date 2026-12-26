@@ -100,6 +100,9 @@ class Show {
   /** Drawing off: a few shots over the stern. */
   withdraw(from, pick, rgb) { for (let k = 0; k < Math.min(16, 4 + from.length); k++) this.on(.4 + this.r() * 2.2, () => this.fire(from[k % from.length], pick(k), 'dart', rgb, 3.4, 1.3)); }
 
+  /** Dressing the line: a few guns cover it, and the rest have no time to fire. */
+  dress(from, pick, rgb) { for (let k = 0; k < Math.min(20, 5 + from.length); k++) this.on(.5 + this.r() * 2.4, () => this.fire(from[k % Math.max(1, Math.ceil(from.length / 3))], pick(k), 'dart', rgb, 3.2, 1.5)); }
+
   // ------------------------------------------------------------------------------------------------- what is left in the air
   bit(x, y, vx, vy, life, size, rgb, o = {}) { if (this.bits.length < 1800) this.bits.push({ x, y, vx, vy, life, max: life, size, rgb, drag: .6, grow: 0, a: 1, ...o }); }
   flash(x, y, size, rgb, life) { this.bit(x, y, 0, 0, life, size, rgb, { grow: -size * .5 }); }

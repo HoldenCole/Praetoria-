@@ -28,6 +28,8 @@ internal static class WarSave
             tc.EndTurn(); tc.BeginTurn();
             if (shape == "held") foreach (var b in w.Joined.ToList()) tc.Fleets.LeaveToAdmiral(w, b);   // a levy of the house's own came up to fight for the sky first
             if (shape == "sky" ? w.Joined.Count == 0 : w.Landings.Count == 0) { Console.WriteLine($"seed {seed}: " + string.Join(" / ", w.News.TakeLast(60).Where(n => n.Text.Contains(target.Name)).TakeLast(3).Select(n => n.Text))); continue; }
+            foreach (var kind in shape == "sky" ? new[] { Ruses.Signals, Ruses.Feint } : shape == "storm" ? new[] { Ruses.Gate, Ruses.Yard } : new[] { Ruses.Orders, Ruses.Lanterns })
+                if (Ruses.Targets(w, kind, foe.Id) is { Count: > 0 } at) { var r = Ruses.Lay(w, me, kind, foe.Id, kind == Ruses.Gate ? target.Id : at[0].Id, "", Ruses.Leads(w, me).FirstOrDefault()?.Id ?? ""); r.Ready = w.Turn; r.Works = 40; }
             File.WriteAllText(o.Save ?? "war.json", tc.SaveMidYear()); Console.WriteLine($"{start}, seed {seed}, year {w.Turn}: {(shape == "sky" ? "a battle at " + w.Joined[0].Place : $"a landing at {w.Landings[0].Place}, {LandingProse.Mine(w, w.Landings[0])} in 100")}, written to {o.Save ?? "war.json"}"); return 0;
         }
         Console.WriteLine("no such war came of it"); return 1;
