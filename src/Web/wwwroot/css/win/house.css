@@ -518,3 +518,4 @@ div.hs-buy { display: block; margin: 0; }   /* the WealthPanel's buy row only: t
 
 /* the ledger's three pages stand in the column, under the tabs, not against the frame */
 .hs-ledger-when { margin: .8rem var(--hs-gut-r) 0 var(--hs-gut-l); }
+.hs-stores .ui-table th, .hs-stores .ui-table td { padding-left: .35rem; padding-right: .35rem; }   /* the stores keep to the window at 1440 */

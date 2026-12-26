@@ -453,3 +453,4 @@ select.lw-sel option { background: #26111b; color: var(--ink); }
 .lw-row.fixed { grid-template-rows: auto auto; align-items: start; padding-top: .5333rem; padding-bottom: .6667rem; }
 .lw-row.fixed .lw-standing { grid-column: 2; white-space: normal; font: 400 .9333rem/1.45 var(--f-ui); color: var(--ink-dim); text-wrap: pretty; }
 .lw-row.fixed .lw-standing b { color: var(--ink); font-weight: 600; }
+.lw-issue .ui-cost .icon ~ .icon ~ .fw, .lw-issue .ui-cost .fw:has(~ .icon) { display: none; }   /* two costs on one plate: the icons say which */
