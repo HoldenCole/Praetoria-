@@ -15,6 +15,7 @@ The same for every build, in the order your prompt gives:
 1. The title screen and how you start (take whatever start appeals to you, or a tutorial if the build offers one and your sort of player would take it).
 2. Play at least THREE full years, making your own choices: read reports and answer them, look at the map, open the windows your sort of player cares about (family, senate, fleets, money), try to do one thing you want.
 3. Look at least eight pictures full on, some of them of the people, the map, a report and a battle.
+4. Look at everything else the title page offers, in both builds. If there is anything there beside the long game (a single battle, a war by itself, or whatever it may be), try each kind once, and go on with the one your sort of player likes for as long as they would. If a build offers nothing more, say so in your notes and go on. Weigh it as your sort of buyer would: it may be worth a great deal to you, or nothing.
 
 Then play BOTH builds on to at least year SIX, and to year EIGHT in the one you would most like to go on with. If a build offers more than one way in (starts, stories, a character of your own), look at what is offered, and in the build you like most open a second start for a year.
 
@@ -26,12 +27,12 @@ Do not read the game's source code, its repository or documents, other raters' f
 
 When both are played, set them side by side and write /tmp/claude-0/price/raters/RATER/result.json. Prices are US dollars, for the full game on release day. For your scale, list prices of games you may know: Suzerain about $20, Star Dynasties about $31, Old World $40, Crusader Kings III and Stellaris $50.
 
-{"rater":"RATER","builds":{"G":{
+{"rater":"RATER","builds":{"P":{
   "pay": the most you would really pay (0 is allowed),
   "buy_at_10":, "buy_at_15":, "buy_at_20":, "buy_at_30": chance in 100 that you buy at $9.99, $14.99, $19.99, $29.99 after seeing the store page and having played what you played,
   "refund": chance in 100 that you ask for a refund within two hours,
   "too_cheap":, "bargain":, "dear":, "too_dear": the price so low you doubt it, a bargain, getting dear but you would think about it, too dear,
-  "years": years played, "score": out of 10, "why": "two or three sentences: what sets the price", "stopped_by": "what most made you want to stop"}, "H":{}},
+  "years": years played, "score": out of 10, "why": "two or three sentences: what sets the price", "stopped_by": "what most made you want to stop"}, "T":{}},
  "raise": [ {"what":"a fix or a new feature, concretely","kind":"fix|feature","adds": dollars it would add to your price for the build you value most,"why":"what in play made you say so"} ... eight of them, the most valuable first ],
  "bugs": ["build, what, where, year, and what you had just done"],
  "best_moments": ["three moments you would tell a friend about, with the build"], "flat_text": ["lines you saw that were flat, repeated or did not make sense, quoted, with where"],
