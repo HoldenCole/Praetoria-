@@ -189,7 +189,8 @@
       const at = menu.getBoundingClientRect(), below = H - b.bottom - gap * 2, above = b.top - gap * 2, want = Math.min(at.height, H * 0.62), up = want > below && above > below;
       const h = Math.min(want, up ? above : below); menu.style.maxHeight = h + 'px';
       const right = menu.closest('.hs-appoint, .hu-mp') ? b.right - at.width : b.left;   // the Appoint plate stands at the right of its row, and its list under it
-      menu.style.left = Math.max(gap, Math.min(right, W - at.width - gap)) - at.left + 'px'; menu.style.top = (up ? b.top - gap - h : b.bottom + gap) - at.top + 'px';
+      const lo = gap + Math.max(0, menu.closest('main.screen')?.getBoundingClientRect().left ?? 0);   // never past its own window's left edge, which cuts it (the Agents list lost the names of its acts)
+      menu.style.left = Math.max(lo, Math.min(right, W - at.width - gap)) - at.left + 'px'; menu.style.top = (up ? b.top - gap - h : b.bottom + gap) - at.top + 'px';
     });
   }
   let menuWas = null;
