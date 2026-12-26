@@ -1,14 +1,15 @@
 {
   // Fleet battles by themselves, from the title page (docs/MILITARY.md, "A battle by itself"). Each is a question about ships: what beats what, and when. side 0 attacks and side 1 holds.
   // ships: how many of each class. edges: "torpedoes" (one spread in store), "boarders". planet and belt make the ground it is fought on. blood is the ancestry a face is painted from.
+  // tilt: how the field leans to the attacker when it is fought ship by ship, measured by tests/SkyFightTests.cs (0 where the rule of thumb is right)
   "battles": [
-    { "id": "salt_gate", "name": "The Salt Gate", "place": "Orrin's Gate", "planet": "frozen", "belt": false,
+    { "id": "salt_gate", "tilt": 0.25, "name": "The Salt Gate", "place": "Orrin's Gate", "planet": "frozen", "belt": false,
       "when": "The war of the two dowries, in its second year",
       "line": "Nine ships each, and the last open lane before winter. Whoever holds the gate eats.",
       "sides": [
         { "house": "House Tarrow", "colour": "#d28a4a", "blood": "northern", "admiral": "Ines Tarrow", "sex": "female", "age": 38, "tactics": 5, "nature": "Proud", "fleet": "The Lamplighters", "ships": { "cruiser": 3, "frigate": 4, "corvette": 2 }, "edges": ["boarders"] },
         { "house": "House Vesk", "colour": "#5f9fb8", "blood": "southern", "admiral": "Odran Vesk", "sex": "male", "age": 51, "tactics": 5, "nature": "", "fleet": "The Winter Watch", "ships": { "cruiser": 3, "frigate": 3, "corvette": 3 }, "edges": ["torpedoes"] } ] },
-    { "id": "kettle", "name": "Wolves at the Kettle", "place": "Kettle Deep", "planet": "gas", "belt": false,
+    { "id": "kettle", "tilt": -1.7, "name": "Wolves at the Kettle", "place": "Kettle Deep", "planet": "gas", "belt": false,
       "when": "The free captains' rising",
       "line": "Eighteen small quick ships have caught four great slow ones in the haze of a giant. Neither side chose the place.",
       "sides": [

@@ -43,6 +43,11 @@ public sealed class JoinedBattle
     public List<BattleRound> Rounds { get; set; } = new();
     /// <summary>The side that withdrew ("attacker", "defender"), or "".</summary>
     public string Withdrew { get; set; } = "";
+    /// <summary>Which way this field leans, ship by ship, beyond what <see cref="Systems.FleetSystem.Lean"/> can tell: measured for a written battle, 0 for any other.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public double Tilt { get; set; }
+    /// <summary>The house that won a battle fought ship by ship (Systems.SkySystem), "" for one fought in rounds: it is over, and the harm done is not weighed again.</summary>
+    public string WonBy { get; set; } = "";
     /// <summary>A battle of the player's left unfought at the year's end, with "fight them yourself" set: it waited through the turn of the
     /// year into the next, once (round 2, the war gamer's W-23: "fought for me as the year turned, though I chose Fight them yourself").
     /// Left a second year, the admiral fights it.</summary>
@@ -52,7 +57,7 @@ public sealed class JoinedBattle
     public BattleSide Other(string houseId) => Attacker.HouseId == houseId ? Defender : Attacker;
     public bool Involves(string houseId) => Attacker.HouseId == houseId || Defender.HouseId == houseId;
     /// <summary>The battle is over: its rounds fought, a side withdrawn, or a side with no hull left.</summary>
-    [System.Text.Json.Serialization.JsonIgnore] public bool Over => Rounds.Count >= Length || Withdrew.Length > 0 || Attacker.Left <= 0 || Defender.Left <= 0;
+    [System.Text.Json.Serialization.JsonIgnore] public bool Over => WonBy.Length > 0 || Rounds.Count >= Length || Withdrew.Length > 0 || Attacker.Left <= 0 || Defender.Left <= 0;
 }
 
 /// <summary>One side of a battle in three rounds: its house, its hulls and what each is worth in the order they are lost (the most
@@ -169,6 +174,9 @@ public sealed class BattleSide
 public sealed class BattleRound
 {
     public int N { get; set; }
+    /// <summary>The battle as it went, a sentence at a time, where it was fought ship by ship and not in rounds: then this one round is all of it, and its tactics are "".</summary>
+    public List<string> Told { get; set; } = new();
+    [System.Text.Json.Serialization.JsonIgnore] public bool Live => Told.Count > 0;
     public string AttackerTactic { get; set; } = "";
     public string DefenderTactic { get; set; } = "";
     /// <summary>+1 the attacker's tactic had the edge, -1 the defender's, 0 neither.</summary>

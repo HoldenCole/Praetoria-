@@ -56,7 +56,7 @@ public sealed class SkyStage
             var f = new Fleet { Id = "fleet" + k, Name = x.Fleet, OwnerId = h, SystemId = "field", Readiness = 95, AdmiralId = id, Loadout = x.Edges.Contains("torpedoes") ? "torpedoes" : "guns", ArrivedTurn = k == 0 ? 2 : 0, Ships = x.Ships.ToDictionary(p => p.Key, p => p.Value) }; f.Recount(); w.Fleets[f.Id] = f;
         }
         if (player >= 0) w.ProtagonistId = $"sky:{d.Id}:{player}"; w.Wars.Add(new War { HouseA = House(0), HouseB = House(1), Since = 1 });
-        var fs = new FleetSystem(content.Fleets, content.Holdings, content.ShipClasses) { HandBattles = true }; var j = fs.Engage(w, "field", House(0), House(1), seed); j.Ground = d.Planet == "gas" ? LineOut.Giant : d.Belt ? LineOut.Belt : LineOut.Open; if (player >= 0) j.HandOf = House(player); w.Joined.Add(j);
+        var fs = new FleetSystem(content.Fleets, content.Holdings, content.ShipClasses) { HandBattles = true }; var j = fs.Engage(w, "field", House(0), House(1), seed); j.Ground = d.Planet == "gas" ? LineOut.Giant : d.Belt ? LineOut.Belt : LineOut.Open; j.Tilt = d.Tilt; if (player >= 0) j.HandOf = House(player); w.Joined.Add(j);
         var st = new SkyStage(w, fs, j, new[] { "fleet0", "fleet1" }, null); foreach (var (k, v) in bloods) st._bloods[k] = v; return st;
     }
 

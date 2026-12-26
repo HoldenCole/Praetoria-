@@ -7,7 +7,7 @@ public sealed record SkySideDef(string House, string Colour, string Blood, strin
 { public int Hulls => Ships.Values.Sum(); }
 
 /// <summary>A fleet battle by itself, chosen from the title page (docs/MILITARY.md, "A battle by itself").</summary>
-public sealed record SkyBattleDef(string Id, string Name, string Place, string Planet, bool Belt, string When, string Line, IReadOnlyList<SkySideDef> Sides);
+public sealed record SkyBattleDef(string Id, string Name, string Place, string Planet, bool Belt, string When, string Line, IReadOnlyList<SkySideDef> Sides, double Tilt = 0);
 
 public sealed class SkyCatalog
 {
@@ -21,6 +21,6 @@ public sealed class SkyCatalog
         static string S(JsonElement e, string k) => e.GetProperty(k).GetString() ?? "";
         static SkySideDef Side(JsonElement e) => new(S(e, "house"), S(e, "colour"), S(e, "blood"), S(e, "admiral"), S(e, "sex"), e.GetProperty("age").GetInt32(), e.GetProperty("tactics").GetInt32(), S(e, "nature"), S(e, "fleet"),
             e.GetProperty("ships").EnumerateObject().ToDictionary(x => x.Name, x => x.Value.GetInt32()), e.GetProperty("edges").EnumerateArray().Select(x => x.GetString() ?? "").ToList());
-        return new SkyCatalog(doc.RootElement.GetProperty("battles").EnumerateArray().Select(e => new SkyBattleDef(S(e, "id"), S(e, "name"), S(e, "place"), S(e, "planet"), e.GetProperty("belt").GetBoolean(), S(e, "when"), S(e, "line"), e.GetProperty("sides").EnumerateArray().Select(Side).ToList())));
+        return new SkyCatalog(doc.RootElement.GetProperty("battles").EnumerateArray().Select(e => new SkyBattleDef(S(e, "id"), S(e, "name"), S(e, "place"), S(e, "planet"), e.GetProperty("belt").GetBoolean(), S(e, "when"), S(e, "line"), e.GetProperty("sides").EnumerateArray().Select(Side).ToList(), e.TryGetProperty("tilt", out var t) ? t.GetDouble() : 0)));
     }
 }

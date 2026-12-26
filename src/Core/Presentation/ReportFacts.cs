@@ -67,7 +67,7 @@ public static class ReportFacts
             string foeId = att ? b.DefenderId : b.AttackerId;
             // and where it went: the port it fell back to, the world it sheltered at, or that it scattered (round 2, G-10 and G-11)
             string after = BattleProse.FallBack(b, mine) is { Length: > 0 } back ? " " + back : "";
-            if (b.DrewOff(mine)) return $"The battle of {b.Place}, year {b.Year}: your {Counted.Hulls((att ? b.AttackerHulls : b.DefenderHulls))} against {(att ? b.DefenderHulls : b.AttackerHulls)} of {Nm(foeId)}. You drew off in round {b.Rounds.Count}, and nothing was lost; they lost {b.LostSays(foeId)}. The full account is under Military, Battles.";
+            if (b.DrewOff(mine)) return $"The battle of {b.Place}, year {b.Year}: your {Counted.Hulls((att ? b.AttackerHulls : b.DefenderHulls))} against {(att ? b.DefenderHulls : b.AttackerHulls)} of {Nm(foeId)}. You drew off{(b.Rounds is [{ Live: true }] ? "" : $" in round {b.Rounds.Count}")}, and nothing was lost; they lost {b.LostSays(foeId)}. The full account is under Military, Battles.";
             return $"The battle of {b.Place}, year {b.Year}: your {Counted.Hulls((att ? b.AttackerHulls : b.DefenderHulls))} against {(att ? b.DefenderHulls : b.AttackerHulls)} of {Nm(foeId)}. You lost {b.LostSays(mine)}, they lost {b.LostSays(foeId)}.{after}{Spoils(b, mine)} The full account is under Military, Battles.";
         }
         if (flags.Contains(LadderSystem.ElectedFlag) || flags.Contains(LadderSystem.KinElectedFlag) || flags.Contains(LadderSystem.LostFlag))

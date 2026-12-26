@@ -319,7 +319,7 @@ public static partial class YearInBrief
             bool won = b.WinnerId == mine, att = b.AttackerId == mine; string foeId = att ? b.DefenderId : b.AttackerId, foe = global::Praetoria.Core.Counted.Mid(Nm(foeId));   // "the Ardent Concord" mid-sentence
             // one count of hulls lost, as the battle window and the record say it: sunk and scattered (round 1, D-03); a side that drew off
             // with nothing lost was not beaten (D-05)
-            if (b.DrewOff(mine)) { lines.Add(new BriefLine(War, "info", $"The battle of {b.Place}: you drew off from {foe} in round {b.Rounds.Count}, and nothing was lost. They lost {b.LostSays(foeId)}.", "military:battles")); continue; }
+            if (b.DrewOff(mine)) { lines.Add(new BriefLine(War, "info", $"The battle of {b.Place}: you drew off from {foe}{(b.Rounds is [{ Live: true }] ? "" : $" in round {b.Rounds.Count}")}, and nothing was lost. They lost {b.LostSays(foeId)}.", "military:battles")); continue; }
             lines.Add(new BriefLine(War, won ? "good" : "warn", $"The battle of {b.Place}: {(won ? "won against" : "lost to")} {foe}. You lost {b.LostSays(mine)}, they lost {b.LostSays(foeId)}.{ReportFacts.Spoils(b, mine)}", "military:battles", Grave: won ? 0 : GraveBattle));
         }
         // the war's year as one account: battles, hulls, worlds, the score and the cost (docs/MILITARY.md, "Commanding a navy")

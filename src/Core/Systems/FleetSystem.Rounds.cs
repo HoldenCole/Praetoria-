@@ -841,6 +841,7 @@ public sealed partial class FleetSystem
 
     public static string WinnerOf(JoinedBattle b)
     {
+        if (b.WonBy.Length > 0) return b.WonBy;
         if (b.Withdrew == "attacker") return b.Defender.HouseId;
         if (b.Withdrew == "defender") return b.Attacker.HouseId;
         if (b.Defender.Left <= 0 && b.Attacker.Left > 0) return b.Attacker.HouseId;
@@ -968,8 +969,8 @@ public sealed partial class FleetSystem
                 notes.Add($"{(leftBehind.Length > 0 ? "The " + leftBehind : "A hull")} of {Mid(loser)}, burning, could not get away as the line gave way, and was lost");
             }
         }
-        if (b.Withdrew.Length > 0) notes.Add(L.Left > 0 ? $"{Nm(loser)} withdrew after round {b.Rounds.Count}, and kept the {Counted.Hulls(L.Left)} left to it"
-            : $"{Nm(loser)} tried to break off in round {b.Rounds.Count}, and every hull was lost");
+        if (b.Withdrew.Length > 0) notes.Add(L.Left > 0 ? $"{Nm(loser)} {(b.WonBy.Length > 0 ? "broke off" : $"withdrew after round {b.Rounds.Count}")}, and kept the {Counted.Hulls(L.Left)} left to it"
+            : $"{Nm(loser)} tried to break off{(b.WonBy.Length > 0 ? "" : $" in round {b.Rounds.Count}")}, and every hull was lost");
         int winnerLosses = W.Lost, loserLosses = L.Lost;
         // a side that drew off with nothing lost has not been beaten: its own result, not a defeat (the war gamer's W-25); unless what it
         // kept scatters after, for want of a port (then it is a defeat after all, below)
@@ -1044,7 +1045,7 @@ public sealed partial class FleetSystem
         w.Log(rec.DrewOff(loser)
             // each name once before the count, and no verb after a name that may be plural ("The Vashti Khanates defeats"; round 3)
             // the side that held the field lost nothing either, or says what it lost ("Hulls lost: House Corwin no hull", the Academy playthrough)
-            ? $"Battle of {sys}: {Nm(loser)} drew off from {Mid(winner)} in round {b.Rounds.Count}, {(loser == attacker ? "having attacked" : "having been attacked")}, with nothing lost. "
+            ? $"Battle of {sys}: {Nm(loser)} drew off from {Mid(winner)}{(b.WonBy.Length > 0 ? "" : $" in round {b.Rounds.Count}")}, {(loser == attacker ? "having attacked" : "having been attacked")}, with nothing lost. "
               + (rec.LostBy(winner) == 0 ? "Neither side lost a hull." : $"{Nm(winner)} lost {rec.LostSays(winner)}.")
             // a sentence, not a table ("Hulls lost: House Harrow no hull, House Voss 1 hull", the Fallen House playthrough of 2026-12-17);
             // past tense, so a plural name takes the same verb as a house
@@ -1133,6 +1134,7 @@ public sealed partial class FleetSystem
     }
     public static string RoundsSaid(string place, string attacker, string defender, IReadOnlyList<BattleRound> rounds, string withdrew)
     {
+        if (rounds.Count == 1 && rounds[0].Live) return $"The battle at {place}. " + string.Join(" ", rounds[0].Told);
         var parts = rounds.Select(r => $"{r.N}: {Counted.Whose(attacker)} {Played(r.AttackerTactic)} against {Counted.Mid(Counted.Whose(defender))} {Played(r.DefenderTactic)}, {RoundLost(attacker, r.AttackerLost, defender, r.DefenderLost)}" + (r.Fell.Length > 0 ? ". " + r.Fell.TrimEnd('.') : ""));
         string end = withdrew == "attacker" ? $" {attacker} withdrew." : withdrew == "defender" ? $" {defender} withdrew." : "";
         return $"The rounds at {place}. " + string.Join(". ", parts) + "." + end;
@@ -1153,6 +1155,7 @@ public sealed partial class FleetSystem
     /// <summary>The rounds told from one side: "1: your skirmish against their line, and they lost 1 hull".</summary>
     public static string RoundsSaidFrom(string place, bool viewerAttacks, IReadOnlyList<BattleRound> rounds, string withdrew)
     {
+        if (rounds.Count == 1 && rounds[0].Live) return $"The battle at {place}. " + string.Join(" ", rounds[0].Told);
         var parts = rounds.Select(r =>
         {
             string mine = viewerAttacks ? r.AttackerTactic : r.DefenderTactic, theirs = viewerAttacks ? r.DefenderTactic : r.AttackerTactic;
