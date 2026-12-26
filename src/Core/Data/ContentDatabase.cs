@@ -35,6 +35,8 @@ public sealed class ContentDatabase
     public FreeCompanyCatalog Companies { get; set; } = FreeCompanyCatalog.Empty;
     /// <summary>Battles on the ground, fought by themselves from the title page (content/ground/ground.json; docs/GROUND.md).</summary>
     public GroundCatalog Ground { get; set; } = GroundCatalog.Empty;
+    /// <summary>What is written for a landing in the saga (docs/GROUND.md, "A landing in the war").</summary>
+    public LandingCatalog Landings { get; set; } = LandingCatalog.Empty;
     /// <summary>Wars to be fought by themselves (content/conquest; docs/CONQUEST.md).</summary>
     public ConquestCatalog Conquest { get; set; } = ConquestCatalog.Empty;
     /// <summary>The parties of the Republic (content/senate/parties.json; docs/REPUBLIC.md).</summary>

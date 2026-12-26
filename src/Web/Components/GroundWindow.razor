@@ -45,11 +45,11 @@ else
         @if (_begun && !b.Over) {
             <div class="gd-news" data-ground-log="1" aria-live="polite">
                 @foreach (var l in _log.Where(l => _wall - l.At < 11).TakeLast(4)) { <p @key="l.No" class="@(l.Good ? "good" : "bad")">@l.Text</p> }
-                @if (_voice is { } v && _wall - _voiceAt < 9) { <p class="gd-voice" @key="v.Says"><Portrait Id="@(Face(v.Side))" Name="@b.Sides[v.Side].Captain" Sex="@b.Sides[v.Side].Sex" Age="@b.Sides[v.Side].Age" Ancestry="@_def.Side(v.Side).Blood" Accent="@b.Sides[v.Side].Colour" Size="46" Unborn="true" Opens="false" Titled="false" Career="military" Rank="3" /><span>“@v.Says”</span></p> }
+                @if (_voice is { } v && _wall - _voiceAt < 9) { <p class="gd-voice" @key="v.Says"><Portrait Id="@(Face(v.Side))" Name="@b.Sides[v.Side].Captain" Sex="@b.Sides[v.Side].Sex" Age="@b.Sides[v.Side].Age" Ancestry="@_def.Side(v.Side).Blood" Accent="@b.Sides[v.Side].Colour" Size="46" Unborn="@(!Known(v.Side))" Opens="false" Titled="false" Career="military" Rank="3" /><span>“@v.Says”</span></p> }
             </div>
         }
         @if (_begun && !_run && !b.Over && !_leaving) { <p class="gd-paused" data-ground-paused="1">Paused. Orders can still be given.</p> }
-        @if (_last is { } fw) { var f = b.Sides[fw]; var fd = _def.Side(fw); <div class="gd-last" data-ground-last="@fw" style="--c:@Of2(fw)"><Portrait Id="@(Face(fw))" Name="@f.Captain" Sex="@f.Sex" Age="@f.Age" Ancestry="@fd.Blood" Accent="@f.Colour" Size="112" Unborn="true" Opens="false" Titled="false" Career="military" Rank="3" /><div><h2>@f.Captain</h2><p>“@fd.Voice.Last”</p></div></div> }
+        @if (_last is { } fw) { var f = b.Sides[fw]; var fd = _def.Side(fw); <div class="gd-last" data-ground-last="@fw" style="--c:@Of2(fw)"><Portrait Id="@(Face(fw))" Name="@f.Captain" Sex="@f.Sex" Age="@f.Age" Ancestry="@fd.Blood" Accent="@f.Colour" Size="112" Unborn="@(!Known(fw))" Opens="false" Titled="false" Career="military" Rank="3" /><div><h2>@f.Captain</h2><p>“@fd.Voice.Last”</p></div></div> }
         @if (_leaving) { <div class="gd-ask" role="alertdialog" aria-label="Leave the battle?"><p>@(Ready != null ? $"Leave the rest of it to {b.Sides[me].Captain}? What you have done stands, and the battle is fought to its end without you." : "Leave the battle? It is not kept, and would begin again from the start.")</p><button class="plate-btn" data-ground-stay="1" @onclick="() => _leaving = false">Stay and fight</button><button class="gd-btn" data-ground-leave="1" @onclick="Leave">@(Ready != null ? "Leave it to them" : "Leave it")</button></div> }
         @if (!_begun)
         {
@@ -107,6 +107,8 @@ else
     [Parameter] public string[]? Faces { get; set; }
     [Parameter] public EventCallback<GroundBattle> OnDone { get; set; }
     private string Face(int s) => Faces is { } f && f[s].Length > 0 ? f[s] : $"ground:{_def!.Id}:{s}";
+    /// <summary>The captain is somebody in the saga: their face and their looks are the ones they have there.</summary>
+    private bool Known(int s) => Ready != null && Faces is { } f && f[s].Length > 0 && G.World?.Char(f[s]) != null;
     protected override void OnInitialized() { if (Ready != null && Written != null) Open(Written, Ready); }
     private Task GoOn() { var b = _b!; _run = _open = false; _ = Js.InvokeVoidAsync("praetoriaGround.close"); return OnDone.InvokeAsync(b); }
     [Inject] private IJSRuntime Js { get; set; } = default!;
@@ -202,7 +204,7 @@ else
     {
         var x = _b!.Sides[s]; bool mine = s == _b.Player; int w = (int)Math.Ceiling(x.Will);
         <div class="gd-who @(mine ? "ours" : "theirs") @(x.Fallen ? "down" : "")" style="--c:@(mine ? Us : Them)" data-will="@w">
-            <Portrait Id="@(Face(s))" Name="@x.Captain" Sex="@x.Sex" Age="@x.Age" Ancestry="@_def.Side(s).Blood" Accent="@x.Colour" Size="76" Unborn="true" Opens="false" Career="military" Rank="3" />
+            <Portrait Id="@(Face(s))" Name="@x.Captain" Sex="@x.Sex" Age="@x.Age" Ancestry="@_def.Side(s).Blood" Accent="@x.Colour" Size="76" Unborn="@(!Known(s))" Opens="false" Career="military" Rank="3" />
             <div><b>@x.Name</b><small>@x.Captain@(x.Fallen ? x.Fate == "taken" ? ", taken" : ", struck down" : $", tactics {x.Tactics}")</small>
                 <span class="gd-will" title="Will: how much more a side will bear. It falls with every man, with every company that breaks and with the captain. At nothing, the side gives way."><i style="width:@(w)%"></i><em>Will @w</em></span></div>
         </div>

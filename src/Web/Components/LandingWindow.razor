@@ -1,0 +1,96 @@
+@inject GameClient G
+@inject Sound Sfx
+@implements IDisposable
+@using Praetoria.Core.State
+@using LP = Praetoria.Core.Presentation.LandingProse
+@using CP = Praetoria.Core.Presentation.ConquestProse
+@using FS = Praetoria.Core.Systems.FleetSystem
+@* A landing in the war (docs/GROUND.md, "A landing in the war"): a storm of a besieged world, by the player's house or against it, before it is fought. Who leads it, the companies on both
+   sides and what they have done, and three ways on: lead it by hand in the ground window, leave it to whoever is named, or call the house's own landing off. When it is over the same window says
+   what it cost. Styles in css/win/ground.css. *@
+@if (_ground != null)
+{
+    <GroundWindow Ready="_ground" Written="_written" Faces="_faces" OnClose="() => { _ground = null; }" OnDone="Fought" />
+}
+else if (_l is { } l && G.World is { } w)
+{
+    int me = l.Mine; bool live = FS.LandingOf(w, l.Id) != null; int chance = live ? LP.Mine(w, l) : 0;
+    <Box data-landing="@l.Id" data-landing-over="@(live ? null : "1")" BoxClass="land-box" Glyph="siege" Kicker="@(live ? me == 0 ? "Your companies are ashore" : "They are at the walls" : "What came of it")" Title="@(live ? "The landing at " + l.Place : l.Carried == (me == 0) ? me == 0 ? l.Place + " is taken" : l.Place + " is held" : me == 0 ? "Thrown back from " + l.Place : l.Place + " is lost")" Width="min(76rem, calc(100vw - 2rem))" OnClose="OnClose">
+        <ChildContent>
+            <div class="land-top" style="background-image:url('img/ground/field-@(l.Ground).webp')">
+                @Lead(w, l, me, true)
+                @if (live) { <div class="land-odds" data-landing-chance="@chance"><b class="@(chance >= 60 ? "good" : chance >= 40 ? "even" : "bad")">@chance</b><span>in 100, says the staff</span></div> }
+                @Lead(w, l, 1 - me, false)
+            </div>
+            @if (live)
+            {
+                <div class="land-sides">
+                    <section><h3>@(me == 0 ? "Those you land" : "Those who hold it")</h3><ul>@foreach (var c in l.Of(me)) { @Company(c, me == 0) }</ul></section>
+                    <section><h3>@(me == 0 ? "Those who hold it" : "Those who have landed")</h3><ul>@foreach (var c in l.Of(1 - me)) { @Company(c, false) }</ul></section>
+                    <section class="land-who"><h3>Who leads it</h3>
+                        <div class="land-faces">
+                            @foreach (var c in FS.LandingLeaders(w, l, me).Take(8))
+                            {
+                                var who = c; bool on = l.Leads[me] == c.Id; int at = LP.Mine(w, l, c.Id);
+                                <button class="land-face @(on ? "on" : "")" data-landing-lead="@c.Id" aria-pressed="@(on ? "true" : "false")" title="@($"{c.Name}, {c.Age}, tactics {c.Skill("tactics")}: {at} in 100 with {(c.Id == w.ProtagonistId ? "you" : "them")} in command.{(c.Id == w.ProtagonistId ? " You would be on the ground yourself, and could be hurt or killed there." : " A captain can be hurt, killed or taken.")}")" @onclick="() => Name(who.Id)">
+                                    <Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Accent="@(w.House(c.HouseId)?.AccentColor ?? "#888888")" Size="58" Height="68" Opens="false" /><span>@(c.Id == w.ProtagonistId ? "You" : c.Name.Split(' ')[0])</span><small>@at in 100</small>
+                                </button>
+                            }
+                        </div>
+                        @foreach (var e in l.Edges) { <p class="land-edge">@LP.Edge(e)</p> }
+                    </section>
+                </div>
+            }
+            else { <div class="land-told">@foreach (var t in l.Told) { <p>@t</p> }</div> }
+        </ChildContent>
+        <Foot>
+            @if (live)
+            {
+                bool other = w.Char(l.Leads[me]) is { } c0 && c0.Id != w.ProtagonistId;
+                @if (!l.Edges.Contains("surgeons")) { var send = new LandingSurgeonsCommand(w.ProtagonistId, l.Id, G.Turn!.Fleets); string? no = send.Refusal(G.Ctx); <button class="gd-btn" data-landing-surgeons="1" disabled="@(no != null)" title="@("More of those who fall are only hurt, and come back to their companies." + (no != null ? $" Not now: {no}." : ""))" @onclick="() => G.Execute(send)">Send surgeons, @Money.Credits(FS.SurgeonsCost)</button> }
+                @if (me == 0) { <button class="gd-btn" data-landing-off="1" title="@($"The companies go back aboard, and their {l.Manpower} manpower with them. The siege goes on.")" @onclick="Off">Call it off</button> }
+                <button class="gd-btn" data-landing-leave="1" title="It is fought at once, and you are told what came of it." @onclick="Leave">Leave it to @(LP.LeaveTo(w, l))</button>
+                <button class="btn primary" data-landing-fight="1" @onclick="Fight">@(me == 0 ? "Lead the landing" : "Hold the walls yourself")</button>
+            }
+            else { <button class="btn primary" data-landing-close="1" @onclick="OnClose">Back to the war</button> }
+        </Foot>
+    </Box>
+}
+@code {
+    [Parameter] public string LandingId { get; set; } = "";
+    /// <summary>A landing just left to those who lead it from its letter: what came of it is shown.</summary>
+    [Parameter] public Landing? Left { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    /// <summary>The field is on the screen: it takes every key.</summary>
+    public bool Fighting => _ground != null;
+    private Landing? _l; private GroundBattle? _ground; private Praetoria.Core.Data.GroundBattleDef? _written; private string[] _faces = { "", "" };
+    protected override void OnInitialized() => G.Changed += Redraw;
+    protected override void OnParametersSet() { if (_l?.Id != LandingId) _l = Left ?? (G.World is { } w ? FS.LandingOf(w, LandingId) : null); }
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
+
+    private void Name(string id) => G.Execute(new LandingLeaderCommand(G.World!.ProtagonistId, _l!.Id, id, G.Turn!.Fleets));
+    private void Leave() { if (G.Settle(new LeaveLandingCommand(G.World!.ProtagonistId, _l!.Id, G.Turn!.Fleets))) Sfx.Play(_l.Carried == (_l.Mine == 0) ? Soundscape.Victory : Soundscape.Defeat); }
+    private async Task Off() { if (G.Execute(new CallOffLandingCommand(G.World!.ProtagonistId, _l!.Id, G.Turn!.Fleets))) await OnClose.InvokeAsync(); }
+    private void Fight()
+    {
+        var w = G.World!; var fs = G.Turn!.Fleets; if (fs.LandingRefusal(w, _l, w.Protagonist!.HouseId) != null) return;
+        var b = fs.LandingBattle(w, _l!, true); _written = LP.Written(w, _l!, b, fs.Landings); _faces = new[] { FaceOf(w, _l!, 0), FaceOf(w, _l!, 1) }; _ground = b;
+    }
+    private void Fought(GroundBattle b) { _ground = null; G.Settle(new FoughtLandingCommand(G.World!.ProtagonistId, _l!.Id, b, G.Turn!.Fleets)); Sfx.Mood(Soundscape.War); }
+
+    private static string Does(string kind) => kind switch { "assault" => "Storm troops: quick, and deadly close to.", "guns" => "Guns: they reach a long way, and cannot fire on the move.", _ => "Line: they shoot far and straight when they stand still." };
+    private static string FaceOf(World w, Landing l, int side) => l.Leads[side].Length > 0 ? l.Leads[side] : $"captain:{l.HoldingId}:{side}";
+    private RenderFragment Lead(World w, Landing l, int side, bool mine) => __builder =>
+    {
+        var c = w.Char(l.Leads[side]); var h = w.House(l.House(side)); string name = c?.Name ?? (side == 0 ? "The senior officer" : "The commander of the garrison");
+        <div class="land-lead @(mine ? "ours" : "theirs")" style="--c:@(h?.AccentColor ?? "#888888")">
+            <Portrait Id="@FaceOf(w, l, side)" Name="@name" Sex="@(c?.Sex ?? "male")" Age="@(c?.Age ?? 46)" Alive="@(c?.Alive ?? true)" Accent="@(h?.AccentColor ?? "#888888")" Size="104" Height="124" Opens="false" Unborn="@(c == null)" Career="@(c == null ? "military" : null)" />
+            <div><b>@name</b><span>@h?.Name</span><small>@(side == 0 ? "lands" : "holds the citadel"), tactics @(c?.Skill("tactics") ?? FS.NobodysTactics)</small></div>
+        </div>
+    };
+    private RenderFragment Company(WarCompany k, bool kept) => __builder =>
+    {
+        <li class="cq-co" title="@(kept ? LP.Life(k) : k.Name + ". " + Does(k.Kind))"><span><b>@k.Name</b><small>@CP.Kind(k.Kind)@(kept && k.Fights > 0 ? $", {CP.Grade(k)}" : "")@(k.Honour.Length > 0 ? $". {k.Honour} is on its flag" : "")</small></span><i class="cq-men" style="--v:@(k.Men)%"><em>@k.Men</em></i></li>
+    };
+}

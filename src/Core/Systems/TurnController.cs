@@ -185,7 +185,7 @@ public sealed class TurnController
         _crises = content.Crises.Count == 0 ? null : new CrisisEngine(content.Crises, content.Recovery);
         _spheres = content.Spheres.IsEmpty ? null : new SphereSystem(content.Spheres, world.Difficulty, content.Offices);
         _progression = content.Titles.IsEmpty ? null : new ProgressionSystem(content.Titles);
-        _fleets = new FleetSystem(content.Fleets, content.Holdings, content.ShipClasses, content.Friction); _fleets.Bind(world); FreeCompanySystem.Ensure(world, content.Companies);
+        _fleets = new FleetSystem(content.Fleets, content.Holdings, content.ShipClasses, content.Friction) { Landings = content.Landings }; _fleets.Bind(world); FreeCompanySystem.Ensure(world, content.Companies);
         _senate = new SenateSystem(content.Motions, content.Titles, _fleets, content.Offices) { Policies = content.Policies, Nations = content.Nations, Parties = content.Parties };
         if (world.Galaxy != null) { Praetoria.Core.Galaxy.SystemBodies.Furnish(world.Galaxy, content.Holdings); SystemWorks.Migrate(world, content.Holdings); }   // every system its sun, moons and features, once (docs/SYSTEMS.md): a save from before them gets them here
         _nations = new NationSystem(content.Nations, _fleets); if (world.Turn == 0) NationSystem.Seed(world, content.Nations); SystemWorks.SeedDevelopment(world, content.Holdings); ProvinceSystem.Seed(world, content.Holdings);   // the nations beyond the Reach (docs/FOREIGN_NATIONS.md)
@@ -297,6 +297,7 @@ public sealed class TurnController
         using (Perf.Time("begin:_fleets.ResolveConquests")) { _fleets.ResolveConquests(World); }       // an unopposed fleet in enemy space takes its holdings
         using (Perf.Time("begin:_fleets.UpdateIntel")) { _fleets.UpdateIntel(World); }            // ...and the picture after the fighting
         using (Perf.Time("begin:_nations.Tick")) { _nations.Tick(World); }                  // beyond the Reach: raids, expeditions, the wars abroad (docs/FOREIGN_NATIONS.md) — RNG-free
+        _fleets.StandDownLandings(World);
         if (World.Joined.Count > 0) _fleets.MusterAll(World);   // a battle joined as the year turned is drawn as the year's turn left it: a war that ended stands it down, a company that left is out of its line (the playtest of 2026-12, B7)
         using (Perf.Time("begin:_market.Tick")) { _market.Tick(World); MarketSystem.Sweep(World); }   // the year's prices, from what the houses produced and consumed (docs/ECONOMY_MARKET.md) — RNG-free
         using (Perf.Time("begin:_houseTrade.Offer")) { _houseTrade.Offer(World); }   // a house's word of a bargain, at the prices just set: RNG-free
@@ -524,7 +525,7 @@ public sealed class TurnController
         var ahead = World.Protagonist is { } head && World.House(head.HouseId) is { } mine ? Presentation.YearAhead.For(World, _content.Holdings, _economy, _fleets, mine, _content.Trade, _household) : null;
         Presentation.YearInBrief.MarkActed(World, ahead); Presentation.PurseBook.MarkActed(World, _content, _economy, ahead);   // the head's purse is reckoned with the treasury (docs/MONEY.md, "One ledger")
         Presentation.TurnStages.Begin(World, ahead, _economy, _fleets);   // and the turn's parts are watched, for the lines of the turn besides (docs/MONEY.md)
-        using (Perf.Time("end:battles")) { _fleets.FightJoined(World); }   // a battle the head did not fight is fought by the admiral, before the year's other business (docs/MILITARY.md, "A battle in three rounds")
+        using (Perf.Time("end:battles")) { _fleets.FightJoined(World); _fleets.LeaveLandings(World); }   // a battle the head did not fight is fought by the admiral, before the year's other business (docs/MILITARY.md, "A battle in three rounds")
         using (Perf.Time("end:orders")) { StandingOrders.Run(World, _content.Trade); }   // the standing orders on the Exchange, before the marshal buys fuel: he buys only what they left short (docs/ECONOMY_MARKET.md, "Standing orders") — RNG-free
         using (Perf.Time("end:sites")) { ProjectSystem.Restart(World); }   // a stalled site whose house now has the money starts again (docs/MONEY.md) — RNG-free
         using (Perf.Time("end:lapse")) { EdictSystem.Lapse(World); }   // edicts whose years are run lapse before the court is paid: an edict is read on as many paydays as it has years (docs/EDICTS.md); RNG-free

@@ -1263,6 +1263,7 @@ public sealed partial class FleetSystem
         if (war == null) return;
         // blockades still standing end with the war, and what they cost is billed with the rest
         foreach (var s in w.Sieges.Values.Where(s => war.Involves(s.BesiegerId) && war.Involves(w.Holding(s.HoldingId)?.OwnerId ?? "")).OrderBy(s => s.HoldingId, StringComparer.Ordinal).ToList()) VentureSystem.SiegeLifted(w, s);
+        foreach (var l in w.Landings.Where(l => war.Involves(l.BesiegerId) && war.Involves(l.HolderId)).ToList()) StandDown(w, l, "the peace was made first");
         w.Joined.RemoveAll(j => j.Involves(war.HouseA) && j.Involves(war.HouseB));   // a battle joined between them is not fought: the fleets stand down
         war.TruceUntil = w.Turn + TruceYears;   // the peace binds both to a truce (round 1, D-23)
         w.Wars.Remove(war); WarLedger.Archive(w, war);   // kept, with its account by year (docs/MILITARY.md, "Commanding a navy")
@@ -1961,14 +1962,19 @@ public sealed partial class FleetSystem
         siege.Turns += 1;
         if (siege.Turns < siege.Required && (sack || !SiegeYear(w, h, siege, player))) return;   // storm, starve or bribe (FleetSystem.Siege.cs)
 
-        w.Sieges.Remove(h.Id); w.WorldCounters.Remove(BrokenKey(h.Id));
+        Falls(w, h, siege, player, siege.Turns >= siege.Required ? "starved out" : _fellBy, sack);
+    }
+
+    /// <summary>The end of a siege: the world changes hands, or, where a written story is told in it, does not.</summary>
+    private void Falls(World w, Holding h, Siege siege, string? player, string way, bool sack = false)
+    {
+        string besieger = siege.BesiegerId; w.Sieges.Remove(h.Id); w.WorldCounters.Remove(BrokenKey(h.Id));
         if (!sack && CampaignSystem.Kept(w, h))   // the world a written story is told in is not lost out from under it (docs/CAMPAIGNS.md)
         {
             string by = w.House(besieger)?.Name ?? besieger; w.Log($"{h.Name} should have fallen to {by} that year, and did not. The guns stopped on the last night, and nobody inside could say why.");
             if (h.OwnerId == player) w.Tell("good", $"{h.Name} should have fallen to {by} this year, and did not. Its guns stopped on the last night, and nobody can say why. The siege begins again", "galaxy:" + h.SystemId, h.Id);
             return;
         }
-        string way = siege.Turns >= siege.Required ? "starved out" : _fellBy;
         if (sack) NationSystem.Sack(w, h, besieger); else Conquer(w, h, besieger, player, way);
     }
 

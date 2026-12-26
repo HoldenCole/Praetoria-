@@ -107,6 +107,8 @@ public static class Alerts
         // a battle joined this year waits on the head: the alert opens the battle window (docs/MILITARY.md, "A battle in three rounds")
         foreach (var jb in w.Joined.Where(b => b.HandOf == me.HouseId).OrderBy(b => b.Id, StringComparer.Ordinal))
             Add(War, Decision, $"Battle at {jb.Place}: your {(w.Fleets.Values.Count(f => f.OwnerId == me.HouseId && !f.Moving && f.SystemId == jb.SystemId) > 1 ? "fleets" : "fleet")} and {Counted.Mid(Counted.Whose(FleetSystem.NameOf(w, jb.Other(me.HouseId))))} are joined", "battle:" + jb.Id);
+        foreach (var l in w.Landings.Where(l => l.HandOf == me.HouseId).OrderBy(l => l.Id, StringComparer.Ordinal))   // a storm drawn up on the ground, to be led or left (docs/GROUND.md)
+            Add(War, l.Mine == 0 ? Decision : Danger, l.Mine == 0 ? $"Your companies are ashore on {l.Place}: lead them, or leave them to {LandingProse.LeaveTo(w, l)}" : $"{l.Place} is being stormed: hold it yourself, or leave it to {LandingProse.LeaveTo(w, l)}", "landing:" + l.Id);
         foreach (var ask in ServiceSystem.Standing(w).Take(2)) Add(Military, Decision, ServiceSystem.AskSays(w, ask).TrimEnd('.'), "military:service");   /* a command by service, asked of the head (docs/MILITARY.md) */
         // what a player should not have to find by looking (docs/PLAYTHROUGH.md, "New alerts where there are none")
         if (house.Treasury.Manpower <= 0 && m.Fleets.Count + m.Holdings.Count > 0) Add(Money, Danger, "Manpower is at nought: no new hull can be crewed and no levy raised until it recovers", "house:ledger");
@@ -288,8 +290,8 @@ public static class Alerts
         // and whatever else the game waits on: a slight, a pact, a scheme, a battle and the throne's advice had no alert of their own, so the only
         // sign of a deadline was a line in the list of reports (tools/browser/answers.js, 2026-12-23)
         foreach (var q in m.Briefing.Where(b => !b.Resolved).Select(b => b.Item.Question).OfType<Question>())
-            if (!list.Any(x => x.Go == Report + q.Key))
-                Add(q.Kind == Questions.Battle ? Military : q.Kind is Questions.Evening or Questions.Naming ? Family : q.Kind is Questions.Slight or Questions.Favour or Questions.Pact or Questions.Scheme ? Houses : Duty, Decision, $"{q.Title}: it waits on your answer", Report + q.Key);
+            if (!list.Any(x => x.Go == Report + q.Key || q.Go.Length > 0 && x.Go == q.Go))
+                Add(q.Kind is Questions.Battle or Questions.Landing ? Military : q.Kind is Questions.Evening or Questions.Naming ? Family : q.Kind is Questions.Slight or Questions.Favour or Questions.Pact or Questions.Scheme ? Houses : Duty, Decision, $"{q.Title}: it waits on your answer", Report + q.Key);
         // with the accounts kept for the player, the market's news and next year's fuel are the steward's to read (docs/HOUSEHOLD.md, "Kept by your
         // steward"): what still shows is what is lost, and what only the head can answer
         if (HouseholdSystem.KeptFor(w, house)) list.RemoveAll(a => (a.Kind == Exchange && a.Severity is Info or Good) || (a.Go == Fuel && !FleetSystem.DryTanks(w, house.Id)));

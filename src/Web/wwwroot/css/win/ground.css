@@ -39,3 +39,17 @@
 @media (max-width: 1300px), (max-height: 800px) { .gd-news { width: min(20rem, 32vw); top: 6.8rem; font-size: .9rem; gap: .2rem; } .gd-news p:not(.gd-voice):nth-last-of-type(n+5) { display: none; } .gd-news .gd-voice { font-size: .95rem; } .gd-brief { bottom: 8.6rem; font-size: .92rem; padding: .8rem 1rem; } }
 @media (max-width: 1300px) { .gd-list { padding: .6rem 1.5rem 2rem; } .gd-who { width: 17rem; } .gd-foot { gap: .6rem; padding: .5rem .6rem; } .gd-cardlet { padding: .3rem .4rem; } .gd-cn { font-size: .92rem; } .gd-now .gd-btn { padding: .4rem .55rem; font-size: .92rem; } .gd-cards { gap: .3rem; } .gd-end p { font-size: .95rem; } }
 @media (prefers-reduced-motion: reduce) { .gd-news p, .gd-last { animation: none; } }
+
+/* a landing in the war (LandingWindow): the ground it is fought on over the two who lead it, the companies, and who may be named */
+.land-box .box-body { display: flex; flex-direction: column; gap: .9rem; }
+.land-top { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; min-height: min(15rem, 27vh); padding: 1rem 1.1rem; background: center 38% / cover; box-shadow: inset 0 0 0 1px #000, inset 0 -7rem 5rem -1.5rem rgba(9,4,7,.94), inset 0 0 6rem rgba(9,4,7,.5); }
+.land-lead { display: flex; align-items: flex-end; gap: .8rem; max-width: 26rem; } .land-lead.theirs { flex-direction: row-reverse; text-align: right; }
+.land-lead > div { display: flex; flex-direction: column; padding-top: .3rem; border-top: 3px solid var(--c); text-shadow: 0 1px 2px #000, 0 0 8px #000; } .land-lead b { font: 600 1.35rem/1.15 var(--f-title, var(--f-prose)); } .land-lead small { opacity: .85; }
+.land-odds { align-self: center; display: flex; flex-direction: column; align-items: center; padding: .5rem 1.1rem .6rem; background: rgba(9,4,7,.78); } .land-odds b { font: 700 2.9rem/1 var(--f-ui); font-variant-numeric: tabular-nums; } .land-odds span { font-size: .87rem; }
+.land-odds .good { color: #b7d99a; } .land-odds .even { color: #ecd9a4; } .land-odds .bad { color: #f0a08a; }
+.land-sides { display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 1.2rem; align-items: start; } .land-sides h3 { font-size: 1.05rem; margin-bottom: .35rem; } .land-sides ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .28rem; }
+.land-faces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; } .land-face { display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: .35rem .15rem; background: rgba(0,0,0,.24); border: 1px solid transparent; color: inherit; cursor: pointer; font: 500 .9rem/1.2 var(--f-ui); }
+.land-face:hover, .land-face:focus-visible { border-color: rgba(235,220,190,.5); } .land-face.on { border-color: var(--brass, #d2a24c); background: rgba(210,162,76,.16); } .land-face small { opacity: .8; } .land-edge { margin-top: .5rem; font-size: .93rem; }
+.land-told { display: grid; gap: .5rem; font: 400 1.18rem/1.45 var(--f-prose); max-width: 72ch; } .land-told p { margin: 0; }
+.land-box .box-foot { display: flex; flex-wrap: wrap; gap: .6rem; } .land-box .box-foot > .btn.primary { margin-left: auto; }
+@media (max-width: 900px) { .land-sides { grid-template-columns: 1fr; } }

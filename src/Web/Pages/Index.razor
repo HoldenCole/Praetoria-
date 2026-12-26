@@ -89,7 +89,7 @@ else
     // the year's duties still waiting (the seat in the Senate, the desk, the office's charge), said under End Year as a reminder and never
     // asked about (round 4, veteran C6: "nothing warned that the Senate duty was unspent; the brief said Absent afterwards")
     var dutiesLeft = alerts.Where(a => a.Kind == Alerts.Duty).Select(a => a.Text).Distinct().ToList();
-    bool front = _openReport != null || _battle != null || _succession != null || _primer || _saves || _settings || _yard != null || _box != null || (_brief && G.World is { InAcademy: false, IsDynastyDead: false }) || G.ProfileId != null || _passingOut;
+    bool front = _openReport != null || _battle != null || _landing != null || _succession != null || _primer || _saves || _settings || _yard != null || _box != null || (_brief && G.World is { InAcademy: false, IsDynastyDead: false }) || G.ProfileId != null || _passingOut;
     front |= _cards.Count > 0 || _stops.Count > 0;   // the year's moments stand in front too, and the alerts set to stop: the toasts' clock waits for them
     @* The game shell (docs/VISUAL_SYSTEM.md 3): the map is the screen. Everything else sits at its edges: the top bar, the rail of
        sockets down the left with the house's standard at its foot, one window docked beside it, the alerts row and the toasts over
@@ -295,6 +295,7 @@ else
             <SettingsBox OnClose="() => _settings = false" OnChanged="ReadSettings" />
         }
         @if (_battle != null && G.World != null) { <BattleWindow BattleId="@_battle" Left="@(_left?.Id == _battle ? _left : null)" OnClose="() => _battle = null" /> }
+        @if (_landing != null && G.World != null) { <LandingWindow @ref="_landWin" @key="_landing" LandingId="@_landing" Left="@(_ashore?.Id == _landing ? _ashore : null)" OnClose="() => { _landing = null; _ashore = null; }" /> }
         @if (_yard != null) { <ShipyardBox SystemId="@_yard" OnClose="() => _yard = null" OnGo="to => { _yard = null; Go(to); }" /> }
         @if (_box == "fill") { <FillPostsBox OnClose="() => _box = null" /> } else if (_box == "finder") { <FinderBox OnClose="() => _box = null" OnGo="to => { _box = null; Go(to); }" /> }
         <ProfileCard OnGo="Go" />
@@ -365,6 +366,8 @@ else
     private BriefingCard? _openReport;
     /// <summary>The battle whose window is open ("battle:&lt;turn&gt;:&lt;system&gt;"), or null.</summary>
     private string? _battle;
+    /// <summary>The landing whose window is open, and one just left to those who lead it, whose end is shown (docs/GROUND.md, "A landing in the war").</summary>
+    private string? _landing; private Landing? _ashore; private LandingWindow? _landWin;
     /// <summary>A battle just left to the admiral: the window shows its result, though it is no longer joined.</summary>
     private JoinedBattle? _left;
     /// <summary>The event window in front, so a digit on a locked answer can flash what it needs.</summary>
@@ -437,7 +440,7 @@ else
         _prologue = due; StateHasChanged();
     }
     private async Task PrologueDone() { _prologue = null; await CheckPrimer(); StateHasChanged(); }
-    private bool InFront() => G.World == null ? false : _prologue != null || _openReport != null || _battle != null || _succession != null || _primer || _saves || _settings || _yard != null || _box != null || _stops.Count > 0 || _menu || _brief || G.ProfileId != null || _passingOut || _cards.Count > 0 || G.Asking != null || G.Told != null;
+    private bool InFront() => G.World == null ? false : _prologue != null || _openReport != null || _battle != null || _landing != null || _succession != null || _primer || _saves || _settings || _yard != null || _box != null || _stops.Count > 0 || _menu || _brief || G.ProfileId != null || _passingOut || _cards.Count > 0 || G.Asking != null || G.Told != null;
     private void NoteFront() { bool f = InFront(); if (_frontWas && !f) _frontShut = Environment.TickCount64; _frontWas = f; }
     /* The sound of what comes to the front and what goes (docs/WEB_CLIENT.md, "Sound and music"): read after each render from what stands,
        so that every way a window, a box or a report opens is heard alike, and one cue a render, the gravest of what changed. A press on a
@@ -542,6 +545,7 @@ else
         if (_replay != null && _brief) { if (G.ProfileId != null) { if (key == "Escape") G.CloseProfile(); } else if (key is "Enter" or "Escape") _replay = null; StateHasChanged(); return; }
         if (_succession != null && G.ProfileId == null && key == "Enter") { CloseSuccession(); StateHasChanged(); return; }
         if (_battle != null && G.ProfileId == null) { if (key == "Escape") { _battle = null; StateHasChanged(); } return; }   // the battle window is in front: it takes Escape, and no key reaches the desk behind it
+        if (_landing != null && G.ProfileId == null) { if (key == "Escape" && _landWin?.Fighting != true) { _landing = null; _ashore = null; StateHasChanged(); } return; }
         // the alerts set to stop (AlertStopBox) stand next, and take Enter or Escape to close
         if (_stops.Count > 0 && _succession == null) { if (key is "Enter" or "Escape") _stops = new(); StateHasChanged(); return; }
         if (_settings) { if (key == "Escape") _settings = false; else return; }   // the settings are in front
@@ -644,6 +648,7 @@ else
         int i = id.IndexOf(':'); string screen = i < 0 ? id : id[..i], tab = i < 0 ? "" : id[(i + 1)..];
         // a battle joined this year opens its window over whatever is on the screen (docs/MILITARY.md, "A battle in three rounds")
         if (screen == "battle") { if (tab.Length > 0) _battle = tab; return; }
+        if (screen == "landing") { if (tab.Length > 0) { _openReport = null; _landing = tab; } return; }
         if (screen == "you") screen = "character"; if (screen == "worlds") screen = "planets";
         // an alert about one person opens that person's card, where what may be done for them is (docs/PERSONA_PLAYTEST.md, D9)
         if (screen == "person") { if (tab.Length > 0) G.ShowProfile(tab); return; }
@@ -689,9 +694,11 @@ else
     {
         // a battle left to the admiral shows how it went, in the battle's own window (the price trend, 2026-12-23: "no result shown at all")
         var fought = pick.card.Item.Question is { Kind: Questions.Battle } q && G.World is { } w ? FleetSystem.Joined(w, q.Key[(Questions.Battle.Length + 1)..]) : null;
+        var ashore = pick.card.Item.Question is { Kind: Questions.Landing } lq && pick.choiceId == "leave" && G.World is { } lw ? FleetSystem.LandingOf(lw, lq.Key[(Questions.Landing.Length + 1)..]) : null;
         if (G.Resolve(pick.card.Item, pick.choiceId, pick.card.Title, pick.card.Choices.FirstOrDefault(c => c.Id == pick.choiceId)?.Label ?? (pick.choiceId.StartsWith(Questions.OwnName, StringComparison.Ordinal) ? "“" + pick.choiceId[Questions.OwnName.Length..] + ".” Write it on the line." : "")))
         {
             Sfx.Play(Soundscape.Answer);
+            if (ashore is { Fought: true }) { _openReport = null; _ashore = ashore; _landing = ashore.Id; }
             if (fought != null && FleetSystem.Joined(G.World!, fought.Id) == null) { _openReport = null; _left = fought; _battle = fought.Id; }
         }
     }
@@ -816,7 +823,7 @@ else
     {
         if (G.ProfileId != null) G.CloseProfile();
         if (G.Told != null) G.Dismiss();
-        _primer = false; _menu = false; _saves = false; _settings = false; _box = null; _yard = null; _battle = null;
+        _primer = false; _menu = false; _saves = false; _settings = false; _box = null; _yard = null; _battle = null; _landing = null;
         if (_brief) { _briefAfter = true; _brief = false; }
         if (_openReport != null) { _visitorAfter ??= _openReport; _openReport = null; }
         StateHasChanged();

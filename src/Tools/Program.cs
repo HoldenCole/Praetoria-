@@ -77,6 +77,7 @@ try
         "rise"     => RiseProbe.Run(opts),
         "fuel"     => FuelProbe.Run(opts),
         "battles"  => BattlesProbe.Run(opts),
+        "warsave"  => WarSave.Run(opts),
         "maps"     => MapSketch.Run(Praetoria.Core.Data.ContentLocator.FindContentDir(), opts.Scenario, opts.Shape, opts.Seeds, opts.Size, opts.Save),
         "purses"   => PursesProbe.Run(opts),
         _ => Unknown(command)

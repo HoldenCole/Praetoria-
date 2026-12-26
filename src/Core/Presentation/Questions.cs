@@ -52,12 +52,12 @@ public sealed record QuestionAnswer(string Id, string Label, ICommand? Command, 
 public static class Questions
 {
     public const string Seat = "seat", Suitor = "suitor", Leave = "leave", Suit = "suit", Charge = "charge", Door = "door", Request = "request", Triumph = "triumph", Peace = "peace", Venture = "venture",
-        Bench = "bench", Office = "office", Recall = "recall", Powerful = "powerful", CivilWar = "civil_war", PeaceSay = "peace_say", Battle = "battle",
+        Bench = "bench", Office = "office", Recall = "recall", Powerful = "powerful", CivilWar = "civil_war", PeaceSay = "peace_say", Battle = "battle", Landing = "landing",
         Pact = "pact", Scheme = "scheme", Slight = "slight", Advice = "throne_advice", Evening = "evening", Favour = "favour", Naming = "naming";
     /// <summary>What an answer's id begins with when it is a child's name the player wrote.</summary>
     public const string OwnName = "own:";
     /// <summary>The kinds, in the order the year's list shows them: what is war first.</summary>
-    public static readonly string[] Kinds = { Battle, CivilWar, Recall, Pact, Powerful, Seat, Suit, Charge, Scheme, Slight, Favour, Bench, Office, Naming, Suitor, Evening, Leave, Request, Door, Triumph, Advice, PeaceSay, Peace, Venture };
+    public static readonly string[] Kinds = { Battle, Landing, CivilWar, Recall, Pact, Powerful, Seat, Suit, Charge, Scheme, Slight, Favour, Bench, Office, Naming, Suitor, Evening, Leave, Request, Door, Triumph, Advice, PeaceSay, Peace, Venture };
     /// <summary>The answer that lets a thing lie with no command (an offer let pass).</summary>
     public const string LetItLie = "let_it_lie";
     private static readonly IRng NoRng = new SplitMix64Rng(0);
@@ -70,6 +70,7 @@ public static class Questions
         if (w.InAcademy || w.IsDynastyDead || w.Protagonist is not { Alive: true } me || w.House(me.HouseId) is not { } house) return list;
         var ctx = new CommandContext(w, NoRng);
         Battles(w, tc, ctx, me, house, list);
+        Landings(w, tc, ctx, me, house, list);   // a storm of a besieged world, by the house or against it (docs/GROUND.md)
         TakeASide(w, tc, ctx, me, house, list);
         Recalls(w, tc, ctx, me, house, list);
         PactCalls(w, ctx, me, house, list);   // the house in pact with yours attacked (round 2, E-11)
@@ -116,6 +117,23 @@ public static class Questions
                 {
                     new QuestionAnswer("leave", w.Char(mine.CommanderId) is { } ours && ours.Id != me.Id ? $"“Fight it as you see fit, {First(ours)}.” Leave it to the admiral." : $"“Fight it as you see fit.” Leave it to {who}.", leave, leave.Refusal(ctx), Array.Empty<StakeItem>(), Cap(who) + (led ? " fights" : " fight") + " the rounds that are left, at once."),
                 },
+            });
+        }
+    }
+
+    // ---------------- a landing drawn up: lead it, or leave it to whoever is named to (docs/GROUND.md, "A landing in the war") ----------------
+    private static void Landings(World w, TurnController tc, CommandContext ctx, Character me, House house, List<Question> list)
+    {
+        foreach (var l in w.Landings.Where(l => l.HandOf == house.Id).OrderBy(l => l.Id, StringComparer.Ordinal))
+        {
+            var leave = new LeaveLandingCommand(me.Id, l.Id, tc.Fleets); string who = LandingProse.LeaveTo(w, l); int chance = LandingProse.Mine(w, l), ours = l.Of(l.Mine).Count, theirs = l.Of(1 - l.Mine).Count; var lead = w.Char(l.Leads[l.Mine]); bool other = lead != null && lead.Id != me.Id;
+            var answers = new List<QuestionAnswer> { new("leave", other ? $"“You know the ground, {First(lead!)}. It is yours.” Leave it to them." : $"“Get on with it.” Leave it to {who}.", leave, leave.Refusal(ctx), Array.Empty<StakeItem>(), Cap(who) + " fights it out at once.") };
+            if (l.Mine == 0) { var off = new CallOffLandingCommand(me.Id, l.Id, tc.Fleets); answers.Add(new("off", "“Not today. Bring them back up.” Call the landing off.", off, off.Refusal(ctx), Array.Empty<StakeItem>(), $"The companies go back aboard, and the {l.Manpower} manpower with them. The siege goes on.")); }
+            list.Add(new Question
+            {
+                Key = Landing + ":" + l.Id, Kind = Landing, Title = "The landing at " + l.Place, Scene = "battle-2", Due = w.Turn, Body = LandingProse.Body(w, l),
+                Facts = $"Your {Counted.Word(ours)} companies against {Counted.Word(theirs)}. The staff gives you {chance} in 100.", Lapse = $"Left alone, {who} fights it as this year ends.",
+                Cast = Roles(("their_captain", l.Leads[1 - l.Mine].Length > 0 ? l.Leads[1 - l.Mine] : null), ("our_captain", other ? lead!.Id : null)), Go = "landing:" + l.Id, GoSays = "Go down to the landing", Answers = answers.ToArray(),
             });
         }
     }

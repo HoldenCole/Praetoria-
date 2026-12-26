@@ -87,13 +87,16 @@ public static class YearEndCheck
     public static (string Title, string Body)? Left(World w, string houseId, IReadOnlyList<(string Title, string Lapse)> due, int reports)
     {
         var battles = w.Joined.Where(b => b.HandOf == houseId && b.Involves(houseId) && !b.Over).OrderBy(b => b.Id, StringComparer.Ordinal).ToList();
-        if (battles.Count == 0 && due.Count == 0 && reports <= 0) return null;
+        var landings = w.Landings.Where(l => l.HandOf == houseId).OrderBy(l => l.Id, StringComparer.Ordinal).ToList();
+        due = due.Where(d => !landings.Any(l => d.Title == "The landing at " + l.Place)).ToList();
+        if (battles.Count == 0 && landings.Count == 0 && due.Count == 0 && reports <= 0) return null;
         var says = new List<string>();
         foreach (var b in battles)
             says.Add($"The battle at {b.Place} has not been fought. " + (b.Carried ? "It has waited a year already: end this one, and your admiral fights it without you." : "End the year, and it waits until the next one opens."));
+        foreach (var l in landings) says.Add($"The landing at {l.Place} has not been fought. End the year, and {LandingProse.LeaveTo(w, l)} fights it without you.");
         foreach (var d in due) says.Add($"{d.Title}: {d.Lapse}");
         if (reports > 0) says.Add($"{Cap(Counted.Reports(reports))} {(reports == 1 ? "is" : "are")} unanswered, and will be set aside.");
-        string title = battles.Count > 0 ? "A battle is waiting" : due.Count + reports == 1 ? "One matter is still waiting" : "Some matters are still waiting";
+        string title = battles.Count > 0 ? "A battle is waiting" : landings.Count > 0 ? "A landing is waiting" : due.Count + reports == 1 ? "One matter is still waiting" : "Some matters are still waiting";
         return (title, string.Join(" ", says));
     }
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];

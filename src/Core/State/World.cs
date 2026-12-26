@@ -197,6 +197,11 @@ public sealed class World
     /// <summary>The battles of the player's house joined as the year turned and not yet fought out (docs/MILITARY.md, "A battle in three
     /// rounds"): each waits for the head to play it round by round, or is fought by the admiral before the year's end.</summary>
     public List<JoinedBattle> Joined { get; set; } = new();
+    /// <summary>The storms of a besieged world that the player's house has made, or has had made against it, and that are not fought yet
+    /// (docs/GROUND.md, "A landing in the war"): each is fought by hand, or left to whoever leads it, before the year ends.</summary>
+    public List<Landing> Landings { get; set; } = new();
+    /// <summary>The companies the player's house lands with its fleets: they keep their names, and what they have done, from one landing to the next.</summary>
+    public List<WarCompany> LandCompanies { get; set; } = new();
     /// <summary>The names of every fleet's hulls, by fleet (round 2, G-05: a hull keeps its name for life, and no two afloat share one), and
     /// the names lost in battle (not given again for twenty years, and never by the house that lost them). Systems/HullBook keeps both.</summary>
     public Dictionary<string, HullRoll> HullRolls { get; set; } = new();

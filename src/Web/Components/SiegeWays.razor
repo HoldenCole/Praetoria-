@@ -26,7 +26,7 @@
                        OnClick="() => Order(way)" data-siege-way="@way" data-chance="@ch.Chance" data-shut="@(shut ? "1" : null)" aria-pressed="@(ch.Ordered ? "true" : "false")" />
             }
         </div>
-        @if (!Compact) { <p class="siege-ways-sum" data-siege-sum="@on.Way">@on.Sums <span class="siege-ways-cost">Cost: @on.Cost</span></p> }
+        @if (!Compact) { <p class="siege-ways-sum" data-siege-sum="@on.Way">@on.Sums <span class="siege-ways-cost">Cost: @on.Cost</span>@(on.Way == FleetSystem.Storm && G.HandBattles && h!.IsPlanet ? " The landing waits for you when the year has turned: lead it yourself, or leave it to a captain." : "")</p> }
     </div>
 }
 @code {

@@ -68,7 +68,7 @@ public static class ConquestProse
     }
     /// <summary>What became of them afterwards, for those who have it written.</summary>
     public static string After(WarDef d, ConquestWar c, WarPerson p) => p.Fate == "killed" ? "" : p.Fate == "taken" ? c.Winner == p.Side ? "Came home when the prisoners were exchanged." : "Was sent home in the spring, on foot from the port." : d.Person(p.Id) is { } w ? c.Winner == p.Side ? w.Won : w.Lost : "";
-    public static string Grade(WarCompany k) => k.Grade == 0 ? "untried" : k.Grade == 1 ? "seasoned" : "old soldiers";
+    public static string Grade(WarCompany k) => k.Grade == 0 ? k.Fights > 0 ? "blooded" : "untried" : k.Grade == 1 ? "seasoned" : "old soldiers";
     public static string Kind(string k) => k switch { "assault" => "Storm troops", "guns" => "Guns", _ => "Line" };
     /// <summary>A company's story, for its hover.</summary>
     public static string Life(WarCompany k) => $"{k.Name}, {Kind(k.Kind).ToLowerInvariant()}, {k.Men} men, {Grade(k)}.{(k.Honour.Length > 0 ? $" {k.Honour} is on its flag." : "")}{(k.Deeds.Count > 0 ? "\n" + string.Join("\n", k.Deeds) : "\nIt has not fought yet.")}";

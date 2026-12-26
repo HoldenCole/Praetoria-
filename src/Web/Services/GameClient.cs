@@ -392,7 +392,7 @@ public sealed class GameClient
         if (ok)
         {
             LastNotice = null;
-            if (item.Question?.Kind == Questions.Battle) Final();   // a battle left to the admiral is fought: it is final, as a round is
+            if (item.Question?.Kind == Questions.Battle || item.Question?.Kind == Questions.Landing && choiceId == "leave") Final();   // a battle left to the admiral is fought: it is final, as a round is
             else if (key.Length > 0) _done.Add(("your answer to " + Quoted(title), () => Turn != null && Turn.QuestionOf(key) is { } again && AnswerNow(again, choiceId, title, chose)));
             else if (at >= 0) _done.Add(("your answer to " + Quoted(title), () => Turn != null && at < Turn.Briefing.Count && AnswerNow(Turn.Briefing[at], choiceId, title, chose)));
             else { _base = null; _done.Clear(); }
@@ -484,6 +484,15 @@ public sealed class GameClient
         if (ok) { ActedThisYear = true; Final(); }
         Settled(); Notify();
         return ok;
+    }
+    /// <summary>An order that is final, as a round is: a landing fought out, by hand or by whoever leads it.</summary>
+    public bool Settle(ICommand cmd)
+    {
+        if (Turn == null || World == null) return false;
+        Changing(); string said = cmd.Said(World);
+        bool ok = Turn.Executor.TryExecute(cmd, new CommandContext(World, WorldBuilder.RngFor(World))); Turn.SyncRng();
+        LastNotice = ok ? null : $"Could not: {said}."; if (ok) { ActedThisYear = true; Final(); }
+        Settled(); Notify(); return ok;
     }
     /// <summary>What Undo goes back to is the year as it stands now: nothing done before this can be taken back.</summary>
     private void Final() { if (Turn == null) return; _base = Turn.SaveMidYear(); _done.Clear(); }

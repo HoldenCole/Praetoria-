@@ -16,7 +16,7 @@ public sealed class ConquestSystem
     /// <summary>Men who come back to a company for each supply spent on it.</summary>
     /// <summary>Men each company loses in a season with an enemy fleet over its world.</summary>
     public const int Hunger = 15;
-    private const double HeartOf = 1.0;
+    internal const double HeartOf = 1.0;
     public const int MenForOne = 25;
 
     private readonly ContentDatabase _content;
@@ -83,7 +83,7 @@ public sealed class ConquestSystem
     public static readonly Dictionary<string, double> GroundEven = new() { ["forge"] = .9, ["farm"] = 1.5, ["ice"] = 1.15, ["city"] = 1.08 }; public const double GroundSteep = 6.0, GroundTactics = .09, GroundStrike = .35;
     /// <summary>What walls are worth to those behind them, on the same scale.</summary>
     public static readonly Dictionary<string, double> Walls = new() { [Open] = 0, [Fort] = .52, [Seat] = .95 };
-    private static readonly Dictionary<string, double> Steady = new() { [Open] = 1, [Fort] = .74, [Seat] = .46 };
+    internal static readonly Dictionary<string, double> Steady = new() { [Open] = 1, [Fort] = .74, [Seat] = .46 };
     public int GroundChance(ConquestWar c, WarFleet f, string world)
     {
         var w = c.World(world); return w.Garrison.Count == 0 ? 100 : GroundChance(Strength(f.Companies), Strength(w.Garrison), Tactics(c, Leader(c, f.Side, world, f)), Tactics(c, Leader(c, 1 - f.Side, world, null)), Def.World(world).Ground, Def.World(world).Kind, c.Sides[f.Side].Edges.Contains("strike"));

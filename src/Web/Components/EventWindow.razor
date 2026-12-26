@@ -28,7 +28,7 @@
     string scene = others.Any(o => o.role == "superior") ? "bridge" : SceneArt.For(b.Item.Fired.Def, b.Title);
     var paras = (b.Body ?? "").Replace("\r", "").Split("\n", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
     bool dropCap = (b.Body ?? "").Length > 200;
-    bool fight = !b.Resolved && b.Go.Length > 0 && b.Item.Question?.Kind == Questions.Battle;
+    bool fight = !b.Resolved && b.Go.Length > 0 && b.Item.Question?.Kind is Questions.Battle or Questions.Landing;
     string tier = b.Resolved ? "Answered" : b.Waiting ? "Waiting on your answer" : b.Setpiece ? "A turning point" : b.Tier == "AMBIENT" ? "In passing" : "A situation";
     var told = b.Resolved ? G.AnsweredOf(b.Item) : null; bool outcome = told != null && !_reread;
     var chapter = G.Content!.Campaigns.ChapterOf(b.Item.Fired.Def.Id);   // a written story's own report says which chapter it is (docs/CAMPAIGNS.md)
@@ -133,7 +133,7 @@
                     {
                         @* a battle is yours to fight: that is the first plate, and handing it to another the second (the price trend, 2026-12-23: "Fight it yourself is a small link, the big button gives it away") *@
                         <button class="choice ev-ch ev-fight" data-question-go="@b.Go" @onclick="() => OnGo.InvokeAsync(b.Go)">
-                            <span class="n"><Icon Name="crossed-sabres" Tone="brass" Size="16" /></span><span class="ev-ch-t"><span class="label">Fight it yourself, round by round.</span></span>
+                            <span class="n"><Icon Name="crossed-sabres" Tone="brass" Size="16" /></span><span class="ev-ch-t"><span class="label">@(b.Item.Question!.Kind == Questions.Landing ? "Go down and lead it yourself." : "Fight it yourself, round by round.")</span></span>
                         </button>
                     }
                     @if (b.Item.Question?.Kind == Questions.Naming)

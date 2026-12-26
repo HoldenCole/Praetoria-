@@ -190,7 +190,7 @@ public sealed partial class FleetSystem
         if (!SiegeWays.Contains(way)) return "no such way";
         if (!w.Sieges.TryGetValue(h.Id, out var s) || s.BesiegerId != houseId) return $"your house is not besieging {h.Name}";
         if (NationSystem.Sacks(w, h, houseId)) return "a sack is a season's work: the fleet takes what it can carry and goes home";
-        if (w.Joined.FirstOrDefault(b => b.SystemId == h.SystemId) is { } joined) return $"a battle is joined at {joined.Place}: fight it first";   // no siege moves where a battle waits (docs/MILITARY.md, "A battle in three rounds")
+        if (w.Joined.FirstOrDefault(b => b.SystemId == h.SystemId) is { } joined) return $"a battle is joined at {joined.Place}: fight it first"; if (LandingAt(w, h.Id) != null) return $"the landing at {h.Name} is waiting to be fought";   // no siege moves where a battle waits (docs/MILITARY.md, "A battle in three rounds")
         var choice = SiegeChoices(w, h, houseId).FirstOrDefault(c => c.Way == way);
         if (choice == null) return "no such way";
         if ((s.Way.Length == 0 ? Starve : s.Way) == way) return way == Starve ? "the blockade is already the order" : "that is already the order for the turn of the year";
@@ -216,7 +216,7 @@ public sealed partial class FleetSystem
         bool mine = s.BesiegerId == player, theirs = h.OwnerId == player;
         // what the order came to, told once with what the blockade did after it (round 1, D-26: "I ordered Storm it; the world yielded to
         // your blockade, at 30 in 100")
-        string? told = null; string toldTone = "warn";
+        string? told = null;
         if (way == Storm && besieger != null)
         {
             var (hulls, _, _, _, now) = StormOdds(w, h, s.BesiegerId, walls); int men = StormManpower(walls);
@@ -233,23 +233,9 @@ public sealed partial class FleetSystem
             else
             {
                 besieger.Treasury.Manpower -= men;
-                int roll = SiegeRoll(w, h, s, Storm); bool carried = roll < chance;
-                int loss = StormLoss(walls, carried, hulls); var names = LoseHulls(w, s.BesiegerId, h.SystemId, loss);
-                WarLedger.Storm(w, h, s.BesiegerId, carried, chance, names, loss, men);   // the war's page and its losses count the hulls lost under the walls (round 2, H-02)
-                foreach (var f in Stormers(w, h, s.BesiegerId)) { int was = f.Readiness; f.Readiness = Math.Max(0, f.Readiness - StormReadiness); ReadinessBook.Note(w, f, ReadinessBook.StormOf(h.Name), was); }
-                w.WorldCounters[carried ? StormsCarriedCounter : StormsFailedCounter] = w.Counter(carried ? StormsCarriedCounter : StormsFailedCounter) + 1;
-                if (carried)
-                {
-                    w.Log($"{bn} stormed {h.Name} and carried it, for {men} manpower and {Counted.HullsLost(loss)}.");
-                    if (mine) w.Tell("good", $"{h.Name} is stormed and carried, at {chance} in 100{changed}: it cost {men} manpower and {Counted.HullsLost(loss)}.", "galaxy:" + h.SystemId, h.Id);
-                    else if (theirs) w.Tell("warn", $"{bn} has stormed {h.Name} and carried it.", "galaxy:" + h.SystemId, h.Id);
-                    _fellBy = "stormed"; return true;
-                }
-                s.StormsFailed += 1;
-                s.LastStormTurn = w.Turn; s.LastStormChance = chance; s.LastStormHulls = hulls; s.LastStormLost = loss;   // what the sums say after it (D-25)
-                w.Log($"{bn} stormed {h.Name} and was thrown back from its walls, with {Counted.Hulls(loss)} lost. The blockade went on.");
-                if (mine) told = $"The storm of {h.Name} is thrown back, at {chance} in 100{changed}: it cost {men} manpower and {Counted.Hulls(loss)}, and the rest are {StormReadiness} the less ready.";
-                else if (theirs) w.Tell("good", $"{bn} stormed {h.Name}, and was thrown back from its walls with {Counted.Hulls(loss)} lost. The siege goes on.", "galaxy:" + h.SystemId, h.Id);
+                if (LandingWaits(w, h, s, player)) { DrawLanding(w, h, s, walls, chance, hulls, men, changed, player!); return false; }   // fought by hand this year, or left to whoever leads it (FleetSystem.Landing.cs)
+                bool carried = SiegeRoll(w, h, s, Storm) < chance; told = StormEnds(w, h, s, player, carried, chance, walls, hulls, men, changed);
+                if (carried) { _fellBy = "stormed"; return true; }
             }
         }
         else if (way == Bribe && besieger != null)
@@ -282,8 +268,38 @@ public sealed partial class FleetSystem
                 else if (theirs) w.Tell("good", $"{bn} offered {whom} a purse to open {h.Name}, and was refused. The siege goes on.", "galaxy:" + h.SystemId, h.Id);
             }
         }
+        return Yields(w, h, s, player, told);
+    }
+
+    /// <summary>What a storm leaves, whoever fought it: the hulls lost under the walls, the readiness it took, its line in the war's account and its news. What the besieger is told of one
+    /// thrown back is given back, to be told with what the blockade did after it.</summary>
+    private string? StormEnds(World w, Holding h, Siege s, string? player, bool carried, int chance, int walls, int hulls, int men, string changed)
+    {
+        string bn = w.House(s.BesiegerId)?.Name ?? s.BesiegerId; bool mine = s.BesiegerId == player, theirs = h.OwnerId == player;
+        int loss = StormLoss(walls, carried, hulls); var names = LoseHulls(w, s.BesiegerId, h.SystemId, loss);
+        WarLedger.Storm(w, h, s.BesiegerId, carried, chance, names, loss, men);   // the war's page and its losses count the hulls lost under the walls (round 2, H-02)
+        foreach (var f in Stormers(w, h, s.BesiegerId)) { int was = f.Readiness; f.Readiness = Math.Max(0, f.Readiness - StormReadiness); ReadinessBook.Note(w, f, ReadinessBook.StormOf(h.Name), was); }
+        w.WorldCounters[carried ? StormsCarriedCounter : StormsFailedCounter] = w.Counter(carried ? StormsCarriedCounter : StormsFailedCounter) + 1;
+        if (carried)
+        {
+            w.Log($"{bn} stormed {h.Name} and carried it, for {men} manpower and {Counted.HullsLost(loss)}.");
+            if (mine) w.Tell("good", $"{h.Name} is stormed and carried, at {chance} in 100{changed}: it cost {men} manpower and {Counted.HullsLost(loss)}.", "galaxy:" + h.SystemId, h.Id);
+            else if (theirs) w.Tell("warn", $"{bn} has stormed {h.Name} and carried it.", "galaxy:" + h.SystemId, h.Id);
+            return null;
+        }
+        s.StormsFailed += 1;
+        s.LastStormTurn = w.Turn; s.LastStormChance = chance; s.LastStormHulls = hulls; s.LastStormLost = loss;   // what the sums say after it (D-25)
+        w.Log($"{bn} stormed {h.Name} and was thrown back from its walls, with {Counted.Hulls(loss)} lost. The blockade went on.");
+        if (theirs) w.Tell("good", $"{bn} stormed {h.Name}, and was thrown back from its walls with {Counted.Hulls(loss)} lost. The siege goes on.", "galaxy:" + h.SystemId, h.Id);
+        return mine ? $"The storm of {h.Name} is thrown back, at {chance} in 100{changed}: it cost {men} manpower and {Counted.Hulls(loss)}, and the rest are {StormReadiness} the less ready." : null;
+    }
+
+    /// <summary>What the blockade does by itself at the year's turn: the world may yield before the clock runs out. True if it does; else the besieger is told what the order came to.</summary>
+    private bool Yields(World w, Holding h, Siege s, string? player, string? told)
+    {
+        string bn = w.House(s.BesiegerId)?.Name ?? s.BesiegerId, toldTone = "warn"; bool mine = s.BesiegerId == player; int walls = Math.Max(0, s.Required - s.Turns);
         // the blockade: it may yield before the clock runs out
-        int starve = StarveChance(s, stood);
+        int starve = StarveChance(s, s.Turns);
         if (starve > 0 && SiegeRoll(w, h, s, Starve) < starve)
         {
             w.WorldCounters[StarvedOutCounter] = w.Counter(StarvedOutCounter) + 1;
