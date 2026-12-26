@@ -68,6 +68,7 @@ public static class FigureWords
             case "regard": case "regard_of": return "regard";
             case "nation":   // "+12 with the Veyran Regency": whose regard it is, as an estate's chip says it
             { int at = it.Words.IndexOf(" thinks ", StringComparison.Ordinal); string who = at > 0 ? it.Words[..at] : "them"; return "with " + (who.StartsWith("The ", StringComparison.Ordinal) ? "the " + who[4..] : who); }
+            case "up_muster": return Of("fleet", it.Figure);   // the Seventh Fleet (the great turns)
             case "warmth": return "warmth";
             case "venture": return "a year";
             case "front": return tail == "power" ? "power in battle" : tail == "risk" ? "risk of dying in battle" : "";

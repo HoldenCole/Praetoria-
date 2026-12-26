@@ -27,7 +27,7 @@ public class UpheavalTests
                 var i = queue.Dequeue(); if (!done.Add(i.Fired.Def.Id)) continue;
                 if (truth != null && i.Fired.Def.Id == Upheaval.All.First(x => x.Id == only).First) { w.WorldFlags.ExceptWith(Upheaval.All.First(x => x.Id == only).Truths); w.WorldFlags.Add(truth); }
                 var open = t.Offer(i).Where(x => x.Available).ToList(); if (open.Count == 0) continue;
-                bool mine = Upheaval.NameOf(i.Fired.Def) != null; if (mine) { seen.Add((i.Fired.Def.Id, w.Turn)); string body = Words(w, i); Assert.DoesNotContain("{", body); Assert.DoesNotContain("  ", body); Told.Add(i.Fired.Def.Id + "\n" + body); }
+                bool mine = Upheaval.NameOf(i.Fired.Def) != null; if (mine) { seen.Add((i.Fired.Def.Id, w.Turn)); string body = Words(w, i); Assert.DoesNotContain("{", body); Assert.DoesNotContain("  ", body); var names = i.Fired.Binding.All.Select(b => b.Value).Distinct().Where(id => id.StartsWith("upheaval_", StringComparison.Ordinal) || w.Char(id)!.HouseId.Length > 0).Select(id => w.Char(id)!).ToList(); if (names.Any(c => c.Id.StartsWith("upheaval_", StringComparison.Ordinal)) && i.Fired.Def.Id == Upheaval.All.First(x => x.Name == Upheaval.NameOf(i.Fired.Def)).First) Assert.Equal(names.Count, names.Select(c => TextRenderer.First(c.Name)).Distinct().Count()); Told.Add(i.Fired.Def.Id + "\n" + body); }
                 t.Resolve(i, open[mine ? Math.Min(pick, open.Count - 1) : 0].Choice.Id);
                 foreach (var more in t.Briefing.Where(b => !done.Contains(b.Fired.Def.Id) && !queue.Contains(b))) queue.Enqueue(more);
             }
@@ -108,6 +108,18 @@ public class UpheavalTests
         Upheaval.Act(w, Content.Fleets, "exodus", 100, null, null, ""); Assert.Equal(had + 8, home.Population);
         int fleets = w.Fleets.Count; Upheaval.Act(w, Content.Fleets, "muster", 5, null, null, ""); Assert.Equal(fleets + 1, w.Fleets.Count); Assert.Equal(5, w.Fleets["seventh_fleet"].Strength); Assert.Equal(me.HouseId, w.Fleets["seventh_fleet"].OwnerId);
         Upheaval.Act(w, Content.Fleets, "muster", 5, null, null, ""); Assert.Equal(fleets + 1, w.Fleets.Count);
+    }
+
+    [Fact]
+    public void Every_chip_of_a_great_turn_says_something()
+    {
+        var w = Begin("the_old_lion"); var heads = w.Houses.Values.Where(h => h.Id != w.Protagonist!.HouseId).Select(h => Economy.HeadOf(w, h)).OfType<Character>().Take(2).Select(c => c.Id).ToList(); w.WorldCounters["sun_moved"] = 8;
+        var ctx = new EvalContext(w, new Binding(w.ProtagonistId).With("a", heads[0]).With("b", heads[1]), WorldBuilder.RngFor(w), Content);
+        foreach (var act in Upheaval.Acts.Where(a => a is not ("end" or "then" or "restore" or "mend")))
+        {
+            var items = ChoiceStakes.Items(new Choice { Id = "x", Effects = new IEffect[] { new UpheavalEffect(act, 5, "a", "b", "") } }, ctx, w.Protagonist!); var it = Assert.Single(items);
+            Assert.False(string.IsNullOrEmpty(it.Figure), act); if (int.TryParse(it.Figure.TrimStart('+'), out _)) Assert.False(string.IsNullOrEmpty(FigureWords.Of(it)), act);
+        }
     }
 
     [Fact]

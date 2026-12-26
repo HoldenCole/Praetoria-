@@ -111,7 +111,7 @@ public static class Upheaval
     {
         uint h = Hash(salt + id); string sex = h % 2 == 0 ? "female" : "male"; string culture = w.House(house)?.Culture ?? "reach";
         // no first name that a head of a house, or one of the player's own, goes by: the scenes call people by it
-        var heard = w.LivingCharacters().Where(x => x.HouseId == w.Protagonist?.HouseId || w.Houses.Values.Any(y => y.HeadId == x.Id)).Select(x => TextRenderer.First(x.Name)).ToHashSet(StringComparer.Ordinal);
+        var heard = w.LivingCharacters().Where(x => x.HouseId == w.Protagonist?.HouseId).Concat(w.Houses.Values.Select(y => Economy.HeadOf(w, y)).OfType<Character>()).Select(x => TextRenderer.First(x.Name)).ToHashSet(StringComparer.Ordinal);
         var dice = new Rng.SplitMix64Rng(h); string given = "Ansa";
         if (!content.Names.IsEmpty) { int tries = 0; do given = content.Names.PickFree(culture, sex, dice, w); while (heard.Contains(given) && ++tries < 40); }
         var c = new Character { Id = CastPrefix + id, Name = $"{given} {surname}", HouseId = house, Age = age + (int)(h / 7 % 7), Sex = sex, CareerTrack = track, CareerRank = 3, Skills = skills };
@@ -283,6 +283,7 @@ public static class Upheaval
     public static Holding? HomeFor(World w, string house) => w.HoldingsOf(house).Where(h => h.IsPlanet && h.SystemId.Length > 0).OrderByDescending(h => h.Population).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
 
     /// <summary>What an act will do, for the choice's chips: "" for one the player is not told of.</summary>
+    public static string ChipWord(string act) => act switch { "exodus" => "settlers", "feud" => "war", "mend" => "peace", "seat" => "a new head", "shame" => "disgrace", _ => "" };
     public static (string Icon, int Delta, string Words, bool Good)? Says(World w, string act, int n, Character? who, Character? with)
     {
         string S(int v) => (v > 0 ? "+" : "−") + Math.Abs(v); string mine = w.Protagonist?.HouseId ?? "";
