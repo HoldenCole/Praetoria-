@@ -24,7 +24,7 @@ public sealed record ClientSettings(string Text, bool EnterEnds, bool NumberKeys
     public HashSet<string> StoppingAlerts => StopAlerts.Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
     /// <summary>A kind's level: Stop, Alert or Quiet (Core's AlertLevels).</summary>
     public string AlertLevel(string kind) => Praetoria.Core.Presentation.AlertLevels.Of(kind, StoppingAlerts, HiddenAlerts);
-    public static ClientSettings Default { get; } = new("normal", true, true, true);
+    public static ClientSettings Default { get; } = new("normal", false, true, true);
     /// <summary>Read what the page's store holds; anything missing or unreadable is the default.</summary>
     public static ClientSettings Parse(string? json)
     {
@@ -39,7 +39,7 @@ public sealed record ClientSettings(string Text, bool EnterEnds, bool NumberKeys
             string? motion = r.TryGetProperty("motion", out var mo) && mo.ValueKind == JsonValueKind.String && mo.GetString() is "full" or "reduced" ? mo.GetString() : null;
             string Kinds(string name) => r.TryGetProperty(name, out var ha) && ha.ValueKind == JsonValueKind.Array
                 ? string.Join(",", ha.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()!).Where(k => k.Length > 0 && !k.Contains(',')).Distinct().OrderBy(k => k, StringComparer.Ordinal)) : "";
-            return new ClientSettings(text, B("enterEnds"), B("numberKeys"), chosen ?? true, chosen, B("guided"), motion, Kinds("hideAlerts"), Kinds("stopAlerts"), B("handBattles"), r.TryGetProperty("stewardKeeps", out var sk) && sk.ValueKind == JsonValueKind.True, r.TryGetProperty("hideStakes", out var hs) && hs.ValueKind == JsonValueKind.True);
+            return new ClientSettings(text, r.TryGetProperty("enterEnds", out var en) && en.ValueKind == JsonValueKind.True, B("numberKeys"), chosen ?? true, chosen, B("guided"), motion, Kinds("hideAlerts"), Kinds("stopAlerts"), B("handBattles"), r.TryGetProperty("stewardKeeps", out var sk) && sk.ValueKind == JsonValueKind.True, r.TryGetProperty("hideStakes", out var hs) && hs.ValueKind == JsonValueKind.True);
         }
         catch { return Default; }
     }

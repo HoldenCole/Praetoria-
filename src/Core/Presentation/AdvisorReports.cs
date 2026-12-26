@@ -89,6 +89,8 @@ public static class AdvisorReports
             : pressure >= 3 ? "The other houses are drawing together against us. We have risen faster than they like."
             : w.Crises.Count > 0 ? $"The Reach is in crisis: {string.Join(", ", w.Crises.Keys.Select(k => content.Crises.FirstOrDefault(d => d.Id == k)?.Name ?? k))}. There may be something we can do to damp it."
             : p.Flags.Contains(DynastySystem.ParvenuFlag) ? "The old families look down on us still. Coin will not change that; standing will."
+            : house.Legitimacy < 20 ? $"We have hardly any standing to speak of: legitimacy {house.Legitimacy}. Nobody is moving against us, which is all I can say for it."
+            : house.Legitimacy < 45 ? $"Our standing is thin, at legitimacy {house.Legitimacy}. It would not bear much weight."
             : $"Our standing is sound, at legitimacy {house.Legitimacy}.";   // no claim that the chamber is quiet: it may not be (round 3)
         if (w.Motions.Any(m => m.Open && m.ProposerHouseId == house.Id)) chanLine += " Our own motion is on the docket.";
         else if (w.Motions.Any(x => x.Open && x.ProposedTurn < w.Turn && !x.Votes.ContainsKey(house.Id))) chanLine += " A motion is voted this session, and we have not yet declared our vote.";

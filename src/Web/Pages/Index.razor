@@ -564,12 +564,11 @@ else
         else if (key == "Enter" && _openReport != null && G.ProfileId == null && OpenCard() is { Resolved: true }) GoOn();
         else if (key == "Enter" && _openReport == null && _succession == null)
         {
-            if (!_set.EnterEnds) return;
             if (ShellKeys.EnterHeld(Environment.TickCount64 - _frontShut)) return;   // a second press meant for the box that just closed
             // Enter goes on to what is waiting before it ends the year: each unanswered report that can be answered opens once, and with
             // none left the year ends (a click on End Year still sets them aside, and its count says how many)
             var next = G.Court().Briefing.FirstOrDefault(b => !b.Resolved && !_enterShown.Contains(b.Item) && b.Choices.Any(c => c.Available));
-            if (next != null) { _enterShown.Add(next.Item); _openReport = next; } else await EndTurn();
+            if (next != null) { _enterShown.Add(next.Item); _openReport = next; } else if (_set.EnterEnds) await EndTurn(); else return;
         }
         else if (key == "?") _primer = !_primer;
         // a report is open: the digits 1 to 9 pick its choices (docs/VISUAL_SYSTEM.md 6), and no digit reaches the rail behind it

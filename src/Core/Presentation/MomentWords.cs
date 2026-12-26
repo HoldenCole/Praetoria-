@@ -425,7 +425,7 @@ public static class MomentWords
         {
             "The guards are doubled, and everyone eats a little more slowly.",
             "In the Reach a knife is also a message.",
-            "Nobody saw anything. Everybody has a theory.",
+            "Nobody saw it done. Everybody says that they knew.",
             "The household locks doors it used to leave open.",
             "A taster is hired for the kitchens. Nobody mentions it at dinner.",
             "Somewhere a purse is paid out in a back room, in coin that cannot be traced.",
@@ -626,6 +626,17 @@ public static class MomentWords
         };
     }
 
+    /// <summary>How the seat was found when it fell: another line for each seat, so two wars do not end in the same kitchen.</summary>
+    private static string LeftBy(World w, Holding seat, Character? head)
+    {
+        int n = Math.Max(0, w.Counter("seizures")) % 4;
+        if (head == null) return n switch { 0 => "The lamps were still lit.", 1 => "Dinner was on the table, for forty.", 2 => "Every clock in it had been stopped.", _ => "Somebody had swept it first." };
+        return n switch
+        {
+            0 => $"{head.Name} left by the kitchens, and left the lamps lit.", 1 => $"{head.Name} took the portraits, and left the nails in the wall.",
+            2 => $"{head.Name} had the floors swept before the shuttle came, and nobody has said why.", _ => $"{head.Name} left the keys on the hall table, each with its label, in a very neat hand.",
+        };
+    }
     /// <summary>A world won, in written words: what it had been to the house where the house had lost it, whose it was, and how it fell.</summary>
     public static string WorldWonWhy(World w, Character head, House house, Holding world, WarChange c, House? foe, Character? foeHead)
     {
@@ -635,7 +646,7 @@ public static class MomentWords
             return "Anvil's Rest is ours again. The forge doors still open to the left, as they always did, and there is a mark on the wall at the height of a child, with your name against it in your father's writing. " +
                 (c.FromId == "harrow" ? "House Harrow had it painted over. The paint was cheap, and it has not lasted." : "Nobody had thought to paint it out.");
         string whose = world.FormerOwnerId.Length > 0 && WonBefore(w, house, world) ? $"{c.Name} was yours, and it was taken, and now it is yours again."
-            : c.Seat ? $"{c.Name} was the seat of {foeName}. {(foeHead != null ? $"{foeHead.Name} left by the kitchens, and left the lamps lit." : "The lamps were still lit.")}"
+            : c.Seat ? $"{c.Name} was the seat of {foeName}. {LeftBy(w, world, foeHead)}"
             : c.How == "ceded" ? $"It is done with a pen, in the end. {(foeHead != null ? foeHead.Name : foeName)} signs for {c.Name}, and blots it, and signs again."
             : $"{c.Name} has opened its gates.";
         string last = c.Last ? $" It was the last world {foeName} held." : "";

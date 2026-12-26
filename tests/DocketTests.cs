@@ -103,6 +103,8 @@ public class DocketTests
         w.Wars.Add(new War { HouseA = mine.Id, HouseB = them.Id, Since = w.Turn });
         Assert.DoesNotContain(LadderSystem.Grounds(w, mine, them), g => g.Matter is "salvage" or LadderSystem.Prize);
         w.Battles.Add(new BattleRecord { Place = "Tessaly", AttackerId = them.Id, DefenderId = mine.Id, Turn = w.Turn });
+        Assert.DoesNotContain(LadderSystem.Grounds(w, mine, them), g => g.Matter == "salvage");   // a battle that cost nobody a ship left no wreck
+        w.Battles[^1].DefenderLost = 1;
         Assert.Contains(LadderSystem.Grounds(w, mine, them), g => g.Matter == "salvage" && g.Record == $"the battle of Tessaly in year {Math.Max(1, w.Turn - 1)}");
         w.Wars.RemoveAll(x => x.Between(mine.Id, them.Id)); w.Battles.Clear();
         them.Debt = 12; them.LenderId = mine.Id; Assert.Contains(LadderSystem.Grounds(w, mine, them), g => g.Matter == "debt" && g.Record.Contains(them.Name + " owes")); them.Debt = 0; them.LenderId = "";

@@ -240,7 +240,7 @@ public sealed partial class FleetSystem
         if (wing >= 0 && best.OrderOf(!winA, wing) != Lanes.Gone) why.Add(mineWon ? $"their ships facing your {Lanes.Name(wing)}{(wing == Lanes.Centre ? "" : " wing")} were beaten" : $"your {Lanes.Name(wing)}{(wing == Lanes.Centre ? "" : " wing")} was beaten");
         if (winA ? best.AttackerSent : best.DefenderSent) why.Add($"{(mineWon ? "your" : "their")} reserve went in");
         if (winA ? best.DefenderFell : best.AttackerFell) why.Add($"{(mineWon ? "their" : "your")} commander fell");
-        string lead = $"The battle was {(mineWon ? "won" : "lost")} in round {best.N}";
+        string lead = $"The battle turned {(mineWon ? "your way" : "against you")} in round {best.N}";
         return why.Count == 0 ? lead + ", on the weight of fire alone." : lead + ", when " + SenateSystem.AndList(why) + ".";
     }
 }

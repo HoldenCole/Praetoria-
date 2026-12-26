@@ -101,6 +101,8 @@ public static partial class LadderSystem
         _ => "",
     };
     /// <summary>The fight two houses have had, in words, or null: at war now, or the last battle between them.</summary>
+    /// <summary>Whether a battle left a wreck to go to law over: a battle that cost neither side a hull did not.</summary>
+    private static bool Wrecked(BattleRecord x) => x.AttackerLost + x.DefenderLost + x.Scattered > 0;
     private static string? Fought(World w, House a, House b) =>
         w.Battles.LastOrDefault(x => (x.AttackerId == a.Id && x.DefenderId == b.Id) || (x.AttackerId == b.Id && x.DefenderId == a.Id)) is { } fight ? $"the battle of {fight.Place} in year {fight.Year}" : null;
     /// <summary>A governor of one house whose ruling the other could appeal: one of the two governs a world, and both hold worlds. Null if none.</summary>
@@ -142,7 +144,7 @@ public static partial class LadderSystem
         if (Kinship(w, plaintiff, defendant) is { } kin) Add("inheritance", kin);
         // only where a battle was fought between them: a war with no battle has no wreck and no prize (the playtest of 2026-12, politician W17:
         // "the salvage of a wreck (the two houses are at war, and ships have been lost)" against a house that never had a ship)
-        if (w.Battles.LastOrDefault(x => (x.AttackerId == plaintiff.Id && x.DefenderId == defendant.Id) || (x.AttackerId == defendant.Id && x.DefenderId == plaintiff.Id)) is { } fight)
+        if (w.Battles.LastOrDefault(x => (x.AttackerId == plaintiff.Id && x.DefenderId == defendant.Id) || (x.AttackerId == defendant.Id && x.DefenderId == plaintiff.Id)) is { } fight && Wrecked(fight))
             Add("salvage", $"the battle of {fight.Place} in year {fight.Year}");   // the year it was fought, as the chronicle dates it (docs/PERSONA_PLAYTEST.md, round 1, A-10)
         // the kinds of case round 2 added (D-14), on their own grounds
         if (Fought(w, plaintiff, defendant) is { } taken) Add(Prize, taken);
@@ -208,7 +210,7 @@ public static partial class LadderSystem
         list.Add("contract");
         if (Kinship(w, a, b) != null) list.Add("inheritance");
         bool fought = w.Battles.Any(x => (x.AttackerId == a.Id && x.DefenderId == b.Id) || (x.AttackerId == b.Id && x.DefenderId == a.Id));
-        if (fought) list.Add("salvage");
+        if (w.Battles.Any(x => Wrecked(x) && ((x.AttackerId == a.Id && x.DefenderId == b.Id) || (x.AttackerId == b.Id && x.DefenderId == a.Id)))) list.Add("salvage");
         // the kinds round 2 added (D-14): a prize where they have fought, a charter where they share a region, violence where the quarrel
         // is hot enough for blood, an appeal where both hold worlds and one of them governs one
         if (fought) list.Add(Prize);

@@ -59,6 +59,8 @@ public static class RivalWords
         // a rival's lines go round in turn from a place of the rival's own, a year at a time: the same rival on the same occasion says
         // nothing twice within as many years as the pool has lines (round 4, the family player, R8: Rowena's note on the suit of year 12
         // was the note on her suit of year 10, word for word)
+        // no house at war with yours says that it would once have sent a fleet: it has sent one (the price trend, 2026-12-26)
+        if (occasion == Suit && w.Protagonist is { } mine && w.AtWar(rival.HouseId, mine.HouseId)) pool = pool.Where(l => !l.Contains("sent a fleet", StringComparison.Ordinal)).ToArray();
         uint h = 2166136261; foreach (char ch in rival.Id + "|" + occasion) h = (h ^ ch) * 16777619;
         string house = w.Protagonist is { } p && w.House(p.HouseId) is { } ph ? ph.Name : "your house";
         return pool[(int)(((h >> 8) + (uint)Math.Max(0, w.Turn)) % (uint)pool.Length)].Replace("{name}", named ? rival.Name : rival.Name.Split(' ')[0])

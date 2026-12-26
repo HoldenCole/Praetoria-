@@ -194,7 +194,7 @@ public sealed partial class FleetSystem
             if (c != null && (c.Id == except || Captive(c))) { var other = c.Id == f.AdmiralId ? CaptainOf(w, f) : AdmiralOf(w, f); c = other != null && other.Id != except && !Captive(other) ? other : null; }
             var fc = c == null && except == null ? CompanyCaptain(w, new[] { f }) : null;
             if (c == null && fc == null) continue;
-            int tac = c?.Skill("tactics") ?? fc!.CaptainTactics; bool flag = c != null && c.Flags.Contains(FlagFlag);
+            int tac = c?.Skill("tactics") ?? fc!.CaptainTactics; bool flag = c != null && (c.Flags.Contains(FlagFlag) || c.Id == w.ProtagonistId && c.Flags.Contains(FrontFlag));   // the head who chose to lead, from the flag or the front, leads: no hired captain is put over them
             bool better = best.Item3 == null || (flag && !bestFlag) || (flag == bestFlag && (tac > bestTac || (tac == bestTac && f.Strength > bestHulls)));
             if (better) { best = (c, fc, f); bestTac = tac; bestFlag = flag; bestHulls = f.Strength; }
         }

@@ -132,7 +132,7 @@ public class WingsTests
             Assert.True(ex.TryExecute(new PlayTacticCommand(id, b.Id, "press", fs, orders: new[] { "back", "", "" }, flag: Lanes.FlagIn(b.Side(me)) >= 0 ? 0 : -1), ctx));
             var r = b.Rounds[0]; Assert.Equal("back", r.OrderOf(att, 0)); if (r.DefenderTactic != "withdraw" && r.AttackerTactic != "withdraw") for (int l = 0; l < 3; l++) Assert.Equal(truth[l], r.OrderOf(!att, l));
             while (!b.Over) Assert.True(ex.TryExecute(new PlayTacticCommand(id, b.Id, "press", fs), ctx));
-            var rec = w.Battles.Last(); string says = FleetSystem.TurnedIn(rec, me); if (says.Length > 0) { turned++; _out.WriteLine(says); Assert.Matches("^The battle was (won|lost) in round [1-3], ", says); }
+            var rec = w.Battles.Last(); string says = FleetSystem.TurnedIn(rec, me); if (says.Length > 0) { turned++; _out.WriteLine(says); Assert.Matches("^The battle turned (your way|against you) in round [1-3], ", says); }
         }
         Assert.True(turned > 4);
     }

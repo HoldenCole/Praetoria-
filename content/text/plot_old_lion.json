@@ -84,7 +84,7 @@
     {
       "id": "sixty_years_right",
       "title": "Sixty Years Right",
-      "body": "{bastien.name} has had his father's second will for some months now. He has it with him, in a leather case he must have had made. “I have been right for sixty years,” he says, “and I find that I don't know what to do with it.” He is too old to want the chair. He says so twice. What he would like is for it to be said, once, aloud, at the long table with everybody there: that the seat was his. After that they can all go back to their soup. Down the hall someone is counting out the spoons.",
+      "body": "{bastien.name} has had his father's second will for some months now. He has it with him, in a leather case he must have had made. “I have been right for sixty years,” he says, “and I find that I don't know what to do with it.” He says that it is not about the chair. He says so twice. What he would like is for it to be said, once, aloud, at the long table with everybody there: that the seat was his. After that they can all go back to their soup. Down the hall someone is counting out the spoons.",
       "choices": {
         "say_it_at_the_table": "Stand up at dinner and say it, with every face turned to you.",
         "give_him_the_books": "Give him the house's books to keep, and say it privately.",
