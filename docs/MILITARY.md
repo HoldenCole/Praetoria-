@@ -1863,3 +1863,36 @@ Things the player devises against a house of the Reach they are at war with, and
 | A white lamp | an enemy commander taken at a parley. Once in a life; every house thinks 12 worse of you, and legitimacy falls by 8 |
 
 Flags for content: `ruse_ready`, `ruse_ready:<kind>`, `ruse_ended`, `ruse_ended:<kind>`, `ruse_ended:worked|failed|found`, `ruse_ended:known`; on people `ruse_lead`, `ruse_mark` (the enemy's head) and `ruse_blamed`. The same file has six letters that come unasked in a war of the house's own (the keeper of the light, the piano tuner, the ship with a goat, their white lamp, the hospital ship, the grocer). Tests: `RuseTests`; in the page: `node tools/browser/ruses.js war.json` on a save from `warsave --shape storm|sky`.
+
+## The fleet in hand (2026-12-26)
+
+A battle between fleets can be fought ship by ship, in real time, as a landing is (`State/SkyFight.cs`, `Systems/SkySystem.cs`, `SkyCommand.cs`, `FleetSystem.Fight.cs`, `Presentation/SkyFightProse.cs`,
+`FleetWindow.razor`, `js/skyfight.js`). It is offered wherever a battle is joined: in the saga, in Conquest and from the title page. The cards of the older battle, and leaving it to your officers, are both still there.
+
+- Ships are picked with the mouse and given a course drawn by hand, or an enemy to go at. Nothing is marked on the field: no lanes, no posts, no rings.
+- Where a ship is and which way she faces is what matters. Big ships fire from their sides and are slow to turn; small ones fire ahead. A ship hit from astern is raked. Fires spread. Torpedoes can be turned away from.
+- A slowed ship can be grappled and boarded. She is taken, or the boarders are thrown back.
+- The ruses of war can be sprung inside it. The ground (a giant's haze, a belt of rocks) shortens guns or stops fire.
+- Each side has a will. It goes with ships lost and a flagship hurt, and a side with none left breaks off. What is left afterwards goes back to the war by the same rules as any other battle (`EndFight`).
+
+Tests: `tests/SkyFightTests.cs`. In the browser: `tools/browser/skyfight.js`.
+
+## Blade to blade (2026-12-26)
+
+A duel is fought blow by blow, by the player, with their own character (`State/DuelFight.cs`, `Systems/DuelSystem.cs`, `Presentation/DuelProse.cs`, `DuelWindow.razor`, `js/duel.js`). Two modelled fighters in a painted room.
+
+- Each beat the other gives something away: a shoulder, a foot, a look. It is what they are about to do, or what they would like you to think. How often it can be trusted is said.
+- The answer is one of six: cut, thrust, feint, guard, step back, close in. Each shows its chance of touching them and of your being touched. One who is off balance is easy to hit, so make them miss first.
+- Blood and breath are on the screen. Wounds stay: a cut sword arm is a slower one. There is ground behind each of them, and then a wall.
+- It is fought to three touches (blunted blades), to the first deep wound, or until one yields. Whoever wins may spare the other or not. The player may yield, or have the rest of it fought out for them.
+
+| Where | Against | What hangs on it |
+|---|---|---|
+| A quarrel (`Systems/DuelCalls.cs`) | one who slighted you, whom you call out; one who thinks ill of you and calls you out, from year 3; the other house in a blood feud | Standing, regard, wounds, and a life |
+| The yard | one of your own house, once a year | Nothing but practice: they think better of you, you carry less strain, and every second bout makes a better hand, to three points |
+| The decks (`Systems/SkyDuel.cs`) | when a ship of yours grapples an enemy, or your flagship is grappled: her captain, or the other commander if she is their flagship | The ship. A commander beaten there is hurt, taken or killed, as their side's will shows. Blood lost is not got back that day: under 40, the marines go alone |
+| Between the lines (`Systems/GroundDuel.cs`) | in a ground battle, once: the other captain, if they will come. One who is losing will | Whoever falls takes 24 of their army's will with them. One who will not come loses 6, because everybody saw it |
+
+`FeudSystem.Prowess` is a person's hand with a blade. In Conquest and the written battles a commander's comes from their tactics.
+
+Tests: `DuelFightTests`, `DuelCallsTests`, `LedInPersonTests`. In the browser: `duel.js`, and `skyfight.js` and `ground.js` each fight one on the way.

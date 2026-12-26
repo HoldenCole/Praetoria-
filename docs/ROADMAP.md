@@ -42,14 +42,14 @@ clean-up; *later* means it is a new thing, kept here and not being built.
 
 | | Wish | Adds | |
 |---|---|---|---|
-| 1 | Fight in person: duels and boarding actions, with wounds and death possible | $6 | Later |
-| 2 | Space battles commanded live, as the ground battles are, with the ruses inside them | $5 | Later |
-| 3 | A close friend who may betray you, or whom you betray, with signs that could have been read | $4 | Later |
+| 1 | Fight in person: duels and boarding actions, with wounds and death possible | $6 | Done: docs/MILITARY.md, "Blade to blade" |
+| 2 | Space battles commanded live, as the ground battles are, with the ruses inside them | $5 | Done: docs/MILITARY.md, "The fleet in hand" |
+| 3 | A close friend who may betray you, or whom you betray, with signs that could have been read | $4 | Done for one who betrays you: "Nine keys", docs/EVENTS.md. Betraying them is later |
 | 4 | Birth and class you can see, and a rising from below that you can lead or suffer | $4 | Later |
 | 5 | The story remembers who is dead and who did what | $3 | Fix. The two cases found are mended |
-| 6 | No showpiece line twice | $3 | Fix. In hand |
+| 6 | No showpiece line twice | $3 | Done for the lines they quoted: the pools are two to four times as long, and each saga begins at another place in them |
 | 7 | The drop from orbit as something you play, with losses and choices on the way down | $3 | Later |
-| 8 | More to do each year early on, and a warning when a trap cannot be closed | $3 | The warning is a fix; the rest later |
+| 8 | More to do each year early on, and a warning when a trap cannot be closed | $3 | Done: twice the agents, letters from them with choices, a call to the field from year 3, a bout a year, and two new stories from year 3, one with fuel in it |
 | 9 | Companies and ships that stay yours by name, gather a history and are mourned | $2 | Later |
 | 10 | Faces and dress that show rank and feeling | $2 | Later |
 

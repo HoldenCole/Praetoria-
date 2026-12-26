@@ -128,7 +128,7 @@ public static class ContentValidator
                 if (text.Versions.Any(v => v.If.Length > 0) && text.Versions.Any(v => v.If.Length == 0))
                     issues.Add(new("error", e.Id, "some versions name a flag (\"if\") and some do not: those without are never read."));
                 foreach (var flag in text.Versions.Where(v => v.If.Length > 0).Select(v => v.If))
-                    if (!flag.StartsWith(Presentation.AimPayoff.MetPrefix, StringComparison.Ordinal) && !FlagsSetByChoices(db).Contains(flag)) issues.Add(new("error", e.Id, $"a version is for the flag '{flag}', which no choice sets."));
+                    if (!(flag.StartsWith(Events.EventEngine.Landless, StringComparison.Ordinal) && e.Roles.Any(r => r.Name == flag[Events.EventEngine.Landless.Length..])) && !flag.StartsWith(Presentation.AimPayoff.MetPrefix, StringComparison.Ordinal) && !FlagsSetByChoices(db).Contains(flag)) issues.Add(new("error", e.Id, $"a version is for the flag '{flag}', which no choice sets."));
                 for (int v = 0; v < text.Versions.Count; v++)
                 {
                     var ver = text.Versions[v]; string at = $"{e.Id}.version{v + 2}";

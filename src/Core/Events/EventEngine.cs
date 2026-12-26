@@ -156,7 +156,7 @@ public sealed class EventEngine
             if (p.def.Tier == EventTier.Setpiece) pool.RemoveAll(x => x.def.Tier == EventTier.Setpiece);
             // At most one ambient beat while weightier reports wait: texture fills gaps, it doesn't crowd the feed.
             if (p.def.Tier == EventTier.Ambient && pool.Any(x => x.def.Tier != EventTier.Ambient)) pool.RemoveAll(x => x.def.Tier == EventTier.Ambient);
-            int version = PickVersion(p.def, world);
+            int version = PickVersion(p.def, world, p.binding);
             result.Add(new FiredEvent(p.def, p.binding, version));
             Remember(p.def, p.binding, world, version);
             MarkFired(p.def, world);   // presented is fired: a report read and set aside still happened (GDD §9 "reading is free")
@@ -186,17 +186,20 @@ public sealed class EventEngine
         var skip = already.ToHashSet(StringComparer.Ordinal);
         var pool = GatherEligible(world, def => def.Moment && !skip.Contains(def.Id) && def.Conditions.OfType<WorldFlagCondition>().Any(c => c.Value && fresh.Contains(c.Flag)));
         if (_director.Select(pool, world, dice ?? Rng) is not { } p) return null;   // a scene dealt with dice of its own moves none of the saga's
-        int version = PickVersion(p.def, world);
+        int version = PickVersion(p.def, world, p.binding);
         Remember(p.def, p.binding, world, version);
         MarkFired(p.def, world);
         return new FiredEvent(p.def, p.binding, version);
     }
 
+    /// <summary>A version for somebody whose house has no world left: "if": "landless:calderon" (they do not receive anyone at home).</summary>
+    public const string Landless = "landless:";
     /// <summary>The version of its words a card is drawn in (docs/EVENTS.md, "Versions"): for a text with one body, its own; otherwise one
     /// chosen by the world's dice among those this head has not yet read (round 2, B-09: "no report text twice in one life"), and when all
     /// have been read, never the one the card last came in, so a card that returns does not return word for word. One throw of the dice
     /// either way, so the first card of a game opens on a version of its own seed.</summary>
-    private int PickVersion(EventDef def, World world)
+    private static bool Remembers(string flag, World world, Binding with) => flag.StartsWith(Landless, StringComparison.Ordinal) ? with.TryGet(flag[Landless.Length..], out var id) && world.Char(id) is { HouseId.Length: > 0 } c && !world.Holdings.Values.Any(h => h.OwnerId == c.HouseId && h.IsPlanet) : world.HasFlag(flag);
+    private int PickVersion(EventDef def, World world, Binding with)
     {
         int n = _content.Text(def.Id)?.VersionCount ?? 1;
         if (n <= 1) return 0;
@@ -206,7 +209,7 @@ public sealed class EventEngine
         // a scene that remembers: the version for the first flag that is set, else its own words (TextVersion.If)
         if (_content.Text(def.Id) is { } told && told.Versions.Any(v => v.If.Length > 0))
         {
-            for (int v = 0; v < told.Versions.Count; v++) if (told.Versions[v].If.Length > 0 && world.HasFlag(told.Versions[v].If)) return v + 1;
+            for (int v = 0; v < told.Versions.Count; v++) if (told.Versions[v].If.Length > 0 && Remembers(told.Versions[v].If, world, with)) return v + 1;
             return 0;
         }
         int last = LastVersion(def.Id, world), shown = ShownVersions(def.Id, world);

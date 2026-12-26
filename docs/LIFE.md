@@ -429,6 +429,9 @@ agents can be set on them, one agent to begin, three schemes in hand at most and
 | Befriend | They count you a friend and you hold them (+15 of you). Called in once, from the card, their house speaks for you: its head thinks 15 better of you and its family's yes in your courtships with it is 20 higher. |
 | Unearth a secret | A misdeed of theirs, never answered for, goes on the record, where a court of yours may hear it. |
 
+**Letters.** Each year one of the schemes under way writes home (`SchemeSteps`, `Questions.Agent`), twice at most for each. Something has come up, and there are three ways on: one is quick and may be seen, one is careful, one costs. What is chosen
+moves how far they have got, the chance that it works, and the chance of being seen, and the letter shows each figure. Not answered, they go on as they were. Two agents come back to the player's house a year (it was one).
+
 A scheme grows each year toward 100, as a courtship does: 20 a year, 4 more for each point of your intrigue (6 more for a schemer),
 3 less for each point of the watch their house keeps (the best intrigue of its head and its spymaster, and its guard at court), between
 8 and 45. At 100 it comes to its end: it works by a chance set by your intrigue against that watch (10 to 90 in a hundred), and is

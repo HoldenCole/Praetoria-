@@ -50,7 +50,7 @@ public class SlightAnswerTests
         {
             var (tc, w, me, mine, ctx) = Start(); var by = Economy.HeadOf(w, Others(w, mine)[0])!; w.WorldCounters[SlightSystem.AnsweredKey] = n; Slighted(tc, w, by, me, ctx);
             var q = Assert.Single(Questions.Of(tc, Content), x => x.Kind == Questions.Slight); cards.Add(q);
-            Assert.Equal(4, q.Answers.Count); Assert.Equal(SlightSystem.InKind, q.Answers[0].Id); Assert.Equal(SlightSystem.Let, q.Answers[3].Id);
+            Assert.Equal(5, q.Answers.Count); Assert.Equal(SlightSystem.Field, q.Answers[0].Id); Assert.Equal(SlightSystem.InKind, q.Answers[1].Id); Assert.Equal(SlightSystem.Let, q.Answers[4].Id);
             Assert.All(q.Answers, a => { Assert.StartsWith("“", a.Label); Assert.InRange(a.Label.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length, 5, RequestVoice.LabelWords); });
         }
         Assert.Equal(4, cards.Select(c => c.Scene).Distinct().Count()); Assert.Equal(4, cards.Select(c => string.Join(",", c.Answers.Select(a => a.Id))).Distinct().Count());
@@ -71,14 +71,14 @@ public class SlightAnswerTests
     }
 
     [Fact]
-    public void A_slight_from_another_house_waits_a_year_as_a_question_with_four_answers()
+    public void A_slight_from_another_house_waits_a_year_as_a_question_with_five_answers()
     {
         var (tc, w, me, mine, ctx) = Start(); var them = Others(w, mine)[0]; var by = Economy.HeadOf(w, them)!;
         Slighted(tc, w, by, me, ctx);
         var sl = Assert.Single(SlightSystem.Waiting(w));
         var q = Assert.Single(Questions.Of(tc, Content), x => x.Kind == Questions.Slight);
         Assert.Equal($"A Slight from {by.Name}", q.Title);
-        Assert.Equal(new[] { SlightSystem.InKind, SlightSystem.Senate, SlightSystem.Gift, SlightSystem.Let }, q.Answers.Select(a => a.Id).ToArray());
+        Assert.Equal(new[] { SlightSystem.Field, SlightSystem.InKind, SlightSystem.Senate, SlightSystem.Gift, SlightSystem.Let }, q.Answers.Select(a => a.Id).ToArray());
         // the deed is told to the head as "you", never by the head's own name
         Assert.DoesNotContain(me.Name, q.Body);
         Assert.Matches(@"\b(you|your)\b", q.Body.Split('\n')[0]);
@@ -87,7 +87,7 @@ public class SlightAnswerTests
         Assert.DoesNotContain("—", q.Body + q.Facts + string.Join(" ", q.Answers.Select(a => a.Says)));
         // each answer is said in the head's own voice, then the act, within the label's words
         Assert.All(q.Answers, a => { Assert.StartsWith("“", a.Label); Assert.InRange(a.Label.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length, 5, RequestVoice.LabelWords); });
-        Assert.EndsWith("Let it go, and say nothing.", q.Answers[3].Label);
+        Assert.EndsWith("Let it go, and say nothing.", q.Answers[4].Label);
         // unanswered, it is gone the year after
         w.Turn++;
         Assert.Empty(SlightSystem.Waiting(w));

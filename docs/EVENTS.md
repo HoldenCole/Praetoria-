@@ -503,8 +503,8 @@ the winner of a battle between houses sells the wrecks: 100 credits for each hul
 ## Family threads (2026-12-24)
 
 The buyers asked for "a long family thread for every start" and "a personal scene every year that follows up an earlier answer". A start's own
-plot fills every other year and ends about year fifteen; a character of your own had none. Four threads of four scenes each now run in any
-house that has somebody to play them, and a fifth in a house that has nobody (`src/Core/Systems/FamilyThread.cs`, `content/events/family_threads.json`):
+plot fills every other year and ends about year fifteen; a character of your own had none. Seven threads of four scenes each run where there is
+somebody to play them, two of them for a head alone (`src/Core/Systems/FamilyThread.cs`, `content/events/family_threads.json`):
 
 | Thread | Who plays it | What it is about |
 |---|---|---|
@@ -512,6 +512,8 @@ house that has somebody to play them, and a fifth in a house that has nobody (`s
 | The ship in the garden | a child of the head's, 5 to 10 at its start | a ship made of two crates, its crew, and the board with its name |
 | The viol | the one the head married, two years on | something they were told at seven, and what it was worth |
 | The story of the flood | an old one of the house, 62 or more | a story told at every dinner, as the one who tells it forgets |
+| The ship on the tide | the head, alone | a dead cruiser that nobody will sign for, the fuel in her, and the one who knew her |
+| Nine keys | a friend of the house, not kin | a debt, a new coat, a key on the wrong nail. How the three are dealt with is counted (`keys_doubt`), and at two the friend sells the house (`the_door_was_open`); under it they were only waiting to see whether you would notice (`what_the_coat_cost`) |
 | The light across the court | the head, alone | a stranger in a lit window, who writes on a slate |
 
 - A scene is dealt as the year opens, from the third year (the sixth for the Old Lion), never in a year that has a scene of the start's plot, and

@@ -37,6 +37,8 @@ one of the other's hold two debts, one each way. The debt is the house's, so it 
 | **The price** | A sum fixed by who the dead person was (2,000, a thousand more for each rank, 3,000 more for the head of a house), asked by the house that is owed or offered once by the house that owes | The owing house pays and loses a point of standing: to pay is to admit it. The dead person's near kin think less of a head who took money |
 | **Let lie** | The head of the wronged house says so, or eight years pass | Three standing if said (less what the years have already taken), the near kin take it hard, and the other house had not expected it |
 
+A duel the head is called to is fought by the player, blow by blow (docs/MILITARY.md, "Blade to blade"). The odds above are used only where nobody is there to fight it.
+
 A knife is the ordinary assassination; the feud is settled by who dies.
 
 ## Other houses

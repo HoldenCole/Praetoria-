@@ -33,3 +33,8 @@ a window's header shows only a strip there. No columns in rows, nothing religiou
   `img/ground/field-<world>.webp`. `--rules` writes what was built to `content/ground/grounds.json` (what nobody can walk through, what shelters a man) and `field-<world>-front.png`, in which every point is as bright as what is
   seen there is far up the field, so that the window can draw a man behind a house. A change to a field is a change to the rules: run all three, then `GroundTests`.
 - `companies.py RAW [--webp DIR]`: one sheet with everybody on it, a soldier of the line and a storm trooper in eight headings (aiming, two steps, fallen), a carrier and a gun in sixteen, and a mask for the house's colour.
+
+## Ships and fighters that move (docs/MILITARY.md, "The fleet in hand" and "Blade to blade")
+- `shipmesh.py`: the hulls of the battle between fleets, as meshes the browser can turn.
+- `fighter.py`: the two duellists, a man and a woman in plate, with bones, written to `src/Web/wwwroot/img/duel/{male,female}.bin`. The poses are in `js/duel.js`.
+- `arenas.py`: the deck, the gate and the yard they fight in, from the one camera `js/duel.js` uses (`REF`). Move that camera and all three must be made again.

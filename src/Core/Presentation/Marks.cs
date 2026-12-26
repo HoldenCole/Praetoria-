@@ -243,7 +243,7 @@ public static class Marks
         Systems.RegardDeeds.PlainWedding,   // what kind of wedding it was, for the slights of the capital
         Systems.DynastySystem.MarriedInChar, Systems.DynastySystem.SwornInChar,   // where one stands in the line, said by the line and the tree
     };
-    private static readonly string[] BookkeepingPrefixes = { "background:", "office:", "command:", "feud_asks_", "valour:", "long_reply_of:", "court:", "table_", "tutorial_", "aim_", Systems.FamilyThread.CastPrefix, Systems.CampaignSystem.CastPrefix };   // cast_: who somebody is in a written story ("Of note: Cast bess", the price trend of 2026-12-24)   // court: the Imperial court's marks on the people of its reports (ImperialCourt)   // whose long reply an heir took up (round 2, E-10) is said in the reply itself
+    private static readonly string[] BookkeepingPrefixes = { "background:", "office:", "command:", "feud_asks_", "valour:", "long_reply_of:", "court:", "table_", "tutorial_", "aim_", Systems.DuelCalls.PractisedChar, Systems.FamilyThread.CastPrefix, Systems.CampaignSystem.CastPrefix };   // cast_: who somebody is in a written story ("Of note: Cast bess", the price trend of 2026-12-24)   // court: the Imperial court's marks on the people of its reports (ImperialCourt)   // whose long reply an heir took up (round 2, E-10) is said in the reply itself
 
     /// <summary>How a start names the people its letters are about ("the_admirals_niece"): for the binder, and nothing to a reader.</summary>
     private static readonly string[] CastBy = { "the_", "who_", "whose_", "sat_beside_", "my_father_", "signed_for_", "took_two_", "heir_of_", "house_fell", "leave_to_stand", "carried_out_" };

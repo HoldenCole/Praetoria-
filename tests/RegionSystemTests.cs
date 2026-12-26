@@ -461,7 +461,7 @@ public class DepthCycleTests
     public void ThePools_AreAConstraint()
     {
         var p = ActionPools.ForPlayer();
-        Assert.Equal(6, p.Cap); Assert.Equal(2, p.InfluenceRegen); Assert.Equal(1, p.AgentsRegen);
+        Assert.Equal(6, p.Cap); Assert.Equal(2, p.InfluenceRegen); Assert.Equal(2, p.AgentsRegen);
         for (int i = 0; i < 5; i++) p.Regenerate();
         Assert.Equal(6, p.Influence);
     }

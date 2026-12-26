@@ -103,6 +103,19 @@
       },
       "versions": [
         {
+          "if": "landless:calderon",
+          "body": "{calderon.name} has two rooms now, over a chandler's shop, and {calderon.his} coat hangs on the back of the door. You took the last of the rest yourself. “You want me to say that I was afraid,” {calderon.he} says. “I wasn't. I had six hulls, and orders, and I could see as well as you could that the orders were wrong.” {calderon.He} moves a cup from one side of the table to the other. “Then the Constancy went. She asked me first, you know. You never did.” Below, somebody is rolling a barrel. “If I had let her go I would have had to go myself. That's all. That is what I held. It's more than I hold now.”",
+          "choices": {
+            "say_nothing_and_go": "Put the page on his table, and leave without a word."
+          },
+          "replies": {
+            "say_nothing_and_go": {
+              "mood": "calm",
+              "says": "You are halfway down the stairs when you hear {calderon.him} say it, to an empty room, in the voice one uses on a bridge. “Permission granted.”"
+            }
+          }
+        },
+        {
           "if": "page_reported",
           "body": "{calderon.name} receives you standing up, with his back to the window. The board wrote to him the week after you took them the page. “You want me to say that I was afraid,” he says. “I wasn't. I had six hulls, and orders, and I could see as well as you could that the orders were wrong.” He moves a pen from one side of the blotter to the other. “Then the Constancy went. She asked me first, you know. You never did.” For a moment he looks like somebody you might have served under. “If I had let her go I would have had to go myself. That's all. That is what I held.”"
         },
